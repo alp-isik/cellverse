@@ -89,10 +89,18 @@ function togglePause() {
   }
 }
 
-// season "" means the real season.
+// Goes back to the real time at normal speed.
+function goToRealTime() {
+  resetPageTime();
+  speedBeforePause = 1;
+  showActiveButtons();
+}
+
+// season "" means real: the real season and the real time.
 function setSeason(season) {
   if (season === "") {
     setTestValue("season", null);
+    goToRealTime();
   } else {
     setTestValue("season", season);
   }
@@ -190,11 +198,7 @@ function startDemoMode() {
     button.addEventListener("click", () => setSpeed(Number(button.dataset.speed)));
   });
 
-  nowButton.addEventListener("click", () => {
-    resetPageTime();
-    speedBeforePause = 1;
-    showActiveButtons();
-  });
+  nowButton.addEventListener("click", goToRealTime);
 
   hourSlider.addEventListener("pointerdown", () => {
     isDraggingSlider = true;
