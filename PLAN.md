@@ -40,7 +40,7 @@ Last update: 2026-11-18.
 - The beach at the end of Katana Zero: the mood for the summer scene. Own art, not a copy.
 - [Chụt Chít Art (@chutchitart) on Instagram](https://www.instagram.com/chutchitart/): the stroke style for trees, pines, palms, clouds and grass.
 - The pictures are not in the repo any more. On the PC that has them, they are in `Downloads/chutchitart-inspiration` (240 pictures, named by subject, for example `056_tree_green-4shades.jpg`). `index.csv` links each one to its post.
-- The pictures are someone else's art, and older commits still hold them. Before the repo goes public, remove them from the git history too. That rewrites the history and needs a force push, so ask first.
+- The pictures are someone else's art, so they are not in the git history either. They were removed from all commits on 2026-11-18.
 
 ## Parked ideas
 
