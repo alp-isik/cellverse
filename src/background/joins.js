@@ -1,0 +1,274 @@
+// The strips between two seasons ("joins"). The camera passes one when it moves from a season to the next.
+// A join is made by itself from the two seasons around it: each season's mountains, water and ground
+// go on into the strip from its own side, and the two fade into each other across it.
+// The edge where the ground starts is one line for both sides. It bends from the left season's edge
+// to the right season's edge, so no second, faded edge shows.
+// Summer has open sea at the horizon. In a join with summer, the other season's mountains and far shore
+// are not faded. They end at a coast: the mountains sink into the sea, and the far shore ends.
+// The sun or moon shines on the water of the join too, but not on its land (drawJoinReflection).
+// Two trees stand in it: a tree of the left season on the left, and one of the right season on the right.
+
+// How wide a join is, in grid steps: half a screen.
+const JOIN_WIDTH = 160;
+
+// Each side of a join is drawn here first, so it can fade out before the two sides are put together.
+const joinLeftLayer = makeLayer();
+const joinRightLayer = makeLayer();
+
+// How far the land of the other season reaches into a join with summer, in grid steps from that
+// season's edge. Summer's left edge is open sea, so there the land ends halfway, in a cape.
+const LAND_REACH_TO_OPEN_SEA = 80;
+// On summer's right side, summer's island reaches into the join and ends there (ISLAND_RIGHT in
+// summer.js). The land of the next season starts where the island ends, so the island runs on into it.
+const ISLAND_END_X = ISLAND_RIGHT - WIDTH;
+// Next to summer, the far shore gets a sand beach like summer's island. It thins out over this
+// length away from the coast, into the season's own shore, in grid steps.
+const BEACH_LENGTH = 60;
+// How wide the slope is where the mountains rise from the sea, in grid steps.
+const MOUNTAIN_RISE_WIDTH = 70;
+
+// Where the trees in a join stand, in grid steps from the join's left edge.
+// The big trees at the edge of each season reach about 35 steps into the join, so these two stand
+// between them. They are small enough that no tree covers another one.
+const JOIN_TREE_SPOTS = [
+  { x: 57, baseY: 170, height: 46 },
+  { x: 104, baseY: 168, height: 42 },
+];
+
+// Stroke trees are planned once, because their leaf strokes are random. The key is the spot and the season.
+const joinTrees = new Map();
+
+// Returns the season of the tree at a spot: the season whose ground the spot is closer to.
+function getJoinTreeSeason(spot, leftSeason, rightSeason) {
+  if (spot.x < JOIN_WIDTH / 2) {
+    return leftSeason;
+  }
+  return rightSeason;
+}
+
+// Returns the y where the ground starts at joinX (in grid steps from the join's left edge).
+// It goes from the left season's edge to the right season's edge, slowly at both ends,
+// so it meets each season's own edge without a bend.
+function getJoinGroundTopY(leftSeason, rightSeason, time, joinX) {
+  const share = easeInOut(joinX / JOIN_WIDTH);
+  const leftY = SCENES[leftSeason].getGroundTopY(WIDTH + joinX, time);
+  const rightY = SCENES[rightSeason].getGroundTopY(joinX - JOIN_WIDTH, time);
+  return toFinePixel(leftY + (rightY - leftY) * share);
+}
+
+function getJoinStrokeTree(spot, season) {
+  const key = spot.x + "-" + season;
+  if (!joinTrees.has(key)) {
+    joinTrees.set(key, makeStrokeTree(spot.x, spot.baseY, spot.height));
+  }
+  return joinTrees.get(key);
+}
+
+// One tree of a season at a spot: an autumn birch, a snowy pine or a cherry tree in bloom.
+// Summer has no trees here, only beach grass by a rock.
+function drawJoinTree(spot, season, colors, joinName, time) {
+  if (season === "autumn") {
+    const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];
+    const leafName = leafNames[Math.floor(pseudoRandom(spot.x, 41) * leafNames.length)];
+    drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors[leafName]));
+  } else if (season === "spring") {
+    drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
+  } else if (season === "winter") {
+    const pine = { x: spot.x, baseY: spot.baseY, height: spot.height };
+    // pseudoRandom picks the pine's green, the same in every frame.
+    const green = Math.floor(pseudoRandom(spot.x, 43) * colors.pine.length);
+    drawSwayingPine(joinName + "-pine-" + spot.x, pine, getWinterPineColors(colors, green), time);
+  } else {
+    const groundY = Math.min(spot.baseY, HEIGHT - 2);
+    ctx.fillStyle = colors.rockShade;
+    drawCircle(spot.x + 4, groundY - 2, 3);
+    ctx.fillStyle = colors.rock;
+    drawCircle(spot.x + 3, groundY - 3, 2);
+    drawGrassTuft(spot.x - 2, groundY, 12, [colors.palmLeafShade, colors.palmLeaf, colors.palmLeafLight]);
+  }
+}
+
+// Makes a side of the join fade across it. fromOpacity is how solid it is at the left edge,
+// toOpacity at the right edge. The fade is slow at both edges, so they match the seasons next to them.
+function fadeJoinSide(layer, fromOpacity, toOpacity) {
+  const fade = layer.ctx.createLinearGradient(0, 0, JOIN_WIDTH, 0);
+  for (let step = 0; step <= 8; step++) {
+    const share = step / 8;
+    const opacity = fromOpacity + (toOpacity - fromOpacity) * easeInOut(share);
+    fade.addColorStop(share, `rgba(0, 0, 0, ${opacity})`);
+  }
+  // "destination-in" keeps the drawing only as solid as the gradient.
+  layer.ctx.globalCompositeOperation = "destination-in";
+  layer.ctx.fillStyle = fade;
+  layer.ctx.fillRect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+  layer.ctx.globalCompositeOperation = "source-over";
+}
+
+// Runs drawPart in a side's own x, moved by side.shiftX so it lands on the join.
+// side.worldX places the side's mountains in the world.
+function drawInSidePlace(side, drawPart) {
+  worldOffsetX = side.worldX;
+  ctx.save();
+  ctx.translate(side.shiftX, 0);
+  drawPart();
+  ctx.restore();
+  worldOffsetX = 0;
+}
+
+// Draws one side of a join on its layer: the season's base, from side.baseFromX in the season's own x.
+// getGroundTopY gives the shared ground edge at a join x. withFarLand adds the mountains and the far
+// shore, so they fade with the side. A side that does not move is drawn once and cached.
+function drawJoinSide(side, time, getGroundTopY, isMoving, withFarLand) {
+  const scene = SCENES[side.season];
+  const toX = side.baseFromX + JOIN_WIDTH;
+  const drawSide = () => drawInSidePlace(side, () => {
+    // The base draws in the season's own x. Adding shiftX turns that into the join x.
+    const getSideTopY = (x) => getGroundTopY(x + side.shiftX);
+    scene.drawBase(side.colors, time, side.baseFromX, toX, getSideTopY);
+    if (withFarLand) {
+      scene.drawFarLand(side.colors, side.baseFromX, toX);
+    }
+  });
+  drawOnLayer(side.layer, () => {
+    if (isMoving) {
+      drawSide();
+    } else {
+      drawCached(side.cacheName, side.colors, drawSide);
+    }
+  });
+}
+
+// The sand beach on the far shore near summer, on the bottom row of the shore (see drawShoreForest).
+// It starts at the end of the shore rows at the coast and thins out away from it. In join x.
+function drawBeachNearSea(sandColor, coastX, isLandOnLeft) {
+  ctx.fillStyle = sandColor;
+  for (let distance = 0; distance < BEACH_LENGTH; distance += FINE_PIXEL) {
+    let x = coastX - SHORE_OVERHANG + distance;
+    if (isLandOnLeft) {
+      x = coastX + SHORE_OVERHANG - FINE_PIXEL - distance;
+    }
+    // pseudoRandom leaves out more and more of the sand, the same pixels in every frame.
+    if (pseudoRandom(x, 9) > distance / BEACH_LENGTH) {
+      ctx.fillRect(x, HORIZON_Y - 1, FINE_PIXEL, 1);
+    }
+  }
+}
+
+// In a join with summer: the other season's mountains and far shore, solid, up to the coast.
+// The mountains rise from the coast over MOUNTAIN_RISE_WIDTH. landSide is the side that is not summer.
+// Near the sea, the far shore gets a beach in seaColors.islandSand, the sand of summer's island.
+function drawFarLandToSea(landSide, seaColors, isLandOnLeft) {
+  // The coast and the land, in join x.
+  let coastX = LAND_REACH_TO_OPEN_SEA;
+  let landFromX = 0;
+  let landToX = coastX;
+  if (!isLandOnLeft) {
+    // The far shore's rows reach SHORE_OVERHANG (8 steps) before the coast. With the coast 2 steps
+    // after the island's end, the beach overlaps the end of the island's sand line, at the same
+    // height, so the beach runs on. The first tree tops touch the island's last ones.
+    coastX = ISLAND_END_X + 2;
+    landFromX = coastX;
+    landToX = JOIN_WIDTH;
+  }
+  const getHeightShare = (joinX) => {
+    let distanceFromCoast = joinX - coastX;
+    if (isLandOnLeft) {
+      distanceFromCoast = coastX - joinX;
+    }
+    return easeInOut(Math.min(1, Math.max(0, distanceFromCoast / MOUNTAIN_RISE_WIDTH)));
+  };
+
+  // The far land does not move, so it is drawn once and cached.
+  const cacheColors = [landSide.colors, seaColors.islandSand];
+  drawCached(landSide.cacheName + "-far-land", cacheColors, () => {
+    drawInSidePlace(landSide, () => {
+      // The far land draws in the season's own x. Subtracting shiftX turns a join x into it.
+      const getSideHeightShare = (x) => getHeightShare(x + landSide.shiftX);
+      const fromX = landFromX - landSide.shiftX;
+      const toX = landToX - landSide.shiftX;
+      SCENES[landSide.season].drawFarLand(landSide.colors, fromX, toX, getSideHeightShare);
+    });
+    drawBeachNearSea(seaColors.islandSand, coastX, isLandOnLeft);
+  });
+}
+
+// The reflection of the sun or moon on the water of the join, only above the shared ground edge.
+// It is as strong as the sides that have one: it fades out toward the frozen winter lake.
+function drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY) {
+  const rightShare = easeInOut(Math.min(1, Math.max(0, sky.lightPosition.x / JOIN_WIDTH)));
+  let strength = 0;
+  if (SCENES[leftSeason].hasReflection) {
+    strength += 1 - rightShare;
+  }
+  if (SCENES[rightSeason].hasReflection) {
+    strength += rightShare;
+  }
+  if (strength === 0) {
+    return;
+  }
+
+  // A clip keeps the drawing inside a shape: here the water, from the horizon down to the ground edge.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, HORIZON_Y);
+  ctx.lineTo(JOIN_WIDTH, HORIZON_Y);
+  for (let x = JOIN_WIDTH; x >= 0; x -= FINE_PIXEL) {
+    ctx.lineTo(x, getGroundTopY(x));
+  }
+  ctx.closePath();
+  ctx.clip();
+  ctx.globalAlpha = strength;
+  drawReflection(sky, HORIZON_Y, HEIGHT, time, 0, JOIN_WIDTH);
+  ctx.restore();
+}
+
+// Draws the join between two seasons on the current canvas, with its left edge at x = 0.
+// leftWorldX and rightWorldX are where the two seasons stand in the world, for their mountains.
+// sky holds the sky colors and where the sun or moon is, in join x.
+function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time, leftWorldX, rightWorldX, sky) {
+  const joinName = leftSeason + "-" + rightSeason;
+  // The left season goes on past its right edge, so its x runs from WIDTH to WIDTH + JOIN_WIDTH here.
+  const leftSide = {
+    layer: joinLeftLayer, cacheName: joinName + "-left", season: leftSeason, colors: leftColors,
+    worldX: leftWorldX, baseFromX: WIDTH, shiftX: -WIDTH,
+  };
+  // The right season goes on before its left edge, so its x runs from -JOIN_WIDTH to 0 here.
+  const rightSide = {
+    layer: joinRightLayer, cacheName: joinName + "-right", season: rightSeason, colors: rightColors,
+    worldX: rightWorldX, baseFromX: -JOIN_WIDTH, shiftX: JOIN_WIDTH,
+  };
+
+  const getGroundTopY = (joinX) => getJoinGroundTopY(leftSeason, rightSeason, time, joinX);
+  // The shared edge moves when one side moves, like the tide on the beach. Then both sides move.
+  const isMoving = SCENES[leftSeason].isBaseMoving || SCENES[rightSeason].isBaseMoving;
+  // When both seasons have far land, their mountains stand in the same places, so they can fade.
+  const isNextToSea = SCENES[leftSeason].drawFarLand === null || SCENES[rightSeason].drawFarLand === null;
+  drawJoinSide(leftSide, time, getGroundTopY, isMoving, !isNextToSea);
+  drawJoinSide(rightSide, time, getGroundTopY, isMoving, !isNextToSea);
+
+  // "lighter" adds the two faded sides together, so in the middle each one shows by half.
+  // Where only one side has something, like mountains, it fades out with its side.
+  fadeJoinSide(joinLeftLayer, 1, 0);
+  fadeJoinSide(joinRightLayer, 0, 1);
+  drawLayerAt(joinLeftLayer, 0);
+  ctx.globalCompositeOperation = "lighter";
+  drawLayerAt(joinRightLayer, 0);
+  ctx.globalCompositeOperation = "source-over";
+
+  drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY);
+
+  if (SCENES[rightSeason].drawFarLand === null) {
+    drawFarLandToSea(leftSide, rightColors, true);
+  } else if (SCENES[leftSeason].drawFarLand === null) {
+    drawFarLandToSea(rightSide, leftColors, false);
+  }
+
+  JOIN_TREE_SPOTS.forEach((spot) => {
+    const season = getJoinTreeSeason(spot, leftSeason, rightSeason);
+    let treeColors = leftColors;
+    if (season === rightSeason) {
+      treeColors = rightColors;
+    }
+    drawJoinTree(spot, season, treeColors, joinName, time);
+  });
+}

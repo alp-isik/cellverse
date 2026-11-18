@@ -1,0 +1,152 @@
+// Spring: mountains behind a lake, a flower meadow, cherry trees in bloom and a butterfly.
+
+// Daytime colors. At other times of day, the sky tint mixes into them.
+const SPRING_COLORS = {
+  farMountain: "#a3b8e0",
+  mountain: "#7d9ad0",
+  mountainSnow: "#f2f5fb",
+  lake: ["#6aa8dc", "#5a98d0", "#4e8ac4"],
+  lakeShine: "#a8d2f2",
+  meadowLight: "#8fd65c",
+  meadow: ["#62b44a", "#57a643", "#4c983c"],
+  grass: "#4a8a3c",
+  grassTuft: ["#3f7a33", "#5fae3a", "#a6d84a"],
+  flowers: ["#ffffff", "#ffd84d", "#ff8fb8", "#b48cff"],
+  farBush: ["#2f6e3e", "#4f9448", "#86c25e"],
+  blossomBush: ["#b8628c", "#e08ab4", "#ffd0e4"],
+  trunkLight: "#b08060",
+  trunk: "#7a5238",
+  trunkShade: "#4e3222",
+  bark: "#3a2418",
+  // Cherry trees, from dark to light: green leaves below, pink blossoms on top.
+  blossomTree: ["#2f6b2a", "#5a9a3a", "#e27aa8", "#f8c6dc"],
+  petals: ["#e27aa8", "#f8c6dc"],
+  butterfly: "#ffd84d",
+};
+
+// All seasons have their shore at about y 140, so the shore stays level from season to season.
+const MEADOW_TOP_Y = 140;
+
+const SPRING_TREES = [
+  makeStrokeTree(24, 182, 90),
+  makeStrokeTree(66, 166, 54),
+  makeStrokeTree(258, 168, 58),
+  makeStrokeTree(298, 182, 94),
+];
+
+// Grass tufts out in the meadow, away from the trees.
+const SPRING_TUFTS = [
+  { x: 120, y: 152 },
+  { x: 150, y: 176 },
+  { x: 196, y: 166 },
+  { x: 222, y: 152 },
+];
+
+const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
+const BUTTERFLY_WINGS_CLOSED = [".#.", ".#.", ".#."];
+
+const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4);
+const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1);
+const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT);
+const fallingPetals = makeRandomPoints(40, 0, HEIGHT);
+
+// The top edge of the meadow goes gently up and down.
+function getMeadowTopY(x) {
+  return MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
+}
+
+// The meadow in front of the lake. Its top edge catches the light.
+// getTopY gives the top edge at x. A join passes its own, so the edges of two seasons meet.
+function drawMeadow(colors, fromX = 0, toX = WIDTH, getTopY = getMeadowTopY) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
+    const topY = getTopY(x);
+    ctx.fillStyle = colors.meadowLight;
+    ctx.fillRect(x, topY, FINE_PIXEL, 1);
+    ctx.fillStyle = colors.meadow[0];
+    ctx.fillRect(x, topY + 1, FINE_PIXEL, HEIGHT - topY);
+    ctx.fillStyle = colors.meadow[1];
+    ctx.fillRect(x, topY + 12, FINE_PIXEL, HEIGHT);
+    ctx.fillStyle = colors.meadow[2];
+    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
+  }
+}
+
+// The forest on the far side of the lake. About one tree in four is in bloom.
+function drawSpringForest(colors, fromX = 0, toX = WIDTH) {
+  const forestColors = [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush];
+  drawShoreForest(forestColors, colors.farBush[0], fromX, toX);
+}
+
+// The lake and the meadow, without the details, for the strip between two seasons (see joins.js).
+// getGroundTopY gives the top edge of the meadow.
+function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
+  drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
+  drawMeadow(colors, fromX, toX, getGroundTopY);
+}
+
+// The mountains and the far forest, for the strip between two seasons (see joins.js).
+// getHeightShare makes the mountains sink into the sea, in the join next to summer.
+function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawSpringForest(colors, fromX, toX);
+}
+
+function drawMeadowDetails(colors) {
+  drawGrassBlades(grassBlades, colors.grassTuft);
+
+  // Each flower is a colored dot on a green stem.
+  flowers.forEach((flower, i) => {
+    ctx.fillStyle = colors.grass;
+    ctx.fillRect(flower.x, flower.y + 1, 1, 1);
+    ctx.fillStyle = colors.flowers[i % colors.flowers.length];
+    ctx.fillRect(flower.x, flower.y, 1, 1);
+  });
+}
+
+function drawButterfly(colors, time) {
+  const x = Math.round(160 + Math.sin(time * 0.35) * 70);
+  const y = Math.round(154 + Math.sin(time * 1.3) * 6 + Math.sin(time * 0.7) * 4);
+  const isWingsOpen = Math.floor(time * 8) % 2 === 0;
+
+  ctx.fillStyle = colors.butterfly;
+  if (isWingsOpen) {
+    drawPixelPicture(BUTTERFLY_WINGS_OPEN, x, y);
+  } else {
+    drawPixelPicture(BUTTERFLY_WINGS_CLOSED, x, y);
+  }
+}
+
+// Everything in the spring scene that does not move.
+function drawSpringLand(colors) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow);
+  drawSpringForest(colors);
+  drawMeadow(colors);
+  drawMeadowDetails(colors);
+
+  const treeColors = getStrokeTreeColors(colors, colors.blossomTree);
+  SPRING_TREES.forEach((tree) => {
+    drawStrokeTree(tree, treeColors);
+    // Some trees stand below the bottom edge, so keep the grass on screen.
+    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
+  });
+  SPRING_TUFTS.forEach((tuft) => {
+    drawGrassTuft(tuft.x, tuft.y, 10, colors.grassTuft);
+  });
+}
+
+function drawSpring(colors, time, sky) {
+  // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
+  drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
+  drawCached("spring", colors, () => drawSpringLand(colors));
+
+  drawButterfly(colors, time);
+  drawFallingThings(fallingPetals, time, {
+    colors: colors.petals,
+    size: FINE_PIXEL,
+    fallSpeed: 7,
+    windSpeed: 10,
+    swayWidth: 3,
+  });
+}

@@ -1,0 +1,424 @@
+// Summer: a beach with a palm tree, and an island with a lighthouse far out at sea.
+
+// Daytime colors. At other times of day, the sky tint mixes into them.
+const SUMMER_COLORS = {
+  sea: ["#3f8fd0", "#2f7cc0", "#2569ad", "#1d5898"],
+  wave: "#7cc0ec",
+  foam: "#ffffff",
+  wetSand: "#c9a27a",
+  sand: "#f2d39b",
+  sandDot: "#d9b680",
+  palmTrunkLight: "#c49a64",
+  palmTrunk: "#a0784a",
+  palmRing: "#6b4f31",
+  palmLeafHighlight: "#d6ec7a",
+  palmLeafLight: "#a6d84a",
+  palmLeaf: "#5fae3a",
+  palmLeafShade: "#2e7a2e",
+  palmLeafBack: "#245e2a",
+  coconut: "#5a3a22",
+  // The island is far away, so its greens are a bit blue and pale. 3 shades, dark first.
+  island: ["#2f6b4c", "#4d9156", "#80bd6c"],
+  // The hill at the back is even further away, so it is paler still. Body, then the lit top edge.
+  islandFar: ["#7aa596", "#9cc2a8"],
+  islandSand: "#e9d9ae",
+  islandReflection: "#2f74b4",
+  rock: "#8a8f96",
+  rockShade: "#5f646b",
+  lighthouse: "#f4f1ea",
+  lighthouseShade: "#c9c4bb",
+  lighthouseTop: "#c8423a",
+};
+
+// The lighthouse lamp glows, so the night does not make it darker. That is why it is not in SUMMER_COLORS.
+const LIGHTHOUSE_LAMP_COLOR = "#fff1a8";
+
+// The middle of the water line. All seasons have their shore at about y 140, so the shore stays
+// level from season to season. The tide moves it up and down from here.
+const SHORE_Y = 140;
+// Near the left and right edges of the scene, the tide and the ripples fade out over this width,
+// in grid steps. Then the water line meets the joins at a fixed height.
+const TIDE_EDGE_WIDTH = 60;
+
+// The island starts at ISLAND_LEFT and goes past the right edge. The lighthouse stands on a rock
+// at its left tip. All in grid steps.
+// They stay right of the clock, so the clock never covers the lighthouse.
+const ISLAND_LEFT = 230;
+// The island goes past the right edge of the scene and ends there, in the scene's margin.
+const ISLAND_RIGHT = WIDTH + 36;
+const LIGHTHOUSE = { x: 226, baseY: HORIZON_Y - 2, height: 10 };
+
+// The palm's leaves (fronds). They all start at the top of the trunk and spread out like a fan.
+// They are drawn in this order, so the last ones are in front.
+// angle: the direction a frond starts in, in degrees. 0 is right, -90 is up, 90 is down.
+// length: in grid steps. droop: how far the tip hangs below a straight line.
+// isBack: back fronds are darker, so the crown looks deep.
+// The wind blows to the right, so the right fronds are a bit longer.
+const PALM_FRONDS = [
+  { angle: -125, length: 28, droop: 20, isBack: true },
+  { angle: -55, length: 32, droop: 24, isBack: true },
+  { angle: -95, length: 24, droop: 26, isBack: true },
+  { angle: -170, length: 38, droop: 28, isBack: false },
+  { angle: 150, length: 28, droop: 14, isBack: false },
+  { angle: -10, length: 46, droop: 32, isBack: false },
+  { angle: 30, length: 32, droop: 16, isBack: false },
+  { angle: -140, length: 32, droop: 26, isBack: false },
+  { angle: -40, length: 36, droop: 30, isBack: false },
+  { angle: 75, length: 22, droop: 6, isBack: false },
+];
+
+// Each frond is painted in layers, like the marker strokes in the inspiration.
+// The dark strokes are close together, so they make one solid shape with separate tips at the edge.
+// The lighter strokes on top are further apart, so each one shows.
+// spacing: the space between two strokes along the rib, in grid steps.
+// lengthShare: how long the strokes are, compared to the full leaflet.
+// width: how wide a stroke starts, in grid steps. It gets thinner toward the tip.
+// strokeShare: how many of the places get a stroke.
+const FRONT_FROND_LAYERS = [
+  { colorName: "palmLeafShade", spacing: 0.5, lengthShare: 1, width: 2, strokeShare: 1 },
+  { colorName: "palmLeaf", spacing: 1, lengthShare: 0.7, width: 1.5, strokeShare: 0.9 },
+  { colorName: "palmLeafLight", spacing: 1.5, lengthShare: 0.45, width: 1, strokeShare: 0.7 },
+  { colorName: "palmLeafHighlight", spacing: 2, lengthShare: 0.25, width: 1, strokeShare: 0.5 },
+];
+const BACK_FROND_LAYERS = [
+  { colorName: "palmLeafBack", spacing: 0.5, lengthShare: 1, width: 2, strokeShare: 1 },
+  { colorName: "palmLeafShade", spacing: 1.5, lengthShare: 0.7, width: 1, strokeShare: 0.8 },
+];
+
+// Leaflets grow on both sides of the rib. The side that faces down shows the full leaflets,
+// and the side that faces up shows shorter ones.
+const UPPER_SIDE_SHARE = 0.4;
+
+const waveDashes = makeRandomPoints(30, HORIZON_Y + 4, SHORE_Y - 4);
+const sandDots = makeRandomPoints(50, SHORE_Y + 10, HEIGHT);
+
+function drawSea(colors, time, sky) {
+  drawBands(colors.sea, HORIZON_Y, HEIGHT);
+
+  ctx.fillStyle = colors.wave;
+  waveDashes.forEach((dash, i) => {
+    const drift = Math.round(Math.sin(time * 0.8 + i) * 3);
+    ctx.fillRect(dash.x + drift, dash.y, dash.length, 1);
+  });
+
+  drawReflection(sky, HORIZON_Y, SHORE_Y, time);
+}
+
+// The water line moves in and out like the tide, with small ripples along it.
+// Near the edges of the scene, and outside it, it stays still at SHORE_Y.
+function getWaterLineY(x, time) {
+  const ripple = Math.sin(x * 0.06 + time) * 2;
+  const tide = Math.sin(time * 0.6) * 4;
+  const distanceFromEdge = Math.min(x, WIDTH - x);
+  const motionShare = easeInOut(Math.min(1, Math.max(0, distanceFromEdge / TIDE_EDGE_WIDTH)));
+  return toFinePixel(SHORE_Y + (ripple + tide) * motionShare);
+}
+
+// fromX and toX limit the shore to a part of the width.
+// getLineY gives the water line at x. A join passes its own, so the edges of two seasons meet.
+// The dry sand then moves with it, and keeps the same distance from the water line.
+function drawShore(colors, time, fromX = 0, toX = WIDTH, getLineY = (x) => getWaterLineY(x, time)) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
+    const ownWaterLineY = getWaterLineY(x, time);
+    const waterLineY = getLineY(x);
+    const drySandY = SHORE_Y + 7 + Math.round(Math.sin(x * 0.1)) + (waterLineY - ownWaterLineY);
+
+    ctx.fillStyle = colors.wetSand;
+    ctx.fillRect(x, waterLineY, FINE_PIXEL, HEIGHT - waterLineY);
+    ctx.fillStyle = colors.sand;
+    ctx.fillRect(x, drySandY, FINE_PIXEL, HEIGHT - drySandY);
+    ctx.fillStyle = colors.foam;
+    ctx.fillRect(x, waterLineY - 1, FINE_PIXEL, 3 * FINE_PIXEL);
+  }
+}
+
+function drawSandDots(colors) {
+  ctx.fillStyle = colors.sandDot;
+  sandDots.forEach((dot) => {
+    ctx.fillRect(dot.x, dot.y, 1, 1);
+  });
+}
+
+// The sea and the beach, without the details, for the strip between two seasons (see joins.js).
+// getGroundTopY gives the water line.
+function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
+  drawBands(colors.sea, HORIZON_Y, HEIGHT, fromX, toX);
+  drawShore(colors, time, fromX, toX, getGroundTopY);
+}
+
+// The trunk bends to the right as it goes up. It is wide at the bottom and thin at the top.
+// It has a light left edge and a shaded right side, with short bark lines across it.
+// Returns the middle of the trunk top, where the fronds start.
+function drawPalmTrunk(colors, baseX, baseY, trunkHeight, trunkBend) {
+  let topX = baseX;
+  for (let i = 0; i < trunkHeight; i += FINE_PIXEL) {
+    const share = i / trunkHeight;
+    const middleX = baseX + Math.sin(share * (Math.PI / 2)) * trunkBend;
+    const width = 6 + toFinePixel(4 * Math.pow(1 - share, 2));
+    const leftX = toFinePixel(middleX - width / 2);
+    const shadeWidth = toFinePixel(width * 0.35);
+    const y = baseY - i;
+
+    ctx.fillStyle = colors.palmTrunk;
+    ctx.fillRect(leftX, y, width, FINE_PIXEL);
+    ctx.fillStyle = colors.palmTrunkLight;
+    ctx.fillRect(leftX, y, 1, FINE_PIXEL);
+    ctx.fillStyle = colors.palmRing;
+    ctx.fillRect(leftX + width - shadeWidth, y, shadeWidth, FINE_PIXEL);
+
+    // Short bark lines at uneven places, so the trunk does not look like a ladder.
+    if (pseudoRandom(i, 1) > 0.8) {
+      const barkStartX = leftX + 1 + toFinePixel(pseudoRandom(i, 2) * width * 0.4);
+      ctx.fillRect(barkStartX, y, toFinePixel(width * 0.4), FINE_PIXEL);
+    }
+    topX = middleX;
+  }
+  return topX;
+}
+
+// The points along a frond's rib, one per fine pixel.
+// The frond bends down more toward the tip, like a branch under its own weight.
+// The wind moves the tip the most.
+function getFrondRib(frond, topX, topY, sway) {
+  const angle = toRadians(frond.angle);
+  const rib = [];
+  for (let distance = 0; distance <= frond.length; distance += FINE_PIXEL) {
+    const share = distance / frond.length;
+    const hang = (frond.droop + sway * 2) * share * share;
+    rib.push({
+      share: share,
+      x: topX + Math.cos(angle) * distance,
+      y: topY + Math.sin(angle) * distance + hang,
+    });
+  }
+  return rib;
+}
+
+// Returns the directions the two leaflets at a point of the rib grow in, as steps of length 1.
+// The side that faces down comes first. Each leaflet grows out to its side of the rib
+// and leans toward the tip of the frond.
+function getLeafletDirections(rib, index) {
+  const nextPoint = rib[Math.min(index + 1, rib.length - 1)];
+  const previousPoint = rib[Math.max(index - 1, 0)];
+  const alongX = nextPoint.x - previousPoint.x;
+  const alongY = nextPoint.y - previousPoint.y;
+  const alongLength = Math.hypot(alongX, alongY);
+  const tipwardX = alongX / alongLength;
+  const tipwardY = alongY / alongLength;
+
+  // The two sides of the rib point at a right angle to it.
+  let sides = [
+    { x: -tipwardY, y: tipwardX },
+    { x: tipwardY, y: -tipwardX },
+  ];
+  if (sides[1].y > sides[0].y) {
+    sides = [sides[1], sides[0]];
+  }
+
+  return sides.map((side) => {
+    const directionX = side.x + tipwardX * 0.6;
+    const directionY = side.y + tipwardY * 0.6;
+    const directionLength = Math.hypot(directionX, directionY);
+    return { x: directionX / directionLength, y: directionY / directionLength };
+  });
+}
+
+// One marker stroke: it keeps its width for the first half, then gets thin toward the tip.
+// It bends down a little at the end, the way a leaflet hangs.
+function drawLeafletStroke(fromX, fromY, direction, length, startWidth) {
+  for (let distance = 0; distance < length; distance += FINE_PIXEL) {
+    const widthShare = Math.min(1, (1 - distance / length) * 2);
+    const width = Math.max(FINE_PIXEL, toFinePixel(startWidth * widthShare));
+    const hang = (distance * distance * 0.25) / length;
+    const x = fromX + direction.x * distance - width / 2;
+    const y = fromY + direction.y * distance + hang - width / 2;
+    ctx.fillRect(toFinePixel(x), toFinePixel(y), width, width);
+  }
+}
+
+// A frond is a rib with leaflets on both sides, like a feather.
+// The leaflets are longest a bit before the middle of the frond, and short at both ends.
+function drawFrond(frond, frondIndex, topX, topY, sway, colors) {
+  const rib = getFrondRib(frond, topX, topY, sway);
+  let layers = FRONT_FROND_LAYERS;
+  if (frond.isBack) {
+    layers = BACK_FROND_LAYERS;
+  }
+
+  layers.forEach((layer, layerIndex) => {
+    ctx.fillStyle = colors[layer.colorName];
+    const pointsPerStroke = Math.round(layer.spacing / FINE_PIXEL);
+    for (let index = 0; index < rib.length; index += pointsPerStroke) {
+      // pseudoRandom picks the same leaflets in every frame. The numbers give each frond and layer its own pick.
+      if (pseudoRandom(frondIndex * 100 + index, layerIndex) >= layer.strokeShare) {
+        continue;
+      }
+      const point = rib[index];
+      const fullLength = frond.length * 0.24 * Math.sin(Math.PI * Math.pow(point.share, 0.75));
+      // Each leaflet is a bit longer or shorter than the next one, so the edge looks hand-painted.
+      const randomShare = 0.85 + pseudoRandom(frondIndex, index) * 0.3;
+      const leafletLength = fullLength * randomShare * layer.lengthShare;
+      const [lowerSide, upperSide] = getLeafletDirections(rib, index);
+
+      drawLeafletStroke(point.x, point.y, upperSide, leafletLength * UPPER_SIDE_SHARE, layer.width);
+      drawLeafletStroke(point.x, point.y, lowerSide, leafletLength, layer.width);
+    }
+  });
+
+  // The rib: a light line from the trunk top to the tip of the frond.
+  ctx.fillStyle = colors.palmLeafLight;
+  if (frond.isBack) {
+    ctx.fillStyle = colors.palmLeaf;
+  }
+  for (let i = 1; i < rib.length; i++) {
+    drawLine(rib[i - 1].x, rib[i - 1].y, rib[i].x, rib[i].y, FINE_PIXEL);
+  }
+}
+
+function drawPalmTree(colors, time) {
+  const baseX = 32;
+  const baseY = 178;
+  const trunkHeight = 85;
+  const topY = baseY - trunkHeight;
+  const topX = drawPalmTrunk(colors, baseX, baseY, trunkHeight, 16);
+
+  ctx.fillStyle = colors.coconut;
+  drawCircle(topX - 2, topY + 3, 2);
+  drawCircle(topX + 2, topY + 4, 2);
+
+  // Each frond sways at its own moment, so the crown moves like a real one in the wind.
+  PALM_FRONDS.forEach((frond, frondIndex) => {
+    const sway = Math.sin(time * 1.5 + frondIndex * 0.8);
+    drawFrond(frond, frondIndex, topX, topY, sway, colors);
+  });
+}
+
+// The hill at the back of the island: a tall round hill on the right, and a lower one before it.
+function getIslandBackHeight(x) {
+  const bigHill = 13 * Math.exp(-Math.pow((x - 300) / 28, 2));
+  const smallHill = 6 * Math.exp(-Math.pow((x - 262) / 14, 2));
+  return bigHill + smallHill;
+}
+
+// The front of the island: it rises from the low tip on the left, then stays low and bumpy.
+function getIslandFrontHeight(x) {
+  if (x < ISLAND_LEFT || x > ISLAND_RIGHT) {
+    return 0;
+  }
+  const rise = Math.min(1, (x - ISLAND_LEFT) / 20, (ISLAND_RIGHT - x) / 20);
+  return rise * (4 + Math.sin(x * 0.15));
+}
+
+// The pale back hill, with a lit top edge and a few lighter dots for its far-away trees.
+function drawIslandBackHill(colors) {
+  for (let x = ISLAND_LEFT + 10; x < ISLAND_RIGHT; x += FINE_PIXEL) {
+    const height = toFinePixel(getIslandBackHeight(x));
+    if (height < 1) {
+      continue;
+    }
+    const topY = HORIZON_Y - height;
+    ctx.fillStyle = colors.islandFar[0];
+    ctx.fillRect(x, topY, FINE_PIXEL, height);
+    ctx.fillStyle = colors.islandFar[1];
+    ctx.fillRect(x, topY, FINE_PIXEL, FINE_PIXEL);
+    // pseudoRandom keeps the tree dots in the same places in every frame.
+    for (let y = topY + 2; y < HORIZON_Y; y += 1.5) {
+      if (pseudoRandom(x, y) > 0.85) {
+        ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
+      }
+    }
+  }
+}
+
+// The green front of the island, covered in round tree tops of different sizes, with gaps.
+function drawIslandFront(colors) {
+  ctx.fillStyle = colors.island[0];
+  for (let x = ISLAND_LEFT; x < ISLAND_RIGHT; x += FINE_PIXEL) {
+    const height = toFinePixel(getIslandFrontHeight(x));
+    ctx.fillRect(x, HORIZON_Y - height, FINE_PIXEL, height);
+  }
+  // pseudoRandom gives each tree top its own size and leaves some places empty.
+  for (let x = ISLAND_LEFT + 3; x < ISLAND_RIGHT - 6; x += 2) {
+    if (pseudoRandom(x, 31) < 0.3) {
+      continue;
+    }
+    const radius = 1 + Math.floor(pseudoRandom(x, 32) * 2.5);
+    drawBush(x, HORIZON_Y - getIslandFrontHeight(x) + radius + 0.5, radius, colors.island);
+  }
+}
+
+// A thin sandy edge at the waterline, and the island's dark reflection in the water under it.
+function drawIslandShore(colors) {
+  ctx.fillStyle = colors.islandSand;
+  ctx.fillRect(ISLAND_LEFT + 2, HORIZON_Y - 1, ISLAND_RIGHT - ISLAND_LEFT - 4, 1);
+  ctx.fillStyle = colors.islandReflection;
+  for (let y = HORIZON_Y; y < HORIZON_Y + 4; y += FINE_PIXEL) {
+    // It ends where the island's tree tops end, so it does not cover the far shore in the join after summer.
+    for (let x = LIGHTHOUSE.x - 2; x < ISLAND_RIGHT - 6; x += 2) {
+      // The reflection breaks up further from the island, so fewer lines show lower down.
+      if (pseudoRandom(x, y) > 0.3 + (y - HORIZON_Y) * 0.15) {
+        ctx.fillRect(x, y, 2, FINE_PIXEL);
+      }
+    }
+  }
+}
+
+// The lighthouse on a rock at the left tip: a white tower, shaded on the right,
+// with a red band, a red gallery and a red roof. The lamp is drawn on its own, because it flashes.
+function drawLighthouse(colors) {
+  const x = LIGHTHOUSE.x;
+  const towerTopY = LIGHTHOUSE.baseY - LIGHTHOUSE.height;
+
+  ctx.fillStyle = colors.rock;
+  ctx.fillRect(x - 2, LIGHTHOUSE.baseY, 7, 2);
+  ctx.fillRect(x - 1, LIGHTHOUSE.baseY - 1, 5, 1);
+  ctx.fillStyle = colors.rockShade;
+  ctx.fillRect(x + 3, LIGHTHOUSE.baseY, 2, 2);
+
+  ctx.fillStyle = colors.lighthouse;
+  ctx.fillRect(x, towerTopY, 2, LIGHTHOUSE.height);
+  ctx.fillStyle = colors.lighthouseShade;
+  ctx.fillRect(x + 1.5, towerTopY, FINE_PIXEL, LIGHTHOUSE.height);
+  ctx.fillStyle = colors.lighthouseTop;
+  ctx.fillRect(x, towerTopY + 4, 2, 1.5);
+  ctx.fillRect(x - FINE_PIXEL, towerTopY - 1, 3, 1);
+  ctx.fillRect(x + FINE_PIXEL, towerTopY - 3, 1, FINE_PIXEL);
+}
+
+// An island far out at sea, from back to front.
+function drawIsland(colors) {
+  drawIslandBackHill(colors);
+  drawIslandFront(colors);
+  drawIslandShore(colors);
+  drawLighthouse(colors);
+}
+
+// The lighthouse lamp flashes for a moment every few seconds, as its light turns around.
+function drawLighthouseLamp(colors, time) {
+  ctx.fillStyle = colors.lighthouseShade;
+  if (time % 4 < 0.8) {
+    ctx.fillStyle = LIGHTHOUSE_LAMP_COLOR;
+  }
+  ctx.fillRect(LIGHTHOUSE.x, LIGHTHOUSE.baseY - LIGHTHOUSE.height - 2.5, 2, 1.5);
+}
+
+function drawSummer(colors, time, sky) {
+  drawSea(colors, time, sky);
+  // The island does not move, so it is drawn once and copied after that.
+  const islandColors = {
+    island: colors.island,
+    islandFar: colors.islandFar,
+    islandSand: colors.islandSand,
+    islandReflection: colors.islandReflection,
+    rock: colors.rock,
+    rockShade: colors.rockShade,
+    lighthouse: colors.lighthouse,
+    lighthouseShade: colors.lighthouseShade,
+    lighthouseTop: colors.lighthouseTop,
+  };
+  drawCached("summer-island", islandColors, () => drawIsland(islandColors));
+  drawLighthouseLamp(colors, time);
+  drawShore(colors, time);
+  drawSandDots(colors);
+  drawPalmTree(colors, time);
+}
