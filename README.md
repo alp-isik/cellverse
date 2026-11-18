@@ -9,7 +9,7 @@ A live digital clock over an animated pixel-art scene that follows the season an
   - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, a butterfly and falling petals
   - **Summer**: a beach with a palm tree, waves and a moving tide
   - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench and falling leaves
-  - **Winter**: snowy mountains, a frozen lake, a pine forest, a cabin with a smoking chimney, a Christmas tree with blinking lights and falling snow
+  - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, and falling snow
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
 - Smooth changes: the colors fade over an hour from one time of day to the next, and the scene fades over 1.5 seconds when the season changes
@@ -51,10 +51,10 @@ With a test season, the sun follows a day in the middle of that season, so summe
 | `index.html` | Page markup: the background canvas and the clock |
 | `styles.css` | Layout, canvas scaling and clock styling |
 | `time.js` | The time the page shows: the real time, or the demo's moved, paused or sped-up time |
-| `script.js` | Reads the page time and refreshes the clock |
+| `clock.js` | Reads the page time and refreshes the clock |
+| `demo.js` | The demo panel that shows with `?demo` |
 | `background/drawing.js` | Canvas setup and shared drawing tools: circles, color bands, trees, mountains, falling snow and leaves |
 | `background/sun.js` | Location, sunrise and sunset, time of day and the position of the sun and moon |
 | `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and bird |
 | `background/seasons/*.js` | One file for each season's scene |
 | `background/main.js` | Picks the season and time of day, and draws the scene 12 times per second |
-| `background/demo.js` | The demo panel that shows with `?demo` |

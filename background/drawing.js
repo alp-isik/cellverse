@@ -31,27 +31,40 @@ const drawingCache = new Map();
 // colors: all the colors the part uses. A change in them makes the cache draw the part again.
 // drawPart: a function that draws the part.
 function drawCached(name, colors, drawPart) {
+  const cachedCanvas = getCachedCanvas(name, colors, drawPart);
+  ctx.drawImage(cachedCanvas, 0, 0, WIDTH, HEIGHT);
+}
+
+// The whole scene, as an area for getCachedCanvas.
+const SCENE_AREA = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
+
+// Returns the hidden canvas for a part of the scene. It draws the part first if the colors changed.
+// area is the part of the scene the canvas holds, in grid steps: { x, y, width, height }.
+// A small area, like one tier of a tree, keeps the hidden canvas small.
+function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
   const colorsKey = JSON.stringify(colors);
   let cached = drawingCache.get(name);
   if (cached === undefined) {
     const hiddenCanvas = document.createElement("canvas");
-    hiddenCanvas.width = canvas.width;
-    hiddenCanvas.height = canvas.height;
+    hiddenCanvas.width = area.width * PIXELS_PER_STEP;
+    hiddenCanvas.height = area.height * PIXELS_PER_STEP;
     const hiddenCtx = hiddenCanvas.getContext("2d");
-    hiddenCtx.scale(PIXELS_PER_STEP, PIXELS_PER_STEP);
+    // Move the drawing, so the top left corner of the area lands on the top left of the canvas.
+    hiddenCtx.setTransform(PIXELS_PER_STEP, 0, 0, PIXELS_PER_STEP, -area.x * PIXELS_PER_STEP, -area.y * PIXELS_PER_STEP);
     cached = { canvas: hiddenCanvas, ctx: hiddenCtx, colorsKey: null };
     drawingCache.set(name, cached);
   }
 
   if (cached.colorsKey !== colorsKey) {
-    cached.ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    cached.ctx.clearRect(area.x, area.y, area.width, area.height);
     ctx = cached.ctx;
     drawPart();
     ctx = screenCtx;
     cached.colorsKey = colorsKey;
   }
-  ctx.drawImage(cached.canvas, 0, 0, WIDTH, HEIGHT);
+  return cached.canvas;
 }
+
 
 // Rounds a value down to a whole fine pixel, so shapes stay sharp and never blur.
 function toFinePixel(value) {
@@ -414,79 +427,232 @@ function drawPineTree(centerX, baseY, height, colors) {
   }
 }
 
-// A pine tree in the marker style of the inspiration: tiers of drooping branches with short
-// needle strokes. The lowest tier is drawn first, so the higher branches hang over the lower ones.
+// The space between two tiers of pine branches, in grid steps. It is a bit more than the needles
+// hang down, so the top of each tier shows, with its snow.
+const PINE_TIER_SPACING = 3;
+
+// Pine trees in the marker style of the inspiration: a trunk with tiers of drooping branches
+// with short needle strokes. pine is { x, baseY, height }.
 // colors needs trunk, leavesDark, leaves and leavesLight. colors.snow and colors.snowShade are
-// optional: they put lumps of snow on the outer ends of the branches.
-function drawStrokePine(centerX, baseY, height, colors) {
-  const trunkHeight = Math.max(3, Math.floor(height / 7));
-  const crownBottomY = baseY - trunkHeight;
-  const crownHeight = height - trunkHeight;
-  const maxBranchLength = height * 0.34;
+// optional: they put lumps of snow on the branches.
 
-  ctx.fillStyle = colors.trunk;
-  ctx.fillRect(toFinePixel(centerX - 1.5), crownBottomY - 2, 3, trunkHeight + 2);
+function getPineTrunkHeight(pine) {
+  return Math.max(3, Math.floor(pine.height / 7));
+}
 
-  // A dark core behind the branches, so no sky shows through the middle of the tree.
-  ctx.fillStyle = colors.leavesDark;
-  for (let row = 0; row < crownHeight; row += FINE_PIXEL) {
-    const halfWidth = toFinePixel(maxBranchLength * 0.35 * (row / crownHeight));
-    ctx.fillRect(centerX - halfWidth, baseY - height + row, halfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
-  }
+function getPineMaxBranchLength(pine) {
+  return pine.height * 0.44;
+}
 
-  let tier = 0;
-  for (let y = crownBottomY; y > baseY - height + 1; y -= 2.5) {
+// Plans the tiers of a pine, from the lowest to the highest. Each tier has its height, its branch
+// length, and the area it fills, so it can be cached on its own small canvas.
+function getPineTiers(pine) {
+  const crownBottomY = pine.baseY - getPineTrunkHeight(pine);
+  const crownHeight = crownBottomY - (pine.baseY - pine.height);
+  const tiers = [];
+  for (let y = crownBottomY; y > pine.baseY - pine.height + 1; y -= PINE_TIER_SPACING) {
+    const index = tiers.length;
     const heightShare = (crownBottomY - y) / crownHeight;
     // The tiers come in groups of 3: short, middle, long. The long ones stick out,
     // so the outline is a stack of layers, not a smooth cone.
-    const layerShare = 0.7 + 0.15 * (tier % 3);
+    const layerShare = 0.7 + 0.15 * (index % 3);
     // pseudoRandom makes each tier a bit longer or shorter, so the outline looks hand-painted.
-    const randomShare = 0.9 + pseudoRandom(centerX, y) * 0.2;
-    const branchLength = (maxBranchLength * (1 - heightShare) + 2) * layerShare * randomShare;
-    drawPineBranch(centerX, y, -1, branchLength, colors);
-    drawPineBranch(centerX, y, 1, branchLength, colors);
-    tier++;
+    const randomShare = 0.9 + pseudoRandom(pine.x, y) * 0.2;
+    const branchLength = (getPineMaxBranchLength(pine) * (1 - heightShare) + 2) * layerShare * randomShare;
+    // Room for the needles at the tips, the snow on top and the droop below.
+    const area = {
+      x: toFinePixel(pine.x - branchLength - 3),
+      y: toFinePixel(y - 3),
+      width: Math.ceil(branchLength * 2 + 6),
+      height: Math.ceil(branchLength * 0.5 + 9),
+    };
+    tiers.push({ index, y, heightShare, branchLength, area });
   }
+  return tiers;
+}
+
+// The trunk, and a dark core behind the branches, so no sky shows through the middle of the tree.
+function drawPineTrunk(pine, colors) {
+  const trunkHeight = getPineTrunkHeight(pine);
+  const crownBottomY = pine.baseY - trunkHeight;
+  const crownHeight = pine.height - trunkHeight;
+  const coreHalfWidth = getPineMaxBranchLength(pine) * 0.5;
+
+  ctx.fillStyle = colors.trunk;
+  ctx.fillRect(toFinePixel(pine.x - 1.5), crownBottomY - 2, 3, trunkHeight + 2);
+
+  ctx.fillStyle = colors.leavesDark;
+  for (let row = 0; row < crownHeight; row += FINE_PIXEL) {
+    const halfWidth = toFinePixel(coreHalfWidth * (row / crownHeight));
+    ctx.fillRect(pine.x - halfWidth, pine.baseY - pine.height + row, halfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
+  }
+}
+
+// One tier: a branch to each side, short branches toward the viewer, and snow on top.
+function drawPineTier(pine, tier, colors) {
+  drawPineBranch(pine.x, tier.y, -1, tier.branchLength, colors);
+  drawPineBranch(pine.x, tier.y, 1, tier.branchLength, colors);
+  drawPineFrontBranches(pine.x, tier.y, tier.branchLength, colors);
+  // The snow goes last, so the front branches of this tier do not cover it.
+  if (colors.snow) {
+    drawBranchSnow(pine.x, tier.y, -1, tier.branchLength, colors);
+    drawBranchSnow(pine.x, tier.y, 1, tier.branchLength, colors);
+  }
+}
+
+// How far the branch tips of a tier move down in the wind, in grid steps. Less than 0 moves them up.
+// A gust moves across the scene from left to right, so the trees on the left move a moment earlier,
+// and the whole tree bends together. Higher tiers are lighter, so they move a bit more.
+function getPineTierBend(pine, tier, time) {
+  const gustTime = time - pine.x * 0.02;
+  const sway = Math.sin(gustTime * 0.8);
+  // Two slow waves at different speeds never line up the same way twice,
+  // so the gusts get stronger and weaker in a way that feels random.
+  const gust = 0.5 + 0.3 * Math.sin(gustTime * 0.31) + 0.2 * Math.sin(gustTime * 0.83 + 1.3);
+  // Each tier also flutters a little, at its own speed and its own moment.
+  const flutterSpeed = 1.5 + pseudoRandom(pine.x, tier.index) * 1.5;
+  const flutter = 0.3 * Math.sin(time * flutterSpeed + pseudoRandom(tier.index, pine.x) * 6.3);
+  return (sway * gust + flutter) * (0.6 + 0.6 * tier.heightShare);
+}
+
+// How far the branch moves down at x, in grid steps. Near the trunk it stays still, and the
+// further out, the more it moves, the way the palm leaves bend. It rounds to the nearest
+// fine pixel, so the branch stays sharp.
+function getBranchBendOffset(pine, tier, bend, x) {
+  const share = Math.min(1, Math.abs(x - pine.x) / tier.branchLength);
+  return Math.round(bend * share * share * PIXELS_PER_STEP) / PIXELS_PER_STEP;
+}
+
+// Copies a cached tier so its branches bend. The tier is copied in column strips, and each strip
+// moves down by the bend at its distance from the trunk. Columns next to each other that move
+// by the same amount are copied together, so a tier needs only a few copies.
+function drawBendingTier(tierCanvas, pine, tier, bend) {
+  const area = tier.area;
+  const areaRight = area.x + area.width;
+  let stripStartX = area.x;
+  while (stripStartX < areaRight) {
+    const stripOffset = getBranchBendOffset(pine, tier, bend, stripStartX);
+    let stripEndX = stripStartX + FINE_PIXEL;
+    while (stripEndX < areaRight && getBranchBendOffset(pine, tier, bend, stripEndX) === stripOffset) {
+      stripEndX += FINE_PIXEL;
+    }
+    const stripWidth = stripEndX - stripStartX;
+    ctx.drawImage(
+      tierCanvas,
+      (stripStartX - area.x) * PIXELS_PER_STEP, 0, stripWidth * PIXELS_PER_STEP, area.height * PIXELS_PER_STEP,
+      stripStartX, area.y + stripOffset, stripWidth, area.height
+    );
+    stripStartX = stripEndX;
+  }
+}
+
+// Draws a pine whose branches move in the wind. The trunk and each tier are drawn once on their
+// own hidden canvas. In every frame they are only copied, with the branches of each tier bent.
+// The lowest tier is drawn first, so the higher branches hang over the lower ones.
+// name must be different for each pine.
+function drawSwayingPine(name, pine, colors, time) {
+  const maxBranchLength = getPineMaxBranchLength(pine);
+  const trunkArea = {
+    x: toFinePixel(pine.x - maxBranchLength * 0.5 - 1),
+    y: toFinePixel(pine.baseY - pine.height - 1),
+    width: Math.ceil(maxBranchLength + 2),
+    height: Math.ceil(pine.height + 2),
+  };
+  const trunkCanvas = getCachedCanvas(name + "-trunk", colors, () => drawPineTrunk(pine, colors), trunkArea);
+  ctx.drawImage(trunkCanvas, trunkArea.x, trunkArea.y, trunkArea.width, trunkArea.height);
+
+  getPineTiers(pine).forEach((tier) => {
+    const drawTier = () => drawPineTier(pine, tier, colors);
+    const tierCanvas = getCachedCanvas(name + "-tier-" + tier.index, colors, drawTier, tier.area);
+    drawBendingTier(tierCanvas, pine, tier, getPineTierBend(pine, tier, time));
+  });
+}
+
+// The length of one snow lump along a branch, in grid steps.
+const SNOW_LUMP_LENGTH = 2.5;
+
+// Returns the y of a pine branch at a distance from the trunk. The branch droops toward its tip.
+function getPineBranchY(trunkY, distance, length) {
+  const share = distance / length;
+  return toFinePixel(trunkY + distance * 0.25 + share * share * length * 0.25);
 }
 
 // One pine branch: it goes out from the trunk and droops toward the tip,
 // with needle strokes hanging from it. direction is -1 for left and 1 for right.
-// The light comes from the top left, so the left branches get more light needle strokes.
 function drawPineBranch(trunkX, trunkY, direction, length, colors) {
-  let lightShare = 0.25;
-  if (direction < 0) {
-    lightShare = 0.55;
-  }
-
   for (let distance = 0; distance <= length; distance += FINE_PIXEL) {
     const share = distance / length;
     const x = toFinePixel(trunkX + direction * distance);
-    const y = toFinePixel(trunkY + distance * 0.25 + share * share * length * 0.25);
     // Needles get longer toward the outer end, so each tier ends in a soft fringe.
-    const needleLength = 2 + 2.5 * share;
+    drawNeedleBunch(x, getPineBranchY(trunkY, distance, length), direction, 1.75 + 2.5 * share, colors);
+  }
+}
 
-    ctx.fillStyle = colors.leaves;
-    drawNeedle(x, y, direction, needleLength);
-    if (pseudoRandom(x, y) < lightShare) {
-      ctx.fillStyle = colors.leavesLight;
-      drawNeedle(x, y, direction, needleLength * 0.6);
+// Snow lies in lumps on a branch, not along all of it. A lump is highest in its middle,
+// and it has a blue shadow under it. The lumps stay off the thin outer tips, so the white snow
+// sits against the dark tree and the outline of the tree stays dark against the snow field.
+function drawBranchSnow(trunkX, trunkY, direction, length, colors) {
+  for (let distance = length * 0.15; distance <= length * 0.75; distance += FINE_PIXEL) {
+    const lump = Math.floor(distance / SNOW_LUMP_LENGTH);
+    // pseudoRandom picks the same lumps in every frame.
+    if (pseudoRandom(lump, trunkY + direction) < 0.3) {
+      continue;
     }
+    const placeInLump = distance / SNOW_LUMP_LENGTH - lump;
+    const lumpHeight = toFinePixel(1 + 1.5 * Math.sin(Math.PI * placeInLump));
+    const x = toFinePixel(trunkX + direction * distance);
+    const y = getPineBranchY(trunkY, distance, length);
+    ctx.fillStyle = colors.snow;
+    ctx.fillRect(x, y - lumpHeight, FINE_PIXEL, lumpHeight);
+    ctx.fillStyle = colors.snowShade;
+    ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
+  }
+}
 
-    // Snow lies in lumps on the outer part of the branch, with a blue shadow under each lump.
-    const lump = Math.floor(distance / 2);
-    if (colors.snow && share > 0.15 && share < 0.9 && pseudoRandom(lump, trunkY) > 0.45) {
-      ctx.fillStyle = colors.snow;
-      ctx.fillRect(x, y - 1.5, FINE_PIXEL, 1.5);
-      ctx.fillStyle = colors.snowShade;
-      ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
+// Short branches in the middle of a tier that point toward the viewer. They hang over the trunk
+// and the tier below, so the tree looks round instead of flat. sideLength is the tier's branch length.
+function drawPineFrontBranches(trunkX, trunkY, sideLength, colors) {
+  const frontLength = sideLength * 0.35;
+  for (let spread = -1; spread <= 1; spread += 0.5) {
+    for (let distance = 0; distance <= frontLength; distance += FINE_PIXEL) {
+      const share = distance / frontLength;
+      const x = toFinePixel(trunkX + spread * distance * 1.2);
+      const y = toFinePixel(trunkY + distance * 0.6);
+      drawNeedleBunch(x, y, Math.sign(spread), 1.5 + share, colors);
     }
   }
 }
 
-// A needle stroke from a point on a branch: down and a little outward. length is in grid steps.
-function drawNeedle(x, y, direction, length) {
+// A bunch of needles at one point of a branch: dark at the tips and green near the branch, so each
+// tier has a shaded underside. Some get a light stroke on top. The light comes from the top left,
+// so needles on the left (direction -1) are lighter and needles on the right (direction 1) darker.
+function drawNeedleBunch(x, y, direction, length, colors) {
+  let greenShare = 0.6;
+  let lightShare = 0.35;
+  if (direction < 0) {
+    greenShare = 0.8;
+    lightShare = 0.7;
+  } else if (direction > 0) {
+    greenShare = 0.35;
+    lightShare = 0.08;
+  }
+
+  ctx.fillStyle = colors.leavesDark;
+  drawNeedle(x, y, direction, length, 1);
+  ctx.fillStyle = colors.leaves;
+  drawNeedle(x, y, direction, length * greenShare, FINE_PIXEL);
+  // pseudoRandom picks the same needles for a light stroke in every frame.
+  if (pseudoRandom(x, y) < lightShare) {
+    ctx.fillStyle = colors.leavesLight;
+    drawNeedle(x, y, direction, length * 0.35, FINE_PIXEL);
+  }
+}
+
+// A needle stroke from a point on a branch: down and a little outward.
+// length and width are in grid steps.
+function drawNeedle(x, y, direction, length, width) {
   for (let step = 0; step < length; step += FINE_PIXEL) {
-    ctx.fillRect(toFinePixel(x + direction * step * 0.4), y + step, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(toFinePixel(x + direction * step * 0.4), y + step, width, FINE_PIXEL);
   }
 }
 
