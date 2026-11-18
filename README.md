@@ -7,7 +7,7 @@ A live digital clock over an animated pixel-art scene that follows the season an
 - Shows the current time as `HH:MM:SS`
 - A different scene for each season:
   - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, a butterfly and falling petals
-  - **Summer**: a beach with a palm tree, waves and a moving tide
+  - **Summer**: a beach with a palm tree, waves, a moving tide, and an island with a lighthouse on the horizon
   - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench and falling leaves
   - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, and falling snow
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
@@ -16,6 +16,10 @@ A live digital clock over an animated pixel-art scene that follows the season an
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by [Chụt Chít Art](https://www.instagram.com/chutchitart/)
 - South of the equator, the seasons switch around
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size
+
+## Devlog
+
+The story of the clock, from a clock on a video to the painted scene, with screenshots of each version: [devlog/README.md](devlog/README.md).
 
 ## Running it
 
@@ -55,6 +59,7 @@ With a test season, the sun follows a day in the middle of that season, so summe
 | `demo.js` | The demo panel that shows with `?demo` |
 | `background/drawing.js` | Canvas setup and shared drawing tools: circles, color bands, trees, mountains, falling snow and leaves |
 | `background/sun.js` | Location, sunrise and sunset, time of day and the position of the sun and moon |
-| `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and bird |
+| `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and birds |
 | `background/seasons/*.js` | One file for each season's scene |
+| `devlog/` | The devlog and its screenshots |
 | `background/main.js` | Picks the season and time of day, and draws the scene 12 times per second |
