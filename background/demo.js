@@ -1,0 +1,218 @@
+// Demo mode: open index.html?demo for a panel to test the clock.
+// It moves, pauses and speeds up the page time (see time.js), so the clock and the background
+// both follow it. It switches the season with ?season= in the address.
+
+const demoPanel = document.getElementById("demo-panel");
+const showButton = document.getElementById("demo-show");
+const hideButton = document.getElementById("demo-hide");
+const statusLabel = document.getElementById("demo-status");
+const sunTimesLabel = document.getElementById("demo-sun-times");
+const seasonButtons = document.querySelectorAll("[data-season]");
+const jumpButtons = document.querySelectorAll("[data-jump]");
+const speedButtons = document.querySelectorAll("[data-speed]");
+const nowButton = document.getElementById("demo-now");
+const hourSlider = document.getElementById("demo-hour");
+
+// The number keys pick a season. "" means the real season.
+const SEASON_KEYS = { 0: "", 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
+
+// The speed to go back to after a pause.
+let speedBeforePause = 1;
+let isDraggingSlider = false;
+// The day and place the slider colors are for. The colors change only when one of them changes.
+let sliderColorsKey = "";
+
+function isDemoMode() {
+  if (new URLSearchParams(window.location.search).has("demo")) {
+    return true;
+  }
+  return false;
+}
+
+// Changes one value in the address without reloading the page. null removes it.
+function setTestValue(name, value) {
+  const params = new URLSearchParams(window.location.search);
+  if (value === null) {
+    params.delete(name);
+  } else {
+    params.set(name, value);
+  }
+  history.replaceState(null, "", "?" + params.toString());
+}
+
+// Turns a decimal hour into "HH:MM", for example 13.5 into "13:30".
+function formatHour(hour) {
+  const totalMinutes = Math.floor(hour * 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+// Turns a date into a short text, for example "Wed 18 Nov".
+function formatDate(date) {
+  return date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+
+// Moves the page time to an hour of the page's current day.
+// An hour below 0 or above 24 moves into the day before or after.
+function jumpToHour(hour) {
+  setPageTime(getDateAtHour(getPageTime(), hour));
+}
+
+// The hour each time-of-day button jumps to, from the day's real sunrise and sunset.
+function getJumpHour(timeOfDay, sunTimes) {
+  if (timeOfDay === "dawn") {
+    return sunTimes.sunrise;
+  }
+  if (timeOfDay === "day") {
+    return (sunTimes.sunrise + sunTimes.sunset) / 2;
+  }
+  if (timeOfDay === "dusk") {
+    return sunTimes.sunset - 0.25;
+  }
+  return 1;
+}
+
+function setSpeed(speed) {
+  setPageSpeed(speed);
+  if (speed > 0) {
+    speedBeforePause = speed;
+  }
+  showActiveButtons();
+}
+
+function togglePause() {
+  if (getPageSpeed() === 0) {
+    setSpeed(speedBeforePause);
+  } else {
+    setSpeed(0);
+  }
+}
+
+// season "" means the real season.
+function setSeason(season) {
+  if (season === "") {
+    setTestValue("season", null);
+  } else {
+    setTestValue("season", season);
+  }
+  showActiveButtons();
+}
+
+function setPanelVisible(isVisible) {
+  demoPanel.hidden = !isVisible;
+  showButton.hidden = isVisible;
+}
+
+function showActiveButtons() {
+  let activeSeason = getTestSeason();
+  if (activeSeason === null) {
+    activeSeason = "";
+  }
+  seasonButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.season === activeSeason);
+  });
+  speedButtons.forEach((button) => {
+    button.classList.toggle("active", Number(button.dataset.speed) === getPageSpeed());
+  });
+}
+
+// Colors the hour slider like the sky over the day, with the sky color at the horizon.
+// It uses the same fades as the background, so the slider shows when each change starts.
+function colorHourSlider(sunTimes) {
+  const colorStops = [];
+  for (let hour = 0; hour <= 24; hour += 0.25) {
+    const skyBands = getSkyColors(hour, sunTimes).bands;
+    const horizonColor = skyBands[skyBands.length - 1];
+    colorStops.push(`${horizonColor} ${(hour / 24) * 100}%`);
+  }
+  hourSlider.style.background = `linear-gradient(to right, ${colorStops.join(", ")})`;
+}
+
+// Shows the page time, the season, the time of day and the sun times. Runs 5 times per second.
+function updatePanel() {
+  const now = getPageTime();
+  const hour = getCurrentHour(now);
+  const sunDate = getSunDate(now);
+  const sunTimes = getSunTimes(sunDate, place.latitude, place.longitude);
+  const timeOfDay = getTimeOfDay(hour, sunTimes);
+
+  statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeason(now)}, ${timeOfDay}`;
+  sunTimesLabel.textContent =
+    `Sun on ${formatDate(sunDate)}: sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
+
+  jumpButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.jump === timeOfDay);
+  });
+
+  if (!isDraggingSlider) {
+    hourSlider.value = hour;
+  }
+  const colorsKey = `${sunDate.toDateString()} ${place.latitude} ${place.longitude}`;
+  if (colorsKey !== sliderColorsKey) {
+    colorHourSlider(sunTimes);
+    sliderColorsKey = colorsKey;
+  }
+}
+
+function handleKey(event) {
+  const hour = getCurrentHour(getPageTime());
+  if (event.key === "ArrowLeft") {
+    jumpToHour(hour - 1);
+  } else if (event.key === "ArrowRight") {
+    jumpToHour(hour + 1);
+  } else if (event.key === " ") {
+    // Stops the page from scrolling down.
+    event.preventDefault();
+    togglePause();
+  } else if (event.key === "h" || event.key === "H") {
+    setPanelVisible(demoPanel.hidden);
+  } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
+    setSeason(SEASON_KEYS[event.key]);
+  }
+}
+
+function startDemoMode() {
+  setPanelVisible(true);
+
+  seasonButtons.forEach((button) => {
+    button.addEventListener("click", () => setSeason(button.dataset.season));
+  });
+
+  jumpButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const sunTimes = getSunTimes(getSunDate(getPageTime()), place.latitude, place.longitude);
+      jumpToHour(getJumpHour(button.dataset.jump, sunTimes));
+    });
+  });
+
+  speedButtons.forEach((button) => {
+    button.addEventListener("click", () => setSpeed(Number(button.dataset.speed)));
+  });
+
+  nowButton.addEventListener("click", () => {
+    resetPageTime();
+    speedBeforePause = 1;
+    showActiveButtons();
+  });
+
+  hourSlider.addEventListener("pointerdown", () => {
+    isDraggingSlider = true;
+  });
+  hourSlider.addEventListener("pointerup", () => {
+    isDraggingSlider = false;
+  });
+  hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value)));
+
+  hideButton.addEventListener("click", () => setPanelVisible(false));
+  showButton.addEventListener("click", () => setPanelVisible(true));
+  document.addEventListener("keydown", handleKey);
+
+  showActiveButtons();
+  updatePanel();
+  setInterval(updatePanel, 200);
+}
+
+if (isDemoMode()) {
+  startDemoMode();
+}
