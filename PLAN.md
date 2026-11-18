@@ -6,20 +6,22 @@ Last update: 2026-11-18.
 
 ## Status
 
-- Everything is on `main`. Start a new short branch for the next feature.
+- Phase 3 (split `drawing.js`) is on the branch `split-drawing`, not merged yet. Merge it to `main`, then start a new short branch for the next feature.
 - Done: a devlog with screenshots of each version (`devlog/README.md`), 4 season scenes, real sun times, fades between times of day, a camera that slides between the seasons and a tour mode (phase 1 below), the demo panel, marker-style trees, palm, pines and mountains, lakes and far forests, a frozen lake, pines that bend in the wind, a log cabin with a path, a lantern and window light at night, birds in random groups, an island with a lighthouse in summer, and a drawing cache that keeps most frames at about 4 to 14 ms.
 
 ## How the code works
 
-- The scene uses a 320 x 180 grid. The canvas has 2 canvas pixels per grid step (`PIXELS_PER_STEP` in `background/drawing.js`). `FINE_PIXEL` is half a step, for fine detail. Use multiples of `FINE_PIXEL` for sizes, never `0.5` or `1.5`, so the pixels stay sharp.
+- The scene uses a 320 x 180 grid. The canvas has 2 canvas pixels per grid step (`PIXELS_PER_STEP` in `background/drawing/canvas.js`). `FINE_PIXEL` is half a step, for fine detail. Use multiples of `FINE_PIXEL` for sizes, never `0.5` or `1.5`, so the pixels stay sharp.
 - Each season defines its colors once, for daytime. `tintColors` mixes them toward the sky's tint for dawn, dusk and night. Lights (Christmas lights, the cabin window) are not in the color set, so they stay bright.
 - `time.js` holds the page time. The clock, the background and the demo all read it.
-- `drawCached` in `drawing.js` draws the parts of a scene that do not move (mountains, forests, fields, trees) once on a hidden canvas, and copies it in each frame. It draws them again only when their colors change. Each season puts its still parts in one `draw...Land` function. Parts that move (lake, smoke, lights, falling things) are drawn in every frame. `drawSwayingPine` caches the trunk and each tier of branches of a pine on its own small canvas. In each frame it copies each tier in a few column strips, each strip moved down by the bend at its distance from the trunk. The tips move, the trunk stays still, like the palm leaves.
+- The shared drawing tools are in `background/drawing/`, one file per topic. `canvas.js` loads first, because the others use its grid and `ctx`. The cabin is in `background/seasons/cabin.js`.
+- `drawCached` in `drawing/canvas.js` draws the parts of a scene that do not move (mountains, forests, fields, trees) once on a hidden canvas, and copies it in each frame. It draws them again only when their colors change. Each season puts its still parts in one `draw...Land` function. Parts that move (lake, smoke, lights, falling things) are drawn in every frame. `drawSwayingPine` caches the trunk and each tier of branches of a pine on its own small canvas. In each frame it copies each tier in a few column strips, each strip moved down by the bend at its distance from the trunk. The tips move, the trunk stays still, like the palm leaves.
 - Random strokes are made once at the start (`makeStrokeTree`, `makeRandomPoints`). Patterns that must not change between frames use `pseudoRandom`.
 
 ## How to test
 
-- Open `index.html?demo` in Chrome. Use the panel or the keys: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, H hides the panel.
+- In VS Code, press Ctrl+Shift+P, run "Tasks: Run Task", and pick "Open clock" or "Open clock demo".
+- Or open `index.html?demo` in Chrome. Use the panel or the keys: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, H hides the panel.
 - Screenshot from the terminal, for example:
   `chrome.exe --headless=new --window-size=1280,720 --virtual-time-budget=3000 --screenshot=out.png "file:///.../index.html?season=winter&hour=12"`
 - Check the scripts: `node --check` on each `.js` file.
@@ -37,7 +39,7 @@ Why it fits the code: all scenes share the horizon line (`HORIZON_Y`), the sky a
 2. **Joins between the seasons.** Done on 2026-11-18, in `background/joins.js`, as auto-mixed strips: each season's mountains, water and ground go on into the strip from its own side and fade into the other, and trees of both seasons stand mixed in the middle. The mountains use the world x, so they line up everywhere.
    - If a join does not look right, replace it with a hand-made one: a rocky cape with the lighthouse (summer to autumn), the autumn lake freezing (autumn to winter), the snow melting into the meadow (winter to spring), the spring lake opening into the sea (spring to summer).
    - Maybe parallax: the far mountains move slower than the ground.
-3. **Split `drawing.js` into topic files, before the weather.** It has about 950 lines and 53 functions on many topics. Move them into a `background/drawing/` folder: `canvas.js` (grid, `ctx`, layers, cache), `colors.js` (mixing, tint, `pseudoRandom`), `shapes.js` (circles, pixel pictures, bands, lines), `mountains.js`, `trees.js` (stroke trees, limbs, bushes, tree lines), `pines.js`, `grass.js`. Also move the cabin out of `winter.js` (about 490 lines) into its own file. Aim for files under about 300 lines. Check that every scene looks the same before and after (screenshots side by side).
+3. **Split `drawing.js` into topic files, before the weather.** Done on 2026-11-18. The old `drawing.js` (953 lines) is now 9 files in `background/drawing/`: `canvas.js`, `colors.js`, `random.js`, `shapes.js`, `landscape.js` (mountains and lake), `trees.js`, `pines.js`, `grass.js` and `falling.js`. The cabin moved from `winter.js` to `seasons/cabin.js`. All files are under 300 lines. The code moved line by line with no changes, and screenshots of every season, 4 times of day and all 4 joins were the same, pixel for pixel, before and after.
 4. **Real weather: merge my weather app** (`portfolio/weather-app`). Both are plain HTML, CSS and JavaScript, and the weather app already uses the free Open-Meteo API (no key).
    - Get the weather for my location every 15 minutes or so: the weather code, cloud cover, rain or snow, wind speed and direction, and the temperature.
    - The weather is separate from the season. A winter day can be clear with no snow falling, or windy, or rainy. So each kind of weather is its own effect, in its own file in a `background/weather/` folder, on top of any season:

@@ -7,12 +7,22 @@
     <link rel="stylesheet" href="styles.css">
     <script src="time.js" defer></script>
     <script src="clock.js" defer></script>
-    <script src="background/drawing.js" defer></script>
+    <!-- canvas.js goes first: the other drawing files use its grid and ctx. -->
+    <script src="background/drawing/canvas.js" defer></script>
+    <script src="background/drawing/colors.js" defer></script>
+    <script src="background/drawing/random.js" defer></script>
+    <script src="background/drawing/shapes.js" defer></script>
+    <script src="background/drawing/landscape.js" defer></script>
+    <script src="background/drawing/trees.js" defer></script>
+    <script src="background/drawing/pines.js" defer></script>
+    <script src="background/drawing/grass.js" defer></script>
+    <script src="background/drawing/falling.js" defer></script>
     <script src="background/sun.js" defer></script>
     <script src="background/sky.js" defer></script>
     <script src="background/seasons/spring.js" defer></script>
     <script src="background/seasons/summer.js" defer></script>
     <script src="background/seasons/autumn.js" defer></script>
+    <script src="background/seasons/cabin.js" defer></script>
     <script src="background/seasons/winter.js" defer></script>
     <script src="background/joins.js" defer></script>
     <script src="background/camera.js" defer></script>
