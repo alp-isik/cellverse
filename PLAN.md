@@ -78,16 +78,24 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 - [ ] A small drawing for each city on a short list. For example the Opera House in Sydney, the Eiffel Tower in Paris, the Opera House in Oslo, the mosques on the skyline of Istanbul. Start with 2 or 3 cities. All drawn in code, in our own style.
 
+### Phase 8: run on every screen
+
+Idea from Alp, 2026-11-18: when the clock is done, run it on many screens, not only as a desktop wallpaper. This phase comes last. One web app works on all of them, so the shared base comes first.
+
+- Shared base:
+  - [ ] Put it online on GitHub Pages (see parked ideas), so each device can open it by a web address.
+  - [ ] A web app manifest (a small file with the app's name, icon and full-screen mode) and the Apple meta tags. Then a browser can install the clock as an app.
+  - [ ] Fit any screen shape: wide, tall (portrait), square and very small. The scene is wide (320 x 180), and `object-fit: cover` cuts off most of it in portrait. Pick one: crop around the middle, or show the whole scene with more sky above and ground below. The clock text must fit too.
+  - [ ] Keep the screen on with the Screen Wake Lock API.
+  - [ ] Check the speed and the battery use on slow devices (see the summer speed item in small items).
+- [ ] iPad: "Add to Home Screen" in Safari opens it full screen. Put the iPad on a stand. iPadOS cannot use a web page as the wallpaper or as a widget.
+- [ ] PC widget: install it as an app from Chrome or Edge, in a small window with no browser bars. Keep it on top with the "Always On Top" tool in PowerToys. Or use it as the wallpaper with Lively Wallpaper (a free Windows app that shows a web page as the wallpaper).
+- [ ] A small screen-only device: a Raspberry Pi with a small screen, or an old phone, that opens the clock full screen when it starts (kiosk mode).
+
 ## Small items
 
 - [ ] Speed in summer: a frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
 - [ ] A better autumn bench (idea from Alp, 2026-11-18). Now it is 2 rails on 2 legs. Give it a backrest, a seat and legs, in wood with a light top edge. Maybe a few fallen leaves on the seat.
-- [ ] Run the clock full screen on my iPad, like a live wallpaper (idea from Alp, 2026-11-18, in place of the desktop wallpaper). iPadOS cannot use a web page as the wallpaper or as a widget, so the clock runs as a web app from the Home Screen:
-  - [ ] Put it online on GitHub Pages (see parked ideas), because the iPad needs a web address.
-  - [ ] A web app manifest and the Apple meta tags, so "Add to Home Screen" gives an app icon and opens the clock full screen, with no Safari bars.
-  - [ ] Keep the screen on with the Screen Wake Lock API while the clock shows.
-  - [ ] Portrait fit: the scene is wide (320 x 180), and `object-fit: cover` cuts off most of it in portrait. Pick one: crop around the middle, or show the whole scene with more sky above and ground below.
-  - [ ] Check the speed and the battery use on the iPad. Summer takes about 30 ms per frame on the PC (see the speed item above).
 - [ ] A pixel-style font for the clock.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway or Turkish Airlines in Turkey. Only the colors, in our own drawing, no logo. Park until the look of the scenes is right.
 
@@ -97,7 +105,7 @@ Bigger ideas, in the order I would do them:
 
 - [ ] Northern lights on clear winter nights. They fit Oslo.
 - [ ] Little animals: ducks on the autumn lake, fireflies on summer nights, a deer by the winter forest.
-- [ ] Make it public on GitHub Pages, as a portfolio link and for the iPad (see small items). The inspiration pictures are out of the git history, so the repo can go public.
+- [ ] Make it public on GitHub Pages, as a portfolio link and for every screen (phase 8). The inspiration pictures are out of the git history, so the repo can go public.
 
 ## Decisions
 
