@@ -39,6 +39,8 @@ const SHORE_Y = 140;
 // at its left tip. All in grid steps.
 // They stay right of the clock, so the clock never covers the lighthouse.
 const ISLAND_LEFT = 230;
+// The island goes past the right edge of the scene and ends there, in the scene's margin.
+const ISLAND_RIGHT = WIDTH + 36;
 const LIGHTHOUSE = { x: 226, baseY: HORIZON_Y - 2, height: 10 };
 
 // The palm's leaves (fronds). They all start at the top of the trunk and spread out like a fan.
@@ -104,8 +106,9 @@ function getWaterLineY(x, time) {
   return toFinePixel(SHORE_Y + ripple + tide);
 }
 
-function drawShore(colors, time) {
-  for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
+// fromX and toX limit the shore to a part of the width.
+function drawShore(colors, time, fromX = 0, toX = WIDTH) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const waterLineY = getWaterLineY(x, time);
     const drySandY = SHORE_Y + 7 + Math.round(Math.sin(x * 0.1));
 
@@ -116,11 +119,19 @@ function drawShore(colors, time) {
     ctx.fillStyle = colors.foam;
     ctx.fillRect(x, waterLineY - 1, FINE_PIXEL, 3 * FINE_PIXEL);
   }
+}
 
+function drawSandDots(colors) {
   ctx.fillStyle = colors.sandDot;
   sandDots.forEach((dot) => {
     ctx.fillRect(dot.x, dot.y, 1, 1);
   });
+}
+
+// The sea and the beach, without the details, for the strip between two seasons (see joins.js).
+function drawSummerBase(colors, time, fromX, toX) {
+  drawBands(colors.sea, HORIZON_Y, HEIGHT, fromX, toX);
+  drawShore(colors, time, fromX, toX);
 }
 
 // The trunk bends to the right as it goes up. It is wide at the bottom and thin at the top.
@@ -279,16 +290,16 @@ function getIslandBackHeight(x) {
 
 // The front of the island: it rises from the low tip on the left, then stays low and bumpy.
 function getIslandFrontHeight(x) {
-  if (x < ISLAND_LEFT) {
+  if (x < ISLAND_LEFT || x > ISLAND_RIGHT) {
     return 0;
   }
-  const rise = Math.min(1, (x - ISLAND_LEFT) / 20);
+  const rise = Math.min(1, (x - ISLAND_LEFT) / 20, (ISLAND_RIGHT - x) / 20);
   return rise * (4 + Math.sin(x * 0.15));
 }
 
 // The pale back hill, with a lit top edge and a few lighter dots for its far-away trees.
 function drawIslandBackHill(colors) {
-  for (let x = ISLAND_LEFT + 10; x < WIDTH; x += FINE_PIXEL) {
+  for (let x = ISLAND_LEFT + 10; x < ISLAND_RIGHT; x += FINE_PIXEL) {
     const height = toFinePixel(getIslandBackHeight(x));
     if (height < 1) {
       continue;
@@ -310,12 +321,12 @@ function drawIslandBackHill(colors) {
 // The green front of the island, covered in round tree tops of different sizes, with gaps.
 function drawIslandFront(colors) {
   ctx.fillStyle = colors.island[0];
-  for (let x = ISLAND_LEFT; x < WIDTH; x += FINE_PIXEL) {
+  for (let x = ISLAND_LEFT; x < ISLAND_RIGHT; x += FINE_PIXEL) {
     const height = toFinePixel(getIslandFrontHeight(x));
     ctx.fillRect(x, HORIZON_Y - height, FINE_PIXEL, height);
   }
   // pseudoRandom gives each tree top its own size and leaves some places empty.
-  for (let x = ISLAND_LEFT + 3; x < WIDTH + 3; x += 2) {
+  for (let x = ISLAND_LEFT + 3; x < ISLAND_RIGHT - 6; x += 2) {
     if (pseudoRandom(x, 31) < 0.3) {
       continue;
     }
@@ -327,10 +338,10 @@ function drawIslandFront(colors) {
 // A thin sandy edge at the waterline, and the island's dark reflection in the water under it.
 function drawIslandShore(colors) {
   ctx.fillStyle = colors.islandSand;
-  ctx.fillRect(ISLAND_LEFT + 2, HORIZON_Y - 1, WIDTH - ISLAND_LEFT - 2, 1);
+  ctx.fillRect(ISLAND_LEFT + 2, HORIZON_Y - 1, ISLAND_RIGHT - ISLAND_LEFT - 4, 1);
   ctx.fillStyle = colors.islandReflection;
   for (let y = HORIZON_Y; y < HORIZON_Y + 4; y += FINE_PIXEL) {
-    for (let x = LIGHTHOUSE.x - 2; x < WIDTH; x += 2) {
+    for (let x = LIGHTHOUSE.x - 2; x < ISLAND_RIGHT; x += 2) {
       // The reflection breaks up further from the island, so fewer lines show lower down.
       if (pseudoRandom(x, y) > 0.3 + (y - HORIZON_Y) * 0.15) {
         ctx.fillRect(x, y, 2, FINE_PIXEL);
@@ -395,5 +406,6 @@ function drawSummer(colors, time, sky) {
   drawCached("summer-island", islandColors, () => drawIsland(islandColors));
   drawLighthouseLamp(colors, time);
   drawShore(colors, time);
+  drawSandDots(colors);
   drawPalmTree(colors, time);
 }

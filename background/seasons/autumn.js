@@ -39,14 +39,15 @@ const fallingLeaves = makeRandomPoints(30, 0, HEIGHT);
 
 // The forest on the far side of the lake: round tree tops in orange, red and yellow.
 // Far trees look paler, so they use the lighter 3 of the 4 leaf shades.
-function drawAutumnForest(colors) {
+function drawAutumnForest(colors, fromX = 0, toX = WIDTH) {
   const farColors = [colors.orangeLeaves, colors.redLeaves, colors.yellowLeaves].map((leaves) => leaves.slice(1));
-  drawShoreForest(farColors, colors.redLeaves[1]);
+  drawShoreForest(farColors, colors.redLeaves[1], fromX, toX);
 }
 
 // The hill we look out from. Its top edge goes gently up and down.
-function drawAutumnHill(colors) {
-  for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
+// The hill in bands, without the grass and leaves. fromX and toX limit it to a part of the width.
+function drawAutumnHillGround(colors, fromX = 0, toX = WIDTH) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const topY = LAKE_BOTTOM_Y + toFinePixel(Math.sin(x * 0.02) * 5);
     ctx.fillStyle = colors.hill[0];
     ctx.fillRect(x, topY, FINE_PIXEL, HEIGHT - topY);
@@ -55,7 +56,10 @@ function drawAutumnHill(colors) {
     ctx.fillStyle = colors.hill[2];
     ctx.fillRect(x, topY + 24, FINE_PIXEL, HEIGHT);
   }
+}
 
+function drawAutumnHill(colors) {
+  drawAutumnHillGround(colors);
   drawGrassBlades(hillBlades, colors.grassTuft);
   fallenLeaves.forEach((leaf, i) => {
     ctx.fillStyle = colors.fallenLeaves[i % colors.fallenLeaves.length];
@@ -70,6 +74,16 @@ function drawBench(colors) {
   ctx.fillRect(148, 152, 28, 2);
   ctx.fillRect(150, 148, 2, 14);
   ctx.fillRect(172, 148, 2, 14);
+}
+
+// The mountains, lake, far forest and hill, without the details, for the strip between two seasons
+// (see joins.js).
+function drawAutumnBase(colors, time, fromX, toX) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, fromX, toX);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, fromX, toX);
+  drawBands(colors.lake, HORIZON_Y, LAKE_BOTTOM_Y + 6, fromX, toX);
+  drawAutumnForest(colors, fromX, toX);
+  drawAutumnHillGround(colors, fromX, toX);
 }
 
 // Everything in the autumn scene that does not move.

@@ -50,8 +50,8 @@ const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HE
 const fallingPetals = makeRandomPoints(40, 0, HEIGHT);
 
 // The meadow in front of the lake. Its top edge goes gently up and down and catches the light.
-function drawMeadow(colors) {
-  for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
+function drawMeadow(colors, fromX = 0, toX = WIDTH) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const topY = MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
     ctx.fillStyle = colors.meadowLight;
     ctx.fillRect(x, topY, FINE_PIXEL, 1);
@@ -65,8 +65,19 @@ function drawMeadow(colors) {
 }
 
 // The forest on the far side of the lake. About one tree in four is in bloom.
-function drawSpringForest(colors) {
-  drawShoreForest([colors.farBush, colors.farBush, colors.farBush, colors.blossomBush], colors.farBush[0]);
+function drawSpringForest(colors, fromX = 0, toX = WIDTH) {
+  const forestColors = [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush];
+  drawShoreForest(forestColors, colors.farBush[0], fromX, toX);
+}
+
+// The mountains, lake, far forest and meadow, without the details, for the strip between two seasons
+// (see joins.js).
+function drawSpringBase(colors, time, fromX, toX) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX);
+  drawBands(colors.lake, HORIZON_Y, MEADOW_TOP_Y + 6, fromX, toX);
+  drawSpringForest(colors, fromX, toX);
+  drawMeadow(colors, fromX, toX);
 }
 
 function drawMeadowDetails(colors) {

@@ -107,8 +107,8 @@ function getSnowFieldTopY(x) {
   return SNOW_FIELD_TOP_Y + toFinePixel(Math.sin(x * 0.03) * 3);
 }
 
-function drawSnowField(colors) {
-  for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
+function drawSnowField(colors, fromX = 0, toX = WIDTH) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const topY = getSnowFieldTopY(x);
     ctx.fillStyle = colors.snow[0];
     ctx.fillRect(x, topY, FINE_PIXEL, HEIGHT - topY);
@@ -122,20 +122,23 @@ function drawSnowField(colors) {
 }
 
 // A dense pine forest along the horizon. A strip under the pines fills the gaps between them.
-function drawFarPines(colors) {
+// fromX and toX limit the forest to a part of the width. The pines stand every 4 steps,
+// on the same places in every part of the world, so the forest goes on without a break.
+function drawFarPines(colors, fromX = 0, toX = WIDTH) {
   const pineColors = { leaves: colors.farPine, trunk: colors.farPine, snow: colors.pineSnow };
-  for (let x = 1; x < WIDTH + 4; x += 4) {
+  const firstX = Math.floor((fromX - 1) / 4) * 4 + 1;
+  for (let x = firstX; x < toX + 4; x += 4) {
     const height = 10 + Math.round(pseudoRandom(x, 5) * 10);
     drawPineTree(x, HORIZON_Y + 4, height, pineColors);
   }
   ctx.fillStyle = colors.farPine;
-  ctx.fillRect(0, HORIZON_Y, WIDTH, 3);
+  ctx.fillRect(fromX, HORIZON_Y, toX - fromX, 3);
 }
 
 // Soft blue lines in the snow show where it is deeper.
-function drawSnowDrifts(colors) {
+function drawSnowDrifts(colors, fromX = 0, toX = WIDTH) {
   ctx.fillStyle = colors.snowShadow;
-  for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
     ctx.fillRect(x, 140 + toFinePixel(Math.sin(x * 0.04) * 3), FINE_PIXEL, FINE_PIXEL);
     ctx.fillRect(x, 162 + toFinePixel(Math.sin(x * 0.03 + 2) * 4), FINE_PIXEL, FINE_PIXEL);
   }
@@ -428,6 +431,17 @@ function drawChristmasLights(time) {
   // A star on top.
   ctx.fillStyle = CHRISTMAS_STAR_COLOR;
   drawPixelPicture(CHRISTMAS_STAR, tree.x - 2, topY - 4);
+}
+
+// The mountains, frozen lake, far pines and snow field, without the details, for the strip
+// between two seasons (see joins.js).
+function drawWinterBase(colors, time, fromX, toX) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX);
+  drawBands(colors.ice, HORIZON_Y, SNOW_FIELD_TOP_Y + 6, fromX, toX);
+  drawFarPines(colors, fromX, toX);
+  drawSnowField(colors, fromX, toX);
+  drawSnowDrifts(colors, fromX, toX);
 }
 
 // Everything in the winter scene that does not move.

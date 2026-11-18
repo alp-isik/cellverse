@@ -12,8 +12,8 @@ A live digital clock over an animated pixel-art scene that follows the season an
   - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, and falling snow
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
-- Smooth changes: the colors fade over an hour from one time of day to the next, and the scene fades over 1.5 seconds when the season changes
-- Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by [Chụt Chít Art](https://www.instagram.com/chutchitart/)
+- Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
+- Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
 - South of the equator, the seasons switch around
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size
 
@@ -29,16 +29,16 @@ The story of the clock, from a clock on a video to the painted scene, with scree
    ```
 2. Open `index.html` in your browser.
 
-The browser asks to use your location. It is only used to work out sunrise and sunset, and it never leaves the browser. If you say no, the clock uses Oslo.
+The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is only used to work out sunrise and sunset, and it never leaves the browser. If you say no, the clock uses Oslo.
 
 ### Demo panel
 
 Open `index.html?demo` to test the seasons and times of day. The clock and the scene both follow the demo time.
 
-- **Season**: show any season. **Real** goes back to the real season and the real time.
+- **Season**: show any season, and the camera slides to it. **Real** goes back to the real season and the real time. **Tour** lets the camera glide around the whole world on its own (also `?tour` in the address).
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), go back to now, or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Speed**: pause, or run the time at 1x, 2x, 5x, 10x, 60x (1 minute per second), 600x or 3600x (1 hour per second).
-- **Keys**: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, H hides the panel.
+- **Keys**: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, T starts or stops the tour, H hides the panel.
 
 ### Testing in the address
 
@@ -62,4 +62,6 @@ With a test season, the sun follows a day in the middle of that season, so summe
 | `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and birds |
 | `background/seasons/*.js` | One file for each season's scene |
 | `devlog/` | The devlog and its screenshots |
+| `background/joins.js` | The strips between two seasons, where one season turns into the next |
+| `background/camera.js` | The camera over the world of four seasons: the slide to a new season, and the tour |
 | `background/main.js` | Picks the season and time of day, and draws the scene 12 times per second |

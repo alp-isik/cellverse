@@ -11,6 +11,7 @@ const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 const nowButton = document.getElementById("demo-now");
+const tourButton = document.getElementById("demo-tour");
 const hourSlider = document.getElementById("demo-hour");
 
 // The number keys pick a season. "" means the real season.
@@ -96,8 +97,9 @@ function goToRealTime() {
   showActiveButtons();
 }
 
-// season "" means real: the real season and the real time.
+// season "" means real: the real season and the real time. Picking a season ends the tour.
 function setSeason(season) {
+  setTestValue("tour", null);
   if (season === "") {
     setTestValue("season", null);
     goToRealTime();
@@ -112,14 +114,26 @@ function setPanelVisible(isVisible) {
   showButton.hidden = isVisible;
 }
 
+// In tour mode (?tour in the address), the camera glides around the whole world (see camera.js).
+function toggleTour() {
+  if (isTourMode()) {
+    setTestValue("tour", null);
+  } else {
+    setTestValue("tour", "");
+  }
+  showActiveButtons();
+}
+
 function showActiveButtons() {
   let activeSeason = getTestSeason();
   if (activeSeason === null) {
     activeSeason = "";
   }
+  // During the tour, the Tour button is lit instead of a season.
   seasonButtons.forEach((button) => {
-    button.classList.toggle("active", button.dataset.season === activeSeason);
+    button.classList.toggle("active", !isTourMode() && button.dataset.season === activeSeason);
   });
+  tourButton.classList.toggle("active", isTourMode());
   speedButtons.forEach((button) => {
     button.classList.toggle("active", Number(button.dataset.speed) === getPageSpeed());
   });
@@ -175,6 +189,8 @@ function handleKey(event) {
     togglePause();
   } else if (event.key === "h" || event.key === "H") {
     setPanelVisible(demoPanel.hidden);
+  } else if (event.key === "t" || event.key === "T") {
+    toggleTour();
   } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
     setSeason(SEASON_KEYS[event.key]);
   }
@@ -186,6 +202,7 @@ function startDemoMode() {
   seasonButtons.forEach((button) => {
     button.addEventListener("click", () => setSeason(button.dataset.season));
   });
+  tourButton.addEventListener("click", toggleTour);
 
   jumpButtons.forEach((button) => {
     button.addEventListener("click", () => {

@@ -19,8 +19,45 @@ const screenCtx = canvas.getContext("2d");
 screenCtx.scale(PIXELS_PER_STEP, PIXELS_PER_STEP);
 
 // The context that all drawing functions draw on. It is the screen,
-// except while drawCached draws on one of its hidden canvases.
+// except while a part is drawn on a hidden canvas (by the cache, or on a layer).
 let ctx = screenCtx;
+
+// Room on both sides of a scene, in grid steps. Trees at the edge of a scene reach into it,
+// so they show over the strip next to the scene when the camera moves (see camera.js).
+const SCENE_MARGIN = 48;
+
+// Where the scene that is drawn now stands in the world, in grid steps (see camera.js).
+// The mountains use it, so the mountain range goes on from one part of the world to the next.
+let worldOffsetX = 0;
+
+// A layer is a hidden canvas with the same grid as the screen, and SCENE_MARGIN on both sides.
+function makeLayer() {
+  const layerCanvas = document.createElement("canvas");
+  layerCanvas.width = (WIDTH + 2 * SCENE_MARGIN) * PIXELS_PER_STEP;
+  layerCanvas.height = HEIGHT * PIXELS_PER_STEP;
+  const layerCtx = layerCanvas.getContext("2d");
+  layerCtx.setTransform(PIXELS_PER_STEP, 0, 0, PIXELS_PER_STEP, SCENE_MARGIN * PIXELS_PER_STEP, 0);
+  return { canvas: layerCanvas, ctx: layerCtx, drawnInRound: -1 };
+}
+
+// Draws on a layer instead of the screen. drawPart draws with ctx as usual.
+function drawOnLayer(layer, drawPart) {
+  layer.ctx.clearRect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+  const previousCtx = ctx;
+  ctx = layer.ctx;
+  drawPart();
+  ctx = previousCtx;
+}
+
+// Puts a layer on the current canvas, with the left edge of its scene at offsetX.
+function drawLayerAt(layer, offsetX) {
+  ctx.drawImage(layer.canvas, offsetX - SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+}
+
+// Starts slow, moves fast in the middle and ends slow. progress goes from 0 to 1.
+function easeInOut(progress) {
+  return progress * progress * (3 - 2 * progress);
+}
 
 // The parts of a scene that do not move (mountains, forests, fields, trees) take long to draw.
 // drawCached draws them once on a hidden canvas, and after that it only copies the picture.
@@ -32,11 +69,11 @@ const drawingCache = new Map();
 // drawPart: a function that draws the part.
 function drawCached(name, colors, drawPart) {
   const cachedCanvas = getCachedCanvas(name, colors, drawPart);
-  ctx.drawImage(cachedCanvas, 0, 0, WIDTH, HEIGHT);
+  ctx.drawImage(cachedCanvas, SCENE_AREA.x, SCENE_AREA.y, SCENE_AREA.width, SCENE_AREA.height);
 }
 
-// The whole scene, as an area for getCachedCanvas.
-const SCENE_AREA = { x: 0, y: 0, width: WIDTH, height: HEIGHT };
+// The whole scene with its margins, as an area for getCachedCanvas.
+const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, height: HEIGHT };
 
 // Returns the hidden canvas for a part of the scene. It draws the part first if the colors changed.
 // area is the part of the scene the canvas holds, in grid steps: { x, y, width, height }.
@@ -57,9 +94,11 @@ function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
 
   if (cached.colorsKey !== colorsKey) {
     cached.ctx.clearRect(area.x, area.y, area.width, area.height);
+    // Go back to the canvas we drew on before, which is not always the screen.
+    const previousCtx = ctx;
     ctx = cached.ctx;
     drawPart();
-    ctx = screenCtx;
+    ctx = previousCtx;
     cached.colorsKey = colorsKey;
   }
   return cached.canvas;
@@ -167,12 +206,13 @@ function drawPixelPicture(rows, x, y) {
 }
 
 // Draws color bands from top to bottom, with a fine checkered row between two bands.
-function drawBands(bandColors, topY, bottomY) {
+// fromX and toX limit the bands to a part of the width. They must be whole steps.
+function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
   const bandHeight = (bottomY - topY) / bandColors.length;
 
   for (let i = 0; i < bandColors.length; i++) {
     ctx.fillStyle = bandColors[i];
-    ctx.fillRect(0, Math.floor(topY + i * bandHeight), WIDTH, Math.ceil(bandHeight));
+    ctx.fillRect(fromX, Math.floor(topY + i * bandHeight), toX - fromX, Math.ceil(bandHeight));
   }
 
   for (let i = 1; i < bandColors.length; i++) {
@@ -180,7 +220,7 @@ function drawBands(bandColors, topY, bottomY) {
     ctx.fillStyle = bandColors[i];
     for (let fineRow = 0; fineRow < PIXELS_PER_STEP; fineRow++) {
       const rowY = y + fineRow * FINE_PIXEL;
-      for (let x = fineRow * FINE_PIXEL; x < WIDTH; x += 2 * FINE_PIXEL) {
+      for (let x = fromX + fineRow * FINE_PIXEL; x < toX; x += 2 * FINE_PIXEL) {
         ctx.fillRect(x, rowY, FINE_PIXEL, FINE_PIXEL);
       }
     }
@@ -219,7 +259,9 @@ function getSnowLineHeight(range, x) {
 // because far things look paler. snowColor paints snow on the high parts. Pass null for no snow.
 // The light comes from the top left, so where the mountain goes up to the right, that side
 // faces the light and gets a lighter color. Where it goes down, it is in shade.
-function drawMountains(range, color, snowColor) {
+// The shape comes from the world x (worldOffsetX), so it goes on across the whole world.
+// fromX and toX limit the mountains to a part of the width.
+function drawMountains(range, color, snowColor, fromX = 0, toX = WIDTH) {
   const lightColor = mixColors(color, "#ffffff", 0.2);
   const shadeColor = mixColors(color, "#1a1a40", 0.18);
   let snowShadeColor = null;
@@ -227,9 +269,10 @@ function drawMountains(range, color, snowColor) {
     snowShadeColor = mixColors(snowColor, "#7d8fc0", 0.35);
   }
 
-  for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
-    const exactHeight = getMountainHeight(range, x);
-    const isFacingLight = getMountainHeight(range, x + FINE_PIXEL) > exactHeight;
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
+    const worldX = x + worldOffsetX;
+    const exactHeight = getMountainHeight(range, worldX);
+    const isFacingLight = getMountainHeight(range, worldX + FINE_PIXEL) > exactHeight;
     const height = toFinePixel(exactHeight);
     const topY = HORIZON_Y - height;
 
@@ -240,7 +283,7 @@ function drawMountains(range, color, snowColor) {
     }
     ctx.fillRect(x, topY, FINE_PIXEL, height);
 
-    const snowDepth = toFinePixel(height - getSnowLineHeight(range, x));
+    const snowDepth = toFinePixel(height - getSnowLineHeight(range, worldX));
     if (snowColor !== null && snowDepth > 0) {
       if (isFacingLight) {
         ctx.fillStyle = snowColor;
@@ -251,25 +294,26 @@ function drawMountains(range, color, snowColor) {
     }
   }
 
-  drawMountainStrokes(range, color, snowShadeColor);
+  drawMountainStrokes(range, color, snowShadeColor, fromX, toX);
 }
 
 // Short strokes along the slopes, like marker strokes: lighter on the sunny side, darker in the shade.
 // In the snow they are blue-grey, like rock showing through. snowStrokeColor is null for no snow.
-function drawMountainStrokes(range, color, snowStrokeColor) {
+function drawMountainStrokes(range, color, snowStrokeColor, fromX, toX) {
   const lightStrokeColor = mixColors(color, "#ffffff", 0.4);
   const shadeStrokeColor = mixColors(color, "#1a1a40", 0.35);
 
-  for (let x = 0; x < WIDTH; x += 1) {
-    const exactHeight = getMountainHeight(range, x);
-    const isFacingLight = getMountainHeight(range, x + FINE_PIXEL) > exactHeight;
+  for (let x = Math.ceil(fromX); x < toX; x += 1) {
+    const worldX = x + worldOffsetX;
+    const exactHeight = getMountainHeight(range, worldX);
+    const isFacingLight = getMountainHeight(range, worldX + FINE_PIXEL) > exactHeight;
     const topY = HORIZON_Y - exactHeight;
-    const snowBottomY = HORIZON_Y - getSnowLineHeight(range, x);
+    const snowBottomY = HORIZON_Y - getSnowLineHeight(range, worldX);
 
     // Start 2 steps below the top, so no stroke pokes out over the edge.
     for (let y = Math.ceil(topY) + 2; y < HORIZON_Y; y += 1) {
       // pseudoRandom keeps the strokes in the same places in every frame.
-      if (pseudoRandom(x + range.offset * 50, y) < 0.82) {
+      if (pseudoRandom(worldX + range.offset * 50, y) < 0.82) {
         continue;
       }
 
@@ -306,10 +350,10 @@ function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
 
 // A forest on the far shore of a lake, along the horizon. Far trees are small.
 // A strip of shore under them fills the gaps between the round tops.
-function drawShoreForest(colorSets, shoreColor) {
-  drawTreeline(() => HORIZON_Y + 3, 2, 4, colorSets);
+function drawShoreForest(colorSets, shoreColor, fromX = 0, toX = WIDTH) {
+  drawTreeline(() => HORIZON_Y + 3, 2, 4, colorSets, fromX, toX);
   ctx.fillStyle = shoreColor;
-  ctx.fillRect(0, HORIZON_Y + 1, WIDTH, 2);
+  ctx.fillRect(fromX, HORIZON_Y + 1, toX - fromX, 2);
 }
 
 // A small round bush, like the trees but simpler: a dark ball, a lighter ball moved to the
@@ -337,10 +381,11 @@ function drawBush(centerX, groundY, radius, bushColors) {
 // getGroundY(x) gives the ground line under the trees. The tops are minRadius to maxRadius big.
 // colorSets is a list of bush colors (3 shades each, dark first). Each top picks one at random.
 // The bottoms of the tops leave gaps, so draw the ground over them after this.
-function drawTreeline(getGroundY, minRadius, maxRadius, colorSets) {
-  let x = -maxRadius;
+// fromX and toX limit the row to a part of the width.
+function drawTreeline(getGroundY, minRadius, maxRadius, colorSets, fromX = 0, toX = WIDTH) {
+  let x = fromX - maxRadius;
   let index = 0;
-  while (x < WIDTH + maxRadius) {
+  while (x < toX + maxRadius) {
     // pseudoRandom keeps the size and color of each top the same in every frame.
     const radius = Math.round(minRadius + pseudoRandom(index, 7) * (maxRadius - minRadius));
     const bushColors = colorSets[Math.floor(pseudoRandom(index, 3) * colorSets.length)];
@@ -686,7 +731,7 @@ function drawLine(fromX, fromY, toX, toY, thickness) {
   }
 }
 
-// Stroke trees, in the style of Chụt Chít Art (@chutchitart).
+// Stroke trees, inspired by tree drawings on Instagram.
 // The crown is a few clumps of leaves. Each clump is shaded like a ball: a dark rim at the
 // bottom right, lighter layers toward the top left, and light leaf dabs on top.
 
@@ -709,6 +754,8 @@ const CROWN_CLUMPS = [
   { dx: -0.75, dy: 0.3, size: 0.46, isFront: true },
   { dx: 0.72, dy: 0.32, size: 0.46, isFront: true },
   { dx: 0.05, dy: 0.2, size: 0.4, isFront: false },
+  // Fills the gap in the middle of the crown, between the top clump and the clumps below it.
+  { dx: 0, dy: -0.3, size: 0.45, isFront: false },
 ];
 
 // The first 3 shades of a clump. Each layer is smaller and moved further to the top left
@@ -803,6 +850,8 @@ function makeStrokeTree(x, baseY, height) {
       return {
         toX: x + (clump.x - x) * 0.6,
         toY: forkY + (clump.y - forkY) * 0.6,
+        // A limb that goes almost straight up stays behind the leaves, so the tree looks like \i/.
+        isMiddle: Math.abs(clump.x - x) < crownRadius * 0.2,
       };
     });
 
@@ -859,10 +908,16 @@ function drawStrokeTree(tree, colors) {
   const backClumps = tree.clumps.filter((clump) => !clump.isFront);
   const frontClumps = tree.clumps.filter((clump) => clump.isFront);
 
-  // The back clumps first, then the trunk and limbs in front of them.
+  // The middle limbs go first, so the back clumps cover them. Then the trunk and the side limbs,
+  // in front of the back clumps.
+  const middleLimbs = tree.limbs.filter((limb) => limb.isMiddle);
+  const sideLimbs = tree.limbs.filter((limb) => !limb.isMiddle);
+  middleLimbs.forEach((limb) => {
+    drawLimb(tree.x, tree.forkY, limb.toX, limb.toY, tree.forkWidth * 0.7, 1, colors);
+  });
   backClumps.forEach((clump) => drawClumpLayers(clump, colors.leaves));
   drawLimb(tree.x, tree.baseY, tree.x, tree.forkY, tree.trunkWidth, tree.forkWidth, colors);
-  tree.limbs.forEach((limb) => {
+  sideLimbs.forEach((limb) => {
     drawLimb(tree.x, tree.forkY, limb.toX, limb.toY, tree.forkWidth * 0.7, 1, colors);
   });
 

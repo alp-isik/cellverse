@@ -23,7 +23,7 @@ The video became a scene drawn in code on a small canvas: a sky in color bands, 
 ![Spring: green hills and cherry trees](images/03-seasons-spring.png)
 ![Winter: pines, a cabin and a Christmas tree](images/03-seasons-winter.png)
 
-The scene changed with the season: spring hills, the summer beach, an autumn lake and a winter forest. The sky started to follow the real sun. The page works out sunrise and sunset for your location, so a northern winter day is short and its sun stays low. The colors fade over an hour from dawn to day to dusk to night. The trees got their first leaf strokes, inspired by the trees of [Chụt Chít Art](https://www.instagram.com/chutchitart/).
+The scene changed with the season: spring hills, the summer beach, an autumn lake and a winter forest. The sky started to follow the real sun. The page works out sunrise and sunset for your location, so a northern winter day is short and its sun stays low. The colors fade over an hour from dawn to day to dusk to night. The trees got their first leaf strokes, inspired by tree drawings on Instagram.
 
 A demo panel (`?demo`) made all of this easy to test: pick a season, jump to a time of day, drag a slider in the colors of the sky, and run the time at up to 3600x.
 
@@ -32,7 +32,7 @@ A demo panel (`?demo`) made all of this easy to test: pick a season, jump to a t
 ![Summer: a palm with separate fronds, painted in layered strokes](images/04-marker-summer.png)
 ![Autumn: birch trees with white bark](images/04-marker-autumn.png)
 
-The palm and the trunks moved closer to the marker paintings of Chụt Chít Art. The palm took the most tries:
+The palm and the trunks moved closer to that marker style. The palm took the most tries:
 
 1. More leaves on the old shape: fuller, but still the wrong shape.
 2. A fan of fronds: closer, but stiff.
