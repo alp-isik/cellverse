@@ -205,6 +205,23 @@ function drawBush(centerX, groundY, radius, bushColors) {
   }
 }
 
+// A row of round tree tops that touch each other, like a forest seen from far away.
+// getGroundY(x) gives the ground line under the trees. The tops are minRadius to maxRadius big.
+// colorSets is a list of bush colors (3 shades each, dark first). Each top picks one at random.
+// The bottoms of the tops leave gaps, so draw the ground over them after this.
+function drawTreeline(getGroundY, minRadius, maxRadius, colorSets) {
+  let x = -maxRadius;
+  let index = 0;
+  while (x < WIDTH + maxRadius) {
+    // pseudoRandom keeps the size and color of each top the same in every frame.
+    const radius = Math.round(minRadius + pseudoRandom(index, 7) * (maxRadius - minRadius));
+    const bushColors = colorSets[Math.floor(pseudoRandom(index, 3) * colorSets.length)];
+    drawBush(x, getGroundY(x), radius, bushColors);
+    x += Math.round(radius * 1.2);
+    index++;
+  }
+}
+
 // Thin grass blades scattered over the ground, in 3 shades.
 // Blades lower on the screen are taller, because they are closer.
 function drawGrassBlades(blades, bladeColors) {
@@ -326,13 +343,15 @@ const LEAF_DABS = [
 ].map(pictureToCells);
 
 // Where the leaf clumps sit in the crown. dx, dy and size are parts of the crown radius.
+// Front clumps are drawn after the trunk and limbs, so they cover them.
+// The limbs grow up into the other clumps and show in front of them, as in the inspiration.
 const CROWN_CLUMPS = [
-  { dx: 0, dy: -0.75, size: 0.55 },
-  { dx: -0.55, dy: -0.25, size: 0.55 },
-  { dx: 0.55, dy: -0.3, size: 0.52 },
-  { dx: -0.75, dy: 0.3, size: 0.46 },
-  { dx: 0.72, dy: 0.32, size: 0.46 },
-  { dx: 0.05, dy: 0.2, size: 0.4 },
+  { dx: 0, dy: -0.75, size: 0.55, isFront: false },
+  { dx: -0.55, dy: -0.25, size: 0.55, isFront: false },
+  { dx: 0.55, dy: -0.3, size: 0.52, isFront: false },
+  { dx: -0.75, dy: 0.3, size: 0.46, isFront: true },
+  { dx: 0.72, dy: 0.32, size: 0.46, isFront: true },
+  { dx: 0.05, dy: 0.2, size: 0.4, isFront: false },
 ];
 
 // The first 3 shades of a clump. Each layer is smaller and moved further to the top left
@@ -394,6 +413,7 @@ function makeStrokeTree(x, baseY, height) {
       x: Math.round(x + clump.dx * crownRadius),
       y: Math.round(crownY + clump.dy * crownRadius),
       radius: Math.round(clump.size * crownRadius),
+      isFront: clump.isFront,
     };
   });
 
@@ -416,7 +436,20 @@ function makeStrokeTree(x, baseY, height) {
     clump.lightDabs = makeLightDabs(clump);
   });
 
-  return { x, baseY, forkY, clumps };
+  // The trunk is wide at the bottom and thinner at the fork. A limb grows from the fork
+  // part of the way to each back clump. The clump's light dabs hide its end.
+  const trunkWidth = Math.max(3.5, toFinePixel(height * 0.09));
+  const forkWidth = toFinePixel(trunkWidth * 0.6);
+  const limbs = clumps
+    .filter((clump) => !clump.isFront)
+    .map((clump) => {
+      return {
+        toX: x + (clump.x - x) * 0.6,
+        toY: forkY + (clump.y - forkY) * 0.6,
+      };
+    });
+
+  return { x, baseY, forkY, trunkWidth, forkWidth, clumps, limbs };
 }
 
 function drawLeafDabs(dabs) {
@@ -427,30 +460,61 @@ function drawLeafDabs(dabs) {
   });
 }
 
-// Draws a tree from makeStrokeTree. colors needs trunk, trunkShade and leaves (4 shades, dark first).
+// A trunk or limb that gets thinner toward its end. Like the marker trunks in the inspiration,
+// it has a light left edge, a middle color, a dark right side and short bark marks.
+// colors needs trunkLight, trunk, trunkShade and bark.
+function drawLimb(fromX, fromY, toX, toY, startWidth, endWidth, colors) {
+  const length = Math.hypot(toX - fromX, toY - fromY);
+  for (let distance = 0; distance <= length; distance += FINE_PIXEL) {
+    const share = distance / length;
+    const width = Math.max(FINE_PIXEL, toFinePixel(startWidth + (endWidth - startWidth) * share));
+    const leftX = toFinePixel(fromX + (toX - fromX) * share - width / 2);
+    const y = toFinePixel(fromY + (toY - fromY) * share);
+
+    ctx.fillStyle = colors.trunkShade;
+    ctx.fillRect(leftX, y, width, FINE_PIXEL);
+    ctx.fillStyle = colors.trunk;
+    ctx.fillRect(leftX, y, toFinePixel(width * 0.6), FINE_PIXEL);
+    ctx.fillStyle = colors.trunkLight;
+    ctx.fillRect(leftX, y, FINE_PIXEL, FINE_PIXEL);
+
+    // pseudoRandom keeps the bark marks in the same places in every frame.
+    if (width > 1 && pseudoRandom(leftX, y) > 0.85) {
+      ctx.fillStyle = colors.bark;
+      ctx.fillRect(leftX + FINE_PIXEL, y, toFinePixel(width * 0.45), FINE_PIXEL);
+    }
+  }
+}
+
+// Draws a clump of leaves, dark to light. The circles are a little smaller than the layer,
+// so the edge dabs make the outline.
+function drawClumpLayers(clump, leafColors) {
+  clump.layers.forEach((layer) => {
+    ctx.fillStyle = leafColors[layer.shade];
+    drawCircle(layer.x, layer.y, Math.round(layer.radius * 0.8));
+    drawLeafDabs(layer.edgeDabs);
+  });
+}
+
+// Draws a tree from makeStrokeTree.
+// colors needs trunkLight, trunk, trunkShade, bark and leaves (4 shades, dark first).
 function drawStrokeTree(tree, colors) {
-  const trunkHeight = tree.baseY - tree.forkY;
+  const backClumps = tree.clumps.filter((clump) => !clump.isFront);
+  const frontClumps = tree.clumps.filter((clump) => clump.isFront);
 
-  // The trunk has a light left side and a dark right side.
-  ctx.fillStyle = colors.trunk;
-  ctx.fillRect(tree.x - 2, tree.forkY, 4, trunkHeight);
-  ctx.fillStyle = colors.trunkShade;
-  ctx.fillRect(tree.x + FINE_PIXEL, tree.forkY, 3 * FINE_PIXEL, trunkHeight);
-
-  // A branch from the fork to each clump, in the trunk's shade color.
-  // Parts of the branches show between the clumps.
-  tree.clumps.forEach((clump) => {
-    drawLine(tree.x, tree.forkY, clump.x, clump.y, 3 * FINE_PIXEL);
+  // The back clumps first, then the trunk and limbs in front of them.
+  backClumps.forEach((clump) => drawClumpLayers(clump, colors.leaves));
+  drawLimb(tree.x, tree.baseY, tree.x, tree.forkY, tree.trunkWidth, tree.forkWidth, colors);
+  tree.limbs.forEach((limb) => {
+    drawLimb(tree.x, tree.forkY, limb.toX, limb.toY, tree.forkWidth * 0.7, 1, colors);
   });
 
-  // Each clump is drawn whole, dark to light, before the next one.
-  // The circles are a little smaller than the layer, so the edge dabs make the outline.
-  tree.clumps.forEach((clump) => {
-    clump.layers.forEach((layer) => {
-      ctx.fillStyle = colors.leaves[layer.shade];
-      drawCircle(layer.x, layer.y, Math.round(layer.radius * 0.8));
-      drawLeafDabs(layer.edgeDabs);
-    });
+  // The light dabs of the back clumps cover the ends of the limbs.
+  ctx.fillStyle = colors.leaves[3];
+  backClumps.forEach((clump) => drawLeafDabs(clump.lightDabs));
+
+  frontClumps.forEach((clump) => {
+    drawClumpLayers(clump, colors.leaves);
     ctx.fillStyle = colors.leaves[3];
     drawLeafDabs(clump.lightDabs);
   });

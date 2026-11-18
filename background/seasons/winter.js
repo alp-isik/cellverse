@@ -7,7 +7,7 @@ const WINTER_COLORS = {
   mountainSnow: "#eef3fa",
   snow: ["#dfe8f3", "#e8eff7", "#f1f5fa", "#f7f9fc"],
   snowShadow: "#c9d6e6",
-  farPine: "#36566a",
+  farPine: "#2a4a46",
   pine: "#24483f",
   pineLight: "#4a7d66",
   pineDark: "#163a30",
@@ -61,12 +61,15 @@ const CHRISTMAS_LIGHTS = [
 
 const snowflakes = makeRandomPoints(90, 0, HEIGHT);
 
+// A dense pine forest along the horizon. A strip under the pines fills the gaps between them.
 function drawFarPines(colors) {
   const pineColors = { leaves: colors.farPine, trunk: colors.farPine, snow: colors.pineSnow };
-  for (let x = 2; x < WIDTH; x += 6) {
-    const height = 9 + Math.round(Math.abs(Math.sin(x * 1.7)) * 6);
-    drawPineTree(x, HORIZON_Y + 3, height, pineColors);
+  for (let x = 1; x < WIDTH + 4; x += 4) {
+    const height = 10 + Math.round(pseudoRandom(x, 5) * 10);
+    drawPineTree(x, HORIZON_Y + 4, height, pineColors);
   }
+  ctx.fillStyle = colors.farPine;
+  ctx.fillRect(0, HORIZON_Y, WIDTH, 3);
 }
 
 // Soft blue lines in the snow show where it is deeper.
