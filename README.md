@@ -57,10 +57,11 @@ With a test season, the sun follows a day in the middle of that season, so summe
 | `time.js` | The time the page shows: the real time, or the demo's moved, paused or sped-up time |
 | `clock.js` | Reads the page time and refreshes the clock |
 | `demo.js` | The demo panel that shows with `?demo` |
-| `background/drawing.js` | Canvas setup and shared drawing tools: circles, color bands, trees, mountains, falling snow and leaves |
+| `background/drawing/canvas.js` | Canvas setup, the grid, layers and the drawing cache |
+| `background/drawing/*.js` | Shared drawing tools, one file per topic: colors, random, shapes, landscape (mountains and lake), trees, pines, grass, falling things |
 | `background/sun.js` | Location, sunrise and sunset, time of day and the position of the sun and moon |
 | `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and birds |
-| `background/seasons/*.js` | One file for each season's scene |
+| `background/seasons/*.js` | One file for each season's scene, and `cabin.js` for the cabin in winter |
 | `devlog/` | The devlog and its screenshots |
 | `background/joins.js` | The strips between two seasons, where one season turns into the next |
 | `background/camera.js` | The camera over the world of four seasons: the slide to a new season, and the tour |
