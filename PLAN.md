@@ -47,6 +47,10 @@ Why it fits the code: all scenes share the horizon line (`HORIZON_Y`), the sky a
    - The temperature shows in a small widget under the clock.
    - Polish the weather app first, then bring its API code over. Afterwards, decide what happens to the weather-app repo: keep it as the first version, or archive it. Then add a chapter about the merge to the devlog (`devlog/README.md`), with screenshots.
 4. **City search.** Click the weather widget to open a small search box. The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and its local time of day. Open-Meteo gives the city's time zone (`timezone=auto`). A button goes back to my own location.
+5. **City versions of the scenes.** When the searched place is a city, the scene gets a city look in the same season: buildings and a skyline in place of the far forest, street lights at night. Open-Meteo's geocoding answer gives the population, so a place with more than about 100 000 people gets the city look, and smaller places keep the nature look.
+6. **Landmarks for famous places.** A small list of cities, each with its own small drawing in the scene. For example, the Opera House in Sydney, the Eiffel Tower in Paris, the Opera House in Oslo, the mosques on the skyline of Istanbul. Start with 2 or 3 cities, and add more later. All drawn in code, in our own style.
+
+This is a big project. Phases 1 to 4 come first, because 5 and 6 need the slide, the weather and the search.
 
 Small item: speed in summer. A frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
 
