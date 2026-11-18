@@ -45,11 +45,11 @@ body {
     z-index: 2;
     box-sizing: border-box;
     width: min(38rem, calc(100% - 2rem));
-    padding: 0.6rem 0.8rem;
+    padding: 0.5rem 0.6rem;
     background: rgba(0, 0, 0, 0.65);
     color: white;
     font-family: monospace;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
 }
 
 .demo-header {
@@ -57,39 +57,45 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
 }
 
 #demo-status {
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: bold;
+}
+
+/* The sun times sit between the status and the Hide button. */
+#demo-sun-times {
+    flex: 1;
+    margin-top: 0;
 }
 
 .demo-row {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     gap: 0.4rem;
     align-items: center;
 }
 
-.demo-row + .demo-row {
-    margin-top: 0.4rem;
+.demo-group {
+    display: flex;
 }
 
-/* The labels line up in one column, so the buttons line up too. */
-.demo-label {
-    width: 4rem;
-    color: #ccc;
+/* Buttons in a group share their borders, so the group looks like one strip. */
+.demo-group button + button {
+    margin-left: -2px;
 }
 
 #demo-panel button,
 #demo-show {
-    padding: 0.2rem 0.5rem;
+    padding: 0.15rem 0.4rem;
     border: 2px solid white;
     background: transparent;
     color: white;
     font-family: monospace;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     white-space: nowrap;
     cursor: pointer;
 }
@@ -110,8 +116,8 @@ body {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    height: 1.2rem;
-    margin: 0.6rem 0 0;
+    height: 1rem;
+    margin: 0.5rem 0 0;
     border: 2px solid white;
     background: #555;
     cursor: pointer;
@@ -121,14 +127,14 @@ body {
 #demo-hour::-webkit-slider-thumb {
     appearance: none;
     width: 0.5rem;
-    height: 1.6rem;
+    height: 1.4rem;
     border: 2px solid black;
     background: white;
 }
 
 #demo-hour::-moz-range-thumb {
     width: 0.5rem;
-    height: 1.6rem;
+    height: 1.4rem;
     border: 2px solid black;
     border-radius: 0;
     background: white;
@@ -137,15 +143,14 @@ body {
 .demo-hour-marks {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.3rem;
     color: #ccc;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
 }
 
 .demo-hint {
-    margin-top: 0.4rem;
     color: #ccc;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
 }
 
 #demo-show {

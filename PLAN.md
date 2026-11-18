@@ -6,15 +6,15 @@ Last update: 2026-11-18.
 
 ## Status
 
-- Branch `seasons`. Nothing is committed yet. `main` has only the first pixel beach.
-- Also not committed: the sandbox repo (`project-ideas.md`: 5 new ideas, the clock section removed).
-- Done on this branch: 4 season scenes, real sun times, fades between times of day and between seasons, stroke trees, puffy clouds, grass, 2x detail, the demo panel (speed buttons, a slider in sky colors, the current time of day lit up), shaded mountains, spring hills with bushes.
+- Everything is on `main`. Start a new short branch for the next feature.
+- Done: 4 season scenes, real sun times, fades between times of day and between seasons, the demo panel, marker-style trees, palm, pines and mountains, lakes and far forests, a frozen lake and a log cabin in winter, and a drawing cache that keeps most frames at about 4 ms.
 
 ## How the code works
 
 - The scene uses a 320 x 180 grid. The canvas has 2 canvas pixels per grid step (`PIXELS_PER_STEP` in `background/drawing.js`). `FINE_PIXEL` is half a step, for fine detail. Use multiples of `FINE_PIXEL` for sizes, never `0.5` or `1.5`, so the pixels stay sharp.
 - Each season defines its colors once, for daytime. `tintColors` mixes them toward the sky's tint for dawn, dusk and night. Lights (Christmas lights, the cabin window) are not in the color set, so they stay bright.
 - `time.js` holds the page time. The clock, the background and the demo all read it.
+- `drawCached` in `drawing.js` draws the parts of a scene that do not move (mountains, forests, fields, trees) once on a hidden canvas, and copies it in each frame. It draws them again only when their colors change. Each season puts its still parts in one `draw...Land` function. Parts that move (lake, smoke, lights, falling things) are drawn in every frame.
 - Random strokes are made once at the start (`makeStrokeTree`, `makeRandomPoints`). Patterns that must not change between frames use `pseudoRandom`.
 
 ## How to test
@@ -26,10 +26,9 @@ Last update: 2026-11-18.
 
 ## Next
 
-1. Winter: draw the big pines and the Christmas tree with marker strokes, like the palm fronds. They still use the old pixel style.
+1. Winter pines look a bit flat (2D). Ideas: more shade on the right side of each tier, branches that point toward the viewer in the middle, and bigger snow lumps.
 2. Add a far island on the summer horizon, as in the beach paintings.
-3. Speed: one frame takes 26 to 58 ms in headless Chrome (spring and autumn are the slowest). The page draws 12 frames per second, so it uses a lot of CPU. Idea: draw the parts that do not move (hills, trees) once to a hidden canvas, and draw them again only when the colors change.
-4. When the look is right: commit, merge `seasons` to `main`, and push. Commit the sandbox repo too.
+3. Speed in summer: a frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
 
 ## Decisions
 

@@ -12,11 +12,46 @@ const PIXELS_PER_STEP = 2;
 const FINE_PIXEL = 1 / PIXELS_PER_STEP;
 
 const canvas = document.getElementById("background");
-const ctx = canvas.getContext("2d");
 canvas.width = WIDTH * PIXELS_PER_STEP;
 canvas.height = HEIGHT * PIXELS_PER_STEP;
+const screenCtx = canvas.getContext("2d");
 // From here on, every drawing call uses grid steps. The canvas turns them into canvas pixels.
-ctx.scale(PIXELS_PER_STEP, PIXELS_PER_STEP);
+screenCtx.scale(PIXELS_PER_STEP, PIXELS_PER_STEP);
+
+// The context that all drawing functions draw on. It is the screen,
+// except while drawCached draws on one of its hidden canvases.
+let ctx = screenCtx;
+
+// The parts of a scene that do not move (mountains, forests, fields, trees) take long to draw.
+// drawCached draws them once on a hidden canvas, and after that it only copies the picture.
+// It draws them again when their colors change, for example when the evening tint gets stronger.
+const drawingCache = new Map();
+
+// name: a name for this part of the scene, different for each part.
+// colors: all the colors the part uses. A change in them makes the cache draw the part again.
+// drawPart: a function that draws the part.
+function drawCached(name, colors, drawPart) {
+  const colorsKey = JSON.stringify(colors);
+  let cached = drawingCache.get(name);
+  if (cached === undefined) {
+    const hiddenCanvas = document.createElement("canvas");
+    hiddenCanvas.width = canvas.width;
+    hiddenCanvas.height = canvas.height;
+    const hiddenCtx = hiddenCanvas.getContext("2d");
+    hiddenCtx.scale(PIXELS_PER_STEP, PIXELS_PER_STEP);
+    cached = { canvas: hiddenCanvas, ctx: hiddenCtx, colorsKey: null };
+    drawingCache.set(name, cached);
+  }
+
+  if (cached.colorsKey !== colorsKey) {
+    cached.ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    ctx = cached.ctx;
+    drawPart();
+    ctx = screenCtx;
+    cached.colorsKey = colorsKey;
+  }
+  ctx.drawImage(cached.canvas, 0, 0, WIDTH, HEIGHT);
+}
 
 // Rounds a value down to a whole fine pixel, so shapes stay sharp and never blur.
 function toFinePixel(value) {
@@ -152,6 +187,21 @@ function getMountainHeight(range, x) {
   return range.height + bigWave + smallWave;
 }
 
+// How wide one gully is, in grid steps.
+const GULLY_WIDTH = 3;
+
+// Returns how high the snow starts, in grid steps above the horizon.
+// In some gullies the snow reaches further down in a V shape: wide at the top, pointed at the bottom,
+// like snow in the gullies of a real mountain.
+function getSnowLineHeight(range, x) {
+  const gully = Math.floor(x / GULLY_WIDTH);
+  const placeInGully = x / GULLY_WIDTH - gully;
+  const distanceFromMiddle = Math.abs(placeInGully - 0.5) * 2;
+  const streak = Math.pow(pseudoRandom(gully, range.offset), 3) * 9 * (1 - distanceFromMiddle);
+  const wave = Math.sin(x * 0.5 + range.offset) * 1.5;
+  return range.snowLine - streak + wave;
+}
+
 // Draws a row of mountains along the horizon. Draw the far row first, in a paler color,
 // because far things look paler. snowColor paints snow on the high parts. Pass null for no snow.
 // The light comes from the top left, so where the mountain goes up to the right, that side
@@ -159,6 +209,10 @@ function getMountainHeight(range, x) {
 function drawMountains(range, color, snowColor) {
   const lightColor = mixColors(color, "#ffffff", 0.2);
   const shadeColor = mixColors(color, "#1a1a40", 0.18);
+  let snowShadeColor = null;
+  if (snowColor !== null) {
+    snowShadeColor = mixColors(snowColor, "#7d8fc0", 0.35);
+  }
 
   for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
     const exactHeight = getMountainHeight(range, x);
@@ -173,15 +227,76 @@ function drawMountains(range, color, snowColor) {
     }
     ctx.fillRect(x, topY, FINE_PIXEL, height);
 
-    if (snowColor !== null && height > range.snowLine) {
+    const snowDepth = toFinePixel(height - getSnowLineHeight(range, x));
+    if (snowColor !== null && snowDepth > 0) {
       if (isFacingLight) {
         ctx.fillStyle = snowColor;
       } else {
-        ctx.fillStyle = mixColors(snowColor, "#7d8fc0", 0.35);
+        ctx.fillStyle = snowShadeColor;
       }
-      ctx.fillRect(x, topY, FINE_PIXEL, height - range.snowLine);
+      ctx.fillRect(x, topY, FINE_PIXEL, snowDepth);
     }
   }
+
+  drawMountainStrokes(range, color, snowShadeColor);
+}
+
+// Short strokes along the slopes, like marker strokes: lighter on the sunny side, darker in the shade.
+// In the snow they are blue-grey, like rock showing through. snowStrokeColor is null for no snow.
+function drawMountainStrokes(range, color, snowStrokeColor) {
+  const lightStrokeColor = mixColors(color, "#ffffff", 0.4);
+  const shadeStrokeColor = mixColors(color, "#1a1a40", 0.35);
+
+  for (let x = 0; x < WIDTH; x += 1) {
+    const exactHeight = getMountainHeight(range, x);
+    const isFacingLight = getMountainHeight(range, x + FINE_PIXEL) > exactHeight;
+    const topY = HORIZON_Y - exactHeight;
+    const snowBottomY = HORIZON_Y - getSnowLineHeight(range, x);
+
+    // Start 2 steps below the top, so no stroke pokes out over the edge.
+    for (let y = Math.ceil(topY) + 2; y < HORIZON_Y; y += 1) {
+      // pseudoRandom keeps the strokes in the same places in every frame.
+      if (pseudoRandom(x + range.offset * 50, y) < 0.82) {
+        continue;
+      }
+
+      // On the sunny side the slope goes up to the right, so the stroke does too.
+      let stepY = FINE_PIXEL;
+      ctx.fillStyle = shadeStrokeColor;
+      if (isFacingLight) {
+        stepY = -FINE_PIXEL;
+        ctx.fillStyle = lightStrokeColor;
+      }
+      if (snowStrokeColor !== null && y < snowBottomY) {
+        ctx.fillStyle = snowStrokeColor;
+      }
+      for (let k = 0; k < 3; k++) {
+        ctx.fillRect(x + k * FINE_PIXEL, y + k * stepY, FINE_PIXEL, FINE_PIXEL);
+      }
+    }
+  }
+}
+
+// A lake between the far shore and the ground in front. Short light lines drift on the water,
+// and the sun or moon shines on it. shines come from makeRandomPoints. bottomY is in grid steps.
+function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
+  drawBands(waterColors, HORIZON_Y, bottomY);
+
+  ctx.fillStyle = shineColor;
+  shines.forEach((shine, i) => {
+    const drift = Math.round(Math.sin(time * 0.6 + i) * 2);
+    ctx.fillRect(shine.x + drift, shine.y, shine.length, 1);
+  });
+
+  drawReflection(sky, HORIZON_Y + 2, bottomY, time);
+}
+
+// A forest on the far shore of a lake, along the horizon. Far trees are small.
+// A strip of shore under them fills the gaps between the round tops.
+function drawShoreForest(colorSets, shoreColor) {
+  drawTreeline(() => HORIZON_Y + 3, 2, 4, colorSets);
+  ctx.fillStyle = shoreColor;
+  ctx.fillRect(0, HORIZON_Y + 1, WIDTH, 2);
 }
 
 // A small round bush, like the trees but simpler: a dark ball, a lighter ball moved to the
@@ -296,6 +411,82 @@ function drawPineTree(centerX, baseY, height, colors) {
         ctx.fillRect(centerX + halfWidth, y, FINE_PIXEL, FINE_PIXEL);
       }
     }
+  }
+}
+
+// A pine tree in the marker style of the inspiration: tiers of drooping branches with short
+// needle strokes. The lowest tier is drawn first, so the higher branches hang over the lower ones.
+// colors needs trunk, leavesDark, leaves and leavesLight. colors.snow and colors.snowShade are
+// optional: they put lumps of snow on the outer ends of the branches.
+function drawStrokePine(centerX, baseY, height, colors) {
+  const trunkHeight = Math.max(3, Math.floor(height / 7));
+  const crownBottomY = baseY - trunkHeight;
+  const crownHeight = height - trunkHeight;
+  const maxBranchLength = height * 0.34;
+
+  ctx.fillStyle = colors.trunk;
+  ctx.fillRect(toFinePixel(centerX - 1.5), crownBottomY - 2, 3, trunkHeight + 2);
+
+  // A dark core behind the branches, so no sky shows through the middle of the tree.
+  ctx.fillStyle = colors.leavesDark;
+  for (let row = 0; row < crownHeight; row += FINE_PIXEL) {
+    const halfWidth = toFinePixel(maxBranchLength * 0.35 * (row / crownHeight));
+    ctx.fillRect(centerX - halfWidth, baseY - height + row, halfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
+  }
+
+  let tier = 0;
+  for (let y = crownBottomY; y > baseY - height + 1; y -= 2.5) {
+    const heightShare = (crownBottomY - y) / crownHeight;
+    // The tiers come in groups of 3: short, middle, long. The long ones stick out,
+    // so the outline is a stack of layers, not a smooth cone.
+    const layerShare = 0.7 + 0.15 * (tier % 3);
+    // pseudoRandom makes each tier a bit longer or shorter, so the outline looks hand-painted.
+    const randomShare = 0.9 + pseudoRandom(centerX, y) * 0.2;
+    const branchLength = (maxBranchLength * (1 - heightShare) + 2) * layerShare * randomShare;
+    drawPineBranch(centerX, y, -1, branchLength, colors);
+    drawPineBranch(centerX, y, 1, branchLength, colors);
+    tier++;
+  }
+}
+
+// One pine branch: it goes out from the trunk and droops toward the tip,
+// with needle strokes hanging from it. direction is -1 for left and 1 for right.
+// The light comes from the top left, so the left branches get more light needle strokes.
+function drawPineBranch(trunkX, trunkY, direction, length, colors) {
+  let lightShare = 0.25;
+  if (direction < 0) {
+    lightShare = 0.55;
+  }
+
+  for (let distance = 0; distance <= length; distance += FINE_PIXEL) {
+    const share = distance / length;
+    const x = toFinePixel(trunkX + direction * distance);
+    const y = toFinePixel(trunkY + distance * 0.25 + share * share * length * 0.25);
+    // Needles get longer toward the outer end, so each tier ends in a soft fringe.
+    const needleLength = 2 + 2.5 * share;
+
+    ctx.fillStyle = colors.leaves;
+    drawNeedle(x, y, direction, needleLength);
+    if (pseudoRandom(x, y) < lightShare) {
+      ctx.fillStyle = colors.leavesLight;
+      drawNeedle(x, y, direction, needleLength * 0.6);
+    }
+
+    // Snow lies in lumps on the outer part of the branch, with a blue shadow under each lump.
+    const lump = Math.floor(distance / 2);
+    if (colors.snow && share > 0.15 && share < 0.9 && pseudoRandom(lump, trunkY) > 0.45) {
+      ctx.fillStyle = colors.snow;
+      ctx.fillRect(x, y - 1.5, FINE_PIXEL, 1.5);
+      ctx.fillStyle = colors.snowShade;
+      ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
+    }
+  }
+}
+
+// A needle stroke from a point on a branch: down and a little outward. length is in grid steps.
+function drawNeedle(x, y, direction, length) {
+  for (let step = 0; step < length; step += FINE_PIXEL) {
+    ctx.fillRect(toFinePixel(x + direction * step * 0.4), y + step, FINE_PIXEL, FINE_PIXEL);
   }
 }
 

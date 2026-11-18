@@ -1,11 +1,16 @@
-// Winter: a snowy forest with a cabin and a Christmas tree.
+// Winter: snowy mountains behind a frozen lake, a pine forest, a cabin and a Christmas tree.
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const WINTER_COLORS = {
   farMountain: "#a9bde0",
   mountain: "#7f98c6",
   mountainSnow: "#eef3fa",
-  snow: ["#dfe8f3", "#e8eff7", "#f1f5fa", "#f7f9fc"],
+  // Ice on the lake, from far to near.
+  ice: ["#cfe3f2", "#bfd8ee", "#afcde8"],
+  iceShine: "#f2f8fd",
+  iceCrack: "#8fb0cf",
+  // Snow on the ground, from the lit top edge to the shade further down.
+  snow: ["#f7f9fc", "#f1f5fa", "#e8eff7", "#dfe8f3"],
   snowShadow: "#c9d6e6",
   farPine: "#2a4a46",
   pine: "#24483f",
@@ -59,7 +64,56 @@ const CHRISTMAS_LIGHTS = [
   { dx: 13, dy: 46 },
 ];
 
+const SNOW_FIELD_TOP_Y = 126;
+
 const snowflakes = makeRandomPoints(90, 0, HEIGHT);
+const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 3);
+
+// The frozen lake: pale blue ice with white shine lines and a few thin cracks.
+// Ice does not move, so nothing here changes with time.
+function drawFrozenLake(colors) {
+  drawBands(colors.ice, HORIZON_Y, SNOW_FIELD_TOP_Y + 6);
+
+  ctx.fillStyle = colors.iceShine;
+  iceShines.forEach((shine) => {
+    ctx.fillRect(shine.x, shine.y, shine.length * 2, FINE_PIXEL);
+  });
+
+  // Each crack zigzags to the right. pseudoRandom keeps its shape the same in every frame.
+  ctx.fillStyle = colors.iceCrack;
+  for (let crack = 0; crack < 6; crack++) {
+    let x = Math.floor(pseudoRandom(crack, 1) * WIDTH);
+    let y = HORIZON_Y + 8 + Math.floor(pseudoRandom(crack, 2) * 14);
+    for (let k = 0; k < 16; k++) {
+      ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
+      x += FINE_PIXEL;
+      if (pseudoRandom(crack, k) > 0.6) {
+        y += FINE_PIXEL;
+      } else if (pseudoRandom(crack, k) < 0.25) {
+        y -= FINE_PIXEL;
+      }
+    }
+  }
+}
+
+// The snow field in front of the lake. Its top edge goes gently up and down and catches the light.
+function getSnowFieldTopY(x) {
+  return SNOW_FIELD_TOP_Y + toFinePixel(Math.sin(x * 0.03) * 3);
+}
+
+function drawSnowField(colors) {
+  for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
+    const topY = getSnowFieldTopY(x);
+    ctx.fillStyle = colors.snow[0];
+    ctx.fillRect(x, topY, FINE_PIXEL, HEIGHT - topY);
+    ctx.fillStyle = colors.snow[1];
+    ctx.fillRect(x, topY + 2, FINE_PIXEL, HEIGHT);
+    ctx.fillStyle = colors.snow[2];
+    ctx.fillRect(x, topY + 14, FINE_PIXEL, HEIGHT);
+    ctx.fillStyle = colors.snow[3];
+    ctx.fillRect(x, topY + 34, FINE_PIXEL, HEIGHT);
+  }
+}
 
 // A dense pine forest along the horizon. A strip under the pines fills the gaps between them.
 function drawFarPines(colors) {
@@ -76,51 +130,77 @@ function drawFarPines(colors) {
 function drawSnowDrifts(colors) {
   ctx.fillStyle = colors.snowShadow;
   for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
-    ctx.fillRect(x, 122 + toFinePixel(Math.sin(x * 0.04) * 3), FINE_PIXEL, FINE_PIXEL);
-    ctx.fillRect(x, 158 + toFinePixel(Math.sin(x * 0.03 + 2) * 4), FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x, 140 + toFinePixel(Math.sin(x * 0.04) * 3), FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x, 162 + toFinePixel(Math.sin(x * 0.03 + 2) * 4), FINE_PIXEL, FINE_PIXEL);
   }
 }
 
+// A triangle with its point at the top and 45 degree sides, drawn one fine row at a time.
+function drawGable(centerX, peakY, bottomY) {
+  for (let y = peakY; y < bottomY; y += FINE_PIXEL) {
+    const halfWidth = y - peakY;
+    ctx.fillRect(centerX - halfWidth, y, halfWidth * 2, FINE_PIXEL);
+  }
+}
+
+// A log cabin seen from the front, with a steep roof. The roof is a few triangles on top of each other:
+// snow on top, the dark roof edge under it, and the log wall of the gable inside.
 function drawCabin(colors, time) {
-  const left = 86;
-  const width = 38;
-  const centerX = left + width / 2;
-  const roofTopY = 120;
-  const wallTopY = 134;
+  const centerX = 105;
+  const wallHalfWidth = 15;
+  const left = centerX - wallHalfWidth;
+  const wallTopY = 136;
   const baseY = 152;
+  const overhang = 3;
+  const roofPeakY = wallTopY + 1 - (wallHalfWidth + overhang);
+  const chimneyX = centerX + 6;
 
   // The chimney goes first, so the roof covers its bottom.
   ctx.fillStyle = colors.chimney;
-  ctx.fillRect(left + 26, roofTopY - 2, 4, 10);
+  ctx.fillRect(chimneyX, roofPeakY + 1, 4, 10);
+  ctx.fillStyle = colors.snowShadow;
+  ctx.fillRect(chimneyX - FINE_PIXEL, roofPeakY, 5, 1);
 
-  ctx.fillStyle = colors.cabinWall;
-  ctx.fillRect(left, wallTopY, width, baseY - wallTopY);
-  ctx.fillStyle = colors.cabinLog;
-  for (let y = wallTopY + 2; y < baseY; y += 3) {
-    ctx.fillRect(left, y, width, 1);
+  // Snow on the roof: lit on the left, in shade on the right.
+  ctx.fillStyle = colors.pineSnow;
+  drawGable(centerX, roofPeakY - 2, wallTopY - 1);
+  ctx.fillStyle = colors.snowShadow;
+  for (let y = roofPeakY - 2; y < wallTopY - 1; y += FINE_PIXEL) {
+    ctx.fillRect(centerX, y, y - (roofPeakY - 2), FINE_PIXEL);
   }
 
-  // The roof is a triangle that is wider than the walls. Snow covers all but its edge.
-  const roofHeight = wallTopY - roofTopY;
-  const roofHalfWidth = width / 2 + 4;
-  for (let row = 0; row < roofHeight; row++) {
-    const halfWidth = Math.floor((row * roofHalfWidth) / roofHeight);
-    if (row < roofHeight - 2) {
-      ctx.fillStyle = colors.pineSnow;
-    } else {
-      ctx.fillStyle = colors.roof;
-    }
-    ctx.fillRect(centerX - halfWidth, roofTopY + row, halfWidth * 2 + 1, 1);
+  ctx.fillStyle = colors.roof;
+  drawGable(centerX, roofPeakY, wallTopY + 1);
+
+  // The log walls: the gable and the front wall, with a dark line between the logs.
+  ctx.fillStyle = colors.cabinWall;
+  drawGable(centerX, roofPeakY + 3, wallTopY + 1);
+  ctx.fillRect(left, wallTopY, wallHalfWidth * 2, baseY - wallTopY);
+  ctx.fillStyle = colors.cabinLog;
+  for (let y = roofPeakY + 6; y < baseY; y += 3) {
+    const halfWidth = Math.min(wallHalfWidth, y - (roofPeakY + 3));
+    ctx.fillRect(centerX - halfWidth, y, halfWidth * 2, FINE_PIXEL);
+  }
+  // The log ends stick out at the corners.
+  for (let y = wallTopY + 1; y < baseY; y += 3) {
+    ctx.fillRect(left - 1, y, 1, 2);
+    ctx.fillRect(left + wallHalfWidth * 2, y, 1, 2);
   }
 
   ctx.fillStyle = colors.door;
   ctx.fillRect(left + 5, baseY - 11, 6, 11);
 
   ctx.fillStyle = WINDOW_LIGHT_COLOR;
-  ctx.fillRect(left + 21, wallTopY + 4, 10, 7);
+  ctx.fillRect(left + 17, wallTopY + 4, 8, 6);
+  ctx.fillRect(centerX - 2, roofPeakY + 9, 4, 4);
   ctx.fillStyle = colors.cabinLog;
-  ctx.fillRect(left + 26, wallTopY + 4, 1, 7);
-  ctx.fillRect(left + 21, wallTopY + 7, 10, 1);
+  ctx.fillRect(left + 21 - FINE_PIXEL, wallTopY + 4, 1, 6);
+  ctx.fillRect(left + 17, wallTopY + 7 - FINE_PIXEL, 8, 1);
+
+  // Snow piles up along the bottom of the walls.
+  ctx.fillStyle = colors.pineSnow;
+  ctx.fillRect(left - 2, baseY - 1, wallHalfWidth * 2 + 4, 2);
+  ctx.fillRect(left + 12, baseY - 2, 6, 1);
 
   // Smoke puffs rise from the chimney, drift right and grow.
   ctx.fillStyle = colors.smoke;
@@ -128,22 +208,25 @@ function drawCabin(colors, time) {
     // age goes from 0 (just out of the chimney) to 1 (gone).
     const age = (time * 0.4 + i / 5) % 1;
     const size = 2 + Math.floor(age * 3);
-    const x = left + 27 + Math.round(age * 10 + Math.sin(age * 6 + i) * 2);
-    const y = roofTopY - 4 - Math.round(age * 26);
+    const x = chimneyX + 1 + Math.round(age * 10 + Math.sin(age * 6 + i) * 2);
+    const y = roofPeakY - 3 - Math.round(age * 26);
     ctx.fillRect(x, y, size, size);
   }
 }
 
-function drawChristmasTree(colors, time) {
+function drawChristmasTree(colors) {
   const tree = CHRISTMAS_TREE;
-  const topY = tree.baseY - tree.height;
-  drawPineTree(tree.x, tree.baseY, tree.height, {
+  drawStrokePine(tree.x, tree.baseY, tree.height, {
     leaves: colors.christmasTree,
     leavesLight: colors.christmasTreeLight,
     leavesDark: colors.christmasTreeDark,
     trunk: colors.trunk,
   });
+}
 
+function drawChristmasLights(time) {
+  const tree = CHRISTMAS_TREE;
+  const topY = tree.baseY - tree.height;
   CHRISTMAS_LIGHTS.forEach((light, i) => {
     // Each light blinks at its own moment, and the colors move along the tree each second.
     if (Math.sin(time * 3 + i * 1.7) > -0.3) {
@@ -158,13 +241,14 @@ function drawChristmasTree(colors, time) {
   ctx.fillRect(tree.x - 2, topY - 2, 5, 1);
 }
 
-function drawWinter(colors, time) {
+// Everything in the winter scene that does not move.
+function drawWinterLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow);
-  drawBands(colors.snow, HORIZON_Y, HEIGHT);
+  drawFrozenLake(colors);
   drawFarPines(colors);
+  drawSnowField(colors);
   drawSnowDrifts(colors);
-  drawCabin(colors, time);
 
   const pineColors = {
     leaves: colors.pine,
@@ -172,12 +256,20 @@ function drawWinter(colors, time) {
     leavesDark: colors.pineDark,
     trunk: colors.trunk,
     snow: colors.pineSnow,
+    snowShade: colors.snowShadow,
   };
   WINTER_PINES.forEach((pine) => {
-    drawPineTree(pine.x, pine.baseY, pine.height, pineColors);
+    drawStrokePine(pine.x, pine.baseY, pine.height, pineColors);
   });
 
-  drawChristmasTree(colors, time);
+  drawChristmasTree(colors);
+}
+
+function drawWinter(colors, time) {
+  drawCached("winter", colors, () => drawWinterLand(colors));
+  // The smoke and the lights move, so they are drawn in every frame.
+  drawCabin(colors, time);
+  drawChristmasLights(time);
   drawFallingThings(snowflakes, time, {
     colors: [colors.snowflake],
     size: FINE_PIXEL,

@@ -139,7 +139,7 @@ function updatePanel() {
 
   statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeason(now)}, ${timeOfDay}`;
   sunTimesLabel.textContent =
-    `Sun on ${formatDate(sunDate)}: sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
+    `sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
 
   jumpButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.jump === timeOfDay);

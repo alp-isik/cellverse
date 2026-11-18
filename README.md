@@ -6,14 +6,14 @@ A live digital clock over an animated pixel-art scene that follows the season an
 
 - Shows the current time as `HH:MM:SS`
 - A different scene for each season:
-  - **Spring**: green hills, a flower meadow, cherry trees in bloom, a butterfly and falling petals
+  - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, a butterfly and falling petals
   - **Summer**: a beach with a palm tree, waves and a moving tide
   - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench and falling leaves
-  - **Winter**: a snowy forest, a cabin with a smoking chimney, a Christmas tree with blinking lights and falling snow
+  - **Winter**: snowy mountains, a frozen lake, a pine forest, a cabin with a smoking chimney, a Christmas tree with blinking lights and falling snow
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
 - Smooth changes: the colors fade over an hour from one time of day to the next, and the scene fades over 1.5 seconds when the season changes
-- Painted look: trees made of short leaf strokes in 4 shades, puffy shaded clouds and grass blades, inspired by [Chụt Chít Art](https://www.instagram.com/chutchitart/)
+- Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by [Chụt Chít Art](https://www.instagram.com/chutchitart/)
 - South of the equator, the seasons switch around
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size
 

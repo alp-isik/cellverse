@@ -37,26 +37,11 @@ const fallenLeaves = makeRandomPoints(70, LAKE_BOTTOM_Y + 8, HEIGHT);
 const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, LAKE_BOTTOM_Y + 6, HEIGHT);
 const fallingLeaves = makeRandomPoints(30, 0, HEIGHT);
 
-function drawLake(colors, time, sky) {
-  drawBands(colors.lake, HORIZON_Y, LAKE_BOTTOM_Y + 6);
-
-  ctx.fillStyle = colors.lakeShine;
-  lakeShines.forEach((shine, i) => {
-    const drift = Math.round(Math.sin(time * 0.6 + i) * 2);
-    ctx.fillRect(shine.x + drift, shine.y, shine.length, 1);
-  });
-
-  drawReflection(sky, HORIZON_Y + 2, LAKE_BOTTOM_Y + 6, time);
-}
-
 // The forest on the far side of the lake: round tree tops in orange, red and yellow.
 // Far trees look paler, so they use the lighter 3 of the 4 leaf shades.
-// A strip of shore under them fills the gaps between the tops.
-function drawFarTreeline(colors) {
+function drawAutumnForest(colors) {
   const farColors = [colors.orangeLeaves, colors.redLeaves, colors.yellowLeaves].map((leaves) => leaves.slice(1));
-  drawTreeline(() => HORIZON_Y + 3, 2, 4, farColors);
-  ctx.fillStyle = colors.redLeaves[1];
-  ctx.fillRect(0, HORIZON_Y + 1, WIDTH, 2);
+  drawShoreForest(farColors, colors.redLeaves[1]);
 }
 
 // The hill we look out from. Its top edge goes gently up and down.
@@ -87,11 +72,11 @@ function drawBench(colors) {
   ctx.fillRect(172, 148, 2, 14);
 }
 
-function drawAutumn(colors, time, sky) {
+// Everything in the autumn scene that does not move.
+function drawAutumnLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null);
-  drawLake(colors, time, sky);
-  drawFarTreeline(colors);
+  drawAutumnForest(colors);
   drawAutumnHill(colors);
   drawBench(colors);
 
@@ -109,6 +94,12 @@ function drawAutumn(colors, time, sky) {
   });
   drawGrassTuft(150, 162, 8, colors.grassTuft);
   drawGrassTuft(173, 162, 8, colors.grassTuft);
+}
+
+function drawAutumn(colors, time, sky) {
+  // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
+  drawLake(colors.lake, colors.lakeShine, lakeShines, time, sky, LAKE_BOTTOM_Y + 6);
+  drawCached("autumn", colors, () => drawAutumnLand(colors));
 
   drawFallingThings(fallingLeaves, time, {
     colors: [colors.orangeLeaves[2], colors.redLeaves[2], colors.yellowLeaves[2]],
