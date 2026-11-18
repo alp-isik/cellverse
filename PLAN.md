@@ -6,7 +6,7 @@ Last update: 2026-11-18.
 
 ## Status
 
-- Phase 3 (split `drawing.js`) is on the branch `split-drawing`, not merged yet. Merge it to `main`, then start a new short branch for the next feature.
+- Everything is on `main`. Start a new short branch for the next feature. Next up: phase 4 (real weather), or first the 2 ideas from 2026-11-18 (detail in the joins, a better autumn bench).
 - Done: a devlog with screenshots of each version (`devlog/README.md`), 4 season scenes, real sun times, fades between times of day, a camera that slides between the seasons and a tour mode (phase 1 below), the demo panel, marker-style trees, palm, pines and mountains, lakes and far forests, a frozen lake, pines that bend in the wind, a brown log cottage in the shape of an English cottage (single window, arched door and a wide shuttered window on the ground floor, a wide shuttered window on the side, one big gable window with green shutters, white window frames, window boxes, stone steps, holly bushes, snow icing on the roof, a stone chimney, and a flagstone path in a mild S with kerbs and 2 lantern posts), a lantern and window light at night, birds in random groups, an island with a lighthouse in summer, and a drawing cache that keeps most frames at about 4 to 14 ms.
 
 ## Alp's wishes
