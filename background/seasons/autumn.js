@@ -22,7 +22,8 @@ const AUTUMN_COLORS = {
   bench: "#5a3a26",
 };
 
-const LAKE_BOTTOM_Y = 128;
+// All seasons have their shore at about y 140, so the shore stays level from season to season.
+const LAKE_BOTTOM_Y = 140;
 
 // leafColors names the leaf colors in AUTUMN_COLORS.
 const AUTUMN_TREES = [
@@ -45,10 +46,15 @@ function drawAutumnForest(colors, fromX = 0, toX = WIDTH) {
 }
 
 // The hill we look out from. Its top edge goes gently up and down.
+function getHillTopY(x) {
+  return LAKE_BOTTOM_Y + toFinePixel(Math.sin(x * 0.02) * 5);
+}
+
 // The hill in bands, without the grass and leaves. fromX and toX limit it to a part of the width.
-function drawAutumnHillGround(colors, fromX = 0, toX = WIDTH) {
+// getTopY gives the top edge at x. A join passes its own, so the edges of two seasons meet.
+function drawAutumnHillGround(colors, fromX = 0, toX = WIDTH, getTopY = getHillTopY) {
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const topY = LAKE_BOTTOM_Y + toFinePixel(Math.sin(x * 0.02) * 5);
+    const topY = getTopY(x);
     ctx.fillStyle = colors.hill[0];
     ctx.fillRect(x, topY, FINE_PIXEL, HEIGHT - topY);
     ctx.fillStyle = colors.hill[1];
@@ -70,20 +76,25 @@ function drawAutumnHill(colors) {
 // A bench seen from behind, facing the lake.
 function drawBench(colors) {
   ctx.fillStyle = colors.bench;
-  ctx.fillRect(148, 148, 28, 2);
-  ctx.fillRect(148, 152, 28, 2);
-  ctx.fillRect(150, 148, 2, 14);
-  ctx.fillRect(172, 148, 2, 14);
+  ctx.fillRect(148, 156, 28, 2);
+  ctx.fillRect(148, 160, 28, 2);
+  ctx.fillRect(150, 156, 2, 14);
+  ctx.fillRect(172, 156, 2, 14);
 }
 
-// The mountains, lake, far forest and hill, without the details, for the strip between two seasons
-// (see joins.js).
-function drawAutumnBase(colors, time, fromX, toX) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, fromX, toX);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, fromX, toX);
-  drawBands(colors.lake, HORIZON_Y, LAKE_BOTTOM_Y + 6, fromX, toX);
+// The lake and the hill, without the details, for the strip between two seasons (see joins.js).
+// getGroundTopY gives the top edge of the hill.
+function drawAutumnBase(colors, time, fromX, toX, getGroundTopY) {
+  drawWaterDownToBottom(colors.lake, LAKE_BOTTOM_Y + 6, fromX, toX);
+  drawAutumnHillGround(colors, fromX, toX, getGroundTopY);
+}
+
+// The mountains and the far forest, for the strip between two seasons (see joins.js).
+// getHeightShare makes the mountains rise from the sea, in the join next to summer.
+function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, fromX, toX, getHeightShare);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, fromX, toX, getHeightShare);
   drawAutumnForest(colors, fromX, toX);
-  drawAutumnHillGround(colors, fromX, toX);
 }
 
 // Everything in the autumn scene that does not move.
@@ -106,8 +117,8 @@ function drawAutumnLand(colors) {
     // Some trees stand below the bottom edge, so keep the grass on screen.
     drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
   });
-  drawGrassTuft(150, 162, 8, colors.grassTuft);
-  drawGrassTuft(173, 162, 8, colors.grassTuft);
+  drawGrassTuft(150, 170, 8, colors.grassTuft);
+  drawGrassTuft(173, 170, 8, colors.grassTuft);
 }
 
 function drawAutumn(colors, time, sky) {

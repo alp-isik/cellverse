@@ -35,10 +35,11 @@ The browser asks to use your location, one time. The answer is saved in the brow
 
 Open `index.html?demo` to test the seasons and times of day. The clock and the scene both follow the demo time.
 
-- **Season**: show any season, and the camera slides to it. **Real** goes back to the real season and the real time. **Tour** lets the camera glide around the whole world on its own (also `?tour` in the address).
+- **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month (April, July, October or January), so the sun times match. **Real** goes back to the real season and the real time.
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), go back to now, or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
-- **Speed**: pause, or run the time at 1x, 2x, 5x, 10x, 60x (1 minute per second), 600x or 3600x (1 hour per second).
-- **Keys**: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, T starts or stops the tour, H hides the panel.
+- **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds).
+- **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
+- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 to 4 pick a season, T starts or stops the tour, H hides the panel.
 
 ### Testing in the address
 
@@ -61,7 +62,7 @@ With a test season, the sun follows a day in the middle of that season, so summe
 | `background/drawing/*.js` | Shared drawing tools, one file per topic: colors, random, shapes, landscape (mountains and lake), trees, pines, grass, falling things |
 | `background/sun.js` | Location, sunrise and sunset, time of day and the position of the sun and moon |
 | `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and birds |
-| `background/seasons/*.js` | One file for each season's scene, and `cabin.js` for the cabin in winter |
+| `background/seasons/*.js` | One file for each season's scene, `cabin.js` for the house in winter, and `cabin-path.js` for its path |
 | `devlog/` | The devlog and its screenshots |
 | `background/joins.js` | The strips between two seasons, where one season turns into the next |
 | `background/camera.js` | The camera over the world of four seasons: the slide to a new season, and the tour |

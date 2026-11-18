@@ -1,4 +1,4 @@
-// Winter: snowy mountains behind a frozen lake, a pine forest, a cabin and a Christmas tree.
+// Winter: snowy mountains behind a frozen lake, a pine forest, a log cottage and a Christmas tree.
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const WINTER_COLORS = {
@@ -12,10 +12,11 @@ const WINTER_COLORS = {
   // Snow on the ground, from the lit top edge to the shade further down.
   snow: ["#f7f9fc", "#f1f5fa", "#e8eff7", "#dfe8f3"],
   snowShadow: "#c9d6e6",
-  farPine: "#2a4a46",
-  pine: "#24483f",
-  pineLight: "#4a7d66",
-  pineDark: "#163a30",
+  // All pines come in 3 greens, like the 3 leaf colors of the autumn forest.
+  // Each pine picks one place in these lists: its dark, middle and light shade.
+  pineDark: ["#163a2c", "#1a4232", "#14362a"],
+  pine: ["#2a5e44", "#2f6b4c", "#26563f"],
+  pineLight: ["#4f8f62", "#5a9a68", "#47825a"],
   pineSnow: "#f4f8fc",
   trunk: "#4a3328",
   christmasTree: "#1f6b3a",
@@ -26,6 +27,19 @@ const WINTER_COLORS = {
   cabinLogLight: "#94603f",
   roof: "#4a2c22",
   door: "#3e2418",
+  // The white trim around the door and the windows.
+  trim: "#f2efe8",
+  // Dark green shutters and red curtains on the windows.
+  shutter: "#2e5a45",
+  shutterLight: "#43795d",
+  curtain: "#c8463c",
+  // The flagstones of the path to the cabin: 4 warm stone tones, a lit top edge,
+  // and the dark gaps between the stones.
+  stone: ["#a39e98", "#b8b0a4", "#8f8c8a", "#c4bcae"],
+  stoneLight: "#dcd6ca",
+  stoneGap: "#6e6a68",
+  // The red berries on the holly bushes and in the window boxes.
+  berry: "#d6333a",
   chimney: "#6b6b75",
   smoke: "#c9ced8",
   snowflake: "#ffffff",
@@ -69,7 +83,8 @@ const CHRISTMAS_LIGHTS = [
   { dx: 13, dy: 46 },
 ];
 
-const SNOW_FIELD_TOP_Y = 126;
+// All seasons have their shore at about y 140, so the shore stays level from season to season.
+const SNOW_FIELD_TOP_Y = 140;
 
 const snowflakes = makeRandomPoints(90, 0, HEIGHT);
 const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 3);
@@ -106,9 +121,10 @@ function getSnowFieldTopY(x) {
   return SNOW_FIELD_TOP_Y + toFinePixel(Math.sin(x * 0.03) * 3);
 }
 
-function drawSnowField(colors, fromX = 0, toX = WIDTH) {
+// getTopY gives the top edge at x. A join passes its own, so the edges of two seasons meet.
+function drawSnowField(colors, fromX = 0, toX = WIDTH, getTopY = getSnowFieldTopY) {
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const topY = getSnowFieldTopY(x);
+    const topY = getTopY(x);
     ctx.fillStyle = colors.snow[0];
     ctx.fillRect(x, topY, FINE_PIXEL, HEIGHT - topY);
     ctx.fillStyle = colors.snow[1];
@@ -120,26 +136,60 @@ function drawSnowField(colors, fromX = 0, toX = WIDTH) {
   }
 }
 
-// A dense pine forest along the horizon. A strip under the pines fills the gaps between them.
-// fromX and toX limit the forest to a part of the width. The pines stand every 4 steps,
-// on the same places in every part of the world, so the forest goes on without a break.
+// A dense pine forest along the horizon, in two rows. The back row is paler, because it is further
+// away. The front row has needle strokes and snow. Under the pines, a dark row fills the gaps
+// between them, and a slim line of snow runs along the ice, like the beach of the island in summer.
+// fromX and toX limit the forest to a part of the width. The pines stand on the same places in every
+// part of the world, so the forest goes on without a break. pseudoRandom picks each pine's green
+// and height, the same in every frame.
 function drawFarPines(colors, fromX = 0, toX = WIDTH) {
-  const pineColors = { leaves: colors.farPine, trunk: colors.farPine, snow: colors.pineSnow };
+  const backFirstX = Math.floor((fromX - 3) / 5) * 5 + 3;
+  for (let x = backFirstX; x < toX + 5; x += 5) {
+    const green = Math.floor(pseudoRandom(x, 8) * colors.pine.length);
+    const paleGreen = mixColors(colors.pine[green], colors.farMountain, 0.45);
+    const height = 12 + Math.round(pseudoRandom(x, 9) * 10);
+    drawPineTree(x, HORIZON_Y - 2, height, { leaves: paleGreen, trunk: paleGreen, snow: colors.pineSnow });
+  }
+
   const firstX = Math.floor((fromX - 1) / 4) * 4 + 1;
   for (let x = firstX; x < toX + 4; x += 4) {
+    const green = Math.floor(pseudoRandom(x, 6) * colors.pine.length);
     const height = 10 + Math.round(pseudoRandom(x, 5) * 10);
-    drawPineTree(x, HORIZON_Y + 4, height, pineColors);
+    drawPineTree(x, HORIZON_Y - 1, height, {
+      leaves: colors.pine[green],
+      leavesLight: colors.pineLight[green],
+      leavesDark: colors.pineDark[green],
+      trunk: colors.pineDark[green],
+      snow: colors.pineSnow,
+    });
   }
-  ctx.fillStyle = colors.farPine;
-  ctx.fillRect(fromX, HORIZON_Y, toX - fromX, 3);
+
+  // The dark row is 3 steps tall, so it covers the trunks and the gaps between them.
+  ctx.fillStyle = colors.pineDark[0];
+  ctx.fillRect(fromX, HORIZON_Y - 4, toX - fromX, 3);
+  ctx.fillStyle = colors.pineSnow;
+  ctx.fillRect(fromX, HORIZON_Y - 1, toX - fromX, 1);
+}
+
+// The colors for a big pine with snow, in one of the 3 greens (green is 0, 1 or 2).
+// The pines in the scene and in the joins use it.
+function getWinterPineColors(colors, green) {
+  return {
+    leaves: colors.pine[green],
+    leavesLight: colors.pineLight[green],
+    leavesDark: colors.pineDark[green],
+    trunk: colors.trunk,
+    snow: colors.pineSnow,
+    snowShade: colors.snowShadow,
+  };
 }
 
 // Soft blue lines in the snow show where it is deeper.
 function drawSnowDrifts(colors, fromX = 0, toX = WIDTH) {
   ctx.fillStyle = colors.snowShadow;
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    ctx.fillRect(x, 140 + toFinePixel(Math.sin(x * 0.04) * 3), FINE_PIXEL, FINE_PIXEL);
-    ctx.fillRect(x, 162 + toFinePixel(Math.sin(x * 0.03 + 2) * 4), FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x, SNOW_FIELD_TOP_Y + 14 + toFinePixel(Math.sin(x * 0.04) * 3), FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x, SNOW_FIELD_TOP_Y + 36 + toFinePixel(Math.sin(x * 0.03 + 2) * 4), FINE_PIXEL, FINE_PIXEL);
   }
 }
 
@@ -171,15 +221,20 @@ function drawChristmasLights(time) {
   drawPixelPicture(CHRISTMAS_STAR, tree.x - 2, topY - 4);
 }
 
-// The mountains, frozen lake, far pines and snow field, without the details, for the strip
-// between two seasons (see joins.js).
-function drawWinterBase(colors, time, fromX, toX) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX);
-  drawBands(colors.ice, HORIZON_Y, SNOW_FIELD_TOP_Y + 6, fromX, toX);
-  drawFarPines(colors, fromX, toX);
-  drawSnowField(colors, fromX, toX);
+// The frozen lake and the snow field, without the details, for the strip between two seasons
+// (see joins.js). getGroundTopY gives the top edge of the snow field.
+function drawWinterBase(colors, time, fromX, toX, getGroundTopY) {
+  drawWaterDownToBottom(colors.ice, SNOW_FIELD_TOP_Y + 6, fromX, toX);
+  drawSnowField(colors, fromX, toX, getGroundTopY);
   drawSnowDrifts(colors, fromX, toX);
+}
+
+// The mountains and the far pines, for the strip between two seasons (see joins.js).
+// Winter is never next to summer, but getHeightShare works here as in the other seasons.
+function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawFarPines(colors, fromX, toX);
 }
 
 // Everything in the winter scene that does not move.
@@ -199,15 +254,9 @@ function drawWinter(colors, time, sky) {
   drawChimneySmoke(colors, time);
   drawWindowLightOnSnow(sky.colors.starBrightness);
 
-  const pineColors = {
-    leaves: colors.pine,
-    leavesLight: colors.pineLight,
-    leavesDark: colors.pineDark,
-    trunk: colors.trunk,
-    snow: colors.pineSnow,
-    snowShade: colors.snowShadow,
-  };
+  // Each big pine has its own green, so pines next to each other look different.
   WINTER_PINES.forEach((pine, i) => {
+    const pineColors = getWinterPineColors(colors, i % colors.pine.length);
     drawSwayingPine("winter-pine-" + i, pine, pineColors, time);
   });
 

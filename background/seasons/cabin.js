@@ -1,4 +1,7 @@
-// The log cabin in the winter scene, with its lantern, firewood, path, chimney smoke and window light.
+// The house in the winter scene: a brown log cottage on a low stone base, with white window frames.
+// It has the shape of an English cottage: a single window, an arched door and a wide window on the
+// ground floor, a wide window on the side, and one big window in the gable. Also its lantern, firewood, steps, chimney smoke and window light.
+// The path to it is in cabin-path.js.
 
 // The window light glows, so the night does not make it darker. That is why it is not in WINTER_COLORS.
 const WINDOW_LIGHT_COLOR = "#ffc861";
@@ -19,9 +22,13 @@ function drawRoofSlope(centerX, topY, bottomY, depth) {
   }
 }
 
-// The log cabin, seen from the front left: its front gable faces us and its right side goes back.
-// depth is how far the side goes back, in grid steps.
-const CABIN = { centerX: 101, wallHalfWidth: 14, wallTopY: 136, baseY: 152, overhang: 3, depth: 14 };
+// The house, seen from the front left: its front gable faces us and its right side goes back.
+// wallTopY is the top of the ground floor. depth is how far the side goes back, in grid steps.
+const CABIN = { centerX: 104, wallHalfWidth: 17, wallTopY: 140, baseY: 156, overhang: 3, depth: 16 };
+
+// The middle of the door. It stands a little left of the middle of the house, so a single window fits
+// on its left and a double window on its right.
+const DOOR_CENTER_X = CABIN.centerX - 3.5;
 
 function getCabinRoofPeakY() {
   return CABIN.wallTopY + 1 - (CABIN.wallHalfWidth + CABIN.overhang);
@@ -29,25 +36,112 @@ function getCabinRoofPeakY() {
 
 // The chimney stands on the right slope of the roof.
 function getChimneyX() {
-  return CABIN.centerX + 9;
+  return CABIN.centerX + 10;
 }
 
-// The side wall goes back from the right corner of the front wall. It is in shade, so it is darker.
+// A wall of stones in rows, 2 steps tall each, with dark gaps between them. Each row starts at another
+// place, so the gaps do not line up. pseudoRandom picks each stone's width and tone, the same in every frame.
+// seed makes each wall different.
+function drawStoneWall(colors, left, topY, width, height, seed) {
+  ctx.fillStyle = colors.stoneGap;
+  ctx.fillRect(left, topY, width, height);
+  let row = 0;
+  for (let y = topY; y < topY + height; y += 2) {
+    const rowHeight = Math.min(2, topY + height - y);
+    let x = left - (row % 2) * 2;
+    let stone = 0;
+    while (x < left + width) {
+      const stoneWidth = toFinePixel(3 + pseudoRandom(stone + seed, row + 11) * 2);
+      const fromX = Math.max(x, left);
+      const toX = Math.min(x + stoneWidth, left + width);
+      const tone = Math.floor(pseudoRandom(row + 12, stone + seed) * colors.stone.length);
+      if (toX - fromX >= 1 && rowHeight >= 1) {
+        drawFlagstone(colors, fromX, y, toX - fromX - FINE_PIXEL, rowHeight - FINE_PIXEL, tone, false);
+      }
+      x += stoneWidth;
+      stone++;
+    }
+    row++;
+  }
+}
+
+// How tall the stone base under the board walls is, in grid steps.
+const STONE_BASE_HEIGHT = 2;
+
+// Brown logs lying on top of each other, 3 steps tall each. Each log has a dark line under it and a light
+// top edge, so the logs look round.
+function drawLogWall(colors, left, topY, width, height) {
+  ctx.fillStyle = colors.cabinWall;
+  ctx.fillRect(left, topY, width, height);
+  for (let y = topY + 2; y < topY + height; y += 3) {
+    ctx.fillStyle = colors.cabinLog;
+    ctx.fillRect(left, y, width, FINE_PIXEL);
+    ctx.fillStyle = colors.cabinLogLight;
+    ctx.fillRect(left, y + FINE_PIXEL, width, FINE_PIXEL);
+  }
+}
+
+// The side wall goes back from the right corner of the front wall: logs on a stone base, in shade,
+// so a dark layer lies over it. It has a wide window with shutters, like the one in the gable.
 function drawCabinSide(colors) {
   const sideLeft = CABIN.centerX + CABIN.wallHalfWidth;
-  ctx.fillStyle = colors.cabinLog;
+  const logBottomY = CABIN.baseY - STONE_BASE_HEIGHT;
+  drawLogWall(colors, sideLeft, CABIN.wallTopY, CABIN.depth, logBottomY - CABIN.wallTopY);
+  drawStoneWall(colors, sideLeft, logBottomY, CABIN.depth, STONE_BASE_HEIGHT, 40);
+  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = colors.roof;
   ctx.fillRect(sideLeft, CABIN.wallTopY, CABIN.depth, CABIN.baseY - CABIN.wallTopY);
-  for (let y = CABIN.wallTopY + 2; y < CABIN.baseY; y += 3) {
-    ctx.fillStyle = colors.roof;
-    ctx.fillRect(sideLeft, y, CABIN.depth, FINE_PIXEL);
-    ctx.fillStyle = colors.cabinWall;
-    ctx.fillRect(sideLeft, y + FINE_PIXEL, CABIN.depth, FINE_PIXEL);
-  }
+  ctx.globalAlpha = 1;
 
-  ctx.fillStyle = WINDOW_LIGHT_COLOR;
-  ctx.fillRect(sideLeft + 5, CABIN.wallTopY + 4, 5, 5);
-  ctx.fillStyle = colors.pineSnow;
-  ctx.fillRect(sideLeft + 4, CABIN.wallTopY + 9, 7, 1);
+  drawCottageWindow(colors, toFinePixel(sideLeft + CABIN.depth / 2 - 4), CABIN.wallTopY + 4, 8, 6, true);
+}
+
+// Curtains tied back in the two top corners of a window: a cloth triangle on each side,
+// wide at the top and narrow at the bottom. size is how wide each one is at the top.
+function drawCurtains(colors, windowX, windowY, windowWidth, size) {
+  ctx.fillStyle = colors.curtain;
+  for (let row = 0; row < size * 2; row += FINE_PIXEL) {
+    const width = toFinePixel(size - row / 2) + FINE_PIXEL;
+    ctx.fillRect(windowX, windowY + row, width, FINE_PIXEL);
+    ctx.fillRect(windowX + windowWidth - width, windowY + row, width, FINE_PIXEL);
+  }
+}
+
+// The snow hangs over the dark front edge of the roof in soft round scallops, like icing on a cake.
+// On the left slope it is lit. On the right slope it is in shade.
+function drawRoofIcing(colors) {
+  const peakY = getCabinRoofPeakY();
+  const edgeLength = CABIN.wallHalfWidth + CABIN.overhang;
+  // distance is how far a column is from the middle. There, the dark edge starts distance below the peak.
+  // It stops 1 step before the corner, so no snow hangs below the eave.
+  for (let distance = 1; distance < edgeLength - 1; distance += FINE_PIXEL) {
+    // A wave makes round scallops about 4 steps apart, 0 to 1.5 steps deep.
+    const depth = toFinePixel(0.75 + 0.75 * Math.sin(distance * 1.6));
+    if (depth <= 0) {
+      continue;
+    }
+    const edgeY = peakY + distance;
+    ctx.fillStyle = colors.pineSnow;
+    ctx.fillRect(CABIN.centerX - distance, edgeY, FINE_PIXEL, depth);
+    ctx.fillStyle = colors.snowShadow;
+    ctx.fillRect(CABIN.centerX + distance - FINE_PIXEL, edgeY, FINE_PIXEL, depth);
+  }
+}
+
+// Dark green wooden shutters, open, on both sides of a window, with a light top edge.
+// A narrow window gets narrower shutters, so they do not look too heavy for it.
+function drawShutters(colors, windowX, windowY, windowWidth, windowHeight) {
+  let shutterWidth = 1.5;
+  if (windowWidth < 7) {
+    shutterWidth = 1;
+  }
+  [windowX - shutterWidth - FINE_PIXEL, windowX + windowWidth + FINE_PIXEL].forEach((x) => {
+    ctx.fillStyle = colors.shutter;
+    ctx.fillRect(x, windowY, shutterWidth, windowHeight);
+    ctx.fillStyle = colors.shutterLight;
+    ctx.fillRect(x, windowY, shutterWidth, FINE_PIXEL);
+    ctx.fillRect(x, windowY + windowHeight / 2, shutterWidth, FINE_PIXEL);
+  });
 }
 
 // The right slope of the roof with snow on it, in shade, and a dark edge where it ends.
@@ -69,16 +163,16 @@ function drawCabinRoofSlope(colors) {
   }
 }
 
+// A stone chimney with snow on top, on the right slope of the roof.
 function drawChimney(colors) {
   const peakY = getCabinRoofPeakY();
   const chimneyX = getChimneyX();
-  ctx.fillStyle = colors.chimney;
-  ctx.fillRect(chimneyX, peakY - 5, 4, 9);
+  drawStoneWall(colors, chimneyX, peakY - 5, 4, 10, 60);
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(chimneyX - FINE_PIXEL, peakY - 6, 5, 1);
 }
 
-// The front: snow on the roof, the dark roof edge, and the log wall with the gable on top.
+// The front: snow on the roof, the dark roof edge, the log gable and walls, and the stone base.
 // The roof is a few triangles on top of each other.
 function drawCabinFront(colors) {
   const centerX = CABIN.centerX;
@@ -96,101 +190,167 @@ function drawCabinFront(colors) {
   ctx.fillStyle = colors.roof;
   drawGable(centerX, peakY, CABIN.wallTopY + 1);
 
-  // The log walls, with a dark line between the logs.
-  ctx.fillStyle = colors.cabinWall;
-  drawGable(centerX, peakY + 3, CABIN.wallTopY + 1);
-  ctx.fillRect(left, CABIN.wallTopY, width, CABIN.baseY - CABIN.wallTopY);
-  // Each log has a dark line under it and a light top edge, so the logs look round.
-  for (let y = peakY + 6; y < CABIN.baseY; y += 3) {
-    const halfWidth = Math.min(CABIN.wallHalfWidth, y - (peakY + 3));
-    ctx.fillStyle = colors.cabinLog;
-    ctx.fillRect(centerX - halfWidth, y, halfWidth * 2, FINE_PIXEL);
-    ctx.fillStyle = colors.cabinLogLight;
-    ctx.fillRect(centerX - halfWidth, y + FINE_PIXEL, halfWidth * 2, FINE_PIXEL);
-  }
-  ctx.fillStyle = colors.cabinLog;
-  // The log ends stick out at the corners.
-  for (let y = CABIN.wallTopY + 1; y < CABIN.baseY; y += 3) {
-    ctx.fillRect(left - 1, y, 1, 2);
-    ctx.fillRect(left + width, y, 1, 2);
-  }
+  drawLogGable(colors);
+  const logBottomY = CABIN.baseY - STONE_BASE_HEIGHT;
+  drawLogWall(colors, left, CABIN.wallTopY, width, logBottomY - CABIN.wallTopY);
+  drawStoneWall(colors, left, logBottomY, width, STONE_BASE_HEIGHT, 0);
+  drawLogEnds(colors);
 
   // Icicles hang from the front edges of the roof.
   ctx.fillStyle = colors.iceShine;
   ctx.fillRect(left - 2, CABIN.wallTopY + 1, FINE_PIXEL, 1.5);
   ctx.fillRect(left + width + 1.5, CABIN.wallTopY + 1, FINE_PIXEL, 1.5);
+
+  drawRoofIcing(colors);
 }
 
-// The door with its frame, a handle, and a Christmas wreath. The windows glow, with snow on the sills.
-function drawCabinDoorAndWindows(colors) {
+// The gable above the ground floor, in logs. Each log is as wide as the gable is at its height.
+function drawLogGable(colors) {
+  const centerX = CABIN.centerX;
+  const gableTopY = getCabinRoofPeakY() + 3;
+  ctx.fillStyle = colors.cabinWall;
+  drawGable(centerX, gableTopY, CABIN.wallTopY + 1);
+  for (let y = gableTopY + 3; y < CABIN.wallTopY; y += 3) {
+    const halfWidth = y - gableTopY;
+    ctx.fillStyle = colors.cabinLog;
+    ctx.fillRect(centerX - halfWidth, y, halfWidth * 2, FINE_PIXEL);
+    ctx.fillStyle = colors.cabinLogLight;
+    ctx.fillRect(centerX - halfWidth, y + FINE_PIXEL, halfWidth * 2, FINE_PIXEL);
+  }
+}
+
+// The log ends stick out at both front corners, every 3 steps.
+function drawLogEnds(colors) {
   const left = CABIN.centerX - CABIN.wallHalfWidth;
-  const peakY = getCabinRoofPeakY();
-  const doorX = left + 4;
-  const doorTopY = CABIN.baseY - 11;
-
+  const right = CABIN.centerX + CABIN.wallHalfWidth;
   ctx.fillStyle = colors.cabinLog;
-  ctx.fillRect(doorX - FINE_PIXEL, doorTopY - FINE_PIXEL, 7, 11.5);
-  ctx.fillStyle = colors.door;
-  ctx.fillRect(doorX, doorTopY, 6, 11);
-  ctx.fillStyle = colors.smoke;
-  ctx.fillRect(doorX + 4.5, doorTopY + 6, FINE_PIXEL, FINE_PIXEL);
-  ctx.fillStyle = colors.christmasTree;
-  drawCircle(doorX + 3, doorTopY + 3, 1.5);
-  ctx.fillStyle = colors.door;
-  ctx.fillRect(doorX + 2.5, doorTopY + 2.5, 1, 1);
-  ctx.fillStyle = CHRISTMAS_LIGHT_COLORS[0];
-  ctx.fillRect(doorX + 3, doorTopY + 4.5, FINE_PIXEL, FINE_PIXEL);
-
-  const windowX = left + 16;
-  const windowY = CABIN.wallTopY + 4;
-  ctx.fillStyle = WINDOW_LIGHT_COLOR;
-  ctx.fillRect(windowX, windowY, 8, 6);
-  ctx.fillRect(CABIN.centerX - 2, peakY + 9, 4, 4);
-  ctx.fillStyle = colors.cabinLog;
-  ctx.fillRect(windowX + 4 - FINE_PIXEL, windowY, 1, 6);
-  ctx.fillRect(windowX, windowY + 3 - FINE_PIXEL, 8, 1);
-  ctx.fillStyle = colors.pineSnow;
-  ctx.fillRect(windowX - 1, windowY + 6, 10, 1);
-  ctx.fillRect(CABIN.centerX - 3, peakY + 13, 6, FINE_PIXEL);
+  for (let y = CABIN.wallTopY + 1; y < CABIN.baseY - STONE_BASE_HEIGHT; y += 3) {
+    ctx.fillRect(left - 1, y, 1, 2);
+    ctx.fillRect(right, y, 1, 2);
+  }
 }
 
-// The door of the cabin, for the lantern, the path and the light at night.
+// Fills a shape with straight sides and a round top, like an arched door, one fine row at a time.
+// topY is the top of the arch.
+function drawArch(centerX, topY, width, height, color) {
+  const radius = width / 2;
+  ctx.fillStyle = color;
+  for (let row = 0; row < height; row += FINE_PIXEL) {
+    let halfWidth = radius;
+    if (row < radius) {
+      const rise = radius - row - FINE_PIXEL / 2;
+      halfWidth = Math.sqrt(radius * radius - rise * rise);
+    }
+    const left = toFinePixel(centerX - halfWidth);
+    ctx.fillRect(left, topY + row, toFinePixel(centerX + halfWidth) - left + FINE_PIXEL, FINE_PIXEL);
+  }
+}
+
+// The door: an arched wooden door with planks, a handle and a Christmas wreath, in a white arch frame.
+function drawArchedDoor(colors) {
+  const centerX = DOOR_CENTER_X;
+  const topY = CABIN.baseY - 12;
+  drawArch(centerX, topY - 1, 9, 13, colors.trim);
+  drawArch(centerX, topY, 7, 12, colors.door);
+  ctx.fillStyle = colors.roof;
+  ctx.fillRect(centerX - 2, topY + 1.5, FINE_PIXEL, 10.5);
+  ctx.fillRect(centerX + 1.5, topY + 1.5, FINE_PIXEL, 10.5);
+  ctx.fillStyle = colors.smoke;
+  ctx.fillRect(centerX + 2.5, topY + 7, FINE_PIXEL, FINE_PIXEL);
+  ctx.fillStyle = colors.christmasTree;
+  drawCircle(centerX, topY + 4.5, 1.5);
+  ctx.fillStyle = colors.door;
+  ctx.fillRect(centerX - FINE_PIXEL, topY + 4, 1, 1);
+  ctx.fillStyle = colors.berry;
+  ctx.fillRect(centerX, topY + 6, FINE_PIXEL, FINE_PIXEL);
+}
+
+// A window box under a window: greens with red berries, a little snow, and the wooden box.
+function drawWindowBox(colors, windowX, boxY, windowWidth) {
+  ctx.fillStyle = colors.pine[1];
+  ctx.fillRect(windowX - FINE_PIXEL, boxY, windowWidth + 1, 1);
+  ctx.fillStyle = colors.berry;
+  ctx.fillRect(windowX + 1.5, boxY, FINE_PIXEL, FINE_PIXEL);
+  ctx.fillRect(windowX + windowWidth - 2, boxY, FINE_PIXEL, FINE_PIXEL);
+  ctx.fillStyle = colors.pineSnow;
+  ctx.fillRect(windowX + windowWidth / 2 - 1, boxY, 2, FINE_PIXEL);
+  ctx.fillStyle = colors.trim;
+  ctx.fillRect(windowX - 1, boxY + 1, windowWidth + 2, 1.5);
+  ctx.fillStyle = colors.snowShadow;
+  ctx.fillRect(windowX - 1, boxY + 2, windowWidth + 2, FINE_PIXEL);
+}
+
+// The glass of one sash: the warm light, curtains in its top corners, and a white cross.
+function drawWindowSash(colors, x, y, width, height) {
+  ctx.fillStyle = WINDOW_LIGHT_COLOR;
+  ctx.fillRect(x, y, width, height);
+  // Narrow sashes get small curtains, so the light still shows.
+  let curtainSize = 2;
+  if (width < 7) {
+    curtainSize = 1;
+  }
+  drawCurtains(colors, x, y, width, curtainSize);
+  ctx.fillStyle = colors.trim;
+  ctx.fillRect(toFinePixel(x + width / 2) - FINE_PIXEL, y, 1, height);
+  ctx.fillRect(x, toFinePixel(y + height / 2) - FINE_PIXEL, width, 1);
+}
+
+// A single window in a white frame, with a window box under it.
+// The big window in the gable also has shutters.
+function drawCottageWindow(colors, windowX, windowY, width, height, hasShutters) {
+  if (hasShutters) {
+    drawShutters(colors, windowX, windowY, width, height);
+  }
+  ctx.fillStyle = colors.trim;
+  ctx.fillRect(windowX - FINE_PIXEL, windowY - FINE_PIXEL, width + 1, height + 1);
+  drawWindowSash(colors, windowX, windowY, width, height);
+  drawWindowBox(colors, windowX, windowY + height, width);
+}
+
+// The ground floor: a single window, the arched door, and a wide window like the one in the gable.
+// All windows have shutters. One big window in the gable.
+function drawCabinDoorAndWindows(colors) {
+  const centerX = CABIN.centerX;
+  drawArchedDoor(colors);
+  drawCottageWindow(colors, centerX - 15, CABIN.wallTopY + 4, 5, 6, true);
+  drawCottageWindow(colors, centerX + 6, CABIN.wallTopY + 4, 8, 6, true);
+  drawCottageWindow(colors, centerX - 4, CABIN.wallTopY - 8, 8, 5.5, true);
+}
+
+// The left edge of the door, for the lantern and the path.
 function getCabinDoorX() {
-  return CABIN.centerX - CABIN.wallHalfWidth + 4;
+  return DOOR_CENTER_X - 3.5;
+}
+
+// 2 stone steps up to the door, and a holly bush with snow and red berries on each side.
+function drawEntrance(colors) {
+  const centerX = DOOR_CENTER_X;
+  ctx.fillStyle = colors.stoneGap;
+  ctx.fillRect(centerX - 6.5, CABIN.baseY - 1, 13, 3.5);
+  drawFlagstone(colors, centerX - 5, CABIN.baseY - FINE_PIXEL, 10, 1.5, 3, false);
+  drawFlagstone(colors, centerX - 6, CABIN.baseY + 1, 12, 1.5, 0, false);
+
+  [centerX - 9, centerX + 9].forEach((bushX) => {
+    drawBush(bushX, CABIN.baseY + 2, 2.5, [colors.pineDark[1], colors.pine[1], colors.pineLight[1]]);
+    ctx.fillStyle = colors.pineSnow;
+    ctx.fillRect(bushX - 1.5, CABIN.baseY - 3, 3, FINE_PIXEL);
+    ctx.fillRect(bushX - 1, CABIN.baseY - 3.5, 2, FINE_PIXEL);
+    ctx.fillStyle = colors.berry;
+    ctx.fillRect(bushX - 1, CABIN.baseY - 1.5, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(bushX + 1, CABIN.baseY - 1, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(bushX, CABIN.baseY + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
+  });
 }
 
 // A small lantern on the wall next to the door. Its light glows, so it is not tinted.
 function drawLantern(colors) {
-  const x = getCabinDoorX() + 8;
+  const x = getCabinDoorX() + 8.5;
   const y = CABIN.baseY - 9;
   ctx.fillStyle = colors.door;
   ctx.fillRect(x, y - 1, 1.5, FINE_PIXEL);
   ctx.fillRect(x, y, 1.5, 2);
   ctx.fillStyle = WINDOW_LIGHT_COLOR;
   ctx.fillRect(x + FINE_PIXEL, y + FINE_PIXEL, FINE_PIXEL, 1);
-}
-
-// A trodden path from the door down through the snow: two soft blue edges with footprints between them.
-// It gets wider as it comes closer, and it bends a little.
-function drawSnowPath(colors) {
-  const startX = getCabinDoorX() + 3;
-  ctx.fillStyle = colors.snowShadow;
-  for (let y = CABIN.baseY + 1; y < HEIGHT; y += FINE_PIXEL) {
-    const distance = y - CABIN.baseY;
-    const middleX = startX - distance * 0.5 + Math.sin(distance * 0.15) * 3;
-    const halfWidth = 3 + distance * 0.12;
-    ctx.fillRect(toFinePixel(middleX - halfWidth), y, FINE_PIXEL, FINE_PIXEL);
-    ctx.fillRect(toFinePixel(middleX + halfWidth), y, FINE_PIXEL, FINE_PIXEL);
-    // A footprint every few rows, left and right in turn.
-    const step = Math.round(distance / FINE_PIXEL);
-    if (step % 7 === 0) {
-      let side = 1;
-      if ((step / 7) % 2 === 0) {
-        side = -1;
-      }
-      ctx.fillRect(toFinePixel(middleX + side * 1.2), y, 1, FINE_PIXEL);
-    }
-  }
 }
 
 // A stack of firewood by the left wall, with snow on top. The log ends show as light dots.
@@ -218,13 +378,15 @@ function drawCabin(colors) {
   drawCabinDoorAndWindows(colors);
   drawLantern(colors);
   drawFirewood(colors);
-  drawSnowPath(colors);
 
   // Snow piles up along the bottom of the walls.
   const left = CABIN.centerX - CABIN.wallHalfWidth;
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(left - 10, CABIN.baseY - 1, CABIN.wallHalfWidth * 2 + CABIN.depth + 12, 2);
-  ctx.fillRect(left + 12, CABIN.baseY - 2, 6, 1);
+
+  // The steps and the path go after the snow, so they lie on top of it.
+  drawEntrance(colors);
+  drawStonePath(colors);
 }
 
 // Round smoke puffs rise from the chimney, drift right, grow and fade away.
@@ -253,11 +415,11 @@ function drawWindowLightOnSnow(brightness) {
   if (brightness <= 0) {
     return;
   }
-  const lightX = getCabinDoorX() + 13;
+  const lightX = CABIN.centerX;
   ctx.fillStyle = WINDOW_LIGHT_COLOR;
   for (let y = CABIN.baseY + 1; y < CABIN.baseY + WINDOW_LIGHT_REACH; y += FINE_PIXEL) {
     const distanceShare = (y - CABIN.baseY) / WINDOW_LIGHT_REACH;
-    const halfWidth = 6 + distanceShare * 10;
+    const halfWidth = 14 + distanceShare * 10;
     ctx.globalAlpha = brightness * 0.3 * (1 - distanceShare);
     ctx.fillRect(toFinePixel(lightX - halfWidth), y, toFinePixel(halfWidth * 2), FINE_PIXEL);
   }

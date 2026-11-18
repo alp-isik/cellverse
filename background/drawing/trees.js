@@ -1,11 +1,19 @@
 // Leafy trees: the shore forest, bushes, tree lines and the big stroke trees.
 
-// A forest on the far shore of a lake, along the horizon. Far trees are small.
-// A strip of shore under them fills the gaps between the round tops.
+// The far forest's tree tops are 2 to SHORE_TREE_MAX_RADIUS steps big. drawTreeline puts them up to
+// that far past fromX and toX, so a top can reach 2 * SHORE_TREE_MAX_RADIUS past them.
+const SHORE_TREE_MAX_RADIUS = 4;
+const SHORE_OVERHANG = 2 * SHORE_TREE_MAX_RADIUS;
+
+// A forest on the far shore of a lake, along the horizon. Far trees are small. A slim shore of
+// 2 rows under them fills the gaps between the round tops, like the beach of the island in summer,
+// but in shoreColor. The rows reach SHORE_OVERHANG past fromX and toX, so no tree top hangs over
+// the water where the forest ends. The bottom row is at HORIZON_Y - 1, like the island's sand.
 function drawShoreForest(colorSets, shoreColor, fromX = 0, toX = WIDTH) {
-  drawTreeline(() => HORIZON_Y + 3, 2, 4, colorSets, fromX, toX);
+  const groundY = HORIZON_Y - 1;
+  drawTreeline(() => groundY, 2, SHORE_TREE_MAX_RADIUS, colorSets, fromX, toX);
   ctx.fillStyle = shoreColor;
-  ctx.fillRect(fromX, HORIZON_Y + 1, toX - fromX, 2);
+  ctx.fillRect(fromX - SHORE_OVERHANG, groundY - 1, toX - fromX + 2 * SHORE_OVERHANG, 2);
 }
 
 // A small round bush, like the trees but simpler: a dark ball, a lighter ball moved to the

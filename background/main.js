@@ -7,11 +7,26 @@ const FRAMES_PER_SECOND = 12;
 // draw draws the whole scene. drawBase draws only its mountains, water and ground, over a range of x,
 // for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
 // like the tide on the summer beach, so it cannot be cached.
+// getGroundTopY(x, time) gives the y where the ground in front starts, so a join can match it.
+// drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
+// hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
 const SCENES = {
-  spring: { colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false },
-  summer: { colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true },
-  autumn: { colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false },
-  winter: { colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false },
+  spring: {
+    colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
+    getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
+  },
+  summer: {
+    colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
+    getGroundTopY: (x, time) => getWaterLineY(x, time), drawFarLand: null, hasReflection: true,
+  },
+  autumn: {
+    colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
+    getGroundTopY: (x) => getHillTopY(x), drawFarLand: drawAutumnFarLand, hasReflection: true,
+  },
+  winter: {
+    colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
+    getGroundTopY: (x) => getSnowFieldTopY(x), drawFarLand: drawWinterFarLand, hasReflection: false,
+  },
 };
 
 // South of the equator, the seasons are the other way around.

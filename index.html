@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Stops the Dark Reader extension from painting dark boxes over the scene. -->
+    <meta name="darkreader-lock">
     <title>Alp's Digital Clock</title>
     <link rel="stylesheet" href="styles.css">
     <script src="time.js" defer></script>
@@ -23,6 +25,7 @@
     <script src="background/seasons/summer.js" defer></script>
     <script src="background/seasons/autumn.js" defer></script>
     <script src="background/seasons/cabin.js" defer></script>
+    <script src="background/seasons/cabin-path.js" defer></script>
     <script src="background/seasons/winter.js" defer></script>
     <script src="background/joins.js" defer></script>
     <script src="background/camera.js" defer></script>
@@ -52,7 +55,6 @@
                 <button data-season="summer" title="Key 2">Summer</button>
                 <button data-season="autumn" title="Key 3">Autumn</button>
                 <button data-season="winter" title="Key 4">Winter</button>
-                <button id="demo-tour" title="Key T">Tour</button>
             </div>
             <div class="demo-group" aria-label="Time of day">
                 <button data-jump="dawn">Dawn</button>
@@ -67,18 +69,28 @@
         <div class="demo-hour-marks">
             <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
         </div>
+        <!-- Day: how fast the clock and the day and night run. Tour: the camera gliding around the world.
+             The two are separate, so the tour can run while the day stands still. -->
         <div class="demo-row">
-            <div class="demo-group" aria-label="Speed">
+            <span class="demo-label">Day</span>
+            <div class="demo-group" aria-label="Day speed">
                 <button data-speed="0" title="Key Space">Pause</button>
-                <button data-speed="1">1x</button>
-                <button data-speed="2">2x</button>
-                <button data-speed="5">5x</button>
-                <button data-speed="10">10x</button>
-                <button data-speed="60" title="1 minute per second">60x</button>
-                <button data-speed="600" title="10 minutes per second">600x</button>
-                <button data-speed="3600" title="1 hour per second">3600x</button>
+                <button data-speed="1" title="The real time">Real</button>
+                <button data-speed="60" title="1 minute per second">1 min/s</button>
+                <button data-speed="600" title="10 minutes per second">10 min/s</button>
+                <button data-speed="3600" title="1 hour per second">1 h/s</button>
             </div>
             <span class="demo-hint">Left / Right: 1 hour</span>
+        </div>
+        <div class="demo-row">
+            <span class="demo-label">Tour</span>
+            <div class="demo-group" aria-label="Tour">
+                <button data-tour="" title="Key T">Off</button>
+                <button data-tour="paused" title="Stops the camera where it is">Pause</button>
+                <button data-tour="slow" title="20 seconds per season">Slow</button>
+                <button data-tour="fast" title="5 seconds per season">Fast</button>
+            </div>
+            <span class="demo-hint">T: tour on / off</span>
         </div>
     </div>
 

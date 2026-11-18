@@ -83,6 +83,17 @@ body {
     display: flex;
 }
 
+/* The name of a row, like "Day" or "Tour". The fixed width lines up the groups below each other. */
+.demo-label {
+    width: 2.5rem;
+    font-weight: bold;
+}
+
+/* A group after a label takes the free space, so it starts right after the label. */
+.demo-label + .demo-group {
+    flex: 1;
+}
+
 /* Buttons in a group share their borders, so the group looks like one strip. */
 .demo-group button + button {
     margin-left: -2px;

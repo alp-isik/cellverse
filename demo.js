@@ -10,8 +10,8 @@ const sunTimesLabel = document.getElementById("demo-sun-times");
 const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
+const tourButtons = document.querySelectorAll("[data-tour]");
 const nowButton = document.getElementById("demo-now");
-const tourButton = document.getElementById("demo-tour");
 const hourSlider = document.getElementById("demo-hour");
 
 // The number keys pick a season. "" means the real season.
@@ -97,7 +97,16 @@ function goToRealTime() {
   showActiveButtons();
 }
 
-// season "" means real: the real season and the real time. Picking a season ends the tour.
+// Moves the page date to the 15th of the middle month of a season (see MIDDLE_MONTH_OF_SEASON
+// in main.js), at the same time of day. Then the date in the panel belongs to the season.
+function jumpToSeasonDate(season) {
+  const now = getPageTime();
+  const seasonDay = new Date(now.getFullYear(), MIDDLE_MONTH_OF_SEASON[season], 15);
+  setPageTime(getDateAtHour(seasonDay, getCurrentHour(now)));
+}
+
+// season "" means real: the real season and the real time. Picking a season ends the tour,
+// and moves the date to a day in that season.
 function setSeason(season) {
   setTestValue("tour", null);
   if (season === "") {
@@ -105,6 +114,7 @@ function setSeason(season) {
     goToRealTime();
   } else {
     setTestValue("season", season);
+    jumpToSeasonDate(season);
   }
   showActiveButtons();
 }
@@ -114,14 +124,25 @@ function setPanelVisible(isVisible) {
   showButton.hidden = isVisible;
 }
 
-// In tour mode (?tour in the address), the camera glides around the whole world (see camera.js).
-function toggleTour() {
-  if (isTourMode()) {
+// In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
+// (see camera.js). tourSpeed "paused" stops it where it is, and "" ends the tour.
+// The tour does not change the day speed.
+function setTour(tourSpeed) {
+  if (tourSpeed === "") {
     setTestValue("tour", null);
   } else {
-    setTestValue("tour", "");
+    setTestValue("tour", tourSpeed);
   }
   showActiveButtons();
+}
+
+// Key T: starts a slow tour, or ends the tour.
+function toggleTour() {
+  if (isTourMode()) {
+    setTour("");
+  } else {
+    setTour("slow");
+  }
 }
 
 function showActiveButtons() {
@@ -129,11 +150,17 @@ function showActiveButtons() {
   if (activeSeason === null) {
     activeSeason = "";
   }
-  // During the tour, the Tour button is lit instead of a season.
+  // During the tour, no season button is lit, because the camera shows all of them.
   seasonButtons.forEach((button) => {
     button.classList.toggle("active", !isTourMode() && button.dataset.season === activeSeason);
   });
-  tourButton.classList.toggle("active", isTourMode());
+  let activeTour = getTourSpeed();
+  if (activeTour === null) {
+    activeTour = "";
+  }
+  tourButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.tour === activeTour);
+  });
   speedButtons.forEach((button) => {
     button.classList.toggle("active", Number(button.dataset.speed) === getPageSpeed());
   });
@@ -202,7 +229,9 @@ function startDemoMode() {
   seasonButtons.forEach((button) => {
     button.addEventListener("click", () => setSeason(button.dataset.season));
   });
-  tourButton.addEventListener("click", toggleTour);
+  tourButtons.forEach((button) => {
+    button.addEventListener("click", () => setTour(button.dataset.tour));
+  });
 
   jumpButtons.forEach((button) => {
     button.addEventListener("click", () => {

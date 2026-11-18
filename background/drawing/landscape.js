@@ -34,7 +34,9 @@ function getSnowLineHeight(range, x) {
 // faces the light and gets a lighter color. Where it goes down, it is in shade.
 // The shape comes from the world x (worldOffsetX), so it goes on across the whole world.
 // fromX and toX limit the mountains to a part of the width.
-function drawMountains(range, color, snowColor, fromX = 0, toX = WIDTH) {
+// getHeightShare(x) gives how much of its height the range has at x, from 0 to 1. A join next to
+// the sea passes it, so the mountains sink into the sea. Without it, the range has its full height.
+function drawMountains(range, color, snowColor, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
   const lightColor = mixColors(color, "#ffffff", 0.2);
   const shadeColor = mixColors(color, "#1a1a40", 0.18);
   let snowShadeColor = null;
@@ -44,8 +46,9 @@ function drawMountains(range, color, snowColor, fromX = 0, toX = WIDTH) {
 
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const worldX = x + worldOffsetX;
-    const exactHeight = getMountainHeight(range, worldX);
-    const isFacingLight = getMountainHeight(range, worldX + FINE_PIXEL) > exactHeight;
+    const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
+    const nextHeight = getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
+    const isFacingLight = nextHeight > exactHeight;
     const height = toFinePixel(exactHeight);
     const topY = HORIZON_Y - height;
 
@@ -67,24 +70,26 @@ function drawMountains(range, color, snowColor, fromX = 0, toX = WIDTH) {
     }
   }
 
-  drawMountainStrokes(range, color, snowShadeColor, fromX, toX);
+  drawMountainStrokes(range, color, snowShadeColor, fromX, toX, getHeightShare);
 }
 
 // Short strokes along the slopes, like marker strokes: lighter on the sunny side, darker in the shade.
 // In the snow they are blue-grey, like rock showing through. snowStrokeColor is null for no snow.
-function drawMountainStrokes(range, color, snowStrokeColor, fromX, toX) {
+function drawMountainStrokes(range, color, snowStrokeColor, fromX, toX, getHeightShare) {
   const lightStrokeColor = mixColors(color, "#ffffff", 0.4);
   const shadeStrokeColor = mixColors(color, "#1a1a40", 0.35);
 
   for (let x = Math.ceil(fromX); x < toX; x += 1) {
     const worldX = x + worldOffsetX;
-    const exactHeight = getMountainHeight(range, worldX);
-    const isFacingLight = getMountainHeight(range, worldX + FINE_PIXEL) > exactHeight;
+    const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
+    const nextHeight = getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
+    const isFacingLight = nextHeight > exactHeight;
     const topY = HORIZON_Y - exactHeight;
     const snowBottomY = HORIZON_Y - getSnowLineHeight(range, worldX);
 
-    // Start 2 steps below the top, so no stroke pokes out over the edge.
-    for (let y = Math.ceil(topY) + 2; y < HORIZON_Y; y += 1) {
+    // Start 2 steps below the top, so no stroke pokes out over the edge. Stop 1 step above the
+    // horizon: a stroke goes 1 step down, so it never reaches the water.
+    for (let y = Math.ceil(topY) + 2; y < HORIZON_Y - 1; y += 1) {
       // pseudoRandom keeps the strokes in the same places in every frame.
       if (pseudoRandom(worldX + range.offset * 50, y) < 0.82) {
         continue;
@@ -107,6 +112,15 @@ function drawMountainStrokes(range, color, snowStrokeColor, fromX, toX) {
   }
 }
 
+// Water bands from the horizon down to bandsBottomY, as in the scene, and then the last band
+// on down to the bottom edge. In a join the ground can start lower than in the season itself,
+// so the water must go on below it.
+function drawWaterDownToBottom(waterColors, bandsBottomY, fromX, toX) {
+  drawBands(waterColors, HORIZON_Y, bandsBottomY, fromX, toX);
+  ctx.fillStyle = waterColors[waterColors.length - 1];
+  ctx.fillRect(fromX, bandsBottomY, toX - fromX, HEIGHT - bandsBottomY);
+}
+
 // A lake between the far shore and the ground in front. Short light lines drift on the water,
 // and the sun or moon shines on it. shines come from makeRandomPoints. bottomY is in grid steps.
 function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
@@ -118,5 +132,5 @@ function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
     ctx.fillRect(shine.x + drift, shine.y, shine.length, 1);
   });
 
-  drawReflection(sky, HORIZON_Y + 2, bottomY, time);
+  drawReflection(sky, HORIZON_Y, bottomY, time);
 }
