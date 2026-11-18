@@ -28,6 +28,7 @@ Last update: 2026-11-18.
 
 1. Add a far island on the summer horizon, as in the beach paintings.
 2. Speed in summer: a frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
+3. Merge my weather app (`portfolio/weather-app`) into the clock, so it becomes one app. Both are plain HTML, CSS and JavaScript, and the weather app already uses the free Open-Meteo API (no key). The clock would show the real weather where I am: rain or snowfall in the scene, more clouds on a cloudy day, and the temperature under the clock, like a weather widget. Polish the weather app first, then bring its API code over. Afterwards, decide what happens to the weather-app repo: keep it as the first version, or archive it.
 
 ## Decisions
 
@@ -46,10 +47,13 @@ Last update: 2026-11-18.
 
 Bigger ideas, in the order I would do them:
 
-1. Merge with my weather app (`portfolio/weather-app`). Both are plain HTML, CSS and JavaScript, and the weather app already uses the free Open-Meteo API (no key). The clock would show the real weather where I am: rain or snowfall in the scene, more clouds on a cloudy day, and the temperature under the clock. One app, and a real API call in my portfolio.
-2. Northern lights on clear winter nights. They fit Oslo.
-3. Little animals: ducks on the autumn lake, fireflies on summer nights, a deer by the winter forest.
-4. Make it public on GitHub Pages, as a portfolio link and as my desktop wallpaper (see Lively Wallpaper below). The pictures are out of the git history, so the repo can go public.
+1. Northern lights on clear winter nights. They fit Oslo.
+2. Little animals: ducks on the autumn lake, fireflies on summer nights, a deer by the winter forest.
+3. Make it public on GitHub Pages, as a portfolio link and as my desktop wallpaper (see Lively Wallpaper below). The pictures are out of the git history, so the repo can go public.
+4. A devlog: screenshots of the first versions next to the finished app, and the story of how the clock and the weather app became one app. Do it after the merge (Next 3). Where the old versions are:
+   - Clock, first pixel beach: commit `427b94a` ("Replace video background with animated pixel-art beach").
+   - Clock, very first version: the commit before it. Its beach video is no longer in git, so add a new beach video in `video/` for the screenshot.
+   - Weather app, first version: its own repo history.
 
 Small ideas:
 

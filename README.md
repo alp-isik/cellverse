@@ -31,7 +31,7 @@ The browser asks to use your location. It is only used to work out sunrise and s
 
 Open `index.html?demo` to test the seasons and times of day. The clock and the scene both follow the demo time.
 
-- **Season**: show any season, or go back to the real one.
+- **Season**: show any season. **Real** goes back to the real season and the real time.
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), go back to now, or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Speed**: pause, or run the time at 1x, 2x, 5x, 10x, 60x (1 minute per second), 600x or 3600x (1 hour per second).
 - **Keys**: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, H hides the panel.
