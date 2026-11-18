@@ -5,16 +5,67 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alp's Digital Clock</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="time.js" defer></script>
     <script src="script.js" defer></script>
-    <script src="beach.js" defer></script>
+    <script src="background/drawing.js" defer></script>
+    <script src="background/sun.js" defer></script>
+    <script src="background/sky.js" defer></script>
+    <script src="background/seasons/spring.js" defer></script>
+    <script src="background/seasons/summer.js" defer></script>
+    <script src="background/seasons/autumn.js" defer></script>
+    <script src="background/seasons/winter.js" defer></script>
+    <script src="background/main.js" defer></script>
+    <script src="background/demo.js" defer></script>
 </head>
 <body>
-    <canvas id="beach"></canvas>
+    <canvas id="background"></canvas>
 
     <div id="clock-container">
         <div id="clock">00:00:00</div>
     </div>
 
+    <!-- The demo panel only shows with ?demo in the address. -->
+    <button id="demo-show" hidden>Demo (H)</button>
+    <div id="demo-panel" hidden>
+        <div class="demo-header">
+            <span id="demo-status"></span>
+            <button id="demo-hide">Hide (H)</button>
+        </div>
+        <div class="demo-row">
+            <span class="demo-label">Season</span>
+            <button data-season="" title="Key 0">Real</button>
+            <button data-season="spring" title="Key 1">Spring</button>
+            <button data-season="summer" title="Key 2">Summer</button>
+            <button data-season="autumn" title="Key 3">Autumn</button>
+            <button data-season="winter" title="Key 4">Winter</button>
+        </div>
+        <div class="demo-row">
+            <span class="demo-label">Time</span>
+            <button data-jump="dawn">Dawn</button>
+            <button data-jump="day">Day</button>
+            <button data-jump="dusk">Dusk</button>
+            <button data-jump="night">Night</button>
+            <button id="demo-now">Now</button>
+        </div>
+        <!-- demo.js colors the slider like the sky at each hour of the day. -->
+        <input id="demo-hour" type="range" min="0" max="23.99" step="0.01" aria-label="Hour of the day">
+        <div class="demo-hour-marks">
+            <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+        </div>
+        <div class="demo-row">
+            <span class="demo-label">Speed</span>
+            <button data-speed="0">Pause</button>
+            <button data-speed="1">1x</button>
+            <button data-speed="2">2x</button>
+            <button data-speed="5">5x</button>
+            <button data-speed="10">10x</button>
+            <button data-speed="60" title="1 minute per second">60x</button>
+            <button data-speed="600" title="10 minutes per second">600x</button>
+            <button data-speed="3600" title="1 hour per second">3600x</button>
+        </div>
+        <div class="demo-hint" id="demo-sun-times"></div>
+        <div class="demo-hint">Keys: Left / Right = 1 hour, Space = pause, 0-4 = season, H = hide</div>
+    </div>
 
 </body>
 </html>

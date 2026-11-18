@@ -4,7 +4,7 @@ body {
 
 /* The canvas is small. The browser scales it up to fill the screen,
    and "pixelated" keeps every pixel sharp instead of blurry. */
-#beach {
+#background {
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -27,8 +27,131 @@ body {
 
 #clock {
     font-family: monospace;
-    font-size: 6.5rem;
+    /* Shrinks on narrow screens, so all 8 characters fit on a phone. */
+    font-size: clamp(2.5rem, 18vw, 6.5rem);
     font-weight: bold;
     text-align: center;
     color: white;
+    /* A hard shadow keeps the clock easy to read on light scenes, like snow. */
+    text-shadow: 0.3rem 0.3rem 0 rgba(0, 0, 0, 0.3);
+}
+
+/* The demo panel and its show button only appear with ?demo in the address. */
+#demo-panel {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    box-sizing: border-box;
+    width: min(38rem, calc(100% - 2rem));
+    padding: 0.6rem 0.8rem;
+    background: rgba(0, 0, 0, 0.65);
+    color: white;
+    font-family: monospace;
+    font-size: 0.9rem;
+}
+
+.demo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+#demo-status {
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.demo-row + .demo-row {
+    margin-top: 0.4rem;
+}
+
+/* The labels line up in one column, so the buttons line up too. */
+.demo-label {
+    width: 4rem;
+    color: #ccc;
+}
+
+#demo-panel button,
+#demo-show {
+    padding: 0.2rem 0.5rem;
+    border: 2px solid white;
+    background: transparent;
+    color: white;
+    font-family: monospace;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#demo-panel button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+#demo-panel button.active {
+    background: white;
+    color: black;
+}
+
+/* "appearance: none" removes the browser's own slider look,
+   so the sky colors from demo.js show as the background. */
+#demo-hour {
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 1.2rem;
+    margin: 0.6rem 0 0;
+    border: 2px solid white;
+    background: #555;
+    cursor: pointer;
+}
+
+/* The thumb has two names: one for Chrome and Safari, one for Firefox. */
+#demo-hour::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.5rem;
+    height: 1.6rem;
+    border: 2px solid black;
+    background: white;
+}
+
+#demo-hour::-moz-range-thumb {
+    width: 0.5rem;
+    height: 1.6rem;
+    border: 2px solid black;
+    border-radius: 0;
+    background: white;
+}
+
+.demo-hour-marks {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+    color: #ccc;
+    font-size: 0.75rem;
+}
+
+.demo-hint {
+    margin-top: 0.4rem;
+    color: #ccc;
+    font-size: 0.85rem;
+}
+
+#demo-show {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+    background: rgba(0, 0, 0, 0.65);
 }

@@ -1,5 +1,6 @@
 function updateClock() {
-  const now = new Date();
+  // The page time is the real time, unless the demo panel has moved or sped it up.
+  const now = getPageTime();
   const hours = now.getHours().toString().padStart(2, 0);
   const minutes = now.getMinutes().toString().padStart(2, 0);
   const seconds = now.getSeconds().toString().padStart(2, 0);
@@ -9,4 +10,5 @@ function updateClock() {
 }
 
 updateClock();
-setInterval(updateClock, 1000);
+// 10 times per second, so the seconds keep up when the demo speeds up the time.
+setInterval(updateClock, 100);

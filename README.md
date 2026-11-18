@@ -1,15 +1,21 @@
 # Digital Clock
 
-A live digital clock over an animated pixel-art beach that follows the time of day. Built with plain HTML, CSS and JavaScript, with no libraries or build step.
+A live digital clock over an animated pixel-art scene that follows the season and the time of day. Built with plain HTML, CSS and JavaScript, with no libraries or build step.
 
 ## Features
 
-- Shows the current time as `HH:MM:SS` and updates every second
-- Animated pixel-art background: drifting clouds, a flying bird, a shimmering reflection on the sea, a moving tide and a swaying palm tree
-- The beach follows the time of day, with its own colors for dawn (05-08), day (08-18), dusk (18-21) and night (21-05)
-- The sun moves across the sky during the day. At night, a moon and blinking stars take its place
-- The background is drawn on a small canvas and scaled up with sharp pixels to fill any window size
-- Large monospace clock centred on the page
+- Shows the current time as `HH:MM:SS`
+- A different scene for each season:
+  - **Spring**: green hills, a flower meadow, cherry trees in bloom, a butterfly and falling petals
+  - **Summer**: a beach with a palm tree, waves and a moving tide
+  - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench and falling leaves
+  - **Winter**: a snowy forest, a cabin with a smoking chimney, a Christmas tree with blinking lights and falling snow
+- The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
+- The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
+- Smooth changes: the colors fade over an hour from one time of day to the next, and the scene fades over 1.5 seconds when the season changes
+- Painted look: trees made of short leaf strokes in 4 shades, puffy shaded clouds and grass blades, inspired by [Chụt Chít Art](https://www.instagram.com/chutchitart/)
+- South of the equator, the seasons switch around
+- The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size
 
 ## Running it
 
@@ -19,13 +25,36 @@ A live digital clock over an animated pixel-art beach that follows the time of d
    ```
 2. Open `index.html` in your browser.
 
-To see another time of day, add `?hour=` to the address. Example: `index.html?hour=23` shows the night.
+The browser asks to use your location. It is only used to work out sunrise and sunset, and it never leaves the browser. If you say no, the clock uses Oslo.
+
+### Demo panel
+
+Open `index.html?demo` to test the seasons and times of day. The clock and the scene both follow the demo time.
+
+- **Season**: show any season, or go back to the real one.
+- **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), go back to now, or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
+- **Speed**: pause, or run the time at 1x, 2x, 5x, 10x, 60x (1 minute per second), 600x or 3600x (1 hour per second).
+- **Keys**: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, H hides the panel.
+
+### Testing in the address
+
+- `?season=winter` shows a season: `spring`, `summer`, `autumn` or `winter`.
+- `?hour=23` starts the clock at an hour of today, for example `6.5` for 06:30.
+- Use them together: `index.html?season=winter&hour=23&demo`.
+
+With a test season, the sun follows a day in the middle of that season, so summer gets long days and winter gets short ones.
 
 ## Project structure
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page markup: the beach canvas and the clock |
+| `index.html` | Page markup: the background canvas and the clock |
 | `styles.css` | Layout, canvas scaling and clock styling |
-| `script.js` | Reads the current time and refreshes the clock every second |
-| `beach.js` | Draws the animated pixel-art beach on the canvas |
+| `time.js` | The time the page shows: the real time, or the demo's moved, paused or sped-up time |
+| `script.js` | Reads the page time and refreshes the clock |
+| `background/drawing.js` | Canvas setup and shared drawing tools: circles, color bands, trees, mountains, falling snow and leaves |
+| `background/sun.js` | Location, sunrise and sunset, time of day and the position of the sun and moon |
+| `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and bird |
+| `background/seasons/*.js` | One file for each season's scene |
+| `background/main.js` | Picks the season and time of day, and draws the scene 12 times per second |
+| `background/demo.js` | The demo panel that shows with `?demo` |
