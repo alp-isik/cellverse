@@ -2,18 +2,17 @@ body {
     margin: 0;
 }
 
-#background-vid {
+/* The canvas is small. The browser scales it up to fill the screen,
+   and "pixelated" keeps every pixel sharp instead of blurry. */
+#beach {
     position: fixed;
     inset: 0;
     z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-}
-#background-vid video {
     width: 100%;
     height: 100%;
-    object-fit: cover; 
-
+    object-fit: cover;
+    image-rendering: pixelated;
+    pointer-events: none;
 }
 
 #clock-container {
