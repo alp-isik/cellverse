@@ -2,16 +2,18 @@
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const SPRING_COLORS = {
-  farHill: ["#c4e8a0", "#a4d48c", "#8cc478"],
-  nearHill: ["#a2dc7e", "#82c46c", "#6cb05a"],
-  meadow: ["#6db35a", "#62a851", "#579c48"],
+  farHill: ["#b8e27a", "#9cd164", "#86c257"],
+  nearHill: ["#94d85c", "#76c24a", "#62ae3e"],
+  meadow: ["#62b44a", "#57a643", "#4c983c"],
   grass: "#4a8a3c",
   grassTuft: ["#3f7a33", "#5fae3a", "#a6d84a"],
   flowers: ["#ffffff", "#ffd84d", "#ff8fb8", "#b48cff"],
-  farBush: ["#4f8e45", "#74b45a", "#b5e08a"],
+  farBush: ["#2f6e3e", "#4f9448", "#86c25e"],
   blossomBush: ["#b8628c", "#e08ab4", "#ffd0e4"],
+  trunkLight: "#b08060",
   trunk: "#7a5238",
   trunkShade: "#4e3222",
+  bark: "#3a2418",
   // Cherry trees, from dark to light: green leaves below, pink blossoms on top.
   blossomTree: ["#2f6b2a", "#5a9a3a", "#e27aa8", "#f8c6dc"],
   petals: ["#e27aa8", "#f8c6dc"],
@@ -33,19 +35,6 @@ const SPRING_TUFTS = [
   { x: 150, y: 176 },
   { x: 196, y: 166 },
   { x: 222, y: 142 },
-];
-
-// Small bushes along the hilltops. hill picks the far or the near hill. isBlossom picks pink or green.
-const SPRING_BUSHES = [
-  { x: 92, hill: "far", radius: 3, isBlossom: false },
-  { x: 99, hill: "far", radius: 4, isBlossom: true },
-  { x: 106, hill: "far", radius: 3, isBlossom: false },
-  { x: 150, hill: "far", radius: 3, isBlossom: false },
-  { x: 210, hill: "far", radius: 4, isBlossom: true },
-  { x: 218, hill: "far", radius: 3, isBlossom: false },
-  { x: 128, hill: "near", radius: 4, isBlossom: false },
-  { x: 136, hill: "near", radius: 5, isBlossom: true },
-  { x: 190, hill: "near", radius: 4, isBlossom: false },
 ];
 
 const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
@@ -90,19 +79,10 @@ function drawSpringHills(colors) {
   }
 }
 
-function drawSpringBushes(colors) {
-  SPRING_BUSHES.forEach((bush) => {
-    let groundY = getFarHillTopY(bush.x);
-    if (bush.hill === "near") {
-      groundY = getNearHillTopY(bush.x);
-    }
-
-    let bushColors = colors.farBush;
-    if (bush.isBlossom) {
-      bushColors = colors.blossomBush;
-    }
-    drawBush(bush.x, groundY + 1, bush.radius, bushColors);
-  });
+// A forest behind the far hill. Its tops show above the hill, and about one tree in four is in bloom.
+function drawSpringForest(colors) {
+  const getGroundY = (x) => getFarHillTopY(x) + 4;
+  drawTreeline(getGroundY, 3, 6, [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush]);
 }
 
 function drawMeadowDetails(colors) {
@@ -131,13 +111,15 @@ function drawButterfly(colors, time) {
 }
 
 function drawSpring(colors, time) {
+  drawSpringForest(colors);
   drawSpringHills(colors);
-  drawSpringBushes(colors);
   drawMeadowDetails(colors);
 
   const treeColors = {
+    trunkLight: colors.trunkLight,
     trunk: colors.trunk,
     trunkShade: colors.trunkShade,
+    bark: colors.bark,
     leaves: colors.blossomTree,
   };
   SPRING_TREES.forEach((tree) => {

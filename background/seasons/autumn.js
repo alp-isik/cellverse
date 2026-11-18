@@ -5,15 +5,16 @@ const AUTUMN_COLORS = {
   farMountain: "#9fb0dc",
   farMountainSnow: "#e8ecf4",
   mountain: "#7189c8",
-  farTrees: ["#d9822b", "#b8452a", "#e3b23c", "#a65d2a"],
   lake: ["#5f8fc4", "#4f7fb6", "#4472a8"],
   lakeShine: "#8fb5dd",
-  hill: ["#a08a45", "#8a7839", "#746530"],
-  grassTuft: ["#5e5428", "#a08a45", "#d9c070"],
+  hill: ["#ebb03e", "#dc962f", "#c87e28"],
+  grassTuft: ["#9a5a1e", "#e3a536", "#f6d474"],
   fallenLeaves: ["#d9822b", "#c4422b", "#e8b33a"],
-  // Birch trunks: white bark with a grey shade.
+  // Birch trunks: white bark with a grey shade and black marks.
+  trunkLight: "#ffffff",
   trunk: "#e8e4dc",
   trunkShade: "#9a948c",
+  bark: "#2e2a28",
   // 4 shades for each leaf color, from dark to light.
   orangeLeaves: ["#7a3a12", "#c4581c", "#ec8a2e", "#f8c27a"],
   redLeaves: ["#5e1a14", "#9e2f22", "#cf4a2f", "#ee8a5e"],
@@ -34,7 +35,6 @@ const AUTUMN_TREES = [
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4);
 const fallenLeaves = makeRandomPoints(70, LAKE_BOTTOM_Y + 8, HEIGHT);
 const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, LAKE_BOTTOM_Y + 6, HEIGHT);
-const farTreeStrokes = makeRandomPoints(280, HORIZON_Y - 7, HORIZON_Y + 2);
 const fallingLeaves = makeRandomPoints(30, 0, HEIGHT);
 
 function drawLake(colors, time, sky) {
@@ -49,15 +49,14 @@ function drawLake(colors, time, sky) {
   drawReflection(sky, HORIZON_Y + 2, LAKE_BOTTOM_Y + 6, time);
 }
 
-// The forest on the far side of the lake: small strokes in 4 autumn colors, with a ragged top.
+// The forest on the far side of the lake: round tree tops in orange, red and yellow.
+// Far trees look paler, so they use the lighter 3 of the 4 leaf shades.
+// A strip of shore under them fills the gaps between the tops.
 function drawFarTreeline(colors) {
-  ctx.fillStyle = colors.farTrees[3];
-  ctx.fillRect(0, HORIZON_Y - 2, WIDTH, 5);
-
-  farTreeStrokes.forEach((stroke, i) => {
-    ctx.fillStyle = colors.farTrees[i % colors.farTrees.length];
-    ctx.fillRect(stroke.x, stroke.y, 2, 2);
-  });
+  const farColors = [colors.orangeLeaves, colors.redLeaves, colors.yellowLeaves].map((leaves) => leaves.slice(1));
+  drawTreeline(() => HORIZON_Y + 3, 2, 4, farColors);
+  ctx.fillStyle = colors.redLeaves[1];
+  ctx.fillRect(0, HORIZON_Y + 1, WIDTH, 2);
 }
 
 // The hill we look out from. Its top edge goes gently up and down.
@@ -99,8 +98,10 @@ function drawAutumn(colors, time, sky) {
   AUTUMN_TREES.forEach((autumnTree) => {
     const tree = autumnTree.tree;
     drawStrokeTree(tree, {
+      trunkLight: colors.trunkLight,
       trunk: colors.trunk,
       trunkShade: colors.trunkShade,
+      bark: colors.bark,
       leaves: colors[autumnTree.leafColors],
     });
     // Some trees stand below the bottom edge, so keep the grass on screen.

@@ -26,15 +26,16 @@ Last update: 2026-11-18.
 
 ## Next
 
-1. Make the palm leaves wider and fuller. They look thin at 2x detail.
-2. The spring bushes look like round balls. Give them ragged edges like the tree clumps.
-3. Add a far island on the summer horizon, as in the beach paintings.
+1. Winter: draw the big pines and the Christmas tree with marker strokes, like the palm fronds. They still use the old pixel style.
+2. Add a far island on the summer horizon, as in the beach paintings.
+3. Speed: one frame takes 26 to 58 ms in headless Chrome (spring and autumn are the slowest). The page draws 12 frames per second, so it uses a lot of CPU. Idea: draw the parts that do not move (hills, trees) once to a hidden canvas, and draw them again only when the colors change.
 4. When the look is right: commit, merge `seasons` to `main`, and push. Commit the sandbox repo too.
 
 ## Decisions
 
 - 2x detail, not 3x: at 3x the leaf dabs get too small and the trees look smooth, not painted. To try again, change `PIXELS_PER_STEP` and make the leaf dabs bigger.
 - If pixel art stops working for the look, the fallback is a full painted style at screen size (no pixels).
+- 2026-11-18: we tried cut-outs of the paintings in the scene. They clashed with the drawn pixel scene, and moving them row by row did not look good. We draw everything ourselves. The palm that worked best: separate fronds in a dome, each one painted with dense dark strokes and lighter strokes on top.
 
 ## Inspiration
 
@@ -47,3 +48,4 @@ Last update: 2026-11-18.
 
 - Run the clock as my desktop wallpaper with Lively Wallpaper (a free Windows app that shows a web page as the wallpaper).
 - A pixel-style font for the clock.
+- A plane flies across the sky in the colors of the local flag carrier (the country's main airline), picked from the location. For example, SAS in Norway or Turkish Airlines in Turkey. Use only the colors in our own drawing, not the airline's logo. Park until the look of the scenes is right.
