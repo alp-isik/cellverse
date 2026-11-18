@@ -1,9 +1,13 @@
-// Spring: green hills, a flower meadow, cherry trees in bloom and a butterfly.
+// Spring: mountains behind a lake, a flower meadow, cherry trees in bloom and a butterfly.
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const SPRING_COLORS = {
-  farHill: ["#b8e27a", "#9cd164", "#86c257"],
-  nearHill: ["#94d85c", "#76c24a", "#62ae3e"],
+  farMountain: "#a3b8e0",
+  mountain: "#7d9ad0",
+  mountainSnow: "#f2f5fb",
+  lake: ["#6aa8dc", "#5a98d0", "#4e8ac4"],
+  lakeShine: "#a8d2f2",
+  meadowLight: "#8fd65c",
   meadow: ["#62b44a", "#57a643", "#4c983c"],
   grass: "#4a8a3c",
   grassTuft: ["#3f7a33", "#5fae3a", "#a6d84a"],
@@ -40,49 +44,29 @@ const SPRING_TUFTS = [
 const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
 const BUTTERFLY_WINGS_CLOSED = [".#.", ".#.", ".#."];
 
+const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4);
 const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1);
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT);
 const fallingPetals = makeRandomPoints(40, 0, HEIGHT);
 
-// The hill top always stays above the horizon, so no gap shows under the sky.
-function getFarHillTopY(x) {
-  return HORIZON_Y - 8 + toFinePixel(Math.sin(x * 0.02) * 5 + Math.sin(x * 0.05) * 2);
-}
-
-function getNearHillTopY(x) {
-  return HORIZON_Y + 10 + toFinePixel(Math.sin(x * 0.015 + 2) * 6);
-}
-
-// One column of a hill: a sunlit edge on top, the hill color, and shade lower down.
-// hillColors are 3 shades: light, middle, shade.
-function drawHillColumn(x, topY, hillColors) {
-  ctx.fillStyle = hillColors[0];
-  ctx.fillRect(x, topY, FINE_PIXEL, 1);
-  ctx.fillStyle = hillColors[1];
-  ctx.fillRect(x, topY + 1, FINE_PIXEL, 6);
-  ctx.fillStyle = hillColors[2];
-  ctx.fillRect(x, topY + 7, FINE_PIXEL, HEIGHT - topY - 7);
-}
-
-function drawSpringHills(colors) {
+// The meadow in front of the lake. Its top edge goes gently up and down and catches the light.
+function drawMeadow(colors) {
   for (let x = 0; x < WIDTH; x += FINE_PIXEL) {
-    const meadowTopY = MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
-
-    drawHillColumn(x, getFarHillTopY(x), colors.farHill);
-    drawHillColumn(x, getNearHillTopY(x), colors.nearHill);
+    const topY = MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
+    ctx.fillStyle = colors.meadowLight;
+    ctx.fillRect(x, topY, FINE_PIXEL, 1);
     ctx.fillStyle = colors.meadow[0];
-    ctx.fillRect(x, meadowTopY, FINE_PIXEL, HEIGHT - meadowTopY);
+    ctx.fillRect(x, topY + 1, FINE_PIXEL, HEIGHT - topY);
     ctx.fillStyle = colors.meadow[1];
-    ctx.fillRect(x, meadowTopY + 12, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 12, FINE_PIXEL, HEIGHT);
     ctx.fillStyle = colors.meadow[2];
-    ctx.fillRect(x, meadowTopY + 30, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
   }
 }
 
-// A forest behind the far hill. Its tops show above the hill, and about one tree in four is in bloom.
+// The forest on the far side of the lake. About one tree in four is in bloom.
 function drawSpringForest(colors) {
-  const getGroundY = (x) => getFarHillTopY(x) + 4;
-  drawTreeline(getGroundY, 3, 6, [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush]);
+  drawShoreForest([colors.farBush, colors.farBush, colors.farBush, colors.blossomBush], colors.farBush[0]);
 }
 
 function drawMeadowDetails(colors) {
@@ -110,9 +94,12 @@ function drawButterfly(colors, time) {
   }
 }
 
-function drawSpring(colors, time) {
+// Everything in the spring scene that does not move.
+function drawSpringLand(colors) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow);
   drawSpringForest(colors);
-  drawSpringHills(colors);
+  drawMeadow(colors);
   drawMeadowDetails(colors);
 
   const treeColors = {
@@ -130,6 +117,12 @@ function drawSpring(colors, time) {
   SPRING_TUFTS.forEach((tuft) => {
     drawGrassTuft(tuft.x, tuft.y, 10, colors.grassTuft);
   });
+}
+
+function drawSpring(colors, time, sky) {
+  // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
+  drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
+  drawCached("spring", colors, () => drawSpringLand(colors));
 
   drawButterfly(colors, time);
   drawFallingThings(fallingPetals, time, {
