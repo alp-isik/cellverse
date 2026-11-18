@@ -19,7 +19,7 @@ A live digital clock over an animated pixel-art scene that follows the season an
 
 ## Devlog
 
-The story of the clock, from a clock on a video to the painted scene, with screenshots of each version: [devlog/README.md](devlog/README.md).
+A progress log, from a clock on a video to the painted scene, with screenshots of each version: [devlog/README.md](devlog/README.md).
 
 ## Running it
 
@@ -51,19 +51,26 @@ With a test season, the sun follows a day in the middle of that season, so summe
 
 ## Project structure
 
-| File | Purpose |
-| --- | --- |
-| `index.html` | Page markup: the background canvas and the clock |
-| `styles.css` | Layout, canvas scaling and clock styling |
-| `time.js` | The time the page shows: the real time, or the demo's moved, paused or sped-up time |
-| `clock.js` | Reads the page time and refreshes the clock |
-| `demo.js` | The demo panel that shows with `?demo` |
-| `background/drawing/canvas.js` | Canvas setup, the grid, layers and the drawing cache |
-| `background/drawing/*.js` | Shared drawing tools, one file per topic: colors, random, shapes, landscape (mountains and lake), trees, pines, grass, falling things |
-| `background/sun.js` | Location, sunrise and sunset, time of day and the position of the sun and moon |
-| `background/sky.js` | Sky colors for each time of day, and the sun, moon, stars, clouds and birds |
-| `background/seasons/*.js` | One file for each season's scene, `cabin.js` for the house in winter, and `cabin-path.js` for its path |
-| `devlog/` | The devlog and its screenshots |
-| `background/joins.js` | The strips between two seasons, where one season turns into the next |
-| `background/camera.js` | The camera over the world of four seasons: the slide to a new season, and the tour |
-| `background/main.js` | Picks the season and time of day, and draws the scene 12 times per second |
+```
+index.html            the page: the background canvas, the clock and the demo panel
+styles.css            layout, canvas scaling, the clock and the demo panel
+src/
+  test-values.js      reads and changes the test values in the address (?season=, ?hour=, ?demo, ?tour=)
+  time.js             the time the page shows: the real time, or the demo's moved, paused or sped-up time
+  clock.js            shows the page time as HH:MM:SS
+  demo.js             the demo panel that shows with ?demo
+  background/
+    drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
+                      shapes, landscape (mountains and lake), trees, pines, grass, falling things
+    sun.js            location, sunrise and sunset, time of day, and where the sun and moon are
+    sky.js            sky colors for each time of day, and the sun, moon, stars, clouds and birds
+    seasons/          one scene for each season. winter/ also holds the cottage and its path
+    season.js         the table of the 4 seasons, and which season to show
+    joins.js          the strips between two seasons, where one season turns into the next
+    camera.js         the camera over the world: the slide to a new season, and the tour
+    main.js           draws the scene 12 times per second
+tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
+devlog/               the progress log and its screenshots
+PLAN.md               the checklist of what is done and what comes next
+CLAUDE.md             the rules for the look, notes on the code, and how to test
+```

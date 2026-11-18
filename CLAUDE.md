@@ -1,0 +1,52 @@
+# Digital clock
+
+A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real sun, and a demo panel. Plain HTML, CSS and JavaScript, no build step.
+
+- What the app does: `README.md`.
+- What is done and what comes next: `PLAN.md`, a checklist. Tick items there when they are done.
+- The progress log with screenshots: `devlog/README.md`.
+
+## Alp's wishes
+
+Wishes from Alp for how the clock must look and work. Keep them true in every change, and check them in the screenshots.
+
+- **Level shore:** all 4 seasons have their shore at y 140. The shore stays level through the joins, with no step or slope.
+- **Slim far shore:** the far shore is a slim line, like the island's sand line in summer, in every season.
+- **Beach only next to summer:** sand is only on summer's island and on the far shore in the 2 joins next to summer (spring -> summer <- autumn). There it thins out away from summer. Spring and autumn have a slim dark line in their forest color, and winter a slim snow line.
+- **Joins look like real land:** nothing fades in see-through. Next to summer, the mountains sink into the sea and the far forest ends in a cape. The island runs on into the autumn shore, with the same sand line.
+- **Trees in joins:** no tree covers another one. Each tree stands on the ground of its own season.
+- **Reflection only on water:** the sun's and moon's reflection shows only on water, never on land, also in the joins. Ice has no reflection.
+- **Nothing vanishes in view:** a season stays drawn until its edge trees are off the screen.
+- **Demo panel:** the day and the tour have separate rows. Day: Pause, Real, 1 min/s, 10 min/s, 1 h/s. Tour: Off, Pause, Slow, Fast. No 2x, 5x or 10x buttons.
+- **Season buttons pick a date:** a season button moves the date to a day in that season.
+- **Winter pines:** all winter pines (far, big front ones and the ones in joins) use the same 3 greens, one per tree, like the colors of the autumn forest, with needle strokes and snow.
+- **Winter house:** a brown log cottage on a low stone base, in the shape of the English cottage from Alp's picture, without its middle floor. Ground floor, from left to right: a single window, the arched door in a white arch, a wide window like the gable window (cross, green shutters, window box). Every window has shutters; narrow windows get narrower ones. The same wide window on the side, and one big window in the gable. White window frames, window boxes, stone steps, holly bushes, a stone chimney. (Red boards with white trim were tried, and Alp chose brown logs.) The path is flagstones in a mild S with smooth edges and a kerb line on each side.
+- **Opening the page:** it opens as a file or with Live Server. No `.vscode` folder. The `darkreader-lock` line stops the Dark Reader extension from hiding the scene.
+- **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` (above "Next") and a row at the bottom of its table: a number, the date, a title, and short lines that start with Added, Changed, Fixed, Tried or Learned. Add screenshots when the look changed. Plain words, no story.
+- **Plan:** keep `PLAN.md` a checklist, top to bottom. Tick `[x]` what is done, and add new tasks as `[ ]` in the right phase.
+- **Check with screenshots:** take screenshots before and after each change to the look (all seasons, times of day and joins), and look at them.
+
+## How the code works
+
+- All code is in `src/`. The page loads it with script tags in `index.html`, in a fixed order: a file can only use, while it loads, what the files above it made.
+- `test-values.js` reads and changes the test values in the address (`?season=`, `?hour=`, `?demo`, `?tour=`). It loads first.
+- `time.js` holds the page time. The clock, the background and the demo all read it.
+- `background/season.js` holds the table of the 4 seasons (`SCENES`) and picks the season to show. `background/main.js` runs the frame loop.
+- The scene uses a 320 x 180 grid. The canvas has 2 canvas pixels per grid step (`PIXELS_PER_STEP` in `background/drawing/canvas.js`). `FINE_PIXEL` is half a step, for fine detail. Use multiples of `FINE_PIXEL` for sizes, never `0.5` or `1.5`, so the pixels stay sharp.
+- Each season defines its colors once, for daytime. `tintColors` mixes them toward the sky's tint for dawn, dusk and night. Lights (Christmas lights, the cabin window) are not in the color set, so they stay bright.
+- The shared drawing tools are in `background/drawing/`, one file per topic. `canvas.js` loads first, because the others use its grid and `ctx`. Winter's files are in `background/seasons/winter/`: the scene, the cottage (`cabin.js`) and its path (`cabin-path.js`).
+- `drawCached` in `drawing/canvas.js` draws the parts of a scene that do not move (mountains, forests, fields, trees) once on a hidden canvas, and copies it in each frame. It draws them again only when their colors change. Each season puts its still parts in one `draw...Land` function. Parts that move (lake, smoke, lights, falling things) are drawn in every frame.
+- `drawSwayingPine` caches the trunk and each tier of branches of a pine on its own small canvas. In each frame it copies each tier in a few column strips, each strip moved down by the bend at its distance from the trunk. The tips move, the trunk stays still.
+- Random strokes are made once at the start (`makeStrokeTree`, `makeRandomPoints`). Patterns that must not change between frames use `pseudoRandom`.
+
+## How to test
+
+- Open `index.html?demo` in Chrome, or with Live Server. Use the panel or the keys: Left and Right move 1 hour, Space pauses, 0 to 4 pick a season, T starts or stops the tour, H hides the panel.
+- To prove a change did not change the look, run the screenshot tool before and after the change, and compare. Same bytes means the same pixels:
+  ```
+  node tools/screenshots/take-screenshots.js before
+  node tools/screenshots/take-screenshots.js after
+  node tools/screenshots/compare-screenshots.js before after
+  ```
+  The screenshots are in `tools/screenshots/out/` (not in git). Open them to look at the change. When the look should change, check that only the expected screenshots differ.
+- Check the scripts: `node --check` on each `.js` file.
