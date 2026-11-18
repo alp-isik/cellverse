@@ -17,16 +17,61 @@ const TWILIGHT_HOURS = 0.5;
 // Dawn and dusk last this many hours while the sun is up.
 const GOLDEN_HOURS = 1.5;
 
-// The browser asks the user first. If the user says no, the clock keeps Oslo.
+// The answer to the location question is saved in the browser (localStorage), so the page asks only once.
+// Chrome does not remember the answer for a page opened from a file, so without this it asks on every visit.
+const SAVED_PLACE_KEY = "digitalClockPlace";
+
+// Returns the saved answer: { latitude, longitude }, "declined", or null when there is none.
+// localStorage can be blocked, for example in a private window. Then there is no saved answer.
+function readSavedPlace() {
+  try {
+    const savedText = localStorage.getItem(SAVED_PLACE_KEY);
+    if (savedText === null) {
+      return null;
+    }
+    return JSON.parse(savedText);
+  } catch {
+    return null;
+  }
+}
+
+function savePlace(answer) {
+  try {
+    localStorage.setItem(SAVED_PLACE_KEY, JSON.stringify(answer));
+  } catch {
+    // The answer is not saved, so the page asks again on the next visit.
+  }
+}
+
+// Uses the saved answer if there is one. Otherwise the browser asks the user, one time.
+// If the user says no, the clock keeps Oslo.
 function askForRealLocation() {
+  const savedPlace = readSavedPlace();
+  if (savedPlace === "declined") {
+    return;
+  }
+  if (savedPlace !== null) {
+    place.latitude = savedPlace.latitude;
+    place.longitude = savedPlace.longitude;
+    return;
+  }
   if (!navigator.geolocation) {
     return;
   }
 
-  navigator.geolocation.getCurrentPosition((position) => {
-    place.latitude = position.coords.latitude;
-    place.longitude = position.coords.longitude;
-  });
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      place.latitude = position.coords.latitude;
+      place.longitude = position.coords.longitude;
+      savePlace({ latitude: place.latitude, longitude: place.longitude });
+    },
+    (error) => {
+      // Save only a real no. If the location just failed, the page tries again next time.
+      if (error.code === error.PERMISSION_DENIED) {
+        savePlace("declined");
+      }
+    }
+  );
 }
 
 function getDayOfYear(date) {

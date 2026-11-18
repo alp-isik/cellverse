@@ -4,11 +4,14 @@
 
 const FRAMES_PER_SECOND = 12;
 
+// draw draws the whole scene. drawBase draws only its mountains, water and ground, over a range of x,
+// for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
+// like the tide on the summer beach, so it cannot be cached.
 const SCENES = {
-  spring: { colors: SPRING_COLORS, draw: drawSpring },
-  summer: { colors: SUMMER_COLORS, draw: drawSummer },
-  autumn: { colors: AUTUMN_COLORS, draw: drawAutumn },
-  winter: { colors: WINTER_COLORS, draw: drawWinter },
+  spring: { colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false },
+  summer: { colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true },
+  autumn: { colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false },
+  winter: { colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false },
 };
 
 // South of the equator, the seasons are the other way around.
@@ -81,74 +84,71 @@ function getSeason(now) {
   return season;
 }
 
-// When the season changes, the old scene fades out over the new one in this many seconds.
-const SEASON_FADE_SECONDS = 1.5;
+// Counts how often the layers were drawn. A scene layer that is not from this round is drawn again.
+let layerRound = 0;
+let lastLayerTime = -Infinity;
 
-// Holds a picture of the last frame of the old season while it fades out.
-const fadeCanvas = document.createElement("canvas");
-fadeCanvas.width = WIDTH * PIXELS_PER_STEP;
-fadeCanvas.height = HEIGHT * PIXELS_PER_STEP;
-const fadeCtx = fadeCanvas.getContext("2d");
-
-let previousSeason = null;
-let seasonFadeStartTime = null;
-
-// Call this before the new frame is drawn, while the canvas still shows the old season.
-function startSeasonFade(time) {
-  fadeCtx.clearRect(0, 0, fadeCanvas.width, fadeCanvas.height);
-  fadeCtx.drawImage(canvas, 0, 0);
-  seasonFadeStartTime = time;
+// The hour, the sun times, the sky colors and where the sun or moon is, for the page time now.
+function getSkyState(now) {
+  const hour = getCurrentHour(now);
+  const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
+  return {
+    hour: hour,
+    sunTimes: sunTimes,
+    skyColors: getSkyColors(hour, sunTimes),
+    lightPosition: getSkyLightPosition(hour, sunTimes),
+  };
 }
 
-// Draws the picture of the old season on top, less visible each frame, until it is gone.
-function drawSeasonFade(time) {
-  if (seasonFadeStartTime === null) {
-    return;
+function drawSkyLayer(sky, time) {
+  drawSky(sky.skyColors);
+  if (sky.skyColors.starBrightness > 0) {
+    drawStars(time, sky.skyColors.starBrightness);
   }
-
-  const fadeProgress = (time - seasonFadeStartTime) / SEASON_FADE_SECONDS;
-  if (fadeProgress >= 1) {
-    seasonFadeStartTime = null;
-    return;
+  if (isSunUp(sky.hour, sky.sunTimes)) {
+    drawSun(sky.skyColors, sky.lightPosition);
+  } else {
+    drawMoon(sky.lightPosition);
   }
-
-  ctx.globalAlpha = 1 - fadeProgress;
-  // The picture has full canvas pixels, so fit it to the grid size.
-  ctx.drawImage(fadeCanvas, 0, 0, WIDTH, HEIGHT);
-  ctx.globalAlpha = 1;
+  drawClouds(sky.skyColors, time);
+  drawBirds(sky.skyColors, time);
 }
 
+// Moves the camera to where it is now, and puts the layers on the screen (see camera.js).
+function putWorldOnScreen(now, time, sky) {
+  const cameraPosition = updateCamera(getSeason(now), time);
+  drawWorld(cameraPosition, {
+    skyColors: sky.skyColors,
+    time: time,
+    lightPosition: sky.lightPosition,
+    round: layerRound,
+  });
+}
+
+// Draws the sky and the scenes on their layers again, and puts them on the screen.
 function drawFrame() {
   const now = getPageTime();
   const time = performance.now() / 1000;
-  const hour = getCurrentHour(now);
-  const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
-  const skyColors = getSkyColors(hour, sunTimes);
-  const lightPosition = getSkyLightPosition(hour, sunTimes);
-  const season = getSeason(now);
-  const scene = SCENES[season];
-  const groundColors = tintColors(scene.colors, skyColors.tint, skyColors.tintAmount);
+  const sky = getSkyState(now);
+  layerRound++;
+  lastLayerTime = time;
+  drawOnLayer(skyLayer, () => drawSkyLayer(sky, time));
+  putWorldOnScreen(now, time, sky);
+}
 
-  if (previousSeason !== null && season !== previousSeason) {
-    startSeasonFade(time);
+// Runs once for every frame of the screen, about 60 times per second. The scene moves only
+// FRAMES_PER_SECOND times per second, to save power. While the camera moves, the finished layers
+// are put together in every screen frame, so the slide looks smooth.
+function onScreenFrame() {
+  const time = performance.now() / 1000;
+  if (time - lastLayerTime >= 1 / FRAMES_PER_SECOND) {
+    drawFrame();
+  } else if (isCameraMoving()) {
+    const now = getPageTime();
+    putWorldOnScreen(now, time, getSkyState(now));
   }
-  previousSeason = season;
-
-  drawSky(skyColors);
-  if (skyColors.starBrightness > 0) {
-    drawStars(time, skyColors.starBrightness);
-  }
-  if (isSunUp(hour, sunTimes)) {
-    drawSun(skyColors, lightPosition);
-  } else {
-    drawMoon(lightPosition);
-  }
-  drawClouds(skyColors, time);
-  drawBirds(skyColors, time);
-  scene.draw(groundColors, time, { colors: skyColors, lightPosition: lightPosition });
-  drawSeasonFade(time);
+  requestAnimationFrame(onScreenFrame);
 }
 
 askForRealLocation();
-drawFrame();
-setInterval(drawFrame, 1000 / FRAMES_PER_SECOND);
+requestAnimationFrame(onScreenFrame);

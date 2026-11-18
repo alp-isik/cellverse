@@ -7,7 +7,7 @@ Last update: 2026-11-18.
 ## Status
 
 - Everything is on `main`. Start a new short branch for the next feature.
-- Done: a devlog with screenshots of each version (`devlog/README.md`), 4 season scenes, real sun times, fades between times of day and between seasons, the demo panel, marker-style trees, palm, pines and mountains, lakes and far forests, a frozen lake, pines that bend in the wind, a log cabin with a path, a lantern and window light at night, birds in random groups, an island with a lighthouse in summer, and a drawing cache that keeps most frames at about 4 to 14 ms.
+- Done: a devlog with screenshots of each version (`devlog/README.md`), 4 season scenes, real sun times, fades between times of day, a camera that slides between the seasons and a tour mode (phase 1 below), the demo panel, marker-style trees, palm, pines and mountains, lakes and far forests, a frozen lake, pines that bend in the wind, a log cabin with a path, a lantern and window light at night, birds in random groups, an island with a lighthouse in summer, and a drawing cache that keeps most frames at about 4 to 14 ms.
 
 ## How the code works
 
@@ -26,31 +26,39 @@ Last update: 2026-11-18.
 
 ## Next: one connected world
 
-The four seasons become one world. The camera slides right from one season to the next: summer, autumn, winter, spring, and back to summer. Later the weather app joins, and a city search slides to that city's season and weather. Planned on 2026-11-18. Each phase gives a working app, so we can stop after any phase.
+The four seasons become one world, in this order: summer, autumn, winter, spring, and back to summer. The camera slides to a new season the short way around. Later the weather app joins, and a city search slides to that city's season and weather. Planned on 2026-11-18. Each phase gives a working app, so we can stop after any phase.
 
 Why it fits the code: all scenes share the horizon line (`HORIZON_Y`), the sky and the layout (mountains, water, far shore, ground). Autumn, winter and spring have a lake at the same height, and summer has the sea there. The still parts are cached, so two scenes side by side during a slide are cheap.
 
-1. **The slide, and a tour mode.**
-   - When the season changes, draw the old and the new scene side by side (`ctx.translate`), and move the camera over about 2 seconds, with a soft blend at the cut. This replaces the season fade (`SEASON_FADE_SECONDS` in `main.js`).
-   - The sky, sun, moon, stars and clouds stay in place. Only the ground slides.
-   - The order is a loop: summer, autumn, winter, spring, summer. The demo season buttons slide too.
+1. **The slide, and a tour mode.** Done on 2026-11-18, in `background/camera.js`.
+   - The camera slides to a new season the short way around, in 2.5 seconds per season. The sky, sun, moon, stars and clouds stay in place. Only the ground slides.
+   - Each season, each join and the sky are drawn on their own layer, 12 times per second. While the camera moves, the layers are put together in every screen frame (about 60 per second), so the slide is smooth.
    - Tour mode (`?tour`, and a button in the demo panel): the camera keeps gliding slowly around the whole world. Good for the desktop wallpaper.
-2. **Painted joins between the seasons**, so the world has no cut:
-   - Beach to a rocky cape with the lighthouse, to the autumn hill.
-   - The autumn lake flows into the frozen winter lake.
-   - The winter snow melts into the spring meadow.
-   - The spring lake opens into the summer sea.
+2. **Joins between the seasons.** Done on 2026-11-18, in `background/joins.js`, as auto-mixed strips: each season's mountains, water and ground go on into the strip from its own side and fade into the other, and trees of both seasons stand mixed in the middle. The mountains use the world x, so they line up everywhere.
+   - If a join does not look right, replace it with a hand-made one: a rocky cape with the lighthouse (summer to autumn), the autumn lake freezing (autumn to winter), the snow melting into the meadow (winter to spring), the spring lake opening into the sea (spring to summer).
    - Maybe parallax: the far mountains move slower than the ground.
-3. **Real weather: merge my weather app** (`portfolio/weather-app`). Both are plain HTML, CSS and JavaScript, and the weather app already uses the free Open-Meteo API (no key).
-   - Get the weather for my location every 15 minutes or so.
-   - The weather is a layer on top of any season, not separate scenes: rain streaks and ripples on the water, more and darker clouds, falling snow, fog haze, lightning flashes.
+3. **Split `drawing.js` into topic files, before the weather.** It has about 950 lines and 53 functions on many topics. Move them into a `background/drawing/` folder: `canvas.js` (grid, `ctx`, layers, cache), `colors.js` (mixing, tint, `pseudoRandom`), `shapes.js` (circles, pixel pictures, bands, lines), `mountains.js`, `trees.js` (stroke trees, limbs, bushes, tree lines), `pines.js`, `grass.js`. Also move the cabin out of `winter.js` (about 490 lines) into its own file. Aim for files under about 300 lines. Check that every scene looks the same before and after (screenshots side by side).
+4. **Real weather: merge my weather app** (`portfolio/weather-app`). Both are plain HTML, CSS and JavaScript, and the weather app already uses the free Open-Meteo API (no key).
+   - Get the weather for my location every 15 minutes or so: the weather code, cloud cover, rain or snow, wind speed and direction, and the temperature.
+   - The weather is separate from the season. A winter day can be clear with no snow falling, or windy, or rainy. So each kind of weather is its own effect, in its own file in a `background/weather/` folder, on top of any season:
+     - `weather.js`: gets the weather, turns the weather code into effects, and lets the demo pick a weather (`?weather=rain`, and weather buttons in the demo panel).
+     - `wind.js`: wind strength and direction. Trees, palm fronds and pines sway more, clouds and birds move faster, and falling leaves, petals, snow and rain drift with it.
+     - `rain.js`: rain streaks, rings on the lake and the sea, and darker, wet ground.
+     - `snow.js`: falling snow, in any season. The falling snow in the winter scene moves here, so a clear winter day has none.
+     - `fog.js`: haze that hides the far mountains and the far shore.
+     - `clouds.js` (or in `sky.js`): cloud cover from clear to overcast. More clouds, greyer clouds and a darker sky.
+     - `thunder.js`: lightning flashes and a bolt during a storm.
+   - Clouds and light, in clear weather too:
+     - A cloud that passes in front of the sun or the moon dims it: less glow, a weaker glade (the sun's or the moon's reflection on the water), and slightly darker ground.
+     - Cloud shadows drift over the ground under the clouds.
+     - On an overcast day the sun and its glade are hidden.
    - The temperature shows in a small widget under the clock.
    - Polish the weather app first, then bring its API code over. Afterwards, decide what happens to the weather-app repo: keep it as the first version, or archive it. Then add a chapter about the merge to the devlog (`devlog/README.md`), with screenshots.
-4. **City search.** Click the weather widget to open a small search box. The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and its local time of day. Open-Meteo gives the city's time zone (`timezone=auto`). A button goes back to my own location.
-5. **City versions of the scenes.** When the searched place is a city, the scene gets a city look in the same season: buildings and a skyline in place of the far forest, street lights at night. Open-Meteo's geocoding answer gives the population, so a place with more than about 100 000 people gets the city look, and smaller places keep the nature look.
-6. **Landmarks for famous places.** A small list of cities, each with its own small drawing in the scene. For example, the Opera House in Sydney, the Eiffel Tower in Paris, the Opera House in Oslo, the mosques on the skyline of Istanbul. Start with 2 or 3 cities, and add more later. All drawn in code, in our own style.
+5. **City search.** Click the weather widget to open a small search box. The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and its local time of day. Open-Meteo gives the city's time zone (`timezone=auto`). A button goes back to my own location.
+6. **City versions of the scenes.** When the searched place is a city, the scene gets a city look in the same season: buildings and a skyline in place of the far forest, street lights at night. Open-Meteo's geocoding answer gives the population, so a place with more than about 100 000 people gets the city look, and smaller places keep the nature look.
+7. **Landmarks for famous places.** A small list of cities, each with its own small drawing in the scene. For example, the Opera House in Sydney, the Eiffel Tower in Paris, the Opera House in Oslo, the mosques on the skyline of Istanbul. Start with 2 or 3 cities, and add more later. All drawn in code, in our own style.
 
-This is a big project. Phases 1 to 4 come first, because 5 and 6 need the slide, the weather and the search.
+This is a big project. Phases 1 to 5 come first, because 6 and 7 need the slide, the weather and the search.
 
 Small item: speed in summer. A frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
 
@@ -58,13 +66,14 @@ Small item: speed in summer. A frame takes about 30 ms, because the palm sways a
 
 - 2x detail, not 3x: at 3x the leaf dabs get too small and the trees look smooth, not painted. To try again, change `PIXELS_PER_STEP` and make the leaf dabs bigger.
 - If pixel art stops working for the look, the fallback is a full painted style at screen size (no pixels).
+- 2026-11-18: the tech stack stays plain HTML, CSS and JavaScript with a canvas. A framework like React does not help with drawing on a canvas, and the page still opens as a file, with no build step. The files got long, so the fix is to split them by topic (Next 3), not a new stack. When the weather merge adds many more files, think about Vite with ES modules (`import` and `export`): the order of the script tags would not matter any more. The cost: the page then needs `npm run dev` or a build, and no longer opens as a plain file.
 - 2026-11-18: we tried cut-outs of the paintings in the scene. They clashed with the drawn pixel scene, and moving them row by row did not look good. We draw everything ourselves. The palm that worked best: separate fronds in a dome, each one painted with dense dark strokes and lighter strokes on top.
 
 ## Inspiration
 
 - The beach at the end of Katana Zero: the mood for the summer scene. Own art, not a copy.
-- [Chụt Chít Art (@chutchitart) on Instagram](https://www.instagram.com/chutchitart/): the stroke style for trees, pines, palms, clouds and grass.
-- The pictures are not in the repo any more. On the PC that has them, they are in `Downloads/chutchitart-inspiration` (240 pictures, named by subject, for example `056_tree_green-4shades.jpg`). `index.csv` links each one to its post.
+- Tree drawings by an artist on Instagram: the stroke style for trees, pines, palms, clouds and grass. Mention them only briefly and without the artist's name, because the scene does not look like their work any more.
+- The pictures are not in the repo any more. On the PC that has them, they are in `Downloads/tree-inspiration` (240 pictures, named by subject, for example `056_tree_green-4shades.jpg`). `index.csv` links each one to its post.
 - The pictures are someone else's art, so they are not in the git history either. They were removed from all commits on 2026-11-18.
 
 ## Parked ideas
