@@ -24,7 +24,8 @@ const SPRING_COLORS = {
   butterfly: "#ffd84d",
 };
 
-const MEADOW_TOP_Y = 124;
+// All seasons have their shore at about y 140, so the shore stays level from season to season.
+const MEADOW_TOP_Y = 140;
 
 const SPRING_TREES = [
   makeStrokeTree(24, 182, 90),
@@ -38,7 +39,7 @@ const SPRING_TUFTS = [
   { x: 120, y: 152 },
   { x: 150, y: 176 },
   { x: 196, y: 166 },
-  { x: 222, y: 142 },
+  { x: 222, y: 152 },
 ];
 
 const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
@@ -49,10 +50,16 @@ const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1);
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT);
 const fallingPetals = makeRandomPoints(40, 0, HEIGHT);
 
-// The meadow in front of the lake. Its top edge goes gently up and down and catches the light.
-function drawMeadow(colors, fromX = 0, toX = WIDTH) {
+// The top edge of the meadow goes gently up and down.
+function getMeadowTopY(x) {
+  return MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
+}
+
+// The meadow in front of the lake. Its top edge catches the light.
+// getTopY gives the top edge at x. A join passes its own, so the edges of two seasons meet.
+function drawMeadow(colors, fromX = 0, toX = WIDTH, getTopY = getMeadowTopY) {
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const topY = MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
+    const topY = getTopY(x);
     ctx.fillStyle = colors.meadowLight;
     ctx.fillRect(x, topY, FINE_PIXEL, 1);
     ctx.fillStyle = colors.meadow[0];
@@ -70,14 +77,19 @@ function drawSpringForest(colors, fromX = 0, toX = WIDTH) {
   drawShoreForest(forestColors, colors.farBush[0], fromX, toX);
 }
 
-// The mountains, lake, far forest and meadow, without the details, for the strip between two seasons
-// (see joins.js).
-function drawSpringBase(colors, time, fromX, toX) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX);
-  drawBands(colors.lake, HORIZON_Y, MEADOW_TOP_Y + 6, fromX, toX);
+// The lake and the meadow, without the details, for the strip between two seasons (see joins.js).
+// getGroundTopY gives the top edge of the meadow.
+function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
+  drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
+  drawMeadow(colors, fromX, toX, getGroundTopY);
+}
+
+// The mountains and the far forest, for the strip between two seasons (see joins.js).
+// getHeightShare makes the mountains sink into the sea, in the join next to summer.
+function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX, getHeightShare);
   drawSpringForest(colors, fromX, toX);
-  drawMeadow(colors, fromX, toX);
 }
 
 function drawMeadowDetails(colors) {
@@ -94,7 +106,7 @@ function drawMeadowDetails(colors) {
 
 function drawButterfly(colors, time) {
   const x = Math.round(160 + Math.sin(time * 0.35) * 70);
-  const y = Math.round(140 + Math.sin(time * 1.3) * 6 + Math.sin(time * 0.7) * 4);
+  const y = Math.round(154 + Math.sin(time * 1.3) * 6 + Math.sin(time * 0.7) * 4);
   const isWingsOpen = Math.floor(time * 8) % 2 === 0;
 
   ctx.fillStyle = colors.butterfly;

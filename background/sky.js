@@ -248,11 +248,17 @@ function drawBirds(skyColors, time) {
 
 // The sun or moon shines on water: a column of lines that gets thinner toward the viewer.
 // sky holds the sky colors and the position of the sun or moon.
-function drawReflection(sky, topY, bottomY, time) {
+// fromX and toX keep the lines inside the water of this scene, so they never reach over the land
+// of the strip next to it. A join draws its own lines (see joins.js).
+function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
   ctx.fillStyle = sky.colors.reflection;
   for (let y = topY + 1; y < bottomY; y += 1) {
     const distance = y - topY;
     const width = Math.max(2, 28 - distance * 0.5 + Math.sin(time * 3 + y) * 4);
-    ctx.fillRect(toFinePixel(sky.lightPosition.x - width / 2), y, toFinePixel(width), FINE_PIXEL);
+    const leftX = Math.max(fromX, toFinePixel(sky.lightPosition.x - width / 2));
+    const rightX = Math.min(toX, toFinePixel(sky.lightPosition.x - width / 2) + toFinePixel(width));
+    if (rightX > leftX) {
+      ctx.fillRect(leftX, y, rightX - leftX, FINE_PIXEL);
+    }
   }
 }

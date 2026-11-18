@@ -33,7 +33,12 @@ const SUMMER_COLORS = {
 // The lighthouse lamp glows, so the night does not make it darker. That is why it is not in SUMMER_COLORS.
 const LIGHTHOUSE_LAMP_COLOR = "#fff1a8";
 
+// The middle of the water line. All seasons have their shore at about y 140, so the shore stays
+// level from season to season. The tide moves it up and down from here.
 const SHORE_Y = 140;
+// Near the left and right edges of the scene, the tide and the ripples fade out over this width,
+// in grid steps. Then the water line meets the joins at a fixed height.
+const TIDE_EDGE_WIDTH = 60;
 
 // The island starts at ISLAND_LEFT and goes past the right edge. The lighthouse stands on a rock
 // at its left tip. All in grid steps.
@@ -100,17 +105,23 @@ function drawSea(colors, time, sky) {
 }
 
 // The water line moves in and out like the tide, with small ripples along it.
+// Near the edges of the scene, and outside it, it stays still at SHORE_Y.
 function getWaterLineY(x, time) {
   const ripple = Math.sin(x * 0.06 + time) * 2;
   const tide = Math.sin(time * 0.6) * 4;
-  return toFinePixel(SHORE_Y + ripple + tide);
+  const distanceFromEdge = Math.min(x, WIDTH - x);
+  const motionShare = easeInOut(Math.min(1, Math.max(0, distanceFromEdge / TIDE_EDGE_WIDTH)));
+  return toFinePixel(SHORE_Y + (ripple + tide) * motionShare);
 }
 
 // fromX and toX limit the shore to a part of the width.
-function drawShore(colors, time, fromX = 0, toX = WIDTH) {
+// getLineY gives the water line at x. A join passes its own, so the edges of two seasons meet.
+// The dry sand then moves with it, and keeps the same distance from the water line.
+function drawShore(colors, time, fromX = 0, toX = WIDTH, getLineY = (x) => getWaterLineY(x, time)) {
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const waterLineY = getWaterLineY(x, time);
-    const drySandY = SHORE_Y + 7 + Math.round(Math.sin(x * 0.1));
+    const ownWaterLineY = getWaterLineY(x, time);
+    const waterLineY = getLineY(x);
+    const drySandY = SHORE_Y + 7 + Math.round(Math.sin(x * 0.1)) + (waterLineY - ownWaterLineY);
 
     ctx.fillStyle = colors.wetSand;
     ctx.fillRect(x, waterLineY, FINE_PIXEL, HEIGHT - waterLineY);
@@ -129,9 +140,10 @@ function drawSandDots(colors) {
 }
 
 // The sea and the beach, without the details, for the strip between two seasons (see joins.js).
-function drawSummerBase(colors, time, fromX, toX) {
+// getGroundTopY gives the water line.
+function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
   drawBands(colors.sea, HORIZON_Y, HEIGHT, fromX, toX);
-  drawShore(colors, time, fromX, toX);
+  drawShore(colors, time, fromX, toX, getGroundTopY);
 }
 
 // The trunk bends to the right as it goes up. It is wide at the bottom and thin at the top.
@@ -341,7 +353,8 @@ function drawIslandShore(colors) {
   ctx.fillRect(ISLAND_LEFT + 2, HORIZON_Y - 1, ISLAND_RIGHT - ISLAND_LEFT - 4, 1);
   ctx.fillStyle = colors.islandReflection;
   for (let y = HORIZON_Y; y < HORIZON_Y + 4; y += FINE_PIXEL) {
-    for (let x = LIGHTHOUSE.x - 2; x < ISLAND_RIGHT; x += 2) {
+    // It ends where the island's tree tops end, so it does not cover the far shore in the join after summer.
+    for (let x = LIGHTHOUSE.x - 2; x < ISLAND_RIGHT - 6; x += 2) {
       // The reflection breaks up further from the island, so fewer lines show lower down.
       if (pseudoRandom(x, y) > 0.3 + (y - HORIZON_Y) * 0.15) {
         ctx.fillRect(x, y, 2, FINE_PIXEL);
