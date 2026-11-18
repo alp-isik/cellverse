@@ -153,9 +153,11 @@ body {
     font-size: 0.75rem;
 }
 
+/* The show button sits where the panel is, so the panel opens and closes in the same place. */
 #demo-show {
     position: fixed;
-    right: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
     bottom: 1rem;
     z-index: 2;
     background: rgba(0, 0, 0, 0.65);
