@@ -25,6 +25,7 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
 - **Winter pines:** all winter pines (far, big front ones and the ones in joins) use the same 3 greens, one per tree, like the colors of the autumn forest, with needle strokes and snow.
 - **Winter house:** a brown log cottage on a low stone base, in the shape of the English cottage from Alp's picture, without its middle floor. Ground floor, from left to right: a single window, the arched door in a white arch, a wide window like the gable window (cross, green shutters, window box). Every window has shutters; narrow windows get narrower ones. The same wide window on the side, and one big window in the gable. White window frames, window boxes, stone steps, holly bushes, a stone chimney. (Red boards with white trim were tried, and Alp chose brown logs.) The path is flagstones in a mild S with smooth edges and a kerb line on each side.
 - **Opening the page:** it opens as a file or with Live Server. No `.vscode` folder. The `darkreader-lock` line stops the Dark Reader extension from hiding the scene.
+- **Devlog log:** at the end of each work session, add a row to the Log table in `devlog/README.md` (date, session number and name, what happened), and a chapter with screenshots when the look changed.
 - **Check with screenshots:** take screenshots before and after each change to the look (all seasons, times of day and joins), and look at them.
 
 ## How the code works

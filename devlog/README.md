@@ -2,6 +2,17 @@
 
 How the digital clock grew from a clock on a video into a painted pixel scene that follows the seasons, the sun and the wind. The next chapter is about my weather app becoming part of it.
 
+## Log
+
+One entry for each work session, newest first. The chapters below tell the story with pictures.
+
+| Date | Session | What happened | Chapter |
+| --- | --- | --- | --- |
+| 18 Nov 2026 | 4. One world, polished | Split the drawing code into topic files. Made the joins between the seasons look like real land: one level shore, slim far shores, mountains that sink into the sea next to summer, and reflections only on water. Split the demo panel into Day and Tour rows. Gave the winter pines 3 greens. Turned the cabin into a log cottage with a flagstone path. | [7](#7-one-world-polished) |
+| 18 Nov 2026 | 3. From video to a pixel world | Replaced the video with a scene drawn in code. Added the 4 seasons, the real sun times, the demo panel, the marker style, lakes and mountains, the drawing cache, wind, birds, the island with the lighthouse, and one world with a camera that slides between the seasons. | [2](#2-an-animated-pixel-beach) to [6](#6-wind-and-small-details) |
+| 2 Oct 2026 | 2. A README | Wrote the first README. | - |
+| 5 Feb 2026 | 1. The first clock | A white clock over a looping beach video. | [1](#1-a-clock-over-a-beach-video) |
+
 ## 1. A clock over a beach video
 
 February 2026.
@@ -68,9 +79,33 @@ The latest round added life:
 
 The demo panel today. Its hour slider shows the colors of the sky over the day.
 
+## 7. One world, polished
+
+18 November 2026.
+
+The four seasons stood side by side in one world, and the camera slid from one to the next. But the strips between them ("joins") looked like two pictures fading into each other: two shores at different heights, see-through hills over the sea, and trees on top of each other. This session made the joins look like real land.
+
+![From spring to summer: the mountains sink into the sea, and the far forest ends in a cape](images/07-join-spring-summer.png)
+![From summer to autumn at night: the island runs on into the autumn shore, and the moon shines on the water](images/07-join-summer-autumn.png)
+
+- **One shore:** all seasons have their shore at the same height, so it stays level through the joins. In summer the tide fades out near the edges, so the water line meets the joins at a fixed height.
+- **Real coasts:** summer has open sea at the horizon. Next to it, the mountains of the other season sink into the sea, and its far forest ends in a cape. The island's beach runs on into the autumn shore. Only these two joins have sand. The other far shores are slim lines in the forest's color.
+- **Reflections only on water:** the sun and moon shine on the water of the joins too, but never on the land, and not on the winter ice.
+- **Nothing vanishes in view:** a season stays drawn until its edge trees are off the screen.
+
+![The winter cottage at dusk: brown logs, an arched door, shuttered windows and a stone chimney](images/07-winter-cottage.png)
+
+The winter cabin became a cottage, based on a picture of an English cottage, in winter colors: brown logs on a stone base, an arched door with a wreath, windows with green shutters and window boxes, a stone chimney, and snow on the roof like icing. A winding flagstone path with a kerb on each side leads to stone steps between two holly bushes. The pines got three greens, like the colors of the autumn forest. A red Norwegian house with white trim was also tried, but the brown logs felt cosier.
+
+![The demo panel with separate rows for the day and the tour](images/07-demo-panel.png)
+
+The demo panel got simpler. The day and the tour have their own rows now, so the tour can glide while the day stands still. A season button also moves the date to a day in that season, so the sun times match.
+
+Under the hood, the 950-line drawing file became nine small files by topic. Screenshots of every season, time of day and join, taken before and after, showed that nothing changed by accident.
+
 ## Next: the weather app joins
 
-![My weather app: Oslo, 1.1 °C, clear sky](images/07-weather-app.png)
+![My weather app: Oslo, 1.1 °C, clear sky](images/08-weather-app.png)
 
 My [weather app](https://github.com/alp-isik/weather-app) shows the current weather for any city with the free Open-Meteo API. It uses the same plain HTML, CSS and JavaScript as the clock. The plan is to make them one app: the scene shows the real weather where you are, with rain, snow and clouds, and the temperature sits under the clock like a widget. This devlog continues after the merge.
 
@@ -80,3 +115,5 @@ My [weather app](https://github.com/alp-isik/weather-app) shows the current weat
 - A side-by-side screenshot with the reference shows the problems much faster than a description.
 - Parts that do not move should be drawn once and then copied. That made the page about 20 times faster.
 - Inspiration is fine, copying is not: everything in the scene is drawn in code.
+- Screenshots taken before and after a change, with the time and the random numbers frozen, show exactly what changed. Nothing else does that as well.
+- Where two scenes meet, fading is not enough. The land must make sense: a coast, a cape, a beach that runs on.
