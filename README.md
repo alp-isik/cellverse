@@ -1,11 +1,14 @@
 # Digital Clock
 
-A live digital clock displayed over a looping, full-screen video of beach waves. Built with plain HTML, CSS and JavaScript, with no libraries or build step.
+A live digital clock over an animated pixel-art beach that follows the time of day. Built with plain HTML, CSS and JavaScript, with no libraries or build step.
 
 ## Features
 
 - Shows the current time as `HH:MM:SS` and updates every second
-- Full-screen background video that loops silently and scales to any window size
+- Animated pixel-art background: drifting clouds, a flying bird, a shimmering reflection on the sea, a moving tide and a swaying palm tree
+- The beach follows the time of day, with its own colors for dawn (05-08), day (08-18), dusk (18-21) and night (21-05)
+- The sun moves across the sky during the day. At night, a moon and blinking stars take its place
+- The background is drawn on a small canvas and scaled up with sharp pixels to fill any window size
 - Large monospace clock centred on the page
 
 ## Running it
@@ -16,13 +19,13 @@ A live digital clock displayed over a looping, full-screen video of beach waves.
    ```
 2. Open `index.html` in your browser.
 
-The background video is about 80 MB, so the clone takes a moment.
+To see another time of day, add `?hour=` to the address. Example: `index.html?hour=23` shows the night.
 
 ## Project structure
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page markup: the video background and the clock |
-| `styles.css` | Layout, video sizing and clock styling |
+| `index.html` | Page markup: the beach canvas and the clock |
+| `styles.css` | Layout, canvas scaling and clock styling |
 | `script.js` | Reads the current time and refreshes the clock every second |
-| `video/beach-waves.mp4` | Background video |
+| `beach.js` | Draws the animated pixel-art beach on the canvas |
