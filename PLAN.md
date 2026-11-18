@@ -7,7 +7,7 @@ Last update: 2026-11-18.
 ## Status
 
 - Everything is on `main`. Start a new short branch for the next feature.
-- Done: 4 season scenes, real sun times, fades between times of day and between seasons, the demo panel, marker-style trees, palm, pines and mountains, lakes and far forests, a frozen lake, pines that bend in the wind, a log cabin with a path, a lantern and window light at night, and a drawing cache that keeps most frames at about 4 to 14 ms.
+- Done: a devlog with screenshots of each version (`devlog/README.md`), 4 season scenes, real sun times, fades between times of day and between seasons, the demo panel, marker-style trees, palm, pines and mountains, lakes and far forests, a frozen lake, pines that bend in the wind, a log cabin with a path, a lantern and window light at night, birds in random groups, an island with a lighthouse in summer, and a drawing cache that keeps most frames at about 4 to 14 ms.
 
 ## How the code works
 
@@ -24,11 +24,31 @@ Last update: 2026-11-18.
   `chrome.exe --headless=new --window-size=1280,720 --virtual-time-budget=3000 --screenshot=out.png "file:///.../index.html?season=winter&hour=12"`
 - Check the scripts: `node --check` on each `.js` file.
 
-## Next
+## Next: one connected world
 
-1. Add a far island on the summer horizon, as in the beach paintings.
-2. Speed in summer: a frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
-3. Merge my weather app (`portfolio/weather-app`) into the clock, so it becomes one app. Both are plain HTML, CSS and JavaScript, and the weather app already uses the free Open-Meteo API (no key). The clock would show the real weather where I am: rain or snowfall in the scene, more clouds on a cloudy day, and the temperature under the clock, like a weather widget. Polish the weather app first, then bring its API code over. Afterwards, decide what happens to the weather-app repo: keep it as the first version, or archive it.
+The four seasons become one world. The camera slides right from one season to the next: summer, autumn, winter, spring, and back to summer. Later the weather app joins, and a city search slides to that city's season and weather. Planned on 2026-11-18. Each phase gives a working app, so we can stop after any phase.
+
+Why it fits the code: all scenes share the horizon line (`HORIZON_Y`), the sky and the layout (mountains, water, far shore, ground). Autumn, winter and spring have a lake at the same height, and summer has the sea there. The still parts are cached, so two scenes side by side during a slide are cheap.
+
+1. **The slide, and a tour mode.**
+   - When the season changes, draw the old and the new scene side by side (`ctx.translate`), and move the camera over about 2 seconds, with a soft blend at the cut. This replaces the season fade (`SEASON_FADE_SECONDS` in `main.js`).
+   - The sky, sun, moon, stars and clouds stay in place. Only the ground slides.
+   - The order is a loop: summer, autumn, winter, spring, summer. The demo season buttons slide too.
+   - Tour mode (`?tour`, and a button in the demo panel): the camera keeps gliding slowly around the whole world. Good for the desktop wallpaper.
+2. **Painted joins between the seasons**, so the world has no cut:
+   - Beach to a rocky cape with the lighthouse, to the autumn hill.
+   - The autumn lake flows into the frozen winter lake.
+   - The winter snow melts into the spring meadow.
+   - The spring lake opens into the summer sea.
+   - Maybe parallax: the far mountains move slower than the ground.
+3. **Real weather: merge my weather app** (`portfolio/weather-app`). Both are plain HTML, CSS and JavaScript, and the weather app already uses the free Open-Meteo API (no key).
+   - Get the weather for my location every 15 minutes or so.
+   - The weather is a layer on top of any season, not separate scenes: rain streaks and ripples on the water, more and darker clouds, falling snow, fog haze, lightning flashes.
+   - The temperature shows in a small widget under the clock.
+   - Polish the weather app first, then bring its API code over. Afterwards, decide what happens to the weather-app repo: keep it as the first version, or archive it. Then add a chapter about the merge to the devlog (`devlog/README.md`), with screenshots.
+4. **City search.** Click the weather widget to open a small search box. The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and its local time of day. Open-Meteo gives the city's time zone (`timezone=auto`). A button goes back to my own location.
+
+Small item: speed in summer. A frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
 
 ## Decisions
 
@@ -50,10 +70,6 @@ Bigger ideas, in the order I would do them:
 1. Northern lights on clear winter nights. They fit Oslo.
 2. Little animals: ducks on the autumn lake, fireflies on summer nights, a deer by the winter forest.
 3. Make it public on GitHub Pages, as a portfolio link and as my desktop wallpaper (see Lively Wallpaper below). The pictures are out of the git history, so the repo can go public.
-4. A devlog: screenshots of the first versions next to the finished app, and the story of how the clock and the weather app became one app. Do it after the merge (Next 3). Where the old versions are:
-   - Clock, first pixel beach: commit `427b94a` ("Replace video background with animated pixel-art beach").
-   - Clock, very first version: the commit before it. Its beach video is no longer in git, so add a new beach video in `video/` for the screenshot.
-   - Weather app, first version: its own repo history.
 
 Small ideas:
 

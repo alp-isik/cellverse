@@ -1,4 +1,4 @@
-// The sky for every season: colors for each time of day, sun, moon, stars, clouds and a bird.
+// The sky for every season: colors for each time of day, sun, moon, stars, clouds and birds.
 
 // tint and tintAmount color the ground: dark blue at night, warm at dusk.
 // starBrightness goes from 0 (no stars) to 1 (all stars).
@@ -97,7 +97,13 @@ const clouds = [
   { x: 250, y: 28, speed: 2, puffs: BIG_CLOUD },
 ];
 
-const bird = { x: 0, y: 45, speed: 14 };
+// The birds fly across the sky from left to right, one trip after another. Each trip brings
+// a new group at its own height: often one bird, sometimes 2 or 3, sometimes a flock.
+const BIRD_FLIGHT = { speed: 14, highestY: 25, lowestY: 60 };
+// Room behind the first bird for the rest of a flock, in grid steps.
+const FLOCK_LENGTH = 30;
+// A random head start, so each page load begins with a different trip.
+const birdStartDistance = Math.random() * 10000;
 
 const stars = makeRandomPoints(60, 0, 60);
 
@@ -199,18 +205,44 @@ function drawClouds(skyColors, time) {
   });
 }
 
-function drawBird(skyColors, time) {
-  const loopWidth = WIDTH + 20;
-  const x = Math.floor((bird.x + time * bird.speed) % loopWidth) - 20;
-  // The bird moves up and down a little as it flies.
-  const y = bird.y + Math.round(Math.sin(time * 2) * 2);
-  const isWingsUp = Math.floor(time * 4) % 2 === 0;
+// How many birds fly on a trip. pseudoRandom gives every trip its own number, the same in every frame.
+function getBirdCount(trip) {
+  const chance = pseudoRandom(trip, 11);
+  if (chance < 0.5) {
+    return 1;
+  }
+  if (chance < 0.8) {
+    return 2 + Math.floor(pseudoRandom(trip, 12) * 2);
+  }
+  return 5 + Math.floor(pseudoRandom(trip, 13) * 5);
+}
+
+function drawBirds(skyColors, time) {
+  const tripLength = WIDTH + 20 + FLOCK_LENGTH;
+  const distance = birdStartDistance + time * BIRD_FLIGHT.speed;
+  // trip counts the trips across the sky. Its number picks the group and the height.
+  const trip = Math.floor(distance / tripLength);
+  const leaderX = Math.floor(distance % tripLength) - 20;
+  const tripY = BIRD_FLIGHT.highestY + pseudoRandom(trip, 14) * (BIRD_FLIGHT.lowestY - BIRD_FLIGHT.highestY);
 
   ctx.fillStyle = skyColors.bird;
-  if (isWingsUp) {
-    drawPixelPicture(BIRD_WINGS_UP, x, y);
-  } else {
-    drawPixelPicture(BIRD_WINGS_DOWN, x, y);
+  for (let i = 0; i < getBirdCount(trip); i++) {
+    // The birds fly in a loose V: each pair is one place further back, one bird above
+    // the first bird's line and one below it.
+    const place = Math.ceil(i / 2);
+    let side = 1;
+    if (i % 2 === 1) {
+      side = -1;
+    }
+    const x = leaderX - place * 6 + Math.round(pseudoRandom(trip, i) * 2);
+    // Each bird moves up and down a little and flaps its wings, each at its own moment.
+    const y = Math.round(tripY + side * place * 3 + Math.sin(time * 2 + i) * 2);
+    const isWingsUp = Math.floor(time * 4 + pseudoRandom(i, trip) * 2) % 2 === 0;
+    if (isWingsUp) {
+      drawPixelPicture(BIRD_WINGS_UP, x, y);
+    } else {
+      drawPixelPicture(BIRD_WINGS_DOWN, x, y);
+    }
   }
 }
 

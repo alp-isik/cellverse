@@ -144,7 +144,7 @@ function drawFrame() {
     drawMoon(lightPosition);
   }
   drawClouds(skyColors, time);
-  drawBird(skyColors, time);
+  drawBirds(skyColors, time);
   scene.draw(groundColors, time, { colors: skyColors, lightPosition: lightPosition });
   drawSeasonFade(time);
 }
