@@ -66,6 +66,43 @@ function makeTestPage(testPageFile) {
   fs.writeFileSync(testPageFile, html);
 }
 
+// How many old runs stay in OUT_DIR when a new run starts. A run takes about 2.5 MB.
+const RUNS_TO_KEEP = 3;
+
+// Returns the time of the newest file in a run folder. The folder's own time does not change
+// when a run with the same name writes over its files, so the files tell when it last ran.
+function getRunTime(runDir) {
+  let newestTime = 0;
+  for (const fileName of fs.readdirSync(runDir)) {
+    const fileTime = fs.statSync(path.join(runDir, fileName)).mtimeMs;
+    if (fileTime > newestTime) {
+      newestTime = fileTime;
+    }
+  }
+  return newestTime;
+}
+
+// Deletes the oldest runs, so only the newest RUNS_TO_KEEP stay, plus the new run.
+// A run is a folder of screenshots. The Chrome profile is a folder too, but not a run, so it stays.
+function deleteOldRuns(newRunName) {
+  if (!fs.existsSync(OUT_DIR)) {
+    return;
+  }
+  const oldRuns = [];
+  for (const entry of fs.readdirSync(OUT_DIR, { withFileTypes: true })) {
+    const isOldRun = entry.isDirectory() && entry.name !== "chrome-profile" && entry.name !== newRunName;
+    if (isOldRun) {
+      oldRuns.push({ name: entry.name, time: getRunTime(path.join(OUT_DIR, entry.name)) });
+    }
+  }
+  // Newest first, so the runs after the first RUNS_TO_KEEP are the old ones.
+  oldRuns.sort((a, b) => b.time - a.time);
+  for (const run of oldRuns.slice(RUNS_TO_KEEP)) {
+    fs.rmSync(path.join(OUT_DIR, run.name), { recursive: true, force: true });
+    console.log("Deleted old run: " + run.name);
+  }
+}
+
 function runChrome(chromeArgs) {
   return execFileSync(CHROME_PATH, chromeArgs, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 }
@@ -102,6 +139,7 @@ function main() {
   const screenshotDir = path.join(OUT_DIR, runName);
   const profileDir = path.join(OUT_DIR, "chrome-profile");
   const testPageFile = path.join(OUT_DIR, "test-page.html");
+  deleteOldRuns(runName);
   fs.mkdirSync(screenshotDir, { recursive: true });
   makeTestPage(testPageFile);
 

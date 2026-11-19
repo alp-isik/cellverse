@@ -26,6 +26,8 @@ Run these from the project folder:
 
 `before` and `after` are only names. Use any name for a run.
 
+Each run takes about 2.5 MB. When a new run starts, the tool deletes the old runs and keeps only the 3 newest. To try a change more than once, run `after` again: it writes over the old `after`, and `before` stays.
+
 ## What it takes
 
 28 screenshots, in `tools/screenshots/out/<run name>/` (not in git):
