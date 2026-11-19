@@ -14,11 +14,23 @@ const WINTER_COLORS = {
   snowShadow: "#c9d6e6",
   // All pines come in 3 greens, like the 3 leaf colors of the autumn forest.
   // Each pine picks one place in these lists: its dark, middle and light shade.
+  pineShadow: ["#0e2a20", "#112f24", "#0d271d"],
   pineDark: ["#163a2c", "#1a4232", "#14362a"],
   pine: ["#2a5e44", "#2f6b4c", "#26563f"],
   pineLight: ["#4f8f62", "#5a9a68", "#47825a"],
+  // A test: the 4 teal shades of the pine in Alp's picture, from the shadow to the light.
+  pineTeal: ["#213138", "#2d5656", "#317266", "#3d997a"],
   pineSnow: "#f4f8fc",
-  trunk: "#4a3328",
+  // Snow on the pines: white on the lit left side, light blue on the shaded right side,
+  // and a blue shadow line under each lump, so it stands out from the snow on the ground.
+  treeSnowLit: "#ffffff",
+  treeSnowShaded: "#d3e0ef",
+  treeSnowShadow: "#9fb6d0",
+  // The trunk of the big pines: the 3 browns of the pine in Alp's picture.
+  trunk: "#683039",
+  trunkLight: "#8e4839",
+  trunkDark: "#3d2130",
+  christmasTreeShadow: "#0b3018",
   christmasTree: "#1f6b3a",
   christmasTreeLight: "#3a9a58",
   christmasTreeDark: "#124a28",
@@ -47,10 +59,21 @@ const WINTER_COLORS = {
 
 // Lights glow, so the night does not make them darker. That is why they are not in WINTER_COLORS.
 const CHRISTMAS_LIGHT_COLORS = ["#ff4d4d", "#ffd84d", "#4dd2ff", "#7dff6a", "#ff7dd8"];
-const CHRISTMAS_STAR_COLOR = "#ffe066";
-
-// The star on top of the Christmas tree, one grid step for each "#".
-const CHRISTMAS_STAR = ["..#..", ".###.", "#####", ".###.", ".#.#."];
+// The star on top of the Christmas tree, one fine pixel for each letter: l is the light side,
+// y the yellow, and d the side in shade. The points are 1 fine pixel wide, so they look sharp.
+const CHRISTMAS_STAR_COLORS = { l: "#fff6b8", y: "#ffd84a", d: "#e6a91f" };
+const CHRISTMAS_STAR = [
+  ".....l.....",
+  ".....l.....",
+  "....yld....",
+  "....yld....",
+  "yyylllyyydd",
+  ".yyyllyyyd.",
+  "..yyyyyyd..",
+  "...yyydd...",
+  "..yyy.ydd..",
+  ".yy.....dd.",
+];
 
 const WINTER_PINES = [
   { x: 14, baseY: 182, height: 92 },
@@ -60,7 +83,7 @@ const WINTER_PINES = [
 ];
 
 const CHRISTMAS_TREE = { x: 222, baseY: 168, height: 56 };
-const LIGHT_SPREAD = 1.3;
+const LIGHT_SPREAD = 1;
 
 // Where the lights hang, counted from the top of the Christmas tree.
 // The tree is wider than these numbers, so drawChristmasLights spreads them out with LIGHT_SPREAD.
@@ -143,45 +166,57 @@ function drawSnowField(colors, fromX = 0, toX = WIDTH, getTopY = getSnowFieldTop
 // part of the world, so the forest goes on without a break. pseudoRandom picks each pine's green
 // and height, the same in every frame.
 function drawFarPines(colors, fromX = 0, toX = WIDTH) {
+  // The back row is mixed toward the color of the far mountains, so it looks further away.
+  // Its snow is mixed less, so it still shows on every tree.
   const backFirstX = Math.floor((fromX - 3) / 5) * 5 + 3;
   for (let x = backFirstX; x < toX + 5; x += 5) {
     const green = Math.floor(pseudoRandom(x, 8) * colors.pine.length);
-    const paleGreen = mixColors(colors.pine[green], colors.farMountain, 0.45);
+    const pineColors = getWinterPineColors(colors, green);
+    const paleColors = tintColors(pineColors, colors.farMountain, 0.45);
+    paleColors.snowLit = mixColors(pineColors.snowLit, colors.farMountain, 0.15);
+    paleColors.snowShaded = mixColors(pineColors.snowShaded, colors.farMountain, 0.15);
     const height = 12 + Math.round(pseudoRandom(x, 9) * 10);
-    drawPineTree(x, HORIZON_Y - 2, height, { leaves: paleGreen, trunk: paleGreen, snow: colors.pineSnow });
+    drawPineTree(x, HORIZON_Y - 2, height, paleColors);
   }
 
   const firstX = Math.floor((fromX - 1) / 4) * 4 + 1;
   for (let x = firstX; x < toX + 4; x += 4) {
     const green = Math.floor(pseudoRandom(x, 6) * colors.pine.length);
     const height = 10 + Math.round(pseudoRandom(x, 5) * 10);
-    drawPineTree(x, HORIZON_Y - 1, height, {
-      leaves: colors.pine[green],
-      leavesLight: colors.pineLight[green],
-      leavesDark: colors.pineDark[green],
-      trunk: colors.pineDark[green],
-      snow: colors.pineSnow,
-    });
+    drawPineTree(x, HORIZON_Y - 1, height, getWinterPineColors(colors, green));
   }
 
-  // The dark row is 3 steps tall, so it covers the trunks and the gaps between them.
-  ctx.fillStyle = colors.pineDark[0];
+  // The dark row is 3 steps tall, so it covers the foot of the pines and the gaps between them.
+  ctx.fillStyle = getWinterPineColors(colors, 0).leavesDark;
   ctx.fillRect(fromX, HORIZON_Y - 4, toX - fromX, 3);
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(fromX, HORIZON_Y - 1, toX - fromX, 1);
 }
 
-// The colors for a big pine with snow, in one of the 3 greens (green is 0, 1 or 2).
-// The pines in the scene and in the joins use it.
+// The colors for a pine with snow, in one of the 3 greens (green is 0, 1 or 2).
+// All winter pines use it: the big ones, the ones in the joins and the far ones.
 function getWinterPineColors(colors, green) {
-  return {
+  const pineColors = {
+    leavesShadow: colors.pineShadow[green],
+    leavesDark: colors.pineDark[green],
     leaves: colors.pine[green],
     leavesLight: colors.pineLight[green],
-    leavesDark: colors.pineDark[green],
     trunk: colors.trunk,
-    snow: colors.pineSnow,
-    snowShade: colors.snowShadow,
+    trunkLight: colors.trunkLight,
+    trunkDark: colors.trunkDark,
+    snowLit: colors.treeSnowLit,
+    snowShaded: colors.treeSnowShaded,
+    snowShadow: colors.treeSnowShadow,
   };
+  // A test: the teal of Alp's picture. Set it to false to see the 3 greens.
+  const useTeal = true;
+  if (useTeal) {
+    pineColors.leavesShadow = colors.pineTeal[0];
+    pineColors.leavesDark = colors.pineTeal[1];
+    pineColors.leaves = colors.pineTeal[2];
+    pineColors.leavesLight = colors.pineTeal[3];
+  }
+  return pineColors;
 }
 
 // Soft blue lines in the snow show where it is deeper.
@@ -216,9 +251,9 @@ function drawChristmasLights(time) {
     }
   });
 
-  // A star on top.
-  ctx.fillStyle = CHRISTMAS_STAR_COLOR;
-  drawPixelPicture(CHRISTMAS_STAR, tree.x - 2, topY - 4);
+  // A star on top. It is 11 fine pixels wide, so its middle column is on the spire at tree.x.
+  // It sits low on the spire, so it touches the top branches.
+  drawColorPicture(CHRISTMAS_STAR, CHRISTMAS_STAR_COLORS, tree.x - 2.5, topY - 2, FINE_PIXEL);
 }
 
 // The frozen lake and the snow field, without the details, for the strip between two seasons
@@ -264,7 +299,10 @@ function drawWinter(colors, time, sky) {
     leaves: colors.christmasTree,
     leavesLight: colors.christmasTreeLight,
     leavesDark: colors.christmasTreeDark,
+    leavesShadow: colors.christmasTreeShadow,
     trunk: colors.trunk,
+    trunkLight: colors.trunkLight,
+    trunkDark: colors.trunkDark,
   };
   drawSwayingPine("christmas-tree", CHRISTMAS_TREE, christmasColors, time);
   drawChristmasLights(time);
