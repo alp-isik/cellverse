@@ -24,7 +24,8 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
 - **Opening the page:** it opens as a file or with Live Server. No `.vscode` folder. The `darkreader-lock` line stops the Dark Reader extension from hiding the scene.
 - **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` (above "Next") and a row at the bottom of its table: a number, the date, a title, and short lines that start with Added, Changed, Fixed, Tried or Learned. Add screenshots when the look changed. Plain words, no story.
 - **Plan:** keep `PLAN.md` a checklist, top to bottom. Tick `[x]` what is done, and add new tasks as `[ ]` in the right phase.
-- **Check with screenshots:** take screenshots before and after each change to the look (all seasons, times of day and joins), and look at them.
+- **Check with screenshots:** take screenshots before and after each change to the look (all seasons, times of day and joins), and compare them with the tool.
+- **Open few pictures:** each picture Claude opens costs Alp's usage. Trust the compare tool's text result first. Open a picture only when the look should change, and then one small crop of the changed part, not the whole set.
 
 ## How the code works
 
@@ -48,5 +49,5 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
   node tools/screenshots/take-screenshots.js after
   node tools/screenshots/compare-screenshots.js before after
   ```
-  The screenshots are in `tools/screenshots/out/` (not in git). Open them to look at the change. When the look should change, check that only the expected screenshots differ.
+  The screenshots are in `tools/screenshots/out/` (not in git). When the look should change, check that only the expected screenshots differ, and open a small crop of the change (see "Open few pictures"). The tool keeps only the 3 newest runs. To try a change again, run `after` again, so `before` stays.
 - Check the scripts: `node --check` on each `.js` file.
