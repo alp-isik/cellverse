@@ -95,6 +95,11 @@ Idea from Alp, 2026-11-18: when the clock is done, run it on many screens, not o
 ## Small items
 
 - [ ] Speed in summer: a frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
+- [x] Pines like Alp's picture (2026-11-19): narrow cone, sloped strokes with light patches and dark tips, a spire, bark lines on the trunk.
+- [ ] Pines: get closer to the picture. It has more light teal, and its strokes are less regular. Compare side by side (`devlog/images/09-pines-compare.png`).
+- [ ] Pines: pick the teal of the picture or the 3 greens (`useTeal` in `getWinterPineColors`). Then remove the other one. All winter pines follow it, also the far ones.
+- [x] Pines: snow back on the big pines, in its own colors (white on the left, light blue on the right, a blue line under it), so it does not blend into the snow on the ground.
+- [x] Far pines in the same style as the big ones: ragged tiers, light on the left, snow caps on the tiers.
 - [ ] A better autumn bench (idea from Alp, 2026-11-18). Now it is 2 rails on 2 legs. Give it a backrest, a seat and legs, in wood with a light top edge. Maybe a few fallen leaves on the seat.
 - [ ] A pixel-style font for the clock.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway or Turkish Airlines in Turkey. Only the colors, in our own drawing, no logo. Park until the look of the scenes is right.

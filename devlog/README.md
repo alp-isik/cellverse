@@ -14,6 +14,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 8 | 2026-11-18 | [One world with a camera](#8-one-world-with-a-camera) |
 | 9 | 2026-11-18 | [One world, polished](#9-one-world-polished) |
 | 10 | 2026-11-18 | [Code tidy-up](#10-code-tidy-up) |
+| 11 | 2026-11-19 | [Pines like a picture](#11-pines-like-a-picture) |
 
 ## 1. First clock
 
@@ -150,6 +151,35 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 - Changed: the rules for the look and the notes on the code moved from the plan to `CLAUDE.md`.
 - Added: a screenshot tool (`tools/screenshots/`). It freezes the time and the random numbers, takes 28 screenshots, and compares 2 runs byte for byte.
 - Checked: 28 screenshots (4 seasons at 4 times of day, the 4 joins by day and night, the demo panel with key presses), before and after. Same pixels.
+
+## 11. Pines like a picture
+
+2026-11-19
+
+![The picture (left) and my pine (right), at the same height](images/09-pines-compare.png)
+![The new pines in the teal of the picture, without snow](images/09-pines-teal.png)
+![The same pines in the 3 greens](images/09-pines-greens.png)
+
+- Changed: the big pines, the pines in the joins and the Christmas tree now look like a pixel-art pine from a picture I found. Each tier has a long stroke to each side that slopes down, with 2 shorter fingers under it. The strokes have patches of light on top, a dark underside and dark tips, and they overlap the tiers below.
+- Changed: the pines are narrower, with a thin spire on top and a wider trunk with a light edge and dark bark lines, in the 3 browns of the picture.
+- Changed: the Christmas lights sit closer to the trunk, because the tree is narrower.
+- Changed: the trunk looked blocky. Now it has a slightly wider foot, a shaded right side and long bark lines that wave gently.
+- Changed: the star on the Christmas tree is drawn in fine pixels, with sharp points, a light side and a shaded side. It sits on the top branches.
+- Tried: rows of needle strokes along each branch. It looked like stripes.
+- Tried: clumps that overlap like roof tiles. Close, but the tiers stuck out like shelves.
+- Tried: the teal of the picture and the 3 greens. Not picked yet.
+
+![The winter scene with snow on the new pines, and the far pines in the same style](images/09-pines-snow.png)
+
+- Added: snow back on the big pines, in lumps on top of the strokes. It has its own colors: white on the lit left side, light blue on the shaded right side, and a blue line under each lump. So it does not blend into the snow on the ground.
+- Changed: the far pines are in the same style as the big ones: ragged tiers, light on the left, dark on the right, and snow caps in place of the white bands. All winter pines now use the same colors.
+- Tried: small snow lumps on the far pines. They looked dotty. Now the snow lies on the top of each tier and runs down its upper edges, so it reads as lines.
+- Tried: the same snow on every far pine. It looked like copies. Now each far pine has its own tier height, width and snow length, and every tier still gets snow.
+- Fixed: on the back far pines, the snow on the edge had the same white as the snowy mountains behind, so the trees looked chewed. Now the snow stays just inside the dark outline, and the tips have no white dot.
+- Changed: the snow on the far pines lies on the outer ends of the branches, like real snow. White along the lower left edge of each tier, and a tiny light blue belt on the right side of most tiers, shaped like "-'": a short dash that tips up at the edge. It hints that the snow goes around the tree (idea from Alp). More than half the tiers also get one small clump of snow inside the tree, in a shape like a tiny Tetris piece (L, J, S, Z, an upside-down T, a short bar): white on the lit half, light blue on the shaded half. Most tiers also get a small light blue "`" on the right side.
+- Fixed: each far pine was split into a light half and a dark half by a straight line down its middle, so the forest looked striped. Now the split slants inside each tier and moves a bit per tier.
+- Fixed: far pines of the same size next to each other had their tiers at the same rows, and the same snow length, so their snow made a grid of slashes. Now each tree's tiers start at its own offset, and each tier's snow has its own length, from a short lump to a long line. Tried: the same snow on both edges, but it looked like a white outline. Tried: only a small lump or a short line on the right, but the right side looked bare. Tried: a belt from the middle that curves up to the edge, but the snow looked wormy.
+- Learned: put the picture and my drawing side by side at the same height. It shows the real differences: the shape, how much light, the slope of the strokes.
 
 ## Next: merge the weather app
 

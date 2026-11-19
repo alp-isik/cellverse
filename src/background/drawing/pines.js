@@ -1,135 +1,317 @@
-// Pine trees: the simple pines, and the marker-style pines that sway in the wind.
+// Pine trees: the small far pines, and the big pines that sway in the wind.
 
-// A pine tree made of 3 layers of branches. colors needs leaves and trunk.
-// colors.leavesLight and colors.leavesDark are optional. They add needle strokes.
-// colors.snow is optional. It puts snow on the top of each layer.
+// The tier heights a small far pine can have, in grid steps.
+const FAR_PINE_TIER_HEIGHTS = [2.5, 3, 3.5];
+
+// A small far pine, in the same style as the big pines: a narrow cone of short tiers. Each tier
+// is wider at its bottom, so the edge is ragged like branch tips. The light comes from the left:
+// the left half is green with a light top on each tier, the right half is dark, and the outer edge
+// is in shadow. colors needs leavesShadow, leavesDark, leaves and leavesLight.
+// colors.snowLit and colors.snowShaded are optional. They put snow on the tiers.
+// pseudoRandom gives each tree its own tier height, tier offset, width and snow, the same in
+// every frame, so the trees next to each other do not look like copies.
 function drawPineTree(centerX, baseY, height, colors) {
-  const trunkHeight = Math.max(2, Math.floor(height / 6));
-  const foliageHeight = height - trunkHeight;
-  const layerCount = 3;
-  const layerHeight = Math.max(1, Math.floor(foliageHeight / layerCount));
-  const maxHalfWidth = Math.floor(height / 3);
-  const snowRows = Math.ceil(layerHeight / 6);
-  const topY = baseY - height;
+  const seed = baseY + height;
+  const tierHeight = FAR_PINE_TIER_HEIGHTS[Math.floor(pseudoRandom(centerX, seed) * FAR_PINE_TIER_HEIGHTS.length)];
+  const tree = {
+    centerX,
+    topY: baseY - height,
+    height,
+    tierHeight,
+    // The tiers start at a different row in each tree, so the tiers of two trees with the same
+    // height and tier height do not line up side by side. It is a whole number of fine pixels.
+    tierOffset: toFinePixel(pseudoRandom(seed, centerX + 3) * tierHeight),
+    maxHalfWidth: height * (0.34 + pseudoRandom(seed, centerX) * 0.12),
+  };
 
-  ctx.fillStyle = colors.trunk;
-  ctx.fillRect(centerX - 1, baseY - trunkHeight, 2, trunkHeight);
-
-  for (let row = 0; row < foliageHeight; row += FINE_PIXEL) {
-    const layer = Math.min(layerCount - 1, Math.floor(row / layerHeight));
-    const rowInLayer = row - layer * layerHeight;
-    // Each layer starts narrow and gets wider. Lower layers are wider.
-    const layerHalfWidth = (maxHalfWidth * (layer + 1)) / layerCount;
-    const halfWidth = toFinePixel(layerHalfWidth * (0.35 + (0.65 * rowInLayer) / layerHeight));
+  for (let row = 0; row < height; row += FINE_PIXEL) {
+    const tier = getFarPineTier(tree, row);
+    const rowInTier = getFarPineRowInTier(tree, row);
+    const halfWidth = getFarPineHalfWidth(tree, row);
     const left = centerX - halfWidth;
     const rowWidth = halfWidth * 2 + FINE_PIXEL;
-    const y = topY + row;
+    const y = tree.topY + row;
 
-    ctx.fillStyle = colors.leaves;
+    ctx.fillStyle = colors.leavesShadow;
     ctx.fillRect(left, y, rowWidth, FINE_PIXEL);
-
-    if (colors.leavesLight) {
-      // Needle strokes hang down and out from the middle of the tree. Light ones on the left,
-      // where the light comes from, and dark ones on the right. At the edge they stick out,
-      // so the outline looks ragged.
-      for (let x = left; x <= centerX + halfWidth; x += FINE_PIXEL * 2) {
-        if (pseudoRandom(x, y) < 0.3) {
-          let side = 1;
-          ctx.fillStyle = colors.leavesDark;
-          if (x < centerX) {
-            side = -1;
-            ctx.fillStyle = colors.leavesLight;
-          }
-          for (let k = 0; k < 4; k++) {
-            ctx.fillRect(x + side * k * FINE_PIXEL, y + k * FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
-          }
-        }
+    if (halfWidth >= FINE_PIXEL) {
+      ctx.fillStyle = colors.leavesDark;
+      ctx.fillRect(left + FINE_PIXEL, y, rowWidth - FINE_PIXEL * 2, FINE_PIXEL);
+      // The lit green part. Its right end is not a straight line down the middle, or the whole
+      // forest gets vertical stripes. It slants inside each tier, like the shade on a cone, and
+      // pseudoRandom moves it a bit for each tier.
+      const tierShift = (pseudoRandom(centerX, tier + seed) - 0.5) * 0.4;
+      const litShare = 0.75 + tierShift + 0.3 * (1 - rowInTier / tree.tierHeight);
+      ctx.fillStyle = colors.leaves;
+      ctx.fillRect(left + FINE_PIXEL, y, Math.max(FINE_PIXEL, toFinePixel(halfWidth * litShare)), FINE_PIXEL);
+      if (rowInTier < 1) {
+        ctx.fillStyle = colors.leavesLight;
+        ctx.fillRect(left + FINE_PIXEL, y, toFinePixel(halfWidth * 0.6), FINE_PIXEL);
       }
     }
 
-    if (colors.snow) {
-      ctx.fillStyle = colors.snow;
-      if (rowInLayer < snowRows) {
-        ctx.fillRect(left, y, rowWidth, FINE_PIXEL);
-      } else if (rowInLayer < layerHeight / 2) {
-        ctx.fillRect(left, y, FINE_PIXEL, FINE_PIXEL);
-        ctx.fillRect(centerX + halfWidth, y, FINE_PIXEL, FINE_PIXEL);
+    if (colors.snowLit) {
+      // Each tier's snow has its own length: some tiers get a long line, some a short lump.
+      // Then the snow lines of trees next to each other do not make a grid of slashes.
+      const tierSnowShare = 0.25 + pseudoRandom(centerX + tier, seed) * 0.65;
+      drawFarPineLeftSnow(tree, y, rowInTier, halfWidth, tierSnowShare, colors);
+    }
+  }
+
+  if (colors.snowShaded) {
+    for (let tier = 0; getFarPineTierTopRow(tree, tier + 1) <= height; tier++) {
+      // pseudoRandom leaves a few tiers without the belt, so the trees do not look stamped.
+      if (pseudoRandom(tier, centerX + seed) < 0.8) {
+        drawFarPineSnowBelt(tree, tier, colors);
+      }
+      // More than half the tiers also get a small clump of snow inside the tree,
+      // in one of the Tetris-like shapes.
+      if (pseudoRandom(centerX + seed, tier) < 0.6) {
+        const place = pseudoRandom(tier + seed, centerX) * 2 - 1;
+        const shape = FAR_PINE_SNOW_SHAPES[Math.floor(pseudoRandom(seed - tier, centerX) * FAR_PINE_SNOW_SHAPES.length)];
+        drawFarPineSnowSprinkle(tree, tier, place, shape, colors);
+      }
+      // Most tiers get a small "`" on the right side.
+      if (pseudoRandom(tier + centerX, seed) < 0.8) {
+        drawFarPineSnowTick(tree, tier, colors);
       }
     }
   }
 }
 
+// The tier of a small far pine that a row is in. Rows are counted from the top of the tree.
+// The top tier is 0. It is shorter than the others when the tree has a tier offset.
+function getFarPineTier(tree, row) {
+  return Math.floor((row + tree.tierOffset) / tree.tierHeight);
+}
+
+// Where a row is inside its tier: 0 at the top of the tier.
+function getFarPineRowInTier(tree, row) {
+  return (row + tree.tierOffset) % tree.tierHeight;
+}
+
+// The first row of a tier. It is less than 0 for the top tier when it is cut short.
+function getFarPineTierTopRow(tree, tier) {
+  return tier * tree.tierHeight - tree.tierOffset;
+}
+
+// The half width of a small far pine at a row, counted from its top, in grid steps.
+// Each tier starts narrow and gets wider toward its bottom.
+function getFarPineHalfWidth(tree, row) {
+  const rowInTier = getFarPineRowInTier(tree, row);
+  const tierShare = 0.55 + (0.45 * rowInTier) / tree.tierHeight;
+  // The + 1 widens the tip a little, so it is not a long, thin stick.
+  return toFinePixel(tree.maxHalfWidth * ((row + 1) / tree.height) * tierShare);
+}
+
+// The snow on the lit left side of one row of a small far pine. Snow piles up on the outer ends
+// of the branches, so white snow lies along the lower, outer part of each tier's sloped edge,
+// and is thickest at the first row, where it starts.
+// The snow stays just inside the dark outline. Then the outline of the tree stays whole, also
+// in front of the snowy mountains, which have about the same white. The tip is too thin for that,
+// so it has no snow. Every tier gets snow on the left, so the trees look even. snowShare is how
+// much of the tier's left edge has snow, from its bottom up.
+function drawFarPineLeftSnow(tree, y, rowInTier, halfWidth, snowShare, colors) {
+  if (halfWidth < FINE_PIXEL * 2) {
+    return;
+  }
+  const snowStart = toFinePixel(tree.tierHeight * (1 - snowShare));
+  if (rowInTier < snowStart) {
+    return;
+  }
+  // The first row of snow is 2 fine pixels wide, like a lump on the branch.
+  let snowWidth = FINE_PIXEL;
+  if (rowInTier === snowStart) {
+    snowWidth = FINE_PIXEL * 2;
+  }
+  ctx.fillStyle = colors.snowLit;
+  ctx.fillRect(tree.centerX - halfWidth + FINE_PIXEL, y, snowWidth, FINE_PIXEL);
+}
+
+// A tiny belt of light blue snow on the shaded right side of one tier, shaped like "-'":
+// a short dash near the bottom of the tier, that tips up by one fine pixel at the right edge.
+// It hints that the snow goes around the tree, so the tree looks round, but it stays small,
+// so the shaded side keeps less snow than the lit side. It stays inside the dark outline.
+function drawFarPineSnowBelt(tree, tier, colors) {
+  const dashRow = getFarPineTierTopRow(tree, tier + 1) - FINE_PIXEL * 2;
+  const dashHalfWidth = getFarPineHalfWidth(tree, dashRow);
+  if (dashHalfWidth < 1.5) {
+    return;
+  }
+  const tipRow = dashRow - FINE_PIXEL;
+  const tipX = tree.centerX + getFarPineHalfWidth(tree, tipRow) - FINE_PIXEL;
+  // The dash ends just left of the tip, and reaches a third of the way to the middle.
+  const dashEndX = Math.min(tipX - FINE_PIXEL, tree.centerX + dashHalfWidth - FINE_PIXEL * 2);
+  const dashLength = Math.max(FINE_PIXEL, toFinePixel(dashHalfWidth / 3));
+
+  ctx.fillStyle = colors.snowShaded;
+  ctx.fillRect(dashEndX - dashLength + FINE_PIXEL, tree.topY + dashRow, dashLength, FINE_PIXEL);
+  ctx.fillRect(tipX, tree.topY + tipRow, FINE_PIXEL, FINE_PIXEL);
+}
+
+// The shapes of the small snow clumps inside the far pines, one fine pixel for each "#".
+// They look like tiny Tetris pieces. Each has a flat bottom, so it sits on a branch like snow.
+const FAR_PINE_SNOW_SHAPES = [
+  ["..#", "##."], // the "-'" of the belt
+  ["#..", "###"], // L
+  ["..#", "###"], // J
+  [".#.", "###"], // upside-down T
+  [".##", "##."], // S
+  ["##.", ".##"], // Z
+  ["##"], // a short bar
+];
+
+// A small clump of snow inside one tier, in one of the FAR_PINE_SNOW_SHAPES. place is where it
+// sits, from -1 (left) to 1 (right), and it stays in the middle part of the tier, away from the
+// edges. On the lit left half it is white, on the shaded right half light blue.
+function drawFarPineSnowSprinkle(tree, tier, place, shape, colors) {
+  const bottomRow = getFarPineTierTopRow(tree, tier + 1) - FINE_PIXEL * 3;
+  const halfWidth = getFarPineHalfWidth(tree, bottomRow);
+  if (halfWidth < 2) {
+    return;
+  }
+  const shapeWidth = shape[0].length * FINE_PIXEL;
+  const x = toFinePixel(tree.centerX + place * halfWidth * 0.5 - shapeWidth / 2);
+  const topY = tree.topY + bottomRow - (shape.length - 1) * FINE_PIXEL;
+  let color = colors.snowShaded;
+  if (x + shapeWidth / 2 < tree.centerX) {
+    color = colors.snowLit;
+  }
+  drawColorPicture(shape, { "#": color }, x, topY, FINE_PIXEL);
+}
+
+// A small "`" of light blue snow on the shaded right side of one tier: 2 fine pixels that slant
+// down to the right. It sits in the upper part of the tier, so it does not touch the belt below.
+function drawFarPineSnowTick(tree, tier, colors) {
+  const row = getFarPineTierTopRow(tree, tier) + toFinePixel(tree.tierHeight * 0.4);
+  const halfWidth = getFarPineHalfWidth(tree, row);
+  if (halfWidth < 1.5) {
+    return;
+  }
+  const x = toFinePixel(tree.centerX + halfWidth * 0.5);
+  ctx.fillStyle = colors.snowShaded;
+  ctx.fillRect(x, tree.topY + row, FINE_PIXEL, FINE_PIXEL);
+  ctx.fillRect(x + FINE_PIXEL, tree.topY + row + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
+}
+
 // The space between two tiers of pine branches, in grid steps. It is a bit more than the needles
 // hang down, so the top of each tier shows, with its snow.
-const PINE_TIER_SPACING = 3;
+const PINE_TIER_SPACING = 4;
 
-// Pine trees in the marker style of the inspiration: a trunk with tiers of drooping branches
-// with short needle strokes. pine is { x, baseY, height }.
-// colors needs trunk, leavesDark, leaves and leavesLight. colors.snow and colors.snowShade are
-// optional: they put lumps of snow on the branches.
+// Big pines in the style of a pixel-art pine from a picture: a trunk with tiers of sprays that
+// slope down. pine is { x, baseY, height }.
+// colors needs leavesShadow, leavesDark, leaves, leavesLight, trunk, trunkLight and trunkDark.
+// colors.snowLit, colors.snowShaded and colors.snowShadow are optional: they put lumps of snow
+// on the sprays.
 
 function getPineTrunkHeight(pine) {
   return Math.max(3, Math.floor(pine.height / 7));
 }
 
 function getPineMaxBranchLength(pine) {
-  return pine.height * 0.44;
+  return pine.height * 0.32;
 }
+
+// The dark core behind the branches is a cone this wide, as a share of the longest branch.
+const PINE_CORE_SHARE = 0.75;
 
 // Plans the tiers of a pine, from the lowest to the highest. Each tier has its height, its branch
 // length, and the area it fills, so it can be cached on its own small canvas.
 function getPineTiers(pine) {
-  const crownBottomY = pine.baseY - getPineTrunkHeight(pine);
+  // The sprays droop below their tier, so the lowest tier starts higher than the top of the trunk.
+  const crownBottomY = toFinePixel(pine.baseY - getPineTrunkHeight(pine) - getPineMaxBranchLength(pine) * 0.25);
   const crownHeight = crownBottomY - (pine.baseY - pine.height);
   const tiers = [];
   for (let y = crownBottomY; y > pine.baseY - pine.height + 1; y -= PINE_TIER_SPACING) {
     const index = tiers.length;
     const heightShare = (crownBottomY - y) / crownHeight;
-    // The tiers come in groups of 3: short, middle, long. The long ones stick out,
-    // so the outline is a stack of layers, not a smooth cone.
-    const layerShare = 0.7 + 0.15 * (index % 3);
-    // pseudoRandom makes each tier a bit longer or shorter, so the outline looks hand-painted.
-    const randomShare = 0.9 + pseudoRandom(pine.x, y) * 0.2;
-    const branchLength = (getPineMaxBranchLength(pine) * (1 - heightShare) + 2) * layerShare * randomShare;
-    // Room for the needles at the tips, the snow on top and the droop below.
+    // pseudoRandom makes each tier a bit longer or shorter, so the outline is ragged,
+    // but it stays close to a cone.
+    const randomShare = 0.85 + pseudoRandom(pine.x, y) * 0.25;
+    // The lowest tiers are a bit shorter, so their drooping tips do not hang below the crown.
+    let bottomShare = 1;
+    if (heightShare < 0.15) {
+      bottomShare = 0.75 + (heightShare / 0.15) * 0.25;
+    }
+    const branchLength = (getPineMaxBranchLength(pine) * (1 - heightShare) + 2) * randomShare * bottomShare;
+    // Room for the tips, the snow on top, and the strokes that droop down over the tiers below.
     const area = {
       x: toFinePixel(pine.x - branchLength - 3),
       y: toFinePixel(y - 3),
       width: Math.ceil(branchLength * 2 + 6),
-      height: Math.ceil(branchLength * 0.5 + 9),
+      height: Math.ceil(branchLength * 0.75 + 10),
     };
     tiers.push({ index, y, heightShare, branchLength, area });
   }
   return tiers;
 }
 
-// The trunk, and a dark core behind the branches, so no sky shows through the middle of the tree.
+// The trunk with bark lines, a dark core behind the branches, so no sky shows through
+// the middle of the tree, and a thin spire on top.
 function drawPineTrunk(pine, colors) {
   const trunkHeight = getPineTrunkHeight(pine);
   const crownBottomY = pine.baseY - trunkHeight;
   const crownHeight = pine.height - trunkHeight;
-  const coreHalfWidth = getPineMaxBranchLength(pine) * 0.5;
+  const topY = pine.baseY - pine.height;
+  const coreHalfWidth = getPineMaxBranchLength(pine) * PINE_CORE_SHARE;
 
-  ctx.fillStyle = colors.trunk;
-  ctx.fillRect(toFinePixel(pine.x - 1.5), crownBottomY - 2, 3, trunkHeight + 2);
+  drawPineTrunkWood(pine, crownBottomY - 2, colors);
 
-  ctx.fillStyle = colors.leavesDark;
+  ctx.fillStyle = colors.leavesShadow;
   for (let row = 0; row < crownHeight; row += FINE_PIXEL) {
     const halfWidth = toFinePixel(coreHalfWidth * (row / crownHeight));
-    ctx.fillRect(pine.x - halfWidth, pine.baseY - pine.height + row, halfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(pine.x - halfWidth, topY + row, halfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
+  }
+
+  // The spire: a thin green line on top, with a light edge on the left.
+  ctx.fillStyle = colors.leaves;
+  ctx.fillRect(pine.x, topY - 1, FINE_PIXEL, 5);
+  ctx.fillStyle = colors.leavesLight;
+  ctx.fillRect(pine.x - FINE_PIXEL, topY + 1, FINE_PIXEL, 2);
+}
+
+// The wood of the trunk, from topY down to the ground. It is a bit wider at the foot.
+// The light comes from the left, so the left edge is light and the right side is in shade.
+// Long bark lines run down it. Each line waves by one fine pixel and has a few short breaks.
+// A slow sine wave sets the waves and breaks, so the lines stay long and smooth, not blocky.
+function drawPineTrunkWood(pine, topY, colors) {
+  const trunkWidth = toFinePixel(Math.max(3, pine.height * 0.08));
+  for (let y = topY; y < pine.baseY; y += FINE_PIXEL) {
+    let flare = 0;
+    if (pine.baseY - y <= 1) {
+      flare = FINE_PIXEL;
+    }
+    const left = toFinePixel(pine.x - trunkWidth / 2) - flare;
+    const width = trunkWidth + flare * 2;
+
+    ctx.fillStyle = colors.trunk;
+    ctx.fillRect(left, y, width, FINE_PIXEL);
+    ctx.fillStyle = colors.trunkLight;
+    ctx.fillRect(left, y, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillStyle = colors.trunkDark;
+    ctx.fillRect(left + width - FINE_PIXEL * 2, y, FINE_PIXEL * 2, FINE_PIXEL);
+
+    let line = 0;
+    for (let lineX = left + 1.5; lineX < left + width - 1.5; lineX += 1.5) {
+      const isBreak = Math.sin(y * 0.35 + line * 4) > 0.85;
+      if (!isBreak) {
+        let wave = 0;
+        if (Math.sin(y * 0.5 + line * 2) > 0.3) {
+          wave = FINE_PIXEL;
+        }
+        ctx.fillRect(lineX + wave, y, FINE_PIXEL, FINE_PIXEL);
+      }
+      line++;
+    }
   }
 }
 
-// One tier: a branch to each side, short branches toward the viewer, and snow on top.
+// One tier: a spray of needles to each side. pseudoRandom moves the right spray
+// a bit lower than the left one, so the two sides do not meet in a V in the middle.
 function drawPineTier(pine, tier, colors) {
-  drawPineBranch(pine.x, tier.y, -1, tier.branchLength, colors);
-  drawPineBranch(pine.x, tier.y, 1, tier.branchLength, colors);
-  drawPineFrontBranches(pine.x, tier.y, tier.branchLength, colors);
-  // The snow goes last, so the front branches of this tier do not cover it.
-  if (colors.snow) {
-    drawBranchSnow(pine.x, tier.y, -1, tier.branchLength, colors);
-    drawBranchSnow(pine.x, tier.y, 1, tier.branchLength, colors);
-  }
+  const rightY = tier.y + toFinePixel(pseudoRandom(tier.y, pine.x) * 2.5);
+  drawPineSpray(pine.x, tier.y, -1, tier, colors);
+  drawPineSpray(pine.x, rightY, 1, tier, colors);
 }
 
 // How far the branch tips of a tier move down in the wind, in grid steps. Less than 0 moves them up.
@@ -185,10 +367,10 @@ function drawBendingTier(tierCanvas, pine, tier, bend) {
 function drawSwayingPine(name, pine, colors, time) {
   const maxBranchLength = getPineMaxBranchLength(pine);
   const trunkArea = {
-    x: toFinePixel(pine.x - maxBranchLength * 0.5 - 1),
-    y: toFinePixel(pine.baseY - pine.height - 1),
-    width: Math.ceil(maxBranchLength + 2),
-    height: Math.ceil(pine.height + 2),
+    x: toFinePixel(pine.x - maxBranchLength * PINE_CORE_SHARE - 1),
+    y: toFinePixel(pine.baseY - pine.height - 2),
+    width: Math.ceil(maxBranchLength * PINE_CORE_SHARE * 2 + 2),
+    height: Math.ceil(pine.height + 3),
   };
   const trunkCanvas = getCachedCanvas(name + "-trunk", colors, () => drawPineTrunk(pine, colors), trunkArea);
   ctx.drawImage(trunkCanvas, trunkArea.x, trunkArea.y, trunkArea.width, trunkArea.height);
@@ -200,90 +382,117 @@ function drawSwayingPine(name, pine, colors, time) {
   });
 }
 
-// The length of one snow lump along a branch, in grid steps.
+// The length of one snow lump along a stroke, in grid steps.
 const SNOW_LUMP_LENGTH = 2.5;
 
-// Returns the y of a pine branch at a distance from the trunk. The branch droops toward its tip.
-function getPineBranchY(trunkY, distance, length) {
-  const share = distance / length;
-  return toFinePixel(trunkY + distance * 0.25 + share * share * length * 0.25);
+// Returns the y of the top of a stroke at place, a share of its length from 0 to 1.
+// The stroke goes down and flattens near the tip, so the tip points out to the side.
+function getPineStrokeTop(startY, slope, length, place) {
+  return toFinePixel(startY + slope * length * (place - 0.3 * place * place * place));
 }
 
-// One pine branch: it goes out from the trunk and droops toward the tip,
-// with needle strokes hanging from it. direction is -1 for left and 1 for right.
-function drawPineBranch(trunkX, trunkY, direction, length, colors) {
-  for (let distance = 0; distance <= length; distance += FINE_PIXEL) {
-    const share = distance / length;
-    const x = toFinePixel(trunkX + direction * distance);
-    // Needles get longer toward the outer end, so each tier ends in a soft fringe.
-    drawNeedleBunch(x, getPineBranchY(trunkY, distance, length), direction, 1.75 + 2.5 * share, colors);
+// One spray of needles: a long main stroke that goes down and out from the trunk, and 2 shorter
+// fingers that hang from its underside. The strokes droop over the tiers below, so the tree looks
+// like overlapping sprays, not rows. The fingers are drawn first, so the main stroke lies on top.
+// Low tiers droop less, so the bottom of the crown stays level above the trunk.
+// pseudoRandom picks the same strokes in every frame. direction is -1 for left and 1 for right.
+function drawPineSpray(trunkX, trunkY, direction, tier, colors) {
+  const length = tier.branchLength;
+  const seed = trunkX + direction * trunkY;
+  const slope = 0.35 + 0.35 * tier.heightShare + pseudoRandom(seed, 1) * 0.2;
+  const thickness = Math.min(3.5, 1.5 + length * 0.12);
+  // The main stroke starts a little past the middle, so no line shows where the two sides meet.
+  const startX = trunkX - direction * FINE_PIXEL * 2;
+
+  for (let finger = 2; finger >= 1; finger--) {
+    const along = length * (0.2 + 0.25 * finger + pseudoRandom(seed, finger + 2) * 0.1);
+    const fingerX = startX + direction * along;
+    const fingerY = trunkY + along * slope * 0.8 + thickness * 0.5;
+    const fingerLength = (length - along) * (0.9 + pseudoRandom(seed, finger + 4) * 0.3) + 1;
+    const fingerLight = getPineStrokeLight(seed, finger, direction, 0.6);
+    drawPineStroke(fingerX, fingerY, direction, fingerLength, slope + 0.1, thickness * 0.75, fingerLight, colors);
+  }
+  const light = getPineStrokeLight(seed, 0, direction, 1);
+  drawPineStroke(startX, trunkY, direction, length + FINE_PIXEL * 2, slope, thickness, light, colors);
+  if (colors.snowLit) {
+    drawPineStrokeSnow(startX, trunkY, direction, length + FINE_PIXEL * 2, slope, colors);
   }
 }
 
-// Snow lies in lumps on a branch, not along all of it. A lump is highest in its middle,
-// and it has a blue shadow under it. The lumps stay off the thin outer tips, so the white snow
-// sits against the dark tree and the outline of the tree stays dark against the snow field.
-function drawBranchSnow(trunkX, trunkY, direction, length, colors) {
-  for (let distance = length * 0.15; distance <= length * 0.75; distance += FINE_PIXEL) {
-    const lump = Math.floor(distance / SNOW_LUMP_LENGTH);
-    // pseudoRandom picks the same lumps in every frame.
-    if (pseudoRandom(lump, trunkY + direction) < 0.3) {
+// Picks the part of a stroke that gets a light top: { start, end }, as shares of its length,
+// or null when the stroke has no light. The light comes from the left, so on the left most strokes
+// get light, on the right fewer. The part near the trunk stays dark, so the middle of the tree
+// is in shadow, and the light makes patches, not long lines. chance is a share of the usual chance.
+function getPineStrokeLight(seed, stroke, direction, chance) {
+  let litChance = 0.95 * chance;
+  if (direction > 0) {
+    litChance = 0.75 * chance;
+  }
+  if (pseudoRandom(seed, stroke + 10) >= litChance) {
+    return null;
+  }
+  const start = 0.12 + pseudoRandom(seed, stroke + 20) * 0.2;
+  return { start, end: start + 0.35 + pseudoRandom(seed, stroke + 30) * 0.3 };
+}
+
+// One stroke of needles: a band that is thick near its start and thins out to a point.
+// Its top is green, with a light patch if light is not null, then dark, with a shadow line below.
+function drawPineStroke(startX, startY, direction, length, slope, thickness, light, colors) {
+  for (let step = 0; step <= length; step += FINE_PIXEL) {
+    const place = step / length;
+    // Full thickness soon after the start, then thinner toward the tip.
+    let growth = 1 - ((place - 0.15) / 0.85) * 0.85;
+    if (place < 0.15) {
+      growth = 0.5 + (place / 0.15) * 0.5;
+    }
+    const height = toFinePixel(Math.max(FINE_PIXEL, thickness * growth));
+    const x = toFinePixel(startX + direction * step);
+    const top = getPineStrokeTop(startY, slope, length, place);
+
+    ctx.fillStyle = colors.leavesShadow;
+    ctx.fillRect(x, top, FINE_PIXEL, height + FINE_PIXEL);
+    // The tip is in shadow, so the outline of the tree is dark, with points that stick out.
+    if (place > 0.8) {
       continue;
     }
-    const placeInLump = distance / SNOW_LUMP_LENGTH - lump;
-    const lumpHeight = toFinePixel(1 + 1.5 * Math.sin(Math.PI * placeInLump));
-    const x = toFinePixel(trunkX + direction * distance);
-    const y = getPineBranchY(trunkY, distance, length);
-    ctx.fillStyle = colors.snow;
-    ctx.fillRect(x, y - lumpHeight, FINE_PIXEL, lumpHeight);
-    ctx.fillStyle = colors.snowShade;
-    ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
-  }
-}
-
-// Short branches in the middle of a tier that point toward the viewer. They hang over the trunk
-// and the tier below, so the tree looks round instead of flat. sideLength is the tier's branch length.
-function drawPineFrontBranches(trunkX, trunkY, sideLength, colors) {
-  const frontLength = sideLength * 0.35;
-  for (let spread = -1; spread <= 1; spread += 0.5) {
-    for (let distance = 0; distance <= frontLength; distance += FINE_PIXEL) {
-      const share = distance / frontLength;
-      const x = toFinePixel(trunkX + spread * distance * 1.2);
-      const y = toFinePixel(trunkY + distance * 0.6);
-      drawNeedleBunch(x, y, Math.sign(spread), 1.5 + share, colors);
+    ctx.fillStyle = colors.leavesDark;
+    ctx.fillRect(x, top, FINE_PIXEL, height);
+    // Some columns stay dark, so the stroke looks like separate needles, not a smooth band.
+    // pseudoRandom picks the same columns in every frame.
+    if (pseudoRandom(x, top) < 0.15) {
+      continue;
+    }
+    ctx.fillStyle = colors.leaves;
+    ctx.fillRect(x, top, FINE_PIXEL, toFinePixel(Math.max(FINE_PIXEL, height * 0.65)));
+    if (light !== null && place >= light.start && place <= light.end) {
+      ctx.fillStyle = colors.leavesLight;
+      ctx.fillRect(x, top, FINE_PIXEL, toFinePixel(Math.max(FINE_PIXEL, height * 0.75)));
     }
   }
 }
 
-// A bunch of needles at one point of a branch: dark at the tips and green near the branch, so each
-// tier has a shaded underside. Some get a light stroke on top. The light comes from the top left,
-// so needles on the left (direction -1) are lighter and needles on the right (direction 1) darker.
-function drawNeedleBunch(x, y, direction, length, colors) {
-  let greenShare = 0.6;
-  let lightShare = 0.35;
-  if (direction < 0) {
-    greenShare = 0.8;
-    lightShare = 0.7;
-  } else if (direction > 0) {
-    greenShare = 0.35;
-    lightShare = 0.08;
+// Snow lies in lumps on top of a stroke, not along all of it. A lump is highest in its middle.
+// The lumps stay off the dark tip, so the outline of the tree stays dark against the snow field.
+// The light comes from the left, so the snow is white on the left and light blue on the right.
+// Both are different from the snow on the ground, and a blue shadow line under each lump keeps it
+// apart from the green. pseudoRandom picks the same lumps in every frame.
+function drawPineStrokeSnow(startX, startY, direction, length, slope, colors) {
+  let snowColor = colors.snowLit;
+  if (direction > 0) {
+    snowColor = colors.snowShaded;
   }
-
-  ctx.fillStyle = colors.leavesDark;
-  drawNeedle(x, y, direction, length, 1);
-  ctx.fillStyle = colors.leaves;
-  drawNeedle(x, y, direction, length * greenShare, FINE_PIXEL);
-  // pseudoRandom picks the same needles for a light stroke in every frame.
-  if (pseudoRandom(x, y) < lightShare) {
-    ctx.fillStyle = colors.leavesLight;
-    drawNeedle(x, y, direction, length * 0.35, FINE_PIXEL);
-  }
-}
-
-// A needle stroke from a point on a branch: down and a little outward.
-// length and width are in grid steps.
-function drawNeedle(x, y, direction, length, width) {
-  for (let step = 0; step < length; step += FINE_PIXEL) {
-    ctx.fillRect(toFinePixel(x + direction * step * 0.4), y + step, width, FINE_PIXEL);
+  for (let step = length * 0.15; step <= length * 0.7; step += FINE_PIXEL) {
+    const lump = Math.floor(step / SNOW_LUMP_LENGTH);
+    if (pseudoRandom(lump, startY + direction) < 0.35) {
+      continue;
+    }
+    const placeInLump = step / SNOW_LUMP_LENGTH - lump;
+    const lumpHeight = toFinePixel(FINE_PIXEL + Math.sin(Math.PI * placeInLump));
+    const x = toFinePixel(startX + direction * step);
+    const top = getPineStrokeTop(startY, slope, length, step / length);
+    ctx.fillStyle = snowColor;
+    ctx.fillRect(x, top + FINE_PIXEL - lumpHeight, FINE_PIXEL, lumpHeight);
+    ctx.fillStyle = colors.snowShadow;
+    ctx.fillRect(x, top + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
   }
 }

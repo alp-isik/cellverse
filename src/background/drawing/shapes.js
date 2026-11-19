@@ -30,6 +30,20 @@ function drawPixelPicture(rows, x, y) {
   });
 }
 
+// Draws a picture in several colors. Each letter in rows is a key of palette, for example
+// { y: "#ffd84a" }. "." is empty. pixelSize is the size of one letter, in grid steps.
+function drawColorPicture(rows, palette, x, y, pixelSize) {
+  rows.forEach((row, rowIndex) => {
+    for (let column = 0; column < row.length; column++) {
+      const color = palette[row[column]];
+      if (color !== undefined) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x + column * pixelSize, y + rowIndex * pixelSize, pixelSize, pixelSize);
+      }
+    }
+  });
+}
+
 // Draws color bands from top to bottom, with a fine checkered row between two bands.
 // fromX and toX limit the bands to a part of the width. They must be whole steps.
 function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
