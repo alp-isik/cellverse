@@ -62,6 +62,13 @@ function getCases() {
   const pickWinterPine = { season: "winter", hour: 12, edit: "", drag: "50,150,50,150" };
   cases.push({ name: "edit-autumn-tree-copy", values: { ...pickYellowTree, click: "edit-duplicate" } });
   cases.push({ name: "edit-winter-pine-copy", values: { ...pickWinterPine, click: "edit-duplicate" } });
+  // Other screens: an upright phone (with the rotate hint), an upright tablet, and a phone on its side
+  // with the demo panel and the edit bar.
+  // Headless Chrome keeps a page at least 512 wide, so the upright phone is 512 x 1108:
+  // the shape of a 390 x 844 phone.
+  cases.push({ name: "phone-upright", size: "512,1108", values: { season: "autumn", hour: 12 } });
+  cases.push({ name: "tablet-upright", size: "820,1180", values: { season: "winter", hour: 12, demo: "" } });
+  cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, demo: "", edit: "" } });
   return cases;
 }
 
@@ -123,9 +130,14 @@ function runChrome(chromeArgs) {
 // Takes one screenshot. Returns the script error on that page, or null when there is none.
 function takeScreenshot(testPageUrl, testCase, screenshotDir, profileDir) {
   const pageUrl = testPageUrl + "?" + new URLSearchParams(testCase.values).toString();
+  // A case can have its own screen size, like a phone: "390,844". The others are 1280 x 720.
+  let windowSize = "1280,720";
+  if (testCase.size !== undefined) {
+    windowSize = testCase.size;
+  }
   const chromeArgs = [
     "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-    "--user-data-dir=" + profileDir, "--window-size=1280,720", "--virtual-time-budget=2000",
+    "--user-data-dir=" + profileDir, "--window-size=" + windowSize, "--virtual-time-budget=2000",
   ];
   runChrome([...chromeArgs, "--screenshot=" + path.join(screenshotDir, testCase.name + ".png"), pageUrl]);
 

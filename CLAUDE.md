@@ -18,6 +18,7 @@ A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real s
 - **Demo panel:** one Now button, between the seasons and the times of day, goes back to the real date, time and season. There is no other Real or Now button for the season or the time. The day and the tour have separate rows. Day: Pause, Real, 1 min/s, 10 min/s, 1 h/s. Tour: Off, Pause, Slow, Fast. No 2x, 5x or 10x buttons.
 - **Season buttons pick a date:** a season button moves the date to a day in that season.
 - **Winter pines:** all winter pines (far, big front ones and the ones in joins) use the same 3 greens, one per tree, like the colors of the autumn forest, with needle strokes and snow.
+- **Screens:** a screen held upright shows the middle of the scene, with a small rotate hint that can be closed. No forced rotation.
 - **Opening the page:** it opens as a file or with Live Server. No `.vscode` folder. The `darkreader-lock` line stops the Dark Reader extension from hiding the scene.
 - **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` (above "Next") and a row at the bottom of its table: a number, the date, a title, and short lines that start with Added, Changed, Fixed, Tried or Learned. Add screenshots when the look changed. Plain words, no story.
 - **Plan:** keep `PLAN.md` a checklist, top to bottom. Tick `[x]` what is done, and add new tasks as `[ ]` in the right phase.

@@ -59,6 +59,9 @@ body {
     transform: translateX(-50%);
     z-index: 2;
     display: flex;
+    /* On a small screen the buttons go on to a second row. */
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 0.5rem;
     max-width: calc(100% - 2rem);
@@ -201,4 +204,37 @@ body {
     bottom: 1rem;
     z-index: 2;
     background: rgba(0, 0, 0, 0.65);
+}
+
+/* The rotate hint shows only on a screen held upright, until it is closed (see rotate-hint.js). */
+#rotate-hint {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    background: rgba(0, 0, 0, 0.65);
+    color: white;
+    font-family: monospace;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+@media (orientation: portrait) {
+    #rotate-hint:not(.closed) {
+        display: flex;
+    }
+}
+
+#rotate-hint button {
+    padding: 0 0.4rem;
+    border: 2px solid white;
+    background: transparent;
+    color: white;
+    font-family: monospace;
+    cursor: pointer;
 }

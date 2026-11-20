@@ -37,9 +37,15 @@
     <script src="src/background/edit.js" defer></script>
     <script src="src/background/main.js" defer></script>
     <script src="src/demo.js" defer></script>
+    <script src="src/rotate-hint.js" defer></script>
 </head>
 <body>
     <canvas id="background"></canvas>
+    <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
+    <div id="rotate-hint">
+        <span>Rotate for the full view</span>
+        <button id="rotate-hint-close" aria-label="Close the hint">x</button>
+    </div>
 
     <div id="clock-container">
         <div id="clock">00:00:00</div>
