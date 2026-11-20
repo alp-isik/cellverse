@@ -14,8 +14,8 @@ const tourButtons = document.querySelectorAll("[data-tour]");
 const nowButton = document.getElementById("demo-now");
 const hourSlider = document.getElementById("demo-hour");
 
-// The number keys pick a season. "" means the real season.
-const SEASON_KEYS = { 0: "", 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
+// The number keys 1 to 4 pick a season. Key 0 is the Now button.
+const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
 
 // The speed to go back to after a pause.
 let speedBeforePause = 1;
@@ -79,11 +79,28 @@ function togglePause() {
   }
 }
 
-// Goes back to the real time at normal speed.
-function goToRealTime() {
+// The Now button: goes back to the real date, time and season, at normal speed, with the tour off.
+function goToNow() {
+  setTestValue("season", null);
+  setTestValue("tour", null);
   resetPageTime();
   speedBeforePause = 1;
   showActiveButtons();
+}
+
+// True when the page shows now: the real time at normal speed, the real season and no tour.
+function isShowingNow() {
+  if (getTestSeason() !== null || isTourMode()) {
+    return false;
+  }
+  if (getPageSpeed() !== 1) {
+    return false;
+  }
+  // The page time can be off by a few milliseconds after a change, so allow 1 second.
+  if (Math.abs(getPageTime().getTime() - Date.now()) > 1000) {
+    return false;
+  }
+  return true;
 }
 
 // Moves the page date to the 15th of the middle month of a season (see MIDDLE_MONTH_OF_SEASON
@@ -94,17 +111,11 @@ function jumpToSeasonDate(season) {
   setPageTime(getDateAtHour(seasonDay, getCurrentHour(now)));
 }
 
-// season "" means real: the real season and the real time. Picking a season ends the tour,
-// and moves the date to a day in that season.
+// Picking a season ends the tour, and moves the date to a day in that season.
 function setSeason(season) {
   setTestValue("tour", null);
-  if (season === "") {
-    setTestValue("season", null);
-    goToRealTime();
-  } else {
-    setTestValue("season", season);
-    jumpToSeasonDate(season);
-  }
+  setTestValue("season", season);
+  jumpToSeasonDate(season);
   showActiveButtons();
 }
 
@@ -135,11 +146,9 @@ function toggleTour() {
 }
 
 function showActiveButtons() {
-  let activeSeason = getTestSeason();
-  if (activeSeason === null) {
-    activeSeason = "";
-  }
   // During the tour, no season button is lit, because the camera shows all of them.
+  // With the real season, none is lit either. The Now button shows that (see updatePanel).
+  const activeSeason = getTestSeason();
   seasonButtons.forEach((button) => {
     button.classList.toggle("active", !isTourMode() && button.dataset.season === activeSeason);
   });
@@ -182,6 +191,8 @@ function updatePanel() {
   jumpButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.jump === timeOfDay);
   });
+  // The page time moves away from now on its own, for example after a pause, so this check runs here.
+  nowButton.classList.toggle("active", isShowingNow());
 
   if (!isDraggingSlider) {
     hourSlider.value = hour;
@@ -207,6 +218,8 @@ function handleKey(event) {
     setPanelVisible(demoPanel.hidden);
   } else if (event.key === "t" || event.key === "T") {
     toggleTour();
+  } else if (event.key === "0") {
+    goToNow();
   } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
     setSeason(SEASON_KEYS[event.key]);
   }
@@ -233,7 +246,7 @@ function startDemoMode() {
     button.addEventListener("click", () => setSpeed(Number(button.dataset.speed)));
   });
 
-  nowButton.addEventListener("click", goToRealTime);
+  nowButton.addEventListener("click", goToNow);
 
   hourSlider.addEventListener("pointerdown", () => {
     isDraggingSlider = true;

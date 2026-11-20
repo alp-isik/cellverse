@@ -15,7 +15,7 @@ A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real s
 - **Trees in joins:** no tree covers another one. Each tree stands on the ground of its own season.
 - **Reflection only on water:** the sun's and moon's reflection shows only on water, never on land, also in the joins. Ice has no reflection.
 - **Nothing vanishes in view:** a season stays drawn until its edge trees are off the screen.
-- **Demo panel:** the day and the tour have separate rows. Day: Pause, Real, 1 min/s, 10 min/s, 1 h/s. Tour: Off, Pause, Slow, Fast. No 2x, 5x or 10x buttons.
+- **Demo panel:** one Now button, between the seasons and the times of day, goes back to the real date, time and season. There is no other Real or Now button for the season or the time. The day and the tour have separate rows. Day: Pause, Real, 1 min/s, 10 min/s, 1 h/s. Tour: Off, Pause, Slow, Fast. No 2x, 5x or 10x buttons.
 - **Season buttons pick a date:** a season button moves the date to a day in that season.
 - **Winter pines:** all winter pines (far, big front ones and the ones in joins) use the same 3 greens, one per tree, like the colors of the autumn forest, with needle strokes and snow.
 - **Opening the page:** it opens as a file or with Live Server. No `.vscode` folder. The `darkreader-lock` line stops the Dark Reader extension from hiding the scene.
