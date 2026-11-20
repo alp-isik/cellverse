@@ -182,6 +182,21 @@ function makeStrokeTree(x, baseY, height) {
   return { x, baseY, forkY, trunkWidth, forkWidth, clumps, limbs };
 }
 
+// The box around a tree from makeStrokeTree: its leaf clumps and its trunk.
+function getStrokeTreeBox(tree) {
+  let left = tree.x - tree.trunkWidth / 2;
+  let right = tree.x + tree.trunkWidth / 2;
+  let top = tree.forkY;
+  tree.clumps.forEach((clump) => {
+    clump.layers.forEach((layer) => {
+      left = Math.min(left, layer.x - layer.radius);
+      right = Math.max(right, layer.x + layer.radius);
+      top = Math.min(top, layer.y - layer.radius);
+    });
+  });
+  return { left, top, width: right - left, height: tree.baseY - top };
+}
+
 function drawLeafDabs(dabs) {
   dabs.forEach((dab) => {
     dab.cells.forEach(([column, row]) => {
