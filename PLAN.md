@@ -6,7 +6,7 @@ Last update: 2026-11-20.
 
 ## Now
 
-- Next: phase 4 (each part as a model, then an edit mode).
+- Next: fit every screen size (the first item of phase 9). Then every single part as a model (phase 4).
 - `main` holds the working version. Start a short branch for each feature.
 
 ## Roadmap: one connected world
@@ -47,8 +47,15 @@ The four seasons are one world, in this order: summer, autumn, winter, spring, a
 Now each season draws its parts (trees, bench, cabin) inside its own draw function, at fixed places. A model is one part as its own object: what it is, where it stands and how big it is. The edit mode needs that.
 
 - [x] A model helper (`drawing/models.js`): a name, a box, a draw function and an offset. Autumn's bench and 4 trees are models now. Same pixels before and after.
-- [ ] Turn the parts of spring, summer and winter into models too.
-- [ ] Click a part to select it, and drag it to a new place. Also good for debugging: it shows where each part is and what its box is.
+- [x] Edit mode (`edit.js`): the Edit button, key E or `?edit`. It shows each model's box, and you can drag a model while the camera stands on a season. The screenshot tool can drag too (`?drag=`).
+- [x] Edit bar at the top: the name and the place of the picked model, Export (the edits as JSON) and Reset (all back to the first place, no copies).
+- [x] Duplicate adds a copy of the picked model, and Delete removes a copy. A copy draws the same picture as the model it copies.
+- [x] The browser saves the edits (localStorage): the moved places and the copies. The screenshot tool clears them first. The tool can also click buttons (`?click=`), and the Reset shot must match the untouched shot.
+- [x] Every single part is a model, also in the background: each far tree, each far pine, the cabin, its path, the island, the lighthouse and the palm. The mountains stay fixed, because they run on into the joins. Same pixels before and after, in all 4 seasons.
+- [x] Edit mode shows only 2 boxes: the part under the mouse and the picked part. All boxes at once were too many.
+- [x] The mountains are about 25% taller.
+- [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
+- [x] Mountain snow catches the moonlight: the tint darkens the snow colors only 70% as much (`MOONLIT_COLOR_NAMES` in `colors.js`), so the shaded snow at night is not as dark as the rock.
 - [ ] A paint tool: draw on the scene one grid step at a time, so the drawing is pixel art too.
 - [ ] People: a few models that walk in the scene. Start with 3 kids and 3 adults. Later, people that fit the searched city (phase 6), for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
 
@@ -93,7 +100,7 @@ One web app works on all screens, so the shared base comes first.
 - Shared base:
   - [ ] Put it online on GitHub Pages, so each device can open it by a web address.
   - [ ] A web app manifest (a small file with the app's name, icon and full-screen mode) and the Apple meta tags, so a browser can install the clock as an app.
-  - [ ] Fit any screen shape: wide, tall, square and very small. The scene is wide (320 x 180), and `object-fit: cover` cuts off most of it on a tall screen. Pick one: crop around the middle, or show more sky above and ground below. The clock text must fit too.
+  - [ ] Fit any screen shape: phone, tablet, small screen and 4K. The scene is wide (320 x 180), and `object-fit: cover` cuts off most of it on a tall screen. Chosen (2026-11-20): a mix. Cut a little off the sides, then add more sky above and more ground below. The clock text and the panels must fit too. Do this before the rest of phase 4.
   - [ ] Keep the screen on with the Screen Wake Lock API.
   - [ ] Check the speed and the battery use on slow devices (see the summer speed item below).
 - [ ] iPad: "Add to Home Screen" in Safari opens it full screen. iPadOS cannot use a web page as the wallpaper or as a widget.
@@ -108,7 +115,7 @@ One web app works on all screens, so the shared base comes first.
 - [ ] Pines: get closer to the reference picture. It has more light teal, and its strokes are less regular. Compare side by side (`devlog/images/09-pines-compare.png`).
 - [ ] Pines: pick the teal of the picture or the 3 greens (`useTeal` in `getWinterPineColors`). Then remove the other one.
 - [ ] A better autumn bench. Now it is 2 rails on 2 legs. Give it a backrest, a seat and legs, in wood with a light top edge. Maybe a few fallen leaves on the seat.
-- [ ] The screenshot tool is flaky: some join shots (seen: `join-autumn-winter-day`, `join-autumn-winter-night`, `join-spring-summer-night`) can differ between 2 runs of the same code. Find out why. Until then, take a second `before` run when a join shot differs.
+- [ ] The screenshot tool is flaky (maybe the first frame comes late, like it did for the drag test): some join shots (seen: `join-autumn-winter-day`, `join-autumn-winter-night`, `join-spring-summer-night`) can differ between 2 runs of the same code. Find out why. Until then, take a second `before` run when a join shot differs.
 - [ ] A pixel-style font for the clock.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 

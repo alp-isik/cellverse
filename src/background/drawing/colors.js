@@ -13,16 +13,25 @@ function mixColors(color, otherColor, amount) {
   return mixed;
 }
 
+// The snow on the mountains catches the moonlight, so the tint darkens these colors less than the rest.
+// Without it, the shaded snow at night was almost as dark as the rock.
+const MOONLIT_COLOR_NAMES = ["mountainSnow", "farMountainSnow", "mountainSnowShade"];
+const MOONLIT_TINT_SHARE = 0.7;
+
 // Returns a copy of a color set, with every color mixed toward the tint color.
 // This makes the ground dark at night and warm at dusk.
 function tintColors(colors, tintColor, amount) {
   const tinted = {};
   for (const name of Object.keys(colors)) {
     const value = colors[name];
+    let colorAmount = amount;
+    if (MOONLIT_COLOR_NAMES.includes(name)) {
+      colorAmount = amount * MOONLIT_TINT_SHARE;
+    }
     if (Array.isArray(value)) {
-      tinted[name] = value.map((color) => mixColors(color, tintColor, amount));
+      tinted[name] = value.map((color) => mixColors(color, tintColor, colorAmount));
     } else {
-      tinted[name] = mixColors(value, tintColor, amount);
+      tinted[name] = mixColors(value, tintColor, colorAmount);
     }
   }
   return tinted;

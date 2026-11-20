@@ -44,6 +44,9 @@ function putWorldOnScreen(now, time, sky) {
     lightPosition: sky.lightPosition,
     round: layerRound,
   });
+  if (isEditMode()) {
+    drawEditBoxes();
+  }
 }
 
 // Draws the sky and the scenes on their layers again, and puts them on the screen.

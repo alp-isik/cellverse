@@ -4,16 +4,39 @@
 // that far past fromX and toX, so a top can reach 2 * SHORE_TREE_MAX_RADIUS past them.
 const SHORE_TREE_MAX_RADIUS = 4;
 const SHORE_OVERHANG = 2 * SHORE_TREE_MAX_RADIUS;
+// The ground line under the far forest.
+const SHORE_GROUND_Y = HORIZON_Y - 1;
 
 // A forest on the far shore of a lake, along the horizon. Far trees are small. A slim shore of
 // 2 rows under them fills the gaps between the round tops, like the beach of the island in summer,
 // but in shoreColor. The rows reach SHORE_OVERHANG past fromX and toX, so no tree top hangs over
 // the water where the forest ends. The bottom row is at HORIZON_Y - 1, like the island's sand.
 function drawShoreForest(colorSets, shoreColor, fromX = 0, toX = WIDTH) {
-  const groundY = HORIZON_Y - 1;
-  drawTreeline(() => groundY, 2, SHORE_TREE_MAX_RADIUS, colorSets, fromX, toX);
+  drawTreeline(() => SHORE_GROUND_Y, 2, SHORE_TREE_MAX_RADIUS, colorSets, fromX, toX);
+  drawShoreLine(shoreColor, fromX, toX);
+}
+
+// The slim shore under the far forest (see drawShoreForest).
+function drawShoreLine(shoreColor, fromX = 0, toX = WIDTH) {
   ctx.fillStyle = shoreColor;
-  ctx.fillRect(fromX - SHORE_OVERHANG, groundY - 1, toX - fromX + 2 * SHORE_OVERHANG, 2);
+  ctx.fillRect(fromX - SHORE_OVERHANG, SHORE_GROUND_Y - 1, toX - fromX + 2 * SHORE_OVERHANG, 2);
+}
+
+// The far forest of a season's own scene as models, one for each tree top, on the far layer.
+// The joins draw their own far forest with drawShoreForest. After the models, draw drawShoreLine.
+// getColorSets(colors) gives the color sets from the season's colors. colorSetCount is how many.
+function makeShoreForestModels(getColorSets, colorSetCount) {
+  const spots = getTreelineSpots(() => SHORE_GROUND_Y, 2, SHORE_TREE_MAX_RADIUS, colorSetCount, 0, WIDTH);
+  return spots.map((spot, i) => {
+    const box = {
+      left: spot.x - spot.radius,
+      top: spot.groundY - 2 * spot.radius,
+      width: 2 * spot.radius,
+      height: 2 * spot.radius,
+    };
+    const drawTop = (colors) => drawBush(spot.x, spot.groundY, spot.radius, getColorSets(colors)[spot.colorIndex]);
+    return makeModel(`far tree ${i + 1}`, box, drawTop, "far");
+  });
 }
 
 // A small round bush, like the trees but simpler: a dark ball, a lighter ball moved to the
@@ -43,16 +66,27 @@ function drawBush(centerX, groundY, radius, bushColors) {
 // The bottoms of the tops leave gaps, so draw the ground over them after this.
 // fromX and toX limit the row to a part of the width.
 function drawTreeline(getGroundY, minRadius, maxRadius, colorSets, fromX = 0, toX = WIDTH) {
+  const spots = getTreelineSpots(getGroundY, minRadius, maxRadius, colorSets.length, fromX, toX);
+  spots.forEach((spot) => {
+    drawBush(spot.x, spot.groundY, spot.radius, colorSets[spot.colorIndex]);
+  });
+}
+
+// Where the tops of a tree line go: { x, groundY, radius, colorIndex } for each top, left to right.
+// colorIndex picks one of colorSetCount color sets.
+function getTreelineSpots(getGroundY, minRadius, maxRadius, colorSetCount, fromX, toX) {
+  const spots = [];
   let x = fromX - maxRadius;
   let index = 0;
   while (x < toX + maxRadius) {
     // pseudoRandom keeps the size and color of each top the same in every frame.
     const radius = Math.round(minRadius + pseudoRandom(index, 7) * (maxRadius - minRadius));
-    const bushColors = colorSets[Math.floor(pseudoRandom(index, 3) * colorSets.length)];
-    drawBush(x, getGroundY(x), radius, bushColors);
+    const colorIndex = Math.floor(pseudoRandom(index, 3) * colorSetCount);
+    spots.push({ x, groundY: getGroundY(x), radius, colorIndex });
     x += Math.round(radius * 1.2);
     index++;
   }
+  return spots;
 }
 
 // Stroke trees, inspired by tree drawings on Instagram.

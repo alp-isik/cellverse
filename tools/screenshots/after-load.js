@@ -2,6 +2,8 @@
 // ?cam= puts the camera at a position, for example 0.5 for the join between summer and autumn.
 // Use it with ?tour=paused, so the camera stays there.
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
+// ?drag= drags from one grid point to another in edit mode, for example ?drag=160,160,120,150.
+// ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -13,4 +15,34 @@ if (screenshotParams.has("keys")) {
   screenshotParams.get("keys").split(",").forEach((key) => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: key }));
   });
+}
+
+// Turns a grid point into a point on the page, the other way around from getGridPoint in edit.js.
+function getPagePoint(gridX, gridY) {
+  const rect = canvas.getBoundingClientRect();
+  const stepSize = Math.max(rect.width / WIDTH, rect.height / HEIGHT);
+  const hiddenLeft = (WIDTH * stepSize - rect.width) / 2;
+  const hiddenTop = (HEIGHT * stepSize - rect.height) / 2;
+  return {
+    clientX: rect.left + gridX * stepSize - hiddenLeft,
+    clientY: rect.top + gridY * stepSize - hiddenTop,
+    bubbles: true,
+  };
+}
+
+// The camera finds its place in a frame, and the first frame may not have come yet, so drawFrame
+// draws one first. The time is frozen, so the frame loop does not draw again on its own.
+// The second drawFrame draws the moved model.
+if (screenshotParams.has("drag")) {
+  const [fromX, fromY, toX, toY] = screenshotParams.get("drag").split(",").map(Number);
+  setTimeout(() => {
+    drawFrame();
+    document.body.dispatchEvent(new PointerEvent("pointerdown", getPagePoint(fromX, fromY)));
+    document.body.dispatchEvent(new PointerEvent("pointermove", getPagePoint(toX, toY)));
+    document.body.dispatchEvent(new PointerEvent("pointerup", getPagePoint(toX, toY)));
+    if (screenshotParams.has("click")) {
+      screenshotParams.get("click").split(",").forEach((id) => document.getElementById(id).click());
+    }
+    drawFrame();
+  }, 500);
 }

@@ -2,6 +2,7 @@
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const AUTUMN_COLORS = {
+  ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#9fb0dc",
   farMountainSnow: "#e8ecf4",
   mountain: "#7189c8",
@@ -25,13 +26,14 @@ const AUTUMN_COLORS = {
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const LAKE_BOTTOM_Y = 140;
 
-// The parts of the autumn scene that stand on the hill, in the order they are drawn (see models.js).
+// The parts of the autumn scene, in the order they are drawn (see models.js).
 const AUTUMN_MODELS = [
+  ...makeShoreForestModels(getAutumnForestColors, 3),
   makeModel("bench", { left: 148, top: 156, width: 28, height: 14 }, drawBench),
-  makeAutumnTreeModel(20, 182, 92, "orangeLeaves"),
-  makeAutumnTreeModel(62, 168, 56, "yellowLeaves"),
-  makeAutumnTreeModel(262, 170, 60, "redLeaves"),
-  makeAutumnTreeModel(300, 182, 96, "orangeLeaves"),
+  makeAutumnTreeModel("orange tree 1", 20, 182, 92, "orangeLeaves"),
+  makeAutumnTreeModel("yellow tree", 62, 168, 56, "yellowLeaves"),
+  makeAutumnTreeModel("red tree", 262, 170, 60, "redLeaves"),
+  makeAutumnTreeModel("orange tree 2", 300, 182, 96, "orangeLeaves"),
 ];
 
 const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4);
@@ -39,11 +41,15 @@ const fallenLeaves = makeRandomPoints(70, LAKE_BOTTOM_Y + 8, HEIGHT);
 const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, LAKE_BOTTOM_Y + 6, HEIGHT);
 const fallingLeaves = makeRandomPoints(30, 0, HEIGHT);
 
-// The forest on the far side of the lake: round tree tops in orange, red and yellow.
+// The colors of the forest on the far side of the lake: round tree tops in orange, red and yellow.
 // Far trees look paler, so they use the lighter 3 of the 4 leaf shades.
-function drawAutumnForest(colors, fromX = 0, toX = WIDTH) {
-  const farColors = [colors.orangeLeaves, colors.redLeaves, colors.yellowLeaves].map((leaves) => leaves.slice(1));
-  drawShoreForest(farColors, colors.redLeaves[1], fromX, toX);
+function getAutumnForestColors(colors) {
+  return [colors.orangeLeaves, colors.redLeaves, colors.yellowLeaves].map((leaves) => leaves.slice(1));
+}
+
+// The far forest for a join. The scene itself draws it as models.
+function drawAutumnForest(colors, fromX, toX) {
+  drawShoreForest(getAutumnForestColors(colors), colors.redLeaves[1], fromX, toX);
 }
 
 // The hill we look out from. Its top edge goes gently up and down.
@@ -85,10 +91,11 @@ function drawBench(colors) {
   drawGrassTuft(173, 170, 8, colors.grassTuft);
 }
 
-// A birch with a grass tuft at its foot. leafColors names the leaf colors in AUTUMN_COLORS.
-function makeAutumnTreeModel(x, baseY, height, leafColors) {
+// A birch with a grass tuft at its foot. name must be different for each model in the season.
+// leafColors names the leaf colors in AUTUMN_COLORS.
+function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
   const tree = makeStrokeTree(x, baseY, height);
-  return makeModel(leafColors + " tree", getStrokeTreeBox(tree), (colors) => {
+  return makeModel(name, getStrokeTreeBox(tree), (colors) => {
     drawStrokeTree(tree, getStrokeTreeColors(colors, colors[leafColors]));
     // Some trees stand below the bottom edge, so keep the grass on screen.
     drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
@@ -105,18 +112,19 @@ function drawAutumnBase(colors, time, fromX, toX, getGroundTopY) {
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains rise from the sea, in the join next to summer.
 function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, fromX, toX, getHeightShare);
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
   drawAutumnForest(colors, fromX, toX);
 }
 
 // Everything in the autumn scene that does not move.
 function drawAutumnLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null);
-  drawAutumnForest(colors);
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawModels(AUTUMN_MODELS, colors, "far");
+  drawShoreLine(colors.redLeaves[1]);
   drawAutumnHill(colors);
-  drawModels(AUTUMN_MODELS, colors);
+  drawModels(AUTUMN_MODELS, colors, "front");
 }
 
 function drawAutumn(colors, time, sky) {

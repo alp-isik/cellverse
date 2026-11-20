@@ -1,20 +1,65 @@
 // A model is one part of a scene, like a tree or a bench, as its own object.
-// It knows its name, its box (the area it covers, for clicks later) and how to draw itself.
+// It knows its name, its box (the area it covers, for clicks) and how to draw itself.
 // offsetX and offsetY move it away from the place where its draw function puts it.
 
+// A season draws its models in layers, with other parts between them: first the far layer
+// (like the far forest), then the land, then the front layer (like the big trees).
+const MODEL_LAYERS = ["far", "front"];
+
+// name: different for each model in a season, because the edit mode saves the moved places by name.
 // box: { left, top, width, height } in grid steps.
 // draw: a function (colors) that draws the part at its own place.
-function makeModel(name, box, draw) {
-  return { name, box, draw, offsetX: 0, offsetY: 0 };
+// layer: "far" or "front" (see MODEL_LAYERS).
+// drawEachFrame: for the parts of the model that move, like a swaying pine or chimney smoke.
+// A function (colors, time, sky), or null. The season calls drawModelsEachFrame after its cached land.
+function makeModel(name, box, draw, layer = "front", drawEachFrame = null) {
+  return { name, box, draw, layer, drawEachFrame, offsetX: 0, offsetY: 0 };
 }
 
-function drawModel(model, colors) {
-  ctx.save();
-  ctx.translate(model.offsetX, model.offsetY);
-  model.draw(colors);
-  ctx.restore();
+// Draws the models of one layer, in list order. A season does this in its cached land.
+function drawModels(models, colors, layer) {
+  models.forEach((model) => {
+    if (model.layer === layer) {
+      ctx.save();
+      ctx.translate(model.offsetX, model.offsetY);
+      model.draw(colors);
+      ctx.restore();
+    }
+  });
 }
 
-function drawModels(models, colors) {
-  models.forEach((model) => drawModel(model, colors));
+// Draws the moving parts of the models of one layer that have them, in list order.
+// A season does this in every frame.
+function drawModelsEachFrame(models, colors, time, sky, layer) {
+  models.forEach((model) => {
+    if (model.layer === layer && model.drawEachFrame !== null) {
+      ctx.save();
+      ctx.translate(model.offsetX, model.offsetY);
+      model.drawEachFrame(colors, time, sky);
+      ctx.restore();
+    }
+  });
+}
+
+// A draw function for a model that has only moving parts, so nothing goes in the cached land.
+function drawNothing() {}
+
+// The box of a model where it stands now, with its offset.
+function getModelBox(model) {
+  return {
+    left: model.box.left + model.offsetX,
+    top: model.box.top + model.offsetY,
+    width: model.box.width,
+    height: model.box.height,
+  };
+}
+
+function isPointInBox(point, box) {
+  if (point.x < box.left || point.x > box.left + box.width) {
+    return false;
+  }
+  if (point.y < box.top || point.y > box.top + box.height) {
+    return false;
+  }
+  return true;
 }

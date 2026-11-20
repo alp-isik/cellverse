@@ -30,20 +30,20 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
 ## How the code works
 
 - All code is in `src/`. The page loads it with script tags in `index.html`, in a fixed order: a file can only use, while it loads, what the files above it made.
-- `test-values.js` reads and changes the test values in the address (`?season=`, `?hour=`, `?demo`, `?tour=`). It loads first.
+- `test-values.js` reads and changes the test values in the address (`?season=`, `?hour=`, `?demo`, `?tour=`, `?edit`). It loads first.
 - `time.js` holds the page time. The clock, the background and the demo all read it.
 - `background/season.js` holds the table of the 4 seasons (`SCENES`) and picks the season to show. `background/main.js` runs the frame loop.
 - The scene uses a 320 x 180 grid. The canvas has 2 canvas pixels per grid step (`PIXELS_PER_STEP` in `background/drawing/canvas.js`). `FINE_PIXEL` is half a step, for fine detail. Use multiples of `FINE_PIXEL` for sizes, never `0.5` or `1.5`, so the pixels stay sharp.
 - Each season defines its colors once, for daytime. `tintColors` mixes them toward the sky's tint for dawn, dusk and night. Lights (Christmas lights, the cabin window) are not in the color set, so they stay bright.
 - The shared drawing tools are in `background/drawing/`, one file per topic. `canvas.js` loads first, because the others use its grid and `ctx`. Winter's files are in `background/seasons/winter/`: the scene, the cottage (`cabin.js`) and its path (`cabin-path.js`).
 - `drawCached` in `drawing/canvas.js` draws the parts of a scene that do not move (mountains, forests, fields, trees) once on a hidden canvas, and copies it in each frame. It draws them again only when their colors change. Each season puts its still parts in one `draw...Land` function. Parts that move (lake, smoke, lights, falling things) are drawn in every frame.
-- A model (`drawing/models.js`) is one part of a scene, like a tree or a bench: a name, a box for clicks, a draw function, and an offset that moves it. A season keeps its models in a list (like `AUTUMN_MODELS`) and draws them with `drawModels`, in list order. Only autumn uses models so far.
+- A model (`drawing/models.js`) is one part of a scene, like a tree or the cabin: a name, a box for clicks, a layer, a draw function, and an offset that moves it. Each season keeps its models in one list (like `AUTUMN_MODELS`). It draws the far layer (far trees) and the front layer (big trees, cabin) in its cached land with `drawModels`, with other parts between them. Parts that move (a swaying pine, smoke, the lighthouse lamp) are in a model's `drawEachFrame`, drawn with `drawModelsEachFrame`. `SCENES` in `season.js` points to each season's models, so the edit mode (`edit.js`) can find and drag them. Each season's cache is named after the season, so `redrawCachedLater` can draw it again after a drag. The joins draw their own far forest, so it does not move.
 - `drawSwayingPine` caches the trunk and each tier of branches of a pine on its own small canvas. In each frame it copies each tier in a few column strips, each strip moved down by the bend at its distance from the trunk. The tips move, the trunk stays still.
 - Random strokes are made once at the start (`makeStrokeTree`, `makeRandomPoints`). Patterns that must not change between frames use `pseudoRandom`.
 
 ## How to test
 
-- Open `index.html?demo` in Chrome, or with Live Server. Use the panel or the keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, H hides the panel.
+- Open `index.html?demo` in Chrome, or with Live Server. Use the panel or the keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
 - To prove a change did not change the look, run the screenshot tool before and after the change, and compare. Same bytes means the same pixels:
   ```
   node tools/screenshots/take-screenshots.js before

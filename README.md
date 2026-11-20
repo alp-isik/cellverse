@@ -37,10 +37,11 @@ Open `index.html?demo` to test the seasons and times of day. The clock and the s
 
 - **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month (April, July, October or January), so the sun times match.
 - **Now**: one button between the seasons and the times of day. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
-- **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), go back to now, or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
+- **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds).
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
-- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, H hides the panel.
+- **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse and the palm can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it, and **Delete** removes a copy. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
+- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
 
 ### Testing in the address
 
@@ -56,19 +57,21 @@ With a test season, the sun follows a day in the middle of that season, so summe
 index.html            the page: the background canvas, the clock and the demo panel
 styles.css            layout, canvas scaling, the clock and the demo panel
 src/
-  test-values.js      reads and changes the test values in the address (?season=, ?hour=, ?demo, ?tour=)
+  test-values.js      reads and changes the test values in the address (?season=, ?hour=, ?demo, ?tour=, ?edit)
   time.js             the time the page shows: the real time, or the demo's moved, paused or sped-up time
   clock.js            shows the page time as HH:MM:SS
   demo.js             the demo panel that shows with ?demo
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
-                      shapes, landscape (mountains and lake), trees, pines, grass, falling things
+                      shapes, models (parts of a scene), landscape (mountains and lake), trees,
+                      pines, grass, falling things
     sun.js            location, sunrise and sunset, time of day, and where the sun and moon are
     sky.js            sky colors for each time of day, and the sun, moon, stars, clouds and birds
     seasons/          one scene for each season. winter/ also holds the cottage and its path
     season.js         the table of the 4 seasons, and which season to show
     joins.js          the strips between two seasons, where one season turns into the next
     camera.js         the camera over the world: the slide to a new season, and the tour
+    edit.js           the edit mode: drag the parts of a scene
     main.js           draws the scene 12 times per second
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
 devlog/               the progress log and its screenshots
