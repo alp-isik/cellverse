@@ -115,7 +115,7 @@ One web app works on all screens, so the shared base comes first.
 
 ## Small items
 
-- [ ] Speed in summer: a frame takes about 30 ms, because the palm sways and is drawn again in every frame. The other seasons take about 4 ms. Idea: cache the trunk, and draw only the fronds in every frame.
+- [x] Speed (2026-11-21): a frame took 11 to 18 ms, now about 2 to 4 ms (`tools/speed/time-frames.js`). The 2 joins beside a season were drawn while off the screen, and their margins never show. The palm's crown is cached at 48 moments of its sway loop.
 - [x] Winter pines in a pixel-art style: narrow cone, sloped strokes with light patches and dark tips, a spire, bark lines, and snow in its own colors.
 - [x] Far pines in the same style as the big ones.
 - [ ] Pines: get closer to the reference picture. It has more light teal, and its strokes are less regular. Compare side by side (`devlog/images/09-pines-compare.png`).

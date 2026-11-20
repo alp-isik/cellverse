@@ -282,6 +282,26 @@ function drawPalmTree(colors, time) {
   const topY = baseY - trunkHeight;
   const topX = drawPalmTrunk(colors, baseX, baseY, trunkHeight, 16);
 
+  // The crown sways in a loop. It takes long to draw, so each of PALM_CROWN_MOMENTS moments in the
+  // loop is drawn once and cached, and a frame only copies the picture of the moment closest to now.
+  const moment = Math.floor(((time % PALM_SWAY_LOOP_SECONDS) / PALM_SWAY_LOOP_SECONDS) * PALM_CROWN_MOMENTS);
+  const momentTime = (moment / PALM_CROWN_MOMENTS) * PALM_SWAY_LOOP_SECONDS;
+  // Whole fine pixels, so the crown stays sharp. It reaches about 56 steps out from the top of
+  // the trunk, and lower down, where the fronds hang.
+  const area = { x: toFinePixel(topX) - 60, y: topY - 44, width: 120, height: 100 };
+  const drawCrown = () => drawPalmCrown(colors, momentTime, topX, topY);
+  const crownCanvas = getCachedCanvas("palm-crown-" + moment, colors, drawCrown, area);
+  ctx.drawImage(crownCanvas, area.x, area.y, area.width, area.height);
+}
+
+// Each frond sways with Math.sin(time * 1.5 + ...), so the crown's sway repeats after this many seconds.
+const PALM_SWAY_LOOP_SECONDS = (2 * Math.PI) / 1.5;
+// How many moments of the loop are cached. At 12 frames per second, 48 moments in 4.2 seconds
+// look as smooth as drawing every frame.
+const PALM_CROWN_MOMENTS = 48;
+
+// The coconuts and the fronds at the top of the trunk.
+function drawPalmCrown(colors, time, topX, topY) {
   ctx.fillStyle = colors.coconut;
   drawCircle(topX - 2, topY + 3, 2);
   drawCircle(topX + 2, topY + 4, 2);

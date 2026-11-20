@@ -53,3 +53,4 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
   ```
   The screenshots are in `tools/screenshots/out/` (not in git). When the look should change, check that only the expected screenshots differ, and open a small crop of the change (see "Open few pictures"). The tool keeps only the 3 newest runs. To try a change again, run `after` again, so `before` stays.
 - Check the scripts: `node --check` on each `.js` file.
+- To check the speed, run `node tools/speed/time-frames.js`. It prints how many ms one frame takes in each season. Run it before and after a change that could slow the drawing.

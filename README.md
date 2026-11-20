@@ -79,6 +79,7 @@ src/
     edit.js           the edit mode: drag the parts of a scene
     main.js           draws the scene 12 times per second
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
+tools/speed/          times how long one frame takes to draw, in each season
 devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next
 CLAUDE.md             the rules for the look, notes on the code, and how to test
