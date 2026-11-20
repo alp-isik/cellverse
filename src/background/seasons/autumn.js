@@ -25,12 +25,13 @@ const AUTUMN_COLORS = {
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const LAKE_BOTTOM_Y = 140;
 
-// leafColors names the leaf colors in AUTUMN_COLORS.
-const AUTUMN_TREES = [
-  { tree: makeStrokeTree(20, 182, 92), leafColors: "orangeLeaves" },
-  { tree: makeStrokeTree(62, 168, 56), leafColors: "yellowLeaves" },
-  { tree: makeStrokeTree(262, 170, 60), leafColors: "redLeaves" },
-  { tree: makeStrokeTree(300, 182, 96), leafColors: "orangeLeaves" },
+// The parts of the autumn scene that stand on the hill, in the order they are drawn (see models.js).
+const AUTUMN_MODELS = [
+  makeModel("bench", { left: 148, top: 156, width: 28, height: 14 }, drawBench),
+  makeAutumnTreeModel(20, 182, 92, "orangeLeaves"),
+  makeAutumnTreeModel(62, 168, 56, "yellowLeaves"),
+  makeAutumnTreeModel(262, 170, 60, "redLeaves"),
+  makeAutumnTreeModel(300, 182, 96, "orangeLeaves"),
 ];
 
 const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4);
@@ -73,13 +74,25 @@ function drawAutumnHill(colors) {
   });
 }
 
-// A bench seen from behind, facing the lake.
+// A bench seen from behind, facing the lake, with a grass tuft at each leg.
 function drawBench(colors) {
   ctx.fillStyle = colors.bench;
   ctx.fillRect(148, 156, 28, 2);
   ctx.fillRect(148, 160, 28, 2);
   ctx.fillRect(150, 156, 2, 14);
   ctx.fillRect(172, 156, 2, 14);
+  drawGrassTuft(150, 170, 8, colors.grassTuft);
+  drawGrassTuft(173, 170, 8, colors.grassTuft);
+}
+
+// A birch with a grass tuft at its foot. leafColors names the leaf colors in AUTUMN_COLORS.
+function makeAutumnTreeModel(x, baseY, height, leafColors) {
+  const tree = makeStrokeTree(x, baseY, height);
+  return makeModel(leafColors + " tree", getStrokeTreeBox(tree), (colors) => {
+    drawStrokeTree(tree, getStrokeTreeColors(colors, colors[leafColors]));
+    // Some trees stand below the bottom edge, so keep the grass on screen.
+    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
+  });
 }
 
 // The lake and the hill, without the details, for the strip between two seasons (see joins.js).
@@ -103,16 +116,7 @@ function drawAutumnLand(colors) {
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null);
   drawAutumnForest(colors);
   drawAutumnHill(colors);
-  drawBench(colors);
-
-  AUTUMN_TREES.forEach((autumnTree) => {
-    const tree = autumnTree.tree;
-    drawStrokeTree(tree, getStrokeTreeColors(colors, colors[autumnTree.leafColors]));
-    // Some trees stand below the bottom edge, so keep the grass on screen.
-    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
-  });
-  drawGrassTuft(150, 170, 8, colors.grassTuft);
-  drawGrassTuft(173, 170, 8, colors.grassTuft);
+  drawModels(AUTUMN_MODELS, colors);
 }
 
 function drawAutumn(colors, time, sky) {
