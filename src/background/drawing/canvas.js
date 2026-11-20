@@ -54,6 +54,14 @@ function drawLayerAt(layer, offsetX) {
   ctx.drawImage(layer.canvas, offsetX - SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
 }
 
+// Puts only a strip of a layer on the current canvas: fromX to fromX + width, in the layer's own x.
+// It is faster than the whole layer when only that strip has a drawing, like a side of a join.
+function drawLayerStrip(layer, fromX, width) {
+  const sourceX = (fromX + SCENE_MARGIN) * PIXELS_PER_STEP;
+  const sourceWidth = width * PIXELS_PER_STEP;
+  ctx.drawImage(layer.canvas, sourceX, 0, sourceWidth, layer.canvas.height, fromX, 0, width, HEIGHT);
+}
+
 // The parts of a scene that do not move (mountains, forests, fields, trees) take long to draw.
 // drawCached draws them once on a hidden canvas, and after that it only copies the picture.
 // It draws them again when their colors change, for example when the evening tint gets stronger.

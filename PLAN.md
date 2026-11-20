@@ -21,6 +21,7 @@ The four seasons are one world, in this order: summer, autumn, winter, spring, a
 - [x] The camera slides to a new season the short way around, 2.5 seconds per season. Only the ground slides. The sky, sun, moon, stars and clouds stay. (`camera.js`)
 - [x] Each season, each join and the sky are drawn on their own layer, 12 times per second. While the camera moves, the layers are put together in every screen frame (about 60 per second), so the slide is smooth.
 - [x] Tour mode: `?tour=slow`, `?tour=fast` or `?tour=paused`, and the Tour row in the demo panel.
+- [x] 2026-11-21: while the camera moves, the layers are drawn 60 times per second, so the reflection stays under the sun or moon. Before, it moved with the scene and jumped back 12 times per second. The join strips are also put together only where they have a drawing.
 
 ### Phase 2: joins between the seasons
 

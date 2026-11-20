@@ -4,6 +4,13 @@
 
 const FRAME_COUNT = 40;
 
+// ?cam= puts the camera at a position, for example 0.5 for the join between summer and autumn.
+// Use it with ?tour=paused, so the camera stays there.
+const timingParams = new URLSearchParams(window.location.search);
+if (timingParams.has("cam")) {
+  camera.position = Number(timingParams.get("cam"));
+}
+
 drawFrame();
 const frameTimes = [];
 for (let i = 0; i < FRAME_COUNT; i++) {

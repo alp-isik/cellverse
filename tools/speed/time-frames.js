@@ -1,4 +1,4 @@
-// Times how long the clock takes to draw one frame, for each season, by day, and winter by night.
+// Times how long the clock takes to draw one frame, for each season by day, winter by night, and 2 joins.
 //   node tools/speed/time-frames.js
 // It prints the average and the slowest time in milliseconds. At 12 frames per second,
 // a frame has about 83 ms, but a fast frame saves battery and leaves room for the weather.
@@ -19,6 +19,9 @@ const CASES = [
   { name: "autumn day", values: { season: "autumn", hour: 12 } },
   { name: "winter day", values: { season: "winter", hour: 12 } },
   { name: "winter night", values: { season: "winter", hour: 23 } },
+  // Halfway through a slide: 2 seasons and the join between them are on the screen.
+  { name: "join summer-autumn", values: { tour: "paused", cam: 0.5, hour: 12 } },
+  { name: "join autumn-winter", values: { tour: "paused", cam: 1.5, hour: 12 } },
 ];
 
 // Writes a copy of index.html that loads the project's files, with time-in-page.js after them.
