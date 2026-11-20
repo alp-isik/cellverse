@@ -2,7 +2,7 @@
 
 Checklist for the clock. `[x]` is done, `[ ]` is still to do. What the app does now is in the README. The history with screenshots is in the [devlog](devlog/README.md). The rules for the look, the notes on the code and how to test are in [CLAUDE.md](CLAUDE.md).
 
-Last update: 2026-11-18.
+Last update: 2026-11-20.
 
 ## Now
 
@@ -111,6 +111,10 @@ Bigger ideas, in the order I would do them:
 - [ ] Northern lights on clear winter nights. They fit Oslo.
 - [ ] Little animals: ducks on the autumn lake, fireflies on summer nights, a deer by the winter forest.
 - [ ] Make it public on GitHub Pages, as a portfolio link and for every screen (phase 8). The inspiration pictures are out of the git history, so the repo can go public.
+- [ ] Each part as its own model (idea from Alp, 2026-11-20). Each tree, house, bench and other part gets its own file or object, with a position and a size. Now each season draws its parts inside its own draw function. The 2 ideas below need this first.
+- [ ] Click and move parts (idea from Alp, 2026-11-20). Click a tree or the house, and drag it to a new place. Also good for debugging: it shows where each part is.
+- [ ] A paint tool (idea from Alp, 2026-11-20). Draw on the scene, one grid step at a time, so the drawing is pixel art too.
+- [ ] People (idea from Alp, 2026-11-20). A few models that walk in the scene: 3 kids and 3 adults to start. Later, people that fit the searched city (phase 5), for example in the local folk dress. Risk: famous people and film characters (Charlie Chaplin, Shrek) are risky, because their name and look are often protected. Keep out offensive memes: employers see the portfolio.
 
 ## Decisions
 
