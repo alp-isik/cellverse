@@ -6,7 +6,7 @@ Last update: 2026-11-20.
 
 ## Now
 
-- Next: fit every screen size (the first item of phase 9). Then every single part as a model (phase 4).
+- Next: weather (phase 5). Then the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature.
 
 ## Roadmap: one connected world
@@ -106,7 +106,7 @@ One web app works on all screens, so the shared base comes first.
 - Shared base:
   - [ ] Put it online on GitHub Pages, so each device can open it by a web address.
   - [ ] A web app manifest (a small file with the app's name, icon and full-screen mode) and the Apple meta tags, so a browser can install the clock as an app.
-  - [ ] Fit any screen shape: phone, tablet, small screen and 4K. The scene is wide (320 x 180), and `object-fit: cover` cuts off most of it on a tall screen. Chosen (2026-11-20): a mix. Cut a little off the sides, then add more sky above and more ground below. The clock text and the panels must fit too. Do this before the rest of phase 4.
+  - [x] Fit any screen shape (2026-11-21): wide screens show the whole scene as before. A screen held upright shows the middle (clock, lake and moon), with a small "Rotate for the full view" hint that can be closed. The clock, the demo panel and the edit bar fit on a phone and a tablet. Screenshot cases for an upright phone, an upright tablet and a phone on its side.
   - [ ] Keep the screen on with the Screen Wake Lock API.
   - [ ] Check the speed and the battery use on slow devices (see the summer speed item below).
 - [ ] iPad: "Add to Home Screen" in Safari opens it full screen. iPadOS cannot use a web page as the wallpaper or as a widget.

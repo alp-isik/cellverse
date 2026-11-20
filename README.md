@@ -31,6 +31,10 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
 
 The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is only used to work out sunrise and sunset, and it never leaves the browser. If you say no, the clock uses Oslo.
 
+### Phones and tablets
+
+The scene is wide. On a screen held upright, it shows the middle (the clock, the lake and the moon), with a small hint to rotate the screen for the full view. The close button hides the hint, and the browser remembers it.
+
 ### Demo panel
 
 Open `index.html?demo` to test the seasons and times of day. The clock and the scene both follow the demo time.
@@ -61,6 +65,7 @@ src/
   time.js             the time the page shows: the real time, or the demo's moved, paused or sped-up time
   clock.js            shows the page time as HH:MM:SS
   demo.js             the demo panel that shows with ?demo
+  rotate-hint.js      the hint to rotate a screen held upright
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
