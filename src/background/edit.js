@@ -40,6 +40,24 @@ function setEditMode(isOn) {
     setTestValue("edit", null);
   }
   editBar.hidden = !isOn;
+  if (!isOn) {
+    pickModel(null, editState.season);
+  }
+}
+
+// Picks a model, or null for none. The picked model is drawn on top of everything
+// (see drawPickedModel), so the cached land must be drawn again: without the new pick,
+// and with the old one back in its place.
+function pickModel(model, season) {
+  if (editState.season !== null) {
+    redrawCachedLater(editState.season);
+  }
+  editState.model = model;
+  editState.season = season;
+  pickedModel = model;
+  if (season !== null) {
+    redrawCachedLater(season);
+  }
 }
 
 // The season the camera stands on, or null while the camera moves or stops in a join.
@@ -170,7 +188,7 @@ function duplicatePickedModel() {
   const copy = makeCopy(original, number, picked.offsetX + shiftX, picked.offsetY);
   models.push(copy);
 
-  editState.model = copy;
+  pickModel(copy, editState.season);
   redrawCachedLater(editState.season);
   saveEdits();
   showEditInfo();
@@ -190,7 +208,7 @@ function deletePickedModel() {
   models.splice(models.indexOf(editState.model), 1);
 
   redrawCachedLater(editState.season);
-  editState.model = null;
+  pickModel(null, editState.season);
   saveEdits();
   showEditInfo();
 }
@@ -296,8 +314,7 @@ function startDrag(event) {
   }
   const point = getGridPoint(event);
   const model = findModelAt(SCENES[season].models, point);
-  editState.model = model;
-  editState.season = season;
+  pickModel(model, season);
   showEditInfo();
   if (model === null) {
     return;
@@ -376,7 +393,7 @@ function resetEdits() {
     });
     redrawCachedLater(season);
   });
-  editState.model = null;
+  pickModel(null, editState.season);
   saveEdits();
   showEditInfo();
 }

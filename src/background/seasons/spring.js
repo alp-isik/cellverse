@@ -160,4 +160,5 @@ function drawSpring(colors, time, sky) {
     windSpeed: 10,
     swayWidth: 3,
   });
+  drawPickedModel(SPRING_MODELS, colors, time, sky);
 }
