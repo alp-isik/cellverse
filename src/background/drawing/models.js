@@ -19,10 +19,14 @@ function makeModel(name, box, draw, layer = "front", drawEachFrame = null) {
   return { name, box, draw, layer, drawEachFrame, makeVariant: null, offsetX: 0, offsetY: 0 };
 }
 
+// The model picked in the edit mode, or null. It skips its normal turn and is drawn last,
+// on top of everything (see drawPickedModel). edit.js sets it.
+let pickedModel = null;
+
 // Draws the models of one layer, in list order. A season does this in its cached land.
 function drawModels(models, colors, layer) {
   models.forEach((model) => {
-    if (model.layer === layer) {
+    if (model.layer === layer && model !== pickedModel) {
       ctx.save();
       ctx.translate(model.offsetX, model.offsetY);
       model.draw(colors);
@@ -35,13 +39,28 @@ function drawModels(models, colors, layer) {
 // A season does this in every frame.
 function drawModelsEachFrame(models, colors, time, sky, layer) {
   models.forEach((model) => {
-    if (model.layer === layer && model.drawEachFrame !== null) {
+    if (model.layer === layer && model.drawEachFrame !== null && model !== pickedModel) {
       ctx.save();
       ctx.translate(model.offsetX, model.offsetY);
       model.drawEachFrame(colors, time, sky);
       ctx.restore();
     }
   });
+}
+
+// Draws the picked model on top of everything, if it is one of these models.
+// A season does this last, in every frame.
+function drawPickedModel(models, colors, time, sky) {
+  if (pickedModel === null || !models.includes(pickedModel)) {
+    return;
+  }
+  ctx.save();
+  ctx.translate(pickedModel.offsetX, pickedModel.offsetY);
+  pickedModel.draw(colors);
+  if (pickedModel.drawEachFrame !== null) {
+    pickedModel.drawEachFrame(colors, time, sky);
+  }
+  ctx.restore();
 }
 
 // A draw function for a model that has only moving parts, so nothing goes in the cached land.

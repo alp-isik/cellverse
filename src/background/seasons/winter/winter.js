@@ -413,4 +413,5 @@ function drawWinter(colors, time, sky) {
     windSpeed: 2,
     swayWidth: 2,
   });
+  drawPickedModel(WINTER_MODELS, colors, time, sky);
 }

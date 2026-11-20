@@ -138,4 +138,5 @@ function drawAutumn(colors, time, sky) {
     windSpeed: 6,
     swayWidth: 4,
   });
+  drawPickedModel(AUTUMN_MODELS, colors, time, sky);
 }

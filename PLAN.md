@@ -56,6 +56,7 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] A copied tree or pine gets its own leaves or branches (`makeVariant`). The copy number is the variant, so a saved copy looks the same after a reload.
 - [x] More front trees (2026-11-21): a small yellow and a small red tree in autumn, 2 small cherry trees in spring, a small pine in winter. The middle stays clear for the clock and the lake.
 - [x] The Christmas tree is a pine like the other big ones: the same colors and snow, with its lights and star.
+- [x] The picked part is drawn on top of everything (`drawPickedModel`), so it never hides behind another part.
 - [ ] An Add list in the edit bar: pick a kind of part for the season (tree, pine, bush, tuft, bench) and add a new one, not only a copy of one that is there.
 - [ ] Summer has only the palm in front. Maybe a second, smaller palm, or a beach item.
 - [x] The mountains are about 25% taller.

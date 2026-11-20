@@ -446,4 +446,5 @@ function drawSummer(colors, time, sky) {
   drawShore(colors, time);
   drawSandDots(colors);
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");
+  drawPickedModel(SUMMER_MODELS, colors, time, sky);
 }
