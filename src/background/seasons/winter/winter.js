@@ -31,10 +31,7 @@ const WINTER_COLORS = {
   trunk: "#683039",
   trunkLight: "#8e4839",
   trunkDark: "#3d2130",
-  christmasTreeShadow: "#0b3018",
-  christmasTree: "#1f6b3a",
-  christmasTreeLight: "#3a9a58",
-  christmasTreeDark: "#124a28",
+  wreath: "#1f6b3a",
   cabinWall: "#7a4b32",
   cabinLog: "#5e3825",
   cabinLogLight: "#94603f",
@@ -118,6 +115,8 @@ const WINTER_MODELS = [
   makeBigPineModel("big pine 3", WINTER_PINES[2], 2),
   makeBigPineModel("big pine 4", WINTER_PINES[3], 0),
   makeChristmasTreeModel(),
+  // Added on 2026-11-21, in front on the right of the path.
+  makeBigPineModel("small pine", { x: 186, baseY: 178, height: 32 }, 1),
 ];
 
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
@@ -277,22 +276,36 @@ function getSwayingPineBox(pine) {
 // A big pine. It sways, so it is drawn in every frame. green picks one of the 3 greens.
 function makeBigPineModel(name, pine, green) {
   const drawPine = (colors, time) => drawSwayingPine(name, pine, getWinterPineColors(colors, green), time);
-  return makeModel(name, getSwayingPineBox(pine), drawNothing, "front", drawPine);
+  const model = makeModel(name, getSwayingPineBox(pine), drawNothing, "front", drawPine);
+  model.makeVariant = (variant) => makeBigPineVariant(name, pine, green, variant);
+  return model;
 }
 
-// The Christmas tree, with its lights and the star. It sways, so it is drawn in every frame.
+// How far apart in x the plans of two pine variants are, in grid steps (see makeBigPineVariant).
+const PINE_VARIANT_SPACING = 37;
+
+// A copy of a big pine with its own look. A pine's look comes from pseudoRandom with its x,
+// so the copy plans a pine at another x, and moves it back to the pine's place when it draws it.
+function makeBigPineVariant(name, pine, green, variant) {
+  const shiftX = variant * PINE_VARIANT_SPACING;
+  const plannedPine = { x: pine.x + shiftX, baseY: pine.baseY, height: pine.height };
+  // The swaying pine caches its parts by name, so each variant needs its own name.
+  const cacheName = name + "-variant-" + variant;
+  const drawPine = (colors, time) => {
+    ctx.save();
+    ctx.translate(-shiftX, 0);
+    drawSwayingPine(cacheName, plannedPine, getWinterPineColors(colors, green), time);
+    ctx.restore();
+  };
+  return { box: getSwayingPineBox(pine), draw: drawNothing, drawEachFrame: drawPine };
+}
+
+// The Christmas tree, with its lights and the star. It is a pine like the big ones, with the same
+// colors and snow. It sways, so it is drawn in every frame.
+// Its copies look the same, because the lights hang on the branches of this one pine.
 function makeChristmasTreeModel() {
   const drawTree = (colors, time) => {
-    const christmasColors = {
-      leaves: colors.christmasTree,
-      leavesLight: colors.christmasTreeLight,
-      leavesDark: colors.christmasTreeDark,
-      leavesShadow: colors.christmasTreeShadow,
-      trunk: colors.trunk,
-      trunkLight: colors.trunkLight,
-      trunkDark: colors.trunkDark,
-    };
-    drawSwayingPine("christmas-tree", CHRISTMAS_TREE, christmasColors, time);
+    drawSwayingPine("christmas-tree", CHRISTMAS_TREE, getWinterPineColors(colors, 2), time);
     drawChristmasLights(time);
   };
   return makeModel("christmas tree", getSwayingPineBox(CHRISTMAS_TREE), drawNothing, "front", drawTree);

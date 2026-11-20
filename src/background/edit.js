@@ -122,19 +122,31 @@ function findModelByName(models, name) {
   return foundModel;
 }
 
-// The first free name for a copy, like "bench copy 1", then "bench copy 2".
-function getFreeCopyName(models, originalName) {
+// The first free number for a copy: 1 for "bench copy 1", then 2 for "bench copy 2".
+function getFreeCopyNumber(models, originalName) {
   let number = 1;
-  while (findModelByName(models, `${originalName} copy ${number}`) !== null) {
+  while (findModelByName(models, getCopyName(originalName, number)) !== null) {
     number++;
   }
+  return number;
+}
+
+function getCopyName(originalName, number) {
   return `${originalName} copy ${number}`;
 }
 
-// Makes a copy of a model. It draws the same picture, at its own offset.
-function makeCopy(original, name, offsetX, offsetY) {
-  const copy = makeModel(name, original.box, original.draw, original.layer, original.drawEachFrame);
+// Makes a copy of a model, at its own offset. A model with makeVariant gives the copy its own look,
+// like a tree with other leaves. The copy number is the variant, so a saved copy looks the same
+// after a reload. A model without makeVariant gives the copy the same picture.
+function makeCopy(original, number, offsetX, offsetY) {
+  let parts = { box: original.box, draw: original.draw, drawEachFrame: original.drawEachFrame };
+  if (original.makeVariant !== null) {
+    parts = original.makeVariant(number);
+  }
+  const name = getCopyName(original.name, number);
+  const copy = makeModel(name, parts.box, parts.draw, original.layer, parts.drawEachFrame);
   copy.copyOf = original.name;
+  copy.copyNumber = number;
   copy.offsetX = offsetX;
   copy.offsetY = offsetY;
   return copy;
@@ -153,9 +165,9 @@ function duplicatePickedModel() {
   if (isCopy(picked)) {
     original = findModelByName(models, picked.copyOf);
   }
-  const name = getFreeCopyName(models, original.name);
+  const number = getFreeCopyNumber(models, original.name);
   const shiftX = toFinePixel(picked.box.width / 2);
-  const copy = makeCopy(original, name, picked.offsetX + shiftX, picked.offsetY);
+  const copy = makeCopy(original, number, picked.offsetX + shiftX, picked.offsetY);
   models.push(copy);
 
   editState.model = copy;
@@ -189,13 +201,19 @@ function deletePickedModel() {
 
 // All edits as one object:
 // places: { "autumn/bench": { x, y } } for the first models that moved.
-// copies: [{ season, name, copyOf, x, y }] for each copy, in the order they are drawn.
+// copies: [{ season, copyOf, number, x, y }] for each copy, in the order they are drawn.
 function getEdits() {
   const edits = { places: {}, copies: [] };
   Object.entries(SCENES).forEach(([season, scene]) => {
     scene.models.forEach((model) => {
       if (isCopy(model)) {
-        edits.copies.push({ season, name: model.name, copyOf: model.copyOf, x: model.offsetX, y: model.offsetY });
+        edits.copies.push({
+          season,
+          copyOf: model.copyOf,
+          number: model.copyNumber,
+          x: model.offsetX,
+          y: model.offsetY,
+        });
       } else if (model.offsetX !== 0 || model.offsetY !== 0) {
         edits.places[season + "/" + model.name] = { x: model.offsetX, y: model.offsetY };
       }
@@ -259,7 +277,10 @@ function applySavedEdits() {
     if (original === null || isCopy(original)) {
       return;
     }
-    scene.models.push(makeCopy(original, savedCopy.name, savedCopy.x, savedCopy.y));
+    if (!Number.isInteger(savedCopy.number) || savedCopy.number < 1) {
+      return;
+    }
+    scene.models.push(makeCopy(original, savedCopy.number, savedCopy.x, savedCopy.y));
   });
 }
 

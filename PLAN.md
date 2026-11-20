@@ -53,6 +53,11 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] The browser saves the edits (localStorage): the moved places and the copies. The screenshot tool clears them first. The tool can also click buttons (`?click=`), and the Reset shot must match the untouched shot.
 - [x] Every single part is a model, also in the background: each far tree, each far pine, the cabin, its path, the island, the lighthouse and the palm. The mountains stay fixed, because they run on into the joins. Same pixels before and after, in all 4 seasons.
 - [x] Edit mode shows only 2 boxes: the part under the mouse and the picked part. All boxes at once were too many.
+- [x] A copied tree or pine gets its own leaves or branches (`makeVariant`). The copy number is the variant, so a saved copy looks the same after a reload.
+- [x] More front trees (2026-11-21): a small yellow and a small red tree in autumn, 2 small cherry trees in spring, a small pine in winter. The middle stays clear for the clock and the lake.
+- [x] The Christmas tree is a pine like the other big ones: the same colors and snow, with its lights and star.
+- [ ] An Add list in the edit bar: pick a kind of part for the season (tree, pine, bush, tuft, bench) and add a new one, not only a copy of one that is there.
+- [ ] Summer has only the palm in front. Maybe a second, smaller palm, or a beach item.
 - [x] The mountains are about 25% taller.
 - [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
 - [x] Mountain snow catches the moonlight: the tint darkens the snow colors only 70% as much (`MOONLIT_COLOR_NAMES` in `colors.js`), so the shaded snow at night is not as dark as the rock.

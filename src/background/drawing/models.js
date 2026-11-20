@@ -12,8 +12,11 @@ const MODEL_LAYERS = ["far", "front"];
 // layer: "far" or "front" (see MODEL_LAYERS).
 // drawEachFrame: for the parts of the model that move, like a swaying pine or chimney smoke.
 // A function (colors, time, sky), or null. The season calls drawModelsEachFrame after its cached land.
+// makeVariant: set it on a model whose copies should look different, like a tree with other leaves.
+// A function (variant) that returns { box, draw, drawEachFrame } for the same kind of part at the same
+// place. The same variant number must give the same look, so a saved copy looks the same after a reload.
 function makeModel(name, box, draw, layer = "front", drawEachFrame = null) {
-  return { name, box, draw, layer, drawEachFrame, offsetX: 0, offsetY: 0 };
+  return { name, box, draw, layer, drawEachFrame, makeVariant: null, offsetX: 0, offsetY: 0 };
 }
 
 // Draws the models of one layer, in list order. A season does this in its cached land.
