@@ -3,8 +3,18 @@
 // Two rows of mountains. The far row is taller and sits behind the near row.
 // height is the middle height in grid steps. The two waves make the peaks. offset moves the peaks sideways.
 // snowLine: mountain parts higher than this get snow.
-const FAR_MOUNTAINS = { height: 20, bigWave: 8, smallWave: 3, offset: 2, snowLine: 25 };
-const NEAR_MOUNTAINS = { height: 14, bigWave: 8, smallWave: 4, offset: 0, snowLine: 16 };
+// The colors the mountains mix in for the light side, the shade and the shaded snow.
+// Each season with mountains puts them in its own colors, so the sky's tint darkens them at night,
+// like every other color. Without the tint, the night mountains got pale, grey snow and light strokes.
+const MOUNTAIN_HELPER_COLORS = {
+  mountainLight: "#ffffff",
+  mountainShade: "#1a1a40",
+  mountainSnowShade: "#7d8fc0",
+};
+
+// 2026-11-20: all numbers made about 25% bigger, so the mountains stand taller.
+const FAR_MOUNTAINS = { height: 25, bigWave: 10, smallWave: 4, offset: 2, snowLine: 31 };
+const NEAR_MOUNTAINS = { height: 18, bigWave: 10, smallWave: 5, offset: 0, snowLine: 20 };
 
 // Returns the exact height, not rounded, so the slope check below stays correct on gentle slopes.
 function getMountainHeight(range, x) {
@@ -36,12 +46,13 @@ function getSnowLineHeight(range, x) {
 // fromX and toX limit the mountains to a part of the width.
 // getHeightShare(x) gives how much of its height the range has at x, from 0 to 1. A join next to
 // the sea passes it, so the mountains sink into the sea. Without it, the range has its full height.
-function drawMountains(range, color, snowColor, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
-  const lightColor = mixColors(color, "#ffffff", 0.2);
-  const shadeColor = mixColors(color, "#1a1a40", 0.18);
+// helpers: the season's colors with MOUNTAIN_HELPER_COLORS in them.
+function drawMountains(range, color, snowColor, helpers, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
+  const lightColor = mixColors(color, helpers.mountainLight, 0.2);
+  const shadeColor = mixColors(color, helpers.mountainShade, 0.18);
   let snowShadeColor = null;
   if (snowColor !== null) {
-    snowShadeColor = mixColors(snowColor, "#7d8fc0", 0.35);
+    snowShadeColor = mixColors(snowColor, helpers.mountainSnowShade, 0.35);
   }
 
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
@@ -70,14 +81,14 @@ function drawMountains(range, color, snowColor, fromX = 0, toX = WIDTH, getHeigh
     }
   }
 
-  drawMountainStrokes(range, color, snowShadeColor, fromX, toX, getHeightShare);
+  drawMountainStrokes(range, color, snowShadeColor, helpers, fromX, toX, getHeightShare);
 }
 
 // Short strokes along the slopes, like marker strokes: lighter on the sunny side, darker in the shade.
 // In the snow they are blue-grey, like rock showing through. snowStrokeColor is null for no snow.
-function drawMountainStrokes(range, color, snowStrokeColor, fromX, toX, getHeightShare) {
-  const lightStrokeColor = mixColors(color, "#ffffff", 0.4);
-  const shadeStrokeColor = mixColors(color, "#1a1a40", 0.35);
+function drawMountainStrokes(range, color, snowStrokeColor, helpers, fromX, toX, getHeightShare) {
+  const lightStrokeColor = mixColors(color, helpers.mountainLight, 0.4);
+  const shadeStrokeColor = mixColors(color, helpers.mountainShade, 0.35);
 
   for (let x = Math.ceil(fromX); x < toX; x += 1) {
     const worldX = x + worldOffsetX;

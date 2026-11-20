@@ -2,6 +2,7 @@
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const WINTER_COLORS = {
+  ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#a9bde0",
   mountain: "#7f98c6",
   mountainSnow: "#eef3fa",
@@ -106,6 +107,19 @@ const CHRISTMAS_LIGHTS = [
   { dx: 13, dy: 46 },
 ];
 
+// The parts of the winter scene, in the order they are drawn (see models.js).
+// Each big pine has its own green (0, 1 or 2), so pines next to each other look different.
+const WINTER_MODELS = [
+  ...makeFarPineModels(),
+  makeCabinModel(),
+  makePathModel(),
+  makeBigPineModel("big pine 1", WINTER_PINES[0], 0),
+  makeBigPineModel("big pine 2", WINTER_PINES[1], 1),
+  makeBigPineModel("big pine 3", WINTER_PINES[2], 2),
+  makeBigPineModel("big pine 4", WINTER_PINES[3], 0),
+  makeChristmasTreeModel(),
+];
+
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const SNOW_FIELD_TOP_Y = 140;
 
@@ -166,31 +180,122 @@ function drawSnowField(colors, fromX = 0, toX = WIDTH, getTopY = getSnowFieldTop
 // part of the world, so the forest goes on without a break. pseudoRandom picks each pine's green
 // and height, the same in every frame.
 function drawFarPines(colors, fromX = 0, toX = WIDTH) {
-  // The back row is mixed toward the color of the far mountains, so it looks further away.
-  // Its snow is mixed less, so it still shows on every tree.
+  getFarPineSpots(fromX, toX).forEach((spot) => drawFarPine(colors, spot));
+  drawFarPineShore(colors, fromX, toX);
+}
+
+// Where the far pines stand: { isBack, x, baseY, height, seed } for each pine, the back row first.
+// seed picks the pine's green.
+function getFarPineSpots(fromX, toX) {
+  const spots = [];
   const backFirstX = Math.floor((fromX - 3) / 5) * 5 + 3;
   for (let x = backFirstX; x < toX + 5; x += 5) {
-    const green = Math.floor(pseudoRandom(x, 8) * colors.pine.length);
-    const pineColors = getWinterPineColors(colors, green);
+    const height = 12 + Math.round(pseudoRandom(x, 9) * 10);
+    spots.push({ isBack: true, x, baseY: HORIZON_Y - 2, height, seed: 8 });
+  }
+  const firstX = Math.floor((fromX - 1) / 4) * 4 + 1;
+  for (let x = firstX; x < toX + 4; x += 4) {
+    const height = 10 + Math.round(pseudoRandom(x, 5) * 10);
+    spots.push({ isBack: false, x, baseY: HORIZON_Y - 1, height, seed: 6 });
+  }
+  return spots;
+}
+
+// One far pine. The back row is mixed toward the color of the far mountains, so it looks further away.
+// Its snow is mixed less, so it still shows on every tree.
+function drawFarPine(colors, spot) {
+  const green = Math.floor(pseudoRandom(spot.x, spot.seed) * colors.pine.length);
+  const pineColors = getWinterPineColors(colors, green);
+  if (spot.isBack) {
     const paleColors = tintColors(pineColors, colors.farMountain, 0.45);
     paleColors.snowLit = mixColors(pineColors.snowLit, colors.farMountain, 0.15);
     paleColors.snowShaded = mixColors(pineColors.snowShaded, colors.farMountain, 0.15);
-    const height = 12 + Math.round(pseudoRandom(x, 9) * 10);
-    drawPineTree(x, HORIZON_Y - 2, height, paleColors);
+    drawPineTree(spot.x, spot.baseY, spot.height, paleColors);
+  } else {
+    drawPineTree(spot.x, spot.baseY, spot.height, pineColors);
   }
+}
 
-  const firstX = Math.floor((fromX - 1) / 4) * 4 + 1;
-  for (let x = firstX; x < toX + 4; x += 4) {
-    const green = Math.floor(pseudoRandom(x, 6) * colors.pine.length);
-    const height = 10 + Math.round(pseudoRandom(x, 5) * 10);
-    drawPineTree(x, HORIZON_Y - 1, height, getWinterPineColors(colors, green));
-  }
-
-  // The dark row is 3 steps tall, so it covers the foot of the pines and the gaps between them.
+// Under the far pines: the dark row is 3 steps tall, so it covers the foot of the pines and the gaps
+// between them. Under it, a slim line of snow.
+function drawFarPineShore(colors, fromX = 0, toX = WIDTH) {
   ctx.fillStyle = getWinterPineColors(colors, 0).leavesDark;
   ctx.fillRect(fromX, HORIZON_Y - 4, toX - fromX, 3);
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(fromX, HORIZON_Y - 1, toX - fromX, 1);
+}
+
+// The far pines of the scene itself as models, on the far layer. A far pine is at most
+// 0.46 of its height wide on each side (see drawPineTree).
+function makeFarPineModels() {
+  return getFarPineSpots(0, WIDTH).map((spot, i) => {
+    const halfWidth = Math.ceil(spot.height * 0.46);
+    const box = { left: spot.x - halfWidth, top: spot.baseY - spot.height, width: 2 * halfWidth, height: spot.height };
+    const name = `far pine ${i + 1}`;
+    return makeModel(name, box, (colors) => drawFarPine(colors, spot), "far");
+  });
+}
+
+// The cabin without its path. Its smoke and the window light on the snow move, so they are drawn
+// in every frame. The box takes in the chimney smoke's start, the side wall and the snow along the walls.
+function makeCabinModel() {
+  const left = CABIN.centerX - CABIN.wallHalfWidth - 10;
+  const top = getCabinRoofPeakY() - 8;
+  const box = { left, top, width: CABIN.wallHalfWidth * 2 + CABIN.depth + 12, height: CABIN.baseY + 3 - top };
+  const drawMovingParts = (colors, time, sky) => {
+    drawChimneySmoke(colors, time);
+    drawWindowLightOnSnow(sky.colors.starBrightness);
+  };
+  return makeModel("cabin", box, drawCabin, "front", drawMovingParts);
+}
+
+// The flagstone path from the door, with its kerbs and lanterns. The lanterns stand up to 4 steps
+// right of the path.
+function makePathModel() {
+  let left = WIDTH;
+  let right = 0;
+  for (let distance = PATH_START; distance < PATH_LENGTH; distance += 1) {
+    left = Math.min(left, getPathMiddleX(distance) - getPathHalfWidth(distance));
+    right = Math.max(right, getPathMiddleX(distance) + getPathHalfWidth(distance) + 4);
+  }
+  const top = CABIN.baseY + PATH_START - 4;
+  const box = { left: Math.floor(left), top, width: Math.ceil(right - left), height: HEIGHT - top };
+  return makeModel("path", box, drawStonePath);
+}
+
+// A box around a swaying pine: its widest branches and its full height, with room for the sway.
+function getSwayingPineBox(pine) {
+  const branchLength = getPineMaxBranchLength(pine);
+  return {
+    left: Math.floor(pine.x - branchLength - 2),
+    top: Math.floor(pine.baseY - pine.height - 2),
+    width: Math.ceil(branchLength * 2 + 4),
+    height: Math.ceil(pine.height + 2),
+  };
+}
+
+// A big pine. It sways, so it is drawn in every frame. green picks one of the 3 greens.
+function makeBigPineModel(name, pine, green) {
+  const drawPine = (colors, time) => drawSwayingPine(name, pine, getWinterPineColors(colors, green), time);
+  return makeModel(name, getSwayingPineBox(pine), drawNothing, "front", drawPine);
+}
+
+// The Christmas tree, with its lights and the star. It sways, so it is drawn in every frame.
+function makeChristmasTreeModel() {
+  const drawTree = (colors, time) => {
+    const christmasColors = {
+      leaves: colors.christmasTree,
+      leavesLight: colors.christmasTreeLight,
+      leavesDark: colors.christmasTreeDark,
+      leavesShadow: colors.christmasTreeShadow,
+      trunk: colors.trunk,
+      trunkLight: colors.trunkLight,
+      trunkDark: colors.trunkDark,
+    };
+    drawSwayingPine("christmas-tree", CHRISTMAS_TREE, christmasColors, time);
+    drawChristmasLights(time);
+  };
+  return makeModel("christmas tree", getSwayingPineBox(CHRISTMAS_TREE), drawNothing, "front", drawTree);
 }
 
 // The colors for a pine with snow, in one of the 3 greens (green is 0, 1 or 2).
@@ -267,45 +372,27 @@ function drawWinterBase(colors, time, fromX, toX, getGroundTopY) {
 // The mountains and the far pines, for the strip between two seasons (see joins.js).
 // Winter is never next to summer, but getHeightShare works here as in the other seasons.
 function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawFarPines(colors, fromX, toX);
 }
 
 // Everything in the winter scene that does not move.
 function drawWinterLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow);
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
   drawFrozenLake(colors);
-  drawFarPines(colors);
+  drawModels(WINTER_MODELS, colors, "far");
+  drawFarPineShore(colors);
   drawSnowField(colors);
   drawSnowDrifts(colors);
-  drawCabin(colors);
+  drawModels(WINTER_MODELS, colors, "front");
 }
 
 function drawWinter(colors, time, sky) {
   drawCached("winter", colors, () => drawWinterLand(colors));
-  // The smoke, the trees and the lights move, so they are drawn in every frame.
-  drawChimneySmoke(colors, time);
-  drawWindowLightOnSnow(sky.colors.starBrightness);
-
-  // Each big pine has its own green, so pines next to each other look different.
-  WINTER_PINES.forEach((pine, i) => {
-    const pineColors = getWinterPineColors(colors, i % colors.pine.length);
-    drawSwayingPine("winter-pine-" + i, pine, pineColors, time);
-  });
-
-  const christmasColors = {
-    leaves: colors.christmasTree,
-    leavesLight: colors.christmasTreeLight,
-    leavesDark: colors.christmasTreeDark,
-    leavesShadow: colors.christmasTreeShadow,
-    trunk: colors.trunk,
-    trunkLight: colors.trunkLight,
-    trunkDark: colors.trunkDark,
-  };
-  drawSwayingPine("christmas-tree", CHRISTMAS_TREE, christmasColors, time);
-  drawChristmasLights(time);
+  // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.
+  drawModelsEachFrame(WINTER_MODELS, colors, time, sky, "front");
   drawFallingThings(snowflakes, time, {
     colors: [colors.snowflake],
     size: FINE_PIXEL,

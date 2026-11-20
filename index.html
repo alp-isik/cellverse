@@ -34,6 +34,7 @@
     <script src="src/background/season.js" defer></script>
     <script src="src/background/joins.js" defer></script>
     <script src="src/background/camera.js" defer></script>
+    <script src="src/background/edit.js" defer></script>
     <script src="src/background/main.js" defer></script>
     <script src="src/demo.js" defer></script>
 </head>
@@ -44,12 +45,21 @@
         <div id="clock">00:00:00</div>
     </div>
 
+    <!-- The edit bar only shows in edit mode (see edit.js). -->
+    <div id="edit-bar" hidden>
+        <span id="edit-info"></span>
+        <button id="edit-duplicate" title="Add a copy of the picked part">Duplicate</button>
+        <button id="edit-delete" title="Delete the picked copy">Delete</button>
+        <button id="edit-export" title="Copy the moved places and the copies as JSON">Export</button>
+        <button id="edit-reset" title="Put every part back in its first place, and delete all copies">Reset</button>
+    </div>
     <!-- The demo panel only shows with ?demo in the address. -->
     <button id="demo-show" hidden>Demo (H)</button>
     <div id="demo-panel" hidden>
         <div class="demo-header">
             <span id="demo-status"></span>
             <span class="demo-hint" id="demo-sun-times"></span>
+            <button id="demo-edit" title="Key E: drag the parts of the scene">Edit</button>
             <button id="demo-hide" title="Key H">Hide</button>
         </div>
         <!-- The buttons in a group touch, so a group reads as one control. -->

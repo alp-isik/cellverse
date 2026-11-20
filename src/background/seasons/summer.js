@@ -385,13 +385,37 @@ function drawLighthouse(colors) {
   ctx.fillRect(x + FINE_PIXEL, towerTopY - 3, 1, FINE_PIXEL);
 }
 
-// An island far out at sea, from back to front.
+// An island far out at sea, from back to front. The lighthouse is its own model.
 function drawIsland(colors) {
   drawIslandBackHill(colors);
   drawIslandFront(colors);
   drawIslandShore(colors);
-  drawLighthouse(colors);
 }
+
+// The island, with its back hill and its reflection under it. It reaches into the join after summer,
+// where the autumn shore goes on from it.
+function makeIslandModel() {
+  const box = { left: ISLAND_LEFT, top: HORIZON_Y - 14, width: ISLAND_RIGHT - ISLAND_LEFT, height: 18 };
+  return makeModel("island", box, drawIsland, "far");
+}
+
+// The lighthouse on its rock. The lamp flashes, so it is drawn in every frame.
+function makeLighthouseModel() {
+  const top = LIGHTHOUSE.baseY - LIGHTHOUSE.height - 3;
+  const box = { left: LIGHTHOUSE.x - 2, top, width: 7, height: LIGHTHOUSE.baseY + 2 - top };
+  const drawLamp = (colors, time) => drawLighthouseLamp(colors, time);
+  return makeModel("lighthouse", box, drawLighthouse, "far", drawLamp);
+}
+
+// The palm. It sways, so it is drawn in every frame. The box takes in the trunk and the crown,
+// whose longest fronds hang about 46 steps out from the top of the trunk (see PALM_FRONDS).
+function makePalmModel() {
+  const box = { left: 0, top: 64, width: 96, height: HEIGHT - 64 };
+  return makeModel("palm", box, drawNothing, "front", drawPalmTree);
+}
+
+// The parts of the summer scene, in the order they are drawn (see models.js).
+const SUMMER_MODELS = [makeIslandModel(), makeLighthouseModel(), makePalmModel()];
 
 // The lighthouse lamp flashes for a moment every few seconds, as its light turns around.
 function drawLighthouseLamp(colors, time) {
@@ -416,9 +440,10 @@ function drawSummer(colors, time, sky) {
     lighthouseShade: colors.lighthouseShade,
     lighthouseTop: colors.lighthouseTop,
   };
-  drawCached("summer-island", islandColors, () => drawIsland(islandColors));
-  drawLighthouseLamp(colors, time);
+  // The cache is named after the season, so the edit mode can draw it again (see edit.js).
+  drawCached("summer", islandColors, () => drawModels(SUMMER_MODELS, islandColors, "far"));
+  drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "far");
   drawShore(colors, time);
   drawSandDots(colors);
-  drawPalmTree(colors, time);
+  drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");
 }

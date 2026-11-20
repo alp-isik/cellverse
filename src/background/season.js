@@ -7,22 +7,28 @@
 // getGroundTopY(x, time) gives the y where the ground in front starts, so a join can match it.
 // drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
+// models are the parts the edit mode can drag (see edit.js). They are drawn in the cache named after
+// the season.
 const SCENES = {
   spring: {
     colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
     getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
+    models: SPRING_MODELS,
   },
   summer: {
     colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
     getGroundTopY: (x, time) => getWaterLineY(x, time), drawFarLand: null, hasReflection: true,
+    models: SUMMER_MODELS,
   },
   autumn: {
     colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
     getGroundTopY: (x) => getHillTopY(x), drawFarLand: drawAutumnFarLand, hasReflection: true,
+    models: AUTUMN_MODELS,
   },
   winter: {
     colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
     getGroundTopY: (x) => getSnowFieldTopY(x), drawFarLand: drawWinterFarLand, hasReflection: false,
+    models: WINTER_MODELS,
   },
 };
 

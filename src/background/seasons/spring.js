@@ -2,6 +2,7 @@
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const SPRING_COLORS = {
+  ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#a3b8e0",
   mountain: "#7d9ad0",
   mountainSnow: "#f2f5fb",
@@ -27,19 +28,18 @@ const SPRING_COLORS = {
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const MEADOW_TOP_Y = 140;
 
-const SPRING_TREES = [
-  makeStrokeTree(24, 182, 90),
-  makeStrokeTree(66, 166, 54),
-  makeStrokeTree(258, 168, 58),
-  makeStrokeTree(298, 182, 94),
-];
-
-// Grass tufts out in the meadow, away from the trees.
-const SPRING_TUFTS = [
-  { x: 120, y: 152 },
-  { x: 150, y: 176 },
-  { x: 196, y: 166 },
-  { x: 222, y: 152 },
+// The parts of the spring scene, in the order they are drawn (see models.js).
+// The tufts are out in the meadow, away from the trees.
+const SPRING_MODELS = [
+  ...makeShoreForestModels(getSpringForestColors, 4),
+  makeCherryTreeModel("cherry tree 1", 24, 182, 90),
+  makeCherryTreeModel("cherry tree 2", 66, 166, 54),
+  makeCherryTreeModel("cherry tree 3", 258, 168, 58),
+  makeCherryTreeModel("cherry tree 4", 298, 182, 94),
+  makeSpringTuftModel("tuft 1", 120, 152),
+  makeSpringTuftModel("tuft 2", 150, 176),
+  makeSpringTuftModel("tuft 3", 196, 166),
+  makeSpringTuftModel("tuft 4", 222, 152),
 ];
 
 const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
@@ -71,10 +71,30 @@ function drawMeadow(colors, fromX = 0, toX = WIDTH, getTopY = getMeadowTopY) {
   }
 }
 
-// The forest on the far side of the lake. About one tree in four is in bloom.
-function drawSpringForest(colors, fromX = 0, toX = WIDTH) {
-  const forestColors = [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush];
-  drawShoreForest(forestColors, colors.farBush[0], fromX, toX);
+// The colors of the forest on the far side of the lake. About one tree in four is in bloom.
+function getSpringForestColors(colors) {
+  return [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush];
+}
+
+// The far forest for a join. The scene itself draws it as models.
+function drawSpringForest(colors, fromX, toX) {
+  drawShoreForest(getSpringForestColors(colors), colors.farBush[0], fromX, toX);
+}
+
+// A cherry tree in bloom, with a grass tuft at its foot.
+function makeCherryTreeModel(name, x, baseY, height) {
+  const tree = makeStrokeTree(x, baseY, height);
+  return makeModel(name, getStrokeTreeBox(tree), (colors) => {
+    drawStrokeTree(tree, getStrokeTreeColors(colors, colors.blossomTree));
+    // Some trees stand below the bottom edge, so keep the grass on screen.
+    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
+  });
+}
+
+// A grass tuft 10 steps wide. Its box takes in the dark patch and the blades (see drawGrassTuft).
+function makeSpringTuftModel(name, x, y) {
+  const box = { left: x - 8, top: y - 4, width: 16, height: 6 };
+  return makeModel(name, box, (colors) => drawGrassTuft(x, y, 10, colors.grassTuft));
 }
 
 // The lake and the meadow, without the details, for the strip between two seasons (see joins.js).
@@ -87,8 +107,8 @@ function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains sink into the sea, in the join next to summer.
 function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawSpringForest(colors, fromX, toX);
 }
 
@@ -119,21 +139,13 @@ function drawButterfly(colors, time) {
 
 // Everything in the spring scene that does not move.
 function drawSpringLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow);
-  drawSpringForest(colors);
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
+  drawModels(SPRING_MODELS, colors, "far");
+  drawShoreLine(colors.farBush[0]);
   drawMeadow(colors);
   drawMeadowDetails(colors);
-
-  const treeColors = getStrokeTreeColors(colors, colors.blossomTree);
-  SPRING_TREES.forEach((tree) => {
-    drawStrokeTree(tree, treeColors);
-    // Some trees stand below the bottom edge, so keep the grass on screen.
-    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
-  });
-  SPRING_TUFTS.forEach((tuft) => {
-    drawGrassTuft(tuft.x, tuft.y, 10, colors.grassTuft);
-  });
+  drawModels(SPRING_MODELS, colors, "front");
 }
 
 function drawSpring(colors, time, sky) {

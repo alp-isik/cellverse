@@ -99,6 +99,14 @@ function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
   return cached.canvas;
 }
 
+// Makes the cache draw a part again the next time it is used, for example after a model moved.
+function redrawCachedLater(name) {
+  const cached = drawingCache.get(name);
+  if (cached !== undefined) {
+    cached.colorsKey = null;
+  }
+}
+
 // Rounds a value down to a whole fine pixel, so shapes stay sharp and never blur.
 function toFinePixel(value) {
   return Math.floor(value * PIXELS_PER_STEP) / PIXELS_PER_STEP;

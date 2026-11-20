@@ -51,6 +51,34 @@ body {
     font-size: 0.8rem;
 }
 
+/* The edit bar sits at the top, in the same style as the demo panel. */
+#edit-bar {
+    position: fixed;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: calc(100% - 2rem);
+    box-sizing: border-box;
+    padding: 0.4rem 0.6rem;
+    background: rgba(0, 0, 0, 0.65);
+    color: white;
+    font-family: monospace;
+    font-size: 0.8rem;
+}
+
+#edit-info {
+    white-space: nowrap;
+}
+
+/* hidden must win over display: flex above. */
+#edit-bar[hidden] {
+    display: none;
+}
+
 .demo-header {
     display: flex;
     justify-content: space-between;
@@ -99,6 +127,7 @@ body {
 }
 
 #demo-panel button,
+#edit-bar button,
 #demo-show {
     padding: 0.15rem 0.4rem;
     border: 2px solid white;
@@ -110,7 +139,8 @@ body {
     cursor: pointer;
 }
 
-#demo-panel button:hover {
+#demo-panel button:hover,
+#edit-bar button:hover {
     background: rgba(255, 255, 255, 0.2);
 }
 

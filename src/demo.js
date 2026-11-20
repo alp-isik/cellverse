@@ -12,6 +12,7 @@ const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 const tourButtons = document.querySelectorAll("[data-tour]");
 const nowButton = document.getElementById("demo-now");
+const editButton = document.getElementById("demo-edit");
 const hourSlider = document.getElementById("demo-hour");
 
 // The number keys 1 to 4 pick a season. Key 0 is the Now button.
@@ -119,6 +120,12 @@ function setSeason(season) {
   showActiveButtons();
 }
 
+// The Edit button and key E: turns the edit mode on or off (see edit.js).
+function toggleEditMode() {
+  setEditMode(!isEditMode());
+  showActiveButtons();
+}
+
 function setPanelVisible(isVisible) {
   demoPanel.hidden = !isVisible;
   showButton.hidden = isVisible;
@@ -162,6 +169,7 @@ function showActiveButtons() {
   speedButtons.forEach((button) => {
     button.classList.toggle("active", Number(button.dataset.speed) === getPageSpeed());
   });
+  editButton.classList.toggle("active", isEditMode());
 }
 
 // Colors the hour slider like the sky over the day, with the sky color at the horizon.
@@ -218,6 +226,8 @@ function handleKey(event) {
     setPanelVisible(demoPanel.hidden);
   } else if (event.key === "t" || event.key === "T") {
     toggleTour();
+  } else if (event.key === "e" || event.key === "E") {
+    toggleEditMode();
   } else if (event.key === "0") {
     goToNow();
   } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
@@ -247,6 +257,7 @@ function startDemoMode() {
   });
 
   nowButton.addEventListener("click", goToNow);
+  editButton.addEventListener("click", toggleEditMode);
 
   hourSlider.addEventListener("pointerdown", () => {
     isDraggingSlider = true;

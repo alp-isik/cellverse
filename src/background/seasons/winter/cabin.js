@@ -390,9 +390,9 @@ function drawCabin(colors) {
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(left - 10, CABIN.baseY - 1, CABIN.wallHalfWidth * 2 + CABIN.depth + 12, 2);
 
-  // The steps and the path go after the snow, so they lie on top of it.
+  // The steps go after the snow, so they lie on top of it. The path is its own model (see winter.js),
+  // drawn right after the cabin.
   drawEntrance(colors);
-  drawStonePath(colors);
 }
 
 // Round smoke puffs rise from the chimney, drift right, grow and fade away.

@@ -49,6 +49,13 @@ function getCases() {
   cases.push({ name: "demo-keys-autumn", values: { hour: 12, demo: "", keys: "3,ArrowRight,ArrowRight" } });
   cases.push({ name: "demo-keys-pause-tour", values: { hour: 9, demo: "", keys: "2,ArrowLeft, ,t" } });
   cases.push({ name: "demo-hidden", values: { hour: 12, demo: "", keys: "h" } });
+  // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,
+  // and Reset after both. The Reset shot must have the same pixels as "edit-autumn".
+  const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "160,160,120,150" };
+  cases.push({ name: "edit-autumn", values: { season: "autumn", hour: 12, edit: "" } });
+  cases.push({ name: "edit-autumn-drag", values: benchDrag });
+  cases.push({ name: "edit-autumn-duplicate", values: { ...benchDrag, click: "edit-duplicate" } });
+  cases.push({ name: "edit-autumn-reset", values: { ...benchDrag, click: "edit-duplicate,edit-reset" } });
   return cases;
 }
 
