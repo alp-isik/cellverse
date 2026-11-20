@@ -34,6 +34,10 @@ const AUTUMN_MODELS = [
   makeAutumnTreeModel("yellow tree", 62, 168, 56, "yellowLeaves"),
   makeAutumnTreeModel("red tree", 262, 170, 60, "redLeaves"),
   makeAutumnTreeModel("orange tree 2", 300, 182, 96, "orangeLeaves"),
+  // Added on 2026-11-21. A seeded random plans their leaves, so the other random parts of the
+  // scene (like the lake shines) stay the same.
+  withSeededRandom(11, () => makeAutumnTreeModel("small yellow tree", 98, 174, 34, "yellowLeaves")),
+  withSeededRandom(12, () => makeAutumnTreeModel("small red tree", 222, 176, 36, "redLeaves")),
 ];
 
 const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4);
@@ -94,12 +98,7 @@ function drawBench(colors) {
 // A birch with a grass tuft at its foot. name must be different for each model in the season.
 // leafColors names the leaf colors in AUTUMN_COLORS.
 function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
-  const tree = makeStrokeTree(x, baseY, height);
-  return makeModel(name, getStrokeTreeBox(tree), (colors) => {
-    drawStrokeTree(tree, getStrokeTreeColors(colors, colors[leafColors]));
-    // Some trees stand below the bottom edge, so keep the grass on screen.
-    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
-  });
+  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors[leafColors]);
 }
 
 // The lake and the hill, without the details, for the strip between two seasons (see joins.js).

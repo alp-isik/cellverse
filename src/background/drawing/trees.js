@@ -216,6 +216,27 @@ function makeStrokeTree(x, baseY, height) {
   return { x, baseY, forkY, trunkWidth, forkWidth, clumps, limbs };
 }
 
+// A stroke tree as a model, with a grass tuft at its foot. getLeaves(colors) gives its 4 leaf shades.
+// The season's colors need the trunk colors and grassTuft. A copy plans its own leaves.
+function makeStrokeTreeModel(name, x, baseY, height, getLeaves) {
+  const makeParts = (tree) => {
+    const draw = (colors) => {
+      drawStrokeTree(tree, getStrokeTreeColors(colors, getLeaves(colors)));
+      // Some trees stand below the bottom edge, so keep the grass on screen.
+      drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
+    };
+    return { box: getStrokeTreeBox(tree), draw, drawEachFrame: null };
+  };
+
+  const parts = makeParts(makeStrokeTree(x, baseY, height));
+  const model = makeModel(name, parts.box, parts.draw);
+  // x is in the seed, so copies of two trees with the same variant number still look different.
+  model.makeVariant = (variant) => {
+    return makeParts(withSeededRandom(variant * 1000 + x, () => makeStrokeTree(x, baseY, height)));
+  };
+  return model;
+}
+
 // The box around a tree from makeStrokeTree: its leaf clumps and its trunk.
 function getStrokeTreeBox(tree) {
   let left = tree.x - tree.trunkWidth / 2;

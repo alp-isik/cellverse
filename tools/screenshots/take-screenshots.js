@@ -56,6 +56,12 @@ function getCases() {
   cases.push({ name: "edit-autumn-drag", values: benchDrag });
   cases.push({ name: "edit-autumn-duplicate", values: { ...benchDrag, click: "edit-duplicate" } });
   cases.push({ name: "edit-autumn-reset", values: { ...benchDrag, click: "edit-duplicate,edit-reset" } });
+  // A copy of a tree and of a pine, picked with a drag that does not move them. Each copy must
+  // have its own look.
+  const pickYellowTree = { season: "autumn", hour: 12, edit: "", drag: "62,130,62,130" };
+  const pickWinterPine = { season: "winter", hour: 12, edit: "", drag: "50,150,50,150" };
+  cases.push({ name: "edit-autumn-tree-copy", values: { ...pickYellowTree, click: "edit-duplicate" } });
+  cases.push({ name: "edit-winter-pine-copy", values: { ...pickWinterPine, click: "edit-duplicate" } });
   return cases;
 }
 

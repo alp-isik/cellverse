@@ -271,7 +271,7 @@ function drawArchedDoor(colors) {
   ctx.fillRect(centerX + 1.5, topY + 1.5, FINE_PIXEL, 10.5);
   ctx.fillStyle = colors.smoke;
   ctx.fillRect(centerX + 2.5, topY + 7, FINE_PIXEL, FINE_PIXEL);
-  ctx.fillStyle = colors.christmasTree;
+  ctx.fillStyle = colors.wreath;
   drawCircle(centerX, topY + 4.5, 1.5);
   ctx.fillStyle = colors.door;
   ctx.fillRect(centerX - FINE_PIXEL, topY + 4, 1, 1);

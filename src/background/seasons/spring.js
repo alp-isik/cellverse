@@ -40,6 +40,10 @@ const SPRING_MODELS = [
   makeSpringTuftModel("tuft 2", 150, 176),
   makeSpringTuftModel("tuft 3", 196, 166),
   makeSpringTuftModel("tuft 4", 222, 152),
+  // Added on 2026-11-21. A seeded random plans their leaves, so the other random parts of the
+  // scene (like the flowers) stay the same.
+  withSeededRandom(21, () => makeCherryTreeModel("small cherry tree 1", 104, 176, 34)),
+  withSeededRandom(22, () => makeCherryTreeModel("small cherry tree 2", 238, 180, 32)),
 ];
 
 const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
@@ -83,12 +87,7 @@ function drawSpringForest(colors, fromX, toX) {
 
 // A cherry tree in bloom, with a grass tuft at its foot.
 function makeCherryTreeModel(name, x, baseY, height) {
-  const tree = makeStrokeTree(x, baseY, height);
-  return makeModel(name, getStrokeTreeBox(tree), (colors) => {
-    drawStrokeTree(tree, getStrokeTreeColors(colors, colors.blossomTree));
-    // Some trees stand below the bottom edge, so keep the grass on screen.
-    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
-  });
+  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.blossomTree);
 }
 
 // A grass tuft 10 steps wide. Its box takes in the dark patch and the blades (see drawGrassTuft).
