@@ -54,18 +54,18 @@
         <!-- The buttons in a group touch, so a group reads as one control. -->
         <div class="demo-row">
             <div class="demo-group" aria-label="Season">
-                <button data-season="" title="Key 0">Real</button>
                 <button data-season="spring" title="Key 1">Spring</button>
                 <button data-season="summer" title="Key 2">Summer</button>
                 <button data-season="autumn" title="Key 3">Autumn</button>
                 <button data-season="winter" title="Key 4">Winter</button>
             </div>
+            <!-- Now goes back to the real date, time and season, at normal speed, with the tour off. -->
+            <button id="demo-now" title="Key 0: the real date, time and season">Now</button>
             <div class="demo-group" aria-label="Time of day">
                 <button data-jump="dawn">Dawn</button>
                 <button data-jump="day">Day</button>
                 <button data-jump="dusk">Dusk</button>
                 <button data-jump="night">Night</button>
-                <button id="demo-now">Now</button>
             </div>
         </div>
         <!-- demo.js colors the slider like the sky at each hour of the day. -->

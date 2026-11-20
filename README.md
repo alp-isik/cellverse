@@ -35,11 +35,12 @@ The browser asks to use your location, one time. The answer is saved in the brow
 
 Open `index.html?demo` to test the seasons and times of day. The clock and the scene both follow the demo time.
 
-- **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month (April, July, October or January), so the sun times match. **Real** goes back to the real season and the real time.
+- **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month (April, July, October or January), so the sun times match.
+- **Now**: one button between the seasons and the times of day. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), go back to now, or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds).
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
-- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 to 4 pick a season, T starts or stops the tour, H hides the panel.
+- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, H hides the panel.
 
 ### Testing in the address
 
