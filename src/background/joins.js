@@ -100,7 +100,8 @@ function fadeJoinSide(layer, fromOpacity, toOpacity) {
   // "destination-in" keeps the drawing only as solid as the gradient.
   layer.ctx.globalCompositeOperation = "destination-in";
   layer.ctx.fillStyle = fade;
-  layer.ctx.fillRect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+  // Only the join strip is used (see drawLayerStrip), so the fade covers only the strip.
+  layer.ctx.fillRect(0, 0, JOIN_WIDTH, HEIGHT);
   layer.ctx.globalCompositeOperation = "source-over";
 }
 
@@ -250,9 +251,9 @@ function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time, leftWo
   // Where only one side has something, like mountains, it fades out with its side.
   fadeJoinSide(joinLeftLayer, 1, 0);
   fadeJoinSide(joinRightLayer, 0, 1);
-  drawLayerAt(joinLeftLayer, 0);
+  drawLayerStrip(joinLeftLayer, 0, JOIN_WIDTH);
   ctx.globalCompositeOperation = "lighter";
-  drawLayerAt(joinRightLayer, 0);
+  drawLayerStrip(joinRightLayer, 0, JOIN_WIDTH);
   ctx.globalCompositeOperation = "source-over";
 
   drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY);

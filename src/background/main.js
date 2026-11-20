@@ -4,6 +4,7 @@
 // Add ?demo for a panel to click through them.
 
 const FRAMES_PER_SECOND = 12;
+const MOVING_FRAMES_PER_SECOND = 60;
 
 // Counts how often the layers were drawn. A scene layer that is not from this round is drawn again.
 let layerRound = 0;
@@ -61,11 +62,20 @@ function drawFrame() {
 }
 
 // Runs once for every frame of the screen, about 60 times per second. The scene moves only
-// FRAMES_PER_SECOND times per second, to save power. While the camera moves, the finished layers
-// are put together in every screen frame, so the slide looks smooth.
+// FRAMES_PER_SECOND times per second, to save power. While the camera moves, the layers are drawn
+// MOVING_FRAMES_PER_SECOND times per second, so the reflection on the water stays under the sun
+// or moon. Before, the reflection moved with the scene between two drawings, and jumped back.
+// On a screen faster than that, the finished layers are put together in the frames between,
+// so the slide stays smooth.
 function onScreenFrame() {
   const time = performance.now() / 1000;
-  if (time - lastLayerTime >= 1 / FRAMES_PER_SECOND) {
+  let framesPerSecond = FRAMES_PER_SECOND;
+  if (isCameraMoving()) {
+    framesPerSecond = MOVING_FRAMES_PER_SECOND;
+  }
+  // 0.9 leaves room for screen frames that come a little early, so a 60 Hz screen does not skip
+  // every other drawing.
+  if (time - lastLayerTime >= 0.9 / framesPerSecond) {
     drawFrame();
   } else if (isCameraMoving()) {
     const now = getPageTime();
