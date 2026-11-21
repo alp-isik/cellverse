@@ -233,6 +233,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 - Added: a small sailboat (`boat.js`). It waits at the lighthouse, sails along the horizon to a pier on the cape between spring and summer, waits there and sails back.
 - Added: a pier and 2 tiny cottages on the cape. Their windows glow at night.
 - Added: a smaller palm next to the big one, a bunch of coconuts where the fronds meet, and a whole and a cracked coconut at the foot of the trunk.
+- Changed: my layout from the edit mode is now in the code for everyone. In winter, the small pine by the cabin is the Christmas tree, with the lights scaled to its size, and 2 pines stand where the Christmas tree was. In summer, the small palm stands at the left edge, in front.
 - Tried: a pier on the spring lake. It hid behind a cherry tree, and the cape made more sense.
 - Tried: coconuts in many places: under the fronds (hidden), hanging below the crown (looked odd), and in front of the leaves. A cartoon palm picture from Alp showed the bunch right where the fronds meet.
 
