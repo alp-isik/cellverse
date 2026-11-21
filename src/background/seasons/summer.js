@@ -36,6 +36,9 @@ const SUMMER_COLORS = {
   lighthouse: "#f4f1ea",
   lighthouseShade: "#c9c4bb",
   lighthouseTop: "#c8423a",
+  // The keeper's dock by the lighthouse, where the sailboat moors.
+  dock: "#8a6242",
+  dockShade: "#5c3f2a",
 };
 
 // The lighthouse lamp glows, so the night does not make it darker. That is why it is not in SUMMER_COLORS.
@@ -527,14 +530,74 @@ function makeIslandModel() {
 }
 
 // The lighthouse on its rock. The lamp and its light move, so they are drawn in every frame.
+// The lighthouse with its keeper's cottage and its dock. The lamp, the light and the cottage window
+// move or glow, so they are drawn in every frame.
 function makeLighthouseModel() {
   const top = LIGHTHOUSE.baseY - LIGHTHOUSE.height - 3;
-  const box = { left: LIGHTHOUSE.x - 2, top, width: 7, height: LIGHTHOUSE.baseY + 2 - top };
+  const left = LIGHTHOUSE_DOCK.fromX;
+  const right = KEEPER_COTTAGE_X + KEEPER_COTTAGE[0].length * FINE_PIXEL;
+  const box = { left, top, width: right - left, height: LIGHTHOUSE.baseY + 2 - top };
+  const drawPlace = (colors) => {
+    drawLighthouseDock(colors);
+    drawLighthouse(colors);
+    drawKeeperCottage(colors);
+  };
   const drawLampAndLight = (colors, time, sky) => {
     drawLighthouseLamp(colors, time);
     drawLighthouseLight(time, sky.colors.starBrightness);
+    drawKeeperCottageWindowLight(sky.colors.starBrightness);
   };
-  return makeModel("lighthouse", box, drawLighthouse, "far", drawLampAndLight);
+  return makeModel("lighthouse", box, drawPlace, "far", drawLampAndLight);
+}
+
+// The keeper's cottage on the island, right of the lighthouse, white with a red roof like the tower.
+// One character per fine pixel: r is the roof, w the wall, s its shaded side, y the window, d the door.
+const KEEPER_COTTAGE = [
+  "...rrrr...",
+  "..rrrrrr..",
+  ".rrrrrrrr.",
+  "rrrrrrrrrr",
+  ".wwwwwwws.",
+  ".wywwdwws.",
+  ".wwwwdwws.",
+];
+const KEEPER_COTTAGE_X = LIGHTHOUSE.x + 5.5;
+// It stands on the island's sand line, at the horizon.
+const KEEPER_COTTAGE_Y = HORIZON_Y - 1 - KEEPER_COTTAGE.length * FINE_PIXEL;
+
+function drawKeeperCottage(colors) {
+  const palette = {
+    r: colors.lighthouseTop,
+    w: colors.lighthouse,
+    s: colors.lighthouseShade,
+    y: colors.rockShade,
+    d: colors.rockShade,
+  };
+  drawColorPicture(KEEPER_COTTAGE, palette, KEEPER_COTTAGE_X, KEEPER_COTTAGE_Y, FINE_PIXEL);
+}
+
+// At night, the cottage window glows. The light is not in SUMMER_COLORS, so the night does not darken it.
+function drawKeeperCottageWindowLight(brightness) {
+  if (brightness <= 0) {
+    return;
+  }
+  ctx.globalAlpha = brightness;
+  drawColorPicture(KEEPER_COTTAGE, { y: WINDOW_LIGHT_COLOR }, KEEPER_COTTAGE_X, KEEPER_COTTAGE_Y, FINE_PIXEL);
+  ctx.globalAlpha = 1;
+}
+
+// A small wooden dock from the lighthouse rock out to the left, where the sailboat moors (see boat.js).
+// It is like the pier on the cape: a plank deck with a dark edge under it, on posts.
+const LIGHTHOUSE_DOCK = { fromX: LIGHTHOUSE.x - 6.5, length: 5 };
+
+function drawLighthouseDock(colors) {
+  const dock = LIGHTHOUSE_DOCK;
+  ctx.fillStyle = colors.dockShade;
+  ctx.fillRect(dock.fromX + 1, HORIZON_Y - 1, FINE_PIXEL, 1.5);
+  ctx.fillRect(dock.fromX + 3.5, HORIZON_Y - 1, FINE_PIXEL, 1.5);
+  ctx.fillRect(dock.fromX, HORIZON_Y - 1.5, dock.length, FINE_PIXEL);
+  ctx.fillStyle = colors.dock;
+  ctx.fillRect(dock.fromX, HORIZON_Y - 2, dock.length, FINE_PIXEL);
 }
 
 // How many seconds the lighthouse light takes to turn around once. The lamp flashes when the light
@@ -635,6 +698,8 @@ function drawSummer(colors, time, sky) {
     lighthouse: colors.lighthouse,
     lighthouseShade: colors.lighthouseShade,
     lighthouseTop: colors.lighthouseTop,
+    dock: colors.dock,
+    dockShade: colors.dockShade,
   };
   // The cache is named after the season, so the edit mode can draw it again (see edit.js).
   drawCached("summer", islandColors, () => drawModels(SUMMER_MODELS, islandColors, "far"));

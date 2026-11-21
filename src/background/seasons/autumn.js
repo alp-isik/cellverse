@@ -20,7 +20,11 @@ const AUTUMN_COLORS = {
   orangeLeaves: ["#7a3a12", "#c4581c", "#ec8a2e", "#f8c27a"],
   redLeaves: ["#5e1a14", "#9e2f22", "#cf4a2f", "#ee8a5e"],
   yellowLeaves: ["#6e5212", "#b88a1e", "#e3b83a", "#f6e08a"],
+  // The park bench: wooden slats with a light top edge and a dark underside, on dark iron ends.
+  benchLight: "#8a5a36",
   bench: "#5a3a26",
+  benchShade: "#3a2416",
+  benchIron: "#26221f",
 };
 
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
@@ -84,15 +88,48 @@ function drawAutumnHill(colors) {
   });
 }
 
-// A bench seen from behind, facing the lake, with a grass tuft at each leg.
+// A park bench seen from behind, facing the lake: 2 wooden slats on the backrest, the edge of the seat
+// under them, and dark iron ends with an armrest and feet. A few fallen leaves lie on it, and a grass
+// tuft grows at each leg.
+const BENCH = { left: 148, width: 28, backTopY: 156, seatY: 162.5, groundY: 170 };
+
 function drawBench(colors) {
+  const right = BENCH.left + BENCH.width;
+
+  // The iron ends: a post from the backrest down to the ground, a foot, and an armrest to the front.
+  ctx.fillStyle = colors.benchIron;
+  [BENCH.left + 2, right - 3.5].forEach((postX) => {
+    ctx.fillRect(postX, BENCH.backTopY - 0.5, 1.5, BENCH.groundY - BENCH.backTopY + 0.5);
+    ctx.fillRect(postX - 0.5, BENCH.groundY - FINE_PIXEL, 2.5, FINE_PIXEL);
+    ctx.fillRect(postX - 0.5, BENCH.seatY - 2.5, 2.5, FINE_PIXEL);
+  });
+
+  // The seat's back edge shows under the backrest, a bit lighter, because its top catches the light.
   ctx.fillStyle = colors.bench;
-  ctx.fillRect(148, 156, 28, 2);
-  ctx.fillRect(148, 160, 28, 2);
-  ctx.fillRect(150, 156, 2, 14);
-  ctx.fillRect(172, 156, 2, 14);
-  drawGrassTuft(150, 170, 8, colors.grassTuft);
-  drawGrassTuft(173, 170, 8, colors.grassTuft);
+  ctx.fillRect(BENCH.left + 1, BENCH.seatY, BENCH.width - 2, 1);
+  ctx.fillStyle = colors.benchLight;
+  ctx.fillRect(BENCH.left + 1, BENCH.seatY, BENCH.width - 2, FINE_PIXEL);
+
+  // 2 slats on the backrest. Each has a light top edge and a dark underside.
+  [BENCH.backTopY, BENCH.backTopY + 3].forEach((slatY) => {
+    ctx.fillStyle = colors.bench;
+    ctx.fillRect(BENCH.left, slatY, BENCH.width, 2);
+    ctx.fillStyle = colors.benchLight;
+    ctx.fillRect(BENCH.left, slatY, BENCH.width, FINE_PIXEL);
+    ctx.fillStyle = colors.benchShade;
+    ctx.fillRect(BENCH.left, slatY + 1.5, BENCH.width, FINE_PIXEL);
+  });
+
+  // A few fallen leaves on the top slat and on the seat.
+  ctx.fillStyle = colors.fallenLeaves[0];
+  ctx.fillRect(BENCH.left + 6, BENCH.backTopY - FINE_PIXEL, 1, FINE_PIXEL);
+  ctx.fillStyle = colors.fallenLeaves[1];
+  ctx.fillRect(BENCH.left + 19, BENCH.backTopY - FINE_PIXEL, 1, FINE_PIXEL);
+  ctx.fillStyle = colors.fallenLeaves[2];
+  ctx.fillRect(BENCH.left + 12, BENCH.seatY - FINE_PIXEL, 1, FINE_PIXEL);
+
+  drawGrassTuft(BENCH.left + 2, BENCH.groundY, 8, colors.grassTuft);
+  drawGrassTuft(right - 3, BENCH.groundY, 8, colors.grassTuft);
 }
 
 // A birch with a grass tuft at its foot. name must be different for each model in the season.
