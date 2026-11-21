@@ -326,7 +326,8 @@ function getPineTierBend(pine, tier, time) {
   // Each tier also flutters a little, at its own speed and its own moment.
   const flutterSpeed = 1.5 + pseudoRandom(pine.x, tier.index) * 1.5;
   const flutter = 0.3 * Math.sin(time * flutterSpeed + pseudoRandom(tier.index, pine.x) * 6.3);
-  return (sway * gust + flutter) * (0.6 + 0.6 * tier.heightShare);
+  // A stronger wind bends the branches further (see weather/wind.js).
+  return (sway * gust + flutter) * (0.6 + 0.6 * tier.heightShare) * getWindStrength();
 }
 
 // How far the branch moves down at x, in grid steps. Near the trunk it stays still, and the

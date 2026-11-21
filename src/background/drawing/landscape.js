@@ -144,4 +144,5 @@ function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
   });
 
   drawReflection(sky, HORIZON_Y, bottomY, time);
+  drawRainRings(HORIZON_Y, bottomY, time, sky);
 }

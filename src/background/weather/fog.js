@@ -1,0 +1,27 @@
+// Fog: a haze in front of the scene. It is thickest at the horizon, so it hides the far mountains
+// and the far shore, and thinner near the bottom, where things are close.
+
+const FOG_COLOR = "#c3c9d0";
+// How thick the fog is at the horizon, at the top of the sky and at the bottom edge (0 to 1).
+const FOG_AT_HORIZON = 0.7;
+const FOG_AT_TOP = 0.35;
+const FOG_AT_BOTTOM = 0.15;
+
+// amount goes from 0 to 1. The fog takes the sky's tint, so it is dark at night.
+function drawFog(amount, skyColors) {
+  const color = mixColors(FOG_COLOR, skyColors.tint, skyColors.tintAmount);
+  ctx.fillStyle = color;
+  // One row per grid step, from the top to the bottom.
+  for (let y = 0; y < HEIGHT; y += 1) {
+    let thickness;
+    if (y < HORIZON_Y) {
+      thickness = FOG_AT_TOP + (FOG_AT_HORIZON - FOG_AT_TOP) * (y / HORIZON_Y);
+    } else {
+      const share = (y - HORIZON_Y) / (HEIGHT - HORIZON_Y);
+      thickness = FOG_AT_HORIZON + (FOG_AT_BOTTOM - FOG_AT_HORIZON) * share;
+    }
+    ctx.globalAlpha = thickness * amount;
+    ctx.fillRect(0, y, WIDTH, 1);
+  }
+  ctx.globalAlpha = 1;
+}

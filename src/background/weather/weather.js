@@ -6,15 +6,17 @@
 
 const WEATHER_REFRESH_MINUTES = 15;
 
-// How each kind of weather looks. cloudCover goes from 0 (clear) to 1 (overcast). rain and snow go
-// from 0 (none) to 1 (heavy).
+// How each kind of weather looks. cloudCover goes from 0 (clear) to 1 (overcast). rain, snow and
+// fog go from 0 (none) to 1 (heavy). thunder is true in a storm. wind is the wind speed in km/h
+// for the test weather (see wind.js). The real weather uses the real wind.
 const WEATHER_LOOKS = {
-  clear: { cloudCover: 0, rain: 0, snow: 0 },
-  cloudy: { cloudCover: 0.5, rain: 0, snow: 0 },
-  overcast: { cloudCover: 1, rain: 0, snow: 0 },
-  rain: { cloudCover: 1, rain: 0.6, snow: 0 },
-  snow: { cloudCover: 0.9, rain: 0, snow: 0.7 },
-  storm: { cloudCover: 1, rain: 1, snow: 0 },
+  clear: { cloudCover: 0, rain: 0, snow: 0, fog: 0, thunder: false, wind: 5 },
+  cloudy: { cloudCover: 0.5, rain: 0, snow: 0, fog: 0, thunder: false, wind: 10 },
+  overcast: { cloudCover: 1, rain: 0, snow: 0, fog: 0, thunder: false, wind: 10 },
+  fog: { cloudCover: 0.7, rain: 0, snow: 0, fog: 1, thunder: false, wind: 3 },
+  rain: { cloudCover: 1, rain: 0.6, snow: 0, fog: 0, thunder: false, wind: 20 },
+  snow: { cloudCover: 0.9, rain: 0, snow: 0.7, fog: 0, thunder: false, wind: 15 },
+  storm: { cloudCover: 1, rain: 1, snow: 0, fog: 0, thunder: true, wind: 45 },
 };
 
 // The weather now. temperature is in degrees C, and null until the first answer comes.
@@ -22,7 +24,6 @@ const WEATHER_LOOKS = {
 const weather = { kind: "clear", temperature: null, windSpeed: 0 };
 
 // Turns a weather code from Open-Meteo (the WMO codes) into one of the kinds in WEATHER_LOOKS.
-// Fog has no look of its own yet, so it counts as overcast.
 function getWeatherKind(code) {
   if (code <= 1) {
     return "clear";
@@ -30,8 +31,11 @@ function getWeatherKind(code) {
   if (code === 2) {
     return "cloudy";
   }
-  if (code === 3 || code === 45 || code === 48) {
+  if (code === 3) {
     return "overcast";
+  }
+  if (code === 45 || code === 48) {
+    return "fog";
   }
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
     return "snow";
@@ -52,13 +56,17 @@ function getTestWeatherKind() {
   return null;
 }
 
-// The look of the weather to show: the test weather, or the real one.
-function getWeatherLook() {
+// The kind of weather to show: the test weather, or the real one.
+function getShownWeatherKind() {
   const testKind = getTestWeatherKind();
   if (testKind !== null) {
-    return WEATHER_LOOKS[testKind];
+    return testKind;
   }
-  return WEATHER_LOOKS[weather.kind];
+  return weather.kind;
+}
+
+function getWeatherLook() {
+  return WEATHER_LOOKS[getShownWeatherKind()];
 }
 
 // Asks Open-Meteo for the weather now. The place is rounded to about 1 km, which is enough for
@@ -84,15 +92,27 @@ async function refreshWeather() {
   }
 }
 
-// Shows the temperature under the clock, once it is known.
+// Shows the weather icon and the temperature under the clock. It shows once the real weather is
+// known, or right away for a test weather (then without a temperature).
+// It runs every second, so the icon changes to the moon when the night comes.
 function showWeatherWidget() {
   const widget = document.getElementById("weather-widget");
-  if (weather.temperature === null) {
+  if (weather.temperature === null && getTestWeatherKind() === null) {
     widget.hidden = true;
     return;
   }
   widget.hidden = false;
-  widget.textContent = `${Math.round(weather.temperature)}°C`;
+
+  const now = getPageTime();
+  const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
+  const isNight = !isSunUp(getCurrentHour(now), sunTimes);
+  drawWeatherIcon(document.getElementById("weather-icon"), getShownWeatherKind(), isNight);
+
+  let temperatureText = "";
+  if (weather.temperature !== null) {
+    temperatureText = `${Math.round(weather.temperature)}°C`;
+  }
+  document.getElementById("weather-temperature").textContent = temperatureText;
 }
 
 // The sky colors with the weather in them. Clouds make the sky and the ground greyer and a bit
@@ -116,7 +136,8 @@ function addWeatherToSky(skyColors) {
     cloudLight: mixColors(skyColors.cloudLight, OVERCAST_SKY_COLOR, greyAmount),
     cloudShadow: mixColors(skyColors.cloudShadow, OVERCAST_SKY_COLOR, greyAmount),
     tint: mixColors(skyColors.tint, OVERCAST_GROUND_TINT, look.cloudCover * dayShare),
-    tintAmount: Math.min(0.8, skyColors.tintAmount + look.cloudCover * 0.25 * dayShare),
+    // Rain makes the ground wet, so a bit darker still.
+    tintAmount: Math.min(0.8, skyColors.tintAmount + (look.cloudCover * 0.25 + look.rain * 0.1) * dayShare),
     isLightHidden: look.cloudCover >= 0.9,
   };
 }
@@ -141,23 +162,32 @@ function drawWeatherClouds(skyColors, time) {
   }
   const loopWidth = WIDTH + 50;
   WEATHER_CLOUDS.forEach((cloud) => {
-    const x = Math.floor((cloud.x + time * cloud.speed) % loopWidth) - 50;
+    const x = Math.floor((cloud.x + time * cloud.speed * getWindStrength()) % loopWidth) - 50;
     drawCloud(skyColors, cloud.puffs, x, cloud.y);
   });
 }
 
-// Rain and snow fall in front of everything, so they are drawn on the screen after the world.
+// Fog, rain, snow and lightning are in front of everything, so they are drawn on the screen after
+// the world.
 function drawWeatherInFront(skyColors, time) {
   const look = getWeatherLook();
+  if (look.fog > 0) {
+    drawFog(look.fog, skyColors);
+  }
   if (look.rain > 0) {
     drawRain(look.rain, skyColors, time);
   }
   if (look.snow > 0) {
     drawSnow(look.snow, skyColors, time);
   }
+  if (look.thunder) {
+    drawThunder(time);
+  }
 }
 
 function startWeather() {
+  showWeatherWidget();
+  setInterval(showWeatherWidget, 1000);
   if (getTestWeatherKind() !== null) {
     return;
   }
