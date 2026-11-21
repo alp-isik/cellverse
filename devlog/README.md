@@ -2,22 +2,22 @@
 
 Progress log for the digital clock. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed.
 
-| #   | Date       | Entry                                                             |
-| --- | ---------- | ----------------------------------------------------------------- |
-| 1   | 2026-02-05 | [First clock](#1-first-clock)                                     |
-| 2   | 2026-10-02 | [README](#2-readme)                                               |
-| 3   | 2026-11-18 | [Pixel beach](#3-pixel-beach)                                     |
-| 4   | 2026-11-18 | [Four seasons and the real sun](#4-four-seasons-and-the-real-sun) |
-| 5   | 2026-11-18 | [Marker style](#5-marker-style)                                   |
-| 6   | 2026-11-18 | [Lakes, mountains and speed](#6-lakes-mountains-and-speed)        |
-| 7   | 2026-11-18 | [Wind and small details](#7-wind-and-small-details)               |
-| 8   | 2026-11-18 | [One world with a camera](#8-one-world-with-a-camera)             |
-| 9   | 2026-11-18 | [One world, polished](#9-one-world-polished)                      |
-| 10  | 2026-11-18 | [Code tidy-up](#10-code-tidy-up)                                  |
-| 11  | 2026-11-19 | [Pines like a picture](#11-pines-like-a-picture)                  |
-| 12  | 2026-11-20 | [Edit mode](#12-edit-mode)                                        |
+| #   | Date       | Entry                                                                 |
+| --- | ---------- | --------------------------------------------------------------------- |
+| 1   | 2026-02-05 | [First clock](#1-first-clock)                                         |
+| 2   | 2026-10-02 | [README](#2-readme)                                                   |
+| 3   | 2026-11-18 | [Pixel beach](#3-pixel-beach)                                         |
+| 4   | 2026-11-18 | [Four seasons and the real sun](#4-four-seasons-and-the-real-sun)     |
+| 5   | 2026-11-18 | [Marker style](#5-marker-style)                                       |
+| 6   | 2026-11-18 | [Lakes, mountains and speed](#6-lakes-mountains-and-speed)            |
+| 7   | 2026-11-18 | [Wind and small details](#7-wind-and-small-details)                   |
+| 8   | 2026-11-18 | [One world with a camera](#8-one-world-with-a-camera)                 |
+| 9   | 2026-11-18 | [One world, polished](#9-one-world-polished)                          |
+| 10  | 2026-11-18 | [Code tidy-up](#10-code-tidy-up)                                      |
+| 11  | 2026-11-19 | [Pines like a picture](#11-pines-like-a-picture)                      |
+| 12  | 2026-11-20 | [Edit mode](#12-edit-mode)                                            |
 | 13  | 2026-11-21 | [Phones, speed and smooth slides](#13-phones-speed-and-smooth-slides) |
-| 14  | 2026-11-21 | [Lighthouse, boat and palms](#14-lighthouse-boat-and-palms)       |
+| 14  | 2026-11-21 | [Lighthouse, boat and palms](#14-lighthouse-boat-and-palms)           |
 
 ## 1. First clock
 
@@ -225,7 +225,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 
 2026-11-21
 
-![Summer: 2 palms, coconuts at the top and at the foot, and the boat at the lighthouse](images/12-summer.png)
+![Summer: the small palm at the left, coconuts at the top and at the foot, and the boat at the lighthouse dock](images/12-summer.png)
 ![The boat at the pier on the cape, by 2 small cottages](images/12-boat-at-pier.png)
 ![The lighthouse at night: its beam and the light on the sea](images/12-lighthouse-night.png)
 
@@ -234,6 +234,9 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 - Added: a pier and 2 tiny cottages on the cape. Their windows glow at night.
 - Added: a smaller palm next to the big one, a bunch of coconuts where the fronds meet, and a whole and a cracked coconut at the foot of the trunk.
 - Changed: my layout from the edit mode is now in the code for everyone. In winter, the small pine by the cabin is the Christmas tree, with the lights scaled to its size, and 2 pines stand where the Christmas tree was. In summer, the small palm stands at the left edge, in front.
+![Winter at night: the small Christmas tree by the cabin, and 2 pines where it stood before](images/12-winter-christmas-tree.png)
+![Autumn: the new park bench](images/12-autumn-bench.png)
+
 - Added: a keeper's cottage next to the lighthouse, with a window that glows at night, and a small dock where the boat moors.
 - Changed: the autumn bench is a park bench now: 2 wooden slats with a light top edge, dark iron ends with armrests, and a few fallen leaves on it.
 - Tried: a pier on the spring lake. It hid behind a cherry tree, and the cape made more sense.
