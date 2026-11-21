@@ -7,15 +7,16 @@ A live digital clock over an animated pixel-art scene that follows the season an
 - Shows the current time as `HH:MM:SS`
 - A different scene for each season:
   - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, a butterfly and falling petals
-  - **Summer**: a beach with a palm tree, waves, a moving tide, and an island with a lighthouse on the horizon
+  - **Summer**: a beach with 2 palms and coconuts, waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages
   - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench and falling leaves
   - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, and falling snow
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
 - Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
+- An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - South of the equator, the seasons switch around
-- The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size
+- The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
 
 ## Devlog
 
@@ -76,6 +77,7 @@ src/
     season.js         the table of the 4 seasons, and which season to show
     joins.js          the strips between two seasons, where one season turns into the next
     camera.js         the camera over the world: the slide to a new season, and the tour
+    boat.js           the sailboat that sails between the lighthouse and the pier on the cape
     edit.js           the edit mode: drag the parts of a scene
     main.js           draws the scene 12 times per second
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look

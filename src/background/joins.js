@@ -27,6 +27,57 @@ const BEACH_LENGTH = 60;
 // How wide the slope is where the mountains rise from the sea, in grid steps.
 const MOUNTAIN_RISE_WIDTH = 70;
 
+// A small wooden pier at the tip of the cape in the join between spring and summer. It goes out from
+// the end of the far shore into the sea, on posts. The sailboat docks at its end (see boat.js).
+// In join x. The far shore's rows end SHORE_OVERHANG past the coast.
+const CAPE_PIER = { fromX: LAND_REACH_TO_OPEN_SEA + SHORE_OVERHANG - 1, length: 12 };
+
+// 2 tiny cottages on the cape, by the pier, in front of the far forest. One character per fine pixel:
+// r is the roof, w the wall, d the door and y a window. The windows light up at night.
+const CAPE_COTTAGE = [
+  "...rr...",
+  "..rrrr..",
+  ".rrrrrr.",
+  "rrrrrrrr",
+  ".wwwwww.",
+  ".wydwyw.",
+  ".wwdwww.",
+];
+// In join x: the left edge of each cottage, and its roof color in spring's colors.
+const CAPE_COTTAGES = [
+  { x: 68, roof: "houseRoof" },
+  { x: 76, roof: "houseRoofOther" },
+];
+
+// The cottages stand on the far shore. sky gives the night: windows glow as it gets dark.
+function drawCapeCottages(colors, sky) {
+  const height = CAPE_COTTAGE.length * FINE_PIXEL;
+  const topY = HORIZON_Y - 1.5 - height;
+  CAPE_COTTAGES.forEach((cottage) => {
+    const palette = { r: colors[cottage.roof], w: colors.houseWall, d: colors.houseDoor, y: colors.houseWindow };
+    drawColorPicture(CAPE_COTTAGE, palette, cottage.x, topY, FINE_PIXEL);
+    // The window light glows, so it uses WINDOW_LIGHT_COLOR from cabin.js, not the tinted colors.
+    const glow = sky.colors.starBrightness;
+    if (glow > 0) {
+      ctx.globalAlpha = glow;
+      drawColorPicture(CAPE_COTTAGE, { y: WINDOW_LIGHT_COLOR }, cottage.x, topY, FINE_PIXEL);
+      ctx.globalAlpha = 1;
+    }
+  });
+}
+
+// The pier on the cape, seen from the side: a plank deck with a dark edge under it,
+// and a post every 3 steps down into the water. colors are spring's.
+function drawCapePier(colors) {
+  ctx.fillStyle = colors.pierShade;
+  for (let x = CAPE_PIER.fromX + 2; x < CAPE_PIER.fromX + CAPE_PIER.length; x += 3) {
+    ctx.fillRect(x, HORIZON_Y - 1, FINE_PIXEL, 1.5);
+  }
+  ctx.fillRect(CAPE_PIER.fromX, HORIZON_Y - 1.5, CAPE_PIER.length, FINE_PIXEL);
+  ctx.fillStyle = colors.pier;
+  ctx.fillRect(CAPE_PIER.fromX, HORIZON_Y - 2, CAPE_PIER.length, FINE_PIXEL);
+}
+
 // Where the trees in a join stand, in grid steps from the join's left edge.
 // The big trees at the edge of each season reach about 35 steps into the join, so these two stand
 // between them. They are small enough that no tree covers another one.
@@ -257,9 +308,15 @@ function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time, leftWo
   ctx.globalCompositeOperation = "source-over";
 
   drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY);
+  // The join starts where the left season ends in the world.
+  drawBoatOnPiece(leftWorldX + WIDTH, time, sky);
 
   if (SCENES[rightSeason].drawFarLand === null) {
     drawFarLandToSea(leftSide, rightColors, true);
+    if (leftSeason === "spring") {
+      drawCapeCottages(leftColors, sky);
+      drawCapePier(leftColors);
+    }
   } else if (SCENES[leftSeason].drawFarLand === null) {
     drawFarLandToSea(rightSide, leftColors, false);
   }

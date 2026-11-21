@@ -2,19 +2,22 @@
 
 Progress log for the digital clock. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed.
 
-| # | Date | Entry |
-| --- | --- | --- |
-| 1 | 2026-02-05 | [First clock](#1-first-clock) |
-| 2 | 2026-10-02 | [README](#2-readme) |
-| 3 | 2026-11-18 | [Pixel beach](#3-pixel-beach) |
-| 4 | 2026-11-18 | [Four seasons and the real sun](#4-four-seasons-and-the-real-sun) |
-| 5 | 2026-11-18 | [Marker style](#5-marker-style) |
-| 6 | 2026-11-18 | [Lakes, mountains and speed](#6-lakes-mountains-and-speed) |
-| 7 | 2026-11-18 | [Wind and small details](#7-wind-and-small-details) |
-| 8 | 2026-11-18 | [One world with a camera](#8-one-world-with-a-camera) |
-| 9 | 2026-11-18 | [One world, polished](#9-one-world-polished) |
-| 10 | 2026-11-18 | [Code tidy-up](#10-code-tidy-up) |
-| 11 | 2026-11-19 | [Pines like a picture](#11-pines-like-a-picture) |
+| #   | Date       | Entry                                                             |
+| --- | ---------- | ----------------------------------------------------------------- |
+| 1   | 2026-02-05 | [First clock](#1-first-clock)                                     |
+| 2   | 2026-10-02 | [README](#2-readme)                                               |
+| 3   | 2026-11-18 | [Pixel beach](#3-pixel-beach)                                     |
+| 4   | 2026-11-18 | [Four seasons and the real sun](#4-four-seasons-and-the-real-sun) |
+| 5   | 2026-11-18 | [Marker style](#5-marker-style)                                   |
+| 6   | 2026-11-18 | [Lakes, mountains and speed](#6-lakes-mountains-and-speed)        |
+| 7   | 2026-11-18 | [Wind and small details](#7-wind-and-small-details)               |
+| 8   | 2026-11-18 | [One world with a camera](#8-one-world-with-a-camera)             |
+| 9   | 2026-11-18 | [One world, polished](#9-one-world-polished)                      |
+| 10  | 2026-11-18 | [Code tidy-up](#10-code-tidy-up)                                  |
+| 11  | 2026-11-19 | [Pines like a picture](#11-pines-like-a-picture)                  |
+| 12  | 2026-11-20 | [Edit mode](#12-edit-mode)                                        |
+| 13  | 2026-11-21 | [Phones, speed and smooth slides](#13-phones-speed-and-smooth-slides) |
+| 14  | 2026-11-21 | [Lighthouse, boat and palms](#14-lighthouse-boat-and-palms)       |
 
 ## 1. First clock
 
@@ -180,6 +183,58 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 - Fixed: each far pine was split into a light half and a dark half by a straight line down its middle, so the forest looked striped. Now the split slants inside each tier and moves a bit per tier.
 - Fixed: far pines of the same size next to each other had their tiers at the same rows, and the same snow length, so their snow made a grid of slashes. Now each tree's tiers start at its own offset, and each tier's snow has its own length, from a short lump to a long line. Tried: the same snow on both edges, but it looked like a white outline. Tried: only a small lump or a short line on the right, but the right side looked bare. Tried: a belt from the middle that curves up to the edge, but the snow looked wormy.
 - Learned: put the picture and my drawing side by side at the same height. It shows the real differences: the shape, how much light, the slope of the strokes.
+
+## 12. Edit mode
+
+2026-11-20 and 2026-11-21
+
+![Edit mode in autumn: the edit bar at the top, and a copied tree with its own leaves](images/10-edit-mode.png)
+
+- Added: an edit mode. The Edit button or key E in the demo panel turns it on, or `?edit` in the address. Point at a part of the scene to see its box, and drag it somewhere else.
+- Added: an edit bar at the top with the name and place of the picked part, and the buttons Duplicate, Delete, Export and Reset. The browser saves the moved places and the copies, so they stay after a reload.
+- Added: every part of every season is a model now (`drawing/models.js`): each far tree and far pine, the big trees, the bench, the cabin and its path, the island, the lighthouse and the palm. The mountains stay fixed, because they run on into the joins.
+- Added: a copied tree gets its own leaves, and a copied pine its own branches.
+- Added: more front trees: a small yellow and a small red tree in autumn, 2 small cherry trees in spring, a small pine in winter. The middle stays clear for the clock.
+- Changed: the picked part is drawn on top of everything, so it never hides behind another one.
+- Changed: the Christmas tree uses the same colors and snow as the other pines.
+- Changed: one Now button in the demo panel takes the place of the Real and Now buttons.
+- Tried: a box around every part at once. With all the far trees, it was too many boxes. Now only the part under the mouse and the picked part show a box.
+- Tried: copies that look exactly like the part they copy. 2 trees side by side looked like twins.
+
+![Winter at night: taller mountains with moonlit snow](images/10-winter-night.png)
+
+- Changed: the mountains are about 25% taller.
+- Fixed: at night the mountain snow looked grey and flat, and the shaded snow was as dark as the rock. The helper colors for light and shade are now darkened by the night like the rest, and the snow catches the moonlight, so the night darkens it less.
+
+![Autumn with the 2 new small trees](images/10-autumn-front-trees.png)
+
+## 13. Phones, speed and smooth slides
+
+2026-11-21
+
+![A phone held upright: the middle of the scene, with a hint to rotate](images/11-phone-upright.png)
+
+- Added: on a screen held upright, the scene shows its middle (the clock, the lake and the moon), with a small "Rotate for the full view" hint that can be closed.
+- Added: `tools/speed/time-frames.js` times one frame in each season.
+- Changed: a frame takes about 2 to 4 ms, down from 11 to 18 ms. The 2 joins beside a season were drawn even when they were off the screen, and the palm's crown is now cached at 48 moments of its sway.
+- Fixed: during a slide or the tour, the reflection on the water skipped. The scene is now drawn 60 times per second while the camera moves, and 12 times per second when it stands still.
+- Learned: headless Chrome keeps a page at least 512 wide, so a phone test needs a window with the phone's shape, not its size.
+- Learned: time the parts of a frame before making it faster. The slow part was not the one I expected.
+
+## 14. Lighthouse, boat and palms
+
+2026-11-21
+
+![Summer: 2 palms, coconuts at the top and at the foot, and the boat at the lighthouse](images/12-summer.png)
+![The boat at the pier on the cape, by 2 small cottages](images/12-boat-at-pier.png)
+![The lighthouse at night: its beam and the light on the sea](images/12-lighthouse-night.png)
+
+- Added: at dusk and at night, the lighthouse beam sweeps around, and each flash throws a streak of light on the sea.
+- Added: a small sailboat (`boat.js`). It waits at the lighthouse, sails along the horizon to a pier on the cape between spring and summer, waits there and sails back.
+- Added: a pier and 2 tiny cottages on the cape. Their windows glow at night.
+- Added: a smaller palm next to the big one, a bunch of coconuts where the fronds meet, and a whole and a cracked coconut at the foot of the trunk.
+- Tried: a pier on the spring lake. It hid behind a cherry tree, and the cape made more sense.
+- Tried: coconuts in many places: under the fronds (hidden), hanging below the crown (looked odd), and in front of the leaves. A cartoon palm picture from Alp showed the bunch right where the fronds meet.
 
 ## Next: merge the weather app
 

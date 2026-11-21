@@ -59,7 +59,7 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] The Christmas tree is a pine like the other big ones: the same colors and snow, with its lights and star.
 - [x] The picked part is drawn on top of everything (`drawPickedModel`), so it never hides behind another part.
 - [ ] An Add list in the edit bar: pick a kind of part for the season (tree, pine, bush, tuft, bench) and add a new one, not only a copy of one that is there.
-- [ ] Summer has only the palm in front. Maybe a second, smaller palm, or a beach item.
+- [x] Summer (2026-11-21): at dusk and night the lighthouse beam sweeps around, and each flash throws a streak of light on the sea. A small sailboat (`boat.js`) waits at the lighthouse, sails along the horizon to a pier on the cape in the join between spring and summer, waits there and sails back. Each piece draws it at its world place, behind its trees. A small, young palm stands next to the palm. Like a cartoon palm, 4 coconuts sit in a bunch where the fronds meet, and a whole and a cracked coconut lie at the foot of the trunk. A whole and a cracked coconut lie on the sand. 2 tiny cottages stand on the cape by the pier, with windows that glow at night.
 - [x] The mountains are about 25% taller.
 - [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
 - [x] Mountain snow catches the moonlight: the tint darkens the snow colors only 70% as much (`MOONLIT_COLOR_NAMES` in `colors.js`), so the shaded snow at night is not as dark as the rock.
