@@ -19,6 +19,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 13  | 2026-11-21 | [Phones, speed and smooth slides](#13-phones-speed-and-smooth-slides) |
 | 14  | 2026-11-21 | [Lighthouse, boat and palms](#14-lighthouse-boat-and-palms)           |
 | 15  | 2026-11-21 | [Real weather, part 1](#15-real-weather-part-1)                       |
+| 16  | 2026-11-21 | [Real weather, part 2](#16-real-weather-part-2)                       |
 
 ## 1. First clock
 
@@ -258,9 +259,24 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 - Fixed: at night the rain had the dark night tint and vanished. Now it takes only half of the tint.
 - Learned: the lights (lighthouse, windows) use the darkness to know when to glow. Clouds must hide the stars without making the night less dark, or the lights go out.
 
-## Next: the rest of the weather
+## 16. Real weather, part 2
+
+2026-11-21
+
+![Fog in autumn: the far shore fades away](images/14-weather-fog.png)
+![A storm in summer: a lightning bolt and a flash](images/14-weather-lightning.png)
+
+- Added: fog, a haze that is thickest at the horizon, so it hides the far mountains and the far shore.
+- Added: thunder in a storm, a lightning bolt and a white flash every 7 seconds.
+- Added: rings on the lakes and the sea where the rain lands, and darker, wet ground in the rain.
+- Added: wind. A strong wind makes the pines sway harder, the clouds drift faster, and the leaves, petals and snow blow further. Calm and light wind keep the normal look.
+- Added: a small pixel icon next to the temperature: the sun or the moon, a cloud, fog, rain, snow or a storm.
+- Changed: the code is in folders by job: `core/` (the address and the page time), `ui/` (clock, panels, edit mode), and in the scene `sky/` and `world/` next to `drawing/`, `seasons/` and `weather/`. All screenshots had the same pixels before and after the move.
+- Learned: a shell command with a "°" sign in it broke. Writing the script to a file first worked.
+
+## Next
 
 ![My weather app: Oslo, 1.1 °C, clear sky](images/08-weather-app.png)
 
-- Fog, wind (trees sway more, clouds drift faster), thunder in a storm, and rings on the water in the rain.
+- Clouds that dim the sun, and cloud shadows on the ground.
 - Later: a city search, like in my [weather app](https://github.com/alp-isik/weather-app), that slides to that city's season and weather.
