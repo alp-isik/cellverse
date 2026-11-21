@@ -6,8 +6,17 @@ Last update: 2026-11-20.
 
 ## Now
 
-- Next: the last weather items (phase 5): clouds that dim the sun, cloud shadows, and what happens to the weather-app repo. Then the city search (phase 6) or the Add list in the edit bar (phase 4).
-- `main` holds the working version. Start a short branch for each feature.
+Last session: 2026-11-21. Stopped at the usage limit, with all work committed and merged into `main`.
+
+- First: push. `main` is 16 commits ahead of GitHub, and `claude-config` is 1 ahead. Run `/sync-github`, or say "push".
+- Next, in this order:
+  1. The sun and the moon meet the weather (phase 5): the real moon phase, and clouds and fog that dim the sun and the moon.
+  2. The last weather items (phase 5): cloud shadows, wind for the palm and the leafy trees, and what happens to the weather-app repo.
+  3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
+  4. A short GIF at the top of the README: a few seconds of the tour or a day passing.
+  5. Fix the flaky screenshot tool (small items).
+  6. Then the city search (phase 6), or the Add list in the edit bar (phase 4).
+- `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
 
@@ -84,11 +93,15 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [x] Cloud cover (in `weather.js`): more clouds, a greyer sky and greyer ground. Fog counts as overcast until `fog.js` exists.
   - [x] `thunder.js`: a lightning bolt and a white flash every 7 seconds in a storm.
   - [x] `weather-icons.js`: a pixel icon next to the temperature: sun or moon, cloud, fog, rain, snow or storm.
-- [ ] A cloud in front of the sun or the moon dims it: less glow, a weaker reflection and slightly darker ground.
+- [ ] The real moon phase (idea from Alp, 2026-11-21): new moon, crescent, half, gibbous and full, worked out from the date. The moon's shape follows it, and a fuller moon makes a brighter night and a stronger reflection on the water. A new moon shows no moon and no reflection.
+- [ ] The sun and the moon meet the weather (idea from Alp, 2026-11-21): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
+- [ ] A cloud that drifts in front of the sun or the moon dims it while it passes: less glow and a weaker reflection.
 - [ ] Cloud shadows drift over the ground.
 - [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
 - [x] The temperature shows under the clock, once the weather is known.
-- [ ] Decide what happens to the weather-app repo: keep it as the first version, or archive it.
+- [ ] Wind for the palm and the leafy trees: they sway more in a strong wind, like the pines. The palm's crown is cached at 48 moments of its sway, so the wind strength must be part of the cache.
+- [ ] Decide what happens to the weather-app repo: keep it as the first version, or archive it. Its city search is the start of phase 6.
+- [ ] Weather icon: maybe show the weather in words too (like "Rain"), and the wind.
 
 ### Phase 6: city search
 
@@ -128,6 +141,7 @@ One web app works on all screens, so the shared base comes first.
 - [x] A better autumn bench (2026-11-21): 2 wooden slats with a light top edge, the seat's edge, dark iron ends with armrests and feet, and a few fallen leaves.
 - [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
 - [ ] The screenshot tool is flaky (maybe the first frame comes late, like it did for the drag test): some join shots (seen: `join-autumn-winter-day`, `join-autumn-winter-night`, `join-spring-summer-night`) can differ between 2 runs of the same code. Find out why. Until then, take a second `before` run when a join shot differs.
+- [ ] A short GIF at the top of the README (suggested 2026-11-21): a few seconds of the tour or a day passing. Employers look at a README for seconds, and motion shows the project best.
 - [ ] A pixel-style font for the clock.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
