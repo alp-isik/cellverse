@@ -17,6 +17,8 @@ body {
 
 #clock-container {
     display: flex;
+    /* The clock, and the temperature under it. */
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     height: 90vh;
@@ -33,6 +35,15 @@ body {
     color: white;
     /* A hard shadow keeps the clock easy to read on light scenes, like snow. */
     text-shadow: 0.3rem 0.3rem 0 rgba(0, 0, 0, 0.3);
+}
+
+/* The temperature under the clock, smaller, with the same hard shadow. */
+#weather-widget {
+    font-family: monospace;
+    font-size: clamp(1rem, 5vw, 1.8rem);
+    font-weight: bold;
+    color: white;
+    text-shadow: 0.15rem 0.15rem 0 rgba(0, 0, 0, 0.3);
 }
 
 /* The demo panel and its show button only appear with ?demo in the address. */

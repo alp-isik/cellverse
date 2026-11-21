@@ -251,6 +251,10 @@ function drawBirds(skyColors, time) {
 // fromX and toX keep the lines inside the water of this scene, so they never reach over the land
 // of the strip next to it. A join draws its own lines (see joins.js).
 function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
+  // Under a full cloud cover, the sun or moon is hidden, so it has no reflection (see weather.js).
+  if (sky.colors.isLightHidden === true) {
+    return;
+  }
   ctx.fillStyle = sky.colors.reflection;
   for (let y = topY + 1; y < bottomY; y += 1) {
     const distance = y - topY;

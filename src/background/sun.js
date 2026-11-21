@@ -64,6 +64,8 @@ function askForRealLocation() {
       place.latitude = position.coords.latitude;
       place.longitude = position.coords.longitude;
       savePlace({ latitude: place.latitude, longitude: place.longitude });
+      // The weather was for Oslo until now, so ask for the weather of the real place.
+      refreshWeather();
     },
     (error) => {
       // Save only a real no. If the location just failed, the page tries again next time.
