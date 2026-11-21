@@ -1,6 +1,6 @@
 // Edit mode: ?edit in the address, or the Edit button (key E) in the demo panel.
 // It shows the box of each model (see drawing/models.js), and you can drag a model to a new place.
-// It works while the camera stands still on a season. Only autumn has models so far.
+// It works while the camera stands still on a season. Every season has models.
 // The edit bar at the top shows the picked model. Duplicate adds a copy of it, and Delete removes a copy.
 // Export copies the edits as JSON, and Reset puts all back.
 // The edits (moved places and copies) are saved in the browser, so they stay after a reload.
