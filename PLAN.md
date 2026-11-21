@@ -122,7 +122,8 @@ One web app works on all screens, so the shared base comes first.
 - [x] Far pines in the same style as the big ones.
 - [ ] Pines: get closer to the reference picture. It has more light teal, and its strokes are less regular. Compare side by side (`devlog/images/09-pines-compare.png`).
 - [ ] Pines: pick the teal of the picture or the 3 greens (`useTeal` in `getWinterPineColors`). Then remove the other one.
-- [ ] A better autumn bench. Now it is 2 rails on 2 legs. Give it a backrest, a seat and legs, in wood with a light top edge. Maybe a few fallen leaves on the seat.
+- [x] A better autumn bench (2026-11-21): 2 wooden slats with a light top edge, the seat's edge, dark iron ends with armrests and feet, and a few fallen leaves.
+- [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
 - [ ] The screenshot tool is flaky (maybe the first frame comes late, like it did for the drag test): some join shots (seen: `join-autumn-winter-day`, `join-autumn-winter-night`, `join-spring-summer-night`) can differ between 2 runs of the same code. Find out why. Until then, take a second `before` run when a join shot differs.
 - [ ] A pixel-style font for the clock.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
