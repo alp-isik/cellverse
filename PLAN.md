@@ -142,7 +142,7 @@ One web app works on all screens, so the shared base comes first.
 - [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
 - [ ] The screenshot tool is flaky (maybe the first frame comes late, like it did for the drag test): some join shots (seen: `join-autumn-winter-day`, `join-autumn-winter-night`, `join-spring-summer-night`) can differ between 2 runs of the same code. Find out why. Until then, take a second `before` run when a join shot differs.
 - [ ] A short GIF at the top of the README (suggested 2026-11-21): a few seconds of the tour or a day passing. Employers look at a README for seconds, and motion shows the project best.
-- [ ] A pixel-style font for the clock.
+- [ ] Pixel art for the clock and its indicators (idea from Alp, 2026-11-21): a pixel font for the time, the date and the temperature, drawn on the same grid as the scene, so they match the weather icon. Maybe pixel frames and buttons for the demo panel and the edit bar too. Check the license of a ready-made pixel font, or draw the digits in code.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
 ## Parked ideas
