@@ -17,22 +17,27 @@ function getSkyState(now) {
   return {
     hour: hour,
     sunTimes: sunTimes,
-    skyColors: getSkyColors(hour, sunTimes),
+    skyColors: addWeatherToSky(getSkyColors(hour, sunTimes)),
     lightPosition: getSkyLightPosition(hour, sunTimes),
   };
 }
 
 function drawSkyLayer(sky, time) {
   drawSky(sky.skyColors);
-  if (sky.skyColors.starBrightness > 0) {
-    drawStars(time, sky.skyColors.starBrightness);
+  const starBrightness = getVisibleStarBrightness(sky.skyColors);
+  if (starBrightness > 0) {
+    drawStars(time, starBrightness);
   }
-  if (isSunUp(sky.hour, sky.sunTimes)) {
-    drawSun(sky.skyColors, sky.lightPosition);
-  } else {
-    drawMoon(sky.lightPosition);
+  // Under a full cloud cover, the sun and the moon are hidden (see weather.js).
+  if (sky.skyColors.isLightHidden !== true) {
+    if (isSunUp(sky.hour, sky.sunTimes)) {
+      drawSun(sky.skyColors, sky.lightPosition);
+    } else {
+      drawMoon(sky.lightPosition);
+    }
   }
   drawClouds(sky.skyColors, time);
+  drawWeatherClouds(sky.skyColors, time);
   drawBirds(sky.skyColors, time);
 }
 
@@ -45,6 +50,7 @@ function putWorldOnScreen(now, time, sky) {
     lightPosition: sky.lightPosition,
     round: layerRound,
   });
+  drawWeatherInFront(sky.skyColors, time);
   if (isEditMode()) {
     drawEditBoxes();
   }
@@ -85,4 +91,5 @@ function onScreenFrame() {
 }
 
 askForRealLocation();
+startWeather();
 requestAnimationFrame(onScreenFrame);

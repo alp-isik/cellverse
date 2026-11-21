@@ -18,6 +18,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 12  | 2026-11-20 | [Edit mode](#12-edit-mode)                                            |
 | 13  | 2026-11-21 | [Phones, speed and smooth slides](#13-phones-speed-and-smooth-slides) |
 | 14  | 2026-11-21 | [Lighthouse, boat and palms](#14-lighthouse-boat-and-palms)           |
+| 15  | 2026-11-21 | [Real weather, part 1](#15-real-weather-part-1)                       |
 
 ## 1. First clock
 
@@ -242,10 +243,24 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 - Tried: a pier on the spring lake. It hid behind a cherry tree, and the cape made more sense.
 - Tried: coconuts in many places: under the fronds (hidden), hanging below the crown (looked odd), and in front of the leaves. A cartoon palm picture from Alp showed the bunch right where the fronds meet.
 
-## Next: merge the weather app
+## 15. Real weather, part 1
+
+2026-11-21
+
+![Rain on an autumn day: a grey sky, more clouds, and rain streaks](images/13-weather-rain.png)
+![A storm on a winter night: no moon, no stars, and rain](images/13-weather-storm-night.png)
+
+- Added: the real weather at your place, from the free Open-Meteo API, like in my weather app. It asks again every 15 minutes.
+- Added: clouds make the sky and the ground greyer, with more clouds. Under a full cover, the sun, the moon, their reflection and the stars are hidden.
+- Added: rain streaks that the wind slants, and snow in any season.
+- Added: the temperature under the clock, and a Sky row in the demo panel to test each weather.
+- Changed: winter's falling snow is weather now, so a clear winter day has none.
+- Fixed: at night the rain had the dark night tint and vanished. Now it takes only half of the tint.
+- Learned: the lights (lighthouse, windows) use the darkness to know when to glow. Clouds must hide the stars without making the night less dark, or the lights go out.
+
+## Next: the rest of the weather
 
 ![My weather app: Oslo, 1.1 °C, clear sky](images/08-weather-app.png)
 
-- My [weather app](https://github.com/alp-isik/weather-app) shows the weather for any city with the free Open-Meteo API.
-- Same stack as the clock: plain HTML, CSS and JavaScript.
-- Plan: the scene shows the real weather (rain, snow, clouds, wind), and the temperature shows under the clock.
+- Fog, wind (trees sway more, clouds drift faster), thunder in a storm, and rings on the water in the rain.
+- Later: a city search, like in my [weather app](https://github.com/alp-isik/weather-app), that slides to that city's season and weather.

@@ -24,6 +24,9 @@ performance.now = () => frozenSeconds * 1000;
 // Nothing saved from an earlier screenshot, like a model moved by ?drag=. All runs share one Chrome profile.
 localStorage.clear();
 
+// No network, so the weather stays clear unless ?weather= picks one.
+window.fetch = () => Promise.reject(new Error("No network in screenshots."));
+
 // No location, so the sun always follows Oslo.
 Object.defineProperty(navigator, "geolocation", { value: undefined });
 

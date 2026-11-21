@@ -52,7 +52,6 @@ const WINTER_COLORS = {
   berry: "#d6333a",
   chimney: "#6b6b75",
   smoke: "#c9ced8",
-  snowflake: "#ffffff",
 };
 
 // Lights glow, so the night does not make them darker. That is why they are not in WINTER_COLORS.
@@ -125,7 +124,6 @@ const WINTER_MODELS = [
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const SNOW_FIELD_TOP_Y = 140;
 
-const snowflakes = makeRandomPoints(90, 0, HEIGHT);
 const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 3);
 
 // The frozen lake: pale blue ice with white shine lines and a few thin cracks.
@@ -410,12 +408,6 @@ function drawWinter(colors, time, sky) {
   drawCached("winter", colors, () => drawWinterLand(colors));
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.
   drawModelsEachFrame(WINTER_MODELS, colors, time, sky, "front");
-  drawFallingThings(snowflakes, time, {
-    colors: [colors.snowflake],
-    size: FINE_PIXEL,
-    fallSpeed: 8,
-    windSpeed: 2,
-    swayWidth: 2,
-  });
+  // Falling snow is weather now (see weather/snow.js), so a clear winter day has none.
   drawPickedModel(WINTER_MODELS, colors, time, sky);
 }

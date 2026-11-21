@@ -74,6 +74,11 @@ function getCases() {
   cases.push({ name: "boat-sailing", values: { season: "summer", hour: 12, seconds: 60 } });
   cases.push({ name: "boat-at-pier", values: { tour: "paused", cam: 3.5, hour: 12, seconds: 115 } });
   cases.push({ name: "lighthouse-flash", values: { season: "summer", hour: 23, seconds: 4 } });
+  // The weather: rain in autumn, snow in spring, an overcast summer day, and a storm at night.
+  cases.push({ name: "weather-rain", values: { season: "autumn", hour: 12, weather: "rain" } });
+  cases.push({ name: "weather-snow", values: { season: "spring", hour: 12, weather: "snow" } });
+  cases.push({ name: "weather-overcast", values: { season: "summer", hour: 12, weather: "overcast" } });
+  cases.push({ name: "weather-storm-night", values: { season: "winter", hour: 23, weather: "storm" } });
   return cases;
 }
 

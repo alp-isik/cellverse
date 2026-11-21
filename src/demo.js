@@ -11,6 +11,7 @@ const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 const tourButtons = document.querySelectorAll("[data-tour]");
+const weatherButtons = document.querySelectorAll("[data-weather]");
 const nowButton = document.getElementById("demo-now");
 const editButton = document.getElementById("demo-edit");
 const hourSlider = document.getElementById("demo-hour");
@@ -120,6 +121,16 @@ function setSeason(season) {
   showActiveButtons();
 }
 
+// The Weather row: "" is the real weather, the others are for testing (see weather.js).
+function setTestWeather(kind) {
+  if (kind === "") {
+    setTestValue("weather", null);
+  } else {
+    setTestValue("weather", kind);
+  }
+  showActiveButtons();
+}
+
 // The Edit button and key E: turns the edit mode on or off (see edit.js).
 function toggleEditMode() {
   setEditMode(!isEditMode());
@@ -170,6 +181,13 @@ function showActiveButtons() {
     button.classList.toggle("active", Number(button.dataset.speed) === getPageSpeed());
   });
   editButton.classList.toggle("active", isEditMode());
+  let activeWeather = getTestWeatherKind();
+  if (activeWeather === null) {
+    activeWeather = "";
+  }
+  weatherButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.weather === activeWeather);
+  });
 }
 
 // Colors the hour slider like the sky over the day, with the sky color at the horizon.
@@ -257,6 +275,9 @@ function startDemoMode() {
   });
 
   nowButton.addEventListener("click", goToNow);
+  weatherButtons.forEach((button) => {
+    button.addEventListener("click", () => setTestWeather(button.dataset.weather));
+  });
   editButton.addEventListener("click", toggleEditMode);
 
   hourSlider.addEventListener("pointerdown", () => {

@@ -6,7 +6,7 @@ Last update: 2026-11-20.
 
 ## Now
 
-- Next: weather (phase 5). Then the Add list in the edit bar (phase 4).
+- Next: the rest of the weather (phase 5): fog, wind, thunder, rings on the water. Then the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature.
 
 ## Roadmap: one connected world
@@ -71,20 +71,21 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 
 Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open-Meteo API (no key). The weather is separate from the season: a winter day can be clear, windy or rainy. So each kind of weather is its own effect, on top of any season.
 
-- [ ] Polish the weather app first, then bring its API code over.
-- [ ] Get the weather for the visitor's location every 15 minutes or so: the weather code, cloud cover, rain or snow, wind and the temperature. The location can come from the browser, or roughly from the IP address.
+- [x] The API code came over from the weather app (Open-Meteo, no key). Its city search comes in phase 6.
+- [x] Get the weather for the visitor's location every 15 minutes: the weather code, the wind and the temperature (2026-11-21). The location comes from the browser, or it is Oslo. Later maybe roughly from the IP address.
 - [ ] One file per effect, in `src/background/weather/`:
-  - [ ] `weather.js`: gets the weather, turns the weather code into effects, and lets the demo pick a weather (`?weather=rain`, and weather buttons in the demo panel).
+  - [x] `weather.js`: gets the weather, turns the weather code into a kind (clear, cloudy, overcast, rain, snow, storm), and lets the demo pick one (`?weather=rain`, and the Sky row in the demo panel).
   - [ ] `wind.js`: trees sway more, clouds and birds move faster, falling things drift with the wind.
-  - [ ] `rain.js`: rain streaks, rings on the water, and darker, wet ground.
-  - [ ] `snow.js`: falling snow, in any season. Winter's falling snow moves here, so a clear winter day has none.
+  - [x] `rain.js`: rain streaks, slanted by the wind.
+  - [ ] Rain: rings on the water, and darker, wet ground.
+  - [x] `snow.js`: falling snow, in any season. Winter's falling snow moved here, so a clear winter day has none.
   - [ ] `fog.js`: haze that hides the far mountains and the far shore.
-  - [ ] `clouds.js` (or in `sky.js`): cloud cover from clear to overcast, with greyer clouds and a darker sky.
+  - [x] Cloud cover (in `weather.js`): more clouds, a greyer sky and greyer ground. Fog counts as overcast until `fog.js` exists.
   - [ ] `thunder.js`: lightning flashes during a storm.
 - [ ] A cloud in front of the sun or the moon dims it: less glow, a weaker reflection and slightly darker ground.
 - [ ] Cloud shadows drift over the ground.
-- [ ] On an overcast day, the sun and its reflection are hidden.
-- [ ] The temperature shows in a small widget under the clock.
+- [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
+- [x] The temperature shows under the clock, once the weather is known.
 - [ ] Decide what happens to the weather-app repo: keep it as the first version, or archive it.
 
 ### Phase 6: city search

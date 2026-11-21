@@ -14,6 +14,7 @@ A live digital clock over an animated pixel-art scene that follows the season an
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
 - Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
+- The real weather at your location, from the free Open-Meteo API: clouds, a grey sky, rain and snow in any season, and the temperature under the clock
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - South of the equator, the seasons switch around
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
@@ -46,6 +47,7 @@ Open `index.html?demo` to test the seasons and times of day. The clock and the s
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds).
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
 - **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse and the palm can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
+- **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Rain, Snow and Storm are for testing. Also `?weather=rain` in the address.
 - **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
 
 ### Testing in the address
@@ -77,6 +79,7 @@ src/
     season.js         the table of the 4 seasons, and which season to show
     joins.js          the strips between two seasons, where one season turns into the next
     camera.js         the camera over the world: the slide to a new season, and the tour
+    weather/          the real weather (weather.js), and its effects: rain.js, snow.js
     boat.js           the sailboat that sails between the lighthouse and the pier on the cape
     edit.js           the edit mode: drag the parts of a scene
     main.js           draws the scene 12 times per second
