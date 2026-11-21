@@ -8,7 +8,7 @@ Last update: 2026-11-20.
 
 Last session: 2026-11-21. Stopped at the usage limit, with all work committed and merged into `main`.
 
-- First: push. `main` is 16 commits ahead of GitHub, and `claude-config` is 1 ahead. Run `/sync-github`, or say "push".
+- First: push. `main` and `claude-config` have commits that are not on GitHub yet. Run `/sync-github`, or say "push".
 - Next, in this order:
   1. The sun and the moon meet the weather (phase 5): the real moon phase, and clouds and fog that dim the sun and the moon.
   2. The last weather items (phase 5): cloud shadows, wind for the palm and the leafy trees, and what happens to the weather-app repo.
