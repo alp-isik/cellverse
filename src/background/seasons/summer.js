@@ -286,7 +286,8 @@ function drawFrond(frond, frondIndex, topX, topY, sway, colors) {
 // The palms: where the trunk stands, how tall it is, how far its top leans to the right
 // (minus is to the left), and its size compared to the big palm (the crown and the trunk's width).
 const BIG_PALM = { baseX: 32, baseY: 178, trunkHeight: 85, trunkBend: 16, size: 1 };
-const SMALL_PALM = { baseX: 112, baseY: 176, trunkHeight: 50, trunkBend: -8, size: 0.6 };
+// The small palm stands at the left edge, in front, where Alp moved it in the edit mode (2026-11-21).
+const SMALL_PALM = { baseX: 13, baseY: 180, trunkHeight: 50, trunkBend: -8, size: 0.6 };
 
 // name keeps the cached crowns of each palm apart.
 function drawPalmTree(colors, time, palm, name) {
@@ -608,8 +609,8 @@ const SUMMER_MODELS = [
   makePalmModel("palm", BIG_PALM),
   makePalmModel("small palm", SMALL_PALM),
   // At the foot of the big palm, where they fell.
-  makeSandCoconutModel("coconut", COCONUT_ON_SAND, 37, 169),
-  makeSandCoconutModel("cracked coconut", CRACKED_COCONUT, 45.5, 172),
+  makeSandCoconutModel("coconut", COCONUT_ON_SAND, 17, 173),
+  makeSandCoconutModel("cracked coconut", CRACKED_COCONUT, 26.5, 175),
 ];
 
 // The lighthouse lamp flashes for a moment every few seconds, as its light turns around.

@@ -80,11 +80,12 @@ const WINTER_PINES = [
   { x: 302, baseY: 182, height: 96 },
 ];
 
-const CHRISTMAS_TREE = { x: 222, baseY: 168, height: 56 };
-const LIGHT_SPREAD = 1;
+// 2026-11-21: the Christmas tree is the small pine by the cabin, where Alp moved it in the edit mode.
+const CHRISTMAS_TREE = { x: 155, baseY: 155, height: 32 };
 
-// Where the lights hang, counted from the top of the Christmas tree.
-// The tree is wider than these numbers, so drawChristmasLights spreads them out with LIGHT_SPREAD.
+// Where the lights hang, counted from the top of the Christmas tree, for a tree LIGHTS_TREE_HEIGHT tall.
+// drawChristmasLights scales them to the real tree.
+const LIGHTS_TREE_HEIGHT = 56;
 const CHRISTMAS_LIGHTS = [
   { dx: -1, dy: 6 },
   { dx: 2, dy: 10 },
@@ -110,13 +111,15 @@ const WINTER_MODELS = [
   ...makeFarPineModels(),
   makeCabinModel(),
   makePathModel(),
-  makeBigPineModel("big pine 1", WINTER_PINES[0], 0),
-  makeBigPineModel("big pine 2", WINTER_PINES[1], 1),
-  makeBigPineModel("big pine 3", WINTER_PINES[2], 2),
-  makeBigPineModel("big pine 4", WINTER_PINES[3], 0),
+  // Back to front, so a pine further back is drawn first. The layout follows Alp's edits of 2026-11-21:
+  // the small Christmas tree by the cabin, a pine where the Christmas tree was, and a pine next to it.
   makeChristmasTreeModel(),
-  // Added on 2026-11-21, in front on the right of the path.
-  makeBigPineModel("small pine", { x: 186, baseY: 178, height: 32 }, 1),
+  makeBigPineModel("big pine 6", { x: 250, baseY: 164, height: 58 }, 1),
+  makeBigPineModel("big pine 5", { x: 222, baseY: 168, height: 56 }, 2),
+  makeBigPineModel("big pine 3", WINTER_PINES[2], 2),
+  makeBigPineModel("big pine 2", WINTER_PINES[1], 1),
+  makeBigPineModel("big pine 1", WINTER_PINES[0], 0),
+  makeBigPineModel("big pine 4", WINTER_PINES[3], 0),
 ];
 
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
@@ -351,12 +354,13 @@ function drawChristmasLights(time) {
   const tree = CHRISTMAS_TREE;
   const topY = tree.baseY - tree.height;
   const tiers = getPineTiers(tree);
+  const scale = tree.height / LIGHTS_TREE_HEIGHT;
 
   CHRISTMAS_LIGHTS.forEach((light, i) => {
     // Each light blinks at its own moment, and the colors move along the tree each second.
     if (Math.sin(time * 3 + i * 1.7) > -0.3) {
-      const x = tree.x + Math.round(light.dx * LIGHT_SPREAD);
-      const y = topY + light.dy;
+      const x = tree.x + toFinePixel(light.dx * scale);
+      const y = topY + toFinePixel(light.dy * scale);
       // The tiers go from the lowest to the highest, so the first one at or above the light
       // is the one it hangs on. A light above all tiers hangs on the highest one.
       let tier = tiers.find((oneTier) => oneTier.y <= y);

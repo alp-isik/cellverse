@@ -12,8 +12,11 @@ const editDeleteButton = document.getElementById("edit-delete");
 const editExportButton = document.getElementById("edit-export");
 const editResetButton = document.getElementById("edit-reset");
 
-// The key for the edits in the browser's storage (localStorage).
-const EDITS_KEY = "digital-clock-edits";
+// The key for the edits in the browser's storage (localStorage). It has a version number. When the
+// layout in the code changes, like on 2026-11-21 when Alp's edits went into the code, a new number
+// makes the old edits go, so they do not move the parts a second time.
+const EDITS_KEY = "digital-clock-edits-2";
+const OLD_EDITS_KEYS = ["digital-clock-edits"];
 
 // The picked model and its season, and the model under the mouse. While dragging, also where the drag started.
 const editState = {
@@ -273,6 +276,14 @@ function isPlace(value) {
   return false;
 }
 
+function forgetOldEdits() {
+  try {
+    OLD_EDITS_KEYS.forEach((key) => localStorage.removeItem(key));
+  } catch (error) {
+    // The storage is blocked, so there is nothing to forget.
+  }
+}
+
 // Puts the saved edits into the scenes. An edit for a season or a model that is gone is skipped.
 function applySavedEdits() {
   const edits = loadEdits();
@@ -425,6 +436,7 @@ function drawEditBox(model, color) {
   ctx.strokeRect(box.left + inset, box.top + inset, box.width - FINE_PIXEL, box.height - FINE_PIXEL);
 }
 
+forgetOldEdits();
 applySavedEdits();
 editBar.hidden = !isEditMode();
 showEditInfo();
