@@ -113,6 +113,7 @@ function drawSea(colors, time, sky) {
   });
 
   drawReflection(sky, HORIZON_Y, SHORE_Y, time);
+  drawRainRings(HORIZON_Y, SHORE_Y, time, sky);
 }
 
 // The water line moves in and out like the tide, with small ripples along it.

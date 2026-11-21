@@ -13,7 +13,8 @@ function drawSnow(amount, skyColors, time) {
     colors: [color],
     size: FINE_PIXEL,
     fallSpeed: 8,
-    windSpeed: 2 + weather.windSpeed / 10,
+    // drawFallingThings makes it stronger with the wind.
+    windSpeed: 2,
     swayWidth: 2,
   });
 }

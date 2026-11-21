@@ -2,13 +2,15 @@
 
 // Snow, leaves or petals that fall down and come back at the top.
 // settings: colors, size (in grid steps), fallSpeed, windSpeed (sideways), swayWidth (side to side).
+// A stronger wind blows them further sideways (see weather/wind.js).
 function drawFallingThings(things, time, settings) {
+  const windSpeed = settings.windSpeed * getWindStrength();
   things.forEach((thing, i) => {
     // Some fall a little faster than others.
     const fallSpeed = settings.fallSpeed * (1 + (i % 3) * 0.3);
     const y = (thing.y + time * fallSpeed) % HEIGHT;
     const sway = Math.sin(time * 1.5 + i) * settings.swayWidth;
-    const x = (((thing.x + time * settings.windSpeed + sway) % WIDTH) + WIDTH) % WIDTH;
+    const x = (((thing.x + time * windSpeed + sway) % WIDTH) + WIDTH) % WIDTH;
     // Every fourth one is a little bigger.
     let size = settings.size;
     if (i % 4 === 0) {

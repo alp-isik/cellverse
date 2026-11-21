@@ -79,6 +79,9 @@ function getCases() {
   cases.push({ name: "weather-snow", values: { season: "spring", hour: 12, weather: "snow" } });
   cases.push({ name: "weather-overcast", values: { season: "summer", hour: 12, weather: "overcast" } });
   cases.push({ name: "weather-storm-night", values: { season: "winter", hour: 23, weather: "storm" } });
+  // Fog, and a lightning strike (it strikes when the animation clock is a multiple of 7 seconds).
+  cases.push({ name: "weather-fog", values: { season: "autumn", hour: 12, weather: "fog" } });
+  cases.push({ name: "weather-lightning", values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 } });
   return cases;
 }
 

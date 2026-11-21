@@ -13,7 +13,7 @@ const RAIN_STREAK_LENGTH = 6;
 function drawRain(amount, skyColors, time) {
   const streakCount = Math.round(MAX_RAIN_STREAKS * amount);
   // A strong wind slants the rain more. At 40 km/h, a streak moves 1 step sideways for each step down.
-  const slant = Math.min(1, weather.windSpeed / 40) + 0.3;
+  const slant = Math.min(1, getWindSpeed() / 40) + 0.3;
   ctx.fillStyle = mixColors(RAIN_COLOR, skyColors.tint, skyColors.tintAmount * 0.5);
   ctx.globalAlpha = 0.75;
   for (let i = 0; i < streakCount; i++) {
@@ -28,6 +28,38 @@ function drawRain(amount, skyColors, time) {
       const stepY = toFinePixel(y + step * FINE_PIXEL);
       ctx.fillRect(stepX, stepY, FINE_PIXEL, FINE_PIXEL);
     }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Rings on the water where the drops land: small ovals that grow and fade. Lakes and the sea call
+// it after their water, before the land, so the land covers rings that fall outside the water.
+// topY and bottomY are the top and bottom of the water. pseudoRandom gives each ring its place.
+const MAX_RAIN_RINGS = 30;
+const RAIN_RING_SECONDS = 0.8;
+const RAIN_RING_COLOR = "#d8e6f2";
+
+function drawRainRings(topY, bottomY, time, sky) {
+  const amount = getWeatherLook().rain;
+  if (amount === 0) {
+    return;
+  }
+  ctx.fillStyle = mixColors(RAIN_RING_COLOR, sky.colors.tint, sky.colors.tintAmount * 0.5);
+  const ringCount = Math.round(MAX_RAIN_RINGS * amount);
+  for (let i = 0; i < ringCount; i++) {
+    // Each ring starts at its own moment, and lands at a new place each time.
+    const ringTime = time + i * 0.37;
+    const round = Math.floor(ringTime / RAIN_RING_SECONDS);
+    const age = (ringTime % RAIN_RING_SECONDS) / RAIN_RING_SECONDS;
+    const x = toFinePixel(pseudoRandom(i, round) * WIDTH);
+    const y = toFinePixel(topY + 2 + pseudoRandom(round, i) * (bottomY - topY - 4));
+    const halfWidth = toFinePixel(0.5 + age * 2.5);
+    ctx.globalAlpha = 0.7 * (1 - age);
+    // An oval: a short line above and below, and a dot at each end.
+    ctx.fillRect(x - halfWidth * 0.5, y - FINE_PIXEL, halfWidth, FINE_PIXEL);
+    ctx.fillRect(x - halfWidth * 0.5, y + FINE_PIXEL, halfWidth, FINE_PIXEL);
+    ctx.fillRect(x - halfWidth, y, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x + halfWidth, y, FINE_PIXEL, FINE_PIXEL);
   }
   ctx.globalAlpha = 1;
 }

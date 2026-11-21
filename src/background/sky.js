@@ -200,7 +200,8 @@ function drawClouds(skyColors, time) {
   // A cloud that leaves on the right comes back on the left.
   const loopWidth = WIDTH + 50;
   clouds.forEach((cloud) => {
-    const x = Math.floor((cloud.x + time * cloud.speed) % loopWidth) - 50;
+    // A stronger wind drifts the clouds faster (see weather/wind.js).
+    const x = Math.floor((cloud.x + time * cloud.speed * getWindStrength()) % loopWidth) - 50;
     drawCloud(skyColors, cloud.puffs, x, cloud.y);
   });
 }

@@ -36,8 +36,12 @@
     <script src="src/background/camera.js" defer></script>
     <script src="src/background/boat.js" defer></script>
     <script src="src/background/weather/weather.js" defer></script>
+    <script src="src/background/weather/wind.js" defer></script>
     <script src="src/background/weather/rain.js" defer></script>
     <script src="src/background/weather/snow.js" defer></script>
+    <script src="src/background/weather/fog.js" defer></script>
+    <script src="src/background/weather/thunder.js" defer></script>
+    <script src="src/background/weather/weather-icons.js" defer></script>
     <script src="src/background/edit.js" defer></script>
     <script src="src/background/main.js" defer></script>
     <script src="src/demo.js" defer></script>
@@ -54,7 +58,10 @@
     <div id="clock-container">
         <div id="clock">00:00:00</div>
         <!-- The temperature, once the weather is known (see weather.js). -->
-        <div id="weather-widget" hidden></div>
+        <div id="weather-widget" hidden>
+            <canvas id="weather-icon" width="12" height="12"></canvas>
+            <span id="weather-temperature"></span>
+        </div>
     </div>
 
     <!-- The edit bar only shows in edit mode (see edit.js). -->
@@ -127,6 +134,7 @@
                 <button data-weather="clear">Clear</button>
                 <button data-weather="cloudy">Cloudy</button>
                 <button data-weather="overcast">Overcast</button>
+                <button data-weather="fog">Fog</button>
                 <button data-weather="rain">Rain</button>
                 <button data-weather="snow">Snow</button>
                 <button data-weather="storm">Storm</button>
