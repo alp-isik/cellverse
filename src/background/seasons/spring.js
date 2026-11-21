@@ -21,6 +21,15 @@ const SPRING_COLORS = {
   bark: "#3a2418",
   // Cherry trees, from dark to light: green leaves below, pink blossoms on top.
   blossomTree: ["#2f6b2a", "#5a9a3a", "#e27aa8", "#f8c6dc"],
+  // The pier on the cape in the join between spring and summer (see joins.js).
+  pier: "#8a6242",
+  pierShade: "#5c3f2a",
+  // The 2 cottages by the pier.
+  houseWall: "#f2ebe0",
+  houseRoof: "#b5523b",
+  houseRoofOther: "#4f6a8a",
+  houseDoor: "#6b4a32",
+  houseWindow: "#3a4a5a",
   petals: ["#e27aa8", "#f8c6dc"],
   butterfly: "#ffd84d",
 };

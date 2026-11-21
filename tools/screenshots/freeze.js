@@ -13,7 +13,13 @@ Math.random = function () {
 // The clock stands still. ?hour= in the address sets the time of day.
 const frozenNow = Date.now();
 Date.now = () => frozenNow;
-performance.now = () => 5000;
+// ?seconds= sets the animation clock, for example to catch the boat on its trip. It starts at 5.
+let frozenSeconds = 5;
+const freezeParams = new URLSearchParams(window.location.search);
+if (freezeParams.has("seconds")) {
+  frozenSeconds = Number(freezeParams.get("seconds"));
+}
+performance.now = () => frozenSeconds * 1000;
 
 // Nothing saved from an earlier screenshot, like a model moved by ?drag=. All runs share one Chrome profile.
 localStorage.clear();

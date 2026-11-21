@@ -69,6 +69,11 @@ function getCases() {
   cases.push({ name: "phone-upright", size: "512,1108", values: { season: "autumn", hour: 12 } });
   cases.push({ name: "tablet-upright", size: "820,1180", values: { season: "winter", hour: 12, demo: "" } });
   cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, demo: "", edit: "" } });
+  // The boat on its trip (see boat.js): sailing in summer, and waiting at the pier on the cape in the
+  // join between spring and summer. And the lighthouse flash at night, with its streak on the sea.
+  cases.push({ name: "boat-sailing", values: { season: "summer", hour: 12, seconds: 60 } });
+  cases.push({ name: "boat-at-pier", values: { tour: "paused", cam: 3.5, hour: 12, seconds: 115 } });
+  cases.push({ name: "lighthouse-flash", values: { season: "summer", hour: 23, seconds: 4 } });
   return cases;
 }
 

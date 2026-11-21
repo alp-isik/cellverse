@@ -16,7 +16,15 @@ const SUMMER_COLORS = {
   palmLeaf: "#5fae3a",
   palmLeafShade: "#2e7a2e",
   palmLeafBack: "#245e2a",
-  coconut: "#5a3a22",
+  // Coconuts, in the style of a pixel-art coconut: a dark outline, a brown shell with a light side,
+  // and white flesh with a grey middle in a cracked one.
+  coconutOutline: "#3a2a22",
+  coconutLight: "#c8783a",
+  coconut: "#8a5a2a",
+  coconutDark: "#5e3c1e",
+  coconutFlesh: "#f4f1ea",
+  coconutCore: "#9a9a9a",
+  coconutCoreLight: "#c4c4c4",
   // The island is far away, so its greens are a bit blue and pale. 3 shades, dark first.
   island: ["#2f6b4c", "#4d9156", "#80bd6c"],
   // The hill at the back is even further away, so it is paler still. Body, then the lit top edge.
@@ -149,12 +157,12 @@ function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
 // The trunk bends to the right as it goes up. It is wide at the bottom and thin at the top.
 // It has a light left edge and a shaded right side, with short bark lines across it.
 // Returns the middle of the trunk top, where the fronds start.
-function drawPalmTrunk(colors, baseX, baseY, trunkHeight, trunkBend) {
+function drawPalmTrunk(colors, baseX, baseY, trunkHeight, trunkBend, size = 1) {
   let topX = baseX;
   for (let i = 0; i < trunkHeight; i += FINE_PIXEL) {
     const share = i / trunkHeight;
     const middleX = baseX + Math.sin(share * (Math.PI / 2)) * trunkBend;
-    const width = 6 + toFinePixel(4 * Math.pow(1 - share, 2));
+    const width = toFinePixel((6 + 4 * Math.pow(1 - share, 2)) * size);
     const leftX = toFinePixel(middleX - width / 2);
     const shadeWidth = toFinePixel(width * 0.35);
     const y = baseY - i;
@@ -275,12 +283,15 @@ function drawFrond(frond, frondIndex, topX, topY, sway, colors) {
   }
 }
 
-function drawPalmTree(colors, time) {
-  const baseX = 32;
-  const baseY = 178;
-  const trunkHeight = 85;
-  const topY = baseY - trunkHeight;
-  const topX = drawPalmTrunk(colors, baseX, baseY, trunkHeight, 16);
+// The palms: where the trunk stands, how tall it is, how far its top leans to the right
+// (minus is to the left), and its size compared to the big palm (the crown and the trunk's width).
+const BIG_PALM = { baseX: 32, baseY: 178, trunkHeight: 85, trunkBend: 16, size: 1 };
+const SMALL_PALM = { baseX: 112, baseY: 176, trunkHeight: 50, trunkBend: -8, size: 0.6 };
+
+// name keeps the cached crowns of each palm apart.
+function drawPalmTree(colors, time, palm, name) {
+  const topY = palm.baseY - palm.trunkHeight;
+  const topX = drawPalmTrunk(colors, palm.baseX, palm.baseY, palm.trunkHeight, palm.trunkBend, palm.size);
 
   // The crown sways in a loop. It takes long to draw, so each of PALM_CROWN_MOMENTS moments in the
   // loop is drawn once and cached, and a frame only copies the picture of the moment closest to now.
@@ -288,9 +299,15 @@ function drawPalmTree(colors, time) {
   const momentTime = (moment / PALM_CROWN_MOMENTS) * PALM_SWAY_LOOP_SECONDS;
   // Whole fine pixels, so the crown stays sharp. It reaches about 56 steps out from the top of
   // the trunk, and lower down, where the fronds hang.
-  const area = { x: toFinePixel(topX) - 60, y: topY - 44, width: 120, height: 100 };
-  const drawCrown = () => drawPalmCrown(colors, momentTime, topX, topY);
-  const crownCanvas = getCachedCanvas("palm-crown-" + moment, colors, drawCrown, area);
+  const size = palm.size;
+  const area = {
+    x: toFinePixel(topX) - Math.ceil(60 * size),
+    y: topY - Math.ceil(44 * size),
+    width: Math.ceil(120 * size),
+    height: Math.ceil(100 * size),
+  };
+  const drawCrown = () => drawPalmCrown(colors, momentTime, topX, topY, size);
+  const crownCanvas = getCachedCanvas(name + "-crown-" + moment, colors, drawCrown, area);
   ctx.drawImage(crownCanvas, area.x, area.y, area.width, area.height);
 }
 
@@ -300,17 +317,106 @@ const PALM_SWAY_LOOP_SECONDS = (2 * Math.PI) / 1.5;
 // look as smooth as drawing every frame.
 const PALM_CROWN_MOMENTS = 48;
 
-// The coconuts and the fronds at the top of the trunk.
-function drawPalmCrown(colors, time, topX, topY) {
-  ctx.fillStyle = colors.coconut;
-  drawCircle(topX - 2, topY + 3, 2);
-  drawCircle(topX + 2, topY + 4, 2);
+// The coconut pictures, one character per fine pixel: o is the outline, L the light side of the
+// shell, l a lighter spot on it, b the shell, d its dark side, w the white flesh, g its grey middle and
+// G the light part of the middle. A smaller one on the tree, and a whole one and a cracked half on the
+// sand. The dark strokes on the whole one are the hairy husk. The cracked half shows the thick brown
+// shell at its lower right.
+const COCONUT_ON_TREE = [
+  "..oooo..",
+  ".oLLbbo.",
+  "oLLbbbbo",
+  "oLbbbbdo",
+  "obbbbbdo",
+  "obbbbddo",
+  ".obdddo.",
+  "..oooo..",
+];
 
-  // Each frond sways at its own moment, so the crown moves like a real one in the wind.
+// Like on a cartoon palm, the coconuts sit in a tight bunch right where the fronds meet, in front of
+// the frond bases. From the top of the trunk, in grid steps. It is the top left corner of each picture.
+// The back ones come first, so the front ones overlap them.
+const COCONUTS_ON_TREE = [
+  { dx: -4.5, dy: -0.5 },
+  { dx: 0.5, dy: -0.5 },
+  { dx: -2, dy: 2 },
+  { dx: 2, dy: 2.5 },
+];
+
+const COCONUT_ON_SAND = [
+  "....oooooooo....",
+  "..ooLLLLbbbboo..",
+  ".oLLLlLLbbbbbbo.",
+  ".oLLlLLbbbbdbbo.",
+  "oLLLLbbbbbbbdbbo",
+  "oLlLbbbbdbbbbbdo",
+  "oLLbbbbbbbbbbddo",
+  "obbbbdbbbbbbbddo",
+  "obbbbbbbbbbbdddo",
+  ".obbbbbbbbbdddo.",
+  ".obbbbbbbdddddo.",
+  "..oobbdddddddo..",
+  "....oooooooo....",
+];
+const CRACKED_COCONUT = [
+  "....oooooo....",
+  "..oowwwwwwoo..",
+  ".owwwwwwwwwwo.",
+  ".owwwgggggwwbo",
+  "owwwgGGGggwwbo",
+  "owwgGGGgggwwbo",
+  "owwggGgggwwwbo",
+  "obwwgggggwwbbo",
+  ".obwwwwwwwwbbo",
+  ".obbwwwwwwbbdo",
+  "..obbbbbbbbdo.",
+  "....oooooooo..",
+];
+
+function getCoconutPalette(colors) {
+  return {
+    o: colors.coconutOutline,
+    L: colors.coconutLight,
+    b: colors.coconut,
+    d: colors.coconutDark,
+    w: colors.coconutFlesh,
+    g: colors.coconutCore,
+    G: colors.coconutCoreLight,
+  };
+}
+
+// A coconut on the sand, with a soft shadow under it. x and y are its top left corner.
+function makeSandCoconutModel(name, picture, x, y) {
+  const width = picture[0].length * FINE_PIXEL;
+  const height = picture.length * FINE_PIXEL;
+  const box = { left: x - 1, top: y - 1, width: width + 2, height: height + 2 };
+  const drawCoconut = (colors) => {
+    // The shadow falls to the right, away from the sun on the left.
+    ctx.fillStyle = colors.sandDot;
+    ctx.fillRect(x + 1, y + height - 1, width, 1.5);
+    drawColorPicture(picture, getCoconutPalette(colors), x, y, FINE_PIXEL);
+  };
+  return makeModel(name, box, drawNothing, "front", drawCoconut);
+}
+
+// The fronds at the top of the trunk, and the coconuts. size makes a smaller crown (see BIG_PALM).
+// Each frond sways at its own moment, so the crown moves like a real one in the wind.
+// The small palm is young, so it has no coconuts.
+function drawPalmCrown(colors, time, topX, topY, size) {
   PALM_FRONDS.forEach((frond, frondIndex) => {
     const sway = Math.sin(time * 1.5 + frondIndex * 0.8);
-    drawFrond(frond, frondIndex, topX, topY, sway, colors);
+    const sizedFrond = { ...frond, length: frond.length * size, droop: frond.droop * size };
+    drawFrond(sizedFrond, frondIndex, topX, topY, sway * size, colors);
   });
+
+  if (size === 1) {
+    const palette = getCoconutPalette(colors);
+    COCONUTS_ON_TREE.forEach((coconut) => {
+      const x = toFinePixel(topX + coconut.dx);
+      const y = toFinePixel(topY + coconut.dy);
+      drawColorPicture(COCONUT_ON_TREE, palette, x, y, FINE_PIXEL);
+    });
+  }
 }
 
 // The hill at the back of the island: a tall round hill on the right, and a lower one before it.
@@ -419,23 +525,92 @@ function makeIslandModel() {
   return makeModel("island", box, drawIsland, "far");
 }
 
-// The lighthouse on its rock. The lamp flashes, so it is drawn in every frame.
+// The lighthouse on its rock. The lamp and its light move, so they are drawn in every frame.
 function makeLighthouseModel() {
   const top = LIGHTHOUSE.baseY - LIGHTHOUSE.height - 3;
   const box = { left: LIGHTHOUSE.x - 2, top, width: 7, height: LIGHTHOUSE.baseY + 2 - top };
-  const drawLamp = (colors, time) => drawLighthouseLamp(colors, time);
-  return makeModel("lighthouse", box, drawLighthouse, "far", drawLamp);
+  const drawLampAndLight = (colors, time, sky) => {
+    drawLighthouseLamp(colors, time);
+    drawLighthouseLight(time, sky.colors.starBrightness);
+  };
+  return makeModel("lighthouse", box, drawLighthouse, "far", drawLampAndLight);
+}
+
+// How many seconds the lighthouse light takes to turn around once. The lamp flashes when the light
+// faces us, for the first 0.8 seconds of each turn (see drawLighthouseLamp).
+const LIGHTHOUSE_TURN_SECONDS = 4;
+const LIGHTHOUSE_BEAM_LENGTH = 50;
+// How far down the light streak on the sea reaches, in grid steps.
+const LIGHTHOUSE_STREAK_LENGTH = 22;
+
+// When it is dark, the lighthouse light shows. brightness goes from 0 (day) to 1 (night).
+// A beam sweeps out to the sides as the light turns. It is longest when it points to the side,
+// and short when it points at us or away. When it faces us, it throws a streak of light on the sea.
+// The light glows, so it is not in SUMMER_COLORS and the night does not darken it.
+function drawLighthouseLight(time, brightness) {
+  if (brightness <= 0) {
+    return;
+  }
+  const lampX = LIGHTHOUSE.x + 1;
+  const lampY = LIGHTHOUSE.baseY - LIGHTHOUSE.height - 2;
+  // angle 0 points at us, in the middle of the flash.
+  const turnShare = (time % LIGHTHOUSE_TURN_SECONDS) / LIGHTHOUSE_TURN_SECONDS;
+  const angle = 2 * Math.PI * (turnShare - 0.1);
+  const sideShare = Math.sin(angle);
+  const isFacingUs = Math.cos(angle) > 0;
+
+  ctx.fillStyle = LIGHTHOUSE_LAMP_COLOR;
+  // The beam: one column per fine pixel, a little wider further out. It is bright at the lamp and
+  // fades fast toward its end, so it looks like light, not like a bar. It is fainter when it points
+  // away from us.
+  const beamLength = Math.abs(sideShare) * LIGHTHOUSE_BEAM_LENGTH;
+  const direction = Math.sign(sideShare);
+  let beamBrightness = brightness * 0.7;
+  if (!isFacingUs) {
+    beamBrightness = brightness * 0.3;
+  }
+  for (let distance = 1; distance < beamLength; distance += FINE_PIXEL) {
+    const halfHeight = toFinePixel(FINE_PIXEL + distance * 0.06);
+    const fade = 1 - distance / LIGHTHOUSE_BEAM_LENGTH;
+    ctx.globalAlpha = beamBrightness * fade * fade * fade;
+    ctx.fillRect(lampX + direction * distance, lampY - halfHeight, FINE_PIXEL, halfHeight * 2);
+  }
+
+  // The streak on the sea, while the lamp flashes: short lines under the lighthouse, every other
+  // fine row, wider and fainter further down, like the moon's glade.
+  if (time % LIGHTHOUSE_TURN_SECONDS < 0.8) {
+    for (let distance = 1; distance < LIGHTHOUSE_STREAK_LENGTH; distance += 1) {
+      const share = distance / LIGHTHOUSE_STREAK_LENGTH;
+      const halfWidth = toFinePixel(1 + distance * 0.15);
+      ctx.globalAlpha = brightness * 0.5 * (1 - share);
+      ctx.fillRect(lampX - halfWidth, HORIZON_Y + distance, halfWidth * 2, FINE_PIXEL);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 // The palm. It sways, so it is drawn in every frame. The box takes in the trunk and the crown,
 // whose longest fronds hang about 46 steps out from the top of the trunk (see PALM_FRONDS).
-function makePalmModel() {
-  const box = { left: 0, top: 64, width: 96, height: HEIGHT - 64 };
-  return makeModel("palm", box, drawNothing, "front", drawPalmTree);
+function makePalmModel(name, palm) {
+  const topX = palm.baseX + palm.trunkBend;
+  const topY = palm.baseY - palm.trunkHeight;
+  const crownReach = Math.ceil(48 * palm.size);
+  const top = topY - Math.ceil(29 * palm.size);
+  const box = { left: topX - crownReach, top, width: 2 * crownReach, height: palm.baseY - top };
+  const drawPalm = (colors, time) => drawPalmTree(colors, time, palm, name);
+  return makeModel(name, box, drawNothing, "front", drawPalm);
 }
 
 // The parts of the summer scene, in the order they are drawn (see models.js).
-const SUMMER_MODELS = [makeIslandModel(), makeLighthouseModel(), makePalmModel()];
+const SUMMER_MODELS = [
+  makeIslandModel(),
+  makeLighthouseModel(),
+  makePalmModel("palm", BIG_PALM),
+  makePalmModel("small palm", SMALL_PALM),
+  // At the foot of the big palm, where they fell.
+  makeSandCoconutModel("coconut", COCONUT_ON_SAND, 37, 169),
+  makeSandCoconutModel("cracked coconut", CRACKED_COCONUT, 45.5, 172),
+];
 
 // The lighthouse lamp flashes for a moment every few seconds, as its light turns around.
 function drawLighthouseLamp(colors, time) {
@@ -463,6 +638,7 @@ function drawSummer(colors, time, sky) {
   // The cache is named after the season, so the edit mode can draw it again (see edit.js).
   drawCached("summer", islandColors, () => drawModels(SUMMER_MODELS, islandColors, "far"));
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "far");
+  drawBoatOnPiece(worldOffsetX, time, sky);
   drawShore(colors, time);
   drawSandDots(colors);
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");
