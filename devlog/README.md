@@ -24,6 +24,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 18  | 2026-11-23 | [Moon phase and lightning](#18-moon-phase-and-lightning)              |
 | 19  | 2026-11-23 | [Winter pines, reviewed](#19-winter-pines-reviewed)                   |
 | 20  | 2026-11-24 | [A steady screenshot tool](#20-a-steady-screenshot-tool)              |
+| 21  | 2026-11-24 | [Modules and Vite](#21-modules-and-vite)                              |
 
 ## 1. First clock
 
@@ -327,6 +328,21 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Fixed: some join screenshots changed between 2 runs of the same code. Now 3 runs in a row give the same pixels.
 - Changed: the trees in the joins get their random leaves from a fixed seed, so they look the same after each page load.
 - Learned: the flaky shots had 3 causes. The first frame could come before the test moved the camera, and the frozen time stopped any later frame. The graphics card drew the faded joins a bit differently each time. The join trees took their random leaves at their first drawing, so they changed with what was drawn before.
+
+## 21. Modules and Vite
+
+2026-11-24
+
+- Changed: the code is ES modules. Each file imports what it uses, in place of 37 script tags that had to stay in one order.
+- Added: Vite. `npm start` opens the clock, and `npm run build` makes the page for the web. VS Code tasks start the clock and make Chrome 1080p.
+- Changed: the stars, flowers, lake shines and tree leaves come from fixed seeds, so they look the same after each load.
+- Changed: the screenshots are 1920 x 1080, like a full HD screen.
+- Changed: the page is black behind the scene, so a broken page is not a white screen.
+- Fixed: Live Server reloaded my open page for every screenshot the tool wrote, so it flashed white. Now it ignores that folder.
+- Learned: with modules, files can import each other in a loop. That is fine for functions, but a value a file works out while it loads must come from a file that loaded before it. A small file with the places in the world (`layout.js`) broke the last loop.
+- Learned: all 54 screenshots had the same pixels before and after the move, so the look did not change.
+- Changed: `styles.css` moved into `src/`, next to the rest of the app. The Chrome script is now `resize-chrome-1080p.ps1`, because it resizes the open window.
+- Fixed: the screenshot test pressed its keys sometimes before the first frame and sometimes after it. Now it presses them after, like a person on a running page.
 
 ## Next
 

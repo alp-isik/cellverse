@@ -1,0 +1,20 @@
+{
+  // Run a task with Ctrl+Shift+P, "Tasks: Run Task". "Start the clock" is also the build task (Ctrl+Shift+B).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start the clock",
+      "type": "npm",
+      "script": "start",
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Make Chrome 1080p",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File tools/resize-chrome-1080p.ps1",
+      "problemMatcher": []
+    }
+  ]
+}

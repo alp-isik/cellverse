@@ -20,15 +20,12 @@ import {
 import { tintColors } from "../drawing/colors.js";
 import { easeInOut } from "../drawing/math.js";
 import { SCENES } from "./season.js";
-import { JOIN_WIDTH, drawJoin } from "./joins.js";
+import { drawJoin } from "./joins.js";
+import { JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
 
-// The seasons in the order they stand in the world, from left to right. After spring comes summer again.
-export const SEASON_ORDER = ["summer", "autumn", "winter", "spring"];
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
 const TOUR_SECONDS_PER_SEASON = { slow: 20, fast: 5 };
-// From one season to the next in the world, in grid steps: a season and the join after it.
-export const WORLD_SPACING = WIDTH + JOIN_WIDTH;
 
 // position counts seasons from the start of SEASON_ORDER: 0 shows summer, 1 shows autumn, and 0.5 is
 // half way, in the join between them. During a slide it can go below 0 or past 3, because the world

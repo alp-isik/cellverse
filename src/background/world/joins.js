@@ -32,21 +32,15 @@ import { ISLAND_RIGHT, SHORE_Y } from "../seasons/summer.js";
 import { WINDOW_LIGHT_COLOR } from "../seasons/winter/cabin.js";
 import { getWinterPineColors } from "../seasons/winter/winter.js";
 import { SCENES } from "./season.js";
-import { SEASON_ORDER } from "./camera.js";
 import { drawBoatOnPiece } from "./boat.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawRainRings } from "../weather/rain.js";
-
-// How wide a join is, in grid steps: half a screen.
-export const JOIN_WIDTH = 160;
+import { CAPE_PIER, JOIN_WIDTH, LAND_REACH_TO_OPEN_SEA, SEASON_ORDER } from "./layout.js";
 
 // Each side of a join is drawn here first, so it can fade out before the two sides are put together.
 const joinLeftLayer = makeLayer();
 const joinRightLayer = makeLayer();
 
-// How far the land of the other season reaches into a join with summer, in grid steps from that
-// season's edge. Summer's left edge is open sea, so there the land ends halfway, in a cape.
-const LAND_REACH_TO_OPEN_SEA = 80;
 // On summer's right side, summer's island reaches into the join and ends there (ISLAND_RIGHT in
 // summer.js). The land of the next season starts where the island ends, so the island runs on into it.
 const ISLAND_END_X = ISLAND_RIGHT - WIDTH;
@@ -56,10 +50,6 @@ const BEACH_LENGTH = 60;
 // How wide the slope is where the mountains rise from the sea, in grid steps.
 const MOUNTAIN_RISE_WIDTH = 70;
 
-// A small wooden pier at the tip of the cape in the join between spring and summer. It goes out from
-// the end of the far shore into the sea, on posts. The sailboat docks at its end (see boat.js).
-// In join x. The far shore's rows end SHORE_OVERHANG past the coast.
-export const CAPE_PIER = { fromX: LAND_REACH_TO_OPEN_SEA + SHORE_OVERHANG - 1, length: 12 };
 
 // 2 tiny cottages on the cape, by the pier, in front of the far forest. One character per fine pixel:
 // r is the roof, w the wall, d the door and y a window. The windows light up at night.

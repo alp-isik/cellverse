@@ -1,6 +1,9 @@
-// Loads after the clock's own scripts, in the test copy of index.html (see time-frames.js).
+// A module that runs after the clock's own modules (see time-frames.js and ../test-browser.js).
 // It draws FRAME_COUNT frames and puts the average and the slowest time in the page title.
 // The first frame fills the caches, so it is drawn before the timing starts.
+
+import { camera } from "../../src/background/world/camera.js";
+import { drawFrame } from "../../src/background/main.js";
 
 const FRAME_COUNT = 40;
 

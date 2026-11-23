@@ -8,8 +8,7 @@ import { FINE_PIXEL, HORIZON_Y, SCENE_MARGIN, WIDTH, toFinePixel } from "../draw
 import { tintColors } from "../drawing/colors.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { LIGHTHOUSE_DOCK } from "../seasons/summer.js";
-import { CAPE_PIER, JOIN_WIDTH } from "./joins.js";
-import { SEASON_ORDER, WORLD_SPACING } from "./camera.js";
+import { CAPE_PIER, JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
 
 // The boat glows nowhere, so the sky's tint darkens its colors at night, like the scenes.
 const BOAT_COLORS = {
@@ -39,25 +38,31 @@ const BOAT_WIDTH = SAILBOAT[0].length * FINE_PIXEL;
 // and just right of the pier's end.
 // Its hull sits at the height of the pier's deck, on the horizon.
 const BOAT_Y = HORIZON_Y - 4.5;
-const BOAT_AT_LIGHTHOUSE_X = LIGHTHOUSE_DOCK.fromX - BOAT_WIDTH - FINE_PIXEL;
 const BOAT_AT_PIER_X = CAPE_PIER.fromX + CAPE_PIER.length + FINE_PIXEL - JOIN_WIDTH;
 // In grid steps per second. The trip takes about 1.5 minutes.
 const BOAT_SPEED = 3;
 const BOAT_WAIT_SECONDS = 15;
 
+// Where the boat waits at the lighthouse. It is worked out when the boat is drawn, not when this file
+// loads, because summer.js loads this file before it has made LIGHTHOUSE_DOCK.
+function getBoatAtLighthouseX() {
+  return LIGHTHOUSE_DOCK.fromX - BOAT_WIDTH - FINE_PIXEL;
+}
+
 // Where the boat is at a time: { x, isGoingLeft }. The trip goes around in a loop: wait at the
 // lighthouse, sail to the pier, wait there, and sail back.
 function getBoatPlace(time) {
-  const sailSeconds = (BOAT_AT_LIGHTHOUSE_X - BOAT_AT_PIER_X) / BOAT_SPEED;
+  const atLighthouseX = getBoatAtLighthouseX();
+  const sailSeconds = (atLighthouseX - BOAT_AT_PIER_X) / BOAT_SPEED;
   const loopSeconds = 2 * (BOAT_WAIT_SECONDS + sailSeconds);
   let secondsInLoop = time % loopSeconds;
 
   if (secondsInLoop < BOAT_WAIT_SECONDS) {
-    return { x: BOAT_AT_LIGHTHOUSE_X, isGoingLeft: true };
+    return { x: atLighthouseX, isGoingLeft: true };
   }
   secondsInLoop -= BOAT_WAIT_SECONDS;
   if (secondsInLoop < sailSeconds) {
-    return { x: BOAT_AT_LIGHTHOUSE_X - secondsInLoop * BOAT_SPEED, isGoingLeft: true };
+    return { x: atLighthouseX - secondsInLoop * BOAT_SPEED, isGoingLeft: true };
   }
   secondsInLoop -= sailSeconds;
   if (secondsInLoop < BOAT_WAIT_SECONDS) {

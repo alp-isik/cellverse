@@ -6,3 +6,6 @@ inspo/
 
 # Packages for the tools.
 node_modules/
+
+# The built page from npm run build.
+dist/

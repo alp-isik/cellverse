@@ -6,19 +6,14 @@ Last update: 2026-11-24.
 
 ## Now
 
-Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, and a steady screenshot tool on Playwright.
+Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, a steady screenshot tool on Playwright, and the move to ES modules and Vite (`npm start`).
 
-- Work in progress on branch `vite`, not committed (2026-11-24):
-  - Done: each random list has a fixed seed (`makeRandomPoints(..., seed)`). The screenshots are 1920 x 1080. All files are ES modules: `src/index.js` loads them, and `index.html` has one module script. The tools start Vite through `tools/test-browser.js`. `after-load.js` is a module.
-  - Done: cut import loops. `getSunDate`, `getTestSeason` and `MIDDLE_MONTH_OF_SEASON` moved to `sky/sun.js`. The weather clouds moved to `sky/sky.js`.
-  - Next: run `node tools/screenshots/take-screenshots.js m1` and fix each "before initialization" error. Then take the baseline from `main` at 1080p and compare. Then move `tools/speed/` to `tools/test-browser.js`, add `npm run dev` and a `.vscode` task, and update the wishes "Opening the page" and "No .vscode folder" in `CLAUDE.md`.
 - Next, in this order:
-  1. Finish the move to Vite (see Decisions, 2026-11-24).
-  2. The sun and the moon meet the weather (phase 5): clouds and fog that dim the sun and the moon.
-  3. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
-  4. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  5. A short GIF at the top of the README: a few seconds of the tour or a day passing.
-  6. Then the city search (phase 6), or the Add list in the edit bar (phase 4).
+  1. The sun and the moon meet the weather (phase 5): clouds and fog that dim the sun and the moon.
+  2. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
+  3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
+  4. A short GIF at the top of the README: a few seconds of the tour or a day passing.
+  5. Then the city search (phase 6), or the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -163,7 +158,11 @@ One web app works on all screens, so the shared base comes first.
 - [ ] Speed: a frame of a join takes 7 to 9 ms, a season 2 to 4 ms (`tools/speed/time-frames.js`, 2026-11-23). Find out why.
 - [x] The screenshot tool uses Playwright (`playwright-core`, Apache 2.0) since 2026-11-24. It takes 12 seconds, not 39.
 - [x] The screenshot tool is steady (2026-11-24): 3 runs in a row gave the same pixels in all 54 shots. 3 causes: the first frame could come before the camera moved, the graphics card drew the faded joins a bit differently each time, and the join trees took their random leaves at their first drawing.
-- [ ] Move the speed tool (`tools/speed/`) to Playwright too, so both tools work the same way.
+- [x] The speed tool uses Playwright and Vite too, through the same helper as the screenshot tool (`tools/test-browser.js`).
+- [x] The code is ES modules, run with Vite (2026-11-24): `npm start`, `npm run build`, and VS Code tasks. All 54 screenshots had the same pixels before and after the move.
+- [x] The page is black behind the scene, so a broken or slow page is not white.
+- [x] Live Server ignores the screenshot folder, so the screenshot tool does not reload an open page 54 times.
+- [x] `tools/resize-chrome-1080p.ps1` makes the open Chrome window 1920 x 1080, in the middle of the screen.
 - [ ] A short GIF at the top of the README (suggested 2026-11-21): a few seconds of the tour or a day passing. Employers look at a README for seconds, and motion shows the project best. How: Playwright records a video of the page (`recordVideo`), and ffmpeg turns it into a GIF. ffmpeg is free (LGPL/GPL). It is not installed yet: install it with `winget install Gyan.FFmpeg` when this task starts.
 - [ ] Pixel art for the clock and its indicators (idea from Alp, 2026-11-21): a pixel font for the time, the date and the temperature, drawn on the same grid as the scene, so they match the weather icon. Maybe pixel frames and buttons for the demo panel and the edit bar too. Check the license of a ready-made pixel font, or draw the digits in code.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
@@ -178,7 +177,7 @@ One web app works on all screens, so the shared base comes first.
 - 2x detail, not 3x: at 3x the leaf dabs get too small and the trees look smooth, not painted. To try again, change `PIXELS_PER_STEP` and make the leaf dabs bigger.
 - If pixel art stops working for the look, the fallback is a painted style at screen size (no pixels).
 - 2026-11-18: the stack stays plain HTML, CSS and JavaScript with a canvas. A framework like React does not help with drawing on a canvas, and the page still opens as a file, with no build step. When the files got long, the fix was to split them by topic, not a new stack. If the weather merge adds many more files, think about Vite with ES modules (`import` and `export`), so the order of the script tags no longer matters. The cost: the page then needs `npm run dev` or a build.
-- 2026-11-24: Vite (MIT) is the likely next step: a dev server (`npm run dev`) and `import`/`export` between the files, in place of 40 script tags in a fixed order. No React: it does not help with drawing on a canvas. The cost: the page no longer opens as a file. A `.vscode` task can start the dev server.
+- 2026-11-24, done the same day: Vite (MIT): a dev server (`npm run dev`) and `import`/`export` between the files, in place of 40 script tags in a fixed order. No React: it does not help with drawing on a canvas. The cost: the page no longer opens as a file. A `.vscode` task can start the dev server.
 - 2026-11-18: cut-outs of paintings in the scene were tried. They clashed with the drawn pixel scene, so everything is drawn in code.
 
 ## Inspiration

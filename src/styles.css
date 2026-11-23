@@ -1,5 +1,7 @@
+/* Black behind the scene, so the page is dark before the scene is drawn or when it fails. */
 body {
     margin: 0;
+    background: #000;
 }
 
 /* The canvas is small. The browser scales it up to fill the screen,

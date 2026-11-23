@@ -1,7 +1,16 @@
 {
   "name": "digital-clock",
   "private": true,
-  "description": "Tools for the clock only. The clock itself has no build step and needs no packages.",
+  "description": "A clock over a pixel-art scene drawn in code. Plain JavaScript modules, run with Vite.",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite --open /?demo",
+    "build": "vite build",
+    "preview": "vite preview",
+    "screenshots": "node tools/screenshots/take-screenshots.js",
+    "compare": "node tools/screenshots/compare-screenshots.js",
+    "speed": "node tools/speed/time-frames.js"
+  },
   "devDependencies": {
     "playwright-core": "^1.65.1",
     "vite": "^8.3.8"
