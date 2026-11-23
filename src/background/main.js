@@ -4,7 +4,7 @@
 // Add ?demo for a panel to click through them.
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
-import { drawOnLayer } from "./drawing/canvas.js";
+import { ctx, drawOnLayer } from "./drawing/canvas.js";
 import { askForRealLocation, getSkyLightPosition, getSunDate, getSunTimes, isSunUp, place } from "./sky/sun.js";
 import {
   drawBirds,
@@ -51,13 +51,16 @@ function drawSkyLayer(sky, time) {
   if (starBrightness > 0) {
     drawStars(time, starBrightness);
   }
-  // Under a full cloud cover, the sun and the moon are hidden (see weather.js).
+  // Under a full cloud cover, the sun and the moon are hidden. Fewer clouds dim them, and fog makes
+  // them a pale disc (see weather.js).
   if (sky.skyColors.isLightHidden !== true) {
+    ctx.globalAlpha = sky.skyColors.lightVisibility;
     if (isSunUp(sky.hour, sky.sunTimes)) {
       drawSun(sky.skyColors, sky.lightPosition);
     } else {
       drawMoon(sky.lightPosition, sky.moonPhase);
     }
+    ctx.globalAlpha = 1;
   }
   drawClouds(sky.skyColors, time);
   drawWeatherClouds(sky.skyColors, time);

@@ -145,10 +145,13 @@ function showWeatherWidget() {
 const OVERCAST_SKY_COLOR = "#8d96a3";
 const OVERCAST_GROUND_TINT = "#5f6873";
 
+// lightVisibility is how clearly the sun or the moon shows: 1 in a clear sky. Clouds dim it a bit, and
+// fog makes it a pale disc. lightStrength (see moon.js) is how strong its reflection is: clouds make it
+// weaker, and fog hides it.
 export function addWeatherToSky(skyColors) {
   const look = getWeatherLook();
   if (look.cloudCover === 0) {
-    return skyColors;
+    return { ...skyColors, lightVisibility: 1 };
   }
   // At night the sky is dark anyway, so the clouds change it less.
   const dayShare = 1 - skyColors.starBrightness;
@@ -163,6 +166,8 @@ export function addWeatherToSky(skyColors) {
     // Rain makes the ground wet, so a bit darker still.
     tintAmount: Math.min(0.8, skyColors.tintAmount + (look.cloudCover * 0.25 + look.rain * 0.1) * dayShare),
     isLightHidden: look.cloudCover >= 0.9,
+    lightVisibility: 1 - 0.3 * look.cloudCover - 0.4 * look.fog,
+    lightStrength: skyColors.lightStrength * (1 - 0.5 * look.cloudCover) * (1 - look.fog),
   };
 }
 

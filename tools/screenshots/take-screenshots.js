@@ -77,6 +77,9 @@ function getCases() {
   cases.push({ name: "weather-rain", values: { season: "autumn", hour: 12, weather: "rain" } });
   cases.push({ name: "weather-snow", values: { season: "spring", hour: 12, weather: "snow" } });
   cases.push({ name: "weather-overcast", values: { season: "summer", hour: 12, weather: "overcast" } });
+  // A partly cloudy day dims the sun and its reflection, and fog at night makes the moon a pale disc.
+  cases.push({ name: "weather-cloudy", values: { season: "summer", hour: 12, weather: "cloudy" } });
+  cases.push({ name: "weather-fog-night", values: { season: "autumn", hour: 23, weather: "fog" } });
   cases.push({ name: "weather-storm-night", values: { season: "winter", hour: 23, weather: "storm" } });
   // Fog, and a lightning strike (it strikes when the animation clock is a multiple of 7 seconds).
   cases.push({ name: "weather-fog", values: { season: "autumn", hour: 12, weather: "fog" } });
