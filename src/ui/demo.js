@@ -2,6 +2,30 @@
 // It moves, pauses and speeds up the page time (see time.js), so the clock and the background
 // both follow it. It switches the season with ?season= in the address.
 
+import { getTestValue, setTestValue } from "../core/test-values.js";
+import {
+  getCurrentHour,
+  getDateAtHour,
+  getPageSpeed,
+  getPageTime,
+  resetPageTime,
+  setPageSpeed,
+  setPageTime,
+} from "../core/time.js";
+import {
+  MIDDLE_MONTH_OF_SEASON,
+  getSunDate,
+  getSunTimes,
+  getTestSeason,
+  getTimeOfDay,
+  place,
+} from "../background/sky/sun.js";
+import { getSkyColors } from "../background/sky/sky.js";
+import { getSeason } from "../background/world/season.js";
+import { getTourSpeed, isTourMode } from "../background/world/camera.js";
+import { getTestWeatherKind } from "../background/weather/weather.js";
+import { isEditMode, setEditMode } from "./edit.js";
+
 const demoPanel = document.getElementById("demo-panel");
 const showButton = document.getElementById("demo-show");
 const hideButton = document.getElementById("demo-hide");

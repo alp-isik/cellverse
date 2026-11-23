@@ -1,5 +1,13 @@
 // The sky for every season: colors for each time of day, sun, moon, stars, clouds and birds.
 
+import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
+import { mixColorSets } from "../drawing/colors.js";
+import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { drawBands, drawCircle, drawPixelPicture } from "../drawing/shapes.js";
+import { GOLDEN_HOURS, TWILIGHT_HOURS, getTimeOfDay } from "./sun.js";
+import { getWindStrength } from "../weather/wind.js";
+import { getWeatherLook } from "../weather/weather.js";
+
 // tint and tintAmount color the ground: dark blue at night, warm at dusk.
 // starBrightness goes from 0 (no stars) to 1 (all stars).
 const SKY_COLORS = {
@@ -70,7 +78,7 @@ const BIRD_WINGS_DOWN = ["...#...", ".##.##.", "#.....#"];
 // A cloud is round puffs on a flat bottom. dx is how far the puff is from the cloud's left side,
 // dy is how far the bottom of the puff is above the cloud's bottom, and r is its radius.
 // The puffs at the back come first in the list.
-const BIG_CLOUD = [
+export const BIG_CLOUD = [
   { dx: 20, dy: 10, r: 8 },
   { dx: 30, dy: 8, r: 6 },
   { dx: 5, dy: 0, r: 5 },
@@ -79,7 +87,7 @@ const BIG_CLOUD = [
   { dx: 34, dy: 0, r: 6 },
   { dx: 42, dy: 0, r: 4 },
 ];
-const SMALL_CLOUD = [
+export const SMALL_CLOUD = [
   { dx: 12, dy: 5, r: 5 },
   { dx: 4, dy: 0, r: 4 },
   { dx: 11, dy: 0, r: 6 },
@@ -102,14 +110,14 @@ const FLOCK_LENGTH = 30;
 // A random head start, so each page load begins with a different trip.
 const birdStartDistance = Math.random() * 10000;
 
-const stars = makeRandomPoints(60, 0, 60);
+const stars = makeRandomPoints(60, 0, 60, 501);
 
 // Each change from one time of day to the next fades over this many hours.
 const SKY_FADE_HOURS = 1;
 
 // Returns the sky colors for an hour. Near a change, such as dusk to night,
 // it mixes the two color sets, so the change is slow and smooth.
-function getSkyColors(hour, sunTimes) {
+export function getSkyColors(hour, sunTimes) {
   const changes = [
     { hour: sunTimes.sunrise - TWILIGHT_HOURS, from: "night", to: "dawn" },
     { hour: sunTimes.sunrise + GOLDEN_HOURS, from: "dawn", to: "day" },
@@ -128,12 +136,12 @@ function getSkyColors(hour, sunTimes) {
   return SKY_COLORS[getTimeOfDay(hour, sunTimes)];
 }
 
-function drawSky(skyColors) {
+export function drawSky(skyColors) {
   drawBands(skyColors.bands, 0, HORIZON_Y);
 }
 
 // brightness goes from 0 (no stars) to 1, so the stars fade in at night.
-function drawStars(time, brightness) {
+export function drawStars(time, brightness) {
   ctx.globalAlpha = brightness;
   ctx.fillStyle = STAR_COLOR;
   stars.forEach((star, i) => {
@@ -149,7 +157,7 @@ function drawStars(time, brightness) {
   ctx.globalAlpha = 1;
 }
 
-function drawSun(skyColors, position) {
+export function drawSun(skyColors, position) {
   ctx.fillStyle = skyColors.sunGlow;
   drawCircle(position.x, position.y, SUN_GLOW_RADIUS);
   ctx.fillStyle = skyColors.sun;
@@ -160,7 +168,7 @@ function drawSun(skyColors, position) {
 // then the cloud color, then the light color a little higher and to the left.
 // So each puff is light on the top left and dark at the bottom right, and puffs in front
 // stand out from the ones behind them. Thin flat streaks finish the bottom.
-function drawCloud(skyColors, puffs, x, bottomY) {
+export function drawCloud(skyColors, puffs, x, bottomY) {
   puffs.forEach((puff) => {
     const centerX = x + puff.dx;
     const centerY = bottomY - puff.dy - puff.r;
@@ -186,12 +194,12 @@ function drawCloud(skyColors, puffs, x, bottomY) {
 
 // The left side of a cloud at a time. A cloud that leaves on the right comes back on the left.
 // A stronger wind drifts the clouds faster (see weather/wind.js).
-function getCloudX(cloud, time) {
+export function getCloudX(cloud, time) {
   const loopWidth = WIDTH + 50;
   return Math.floor((cloud.x + time * cloud.speed * getWindStrength()) % loopWidth) - 50;
 }
 
-function drawClouds(skyColors, time) {
+export function drawClouds(skyColors, time) {
   clouds.forEach((cloud) => {
     drawCloud(skyColors, cloud.puffs, getCloudX(cloud, time), cloud.y);
   });
@@ -209,7 +217,7 @@ function getBirdCount(trip) {
   return 5 + Math.floor(pseudoRandom(trip, 13) * 5);
 }
 
-function drawBirds(skyColors, time) {
+export function drawBirds(skyColors, time) {
   const tripLength = WIDTH + 20 + FLOCK_LENGTH;
   const distance = birdStartDistance + time * BIRD_FLIGHT.speed;
   // trip counts the trips across the sky. Its number picks the group and the height.
@@ -242,7 +250,7 @@ function drawBirds(skyColors, time) {
 // sky holds the sky colors and the position of the sun or moon.
 // fromX and toX keep the lines inside the water of this scene, so they never reach over the land
 // of the strip next to it. A join draws its own lines (see joins.js).
-function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
+export function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
   // Under a full cloud cover, the sun or moon is hidden, so it has no reflection (see weather.js).
   if (sky.colors.isLightHidden === true) {
     return;
@@ -262,4 +270,22 @@ function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
     }
   }
   ctx.globalAlpha = startAlpha;
+}
+
+// More clouds when it is cloudy: they drift slower and lower than the 3 clouds of a clear day.
+export const WEATHER_CLOUDS = [
+  { x: 80, y: 34, speed: 1.5, puffs: BIG_CLOUD },
+  { x: 200, y: 52, speed: 2.5, puffs: SMALL_CLOUD },
+  { x: 300, y: 44, speed: 3.5, puffs: BIG_CLOUD },
+  { x: 30, y: 70, speed: 4, puffs: SMALL_CLOUD },
+];
+
+export function drawWeatherClouds(skyColors, time) {
+  const look = getWeatherLook();
+  if (look.cloudCover < 0.5) {
+    return;
+  }
+  WEATHER_CLOUDS.forEach((cloud) => {
+    drawCloud(skyColors, cloud.puffs, getCloudX(cloud, time), cloud.y);
+  });
 }

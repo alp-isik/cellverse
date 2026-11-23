@@ -5,15 +5,14 @@
 //   node tools/screenshots/take-screenshots.js after
 //   node tools/screenshots/compare-screenshots.js before after
 // The screenshots go to tools/screenshots/out/<name>/. That folder is not in git.
-// It needs Chrome and the packages (run npm install once). Playwright (playwright-core) drives
-// the installed Chrome. Set CHROME_PATH if Chrome is not in the usual place.
+// It needs Chrome and the packages (run npm install once). It starts the Vite dev server, and
+// Playwright drives the installed Chrome (see ../test-browser.js). Set CHROME_PATH if Chrome is not
+// in the usual place.
 
 const fs = require("fs");
 const path = require("path");
-const { pathToFileURL } = require("url");
-const { chromium } = require("playwright-core");
+const { startTestServer, startChrome } = require("../test-browser.js");
 
-const PROJECT_DIR = path.resolve(__dirname, "..", "..");
 const OUT_DIR = path.join(__dirname, "out");
 
 // An hour in each time of day, for a day in the middle of each season in Oslo.
@@ -100,21 +99,7 @@ function getCases() {
   return cases;
 }
 
-// Writes a copy of index.html that loads the project's files, with freeze.js before them
-// and after-load.js after them.
-function makeTestPage(testPageFile) {
-  const projectUrl = pathToFileURL(PROJECT_DIR).href + "/";
-  const freezeUrl = pathToFileURL(path.join(__dirname, "freeze.js")).href;
-  const afterLoadUrl = pathToFileURL(path.join(__dirname, "after-load.js")).href;
-
-  let html = fs.readFileSync(path.join(PROJECT_DIR, "index.html"), "utf8");
-  html = html.replace(/(src|href)="([^"]+)"/g, (match, attribute, value) => `${attribute}="${projectUrl}${value}"`);
-  html = html.replace("<head>", `<head>\n<script src="${freezeUrl}"></script>`);
-  html = html.replace("</head>", `<script src="${afterLoadUrl}" defer></script>\n</head>`);
-  fs.writeFileSync(testPageFile, html);
-}
-
-// How many old runs stay in OUT_DIR when a new run starts. A run takes about 2.5 MB.
+// How many old runs stay in OUT_DIR when a new run starts. A run takes about 5 MB.
 const RUNS_TO_KEEP = 3;
 
 // Returns the time of the newest file in a run folder. The folder's own time does not change
@@ -151,20 +136,10 @@ function deleteOldRuns(newRunName) {
   }
 }
 
-// Starts Chrome without a window. Playwright uses the installed Chrome, or CHROME_PATH when it is set.
-// Without the graphics card, Chrome draws the canvas the same way in every run. With it, faded
-// parts (like the joins) can differ by a few pixels between runs.
-function startChrome() {
-  const args = ["--disable-gpu"];
-  if (process.env.CHROME_PATH !== undefined) {
-    return chromium.launch({ executablePath: process.env.CHROME_PATH, args });
-  }
-  return chromium.launch({ channel: "chrome", args });
-}
-
-// The screen size of a case, like a phone: "390,844". The others are 1280 x 720.
+// The screen size of a case, like a phone: "390,844". The others are 1920 x 1080, a full HD
+// screen: 6 screen pixels for each grid step, so every fine pixel shows.
 function getScreenSize(testCase) {
-  let size = "1280,720";
+  let size = "1920,1080";
   if (testCase.size !== undefined) {
     size = testCase.size;
   }
@@ -174,9 +149,11 @@ function getScreenSize(testCase) {
 
 // Takes one screenshot. Returns the script errors on that page: an empty list when there are none.
 // Each case gets a new page with its own storage, so nothing is left from the case before.
+// freeze.js runs before any script of the page.
 async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   const pageUrl = testPageUrl + "?" + new URLSearchParams(testCase.values).toString();
   const context = await browser.newContext({ viewport: getScreenSize(testCase) });
+  await context.addInitScript({ path: path.join(__dirname, "freeze.js") });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -204,15 +181,14 @@ async function main() {
   }
 
   const screenshotDir = path.join(OUT_DIR, runName);
-  const testPageFile = path.join(OUT_DIR, "test-page.html");
   deleteOldRuns(runName);
   fs.mkdirSync(screenshotDir, { recursive: true });
-  makeTestPage(testPageFile);
 
+  const server = await startTestServer(path.join(__dirname, "after-load.js"));
   const browser = await startChrome();
   let errorCount = 0;
   for (const testCase of getCases()) {
-    const errors = await takeScreenshot(browser, pathToFileURL(testPageFile).href, testCase, screenshotDir);
+    const errors = await takeScreenshot(browser, server.url, testCase, screenshotDir);
     if (errors.length === 0) {
       console.log("ok     " + testCase.name);
     } else {
@@ -221,6 +197,7 @@ async function main() {
     }
   }
   await browser.close();
+  await server.close();
   console.log(`Screenshots in ${screenshotDir}. Script errors: ${errorCount}.`);
   if (errorCount > 0) {
     process.exit(1);

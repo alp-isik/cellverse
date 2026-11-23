@@ -1,4 +1,5 @@
-// Loads after the clock's own scripts, before the first frame (see take-screenshots.js).
+// A module that runs after the clock's own modules (see take-screenshots.js and ../test-browser.js).
+// It imports the same files as the app, so it works on the same camera and canvas.
 // ?cam= puts the camera at a position, for example 0.5 for the join between summer and autumn.
 // Use it with ?tour=paused, so the camera stays there.
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
@@ -6,6 +7,10 @@
 // ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
 // the picture.
+
+import { HEIGHT, WIDTH, canvas } from "../../src/background/drawing/canvas.js";
+import { camera } from "../../src/background/world/camera.js";
+import { drawFrame } from "../../src/background/main.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 

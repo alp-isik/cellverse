@@ -7,46 +7,8 @@
     <meta name="darkreader-lock">
     <title>Alp's Digital Clock</title>
     <link rel="stylesheet" href="styles.css">
-    <!-- The order matters: a file can only use, while it loads, what the files above it made. -->
-    <script src="src/core/test-values.js" defer></script>
-    <script src="src/core/time.js" defer></script>
-    <script src="src/ui/clock.js" defer></script>
-    <!-- canvas.js goes first: the other drawing files use its grid and ctx. -->
-    <script src="src/background/drawing/canvas.js" defer></script>
-    <script src="src/background/drawing/colors.js" defer></script>
-    <script src="src/background/drawing/math.js" defer></script>
-    <script src="src/background/drawing/shapes.js" defer></script>
-    <script src="src/background/drawing/models.js" defer></script>
-    <script src="src/background/drawing/landscape.js" defer></script>
-    <script src="src/background/drawing/trees.js" defer></script>
-    <script src="src/background/drawing/pines.js" defer></script>
-    <script src="src/background/drawing/grass.js" defer></script>
-    <script src="src/background/drawing/falling.js" defer></script>
-    <script src="src/background/sky/sun.js" defer></script>
-    <script src="src/background/sky/sky.js" defer></script>
-    <script src="src/background/sky/moon.js" defer></script>
-    <script src="src/background/seasons/spring.js" defer></script>
-    <script src="src/background/seasons/summer.js" defer></script>
-    <script src="src/background/seasons/autumn.js" defer></script>
-    <script src="src/background/seasons/winter/cabin.js" defer></script>
-    <script src="src/background/seasons/winter/cabin-path.js" defer></script>
-    <script src="src/background/seasons/winter/winter.js" defer></script>
-    <!-- season.js goes after the seasons: its table holds their colors and drawing functions. -->
-    <script src="src/background/world/season.js" defer></script>
-    <script src="src/background/world/joins.js" defer></script>
-    <script src="src/background/world/camera.js" defer></script>
-    <script src="src/background/world/boat.js" defer></script>
-    <script src="src/background/weather/weather.js" defer></script>
-    <script src="src/background/weather/wind.js" defer></script>
-    <script src="src/background/weather/rain.js" defer></script>
-    <script src="src/background/weather/snow.js" defer></script>
-    <script src="src/background/weather/fog.js" defer></script>
-    <script src="src/background/weather/thunder.js" defer></script>
-    <script src="src/background/weather/weather-icons.js" defer></script>
-    <script src="src/ui/edit.js" defer></script>
-    <script src="src/background/main.js" defer></script>
-    <script src="src/ui/demo.js" defer></script>
-    <script src="src/ui/rotate-hint.js" defer></script>
+    <!-- The app is ES modules. src/index.js loads every file. Run it with npm run dev. -->
+    <script type="module" src="src/index.js"></script>
 </head>
 <body>
     <canvas id="background"></canvas>

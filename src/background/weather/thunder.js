@@ -3,6 +3,13 @@
 // mountains and the land in front hide its lower end, like a strike far away. The whole scene
 // flashes white for a moment, in front of everything.
 
+import { HEIGHT, HORIZON_Y, WIDTH, ctx } from "../drawing/canvas.js";
+import { pseudoRandom } from "../drawing/math.js";
+import { drawLine } from "../drawing/shapes.js";
+import { getCloudX } from "../sky/sky.js";
+import { WEATHER_CLOUDS } from "../sky/sky.js";
+import { getWeatherLook } from "./weather.js";
+
 const THUNDER_EVERY_SECONDS = 7;
 const FLASH_SECONDS = 0.3;
 const BOLT_COLOR = "#fffbe8";
@@ -38,7 +45,7 @@ function getBoltStart(cloud, strike) {
 
 // The bolt starts under a storm cloud that is on the screen. pseudoRandom picks the cloud.
 // When no storm cloud is on the screen, the strike has only its flash.
-function drawLightningBolt(time) {
+export function drawLightningBolt(time) {
   if (!getWeatherLook().thunder) {
     return;
   }
@@ -65,7 +72,7 @@ function drawLightningBolt(time) {
   ctx.globalAlpha = 1;
 }
 
-function drawLightningFlash(time) {
+export function drawLightningFlash(time) {
   const strike = getStrike(time);
   if (strike.fade === 0) {
     return;

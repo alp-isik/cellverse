@@ -1,8 +1,14 @@
 // Rain: thin streaks that fall fast, in front of everything. The wind slants them.
 
+import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
+import { mixColors } from "../drawing/colors.js";
+import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { getWeatherLook } from "./weather.js";
+import { getWindSpeed } from "./wind.js";
+
 // The most streaks, for heavy rain (amount 1).
 const MAX_RAIN_STREAKS = 220;
-const rainStreaks = makeRandomPoints(MAX_RAIN_STREAKS, 0, HEIGHT);
+const rainStreaks = makeRandomPoints(MAX_RAIN_STREAKS, 0, HEIGHT, 601);
 const RAIN_FALL_SPEED = 160;
 const RAIN_COLOR = "#c8d8ea";
 // How many fine pixels long a streak is.
@@ -10,7 +16,7 @@ const RAIN_STREAK_LENGTH = 6;
 
 // amount goes from 0 to 1. The streaks take half of the sky's tint: they are darker at night,
 // but they still catch some light, or they vanish against the dark.
-function drawRain(amount, skyColors, time) {
+export function drawRain(amount, skyColors, time) {
   const streakCount = Math.round(MAX_RAIN_STREAKS * amount);
   // A strong wind slants the rain more. At 40 km/h, a streak moves 1 step sideways for each step down.
   const slant = Math.min(1, getWindSpeed() / 40) + 0.3;
@@ -39,7 +45,7 @@ const MAX_RAIN_RINGS = 30;
 const RAIN_RING_SECONDS = 0.8;
 const RAIN_RING_COLOR = "#d8e6f2";
 
-function drawRainRings(topY, bottomY, time, sky) {
+export function drawRainRings(topY, bottomY, time, sky) {
   const amount = getWeatherLook().rain;
   if (amount === 0) {
     return;

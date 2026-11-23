@@ -7,18 +7,33 @@
 // FRAMES_PER_SECOND times per second. While the camera moves, the layers are put together
 // at the screen's own frame rate, so the slide looks smooth.
 
+import { getTestValue } from "../../core/test-values.js";
+import {
+  SCENE_MARGIN,
+  WIDTH,
+  drawLayerAt,
+  drawOnLayer,
+  makeLayer,
+  setWorldOffsetX,
+  toFinePixel,
+} from "../drawing/canvas.js";
+import { tintColors } from "../drawing/colors.js";
+import { easeInOut } from "../drawing/math.js";
+import { SCENES } from "./season.js";
+import { JOIN_WIDTH, drawJoin } from "./joins.js";
+
 // The seasons in the order they stand in the world, from left to right. After spring comes summer again.
-const SEASON_ORDER = ["summer", "autumn", "winter", "spring"];
+export const SEASON_ORDER = ["summer", "autumn", "winter", "spring"];
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
 const TOUR_SECONDS_PER_SEASON = { slow: 20, fast: 5 };
 // From one season to the next in the world, in grid steps: a season and the join after it.
-const WORLD_SPACING = WIDTH + JOIN_WIDTH;
+export const WORLD_SPACING = WIDTH + JOIN_WIDTH;
 
 // position counts seasons from the start of SEASON_ORDER: 0 shows summer, 1 shows autumn, and 0.5 is
 // half way, in the join between them. During a slide it can go below 0 or past 3, because the world
 // goes around: -1 and 3 both show spring.
-const camera = {
+export const camera = {
   position: null,
   targetIndex: 0,
   slideFrom: 0,
@@ -31,12 +46,12 @@ const camera = {
   tourSecondsPerSeason: 0,
 };
 
-const skyLayer = makeLayer();
+export const skyLayer = makeLayer();
 // One layer for each season and each join. A layer is made the first time its piece shows.
 const pieceLayers = {};
 
 // Returns the tour speed from the address: "slow", "fast", "paused", or null when there is no tour.
-function getTourSpeed() {
+export function getTourSpeed() {
   const tourValue = getTestValue("tour");
   if (tourValue === null) {
     return null;
@@ -47,7 +62,7 @@ function getTourSpeed() {
   return "slow";
 }
 
-function isTourMode() {
+export function isTourMode() {
   if (getTourSpeed() !== null) {
     return true;
   }
@@ -55,7 +70,7 @@ function isTourMode() {
 }
 
 // A paused tour has no seconds per season, so the camera stands still.
-function isCameraMoving() {
+export function isCameraMoving() {
   const isGliding = camera.isTouring && camera.tourSecondsPerSeason > 0;
   if (isGliding || camera.slideSeconds > 0) {
     return true;
@@ -69,7 +84,7 @@ function getSeasonIndex(index) {
   return ((index % length) + length) % length;
 }
 
-function getSeasonAt(index) {
+export function getSeasonAt(index) {
   return SEASON_ORDER[getSeasonIndex(index)];
 }
 
@@ -96,7 +111,7 @@ function startSlide(seasonIndex, time) {
 }
 
 // Moves the camera for this frame and returns its position. season is the season the clock shows.
-function updateCamera(season, time) {
+export function updateCamera(season, time) {
   const seasonIndex = SEASON_ORDER.indexOf(season);
   if (camera.position === null) {
     camera.position = seasonIndex;
@@ -154,9 +169,9 @@ function drawSeasonPiece(index, offsetX, view) {
   const scene = SCENES[season];
   const groundColors = tintColors(scene.colors, view.skyColors.tint, view.skyColors.tintAmount);
   const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
-  worldOffsetX = getSeasonWorldX(index);
+  setWorldOffsetX(getSeasonWorldX(index));
   scene.draw(groundColors, view.time, { colors: view.skyColors, lightPosition: sceneLight });
-  worldOffsetX = 0;
+  setWorldOffsetX(0);
 }
 
 // Draws the join after the season at index on its layer. offsetX is where the join is on the screen
@@ -210,7 +225,7 @@ function getPiecesNear(firstIndex) {
 
 // Puts the sky and the part of the world the camera shows on the screen. view holds skyColors, time,
 // lightPosition and round, which counts how often the layers were drawn.
-function drawWorld(position, view) {
+export function drawWorld(position, view) {
   // The camera's left edge in the world, rounded to whole fine pixels, so the pieces stay sharp.
   const cameraX = toFinePixel(position * WORLD_SPACING);
   drawLayerAt(skyLayer, 0);

@@ -1,7 +1,31 @@
 // Autumn: the view from a hill over a lake, with colorful trees and falling leaves.
 
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  PIXELS_PER_STEP,
+  WIDTH,
+  ctx,
+  drawCached,
+  toFinePixel,
+} from "../drawing/canvas.js";
+import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
+import { drawModels, drawPickedModel, makeModel } from "../drawing/models.js";
+import {
+  FAR_MOUNTAINS,
+  NEAR_MOUNTAINS,
+  drawLake,
+  drawMountains,
+  drawWaterDownToBottom,
+  MOUNTAIN_HELPER_COLORS,
+} from "../drawing/landscape.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
+import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { drawFallingThings } from "../drawing/falling.js";
+
 // Daytime colors. At other times of day, the sky tint mixes into them.
-const AUTUMN_COLORS = {
+export const AUTUMN_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#9fb0dc",
   farMountainSnow: "#e8ecf4",
@@ -31,7 +55,7 @@ const AUTUMN_COLORS = {
 const LAKE_BOTTOM_Y = 140;
 
 // The parts of the autumn scene, in the order they are drawn (see models.js).
-const AUTUMN_MODELS = [
+export const AUTUMN_MODELS = [
   ...makeShoreForestModels(getAutumnForestColors, 3),
   makeModel("bench", { left: 148, top: 156, width: 28, height: 14 }, drawBench),
   makeAutumnTreeModel("orange tree 1", 20, 182, 92, "orangeLeaves"),
@@ -44,10 +68,10 @@ const AUTUMN_MODELS = [
   withSeededRandom(12, () => makeAutumnTreeModel("small red tree", 222, 176, 36, "redLeaves")),
 ];
 
-const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4);
-const fallenLeaves = makeRandomPoints(70, LAKE_BOTTOM_Y + 8, HEIGHT);
-const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, LAKE_BOTTOM_Y + 6, HEIGHT);
-const fallingLeaves = makeRandomPoints(30, 0, HEIGHT);
+const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4, 101);
+const fallenLeaves = makeRandomPoints(70, LAKE_BOTTOM_Y + 8, HEIGHT, 102);
+const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, LAKE_BOTTOM_Y + 6, HEIGHT, 103);
+const fallingLeaves = makeRandomPoints(30, 0, HEIGHT, 104);
 
 // The colors of the forest on the far side of the lake: round tree tops in orange, red and yellow.
 // Far trees look paler, so they use the lighter 3 of the 4 leaf shades.
@@ -61,7 +85,7 @@ function drawAutumnForest(colors, fromX, toX) {
 }
 
 // The hill we look out from. Its top edge goes gently up and down.
-function getHillTopY(x) {
+export function getHillTopY(x) {
   return LAKE_BOTTOM_Y + toFinePixel(Math.sin(x * 0.02) * 5);
 }
 
@@ -140,14 +164,14 @@ function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
 
 // The lake and the hill, without the details, for the strip between two seasons (see joins.js).
 // getGroundTopY gives the top edge of the hill.
-function drawAutumnBase(colors, time, fromX, toX, getGroundTopY) {
+export function drawAutumnBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, LAKE_BOTTOM_Y + 6, fromX, toX);
   drawAutumnHillGround(colors, fromX, toX, getGroundTopY);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains rise from the sea, in the join next to summer.
-function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
+export function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
   drawAutumnForest(colors, fromX, toX);
@@ -163,7 +187,7 @@ function drawAutumnLand(colors) {
   drawModels(AUTUMN_MODELS, colors, "front");
 }
 
-function drawAutumn(colors, time, sky) {
+export function drawAutumn(colors, time, sky) {
   // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, autumnLakeShines, time, sky, LAKE_BOTTOM_Y + 6);
   drawCached("autumn", colors, () => drawAutumnLand(colors));

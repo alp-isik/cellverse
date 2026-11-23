@@ -4,6 +4,13 @@
 // a join) draws it with drawBoatOnPiece, after its water and before its land.
 // It uses WORLD_SPACING and SEASON_ORDER from camera.js, so it loads after camera.js.
 
+import { FINE_PIXEL, HORIZON_Y, SCENE_MARGIN, WIDTH, toFinePixel } from "../drawing/canvas.js";
+import { tintColors } from "../drawing/colors.js";
+import { drawColorPicture } from "../drawing/shapes.js";
+import { LIGHTHOUSE_DOCK } from "../seasons/summer.js";
+import { CAPE_PIER, JOIN_WIDTH } from "./joins.js";
+import { SEASON_ORDER, WORLD_SPACING } from "./camera.js";
+
 // The boat glows nowhere, so the sky's tint darkens its colors at night, like the scenes.
 const BOAT_COLORS = {
   sail: "#f4f1e8",
@@ -63,7 +70,7 @@ function getBoatPlace(time) {
 // Draws the boat on a piece, if it is there. pieceWorldX is where the piece starts in the world
 // (summer starts at 0). The world goes around, so the boat's x is turned into the piece's own x
 // the short way around. sky gives the tint for the boat's colors.
-function drawBoatOnPiece(pieceWorldX, time, sky) {
+export function drawBoatOnPiece(pieceWorldX, time, sky) {
   const place = getBoatPlace(time);
   const worldLength = SEASON_ORDER.length * WORLD_SPACING;
   let x = (place.x - pieceWorldX) % worldLength;

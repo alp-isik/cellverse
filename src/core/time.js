@@ -2,6 +2,8 @@
 // Normally it is the real time. The demo panel can move it, pause it or speed it up.
 // For testing, ?hour=23 in the address starts the page at 23:00 today.
 
+import { getTestValue } from "./test-values.js";
+
 const pageClock = {
   // The page time and the real time at the last change. The page time runs on from there.
   startPageTime: Date.now(),
@@ -10,41 +12,41 @@ const pageClock = {
   speed: 1,
 };
 
-function getPageTime() {
+export function getPageTime() {
   const realTimePassed = Date.now() - pageClock.startRealTime;
   return new Date(pageClock.startPageTime + realTimePassed * pageClock.speed);
 }
 
 // Moves the page time to a date. The clock keeps running from there at the same speed.
-function setPageTime(date) {
+export function setPageTime(date) {
   pageClock.startPageTime = date.getTime();
   pageClock.startRealTime = Date.now();
 }
 
-function setPageSpeed(speed) {
+export function setPageSpeed(speed) {
   // Start again from the current page time, so a new speed does not make the time jump.
   setPageTime(getPageTime());
   pageClock.speed = speed;
 }
 
-function getPageSpeed() {
+export function getPageSpeed() {
   return pageClock.speed;
 }
 
 // Goes back to the real time at normal speed.
-function resetPageTime() {
+export function resetPageTime() {
   setPageTime(new Date());
   pageClock.speed = 1;
 }
 
 // Returns the hour as a decimal number, for example 13.5 for 13:30.
 // Seconds count too, so the sun moves smoothly when the demo speeds up the time.
-function getCurrentHour(now) {
+export function getCurrentHour(now) {
   return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
 }
 
 // Returns a copy of date at a decimal hour of the same day, for example 13.5 for 13:30.
-function getDateAtHour(date, hour) {
+export function getDateAtHour(date, hour) {
   const startOfDay = new Date(date);
   startOfDay.setHours(0, 0, 0, 0);
   return new Date(startOfDay.getTime() + hour * 60 * 60 * 1000);

@@ -1,27 +1,31 @@
 // The flagstone path from the cottage door down through the snow, with its kerbs and lantern posts.
 // It uses CABIN, DOOR_CENTER_X and drawFlagstone from cabin.js, so it loads after cabin.js.
 
+import { FINE_PIXEL, HEIGHT, ctx, toFinePixel } from "../../drawing/canvas.js";
+import { pseudoRandom } from "../../drawing/math.js";
+import { CABIN, DOOR_CENTER_X, WINDOW_LIGHT_COLOR, drawFlagstone } from "./cabin.js";
+
 // How long the path is, from the cottage to the bottom edge of the screen, in grid steps.
-const PATH_LENGTH = HEIGHT - CABIN.baseY;
+export const PATH_LENGTH = HEIGHT - CABIN.baseY;
 // The path starts below the steps to the door.
-const PATH_START = 2.5;
+export const PATH_START = 2.5;
 
 // The middle of the path at a distance below the cabin. It goes down to the left in a mild S:
 // one slow wave over the whole length of the path.
-function getPathMiddleX(distance) {
+export function getPathMiddleX(distance) {
   // The path starts at the middle of the door.
   return DOOR_CENTER_X - distance * 0.45 + Math.sin((distance / PATH_LENGTH) * 2 * Math.PI) * 3;
 }
 
 // Half the width of the path at a distance below the cabin. It gets wider as it comes closer.
-function getPathHalfWidth(distance) {
+export function getPathHalfWidth(distance) {
   return 2.5 + distance * 0.2;
 }
 
 // A path of flagstones from the door down through the snow, like an English cottage path.
 // It gets wider as it comes closer. The stones lie in rows, packed close, with dark gaps between them.
 // A kerb line runs along each side. Two small lantern posts stand beside the path.
-function drawStonePath(colors) {
+export function drawStonePath(colors) {
   // A clip keeps the stones inside the path. Its edges go one fine row at a time, so they stay sharp.
   ctx.save();
   ctx.beginPath();

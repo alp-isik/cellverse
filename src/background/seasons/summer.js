@@ -1,7 +1,33 @@
 // Summer: a beach with a palm tree, and an island with a lighthouse far out at sea.
 
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  WIDTH,
+  ctx,
+  drawCached,
+  getCachedCanvas,
+  toFinePixel,
+  worldOffsetX,
+} from "../drawing/canvas.js";
+import { easeInOut, makeRandomPoints, pseudoRandom, toRadians } from "../drawing/math.js";
+import { drawBands, drawColorPicture, drawLine } from "../drawing/shapes.js";
+import {
+  drawModels,
+  drawModelsEachFrame,
+  drawNothing,
+  drawPickedModel,
+  makeModel,
+} from "../drawing/models.js";
+import { drawBush } from "../drawing/trees.js";
+import { drawReflection } from "../sky/sky.js";
+import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
+import { drawBoatOnPiece } from "../world/boat.js";
+import { drawRainRings } from "../weather/rain.js";
+
 // Daytime colors. At other times of day, the sky tint mixes into them.
-const SUMMER_COLORS = {
+export const SUMMER_COLORS = {
   sea: ["#3f8fd0", "#2f7cc0", "#2569ad", "#1d5898"],
   wave: "#7cc0ec",
   foam: "#ffffff",
@@ -46,7 +72,7 @@ const LIGHTHOUSE_LAMP_COLOR = "#fff1a8";
 
 // The middle of the water line. All seasons have their shore at about y 140, so the shore stays
 // level from season to season. The tide moves it up and down from here.
-const SHORE_Y = 140;
+export const SHORE_Y = 140;
 // Near the left and right edges of the scene, the tide and the ripples fade out over this width,
 // in grid steps. Then the water line meets the joins at a fixed height.
 const TIDE_EDGE_WIDTH = 60;
@@ -56,7 +82,7 @@ const TIDE_EDGE_WIDTH = 60;
 // They stay right of the clock, so the clock never covers the lighthouse.
 const ISLAND_LEFT = 230;
 // The island goes past the right edge of the scene and ends there, in the scene's margin.
-const ISLAND_RIGHT = WIDTH + 36;
+export const ISLAND_RIGHT = WIDTH + 36;
 const LIGHTHOUSE = { x: 226, baseY: HORIZON_Y - 2, height: 10 };
 
 // The palm's leaves (fronds). They all start at the top of the trunk and spread out like a fan.
@@ -100,8 +126,8 @@ const BACK_FROND_LAYERS = [
 // and the side that faces up shows shorter ones.
 const UPPER_SIDE_SHARE = 0.4;
 
-const waveDashes = makeRandomPoints(30, HORIZON_Y + 4, SHORE_Y - 4);
-const sandDots = makeRandomPoints(50, SHORE_Y + 10, HEIGHT);
+const waveDashes = makeRandomPoints(30, HORIZON_Y + 4, SHORE_Y - 4, 301);
+const sandDots = makeRandomPoints(50, SHORE_Y + 10, HEIGHT, 302);
 
 function drawSea(colors, time, sky) {
   drawBands(colors.sea, HORIZON_Y, HEIGHT);
@@ -118,7 +144,7 @@ function drawSea(colors, time, sky) {
 
 // The water line moves in and out like the tide, with small ripples along it.
 // Near the edges of the scene, and outside it, it stays still at SHORE_Y.
-function getWaterLineY(x, time) {
+export function getWaterLineY(x, time) {
   const ripple = Math.sin(x * 0.06 + time) * 2;
   const tide = Math.sin(time * 0.6) * 4;
   const distanceFromEdge = Math.min(x, WIDTH - x);
@@ -153,7 +179,7 @@ function drawSandDots(colors) {
 
 // The sea and the beach, without the details, for the strip between two seasons (see joins.js).
 // getGroundTopY gives the water line.
-function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
+export function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
   drawBands(colors.sea, HORIZON_Y, HEIGHT, fromX, toX);
   drawShore(colors, time, fromX, toX, getGroundTopY);
 }
@@ -589,7 +615,7 @@ function drawKeeperCottageWindowLight(brightness) {
 
 // A small wooden dock from the lighthouse rock out to the left, where the sailboat moors (see boat.js).
 // It is like the pier on the cape: a plank deck with a dark edge under it, on posts.
-const LIGHTHOUSE_DOCK = { fromX: LIGHTHOUSE.x - 6.5, length: 5 };
+export const LIGHTHOUSE_DOCK = { fromX: LIGHTHOUSE.x - 6.5, length: 5 };
 
 function drawLighthouseDock(colors) {
   const dock = LIGHTHOUSE_DOCK;
@@ -667,7 +693,7 @@ function makePalmModel(name, palm) {
 }
 
 // The parts of the summer scene, in the order they are drawn (see models.js).
-const SUMMER_MODELS = [
+export const SUMMER_MODELS = [
   makeIslandModel(),
   makeLighthouseModel(),
   makePalmModel("palm", BIG_PALM),
@@ -686,7 +712,7 @@ function drawLighthouseLamp(colors, time) {
   ctx.fillRect(LIGHTHOUSE.x, LIGHTHOUSE.baseY - LIGHTHOUSE.height - 2.5, 2, 1.5);
 }
 
-function drawSummer(colors, time, sky) {
+export function drawSummer(colors, time, sky) {
   drawSea(colors, time, sky);
   // The island does not move, so it is drawn once and copied after that.
   const islandColors = {

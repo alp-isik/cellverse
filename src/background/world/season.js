@@ -1,6 +1,40 @@
 // The four seasons: the drawing functions of each one, and which season the page shows.
 // For testing, add ?season=winter to the address.
 
+import { getTestValue } from "../../core/test-values.js";
+import { getTestSeason, place } from "../sky/sun.js";
+import {
+  SPRING_COLORS,
+  SPRING_MODELS,
+  drawSpring,
+  drawSpringBase,
+  drawSpringFarLand,
+  getMeadowTopY,
+} from "../seasons/spring.js";
+import {
+  SUMMER_COLORS,
+  SUMMER_MODELS,
+  drawSummer,
+  drawSummerBase,
+  getWaterLineY,
+} from "../seasons/summer.js";
+import {
+  AUTUMN_COLORS,
+  AUTUMN_MODELS,
+  drawAutumn,
+  drawAutumnBase,
+  drawAutumnFarLand,
+  getHillTopY,
+} from "../seasons/autumn.js";
+import {
+  WINTER_COLORS,
+  WINTER_MODELS,
+  drawWinter,
+  drawWinterBase,
+  drawWinterFarLand,
+  getSnowFieldTopY,
+} from "../seasons/winter/winter.js";
+
 // draw draws the whole scene. drawBase draws only its mountains, water and ground, over a range of x,
 // for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
 // like the tide on the summer beach, so it cannot be cached.
@@ -9,7 +43,7 @@
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
 // models are the parts the edit mode can drag (see edit.js). They are drawn in the cache named after
 // the season.
-const SCENES = {
+export const SCENES = {
   spring: {
     colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
     getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
@@ -40,34 +74,7 @@ const OPPOSITE_SEASON = {
   winter: "summer",
 };
 
-// Counted from 0: 0 is January. Used for the sun when testing a season.
-const MIDDLE_MONTH_OF_SEASON = {
-  spring: 3,
-  summer: 6,
-  autumn: 9,
-  winter: 0,
-};
-
-// Returns the season from ?season= in the address, or null if there is no valid one.
-function getTestSeason() {
-  const testSeason = getTestValue("season");
-  if (Object.keys(SCENES).includes(testSeason)) {
-    return testSeason;
-  }
-  return null;
-}
-
-// The date the sun follows. With ?season= set, it is the 15th of a month in the middle
-// of that season, so a test of summer gets long summer days.
-function getSunDate(now) {
-  const testSeason = getTestSeason();
-  if (testSeason === null) {
-    return now;
-  }
-  return new Date(now.getFullYear(), MIDDLE_MONTH_OF_SEASON[testSeason], 15);
-}
-
-function getSeason(now) {
+export function getSeason(now) {
   const testSeason = getTestSeason();
   if (testSeason !== null) {
     return testSeason;

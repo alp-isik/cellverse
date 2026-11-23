@@ -1,7 +1,7 @@
 // Color tools: mixing colors and tinting whole color sets.
 
 // Mixes two "#rrggbb" colors. amount 0 gives the first color, 1 gives the second.
-function mixColors(color, otherColor, amount) {
+export function mixColors(color, otherColor, amount) {
   let mixed = "#";
   // Red, green and blue take 2 characters each, at positions 1, 3 and 5.
   for (let start = 1; start < 7; start += 2) {
@@ -20,7 +20,7 @@ const MOONLIT_TINT_SHARE = 0.7;
 
 // Returns a copy of a color set, with every color mixed toward the tint color.
 // This makes the ground dark at night and warm at dusk.
-function tintColors(colors, tintColor, amount) {
+export function tintColors(colors, tintColor, amount) {
   const tinted = {};
   for (const name of Object.keys(colors)) {
     const value = colors[name];
@@ -39,7 +39,7 @@ function tintColors(colors, tintColor, amount) {
 
 // Mixes two color sets that have the same names. Numbers in the sets mix too.
 // amount 0 gives the first set, 1 gives the second.
-function mixColorSets(colors, otherColors, amount) {
+export function mixColorSets(colors, otherColors, amount) {
   const mixed = {};
   for (const name of Object.keys(colors)) {
     const value = colors[name];

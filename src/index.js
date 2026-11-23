@@ -1,0 +1,40 @@
+// The entry of the app. It loads every file in this order. Each file imports what it needs from
+// the others, so the order matters only for the files that start something when they load.
+
+import "./core/test-values.js";
+import "./core/time.js";
+import "./ui/clock.js";
+import "./background/drawing/canvas.js";
+import "./background/drawing/colors.js";
+import "./background/drawing/math.js";
+import "./background/drawing/shapes.js";
+import "./background/drawing/models.js";
+import "./background/drawing/landscape.js";
+import "./background/drawing/trees.js";
+import "./background/drawing/pines.js";
+import "./background/drawing/grass.js";
+import "./background/drawing/falling.js";
+import "./background/sky/sun.js";
+import "./background/sky/sky.js";
+import "./background/sky/moon.js";
+import "./background/seasons/spring.js";
+import "./background/seasons/summer.js";
+import "./background/seasons/autumn.js";
+import "./background/seasons/winter/cabin.js";
+import "./background/seasons/winter/cabin-path.js";
+import "./background/seasons/winter/winter.js";
+import "./background/world/season.js";
+import "./background/world/joins.js";
+import "./background/world/camera.js";
+import "./background/world/boat.js";
+import "./background/weather/weather.js";
+import "./background/weather/wind.js";
+import "./background/weather/rain.js";
+import "./background/weather/snow.js";
+import "./background/weather/fog.js";
+import "./background/weather/thunder.js";
+import "./background/weather/weather-icons.js";
+import "./ui/edit.js";
+import "./background/main.js";
+import "./ui/demo.js";
+import "./ui/rotate-hint.js";

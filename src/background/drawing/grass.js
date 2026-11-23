@@ -1,8 +1,10 @@
 // Grass: thin blades scattered over the ground, and tufts.
 
+import { FINE_PIXEL, PIXELS_PER_STEP, ctx } from "./canvas.js";
+
 // Thin grass blades scattered over the ground, in 3 shades.
 // Blades lower on the screen are taller, because they are closer.
-function drawGrassBlades(blades, bladeColors) {
+export function drawGrassBlades(blades, bladeColors) {
   blades.forEach((blade, i) => {
     let height = 2;
     if (blade.y > 155) {
@@ -20,7 +22,7 @@ function drawGrassBlades(blades, bladeColors) {
 
 // A tuft of grass: a flat dark patch on the ground, with thin blades that lean left or right.
 // grassColors are 3 shades, dark first.
-function drawGrassTuft(centerX, groundY, width, grassColors) {
+export function drawGrassTuft(centerX, groundY, width, grassColors) {
   const left = centerX - Math.floor(width / 2);
   ctx.fillStyle = grassColors[0];
   ctx.fillRect(left - 3, groundY - 1, width + 6, 3 * FINE_PIXEL);

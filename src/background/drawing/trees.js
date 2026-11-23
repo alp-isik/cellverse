@@ -1,9 +1,15 @@
 // Leafy trees: the shore forest, bushes, tree lines and the big stroke trees.
 
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, WIDTH, ctx, toFinePixel } from "./canvas.js";
+import { pseudoRandom, withSeededRandom } from "./math.js";
+import { drawCircle, pictureToCells } from "./shapes.js";
+import { makeModel } from "./models.js";
+import { drawGrassTuft } from "./grass.js";
+
 // The far forest's tree tops are 2 to SHORE_TREE_MAX_RADIUS steps big. drawTreeline puts them up to
 // that far past fromX and toX, so a top can reach 2 * SHORE_TREE_MAX_RADIUS past them.
 const SHORE_TREE_MAX_RADIUS = 4;
-const SHORE_OVERHANG = 2 * SHORE_TREE_MAX_RADIUS;
+export const SHORE_OVERHANG = 2 * SHORE_TREE_MAX_RADIUS;
 // The ground line under the far forest.
 const SHORE_GROUND_Y = HORIZON_Y - 1;
 
@@ -11,13 +17,13 @@ const SHORE_GROUND_Y = HORIZON_Y - 1;
 // 2 rows under them fills the gaps between the round tops, like the beach of the island in summer,
 // but in shoreColor. The rows reach SHORE_OVERHANG past fromX and toX, so no tree top hangs over
 // the water where the forest ends. The bottom row is at HORIZON_Y - 1, like the island's sand.
-function drawShoreForest(colorSets, shoreColor, fromX = 0, toX = WIDTH) {
+export function drawShoreForest(colorSets, shoreColor, fromX = 0, toX = WIDTH) {
   drawTreeline(() => SHORE_GROUND_Y, 2, SHORE_TREE_MAX_RADIUS, colorSets, fromX, toX);
   drawShoreLine(shoreColor, fromX, toX);
 }
 
 // The slim shore under the far forest (see drawShoreForest).
-function drawShoreLine(shoreColor, fromX = 0, toX = WIDTH) {
+export function drawShoreLine(shoreColor, fromX = 0, toX = WIDTH) {
   ctx.fillStyle = shoreColor;
   ctx.fillRect(fromX - SHORE_OVERHANG, SHORE_GROUND_Y - 1, toX - fromX + 2 * SHORE_OVERHANG, 2);
 }
@@ -25,7 +31,7 @@ function drawShoreLine(shoreColor, fromX = 0, toX = WIDTH) {
 // The far forest of a season's own scene as models, one for each tree top, on the far layer.
 // The joins draw their own far forest with drawShoreForest. After the models, draw drawShoreLine.
 // getColorSets(colors) gives the color sets from the season's colors. colorSetCount is how many.
-function makeShoreForestModels(getColorSets, colorSetCount) {
+export function makeShoreForestModels(getColorSets, colorSetCount) {
   const spots = getTreelineSpots(() => SHORE_GROUND_Y, 2, SHORE_TREE_MAX_RADIUS, colorSetCount, 0, WIDTH);
   return spots.map((spot, i) => {
     const box = {
@@ -42,7 +48,7 @@ function makeShoreForestModels(getColorSets, colorSetCount) {
 // A small round bush, like the trees but simpler: a dark ball, a lighter ball moved to the
 // top left, and light dabs on top. bushColors are 3 shades, dark first.
 // The dabs use pseudoRandom, so they stay in place between frames.
-function drawBush(centerX, groundY, radius, bushColors) {
+export function drawBush(centerX, groundY, radius, bushColors) {
   const centerY = groundY - radius;
   const shift = toFinePixel(radius * 0.3);
 
@@ -165,7 +171,7 @@ function makeLightDabs(clump) {
 
 // Plans a stroke tree: where its fork, leaf clumps and leaf dabs go.
 // The dabs are random, so call this once at the start and not every frame.
-function makeStrokeTree(x, baseY, height) {
+export function makeStrokeTree(x, baseY, height) {
   const forkY = baseY - Math.round(height * 0.35);
   const crownRadius = height * 0.33;
   const crownY = baseY - height * 0.66;
@@ -218,7 +224,7 @@ function makeStrokeTree(x, baseY, height) {
 
 // A stroke tree as a model, with a grass tuft at its foot. getLeaves(colors) gives its 4 leaf shades.
 // The season's colors need the trunk colors and grassTuft. A copy plans its own leaves.
-function makeStrokeTreeModel(name, x, baseY, height, getLeaves) {
+export function makeStrokeTreeModel(name, x, baseY, height, getLeaves) {
   const makeParts = (tree) => {
     const draw = (colors) => {
       drawStrokeTree(tree, getStrokeTreeColors(colors, getLeaves(colors)));
@@ -228,7 +234,8 @@ function makeStrokeTreeModel(name, x, baseY, height, getLeaves) {
     return { box: getStrokeTreeBox(tree), draw, drawEachFrame: null };
   };
 
-  const parts = makeParts(makeStrokeTree(x, baseY, height));
+  // The tree plans its leaves from a fixed seed, so it does not depend on the order the files load in.
+  const parts = makeParts(withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height)));
   const model = makeModel(name, parts.box, parts.draw);
   // x is in the seed, so copies of two trees with the same variant number still look different.
   model.makeVariant = (variant) => {
@@ -298,7 +305,7 @@ function drawClumpLayers(clump, leafColors) {
 
 // The colors for drawStrokeTree: the trunk colors from a season's colors, and one set of leaves
 // (4 shades, dark first).
-function getStrokeTreeColors(colors, leaves) {
+export function getStrokeTreeColors(colors, leaves) {
   return {
     trunkLight: colors.trunkLight,
     trunk: colors.trunk,
@@ -310,7 +317,7 @@ function getStrokeTreeColors(colors, leaves) {
 
 // Draws a tree from makeStrokeTree.
 // colors needs trunkLight, trunk, trunkShade, bark and leaves (4 shades, dark first).
-function drawStrokeTree(tree, colors) {
+export function drawStrokeTree(tree, colors) {
   const backClumps = tree.clumps.filter((clump) => !clump.isFront);
   const frontClumps = tree.clumps.filter((clump) => clump.isFront);
 

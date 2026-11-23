@@ -1,7 +1,37 @@
 // Winter: snowy mountains behind a frozen lake, a pine forest, a log cottage and a Christmas tree.
 
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, drawCached, toFinePixel } from "../../drawing/canvas.js";
+import { mixColors, tintColors } from "../../drawing/colors.js";
+import { makeRandomPoints, pseudoRandom } from "../../drawing/math.js";
+import { drawBands, drawColorPicture } from "../../drawing/shapes.js";
+import {
+  drawModels,
+  drawModelsEachFrame,
+  drawNothing,
+  drawPickedModel,
+  makeModel,
+} from "../../drawing/models.js";
+import {
+  FAR_MOUNTAINS,
+  NEAR_MOUNTAINS,
+  drawMountains,
+  drawWaterDownToBottom,
+  MOUNTAIN_HELPER_COLORS,
+} from "../../drawing/landscape.js";
+import {
+  FAR_PINE_WIDEST,
+  drawPineTree,
+  drawSwayingPine,
+  getBranchBendOffset,
+  getPineMaxBranchLength,
+  getPineTierBend,
+  getPineTiers,
+} from "../../drawing/pines.js";
+import { CABIN, drawCabin, drawChimneySmoke, drawWindowLightOnSnow, getCabinRoofPeakY } from "./cabin.js";
+import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddleX } from "./cabin-path.js";
+
 // Daytime colors. At other times of day, the sky tint mixes into them.
-const WINTER_COLORS = {
+export const WINTER_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#a9bde0",
   mountain: "#7f98c6",
@@ -113,7 +143,7 @@ const CHRISTMAS_LIGHTS = [
 
 // The parts of the winter scene, in the order they are drawn (see models.js).
 // Each big pine has its own green (0, 1 or 2), so pines next to each other look different.
-const WINTER_MODELS = [
+export const WINTER_MODELS = [
   ...makeFarPineModels(),
   makeCabinModel(),
   makePathModel(),
@@ -131,7 +161,7 @@ const WINTER_MODELS = [
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const SNOW_FIELD_TOP_Y = 140;
 
-const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 3);
+const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 3, 401);
 
 // The frozen lake: pale blue ice with white shine lines and a few thin cracks.
 // Ice does not move, so nothing here changes with time.
@@ -161,7 +191,7 @@ function drawFrozenLake(colors) {
 }
 
 // The snow field in front of the lake. Its top edge goes gently up and down and catches the light.
-function getSnowFieldTopY(x) {
+export function getSnowFieldTopY(x) {
   return SNOW_FIELD_TOP_Y + toFinePixel(Math.sin(x * 0.03) * 3);
 }
 
@@ -330,7 +360,7 @@ function makeChristmasTreeModel() {
 
 // The colors for a pine with snow, in one of the 3 greens (green is 0, 1 or 2).
 // All winter pines use it: the big ones, the ones in the joins and the far ones.
-function getWinterPineColors(colors, green) {
+export function getWinterPineColors(colors, green) {
   const pineColors = {
     leavesShadow: colors.pineShadow[green],
     leavesDark: colors.pineDark[green],
@@ -399,7 +429,7 @@ function drawChristmasLights(time) {
 
 // The frozen lake and the snow field, without the details, for the strip between two seasons
 // (see joins.js). getGroundTopY gives the top edge of the snow field.
-function drawWinterBase(colors, time, fromX, toX, getGroundTopY) {
+export function drawWinterBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.ice, SNOW_FIELD_TOP_Y + 6, fromX, toX);
   drawSnowField(colors, fromX, toX, getGroundTopY);
   drawSnowDrifts(colors, fromX, toX);
@@ -407,7 +437,7 @@ function drawWinterBase(colors, time, fromX, toX, getGroundTopY) {
 
 // The mountains and the far pines, for the strip between two seasons (see joins.js).
 // Winter is never next to summer, but getHeightShare works here as in the other seasons.
-function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
+export function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawFarPines(colors, fromX, toX);
@@ -425,7 +455,7 @@ function drawWinterLand(colors) {
   drawModels(WINTER_MODELS, colors, "front");
 }
 
-function drawWinter(colors, time, sky) {
+export function drawWinter(colors, time, sky) {
   drawCached("winter", colors, () => drawWinterLand(colors));
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.
   drawModelsEachFrame(WINTER_MODELS, colors, time, sky, "front");
