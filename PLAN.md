@@ -107,7 +107,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [ ] The boat stays at its dock in a storm or a strong wind.
   - [ ] The chimney smoke follows the wind: flatter and faster in a strong wind.
   - [ ] Snow settles: a long snowfall leaves a thin white layer on the ground, in any season.
-- [ ] Weather icon: maybe show the weather in words too (like "Rain"), and the wind.
+- [x] The widget under the clock shows the weather in words and the wind, like the old weather app: "Rain, wind 20 km/h" (2026-11-24).
 
 ### Phase 6: city search
 
