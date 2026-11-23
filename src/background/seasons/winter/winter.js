@@ -13,14 +13,13 @@ const WINTER_COLORS = {
   // Snow on the ground, from the lit top edge to the shade further down.
   snow: ["#f7f9fc", "#f1f5fa", "#e8eff7", "#dfe8f3"],
   snowShadow: "#c9d6e6",
-  // All pines come in 3 greens, like the 3 leaf colors of the autumn forest.
-  // Each pine picks one place in these lists: its dark, middle and light shade.
-  pineShadow: ["#0e2a20", "#112f24", "#0d271d"],
-  pineDark: ["#163a2c", "#1a4232", "#14362a"],
-  pine: ["#2a5e44", "#2f6b4c", "#26563f"],
-  pineLight: ["#4f8f62", "#5a9a68", "#47825a"],
-  // A test: the 4 teal shades of the pine in Alp's picture, from the shadow to the light.
-  pineTeal: ["#213138", "#2d5656", "#317266", "#3d997a"],
+  // All pines come in 3 greens, like the 3 leaf colors of the autumn forest: the teal of the pine
+  // in Alp's picture, a green and a blue-green. Each pine picks one place in these lists: its
+  // shadow, dark, middle and light shade.
+  pineShadow: ["#1f3036", "#1c3226", "#1e2c34"],
+  pineDark: ["#2b5352", "#295a3e", "#2e4a52"],
+  pine: ["#2f6e62", "#3a7a50", "#3f6a6c"],
+  pineLight: ["#3f9878", "#5ea56a", "#6a9a92"],
   pineSnow: "#f4f8fc",
   // Snow on the pines: white on the lit left side, light blue on the shaded right side,
   // and a blue shadow line under each lump, so it stands out from the snow on the ground.
@@ -78,6 +77,14 @@ const WINTER_PINES = [
   { x: 272, baseY: 168, height: 58 },
   { x: 302, baseY: 182, height: 96 },
 ];
+
+// Each far pine has a place FAR_PINE_SPACING wide in its row, and stands at a random x in it.
+// The front row's places sit halfway between the back row's places.
+// They are here, above the models list, because the far pine models are made while this file loads.
+const FAR_PINE_SPACING = 6;
+// The lowest far pine and how much taller one can be, in grid steps, for each row. They are not
+// much taller than the far trees of autumn, so the forest does not jump in height at a join.
+const FAR_PINE_HEIGHTS = { back: { lowest: 9, extra: 7 }, front: { lowest: 7, extra: 7 } };
 
 // 2026-11-21: the Christmas tree is the small pine by the cabin, where Alp moved it in the edit mode.
 const CHRISTMAS_TREE = { x: 155, baseY: 155, height: 32 };
@@ -185,17 +192,19 @@ function drawFarPines(colors, fromX = 0, toX = WIDTH) {
 }
 
 // Where the far pines stand: { isBack, x, baseY, height, seed } for each pine, the back row first.
-// seed picks the pine's green.
+// seed picks the pine's green. The rows reach a pine past fromX and toX, so no gap shows at the ends.
 function getFarPineSpots(fromX, toX) {
   const spots = [];
-  const backFirstX = Math.floor((fromX - 3) / 5) * 5 + 3;
-  for (let x = backFirstX; x < toX + 5; x += 5) {
-    const height = 12 + Math.round(pseudoRandom(x, 9) * 10);
+  const firstPlace = Math.floor(fromX / FAR_PINE_SPACING) - 1;
+  const lastPlace = Math.ceil(toX / FAR_PINE_SPACING) + 1;
+  for (let place = firstPlace; place <= lastPlace; place++) {
+    const x = place * FAR_PINE_SPACING + Math.round(pseudoRandom(place, 9) * 2);
+    const height = FAR_PINE_HEIGHTS.back.lowest + Math.round(pseudoRandom(x, 9) * FAR_PINE_HEIGHTS.back.extra);
     spots.push({ isBack: true, x, baseY: HORIZON_Y - 2, height, seed: 8 });
   }
-  const firstX = Math.floor((fromX - 1) / 4) * 4 + 1;
-  for (let x = firstX; x < toX + 4; x += 4) {
-    const height = 10 + Math.round(pseudoRandom(x, 5) * 10);
+  for (let place = firstPlace; place <= lastPlace; place++) {
+    const x = place * FAR_PINE_SPACING + FAR_PINE_SPACING / 2 + Math.round(pseudoRandom(place, 5) * 2) - 1;
+    const height = FAR_PINE_HEIGHTS.front.lowest + Math.round(pseudoRandom(x, 5) * FAR_PINE_HEIGHTS.front.extra);
     spots.push({ isBack: false, x, baseY: HORIZON_Y - 1, height, seed: 6 });
   }
   return spots;
@@ -207,7 +216,7 @@ function drawFarPine(colors, spot) {
   const green = Math.floor(pseudoRandom(spot.x, spot.seed) * colors.pine.length);
   const pineColors = getWinterPineColors(colors, green);
   if (spot.isBack) {
-    const paleColors = tintColors(pineColors, colors.farMountain, 0.45);
+    const paleColors = tintColors(pineColors, colors.farMountain, 0.6);
     paleColors.snowLit = mixColors(pineColors.snowLit, colors.farMountain, 0.15);
     paleColors.snowShaded = mixColors(pineColors.snowShaded, colors.farMountain, 0.15);
     drawPineTree(spot.x, spot.baseY, spot.height, paleColors);
@@ -216,20 +225,27 @@ function drawFarPine(colors, spot) {
   }
 }
 
-// Under the far pines: the dark row is 3 steps tall, so it covers the foot of the pines and the gaps
-// between them. Under it, a slim line of snow.
+// Under the far pines: a dark row covers the foot of the pines and the gaps between them. It is
+// 1.5 steps tall, with a ragged top, and mixed toward the far mountains, so it does not look like
+// a hard bar. Under it, a slim line of snow.
 function drawFarPineShore(colors, fromX = 0, toX = WIDTH) {
-  ctx.fillStyle = getWinterPineColors(colors, 0).leavesDark;
-  ctx.fillRect(fromX, HORIZON_Y - 4, toX - fromX, 3);
+  ctx.fillStyle = mixColors(getWinterPineColors(colors, 0).leavesDark, colors.farMountain, 0.3);
+  ctx.fillRect(fromX, HORIZON_Y - 2.5, toX - fromX, 1.5);
+  // pseudoRandom picks the columns that reach a fine pixel higher, the same in every frame.
+  for (let x = toFinePixel(fromX); x < toX; x += FINE_PIXEL) {
+    if (pseudoRandom(x, 17) < 0.5) {
+      ctx.fillRect(x, HORIZON_Y - 3, FINE_PIXEL, FINE_PIXEL);
+    }
+  }
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(fromX, HORIZON_Y - 1, toX - fromX, 1);
 }
 
 // The far pines of the scene itself as models, on the far layer. A far pine is at most
-// 0.46 of its height wide on each side (see drawPineTree).
+// FAR_PINE_WIDEST of its height wide on each side (see drawPineTree).
 function makeFarPineModels() {
   return getFarPineSpots(0, WIDTH).map((spot, i) => {
-    const halfWidth = Math.ceil(spot.height * 0.46);
+    const halfWidth = Math.ceil(spot.height * FAR_PINE_WIDEST);
     const box = { left: spot.x - halfWidth, top: spot.baseY - spot.height, width: 2 * halfWidth, height: spot.height };
     const name = `far pine ${i + 1}`;
     return makeModel(name, box, (colors) => drawFarPine(colors, spot), "far");
@@ -276,7 +292,7 @@ function getSwayingPineBox(pine) {
 
 // A big pine. It sways, so it is drawn in every frame. green picks one of the 3 greens.
 function makeBigPineModel(name, pine, green) {
-  const drawPine = (colors, time) => drawSwayingPine(name, pine, getWinterPineColors(colors, green), time);
+  const drawPine = (colors, time) => drawSwayingPine(name, pine, getBigPineColors(colors, green, pine), time);
   const model = makeModel(name, getSwayingPineBox(pine), drawNothing, "front", drawPine);
   model.makeVariant = (variant) => makeBigPineVariant(name, pine, green, variant);
   return model;
@@ -295,7 +311,7 @@ function makeBigPineVariant(name, pine, green, variant) {
   const drawPine = (colors, time) => {
     ctx.save();
     ctx.translate(-shiftX, 0);
-    drawSwayingPine(cacheName, plannedPine, getWinterPineColors(colors, green), time);
+    drawSwayingPine(cacheName, plannedPine, getBigPineColors(colors, green, pine), time);
     ctx.restore();
   };
   return { box: getSwayingPineBox(pine), draw: drawNothing, drawEachFrame: drawPine };
@@ -306,7 +322,7 @@ function makeBigPineVariant(name, pine, green, variant) {
 // Its copies look the same, because the lights hang on the branches of this one pine.
 function makeChristmasTreeModel() {
   const drawTree = (colors, time) => {
-    drawSwayingPine("christmas-tree", CHRISTMAS_TREE, getWinterPineColors(colors, 2), time);
+    drawSwayingPine("christmas-tree", CHRISTMAS_TREE, getBigPineColors(colors, 2, CHRISTMAS_TREE), time);
     drawChristmasLights(time);
   };
   return makeModel("christmas tree", getSwayingPineBox(CHRISTMAS_TREE), drawNothing, "front", drawTree);
@@ -327,15 +343,20 @@ function getWinterPineColors(colors, green) {
     snowShaded: colors.treeSnowShaded,
     snowShadow: colors.treeSnowShadow,
   };
-  // A test: the teal of Alp's picture. Set it to false to see the 3 greens.
-  const useTeal = true;
-  if (useTeal) {
-    pineColors.leavesShadow = colors.pineTeal[0];
-    pineColors.leavesDark = colors.pineTeal[1];
-    pineColors.leaves = colors.pineTeal[2];
-    pineColors.leavesLight = colors.pineTeal[3];
-  }
   return pineColors;
+}
+
+// The ground line of the nearest big pines, and how much the pine furthest back is mixed toward
+// the ice. A pine further back is a little paler, so a group of pines does not merge into one.
+const NEAREST_PINE_BASE_Y = 182;
+const FURTHEST_PINE_BASE_Y = 155;
+const FURTHEST_PINE_PALENESS = 0.15;
+
+// The colors of a big pine in one of the 3 greens, paler the further back it stands.
+function getBigPineColors(colors, green, pine) {
+  const distance = (NEAREST_PINE_BASE_Y - pine.baseY) / (NEAREST_PINE_BASE_Y - FURTHEST_PINE_BASE_Y);
+  const paleness = Math.min(1, Math.max(0, distance)) * FURTHEST_PINE_PALENESS;
+  return tintColors(getWinterPineColors(colors, green), colors.ice[0], paleness);
 }
 
 // Soft blue lines in the snow show where it is deeper.

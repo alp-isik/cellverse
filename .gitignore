@@ -1,2 +1,5 @@
 # Screenshots and the Chrome profile from tools/screenshots.
 tools/screenshots/out/
+
+# Reference pictures by other artists. They stay on this PC, never in git.
+inspo/
