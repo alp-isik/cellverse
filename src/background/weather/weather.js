@@ -13,6 +13,7 @@ import { drawSnow } from "./snow.js";
 import { drawFog } from "./fog.js";
 import { drawLightningFlash } from "./thunder.js";
 import { drawWeatherIcon } from "./weather-icons.js";
+import { getWindSpeed } from "./wind.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
 
@@ -27,6 +28,17 @@ export const WEATHER_LOOKS = {
   rain: { cloudCover: 1, rain: 0.6, snow: 0, fog: 0, thunder: false, wind: 20 },
   snow: { cloudCover: 0.9, rain: 0, snow: 0.7, fog: 0, thunder: false, wind: 15 },
   storm: { cloudCover: 1, rain: 1, snow: 0, fog: 0, thunder: true, wind: 45 },
+};
+
+// Each kind of weather in words, for the widget under the clock.
+const WEATHER_WORDS = {
+  clear: "Clear",
+  cloudy: "Partly cloudy",
+  overcast: "Overcast",
+  fog: "Fog",
+  rain: "Rain",
+  snow: "Snow",
+  storm: "Thunderstorm",
 };
 
 // The weather now. temperature is in degrees C, and null until the first answer comes.
@@ -102,7 +114,7 @@ export async function refreshWeather() {
   }
 }
 
-// Shows the weather icon and the temperature under the clock. It shows once the real weather is
+// Shows the weather icon, the temperature, the weather in words and the wind under the clock. It shows once the real weather is
 // known, or right away for a test weather (then without a temperature).
 // It runs every second, so the icon changes to the moon when the night comes.
 function showWeatherWidget() {
@@ -123,6 +135,8 @@ function showWeatherWidget() {
     temperatureText = `${Math.round(weather.temperature)}°C`;
   }
   document.getElementById("weather-temperature").textContent = temperatureText;
+  const windText = "wind " + Math.round(getWindSpeed()) + " km/h";
+  document.getElementById("weather-details").textContent = WEATHER_WORDS[getShownWeatherKind()] + ", " + windText;
 }
 
 // The sky colors with the weather in them. Clouds make the sky and the ground greyer and a bit

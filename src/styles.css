@@ -56,6 +56,11 @@ body {
     display: none;
 }
 
+/* The weather in words and the wind, smaller than the temperature. */
+#weather-details {
+    font-size: 0.6em;
+}
+
 /* The icon is 12 x 12 pixels. "pixelated" keeps it sharp when it is scaled up. */
 #weather-icon {
     width: 1.5em;
