@@ -10,8 +10,8 @@ Last session: 2026-11-21. Stopped at the usage limit, with all work committed an
 
 - First: push. `main` and `claude-config` have commits that are not on GitHub yet. Run `/sync-github`, or say "push".
 - Next, in this order:
-  1. The sun and the moon meet the weather (phase 5): the real moon phase, and clouds and fog that dim the sun and the moon.
-  2. The last weather items (phase 5): cloud shadows, wind for the palm and the leafy trees, and what happens to the weather-app repo.
+  1. The sun and the moon meet the weather (phase 5): clouds and fog that dim the sun and the moon.
+  2. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
   3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
   4. A short GIF at the top of the README: a few seconds of the tour or a day passing.
   5. Fix the flaky screenshot tool (small items).
@@ -93,14 +93,22 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [x] Cloud cover (in `weather.js`): more clouds, a greyer sky and greyer ground. Fog counts as overcast until `fog.js` exists.
   - [x] `thunder.js`: a lightning bolt and a white flash every 7 seconds in a storm.
   - [x] `weather-icons.js`: a pixel icon next to the temperature: sun or moon, cloud, fog, rain, snow or storm.
-- [ ] The real moon phase (idea from Alp, 2026-11-21): new moon, crescent, half, gibbous and full, worked out from the date. The moon's shape follows it, and a fuller moon makes a brighter night and a stronger reflection on the water. A new moon shows no moon and no reflection.
+- [x] The real moon phase (idea from Alp, 2026-11-21, done 2026-11-23, `sky/moon.js`): new moon, crescent, half, gibbous and full, worked out from the date. The moon's shape follows it, and a fuller moon makes a brighter clear night and a stronger reflection on the water. A new moon shows no moon and no reflection.
+- [ ] The moon in the weather icon follows the moon phase too.
 - [ ] The sun and the moon meet the weather (idea from Alp, 2026-11-21): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
 - [ ] A cloud that drifts in front of the sun or the moon dims it while it passes: less glow and a weaker reflection.
 - [ ] Cloud shadows drift over the ground.
 - [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
 - [x] The temperature shows under the clock, once the weather is known.
 - [ ] Wind for the palm and the leafy trees: they sway more in a strong wind, like the pines. The palm's crown is cached at 48 moments of its sway, so the wind strength must be part of the cache.
-- [ ] Decide what happens to the weather-app repo: keep it as the first version, or archive it. Its city search is the start of phase 6.
+- [x] The weather-app repo is archived on GitHub (2026-11-23). Its live demo still works, and the devlog shows how it looked. Its city search is the start of phase 6.
+- Weather that makes sense (Alp, 2026-11-23): each effect must come from where it comes from in real life.
+  - [x] Lightning comes down from a storm cloud and strikes the far land at the horizon, behind the mountains. The flash stays in front of everything.
+  - [ ] Rain rings in the water of the joins too. Now they stop at the edge of the join.
+  - [ ] Birds stay away in rain, snow and storms.
+  - [ ] The boat stays at its dock in a storm or a strong wind.
+  - [ ] The chimney smoke follows the wind: flatter and faster in a strong wind.
+  - [ ] Snow settles: a long snowfall leaves a thin white layer on the ground, in any season.
 - [ ] Weather icon: maybe show the weather in words too (like "Rain"), and the wind.
 
 ### Phase 6: city search
@@ -108,6 +116,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [ ] Click the weather widget to open a search box.
 - [ ] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. Open-Meteo gives the time zone (`timezone=auto`).
 - [ ] A button goes back to the visitor's own location.
+- [ ] South of the equator, the moon is lit on the other side: a growing moon on the left (see `sky/moon.js`).
 
 ### Phase 7: city versions of the scenes
 
@@ -140,6 +149,8 @@ One web app works on all screens, so the shared base comes first.
 - [ ] Pines: pick the teal of the picture or the 3 greens (`useTeal` in `getWinterPineColors`). Then remove the other one.
 - [x] A better autumn bench (2026-11-21): 2 wooden slats with a light top edge, the seat's edge, dark iron ends with armrests and feet, and a few fallen leaves.
 - [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
+- [x] The screenshot tool freezes the date too (2026-11-23): 2026-11-21, or `?date=` for a case. Before, the date was the real date, so the moon phase and the sun times of the join shots changed from day to day.
+- [ ] Speed: a frame of a join takes 7 to 9 ms, a season 2 to 4 ms (`tools/speed/time-frames.js`, 2026-11-23). Find out why.
 - [ ] The screenshot tool is flaky (maybe the first frame comes late, like it did for the drag test): some join shots (seen: `join-autumn-winter-day`, `join-autumn-winter-night`, `join-spring-summer-night`) can differ between 2 runs of the same code. Find out why. Until then, take a second `before` run when a join shot differs.
 - [ ] A short GIF at the top of the README (suggested 2026-11-21): a few seconds of the tour or a day passing. Employers look at a README for seconds, and motion shows the project best.
 - [ ] Pixel art for the clock and its indicators (idea from Alp, 2026-11-21): a pixel font for the time, the date and the temperature, drawn on the same grid as the scene, so they match the weather icon. Maybe pixel frames and buttons for the demo panel and the edit bar too. Check the license of a ready-made pixel font, or draw the digits in code.

@@ -20,6 +20,8 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 14  | 2026-11-21 | [Lighthouse, boat and palms](#14-lighthouse-boat-and-palms)           |
 | 15  | 2026-11-21 | [Real weather, part 1](#15-real-weather-part-1)                       |
 | 16  | 2026-11-21 | [Real weather, part 2](#16-real-weather-part-2)                       |
+| 17  | 2026-11-23 | [The old weather app, archived](#17-the-old-weather-app-archived)     |
+| 18  | 2026-11-23 | [Moon phase and lightning](#18-moon-phase-and-lightning)              |
 
 ## 1. First clock
 
@@ -274,9 +276,35 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 - Changed: the code is in folders by job: `core/` (the address and the page time), `ui/` (clock, panels, edit mode), and in the scene `sky/` and `world/` next to `drawing/`, `seasons/` and `weather/`. All screenshots had the same pixels before and after the move.
 - Learned: a shell command with a "°" sign in it broke. Writing the script to a file first worked.
 
-## Next
+## 17. The old weather app, archived
+
+2026-11-23
+
+This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It was my first app with the Open-Meteo API, and the clock's weather code came from it.
 
 ![My weather app: Oslo, 1.1 °C, clear sky](images/08-weather-app.png)
+![The dark theme](images/15-weather-app-dark.png)
+![A search for Sydney: 21.8 °C, overcast](images/15-weather-app-sydney.png)
 
-- Clouds that dim the sun, and cloud shadows on the ground.
-- Later: a city search, like in my [weather app](https://github.com/alp-isik/weather-app), that slides to that city's season and weather.
+- It had: a city search, the temperature, the weather in words with an icon, the humidity, the wind, and a light and a dark theme.
+- Changed: its weather code is in the clock now, so the repo is archived on GitHub. It is read-only, and its [live demo](https://alp-isik.github.io/weather-app/) still works.
+- Changed: the repo is no longer in my github folder.
+- Next from it: the city search comes into the clock in phase 6.
+
+## 18. Moon phase and lightning
+
+2026-11-23
+
+![The moon phases, from left: new moon, growing crescent, first quarter, full moon, last quarter, shrinking crescent](images/16-moon-phases.png)
+
+- Added: the moon follows the real moon phase, worked out from the date. A growing moon is lit on the right, a shrinking moon on the left, and a new moon does not show.
+- Added: a fuller moon gives a stronger reflection on the water and a slightly brighter clear night. Under a full cloud cover, the moon does not change the night.
+- Changed: the screenshot tool freezes the date too (2026-11-21), and `?date=` picks another one. 6 new screenshots show the moon phases.
+- Fixed: my first try made the reflection in the joins too strong. The join fades its reflection, and my code replaced that fade. Now the 2 fades are multiplied.
+- Fixed: the lightning bolt came from the top of the screen, above the clouds, and stopped in the air. Now it comes down from a storm cloud and strikes the far land at the horizon, behind the mountains.
+- Learned: the screenshots used today's real date, so anything that follows the date changed from day to day.
+
+## Next
+
+- Clouds that dim the sun and the moon, and cloud shadows on the ground.
+- Later: a city search, like in the old weather app, that slides to that city's season and weather.

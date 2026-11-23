@@ -160,15 +160,13 @@ function drawWeatherClouds(skyColors, time) {
   if (look.cloudCover < 0.5) {
     return;
   }
-  const loopWidth = WIDTH + 50;
   WEATHER_CLOUDS.forEach((cloud) => {
-    const x = Math.floor((cloud.x + time * cloud.speed * getWindStrength()) % loopWidth) - 50;
-    drawCloud(skyColors, cloud.puffs, x, cloud.y);
+    drawCloud(skyColors, cloud.puffs, getCloudX(cloud, time), cloud.y);
   });
 }
 
-// Fog, rain, snow and lightning are in front of everything, so they are drawn on the screen after
-// the world.
+// Fog, rain, snow and the lightning flash are in front of everything, so they are drawn on the
+// screen after the world. The lightning bolt is in the sky (see thunder.js).
 function drawWeatherInFront(skyColors, time) {
   const look = getWeatherLook();
   if (look.fog > 0) {
@@ -181,7 +179,7 @@ function drawWeatherInFront(skyColors, time) {
     drawSnow(look.snow, skyColors, time);
   }
   if (look.thunder) {
-    drawThunder(time);
+    drawLightningFlash(time);
   }
 }
 
