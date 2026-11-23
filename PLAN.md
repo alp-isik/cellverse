@@ -103,9 +103,9 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - Weather that makes sense (Alp, 2026-11-23): each effect must come from where it comes from in real life.
   - [x] Lightning comes down from a storm cloud and strikes the far land at the horizon, behind the mountains. The flash stays in front of everything.
   - [x] Rain rings in the water of the joins too. They fade out toward the frozen winter lake, like the reflection.
-  - [ ] Birds stay away in rain, snow and storms.
-  - [ ] The boat stays at its dock in a storm or a strong wind.
-  - [ ] The chimney smoke follows the wind: flatter and faster in a strong wind.
+  - [x] Birds stay away in rain, snow and storms.
+  - [x] The boat stays at the lighthouse dock in a storm or in wind of 40 km/h or more.
+  - [x] The chimney smoke follows the wind: further and flatter in a strong wind.
   - [ ] Snow settles: a long snowfall leaves a thin white layer on the ground, in any season.
 - [x] The widget under the clock shows the weather in words and the wind, like the old weather app: "Rain, wind 20 km/h" (2026-11-24).
 
