@@ -60,9 +60,6 @@ const SKY_COLORS = {
 
 const SUN_RADIUS = 24;
 const SUN_GLOW_RADIUS = 30;
-const MOON_RADIUS = 10;
-const MOON_COLOR = "#f2ecd8";
-const MOON_SPOT_COLOR = "#d8d0b8";
 const STAR_COLOR = "#fff4d6";
 
 // The bird has two pictures. Switching between them makes the wings flap.
@@ -159,15 +156,6 @@ function drawSun(skyColors, position) {
   drawCircle(position.x, position.y, SUN_RADIUS);
 }
 
-function drawMoon(position) {
-  ctx.fillStyle = MOON_COLOR;
-  drawCircle(position.x, position.y, MOON_RADIUS);
-  ctx.fillStyle = MOON_SPOT_COLOR;
-  ctx.fillRect(position.x - 4, position.y - 3, 3, 2);
-  ctx.fillRect(position.x + 2, position.y + 2, 2, 2);
-  ctx.fillRect(position.x - 1, position.y + 5, 2, 1);
-}
-
 // Each puff is drawn whole before the next one: the shade a little lower and to the right,
 // then the cloud color, then the light color a little higher and to the left.
 // So each puff is light on the top left and dark at the bottom right, and puffs in front
@@ -196,13 +184,16 @@ function drawCloud(skyColors, puffs, x, bottomY) {
   ctx.fillRect(right + 2, bottomY - FINE_PIXEL, 6, FINE_PIXEL);
 }
 
-function drawClouds(skyColors, time) {
-  // A cloud that leaves on the right comes back on the left.
+// The left side of a cloud at a time. A cloud that leaves on the right comes back on the left.
+// A stronger wind drifts the clouds faster (see weather/wind.js).
+function getCloudX(cloud, time) {
   const loopWidth = WIDTH + 50;
+  return Math.floor((cloud.x + time * cloud.speed * getWindStrength()) % loopWidth) - 50;
+}
+
+function drawClouds(skyColors, time) {
   clouds.forEach((cloud) => {
-    // A stronger wind drifts the clouds faster (see weather/wind.js).
-    const x = Math.floor((cloud.x + time * cloud.speed * getWindStrength()) % loopWidth) - 50;
-    drawCloud(skyColors, cloud.puffs, x, cloud.y);
+    drawCloud(skyColors, cloud.puffs, getCloudX(cloud, time), cloud.y);
   });
 }
 
@@ -256,6 +247,10 @@ function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
   if (sky.colors.isLightHidden === true) {
     return;
   }
+  // A thinner moon gives a fainter reflection, and a new moon none (see moon.js).
+  // A join can fade the reflection already (see joins.js), so keep its fade and add this one to it.
+  const startAlpha = ctx.globalAlpha;
+  ctx.globalAlpha = startAlpha * sky.colors.lightStrength;
   ctx.fillStyle = sky.colors.reflection;
   for (let y = topY + 1; y < bottomY; y += 1) {
     const distance = y - topY;
@@ -266,4 +261,5 @@ function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
       ctx.fillRect(leftX, y, rightX - leftX, FINE_PIXEL);
     }
   }
+  ctx.globalAlpha = startAlpha;
 }

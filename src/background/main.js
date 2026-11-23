@@ -10,14 +10,18 @@ const MOVING_FRAMES_PER_SECOND = 60;
 let layerRound = 0;
 let lastLayerTime = -Infinity;
 
-// The hour, the sun times, the sky colors and where the sun or moon is, for the page time now.
+// The hour, the sun times, the moon phase, the sky colors and where the sun or moon is,
+// for the page time now.
 function getSkyState(now) {
   const hour = getCurrentHour(now);
   const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
+  const moonPhase = getMoonPhase(now);
+  const skyColors = addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSunUp(hour, sunTimes));
   return {
     hour: hour,
     sunTimes: sunTimes,
-    skyColors: addWeatherToSky(getSkyColors(hour, sunTimes)),
+    moonPhase: moonPhase,
+    skyColors: addWeatherToSky(skyColors),
     lightPosition: getSkyLightPosition(hour, sunTimes),
   };
 }
@@ -33,11 +37,12 @@ function drawSkyLayer(sky, time) {
     if (isSunUp(sky.hour, sky.sunTimes)) {
       drawSun(sky.skyColors, sky.lightPosition);
     } else {
-      drawMoon(sky.lightPosition);
+      drawMoon(sky.lightPosition, sky.moonPhase);
     }
   }
   drawClouds(sky.skyColors, time);
   drawWeatherClouds(sky.skyColors, time);
+  drawLightningBolt(time);
   drawBirds(sky.skyColors, time);
 }
 

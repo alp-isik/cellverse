@@ -10,12 +10,33 @@ Math.random = function () {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-// The clock stands still. ?hour= in the address sets the time of day.
-const frozenNow = Date.now();
-Date.now = () => frozenNow;
+const freezeParams = new URLSearchParams(window.location.search);
+
+// The clock and the date stand still. The date is 2026-11-21, or ?date= in the address, like
+// ?date=2026-11-24. The moon phase follows the date (see moon.js). ?hour= sets the time of day.
+let frozenDateText = "2026-11-21";
+if (freezeParams.has("date")) {
+  frozenDateText = freezeParams.get("date");
+}
+const frozenNow = new Date(frozenDateText + "T12:00:00").getTime();
+// A Date made with nothing in it, like new Date(), gets the frozen time too.
+const RealDate = Date;
+window.Date = class extends RealDate {
+  constructor(...args) {
+    if (args.length === 0) {
+      super(frozenNow);
+    } else {
+      super(...args);
+    }
+  }
+
+  static now() {
+    return frozenNow;
+  }
+};
+
 // ?seconds= sets the animation clock, for example to catch the boat on its trip. It starts at 5.
 let frozenSeconds = 5;
-const freezeParams = new URLSearchParams(window.location.search);
 if (freezeParams.has("seconds")) {
   frozenSeconds = Number(freezeParams.get("seconds"));
 }
