@@ -1,0 +1,8 @@
+{
+  "name": "digital-clock",
+  "private": true,
+  "description": "Tools for the clock only. The clock itself has no build step and needs no packages.",
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

@@ -108,10 +108,14 @@ function getJoinGroundTopY(leftSeason, rightSeason, time, joinX) {
   return toFinePixel(leftY + (rightY - leftY) * share);
 }
 
+// The leafy tree of a season at a spot. It is made the first time it is drawn, inside
+// withSeededRandom, so it has the same leaves every time, and the other random parts of the
+// scene keep their look. The seed is different for each spot and season.
 function getJoinStrokeTree(spot, season) {
   const key = spot.x + "-" + season;
   if (!joinTrees.has(key)) {
-    joinTrees.set(key, makeStrokeTree(spot.x, spot.baseY, spot.height));
+    const seed = 5000 + spot.x * 10 + SEASON_ORDER.indexOf(season);
+    joinTrees.set(key, withSeededRandom(seed, () => makeStrokeTree(spot.x, spot.baseY, spot.height)));
   }
   return joinTrees.get(key);
 }

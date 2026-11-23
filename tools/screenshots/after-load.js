@@ -4,6 +4,8 @@
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
 // ?drag= drags from one grid point to another in edit mode, for example ?drag=160,160,120,150.
 // ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
+// When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
+// the picture.
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -44,5 +46,13 @@ if (screenshotParams.has("drag")) {
       screenshotParams.get("click").split(",").forEach((id) => document.getElementById(id).click());
     }
     drawFrame();
+    window.screenshotReady = true;
   }, 500);
+} else {
+  // The first frame may have come before this file moved the camera or pressed the keys. The time is
+  // frozen, so the frame loop does not draw again on its own. So it draws one more frame now.
+  requestAnimationFrame(() => {
+    drawFrame();
+    window.screenshotReady = true;
+  });
 }
