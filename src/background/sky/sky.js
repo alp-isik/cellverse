@@ -217,7 +217,12 @@ function getBirdCount(trip) {
   return 5 + Math.floor(pseudoRandom(trip, 13) * 5);
 }
 
+// The birds stay away in rain, snow and storms.
 export function drawBirds(skyColors, time) {
+  const look = getWeatherLook();
+  if (look.rain > 0 || look.snow > 0 || look.thunder) {
+    return;
+  }
   const tripLength = WIDTH + 20 + FLOCK_LENGTH;
   const distance = birdStartDistance + time * BIRD_FLIGHT.speed;
   // trip counts the trips across the sky. Its number picks the group and the height.

@@ -7,6 +7,7 @@ import { FINE_PIXEL, ctx, toFinePixel } from "../../drawing/canvas.js";
 import { pseudoRandom } from "../../drawing/math.js";
 import { drawCircle } from "../../drawing/shapes.js";
 import { drawBush } from "../../drawing/trees.js";
+import { getWindStrength } from "../../weather/wind.js";
 
 // The window light glows, so the night does not make it darker. That is why it is not in WINTER_COLORS.
 export const WINDOW_LIGHT_COLOR = "#ffc861";
@@ -400,16 +401,18 @@ export function drawCabin(colors) {
   drawEntrance(colors);
 }
 
-// Round smoke puffs rise from the chimney, drift right, grow and fade away.
+// Round smoke puffs rise from the chimney, drift right, grow and fade away. A stronger wind blows
+// them further to the right and keeps them lower (see wind.js). In calm or light wind, windStrength is 1.
 export function drawChimneySmoke(colors, time) {
   const chimneyTopY = getCabinRoofPeakY() - 6;
+  const windStrength = getWindStrength();
   ctx.fillStyle = colors.smoke;
   for (let i = 0; i < 6; i++) {
     // age goes from 0 (just out of the chimney) to 1 (gone).
     const age = (time * 0.3 + i / 6) % 1;
     const radius = 1 + age * 2;
-    const x = getChimneyX() + 2 + age * 12 + Math.sin(age * 6 + i) * 2;
-    const y = chimneyTopY - 2 - age * 28;
+    const x = getChimneyX() + 2 + age * 12 * windStrength + Math.sin(age * 6 + i) * 2;
+    const y = chimneyTopY - 2 - (age * 28) / windStrength;
     ctx.globalAlpha = 1 - age * 0.85;
     drawCircle(toFinePixel(x), toFinePixel(y), radius);
   }
