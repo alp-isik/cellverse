@@ -1,10 +1,16 @@
 // Pine trees: the small far pines, and the big pines that sway in the wind.
 
+import { FINE_PIXEL, PIXELS_PER_STEP, ctx, getCachedCanvas, toFinePixel } from "./canvas.js";
+import { mixColors } from "./colors.js";
+import { pseudoRandom } from "./math.js";
+import { drawColorPicture } from "./shapes.js";
+import { getWindStrength } from "../weather/wind.js";
+
 // The tier heights a small far pine can have, in grid steps.
 const FAR_PINE_TIER_HEIGHTS = [2.5, 3, 3.5];
 // A far pine is this much of its height wide on each side: from the narrowest to the widest.
 const FAR_PINE_NARROWEST = 0.28;
-const FAR_PINE_WIDEST = 0.36;
+export const FAR_PINE_WIDEST = 0.36;
 // The share of the tiers that get snow on their left edge. Snow on every tier makes even white
 // slashes across the forest.
 const FAR_PINE_LEFT_SNOW_SHARE = 0.55;
@@ -18,7 +24,7 @@ const FAR_PINE_DETAIL_MIN_HEIGHT = 14;
 // colors.snowLit and colors.snowShaded are optional. They put snow on the tiers.
 // pseudoRandom gives each tree its own tier height, tier offset, width and snow, the same in
 // every frame, so the trees next to each other do not look like copies.
-function drawPineTree(centerX, baseY, height, colors) {
+export function drawPineTree(centerX, baseY, height, colors) {
   const seed = baseY + height;
   const tierHeight = FAR_PINE_TIER_HEIGHTS[Math.floor(pseudoRandom(centerX, seed) * FAR_PINE_TIER_HEIGHTS.length)];
   const tree = {
@@ -217,7 +223,7 @@ function getPineTrunkHeight(pine) {
   return Math.max(3, Math.floor(pine.height / 7));
 }
 
-function getPineMaxBranchLength(pine) {
+export function getPineMaxBranchLength(pine) {
   return pine.height * 0.32;
 }
 
@@ -226,7 +232,7 @@ const PINE_CORE_SHARE = 0.5;
 
 // Plans the tiers of a pine, from the lowest to the highest. Each tier has its height, its branch
 // length, and the area it fills, so it can be cached on its own small canvas.
-function getPineTiers(pine) {
+export function getPineTiers(pine) {
   // The sprays droop below their tier, so the lowest tier starts higher than the top of the trunk.
   const crownBottomY = toFinePixel(pine.baseY - getPineTrunkHeight(pine) - getPineMaxBranchLength(pine) * 0.25);
   const crownHeight = crownBottomY - (pine.baseY - pine.height);
@@ -326,7 +332,7 @@ function drawPineTier(pine, tier, colors) {
 // How far the branch tips of a tier move down in the wind, in grid steps. Less than 0 moves them up.
 // A gust moves across the scene from left to right, so the trees on the left move a moment earlier,
 // and the whole tree bends together. Higher tiers are lighter, so they move a bit more.
-function getPineTierBend(pine, tier, time) {
+export function getPineTierBend(pine, tier, time) {
   const gustTime = time - pine.x * 0.02;
   const sway = Math.sin(gustTime * 0.8);
   // Two slow waves at different speeds never line up the same way twice,
@@ -342,7 +348,7 @@ function getPineTierBend(pine, tier, time) {
 // How far the branch moves down at x, in grid steps. Near the trunk it stays still, and the
 // further out, the more it moves, the way the palm leaves bend. It rounds to the nearest
 // fine pixel, so the branch stays sharp.
-function getBranchBendOffset(pine, tier, bend, x) {
+export function getBranchBendOffset(pine, tier, bend, x) {
   const share = Math.min(1, Math.abs(x - pine.x) / tier.branchLength);
   return Math.round(bend * share * share * PIXELS_PER_STEP) / PIXELS_PER_STEP;
 }
@@ -374,7 +380,7 @@ function drawBendingTier(tierCanvas, pine, tier, bend) {
 // own hidden canvas. In every frame they are only copied, with the branches of each tier bent.
 // The lowest tier is drawn first, so the higher branches hang over the lower ones.
 // name must be different for each pine.
-function drawSwayingPine(name, pine, colors, time) {
+export function drawSwayingPine(name, pine, colors, time) {
   const maxBranchLength = getPineMaxBranchLength(pine);
   const trunkArea = {
     x: toFinePixel(pine.x - maxBranchLength * PINE_CORE_SHARE - 1),

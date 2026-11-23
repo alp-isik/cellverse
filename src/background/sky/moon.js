@@ -2,6 +2,10 @@
 // The phase goes from 0 (new moon) through 0.5 (full moon) to 1 (the next new moon).
 // The shape is as seen from the north half of the Earth: a growing moon is lit on the right.
 
+import { FINE_PIXEL, ctx, toFinePixel } from "../drawing/canvas.js";
+import { drawCircle } from "../drawing/shapes.js";
+import { getWeatherLook } from "../weather/weather.js";
+
 const MOON_RADIUS = 10;
 const MOON_COLOR = "#f2ecd8";
 const MOON_SPOT_COLOR = "#d8d0b8";
@@ -15,7 +19,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 // in sky.js). Half of it each way.
 const MOON_NIGHT_BRIGHTNESS = 0.1;
 
-function getMoonPhase(date) {
+export function getMoonPhase(date) {
   const daysSinceNewMoon = (date.getTime() - KNOWN_NEW_MOON) / MS_PER_DAY;
   const cycles = daysSinceNewMoon / DAYS_PER_MOON_CYCLE;
   return cycles - Math.floor(cycles);
@@ -30,7 +34,7 @@ function getMoonLight(phase) {
 // the moon the share of it that is lit. The reflection on the water uses it (see drawReflection).
 // A fuller moon also makes a clear night a bit less dark. The lights (lighthouse, windows) do not
 // change, because they use starBrightness to know it is dark.
-function addMoonToSky(skyColors, moonPhase, isSunUpNow) {
+export function addMoonToSky(skyColors, moonPhase, isSunUpNow) {
   if (isSunUpNow) {
     return { ...skyColors, lightStrength: 1 };
   }
@@ -67,7 +71,7 @@ function addLitMoonRows(position, phase) {
 
 // Draws the moon in its phase: the whole moon with its spots, cut to the lit part.
 // A new moon has no lit part, so nothing shows.
-function drawMoon(position, phase) {
+export function drawMoon(position, phase) {
   ctx.save();
   ctx.beginPath();
   addLitMoonRows(position, phase);

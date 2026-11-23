@@ -2,12 +2,12 @@
 // This file loads first, because time.js reads ?hour= as soon as it loads.
 
 // Returns the value of a test value, "" when it has no value (like ?demo), or null when it is not there.
-function getTestValue(name) {
+export function getTestValue(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
 // Changes one value in the address without reloading the page. null removes it.
-function setTestValue(name, value) {
+export function setTestValue(name, value) {
   const params = new URLSearchParams(window.location.search);
   if (value === null) {
     params.delete(name);

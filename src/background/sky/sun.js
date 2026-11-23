@@ -1,7 +1,12 @@
 // Works out when the sun rises and sets, and where the sun or moon is in the sky.
 
+import { getTestValue } from "../../core/test-values.js";
+import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
+import { toRadians } from "../drawing/math.js";
+import { refreshWeather } from "../weather/weather.js";
+
 // Oslo. If the browser shares the real location, it replaces these numbers.
-const place = { latitude: 59.91, longitude: 10.75 };
+export const place = { latitude: 59.91, longitude: 10.75 };
 
 // Used on days when the sun does not rise or does not set (near the poles).
 const FALLBACK_SUN_TIMES = { sunrise: 6, sunset: 20, highestAngle: 45 };
@@ -13,9 +18,9 @@ const MIN_SUN_ARC_HEIGHT = 10;
 const MOON_ARC_HEIGHT = 70;
 
 // Dawn starts this many hours before sunrise. Dusk ends this many hours after sunset.
-const TWILIGHT_HOURS = 0.5;
+export const TWILIGHT_HOURS = 0.5;
 // Dawn and dusk last this many hours while the sun is up.
-const GOLDEN_HOURS = 1.5;
+export const GOLDEN_HOURS = 1.5;
 
 // The answer to the location question is saved in the browser (localStorage), so the page asks only once.
 // Chrome does not remember the answer for a page opened from a file, so without this it asks on every visit.
@@ -45,7 +50,7 @@ function savePlace(answer) {
 
 // Uses the saved answer if there is one. Otherwise the browser asks the user, one time.
 // If the user says no, the clock keeps Oslo.
-function askForRealLocation() {
+export function askForRealLocation() {
   const savedPlace = readSavedPlace();
   if (savedPlace === "declined") {
     return;
@@ -85,7 +90,7 @@ function getDayOfYear(date) {
 // Returns sunrise and sunset as local decimal hours, for example 8.5 for 08:30,
 // and highestAngle: how high the sun gets at midday, in degrees above the horizon.
 // This is the "sunrise equation". It is correct to within a few minutes.
-function getSunTimes(date, latitude, longitude) {
+export function getSunTimes(date, latitude, longitude) {
   const dayOfYear = getDayOfYear(date);
 
   // How far north or south of the equator the sun is today, in degrees.
@@ -121,7 +126,7 @@ function getSunTimes(date, latitude, longitude) {
   };
 }
 
-function isSunUp(hour, sunTimes) {
+export function isSunUp(hour, sunTimes) {
   if (hour >= sunTimes.sunrise && hour < sunTimes.sunset) {
     return true;
   }
@@ -129,7 +134,7 @@ function isSunUp(hour, sunTimes) {
 }
 
 // Returns "dawn", "day", "dusk" or "night".
-function getTimeOfDay(hour, sunTimes) {
+export function getTimeOfDay(hour, sunTimes) {
   if (hour < sunTimes.sunrise - TWILIGHT_HOURS || hour >= sunTimes.sunset + TWILIGHT_HOURS) {
     return "night";
   }
@@ -145,7 +150,7 @@ function getTimeOfDay(hour, sunTimes) {
 // The sun (or the moon at night) moves in an arc:
 // it comes up on the left, is highest in the middle, and goes down on the right.
 // The sun's arc follows its real height, so a winter sun in the north stays low.
-function getSkyLightPosition(hour, sunTimes) {
+export function getSkyLightPosition(hour, sunTimes) {
   let progress;
   let arcHeight;
   if (isSunUp(hour, sunTimes)) {
@@ -163,4 +168,31 @@ function getSkyLightPosition(hour, sunTimes) {
     x: Math.round(20 + progress * (WIDTH - 40)),
     y: Math.round(HORIZON_Y - 6 - Math.sin(progress * Math.PI) * arcHeight),
   };
+}
+
+// Counted from 0: 0 is January. Used for the sun when testing a season.
+export const MIDDLE_MONTH_OF_SEASON = {
+  spring: 3,
+  summer: 6,
+  autumn: 9,
+  winter: 0,
+};
+
+// Returns the season from ?season= in the address, or null if there is no valid one.
+export function getTestSeason() {
+  const testSeason = getTestValue("season");
+  if (Object.keys(MIDDLE_MONTH_OF_SEASON).includes(testSeason)) {
+    return testSeason;
+  }
+  return null;
+}
+
+// The date the sun follows. With ?season= set, it is the 15th of a month in the middle
+// of that season, so a test of summer gets long summer days.
+export function getSunDate(now) {
+  const testSeason = getTestSeason();
+  if (testSeason === null) {
+    return now;
+  }
+  return new Date(now.getFullYear(), MIDDLE_MONTH_OF_SEASON[testSeason], 15);
 }

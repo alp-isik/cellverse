@@ -1,8 +1,10 @@
 // Basic shapes: circles, pixel pictures, color bands and lines.
 
+import { FINE_PIXEL, PIXELS_PER_STEP, WIDTH, ctx, toFinePixel } from "./canvas.js";
+
 // Draws a circle one fine row at a time, so the edges stay sharp.
 // The extra 0.25 stops a lone pixel from poking out at the top, bottom and sides.
-function drawCircle(centerX, centerY, radius) {
+export function drawCircle(centerX, centerY, radius) {
   const roundedRadius = radius + 0.25;
   for (let dy = -radius; dy <= radius; dy += FINE_PIXEL) {
     const halfWidth = toFinePixel(Math.sqrt(roundedRadius * roundedRadius - dy * dy));
@@ -11,7 +13,7 @@ function drawCircle(centerX, centerY, radius) {
 }
 
 // Turns a picture made of "#" and "." rows into a list of [column, row] cells, one for each "#".
-function pictureToCells(rows) {
+export function pictureToCells(rows) {
   const cells = [];
   rows.forEach((row, rowIndex) => {
     for (let column = 0; column < row.length; column++) {
@@ -24,7 +26,7 @@ function pictureToCells(rows) {
 }
 
 // Draws a picture made of "#" and "." rows, one grid step for each "#".
-function drawPixelPicture(rows, x, y) {
+export function drawPixelPicture(rows, x, y) {
   pictureToCells(rows).forEach(([column, row]) => {
     ctx.fillRect(x + column, y + row, 1, 1);
   });
@@ -32,7 +34,7 @@ function drawPixelPicture(rows, x, y) {
 
 // Draws a picture in several colors. Each letter in rows is a key of palette, for example
 // { y: "#ffd84a" }. "." is empty. pixelSize is the size of one letter, in grid steps.
-function drawColorPicture(rows, palette, x, y, pixelSize) {
+export function drawColorPicture(rows, palette, x, y, pixelSize) {
   rows.forEach((row, rowIndex) => {
     for (let column = 0; column < row.length; column++) {
       const color = palette[row[column]];
@@ -46,7 +48,7 @@ function drawColorPicture(rows, palette, x, y, pixelSize) {
 
 // Draws color bands from top to bottom, with a fine checkered row between two bands.
 // fromX and toX limit the bands to a part of the width. They must be whole steps.
-function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
+export function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
   const bandHeight = (bottomY - topY) / bandColors.length;
 
   for (let i = 0; i < bandColors.length; i++) {
@@ -67,7 +69,7 @@ function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
 }
 
 // A straight line, for branches. thickness is in grid steps.
-function drawLine(fromX, fromY, toX, toY, thickness) {
+export function drawLine(fromX, fromY, toX, toY, thickness) {
   const steps = Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY)) * PIXELS_PER_STEP;
   for (let i = 0; i <= steps; i++) {
     const x = fromX + ((toX - fromX) * i) / steps;

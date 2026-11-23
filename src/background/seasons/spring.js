@@ -1,7 +1,32 @@
 // Spring: mountains behind a lake, a flower meadow, cherry trees in bloom and a butterfly.
 
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  PIXELS_PER_STEP,
+  WIDTH,
+  ctx,
+  drawCached,
+  toFinePixel,
+} from "../drawing/canvas.js";
+import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
+import { drawPixelPicture } from "../drawing/shapes.js";
+import { drawModels, drawPickedModel, makeModel } from "../drawing/models.js";
+import {
+  FAR_MOUNTAINS,
+  NEAR_MOUNTAINS,
+  drawLake,
+  drawMountains,
+  drawWaterDownToBottom,
+  MOUNTAIN_HELPER_COLORS,
+} from "../drawing/landscape.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
+import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { drawFallingThings } from "../drawing/falling.js";
+
 // Daytime colors. At other times of day, the sky tint mixes into them.
-const SPRING_COLORS = {
+export const SPRING_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#a3b8e0",
   mountain: "#7d9ad0",
@@ -39,7 +64,7 @@ const MEADOW_TOP_Y = 140;
 
 // The parts of the spring scene, in the order they are drawn (see models.js).
 // The tufts are out in the meadow, away from the trees.
-const SPRING_MODELS = [
+export const SPRING_MODELS = [
   ...makeShoreForestModels(getSpringForestColors, 4),
   makeCherryTreeModel("cherry tree 1", 24, 182, 90),
   makeCherryTreeModel("cherry tree 2", 66, 166, 54),
@@ -58,13 +83,13 @@ const SPRING_MODELS = [
 const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
 const BUTTERFLY_WINGS_CLOSED = [".#.", ".#.", ".#."];
 
-const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4);
-const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1);
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT);
-const fallingPetals = makeRandomPoints(40, 0, HEIGHT);
+const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 201);
+const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1, 202);
+const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT, 203);
+const fallingPetals = makeRandomPoints(40, 0, HEIGHT, 204);
 
 // The top edge of the meadow goes gently up and down.
-function getMeadowTopY(x) {
+export function getMeadowTopY(x) {
   return MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
 }
 
@@ -107,14 +132,14 @@ function makeSpringTuftModel(name, x, y) {
 
 // The lake and the meadow, without the details, for the strip between two seasons (see joins.js).
 // getGroundTopY gives the top edge of the meadow.
-function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
+export function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
   drawMeadow(colors, fromX, toX, getGroundTopY);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains sink into the sea, in the join next to summer.
-function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
+export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawSpringForest(colors, fromX, toX);
@@ -156,7 +181,7 @@ function drawSpringLand(colors) {
   drawModels(SPRING_MODELS, colors, "front");
 }
 
-function drawSpring(colors, time, sky) {
+export function drawSpring(colors, time, sky) {
   // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
   drawCached("spring", colors, () => drawSpringLand(colors));

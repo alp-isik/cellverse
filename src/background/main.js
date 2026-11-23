@@ -3,6 +3,25 @@
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
 // Add ?demo for a panel to click through them.
 
+import { getCurrentHour, getPageTime } from "../core/time.js";
+import { drawOnLayer } from "./drawing/canvas.js";
+import { askForRealLocation, getSkyLightPosition, getSunDate, getSunTimes, isSunUp, place } from "./sky/sun.js";
+import {
+  drawBirds,
+  drawClouds,
+  drawSky,
+  drawStars,
+  drawSun,
+  drawWeatherClouds,
+  getSkyColors,
+} from "./sky/sky.js";
+import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
+import { getSeason } from "./world/season.js";
+import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
+import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
+import { drawLightningBolt } from "./weather/thunder.js";
+import { drawEditBoxes, isEditMode } from "../ui/edit.js";
+
 const FRAMES_PER_SECOND = 12;
 const MOVING_FRAMES_PER_SECOND = 60;
 
@@ -62,7 +81,7 @@ function putWorldOnScreen(now, time, sky) {
 }
 
 // Draws the sky and the scenes on their layers again, and puts them on the screen.
-function drawFrame() {
+export function drawFrame() {
   const now = getPageTime();
   const time = performance.now() / 1000;
   const sky = getSkyState(now);

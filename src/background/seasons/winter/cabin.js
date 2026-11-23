@@ -3,8 +3,13 @@
 // ground floor, a wide window on the side, and one big window in the gable.
 // Also its lantern, firewood, steps, chimney smoke and window light. The path to it is in cabin-path.js.
 
+import { FINE_PIXEL, ctx, toFinePixel } from "../../drawing/canvas.js";
+import { pseudoRandom } from "../../drawing/math.js";
+import { drawCircle } from "../../drawing/shapes.js";
+import { drawBush } from "../../drawing/trees.js";
+
 // The window light glows, so the night does not make it darker. That is why it is not in WINTER_COLORS.
-const WINDOW_LIGHT_COLOR = "#ffc861";
+export const WINDOW_LIGHT_COLOR = "#ffc861";
 
 // A triangle with its point at the top and 45 degree sides, drawn one fine row at a time.
 function drawGable(centerX, peakY, bottomY) {
@@ -24,13 +29,13 @@ function drawRoofSlope(centerX, topY, bottomY, depth) {
 
 // The house, seen from the front left: its front gable faces us and its right side goes back.
 // wallTopY is the top of the ground floor. depth is how far the side goes back, in grid steps.
-const CABIN = { centerX: 104, wallHalfWidth: 17, wallTopY: 140, baseY: 156, overhang: 3, depth: 16 };
+export const CABIN = { centerX: 104, wallHalfWidth: 17, wallTopY: 140, baseY: 156, overhang: 3, depth: 16 };
 
 // The middle of the door. It stands a little left of the middle of the house, so a single window fits
 // on its left and a wide window on its right. The lantern and the path start from it.
-const DOOR_CENTER_X = CABIN.centerX - 3.5;
+export const DOOR_CENTER_X = CABIN.centerX - 3.5;
 
-function getCabinRoofPeakY() {
+export function getCabinRoofPeakY() {
   return CABIN.wallTopY + 1 - (CABIN.wallHalfWidth + CABIN.overhang);
 }
 
@@ -41,7 +46,7 @@ function getChimneyX() {
 
 // One flagstone with cut corners, so it looks rounded, and a lit top edge.
 // Some have a dusting of snow on their top left. The stone walls, the steps and the path use it.
-function drawFlagstone(colors, x, y, width, height, tone, hasSnow) {
+export function drawFlagstone(colors, x, y, width, height, tone, hasSnow) {
   ctx.fillStyle = colors.stone[tone];
   ctx.fillRect(x + FINE_PIXEL, y, width - 2 * FINE_PIXEL, height);
   ctx.fillRect(x, y + FINE_PIXEL, width, height - 2 * FINE_PIXEL);
@@ -376,7 +381,7 @@ function drawFirewood(colors) {
 }
 
 // The whole cabin. The parts at the back go first, so the front covers them.
-function drawCabin(colors) {
+export function drawCabin(colors) {
   drawCabinSide(colors);
   drawCabinRoofSlope(colors);
   drawChimney(colors);
@@ -396,7 +401,7 @@ function drawCabin(colors) {
 }
 
 // Round smoke puffs rise from the chimney, drift right, grow and fade away.
-function drawChimneySmoke(colors, time) {
+export function drawChimneySmoke(colors, time) {
   const chimneyTopY = getCabinRoofPeakY() - 6;
   ctx.fillStyle = colors.smoke;
   for (let i = 0; i < 6; i++) {
@@ -417,7 +422,7 @@ const WINDOW_LIGHT_REACH = 10;
 // At night, warm light from the windows and the lantern falls on the snow in front of the cabin.
 // It gets wider and fainter further from the wall, so it fades into the snow.
 // brightness goes from 0 (day) to 1 (night).
-function drawWindowLightOnSnow(brightness) {
+export function drawWindowLightOnSnow(brightness) {
   if (brightness <= 0) {
     return;
   }

@@ -8,8 +8,12 @@ Last update: 2026-11-24.
 
 Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, and a steady screenshot tool on Playwright.
 
+- Work in progress on branch `vite`, not committed (2026-11-24):
+  - Done: each random list has a fixed seed (`makeRandomPoints(..., seed)`). The screenshots are 1920 x 1080. All files are ES modules: `src/index.js` loads them, and `index.html` has one module script. The tools start Vite through `tools/test-browser.js`. `after-load.js` is a module.
+  - Done: cut import loops. `getSunDate`, `getTestSeason` and `MIDDLE_MONTH_OF_SEASON` moved to `sky/sun.js`. The weather clouds moved to `sky/sky.js`.
+  - Next: run `node tools/screenshots/take-screenshots.js m1` and fix each "before initialization" error. Then take the baseline from `main` at 1080p and compare. Then move `tools/speed/` to `tools/test-browser.js`, add `npm run dev` and a `.vscode` task, and update the wishes "Opening the page" and "No .vscode folder" in `CLAUDE.md`.
 - Next, in this order:
-  1. Maybe move to Vite (see Decisions, 2026-11-24): `npm run dev`, and each file imports what it needs.
+  1. Finish the move to Vite (see Decisions, 2026-11-24).
   2. The sun and the moon meet the weather (phase 5): clouds and fog that dim the sun and the moon.
   3. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
   4. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.

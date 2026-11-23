@@ -5,13 +5,13 @@
 // The canvas has twice as many pixels each way, so 1 grid step is 2 canvas pixels.
 // Big shapes use whole steps. Fine details, like leaves and grass, use FINE_PIXEL:
 // half a step, which is 1 canvas pixel.
-const WIDTH = 320;
-const HEIGHT = 180;
-const HORIZON_Y = 100;
-const PIXELS_PER_STEP = 2;
-const FINE_PIXEL = 1 / PIXELS_PER_STEP;
+export const WIDTH = 320;
+export const HEIGHT = 180;
+export const HORIZON_Y = 100;
+export const PIXELS_PER_STEP = 2;
+export const FINE_PIXEL = 1 / PIXELS_PER_STEP;
 
-const canvas = document.getElementById("background");
+export const canvas = document.getElementById("background");
 canvas.width = WIDTH * PIXELS_PER_STEP;
 canvas.height = HEIGHT * PIXELS_PER_STEP;
 const screenCtx = canvas.getContext("2d");
@@ -20,18 +20,24 @@ screenCtx.scale(PIXELS_PER_STEP, PIXELS_PER_STEP);
 
 // The context that all drawing functions draw on. It is the screen,
 // except while a part is drawn on a hidden canvas (by the cache, or on a layer).
-let ctx = screenCtx;
+export let ctx = screenCtx;
 
 // Room on both sides of a scene, in grid steps. Trees at the edge of a scene reach into it,
 // so they show over the strip next to the scene when the camera moves (see camera.js).
-const SCENE_MARGIN = 48;
+export const SCENE_MARGIN = 48;
 
 // Where the scene that is drawn now stands in the world, in grid steps (see camera.js).
 // The mountains use it, so the mountain range goes on from one part of the world to the next.
-let worldOffsetX = 0;
+export let worldOffsetX = 0;
+
+// Other files change worldOffsetX with this function: a file can read a variable of another file,
+// but it cannot change it.
+export function setWorldOffsetX(x) {
+  worldOffsetX = x;
+}
 
 // A layer is a hidden canvas with the same grid as the screen, and SCENE_MARGIN on both sides.
-function makeLayer() {
+export function makeLayer() {
   const layerCanvas = document.createElement("canvas");
   layerCanvas.width = (WIDTH + 2 * SCENE_MARGIN) * PIXELS_PER_STEP;
   layerCanvas.height = HEIGHT * PIXELS_PER_STEP;
@@ -41,7 +47,7 @@ function makeLayer() {
 }
 
 // Draws on a layer instead of the screen. drawPart draws with ctx as usual.
-function drawOnLayer(layer, drawPart) {
+export function drawOnLayer(layer, drawPart) {
   layer.ctx.clearRect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
   const previousCtx = ctx;
   ctx = layer.ctx;
@@ -50,13 +56,13 @@ function drawOnLayer(layer, drawPart) {
 }
 
 // Puts a layer on the current canvas, with the left edge of its scene at offsetX.
-function drawLayerAt(layer, offsetX) {
+export function drawLayerAt(layer, offsetX) {
   ctx.drawImage(layer.canvas, offsetX - SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
 }
 
 // Puts only a strip of a layer on the current canvas: fromX to fromX + width, in the layer's own x.
 // It is faster than the whole layer when only that strip has a drawing, like a side of a join.
-function drawLayerStrip(layer, fromX, width) {
+export function drawLayerStrip(layer, fromX, width) {
   const sourceX = (fromX + SCENE_MARGIN) * PIXELS_PER_STEP;
   const sourceWidth = width * PIXELS_PER_STEP;
   ctx.drawImage(layer.canvas, sourceX, 0, sourceWidth, layer.canvas.height, fromX, 0, width, HEIGHT);
@@ -70,7 +76,7 @@ const drawingCache = new Map();
 // name: a name for this part of the scene, different for each part.
 // colors: all the colors the part uses. A change in them makes the cache draw the part again.
 // drawPart: a function that draws the part.
-function drawCached(name, colors, drawPart) {
+export function drawCached(name, colors, drawPart) {
   const cachedCanvas = getCachedCanvas(name, colors, drawPart);
   ctx.drawImage(cachedCanvas, SCENE_AREA.x, SCENE_AREA.y, SCENE_AREA.width, SCENE_AREA.height);
 }
@@ -81,7 +87,7 @@ const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, he
 // Returns the hidden canvas for a part of the scene. It draws the part first if the colors changed.
 // area is the part of the scene the canvas holds, in grid steps: { x, y, width, height }.
 // A small area, like one tier of a tree, keeps the hidden canvas small.
-function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
+export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
   const colorsKey = JSON.stringify(colors);
   let cached = drawingCache.get(name);
   if (cached === undefined) {
@@ -108,7 +114,7 @@ function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
 }
 
 // Makes the cache draw a part again the next time it is used, for example after a model moved.
-function redrawCachedLater(name) {
+export function redrawCachedLater(name) {
   const cached = drawingCache.get(name);
   if (cached !== undefined) {
     cached.colorsKey = null;
@@ -116,6 +122,6 @@ function redrawCachedLater(name) {
 }
 
 // Rounds a value down to a whole fine pixel, so shapes stay sharp and never blur.
-function toFinePixel(value) {
+export function toFinePixel(value) {
   return Math.floor(value * PIXELS_PER_STEP) / PIXELS_PER_STEP;
 }

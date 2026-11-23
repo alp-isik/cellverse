@@ -1,20 +1,27 @@
 // The far view: two rows of mountains along the horizon, and the lake in front of them.
 
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
+import { mixColors } from "./colors.js";
+import { pseudoRandom } from "./math.js";
+import { drawBands } from "./shapes.js";
+import { drawReflection } from "../sky/sky.js";
+import { drawRainRings } from "../weather/rain.js";
+
 // Two rows of mountains. The far row is taller and sits behind the near row.
 // height is the middle height in grid steps. The two waves make the peaks. offset moves the peaks sideways.
 // snowLine: mountain parts higher than this get snow.
 // The colors the mountains mix in for the light side, the shade and the shaded snow.
 // Each season with mountains puts them in its own colors, so the sky's tint darkens them at night,
 // like every other color. Without the tint, the night mountains got pale, grey snow and light strokes.
-const MOUNTAIN_HELPER_COLORS = {
+export const MOUNTAIN_HELPER_COLORS = {
   mountainLight: "#ffffff",
   mountainShade: "#1a1a40",
   mountainSnowShade: "#7d8fc0",
 };
 
 // 2026-11-20: all numbers made about 25% bigger, so the mountains stand taller.
-const FAR_MOUNTAINS = { height: 25, bigWave: 10, smallWave: 4, offset: 2, snowLine: 31 };
-const NEAR_MOUNTAINS = { height: 18, bigWave: 10, smallWave: 5, offset: 0, snowLine: 20 };
+export const FAR_MOUNTAINS = { height: 25, bigWave: 10, smallWave: 4, offset: 2, snowLine: 31 };
+export const NEAR_MOUNTAINS = { height: 18, bigWave: 10, smallWave: 5, offset: 0, snowLine: 20 };
 
 // Returns the exact height, not rounded, so the slope check below stays correct on gentle slopes.
 function getMountainHeight(range, x) {
@@ -47,7 +54,7 @@ function getSnowLineHeight(range, x) {
 // getHeightShare(x) gives how much of its height the range has at x, from 0 to 1. A join next to
 // the sea passes it, so the mountains sink into the sea. Without it, the range has its full height.
 // helpers: the season's colors with MOUNTAIN_HELPER_COLORS in them.
-function drawMountains(range, color, snowColor, helpers, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
+export function drawMountains(range, color, snowColor, helpers, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
   const lightColor = mixColors(color, helpers.mountainLight, 0.2);
   const shadeColor = mixColors(color, helpers.mountainShade, 0.18);
   let snowShadeColor = null;
@@ -126,7 +133,7 @@ function drawMountainStrokes(range, color, snowStrokeColor, helpers, fromX, toX,
 // Water bands from the horizon down to bandsBottomY, as in the scene, and then the last band
 // on down to the bottom edge. In a join the ground can start lower than in the season itself,
 // so the water must go on below it.
-function drawWaterDownToBottom(waterColors, bandsBottomY, fromX, toX) {
+export function drawWaterDownToBottom(waterColors, bandsBottomY, fromX, toX) {
   drawBands(waterColors, HORIZON_Y, bandsBottomY, fromX, toX);
   ctx.fillStyle = waterColors[waterColors.length - 1];
   ctx.fillRect(fromX, bandsBottomY, toX - fromX, HEIGHT - bandsBottomY);
@@ -134,7 +141,7 @@ function drawWaterDownToBottom(waterColors, bandsBottomY, fromX, toX) {
 
 // A lake between the far shore and the ground in front. Short light lines drift on the water,
 // and the sun or moon shines on it. shines come from makeRandomPoints. bottomY is in grid steps.
-function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
+export function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
   drawBands(waterColors, HORIZON_Y, bottomY);
 
   ctx.fillStyle = shineColor;

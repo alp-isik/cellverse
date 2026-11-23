@@ -127,7 +127,7 @@ function getWeatherIcon(kind, isNight) {
   return WEATHER_ICONS[kind];
 }
 
-function drawWeatherIcon(iconCanvas, kind, isNight) {
+export function drawWeatherIcon(iconCanvas, kind, isNight) {
   const iconCtx = iconCanvas.getContext("2d");
   const rows = getWeatherIcon(kind, isNight);
   iconCtx.clearRect(0, 0, iconCanvas.width, iconCanvas.height);

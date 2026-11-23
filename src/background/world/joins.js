@@ -9,8 +9,36 @@
 // Rain rings land on its water too (drawJoinRainRings). Both fade out toward the frozen winter lake.
 // Two trees stand in it: a tree of the left season on the left, and one of the right season on the right.
 
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  WIDTH,
+  ctx,
+  drawCached,
+  drawLayerStrip,
+  drawOnLayer,
+  makeLayer,
+  setWorldOffsetX,
+  toFinePixel,
+} from "../drawing/canvas.js";
+import { easeInOut, pseudoRandom, withSeededRandom } from "../drawing/math.js";
+import { drawCircle, drawColorPicture } from "../drawing/shapes.js";
+import { SHORE_OVERHANG, drawStrokeTree, getStrokeTreeColors, makeStrokeTree } from "../drawing/trees.js";
+import { drawSwayingPine } from "../drawing/pines.js";
+import { drawGrassTuft } from "../drawing/grass.js";
+import { drawReflection } from "../sky/sky.js";
+import { ISLAND_RIGHT, SHORE_Y } from "../seasons/summer.js";
+import { WINDOW_LIGHT_COLOR } from "../seasons/winter/cabin.js";
+import { getWinterPineColors } from "../seasons/winter/winter.js";
+import { SCENES } from "./season.js";
+import { SEASON_ORDER } from "./camera.js";
+import { drawBoatOnPiece } from "./boat.js";
+import { getWeatherLook } from "../weather/weather.js";
+import { drawRainRings } from "../weather/rain.js";
+
 // How wide a join is, in grid steps: half a screen.
-const JOIN_WIDTH = 160;
+export const JOIN_WIDTH = 160;
 
 // Each side of a join is drawn here first, so it can fade out before the two sides are put together.
 const joinLeftLayer = makeLayer();
@@ -31,7 +59,7 @@ const MOUNTAIN_RISE_WIDTH = 70;
 // A small wooden pier at the tip of the cape in the join between spring and summer. It goes out from
 // the end of the far shore into the sea, on posts. The sailboat docks at its end (see boat.js).
 // In join x. The far shore's rows end SHORE_OVERHANG past the coast.
-const CAPE_PIER = { fromX: LAND_REACH_TO_OPEN_SEA + SHORE_OVERHANG - 1, length: 12 };
+export const CAPE_PIER = { fromX: LAND_REACH_TO_OPEN_SEA + SHORE_OVERHANG - 1, length: 12 };
 
 // 2 tiny cottages on the cape, by the pier, in front of the far forest. One character per fine pixel:
 // r is the roof, w the wall, d the door and y a window. The windows light up at night.
@@ -164,12 +192,12 @@ function fadeJoinSide(layer, fromOpacity, toOpacity) {
 // Runs drawPart in a side's own x, moved by side.shiftX so it lands on the join.
 // side.worldX places the side's mountains in the world.
 function drawInSidePlace(side, drawPart) {
-  worldOffsetX = side.worldX;
+  setWorldOffsetX(side.worldX);
   ctx.save();
   ctx.translate(side.shiftX, 0);
   drawPart();
   ctx.restore();
-  worldOffsetX = 0;
+  setWorldOffsetX(0);
 }
 
 // Draws one side of a join on its layer: the season's base, from side.baseFromX in the season's own x.
@@ -317,7 +345,7 @@ function drawJoinRainRings(leftSeason, rightSeason, sky, time, getGroundTopY) {
 // Draws the join between two seasons on the current canvas, with its left edge at x = 0.
 // leftWorldX and rightWorldX are where the two seasons stand in the world, for their mountains.
 // sky holds the sky colors and where the sun or moon is, in join x.
-function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time, leftWorldX, rightWorldX, sky) {
+export function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time, leftWorldX, rightWorldX, sky) {
   const joinName = leftSeason + "-" + rightSeason;
   // The left season goes on past its right edge, so its x runs from WIDTH to WIDTH + JOIN_WIDTH here.
   const leftSide = {

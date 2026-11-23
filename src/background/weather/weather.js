@@ -4,12 +4,22 @@
 // For testing, ?weather=rain in the address (or the Weather row in the demo panel) picks a weather.
 // Without the network, the weather stays clear.
 
+import { getTestValue } from "../../core/test-values.js";
+import { getCurrentHour, getPageTime } from "../../core/time.js";
+import { mixColors } from "../drawing/colors.js";
+import { getSunDate, getSunTimes, isSunUp, place } from "../sky/sun.js";
+import { drawRain } from "./rain.js";
+import { drawSnow } from "./snow.js";
+import { drawFog } from "./fog.js";
+import { drawLightningFlash } from "./thunder.js";
+import { drawWeatherIcon } from "./weather-icons.js";
+
 const WEATHER_REFRESH_MINUTES = 15;
 
 // How each kind of weather looks. cloudCover goes from 0 (clear) to 1 (overcast). rain, snow and
 // fog go from 0 (none) to 1 (heavy). thunder is true in a storm. wind is the wind speed in km/h
 // for the test weather (see wind.js). The real weather uses the real wind.
-const WEATHER_LOOKS = {
+export const WEATHER_LOOKS = {
   clear: { cloudCover: 0, rain: 0, snow: 0, fog: 0, thunder: false, wind: 5 },
   cloudy: { cloudCover: 0.5, rain: 0, snow: 0, fog: 0, thunder: false, wind: 10 },
   overcast: { cloudCover: 1, rain: 0, snow: 0, fog: 0, thunder: false, wind: 10 },
@@ -21,7 +31,7 @@ const WEATHER_LOOKS = {
 
 // The weather now. temperature is in degrees C, and null until the first answer comes.
 // windSpeed is in km/h.
-const weather = { kind: "clear", temperature: null, windSpeed: 0 };
+export const weather = { kind: "clear", temperature: null, windSpeed: 0 };
 
 // Turns a weather code from Open-Meteo (the WMO codes) into one of the kinds in WEATHER_LOOKS.
 function getWeatherKind(code) {
@@ -48,7 +58,7 @@ function getWeatherKind(code) {
 }
 
 // The weather kind from ?weather= in the address, or null when there is none.
-function getTestWeatherKind() {
+export function getTestWeatherKind() {
   const testKind = getTestValue("weather");
   if (Object.hasOwn(WEATHER_LOOKS, testKind)) {
     return testKind;
@@ -65,13 +75,13 @@ function getShownWeatherKind() {
   return weather.kind;
 }
 
-function getWeatherLook() {
+export function getWeatherLook() {
   return WEATHER_LOOKS[getShownWeatherKind()];
 }
 
 // Asks Open-Meteo for the weather now. The place is rounded to about 1 km, which is enough for
 // the weather. If the network or the API fails, the last weather stays.
-async function refreshWeather() {
+export async function refreshWeather() {
   const params = new URLSearchParams({
     latitude: place.latitude.toFixed(2),
     longitude: place.longitude.toFixed(2),
@@ -121,7 +131,7 @@ function showWeatherWidget() {
 const OVERCAST_SKY_COLOR = "#8d96a3";
 const OVERCAST_GROUND_TINT = "#5f6873";
 
-function addWeatherToSky(skyColors) {
+export function addWeatherToSky(skyColors) {
   const look = getWeatherLook();
   if (look.cloudCover === 0) {
     return skyColors;
@@ -143,31 +153,13 @@ function addWeatherToSky(skyColors) {
 }
 
 // Clouds hide the stars, but the night is as dark as before.
-function getVisibleStarBrightness(skyColors) {
+export function getVisibleStarBrightness(skyColors) {
   return skyColors.starBrightness * (1 - getWeatherLook().cloudCover);
-}
-
-// More clouds when it is cloudy: they drift slower and lower than the 3 clouds of a clear day.
-const WEATHER_CLOUDS = [
-  { x: 80, y: 34, speed: 1.5, puffs: BIG_CLOUD },
-  { x: 200, y: 52, speed: 2.5, puffs: SMALL_CLOUD },
-  { x: 300, y: 44, speed: 3.5, puffs: BIG_CLOUD },
-  { x: 30, y: 70, speed: 4, puffs: SMALL_CLOUD },
-];
-
-function drawWeatherClouds(skyColors, time) {
-  const look = getWeatherLook();
-  if (look.cloudCover < 0.5) {
-    return;
-  }
-  WEATHER_CLOUDS.forEach((cloud) => {
-    drawCloud(skyColors, cloud.puffs, getCloudX(cloud, time), cloud.y);
-  });
 }
 
 // Fog, rain, snow and the lightning flash are in front of everything, so they are drawn on the
 // screen after the world. The lightning bolt is in the sky (see thunder.js).
-function drawWeatherInFront(skyColors, time) {
+export function drawWeatherInFront(skyColors, time) {
   const look = getWeatherLook();
   if (look.fog > 0) {
     drawFog(look.fog, skyColors);
@@ -183,7 +175,7 @@ function drawWeatherInFront(skyColors, time) {
   }
 }
 
-function startWeather() {
+export function startWeather() {
   showWeatherWidget();
   setInterval(showWeatherWidget, 1000);
   if (getTestWeatherKind() !== null) {

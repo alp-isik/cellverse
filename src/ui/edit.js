@@ -5,6 +5,26 @@
 // Export copies the edits as JSON, and Reset puts all back.
 // The edits (moved places and copies) are saved in the browser, so they stay after a reload.
 
+import { getTestValue, setTestValue } from "../core/test-values.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  WIDTH,
+  canvas,
+  ctx,
+  redrawCachedLater,
+  toFinePixel,
+} from "../background/drawing/canvas.js";
+import {
+  MODEL_LAYERS,
+  getModelBox,
+  isPointInBox,
+  makeModel,
+  setPickedModel,
+} from "../background/drawing/models.js";
+import { SCENES } from "../background/world/season.js";
+import { camera, getSeasonAt, isCameraMoving, isTourMode } from "../background/world/camera.js";
+
 const editBar = document.getElementById("edit-bar");
 const editInfo = document.getElementById("edit-info");
 const editDuplicateButton = document.getElementById("edit-duplicate");
@@ -29,14 +49,14 @@ const editState = {
   startOffsetY: 0,
 };
 
-function isEditMode() {
+export function isEditMode() {
   if (getTestValue("edit") !== null) {
     return true;
   }
   return false;
 }
 
-function setEditMode(isOn) {
+export function setEditMode(isOn) {
   if (isOn) {
     setTestValue("edit", "");
   } else {
@@ -57,7 +77,7 @@ function pickModel(model, season) {
   }
   editState.model = model;
   editState.season = season;
-  pickedModel = model;
+  setPickedModel(model);
   if (season !== null) {
     redrawCachedLater(season);
   }
@@ -412,7 +432,7 @@ function resetEdits() {
 // Draws a box around each model of the season in view. The picked one is yellow.
 // Only 2 boxes show, so the scene stays calm: the model under the mouse in white,
 // and the picked model in yellow. A picked model in another season does not show.
-function drawEditBoxes() {
+export function drawEditBoxes() {
   const season = getSeasonInView();
   if (season === null) {
     return;

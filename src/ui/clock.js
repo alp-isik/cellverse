@@ -1,5 +1,7 @@
 // The clock on the page: it shows the page time (see time.js) as HH:MM:SS.
 
+import { getPageTime } from "../core/time.js";
+
 function updateClock() {
   // The page time is the real time, unless the demo panel has moved or sped it up.
   const now = getPageTime();

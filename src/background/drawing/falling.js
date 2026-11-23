@@ -1,9 +1,12 @@
 // Things that fall from the sky: snow, leaves and petals.
 
+import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "./canvas.js";
+import { getWindStrength } from "../weather/wind.js";
+
 // Snow, leaves or petals that fall down and come back at the top.
 // settings: colors, size (in grid steps), fallSpeed, windSpeed (sideways), swayWidth (side to side).
 // A stronger wind blows them further sideways (see weather/wind.js).
-function drawFallingThings(things, time, settings) {
+export function drawFallingThings(things, time, settings) {
   const windSpeed = settings.windSpeed * getWindStrength();
   things.forEach((thing, i) => {
     // Some fall a little faster than others.
