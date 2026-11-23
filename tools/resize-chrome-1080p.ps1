@@ -1,6 +1,6 @@
 # Makes the Chrome window that is open now 1920 x 1080, in the middle of the main screen, so the
 # clock shows what a full HD screen shows. Press F11 in Chrome to drop the tabs and address bar too.
-#   powershell -ExecutionPolicy Bypass -File tools/open-chrome-1080p.ps1
+#   powershell -ExecutionPolicy Bypass -File tools/resize-chrome-1080p.ps1
 # Windows gives one main window for each Chrome, so with more Chrome windows open, only one moves.
 
 Add-Type -AssemblyName System.Windows.Forms

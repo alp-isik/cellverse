@@ -1,6 +1,6 @@
 # Digital Clock
 
-A live digital clock over an animated pixel-art scene that follows the season and the time of day. Built with plain HTML, CSS and JavaScript, with no libraries or build step.
+A live digital clock over an animated pixel-art scene that follows the season and the time of day. Built with plain HTML, CSS and JavaScript modules, with no libraries. Vite runs it while you work on it and builds it for the web.
 
 ## Features
 
@@ -29,7 +29,17 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```bash
    git clone https://github.com/alp-isik/digital-clock.git
    ```
-2. Open `index.html` in your browser.
+2. Install the tools (Node.js is needed):
+   ```bash
+   npm install
+   ```
+3. Start the clock. It opens in the browser with the demo panel:
+   ```bash
+   npm start
+   ```
+   `npm run dev` starts it without opening the browser. In VS Code, the task "Start the clock" does the same (Ctrl+Shift+B).
+
+To build the page for the web, run `npm run build`. The page is then in `dist/`.
 
 The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is only used to work out sunrise and sunset, and it never leaves the browser. If you say no, the clock uses Oslo.
 
@@ -39,7 +49,7 @@ The scene is wide. On a screen held upright, it shows the middle (the clock, the
 
 ### Demo panel
 
-Open `index.html?demo` to test the seasons and times of day. The clock and the scene both follow the demo time.
+Add `?demo` to the address to test the seasons and times of day. The clock and the scene both follow the demo time.
 
 - **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month (April, July, October or January), so the sun times match.
 - **Now**: one button between the seasons and the times of day. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
@@ -54,7 +64,7 @@ Open `index.html?demo` to test the seasons and times of day. The clock and the s
 
 - `?season=winter` shows a season: `spring`, `summer`, `autumn` or `winter`.
 - `?hour=23` starts the clock at an hour of today, for example `6.5` for 06:30.
-- Use them together: `index.html?season=winter&hour=23&demo`.
+- Use them together: `?season=winter&hour=23&demo`.
 
 With a test season, the sun follows a day in the middle of that season, so summer gets long days and winter gets short ones.
 
@@ -62,8 +72,12 @@ With a test season, the sun follows a day in the middle of that season, so summe
 
 ```
 index.html            the page: the background canvas, the clock and the demo panel
-styles.css            layout, canvas scaling, the clock and the demo panel
+package.json          the npm scripts: start, dev, build, screenshots, compare, speed
+vite.config.mjs       the Vite settings
+.vscode/              the VS Code tasks (start the clock, Chrome at 1080p) and the Live Server setting
 src/
+  index.js            loads every file of the app
+  styles.css          layout, canvas scaling, the clock and the demo panel
   core/
     test-values.js    reads and changes the test values in the address (?season=, ?hour=, ?demo, ?tour=, ?edit, ?weather=)
     time.js           the time the page shows: the real time, or the demo's moved, paused or sped-up time
@@ -76,16 +90,20 @@ src/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
                       pines, grass, falling things
-    sky/              sun.js (location, sunrise and sunset, where the sun and moon are) and
-                      sky.js (sky colors for each time of day, sun, moon, stars, clouds and birds)
+    sky/              sun.js (location, sunrise and sunset, where the sun and moon are),
+                      sky.js (sky colors for each time of day, sun, stars, clouds and birds) and
+                      moon.js (the moon phase from the date)
     seasons/          one scene for each season. winter/ also holds the cottage and its path
-    world/            season.js (the table of the 4 seasons), joins.js (the strips between two
-                      seasons), camera.js (the slide and the tour) and boat.js (the sailboat)
+    world/            layout.js (where the seasons and joins stand), season.js (the table of
+                      the 4 seasons), joins.js (the strips between two seasons), camera.js
+                      (the slide and the tour) and boat.js (the sailboat)
     weather/          the real weather (weather.js), the wind, rain, snow, fog and thunder,
                       and the weather icons
     main.js           draws the scene 12 times per second, 60 while the camera moves
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
 tools/speed/          times how long one frame takes to draw, in each season
+tools/test-browser.js starts the clock on Vite and Chrome for the 2 tools above
+tools/resize-chrome-1080p.ps1  makes the open Chrome window 1920 x 1080
 devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next
 CLAUDE.md             the rules for the look, notes on the code, and how to test

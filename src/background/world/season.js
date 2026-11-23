@@ -1,7 +1,6 @@
 // The four seasons: the drawing functions of each one, and which season the page shows.
 // For testing, add ?season=winter to the address.
 
-import { getTestValue } from "../../core/test-values.js";
 import { getTestSeason, place } from "../sky/sun.js";
 import {
   SPRING_COLORS,

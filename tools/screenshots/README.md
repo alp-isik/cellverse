@@ -2,7 +2,7 @@
 
 Checks that a code change keeps the look of the clock. It freezes the time, the date and the random numbers, so the same code always gives the same pixels.
 
-It needs Node and Chrome. Playwright (`playwright-core`, Apache 2.0) drives the installed Chrome. Run `npm install` once in the project folder. If Chrome is not in the usual place, set `CHROME_PATH`.
+It needs Node and Chrome. Run `npm install` once in the project folder. The tool starts the clock on the Vite dev server, and Playwright (`playwright-core`, Apache 2.0) drives the installed Chrome (see `../test-browser.js`). If Chrome is not in the usual place, set `CHROME_PATH`. `npm run screenshots -- before` and `npm run compare -- before after` do the same as the commands below.
 
 ## Use
 
@@ -26,11 +26,11 @@ Run these from the project folder:
 
 `before` and `after` are only names. Use any name for a run.
 
-Each run takes about 2.5 MB. When a new run starts, the tool deletes the old runs and keeps only the 3 newest. To try a change more than once, run `after` again: it writes over the old `after`, and `before` stays.
+Each run takes about 5 MB. When a new run starts, the tool deletes the old runs and keeps only the 3 newest. To try a change more than once, run `after` again: it writes over the old `after`, and `before` stays.
 
 ## What it takes
 
-54 screenshots, in `tools/screenshots/out/<run name>/` (not in git), in about 12 seconds:
+54 screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run name>/` (not in git), in about 15 seconds:
 
 - the 4 seasons at dawn, day, dusk and night
 - the 4 joins between the seasons, by day and by night, and 2 joins in the rain
@@ -54,4 +54,4 @@ Each run takes about 2.5 MB. When a new run starts, the tool deletes the old run
 | `take-screenshots.js` | Makes a test copy of `index.html` and takes the screenshots with Playwright and Chrome |
 | `compare-screenshots.js` | Compares two runs, file by file |
 | `freeze.js` | Loads before the clock's scripts: freezes the time, the date (`?date=`), the random numbers, the network and the location |
-| `after-load.js` | Loads after them: moves the camera (`?cam=`), presses keys (`?keys=`), drags (`?drag=`) and clicks (`?click=`), then tells the tool it is ready |
+| `after-load.js` | A module that runs after the clock's own modules: moves the camera (`?cam=`), presses keys (`?keys=`), drags (`?drag=`) and clicks (`?click=`), then tells the tool it is ready |

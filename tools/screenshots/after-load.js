@@ -18,7 +18,11 @@ if (screenshotParams.has("cam")) {
   camera.position = Number(screenshotParams.get("cam"));
 }
 
-if (screenshotParams.has("keys")) {
+// Presses the keys of ?keys=, like a person on a page that already runs.
+function pressKeys() {
+  if (!screenshotParams.has("keys")) {
+    return;
+  }
   screenshotParams.get("keys").split(",").forEach((key) => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: key }));
   });
@@ -54,9 +58,12 @@ if (screenshotParams.has("drag")) {
     window.screenshotReady = true;
   }, 500);
 } else {
-  // The first frame may have come before this file moved the camera or pressed the keys. The time is
-  // frozen, so the frame loop does not draw again on its own. So it draws one more frame now.
+  // The first frame may have come before this file moved the camera. The time is frozen, so the frame
+  // loop does not draw again on its own. So it draws a frame now, then presses the keys after it, like
+  // a person on a page that already runs, and draws one more frame.
   requestAnimationFrame(() => {
+    drawFrame();
+    pressKeys();
     drawFrame();
     window.screenshotReady = true;
   });

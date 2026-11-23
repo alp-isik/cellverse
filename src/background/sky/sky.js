@@ -78,7 +78,7 @@ const BIRD_WINGS_DOWN = ["...#...", ".##.##.", "#.....#"];
 // A cloud is round puffs on a flat bottom. dx is how far the puff is from the cloud's left side,
 // dy is how far the bottom of the puff is above the cloud's bottom, and r is its radius.
 // The puffs at the back come first in the list.
-export const BIG_CLOUD = [
+const BIG_CLOUD = [
   { dx: 20, dy: 10, r: 8 },
   { dx: 30, dy: 8, r: 6 },
   { dx: 5, dy: 0, r: 5 },
@@ -87,7 +87,7 @@ export const BIG_CLOUD = [
   { dx: 34, dy: 0, r: 6 },
   { dx: 42, dy: 0, r: 4 },
 ];
-export const SMALL_CLOUD = [
+const SMALL_CLOUD = [
   { dx: 12, dy: 5, r: 5 },
   { dx: 4, dy: 0, r: 4 },
   { dx: 11, dy: 0, r: 6 },
@@ -168,7 +168,7 @@ export function drawSun(skyColors, position) {
 // then the cloud color, then the light color a little higher and to the left.
 // So each puff is light on the top left and dark at the bottom right, and puffs in front
 // stand out from the ones behind them. Thin flat streaks finish the bottom.
-export function drawCloud(skyColors, puffs, x, bottomY) {
+function drawCloud(skyColors, puffs, x, bottomY) {
   puffs.forEach((puff) => {
     const centerX = x + puff.dx;
     const centerY = bottomY - puff.dy - puff.r;

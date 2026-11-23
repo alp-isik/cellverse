@@ -1,0 +1,5 @@
+{
+  // Live Server reloads the page when a file changes. The screenshot tool writes many pictures,
+  // so these folders do not reload the page.
+  "liveServer.settings.ignoreFiles": [".vscode/**", "node_modules/**", "tools/screenshots/out/**"]
+}
