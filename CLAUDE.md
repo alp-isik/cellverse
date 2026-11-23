@@ -50,7 +50,7 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
 ## How to test
 
 - Open `index.html?demo` in Chrome, or with Live Server. Use the panel or the keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
-- To prove a change did not change the look, run the screenshot tool before and after the change, and compare. Same bytes means the same pixels:
+- To prove a change did not change the look, run the screenshot tool before and after the change, and compare. Same bytes means the same pixels. The tool uses Playwright, so run `npm install` once first. 2 runs of the same code give the same bytes (see `tools/screenshots/README.md`):
   ```
   node tools/screenshots/take-screenshots.js before
   node tools/screenshots/take-screenshots.js after

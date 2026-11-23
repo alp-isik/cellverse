@@ -3,3 +3,6 @@ tools/screenshots/out/
 
 # Reference pictures by other artists. They stay on this PC, never in git.
 inspo/
+
+# Packages for the tools.
+node_modules/

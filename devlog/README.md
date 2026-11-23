@@ -23,6 +23,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 17  | 2026-11-23 | [The old weather app, archived](#17-the-old-weather-app-archived)     |
 | 18  | 2026-11-23 | [Moon phase and lightning](#18-moon-phase-and-lightning)              |
 | 19  | 2026-11-23 | [Winter pines, reviewed](#19-winter-pines-reviewed)                   |
+| 20  | 2026-11-24 | [A steady screenshot tool](#20-a-steady-screenshot-tool)              |
 
 ## 1. First clock
 
@@ -312,11 +313,20 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 
 ![Winter by day: before (top) and after (bottom)](images/17-winter-pines.png)
 
-- Tried: a review of the winter trees by a second AI agent. It found that all pines used one teal, so the wish of 3 greens was broken.
+- Tried: a full review of the winter trees. It found that all pines used one teal, so the wish of 3 greens was broken.
 - Changed: the pines use 3 greens again: the teal of the picture, a green and a blue-green. A pine further back is a little paler, so a group does not merge into one.
 - Changed: the far pines are smaller, slimmer and a bit further apart, with less snow, so the forest reads as trees and the mountains show. The dark band under them is slimmer and softer.
 - Changed: the front pines have light branch tips, a smaller dark core, and fewer, bigger snow lumps.
 - Learned: the models are made while winter.js loads, so a constant they use must stand above the models list, or the page breaks.
+
+## 20. A steady screenshot tool
+
+2026-11-24
+
+- Changed: the screenshot tool uses Playwright, a library that drives Chrome. A run takes 12 seconds, not 39. It needs `npm install` once. The clock itself still needs no packages.
+- Fixed: some join screenshots changed between 2 runs of the same code. Now 3 runs in a row give the same pixels.
+- Changed: the trees in the joins get their random leaves from a fixed seed, so they look the same after each page load.
+- Learned: the flaky shots had 3 causes. The first frame could come before the test moved the camera, and the frozen time stopped any later frame. The graphics card drew the faded joins a bit differently each time. The join trees took their random leaves at their first drawing, so they changed with what was drawn before.
 
 ## Next
 

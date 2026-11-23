@@ -5,16 +5,16 @@
 //   node tools/screenshots/take-screenshots.js after
 //   node tools/screenshots/compare-screenshots.js before after
 // The screenshots go to tools/screenshots/out/<name>/. That folder is not in git.
-// It needs Chrome. Set CHROME_PATH if Chrome is not in the usual place on Windows.
+// It needs Chrome and the packages (run npm install once). Playwright (playwright-core) drives
+// the installed Chrome. Set CHROME_PATH if Chrome is not in the usual place.
 
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
 const { pathToFileURL } = require("url");
+const { chromium } = require("playwright-core");
 
 const PROJECT_DIR = path.resolve(__dirname, "..", "..");
 const OUT_DIR = path.join(__dirname, "out");
-const CHROME_PATH = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 
 // An hour in each time of day, for a day in the middle of each season in Oslo.
 const SEASON_HOURS = {
@@ -131,14 +131,14 @@ function getRunTime(runDir) {
 }
 
 // Deletes the oldest runs, so only the newest RUNS_TO_KEEP stay, plus the new run.
-// A run is a folder of screenshots. The Chrome profile is a folder too, but not a run, so it stays.
+// A run is a folder of screenshots.
 function deleteOldRuns(newRunName) {
   if (!fs.existsSync(OUT_DIR)) {
     return;
   }
   const oldRuns = [];
   for (const entry of fs.readdirSync(OUT_DIR, { withFileTypes: true })) {
-    const isOldRun = entry.isDirectory() && entry.name !== "chrome-profile" && entry.name !== newRunName;
+    const isOldRun = entry.isDirectory() && entry.name !== newRunName;
     if (isOldRun) {
       oldRuns.push({ name: entry.name, time: getRunTime(path.join(OUT_DIR, entry.name)) });
     }
@@ -151,61 +151,76 @@ function deleteOldRuns(newRunName) {
   }
 }
 
-function runChrome(chromeArgs) {
-  return execFileSync(CHROME_PATH, chromeArgs, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+// Starts Chrome without a window. Playwright uses the installed Chrome, or CHROME_PATH when it is set.
+// Without the graphics card, Chrome draws the canvas the same way in every run. With it, faded
+// parts (like the joins) can differ by a few pixels between runs.
+function startChrome() {
+  const args = ["--disable-gpu"];
+  if (process.env.CHROME_PATH !== undefined) {
+    return chromium.launch({ executablePath: process.env.CHROME_PATH, args });
+  }
+  return chromium.launch({ channel: "chrome", args });
 }
 
-// Takes one screenshot. Returns the script error on that page, or null when there is none.
-function takeScreenshot(testPageUrl, testCase, screenshotDir, profileDir) {
-  const pageUrl = testPageUrl + "?" + new URLSearchParams(testCase.values).toString();
-  // A case can have its own screen size, like a phone: "390,844". The others are 1280 x 720.
-  let windowSize = "1280,720";
+// The screen size of a case, like a phone: "390,844". The others are 1280 x 720.
+function getScreenSize(testCase) {
+  let size = "1280,720";
   if (testCase.size !== undefined) {
-    windowSize = testCase.size;
+    size = testCase.size;
   }
-  const chromeArgs = [
-    "--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files",
-    "--user-data-dir=" + profileDir, "--window-size=" + windowSize, "--virtual-time-budget=2000",
-  ];
-  runChrome([...chromeArgs, "--screenshot=" + path.join(screenshotDir, testCase.name + ".png"), pageUrl]);
-
-  // freeze.js puts a script error in the title. Read it from the page.
-  const pageHtml = runChrome([...chromeArgs, "--dump-dom", pageUrl]);
-  const title = pageHtml.match(/<title>([^<]*)<\/title>/);
-  if (title !== null && title[1].startsWith("ERROR")) {
-    return title[1];
-  }
-  return null;
+  const [width, height] = size.split(",").map(Number);
+  return { width, height };
 }
 
-function main() {
+// Takes one screenshot. Returns the script errors on that page: an empty list when there are none.
+// Each case gets a new page with its own storage, so nothing is left from the case before.
+async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
+  const pageUrl = testPageUrl + "?" + new URLSearchParams(testCase.values).toString();
+  const context = await browser.newContext({ viewport: getScreenSize(testCase) });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto(pageUrl);
+  // after-load.js sets screenshotReady when its work is done, for example after a drag.
+  // Then the fonts must be loaded, and 2 more screen frames drawn, so the picture is complete.
+  await page.waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 }).catch(() => {
+    errors.push("The page did not get ready in 5 seconds.");
+  });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await page.screenshot({ path: path.join(screenshotDir, testCase.name + ".png") });
+  await context.close();
+  return errors;
+}
+
+async function main() {
   const runName = process.argv[2];
   if (runName === undefined) {
     console.log("Give the run a name, for example: node tools/screenshots/take-screenshots.js before");
     process.exit(1);
   }
-  if (!fs.existsSync(CHROME_PATH)) {
-    console.log("Chrome not found at " + CHROME_PATH + ". Set CHROME_PATH.");
-    process.exit(1);
-  }
 
   const screenshotDir = path.join(OUT_DIR, runName);
-  const profileDir = path.join(OUT_DIR, "chrome-profile");
   const testPageFile = path.join(OUT_DIR, "test-page.html");
   deleteOldRuns(runName);
   fs.mkdirSync(screenshotDir, { recursive: true });
   makeTestPage(testPageFile);
 
+  const browser = await startChrome();
   let errorCount = 0;
   for (const testCase of getCases()) {
-    const error = takeScreenshot(pathToFileURL(testPageFile).href, testCase, screenshotDir, profileDir);
-    if (error === null) {
+    const errors = await takeScreenshot(browser, pathToFileURL(testPageFile).href, testCase, screenshotDir);
+    if (errors.length === 0) {
       console.log("ok     " + testCase.name);
     } else {
-      console.log("ERROR  " + testCase.name + ": " + error);
+      console.log("ERROR  " + testCase.name + ": " + errors.join(" | "));
       errorCount++;
     }
   }
+  await browser.close();
   console.log(`Screenshots in ${screenshotDir}. Script errors: ${errorCount}.`);
   if (errorCount > 0) {
     process.exit(1);

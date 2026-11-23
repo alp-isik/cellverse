@@ -2,19 +2,18 @@
 
 Checklist for the clock. `[x]` is done, `[ ]` is still to do. What the app does now is in the [README](README.md). The history with screenshots is in the [devlog](devlog/README.md). The rules for the look, the notes on the code and how to test are in [CLAUDE.md](CLAUDE.md).
 
-Last update: 2026-11-20.
+Last update: 2026-11-24.
 
 ## Now
 
-Last session: 2026-11-21. Stopped at the usage limit, with all work committed and merged into `main`.
+Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, and a steady screenshot tool on Playwright.
 
-- First: push. `main` and `claude-config` have commits that are not on GitHub yet. Run `/sync-github`, or say "push".
 - Next, in this order:
-  1. The sun and the moon meet the weather (phase 5): clouds and fog that dim the sun and the moon.
-  2. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
-  3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  4. A short GIF at the top of the README: a few seconds of the tour or a day passing.
-  5. Fix the flaky screenshot tool (small items).
+  1. Maybe move to Vite (see Decisions, 2026-11-24): `npm run dev`, and each file imports what it needs.
+  2. The sun and the moon meet the weather (phase 5): clouds and fog that dim the sun and the moon.
+  3. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
+  4. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
+  5. A short GIF at the top of the README: a few seconds of the tour or a day passing.
   6. Then the city search (phase 6), or the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
@@ -158,8 +157,10 @@ One web app works on all screens, so the shared base comes first.
 - [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
 - [x] The screenshot tool freezes the date too (2026-11-23): 2026-11-21, or `?date=` for a case. Before, the date was the real date, so the moon phase and the sun times of the join shots changed from day to day.
 - [ ] Speed: a frame of a join takes 7 to 9 ms, a season 2 to 4 ms (`tools/speed/time-frames.js`, 2026-11-23). Find out why.
-- [ ] The screenshot tool is flaky (maybe the first frame comes late, like it did for the drag test): some join shots (seen: `join-autumn-winter-day`, `join-autumn-winter-night`, `join-spring-summer-night`) can differ between 2 runs of the same code. Find out why. Until then, take a second `before` run when a join shot differs.
-- [ ] A short GIF at the top of the README (suggested 2026-11-21): a few seconds of the tour or a day passing. Employers look at a README for seconds, and motion shows the project best.
+- [x] The screenshot tool uses Playwright (`playwright-core`, Apache 2.0) since 2026-11-24. It takes 12 seconds, not 39.
+- [x] The screenshot tool is steady (2026-11-24): 3 runs in a row gave the same pixels in all 54 shots. 3 causes: the first frame could come before the camera moved, the graphics card drew the faded joins a bit differently each time, and the join trees took their random leaves at their first drawing.
+- [ ] Move the speed tool (`tools/speed/`) to Playwright too, so both tools work the same way.
+- [ ] A short GIF at the top of the README (suggested 2026-11-21): a few seconds of the tour or a day passing. Employers look at a README for seconds, and motion shows the project best. How: Playwright records a video of the page (`recordVideo`), and ffmpeg turns it into a GIF. ffmpeg is free (LGPL/GPL). It is not installed yet: install it with `winget install Gyan.FFmpeg` when this task starts.
 - [ ] Pixel art for the clock and its indicators (idea from Alp, 2026-11-21): a pixel font for the time, the date and the temperature, drawn on the same grid as the scene, so they match the weather icon. Maybe pixel frames and buttons for the demo panel and the edit bar too. Check the license of a ready-made pixel font, or draw the digits in code.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
@@ -173,6 +174,7 @@ One web app works on all screens, so the shared base comes first.
 - 2x detail, not 3x: at 3x the leaf dabs get too small and the trees look smooth, not painted. To try again, change `PIXELS_PER_STEP` and make the leaf dabs bigger.
 - If pixel art stops working for the look, the fallback is a painted style at screen size (no pixels).
 - 2026-11-18: the stack stays plain HTML, CSS and JavaScript with a canvas. A framework like React does not help with drawing on a canvas, and the page still opens as a file, with no build step. When the files got long, the fix was to split them by topic, not a new stack. If the weather merge adds many more files, think about Vite with ES modules (`import` and `export`), so the order of the script tags no longer matters. The cost: the page then needs `npm run dev` or a build.
+- 2026-11-24: Vite (MIT) is the likely next step: a dev server (`npm run dev`) and `import`/`export` between the files, in place of 40 script tags in a fixed order. No React: it does not help with drawing on a canvas. The cost: the page no longer opens as a file. A `.vscode` task can start the dev server.
 - 2026-11-18: cut-outs of paintings in the scene were tried. They clashed with the drawn pixel scene, so everything is drawn in code.
 
 ## Inspiration
