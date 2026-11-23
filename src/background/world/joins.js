@@ -6,6 +6,7 @@
 // Summer has open sea at the horizon. In a join with summer, the other season's mountains and far shore
 // are not faded. They end at a coast: the mountains sink into the sea, and the far shore ends.
 // The sun or moon shines on the water of the join too, but not on its land (drawJoinReflection).
+// Rain rings land on its water too (drawJoinRainRings). Both fade out toward the frozen winter lake.
 // Two trees stand in it: a tree of the left season on the left, and one of the right season on the right.
 
 // How wide a join is, in grid steps: half a screen.
@@ -259,8 +260,16 @@ function drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY) {
     return;
   }
 
-  // A clip keeps the drawing inside a shape: here the water, from the horizon down to the ground edge.
   ctx.save();
+  clipToJoinWater(getGroundTopY);
+  ctx.globalAlpha = strength;
+  drawReflection(sky, HORIZON_Y, HEIGHT, time, 0, JOIN_WIDTH);
+  ctx.restore();
+}
+
+// A clip keeps the drawing inside a shape: here the water of the join, from the horizon down to the
+// shared ground edge. Call ctx.save() before it and ctx.restore() after the drawing.
+function clipToJoinWater(getGroundTopY) {
   ctx.beginPath();
   ctx.moveTo(0, HORIZON_Y);
   ctx.lineTo(JOIN_WIDTH, HORIZON_Y);
@@ -269,8 +278,35 @@ function drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY) {
   }
   ctx.closePath();
   ctx.clip();
-  ctx.globalAlpha = strength;
-  drawReflection(sky, HORIZON_Y, HEIGHT, time, 0, JOIN_WIDTH);
+}
+
+// The rain rings of a join are drawn here first, so they can fade out toward the frozen winter lake.
+const joinRainLayer = makeLayer();
+
+// Rain rings on the water of the join, only above the shared ground edge. A side with ice
+// (hasReflection is false) has none, so the rings fade out toward it.
+function drawJoinRainRings(leftSeason, rightSeason, sky, time, getGroundTopY) {
+  if (getWeatherLook().rain === 0) {
+    return;
+  }
+  let leftOpacity = 0;
+  if (SCENES[leftSeason].hasReflection) {
+    leftOpacity = 1;
+  }
+  let rightOpacity = 0;
+  if (SCENES[rightSeason].hasReflection) {
+    rightOpacity = 1;
+  }
+  if (leftOpacity === 0 && rightOpacity === 0) {
+    return;
+  }
+
+  // The rings spread over the water down to the shore, like on summer's sea (see summer.js).
+  drawOnLayer(joinRainLayer, () => drawRainRings(HORIZON_Y, SHORE_Y, time, sky));
+  fadeJoinSide(joinRainLayer, leftOpacity, rightOpacity);
+  ctx.save();
+  clipToJoinWater(getGroundTopY);
+  drawLayerStrip(joinRainLayer, 0, JOIN_WIDTH);
   ctx.restore();
 }
 
@@ -308,6 +344,7 @@ function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time, leftWo
   ctx.globalCompositeOperation = "source-over";
 
   drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY);
+  drawJoinRainRings(leftSeason, rightSeason, sky, time, getGroundTopY);
   // The join starts where the left season ends in the world.
   drawBoatOnPiece(leftWorldX + WIDTH, time, sky);
 
