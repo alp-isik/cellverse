@@ -2,6 +2,14 @@
 
 // The tier heights a small far pine can have, in grid steps.
 const FAR_PINE_TIER_HEIGHTS = [2.5, 3, 3.5];
+// A far pine is this much of its height wide on each side: from the narrowest to the widest.
+const FAR_PINE_NARROWEST = 0.28;
+const FAR_PINE_WIDEST = 0.36;
+// The share of the tiers that get snow on their left edge. Snow on every tier makes even white
+// slashes across the forest.
+const FAR_PINE_LEFT_SNOW_SHARE = 0.55;
+// A smaller far pine has no snow clumps or ticks. On a small tree they only add noise.
+const FAR_PINE_DETAIL_MIN_HEIGHT = 14;
 
 // A small far pine, in the same style as the big pines: a narrow cone of short tiers. Each tier
 // is wider at its bottom, so the edge is ragged like branch tips. The light comes from the left:
@@ -21,7 +29,7 @@ function drawPineTree(centerX, baseY, height, colors) {
     // The tiers start at a different row in each tree, so the tiers of two trees with the same
     // height and tier height do not line up side by side. It is a whole number of fine pixels.
     tierOffset: toFinePixel(pseudoRandom(seed, centerX + 3) * tierHeight),
-    maxHalfWidth: height * (0.34 + pseudoRandom(seed, centerX) * 0.12),
+    maxHalfWidth: height * (FAR_PINE_NARROWEST + pseudoRandom(seed, centerX) * (FAR_PINE_WIDEST - FAR_PINE_NARROWEST)),
   };
 
   for (let row = 0; row < height; row += FINE_PIXEL) {
@@ -50,7 +58,7 @@ function drawPineTree(centerX, baseY, height, colors) {
       }
     }
 
-    if (colors.snowLit) {
+    if (colors.snowLit && pseudoRandom(tier + seed, centerX + 7) < FAR_PINE_LEFT_SNOW_SHARE) {
       // Each tier's snow has its own length: some tiers get a long line, some a short lump.
       // Then the snow lines of trees next to each other do not make a grid of slashes.
       const tierSnowShare = 0.25 + pseudoRandom(centerX + tier, seed) * 0.65;
@@ -59,6 +67,7 @@ function drawPineTree(centerX, baseY, height, colors) {
   }
 
   if (colors.snowShaded) {
+    const hasSnowDetails = height >= FAR_PINE_DETAIL_MIN_HEIGHT;
     for (let tier = 0; getFarPineTierTopRow(tree, tier + 1) <= height; tier++) {
       // pseudoRandom leaves a few tiers without the belt, so the trees do not look stamped.
       if (pseudoRandom(tier, centerX + seed) < 0.8) {
@@ -66,13 +75,13 @@ function drawPineTree(centerX, baseY, height, colors) {
       }
       // More than half the tiers also get a small clump of snow inside the tree,
       // in one of the Tetris-like shapes.
-      if (pseudoRandom(centerX + seed, tier) < 0.6) {
+      if (hasSnowDetails && pseudoRandom(centerX + seed, tier) < 0.6) {
         const place = pseudoRandom(tier + seed, centerX) * 2 - 1;
         const shape = FAR_PINE_SNOW_SHAPES[Math.floor(pseudoRandom(seed - tier, centerX) * FAR_PINE_SNOW_SHAPES.length)];
         drawFarPineSnowSprinkle(tree, tier, place, shape, colors);
       }
       // Most tiers get a small "`" on the right side.
-      if (pseudoRandom(tier + centerX, seed) < 0.8) {
+      if (hasSnowDetails && pseudoRandom(tier + centerX, seed) < 0.8) {
         drawFarPineSnowTick(tree, tier, colors);
       }
     }
@@ -213,7 +222,7 @@ function getPineMaxBranchLength(pine) {
 }
 
 // The dark core behind the branches is a cone this wide, as a share of the longest branch.
-const PINE_CORE_SHARE = 0.75;
+const PINE_CORE_SHARE = 0.5;
 
 // Plans the tiers of a pine, from the lowest to the highest. Each tier has its height, its branch
 // length, and the area it fills, so it can be cached on its own small canvas.
@@ -422,8 +431,8 @@ function drawPineSpray(trunkX, trunkY, direction, tier, colors) {
 
 // Picks the part of a stroke that gets a light top: { start, end }, as shares of its length,
 // or null when the stroke has no light. The light comes from the left, so on the left most strokes
-// get light, on the right fewer. The part near the trunk stays dark, so the middle of the tree
-// is in shadow, and the light makes patches, not long lines. chance is a share of the usual chance.
+// get light, on the right fewer. The light is on the outer part of the stroke, toward the tip.
+// The part near the trunk stays dark, so the middle of the tree is in shadow. chance is a share of the usual chance.
 function getPineStrokeLight(seed, stroke, direction, chance) {
   let litChance = 0.95 * chance;
   if (direction > 0) {
@@ -432,8 +441,8 @@ function getPineStrokeLight(seed, stroke, direction, chance) {
   if (pseudoRandom(seed, stroke + 10) >= litChance) {
     return null;
   }
-  const start = 0.12 + pseudoRandom(seed, stroke + 20) * 0.2;
-  return { start, end: start + 0.35 + pseudoRandom(seed, stroke + 30) * 0.3 };
+  const start = 0.45 + pseudoRandom(seed, stroke + 20) * 0.15;
+  return { start, end: 0.85 + pseudoRandom(seed, stroke + 30) * 0.1 };
 }
 
 // One stroke of needles: a band that is thick near its start and thins out to a point.
@@ -452,8 +461,11 @@ function drawPineStroke(startX, startY, direction, length, slope, thickness, lig
 
     ctx.fillStyle = colors.leavesShadow;
     ctx.fillRect(x, top, FINE_PIXEL, height + FINE_PIXEL);
-    // The tip is in shadow, so the outline of the tree is dark, with points that stick out.
+    // The tip catches the light like the tips of the pine in Alp's picture: the middle green, with
+    // a dark underside, so the points of the outline still stand out.
     if (place > 0.8) {
+      ctx.fillStyle = colors.leaves;
+      ctx.fillRect(x, top, FINE_PIXEL, height);
       continue;
     }
     ctx.fillStyle = colors.leavesDark;
@@ -464,7 +476,7 @@ function drawPineStroke(startX, startY, direction, length, slope, thickness, lig
       continue;
     }
     ctx.fillStyle = colors.leaves;
-    ctx.fillRect(x, top, FINE_PIXEL, toFinePixel(Math.max(FINE_PIXEL, height * 0.65)));
+    ctx.fillRect(x, top, FINE_PIXEL, toFinePixel(Math.max(FINE_PIXEL, height * 0.8)));
     if (light !== null && place >= light.start && place <= light.end) {
       ctx.fillStyle = colors.leavesLight;
       ctx.fillRect(x, top, FINE_PIXEL, toFinePixel(Math.max(FINE_PIXEL, height * 0.75)));
@@ -472,28 +484,29 @@ function drawPineStroke(startX, startY, direction, length, slope, thickness, lig
   }
 }
 
-// Snow lies in lumps on top of a stroke, not along all of it. A lump is highest in its middle.
-// The lumps stay off the dark tip, so the outline of the tree stays dark against the snow field.
+// Snow lies in a few lumps on the outer part of a stroke, not along all of it. A lump is highest in
+// its middle. Lumps on every stroke would make white stripes across the tree.
 // The light comes from the left, so the snow is white on the left and light blue on the right.
-// Both are different from the snow on the ground, and a blue shadow line under each lump keeps it
-// apart from the green. pseudoRandom picks the same lumps in every frame.
+// Both are different from the snow on the ground. A shadow line under each lump, between blue and
+// the dark green, keeps it apart from the green. pseudoRandom picks the same lumps in every frame.
 function drawPineStrokeSnow(startX, startY, direction, length, slope, colors) {
   let snowColor = colors.snowLit;
   if (direction > 0) {
     snowColor = colors.snowShaded;
   }
-  for (let step = length * 0.15; step <= length * 0.7; step += FINE_PIXEL) {
+  const shadowColor = mixColors(colors.snowShadow, colors.leavesDark, 0.5);
+  for (let step = length * 0.4; step <= length * 0.85; step += FINE_PIXEL) {
     const lump = Math.floor(step / SNOW_LUMP_LENGTH);
-    if (pseudoRandom(lump, startY + direction) < 0.35) {
+    if (pseudoRandom(lump, startY + direction) < 0.55) {
       continue;
     }
     const placeInLump = step / SNOW_LUMP_LENGTH - lump;
-    const lumpHeight = toFinePixel(FINE_PIXEL + Math.sin(Math.PI * placeInLump));
+    const lumpHeight = toFinePixel(1 + 0.5 * Math.sin(Math.PI * placeInLump));
     const x = toFinePixel(startX + direction * step);
     const top = getPineStrokeTop(startY, slope, length, step / length);
     ctx.fillStyle = snowColor;
     ctx.fillRect(x, top + FINE_PIXEL - lumpHeight, FINE_PIXEL, lumpHeight);
-    ctx.fillStyle = colors.snowShadow;
+    ctx.fillStyle = shadowColor;
     ctx.fillRect(x, top + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
   }
 }

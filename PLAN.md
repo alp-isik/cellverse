@@ -147,7 +147,13 @@ One web app works on all screens, so the shared base comes first.
 - [x] Winter pines in a pixel-art style: narrow cone, sloped strokes with light patches and dark tips, a spire, bark lines, and snow in its own colors.
 - [x] Far pines in the same style as the big ones.
 - [ ] Pines: get closer to the reference picture. It has more light teal, and its strokes are less regular. Compare side by side (`devlog/images/09-pines-compare.png`).
-- [ ] Pines: pick the teal of the picture or the 3 greens (`useTeal` in `getWinterPineColors`). Then remove the other one.
+- [x] Pines: the 3 greens, with the teal of the picture as one of them (2026-11-23, from a review of the winter trees). The teal test is gone.
+- [x] Far pines: smaller (7 to 16 steps), slimmer, a bit further apart, snow on about half the tiers, and a slimmer, softer shore band.
+- [x] Front pines: light branch tips, a smaller dark core, fewer and bigger snow lumps, and pines further back a little paler.
+- Next from the review of the winter trees (2026-11-23):
+  - [ ] Vary the space between the tiers (3 to 5 steps) and the branch lengths, so a pine does not look like stacked plates (`getPineTiers`).
+  - [ ] Trunks in browns near the cabin logs, not the pinkish brown now, and a blue snow shadow at the foot of each pine.
+  - [ ] Wider pines (branches 0.38 to 0.40 of the height, now 0.32) and 3 different heights for the big pines on the right. This changes Alp's layout, so ask him first.
 - [x] A better autumn bench (2026-11-21): 2 wooden slats with a light top edge, the seat's edge, dark iron ends with armrests and feet, and a few fallen leaves.
 - [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
 - [x] The screenshot tool freezes the date too (2026-11-23): 2026-11-21, or `?date=` for a case. Before, the date was the real date, so the moon phase and the sun times of the join shots changed from day to day.

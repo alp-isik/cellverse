@@ -22,6 +22,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 16  | 2026-11-21 | [Real weather, part 2](#16-real-weather-part-2)                       |
 | 17  | 2026-11-23 | [The old weather app, archived](#17-the-old-weather-app-archived)     |
 | 18  | 2026-11-23 | [Moon phase and lightning](#18-moon-phase-and-lightning)              |
+| 19  | 2026-11-23 | [Winter pines, reviewed](#19-winter-pines-reviewed)                   |
 
 ## 1. First clock
 
@@ -304,6 +305,18 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Fixed: the lightning bolt came from the top of the screen, above the clouds, and stopped in the air. Now it comes down from a storm cloud and strikes the far land at the horizon, behind the mountains.
 - Added: rain rings in the water of the joins. Before, they stopped at the edge of each season. They fade out toward the frozen winter lake.
 - Learned: the screenshots used today's real date, so anything that follows the date changed from day to day.
+
+## 19. Winter pines, reviewed
+
+2026-11-23
+
+![Winter by day: before (top) and after (bottom)](images/17-winter-pines.png)
+
+- Tried: a review of the winter trees by a second AI agent. It found that all pines used one teal, so the wish of 3 greens was broken.
+- Changed: the pines use 3 greens again: the teal of the picture, a green and a blue-green. A pine further back is a little paler, so a group does not merge into one.
+- Changed: the far pines are smaller, slimmer and a bit further apart, with less snow, so the forest reads as trees and the mountains show. The dark band under them is slimmer and softer.
+- Changed: the front pines have light branch tips, a smaller dark core, and fewer, bigger snow lumps.
+- Learned: the models are made while winter.js loads, so a constant they use must stand above the models list, or the page breaks.
 
 ## Next
 
