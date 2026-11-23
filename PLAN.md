@@ -9,11 +9,10 @@ Last update: 2026-11-24.
 Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, a steady screenshot tool on Playwright, and the move to ES modules and Vite (`npm start`).
 
 - Next, in this order:
-  1. The sun and the moon meet the weather (phase 5): clouds and fog that dim the sun and the moon.
-  2. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
-  3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  4. A short GIF at the top of the README: a few seconds of the tour or a day passing.
-  5. Then the city search (phase 6), or the Add list in the edit bar (phase 4).
+  1. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
+  2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
+  3. A short GIF at the top of the README: a few seconds of the tour or a day passing.
+  4. Then the city search (phase 6), or the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -93,7 +92,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [x] `weather-icons.js`: a pixel icon next to the temperature: sun or moon, cloud, fog, rain, snow or storm.
 - [x] The real moon phase (idea from Alp, 2026-11-21, done 2026-11-23, `sky/moon.js`): new moon, crescent, half, gibbous and full, worked out from the date. The moon's shape follows it, and a fuller moon makes a brighter clear night and a stronger reflection on the water. A new moon shows no moon and no reflection.
 - [ ] The moon in the weather icon follows the moon phase too.
-- [ ] The sun and the moon meet the weather (idea from Alp, 2026-11-21): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
+- [x] The sun and the moon meet the weather (idea from Alp, 2026-11-21, done 2026-11-24): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
 - [ ] A cloud that drifts in front of the sun or the moon dims it while it passes: less glow and a weaker reflection.
 - [ ] Cloud shadows drift over the ground.
 - [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
