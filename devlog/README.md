@@ -302,6 +302,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Changed: the screenshot tool freezes the date too (2026-11-21), and `?date=` picks another one. 6 new screenshots show the moon phases.
 - Fixed: my first try made the reflection in the joins too strong. The join fades its reflection, and my code replaced that fade. Now the 2 fades are multiplied.
 - Fixed: the lightning bolt came from the top of the screen, above the clouds, and stopped in the air. Now it comes down from a storm cloud and strikes the far land at the horizon, behind the mountains.
+- Added: rain rings in the water of the joins. Before, they stopped at the edge of each season. They fade out toward the frozen winter lake.
 - Learned: the screenshots used today's real date, so anything that follows the date changed from day to day.
 
 ## Next

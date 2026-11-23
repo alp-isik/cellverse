@@ -82,6 +82,9 @@ function getCases() {
   // Fog, and a lightning strike (it strikes when the animation clock is a multiple of 7 seconds).
   cases.push({ name: "weather-fog", values: { season: "autumn", hour: 12, weather: "fog" } });
   cases.push({ name: "weather-lightning", values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 } });
+  // Rain rings in the joins: on open water on both sides, and fading out toward the winter ice.
+  cases.push({ name: "join-summer-autumn-rain", values: { tour: "paused", cam: 0.5, hour: 12, weather: "rain" } });
+  cases.push({ name: "join-autumn-winter-rain", values: { tour: "paused", cam: 1.5, hour: 12, weather: "rain" } });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
   const moonDates = {
     new: "2026-11-09",

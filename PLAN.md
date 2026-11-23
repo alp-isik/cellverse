@@ -104,7 +104,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] The weather-app repo is archived on GitHub (2026-11-23). Its live demo still works, and the devlog shows how it looked. Its city search is the start of phase 6.
 - Weather that makes sense (Alp, 2026-11-23): each effect must come from where it comes from in real life.
   - [x] Lightning comes down from a storm cloud and strikes the far land at the horizon, behind the mountains. The flash stays in front of everything.
-  - [ ] Rain rings in the water of the joins too. Now they stop at the edge of the join.
+  - [x] Rain rings in the water of the joins too. They fade out toward the frozen winter lake, like the reflection.
   - [ ] Birds stay away in rain, snow and storms.
   - [ ] The boat stays at its dock in a storm or a strong wind.
   - [ ] The chimney smoke follows the wind: flatter and faster in a strong wind.
@@ -115,6 +115,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 - [ ] Click the weather widget to open a search box.
 - [ ] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. Open-Meteo gives the time zone (`timezone=auto`).
+- [ ] Show the name of the place the clock shows, for example "Oslo" next to the temperature (Alp, 2026-11-23). The browser gives only coordinates, so the name needs a reverse geocoding service (coordinates to a place name). Check a free one and its license and terms.
 - [ ] A button goes back to the visitor's own location.
 - [ ] South of the equator, the moon is lit on the other side: a growing moon on the left (see `sky/moon.js`).
 
