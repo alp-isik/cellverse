@@ -2,7 +2,8 @@
 // lists the cities that match, with their region and country. A click on one (or Enter for the first)
 // shows that city: its sun, weather, season and local time. "Back to my place" goes back.
 // The cities come from the free Open-Meteo geocoding API (no key).
-// The city goes into the address (?city=Sydney), so a link opens the clock on that city.
+// A link with ?city=Sydney opens the clock on that city. A search does not go into the address, so a
+// reload goes back to the visitor's own place.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
@@ -73,7 +74,6 @@ function showCity(city) {
   place.isSearchedCity = true;
   setShownTimeZone(city.timezone);
   showSkylineForCity(city);
-  setTestValue("city", city.name);
   homeButton.hidden = false;
   refreshWeather();
 }
@@ -97,9 +97,11 @@ function showHome() {
   refreshWeather();
 }
 
-// Shows the picked city and closes the search.
+// Shows the picked city and closes the search. A ?city= from a link leaves the address, so a reload
+// goes back to the own place, not to the city of the link.
 function pickCity(city) {
   showCity(city);
+  setTestValue("city", null);
   closeSearch();
 }
 
