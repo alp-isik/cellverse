@@ -6,7 +6,7 @@ A live digital clock over an animated pixel-art scene that follows the season an
 
 ## Features
 
-- Shows the current time as `HH:MM:SS`
+- Shows the current time as `HH:MM:SS`, in a bold pixel font drawn in code, like the temperature
 - A different scene for each season:
   - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, a butterfly and falling petals
   - **Summer**: a beach with 2 palms and coconuts, waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages. Fireflies blink over the beach at night
