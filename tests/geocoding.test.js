@@ -1,0 +1,90 @@
+// The place names, and the one skyline rule for every place.
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { findCities, findPlaceName, getCityChoiceLabel, getCityLabel, getCoordinatesLabel } from "../src/core/geocoding.js";
+import { isBigCity } from "../src/background/drawing/skyline.js";
+
+// A fetch that answers with this JSON.
+function fetchAnswering(answer) {
+  return vi.fn(async () => ({ ok: true, json: async () => answer }));
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("getCityLabel", () => {
+  it("shows the city and its country", () => {
+    expect(getCityLabel({ name: "Sydney", country: "Australia" })).toBe("Sydney, Australia");
+  });
+
+  it("shows only the city when the country is not known", () => {
+    expect(getCityLabel({ name: "Sydney" })).toBe("Sydney");
+  });
+});
+
+describe("getCityChoiceLabel", () => {
+  it("shows the region, so cities with the same name differ", () => {
+    expect(getCityChoiceLabel({ name: "Paris", admin1: "Texas", country: "United States" })).toBe("Paris, Texas, United States");
+  });
+
+  it("leaves out a region with the same name as the city", () => {
+    expect(getCityChoiceLabel({ name: "Oslo", admin1: "Oslo", country: "Norway" })).toBe("Oslo, Norway");
+  });
+});
+
+describe("findCities", () => {
+  it("gives an empty list when no city has the name", async () => {
+    vi.stubGlobal("fetch", fetchAnswering({ generationtime_ms: 0.1 }));
+    expect(await findCities("Xyzzy", 5)).toEqual([]);
+  });
+});
+
+describe("getCoordinatesLabel", () => {
+  it("shows north and east for Oslo", () => {
+    expect(getCoordinatesLabel(59.912, 10.746)).toBe("59.91° N, 10.75° E");
+  });
+
+  it("shows south and west for a place like Rio de Janeiro", () => {
+    expect(getCoordinatesLabel(-22.9, -43.2)).toBe("22.90° S, 43.20° W");
+  });
+});
+
+describe("findPlaceName", () => {
+  it("gives the city and its country", async () => {
+    vi.stubGlobal("fetch", fetchAnswering({ city: "Oslo", locality: "Sentrum", countryName: "Norway", countryCode: "NO" }));
+    expect(await findPlaceName(59.91, 10.75)).toEqual({ name: "Oslo", countryName: "Norway", countryCode: "NO" });
+  });
+
+  it("gives the locality out of town", async () => {
+    vi.stubGlobal("fetch", fetchAnswering({ city: "", locality: "Finse", countryName: "Norway", countryCode: "NO" }));
+    expect((await findPlaceName(60.6, 7.5)).name).toBe("Finse");
+  });
+
+  it("gives null for a place with no name", async () => {
+    vi.stubGlobal("fetch", fetchAnswering({ city: "", locality: "", countryName: "", countryCode: "" }));
+    expect(await findPlaceName(0, -30)).toBe(null);
+  });
+
+  it("sends the coordinates rounded to about 1 km", async () => {
+    const fakeFetch = fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" });
+    vi.stubGlobal("fetch", fakeFetch);
+    await findPlaceName(59.912345, 10.746789);
+    const address = fakeFetch.mock.calls[0][0];
+    expect(address).toContain("latitude=59.91");
+    expect(address).toContain("longitude=10.75");
+  });
+});
+
+describe("isBigCity", () => {
+  it("is true for a city with 100 000 people or more", () => {
+    expect(isBigCity({ name: "Oslo", population: 1082575 })).toBe(true);
+    expect(isBigCity({ name: "Town", population: 100000 })).toBe(true);
+  });
+
+  it("is false for a small place, a place with no population and an unknown place", () => {
+    expect(isBigCity({ name: "Finse", population: 200 })).toBe(false);
+    expect(isBigCity({ name: "Finse" })).toBe(false);
+    expect(isBigCity(null)).toBe(false);
+  });
+});
