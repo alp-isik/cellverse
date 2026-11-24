@@ -89,6 +89,7 @@ src/
     demo.js           the demo panel that shows with ?demo
     edit.js           the edit mode: drag, copy and remove the parts of a scene
     rotate-hint.js    the hint to rotate a screen held upright
+    city-search.js    the city search that opens with a click on the weather
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
@@ -100,8 +101,8 @@ src/
     world/            layout.js (where the seasons and joins stand), season.js (the table of
                       the 4 seasons), joins.js (the strips between two seasons), camera.js
                       (the slide and the tour) and boat.js (the sailboat)
-    weather/          the real weather (weather.js), the wind, rain, snow, fog and thunder,
-                      and the weather icons
+    weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
+                      cloud shadows, and the weather icons
     main.js           draws the scene 12 times per second, 60 while the camera moves
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
 tools/speed/          times how long one frame takes to draw, in each season
