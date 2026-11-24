@@ -351,16 +351,22 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 
 ![A search for Sydney: its local time, spring, and rain](images/18-city-search-sydney.png)
 ![Northern lights over the winter cottage](images/18-northern-lights.png)
+![The skyline of a big city on a winter night](images/18-skyline-night.png)
+![Sydney: the skyline with the Opera House](images/18-landmark-sydney.png)
 ![Ducks on the autumn lake](images/18-ducks.png)
 ![A partly cloudy day: a dimmer sun, cloud shadows, and the weather in words](images/18-partly-cloudy.png)
 
-- Added: a city search, like in my old weather app. Click the weather under the clock and type a city. The clock shows its local time, season, sun and weather. "My place" goes back.
+- Added: a city search, like in my old weather app. Click the weather under the clock and type a city. The clock shows its local time, season, sun and weather. "My place" goes back. `?city=Tokyo` in the address opens a city, so a link can show it.
+- Added: a big city (over 100 000 people) gets a skyline along the far shore, with windows and street lights that glow at night. Paris, Sydney, Oslo, Istanbul, London, New York, Tokyo and Rome also get their landmark, drawn in my own style.
 - Added: the place, the weather in words and the wind under the clock, like "Sydney, Australia: Rain, wind 19 km/h".
 - Added: clouds dim the sun and the moon, a passing cloud weakens their reflection, fog makes them a pale disc, and clouds throw shadows on the ground.
-- Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke and the palm follow the wind.
+- Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke, the palm and the leafy trees follow the wind.
 - Added: the moon in the weather icon follows the moon phase. South of the equator, the moon is lit on the other side.
+- Added: in a long snowfall, the snow settles and the ground turns white, in any season.
 - Added: northern lights on clear winter nights, ducks on the autumn lake, fireflies on summer nights, and a grazing deer in the winter snow.
+- Added: little people walk across the front of each season: a family, a couple and a child. They wear coats in winter and stay home in the rain.
 - Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.
+- Changed: the joins are less bare: the grass, flowers, fallen leaves and sand dots of each season go on into them and fade out.
 - Changed: the winter pines have less even tiers, brown trunks, and a blue shadow on the snow at their foot.
 - Fixed: the screenshot test sometimes took the picture before the clock text showed the new time after a key press.
 - Learned: a join frame is slower because it copies more layers. The tools run Chrome without the graphics card, so the copies run on the processor. Copying only the visible part gave no gain.

@@ -6,12 +6,13 @@ Last update: 2026-11-24.
 
 ## Now
 
-Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, a steady screenshot tool on Playwright, and the move to ES modules and Vite (`npm start`).
+Last session: 2026-11-24: the move to ES modules and Vite, then a city search with local time, skylines and landmarks, all weather items of phase 5, little animals, northern lights, the README GIF, and an installable app.
 
+- Waiting for Alp: the branch `pixel-clock` draws the clock in bold pixel digits. Look at it with `git switch pixel-clock` and `npm start`, then merge it or delete it.
+- Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order:
-  1. The last weather item (phase 5): wind for the leafy trees.
-  2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  3. Then city versions of the scenes (phase 7), or the Add list in the edit bar (phase 4).
+  1. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
+  2. Then the Add list in the edit bar (phase 4), or more landmarks (phase 8).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -37,7 +38,7 @@ The four seasons are one world, in this order: summer, autumn, winter, spring, a
 - [x] The sun's and moon's reflection shows only on water, also in the joins. Ice has none.
 - [x] A slim far shore (`drawShoreForest`, `drawFarPines`). Sand only next to summer (`drawBeachNearSea`).
 - [x] All 4 seasons have their shore at y 140. A season stays on the screen until its edge trees are gone.
-- [ ] Details in the joins. The land in a join looks bare. Bring in the details of each side, faded toward that side: grass, flowers and tufts toward spring, fallen leaves toward autumn, snow drifts toward winter, sand dots toward summer.
+- [x] Details in the joins (2026-11-24, `getPointsInStrip` in `drawing/landscape.js`): the grass and flowers of spring, the grass and fallen leaves of autumn, the snow drifts of winter and the sand dots of summer go on into each join, below the ground edge, and fade out with their side.
 - [ ] The color bands in the ground (like the darker rows of the meadow) fade into each other, so two sets of faint rows show. Match them if they look wrong.
 - [ ] If a join does not look right, replace it with a hand-made one: a rocky cape with a lighthouse (summer to autumn), the lake freezing (autumn to winter), snow melting into the meadow (winter to spring), the lake opening into the sea (spring to summer).
 - [ ] Maybe parallax: the far mountains move slower than the ground.
@@ -71,7 +72,8 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
 - [x] Mountain snow catches the moonlight: the tint darkens the snow colors only 70% as much (`MOONLIT_COLOR_NAMES` in `colors.js`), so the shaded snow at night is not as dark as the rock.
 - [ ] A paint tool: draw on the scene one grid step at a time, so the drawing is pixel art too.
-- [ ] People: a few models that walk in the scene. Start with 3 kids and 3 adults. Later, people that fit the searched city (phase 6), for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
+- [x] People walk across the front of each season (2026-11-24, `seasons/people.js`): 3 adults and 3 kids in 3 groups, with 2 pictures each for the steps. Coats in winter, and they stay home in the rain. They are not models yet, so they cannot be dragged.
+- [ ] More people: models in the edit mode, more looks, and people that fit the searched city. Later, people that fit the searched city (phase 6), for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
 
 ### Phase 5: real weather (merge `portfolio/weather-app`)
 
@@ -97,7 +99,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
 - [x] The temperature shows under the clock, once the weather is known.
 - [x] Wind for the palm (2026-11-24): its fronds flap wider in a strong wind. The wind strength, in quarter steps, is part of the cache name of the crown.
-- [ ] Wind for the leafy trees. They are drawn once in the cached land, so they would need to sway like the pines: their crowns on their own small canvases.
+- [x] Wind for the leafy trees (2026-11-24, `drawSwayingStrokeTree` in `drawing/trees.js`). In calm or light wind they stay in the cached land. In a strong wind, the cached land leaves them out, and each tree is drawn from its own cached picture in strips that bend more toward the top. A frame of autumn in a storm takes 3.5 ms, 2.1 ms when calm.
 - [x] The weather-app repo is archived on GitHub (2026-11-23). Its live demo still works, and the devlog shows how it looked. Its city search is the start of phase 6.
 - Weather that makes sense (Alp, 2026-11-23): each effect must come from where it comes from in real life.
   - [x] Lightning comes down from a storm cloud and strikes the far land at the horizon, behind the mountains. The flash stays in front of everything.
@@ -105,7 +107,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [x] Birds stay away in rain, snow and storms.
   - [x] The boat stays at the lighthouse dock in a storm or in wind of 40 km/h or more.
   - [x] The chimney smoke follows the wind: further and flatter in a strong wind.
-  - [ ] Snow settles: a long snowfall leaves a thin white layer on the ground, in any season.
+  - [x] Snow settles (2026-11-24, `addSettledSnow` in `weather/snow.js`): in a long snowfall, the ground colors of spring, summer and autumn turn toward white, up to 70% after 30 minutes. The trees keep their colors.
 - [x] The widget under the clock shows the weather in words and the wind, like the old weather app: "Rain, wind 20 km/h" (2026-11-24).
 
 ### Phase 6: city search
@@ -114,28 +116,32 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. The geocoding answer gives the time zone, like "Australia/Sydney", and the browser works out its offset, also in summer time (`setShownTimeZone` in `core/time.js`).
 - [x] Show the name of the place the clock shows (Alp, 2026-11-23): "Oslo" by default, and the city from the search, like "Sydney, Australia: Rain, wind 19 km/h".
 - [ ] The name of the visitor's own place. The browser gives only coordinates, so it needs a reverse geocoding service (coordinates to a place name). Check a free one and its license and terms.
-- [ ] Maybe remember the searched city after a reload. Now a reload goes back to the visitor's own place.
+- [x] `?city=Tokyo` in the address opens a city (2026-11-24). A searched city goes into the address, so a reload keeps it, and a link can be shared. "My place" takes it out.
 - [x] A "My place" button goes back to the visitor's own place and time zone.
 - [x] South of the equator, the moon is lit on the other side: a growing moon on the left (`isMoonLitOnRight` in `sky/moon.js`), in the sky and in the icon.
 
 ### Phase 7: city versions of the scenes
 
-- [ ] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season: buildings and a skyline in place of the far forest, street lights at night. Smaller places keep the nature look.
+- [x] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season (2026-11-24, `drawing/skyline.js`): buildings along the far shore, in front of the far forest, with windows that glow at night. Summer keeps its open sea. Smaller places keep the nature look.
+- [x] Street lights along the far shore of a big city at night (2026-11-24).
 
 ### Phase 8: landmarks for famous places
 
-- [ ] A small drawing for each city on a short list, for example the Opera House in Sydney, the Eiffel Tower in Paris, the Opera House in Oslo and the mosques of Istanbul. Start with 2 or 3 cities. All drawn in code, in our own style.
+- [x] A small drawing for each city on a short list (2026-11-24, `LANDMARKS` in `drawing/skyline.js`): the Eiffel Tower in Paris, the Opera House in Sydney, the Opera House in Oslo and a mosque in Istanbul. All drawn in code, in our own style. They stand right of the lake, with no other building on their spot.
+- [x] 4 more landmarks (2026-11-24): Big Ben in London, the Empire State Building in New York, Tokyo Tower and the Colosseum in Rome.
+- [ ] More landmarks, and more detail in the 8 there are.
 
 ### Phase 9: run on every screen
 
 One web app works on all screens, so the shared base comes first.
 
 - Shared base:
-  - [ ] Put it online on GitHub Pages, so each device can open it by a web address.
+  - [ ] Put it online on GitHub Pages, so each device can open it by a web address. The workflow is ready (2026-11-24, `.github/workflows/deploy-pages.yml`): it builds the page and publishes it, when started by hand. First the repo must be public (or on a paid plan), and Settings > Pages must use "GitHub Actions". Alp decides.
   - [x] A web app manifest (a small file with the app's name, icon and full-screen mode) and the Apple meta tags, so a browser can install the clock as an app (2026-11-24, `public/manifest.webmanifest`). The icons are a square of the winter night, made by `tools/icons/make-icons.js`.
   - [x] Fit any screen shape (2026-11-21): wide screens show the whole scene as before. A screen held upright shows the middle (clock, lake and moon), with a small "Rotate for the full view" hint that can be closed. The clock, the demo panel and the edit bar fit on a phone and a tablet. Screenshot cases for an upright phone, an upright tablet and a phone on its side.
   - [x] Keep the screen on with the Screen Wake Lock API (2026-11-24, `ui/wake-lock.js`), only when the clock runs as an installed app, so a normal tab does not stop the computer from sleeping.
-  - [ ] Check the speed and the battery use on slow devices (see the summer speed item below).
+  - [x] Check the speed on slow devices (2026-11-24): `npm run speed -- --slow` runs the processor 4 times slower. A still season takes 10 to 21 ms per frame, fine at 12 frames per second (83 ms each). A join takes 30 to 53 ms, too slow for 60 frames per second in a slide, so on a slow device a slide draws 30 frames per second (`SLOW_DRAWING_MS` in `main.js`).
+  - [ ] Check the battery use on a real phone or tablet.
 - [ ] iPad: "Add to Home Screen" in Safari opens it full screen. iPadOS cannot use a web page as the wallpaper or as a widget.
 - [ ] PC: install it as an app from Chrome or Edge, in a small window with no browser bars. Keep it on top with PowerToys "Always On Top", or use it as the wallpaper with Lively Wallpaper (a free Windows app that shows a web page as the wallpaper).
 - [ ] A small screen-only device: a Raspberry Pi with a small screen, or an old phone, that opens the clock full screen when it starts (kiosk mode).

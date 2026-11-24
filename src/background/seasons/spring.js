@@ -12,7 +12,7 @@ import {
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
 import { drawPixelPicture } from "../drawing/shapes.js";
-import { drawModels, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -20,10 +20,12 @@ import {
   drawMountains,
   drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
+  getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
+import { drawSkyline } from "../drawing/skyline.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SPRING_COLORS = {
@@ -135,6 +137,10 @@ function makeSpringTuftModel(name, x, y) {
 export function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
   drawMeadow(colors, fromX, toX, getGroundTopY);
+  // The grass and the flowers go on into the join, and fade out with this side of it.
+  const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
+  const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
+  drawMeadowDetails(colors, stripBlades, stripFlowers);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
@@ -143,13 +149,15 @@ export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawSpringForest(colors, fromX, toX);
+  drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
-function drawMeadowDetails(colors) {
-  drawGrassBlades(grassBlades, colors.grassTuft);
+// The grass blades and the flowers of the meadow. A join gives its own points (see drawSpringBase).
+function drawMeadowDetails(colors, blades = grassBlades, flowerPoints = flowers) {
+  drawGrassBlades(blades, colors.grassTuft);
 
   // Each flower is a colored dot on a green stem.
-  flowers.forEach((flower, i) => {
+  flowerPoints.forEach((flower, i) => {
     ctx.fillStyle = colors.grass;
     ctx.fillRect(flower.x, flower.y + 1, 1, 1);
     ctx.fillStyle = colors.flowers[i % colors.flowers.length];
@@ -175,6 +183,8 @@ function drawSpringLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
   drawModels(SPRING_MODELS, colors, "far");
+  // A big searched city has buildings in front of its far forest (see skyline.js).
+  drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
   drawMeadow(colors);
   drawMeadowDetails(colors);
@@ -185,6 +195,8 @@ export function drawSpring(colors, time, sky) {
   // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
   drawCached("spring", colors, () => drawSpringLand(colors));
+  // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
+  drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 
   drawButterfly(colors, time);
   drawFallingThings(fallingPetals, time, {

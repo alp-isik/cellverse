@@ -27,6 +27,7 @@ import { drawBoatOnPiece } from "../world/boat.js";
 import { drawRainRings } from "../weather/rain.js";
 import { drawFireflies } from "./animals.js";
 import { getWindStrength } from "../weather/wind.js";
+import { getPointsInStrip } from "../drawing/landscape.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SUMMER_COLORS = {
@@ -172,9 +173,10 @@ function drawShore(colors, time, fromX = 0, toX = WIDTH, getLineY = (x) => getWa
   }
 }
 
-function drawSandDots(colors) {
+// The dark dots in the sand. A join gives its own points (see drawSummerBase).
+function drawSandDots(colors, dots = sandDots) {
   ctx.fillStyle = colors.sandDot;
-  sandDots.forEach((dot) => {
+  dots.forEach((dot) => {
     ctx.fillRect(dot.x, dot.y, 1, 1);
   });
 }
@@ -184,6 +186,8 @@ function drawSandDots(colors) {
 export function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
   drawBands(colors.sea, HORIZON_Y, HEIGHT, fromX, toX);
   drawShore(colors, time, fromX, toX, getGroundTopY);
+  // The sand dots go on into the join, and fade out with this side of it.
+  drawSandDots(colors, getPointsInStrip(sandDots, fromX, toX, getGroundTopY));
 }
 
 // The trunk bends to the right as it goes up. It is wide at the bottom and thin at the top.
