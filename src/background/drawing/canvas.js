@@ -122,10 +122,12 @@ export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
 }
 
 // Makes the cache draw a part again the next time it is used, for example after a model moved.
+// The parts named after it, like "autumn-near" for "autumn", are drawn again too.
 export function redrawCachedLater(name) {
-  const cached = drawingCache.get(name);
-  if (cached !== undefined) {
-    cached.colorsKey = null;
+  for (const [cachedName, cached] of drawingCache) {
+    if (cachedName === name || cachedName.startsWith(name + "-")) {
+      cached.colorsKey = null;
+    }
   }
 }
 

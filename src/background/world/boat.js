@@ -9,8 +9,7 @@ import { tintColors } from "../drawing/colors.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { LIGHTHOUSE_DOCK } from "../seasons/summer.js";
 import { CAPE_PIER, JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
-import { getWeatherLook } from "../weather/weather.js";
-import { getWindSpeed } from "../weather/wind.js";
+import { isTooStormyToBeOut } from "../weather/wind.js";
 
 // The boat glows nowhere, so the sky's tint darkens its colors at night, like the scenes.
 const BOAT_COLORS = {
@@ -51,22 +50,11 @@ function getBoatAtLighthouseX() {
   return LIGHTHOUSE_DOCK.fromX - BOAT_WIDTH - FINE_PIXEL;
 }
 
-// From this wind speed in km/h, the boat stays at the lighthouse dock.
-const STRONG_WIND_SPEED = 40;
-
-// True in a storm or a strong wind, when no one takes the boat out.
-function isTooStormyToSail() {
-  if (getWeatherLook().thunder || getWindSpeed() >= STRONG_WIND_SPEED) {
-    return true;
-  }
-  return false;
-}
-
 // Where the boat is at a time: { x, isGoingLeft }. The trip goes around in a loop: wait at the
 // lighthouse, sail to the pier, wait there, and sail back. In a storm it stays at the lighthouse.
 function getBoatPlace(time) {
   const atLighthouseX = getBoatAtLighthouseX();
-  if (isTooStormyToSail()) {
+  if (isTooStormyToBeOut()) {
     return { x: atLighthouseX, isGoingLeft: true };
   }
   const sailSeconds = (atLighthouseX - BOAT_AT_PIER_X) / BOAT_SPEED;

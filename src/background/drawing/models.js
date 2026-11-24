@@ -17,8 +17,10 @@ export const MODEL_LAYERS = ["far", "front"];
 // makeVariant: set it on a model whose copies should look different, like a tree with other leaves.
 // A function (variant) that returns { box, draw, drawEachFrame } for the same kind of part at the same
 // place. The same variant number must give the same look, so a saved copy looks the same after a reload.
+// isFlat: set it to true on a part that lies flat on the ground, like a path. The people walk over it,
+// not behind it (see drawPartsInFrontOfPeople in people.js).
 export function makeModel(name, box, draw, layer = "front", drawEachFrame = null) {
-  return { name, box, draw, layer, drawEachFrame, makeVariant: null, offsetX: 0, offsetY: 0 };
+  return { name, box, draw, layer, drawEachFrame, makeVariant: null, isFlat: false, offsetX: 0, offsetY: 0 };
 }
 
 // The model picked in the edit mode, or null. It skips its normal turn and is drawn last,

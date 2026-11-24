@@ -25,9 +25,10 @@ import { drawReflection } from "../sky/sky.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
 import { drawRainRings } from "../weather/rain.js";
-import { drawFireflies } from "./animals.js";
+import { drawFireflies, drawGulls } from "./animals.js";
 import { getWindStrength } from "../weather/wind.js";
 import { getPointsInStrip } from "../drawing/landscape.js";
+import { drawWalkPath } from "../drawing/walk-path.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SUMMER_COLORS = {
@@ -37,6 +38,10 @@ export const SUMMER_COLORS = {
   wetSand: "#c9a27a",
   sand: "#f2d39b",
   sandDot: "#d9b680",
+  // The boardwalk where the people walk (see walk-path.js): the boards, the gaps and edges, and knots.
+  walkPath: "#b48a5e",
+  walkPathEdge: "#7e5a3a",
+  walkPathMark: "#9a7450",
   palmTrunkLight: "#c49a64",
   palmTrunk: "#a0784a",
   palmRing: "#6b4f31",
@@ -188,6 +193,7 @@ export function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
   drawShore(colors, time, fromX, toX, getGroundTopY);
   // The sand dots go on into the join, and fade out with this side of it.
   drawSandDots(colors, getPointsInStrip(sandDots, fromX, toX, getGroundTopY));
+  drawWalkPath(colors, true, fromX, toX);
 }
 
 // The trunk bends to the right as it goes up. It is wide at the bottom and thin at the top.
@@ -738,13 +744,22 @@ export function drawSummer(colors, time, sky) {
     lighthouseTop: colors.lighthouseTop,
     dock: colors.dock,
     dockShade: colors.dockShade,
+    // For a far part from another season (see getSeasonColorsLike in season.js).
+    skyTint: colors.skyTint,
+    skyTintAmount: colors.skyTintAmount,
+    nightShare: colors.nightShare,
+    isStrongWind: colors.isStrongWind,
   };
   // The cache is named after the season, so the edit mode can draw it again (see edit.js).
   drawCached("summer", islandColors, () => drawModels(SUMMER_MODELS, islandColors, "far"));
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "far");
   drawBoatOnPiece(worldOffsetX, time, sky);
+  drawGulls(time, sky);
   drawShore(colors, time);
   drawSandDots(colors);
+  // The boardwalk does not move, so it is drawn once and copied after that.
+  const pathColors = { walkPath: colors.walkPath, walkPathEdge: colors.walkPathEdge, walkPathMark: colors.walkPathMark };
+  drawCached("summer-path", pathColors, () => drawWalkPath(pathColors, true));
   // starBrightness is 0 by day and 1 at night. The palms in front cover some of the fireflies.
   drawFireflies(time, sky.colors.starBrightness);
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");

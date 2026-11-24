@@ -1,4 +1,4 @@
-// Spring: mountains behind a lake, a flower meadow, cherry trees in bloom and a butterfly.
+// Spring: mountains behind a lake, a flower meadow, cherry trees in bloom and butterflies.
 
 import {
   FINE_PIXEL,
@@ -11,7 +11,6 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
-import { drawPixelPicture } from "../drawing/shapes.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import {
   FAR_MOUNTAINS,
@@ -26,6 +25,8 @@ import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeMo
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawSkyline } from "../drawing/skyline.js";
+import { drawWalkPath } from "../drawing/walk-path.js";
+import { drawButterflies, drawJumpingFish } from "./animals.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SPRING_COLORS = {
@@ -38,6 +39,15 @@ export const SPRING_COLORS = {
   meadowLight: "#8fd65c",
   meadow: ["#62b44a", "#57a643", "#4c983c"],
   grass: "#4a8a3c",
+  // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
+  walkPath: "#c4a676",
+  walkPathEdge: "#9c8058",
+  walkPathMark: "#e2d2b0",
+  // Puddles on the path in the rain (see walk-path.js).
+  puddle: "#7f8c98",
+  // The low path lights (see walk-path.js).
+  pathLightPost: "#3a3e44",
+  puddleShine: "#c8d4e0",
   grassTuft: ["#3f7a33", "#5fae3a", "#a6d84a"],
   flowers: ["#ffffff", "#ffd84d", "#ff8fb8", "#b48cff"],
   farBush: ["#2f6e3e", "#4f9448", "#86c25e"],
@@ -58,7 +68,8 @@ export const SPRING_COLORS = {
   houseDoor: "#6b4a32",
   houseWindow: "#3a4a5a",
   petals: ["#e27aa8", "#f8c6dc"],
-  butterfly: "#ffd84d",
+  // The butterflies: a yellow one, a white one and a blue one (see animals.js).
+  butterflies: ["#ffd84d", "#f8f8f0", "#8fb8ff"],
 };
 
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
@@ -82,8 +93,6 @@ export const SPRING_MODELS = [
   withSeededRandom(22, () => makeCherryTreeModel("small cherry tree 2", 238, 180, 32)),
 ];
 
-const BUTTERFLY_WINGS_OPEN = ["#.#", "###", "#.#"];
-const BUTTERFLY_WINGS_CLOSED = [".#.", ".#.", ".#."];
 
 const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 201);
 const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1, 202);
@@ -141,6 +150,7 @@ export function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
   const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
   const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
   drawMeadowDetails(colors, stripBlades, stripFlowers);
+  drawWalkPath(colors, false, fromX, toX);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
@@ -165,19 +175,6 @@ function drawMeadowDetails(colors, blades = grassBlades, flowerPoints = flowers)
   });
 }
 
-function drawButterfly(colors, time) {
-  const x = Math.round(160 + Math.sin(time * 0.35) * 70);
-  const y = Math.round(154 + Math.sin(time * 1.3) * 6 + Math.sin(time * 0.7) * 4);
-  const isWingsOpen = Math.floor(time * 8) % 2 === 0;
-
-  ctx.fillStyle = colors.butterfly;
-  if (isWingsOpen) {
-    drawPixelPicture(BUTTERFLY_WINGS_OPEN, x, y);
-  } else {
-    drawPixelPicture(BUTTERFLY_WINGS_CLOSED, x, y);
-  }
-}
-
 // Everything in the spring scene that does not move.
 function drawSpringLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
@@ -188,17 +185,19 @@ function drawSpringLand(colors) {
   drawShoreLine(colors.farBush[0]);
   drawMeadow(colors);
   drawMeadowDetails(colors);
+  drawWalkPath(colors, false);
   drawModels(SPRING_MODELS, colors, "front");
 }
 
 export function drawSpring(colors, time, sky) {
   // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
+  drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, MEADOW_TOP_Y - 4);
   drawCached("spring", colors, () => drawSpringLand(colors));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 
-  drawButterfly(colors, time);
+  drawButterflies(colors.butterflies, time, sky);
   drawFallingThings(fallingPetals, time, {
     colors: colors.petals,
     size: FINE_PIXEL,
