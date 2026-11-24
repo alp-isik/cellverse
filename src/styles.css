@@ -38,6 +38,17 @@ body {
     image-rendering: pixelated;
 }
 
+/* The temperature in the pixel font. Its canvas is 8 pixels high, and one canvas pixel is one fine
+   pixel of the scene: half a grid step. */
+#weather-temperature-pixels {
+    height: max(1.25vw, 2.22vh);
+    image-rendering: pixelated;
+}
+
+#weather-temperature-pixels[hidden] {
+    display: none;
+}
+
 /* Text that only screen readers read: on the page, but 1 pixel big and clipped. */
 .visually-hidden {
     position: absolute;
