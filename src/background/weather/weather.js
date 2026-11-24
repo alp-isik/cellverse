@@ -14,6 +14,7 @@ import { drawSnow } from "./snow.js";
 import { drawFog } from "./fog.js";
 import { drawLightningFlash } from "./thunder.js";
 import { drawWeatherIcon } from "./weather-icons.js";
+import { drawCloudShadows } from "./cloud-shadows.js";
 import { getWindSpeed } from "./wind.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
@@ -182,9 +183,10 @@ export function getVisibleStarBrightness(skyColors) {
   return skyColors.starBrightness * (1 - getWeatherLook().cloudCover);
 }
 
-// Fog, rain, snow and the lightning flash are in front of everything, so they are drawn on the
-// screen after the world. The lightning bolt is in the sky (see thunder.js).
+// Cloud shadows, fog, rain, snow and the lightning flash are in front of everything, so they are drawn
+// on the screen after the world. The lightning bolt is in the sky (see thunder.js).
 export function drawWeatherInFront(skyColors, time) {
+  drawCloudShadows(skyColors, time);
   const look = getWeatherLook();
   if (look.fog > 0) {
     drawFog(look.fog, skyColors);

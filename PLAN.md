@@ -9,7 +9,7 @@ Last update: 2026-11-24.
 Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, a steady screenshot tool on Playwright, and the move to ES modules and Vite (`npm start`).
 
 - Next, in this order:
-  1. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
+  1. The last weather items (phase 5): wind for the palm and the leafy trees.
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
   3. A short GIF at the top of the README: a few seconds of the tour or a day passing.
   4. Then city versions of the scenes (phase 7), or the Add list in the edit bar (phase 4).
@@ -94,7 +94,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] The moon in the weather icon follows the moon phase too (2026-11-24). Its dark part shows in faint grey, so a new moon still has an icon.
 - [x] The sun and the moon meet the weather (idea from Alp, 2026-11-21, done 2026-11-24): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
 - [ ] A cloud that drifts in front of the sun or the moon dims it while it passes: less glow and a weaker reflection.
-- [ ] Cloud shadows drift over the ground.
+- [x] Cloud shadows drift over the ground (2026-11-24, `weather/cloud-shadows.js`): a faint oval under each cloud, only in sunlight.
 - [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
 - [x] The temperature shows under the clock, once the weather is known.
 - [ ] Wind for the palm and the leafy trees: they sway more in a strong wind, like the pines. The palm's crown is cached at 48 moments of its sway, so the wind strength must be part of the cache.
