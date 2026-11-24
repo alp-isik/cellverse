@@ -28,15 +28,35 @@ body {
     z-index: 1;
 }
 
-#clock {
-    font-family: monospace;
-    /* Shrinks on narrow screens, so all 8 characters fit on a phone. */
-    font-size: clamp(2.5rem, 18vw, 6.5rem);
-    font-weight: bold;
-    text-align: center;
-    color: white;
-    /* A hard shadow keeps the clock easy to read on light scenes, like snow. */
-    text-shadow: 0.3rem 0.3rem 0 rgba(0, 0, 0, 0.3);
+/* The pixel digits of the clock (see clock.js). The canvas is 95 pixels wide, and one canvas pixel is
+   one grid step of the scene: the scene's grid is 320 x 180 and covers the screen, so a step is the
+   bigger of 1/320 of the width and 1/180 of the height. On a narrow phone, the clock shrinks to fit.
+   "pixelated" keeps every pixel sharp. */
+#clock-pixels {
+    display: block;
+    width: min(94vw, max(29.69vw, 52.78vh));
+    image-rendering: pixelated;
+}
+
+/* The temperature in the pixel font. Its canvas is 8 pixels high, and one canvas pixel is one fine
+   pixel of the scene: half a grid step. */
+#weather-temperature-pixels {
+    height: max(1.25vw, 2.22vh);
+    image-rendering: pixelated;
+}
+
+#weather-temperature-pixels[hidden] {
+    display: none;
+}
+
+/* Text that only screen readers read: on the page, but 1 pixel big and clipped. */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
 
 /* The temperature under the clock, smaller, with the same hard shadow. */
