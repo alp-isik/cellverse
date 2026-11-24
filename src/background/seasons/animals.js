@@ -1,9 +1,11 @@
-// Little animals: ducks that swim across the autumn lake, and fireflies over the summer beach at night.
+// Little animals: ducks that swim across the autumn lake, fireflies over the summer beach at night,
+// and a deer that grazes in the winter snow.
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
+import { drawNothing, makeModel } from "../drawing/models.js";
 import { getWeatherLook } from "../weather/weather.js";
 
 // The ducks' colors by day. The night tint darkens them like the rest of the scene.
@@ -102,4 +104,62 @@ export function drawFireflies(time, darkness) {
     ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
   }
   ctx.globalAlpha = 1;
+}
+
+// The deer's colors by day. The night tint darkens them like the rest of the scene.
+const DEER_COLORS = {
+  body: "#8a5a3a",
+  legs: "#5e3a26",
+  belly: "#e8dcc8",
+  nose: "#2a1a12",
+};
+
+// One character per fine pixel: b is the brown body, l the darker legs, w the light belly and tail,
+// and n the nose. It faces left. Both pictures have the same height, so the hooves stay on the snow.
+const DEER_HEAD_UP = [
+  "b.b.........",
+  ".bb.........",
+  "nbbb........",
+  "..bb........",
+  "..bbbbbbbbw.",
+  "..bbbbbbbbb.",
+  "...wwwwwbb..",
+  "...l.l..l.l.",
+  "...l.l..l.l.",
+  "...l.l..l.l.",
+];
+const DEER_GRAZING = [
+  "............",
+  "............",
+  "............",
+  "............",
+  "....bbbbbbw.",
+  "...bbbbbbbb.",
+  "..bbwwwwwbb.",
+  ".bb.l.l..l.l",
+  "nbb.l.l..l.l",
+  "b...l.l..l.l",
+];
+// The deer grazes, and lifts its head for DEER_LOOK_SECONDS in every DEER_LOOP_SECONDS.
+const DEER_LOOP_SECONDS = 12;
+const DEER_LOOK_SECONDS = 3;
+const DEER_WIDTH = DEER_HEAD_UP[0].length * FINE_PIXEL;
+const DEER_HEIGHT = DEER_HEAD_UP.length * FINE_PIXEL;
+
+function drawDeer(x, baseY, time, sky) {
+  const colors = tintColors(DEER_COLORS, sky.colors.tint, sky.colors.tintAmount);
+  const palette = { b: colors.body, l: colors.legs, w: colors.belly, n: colors.nose };
+  let rows = DEER_GRAZING;
+  if (time % DEER_LOOP_SECONDS < DEER_LOOK_SECONDS) {
+    rows = DEER_HEAD_UP;
+  }
+  drawColorPicture(rows, palette, x, baseY - DEER_HEIGHT, FINE_PIXEL);
+}
+
+// The deer as a model, so it can be dragged in the edit mode. It moves its head, so it is drawn in
+// every frame. x is its left side and baseY the bottom of its hooves.
+export function makeDeerModel(name, x, baseY) {
+  const box = { left: x, top: baseY - DEER_HEIGHT, width: Math.ceil(DEER_WIDTH), height: Math.ceil(DEER_HEIGHT) };
+  const drawEachFrame = (colors, time, sky) => drawDeer(x, baseY, time, sky);
+  return makeModel(name, box, drawNothing, "front", drawEachFrame);
 }

@@ -29,6 +29,7 @@ import {
 } from "../../drawing/pines.js";
 import { CABIN, drawCabin, drawChimneySmoke, drawWindowLightOnSnow, getCabinRoofPeakY } from "./cabin.js";
 import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddleX } from "./cabin-path.js";
+import { makeDeerModel } from "../animals.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const WINTER_COLORS = {
@@ -151,6 +152,8 @@ export const WINTER_MODELS = [
   // Back to front, so a pine further back is drawn first. The layout follows Alp's edits of 2026-11-21:
   // the small Christmas tree by the cabin, a pine where the Christmas tree was, and a pine next to it.
   makeChristmasTreeModel(),
+  // A deer grazes in the snow between the Christmas tree and the pines on the right.
+  makeDeerModel("deer", 194, 160),
   makeBigPineModel("big pine 6", { x: 250, baseY: 164, height: 58 }, 1),
   makeBigPineModel("big pine 5", { x: 222, baseY: 168, height: 56 }, 2),
   makeBigPineModel("big pine 3", WINTER_PINES[2], 2),
