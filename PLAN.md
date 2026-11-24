@@ -9,7 +9,7 @@ Last update: 2026-11-24.
 Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, a steady screenshot tool on Playwright, and the move to ES modules and Vite (`npm start`).
 
 - Next, in this order:
-  1. The last weather items (phase 5): wind for the palm and the leafy trees.
+  1. The last weather item (phase 5): wind for the leafy trees.
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
   3. A short GIF at the top of the README: a few seconds of the tour or a day passing.
   4. Then city versions of the scenes (phase 7), or the Add list in the edit bar (phase 4).
@@ -97,7 +97,8 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] Cloud shadows drift over the ground (2026-11-24, `weather/cloud-shadows.js`): a faint oval under each cloud, only in sunlight.
 - [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
 - [x] The temperature shows under the clock, once the weather is known.
-- [ ] Wind for the palm and the leafy trees: they sway more in a strong wind, like the pines. The palm's crown is cached at 48 moments of its sway, so the wind strength must be part of the cache.
+- [x] Wind for the palm (2026-11-24): its fronds flap wider in a strong wind. The wind strength, in quarter steps, is part of the cache name of the crown.
+- [ ] Wind for the leafy trees. They are drawn once in the cached land, so they would need to sway like the pines: their crowns on their own small canvases.
 - [x] The weather-app repo is archived on GitHub (2026-11-23). Its live demo still works, and the devlog shows how it looked. Its city search is the start of phase 6.
 - Weather that makes sense (Alp, 2026-11-23): each effect must come from where it comes from in real life.
   - [x] Lightning comes down from a storm cloud and strikes the far land at the horizon, behind the mountains. The flash stays in front of everything.
