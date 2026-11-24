@@ -1,5 +1,6 @@
 // Times how long the clock takes to draw one frame, for each season by day, winter by night, and 2 joins.
 //   node tools/speed/time-frames.js
+//   node tools/speed/time-frames.js --slow   (like a slow device: the processor runs 4 times slower)
 // It prints the average and the slowest time in milliseconds. At 12 frames per second,
 // a frame has about 83 ms, but a fast frame saves battery and leaves room for the weather.
 // It needs Chrome and the packages (run npm install once). It starts the Vite dev server, and
@@ -7,6 +8,10 @@
 
 const path = require("path");
 const { startTestServer, startChrome } = require("../test-browser.js");
+
+// With --slow, Chrome runs the page as on a processor this many times slower.
+const SLOW_DEVICE_FACTOR = 4;
+const isSlowDevice = process.argv.includes("--slow");
 
 const CASES = [
   { name: "spring day", values: { season: "spring", hour: 12 } },
@@ -22,6 +27,11 @@ const CASES = [
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.
 async function readSpeedTitle(browser, pageUrl) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  if (isSlowDevice) {
+    // The Chrome DevTools Protocol can slow down the processor for a page.
+    const devTools = await page.context().newCDPSession(page);
+    await devTools.send("Emulation.setCPUThrottlingRate", { rate: SLOW_DEVICE_FACTOR });
+  }
   await page.goto(pageUrl);
   await page.waitForFunction(() => document.title.startsWith("SPEED"), null, { timeout: 10000 }).catch(() => {});
   const title = await page.title();
@@ -33,6 +43,9 @@ async function main() {
   const server = await startTestServer(path.join(__dirname, "time-in-page.js"));
   const browser = await startChrome();
 
+  if (isSlowDevice) {
+    console.log("As on a slow device: the processor runs " + SLOW_DEVICE_FACTOR + " times slower.");
+  }
   console.log("case                  average ms  slowest ms");
   for (const testCase of CASES) {
     const pageUrl = server.url + "?" + new URLSearchParams(testCase.values).toString();
