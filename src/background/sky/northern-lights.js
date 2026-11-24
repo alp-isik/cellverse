@@ -1,5 +1,6 @@
 // The northern lights: on winter nights, green curtains of light wave slowly across the sky, with a
 // bright lower edge and a faint purple top. Clouds hide them like the stars (see main.js).
+// They are seen only near the poles: far in the north, and as the southern lights far in the south.
 // They are drawn in columns one grid step wide, so they look like the rest of the pixel art.
 
 import { ctx, toFinePixel, WIDTH } from "../drawing/canvas.js";
@@ -12,6 +13,16 @@ const CURTAIN_EDGE_Y = 46;
 const CURTAIN_HEIGHT = 22;
 // The most the curtains show, at full darkness and a clear sky.
 const MAX_OPACITY = 0.55;
+// The lights are seen at this many degrees or more from the equator, north or south.
+const AURORA_LATITUDE = 55;
+
+// True for a place where the northern (or southern) lights are seen, like Oslo or Tromsø, but not Ankara.
+export function isAuroraPlace(latitude) {
+  if (Math.abs(latitude) >= AURORA_LATITUDE) {
+    return true;
+  }
+  return false;
+}
 
 // How bright the curtains are at x, from 0 to 1. Two slow waves make 2 or 3 curtains with dark gaps
 // between them, and the curtains drift and pulse over time.
