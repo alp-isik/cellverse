@@ -28,6 +28,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 22  | 2026-11-24 | [A city search, weather and animals](#22-a-city-search-weather-and-animals) |
 | 23  | 2026-11-24 | [The name of my own place, and the pixel text](#23-the-name-of-my-own-place-and-the-pixel-text) |
 | 24  | 2026-11-24 | [Pixel Window, and a live tab icon](#24-pixel-window-and-a-live-tab-icon) |
+| 25  | 2026-11-24 | [Clean-up after the rename](#25-clean-up-after-the-rename) |
 
 ## 1. First clock
 
@@ -415,8 +416,19 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Learned: an installed app icon cannot change. The device saves it once. Only the tab icon can be live.
 - Learned: the tests failed when the path started with a small `c:`. Vitest then loaded itself twice. From `C:\` they pass.
 
+## 25. Clean-up after the rename
+
+2026-11-24
+
+- Changed: the VS Code task is now "Start Pixel Window". The README and this devlog use the new name too.
+- Changed: the reference pictures are no longer in the project folder. I keep them in a chat on claude.ai.
+- Added to the plan: the sun or moon under the clock must sit on the same line as the text. Now it sits a bit lower.
+- Learned: the code has no unused files, functions or pictures. A scan checked every export and every image.
+- Learned: `git pull --rebase` drops merge commits that are not pushed yet. `git pull --rebase=merges` keeps them.
+- Learned: after a history rewrite, GitHub can show an old contributor on the repo page for a while.
+
 ## Next
 
+- My open feedback of 2026-11-24: sizes that make sense first, then the sun or moon under the clock, the landmarks and the aurora belt.
 - Put the clock online on GitHub Pages.
-- Wind for the leafy trees.
-- City versions of the scenes: a skyline for big cities.
+- Parts from other seasons, like a cherry tree in autumn.

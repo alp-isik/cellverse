@@ -6,11 +6,11 @@ Last update: 2026-11-24.
 
 ## Now
 
-Last session: 2026-11-24: the move to ES modules and Vite, then a city search with local time, skylines and landmarks, all weather items of phase 5, little animals, northern lights, the README GIF, and an installable app.
+Last session: 2026-11-24: the new name Pixel Window, a pixel app icon and a live tab icon, then a clean-up: the VS Code task and the docs use the new name, and the reference pictures left the project folder. Before that, on the same day: the place names, the pixel font, the city search, the weather of phase 5, little animals and the northern lights.
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order:
-  1. Alp's feedback of 2026-11-24 (below): sizes first, then the place name, the font, the skyline at the start place, the landmarks and the northern lights.
+  1. Alp's open feedback of 2026-11-24 (below): sizes first, then the sun or moon under the clock, the landmarks, the aurora belt, paths and people, and more animals.
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
   3. Then parts from other seasons in the Add list (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
