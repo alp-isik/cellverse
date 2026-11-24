@@ -1,12 +1,16 @@
 // The weather icon next to the temperature under the clock: a small pixel picture for each kind of
-// weather, drawn on its own canvas (#weather-icon). At night, a clear sky shows the moon.
+// weather, drawn on its own canvas (#weather-icon). At night, a clear sky shows the moon in its phase.
 
-// One character per pixel, 12 x 12: Y is the sun's bright middle, y its edge and rays, m the moon,
+import { getMoonLight } from "../sky/moon.js";
+
+// One character per pixel, 12 x 12: Y is the sun's bright middle, y its edge and rays, m the lit moon,
+// d the dark part of the moon,
 // w a white cloud, g its grey underside, b rain, s snow, and z a lightning bolt.
 const WEATHER_ICON_COLORS = {
   Y: "#ffe27a",
   y: "#f5b93a",
   m: "#f2ecd8",
+  d: "#5c6478",
   w: "#ffffff",
   g: "#b9c3cf",
   b: "#6fb3f0",
@@ -38,20 +42,6 @@ const WEATHER_ICONS = {
     ".....yy.....",
     "...y....y...",
     "..y..yy..y..",
-    "............",
-  ],
-  moon: [
-    "............",
-    "....mmm.....",
-    "...mm.......",
-    "..mm........",
-    "..mm........",
-    "..mmm.......",
-    "..mmm.......",
-    "...mmm...m..",
-    "....mmmmm...",
-    ".....mmm....",
-    "............",
     "............",
   ],
   cloudy: [
@@ -112,12 +102,47 @@ const WEATHER_ICONS = {
   ],
 };
 
-// The icon for a kind of weather. At night, the sun gives way to the moon, and a few clouds
-// to a cloud.
-function getWeatherIcon(kind, isNight) {
+// The size of the moon icon, in pixels.
+const MOON_ICON_SIZE = 12;
+const MOON_ICON_RADIUS = 4.6;
+
+// The moon icon for a moon phase (see moon.js): the lit part in m and the dark part in d. Like the
+// moon in the sky, a growing moon is lit on the right, and each row has the same lit share.
+function makeMoonIcon(phase) {
+  const litShare = getMoonLight(phase);
+  const middle = MOON_ICON_SIZE / 2;
+  const rows = [];
+  for (let y = 0; y < MOON_ICON_SIZE; y++) {
+    const dy = y + 0.5 - middle;
+    const halfWidth = Math.sqrt(Math.max(0, MOON_ICON_RADIUS * MOON_ICON_RADIUS - dy * dy));
+    let row = "";
+    for (let x = 0; x < MOON_ICON_SIZE; x++) {
+      const dx = x + 0.5 - middle;
+      // Where the pixel is in its row: 0 at the left edge of the moon, 1 at the right edge.
+      const placeInRow = (dx + halfWidth) / (2 * halfWidth);
+      let isLit = placeInRow <= litShare;
+      if (phase < 0.5) {
+        isLit = placeInRow >= 1 - litShare;
+      }
+      if (Math.abs(dx) > halfWidth) {
+        row += ".";
+      } else if (isLit) {
+        row += "m";
+      } else {
+        row += "d";
+      }
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+// The icon for a kind of weather. At night, the sun gives way to the moon in its phase, and a few
+// clouds to a cloud.
+function getWeatherIcon(kind, isNight, moonPhase) {
   if (kind === "clear") {
     if (isNight) {
-      return WEATHER_ICONS.moon;
+      return makeMoonIcon(moonPhase);
     }
     return WEATHER_ICONS.sun;
   }
@@ -127,9 +152,9 @@ function getWeatherIcon(kind, isNight) {
   return WEATHER_ICONS[kind];
 }
 
-export function drawWeatherIcon(iconCanvas, kind, isNight) {
+export function drawWeatherIcon(iconCanvas, kind, isNight, moonPhase) {
   const iconCtx = iconCanvas.getContext("2d");
-  const rows = getWeatherIcon(kind, isNight);
+  const rows = getWeatherIcon(kind, isNight, moonPhase);
   iconCtx.clearRect(0, 0, iconCanvas.width, iconCanvas.height);
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {

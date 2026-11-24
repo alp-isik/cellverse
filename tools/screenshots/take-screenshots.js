@@ -90,6 +90,7 @@ function getCases() {
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.
   cases.push({ name: "boat-in-storm", values: { season: "summer", hour: 12, weather: "storm", seconds: 60 } });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
+  // A clear test weather shows the widget, with the moon icon in the same phase.
   const moonDates = {
     new: "2026-11-09",
     "waxing-crescent": "2026-11-12",
@@ -99,7 +100,7 @@ function getCases() {
     "waning-crescent": "2026-12-05",
   };
   for (const [phase, date] of Object.entries(moonDates)) {
-    cases.push({ name: `moon-${phase}`, values: { season: "autumn", hour: 23, date: date } });
+    cases.push({ name: `moon-${phase}`, values: { season: "autumn", hour: 23, date: date, weather: "clear" } });
   }
   return cases;
 }
