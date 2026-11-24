@@ -41,28 +41,29 @@ import {
 // getGroundTopY(x, time) gives the y where the ground in front starts, so a join can match it.
 // drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
+// groundColorNames are the colors of the ground, which settled snow turns white (see snow.js).
 // models are the parts the edit mode can drag (see edit.js). They are drawn in the cache named after
 // the season.
 export const SCENES = {
   spring: {
     colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
     getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
-    models: SPRING_MODELS,
+    models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass"],
   },
   summer: {
     colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
     getGroundTopY: (x, time) => getWaterLineY(x, time), drawFarLand: null, hasReflection: true,
-    models: SUMMER_MODELS,
+    models: SUMMER_MODELS, groundColorNames: ["sand", "wetSand", "sandDot"],
   },
   autumn: {
     colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
     getGroundTopY: (x) => getHillTopY(x), drawFarLand: drawAutumnFarLand, hasReflection: true,
-    models: AUTUMN_MODELS,
+    models: AUTUMN_MODELS, groundColorNames: ["hill"],
   },
   winter: {
     colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
     getGroundTopY: (x) => getSnowFieldTopY(x), drawFarLand: drawWinterFarLand, hasReflection: false,
-    models: WINTER_MODELS,
+    models: WINTER_MODELS, groundColorNames: [],
   },
 };
 
