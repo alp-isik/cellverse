@@ -1,34 +1,55 @@
-// The city search, like the old weather app: click the weather under the clock, type a city, and the
-// clock shows that city: its sun, weather, season and local time. "My place" goes back.
-// The city's place and time zone come from the free Open-Meteo geocoding API (no key).
+// The city search: click the place name above the clock, and a box opens under it. While you type, it
+// lists the cities that match, with their region and country. A click on one (or Enter for the first)
+// shows that city: its sun, weather, season and local time. "Back to my place" goes back.
+// The cities come from the free Open-Meteo geocoding API (no key).
 // The city goes into the address (?city=Sydney), so a link opens the clock on that city.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
-import { place } from "../background/sky/sun.js";
+import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../core/geocoding.js";
+import { findRealPlaceName, place } from "../background/sky/sun.js";
 import { refreshWeather } from "../background/weather/weather.js";
-import { setSkylineShown } from "../background/drawing/skyline.js";
+import { showSkylineForCity } from "../background/drawing/skyline.js";
 
-// A place with at least this many people counts as a big city, with a skyline (see skyline.js).
-const BIG_CITY_POPULATION = 100000;
+// How many matching cities the list shows.
+const MAX_CHOICES = 5;
+// The list waits until typing stops this long, so it does not ask the API for every letter.
+const TYPING_PAUSE_MS = 300;
+// A name needs at least this many letters before the list asks for matches.
+const MIN_NAME_LENGTH = 2;
 
-const widget = document.getElementById("weather-widget");
+// The place name above the clock opens the search.
+const placeArea = document.getElementById("place-area");
+const placeButton = document.getElementById("place");
 const form = document.getElementById("city-search");
 const input = document.getElementById("city-input");
+const choiceList = document.getElementById("city-choices");
 const message = document.getElementById("city-message");
 const homeButton = document.getElementById("city-home");
 
-// The page's own place, kept while a city shows, so "My place" can go back to it.
+// The page's own place, kept while a city shows, so "Back to my place" can go back to it.
 let homePlace = null;
+// The cities in the list now, the best match first.
+let shownChoices = [];
+// Counts the requests for the list, so an old answer that comes late does not replace a newer one.
+let lastRequestNumber = 0;
+let typingTimer = null;
 
 function openSearch() {
   form.hidden = false;
+  placeButton.setAttribute("aria-expanded", "true");
   input.focus();
 }
 
 function closeSearch() {
   form.hidden = true;
+  placeButton.setAttribute("aria-expanded", "false");
+  input.value = "";
+  showChoices([]);
   message.textContent = "";
+  // A list that is still on its way must not show up later.
+  clearTimeout(typingTimer);
+  lastRequestNumber += 1;
 }
 
 function toggleSearch() {
@@ -39,21 +60,6 @@ function toggleSearch() {
   }
 }
 
-// Asks the geocoding API for a city by name. Returns the best match, or null when there is none.
-// A match has a name, a country, a latitude, a longitude and a time zone, like "Australia/Sydney".
-async function findCity(name) {
-  const params = new URLSearchParams({ name: name, count: 1, language: "en", format: "json" });
-  const response = await fetch("https://geocoding-api.open-meteo.com/v1/search?" + params.toString());
-  if (!response.ok) {
-    throw new Error("The geocoding API answered " + response.status);
-  }
-  const answer = await response.json();
-  if (answer.results === undefined || answer.results.length === 0) {
-    return null;
-  }
-  return answer.results[0];
-}
-
 // Shows a city: its place for the sun and the weather, its name in the widget, and its time zone
 // for the clock. The camera slides to the city's season on its own (see camera.js).
 function showCity(city) {
@@ -62,14 +68,11 @@ function showCity(city) {
   }
   place.latitude = city.latitude;
   place.longitude = city.longitude;
-  place.name = city.name;
-  if (city.country !== undefined) {
-    place.name = city.name + ", " + city.country;
-  }
+  place.name = getCityLabel(city);
+  place.city = city;
   place.isSearchedCity = true;
   setShownTimeZone(city.timezone);
-  // The geocoding answer has no population for some places. Then it counts as small.
-  setSkylineShown(city.population !== undefined && city.population >= BIG_CITY_POPULATION, city.name);
+  showSkylineForCity(city);
   setTestValue("city", city.name);
   homeButton.hidden = false;
   refreshWeather();
@@ -83,32 +86,84 @@ function showHome() {
   Object.assign(place, homePlace);
   homePlace = null;
   setShownTimeZone(null);
-  setSkylineShown(false);
+  showSkylineForCity(place.city);
+  // The name of the own place was not found yet, for example because a search came first. Ask again.
+  if (place.city === null) {
+    findRealPlaceName();
+  }
   setTestValue("city", null);
   homeButton.hidden = true;
   closeSearch();
   refreshWeather();
 }
 
-async function handleSearch(event) {
-  // The form would reload the page otherwise.
-  event.preventDefault();
+// Shows the picked city and closes the search.
+function pickCity(city) {
+  showCity(city);
+  closeSearch();
+}
+
+// Fills the list with a button for each city.
+function showChoices(cities) {
+  shownChoices = cities;
+  choiceList.replaceChildren();
+  for (const city of cities) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = getCityChoiceLabel(city);
+    button.addEventListener("click", () => pickCity(city));
+    const item = document.createElement("li");
+    item.append(button);
+    choiceList.append(item);
+  }
+}
+
+// Asks for the cities that match the typed name, and shows them in the list.
+async function updateChoices() {
   const name = input.value.trim();
-  if (name === "") {
+  lastRequestNumber += 1;
+  const requestNumber = lastRequestNumber;
+  if (name.length < MIN_NAME_LENGTH) {
+    showChoices([]);
+    message.textContent = "";
     return;
   }
   message.textContent = "Searching...";
   try {
-    const city = await findCity(name);
-    if (city === null) {
-      message.textContent = "City not found.";
+    const cities = await findCities(name, MAX_CHOICES);
+    // A newer request was made while this one waited.
+    if (requestNumber !== lastRequestNumber) {
       return;
     }
-    showCity(city);
-    input.value = "";
-    closeSearch();
+    showChoices(cities);
+    if (cities.length === 0) {
+      message.textContent = "No city found. Check the spelling.";
+    } else {
+      message.textContent = "";
+    }
   } catch {
-    message.textContent = "Could not search right now.";
+    if (requestNumber === lastRequestNumber) {
+      message.textContent = "Could not search right now.";
+    }
+  }
+}
+
+// Asks for the list once typing stops for a moment.
+function handleTyping() {
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(updateChoices, TYPING_PAUSE_MS);
+}
+
+// Enter shows the best match. If the list is not there yet, it asks first.
+async function handleSearch(event) {
+  // The form would reload the page otherwise.
+  event.preventDefault();
+  clearTimeout(typingTimer);
+  if (shownChoices.length === 0) {
+    await updateChoices();
+  }
+  if (shownChoices.length > 0) {
+    pickCity(shownChoices[0]);
   }
 }
 
@@ -130,20 +185,15 @@ async function showCityFromAddress() {
 }
 
 showCityFromAddress();
-widget.addEventListener("click", toggleSearch);
+// The place name is a button, so the keyboard works too: Tab to it, then Enter or Space.
+placeButton.addEventListener("click", toggleSearch);
 // A click somewhere else on the page closes the search.
 document.addEventListener("click", (event) => {
-  if (!form.hidden && !form.contains(event.target) && !widget.contains(event.target)) {
+  if (!form.hidden && !placeArea.contains(event.target)) {
     closeSearch();
   }
 });
-// The widget works like a button from the keyboard too: Tab to it, then Enter or Space.
-widget.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    toggleSearch();
-  }
-});
+input.addEventListener("input", handleTyping);
 form.addEventListener("submit", handleSearch);
 homeButton.addEventListener("click", showHome);
 input.addEventListener("keydown", (event) => {

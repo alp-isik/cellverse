@@ -1,6 +1,7 @@
 // The skyline of a big city: buildings along the far shore, in front of the far forest, with windows
 // that light up at night, and street lights along the shore. A few famous cities also get their
-// landmark. It shows while the page shows a big searched city (see city-search.js).
+// landmark. It shows while the page shows a big city: the start place, the visitor's own place or a
+// searched city (see showSkylineForCity).
 // The buildings stand at places in the world (worldOffsetX), so the skyline goes on through the joins
 // like the mountains. pseudoRandom gives each building its own width, height and roof.
 
@@ -9,9 +10,34 @@ import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
 import { drawColorPicture } from "./shapes.js";
 
+// A place with at least this many people counts as a big city, with a skyline.
+const BIG_CITY_POPULATION = 100000;
+
 let isSkylineShown = false;
 // The landmark of the city, a key of LANDMARKS, or null.
 let shownLandmark = null;
+
+// True for a big city. city is an answer of findCity (see core/geocoding.js), or null for a place that
+// is not known. The answer has no population for some places. Then the place counts as small.
+export function isBigCity(city) {
+  if (city === null || city.population === undefined) {
+    return false;
+  }
+  if (city.population >= BIG_CITY_POPULATION) {
+    return true;
+  }
+  return false;
+}
+
+// The one rule for every place: the start place, the visitor's own place and a searched city.
+// A big city gets the skyline, and its landmark if it has one.
+export function showSkylineForCity(city) {
+  if (isBigCity(city)) {
+    setSkylineShown(true, city.name);
+  } else {
+    setSkylineShown(false);
+  }
+}
 
 // Turns the skyline on or off. cityName picks a landmark, if the city has one. The cached land must be
 // drawn again, so the cache gets a new variant.

@@ -26,6 +26,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 20  | 2026-11-24 | [A steady screenshot tool](#20-a-steady-screenshot-tool)              |
 | 21  | 2026-11-24 | [Modules and Vite](#21-modules-and-vite)                              |
 | 22  | 2026-11-24 | [A city search, weather and animals](#22-a-city-search-weather-and-animals) |
+| 23  | 2026-11-24 | [The name of my own place, and the pixel text](#23-the-name-of-my-own-place-and-the-pixel-text) |
 
 ## 1. First clock
 
@@ -380,6 +381,23 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Fixed: the screenshot test sometimes took the picture before the clock text showed the new time after a key press.
 - Learned: the first run on GitHub failed, because the lock file made on Windows missed 2 packages that Linux needs. A clean lock file fixed it.
 - Learned: a join frame is slower because it copies more layers. The tools run Chrome without the graphics card, so the copies run on the processor. Copying only the visible part gave no gain.
+
+## 23. The name of my own place, and the pixel text
+
+2026-11-24
+
+![The place name, the clock and the weather in the pixel font](images/23-pixel-text.png)
+
+- Added: the clock shows the name of my own place, like "Bergen, Norway". BigDataCloud's free API finds the name from the coordinates. Without the network, the coordinates are the name.
+- Changed: one rule for the skyline at every place: the start place, my own place and a searched city. A place with 100 000 people or more gets buildings. So Oslo at the start has its skyline now, like a search for Oslo.
+- Changed: Oslo shows as "Oslo, Norway", like a searched city.
+- Changed: all text uses our pixel font, now with letters and accents (å, ø, ş, ı, ü and more). The clock is big and bold. The place name, the temperature, the weather and the wind are one smaller size, on the same pixel grid as the scene.
+- Changed: the place name sits above the clock, and the weather under it.
+- Changed: a clearer city search. The place name is the button, with a magnifier. The box opens right under it, and while I type it lists the matching cities with their region, like "Paris, Texas, United States".
+- Added to the plan: a real aurora belt that connects and flickers a little.
+- Changed: the Chrome script is now `resize-chrome-max-detail.ps1`. It makes the page as big as the screen allows, with a whole number of real pixels per canvas pixel: 3200 x 1800 on my 4K screen.
+- Learned: the old 1080p script did not ask Windows for real pixels, so at 150% scaling its window was really 2880 x 1620. That is why the 2560 x 1440 page looked smaller.
+- Fixed: the script guessed the height of Chrome's bars (130 pixels), but with the bookmarks bar they are 181. The page was not 16:9, so the top and the bottom of the scene were cut off. Now the script measures the page inside the window.
 
 ## Next
 

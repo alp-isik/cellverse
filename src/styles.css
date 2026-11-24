@@ -1,3 +1,10 @@
+/* One fine pixel of the scene on the page: the canvas is 640 x 360 fine pixels and covers the screen,
+   so a fine pixel is the bigger of 1/640 of the width and 1/360 of the height. The small text and the
+   weather icon use it, so they sit on the same pixel grid as the scene. */
+:root {
+    --fine-pixel: max(100vw / 640, 100vh / 360);
+}
+
 /* Black behind the scene, so the page is dark before the scene is drawn or when it fails. */
 body {
     margin: 0;
@@ -19,7 +26,7 @@ body {
 
 #clock-container {
     display: flex;
-    /* The clock, and the temperature under it. */
+    /* The place name, the clock, and the weather under it. */
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -38,15 +45,37 @@ body {
     image-rendering: pixelated;
 }
 
-/* The temperature in the pixel font. Its canvas is 8 pixels high, and one canvas pixel is one fine
-   pixel of the scene: half a grid step. */
-#weather-temperature-pixels {
-    height: max(1.25vw, 2.22vh);
+/* The small text in the pixel font: the place name and the weather. drawSmallText (pixel-font.js) sets
+   the width, so one canvas pixel is one fine pixel. On a narrow phone, a long text shrinks to fit. */
+.pixel-text {
+    display: block;
+    max-width: 94vw;
+    height: auto;
     image-rendering: pixelated;
 }
 
-#weather-temperature-pixels[hidden] {
-    display: none;
+/* The place name above the clock, with the city search that opens under it. */
+#place-area {
+    position: relative;
+    margin-bottom: calc(2 * var(--fine-pixel));
+}
+
+/* The place name and the magnifier: a button without the look of a form button. On hover and while
+   the search is open, a dark box shows that it can be clicked. */
+#place {
+    display: flex;
+    align-items: center;
+    gap: calc(3 * var(--fine-pixel));
+    padding: calc(2 * var(--fine-pixel)) calc(3 * var(--fine-pixel));
+    border: none;
+    border-radius: calc(2 * var(--fine-pixel));
+    background: transparent;
+    cursor: pointer;
+}
+
+#place:hover,
+#place[aria-expanded="true"] {
+    background: rgba(0, 0, 0, 0.35);
 }
 
 /* Text that only screen readers read: on the page, but 1 pixel big and clipped. */
@@ -59,21 +88,12 @@ body {
     white-space: nowrap;
 }
 
-/* The temperature under the clock, smaller, with the same hard shadow. */
+/* The weather under the clock: the icon, then the text. */
 #weather-widget {
     display: flex;
     align-items: center;
-    gap: 0.4em;
-    font-family: monospace;
-    font-size: clamp(1rem, 5vw, 1.8rem);
-    font-weight: bold;
-    color: white;
-    text-shadow: 0.15rem 0.15rem 0 rgba(0, 0, 0, 0.3);
-}
-
-/* A click on the weather opens the city search. */
-#weather-widget {
-    cursor: pointer;
+    gap: calc(3 * var(--fine-pixel));
+    margin-top: calc(4 * var(--fine-pixel));
 }
 
 /* hidden must win over display: flex above. */
@@ -81,17 +101,24 @@ body {
     display: none;
 }
 
-/* The city search under the weather, in the same dark box as the demo panel. */
+/* The city search right under the place name, in the same dark box as the demo panel. It floats over
+   the scene, so the clock does not move when it opens. */
 #city-search {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    width: min(22rem, 94vw);
+    box-sizing: border-box;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column;
     gap: 0.4rem;
-    margin-top: 0.6rem;
+    margin-top: 0.3rem;
     padding: 0.5rem 0.7rem;
     border-radius: 0.5rem;
-    background: rgba(0, 0, 0, 0.65);
+    /* Darker than the demo panel, so the clock under it does not show through. */
+    background: rgba(0, 0, 0, 0.85);
     font-family: monospace;
     color: white;
 }
@@ -119,15 +146,34 @@ body {
     display: none;
 }
 
-/* The weather in words and the wind, smaller than the temperature. */
-#weather-details {
-    font-size: 0.6em;
+/* The matching cities, one button per line. */
+#city-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-/* The icon is 12 x 12 pixels. "pixelated" keeps it sharp when it is scaled up. */
+#city-choices button {
+    width: 100%;
+    text-align: left;
+}
+
+#city-search button:hover,
+#city-search button:focus-visible {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+#city-message:empty {
+    display: none;
+}
+
+/* The icon is 12 x 12 pixels, one fine pixel each, like the text. "pixelated" keeps it sharp. */
 #weather-icon {
-    width: 1.5em;
-    height: 1.5em;
+    width: calc(12 * var(--fine-pixel));
+    height: calc(12 * var(--fine-pixel));
     image-rendering: pixelated;
 }
 

@@ -5,11 +5,24 @@ import { getShownUtcOffsetMinutes } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
 import { toRadians } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
+import { showSkylineForCity } from "../drawing/skyline.js";
+import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
 
-// Oslo. If the browser shares the real location, it replaces these numbers. name is shown in the
-// widget under the clock. For the real location the name is not known, so it is empty.
-// isSearchedCity is true while the page shows a city from the search (see city-search.js).
-export const place = { latitude: 59.91, longitude: 10.75, name: "Oslo", isSearchedCity: false };
+// The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its
+// population without the network.
+const START_CITY = { name: "Oslo", country: "Norway", latitude: 59.91, longitude: 10.75, population: 1082575 };
+
+// The place the page shows. If the browser shares the real location, it replaces Oslo.
+// name is shown in the widget under the clock. city is the geocoding answer for the place, or null
+// while it is not known. isSearchedCity is true while the page shows a city from the search
+// (see city-search.js).
+export const place = {
+  latitude: START_CITY.latitude,
+  longitude: START_CITY.longitude,
+  name: getCityLabel(START_CITY),
+  city: START_CITY,
+  isSearchedCity: false,
+};
 
 // Used on days when the sun does not rise or does not set (near the poles).
 const FALLBACK_SUN_TIMES = { sunrise: 6, sunset: 20, highestAngle: 45 };
@@ -51,17 +64,51 @@ function savePlace(answer) {
   }
 }
 
+// Finds the name and the population of the visitor's own place, the same way as for a searched city:
+// the name from the coordinates, then the city by that name (see core/geocoding.js).
+// Until then, and without the network, the coordinates are the name.
+export async function findRealPlaceName() {
+  const latitude = place.latitude;
+  const longitude = place.longitude;
+  place.name = getCoordinatesLabel(latitude, longitude);
+  place.city = null;
+  showSkylineForCity(null);
+  try {
+    const placeName = await findPlaceName(latitude, longitude);
+    // A city from the search keeps its name. "My place" asks again (see city-search.js).
+    if (placeName === null || place.isSearchedCity) {
+      return;
+    }
+    place.name = placeName.name + ", " + placeName.countryName;
+    const city = await findCity(placeName.name, placeName.countryCode);
+    if (city === null || place.isSearchedCity) {
+      return;
+    }
+    place.name = getCityLabel(city);
+    place.city = city;
+    showSkylineForCity(city);
+  } catch {
+    // No network: the place keeps the name it has.
+  }
+}
+
+// Moves the page to the visitor's own place and finds its name.
+function showRealPlace(latitude, longitude) {
+  place.latitude = latitude;
+  place.longitude = longitude;
+  findRealPlaceName();
+}
+
 // Uses the saved answer if there is one. Otherwise the browser asks the user, one time.
 // If the user says no, the clock keeps Oslo.
 export function askForRealLocation() {
+  showSkylineForCity(place.city);
   const savedPlace = readSavedPlace();
   if (savedPlace === "declined") {
     return;
   }
   if (savedPlace !== null) {
-    place.latitude = savedPlace.latitude;
-    place.longitude = savedPlace.longitude;
-    place.name = "";
+    showRealPlace(savedPlace.latitude, savedPlace.longitude);
     return;
   }
   if (!navigator.geolocation) {
@@ -75,9 +122,7 @@ export function askForRealLocation() {
       if (place.isSearchedCity) {
         return;
       }
-      place.latitude = position.coords.latitude;
-      place.longitude = position.coords.longitude;
-      place.name = "";
+      showRealPlace(position.coords.latitude, position.coords.longitude);
       // The weather was for Oslo until now, so ask for the weather of the real place.
       refreshWeather();
     },
