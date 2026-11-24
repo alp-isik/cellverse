@@ -209,9 +209,10 @@ function drawFarPineSnowTick(tree, tier, colors) {
   ctx.fillRect(x + FINE_PIXEL, tree.topY + row + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
 }
 
-// The space between two tiers of pine branches, in grid steps. It is a bit more than the needles
-// hang down, so the top of each tier shows, with its snow.
-const PINE_TIER_SPACING = 4;
+// The space between two tiers of pine branches, in grid steps: from the smallest, plus up to the
+// extra. It is about what the needles hang down, so the top of each tier shows, with its snow.
+// pseudoRandom picks the space for each tier, so the tree does not look like stacked plates.
+const PINE_TIER_SPACING = { smallest: 3, extra: 2 };
 
 // Big pines in the style of a pixel-art pine from a picture: a trunk with tiers of sprays that
 // slope down. pine is { x, baseY, height }.
@@ -237,12 +238,13 @@ export function getPineTiers(pine) {
   const crownBottomY = toFinePixel(pine.baseY - getPineTrunkHeight(pine) - getPineMaxBranchLength(pine) * 0.25);
   const crownHeight = crownBottomY - (pine.baseY - pine.height);
   const tiers = [];
-  for (let y = crownBottomY; y > pine.baseY - pine.height + 1; y -= PINE_TIER_SPACING) {
+  let y = crownBottomY;
+  while (y > pine.baseY - pine.height + 1) {
     const index = tiers.length;
     const heightShare = (crownBottomY - y) / crownHeight;
     // pseudoRandom makes each tier a bit longer or shorter, so the outline is ragged,
     // but it stays close to a cone.
-    const randomShare = 0.85 + pseudoRandom(pine.x, y) * 0.25;
+    const randomShare = 0.8 + pseudoRandom(pine.x, y) * 0.35;
     // The lowest tiers are a bit shorter, so their drooping tips do not hang below the crown.
     let bottomShare = 1;
     if (heightShare < 0.15) {
@@ -257,6 +259,7 @@ export function getPineTiers(pine) {
       height: Math.ceil(branchLength * 0.75 + 10),
     };
     tiers.push({ index, y, heightShare, branchLength, area });
+    y -= toFinePixel(PINE_TIER_SPACING.smallest + pseudoRandom(pine.x, index + 50) * PINE_TIER_SPACING.extra);
   }
   return tiers;
 }
