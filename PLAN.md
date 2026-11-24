@@ -114,7 +114,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. The geocoding answer gives the time zone, like "Australia/Sydney", and the browser works out its offset, also in summer time (`setShownTimeZone` in `core/time.js`).
 - [x] Show the name of the place the clock shows (Alp, 2026-11-23): "Oslo" by default, and the city from the search, like "Sydney, Australia: Rain, wind 19 km/h".
 - [ ] The name of the visitor's own place. The browser gives only coordinates, so it needs a reverse geocoding service (coordinates to a place name). Check a free one and its license and terms.
-- [ ] Maybe remember the searched city after a reload. Now a reload goes back to the visitor's own place.
+- [x] `?city=Tokyo` in the address opens a city (2026-11-24). A searched city goes into the address, so a reload keeps it, and a link can be shared. "My place" takes it out.
 - [x] A "My place" button goes back to the visitor's own place and time zone.
 - [x] South of the equator, the moon is lit on the other side: a growing moon on the left (`isMoonLitOnRight` in `sky/moon.js`), in the sky and in the icon.
 

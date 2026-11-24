@@ -67,6 +67,7 @@ Add `?demo` to the address to test the seasons and times of day. The clock and t
 
 ### Testing in the address
 
+- `?city=Tokyo` opens the clock on a city, like the city search. A searched city also goes into the address, so the link can be shared.
 - `?season=winter` shows a season: `spring`, `summer`, `autumn` or `winter`.
 - `?hour=23` starts the clock at an hour of today, for example `6.5` for 06:30.
 - Use them together: `?season=winter&hour=23&demo`.
