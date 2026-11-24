@@ -87,6 +87,8 @@ function getCases() {
   // Rain rings in the joins: on open water on both sides, and fading out toward the winter ice.
   cases.push({ name: "join-summer-autumn-rain", values: { tour: "paused", cam: 0.5, hour: 12, weather: "rain" } });
   cases.push({ name: "join-autumn-winter-rain", values: { tour: "paused", cam: 1.5, hour: 12, weather: "rain" } });
+  // The ducks on the autumn lake, when they swim in the middle of it.
+  cases.push({ name: "ducks", values: { season: "autumn", hour: 12, seconds: 120 } });
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.
   cases.push({ name: "boat-in-storm", values: { season: "summer", hour: 12, weather: "storm", seconds: 60 } });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).

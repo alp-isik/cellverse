@@ -23,6 +23,7 @@ import {
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
+import { drawDucks } from "./animals.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const AUTUMN_COLORS = {
@@ -53,6 +54,8 @@ export const AUTUMN_COLORS = {
 
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const LAKE_BOTTOM_Y = 140;
+// Where the ducks swim: the bottom of their bodies, in the middle of the lake.
+const DUCK_WATER_Y = 126;
 
 // The parts of the autumn scene, in the order they are drawn (see models.js).
 export const AUTUMN_MODELS = [
@@ -190,6 +193,8 @@ function drawAutumnLand(colors) {
 export function drawAutumn(colors, time, sky) {
   // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, autumnLakeShines, time, sky, LAKE_BOTTOM_Y + 6);
+  // The ducks swim on the lake, behind the land, so the trees and the shore cover them at the edges.
+  drawDucks(time, sky, DUCK_WATER_Y);
   drawCached("autumn", colors, () => drawAutumnLand(colors));
 
   drawFallingThings(fallingLeaves, time, {
