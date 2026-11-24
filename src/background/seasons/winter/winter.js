@@ -56,10 +56,11 @@ export const WINTER_COLORS = {
   treeSnowLit: "#ffffff",
   treeSnowShaded: "#d3e0ef",
   treeSnowShadow: "#9fb6d0",
-  // The trunk of the big pines: the 3 browns of the pine in Alp's picture.
-  trunk: "#683039",
-  trunkLight: "#8e4839",
-  trunkDark: "#3d2130",
+  // The trunk of the big pines: 3 browns near the cabin logs. The browns of the pine in Alp's picture
+  // (#683039, #8e4839, #3d2130) looked pink next to the green.
+  trunk: "#5e3a28",
+  trunkLight: "#84573a",
+  trunkDark: "#3a241c",
   wreath: "#1f6b3a",
   cabinWall: "#7a4b32",
   cabinLog: "#5e3825",
