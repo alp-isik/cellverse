@@ -18,7 +18,7 @@ import {
   getSkyColors,
 } from "./sky/sky.js";
 import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
-import { drawNorthernLights } from "./sky/northern-lights.js";
+import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getSeason } from "./world/season.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
 import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
@@ -64,8 +64,8 @@ function drawSkyLayer(sky, time) {
     drawStars(time, starBrightness);
     drawShootingStar(time, starBrightness);
   }
-  // On winter nights, the northern lights. Clouds hide them like the stars.
-  if (sky.season === "winter" && starBrightness > 0) {
+  // On winter nights near the poles, the northern lights. Clouds hide them like the stars.
+  if (sky.season === "winter" && starBrightness > 0 && isAuroraPlace(place.latitude)) {
     drawNorthernLights(time, starBrightness);
   }
   // Under a full cloud cover, the sun and the moon are hidden. Fewer clouds dim them, and fog makes
