@@ -5,6 +5,8 @@
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
 // ?drag= drags from one grid point to another in edit mode, for example ?drag=160,160,120,150.
 // ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
+// ?add= picks a kind in the Add list of the edit bar before the clicks, for example
+// ?add=spring/cherry tree 1&click=edit-add.
 // ?skyline shows the skyline of a big city (see skyline.js), without the network. ?skyline=Paris also
 // shows the landmark of a city.
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
@@ -58,6 +60,9 @@ if (screenshotParams.has("drag")) {
     document.body.dispatchEvent(new PointerEvent("pointerdown", getPagePoint(fromX, fromY)));
     document.body.dispatchEvent(new PointerEvent("pointermove", getPagePoint(toX, toY)));
     document.body.dispatchEvent(new PointerEvent("pointerup", getPagePoint(toX, toY)));
+    if (screenshotParams.has("add")) {
+      document.getElementById("edit-add-kind").value = screenshotParams.get("add");
+    }
     if (screenshotParams.has("click")) {
       screenshotParams.get("click").split(",").forEach((id) => document.getElementById(id).click());
     }

@@ -2,6 +2,7 @@
 // For testing, add ?season=winter to the address.
 
 import { toShownTime } from "../../core/time.js";
+import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
 import {
   SPRING_COLORS,
@@ -48,17 +49,17 @@ export const SCENES = {
   spring: {
     colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
     getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
-    models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass"],
+    models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   summer: {
     colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
     getGroundTopY: (x, time) => getWaterLineY(x, time), drawFarLand: null, hasReflection: true,
-    models: SUMMER_MODELS, groundColorNames: ["sand", "wetSand", "sandDot"],
+    models: SUMMER_MODELS, groundColorNames: ["sand", "wetSand", "sandDot", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   autumn: {
     colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
     getGroundTopY: (x) => getHillTopY(x), drawFarLand: drawAutumnFarLand, hasReflection: true,
-    models: AUTUMN_MODELS, groundColorNames: ["hill"],
+    models: AUTUMN_MODELS, groundColorNames: ["hill", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   winter: {
     colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
@@ -98,4 +99,23 @@ export function getSeason(now) {
     return OPPOSITE_SEASON[season];
   }
   return season;
+}
+
+// The colors of a season for a part from that season that stands in another one, like a cherry tree in
+// autumn (see the Add list in edit.js). shownColors are the colors the other season draws with. They
+// hold the sky's tint (skyTint, see camera.js), so the part gets the same dawn, dusk or night look.
+// The last answer for each season is kept, so a part drawn in every frame does not tint again.
+const lastSeasonColors = {};
+
+export function getSeasonColorsLike(season, shownColors) {
+  const key = [shownColors.skyTint, shownColors.skyTintAmount, shownColors.nightShare, shownColors.isStrongWind].join(" ");
+  const last = lastSeasonColors[season];
+  if (last !== undefined && last.key === key) {
+    return last.colors;
+  }
+  const colors = tintColors(SCENES[season].colors, shownColors.skyTint, shownColors.skyTintAmount);
+  colors.nightShare = shownColors.nightShare;
+  colors.isStrongWind = shownColors.isStrongWind;
+  lastSeasonColors[season] = { key, colors };
+  return colors;
 }
