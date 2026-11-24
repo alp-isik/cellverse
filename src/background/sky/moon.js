@@ -7,7 +7,7 @@ import { drawCircle } from "../drawing/shapes.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { place } from "./sun.js";
 
-const MOON_RADIUS = 10;
+export const MOON_RADIUS = 10;
 const MOON_COLOR = "#f2ecd8";
 const MOON_SPOT_COLOR = "#d8d0b8";
 

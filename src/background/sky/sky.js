@@ -7,6 +7,7 @@ import { drawBands, drawCircle, drawPixelPicture } from "../drawing/shapes.js";
 import { GOLDEN_HOURS, TWILIGHT_HOURS, getTimeOfDay } from "./sun.js";
 import { getWindStrength } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
+import { MOON_RADIUS } from "./moon.js";
 
 // tint and tintAmount color the ground: dark blue at night, warm at dusk.
 // starBrightness goes from 0 (no stars) to 1 (all stars).
@@ -302,16 +303,57 @@ export function drawWeatherClouds(skyColors, time) {
   });
 }
 
+// The clouds in the sky now: the 3 clouds of a clear day, and the weather clouds when they show.
+function getShownClouds() {
+  if (areWeatherCloudsShown()) {
+    return [...clouds, ...WEATHER_CLOUDS];
+  }
+  return clouds;
+}
+
 // The clouds in the sky now, for their shadows (see cloud-shadows.js): { left, right, y } for each
 // cloud, where left and right are the ends of its flat bottom, in grid steps.
 export function getCloudBottoms(time) {
-  let shownClouds = clouds;
-  if (areWeatherCloudsShown()) {
-    shownClouds = [...clouds, ...WEATHER_CLOUDS];
-  }
-  return shownClouds.map((cloud) => {
+  return getShownClouds().map((cloud) => {
     const x = getCloudX(cloud, time);
     const bottomPuffs = cloud.puffs.filter((puff) => puff.dy === 0);
     return { left: x + bottomPuffs[0].dx, right: x + bottomPuffs[bottomPuffs.length - 1].dx, y: cloud.y };
   });
+}
+
+// How much of the sun or the moon the clouds cover now: 0 when no cloud is in front of it, 1 when a
+// cloud covers all of it. Each cloud counts as the box around its puffs. The biggest cover counts.
+function getCloudCoverOfLight(position, radius, time) {
+  let biggestCover = 0;
+  getShownClouds().forEach((cloud) => {
+    const x = getCloudX(cloud, time);
+    const left = x + Math.min(...cloud.puffs.map((puff) => puff.dx - puff.r));
+    const right = x + Math.max(...cloud.puffs.map((puff) => puff.dx + puff.r));
+    const top = cloud.y - Math.max(...cloud.puffs.map((puff) => puff.dy + 2 * puff.r));
+    const bottom = cloud.y;
+    // How much of the light's width and height the box covers, each from 0 to 1.
+    const coveredWidth = Math.min(right, position.x + radius) - Math.max(left, position.x - radius);
+    const coveredHeight = Math.min(bottom, position.y + radius) - Math.max(top, position.y - radius);
+    if (coveredWidth <= 0 || coveredHeight <= 0) {
+      return;
+    }
+    const cover = (coveredWidth / (2 * radius)) * (coveredHeight / (2 * radius));
+    biggestCover = Math.max(biggestCover, Math.min(1, cover));
+  });
+  return biggestCover;
+}
+
+// A cloud in front of the sun or the moon dims its light while it passes: its reflection on the
+// water gets weaker (lightStrength, see moon.js). The cloud itself is drawn over the disc.
+// isSun tells if the light is the sun or the moon, for its size.
+export function dimLightBehindClouds(skyColors, position, isSun, time) {
+  let radius = MOON_RADIUS;
+  if (isSun) {
+    radius = SUN_RADIUS;
+  }
+  const cover = getCloudCoverOfLight(position, radius, time);
+  if (cover === 0) {
+    return skyColors;
+  }
+  return { ...skyColors, lightStrength: skyColors.lightStrength * (1 - 0.7 * cover) };
 }
