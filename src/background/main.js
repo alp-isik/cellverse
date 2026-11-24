@@ -26,6 +26,12 @@ import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 
 const FRAMES_PER_SECOND = 12;
 const MOVING_FRAMES_PER_SECOND = 60;
+// On a slow device, where a drawing takes longer than SLOW_DRAWING_MS on average, the camera moves
+// at SLOW_MOVING_FRAMES_PER_SECOND, so a slide stays even and does not stutter.
+const SLOW_DRAWING_MS = 12;
+const SLOW_MOVING_FRAMES_PER_SECOND = 30;
+// How long a drawing takes, on average over the last drawings, in ms.
+let averageDrawingMs = 0;
 
 // Counts how often the layers were drawn. A scene layer that is not from this round is drawn again.
 let layerRound = 0;
@@ -114,11 +120,17 @@ function onScreenFrame() {
   let framesPerSecond = FRAMES_PER_SECOND;
   if (isCameraMoving()) {
     framesPerSecond = MOVING_FRAMES_PER_SECOND;
+    if (averageDrawingMs > SLOW_DRAWING_MS) {
+      framesPerSecond = SLOW_MOVING_FRAMES_PER_SECOND;
+    }
   }
   // 0.9 leaves room for screen frames that come a little early, so a 60 Hz screen does not skip
   // every other drawing.
   if (time - lastLayerTime >= 0.9 / framesPerSecond) {
+    const drawingStart = performance.now();
     drawFrame();
+    // Each new drawing counts for a tenth of the average, so one slow drawing does not change much.
+    averageDrawingMs = averageDrawingMs * 0.9 + (performance.now() - drawingStart) * 0.1;
   } else if (isCameraMoving()) {
     const now = getPageTime();
     putWorldOnScreen(now, time, getSkyState(now, time));
