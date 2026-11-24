@@ -16,7 +16,7 @@ A live digital clock over an animated pixel-art scene that follows the season an
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
 - Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
-- The real weather at your location, from the free Open-Meteo API: clouds and a grey sky, rain with rings on the water, snow in any season, fog, lightning in a storm, and wind that makes the pines sway harder. A weather icon, the temperature, the place, the weather in words and the wind show under the clock
+- The real weather at your location, from the free Open-Meteo API: clouds and a grey sky, rain with rings on the water, snow in any season, fog, lightning in a storm, and wind that makes the pines and the palm sway harder. Clouds dim the sun and the moon and throw shadows on the ground, birds stay away in bad weather, and the boat stays at its dock in a storm. A weather icon, the temperature, the place, the weather in words and the wind show under the clock
 - A city search, like in my old weather app: click the weather under the clock and type a city. The clock shows its local time, season, sun and weather, and "My place" goes back. A big city (over 100 000 people) gets a skyline along the far shore, with windows that glow at night. Paris, Sydney, Oslo and Istanbul also get their landmark
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - South of the equator, the seasons switch around, and the moon is lit on the other side
@@ -46,7 +46,7 @@ To build the page for the web, run `npm run build`. The page is then in `dist/`.
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
-The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is only used to work out sunrise and sunset, and it never leaves the browser. If you say no, the clock uses Oslo.
+The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset, and to ask the free Open-Meteo API for the weather there, rounded to about 1 km. It is not sent anywhere else. If you say no, the clock uses Oslo.
 
 ### Phones and tablets
 
@@ -61,7 +61,7 @@ Add `?demo` to the address to test the seasons and times of day. The clock and t
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds).
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
-- **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse and the palm can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
+- **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse, the palm and the deer can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
 - **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow and Storm are for testing. Also `?weather=rain` in the address.
 - **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
 
