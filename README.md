@@ -38,11 +38,11 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```bash
    npm install
    ```
-3. Start the clock. It opens in the browser with the demo panel:
+3. Start Pixel Window. It opens in the browser with the demo panel:
    ```bash
    npm start
    ```
-   `npm run dev` starts it without opening the browser. In VS Code, the task "Start the clock" does the same (Ctrl+Shift+B).
+   `npm run dev` starts it without opening the browser. In VS Code, the task "Start Pixel Window" does the same (Ctrl+Shift+B).
 
 To run the tests, run `npm test` (Vitest, in jsdom). GitHub runs them and the build on every push (`.github/workflows/test.yml`). To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages, when it is started in the Actions tab.
 
@@ -82,7 +82,7 @@ With a test season, the sun follows a day in the middle of that season, so summe
 index.html            the page: the background canvas, the clock and the demo panel
 package.json          the npm scripts: start, dev, build, test, screenshots, compare, speed, gif
 vite.config.mjs       the Vite settings, and the test settings
-.vscode/              the VS Code tasks (start the clock, Chrome at max detail) and the Live Server setting
+.vscode/              the VS Code tasks (Start Pixel Window, Chrome at max detail) and the Live Server setting
 .github/workflows/    test.yml runs the tests and the build on every push, deploy-pages.yml puts the
                       clock on GitHub Pages when started by hand
 src/
@@ -123,7 +123,7 @@ src/
 tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
                       the seasons, settled snow, the weather retry and the join details
 tools/
-  test-browser.js     starts the clock on Vite and Chrome, for the tools below
+  test-browser.js     starts Pixel Window on Vite and Chrome, for the tools below
   screenshots/        takes screenshots with frozen time, to check that a change keeps the look
   speed/              times how long one frame takes to draw, in each season
   gif/                makes the GIF at the top of this README (needs Python with Pillow)
