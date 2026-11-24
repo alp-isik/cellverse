@@ -69,7 +69,7 @@ function showCity(city) {
   place.isSearchedCity = true;
   setShownTimeZone(city.timezone);
   // The geocoding answer has no population for some places. Then it counts as small.
-  setSkylineShown(city.population !== undefined && city.population >= BIG_CITY_POPULATION);
+  setSkylineShown(city.population !== undefined && city.population >= BIG_CITY_POPULATION, city.name);
   setTestValue("city", city.name);
   homeButton.hidden = false;
   refreshWeather();
