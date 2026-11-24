@@ -385,6 +385,9 @@ function drawBendingTier(tierCanvas, pine, tier, bend) {
 // name must be different for each pine.
 export function drawSwayingPine(name, pine, colors, time) {
   const maxBranchLength = getPineMaxBranchLength(pine);
+  if (colors.footShadow !== undefined) {
+    drawPineFootShadow(pine, maxBranchLength, colors.footShadow);
+  }
   const trunkArea = {
     x: toFinePixel(pine.x - maxBranchLength * PINE_CORE_SHARE - 1),
     y: toFinePixel(pine.baseY - pine.height - 2),
@@ -399,6 +402,16 @@ export function drawSwayingPine(name, pine, colors, time) {
     const tierCanvas = getCachedCanvas(name + "-tier-" + tier.index, colors, drawTier, tier.area);
     drawBendingTier(tierCanvas, pine, tier, getPineTierBend(pine, tier, time));
   });
+}
+
+// A flat blue shadow on the snow at the foot of a pine, under its lowest branches: 2 rows of fine
+// pixels, the lower one shorter, so it looks like a flat oval.
+function drawPineFootShadow(pine, maxBranchLength, color) {
+  const halfWidth = toFinePixel(maxBranchLength * 0.7);
+  const lowerHalfWidth = toFinePixel(maxBranchLength * 0.45);
+  ctx.fillStyle = color;
+  ctx.fillRect(pine.x - halfWidth, pine.baseY - FINE_PIXEL, halfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
+  ctx.fillRect(pine.x - lowerHalfWidth, pine.baseY, lowerHalfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
 }
 
 // The length of one snow lump along a stroke, in grid steps.

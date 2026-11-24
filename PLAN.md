@@ -152,7 +152,7 @@ One web app works on all screens, so the shared base comes first.
 - Next from the review of the winter trees (2026-11-23):
   - [x] Vary the space between the tiers (3 to 5 steps) and the branch lengths, so a pine does not look like stacked plates (`getPineTiers`, 2026-11-24).
   - [x] Trunks in browns near the cabin logs, not the pinkish brown (2026-11-24).
-  - [ ] A blue snow shadow at the foot of each pine. It needs a wider cached trunk picture (`drawSwayingPine`).
+  - [x] A blue snow shadow at the foot of each big pine (2026-11-24, `drawPineFootShadow`).
   - [ ] Wider pines (branches 0.38 to 0.40 of the height, now 0.32) and 3 different heights for the big pines on the right. This changes Alp's layout, so ask him first.
 - [x] A better autumn bench (2026-11-21): 2 wooden slats with a light top edge, the seat's edge, dark iron ends with armrests and feet, and a few fallen leaves.
 - [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
