@@ -29,6 +29,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 23  | 2026-11-24 | [The name of my own place, and the pixel text](#23-the-name-of-my-own-place-and-the-pixel-text) |
 | 24  | 2026-11-24 | [Pixel Window, and a live tab icon](#24-pixel-window-and-a-live-tab-icon) |
 | 25  | 2026-11-24 | [Clean-up after the rename](#25-clean-up-after-the-rename) |
+| 26  | 2026-11-24 | [Sizes, people and animals](#26-sizes-people-and-animals) |
 
 ## 1. First clock
 
@@ -428,8 +429,42 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Learned: `git pull --rebase` drops merge commits that are not pushed yet. `git pull --rebase=merges` keeps them.
 - Learned: after a history rewrite, GitHub can show an old contributor on the repo page for a while.
 
+## 26. Sizes, people and animals
+
+2026-11-24
+
+![People on their paths: the autumn bench and path lights, a dog on a leash in the winter snow, umbrellas and puddles in the rain, and the path lights in spring at night](images/26-people-and-paths.png)
+
+![The towers: the Eiffel Tower, Big Ben, the Empire State Building and Tokyo Tower](images/26-landmarks-towers.png)
+
+![The low landmarks: the Sydney Opera House, the Oslo Opera House, a mosque in Istanbul and the Colosseum](images/26-landmarks-low.png)
+
+![The northern lights as one belt with thin rays](images/26-aurora-belt.png)
+
+![The deer in fine pixels, the squirrel in autumn, and the fox at night](images/26-animals.png)
+
+![2 spring cherry trees added to autumn at dusk, with the Add list](images/26-cherry-in-autumn.png)
+
+- Added: one scale for all sizes (`drawing/sizes.js`). We look from a hill, 9 m up, so a thing lower on the screen is closer and bigger. The cabin door and the trees already fit it. The size table is in the plan.
+- Changed: the people are drawn in code at their real size: an adult is 1.75 m, a kid 1.2 m. Seen from the side, their legs and arms swing at the pace they walk. They wear hats in winter, and carry umbrellas in the rain. The couple walks a black dog on a leash. They also walk in the evening and in the rain, like dog owners do. When it is below 3°C, their breath shows as a small white cloud.
+- Added: puddles on the dirt paths of spring and autumn in the rain, and low path lights that throw a warm pool of light on the path at night.
+- Changed: the bench is half its old size, 1.8 m wide. The deer is twice as big, in fine pixels. The ducks are smaller, and swim nearer the shore.
+- Added: a path at the front of each season, where the people walk: dirt in spring and autumn, a boardwalk on the summer sand, and trodden snow in winter. It goes on into the joins, and the people walk on into the joins too.
+- Fixed: the people walked in front of the big trees at the edges. Now the parts in front of the path are drawn again over them, so they walk behind the trunks and the low pine branches.
+- Added: the people and the animals follow the weather and the time. In a storm everyone stays home. At night fewer people walk, and late at night no one. The ducks sleep at night.
+- Added: gulls over the summer sea, a fish that jumps in the spring and autumn lakes, a squirrel in autumn, 3 butterflies in spring, and in the winter snow a hare by day and a fox at night, with tracks.
+- Changed: the weather icon is as tall as a capital letter, and stands on the line of the text.
+- Changed: the GIF shows the weather line, with a test temperature (`?temperature=14`).
+- Changed: the 8 landmarks are drawn again, bigger and with a lit side and windows. The Eiffel Tower is bronze, so it shows on the blue mountain. The Colosseum is warm stone, with wide arches and shaded ends.
+- Changed: the northern lights are one belt that bends across the sky, with thin rays that flicker slowly.
+- Changed: the demo panel, the edit bar and the city search have a pixel frame: stepped corners and a thin light line inside.
+- Added: the Add list in the edit mode has the parts of all seasons. A cherry tree in autumn keeps its blossoms, in the dusk or night tint of autumn.
+- Tried: a white mountain hare. It is true to nature, but it does not show on the snow, so the hare is brown.
+- Learned: a frame of a season takes 2.3 to 3.9 ms, about 0.3 ms more than before, and 3.5 ms for winter at night, because the aurora has twice as many strips. A join takes 7.0 to 10.1 ms, up to 1.5 ms more: it draws the people of both seasons, and the join from summer to autumn draws its path in every frame, because its tide moves.
+- Learned: the colors of a season are the key of its cached land. A raw number in them, the sky's tint amount, changed a tiny bit in every frame, so winter drew its whole land again each time: 11.6 ms per frame. Rounded to 2 decimals, it is 3.5 ms again.
+
 ## Next
 
-- My open feedback of 2026-11-24: sizes that make sense first, then the sun or moon under the clock, the landmarks and the aurora belt.
+- Look at the new sizes, people and landmarks, and commit the work.
+- Winter trees: a bit more work, and maybe wider pines.
 - Put the clock online on GitHub Pages.
-- Parts from other seasons, like a cherry tree in autumn.

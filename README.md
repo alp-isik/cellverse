@@ -8,17 +8,18 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 
 - Shows the current time as `HH:MM:SS`, in a bold pixel font drawn in code. The place name above it and the weather under it use the same font, one size smaller, with letters and accents
 - A different scene for each season:
-  - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, a butterfly and falling petals
-  - **Summer**: a beach with 2 palms and coconuts, waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages. Fireflies blink over the beach at night
-  - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench, falling leaves, and ducks on the lake
-  - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, falling snow, a grazing deer, and northern lights on clear nights
+  - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, butterflies, a fish that jumps in the lake, and falling petals
+  - **Summer**: a beach with 2 palms and coconuts, waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages. Gulls glide over the sea by day, and fireflies blink over the beach at night
+  - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench, falling leaves, ducks and a jumping fish on the lake, and a squirrel
+  - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, falling snow, a grazing deer, a hare by day and a fox at night with their tracks, and a belt of northern lights on clear nights
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon in its real phase and blinking stars take its place, with a shooting star now and then
 - Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
 - The real weather at your location, from the free Open-Meteo API: clouds and a grey sky, rain with rings on the water, snow in any season that settles on the ground in a long snowfall, fog, lightning in a storm, and wind that makes the pines, the palm and the leafy trees sway harder. Clouds dim the sun and the moon and throw shadows on the ground, birds stay away in bad weather, and the boat stays at its dock in a storm. A weather icon, the temperature, the weather in words and the wind show under the clock
 - A city search, like in my old weather app: click the place name above the clock and type a city. While you type, a list shows the matching cities with their region and country, like "Paris, Texas, United States". The clock shows its local time, season, sun and weather, and "My place" goes back. A big city (over 100 000 people) gets a skyline along the far shore, at the start, at your own place and after a search, with windows that glow at night. Paris, Sydney, Oslo, Istanbul, London, New York, Tokyo and Rome also get their landmark
-- Little people walk across the front of each season: a family, a couple and a child, in coats in winter
+- Little people walk on a path across the front of each season: a family, a couple with a dog, an older man and a child. They wear coats in winter, carry umbrellas in the rain, and their breath shows when it is cold. Puddles form on the paths in the rain, and low lights along the park paths glow at night. Fewer walk at night, and in a storm everyone, people and animals, stays home
+- Every part has a size that fits the others, on one scale: a person fits the bench, a duck fits the lake
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
@@ -63,7 +64,7 @@ Add `?demo` to the address to test the seasons and times of day. The clock and t
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds).
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
-- **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse, the palm and the deer can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The list next to **Add** has the kinds of parts in the season, and **Add** puts a new one in the middle. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
+- **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse, the palm and the deer can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The list next to **Add** has the kinds of parts in all seasons, and **Add** puts a new one in the middle. A part from another season, like a cherry tree in autumn, keeps its own colors. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
 - **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow and Storm are for testing. Also `?weather=rain` in the address.
 - **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
 
@@ -72,6 +73,7 @@ Add `?demo` to the address to test the seasons and times of day. The clock and t
 - `?city=Tokyo` opens the clock on a city, so a link can show it. A search does not change the address, so a reload goes back to your own place.
 - `?season=winter` shows a season: `spring`, `summer`, `autumn` or `winter`.
 - `?hour=23` starts the clock at an hour of today, for example `6.5` for 06:30.
+- `?weather=snow&temperature=-3` shows a test weather with a test temperature, also without the network.
 - Use them together: `?season=winter&hour=23&demo`.
 
 With a test season, the sun follows a day in the middle of that season, so summer gets long days and winter gets short ones.
@@ -107,7 +109,8 @@ src/
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
-                      pines, grass, falling things, the city skyline and its landmarks
+                      pines, grass, falling things, the city skyline and its landmarks, sizes
+                      (one scale for all parts) and the walk path
     sky/              sun.js (location, sunrise and sunset, where the sun and moon are),
                       sky.js (sky colors, sun, stars, clouds and birds), moon.js (the moon phase)
                       and northern-lights.js
@@ -121,7 +124,8 @@ src/
     main.js           draws the scene 12 times per second, 60 while the camera moves
                       (30 on a slow device)
 tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
-                      the seasons, settled snow, the weather retry and the join details
+                      the seasons, settled snow, the weather retry, the join details, the
+                      scale of sizes and the hours when people walk
 tools/
   test-browser.js     starts Pixel Window on Vite and Chrome, for the tools below
   screenshots/        takes screenshots with frozen time, to check that a change keeps the look

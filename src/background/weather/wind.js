@@ -1,7 +1,7 @@
 // The wind: the real wind speed, or the wind of the test weather. Pines sway harder, clouds drift
 // faster, falling leaves and petals blow further, and rain slants more.
 
-import { WEATHER_LOOKS, getTestWeatherKind, weather } from "./weather.js";
+import { WEATHER_LOOKS, getTestWeatherKind, getWeatherLook, weather } from "./weather.js";
 
 // Up to this speed in km/h, the scene looks as it always did. Above it, things move more.
 const CALM_WIND_SPEED = 10;
@@ -33,4 +33,16 @@ export function getWindStrength() {
   const extraSpeed = Math.max(0, getWindSpeed() - CALM_WIND_SPEED);
   const extraShare = Math.min(1, extraSpeed / STORM_WIND_EXTRA);
   return 1 + extraShare * (MAX_WIND_STRENGTH - 1);
+}
+
+// From this wind speed in km/h, the weather is too stormy to be out.
+const STORMY_WIND_SPEED = 40;
+
+// True in a thunderstorm or a wind of STORMY_WIND_SPEED or more: the boat stays at its dock, and the
+// people and the animals stay home (see people.js and animals.js).
+export function isTooStormyToBeOut() {
+  if (getWeatherLook().thunder || getWindSpeed() >= STORMY_WIND_SPEED) {
+    return true;
+  }
+  return false;
 }

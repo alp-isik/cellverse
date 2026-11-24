@@ -50,11 +50,16 @@ function getCases() {
   cases.push({ name: "demo-hidden", values: { hour: 12, demo: "", keys: "h" } });
   // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,
   // and Reset after both. The Reset shot must have the same pixels as "edit-autumn".
-  const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "160,160,120,150" };
+  const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "162,166,122,156" };
   cases.push({ name: "edit-autumn", values: { season: "autumn", hour: 12, edit: "" } });
   cases.push({ name: "edit-autumn-drag", values: benchDrag });
   cases.push({ name: "edit-autumn-duplicate", values: { ...benchDrag, click: "edit-duplicate" } });
   cases.push({ name: "edit-autumn-reset", values: { ...benchDrag, click: "edit-duplicate,edit-reset" } });
+  // A part from another season: a cherry tree of spring in autumn at dusk, in the dusk tint, and a
+  // duplicate of it.
+  const addCherry = { season: "autumn", hour: 17, edit: "", drag: "160,20,160,20", add: "spring/small cherry tree 1" };
+  cases.push({ name: "edit-autumn-add-cherry", values: { ...addCherry, click: "edit-add" } });
+  cases.push({ name: "edit-autumn-add-cherry-twice", values: { ...addCherry, click: "edit-add,edit-duplicate" } });
   // A copy of a tree and of a pine, picked with a drag that does not move them. Each copy must
   // have its own look.
   const pickYellowTree = { season: "autumn", hour: 12, edit: "", drag: "62,130,62,130" };
@@ -83,6 +88,8 @@ function getCases() {
   cases.push({ name: "weather-storm-night", values: { season: "winter", hour: 23, weather: "storm" } });
   // Fog, and a lightning strike (it strikes when the animation clock is a multiple of 7 seconds).
   cases.push({ name: "weather-fog", values: { season: "autumn", hour: 12, weather: "fog" } });
+  // The weather line under the clock with a temperature, as with the network.
+  cases.push({ name: "weather-line", values: { season: "winter", hour: 12, weather: "snow", temperature: -3 } });
   cases.push({ name: "weather-lightning", values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 } });
   // Rain rings in the joins: on open water on both sides, and fading out toward the winter ice.
   cases.push({ name: "join-summer-autumn-rain", values: { tour: "paused", cam: 0.5, hour: 12, weather: "rain" } });
@@ -101,6 +108,14 @@ function getCases() {
   cases.push({ name: "shooting-star", values: { season: "autumn", hour: 23, seconds: 23.2 } });
   // The ducks on the autumn lake, when they swim in the middle of it.
   cases.push({ name: "ducks", values: { season: "autumn", hour: 12, seconds: 120 } });
+  // The new animals: the hare by day and the fox at night in the winter snow, with their tracks, and a
+  // fish in the air over the autumn lake. The gulls fly in every summer day shot.
+  cases.push({ name: "animals-hare", values: { season: "winter", hour: 12, seconds: 40 } });
+  cases.push({ name: "animals-fox", values: { season: "winter", hour: 23, seconds: 40 } });
+  cases.push({ name: "animals-fish", values: { season: "autumn", hour: 12, seconds: 9.35 } });
+  cases.push({ name: "animals-squirrel", values: { season: "autumn", hour: 12, seconds: 14.2 } });
+  // In the evening only one group of people walks.
+  cases.push({ name: "people-evening", values: { season: "spring", hour: 21, seconds: 20 } });
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.
   cases.push({ name: "boat-in-storm", values: { season: "summer", hour: 12, weather: "storm", seconds: 60 } });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).

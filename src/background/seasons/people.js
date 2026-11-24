@@ -1,73 +1,359 @@
-// People who walk across the front of each season: 3 adults and 3 kids, in small groups. They are our
-// own little characters in pixel art, with 2 pictures each that make the legs walk.
-// In winter they wear coats, in summer light shirts. In the rain they stay home.
+// People who walk across the front of each season: 4 adults and 3 kids, in small groups, and a dog. They are our
+// own little characters, seen from the side, drawn in code at their real size (see sizes.js). Their
+// legs and arms swing as they walk.
+// In winter they wear coats and hats. In the rain they carry umbrellas. At night fewer people walk,
+// late at night no one, and in a storm everyone stays home.
 
-import { WIDTH, toFinePixel } from "../drawing/canvas.js";
-import { tintColors } from "../drawing/colors.js";
-import { drawColorPicture } from "../drawing/shapes.js";
-import { getWeatherLook } from "../weather/weather.js";
+import { getCurrentHour, getPageTime } from "../../core/time.js";
+import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
+import { mixColors, tintColors } from "../drawing/colors.js";
+import { drawModels, drawModelsEachFrame, getModelBox } from "../drawing/models.js";
+import { drawLine } from "../drawing/shapes.js";
+import { getStepsPerMeter } from "../drawing/sizes.js";
+import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
+import { isTooStormyToBeOut } from "../weather/wind.js";
 
-// One character per PERSON_PIXEL: h is the hair, s the skin, c the shirt or coat, p the trousers.
-// The first picture has the legs apart, the second has them together.
-const ADULT = [
-  [".h.", ".s.", "ccc", ".c.", ".c.", ".p.", "p.p", "p.p"],
-  [".h.", ".s.", "ccc", ".c.", ".c.", ".p.", ".p.", ".p."],
-];
-const KID = [
-  [".h.", ".s.", "ccc", ".c.", "p.p", "p.p"],
-  [".h.", ".s.", "ccc", ".c.", ".p.", ".p."],
-];
+// How tall a person is, in meters.
+const ADULT_METERS = 1.75;
+const KID_METERS = 1.2;
 
 // Each person: kid or adult, hair and skin, a shirt for spring, summer and autumn, a coat for winter,
-// trousers, and where it walks: its place in its group, the group's start and speed, and its way.
-// direction is 1 to the right and -1 to the left.
+// trousers, an umbrella for the rain, its group, and how far it walks behind the first one of its
+// group, in meters.
 const PEOPLE = [
-  { picture: ADULT, hair: "#3a2a20", skin: "#f1c7a0", shirt: "#3f7fc4", coat: "#8a2f2a", trousers: "#2f3a4a", group: 0, gap: 0 },
-  { picture: KID, hair: "#c8923a", skin: "#f1c7a0", shirt: "#e8c23a", coat: "#2f6a8a", trousers: "#3a4a6a", group: 0, gap: 4 },
-  { picture: KID, hair: "#3a2a20", skin: "#f1c7a0", shirt: "#e06a8a", coat: "#d8d4c8", trousers: "#5a4a3a", group: 0, gap: 8 },
-  { picture: ADULT, hair: "#1e1612", skin: "#8d5a3b", shirt: "#f2efe6", coat: "#3a4a3a", trousers: "#3a3a42", group: 1, gap: 0 },
-  { picture: ADULT, hair: "#5a3a26", skin: "#c98f63", shirt: "#4f9a5a", coat: "#5a3a6a", trousers: "#2a2a30", group: 1, gap: 4 },
-  { picture: KID, hair: "#1e1612", skin: "#c98f63", shirt: "#e8843a", coat: "#c8423a", trousers: "#2f3a4a", group: 2, gap: 0 },
+  { isKid: false, hair: "#1e1612", skin: "#8d5a3b", shirt: "#f2efe6", coat: "#3a4a3a", trousers: "#3a3a42", umbrella: "#2f5a8a", group: 0, gap: 0 },
+  { isKid: false, hair: "#5a3a26", skin: "#c98f63", shirt: "#4f9a5a", coat: "#5a3a6a", trousers: "#2a2a30", umbrella: "#c8423a", group: 0, gap: 0.9 },
+  { isKid: false, hair: "#3a2a20", skin: "#f1c7a0", shirt: "#3f7fc4", coat: "#8a2f2a", trousers: "#2f3a4a", umbrella: "#e8c23a", group: 1, gap: 0 },
+  { isKid: true, hair: "#c8923a", skin: "#f1c7a0", shirt: "#e8c23a", coat: "#2f6a8a", trousers: "#3a4a6a", umbrella: "#e06a8a", group: 1, gap: 1 },
+  { isKid: true, hair: "#3a2a20", skin: "#f1c7a0", shirt: "#e06a8a", coat: "#d8d4c8", trousers: "#5a4a3a", umbrella: "#4f9a5a", group: 1, gap: 2 },
+  { isKid: true, hair: "#1e1612", skin: "#c98f63", shirt: "#e8843a", coat: "#c8423a", trousers: "#2f3a4a", umbrella: "#3f7fc4", group: 2, gap: 0 },
+  { isKid: false, hair: "#8a8a8a", skin: "#f1c7a0", shirt: "#8a6a4e", coat: "#4a3a2a", trousers: "#3a3a42", umbrella: "#2a2a30", group: 3, gap: 0 },
 ];
+// The couple of group 0 walks a dog on a leash, a bit ahead of them. They are the ones who also walk
+// in the evening and in the rain, like dog owners do. gap is in meters, and less than 0 is ahead.
+const DOG = { group: 0, gap: -1.4, fur: "#2e2622", dark: "#151110", leash: "#c8423a" };
+const DOG_STEP_METERS = 0.3;
+
+// Each group: where it starts, in grid steps, its speed in meters per second, and its way (1 is to
+// the right, -1 to the left). A family with kids walks slower than 2 adults.
+// The order counts: at night only the first groups walk (see getGroupCountOut).
 const GROUPS = [
-  { startX: 40, speed: 3, direction: 1 },
-  { startX: 220, speed: 2.4, direction: -1 },
-  { startX: 120, speed: 3.6, direction: 1 },
+  { startX: 220, speed: 1.3, direction: -1 },
+  { startX: 40, speed: 1, direction: 1 },
+  { startX: 120, speed: 1.5, direction: 1 },
+  { startX: 300, speed: 1.1, direction: -1 },
 ];
 // Where the people walk: the bottom of their feet, near the front of the scene.
 const WALK_Y = 177;
-// A group walks off one side and comes back on the other after this much room.
-const WALK_LOOP_ROOM = 30;
-// The size of one pixel of a person, in grid steps. An adult is then 8 steps tall, like the bench.
-const PERSON_PIXEL = 1;
-// How often the legs change picture, in seconds.
-const STEP_SECONDS = 0.25;
+// A group walks off one side and comes back on the other after this much room, in grid steps.
+// So the way is empty for a while now and then. Half of it is past each edge of the season: the people
+// walk on through the join next to it (see drawJoinPiece in camera.js), so they do not vanish in view.
+const WALK_LOOP_ROOM = 340;
+// How far a person gets with one step, in meters. The legs swing once for each step.
+const ADULT_STEP_METERS = 0.7;
+const KID_STEP_METERS = 0.5;
+// How far the legs and arms swing to each side, as an angle.
+const LEG_SWING = 0.4;
+const ARM_SWING = 0.5;
+const SHOE_COLOR = "#2a2422";
+// Below this temperature in degrees C, the breath shows as a small white cloud.
+const BREATH_TEMPERATURE = 3;
+// Each person breathes out once in this many seconds, and the cloud shows for the first part of it.
+const BREATH_SECONDS = 3;
+const BREATH_SHOW_SHARE = 0.4;
 
-function mirrorPicture(rows) {
-  return rows.map((row) => row.split("").reverse().join(""));
+// True when it is cold enough to see the breath. Without the network the temperature is not known,
+// and then only winter counts as cold.
+function isBreathVisible(season) {
+  const temperature = getShownTemperature();
+  if (temperature === null && season === "winter") {
+    return true;
+  }
+  if (temperature !== null && temperature < BREATH_TEMPERATURE) {
+    return true;
+  }
+  return false;
+}
+
+// How many groups walk at this hour: all of them by day, 1 in the early morning and the late evening,
+// and none late at night. In the rain, fewer people go out.
+export function getGroupCountOut(hour) {
+  let count = 0;
+  if (hour >= 7 && hour < 20) {
+    count = GROUPS.length;
+  } else if (hour >= 5 && hour < 23) {
+    count = 1;
+  }
+  if (getWeatherLook().rain > 0) {
+    count = Math.min(count, 2);
+  }
+  return count;
 }
 
 // Draws the people of a season. They walk at places in the scene, so each season has its own walkers.
-export function drawPeople(season, time, sky) {
-  if (getWeatherLook().rain > 0) {
+// shiftX moves them, so a join can draw the people of the season next to it in its own x.
+export function drawPeople(season, time, sky, shiftX = 0) {
+  if (isTooStormyToBeOut()) {
     return;
   }
+  const groupCount = getGroupCountOut(getCurrentHour(getPageTime()));
+  const hasUmbrellas = getWeatherLook().rain > 0;
+  const isCold = isBreathVisible(season);
+  const stepsPerMeter = getStepsPerMeter(WALK_Y);
   const loopWidth = WIDTH + WALK_LOOP_ROOM;
+
+  // Where a walker of a group is: the group's place, minus its gap behind the first one, in meters.
+  const getWalkerX = (group, gap) => {
+    const walkedSteps = time * group.speed * stepsPerMeter * group.direction;
+    const groupX = (((group.startX + walkedSteps) % loopWidth) + loopWidth) % loopWidth;
+    return groupX - WALK_LOOP_ROOM / 2 - gap * stepsPerMeter * group.direction + shiftX;
+  };
+
+  if (DOG.group < groupCount) {
+    const group = GROUPS[DOG.group];
+    const dogColors = tintColors({ fur: DOG.fur, dark: DOG.dark, leash: DOG.leash }, sky.colors.tint, sky.colors.tintAmount);
+    drawDogOnLeash(dogColors, getWalkerX(group, DOG.gap), getWalkerX(group, 0), time * group.speed, group.direction);
+  }
+
   PEOPLE.forEach((person, i) => {
+    if (person.group >= groupCount) {
+      return;
+    }
     const group = GROUPS[person.group];
-    const groupX = (((group.startX + time * group.speed * group.direction) % loopWidth) + loopWidth) % loopWidth;
+    const walkedMeters = time * group.speed;
     // The others in a group walk behind the first one.
-    const x = toFinePixel(groupX - WALK_LOOP_ROOM / 2 - person.gap * group.direction);
+    const x = getWalkerX(group, person.gap);
     let clothes = person.shirt;
     if (season === "winter") {
       clothes = person.coat;
     }
-    const colors = tintColors({ h: person.hair, s: person.skin, c: clothes, p: person.trousers }, sky.colors.tint, sky.colors.tintAmount);
-    const step = Math.floor(time / STEP_SECONDS + i) % 2;
-    let rows = person.picture[step];
-    if (group.direction < 0) {
-      rows = mirrorPicture(rows);
+    const dayColors = {
+      hair: person.hair,
+      skin: person.skin,
+      clothes,
+      sleeve: mixColors(clothes, "#000000", 0.2),
+      trousers: person.trousers,
+      backLeg: mixColors(person.trousers, "#000000", 0.3),
+      shoes: SHOE_COLOR,
+      umbrella: person.umbrella,
+      umbrellaShade: mixColors(person.umbrella, "#000000", 0.3),
+    };
+    const colors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
+    // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
+    let breathShare = null;
+    if (isCold) {
+      breathShare = ((time + i * 0.9) % BREATH_SECONDS) / BREATH_SECONDS;
     }
-    drawColorPicture(rows, colors, x, WALK_Y - rows.length * PERSON_PIXEL, PERSON_PIXEL);
+    const look = { isWinter: season === "winter", hasUmbrella: hasUmbrellas, breathShare };
+    drawPerson(person, colors, look, x, walkedMeters, group.direction);
   });
+}
+
+// Draws one person, with the feet at footX on WALK_Y. direction is 1 when it walks to the right.
+// Back parts first (the far arm and leg), then the body and head, then the near arm and leg.
+function drawPerson(person, colors, look, footX, walkedMeters, direction) {
+  const stepsPerMeter = getStepsPerMeter(WALK_Y);
+  let height = ADULT_METERS * stepsPerMeter;
+  let stepMeters = ADULT_STEP_METERS;
+  // A kid's head is bigger next to its body.
+  let headShare = 0.14;
+  if (person.isKid) {
+    height = KID_METERS * stepsPerMeter;
+    stepMeters = KID_STEP_METERS;
+    headShare = 0.19;
+  }
+  const headSize = toFinePixel(height * headShare);
+  const bodyLength = toFinePixel(height * 0.32);
+  const bodyWidth = toFinePixel(height * 0.17);
+  const legLength = height - headSize - bodyLength;
+  const armLength = height * 0.38;
+
+  // The legs swing once for each step. The hips go up and down a little, so the feet stay on the ground.
+  const legAngle = Math.sin((walkedMeters / stepMeters) * Math.PI) * LEG_SWING;
+  const armAngle = -legAngle * (ARM_SWING / LEG_SWING);
+  const hipX = toFinePixel(footX);
+  const hipY = toFinePixel(WALK_Y - legLength * Math.cos(legAngle));
+  const bodyTopY = hipY - bodyLength;
+  const shoulderY = bodyTopY + FINE_PIXEL;
+
+  drawArm(colors, hipX, shoulderY, armLength, -armAngle * direction);
+  drawLeg(hipX, hipY, legLength, -legAngle * direction, direction, colors.backLeg, colors.shoes);
+  drawLeg(hipX, hipY, legLength, legAngle * direction, direction, colors.trousers, colors.shoes);
+
+  // The body. A winter coat goes down over the hips.
+  let bodyBottomY = hipY;
+  if (look.isWinter) {
+    bodyBottomY = hipY + toFinePixel(height * 0.08);
+  }
+  const bodyLeftX = hipX - toFinePixel(bodyWidth / 2);
+  ctx.fillStyle = colors.clothes;
+  ctx.fillRect(bodyLeftX, bodyTopY, bodyWidth, bodyBottomY - bodyTopY);
+
+  drawHead(colors, look, hipX, bodyTopY, headSize, direction);
+  if (look.breathShare !== null && look.breathShare < BREATH_SHOW_SHARE) {
+    drawBreath(hipX + direction * (headSize / 2), bodyTopY - headSize / 2, look.breathShare / BREATH_SHOW_SHARE, direction);
+  }
+
+  if (look.hasUmbrella) {
+    drawUmbrella(colors, hipX + direction * FINE_PIXEL * 2, bodyTopY - headSize, stepsPerMeter);
+  } else {
+    drawArm(colors, hipX, shoulderY, armLength, armAngle * direction);
+  }
+}
+
+// A straight arm or leg from (fromX, fromY), at an angle from straight down. A positive angle points
+// to the right. Returns the end, where the hand or the foot is.
+function drawLimb(fromX, fromY, length, angle, thickness, color) {
+  const toX = fromX + Math.sin(angle) * length;
+  const toY = fromY + Math.cos(angle) * length;
+  ctx.fillStyle = color;
+  drawLine(fromX, fromY, toX, toY, thickness);
+  return { x: toFinePixel(toX), y: toFinePixel(toY) };
+}
+
+// An arm in the sleeve's color, with a hand of skin at its end.
+function drawArm(colors, shoulderX, shoulderY, length, angle) {
+  const hand = drawLimb(shoulderX, shoulderY, length - FINE_PIXEL, angle, FINE_PIXEL, colors.sleeve);
+  ctx.fillStyle = colors.skin;
+  ctx.fillRect(hand.x, hand.y + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
+}
+
+// A leg: 1 step thick, with a shoe that points the way the person walks.
+function drawLeg(hipX, hipY, length, angle, direction, color, shoeColor) {
+  // The leg is 1 step thick, and drawLine draws each point to the right and down from it.
+  const legX = hipX - FINE_PIXEL;
+  const foot = drawLimb(legX, hipY, length - 1, angle, 1, color);
+  const footX = foot.x;
+  ctx.fillStyle = shoeColor;
+  ctx.fillRect(footX + Math.min(0, direction) * FINE_PIXEL, WALK_Y - FINE_PIXEL, 1 + FINE_PIXEL, FINE_PIXEL);
+}
+
+// The head: a square of skin, with hair on top and at the back. In winter, a hat in the coat's color.
+function drawHead(colors, look, centerX, bottomY, size, direction) {
+  const leftX = centerX - toFinePixel(size / 2);
+  const topY = bottomY - size;
+  ctx.fillStyle = colors.skin;
+  ctx.fillRect(leftX, topY, size, size);
+
+  let backX = leftX;
+  if (direction < 0) {
+    backX = leftX + size - FINE_PIXEL;
+  }
+  if (look.isWinter) {
+    ctx.fillStyle = colors.sleeve;
+    ctx.fillRect(leftX - FINE_PIXEL, topY - FINE_PIXEL, size + 2 * FINE_PIXEL, 2 * FINE_PIXEL);
+    ctx.fillRect(backX, topY, FINE_PIXEL, size - FINE_PIXEL);
+    return;
+  }
+  ctx.fillStyle = colors.hair;
+  ctx.fillRect(leftX, topY - FINE_PIXEL, size, 2 * FINE_PIXEL);
+  ctx.fillRect(backX, topY, FINE_PIXEL, size - FINE_PIXEL);
+}
+
+// An umbrella over the head: a dome about 1 m wide, with a darker rim and a thin handle down to the hand.
+function drawUmbrella(colors, handleX, headTopY, stepsPerMeter) {
+  const halfWidth = toFinePixel(0.5 * stepsPerMeter);
+  const domeHeight = toFinePixel(0.22 * stepsPerMeter);
+  const rimY = headTopY - FINE_PIXEL * 2;
+  ctx.fillStyle = colors.umbrella;
+  for (let dy = 0; dy < domeHeight; dy += FINE_PIXEL) {
+    const share = 1 - dy / domeHeight;
+    const rowHalfWidth = toFinePixel(halfWidth * Math.sqrt(1 - share * share * 0.8));
+    ctx.fillRect(handleX - rowHalfWidth, rimY - domeHeight + dy, rowHalfWidth * 2, FINE_PIXEL);
+  }
+  ctx.fillStyle = colors.umbrellaShade;
+  ctx.fillRect(handleX - halfWidth, rimY, halfWidth * 2, FINE_PIXEL);
+  ctx.fillRect(handleX, rimY, FINE_PIXEL, headTopY + toFinePixel(0.75 * stepsPerMeter) - rimY);
+}
+
+// The parts of a season that stand in front of the path, like the big trees at the edges, are drawn
+// again over the people, from the top of a person's head down. So the people walk behind them.
+// The parts that do not move come from a small cache, named after the season, so the edit mode draws
+// it again after a drag. The parts that move are drawn again in every frame, only in that strip.
+export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
+  const nearModels = models.filter((model) => {
+    const box = getModelBox(model);
+    if (model.layer === "front" && !model.isFlat && box.top + box.height > WALK_Y) {
+      return true;
+    }
+    return false;
+  });
+  if (nearModels.length === 0) {
+    return;
+  }
+  const stripTopY = Math.floor(WALK_Y - ADULT_METERS * getStepsPerMeter(WALK_Y) - 2);
+  const strip = { x: -SCENE_MARGIN, y: stripTopY, width: WIDTH + 2 * SCENE_MARGIN, height: HEIGHT - stripTopY };
+  const stillParts = getCachedCanvas(season + "-near", colors, () => drawModels(nearModels, colors, "front"), strip);
+  ctx.drawImage(stillParts, strip.x, strip.y, strip.width, strip.height);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(strip.x, strip.y, strip.width, strip.height);
+  ctx.clip();
+  drawModelsEachFrame(nearModels, colors, time, sky, "front");
+  ctx.restore();
+}
+
+// A dog on a leash, seen from the side: about 0.6 m long and 0.45 m tall at its back, with 4 legs that
+// swing, a wagging tail, and a leash up to the owner's hand. x is the middle of the dog, ownerX the
+// owner's feet. direction is 1 when they walk to the right.
+function drawDogOnLeash(colors, x, ownerX, walkedMeters, direction) {
+  const stepsPerMeter = getStepsPerMeter(WALK_Y);
+  const legLength = toFinePixel(0.25 * stepsPerMeter);
+  const bodyLength = toFinePixel(0.6 * stepsPerMeter);
+  const bodyHeight = toFinePixel(0.2 * stepsPerMeter);
+  const headSize = toFinePixel(0.2 * stepsPerMeter);
+  const bodyLeftX = toFinePixel(x - bodyLength / 2);
+  const bodyRightX = bodyLeftX + bodyLength;
+  const bodyTopY = WALK_Y - legLength - bodyHeight;
+  const swing = Math.sin((walkedMeters / DOG_STEP_METERS) * Math.PI) * 0.5;
+
+  // 2 pairs of legs, at the back and the front. The 2 legs of a pair swing the other way.
+  [bodyLeftX + FINE_PIXEL, bodyRightX - FINE_PIXEL * 2].forEach((legX) => {
+    drawLimb(legX, bodyTopY + bodyHeight, legLength - FINE_PIXEL, swing, FINE_PIXEL, colors.dark);
+    drawLimb(legX, bodyTopY + bodyHeight, legLength - FINE_PIXEL, -swing, FINE_PIXEL, colors.fur);
+  });
+  ctx.fillStyle = colors.fur;
+  ctx.fillRect(bodyLeftX, bodyTopY, bodyLength, bodyHeight);
+
+  // The head sits up at the front, with a dark ear at the back of it and a dark nose in front.
+  let headX = bodyRightX - FINE_PIXEL;
+  let tailX = bodyLeftX;
+  let earX = headX;
+  let noseX = headX + headSize;
+  if (direction < 0) {
+    headX = bodyLeftX - headSize + FINE_PIXEL;
+    tailX = bodyRightX - FINE_PIXEL;
+    earX = headX + headSize - FINE_PIXEL;
+    noseX = headX - FINE_PIXEL;
+  }
+  const headY = bodyTopY - headSize + FINE_PIXEL;
+  ctx.fillRect(headX, headY, headSize, headSize);
+  ctx.fillStyle = colors.dark;
+  ctx.fillRect(earX, headY, FINE_PIXEL, 2 * FINE_PIXEL);
+  ctx.fillRect(noseX, headY + headSize - 2 * FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
+
+  // The tail goes up and back, and wags up and down.
+  const wag = Math.sin(walkedMeters * 9) * 0.5;
+  ctx.fillStyle = colors.fur;
+  drawLine(tailX, bodyTopY, tailX - direction, bodyTopY - 1.5 + wag, FINE_PIXEL);
+
+  // The leash, from the collar to the owner's hand, at the height of the hand.
+  const collarX = headX + headSize / 2;
+  const handX = ownerX - direction * FINE_PIXEL * 2;
+  const handY = WALK_Y - toFinePixel(0.85 * stepsPerMeter);
+  ctx.fillStyle = colors.leash;
+  drawLine(collarX, headY + headSize, handX, handY, FINE_PIXEL);
+}
+
+// A small white cloud of breath in front of the mouth. share goes from 0 (just out) to 1 (gone): the
+// cloud drifts forward and up, grows a little and fades.
+function drawBreath(mouthX, mouthY, share, direction) {
+  const x = toFinePixel(mouthX + direction * (FINE_PIXEL + share * 1.5));
+  const y = toFinePixel(mouthY - share);
+  const size = FINE_PIXEL + toFinePixel(share * 1.5);
+  ctx.fillStyle = "#ffffff";
+  ctx.globalAlpha = 0.6 * (1 - share);
+  ctx.fillRect(x, y, size, size);
+  ctx.globalAlpha = 1;
 }

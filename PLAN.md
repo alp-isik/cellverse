@@ -6,36 +6,86 @@ Last update: 2026-11-24.
 
 ## Now
 
-Last session: 2026-11-24: the new name Pixel Window, a pixel app icon and a live tab icon, then a clean-up: the VS Code task and the docs use the new name, and the reference pictures left the project folder. Before that, on the same day: the place names, the pixel font, the city search, the weather of phase 5, little animals and the northern lights.
+Last session: 2026-11-24, in the evening: Alp's feedback of the day. One scale for all sizes, people drawn in code at their real size (with a dog, hats, umbrellas and breath in the cold), paths with puddles and lights, people and animals that follow the weather and the time, new animals (gulls, a jumping fish, a squirrel, a hare and a fox, more butterflies), the deer in fine pixels, a weather icon on the text line, a GIF with the weather line, clearer landmarks, a real aurora belt, pixel frames for the panels, and parts from other seasons in the Add list. All of it is not committed yet.
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
+- Waiting for Alp: a look at the new sizes, the people and the landmarks, and a yes to commit the work.
 - Next, in this order:
-  1. Alp's open feedback of 2026-11-24 (below): sizes first, then the sun or moon under the clock, the landmarks, the aurora belt, paths and people, and more animals.
+  1. Alp's feedback of 2026-11-24, late evening (the section below). Start with the small fixes: the boat on the water, the umbrella gap and the trees off the path. Then the rest. Also "Winter trees: a bit more work", and the wider pines (ask Alp first).
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  3. Then parts from other seasons in the Add list (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Feedback from Alp, 2026-11-24
 
 Alp liked: the snow that settles on the ground, the cloud shadows, the little animals and the people, the shooting stars, and many of the other details of the session. Keep them.
 
-- [ ] **Sizes that make sense.** Many parts have sizes that do not fit each other. The people are too small next to the bench. Make a size table for the front of the scene (for example: a person, a bench, a deer, a duck, a boat, a cottage, a tree, a building), with one scale (how many grid steps is one meter at the front, and less further back), and fit every part to it. Nothing huge or tiny without a reason.
+- [x] **Sizes that make sense.** Many parts have sizes that do not fit each other. The people are too small next to the bench. Make a size table for the front of the scene (for example: a person, a bench, a deer, a duck, a boat, a cottage, a tree, a building), with one scale (how many grid steps is one meter at the front, and less further back), and fit every part to it. Nothing huge or tiny without a reason. Done 2026-11-24: one scale in `drawing/sizes.js` and the size table below. The people are about 2x bigger, the bench half its size, the deer 2x bigger, and the ducks smaller and nearer the shore.
 - [x] **A place name at all times.** Every place has a name now (2026-11-24): Oslo, a searched city, and the visitor's own place from the reverse geocoding item in phase 6, or its coordinates without the network. It shows above the clock, also while there is no weather.
 - [x] **Clock and weather layout:** the place name above the clock, the clock, and the weather under it (2026-11-24).
 - [x] **One font with a clear size order.** A proper pixel font for the clock and for the text (place, temperature, weather, wind): the clock big, all the rest one smaller size. The pixel font is merged (Alp: it fits the theme, needs a bit of work). Now the temperature is bigger than the weather words, which is confusing. Done 2026-11-24: a full font drawn in code, with letters and accents. The clock is bold and big, all other text is regular, 1 font pixel per fine pixel.
-- [ ] **The sun or moon under the clock lines up with the text.** The icon in front of the temperature (`#weather-icon`) sits outside the line of the text, a bit lower. Put it on the same line as the letters, with the same height.
-- [ ] **The README GIF shows the weather line.** The real app shows the weather under the clock from the start. The GIF tool has no network, so it gets no weather and the line stays hidden. Give the GIF a fixed test weather with a temperature and wind (for example `?weather=clear` and a test temperature), so the GIF looks like the real app. Then make the GIF again.
+- [x] **The sun or moon under the clock lines up with the text.** The icon in front of the temperature (`#weather-icon`) sits outside the line of the text, a bit lower. Put it on the same line as the letters, with the same height. Done 2026-11-24: the icons are 7 pixels tall, like a capital letter, and their top lines up with the top of the letters.
+- [x] **The README GIF shows the weather line.** Done 2026-11-24: `?temperature=` gives a test temperature, and the GIF uses `?weather=clear&temperature=14`. The real app shows the weather under the clock from the start. The GIF tool has no network, so it gets no weather and the line stays hidden. Give the GIF a fixed test weather with a temperature and wind (for example `?weather=clear` and a test temperature), so the GIF looks like the real app. Then make the GIF again.
 - [x] **The skyline must follow the same rule everywhere** (2026-11-24, `showSkylineForCity` in `drawing/skyline.js`: Oslo at the start, the visitor's own place and a searched city all get it at 100 000 people or more). The look comes from the place the same way at the start and after a search.
-- [ ] **Clearer landmarks.** Now they are hard to tell apart. Draw them bigger, cleaner and easy to know at a glance.
+- [x] **Clearer landmarks.** Now they are hard to tell apart. Draw them bigger, cleaner and easy to know at a glance. Done 2026-11-24: all 8 are drawn again, 1 grid step per pixel, with a lit side and windows. The towers are about 1.4x taller. Big Ben has its clock face and Parliament, Tokyo Tower its red and white bands, the Sydney Opera House its white shells, and the Colosseum its tiers of arches.
+- [x] Landmarks, next: the Eiffel Tower is dark on the dark mountain, and the far trees show through its legs. Give it more contrast (2026-11-24: it is bronze now).
+- [x] The Colosseum could show its round shape (2026-11-24): warm stone, wide arches, and shaded ends where the wall curves away.
 - [x] **Northern lights only where they are seen** (`isAuroraPlace`, 55 degrees or more from the equator). They show near the poles: high in the north (and the southern lights high in the south), not at the latitude of Paris or Sydney. Show them only at a high latitude (about 55 degrees or more from the equator), on dark clear nights.
-- [ ] **A real aurora belt.** Now the northern lights are separate pieces. Make them one connected belt across the sky, like a curtain or a ribbon that bends, with thin rays going up. It flickers a little: the rays and the brightness change slowly, like the real thing. Realistic, but in pixel style on the scene's grid.
-- [ ] **Paths for the people:** a small path or sidewalk at the front of each season, where they walk.
-- [ ] **People and animals follow the weather and the time.** Now the people stay home in the rain and the fireflies hide, but the ducks and the deer stay out in any weather, and the people walk at night like by day. In a storm, snowstorm or heavy rain, everyone goes away: the people, the ducks, the deer and the birds. At night, fewer people walk, and late at night almost none. Night animals can show instead, like the fireflies (true to nature).
-- [ ] **More little animals.** Ideas: gulls over the summer sea, a squirrel in autumn, a fox or a hare and their tracks in winter, more butterflies in spring, a fish that jumps in the lake.
+- [x] **A real aurora belt.** Done 2026-11-24: one belt that bends across the sky, with thin rays one fine pixel wide. Each ray flickers at its own slow pace, and the folds of the ribbon are brighter. Now the northern lights are separate pieces. Make them one connected belt across the sky, like a curtain or a ribbon that bends, with thin rays going up. It flickers a little: the rays and the brightness change slowly, like the real thing. Realistic, but in pixel style on the scene's grid.
+- [x] **Paths for the people:** a small path or sidewalk at the front of each season, where they walk. Done 2026-11-24 (`drawing/walk-path.js`): a dirt path in spring and autumn, a wooden boardwalk on the summer sand, and trodden snow in winter. It goes on into the joins, and settled snow turns it white.
+- [x] **People and animals follow the weather and the time.** Done 2026-11-24: in a storm or a wind of 40 km/h or more (`isTooStormyToBeOut` in `wind.js`), the people, the ducks, the deer, the hare and the fox stay home, like the boat. In the rain, 2 groups walk, with umbrellas. By day 4 groups walk, from 20:00 and before 07:00 only 1, and from 23:00 to 05:00 no one. The ducks sleep at night, the butterflies and the gulls fly only on dry days, and at night a fox walks the snow in place of the hare. Now the people stay home in the rain and the fireflies hide, but the ducks and the deer stay out in any weather, and the people walk at night like by day. In a storm, snowstorm or heavy rain, everyone goes away: the people, the ducks, the deer and the birds. At night, fewer people walk, and late at night almost none. Night animals can show instead, like the fireflies (true to nature).
+- [x] **More little animals.** Ideas: gulls over the summer sea, a squirrel in autumn, a fox or a hare and their tracks in winter, more butterflies in spring, a fish that jumps in the lake. Done 2026-11-24: 3 gulls, a fish that jumps in the spring and autumn lakes, a brown hare by day and a red fox at night with tracks in the snow, and 3 butterflies in spring. And a squirrel in autumn.
+- [x] A squirrel in autumn (2026-11-24): it runs along the hill between 2 birches, sits up and looks around, and runs back. By day, when it is dry.
+- [ ] Later: the squirrel runs up a birch.
+- [x] The deer is drawn again in fine pixels at its real size (2026-11-24), with a darker back, an eye and dark hooves.
+- [x] People walk in front of the big front trees at the edges (base at y 182), because the camera draws them after the scene. Draw them between the ground and the front trees. Done 2026-11-24 (`drawPartsInFrontOfPeople` in `people.js`): the parts that stand below the path are drawn again over the people, in a strip from head height down. A flat part, like the cabin path, has `isFlat`, so the people walk over it.
+- [x] People walk only in the seasons, so in a slide or the tour they vanish at a season's edge. Let them walk on into the joins ("Nothing vanishes in view"). Done 2026-11-24: each join draws the people of both its seasons. A person still goes out of view where the join meets the next season, behind its ground.
+- [x] New idea (2026-11-24): puddles on the dirt paths of spring and autumn in the rain (`drawPuddles` in `walk-path.js`).
+- [x] New idea (2026-11-24): the people's breath shows as a small white cloud when it is below 3 degrees C (in winter when the temperature is not known).
+- [x] New idea: low path lights along the paths of spring and autumn, about 0.8 m tall, that glow at night. True to nature for a park. Done 2026-11-24 (`drawPathLights` in `walk-path.js`): 6 posts, a warm lamp and a pool of light on the path at night.
 - [x] **The screen size that shows everything** (2026-11-24): `tools/resize-chrome-max-detail.ps1` makes the page as big as the screen allows, with a whole number of real pixels per canvas pixel: 3200 x 1800 on Alp's 4K screen, 5 per canvas pixel, with the window taller by the browser bars. F11 gives 6. The scene is 16:9 (320 x 180 steps), so a 16:9 page shows all of it. A window with tabs and an address bar is wider than 16:9 and cuts off the top and the bottom, so F11 or this script.
 - [ ] **Winter trees:** a bit more work. They are getting better.
 - [x] **A new name for the project** (2026-11-24): Pixel Window (`pixel-window`). It is more than a digital clock now: a pixel-art world with the real time, season, sky and weather of any city. The repo, the folder, the README, the page title, the app manifest and the layout file in claude-config have the new name. The saved edits and the rotate hint keep their old keys in the browser storage, so nothing saved is lost.
 - [x] **A symbol for the website** (2026-11-24): a 32 x 32 pixel picture drawn in code (`ui/icon-picture.js`): a time in the pixel font over a sky, land and sea. The app icon is summer at "12:00", day on the left and night on the right (`tools/icons/make-icons.js`). The tab icon (`ui/tab-icon.js`) shows the time, the season and day or night of the page, and changes with them. In winter the sea is ice, with no light on it.
+
+## Feedback from Alp, 2026-11-24, late evening
+
+Alp liked: the new sizes and the people, the skyline buildings, the aurora belt, the far birds with a white body and black wing tips, the fireflies and the umbrellas. Keep them.
+
+- [ ] **Very obvious landmarks.** Make every landmark very, very easy to know at a glance: bigger where it fits, a strong outline, the one shape that everyone knows (the shells, the clock tower, the arches), and a clear contrast with the far land and the sky. Alp's style reference: a pixel-art Sydney Opera House in Alp's screenshots folder (`Pictures/Screenshots/Screenshot 2026-11-24 234450.png`): a black outline one pixel wide, big cream shells with a dark brown inner side, a sandstone base with steps and a few dark windows, and only 4 or 5 colors. Use it for the style only. It is someone else's picture, so do not copy it, and do not put it in the repo.
+- [ ] **People that are less copy-paste.** Each person walks in their own way: another step length and pace, a small bounce, arms that swing more or less, some with hands in pockets or a bag. Maybe a person stops for a moment, looks at the lake or sits on the bench.
+- [ ] **More detail in the background buildings.** The skyline needs a bit more: roof shapes, a few towers of other heights, lit and dark windows that change at night, maybe a crane or an antenna.
+- [ ] **Winter path:** a tiny bit more work. Check it in a crop first.
+- [ ] **Other birds at the front.** The front birds are only black. Add other kinds, like the far ones: a white body with black wing tips (gulls), and maybe a few brown or grey ones. Each kind in the season and place where it lives.
+- [ ] **Trees do not block the path.** No tree stands on the walk path or covers the people in the middle of a season. Move the trees so the path is free and the scene makes sense: trees behind the path, or at the edges in front of it. Keep "Trees in joins" true.
+- [ ] **Fireflies true to nature.** In Europe, fireflies (glow-worms) glow on warm summer nights, mostly June to August, and a few in late spring. Keep them in summer, and maybe add a few at the end of spring on warm nights. Check the real facts first, and that they live at the place.
+- [ ] **A sunbed and a beach umbrella** on the summer beach, at a real size (see "Sizes that make sense"). Only by day in good weather, or folded at night and in the rain.
+- [ ] **Scenes that fit the place.** Ås has no river and no beach, but the scene shows a sea and a beach. Let the scene react to the place: for example no sea far from the coast, a lake or fields in its place, and mountains only where there are mountains. First find out what free data can tell this from coordinates (near the coast, height, land cover), and what it costs. This is part of phase 7.
+- [ ] **The boat floats 1 pixel above the water.** Put its hull in the water, with the waterline on the sea.
+- [ ] **Weather icons that anyone understands.** The icons look nice, but it is hard to tell what they show. Use the symbols everyone knows: a sun, a cloud, a cloud with the sun or the moon behind it, rain drops, snowflakes, a lightning bolt, fog lines. Give them more pixels where it helps them read. Each kind has a day and a night look (the moon at night).
+- [ ] **A test page with all weather icons, big** (`?icons`), so Alp can see and judge them: each kind of weather by day and by night, scaled up with sharp pixels. Add it to the screenshot tool.
+- [ ] **A gap between a person and the umbrella** (Alp decided): 1 fine pixel between the head and the umbrella, so it does not stick to the body.
+
+## Sizes that make sense
+
+One scale for the whole scene (`drawing/sizes.js`): we look from a hill, with our eyes 9 m above the ground. A thing that stands on the ground at y has `(y - 100) / 9` grid steps per meter: 0 at the horizon, 6.2 at the cabin (y 156), 7.8 at the bench (y 170) and 8.6 where the people walk (y 177). Use `metersToSteps(meters, groundY)` for a new part.
+
+| Part | Real size | Stands at y | Size in steps |
+| ---- | --------- | ----------- | ------------- |
+| Adult | 1.75 m tall | 177 | 15 |
+| Kid | 1.2 m tall | 177 | 10 |
+| Bench | 1.8 m wide, 0.9 m tall | 170 | 14 x 7 |
+| Path light | 0.8 m tall | 175 | 6.5 |
+| Dog | 0.6 m long, 0.45 m tall | 177 | 5 x 4 |
+| Cabin door | 2 m tall | 156 | 12 |
+| Cabin | about 5.5 m wide | 156 | 34 |
+| Big front tree or pine | about 10 m tall | 182 | 92 to 96 |
+| Big palm | about 10 m trunk | 178 | 85 |
+| Deer | 1.8 m long, 1.5 m tall | 160 | 12 x 10 |
+| Hare | 0.5 m long | 166 | 4 |
+| Fox | 0.75 m long | 166 | 5.5 |
+| Duck | 0.6 m long | 133 (water) | 3 (a bit big, so it shows) |
+
+The sky has no ground, so the birds, the gulls and the boat at the horizon keep the size that reads well.
 
 ## Roadmap: one connected world
 
@@ -89,13 +139,14 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] Alp's layout from the edit mode is now in the code (2026-11-21): the small Christmas tree by the cabin, 2 pines on the right where the Christmas tree was, the small palm at the left edge, and the coconuts at the bottom.
 - [x] The picked part is drawn on top of everything (`drawPickedModel`), so it never hides behind another part.
 - [x] An Add list in the edit bar (2026-11-24): it lists the kinds of parts in the season in view, and Add puts a new one in the middle of the view. It is saved like a copy.
-- [ ] Add parts from other seasons, like a cherry tree in autumn. They need the colors of their own season.
+- [x] Add parts from other seasons, like a cherry tree in autumn. They need the colors of their own season. Done 2026-11-24: the Add list has the kinds of all seasons, like "small cherry tree (spring)". Such a part draws with the colors of its own season, tinted like the scene it stands in (`getSeasonColorsLike` in `season.js`). The saved edits keep its season (`fromSeason`).
 - [x] Summer (2026-11-21): at dusk and night the lighthouse beam sweeps around, and each flash throws a streak of light on the sea. A small sailboat (`boat.js`) waits at the lighthouse, sails along the horizon to a pier on the cape in the join between spring and summer, waits there and sails back. Each piece draws it at its world place, behind its trees. A small, young palm stands next to the palm. Like a cartoon palm, 4 coconuts sit in a bunch where the fronds meet, and a whole and a cracked coconut lie at the foot of the trunk. A whole and a cracked coconut lie on the sand. 2 tiny cottages stand on the cape by the pier, with windows that glow at night.
 - [x] The mountains are about 25% taller.
 - [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
 - [x] Mountain snow catches the moonlight: the tint darkens the snow colors only 70% as much (`MOONLIT_COLOR_NAMES` in `colors.js`), so the shaded snow at night is not as dark as the rock.
 - [ ] A paint tool: draw on the scene one grid step at a time, so the drawing is pixel art too.
 - [x] People walk across the front of each season (2026-11-24, `seasons/people.js`): 3 adults and 3 kids in 3 groups, with 2 pictures each for the steps. Coats in winter, and they stay home in the rain. They are not models yet, so they cannot be dragged.
+- [x] People drawn in code at their real size (2026-11-24, evening): 4 adults and 3 kids in 4 groups, seen from the side, with legs and arms that swing at the pace they walk. Coats and hats in winter, umbrellas in the rain. The couple walks a black dog on a red leash.
 - [ ] More people: models in the edit mode, more looks, and people that fit the searched city. Later, people that fit the searched city (phase 6), for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
 
 ### Phase 5: real weather (merge `portfolio/weather-app`)
@@ -200,7 +251,7 @@ One web app works on all screens, so the shared base comes first.
 - [x] `tools/resize-chrome-max-detail.ps1` makes the page in the open Chrome window as big as the screen allows, sharp, in the middle of the screen.
 - [x] A short GIF at the top of the README (2026-11-24): 10 seconds once around the world (`media/tour.gif`, 2.7 MB). `npm run gif` makes it again: `tools/gif/take-gif-frames.js` takes the frames from the frozen test page, and `tools/gif/make-gif.py` puts them together with Pillow, so no ffmpeg is needed.
 - [x] A pixel font for the time and the temperature (2026-11-24, `ui/pixel-font.js`): bold 5 x 7 digits drawn in code, with the hard shadow. The clock has one canvas pixel per grid step, the temperature one per fine pixel.
-- [ ] Pixel art for the rest of the indicators (idea from Alp, 2026-11-21). The time, the place and the weather use the pixel font now (2026-11-24). Still open: maybe pixel frames and buttons for the demo panel, the edit bar and the city search.
+- [ ] Pixel art for the rest of the indicators (idea from Alp, 2026-11-21). The time, the place and the weather use the pixel font now (2026-11-24). Pixel frames for the demo panel, the edit bar and the city search (2026-11-24): stepped corners and a light line one fine pixel wide inside (`--pixel-corners` in `styles.css`). Still open: maybe pixel buttons, and the pixel font in the panels.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
 ## Parked ideas
