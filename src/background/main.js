@@ -12,6 +12,7 @@ import {
   drawSky,
   drawStars,
   drawSun,
+  dimLightBehindClouds,
   drawWeatherClouds,
   getSkyColors,
 } from "./sky/sky.js";
@@ -31,19 +32,21 @@ let layerRound = 0;
 let lastLayerTime = -Infinity;
 
 // The hour, the sun times, the moon phase, the season, the sky colors and where the sun or moon is,
-// for the page time now.
-function getSkyState(now) {
+// for the page time now. time is the animation clock, for the clouds that pass in front of the light.
+function getSkyState(now, time) {
   const hour = getCurrentHour(now);
   const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
   const moonPhase = getMoonPhase(now);
-  const skyColors = addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSunUp(hour, sunTimes));
+  const isSun = isSunUp(hour, sunTimes);
+  const skyColors = addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun);
+  const lightPosition = getSkyLightPosition(hour, sunTimes);
   return {
     hour: hour,
     sunTimes: sunTimes,
     moonPhase: moonPhase,
     season: getSeason(now),
-    skyColors: addWeatherToSky(skyColors),
-    lightPosition: getSkyLightPosition(hour, sunTimes),
+    skyColors: dimLightBehindClouds(addWeatherToSky(skyColors), lightPosition, isSun, time),
+    lightPosition: lightPosition,
   };
 }
 
@@ -93,7 +96,7 @@ function putWorldOnScreen(now, time, sky) {
 export function drawFrame() {
   const now = getPageTime();
   const time = performance.now() / 1000;
-  const sky = getSkyState(now);
+  const sky = getSkyState(now, time);
   layerRound++;
   lastLayerTime = time;
   drawOnLayer(skyLayer, () => drawSkyLayer(sky, time));
@@ -118,7 +121,7 @@ function onScreenFrame() {
     drawFrame();
   } else if (isCameraMoving()) {
     const now = getPageTime();
-    putWorldOnScreen(now, time, getSkyState(now));
+    putWorldOnScreen(now, time, getSkyState(now, time));
   }
   requestAnimationFrame(onScreenFrame);
 }

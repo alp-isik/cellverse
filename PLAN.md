@@ -79,7 +79,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 - [x] The API code came over from the weather app (Open-Meteo, no key). Its city search comes in phase 6.
 - [x] Get the weather for the visitor's location every 15 minutes: the weather code, the wind and the temperature (2026-11-21). The location comes from the browser, or it is Oslo. Later maybe roughly from the IP address.
-- [ ] One file per effect, in `src/background/weather/`:
+- [x] One file per effect, in `src/background/weather/`:
   - [x] `weather.js`: gets the weather, turns the weather code into a kind (clear, cloudy, overcast, rain, snow, storm), and lets the demo pick one (`?weather=rain`, and the Sky row in the demo panel).
   - [x] `wind.js`: pines sway more, clouds drift faster, falling things blow further, rain slants more. Calm and light wind keep the normal look. Not yet: the palm and the leafy trees.
   - [x] `rain.js`: rain streaks, slanted by the wind.
@@ -92,7 +92,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] The real moon phase (idea from Alp, 2026-11-21, done 2026-11-23, `sky/moon.js`): new moon, crescent, half, gibbous and full, worked out from the date. The moon's shape follows it, and a fuller moon makes a brighter clear night and a stronger reflection on the water. A new moon shows no moon and no reflection.
 - [x] The moon in the weather icon follows the moon phase too (2026-11-24). Its dark part shows in faint grey, so a new moon still has an icon.
 - [x] The sun and the moon meet the weather (idea from Alp, 2026-11-21, done 2026-11-24): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
-- [ ] A cloud that drifts in front of the sun or the moon dims it while it passes: less glow and a weaker reflection.
+- [x] A cloud that drifts in front of the sun or the moon dims it while it passes (2026-11-24, `dimLightBehindClouds` in `sky/sky.js`): its reflection gets weaker by how much of the disc the cloud covers.
 - [x] Cloud shadows drift over the ground (2026-11-24, `weather/cloud-shadows.js`): a faint oval under each cloud, only in sunlight.
 - [x] On an overcast day, the sun, the moon, their reflection and the stars are hidden.
 - [x] The temperature shows under the clock, once the weather is known.
