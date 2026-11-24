@@ -30,14 +30,16 @@ Each run takes about 5 MB. When a new run starts, the tool deletes the old runs 
 
 ## What it takes
 
-54 screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run name>/` (not in git), in about 15 seconds:
+71 screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run name>/` (not in git), in about 20 seconds:
 
 - the 4 seasons at dawn, day, dusk and night
 - the 4 joins between the seasons, by day and by night, and 2 joins in the rain
 - the demo panel, also after key presses
 - the edit mode: a drag, a copy and Reset
 - a phone and a tablet
-- the boat, the lighthouse, the weather and the 6 moon phases
+- the boat (also in a storm), the lighthouse, the weather (also a partly cloudy day, fog at night and trees in a storm) and the 6 moon phases
+- the skyline of a big city, by day, at night and at the cape, and 8 landmarks
+- the ducks, and a shooting star
 
 `take-screenshots.js` also reports any script error on the page.
 
@@ -54,4 +56,4 @@ Each run takes about 5 MB. When a new run starts, the tool deletes the old runs 
 | `take-screenshots.js` | Makes a test copy of `index.html` and takes the screenshots with Playwright and Chrome |
 | `compare-screenshots.js` | Compares two runs, file by file |
 | `freeze.js` | Loads before the clock's scripts: freezes the time, the date (`?date=`), the random numbers, the network and the location |
-| `after-load.js` | A module that runs after the clock's own modules: moves the camera (`?cam=`), presses keys (`?keys=`), drags (`?drag=`) and clicks (`?click=`), then tells the tool it is ready |
+| `after-load.js` | A module that runs after the clock's own modules: moves the camera (`?cam=`), shows a skyline (`?skyline`, or `?skyline=Paris` with a landmark), presses keys (`?keys=`), drags (`?drag=`) and clicks (`?click=`), then tells the tool it is ready |
