@@ -11,8 +11,7 @@ Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings 
 - Next, in this order:
   1. The last weather item (phase 5): wind for the leafy trees.
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  3. A short GIF at the top of the README: a few seconds of the tour or a day passing.
-  4. Then city versions of the scenes (phase 7), or the Add list in the edit bar (phase 4).
+  3. Then city versions of the scenes (phase 7), or the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -165,7 +164,7 @@ One web app works on all screens, so the shared base comes first.
 - [x] The page is black behind the scene, so a broken or slow page is not white.
 - [x] Live Server ignores the screenshot folder, so the screenshot tool does not reload an open page 54 times.
 - [x] `tools/resize-chrome-1080p.ps1` makes the open Chrome window 1920 x 1080, in the middle of the screen.
-- [ ] A short GIF at the top of the README (suggested 2026-11-21): a few seconds of the tour or a day passing. Employers look at a README for seconds, and motion shows the project best. How: Playwright records a video of the page (`recordVideo`), and ffmpeg turns it into a GIF. ffmpeg is free (LGPL/GPL). It is not installed yet: install it with `winget install Gyan.FFmpeg` when this task starts.
+- [x] A short GIF at the top of the README (2026-11-24): 10 seconds once around the world (`media/tour.gif`, 2.7 MB). `npm run gif` makes it again: `tools/gif/take-gif-frames.js` takes the frames from the frozen test page, and `tools/gif/make-gif.py` puts them together with Pillow, so no ffmpeg is needed.
 - [ ] Pixel art for the clock and its indicators (idea from Alp, 2026-11-21): a pixel font for the time, the date and the temperature, drawn on the same grid as the scene, so they match the weather icon. Maybe pixel frames and buttons for the demo panel and the edit bar too. Check the license of a ready-made pixel font, or draw the digits in code.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 

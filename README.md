@@ -2,6 +2,8 @@
 
 A live digital clock over an animated pixel-art scene that follows the season and the time of day. Built with plain HTML, CSS and JavaScript modules, with no libraries. Vite runs it while you work on it and builds it for the web.
 
+![The camera goes once around the world: summer, autumn, winter and spring](media/tour.gif)
+
 ## Features
 
 - Shows the current time as `HH:MM:SS`
@@ -103,7 +105,9 @@ src/
     main.js           draws the scene 12 times per second, 60 while the camera moves
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
 tools/speed/          times how long one frame takes to draw, in each season
-tools/test-browser.js starts the clock on Vite and Chrome for the 2 tools above
+tools/gif/            makes the GIF at the top of this README (needs Python with Pillow)
+tools/test-browser.js starts the clock on Vite and Chrome for the tools above
+media/                the GIF at the top of this README
 tools/resize-chrome-1080p.ps1  makes the open Chrome window 1920 x 1080
 devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next

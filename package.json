@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "screenshots": "node tools/screenshots/take-screenshots.js",
     "compare": "node tools/screenshots/compare-screenshots.js",
-    "speed": "node tools/speed/time-frames.js"
+    "speed": "node tools/speed/time-frames.js",
+    "gif": "node tools/gif/take-gif-frames.js && python tools/gif/make-gif.py"
   },
   "devDependencies": {
     "playwright-core": "^1.65.1",

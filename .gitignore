@@ -9,3 +9,6 @@ node_modules/
 
 # The built page from npm run build.
 dist/
+
+# Frames for the README GIF.
+tools/gif/out/
