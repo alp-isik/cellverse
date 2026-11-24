@@ -9,6 +9,7 @@ import { askForRealLocation, getSkyLightPosition, getSunDate, getSunTimes, isSun
 import {
   drawBirds,
   drawClouds,
+  drawShootingStar,
   drawSky,
   drawStars,
   drawSun,
@@ -61,6 +62,7 @@ function drawSkyLayer(sky, time) {
   const starBrightness = getVisibleStarBrightness(sky.skyColors);
   if (starBrightness > 0) {
     drawStars(time, starBrightness);
+    drawShootingStar(time, starBrightness);
   }
   // On winter nights, the northern lights. Clouds hide them like the stars.
   if (sky.season === "winter" && starBrightness > 0) {

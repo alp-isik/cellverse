@@ -363,6 +363,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke, the palm and the leafy trees follow the wind.
 - Added: the moon in the weather icon follows the moon phase. South of the equator, the moon is lit on the other side.
 - Added: in a long snowfall, the snow settles and the ground turns white, in any season.
+- Added: a shooting star now and then on clear nights.
 - Added: northern lights on clear winter nights, ducks on the autumn lake, fireflies on summer nights, and a grazing deer in the winter snow.
 - Added: little people walk across the front of each season: a family, a couple and a child. They wear coats in winter and stay home in the rain.
 - Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.

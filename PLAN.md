@@ -180,6 +180,7 @@ One web app works on all screens, so the shared base comes first.
 
 ## Parked ideas
 
+- [x] A shooting star every 23 seconds on clear nights (2026-11-24, `drawShootingStar` in `sky/sky.js`).
 - [x] Northern lights on clear winter nights (2026-11-24, `sky/northern-lights.js`). Clouds hide them like the stars.
 - [x] Little animals (2026-11-24, `seasons/animals.js`): a mother duck and 2 ducklings swim across the autumn lake, and fireflies blink over the summer beach at night.
 - [x] A deer in the winter snow (2026-11-24, `makeDeerModel` in `seasons/animals.js`). It grazes, and lifts its head for 3 seconds in every 12. It is a model, so it can be dragged in the edit mode.

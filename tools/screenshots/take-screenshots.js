@@ -97,6 +97,8 @@ function getCases() {
   }
   // In a strong wind, the leafy trees sway: autumn in a storm, at a moment when they lean.
   cases.push({ name: "trees-in-storm", values: { season: "autumn", hour: 12, weather: "storm", seconds: 6 } });
+  // A shooting star on a clear night, in its flight.
+  cases.push({ name: "shooting-star", values: { season: "autumn", hour: 23, seconds: 23.2 } });
   // The ducks on the autumn lake, when they swim in the middle of it.
   cases.push({ name: "ducks", values: { season: "autumn", hour: 12, seconds: 120 } });
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.
