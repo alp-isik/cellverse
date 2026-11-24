@@ -25,6 +25,7 @@ import { drawReflection } from "../sky/sky.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
 import { drawRainRings } from "../weather/rain.js";
+import { drawFireflies } from "./animals.js";
 import { getWindStrength } from "../weather/wind.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
@@ -740,6 +741,8 @@ export function drawSummer(colors, time, sky) {
   drawBoatOnPiece(worldOffsetX, time, sky);
   drawShore(colors, time);
   drawSandDots(colors);
+  // starBrightness is 0 by day and 1 at night. The palms in front cover some of the fireflies.
+  drawFireflies(time, sky.colors.starBrightness);
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");
   drawPickedModel(SUMMER_MODELS, colors, time, sky);
 }

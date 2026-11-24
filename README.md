@@ -9,8 +9,8 @@ A live digital clock over an animated pixel-art scene that follows the season an
 - Shows the current time as `HH:MM:SS`
 - A different scene for each season:
   - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, a butterfly and falling petals
-  - **Summer**: a beach with 2 palms and coconuts, waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages
-  - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench and falling leaves
+  - **Summer**: a beach with 2 palms and coconuts, waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages. Fireflies blink over the beach at night
+  - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench, falling leaves, and ducks on the lake
   - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, falling snow, and northern lights on clear nights
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon and blinking stars take its place
@@ -97,7 +97,8 @@ src/
     sky/              sun.js (location, sunrise and sunset, where the sun and moon are),
                       sky.js (sky colors for each time of day, sun, stars, clouds and birds) and
                       moon.js (the moon phase from the date)
-    seasons/          one scene for each season. winter/ also holds the cottage and its path
+    seasons/          one scene for each season, and the little animals (animals.js).
+                      winter/ also holds the cottage and its path
     world/            layout.js (where the seasons and joins stand), season.js (the table of
                       the 4 seasons), joins.js (the strips between two seasons), camera.js
                       (the slide and the tour) and boat.js (the sailboat)
