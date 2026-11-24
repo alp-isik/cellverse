@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Stops the Dark Reader extension from painting dark boxes over the scene. -->
     <meta name="darkreader-lock">
-    <title>Alp's Digital Clock</title>
+    <title>Pixel Window</title>
     <!-- So a browser can install the clock as an app, full screen, with its icon (see public/). -->
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <!-- The tab icon. src/ui/tab-icon.js draws it again with the time, the season and day or night. -->
+    <link id="tab-icon" rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Clock">
+    <meta name="apple-mobile-web-app-title" content="Pixel Window">
     <link rel="stylesheet" href="src/styles.css">
     <!-- The app is ES modules. src/index.js loads every file. Run it with npm run dev. -->
     <script type="module" src="src/index.js"></script>
