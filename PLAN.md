@@ -12,7 +12,7 @@ Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings 
   1. The last weather items (phase 5): cloud shadows, and wind for the palm and the leafy trees.
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
   3. A short GIF at the top of the README: a few seconds of the tour or a day passing.
-  4. Then the city search (phase 6), or the Add list in the edit bar (phase 4).
+  4. Then city versions of the scenes (phase 7), or the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -110,11 +110,13 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 ### Phase 6: city search
 
-- [ ] Click the weather widget to open a search box.
-- [ ] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. Open-Meteo gives the time zone (`timezone=auto`).
-- [ ] Show the name of the place the clock shows, for example "Oslo" next to the temperature (Alp, 2026-11-23). The browser gives only coordinates, so the name needs a reverse geocoding service (coordinates to a place name). Check a free one and its license and terms.
-- [ ] A button goes back to the visitor's own location.
-- [ ] South of the equator, the moon is lit on the other side: a growing moon on the left (see `sky/moon.js`).
+- [x] Click the weather widget to open a search box (2026-11-24, `ui/city-search.js`). The Open-Meteo geocoding API finds the city. Typing does not trigger the demo keys.
+- [x] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. The geocoding answer gives the time zone, like "Australia/Sydney", and the browser works out its offset, also in summer time (`setShownTimeZone` in `core/time.js`).
+- [x] Show the name of the place the clock shows (Alp, 2026-11-23): "Oslo" by default, and the city from the search, like "Sydney, Australia: Rain, wind 19 km/h".
+- [ ] The name of the visitor's own place. The browser gives only coordinates, so it needs a reverse geocoding service (coordinates to a place name). Check a free one and its license and terms.
+- [ ] Maybe remember the searched city after a reload. Now a reload goes back to the visitor's own place.
+- [x] A "My place" button goes back to the visitor's own place and time zone.
+- [x] South of the equator, the moon is lit on the other side: a growing moon on the left (`isMoonLitOnRight` in `sky/moon.js`), in the sky and in the icon.
 
 ### Phase 7: city versions of the scenes
 

@@ -26,6 +26,13 @@
             <span id="weather-temperature"></span>
             <span id="weather-details"></span>
         </div>
+        <!-- The city search opens when the weather above is clicked (see city-search.js). -->
+        <form id="city-search" hidden>
+            <input id="city-input" type="text" placeholder="Search a city..." autocomplete="off" aria-label="City">
+            <button type="submit">Go</button>
+            <button type="button" id="city-home" hidden>My place</button>
+            <span id="city-message"></span>
+        </form>
     </div>
 
     <!-- The edit bar only shows in edit mode (see edit.js). -->

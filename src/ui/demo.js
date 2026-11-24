@@ -255,6 +255,10 @@ function updatePanel() {
 }
 
 function handleKey(event) {
+  // Typing in a text box, like the city search, is not a key for the demo.
+  if (event.target instanceof HTMLInputElement) {
+    return;
+  }
   const hour = getCurrentHour(getPageTime());
   if (event.key === "ArrowLeft") {
     jumpToHour(hour - 1);

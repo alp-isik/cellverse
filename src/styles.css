@@ -51,8 +51,51 @@ body {
     text-shadow: 0.15rem 0.15rem 0 rgba(0, 0, 0, 0.3);
 }
 
+/* A click on the weather opens the city search. */
+#weather-widget {
+    cursor: pointer;
+}
+
 /* hidden must win over display: flex above. */
 #weather-widget[hidden] {
+    display: none;
+}
+
+/* The city search under the weather, in the same dark box as the demo panel. */
+#city-search {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.5rem;
+    background: rgba(0, 0, 0, 0.65);
+    font-family: monospace;
+    color: white;
+}
+
+#city-search[hidden] {
+    display: none;
+}
+
+#city-search input,
+#city-search button {
+    font-family: monospace;
+    font-size: 1rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 0.3rem;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+#city-search button {
+    cursor: pointer;
+}
+
+#city-search button[hidden] {
     display: none;
 }
 

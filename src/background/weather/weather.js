@@ -115,7 +115,8 @@ export async function refreshWeather() {
   }
 }
 
-// Shows the weather icon, the temperature, the weather in words and the wind under the clock. It shows once the real weather is
+// Shows the weather icon, the temperature, the place name, the weather in words and the wind under
+// the clock. It shows once the real weather is
 // known, or right away for a test weather (then without a temperature).
 // It runs every second, so the icon changes to the moon when the night comes.
 function showWeatherWidget() {
@@ -137,7 +138,11 @@ function showWeatherWidget() {
   }
   document.getElementById("weather-temperature").textContent = temperatureText;
   const windText = "wind " + Math.round(getWindSpeed()) + " km/h";
-  document.getElementById("weather-details").textContent = WEATHER_WORDS[getShownWeatherKind()] + ", " + windText;
+  let detailsText = WEATHER_WORDS[getShownWeatherKind()] + ", " + windText;
+  if (place.name !== "") {
+    detailsText = place.name + ": " + detailsText;
+  }
+  document.getElementById("weather-details").textContent = detailsText;
 }
 
 // The sky colors with the weather in them. Clouds make the sky and the ground greyer and a bit

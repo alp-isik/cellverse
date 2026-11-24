@@ -39,17 +39,72 @@ export function resetPageTime() {
   pageClock.speed = 1;
 }
 
-// Returns the hour as a decimal number, for example 13.5 for 13:30.
-// Seconds count too, so the sun moves smoothly when the demo speeds up the time.
-export function getCurrentHour(now) {
-  return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+// The time zone the page shows, like "Australia/Sydney", or null for the computer's own time zone.
+// A searched city sets it (see city-search.js), so the clock shows the city's local time.
+let shownTimeZone = null;
+// One formatter for each time zone. Making a formatter is slow, so it is made once.
+const offsetFormatters = new Map();
+const MS_PER_MINUTE = 60 * 1000;
+
+export function setShownTimeZone(timeZone) {
+  shownTimeZone = timeZone;
 }
 
-// Returns a copy of date at a decimal hour of the same day, for example 13.5 for 13:30.
+// How many minutes the shown time zone is ahead of UTC at a date. It follows summer time too.
+// The browser gives the offset as text, like "GMT+11:00", "GMT-03:30" or "GMT".
+export function getShownUtcOffsetMinutes(date) {
+  if (shownTimeZone === null) {
+    return -date.getTimezoneOffset();
+  }
+  if (!offsetFormatters.has(shownTimeZone)) {
+    const formatter = new Intl.DateTimeFormat("en-US", { timeZone: shownTimeZone, timeZoneName: "longOffset" });
+    offsetFormatters.set(shownTimeZone, formatter);
+  }
+  const parts = offsetFormatters.get(shownTimeZone).formatToParts(date);
+  const offsetText = parts.find((part) => part.type === "timeZoneName").value;
+  const match = offsetText.match(/GMT([+-])(\d\d):(\d\d)/);
+  if (match === null) {
+    return 0;
+  }
+  const minutes = Number(match[2]) * 60 + Number(match[3]);
+  if (match[1] === "-") {
+    return -minutes;
+  }
+  return minutes;
+}
+
+// A copy of date, moved so that getHours(), getMonth() and the other getters give the wall clock of
+// the shown time zone. Without a shown time zone, it is the date itself.
+export function toShownTime(date) {
+  if (shownTimeZone === null) {
+    return date;
+  }
+  const shiftMinutes = getShownUtcOffsetMinutes(date) + date.getTimezoneOffset();
+  return new Date(date.getTime() + shiftMinutes * MS_PER_MINUTE);
+}
+
+// The other way around from toShownTime: from a wall clock of the shown time zone to the real date.
+function fromShownTime(shownDate) {
+  if (shownTimeZone === null) {
+    return shownDate;
+  }
+  const shiftMinutes = getShownUtcOffsetMinutes(shownDate) + shownDate.getTimezoneOffset();
+  return new Date(shownDate.getTime() - shiftMinutes * MS_PER_MINUTE);
+}
+
+// Returns the hour in the shown time zone as a decimal number, for example 13.5 for 13:30.
+// Seconds count too, so the sun moves smoothly when the demo speeds up the time.
+export function getCurrentHour(now) {
+  const shown = toShownTime(now);
+  return shown.getHours() + shown.getMinutes() / 60 + shown.getSeconds() / 3600;
+}
+
+// Returns a copy of date at a decimal hour of the same day in the shown time zone,
+// for example 13.5 for 13:30.
 export function getDateAtHour(date, hour) {
-  const startOfDay = new Date(date);
+  const startOfDay = toShownTime(date);
   startOfDay.setHours(0, 0, 0, 0);
-  return new Date(startOfDay.getTime() + hour * 60 * 60 * 1000);
+  return fromShownTime(new Date(startOfDay.getTime() + hour * 60 * 60 * 1000));
 }
 
 function startAtTestHour() {

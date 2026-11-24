@@ -1,10 +1,11 @@
 // The moon: its phase from the date, its shape in the sky, and how much light it gives.
 // The phase goes from 0 (new moon) through 0.5 (full moon) to 1 (the next new moon).
-// The shape is as seen from the north half of the Earth: a growing moon is lit on the right.
+// A growing moon is lit on the right in the north half of the Earth, and on the left in the south.
 
 import { FINE_PIXEL, ctx, toFinePixel } from "../drawing/canvas.js";
 import { drawCircle } from "../drawing/shapes.js";
 import { getWeatherLook } from "../weather/weather.js";
+import { place } from "./sun.js";
 
 const MOON_RADIUS = 10;
 const MOON_COLOR = "#f2ecd8";
@@ -51,6 +52,17 @@ export function addMoonToSky(skyColors, moonPhase, isSunUpNow) {
   };
 }
 
+// True when the moon is lit on its right side. In the north half of the Earth, a growing moon
+// (before the full moon) is lit on the right and a shrinking moon on the left. In the south it is the
+// other way around.
+export function isMoonLitOnRight(phase) {
+  let isLitOnRight = phase < 0.5;
+  if (place.latitude < 0) {
+    isLitOnRight = !isLitOnRight;
+  }
+  return isLitOnRight;
+}
+
 // Adds the lit part of the moon to the current path, one row at a time. The rows match the rows
 // of drawCircle. In each row, the lit share is the same as the lit share of the whole moon.
 function addLitMoonRows(position, phase) {
@@ -61,8 +73,7 @@ function addLitMoonRows(position, phase) {
     const rowWidth = halfWidth * 2 + FINE_PIXEL;
     const litWidth = toFinePixel(rowWidth * litShare);
     let leftX = position.x - halfWidth;
-    // A growing moon (before the full moon) is lit on the right, a shrinking moon on the left.
-    if (phase < 0.5) {
+    if (isMoonLitOnRight(phase)) {
       leftX = leftX + rowWidth - litWidth;
     }
     ctx.rect(leftX, position.y + dy, litWidth, FINE_PIXEL);
