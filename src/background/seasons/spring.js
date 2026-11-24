@@ -20,6 +20,7 @@ import {
   drawMountains,
   drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
+  getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
@@ -136,6 +137,10 @@ function makeSpringTuftModel(name, x, y) {
 export function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
   drawMeadow(colors, fromX, toX, getGroundTopY);
+  // The grass and the flowers go on into the join, and fade out with this side of it.
+  const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
+  const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
+  drawMeadowDetails(colors, stripBlades, stripFlowers);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
@@ -147,11 +152,12 @@ export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
-function drawMeadowDetails(colors) {
-  drawGrassBlades(grassBlades, colors.grassTuft);
+// The grass blades and the flowers of the meadow. A join gives its own points (see drawSpringBase).
+function drawMeadowDetails(colors, blades = grassBlades, flowerPoints = flowers) {
+  drawGrassBlades(blades, colors.grassTuft);
 
   // Each flower is a colored dot on a green stem.
-  flowers.forEach((flower, i) => {
+  flowerPoints.forEach((flower, i) => {
     ctx.fillStyle = colors.grass;
     ctx.fillRect(flower.x, flower.y + 1, 1, 1);
     ctx.fillStyle = colors.flowers[i % colors.flowers.length];

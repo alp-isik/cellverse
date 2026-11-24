@@ -153,3 +153,14 @@ export function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
   drawReflection(sky, HORIZON_Y, bottomY, time);
   drawRainRings(HORIZON_Y, bottomY, time, sky);
 }
+
+// The points of a season's ground details (like flowers or fallen leaves), for a strip of a join from
+// fromX to toX, in the season's own x: the points with an x from 0 up to the strip's width, moved into
+// the strip, and only those below the ground edge (getGroundTopY), so none lie on the water.
+export function getPointsInStrip(points, fromX, toX, getGroundTopY) {
+  const width = toX - fromX;
+  return points
+    .filter((point) => point.x < width)
+    .map((point) => ({ ...point, x: point.x + fromX }))
+    .filter((point) => point.y >= getGroundTopY(point.x) + 2);
+}
