@@ -7,13 +7,16 @@
     "start": "vite --open /?demo",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "vitest run",
     "screenshots": "node tools/screenshots/take-screenshots.js",
     "compare": "node tools/screenshots/compare-screenshots.js",
     "speed": "node tools/speed/time-frames.js",
     "gif": "node tools/gif/take-gif-frames.js && python tools/gif/make-gif.py"
   },
   "devDependencies": {
+    "jsdom": "^29.1.1",
     "playwright-core": "^1.65.1",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
   }
 }
