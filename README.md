@@ -115,7 +115,7 @@ src/
     main.js           draws the scene 12 times per second, 60 while the camera moves
                       (30 on a slow device)
 tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
-                      the seasons, settled snow and the join details
+                      the seasons, settled snow, the weather retry and the join details
 tools/
   test-browser.js     starts the clock on Vite and Chrome, for the tools below
   screenshots/        takes screenshots with frozen time, to check that a change keeps the look
