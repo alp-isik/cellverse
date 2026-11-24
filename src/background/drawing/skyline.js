@@ -1,5 +1,5 @@
 // The skyline of a big city: buildings along the far shore, in front of the far forest, with windows
-// that light up at night. It shows while the page shows a big searched city (see city-search.js).
+// that light up at night, and street lights along the shore. It shows while the page shows a big searched city (see city-search.js).
 // The buildings stand at places in the world (worldOffsetX), so the skyline goes on through the joins
 // like the mountains. pseudoRandom gives each building its own width, height and roof.
 
@@ -77,6 +77,29 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
     }
     drawWindows(left, right, topY, baseY, building, colors.nightShare, dayWindowColor);
   }
+  drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
+}
+
+// The street lights stand this far apart along the shore, in grid steps, and this high above the
+// bottom of the buildings, just above the shore line that the seasons draw over the bottom.
+const STREET_LIGHT_SPACING = 4;
+const STREET_LIGHT_HEIGHT = 3;
+
+// At night, a row of small lights along the shore, under the buildings. They stand at places in the
+// world, like the buildings, and none stand where the land sinks into the sea.
+function drawStreetLights(fromX, toX, baseY, nightShare, getHeightShare) {
+  if (nightShare <= 0) {
+    return;
+  }
+  ctx.fillStyle = WINDOW_GLOW;
+  ctx.globalAlpha = nightShare;
+  const firstX = Math.ceil((fromX + worldOffsetX) / STREET_LIGHT_SPACING) * STREET_LIGHT_SPACING - worldOffsetX;
+  for (let x = firstX; x < toX; x += STREET_LIGHT_SPACING) {
+    if (getHeightShare(x) > 0.5) {
+      ctx.fillRect(x, baseY - STREET_LIGHT_HEIGHT, FINE_PIXEL, FINE_PIXEL);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 // Rows of small windows: light grey by day. At night some of them glow. pseudoRandom picks which ones,

@@ -121,7 +121,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 ### Phase 7: city versions of the scenes
 
 - [x] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season (2026-11-24, `drawing/skyline.js`): buildings along the far shore, in front of the far forest, with windows that glow at night. Summer keeps its open sea. Smaller places keep the nature look.
-- [ ] Street lights along the far shore of a big city at night.
+- [x] Street lights along the far shore of a big city at night (2026-11-24).
 
 ### Phase 8: landmarks for famous places
 
