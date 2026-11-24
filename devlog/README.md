@@ -394,6 +394,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Changed: all text uses our pixel font, now with letters and accents (å, ø, ş, ı, ü and more). The clock is big and bold. The place name, the temperature, the weather and the wind are one smaller size, on the same pixel grid as the scene.
 - Changed: the place name sits above the clock, and the weather under it.
 - Changed: a clearer city search. The place name is the button, with a magnifier. The box opens right under it, and while I type it lists the matching cities with their region, like "Paris, Texas, United States".
+- Changed: a search no longer goes into the address, so a reload goes back to my own place. A link with `?city=Tokyo` still opens Tokyo.
 - Added to the plan: a real aurora belt that connects and flickers a little.
 - Changed: the Chrome script is now `resize-chrome-max-detail.ps1`. It makes the page as big as the screen allows, with a whole number of real pixels per canvas pixel: 3200 x 1800 on my 4K screen.
 - Learned: the old 1080p script did not ask Windows for real pixels, so at 150% scaling its window was really 2880 x 1620. That is why the 2560 x 1440 page looked smaller.
