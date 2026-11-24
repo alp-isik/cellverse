@@ -61,10 +61,18 @@ if (screenshotParams.has("drag")) {
   // The first frame may have come before this file moved the camera. The time is frozen, so the frame
   // loop does not draw again on its own. So it draws a frame now, then presses the keys after it, like
   // a person on a page that already runs, and draws one more frame.
+  // The clock text changes on its own timer, every 100 ms (see clock.js), so after key presses the
+  // test waits a bit longer, until the clock shows the new time.
   requestAnimationFrame(() => {
     drawFrame();
     pressKeys();
     drawFrame();
-    window.screenshotReady = true;
+    let waitMs = 0;
+    if (screenshotParams.has("keys")) {
+      waitMs = 200;
+    }
+    setTimeout(() => {
+      window.screenshotReady = true;
+    }, waitMs);
   });
 }

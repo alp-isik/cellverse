@@ -91,7 +91,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [x] `thunder.js`: a lightning bolt and a white flash every 7 seconds in a storm.
   - [x] `weather-icons.js`: a pixel icon next to the temperature: sun or moon, cloud, fog, rain, snow or storm.
 - [x] The real moon phase (idea from Alp, 2026-11-21, done 2026-11-23, `sky/moon.js`): new moon, crescent, half, gibbous and full, worked out from the date. The moon's shape follows it, and a fuller moon makes a brighter clear night and a stronger reflection on the water. A new moon shows no moon and no reflection.
-- [ ] The moon in the weather icon follows the moon phase too.
+- [x] The moon in the weather icon follows the moon phase too (2026-11-24). Its dark part shows in faint grey, so a new moon still has an icon.
 - [x] The sun and the moon meet the weather (idea from Alp, 2026-11-21, done 2026-11-24): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
 - [ ] A cloud that drifts in front of the sun or the moon dims it while it passes: less glow and a weaker reflection.
 - [ ] Cloud shadows drift over the ground.

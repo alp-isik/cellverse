@@ -26,7 +26,7 @@ export function getMoonPhase(date) {
 }
 
 // How much of the moon is lit: 0 at a new moon, 0.5 at a half moon, 1 at a full moon.
-function getMoonLight(phase) {
+export function getMoonLight(phase) {
   return (1 - Math.cos(phase * 2 * Math.PI)) / 2;
 }
 

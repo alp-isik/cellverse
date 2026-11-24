@@ -8,6 +8,7 @@ import { getTestValue } from "../../core/test-values.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { mixColors } from "../drawing/colors.js";
 import { getSunDate, getSunTimes, isSunUp, place } from "../sky/sun.js";
+import { getMoonPhase } from "../sky/moon.js";
 import { drawRain } from "./rain.js";
 import { drawSnow } from "./snow.js";
 import { drawFog } from "./fog.js";
@@ -128,7 +129,7 @@ function showWeatherWidget() {
   const now = getPageTime();
   const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
   const isNight = !isSunUp(getCurrentHour(now), sunTimes);
-  drawWeatherIcon(document.getElementById("weather-icon"), getShownWeatherKind(), isNight);
+  drawWeatherIcon(document.getElementById("weather-icon"), getShownWeatherKind(), isNight, getMoonPhase(now));
 
   let temperatureText = "";
   if (weather.temperature !== null) {
