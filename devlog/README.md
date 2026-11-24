@@ -354,7 +354,8 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 ![Ducks on the autumn lake](images/18-ducks.png)
 ![A partly cloudy day: a dimmer sun, cloud shadows, and the weather in words](images/18-partly-cloudy.png)
 
-- Added: a city search, like in my old weather app. Click the weather under the clock and type a city. The clock shows its local time, season, sun and weather. "My place" goes back.
+- Added: a city search, like in my old weather app. Click the weather under the clock and type a city. The clock shows its local time, season, sun and weather. "My place" goes back. `?city=Tokyo` in the address opens a city, so a link can show it.
+- Added: a big city (over 100 000 people) gets a skyline along the far shore, with windows that glow at night.
 - Added: the place, the weather in words and the wind under the clock, like "Sydney, Australia: Rain, wind 19 km/h".
 - Added: clouds dim the sun and the moon, a passing cloud weakens their reflection, fog makes them a pale disc, and clouds throw shadows on the ground.
 - Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke and the palm follow the wind.

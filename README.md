@@ -97,7 +97,7 @@ src/
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
-                      pines, grass, falling things
+                      pines, grass, falling things, the city skyline
     sky/              sun.js (location, sunrise and sunset, where the sun and moon are),
                       sky.js (sky colors for each time of day, sun, stars, clouds and birds) and
                       moon.js (the moon phase from the date)
