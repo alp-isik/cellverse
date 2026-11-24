@@ -183,7 +183,7 @@ function drawSpringLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
   drawModels(SPRING_MODELS, colors, "far");
-  // A big searched city has buildings in front of its far forest (see skyline.js).
+  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
   drawMeadow(colors);

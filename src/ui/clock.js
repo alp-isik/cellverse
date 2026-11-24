@@ -1,5 +1,5 @@
 // The clock on the page: it shows the page time (see time.js) as HH:MM:SS, in the shown time zone.
-// The digits are pixel art (see pixel-font.js), drawn on a small canvas (#clock-pixels) that the page
+// The digits are bold pixel art (see pixel-font.js), drawn on a small canvas (#clock-pixels) that the page
 // scales up. The time is also in #clock-text for screen readers.
 
 import { getPageTime, toShownTime } from "../core/time.js";
@@ -25,7 +25,7 @@ function updateClock() {
     return;
   }
   shownText = timeString;
-  drawPixelText(clockCanvas, timeString, CANVAS_PIXELS_PER_FONT_PIXEL);
+  drawPixelText(clockCanvas, timeString, CANVAS_PIXELS_PER_FONT_PIXEL, true);
   clockText.textContent = timeString;
 }
 

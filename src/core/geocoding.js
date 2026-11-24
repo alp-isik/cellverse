@@ -1,0 +1,93 @@
+// Finds places with free APIs that need no key.
+// findCities and findCity: a city name to its place, with the Open-Meteo geocoding API.
+// findPlaceName: coordinates to a place name, with the free client-side API of BigDataCloud. Its fair use
+// policy allows calls from the visitor's browser for the visitor's own place, not from a server.
+
+// Asks Open-Meteo for the cities with this name, the best match first, up to count of them.
+// countryCode, like "NO", keeps the matches in one country. A match has a name, a country, a region
+// (admin1), a latitude, a longitude, a time zone like "Australia/Sydney", and for most places a
+// population. Returns an empty list when there is none.
+export async function findCities(name, count, countryCode = "") {
+  const params = new URLSearchParams({ name: name, count: count, language: "en", format: "json" });
+  if (countryCode !== "") {
+    params.set("countryCode", countryCode);
+  }
+  const response = await fetch("https://geocoding-api.open-meteo.com/v1/search?" + params.toString());
+  if (!response.ok) {
+    throw new Error("The geocoding API answered " + response.status);
+  }
+  const answer = await response.json();
+  if (answer.results === undefined) {
+    return [];
+  }
+  return answer.results;
+}
+
+// The best match for a city name, or null when there is none.
+export async function findCity(name, countryCode = "") {
+  const cities = await findCities(name, 1, countryCode);
+  if (cities.length === 0) {
+    return null;
+  }
+  return cities[0];
+}
+
+// Asks BigDataCloud for the name of the place at these coordinates. Returns { name, countryName,
+// countryCode }, or null when the place has no name (for example out at sea).
+// The coordinates are rounded to about 1 km, like for the weather, so the exact place is not sent.
+export async function findPlaceName(latitude, longitude) {
+  const params = new URLSearchParams({
+    latitude: latitude.toFixed(2),
+    longitude: longitude.toFixed(2),
+    localityLanguage: "en",
+  });
+  const response = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?" + params.toString());
+  if (!response.ok) {
+    throw new Error("The reverse geocoding API answered " + response.status);
+  }
+  const answer = await response.json();
+  // Out of town, city is empty, and locality holds the name of the village or the area.
+  let name = answer.city;
+  if (name === undefined || name === "") {
+    name = answer.locality;
+  }
+  if (name === undefined || name === "") {
+    return null;
+  }
+  return { name: name, countryName: answer.countryName, countryCode: answer.countryCode };
+}
+
+// The name of a city for the widget under the clock, like "Sydney, Australia".
+export function getCityLabel(city) {
+  if (city.country === undefined) {
+    return city.name;
+  }
+  return city.name + ", " + city.country;
+}
+
+// The name of a city in the search list, with its region, so cities with the same name can be told
+// apart: "Paris, Île-de-France, France" and "Paris, Texas, United States". A region with the same name
+// as the city is left out, like "Oslo, Norway".
+export function getCityChoiceLabel(city) {
+  const parts = [city.name];
+  if (city.admin1 !== undefined && city.admin1 !== city.name) {
+    parts.push(city.admin1);
+  }
+  if (city.country !== undefined) {
+    parts.push(city.country);
+  }
+  return parts.join(", ");
+}
+
+// The coordinates as a name, like "59.91° N, 10.75° E", for a place with no known name.
+export function getCoordinatesLabel(latitude, longitude) {
+  let northOrSouth = "N";
+  if (latitude < 0) {
+    northOrSouth = "S";
+  }
+  let eastOrWest = "E";
+  if (longitude < 0) {
+    eastOrWest = "W";
+  }
+  return `${Math.abs(latitude).toFixed(2)}° ${northOrSouth}, ${Math.abs(longitude).toFixed(2)}° ${eastOrWest}`;
+}
