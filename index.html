@@ -27,7 +27,11 @@
     </div>
 
     <div id="clock-container">
-        <div id="clock">00:00:00</div>
+        <!-- The time in pixel digits, drawn on the canvas, and as text for screen readers (see clock.js). -->
+        <div id="clock">
+            <canvas id="clock-pixels" aria-hidden="true"></canvas>
+            <span id="clock-text" class="visually-hidden">00:00:00</span>
+        </div>
         <!-- The weather, once it is known: an icon, the temperature, the weather in words and the wind (see weather.js). -->
         <div id="weather-widget" hidden>
             <canvas id="weather-icon" width="12" height="12"></canvas>
