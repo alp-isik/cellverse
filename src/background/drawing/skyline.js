@@ -1,22 +1,101 @@
 // The skyline of a big city: buildings along the far shore, in front of the far forest, with windows
-// that light up at night, and street lights along the shore. It shows while the page shows a big searched city (see city-search.js).
+// that light up at night, and street lights along the shore. A few famous cities also get their
+// landmark. It shows while the page shows a big searched city (see city-search.js).
 // The buildings stand at places in the world (worldOffsetX), so the skyline goes on through the joins
 // like the mountains. pseudoRandom gives each building its own width, height and roof.
 
 import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, setSceneVariant, toFinePixel, worldOffsetX } from "./canvas.js";
 import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
+import { drawColorPicture } from "./shapes.js";
 
 let isSkylineShown = false;
+// The landmark of the city, a key of LANDMARKS, or null.
+let shownLandmark = null;
 
-// Turns the skyline on or off. The cached land must be drawn again, so the cache gets a new variant.
-export function setSkylineShown(isShown) {
+// Turns the skyline on or off. cityName picks a landmark, if the city has one. The cached land must be
+// drawn again, so the cache gets a new variant.
+export function setSkylineShown(isShown, cityName = "") {
   isSkylineShown = isShown;
+  shownLandmark = null;
+  if (isShown && Object.hasOwn(LANDMARKS, cityName)) {
+    shownLandmark = cityName;
+  }
   if (isShown) {
-    setSceneVariant("city");
+    setSceneVariant("city " + shownLandmark);
   } else {
     setSceneVariant("");
   }
+}
+
+// The landmarks, drawn in our own style: d is the dark color of the buildings, w a light color for white
+// roofs and walls, and "." is empty. pixelSize is how many grid steps one character is: the low ones are
+// bigger, so they rise above the trees on the shore. They stand right of the lake.
+const LANDMARKS = {
+  Paris: { pixelSize: 1, rows: [
+    "......d......",
+    "......d......",
+    ".....ddd.....",
+    ".....d.d.....",
+    ".....d.d.....",
+    ".....ddd.....",
+    ".....d.d.....",
+    "....ddddd....",
+    "....d...d....",
+    "....dd.dd....",
+    "...d.d.d.d...",
+    "...d..d..d...",
+    "..ddddddddd..",
+    "..d.......d..",
+    ".d..ddddd..d.",
+    ".d.d.....d.d.",
+    "d..d.....d..d",
+    "d.d.......d.d",
+  ] },
+  Sydney: { pixelSize: 2, rows: [
+    "...w..........",
+    "..ww....w.....",
+    ".www...ww..w..",
+    ".www..www.ww..",
+    "wwww.wwww.ww..",
+    "dddddddddddddd",
+  ] },
+  Oslo: { pixelSize: 2, rows: [
+    "...........ww",
+    "........wwwww",
+    ".....wwwwwwww",
+    "..wwwwwwwwwww",
+    "wwwwwdddwwwww",
+  ] },
+  Istanbul: { pixelSize: 2, rows: [
+    "d...........d",
+    "d.....d.....d",
+    "d....ddd....d",
+    "d...ddddd...d",
+    "d..ddddddd..d",
+    "d.ddddddddd.d",
+    "ddddddddddddd",
+    "ddddddddddddd",
+  ] },
+};
+// Where the landmarks stand in the scene: the left side, in grid steps. No other building stands on the
+// landmark's spot, so it shows clearly against the mountains.
+const LANDMARK_X = 222;
+
+// The width of a landmark, in grid steps.
+function getLandmarkWidth(landmark) {
+  return landmark.rows[0].length * landmark.pixelSize;
+}
+
+// True when a building from left to right, in the scene's own x, would stand on the landmark's spot.
+function isOnLandmarkSpot(left, right) {
+  if (shownLandmark === null) {
+    return false;
+  }
+  if (right > LANDMARK_X - 2 && left < LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark]) + 2) {
+    return true;
+  }
+  return false;
 }
 
 // Each building has a place this wide in the world, and stands at a random x in it.
@@ -62,7 +141,7 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
     // The building in the scene's own x, cut to the part between fromX and toX.
     const left = Math.max(fromX, building.left - worldOffsetX);
     const right = Math.min(toX, building.right - worldOffsetX);
-    if (right <= left) {
+    if (right <= left || isOnLandmarkSpot(left, right)) {
       continue;
     }
     const height = toFinePixel(building.height * getHeightShare((left + right) / 2));
@@ -78,6 +157,17 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
     drawWindows(left, right, topY, baseY, building, colors.nightShare, dayWindowColor);
   }
   drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
+  if (shownLandmark !== null && fromX <= LANDMARK_X && toX >= LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark])) {
+    drawLandmark(LANDMARKS[shownLandmark], bodyColor, colors.farMountain, baseY);
+  }
+}
+
+// A landmark stands on the shore, in the same dark color as the buildings. Its white parts are mixed
+// from white and the far mountains, so the night darkens them too.
+function drawLandmark(landmark, darkColor, farMountainColor, baseY) {
+  const palette = { d: darkColor, w: mixColors(farMountainColor, "#f4f4ee", 0.6) };
+  const height = landmark.rows.length * landmark.pixelSize;
+  drawColorPicture(landmark.rows, palette, LANDMARK_X, baseY - height, landmark.pixelSize);
 }
 
 // The street lights stand this far apart along the shore, in grid steps, and this high above the

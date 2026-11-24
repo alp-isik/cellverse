@@ -352,11 +352,12 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 ![A search for Sydney: its local time, spring, and rain](images/18-city-search-sydney.png)
 ![Northern lights over the winter cottage](images/18-northern-lights.png)
 ![The skyline of a big city on a winter night](images/18-skyline-night.png)
+![Sydney: the skyline with the Opera House](images/18-landmark-sydney.png)
 ![Ducks on the autumn lake](images/18-ducks.png)
 ![A partly cloudy day: a dimmer sun, cloud shadows, and the weather in words](images/18-partly-cloudy.png)
 
 - Added: a city search, like in my old weather app. Click the weather under the clock and type a city. The clock shows its local time, season, sun and weather. "My place" goes back. `?city=Tokyo` in the address opens a city, so a link can show it.
-- Added: a big city (over 100 000 people) gets a skyline along the far shore, with windows and street lights that glow at night.
+- Added: a big city (over 100 000 people) gets a skyline along the far shore, with windows and street lights that glow at night. Paris, Sydney, Oslo and Istanbul also get their landmark, drawn in my own style.
 - Added: the place, the weather in words and the wind under the clock, like "Sydney, Australia: Rain, wind 19 km/h".
 - Added: clouds dim the sun and the moon, a passing cloud weakens their reflection, fog makes them a pale disc, and clouds throw shadows on the ground.
 - Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke and the palm follow the wind.

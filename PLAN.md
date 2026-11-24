@@ -11,7 +11,7 @@ Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings 
 - Next, in this order:
   1. The last weather item (phase 5): wind for the leafy trees.
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  3. Then landmarks for famous cities (phase 8), or the Add list in the edit bar (phase 4).
+  3. Then the Add list in the edit bar (phase 4), or more landmarks (phase 8).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -125,7 +125,8 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 ### Phase 8: landmarks for famous places
 
-- [ ] A small drawing for each city on a short list, for example the Opera House in Sydney, the Eiffel Tower in Paris, the Opera House in Oslo and the mosques of Istanbul. Start with 2 or 3 cities. All drawn in code, in our own style.
+- [x] A small drawing for each city on a short list (2026-11-24, `LANDMARKS` in `drawing/skyline.js`): the Eiffel Tower in Paris, the Opera House in Sydney, the Opera House in Oslo and a mosque in Istanbul. All drawn in code, in our own style. They stand right of the lake, with no other building on their spot.
+- [ ] More landmarks, and more detail in the 4 there are.
 
 ### Phase 9: run on every screen
 
