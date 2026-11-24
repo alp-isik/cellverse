@@ -42,7 +42,7 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```
    `npm run dev` starts it without opening the browser. In VS Code, the task "Start the clock" does the same (Ctrl+Shift+B).
 
-To build the page for the web, run `npm run build`. The page is then in `dist/`.
+To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages, when it is started in the Actions tab.
 
 
 The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset, and to ask the free Open-Meteo API for the weather there, rounded to about 1 km. It is not sent anywhere else. If you say no, the clock uses Oslo.
