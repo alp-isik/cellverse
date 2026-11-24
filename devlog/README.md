@@ -421,6 +421,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 2026-11-24
 
 - Changed: the VS Code task is now "Start Pixel Window". The README and this devlog use the new name too.
+- Changed: the GIF at the top of the README is new. It shows the place name and the pixel text above the clock.
 - Changed: the reference pictures are no longer in the project folder. I keep them in a chat on claude.ai.
 - Added to the plan: the sun or moon under the clock must sit on the same line as the text. Now it sits a bit lower.
 - Learned: the code has no unused files, functions or pictures. A scan checked every export and every image.
