@@ -92,8 +92,8 @@ function getCases() {
   cases.push({ name: "skyline-winter-night", values: { season: "winter", hour: 23, skyline: "" } });
   cases.push({ name: "skyline-join-spring-summer", values: { tour: "paused", cam: 3.5, hour: 12, skyline: "" } });
   // The landmarks of famous cities.
-  for (const city of ["Paris", "Sydney", "Oslo", "Istanbul"]) {
-    cases.push({ name: `landmark-${city.toLowerCase()}`, values: { season: "autumn", hour: 12, skyline: city } });
+  for (const city of ["Paris", "Sydney", "Oslo", "Istanbul", "London", "New York", "Tokyo", "Rome"]) {
+    cases.push({ name: `landmark-${city.toLowerCase().replace(" ", "-")}`, values: { season: "autumn", hour: 12, skyline: city } });
   }
   // In a strong wind, the leafy trees sway: autumn in a storm, at a moment when they lean.
   cases.push({ name: "trees-in-storm", values: { season: "autumn", hour: 12, weather: "storm", seconds: 6 } });

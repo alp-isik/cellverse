@@ -29,7 +29,7 @@ export function setSkylineShown(isShown, cityName = "") {
 }
 
 // The landmarks, drawn in our own style: d is the dark color of the buildings, w a light color for white
-// roofs and walls, and "." is empty. pixelSize is how many grid steps one character is: the low ones are
+// roofs, walls and windows, r a red for Tokyo Tower, and "." is empty. pixelSize is how many grid steps one character is: the low ones are
 // bigger, so they rise above the trees on the shore. They stand right of the lake.
 const LANDMARKS = {
   Paris: { pixelSize: 1, rows: [
@@ -76,6 +76,76 @@ const LANDMARKS = {
     "d.ddddddddd.d",
     "ddddddddddddd",
     "ddddddddddddd",
+  ] },
+  London: { pixelSize: 1, rows: [
+    "...d...",
+    "...d...",
+    "..ddd..",
+    "..ddd..",
+    ".ddddd.",
+    ".dwwwd.",
+    ".dwdwd.",
+    ".dwwwd.",
+    ".ddddd.",
+    ".ddddd.",
+    ".d.d.d.",
+    ".ddddd.",
+    ".d.d.d.",
+    ".ddddd.",
+    ".d.d.d.",
+    ".ddddd.",
+    ".d.d.d.",
+    ".ddddd.",
+    "ddddddd",
+  ] },
+  "New York": { pixelSize: 1, rows: [
+    "....d....",
+    "....d....",
+    "....d....",
+    "...ddd...",
+    "...ddd...",
+    "..ddddd..",
+    "..dwdwd..",
+    "..ddddd..",
+    "..dwdwd..",
+    ".ddddddd.",
+    ".dwdwdwd.",
+    ".ddddddd.",
+    ".dwdwdwd.",
+    ".ddddddd.",
+    ".dwdwdwd.",
+    "ddddddddd",
+    "dwdwdwdwd",
+    "ddddddddd",
+    "dwdwdwdwd",
+    "ddddddddd",
+  ] },
+  Tokyo: { pixelSize: 1, rows: [
+    "......r......",
+    "......r......",
+    ".....rrr.....",
+    ".....r.r.....",
+    ".....www.....",
+    ".....r.r.....",
+    "....rrrrr....",
+    "....r...r....",
+    "....rr.rr....",
+    "...w.w.w.w...",
+    "...r..r..r...",
+    "..rrrrrrrrr..",
+    "..r.......r..",
+    ".r..wwwww..r.",
+    ".r.r.....r.r.",
+    "r..r.....r..r",
+    "r.r.......r.r",
+  ] },
+  Rome: { pixelSize: 2, rows: [
+    "..wwwwwwwwww..",
+    ".wdwdwdwdwdww.",
+    "wwwwwwwwwwwwww",
+    "wdwdwdwdwdwdww",
+    "wwwwwwwwwwwwww",
+    "wdwdwdwdwdwdww",
   ] },
 };
 // Where the landmarks stand in the scene: the left side, in grid steps. No other building stands on the
@@ -162,10 +232,14 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
   }
 }
 
-// A landmark stands on the shore, in the same dark color as the buildings. Its white parts are mixed
-// from white and the far mountains, so the night darkens them too.
+// A landmark stands on the shore, in the same dark color as the buildings. Its white and red parts are
+// mixed with the far mountains, so the night darkens them too.
 function drawLandmark(landmark, darkColor, farMountainColor, baseY) {
-  const palette = { d: darkColor, w: mixColors(farMountainColor, "#f4f4ee", 0.6) };
+  const palette = {
+    d: darkColor,
+    w: mixColors(farMountainColor, "#f4f4ee", 0.6),
+    r: mixColors(farMountainColor, "#e0402a", 0.65),
+  };
   const height = landmark.rows.length * landmark.pixelSize;
   drawColorPicture(landmark.rows, palette, LANDMARK_X, baseY - height, landmark.pixelSize);
 }

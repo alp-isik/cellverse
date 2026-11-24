@@ -127,7 +127,8 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 ### Phase 8: landmarks for famous places
 
 - [x] A small drawing for each city on a short list (2026-11-24, `LANDMARKS` in `drawing/skyline.js`): the Eiffel Tower in Paris, the Opera House in Sydney, the Opera House in Oslo and a mosque in Istanbul. All drawn in code, in our own style. They stand right of the lake, with no other building on their spot.
-- [ ] More landmarks, and more detail in the 4 there are.
+- [x] 4 more landmarks (2026-11-24): Big Ben in London, the Empire State Building in New York, Tokyo Tower and the Colosseum in Rome.
+- [ ] More landmarks, and more detail in the 8 there are.
 
 ### Phase 9: run on every screen
 
