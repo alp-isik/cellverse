@@ -95,6 +95,8 @@ function getCases() {
   for (const city of ["Paris", "Sydney", "Oslo", "Istanbul"]) {
     cases.push({ name: `landmark-${city.toLowerCase()}`, values: { season: "autumn", hour: 12, skyline: city } });
   }
+  // In a strong wind, the leafy trees sway: autumn in a storm, at a moment when they lean.
+  cases.push({ name: "trees-in-storm", values: { season: "autumn", hour: 12, weather: "storm", seconds: 6 } });
   // The ducks on the autumn lake, when they swim in the middle of it.
   cases.push({ name: "ducks", values: { season: "autumn", hour: 12, seconds: 120 } });
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.

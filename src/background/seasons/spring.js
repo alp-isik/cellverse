@@ -12,7 +12,7 @@ import {
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
 import { drawPixelPicture } from "../drawing/shapes.js";
-import { drawModels, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -195,6 +195,8 @@ export function drawSpring(colors, time, sky) {
   // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
   drawCached("spring", colors, () => drawSpringLand(colors));
+  // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
+  drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 
   drawButterfly(colors, time);
   drawFallingThings(fallingPetals, time, {

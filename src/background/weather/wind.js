@@ -18,6 +18,16 @@ export function getWindSpeed() {
   return weather.windSpeed;
 }
 
+// From this wind strength, the wind counts as strong: the leafy trees sway (see trees.js).
+const STRONG_WIND_STRENGTH = 1.25;
+
+export function isStrongWind() {
+  if (getWindStrength() >= STRONG_WIND_STRENGTH) {
+    return true;
+  }
+  return false;
+}
+
 // How strong the wind moves things: 1 in calm or light wind, up to MAX_WIND_STRENGTH in a storm.
 export function getWindStrength() {
   const extraSpeed = Math.max(0, getWindSpeed() - CALM_WIND_SPEED);

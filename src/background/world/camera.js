@@ -22,6 +22,7 @@ import { easeInOut } from "../drawing/math.js";
 import { SCENES } from "./season.js";
 import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
+import { isStrongWind } from "../weather/wind.js";
 
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
@@ -172,6 +173,7 @@ function drawSeasonPiece(index, offsetX, view) {
   const scene = SCENES[season];
   const groundColors = tintColors(scene.colors, view.skyColors.tint, view.skyColors.tintAmount);
   groundColors.nightShare = getNightShare(view.skyColors);
+  groundColors.isStrongWind = isStrongWind();
   const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   setWorldOffsetX(getSeasonWorldX(index));
   scene.draw(groundColors, view.time, { colors: view.skyColors, lightPosition: sceneLight });
@@ -187,6 +189,8 @@ function drawJoinPiece(index, offsetX, view) {
   const rightColors = tintColors(SCENES[rightSeason].colors, view.skyColors.tint, view.skyColors.tintAmount);
   leftColors.nightShare = getNightShare(view.skyColors);
   rightColors.nightShare = getNightShare(view.skyColors);
+  leftColors.isStrongWind = isStrongWind();
+  rightColors.isStrongWind = isStrongWind();
   // The right season's world x is one spacing after the left one's, also where the world goes around,
   // so the mountains of both sides line up.
   const leftWorldX = getSeasonWorldX(index);
