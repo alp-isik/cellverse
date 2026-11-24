@@ -18,6 +18,20 @@ import { drawCloudShadows } from "./cloud-shadows.js";
 import { getWindSpeed } from "./wind.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
+// After a failed request, the weather is asked again after this many seconds, not 15 minutes later.
+const RETRY_SECONDS = 60;
+// The waiting retry, or null. Only one retry waits at a time.
+let retryTimer = null;
+
+function retrySoon() {
+  if (retryTimer !== null) {
+    return;
+  }
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    refreshWeather();
+  }, RETRY_SECONDS * 1000);
+}
 
 // How each kind of weather looks. cloudCover goes from 0 (clear) to 1 (overcast). rain, snow and
 // fog go from 0 (none) to 1 (heavy). thunder is true in a storm. wind is the wind speed in km/h
@@ -94,7 +108,7 @@ export function getWeatherLook() {
 }
 
 // Asks Open-Meteo for the weather now. The place is rounded to about 1 km, which is enough for
-// the weather. If the network or the API fails, the last weather stays.
+// the weather. If the network or the API fails, the last weather stays, and it asks again in a minute.
 export async function refreshWeather() {
   const params = new URLSearchParams({
     latitude: place.latitude.toFixed(2),
@@ -104,6 +118,7 @@ export async function refreshWeather() {
   try {
     const response = await fetch("https://api.open-meteo.com/v1/forecast?" + params.toString());
     if (!response.ok) {
+      retrySoon();
       return;
     }
     const answer = await response.json();
@@ -112,13 +127,14 @@ export async function refreshWeather() {
     weather.windSpeed = answer.current.wind_speed_10m;
     showWeatherWidget();
   } catch (error) {
-    // No network, or a broken answer. The last weather stays.
+    // No network, or a broken answer. The last weather stays, and the clock asks again soon.
+    retrySoon();
   }
 }
 
 // Shows the weather icon, the temperature, the place name, the weather in words and the wind under
-// the clock. It shows once the real weather is
-// known, or right away for a test weather (then without a temperature).
+// the clock. It shows once the real weather is known, or right away for a test weather (then without
+// a temperature).
 // It runs every second, so the icon changes to the moon when the night comes.
 function showWeatherWidget() {
   const widget = document.getElementById("weather-widget");
