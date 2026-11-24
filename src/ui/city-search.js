@@ -1,7 +1,9 @@
 // The city search, like the old weather app: click the weather under the clock, type a city, and the
 // clock shows that city: its sun, weather, season and local time. "My place" goes back.
 // The city's place and time zone come from the free Open-Meteo geocoding API (no key).
+// The city goes into the address (?city=Sydney), so a link opens the clock on that city.
 
+import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
 import { place } from "../background/sky/sun.js";
 import { refreshWeather } from "../background/weather/weather.js";
@@ -62,6 +64,7 @@ function showCity(city) {
   }
   place.isSearchedCity = true;
   setShownTimeZone(city.timezone);
+  setTestValue("city", city.name);
   homeButton.hidden = false;
   refreshWeather();
 }
@@ -74,6 +77,7 @@ function showHome() {
   Object.assign(place, homePlace);
   homePlace = null;
   setShownTimeZone(null);
+  setTestValue("city", null);
   homeButton.hidden = true;
   closeSearch();
   refreshWeather();
@@ -101,6 +105,24 @@ async function handleSearch(event) {
   }
 }
 
+// Opens the city from ?city= in the address, if there is one. If it is not found, the page stays on
+// its own place.
+async function showCityFromAddress() {
+  const name = getTestValue("city");
+  if (name === null || name.trim() === "") {
+    return;
+  }
+  try {
+    const city = await findCity(name.trim());
+    if (city !== null) {
+      showCity(city);
+    }
+  } catch {
+    // No network: the page stays on its own place.
+  }
+}
+
+showCityFromAddress();
 widget.addEventListener("click", toggleSearch);
 form.addEventListener("submit", handleSearch);
 homeButton.addEventListener("click", showHome);
