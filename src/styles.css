@@ -3,6 +3,30 @@
    weather icon use it, so they sit on the same pixel grid as the scene. */
 :root {
     --fine-pixel: max(100vw / 640, 100vh / 360);
+    /* The corners of a dark box in pixel art: cut in 2 steps of one fine pixel each. */
+    --corner: var(--fine-pixel);
+    --pixel-corners: polygon(
+        0 calc(2 * var(--corner)), var(--corner) calc(2 * var(--corner)), var(--corner) var(--corner),
+        calc(2 * var(--corner)) var(--corner), calc(2 * var(--corner)) 0,
+        calc(100% - 2 * var(--corner)) 0, calc(100% - 2 * var(--corner)) var(--corner),
+        calc(100% - var(--corner)) var(--corner), calc(100% - var(--corner)) calc(2 * var(--corner)),
+        100% calc(2 * var(--corner)),
+        100% calc(100% - 2 * var(--corner)), calc(100% - var(--corner)) calc(100% - 2 * var(--corner)),
+        calc(100% - var(--corner)) calc(100% - var(--corner)), calc(100% - 2 * var(--corner)) calc(100% - var(--corner)),
+        calc(100% - 2 * var(--corner)) 100%,
+        calc(2 * var(--corner)) 100%, calc(2 * var(--corner)) calc(100% - var(--corner)),
+        var(--corner) calc(100% - var(--corner)), var(--corner) calc(100% - 2 * var(--corner)),
+        0 calc(100% - 2 * var(--corner))
+    );
+}
+
+/* The dark boxes (the city search, the demo panel and the edit bar) have a pixel frame: stepped
+   corners, and a light line one fine pixel wide on the inside. */
+#city-search,
+#demo-panel,
+#edit-bar {
+    clip-path: var(--pixel-corners);
+    box-shadow: inset 0 0 0 var(--fine-pixel) rgba(255, 255, 255, 0.3);
 }
 
 /* Black behind the scene, so the page is dark before the scene is drawn or when it fails. */
@@ -88,10 +112,11 @@ body {
     white-space: nowrap;
 }
 
-/* The weather under the clock: the icon, then the text. */
+/* The weather under the clock: the icon, then the text. The icon is as tall as a capital letter, and
+   its top lines up with the top of the letters, so it stands on the line of the text. */
 #weather-widget {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: calc(3 * var(--fine-pixel));
     margin-top: calc(4 * var(--fine-pixel));
 }
@@ -116,7 +141,6 @@ body {
     gap: 0.4rem;
     margin-top: 0.3rem;
     padding: 0.5rem 0.7rem;
-    border-radius: 0.5rem;
     /* Darker than the demo panel, so the clock under it does not show through. */
     background: rgba(0, 0, 0, 0.85);
     font-family: monospace;
@@ -133,7 +157,6 @@ body {
     font-size: 1rem;
     padding: 0.3rem 0.5rem;
     border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 0.3rem;
     background: rgba(255, 255, 255, 0.1);
     color: white;
 }
@@ -170,10 +193,10 @@ body {
     display: none;
 }
 
-/* The icon is 12 x 12 pixels, one fine pixel each, like the text. "pixelated" keeps it sharp. */
+/* The icon is 9 x 7 pixels, one fine pixel each, like the text. "pixelated" keeps it sharp. */
 #weather-icon {
-    width: calc(12 * var(--fine-pixel));
-    height: calc(12 * var(--fine-pixel));
+    width: calc(9 * var(--fine-pixel));
+    height: calc(7 * var(--fine-pixel));
     image-rendering: pixelated;
 }
 

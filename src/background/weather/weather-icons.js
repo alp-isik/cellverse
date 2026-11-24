@@ -3,7 +3,8 @@
 
 import { getMoonLight, isMoonLitOnRight } from "../sky/moon.js";
 
-// One character per pixel, 12 x 12: Y is the sun's bright middle, y its edge and rays, m the lit moon,
+// One character per pixel, 9 wide and 7 tall, as tall as a capital letter of the text next to it
+// (see pixel-font.js): Y is the sun's bright middle, y its edge and rays, m the lit moon,
 // d the dark part of the moon,
 // w a white cloud, g its grey underside, b rain, s snow, and z a lightning bolt.
 const WEATHER_ICON_COLORS = {
@@ -18,93 +19,78 @@ const WEATHER_ICON_COLORS = {
   z: "#ffd84a",
 };
 
-const CLOUD_TOP = [
-  "............",
-  ".....www....",
-  "....wwwww...",
-  "..wwwwwwww..",
-  ".wwwwwwwwww.",
-  "wwwwwwwwwwww",
-  "wwwwwwwwwwww",
-  ".gggggggggg.",
+// The icon canvas is this big, in pixels. Narrower icons stand at its left.
+const ICON_WIDTH = 9;
+const ICON_HEIGHT = 7;
+
+// A cloud with falling things under it: rain, snow or lightning.
+const SMALL_CLOUD = [
+  "..www....",
+  ".wwwwww..",
+  "wwwwwwwww",
+  ".ggggggg.",
 ];
 
 const WEATHER_ICONS = {
   sun: [
-    "............",
-    "..y..yy..y..",
-    "...y....y...",
-    ".....yy.....",
-    "....yYYy....",
-    ".yy.YYYY.yy.",
-    ".yy.YYYY.yy.",
-    "....yYYy....",
-    ".....yy.....",
-    "...y....y...",
-    "..y..yy..y..",
-    "............",
+    "...y...",
+    ".y.Y.y.",
+    "..YYY..",
+    "yYYYYYy",
+    "..YYY..",
+    ".y.Y.y.",
+    "...y...",
   ],
   cloudy: [
-    "......y.y.y.",
-    ".......yyy..",
-    "......yYYYy.",
-    "...www.YYy..",
-    "..wwwwwyy...",
-    ".wwwwwwww...",
-    "wwwwwwwwwww.",
-    "wwwwwwwwwww.",
-    ".ggggggggg..",
-    "............",
-    "............",
-    "............",
+    "....y.y..",
+    ".....yYy.",
+    "..ww.YYYy",
+    ".wwwwwYy.",
+    "wwwwwwww.",
+    "wwwwwwww.",
+    ".gggggg..",
   ],
   overcast: [
-    ...CLOUD_TOP,
-    "............",
-    "............",
-    "............",
-    "............",
+    ".........",
+    "...www...",
+    ".wwwwwww.",
+    "wwwwwwwww",
+    "wwwwwwwww",
+    ".ggggggg.",
+    ".........",
   ],
   rain: [
-    ...CLOUD_TOP,
-    "..b...b...b.",
-    ".b...b...b..",
-    "...b...b....",
-    "..b...b.....",
+    ...SMALL_CLOUD,
+    "..b..b..b",
+    ".b..b..b.",
+    "b..b..b..",
   ],
   snow: [
-    ...CLOUD_TOP,
-    "..s....s....",
-    ".sss..sss...",
-    "..s....s..s.",
-    "..........s.",
+    ...SMALL_CLOUD,
+    "s...s...s",
+    "..s...s..",
+    "s...s...s",
   ],
   storm: [
-    ...CLOUD_TOP,
-    ".....zz.....",
-    "....zz......",
-    ".....zz.....",
-    "....z.......",
+    ...SMALL_CLOUD,
+    "....zz...",
+    "...zz....",
+    "....z....",
   ],
   fog: [
-    "............",
-    "............",
-    ".gggggggg...",
-    "............",
-    "...gggggggg.",
-    "............",
-    ".gggggggggg.",
-    "............",
-    "..gggggggg..",
-    "............",
-    "....gggggg..",
-    "............",
+    ".gggggg..",
+    ".........",
+    "..ggggggg",
+    ".........",
+    "gggggggg.",
+    ".........",
+    "..gggggg.",
   ],
 };
 
-// The size of the moon icon, in pixels.
-const MOON_ICON_SIZE = 12;
-const MOON_ICON_RADIUS = 4.6;
+// The moon icon is as tall as the other icons.
+const MOON_ICON_SIZE = ICON_HEIGHT;
+const MOON_ICON_RADIUS = 3.4;
 
 // The moon icon for a moon phase (see moon.js): the lit part in m and the dark part in d. Like the
 // moon in the sky, each row has the same lit share, on the side isMoonLitOnRight picks.
@@ -153,6 +139,8 @@ function getWeatherIcon(kind, isNight, moonPhase) {
 }
 
 export function drawWeatherIcon(iconCanvas, kind, isNight, moonPhase) {
+  iconCanvas.width = ICON_WIDTH;
+  iconCanvas.height = ICON_HEIGHT;
   const iconCtx = iconCanvas.getContext("2d");
   const rows = getWeatherIcon(kind, isNight, moonPhase);
   iconCtx.clearRect(0, 0, iconCanvas.width, iconCanvas.height);

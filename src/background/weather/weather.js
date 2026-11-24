@@ -133,13 +133,24 @@ export async function refreshWeather() {
   }
 }
 
+// The temperature to show: from ?temperature= in the address (for the screenshots and the GIF, which
+// have no network), or the real one. null while it is not known.
+export function getShownTemperature() {
+  const testText = getTestValue("temperature");
+  if (testText !== null && !Number.isNaN(Number(testText))) {
+    return Number(testText);
+  }
+  return weather.temperature;
+}
+
 // Shows the weather icon, the temperature, the weather in words and the wind under
 // the clock. It shows once the real weather is known, or right away for a test weather (then without
 // a temperature).
 // It runs every second, so the icon changes to the moon when the night comes.
 function showWeatherWidget() {
   const widget = document.getElementById("weather-widget");
-  if (weather.temperature === null && getTestWeatherKind() === null) {
+  const temperature = getShownTemperature();
+  if (temperature === null && getTestWeatherKind() === null) {
     widget.hidden = true;
     return;
   }
@@ -153,8 +164,8 @@ function showWeatherWidget() {
   // The temperature, the weather in words and the wind, like "3°C  Clear, wind 4 km/h". The place name
   // is above the clock (see place-name.js).
   let weatherText = WEATHER_WORDS[getShownWeatherKind()] + ", wind " + Math.round(getWindSpeed()) + " km/h";
-  if (weather.temperature !== null) {
-    weatherText = `${Math.round(weather.temperature)}°C  ` + weatherText;
+  if (temperature !== null) {
+    weatherText = `${Math.round(temperature)}°C  ` + weatherText;
   }
   // The text in the pixel font (see pixel-font.js), and as text for screen readers.
   drawSmallText(document.getElementById("weather-pixels"), weatherText);

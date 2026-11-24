@@ -24,7 +24,9 @@ import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
 import { isStrongWind } from "../weather/wind.js";
 import { addSettledSnow } from "../weather/snow.js";
-import { drawPeople } from "../seasons/people.js";
+import { getWeatherLook } from "../weather/weather.js";
+import { drawPathLights, drawPuddles } from "../drawing/walk-path.js";
+import { drawPartsInFrontOfPeople, drawPeople } from "../seasons/people.js";
 
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
@@ -178,12 +180,22 @@ function drawSeasonPiece(index, offsetX, view) {
   const groundColors = tintColors(seasonColors, view.skyColors.tint, view.skyColors.tintAmount);
   groundColors.nightShare = getNightShare(view.skyColors);
   groundColors.isStrongWind = isStrongWind();
+  // A part from another season tints its own colors with these (see getSeasonColorsLike in season.js).
+  // The colors are the key of the cached land, so the amount is rounded: a tiny change in it must not
+  // draw the land again in every frame.
+  groundColors.skyTint = view.skyColors.tint;
+  groundColors.skyTintAmount = Math.round(view.skyColors.tintAmount * 100) / 100;
   const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   setWorldOffsetX(getSeasonWorldX(index));
   const sceneSky = { colors: view.skyColors, lightPosition: sceneLight };
   scene.draw(groundColors, view.time, sceneSky);
-  // The people walk at the front, in front of the whole scene (see people.js).
+  drawPathLights(groundColors);
+  if (getWeatherLook().rain > 0) {
+    drawPuddles(groundColors);
+  }
+  // The people walk at the front, behind only the parts that stand in front of their path (see people.js).
   drawPeople(season, view.time, sceneSky);
+  drawPartsInFrontOfPeople(season, scene.models, groundColors, view.time, sceneSky);
   setWorldOffsetX(0);
 }
 
@@ -208,6 +220,10 @@ function drawJoinPiece(index, offsetX, view) {
   const joinLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   const sky = { colors: view.skyColors, lightPosition: joinLight };
   drawJoin(leftSeason, rightSeason, leftColors, rightColors, view.time, leftWorldX, leftWorldX + WORLD_SPACING, sky);
+  // The people of both seasons walk on into the join, so they do not vanish at a season's edge.
+  // The left season's x is WIDTH more than the join's x, and the right season's JOIN_WIDTH less.
+  drawPeople(leftSeason, view.time, sky, -WIDTH);
+  drawPeople(rightSeason, view.time, sky, JOIN_WIDTH);
 }
 
 // Returns the layer of a piece (a season or a join), drawn in this round.

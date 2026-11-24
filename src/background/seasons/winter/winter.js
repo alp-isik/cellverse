@@ -29,8 +29,9 @@ import {
 } from "../../drawing/pines.js";
 import { CABIN, drawCabin, drawChimneySmoke, drawWindowLightOnSnow, getCabinRoofPeakY } from "./cabin.js";
 import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddleX } from "./cabin-path.js";
-import { makeDeerModel } from "../animals.js";
+import { drawSnowAnimal, makeDeerModel } from "../animals.js";
 import { drawSkyline } from "../../drawing/skyline.js";
+import { drawWalkPath } from "../../drawing/walk-path.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const WINTER_COLORS = {
@@ -45,6 +46,10 @@ export const WINTER_COLORS = {
   // Snow on the ground, from the lit top edge to the shade further down.
   snow: ["#f7f9fc", "#f1f5fa", "#e8eff7", "#dfe8f3"],
   snowShadow: "#c9d6e6",
+  // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
+  walkPath: "#dde5ef",
+  walkPathEdge: "#c3cfde",
+  walkPathMark: "#b3c2d6",
   // All pines come in 3 greens, like the 3 leaf colors of the autumn forest: the teal of the pine
   // in Alp's picture, a green and a blue-green. Each pine picks one place in these lists: its
   // shadow, dark, middle and light shade.
@@ -311,7 +316,9 @@ function makePathModel() {
   }
   const top = CABIN.baseY + PATH_START - 4;
   const box = { left: Math.floor(left), top, width: Math.ceil(right - left), height: HEIGHT - top };
-  return makeModel("path", box, drawStonePath);
+  const model = makeModel("path", box, drawStonePath);
+  model.isFlat = true;
+  return model;
 }
 
 // A box around a swaying pine: its widest branches and its full height, with room for the sway.
@@ -440,6 +447,7 @@ export function drawWinterBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.ice, SNOW_FIELD_TOP_Y + 6, fromX, toX);
   drawSnowField(colors, fromX, toX, getGroundTopY);
   drawSnowDrifts(colors, fromX, toX);
+  drawWalkPath(colors, false, fromX, toX);
 }
 
 // The mountains and the far pines, for the strip between two seasons (see joins.js).
@@ -462,11 +470,14 @@ function drawWinterLand(colors) {
   drawFarPineShore(colors);
   drawSnowField(colors);
   drawSnowDrifts(colors);
+  drawWalkPath(colors, false);
   drawModels(WINTER_MODELS, colors, "front");
 }
 
 export function drawWinter(colors, time, sky) {
   drawCached("winter", colors, () => drawWinterLand(colors));
+  // The hare or the fox runs in front of the cabin, behind the big pines (see animals.js).
+  drawSnowAnimal(time, sky);
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.
   drawModelsEachFrame(WINTER_MODELS, colors, time, sky, "front");
   // Falling snow is weather now (see weather/snow.js), so a clear winter day has none.

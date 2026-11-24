@@ -25,6 +25,10 @@ async function takeFrame(browser, serverUrl, frame, frameCount) {
     cam: ((frame / frameCount) * SEASON_COUNT).toFixed(4),
     hour: 12,
     seconds: (5 + frame / FRAMES_PER_SECOND).toFixed(3),
+    // The test page has no network, so it gets a fixed weather and temperature. Then the GIF shows
+    // the weather line under the clock, like the real app.
+    weather: "clear",
+    temperature: 14,
   };
   const context = await browser.newContext({ viewport: FRAME_SIZE });
   await context.addInitScript({ path: path.join(SCREENSHOTS_DIR, "freeze.js") });
