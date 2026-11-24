@@ -16,6 +16,7 @@ import {
   getSkyColors,
 } from "./sky/sky.js";
 import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
+import { drawNorthernLights } from "./sky/northern-lights.js";
 import { getSeason } from "./world/season.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
 import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
@@ -29,7 +30,7 @@ const MOVING_FRAMES_PER_SECOND = 60;
 let layerRound = 0;
 let lastLayerTime = -Infinity;
 
-// The hour, the sun times, the moon phase, the sky colors and where the sun or moon is,
+// The hour, the sun times, the moon phase, the season, the sky colors and where the sun or moon is,
 // for the page time now.
 function getSkyState(now) {
   const hour = getCurrentHour(now);
@@ -40,6 +41,7 @@ function getSkyState(now) {
     hour: hour,
     sunTimes: sunTimes,
     moonPhase: moonPhase,
+    season: getSeason(now),
     skyColors: addWeatherToSky(skyColors),
     lightPosition: getSkyLightPosition(hour, sunTimes),
   };
@@ -50,6 +52,10 @@ function drawSkyLayer(sky, time) {
   const starBrightness = getVisibleStarBrightness(sky.skyColors);
   if (starBrightness > 0) {
     drawStars(time, starBrightness);
+  }
+  // On winter nights, the northern lights. Clouds hide them like the stars.
+  if (sky.season === "winter" && starBrightness > 0) {
+    drawNorthernLights(time, starBrightness);
   }
   // Under a full cloud cover, the sun and the moon are hidden. Fewer clouds dim them, and fog makes
   // them a pale disc (see weather.js).

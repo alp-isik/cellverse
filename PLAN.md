@@ -170,7 +170,7 @@ One web app works on all screens, so the shared base comes first.
 
 ## Parked ideas
 
-- [ ] Northern lights on clear winter nights.
+- [x] Northern lights on clear winter nights (2026-11-24, `sky/northern-lights.js`). Clouds hide them like the stars.
 - [ ] Little animals: ducks on the autumn lake, fireflies on summer nights, a deer by the winter forest.
 
 ## Decisions
