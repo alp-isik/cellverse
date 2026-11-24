@@ -373,6 +373,8 @@ export function getWinterPineColors(colors, green) {
     snowLit: colors.treeSnowLit,
     snowShaded: colors.treeSnowShaded,
     snowShadow: colors.treeSnowShadow,
+    // The blue shadow on the snow at the foot of a big pine (see drawSwayingPine).
+    footShadow: colors.snowShadow,
   };
   return pineColors;
 }
