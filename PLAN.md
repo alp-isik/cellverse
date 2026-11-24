@@ -12,7 +12,7 @@ Last session: 2026-11-24: the move to ES modules and Vite, then a city search wi
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order:
   1. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  2. Then the Add list in the edit bar (phase 4), or more landmarks (phase 8).
+  2. Then parts from other seasons in the Add list (phase 4), or more landmarks (phase 8).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -66,7 +66,8 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] The Christmas tree is a pine like the other big ones: the same colors and snow, with its lights and star.
 - [x] Alp's layout from the edit mode is now in the code (2026-11-21): the small Christmas tree by the cabin, 2 pines on the right where the Christmas tree was, the small palm at the left edge, and the coconuts at the bottom.
 - [x] The picked part is drawn on top of everything (`drawPickedModel`), so it never hides behind another part.
-- [ ] An Add list in the edit bar: pick a kind of part for the season (tree, pine, bush, tuft, bench) and add a new one, not only a copy of one that is there.
+- [x] An Add list in the edit bar (2026-11-24): it lists the kinds of parts in the season in view, and Add puts a new one in the middle of the view. It is saved like a copy.
+- [ ] Add parts from other seasons, like a cherry tree in autumn. They need the colors of their own season.
 - [x] Summer (2026-11-21): at dusk and night the lighthouse beam sweeps around, and each flash throws a streak of light on the sea. A small sailboat (`boat.js`) waits at the lighthouse, sails along the horizon to a pier on the cape in the join between spring and summer, waits there and sails back. Each piece draws it at its world place, behind its trees. A small, young palm stands next to the palm. Like a cartoon palm, 4 coconuts sit in a bunch where the fronds meet, and a whole and a cracked coconut lie at the foot of the trunk. A whole and a cracked coconut lie on the sand. 2 tiny cottages stand on the cape by the pier, with windows that glow at night.
 - [x] The mountains are about 25% taller.
 - [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
