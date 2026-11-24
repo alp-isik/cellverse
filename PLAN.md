@@ -195,7 +195,8 @@ One web app works on all screens, so the shared base comes first.
 - [x] Live Server ignores the screenshot folder, so the screenshot tool does not reload an open page 54 times.
 - [x] `tools/resize-chrome-1440p.ps1` makes the page in the open Chrome window 2560 x 1440 real pixels, in the middle of the screen.
 - [x] A short GIF at the top of the README (2026-11-24): 10 seconds once around the world (`media/tour.gif`, 2.7 MB). `npm run gif` makes it again: `tools/gif/take-gif-frames.js` takes the frames from the frozen test page, and `tools/gif/make-gif.py` puts them together with Pillow, so no ffmpeg is needed.
-- [ ] Pixel art for the clock and its indicators (idea from Alp, 2026-11-21): a pixel font for the time, the date and the temperature, drawn on the same grid as the scene, so they match the weather icon. Maybe pixel frames and buttons for the demo panel and the edit bar too. Check the license of a ready-made pixel font, or draw the digits in code.
+- [x] A pixel font for the time and the temperature (2026-11-24, `ui/pixel-font.js`): bold 5 x 7 digits drawn in code, with the hard shadow. The clock has one canvas pixel per grid step, the temperature one per fine pixel.
+- [ ] Pixel art for the rest of the indicators (idea from Alp, 2026-11-21): a pixel font for the time, the date and the temperature, drawn on the same grid as the scene, so they match the weather icon. Maybe pixel frames and buttons for the demo panel and the edit bar too. Check the license of a ready-made pixel font, or draw the digits in code.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
 ## Parked ideas
