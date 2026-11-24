@@ -6,11 +6,13 @@ Last update: 2026-11-24.
 
 ## Now
 
-Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings in the joins, the winter pines, a steady screenshot tool on Playwright, and the move to ES modules and Vite (`npm start`).
+Last session: 2026-11-24: the move to ES modules and Vite, then a city search with local time, skylines and landmarks, all weather items of phase 5, little animals, northern lights, the README GIF, and an installable app.
 
+- Waiting for Alp: the branch `pixel-clock` draws the clock in bold pixel digits. Look at it with `git switch pixel-clock` and `npm start`, then merge it or delete it.
+- Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order:
-  2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  3. Then the Add list in the edit bar (phase 4), or more landmarks (phase 8).
+  1. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
+  2. Then the Add list in the edit bar (phase 4), or more landmarks (phase 8).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
