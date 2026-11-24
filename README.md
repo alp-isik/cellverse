@@ -79,15 +79,18 @@ With a test season, the sun follows a day in the middle of that season, so summe
 
 ```
 index.html            the page: the background canvas, the clock and the demo panel
-package.json          the npm scripts: start, dev, build, screenshots, compare, speed
-vite.config.mjs       the Vite settings
+package.json          the npm scripts: start, dev, build, test, screenshots, compare, speed, gif
+vite.config.mjs       the Vite settings, and the test settings
 .vscode/              the VS Code tasks (start the clock, Chrome at 1080p) and the Live Server setting
+.github/workflows/    test.yml runs the tests and the build on every push, deploy-pages.yml puts the
+                      clock on GitHub Pages when started by hand
 src/
   index.js            loads every file of the app
   styles.css          layout, canvas scaling, the clock and the demo panel
   core/
-    test-values.js    reads and changes the test values in the address (?season=, ?hour=, ?demo, ?tour=, ?edit, ?weather=)
-    time.js           the time the page shows: the real time, or the demo's moved, paused or sped-up time
+    test-values.js    reads and changes the values in the address (?season=, ?hour=, ?demo, ?tour=,
+                      ?edit, ?weather=, ?city=)
+    time.js           the time the page shows, and the shown time zone of a searched city
   ui/
     clock.js          shows the page time as HH:MM:SS
     demo.js           the demo panel that shows with ?demo
@@ -98,28 +101,30 @@ src/
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
-                      pines, grass, falling things, the city skyline
+                      pines, grass, falling things, the city skyline and its landmarks
     sky/              sun.js (location, sunrise and sunset, where the sun and moon are),
-                      sky.js (sky colors for each time of day, sun, stars, clouds and birds) and
-                      moon.js (the moon phase from the date)
-    seasons/          one scene for each season, and the little animals (animals.js).
-                      winter/ also holds the cottage and its path
+                      sky.js (sky colors, sun, stars, clouds and birds), moon.js (the moon phase)
+                      and northern-lights.js
+    seasons/          one scene for each season, the little animals (animals.js) and the people
+                      who walk (people.js). winter/ also holds the cottage and its path
     world/            layout.js (where the seasons and joins stand), season.js (the table of
                       the 4 seasons), joins.js (the strips between two seasons), camera.js
                       (the slide and the tour) and boat.js (the sailboat)
     weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
                       cloud shadows, and the weather icons
     main.js           draws the scene 12 times per second, 60 while the camera moves
+                      (30 on a slow device)
 tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
                       the seasons, settled snow and the join details
-tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
-tools/speed/          times how long one frame takes to draw, in each season
-tools/gif/            makes the GIF at the top of this README (needs Python with Pillow)
-tools/test-browser.js starts the clock on Vite and Chrome for the tools above
-media/                the GIF at the top of this README
+tools/
+  test-browser.js     starts the clock on Vite and Chrome, for the tools below
+  screenshots/        takes screenshots with frozen time, to check that a change keeps the look
+  speed/              times how long one frame takes to draw, in each season
+  gif/                makes the GIF at the top of this README (needs Python with Pillow)
+  icons/              makes the app icons from the scene
+  resize-chrome-1080p.ps1  makes the open Chrome window 1920 x 1080
 public/               the app manifest and the icons, copied next to the built page
-tools/icons/          makes the app icons from the scene
-tools/resize-chrome-1080p.ps1  makes the open Chrome window 1920 x 1080
+media/                the GIF at the top of this README
 devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next
 CLAUDE.md             the rules for the look, notes on the code, and how to test
