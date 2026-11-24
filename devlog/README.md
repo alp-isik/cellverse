@@ -25,6 +25,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 19  | 2026-11-23 | [Winter pines, reviewed](#19-winter-pines-reviewed)                   |
 | 20  | 2026-11-24 | [A steady screenshot tool](#20-a-steady-screenshot-tool)              |
 | 21  | 2026-11-24 | [Modules and Vite](#21-modules-and-vite)                              |
+| 22  | 2026-11-24 | [A city search, weather and animals](#22-a-city-search-weather-and-animals) |
 
 ## 1. First clock
 
@@ -344,7 +345,28 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Changed: `styles.css` moved into `src/`, next to the rest of the app. The Chrome script is now `resize-chrome-1080p.ps1`, because it resizes the open window.
 - Fixed: the screenshot test pressed its keys sometimes before the first frame and sometimes after it. Now it presses them after, like a person on a running page.
 
+## 22. A city search, weather and animals
+
+2026-11-24
+
+![A search for Sydney: its local time, spring, and rain](images/18-city-search-sydney.png)
+![Northern lights over the winter cottage](images/18-northern-lights.png)
+![Ducks on the autumn lake](images/18-ducks.png)
+![A partly cloudy day: a dimmer sun, cloud shadows, and the weather in words](images/18-partly-cloudy.png)
+
+- Added: a city search, like in my old weather app. Click the weather under the clock and type a city. The clock shows its local time, season, sun and weather. "My place" goes back.
+- Added: the place, the weather in words and the wind under the clock, like "Sydney, Australia: Rain, wind 19 km/h".
+- Added: clouds dim the sun and the moon, a passing cloud weakens their reflection, fog makes them a pale disc, and clouds throw shadows on the ground.
+- Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke and the palm follow the wind.
+- Added: the moon in the weather icon follows the moon phase. South of the equator, the moon is lit on the other side.
+- Added: northern lights on clear winter nights, ducks on the autumn lake, fireflies on summer nights, and a grazing deer in the winter snow.
+- Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.
+- Changed: the winter pines have less even tiers, brown trunks, and a blue shadow on the snow at their foot.
+- Fixed: the screenshot test sometimes took the picture before the clock text showed the new time after a key press.
+- Learned: a join frame is slower because it copies more layers. The tools run Chrome without the graphics card, so the copies run on the processor. Copying only the visible part gave no gain.
+
 ## Next
 
-- Clouds that dim the sun and the moon, and cloud shadows on the ground.
-- Later: a city search, like in the old weather app, that slides to that city's season and weather.
+- Put the clock online on GitHub Pages.
+- Wind for the leafy trees.
+- City versions of the scenes: a skyline for big cities.
