@@ -285,12 +285,33 @@ export const WEATHER_CLOUDS = [
   { x: 30, y: 70, speed: 4, puffs: SMALL_CLOUD },
 ];
 
+// The extra weather clouds show when at least half the sky is cloudy.
+function areWeatherCloudsShown() {
+  if (getWeatherLook().cloudCover >= 0.5) {
+    return true;
+  }
+  return false;
+}
+
 export function drawWeatherClouds(skyColors, time) {
-  const look = getWeatherLook();
-  if (look.cloudCover < 0.5) {
+  if (!areWeatherCloudsShown()) {
     return;
   }
   WEATHER_CLOUDS.forEach((cloud) => {
     drawCloud(skyColors, cloud.puffs, getCloudX(cloud, time), cloud.y);
+  });
+}
+
+// The clouds in the sky now, for their shadows (see cloud-shadows.js): { left, right, y } for each
+// cloud, where left and right are the ends of its flat bottom, in grid steps.
+export function getCloudBottoms(time) {
+  let shownClouds = clouds;
+  if (areWeatherCloudsShown()) {
+    shownClouds = [...clouds, ...WEATHER_CLOUDS];
+  }
+  return shownClouds.map((cloud) => {
+    const x = getCloudX(cloud, time);
+    const bottomPuffs = cloud.puffs.filter((puff) => puff.dy === 0);
+    return { left: x + bottomPuffs[0].dx, right: x + bottomPuffs[bottomPuffs.length - 1].dx, y: cloud.y };
   });
 }
