@@ -37,7 +37,7 @@ The four seasons are one world, in this order: summer, autumn, winter, spring, a
 - [x] The sun's and moon's reflection shows only on water, also in the joins. Ice has none.
 - [x] A slim far shore (`drawShoreForest`, `drawFarPines`). Sand only next to summer (`drawBeachNearSea`).
 - [x] All 4 seasons have their shore at y 140. A season stays on the screen until its edge trees are gone.
-- [ ] Details in the joins. The land in a join looks bare. Bring in the details of each side, faded toward that side: grass, flowers and tufts toward spring, fallen leaves toward autumn, snow drifts toward winter, sand dots toward summer.
+- [x] Details in the joins (2026-11-24, `getPointsInStrip` in `drawing/landscape.js`): the grass and flowers of spring, the grass and fallen leaves of autumn, the snow drifts of winter and the sand dots of summer go on into each join, below the ground edge, and fade out with their side.
 - [ ] The color bands in the ground (like the darker rows of the meadow) fade into each other, so two sets of faint rows show. Match them if they look wrong.
 - [ ] If a join does not look right, replace it with a hand-made one: a rocky cape with a lighthouse (summer to autumn), the lake freezing (autumn to winter), snow melting into the meadow (winter to spring), the lake opening into the sea (spring to summer).
 - [ ] Maybe parallax: the far mountains move slower than the ground.

@@ -19,6 +19,7 @@ import {
   drawMountains,
   drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
+  getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
@@ -109,8 +110,13 @@ function drawAutumnHillGround(colors, fromX = 0, toX = WIDTH, getTopY = getHillT
 
 function drawAutumnHill(colors) {
   drawAutumnHillGround(colors);
-  drawGrassBlades(hillBlades, colors.grassTuft);
-  fallenLeaves.forEach((leaf, i) => {
+  drawHillDetails(colors, hillBlades, fallenLeaves);
+}
+
+// The grass blades and the fallen leaves on the hill. A join gives its own points (see drawAutumnBase).
+function drawHillDetails(colors, blades, leaves) {
+  drawGrassBlades(blades, colors.grassTuft);
+  leaves.forEach((leaf, i) => {
     ctx.fillStyle = colors.fallenLeaves[i % colors.fallenLeaves.length];
     ctx.fillRect(leaf.x, leaf.y, 2, 1);
   });
@@ -171,6 +177,10 @@ function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
 export function drawAutumnBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, LAKE_BOTTOM_Y + 6, fromX, toX);
   drawAutumnHillGround(colors, fromX, toX, getGroundTopY);
+  // The grass and the fallen leaves go on into the join, and fade out with this side of it.
+  const stripBlades = getPointsInStrip(hillBlades, fromX, toX, getGroundTopY);
+  const stripLeaves = getPointsInStrip(fallenLeaves, fromX, toX, getGroundTopY);
+  drawHillDetails(colors, stripBlades, stripLeaves);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).

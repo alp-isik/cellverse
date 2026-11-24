@@ -364,6 +364,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: the moon in the weather icon follows the moon phase. South of the equator, the moon is lit on the other side.
 - Added: northern lights on clear winter nights, ducks on the autumn lake, fireflies on summer nights, and a grazing deer in the winter snow.
 - Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.
+- Changed: the joins are less bare: the grass, flowers, fallen leaves and sand dots of each season go on into them and fade out.
 - Changed: the winter pines have less even tiers, brown trunks, and a blue shadow on the snow at their foot.
 - Fixed: the screenshot test sometimes took the picture before the clock text showed the new time after a key press.
 - Learned: a join frame is slower because it copies more layers. The tools run Chrome without the graphics card, so the copies run on the processor. Copying only the visible part gave no gain.
