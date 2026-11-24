@@ -22,6 +22,9 @@ import { easeInOut } from "../drawing/math.js";
 import { SCENES } from "./season.js";
 import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
+import { isStrongWind } from "../weather/wind.js";
+import { addSettledSnow } from "../weather/snow.js";
+import { drawPeople } from "../seasons/people.js";
 
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
@@ -159,15 +162,28 @@ function getSeasonWorldX(index) {
   return getSeasonIndex(index) * WORLD_SPACING;
 }
 
+// How dark it is, from 0 (day) to 1 (night), for lights in the cached land, like the windows of the
+// skyline (see skyline.js). It is rounded to tenths, so the cached land is not drawn again in every frame.
+function getNightShare(skyColors) {
+  return Math.round(skyColors.starBrightness * 10) / 10;
+}
+
 // Draws a season's scene on its layer. offsetX is where the scene is on the screen right now.
 // The sun and moon stay in the sky, so their reflection on the water moves with the scene.
 function drawSeasonPiece(index, offsetX, view) {
   const season = getSeasonAt(index);
   const scene = SCENES[season];
-  const groundColors = tintColors(scene.colors, view.skyColors.tint, view.skyColors.tintAmount);
+  // Settled snow goes on before the night tint, so the night darkens it too.
+  const seasonColors = addSettledSnow(scene.colors, scene.groundColorNames);
+  const groundColors = tintColors(seasonColors, view.skyColors.tint, view.skyColors.tintAmount);
+  groundColors.nightShare = getNightShare(view.skyColors);
+  groundColors.isStrongWind = isStrongWind();
   const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   setWorldOffsetX(getSeasonWorldX(index));
-  scene.draw(groundColors, view.time, { colors: view.skyColors, lightPosition: sceneLight });
+  const sceneSky = { colors: view.skyColors, lightPosition: sceneLight };
+  scene.draw(groundColors, view.time, sceneSky);
+  // The people walk at the front, in front of the whole scene (see people.js).
+  drawPeople(season, view.time, sceneSky);
   setWorldOffsetX(0);
 }
 
@@ -176,8 +192,16 @@ function drawSeasonPiece(index, offsetX, view) {
 function drawJoinPiece(index, offsetX, view) {
   const leftSeason = getSeasonAt(index);
   const rightSeason = getSeasonAt(index + 1);
-  const leftColors = tintColors(SCENES[leftSeason].colors, view.skyColors.tint, view.skyColors.tintAmount);
-  const rightColors = tintColors(SCENES[rightSeason].colors, view.skyColors.tint, view.skyColors.tintAmount);
+  const leftScene = SCENES[leftSeason];
+  const rightScene = SCENES[rightSeason];
+  const leftSeasonColors = addSettledSnow(leftScene.colors, leftScene.groundColorNames);
+  const rightSeasonColors = addSettledSnow(rightScene.colors, rightScene.groundColorNames);
+  const leftColors = tintColors(leftSeasonColors, view.skyColors.tint, view.skyColors.tintAmount);
+  const rightColors = tintColors(rightSeasonColors, view.skyColors.tint, view.skyColors.tintAmount);
+  leftColors.nightShare = getNightShare(view.skyColors);
+  rightColors.nightShare = getNightShare(view.skyColors);
+  leftColors.isStrongWind = isStrongWind();
+  rightColors.isStrongWind = isStrongWind();
   // The right season's world x is one spacing after the left one's, also where the world goes around,
   // so the mountains of both sides line up.
   const leftWorldX = getSeasonWorldX(index);

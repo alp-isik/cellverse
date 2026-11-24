@@ -11,7 +11,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
-import { drawModels, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -19,11 +19,13 @@ import {
   drawMountains,
   drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
+  getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawDucks } from "./animals.js";
+import { drawSkyline } from "../drawing/skyline.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const AUTUMN_COLORS = {
@@ -108,8 +110,13 @@ function drawAutumnHillGround(colors, fromX = 0, toX = WIDTH, getTopY = getHillT
 
 function drawAutumnHill(colors) {
   drawAutumnHillGround(colors);
-  drawGrassBlades(hillBlades, colors.grassTuft);
-  fallenLeaves.forEach((leaf, i) => {
+  drawHillDetails(colors, hillBlades, fallenLeaves);
+}
+
+// The grass blades and the fallen leaves on the hill. A join gives its own points (see drawAutumnBase).
+function drawHillDetails(colors, blades, leaves) {
+  drawGrassBlades(blades, colors.grassTuft);
+  leaves.forEach((leaf, i) => {
     ctx.fillStyle = colors.fallenLeaves[i % colors.fallenLeaves.length];
     ctx.fillRect(leaf.x, leaf.y, 2, 1);
   });
@@ -170,6 +177,10 @@ function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
 export function drawAutumnBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, LAKE_BOTTOM_Y + 6, fromX, toX);
   drawAutumnHillGround(colors, fromX, toX, getGroundTopY);
+  // The grass and the fallen leaves go on into the join, and fade out with this side of it.
+  const stripBlades = getPointsInStrip(hillBlades, fromX, toX, getGroundTopY);
+  const stripLeaves = getPointsInStrip(fallenLeaves, fromX, toX, getGroundTopY);
+  drawHillDetails(colors, stripBlades, stripLeaves);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
@@ -178,6 +189,7 @@ export function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
   drawAutumnForest(colors, fromX, toX);
+  drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the autumn scene that does not move.
@@ -185,6 +197,8 @@ function drawAutumnLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
   drawModels(AUTUMN_MODELS, colors, "far");
+  // A big searched city has buildings in front of its far forest (see skyline.js).
+  drawSkyline(colors);
   drawShoreLine(colors.redLeaves[1]);
   drawAutumnHill(colors);
   drawModels(AUTUMN_MODELS, colors, "front");
@@ -196,6 +210,8 @@ export function drawAutumn(colors, time, sky) {
   // The ducks swim on the lake, behind the land, so the trees and the shore cover them at the edges.
   drawDucks(time, sky, DUCK_WATER_Y);
   drawCached("autumn", colors, () => drawAutumnLand(colors));
+  // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
+  drawModelsEachFrame(AUTUMN_MODELS, colors, time, sky, "front");
 
   drawFallingThings(fallingLeaves, time, {
     colors: [colors.orangeLeaves[2], colors.redLeaves[2], colors.yellowLeaves[2]],

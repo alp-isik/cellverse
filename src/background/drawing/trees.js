@@ -1,10 +1,11 @@
 // Leafy trees: the shore forest, bushes, tree lines and the big stroke trees.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, WIDTH, ctx, toFinePixel } from "./canvas.js";
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, WIDTH, ctx, getCachedCanvas, toFinePixel } from "./canvas.js";
 import { pseudoRandom, withSeededRandom } from "./math.js";
 import { drawCircle, pictureToCells } from "./shapes.js";
 import { makeModel } from "./models.js";
 import { drawGrassTuft } from "./grass.js";
+import { getWindStrength } from "../weather/wind.js";
 
 // The far forest's tree tops are 2 to SHORE_TREE_MAX_RADIUS steps big. drawTreeline puts them up to
 // that far past fromX and toX, so a top can reach 2 * SHORE_TREE_MAX_RADIUS past them.
@@ -224,24 +225,64 @@ export function makeStrokeTree(x, baseY, height) {
 
 // A stroke tree as a model, with a grass tuft at its foot. getLeaves(colors) gives its 4 leaf shades.
 // The season's colors need the trunk colors and grassTuft. A copy plans its own leaves.
+// In calm or light wind, the tree stands still in the cached land. In a strong wind, the cached land
+// leaves it out (colors.isStrongWind, see camera.js), and it sways in every frame instead.
+// cacheName keeps the cached picture of each tree apart.
 export function makeStrokeTreeModel(name, x, baseY, height, getLeaves) {
-  const makeParts = (tree) => {
-    const draw = (colors) => {
+  const makeParts = (tree, cacheName) => {
+    const box = getStrokeTreeBox(tree);
+    const drawTree = (colors) => {
       drawStrokeTree(tree, getStrokeTreeColors(colors, getLeaves(colors)));
       // Some trees stand below the bottom edge, so keep the grass on screen.
       drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
     };
-    return { box: getStrokeTreeBox(tree), draw, drawEachFrame: null };
+    const draw = (colors) => {
+      if (colors.isStrongWind !== true) {
+        drawTree(colors);
+      }
+    };
+    const drawEachFrame = (colors, time) => {
+      if (colors.isStrongWind === true) {
+        drawSwayingStrokeTree(cacheName, tree, box, time, () => drawTree(colors), colors);
+      }
+    };
+    return { box, draw, drawEachFrame };
   };
 
   // The tree plans its leaves from a fixed seed, so it does not depend on the order the files load in.
-  const parts = makeParts(withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height)));
-  const model = makeModel(name, parts.box, parts.draw);
+  const parts = makeParts(withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height)), name);
+  const model = makeModel(name, parts.box, parts.draw, "front", parts.drawEachFrame);
   // x is in the seed, so copies of two trees with the same variant number still look different.
   model.makeVariant = (variant) => {
-    return makeParts(withSeededRandom(variant * 1000 + x, () => makeStrokeTree(x, baseY, height)));
+    const tree = withSeededRandom(variant * 1000 + x, () => makeStrokeTree(x, baseY, height));
+    return makeParts(tree, name + "-variant-" + variant);
   };
   return model;
+}
+
+// Room around a tree's box for the leaf dabs at the edge of its crown and the grass at its foot.
+const SWAYING_TREE_MARGIN = 3;
+
+// A tree in the wind, from its own cached picture, in strips one grid step high. Each strip moves
+// sideways by the sway, more the higher it is, so the crown bends and the foot stays still.
+// A stronger wind bends it further (see wind.js), and each tree sways at its own moment.
+function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors) {
+  const area = {
+    x: Math.floor(box.left) - SWAYING_TREE_MARGIN,
+    y: Math.floor(box.top) - SWAYING_TREE_MARGIN,
+    width: Math.ceil(box.width) + 2 * SWAYING_TREE_MARGIN,
+    height: Math.ceil(box.height) + 2 * SWAYING_TREE_MARGIN,
+  };
+  const treeCanvas = getCachedCanvas(cacheName + "-swaying", colors, drawTree, area);
+  const sway = Math.sin(time * 1.4 + tree.x * 0.07) * (getWindStrength() - 1) * 1.6;
+  for (let row = 0; row < area.height; row += 1) {
+    // 0 at the foot of the tree, 1 at the top of its crown.
+    const heightShare = Math.max(0, (tree.baseY - (area.y + row)) / box.height);
+    const offset = toFinePixel(sway * heightShare * heightShare);
+    const sourceY = row * PIXELS_PER_STEP;
+    const sourceWidth = treeCanvas.width;
+    ctx.drawImage(treeCanvas, 0, sourceY, sourceWidth, PIXELS_PER_STEP, area.x + offset, area.y + row, area.width, 1);
+  }
 }
 
 // The box around a tree from makeStrokeTree: its leaf clumps and its trunk.
