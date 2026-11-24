@@ -360,7 +360,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: a big city (over 100 000 people) gets a skyline along the far shore, with windows and street lights that glow at night. Paris, Sydney, Oslo and Istanbul also get their landmark, drawn in my own style.
 - Added: the place, the weather in words and the wind under the clock, like "Sydney, Australia: Rain, wind 19 km/h".
 - Added: clouds dim the sun and the moon, a passing cloud weakens their reflection, fog makes them a pale disc, and clouds throw shadows on the ground.
-- Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke and the palm follow the wind.
+- Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke, the palm and the leafy trees follow the wind.
 - Added: the moon in the weather icon follows the moon phase. South of the equator, the moon is lit on the other side.
 - Added: northern lights on clear winter nights, ducks on the autumn lake, fireflies on summer nights, and a grazing deer in the winter snow.
 - Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.

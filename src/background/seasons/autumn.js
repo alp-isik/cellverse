@@ -11,7 +11,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
-import { drawModels, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -210,6 +210,8 @@ export function drawAutumn(colors, time, sky) {
   // The ducks swim on the lake, behind the land, so the trees and the shore cover them at the edges.
   drawDucks(time, sky, DUCK_WATER_Y);
   drawCached("autumn", colors, () => drawAutumnLand(colors));
+  // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
+  drawModelsEachFrame(AUTUMN_MODELS, colors, time, sky, "front");
 
   drawFallingThings(fallingLeaves, time, {
     colors: [colors.orangeLeaves[2], colors.redLeaves[2], colors.yellowLeaves[2]],
