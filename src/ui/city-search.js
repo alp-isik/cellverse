@@ -131,6 +131,13 @@ async function showCityFromAddress() {
 
 showCityFromAddress();
 widget.addEventListener("click", toggleSearch);
+// The widget works like a button from the keyboard too: Tab to it, then Enter or Space.
+widget.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    toggleSearch();
+  }
+});
 form.addEventListener("submit", handleSearch);
 homeButton.addEventListener("click", showHome);
 input.addEventListener("keydown", (event) => {

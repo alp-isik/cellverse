@@ -29,7 +29,7 @@
     <div id="clock-container">
         <div id="clock">00:00:00</div>
         <!-- The weather, once it is known: an icon, the temperature, the weather in words and the wind (see weather.js). -->
-        <div id="weather-widget" hidden>
+        <div id="weather-widget" hidden role="button" tabindex="0" title="Click to search a city" aria-label="The weather. Click to search a city.">
             <canvas id="weather-icon" width="12" height="12"></canvas>
             <span id="weather-temperature"></span>
             <span id="weather-details"></span>
