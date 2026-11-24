@@ -43,7 +43,7 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```
    `npm run dev` starts it without opening the browser. In VS Code, the task "Start the clock" does the same (Ctrl+Shift+B).
 
-To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages, when it is started in the Actions tab.
+To run the tests, run `npm test` (Vitest, in jsdom). To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages, when it is started in the Actions tab.
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
@@ -110,6 +110,7 @@ src/
     weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
                       cloud shadows, and the weather icons
     main.js           draws the scene 12 times per second, 60 while the camera moves
+tests/                the unit tests: the moon phase, the time zones and the join details
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
 tools/speed/          times how long one frame takes to draw, in each season
 tools/gif/            makes the GIF at the top of this README (needs Python with Pillow)

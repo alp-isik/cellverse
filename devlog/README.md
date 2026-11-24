@@ -368,6 +368,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.
 - Changed: the joins are less bare: the grass, flowers, fallen leaves and sand dots of each season go on into them and fade out.
 - Changed: the winter pines have less even tiers, brown trunks, and a blue shadow on the snow at their foot.
+- Added: unit tests with Vitest: the moon phase, the time zones of searched cities, and the join details.
 - Fixed: the screenshot test sometimes took the picture before the clock text showed the new time after a key press.
 - Learned: a join frame is slower because it copies more layers. The tools run Chrome without the graphics card, so the copies run on the processor. Copying only the visible part gave no gain.
 
