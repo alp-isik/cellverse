@@ -364,6 +364,9 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: the moon in the weather icon follows the moon phase. South of the equator, the moon is lit on the other side.
 - Added: in a long snowfall, the snow settles and the ground turns white, in any season.
 - Added: a shooting star now and then on clear nights.
+- Changed: the clock and the temperature are drawn in a bold pixel font, so they match the scene.
+- Fixed: the northern lights showed in Ankara. Now they show only near the poles, 55 degrees or more from the equator.
+- Changed: the Chrome script shows the page at 2560 x 1440 real pixels on my 4K screen.
 - Added: an Add list in the edit bar: pick a kind of part in the season, and Add puts a new one in the middle.
 - Added: northern lights on clear winter nights, ducks on the autumn lake, fireflies on summer nights, and a grazing deer in the winter snow.
 - Added: little people walk across the front of each season: a family, a couple and a child. They wear coats in winter and stay home in the rain.

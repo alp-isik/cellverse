@@ -8,7 +8,6 @@ Last update: 2026-11-24.
 
 Last session: 2026-11-24: the move to ES modules and Vite, then a city search with local time, skylines and landmarks, all weather items of phase 5, little animals, northern lights, the README GIF, and an installable app.
 
-- Waiting for Alp: the branch `pixel-clock` draws the clock in bold pixel digits. Look at it with `git switch pixel-clock` and `npm start`, then merge it or delete it.
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order:
   1. Alp's feedback of 2026-11-24 (below): sizes first, then the place name, the font, the skyline at the start place, the landmarks and the northern lights.
@@ -23,7 +22,7 @@ Alp liked: the snow that settles on the ground, the cloud shadows, the little an
 - [ ] **Sizes that make sense.** Many parts have sizes that do not fit each other. The people are too small next to the bench. Make a size table for the front of the scene (for example: a person, a bench, a deer, a duck, a boat, a cottage, a tree, a building), with one scale (how many grid steps is one meter at the front, and less further back), and fit every part to it. Nothing huge or tiny without a reason.
 - [ ] **A place name at all times.** Now the name shows only for Oslo and searched cities. Show it always, also for the visitor's own place (needs the reverse geocoding item in phase 6).
 - [ ] **Clock and weather layout:** the place name above the clock, the clock, and the weather under it.
-- [ ] **One font with a clear size order.** A proper pixel font for the clock and for the text (place, temperature, weather, wind): the clock big, all the rest one smaller size. On the branch `pixel-clock`, the temperature is bigger than the weather words, which is confusing. Check the license of a ready-made pixel font, or draw a full font (letters too) in code.
+- [ ] **One font with a clear size order.** A proper pixel font for the clock and for the text (place, temperature, weather, wind): the clock big, all the rest one smaller size. The pixel font is merged (Alp: it fits the theme, needs a bit of work). Now the temperature is bigger than the weather words, which is confusing. Check the license of a ready-made pixel font, or draw a full font (letters too) in code.
 - [ ] **The skyline must follow the same rule everywhere.** Now the start place (Oslo) has no buildings, but a search for Oslo shows them. The look must come from the place the same way at the start and after a search: a big city has buildings, also the visitor's own place (needs its population, so the reverse geocoding item).
 - [ ] **Clearer landmarks.** Now they are hard to tell apart. Draw them bigger, cleaner and easy to know at a glance.
 - [x] **Northern lights only where they are seen** (`isAuroraPlace`, 55 degrees or more from the equator). They show near the poles: high in the north (and the southern lights high in the south), not at the latitude of Paris or Sydney. Show them only at a high latitude (about 55 degrees or more from the equator), on dark clear nights.
