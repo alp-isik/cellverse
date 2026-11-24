@@ -1,4 +1,4 @@
-# Digital clock
+# Pixel Window
 
 A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real sun, and a demo panel. Plain HTML, CSS and JavaScript modules, run with Vite (`npm start`).
 
@@ -53,6 +53,7 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
 - A big city gets a skyline (`drawing/skyline.js`). One rule for every place (the start place Oslo, the visitor's own place and a searched city): `showSkylineForCity` shows it for 100 000 people or more. It is drawn right after the far forest in spring, autumn and winter, and in their far land in the joins. `setSkylineShown` turns it on and sets a scene variant, which is part of the cache key, so the cached land is drawn again. The camera adds `nightShare` to the tinted colors, so the cached land knows when the windows glow. `?skyline` shows it in the screenshot tool.
 - In a long snowfall, the snow settles (`addSettledSnow` in `weather/snow.js`): the camera turns the ground colors of a season (`groundColorNames` in `season.js`) toward white before the night tint. People walk at the front of each season (`seasons/people.js`), drawn by the camera after the scene.
 - All text on the page uses the pixel font in `ui/pixel-font.js`: each text on its own small canvas, scaled up with sharp pixels. The clock is bold, with 1 font pixel per 2 grid steps. All other text (the place name above the clock, and the temperature, weather and wind under it) is regular and one size: `drawSmallText`, 1 font pixel per fine pixel (`--fine-pixel` in `styles.css`). A letter with a mark, like "å" or "ş", is the letter plus the mark (`getGlyphParts`). A character the font does not have shows as "?". The place name is drawn by `ui/place-name.js`.
+- The icon is a 32 x 32 pixel picture made in code (`ui/icon-picture.js`): a time over the sky, land and sea of a season, with day or night in each half. `tools/icons/make-icons.js` saves the app icons from it (summer, "12:00", day and night). `ui/tab-icon.js` draws the tab icon again with the time, season and day or night of the page.
 - The northern lights (`sky/northern-lights.js`) show on winter nights near the poles (`isAuroraPlace`), in the sky layer. The little animals are in `seasons/animals.js`: ducks on the autumn lake, fireflies on summer nights, and a deer in the winter snow, which is a model.
 - The sailboat (`world/boat.js`) sails between the lighthouse and the pier on the cape (`CAPE_PIER` in `joins.js`), so it crosses summer and the join before it. Each of them calls `drawBoatOnPiece` with its world x, after its water and before its land, so trees cover the boat.
 - `drawSwayingPine` caches the trunk and each tier of branches of a pine on its own small canvas. In each frame it copies each tier in a few column strips, each strip moved down by the bend at its distance from the trunk. The tips move, the trunk stays still.
@@ -72,4 +73,4 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
 - Run the unit tests with `npm test` (Vitest in jsdom, `tests/`). `tests/setup.js` gives each canvas a stand-in context, because jsdom cannot draw. Add a test when you add logic that does not draw, like the time zones.
 - Check the scripts: `node --check` on each `.js` file. `npm run build` also stops on a broken import.
 - To check the speed, run `npm run speed`, and `npm run speed -- --slow` for a slow device. It prints how many ms one frame takes in each season. Run it before and after a change that could slow the drawing.
-- To make the GIF at the top of the README again, run `npm run gif` (it needs Python with Pillow). To make the app icons again, run `node tools/icons/make-icons.js`. Both use the frozen test page of the screenshot tool.
+- To make the GIF at the top of the README again, run `npm run gif` (it needs Python with Pillow). It uses the frozen test page of the screenshot tool. To make the app icons again, run `node tools/icons/make-icons.js`.

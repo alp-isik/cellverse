@@ -27,6 +27,7 @@ Progress log for the digital clock. Oldest entry first. A new entry goes at the 
 | 21  | 2026-11-24 | [Modules and Vite](#21-modules-and-vite)                              |
 | 22  | 2026-11-24 | [A city search, weather and animals](#22-a-city-search-weather-and-animals) |
 | 23  | 2026-11-24 | [The name of my own place, and the pixel text](#23-the-name-of-my-own-place-and-the-pixel-text) |
+| 24  | 2026-11-24 | [Pixel Window, and a live tab icon](#24-pixel-window-and-a-live-tab-icon) |
 
 ## 1. First clock
 
@@ -399,6 +400,20 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Changed: the Chrome script is now `resize-chrome-max-detail.ps1`. It makes the page as big as the screen allows, with a whole number of real pixels per canvas pixel: 3200 x 1800 on my 4K screen.
 - Learned: the old 1080p script did not ask Windows for real pixels, so at 150% scaling its window was really 2880 x 1620. That is why the 2560 x 1440 page looked smaller.
 - Fixed: the script guessed the height of Chrome's bars (130 pixels), but with the bookmarks bar they are 181. The page was not 16:9, so the top and the bottom of the scene were cut off. Now the script measures the page inside the window.
+
+## 24. Pixel Window, and a live tab icon
+
+2026-11-24
+
+![The app icon: summer at 12:00, day on the left and night on the right](images/24-app-icon.png)
+
+![The tab icon in winter at night, summer and spring by day, and autumn at night](images/24-tab-icons.png)
+
+- Changed: the project is now Pixel Window (`pixel-window`). It is a clock and a weather app at the same time, in a small pixel world.
+- Added: a new icon, a 32 x 32 pixel picture drawn in code. A time in the pixel font stands over a sky, land and sea. The app icon is summer at 12:00, day on the left and night on the right.
+- Added: the icon in the browser tab is live. It shows the time, the season and day or night, also in the demo and for a searched city. In spring the land has blossoms, in autumn yellow leaves, and in winter snow and ice.
+- Learned: an installed app icon cannot change. The device saves it once. Only the tab icon can be live.
+- Learned: the tests failed when the path started with a small `c:`. Vitest then loaded itself twice. From `C:\` they pass.
 
 ## Next
 
