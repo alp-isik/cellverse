@@ -16,6 +16,7 @@ import { drawLightningFlash } from "./thunder.js";
 import { drawWeatherIcon } from "./weather-icons.js";
 import { drawCloudShadows } from "./cloud-shadows.js";
 import { getWindSpeed } from "./wind.js";
+import { drawPixelText } from "../../ui/pixel-font.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
 
@@ -137,6 +138,10 @@ function showWeatherWidget() {
   if (weather.temperature !== null) {
     temperatureText = `${Math.round(weather.temperature)}°C`;
   }
+  // The temperature in the pixel font (see pixel-font.js), and as text for screen readers.
+  const temperatureCanvas = document.getElementById("weather-temperature-pixels");
+  temperatureCanvas.hidden = temperatureText === "";
+  drawPixelText(temperatureCanvas, temperatureText, 1);
   document.getElementById("weather-temperature").textContent = temperatureText;
   const windText = "wind " + Math.round(getWindSpeed()) + " km/h";
   let detailsText = WEATHER_WORDS[getShownWeatherKind()] + ", " + windText;
