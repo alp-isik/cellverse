@@ -110,7 +110,8 @@ src/
     weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
                       cloud shadows, and the weather icons
     main.js           draws the scene 12 times per second, 60 while the camera moves
-tests/                the unit tests: the moon phase, the time zones and the join details
+tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
+                      the seasons, settled snow and the join details
 tools/screenshots/    takes screenshots with frozen time, to check that a change keeps the look
 tools/speed/          times how long one frame takes to draw, in each season
 tools/gif/            makes the GIF at the top of this README (needs Python with Pillow)
