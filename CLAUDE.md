@@ -26,6 +26,10 @@ Wishes from Alp for how the clock must look and work. Keep them true in every ch
 - **Opening the page:** `npm start`, or the VS Code task "Start the clock". Live Server works too. A plain file does not, because browsers do not load modules from a file. The `.vscode` folder holds the tasks and the Live Server setting. The page is black behind the scene. The `darkreader-lock` line stops the Dark Reader extension from hiding the scene.
 - **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` (above "Next") and a row at the bottom of its table: a number, the date, a title, and short lines that start with Added, Changed, Fixed, Tried or Learned. Add screenshots when the look changed. Plain words, no story.
 - **Plan:** keep `PLAN.md` a checklist, top to bottom. Tick `[x]` what is done, and add new tasks as `[ ]` in the right phase.
+- **Sizes that make sense:** every part has a realistic size next to the others, on one scale (see "Sizes that make sense" in the plan). A person fits the bench, a duck fits the lake, a building fits the far shore. Nothing is huge or tiny without a reason.
+- **A place name at all times:** the clock always says which place it shows.
+- **One rule for the start and the search:** the scene follows the place the same way at the start and after a search. If a big searched city gets buildings, a big start place gets them too.
+- **True to nature:** effects show only where and when they really happen. The northern lights show only at high latitudes, on dark clear nights.
 - **Check with screenshots:** take screenshots before and after each change to the look (all seasons, times of day and joins), and compare them with the tool.
 - **Open few pictures:** each picture Claude opens costs Alp's usage. Trust the compare tool's text result first. Open a picture only when the look should change, and then one small crop of the changed part, not the whole set.
 
