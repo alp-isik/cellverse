@@ -1,6 +1,6 @@
 # Devlog
 
-Progress log for the digital clock. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed.
+Progress log for Pixel Window. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed.
 
 | #   | Date       | Entry                                                                 |
 | --- | ---------- | --------------------------------------------------------------------- |
