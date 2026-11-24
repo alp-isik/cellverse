@@ -457,7 +457,7 @@ function drawWinterLand(colors) {
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
   drawFrozenLake(colors);
   drawModels(WINTER_MODELS, colors, "far");
-  // A big searched city has buildings in front of its far forest (see skyline.js).
+  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawFarPineShore(colors);
   drawSnowField(colors);

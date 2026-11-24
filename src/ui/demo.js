@@ -27,6 +27,8 @@ import { getTestWeatherKind } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
 
 const demoPanel = document.getElementById("demo-panel");
+// The place name and the city search under it (see city-search.js).
+const placeArea = document.getElementById("place-area");
 const showButton = document.getElementById("demo-show");
 const hideButton = document.getElementById("demo-hide");
 const statusLabel = document.getElementById("demo-status");
@@ -255,9 +257,10 @@ function updatePanel() {
 }
 
 function handleKey(event) {
-  // Typing in a text box, like the city search, is not a key for the demo. Neither is a key that another
-  // part of the page already used, like Space on the weather widget (see city-search.js).
-  if (event.target instanceof HTMLInputElement || event.defaultPrevented) {
+  // Typing in a text box is not a key for the demo. Neither is a key on the place name or the city search
+  // (see city-search.js), where Space and Enter open the search, nor a key that another part of the
+  // page already used.
+  if (event.target instanceof HTMLInputElement || placeArea.contains(event.target) || event.defaultPrevented) {
     return;
   }
   const hour = getCurrentHour(getPageTime());

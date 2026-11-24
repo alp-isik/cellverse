@@ -197,7 +197,7 @@ function drawAutumnLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
   drawModels(AUTUMN_MODELS, colors, "far");
-  // A big searched city has buildings in front of its far forest (see skyline.js).
+  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(colors.redLeaves[1]);
   drawAutumnHill(colors);

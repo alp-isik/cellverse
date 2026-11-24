@@ -16,7 +16,7 @@ import { drawLightningFlash } from "./thunder.js";
 import { drawWeatherIcon } from "./weather-icons.js";
 import { drawCloudShadows } from "./cloud-shadows.js";
 import { getWindSpeed } from "./wind.js";
-import { drawPixelText } from "../../ui/pixel-font.js";
+import { drawSmallText } from "../../ui/pixel-font.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
 // After a failed request, the weather is asked again after this many seconds, not 15 minutes later.
@@ -133,7 +133,7 @@ export async function refreshWeather() {
   }
 }
 
-// Shows the weather icon, the temperature, the place name, the weather in words and the wind under
+// Shows the weather icon, the temperature, the weather in words and the wind under
 // the clock. It shows once the real weather is known, or right away for a test weather (then without
 // a temperature).
 // It runs every second, so the icon changes to the moon when the night comes.
@@ -150,21 +150,15 @@ function showWeatherWidget() {
   const isNight = !isSunUp(getCurrentHour(now), sunTimes);
   drawWeatherIcon(document.getElementById("weather-icon"), getShownWeatherKind(), isNight, getMoonPhase(now));
 
-  let temperatureText = "";
+  // The temperature, the weather in words and the wind, like "3°C  Clear, wind 4 km/h". The place name
+  // is above the clock (see place-name.js).
+  let weatherText = WEATHER_WORDS[getShownWeatherKind()] + ", wind " + Math.round(getWindSpeed()) + " km/h";
   if (weather.temperature !== null) {
-    temperatureText = `${Math.round(weather.temperature)}°C`;
+    weatherText = `${Math.round(weather.temperature)}°C  ` + weatherText;
   }
-  // The temperature in the pixel font (see pixel-font.js), and as text for screen readers.
-  const temperatureCanvas = document.getElementById("weather-temperature-pixels");
-  temperatureCanvas.hidden = temperatureText === "";
-  drawPixelText(temperatureCanvas, temperatureText, 1);
-  document.getElementById("weather-temperature").textContent = temperatureText;
-  const windText = "wind " + Math.round(getWindSpeed()) + " km/h";
-  let detailsText = WEATHER_WORDS[getShownWeatherKind()] + ", " + windText;
-  if (place.name !== "") {
-    detailsText = place.name + ": " + detailsText;
-  }
-  document.getElementById("weather-details").textContent = detailsText;
+  // The text in the pixel font (see pixel-font.js), and as text for screen readers.
+  drawSmallText(document.getElementById("weather-pixels"), weatherText);
+  document.getElementById("weather-text").textContent = weatherText;
 }
 
 // The sky colors with the weather in them. Clouds make the sky and the ground greyer and a bit
