@@ -112,7 +112,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 ### Phase 6: city search
 
-- [x] Click the weather widget to open a search box (2026-11-24, `ui/city-search.js`). The Open-Meteo geocoding API finds the city. Typing does not trigger the demo keys.
+- [x] Click the weather widget to open a search box (2026-11-24, `ui/city-search.js`). The Open-Meteo geocoding API finds the city. Typing does not trigger the demo keys. The widget has a tooltip, and works from the keyboard: Tab, then Enter or Space.
 - [x] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. The geocoding answer gives the time zone, like "Australia/Sydney", and the browser works out its offset, also in summer time (`setShownTimeZone` in `core/time.js`).
 - [x] Show the name of the place the clock shows (Alp, 2026-11-23): "Oslo" by default, and the city from the search, like "Sydney, Australia: Rain, wind 19 km/h".
 - [ ] The name of the visitor's own place. The browser gives only coordinates, so it needs a reverse geocoding service (coordinates to a place name). Check a free one and its license and terms.
