@@ -106,7 +106,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [x] Birds stay away in rain, snow and storms.
   - [x] The boat stays at the lighthouse dock in a storm or in wind of 40 km/h or more.
   - [x] The chimney smoke follows the wind: further and flatter in a strong wind.
-  - [ ] Snow settles: a long snowfall leaves a thin white layer on the ground, in any season.
+  - [x] Snow settles (2026-11-24, `addSettledSnow` in `weather/snow.js`): in a long snowfall, the ground colors of spring, summer and autumn turn toward white, up to 70% after 30 minutes. The trees keep their colors.
 - [x] The widget under the clock shows the weather in words and the wind, like the old weather app: "Rain, wind 20 km/h" (2026-11-24).
 
 ### Phase 6: city search
