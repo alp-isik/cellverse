@@ -1,6 +1,6 @@
-# Digital Clock
+# Pixel Window
 
-A live digital clock over an animated pixel-art scene that follows the season and the time of day. Built with plain HTML, CSS and JavaScript modules, with no libraries. Vite runs it while you work on it and builds it for the web.
+A small pixel-art world that is a live digital clock and a weather app at the same time. The scene follows the season, the time of day and the real weather of your place, or of any city you search. Built with plain HTML, CSS and JavaScript modules, with no libraries. Vite runs it while you work on it and builds it for the web.
 
 ![The camera goes once around the world: summer, autumn, winter and spring](media/tour.gif)
 
@@ -22,6 +22,7 @@ A live digital clock over an animated pixel-art scene that follows the season an
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
+- The icon in the browser tab is a tiny pixel picture of the clock: it shows the time, the season and day or night, and changes with them
 
 ## Devlog
 
@@ -31,7 +32,7 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/alp-isik/digital-clock.git
+   git clone https://github.com/alp-isik/pixel-window.git
    ```
 2. Install the tools (Node.js is needed):
    ```bash
@@ -94,6 +95,8 @@ src/
     geocoding.js      finds a city by its name, and the name of a place by its coordinates
   ui/
     clock.js          shows the page time as HH:MM:SS
+    icon-picture.js   the 32 x 32 pixel picture of the icon: a time over the land of a season
+    tab-icon.js       draws the tab icon again with the time, season and day or night of the page
     pixel-font.js     the pixel font for all the text on the page, drawn in code
     demo.js           the demo panel that shows with ?demo
     edit.js           the edit mode: drag, copy and remove the parts of a scene
@@ -124,7 +127,7 @@ tools/
   screenshots/        takes screenshots with frozen time, to check that a change keeps the look
   speed/              times how long one frame takes to draw, in each season
   gif/                makes the GIF at the top of this README (needs Python with Pillow)
-  icons/              makes the app icons from the scene
+  icons/              makes the app icons from the icon picture: summer, 12:00, day and night
   resize-chrome-max-detail.ps1  makes the page in the open Chrome window as big as the screen allows, sharp
 public/               the app manifest and the icons, copied next to the built page
 media/                the GIF at the top of this README
