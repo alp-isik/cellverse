@@ -23,6 +23,7 @@ Alp liked: the snow that settles on the ground, the cloud shadows, the little an
 - [x] **A place name at all times.** Every place has a name now (2026-11-24): Oslo, a searched city, and the visitor's own place from the reverse geocoding item in phase 6, or its coordinates without the network. It shows above the clock, also while there is no weather.
 - [x] **Clock and weather layout:** the place name above the clock, the clock, and the weather under it (2026-11-24).
 - [x] **One font with a clear size order.** A proper pixel font for the clock and for the text (place, temperature, weather, wind): the clock big, all the rest one smaller size. The pixel font is merged (Alp: it fits the theme, needs a bit of work). Now the temperature is bigger than the weather words, which is confusing. Done 2026-11-24: a full font drawn in code, with letters and accents. The clock is bold and big, all other text is regular, 1 font pixel per fine pixel.
+- [ ] **The weather icon lines up with the text.** The moon icon next to the temperature sits a bit lower than the text, and its size may not match the letters. Give the icon the same height as the letters, on the same line.
 - [x] **The skyline must follow the same rule everywhere** (2026-11-24, `showSkylineForCity` in `drawing/skyline.js`: Oslo at the start, the visitor's own place and a searched city all get it at 100 000 people or more). The look comes from the place the same way at the start and after a search.
 - [ ] **Clearer landmarks.** Now they are hard to tell apart. Draw them bigger, cleaner and easy to know at a glance.
 - [x] **Northern lights only where they are seen** (`isAuroraPlace`, 55 degrees or more from the equator). They show near the poles: high in the north (and the southern lights high in the south), not at the latitude of Paris or Sydney. Show them only at a high latitude (about 55 degrees or more from the equator), on dark clear nights.
@@ -220,4 +221,4 @@ One web app works on all screens, so the shared base comes first.
 
 - The beach at the end of Katana Zero: the mood for the summer scene. Own art, not a copy.
 - Tree drawings by an artist on Instagram: the stroke style for trees, pines, palms, clouds and grass. The scene no longer looks like their work.
-- The reference pictures are not in the repo or its git history, because they are someone else's art. On the PC that has them, they are in `Downloads/tree-inspiration`, with `index.csv` linking each one to its post.
+- The reference pictures are not in the repo or its git history, because they are someone else's art. Alp keeps them in a chat on claude.ai, and downloads them from there when needed. `.gitignore` keeps an `inspo/` folder out of git.
