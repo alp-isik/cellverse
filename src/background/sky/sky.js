@@ -141,6 +141,33 @@ export function drawSky(skyColors) {
   drawBands(skyColors.bands, 0, HORIZON_Y);
 }
 
+// A shooting star crosses the sky every SHOOTING_STAR_EVERY_SECONDS, for SHOOTING_STAR_SECONDS.
+const SHOOTING_STAR_EVERY_SECONDS = 23;
+const SHOOTING_STAR_SECONDS = 0.6;
+const SHOOTING_STAR_LENGTH = 9;
+
+// A short streak that falls down to the left, with a tail that fades. pseudoRandom gives each one its
+// own place, the same in every frame. brightness is how dark and clear the night is (see main.js).
+export function drawShootingStar(time, brightness) {
+  const number = Math.floor(time / SHOOTING_STAR_EVERY_SECONDS);
+  const age = (time - number * SHOOTING_STAR_EVERY_SECONDS) / SHOOTING_STAR_SECONDS;
+  if (age >= 1) {
+    return;
+  }
+  const startX = 80 + pseudoRandom(number, 81) * (WIDTH - 120);
+  const startY = 8 + pseudoRandom(number, 82) * 30;
+  // The head moves 30 steps down to the left during its flight.
+  const headX = startX - age * 30;
+  const headY = startY + age * 15;
+  ctx.fillStyle = STAR_COLOR;
+  for (let step = 0; step < SHOOTING_STAR_LENGTH; step++) {
+    // The tail is behind the head, up to the right, and fades toward its end.
+    ctx.globalAlpha = brightness * (1 - age) * (1 - step / SHOOTING_STAR_LENGTH);
+    ctx.fillRect(toFinePixel(headX + step), toFinePixel(headY - step / 2), FINE_PIXEL, FINE_PIXEL);
+  }
+  ctx.globalAlpha = 1;
+}
+
 // brightness goes from 0 (no stars) to 1, so the stars fade in at night.
 export function drawStars(time, brightness) {
   ctx.globalAlpha = brightness;

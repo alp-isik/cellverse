@@ -28,6 +28,8 @@ import { camera, getSeasonAt, isCameraMoving, isTourMode } from "../background/w
 const editBar = document.getElementById("edit-bar");
 const editInfo = document.getElementById("edit-info");
 const editDuplicateButton = document.getElementById("edit-duplicate");
+const editAddKind = document.getElementById("edit-add-kind");
+const editAddButton = document.getElementById("edit-add");
 const editDeleteButton = document.getElementById("edit-delete");
 const editExportButton = document.getElementById("edit-export");
 const editResetButton = document.getElementById("edit-reset");
@@ -66,6 +68,7 @@ export function setEditMode(isOn) {
   if (!isOn) {
     pickModel(null, editState.season);
   }
+  fillAddList();
 }
 
 // Picks a model, or null for none. The picked model is drawn on top of everything
@@ -213,6 +216,68 @@ function duplicatePickedModel() {
 
   pickModel(copy, editState.season);
   redrawCachedLater(editState.season);
+  saveEdits();
+  showEditInfo();
+}
+
+// --- The Add list ---
+
+// The season the Add list shows the kinds of, or null.
+let addListSeason = null;
+
+// The kind of a model: its name without the number at the end, so "far pine 12" is a "far pine".
+function getKindName(model) {
+  return model.name.replace(/ \d+$/, "");
+}
+
+// Fills the Add list with the kinds of parts in the season in view: one first model of each kind,
+// without the copies. The value of an option is the name of the first model of its kind.
+function fillAddList() {
+  const season = getSeasonInView();
+  if (season === addListSeason) {
+    return;
+  }
+  addListSeason = season;
+  editAddKind.innerHTML = "";
+  if (season === null) {
+    return;
+  }
+  const shownKinds = new Set();
+  SCENES[season].models.forEach((model) => {
+    const kind = getKindName(model);
+    if (isCopy(model) || shownKinds.has(kind)) {
+      return;
+    }
+    shownKinds.add(kind);
+    const option = document.createElement("option");
+    option.value = model.name;
+    option.textContent = kind;
+    editAddKind.append(option);
+  });
+}
+
+// The Add button: adds a new part of the chosen kind in the middle of the view, at the height of the
+// first model of that kind, and picks it. It is a copy of that model, so it is saved like a copy.
+function addPartOfKind() {
+  fillAddList();
+  const season = getSeasonInView();
+  if (season === null) {
+    editInfo.textContent = "Stop the camera on a season first.";
+    return;
+  }
+  const models = SCENES[season].models;
+  const original = findModelByName(models, editAddKind.value);
+  if (original === null) {
+    editInfo.textContent = "Choose a kind of part first.";
+    return;
+  }
+  const number = getFreeCopyNumber(models, original.name);
+  const offsetX = toFinePixel(WIDTH / 2 - (original.box.left + original.box.width / 2));
+  const copy = makeCopy(original, number, offsetX, 0);
+  models.push(copy);
+
+  pickModel(copy, season);
+  redrawCachedLater(season);
   saveEdits();
   showEditInfo();
 }
@@ -433,6 +498,8 @@ function resetEdits() {
 // Only 2 boxes show, so the scene stays calm: the model under the mouse in white,
 // and the picked model in yellow. A picked model in another season does not show.
 export function drawEditBoxes() {
+  // The camera may have stopped on another season. fillAddList does nothing when it has not.
+  fillAddList();
   const season = getSeasonInView();
   if (season === null) {
     return;
@@ -461,6 +528,10 @@ applySavedEdits();
 editBar.hidden = !isEditMode();
 showEditInfo();
 editDuplicateButton.addEventListener("click", duplicatePickedModel);
+// The list is filled again when it is opened, in case the camera moved to another season.
+editAddKind.addEventListener("pointerdown", fillAddList);
+editAddKind.addEventListener("focus", fillAddList);
+editAddButton.addEventListener("click", addPartOfKind);
 editDeleteButton.addEventListener("click", deletePickedModel);
 editExportButton.addEventListener("click", exportEdits);
 editResetButton.addEventListener("click", resetEdits);
