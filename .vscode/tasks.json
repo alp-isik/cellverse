@@ -11,9 +11,9 @@
       "group": { "kind": "build", "isDefault": true }
     },
     {
-      "label": "Make Chrome 1080p",
+      "label": "Make Chrome 1440p",
       "type": "shell",
-      "command": "powershell -ExecutionPolicy Bypass -File tools/resize-chrome-1080p.ps1",
+      "command": "powershell -ExecutionPolicy Bypass -File tools/resize-chrome-1440p.ps1",
       "problemMatcher": []
     }
   ]
