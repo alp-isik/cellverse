@@ -1,0 +1,42 @@
+// The shown time zone of a searched city: its offset from UTC, also in summer time, and the hours the
+// clock shows there. The tests give the same answer on any computer, whatever its own time zone.
+
+import { afterEach, describe, expect, it } from "vitest";
+import { getCurrentHour, getDateAtHour, getShownUtcOffsetMinutes, setShownTimeZone, toShownTime } from "../src/core/time.js";
+
+afterEach(() => {
+  setShownTimeZone(null);
+});
+
+describe("getShownUtcOffsetMinutes", () => {
+  it("gives the offset of a city, with summer time", () => {
+    setShownTimeZone("Asia/Tokyo");
+    expect(getShownUtcOffsetMinutes(new Date("2026-11-24T00:00:00Z"))).toBe(540);
+    setShownTimeZone("Australia/Sydney");
+    // Summer time in Sydney in November, but not in July.
+    expect(getShownUtcOffsetMinutes(new Date("2026-11-24T00:00:00Z"))).toBe(660);
+    expect(getShownUtcOffsetMinutes(new Date("2026-07-15T00:00:00Z"))).toBe(600);
+  });
+
+  it("works with half hours and with places west of UTC", () => {
+    setShownTimeZone("Asia/Kolkata");
+    expect(getShownUtcOffsetMinutes(new Date("2026-11-24T00:00:00Z"))).toBe(330);
+    setShownTimeZone("America/New_York");
+    expect(getShownUtcOffsetMinutes(new Date("2026-11-24T00:00:00Z"))).toBe(-300);
+  });
+});
+
+describe("the hour in the shown time zone", () => {
+  it("shows the city's hour on the clock", () => {
+    setShownTimeZone("Asia/Tokyo");
+    const midnightInLondon = new Date("2026-11-24T00:00:00Z");
+    expect(toShownTime(midnightInLondon).getHours()).toBe(9);
+    expect(getCurrentHour(midnightInLondon)).toBe(9);
+  });
+
+  it("finds a time of day in the city", () => {
+    setShownTimeZone("Asia/Tokyo");
+    const oneInTheAfternoon = getDateAtHour(new Date("2026-11-24T00:00:00Z"), 13);
+    expect(oneInTheAfternoon.toISOString()).toBe("2026-11-24T04:00:00.000Z");
+  });
+});
