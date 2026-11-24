@@ -44,6 +44,8 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
 
 To build the page for the web, run `npm run build`. The page is then in `dist/`.
 
+The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
+
 The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is only used to work out sunrise and sunset, and it never leaves the browser. If you say no, the clock uses Oslo.
 
 ### Phones and tablets
@@ -90,6 +92,7 @@ src/
     edit.js           the edit mode: drag, copy and remove the parts of a scene
     rotate-hint.js    the hint to rotate a screen held upright
     city-search.js    the city search that opens with a click on the weather
+    wake-lock.js      keeps the screen on when the clock runs as an installed app
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
@@ -110,6 +113,8 @@ tools/speed/          times how long one frame takes to draw, in each season
 tools/gif/            makes the GIF at the top of this README (needs Python with Pillow)
 tools/test-browser.js starts the clock on Vite and Chrome for the tools above
 media/                the GIF at the top of this README
+public/               the app manifest and the icons, copied next to the built page
+tools/icons/          makes the app icons from the scene
 tools/resize-chrome-1080p.ps1  makes the open Chrome window 1920 x 1080
 devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next
