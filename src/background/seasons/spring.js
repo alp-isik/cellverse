@@ -24,6 +24,7 @@ import {
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
+import { drawSkyline } from "../drawing/skyline.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SPRING_COLORS = {
@@ -143,6 +144,7 @@ export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawSpringForest(colors, fromX, toX);
+  drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 function drawMeadowDetails(colors) {
@@ -175,6 +177,8 @@ function drawSpringLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
   drawModels(SPRING_MODELS, colors, "far");
+  // A big searched city has buildings in front of its far forest (see skyline.js).
+  drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
   drawMeadow(colors);
   drawMeadowDetails(colors);

@@ -5,14 +5,20 @@
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
 // ?drag= drags from one grid point to another in edit mode, for example ?drag=160,160,120,150.
 // ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
+// ?skyline shows the skyline of a big city (see skyline.js), without the network.
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
 // the picture.
 
 import { HEIGHT, WIDTH, canvas } from "../../src/background/drawing/canvas.js";
 import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
+import { setSkylineShown } from "../../src/background/drawing/skyline.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
+
+if (screenshotParams.has("skyline")) {
+  setSkylineShown(true);
+}
 
 if (screenshotParams.has("cam")) {
   camera.position = Number(screenshotParams.get("cam"));

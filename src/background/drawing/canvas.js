@@ -30,6 +30,14 @@ export const SCENE_MARGIN = 48;
 // The mountains use it, so the mountain range goes on from one part of the world to the next.
 export let worldOffsetX = 0;
 
+// A name for a different look of the whole world, like "city" when the skyline shows (see skyline.js).
+// It is part of the cache key, so every cached part is drawn again when it changes.
+let sceneVariant = "";
+
+export function setSceneVariant(variant) {
+  sceneVariant = variant;
+}
+
 // Other files change worldOffsetX with this function: a file can read a variable of another file,
 // but it cannot change it.
 export function setWorldOffsetX(x) {
@@ -88,7 +96,7 @@ const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, he
 // area is the part of the scene the canvas holds, in grid steps: { x, y, width, height }.
 // A small area, like one tier of a tree, keeps the hidden canvas small.
 export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
-  const colorsKey = JSON.stringify(colors);
+  const colorsKey = sceneVariant + JSON.stringify(colors);
   let cached = drawingCache.get(name);
   if (cached === undefined) {
     const hiddenCanvas = document.createElement("canvas");
