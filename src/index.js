@@ -40,3 +40,4 @@ import "./background/main.js";
 import "./ui/demo.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";
+import "./ui/wake-lock.js";
