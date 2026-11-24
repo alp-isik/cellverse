@@ -368,8 +368,12 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.
 - Changed: the joins are less bare: the grass, flowers, fallen leaves and sand dots of each season go on into them and fade out.
 - Changed: the winter pines have less even tiers, brown trunks, and a blue shadow on the snow at their foot.
-- Added: unit tests with Vitest: the moon phase, the time zones of searched cities, and the join details.
+- Added: unit tests with Vitest: the moon phase, the time zones of searched cities, sunrise and sunset, the seasons, settled snow and the join details. GitHub runs them and the build on every push.
+- Added: a workflow that puts the clock on GitHub Pages, started by hand once the repo is public.
+- Changed: on a slow device, a slide draws 30 frames per second instead of 60, so it does not stutter.
+- Changed: the weather widget has a tooltip, and the keyboard can open the city search.
 - Fixed: the screenshot test sometimes took the picture before the clock text showed the new time after a key press.
+- Learned: the first run on GitHub failed, because the lock file made on Windows missed 2 packages that Linux needs. A clean lock file fixed it.
 - Learned: a join frame is slower because it copies more layers. The tools run Chrome without the graphics card, so the copies run on the processor. Copying only the visible part gave no gain.
 
 ## Next

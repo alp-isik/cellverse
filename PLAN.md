@@ -80,6 +80,7 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open-Meteo API (no key). The weather is separate from the season: a winter day can be clear, windy or rainy. So each kind of weather is its own effect, on top of any season.
 
 - [x] The API code came over from the weather app (Open-Meteo, no key). Its city search comes in phase 6.
+- [x] After a failed weather request, ask again after a minute, not 15 minutes later (2026-11-24).
 - [x] Get the weather for the visitor's location every 15 minutes: the weather code, the wind and the temperature (2026-11-21). The location comes from the browser, or it is Oslo. Later maybe roughly from the IP address.
 - [x] One file per effect, in `src/background/weather/`:
   - [x] `weather.js`: gets the weather, turns the weather code into a kind (clear, cloudy, overcast, rain, snow, storm), and lets the demo pick one (`?weather=rain`, and the Sky row in the demo panel).
@@ -112,7 +113,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 ### Phase 6: city search
 
-- [x] Click the weather widget to open a search box (2026-11-24, `ui/city-search.js`). The Open-Meteo geocoding API finds the city. Typing does not trigger the demo keys.
+- [x] Click the weather widget to open a search box (2026-11-24, `ui/city-search.js`). The Open-Meteo geocoding API finds the city. Typing does not trigger the demo keys. The widget has a tooltip, and works from the keyboard: Tab, then Enter or Space.
 - [x] The camera slides to that city's season (south of the equator the seasons switch around), with its real weather and local time. The geocoding answer gives the time zone, like "Australia/Sydney", and the browser works out its offset, also in summer time (`setShownTimeZone` in `core/time.js`).
 - [x] Show the name of the place the clock shows (Alp, 2026-11-23): "Oslo" by default, and the city from the search, like "Sydney, Australia: Rain, wind 19 km/h".
 - [ ] The name of the visitor's own place. The browser gives only coordinates, so it needs a reverse geocoding service (coordinates to a place name). Check a free one and its license and terms.
@@ -163,7 +164,7 @@ One web app works on all screens, so the shared base comes first.
 - [x] A better autumn bench (2026-11-21): 2 wooden slats with a light top edge, the seat's edge, dark iron ends with armrests and feet, and a few fallen leaves.
 - [x] By the lighthouse: a keeper's cottage with a window that glows at night, and a small dock where the boat moors.
 - [x] CI (2026-11-24, `.github/workflows/test.yml`): GitHub runs the unit tests and the build on every push.
-- [x] Unit tests with Vitest (MIT) in jsdom (MIT), 2026-11-24: `npm test` checks the moon phase, the shown time zone (also summer time and half hours) and the join details. 10 tests.
+- [x] Unit tests with Vitest (MIT) in jsdom (MIT), 2026-11-24: `npm test` checks the moon phase, the shown time zone (also summer time and half hours), sunrise and sunset in Oslo, the season north and south, settled snow, the weather retry and the join details. 17 tests.
 - [x] The screenshot tool freezes the date too (2026-11-23): 2026-11-21, or `?date=` for a case. Before, the date was the real date, so the moon phase and the sun times of the join shots changed from day to day.
 - [x] Speed: a frame of a join takes 7 to 9 ms, a season 2 to 4 ms (`tools/speed/time-frames.js`, 2026-11-23). Found out why (2026-11-24, with Chrome's profiler): about 70% of a join frame is `drawImage`, the copies of layers onto other canvases. A join view copies the sky, 2 parts of seasons and the join, and the join is put together from 2 faded layers in each frame. The tools run Chrome without the graphics card, so all copies run on the processor. Copying only the part of a layer that shows gave no gain, because the browser already skips what is off the screen. In a normal browser with a graphics card, the copies are much cheaper, so this is fine for now.
 - [x] The screenshot tool uses Playwright (`playwright-core`, Apache 2.0) since 2026-11-24. It takes 12 seconds, not 39.

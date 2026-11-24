@@ -26,6 +26,16 @@ describe("getShownUtcOffsetMinutes", () => {
   });
 });
 
+describe("setShownTimeZone", () => {
+  it("falls back to the computer's own time zone for a missing or unknown one", () => {
+    const date = new Date("2026-11-24T00:00:00Z");
+    setShownTimeZone("Not/A_Zone");
+    expect(getShownUtcOffsetMinutes(date)).toBe(-date.getTimezoneOffset());
+    setShownTimeZone(undefined);
+    expect(getShownUtcOffsetMinutes(date)).toBe(-date.getTimezoneOffset());
+  });
+});
+
 describe("the hour in the shown time zone", () => {
   it("shows the city's hour on the clock", () => {
     setShownTimeZone("Asia/Tokyo");

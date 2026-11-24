@@ -33,7 +33,7 @@
             <span id="clock-text" class="visually-hidden">00:00:00</span>
         </div>
         <!-- The weather, once it is known: an icon, the temperature, the weather in words and the wind (see weather.js). -->
-        <div id="weather-widget" hidden>
+        <div id="weather-widget" hidden role="button" tabindex="0" title="Click to search a city" aria-label="The weather. Click to search a city.">
             <canvas id="weather-icon" width="12" height="12"></canvas>
             <canvas id="weather-temperature-pixels" aria-hidden="true"></canvas>
             <span id="weather-temperature" class="visually-hidden"></span>

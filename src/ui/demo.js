@@ -255,8 +255,9 @@ function updatePanel() {
 }
 
 function handleKey(event) {
-  // Typing in a text box, like the city search, is not a key for the demo.
-  if (event.target instanceof HTMLInputElement) {
+  // Typing in a text box, like the city search, is not a key for the demo. Neither is a key that another
+  // part of the page already used, like Space on the weather widget (see city-search.js).
+  if (event.target instanceof HTMLInputElement || event.defaultPrevented) {
     return;
   }
   const hour = getCurrentHour(getPageTime());
