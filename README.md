@@ -42,7 +42,7 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```
    `npm run dev` starts it without opening the browser. In VS Code, the task "Start the clock" does the same (Ctrl+Shift+B).
 
-To build the page for the web, run `npm run build`. The page is then in `dist/`.
+To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages, when it is started in the Actions tab.
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
