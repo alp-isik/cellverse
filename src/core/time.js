@@ -46,8 +46,20 @@ let shownTimeZone = null;
 const offsetFormatters = new Map();
 const MS_PER_MINUTE = 60 * 1000;
 
+// Sets the shown time zone. A missing time zone, or one the browser does not know, falls back to the
+// computer's own, so the clock keeps running.
 export function setShownTimeZone(timeZone) {
-  shownTimeZone = timeZone;
+  shownTimeZone = null;
+  if (typeof timeZone !== "string") {
+    return;
+  }
+  try {
+    // The browser throws a RangeError for a time zone it does not know.
+    new Intl.DateTimeFormat("en-US", { timeZone: timeZone });
+    shownTimeZone = timeZone;
+  } catch {
+    // The computer's own time zone stays.
+  }
 }
 
 // How many minutes the shown time zone is ahead of UTC at a date. It follows summer time too.

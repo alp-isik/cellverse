@@ -131,6 +131,12 @@ async function showCityFromAddress() {
 
 showCityFromAddress();
 widget.addEventListener("click", toggleSearch);
+// A click somewhere else on the page closes the search.
+document.addEventListener("click", (event) => {
+  if (!form.hidden && !form.contains(event.target) && !widget.contains(event.target)) {
+    closeSearch();
+  }
+});
 // The widget works like a button from the keyboard too: Tab to it, then Enter or Space.
 widget.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
