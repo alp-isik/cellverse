@@ -81,7 +81,7 @@ With a test season, the sun follows a day in the middle of that season, so summe
 index.html            the page: the background canvas, the clock and the demo panel
 package.json          the npm scripts: start, dev, build, test, screenshots, compare, speed, gif
 vite.config.mjs       the Vite settings, and the test settings
-.vscode/              the VS Code tasks (start the clock, Chrome at 1080p) and the Live Server setting
+.vscode/              the VS Code tasks (start the clock, Chrome at 1440p) and the Live Server setting
 .github/workflows/    test.yml runs the tests and the build on every push, deploy-pages.yml puts the
                       clock on GitHub Pages when started by hand
 src/
@@ -122,7 +122,7 @@ tools/
   speed/              times how long one frame takes to draw, in each season
   gif/                makes the GIF at the top of this README (needs Python with Pillow)
   icons/              makes the app icons from the scene
-  resize-chrome-1080p.ps1  makes the open Chrome window 1920 x 1080
+  resize-chrome-1440p.ps1  makes the page in the open Chrome window 2560 x 1440
 public/               the app manifest and the icons, copied next to the built page
 media/                the GIF at the top of this README
 devlog/               the progress log and its screenshots
