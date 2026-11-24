@@ -1,12 +1,15 @@
 // Works out when the sun rises and sets, and where the sun or moon is in the sky.
 
 import { getTestValue } from "../../core/test-values.js";
+import { getShownUtcOffsetMinutes } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
 import { toRadians } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
 
-// Oslo. If the browser shares the real location, it replaces these numbers.
-export const place = { latitude: 59.91, longitude: 10.75 };
+// Oslo. If the browser shares the real location, it replaces these numbers. name is shown in the
+// widget under the clock. For the real location the name is not known, so it is empty.
+// isSearchedCity is true while the page shows a city from the search (see city-search.js).
+export const place = { latitude: 59.91, longitude: 10.75, name: "Oslo", isSearchedCity: false };
 
 // Used on days when the sun does not rise or does not set (near the poles).
 const FALLBACK_SUN_TIMES = { sunrise: 6, sunset: 20, highestAngle: 45 };
@@ -58,6 +61,7 @@ export function askForRealLocation() {
   if (savedPlace !== null) {
     place.latitude = savedPlace.latitude;
     place.longitude = savedPlace.longitude;
+    place.name = "";
     return;
   }
   if (!navigator.geolocation) {
@@ -66,9 +70,14 @@ export function askForRealLocation() {
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
+      savePlace({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+      // A city from the search stays. The real place is used from the next visit.
+      if (place.isSearchedCity) {
+        return;
+      }
       place.latitude = position.coords.latitude;
       place.longitude = position.coords.longitude;
-      savePlace({ latitude: place.latitude, longitude: place.longitude });
+      place.name = "";
       // The weather was for Oslo until now, so ask for the weather of the real place.
       refreshWeather();
     },
@@ -116,7 +125,8 @@ export function getSunTimes(date, latitude, longitude) {
 
   // Hours from sunrise to midday. The Earth turns 15 degrees each hour.
   const halfDayHours = (Math.acos(cosHourAngle) * 180) / Math.PI / 15;
-  const timeZoneHours = -date.getTimezoneOffset() / 60;
+  // The sun times are in the shown time zone: the computer's own, or a searched city's (see time.js).
+  const timeZoneHours = getShownUtcOffsetMinutes(date) / 60;
   const solarNoon = 12 - longitude / 15 - equationOfTimeMinutes / 60 + timeZoneHours;
 
   return {

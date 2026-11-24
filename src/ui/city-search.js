@@ -1,0 +1,111 @@
+// The city search, like the old weather app: click the weather under the clock, type a city, and the
+// clock shows that city: its sun, weather, season and local time. "My place" goes back.
+// The city's place and time zone come from the free Open-Meteo geocoding API (no key).
+
+import { setShownTimeZone } from "../core/time.js";
+import { place } from "../background/sky/sun.js";
+import { refreshWeather } from "../background/weather/weather.js";
+
+const widget = document.getElementById("weather-widget");
+const form = document.getElementById("city-search");
+const input = document.getElementById("city-input");
+const message = document.getElementById("city-message");
+const homeButton = document.getElementById("city-home");
+
+// The page's own place, kept while a city shows, so "My place" can go back to it.
+let homePlace = null;
+
+function openSearch() {
+  form.hidden = false;
+  input.focus();
+}
+
+function closeSearch() {
+  form.hidden = true;
+  message.textContent = "";
+}
+
+function toggleSearch() {
+  if (form.hidden) {
+    openSearch();
+  } else {
+    closeSearch();
+  }
+}
+
+// Asks the geocoding API for a city by name. Returns the best match, or null when there is none.
+// A match has a name, a country, a latitude, a longitude and a time zone, like "Australia/Sydney".
+async function findCity(name) {
+  const params = new URLSearchParams({ name: name, count: 1, language: "en", format: "json" });
+  const response = await fetch("https://geocoding-api.open-meteo.com/v1/search?" + params.toString());
+  if (!response.ok) {
+    throw new Error("The geocoding API answered " + response.status);
+  }
+  const answer = await response.json();
+  if (answer.results === undefined || answer.results.length === 0) {
+    return null;
+  }
+  return answer.results[0];
+}
+
+// Shows a city: its place for the sun and the weather, its name in the widget, and its time zone
+// for the clock. The camera slides to the city's season on its own (see camera.js).
+function showCity(city) {
+  if (homePlace === null) {
+    homePlace = { ...place };
+  }
+  place.latitude = city.latitude;
+  place.longitude = city.longitude;
+  place.name = city.name;
+  if (city.country !== undefined) {
+    place.name = city.name + ", " + city.country;
+  }
+  place.isSearchedCity = true;
+  setShownTimeZone(city.timezone);
+  homeButton.hidden = false;
+  refreshWeather();
+}
+
+// Goes back to the page's own place and the computer's own time zone.
+function showHome() {
+  if (homePlace === null) {
+    return;
+  }
+  Object.assign(place, homePlace);
+  homePlace = null;
+  setShownTimeZone(null);
+  homeButton.hidden = true;
+  closeSearch();
+  refreshWeather();
+}
+
+async function handleSearch(event) {
+  // The form would reload the page otherwise.
+  event.preventDefault();
+  const name = input.value.trim();
+  if (name === "") {
+    return;
+  }
+  message.textContent = "Searching...";
+  try {
+    const city = await findCity(name);
+    if (city === null) {
+      message.textContent = "City not found.";
+      return;
+    }
+    showCity(city);
+    input.value = "";
+    closeSearch();
+  } catch {
+    message.textContent = "Could not search right now.";
+  }
+}
+
+widget.addEventListener("click", toggleSearch);
+form.addEventListener("submit", handleSearch);
+homeButton.addEventListener("click", showHome);
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeSearch();
+  }
+});

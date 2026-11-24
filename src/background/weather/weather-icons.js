@@ -1,7 +1,7 @@
 // The weather icon next to the temperature under the clock: a small pixel picture for each kind of
 // weather, drawn on its own canvas (#weather-icon). At night, a clear sky shows the moon in its phase.
 
-import { getMoonLight } from "../sky/moon.js";
+import { getMoonLight, isMoonLitOnRight } from "../sky/moon.js";
 
 // One character per pixel, 12 x 12: Y is the sun's bright middle, y its edge and rays, m the lit moon,
 // d the dark part of the moon,
@@ -107,7 +107,7 @@ const MOON_ICON_SIZE = 12;
 const MOON_ICON_RADIUS = 4.6;
 
 // The moon icon for a moon phase (see moon.js): the lit part in m and the dark part in d. Like the
-// moon in the sky, a growing moon is lit on the right, and each row has the same lit share.
+// moon in the sky, each row has the same lit share, on the side isMoonLitOnRight picks.
 function makeMoonIcon(phase) {
   const litShare = getMoonLight(phase);
   const middle = MOON_ICON_SIZE / 2;
@@ -121,7 +121,7 @@ function makeMoonIcon(phase) {
       // Where the pixel is in its row: 0 at the left edge of the moon, 1 at the right edge.
       const placeInRow = (dx + halfWidth) / (2 * halfWidth);
       let isLit = placeInRow <= litShare;
-      if (phase < 0.5) {
+      if (isMoonLitOnRight(phase)) {
         isLit = placeInRow >= 1 - litShare;
       }
       if (Math.abs(dx) > halfWidth) {

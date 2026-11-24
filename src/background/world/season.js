@@ -1,6 +1,7 @@
 // The four seasons: the drawing functions of each one, and which season the page shows.
 // For testing, add ?season=winter to the address.
 
+import { toShownTime } from "../../core/time.js";
 import { getTestSeason, place } from "../sky/sun.js";
 import {
   SPRING_COLORS,
@@ -79,8 +80,8 @@ export function getSeason(now) {
     return testSeason;
   }
 
-  // getMonth() counts from 0: 0 is January, 11 is December.
-  const month = now.getMonth();
+  // getMonth() counts from 0: 0 is January, 11 is December. The month is the one in the shown time zone.
+  const month = toShownTime(now).getMonth();
   let season;
   if (month === 11 || month <= 1) {
     season = "winter";
