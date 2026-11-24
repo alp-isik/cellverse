@@ -72,7 +72,8 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
 - [x] Mountain snow catches the moonlight: the tint darkens the snow colors only 70% as much (`MOONLIT_COLOR_NAMES` in `colors.js`), so the shaded snow at night is not as dark as the rock.
 - [ ] A paint tool: draw on the scene one grid step at a time, so the drawing is pixel art too.
-- [ ] People: a few models that walk in the scene. Start with 3 kids and 3 adults. Later, people that fit the searched city (phase 6), for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
+- [x] People walk across the front of each season (2026-11-24, `seasons/people.js`): 3 adults and 3 kids in 3 groups, with 2 pictures each for the steps. Coats in winter, and they stay home in the rain. They are not models yet, so they cannot be dragged.
+- [ ] More people: models in the edit mode, more looks, and people that fit the searched city. Later, people that fit the searched city (phase 6), for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
 
 ### Phase 5: real weather (merge `portfolio/weather-app`)
 

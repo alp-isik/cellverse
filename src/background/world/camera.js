@@ -24,6 +24,7 @@ import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
 import { isStrongWind } from "../weather/wind.js";
 import { addSettledSnow } from "../weather/snow.js";
+import { drawPeople } from "../seasons/people.js";
 
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
@@ -179,7 +180,10 @@ function drawSeasonPiece(index, offsetX, view) {
   groundColors.isStrongWind = isStrongWind();
   const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   setWorldOffsetX(getSeasonWorldX(index));
-  scene.draw(groundColors, view.time, { colors: view.skyColors, lightPosition: sceneLight });
+  const sceneSky = { colors: view.skyColors, lightPosition: sceneLight };
+  scene.draw(groundColors, view.time, sceneSky);
+  // The people walk at the front, in front of the whole scene (see people.js).
+  drawPeople(season, view.time, sceneSky);
   setWorldOffsetX(0);
 }
 
