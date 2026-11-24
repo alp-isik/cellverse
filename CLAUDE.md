@@ -59,5 +59,5 @@ A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real s
   `?seconds=` sets the frozen animation clock, for example to catch the boat on its trip. The tool freezes the date at 2026-11-21. `?date=` sets another date, for example `?date=2026-11-24` for a full moon.
   The screenshots are in `tools/screenshots/out/` (not in git). When the look should change, check that only the expected screenshots differ, and open a small crop of the change (see "Open few pictures"). The tool keeps only the 3 newest runs. To try a change again, run `after` again, so `before` stays.
 - Check the scripts: `node --check` on each `.js` file. `npm run build` also stops on a broken import.
-- To check the speed, run `npm run speed`. It prints how many ms one frame takes in each season. Run it before and after a change that could slow the drawing.
+- To check the speed, run `npm run speed`, and `npm run speed -- --slow` for a slow device. It prints how many ms one frame takes in each season. Run it before and after a change that could slow the drawing.
 - To make the GIF at the top of the README again, run `npm run gif` (it needs Python with Pillow). To make the app icons again, run `node tools/icons/make-icons.js`. Both use the frozen test page of the screenshot tool.
