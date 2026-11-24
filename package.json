@@ -1,5 +1,5 @@
 {
-  "name": "digital-clock",
+  "name": "pixel-window",
   "private": true,
   "description": "A clock over a pixel-art scene drawn in code. Plain JavaScript modules, run with Vite.",
   "scripts": {

@@ -1,6 +1,6 @@
 {
-  "name": "Alp's Digital Clock",
-  "short_name": "Clock",
+  "name": "Pixel Window",
+  "short_name": "Pixel Window",
   "description": "A clock over a pixel-art scene that follows the season, the time of day and the weather.",
   "start_url": "./",
   "display": "fullscreen",

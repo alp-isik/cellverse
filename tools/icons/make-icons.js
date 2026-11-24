@@ -1,47 +1,59 @@
-// Makes the app icons from the scene: a square of the winter night with the cottage, the Christmas
-// tree and the northern lights, without the clock text.
+// Makes the app icons and the favicon from a pixel picture of 32 x 32 pixels (src/ui/icon-picture.js):
+// summer, "12:00", with day on the left and night on the right.
 //   node tools/icons/make-icons.js
-// It uses the frozen test page of the screenshot tool, so the icons are the same in every run.
-// The icons go to public/icons/. Vite copies public/ next to the built page.
+// Chrome draws the picture bigger, with sharp pixels, and each size is saved as a PNG in public/icons/.
+// Vite copies public/ next to the built page. On the page, tab-icon.js draws the favicon again with the
+// time, season and day or night of the page.
 
+const fs = require("fs");
 const path = require("path");
-const { startTestServer, startChrome } = require("../test-browser.js");
+const { pathToFileURL } = require("url");
+const { startChrome } = require("../test-browser.js");
 
-const SCREENSHOTS_DIR = path.join(__dirname, "..", "screenshots");
 const ICONS_DIR = path.join(__dirname, "..", "..", "public", "icons");
-// The square of the scene, in screen pixels of a 1920 x 1080 view (6 per grid step): the cottage
-// stands at grid x 104, in the middle of the square, and the northern lights are at the top.
-const SQUARE = { x: 264, y: 230, size: 720 };
+const ICON_PICTURE_FILE = path.join(__dirname, "..", "..", "src", "ui", "icon-picture.js");
+const APP_ICON_LOOK = { clockText: "12:00", season: "summer", leftLight: "day", rightLight: "night" };
 const ICON_SIZES = [
   { name: "icon-512.png", size: 512 },
   { name: "icon-192.png", size: 192 },
   { name: "apple-touch-icon.png", size: 180 },
+  { name: "favicon-32.png", size: 32 },
 ];
 
-async function makeIcon(browser, serverUrl, icon) {
-  // The page is drawn smaller or bigger (deviceScaleFactor), so the square comes out at the icon size.
-  const scale = icon.size / SQUARE.size;
-  const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: scale });
-  await context.addInitScript({ path: path.join(SCREENSHOTS_DIR, "freeze.js") });
-  const page = await context.newPage();
-  await page.goto(serverUrl + "?season=winter&hour=23");
-  await page.waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 });
-  await page.addStyleTag({ content: "#clock-container { display: none; }" });
-  await page.screenshot({
-    path: path.join(ICONS_DIR, icon.name),
-    clip: { x: SQUARE.x, y: SQUARE.y, width: SQUARE.size, height: SQUARE.size },
-  });
-  await context.close();
+// Runs in Chrome. Draws the picture on a canvas of the given size and returns it as a PNG data URL.
+// Each pixel of the picture becomes a square of whole canvas pixels. When the size is not a multiple
+// of 32, like 180, some squares are 1 pixel wider than others, so the edges stay sharp.
+function drawPictureAsPng({ picture, size }) {
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  const gridSize = picture.length;
+  for (let y = 0; y < gridSize; y++) {
+    const top = Math.round((y * size) / gridSize);
+    const bottom = Math.round(((y + 1) * size) / gridSize);
+    for (let x = 0; x < gridSize; x++) {
+      const left = Math.round((x * size) / gridSize);
+      const right = Math.round(((x + 1) * size) / gridSize);
+      ctx.fillStyle = picture[y][x];
+      ctx.fillRect(left, top, right - left, bottom - top);
+    }
+  }
+  return canvas.toDataURL("image/png");
 }
 
 async function main() {
-  const server = await startTestServer(path.join(SCREENSHOTS_DIR, "after-load.js"));
+  // The picture is an ES module, so this CommonJS file loads it with import().
+  const { makeIconPicture } = await import(pathToFileURL(ICON_PICTURE_FILE).href);
+  const picture = makeIconPicture(APP_ICON_LOOK);
   const browser = await startChrome();
+  const page = await browser.newPage();
   for (const icon of ICON_SIZES) {
-    await makeIcon(browser, server.url, icon);
+    const dataUrl = await page.evaluate(drawPictureAsPng, { picture: picture, size: icon.size });
+    const pngBytes = Buffer.from(dataUrl.split(",")[1], "base64");
+    fs.writeFileSync(path.join(ICONS_DIR, icon.name), pngBytes);
   }
   await browser.close();
-  await server.close();
   console.log("Icons in " + ICONS_DIR);
 }
 
