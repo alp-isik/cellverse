@@ -25,6 +25,7 @@ import { drawReflection } from "../sky/sky.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
 import { drawRainRings } from "../weather/rain.js";
+import { getWindStrength } from "../weather/wind.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SUMMER_COLORS = {
@@ -337,8 +338,12 @@ function drawPalmTree(colors, time, palm, name) {
     width: Math.ceil(120 * size),
     height: Math.ceil(100 * size),
   };
-  const drawCrown = () => drawPalmCrown(colors, momentTime, topX, topY, size);
-  const crownCanvas = getCachedCanvas(name + "-crown-" + moment, colors, drawCrown, area);
+  // A stronger wind makes the fronds flap wider (see wind.js). It is rounded to quarter steps, so only
+  // a few sets of moments are cached.
+  const windStrength = Math.round(getWindStrength() * 4) / 4;
+  const drawCrown = () => drawPalmCrown(colors, momentTime, topX, topY, size, windStrength);
+  const cacheName = name + "-crown-" + moment + "-wind-" + windStrength;
+  const crownCanvas = getCachedCanvas(cacheName, colors, drawCrown, area);
   ctx.drawImage(crownCanvas, area.x, area.y, area.width, area.height);
 }
 
@@ -431,11 +436,12 @@ function makeSandCoconutModel(name, picture, x, y) {
 }
 
 // The fronds at the top of the trunk, and the coconuts. size makes a smaller crown (see BIG_PALM).
-// Each frond sways at its own moment, so the crown moves like a real one in the wind.
+// Each frond sways at its own moment, so the crown moves like a real one in the wind. windStrength
+// is 1 in calm or light wind, and more in a strong wind, so the fronds flap wider.
 // The small palm is young, so it has no coconuts.
-function drawPalmCrown(colors, time, topX, topY, size) {
+function drawPalmCrown(colors, time, topX, topY, size, windStrength) {
   PALM_FRONDS.forEach((frond, frondIndex) => {
-    const sway = Math.sin(time * 1.5 + frondIndex * 0.8);
+    const sway = Math.sin(time * 1.5 + frondIndex * 0.8) * windStrength;
     const sizedFrond = { ...frond, length: frond.length * size, droop: frond.droop * size };
     drawFrond(sizedFrond, frondIndex, topX, topY, sway * size, colors);
   });
