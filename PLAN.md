@@ -11,7 +11,7 @@ Last session: 2026-11-24: the moon phase, lightning from the clouds, rain rings 
 - Next, in this order:
   1. The last weather item (phase 5): wind for the leafy trees.
   2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-  3. Then city versions of the scenes (phase 7), or the Add list in the edit bar (phase 4).
+  3. Then landmarks for famous cities (phase 8), or the Add list in the edit bar (phase 4).
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Roadmap: one connected world
@@ -120,7 +120,8 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 ### Phase 7: city versions of the scenes
 
-- [ ] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season: buildings and a skyline in place of the far forest, street lights at night. Smaller places keep the nature look.
+- [x] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season (2026-11-24, `drawing/skyline.js`): buildings along the far shore, in front of the far forest, with windows that glow at night. Summer keeps its open sea. Smaller places keep the nature look.
+- [ ] Street lights along the far shore of a big city at night.
 
 ### Phase 8: landmarks for famous places
 

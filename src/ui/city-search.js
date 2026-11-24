@@ -7,6 +7,10 @@ import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
 import { place } from "../background/sky/sun.js";
 import { refreshWeather } from "../background/weather/weather.js";
+import { setSkylineShown } from "../background/drawing/skyline.js";
+
+// A place with at least this many people counts as a big city, with a skyline (see skyline.js).
+const BIG_CITY_POPULATION = 100000;
 
 const widget = document.getElementById("weather-widget");
 const form = document.getElementById("city-search");
@@ -64,6 +68,8 @@ function showCity(city) {
   }
   place.isSearchedCity = true;
   setShownTimeZone(city.timezone);
+  // The geocoding answer has no population for some places. Then it counts as small.
+  setSkylineShown(city.population !== undefined && city.population >= BIG_CITY_POPULATION);
   setTestValue("city", city.name);
   homeButton.hidden = false;
   refreshWeather();
@@ -77,6 +83,7 @@ function showHome() {
   Object.assign(place, homePlace);
   homePlace = null;
   setShownTimeZone(null);
+  setSkylineShown(false);
   setTestValue("city", null);
   homeButton.hidden = true;
   closeSearch();

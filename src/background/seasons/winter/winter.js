@@ -30,6 +30,7 @@ import {
 import { CABIN, drawCabin, drawChimneySmoke, drawWindowLightOnSnow, getCabinRoofPeakY } from "./cabin.js";
 import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddleX } from "./cabin-path.js";
 import { makeDeerModel } from "../animals.js";
+import { drawSkyline } from "../../drawing/skyline.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const WINTER_COLORS = {
@@ -447,6 +448,7 @@ export function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
   drawFarPines(colors, fromX, toX);
+  drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the winter scene that does not move.
@@ -455,6 +457,8 @@ function drawWinterLand(colors) {
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
   drawFrozenLake(colors);
   drawModels(WINTER_MODELS, colors, "far");
+  // A big searched city has buildings in front of its far forest (see skyline.js).
+  drawSkyline(colors);
   drawFarPineShore(colors);
   drawSnowField(colors);
   drawSnowDrifts(colors);

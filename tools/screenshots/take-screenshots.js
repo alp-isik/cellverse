@@ -87,6 +87,10 @@ function getCases() {
   // Rain rings in the joins: on open water on both sides, and fading out toward the winter ice.
   cases.push({ name: "join-summer-autumn-rain", values: { tour: "paused", cam: 0.5, hour: 12, weather: "rain" } });
   cases.push({ name: "join-autumn-winter-rain", values: { tour: "paused", cam: 1.5, hour: 12, weather: "rain" } });
+  // The skyline of a big city: by day in autumn, at night in winter, and through the join next to summer.
+  cases.push({ name: "skyline-autumn-day", values: { season: "autumn", hour: 12, skyline: "" } });
+  cases.push({ name: "skyline-winter-night", values: { season: "winter", hour: 23, skyline: "" } });
+  cases.push({ name: "skyline-join-spring-summer", values: { tour: "paused", cam: 3.5, hour: 12, skyline: "" } });
   // The ducks on the autumn lake, when they swim in the middle of it.
   cases.push({ name: "ducks", values: { season: "autumn", hour: 12, seconds: 120 } });
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.

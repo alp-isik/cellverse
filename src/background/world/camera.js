@@ -159,12 +159,19 @@ function getSeasonWorldX(index) {
   return getSeasonIndex(index) * WORLD_SPACING;
 }
 
+// How dark it is, from 0 (day) to 1 (night), for lights in the cached land, like the windows of the
+// skyline (see skyline.js). It is rounded to tenths, so the cached land is not drawn again in every frame.
+function getNightShare(skyColors) {
+  return Math.round(skyColors.starBrightness * 10) / 10;
+}
+
 // Draws a season's scene on its layer. offsetX is where the scene is on the screen right now.
 // The sun and moon stay in the sky, so their reflection on the water moves with the scene.
 function drawSeasonPiece(index, offsetX, view) {
   const season = getSeasonAt(index);
   const scene = SCENES[season];
   const groundColors = tintColors(scene.colors, view.skyColors.tint, view.skyColors.tintAmount);
+  groundColors.nightShare = getNightShare(view.skyColors);
   const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   setWorldOffsetX(getSeasonWorldX(index));
   scene.draw(groundColors, view.time, { colors: view.skyColors, lightPosition: sceneLight });
@@ -178,6 +185,8 @@ function drawJoinPiece(index, offsetX, view) {
   const rightSeason = getSeasonAt(index + 1);
   const leftColors = tintColors(SCENES[leftSeason].colors, view.skyColors.tint, view.skyColors.tintAmount);
   const rightColors = tintColors(SCENES[rightSeason].colors, view.skyColors.tint, view.skyColors.tintAmount);
+  leftColors.nightShare = getNightShare(view.skyColors);
+  rightColors.nightShare = getNightShare(view.skyColors);
   // The right season's world x is one spacing after the left one's, also where the world goes around,
   // so the mountains of both sides line up.
   const leftWorldX = getSeasonWorldX(index);

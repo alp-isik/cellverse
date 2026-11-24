@@ -24,6 +24,7 @@ import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeMo
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawDucks } from "./animals.js";
+import { drawSkyline } from "../drawing/skyline.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const AUTUMN_COLORS = {
@@ -178,6 +179,7 @@ export function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors, fromX, toX, getHeightShare);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
   drawAutumnForest(colors, fromX, toX);
+  drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the autumn scene that does not move.
@@ -185,6 +187,8 @@ function drawAutumnLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
   drawModels(AUTUMN_MODELS, colors, "far");
+  // A big searched city has buildings in front of its far forest (see skyline.js).
+  drawSkyline(colors);
   drawShoreLine(colors.redLeaves[1]);
   drawAutumnHill(colors);
   drawModels(AUTUMN_MODELS, colors, "front");
