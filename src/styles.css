@@ -439,6 +439,12 @@ body {
     font-size: 0.75rem;
 }
 
+/* The i button stands at the right end of the last row, in the bottom right corner of the panel.
+   The auto margin takes the free space, so the weather buttons stay next to their label. */
+#demo-info {
+    margin-left: auto;
+}
+
 /* The data sources, small and grey under the last row, shown by the i button. */
 .demo-credits {
     margin: 0.4rem 0 0;
