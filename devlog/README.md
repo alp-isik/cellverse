@@ -648,6 +648,8 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 
 ## Next
 
+- Farm houses at the quality of the landmarks, with a style by place.
+- Clothes for each season: beachwear, autumn jackets, winter coats.
 - Real roads and bridges from OpenStreetMap, so the land in front and the land behind connect, and a tractor on the road.
 - Tell a fjord from an open coast, so an open coast shows the open sea.
 - Far mountains from a wider view, so Denver sees the Rockies.
