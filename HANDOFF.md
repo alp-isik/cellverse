@@ -14,12 +14,13 @@ Farm houses at the quality of the landmarks, with a style for each place (PLAN.m
 
 ## Done (2026-11-25)
 
-- The water of the place in every season: sea, lake, river or fields with farms (devlog entry 36). Women and girls among the walkers. "Made by Alp Işık" in the i panel.
+- The water of the place in every season: sea, lake, river or fields with farms (devlog entry 36), measured on OpenStreetMap from the exact spot. Women and girls among the walkers. "Made by Alp Işık" in the i panel.
 
 ## Open
 
 - After the houses, from the plan: trees that fit the place (palms only where palms grow), the tour shows other parts of the town, real roads and bridges from OpenStreetMap, a tractor.
-- To see the frozen lake: Ås, Hamar, Lillehammer, Östersund, Kuopio or Tampere. Tromsø and Oslo stand on the sea, so they get the snowy coast.
+- Check the OpenStreetMap water live when the public Overpass servers are not full: open the page, search Ås, Hamar and Berlin, and see the scene change from the grid's guess to the map's answer within a minute (PLAN.md, "Check the box question live").
+- To see the frozen lake: Hamar, Östersund, Kuopio or Tampere, towns right on a lake. Ås centre gets fields (Årungen is 2.75 km away). Tromsø and Oslo stand on the sea, so they get the snowy coast.
 
 ## Files
 

@@ -640,10 +640,13 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: a join matches where the water starts, too. A lake narrows into a river, and the water ends in a shore where the next scene has fields.
 - Added: the farm buildings are seen at an angle: a lit gable end with windows (or a hay door), and the long side with the door, the windows and the roof sloping back to the ridge.
 - Added: women and girls among the walkers: a woman with long hair in the couple with the dog, a girl with a ponytail and a skirt in the family, and an older woman with a grey bun and a bag next to the older man.
+- Added: the water near the exact place comes from OpenStreetMap: the real distance from the point to the coast, the nearest lake and the nearest river, asked once per place and saved. A small town shows a lake or a river only within 1 km, a big city within 2 km. Ås centre gets fields (Årungen is 2.75 km away), Hamar the frozen lake (Mjøsa, 0.11 km). The grid stays as the backup.
 - Added: `?land=river` for testing, and "Made by Alp Işık" with a GitHub link at the top of the i panel.
 - Changed: no ducks, fish, jetty or ferry where the place has no water. The water lilies grow only on a lake.
 - Changed: over fields, the line under the far forest takes the color of the far fields. It was a shore line for the lake.
 - Tried: fields of the same size in every row. They looked like long planks, and broke the size scale.
+- Learned: the land grid keeps the closest a lake comes anywhere in a cell of about 5 km, so the centre of Ås counted as "by a lake". Only the real map can tell a town from its neighbour lake.
+- Learned: the public Overpass servers can be full: an answer took 35 seconds, then they answered 502. The page gives up after 40 seconds, tries a mirror next, and waits longer after each failure.
 - Learned: a road 5 m wide 200 m away is a slim line from 9 m up, but a house there is 10 steps tall. Depth shrinks much faster than height.
 
 ## Next

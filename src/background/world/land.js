@@ -6,6 +6,7 @@
 // in the order of LAYERS. Row 0 of a layer is the north edge of the block.
 
 import { getTestValue } from "../../core/test-values.js";
+import { getOsmWaterAt } from "./osm-water.js";
 
 // The layers of a block file, from the top (see tools/land/build-land.py).
 const LAYERS = ["sea", "lake", "river", "relief", "height"];
@@ -101,23 +102,34 @@ export function getMountainShare(land) {
 
 // The kind of water a place stands by, as far as a scene can show it: "sea", "lake", "river" or
 // "none". The sea comes first, then a lake, then a big river. null while the facts are not known.
-// Ås has a lake 0 km away (Årungen), Berlin's cell none within 2 km, so it gets fields.
+// A lake or a river shows in a small town only when it is really close: within SMALL_PLACE_WATER_KM
+// of the place. A big city spreads further, so there it counts within BIG_CITY_WATER_KM (Alp,
+// 2026-11-25). The sea counts within SEA_KM everywhere, like the beach.
+// When a lake and a river are both near, the river wins if it is at most RIVER_TIE_KM further away:
+// in a city, parts of a river are often mapped as plain water, like the Spree in Berlin.
 const SEA_KM = 5;
-const LAKE_KM = 2;
-const RIVER_KM = 2;
+const SMALL_PLACE_WATER_KM = 1;
+const BIG_CITY_WATER_KM = 2;
+const RIVER_TIE_KM = 0.1;
 
-export function getWaterKind(land) {
+export function getWaterKind(land, isBigPlace) {
   if (land === null) {
     return null;
+  }
+  let waterKm = SMALL_PLACE_WATER_KM;
+  if (isBigPlace) {
+    waterKm = BIG_CITY_WATER_KM;
   }
   if (land.seaKm <= SEA_KM) {
     return "sea";
   }
-  if (land.lakeKm <= LAKE_KM) {
-    return "lake";
-  }
-  if (land.riverKm <= RIVER_KM) {
+  const hasLake = land.lakeKm <= waterKm;
+  const hasRiver = land.riverKm <= waterKm;
+  if (hasRiver && (!hasLake || land.riverKm <= land.lakeKm + RIVER_TIE_KM)) {
     return "river";
+  }
+  if (hasLake) {
+    return "lake";
   }
   return "none";
 }
@@ -191,12 +203,27 @@ function saveLand(key, values) {
 }
 
 // Returns the facts of the land at the place (see makeLandFacts), or null while they are not known.
-// The first call for a place starts reading its block, so the page asks again by itself.
+// The first call for a place starts reading its block, so the page asks again by itself. When
+// OpenStreetMap has answered for the exact place (see osm-water.js), its distances to the sea, a lake
+// and a big river replace the grid's, which hold for a whole cell of about 5 km.
 export function getLandAt(latitude, longitude) {
   const testLand = getTestValue("land");
   if (Object.hasOwn(TEST_LANDS, testLand)) {
     return makeLandFacts(TEST_LANDS[testLand]);
   }
+  const gridLand = getGridLandAt(latitude, longitude);
+  if (gridLand === null) {
+    return null;
+  }
+  const osmWater = getOsmWaterAt(latitude, longitude);
+  if (osmWater === null) {
+    return gridLand;
+  }
+  return { ...gridLand, ...osmWater };
+}
+
+// The facts of the grid cell of the place, or null while its block is not read.
+function getGridLandAt(latitude, longitude) {
   const key = getPlaceKey(latitude, longitude);
   if (landByPlace[key] !== undefined) {
     return landByPlace[key];

@@ -23,6 +23,7 @@ import { getSeason } from "./world/season.js";
 import { getLandAt, getMountainShare, getWaterKind } from "./world/land.js";
 import { setPlaceMountainShare } from "./drawing/landscape.js";
 import { setPlaceWaterKind } from "./drawing/water-kinds.js";
+import { isBigCity } from "./places/skyline.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
 import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
 import { drawLightningBolt } from "./weather/thunder.js";
@@ -113,7 +114,7 @@ function putWorldOnScreen(now, time, sky) {
 function showLandOfPlace() {
   const land = getLandAt(place.latitude, place.longitude);
   const mountainShare = getMountainShare(land);
-  const waterKind = getWaterKind(land);
+  const waterKind = getWaterKind(land, isBigCity(place.city));
   setPlaceMountainShare(mountainShare);
   setPlaceWaterKind(waterKind);
   setLandVariant("mountains " + mountainShare + " water " + waterKind);
