@@ -45,6 +45,44 @@ describe("pickSeasonOfEachMonth", () => {
   });
 });
 
+// ERA5 means of 2010-2019, and the mean snow days of each month (days with 0.2 cm of snow or more).
+const ERA5_CLIMATES = {
+  istanbul: {
+    temperatures: [7.1, 7.8, 9.4, 12.8, 17.9, 22.6, 25.1, 25.5, 22.3, 17.1, 13.8, 9.2],
+    snowDays: [5.3, 2.7, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 1.9],
+  },
+  vancouver: {
+    temperatures: [5.2, 5.1, 7.4, 9.9, 13.9, 16.2, 19.1, 19.5, 16.1, 11.5, 7.2, 4.6],
+    snowDays: [0.8, 1.9, 0.1, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.4],
+  },
+};
+
+describe("pickSeasonOfEachMonth with snow days", () => {
+  function getSnowSeasonLetters(climate) {
+    const letters = { summer: "S", autumn: "a", winter: "W", spring: "p" };
+    return pickSeasonOfEachMonth(climate.temperatures, climate.snowDays).map((season) => letters[season]).join("");
+  }
+
+  it("gives Istanbul a winter from December to February, where snow falls", () => {
+    expect(getSnowSeasonLetters(ERA5_CLIMATES.istanbul)).toBe("WWpppSSSSaaW");
+  });
+
+  it("gives Vancouver December to February: the snowy February and the cold months before it", () => {
+    expect(getSnowSeasonLetters(ERA5_CLIMATES.vancouver)).toBe("WWpppSSSaaaW");
+  });
+
+  it("gives a place with no snow no winter", () => {
+    const sydney = { temperatures: MONTH_TEMPERATURES.sydney, snowDays: new Array(12).fill(0) };
+    expect(getSnowSeasonLetters(sydney)).toBe("SSSaaaappppS");
+  });
+
+  it("keeps a month of spring and autumn between winter and summer, also where it snows long", () => {
+    // Tromsø: snow from September to June, but summer is June to August.
+    const tromso = { temperatures: MONTH_TEMPERATURES.tromso, snowDays: [15, 16, 21, 17, 7, 1.2, 0, 0, 1.1, 10, 16, 20] };
+    expect(getSnowSeasonLetters(tromso)).toBe("WWWWpSSSaWWW");
+  });
+});
+
 describe("getMiddleMonthOf", () => {
   it("finds the middle of a winter that runs over the new year", () => {
     // Tromsø's winter runs from November to March, so its middle is January (0).
@@ -73,6 +111,11 @@ describe("isWeatherPossibleWith", () => {
     expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "rain")).toBe(false);
     expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "storm")).toBe(false);
     expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "snow")).toBe(true);
+  });
+
+  it("gives snow where snow days happen, from the snow days when they are known", () => {
+    expect(isWeatherPossibleWith(ERA5_CLIMATES.vancouver.temperatures, "snow", ERA5_CLIMATES.vancouver.snowDays)).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "snow", new Array(12).fill(0))).toBe(false);
   });
 
   it("gives clear, cloudy, overcast and fog to every place", () => {
