@@ -1,4 +1,4 @@
-// Spring: mountains behind a lake, a flower meadow, trees that fit the place and butterflies. The trees
+// Spring: mountains behind a lake (or the sea, a river or fields, see water-kinds.js), a flower meadow, trees that fit the place and butterflies. The trees
 // are fresh green, cream-white bird cherry in the Nordic countries, or pink cherry in Japan.
 
 import {
@@ -16,7 +16,6 @@ import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
-  drawLake,
   drawMountains,
   drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
@@ -36,6 +35,18 @@ import {
 } from "../life/animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
 import { BENCH_COLORS, drawBench } from "../drawing/bench.js";
+import {
+  FARM_COLORS,
+  SEA_SHORE_COLORS,
+  drawFieldsOfPlace,
+  drawPlaceWater,
+  drawSeaShore,
+  getFishTopY,
+  getPlaceWaterColors,
+  hasWaterInFront,
+  hasWaterToTheHorizon,
+  getFarShoreColor,
+} from "../drawing/water-kinds.js";
 import { place } from "../sky/sun.js";
 import { pickPlaceStyle } from "../places/place-style.js";
 
@@ -47,6 +58,18 @@ const SPRING_COLORS = {
   mountainSnow: "#f2f5fb",
   lake: ["#6aa8dc", "#5a98d0", "#4e8ac4"],
   lakeShine: "#a8d2f2",
+  // By the sea (see water-kinds.js): a deeper, greener blue than the lake, and the rocky shore.
+  sea: ["#5a9ac4", "#4a88b6", "#3e7aa8"],
+  seaShine: "#a0cce6",
+  ...SEA_SHORE_COLORS,
+  // The fields of a place by a river or with no water near (see water-kinds.js), in May: ploughed
+  // soil, grass, young crops and yellow rapeseed. The even ones have furrows in farFieldStripes.
+  farFields: ["#9c7a56", "#64a846", "#86c256", "#e4d64e", "#a8d270", "#78b850"],
+  farFieldStripes: ["#7c5e40", "#64a846", "#68a242", "#e4d64e", "#8cb858", "#78b850"],
+  hedge: "#3c7632",
+  hedgeLight: "#6aac48",
+  farFieldHaze: "#a3b8e0",
+  ...FARM_COLORS,
   meadowLight: "#8fd65c",
   meadow: ["#62b44a", "#57a643", "#4c983c"],
   grass: "#4a8a3c",
@@ -197,7 +220,7 @@ function getSpringForestColors(colors) {
 
 // The far forest for a join. The scene itself draws it as models.
 function drawSpringForest(colors, fromX, toX) {
-  drawShoreForest(getSpringForestColors(colors), colors.farBush[0], fromX, toX);
+  drawShoreForest(getSpringForestColors(colors), getFarShoreColor(colors, colors.farBush[0]), fromX, toX);
 }
 
 // A tree in bloom, with a grass tuft at its foot. The models keep the name "cherry tree", so the saved
@@ -244,9 +267,11 @@ function makeSpringTuftModel(name, x, y) {
 
 // The lake and the meadow, without the details, for the strip between two seasons (see joins.js).
 // getGroundTopY gives the top edge of the meadow.
-export function drawSpringBase(colors, time, fromX, toX, getGroundTopY) {
-  drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
+// getWaterTopY gives where the water starts, for the rocks of a sea shore.
+export function drawSpringBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
+  drawWaterDownToBottom(getPlaceWaterColors(colors), MEADOW_TOP_Y + 6, fromX, toX);
   drawMeadow(colors, fromX, toX, getGroundTopY);
+  drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   // The grass and the flowers go on into the join, and fade out with this side of it.
   const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
   const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
@@ -280,22 +305,29 @@ function drawMeadowDetails(colors, blades = grassBlades, flowerPoints = flowers)
 function drawSpringLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
+  drawFieldsOfPlace(colors, getMeadowTopY);
   drawModels(SPRING_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
-  drawShoreLine(colors.farBush[0]);
+  drawShoreLine(getFarShoreColor(colors, colors.farBush[0]));
   drawMeadow(colors);
+  drawSeaShore(colors, 0, WIDTH, getMeadowTopY);
   drawMeadowDetails(colors);
   drawWalkPath(colors, false);
   drawModels(SPRING_MODELS, colors, "front");
 }
 
 export function drawSpring(colors, time, sky) {
-  // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
-  drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, MEADOW_TOP_Y - 4);
-  // The ferry of Sydney sails along the far shore, behind the land (see ferry.js).
-  drawSydneyFerry(time, sky);
+  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
+  drawPlaceWater(colors, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
+  if (hasWaterInFront()) {
+    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), MEADOW_TOP_Y - 4);
+  }
+  // The ferry of Sydney sails along the far shore, behind the land (see ferry.js). It needs open water
+  // up to the far shore.
+  if (hasWaterToTheHorizon()) {
+    drawSydneyFerry(time, sky);
+  }
   drawCached("spring", colors, () => drawSpringLand(colors));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");

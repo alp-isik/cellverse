@@ -1,4 +1,5 @@
-// Winter: snowy mountains behind a frozen lake, a pine forest, a log cottage and a Christmas tree.
+// Winter: snowy mountains behind a frozen lake (or the open sea, a frozen river or snowy fields, see
+// water-kinds.js), a pine forest, a log cottage and a Christmas tree.
 
 import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, drawCached, toFinePixel } from "../../drawing/canvas.js";
 import { mixColors, tintColors } from "../../drawing/colors.js";
@@ -32,6 +33,15 @@ import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddle
 import { drawSnowAnimal, makeDeerModel } from "../../life/animals.js";
 import { drawSkyline } from "../../places/skyline.js";
 import { drawWalkPath } from "../../drawing/walk-path.js";
+import {
+  FARM_COLORS,
+  SEA_SHORE_COLORS,
+  drawFieldsOfPlace,
+  drawSea,
+  drawSeaShore,
+  getShownWaterKind,
+  getWaterBandTopY,
+} from "../../drawing/water-kinds.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const WINTER_COLORS = {
@@ -43,6 +53,23 @@ export const WINTER_COLORS = {
   ice: ["#cfe3f2", "#bfd8ee", "#afcde8"],
   iceShine: "#f2f8fd",
   iceCrack: "#8fb0cf",
+  // By the sea the water stays open (see water-kinds.js): dark, cold blue, and snow on the rocks.
+  sea: ["#4e6e8c", "#426280", "#385674"],
+  seaShine: "#a8c0d8",
+  ...SEA_SHORE_COLORS,
+  seaRockSnow: "#f4f8fc",
+  // The fields under snow, by a river or with no water near (see water-kinds.js). The even ones have
+  // furrows in farFieldStripes, where the snow lies thin on the ridges.
+  farFields: ["#eef4fa", "#e4edf7", "#f4f8fc", "#e8f0f8"],
+  farFieldStripes: ["#d4e0ee", "#e4edf7", "#dce6f2", "#e8f0f8"],
+  // The trees in the hedges are dark spruces.
+  hedge: "#2a443c",
+  hedgeLight: "#4e6e5e",
+  farFieldHaze: "#a9bde0",
+  // Snow on the farm roofs, and a ploughed road with packed grey snow.
+  ...FARM_COLORS,
+  farmRoofSnow: "#f4f8fc",
+  farRoad: "#c4ccd6",
   // Snow on the ground, from the lit top edge to the shade further down.
   snow: ["#f7f9fc", "#f1f5fa", "#e8eff7", "#dfe8f3"],
   snowShadow: "#c9d6e6",
@@ -172,11 +199,13 @@ export const WINTER_MODELS = [
 const SNOW_FIELD_TOP_Y = 140;
 
 const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 3, 401);
+const seaShines = makeRandomPoints(20, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 4, 402);
 
-// The frozen lake: pale blue ice with white shine lines and a few thin cracks.
-// Ice does not move, so nothing here changes with time.
-function drawFrozenLake(colors) {
-  drawBands(colors.ice, HORIZON_Y, SNOW_FIELD_TOP_Y + 6);
+// The frozen lake or river: pale blue ice with white shine lines and a few thin cracks. topY is where
+// the water starts: the horizon, or the top of the river (see water-kinds.js). The fields cover the
+// ice above the river's far bank. Ice does not move, so nothing here changes with time.
+function drawFrozenLake(colors, topY) {
+  drawBands(colors.ice, topY, SNOW_FIELD_TOP_Y + 6);
 
   ctx.fillStyle = colors.iceShine;
   iceShines.forEach((shine) => {
@@ -184,10 +213,13 @@ function drawFrozenLake(colors) {
   });
 
   // Each crack zigzags to the right. pseudoRandom keeps its shape the same in every frame.
+  // The cracks lie in the far part of the ice, or across the narrow river.
   ctx.fillStyle = colors.iceCrack;
+  const crackStart = Math.min(8, toFinePixel((SNOW_FIELD_TOP_Y - topY) / 3));
+  const crackRange = Math.min(14, SNOW_FIELD_TOP_Y - topY - 9);
   for (let crack = 0; crack < 6; crack++) {
     let x = Math.floor(pseudoRandom(crack, 1) * WIDTH);
-    let y = HORIZON_Y + 8 + Math.floor(pseudoRandom(crack, 2) * 14);
+    let y = topY + crackStart + Math.floor(pseudoRandom(crack, 2) * crackRange);
     for (let k = 0; k < 16; k++) {
       ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
       x += FINE_PIXEL;
@@ -443,9 +475,11 @@ function drawChristmasLights(time) {
 
 // The frozen lake and the snow field, without the details, for the strip between two seasons
 // (see joins.js). getGroundTopY gives the top edge of the snow field.
-export function drawWinterBase(colors, time, fromX, toX, getGroundTopY) {
-  drawWaterDownToBottom(colors.ice, SNOW_FIELD_TOP_Y + 6, fromX, toX);
+// getWaterTopY gives where the water starts, for the rocks of a sea shore.
+export function drawWinterBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
+  drawWaterDownToBottom(getWinterWaterColors(colors), SNOW_FIELD_TOP_Y + 6, fromX, toX);
   drawSnowField(colors, fromX, toX, getGroundTopY);
+  drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   drawSnowDrifts(colors, fromX, toX);
   drawWalkPath(colors, false, fromX, toX);
 }
@@ -459,22 +493,39 @@ export function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
+// The sea stays open in a snowy winter. A lake or a river freezes.
+function getWinterWaterColors(colors) {
+  if (getShownWaterKind() === "sea") {
+    return colors.sea;
+  }
+  return colors.ice;
+}
+
 // Everything in the winter scene that does not move.
 function drawWinterLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
-  drawFrozenLake(colors);
+  const kind = getShownWaterKind();
+  if (kind === "lake" || kind === "river") {
+    drawFrozenLake(colors, getWaterBandTopY());
+  }
+  drawFieldsOfPlace(colors, getSnowFieldTopY);
   drawModels(WINTER_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawFarPineShore(colors);
   drawSnowField(colors);
+  drawSeaShore(colors, 0, WIDTH, getSnowFieldTopY);
   drawSnowDrifts(colors);
   drawWalkPath(colors, false);
   drawModels(WINTER_MODELS, colors, "front");
 }
 
 export function drawWinter(colors, time, sky) {
+  // By the sea the water is open, so it moves and is drawn in every frame. The land covers its edges.
+  if (getShownWaterKind() === "sea") {
+    drawSea(colors, seaShines, time, sky, SNOW_FIELD_TOP_Y + 6);
+  }
   drawCached("winter", colors, () => drawWinterLand(colors));
   // The hare or the fox runs in front of the cabin, behind the big pines (see animals.js).
   drawSnowAnimal(time, sky);

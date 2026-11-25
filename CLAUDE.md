@@ -4,7 +4,8 @@ A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real s
 
 **Goal:** a world as true to life as pixel art allows. It is Alp's portfolio piece, and Alp comes back to it from time to time with updates and new ideas. So keep it easy to pick up again: clear code, one rule for each job, and a plan that says what comes next.
 
-- What the app does: `README.md`. What is done and what comes next: `PLAN.md`, a checklist. The progress log: `devlog/README.md`.
+- What the app does: `README.md`. What is done and what comes next: `PLAN.md`, a checklist. The progress log: `devlog/README.md`. The task at hand: `HANDOFF.md`.
+- **Plan and handoff:** `PLAN.md` holds everything. `HANDOFF.md` holds only the task at hand and the next steps for it. At the end of each session, write `HANDOFF.md` for the next one (the `write-handoff` skill), also when its goal is done: then it gets the next goal, so it is never deleted.
 - How each part of the code works: `docs/code-notes.md`. Read only the part you work on.
 - Which places get which landmark, and the easter eggs: `docs/places.md`, a checklist. Tick a place when its landmark is done.
 
@@ -37,7 +38,7 @@ Keep these true in every change, and check them in the screenshots.
 
 - `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), place lookups (`geocoding.js`).
 - `src/ui/`: the clock, demo panel, edit mode, city search, place name, pixel font, icons.
-- `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` has its own folder, `bay.js`, `harbour.js` and `rainforest.js` are more summer scenes, `mild-winter.js` is the winter park for a mild place, `summer-lake.js` is summer away from the sea), `life/` (people and animals), `world/` (season table, climate, land facts, joins, camera, boat, ferry), `places/` (how each place looks: `pickPlaceStyle`, the skyline, the building styles and pictures, and the landmarks), `weather/`.
+- `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` has its own folder, `bay.js`, `harbour.js` and `rainforest.js` are more summer scenes, `mild-winter.js` is the winter park for a mild place, `summer-lake.js` is summer away from the sea; the water of the place, sea, lake, river or fields, is in `drawing/water-kinds.js`), `life/` (people and animals), `world/` (season table, climate, land facts, joins, camera, boat, ferry), `places/` (how each place looks: `pickPlaceStyle`, the skyline, the building styles and pictures, and the landmarks), `weather/`.
 - `tests/`: Vitest unit tests. `tools/`: screenshots, speed, GIF, icons, land facts (`public/land/` is made by `tools/land/build-land.py`), landmarks (`places/landmarks.js` is made by `tools/landmarks/write-landmarks.py`: change the pictures there).
 
 Rules that break things when you forget them:
@@ -62,7 +63,7 @@ Check as much as the change needs, not more:
 - **A big look change, or one that could slow the drawing:** all screenshots and `npm run speed`.
 
 - `npm start` opens the clock. The panel under the clock is for every visitor (Edit only with `?edit`). Keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T tour, E edit mode, H hides the panel.
-- Test values in the address: `?season=`, `?hour=`, `?panel=off` (no panel), `?tour=`, `?edit`, `?weather=`, `?temperature=`, `?climate=` (`mild`: no winter, `tropical`: summer all year, `wet`: a short mild winter, like Istanbul), `?land=` (`flat`, `hills` or `steep`: the mountains of the place), `?scene=` (a scene of the shown season, like `bay`), `?city=`, `?icons`, `?favicon` (big test pages, `ui/test-sheets.js`). In the screenshot tool also `?seconds=` (animation clock), `?date=` (the default is 2026-11-21), `?skyline` (a big city) and `?place=` (any place, also a small one).
+- Test values in the address: `?season=`, `?hour=`, `?panel=off` (no panel), `?tour=`, `?edit`, `?weather=`, `?temperature=`, `?climate=` (`mild`: no winter, `tropical`: summer all year, `wet`: a short mild winter, like Istanbul), `?land=` (`flat`, `hills`, `steep` or `river`: the mountains and the water of the place), `?scene=` (a scene of the shown season, like `bay`), `?city=`, `?icons`, `?favicon` (big test pages, `ui/test-sheets.js`). In the screenshot tool also `?seconds=` (animation clock), `?date=` (the default is 2026-11-21), `?skyline` (a big city) and `?place=` (any place, also a small one).
 - Screenshots (Playwright, `npm install` once). Same code gives the same bytes. See `tools/screenshots/README.md`:
   ```
   node tools/screenshots/take-screenshots.js before

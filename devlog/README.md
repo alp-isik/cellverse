@@ -39,6 +39,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 33  | 2026-11-25 | [Seasons that fit the place](#33-seasons-that-fit-the-place) |
 | 34  | 2026-11-25 | [A mild winter](#34-a-mild-winter) |
 | 35  | 2026-11-25 | [Scenes by place, and the land](#35-scenes-by-place-and-the-land) |
+| 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](#36-the-water-of-the-place-sea-lake-river-or-fields) |
 
 ## 1. First clock
 
@@ -625,9 +626,30 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Tried: NASA MODIS land cover for deserts and grassland. It needs a login, so Alp chose to keep the app independent: the land type will come from the climate instead.
 - Learned: a coastal city can read as inland when the middle of its cell is on land. The build takes the nearest the sea comes anywhere in the cell, so Oslo is 2 km from the sea, and Ås 8 km.
 
+## 36. The water of the place: sea, lake, river or fields
+
+![Spring by the sea and by a river, summer and winter with no water near](images/36-land-versions.png)
+
+![Joins: a bay ends at the fields, a river freezes, the sea meets the beach, a river at night](images/36-joins.png)
+
+- Added: one rule picks the water of the place from the land facts: the sea within 5 km, else a lake within 2 km, else a big river within 2 km, else none. Every lake scene follows it: spring, the summer lake, autumn, the frozen lake and the park.
+- Added: by the sea, the scenes look across a bay to the far shore, so the mountains and the skyline stay. Sea colors, white caps, and rocks with seaweed along the shore. In a snowy winter the sea stays open, with snow on the rocks.
+- Added: by a river, fields from the horizon down to the far bank, then the river, with light lines that float to the right. In a snowy winter it freezes.
+- Added: with no water near, fields from the horizon down to the hill in front: hedges with trees, a gravel road, farms with a house and a red barn, and straw bales in summer and autumn. The farm windows glow at night. Snowy fields in winter.
+- Added: the fields follow the size scale. The ground at the shore is about 60 m away, so the near field is one big field, and the rows get thinner toward the horizon.
+- Added: a join matches where the water starts, too. A lake narrows into a river, and the water ends in a shore where the next scene has fields.
+- Added: the farm buildings are seen at an angle: a lit gable end with windows (or a hay door), and the long side with the door, the windows and the roof sloping back to the ridge.
+- Added: women and girls among the walkers: a woman with long hair in the couple with the dog, a girl with a ponytail and a skirt in the family, and an older woman with a grey bun and a bag next to the older man.
+- Added: `?land=river` for testing, and "Made by Alp Işık" with a GitHub link at the top of the i panel.
+- Changed: no ducks, fish, jetty or ferry where the place has no water. The water lilies grow only on a lake.
+- Changed: over fields, the line under the far forest takes the color of the far fields. It was a shore line for the lake.
+- Tried: fields of the same size in every row. They looked like long planks, and broke the size scale.
+- Learned: a road 5 m wide 200 m away is a slim line from 9 m up, but a house there is 10 steps tall. Depth shrinks much faster than height.
+
 ## Next
 
-- Scene versions by the land for spring, autumn and winter, so a place with no lake shows none (fields, a forest or a river).
+- Real roads and bridges from OpenStreetMap, so the land in front and the land behind connect, and a tractor on the road.
+- Tell a fjord from an open coast, so an open coast shows the open sea.
 - Far mountains from a wider view, so Denver sees the Rockies.
 - A few houses for every known place.
 - Put the clock online on GitHub Pages.

@@ -84,6 +84,8 @@ function getCases() {
   cases.push({ name: "demo-keys-autumn", values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" } });
   cases.push({ name: "demo-keys-pause-tour", values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" } });
   cases.push({ name: "demo-hidden", values: { hour: 12, panel: "on", keys: "h" } });
+  // The i button opens who made the clock and the data sources.
+  cases.push({ name: "demo-credits", values: { hour: 12, panel: "on", click: "demo-info" } });
   // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,
   // and Reset after both. The Reset shot must have the same pixels as "edit-autumn".
   const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "162,166,122,156" };
@@ -165,6 +167,23 @@ function getCases() {
   cases.push({ name: "land-hills-summer-night", values: { land: "hills", season: "summer", hour: 23 } });
   cases.push({ name: "land-hills-summer-rain", values: { land: "hills", season: "summer", hour: 12, weather: "rain" } });
   cases.push({ name: "land-hills-join-spring-summer", values: { land: "hills", tour: "paused", cam: 3.5, hour: 12 } });
+  // The water of the place picks the version of each lake scene (see water-kinds.js): by the sea
+  // (steep, like Bergen), by a river (river, like Cologne) or with no water near (flat, like Berlin).
+  // Each season, the mild winter park, and the joins. In the tropics the bay comes after the fields.
+  for (const land of ["steep", "river", "flat"]) {
+    for (const season of ["spring", "autumn"]) {
+      cases.push({ name: `water-${land}-${season}`, values: { land: land, season: season, hour: 12 } });
+    }
+    cases.push({ name: `water-${land}-park`, values: { land: land, climate: "wet", season: "winter", hour: 12 } });
+    for (const [join, position] of Object.entries(JOIN_POSITIONS)) {
+      cases.push({ name: `water-${land}-join-${join}`, values: { land: land, tour: "paused", cam: position, hour: 12 } });
+    }
+  }
+  cases.push({ name: "water-river-summer-night", values: { land: "river", season: "summer", hour: 23 } });
+  cases.push({ name: "water-river-autumn-rain", values: { land: "river", season: "autumn", hour: 12, weather: "rain" } });
+  cases.push({ name: "water-steep-winter-night", values: { land: "steep", season: "winter", hour: 23 } });
+  cases.push({ name: "water-flat-tropical-join-fields-bay", values: { land: "flat", climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
+  cases.push({ name: "water-river-tropical-join-rainforest-river", values: { land: "river", climate: "tropical", tour: "paused", cam: 3.5, hour: 12 } });
   // The spring trees by place (see spring.js): bird cherry in Oslo (the spring-* cases), cherry in
   // Japan, and green trees in London and in a small place with no style of its own.
   cases.push({ name: "spring-trees-tokyo", values: { season: "spring", hour: 12, skyline: "JP/Tokyo" } });

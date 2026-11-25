@@ -21,10 +21,13 @@ import { metersToSteps } from "../drawing/sizes.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/animals.js";
+import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const RAINFOREST_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
+  // The fields for a join next to a scene with fields (see water-kinds.js).
+  ...SUMMER_FIELD_COLORS,
   // Jungle hills: deep green near, pale and blue in the mist far away.
   farMountain: "#7fa294",
   mountain: "#3f7a52",

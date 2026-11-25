@@ -21,10 +21,13 @@ import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { drawGulls } from "../life/animals.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
+import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const HARBOUR_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
+  // The fields for a join next to a scene with fields (see water-kinds.js).
+  ...SUMMER_FIELD_COLORS,
   // The hills across the harbour, a bit hazy over the city.
   farMountain: "#9db3ae",
   mountain: "#6c8f7e",

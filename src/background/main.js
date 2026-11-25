@@ -4,7 +4,7 @@
 // The panel under the clock clicks through them (see ui/demo.js).
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
-import { ctx, drawOnLayer } from "./drawing/canvas.js";
+import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
 import { askForRealLocation, getSkyLightPosition, getSunDate, getSunTimes, isSunUp, place } from "./sky/sun.js";
 import {
   drawBirds,
@@ -20,8 +20,9 @@ import {
 import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
 import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getSeason } from "./world/season.js";
-import { getLandAt, getMountainShare } from "./world/land.js";
+import { getLandAt, getMountainShare, getWaterKind } from "./world/land.js";
 import { setPlaceMountainShare } from "./drawing/landscape.js";
+import { setPlaceWaterKind } from "./drawing/water-kinds.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
 import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
 import { drawLightningBolt } from "./weather/thunder.js";
@@ -105,11 +106,17 @@ function putWorldOnScreen(now, time, sky) {
   }
 }
 
-// Fits the land to the shown place: low hills on flat land, the full mountains where it is steep.
-// The land facts come in a moment after the place changes (see land.js), so this runs every frame.
+// Fits the land to the shown place: low hills on flat land, the full mountains where it is steep, and
+// the water it really has (see water-kinds.js). The land facts come in a moment after the place
+// changes (see land.js), so this runs every frame. The land variant is part of the cache key, so the
+// cached land is drawn again when the land changes.
 function showLandOfPlace() {
   const land = getLandAt(place.latitude, place.longitude);
-  setPlaceMountainShare(getMountainShare(land));
+  const mountainShare = getMountainShare(land);
+  const waterKind = getWaterKind(land);
+  setPlaceMountainShare(mountainShare);
+  setPlaceWaterKind(waterKind);
+  setLandVariant("mountains " + mountainShare + " water " + waterKind);
 }
 
 // Draws the sky and the scenes on their layers again, and puts them on the screen.

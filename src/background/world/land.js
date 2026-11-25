@@ -25,12 +25,14 @@ const SAVED_LAND_KEY_START = "pixel-window land ";
 // After a failed request, the block is asked again after this many seconds.
 const RETRY_SECONDS = 60;
 
-// For testing: ?land=flat (like Berlin), ?land=hills (like Ås) or ?land=steep (like Bergen), as the
-// bytes of their cells (see makeLandFacts). The screenshot tool has no network, so it uses these.
+// For testing: ?land=flat (like Berlin, no water near), ?land=hills (like Ås, by a lake), ?land=steep
+// (like Bergen, by the sea) or ?land=river (like Cologne, by the Rhine), as the bytes of their cells
+// (see makeLandFacts). The screenshot tool has no network, so it uses these.
 const TEST_LANDS = {
   flat: [255, 45, 255, 3, 2],
   hills: [32, 0, 85, 16, 5],
   steep: [7, 18, 255, 61, 6],
+  river: [255, 40, 2, 8, 3],
 };
 
 // The cells of each block, by its name: the layers as arrays of bytes, "sea" for a block with no file
@@ -95,6 +97,29 @@ export function getMountainShare(land) {
   const share = FLAT_MOUNTAIN_SHARE + (1 - FLAT_MOUNTAIN_SHARE) * Math.min(Math.max(steepness, 0), 1);
   // Rounded to hundredths, so the cache key stays short (see canvas.js).
   return Math.round(share * 100) / 100;
+}
+
+// The kind of water a place stands by, as far as a scene can show it: "sea", "lake", "river" or
+// "none". The sea comes first, then a lake, then a big river. null while the facts are not known.
+// Ås has a lake 0 km away (Årungen), Berlin's cell none within 2 km, so it gets fields.
+const SEA_KM = 5;
+const LAKE_KM = 2;
+const RIVER_KM = 2;
+
+export function getWaterKind(land) {
+  if (land === null) {
+    return null;
+  }
+  if (land.seaKm <= SEA_KM) {
+    return "sea";
+  }
+  if (land.lakeKm <= LAKE_KM) {
+    return "lake";
+  }
+  if (land.riverKm <= RIVER_KM) {
+    return "river";
+  }
+  return "none";
 }
 
 // The facts of open sea, for a place in a block with no file.
