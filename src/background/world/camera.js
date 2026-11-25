@@ -19,9 +19,9 @@ import {
 } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { easeInOut } from "../drawing/math.js";
-import { SCENES } from "./season.js";
+import { SCENES, getPlaceSeasonRing } from "./season.js";
 import { drawJoin } from "./joins.js";
-import { JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
+import { JOIN_WIDTH, WORLD_SPACING, getSeasonRing, setSeasonRing } from "./layout.js";
 import { isStrongWind } from "../weather/wind.js";
 import { addSettledSnow } from "../weather/snow.js";
 import { getWeatherLook } from "../weather/weather.js";
@@ -32,9 +32,9 @@ const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
 const TOUR_SECONDS_PER_SEASON = { slow: 20, fast: 5 };
 
-// position counts seasons from the start of SEASON_ORDER: 0 shows summer, 1 shows autumn, and 0.5 is
-// half way, in the join between them. During a slide it can go below 0 or past 3, because the world
-// goes around: -1 and 3 both show spring.
+// position counts seasons from the start of the season ring (see layout.js): with all 4 seasons, 0 shows
+// summer, 1 shows autumn, and 0.5 is half way, in the join between them. During a slide it can go
+// below 0 or past 3, because the world goes around: -1 and 3 both show spring.
 export const camera = {
   position: null,
   targetIndex: 0,
@@ -46,6 +46,8 @@ export const camera = {
   tourStartPosition: 0,
   tourStartTime: 0,
   tourSecondsPerSeason: 0,
+  // False until the first frame has set the season ring.
+  hasRing: false,
 };
 
 export const skyLayer = makeLayer();
@@ -80,20 +82,21 @@ export function isCameraMoving() {
   return false;
 }
 
-// The place in SEASON_ORDER for any index. The world goes around, so -1 and 3 are both spring (3).
+// The place in the season ring for any index. The world goes around, so with 4 seasons -1 and 3 are
+// both spring (3).
 function getSeasonIndex(index) {
-  const length = SEASON_ORDER.length;
+  const length = getSeasonRing().length;
   return ((index % length) + length) % length;
 }
 
 export function getSeasonAt(index) {
-  return SEASON_ORDER[getSeasonIndex(index)];
+  return getSeasonRing()[getSeasonIndex(index)];
 }
 
 // The position closest to fromPosition that shows the season, so the camera takes the short way.
 // When both ways are as long, it goes right.
 function getClosestPosition(fromPosition, seasonIndex) {
-  const length = SEASON_ORDER.length;
+  const length = getSeasonRing().length;
   let position = seasonIndex;
   while (position <= fromPosition - length / 2) {
     position += length;
@@ -114,7 +117,27 @@ function startSlide(seasonIndex, time) {
 
 // Moves the camera for this frame and returns its position. season is the season the clock shows.
 export function updateCamera(season, time) {
-  const seasonIndex = SEASON_ORDER.indexOf(season);
+  // A new place can have other seasons. Then a position means another season, so the camera starts
+  // again on the shown season, and a tour starts again from there. On the first frame the camera has
+  // not moved yet, so its position stays (the screenshot tool sets it before).
+  const ring = getPlaceSeasonRing(season);
+  if (ring.join(" ") !== getSeasonRing().join(" ")) {
+    setSeasonRing(ring);
+    if (camera.hasRing) {
+      camera.position = null;
+      camera.isTouring = false;
+      camera.slideSeconds = 0;
+    }
+  }
+  camera.hasRing = true;
+  // A world of one season, like summer all year in the tropics, has no join yet, so the camera stays on
+  // it, also in a tour. Later it gets 2 scenes of that season (see the plan, phase 7).
+  if (ring.length === 1) {
+    camera.position = 0;
+    camera.slideSeconds = 0;
+    return camera.position;
+  }
+  const seasonIndex = ring.indexOf(season);
   if (camera.position === null) {
     camera.position = seasonIndex;
     camera.targetIndex = seasonIndex;
@@ -136,7 +159,7 @@ export function updateCamera(season, time) {
       camera.tourSecondsPerSeason = secondsPerSeason;
     }
     const glide = (time - camera.tourStartTime) / secondsPerSeason;
-    camera.position = (camera.tourStartPosition + glide) % SEASON_ORDER.length;
+    camera.position = (camera.tourStartPosition + glide) % ring.length;
     return camera.position;
   }
 

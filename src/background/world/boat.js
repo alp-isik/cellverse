@@ -2,13 +2,12 @@
 // in the join between spring and summer (CAPE_PIER in joins.js), and waits at each end. Far away, it
 // looks small, like a ship on the horizon. It crosses summer and the join, so each piece (a season or
 // a join) draws it with drawBoatOnPiece, after its water and before its land.
-// It uses WORLD_SPACING and SEASON_ORDER from camera.js, so it loads after camera.js.
 
 import { FINE_PIXEL, HORIZON_Y, SCENE_MARGIN, WIDTH, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { LIGHTHOUSE_DOCK } from "../seasons/summer.js";
-import { CAPE_PIER, JOIN_WIDTH, SEASON_ORDER, WORLD_SPACING } from "./layout.js";
+import { CAPE_PIER, JOIN_WIDTH, WORLD_SPACING, getSeasonRing } from "./layout.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 
 // The boat glows nowhere, so the sky's tint darkens its colors at night, like the scenes.
@@ -81,7 +80,7 @@ function getBoatPlace(time) {
 // the short way around. sky gives the tint for the boat's colors.
 export function drawBoatOnPiece(pieceWorldX, time, sky) {
   const place = getBoatPlace(time);
-  const worldLength = SEASON_ORDER.length * WORLD_SPACING;
+  const worldLength = getSeasonRing().length * WORLD_SPACING;
   let x = (place.x - pieceWorldX) % worldLength;
   if (x < -worldLength / 2) {
     x += worldLength;

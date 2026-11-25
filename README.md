@@ -21,6 +21,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - Little people walk on a path across the front of each season: a family, a couple with a dog, an older man and a child. They wear coats in winter, carry umbrellas in the rain, and their breath shows when it is cold. Puddles form on the paths in the rain, and low lights along the park paths glow at night. Fewer walk at night, and in a storm everyone, people and animals, stays home
 - Every part has a size that fits the others, on one scale: a person fits the bench, a duck fits the lake
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
+- Seasons that fit the place's climate: the page asks the free Open-Meteo climate API once for the mean temperature of each month, and picks the seasons from it. Oslo gets all four, Tromsø a long winter, Istanbul and Los Angeles no snowy winter, and Singapore summer all year. The world, the tour and the season buttons show only the seasons the place has
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
 - The icon in the browser tab is a tiny pixel picture of the clock: it shows the time, the season and day or night, and changes with them
@@ -49,7 +50,7 @@ To run the tests, run `npm test` (Vitest, in jsdom). GitHub runs them and the bu
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
-The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather, and to the free BigDataCloud API for the name of the place. It is not sent anywhere else. If you say no, the clock uses Oslo.
+The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Rounded to about 10 km, it goes to the Open-Meteo climate API one time, for the seasons. It also goes to the free BigDataCloud API for the name of the place. It is not sent anywhere else. If you say no, the clock uses Oslo.
 
 ### Phones and tablets
 
@@ -59,7 +60,7 @@ The scene is wide. On a screen held upright, it shows the middle (the clock, the
 
 A panel under the clock lets anyone try the seasons, the times of day, the tour and the weather. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Demo** in the corner brings it back.
 
-- **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month (April, July, October or January), so the sun times match.
+- **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month at the place, so the sun times match. Only the seasons the place really has get a button.
 - **Now**: one button between the seasons and the times of day. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds).

@@ -4,6 +4,8 @@
 import { toShownTime } from "../../core/time.js";
 import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
+import { getPlaceSeasons } from "./climate.js";
+import { SEASON_ORDER } from "./layout.js";
 import {
   SPRING_COLORS,
   SPRING_MODELS,
@@ -76,6 +78,8 @@ const OPPOSITE_SEASON = {
   winter: "summer",
 };
 
+// The season the page shows: the test season, or the real season of the month at the place, from its
+// climate (see climate.js). Until the climate is known, it follows the calendar.
 export function getSeason(now) {
   const testSeason = getTestSeason();
   if (testSeason !== null) {
@@ -84,6 +88,35 @@ export function getSeason(now) {
 
   // getMonth() counts from 0: 0 is January, 11 is December. The month is the one in the shown time zone.
   const month = toShownTime(now).getMonth();
+  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  if (placeSeasons !== null) {
+    return placeSeasons[month];
+  }
+  return getCalendarSeason(month);
+}
+
+// The seasons of the world for the shown place, in the order of SEASON_ORDER: only the ones it really
+// has (see climate.js). The shown season is always in it, also a test season from ?season=.
+// Until the climate is known, the world has all 4.
+export function getPlaceSeasonRing(shownSeason) {
+  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  if (placeSeasons === null) {
+    return SEASON_ORDER;
+  }
+  return SEASON_ORDER.filter((season) => placeSeasons.includes(season) || season === shownSeason);
+}
+
+// True when the shown place has the season, or while its climate is not known.
+export function placeHasSeason(season) {
+  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  if (placeSeasons === null || placeSeasons.includes(season)) {
+    return true;
+  }
+  return false;
+}
+
+// The season of a month by the calendar: winter is December to February in the north.
+function getCalendarSeason(month) {
   let season;
   if (month === 11 || month <= 1) {
     season = "winter";

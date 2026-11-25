@@ -96,7 +96,9 @@ const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, he
 // area is the part of the scene the canvas holds, in grid steps: { x, y, width, height }.
 // A small area, like one tier of a tree, keeps the hidden canvas small.
 export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
-  const colorsKey = sceneVariant + JSON.stringify(colors);
+  // A season stands at another place in the world when the place has fewer seasons (see layout.js),
+  // and its mountains follow worldOffsetX, so it is part of the key too.
+  const colorsKey = sceneVariant + " " + worldOffsetX + " " + JSON.stringify(colors);
   let cached = drawingCache.get(name);
   if (cached === undefined) {
     const hiddenCanvas = document.createElement("canvas");

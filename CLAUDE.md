@@ -62,7 +62,7 @@ Check as much as the change needs, not more:
 - **A big look change, or one that could slow the drawing:** all screenshots and `npm run speed`.
 
 - `npm start` opens the clock. The panel under the clock is for every visitor (Edit only with `?edit`). Keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T tour, E edit mode, H hides the panel.
-- Test values in the address: `?season=`, `?hour=`, `?panel=off` (no panel), `?tour=`, `?edit`, `?weather=`, `?temperature=`, `?city=`, `?icons`, `?favicon` (big test pages, `ui/test-sheets.js`). In the screenshot tool also `?seconds=` (animation clock), `?date=` (the default is 2026-11-21), `?skyline` (a big city) and `?place=` (any place, also a small one).
+- Test values in the address: `?season=`, `?hour=`, `?panel=off` (no panel), `?tour=`, `?edit`, `?weather=`, `?temperature=`, `?climate=` (`mild`: no winter, `tropical`: summer all year), `?city=`, `?icons`, `?favicon` (big test pages, `ui/test-sheets.js`). In the screenshot tool also `?seconds=` (animation clock), `?date=` (the default is 2026-11-21), `?skyline` (a big city) and `?place=` (any place, also a small one).
 - Screenshots (Playwright, `npm install` once). Same code gives the same bytes. See `tools/screenshots/README.md`:
   ```
   node tools/screenshots/take-screenshots.js before

@@ -16,7 +16,7 @@ import {
   setPageTime,
 } from "../core/time.js";
 import {
-  MIDDLE_MONTH_OF_SEASON,
+  getMiddleMonthOfSeason,
   getSunDate,
   getSunTimes,
   getTestSeason,
@@ -24,7 +24,8 @@ import {
   place,
 } from "../background/sky/sun.js";
 import { getSkyColors } from "../background/sky/sky.js";
-import { getSeason } from "../background/world/season.js";
+import { getSeason, placeHasSeason } from "../background/world/season.js";
+import { getSeasonRing } from "../background/world/layout.js";
 import { getTourSpeed, isTourMode } from "../background/world/camera.js";
 import { getTestWeatherKind } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
@@ -152,16 +153,21 @@ function isShowingNow() {
   return true;
 }
 
-// Moves the page date to the 15th of the middle month of a season (see MIDDLE_MONTH_OF_SEASON
-// in season.js), at the same time of day. Then the date in the panel belongs to the season.
+// Moves the page date to the 15th of the middle month of a season at the place (see
+// getMiddleMonthOfSeason in sun.js), at the same time of day. Then the date in the panel belongs
+// to the season.
 function jumpToSeasonDate(season) {
   const now = getPageTime();
-  const seasonDay = new Date(now.getFullYear(), MIDDLE_MONTH_OF_SEASON[season], 15);
+  const seasonDay = new Date(now.getFullYear(), getMiddleMonthOfSeason(season), 15);
   setPageTime(getDateAtHour(seasonDay, getCurrentHour(now)));
 }
 
-// Picking a season ends the tour, and moves the date to a day in that season.
+// Picking a season ends the tour, and moves the date to a day in that season. A season the place does
+// not have has no button, and its key does nothing.
 function setSeason(season) {
+  if (!placeHasSeason(season)) {
+    return;
+  }
   setTestValue("tour", null);
   setTestValue("season", season);
   jumpToSeasonDate(season);
@@ -265,6 +271,18 @@ function updatePanel() {
   const sunDate = getSunDate(now);
   const sunTimes = getSunTimes(sunDate, place.latitude, place.longitude);
   const timeOfDay = getTimeOfDay(hour, sunTimes);
+
+  // A picked season that the new place does not have, like winter after a search for Istanbul, goes
+  // back to the real season.
+  const testSeason = getTestSeason();
+  if (testSeason !== null && !placeHasSeason(testSeason)) {
+    setTestValue("season", null);
+    showActiveButtons();
+  }
+  // Only the seasons of the place have a button (see climate.js).
+  seasonButtons.forEach((button) => {
+    button.hidden = !getSeasonRing().includes(button.dataset.season);
+  });
 
   statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeason(now)}, ${timeOfDay}`;
   sunTimesLabel.textContent =
