@@ -464,6 +464,11 @@ body {
     color: #ccc;
 }
 
+/* The maker's line stands out a little from the data sources under it. */
+.demo-credits .maker {
+    color: #ccc;
+}
+
 /* The show button sits where the panel is, so the panel opens and closes in the same place. */
 #demo-show {
     position: fixed;
