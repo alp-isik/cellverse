@@ -7,7 +7,7 @@ import { getTestSeason, place } from "../sky/sun.js";
 import { getPlaceSeasons, hasMildWinterAt } from "./climate.js";
 import { SEASON_ORDER } from "./layout.js";
 import {
-  SPRING_COLORS,
+  getSpringColors,
   SPRING_MODELS,
   drawSpring,
   drawSpringBase,
@@ -78,8 +78,10 @@ import {
 // models are the parts the edit mode can drag (see edit.js). They are drawn in the cache named after
 // the scene.
 export const SCENES = {
+  // The colors of spring follow the place: its trees are green, bird cherry or cherry (see spring.js).
+  // So colors is a getter: each read asks spring.js for the colors of the shown place.
   spring: {
-    season: "spring", title: "Meadow", colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
+    season: "spring", title: "Meadow", get colors() { return getSpringColors(); }, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
     getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
     models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },

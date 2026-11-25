@@ -1,4 +1,5 @@
-// Spring: mountains behind a lake, a flower meadow, cherry trees in bloom and butterflies.
+// Spring: mountains behind a lake, a flower meadow, trees that fit the place and butterflies. The trees
+// are fresh green, cream-white bird cherry in the Nordic countries, or pink cherry in Japan.
 
 import {
   FINE_PIXEL,
@@ -34,9 +35,11 @@ import {
   isLateSpring,
 } from "../life/animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
+import { place } from "../sky/sun.js";
+import { pickPlaceStyle } from "../places/place-style.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
-export const SPRING_COLORS = {
+const SPRING_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#a3b8e0",
   mountain: "#7d9ad0",
@@ -58,13 +61,10 @@ export const SPRING_COLORS = {
   grassTuft: ["#3f7a33", "#5fae3a", "#a6d84a"],
   flowers: ["#ffffff", "#ffd84d", "#ff8fb8", "#b48cff"],
   farBush: ["#2f6e3e", "#4f9448", "#86c25e"],
-  blossomBush: ["#b8628c", "#e08ab4", "#ffd0e4"],
   trunkLight: "#b08060",
   trunk: "#7a5238",
   trunkShade: "#4e3222",
   bark: "#3a2418",
-  // Cherry trees, from dark to light: green leaves below, pink blossoms on top.
-  blossomTree: ["#2f6b2a", "#5a9a3a", "#e27aa8", "#f8c6dc"],
   // The pier on the cape in the join between spring and summer (see joins.js).
   pier: "#8a6242",
   pierShade: "#5c3f2a",
@@ -74,10 +74,58 @@ export const SPRING_COLORS = {
   houseRoofOther: "#4f6a8a",
   houseDoor: "#6b4a32",
   houseWindow: "#3a4a5a",
-  petals: ["#e27aa8", "#f8c6dc"],
   // The butterflies: a yellow one, a white one and a blue one (see animals.js).
   butterflies: ["#ffd84d", "#f8f8f0", "#8fb8ff"],
 };
+
+// The trees of spring by place: blossomTree is the big trees from dark to light, blossomBush one tree
+// in four on the far shore, and petals the petals that fall. A green tree has no petals.
+const SPRING_TREE_LOOKS = {
+  // Fresh green leafy trees, like the trees of the bay (Alp, 2026-11-25), but a lighter spring green,
+  // so spring and summer still look different.
+  green: {
+    blossomTree: ["#2a6428", "#4a9636", "#7cc444", "#c2ea6e"],
+    blossomBush: ["#4f9448", "#86c25e", "#b8e07a"],
+    petals: [],
+  },
+  // Bird cherry: green leaves below, cream-white flowers on top.
+  birdCherry: {
+    blossomTree: ["#2f6b2a", "#5a9a3a", "#e6dcb8", "#fbf6e2"],
+    blossomBush: ["#a89c74", "#d8ceaa", "#f6f0d8"],
+    petals: ["#e6dcb8", "#fbf6e2"],
+  },
+  // Cherry: green leaves below, pink blossoms on top.
+  cherry: {
+    blossomTree: ["#2f6b2a", "#5a9a3a", "#e27aa8", "#f8c6dc"],
+    blossomBush: ["#b8628c", "#e08ab4", "#ffd0e4"],
+    petals: ["#e27aa8", "#f8c6dc"],
+  },
+};
+
+// Which spring trees a place gets, by the same rule as its buildings (see place-style.js).
+const SPRING_TREE_STYLES = {
+  cities: {},
+  countries: { JP: "cherry" },
+  regions: { nordic: "birdCherry" },
+  general: "green",
+};
+
+// The last spring colors for each tree look, so the colors are not copied in every frame.
+const springColorsByLook = {};
+
+// The name of the spring trees of the shown place: "green", "birdCherry" or "cherry".
+export function getSpringTreeLook() {
+  return pickPlaceStyle(SPRING_TREE_STYLES, place.city);
+}
+
+// The spring colors for the shown place: SPRING_COLORS with the trees of the place.
+export function getSpringColors() {
+  const look = getSpringTreeLook();
+  if (springColorsByLook[look] === undefined) {
+    springColorsByLook[look] = { ...SPRING_COLORS, ...SPRING_TREE_LOOKS[look] };
+  }
+  return springColorsByLook[look];
+}
 
 // All seasons have their shore at about y 140, so the shore stays level from season to season.
 const MEADOW_TOP_Y = 140;
@@ -128,7 +176,8 @@ function drawMeadow(colors, fromX = 0, toX = WIDTH, getTopY = getMeadowTopY) {
   }
 }
 
-// The colors of the forest on the far side of the lake. About one tree in four is in bloom.
+// The colors of the forest on the far side of the lake. About one tree in four is in bloom, or a lighter
+// green.
 function getSpringForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush];
 }
@@ -138,7 +187,8 @@ function drawSpringForest(colors, fromX, toX) {
   drawShoreForest(getSpringForestColors(colors), colors.farBush[0], fromX, toX);
 }
 
-// A cherry tree in bloom, with a grass tuft at its foot.
+// A tree in bloom, with a grass tuft at its foot. The models keep the name "cherry tree", so the saved
+// edits of the edit mode still find them.
 function makeCherryTreeModel(name, x, baseY, height) {
   return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.blossomTree);
 }
@@ -212,12 +262,15 @@ export function drawSpring(colors, time, sky) {
   if (isLateSpring()) {
     drawFireflies(time, sky.colors.starBrightness, LATE_SPRING_FIREFLY_COUNT);
   }
-  drawFallingThings(fallingPetals, time, {
-    colors: colors.petals,
-    size: FINE_PIXEL,
-    fallSpeed: 7,
-    windSpeed: 10,
-    swayWidth: 3,
-  });
+  // Green trees have no petals.
+  if (colors.petals.length > 0) {
+    drawFallingThings(fallingPetals, time, {
+      colors: colors.petals,
+      size: FINE_PIXEL,
+      fallSpeed: 7,
+      windSpeed: 10,
+      swayWidth: 3,
+    });
+  }
   drawPickedModel(SPRING_MODELS, colors, time, sky);
 }

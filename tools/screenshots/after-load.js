@@ -19,6 +19,7 @@ import { HEIGHT, WIDTH, canvas } from "../../src/background/drawing/canvas.js";
 import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
 import { showSkylineForCity } from "../../src/background/places/skyline.js";
+import { place } from "../../src/background/sky/sun.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -31,17 +32,20 @@ if (screenshotParams.has("skyline")) {
   if (name.includes("/")) {
     [countryCode, name] = name.split("/");
   }
-  showSkylineForCity({ name: name, country_code: countryCode, population: BIG_TEST_POPULATION });
+  // The page keeps the city in place.city too, like a real place (see sun.js), for the spring trees.
+  place.city = { name: name, country_code: countryCode, population: BIG_TEST_POPULATION };
+  showSkylineForCity(place.city);
 }
 
 if (screenshotParams.has("place")) {
   const [countryCode, name] = screenshotParams.get("place").split("/");
-  showSkylineForCity({
+  place.city = {
     name: name,
     country_code: countryCode,
     admin1: screenshotParams.get("province") ?? undefined,
     population: Number(screenshotParams.get("population") ?? 0),
-  });
+  };
+  showSkylineForCity(place.city);
 }
 
 if (screenshotParams.has("cam")) {
