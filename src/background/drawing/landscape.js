@@ -1,6 +1,6 @@
 // The far view: two rows of mountains along the horizon, and the lake in front of them.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, setLandVariant, toFinePixel, worldOffsetX } from "./canvas.js";
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
 import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
 import { drawBands } from "./shapes.js";
@@ -25,14 +25,11 @@ export const NEAR_MOUNTAINS = { height: 18, bigWave: 10, smallWave: 5, offset: 0
 
 // How tall the mountains stand at the shown place, as a share of their full height (see
 // getMountainShare in world/land.js). Low hills have no snow, because they stay under the snow line.
+// main.js sets it in each frame, and puts it in the cache key (setLandVariant in canvas.js).
 let placeMountainShare = 1;
 
 export function setPlaceMountainShare(share) {
-  if (share === placeMountainShare) {
-    return;
-  }
   placeMountainShare = share;
-  setLandVariant("mountains " + share);
 }
 
 // Returns the exact height, not rounded, so the slope check below stays correct on gentle slopes.

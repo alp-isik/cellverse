@@ -6,7 +6,9 @@ import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
 import { getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "./climate.js";
 import { isBigCity } from "../places/skyline.js";
-import { getLandAt } from "./land.js";
+import { getLandAt, getWaterKind } from "./land.js";
+import { HORIZON_Y } from "../drawing/canvas.js";
+import { getShownWaterKind, getWaterTopY } from "../drawing/water-kinds.js";
 import { SEASON_ORDER } from "./layout.js";
 import {
   getSpringColors,
@@ -80,8 +82,12 @@ import {
 // for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
 // like the tide on the summer beach, so it cannot be cached.
 // getGroundTopY(x, time) gives the y where the ground in front starts, so a join can match it.
+// getWaterTopY(x, time) gives the y where the water starts: the horizon, the far bank of a river, or
+// the ground in front where the place has no water (see water-kinds.js). A join matches it too.
 // drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
+// The lake scenes follow the water of the place (see water-kinds.js), so their title and reflection
+// are getters.
 // groundColorNames are the colors of the ground, which settled snow turns white (see snow.js).
 // frostColorNames are the colors of the grass, which frost turns white on a cold night (see frost.js).
 // Only the mild winter has them: the other scenes are too warm, or under snow.
@@ -92,58 +98,79 @@ export const SCENES = {
   // So colors is a getter: each read asks spring.js for the colors of the shown place.
   spring: {
     season: "spring", title: "Meadow", get colors() { return getSpringColors(); }, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
-    getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
+    getGroundTopY: (x) => getMeadowTopY(x), getWaterTopY: (x) => getWaterTopY(x, getMeadowTopY(x)),
+    drawFarLand: drawSpringFarLand, get hasReflection() { return hasOpenWater(); },
     models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   summer: {
     season: "summer", title: "Beach", colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
-    getGroundTopY: (x, time) => getWaterLineY(x, time), drawFarLand: null, hasReflection: true,
+    getGroundTopY: (x, time) => getWaterLineY(x, time), getWaterTopY: () => HORIZON_Y, drawFarLand: null, hasReflection: true,
     models: SUMMER_MODELS, groundColorNames: ["sand", "wetSand", "sandDot", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   autumn: {
     season: "autumn", title: "Hills", colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
-    getGroundTopY: (x) => getHillTopY(x), drawFarLand: drawAutumnFarLand, hasReflection: true,
+    getGroundTopY: (x) => getHillTopY(x), getWaterTopY: (x) => getWaterTopY(x, getHillTopY(x)),
+    drawFarLand: drawAutumnFarLand, get hasReflection() { return hasOpenWater(); },
     models: AUTUMN_MODELS, groundColorNames: ["hill", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   winter: {
-    season: "winter", title: "Frozen lake", colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
-    getGroundTopY: (x) => getSnowFieldTopY(x), drawFarLand: drawWinterFarLand, hasReflection: false,
+    season: "winter", get title() { return WINTER_TITLES[getShownWaterKind()]; }, colors: WINTER_COLORS, draw: drawWinter,
+    drawBase: drawWinterBase, isBaseMoving: false, getGroundTopY: (x) => getSnowFieldTopY(x),
+    getWaterTopY: (x) => getWaterTopY(x, getSnowFieldTopY(x)), drawFarLand: drawWinterFarLand,
+    // Only the sea stays open: a lake or a river is ice.
+    get hasReflection() { return getShownWaterKind() === "sea"; },
     models: WINTER_MODELS, groundColorNames: [],
   },
   // The mild winter, in place of the frozen lake where the winter is mild (see mild-winter.js).
   mildWinter: {
     season: "winter", title: "Park", colors: MILD_WINTER_COLORS, draw: drawMildWinter, drawBase: drawMildWinterBase,
-    isBaseMoving: false, getGroundTopY: (x) => getParkTopY(x), drawFarLand: drawMildWinterFarLand, hasReflection: true,
+    isBaseMoving: false, getGroundTopY: (x) => getParkTopY(x), getWaterTopY: (x) => getWaterTopY(x, getParkTopY(x)),
+    drawFarLand: drawMildWinterFarLand, get hasReflection() { return hasOpenWater(); },
     models: MILD_WINTER_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
     frostColorNames: ["meadowLight", "meadow", "grass", "grassTuft"],
   },
   // The summer lake, in place of the beach at a place away from the sea (see summer-lake.js).
   summerLake: {
-    season: "summer", title: "Lake", colors: SUMMER_LAKE_COLORS, draw: drawSummerLake, drawBase: drawSummerLakeBase,
-    isBaseMoving: false, getGroundTopY: (x) => getSummerLakeMeadowTopY(x), drawFarLand: drawSummerLakeFarLand,
-    hasReflection: true, models: SUMMER_LAKE_MODELS,
+    season: "summer", get title() { return SUMMER_LAKE_TITLES[getShownWaterKind()]; }, colors: SUMMER_LAKE_COLORS,
+    draw: drawSummerLake, drawBase: drawSummerLakeBase, isBaseMoving: false,
+    getGroundTopY: (x) => getSummerLakeMeadowTopY(x), getWaterTopY: (x) => getWaterTopY(x, getSummerLakeMeadowTopY(x)),
+    drawFarLand: drawSummerLakeFarLand, get hasReflection() { return hasOpenWater(); }, models: SUMMER_LAKE_MODELS,
     groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   // The bay, a second summer scene with a far shore, so the skyline shows (see bay.js).
   bay: {
     season: "summer", title: "Bay", colors: BAY_COLORS, draw: drawBay, drawBase: drawBayBase, isBaseMoving: false,
-    getGroundTopY: (x) => getLawnTopY(x), drawFarLand: drawBayFarLand, hasReflection: true,
+    getGroundTopY: (x) => getLawnTopY(x), getWaterTopY: () => HORIZON_Y, drawFarLand: drawBayFarLand, hasReflection: true,
     models: BAY_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   // The harbour, a third summer scene: a stone quay with moored boats (see harbour.js).
   harbour: {
     season: "summer", title: "Harbour", colors: HARBOUR_COLORS, draw: drawHarbour, drawBase: drawHarbourBase,
-    isBaseMoving: false, getGroundTopY: () => getQuayTopY(), drawFarLand: drawHarbourFarLand, hasReflection: true,
+    isBaseMoving: false, getGroundTopY: () => getQuayTopY(), getWaterTopY: () => HORIZON_Y, drawFarLand: drawHarbourFarLand,
+    hasReflection: true,
     models: HARBOUR_MODELS, groundColorNames: ["coping", "paving", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   // The rainforest bay, a fourth summer scene: misty jungle hills and banana plants (see rainforest.js).
   rainforest: {
     season: "summer", title: "Rainforest", colors: RAINFOREST_COLORS, draw: drawRainforest,
-    drawBase: drawRainforestBase, isBaseMoving: false, getGroundTopY: (x) => getFloorTopY(x),
+    drawBase: drawRainforestBase, isBaseMoving: false, getGroundTopY: (x) => getFloorTopY(x), getWaterTopY: () => HORIZON_Y,
     drawFarLand: drawRainforestFarLand, hasReflection: true, models: RAINFOREST_MODELS,
     groundColorNames: ["meadowLight", "meadow", "walkPath", "walkPathEdge", "walkPathMark"],
   },
 };
+
+// The titles of the scenes that follow the water of the place (see water-kinds.js). The summer lake
+// never stands by the sea: there the beach shows.
+const WINTER_TITLES = { lake: "Frozen lake", river: "Frozen river", sea: "Snowy coast", none: "Snowy fields" };
+const SUMMER_LAKE_TITLES = { lake: "Lake", river: "River", sea: "Lake", none: "Fields" };
+
+// True when a lake scene has open water in front, so the sun and moon shine on it.
+function hasOpenWater() {
+  if (getShownWaterKind() === "none") {
+    return false;
+  }
+  return true;
+}
 
 // The more scenes of summer at a place with summer all year, after the beach. Then the world has more
 // than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
@@ -213,7 +240,7 @@ function getKnownOrGuessedSeasons() {
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
 // A place with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter
 // gets the mild winter scene in place of the frozen lake, and a place away from the sea the summer
-// lake in place of the beach.
+// lake in place of the beach. The lake scenes then follow the water of the place (see water-kinds.js).
 export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
   let seasons = SEASON_ORDER;
@@ -233,14 +260,11 @@ export function getPlaceSceneRing(shownSeason) {
   return ring;
 }
 
-// The beach shows only where the sea is at most this many km away. Ås, 8 km from the Oslofjord, gets
-// the summer lake.
-const BEACH_SEA_KM = 5;
-
-// True when the sea is near the shown place, or while its land is not known (see land.js).
+// True when the sea is near the shown place, or while its land is not known (see getWaterKind in
+// land.js). Ås, 8 km from the Oslofjord, gets the summer lake in place of the beach.
 function isNearTheSea() {
-  const land = getLandAt(place.latitude, place.longitude);
-  if (land === null || land.seaKm <= BEACH_SEA_KM) {
+  const waterKind = getWaterKind(getLandAt(place.latitude, place.longitude));
+  if (waterKind === null || waterKind === "sea") {
     return true;
   }
   return false;

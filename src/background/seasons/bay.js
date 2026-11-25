@@ -30,10 +30,13 @@ import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
 import { SUMMER_COLORS, makePalmModel } from "./summer.js";
+import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const BAY_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
+  // The fields for a join next to a scene with fields (see water-kinds.js).
+  ...SUMMER_FIELD_COLORS,
   // Green hills, with no snow: a warm place. The far ones are paler and bluer.
   farMountain: "#8fb3a6",
   mountain: "#5a9270",

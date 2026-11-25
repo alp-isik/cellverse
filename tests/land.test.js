@@ -1,7 +1,7 @@
 // The land facts of a place: which block file and cell hold it, and what the bytes mean.
 
 import { describe, expect, it } from "vitest";
-import { getBlockName, getCellOfPlace, getMountainShare, makeLandFacts } from "../src/background/world/land.js";
+import { getBlockName, getCellOfPlace, getMountainShare, getWaterKind, makeLandFacts } from "../src/background/world/land.js";
 
 describe("getBlockName", () => {
   it("names a block by its south west corner", () => {
@@ -44,5 +44,22 @@ describe("getMountainShare", () => {
 
   it("keeps the full mountains while the land is not known", () => {
     expect(getMountainShare(null)).toBe(1);
+  });
+});
+
+describe("getWaterKind", () => {
+  // The bytes are quarter km: 20 is 5 km, 8 is 2 km, 255 is far.
+  it("puts the sea first, then a lake, then a big river", () => {
+    expect(getWaterKind(makeLandFacts([20, 0, 0, 0, 0]))).toBe("sea");
+    expect(getWaterKind(makeLandFacts([21, 8, 0, 0, 0]))).toBe("lake");
+    expect(getWaterKind(makeLandFacts([21, 9, 8, 0, 0]))).toBe("river");
+  });
+
+  it("gives none where no water is near", () => {
+    expect(getWaterKind(makeLandFacts([255, 45, 255, 3, 2]))).toBe("none");
+  });
+
+  it("gives null while the land is not known", () => {
+    expect(getWaterKind(null)).toBe(null);
   });
 });

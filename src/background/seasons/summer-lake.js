@@ -1,5 +1,6 @@
 // The summer lake: summer at a place away from the sea, like Ås (see getPlaceSceneRing in season.js).
-// The beach needs the sea, so an inland place gets this in its place: a lake in deep summer blue, a
+// The beach needs the sea, so an inland place gets this in its place. By a river or with no water
+// near, the river or fields take the place of the lake (see water-kinds.js). By a lake: deep summer blue, a
 // meadow with summer flowers, leafy trees, the park bench, a wooden jetty out into the lake and water
 // lilies along the shore.
 
@@ -18,7 +19,6 @@ import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
-  drawLake,
   drawMountains,
   drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
@@ -31,10 +31,34 @@ import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
+import {
+  FARM_COLORS,
+  drawFieldsOfPlace,
+  drawPlaceWater,
+  getFishTopY,
+  getShownWaterKind,
+  hasWaterInFront,
+  getFarShoreColor,
+} from "../drawing/water-kinds.js";
+
+// The fields of summer by a river or with no water near (see water-kinds.js): golden wheat, green
+// pasture, pale barley, deep green crops and cut hay. The even ones have furrows in farFieldStripes.
+// The other summer scenes use them too, for a join next to fields.
+export const SUMMER_FIELD_COLORS = {
+  farFields: ["#e0c05a", "#6aae48", "#d8d07c", "#4e9a3c", "#c8bc6c", "#5ca444"],
+  farFieldStripes: ["#c4a440", "#6aae48", "#bcb460", "#4e9a3c", "#aca052", "#5ca444"],
+  hedge: "#2c662c",
+  hedgeLight: "#5c9c3c",
+  farFieldHaze: "#9ab4d4",
+  ...FARM_COLORS,
+  // Round straw bales on the field after the harvest.
+  strawBale: ["#a88a3a", "#d8b85a", "#f0dc8a"],
+};
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SUMMER_LAKE_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
+  ...SUMMER_FIELD_COLORS,
   // Green-blue hills in the summer haze. Only the far row keeps a little snow on its highest peaks.
   farMountain: "#9ab4d4",
   mountain: "#6f9a9a",
@@ -117,8 +141,8 @@ const LILY_PADS = [
 export const SUMMER_LAKE_MODELS = [
   ...makeShoreForestModels(getSummerLakeForestColors, 4),
   // The lilies and the jetty lie on the water, in the far layer, so the meadow covers their near edge.
-  makeModel("water lilies", { left: 110, top: 132, width: 126, height: 5 }, drawWaterLilies, "far"),
-  makeModel("jetty", getJettyBox(), drawJetty, "far"),
+  makeModel("water lilies", { left: 110, top: 132, width: 126, height: 5 }, drawWaterLiliesOnLake, "far"),
+  makeModel("jetty", getJettyBox(), drawJettyOnWater, "far"),
   makeLeafyTreeModel("leafy tree 1", 24, 172, 79),
   makeLeafyTreeModel("leafy tree 2", 66, 166, 54),
   makeLeafyTreeModel("leafy tree 3", 258, 168, 58),
@@ -165,7 +189,7 @@ function getSummerLakeForestColors(colors) {
 
 // The far forest for a join. The scene itself draws it as models.
 function drawSummerLakeForest(colors, fromX, toX) {
-  drawShoreForest(getSummerLakeForestColors(colors), colors.farBush[0], fromX, toX);
+  drawShoreForest(getSummerLakeForestColors(colors), getFarShoreColor(colors, colors.farBush[0]), fromX, toX);
 }
 
 function makeLeafyTreeModel(name, x, baseY, height) {
@@ -236,6 +260,20 @@ function drawJetty(colors) {
   ctx.fillRect(JETTY.x - farHalfWidth, JETTY.farY + FINE_PIXEL, 2 * farHalfWidth, FINE_PIXEL);
 }
 
+// The jetty stands on a lake or a river, not on the fields.
+function drawJettyOnWater(colors) {
+  if (hasWaterInFront()) {
+    drawJetty(colors);
+  }
+}
+
+// Water lilies grow in the calm water of a lake, not in a river.
+function drawWaterLiliesOnLake(colors) {
+  if (getShownWaterKind() === "lake") {
+    drawWaterLilies(colors);
+  }
+}
+
 // The water lilies: each pad is a flat green oval with a light top edge and a notch, and every third
 // one has a small flower in the middle.
 function drawWaterLilies(colors) {
@@ -294,10 +332,11 @@ function drawMeadowDetails(colors, blades = grassBlades, flowerPoints = flowers)
 function drawSummerLakeLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawFieldsOfPlace(colors, getSummerLakeMeadowTopY);
   drawModels(SUMMER_LAKE_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
-  drawShoreLine(colors.farBush[0]);
+  drawShoreLine(getFarShoreColor(colors, colors.farBush[0]));
   drawMeadow(colors);
   drawMeadowDetails(colors);
   drawWalkPath(colors, false);
@@ -305,9 +344,11 @@ function drawSummerLakeLand(colors) {
 }
 
 export function drawSummerLake(colors, time, sky) {
-  // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawLake(colors.lake, colors.lakeShine, lakeShines, time, sky, MEADOW_TOP_Y + 6);
-  drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, MEADOW_TOP_Y - 4);
+  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
+  drawPlaceWater(colors, lakeShines, time, sky, MEADOW_TOP_Y + 6);
+  if (hasWaterInFront()) {
+    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), MEADOW_TOP_Y - 4);
+  }
   drawCached("summerLake", colors, () => drawSummerLakeLand(colors));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SUMMER_LAKE_MODELS, colors, time, sky, "front");
