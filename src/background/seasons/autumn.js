@@ -23,6 +23,7 @@ import {
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawDucks, drawJumpingFish, drawSquirrel } from "../life/animals.js";
 import { drawSkyline } from "../places/skyline.js";
@@ -49,11 +50,8 @@ export const AUTUMN_COLORS = {
   orangeLeaves: ["#7a3a12", "#c4581c", "#ec8a2e", "#f8c27a"],
   redLeaves: ["#5e1a14", "#9e2f22", "#cf4a2f", "#ee8a5e"],
   yellowLeaves: ["#6e5212", "#b88a1e", "#e3b83a", "#f6e08a"],
-  // The park bench: wooden slats with a light top edge and a dark underside, on dark iron ends.
-  benchLight: "#8a5a36",
-  bench: "#5a3a26",
-  benchShade: "#3a2416",
-  benchIron: "#26221f",
+  // The park bench, the same in every season (see bench.js).
+  ...BENCH_COLORS,
   // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
   walkPath: "#9a7650",
   walkPathEdge: "#6e5236",
@@ -74,7 +72,7 @@ const DUCK_WATER_Y = 133;
 // The parts of the autumn scene, in the order they are drawn (see models.js).
 export const AUTUMN_MODELS = [
   ...makeShoreForestModels(getAutumnForestColors, 3),
-  makeModel("bench", { left: 155, top: 163, width: 14, height: 7 }, drawBench),
+  makeModel("bench", BENCH_BOX, drawBench),
   makeAutumnTreeModel("orange tree 1", 20, 172, 81, "orangeLeaves"),
   makeAutumnTreeModel("yellow tree", 62, 168, 56, "yellowLeaves"),
   makeAutumnTreeModel("red tree", 262, 170, 60, "redLeaves"),
@@ -135,54 +133,12 @@ function drawHillDetails(colors, blades, leaves) {
   });
 }
 
-// A park bench seen from behind, facing the lake: 2 wooden slats on the backrest, the edge of the seat
-// under them, and dark iron ends with an armrest and feet. A few fallen leaves lie on it, and a grass
-// tuft grows at each leg. It is 1.8 m wide and 0.9 m tall, on the scale of sizes.js.
-const BENCH = { left: 155, width: 14, backTopY: 163, seatY: 167, groundY: 170 };
-
-export function drawBench(colors) {
-  const right = BENCH.left + BENCH.width;
-
-  // The iron ends: a post from the backrest down to the ground, a foot, and an armrest to the front.
-  ctx.fillStyle = colors.benchIron;
-  [BENCH.left + 1.5, right - 2.5].forEach((postX) => {
-    ctx.fillRect(postX, BENCH.backTopY - FINE_PIXEL, 1, BENCH.groundY - BENCH.backTopY + FINE_PIXEL);
-    ctx.fillRect(postX - FINE_PIXEL, BENCH.groundY - FINE_PIXEL, 2, FINE_PIXEL);
-    ctx.fillRect(postX - FINE_PIXEL, BENCH.seatY - 1.5, 2, FINE_PIXEL);
-  });
-
-  // The seat's back edge shows under the backrest, a bit lighter, because its top catches the light.
-  ctx.fillStyle = colors.bench;
-  ctx.fillRect(BENCH.left + 1, BENCH.seatY, BENCH.width - 2, 1);
-  ctx.fillStyle = colors.benchLight;
-  ctx.fillRect(BENCH.left + 1, BENCH.seatY, BENCH.width - 2, FINE_PIXEL);
-
-  // 2 slats on the backrest. Each has a light top edge and a dark underside.
-  [BENCH.backTopY, BENCH.backTopY + 2].forEach((slatY) => {
-    ctx.fillStyle = colors.bench;
-    ctx.fillRect(BENCH.left, slatY, BENCH.width, 1.5);
-    ctx.fillStyle = colors.benchLight;
-    ctx.fillRect(BENCH.left, slatY, BENCH.width, FINE_PIXEL);
-    ctx.fillStyle = colors.benchShade;
-    ctx.fillRect(BENCH.left, slatY + 1, BENCH.width, FINE_PIXEL);
-  });
-
-  // A few fallen leaves on the top slat and on the seat.
-  ctx.fillStyle = colors.fallenLeaves[0];
-  ctx.fillRect(BENCH.left + 3, BENCH.backTopY - FINE_PIXEL, 1, FINE_PIXEL);
-  ctx.fillStyle = colors.fallenLeaves[1];
-  ctx.fillRect(BENCH.left + 10, BENCH.backTopY - FINE_PIXEL, 1, FINE_PIXEL);
-  ctx.fillStyle = colors.fallenLeaves[2];
-  ctx.fillRect(BENCH.left + 6, BENCH.seatY - FINE_PIXEL, 1, FINE_PIXEL);
-
-  drawGrassTuft(BENCH.left + 2, BENCH.groundY, 6, colors.grassTuft);
-  drawGrassTuft(right - 3, BENCH.groundY, 6, colors.grassTuft);
-}
-
-// A birch with a grass tuft at its foot. name must be different for each model in the season.
+// A birch with a grass tuft at its foot, and fallen leaves under it. name must be different for each model in the season.
 // leafColors names the leaf colors in AUTUMN_COLORS.
+// Fallen leaves lie under it, in its 3 darker leaf shades, so they show on the yellow hill.
 function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
-  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors[leafColors]);
+  const getFallenColors = (colors) => colors[leafColors].slice(0, 3);
+  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors[leafColors], getFallenColors);
 }
 
 // The lake and the hill, without the details, for the strip between two seasons (see joins.js).

@@ -224,14 +224,19 @@ export function makeStrokeTree(x, baseY, height) {
 }
 
 // A stroke tree as a model, with a grass tuft at its foot. getLeaves(colors) gives its 4 leaf shades.
+// getFallenColors(colors), when given, gives the colors of the leaves or petals that lie on the ground
+// under the tree, or null for none (see drawFallenUnderTree).
 // The season's colors need the trunk colors and grassTuft. A copy plans its own leaves.
 // In calm or light wind, the tree stands still in the cached land. In a strong wind, the cached land
 // leaves it out (colors.isStrongWind, see camera.js), and it sways in every frame instead.
 // cacheName keeps the cached picture of each tree apart.
-export function makeStrokeTreeModel(name, x, baseY, height, getLeaves) {
+export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallenColors = null) {
   const makeParts = (tree, cacheName) => {
     const box = getStrokeTreeBox(tree);
     const drawTree = (colors) => {
+      if (getFallenColors !== null) {
+        drawFallenUnderTree(tree.x, tree.baseY, height, getFallenColors(colors));
+      }
       drawStrokeTree(tree, getStrokeTreeColors(colors, getLeaves(colors)));
       // Some trees stand below the bottom edge, so keep the grass on screen.
       drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
@@ -258,6 +263,28 @@ export function makeStrokeTreeModel(name, x, baseY, height, getLeaves) {
     return makeParts(tree, name + "-variant-" + variant);
   };
   return model;
+}
+
+// Fallen leaves or petals on the ground under a tree: a flat oval of small dabs around the foot of the
+// trunk, denser near the trunk, where the crown drops the most. fallenColors is a list of colors, or null
+// for none. pseudoRandom keeps the dabs in the same places in every frame.
+export function drawFallenUnderTree(x, baseY, height, fallenColors) {
+  if (fallenColors === null || fallenColors.length === 0) {
+    return;
+  }
+  const dabCount = Math.round(height * 1.8);
+  const halfWidth = height * 0.4;
+  // A flat oval: the ground is seen from the side. At most 2 steps up and down, so it stays in the box.
+  const halfHeight = Math.min(2, Math.max(1, height * 0.03));
+  for (let i = 0; i < dabCount; i++) {
+    const across = pseudoRandom(x + i, 611) * 2 - 1;
+    const nearShare = pseudoRandom(x + i, 612);
+    const dx = across * halfWidth * nearShare;
+    const dy = (pseudoRandom(x + i, 613) * 2 - 1) * halfHeight * (1 - Math.abs(across) * nearShare);
+    const dabY = Math.min(HEIGHT - 1, toFinePixel(baseY - FINE_PIXEL + dy));
+    ctx.fillStyle = fallenColors[i % fallenColors.length];
+    ctx.fillRect(toFinePixel(x + dx), dabY, 2 * FINE_PIXEL, FINE_PIXEL);
+  }
 }
 
 // Room around a tree's box for the leaf dabs at the edge of its crown and the grass at its foot.
