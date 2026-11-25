@@ -21,7 +21,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - Little people walk on a path across the front of each season: a family, a couple with a dog, an older man and a child. They wear coats in winter, carry umbrellas in the rain, and their breath shows when it is cold. Puddles form on the paths in the rain, and low lights along the park paths glow at night. Fewer walk at night, and in a storm everyone, people and animals, stays home
 - Every part has a size that fits the others, on one scale: a person fits the bench, a duck fits the lake
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
-- Seasons that fit the place's climate: the page asks the free Open-Meteo climate API once for the mean temperature of each month, and picks the seasons from it. Oslo gets all four, Tromsø a long winter, Istanbul and Los Angeles no snowy winter, and Singapore summer all year. A place with summer all year gets 3 summer scenes, the beach, a green bay with the skyline and a harbour with moored boats, so the tour still moves. Dots under the Summer button show the scenes, like the dots of a photo slider: click a dot, or Summer again, for the next one. The world, the tour and the season buttons show only the seasons the place has, and the weather buttons only the weather that can happen there (no snow in Singapore)
+- Seasons that fit the place's climate: the page asks Open-Meteo's free historical weather API once for 10 years of ERA5 data (weather rebuilt from real measurements), and picks the seasons from the mean temperature and the snow of each month. Where snow falls, it is winter: Oslo gets all four, Tromsø a long winter, Istanbul and London a short one from December to February, Los Angeles none, and Singapore summer all year. A place with summer all year gets 4 summer scenes, the beach, a green bay with the skyline, a harbour with moored boats and a misty rainforest bay, so the tour still moves. Dots under the Summer button show the scenes, like the dots of a photo slider: click a dot, or Summer again, for the next one. The world, the tour and the season buttons show only the seasons the place has, and the weather buttons only the weather that can happen there (no snow in Singapore)
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
 - The icon in the browser tab is a tiny pixel picture of the clock: it shows the time, the season and day or night, and changes with them
@@ -50,7 +50,7 @@ To run the tests, run `npm test` (Vitest, in jsdom). GitHub runs them and the bu
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
-The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Rounded to about 10 km, it goes to the Open-Meteo climate API one time, for the seasons. It also goes to the free BigDataCloud API for the name of the place. It is not sent anywhere else. If you say no, the clock uses Oslo.
+The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Also rounded to about 1 km, it goes to the Open-Meteo historical weather API one time, for the seasons. It also goes to the free BigDataCloud API for the name of the place. It is not sent anywhere else. If you say no, the clock uses Oslo.
 
 ### Phones and tablets
 
@@ -151,3 +151,8 @@ CLAUDE.md             the rules for the look, a short code map, and how to test
 docs/code-notes.md    how each part of the code works
 docs/places.md        the places and the landmark each one gets
 ```
+
+## Credits
+
+- Weather, climate and city search: [Open-Meteo](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The climate uses ERA5 from the Copernicus Climate Change Service.
+- Place names: [BigDataCloud](https://www.bigdatacloud.com/) free client-side reverse geocoding.

@@ -1,7 +1,9 @@
 // The climate of the shown place: which season each month of the year really is there.
-// The page asks the free Open-Meteo climate API once per place for the mean temperature of each
-// month, and picks the seasons from it with pickSeasonOfEachMonth. Singapore is summer all year,
-// Istanbul gets no snow scene, and Tromsø gets a long winter.
+// The page asks Open-Meteo's free historical weather API once per place for 10 years of ERA5 data
+// (weather rebuilt from real measurements): the mean temperature and the snowfall of each day. It picks
+// the seasons from them with pickSeasonOfEachMonth. Singapore is summer all year, Istanbul gets a short
+// snowy winter, and Tromsø a long one. ERA5 was the closest to the station normals of 22 cities (see
+// the plan, phase 7).
 // Until the answer comes, or without the network, the season follows the calendar (see season.js).
 
 import { getTestValue } from "../../core/test-values.js";
@@ -17,13 +19,20 @@ const TEST_CLIMATES = {
 const SUMMER_FROM = 20;
 // A month below this is winter.
 const FROST_BELOW = 0;
-// The snowy winter shows only where the coldest month is below this. Where it is milder, like in
-// London or Istanbul, snow seldom stays, so the cold months are autumn and spring.
+// Without snow data (a test climate), the snowy winter shows only where the coldest month is below this.
 const SNOW_WINTER_BELOW = 3;
+// A day with at least this much snowfall, in cm, counts as a snow day: snow you can see fall.
+const SNOW_DAY_FROM_CM = 0.2;
+// A month with this many snow days or more, on average, is winter: where snow falls, it is winter
+// (Alp, 2026-11-25). Then Istanbul and London get December to February, and Vancouver February.
+const SNOW_DAYS_FOR_WINTER = 1;
+// Snow falls at a place now and then when it gets this many snow days a year on average: once in the
+// 10 years.
+const SNOW_POSSIBLE_DAYS_PER_YEAR = 0.1;
 // The fewest months of summer and of winter: the 3 warmest or coldest months in a row.
 const SEASON_CORE_MONTHS = 3;
-// Snow can fall, at least now and then, only where the coldest month is below this. Rome (8 °C) and
-// Istanbul (6 °C) get snow some years. Lisbon, Sydney and Cairo (11-14 °C) almost never do.
+// Without snow data, snow can fall now and then only where the coldest month is below this. Rome (8 °C)
+// and Istanbul (6 °C) get snow some years. Lisbon, Sydney and Cairo (11-14 °C) almost never do.
 const SNOW_POSSIBLE_BELOW = 10;
 
 // The month after or before month, around the year: after 11 (December) comes 0 (January).
@@ -108,9 +117,71 @@ function fillSpringAndAutumn(seasons, monthTemperatures) {
   });
 }
 
-// Returns the season of each month, from 0 (January) to 11 (December), for the mean temperature of
-// each month in degrees C. It also works south of the equator, because it follows the temperature.
-export function pickSeasonOfEachMonth(monthTemperatures) {
+// Marks the winter from the snow: the snowiest month, and the months next to it while they are snowy or
+// freeze. It starts from the snowiest month, not the coldest, because in a mild place like Vancouver the
+// coldest month (December) is not the snowy one (February). The months between those two are cold too,
+// so they are winter as well. Where no month is snowy enough, it starts from the coldest month, for a
+// place that freezes with little snow. A winter month never touches summer, so spring and autumn keep
+// one month each.
+function markSnowWinter(seasons, monthTemperatures, monthSnowDays) {
+  const coldestMonth = monthTemperatures.indexOf(Math.min(...monthTemperatures));
+  const snowiestMonth = monthSnowDays.indexOf(Math.max(...monthSnowDays));
+  // The months from the snowiest month to the coldest one, the short way around the year. Only where
+  // the snowiest month is snowy enough.
+  const monthsToColdest = new Set();
+  let startMonth = coldestMonth;
+  if (monthSnowDays[snowiestMonth] >= SNOW_DAYS_FOR_WINTER) {
+    startMonth = snowiestMonth;
+    monthsToColdest.add(snowiestMonth);
+    const direction = (coldestMonth - snowiestMonth + 12) % 12 <= 6 ? 1 : -1;
+    for (let month = snowiestMonth; month !== coldestMonth; month = getMonthAfter(month, direction)) {
+      monthsToColdest.add(getMonthAfter(month, direction));
+    }
+  }
+  const isWinterMonth = (month) => {
+    const isSnowy = monthSnowDays[month] >= SNOW_DAYS_FOR_WINTER;
+    if (isSnowy || monthTemperatures[month] < FROST_BELOW || monthsToColdest.has(month)) {
+      return true;
+    }
+    return false;
+  };
+  const isRoomForWinter = (month) => {
+    const isNextToSummer = seasons[getMonthAfter(month, 1)] === "summer" || seasons[getMonthAfter(month, -1)] === "summer";
+    if (seasons[month] === null && !isNextToSummer) {
+      return true;
+    }
+    return false;
+  };
+  if (!isWinterMonth(startMonth) || !isRoomForWinter(startMonth)) {
+    return;
+  }
+  seasons[startMonth] = "winter";
+  let first = startMonth;
+  let last = startMonth;
+  let isGrowing = true;
+  while (isGrowing) {
+    isGrowing = false;
+    const after = getMonthAfter(last, 1);
+    const before = getMonthAfter(first, -1);
+    if (isWinterMonth(after) && isRoomForWinter(after)) {
+      seasons[after] = "winter";
+      last = after;
+      isGrowing = true;
+    }
+    if (isWinterMonth(before) && isRoomForWinter(before)) {
+      seasons[before] = "winter";
+      first = before;
+      isGrowing = true;
+    }
+  }
+}
+
+// Returns the season of each month, from 0 (January) to 11 (December), for the mean temperature of each
+// month in degrees C and the mean snow days of each month (see SNOW_DAY_FROM_CM). Where snow falls on
+// SNOW_DAYS_FOR_WINTER days of a month or more, that month is winter. Without snow days (null, a test
+// climate), only a cold winter counts: the coldest month must be below SNOW_WINTER_BELOW. It also works
+// south of the equator, because it follows the temperature.
+export function pickSeasonOfEachMonth(monthTemperatures, monthSnowDays = null) {
   const warmest = Math.max(...monthTemperatures);
   const coldest = Math.min(...monthTemperatures);
   if (warmest < FROST_BELOW) {
@@ -122,10 +193,14 @@ export function pickSeasonOfEachMonth(monthTemperatures) {
 
   const seasons = new Array(12).fill(null);
   markSeason(seasons, monthTemperatures, findCoreStart(monthTemperatures, 1), "summer", (temperature) => temperature >= SUMMER_FROM);
-  // Winter needs room for its 3 months and one month of spring and autumn around it.
-  const freeMonths = seasons.filter((name) => name === null).length;
-  if (coldest < SNOW_WINTER_BELOW && freeMonths >= SEASON_CORE_MONTHS + 2) {
-    markSeason(seasons, monthTemperatures, findCoreStart(monthTemperatures, -1), "winter", (temperature) => temperature < FROST_BELOW);
+  if (monthSnowDays !== null) {
+    markSnowWinter(seasons, monthTemperatures, monthSnowDays);
+  } else {
+    // Winter needs room for its 3 months and one month of spring and autumn around it.
+    const freeMonths = seasons.filter((name) => name === null).length;
+    if (coldest < SNOW_WINTER_BELOW && freeMonths >= SEASON_CORE_MONTHS + 2) {
+      markSeason(seasons, monthTemperatures, findCoreStart(monthTemperatures, -1), "winter", (temperature) => temperature < FROST_BELOW);
+    }
   }
   fillSpringAndAutumn(seasons, monthTemperatures);
   return seasons;
@@ -152,13 +227,14 @@ const climateByPlace = {};
 const SAVED_CLIMATE_KEY_START = "pixel-window climate ";
 // After a failed request, the climate is asked again after this many seconds.
 const RETRY_SECONDS = 60;
-// The 10 years the mean temperatures come from, and the climate model they come from.
+// The 10 years the climate comes from, and the data: ERA5.
 const CLIMATE_YEARS = { start: "2010-01-01", end: "2019-12-31" };
-const CLIMATE_MODEL = "EC_Earth3P_HR";
+const CLIMATE_MODEL = "era5";
 
-// The climate changes little over 10 km, so the place is rounded to a tenth of a degree.
+// The place is rounded to 2 decimals, about 1 km, like the weather request. At a tenth of a degree, the
+// point for Tromsø lay on a 699 m mountain east of the town, and gave it a much colder climate.
 function getPlaceKey(latitude, longitude) {
-  return latitude.toFixed(1) + "," + longitude.toFixed(1);
+  return latitude.toFixed(2) + "," + longitude.toFixed(2);
 }
 
 // The mean temperature of each month, from the daily means of the 10 years.
@@ -177,29 +253,48 @@ function getMonthMeans(times, temperatures) {
   return sums.map((sum, month) => sum / counts[month]);
 }
 
-// The climate of a place: the mean temperature of each month, and the season of each month from it.
-function makeClimate(monthTemperatures) {
-  return { monthTemperatures, seasons: pickSeasonOfEachMonth(monthTemperatures) };
+// The mean number of snow days of each month (see SNOW_DAY_FROM_CM) over the 10 years, or null when the
+// answer has no snowfall.
+function getMonthSnowDays(times, snowfalls) {
+  if (!Array.isArray(snowfalls)) {
+    return null;
+  }
+  const snowDays = new Array(12).fill(0);
+  const years = new Set();
+  times.forEach((day, index) => {
+    years.add(day.slice(0, 4));
+    if (snowfalls[index] !== null && snowfalls[index] >= SNOW_DAY_FROM_CM) {
+      snowDays[Number(day.slice(5, 7)) - 1] += 1;
+    }
+  });
+  return snowDays.map((count) => count / years.size);
 }
 
-function isMonthTemperatures(value) {
-  if (Array.isArray(value) && value.length === 12 && value.every((temperature) => Number.isFinite(temperature))) {
+// The climate of a place: the mean temperature and snow days of each month (monthSnowDays is null when
+// not known), and the season of each month from them.
+function makeClimate(monthTemperatures, monthSnowDays) {
+  return { monthTemperatures, monthSnowDays, seasons: pickSeasonOfEachMonth(monthTemperatures, monthSnowDays) };
+}
+
+// True for a list of 12 numbers, one for each month.
+function isMonthNumbers(value) {
+  if (Array.isArray(value) && value.length === 12 && value.every((number) => Number.isFinite(number))) {
     return true;
   }
   return false;
 }
 
 // localStorage can be blocked, for example in a private window. Then nothing is saved.
-// The browser keeps the month means. An older save of only the seasons is asked again.
+// The browser keeps the month means and snow days. An older save in another form is asked again.
 function readSavedClimate(key) {
   try {
     const savedText = localStorage.getItem(SAVED_CLIMATE_KEY_START + key);
     if (savedText === null) {
       return null;
     }
-    const monthTemperatures = JSON.parse(savedText);
-    if (isMonthTemperatures(monthTemperatures)) {
-      return makeClimate(monthTemperatures);
+    const saved = JSON.parse(savedText);
+    if (isMonthNumbers(saved?.monthTemperatures) && isMonthNumbers(saved?.monthSnowDays)) {
+      return makeClimate(saved.monthTemperatures, saved.monthSnowDays);
     }
     return null;
   } catch {
@@ -209,7 +304,8 @@ function readSavedClimate(key) {
 
 function saveClimate(key, climate) {
   try {
-    localStorage.setItem(SAVED_CLIMATE_KEY_START + key, JSON.stringify(climate.monthTemperatures));
+    const saved = { monthTemperatures: climate.monthTemperatures, monthSnowDays: climate.monthSnowDays };
+    localStorage.setItem(SAVED_CLIMATE_KEY_START + key, JSON.stringify(saved));
   } catch {
     // Not saved. The page asks again on the next visit.
   }
@@ -218,26 +314,27 @@ function saveClimate(key, climate) {
 async function askForClimate(key, latitude, longitude) {
   climateByPlace[key] = "asking";
   const params = new URLSearchParams({
-    latitude: latitude.toFixed(1),
-    longitude: longitude.toFixed(1),
+    latitude: latitude.toFixed(2),
+    longitude: longitude.toFixed(2),
     start_date: CLIMATE_YEARS.start,
     end_date: CLIMATE_YEARS.end,
     models: CLIMATE_MODEL,
-    daily: "temperature_2m_mean",
+    daily: "temperature_2m_mean,snowfall_sum",
   });
   try {
-    const response = await fetch("https://climate-api.open-meteo.com/v1/climate?" + params.toString());
+    const response = await fetch("https://archive-api.open-meteo.com/v1/archive?" + params.toString());
     if (!response.ok) {
       climateByPlace[key] = Date.now();
       return;
     }
     const answer = await response.json();
     const monthTemperatures = getMonthMeans(answer.daily.time, answer.daily.temperature_2m_mean);
-    if (!isMonthTemperatures(monthTemperatures)) {
+    const monthSnowDays = getMonthSnowDays(answer.daily.time, answer.daily.snowfall_sum);
+    if (!isMonthNumbers(monthTemperatures)) {
       climateByPlace[key] = Date.now();
       return;
     }
-    const climate = makeClimate(monthTemperatures);
+    const climate = makeClimate(monthTemperatures, monthSnowDays);
     climateByPlace[key] = climate;
     saveClimate(key, climate);
   } catch {
@@ -251,7 +348,7 @@ async function askForClimate(key, latitude, longitude) {
 function getPlaceClimate(latitude, longitude) {
   const testClimate = getTestValue("climate");
   if (Object.hasOwn(TEST_CLIMATES, testClimate)) {
-    return makeClimate(TEST_CLIMATES[testClimate]);
+    return makeClimate(TEST_CLIMATES[testClimate], null);
   }
   const key = getPlaceKey(latitude, longitude);
   let answer = climateByPlace[key];
@@ -280,12 +377,20 @@ export function getPlaceSeasons(latitude, longitude) {
   return climate.seasons;
 }
 
-// True when the weather kind (see WEATHER_LOOKS in weather.js) can happen with these month means.
-// Snow needs a cool winter. Rain and storms need a month that thaws, so a place that never thaws, like
-// inner Antarctica, gets only snow. Clear, cloudy, overcast and fog happen everywhere.
-export function isWeatherPossibleWith(monthTemperatures, kind) {
+// True when the weather kind (see WEATHER_LOOKS in weather.js) can happen with these month means and
+// snow days. Snow needs snow days now and then, or without snow data (null) a cool winter. Rain and
+// storms need a month that thaws, so a place that never thaws, like inner Antarctica, gets only snow.
+// Clear, cloudy, overcast and fog happen everywhere.
+export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = null) {
   const warmest = Math.max(...monthTemperatures);
   const coldest = Math.min(...monthTemperatures);
+  if (kind === "snow" && monthSnowDays !== null) {
+    const snowDaysPerYear = monthSnowDays.reduce((sum, days) => sum + days, 0);
+    if (snowDaysPerYear >= SNOW_POSSIBLE_DAYS_PER_YEAR) {
+      return true;
+    }
+    return false;
+  }
   if (kind === "snow") {
     if (coldest < SNOW_POSSIBLE_BELOW) {
       return true;
@@ -307,5 +412,5 @@ export function isWeatherPossibleAt(latitude, longitude, kind) {
   if (climate === null) {
     return true;
   }
-  return isWeatherPossibleWith(climate.monthTemperatures, kind);
+  return isWeatherPossibleWith(climate.monthTemperatures, kind, climate.monthSnowDays);
 }

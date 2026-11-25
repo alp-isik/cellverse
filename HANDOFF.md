@@ -6,9 +6,9 @@ Branch: `climate-seasons`. Last commit: `bafcdda` "Pick the seasons from the pla
 
 Finish the season model, then merge `climate-seasons` to `main`. In this order:
 
-1. Pick a climate data source that is accurate for the whole world. Compare Open-Meteo's climate model, ERA5 and ERA5-Land with station normals (1991-2020) for about 20 cities in every climate.
-2. Snow makes winter: a month with real snow is winter.
-3. Done: buttons stay seasons. A summer-only place gets the beach and the bay, with one Summer button. The harbour is done too. Next: the rainforest scene (see the plan).
+1. Done: the climate comes from ERA5 at 2 decimals, the closest to the station normals of 22 cities.
+2. Done: snow makes winter. A month with 1 snow day or more on average is winter.
+3. Done: buttons stay seasons. A summer-only place gets the beach and the bay, with one Summer button. The harbour and the rainforest are done too. Next: pick the summer scenes by place (see the plan).
 4. Done: the weather row of the panel follows the place: no Snow button in Singapore.
 
 ## Done
