@@ -81,8 +81,6 @@
         <div class="demo-header">
             <span id="demo-status"></span>
             <span class="demo-hint" id="demo-sun-times"></span>
-            <!-- Shows and hides the data sources at the bottom of the panel. -->
-            <button id="demo-info" title="Where the data comes from" aria-expanded="false" aria-controls="demo-credits">i</button>
             <button id="demo-edit" title="Key E: drag the parts of the scene">Edit</button>
             <button id="demo-hide" title="Key H">Hide</button>
         </div>
@@ -144,6 +142,8 @@
                 <button data-weather="snow">Snow</button>
                 <button data-weather="storm">Storm</button>
             </div>
+            <!-- In the bottom right corner: shows and hides the data sources under this row. -->
+            <button id="demo-info" title="Where the data comes from" aria-expanded="false" aria-controls="demo-credits">i</button>
         </div>
         <!-- The sources of the data, behind the i button. Their licenses ask for a credit on the page
              (see tools/land/README.md). -->
