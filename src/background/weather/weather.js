@@ -5,6 +5,7 @@
 // Without the network, the weather stays clear.
 
 import { getTestValue } from "../../core/test-values.js";
+import { isWeatherPossibleAt } from "../world/climate.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { mixColors } from "../drawing/colors.js";
 import { getSunDate, getSunTimes, isSunUp, place } from "../sky/sun.js";
@@ -86,10 +87,17 @@ function getWeatherKind(code) {
   return "rain";
 }
 
-// The weather kind from ?weather= in the address, or null when there is none.
+// True when the weather kind can happen at the shown place, or while its climate is not known
+// (see climate.js). No snow in Singapore. The real weather always shows.
+export function isWeatherPossible(kind) {
+  return isWeatherPossibleAt(place.latitude, place.longitude, kind);
+}
+
+// The weather kind from ?weather= in the address, or null when there is none, or when it never
+// happens at the place.
 export function getTestWeatherKind() {
   const testKind = getTestValue("weather");
-  if (Object.hasOwn(WEATHER_LOOKS, testKind)) {
+  if (Object.hasOwn(WEATHER_LOOKS, testKind) && isWeatherPossible(testKind)) {
     return testKind;
   }
   return null;

@@ -51,6 +51,8 @@ function getCases() {
   // The panel of a mild place has no Winter button, and Summer moves the date to its middle month.
   cases.push({ name: "climate-mild-panel", values: { climate: "mild", hour: 12, panel: "on", keys: "2" } });
   cases.push({ name: "climate-tropical-stays-summer", values: { climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
+  // A tropical place has no Snow button, and a snow test weather there shows the real weather.
+  cases.push({ name: "climate-tropical-panel", values: { climate: "tropical", hour: 12, panel: "on", weather: "snow" } });
   // The demo panel, also after key presses: a season, 1 hour on, pause, and the tour.
   cases.push({ name: "demo-winter", values: { season: "winter", hour: 12, panel: "on" } });
   cases.push({ name: "demo-keys-autumn", values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" } });
