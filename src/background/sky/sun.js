@@ -84,7 +84,7 @@ export async function findRealPlaceName() {
   showSkylineForCity(null);
   try {
     const placeName = await findPlaceName(latitude, longitude);
-    // A city from the search keeps its name. "My place" asks again (see city-search.js).
+    // A city from the search keeps its name. The house button asks again (see city-search.js).
     if (placeName === null || place.isSearchedCity) {
       return;
     }

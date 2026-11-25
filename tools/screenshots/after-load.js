@@ -10,6 +10,8 @@
 // ?skyline shows the skyline of a big city (see skyline.js), without the network, in the general style.
 // ?skyline=FR/Paris gives the country code and the name, so it also shows the building style and the
 // landmark of that city.
+// ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with its
+// province (admin1 in the geocoding answer).
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
 // the picture.
 
@@ -30,6 +32,16 @@ if (screenshotParams.has("skyline")) {
     [countryCode, name] = name.split("/");
   }
   showSkylineForCity({ name: name, country_code: countryCode, population: BIG_TEST_POPULATION });
+}
+
+if (screenshotParams.has("place")) {
+  const [countryCode, name] = screenshotParams.get("place").split("/");
+  showSkylineForCity({
+    name: name,
+    country_code: countryCode,
+    admin1: screenshotParams.get("province") ?? undefined,
+    population: Number(screenshotParams.get("population") ?? 0),
+  });
 }
 
 if (screenshotParams.has("cam")) {

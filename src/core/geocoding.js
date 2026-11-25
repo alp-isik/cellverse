@@ -3,11 +3,45 @@
 // findPlaceName: coordinates to a place name, with the free client-side API of BigDataCloud. Its fair use
 // policy allows calls from the visitor's browser for the visitor's own place, not from a server.
 
+// How many places each search asks the API for. The answer is then cut to the count that is needed.
+const SEARCH_COUNT = 10;
+
 // Asks Open-Meteo for the cities with this name, the best match first, up to count of them.
 // countryCode, like "NO", keeps the matches in one country. A match has a name, a country, a region
 // (admin1), a latitude, a longitude, a time zone like "Australia/Sydney", and for most places a
 // population. Returns an empty list when there is none.
+// The API ranks by its own rules: "Göreme" gives Goreme in Bulgaria first. So the places with the
+// typed name come first, the biggest first, and then the rest in the API's order.
 export async function findCities(name, count, countryCode = "") {
+  const cities = await askForCities(name, SEARCH_COUNT, countryCode);
+  const typedName = toSearchName(name);
+  const sameName = cities.filter((city) => toSearchName(city.name) === typedName);
+  sameName.sort((first, second) => (second.population ?? 0) - (first.population ?? 0));
+  const otherNames = cities.filter((city) => toSearchName(city.name) !== typedName);
+  return [...sameName, ...otherNames].slice(0, count);
+}
+
+// A name to compare with another: plain small letters, so "Gøreme", "Göreme" and "goreme" are the same.
+function toSearchName(name) {
+  return toPlainLetters(name.trim()).toLowerCase();
+}
+
+// Letters that do not split into a plain letter and a mark, like the Turkish dotless i.
+const PLAIN_LETTERS = { ı: "i", İ: "I", ø: "o", Ø: "O", æ: "ae", Æ: "Ae", ß: "ss", ł: "l", Ł: "L", đ: "d", Đ: "D" };
+
+// The name with plain letters: "Göreme" and "Gøreme" become "Goreme".
+export function toPlainLetters(name) {
+  // normalize("NFD") splits a letter like "ö" into "o" and a mark. \p{M} matches any mark, so the
+  // marks are removed.
+  let plain = name.normalize("NFD").replace(/\p{M}/gu, "");
+  for (const [letter, plainLetter] of Object.entries(PLAIN_LETTERS)) {
+    plain = plain.replaceAll(letter, plainLetter);
+  }
+  return plain;
+}
+
+// Asks Open-Meteo once for the cities with this name.
+async function askForCities(name, count, countryCode) {
   const params = new URLSearchParams({ name: name, count: count, language: "en", format: "json" });
   if (countryCode !== "") {
     params.set("countryCode", countryCode);

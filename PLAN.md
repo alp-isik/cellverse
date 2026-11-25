@@ -10,7 +10,7 @@ Last session: 2026-11-25: every big city has buildings in the style of its place
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order:
-  1. **Every place looks like itself** (phase 7 and 8): the place data, the style table and the detailed buildings are done (2026-11-25), and Ankara has Anıtkabir. Next: Cappadocia balloons, a few houses for every known place, then more capitals. Then the land itself: trees, mountains and water that fit the place.
+  1. **Every place looks like itself** (phase 7 and 8): the place data, the style table and the detailed buildings are done (2026-11-25), Ankara has Anıtkabir, and Cappadocia has its rock chimneys and balloons. Next: a few houses for every known place, then more capitals. Then the land itself: trees, mountains and water that fit the place.
   2. Open feedback (the section below): trunks that stay still in a storm, the same quality for every part, people, winter trees.
   3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
 - `main` holds the working version. Small changes go straight to `main`. A big feature that takes several commits gets a short branch, deleted after its merge.
@@ -47,6 +47,7 @@ One scale for the whole scene (`drawing/sizes.js`): we look from a hill, with ou
 | Beach umbrella | 2.1 m tall, 1.8 m wide | 163 | 15 x 12.5 |
 | Duck | 0.6 m long | 133 (water) | 3 (a bit big, so it shows) |
 | Sydney ferry | about 35 m long | 104 (water, near the far shore) | 8 |
+| Hot-air balloon | about 25 m tall, 18 m wide | 101.5 to 105 (over the far land) | 4 to 14 tall (they fly at a height on the screen, not in meters, so all show above the mountains) |
 
 The sky has no ground, so the birds, the gulls and the boat at the horizon keep the size that reads well.
 
@@ -156,7 +157,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] The name of the visitor's own place (2026-11-24, `core/geocoding.js`). BigDataCloud's free client-side API gives the name from the coordinates (no key, free for calls from the visitor's browser, fair use policy). Then Open-Meteo gives the city by that name, with its population. The coordinates are rounded to about 1 km before they are sent.
 - [x] A clearer search (2026-11-24): the place name above the clock is the button, with a magnifier and a dark box on hover. The box opens right under it. While you type, it lists up to 5 matching cities with their region and country. A click picks one, Enter picks the first.
 - [x] `?city=Tokyo` in the address opens a city (2026-11-24). A search does not go into the address (Alp, 2026-11-24), so a reload goes back to the own place. A search or "Back to my place" takes a ?city= from a link out of the address.
-- [x] A "My place" button goes back to the visitor's own place and time zone.
+- [x] A "My place" button goes back to the visitor's own place and time zone. Since 2026-11-25 it is a house next to the place name, outside the search, shown only while a searched city shows.
 - [x] Up and Down mark a city in the search list, and Enter opens the marked one (2026-11-25). Esc closes the search.
 - [x] South of the equator, the moon is lit on the other side: a growing moon on the left (`isMoonLitOnRight` in `sky/moon.js`), in the sky and in the icon.
 
@@ -181,7 +182,8 @@ Alp, 2026-11-25: every place should look like itself, not like one loop for all 
 - [x] More detail in the 8 landmarks (2026-11-25): fine pixels, their own colors, light from the left.
 - [x] A ferry in Sydney (2026-11-25, `world/ferry.js`): it sails along the far shore in front of the Opera House and back. Only on open water (spring and autumn).
 - [ ] **A landmark for every capital.** First the capitals of Norway and Turkey (Oslo is done, Ankara is done: Anıtkabir with a Turkish flag, 2026-11-25), then the capitals of Europe, then the rest. The capital comes from the feature code (phase 7).
-- [ ] **Landmarks for the best-known places**, also when they are not capitals: Bergen (Bryggen), Cappadocia (hot-air balloons in the sky, only at sunrise and in calm, clear weather, like the real flights, over the rock chimneys), and the most visited cities.
+- [ ] **Landmarks for the best-known places**, also when they are not capitals: Bergen (Bryggen) and the most visited cities.
+- [x] Cappadocia (2026-11-25): every place in the province of Nevşehir, also a small town like Göreme, gets the rock chimneys (`AREA_LANDMARKS` in `places/skyline.js`). Hot-air balloons fly over them at sunrise, only in calm, dry weather with few clouds, like the real flights (`places/balloons.js`). They rise from behind the land, drift with the wind and land behind it again, about 1.5 hours after sunrise.
 - [ ] **Famous bridges** (Alp, 2026-11-25). A bridge spans the water, so it can cross the lake or the sea in the scene, with the water and the reflection under it. First: the Golden Gate Bridge in San Francisco (red, with 2 tall towers and long cables), and the 3 bridges over the Bosphorus in Istanbul (the 15 July Martyrs Bridge, the Fatih Sultan Mehmet Bridge and the Yavuz Sultan Selim Bridge), with lights on the cables at night. Then more: Tower Bridge in London, the Sydney Harbour Bridge next to the Opera House, and the Brooklyn Bridge in New York. Check how it looks in each season: over the ice in winter and over the open sea in summer.
 - [ ] **A place can have more than one landmark** (Alp, 2026-11-25), for example the Eiffel Tower and the Arc de Triomphe in Paris. They stand apart, with buildings between them.
 - [x] Mosques, churches and temples come only as a landmark, not in the streets of a style (Alp, 2026-11-25), so a city is not full of them.
@@ -204,6 +206,7 @@ One web app works on all screens, so the shared base comes first.
 
 ## Small items
 
+- [ ] **The demo panel for every visitor** (Alp, 2026-11-25: "this demo part is so useful we could maybe even let a user use it too"). A small button in a corner opens the panel, so a visitor can try the seasons, the times of day, the tour and the sky. The Edit button stays out of it (`?edit` keeps it for Alp). `?demo` still opens it at the start.
 - [ ] **Time and units in the visitor's own style** (Alp, 2026-11-25). Now the clock is 24 hours, and the weather line is °C and km/h, like en-GB, for everyone. Follow the visitor's own browser language (`navigator.language`, with `Intl.DateTimeFormat` for 12 or 24 hours): a visitor from the US gets 3:45 PM, °F and mph, and a visitor from Norway gets 15:45, °C and km/h. It follows the visitor, not the searched city: a person in the US who looks at Oslo still reads °F. Maybe a small switch in the panel later. Check that 12-hour time with AM and PM fits the pixel clock.
 - [x] Speed (2026-11-21): a frame took 11 to 18 ms, now about 2 to 4 ms (`tools/speed/time-frames.js`). The 2 joins beside a season were drawn while off the screen, and their margins never show. The palm's crown is cached at 48 moments of its sway loop.
 - [x] Winter pines in a pixel-art style: narrow cone, sloped strokes with light patches and dark tips, a spire, bark lines, and snow in its own colors.

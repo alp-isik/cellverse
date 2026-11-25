@@ -84,9 +84,18 @@ body {
     margin-bottom: calc(2 * var(--fine-pixel));
 }
 
-/* The place name and the magnifier: a button without the look of a form button. On hover and while
-   the search is open, a dark box shows that it can be clicked. */
-#place {
+/* The place name, and the house button next to it while a searched city shows. */
+#place-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(1 * var(--fine-pixel));
+}
+
+/* The place name with the magnifier, and the house: buttons without the look of a form button. On
+   hover and while the search is open, a dark box shows that they can be clicked. */
+#place,
+#place-home {
     display: flex;
     align-items: center;
     gap: calc(3 * var(--fine-pixel));
@@ -97,7 +106,13 @@ body {
     cursor: pointer;
 }
 
+/* hidden must win over display: flex above. */
+#place-home[hidden] {
+    display: none;
+}
+
 #place:hover,
+#place-home:hover,
 #place[aria-expanded="true"] {
     background: rgba(0, 0, 0, 0.35);
 }
