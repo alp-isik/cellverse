@@ -185,7 +185,8 @@ body {
 }
 
 #city-search button:hover,
-#city-search button:focus-visible {
+#city-search button:focus-visible,
+#city-choices button.is-marked {
     background: rgba(255, 255, 255, 0.25);
 }
 
