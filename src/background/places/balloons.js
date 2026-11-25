@@ -73,7 +73,7 @@ const balloonPictures = new Map();
 
 // True when the balloons fly now: in Cappadocia, in the hours around sunrise, in calm and dry weather.
 function areBalloonsFlying(hoursFromSunrise) {
-  if (!isLandmarkShown("TR/Cappadocia")) {
+  if (!isLandmarkShown("Rock Chimneys")) {
     return false;
   }
   const lastLandingHours = FIRST_START_HOURS + START_SPREAD_HOURS + SHORTEST_FLIGHT_HOURS + FLIGHT_SPREAD_HOURS;

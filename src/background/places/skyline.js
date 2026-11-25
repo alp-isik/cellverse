@@ -20,14 +20,14 @@ import { LANDMARKS } from "./landmarks.js";
 const BIG_CITY_POPULATION = 100000;
 
 let isSkylineShown = false;
-// The landmark of the place, a key of LANDMARKS, or null.
-let shownLandmark = null;
+// The landmarks the place shows, left to right: { name, landmark, x }, with x in grid steps.
+let shownLandmarks = [];
 // The building style of the city (see building-styles.js).
 let buildingStyle = BUILDING_STYLES.general;
 
-// True when the skyline shows this city's landmark: a key of LANDMARKS, like "AU/Sydney".
-export function isLandmarkShown(cityKey) {
-  if (shownLandmark === cityKey) {
+// True when the place shows this landmark: a key of LANDMARKS, like "Sydney Opera House".
+export function isLandmarkShown(name) {
+  if (shownLandmarks.some((shown) => shown.name === name)) {
     return true;
   }
   return false;
@@ -45,37 +45,52 @@ export function isBigCity(city) {
   return false;
 }
 
-// The landmarks of a whole area, by the country code and the province (admin1 in the geocoding
-// answer): a place known for the land around it, not for one city. Every place there gets it, also a
-// small town. Cappadocia lies in the province of Nevşehir. The key uses the name the API gives.
-const AREA_LANDMARKS = {
-  "TR/Nevşehir Province": "TR/Cappadocia",
+// The landmarks of each place, by its city key (see getCityKey), left to right. A place shows the soul
+// of the city: 1 landmark, 2 for a well-known city, up to 3 for a city with very much to show. The
+// key has the country, so London in Canada does not get Big Ben. The full list is in docs/places.md.
+export const PLACE_LANDMARKS = {
+  "FR/Paris": ["Eiffel Tower"],
+  "AU/Sydney": ["Sydney Opera House"],
+  "NO/Oslo": ["Oslo Opera House"],
+  "TR/Istanbul": ["Blue Mosque"],
+  "TR/Ankara": ["Anıtkabir", "Atakule"],
+  "GB/London": ["Big Ben"],
+  "US/New York": ["Empire State Building"],
+  "JP/Tokyo": ["Tokyo Tower"],
+  "IT/Rome": ["Colosseum"],
 };
 
-// The landmark of a place, a key of LANDMARKS: its own, or else the one of its area, or else null.
-function getLandmarkKey(city) {
+// The landmarks of a whole area, by the country code and the province (admin1 in the geocoding
+// answer): a place known for the land around it, not for one city. Every place there gets them, also a
+// small town. Cappadocia lies in the province of Nevşehir. The key uses the name the API gives.
+export const AREA_LANDMARKS = {
+  "TR/Nevşehir Province": ["Rock Chimneys"],
+};
+
+// The names of the landmarks of a place: its own, or else the ones of its area, or else none.
+function getLandmarkNames(city) {
   if (city === null) {
-    return null;
+    return [];
   }
   const cityKey = getCityKey(city);
-  if (Object.hasOwn(LANDMARKS, cityKey)) {
-    return cityKey;
+  if (Object.hasOwn(PLACE_LANDMARKS, cityKey)) {
+    return PLACE_LANDMARKS[cityKey];
   }
   const areaKey = getCountryCode(city) + "/" + city.admin1;
   if (city.admin1 !== undefined && Object.hasOwn(AREA_LANDMARKS, areaKey)) {
     return AREA_LANDMARKS[areaKey];
   }
-  return null;
+  return [];
 }
 
 // The one rule for every place: the start place, the visitor's own place and a searched city.
 // A big city gets the skyline in the building style of the place. Any place, big or small, gets its
-// landmark if it has one. The cached land must be drawn again, so the cache gets a new variant.
+// landmarks if it has some. The cached land must be drawn again, so the cache gets a new variant.
 export function showSkylineForCity(city) {
   isSkylineShown = isBigCity(city);
-  shownLandmark = getLandmarkKey(city);
+  shownLandmarks = placeLandmarks(getLandmarkNames(city));
   buildingStyle = BUILDING_STYLES.general;
-  if (!isSkylineShown && shownLandmark === null) {
+  if (!isSkylineShown && shownLandmarks.length === 0) {
     setSceneVariant("");
     return;
   }
@@ -85,22 +100,40 @@ export function showSkylineForCity(city) {
   setSceneVariant("city " + getCityKey(city));
 }
 
-// Where the landmarks stand in the scene: the left side, in grid steps. No other building stands on the
+// Where the first landmark stands in the scene, right of the lake, in grid steps. The next ones stand
+// to its right, LANDMARK_GAP apart, so the city shows between them. No other building stands on a
 // landmark's spot, so it shows clearly against the mountains.
 export const LANDMARK_X = 222;
+const LANDMARK_GAP = 8;
+// A landmark that would reach past this x is left out, so it does not stand in the join.
+const LAST_LANDMARK_X = WIDTH - 4;
 
 // The width of a landmark, in grid steps.
 function getLandmarkWidth(landmark) {
   return landmark.rows[0].length * FINE_PIXEL;
 }
 
-// True when a building from left to right, in the scene's own x, would stand on the landmark's spot.
-function isOnLandmarkSpot(left, right) {
-  if (shownLandmark === null) {
-    return false;
+// Gives each landmark of the list its place in the scene, left to right.
+function placeLandmarks(names) {
+  const placed = [];
+  let x = LANDMARK_X;
+  for (const name of names) {
+    const landmark = LANDMARKS[name];
+    if (x + getLandmarkWidth(landmark) > LAST_LANDMARK_X) {
+      break;
+    }
+    placed.push({ name: name, landmark: landmark, x: x });
+    x += getLandmarkWidth(landmark) + LANDMARK_GAP;
   }
-  if (right > LANDMARK_X - 2 && left < LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark]) + 2) {
-    return true;
+  return placed;
+}
+
+// True when a building from left to right, in the scene's own x, would stand on a landmark's spot.
+function isOnLandmarkSpot(left, right) {
+  for (const shown of shownLandmarks) {
+    if (right > shown.x - 2 && left < shown.x + getLandmarkWidth(shown.landmark) + 2) {
+      return true;
+    }
   }
   return false;
 }
@@ -232,8 +265,10 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
     drawBuildings(colors, fromX, toX, getHeightShare, baseY);
     drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
   }
-  if (shownLandmark !== null && fromX <= LANDMARK_X && toX >= LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark])) {
-    drawLandmark(LANDMARKS[shownLandmark], colors.farMountain, baseY);
+  for (const shown of shownLandmarks) {
+    if (fromX <= shown.x && toX >= shown.x + getLandmarkWidth(shown.landmark)) {
+      drawLandmark(shown.landmark, shown.x, colors.farMountain, baseY);
+    }
   }
 }
 
@@ -302,14 +337,14 @@ function drawBuildingPicture(picture, palette, left, topY, fromX, toX, bottomY) 
 // looks a bit far away, and the dusk and the night darken it like the mountains.
 const LANDMARK_COLOR_SHARE = 0.85;
 
-// A landmark stands on the shore, in its own colors, mixed a little with the far mountains.
-function drawLandmark(landmark, farMountainColor, baseY) {
+// A landmark stands on the shore at x, in its own colors, mixed a little with the far mountains.
+function drawLandmark(landmark, x, farMountainColor, baseY) {
   const palette = {};
   for (const [letter, color] of Object.entries(landmark.colors)) {
     palette[letter] = mixColors(farMountainColor, color, LANDMARK_COLOR_SHARE);
   }
   const topY = baseY - landmark.rows.length * FINE_PIXEL;
-  drawColorPicture(landmark.rows, palette, LANDMARK_X, topY, FINE_PIXEL);
+  drawColorPicture(landmark.rows, palette, x, topY, FINE_PIXEL);
 }
 
 // The street lights stand this far apart along the shore, in grid steps, and this high above the

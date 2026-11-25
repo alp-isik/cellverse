@@ -10,8 +10,8 @@ OUTPUT_FILE = Path(__file__).resolve().parents[2] / 'src' / 'background' / 'plac
 HEADER = '''// The landmarks, drawn in our own style, one character per fine pixel (half a grid step). Each landmark
 // has its own colors, and "." is empty. The light comes from the left, like in the rest of the scene.
 // They stand right of the lake, on the far shore, and rise well above the other buildings, so each one
-// is easy to know (see skyline.js). The key is the city's country code and name (see getCityKey), so
-// London in Canada does not get Big Ben.
+// is easy to know (see skyline.js). The key is the landmark's name. Which place shows which landmarks
+// is in PLACE_LANDMARKS (see skyline.js).
 // Made by tools/landmarks/write-landmarks.py: change the pictures there, then run it again.
 export const LANDMARKS = {
 '''

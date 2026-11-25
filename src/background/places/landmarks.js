@@ -1,13 +1,13 @@
 // The landmarks, drawn in our own style, one character per fine pixel (half a grid step). Each landmark
 // has its own colors, and "." is empty. The light comes from the left, like in the rest of the scene.
 // They stand right of the lake, on the far shore, and rise well above the other buildings, so each one
-// is easy to know (see skyline.js). The key is the city's country code and name (see getCityKey), so
-// London in Canada does not get Big Ben.
+// is easy to know (see skyline.js). The key is the landmark's name. Which place shows which landmarks
+// is in PLACE_LANDMARKS (see skyline.js).
 // Made by tools/landmarks/write-landmarks.py: change the pictures there, then run it again.
 export const LANDMARKS = {
   // The Eiffel Tower: a bronze lattice, lit on the left, with 2 platforms and an arch between the
   // legs. e the dark iron, f the lit side, g the shaded side.
-  "FR/Paris": {
+  "Eiffel Tower": {
     colors: {
       e: "#4a3628",
       f: "#a87e5a",
@@ -67,7 +67,7 @@ export const LANDMARKS = {
   // The Opera House: cream shells with a dark open face under each tip, on a sandstone podium with
   // broad steps on the left. w the shells, g their shade, p the rim of the open face, k the open
   // face and the windows, c the podium, l its lit terrace, h its steps and shade.
-  "AU/Sydney": {
+  "Sydney Opera House": {
     colors: {
       w: "#f8f2e0",
       g: "#c6c2b4",
@@ -111,7 +111,7 @@ export const LANDMARKS = {
   // The Opera House: a white marble roof that slopes down into the water, a glass front and the
   // tall stage tower. w the marble, p its shade, b the glass, q a reflection in the glass, v the
   // metal stage tower, g the frames and panel lines.
-  "NO/Oslo": {
+  "Oslo Opera House": {
     colors: {
       w: "#f6f6f0",
       p: "#c4c8ce",
@@ -144,7 +144,7 @@ export const LANDMARKS = {
   // The Blue Mosque: a big dome over half domes and corner domes, and 4 minarets. c the stone, l
   // its lit side, h its shade, k the windows, u the lit side of the domes, m the domes, n their
   // shade and the minaret caps, a the gold tips.
-  "TR/Istanbul": {
+  "Blue Mosque": {
     colors: {
       c: "#ddd4c2",
       l: "#eee8da",
@@ -189,7 +189,7 @@ export const LANDMARKS = {
   // Big Ben with its clock, and the Houses of Parliament with Victoria Tower on the right. c the
   // stone, l its lit side, h its shade, k the windows and the clock hands, w the clock face, r the
   // slate roofs, a the gold tips.
-  "GB/London": {
+  "Big Ben": {
     colors: {
       c: "#d2bc8e",
       l: "#ead8ae",
@@ -252,7 +252,7 @@ export const LANDMARKS = {
   },
   // The Empire State Building: a stone tower with setbacks and long rows of windows. c the stone, l
   // its lit side, h its shade, b the windows on the lit side, k the windows on the shaded side.
-  "US/New York": {
+  "Empire State Building": {
     colors: {
       c: "#d0cabb",
       l: "#ece7d8",
@@ -321,7 +321,7 @@ export const LANDMARKS = {
   },
   // Tokyo Tower: a red and white lattice tower with 2 white decks. r the red, s the shaded red, w
   // the white, v the shaded white, k the deck windows.
-  "JP/Tokyo": {
+  "Tokyo Tower": {
     colors: {
       r: "#e85234",
       s: "#b0301e",
@@ -382,7 +382,7 @@ export const LANDMARKS = {
   },
   // The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on
   // the right. c the stone, l its lit ledges, h its shade, k the arches, d the inner ring in shade.
-  "IT/Rome": {
+  "Colosseum": {
     colors: {
       c: "#e6d0a4",
       l: "#f6e6c4",
@@ -423,7 +423,7 @@ export const LANDMARKS = {
   // kilim motifs, the higher hall behind it, on a tall stone terrace with broad steps, and a
   // Turkish flag on a pole on the left. c the stone, l its lit side, h its shade, k the hall
   // between the pillars, r the red of the flag, w its white, p the pole, a its gold tip.
-  "TR/Ankara": {
+  "Anıtkabir": {
     colors: {
       c: "#e2d6c0",
       l: "#f2eadb",
@@ -484,7 +484,7 @@ export const LANDMARKS = {
   // doors and windows cut into the rock, in front of a ridge with a pink band. c the stone, l its
   // lit side, h its shade, k the doors and windows, r the ridge, p its pink band, m the dark caps,
   // n their lit side.
-  "TR/Cappadocia": {
+  "Rock Chimneys": {
     colors: {
       c: "#ead9b8",
       l: "#f7ebd2",
@@ -532,6 +532,88 @@ export const LANDMARKS = {
       "rlllcccclllllcccccchhhlllccclllllccckkcchhhhlllcccllllcccccchhhh",
       "rlllccccllllccccccchhhlllccclllllccckkccchhhlllcccllllcccccchhhh",
       "rlllccccllllccccccchhlllcccclllllccckkccchhlllccccllllcccccchhhh",
+    ],
+  },
+  // Atakule: a slim concrete tower with a round head, a band of blue glass and a small dome, over a
+  // low shopping centre. c the concrete, l its lit side, h its shade and the mast, b the glass, q
+  // its lit edge, g the window frames, a the red light on the mast.
+  "Atakule": {
+    colors: {
+      c: "#e4e2dc",
+      l: "#f4f3ef",
+      h: "#aeaca6",
+      b: "#3f6f9a",
+      q: "#7ea6c8",
+      g: "#2c4a66",
+      a: "#d84a3a",
+    },
+    rows: [
+      "..........a...........",
+      "..........h...........",
+      "..........h...........",
+      "..........h...........",
+      "..........h...........",
+      "..........h...........",
+      "........cccccc........",
+      "......ccccccccch......",
+      ".....ccccccccccch.....",
+      "....llllllllllllll....",
+      "....qgbgbgbgbgbgbb....",
+      "....qgbgbgbgbgbgbb....",
+      "....qgbgbgbgbgbgbb....",
+      "....qgbgbgbgbgbgbb....",
+      "....qgbgbgbgbgbgbb....",
+      "....llllllllllllll....",
+      ".....ccccccccccch.....",
+      "......ccccccccch......",
+      ".......ccccccch.......",
+      "........ccccch........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      ".........lchh.........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      "........lcchch........",
+      ".llllllllllllllllllll.",
+      ".lcccccccccccccccccch.",
+      ".lcccccccccccccccccch.",
+      ".lcbbbbbbbbbbbbbbbbch.",
+      ".lcbbbbbbbbbbbbbbbbch.",
+      ".lcccccccccccccccccch.",
+      ".lcccccccccccccccccch.",
+      ".lcccccccccccccccccch.",
     ],
   },
 };
