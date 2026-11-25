@@ -52,6 +52,8 @@ One scale for the whole scene (`drawing/sizes.js`): we look from a hill, with ou
 | Beach towel (2) | 0.9 x 1.8 m, pointing to the sea | 168 | 6.5 x 9.5 (a bit long, so it reads as a towel) |
 | Beach umbrella | 2.1 m tall, 1.8 m wide | 163 | 15 x 12.5 |
 | Duck | 0.6 m long | 133 (water) | 3 (a bit big, so it shows) |
+| Jetty (summer lake) | 1.6 m wide | 129 to 141 (water) | 5 wide at the far end, 7 at the shore |
+| Water lily pad | about 0.4 m | 133 to 136 (water) | 2 to 3 (a bit big, so they show) |
 | Sydney ferry | about 35 m long | 104 (water, near the far shore) | 8 |
 | Hot-air balloon | about 25 m tall, 18 m wide | 101.5 to 105 (over the far land) | 4 to 14 tall (they fly at a height on the screen, not in meters, so all show above the mountains) |
 
@@ -186,7 +188,8 @@ Alp, 2026-11-25: every place should look like itself, not like one loop for all 
   - [x] The land facts of the whole world (2026-11-25): for each cell of 0.05 degrees, the distance to the sea, a lake and a big river, the relief and the height, from Natural Earth, HydroLAKES and NOAA ETOPO 2022. One PNG for each block of 10 x 10 degrees in `public/land/`, read by `getLandAt` in `world/land.js`. No outside service, no login. Alp chose (2026-11-25) to skip the MODIS land cover: desert, steppe, savanna and tundra come from the climate (Köppen rules) instead.
   - [x] The mountains fit the land (2026-11-25, `getMountainShare` in `land.js`): low hills on flat land (40 m of relief or less), the full mountains from 300 m. Low hills have no snow. `?land=flat`, `hills` or `steep` for testing.
   - [x] The data credits behind an i button in the demo panel: Open-Meteo, BigDataCloud, Natural Earth, HydroLAKES, NOAA ETOPO.
-  - [ ] The sea beach only where the sea is 5 km away or less. Inland, a summer lake scene in its place (a meadow, leafy trees, a wooden jetty, water lilies), where a lake is 2 km away or less. Then fields or a forest for a place with no water near.
+  - [x] The sea beach only where the sea is 5 km away or less (2026-11-25, `isNearTheSea` in `season.js`). Inland, the summer lake in its place (`seasons/summer-lake.js`): a meadow, leafy trees, the bench, a wooden jetty and water lilies.
+  - [ ] Fields or a forest in summer for a place with no water near (no lake within 2 km). See "Scene versions for every season".
   - [ ] **Scene versions for every season** (Alp, 2026-11-25: "the lake doesnt show in between"). Now spring, autumn and winter all stand by a lake, so a place with no lake near still shows one in those seasons, and in the joins. Each season needs versions by the land, picked by one rule from `getLandAt`, like the summer scenes by place: by the sea (a shore, no beach outside summer), by a lake (the scenes now), by a river, and with no water (fields, a meadow or a forest up to the far mountains). The joins must work between any two versions, so the water ends in a shore where a version without water comes next.
   - [ ] Far mountains from a wider view: the relief now looks about 9 km around the place, so Denver (140 m) gets low hills, but the Rockies stand 30 km away. Idea: a sixth layer with the highest land within about 50 km.
   - [ ] Low hills in a snowy winter: now they are bare grey rock, because they stay under the snow line. Real low hills there are white with dark forest.

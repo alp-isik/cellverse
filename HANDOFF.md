@@ -2,25 +2,19 @@
 
 The plan for right now. The full checklist and the history are in [PLAN.md](PLAN.md). When this goal is done, this note gets the next goal.
 
-Branch: `land-facts`, committed, not merged. `main` is pushed and clean (last: `2640b58`).
+Branch: `main`. The land work is merged.
 
 ## Goal
 
-Finish step 3 of PLAN.md "Next": the land fits the place. Ås must stop showing a sea beach.
+Scene versions by the land for spring, autumn and winter (PLAN.md phase 7, "Scene versions for every season"). Now every season but summer stands by a lake, so a place with no lake near still shows one.
 
-1. The sea beach (summer scene "summer") only where `seaKm` is 5 or less. Inland, summer needs a lake scene: a new scene (meadow, leafy trees, a wooden jetty, water lilies). Lake: `lakeKm` 2 or less. Add a test land for it to `TEST_LANDS` in `land.js` (`?land=`).
-2. Then the scene versions for spring, autumn and winter (no lake where there is none, see PLAN.md "Scene versions for every season").
-3. Devlog entry 35: mild winter follow-ups (spring trees, bench, fallen leaves, summer scenes by place) and the land facts. Screenshots: `land-flat-winter` and `land-hills-winter`.
-4. Merge `land-facts` to `main` when it works, and delete the branch.
+1. Pick the kinds: by the sea (a shore, no beach outside summer), by a lake (the scenes now), by a river, and with no water (fields, a meadow or a forest).
+2. One rule from `getLandAt` picks the version, like `isNearTheSea` in `season.js`. Lake: `lakeKm` 2 or less.
+3. The joins must work between any two versions: the water ends in a shore where the next version has none.
 
-## Done
+## Done (2026-11-25)
 
-- The land facts of the whole world: 460 blocks, 13.6 MB in `public/land/`, 5 layers (sea, lake, river, relief, height). Built by `tools/land/build-land.py`, read by `getLandAt` in `src/background/world/land.js`. Checked in Chrome: Ås, Berlin, Bergen and open sea.
-- MODIS removed (Alp, 2026-11-25: as independent and clean as it can be). `pyhdf` uninstalled.
-- The mountains follow the relief (`getMountainShare`): 0.2 at 40 m or less, full at 300 m or more. Set each frame in `showLandOfPlace` (`main.js`), cached by `setLandVariant` (`canvas.js`).
-- `?land=flat|hills|steep` test value and the `land-*` screenshot cases. Without `?land=`, screenshots keep full mountains (no network).
-- Data credits behind an i button in the demo panel (`index.html`, `styles.css`, `toggleCredits` in `ui/demo.js`) and in the README.
-- Docs: PLAN.md, README.md, CLAUDE.md, docs/code-notes.md, tools/land/README.md. Tests: 120 pass, build OK.
+- The land facts of the world (`world/land.js`, `tools/land/`, `public/land/`), the mountains by the relief, the summer lake in place of the beach away from the sea, the data credits behind the i button. Devlog entry 35.
 
 ## Open
 
@@ -30,9 +24,9 @@ Finish step 3 of PLAN.md "Next": the land fits the place. Ås must stop showing 
 
 ## Files
 
-- [tools/land/README.md](tools/land/README.md): the data, the setup, the build.
-- [src/background/world/land.js](src/background/world/land.js): reads the block of the place.
-- [src/background/world/season.js](src/background/world/season.js): `getPlaceSceneRing`, where the beach and lake rule goes.
+- [src/background/world/season.js](src/background/world/season.js): `getPlaceSceneRing` and `isNearTheSea`.
+- [src/background/seasons/summer-lake.js](src/background/seasons/summer-lake.js): the newest scene, a model for the next ones.
+- [src/background/world/joins.js](src/background/world/joins.js): how two scenes meet.
 - [PLAN.md](PLAN.md): "The land fits the place too", "Every kind of landscape".
 
 ## Skills
