@@ -140,7 +140,7 @@ function drawHillDetails(colors, blades, leaves) {
 // tuft grows at each leg. It is 1.8 m wide and 0.9 m tall, on the scale of sizes.js.
 const BENCH = { left: 155, width: 14, backTopY: 163, seatY: 167, groundY: 170 };
 
-function drawBench(colors) {
+export function drawBench(colors) {
   const right = BENCH.left + BENCH.width;
 
   // The iron ends: a post from the backrest down to the ground, a foot, and an armrest to the front.

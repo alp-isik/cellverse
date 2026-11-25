@@ -266,7 +266,7 @@ const SWAYING_TREE_MARGIN = 3;
 // A tree in the wind, from its own cached picture, in strips one grid step high. Each strip moves
 // sideways by the sway, more the higher it is, so the crown bends and the foot stays still.
 // A stronger wind bends it further (see wind.js), and each tree sways at its own moment.
-function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors) {
+export function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors) {
   const area = {
     x: Math.floor(box.left) - SWAYING_TREE_MARGIN,
     y: Math.floor(box.top) - SWAYING_TREE_MARGIN,
@@ -311,7 +311,7 @@ function drawLeafDabs(dabs) {
 // A trunk or limb that gets thinner toward its end. Like the marker trunks in the inspiration,
 // it has a light left edge, a middle color, a dark right side and short bark marks.
 // colors needs trunkLight, trunk, trunkShade and bark.
-function drawLimb(fromX, fromY, toX, toY, startWidth, endWidth, colors) {
+export function drawLimb(fromX, fromY, toX, toY, startWidth, endWidth, colors) {
   const length = Math.hypot(toX - fromX, toY - fromY);
   for (let distance = 0; distance <= length; distance += FINE_PIXEL) {
     const share = distance / length;
