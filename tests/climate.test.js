@@ -2,7 +2,7 @@
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 
 import { describe, expect, it } from "vitest";
-import { getMiddleMonthOf, isMildWinterWith, isWeatherPossibleWith, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
+import { getMiddleMonthOf, isMildWinterWith, isRainforestWith, isWeatherPossibleWith, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
 
 const MONTH_TEMPERATURES = {
   singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
@@ -92,6 +92,25 @@ describe("isMildWinterWith", () => {
   it("gives Oslo and Tromsø a cold winter, with a frozen lake", () => {
     expect(isMildWinterWith(MONTH_TEMPERATURES.oslo)).toBe(false);
     expect(isMildWinterWith(MONTH_TEMPERATURES.tromso)).toBe(false);
+  });
+});
+
+describe("isRainforestWith", () => {
+  const SINGAPORE_RAIN = [240, 160, 185, 180, 170, 135, 150, 150, 140, 165, 255, 290];
+  // Niamey in Niger is hot all year, but dry for half of it.
+  const NIAMEY = {
+    temperatures: [24.5, 27.5, 31.5, 34, 33.5, 31, 28.5, 27.5, 28.5, 30.5, 28.5, 25.5],
+    rain: [0, 0, 3, 8, 35, 75, 140, 190, 90, 15, 1, 0],
+  };
+
+  it("gives a rainforest to Singapore, where every month is warm and wet", () => {
+    expect(isRainforestWith(MONTH_TEMPERATURES.singapore, SINGAPORE_RAIN)).toBe(true);
+  });
+
+  it("gives no rainforest to dry Niamey, to cool Oslo, or when the rain is not known", () => {
+    expect(isRainforestWith(NIAMEY.temperatures, NIAMEY.rain)).toBe(false);
+    expect(isRainforestWith(MONTH_TEMPERATURES.oslo, SINGAPORE_RAIN)).toBe(false);
+    expect(isRainforestWith(MONTH_TEMPERATURES.singapore, null)).toBe(false);
   });
 });
 

@@ -15,7 +15,7 @@ The next part of PLAN.md "Next" 2, scenes that fit the place: the spring trees b
 
 ## Open
 
-- Open-Meteo counts 10 years of daily data as about 52 requests, and allows 5,000 an hour. Test many places slowly.
+- Open-Meteo counts 10 years of daily data with 3 values as about 78 requests, and allows 5,000 an hour. Test many places slowly.
 - Alp's ideas in the plan, not started: people that vanish at the edge of a scene, village houses for places under 100 000 people (far shore and front), a credit for Open-Meteo on the page.
 
 ## Files

@@ -35,6 +35,7 @@ import {
   isLateSpring,
 } from "../life/animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
+import { drawBench } from "./autumn.js";
 import { place } from "../sky/sun.js";
 import { pickPlaceStyle } from "../places/place-style.js";
 
@@ -74,12 +75,21 @@ const SPRING_COLORS = {
   houseRoofOther: "#4f6a8a",
   houseDoor: "#6b4a32",
   houseWindow: "#3a4a5a",
+  // A white garden bench with dark green iron ends (see drawBench in autumn.js).
+  benchLight: "#ffffff",
+  bench: "#e6e0d6",
+  benchShade: "#b4ab9e",
+  benchIron: "#2c4a38",
+  // The tulips next to the bench: red, pink and yellow, with green stems and leaves.
+  tulips: ["#e0383e", "#ff8fb8", "#ffd84d"],
+  tulipLeaf: "#3f8a34",
   // The butterflies: a yellow one, a white one and a blue one (see animals.js).
   butterflies: ["#ffd84d", "#f8f8f0", "#8fb8ff"],
 };
 
 // The trees of spring by place: blossomTree is the big trees from dark to light, blossomBush one tree
 // in four on the far shore, and petals the petals that fall. A green tree has no petals.
+// fallenLeaves are the petals that lie on the bench.
 const SPRING_TREE_LOOKS = {
   // Fresh green leafy trees, like the trees of the bay (Alp, 2026-11-25), but a lighter spring green,
   // so spring and summer still look different.
@@ -87,18 +97,22 @@ const SPRING_TREE_LOOKS = {
     blossomTree: ["#2a6428", "#4a9636", "#7cc444", "#c2ea6e"],
     blossomBush: ["#4f9448", "#86c25e", "#b8e07a"],
     petals: [],
+    // The bench calls them fallen leaves: here a few small flowers lie on it.
+    fallenLeaves: ["#ffd84d", "#ff8fb8", "#ffffff"],
   },
   // Bird cherry: green leaves below, cream-white flowers on top.
   birdCherry: {
     blossomTree: ["#2f6b2a", "#5a9a3a", "#e6dcb8", "#fbf6e2"],
     blossomBush: ["#a89c74", "#d8ceaa", "#f6f0d8"],
     petals: ["#e6dcb8", "#fbf6e2"],
+    fallenLeaves: ["#e6dcb8", "#fbf6e2", "#e6dcb8"],
   },
   // Cherry: green leaves below, pink blossoms on top.
   cherry: {
     blossomTree: ["#2f6b2a", "#5a9a3a", "#e27aa8", "#f8c6dc"],
     blossomBush: ["#b8628c", "#e08ab4", "#ffd0e4"],
     petals: ["#e27aa8", "#f8c6dc"],
+    fallenLeaves: ["#e27aa8", "#f8c6dc", "#e27aa8"],
   },
 };
 
@@ -140,7 +154,9 @@ export const SPRING_MODELS = [
   makeCherryTreeModel("cherry tree 3", 258, 168, 58),
   makeCherryTreeModel("cherry tree 4", 298, 172, 83),
   makeSpringTuftModel("tuft 1", 120, 152),
-  makeSpringTuftModel("tuft 2", 150, 170),
+  // The bench stands where the autumn bench stands, facing the lake. Tuft 2 is left of it.
+  makeModel("bench", { left: 146, top: 163, width: 23, height: 7 }, drawSpringBench),
+  makeSpringTuftModel("tuft 2", 138, 170),
   makeSpringTuftModel("tuft 3", 196, 166),
   makeSpringTuftModel("tuft 4", 222, 152),
   // Added on 2026-11-21. A seeded random plans their leaves, so the other random parts of the
@@ -191,6 +207,35 @@ function drawSpringForest(colors, fromX, toX) {
 // edits of the edit mode still find them.
 function makeCherryTreeModel(name, x, baseY, height) {
   return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.blossomTree);
+}
+
+// The tulips by the bench: { dx, height, color } for each one, left of the left end of the bench. They
+// stay clear of the path light at x 176 (see walk-path.js).
+const BENCH_TULIPS = [
+  { dx: 2, height: 3, color: 0 },
+  { dx: 3.5, height: 4, color: 1 },
+  { dx: 5, height: 3.5, color: 2 },
+  { dx: 6.5, height: 4.5, color: 0 },
+  { dx: 8, height: 3, color: 1 },
+];
+const BENCH_LEFT = 155;
+const BENCH_GROUND_Y = 170;
+
+// The white garden bench, with a small group of tulips to its left. Each tulip is a stem with a leaf
+// and a cup-shaped head: 3 fine pixels wide, with a notch in the middle of the top.
+function drawSpringBench(colors) {
+  drawBench(colors);
+  BENCH_TULIPS.forEach((tulip) => {
+    const x = BENCH_LEFT - tulip.dx;
+    const headY = BENCH_GROUND_Y - tulip.height;
+    ctx.fillStyle = colors.tulipLeaf;
+    ctx.fillRect(x, headY + 1, FINE_PIXEL, tulip.height - 1);
+    ctx.fillRect(x - FINE_PIXEL, BENCH_GROUND_Y - 1.5, FINE_PIXEL, 1.5);
+    ctx.fillStyle = colors.tulips[tulip.color];
+    ctx.fillRect(x - FINE_PIXEL, headY + FINE_PIXEL, 3 * FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x - FINE_PIXEL, headY, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x + FINE_PIXEL, headY, FINE_PIXEL, FINE_PIXEL);
+  });
 }
 
 // A grass tuft 10 steps wide. Its box takes in the dark patch and the blades (see drawGrassTuft).
