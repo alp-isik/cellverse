@@ -36,7 +36,7 @@ import {
 import { drawSydneyFerry } from "../world/ferry.js";
 import { BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import {
-  FARM_COLORS,
+  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,
@@ -69,7 +69,7 @@ const SPRING_COLORS = {
   hedge: "#3c7632",
   hedgeLight: "#6aac48",
   farFieldHaze: "#a3b8e0",
-  ...FARM_COLORS,
+  ...ROAD_COLORS,
   meadowLight: "#8fd65c",
   meadow: ["#62b44a", "#57a643", "#4c983c"],
   grass: "#4a8a3c",

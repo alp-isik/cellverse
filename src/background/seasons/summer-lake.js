@@ -32,7 +32,7 @@ import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish }
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
 import {
-  FARM_COLORS,
+  ROAD_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,
   getFishTopY,
@@ -50,7 +50,7 @@ export const SUMMER_FIELD_COLORS = {
   hedge: "#2c662c",
   hedgeLight: "#5c9c3c",
   farFieldHaze: "#9ab4d4",
-  ...FARM_COLORS,
+  ...ROAD_COLORS,
   // Round straw bales on the field after the harvest.
   strawBale: ["#a88a3a", "#d8b85a", "#f0dc8a"],
 };

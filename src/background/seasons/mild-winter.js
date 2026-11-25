@@ -32,7 +32,7 @@ import { drawPuddles, drawWalkPath } from "../drawing/walk-path.js";
 import { drawDucks } from "../life/animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import {
-  FARM_COLORS,
+  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,
@@ -64,7 +64,7 @@ export const MILD_WINTER_COLORS = {
   hedge: "#48443e",
   hedgeLight: "#6e6a5e",
   farFieldHaze: "#a4adbf",
-  ...FARM_COLORS,
+  ...ROAD_COLORS,
   farRoad: "#8c857b",
   // Winter grass: dull olive green, wet and flat.
   meadowLight: "#9ca67c",

@@ -184,6 +184,13 @@ function getCases() {
   cases.push({ name: "water-steep-winter-night", values: { land: "steep", season: "winter", hour: 23 } });
   cases.push({ name: "water-flat-tropical-join-fields-bay", values: { land: "flat", climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
   cases.push({ name: "water-river-tropical-join-rainforest-river", values: { land: "river", climate: "tropical", tour: "paused", cam: 3.5, hour: 12 } });
+  // The farm styles by place (see places/farms.js), on flat land with no water near: the Nordic red
+  // barn (Oslo, the start place), and a small place in Italy, the United States, Japan, Poland and Germany.
+  for (const place of ["IT/Montalcino", "US/Ames", "JP/Biei", "PL/Kazimierz", "DE/Celle"]) {
+    const placeName = place.split("/")[1].toLowerCase();
+    cases.push({ name: `farms-${placeName}`, values: { land: "flat", season: "summer", hour: 12, place: place, population: 5000 } });
+  }
+  cases.push({ name: "farms-nordic-winter-night", values: { land: "flat", season: "winter", hour: 17 } });
   // The spring trees by place (see spring.js): bird cherry in Oslo (the spring-* cases), cherry in
   // Japan, and green trees in London and in a small place with no style of its own.
   cases.push({ name: "spring-trees-tokyo", values: { season: "spring", hour: 12, skyline: "JP/Tokyo" } });
