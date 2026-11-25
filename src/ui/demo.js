@@ -24,8 +24,8 @@ import {
   place,
 } from "../background/sky/sun.js";
 import { getSkyColors } from "../background/sky/sky.js";
-import { getSeason, placeHasSeason } from "../background/world/season.js";
-import { getTourSpeed, isTourMode } from "../background/world/camera.js";
+import { SCENES, getScenesOfSeason, getSeason, placeHasSeason } from "../background/world/season.js";
+import { getSceneInView, getTourSpeed, isTourMode } from "../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
 
@@ -47,6 +47,8 @@ const hourSlider = document.getElementById("demo-hour");
 
 // The number keys 1 to 4 pick a season. Key 0 is the Now button.
 const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
+// The tooltip of each season button.
+const SEASON_KEY_TITLES = { spring: "Key 1", summer: "Key 2", autumn: "Key 3", winter: "Key 4" };
 
 // The speed to go back to after a pause.
 let speedBeforePause = 1;
@@ -131,6 +133,7 @@ function togglePause() {
 // The Now button: goes back to the real date, time and season, at normal speed, with the tour off.
 function goToNow() {
   setTestValue("season", null);
+  setTestValue("scene", null);
   setTestValue("tour", null);
   resetPageTime();
   speedBeforePause = 1;
@@ -162,15 +165,76 @@ function jumpToSeasonDate(season) {
 }
 
 // Picking a season ends the tour, and moves the date to a day in that season. A season the place does
-// not have has no button, and its key does nothing.
+// not have has no button, and its key does nothing. A season with more than one scene, like summer in
+// the tropics (the beach and the bay), shows a dot for each scene. Picking the shown season again goes
+// on to its next scene, like the next slide.
 function setSeason(season) {
   if (!placeHasSeason(season)) {
     return;
   }
+  const scenes = getScenesOfSeason(season);
+  const isSeasonShown = !isTourMode() && getSeason(getPageTime()) === season;
+  if (isSeasonShown && scenes.length > 1) {
+    const sceneIndex = scenes.indexOf(getSceneInView());
+    pickScene(scenes[(sceneIndex + 1) % scenes.length]);
+    return;
+  }
   setTestValue("tour", null);
   setTestValue("season", season);
+  setTestValue("scene", null);
   jumpToSeasonDate(season);
   showActiveButtons();
+}
+
+// A dot under a season button: the camera slides to that scene (see getRestIndex in camera.js). If the
+// page shows another season, the date moves to the scene's season first.
+function pickScene(sceneName) {
+  const season = SCENES[sceneName].season;
+  if (getSeason(getPageTime()) !== season) {
+    setTestValue("season", season);
+    jumpToSeasonDate(season);
+  }
+  setTestValue("tour", null);
+  setTestValue("scene", sceneName);
+  showActiveButtons();
+}
+
+// The dots under a season button, one for each scene of the season, and the filled one for the scene in
+// view. A season with one scene has none. The dots are drawn again only when the scenes change.
+function showSceneDots(button) {
+  const season = button.dataset.season;
+  const scenes = getScenesOfSeason(season);
+  let dots = button.querySelector(".scene-dots");
+  if (scenes.length < 2) {
+    if (dots !== null) {
+      dots.remove();
+    }
+    button.title = SEASON_KEY_TITLES[season];
+    return;
+  }
+  if (dots === null || dots.dataset.scenes !== scenes.join(" ")) {
+    if (dots !== null) {
+      dots.remove();
+    }
+    dots = document.createElement("span");
+    dots.className = "scene-dots";
+    dots.dataset.scenes = scenes.join(" ");
+    // The button names the scenes, so the dots are only a picture for a screen reader.
+    dots.setAttribute("aria-hidden", "true");
+    scenes.forEach((sceneName) => {
+      const dot = document.createElement("span");
+      dot.className = "scene-dot";
+      dot.dataset.scene = sceneName;
+      dots.append(dot);
+    });
+    button.append(dots);
+  }
+  const sceneInView = getSceneInView();
+  dots.querySelectorAll(".scene-dot").forEach((dot) => {
+    dot.classList.toggle("current", dot.dataset.scene === sceneInView);
+  });
+  const titles = scenes.map((sceneName) => SCENES[sceneName].title).join(", ");
+  button.title = `${SEASON_KEY_TITLES[season]}. Scenes: ${titles}. Press again for the next one.`;
 }
 
 // The Weather row: "" is the real weather, the others are for testing (see weather.js). A weather that
@@ -267,6 +331,17 @@ function colorHourSlider(sunTimes) {
   hourSlider.style.background = `linear-gradient(to right, ${colorStops.join(", ")})`;
 }
 
+// The season for the status line, with the scene in view when the season has more than one, like
+// "summer, bay".
+function getSeasonAndScene(now) {
+  const season = getSeason(now);
+  const sceneInView = getSceneInView();
+  if (getScenesOfSeason(season).length < 2 || sceneInView === null || SCENES[sceneInView].season !== season) {
+    return season;
+  }
+  return season + ", " + SCENES[sceneInView].title.toLowerCase();
+}
+
 // Shows the page time, the season, the time of day and the sun times. Runs 5 times per second.
 function updatePanel() {
   const now = getPageTime();
@@ -285,6 +360,7 @@ function updatePanel() {
   // Only the seasons of the place have a button (see climate.js).
   seasonButtons.forEach((button) => {
     button.hidden = !placeHasSeason(button.dataset.season);
+    showSceneDots(button);
   });
   // The same for the weather: a picked weather that never happens at the new place, like snow after a
   // search for Singapore, goes back to the real weather, and it has no button there.
@@ -297,7 +373,7 @@ function updatePanel() {
     button.hidden = button.dataset.weather !== "" && !isWeatherPossible(button.dataset.weather);
   });
 
-  statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeason(now)}, ${timeOfDay}`;
+  statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeasonAndScene(now)}, ${timeOfDay}`;
   sunTimesLabel.textContent =
     `sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
 
@@ -352,7 +428,15 @@ function startPanel() {
   editButton.hidden = !isEditAllowed;
 
   seasonButtons.forEach((button) => {
-    button.addEventListener("click", () => setSeason(button.dataset.season));
+    // A click on a dot picks that scene. A click anywhere else on the button picks the season.
+    button.addEventListener("click", (event) => {
+      const dot = event.target.closest(".scene-dot");
+      if (dot !== null) {
+        pickScene(dot.dataset.scene);
+      } else {
+        setSeason(button.dataset.season);
+      }
+    });
   });
   tourButtons.forEach((button) => {
     button.addEventListener("click", () => setTour(button.dataset.tour));
@@ -390,6 +474,9 @@ function startPanel() {
   showActiveButtons();
   updatePanel();
   setInterval(updatePanel, 200);
+  // Once more right after the first frames, when the camera stands on its scene, so the dots and the
+  // status show it at once (see getSceneInView in camera.js).
+  requestAnimationFrame(() => requestAnimationFrame(updatePanel));
 }
 
 if (!isPanelOff()) {

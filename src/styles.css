@@ -374,6 +374,27 @@ body {
     color: black;
 }
 
+/* The dots under a season button with more than one scene, like the dots under a photo slider:
+   one square per scene, filled for the scene in view (see showSceneDots in demo.js). They take the
+   text color, so they show on a lit button too. */
+.scene-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+}
+
+.scene-dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+}
+
+.scene-dot.current {
+    background: currentColor;
+}
+
 /* "appearance: none" removes the browser's own slider look,
    so the sky colors from demo.js show as the background. */
 #demo-hour {

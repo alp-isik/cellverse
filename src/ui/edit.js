@@ -23,7 +23,7 @@ import {
   setPickedModel,
 } from "../background/drawing/models.js";
 import { SCENES, getSeasonColorsLike } from "../background/world/season.js";
-import { camera, getSeasonAt, isCameraMoving, isTourMode } from "../background/world/camera.js";
+import { camera, getSceneAt, isCameraMoving, isTourMode } from "../background/world/camera.js";
 
 const editBar = document.getElementById("edit-bar");
 const editInfo = document.getElementById("edit-info");
@@ -94,7 +94,7 @@ function getSeasonInView() {
   if (!Number.isInteger(camera.position)) {
     return null;
   }
-  return getSeasonAt(camera.position);
+  return getSceneAt(camera.position);
 }
 
 // Turns a point on the page into a point on the scene's grid.

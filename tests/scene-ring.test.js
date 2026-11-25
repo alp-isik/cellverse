@@ -1,0 +1,55 @@
+// The scenes of the world for the shown place: one scene for each season it has, and more summer
+// scenes for a place with summer all year.
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { setTestValue } from "../src/core/test-values.js";
+import { place } from "../src/background/sky/sun.js";
+import { SCENES, getPlaceSceneRing, getScenesOfSeason, getSeason } from "../src/background/world/season.js";
+
+const OSLO = { latitude: 59.91, longitude: 10.75 };
+
+afterEach(() => {
+  setTestValue("climate", null);
+  place.latitude = OSLO.latitude;
+  place.longitude = OSLO.longitude;
+  vi.unstubAllGlobals();
+});
+
+describe("getPlaceSceneRing", () => {
+  it("gives a place with no snowy winter its 3 seasons", () => {
+    setTestValue("climate", "mild");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "spring"]);
+  });
+
+  it("gives a place with summer all year the beach and the bay, both summer", () => {
+    setTestValue("climate", "tropical");
+    const ring = getPlaceSceneRing("summer");
+    expect(ring).toEqual(["summer", "bay"]);
+    expect(ring.map((sceneName) => SCENES[sceneName].season)).toEqual(["summer", "summer"]);
+  });
+});
+
+describe("getScenesOfSeason", () => {
+  it("gives the 2 summer scenes in the tropics, and one scene elsewhere", () => {
+    setTestValue("climate", "tropical");
+    expect(getScenesOfSeason("summer")).toEqual(["summer", "bay"]);
+    setTestValue("climate", "mild");
+    expect(getScenesOfSeason("summer")).toEqual(["summer"]);
+  });
+});
+
+describe("the guess while the climate is not known", () => {
+  it("gives a place near the equator summer all year, and the calendar further away", () => {
+    // The climate request fails, so the climate stays unknown.
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("no network")));
+    // Singapore, with a place no other test uses.
+    place.latitude = 1.35;
+    place.longitude = 103.82;
+    expect(getSeason(new Date("2026-01-15T12:00:00Z"))).toBe("summer");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay"]);
+    // Oslo in January, also with a new place.
+    place.latitude = 59.95;
+    place.longitude = 10.71;
+    expect(getSeason(new Date("2026-01-15T12:00:00Z"))).toBe("winter");
+  });
+});
