@@ -35,7 +35,7 @@ import {
   isLateSpring,
 } from "../life/animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
-import { drawBench } from "./autumn.js";
+import { BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import { place } from "../sky/sun.js";
 import { pickPlaceStyle } from "../places/place-style.js";
 
@@ -75,11 +75,8 @@ const SPRING_COLORS = {
   houseRoofOther: "#4f6a8a",
   houseDoor: "#6b4a32",
   houseWindow: "#3a4a5a",
-  // A white garden bench with dark green iron ends (see drawBench in autumn.js).
-  benchLight: "#ffffff",
-  bench: "#e6e0d6",
-  benchShade: "#b4ab9e",
-  benchIron: "#2c4a38",
+  // The park bench, the same in every season (see bench.js).
+  ...BENCH_COLORS,
   // The tulips next to the bench: red, pink and yellow, with green stems and leaves.
   tulips: ["#e0383e", "#ff8fb8", "#ffd84d"],
   tulipLeaf: "#3f8a34",
@@ -205,8 +202,9 @@ function drawSpringForest(colors, fromX, toX) {
 
 // A tree in bloom, with a grass tuft at its foot. The models keep the name "cherry tree", so the saved
 // edits of the edit mode still find them.
+// Fallen petals lie under a tree in bloom. A green tree has no petals, so nothing lies under it.
 function makeCherryTreeModel(name, x, baseY, height) {
-  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.blossomTree);
+  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.blossomTree, (colors) => colors.petals);
 }
 
 // The tulips by the bench: { dx, height, color } for each one, left of the left end of the bench. They
@@ -221,7 +219,7 @@ const BENCH_TULIPS = [
 const BENCH_LEFT = 155;
 const BENCH_GROUND_Y = 170;
 
-// The white garden bench, with a small group of tulips to its left. Each tulip is a stem with a leaf
+// The park bench, with a small group of tulips to its left. Each tulip is a stem with a leaf
 // and a cup-shaped head: 3 fine pixels wide, with a notch in the middle of the top.
 function drawSpringBench(colors) {
   drawBench(colors);

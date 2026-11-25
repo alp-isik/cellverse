@@ -31,7 +31,7 @@ import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawPuddles, drawWalkPath } from "../drawing/walk-path.js";
 import { drawDucks } from "../life/animals.js";
-import { drawBench } from "./autumn.js";
+import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them. They are muted and grey, for a
 // damp winter day.
@@ -50,7 +50,7 @@ export const MILD_WINTER_COLORS = {
   grassTuft: ["#4e5434", "#7a7a4c", "#a8a274"],
   // The ice crystals of the frost, which catch the light (see weather/frost.js).
   frostSparkle: "#f4f8fc",
-  // Old leaves from autumn, dark and wet. The bench uses them too (see drawBench in autumn.js).
+  // Old leaves from autumn, dark and wet. The bench uses them too (see bench.js).
   fallenLeaves: ["#6a4a30", "#5a3e2a", "#7a5a3a"],
   // A wet gravel path, with puddles that show the grey sky (see walk-path.js).
   walkPath: "#8c857b",
@@ -73,11 +73,8 @@ export const MILD_WINTER_COLORS = {
   // The holly bush: dark shiny leaves and red berries.
   holly: ["#1e3a2a", "#2e5a3c", "#4a7a52"],
   berry: "#c8323a",
-  // The park bench, the same as in autumn.
-  benchLight: "#7a5636",
-  bench: "#523a28",
-  benchShade: "#342418",
-  benchIron: "#26221f",
+  // The park bench, the same in every season (see bench.js).
+  ...BENCH_COLORS,
 };
 
 // All scenes have their shore at about y 140, so the shore stays level from scene to scene.
@@ -96,7 +93,7 @@ const HOLLY_BUSHES = [
 export const MILD_WINTER_MODELS = [
   ...makeShoreForestModels(getFarForestColors, 4),
   ...HOLLY_BUSHES.map((bush, i) => makeHollyModel(`holly ${i + 1}`, bush)),
-  makeModel("bench", { left: 155, top: 163, width: 14, height: 7 }, drawBench),
+  makeModel("bench", BENCH_BOX, drawBench),
   makeBareTreeModel("bare tree 1", 20, 172, 81),
   makeBareTreeModel("bare tree 2", 62, 168, 56),
   makeBareTreeModel("bare tree 3", 262, 170, 60),
