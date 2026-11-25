@@ -1,6 +1,8 @@
 // Compares two runs of take-screenshots.js, file by file.
 //   node tools/screenshots/compare-screenshots.js before after
 // Same bytes means the same pixels. A screenshot that differs is listed, so you can open both and look.
+// It compares the screenshots that are in both runs. A run can hold only some cases (see the filter in
+// take-screenshots.js), so a screenshot in one run only is listed, but does not count as different.
 
 const fs = require("fs");
 const path = require("path");
@@ -18,15 +20,17 @@ function main() {
   const firstDir = path.join(OUT_DIR, firstRun);
   const secondDir = path.join(OUT_DIR, secondRun);
   const fileNames = fs.readdirSync(firstDir).filter((fileName) => fileName.endsWith(".png"));
+  const secondFileNames = fs.readdirSync(secondDir).filter((fileName) => fileName.endsWith(".png"));
 
+  let comparedCount = 0;
   let differentCount = 0;
   for (const fileName of fileNames) {
     const secondFile = path.join(secondDir, fileName);
     if (!fs.existsSync(secondFile)) {
-      console.log("MISSING  " + fileName);
-      differentCount++;
+      console.log("only in " + firstRun + ": " + fileName);
       continue;
     }
+    comparedCount++;
     const firstBytes = fs.readFileSync(path.join(firstDir, fileName));
     const secondBytes = fs.readFileSync(secondFile);
     if (firstBytes.equals(secondBytes)) {
@@ -37,7 +41,13 @@ function main() {
     }
   }
 
-  console.log(`${fileNames.length} screenshots, ${differentCount} different.`);
+  for (const fileName of secondFileNames) {
+    if (!fileNames.includes(fileName)) {
+      console.log("only in " + secondRun + ": " + fileName);
+    }
+  }
+
+  console.log(`${comparedCount} screenshots compared, ${differentCount} different.`);
   if (differentCount > 0) {
     process.exit(1);
   }

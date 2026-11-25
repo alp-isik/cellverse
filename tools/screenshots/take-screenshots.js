@@ -224,21 +224,38 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   return errors;
 }
 
+// The cases to take. filterText picks some of them: the cases whose name holds one of its parts, like
+// "landmark,style-bergen". Without it, all cases.
+function getChosenCases(filterText) {
+  if (filterText === undefined) {
+    return getCases();
+  }
+  const parts = filterText.split(",");
+  return getCases().filter((testCase) => parts.some((part) => testCase.name.includes(part)));
+}
+
 async function main() {
   const runName = process.argv[2];
   if (runName === undefined) {
     console.log("Give the run a name, for example: node tools/screenshots/take-screenshots.js before");
     process.exit(1);
   }
+  const chosenCases = getChosenCases(process.argv[3]);
+  if (chosenCases.length === 0) {
+    console.log("No case name holds " + process.argv[3] + ".");
+    process.exit(1);
+  }
 
+  // A new run starts empty, so no old screenshot is left from a run with other cases.
   const screenshotDir = path.join(OUT_DIR, runName);
   deleteOldRuns(runName);
+  fs.rmSync(screenshotDir, { recursive: true, force: true });
   fs.mkdirSync(screenshotDir, { recursive: true });
 
   const server = await startTestServer(path.join(__dirname, "after-load.js"));
   const browser = await startChrome();
   let errorCount = 0;
-  for (const testCase of getCases()) {
+  for (const testCase of chosenCases) {
     const errors = await takeScreenshot(browser, server.url, testCase, screenshotDir);
     if (errors.length === 0) {
       console.log("ok     " + testCase.name);

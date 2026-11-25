@@ -26,6 +26,8 @@ Run these from the project folder:
 
 `before` and `after` are only names. Use any name for a run.
 
+For a small change, take only the cases it touches: give a part of their names, or several parts with commas. For example `node tools/screenshots/take-screenshots.js after landmark,style-bergen`. The compare tool compares the screenshots that are in both runs, so `before` can be a full run.
+
 Each run takes about 5 MB. When a new run starts, the tool deletes the old runs and keeps only the 3 newest. To try a change more than once, run `after` again: it writes over the old `after`, and `before` stays.
 
 ## What it takes
