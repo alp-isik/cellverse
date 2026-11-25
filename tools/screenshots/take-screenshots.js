@@ -99,12 +99,19 @@ function getCases() {
   cases.push({ name: "skyline-winter-night", values: { season: "winter", hour: 23, skyline: "" } });
   cases.push({ name: "skyline-join-spring-summer", values: { tour: "paused", cam: 3.5, hour: 12, skyline: "" } });
   // The landmarks of famous cities.
-  for (const city of ["Paris", "Sydney", "Oslo", "Istanbul", "London", "New York", "Tokyo", "Rome"]) {
-    cases.push({ name: `landmark-${city.toLowerCase().replace(" ", "-")}`, values: { season: "autumn", hour: 12, skyline: city } });
+  for (const city of ["FR/Paris", "AU/Sydney", "NO/Oslo", "TR/Istanbul", "GB/London", "US/New York", "JP/Tokyo", "IT/Rome"]) {
+    const cityName = city.split("/")[1];
+    cases.push({ name: `landmark-${cityName.toLowerCase().replace(" ", "-")}`, values: { season: "autumn", hour: 12, skyline: city } });
+  }
+  // The building style of a place (see places/building-styles.js), by day and at night.
+  for (const city of ["NO/Bergen", "TR/Ankara", "FR/Lyon", "US/Chicago", "JP/Osaka", "PL/Warsaw"]) {
+    const cityName = city.split("/")[1].toLowerCase();
+    cases.push({ name: `style-${cityName}-day`, values: { season: "autumn", hour: 12, skyline: city } });
+    cases.push({ name: `style-${cityName}-night`, values: { season: "winter", hour: 23, skyline: city } });
   }
   // The Sydney ferry in front of the Opera House, by day in spring and at night in autumn (lit windows).
-  cases.push({ name: "sydney-ferry-day", values: { season: "spring", hour: 12, skyline: "Sydney", seconds: 30 } });
-  cases.push({ name: "sydney-ferry-night", values: { season: "autumn", hour: 23, skyline: "Sydney", seconds: 30 } });
+  cases.push({ name: "sydney-ferry-day", values: { season: "spring", hour: 12, skyline: "AU/Sydney", seconds: 30 } });
+  cases.push({ name: "sydney-ferry-night", values: { season: "autumn", hour: 23, skyline: "AU/Sydney", seconds: 30 } });
   // In a strong wind, the leafy trees sway: autumn in a storm, at a moment when they lean.
   cases.push({ name: "trees-in-storm", values: { season: "autumn", hour: 12, weather: "storm", seconds: 6 } });
   // A shooting star on a clear night, in its flight.
