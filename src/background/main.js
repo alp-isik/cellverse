@@ -82,7 +82,7 @@ function drawSkyLayer(sky, time) {
   drawClouds(sky.skyColors, time);
   drawWeatherClouds(sky.skyColors, time);
   drawLightningBolt(time);
-  drawBirds(sky.skyColors, time);
+  drawBirds(sky.skyColors, time, sky.season);
 }
 
 // Moves the camera to where it is now, and puts the layers on the screen (see camera.js).
@@ -118,6 +118,9 @@ export function drawFrame() {
 // On a screen faster than that, the finished layers are put together in the frames between,
 // so the slide stays smooth.
 function onScreenFrame() {
+  // Ask for the next frame first. If this drawing stops on an error, the next frame still comes,
+  // so the scene does not freeze while the clock goes on.
+  requestAnimationFrame(onScreenFrame);
   const time = performance.now() / 1000;
   let framesPerSecond = FRAMES_PER_SECOND;
   if (isCameraMoving()) {
@@ -137,7 +140,6 @@ function onScreenFrame() {
     const now = getPageTime();
     putWorldOnScreen(now, time, getSkyState(now, time));
   }
-  requestAnimationFrame(onScreenFrame);
 }
 
 askForRealLocation();

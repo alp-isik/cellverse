@@ -1,9 +1,9 @@
 // Makes the app icons and the favicon from a pixel picture of 32 x 32 pixels (src/ui/icon-picture.js):
-// summer, "12:00", with day on the left and night on the right.
+// a window on summer, with day on the left and night on the right.
 //   node tools/icons/make-icons.js
 // Chrome draws the picture bigger, with sharp pixels, and each size is saved as a PNG in public/icons/.
 // Vite copies public/ next to the built page. On the page, tab-icon.js draws the favicon again with the
-// time, season and day or night of the page.
+// season and day or night of the page.
 
 const fs = require("fs");
 const path = require("path");
@@ -12,7 +12,7 @@ const { startChrome } = require("../test-browser.js");
 
 const ICONS_DIR = path.join(__dirname, "..", "..", "public", "icons");
 const ICON_PICTURE_FILE = path.join(__dirname, "..", "..", "src", "ui", "icon-picture.js");
-const APP_ICON_LOOK = { clockText: "12:00", season: "summer", leftLight: "day", rightLight: "night" };
+const APP_ICON_LOOK = { season: "summer", leftLight: "day", rightLight: "night" };
 const ICON_SIZES = [
   { name: "icon-512.png", size: 512 },
   { name: "icon-192.png", size: 192 },

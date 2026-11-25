@@ -1,18 +1,22 @@
-// The picture of the icon, 32 x 32 pixels: a clock time in the pixel font of the page, over a sky, the
-// land and the sea of one season. The left half and the right half each show day or night.
-// - The app icon (tools/icons/make-icons.js) is summer, "12:00", with day on the left and night on the
-//   right. It cannot change after a device saves it.
-// - The tab icon (tab-icon.js) shows the time, the season and the day or night of the page.
-// The picture is a list of rows, and each row a list of colors, one per pixel. It does not draw, so
-// the page and the icon tool can both use it.
-
-import { layOutText } from "./pixel-font.js";
+// The picture of the icon, 32 x 32 pixels: a pixel window. A wooden frame with a cross looks out on
+// the sky, the land and the sea of one season. The left panes and the right panes each show day or
+// night. It has no text, because a time is too small to read in a browser tab.
+// - The app icon (tools/icons/make-icons.js) is summer, with day on the left and night on the right.
+//   It cannot change after a device saves it.
+// - The tab icon (tab-icon.js) shows the season and the day or night of the page.
+// The picture is a list of rows, and each row a list of colors, one per pixel. makeIconPicture does not
+// draw, so the page and the icon tool can both use it.
 
 export const ICON_GRID_SIZE = 32;
 // The left half ends left of this column. The right half starts at this column.
 const RIGHT_HALF_LEFT = 16;
-const SEA_TOP = 24;
-const CLOCK_TOP = 12;
+// The panes of the window are 12 x 12 pixels. The frame is 3 pixels wide outside, and the cross is
+// 2 pixels wide, on columns 15 and 16 and rows 15 and 16.
+const FRAME_WIDTH = 3;
+const CROSS_FROM = 15;
+const CROSS_TO = 16;
+// The sea starts in the lower panes, under the land.
+export const SEA_TOP = 21;
 
 const SKY_COLORS = {
   day: ["#4f93dc", "#6aa9e6", "#8fc3ef"],
@@ -22,15 +26,15 @@ const SKY_COLORS = {
 const COLORS = {
   sun: "#ffd23f",
   sunCore: "#fff3a8",
-  cloud: "#ffffff",
-  cloudShade: "#d6e6f5",
   moon: "#f4eed2",
   star: "#ffffff",
   dimStar: "#8f9bd6",
   sunLight: "#ffd23f",
   moonLight: "#d9d3b4",
-  text: "#ffffff",
-  textOutline: "#0a0c16",
+  // The wooden frame: a dark outline, the wood, and a lighter top and left edge.
+  frameDark: "#2e1c10",
+  frame: "#7a4a2a",
+  frameLight: "#a8703f",
 };
 
 // The land of each season, by day and by night: its color, the lighter top edge, and the color of the
@@ -67,34 +71,32 @@ const SEA_COLORS = {
   },
 };
 
-// The top row of the land in each column: low hills on the left, a pine forest on the right.
+// The top row of the land in each column, in the lower panes: low hills on the left, a pine forest
+// on the right.
 const LAND_TOPS = [
-  22, 21, 21, 21, 22, 22, 22, 23, 23, 22, 22, 21, 21, 22, 22, 23,
-  23, 22, 21, 22, 23, 22, 21, 22, 23, 22, 21, 22, 23, 22, 21, 22,
+  18, 18, 18, 17, 17, 17, 18, 18, 18, 19, 19, 18, 18, 17, 17, 18,
+  18, 18, 17, 18, 19, 18, 17, 18, 19, 18, 17, 18, 19, 18, 17, 18,
 ];
 
-// The sun and its cloud are in the left half, the moon in the right half.
-const SUN_CENTER = { x: 7, y: 6 };
-const MOON_CENTER = { x: 24, y: 6 };
-const CLOUD = ["...###..", ".######.", "########", "..####.."];
-const CLOUD_LEFT = 8;
-const CLOUD_TOP = 7;
+// The sun is in the upper left pane, the moon in the upper right pane.
+const SUN_CENTER = { x: 9, y: 9 };
+const MOON_CENTER = { x: 22, y: 9 };
 
-// Stars show in each half that is night.
-const BRIGHT_STARS = [{ x: 18, y: 2 }, { x: 30, y: 4 }, { x: 20, y: 9 }, { x: 4, y: 3 }, { x: 11, y: 8 }];
-const DIM_STARS = [{ x: 28, y: 1 }, { x: 29, y: 9 }, { x: 17, y: 6 }, { x: 13, y: 2 }, { x: 2, y: 8 }, { x: 8, y: 1 }];
+// Stars show in each upper pane that is night.
+const BRIGHT_STARS = [{ x: 18, y: 4 }, { x: 27, y: 5 }, { x: 26, y: 12 }, { x: 5, y: 4 }, { x: 12, y: 6 }, { x: 6, y: 12 }];
+const DIM_STARS = [{ x: 24, y: 3 }, { x: 19, y: 12 }, { x: 28, y: 9 }, { x: 9, y: 3 }, { x: 4, y: 8 }, { x: 13, y: 11 }];
 
 // The light of the sun and the moon on the sea: one stripe per row, from column "from" to column "to".
 const SUN_LIGHT = [
-  { y: 24, from: 5, to: 9 },
-  { y: 26, from: 6, to: 8 },
-  { y: 28, from: 6, to: 8 },
-  { y: 30, from: 7, to: 7 },
+  { y: 22, from: 7, to: 11 },
+  { y: 24, from: 8, to: 10 },
+  { y: 26, from: 8, to: 10 },
+  { y: 28, from: 9, to: 9 },
 ];
 const MOON_LIGHT = [
-  { y: 25, from: 23, to: 25 },
-  { y: 27, from: 24, to: 25 },
-  { y: 29, from: 24, to: 24 },
+  { y: 23, from: 21, to: 23 },
+  { y: 25, from: 22, to: 23 },
+  { y: 27, from: 22, to: 22 },
 ];
 
 // Returns "day" or "night" for a column of the picture.
@@ -115,7 +117,7 @@ function isIce(season) {
 // The sky has 3 bands of color, lighter near the land.
 function drawSky(picture, look) {
   for (let y = 0; y < SEA_TOP; y++) {
-    const band = Math.min(2, Math.floor(y / 8));
+    const band = Math.min(2, Math.floor(y / 6));
     for (let x = 0; x < ICON_GRID_SIZE; x++) {
       picture[y][x] = SKY_COLORS[getLightOfColumn(look, x)][band];
     }
@@ -139,18 +141,6 @@ function fillDisc(picture, center, radius, color, cut = null) {
 function drawSun(picture) {
   fillDisc(picture, SUN_CENTER, 3.5, COLORS.sun);
   fillDisc(picture, SUN_CENTER, 2, COLORS.sunCore);
-}
-
-// The cloud covers the lower right of the sun. Its bottom row is in shade.
-function drawCloud(picture) {
-  CLOUD.forEach((row, rowIndex) => {
-    const isBottomRow = rowIndex === CLOUD.length - 1;
-    for (let column = 0; column < row.length; column++) {
-      if (row[column] === "#") {
-        picture[CLOUD_TOP + rowIndex][CLOUD_LEFT + column] = isBottomRow ? COLORS.cloudShade : COLORS.cloud;
-      }
-    }
-  });
 }
 
 // A growing moon: lit on the right, like in the northern half of the world.
@@ -211,36 +201,28 @@ function drawStripes(picture, stripes, color) {
   }
 }
 
-// The clock text in white, with a dark line around it, so it is easy to read on the day and the night.
-// A time like "12:00" is 25 pixels wide. Rounded up, the colon falls on the first column of the right half.
-function drawClockText(picture, clockText) {
-  const layout = layOutText(clockText, false);
-  const textLeft = Math.ceil((ICON_GRID_SIZE - layout.width) / 2);
-  const litPixels = [];
-  for (const piece of layout.pieces) {
-    piece.rows.forEach((row, rowIndex) => {
-      for (let column = 0; column < row.length; column++) {
-        if (row[column] === "#") {
-          litPixels.push({ x: textLeft + piece.left + column, y: CLOCK_TOP + piece.top - layout.top + rowIndex });
-        }
-      }
-    });
-  }
-  // First the outline: each pixel next to a lit pixel, also on a corner.
-  for (const pixel of litPixels) {
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        picture[pixel.y + dy][pixel.x + dx] = COLORS.textOutline;
+// The window frame over the scene: a dark outline around the outside, the wood with a lighter top
+// and left edge, and the cross in the middle.
+function drawFrame(picture) {
+  for (let y = 0; y < ICON_GRID_SIZE; y++) {
+    for (let x = 0; x < ICON_GRID_SIZE; x++) {
+      const isOutline = x === 0 || y === 0 || x === ICON_GRID_SIZE - 1 || y === ICON_GRID_SIZE - 1;
+      const isOuterWood = x < FRAME_WIDTH || y < FRAME_WIDTH || x >= ICON_GRID_SIZE - FRAME_WIDTH || y >= ICON_GRID_SIZE - FRAME_WIDTH;
+      const isCross = (x >= CROSS_FROM && x <= CROSS_TO) || (y >= CROSS_FROM && y <= CROSS_TO);
+      const isLightEdge = x === 1 || y === 1 || x === CROSS_FROM || y === CROSS_FROM;
+      if (isOutline) {
+        picture[y][x] = COLORS.frameDark;
+      } else if ((isOuterWood || isCross) && isLightEdge) {
+        picture[y][x] = COLORS.frameLight;
+      } else if (isOuterWood || isCross) {
+        picture[y][x] = COLORS.frame;
       }
     }
   }
-  for (const pixel of litPixels) {
-    picture[pixel.y][pixel.x] = COLORS.text;
-  }
 }
 
-// look is { clockText, season, leftLight, rightLight }: the time as "HH:MM", the season ("spring",
-// "summer", "autumn" or "winter"), and "day" or "night" for each half.
+// look is { season, leftLight, rightLight }: the season ("spring", "summer", "autumn" or "winter"),
+// and "day" or "night" for each half.
 export function makeIconPicture(look) {
   const picture = [];
   for (let y = 0; y < ICON_GRID_SIZE; y++) {
@@ -251,7 +233,6 @@ export function makeIconPicture(look) {
   const isMoonShown = look.rightLight === "night";
   if (isSunShown) {
     drawSun(picture);
-    drawCloud(picture);
   }
   if (isMoonShown) {
     drawMoon(picture);
@@ -265,6 +246,17 @@ export function makeIconPicture(look) {
   if (isMoonShown && !isIce(look.season)) {
     drawStripes(picture, MOON_LIGHT, COLORS.moonLight);
   }
-  drawClockText(picture, look.clockText);
+  drawFrame(picture);
   return picture;
+}
+
+// Draws a picture on a 2D canvas context, one canvas pixel per picture pixel. The tab icon and the
+// test sheet (?favicon) use it.
+export function drawIconPicture(iconCtx, picture) {
+  for (let y = 0; y < ICON_GRID_SIZE; y++) {
+    for (let x = 0; x < ICON_GRID_SIZE; x++) {
+      iconCtx.fillStyle = picture[y][x];
+      iconCtx.fillRect(x, y, 1, 1);
+    }
+  }
 }

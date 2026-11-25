@@ -9,14 +9,14 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - Shows the current time as `HH:MM:SS`, in a bold pixel font drawn in code. The place name above it and the weather under it use the same font, one size smaller, with letters and accents
 - A different scene for each season:
   - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, butterflies, a fish that jumps in the lake, and falling petals
-  - **Summer**: a beach with 2 palms and coconuts, waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages. Gulls glide over the sea by day, and fireflies blink over the beach at night
+  - **Summer**: a beach with 2 palms and coconuts, a beach towel and a beach umbrella (folded at night and in the rain), waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages. Gulls glide over the sea by day, and fireflies blink over the beach at night (a few also on May nights in spring, and none near the poles)
   - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench, falling leaves, ducks and a jumping fish on the lake, and a squirrel
   - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, falling snow, a grazing deer, a hare by day and a fox at night with their tracks, and a belt of northern lights on clear nights
 - The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon in its real phase and blinking stars take its place, with a shooting star now and then
 - Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
-- The real weather at your location, from the free Open-Meteo API: clouds and a grey sky, rain with rings on the water, snow in any season that settles on the ground in a long snowfall, fog, lightning in a storm, and wind that makes the pines, the palm and the leafy trees sway harder. Clouds dim the sun and the moon and throw shadows on the ground, birds stay away in bad weather, and the boat stays at its dock in a storm. A weather icon, the temperature, the weather in words and the wind show under the clock
+- The real weather at your location, from the free Open-Meteo API: clouds and a grey sky, rain with rings on the water, snow in any season that settles on the ground in a long snowfall, fog, lightning in a storm, and wind that makes the pines, the palm and the leafy trees sway harder. Clouds dim the sun and the moon and throw shadows on the ground, birds stay away in bad weather (in spring and autumn, big flocks are geese, and some small groups are gulls), and the boat stays at its dock in a storm. A weather icon, the temperature, the weather in words and the wind show under the clock
 - A city search, like in my old weather app: click the place name above the clock and type a city. While you type, a list shows the matching cities with their region and country, like "Paris, Texas, United States". The clock shows its local time, season, sun and weather, and "My place" goes back. A big city (over 100 000 people) gets a skyline along the far shore, at the start, at your own place and after a search, with windows that glow at night. Paris, Sydney, Oslo, Istanbul, London, New York, Tokyo and Rome also get their landmark
 - Little people walk on a path across the front of each season: a family, a couple with a dog, an older man and a child. They wear coats in winter, carry umbrellas in the rain, and their breath shows when it is cold. Puddles form on the paths in the rain, and low lights along the park paths glow at night. Fewer walk at night, and in a storm everyone, people and animals, stays home
 - Every part has a size that fits the others, on one scale: a person fits the bench, a duck fits the lake
@@ -74,6 +74,8 @@ Add `?demo` to the address to test the seasons and times of day. The clock and t
 - `?season=winter` shows a season: `spring`, `summer`, `autumn` or `winter`.
 - `?hour=23` starts the clock at an hour of today, for example `6.5` for 06:30.
 - `?weather=snow&temperature=-3` shows a test weather with a test temperature, also without the network.
+- `?icons` shows all weather icons big, by day and by night.
+- `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&demo`.
 
 With a test season, the sun follows a day in the middle of that season, so summer gets long days and winter gets short ones.
@@ -92,12 +94,12 @@ src/
   styles.css          layout, canvas scaling, the clock and the demo panel
   core/
     test-values.js    reads and changes the values in the address (?season=, ?hour=, ?demo, ?tour=,
-                      ?edit, ?weather=, ?city=)
+                      ?edit, ?weather=, ?city=, ?icons, ?favicon)
     time.js           the time the page shows, and the shown time zone of a searched city
     geocoding.js      finds a city by its name, and the name of a place by its coordinates
   ui/
     clock.js          shows the page time as HH:MM:SS
-    icon-picture.js   the 32 x 32 pixel picture of the icon: a time over the land of a season
+    icon-picture.js   the 32 x 32 pixel picture of the icon: a window on the land of a season
     tab-icon.js       draws the tab icon again with the time, season and day or night of the page
     pixel-font.js     the pixel font for all the text on the page, drawn in code
     demo.js           the demo panel that shows with ?demo
@@ -106,6 +108,7 @@ src/
     city-search.js    the city search that opens under the place name, with a list of matches
     place-name.js     shows the name of the place above the clock
     wake-lock.js      keeps the screen on when the clock runs as an installed app
+    test-sheets.js    test pages with big icons: all weather icons (?icons) and the favicon (?favicon)
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), trees,
@@ -137,5 +140,6 @@ public/               the app manifest and the icons, copied next to the built p
 media/                the GIF at the top of this README
 devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next
-CLAUDE.md             the rules for the look, notes on the code, and how to test
+CLAUDE.md             the rules for the look, a short code map, and how to test
+docs/code-notes.md    how each part of the code works
 ```
