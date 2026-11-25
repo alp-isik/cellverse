@@ -24,6 +24,7 @@ import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, WORLD_SPACING, getSceneRing, setSceneRing } from "./layout.js";
 import { isStrongWind } from "../weather/wind.js";
 import { addSettledSnow } from "../weather/snow.js";
+import { addFrost } from "../weather/frost.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawPathLights, drawPuddles } from "../drawing/walk-path.js";
 import { drawPartsInFrontOfPeople, drawPeople } from "../life/people.js";
@@ -219,8 +220,8 @@ function getNightShare(skyColors) {
 function drawSeasonPiece(index, offsetX, view) {
   const sceneName = getSceneAt(index);
   const scene = SCENES[sceneName];
-  // Settled snow goes on before the night tint, so the night darkens it too.
-  const seasonColors = addSettledSnow(scene.colors, scene.groundColorNames);
+  // Settled snow and frost go on before the night tint, so the night darkens them too.
+  const seasonColors = addFrost(addSettledSnow(scene.colors, scene.groundColorNames), scene.frostColorNames);
   const groundColors = tintColors(seasonColors, view.skyColors.tint, view.skyColors.tintAmount);
   groundColors.nightShare = getNightShare(view.skyColors);
   groundColors.isStrongWind = isStrongWind();
@@ -250,8 +251,8 @@ function drawJoinPiece(index, offsetX, view) {
   const rightSceneName = getSceneAt(index + 1);
   const leftScene = SCENES[leftSceneName];
   const rightScene = SCENES[rightSceneName];
-  const leftSeasonColors = addSettledSnow(leftScene.colors, leftScene.groundColorNames);
-  const rightSeasonColors = addSettledSnow(rightScene.colors, rightScene.groundColorNames);
+  const leftSeasonColors = addFrost(addSettledSnow(leftScene.colors, leftScene.groundColorNames), leftScene.frostColorNames);
+  const rightSeasonColors = addFrost(addSettledSnow(rightScene.colors, rightScene.groundColorNames), rightScene.frostColorNames);
   const leftColors = tintColors(leftSeasonColors, view.skyColors.tint, view.skyColors.tintAmount);
   const rightColors = tintColors(rightSeasonColors, view.skyColors.tint, view.skyColors.tintAmount);
   leftColors.nightShare = getNightShare(view.skyColors);

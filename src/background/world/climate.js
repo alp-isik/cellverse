@@ -8,11 +8,16 @@
 
 import { getTestValue } from "../../core/test-values.js";
 
-// For testing: ?climate=tropical (summer all year) or ?climate=mild (no snowy winter), with the month
-// means of Singapore and Istanbul (see tests/climate.test.js).
+// For testing: ?climate=tropical (summer all year), ?climate=mild (no winter) or ?climate=wet (a short,
+// mild winter with a little snow), with the month means of Singapore and Istanbul, and for wet also the
+// snow days of Istanbul (see tests/climate.test.js).
 const TEST_CLIMATES = {
-  tropical: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
-  mild: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
+  tropical: { temperatures: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4], snowDays: null },
+  mild: { temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5], snowDays: null },
+  wet: {
+    temperatures: [7.1, 7.8, 9.4, 12.8, 17.9, 22.6, 25.1, 25.5, 22.3, 17.1, 13.8, 9.2],
+    snowDays: [5.3, 2.7, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 1.9],
+  },
 };
 
 // A month this warm or warmer is summer, in degrees C (mean of the whole month).
@@ -34,6 +39,9 @@ const SEASON_CORE_MONTHS = 3;
 // Without snow data, snow can fall now and then only where the coldest month is below this. Rome (8 °C)
 // and Istanbul (6 °C) get snow some years. Lisbon, Sydney and Cairo (11-14 °C) almost never do.
 const SNOW_POSSIBLE_BELOW = 10;
+// A winter is mild when its coldest month is warmer than this: the snow melts again, and the lakes do
+// not freeze. London, Istanbul and Vancouver get the mild winter scene, Oslo the frozen lake.
+const MILD_WINTER_ABOVE = 0;
 
 // The month after or before month, around the year: after 11 (December) comes 0 (January).
 function getMonthAfter(month, steps) {
@@ -348,7 +356,7 @@ async function askForClimate(key, latitude, longitude) {
 function getPlaceClimate(latitude, longitude) {
   const testClimate = getTestValue("climate");
   if (Object.hasOwn(TEST_CLIMATES, testClimate)) {
-    return makeClimate(TEST_CLIMATES[testClimate], null);
+    return makeClimate(TEST_CLIMATES[testClimate].temperatures, TEST_CLIMATES[testClimate].snowDays);
   }
   const key = getPlaceKey(latitude, longitude);
   let answer = climateByPlace[key];
@@ -413,4 +421,22 @@ export function isWeatherPossibleAt(latitude, longitude, kind) {
     return true;
   }
   return isWeatherPossibleWith(climate.monthTemperatures, kind, climate.monthSnowDays);
+}
+
+// True when a winter with these month means is mild (see MILD_WINTER_ABOVE).
+export function isMildWinterWith(monthTemperatures) {
+  if (Math.min(...monthTemperatures) > MILD_WINTER_ABOVE) {
+    return true;
+  }
+  return false;
+}
+
+// True when the winter at the place is mild. False while its climate is not known, so the page shows
+// the frozen lake until the answer comes.
+export function hasMildWinterAt(latitude, longitude) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return false;
+  }
+  return isMildWinterWith(climate.monthTemperatures);
 }

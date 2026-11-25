@@ -26,6 +26,7 @@ import { easeInOut, pseudoRandom, withSeededRandom } from "../drawing/math.js";
 import { drawCircle, drawColorPicture } from "../drawing/shapes.js";
 import { SHORE_OVERHANG, drawStrokeTree, getStrokeTreeColors, makeStrokeTree } from "../drawing/trees.js";
 import { drawSwayingPine } from "../drawing/pines.js";
+import { drawBareTree, makeBareTree } from "../drawing/bare-trees.js";
 import { drawGrassTuft } from "../drawing/grass.js";
 import { drawReflection } from "../sky/sky.js";
 import { ISLAND_RIGHT, SHORE_Y } from "../seasons/summer.js";
@@ -128,10 +129,10 @@ function getJoinGroundTopY(leftSeason, rightSeason, time, joinX) {
   return toFinePixel(leftY + (rightY - leftY) * share);
 }
 
-// The leafy tree of a season at a spot. It is made the first time it is drawn, inside
-// withSeededRandom, so it has the same leaves every time, and the other random parts of the
-// scene keep their look. The seed is different for each spot and season.
-function getJoinStrokeTree(spot, season) {
+// The tree of a season at a spot: a leafy tree, or a bare tree with makeTree = makeBareTree. It is made
+// the first time it is drawn, inside withSeededRandom, so it has the same leaves or branches every time,
+// and the other random parts of the scene keep their look. The seed is different for each spot and season.
+function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
   const key = spot.x + "-" + season;
   if (!joinTrees.has(key)) {
     // The bay is not in SEASON_ORDER, so it gets the number after the 4 seasons.
@@ -140,13 +141,13 @@ function getJoinStrokeTree(spot, season) {
       sceneNumber = SEASON_ORDER.length;
     }
     const seed = 5000 + spot.x * 10 + sceneNumber;
-    joinTrees.set(key, withSeededRandom(seed, () => makeStrokeTree(spot.x, spot.baseY, spot.height)));
+    joinTrees.set(key, withSeededRandom(seed, () => makeTree(spot.x, spot.baseY, spot.height)));
   }
   return joinTrees.get(key);
 }
 
-// One tree of a scene at a spot: an autumn birch, a snowy pine, a cherry tree in bloom or a leafy tree
-// of the bay. The harbour has a stack of crates there, the rainforest a banana plant, and the beach
+// One tree of a scene at a spot: an autumn birch, a snowy pine, a bare tree of the mild winter, a cherry
+// tree in bloom or a leafy tree of the bay. The harbour has a stack of crates there, the rainforest a banana plant, and the beach
 // beach grass by a rock.
 function drawJoinTree(spot, season, colors, joinName, time) {
   if (season === "autumn") {
@@ -157,6 +158,8 @@ function drawJoinTree(spot, season, colors, joinName, time) {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
   } else if (season === "bay") {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.leafyTree));
+  } else if (season === "mildWinter") {
+    drawBareTree(getJoinStrokeTree(spot, season, makeBareTree), colors);
   } else if (season === "harbour") {
     drawCrateStack(colors, spot.x - 6, Math.min(spot.baseY, HEIGHT - 2));
   } else if (season === "rainforest") {
