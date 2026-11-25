@@ -103,6 +103,12 @@ function getCases() {
     const cityName = city.split("/")[1];
     cases.push({ name: `landmark-${cityName.toLowerCase().replace(" ", "-")}`, values: { season: "autumn", hour: 12, skyline: city } });
   }
+  // Cappadocia: a small town gets the rock chimneys, and the balloons fly at sunrise (8:00 in the test
+  // autumn, with the sun of Oslo), not at noon and not in the rain.
+  const goreme = { place: "TR/Göreme", province: "Nevşehir Province", population: 2000 };
+  cases.push({ name: "cappadocia-sunrise", values: { season: "autumn", hour: 8.5, ...goreme } });
+  cases.push({ name: "cappadocia-noon", values: { season: "autumn", hour: 12, ...goreme } });
+  cases.push({ name: "cappadocia-sunrise-rain", values: { season: "autumn", hour: 8.5, weather: "rain", ...goreme } });
   // The building style of a place (see places/building-styles.js), by day and at night.
   for (const city of ["NO/Bergen", "TR/Izmir", "FR/Lyon", "US/Chicago", "JP/Osaka", "PL/Warsaw"]) {
     const cityName = city.split("/")[1].toLowerCase();

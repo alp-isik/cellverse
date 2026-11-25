@@ -29,20 +29,26 @@
 
     <div id="clock-container">
         <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
-             A click opens the city search right under it (see city-search.js). -->
+             A click opens the city search right under it (see city-search.js). While a searched city
+             shows, a house next to the name goes back to the visitor's own place. -->
         <div id="place-area">
-            <button id="place" type="button" title="Search a city" aria-expanded="false" aria-controls="city-search">
-                <canvas id="place-pixels" class="pixel-text" aria-hidden="true"></canvas>
-                <canvas id="place-search-icon" class="pixel-text" aria-hidden="true"></canvas>
-                <span id="place-text" class="visually-hidden"></span>
-                <span class="visually-hidden">Search a city</span>
-            </button>
+            <div id="place-row">
+                <button id="place" type="button" title="Search a city" aria-expanded="false" aria-controls="city-search">
+                    <canvas id="place-pixels" class="pixel-text" aria-hidden="true"></canvas>
+                    <canvas id="place-search-icon" class="pixel-text" aria-hidden="true"></canvas>
+                    <span id="place-text" class="visually-hidden"></span>
+                    <span class="visually-hidden">Search a city</span>
+                </button>
+                <button id="place-home" type="button" title="Back to my place" hidden>
+                    <canvas id="place-home-icon" class="pixel-text" aria-hidden="true"></canvas>
+                    <span class="visually-hidden">Back to my place</span>
+                </button>
+            </div>
             <form id="city-search" hidden>
                 <input id="city-input" type="text" placeholder="Type a city, like Tokyo" autocomplete="off" aria-label="City">
                 <!-- The cities that match what is typed. A click shows one. -->
                 <ul id="city-choices"></ul>
                 <span id="city-message" role="status"></span>
-                <button type="button" id="city-home" hidden>Back to my place</button>
             </form>
         </div>
         <!-- The time in pixel digits, drawn on the canvas, and as text for screen readers (see clock.js). -->

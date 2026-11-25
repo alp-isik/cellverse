@@ -1,7 +1,8 @@
 // The city search: click the place name above the clock, and a box opens under it. While you type, it
 // lists the cities that match, with their region and country. A click on one shows that city. The
 // Up and Down arrows mark a city in the list, and Enter shows the marked one (or the first). The page
-// then shows that city's sun, weather, season and local time. "Back to my place" goes back.
+// then shows that city's sun, weather, season and local time. The house next to the place name
+// goes back to the visitor's own place.
 // The cities come from the free Open-Meteo geocoding API (no key).
 // A link with ?city=Sydney opens the clock on that city. A search does not go into the address, so a
 // reload goes back to the visitor's own place.
@@ -27,9 +28,10 @@ const form = document.getElementById("city-search");
 const input = document.getElementById("city-input");
 const choiceList = document.getElementById("city-choices");
 const message = document.getElementById("city-message");
-const homeButton = document.getElementById("city-home");
+// The house next to the place name: it shows while a searched city shows.
+const homeButton = document.getElementById("place-home");
 
-// The page's own place, kept while a city shows, so "Back to my place" can go back to it.
+// The page's own place, kept while a city shows, so the house button can go back to it.
 let homePlace = null;
 // The cities in the list now, the best match first.
 let shownChoices = [];

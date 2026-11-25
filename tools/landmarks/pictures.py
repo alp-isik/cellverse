@@ -370,21 +370,99 @@ def ankara():
     g.rect(16, 8, 47, 12, 'c')
     g.rect(16, 8, 47, 8, 'l')
     g.rect(47, 9, 47, 12, 'h')
-    # The flag on its pole.
-    g.rect(2, 1, 2, 29, 'p')
-    g.put(2, 0, 'a')
-    flag = ["rrrrrrrrrrrr",
-            "rrrwwwrrrrrr",
-            "rrwwrrrrwrrr",
-            "rrwrrrrwwwrr",
-            "rrwwrrrwrwrr",
-            "rrrwwwrrrrrr",
-            "rrrrrrrrrrrr"]
+    # The flag on its pole, one row higher than the hall, so it does not touch it. The flag has the
+    # crescent and an upright star, the same on its left and right.
+    g.add_rows_on_top(1)
+    g.rect(0, 1, 0, 30, 'p')
+    g.put(0, 0, 'a')
+    flag = ["rrrrrrrrrrrrrrr",
+            "rrrwwwrrrrwrrrr",
+            "rrwwrrrrrrwrrrr",
+            "rwwrrrrwwwwwwwr",
+            "rwwrrrrrwwwwwrr",
+            "rwwrrrrrrwwwrrr",
+            "rrwwrrrrwwrwwrr",
+            "rrrwwwrwwrrrwwr",
+            "rrrrrrrrrrrrrrr"]
     for y, row in enumerate(flag):
         for x, c in enumerate(row):
-            g.put(3 + x, 1 + y, c)
+            g.put(1 + x, 1 + y, c)
     return g, {'c': '#e2d6c0', 'l': '#f2eadb', 'h': '#b4a68e', 'k': '#4a4038', 'r': '#e30a17',
                'w': '#f6f4ee', 'p': '#8a8e94', 'a': '#d8b04a'}
+
+
+def cappadocia():
+    # The rock chimneys of Cappadocia: cones of soft pale stone, some with a dark cap of hard rock on a
+    # thin neck, and doors and windows cut into the rock. Behind them a low ridge with a pink band.
+    width, height = 64, 36
+    g = Grid(width, height)
+    base = height - 1
+    # The ridge behind, with a wavy top, a pink band and slopes at both ends.
+    for x in range(width):
+        top = 20 + round(1.5 * math.sin(x / 5.0) + math.sin(x / 2.3) * 0.6)
+        top = max(top, 20 + max(0, 6 - x), 20 + max(0, x - (width - 7)))
+        for y in range(top, height):
+            g.put(x, y, 'r')
+        g.put(x, top, 'p')
+        for y in (top + 3, top + 4):
+            g.put(x, y, 'p')
+
+    def cone(center, top, base_half, windows=()):
+        # A cone, round at the tip, lit on the left and in the shade on the right.
+        for y in range(top, height):
+            share = (y - top) / (base - top)
+            half = 1.8 + (base_half - 1.8) * share ** 0.8
+            # The top 2 rows are narrower, so the tip is round.
+            if y == top:
+                half = 1.0
+            elif y == top + 1:
+                half = 1.6
+            for x in range(width):
+                offset = x + 0.5 - center
+                if abs(offset) > half:
+                    continue
+                if offset < -half * 0.45:
+                    g.put(x, y, 'l')
+                elif offset > half * 0.4:
+                    g.put(x, y, 'h')
+                else:
+                    g.put(x, y, 'c')
+        for x, y in windows:
+            g.put(x, y, 'k')
+            g.put(x, y + 1, 'k')
+
+    def capped_chimney(center, cap_top, base_half):
+        # A thin neck of stone under a dark cap, on a wide foot.
+        neck_top = cap_top + 3
+        for y in range(neck_top, height):
+            share = (y - neck_top) / (base - neck_top)
+            half = 1.8 + (base_half - 1.8) * share ** 1.8
+            for x in range(width):
+                offset = x + 0.5 - center
+                if abs(offset) > half:
+                    continue
+                if offset < -half * 0.4:
+                    g.put(x, y, 'l')
+                elif offset > half * 0.35:
+                    g.put(x, y, 'h')
+                else:
+                    g.put(x, y, 'c')
+        # The cap: wider than the neck, rounded on top, lit on the left.
+        cap = [(-2, 0, 1), (-3, 1, 2), (-4, 2, 3), (-4, 3, 3)]
+        for left, row, right in cap:
+            for dx in range(left, right + 1):
+                g.put(int(center) + dx, cap_top + row, 'n' if dx < 0 else 'm')
+
+    cone(7, 18, 6)
+    cone(16, 6, 8, windows=((14, 16), (17, 23), (12, 28)))
+    capped_chimney(26.5, 10, 5)
+    cone(37, 1, 9, windows=((35, 10), (38, 15), (33, 21), (39, 22), (34, 27)))
+    capped_chimney(48.5, 8, 5)
+    cone(57, 15, 7, windows=((56, 24),))
+    # A door at the foot of the big chimney.
+    g.rect(36, 32, 37, 35, 'k')
+    return g, {'c': '#ead9b8', 'l': '#f7ebd2', 'h': '#c4a782', 'k': '#4e3d32', 'r': '#d8b896',
+               'p': '#d99f8a', 'm': '#6f5c4e', 'n': '#8e7867'}
 
 
 # Each landmark by the city key (country code and name, see getCityKey in place-style.js): the
@@ -414,4 +492,7 @@ LANDMARKS = {
     'TR/Ankara': (ankara, 'Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of kilim motifs, the higher hall behind it, on a tall stone terrace with broad steps, and a Turkish flag on a pole on the left.',
                   {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the hall between the pillars',
                    'r': 'the red of the flag', 'w': 'its white', 'p': 'the pole', 'a': 'its gold tip'}),
+    'TR/Cappadocia': (cappadocia, 'The rock chimneys of Cappadocia: cones of pale stone, some with a dark cap of hard rock, with doors and windows cut into the rock, in front of a ridge with a pink band.',
+                      {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the doors and windows', 'r': 'the ridge',
+                       'p': 'its pink band', 'm': 'the dark caps', 'n': 'their lit side'}),
 }

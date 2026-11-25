@@ -51,6 +51,12 @@ class Grid:
             if only is None or self.get(x, y) in only:
                 self.put(x, y, c)
 
+    def add_rows_on_top(self, count):
+        # Adds empty rows above the picture, to make room for a part that sticks out on top.
+        for _ in range(count):
+            self.cells.insert(0, ['.'] * self.width)
+        self.height += count
+
     def rows(self):
         return [''.join(r) for r in self.cells]
 

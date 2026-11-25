@@ -1,7 +1,14 @@
 // The place names, and the one skyline rule for every place.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { findCities, findPlaceName, getCityChoiceLabel, getCityLabel, getCoordinatesLabel } from "../src/core/geocoding.js";
+import {
+  findCities,
+  findPlaceName,
+  getCityChoiceLabel,
+  getCityLabel,
+  getCoordinatesLabel,
+  toPlainLetters,
+} from "../src/core/geocoding.js";
 import { isBigCity } from "../src/background/places/skyline.js";
 
 // A fetch that answers with this JSON.
@@ -37,6 +44,35 @@ describe("findCities", () => {
   it("gives an empty list when no city has the name", async () => {
     vi.stubGlobal("fetch", fetchAnswering({ generationtime_ms: 0.1 }));
     expect(await findCities("Xyzzy", 5)).toEqual([]);
+  });
+
+  it("puts the places with the typed name first, also with other special letters", async () => {
+    const goremeInBulgaria = { name: "Goreme", country_code: "BG" };
+    const goreme = { name: "Göreme", country_code: "TR", population: 6350 };
+    const park = { name: "Göreme National Park", country_code: "TR" };
+    vi.stubGlobal("fetch", fetchAnswering({ results: [goremeInBulgaria, goreme, park] }));
+    expect(await findCities("Göreme", 5)).toEqual([goreme, goremeInBulgaria, park]);
+    expect(await findCities("gøreme", 1)).toEqual([goreme]);
+  });
+
+  it("puts the biggest place with the typed name first", async () => {
+    const parisInTexas = { name: "Paris", country_code: "US", population: 25000 };
+    const paris = { name: "Paris", country_code: "FR", population: 2100000 };
+    vi.stubGlobal("fetch", fetchAnswering({ results: [parisInTexas, paris] }));
+    expect(await findCities("Paris", 2)).toEqual([paris, parisInTexas]);
+  });
+});
+
+describe("toPlainLetters", () => {
+  it("takes the marks off letters", () => {
+    expect(toPlainLetters("Göreme")).toBe("Goreme");
+    expect(toPlainLetters("Nevşehir")).toBe("Nevsehir");
+    expect(toPlainLetters("Tromsø")).toBe("Tromso");
+    expect(toPlainLetters("Iğdır")).toBe("Igdir");
+  });
+
+  it("keeps a plain name as it is", () => {
+    expect(toPlainLetters("Oslo")).toBe("Oslo");
   });
 });
 

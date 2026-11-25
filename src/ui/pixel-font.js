@@ -245,9 +245,30 @@ const MAGNIFIER = [
   ".....##",
 ];
 
-// Draws the magnifier next to the place name, at the size of the small text.
-export function drawMagnifier(iconCanvas) {
-  const layout = { pieces: [{ rows: MAGNIFIER, left: 0, top: 0 }], width: MAGNIFIER[0].length, top: 0, bottom: CAPITAL_HEIGHT };
+// A house, as high as a capital letter. A click on it goes back to the visitor's own place.
+const HOUSE = [
+  "...#...",
+  "..###..",
+  ".#####.",
+  "#######",
+  ".##.##.",
+  ".##.##.",
+  ".##.##.",
+];
+
+// Draws a small icon at the size of the small text, with the same shadow.
+function drawSmallIcon(iconCanvas, rows) {
+  const layout = { pieces: [{ rows: rows, left: 0, top: 0 }], width: rows[0].length, top: 0, bottom: CAPITAL_HEIGHT };
   drawLayout(iconCanvas, layout, 1, false);
   setSmallTextWidth(iconCanvas);
+}
+
+// Draws the magnifier next to the place name.
+export function drawMagnifier(iconCanvas) {
+  drawSmallIcon(iconCanvas, MAGNIFIER);
+}
+
+// Draws the house of the button that goes back to the visitor's own place.
+export function drawHouse(iconCanvas) {
+  drawSmallIcon(iconCanvas, HOUSE);
 }

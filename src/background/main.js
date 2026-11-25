@@ -23,6 +23,7 @@ import { getSeason } from "./world/season.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
 import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
 import { drawLightningBolt } from "./weather/thunder.js";
+import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 
 const FRAMES_PER_SECOND = 12;
@@ -83,6 +84,8 @@ function drawSkyLayer(sky, time) {
   drawWeatherClouds(sky.skyColors, time);
   drawLightningBolt(time);
   drawBirds(sky.skyColors, time, sky.season);
+  // In Cappadocia, hot-air balloons at sunrise.
+  drawBalloons(sky, time);
 }
 
 // Moves the camera to where it is now, and puts the layers on the screen (see camera.js).

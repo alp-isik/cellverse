@@ -1,7 +1,7 @@
 // The skyline of a big city: buildings along the far shore, in front of the far forest, with windows
-// that light up at night, and street lights along the shore. A few famous cities also get their
-// landmark. It shows while the page shows a big city: the start place, the visitor's own place or a
-// searched city (see showSkylineForCity).
+// that light up at night, and street lights along the shore. It shows while the page shows a big
+// city: the start place, the visitor's own place or a searched city (see showSkylineForCity). A few
+// famous places also get their landmark, also a small place like a town in Cappadocia.
 // Every place looks like itself: the buildings come from the style of the place (see
 // building-styles.js), drawn in fine pixels like the landmarks (building-pictures.js).
 // The buildings stand at places in the world (worldOffsetX), so the skyline goes on through the joins
@@ -11,7 +11,7 @@ import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, setSceneVariant, toFinePixel, worldO
 import { mixColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
-import { getCityKey, pickPlaceStyle } from "./place-style.js";
+import { getCityKey, getCountryCode, pickPlaceStyle } from "./place-style.js";
 import { BUILDING_STYLES } from "./building-styles.js";
 import { BUILDING_KINDS } from "./building-pictures.js";
 import { LANDMARKS } from "./landmarks.js";
@@ -20,7 +20,7 @@ import { LANDMARKS } from "./landmarks.js";
 const BIG_CITY_POPULATION = 100000;
 
 let isSkylineShown = false;
-// The landmark of the city, a key of LANDMARKS, or null.
+// The landmark of the place, a key of LANDMARKS, or null.
 let shownLandmark = null;
 // The building style of the city (see building-styles.js).
 let buildingStyle = BUILDING_STYLES.general;
@@ -45,23 +45,44 @@ export function isBigCity(city) {
   return false;
 }
 
-// The one rule for every place: the start place, the visitor's own place and a searched city.
-// A big city gets the skyline in the building style of the place, and its landmark if it has one.
-// The cached land must be drawn again, so the cache gets a new variant.
-export function showSkylineForCity(city) {
-  isSkylineShown = isBigCity(city);
-  shownLandmark = null;
-  buildingStyle = BUILDING_STYLES.general;
-  if (!isSkylineShown) {
-    setSceneVariant("");
-    return;
+// The landmarks of a whole area, by the country code and the province (admin1 in the geocoding
+// answer): a place known for the land around it, not for one city. Every place there gets it, also a
+// small town. Cappadocia lies in the province of Nevşehir. The key uses the name the API gives.
+const AREA_LANDMARKS = {
+  "TR/Nevşehir Province": "TR/Cappadocia",
+};
+
+// The landmark of a place, a key of LANDMARKS: its own, or else the one of its area, or else null.
+function getLandmarkKey(city) {
+  if (city === null) {
+    return null;
   }
   const cityKey = getCityKey(city);
   if (Object.hasOwn(LANDMARKS, cityKey)) {
-    shownLandmark = cityKey;
+    return cityKey;
   }
-  buildingStyle = pickPlaceStyle(BUILDING_STYLES, city);
-  setSceneVariant("city " + cityKey);
+  const areaKey = getCountryCode(city) + "/" + city.admin1;
+  if (city.admin1 !== undefined && Object.hasOwn(AREA_LANDMARKS, areaKey)) {
+    return AREA_LANDMARKS[areaKey];
+  }
+  return null;
+}
+
+// The one rule for every place: the start place, the visitor's own place and a searched city.
+// A big city gets the skyline in the building style of the place. Any place, big or small, gets its
+// landmark if it has one. The cached land must be drawn again, so the cache gets a new variant.
+export function showSkylineForCity(city) {
+  isSkylineShown = isBigCity(city);
+  shownLandmark = getLandmarkKey(city);
+  buildingStyle = BUILDING_STYLES.general;
+  if (!isSkylineShown && shownLandmark === null) {
+    setSceneVariant("");
+    return;
+  }
+  if (isSkylineShown) {
+    buildingStyle = pickPlaceStyle(BUILDING_STYLES, city);
+  }
+  setSceneVariant("city " + getCityKey(city));
 }
 
 // Where the landmarks stand in the scene: the left side, in grid steps. No other building stands on the
@@ -201,14 +222,23 @@ function getBuildingPalette(buildingColors, farMountainColor, nightShare) {
   };
 }
 
-// Draws the buildings between fromX and toX, in the scene's own x. colors.nightShare (see camera.js)
-// is 0 by day and 1 at night, for the windows. getHeightShare lowers the buildings near the sea, like
-// the mountains (see joins.js): they sink, so their shape stays the same.
+// Draws the buildings of a big city and the landmark of the place between fromX and toX, in the
+// scene's own x. colors.nightShare (see camera.js) is 0 by day and 1 at night, for the windows.
+// getHeightShare lowers the buildings near the sea, like the mountains (see joins.js): they sink, so
+// their shape stays the same.
 export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
-  if (!isSkylineShown) {
-    return;
-  }
   const baseY = HORIZON_Y - 1;
+  if (isSkylineShown) {
+    drawBuildings(colors, fromX, toX, getHeightShare, baseY);
+    drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
+  }
+  if (shownLandmark !== null && fromX <= LANDMARK_X && toX >= LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark])) {
+    drawLandmark(LANDMARKS[shownLandmark], colors.farMountain, baseY);
+  }
+}
+
+// Draws the buildings of the city style between fromX and toX, standing on baseY.
+function drawBuildings(colors, fromX, toX, getHeightShare, baseY) {
   const spacing = buildingStyle.spacing;
   // A wide building, like a crane, starts a few places to the left of fromX.
   const firstPlace = Math.floor((fromX + worldOffsetX) / spacing) - 3;
@@ -237,10 +267,6 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
       palettes.set(paletteKey, getBuildingPalette(building.colors, colors.farMountain, colors.nightShare));
     }
     drawBuildingPicture(building.picture, palettes.get(paletteKey), left, baseY - height, shownLeft, shownRight, baseY);
-  }
-  drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
-  if (shownLandmark !== null && fromX <= LANDMARK_X && toX >= LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark])) {
-    drawLandmark(LANDMARKS[shownLandmark], colors.farMountain, baseY);
   }
 }
 
