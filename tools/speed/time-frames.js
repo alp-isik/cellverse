@@ -22,6 +22,8 @@ const CASES = [
   // The mild winter park, and in a storm, where its bare trees sway in every frame.
   { name: "mild winter day", values: { climate: "wet", season: "winter", hour: 12 } },
   { name: "mild winter storm", values: { climate: "wet", season: "winter", hour: 12, weather: "storm" } },
+  // The summer lake, at a place away from the sea (see summer-lake.js).
+  { name: "summer lake day", values: { land: "hills", season: "summer", hour: 12 } },
   // Halfway through a slide: 2 seasons and the join between them are on the screen.
   { name: "join summer-autumn", values: { tour: "paused", cam: 0.5, hour: 12 } },
   { name: "join autumn-winter", values: { tour: "paused", cam: 1.5, hour: 12 } },
