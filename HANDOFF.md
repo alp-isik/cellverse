@@ -17,7 +17,7 @@ Clothes for each season (PLAN.md, open feedback: "Clothes for each season"). Alp
 
 - No code yet. The design below is ready to build.
 - "Before" screenshots are in `tools/screenshots/out/before` (not in git, so only on the desktop PC). Filter used: `spring-day,summer-day,autumn-day,winter-day,weather-rain,land-hills-summer,join-autumn-winter-day,join-summer-autumn-day,climate-wet-winter-day,climate-tropical-bay-day`.
-- Added 2 items to PLAN.md: better butterflies, and the bug "Ås lake is lost after Home".
+- Added 2 items to PLAN.md: better butterflies, and the bug "a search for Ås shows a lake, then the farms".
 
 ## Design for the clothes
 
@@ -30,7 +30,7 @@ Clothes for each season (PLAN.md, open feedback: "Clothes for each season"). Alp
 ## Open
 
 - More beach trees by place: a stone pine on a Mediterranean coast that is too cold for palms (Istanbul, Rome), pines on the dunes of the North Sea and the Baltic (PLAN.md).
-- Check the OpenStreetMap water live when the public Overpass servers are not full: search Ås, Hamar and Berlin (PLAN.md, "Check the box question live"). Check the Home bug at the same time.
+- Check the OpenStreetMap water live when the public Overpass servers are not full: search Ås, Hamar and Berlin (PLAN.md, "Check the box question live"). Check the Ås lake bug at the same time.
 - After the clothes, from the plan: better butterflies, the tour shows other parts of the town, real roads and bridges, a tractor.
 
 ## Files
