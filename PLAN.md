@@ -73,6 +73,8 @@ The four seasons are one world, in this order: summer, autumn, winter, spring, a
 - [x] Tour mode: `?tour=slow`, `?tour=fast` or `?tour=paused`, and the Tour row in the demo panel.
 - [x] 2026-11-21: while the camera moves, the layers are drawn 60 times per second, so the reflection stays under the sun or moon. Before, it moved with the scene and jumped back 12 times per second. The join strips are also put together only where they have a drawing.
 
+- [ ] **The sky changes with the slide** (Alp, 2026-11-25: "it should transition to it like how the bottom part does"). Now a season button changes the sky at once: from summer, a click on Winter shows the northern lights while the camera still slides over summer and autumn. The sky must follow the camera: its colors, the stars, the aurora and the other season effects fade from the old season to the new one over the slide, in step with the ground. The same in the tour.
+
 ### Phase 2: joins between the seasons
 
 - [x] Mixed strips between the seasons (`joins.js`). Each season's mountains, water and ground go on into the strip from its own side. The mountains use the world x, so they line up everywhere.
