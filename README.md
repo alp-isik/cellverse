@@ -8,7 +8,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 
 - Shows the current time as `HH:MM:SS`, in a bold pixel font drawn in code. The place name above it and the weather under it use the same font, one size smaller, with letters and accents
 - A different scene for each season:
-  - **Spring**: snowy mountains behind a lake, a flower meadow, cherry trees in bloom, butterflies, a fish that jumps in the lake, and falling petals
+  - **Spring**: snowy mountains behind a lake, a flower meadow, trees that fit the place (fresh green, cream-white bird cherry in the Nordic countries, pink cherry in Japan), butterflies, a fish that jumps in the lake, and falling petals from the blossom trees
   - **Summer**: a beach with 2 palms and coconuts, a beach towel and a beach umbrella (folded at night and in the rain), waves, a moving tide, and an island with a lighthouse whose beam sweeps the sea at night. A small sailboat sails along the horizon to a pier on a cape with 2 cottages. Gulls glide over the sea by day, and fireflies blink over the beach at night (a few also on May nights in spring, and none near the poles)
   - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench, falling leaves, ducks and a jumping fish on the lake, and a squirrel
   - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, falling snow, a grazing deer, a hare by day and a fox at night with their tracks, and a belt of northern lights on clear nights

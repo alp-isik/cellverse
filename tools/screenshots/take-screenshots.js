@@ -151,6 +151,11 @@ function getCases() {
     cases.push({ name: `style-${cityName}-day`, values: { season: "autumn", hour: 12, skyline: city } });
     cases.push({ name: `style-${cityName}-night`, values: { season: "winter", hour: 23, skyline: city } });
   }
+  // The spring trees by place (see spring.js): bird cherry in Oslo (the spring-* cases), cherry in
+  // Japan, and green trees in London and in a small place with no style of its own.
+  cases.push({ name: "spring-trees-tokyo", values: { season: "spring", hour: 12, skyline: "JP/Tokyo" } });
+  cases.push({ name: "spring-trees-london", values: { season: "spring", hour: 12, skyline: "GB/London" } });
+  cases.push({ name: "spring-trees-small-place", values: { season: "spring", hour: 12, place: "BR/Paraty", population: 30000 } });
   // The Sydney ferry in front of the Opera House, by day in spring and at night in autumn (lit windows).
   cases.push({ name: "sydney-ferry-day", values: { season: "spring", hour: 12, skyline: "AU/Sydney", seconds: 30 } });
   cases.push({ name: "sydney-ferry-night", values: { season: "autumn", hour: 23, skyline: "AU/Sydney", seconds: 30 } });
