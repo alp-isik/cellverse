@@ -51,6 +51,13 @@ Rules that break things when you forget them:
 
 ## How to test
 
+Check as much as the change needs, not more:
+
+- **Text, plan, docs:** no checks.
+- **Code that does not change the look:** `npm run build` and `npm test` (in PowerShell: Vitest fails in Git Bash).
+- **A look change in one spot:** screenshots of only the cases it touches (the filter below), and one crop.
+- **A big look change, or one that could slow the drawing:** all screenshots and `npm run speed`.
+
 - `npm start` opens the clock with `?demo`. Keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T tour, E edit mode, H hides the panel.
 - Test values in the address: `?season=`, `?hour=`, `?demo`, `?tour=`, `?edit`, `?weather=`, `?temperature=`, `?city=`, `?icons`, `?favicon` (big test pages, `ui/test-sheets.js`). In the screenshot tool also `?seconds=` (animation clock), `?date=` (the default is 2026-11-21) and `?skyline`.
 - Screenshots (Playwright, `npm install` once). Same code gives the same bytes. See `tools/screenshots/README.md`:
@@ -59,6 +66,7 @@ Rules that break things when you forget them:
   node tools/screenshots/take-screenshots.js after
   node tools/screenshots/compare-screenshots.js before after
   ```
+  Only some cases: add parts of their names, like `take-screenshots.js after landmark,style-bergen`. The compare uses the cases in both runs.
   Output in `tools/screenshots/out/` (not in git). Only the newest runs are kept. To try a change again, run `after` again, so `before` stays. The tool has no network, so the weather is clear unless `?weather=` picks one.
 - `npm test` runs the unit tests (jsdom cannot draw: `tests/setup.js` gives a stand-in canvas). Add a test for logic that does not draw.
 - `node --check` on each changed `.js` file, and `npm run build` for broken imports.

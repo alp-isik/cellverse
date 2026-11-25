@@ -13,7 +13,7 @@ Last session: 2026-11-25: every big city has buildings in the style of its place
   1. **Every place looks like itself** (phase 7 and 8): the place data, the style table and the detailed buildings are done (2026-11-25). Next: Anıtkabir in Ankara, Cappadocia balloons, a few houses for every known place, then more capitals. Then the land itself: trees, mountains and water that fit the place.
   2. Open feedback (the section below): trunks that stay still in a storm, the same quality for every part, people, winter trees.
   3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
-- `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
+- `main` holds the working version. Small changes go straight to `main`. A big feature that takes several commits gets a short branch, deleted after its merge.
 
 ## Open feedback from Alp
 
