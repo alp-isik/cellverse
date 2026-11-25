@@ -147,7 +147,7 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
 }
 
 // One tree of a scene at a spot: an autumn birch, a snowy pine, a bare tree of the mild winter, a cherry
-// tree in bloom or a leafy tree of the bay. The harbour has a stack of crates there, the rainforest a banana plant, and the beach
+// tree in bloom or a leafy tree of the bay or the summer lake. The harbour has a stack of crates there, the rainforest a banana plant, and the beach
 // beach grass by a rock.
 function drawJoinTree(spot, season, colors, joinName, time) {
   if (season === "autumn") {
@@ -156,7 +156,7 @@ function drawJoinTree(spot, season, colors, joinName, time) {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors[leafName]));
   } else if (season === "spring") {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
-  } else if (season === "bay") {
+  } else if (season === "bay" || season === "summerLake") {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.leafyTree));
   } else if (season === "mildWinter") {
     drawBareTree(getJoinStrokeTree(spot, season, makeBareTree), colors);

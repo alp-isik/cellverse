@@ -38,6 +38,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 32  | 2026-11-25 | [Ankara, Cappadocia and a panel for everyone](#32-ankara-cappadocia-and-a-panel-for-everyone) |
 | 33  | 2026-11-25 | [Seasons that fit the place](#33-seasons-that-fit-the-place) |
 | 34  | 2026-11-25 | [A mild winter](#34-a-mild-winter) |
+| 35  | 2026-11-25 | [Scenes by place, and the land](#35-scenes-by-place-and-the-land) |
 
 ## 1. First clock
 
@@ -607,9 +608,26 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: `?climate=wet`, a test climate with Istanbul's temperatures and snow days.
 - Tried: thin snow patches on the grass. Alp chose frost in their place.
 
+## 35. Scenes by place, and the land
+
+![Summer at Ås: the lake with a jetty, in place of the beach](images/35-summer-lake.png)
+
+![Flat land like Berlin gets low hills, steep land like Bergen the full mountains](images/35-mountains-by-land.png)
+
+- Added: spring trees by place: fresh green by default, cream-white bird cherry in the Nordic countries, pink cherry in Japan.
+- Added: the summer scenes by place: the harbour only in a big city, the rainforest only where every month is warm and wet.
+- Added: the same brown park bench in every season, tulips by it in spring, fallen leaves under the autumn trees and petals under the trees in bloom.
+- Added: the land facts of the whole world, bundled with the page: for each cell of about 5 km, how far the sea, a lake and a big river are, and how steep and high the land is. Built once from Natural Earth, HydroLAKES and NOAA ETOPO 2022 (460 small PNG files, 13.6 MB). No outside service, no login.
+- Added: the mountains fit the land: low hills on flat land, the full mountains where the land is steep. Low hills have no snow.
+- Added: the summer lake, in place of the beach where the sea is more than 5 km away: a meadow with summer flowers, leafy trees, the bench, a wooden jetty and water lilies.
+- Added: the data credits behind an i button in the bottom right corner of the panel.
+- Added: `?land=flat`, `hills` or `steep` for testing.
+- Tried: NASA MODIS land cover for deserts and grassland. It needs a login, so Alp chose to keep the app independent: the land type will come from the climate instead.
+- Learned: a coastal city can read as inland when the middle of its cell is on land. The build takes the nearest the sea comes anywhere in the cell, so Oslo is 2 km from the sea, and Ås 8 km.
+
 ## Next
 
-- People that do not vanish at the edge of a scene.
-- Green trees for the default spring, cream-white bird cherry in the Nordic countries, pink cherry in Japan.
-- The land fits the place, then a few houses for every known place.
+- Scene versions by the land for spring, autumn and winter, so a place with no lake shows none (fields, a forest or a river).
+- Far mountains from a wider view, so Denver sees the Rockies.
+- A few houses for every known place.
 - Put the clock online on GitHub Pages.

@@ -439,6 +439,31 @@ body {
     font-size: 0.75rem;
 }
 
+/* The i button stands at the right end of the last row, in the bottom right corner of the panel.
+   The auto margin takes the free space, so the weather buttons stay next to their label. */
+#demo-info {
+    margin-left: auto;
+}
+
+/* The data sources, small and grey under the last row, shown by the i button. */
+.demo-credits {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: #999;
+    font-size: 0.7rem;
+    line-height: 1.5;
+}
+
+/* One source with its license. A line breaks only between sources, never inside a name. */
+.demo-credits .credit {
+    white-space: nowrap;
+}
+
+.demo-credits a {
+    color: #ccc;
+}
+
 /* The show button sits where the panel is, so the panel opens and closes in the same place. */
 #demo-show {
     position: fixed;

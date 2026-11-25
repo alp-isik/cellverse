@@ -142,7 +142,21 @@
                 <button data-weather="snow">Snow</button>
                 <button data-weather="storm">Storm</button>
             </div>
+            <!-- In the bottom right corner: shows and hides the data sources under this row. -->
+            <button id="demo-info" title="Where the data comes from" aria-expanded="false" aria-controls="demo-credits">i</button>
         </div>
+        <!-- The sources of the data, behind the i button. Their licenses ask for a credit on the page
+             (see tools/land/README.md). -->
+        <ul id="demo-credits" class="demo-credits" hidden>
+            <li>Weather, climate and city search:
+                <span class="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)</span></li>
+            <li>Place names:
+                <span class="credit"><a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener">BigDataCloud</a></span></li>
+            <li>Land:
+                <span class="credit"><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>,</span>
+                <span class="credit"><a href="https://www.hydrosheds.org/products/hydrolakes" target="_blank" rel="noopener">HydroLAKES</a> (CC BY 4.0),</span>
+                <span class="credit"><a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA ETOPO 2022</a></span></li>
+        </ul>
     </div>
 
 </body>

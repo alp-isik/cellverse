@@ -2,29 +2,32 @@
 
 The plan for right now. The full checklist and the history are in [PLAN.md](PLAN.md). When this goal is done, this note gets the next goal.
 
-Branch: `main`, all committed and pushed.
+Branch: `main`. The land work is merged.
 
 ## Goal
 
-The next part of PLAN.md "Next" 2, scenes that fit the place: the spring trees by place. Green leafy trees for the default spring (like the Singapore bay trees, Alp's choice), cream-white bird cherry in the Nordic countries, pink cherry in Japan. Then the summer scenes by place.
+Scene versions by the land for spring, autumn and winter (PLAN.md phase 7, "Scene versions for every season"). Now every season but summer stands by a lake, so a place with no lake near still shows one.
 
-## Done before (merged)
+1. Pick the kinds: by the sea (a shore, no beach outside summer), by a lake (the scenes now), by a river, and with no water (fields, a meadow or a forest).
+2. One rule from `getLandAt` picks the version, like `isNearTheSea` in `season.js`. Lake: `lakeKm` 2 or less.
+3. The joins must work between any two versions: the water ends in a shore where the next version has none.
 
-- The mild winter park for places where the coldest month is above 0 °C, with bare trees and frost on clear, cold nights. See devlog entry 34. Test with `?climate=wet&season=winter`.
-- The seasons come from the place's climate (ERA5). A summer-only place has 4 summer scenes. See devlog entry 33.
+## Done (2026-11-25)
+
+- The land facts of the world (`world/land.js`, `tools/land/`, `public/land/`), the mountains by the relief, the summer lake in place of the beach away from the sea, the data credits behind the i button. Devlog entry 35.
 
 ## Open
 
-- Open-Meteo counts 10 years of daily data with 3 values as about 78 requests, and allows 5,000 an hour. Test many places slowly.
-- Alp's ideas in the plan, not started: people that vanish at the edge of a scene, village houses for places under 100 000 people (far shore and front), a credit for Open-Meteo on the page.
+- Denver gets low hills: the relief looks only about 9 km around. Idea: a 6th layer with the highest land within about 50 km (PLAN.md).
+- Low hills in a snowy winter are bare grey rock (PLAN.md).
+- Later idea: bundle the climate too, as a grid like the land facts.
 
 ## Files
 
-- [PLAN.md](PLAN.md): "Next" at the top, phase 7 for the seasons and scenes.
-- [src/background/world/season.js](src/background/world/season.js): the scenes (`SCENES`) and the scene ring.
-- [src/background/seasons/spring.js](src/background/seasons/spring.js): the spring scene and its cherry trees.
-- [src/background/places/](src/background/places/): `pickPlaceStyle`, the rule that picks a look by city, country and region.
-- [devlog/README.md](devlog/README.md): entry 34.
+- [src/background/world/season.js](src/background/world/season.js): `getPlaceSceneRing` and `isNearTheSea`.
+- [src/background/seasons/summer-lake.js](src/background/seasons/summer-lake.js): the newest scene, a model for the next ones.
+- [src/background/world/joins.js](src/background/world/joins.js): how two scenes meet.
+- [PLAN.md](PLAN.md): "The land fits the place too", "Every kind of landscape".
 
 ## Skills
 

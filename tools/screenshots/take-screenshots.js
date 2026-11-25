@@ -151,6 +151,20 @@ function getCases() {
     cases.push({ name: `style-${cityName}-day`, values: { season: "autumn", hour: 12, skyline: city } });
     cases.push({ name: `style-${cityName}-night`, values: { season: "winter", hour: 23, skyline: city } });
   }
+  // The mountains by the land of the place (see land.js): low hills on flat land, like Berlin, a bit
+  // more like Ås, and the full mountains on steep land, like Bergen. Flat and hills are away from the
+  // sea, so their summer is the summer lake. Without ?land= the screenshots
+  // have no land facts (no network), so the mountains keep their full height.
+  for (const land of ["flat", "hills", "steep"]) {
+    cases.push({ name: `land-${land}-summer`, values: { land: land, season: "summer", hour: 12 } });
+    cases.push({ name: `land-${land}-winter`, values: { land: land, season: "winter", hour: 12 } });
+    cases.push({ name: `land-${land}-join-summer-autumn`, values: { land: land, tour: "paused", cam: 0.5, hour: 12 } });
+  }
+  // Away from the sea (hills, like Ås), summer is the lake with the jetty in place of the beach (see
+  // summer-lake.js): at night, in the rain, and in the join from spring.
+  cases.push({ name: "land-hills-summer-night", values: { land: "hills", season: "summer", hour: 23 } });
+  cases.push({ name: "land-hills-summer-rain", values: { land: "hills", season: "summer", hour: 12, weather: "rain" } });
+  cases.push({ name: "land-hills-join-spring-summer", values: { land: "hills", tour: "paused", cam: 3.5, hour: 12 } });
   // The spring trees by place (see spring.js): bird cherry in Oslo (the spring-* cases), cherry in
   // Japan, and green trees in London and in a small place with no style of its own.
   cases.push({ name: "spring-trees-tokyo", values: { season: "spring", hour: 12, skyline: "JP/Tokyo" } });

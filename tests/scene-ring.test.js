@@ -12,6 +12,7 @@ const START_CITY = place.city;
 
 afterEach(() => {
   setTestValue("climate", null);
+  setTestValue("land", null);
   place.city = START_CITY;
   place.latitude = OSLO.latitude;
   place.longitude = OSLO.longitude;
@@ -84,5 +85,26 @@ describe("the guess while the climate is not known", () => {
     place.latitude = 59.95;
     place.longitude = 10.71;
     expect(getSeason(new Date("2026-01-15T12:00:00Z"))).toBe("winter");
+  });
+});
+
+describe("the summer scenes by the land", () => {
+  it("gives a place away from the sea the summer lake in place of the beach", () => {
+    setTestValue("climate", "mild");
+    setTestValue("land", "hills");
+    expect(getPlaceSceneRing("summer")).toEqual(["summerLake", "autumn", "spring"]);
+    expect(SCENES.summerLake.season).toBe("summer");
+  });
+
+  it("keeps the beach by the sea", () => {
+    setTestValue("climate", "mild");
+    setTestValue("land", "steep");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "spring"]);
+  });
+
+  it("keeps the beach while the land is not known", () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("no network")));
+    setTestValue("climate", "mild");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "spring"]);
   });
 });
