@@ -75,6 +75,13 @@ function getPagePoint(gridX, gridY) {
   };
 }
 
+// Clicks the buttons named in ?click=, by their ids, in order.
+function clickButtons() {
+  if (screenshotParams.has("click")) {
+    screenshotParams.get("click").split(",").forEach((id) => document.getElementById(id).click());
+  }
+}
+
 // The camera finds its place in a frame, and the first frame may not have come yet, so drawFrame
 // draws one first. The time is frozen, so the frame loop does not draw again on its own.
 // The second drawFrame draws the moved model.
@@ -88,9 +95,7 @@ if (screenshotParams.has("drag")) {
     if (screenshotParams.has("add")) {
       document.getElementById("edit-add-kind").value = screenshotParams.get("add");
     }
-    if (screenshotParams.has("click")) {
-      screenshotParams.get("click").split(",").forEach((id) => document.getElementById(id).click());
-    }
+    clickButtons();
     drawFrame();
     window.screenshotReady = true;
   }, 500);
@@ -103,6 +108,7 @@ if (screenshotParams.has("drag")) {
   requestAnimationFrame(() => {
     drawFrame();
     pressKeys();
+    clickButtons();
     drawFrame();
     let waitMs = 0;
     if (screenshotParams.has("keys")) {
