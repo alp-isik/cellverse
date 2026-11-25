@@ -2,17 +2,17 @@
 
 Checklist for the clock. `[x]` is done, `[ ]` is still to do. What the app does now is in the [README](README.md). The history with screenshots is in the [devlog](devlog/README.md). The rules for the look, the notes on the code and how to test are in [CLAUDE.md](CLAUDE.md).
 
-Last update: 2026-11-24.
+Last update: 2026-11-25.
 
 ## Now
 
-Last session: 2026-11-24, in the evening: Alp's feedback of the day. One scale for all sizes, people drawn in code at their real size (with a dog, hats, umbrellas and breath in the cold), paths with puddles and lights, people and animals that follow the weather and the time, new animals (gulls, a jumping fish, a squirrel, a hare and a fox, more butterflies), the deer in fine pixels, a weather icon on the text line, a GIF with the weather line, clearer landmarks, a real aurora belt, pixel frames for the panels, and parts from other seasons in the Add list. All of it is not committed yet.
+Last session: 2026-11-25: the 8 landmarks drawn again in fine pixels with their own colors, a ferry in Sydney, Up and Down in the city search, and no snow gap on top of the pine trunks. Alp loved the new landmarks. All of it is committed.
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
-- Waiting for Alp: a look at the new sizes, the people and the landmarks, and a yes to commit the work.
 - Next, in this order:
-  1. Alp's feedback of 2026-11-24, late evening (the section below). The small fixes are done (2026-11-25). Now the rest. Also "Winter trees: a bit more work".
-  2. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
+  1. **Every place looks like itself** (phase 7 and 8): first the place data and the style table, then buildings with the same detail as the landmarks, then Norway and Turkey (Bergen, Ankara, Cappadocia).
+  2. The rest of Alp's feedback of 2026-11-24, late evening (the section below). Also "Winter trees: a bit more work".
+  3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
 - `main` holds the working version. Start a short branch for each feature, and delete it after its merge.
 
 ## Feedback from Alp, 2026-11-24
@@ -43,7 +43,7 @@ Alp liked: the snow that settles on the ground, the cloud shadows, the little an
 - [x] New idea (2026-11-24): the people's breath shows as a small white cloud when it is below 3 degrees C (in winter when the temperature is not known).
 - [x] New idea: low path lights along the paths of spring and autumn, about 0.8 m tall, that glow at night. True to nature for a park. Done 2026-11-24 (`drawPathLights` in `walk-path.js`): 6 posts, a warm lamp and a pool of light on the path at night.
 - [x] **The screen size that shows everything** (2026-11-24): `tools/resize-chrome-max-detail.ps1` makes the page as big as the screen allows, with a whole number of real pixels per canvas pixel: 3200 x 1800 on Alp's 4K screen, 5 per canvas pixel, with the window taller by the browser bars. F11 gives 6. The scene is 16:9 (320 x 180 steps), so a 16:9 page shows all of it. A window with tabs and an address bar is wider than 16:9 and cuts off the top and the bottom, so F11 or this script.
-- [ ] **Winter trees:** a bit more work. They are getting better. 2026-11-25 (Alp: the dark triangles behind the branches do not look nice): the branch tiers of the big pines are closer (2 to 3.5 steps apart, were 3 to 5), so more branches cover the dark core. The dark core also ends at the lowest branches now (`getPineCrownBottomY`), so its wide flat bottom no longer shows under them. The snow is remade (Alp: it looked illogical): one cap on the outer end of each branch, where the tier above does not cover it, white on the lit left and light blue on the right, with some branches bare. Alp: check if they need more.
+- [ ] **Winter trees:** a bit more work. They are getting better. 2026-11-25 (Alp: the dark triangles behind the branches do not look nice): the branch tiers of the big pines are closer (2 to 3.5 steps apart, were 3 to 5), so more branches cover the dark core. The dark core also ends at the lowest branches now (`getPineCrownBottomY`), so its wide flat bottom no longer shows under them. The snow is remade (Alp: it looked illogical): one cap on the outer end of each branch, where the tier above does not cover it, white on the lit left and light blue on the right, with some branches bare. 2026-11-25: the trunk goes up under the lowest branches, so the ground snow no longer shows in a gap on top of the trunk (Alp: it looked like snow on the trunk). Alp: check if they need more.
 - [x] **A new name for the project** (2026-11-24): Pixel Window (`pixel-window`). It is more than a digital clock now: a pixel-art world with the real time, season, sky and weather of any city. The repo, the folder, the README, the page title, the app manifest and the layout file in claude-config have the new name. The saved edits and the rotate hint keep their old keys in the browser storage, so nothing saved is lost.
 - [x] **A symbol for the website** (2026-11-24): a 32 x 32 pixel picture drawn in code (`ui/icon-picture.js`): a time in the pixel font over a sky, land and sea. The app icon is summer at "12:00", day on the left and night on the right (`tools/icons/make-icons.js`). The tab icon (`ui/tab-icon.js`) shows the time, the season and day or night of the page, and changes with them. In winter the sea is ice, with no light on it. Changed 2026-11-25 (Alp: no detail, hard to tell what it is): a pixel window. A wooden frame with a cross looks out on the scene: the sun in the left panes and the moon in the right panes, land and sea below. No time: it is too small to read at 16 pixels. The tab icon shows the season and day or night.
 
@@ -51,9 +51,9 @@ Alp liked: the snow that settles on the ground, the cloud shadows, the little an
 
 Alp liked: the new sizes and the people, the skyline buildings, the aurora belt, the far birds with a white body and black wing tips, the fireflies and the umbrellas. Keep them.
 
-- [ ] **Very obvious landmarks.** Make every landmark very, very easy to know at a glance: bigger where it fits, a strong outline, the one shape that everyone knows (the shells, the clock tower, the arches), and a clear contrast with the far land and the sky. Alp's style reference: a pixel-art Sydney Opera House in Alp's screenshots folder (`Pictures/Screenshots/Screenshot 2026-11-24 234450.png`): a black outline one pixel wide, big cream shells with a dark brown inner side, a sandstone base with steps and a few dark windows, and only 4 or 5 colors. Use it for the style only. It is someone else's picture, so do not copy it, and do not put it in the repo.
+- [x] **Very obvious landmarks.** Make every landmark very, very easy to know at a glance: bigger where it fits, a strong outline, the one shape that everyone knows (the shells, the clock tower, the arches), and a clear contrast with the far land and the sky. Alp's style reference: a pixel-art Sydney Opera House in Alp's screenshots folder (`Pictures/Screenshots/Screenshot 2026-11-24 234450.png`): a black outline one pixel wide, big cream shells with a dark brown inner side, a sandstone base with steps and a few dark windows, and only 4 or 5 colors. Use it for the style only. It is someone else's picture, so do not copy it, and do not put it in the repo. Done 2026-11-25: all 8 are drawn again in fine pixels, 2 times the detail at the same size, each in its own real colors with the light from the left (Alp: "i love the landmarks now"). They keep 85% of their colors, 15% is the far mountain color.
 - [ ] **People that are less copy-paste.** Each person walks in their own way: another step length and pace, a small bounce, arms that swing more or less, some with hands in pockets or a bag. Maybe a person stops for a moment, looks at the lake or sits on the bench. 2026-11-25, a first step (`WALKS` in `people.js`): each person has their own step length (so their own pace), arm swing, 2 kids hop, the older man keeps his hands in his pockets, and the father carries a shopping bag. Still open: a stop at the lake or on the bench.
-- [ ] **More detail in the background buildings.** The skyline needs a bit more: roof shapes, a few towers of other heights, lit and dark windows that change at night, maybe a crane or an antenna. 2026-11-25, a first step (`getRoofKind`, `drawBuilding` in `skyline.js`): tall towers with a narrower top, low buildings with a roof in steps, and a lit left edge. Still open: windows that change at night, a crane.
+- [ ] **More detail in the background buildings.** The skyline needs a bit more: roof shapes, a few towers of other heights, lit and dark windows that change at night, maybe a crane or an antenna. 2026-11-25, a first step (`getRoofKind`, `drawBuilding` in `skyline.js`): tall towers with a narrower top, low buildings with a roof in steps, and a lit left edge. Still open: windows that change at night, a crane. Alp, 2026-11-25: the buildings still look like grey blocks. They need the same detail as the new landmarks. This is now part of phase 7 ("Every place looks like itself").
 - [x] **Winter path:** a tiny bit more work. Check it in a crop first. Done 2026-11-25 (Alp: the path the people walk on, and its join with the cottage path): the flagstones end 1 step onto the walk path, like a garden path that meets a sidewalk. The trodden snow is a bit darker, so the walk path shows. The lower lantern moved up, off the walk path.
 - [x] **Other birds at the front.** The front birds are only black. Add other kinds, like the far ones: a white body with black wing tips (gulls), and maybe a few brown or grey ones. Each kind in the season and place where it lives. Done 2026-11-25 (`getBirdKind` in `sky.js`): a big flock in a V (5 or more) in spring and autumn is grey-brown geese, on their way north or south. 4 in 10 small groups (1 to 3) are gulls, all year, because each scene has a lake or the sea. The rest stay black. The sky's tint darkens them at dusk and night. Later, with "Scenes that fit the place": no gulls far from water.
 - [x] **Trees do not block the path.** No tree stands on the walk path or covers the people in the middle of a season. Move the trees so the path is free and the scene makes sense: trees behind the path, or at the edges in front of it. Keep "Trees in joins" true. Done 2026-11-25: the 2 small cherry trees, a grass tuft, and the small yellow and red autumn trees stand at y 172, behind the path (it starts at y 175). The joins were already free. Changed the same day (Alp: like city planning, no tree in the middle of a sidewalk): the big edge trees, the big pines at the edges and the 2 palms stand behind the path too, at y 172, a bit smaller to fit the size scale. The coconuts lie behind the boardwalk.
@@ -86,6 +86,7 @@ One scale for the whole scene (`drawing/sizes.js`): we look from a hill, with ou
 | Beach towel (2) | 0.9 x 1.8 m, pointing to the sea | 168 | 6.5 x 9.5 (a bit long, so it reads as a towel) |
 | Beach umbrella | 2.1 m tall, 1.8 m wide | 163 | 15 x 12.5 |
 | Duck | 0.6 m long | 133 (water) | 3 (a bit big, so it shows) |
+| Sydney ferry | about 35 m long | 104 (water, near the far shore) | 8 |
 
 The sky has no ground, so the birds, the gulls and the boat at the horizon keep the size that reads well.
 
@@ -196,18 +197,29 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 - [x] A clearer search (2026-11-24): the place name above the clock is the button, with a magnifier and a dark box on hover. The box opens right under it. While you type, it lists up to 5 matching cities with their region and country. A click picks one, Enter picks the first.
 - [x] `?city=Tokyo` in the address opens a city (2026-11-24). A search does not go into the address (Alp, 2026-11-24), so a reload goes back to the own place. A search or "Back to my place" takes a ?city= from a link out of the address.
 - [x] A "My place" button goes back to the visitor's own place and time zone.
+- [x] Up and Down mark a city in the search list, and Enter opens the marked one (2026-11-25). Esc closes the search.
 - [x] South of the equator, the moon is lit on the other side: a growing moon on the left (`isMoonLitOnRight` in `sky/moon.js`), in the sky and in the icon.
 
 ### Phase 7: city versions of the scenes
 
+Alp, 2026-11-25: every place should look like itself, not like one loop for all places. Bergen has its rows of colorful wooden houses, Ankara has Anıtkabir, and the buildings of Ankara do not look like the buildings of Paris. See the rule "Every place looks like itself" in `CLAUDE.md`.
+
 - [x] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season (2026-11-24, `drawing/skyline.js`): buildings along the far shore, in front of the far forest, with windows that glow at night. Summer keeps its open sea. Smaller places keep the nature look.
 - [x] Street lights along the far shore of a big city at night (2026-11-24).
+- [ ] **What we know about a place.** Keep the country code, the region and the feature code of the geocoding answer with the place (Open-Meteo gives `country_code`, `admin1` and `feature_code`; "PPLC" is a capital). The start place needs the same (BigDataCloud gives the country code). Add a unit test.
+- [ ] **A style for each place.** A table of building styles, picked by city, then by country, then by region, then a general style. Each style sets the wall and roof colors, the roof shapes, the window pattern, the heights and the details. First styles: Norway (wooden houses with gable roofs, white and in red, yellow and ochre), Bergen (the colorful wooden rows of Bryggen on the water), Paris (cream stone with grey roofs and balconies), Turkey (apartment blocks with balconies and red tile roofs, minarets between them), the United States (glass and stone towers), Japan (dense towers and low houses). Then more countries.
+- [ ] **Buildings with the same detail as the landmarks.** Draw the buildings in fine pixels, in the colors of their style, with roofs, ledges, balconies and windows, lit from the left. Windows that light up and go dark at night one by one. A crane or an antenna now and then. Check the speed (`npm run speed`), because the buildings are cached.
+- [ ] **Small places look like themselves too.** A small place has no skyline, but its houses can follow the country style, for example a few wooden houses on the far shore in Norway.
 
 ### Phase 8: landmarks for famous places
 
 - [x] A small drawing for each city on a short list (2026-11-24, `LANDMARKS` in `drawing/skyline.js`): the Eiffel Tower in Paris, the Opera House in Sydney, the Opera House in Oslo and a mosque in Istanbul. All drawn in code, in our own style. They stand right of the lake, with no other building on their spot.
 - [x] 4 more landmarks (2026-11-24): Big Ben in London, the Empire State Building in New York, Tokyo Tower and the Colosseum in Rome.
-- [ ] More landmarks, and more detail in the 8 there are.
+- [x] More detail in the 8 landmarks (2026-11-25): fine pixels, their own colors, light from the left.
+- [x] A ferry in Sydney (2026-11-25, `world/ferry.js`): it sails along the far shore in front of the Opera House and back. Only on open water (spring and autumn).
+- [ ] **A landmark for every capital.** First the capitals of Norway and Turkey (Oslo is done, Ankara: Anıtkabir), then the capitals of Europe, then the rest. The capital comes from the feature code (phase 7).
+- [ ] **Landmarks for the best-known places**, also when they are not capitals: Bergen (Bryggen), Cappadocia (hot-air balloons in the sky, only at sunrise and in calm, clear weather, like the real flights, over the rock chimneys), and the most visited cities.
+- [ ] A landmark can be more than one building: a row of houses (Bergen), things in the sky (balloons) or on the water (the ferry). Let a landmark have parts that move, drawn in each frame, and parts that stay still, cached.
 
 ### Phase 9: run on every screen
 

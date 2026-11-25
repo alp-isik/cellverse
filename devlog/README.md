@@ -33,6 +33,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 27  | 2026-11-25 | [Small fixes, a beach towel and more birds](#27-small-fixes-a-beach-towel-and-more-birds) |
 | 28  | 2026-11-25 | [A window icon, wider pines and the winter path](#28-a-window-icon-wider-pines-and-the-winter-path) |
 | 29  | 2026-11-25 | [Free paths, a real towel and a favicon page](#29-free-paths-a-real-towel-and-a-favicon-page) |
+| 30  | 2026-11-25 | [New landmarks, a Sydney ferry and search keys](#30-new-landmarks-a-sydney-ferry-and-search-keys) |
 
 ## 1. First clock
 
@@ -524,8 +525,24 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Fixed: after a city search the scene froze, while the clock and the panel went on. One drawing stopped on an error, and the frame loop asked for the next frame only after a drawing, so no frame came again. Now it asks for the next frame first. The error itself came from the dev server and the page getting out of step while files changed. A restart of `npm start` fixed it, and it did not show again in the test browser.
 - Added: a test page with the favicon of each season, big, by day, by night and split, with its real sizes of 32 and 16 pixels under it (`?favicon`). The 2 test pages are in one file, `ui/test-sheets.js`. It is in the screenshot tool too.
 
+## 30. New landmarks, a Sydney ferry and search keys
+
+![The 8 landmarks in the scene, drawn again in fine pixels](images/30-landmarks.png)
+
+![A big pine before (left) and after (right): no snow gap on top of the trunk](images/30-pine-trunk.png)
+
+![The Sydney ferry in front of the Opera House, by day and at night](images/30-sydney-ferry.png)
+
+- Changed: the 8 landmarks are drawn again, in fine pixels, so they have 2 times the detail at the same size. Each one has its own real colors, with the light from the left, and keeps 85% of its colors (15% is the far mountain color). Before, they were 1 grid step per pixel, mostly grey and mixed a lot with the mountains, so Sydney looked like stripes and Rome like an office block.
+- Added: a ferry in Sydney, green and cream with a yellow funnel, 8 steps long. It waits at a quay right of the Opera House, sails left along the far shore and comes back. Only in spring and autumn (winter has ice), and it stays at the quay in a storm. At night its windows light up.
+- Added: Up and Down mark a city in the search list, and Enter opens the marked one.
+- Fixed: the big winter pines had a gap between the trunk top and the lowest branches. The ground snow showed in it and looked like snow on the trunk. Now the trunk goes up under the lowest branches.
+- Fixed: a new import line landed inside another import in `spring.js`, so `npm start` stopped. Learned: run `npm run build` after each change to the imports, not only `node --check`.
+- Learned: the screenshot start place is Oslo, a big city, so every default scene shows the Oslo landmark. A change to it changes most screenshots.
+- Learned: copying the pixels of the reference picture cannot work. The landmark is about 4 times smaller than the picture, so it must be drawn again anyway. The picture is someone else's art, so it is only a guide.
+
 ## Next
 
-- Commit the work of entries 26 to 28.
+- Every place looks like itself (phase 7 and 8 in the plan): a style for each place, buildings with the same detail as the landmarks, and landmarks for all capitals and the best-known places.
 - Winter trees: check the closer tiers, maybe more snow on them.
 - Put the clock online on GitHub Pages.
