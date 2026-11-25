@@ -27,6 +27,7 @@ import { drawFallingThings } from "../drawing/falling.js";
 import { drawDucks, drawJumpingFish, drawSquirrel } from "./animals.js";
 import { drawSkyline } from "../drawing/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
+import { drawSydneyFerry } from "../world/ferry.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const AUTUMN_COLORS = {
@@ -224,6 +225,8 @@ export function drawAutumn(colors, time, sky) {
   // The ducks swim on the lake, behind the land, so the trees and the shore cover them at the edges.
   drawDucks(time, sky, DUCK_WATER_Y);
   drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, LAKE_BOTTOM_Y - 4);
+  // The ferry of Sydney sails along the far shore, behind the land (see ferry.js).
+  drawSydneyFerry(time, sky);
   drawCached("autumn", colors, () => drawAutumnLand(colors));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(AUTUMN_MODELS, colors, time, sky, "front");

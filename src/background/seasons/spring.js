@@ -33,6 +33,7 @@ import {
   drawJumpingFish,
   isLateSpring,
 } from "./animals.js";
+import { drawSydneyFerry } from "../world/ferry.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SPRING_COLORS = {
@@ -200,6 +201,8 @@ export function drawSpring(colors, time, sky) {
   // The lake moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
   drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, MEADOW_TOP_Y - 4);
+  // The ferry of Sydney sails along the far shore, behind the land (see ferry.js).
+  drawSydneyFerry(time, sky);
   drawCached("spring", colors, () => drawSpringLand(colors));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
