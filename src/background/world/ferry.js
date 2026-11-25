@@ -64,7 +64,7 @@ function getFerryX(time) {
 
 // Draws the ferry, if the Opera House shows. sky gives the tint, and at night the windows light up.
 export function drawSydneyFerry(time, sky) {
-  if (!isLandmarkShown("Sydney")) {
+  if (!isLandmarkShown("AU/Sydney")) {
     return;
   }
   const colors = tintColors(FERRY_COLORS, sky.colors.tint, sky.colors.tintAmount);

@@ -34,6 +34,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 28  | 2026-11-25 | [A window icon, wider pines and the winter path](#28-a-window-icon-wider-pines-and-the-winter-path) |
 | 29  | 2026-11-25 | [Free paths, a real towel and a favicon page](#29-free-paths-a-real-towel-and-a-favicon-page) |
 | 30  | 2026-11-25 | [New landmarks, a Sydney ferry and search keys](#30-new-landmarks-a-sydney-ferry-and-search-keys) |
+| 31  | 2026-11-25 | [Every place looks like itself: building styles](#31-every-place-looks-like-itself-building-styles) |
 
 ## 1. First clock
 
@@ -541,8 +542,23 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Learned: the screenshot start place is Oslo, a big city, so every default scene shows the Oslo landmark. A change to it changes most screenshots.
 - Learned: copying the pixels of the reference picture cannot work. The landmark is about 4 times smaller than the picture, so it must be drawn again anyway. The picture is someone else's art, so it is only a guide.
 
+## 31. Every place looks like itself: building styles
+
+![Building styles by day: Bergen, Ankara, Lyon (top), Chicago, Osaka, Oslo in winter (bottom)](images/31-building-styles.png)
+
+![Bergen and Chicago at night](images/31-building-styles-night.png)
+
+- Added: a building style for each place, picked by one rule: the city's own style, else its country's, else its region's, else a general style (`places/place-style.js`, `places/building-styles.js`). Styles for Oslo, Bergen, Norway, France, Italy, Britain, Turkey, the United States and Japan, for 7 regions, and a general one.
+- Changed: the skyline buildings are drawn in fine pixels, like the landmarks, with their own real colors and the light from the left (`places/building-pictures.js`). 7 kinds: wooden houses with white trim, stone blocks with mansard or hip roofs, balconies and shutters, blocks of flats with stacks of balconies, glass towers, old stone towers, low Japanese houses, and cranes. Before, they were grey blocks.
+- Added: lit signs in Japan, red lights on masts and cranes, shop windows and chimney pots. At night the buildings go dark and the windows glow.
+- Changed: the landmarks are keyed by country and city, like `FR/Paris`, so a London in Canada does not get Big Ben. `?skyline=NO/Bergen` shows a city's style in the screenshot tool.
+- Tried: minarets and mosques between the Turkish blocks. Alp: no streets full of religious buildings. They come only as a landmark now.
+- Learned: drawing runs of the same color as one box keeps the detailed buildings as fast as the old blocks.
+- Changed: the plan is tidier. The done feedback items moved out, and the open ones are in one section.
+
 ## Next
 
-- Every place looks like itself (phase 7 and 8 in the plan): a style for each place, buildings with the same detail as the landmarks, and landmarks for all capitals and the best-known places.
-- Winter trees: check the closer tiers, maybe more snow on them.
+- Anıtkabir in Ankara, Cappadocia balloons, and a few houses for every known place.
+- The land fits the place: trees, mountains, the lake and the sea.
+- Trunks stay still in a storm. The same quality for every part.
 - Put the clock online on GitHub Pages.

@@ -9,8 +9,17 @@ import { showSkylineForCity } from "../drawing/skyline.js";
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
 
 // The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its
-// population without the network.
-const START_CITY = { name: "Oslo", country: "Norway", latitude: 59.91, longitude: 10.75, population: 1082575 };
+// population, country and region without the network. "PPLC" marks a capital.
+const START_CITY = {
+  name: "Oslo",
+  country: "Norway",
+  country_code: "NO",
+  admin1: "Oslo",
+  feature_code: "PPLC",
+  latitude: 59.91,
+  longitude: 10.75,
+  population: 1082575,
+};
 
 // The place the page shows. If the browser shares the real location, it replaces Oslo.
 // name is shown in the widget under the clock. city is the geocoding answer for the place, or null

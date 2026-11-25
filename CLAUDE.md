@@ -34,7 +34,7 @@ Keep these true in every change, and check them in the screenshots.
 
 - `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), place lookups (`geocoding.js`).
 - `src/ui/`: the clock, demo panel, edit mode, city search, place name, pixel font, icons.
-- `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` has its own folder), `world/` (season table, joins, camera, boat), `weather/`.
+- `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` has its own folder), `world/` (season table, joins, camera, boat, ferry), `places/` (how each place looks: `pickPlaceStyle`, the building styles and the building pictures), `weather/`.
 - `tests/`: Vitest unit tests. `tools/`: screenshots, speed, GIF, icons.
 
 Rules that break things when you forget them:
