@@ -39,7 +39,7 @@ Keep these true in every change, and check them in the screenshots.
 - `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), place lookups (`geocoding.js`).
 - `src/ui/`: the clock, demo panel, edit mode, city search, place name, pixel font, icons.
 - `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` has its own folder, `bay.js`, `harbour.js` and `rainforest.js` are more summer scenes, `mild-winter.js` is the winter park for a mild place, `summer-lake.js` is summer away from the sea; the water of the place, sea, lake, river or fields, is in `drawing/water-kinds.js`), `life/` (people and animals), `world/` (season table, climate, land facts, joins, camera, boat, ferry), `places/` (how each place looks: `pickPlaceStyle`, the skyline, the building styles and pictures, and the landmarks), `weather/`.
-- `tests/`: Vitest unit tests. `tools/`: screenshots, speed, GIF, icons, land facts (`public/land/` is made by `tools/land/build-land.py`), landmarks (`places/landmarks.js` is made by `tools/landmarks/write-landmarks.py`: change the pictures there).
+- `tests/`: Vitest unit tests. `tools/`: screenshots, speed, GIF, icons, land facts (`public/land/` is made by `tools/land/build-land.py`), landmarks (`places/landmarks.js` is made by `tools/landmarks/write-landmarks.py`: change the pictures there), farms (`places/farm-pictures.js` is made by `tools/farms/write-farms.py`: change the pictures or the colors there).
 
 Rules that break things when you forget them:
 

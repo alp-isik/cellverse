@@ -29,7 +29,7 @@ import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { drawSydneyFerry } from "../world/ferry.js";
 import {
-  FARM_COLORS,
+  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,
@@ -61,7 +61,7 @@ export const AUTUMN_COLORS = {
   hedge: "#8a4620",
   hedgeLight: "#d8822e",
   farFieldHaze: "#9fb0dc",
-  ...FARM_COLORS,
+  ...ROAD_COLORS,
   // Round straw bales on the field after the harvest.
   strawBale: ["#9a7a36", "#d0aa52", "#eed48a"],
   hill: ["#ebb03e", "#dc962f", "#c87e28"],

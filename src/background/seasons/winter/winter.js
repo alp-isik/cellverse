@@ -34,7 +34,7 @@ import { drawSnowAnimal, makeDeerModel } from "../../life/animals.js";
 import { drawSkyline } from "../../places/skyline.js";
 import { drawWalkPath } from "../../drawing/walk-path.js";
 import {
-  FARM_COLORS,
+  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawSea,
@@ -67,7 +67,7 @@ export const WINTER_COLORS = {
   hedgeLight: "#4e6e5e",
   farFieldHaze: "#a9bde0",
   // Snow on the farm roofs, and a ploughed road with packed grey snow.
-  ...FARM_COLORS,
+  ...ROAD_COLORS,
   farmRoofSnow: "#f4f8fc",
   farRoad: "#c4ccd6",
   // Snow on the ground, from the lit top edge to the shade further down.

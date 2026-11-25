@@ -632,18 +632,22 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 
 ![Joins: a bay ends at the fields, a river freezes, the sea meets the beach, a river at night](images/36-joins.png)
 
+![The farm styles by place, in 4 sizes: Nordic, western, southern, eastern, American, East Asian and general](images/36-farm-styles.png)
+
 - Added: one rule picks the water of the place from the land facts: the sea within 5 km, else a lake within 2 km, else a big river within 2 km, else none. Every lake scene follows it: spring, the summer lake, autumn, the frozen lake and the park.
 - Added: by the sea, the scenes look across a bay to the far shore, so the mountains and the skyline stay. Sea colors, white caps, and rocks with seaweed along the shore. In a snowy winter the sea stays open, with snow on the rocks.
 - Added: by a river, fields from the horizon down to the far bank, then the river, with light lines that float to the right. In a snowy winter it freezes.
 - Added: with no water near, fields from the horizon down to the hill in front: hedges with trees, a gravel road, farms with a house and a red barn, and straw bales in summer and autumn. The farm windows glow at night. Snowy fields in winter.
 - Added: the fields follow the size scale. The ground at the shore is about 60 m away, so the near field is one big field, and the rows get thinner toward the horizon.
 - Added: a join matches where the water starts, too. A lake narrows into a river, and the water ends in a shore where the next scene has fields.
-- Added: the farm buildings are seen at an angle: a lit gable end with windows (or a hay door), and the long side with the door, the windows and the roof sloping back to the ridge.
+- Added: the farm buildings are pictures now, like the landmarks: seen at an angle, with a lit gable end, and drawn on whole cells, mirrored around the middle, so no gable or window is lopsided. 4 sizes for the rows of fields.
+- Added: farms that look like the place: a white or yellow house and a red barn in the Nordic countries, slate and brick in the west, terracotta and green shutters in the south, painted wood in the east, a red gambrel barn and a silo in America, plaster and dark timber in East Asia.
 - Added: women and girls among the walkers: a woman with long hair in the couple with the dog, a girl with a ponytail and a skirt in the family, and an older woman with a grey bun and a bag next to the older man.
 - Added: the water near the exact place comes from OpenStreetMap: the real distance from the point to the coast, the nearest lake and the nearest river, asked once per place and saved. A small town shows a lake or a river only within 1 km, a big city within 2 km. Ås centre gets fields (Årungen is 2.75 km away), Hamar the frozen lake (Mjøsa, 0.11 km). The grid stays as the backup.
 - Added: `?land=river` for testing, and "Made by Alp Işık" with a GitHub link at the top of the i panel.
 - Changed: no ducks, fish, jetty or ferry where the place has no water. The water lilies grow only on a lake.
 - Changed: over fields, the line under the far forest takes the color of the far fields. It was a shore line for the lake.
+- Tried: farm buildings worked out from meters. Rounding them to fine pixels made some gables and windows lopsided, so they became pictures.
 - Tried: fields of the same size in every row. They looked like long planks, and broke the size scale.
 - Learned: the land grid keeps the closest a lake comes anywhere in a cell of about 5 km, so the centre of Ås counted as "by a lake". Only the real map can tell a town from its neighbour lake.
 - Learned: the public Overpass servers can be full: an answer took 35 seconds, then they answered 502. The page gives up after 40 seconds, tries a mirror next, and waits longer after each failure.
@@ -651,7 +655,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 
 ## Next
 
-- Farm houses at the quality of the landmarks, with a style by place.
+- Trees that fit the place: palms only where palms grow.
 - Clothes for each season: beachwear, autumn jackets, winter coats.
 - Real roads and bridges from OpenStreetMap, so the land in front and the land behind connect, and a tractor on the road.
 - Tell a fjord from an open coast, so an open coast shows the open sea.

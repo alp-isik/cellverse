@@ -24,6 +24,7 @@ import { getLandAt, getMountainShare, getWaterKind } from "./world/land.js";
 import { setPlaceMountainShare } from "./drawing/landscape.js";
 import { setPlaceWaterKind } from "./drawing/water-kinds.js";
 import { isBigCity } from "./places/skyline.js";
+import { getFarmStyleName } from "./places/farms.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
 import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
 import { drawLightningBolt } from "./weather/thunder.js";
@@ -117,7 +118,7 @@ function showLandOfPlace() {
   const waterKind = getWaterKind(land, isBigCity(place.city));
   setPlaceMountainShare(mountainShare);
   setPlaceWaterKind(waterKind);
-  setLandVariant("mountains " + mountainShare + " water " + waterKind);
+  setLandVariant("mountains " + mountainShare + " water " + waterKind + " farms " + getFarmStyleName());
 }
 
 // Draws the sky and the scenes on their layers again, and puts them on the screen.

@@ -15,6 +15,7 @@ import { drawBands, drawCircle } from "./shapes.js";
 import { getStepsPerMeter, metersToSteps } from "./sizes.js";
 import { drawBush } from "./trees.js";
 import { drawReflection } from "../sky/sky.js";
+import { drawFarmBuildings, getFarmSizeName, getFarmWidth } from "../places/farms.js";
 import { drawRainRings } from "../weather/rain.js";
 
 // The rocks and the seaweed of a sea shore, the same in every season. A season with snow puts snow on
@@ -27,20 +28,9 @@ export const SEA_SHORE_COLORS = {
   seaFoam: "#eef4f6",
 };
 
-// The farms and the road in the fields (see drawFarm), the same in every season: white, yellow or red
-// houses with white trims, a red barn, dark roofs and a gravel road. A season with snow puts snow on the roofs with farmRoofSnow, and
-// can give the road its own color.
-export const FARM_COLORS = {
-  farmHouseWall: "#ece6d8",
-  farmYellowWall: "#e2c070",
-  farmBarnWall: "#a8402e",
-  farmWallShade: "#4a3430",
-  farmTrim: "#f4f0e6",
-  farmDoor: "#5a3a2a",
-  farmChimney: "#8a5a48",
-  farmRoof: "#4a3a34",
-  farmRoofLight: "#6e5a50",
-  farmWindow: "#2e3640",
+// The gravel road in the fields (see drawRoad). A season can give the road its own color, and a
+// season with snow puts snow on the farm roofs with farmRoofSnow (see places/farms.js).
+export const ROAD_COLORS = {
   farRoad: "#c4b08a",
 };
 
@@ -265,13 +255,15 @@ export function drawFarFields(colors, fromX, toX, getBottomY, getGroundTopY) {
     if (isNearField) {
       drawRoad(colors, row.topY, fromX, toX);
     }
-    drawFarms(colors, rowNumber, row.topY, fromX, toX);
     if (isNearField) {
       drawStrawBales(colors, fromX, toX);
     }
   });
   ctx.restore();
   drawBank(colors.hedge, fromX, toX, getBottomY, getGroundTopY);
+  // The farms stand up out of the fields, so they are drawn after the clip: a near barn can reach
+  // above the horizon.
+  FIELD_ROWS.forEach((row, rowNumber) => drawFarms(colors, rowNumber, row.topY, fromX, toX, getBottomY));
 }
 
 // The bank at the foot of the fields, where water lies in front of them.
@@ -394,252 +386,43 @@ function drawRoad(colors, hedgeY, fromX, toX) {
   ctx.fillRect(fromX, hedgeY + FINE_PIXEL, toX - fromX, Math.max(FINE_PIXEL, nearY - hedgeY));
 }
 
-// A farm stands about every FARM_SPACING_METERS along a hedge: a house, a barn to its right in most
-// farms, and a yard tree to the left. Sizes in meters. Farms smaller than FARM_SMALLEST_STEPS wide are
-// too far away to show.
+// A farm stands about every FARM_SPACING_METERS along a hedge, with a yard tree of about
+// FARM_TREE_METERS to its left. How the farm looks at the place is in places/farms.js.
 const FARM_SPACING_METERS = 350;
-// width is the long side we look at, depth the gable end, which we see from the left at an angle.
-const FARM_HOUSE = { width: 10, depth: 7, wallHeight: 5, roofHeight: 3.5 };
-const FARM_BARN = { width: 15, depth: 10, wallHeight: 5.5, roofHeight: 4.5 };
-// The gable end turns away from us, so it looks this much narrower than it is.
-const GABLE_SHARE = 0.5;
 const FARM_TREE_METERS = 9;
-const FARM_SMALLEST_STEPS = 3;
-// A building this many steps wide or more gets its windows, doors and trims.
-const FARM_DETAIL_STEPS = 6;
-// The windows of the farms glow at night in this warm light. It is not in the color set, so it stays
-// bright (like WINDOW_LIGHT_COLOR of the cabin).
-const FARM_WINDOW_LIGHT = "#ffd27a";
 
 // The farms along the hedge at hedgeY. They stand on the world x, so they stay in place across a join.
-function drawFarms(colors, rowNumber, hedgeY, fromX, toX) {
+// A farm stands only where its hedge is on land: in a join, the water edge (getBottomY) can come up
+// above the hedge.
+function drawFarms(colors, rowNumber, hedgeY, fromX, toX, getBottomY) {
   if (rowNumber === 0) {
     return;
   }
   const stepsPerMeter = getStepsPerMeter(hedgeY);
-  if (FARM_HOUSE.width * stepsPerMeter < FARM_SMALLEST_STEPS) {
+  const sizeName = getFarmSizeName(stepsPerMeter);
+  if (sizeName === null) {
     return;
   }
   const farmChance = 1 / (FARM_SPACING_METERS * stepsPerMeter);
-  const farmWidth = (FARM_HOUSE.width + FARM_BARN.width + (FARM_HOUSE.depth + FARM_BARN.depth) * GABLE_SHARE + 3) * stepsPerMeter;
-  const farmColors = getHazyFarmColors(colors, getHaze(hedgeY));
+  const farmWidth = getFarmWidth(sizeName);
+  const groundY = hedgeY + FINE_PIXEL;
+  const haze = getHaze(hedgeY);
+  const treeRadius = toFinePixel((FARM_TREE_METERS / 2) * stepsPerMeter);
+  const hedgeColors = [colors.hedge, mixColors(colors.hedge, colors.hedgeLight, 0.5), colors.hedgeLight];
+  const treeColors = hedgeColors.map((color) => mixColors(color, colors.farFieldHaze, haze));
   for (let x = Math.floor(fromX - farmWidth); x < toX + farmWidth; x += 1) {
     const worldX = x + worldOffsetX;
-    if (pseudoRandom(worldX, 110 + rowNumber) < farmChance) {
-      drawFarm(farmColors, worldX, x, hedgeY + FINE_PIXEL, stepsPerMeter);
+    if (pseudoRandom(worldX, 110 + rowNumber) >= farmChance) {
+      continue;
     }
-  }
-}
-
-// One farm at leftX: the yard tree, the house and the barn. The house is white, yellow or red, picked
-// by the farm's world x, the same every time. The barn is red.
-function drawFarm(colors, worldX, leftX, groundY, stepsPerMeter) {
-  const treeRadius = toFinePixel((FARM_TREE_METERS / 2) * stepsPerMeter);
-  if (treeRadius >= 1) {
-    drawBush(leftX - FINE_PIXEL, groundY, treeRadius, colors.farmTree);
-  }
-  const houseWalls = [colors.farmHouseWall, colors.farmHouseWall, colors.farmYellowWall, colors.farmBarnWall];
-  const houseWall = houseWalls[Math.floor(pseudoRandom(worldX, 112) * houseWalls.length)];
-  drawFarmHouse(leftX, groundY, stepsPerMeter, colors, houseWall);
-  if (pseudoRandom(worldX, 111) < 0.7) {
-    const houseSize = getBuildingSteps(FARM_HOUSE, stepsPerMeter);
-    const barnX = leftX + houseSize.gableWidth + houseSize.width + toFinePixel(3 * stepsPerMeter);
-    drawFarmBarn(barnX, groundY, stepsPerMeter, colors);
-  }
-}
-
-// The farm colors mixed toward the haze, like the fields around them. The yard tree uses the hedge
-// colors.
-function getHazyFarmColors(colors, haze) {
-  const hazy = {};
-  for (const name of Object.keys(FARM_COLORS)) {
-    hazy[name] = mixColors(colors[name], colors.farFieldHaze, haze);
-  }
-  if (colors.farmRoofSnow !== undefined) {
-    hazy.farmRoofSnow = mixColors(colors.farmRoofSnow, colors.farFieldHaze, haze);
-  }
-  const treeColors = [colors.hedge, mixColors(colors.hedge, colors.hedgeLight, 0.5), colors.hedgeLight];
-  hazy.farmTree = treeColors.map((color) => mixColors(color, colors.farFieldHaze, haze));
-  // The night share comes with the colors of the scene (see camera.js). The windows glow by it.
-  hazy.nightShare = colors.nightShare || 0;
-  return hazy;
-}
-
-// The size of a building in grid steps, on the fine grid: { gableWidth, width, wallHeight, roofHeight }.
-function getBuildingSteps(building, stepsPerMeter) {
-  return {
-    gableWidth: Math.max(1, toFinePixel(building.depth * GABLE_SHARE * stepsPerMeter)),
-    width: Math.max(1.5, toFinePixel(building.width * stepsPerMeter)),
-    wallHeight: Math.max(1, toFinePixel(building.wallHeight * stepsPerMeter)),
-    roofHeight: Math.max(FINE_PIXEL, toFinePixel(building.roofHeight * stepsPerMeter)),
-  };
-}
-
-// The farm house: the body with its gable, a chimney on the roof, and when it is big enough, a door
-// with a step and white-framed windows on the long side, and windows in the gable. The windows glow at
-// night.
-function drawFarmHouse(leftX, groundY, stepsPerMeter, colors, wallColor) {
-  const size = getBuildingSteps(FARM_HOUSE, stepsPerMeter);
-  const wallTopY = groundY - size.wallHeight;
-  const frontX = leftX + size.gableWidth;
-  drawFarmBody(leftX, wallTopY, size, colors, wallColor);
-  // The chimney stands on the roof, from halfway up to a bit above the ridge.
-  const chimneyX = frontX + toFinePixel(size.width * 0.3);
-  const chimneyTopY = wallTopY - size.roofHeight - Math.max(FINE_PIXEL, toFinePixel(size.roofHeight * 0.3));
-  const chimneyBottomY = wallTopY - toFinePixel(size.roofHeight / 2);
-  ctx.fillStyle = colors.farmChimney;
-  ctx.fillRect(chimneyX, chimneyTopY, Math.max(FINE_PIXEL, toFinePixel(size.width / 12)), chimneyBottomY - chimneyTopY);
-
-  if (size.width < FARM_DETAIL_STEPS) {
-    drawFarmWindowDot(frontX + toFinePixel(size.width / 2), wallTopY + FINE_PIXEL, colors);
-    return;
-  }
-  // The door in the middle of the long side, with a step in front of it.
-  const doorX = frontX + toFinePixel(size.width / 2) - FINE_PIXEL;
-  const doorHeight = toFinePixel(size.wallHeight * 0.6);
-  ctx.fillStyle = colors.farmDoor;
-  ctx.fillRect(doorX, groundY - doorHeight, 2 * FINE_PIXEL, doorHeight);
-  ctx.fillStyle = colors.farmTrim;
-  ctx.fillRect(doorX - FINE_PIXEL, groundY - FINE_PIXEL, 4 * FINE_PIXEL, FINE_PIXEL);
-  // 2 windows on each side of the door, and one in the gable, with one more up in its point.
-  const windowY = wallTopY + toFinePixel(size.wallHeight * 0.25);
-  [0.12, 0.3, 0.6, 0.78].forEach((share) => {
-    drawFarmWindow(frontX + toFinePixel(size.width * share), windowY, colors);
-  });
-  const gableWindowX = leftX + toFinePixel(size.gableWidth / 2) - FINE_PIXEL;
-  drawFarmWindow(gableWindowX, windowY, colors);
-  if (size.roofHeight >= 3) {
-    drawFarmWindow(gableWindowX, wallTopY - toFinePixel(size.roofHeight * 0.6), colors);
-  }
-}
-
-// The barn: the body with its gable, white trims at the corners, and when it is big enough, a big
-// double door with a white frame and a white cross on each half, a small window high on each side,
-// and a hay door in the gable.
-function drawFarmBarn(leftX, groundY, stepsPerMeter, colors) {
-  const size = getBuildingSteps(FARM_BARN, stepsPerMeter);
-  const wallTopY = groundY - size.wallHeight;
-  const frontX = leftX + size.gableWidth;
-  drawFarmBody(leftX, wallTopY, size, colors, colors.farmBarnWall);
-  if (size.width < FARM_DETAIL_STEPS) {
-    return;
-  }
-  // The white trims at the corners.
-  ctx.fillStyle = colors.farmTrim;
-  ctx.fillRect(leftX, wallTopY, FINE_PIXEL, size.wallHeight);
-  ctx.fillRect(frontX, wallTopY, FINE_PIXEL, size.wallHeight);
-  ctx.fillRect(frontX + size.width - FINE_PIXEL, wallTopY, FINE_PIXEL, size.wallHeight);
-
-  // The double door in the middle of the long side, with a white frame and a white cross on each half.
-  const doorWidth = toFinePixel(size.width * 0.3);
-  const doorHeight = toFinePixel(size.wallHeight * 0.75);
-  const doorX = frontX + toFinePixel((size.width - doorWidth) / 2);
-  const doorTopY = groundY - doorHeight;
-  ctx.fillStyle = colors.farmTrim;
-  ctx.fillRect(doorX - FINE_PIXEL, doorTopY - FINE_PIXEL, doorWidth + 2 * FINE_PIXEL, doorHeight + FINE_PIXEL);
-  ctx.fillStyle = colors.farmDoor;
-  ctx.fillRect(doorX, doorTopY, doorWidth, doorHeight);
-  ctx.fillStyle = colors.farmTrim;
-  ctx.fillRect(doorX + toFinePixel(doorWidth / 2), doorTopY, FINE_PIXEL, doorHeight);
-  drawDoorCross(doorX, doorTopY, toFinePixel(doorWidth / 2), doorHeight);
-  drawDoorCross(doorX + toFinePixel(doorWidth / 2) + FINE_PIXEL, doorTopY, toFinePixel(doorWidth / 2) - FINE_PIXEL, doorHeight);
-
-  // A small window high on each side of the door.
-  const windowY = wallTopY + FINE_PIXEL;
-  drawFarmWindow(frontX + toFinePixel(size.width * 0.15), windowY, colors);
-  drawFarmWindow(frontX + toFinePixel(size.width * 0.8), windowY, colors);
-
-  // The hay door high in the gable: dark, in a white frame.
-  if (size.roofHeight >= 2) {
-    const hayDoorX = leftX + toFinePixel(size.gableWidth / 2) - FINE_PIXEL;
-    const hayDoorY = wallTopY - toFinePixel(size.roofHeight * 0.45);
-    ctx.fillStyle = colors.farmTrim;
-    ctx.fillRect(hayDoorX - FINE_PIXEL, hayDoorY - FINE_PIXEL, 4 * FINE_PIXEL, 4 * FINE_PIXEL);
-    ctx.fillStyle = colors.farmDoor;
-    ctx.fillRect(hayDoorX, hayDoorY, 2 * FINE_PIXEL, 3 * FINE_PIXEL);
-  }
-}
-
-// A white cross over a door half: a fine pixel on each diagonal, row by row. ctx.fillStyle is the trim.
-function drawDoorCross(leftX, topY, width, height) {
-  const rowCount = Math.round(height / FINE_PIXEL);
-  for (let row = 0; row < rowCount; row++) {
-    const y = topY + row * FINE_PIXEL;
-    const offset = toFinePixel(((width - FINE_PIXEL) * row) / Math.max(1, rowCount - 1));
-    ctx.fillRect(leftX + offset, y, FINE_PIXEL, FINE_PIXEL);
-    ctx.fillRect(leftX + width - FINE_PIXEL - offset, y, FINE_PIXEL, FINE_PIXEL);
-  }
-}
-
-// The body of a farm building, seen at an angle from the left. On the left, the gable end: a wall with
-// a point on top, in full light, because the light comes from the left. On the right, the long side,
-// a bit darker, with a shaded right end and the shadow of the eaves. Above the long side, the roof
-// slopes back up to the ridge, which runs from the point of the gable to the right end. The roof's
-// edge along the gable is dark, so the roof stands out from the lit gable. Its lowest row is the dark
-// edge of the eaves, and the ridge catches the light. In a snowy winter, snow covers it (farmRoofSnow).
-function drawFarmBody(leftX, wallTopY, size, colors, wallColor) {
-  const frontX = leftX + size.gableWidth;
-  const rightX = frontX + size.width;
-
-  // The long side.
-  ctx.fillStyle = wallColor;
-  ctx.fillRect(frontX, wallTopY, size.width, size.wallHeight);
-  ctx.fillStyle = mixColors(wallColor, colors.farmWallShade, 0.5);
-  ctx.fillRect(rightX - FINE_PIXEL, wallTopY, FINE_PIXEL, size.wallHeight);
-  ctx.fillRect(frontX, wallTopY, size.width, FINE_PIXEL);
-
-  // The gable end, with its point.
-  const gableColor = mixColors(wallColor, colors.farmTrim, 0.3);
-  ctx.fillStyle = gableColor;
-  ctx.fillRect(leftX, wallTopY, size.gableWidth, size.wallHeight);
-  const rowCount = Math.max(1, Math.round(size.roofHeight / FINE_PIXEL));
-  for (let roofRow = 0; roofRow < rowCount; roofRow++) {
-    const y = wallTopY - (roofRow + 1) * FINE_PIXEL;
-    const inset = getGableInset(size, roofRow, rowCount);
-    if (size.gableWidth - 2 * inset > 0) {
-      ctx.fillStyle = gableColor;
-      ctx.fillRect(leftX + inset, y, size.gableWidth - 2 * inset, FINE_PIXEL);
+    if (getBottomY(x) < groundY + 1 || getBottomY(x + farmWidth) < groundY + 1) {
+      continue;
     }
-  }
-
-  // The roof, one fine row at a time, from the eaves up to the ridge. Its left end follows the right
-  // slope of the gable, and it reaches a fine pixel past the right end.
-  for (let roofRow = 0; roofRow < rowCount; roofRow++) {
-    const y = wallTopY - (roofRow + 1) * FINE_PIXEL;
-    const roofLeftX = frontX - getGableInset(size, roofRow, rowCount);
-    ctx.fillStyle = colors.farmRoof;
-    if (roofRow === 0) {
-      ctx.fillStyle = colors.farmWallShade;
-    } else if (colors.farmRoofSnow !== undefined) {
-      ctx.fillStyle = colors.farmRoofSnow;
-    } else if (roofRow === rowCount - 1) {
-      ctx.fillStyle = colors.farmRoofLight;
+    if (treeRadius >= 1) {
+      drawBush(x - FINE_PIXEL, groundY, treeRadius, treeColors);
     }
-    ctx.fillRect(roofLeftX, y, rightX + FINE_PIXEL - roofLeftX, FINE_PIXEL);
-    // The dark edge of the roof along the gable.
-    ctx.fillStyle = colors.farmWallShade;
-    ctx.fillRect(roofLeftX, y, FINE_PIXEL, FINE_PIXEL);
+    drawFarmBuildings(colors, haze, worldX, x, groundY, sizeName);
   }
-}
-
-// How far in from each side of the gable its point is at a roof row: 0 at the eaves, half the gable
-// at the ridge.
-function getGableInset(size, roofRow, rowCount) {
-  return toFinePixel((size.gableWidth / 2) * ((roofRow + 1) / rowCount));
-}
-
-// A window with a white frame: 3 x 3 fine pixels, with the dark pane in the middle. The pane glows at
-// night.
-function drawFarmWindow(leftX, topY, colors) {
-  ctx.fillStyle = colors.farmTrim;
-  ctx.fillRect(leftX, topY, 3 * FINE_PIXEL, 3 * FINE_PIXEL);
-  drawFarmWindowDot(leftX + FINE_PIXEL, topY + FINE_PIXEL, colors);
-}
-
-// The pane of a window: one fine pixel, dark by day, warm light at night.
-function drawFarmWindowDot(x, y, colors) {
-  ctx.fillStyle = mixColors(colors.farmWindow, FARM_WINDOW_LIGHT, colors.nightShare);
-  ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
 }
 
 // Round straw bales lie on the near field after the harvest, in summer and autumn: the seasons whose

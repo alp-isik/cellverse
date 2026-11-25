@@ -23,7 +23,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - Every part has a size that fits the others, on one scale: a person fits the bench, a duck fits the lake
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - Seasons that fit the place's climate: the page asks Open-Meteo's free historical weather API once for 10 years of ERA5 data (weather rebuilt from real measurements), and picks the seasons from the mean temperature and the snow of each month. Where snow falls, it is winter: Oslo gets all four, Tromsø a long winter, Istanbul and London a short one from December to February, Los Angeles none, and Singapore summer all year. A place with summer all year gets more summer scenes where they fit, so the tour still moves: the beach, a green bay with the skyline, a harbour with moored boats in a big city, and a misty rainforest bay where every month is warm and wet. Dots under the Summer button show the scenes, like the dots of a photo slider: click a dot, or Summer again, for the next one. The world, the tour and the season buttons show only the seasons the place has, and the weather buttons only the weather that can happen there (no snow in Singapore)
-- The land fits the place: a place more than 5 km from the sea, like Ås, gets a summer lake with a wooden jetty and water lilies in place of the beach. Flat land like Berlin gets only low hills behind the lake, a hilly place like Ås low ridges, and Bergen the full snowy mountains. The water fits the place too, in every season, measured on OpenStreetMap from the exact spot (a small town needs the water within 1 km, a big city within 2 km): by the sea, a bay with rocks along the shore that stays open in winter; by a river, fields and then the river, which freezes in a snowy winter; and with no water near, farmland with hedges, a road, farms with red barns and straw bales after the harvest. The facts (how far the sea, a lake and a big river are, and how steep and high the land is) come from small files next to the page, built once from public maps, so the page asks no outside service for them
+- The land fits the place: a place more than 5 km from the sea, like Ås, gets a summer lake with a wooden jetty and water lilies in place of the beach. Flat land like Berlin gets only low hills behind the lake, a hilly place like Ås low ridges, and Bergen the full snowy mountains. The water fits the place too, in every season, measured on OpenStreetMap from the exact spot (a small town needs the water within 1 km, a big city within 2 km): by the sea, a bay with rocks along the shore that stays open in winter; by a river, fields and then the river, which freezes in a snowy winter; and with no water near, farmland with hedges, a road, straw bales after the harvest, and farms that look like the place: red barns in the Nordic countries, terracotta in the south, a red gambrel barn and a silo in America. The facts (how far the sea, a lake and a big river are, and how steep and high the land is) come from small files next to the page, built once from public maps, so the page asks no outside service for them
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
 - The icon in the browser tab is a tiny pixel picture of the clock: it shows the time, the season and day or night, and changes with them
@@ -125,12 +125,14 @@ src/
     seasons/          one scene for each season. winter/ also holds the cottage and its path
     life/             the people who walk (people.js) and the little animals (animals.js)
     places/           how each place looks: the city skyline (skyline.js), the building styles
-                      of each place, the building pictures and the landmarks
+                      of each place, the building pictures, the landmarks and the farms
+                      (farms.js, farm-pictures.js)
     world/            layout.js (where the seasons and joins stand), season.js (the table of
                       the 4 seasons), joins.js (the strips between two seasons), camera.js
                       (the slide and the tour), boat.js (the sailboat) and ferry.js (the
-                      Sydney ferry), climate.js (the seasons of the place) and land.js (the
-                      land facts of the place)
+                      Sydney ferry), climate.js (the seasons of the place), land.js (the
+                      land facts of the place) and osm-water.js (the water near the exact
+                      place, from OpenStreetMap)
     weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
                       and cloud shadows
     main.js           draws the scene 12 times per second, 60 while the camera moves
@@ -145,6 +147,7 @@ tools/
   gif/                makes the GIF at the top of this README (needs Python with Pillow)
   icons/              makes the app icons from the icon picture: summer, 12:00, day and night
   landmarks/          draws the landmark pictures and writes them into places/landmarks.js
+  farms/              draws the farm pictures and styles and writes them into places/farm-pictures.js
                       (needs Python with Pillow)
   land/               builds the land facts in public/land/ from public maps (needs Python)
   resize-chrome-max-detail.ps1  makes the page in the open Chrome window as big as the screen allows, sharp
