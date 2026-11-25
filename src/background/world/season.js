@@ -263,7 +263,7 @@ export function getPlaceSceneRing(shownSeason) {
 // True when the sea is near the shown place, or while its land is not known (see getWaterKind in
 // land.js). Ås, 8 km from the Oslofjord, gets the summer lake in place of the beach.
 function isNearTheSea() {
-  const waterKind = getWaterKind(getLandAt(place.latitude, place.longitude));
+  const waterKind = getWaterKind(getLandAt(place.latitude, place.longitude), isBigCity(place.city));
   if (waterKind === null || waterKind === "sea") {
     return true;
   }

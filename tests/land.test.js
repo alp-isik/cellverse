@@ -48,18 +48,31 @@ describe("getMountainShare", () => {
 });
 
 describe("getWaterKind", () => {
-  // The bytes are quarter km: 20 is 5 km, 8 is 2 km, 255 is far.
+  // The bytes are quarter km: 20 is 5 km, 8 is 2 km, 4 is 1 km, 255 is far.
   it("puts the sea first, then a lake, then a big river", () => {
-    expect(getWaterKind(makeLandFacts([20, 0, 0, 0, 0]))).toBe("sea");
-    expect(getWaterKind(makeLandFacts([21, 8, 0, 0, 0]))).toBe("lake");
-    expect(getWaterKind(makeLandFacts([21, 9, 8, 0, 0]))).toBe("river");
+    expect(getWaterKind(makeLandFacts([20, 0, 0, 0, 0]), false)).toBe("sea");
+    expect(getWaterKind(makeLandFacts([21, 4, 255, 0, 0]), false)).toBe("lake");
+    expect(getWaterKind(makeLandFacts([21, 5, 4, 0, 0]), false)).toBe("river");
+  });
+
+  it("counts a lake within 1 km in a small town, and within 2 km in a big city", () => {
+    const lakeAt2Km = makeLandFacts([255, 8, 255, 0, 0]);
+    expect(getWaterKind(lakeAt2Km, false)).toBe("none");
+    expect(getWaterKind(lakeAt2Km, true)).toBe("lake");
+  });
+
+  it("picks the river when a lake is about as close, like the Spree mapped as plain water", () => {
+    const berlin = { seaKm: Infinity, lakeKm: 0.19, riverKm: 0.21 };
+    const hamar = { seaKm: Infinity, lakeKm: 0.11, riverKm: 2.2 };
+    expect(getWaterKind(berlin, true)).toBe("river");
+    expect(getWaterKind(hamar, false)).toBe("lake");
   });
 
   it("gives none where no water is near", () => {
-    expect(getWaterKind(makeLandFacts([255, 45, 255, 3, 2]))).toBe("none");
+    expect(getWaterKind(makeLandFacts([255, 45, 255, 3, 2]), true)).toBe("none");
   });
 
   it("gives null while the land is not known", () => {
-    expect(getWaterKind(null)).toBe(null);
+    expect(getWaterKind(null, false)).toBe(null);
   });
 });
