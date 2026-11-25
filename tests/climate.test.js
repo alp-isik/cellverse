@@ -2,7 +2,7 @@
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 
 import { describe, expect, it } from "vitest";
-import { getMiddleMonthOf, isWeatherPossibleWith, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
+import { getMiddleMonthOf, isMildWinterWith, isWeatherPossibleWith, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
 
 const MONTH_TEMPERATURES = {
   singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
@@ -80,6 +80,18 @@ describe("pickSeasonOfEachMonth with snow days", () => {
     // Tromsø: snow from September to June, but summer is June to August.
     const tromso = { temperatures: MONTH_TEMPERATURES.tromso, snowDays: [15, 16, 21, 17, 7, 1.2, 0, 0, 1.1, 10, 16, 20] };
     expect(getSnowSeasonLetters(tromso)).toBe("WWWWpSSSaWWW");
+  });
+});
+
+describe("isMildWinterWith", () => {
+  it("gives Istanbul and Vancouver a mild winter, where the coldest month stays above 0 °C", () => {
+    expect(isMildWinterWith(ERA5_CLIMATES.istanbul.temperatures)).toBe(true);
+    expect(isMildWinterWith(ERA5_CLIMATES.vancouver.temperatures)).toBe(true);
+  });
+
+  it("gives Oslo and Tromsø a cold winter, with a frozen lake", () => {
+    expect(isMildWinterWith(MONTH_TEMPERATURES.oslo)).toBe(false);
+    expect(isMildWinterWith(MONTH_TEMPERATURES.tromso)).toBe(false);
   });
 });
 

@@ -29,6 +29,27 @@ describe("getPlaceSceneRing", () => {
   });
 });
 
+describe("the mild winter", () => {
+  it("gives a place with a short, mild winter the park in place of the frozen lake", () => {
+    setTestValue("climate", "wet");
+    expect(getPlaceSceneRing("winter")).toEqual(["summer", "autumn", "mildWinter", "spring"]);
+    expect(SCENES.mildWinter.season).toBe("winter");
+    expect(getScenesOfSeason("winter")).toEqual(["mildWinter"]);
+  });
+
+  it("gives a test winter in the tropics the mild winter too", () => {
+    setTestValue("climate", "tropical");
+    expect(getPlaceSceneRing("winter")).toEqual(["summer", "mildWinter"]);
+  });
+
+  it("keeps the frozen lake while the climate is not known, away from the equator", () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("no network")));
+    place.latitude = 51.51;
+    place.longitude = -0.13;
+    expect(getPlaceSceneRing("winter")).toEqual(["summer", "autumn", "winter", "spring"]);
+  });
+});
+
 describe("getScenesOfSeason", () => {
   it("gives the 4 summer scenes in the tropics, and one scene elsewhere", () => {
     setTestValue("climate", "tropical");

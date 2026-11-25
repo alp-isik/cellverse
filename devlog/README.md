@@ -37,6 +37,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 31  | 2026-11-25 | [Every place looks like itself: building styles](#31-every-place-looks-like-itself-building-styles) |
 | 32  | 2026-11-25 | [Ankara, Cappadocia and a panel for everyone](#32-ankara-cappadocia-and-a-panel-for-everyone) |
 | 33  | 2026-11-25 | [Seasons that fit the place](#33-seasons-that-fit-the-place) |
+| 34  | 2026-11-25 | [A mild winter](#34-a-mild-winter) |
 
 ## 1. First clock
 
@@ -594,9 +595,20 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Learned: Tromsø was wrong because of the rounding, not the data. At a tenth of a degree, its point lay on a 699 m mountain. The place goes at 2 decimals now, like the weather.
 - Learned: 10 years of daily data counts as about 52 requests at Open-Meteo, and the limit is 5,000 an hour. A test of many cities must go slowly.
 
+## 34. A mild winter
+
+![The mild winter park on a clear day](images/34-mild-winter.png)
+
+![Frost on a clear night, and the join from autumn](images/34-frost-and-join.png)
+
+- Added: a mild winter scene for places where the coldest month stays above 0 °C, like London, Istanbul and Vancouver. A park by a lake that does not freeze: grey water with ducks, bare trees, a holly bush, the bench and puddles on the path. Oslo and Tromsø keep the frozen lake.
+- Added: bare trees. Big limbs fork up to 5 times, the thin branches get short side twigs, and a fine haze sits at the twig ends.
+- Added: frost on the grass of the park on clear, cold nights. It melts in the morning and is gone by 11:00. Clouds, rain, snow or air above 3 °C give no frost.
+- Added: `?climate=wet`, a test climate with Istanbul's temperatures and snow days.
+- Tried: thin snow patches on the grass. Alp chose frost in their place.
+
 ## Next
 
-- A mild winter scene for places with little snow, like London and Istanbul.
 - People that do not vanish at the edge of a scene.
 - Green trees for the default spring, cream-white bird cherry in the Nordic countries, pink cherry in Japan.
 - The land fits the place, then a few houses for every known place.

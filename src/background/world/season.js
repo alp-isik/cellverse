@@ -4,7 +4,7 @@
 import { toShownTime } from "../../core/time.js";
 import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
-import { getPlaceSeasons } from "./climate.js";
+import { getPlaceSeasons, hasMildWinterAt } from "./climate.js";
 import { SEASON_ORDER } from "./layout.js";
 import {
   SPRING_COLORS,
@@ -54,6 +54,14 @@ import {
   drawWinterFarLand,
   getSnowFieldTopY,
 } from "../seasons/winter/winter.js";
+import {
+  MILD_WINTER_COLORS,
+  MILD_WINTER_MODELS,
+  drawMildWinter,
+  drawMildWinterBase,
+  drawMildWinterFarLand,
+  getParkTopY,
+} from "../seasons/mild-winter.js";
 
 // One scene for each season, and more scenes for a season at a place that has only that season (see
 // getPlaceSceneRing). The key is the scene's name. season is the season it shows: the panel, the people
@@ -65,6 +73,8 @@ import {
 // drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
 // groundColorNames are the colors of the ground, which settled snow turns white (see snow.js).
+// frostColorNames are the colors of the grass, which frost turns white on a cold night (see frost.js).
+// Only the mild winter has them: the other scenes are too warm, or under snow.
 // models are the parts the edit mode can drag (see edit.js). They are drawn in the cache named after
 // the scene.
 export const SCENES = {
@@ -87,6 +97,13 @@ export const SCENES = {
     season: "winter", title: "Frozen lake", colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
     getGroundTopY: (x) => getSnowFieldTopY(x), drawFarLand: drawWinterFarLand, hasReflection: false,
     models: WINTER_MODELS, groundColorNames: [],
+  },
+  // The mild winter, in place of the frozen lake where the winter is mild (see mild-winter.js).
+  mildWinter: {
+    season: "winter", title: "Park", colors: MILD_WINTER_COLORS, draw: drawMildWinter, drawBase: drawMildWinterBase,
+    isBaseMoving: false, getGroundTopY: (x) => getParkTopY(x), drawFarLand: drawMildWinterFarLand, hasReflection: true,
+    models: MILD_WINTER_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
+    frostColorNames: ["meadowLight", "meadow", "grass", "grassTuft"],
   },
   // The bay, a second summer scene with a far shore, so the skyline shows (see bay.js).
   bay: {
@@ -163,7 +180,8 @@ function getKnownOrGuessedSeasons() {
 // each season the place really has (see climate.js), in the order of SEASON_ORDER. The shown season is
 // always in it, also a test season from ?season=. Until the climate is known, the world has all 4
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
-// A place with one season gets more scenes of it (MORE_SCENES_OF_SEASON).
+// A place with one season gets more scenes of it (MORE_SCENES_OF_SEASON). A place with a mild winter
+// gets the mild winter scene in place of the frozen lake.
 export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
   if (placeSeasons === null) {
@@ -173,7 +191,22 @@ export function getPlaceSceneRing(shownSeason) {
   if (seasons.length === 1 && Object.hasOwn(MORE_SCENES_OF_SEASON, seasons[0])) {
     return [seasons[0], ...MORE_SCENES_OF_SEASON[seasons[0]]];
   }
+  if (isMildWinterPlace()) {
+    return seasons.map((season) => (season === "winter" ? "mildWinter" : season));
+  }
   return seasons;
+}
+
+// True when the winter at the shown place is mild (see climate.js). Near the equator it is warm all
+// year, so a test winter there is mild too, also before the climate is known.
+function isMildWinterPlace() {
+  if (hasMildWinterAt(place.latitude, place.longitude)) {
+    return true;
+  }
+  if (getPlaceSeasons(place.latitude, place.longitude) === null && Math.abs(place.latitude) < WARM_ALL_YEAR_LATITUDE) {
+    return true;
+  }
+  return false;
 }
 
 // True when the shown place has the season, or while its climate is not known.
