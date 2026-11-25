@@ -1,0 +1,417 @@
+# The pictures of the landmarks, one character per fine pixel (half a grid step), with the colors of
+# each character. write-landmarks.py turns them into src/background/places/landmarks.js.
+# The light comes from the left, like in the rest of the scene.
+import math
+
+from grid import Grid, bezier
+
+
+def mirror_left_half(g, swap):
+    # Copies the left half to the right, with lit colors swapped for shade colors.
+    for y in range(g.height):
+        for x in range(g.width // 2):
+            c = g.cells[y][x]
+            g.cells[y][g.width - 1 - x] = swap.get(c, c)
+
+
+def lattice_tower(g, center, half_width, arch, colors):
+    # A lattice tower like the Eiffel Tower: X-shaped lattice in the dark color on the lit color.
+    lit, dark = colors
+    for y in range(g.height):
+        hw = half_width(y)
+        if hw is None:
+            continue
+        for x in range(g.width // 2):
+            d = center - (x + 0.5)
+            if d > hw:
+                continue
+            a = arch(y)
+            if a is not None and d < a:
+                continue
+            edge = d > hw - 1 or (a is not None and d < a + 1)
+            cross = (x + y) % 4 == 0 or (x - y) % 4 == 0
+            g.put(x, y, dark if edge or cross else lit)
+
+
+def paris():
+    g = Grid(34, 48)
+
+    def hw(y):
+        if y < 3:
+            return None
+        if y <= 23:
+            return 0.9 + 3.6 * ((y - 3) / 20) ** 1.3
+        if y <= 35:
+            return 4.5 + 4 * ((y - 23) / 12) ** 1.2
+        return 8.5 + 7.5 * ((y - 35) / 13) ** 1.7
+
+    def arch(y):
+        if y < 38:
+            return None
+        return 7.5 * math.sqrt(max(0, 1 - ((48 - y) / 10.5) ** 2))
+
+    lattice_tower(g, 17, hw, arch, ('f', 'e'))
+    for top in (22, 34):
+        span = hw(top + 1) + 1.5
+        for x in range(17):
+            if 17 - (x + 0.5) <= span:
+                g.put(x, top, 'f')
+                g.put(x, top + 1, 'e')
+    g.rect(16, 0, 16, 3, 'e')
+    mirror_left_half(g, {'f': 'g'})
+    return g, {'e': '#4a3628', 'f': '#a87e5a', 'g': '#7a5a40'}
+
+
+def tokyo():
+    g = Grid(34, 48)
+
+    def hw(y):
+        if y < 6:
+            return None
+        if y <= 28:
+            return 0.9 + 3.4 * ((y - 6) / 22) ** 1.25
+        if y <= 37:
+            return 4.3 + 3 * ((y - 28) / 9)
+        return 7.3 + 7.2 * ((y - 37) / 11) ** 1.6
+
+    def arch(y):
+        if y < 40:
+            return None
+        return 6.5 * math.sqrt(max(0, 1 - ((48 - y) / 8.5) ** 2))
+
+    lattice_tower(g, 17, hw, arch, ('r', 's'))
+    # White bands: the top of the tower and 3 bands lower down.
+    for y0, y1 in ((6, 10), (19, 20), (33, 34), (44, 45)):
+        for y in range(y0, y1 + 1):
+            for x in range(17):
+                if g.get(x, y) == 'r':
+                    g.put(x, y, 'w')
+                elif g.get(x, y) == 's':
+                    g.put(x, y, 'v')
+    # The 2 decks: white boxes with a row of windows.
+    for top, height, extra in ((13, 3, 1.5), (27, 4, 2)):
+        span = hw(top + height) + extra
+        for x in range(17):
+            if 17 - (x + 0.5) <= span:
+                for y in range(top, top + height):
+                    g.put(x, y, 'w')
+                g.put(x, top + 1, 'k' if x % 2 == 0 else 'w')
+                g.put(x, top + height - 1, 'v')
+    # The antenna, red and white.
+    for y in range(0, 6):
+        g.put(16, y, 'r' if y % 2 == 0 else 'w')
+    mirror_left_half(g, {'r': 's', 'w': 'v'})
+    return g, {'r': '#e85234', 's': '#b0301e', 'w': '#f4f2ec', 'v': '#c8c8c6', 'k': '#3e4250'}
+
+
+def london():
+    g = Grid(46, 48)
+    # The palace: a long low building with a slate roof and pointed pinnacles.
+    g.rect(14, 32, 45, 47, 'c')
+    g.rect(14, 30, 45, 31, 'r')
+    for x in range(15, 46, 3):
+        g.put(x, 28, 'c')
+        g.put(x, 29, 'c')
+    for y in range(34, 46, 4):
+        for x in range(16, 44, 3):
+            g.put(x, y, 'k')
+            g.put(x, y + 1, 'k')
+    g.rect(14, 47, 45, 47, 'h')
+    # A thin spire over the middle of the palace.
+    g.rect(29, 22, 30, 29, 'c')
+    g.put(29, 18, 'c')
+    g.rect(29, 19, 30, 21, 'r')
+    # Victoria Tower: a big square tower at the right end, with corner pinnacles.
+    g.rect(37, 16, 45, 47, 'c')
+    g.rect(37, 16, 37, 47, 'l')
+    g.rect(44, 16, 45, 47, 'h')
+    for x in (37, 41, 45):
+        g.rect(x, 12, x, 15, 'c')
+    for y in range(19, 44, 4):
+        for x in (40, 42):
+            g.put(x, y, 'k')
+            g.put(x, y + 1, 'k')
+    # Big Ben: the shaft, the clock stage, the belfry and the spire.
+    g.rect(4, 20, 13, 47, 'c')
+    g.rect(4, 20, 5, 47, 'l')
+    g.rect(12, 20, 13, 47, 'h')
+    for y in range(22, 46, 3):
+        for x in (7, 10):
+            g.put(x, y, 'k')
+            g.put(x, y + 1, 'k')
+    g.rect(3, 9, 14, 19, 'c')
+    g.rect(3, 9, 3, 19, 'l')
+    g.rect(13, 9, 14, 19, 'h')
+    g.ellipse((4, 10, 13, 19), 'k')
+    g.ellipse((5, 11, 12, 18), 'w')
+    for x, y in ((8, 12), (8, 13), (8, 14), (9, 14), (10, 14)):
+        g.put(x, y, 'k')
+    g.rect(4, 6, 13, 8, 'c')
+    for x in (5, 8, 11):
+        g.put(x, 7, 'k')
+    g.poly([(4, 6), (8.5, -1), (13.5, 6)], 'r')
+    for x, y in ((8, 0), (9, 0), (3, 5), (14, 5)):
+        g.put(x, y, 'a')
+    return g, {'c': '#d2bc8e', 'l': '#ead8ae', 'h': '#a08a62', 'k': '#4a3e30', 'w': '#f2ecd8',
+               'r': '#4e5868', 'a': '#d8b04a'}
+
+
+def new_york():
+    g = Grid(22, 56)
+    steps = [(44, 55, 0, 21), (36, 43, 2, 19), (12, 35, 4, 17), (8, 11, 6, 15), (5, 7, 8, 13), (2, 4, 9, 12)]
+    for y0, y1, x0, x1 in steps:
+        g.rect(x0, y0, x1, y1, 'c')
+        g.rect(x0, y0, x0 + 1, y1, 'l')
+        g.rect(x1 - 1, y0, x1, y1, 'h')
+        for x in range(x0 + 2, x1 - 1, 2):
+            for y in range(y0 + 1, y1 + 1):
+                if (y - y0) % 4 != 0:
+                    g.put(x, y, 'b' if x < (x0 + x1) / 2 else 'k')
+    g.rect(10, 0, 11, 1, 'l')
+    g.put(11, 0, 'h')
+    g.put(11, 1, 'h')
+    return g, {'c': '#d0cabb', 'l': '#ece7d8', 'h': '#9c978a', 'k': '#545868', 'b': '#7e94ae'}
+
+
+def rome():
+    g = Grid(60, 26)
+    # The tall side on the left, the broken lower side on the right, with a jagged edge between.
+    jagged = [0, 1, 1, 3, 4, 4, 6, 7, 7, 7]
+    top = []
+    for x in range(60):
+        if x < 30:
+            top.append(0)
+        elif x < 40:
+            top.append(jagged[x - 30])
+        else:
+            top.append(7)
+    for x in range(60):
+        for y in range(top[x], 26):
+            g.put(x, y, 'c')
+    # The 3 tiers of arches, and the attic with small windows on top.
+    for y0, y1 in ((20, 25), (13, 19), (7, 12)):
+        for x in range(60):
+            if g.get(x, y0 - 1) != '.':
+                g.put(x, y0 - 1, 'l')
+        for x0 in range(1, 58, 5):
+            for x in range(x0, x0 + 3):
+                for y in range(y0 + 1, y1 + 1):
+                    if y >= top[x] + 1:
+                        g.put(x, y, 'k')
+            g.put(x0, y0 + 1, 'c')
+            g.put(x0 + 2, y0 + 1, 'c')
+    for x0 in range(3, 30, 5):
+        g.put(x0, 3, 'k')
+        g.put(x0 + 1, 3, 'k')
+    # The ruined side shows the inner ring, which is in shade.
+    for x in range(36, 60):
+        for y in range(top[x], 26):
+            if g.get(x, y) == 'c':
+                g.put(x, y, 'd')
+            elif g.get(x, y) == 'l':
+                g.put(x, y, 'c')
+    # The wall curves away at both ends: lit at the left end, shaded at the right end.
+    for y in range(26):
+        for x in (0, 1):
+            if g.get(x, y) == 'c':
+                g.put(x, y, 'l')
+        for x in (58, 59):
+            if g.get(x, y) in ('c', 'd'):
+                g.put(x, y, 'h')
+    g.rect(0, 25, 59, 25, 'h')
+    return g, {'c': '#e6d0a4', 'l': '#f6e6c4', 'h': '#b49872', 'k': '#5a4430', 'd': '#c4aa80'}
+
+
+def istanbul():
+    g = Grid(50, 28)
+    # The body with arched windows.
+    g.rect(8, 17, 41, 27, 'c')
+    g.rect(8, 17, 9, 27, 'l')
+    g.rect(40, 17, 41, 27, 'h')
+    for y in (19, 23):
+        for x in range(11, 39, 3):
+            g.put(x, y + 1, 'k')
+            g.put(x, y + 2, 'k')
+
+    # A dome: the upper half of an ellipse, lit on the left and shaded on the right, with a gold tip.
+    def dome(cx, top, half, base):
+        cells = g.mask(lambda d: d.ellipse((cx - half, top, cx + half, top + 2 * (base - top)), fill=255))
+        for x, y in cells:
+            if y > base:
+                continue
+            if x < cx - half * 0.3:
+                g.put(x, y, 'u')
+            elif x > cx + half * 0.4:
+                g.put(x, y, 'n')
+            else:
+                g.put(x, y, 'm')
+        g.put(int(cx), top - 1, 'a')
+
+    # The drum and the big dome first, then the half domes and the corner domes in front of them.
+    g.rect(16, 11, 33, 16, 'c')
+    for x in range(18, 32, 2):
+        g.put(x, 12, 'k')
+    dome(25, 2, 9, 10)
+    for cx in (17, 32):
+        dome(cx, 9, 5, 16)
+    for cx in (11, 38):
+        g.rect(cx - 3, 15, cx + 3, 16, 'c')
+        dome(cx, 12, 3, 15)
+    # The minarets: thin towers with balconies and pointed caps. The outer ones are taller.
+    for x, top in ((2, 1), (9, 6), (39, 6), (46, 1)):
+        g.rect(x, top + 3, x, 27, 'l')
+        g.rect(x + 1, top + 3, x + 1, 27, 'h')
+        for balcony_y in (top + 8, top + 14):
+            g.rect(x - 1, balcony_y, x + 2, balcony_y, 'c')
+        g.rect(x, top, x + 1, top + 2, 'n')
+        g.put(x, top - 1, 'a')
+    return g, {'c': '#ddd4c2', 'l': '#eee8da', 'h': '#b2a894', 'k': '#564c44', 'u': '#aab6c8',
+               'm': '#8494aa', 'n': '#62708a', 'a': '#d8b04a'}
+
+
+def oslo():
+    g = Grid(60, 18)
+    # The glass front under the roof, with frames and a light reflection.
+    g.rect(26, 9, 58, 17, 'b')
+    for x in range(28, 58, 4):
+        g.rect(x, 9, x, 17, 'g')
+    for i in range(6):
+        g.put(34 + i, 15 - i, 'q')
+        g.put(46 + i, 15 - i, 'q')
+    # The fly tower: a tall box with metal panels.
+    g.rect(34, 0, 50, 7, 'v')
+    g.rect(34, 0, 34, 7, 'w')
+    for x in range(37, 50, 3):
+        g.rect(x, 1, x, 7, 'g')
+    # The white marble roof that slopes down into the water on the left.
+    # The slope is a white wedge from the water up to the roof, with a shaded line where it meets
+    # the flat roof, and a thin shade under the roof edge.
+    g.poly([(0, 17.5), (26, 7), (26, 17.5)], 'w')
+    g.rect(26, 7, 59, 8, 'w')
+    g.rect(26, 9, 59, 9, 'p')
+    g.line([(2, 17), (26, 8)], 'w')
+    g.rect(59, 7, 59, 17, 'p')
+    for x in range(4, 26, 5):
+        g.line([(x, 17), (x + 3, 17 - 3 * 10 / 26)], 'p')
+    return g, {'w': '#f6f6f0', 'p': '#c4c8ce', 'b': '#4c6c8a', 'q': '#86aac6', 'v': '#d4d8dc',
+               'g': '#a4aab2'}
+
+
+def sydney():
+    g = Grid(64, 28)
+    base = 20
+
+    # One shell: the tip, where its open front meets the podium, and where its back meets it.
+    def shell(tip, front, back):
+        tx, ty = tip
+        front_edge = bezier(tip, (tx + (front - tx) * 0.15, ty + (base - ty) * 0.6), (front, base))
+        back_edge = bezier((back, base), (back - (back - tx) * 0.05, ty + (base - ty) * 0.2), tip)
+        g.poly(front_edge + back_edge, 'w')
+        # The shade along the back edge, where the shell curves away from the light.
+        if back > front:
+            g.line(back_edge[:20], 'g', width=3)
+        # The dark open face under the tip.
+        inner = front + (back - front) * 0.32
+        face = front_edge + bezier((inner, base), (tx + (inner - tx) * 0.25, ty + (base - ty) * 0.55), tip)
+        g.poly(face, 'k')
+        g.line(front_edge, 'p')
+        g.put(round(tx), ty, 'w')
+
+    shell((50, 7), 55, 36)
+    shell((12, 9), 6, 21)
+    shell((19, 4), 13, 31)
+    shell((27, 0), 21, 42)
+    shell((59, 12), 63, 50)
+    # The podium: a terrace on top, broad steps on the left, and a row of windows.
+    g.rect(3, 20, 61, 21, 'l')
+    g.rect(0, 22, 63, 27, 'c')
+    for y in range(22, 28, 2):
+        g.rect(0, y, 14, y, 'h')
+    for x in range(18, 61, 4):
+        g.rect(x, 24, x + 2, 25, 'k')
+    g.rect(0, 27, 63, 27, 'h')
+    return g, {'w': '#f8f2e0', 'g': '#c6c2b4', 'p': '#a89c84', 'k': '#4c3c32', 'c': '#dcb88a',
+               'l': '#eed6ae', 'h': '#ac8862'}
+
+
+def ankara():
+    # Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of
+    # kilim motifs, a higher hall behind it, on a tall stone terrace with broad steps in front.
+    # A Turkish flag flies on a pole on the left.
+    g = Grid(64, 42)
+    # The terrace, with the broad steps in the middle.
+    g.rect(0, 30, 63, 41, 'c')
+    g.rect(0, 30, 63, 30, 'l')
+    g.rect(0, 31, 0, 41, 'l')
+    g.rect(63, 31, 63, 41, 'h')
+    for y in range(33, 41, 3):
+        g.rect(1, y, 17, y, 'h')
+        g.rect(46, y, 62, y, 'h')
+    for y in range(31, 42):
+        g.rect(19, y, 44, y, 'l' if y % 2 == 1 else 'h')
+    g.rect(0, 41, 63, 41, 'h')
+    # The step under the pillars.
+    g.rect(6, 28, 57, 28, 'l')
+    g.rect(6, 29, 57, 29, 'c')
+    # The pillars, with the dark hall between them.
+    g.rect(7, 17, 56, 27, 'k')
+    for x in range(7, 57, 4):
+        g.rect(x, 17, x, 27, 'l')
+        g.rect(x + 1, 17, x + 1, 27, 'c')
+    g.rect(56, 17, 56, 27, 'h')
+    # The flat roof over the pillars, with the band of kilim motifs and a shade line under it.
+    g.rect(5, 13, 58, 16, 'c')
+    g.rect(5, 13, 58, 13, 'l')
+    for x in range(7, 57, 3):
+        g.put(x, 15, 'h')
+    g.rect(5, 16, 58, 16, 'h')
+    g.rect(58, 14, 58, 16, 'h')
+    # The higher hall behind the pillars.
+    g.rect(16, 8, 47, 12, 'c')
+    g.rect(16, 8, 47, 8, 'l')
+    g.rect(47, 9, 47, 12, 'h')
+    # The flag on its pole.
+    g.rect(2, 1, 2, 29, 'p')
+    g.put(2, 0, 'a')
+    flag = ["rrrrrrrrrrrr",
+            "rrrwwwrrrrrr",
+            "rrwwrrrrwrrr",
+            "rrwrrrrwwwrr",
+            "rrwwrrrwrwrr",
+            "rrrwwwrrrrrr",
+            "rrrrrrrrrrrr"]
+    for y, row in enumerate(flag):
+        for x, c in enumerate(row):
+            g.put(3 + x, 1 + y, c)
+    return g, {'c': '#e2d6c0', 'l': '#f2eadb', 'h': '#b4a68e', 'k': '#4a4038', 'r': '#e30a17',
+               'w': '#f6f4ee', 'p': '#8a8e94', 'a': '#d8b04a'}
+
+
+# Each landmark by the city key (country code and name, see getCityKey in place-style.js): the
+# function that draws it, what it shows, and what each character is.
+LANDMARKS = {
+    'FR/Paris': (paris, 'The Eiffel Tower: a bronze lattice, lit on the left, with 2 platforms and an arch between the legs.',
+                 {'e': 'the dark iron', 'f': 'the lit side', 'g': 'the shaded side'}),
+    'AU/Sydney': (sydney, 'The Opera House: cream shells with a dark open face under each tip, on a sandstone podium with broad steps on the left.',
+                  {'w': 'the shells', 'g': 'their shade', 'p': 'the rim of the open face', 'k': 'the open face and the windows',
+                   'c': 'the podium', 'l': 'its lit terrace', 'h': 'its steps and shade'}),
+    'NO/Oslo': (oslo, 'The Opera House: a white marble roof that slopes down into the water, a glass front and the tall stage tower.',
+                {'w': 'the marble', 'p': 'its shade', 'b': 'the glass', 'q': 'a reflection in the glass',
+                 'v': 'the metal stage tower', 'g': 'the frames and panel lines'}),
+    'TR/Istanbul': (istanbul, 'The Blue Mosque: a big dome over half domes and corner domes, and 4 minarets.',
+                    {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the windows',
+                     'u': 'the lit side of the domes', 'm': 'the domes', 'n': 'their shade and the minaret caps', 'a': 'the gold tips'}),
+    'GB/London': (london, 'Big Ben with its clock, and the Houses of Parliament with Victoria Tower on the right.',
+                  {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the windows and the clock hands',
+                   'w': 'the clock face', 'r': 'the slate roofs', 'a': 'the gold tips'}),
+    'US/New York': (new_york, 'The Empire State Building: a stone tower with setbacks and long rows of windows.',
+                    {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'b': 'the windows on the lit side',
+                     'k': 'the windows on the shaded side'}),
+    'JP/Tokyo': (tokyo, 'Tokyo Tower: a red and white lattice tower with 2 white decks.',
+                 {'r': 'the red', 's': 'the shaded red', 'w': 'the white', 'v': 'the shaded white', 'k': 'the deck windows'}),
+    'IT/Rome': (rome, 'The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on the right.',
+                {'c': 'the stone', 'l': 'its lit ledges', 'h': 'its shade', 'k': 'the arches', 'd': 'the inner ring in shade'}),
+    'TR/Ankara': (ankara, 'Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of kilim motifs, the higher hall behind it, on a tall stone terrace with broad steps, and a Turkish flag on a pole on the left.',
+                  {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the hall between the pillars',
+                   'r': 'the red of the flag', 'w': 'its white', 'p': 'the pole', 'a': 'its gold tip'}),
+}

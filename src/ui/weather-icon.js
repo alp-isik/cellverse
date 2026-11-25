@@ -1,7 +1,7 @@
 // The weather icon next to the temperature under the clock: a small pixel picture for each kind of
 // weather, drawn on its own canvas (#weather-icon). At night, a clear sky shows the moon in its phase.
 
-import { getMoonLight, isMoonLitOnRight } from "../sky/moon.js";
+import { getMoonLight, isMoonLitOnRight } from "../background/sky/moon.js";
 
 // One character per pixel, up to 11 wide and 7 tall, as tall as a capital letter of the text next to it
 // (see pixel-font.js): Y is the sun's bright middle, y its edge and rays, m the lit moon,

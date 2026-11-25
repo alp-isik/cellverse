@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { getStepsPerMeter, metersToSteps } from "../src/background/drawing/sizes.js";
-import { getGroupCountOut } from "../src/background/seasons/people.js";
+import { getGroupCountOut } from "../src/background/life/people.js";
 
 afterEach(() => {
   history.replaceState(null, "", "/");

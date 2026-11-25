@@ -6,8 +6,8 @@
 import { FINE_PIXEL, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { drawColorPicture } from "../drawing/shapes.js";
-import { LANDMARK_X, isLandmarkShown } from "../drawing/skyline.js";
-import { isNight } from "../seasons/animals.js";
+import { LANDMARK_X, isLandmarkShown } from "../places/skyline.js";
+import { isNight } from "../life/animals.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 
 // The ferry glows nowhere but its windows, so the sky's tint darkens its colors at night.

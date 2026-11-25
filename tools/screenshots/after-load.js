@@ -16,7 +16,7 @@
 import { HEIGHT, WIDTH, canvas } from "../../src/background/drawing/canvas.js";
 import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
-import { showSkylineForCity } from "../../src/background/drawing/skyline.js";
+import { showSkylineForCity } from "../../src/background/places/skyline.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 

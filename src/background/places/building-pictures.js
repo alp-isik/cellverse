@@ -1,5 +1,5 @@
 // The pictures of the skyline buildings: one letter per fine pixel (half a grid step), like the
-// landmarks (see drawing/skyline.js). Each kind of building has a function that makes its picture from
+// landmarks (see skyline.js). Each kind of building has a function that makes its picture from
 // the options of its style (see building-styles.js). The light comes from the left, so the left edge of
 // a wall is lit and the right edge is in the shade.
 // The letters are roles, not colors. Each building gets its own colors for them (getBuildingPalette in

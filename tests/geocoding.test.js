@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { findCities, findPlaceName, getCityChoiceLabel, getCityLabel, getCoordinatesLabel } from "../src/core/geocoding.js";
-import { isBigCity } from "../src/background/drawing/skyline.js";
+import { isBigCity } from "../src/background/places/skyline.js";
 
 // A fetch that answers with this JSON.
 function fetchAnswering(answer) {

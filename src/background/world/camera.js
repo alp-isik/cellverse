@@ -26,7 +26,7 @@ import { isStrongWind } from "../weather/wind.js";
 import { addSettledSnow } from "../weather/snow.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawPathLights, drawPuddles } from "../drawing/walk-path.js";
-import { drawPartsInFrontOfPeople, drawPeople } from "../seasons/people.js";
+import { drawPartsInFrontOfPeople, drawPeople } from "../life/people.js";
 
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.

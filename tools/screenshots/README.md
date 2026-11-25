@@ -40,7 +40,7 @@ Each run takes about 5 MB. When a new run starts, the tool deletes the old runs 
 - the edit mode: a drag, a copy, Reset, and a part from another season (a spring cherry tree in autumn)
 - a phone and a tablet
 - the boat (also in a storm), the lighthouse, the weather (also a partly cloudy day, fog at night and trees in a storm) and the 6 moon phases
-- the skyline of a big city, by day, at night and at the cape, and 8 landmarks
+- the skyline of a big city, by day, at night and at the cape, and 9 landmarks
 - the ducks, a shooting star, the hare, the fox, a jumping fish, the squirrel, and the people in the evening
 - the weather line under the clock, with a test temperature
 

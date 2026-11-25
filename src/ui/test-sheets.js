@@ -4,7 +4,7 @@
 //   its size, with its real sizes under it: 32 and 16 pixels, as a browser tab shows it.
 
 import { getTestValue } from "../core/test-values.js";
-import { WEATHER_ICON_KINDS, drawWeatherIcon } from "../background/weather/weather-icons.js";
+import { WEATHER_ICON_KINDS, drawWeatherIcon } from "./weather-icon.js";
 import { ICON_GRID_SIZE, drawIconPicture, makeIconPicture } from "./icon-picture.js";
 import { drawSmallText } from "./pixel-font.js";
 
