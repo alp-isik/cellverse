@@ -23,6 +23,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - Every part has a size that fits the others, on one scale: a person fits the bench, a duck fits the lake
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - Seasons that fit the place's climate: the page asks Open-Meteo's free historical weather API once for 10 years of ERA5 data (weather rebuilt from real measurements), and picks the seasons from the mean temperature and the snow of each month. Where snow falls, it is winter: Oslo gets all four, Tromsø a long winter, Istanbul and London a short one from December to February, Los Angeles none, and Singapore summer all year. A place with summer all year gets more summer scenes where they fit, so the tour still moves: the beach, a green bay with the skyline, a harbour with moored boats in a big city, and a misty rainforest bay where every month is warm and wet. Dots under the Summer button show the scenes, like the dots of a photo slider: click a dot, or Summer again, for the next one. The world, the tour and the season buttons show only the seasons the place has, and the weather buttons only the weather that can happen there (no snow in Singapore)
+- The land fits the place: flat land like Berlin gets only low hills behind the lake, a hilly place like Ås low ridges, and Bergen the full snowy mountains. The facts (how far the sea, a lake and a big river are, and how steep and high the land is) come from small files next to the page, built once from public maps, so the page asks no outside service for them
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
 - The icon in the browser tab is a tiny pixel picture of the clock: it shows the time, the season and day or night, and changes with them
@@ -127,7 +128,8 @@ src/
     world/            layout.js (where the seasons and joins stand), season.js (the table of
                       the 4 seasons), joins.js (the strips between two seasons), camera.js
                       (the slide and the tour), boat.js (the sailboat) and ferry.js (the
-                      Sydney ferry)
+                      Sydney ferry), climate.js (the seasons of the place) and land.js (the
+                      land facts of the place)
     weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
                       and cloud shadows
     main.js           draws the scene 12 times per second, 60 while the camera moves
@@ -143,8 +145,10 @@ tools/
   icons/              makes the app icons from the icon picture: summer, 12:00, day and night
   landmarks/          draws the landmark pictures and writes them into places/landmarks.js
                       (needs Python with Pillow)
+  land/               builds the land facts in public/land/ from public maps (needs Python)
   resize-chrome-max-detail.ps1  makes the page in the open Chrome window as big as the screen allows, sharp
-public/               the app manifest and the icons, copied next to the built page
+public/               the app manifest, the icons and the land facts (land/), copied next to
+                      the built page
 media/                the GIF at the top of this README
 devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next
@@ -157,3 +161,5 @@ docs/places.md        the places and the landmark each one gets
 
 - Weather, climate and city search: [Open-Meteo](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The climate uses ERA5 from the Copernicus Climate Change Service.
 - Place names: [BigDataCloud](https://www.bigdatacloud.com/) free client-side reverse geocoding.
+- Land facts, built by `tools/land/build-land.py`: [Natural Earth](https://www.naturalearthdata.com/) (public domain), [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (Messager et al. 2016, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (public domain).
+- The page shows these credits behind the i button in the demo panel.

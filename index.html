@@ -81,6 +81,8 @@
         <div class="demo-header">
             <span id="demo-status"></span>
             <span class="demo-hint" id="demo-sun-times"></span>
+            <!-- Shows and hides the data sources at the bottom of the panel. -->
+            <button id="demo-info" title="Where the data comes from" aria-expanded="false" aria-controls="demo-credits">i</button>
             <button id="demo-edit" title="Key E: drag the parts of the scene">Edit</button>
             <button id="demo-hide" title="Key H">Hide</button>
         </div>
@@ -143,6 +145,16 @@
                 <button data-weather="storm">Storm</button>
             </div>
         </div>
+        <!-- The sources of the data, behind the i button. Their licenses ask for a credit on the page
+             (see tools/land/README.md). -->
+        <p id="demo-credits" class="demo-credits" hidden>
+            Weather, climate and city search:
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).
+            Place names: <a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener">BigDataCloud</a>.
+            Land: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>,
+            <a href="https://www.hydrosheds.org/products/hydrolakes" target="_blank" rel="noopener">HydroLAKES</a> (CC BY 4.0),
+            <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA ETOPO 2022</a>.
+        </p>
     </div>
 
 </body>

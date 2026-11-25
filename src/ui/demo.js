@@ -43,6 +43,8 @@ const tourButtons = document.querySelectorAll("[data-tour]");
 const weatherButtons = document.querySelectorAll("[data-weather]");
 const nowButton = document.getElementById("demo-now");
 const editButton = document.getElementById("demo-edit");
+const infoButton = document.getElementById("demo-info");
+const credits = document.getElementById("demo-credits");
 const hourSlider = document.getElementById("demo-hour");
 
 // The number keys 1 to 4 pick a season. Key 0 is the Now button.
@@ -422,6 +424,13 @@ function handleKey(event) {
   }
 }
 
+// The i button shows the data sources under the last row, and hides them again.
+function toggleCredits() {
+  credits.hidden = !credits.hidden;
+  infoButton.classList.toggle("active", !credits.hidden);
+  infoButton.setAttribute("aria-expanded", String(!credits.hidden));
+}
+
 function startPanel() {
   demoPanel.hidden = isPanelHiddenBefore();
   showButton.hidden = !demoPanel.hidden;
@@ -467,6 +476,7 @@ function startPanel() {
   });
   hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value)));
 
+  infoButton.addEventListener("click", toggleCredits);
   hideButton.addEventListener("click", () => setPanelVisible(false));
   showButton.addEventListener("click", () => setPanelVisible(true));
   document.addEventListener("keydown", handleKey);

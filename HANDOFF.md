@@ -2,29 +2,38 @@
 
 The plan for right now. The full checklist and the history are in [PLAN.md](PLAN.md). When this goal is done, this note gets the next goal.
 
-Branch: `main`, all committed and pushed.
+Branch: `land-facts`, committed, not merged. `main` is pushed and clean (last: `2640b58`).
 
 ## Goal
 
-The next part of PLAN.md "Next" 2, scenes that fit the place: the spring trees by place. Green leafy trees for the default spring (like the Singapore bay trees, Alp's choice), cream-white bird cherry in the Nordic countries, pink cherry in Japan. Then the summer scenes by place.
+Finish step 3 of PLAN.md "Next": the land fits the place. Ås must stop showing a sea beach.
 
-## Done before (merged)
+1. The sea beach (summer scene "summer") only where `seaKm` is 5 or less. Inland, summer needs a lake scene: a new scene (meadow, leafy trees, a wooden jetty, water lilies). Lake: `lakeKm` 2 or less. Add a test land for it to `TEST_LANDS` in `land.js` (`?land=`).
+2. Then the scene versions for spring, autumn and winter (no lake where there is none, see PLAN.md "Scene versions for every season").
+3. Devlog entry 35: mild winter follow-ups (spring trees, bench, fallen leaves, summer scenes by place) and the land facts. Screenshots: `land-flat-winter` and `land-hills-winter`.
+4. Merge `land-facts` to `main` when it works, and delete the branch.
 
-- The mild winter park for places where the coldest month is above 0 °C, with bare trees and frost on clear, cold nights. See devlog entry 34. Test with `?climate=wet&season=winter`.
-- The seasons come from the place's climate (ERA5). A summer-only place has 4 summer scenes. See devlog entry 33.
+## Done
+
+- The land facts of the whole world: 460 blocks, 13.6 MB in `public/land/`, 5 layers (sea, lake, river, relief, height). Built by `tools/land/build-land.py`, read by `getLandAt` in `src/background/world/land.js`. Checked in Chrome: Ås, Berlin, Bergen and open sea.
+- MODIS removed (Alp, 2026-11-25: as independent and clean as it can be). `pyhdf` uninstalled.
+- The mountains follow the relief (`getMountainShare`): 0.2 at 40 m or less, full at 300 m or more. Set each frame in `showLandOfPlace` (`main.js`), cached by `setLandVariant` (`canvas.js`).
+- `?land=flat|hills|steep` test value and the `land-*` screenshot cases. Without `?land=`, screenshots keep full mountains (no network).
+- Data credits behind an i button in the demo panel (`index.html`, `styles.css`, `toggleCredits` in `ui/demo.js`) and in the README.
+- Docs: PLAN.md, README.md, CLAUDE.md, docs/code-notes.md, tools/land/README.md. Tests: 120 pass, build OK.
 
 ## Open
 
-- Open-Meteo counts 10 years of daily data with 3 values as about 78 requests, and allows 5,000 an hour. Test many places slowly.
-- Alp's ideas in the plan, not started: people that vanish at the edge of a scene, village houses for places under 100 000 people (far shore and front), a credit for Open-Meteo on the page.
+- Denver gets low hills: the relief looks only about 9 km around. Idea: a 6th layer with the highest land within about 50 km (PLAN.md).
+- Low hills in a snowy winter are bare grey rock (PLAN.md).
+- Later idea: bundle the climate too, as a grid like the land facts.
 
 ## Files
 
-- [PLAN.md](PLAN.md): "Next" at the top, phase 7 for the seasons and scenes.
-- [src/background/world/season.js](src/background/world/season.js): the scenes (`SCENES`) and the scene ring.
-- [src/background/seasons/spring.js](src/background/seasons/spring.js): the spring scene and its cherry trees.
-- [src/background/places/](src/background/places/): `pickPlaceStyle`, the rule that picks a look by city, country and region.
-- [devlog/README.md](devlog/README.md): entry 34.
+- [tools/land/README.md](tools/land/README.md): the data, the setup, the build.
+- [src/background/world/land.js](src/background/world/land.js): reads the block of the place.
+- [src/background/world/season.js](src/background/world/season.js): `getPlaceSceneRing`, where the beach and lake rule goes.
+- [PLAN.md](PLAN.md): "The land fits the place too", "Every kind of landscape".
 
 ## Skills
 
