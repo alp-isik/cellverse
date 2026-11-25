@@ -114,6 +114,12 @@ function getCases() {
   cases.push({ name: "animals-fox", values: { season: "winter", hour: 23, seconds: 40 } });
   cases.push({ name: "animals-fish", values: { season: "autumn", hour: 12, seconds: 9.35 } });
   cases.push({ name: "animals-squirrel", values: { season: "autumn", hour: 12, seconds: 14.2 } });
+  // The icon sheet: every weather icon big, by day and by night.
+  cases.push({ name: "weather-icons", values: { icons: "" } });
+  // The favicon sheet: the icon of each season, by day, by night and split, big and at its real sizes.
+  cases.push({ name: "favicon-sheet", values: { favicon: "" } });
+  // A few fireflies over the spring meadow on a May night (the end of spring in Oslo).
+  cases.push({ name: "fireflies-late-spring", values: { season: "spring", hour: 23, date: "2026-05-20", seconds: 3 } });
   // In the evening only one group of people walks.
   cases.push({ name: "people-evening", values: { season: "spring", hour: 21, seconds: 20 } });
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.

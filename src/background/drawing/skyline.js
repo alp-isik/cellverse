@@ -256,7 +256,23 @@ const EMPTY_PLACE_SHARE = 0.15;
 const BUILDING_GREY = "#3a4256";
 const WINDOW_GLOW = "#ffd98a";
 
-// The buildings of a place in the world: { left, right, height, hasAntenna }, or null for an empty place.
+// The roof of a building: "flat", "setback" (a tall tower with a narrower top part) or "sloped"
+// (a low building with a roof in steps).
+const TOWER_HEIGHT = 12;
+
+function getRoofKind(place, width, height) {
+  const chance = pseudoRandom(place, 77);
+  if (height >= TOWER_HEIGHT && chance < 0.5) {
+    return "setback";
+  }
+  if (height < TOWER_HEIGHT && width >= 5 && chance < 0.35) {
+    return "sloped";
+  }
+  return "flat";
+}
+
+// The buildings of a place in the world: { left, right, height, hasAntenna, roofKind }, or null for
+// an empty place.
 function getBuilding(place) {
   if (pseudoRandom(place, 71) < EMPTY_PLACE_SHARE) {
     return null;
@@ -266,7 +282,8 @@ function getBuilding(place) {
   // Most buildings are low, a few are towers.
   const heightShare = pseudoRandom(place, 74) * pseudoRandom(place, 75);
   const height = LOWEST_BUILDING + Math.round(heightShare * TALLEST_EXTRA);
-  return { left, right: left + width, height, hasAntenna: pseudoRandom(place, 76) < 0.2 };
+  const roofKind = getRoofKind(place, width, height);
+  return { left, right: left + width, height, hasAntenna: pseudoRandom(place, 76) < 0.2, roofKind };
 }
 
 // Draws the buildings between fromX and toX, in the scene's own x. colors.nightShare (see camera.js)
@@ -278,6 +295,8 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
   }
   const bodyColor = mixColors(colors.farMountain, BUILDING_GREY, 0.55);
   const dayWindowColor = mixColors(bodyColor, "#c8d4e8", 0.3);
+  // The left side of each building catches more light, so it stands out from the one behind it.
+  const litSideColor = mixColors(bodyColor, "#c8d4e8", 0.12);
   const baseY = HORIZON_Y - 1;
   const firstPlace = Math.floor((fromX + worldOffsetX) / BUILDING_SPACING) - 1;
   const lastPlace = Math.ceil((toX + worldOffsetX) / BUILDING_SPACING);
@@ -297,12 +316,19 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
       continue;
     }
     const topY = baseY - height;
-    ctx.fillStyle = bodyColor;
-    ctx.fillRect(left, topY, right - left, height);
+    drawBuilding(left, right, topY, baseY, building, bodyColor, litSideColor);
     if (building.hasAntenna && right - left >= 2) {
+      ctx.fillStyle = bodyColor;
       ctx.fillRect(toFinePixel((left + right) / 2), topY - 3, FINE_PIXEL, 3);
     }
-    drawWindows(left, right, topY, baseY, building, colors.nightShare, dayWindowColor);
+    if (building.roofKind === "setback" && right - left >= 3) {
+      // The top part is narrower, so each part gets its own windows.
+      const setbackY = toFinePixel(topY + height * 0.35);
+      drawWindows(left + 1, right - 1, topY, setbackY + 1, building, colors.nightShare, dayWindowColor);
+      drawWindows(left, right, setbackY, baseY, building, colors.nightShare, dayWindowColor);
+    } else {
+      drawWindows(left, right, topY, baseY, building, colors.nightShare, dayWindowColor);
+    }
   }
   drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
   if (shownLandmark !== null && fromX <= LANDMARK_X && toX >= LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark])) {
@@ -353,6 +379,33 @@ function drawStreetLights(fromX, toX, baseY, nightShare, getHeightShare) {
 
 // Rows of small windows: light grey by day. At night some of them glow. pseudoRandom picks which ones,
 // the same in every frame.
+// The body of a building, with its roof and a lit left edge. A tower with a setback is 1 step
+// narrower on each side in its top part. A sloped roof goes up in steps of 1 fine pixel to a ridge.
+function drawBuilding(left, right, topY, baseY, building, bodyColor, litSideColor) {
+  const height = baseY - topY;
+  let bodyTopY = topY;
+  if (building.roofKind === "setback" && right - left >= 3) {
+    bodyTopY = toFinePixel(topY + height * 0.35);
+    ctx.fillStyle = bodyColor;
+    ctx.fillRect(left + 1, topY, right - left - 2, bodyTopY - topY);
+    ctx.fillStyle = litSideColor;
+    ctx.fillRect(left + 1, topY, FINE_PIXEL, bodyTopY - topY);
+  }
+  if (building.roofKind === "sloped") {
+    ctx.fillStyle = bodyColor;
+    for (let step = 1; step <= 3; step++) {
+      const inset = step * FINE_PIXEL * 1.5;
+      if (right - left - 2 * inset > 0) {
+        ctx.fillRect(left + inset, topY - step * FINE_PIXEL, right - left - 2 * inset, FINE_PIXEL);
+      }
+    }
+  }
+  ctx.fillStyle = bodyColor;
+  ctx.fillRect(left, bodyTopY, right - left, baseY - bodyTopY);
+  ctx.fillStyle = litSideColor;
+  ctx.fillRect(left, bodyTopY, FINE_PIXEL, baseY - bodyTopY);
+}
+
 function drawWindows(left, right, topY, baseY, building, nightShare, dayWindowColor) {
   for (let y = topY + 1; y < baseY - 1; y += 2) {
     for (let x = toFinePixel(left + FINE_PIXEL); x < right - FINE_PIXEL; x += 1.5) {

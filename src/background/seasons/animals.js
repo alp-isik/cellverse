@@ -1,4 +1,5 @@
-// Little animals: ducks that swim across the autumn lake, fireflies over the summer beach at night,
+// Little animals: ducks that swim across the autumn lake, fireflies over the summer beach at night
+// (and a few at the end of spring),
 // a deer that grazes in the winter snow, butterflies in spring, gulls over the summer sea, a fish that
 // jumps in the lakes, a squirrel in autumn, and a hare by day and a fox at night in the winter snow.
 // They follow the weather and the time, true to nature: in a storm they all hide, the ducks sleep at
@@ -11,11 +12,13 @@ import { drawColorPicture, drawPixelPicture } from "../drawing/shapes.js";
 import { drawNothing, makeModel } from "../drawing/models.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
+import { getPageTime, toShownTime } from "../../core/time.js";
+import { place } from "../sky/sun.js";
 
 // From this much night (the sky's starBrightness: 0 by day, 1 at night), the day animals hide.
 const NIGHT_SHARE = 0.5;
 
-function isNight(sky) {
+export function isNight(sky) {
   if (sky.colors.starBrightness >= NIGHT_SHARE) {
     return true;
   }
@@ -99,20 +102,52 @@ export function drawDucks(time, sky, waterY) {
   });
 }
 
-const FIREFLY_COUNT = 14;
+// True to nature: the common glow-worm of Europe lives up to about central Finland, and glows from
+// May to September, mostly in July, on dry nights. So the fireflies show in summer, a few at the end
+// of spring (May, or November south of the equator), and none near the poles.
+export const SUMMER_FIREFLY_COUNT = 14;
+export const LATE_SPRING_FIREFLY_COUNT = 4;
+const FIREFLY_MAX_LATITUDE = 64;
 const FIREFLY_COLOR = "#e9ff86";
-// The fireflies float over the beach, between these heights.
+// The fireflies float over the beach or the meadow, between these heights.
 const FIREFLY_TOP_Y = 146;
 const FIREFLY_BOTTOM_Y = 172;
 
-// On summer nights, fireflies float slowly over the beach and blink. darkness goes from 0 (day) to
-// 1 (night). In the rain they stay hidden. pseudoRandom gives each one its own path and blink.
-export function drawFireflies(time, darkness) {
-  if (darkness <= 0 || getWeatherLook().rain > 0) {
+// True where fireflies live: not too near the poles.
+export function isFireflyPlace(latitude) {
+  if (Math.abs(latitude) > FIREFLY_MAX_LATITUDE) {
+    return false;
+  }
+  return true;
+}
+
+// True in the last month of spring at the place: May in the north, November in the south.
+// getMonth() counts from 0, so 4 is May and 10 is November.
+export function isLateSpring() {
+  const month = toShownTime(getPageTime()).getMonth();
+  let lateSpringMonth = 4;
+  if (place.latitude < 0) {
+    lateSpringMonth = 10;
+  }
+  if (month === lateSpringMonth) {
+    return true;
+  }
+  return false;
+}
+
+// At night, fireflies float slowly over the ground and blink. count is how many. darkness goes from
+// 0 (day) to 1 (night). In rain, snow and storms they stay hidden. pseudoRandom gives each one its
+// own path and blink.
+export function drawFireflies(time, darkness, count) {
+  const look = getWeatherLook();
+  if (darkness <= 0 || look.rain > 0 || look.snow > 0 || isTooStormyToBeOut()) {
+    return;
+  }
+  if (!isFireflyPlace(place.latitude)) {
     return;
   }
   ctx.fillStyle = FIREFLY_COLOR;
-  for (let i = 0; i < FIREFLY_COUNT; i++) {
+  for (let i = 0; i < count; i++) {
     const homeX = pseudoRandom(i, 61) * WIDTH;
     const homeY = FIREFLY_TOP_Y + pseudoRandom(i, 62) * (FIREFLY_BOTTOM_Y - FIREFLY_TOP_Y);
     const x = toFinePixel(homeX + Math.sin(time * 0.4 + i * 2.1) * 6);
