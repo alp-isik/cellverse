@@ -20,6 +20,8 @@ import {
 import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
 import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getSeason } from "./world/season.js";
+import { getLandAt, getMountainShare } from "./world/land.js";
+import { setPlaceMountainShare } from "./drawing/landscape.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
 import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
 import { drawLightningBolt } from "./weather/thunder.js";
@@ -103,8 +105,16 @@ function putWorldOnScreen(now, time, sky) {
   }
 }
 
+// Fits the land to the shown place: low hills on flat land, the full mountains where it is steep.
+// The land facts come in a moment after the place changes (see land.js), so this runs every frame.
+function showLandOfPlace() {
+  const land = getLandAt(place.latitude, place.longitude);
+  setPlaceMountainShare(getMountainShare(land));
+}
+
 // Draws the sky and the scenes on their layers again, and puts them on the screen.
 export function drawFrame() {
+  showLandOfPlace();
   const now = getPageTime();
   const time = performance.now() / 1000;
   const sky = getSkyState(now, time);

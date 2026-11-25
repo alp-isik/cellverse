@@ -439,6 +439,18 @@ body {
     font-size: 0.75rem;
 }
 
+/* The data sources, small and grey under the last row, shown by the i button. */
+.demo-credits {
+    margin: 0.4rem 0 0;
+    color: #999;
+    font-size: 0.65rem;
+    line-height: 1.4;
+}
+
+.demo-credits a {
+    color: #ccc;
+}
+
 /* The show button sits where the panel is, so the panel opens and closes in the same place. */
 #demo-show {
     position: fixed;
