@@ -662,6 +662,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Added: a part of a scene can grow only at some places (`fitsPlace` on a model). A part that does not fit is not drawn and cannot be picked in the edit mode.
 - Changed: the coconuts on the sand show only with the palms.
 - Changed: summer draws a bit faster in a cold place: 3.6 ms per frame, 4.1 ms with the palms.
+- Fixed: the far end of the farm roofs slopes like the gable, so the roof reads as seen at an angle (Alp's sketch). The houses and the barns, in all styles and sizes.
 - Tried: a pine next to the birch. It has the shape of a spruce, which does not grow on a beach, so it went.
 - Learned: the bay needs no rule. It shows only where it is summer all year, and palms grow there.
 

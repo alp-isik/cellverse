@@ -98,12 +98,14 @@ def draw_body(size, gambrel=False, chimney=0):
     grid.rect(gable + width - 1, wall_top, gable + width - 1, wall_top + wall - 1, 'S')
     grid.rect(gable, wall_top, gable + width - 1, wall_top, 'S')
 
-    # The roof over the long side: its left edge follows the right slope of the gable, and it reaches a
-    # cell past the right end. The ridge row is lit and the eaves row dark.
+    # The roof over the long side, seen at an angle: its left edge follows the right slope of the gable,
+    # and its right end slopes the same way (Alp, 2026-11-25), so the roof is a parallelogram. At the
+    # eaves it reaches a cell past the right end of the wall. The ridge row is lit and the eaves row dark.
     for row in range(roof):
         half = gable_half_width(row, roof, gable, gambrel)
         y = roof_top + row
         left = middle + half - 1
+        right = gable + width - (middle - half)
         letter = 'R'
         if row == 0:
             letter = 'Q'
@@ -112,7 +114,7 @@ def draw_body(size, gambrel=False, chimney=0):
         elif gambrel and row == round(0.4 * (roof - 1)):
             # The break of a gambrel roof, where the steep part starts.
             letter = 'K'
-        grid.rect(left + 1, y, gable + width, y, letter)
+        grid.rect(left + 1, y, right, y, letter)
         grid.put(left, y, 'V')
 
     # The corner board between the gable and the long side, the corner nearest to us.
