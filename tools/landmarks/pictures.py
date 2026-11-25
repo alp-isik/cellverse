@@ -335,46 +335,41 @@ def sydney():
 
 
 def anitkabir():
-    # Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of
-    # kilim motifs, a higher hall behind it, on a tall stone terrace with broad steps in front.
-    # A Turkish flag flies on a pole on the left.
-    g = Grid(64, 42)
-    # The terrace, with the broad steps in the middle.
-    g.rect(0, 30, 63, 41, 'c')
-    g.rect(0, 30, 63, 30, 'l')
-    g.rect(0, 31, 0, 41, 'l')
-    g.rect(63, 31, 63, 41, 'h')
-    for y in range(33, 41, 3):
-        g.rect(1, y, 17, y, 'h')
-        g.rect(46, y, 62, y, 'h')
-    for y in range(31, 42):
-        g.rect(19, y, 44, y, 'l' if y % 2 == 1 else 'h')
-    g.rect(0, 41, 63, 41, 'h')
+    # Anıtkabir: the Hall of Honour, a long hall of tall square pillars with deep shade between them,
+    # under a flat roof with a thick plain stone band, on a tall stone base with broad steps. Warm
+    # limestone, like in the sun. A Turkish flag flies on a pole on the left.
+    width, height = 76, 44
+    g = Grid(width, height)
+    left, right = 20, 75
+    # The tall base, with faint lines between its stone courses and the broad steps in the middle.
+    g.rect(left, 28, right, 43, 'c')
+    for y in (32, 36, 40):
+        g.rect(left + 1, y, right - 1, y, 'm')
+    for y in range(29, 44):
+        g.rect(left + 17, y, left + 38, y, 'l' if y % 2 == 1 else 'h')
+    g.rect(left, 28, right, 28, 'l')
+    g.rect(left, 29, left, 43, 'l')
+    g.rect(right, 29, right, 43, 'h')
     # The step under the pillars.
-    g.rect(6, 28, 57, 28, 'l')
-    g.rect(6, 29, 57, 29, 'c')
-    # The pillars, with the dark hall between them.
-    g.rect(7, 17, 56, 27, 'k')
-    for x in range(7, 57, 4):
-        g.rect(x, 17, x, 27, 'l')
-        g.rect(x + 1, 17, x + 1, 27, 'c')
-    g.rect(56, 17, 56, 27, 'h')
-    # The flat roof over the pillars, with the band of kilim motifs and a shade line under it.
-    g.rect(5, 13, 58, 16, 'c')
-    g.rect(5, 13, 58, 13, 'l')
-    for x in range(7, 57, 3):
-        g.put(x, 15, 'h')
-    g.rect(5, 16, 58, 16, 'h')
-    g.rect(58, 14, 58, 16, 'h')
-    # The higher hall behind the pillars.
-    g.rect(16, 8, 47, 12, 'c')
-    g.rect(16, 8, 47, 8, 'l')
-    g.rect(47, 9, 47, 12, 'h')
-    # The flag on its pole, one row higher than the hall, so it does not touch it. The flag has the
-    # crescent and an upright star, the same on its left and right.
-    g.add_rows_on_top(1)
-    g.rect(0, 1, 0, 30, 'p')
-    g.put(0, 0, 'a')
+    g.rect(left + 1, 27, right - 1, 27, 'l')
+    # The pillars, with the deep shade of the hall between them, darkest under the roof.
+    g.rect(left + 1, 11, right - 1, 26, 'k')
+    g.rect(left + 1, 11, right - 1, 12, 'd')
+    for x in range(left + 1, right - 1, 4):
+        g.rect(x, 11, x, 26, 'l')
+        g.rect(x + 1, 11, x + 1, 26, 'c')
+    g.rect(right - 2, 11, right - 1, 26, 'c')
+    g.rect(right - 1, 11, right - 1, 26, 'h')
+    # The thick plain band under the flat roof, with a thin line in it and a shade line under it.
+    g.rect(left, 4, right, 10, 'c')
+    g.rect(left, 4, right, 4, 'l')
+    g.rect(left + 1, 7, right - 1, 7, 'm')
+    g.rect(left, 10, right, 10, 'h')
+    g.rect(left, 5, left, 9, 'l')
+    g.rect(right, 5, right, 10, 'h')
+    # The flag on its pole, with the crescent and an upright star.
+    g.rect(1, 1, 1, 43, 'p')
+    g.put(1, 0, 'a')
     flag = ["rrrrrrrrrrrrrrr",
             "rrrwwwrrrrrrrrr",
             "rrwwrrrrrrrrrrr",
@@ -386,10 +381,9 @@ def anitkabir():
             "rrrrrrrrrrrrrrr"]
     for y, row in enumerate(flag):
         for x, c in enumerate(row):
-            g.put(1 + x, 1 + y, c)
-    return g, {'c': '#e2d6c0', 'l': '#f2eadb', 'h': '#b4a68e', 'k': '#4a4038', 'r': '#e30a17',
-               'w': '#f6f4ee', 'p': '#8a8e94', 'a': '#d8b04a'}
-
+            g.put(2 + x, 1 + y, c)
+    return g, {'c': '#cfae7e', 'l': '#e3c799', 'h': '#a3845c', 'm': '#bf9d6e', 'k': '#6b5440',
+               'd': '#4e3c2e', 'r': '#e30a17', 'w': '#f6f4ee', 'p': '#8a8e94', 'a': '#d8b04a'}
 
 def cappadocia():
     # The rock chimneys of Cappadocia: cones of soft pale stone, some with a dark cap of hard rock on a
@@ -531,8 +525,9 @@ LANDMARKS = {
                  {'r': 'the red', 's': 'the shaded red', 'w': 'the white', 'v': 'the shaded white', 'k': 'the deck windows'}),
     'Colosseum': (rome, 'The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on the right.',
                 {'c': 'the stone', 'l': 'its lit ledges', 'h': 'its shade', 'k': 'the arches', 'd': 'the inner ring in shade'}),
-    'Anıtkabir': (anitkabir, 'Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of kilim motifs, the higher hall behind it, on a tall stone terrace with broad steps, and a Turkish flag on a pole on the left.',
-                  {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the hall between the pillars',
+    'Anıtkabir': (anitkabir, 'Anıtkabir: the Hall of Honour, tall square pillars with deep shade between them under a thick plain stone band and a flat roof, on a tall stone base with broad steps, in warm limestone, and a Turkish flag on a pole on the left.',
+                  {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'm': 'the lines between the stones',
+                   'k': 'the shade between the pillars', 'd': 'the darkest shade under the roof',
                    'r': 'the red of the flag', 'w': 'its white', 'p': 'the pole', 'a': 'its gold tip'}),
     'Rock Chimneys': (cappadocia, 'The rock chimneys of Cappadocia: cones of pale stone, some with a dark cap of hard rock, with doors and windows cut into the rock, in front of a ridge with a pink band.',
                       {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the doors and windows', 'r': 'the ridge',

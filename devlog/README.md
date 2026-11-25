@@ -572,6 +572,7 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Changed: the files are tidier: `places/` holds the skyline and the landmarks, `life/` the people and the animals, and `tools/landmarks/` draws the landmark pictures.
 - Added: `docs/places.md`, the landmarks of every capital and famous place, and easter eggs.
 - Tried: a star pointing at the crescent on the flag. Alp: a plain upright star, small.
+- Changed: Anıtkabir drawn again from Alp's photos: no raised hall on top, a thick plain roof band, tall square pillars and warm limestone.
 - Learned: the geocoding API calls the province "Nevşehir Province". Check the real answer before writing a key.
 
 ## Next
