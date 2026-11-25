@@ -25,9 +25,8 @@ import {
 } from "../background/sky/sun.js";
 import { getSkyColors } from "../background/sky/sky.js";
 import { getSeason, placeHasSeason } from "../background/world/season.js";
-import { getSeasonRing } from "../background/world/layout.js";
 import { getTourSpeed, isTourMode } from "../background/world/camera.js";
-import { getTestWeatherKind } from "../background/weather/weather.js";
+import { getTestWeatherKind, isWeatherPossible } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
 
 const demoPanel = document.getElementById("demo-panel");
@@ -174,8 +173,12 @@ function setSeason(season) {
   showActiveButtons();
 }
 
-// The Weather row: "" is the real weather, the others are for testing (see weather.js).
+// The Weather row: "" is the real weather, the others are for testing (see weather.js). A weather that
+// never happens at the place has no button.
 function setTestWeather(kind) {
+  if (kind !== "" && !isWeatherPossible(kind)) {
+    return;
+  }
   if (kind === "") {
     setTestValue("weather", null);
   } else {
@@ -281,7 +284,17 @@ function updatePanel() {
   }
   // Only the seasons of the place have a button (see climate.js).
   seasonButtons.forEach((button) => {
-    button.hidden = !getSeasonRing().includes(button.dataset.season);
+    button.hidden = !placeHasSeason(button.dataset.season);
+  });
+  // The same for the weather: a picked weather that never happens at the new place, like snow after a
+  // search for Singapore, goes back to the real weather, and it has no button there.
+  const testWeather = getTestValue("weather");
+  if (testWeather !== null && !isWeatherPossible(testWeather)) {
+    setTestValue("weather", null);
+    showActiveButtons();
+  }
+  weatherButtons.forEach((button) => {
+    button.hidden = button.dataset.weather !== "" && !isWeatherPossible(button.dataset.weather);
   });
 
   statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeason(now)}, ${timeOfDay}`;

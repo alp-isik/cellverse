@@ -22,6 +22,9 @@ const FROST_BELOW = 0;
 const SNOW_WINTER_BELOW = 3;
 // The fewest months of summer and of winter: the 3 warmest or coldest months in a row.
 const SEASON_CORE_MONTHS = 3;
+// Snow can fall, at least now and then, only where the coldest month is below this. Rome (8 °C) and
+// Istanbul (6 °C) get snow some years. Lisbon, Sydney and Cairo (11-14 °C) almost never do.
+const SNOW_POSSIBLE_BELOW = 10;
 
 // The month after or before month, around the year: after 11 (December) comes 0 (January).
 function getMonthAfter(month, steps) {
@@ -142,8 +145,8 @@ export function getMiddleMonthOf(seasons, season) {
   return getMonthAfter(firstMonth, Math.floor(length / 2));
 }
 
-// The answer for each place, by its key (see getPlaceKey): the season of each month, "asking" while
-// the request runs, or the time of a failed request. Kept for the whole visit, and in the browser
+// The answer for each place, by its key (see getPlaceKey): the climate of the place (see makeClimate),
+// "asking" while the request runs, or the time of a failed request. Kept for the whole visit, and in the browser
 // (localStorage), so a place is asked only once.
 const climateByPlace = {};
 const SAVED_CLIMATE_KEY_START = "pixel-window climate ";
@@ -174,16 +177,29 @@ function getMonthMeans(times, temperatures) {
   return sums.map((sum, month) => sum / counts[month]);
 }
 
+// The climate of a place: the mean temperature of each month, and the season of each month from it.
+function makeClimate(monthTemperatures) {
+  return { monthTemperatures, seasons: pickSeasonOfEachMonth(monthTemperatures) };
+}
+
+function isMonthTemperatures(value) {
+  if (Array.isArray(value) && value.length === 12 && value.every((temperature) => Number.isFinite(temperature))) {
+    return true;
+  }
+  return false;
+}
+
 // localStorage can be blocked, for example in a private window. Then nothing is saved.
-function readSavedSeasons(key) {
+// The browser keeps the month means. An older save of only the seasons is asked again.
+function readSavedClimate(key) {
   try {
     const savedText = localStorage.getItem(SAVED_CLIMATE_KEY_START + key);
     if (savedText === null) {
       return null;
     }
-    const seasons = JSON.parse(savedText);
-    if (Array.isArray(seasons) && seasons.length === 12) {
-      return seasons;
+    const monthTemperatures = JSON.parse(savedText);
+    if (isMonthTemperatures(monthTemperatures)) {
+      return makeClimate(monthTemperatures);
     }
     return null;
   } catch {
@@ -191,9 +207,9 @@ function readSavedSeasons(key) {
   }
 }
 
-function saveSeasons(key, seasons) {
+function saveClimate(key, climate) {
   try {
-    localStorage.setItem(SAVED_CLIMATE_KEY_START + key, JSON.stringify(seasons));
+    localStorage.setItem(SAVED_CLIMATE_KEY_START + key, JSON.stringify(climate.monthTemperatures));
   } catch {
     // Not saved. The page asks again on the next visit.
   }
@@ -216,31 +232,36 @@ async function askForClimate(key, latitude, longitude) {
       return;
     }
     const answer = await response.json();
-    const seasons = pickSeasonOfEachMonth(getMonthMeans(answer.daily.time, answer.daily.temperature_2m_mean));
-    climateByPlace[key] = seasons;
-    saveSeasons(key, seasons);
+    const monthTemperatures = getMonthMeans(answer.daily.time, answer.daily.temperature_2m_mean);
+    if (!isMonthTemperatures(monthTemperatures)) {
+      climateByPlace[key] = Date.now();
+      return;
+    }
+    const climate = makeClimate(monthTemperatures);
+    climateByPlace[key] = climate;
+    saveClimate(key, climate);
   } catch {
     // No network, or a broken answer. The season follows the calendar, and the page asks again soon.
     climateByPlace[key] = Date.now();
   }
 }
 
-// Returns the season of each month at the place, or null while it is not known. The first call for a
-// place starts the request, so the page asks again by itself when the place changes.
-export function getPlaceSeasons(latitude, longitude) {
+// Returns the climate of the place (see makeClimate), or null while it is not known. The first call
+// for a place starts the request, so the page asks again by itself when the place changes.
+function getPlaceClimate(latitude, longitude) {
   const testClimate = getTestValue("climate");
   if (Object.hasOwn(TEST_CLIMATES, testClimate)) {
-    return pickSeasonOfEachMonth(TEST_CLIMATES[testClimate]);
+    return makeClimate(TEST_CLIMATES[testClimate]);
   }
   const key = getPlaceKey(latitude, longitude);
   let answer = climateByPlace[key];
   if (answer === undefined) {
-    answer = readSavedSeasons(key);
+    answer = readSavedClimate(key);
     if (answer !== null) {
       climateByPlace[key] = answer;
     }
   }
-  if (Array.isArray(answer)) {
+  if (typeof answer === "object" && answer !== null) {
     return answer;
   }
   const isFailedLongAgo = typeof answer === "number" && Date.now() - answer > RETRY_SECONDS * 1000;
@@ -248,4 +269,43 @@ export function getPlaceSeasons(latitude, longitude) {
     askForClimate(key, latitude, longitude);
   }
   return null;
+}
+
+// Returns the season of each month at the place, or null while it is not known.
+export function getPlaceSeasons(latitude, longitude) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return null;
+  }
+  return climate.seasons;
+}
+
+// True when the weather kind (see WEATHER_LOOKS in weather.js) can happen with these month means.
+// Snow needs a cool winter. Rain and storms need a month that thaws, so a place that never thaws, like
+// inner Antarctica, gets only snow. Clear, cloudy, overcast and fog happen everywhere.
+export function isWeatherPossibleWith(monthTemperatures, kind) {
+  const warmest = Math.max(...monthTemperatures);
+  const coldest = Math.min(...monthTemperatures);
+  if (kind === "snow") {
+    if (coldest < SNOW_POSSIBLE_BELOW) {
+      return true;
+    }
+    return false;
+  }
+  if (kind === "rain" || kind === "storm") {
+    if (warmest >= FROST_BELOW) {
+      return true;
+    }
+    return false;
+  }
+  return true;
+}
+
+// True when the weather kind can happen at the place, or while its climate is not known.
+export function isWeatherPossibleAt(latitude, longitude, kind) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return true;
+  }
+  return isWeatherPossibleWith(climate.monthTemperatures, kind);
 }

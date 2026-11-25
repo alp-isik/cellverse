@@ -2,7 +2,7 @@
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 
 import { describe, expect, it } from "vitest";
-import { getMiddleMonthOf, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
+import { getMiddleMonthOf, isWeatherPossibleWith, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
 
 const MONTH_TEMPERATURES = {
   singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
@@ -55,5 +55,30 @@ describe("getMiddleMonthOf", () => {
   it("gives null for a season the place does not have, or one that lasts all year", () => {
     expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.istanbul), "winter")).toBe(null);
     expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.singapore), "summer")).toBe(null);
+  });
+});
+
+describe("isWeatherPossibleWith", () => {
+  it("gives snow to a place with a cool winter, also a mild one like Istanbul", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.oslo, "snow")).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.istanbul, "snow")).toBe(true);
+  });
+
+  it("gives no snow to a place that is warm all year, or to Sydney", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.singapore, "snow")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "snow")).toBe(false);
+  });
+
+  it("gives no rain or storm to a place that never thaws", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "rain")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "storm")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "snow")).toBe(true);
+  });
+
+  it("gives clear, cloudy, overcast and fog to every place", () => {
+    for (const kind of ["clear", "cloudy", "overcast", "fog"]) {
+      expect(isWeatherPossibleWith(MONTH_TEMPERATURES.singapore, kind)).toBe(true);
+      expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, kind)).toBe(true);
+    }
   });
 });
