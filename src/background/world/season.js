@@ -4,7 +4,8 @@
 import { toShownTime } from "../../core/time.js";
 import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
-import { getPlaceSeasons, hasMildWinterAt } from "./climate.js";
+import { getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "./climate.js";
+import { isBigCity } from "../places/skyline.js";
 import { SEASON_ORDER } from "./layout.js";
 import {
   getSpringColors,
@@ -64,7 +65,7 @@ import {
 } from "../seasons/mild-winter.js";
 
 // One scene for each season, and more scenes for a season at a place that has only that season (see
-// getPlaceSceneRing). The key is the scene's name. season is the season it shows: the panel, the people
+// getMoreScenesOf). The key is the scene's name. season is the season it shows: the panel, the people
 // and the season rule use that. title names the scene in the panel, like "summer, bay, day".
 // draw draws the whole scene. drawBase draws only its mountains, water and ground, over a range of x,
 // for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
@@ -128,12 +129,24 @@ export const SCENES = {
   },
 };
 
-// The more scenes of a season at a place that has only that season, after the season's own scene.
-// Then the world has more than one scene, and the tour moves and shows the place, like the skyline of
-// Singapore in the bay. A place with winter all year has no city, so it keeps its one scene.
-const MORE_SCENES_OF_SEASON = {
-  summer: ["bay", "harbour", "rainforest"],
-};
+// The more scenes of summer at a place with summer all year, after the beach. Then the world has more
+// than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
+// Each scene shows only where it fits: the harbour in a big city, the rainforest where every month is
+// warm and wet (see isRainforestWith in climate.js), not in a dry place like Niamey.
+const MORE_SUMMER_SCENES = [
+  { name: "bay", fitsPlace: () => true },
+  { name: "harbour", fitsPlace: () => isBigCity(place.city) },
+  { name: "rainforest", fitsPlace: () => hasRainforestAt(place.latitude, place.longitude) },
+];
+
+// The more scenes of a season at a place that has only that season. A place with winter all year has
+// no city, so it keeps its one scene.
+function getMoreScenesOf(season) {
+  if (season !== "summer") {
+    return [];
+  }
+  return MORE_SUMMER_SCENES.filter((scene) => scene.fitsPlace()).map((scene) => scene.name);
+}
 
 // South of the equator, the seasons are the other way around.
 const OPPOSITE_SEASON = {
@@ -182,7 +195,7 @@ function getKnownOrGuessedSeasons() {
 // each season the place really has (see climate.js), in the order of SEASON_ORDER. The shown season is
 // always in it, also a test season from ?season=. Until the climate is known, the world has all 4
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
-// A place with one season gets more scenes of it (MORE_SCENES_OF_SEASON). A place with a mild winter
+// A place with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter
 // gets the mild winter scene in place of the frozen lake.
 export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
@@ -190,8 +203,8 @@ export function getPlaceSceneRing(shownSeason) {
     return SEASON_ORDER;
   }
   const seasons = SEASON_ORDER.filter((season) => placeSeasons.includes(season) || season === shownSeason);
-  if (seasons.length === 1 && Object.hasOwn(MORE_SCENES_OF_SEASON, seasons[0])) {
-    return [seasons[0], ...MORE_SCENES_OF_SEASON[seasons[0]]];
+  if (seasons.length === 1) {
+    return [seasons[0], ...getMoreScenesOf(seasons[0])];
   }
   if (isMildWinterPlace()) {
     return seasons.map((season) => (season === "winter" ? "mildWinter" : season));

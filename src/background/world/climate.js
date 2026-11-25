@@ -1,6 +1,6 @@
 // The climate of the shown place: which season each month of the year really is there.
 // The page asks Open-Meteo's free historical weather API once per place for 10 years of ERA5 data
-// (weather rebuilt from real measurements): the mean temperature and the snowfall of each day. It picks
+// (weather rebuilt from real measurements): the mean temperature, the snowfall and the rain of each day. It picks
 // the seasons from them with pickSeasonOfEachMonth. Singapore is summer all year, Istanbul gets a short
 // snowy winter, and Tromsø a long one. ERA5 was the closest to the station normals of 22 cities (see
 // the plan, phase 7).
@@ -8,15 +8,21 @@
 
 import { getTestValue } from "../../core/test-values.js";
 
-// For testing: ?climate=tropical (summer all year), ?climate=mild (no winter) or ?climate=wet (a short,
-// mild winter with a little snow), with the month means of Singapore and Istanbul, and for wet also the
-// snow days of Istanbul (see tests/climate.test.js).
+// For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter) or
+// ?climate=wet (a short, mild winter with a little snow), with the month means of Singapore and Istanbul,
+// for wet also the snow days of Istanbul, and for tropical the rain of Singapore in mm (see
+// tests/climate.test.js).
 const TEST_CLIMATES = {
-  tropical: { temperatures: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4], snowDays: null },
-  mild: { temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5], snowDays: null },
+  tropical: {
+    temperatures: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
+    snowDays: null,
+    rain: [240, 160, 185, 180, 170, 135, 150, 150, 140, 165, 255, 290],
+  },
+  mild: { temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5], snowDays: null, rain: null },
   wet: {
     temperatures: [7.1, 7.8, 9.4, 12.8, 17.9, 22.6, 25.1, 25.5, 22.3, 17.1, 13.8, 9.2],
     snowDays: [5.3, 2.7, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 1.9],
+    rain: null,
   },
 };
 
@@ -42,6 +48,12 @@ const SNOW_POSSIBLE_BELOW = 10;
 // A winter is mild when its coldest month is warmer than this: the snow melts again, and the lakes do
 // not freeze. London, Istanbul and Vancouver get the mild winter scene, Oslo the frozen lake.
 const MILD_WINTER_ABOVE = 0;
+// A rainforest grows where every month is warm and wet (Köppen's tropical rainforest and monsoon
+// climates): the coldest month at this temperature or warmer, in degrees C, and the driest month with
+// RAINFOREST_DRIEST_MM of rain or more. A monsoon place has a short dry season, but so much rain in the
+// year that the forest stays: its driest month has at least 100 mm less a 25th of the year's rain.
+const RAINFOREST_COLDEST_FROM = 18;
+const RAINFOREST_DRIEST_MM = 60;
 
 // The month after or before month, around the year: after 11 (December) comes 0 (January).
 function getMonthAfter(month, steps) {
@@ -261,6 +273,23 @@ function getMonthMeans(times, temperatures) {
   return sums.map((sum, month) => sum / counts[month]);
 }
 
+// The mean rain of each month in mm over the 10 years (rain and snow as water), or null when the answer
+// has no precipitation.
+function getMonthRain(times, precipitations) {
+  if (!Array.isArray(precipitations)) {
+    return null;
+  }
+  const sums = new Array(12).fill(0);
+  const years = new Set();
+  times.forEach((day, index) => {
+    years.add(day.slice(0, 4));
+    if (precipitations[index] !== null) {
+      sums[Number(day.slice(5, 7)) - 1] += precipitations[index];
+    }
+  });
+  return sums.map((sum) => sum / years.size);
+}
+
 // The mean number of snow days of each month (see SNOW_DAY_FROM_CM) over the 10 years, or null when the
 // answer has no snowfall.
 function getMonthSnowDays(times, snowfalls) {
@@ -278,10 +307,11 @@ function getMonthSnowDays(times, snowfalls) {
   return snowDays.map((count) => count / years.size);
 }
 
-// The climate of a place: the mean temperature and snow days of each month (monthSnowDays is null when
-// not known), and the season of each month from them.
-function makeClimate(monthTemperatures, monthSnowDays) {
-  return { monthTemperatures, monthSnowDays, seasons: pickSeasonOfEachMonth(monthTemperatures, monthSnowDays) };
+// The climate of a place: the mean temperature, snow days and rain of each month (monthSnowDays and
+// monthRain are null when not known), and the season of each month from them.
+function makeClimate(monthTemperatures, monthSnowDays, monthRain) {
+  const seasons = pickSeasonOfEachMonth(monthTemperatures, monthSnowDays);
+  return { monthTemperatures, monthSnowDays, monthRain, seasons };
 }
 
 // True for a list of 12 numbers, one for each month.
@@ -293,7 +323,7 @@ function isMonthNumbers(value) {
 }
 
 // localStorage can be blocked, for example in a private window. Then nothing is saved.
-// The browser keeps the month means and snow days. An older save in another form is asked again.
+// The browser keeps the month means, snow days and rain. An older save in another form is asked again.
 function readSavedClimate(key) {
   try {
     const savedText = localStorage.getItem(SAVED_CLIMATE_KEY_START + key);
@@ -301,8 +331,8 @@ function readSavedClimate(key) {
       return null;
     }
     const saved = JSON.parse(savedText);
-    if (isMonthNumbers(saved?.monthTemperatures) && isMonthNumbers(saved?.monthSnowDays)) {
-      return makeClimate(saved.monthTemperatures, saved.monthSnowDays);
+    if (isMonthNumbers(saved?.monthTemperatures) && isMonthNumbers(saved?.monthSnowDays) && isMonthNumbers(saved?.monthRain)) {
+      return makeClimate(saved.monthTemperatures, saved.monthSnowDays, saved.monthRain);
     }
     return null;
   } catch {
@@ -312,7 +342,7 @@ function readSavedClimate(key) {
 
 function saveClimate(key, climate) {
   try {
-    const saved = { monthTemperatures: climate.monthTemperatures, monthSnowDays: climate.monthSnowDays };
+    const saved = { monthTemperatures: climate.monthTemperatures, monthSnowDays: climate.monthSnowDays, monthRain: climate.monthRain };
     localStorage.setItem(SAVED_CLIMATE_KEY_START + key, JSON.stringify(saved));
   } catch {
     // Not saved. The page asks again on the next visit.
@@ -327,7 +357,7 @@ async function askForClimate(key, latitude, longitude) {
     start_date: CLIMATE_YEARS.start,
     end_date: CLIMATE_YEARS.end,
     models: CLIMATE_MODEL,
-    daily: "temperature_2m_mean,snowfall_sum",
+    daily: "temperature_2m_mean,snowfall_sum,precipitation_sum",
   });
   try {
     const response = await fetch("https://archive-api.open-meteo.com/v1/archive?" + params.toString());
@@ -338,11 +368,12 @@ async function askForClimate(key, latitude, longitude) {
     const answer = await response.json();
     const monthTemperatures = getMonthMeans(answer.daily.time, answer.daily.temperature_2m_mean);
     const monthSnowDays = getMonthSnowDays(answer.daily.time, answer.daily.snowfall_sum);
+    const monthRain = getMonthRain(answer.daily.time, answer.daily.precipitation_sum);
     if (!isMonthNumbers(monthTemperatures)) {
       climateByPlace[key] = Date.now();
       return;
     }
-    const climate = makeClimate(monthTemperatures, monthSnowDays);
+    const climate = makeClimate(monthTemperatures, monthSnowDays, monthRain);
     climateByPlace[key] = climate;
     saveClimate(key, climate);
   } catch {
@@ -356,7 +387,8 @@ async function askForClimate(key, latitude, longitude) {
 function getPlaceClimate(latitude, longitude) {
   const testClimate = getTestValue("climate");
   if (Object.hasOwn(TEST_CLIMATES, testClimate)) {
-    return makeClimate(TEST_CLIMATES[testClimate].temperatures, TEST_CLIMATES[testClimate].snowDays);
+    const test = TEST_CLIMATES[testClimate];
+    return makeClimate(test.temperatures, test.snowDays, test.rain);
   }
   const key = getPlaceKey(latitude, longitude);
   let answer = climateByPlace[key];
@@ -439,4 +471,27 @@ export function hasMildWinterAt(latitude, longitude) {
     return false;
   }
   return isMildWinterWith(climate.monthTemperatures);
+}
+
+// True when a rainforest grows with these month means and month rain in mm (see RAINFOREST_COLDEST_FROM).
+// False when the rain is not known (null).
+export function isRainforestWith(monthTemperatures, monthRain) {
+  if (monthRain === null || Math.min(...monthTemperatures) < RAINFOREST_COLDEST_FROM) {
+    return false;
+  }
+  const driest = Math.min(...monthRain);
+  const yearRain = monthRain.reduce((sum, rain) => sum + rain, 0);
+  if (driest >= RAINFOREST_DRIEST_MM || driest >= 100 - yearRain / 25) {
+    return true;
+  }
+  return false;
+}
+
+// True when a rainforest grows at the place. False while its climate is not known.
+export function hasRainforestAt(latitude, longitude) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return false;
+  }
+  return isRainforestWith(climate.monthTemperatures, climate.monthRain);
 }

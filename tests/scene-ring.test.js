@@ -8,8 +8,11 @@ import { SCENES, getPlaceSceneRing, getScenesOfSeason, getSeason } from "../src/
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 
+const START_CITY = place.city;
+
 afterEach(() => {
   setTestValue("climate", null);
+  place.city = START_CITY;
   place.latitude = OSLO.latitude;
   place.longitude = OSLO.longitude;
   vi.unstubAllGlobals();
@@ -50,6 +53,14 @@ describe("the mild winter", () => {
   });
 });
 
+describe("the summer scenes by place", () => {
+  it("leaves out the harbour in a small place", () => {
+    setTestValue("climate", "tropical");
+    place.city = { name: "Paraty", country_code: "BR", population: 30000 };
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "rainforest"]);
+  });
+});
+
 describe("getScenesOfSeason", () => {
   it("gives the 4 summer scenes in the tropics, and one scene elsewhere", () => {
     setTestValue("climate", "tropical");
@@ -67,7 +78,8 @@ describe("the guess while the climate is not known", () => {
     place.latitude = 1.35;
     place.longitude = 103.82;
     expect(getSeason(new Date("2026-01-15T12:00:00Z"))).toBe("summer");
-    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour", "rainforest"]);
+    // The rain is not known yet, so the rainforest waits. The start city, Oslo, is big: the harbour shows.
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour"]);
     // Oslo in January, also with a new place.
     place.latitude = 59.95;
     place.longitude = 10.71;
