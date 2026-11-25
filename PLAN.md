@@ -6,15 +6,16 @@ Last update: 2026-11-25.
 
 ## Now
 
-Last session: 2026-11-25: Anıtkabir and Atakule in Ankara, the rock chimneys and balloons of Cappadocia, more than one landmark per place, the panel for every visitor, the house button, better city matches, a tidier file layout, and `docs/places.md`. Before that the same day: building styles for every big city. All of it is committed.
+Last session: 2026-11-25, on the branch `climate-seasons`: the seasons come from the place's climate (ERA5, snow makes winter), the weather row follows the place, and a place with summer all year gets 4 summer scenes with slide dots (beach, bay, harbour, rainforest). All of it is committed (devlog entry 33). Before that the same day: Ankara, Cappadocia, building styles and the panel for every visitor.
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order (Alp and Claude, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
-  1. **Finish the season model** (phase 7, below), on the branch `climate-seasons`. Done there: the seasons come from the climate, and the world, the tour and the panel show only those seasons. Next, in this order: accurate climate data for the whole world (pick the data source), and snow makes winter. Done since: the weather row follows the place, and a summer-only place gets a second summer scene, the bay, with one Summer button. Then merge the branch to `main`.
-  2. **The land fits the place** (phase 7): sea, lake, mountains and trees that fit the place. It changes the whole world, so it comes before more buildings and landmarks: where a landmark stands depends on the land.
-  3. **Every place looks like itself** (phase 7 and 8): a few houses for every known place, landmarks where they really stand, then more landmarks from [docs/places.md](docs/places.md).
-  4. Small items between the big steps: trunks that stay still in a storm, hail and other new weather, people, winter trees, the same quality for every part (the open feedback below).
-  5. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio. Only Alp's choice is missing: the repo must be public.
+  1. **Merge the season model to `main`** (phase 7, below). It is done on the branch `climate-seasons`: the seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes. Merge, then delete the branch.
+  2. **Scenes that fit the place** (phase 7): a mild winter scene for places with little snow (London, Istanbul), the spring trees by place (green by default, cream-white bird cherry in the Nordic countries, pink cherry in Japan), and the summer scenes by place.
+  3. **The land fits the place** (phase 7): sea, lake, mountains and trees that fit the place. It changes the whole world, so it comes before more buildings and landmarks: where a landmark stands depends on the land.
+  4. **Every place looks like itself** (phase 7 and 8): a few houses for every known place, landmarks where they really stand, then more landmarks from [docs/places.md](docs/places.md).
+  5. Small items between the big steps: people that do not vanish at the edge of a scene, trunks that stay still in a storm, hail and other new weather, people, winter trees, the same quality for every part (the open feedback below).
+  6. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio. Only Alp's choice is missing: the repo must be public.
 - `main` holds the working version. Small changes go straight to `main`. A big feature that takes several commits gets a short branch, deleted after its merge.
 
 ## Open feedback from Alp

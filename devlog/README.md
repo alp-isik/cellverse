@@ -36,6 +36,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 30  | 2026-11-25 | [New landmarks, a Sydney ferry and search keys](#30-new-landmarks-a-sydney-ferry-and-search-keys) |
 | 31  | 2026-11-25 | [Every place looks like itself: building styles](#31-every-place-looks-like-itself-building-styles) |
 | 32  | 2026-11-25 | [Ankara, Cappadocia and a panel for everyone](#32-ankara-cappadocia-and-a-panel-for-everyone) |
+| 33  | 2026-11-25 | [Seasons that fit the place](#33-seasons-that-fit-the-place) |
 
 ## 1. First clock
 
@@ -575,10 +576,29 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Changed: Anıtkabir drawn again from Alp's photos: no raised hall on top, a thick plain roof band, tall square pillars and warm limestone.
 - Learned: the geocoding API calls the province "Nevşehir Province". Check the real answer before writing a key.
 
+## 33. Seasons that fit the place
+
+![A place with summer all year: the beach, the bay, the harbour and the rainforest](images/33-summer-scenes.png)
+
+![A place with no snowy winter: autumn runs on into spring](images/33-join-autumn-spring.png)
+
+- Added: the seasons come from the place's climate: 10 years of ERA5 data (weather rebuilt from real measurements) from Open-Meteo, asked once per place and saved in the browser. The world, the tour and the season buttons show only the seasons the place has.
+- Added: where snow falls, it is winter. A month with 1 snow day or more on average is winter: Istanbul, London and Vancouver get December to February, Oslo November to March, and Singapore no winter.
+- Added: a place with summer all year gets 4 summer scenes: the beach, a green bay with the skyline, a harbour with moored boats, and a misty rainforest bay with banana plants. One Summer button, with dots under it like a photo slider.
+- Added: the weather row shows only the weather that can happen at the place: no Snow button in Singapore.
+- Added: near the equator the page guesses summer all year until the climate answer comes.
+- Changed: the world holds scenes, not seasons. Each scene says its season, so the buttons stay seasons.
+- Fixed: a test season in Sydney gave a winter sun. It uses the middle month of that season at the place now.
+- Tried: 4 climate sources against the station normals of 22 cities. ERA5 was the closest, about 0.9 °C off on average. The old climate model was 1.3 °C off and too cold everywhere.
+- Tried: "snow in that month in most years" as the winter rule. It gave Vancouver no winter, so the rule counts the snow days instead.
+- Learned: Tromsø was wrong because of the rounding, not the data. At a tenth of a degree, its point lay on a 699 m mountain. The place goes at 2 decimals now, like the weather.
+- Learned: 10 years of daily data counts as about 52 requests at Open-Meteo, and the limit is 5,000 an hour. A test of many cities must go slowly.
+
 ## Next
 
-- Seasons that fit the place's climate: no snowy winter in the Sahara or Singapore.
-- A few houses for every known place, then more landmarks from `docs/places.md`.
-- Landmarks where they really stand, apart, like Atakule on its hill.
-- Trunks stay still in a storm. The same quality for every part.
+- Merge the season work to `main`.
+- A mild winter scene for places with little snow, like London and Istanbul.
+- People that do not vanish at the edge of a scene.
+- Green trees for the default spring, cream-white bird cherry in the Nordic countries, pink cherry in Japan.
+- The land fits the place, then a few houses for every known place.
 - Put the clock online on GitHub Pages.

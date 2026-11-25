@@ -1,41 +1,33 @@
 # Handoff
 
-Branch: `climate-seasons`. Last commit: `bafcdda` "Pick the seasons from the place's climate".
+The plan for right now. The full checklist and the history are in [PLAN.md](PLAN.md). When this goal is done, this note gets the next goal.
+
+Branch: `climate-seasons`, all committed. `main` does not have this work yet.
 
 ## Goal
 
-Finish the season model, then merge `climate-seasons` to `main`. In this order:
+1. Merge `climate-seasons` to `main` and delete the branch (Alp says when, and if it is pushed).
+2. Then the next big step in PLAN.md "Next": scenes that fit the place. First the mild winter scene for places with little snow, like London and Istanbul.
 
-1. Done: the climate comes from ERA5 at 2 decimals, the closest to the station normals of 22 cities.
-2. Done: snow makes winter. A month with 1 snow day or more on average is winter.
-3. Done: buttons stay seasons. A summer-only place gets the beach and the bay, with one Summer button. The harbour and the rainforest are done too. Next: pick the summer scenes by place (see the plan).
-4. Done: the weather row of the panel follows the place: no Snow button in Singapore.
+## Done on this branch
 
-## Done
-
-- The seasons come from the place's climate (`pickSeasonOfEachMonth`). The world, the tour and the season buttons show only the seasons of the place.
-- The join from autumn to spring works. Alp checked it in the tour.
-- A test season uses the middle month of that season at the place, also south of the equator.
-- First data check: the climate API is a model, often 1-2 °C off. ERA5 matches Istanbul's station. Both are wrong for Tromsø, a coast town. The numbers are in the plan.
+- The seasons come from the place's climate: ERA5 from Open-Meteo, 2010-2019, place at 2 decimals. A month with 1 snow day or more is winter. See devlog entry 33.
+- The weather row follows the place. Near the equator, summer all year until the answer comes.
+- A summer-only place has 4 summer scenes (beach, bay, harbour, rainforest), with one Summer button and slide dots.
 
 ## Open
 
-- Alp must decide: the data source, the snow-day threshold (1 snow day a month gives Istanbul December to February but London only January), and the button idea for one-season places (3 ideas in the plan).
-- Open-Meteo answers "429 Too Many Requests" after about 12 requests of 10 years of daily data. Test many cities slowly, or with fewer years.
-- No devlog entry yet for the climate seasons. Add it at the end of the work session, with a screenshot of the autumn-to-spring join (`climate-mild-join-autumn-spring-day`).
-- `climate-tropical-stays-summer`: a world of 1 season keeps the camera on it. The tour stands still there for now.
+- Open-Meteo counts 10 years of daily data as about 52 requests, and allows 5,000 an hour. Test many places slowly.
+- Alp's ideas in the plan, not started: people that vanish at the edge of a scene, green spring trees and a cream-white bird cherry, the summer scenes by place, a credit for Open-Meteo on the page.
 
 ## Files
 
-- [PLAN.md](PLAN.md): "Next" at the top, and phase 7, "Seasons that fit the place's climate", with all findings and ideas.
-- [src/background/world/climate.js](src/background/world/climate.js): the rule, the request and the saved answers.
-- [src/background/world/season.js](src/background/world/season.js): `getSeason`, `getPlaceSeasonRing`, `placeHasSeason`.
-- [src/background/world/camera.js](src/background/world/camera.js): the ring in `updateCamera`.
-- [tests/climate.test.js](tests/climate.test.js): the rule on real month means.
-- [docs/code-notes.md](docs/code-notes.md): how the climate code works.
-- Test values: `?climate=mild` and `?climate=tropical`.
+- [PLAN.md](PLAN.md): "Next" at the top, phase 7 for the seasons and scenes.
+- [src/background/world/climate.js](src/background/world/climate.js): the data and the season rule.
+- [src/background/world/season.js](src/background/world/season.js): the scenes (`SCENES`) and the scene ring.
+- [src/background/seasons/](src/background/seasons/): one file per scene.
+- [devlog/README.md](devlog/README.md): entry 33.
 
 ## Skills
 
-- `grill-plan`: settle the open decisions with Alp, one question at a time.
-- `commit-push`: commit when Alp asks. Merge to `main` only when the season model is done.
+- `commit-push`: commit and push when Alp asks.
