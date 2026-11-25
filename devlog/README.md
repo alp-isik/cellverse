@@ -596,7 +596,6 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 
 ## Next
 
-- Merge the season work to `main`.
 - A mild winter scene for places with little snow, like London and Istanbul.
 - People that do not vanish at the edge of a scene.
 - Green trees for the default spring, cream-white bird cherry in the Nordic countries, pink cherry in Japan.

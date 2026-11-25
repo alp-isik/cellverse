@@ -6,11 +6,11 @@ Last update: 2026-11-25.
 
 ## Now
 
-Last session: 2026-11-25, on the branch `climate-seasons`: the seasons come from the place's climate (ERA5, snow makes winter), the weather row follows the place, and a place with summer all year gets 4 summer scenes with slide dots (beach, bay, harbour, rainforest). All of it is committed (devlog entry 33). Before that the same day: Ankara, Cappadocia, building styles and the panel for every visitor.
+Last session: 2026-11-25, merged to `main`: the seasons come from the place's climate (ERA5, snow makes winter), the weather row follows the place, and a place with summer all year gets 4 summer scenes with slide dots (beach, bay, harbour, rainforest). All of it is committed (devlog entry 33). Before that the same day: Ankara, Cappadocia, building styles and the panel for every visitor.
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order (Alp and Claude, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
-  1. **Merge the season model to `main`** (phase 7, below). It is done on the branch `climate-seasons`: the seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes. Merge, then delete the branch.
+  1. Done 2026-11-25: **the season model**, merged to `main` (phase 7, below). The seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes.
   2. **Scenes that fit the place** (phase 7): a mild winter scene for places with little snow (London, Istanbul), the spring trees by place (green by default, cream-white bird cherry in the Nordic countries, pink cherry in Japan), and the summer scenes by place.
   3. **The land fits the place** (phase 7): sea, lake, mountains and trees that fit the place. It changes the whole world, so it comes before more buildings and landmarks: where a landmark stands depends on the land.
   4. **Every place looks like itself** (phase 7 and 8): a few houses for every known place, landmarks where they really stand, then more landmarks from [docs/places.md](docs/places.md).

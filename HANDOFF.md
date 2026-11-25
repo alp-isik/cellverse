@@ -2,14 +2,13 @@
 
 The plan for right now. The full checklist and the history are in [PLAN.md](PLAN.md). When this goal is done, this note gets the next goal.
 
-Branch: `climate-seasons`, all committed. `main` does not have this work yet.
+Branch: `main`, all committed and pushed. The season work is merged.
 
 ## Goal
 
-1. Merge `climate-seasons` to `main` and delete the branch (Alp says when, and if it is pushed).
-2. Then the next big step in PLAN.md "Next": scenes that fit the place. First the mild winter scene for places with little snow, like London and Istanbul.
+The next big step in PLAN.md "Next": scenes that fit the place. First the mild winter scene for places with little snow, like London and Istanbul. It is a big feature, so it gets a short branch.
 
-## Done on this branch
+## Done before (merged)
 
 - The seasons come from the place's climate: ERA5 from Open-Meteo, 2010-2019, place at 2 decimals. A month with 1 snow day or more is winter. See devlog entry 33.
 - The weather row follows the place. Near the equator, summer all year until the answer comes.
