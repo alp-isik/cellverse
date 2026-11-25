@@ -35,6 +35,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 29  | 2026-11-25 | [Free paths, a real towel and a favicon page](#29-free-paths-a-real-towel-and-a-favicon-page) |
 | 30  | 2026-11-25 | [New landmarks, a Sydney ferry and search keys](#30-new-landmarks-a-sydney-ferry-and-search-keys) |
 | 31  | 2026-11-25 | [Every place looks like itself: building styles](#31-every-place-looks-like-itself-building-styles) |
+| 32  | 2026-11-25 | [Ankara, Cappadocia and a panel for everyone](#32-ankara-cappadocia-and-a-panel-for-everyone) |
 
 ## 1. First clock
 
@@ -556,9 +557,27 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Learned: drawing runs of the same color as one box keeps the detailed buildings as fast as the old blocks.
 - Changed: the plan is tidier. The done feedback items moved out, and the open ones are in one section.
 
+## 32. Ankara, Cappadocia and a panel for everyone
+
+![Cappadocia at sunrise: balloons over the rock chimneys](images/32-cappadocia.png)
+
+![Ankara: Anıtkabir and Atakule](images/32-ankara.png)
+
+- Added: Anıtkabir in Ankara, with a Turkish flag, and Atakule next to it. A place can show a few landmarks now (`PLACE_LANDMARKS`).
+- Added: the rock chimneys of Cappadocia for every place in Nevşehir Province, also a small town like Göreme (`AREA_LANDMARKS`). A landmark shows in a small place too, without the city buildings.
+- Added: hot-air balloons over Cappadocia at sunrise, only in calm, dry weather, like the real flights (`places/balloons.js`).
+- Added: a house next to the place name goes back to your own place. It replaces the button in the search.
+- Fixed: the search put Goreme in Bulgaria before Göreme. Places with the typed name come first now, the biggest first.
+- Changed: the panel under the clock is for every visitor. Hide is remembered, and Edit needs `?edit`.
+- Changed: the files are tidier: `places/` holds the skyline and the landmarks, `life/` the people and the animals, and `tools/landmarks/` draws the landmark pictures.
+- Added: `docs/places.md`, the landmarks of every capital and famous place, and easter eggs.
+- Tried: a star pointing at the crescent on the flag. Alp: a plain upright star, small.
+- Learned: the geocoding API calls the province "Nevşehir Province". Check the real answer before writing a key.
+
 ## Next
 
-- Anıtkabir in Ankara, Cappadocia balloons, and a few houses for every known place.
-- The land fits the place: trees, mountains, the lake and the sea.
+- Seasons that fit the place's climate: no snowy winter in the Sahara or Singapore.
+- A few houses for every known place, then more landmarks from `docs/places.md`.
+- Landmarks where they really stand, apart, like Atakule on its hill.
 - Trunks stay still in a storm. The same quality for every part.
 - Put the clock online on GitHub Pages.

@@ -334,7 +334,7 @@ def sydney():
                'l': '#eed6ae', 'h': '#ac8862'}
 
 
-def ankara():
+def anitkabir():
     # Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of
     # kilim motifs, a higher hall behind it, on a tall stone terrace with broad steps in front.
     # A Turkish flag flies on a pole on the left.
@@ -465,34 +465,79 @@ def cappadocia():
                'p': '#d99f8a', 'm': '#6f5c4e', 'n': '#8e7867'}
 
 
-# Each landmark by the city key (country code and name, see getCityKey in place-style.js): the
-# function that draws it, what it shows, and what each character is.
+def atakule():
+    # Atakule: a slim concrete tower with ribs, a round head with a band of blue glass and a small
+    # dome on top, and the low shopping centre at its foot.
+    width, height = 22, 66
+    g = Grid(width, height)
+    center = 11
+    # The shopping centre at the foot: white walls with a band of glass.
+    g.rect(1, 58, 20, 65, 'c')
+    g.rect(1, 58, 1, 65, 'l')
+    g.rect(20, 58, 20, 65, 'h')
+    g.rect(1, 58, 20, 58, 'l')
+    g.rect(3, 61, 18, 62, 'b')
+    # The shaft: a bit wider at the foot, lit on the left, with a rib down the middle.
+    for y in range(20, 58):
+        half = 2 if y < 44 else 3
+        for x in range(center - half, center + half):
+            g.put(x, y, 'c')
+        g.put(center - half, y, 'l')
+        g.put(center + half - 1, y, 'h')
+        g.put(center, y, 'h')
+    # The head: a flared base, the band of glass between white rims, and a small dome.
+    for y, half in ((19, 3), (18, 4), (17, 5), (16, 6)):
+        g.rect(center - half, y, center + half - 1, y, 'c')
+        g.put(center + half - 1, y, 'h')
+    g.rect(center - 7, 15, center + 6, 15, 'l')
+    g.rect(center - 7, 10, center + 6, 14, 'b')
+    for x in range(center - 6, center + 6, 2):
+        g.rect(x, 10, x, 14, 'g')
+    g.rect(center - 7, 10, center - 7, 14, 'q')
+    g.rect(center - 7, 9, center + 6, 9, 'l')
+    g.rect(center - 6, 8, center + 5, 8, 'c')
+    g.rect(center - 5, 7, center + 4, 7, 'c')
+    g.rect(center - 3, 6, center + 2, 6, 'c')
+    g.put(center + 5, 8, 'h')
+    g.put(center + 4, 7, 'h')
+    # The mast on top.
+    g.rect(center - 1, 0, center - 1, 5, 'h')
+    g.put(center - 1, 0, 'a')
+    return g, {'c': '#e4e2dc', 'l': '#f4f3ef', 'h': '#aeaca6', 'b': '#3f6f9a', 'q': '#7ea6c8',
+               'g': '#2c4a66', 'a': '#d84a3a'}
+
+
+# Each landmark by its name: the function that draws it, what it shows, and what each character is.
+# Which place shows which landmarks is in PLACE_LANDMARKS in src/background/places/skyline.js.
 LANDMARKS = {
-    'FR/Paris': (paris, 'The Eiffel Tower: a bronze lattice, lit on the left, with 2 platforms and an arch between the legs.',
+    'Eiffel Tower': (paris, 'The Eiffel Tower: a bronze lattice, lit on the left, with 2 platforms and an arch between the legs.',
                  {'e': 'the dark iron', 'f': 'the lit side', 'g': 'the shaded side'}),
-    'AU/Sydney': (sydney, 'The Opera House: cream shells with a dark open face under each tip, on a sandstone podium with broad steps on the left.',
+    'Sydney Opera House': (sydney, 'The Opera House: cream shells with a dark open face under each tip, on a sandstone podium with broad steps on the left.',
                   {'w': 'the shells', 'g': 'their shade', 'p': 'the rim of the open face', 'k': 'the open face and the windows',
                    'c': 'the podium', 'l': 'its lit terrace', 'h': 'its steps and shade'}),
-    'NO/Oslo': (oslo, 'The Opera House: a white marble roof that slopes down into the water, a glass front and the tall stage tower.',
+    'Oslo Opera House': (oslo, 'The Opera House: a white marble roof that slopes down into the water, a glass front and the tall stage tower.',
                 {'w': 'the marble', 'p': 'its shade', 'b': 'the glass', 'q': 'a reflection in the glass',
                  'v': 'the metal stage tower', 'g': 'the frames and panel lines'}),
-    'TR/Istanbul': (istanbul, 'The Blue Mosque: a big dome over half domes and corner domes, and 4 minarets.',
+    'Blue Mosque': (istanbul, 'The Blue Mosque: a big dome over half domes and corner domes, and 4 minarets.',
                     {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the windows',
                      'u': 'the lit side of the domes', 'm': 'the domes', 'n': 'their shade and the minaret caps', 'a': 'the gold tips'}),
-    'GB/London': (london, 'Big Ben with its clock, and the Houses of Parliament with Victoria Tower on the right.',
+    'Big Ben': (london, 'Big Ben with its clock, and the Houses of Parliament with Victoria Tower on the right.',
                   {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the windows and the clock hands',
                    'w': 'the clock face', 'r': 'the slate roofs', 'a': 'the gold tips'}),
-    'US/New York': (new_york, 'The Empire State Building: a stone tower with setbacks and long rows of windows.',
+    'Empire State Building': (new_york, 'The Empire State Building: a stone tower with setbacks and long rows of windows.',
                     {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'b': 'the windows on the lit side',
                      'k': 'the windows on the shaded side'}),
-    'JP/Tokyo': (tokyo, 'Tokyo Tower: a red and white lattice tower with 2 white decks.',
+    'Tokyo Tower': (tokyo, 'Tokyo Tower: a red and white lattice tower with 2 white decks.',
                  {'r': 'the red', 's': 'the shaded red', 'w': 'the white', 'v': 'the shaded white', 'k': 'the deck windows'}),
-    'IT/Rome': (rome, 'The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on the right.',
+    'Colosseum': (rome, 'The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on the right.',
                 {'c': 'the stone', 'l': 'its lit ledges', 'h': 'its shade', 'k': 'the arches', 'd': 'the inner ring in shade'}),
-    'TR/Ankara': (ankara, 'Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of kilim motifs, the higher hall behind it, on a tall stone terrace with broad steps, and a Turkish flag on a pole on the left.',
+    'Anıtkabir': (anitkabir, 'Anıtkabir: the Hall of Honour, a colonnade of square pillars under a flat roof with a band of kilim motifs, the higher hall behind it, on a tall stone terrace with broad steps, and a Turkish flag on a pole on the left.',
                   {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the hall between the pillars',
                    'r': 'the red of the flag', 'w': 'its white', 'p': 'the pole', 'a': 'its gold tip'}),
-    'TR/Cappadocia': (cappadocia, 'The rock chimneys of Cappadocia: cones of pale stone, some with a dark cap of hard rock, with doors and windows cut into the rock, in front of a ridge with a pink band.',
+    'Rock Chimneys': (cappadocia, 'The rock chimneys of Cappadocia: cones of pale stone, some with a dark cap of hard rock, with doors and windows cut into the rock, in front of a ridge with a pink band.',
                       {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the doors and windows', 'r': 'the ridge',
                        'p': 'its pink band', 'm': 'the dark caps', 'n': 'their lit side'}),
+    'Atakule': (atakule, 'Atakule: a slim concrete tower with a round head, a band of blue glass and a small dome, over a low shopping centre.',
+                {'c': 'the concrete', 'l': 'its lit side', 'h': 'its shade and the mast', 'b': 'the glass', 'q': 'its lit edge',
+                 'g': 'the window frames', 'a': 'the red light on the mast'}),
 }

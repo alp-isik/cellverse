@@ -6,11 +6,11 @@ Last update: 2026-11-25.
 
 ## Rules
 
-- **One landmark** for most places. 2 or 3 only for the most famous cities, and they stand apart, with buildings between them.
-- **Not too much:** a place without a famous landmark gets a few houses in its local style, not a made-up landmark.
+- **Show the soul of the city** (Alp, 2026-11-25): a well-known city gets 2 landmarks, a city with very much to show (like Paris) up to 3, and a place with only one famous sight gets 1. They stand apart, with buildings between them.
+- **Not made up:** a place without a famous landmark gets a few houses in its local style, not a made-up landmark.
 - **Religious buildings** come only as a landmark, never in the streets of a style.
 - **An area landmark** belongs to a whole province (the `admin1` of the geocoding answer), so a small town there gets it too. Example: every place in Nevşehir Province gets the rock chimneys of Cappadocia.
-- **On a hill or a mountain:** some landmarks stand on high ground, like the Acropolis in Athens. Draw the hill with them.
+- **On a hill or a mountain:** some landmarks stand on high ground, like the Acropolis in Athens or Christ the Redeemer in Rio. Draw the hill with them. The hill leaves room below it, so another landmark or the city can stand at its foot.
 - **Our own style:** fine pixels, real colors, light from the left. Draw from real photos, but never copy someone else's art.
 
 ## Done
@@ -23,7 +23,7 @@ Last update: 2026-11-25.
 - [x] **New York, United States:** the Empire State Building.
 - [x] **Tokyo, Japan:** Tokyo Tower.
 - [x] **Rome, Italy:** the Colosseum.
-- [x] **Ankara, Türkiye:** Anıtkabir, with a Turkish flag.
+- [x] **Ankara, Türkiye:** Anıtkabir, with a Turkish flag, and Atakule.
 - [x] **Cappadocia, Türkiye** (area: Nevşehir Province): the rock chimneys, and hot-air balloons at sunrise in calm weather.
 
 ## Europe
@@ -52,7 +52,7 @@ Last update: 2026-11-25.
 - [ ] **Dublin, Ireland:** the Ha'penny Bridge.
 - [ ] **Edinburgh, United Kingdom:** the castle on its rock.
 - [ ] **London:** later Tower Bridge and the London Eye.
-- [ ] **Paris:** later the Arc de Triomphe.
+- [ ] **Paris:** later the Arc de Triomphe and Notre-Dame, 3 in all.
 - [ ] **Monaco:** the Monte Carlo Casino.
 - [ ] **Madrid, Spain:** the Puerta de Alcalá.
 - [ ] **Barcelona, Spain:** the Sagrada Família.
@@ -62,7 +62,7 @@ Last update: 2026-11-25.
 - [ ] **Pisa, Italy:** the Leaning Tower.
 - [ ] **Florence, Italy:** the dome of the cathedral.
 - [ ] **San Marino:** the 3 towers on Monte Titano.
-- [ ] **Athens, Greece:** the Acropolis with the Parthenon, on its hill above the city.
+- [ ] **Athens, Greece:** the Acropolis with the Parthenon, on its hill above the city, and the columns of the Temple of Olympian Zeus at its foot.
 - [ ] **Santorini, Greece** (area): white houses with blue domes on the cliff.
 - [ ] **Valletta, Malta:** the harbour walls.
 - [ ] **Nicosia, Cyprus:** the Venetian walls.
@@ -79,6 +79,7 @@ Last update: 2026-11-25.
 - [ ] **Chișinău, Moldova:** the triumphal arch.
 - [ ] **Kyiv, Ukraine:** the Motherland Monument.
 - [ ] **Minsk, Belarus:** the National Library.
+- [ ] **Rome:** later the Pantheon.
 - [ ] **Moscow, Russia:** St. Basil's Cathedral and the Kremlin towers.
 - Other capitals (Andorra la Vella): a few houses in the local style for now.
 
@@ -149,7 +150,7 @@ Last update: 2026-11-25.
 
 ## Asia
 
-- [ ] **Tokyo:** later the Skytree.
+- [ ] **Tokyo:** later the Skytree. The Japan style gets utility poles and overhead wires (see the plan).
 - [ ] **Mount Fuji, Japan** (area: Shizuoka and Yamanashi): the mountain behind the land.
 - [ ] **Kyoto, Japan:** the red torii gates and a pagoda.
 - [ ] **Osaka, Japan:** Osaka Castle.
@@ -236,7 +237,7 @@ Last update: 2026-11-25.
 - [ ] **Buenos Aires, Argentina:** the Obelisco.
 - [ ] **Montevideo, Uruguay:** the Palacio Salvo.
 - [ ] **Brasília, Brazil:** the National Congress.
-- [ ] **Rio de Janeiro, Brazil:** Christ the Redeemer on Corcovado, and Sugarloaf Mountain.
+- [ ] **Rio de Janeiro, Brazil:** Christ the Redeemer on Corcovado, and Sugarloaf Mountain with its cable car over the bay.
 - [ ] **Iguazu Falls** (area, Argentina and Brazil): the falls.
 - Other capitals (Guatemala City, San Salvador, Tegucigalpa, Managua, San José, Belmopan, Kingston, Port-au-Prince, Nassau, Asunción, Sucre, Georgetown, Paramaribo and the small island states): a few houses in the local style for now.
 

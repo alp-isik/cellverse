@@ -14,10 +14,12 @@ SKY = (112, 160, 220)
 SHORE = (150, 50, 30)
 WATER = (90, 140, 200)
 SCALE = 5
-TILE_WIDTH, TILE_HEIGHT = 70, 60
+TILE_WIDTH = 70
 TILES_PER_ROW = 4
 
 output_file = sys.argv[1]
+# Each tile is as tall as the tallest landmark, with room for the shore under it.
+TILE_HEIGHT = max(draw()[0].height for draw, _, _ in LANDMARKS.values()) + 8
 tile_rows = (len(LANDMARKS) + TILES_PER_ROW - 1) // TILES_PER_ROW
 sheet = Image.new('RGB', (TILE_WIDTH * TILES_PER_ROW, TILE_HEIGHT * tile_rows), SKY)
 for index, (draw, _, _) in enumerate(LANDMARKS.values()):
