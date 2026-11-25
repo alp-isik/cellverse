@@ -74,14 +74,15 @@ const DUCK_WATER_Y = 133;
 export const AUTUMN_MODELS = [
   ...makeShoreForestModels(getAutumnForestColors, 3),
   makeModel("bench", { left: 155, top: 163, width: 14, height: 7 }, drawBench),
-  makeAutumnTreeModel("orange tree 1", 20, 182, 92, "orangeLeaves"),
+  makeAutumnTreeModel("orange tree 1", 20, 172, 81, "orangeLeaves"),
   makeAutumnTreeModel("yellow tree", 62, 168, 56, "yellowLeaves"),
   makeAutumnTreeModel("red tree", 262, 170, 60, "redLeaves"),
-  makeAutumnTreeModel("orange tree 2", 300, 182, 96, "orangeLeaves"),
+  makeAutumnTreeModel("orange tree 2", 300, 172, 84, "orangeLeaves"),
   // Added on 2026-11-21. A seeded random plans their leaves, so the other random parts of the
-  // scene (like the lake shines) stay the same.
-  withSeededRandom(11, () => makeAutumnTreeModel("small yellow tree", 98, 174, 34, "yellowLeaves")),
-  withSeededRandom(12, () => makeAutumnTreeModel("small red tree", 222, 176, 36, "redLeaves")),
+  // scene (like the lake shines) stay the same. They stand behind the walk path (see walk-path.js),
+  // so they do not stand on it or cover the people.
+  withSeededRandom(11, () => makeAutumnTreeModel("small yellow tree", 98, 172, 34, "yellowLeaves")),
+  withSeededRandom(12, () => makeAutumnTreeModel("small red tree", 222, 172, 36, "redLeaves")),
 ];
 
 const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4, 101);

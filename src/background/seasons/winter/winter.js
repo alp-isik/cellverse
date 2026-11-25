@@ -47,9 +47,9 @@ export const WINTER_COLORS = {
   snow: ["#f7f9fc", "#f1f5fa", "#e8eff7", "#dfe8f3"],
   snowShadow: "#c9d6e6",
   // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
-  walkPath: "#dde5ef",
-  walkPathEdge: "#c3cfde",
-  walkPathMark: "#b3c2d6",
+  walkPath: "#d3dce9",
+  walkPathEdge: "#b1c0d4",
+  walkPathMark: "#a3b5cc",
   // All pines come in 3 greens, like the 3 leaf colors of the autumn forest: the teal of the pine
   // in Alp's picture, a green and a blue-green. Each pine picks one place in these lists: its
   // shadow, dark, middle and light shade.
@@ -110,10 +110,10 @@ const CHRISTMAS_STAR = [
 ];
 
 const WINTER_PINES = [
-  { x: 14, baseY: 182, height: 92 },
+  { x: 14, baseY: 172, height: 81 },
   { x: 50, baseY: 170, height: 62 },
   { x: 272, baseY: 168, height: 58 },
-  { x: 302, baseY: 182, height: 96 },
+  { x: 302, baseY: 172, height: 84 },
 ];
 
 // Each far pine has a place FAR_PINE_SPACING wide in its row, and stands at a random x in it.
@@ -160,8 +160,8 @@ export const WINTER_MODELS = [
   makeChristmasTreeModel(),
   // A deer grazes in the snow between the Christmas tree and the pines on the right.
   makeDeerModel("deer", 194, 160),
-  makeBigPineModel("big pine 6", { x: 250, baseY: 164, height: 58 }, 1),
-  makeBigPineModel("big pine 5", { x: 222, baseY: 168, height: 56 }, 2),
+  makeBigPineModel("big pine 6", { x: 250, baseY: 164, height: 66 }, 1),
+  makeBigPineModel("big pine 5", { x: 222, baseY: 168, height: 50 }, 2),
   makeBigPineModel("big pine 3", WINTER_PINES[2], 2),
   makeBigPineModel("big pine 2", WINTER_PINES[1], 1),
   makeBigPineModel("big pine 1", WINTER_PINES[0], 0),
@@ -315,7 +315,7 @@ function makePathModel() {
     right = Math.max(right, getPathMiddleX(distance) + getPathHalfWidth(distance) + 4);
   }
   const top = CABIN.baseY + PATH_START - 4;
-  const box = { left: Math.floor(left), top, width: Math.ceil(right - left), height: HEIGHT - top };
+  const box = { left: Math.floor(left), top, width: Math.ceil(right - left), height: CABIN.baseY + PATH_LENGTH - top };
   const model = makeModel("path", box, drawStonePath);
   model.isFlat = true;
   return model;
@@ -392,7 +392,7 @@ export function getWinterPineColors(colors, green) {
 
 // The ground line of the nearest big pines, and how much the pine furthest back is mixed toward
 // the ice. A pine further back is a little paler, so a group of pines does not merge into one.
-const NEAREST_PINE_BASE_Y = 182;
+const NEAREST_PINE_BASE_Y = 172;
 const FURTHEST_PINE_BASE_Y = 155;
 const FURTHEST_PINE_PALENESS = 0.15;
 

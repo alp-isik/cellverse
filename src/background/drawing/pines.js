@@ -212,7 +212,7 @@ function drawFarPineSnowTick(tree, tier, colors) {
 // The space between two tiers of pine branches, in grid steps: from the smallest, plus up to the
 // extra. It is about what the needles hang down, so the top of each tier shows, with its snow.
 // pseudoRandom picks the space for each tier, so the tree does not look like stacked plates.
-const PINE_TIER_SPACING = { smallest: 3, extra: 2 };
+const PINE_TIER_SPACING = { smallest: 2, extra: 1.5 };
 
 // Big pines in the style of a pixel-art pine from a picture: a trunk with tiers of sprays that
 // slope down. pine is { x, baseY, height }.
@@ -225,17 +225,22 @@ function getPineTrunkHeight(pine) {
 }
 
 export function getPineMaxBranchLength(pine) {
-  return pine.height * 0.32;
+  return pine.height * 0.39;
 }
 
 // The dark core behind the branches is a cone this wide, as a share of the longest branch.
 const PINE_CORE_SHARE = 0.5;
 
+// The y of the lowest tier of branches. The sprays droop below their tier, so the lowest tier starts
+// higher than the top of the trunk. The dark core ends here too, so the branches hide its bottom.
+function getPineCrownBottomY(pine) {
+  return toFinePixel(pine.baseY - getPineTrunkHeight(pine) - getPineMaxBranchLength(pine) * 0.25);
+}
+
 // Plans the tiers of a pine, from the lowest to the highest. Each tier has its height, its branch
 // length, and the area it fills, so it can be cached on its own small canvas.
 export function getPineTiers(pine) {
-  // The sprays droop below their tier, so the lowest tier starts higher than the top of the trunk.
-  const crownBottomY = toFinePixel(pine.baseY - getPineTrunkHeight(pine) - getPineMaxBranchLength(pine) * 0.25);
+  const crownBottomY = getPineCrownBottomY(pine);
   const crownHeight = crownBottomY - (pine.baseY - pine.height);
   const tiers = [];
   let y = crownBottomY;
@@ -267,17 +272,16 @@ export function getPineTiers(pine) {
 // The trunk with bark lines, a dark core behind the branches, so no sky shows through
 // the middle of the tree, and a thin spire on top.
 function drawPineTrunk(pine, colors) {
-  const trunkHeight = getPineTrunkHeight(pine);
-  const crownBottomY = pine.baseY - trunkHeight;
-  const crownHeight = pine.height - trunkHeight;
+  const trunkTopY = pine.baseY - getPineTrunkHeight(pine);
   const topY = pine.baseY - pine.height;
+  const coreHeight = getPineCrownBottomY(pine) - topY;
   const coreHalfWidth = getPineMaxBranchLength(pine) * PINE_CORE_SHARE;
 
-  drawPineTrunkWood(pine, crownBottomY - 2, colors);
+  drawPineTrunkWood(pine, trunkTopY - 2, colors);
 
   ctx.fillStyle = colors.leavesShadow;
-  for (let row = 0; row < crownHeight; row += FINE_PIXEL) {
-    const halfWidth = toFinePixel(coreHalfWidth * (row / crownHeight));
+  for (let row = 0; row < coreHeight; row += FINE_PIXEL) {
+    const halfWidth = toFinePixel(coreHalfWidth * (row / coreHeight));
     ctx.fillRect(pine.x - halfWidth, topY + row, halfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
   }
 
@@ -414,8 +418,13 @@ function drawPineFootShadow(pine, maxBranchLength, color) {
   ctx.fillRect(pine.x - lowerHalfWidth, pine.baseY, lowerHalfWidth * 2 + FINE_PIXEL, FINE_PIXEL);
 }
 
-// The length of one snow lump along a stroke, in grid steps.
-const SNOW_LUMP_LENGTH = 2.5;
+// The part of a branch that gets snow, as shares of its length: its outer end, which the tier above
+// does not cover.
+const SNOW_CAP_START = 0.62;
+const SNOW_CAP_END = 0.97;
+// The share of the branches that stay bare, on the lit left and on the shaded right. The right side
+// gets less snow, and some bare branches keep the snow from making even white stripes.
+const BARE_BRANCH_SHARE = { left: 0.15, right: 0.45 };
 
 // Returns the y of the top of a stroke at place, a share of its length from 0 to 1.
 // The stroke goes down and flattens near the tip, so the tip points out to the side.
@@ -506,28 +515,31 @@ function drawPineStroke(startX, startY, direction, length, slope, thickness, lig
   }
 }
 
-// Snow lies in a few lumps on the outer part of a stroke, not along all of it. A lump is highest in
-// its middle. Lumps on every stroke would make white stripes across the tree.
-// The light comes from the left, so the snow is white on the left and light blue on the right.
-// Both are different from the snow on the ground. A shadow line under each lump, between blue and
-// the dark green, keeps it apart from the green. pseudoRandom picks the same lumps in every frame.
+// Snow lies like on a real pine: in one cap along the top of the outer end of a branch, where the
+// tier above does not cover it. The cap is thickest in its middle and thin at both ends.
+// The light comes from the left, so the snow is white on the left and light blue on the right, and
+// more branches stay bare on the right. Both colors are different from the snow on the ground.
+// A shadow line under the cap, between blue and the dark green, keeps it apart from the green.
+// pseudoRandom picks the same bare branches in every frame.
 function drawPineStrokeSnow(startX, startY, direction, length, slope, colors) {
   let snowColor = colors.snowLit;
+  let bareShare = BARE_BRANCH_SHARE.left;
   if (direction > 0) {
     snowColor = colors.snowShaded;
+    bareShare = BARE_BRANCH_SHARE.right;
+  }
+  if (pseudoRandom(startX, startY + direction) < bareShare) {
+    return;
   }
   const shadowColor = mixColors(colors.snowShadow, colors.leavesDark, 0.5);
-  for (let step = length * 0.4; step <= length * 0.85; step += FINE_PIXEL) {
-    const lump = Math.floor(step / SNOW_LUMP_LENGTH);
-    if (pseudoRandom(lump, startY + direction) < 0.55) {
-      continue;
-    }
-    const placeInLump = step / SNOW_LUMP_LENGTH - lump;
-    const lumpHeight = toFinePixel(1 + 0.5 * Math.sin(Math.PI * placeInLump));
+  const capLength = length * (SNOW_CAP_END - SNOW_CAP_START);
+  for (let step = length * SNOW_CAP_START; step <= length * SNOW_CAP_END; step += FINE_PIXEL) {
+    const placeInCap = (step - length * SNOW_CAP_START) / capLength;
+    const capHeight = toFinePixel(1 + 0.6 * Math.sin(Math.PI * placeInCap));
     const x = toFinePixel(startX + direction * step);
     const top = getPineStrokeTop(startY, slope, length, step / length);
     ctx.fillStyle = snowColor;
-    ctx.fillRect(x, top + FINE_PIXEL - lumpHeight, FINE_PIXEL, lumpHeight);
+    ctx.fillRect(x, top + FINE_PIXEL - capHeight, FINE_PIXEL, capHeight);
     ctx.fillStyle = shadowColor;
     ctx.fillRect(x, top + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
   }

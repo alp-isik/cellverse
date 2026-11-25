@@ -1,13 +1,13 @@
-// The icon picture: its size, and what each season, time and light puts in it.
+// The icon picture: its size, and what each season and light puts in it.
 
 import { describe, expect, it } from "vitest";
-import { makeIconPicture, ICON_GRID_SIZE } from "../src/ui/icon-picture.js";
+import { makeIconPicture, ICON_GRID_SIZE, SEA_TOP } from "../src/ui/icon-picture.js";
 
 const SUN_COLOR = "#ffd23f";
 const MOON_COLOR = "#f4eed2";
 
-function makeLook(season, light, clockText = "12:00") {
-  return { clockText: clockText, season: season, leftLight: light, rightLight: light };
+function makeLook(season, light) {
+  return { season: season, leftLight: light, rightLight: light };
 }
 
 function hasColor(picture, color) {
@@ -41,17 +41,17 @@ describe("makeIconPicture", () => {
   });
 
   it("has no light of the sun on the winter ice", () => {
-    const summerSea = makeIconPicture(makeLook("summer", "day")).slice(24);
-    const winterSea = makeIconPicture(makeLook("winter", "day")).slice(24);
+    const summerSea = makeIconPicture(makeLook("summer", "day")).slice(SEA_TOP);
+    const winterSea = makeIconPicture(makeLook("winter", "day")).slice(SEA_TOP);
     expect(hasColor(summerSea, SUN_COLOR)).toBe(true);
     expect(hasColor(winterSea, SUN_COLOR)).toBe(false);
   });
 
-  it("changes with the time and the season", () => {
-    const noon = makeIconPicture(makeLook("summer", "day", "12:00"));
-    const evening = makeIconPicture(makeLook("summer", "day", "18:45"));
-    const winterNoon = makeIconPicture(makeLook("winter", "day", "12:00"));
-    expect(evening).not.toEqual(noon);
-    expect(winterNoon).not.toEqual(noon);
+  it("changes with the light and the season", () => {
+    const summerDay = makeIconPicture(makeLook("summer", "day"));
+    const summerNight = makeIconPicture(makeLook("summer", "night"));
+    const winterDay = makeIconPicture(makeLook("winter", "day"));
+    expect(summerNight).not.toEqual(summerDay);
+    expect(winterDay).not.toEqual(summerDay);
   });
 });
