@@ -29,6 +29,7 @@ import { drawSwayingPine } from "../drawing/pines.js";
 import { drawGrassTuft } from "../drawing/grass.js";
 import { drawReflection } from "../sky/sky.js";
 import { ISLAND_RIGHT, SHORE_Y } from "../seasons/summer.js";
+import { drawCrateStack } from "../seasons/harbour.js";
 import { WINDOW_LIGHT_COLOR } from "../seasons/winter/cabin.js";
 import { getWinterPineColors } from "../seasons/winter/winter.js";
 import { SCENES } from "./season.js";
@@ -144,7 +145,7 @@ function getJoinStrokeTree(spot, season) {
 }
 
 // One tree of a scene at a spot: an autumn birch, a snowy pine, a cherry tree in bloom or a leafy tree
-// of the bay. The beach has no trees here, only beach grass by a rock.
+// of the bay. The harbour has a stack of crates there, and the beach beach grass by a rock.
 function drawJoinTree(spot, season, colors, joinName, time) {
   if (season === "autumn") {
     const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];
@@ -154,6 +155,8 @@ function drawJoinTree(spot, season, colors, joinName, time) {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
   } else if (season === "bay") {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.leafyTree));
+  } else if (season === "harbour") {
+    drawCrateStack(colors, spot.x - 6, Math.min(spot.baseY, HEIGHT - 2));
   } else if (season === "winter") {
     const pine = { x: spot.x, baseY: spot.baseY, height: spot.height };
     // pseudoRandom picks the pine's green, the same in every frame.

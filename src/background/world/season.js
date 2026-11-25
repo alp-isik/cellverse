@@ -23,6 +23,14 @@ import {
 } from "../seasons/summer.js";
 import { BAY_COLORS, BAY_MODELS, drawBay, drawBayBase, drawBayFarLand, getLawnTopY } from "../seasons/bay.js";
 import {
+  HARBOUR_COLORS,
+  HARBOUR_MODELS,
+  drawHarbour,
+  drawHarbourBase,
+  drawHarbourFarLand,
+  getQuayTopY,
+} from "../seasons/harbour.js";
+import {
   AUTUMN_COLORS,
   AUTUMN_MODELS,
   drawAutumn,
@@ -78,13 +86,19 @@ export const SCENES = {
     getGroundTopY: (x) => getLawnTopY(x), drawFarLand: drawBayFarLand, hasReflection: true,
     models: BAY_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
+  // The harbour, a third summer scene: a stone quay with moored boats (see harbour.js).
+  harbour: {
+    season: "summer", title: "Harbour", colors: HARBOUR_COLORS, draw: drawHarbour, drawBase: drawHarbourBase,
+    isBaseMoving: false, getGroundTopY: () => getQuayTopY(), drawFarLand: drawHarbourFarLand, hasReflection: true,
+    models: HARBOUR_MODELS, groundColorNames: ["coping", "paving", "walkPath", "walkPathEdge", "walkPathMark"],
+  },
 };
 
 // The more scenes of a season at a place that has only that season, after the season's own scene.
 // Then the world has more than one scene, and the tour moves and shows the place, like the skyline of
 // Singapore in the bay. A place with winter all year has no city, so it keeps its one scene.
 const MORE_SCENES_OF_SEASON = {
-  summer: ["bay"],
+  summer: ["bay", "harbour"],
 };
 
 // South of the equator, the seasons are the other way around.
