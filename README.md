@@ -17,7 +17,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
 - The real weather at your location, from the free Open-Meteo API: clouds and a grey sky, rain with rings on the water, snow in any season that settles on the ground in a long snowfall, fog, lightning in a storm, and wind that makes the pines, the palm and the leafy trees sway harder. Clouds dim the sun and the moon and throw shadows on the ground, birds stay away in bad weather (in spring and autumn, big flocks are geese, and some small groups are gulls), and the boat stays at its dock in a storm. A weather icon, the temperature, the weather in words and the wind show under the clock
-- A city search, like in my old weather app: click the place name above the clock and type a city. While you type, a list shows the matching cities with their region and country, like "Paris, Texas, United States". The clock shows its local time, season, sun and weather, and "My place" goes back. A big city (over 100 000 people) gets a skyline along the far shore, at the start, at your own place and after a search, with windows that glow at night. Paris, Sydney, Oslo, Istanbul, London, New York, Tokyo and Rome also get their landmark
+- A city search, like in my old weather app: click the place name above the clock and type a city. While you type, a list shows the matching cities with their region and country, like "Paris, Texas, United States". Click one, or pick it with the Up and Down keys and Enter. The clock shows its local time, season, sun and weather, and "My place" goes back. A big city (over 100 000 people) gets a skyline along the far shore, at the start, at your own place and after a search, with windows that glow at night. Paris, Sydney, Oslo, Istanbul, London, New York, Tokyo and Rome also get their landmark, drawn in pixel art in its own colors. Sydney also gets a ferry that sails past the Opera House
 - Little people walk on a path across the front of each season: a family, a couple with a dog, an older man and a child. They wear coats in winter, carry umbrellas in the rain, and their breath shows when it is cold. Puddles form on the paths in the rain, and low lights along the park paths glow at night. Fewer walk at night, and in a storm everyone, people and animals, stays home
 - Every part has a size that fits the others, on one scale: a person fits the bench, a duck fits the lake
 - An edit mode: drag, copy and remove the parts of the scene, like the sprites of a 2D game
@@ -121,7 +121,8 @@ src/
                       who walk (people.js). winter/ also holds the cottage and its path
     world/            layout.js (where the seasons and joins stand), season.js (the table of
                       the 4 seasons), joins.js (the strips between two seasons), camera.js
-                      (the slide and the tour) and boat.js (the sailboat)
+                      (the slide and the tour), boat.js (the sailboat) and ferry.js (the
+                      Sydney ferry)
     weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
                       cloud shadows, and the weather icons
     main.js           draws the scene 12 times per second, 60 while the camera moves

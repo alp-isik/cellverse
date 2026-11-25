@@ -272,12 +272,14 @@ export function getPineTiers(pine) {
 // The trunk with bark lines, a dark core behind the branches, so no sky shows through
 // the middle of the tree, and a thin spire on top.
 function drawPineTrunk(pine, colors) {
-  const trunkTopY = pine.baseY - getPineTrunkHeight(pine);
   const topY = pine.baseY - pine.height;
-  const coreHeight = getPineCrownBottomY(pine) - topY;
+  const crownBottomY = getPineCrownBottomY(pine);
+  const coreHeight = crownBottomY - topY;
   const coreHalfWidth = getPineMaxBranchLength(pine) * PINE_CORE_SHARE;
 
-  drawPineTrunkWood(pine, trunkTopY - 2, colors);
+  // The wood goes up into the crown, under the lowest branches. A lower top leaves a gap under
+  // the lowest tier, where the ground snow shows and looks like snow on the trunk.
+  drawPineTrunkWood(pine, crownBottomY, colors);
 
   ctx.fillStyle = colors.leavesShadow;
   for (let row = 0; row < coreHeight; row += FINE_PIXEL) {
