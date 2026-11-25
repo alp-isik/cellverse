@@ -21,18 +21,18 @@ describe("getPlaceSceneRing", () => {
     expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "spring"]);
   });
 
-  it("gives a place with summer all year the beach and the bay, both summer", () => {
+  it("gives a place with summer all year the beach, the bay and the harbour, all summer", () => {
     setTestValue("climate", "tropical");
     const ring = getPlaceSceneRing("summer");
-    expect(ring).toEqual(["summer", "bay"]);
-    expect(ring.map((sceneName) => SCENES[sceneName].season)).toEqual(["summer", "summer"]);
+    expect(ring).toEqual(["summer", "bay", "harbour"]);
+    expect(ring.map((sceneName) => SCENES[sceneName].season)).toEqual(["summer", "summer", "summer"]);
   });
 });
 
 describe("getScenesOfSeason", () => {
-  it("gives the 2 summer scenes in the tropics, and one scene elsewhere", () => {
+  it("gives the 3 summer scenes in the tropics, and one scene elsewhere", () => {
     setTestValue("climate", "tropical");
-    expect(getScenesOfSeason("summer")).toEqual(["summer", "bay"]);
+    expect(getScenesOfSeason("summer")).toEqual(["summer", "bay", "harbour"]);
     setTestValue("climate", "mild");
     expect(getScenesOfSeason("summer")).toEqual(["summer"]);
   });
@@ -46,7 +46,7 @@ describe("the guess while the climate is not known", () => {
     place.latitude = 1.35;
     place.longitude = 103.82;
     expect(getSeason(new Date("2026-01-15T12:00:00Z"))).toBe("summer");
-    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay"]);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour"]);
     // Oslo in January, also with a new place.
     place.latitude = 59.95;
     place.longitude = 10.71;
