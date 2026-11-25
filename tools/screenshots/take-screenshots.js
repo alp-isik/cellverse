@@ -50,6 +50,19 @@ function getCases() {
   cases.push({ name: "climate-mild-join-autumn-spring-night", values: { climate: "mild", tour: "paused", cam: 1.5, hour: 23 } });
   // The panel of a mild place has no Winter button, and Summer moves the date to its middle month.
   cases.push({ name: "climate-mild-panel", values: { climate: "mild", hour: 12, panel: "on", keys: "2" } });
+  // A place with a mild winter, like Istanbul, has all 4 seasons, and the mild winter park in place of
+  // the frozen lake (see mild-winter.js). Winter is at 2, between the joins at 1.5 and 2.5.
+  cases.push({ name: "climate-wet-winter-day", values: { climate: "wet", season: "winter", hour: 12 } });
+  // Frost on the grass: full at night, half melted in the morning, gone at noon (see frost.js).
+  cases.push({ name: "climate-wet-winter-morning", values: { climate: "wet", season: "winter", hour: 9.5 } });
+  cases.push({ name: "climate-wet-winter-dusk", values: { climate: "wet", season: "winter", hour: 16 } });
+  cases.push({ name: "climate-wet-winter-night", values: { climate: "wet", season: "winter", hour: 23 } });
+  cases.push({ name: "climate-wet-winter-rain", values: { climate: "wet", season: "winter", hour: 12, weather: "rain" } });
+  cases.push({ name: "climate-wet-winter-snow", values: { climate: "wet", season: "winter", hour: 12, weather: "snow" } });
+  cases.push({ name: "climate-wet-winter-storm", values: { climate: "wet", season: "winter", hour: 12, weather: "storm" } });
+  cases.push({ name: "climate-wet-winter-skyline", values: { climate: "wet", season: "winter", hour: 12, skyline: "" } });
+  cases.push({ name: "climate-wet-join-autumn-winter", values: { climate: "wet", tour: "paused", cam: 1.5, hour: 12 } });
+  cases.push({ name: "climate-wet-join-winter-spring", values: { climate: "wet", tour: "paused", cam: 2.5, hour: 12 } });
   // A place with summer all year has 4 summer scenes: the beach (0), the bay (1), the harbour (2) and the rainforest (3).
   cases.push({ name: "climate-tropical-join-beach-bay", values: { climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
   cases.push({ name: "climate-tropical-bay-day", values: { climate: "tropical", tour: "paused", cam: 1, hour: 12 } });

@@ -19,11 +19,16 @@ const MOONLIT_COLOR_NAMES = ["mountainSnow", "farMountainSnow", "mountainSnowSha
 const MOONLIT_TINT_SHARE = 0.7;
 
 // Returns a copy of a color set, with every color mixed toward the tint color.
-// This makes the ground dark at night and warm at dusk.
+// This makes the ground dark at night and warm at dusk. A number in the set, like frostShare (see
+// frost.js), stays as it is.
 export function tintColors(colors, tintColor, amount) {
   const tinted = {};
   for (const name of Object.keys(colors)) {
     const value = colors[name];
+    if (typeof value === "number") {
+      tinted[name] = value;
+      continue;
+    }
     let colorAmount = amount;
     if (MOONLIT_COLOR_NAMES.includes(name)) {
       colorAmount = amount * MOONLIT_TINT_SHARE;
