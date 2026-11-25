@@ -29,6 +29,20 @@ const PEOPLE = [
   { isKid: true, hair: "#1e1612", skin: "#c98f63", shirt: "#e8843a", coat: "#c8423a", trousers: "#2f3a4a", umbrella: "#3f7fc4", group: 2, gap: 0 },
   { isKid: false, hair: "#8a8a8a", skin: "#f1c7a0", shirt: "#8a6a4e", coat: "#4a3a2a", trousers: "#3a3a42", umbrella: "#2a2a30", group: 3, gap: 0 },
 ];
+// The way each person walks, in the order of PEOPLE, so they do not look copied: stride is the step
+// length next to a normal step (a longer step is a slower pace at the same speed), armSwing how far
+// the arms swing next to a normal swing, hops makes a kid go up 1 fine pixel in each step,
+// handsInPockets keeps the arms still with the hands out of sight, and hasBag puts a bag in the near hand.
+const WALKS = [
+  { stride: 1.1, armSwing: 0.6, hops: false, handsInPockets: false, hasBag: false },
+  { stride: 0.9, armSwing: 1.2, hops: false, handsInPockets: false, hasBag: false },
+  { stride: 1, armSwing: 1, hops: false, handsInPockets: false, hasBag: true },
+  { stride: 1, armSwing: 1.4, hops: true, handsInPockets: false, hasBag: false },
+  { stride: 0.85, armSwing: 1, hops: true, handsInPockets: false, hasBag: false },
+  { stride: 1.15, armSwing: 1.2, hops: false, handsInPockets: false, hasBag: false },
+  { stride: 0.8, armSwing: 0, hops: false, handsInPockets: true, hasBag: false },
+];
+
 // The couple of group 0 walks a dog on a leash, a bit ahead of them. They are the ones who also walk
 // in the evening and in the rain, like dog owners do. gap is in meters, and less than 0 is ahead.
 const DOG = { group: 0, gap: -1.4, fur: "#2e2622", dark: "#151110", leash: "#c8423a" };
@@ -56,6 +70,8 @@ const KID_STEP_METERS = 0.5;
 const LEG_SWING = 0.4;
 const ARM_SWING = 0.5;
 const SHOE_COLOR = "#2a2422";
+// A paper shopping bag.
+const BAG_COLOR = "#c8a26a";
 // Below this temperature in degrees C, the breath shows as a small white cloud.
 const BREATH_TEMPERATURE = 3;
 // Each person breathes out once in this many seconds, and the cloud shows for the first part of it.
@@ -137,6 +153,7 @@ export function drawPeople(season, time, sky, shiftX = 0) {
       shoes: SHOE_COLOR,
       umbrella: person.umbrella,
       umbrellaShade: mixColors(person.umbrella, "#000000", 0.3),
+      bag: BAG_COLOR,
     };
     const colors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
     // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
@@ -145,13 +162,13 @@ export function drawPeople(season, time, sky, shiftX = 0) {
       breathShare = ((time + i * 0.9) % BREATH_SECONDS) / BREATH_SECONDS;
     }
     const look = { isWinter: season === "winter", hasUmbrella: hasUmbrellas, breathShare };
-    drawPerson(person, colors, look, x, walkedMeters, group.direction);
+    drawPerson(person, WALKS[i], colors, look, x, walkedMeters, group.direction);
   });
 }
 
 // Draws one person, with the feet at footX on WALK_Y. direction is 1 when it walks to the right.
 // Back parts first (the far arm and leg), then the body and head, then the near arm and leg.
-function drawPerson(person, colors, look, footX, walkedMeters, direction) {
+function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) {
   const stepsPerMeter = getStepsPerMeter(WALK_Y);
   let height = ADULT_METERS * stepsPerMeter;
   let stepMeters = ADULT_STEP_METERS;
@@ -162,6 +179,7 @@ function drawPerson(person, colors, look, footX, walkedMeters, direction) {
     stepMeters = KID_STEP_METERS;
     headShare = 0.19;
   }
+  stepMeters *= walk.stride;
   const headSize = toFinePixel(height * headShare);
   const bodyLength = toFinePixel(height * 0.32);
   const bodyWidth = toFinePixel(height * 0.17);
@@ -170,13 +188,21 @@ function drawPerson(person, colors, look, footX, walkedMeters, direction) {
 
   // The legs swing once for each step. The hips go up and down a little, so the feet stay on the ground.
   const legAngle = Math.sin((walkedMeters / stepMeters) * Math.PI) * LEG_SWING;
-  const armAngle = -legAngle * (ARM_SWING / LEG_SWING);
+  const armAngle = -legAngle * (ARM_SWING / LEG_SWING) * walk.armSwing;
   const hipX = toFinePixel(footX);
   const hipY = toFinePixel(WALK_Y - legLength * Math.cos(legAngle));
   const bodyTopY = hipY - bodyLength;
   const shoulderY = bodyTopY + FINE_PIXEL;
 
-  drawArm(colors, hipX, shoulderY, armLength, -armAngle * direction);
+  // A kid that hops is 1 fine pixel up, feet and all, while its legs pass each other.
+  ctx.save();
+  if (walk.hops && Math.abs(legAngle) < LEG_SWING * 0.5) {
+    ctx.translate(0, -FINE_PIXEL);
+  }
+
+  // The bag is in the near hand, or in the back hand when the near hand holds an umbrella.
+  const backHandHasBag = walk.hasBag && look.hasUmbrella;
+  drawArmForWalk(colors, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag);
   drawLeg(hipX, hipY, legLength, -legAngle * direction, direction, colors.backLeg, colors.shoes);
   drawLeg(hipX, hipY, legLength, legAngle * direction, direction, colors.trousers, colors.shoes);
 
@@ -197,8 +223,9 @@ function drawPerson(person, colors, look, footX, walkedMeters, direction) {
   if (look.hasUmbrella) {
     drawUmbrella(colors, hipX + direction * FINE_PIXEL * 2, bodyTopY - headSize, stepsPerMeter);
   } else {
-    drawArm(colors, hipX, shoulderY, armLength, armAngle * direction);
+    drawArmForWalk(colors, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag);
   }
+  ctx.restore();
 }
 
 // A straight arm or leg from (fromX, fromY), at an angle from straight down. A positive angle points
@@ -211,11 +238,35 @@ function drawLimb(fromX, fromY, length, angle, thickness, color) {
   return { x: toFinePixel(toX), y: toFinePixel(toY) };
 }
 
-// An arm in the sleeve's color, with a hand of skin at its end.
+// An arm in the sleeve's color, with a hand of skin at its end. Returns where the hand is.
 function drawArm(colors, shoulderX, shoulderY, length, angle) {
   const hand = drawLimb(shoulderX, shoulderY, length - FINE_PIXEL, angle, FINE_PIXEL, colors.sleeve);
   ctx.fillStyle = colors.skin;
   ctx.fillRect(hand.x, hand.y + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
+  return hand;
+}
+
+// An arm for the way a person walks. With the hands in the pockets, the arm hangs still and ends
+// at the hip, with no hand to see. hasBag puts a bag in this hand.
+function drawArmForWalk(colors, walk, shoulderX, shoulderY, length, angle, hasBag) {
+  if (walk.handsInPockets) {
+    drawLimb(shoulderX, shoulderY, length * 0.7, 0, FINE_PIXEL, colors.sleeve);
+    return;
+  }
+  const hand = drawArm(colors, shoulderX, shoulderY, length, angle);
+  if (hasBag) {
+    drawBag(colors, hand);
+  }
+}
+
+// A shopping bag that hangs from the hand: about 0.35 m wide and 0.3 m tall, in a darker shade of
+// the clothes.
+function drawBag(colors, hand) {
+  const stepsPerMeter = getStepsPerMeter(WALK_Y);
+  const width = toFinePixel(0.35 * stepsPerMeter);
+  const height = toFinePixel(0.3 * stepsPerMeter);
+  ctx.fillStyle = colors.bag;
+  ctx.fillRect(hand.x - toFinePixel(width / 2), hand.y + 2 * FINE_PIXEL, width, height);
 }
 
 // A leg: 1 step thick, with a shoe that points the way the person walks.
@@ -251,10 +302,11 @@ function drawHead(colors, look, centerX, bottomY, size, direction) {
 }
 
 // An umbrella over the head: a dome about 1 m wide, with a darker rim and a thin handle down to the hand.
+// The hair and the hat reach 1 fine pixel above the head, and the rim is 1 fine pixel above them.
 function drawUmbrella(colors, handleX, headTopY, stepsPerMeter) {
   const halfWidth = toFinePixel(0.5 * stepsPerMeter);
   const domeHeight = toFinePixel(0.22 * stepsPerMeter);
-  const rimY = headTopY - FINE_PIXEL * 2;
+  const rimY = headTopY - FINE_PIXEL * 3;
   ctx.fillStyle = colors.umbrella;
   for (let dy = 0; dy < domeHeight; dy += FINE_PIXEL) {
     const share = 1 - dy / domeHeight;

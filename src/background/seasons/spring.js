@@ -26,7 +26,13 @@ import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawSkyline } from "../drawing/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
-import { drawButterflies, drawJumpingFish } from "./animals.js";
+import {
+  LATE_SPRING_FIREFLY_COUNT,
+  drawButterflies,
+  drawFireflies,
+  drawJumpingFish,
+  isLateSpring,
+} from "./animals.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const SPRING_COLORS = {
@@ -76,21 +82,22 @@ export const SPRING_COLORS = {
 const MEADOW_TOP_Y = 140;
 
 // The parts of the spring scene, in the order they are drawn (see models.js).
-// The tufts are out in the meadow, away from the trees.
+// The tufts are out in the meadow, away from the trees. The small trees and the tufts stand behind
+// the walk path (see walk-path.js), so they do not stand on it or cover the people.
 export const SPRING_MODELS = [
   ...makeShoreForestModels(getSpringForestColors, 4),
-  makeCherryTreeModel("cherry tree 1", 24, 182, 90),
+  makeCherryTreeModel("cherry tree 1", 24, 172, 79),
   makeCherryTreeModel("cherry tree 2", 66, 166, 54),
   makeCherryTreeModel("cherry tree 3", 258, 168, 58),
-  makeCherryTreeModel("cherry tree 4", 298, 182, 94),
+  makeCherryTreeModel("cherry tree 4", 298, 172, 83),
   makeSpringTuftModel("tuft 1", 120, 152),
-  makeSpringTuftModel("tuft 2", 150, 176),
+  makeSpringTuftModel("tuft 2", 150, 170),
   makeSpringTuftModel("tuft 3", 196, 166),
   makeSpringTuftModel("tuft 4", 222, 152),
   // Added on 2026-11-21. A seeded random plans their leaves, so the other random parts of the
   // scene (like the flowers) stay the same.
-  withSeededRandom(21, () => makeCherryTreeModel("small cherry tree 1", 104, 176, 34)),
-  withSeededRandom(22, () => makeCherryTreeModel("small cherry tree 2", 238, 180, 32)),
+  withSeededRandom(21, () => makeCherryTreeModel("small cherry tree 1", 104, 172, 34)),
+  withSeededRandom(22, () => makeCherryTreeModel("small cherry tree 2", 238, 172, 32)),
 ];
 
 
@@ -198,6 +205,10 @@ export function drawSpring(colors, time, sky) {
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 
   drawButterflies(colors.butterflies, time, sky);
+  // A few fireflies on the nights at the end of spring.
+  if (isLateSpring()) {
+    drawFireflies(time, sky.colors.starBrightness, LATE_SPRING_FIREFLY_COUNT);
+  }
   drawFallingThings(fallingPetals, time, {
     colors: colors.petals,
     size: FINE_PIXEL,

@@ -30,6 +30,9 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 24  | 2026-11-24 | [Pixel Window, and a live tab icon](#24-pixel-window-and-a-live-tab-icon) |
 | 25  | 2026-11-24 | [Clean-up after the rename](#25-clean-up-after-the-rename) |
 | 26  | 2026-11-24 | [Sizes, people and animals](#26-sizes-people-and-animals) |
+| 27  | 2026-11-25 | [Small fixes, a beach towel and more birds](#27-small-fixes-a-beach-towel-and-more-birds) |
+| 28  | 2026-11-25 | [A window icon, wider pines and the winter path](#28-a-window-icon-wider-pines-and-the-winter-path) |
+| 29  | 2026-11-25 | [Free paths, a real towel and a favicon page](#29-free-paths-a-real-towel-and-a-favicon-page) |
 
 ## 1. First clock
 
@@ -463,8 +466,66 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Learned: a frame of a season takes 2.3 to 3.9 ms, about 0.3 ms more than before, and 3.5 ms for winter at night, because the aurora has twice as many strips. A join takes 7.0 to 10.1 ms, up to 1.5 ms more: it draws the people of both seasons, and the join from summer to autumn draws its path in every frame, because its tide moves.
 - Learned: the colors of a season are the key of its cached land. A raw number in them, the sky's tint amount, changed a tiny bit in every frame, so winter drew its whole land again each time: 11.6 ms per frame. Rounded to 2 decimals, it is 3.5 ms again.
 
+## 27. Small fixes, a beach towel and more birds
+
+![The boat in the water, and the towel and the beach umbrella on the summer sand](images/27-beach.png)
+
+![The small spring trees behind the path, so the people walk free](images/27-path-free.png)
+
+![A V of geese in autumn, and gulls with black wing tips](images/27-birds.png)
+
+- Fixed: the boat floated 1 fine pixel above the sea. Now the lowest row of its hull lies on the water.
+- Fixed: the umbrella stuck to the head. Now there is 1 fine pixel between the hair or hat and the rim.
+- Fixed: the small trees in spring and autumn and a grass tuft stood on the walk path. Now they stand behind it, at y 172. Only the big trees at the edges stand in front of the path.
+- Changed: the fireflies are true to nature. The common glow-worm lives in all of Europe up to about central Finland, and glows on dry nights from May to September, mostly in July. So they show in summer, 4 of them on May nights in spring, none above 64 degrees latitude, and none in rain, snow or a storm.
+- Added: a beach towel and a beach umbrella on the summer sand, at real size. The towel lies at an angle, its far end to the north-west. The umbrella is open by day in good weather, and folded at night, in the rain and in a storm.
+- Added: other birds in the sky. A big V flock in spring and autumn is grey-brown geese. Some small groups are white gulls with black wing tips. The rest stay black.
+- Added: a test page with all weather icons, big, by day and by night (`?icons`), so the icons are easy to judge. It is in the screenshot tool too.
+- Changed: on a cloudy night, the weather icon shows a moon crescent behind the cloud, not a plain cloud. Snowflakes are small crosses, not dots.
+- Changed: the skyline buildings have more shape: some tall towers have a narrower top, some low buildings a roof in steps, and each building a lit left edge.
+- Changed: `CLAUDE.md` is less than half its old size. The notes on each part of the code moved to `docs/code-notes.md`.
+- Changed: each person walks in their own way: their own step length and arm swing. 2 kids hop a little, the older man walks with his hands in his pockets, and the father carries a shopping bag.
+- Added: tests for the firefly rules and the bird kinds, and a screenshot case for a May night.
+- Tried: a sunbed seen from the side. Seen from the hill, a towel at an angle looks more natural.
+- Learned: no source gave a temperature for when glow-worms glow, so there is no temperature rule.
+
+## 28. A window icon, wider pines and the winter path
+
+![The new icon: a pixel window, day on the left and night on the right](images/28-window-icon.png)
+
+![The pines now (top), wider (middle), and wider with 3 heights on the right (bottom, chosen)](images/28-pines-compare.png)
+
+![The cottage path ends on the trodden-snow walk path](images/28-winter-path.png)
+
+- Changed: the icon is a pixel window. A wooden frame with a cross looks out on the scene: the sun and day in the left panes, the moon and night in the right panes, land and sea below. The time is gone: at 16 pixels it could not be read. The tab icon still follows the season and day or night.
+- Changed: the pines are wider (branches 0.39 of the height, were 0.32), and the big pines on the right have 3 heights.
+- Fixed: the cottage path ran across the walk path to the bottom of the screen. Now it ends on the walk path, and the trodden snow is a bit darker, so the walk path shows.
+- Changed: the towel lies straight toward the sea. Tried at 20 and 45 degrees: the stripes get stair steps at this size.
+- Changed: the cloudy icons are 11 pixels wide, with a bigger sun, or a round moon at night, half behind the cloud. The icon sheet (`?icons`) shows the icons 6 times their size, so they fit the screen.
+- Fixed: the rule "no tree covers another" in `CLAUDE.md` is for the joins only, as it was.
+- Learned: a season button pans the camera through the seasons between, for a few seconds. With a searched city (Tokyo, Berlin) the test browser showed no errors and kept 60 frames per second.
+
+## 29. Free paths, a real towel and a favicon page
+
+![All trees stand behind the walk paths, in each season and in 2 joins](images/29-free-paths.png)
+
+![2 towels that point to the sea, one on each side of the umbrella](images/29-towel.png)
+
+![The pines before (left), and with closer tiers, no dark band and the new snow (right)](images/29-pines-tiers.png)
+
+![The favicon page: each season by day, by night and split, big and at its real sizes](images/29-favicon-sheet.png)
+
+- Changed: no tree stands on a walk path, like in a planned park. The big trees, the big pines at the edges and the 2 palms stand behind the path, at y 172, a bit smaller to fit the size scale. The people walk in front of them.
+- Changed: 2 towels point out to the sea, one on each side of the umbrella, with stripes across them (blue, white and yellow, and teal, white and coral) and a fringe at both ends. Their far end is a bit narrower, and they are a bit longer than strict perspective gives, so they look like towels, not boxes.
+- Tried: a towel at an angle (stair steps in the stripes), one lying along the beach (Alp did not like it), and a short one toward the sea (it looked like a box).
+- Changed: the branch tiers of the big winter pines are closer, so more branches cover the dark core. Before, it showed as a triangle between the tiers.
+- Fixed: the dark core of the pines went down to the trunk, wider than the lowest branches, so a dark band showed under them. Now it ends at the lowest branches.
+- Changed: the snow on the big pines lies in one cap on the outer end of each branch, where the tier above does not cover it. Before, short lumps sat in the middle of the branches, so only loose white specks showed between the tiers.
+- Fixed: after a city search the scene froze, while the clock and the panel went on. One drawing stopped on an error, and the frame loop asked for the next frame only after a drawing, so no frame came again. Now it asks for the next frame first. The error itself came from the dev server and the page getting out of step while files changed. A restart of `npm start` fixed it, and it did not show again in the test browser.
+- Added: a test page with the favicon of each season, big, by day, by night and split, with its real sizes of 32 and 16 pixels under it (`?favicon`). The 2 test pages are in one file, `ui/test-sheets.js`. It is in the screenshot tool too.
+
 ## Next
 
-- Look at the new sizes, people and landmarks, and commit the work.
-- Winter trees: a bit more work, and maybe wider pines.
+- Commit the work of entries 26 to 28.
+- Winter trees: check the closer tiers, maybe more snow on them.
 - Put the clock online on GitHub Pages.

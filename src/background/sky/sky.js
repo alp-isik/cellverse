@@ -1,9 +1,9 @@
 // The sky for every season: colors for each time of day, sun, moon, stars, clouds and birds.
 
 import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
-import { mixColorSets } from "../drawing/colors.js";
+import { mixColorSets, tintColors } from "../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
-import { drawBands, drawCircle, drawPixelPicture } from "../drawing/shapes.js";
+import { drawBands, drawCircle, drawColorPicture } from "../drawing/shapes.js";
 import { GOLDEN_HOURS, TWILIGHT_HOURS, getTimeOfDay } from "./sun.js";
 import { getWindStrength } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
@@ -73,8 +73,18 @@ const STAR_COLOR = "#fff4d6";
 
 // The bird has two pictures. Switching between them makes the wings flap.
 // "#" is a pixel, "." is empty.
-const BIRD_WINGS_UP = ["#.....#", ".##.##.", "...#..."];
-const BIRD_WINGS_DOWN = ["...#...", ".##.##.", "#.....#"];
+// k is a wing tip, w a wing and b the body. One letter is one grid step.
+const BIRD_WINGS_UP = ["k.....k", ".ww.ww.", "...b..."];
+const BIRD_WINGS_DOWN = ["...b...", ".ww.ww.", "k.....k"];
+
+// The kinds of birds, with their colors by day. The sky's tint darkens them at dusk and night.
+// A black bird uses the sky's own bird color (see drawBirds).
+const BIRD_KIND_COLORS = {
+  gull: { tip: "#2a2a30", wing: "#f4f4f0", body: "#f4f4f0" },
+  goose: { tip: "#3e342c", wing: "#6e6258", body: "#9a8e80" },
+};
+// The share of small groups (1 to 3 birds) that are gulls.
+const GULL_SHARE = 0.4;
 
 // A cloud is round puffs on a flat bottom. dx is how far the puff is from the cloud's left side,
 // dy is how far the bottom of the puff is above the cloud's bottom, and r is its radius.
@@ -245,8 +255,30 @@ function getBirdCount(trip) {
   return 5 + Math.floor(pseudoRandom(trip, 13) * 5);
 }
 
-// The birds stay away in rain, snow and storms.
-export function drawBirds(skyColors, time) {
+// The kind of birds on a trip, true to nature: a big flock in a V in spring or autumn is geese on their
+// way north or south. Some small groups are gulls, which live by the sea and the lakes all year.
+// The rest are black birds, like crows.
+export function getBirdKind(trip, birdCount, season) {
+  if (birdCount >= 5 && (season === "spring" || season === "autumn")) {
+    return "goose";
+  }
+  if (birdCount <= 3 && pseudoRandom(trip, 15) < GULL_SHARE) {
+    return "gull";
+  }
+  return "black";
+}
+
+// The palette for a kind of bird, for drawColorPicture.
+function getBirdPalette(kind, skyColors) {
+  if (kind === "black") {
+    return { k: skyColors.bird, w: skyColors.bird, b: skyColors.bird };
+  }
+  const colors = tintColors(BIRD_KIND_COLORS[kind], skyColors.tint, skyColors.tintAmount);
+  return { k: colors.tip, w: colors.wing, b: colors.body };
+}
+
+// The birds stay away in rain, snow and storms. season picks the kinds of birds.
+export function drawBirds(skyColors, time, season) {
   const look = getWeatherLook();
   if (look.rain > 0 || look.snow > 0 || look.thunder) {
     return;
@@ -258,8 +290,9 @@ export function drawBirds(skyColors, time) {
   const leaderX = Math.floor(distance % tripLength) - 20;
   const tripY = BIRD_FLIGHT.highestY + pseudoRandom(trip, 14) * (BIRD_FLIGHT.lowestY - BIRD_FLIGHT.highestY);
 
-  ctx.fillStyle = skyColors.bird;
-  for (let i = 0; i < getBirdCount(trip); i++) {
+  const birdCount = getBirdCount(trip);
+  const palette = getBirdPalette(getBirdKind(trip, birdCount, season), skyColors);
+  for (let i = 0; i < birdCount; i++) {
     // The birds fly in a loose V: each pair is one place further back, one bird above
     // the first bird's line and one below it.
     const placeInFlock = Math.ceil(i / 2);
@@ -272,9 +305,9 @@ export function drawBirds(skyColors, time) {
     const y = Math.round(tripY + side * placeInFlock * 3 + Math.sin(time * 2 + i) * 2);
     const isWingsUp = Math.floor(time * 4 + pseudoRandom(i, trip) * 2) % 2 === 0;
     if (isWingsUp) {
-      drawPixelPicture(BIRD_WINGS_UP, x, y);
+      drawColorPicture(BIRD_WINGS_UP, palette, x, y, 1);
     } else {
-      drawPixelPicture(BIRD_WINGS_DOWN, x, y);
+      drawColorPicture(BIRD_WINGS_DOWN, palette, x, y, 1);
     }
   }
 }

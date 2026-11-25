@@ -6,8 +6,8 @@
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
 import { pseudoRandom } from "./math.js";
 
-const PATH_TOP_Y = 175;
-const PATH_BOTTOM_Y = 179.5;
+export const WALK_PATH_TOP_Y = 175;
+const WALK_PATH_BOTTOM_Y = 179.5;
 // The boardwalk's planks run across the path, each this many grid steps wide.
 const PLANK_WIDTH = 1.5;
 // One mark (a pebble, a leaf or a footprint) on about this share of the fine columns.
@@ -21,8 +21,8 @@ export function drawWalkPath(colors, hasPlanks, fromX = 0, toX = WIDTH) {
   const look = { fill: colors.walkPath, edge: colors.walkPathEdge, mark: colors.walkPathMark, hasPlanks };
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const worldX = x + worldOffsetX;
-    const topY = PATH_TOP_Y + toFinePixel(Math.sin(worldX * 0.05) * 0.8);
-    const bottomY = PATH_BOTTOM_Y + toFinePixel(Math.sin(worldX * 0.037 + 1) * 0.8);
+    const topY = WALK_PATH_TOP_Y + toFinePixel(Math.sin(worldX * 0.05) * 0.8);
+    const bottomY = WALK_PATH_BOTTOM_Y + toFinePixel(Math.sin(worldX * 0.037 + 1) * 0.8);
     ctx.fillStyle = look.fill;
     ctx.fillRect(x, topY, FINE_PIXEL, bottomY - topY);
     ctx.fillStyle = look.edge;
@@ -79,7 +79,7 @@ export function drawPathLights(colors) {
   if (colors.pathLightPost === undefined) {
     return;
   }
-  const baseY = PATH_TOP_Y;
+  const baseY = WALK_PATH_TOP_Y;
   PATH_LIGHT_XS.forEach((x) => {
     ctx.fillStyle = colors.pathLightPost;
     ctx.fillRect(x, baseY - PATH_LIGHT_HEIGHT, 1, PATH_LIGHT_HEIGHT);

@@ -3,7 +3,7 @@
 
 import { getMoonLight, isMoonLitOnRight } from "../sky/moon.js";
 
-// One character per pixel, 9 wide and 7 tall, as tall as a capital letter of the text next to it
+// One character per pixel, up to 11 wide and 7 tall, as tall as a capital letter of the text next to it
 // (see pixel-font.js): Y is the sun's bright middle, y its edge and rays, m the lit moon,
 // d the dark part of the moon,
 // w a white cloud, g its grey underside, b rain, s snow, and z a lightning bolt.
@@ -20,7 +20,7 @@ const WEATHER_ICON_COLORS = {
 };
 
 // The icon canvas is this big, in pixels. Narrower icons stand at its left.
-const ICON_WIDTH = 9;
+const ICON_WIDTH = 11;
 const ICON_HEIGHT = 7;
 
 // A cloud with falling things under it: rain, snow or lightning.
@@ -41,14 +41,25 @@ const WEATHER_ICONS = {
     ".y.Y.y.",
     "...y...",
   ],
+  // A few clouds: the sun at the top right, half behind a cloud. It is 11 wide, so the sun shows.
   cloudy: [
-    "....y.y..",
-    ".....yYy.",
-    "..ww.YYYy",
-    ".wwwwwYy.",
-    "wwwwwwww.",
-    "wwwwwwww.",
-    ".gggggg..",
+    ".......yYy.",
+    "......yYYYy",
+    "...ww.yYYYy",
+    "..wwwwwwYy.",
+    ".wwwwwwwww.",
+    "wwwwwwwwwww",
+    ".ggggggggg.",
+  ],
+  // A few clouds at night: a round moon at the top right, half behind the cloud, like the sun by day.
+  cloudyNight: [
+    ".......mmm.",
+    "......mmmmm",
+    "...ww.mmmmm",
+    "..wwwwwwmm.",
+    ".wwwwwwwww.",
+    "wwwwwwwwwww",
+    ".ggggggggg.",
   ],
   overcast: [
     ".........",
@@ -67,9 +78,9 @@ const WEATHER_ICONS = {
   ],
   snow: [
     ...SMALL_CLOUD,
-    "s...s...s",
-    "..s...s..",
-    "s...s...s",
+    ".s....s..",
+    "sss..sss.",
+    ".s....s..",
   ],
   storm: [
     ...SMALL_CLOUD,
@@ -123,8 +134,11 @@ function makeMoonIcon(phase) {
   return rows;
 }
 
-// The icon for a kind of weather. At night, the sun gives way to the moon in its phase, and a few
-// clouds to a cloud.
+// The kinds of weather that have an icon. The test sheet (?icons, see test-sheets.js) shows them all.
+export const WEATHER_ICON_KINDS = ["clear", "cloudy", "overcast", "rain", "snow", "storm", "fog"];
+
+// The icon for a kind of weather. At night, the sun gives way to the moon in its phase, and behind
+// a few clouds to a round moon.
 function getWeatherIcon(kind, isNight, moonPhase) {
   if (kind === "clear") {
     if (isNight) {
@@ -133,7 +147,7 @@ function getWeatherIcon(kind, isNight, moonPhase) {
     return WEATHER_ICONS.sun;
   }
   if (kind === "cloudy" && isNight) {
-    return WEATHER_ICONS.overcast;
+    return WEATHER_ICONS.cloudyNight;
   }
   return WEATHER_ICONS[kind];
 }
