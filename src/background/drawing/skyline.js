@@ -2,13 +2,18 @@
 // that light up at night, and street lights along the shore. A few famous cities also get their
 // landmark. It shows while the page shows a big city: the start place, the visitor's own place or a
 // searched city (see showSkylineForCity).
+// Every place looks like itself: the buildings come from the style of the place (see
+// places/building-styles.js), drawn in fine pixels like the landmarks (places/building-pictures.js).
 // The buildings stand at places in the world (worldOffsetX), so the skyline goes on through the joins
-// like the mountains. pseudoRandom gives each building its own width, height and roof.
+// like the mountains. pseudoRandom gives each building its own kind, size and colors.
 
 import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, setSceneVariant, toFinePixel, worldOffsetX } from "./canvas.js";
 import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
 import { drawColorPicture } from "./shapes.js";
+import { getCityKey, pickPlaceStyle } from "../places/place-style.js";
+import { BUILDING_STYLES } from "../places/building-styles.js";
+import { BUILDING_KINDS } from "../places/building-pictures.js";
 
 // A place with at least this many people counts as a big city, with a skyline.
 const BIG_CITY_POPULATION = 100000;
@@ -16,10 +21,12 @@ const BIG_CITY_POPULATION = 100000;
 let isSkylineShown = false;
 // The landmark of the city, a key of LANDMARKS, or null.
 let shownLandmark = null;
+// The building style of the city (see building-styles.js).
+let buildingStyle = BUILDING_STYLES.general;
 
-// True when the skyline shows this city's landmark (a key of LANDMARKS, like "Sydney").
-export function isLandmarkShown(cityName) {
-  if (shownLandmark === cityName) {
+// True when the skyline shows this city's landmark: a key of LANDMARKS, like "AU/Sydney".
+export function isLandmarkShown(cityKey) {
+  if (shownLandmark === cityKey) {
     return true;
   }
   return false;
@@ -38,38 +45,33 @@ export function isBigCity(city) {
 }
 
 // The one rule for every place: the start place, the visitor's own place and a searched city.
-// A big city gets the skyline, and its landmark if it has one.
+// A big city gets the skyline in the building style of the place, and its landmark if it has one.
+// The cached land must be drawn again, so the cache gets a new variant.
 export function showSkylineForCity(city) {
-  if (isBigCity(city)) {
-    setSkylineShown(true, city.name);
-  } else {
-    setSkylineShown(false);
-  }
-}
-
-// Turns the skyline on or off. cityName picks a landmark, if the city has one. The cached land must be
-// drawn again, so the cache gets a new variant.
-export function setSkylineShown(isShown, cityName = "") {
-  isSkylineShown = isShown;
+  isSkylineShown = isBigCity(city);
   shownLandmark = null;
-  if (isShown && Object.hasOwn(LANDMARKS, cityName)) {
-    shownLandmark = cityName;
-  }
-  if (isShown) {
-    setSceneVariant("city " + shownLandmark);
-  } else {
+  buildingStyle = BUILDING_STYLES.general;
+  if (!isSkylineShown) {
     setSceneVariant("");
+    return;
   }
+  const cityKey = getCityKey(city);
+  if (Object.hasOwn(LANDMARKS, cityKey)) {
+    shownLandmark = cityKey;
+  }
+  buildingStyle = pickPlaceStyle(BUILDING_STYLES, city);
+  setSceneVariant("city " + cityKey);
 }
 
-// The landmarks, drawn in our own style, one character per fine pixel (half a grid step), so they get
-// more detail than the buildings. Each landmark has its own colors, and "." is empty. The light comes
-// from the left, like in the rest of the scene. They stand right of the lake, on the far shore, and
-// rise well above the other buildings, so each one is easy to know.
+// The landmarks, drawn in our own style, one character per fine pixel (half a grid step). Each landmark
+// has its own colors, and "." is empty. The light comes from the left, like in the rest of the scene.
+// They stand right of the lake, on the far shore, and rise well above the other buildings, so each one
+// is easy to know. The key is the city's country code and name (see getCityKey), so London in Canada
+// does not get Big Ben.
 const LANDMARKS = {
   // The Eiffel Tower: a bronze lattice, lit on the left, with 2 platforms and an arch between the
   // legs. e the dark iron, f the lit side, g the shaded side.
-  Paris: {
+  "FR/Paris": {
     colors: {
       e: "#4a3628",
       f: "#a87e5a",
@@ -129,7 +131,7 @@ const LANDMARKS = {
   // The Opera House: cream shells with a dark open face under each tip, on a sandstone podium with
   // broad steps on the left. w the shells, g their shade, p the rim of the open face, k the open
   // face and the windows, c the podium, l its lit terrace, h its steps and shade.
-  Sydney: {
+  "AU/Sydney": {
     colors: {
       w: "#f8f2e0",
       g: "#c6c2b4",
@@ -173,7 +175,7 @@ const LANDMARKS = {
   // The Opera House: a white marble roof that slopes down into the water, a glass front and the
   // tall stage tower. w the marble, p its shade, b the glass, q a reflection in the glass, v the
   // metal stage tower, g the frames and panel lines.
-  Oslo: {
+  "NO/Oslo": {
     colors: {
       w: "#f6f6f0",
       p: "#c4c8ce",
@@ -206,7 +208,7 @@ const LANDMARKS = {
   // The Blue Mosque: a big dome over half domes and corner domes, and 4 minarets. c the stone, l
   // its lit side, h its shade, k the windows, u the lit side of the domes, m the domes, n their
   // shade and the minaret caps, a the gold tips.
-  Istanbul: {
+  "TR/Istanbul": {
     colors: {
       c: "#ddd4c2",
       l: "#eee8da",
@@ -251,7 +253,7 @@ const LANDMARKS = {
   // Big Ben with its clock, and the Houses of Parliament with Victoria Tower on the right. c the
   // stone, l its lit side, h its shade, k the windows and the clock hands, w the clock face, r the
   // slate roofs, a the gold tips.
-  London: {
+  "GB/London": {
     colors: {
       c: "#d2bc8e",
       l: "#ead8ae",
@@ -314,7 +316,7 @@ const LANDMARKS = {
   },
   // The Empire State Building: a stone tower with setbacks and long rows of windows. c the stone, l
   // its lit side, h its shade, b the windows on the lit side, k the windows on the shaded side.
-  "New York": {
+  "US/New York": {
     colors: {
       c: "#d0cabb",
       l: "#ece7d8",
@@ -383,7 +385,7 @@ const LANDMARKS = {
   },
   // Tokyo Tower: a red and white lattice tower with 2 white decks. r the red, s the shaded red, w
   // the white, v the shaded white, k the deck windows.
-  Tokyo: {
+  "JP/Tokyo": {
     colors: {
       r: "#e85234",
       s: "#b0301e",
@@ -444,7 +446,7 @@ const LANDMARKS = {
   },
   // The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on
   // the right. c the stone, l its lit ledges, h its shade, k the arches, d the inner ring in shade.
-  Rome: {
+  "IT/Rome": {
     colors: {
       c: "#e6d0a4",
       l: "#f6e6c4",
@@ -502,93 +504,191 @@ function isOnLandmarkSpot(left, right) {
   return false;
 }
 
-// Each building has a place this wide in the world, and stands at a random x in it.
-const BUILDING_SPACING = 7;
-const LOWEST_BUILDING = 5;
-const TALLEST_EXTRA = 17;
-// Some places have no building, so the far forest shows between groups of buildings.
-const EMPTY_PLACE_SHARE = 0.15;
-// The buildings are mixed toward this dark grey, so they stand out from the far mountains.
-const BUILDING_GREY = "#3a4256";
+// The colors of a building that its style does not set (see building-styles.js).
+const DEFAULT_COLORS = {
+  roof: "#4a4f56",
+  trim: "#e8e4da",
+  glass: "#4f5d70",
+  rail: "#3a3a40",
+  shutter: "#4d6b45",
+  neon: "#ff5a5a",
+};
+const CHIMNEY_POT = "#b5603e";
+const METAL = "#5c636e";
 const WINDOW_GLOW = "#ffd98a";
+// The colors for the lit side and the side in the shade.
+const LIGHT = "#fff6e0";
+const SHADE = "#141824";
+// How much of their own colors the buildings keep by day. The rest is the far mountain color, so they
+// look far away. A bit less than the landmarks, so a landmark stands out. At night they keep less, so
+// they go dark and their windows glow.
+const BUILDING_COLOR_SHARE = 0.78;
+const NIGHT_COLOR_LOSS = 0.6;
+// How many windows glow at night.
+const LIT_WINDOW_SHARE = 0.45;
 
-// The roof of a building: "flat", "setback" (a tall tower with a narrower top part) or "sloped"
-// (a low building with a roof in steps).
-const TOWER_HEIGHT = 12;
+// The buildings of each style, by place in the world: made once, then kept, so the pictures are not
+// made again each time the cache draws.
+const madeBuildings = new Map();
 
-function getRoofKind(place, width, height) {
-  const chance = pseudoRandom(place, 77);
-  if (height >= TOWER_HEIGHT && chance < 0.5) {
-    return "setback";
+// A kind of building from a style's list. A kind with a bigger weight comes more often.
+function pickKind(kinds, chance) {
+  let totalWeight = 0;
+  for (const kind of kinds) {
+    totalWeight += kind.weight;
   }
-  if (height < TOWER_HEIGHT && width >= 5 && chance < 0.35) {
-    return "sloped";
+  let weightLeft = chance * totalWeight;
+  for (const kind of kinds) {
+    weightLeft -= kind.weight;
+    if (weightLeft < 0) {
+      return kind;
+    }
   }
-  return "flat";
+  return kinds[kinds.length - 1];
 }
 
-// The buildings of a place in the world: { left, right, height, hasAntenna, roofKind }, or null for
-// an empty place.
-function getBuilding(place) {
-  if (pseudoRandom(place, 71) < EMPTY_PLACE_SHARE) {
+// A color from a list for the building at place. It is not the same color as the building before it,
+// so 2 houses side by side do not look like one.
+function pickColor(colorList, place, seed) {
+  let index = Math.floor(pseudoRandom(place, seed) * colorList.length);
+  const indexBefore = Math.floor(pseudoRandom(place - 1, seed) * colorList.length);
+  if (index === indexBefore && colorList.length > 1) {
+    index = (index + 1) % colorList.length;
+  }
+  return colorList[index];
+}
+
+// The building at a place in the world, in a style: { left, right, picture, colors } in grid steps, or
+// null for an empty place.
+function makeBuilding(place, style) {
+  if (pseudoRandom(place, 71) < style.emptyShare) {
     return null;
   }
-  const width = 4 + Math.round(pseudoRandom(place, 72) * 4);
-  const left = place * BUILDING_SPACING + Math.round(pseudoRandom(place, 73) * 2);
-  // Most buildings are low, a few are towers.
-  const heightShare = pseudoRandom(place, 74) * pseudoRandom(place, 75);
-  const height = LOWEST_BUILDING + Math.round(heightShare * TALLEST_EXTRA);
-  const roofKind = getRoofKind(place, width, height);
-  return { left, right: left + width, height, hasAntenna: pseudoRandom(place, 76) < 0.2, roofKind };
+  const kind = pickKind(style.kinds, pseudoRandom(place, 78));
+  const random = (seed) => pseudoRandom(place, seed);
+  const isLit = (x, y) => pseudoRandom(place * 31 + x, y + 0.5) < LIT_WINDOW_SHARE;
+  const picture = BUILDING_KINDS[kind.kind](random, isLit, kind);
+  const width = picture[0].length * FINE_PIXEL;
+  let left = place * style.spacing;
+  if (!style.inRows) {
+    left += toFinePixel(pseudoRandom(place, 73) * Math.max(0, style.spacing - width + 2));
+  }
+  const colors = {
+    wall: pickColor(kind.walls, place, 110),
+    roof: pickColor(kind.roofs ?? [DEFAULT_COLORS.roof], place, 111),
+    trim: kind.trim ?? DEFAULT_COLORS.trim,
+    glass: kind.glass ?? DEFAULT_COLORS.glass,
+    rail: kind.rail ?? DEFAULT_COLORS.rail,
+    shutter: kind.shutter ?? DEFAULT_COLORS.shutter,
+    neon: pickColor(kind.neons ?? [DEFAULT_COLORS.neon], place, 112),
+  };
+  return { left, right: left + width, picture, colors };
+}
+
+function getBuilding(place, style) {
+  const key = style.name + " " + place;
+  if (!madeBuildings.has(key)) {
+    madeBuildings.set(key, makeBuilding(place, style));
+  }
+  return madeBuildings.get(key);
+}
+
+// The colors for the letters of a building picture (see building-pictures.js), mixed with the far
+// mountain color. The lit windows and the signs glow at night.
+function getBuildingPalette(buildingColors, farMountainColor, nightShare) {
+  const colorShare = BUILDING_COLOR_SHARE * (1 - NIGHT_COLOR_LOSS * nightShare);
+  const toFar = (color) => mixColors(farMountainColor, color, colorShare);
+  const wall = toFar(buildingColors.wall);
+  const roof = toFar(buildingColors.roof);
+  const glass = toFar(buildingColors.glass);
+  return {
+    W: wall,
+    L: mixColors(wall, LIGHT, 0.22),
+    S: mixColors(wall, SHADE, 0.22),
+    V: mixColors(wall, SHADE, 0.1),
+    T: toFar(buildingColors.trim),
+    R: roof,
+    Q: mixColors(roof, LIGHT, 0.2),
+    K: mixColors(roof, SHADE, 0.25),
+    w: glass,
+    l: mixColors(glass, WINDOW_GLOW, nightShare),
+    D: mixColors(wall, SHADE, 0.6),
+    B: toFar(buildingColors.rail),
+    G: toFar(buildingColors.shutter),
+    C: toFar(CHIMNEY_POT),
+    M: toFar(METAL),
+    N: mixColors(toFar(buildingColors.neon), buildingColors.neon, nightShare),
+  };
 }
 
 // Draws the buildings between fromX and toX, in the scene's own x. colors.nightShare (see camera.js)
 // is 0 by day and 1 at night, for the windows. getHeightShare lowers the buildings near the sea, like
-// the mountains (see joins.js).
+// the mountains (see joins.js): they sink, so their shape stays the same.
 export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
   if (!isSkylineShown) {
     return;
   }
-  const bodyColor = mixColors(colors.farMountain, BUILDING_GREY, 0.55);
-  const dayWindowColor = mixColors(bodyColor, "#c8d4e8", 0.3);
-  // The left side of each building catches more light, so it stands out from the one behind it.
-  const litSideColor = mixColors(bodyColor, "#c8d4e8", 0.12);
   const baseY = HORIZON_Y - 1;
-  const firstPlace = Math.floor((fromX + worldOffsetX) / BUILDING_SPACING) - 1;
-  const lastPlace = Math.ceil((toX + worldOffsetX) / BUILDING_SPACING);
+  const spacing = buildingStyle.spacing;
+  // A wide building, like a crane, starts a few places to the left of fromX.
+  const firstPlace = Math.floor((fromX + worldOffsetX) / spacing) - 3;
+  const lastPlace = Math.ceil((toX + worldOffsetX) / spacing);
+  // Buildings with the same colors share one palette.
+  const palettes = new Map();
   for (let place = firstPlace; place <= lastPlace; place++) {
-    const building = getBuilding(place);
+    const building = getBuilding(place, buildingStyle);
     if (building === null) {
       continue;
     }
-    // The building in the scene's own x, cut to the part between fromX and toX.
-    const left = Math.max(fromX, building.left - worldOffsetX);
-    const right = Math.min(toX, building.right - worldOffsetX);
-    if (right <= left || isOnLandmarkSpot(left, right)) {
+    const left = building.left - worldOffsetX;
+    const right = building.right - worldOffsetX;
+    const shownLeft = Math.max(fromX, left);
+    const shownRight = Math.min(toX, right);
+    if (shownRight <= shownLeft || isOnLandmarkSpot(left, right)) {
       continue;
     }
-    const height = toFinePixel(building.height * getHeightShare((left + right) / 2));
+    const pictureHeight = building.picture.length * FINE_PIXEL;
+    const height = toFinePixel(pictureHeight * getHeightShare((shownLeft + shownRight) / 2));
     if (height < 1) {
       continue;
     }
-    const topY = baseY - height;
-    drawBuilding(left, right, topY, baseY, building, bodyColor, litSideColor);
-    if (building.hasAntenna && right - left >= 2) {
-      ctx.fillStyle = bodyColor;
-      ctx.fillRect(toFinePixel((left + right) / 2), topY - 3, FINE_PIXEL, 3);
+    const paletteKey = Object.values(building.colors).join(" ");
+    if (!palettes.has(paletteKey)) {
+      palettes.set(paletteKey, getBuildingPalette(building.colors, colors.farMountain, colors.nightShare));
     }
-    if (building.roofKind === "setback" && right - left >= 3) {
-      // The top part is narrower, so each part gets its own windows.
-      const setbackY = toFinePixel(topY + height * 0.35);
-      drawWindows(left + 1, right - 1, topY, setbackY + 1, building, colors.nightShare, dayWindowColor);
-      drawWindows(left, right, setbackY, baseY, building, colors.nightShare, dayWindowColor);
-    } else {
-      drawWindows(left, right, topY, baseY, building, colors.nightShare, dayWindowColor);
-    }
+    drawBuildingPicture(building.picture, palettes.get(paletteKey), left, baseY - height, shownLeft, shownRight, baseY);
   }
   drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
   if (shownLandmark !== null && fromX <= LANDMARK_X && toX >= LANDMARK_X + getLandmarkWidth(LANDMARKS[shownLandmark])) {
     drawLandmark(LANDMARKS[shownLandmark], colors.farMountain, baseY);
+  }
+}
+
+// Draws a building picture with its top left corner at left, topY, only between fromX and toX and above
+// bottomY. Cells of the same letter side by side are drawn as one box, so it draws fast.
+function drawBuildingPicture(picture, palette, left, topY, fromX, toX, bottomY) {
+  for (let row = 0; row < picture.length; row++) {
+    const y = topY + row * FINE_PIXEL;
+    if (y >= bottomY) {
+      return;
+    }
+    const cells = picture[row];
+    let column = 0;
+    while (column < cells.length) {
+      const letter = cells[column];
+      let end = column + 1;
+      while (end < cells.length && cells[end] === letter) {
+        end++;
+      }
+      const color = palette[letter];
+      const runLeft = Math.max(fromX, left + column * FINE_PIXEL);
+      const runRight = Math.min(toX, left + end * FINE_PIXEL);
+      if (color !== undefined && runRight > runLeft) {
+        ctx.fillStyle = color;
+        ctx.fillRect(runLeft, y, runRight - runLeft, FINE_PIXEL);
+      }
+      column = end;
+    }
   }
 }
 
@@ -626,46 +726,4 @@ function drawStreetLights(fromX, toX, baseY, nightShare, getHeightShare) {
     }
   }
   ctx.globalAlpha = 1;
-}
-
-// Rows of small windows: light grey by day. At night some of them glow. pseudoRandom picks which ones,
-// the same in every frame.
-// The body of a building, with its roof and a lit left edge. A tower with a setback is 1 step
-// narrower on each side in its top part. A sloped roof goes up in steps of 1 fine pixel to a ridge.
-function drawBuilding(left, right, topY, baseY, building, bodyColor, litSideColor) {
-  const height = baseY - topY;
-  let bodyTopY = topY;
-  if (building.roofKind === "setback" && right - left >= 3) {
-    bodyTopY = toFinePixel(topY + height * 0.35);
-    ctx.fillStyle = bodyColor;
-    ctx.fillRect(left + 1, topY, right - left - 2, bodyTopY - topY);
-    ctx.fillStyle = litSideColor;
-    ctx.fillRect(left + 1, topY, FINE_PIXEL, bodyTopY - topY);
-  }
-  if (building.roofKind === "sloped") {
-    ctx.fillStyle = bodyColor;
-    for (let step = 1; step <= 3; step++) {
-      const inset = step * FINE_PIXEL * 1.5;
-      if (right - left - 2 * inset > 0) {
-        ctx.fillRect(left + inset, topY - step * FINE_PIXEL, right - left - 2 * inset, FINE_PIXEL);
-      }
-    }
-  }
-  ctx.fillStyle = bodyColor;
-  ctx.fillRect(left, bodyTopY, right - left, baseY - bodyTopY);
-  ctx.fillStyle = litSideColor;
-  ctx.fillRect(left, bodyTopY, FINE_PIXEL, baseY - bodyTopY);
-}
-
-function drawWindows(left, right, topY, baseY, building, nightShare, dayWindowColor) {
-  for (let y = topY + 1; y < baseY - 1; y += 2) {
-    for (let x = toFinePixel(left + FINE_PIXEL); x < right - FINE_PIXEL; x += 1.5) {
-      const isLitAtNight = pseudoRandom(x + building.left * 3, y) < 0.45;
-      ctx.fillStyle = dayWindowColor;
-      if (nightShare > 0 && isLitAtNight) {
-        ctx.fillStyle = mixColors(dayWindowColor, WINDOW_GLOW, nightShare);
-      }
-      ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
-    }
-  }
 }
