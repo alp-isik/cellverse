@@ -47,7 +47,7 @@ describe("getSeason", () => {
     expect(getSeason(july)).toBe("winter");
   });
 
-  it("follows the climate of the place once it is known: Singapore is summer in January", async () => {
+  it("follows the climate of the place once it is known: a place warm all year is summer in January", async () => {
     // A year of days at 27 degrees C: summer all year.
     const days = [];
     for (let month = 1; month <= 12; month++) {
@@ -55,8 +55,10 @@ describe("getSeason", () => {
     }
     const answer = { daily: { time: days, temperature_2m_mean: days.map(() => 27) } };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => answer }));
-    place.latitude = 1.29;
-    place.longitude = 103.85;
+    // 25 degrees north, outside the guess near the equator (see season.js), so the calendar gives
+    // winter until the answer comes.
+    place.latitude = 25.3;
+    place.longitude = 55.3;
     const january = new Date(2026, 0, 15, 12);
 
     expect(getSeason(january)).toBe("winter");

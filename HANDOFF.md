@@ -8,7 +8,7 @@ Finish the season model, then merge `climate-seasons` to `main`. In this order:
 
 1. Pick a climate data source that is accurate for the whole world. Compare Open-Meteo's climate model, ERA5 and ERA5-Land with station normals (1991-2020) for about 20 cities in every climate.
 2. Snow makes winter: a month with real snow is winter.
-3. Buttons stay seasons for a place with one season (Alp does not like "summer 1, summer 2").
+3. Done: buttons stay seasons. A summer-only place gets the beach and the bay, with one Summer button. Next: the harbour and rainforest scenes (see the plan).
 4. Done: the weather row of the panel follows the place: no Snow button in Singapore.
 
 ## Done

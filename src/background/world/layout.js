@@ -8,16 +8,18 @@ import { SHORE_OVERHANG } from "../drawing/trees.js";
 // The seasons in the order they stand in the world, from left to right. After spring comes summer again.
 export const SEASON_ORDER = ["summer", "autumn", "winter", "spring"];
 
-// The seasons the world has for the shown place, in the order of SEASON_ORDER. A place with no snowy
-// winter has no winter in its world (see climate.js). The camera sets it in each frame.
-let seasonRing = SEASON_ORDER;
+// The scenes of the world for the shown place, left to right, by their name in SCENES (see season.js).
+// Mostly one scene per season, in the order of SEASON_ORDER. A place with no snowy winter has no winter
+// in its world (see climate.js). A place with summer all year gets more than one summer scene, like the
+// beach and the bay. The camera sets it in each frame.
+let sceneRing = SEASON_ORDER;
 
-export function getSeasonRing() {
-  return seasonRing;
+export function getSceneRing() {
+  return sceneRing;
 }
 
-export function setSeasonRing(ring) {
-  seasonRing = ring;
+export function setSceneRing(ring) {
+  sceneRing = ring;
 }
 
 // How wide a join is, in grid steps: half a screen.

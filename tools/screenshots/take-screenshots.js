@@ -50,9 +50,16 @@ function getCases() {
   cases.push({ name: "climate-mild-join-autumn-spring-night", values: { climate: "mild", tour: "paused", cam: 1.5, hour: 23 } });
   // The panel of a mild place has no Winter button, and Summer moves the date to its middle month.
   cases.push({ name: "climate-mild-panel", values: { climate: "mild", hour: 12, panel: "on", keys: "2" } });
-  cases.push({ name: "climate-tropical-stays-summer", values: { climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
+  // A place with summer all year has 2 summer scenes: the beach (0) and the bay (1), with the skyline.
+  cases.push({ name: "climate-tropical-join-beach-bay", values: { climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
+  cases.push({ name: "climate-tropical-bay-day", values: { climate: "tropical", tour: "paused", cam: 1, hour: 12 } });
+  cases.push({ name: "climate-tropical-bay-night", values: { climate: "tropical", tour: "paused", cam: 1, hour: 23 } });
+  cases.push({ name: "climate-tropical-bay-skyline", values: { climate: "tropical", tour: "paused", cam: 1, hour: 12, skyline: "" } });
+  cases.push({ name: "climate-tropical-join-bay-beach", values: { climate: "tropical", tour: "paused", cam: 1.5, hour: 12, skyline: "" } });
   // A tropical place has no Snow button, and a snow test weather there shows the real weather.
   cases.push({ name: "climate-tropical-panel", values: { climate: "tropical", hour: 12, panel: "on", weather: "snow" } });
+  // The panel with ?scene=bay: the camera rests on the bay, and the second dot under Summer is filled.
+  cases.push({ name: "climate-tropical-panel-bay", values: { climate: "tropical", hour: 12, panel: "on", scene: "bay" } });
   // The demo panel, also after key presses: a season, 1 hour on, pause, and the tour.
   cases.push({ name: "demo-winter", values: { season: "winter", hour: 12, panel: "on" } });
   cases.push({ name: "demo-keys-autumn", values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" } });

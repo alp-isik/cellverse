@@ -833,7 +833,8 @@ function drawLighthouseLight(time, brightness) {
 
 // The palm. It sways, so it is drawn in every frame. The box takes in the trunk and the crown,
 // whose longest fronds hang about 46 steps out from the top of the trunk (see PALM_FRONDS).
-function makePalmModel(name, palm) {
+// palm is like BIG_PALM. The bay uses it too (see bay.js), so its colors need the palm colors.
+export function makePalmModel(name, palm) {
   const topX = palm.baseX + palm.trunkBend;
   const topY = palm.baseY - palm.trunkHeight;
   const crownReach = Math.ceil(48 * palm.size);

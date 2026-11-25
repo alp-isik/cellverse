@@ -7,7 +7,7 @@ import { FINE_PIXEL, HORIZON_Y, SCENE_MARGIN, WIDTH, toFinePixel } from "../draw
 import { tintColors } from "../drawing/colors.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { LIGHTHOUSE_DOCK } from "../seasons/summer.js";
-import { CAPE_PIER, JOIN_WIDTH, WORLD_SPACING, getSeasonRing } from "./layout.js";
+import { CAPE_PIER, JOIN_WIDTH, WORLD_SPACING, getSceneRing } from "./layout.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 
 // The boat glows nowhere, so the sky's tint darkens its colors at night, like the scenes.
@@ -80,7 +80,7 @@ function getBoatPlace(time) {
 // the short way around. sky gives the tint for the boat's colors.
 export function drawBoatOnPiece(pieceWorldX, time, sky) {
   const place = getBoatPlace(time);
-  const worldLength = getSeasonRing().length * WORLD_SPACING;
+  const worldLength = getSceneRing().length * WORLD_SPACING;
   let x = (place.x - pieceWorldX) % worldLength;
   if (x < -worldLength / 2) {
     x += worldLength;

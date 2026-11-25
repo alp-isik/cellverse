@@ -19,9 +19,9 @@ import {
 } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { easeInOut } from "../drawing/math.js";
-import { SCENES, getPlaceSeasonRing } from "./season.js";
+import { SCENES, getPlaceSceneRing } from "./season.js";
 import { drawJoin } from "./joins.js";
-import { JOIN_WIDTH, WORLD_SPACING, getSeasonRing, setSeasonRing } from "./layout.js";
+import { JOIN_WIDTH, WORLD_SPACING, getSceneRing, setSceneRing } from "./layout.js";
 import { isStrongWind } from "../weather/wind.js";
 import { addSettledSnow } from "../weather/snow.js";
 import { getWeatherLook } from "../weather/weather.js";
@@ -82,21 +82,42 @@ export function isCameraMoving() {
   return false;
 }
 
-// The place in the season ring for any index. The world goes around, so with 4 seasons -1 and 3 are
+// The place in the scene ring for any index. The world goes around, so with 4 seasons -1 and 3 are
 // both spring (3).
-function getSeasonIndex(index) {
-  const length = getSeasonRing().length;
+function getRingIndex(index) {
+  const length = getSceneRing().length;
   return ((index % length) + length) % length;
 }
 
-export function getSeasonAt(index) {
-  return getSeasonRing()[getSeasonIndex(index)];
+// The name of the scene at any index, a key of SCENES (see season.js).
+export function getSceneAt(index) {
+  return getSceneRing()[getRingIndex(index)];
+}
+
+// The name of the scene the camera is closest to, or null before the first frame. During the tour it
+// changes as the scenes pass (the dots of the panel follow it, see demo.js).
+export function getSceneInView() {
+  if (camera.position === null) {
+    return null;
+  }
+  return getSceneAt(Math.round(camera.position));
+}
+
+// Where the camera rests for the season: the scene from ?scene= (the panel's dots set it) when it is a
+// scene of the season in the ring, or else the first scene of the season. Its other scenes show in the tour.
+function getRestIndex(ring, season) {
+  const pickedScene = getTestValue("scene");
+  const pickedIndex = ring.indexOf(pickedScene);
+  if (pickedIndex !== -1 && SCENES[pickedScene].season === season) {
+    return pickedIndex;
+  }
+  return ring.findIndex((sceneName) => SCENES[sceneName].season === season);
 }
 
 // The position closest to fromPosition that shows the season, so the camera takes the short way.
 // When both ways are as long, it goes right.
 function getClosestPosition(fromPosition, seasonIndex) {
-  const length = getSeasonRing().length;
+  const length = getSceneRing().length;
   let position = seasonIndex;
   while (position <= fromPosition - length / 2) {
     position += length;
@@ -120,9 +141,9 @@ export function updateCamera(season, time) {
   // A new place can have other seasons. Then a position means another season, so the camera starts
   // again on the shown season, and a tour starts again from there. On the first frame the camera has
   // not moved yet, so its position stays (the screenshot tool sets it before).
-  const ring = getPlaceSeasonRing(season);
-  if (ring.join(" ") !== getSeasonRing().join(" ")) {
-    setSeasonRing(ring);
+  const ring = getPlaceSceneRing(season);
+  if (ring.join(" ") !== getSceneRing().join(" ")) {
+    setSceneRing(ring);
     if (camera.hasRing) {
       camera.position = null;
       camera.isTouring = false;
@@ -130,14 +151,14 @@ export function updateCamera(season, time) {
     }
   }
   camera.hasRing = true;
-  // A world of one season, like summer all year in the tropics, has no join yet, so the camera stays on
-  // it, also in a tour. Later it gets 2 scenes of that season (see the plan, phase 7).
+  // A world of one scene, like winter all year in inner Antarctica, has no join, so the camera stays on
+  // it, also in a tour. A place with summer all year has more than one summer scene (see season.js).
   if (ring.length === 1) {
     camera.position = 0;
     camera.slideSeconds = 0;
     return camera.position;
   }
-  const seasonIndex = ring.indexOf(season);
+  const seasonIndex = getRestIndex(ring, season);
   if (camera.position === null) {
     camera.position = seasonIndex;
     camera.targetIndex = seasonIndex;
@@ -172,7 +193,7 @@ export function updateCamera(season, time) {
   if (camera.slideSeconds > 0) {
     const progress = (time - camera.slideStartTime) / camera.slideSeconds;
     if (progress >= 1) {
-      camera.position = getSeasonIndex(camera.slideTo);
+      camera.position = getRingIndex(camera.slideTo);
       camera.slideSeconds = 0;
     } else {
       camera.position = camera.slideFrom + (camera.slideTo - camera.slideFrom) * easeInOut(progress);
@@ -184,7 +205,7 @@ export function updateCamera(season, time) {
 // Where a season stands in the world, for its mountains. It is the same for a season every time
 // around the world, so its cached land never has to change.
 function getSeasonWorldX(index) {
-  return getSeasonIndex(index) * WORLD_SPACING;
+  return getRingIndex(index) * WORLD_SPACING;
 }
 
 // How dark it is, from 0 (day) to 1 (night), for lights in the cached land, like the windows of the
@@ -196,8 +217,8 @@ function getNightShare(skyColors) {
 // Draws a season's scene on its layer. offsetX is where the scene is on the screen right now.
 // The sun and moon stay in the sky, so their reflection on the water moves with the scene.
 function drawSeasonPiece(index, offsetX, view) {
-  const season = getSeasonAt(index);
-  const scene = SCENES[season];
+  const sceneName = getSceneAt(index);
+  const scene = SCENES[sceneName];
   // Settled snow goes on before the night tint, so the night darkens it too.
   const seasonColors = addSettledSnow(scene.colors, scene.groundColorNames);
   const groundColors = tintColors(seasonColors, view.skyColors.tint, view.skyColors.tintAmount);
@@ -217,18 +238,18 @@ function drawSeasonPiece(index, offsetX, view) {
     drawPuddles(groundColors);
   }
   // The people walk at the front, behind only the parts that stand in front of their path (see people.js).
-  drawPeople(season, view.time, sceneSky);
-  drawPartsInFrontOfPeople(season, scene.models, groundColors, view.time, sceneSky);
+  drawPeople(scene.season, view.time, sceneSky);
+  drawPartsInFrontOfPeople(sceneName, scene.models, groundColors, view.time, sceneSky);
   setWorldOffsetX(0);
 }
 
 // Draws the join after the season at index on its layer. offsetX is where the join is on the screen
 // right now, so its reflection stands under the sun or moon.
 function drawJoinPiece(index, offsetX, view) {
-  const leftSeason = getSeasonAt(index);
-  const rightSeason = getSeasonAt(index + 1);
-  const leftScene = SCENES[leftSeason];
-  const rightScene = SCENES[rightSeason];
+  const leftSceneName = getSceneAt(index);
+  const rightSceneName = getSceneAt(index + 1);
+  const leftScene = SCENES[leftSceneName];
+  const rightScene = SCENES[rightSceneName];
   const leftSeasonColors = addSettledSnow(leftScene.colors, leftScene.groundColorNames);
   const rightSeasonColors = addSettledSnow(rightScene.colors, rightScene.groundColorNames);
   const leftColors = tintColors(leftSeasonColors, view.skyColors.tint, view.skyColors.tintAmount);
@@ -242,11 +263,11 @@ function drawJoinPiece(index, offsetX, view) {
   const leftWorldX = getSeasonWorldX(index);
   const joinLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   const sky = { colors: view.skyColors, lightPosition: joinLight };
-  drawJoin(leftSeason, rightSeason, leftColors, rightColors, view.time, leftWorldX, leftWorldX + WORLD_SPACING, sky);
+  drawJoin(leftSceneName, rightSceneName, leftColors, rightColors, view.time, leftWorldX, leftWorldX + WORLD_SPACING, sky);
   // The people of both seasons walk on into the join, so they do not vanish at a season's edge.
   // The left season's x is WIDTH more than the join's x, and the right season's JOIN_WIDTH less.
-  drawPeople(leftSeason, view.time, sky, -WIDTH);
-  drawPeople(rightSeason, view.time, sky, JOIN_WIDTH);
+  drawPeople(leftScene.season, view.time, sky, -WIDTH);
+  drawPeople(rightScene.season, view.time, sky, JOIN_WIDTH);
 }
 
 // Returns the layer of a piece (a season or a join), drawn in this round.
@@ -274,11 +295,11 @@ function getPieceLayer(piece, offsetX, view) {
 function getPiecesNear(firstIndex) {
   const pieces = [];
   for (let index = firstIndex - 1; index <= firstIndex + 1; index++) {
-    const name = getSeasonAt(index) + "-" + getSeasonAt(index + 1);
+    const name = getSceneAt(index) + "-" + getSceneAt(index + 1);
     pieces.push({ name: name, isJoin: true, index: index, worldX: index * WORLD_SPACING + WIDTH, width: JOIN_WIDTH });
   }
   for (let index = firstIndex - 1; index <= firstIndex + 1; index++) {
-    pieces.push({ name: getSeasonAt(index), isJoin: false, index: index, worldX: index * WORLD_SPACING, width: WIDTH });
+    pieces.push({ name: getSceneAt(index), isJoin: false, index: index, worldX: index * WORLD_SPACING, width: WIDTH });
   }
   return pieces;
 }

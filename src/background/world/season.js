@@ -1,4 +1,4 @@
-// The four seasons: the drawing functions of each one, and which season the page shows.
+// The scenes of the world: the drawing functions of each one, and which season the page shows.
 // For testing, add ?season=winter to the address.
 
 import { toShownTime } from "../../core/time.js";
@@ -21,6 +21,7 @@ import {
   drawSummerBase,
   getWaterLineY,
 } from "../seasons/summer.js";
+import { BAY_COLORS, BAY_MODELS, drawBay, drawBayBase, drawBayFarLand, getLawnTopY } from "../seasons/bay.js";
 import {
   AUTUMN_COLORS,
   AUTUMN_MODELS,
@@ -38,6 +39,9 @@ import {
   getSnowFieldTopY,
 } from "../seasons/winter/winter.js";
 
+// One scene for each season, and more scenes for a season at a place that has only that season (see
+// getPlaceSceneRing). The key is the scene's name. season is the season it shows: the panel, the people
+// and the season rule use that. title names the scene in the panel, like "summer, bay, day".
 // draw draws the whole scene. drawBase draws only its mountains, water and ground, over a range of x,
 // for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
 // like the tide on the summer beach, so it cannot be cached.
@@ -46,28 +50,41 @@ import {
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
 // groundColorNames are the colors of the ground, which settled snow turns white (see snow.js).
 // models are the parts the edit mode can drag (see edit.js). They are drawn in the cache named after
-// the season.
+// the scene.
 export const SCENES = {
   spring: {
-    colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
+    season: "spring", title: "Meadow", colors: SPRING_COLORS, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
     getGroundTopY: (x) => getMeadowTopY(x), drawFarLand: drawSpringFarLand, hasReflection: true,
     models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   summer: {
-    colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
+    season: "summer", title: "Beach", colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
     getGroundTopY: (x, time) => getWaterLineY(x, time), drawFarLand: null, hasReflection: true,
     models: SUMMER_MODELS, groundColorNames: ["sand", "wetSand", "sandDot", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   autumn: {
-    colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
+    season: "autumn", title: "Hills", colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
     getGroundTopY: (x) => getHillTopY(x), drawFarLand: drawAutumnFarLand, hasReflection: true,
     models: AUTUMN_MODELS, groundColorNames: ["hill", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   winter: {
-    colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
+    season: "winter", title: "Frozen lake", colors: WINTER_COLORS, draw: drawWinter, drawBase: drawWinterBase, isBaseMoving: false,
     getGroundTopY: (x) => getSnowFieldTopY(x), drawFarLand: drawWinterFarLand, hasReflection: false,
     models: WINTER_MODELS, groundColorNames: [],
   },
+  // The bay, a second summer scene with a far shore, so the skyline shows (see bay.js).
+  bay: {
+    season: "summer", title: "Bay", colors: BAY_COLORS, draw: drawBay, drawBase: drawBayBase, isBaseMoving: false,
+    getGroundTopY: (x) => getLawnTopY(x), drawFarLand: drawBayFarLand, hasReflection: true,
+    models: BAY_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
+  },
+};
+
+// The more scenes of a season at a place that has only that season, after the season's own scene.
+// Then the world has more than one scene, and the tour moves and shows the place, like the skyline of
+// Singapore in the bay. A place with winter all year has no city, so it keeps its one scene.
+const MORE_SCENES_OF_SEASON = {
+  summer: ["bay"],
 };
 
 // South of the equator, the seasons are the other way around.
@@ -88,27 +105,51 @@ export function getSeason(now) {
 
   // getMonth() counts from 0: 0 is January, 11 is December. The month is the one in the shown time zone.
   const month = toShownTime(now).getMonth();
-  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  const placeSeasons = getKnownOrGuessedSeasons();
   if (placeSeasons !== null) {
     return placeSeasons[month];
   }
   return getCalendarSeason(month);
 }
 
-// The seasons of the world for the shown place, in the order of SEASON_ORDER: only the ones it really
-// has (see climate.js). The shown season is always in it, also a test season from ?season=.
-// Until the climate is known, the world has all 4.
-export function getPlaceSeasonRing(shownSeason) {
+// Near the equator it is warm all year, so until the climate is known, a place this close to the
+// equator, in degrees of latitude, counts as summer all year. The calendar would give Singapore a winter.
+// A high place there, like Quito, is cooler, and gets its real seasons when the answer comes.
+const WARM_ALL_YEAR_LATITUDE = 15;
+
+// The season of each month at the place: from its climate (see climate.js), or summer all year near
+// the equator while the climate is not known. null while it is not known anywhere else.
+function getKnownOrGuessedSeasons() {
   const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  if (placeSeasons !== null) {
+    return placeSeasons;
+  }
+  if (Math.abs(place.latitude) < WARM_ALL_YEAR_LATITUDE) {
+    return new Array(12).fill("summer");
+  }
+  return null;
+}
+
+// The scenes of the world for the shown place, by their names in SCENES (see layout.js). One scene for
+// each season the place really has (see climate.js), in the order of SEASON_ORDER. The shown season is
+// always in it, also a test season from ?season=. Until the climate is known, the world has all 4
+// (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
+// A place with one season gets more scenes of it (MORE_SCENES_OF_SEASON).
+export function getPlaceSceneRing(shownSeason) {
+  const placeSeasons = getKnownOrGuessedSeasons();
   if (placeSeasons === null) {
     return SEASON_ORDER;
   }
-  return SEASON_ORDER.filter((season) => placeSeasons.includes(season) || season === shownSeason);
+  const seasons = SEASON_ORDER.filter((season) => placeSeasons.includes(season) || season === shownSeason);
+  if (seasons.length === 1 && Object.hasOwn(MORE_SCENES_OF_SEASON, seasons[0])) {
+    return [seasons[0], ...MORE_SCENES_OF_SEASON[seasons[0]]];
+  }
+  return seasons;
 }
 
 // True when the shown place has the season, or while its climate is not known.
 export function placeHasSeason(season) {
-  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  const placeSeasons = getKnownOrGuessedSeasons();
   if (placeSeasons === null || placeSeasons.includes(season)) {
     return true;
   }
@@ -132,6 +173,12 @@ function getCalendarSeason(month) {
     return OPPOSITE_SEASON[season];
   }
   return season;
+}
+
+// The scenes of a season at the shown place, left to right, like ["summer", "bay"] for summer in the
+// tropics. It reads the place, not the camera's ring, so it is right before the first frame too.
+export function getScenesOfSeason(season) {
+  return getPlaceSceneRing(season).filter((sceneName) => SCENES[sceneName].season === season);
 }
 
 // The colors of a season for a part from that season that stands in another one, like a cherry tree in

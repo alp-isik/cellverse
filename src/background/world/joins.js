@@ -132,14 +132,19 @@ function getJoinGroundTopY(leftSeason, rightSeason, time, joinX) {
 function getJoinStrokeTree(spot, season) {
   const key = spot.x + "-" + season;
   if (!joinTrees.has(key)) {
-    const seed = 5000 + spot.x * 10 + SEASON_ORDER.indexOf(season);
+    // The bay is not in SEASON_ORDER, so it gets the number after the 4 seasons.
+    let sceneNumber = SEASON_ORDER.indexOf(season);
+    if (sceneNumber === -1) {
+      sceneNumber = SEASON_ORDER.length;
+    }
+    const seed = 5000 + spot.x * 10 + sceneNumber;
     joinTrees.set(key, withSeededRandom(seed, () => makeStrokeTree(spot.x, spot.baseY, spot.height)));
   }
   return joinTrees.get(key);
 }
 
-// One tree of a season at a spot: an autumn birch, a snowy pine or a cherry tree in bloom.
-// Summer has no trees here, only beach grass by a rock.
+// One tree of a scene at a spot: an autumn birch, a snowy pine, a cherry tree in bloom or a leafy tree
+// of the bay. The beach has no trees here, only beach grass by a rock.
 function drawJoinTree(spot, season, colors, joinName, time) {
   if (season === "autumn") {
     const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];
@@ -147,6 +152,8 @@ function drawJoinTree(spot, season, colors, joinName, time) {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors[leafName]));
   } else if (season === "spring") {
     drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
+  } else if (season === "bay") {
+    drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.leafyTree));
   } else if (season === "winter") {
     const pine = { x: spot.x, baseY: spot.baseY, height: spot.height };
     // pseudoRandom picks the pine's green, the same in every frame.
