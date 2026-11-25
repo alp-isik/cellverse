@@ -1,6 +1,7 @@
 // The city search: click the place name above the clock, and a box opens under it. While you type, it
-// lists the cities that match, with their region and country. A click on one (or Enter for the first)
-// shows that city: its sun, weather, season and local time. "Back to my place" goes back.
+// lists the cities that match, with their region and country. A click on one shows that city. The
+// Up and Down arrows mark a city in the list, and Enter shows the marked one (or the first). The page
+// then shows that city's sun, weather, season and local time. "Back to my place" goes back.
 // The cities come from the free Open-Meteo geocoding API (no key).
 // A link with ?city=Sydney opens the clock on that city. A search does not go into the address, so a
 // reload goes back to the visitor's own place.
@@ -32,6 +33,8 @@ const homeButton = document.getElementById("city-home");
 let homePlace = null;
 // The cities in the list now, the best match first.
 let shownChoices = [];
+// The place in shownChoices of the city marked with the arrow keys, or -1 when none is marked.
+let markedIndex = -1;
 // Counts the requests for the list, so an old answer that comes late does not replace a newer one.
 let lastRequestNumber = 0;
 let typingTimer = null;
@@ -108,6 +111,7 @@ function pickCity(city) {
 // Fills the list with a button for each city.
 function showChoices(cities) {
   shownChoices = cities;
+  markedIndex = -1;
   choiceList.replaceChildren();
   for (const city of cities) {
     const button = document.createElement("button");
@@ -117,6 +121,32 @@ function showChoices(cities) {
     const item = document.createElement("li");
     item.append(button);
     choiceList.append(item);
+  }
+}
+
+// Marks the city at index in the list, so Enter picks it. It looks like a city under the mouse.
+function markChoice(index) {
+  markedIndex = index;
+  const buttons = choiceList.querySelectorAll("button");
+  buttons.forEach((button, i) => {
+    button.classList.toggle("is-marked", i === index);
+  });
+}
+
+// Down marks the next city in the list, Up the one before. Past the end, it goes around.
+function moveMark(event) {
+  const count = shownChoices.length;
+  if (count === 0) {
+    return;
+  }
+  // Stops the text cursor from jumping to the start or the end of the box.
+  event.preventDefault();
+  if (event.key === "ArrowDown") {
+    markChoice((markedIndex + 1) % count);
+  } else if (markedIndex <= 0) {
+    markChoice(count - 1);
+  } else {
+    markChoice(markedIndex - 1);
   }
 }
 
@@ -156,7 +186,8 @@ function handleTyping() {
   typingTimer = setTimeout(updateChoices, TYPING_PAUSE_MS);
 }
 
-// Enter shows the best match. If the list is not there yet, it asks first.
+// Enter shows the city marked with the arrow keys, or else the best match. If the list is not there
+// yet, it asks first.
 async function handleSearch(event) {
   // The form would reload the page otherwise.
   event.preventDefault();
@@ -164,7 +195,9 @@ async function handleSearch(event) {
   if (shownChoices.length === 0) {
     await updateChoices();
   }
-  if (shownChoices.length > 0) {
+  if (markedIndex >= 0) {
+    pickCity(shownChoices[markedIndex]);
+  } else if (shownChoices.length > 0) {
     pickCity(shownChoices[0]);
   }
 }
@@ -201,5 +234,7 @@ homeButton.addEventListener("click", showHome);
 input.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeSearch();
+  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    moveMark(event);
   }
 });
