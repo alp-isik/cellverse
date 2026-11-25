@@ -7,20 +7,29 @@
 // ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
 // ?add= picks a kind in the Add list of the edit bar before the clicks, for example
 // ?add=spring/cherry tree 1&click=edit-add.
-// ?skyline shows the skyline of a big city (see skyline.js), without the network. ?skyline=Paris also
-// shows the landmark of a city.
+// ?skyline shows the skyline of a big city (see skyline.js), without the network, in the general style.
+// ?skyline=FR/Paris gives the country code and the name, so it also shows the building style and the
+// landmark of that city.
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
 // the picture.
 
 import { HEIGHT, WIDTH, canvas } from "../../src/background/drawing/canvas.js";
 import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
-import { setSkylineShown } from "../../src/background/drawing/skyline.js";
+import { showSkylineForCity } from "../../src/background/drawing/skyline.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
+// A population that makes any place a big city.
+const BIG_TEST_POPULATION = 1000000;
+
 if (screenshotParams.has("skyline")) {
-  setSkylineShown(true, screenshotParams.get("skyline"));
+  let countryCode = "";
+  let name = screenshotParams.get("skyline");
+  if (name.includes("/")) {
+    [countryCode, name] = name.split("/");
+  }
+  showSkylineForCity({ name: name, country_code: countryCode, population: BIG_TEST_POPULATION });
 }
 
 if (screenshotParams.has("cam")) {
