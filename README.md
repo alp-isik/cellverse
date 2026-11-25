@@ -57,7 +57,7 @@ The scene is wide. On a screen held upright, it shows the middle (the clock, the
 
 ### Demo panel
 
-Add `?demo` to the address to test the seasons and times of day. The clock and the scene both follow the demo time.
+A panel under the clock lets anyone try the seasons, the times of day, the tour and the weather. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Demo** in the corner brings it back.
 
 - **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month (April, July, October or January), so the sun times match.
 - **Now**: one button between the seasons and the times of day. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
@@ -93,7 +93,7 @@ src/
   index.js            loads every file of the app
   styles.css          layout, canvas scaling, the clock and the demo panel
   core/
-    test-values.js    reads and changes the values in the address (?season=, ?hour=, ?demo, ?tour=,
+    test-values.js    reads and changes the values in the address (?season=, ?hour=, ?panel=, ?tour=,
                       ?edit, ?weather=, ?city=, ?icons, ?favicon)
     time.js           the time the page shows, and the shown time zone of a searched city
     geocoding.js      finds a city by its name, and the name of a place by its coordinates
@@ -102,7 +102,7 @@ src/
     icon-picture.js   the 32 x 32 pixel picture of the icon: a window on the land of a season
     tab-icon.js       draws the tab icon again with the time, season and day or night of the page
     pixel-font.js     the pixel font for all the text on the page, drawn in code
-    demo.js           the demo panel that shows with ?demo
+    demo.js           the panel under the clock: seasons, time of day, day speed, tour, weather
     edit.js           the edit mode: drag, copy and remove the parts of a scene
     rotate-hint.js    the hint to rotate a screen held upright
     city-search.js    the city search that opens under the place name, with a list of matches
@@ -148,4 +148,5 @@ devlog/               the progress log and its screenshots
 PLAN.md               the checklist of what is done and what comes next
 CLAUDE.md             the rules for the look, a short code map, and how to test
 docs/code-notes.md    how each part of the code works
+docs/places.md        the places and the landmark each one gets
 ```

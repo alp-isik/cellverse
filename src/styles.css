@@ -257,7 +257,7 @@ body {
     gap: 8px;
 }
 
-/* The demo panel and its show button only appear with ?demo in the address. */
+/* The panel under the clock, and the button that shows it again after Hide (see demo.js). */
 #demo-panel {
     position: fixed;
     bottom: 1rem;

@@ -44,10 +44,10 @@ function getCases() {
     cases.push({ name: `join-${join}-night`, values: { tour: "paused", cam: position, hour: 23 } });
   }
   // The demo panel, also after key presses: a season, 1 hour on, pause, and the tour.
-  cases.push({ name: "demo-winter", values: { season: "winter", hour: 12, demo: "" } });
-  cases.push({ name: "demo-keys-autumn", values: { hour: 12, demo: "", keys: "3,ArrowRight,ArrowRight" } });
-  cases.push({ name: "demo-keys-pause-tour", values: { hour: 9, demo: "", keys: "2,ArrowLeft, ,t" } });
-  cases.push({ name: "demo-hidden", values: { hour: 12, demo: "", keys: "h" } });
+  cases.push({ name: "demo-winter", values: { season: "winter", hour: 12, panel: "on" } });
+  cases.push({ name: "demo-keys-autumn", values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" } });
+  cases.push({ name: "demo-keys-pause-tour", values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" } });
+  cases.push({ name: "demo-hidden", values: { hour: 12, panel: "on", keys: "h" } });
   // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,
   // and Reset after both. The Reset shot must have the same pixels as "edit-autumn".
   const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "162,166,122,156" };
@@ -71,8 +71,8 @@ function getCases() {
   // Headless Chrome keeps a page at least 512 wide, so the upright phone is 512 x 1108:
   // the shape of a 390 x 844 phone.
   cases.push({ name: "phone-upright", size: "512,1108", values: { season: "autumn", hour: 12 } });
-  cases.push({ name: "tablet-upright", size: "820,1180", values: { season: "winter", hour: 12, demo: "" } });
-  cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, demo: "", edit: "" } });
+  cases.push({ name: "tablet-upright", size: "820,1180", values: { season: "winter", hour: 12, panel: "on" } });
+  cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, panel: "on", edit: "" } });
   // The boat on its trip (see boat.js): sailing in summer, and waiting at the pier on the cape in the
   // join between spring and summer. And the lighthouse flash at night, with its streak on the sea.
   cases.push({ name: "boat-sailing", values: { season: "summer", hour: 12, seconds: 60 } });
@@ -208,7 +208,9 @@ function getScreenSize(testCase) {
 // Each case gets a new page with its own storage, so nothing is left from the case before.
 // freeze.js runs before any script of the page.
 async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
-  const pageUrl = testPageUrl + "?" + new URLSearchParams(testCase.values).toString();
+  // The panel shows only in the cases that ask for it (panel: "on").
+  const values = { panel: "off", ...testCase.values };
+  const pageUrl = testPageUrl + "?" + new URLSearchParams(values).toString();
   const context = await browser.newContext({ viewport: getScreenSize(testCase) });
   await context.addInitScript({ path: path.join(__dirname, "freeze.js") });
   const page = await context.newPage();

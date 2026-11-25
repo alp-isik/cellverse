@@ -48,7 +48,7 @@ async function main() {
   }
   console.log("case                  average ms  slowest ms");
   for (const testCase of CASES) {
-    const pageUrl = server.url + "?" + new URLSearchParams(testCase.values).toString();
+    const pageUrl = server.url + "?" + new URLSearchParams({ panel: "off", ...testCase.values }).toString();
     const title = await readSpeedTitle(browser, pageUrl);
     const parts = title.split(" ");
     if (parts[0] !== "SPEED") {
