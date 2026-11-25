@@ -376,13 +376,13 @@ def ankara():
     g.rect(0, 1, 0, 30, 'p')
     g.put(0, 0, 'a')
     flag = ["rrrrrrrrrrrrrrr",
-            "rrrwwwrrrrwrrrr",
-            "rrwwrrrrrrwrrrr",
-            "rwwrrrrwwwwwwwr",
+            "rrrwwwrrrrrrrrr",
+            "rrwwrrrrrrrrrrr",
+            "rwwrrrrrrrwrrrr",
             "rwwrrrrrwwwwwrr",
             "rwwrrrrrrwwwrrr",
-            "rrwwrrrrwwrwwrr",
-            "rrrwwwrwwrrrwwr",
+            "rrwwrrrrrwrwrrr",
+            "rrrwwwrrrrrrrrr",
             "rrrrrrrrrrrrrrr"]
     for y, row in enumerate(flag):
         for x, c in enumerate(row):

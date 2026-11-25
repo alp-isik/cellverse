@@ -1,6 +1,9 @@
-// Demo mode: open index.html?demo for a panel to test the clock.
-// It moves, pauses and speeds up the page time (see time.js), so the clock and the background
-// both follow it. It switches the season with ?season= in the address.
+// The panel under the clock, for every visitor: it moves, pauses and speeds up the page time (see
+// time.js), so the clock and the background both follow it. It switches the season with ?season= in
+// the address, and picks a test weather.
+// Hide hides it, and the browser remembers that, so the clock stays clean after a reload. The Edit
+// button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
+// GIF and speed tools.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import {
@@ -51,11 +54,29 @@ let isDraggingSlider = false;
 // The day and place the slider colors are for. The colors change only when one of them changes.
 let sliderColorsKey = "";
 
-function isDemoMode() {
-  if (getTestValue("demo") !== null) {
+// The key for "the panel is hidden" in the browser's storage (localStorage).
+const PANEL_HIDDEN_KEY = "pixel-window-panel-hidden";
+// The edit mode is for the author: the Edit button and the E key work only when the page opened
+// with ?edit. Edit mode itself can be turned off and on again after that.
+const isEditAllowed = getTestValue("edit") !== null;
+
+function isPanelOff() {
+  if (getTestValue("panel") === "off") {
     return true;
   }
   return false;
+}
+
+function isPanelHiddenBefore() {
+  try {
+    if (localStorage.getItem(PANEL_HIDDEN_KEY) === "yes") {
+      return true;
+    }
+    return false;
+  } catch (error) {
+    // The storage can be blocked, for example in a private window. Then the panel shows.
+    return false;
+  }
 }
 
 // Turns a decimal hour into "HH:MM", for example 13.5 into "13:30".
@@ -166,6 +187,15 @@ function toggleEditMode() {
 function setPanelVisible(isVisible) {
   demoPanel.hidden = !isVisible;
   showButton.hidden = isVisible;
+  try {
+    if (isVisible) {
+      localStorage.removeItem(PANEL_HIDDEN_KEY);
+    } else {
+      localStorage.setItem(PANEL_HIDDEN_KEY, "yes");
+    }
+  } catch (error) {
+    // Not saved. The panel shows again when the page loads again.
+  }
 }
 
 // In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
@@ -276,7 +306,7 @@ function handleKey(event) {
     setPanelVisible(demoPanel.hidden);
   } else if (event.key === "t" || event.key === "T") {
     toggleTour();
-  } else if (event.key === "e" || event.key === "E") {
+  } else if ((event.key === "e" || event.key === "E") && isEditAllowed) {
     toggleEditMode();
   } else if (event.key === "0") {
     goToNow();
@@ -285,8 +315,10 @@ function handleKey(event) {
   }
 }
 
-function startDemoMode() {
-  setPanelVisible(true);
+function startPanel() {
+  demoPanel.hidden = isPanelHiddenBefore();
+  showButton.hidden = !demoPanel.hidden;
+  editButton.hidden = !isEditAllowed;
 
   seasonButtons.forEach((button) => {
     button.addEventListener("click", () => setSeason(button.dataset.season));
@@ -329,6 +361,6 @@ function startDemoMode() {
   setInterval(updatePanel, 200);
 }
 
-if (isDemoMode()) {
-  startDemoMode();
+if (!isPanelOff()) {
+  startPanel();
 }

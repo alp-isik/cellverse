@@ -1,7 +1,7 @@
 // Test values in the address, like ?season=winter or ?hour=23. All files read and change them here.
 // time.js reads ?hour= as soon as it loads, so it imports this file. ?city= opens a city (see city-search.js).
 
-// Returns the value of a test value, "" when it has no value (like ?demo), or null when it is not there.
+// Returns the value of a test value, "" when it has no value (like ?edit), or null when it is not there.
 export function getTestValue(name) {
   return new URLSearchParams(window.location.search).get(name);
 }

@@ -4,7 +4,7 @@
   "description": "A clock over a pixel-art scene drawn in code. Plain JavaScript modules, run with Vite.",
   "scripts": {
     "dev": "vite",
-    "start": "vite --open /?demo",
+    "start": "vite --open /",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

@@ -29,6 +29,8 @@ async function takeFrame(browser, serverUrl, frame, frameCount) {
     // the weather line under the clock, like the real app.
     weather: "clear",
     temperature: 14,
+    // The GIF shows the scene, without the panel.
+    panel: "off",
   };
   const context = await browser.newContext({ viewport: FRAME_SIZE });
   await context.addInitScript({ path: path.join(SCREENSHOTS_DIR, "freeze.js") });
