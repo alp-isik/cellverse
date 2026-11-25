@@ -40,6 +40,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 34  | 2026-11-25 | [A mild winter](#34-a-mild-winter) |
 | 35  | 2026-11-25 | [Scenes by place, and the land](#35-scenes-by-place-and-the-land) |
 | 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](#36-the-water-of-the-place-sea-lake-river-or-fields) |
+| 37  | 2026-11-25 | [Trees that fit the place](#37-trees-that-fit-the-place) |
 
 ## 1. First clock
 
@@ -653,9 +654,19 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Learned: the public Overpass servers can be full: an answer took 35 seconds, then they answered 502. The page gives up after 40 seconds, tries a mirror next, and waits longer after each failure.
 - Learned: a road 5 m wide 200 m away is a slim line from 9 m up, but a house there is 10 steps tall. Depth shrinks much faster than height.
 
+## 37. Trees that fit the place
+
+![The beach in a warm place, a mild place and a cold place](images/37-beach-trees.png)
+
+- Added: the trees on the beach follow the climate of the place. Palms where the coldest month is 8 °C or warmer (Nice, Barcelona, Lisbon, Sydney, the tropics). Leafy trees where the winter is mild (London, Istanbul). A birch where the winter is cold (Oslo).
+- Added: a part of a scene can grow only at some places (`fitsPlace` on a model). A part that does not fit is not drawn and cannot be picked in the edit mode.
+- Changed: the coconuts on the sand show only with the palms.
+- Changed: summer draws a bit faster in a cold place: 3.6 ms per frame, 4.1 ms with the palms.
+- Tried: a pine next to the birch. It has the shape of a spruce, which does not grow on a beach, so it went.
+- Learned: the bay needs no rule. It shows only where it is summer all year, and palms grow there.
+
 ## Next
 
-- Trees that fit the place: palms only where palms grow.
 - Clothes for each season: beachwear, autumn jackets, winter coats.
 - Real roads and bridges from OpenStreetMap, so the land in front and the land behind connect, and a tractor on the road.
 - Tell a fjord from an open coast, so an open coast shows the open sea.

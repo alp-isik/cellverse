@@ -19,7 +19,8 @@ import {
 } from "./sky/sky.js";
 import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
 import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
-import { getSeason } from "./world/season.js";
+import { getPlaceBeachTrees, getSeason } from "./world/season.js";
+import { setBeachTrees } from "./seasons/summer.js";
 import { getLandAt, getMountainShare, getWaterKind } from "./world/land.js";
 import { setPlaceMountainShare } from "./drawing/landscape.js";
 import { setPlaceWaterKind } from "./drawing/water-kinds.js";
@@ -108,16 +109,18 @@ function putWorldOnScreen(now, time, sky) {
   }
 }
 
-// Fits the land to the shown place: low hills on flat land, the full mountains where it is steep, and
-// the water it really has (see water-kinds.js). The land facts come in a moment after the place
-// changes (see land.js), so this runs every frame. The land variant is part of the cache key, so the
-// cached land is drawn again when the land changes.
+// Fits the land to the shown place: low hills on flat land, the full mountains where it is steep, the
+// water it really has (see water-kinds.js) and the trees of its beach (see summer.js). The land facts
+// and the climate come in a moment after the place changes (see land.js and climate.js), so this runs
+// every frame. The land variant is part of the cache key, so the cached land is drawn again when the
+// land changes. The beach trees change the summer colors, which are part of the key too.
 function showLandOfPlace() {
   const land = getLandAt(place.latitude, place.longitude);
   const mountainShare = getMountainShare(land);
   const waterKind = getWaterKind(land, isBigCity(place.city));
   setPlaceMountainShare(mountainShare);
   setPlaceWaterKind(waterKind);
+  setBeachTrees(getPlaceBeachTrees());
   setLandVariant("mountains " + mountainShare + " water " + waterKind + " farms " + getFarmStyleName());
 }
 

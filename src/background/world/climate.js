@@ -54,6 +54,9 @@ const MILD_WINTER_ABOVE = 0;
 // year that the forest stays: its driest month has at least 100 mm less a 25th of the year's rain.
 const RAINFOREST_COLDEST_FROM = 18;
 const RAINFOREST_DRIEST_MM = 60;
+// Palms grow by the sea where the coldest month is this warm or warmer, in degrees C: Nice (9 °C),
+// Barcelona, Lisbon and Sydney have them. Istanbul (6 °C) and London (5 °C) are too cold.
+const PALMS_COLDEST_FROM = 8;
 
 // The month after or before month, around the year: after 11 (December) comes 0 (January).
 function getMonthAfter(month, steps) {
@@ -494,4 +497,28 @@ export function hasRainforestAt(latitude, longitude) {
     return false;
   }
   return isRainforestWith(climate.monthTemperatures, climate.monthRain);
+}
+
+// The trees on the summer beach with these month means: "palms" in a warm place (see
+// PALMS_COLDEST_FROM), "leafyTrees" where the winter is mild (see MILD_WINTER_ABOVE), like London,
+// and "birch" where the winter is cold, like Oslo.
+export function getBeachTreesWith(monthTemperatures) {
+  const coldest = Math.min(...monthTemperatures);
+  if (coldest >= PALMS_COLDEST_FROM) {
+    return "palms";
+  }
+  if (coldest > MILD_WINTER_ABOVE) {
+    return "leafyTrees";
+  }
+  return "birch";
+}
+
+// The trees on the summer beach at the place (see getBeachTreesWith), or null while its climate is
+// not known.
+export function getBeachTreesAt(latitude, longitude) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return null;
+  }
+  return getBeachTreesWith(climate.monthTemperatures);
 }

@@ -19,8 +19,19 @@ export const MODEL_LAYERS = ["far", "front"];
 // place. The same variant number must give the same look, so a saved copy looks the same after a reload.
 // isFlat: set it to true on a part that lies flat on the ground, like a path. The people walk over it,
 // not behind it (see drawPartsInFrontOfPeople in people.js).
+// fitsPlace: set it on a part that grows only at some places, like a palm. A function () that returns
+// true when the part shows at the shown place. A part that does not show is not drawn and cannot be
+// picked in the edit mode.
 export function makeModel(name, box, draw, layer = "front", drawEachFrame = null) {
-  return { name, box, draw, layer, drawEachFrame, makeVariant: null, isFlat: false, offsetX: 0, offsetY: 0 };
+  return { name, box, draw, layer, drawEachFrame, makeVariant: null, isFlat: false, fitsPlace: null, offsetX: 0, offsetY: 0 };
+}
+
+// True when the model shows at the shown place (see fitsPlace in makeModel).
+export function isShownAtPlace(model) {
+  if (model.fitsPlace === null || model.fitsPlace()) {
+    return true;
+  }
+  return false;
 }
 
 // The model picked in the edit mode, or null. It skips its normal turn and is drawn last,
@@ -34,7 +45,7 @@ export function setPickedModel(model) {
 // Draws the models of one layer, in list order. A season does this in its cached land.
 export function drawModels(models, colors, layer) {
   models.forEach((model) => {
-    if (model.layer === layer && model !== pickedModel) {
+    if (model.layer === layer && model !== pickedModel && isShownAtPlace(model)) {
       ctx.save();
       ctx.translate(model.offsetX, model.offsetY);
       model.draw(colors);
@@ -47,7 +58,7 @@ export function drawModels(models, colors, layer) {
 // A season does this in every frame.
 export function drawModelsEachFrame(models, colors, time, sky, layer) {
   models.forEach((model) => {
-    if (model.layer === layer && model.drawEachFrame !== null && model !== pickedModel) {
+    if (model.layer === layer && model.drawEachFrame !== null && model !== pickedModel && isShownAtPlace(model)) {
       ctx.save();
       ctx.translate(model.offsetX, model.offsetY);
       model.drawEachFrame(colors, time, sky);

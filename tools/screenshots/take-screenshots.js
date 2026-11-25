@@ -48,6 +48,10 @@ function getCases() {
   // the camera stays on summer, also when it is told to go to a join.
   cases.push({ name: "climate-mild-join-autumn-spring-day", values: { climate: "mild", tour: "paused", cam: 1.5, hour: 12 } });
   cases.push({ name: "climate-mild-join-autumn-spring-night", values: { climate: "mild", tour: "paused", cam: 1.5, hour: 23 } });
+  // The trees on the beach follow the climate (see getBeachTreesWith in climate.js): leafy trees where
+  // the winter is mild, palms where it is warm all year. Without a climate, a birch.
+  cases.push({ name: "beach-trees-mild", values: { climate: "mild", season: "summer", hour: 12 } });
+  cases.push({ name: "beach-trees-tropical", values: { climate: "tropical", tour: "paused", cam: 0, hour: 12 } });
   // The panel of a mild place has no Winter button, and Summer moves the date to its middle month.
   cases.push({ name: "climate-mild-panel", values: { climate: "mild", hour: 12, panel: "on", keys: "2" } });
   // A place with a mild winter, like Istanbul, has all 4 seasons, and the mild winter park in place of

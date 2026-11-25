@@ -4,7 +4,7 @@
 import { toShownTime } from "../../core/time.js";
 import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
-import { getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "./climate.js";
+import { getBeachTreesAt, getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "./climate.js";
 import { isBigCity } from "../places/skyline.js";
 import { getLandAt, getWaterKind } from "./land.js";
 import { HORIZON_Y } from "../drawing/canvas.js";
@@ -19,10 +19,10 @@ import {
   getMeadowTopY,
 } from "../seasons/spring.js";
 import {
-  SUMMER_COLORS,
   SUMMER_MODELS,
   drawSummer,
   drawSummerBase,
+  getSummerColors,
   getWaterLineY,
 } from "../seasons/summer.js";
 import { BAY_COLORS, BAY_MODELS, drawBay, drawBayBase, drawBayFarLand, getLawnTopY } from "../seasons/bay.js";
@@ -102,8 +102,10 @@ export const SCENES = {
     drawFarLand: drawSpringFarLand, get hasReflection() { return hasOpenWater(); },
     models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
+  // The colors of the beach follow the trees of the place: palms, leafy trees or a birch
+  // (see summer.js), so colors is a getter too.
   summer: {
-    season: "summer", title: "Beach", colors: SUMMER_COLORS, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
+    season: "summer", title: "Beach", get colors() { return getSummerColors(); }, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
     getGroundTopY: (x, time) => getWaterLineY(x, time), getWaterTopY: () => HORIZON_Y, drawFarLand: null, hasReflection: true,
     models: SUMMER_MODELS, groundColorNames: ["sand", "wetSand", "sandDot", "walkPath", "walkPathEdge", "walkPathMark"],
   },
@@ -280,6 +282,19 @@ function isMildWinterPlace() {
     return true;
   }
   return false;
+}
+
+// The trees on the summer beach of the shown place (see getBeachTreesWith in climate.js). Until the
+// climate is known, palms near the equator, and a birch elsewhere, like the frozen lake.
+export function getPlaceBeachTrees() {
+  const beachTrees = getBeachTreesAt(place.latitude, place.longitude);
+  if (beachTrees !== null) {
+    return beachTrees;
+  }
+  if (Math.abs(place.latitude) < WARM_ALL_YEAR_LATITUDE) {
+    return "palms";
+  }
+  return "birch";
 }
 
 // True when the shown place has the season, or while its climate is not known.

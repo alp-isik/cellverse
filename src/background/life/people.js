@@ -7,7 +7,7 @@
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
-import { drawModels, drawModelsEachFrame, getModelBox } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, getModelBox, isShownAtPlace } from "../drawing/models.js";
 import { drawLine } from "../drawing/shapes.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
@@ -372,7 +372,7 @@ function drawUmbrella(colors, handleX, headTopY, stepsPerMeter) {
 export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
   const nearModels = models.filter((model) => {
     const box = getModelBox(model);
-    if (model.layer === "front" && !model.isFlat && box.top + box.height > WALK_Y) {
+    if (model.layer === "front" && !model.isFlat && isShownAtPlace(model) && box.top + box.height > WALK_Y) {
       return true;
     }
     return false;
