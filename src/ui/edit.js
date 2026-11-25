@@ -19,6 +19,7 @@ import {
   MODEL_LAYERS,
   getModelBox,
   isPointInBox,
+  isShownAtPlace,
   makeModel,
   setPickedModel,
 } from "../background/drawing/models.js";
@@ -116,7 +117,7 @@ function getGridPoint(event) {
 function findModelAt(models, point) {
   let foundModel = null;
   models.forEach((model) => {
-    if (!isPointInBox(point, getModelBox(model))) {
+    if (!isShownAtPlace(model) || !isPointInBox(point, getModelBox(model))) {
       return;
     }
     if (foundModel === null || getLayerIndex(model) >= getLayerIndex(foundModel)) {
@@ -209,6 +210,7 @@ function makeCopy(original, number, offsetX, offsetY, fromSeason = null) {
   copy.copyOf = original.name;
   copy.copyNumber = number;
   copy.isFlat = original.isFlat;
+  copy.fitsPlace = original.fitsPlace;
   copy.fromSeason = fromSeason;
   copy.offsetX = offsetX;
   copy.offsetY = offsetY;

@@ -1,4 +1,5 @@
-// Summer: a beach with a palm tree, and an island with a lighthouse far out at sea.
+// Summer: a beach with the trees of the place (palms, leafy trees or a birch), and an island with a
+// lighthouse far out at sea.
 
 import {
   FINE_PIXEL,
@@ -20,7 +21,7 @@ import {
   drawPickedModel,
   makeModel,
 } from "../drawing/models.js";
-import { drawBush } from "../drawing/trees.js";
+import { drawBush, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawReflection } from "../sky/sky.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
@@ -88,6 +89,57 @@ export const SUMMER_COLORS = {
   beachUmbrellaRim: "#a8332a",
   beachUmbrellaPole: "#d8d4cc",
 };
+
+// The trees on the beach of the shown place: "palms", "leafyTrees" or "birch" (see
+// getBeachTreesWith in climate.js). main.js sets it in each frame with setBeachTrees.
+let beachTrees = "palms";
+
+export function setBeachTrees(kind) {
+  beachTrees = kind;
+}
+
+// True when the beach of the shown place has these trees.
+function hasBeachTrees(kind) {
+  if (beachTrees === kind) {
+    return true;
+  }
+  return false;
+}
+
+// The colors of the trees on the beach, for each kind of trees. The palm colors are in SUMMER_COLORS,
+// because the bay and the joins use them too.
+const BEACH_TREE_COLORS = {
+  palms: {},
+  // The brown trunks and the leaves of the leafy trees of the bay and the summer lake.
+  leafyTrees: {
+    trunkLight: "#a88466",
+    trunk: "#76543c",
+    trunkShade: "#4c3424",
+    bark: "#3a2618",
+    leafyTree: ["#1f5424", "#367e30", "#5fae3a", "#a6d84a"],
+    grassTuft: ["#36742e", "#5aa83a", "#a2d448"],
+  },
+  // A birch: the white bark of the autumn birches, with small light green summer leaves.
+  birch: {
+    trunkLight: "#ffffff",
+    trunk: "#e8e4dc",
+    trunkShade: "#9a948c",
+    bark: "#2e2a28",
+    birchLeaves: ["#2c5e26", "#4a8a32", "#7cbc46", "#c2e27a"],
+    grassTuft: ["#36742e", "#5aa83a", "#a2d448"],
+  },
+};
+
+// The last summer colors for each kind of trees, so the colors are not copied in every frame.
+const summerColorsByTrees = {};
+
+// The summer colors for the shown place: SUMMER_COLORS with the colors of its beach trees.
+export function getSummerColors() {
+  if (summerColorsByTrees[beachTrees] === undefined) {
+    summerColorsByTrees[beachTrees] = { ...SUMMER_COLORS, ...BEACH_TREE_COLORS[beachTrees] };
+  }
+  return summerColorsByTrees[beachTrees];
+}
 
 // The lighthouse lamp glows, so the night does not make it darker. That is why it is not in SUMMER_COLORS.
 const LIGHTHOUSE_LAMP_COLOR = "#fff1a8";
@@ -844,15 +896,27 @@ export function makePalmModel(name, palm) {
   return makeModel(name, box, drawNothing, "front", drawPalm);
 }
 
-// The parts of the summer scene, in the order they are drawn (see models.js).
+// Marks a model to show only on a beach with these trees (see beachTrees).
+function onlyWithBeachTrees(kind, model) {
+  model.fitsPlace = () => hasBeachTrees(kind);
+  return model;
+}
+
+// The parts of the summer scene, in the order they are drawn (see models.js). The trees on the beach
+// follow the place (see beachTrees): only the ones of the shown place are drawn.
 export const SUMMER_MODELS = [
   makeIslandModel(),
   makeLighthouseModel(),
-  makePalmModel("palm", BIG_PALM),
-  makePalmModel("small palm", SMALL_PALM),
+  onlyWithBeachTrees("palms", makePalmModel("palm", BIG_PALM)),
+  onlyWithBeachTrees("palms", makePalmModel("small palm", SMALL_PALM)),
   // At the foot of the big palm, where they fell.
-  makeSandCoconutModel("coconut", COCONUT_ON_SAND, 17, 167),
-  makeSandCoconutModel("cracked coconut", CRACKED_COCONUT, 26.5, 169),
+  onlyWithBeachTrees("palms", makeSandCoconutModel("coconut", COCONUT_ON_SAND, 17, 167)),
+  onlyWithBeachTrees("palms", makeSandCoconutModel("cracked coconut", CRACKED_COCONUT, 26.5, 169)),
+  // Where the palms stand in a warm place. A seeded random plans their leaves.
+  onlyWithBeachTrees("leafyTrees", makeStrokeTreeModel("leafy tree", 30, 172, 79, (colors) => colors.leafyTree)),
+  onlyWithBeachTrees("leafyTrees", makeStrokeTreeModel("small leafy tree", 8, 174, 45, (colors) => colors.leafyTree)),
+  // The birch of a cold place. Its white trunk shows against the sand.
+  onlyWithBeachTrees("birch", makeStrokeTreeModel("birch", 58, 172, 70, (colors) => colors.birchLeaves)),
   makeBeachTowelModel(),
 ];
 
@@ -896,8 +960,10 @@ export function drawSummer(colors, time, sky) {
   // The boardwalk does not move, so it is drawn once and copied after that.
   const pathColors = { walkPath: colors.walkPath, walkPathEdge: colors.walkPathEdge, walkPathMark: colors.walkPathMark };
   drawCached("summer-path", pathColors, () => drawWalkPath(pathColors, true));
-  // starBrightness is 0 by day and 1 at night. The palms in front cover some of the fireflies.
+  // starBrightness is 0 by day and 1 at night. The trees in front cover some of the fireflies.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
+  // The leafy trees and the birch stand still in a calm wind, so they are drawn once and copied after that.
+  drawCached("summer-trees", colors, () => drawModels(SUMMER_MODELS, colors, "front"));
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");
   drawPickedModel(SUMMER_MODELS, colors, time, sky);
 }

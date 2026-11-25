@@ -2,7 +2,14 @@
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 
 import { describe, expect, it } from "vitest";
-import { getMiddleMonthOf, isMildWinterWith, isRainforestWith, isWeatherPossibleWith, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
+import {
+  getBeachTreesWith,
+  getMiddleMonthOf,
+  isMildWinterWith,
+  isRainforestWith,
+  isWeatherPossibleWith,
+  pickSeasonOfEachMonth,
+} from "../src/background/world/climate.js";
 
 const MONTH_TEMPERATURES = {
   singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
@@ -92,6 +99,23 @@ describe("isMildWinterWith", () => {
   it("gives Oslo and Tromsø a cold winter, with a frozen lake", () => {
     expect(isMildWinterWith(MONTH_TEMPERATURES.oslo)).toBe(false);
     expect(isMildWinterWith(MONTH_TEMPERATURES.tromso)).toBe(false);
+  });
+});
+
+describe("getBeachTreesWith", () => {
+  it("gives palms to Singapore and Sydney, where the coldest month is 8 °C or warmer", () => {
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.singapore)).toBe("palms");
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.sydney)).toBe("palms");
+  });
+
+  it("gives leafy trees to Istanbul and Vancouver, with a mild winter", () => {
+    expect(getBeachTreesWith(ERA5_CLIMATES.istanbul.temperatures)).toBe("leafyTrees");
+    expect(getBeachTreesWith(ERA5_CLIMATES.vancouver.temperatures)).toBe("leafyTrees");
+  });
+
+  it("gives a birch to Oslo and Tromsø, with a cold winter", () => {
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.oslo)).toBe("birch");
+    expect(getBeachTreesWith(MONTH_TEMPERATURES.tromso)).toBe("birch");
   });
 });
 
