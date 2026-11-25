@@ -2,6 +2,8 @@
 
 A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real sun and weather, and a demo panel. Plain HTML, CSS and JavaScript modules, run with Vite (`npm start`).
 
+**Goal:** a world as true to life as pixel art allows. It is Alp's portfolio piece, and Alp comes back to it from time to time with updates and new ideas. So keep it easy to pick up again: clear code, one rule for each job, and a plan that says what comes next.
+
 - What the app does: `README.md`. What is done and what comes next: `PLAN.md`, a checklist. The progress log: `devlog/README.md`.
 - How each part of the code works: `docs/code-notes.md`. Read only the part you work on.
 
