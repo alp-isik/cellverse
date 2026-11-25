@@ -6,6 +6,7 @@ import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
 import { getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "./climate.js";
 import { isBigCity } from "../places/skyline.js";
+import { getLandAt } from "./land.js";
 import { SEASON_ORDER } from "./layout.js";
 import {
   getSpringColors,
@@ -63,6 +64,14 @@ import {
   drawMildWinterFarLand,
   getParkTopY,
 } from "../seasons/mild-winter.js";
+import {
+  SUMMER_LAKE_COLORS,
+  SUMMER_LAKE_MODELS,
+  drawSummerLake,
+  drawSummerLakeBase,
+  drawSummerLakeFarLand,
+  getSummerLakeMeadowTopY,
+} from "../seasons/summer-lake.js";
 
 // One scene for each season, and more scenes for a season at a place that has only that season (see
 // getMoreScenesOf). The key is the scene's name. season is the season it shows: the panel, the people
@@ -107,6 +116,13 @@ export const SCENES = {
     isBaseMoving: false, getGroundTopY: (x) => getParkTopY(x), drawFarLand: drawMildWinterFarLand, hasReflection: true,
     models: MILD_WINTER_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
     frostColorNames: ["meadowLight", "meadow", "grass", "grassTuft"],
+  },
+  // The summer lake, in place of the beach at a place away from the sea (see summer-lake.js).
+  summerLake: {
+    season: "summer", title: "Lake", colors: SUMMER_LAKE_COLORS, draw: drawSummerLake, drawBase: drawSummerLakeBase,
+    isBaseMoving: false, getGroundTopY: (x) => getSummerLakeMeadowTopY(x), drawFarLand: drawSummerLakeFarLand,
+    hasReflection: true, models: SUMMER_LAKE_MODELS,
+    groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   // The bay, a second summer scene with a far shore, so the skyline shows (see bay.js).
   bay: {
@@ -196,20 +212,38 @@ function getKnownOrGuessedSeasons() {
 // always in it, also a test season from ?season=. Until the climate is known, the world has all 4
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
 // A place with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter
-// gets the mild winter scene in place of the frozen lake.
+// gets the mild winter scene in place of the frozen lake, and a place away from the sea the summer
+// lake in place of the beach.
 export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
-  if (placeSeasons === null) {
-    return SEASON_ORDER;
+  let seasons = SEASON_ORDER;
+  if (placeSeasons !== null) {
+    seasons = SEASON_ORDER.filter((season) => placeSeasons.includes(season) || season === shownSeason);
   }
-  const seasons = SEASON_ORDER.filter((season) => placeSeasons.includes(season) || season === shownSeason);
+  let ring = seasons;
   if (seasons.length === 1) {
-    return [seasons[0], ...getMoreScenesOf(seasons[0])];
+    ring = [seasons[0], ...getMoreScenesOf(seasons[0])];
   }
   if (isMildWinterPlace()) {
-    return seasons.map((season) => (season === "winter" ? "mildWinter" : season));
+    ring = ring.map((sceneName) => (sceneName === "winter" ? "mildWinter" : sceneName));
   }
-  return seasons;
+  if (!isNearTheSea()) {
+    ring = ring.map((sceneName) => (sceneName === "summer" ? "summerLake" : sceneName));
+  }
+  return ring;
+}
+
+// The beach shows only where the sea is at most this many km away. Ås, 8 km from the Oslofjord, gets
+// the summer lake.
+const BEACH_SEA_KM = 5;
+
+// True when the sea is near the shown place, or while its land is not known (see land.js).
+function isNearTheSea() {
+  const land = getLandAt(place.latitude, place.longitude);
+  if (land === null || land.seaKm <= BEACH_SEA_KM) {
+    return true;
+  }
+  return false;
 }
 
 // True when the winter at the shown place is mild (see climate.js). Near the equator it is warm all

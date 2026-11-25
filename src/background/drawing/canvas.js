@@ -38,6 +38,14 @@ export function setSceneVariant(variant) {
   sceneVariant = variant;
 }
 
+// A name for the land at the place, like "mountains 0.37" (see landscape.js). It is part of the cache
+// key too, so the cached land is drawn again when the land facts of the place come in.
+let landVariant = "";
+
+export function setLandVariant(variant) {
+  landVariant = variant;
+}
+
 // Other files change worldOffsetX with this function: a file can read a variable of another file,
 // but it cannot change it.
 export function setWorldOffsetX(x) {
@@ -98,7 +106,7 @@ const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, he
 export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
   // A season stands at another place in the world when the place has fewer seasons (see layout.js),
   // and its mountains follow worldOffsetX, so it is part of the key too.
-  const colorsKey = sceneVariant + " " + worldOffsetX + " " + JSON.stringify(colors);
+  const colorsKey = sceneVariant + " " + landVariant + " " + worldOffsetX + " " + JSON.stringify(colors);
   let cached = drawingCache.get(name);
   if (cached === undefined) {
     const hiddenCanvas = document.createElement("canvas");

@@ -15,3 +15,6 @@ tools/gif/out/
 
 # The cache Python makes for the tool scripts.
 __pycache__/
+
+# The big public data the land tool builds from (see tools/land/README.md).
+tools/land/data/
