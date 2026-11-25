@@ -1,0 +1,59 @@
+// The seasons of each month come from the mean temperature of each month of the place.
+// The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
+
+import { describe, expect, it } from "vitest";
+import { getMiddleMonthOf, pickSeasonOfEachMonth } from "../src/background/world/climate.js";
+
+const MONTH_TEMPERATURES = {
+  singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
+  oslo: [-5.5, -4.4, 0.5, 5.3, 11.5, 15.6, 17.5, 16.7, 13.6, 7.5, 0.2, -3.8],
+  istanbul: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
+  tromso: [-8.5, -10.0, -4.4, 1.6, 4.9, 10.4, 13.3, 12.6, 9.0, 3.0, -6.4, -6.5],
+  sydney: [22.5, 22.2, 21.1, 19.1, 15.3, 12.9, 12.1, 13.0, 15.0, 17.6, 19.2, 21.2],
+  antarctica: [-25, -30, -40, -50, -55, -57, -58, -58, -55, -45, -32, -25],
+};
+
+// One letter for each month from January: S summer, a autumn, W winter, p spring.
+function getSeasonLetters(monthTemperatures) {
+  const letters = { summer: "S", autumn: "a", winter: "W", spring: "p" };
+  return pickSeasonOfEachMonth(monthTemperatures).map((season) => letters[season]).join("");
+}
+
+describe("pickSeasonOfEachMonth", () => {
+  it("gives Oslo all 4 seasons", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.oslo)).toBe("WWpppSSSaaaW");
+  });
+
+  it("gives Singapore summer all year", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.singapore)).toBe("SSSSSSSSSSSS");
+  });
+
+  it("gives Istanbul no snowy winter", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.istanbul)).toBe("appppSSSSaaa");
+  });
+
+  it("gives Tromsø a long winter", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.tromso)).toBe("WWWppSSSaaWW");
+  });
+
+  it("follows the temperature south of the equator", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.sydney)).toBe("SSSaaaappppS");
+  });
+
+  it("gives a place that never thaws winter all year", () => {
+    expect(getSeasonLetters(MONTH_TEMPERATURES.antarctica)).toBe("WWWWWWWWWWWW");
+  });
+});
+
+describe("getMiddleMonthOf", () => {
+  it("finds the middle of a winter that runs over the new year", () => {
+    // Tromsø's winter runs from November to March, so its middle is January (0).
+    const seasons = pickSeasonOfEachMonth(MONTH_TEMPERATURES.tromso);
+    expect(getMiddleMonthOf(seasons, "winter")).toBe(0);
+  });
+
+  it("gives null for a season the place does not have, or one that lasts all year", () => {
+    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.istanbul), "winter")).toBe(null);
+    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.singapore), "summer")).toBe(null);
+  });
+});

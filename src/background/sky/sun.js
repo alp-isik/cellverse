@@ -7,6 +7,7 @@ import { toRadians } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
 import { showSkylineForCity } from "../places/skyline.js";
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
+import { getMiddleMonthOf, getPlaceSeasons } from "../world/climate.js";
 
 // The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its
 // population, country and region without the network. "PPLC" marks a capital.
@@ -234,7 +235,7 @@ export function getSkyLightPosition(hour, sunTimes) {
   };
 }
 
-// Counted from 0: 0 is January. Used for the sun when testing a season.
+// Counted from 0: 0 is January. The middle month of each season in the north, by the calendar.
 export const MIDDLE_MONTH_OF_SEASON = {
   spring: 3,
   summer: 6,
@@ -258,5 +259,22 @@ export function getSunDate(now) {
   if (testSeason === null) {
     return now;
   }
-  return new Date(now.getFullYear(), MIDDLE_MONTH_OF_SEASON[testSeason], 15);
+  return new Date(now.getFullYear(), getMiddleMonthOfSeason(testSeason), 15);
+}
+
+// The middle month of a season at the shown place, counted from 0 (January), for a day in that season.
+// It follows the climate of the place (see climate.js). Without it, it follows the calendar, 6 months
+// later south of the equator: summer in Sydney is in January.
+export function getMiddleMonthOfSeason(season) {
+  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  if (placeSeasons !== null) {
+    const middleMonth = getMiddleMonthOf(placeSeasons, season);
+    if (middleMonth !== null) {
+      return middleMonth;
+    }
+  }
+  if (place.latitude < 0) {
+    return (MIDDLE_MONTH_OF_SEASON[season] + 6) % 12;
+  }
+  return MIDDLE_MONTH_OF_SEASON[season];
 }
