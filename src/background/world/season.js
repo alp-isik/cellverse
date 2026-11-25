@@ -31,6 +31,14 @@ import {
   getQuayTopY,
 } from "../seasons/harbour.js";
 import {
+  RAINFOREST_COLORS,
+  RAINFOREST_MODELS,
+  drawRainforest,
+  drawRainforestBase,
+  drawRainforestFarLand,
+  getFloorTopY,
+} from "../seasons/rainforest.js";
+import {
   AUTUMN_COLORS,
   AUTUMN_MODELS,
   drawAutumn,
@@ -92,13 +100,20 @@ export const SCENES = {
     isBaseMoving: false, getGroundTopY: () => getQuayTopY(), drawFarLand: drawHarbourFarLand, hasReflection: true,
     models: HARBOUR_MODELS, groundColorNames: ["coping", "paving", "walkPath", "walkPathEdge", "walkPathMark"],
   },
+  // The rainforest bay, a fourth summer scene: misty jungle hills and banana plants (see rainforest.js).
+  rainforest: {
+    season: "summer", title: "Rainforest", colors: RAINFOREST_COLORS, draw: drawRainforest,
+    drawBase: drawRainforestBase, isBaseMoving: false, getGroundTopY: (x) => getFloorTopY(x),
+    drawFarLand: drawRainforestFarLand, hasReflection: true, models: RAINFOREST_MODELS,
+    groundColorNames: ["meadowLight", "meadow", "walkPath", "walkPathEdge", "walkPathMark"],
+  },
 };
 
 // The more scenes of a season at a place that has only that season, after the season's own scene.
 // Then the world has more than one scene, and the tour moves and shows the place, like the skyline of
 // Singapore in the bay. A place with winter all year has no city, so it keeps its one scene.
 const MORE_SCENES_OF_SEASON = {
-  summer: ["bay", "harbour"],
+  summer: ["bay", "harbour", "rainforest"],
 };
 
 // South of the equator, the seasons are the other way around.
