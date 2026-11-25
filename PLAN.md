@@ -10,7 +10,7 @@ Last session: 2026-11-25: every big city has buildings in the style of its place
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
 - Next, in this order:
-  1. **Every place looks like itself** (phase 7 and 8): the place data, the style table and the detailed buildings are done (2026-11-25). Next: Anıtkabir in Ankara, Cappadocia balloons, a few houses for every known place, then more capitals. Then the land itself: trees, mountains and water that fit the place.
+  1. **Every place looks like itself** (phase 7 and 8): the place data, the style table and the detailed buildings are done (2026-11-25), and Ankara has Anıtkabir. Next: Cappadocia balloons, a few houses for every known place, then more capitals. Then the land itself: trees, mountains and water that fit the place.
   2. Open feedback (the section below): trunks that stay still in a storm, the same quality for every part, people, winter trees.
   3. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio.
 - `main` holds the working version. Small changes go straight to `main`. A big feature that takes several commits gets a short branch, deleted after its merge.
@@ -108,7 +108,7 @@ Now each season draws its parts (trees, bench, cabin) inside its own draw functi
 - [x] Night mountains: the helper colors for light, shade and shaded snow (`MOUNTAIN_HELPER_COLORS`) are in each season's colors now, so the night tint darkens them too. Before, the night snow looked grey and flat. Daytime pixels stayed the same.
 - [x] Mountain snow catches the moonlight: the tint darkens the snow colors only 70% as much (`MOONLIT_COLOR_NAMES` in `colors.js`), so the shaded snow at night is not as dark as the rock.
 - [ ] A paint tool: draw on the scene one grid step at a time, so the drawing is pixel art too.
-- [x] People walk across the front of each season (2026-11-24, `seasons/people.js`): 3 adults and 3 kids in 3 groups, with 2 pictures each for the steps. Coats in winter, and they stay home in the rain. They are not models yet, so they cannot be dragged.
+- [x] People walk across the front of each season (2026-11-24, `life/people.js`): 3 adults and 3 kids in 3 groups, with 2 pictures each for the steps. Coats in winter, and they stay home in the rain. They are not models yet, so they cannot be dragged.
 - [x] People drawn in code at their real size (2026-11-24, evening): 4 adults and 3 kids in 4 groups, seen from the side, with legs and arms that swing at the pace they walk. Coats and hats in winter, umbrellas in the rain. The couple walks a black dog on a red leash.
 - [ ] More people: models in the edit mode, more looks, and people that fit the searched city. Later, people that fit the searched city (phase 6), for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
 
@@ -128,7 +128,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
   - [x] `fog.js`: a haze, thickest at the horizon, that hides the far mountains and the far shore.
   - [x] Cloud cover (in `weather.js`): more clouds, a greyer sky and greyer ground. Fog counts as overcast until `fog.js` exists.
   - [x] `thunder.js`: a lightning bolt and a white flash every 7 seconds in a storm.
-  - [x] `weather-icons.js`: a pixel icon next to the temperature: sun or moon, cloud, fog, rain, snow or storm.
+  - [x] `ui/weather-icon.js`: a pixel icon next to the temperature: sun or moon, cloud, fog, rain, snow or storm.
 - [x] The real moon phase (idea from Alp, 2026-11-21, done 2026-11-23, `sky/moon.js`): new moon, crescent, half, gibbous and full, worked out from the date. The moon's shape follows it, and a fuller moon makes a brighter clear night and a stronger reflection on the water. A new moon shows no moon and no reflection.
 - [x] The moon in the weather icon follows the moon phase too (2026-11-24). Its dark part shows in faint grey, so a new moon still has an icon.
 - [x] The sun and the moon meet the weather (idea from Alp, 2026-11-21, done 2026-11-24): a partly cloudy sky dims them a bit (less glow, a weaker reflection, slightly darker ground), fog makes them a pale disc with no reflection, and a full cover hides them (done). Dawn and dusk colors get weaker under clouds.
@@ -164,7 +164,7 @@ Both apps are plain HTML, CSS and JavaScript. The weather app uses the free Open
 
 Alp, 2026-11-25: every place should look like itself, not like one loop for all places. Bergen has its rows of colorful wooden houses, Ankara has Anıtkabir, and the buildings of Ankara do not look like the buildings of Paris. See the rule "Every place looks like itself" in `CLAUDE.md`.
 
-- [x] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season (2026-11-24, `drawing/skyline.js`): buildings along the far shore, in front of the far forest, with windows that glow at night. Summer keeps its open sea. Smaller places keep the nature look.
+- [x] A place with more than about 100 000 people (from Open-Meteo's geocoding answer) gets a city look in the same season (2026-11-24, `places/skyline.js`): buildings along the far shore, in front of the far forest, with windows that glow at night. Summer keeps its open sea. Smaller places keep the nature look.
 - [x] Street lights along the far shore of a big city at night (2026-11-24).
 - [x] **What we know about a place.** Keep the country code, the region and the feature code of the geocoding answer with the place (Open-Meteo gives `country_code`, `admin1` and `feature_code`; "PPLC" is a capital). The start place needs the same (BigDataCloud gives the country code). Add a unit test. Done 2026-11-25: `place.city` already holds the whole answer, and the start place Oslo has these fields too. `places/place-style.js` reads them (`getCountryCode`, `getRegion`, `isCapital`) and has the one rule `pickPlaceStyle`: the city's style, then the country's, then the region's, then the general one. Tested in `tests/place-style.test.js`.
 - [x] **A style for each place.** A table of building styles, picked by city, then by country, then by region, then a general style. Each style sets the wall and roof colors, the roof shapes, the window pattern, the heights and the details. First styles: Norway (wooden houses with gable roofs, white and in red, yellow and ochre), Bergen (the colorful wooden rows of Bryggen on the water), Paris (cream stone with grey roofs and balconies), Turkey (apartment blocks with balconies and red tile roofs, minarets between them), the United States (glass and stone towers), Japan (dense towers and low houses). Then more countries. Done 2026-11-25 (`places/building-styles.js`): Oslo, Bergen, Norway, France, Italy, Britain, Turkey, the United States and Japan, the regions (Nordic, the west, south and east of Europe, the Middle East, East Asia, North America) and a general style with cranes.
@@ -176,11 +176,11 @@ Alp, 2026-11-25: every place should look like itself, not like one loop for all 
 
 ### Phase 8: landmarks for famous places
 
-- [x] A small drawing for each city on a short list (2026-11-24, `LANDMARKS` in `drawing/skyline.js`): the Eiffel Tower in Paris, the Opera House in Sydney, the Opera House in Oslo and a mosque in Istanbul. All drawn in code, in our own style. They stand right of the lake, with no other building on their spot.
+- [x] A small drawing for each city on a short list (2026-11-24, `LANDMARKS` in `places/skyline.js`): the Eiffel Tower in Paris, the Opera House in Sydney, the Opera House in Oslo and a mosque in Istanbul. All drawn in code, in our own style. They stand right of the lake, with no other building on their spot.
 - [x] 4 more landmarks (2026-11-24): Big Ben in London, the Empire State Building in New York, Tokyo Tower and the Colosseum in Rome.
 - [x] More detail in the 8 landmarks (2026-11-25): fine pixels, their own colors, light from the left.
 - [x] A ferry in Sydney (2026-11-25, `world/ferry.js`): it sails along the far shore in front of the Opera House and back. Only on open water (spring and autumn).
-- [ ] **A landmark for every capital.** First the capitals of Norway and Turkey (Oslo is done, Ankara: Anıtkabir), then the capitals of Europe, then the rest. The capital comes from the feature code (phase 7).
+- [ ] **A landmark for every capital.** First the capitals of Norway and Turkey (Oslo is done, Ankara is done: Anıtkabir with a Turkish flag, 2026-11-25), then the capitals of Europe, then the rest. The capital comes from the feature code (phase 7).
 - [ ] **Landmarks for the best-known places**, also when they are not capitals: Bergen (Bryggen), Cappadocia (hot-air balloons in the sky, only at sunrise and in calm, clear weather, like the real flights, over the rock chimneys), and the most visited cities.
 - [ ] **Famous bridges** (Alp, 2026-11-25). A bridge spans the water, so it can cross the lake or the sea in the scene, with the water and the reflection under it. First: the Golden Gate Bridge in San Francisco (red, with 2 tall towers and long cables), and the 3 bridges over the Bosphorus in Istanbul (the 15 July Martyrs Bridge, the Fatih Sultan Mehmet Bridge and the Yavuz Sultan Selim Bridge), with lights on the cables at night. Then more: Tower Bridge in London, the Sydney Harbour Bridge next to the Opera House, and the Brooklyn Bridge in New York. Check how it looks in each season: over the ice in winter and over the open sea in summer.
 - [ ] **A place can have more than one landmark** (Alp, 2026-11-25), for example the Eiffel Tower and the Arc de Triomphe in Paris. They stand apart, with buildings between them.
@@ -239,8 +239,8 @@ One web app works on all screens, so the shared base comes first.
 
 - [x] A shooting star every 23 seconds on clear nights (2026-11-24, `drawShootingStar` in `sky/sky.js`).
 - [x] Northern lights on clear winter nights (2026-11-24, `sky/northern-lights.js`). Clouds hide them like the stars.
-- [x] Little animals (2026-11-24, `seasons/animals.js`): a mother duck and 2 ducklings swim across the autumn lake, and fireflies blink over the summer beach at night.
-- [x] A deer in the winter snow (2026-11-24, `makeDeerModel` in `seasons/animals.js`). It grazes, and lifts its head for 3 seconds in every 12. It is a model, so it can be dragged in the edit mode.
+- [x] Little animals (2026-11-24, `life/animals.js`): a mother duck and 2 ducklings swim across the autumn lake, and fireflies blink over the summer beach at night.
+- [x] A deer in the winter snow (2026-11-24, `makeDeerModel` in `life/animals.js`). It grazes, and lifts its head for 3 seconds in every 12. It is a model, so it can be dragged in the edit mode.
 
 ## Decisions
 

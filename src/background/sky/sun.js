@@ -5,7 +5,7 @@ import { getShownUtcOffsetMinutes } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
 import { toRadians } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
-import { showSkylineForCity } from "../drawing/skyline.js";
+import { showSkylineForCity } from "../places/skyline.js";
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
 
 // The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its

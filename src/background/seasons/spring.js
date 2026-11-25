@@ -24,7 +24,7 @@ import {
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
-import { drawSkyline } from "../drawing/skyline.js";
+import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import {
   LATE_SPRING_FIREFLY_COUNT,
@@ -32,7 +32,7 @@ import {
   drawFireflies,
   drawJumpingFish,
   isLateSpring,
-} from "./animals.js";
+} from "../life/animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.

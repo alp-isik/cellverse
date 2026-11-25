@@ -12,3 +12,6 @@ dist/
 
 # Frames for the README GIF.
 tools/gif/out/
+
+# The cache Python makes for the tool scripts.
+__pycache__/

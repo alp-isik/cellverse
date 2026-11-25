@@ -34,7 +34,7 @@ import "./background/weather/rain.js";
 import "./background/weather/snow.js";
 import "./background/weather/fog.js";
 import "./background/weather/thunder.js";
-import "./background/weather/weather-icons.js";
+import "./ui/weather-icon.js";
 import "./ui/edit.js";
 import "./background/main.js";
 import "./ui/demo.js";

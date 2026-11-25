@@ -24,8 +24,8 @@ import {
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
-import { drawDucks, drawJumpingFish, drawSquirrel } from "./animals.js";
-import { drawSkyline } from "../drawing/skyline.js";
+import { drawDucks, drawJumpingFish, drawSquirrel } from "../life/animals.js";
+import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { drawSydneyFerry } from "../world/ferry.js";
 

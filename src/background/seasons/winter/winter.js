@@ -29,8 +29,8 @@ import {
 } from "../../drawing/pines.js";
 import { CABIN, drawCabin, drawChimneySmoke, drawWindowLightOnSnow, getCabinRoofPeakY } from "./cabin.js";
 import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddleX } from "./cabin-path.js";
-import { drawSnowAnimal, makeDeerModel } from "../animals.js";
-import { drawSkyline } from "../../drawing/skyline.js";
+import { drawSnowAnimal, makeDeerModel } from "../../life/animals.js";
+import { drawSkyline } from "../../places/skyline.js";
 import { drawWalkPath } from "../../drawing/walk-path.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.

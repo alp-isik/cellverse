@@ -13,7 +13,7 @@ import { drawRain } from "./rain.js";
 import { drawSnow } from "./snow.js";
 import { drawFog } from "./fog.js";
 import { drawLightningFlash } from "./thunder.js";
-import { drawWeatherIcon } from "./weather-icons.js";
+import { drawWeatherIcon } from "../../ui/weather-icon.js";
 import { drawCloudShadows } from "./cloud-shadows.js";
 import { getWindSpeed } from "./wind.js";
 import { drawSmallText } from "../../ui/pixel-font.js";

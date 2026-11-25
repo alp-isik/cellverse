@@ -11,7 +11,7 @@ import { setShownTimeZone } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../core/geocoding.js";
 import { findRealPlaceName, place } from "../background/sky/sun.js";
 import { refreshWeather } from "../background/weather/weather.js";
-import { showSkylineForCity } from "../background/drawing/skyline.js";
+import { showSkylineForCity } from "../background/places/skyline.js";
 
 // How many matching cities the list shows.
 const MAX_CHOICES = 5;

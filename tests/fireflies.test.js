@@ -1,7 +1,7 @@
 // The fireflies show only where and when they really glow.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { isFireflyPlace, isLateSpring } from "../src/background/seasons/animals.js";
+import { isFireflyPlace, isLateSpring } from "../src/background/life/animals.js";
 import { place } from "../src/background/sky/sun.js";
 import { resetPageTime, setPageTime } from "../src/core/time.js";
 

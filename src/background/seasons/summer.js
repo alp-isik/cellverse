@@ -25,7 +25,7 @@ import { drawReflection } from "../sky/sky.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
 import { drawRainRings } from "../weather/rain.js";
-import { SUMMER_FIREFLY_COUNT, drawFireflies, drawGulls, isNight } from "./animals.js";
+import { SUMMER_FIREFLY_COUNT, drawFireflies, drawGulls, isNight } from "../life/animals.js";
 import { getWindStrength, isTooStormyToBeOut } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
