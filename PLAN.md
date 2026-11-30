@@ -9,7 +9,7 @@ Last update: 2026-11-25.
 Last session: 2026-11-25: the water of the place picks each lake scene's version: sea, lake, river or fields with farms (devlog entry 36). Before that the same day: the land facts, the mild winter park, the seasons from the climate (ERA5) and 4 summer scenes in the tropics.
 
 - Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
-- Next, in this order (Alp and Claude, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
+- Next, in this order (Alp, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
   1. Done 2026-11-25: **the season model**, merged to `main` (phase 7, below). The seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes.
   2. Done 2026-11-25: **scenes that fit the place** (phase 7): the mild winter, the spring trees by place and the summer scenes by place. The next scenes come with the land (3).
   3. **The land fits the place** (phase 7): sea, lake, mountains and trees that fit the place. Done so far: the land facts, the mountains, and the water of the place in every season (sea, lake, river or fields). Next: real roads and bridges, a fjord or an open coast, and the other kinds of landscape. It changes the whole world, so it comes before more buildings and landmarks: where a landmark stands depends on the land. Alp, 2026-11-25: "a big step": first a way to tell if the place has a sea, a lake or mountains (Ås still shows a beach), then a landscape for every kind of land (see "Every kind of landscape" in phase 7).
@@ -351,6 +351,8 @@ One web app works on all screens, so the shared base comes first.
 
 ## Parked ideas
 
+- [ ] **ASCII mode** (Alp, 2026-11-30): a switch in the demo panel that shows the whole scene as text characters. Draw the scene as now, then turn the finished frame into characters as the last step, so no season, tree or landmark changes. Each character takes the color and the brightness of its spot. The clock stays in the pixel font, so it stays easy to read. First step: one still scene, to pick the size of the characters. Check `npm run speed` before and after.
+- [ ] **Better effects with pixelfx** (Alp, 2026-11-30; [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx), MIT): 244 pixel art effects in plain JavaScript, with weather and nature in the list. Use it to see how a good effect moves, for the rain, the snow, the thunder, the leaves, the butterflies and the puddles. Try one first: the thunder. The style must still match ours. If its code is copied, keep its MIT license text with it.
 - [x] A shooting star every 23 seconds on clear nights (2026-11-24, `drawShootingStar` in `sky/sky.js`).
 - [x] Northern lights on clear winter nights (2026-11-24, `sky/northern-lights.js`). Clouds hide them like the stars.
 - [x] Little animals (2026-11-24, `life/animals.js`): a mother duck and 2 ducklings swim across the autumn lake, and fireflies blink over the summer beach at night.
