@@ -31,7 +31,7 @@ Clothes for each season (PLAN.md, open feedback: "Clothes for each season"). Alp
 
 - More beach trees by place: a stone pine on a Mediterranean coast that is too cold for palms (Istanbul, Rome), pines on the dunes of the North Sea and the Baltic (PLAN.md).
 - Check the OpenStreetMap water live when the public Overpass servers are not full: search Ås, Hamar and Berlin (PLAN.md, "Check the box question live"). Check the Ås lake bug at the same time.
-- After the clothes, from the plan: better butterflies, the tour shows other parts of the town, real roads and bridges, a tractor.
+- After the clothes, from the plan: a city in front instead of farms for a big city (Beijing), better butterflies, the tour shows other parts of the town, real roads and bridges, a tractor.
 
 ## Files
 
