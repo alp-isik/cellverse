@@ -317,6 +317,7 @@ One web app works on all screens, so the shared base comes first.
 
 ## Small items
 
+- [ ] **A shorter plan and a split devlog** (Alp, 2026-11-30). This plan is 72 KB and the devlog is 61 KB, too long to read in one go. Take the done items out of the plan (check first that the devlog has them), and move the old devlog entries to their own files in `devlog/`.
 - [x] **The demo panel for every visitor** (Alp, 2026-11-25: "i think we could make the current demo to be the actual page"). The panel shows without `?demo`. Hide is remembered in the browser, and Demo in the corner brings it back. The Edit button and the E key work only with `?edit`. `?panel=off` leaves it out for the tools.
 - [ ] **Time and units in the visitor's own style** (Alp, 2026-11-25). Now the clock is 24 hours, and the weather line is °C and km/h, like en-GB, for everyone. Follow the visitor's own browser language (`navigator.language`, with `Intl.DateTimeFormat` for 12 or 24 hours): a visitor from the US gets 3:45 PM, °F and mph, and a visitor from Norway gets 15:45, °C and km/h. It follows the visitor, not the searched city: a person in the US who looks at Oslo still reads °F. Maybe a small switch in the panel later. Check that 12-hour time with AM and PM fits the pixel clock.
 - [x] Speed (2026-11-21): a frame took 11 to 18 ms, now about 2 to 4 ms (`tools/speed/time-frames.js`). The 2 joins beside a season were drawn while off the screen, and their margins never show. The palm's crown is cached at 48 moments of its sway loop.
