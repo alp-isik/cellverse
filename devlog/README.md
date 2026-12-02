@@ -41,6 +41,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 35  | 2026-11-25 | [Scenes by place, and the land](#35-scenes-by-place-and-the-land) |
 | 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](#36-the-water-of-the-place-sea-lake-river-or-fields) |
 | 37  | 2026-11-25 | [Trees that fit the place](#37-trees-that-fit-the-place) |
+| 38  | 2026-12-02 | [Public on GitHub](#38-public-on-github) |
 
 ## 1. First clock
 
@@ -299,14 +300,14 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 
 2026-11-23
 
-This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It was my first app with the Open-Meteo API, and the clock's weather code came from it.
+This is how my weather app looked. It was my first app with the Open-Meteo API, and the clock's weather code came from it.
 
 ![My weather app: Oslo, 1.1 °C, clear sky](images/08-weather-app.png)
 ![The dark theme](images/15-weather-app-dark.png)
 ![A search for Sydney: 21.8 °C, overcast](images/15-weather-app-sydney.png)
 
 - It had: a city search, the temperature, the weather in words with an icon, the humidity, the wind, and a light and a dark theme.
-- Changed: its weather code is in the clock now, so the repo is archived on GitHub. It is read-only, and its [live demo](https://alp-isik.github.io/weather-app/) still works.
+- Changed: its weather code is in the clock now, so the repo is archived on GitHub. It was deleted on 2026-12-02 (see entry 38). These screenshots are what is left of it.
 - Changed: the repo is no longer in my github folder.
 - Next from it: the city search comes into the clock in phase 6.
 
@@ -665,6 +666,15 @@ This is how my [weather app](https://github.com/alp-isik/weather-app) looked. It
 - Fixed: the far end of the farm roofs slopes like the gable, so the roof reads as seen at an angle (Alp's sketch). The houses and the barns, in all styles and sizes.
 - Tried: a pine next to the birch. It has the shape of a spruce, which does not grow on a beach, so it went.
 - Learned: the bay needs no rule. It shows only where it is summer all year, and palms grow there.
+
+## 38. Public on GitHub
+
+2026-12-02
+
+- Changed: the repo is public now. A scan of the whole git history found no secrets.
+- Changed: Pixel Window is on my GitHub profile README in place of the old weather app.
+- Removed: the archived `weather-app` repo. Entry 17 keeps its screenshots.
+- No license file on purpose: people can read the code, but not reuse it.
 
 ## Next
 

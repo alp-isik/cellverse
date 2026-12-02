@@ -305,8 +305,7 @@ Alp, 2026-11-25: every place should look like itself, not like one loop for all 
 One web app works on all screens, so the shared base comes first.
 
 - Shared base:
-  - [ ] When the repo is public: put Pixel Window on the GitHub profile README in place of `weather-app`, and fix the links to it in devlog entry 17. Then delete the archived `weather-app` repo (Alp, 2026-11-30; ask once more first).
-  - [ ] Put it online on GitHub Pages, so each device can open it by a web address. The workflow is ready (2026-11-24, `.github/workflows/deploy-pages.yml`): it builds the page and publishes it, when started by hand. First the repo must be public (or on a paid plan), and Settings > Pages must use "GitHub Actions". Alp decides.
+  - [ ] Put it online on GitHub Pages, so each device can open it by a web address. The workflow is ready (2026-11-24, `.github/workflows/deploy-pages.yml`): it builds the page and publishes it, when started by hand. The repo is public now (2026-12-02). Next: Settings > Pages must use "GitHub Actions". Alp decides.
   - [x] A web app manifest (a small file with the app's name, icon and full-screen mode) and the Apple meta tags, so a browser can install the clock as an app (2026-11-24, `public/manifest.webmanifest`). The icons were a square of the winter night at first. Now they are a pixel picture (see "A symbol for the website").
   - [x] Fit any screen shape (2026-11-21): wide screens show the whole scene as before. A screen held upright shows the middle (clock, lake and moon), with a small "Rotate for the full view" hint that can be closed. The clock, the demo panel and the edit bar fit on a phone and a tablet. Screenshot cases for an upright phone, an upright tablet and a phone on its side.
   - [x] Keep the screen on with the Screen Wake Lock API (2026-11-24, `ui/wake-lock.js`), only when the clock runs as an installed app, so a normal tab does not stop the computer from sleeping.
