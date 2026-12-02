@@ -11,13 +11,28 @@ const placeCanvas = document.getElementById("place-pixels");
 const placeText = document.getElementById("place-text");
 let shownName = null;
 
+// A longer name is cut and ends in "...", so it stays readable on a phone. On a narrow screen, a name
+// that is still too wide shrinks to fit (see #place-row in styles.css).
+const MAX_SHOWN_NAME_LENGTH = 40;
+
+// The name as the pixel text shows it: the whole name, or the start of a long one with "...".
+export function shortenPlaceName(name) {
+  // Array.from splits the name into characters, so the cut never splits a character in two.
+  const characters = Array.from(name);
+  if (characters.length <= MAX_SHOWN_NAME_LENGTH) {
+    return name;
+  }
+  return characters.slice(0, MAX_SHOWN_NAME_LENGTH - 3).join("").trimEnd() + "...";
+}
+
 function updatePlaceName() {
   // The canvas is drawn again only when the name changes.
   if (place.name === shownName) {
     return;
   }
   shownName = place.name;
-  drawSmallText(placeCanvas, place.name);
+  drawSmallText(placeCanvas, shortenPlaceName(place.name));
+  // Screen readers get the whole name.
   placeText.textContent = place.name;
 }
 

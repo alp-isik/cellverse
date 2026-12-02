@@ -34,9 +34,6 @@ export const place = {
   isSearchedCity: false,
 };
 
-// Used on days when the sun does not rise or does not set (near the poles).
-const FALLBACK_SUN_TIMES = { sunrise: 6, sunset: 20, highestAngle: 45 };
-
 // How high the sun or moon climbs above the horizon, in canvas pixels.
 // SUN_ARC_HEIGHT is for a sun straight overhead. A lower sun climbs less.
 const SUN_ARC_HEIGHT = 80;
@@ -74,15 +71,34 @@ function savePlace(answer) {
   }
 }
 
+// True while the name of the visitor's own place is not known because the lookup failed, for example
+// without the network. Then each weather refresh asks again (findMissingPlaceName, see weather.js).
+let isPlaceNameMissing = false;
+
 // Finds the name and the population of the visitor's own place, the same way as for a searched city:
 // the name from the coordinates, then the city by that name (see core/geocoding.js).
 // Until then, and without the network, the coordinates are the name.
 export async function findRealPlaceName() {
-  const latitude = place.latitude;
-  const longitude = place.longitude;
-  place.name = getCoordinatesLabel(latitude, longitude);
+  place.name = getCoordinatesLabel(place.latitude, place.longitude);
   place.city = null;
   showSkylineForCity(null);
+  await lookUpRealPlaceName();
+}
+
+// Asks again for the name of the own place, when the last lookup failed and the own place still shows.
+// BigDataCloud is asked only until it answers once: findPlaceName saves the answer (see geocoding.js).
+export function findMissingPlaceName() {
+  if (!isPlaceNameMissing || place.isSearchedCity) {
+    return;
+  }
+  lookUpRealPlaceName();
+}
+
+// The lookup for findRealPlaceName. If it fails, isPlaceNameMissing marks it for the next try.
+async function lookUpRealPlaceName() {
+  const latitude = place.latitude;
+  const longitude = place.longitude;
+  isPlaceNameMissing = false;
   try {
     const placeName = await findPlaceName(latitude, longitude);
     // A city from the search keeps its name. The house button asks again (see city-search.js).
@@ -98,7 +114,8 @@ export async function findRealPlaceName() {
     place.city = city;
     showSkylineForCity(city);
   } catch {
-    // No network: the place keeps the name it has.
+    // No network: the place keeps the name it has, and the next weather refresh asks again.
+    isPlaceNameMissing = true;
   }
 }
 
@@ -107,6 +124,20 @@ function showRealPlace(latitude, longitude) {
   place.latitude = latitude;
   place.longitude = longitude;
   findRealPlaceName();
+}
+
+// The location the browser gave while a searched city showed, or null. The house button goes there.
+let locationFoundDuringSearch = null;
+
+// For the house button, after it put back the own place (see city-search.js). If the browser gave the
+// real location while the searched city showed, the page moves there now. Returns true when it did.
+export function showLocationFoundDuringSearch() {
+  if (locationFoundDuringSearch === null) {
+    return false;
+  }
+  showRealPlace(locationFoundDuringSearch.latitude, locationFoundDuringSearch.longitude);
+  locationFoundDuringSearch = null;
+  return true;
 }
 
 // Uses the saved answer if there is one. Otherwise the browser asks the user, one time.
@@ -128,8 +159,9 @@ export function askForRealLocation() {
   navigator.geolocation.getCurrentPosition(
     (position) => {
       savePlace({ latitude: position.coords.latitude, longitude: position.coords.longitude });
-      // A city from the search stays. The real place is used from the next visit.
+      // A city from the search stays. The house button goes to the real place.
       if (place.isSearchedCity) {
+        locationFoundDuringSearch = { latitude: position.coords.latitude, longitude: position.coords.longitude };
         return;
       }
       showRealPlace(position.coords.latitude, position.coords.longitude);
@@ -151,8 +183,13 @@ function getDayOfYear(date) {
   return Math.floor((date - startOfYear) / millisecondsPerDay);
 }
 
-// Returns sunrise and sunset as local decimal hours, for example 8.5 for 08:30,
-// and highestAngle: how high the sun gets at midday, in degrees above the horizon.
+// Returns the sun times of a day, as local decimal hours, for example 8.5 for 08:30:
+// - sunrise, sunset and solarNoon, the hour when the sun is highest.
+// - highestAngle: how high the sun gets at midday, in degrees above the horizon (below it when negative).
+// - polar: "night" on a day when the sun does not rise (polar night), "day" on a day when it does not
+//   set (midnight sun), and null on other days. A polar night has its sunrise and sunset at midday, so
+//   the day lasts 0 hours. A midnight sun has them 12 hours before and after midday, so it lasts 24.
+// - latitude and declination, for getSunHeight.
 // This is the "sunrise equation". It is correct to within a few minutes.
 export function getSunTimes(date, latitude, longitude) {
   const dayOfYear = getDayOfYear(date);
@@ -165,6 +202,19 @@ export function getSunTimes(date, latitude, longitude) {
   const equationOfTimeMinutes =
     9.87 * Math.sin(2 * yearAngle) - 7.53 * Math.cos(yearAngle) - 1.5 * Math.sin(yearAngle);
 
+  // The sun times are in the shown time zone: the computer's own, or a searched city's (see time.js).
+  const timeZoneHours = getShownUtcOffsetMinutes(date) / 60;
+  const solarNoon = 12 - longitude / 15 - equationOfTimeMinutes / 60 + timeZoneHours;
+  const sunTimes = {
+    sunrise: solarNoon,
+    sunset: solarNoon,
+    solarNoon: solarNoon,
+    highestAngle: 90 - Math.abs(latitude - sunDeclination),
+    polar: null,
+    latitude: latitude,
+    declination: sunDeclination,
+  };
+
   // The sun counts as up when its top edge shows. -0.833 degrees covers that
   // and the way the air bends the light.
   const sunAngleAtSunrise = toRadians(-0.833);
@@ -174,32 +224,60 @@ export function getSunTimes(date, latitude, longitude) {
     (Math.sin(sunAngleAtSunrise) - Math.sin(latitudeAngle) * Math.sin(declinationAngle)) /
     (Math.cos(latitudeAngle) * Math.cos(declinationAngle));
 
-  if (cosHourAngle < -1 || cosHourAngle > 1) {
-    return FALLBACK_SUN_TIMES;
+  // The sun stays under the horizon all day.
+  if (cosHourAngle > 1) {
+    sunTimes.polar = "night";
+    return sunTimes;
+  }
+  // The sun stays over the horizon all day.
+  if (cosHourAngle < -1) {
+    sunTimes.polar = "day";
+    sunTimes.sunrise = solarNoon - 12;
+    sunTimes.sunset = solarNoon + 12;
+    return sunTimes;
   }
 
   // Hours from sunrise to midday. The Earth turns 15 degrees each hour.
   const halfDayHours = (Math.acos(cosHourAngle) * 180) / Math.PI / 15;
-  // The sun times are in the shown time zone: the computer's own, or a searched city's (see time.js).
-  const timeZoneHours = getShownUtcOffsetMinutes(date) / 60;
-  const solarNoon = 12 - longitude / 15 - equationOfTimeMinutes / 60 + timeZoneHours;
+  sunTimes.sunrise = solarNoon - halfDayHours;
+  sunTimes.sunset = solarNoon + halfDayHours;
+  return sunTimes;
+}
 
-  return {
-    sunrise: solarNoon - halfDayHours,
-    sunset: solarNoon + halfDayHours,
-    highestAngle: 90 - Math.abs(latitude - sunDeclination),
-  };
+// How high the sun is at an hour of the day, in degrees above the horizon (below it when negative).
+// The Earth turns 15 degrees each hour, so the hour angle is 15 degrees for each hour from midday.
+export function getSunHeight(hour, sunTimes) {
+  const hourAngle = toRadians((hour - sunTimes.solarNoon) * 15);
+  const latitudeAngle = toRadians(sunTimes.latitude);
+  const declinationAngle = toRadians(sunTimes.declination);
+  const sinHeight =
+    Math.sin(latitudeAngle) * Math.sin(declinationAngle) +
+    Math.cos(latitudeAngle) * Math.cos(declinationAngle) * Math.cos(hourAngle);
+  return (Math.asin(sinHeight) * 180) / Math.PI;
 }
 
 export function isSunUp(hour, sunTimes) {
+  if (sunTimes.polar === "day") {
+    return true;
+  }
+  if (sunTimes.polar === "night") {
+    return false;
+  }
   if (hour >= sunTimes.sunrise && hour < sunTimes.sunset) {
     return true;
   }
   return false;
 }
 
-// Returns "dawn", "day", "dusk" or "night".
+// Returns "dawn", "day", "dusk" or "night". A polar night is night all day, and a midnight sun is day
+// all day. Their sky follows the real height of the sun (see getSkyColors in sky.js).
 export function getTimeOfDay(hour, sunTimes) {
+  if (sunTimes.polar === "night") {
+    return "night";
+  }
+  if (sunTimes.polar === "day") {
+    return "day";
+  }
   if (hour < sunTimes.sunrise - TWILIGHT_HOURS || hour >= sunTimes.sunset + TWILIGHT_HOURS) {
     return "night";
   }
@@ -215,7 +293,19 @@ export function getTimeOfDay(hour, sunTimes) {
 // The sun (or the moon at night) moves in an arc:
 // it comes up on the left, is highest in the middle, and goes down on the right.
 // The sun's arc follows its real height, so a winter sun in the north stays low.
+// Under the midnight sun, the sun crosses the sky once in 24 hours, from one midnight (its sunrise) to the
+// next, at its real height: low at midnight and highest at midday. In a polar night, the moon does the
+// same, highest at midnight.
 export function getSkyLightPosition(hour, sunTimes) {
+  if (sunTimes.polar === "day") {
+    const dayProgress = ((hour - sunTimes.sunrise + 24) % 24) / 24;
+    const sunHeight = Math.round(SUN_ARC_HEIGHT * Math.sin(toRadians(getSunHeight(hour, sunTimes))));
+    return {
+      x: Math.round(20 + dayProgress * (WIDTH - 40)),
+      y: HORIZON_Y - 6 - sunHeight,
+    };
+  }
+
   let progress;
   let arcHeight;
   if (isSunUp(hour, sunTimes)) {

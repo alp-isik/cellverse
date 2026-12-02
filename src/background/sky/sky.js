@@ -4,7 +4,7 @@ import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel } from "../drawing/canva
 import { mixColorSets, tintColors } from "../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 import { drawBands, drawCircle, drawColorPicture } from "../drawing/shapes.js";
-import { GOLDEN_HOURS, TWILIGHT_HOURS, getTimeOfDay } from "./sun.js";
+import { GOLDEN_HOURS, TWILIGHT_HOURS, getSunHeight, getTimeOfDay } from "./sun.js";
 import { getWindStrength } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { MOON_RADIUS } from "./moon.js";
@@ -126,9 +126,30 @@ const stars = makeRandomPoints(60, 0, 60, 501);
 // Each change from one time of day to the next fades over this many hours.
 const SKY_FADE_HOURS = 1;
 
+// The sky still has some light while the sun is less than this many degrees under the horizon (the
+// civil twilight). A sun less than this many degrees over the horizon gives the warm light of dusk.
+const TWILIGHT_DEGREES = 6;
+
+// The sky near the poles, on a day with no sunrise or no sunset. It follows the real height of the sun.
+// In a polar night, the sky turns toward the dawn colors around midday while the sun is less than
+// TWILIGHT_DEGREES under the horizon, the more the closer it is. Under the midnight sun, the sky turns
+// toward the dusk colors around midnight while the sun is low.
+function getPolarSkyColors(hour, sunTimes) {
+  const sunHeight = getSunHeight(hour, sunTimes);
+  if (sunTimes.polar === "night") {
+    const twilightShare = Math.min(1, Math.max(0, 1 + sunHeight / TWILIGHT_DEGREES));
+    return mixColorSets(SKY_COLORS.night, SKY_COLORS.dawn, twilightShare);
+  }
+  const lowSunShare = Math.min(1, Math.max(0, 1 - sunHeight / TWILIGHT_DEGREES));
+  return mixColorSets(SKY_COLORS.day, SKY_COLORS.dusk, lowSunShare);
+}
+
 // Returns the sky colors for an hour. Near a change, such as dusk to night,
 // it mixes the two color sets, so the change is slow and smooth.
 export function getSkyColors(hour, sunTimes) {
+  if (sunTimes.polar !== null) {
+    return getPolarSkyColors(hour, sunTimes);
+  }
   const changes = [
     { hour: sunTimes.sunrise - TWILIGHT_HOURS, from: "night", to: "dawn" },
     { hour: sunTimes.sunrise + GOLDEN_HOURS, from: "dawn", to: "day" },

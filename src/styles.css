@@ -84,12 +84,24 @@ body {
     margin-bottom: calc(2 * var(--fine-pixel));
 }
 
-/* The place name, and the house button next to it while a searched city shows. */
+/* The place name, and the house button next to it while a searched city shows. The row stays on the
+   screen: a long name shrinks (min-width: 0 lets it), and the magnifier and the house keep their size. */
 #place-row {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: calc(1 * var(--fine-pixel));
+    max-width: 94vw;
+}
+
+#place,
+#place-pixels {
+    min-width: 0;
+}
+
+#place-search-icon,
+#place-home {
+    flex-shrink: 0;
 }
 
 /* The place name with the magnifier, and the house: buttons without the look of a form button. On

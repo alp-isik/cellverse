@@ -119,14 +119,23 @@ export function getDateAtHour(date, hour) {
   return fromShownTime(new Date(startOfDay.getTime() + hour * 60 * 60 * 1000));
 }
 
-function startAtTestHour() {
+// The hour from ?hour= in the address, or null when there is none. An hour that is not a number, or
+// not an hour of the day (from 0 up to 24), is left out too.
+export function getTestHour() {
   const testHourText = getTestValue("hour");
   if (testHourText === null) {
-    return;
+    return null;
   }
-
   const testHour = Number(testHourText);
-  if (Number.isNaN(testHour)) {
+  if (Number.isNaN(testHour) || testHour < 0 || testHour >= 24) {
+    return null;
+  }
+  return testHour;
+}
+
+function startAtTestHour() {
+  const testHour = getTestHour();
+  if (testHour === null) {
     return;
   }
   setPageTime(getDateAtHour(new Date(), testHour));
