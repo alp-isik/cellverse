@@ -18,6 +18,8 @@ function fetchAnswering(answer) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  // findPlaceName saves its answers, so each test starts with none.
+  localStorage.clear();
 });
 
 describe("getCityLabel", () => {
@@ -109,6 +111,40 @@ describe("findPlaceName", () => {
     const address = fakeFetch.mock.calls[0][0];
     expect(address).toContain("latitude=59.91");
     expect(address).toContain("longitude=10.75");
+  });
+
+  it("asks only once for a place, also on a later visit", async () => {
+    const fakeFetch = fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" });
+    vi.stubGlobal("fetch", fakeFetch);
+    const firstAnswer = await findPlaceName(59.912, 10.746);
+    const laterAnswer = await findPlaceName(59.913, 10.749);
+    expect(laterAnswer).toEqual(firstAnswer);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("remembers a place with no name too", async () => {
+    const fakeFetch = fetchAnswering({ city: "", locality: "", countryName: "", countryCode: "" });
+    vi.stubGlobal("fetch", fakeFetch);
+    await findPlaceName(0, -30);
+    expect(await findPlaceName(0, -30)).toBe(null);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks again for another place", async () => {
+    const fakeFetch = fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" });
+    vi.stubGlobal("fetch", fakeFetch);
+    await findPlaceName(59.91, 10.75);
+    await findPlaceName(60.39, 5.32);
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("still works when the browser blocks saving", async () => {
+    vi.stubGlobal("fetch", fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" }));
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect((await findPlaceName(59.91, 10.75)).name).toBe("Oslo");
+    setItem.mockRestore();
   });
 });
 

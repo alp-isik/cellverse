@@ -66,15 +66,48 @@ export async function findCity(name, countryCode = "") {
   return cities[0];
 }
 
-// Asks BigDataCloud for the name of the place at these coordinates. Returns { name, countryName,
-// countryCode }, or null when the place has no name (for example out at sea).
+// The answers of BigDataCloud are saved in the browser (localStorage), one per rounded place. Its fair use
+// policy allows a call only for the location the browser has just given, not for a saved one. The location
+// is saved in sun.js, so on the next visit the name comes from here, and BigDataCloud is not asked again.
+const SAVED_PLACE_NAMES_KEY = "pixel-window place names";
+
+// Returns the saved answers by place, like { "59.91,10.75": { name, countryName, countryCode } }.
+// localStorage can be blocked, for example in a private window. Then nothing is saved.
+function readSavedPlaceNames() {
+  try {
+    const savedText = localStorage.getItem(SAVED_PLACE_NAMES_KEY);
+    if (savedText === null) {
+      return {};
+    }
+    return JSON.parse(savedText);
+  } catch {
+    return {};
+  }
+}
+
+function savePlaceName(placeKey, placeName) {
+  try {
+    const savedNames = readSavedPlaceNames();
+    savedNames[placeKey] = placeName;
+    localStorage.setItem(SAVED_PLACE_NAMES_KEY, JSON.stringify(savedNames));
+  } catch {
+    // Not saved, so the page asks again on the next visit.
+  }
+}
+
+// Asks BigDataCloud for the name of the place at these coordinates, once per place (see above). Returns
+// { name, countryName, countryCode }, or null when the place has no name (for example out at sea).
 // The coordinates are rounded to about 1 km, like for the weather, so the exact place is not sent.
 export async function findPlaceName(latitude, longitude) {
-  const params = new URLSearchParams({
-    latitude: latitude.toFixed(2),
-    longitude: longitude.toFixed(2),
-    localityLanguage: "en",
-  });
+  const latitudeText = latitude.toFixed(2);
+  const longitudeText = longitude.toFixed(2);
+  const placeKey = latitudeText + "," + longitudeText;
+  const savedNames = readSavedPlaceNames();
+  if (Object.hasOwn(savedNames, placeKey)) {
+    return savedNames[placeKey];
+  }
+
+  const params = new URLSearchParams({ latitude: latitudeText, longitude: longitudeText, localityLanguage: "en" });
   const response = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?" + params.toString());
   if (!response.ok) {
     throw new Error("The reverse geocoding API answered " + response.status);
@@ -85,10 +118,12 @@ export async function findPlaceName(latitude, longitude) {
   if (name === undefined || name === "") {
     name = answer.locality;
   }
-  if (name === undefined || name === "") {
-    return null;
+  let placeName = null;
+  if (name !== undefined && name !== "") {
+    placeName = { name: name, countryName: answer.countryName, countryCode: answer.countryCode };
   }
-  return { name: name, countryName: answer.countryName, countryCode: answer.countryCode };
+  savePlaceName(placeKey, placeName);
+  return placeName;
 }
 
 // The name of a city for the widget under the clock, like "Sydney, Australia".

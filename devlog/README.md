@@ -676,6 +676,9 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Removed: the archived `weather-app` repo. Entry 17 keeps its screenshots.
 - Added: the clock is live on GitHub Pages: [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/).
 - No license file on purpose: people can read the code, but not reuse it.
+- Changed: the repo was made again on GitHub with the same history, so old commits from before a history rewrite are gone.
+- Fixed: the place name is saved in the browser, so BigDataCloud is asked only once per place, as its fair use policy asks. Tested in Chrome: a reload sends no new request.
+- Fixed: the privacy part of the README now names OpenStreetMap too. The location goes there, rounded to about 100 m, for the water near the place.
 
 ## Next
 
@@ -684,4 +687,3 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Tell a fjord from an open coast, so an open coast shows the open sea.
 - Far mountains from a wider view, so Denver sees the Rockies.
 - A few houses for every known place.
-- Put the clock online on GitHub Pages.
