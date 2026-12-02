@@ -15,7 +15,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
   - **Autumn**: a view from a hill over a lake, with orange and red trees, a bench, falling leaves, ducks and a jumping fish on the lake, and a squirrel
   - **Winter**: snowy mountains, a frozen lake, a pine forest, pines that sway in the wind, a cabin with a smoking chimney, a Christmas tree with a star and blinking lights, falling snow, a grazing deer, a hare by day and a fox at night with their tracks, and a belt of northern lights on clear nights
   - **Mild winter**, for a place where the coldest month stays above 0 °C, like London or Istanbul: a park by open grey water with ducks, bare trees, a holly bush, puddles on the path, and frost on the grass on clear, cold nights that melts in the morning
-- The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location
+- The sky follows the real sun: dawn, day, dusk and night, with sunrise and sunset worked out for your location. Near the poles it shows the real polar night, with a dim twilight at midday, and the midnight sun, low in the sky at midnight
 - The sun moves across the sky during the day and climbs as high as the real sun, so a northern winter sun stays low. At night, a moon in its real phase and blinking stars take its place, with a shooting star now and then
 - Smooth changes: the colors fade over an hour from one time of day to the next, and when the season changes, the camera slides to it the short way around. The four seasons are one world, with a strip between each two where one season turns into the next
 - Painted look: trees, pines and palm leaves made of layered marker strokes, mountains with snow gullies, puffy shaded clouds and grass blades, inspired by tree drawings on Instagram
@@ -50,11 +50,11 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```
    `npm run dev` starts it without opening the browser. In VS Code, the task "Start Pixel Window" does the same (Ctrl+Shift+B).
 
-To run the tests, run `npm test` (Vitest, in jsdom). GitHub runs them and the build on every push (`.github/workflows/test.yml`). To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages, when it is started in the Actions tab.
+To run the tests, run `npm test` (Vitest, in jsdom). GitHub runs them and the build on every push (`.github/workflows/test.yml`). To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages on every push to `main`, after the tests pass.
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
-The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Also rounded to about 1 km, it goes to the Open-Meteo historical weather API one time, for the seasons. It also goes one time to the free BigDataCloud API for the name of the place, and the name is saved in the browser. Rounded to about 100 m, it goes one time to the free Overpass API of OpenStreetMap, for the sea, lakes and rivers near the place. The answer is saved in the browser. It is not sent anywhere else. If you say no, the clock uses Oslo.
+The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Also rounded to about 1 km, it goes to the Open-Meteo historical weather API one time, for the seasons. It also goes to the free BigDataCloud API for the name of the place, until it gets one answer, and the name is saved in the browser. Rounded to about 100 m, it goes one time to the free Overpass API of OpenStreetMap, for the sea, lakes and rivers near the place. The answer is saved in the browser. It is not sent anywhere else. If you say no, the clock uses Oslo.
 
 ### Phones and tablets
 
@@ -93,7 +93,7 @@ package.json          the npm scripts: start, dev, build, test, screenshots, com
 vite.config.mjs       the Vite settings, and the test settings
 .vscode/              the VS Code tasks (Start Pixel Window, Chrome at max detail) and the Live Server setting
 .github/workflows/    test.yml runs the tests and the build on every push, deploy-pages.yml puts the
-                      clock on GitHub Pages when started by hand
+                      clock on GitHub Pages on every push to main
 src/
   index.js            loads every file of the app
   styles.css          layout, canvas scaling, the clock and the demo panel
@@ -140,7 +140,8 @@ src/
     main.js           draws the scene 12 times per second, 60 while the camera moves
                       (30 on a slow device)
 tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
-                      the seasons, settled snow, the weather retry, the join details, the
+                      the polar night and the midnight sun, the seasons, settled snow, the
+                      weather retry, the city search, the place name, the join details, the
                       scale of sizes and the hours when people walk
 tools/
   test-browser.js     starts Pixel Window on Vite and Chrome, for the tools below

@@ -8,7 +8,7 @@ import { getTestValue } from "../../core/test-values.js";
 import { isWeatherPossibleAt } from "../world/climate.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { mixColors } from "../drawing/colors.js";
-import { getSunDate, getSunTimes, isSunUp, place } from "../sky/sun.js";
+import { findMissingPlaceName, getSunDate, getSunTimes, isSunUp, place } from "../sky/sun.js";
 import { getMoonPhase } from "../sky/moon.js";
 import { drawRain } from "./rain.js";
 import { drawSnow } from "./snow.js";
@@ -116,9 +116,33 @@ export function getWeatherLook() {
   return WEATHER_LOOKS[getShownWeatherKind()];
 }
 
-// Asks Open-Meteo for the weather now. The place is rounded to about 1 km, which is enough for
-// the weather. If the network or the API fails, the last weather stays, and it asks again in a minute.
+// The place the weather in `weather` is for, like "59.91,10.75", or null while there is none.
+let weatherPlaceKey = null;
+
+// The shown place rounded to about 1 km, which is enough for the weather, like "59.91,10.75".
+function getWeatherPlaceKey() {
+  return place.latitude.toFixed(2) + "," + place.longitude.toFixed(2);
+}
+
+// No real weather: clear, with the widget hidden until the next answer comes.
+function clearWeather() {
+  weather.kind = "clear";
+  weather.temperature = null;
+  weather.windSpeed = 0;
+  weatherPlaceKey = null;
+  showWeatherWidget();
+}
+
+// Asks Open-Meteo for the weather now. If the network or the API fails, the last weather stays, and it
+// asks again in a minute. On a new place, the weather of the old place goes at once, so it does not
+// show there while the answer is on its way, or when it fails.
 export async function refreshWeather() {
+  // The name of the own place can be missing after a failure. Each refresh asks again (see sun.js).
+  findMissingPlaceName();
+  const placeKey = getWeatherPlaceKey();
+  if (placeKey !== weatherPlaceKey) {
+    clearWeather();
+  }
   const params = new URLSearchParams({
     latitude: place.latitude.toFixed(2),
     longitude: place.longitude.toFixed(2),
@@ -131,9 +155,14 @@ export async function refreshWeather() {
       return;
     }
     const answer = await response.json();
+    // The page moved to another place while the answer was on its way, so it is for the old place.
+    if (getWeatherPlaceKey() !== placeKey) {
+      return;
+    }
     weather.kind = getWeatherKind(answer.current.weather_code);
     weather.temperature = answer.current.temperature_2m;
     weather.windSpeed = answer.current.wind_speed_10m;
+    weatherPlaceKey = placeKey;
     showWeatherWidget();
   } catch (error) {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
@@ -141,11 +170,25 @@ export async function refreshWeather() {
   }
 }
 
+// A test temperature must be in this range, in degrees C: about the coldest and the hottest ever
+// measured on Earth.
+const LOWEST_TEST_TEMPERATURE = -90;
+const HIGHEST_TEST_TEMPERATURE = 60;
+
+// True for a number in the range above.
+function isPossibleTemperature(temperature) {
+  if (Number.isNaN(temperature) || temperature < LOWEST_TEST_TEMPERATURE || temperature > HIGHEST_TEST_TEMPERATURE) {
+    return false;
+  }
+  return true;
+}
+
 // The temperature to show: from ?temperature= in the address (for the screenshots and the GIF, which
-// have no network), or the real one. null while it is not known.
+// have no network), or the real one. null while it is not known. A test temperature that is not a
+// number, or out of the range above, is left out.
 export function getShownTemperature() {
   const testText = getTestValue("temperature");
-  if (testText !== null && !Number.isNaN(Number(testText))) {
+  if (testText !== null && isPossibleTemperature(Number(testText))) {
     return Number(testText);
   }
   return weather.temperature;

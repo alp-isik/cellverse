@@ -1,11 +1,13 @@
 # Builds the clock and puts it on GitHub Pages.
-# It runs only when you start it: the Actions tab, "Deploy to GitHub Pages", "Run workflow".
-# Before the first run: make the repo public (Pages on a private repo needs a paid plan), and in
-# Settings > Pages, set the source to "GitHub Actions".
-# To deploy on every push to main, add "push: { branches: [main] }" under "on".
+# It runs on every push to main, and when you start it: the Actions tab, "Deploy to GitHub Pages",
+# "Run workflow". The tests run first, so a push with a failing test does not go live.
+# Pages needs a public repo (on a private repo it needs a paid plan), and in Settings > Pages,
+# the source must be "GitHub Actions".
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +33,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

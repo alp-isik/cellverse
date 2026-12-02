@@ -4,6 +4,8 @@ The task at hand. Everything else is in [PLAN.md](PLAN.md). When this goal is do
 
 Branch: `main`.
 
+The 10 bug fixes of 2026-12-02 are done and live (devlog entry 38). A push to `main` now deploys to GitHub Pages, after the tests pass.
+
 ## Goal
 
 Clothes for each season (PLAN.md, open feedback: "Clothes for each season"). Alp: "beachwear, winter wear, jacket for autumn type stuff".

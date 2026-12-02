@@ -10,7 +10,7 @@
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../core/geocoding.js";
-import { findRealPlaceName, place } from "../background/sky/sun.js";
+import { findRealPlaceName, place, showLocationFoundDuringSearch } from "../background/sky/sun.js";
 import { refreshWeather } from "../background/weather/weather.js";
 import { showSkylineForCity } from "../background/places/skyline.js";
 
@@ -20,6 +20,8 @@ const MAX_CHOICES = 5;
 const TYPING_PAUSE_MS = 300;
 // A name needs at least this many letters before the list asks for matches.
 const MIN_NAME_LENGTH = 2;
+// The longest name the search box takes. The longest place names are about 85 letters.
+const MAX_NAME_LENGTH = 100;
 
 // The place name above the clock opens the search.
 const placeArea = document.getElementById("place-area");
@@ -33,13 +35,16 @@ const homeButton = document.getElementById("place-home");
 
 // The page's own place, kept while a city shows, so the house button can go back to it.
 let homePlace = null;
-// The cities in the list now, the best match first.
+// The cities in the list now, the best match first, and the typed name they are for.
 let shownChoices = [];
+let shownChoicesName = "";
 // The place in shownChoices of the city marked with the arrow keys, or -1 when none is marked.
 let markedIndex = -1;
 // Counts the requests for the list, so an old answer that comes late does not replace a newer one.
 let lastRequestNumber = 0;
 let typingTimer = null;
+// True once the visitor picked a city or went home, so a slow ?city= link does not replace that choice.
+let hasVisitorPicked = false;
 
 function openSearch() {
   form.hidden = false;
@@ -51,7 +56,7 @@ function closeSearch() {
   form.hidden = true;
   placeButton.setAttribute("aria-expanded", "false");
   input.value = "";
-  showChoices([]);
+  showChoices([], "");
   message.textContent = "";
   // A list that is still on its way must not show up later.
   clearTimeout(typingTimer);
@@ -88,12 +93,16 @@ function showHome() {
   if (homePlace === null) {
     return;
   }
+  hasVisitorPicked = true;
   Object.assign(place, homePlace);
   homePlace = null;
   setShownTimeZone(null);
   showSkylineForCity(place.city);
-  // The name of the own place was not found yet, for example because a search came first. Ask again.
-  if (place.city === null) {
+  // The browser can give the real location while a searched city shows. Then the own place is there
+  // now (see sun.js). Else, if the name of the own place was not found yet, for example because a
+  // search came first, it asks again.
+  const isMovedToRealLocation = showLocationFoundDuringSearch();
+  if (!isMovedToRealLocation && place.city === null) {
     findRealPlaceName();
   }
   setTestValue("city", null);
@@ -105,14 +114,16 @@ function showHome() {
 // Shows the picked city and closes the search. A ?city= from a link leaves the address, so a reload
 // goes back to the own place, not to the city of the link.
 function pickCity(city) {
+  hasVisitorPicked = true;
   showCity(city);
   setTestValue("city", null);
   closeSearch();
 }
 
-// Fills the list with a button for each city.
-function showChoices(cities) {
+// Fills the list with a button for each city. name is the typed name the cities are for.
+function showChoices(cities, name) {
   shownChoices = cities;
+  shownChoicesName = name;
   markedIndex = -1;
   choiceList.replaceChildren();
   for (const city of cities) {
@@ -158,7 +169,7 @@ async function updateChoices() {
   lastRequestNumber += 1;
   const requestNumber = lastRequestNumber;
   if (name.length < MIN_NAME_LENGTH) {
-    showChoices([]);
+    showChoices([], name);
     message.textContent = "";
     return;
   }
@@ -169,7 +180,7 @@ async function updateChoices() {
     if (requestNumber !== lastRequestNumber) {
       return;
     }
-    showChoices(cities);
+    showChoices(cities, name);
     if (cities.length === 0) {
       message.textContent = "No city found. Check the spelling.";
     } else {
@@ -188,14 +199,27 @@ function handleTyping() {
   typingTimer = setTimeout(updateChoices, TYPING_PAUSE_MS);
 }
 
-// Enter shows the city marked with the arrow keys, or else the best match. If the list is not there
-// yet, it asks first.
+// True when the list shows the cities for the text in the box now.
+function isListForTypedName() {
+  if (shownChoicesName === input.value.trim()) {
+    return true;
+  }
+  return false;
+}
+
+// Enter shows the city marked with the arrow keys, or else the best match. If the list is not for the
+// text in the box now, for example because Enter came right after typing, it asks first.
 async function handleSearch(event) {
   // The form would reload the page otherwise.
   event.preventDefault();
   clearTimeout(typingTimer);
-  if (shownChoices.length === 0) {
+  if (!isListForTypedName()) {
     await updateChoices();
+  }
+  // The text changed again while the list was on its way, or the request failed. Then Enter picks
+  // nothing, so it never shows a city for an old text.
+  if (!isListForTypedName()) {
+    return;
   }
   if (markedIndex >= 0) {
     pickCity(shownChoices[markedIndex]);
@@ -205,15 +229,16 @@ async function handleSearch(event) {
 }
 
 // Opens the city from ?city= in the address, if there is one. If it is not found, the page stays on
-// its own place.
+// its own place. If the visitor picked a city or went home while the answer was on its way, that
+// choice stays.
 async function showCityFromAddress() {
   const name = getTestValue("city");
   if (name === null || name.trim() === "") {
     return;
   }
   try {
-    const city = await findCity(name.trim());
-    if (city !== null) {
+    const city = await findCity(name.trim().slice(0, MAX_NAME_LENGTH));
+    if (city !== null && !hasVisitorPicked) {
       showCity(city);
     }
   } catch {
@@ -221,6 +246,7 @@ async function showCityFromAddress() {
   }
 }
 
+input.maxLength = MAX_NAME_LENGTH;
 showCityFromAddress();
 // The place name is a button, so the keyboard works too: Tab to it, then Enter or Space.
 placeButton.addEventListener("click", toggleSearch);

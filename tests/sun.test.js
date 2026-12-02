@@ -2,11 +2,25 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
-import { getSunDate, getSunTimes, place } from "../src/background/sky/sun.js";
+import {
+  findMissingPlaceName,
+  findRealPlaceName,
+  getSkyLightPosition,
+  getSunDate,
+  getSunHeight,
+  getSunTimes,
+  getTimeOfDay,
+  isSunUp,
+  place,
+} from "../src/background/sky/sun.js";
+import { getSkyColors } from "../src/background/sky/sky.js";
+import { HORIZON_Y } from "../src/background/drawing/canvas.js";
 import { setTestValue } from "../src/core/test-values.js";
 import { getSeason } from "../src/background/world/season.js";
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
+const TROMSO = { latitude: 69.65, longitude: 18.96 };
+const LONGYEARBYEN = { latitude: 78.22, longitude: 15.64 };
 // The sunrise equation is correct to within a few minutes, so the tests allow 10 minutes.
 const TEN_MINUTES_IN_HOURS = 10 / 60;
 
@@ -30,6 +44,116 @@ describe("getSunTimes", () => {
     // Sunrise about 03:54 and sunset about 22:44.
     expect(Math.abs(times.sunrise - 3.9)).toBeLessThan(TEN_MINUTES_IN_HOURS);
     expect(Math.abs(times.sunset - 22.73)).toBeLessThan(TEN_MINUTES_IN_HOURS);
+    expect(times.polar).toBe(null);
+  });
+});
+
+describe("a polar night", () => {
+  // Tromsø on 2 December: the sun does not rise, but it is only a little under the horizon at midday.
+  function getTromsoWinterTimes() {
+    setShownTimeZone("Europe/Oslo");
+    return getSunTimes(new Date("2026-12-02T11:00:00Z"), TROMSO.latitude, TROMSO.longitude);
+  }
+
+  it("has no sunrise, so it is night all day with no sun", () => {
+    const times = getTromsoWinterTimes();
+    expect(times.polar).toBe("night");
+    expect(isSunUp(12, times)).toBe(false);
+    expect(getTimeOfDay(12, times)).toBe("night");
+  });
+
+  it("gets some twilight around midday, and a dark night at midnight", () => {
+    const times = getTromsoWinterTimes();
+    expect(getSunHeight(times.solarNoon, times)).toBeLessThan(0);
+    expect(getSkyColors(times.solarNoon, times).starBrightness).toBeLessThan(0.5);
+    expect(getSkyColors(0, times).starBrightness).toBe(1);
+  });
+
+  it("stays dark at midday where the sun is far under the horizon", () => {
+    setShownTimeZone("Europe/Oslo");
+    const times = getSunTimes(new Date("2026-12-02T11:00:00Z"), LONGYEARBYEN.latitude, LONGYEARBYEN.longitude);
+    expect(times.polar).toBe("night");
+    expect(getSkyColors(times.solarNoon, times).starBrightness).toBe(1);
+  });
+});
+
+describe("a midnight sun", () => {
+  // Tromsø on 21 June: the sun does not set.
+  function getTromsoSummerTimes() {
+    setShownTimeZone("Europe/Oslo");
+    return getSunTimes(new Date("2026-06-21T10:00:00Z"), TROMSO.latitude, TROMSO.longitude);
+  }
+
+  it("has no sunset, so it is day all day", () => {
+    const times = getTromsoSummerTimes();
+    expect(times.polar).toBe("day");
+    expect(isSunUp(0.5, times)).toBe(true);
+    expect(getTimeOfDay(0.5, times)).toBe("day");
+  });
+
+  it("has a low sun at midnight and a high sun at midday, at its real height", () => {
+    const times = getTromsoSummerTimes();
+    // About 3 degrees over the horizon at midnight, and 44 at midday.
+    expect(Math.abs(getSunHeight(times.solarNoon + 12, times) - 3.1)).toBeLessThan(0.5);
+    expect(Math.abs(getSunHeight(times.solarNoon, times) - times.highestAngle)).toBeLessThan(0.01);
+    expect(getSkyLightPosition(0.5, times).y).toBeGreaterThan(HORIZON_Y - 15);
+    expect(getSkyLightPosition(times.solarNoon, times).y).toBeLessThan(HORIZON_Y - 50);
+  });
+
+  it("gets the warm light of dusk around midnight and a blue sky at midday", () => {
+    const times = getTromsoSummerTimes();
+    expect(getSkyColors(0.5, times).tintAmount).toBeGreaterThan(0);
+    expect(getSkyColors(times.solarNoon, times).tintAmount).toBe(0);
+  });
+});
+
+describe("findMissingPlaceName", () => {
+  const BERGEN = { name: "Bergen", country: "Norway", country_code: "NO", latitude: 60.39, longitude: 5.32, population: 285911 };
+
+  // A fetch with the answers of BigDataCloud and the Open-Meteo city search for Bergen.
+  function fetchForBergen() {
+    return vi.fn(async (address) => {
+      if (address.includes("bigdatacloud")) {
+        return { ok: true, json: async () => ({ city: "Bergen", countryName: "Norway", countryCode: "NO" }) };
+      }
+      return { ok: true, json: async () => ({ results: [BERGEN] }) };
+    });
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    place.longitude = OSLO.longitude;
+    place.isSearchedCity = false;
+  });
+
+  it("asks again for the name of the own place after a failed lookup, until it is known", async () => {
+    place.latitude = BERGEN.latitude;
+    place.longitude = BERGEN.longitude;
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    await findRealPlaceName();
+    expect(place.name).toBe("60.39° N, 5.32° E");
+
+    const fakeFetch = fetchForBergen();
+    vi.stubGlobal("fetch", fakeFetch);
+    findMissingPlaceName();
+    await vi.waitFor(() => expect(place.name).toBe("Bergen, Norway"));
+    const callCount = fakeFetch.mock.calls.length;
+    findMissingPlaceName();
+    expect(fakeFetch).toHaveBeenCalledTimes(callCount);
+  });
+
+  it("does not ask while a searched city shows", async () => {
+    place.latitude = BERGEN.latitude;
+    place.longitude = BERGEN.longitude;
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    await findRealPlaceName();
+
+    const fakeFetch = fetchForBergen();
+    vi.stubGlobal("fetch", fakeFetch);
+    place.isSearchedCity = true;
+    findMissingPlaceName();
+    expect(fakeFetch).not.toHaveBeenCalled();
   });
 });
 

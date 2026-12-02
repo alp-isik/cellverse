@@ -2,10 +2,19 @@
 // clock shows there. The tests give the same answer on any computer, whatever its own time zone.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { getCurrentHour, getDateAtHour, getShownUtcOffsetMinutes, setShownTimeZone, toShownTime } from "../src/core/time.js";
+import {
+  getCurrentHour,
+  getDateAtHour,
+  getShownUtcOffsetMinutes,
+  getTestHour,
+  setShownTimeZone,
+  toShownTime,
+} from "../src/core/time.js";
+import { setTestValue } from "../src/core/test-values.js";
 
 afterEach(() => {
   setShownTimeZone(null);
+  setTestValue("hour", null);
 });
 
 describe("getShownUtcOffsetMinutes", () => {
@@ -48,5 +57,19 @@ describe("the hour in the shown time zone", () => {
     setShownTimeZone("Asia/Tokyo");
     const oneInTheAfternoon = getDateAtHour(new Date("2026-11-24T00:00:00Z"), 13);
     expect(oneInTheAfternoon.toISOString()).toBe("2026-11-24T04:00:00.000Z");
+  });
+});
+
+describe("getTestHour", () => {
+  it("gives the hour from the address", () => {
+    setTestValue("hour", "6.5");
+    expect(getTestHour()).toBe(6.5);
+  });
+
+  it("leaves out an hour that is not a number or not an hour of the day", () => {
+    for (const testText of ["abc", "1e400", "99", "-5", "24"]) {
+      setTestValue("hour", testText);
+      expect(getTestHour()).toBe(null);
+    }
   });
 });

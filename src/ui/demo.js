@@ -102,8 +102,15 @@ function jumpToHour(hour) {
   setPageTime(getDateAtHour(getPageTime(), hour));
 }
 
+// On a day with no sunrise or no sunset near the poles, each time-of-day button jumps this many hours
+// from midday: Day to the highest sun or the lightest hour, Night to midnight.
+const POLAR_JUMP_HOURS_FROM_NOON = { dawn: -6, day: 0, dusk: 6, night: 12 };
+
 // The hour each time-of-day button jumps to, from the day's real sunrise and sunset.
 function getJumpHour(timeOfDay, sunTimes) {
+  if (sunTimes.polar !== null) {
+    return (sunTimes.solarNoon + POLAR_JUMP_HOURS_FROM_NOON[timeOfDay]) % 24;
+  }
   if (timeOfDay === "dawn") {
     return sunTimes.sunrise;
   }
@@ -344,6 +351,17 @@ function getSeasonAndScene(now) {
   return season + ", " + SCENES[sceneInView].title.toLowerCase();
 }
 
+// The sun times for the panel, like "sunrise 08:12, sunset 16:02". Near the poles, some days have none.
+function getSunTimesText(sunTimes) {
+  if (sunTimes.polar === "night") {
+    return "polar night: the sun does not rise today";
+  }
+  if (sunTimes.polar === "day") {
+    return "midnight sun: the sun does not set today";
+  }
+  return `sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
+}
+
 // Shows the page time, the season, the time of day and the sun times. Runs 5 times per second.
 function updatePanel() {
   const now = getPageTime();
@@ -376,8 +394,7 @@ function updatePanel() {
   });
 
   statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeasonAndScene(now)}, ${timeOfDay}`;
-  sunTimesLabel.textContent =
-    `sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
+  sunTimesLabel.textContent = getSunTimesText(sunTimes);
 
   jumpButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.jump === timeOfDay);

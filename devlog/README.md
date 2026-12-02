@@ -41,7 +41,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 35  | 2026-11-25 | [Scenes by place, and the land](#35-scenes-by-place-and-the-land) |
 | 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](#36-the-water-of-the-place-sea-lake-river-or-fields) |
 | 37  | 2026-11-25 | [Trees that fit the place](#37-trees-that-fit-the-place) |
-| 38  | 2026-12-02 | [Public on GitHub](#38-public-on-github) |
+| 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes) |
 
 ## 1. First clock
 
@@ -667,7 +667,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Tried: a pine next to the birch. It has the shape of a spruce, which does not grow on a beach, so it went.
 - Learned: the bay needs no rule. It shows only where it is summer all year, and palms grow there.
 
-## 38. Public on GitHub
+## 38. Public on GitHub, and bug fixes
 
 2026-12-02
 
@@ -679,6 +679,14 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the repo was made again on GitHub with the same history, so old commits from before a history rewrite are gone.
 - Fixed: the place name is saved in the browser, so BigDataCloud is asked only once per place, as its fair use policy asks. Tested in Chrome: a reload sends no new request.
 - Fixed: the privacy part of the README now names OpenStreetMap too. The location goes there, rounded to about 100 m, for the water near the place.
+- Fixed: near the poles, a day with no sunrise or no sunset used a made-up day from 06:00 to 20:00. Now a polar night is night all day, with a dim twilight at midday where the sun is only a little under the horizon (Tromsø), and the midnight sun stays up, low at midnight. The panel says "polar night" or "midnight sun".
+- Fixed: Enter in the search could show a city from the list of an older text. A late weather answer could replace the weather of the new city. When the weather of a new city failed, the old weather and its snow stayed. A slow `?city=` link could replace a city picked later.
+- Fixed: with no network at the start, the place name stayed as coordinates. Each weather refresh now asks again, only for the own place.
+- Fixed: a very long place name ran off a 390 px phone. It is cut to 40 characters with "...", and the row shrinks to fit.
+- Fixed: `?hour=1e400` and `?temperature=1e400` broke the clock and the widget. The search box takes at most 100 letters.
+- Fixed: the house button went to Oslo when the browser gave the location after a search. Now it goes to the real place.
+- Changed: the clock now goes live on every push to `main`, after the tests pass. Before, the deploy had to be started by hand.
+- Learned: the speed did not change: 2.3 to 3.8 ms per frame for a season, 6.8 to 9.1 ms for a join (Oslo; the speed tool has no polar place).
 
 ## Next
 

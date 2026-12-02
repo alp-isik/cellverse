@@ -2,11 +2,11 @@
 
 Checklist for the clock. `[x]` is done, `[ ]` is still to do. What the app does now is in the [README](README.md). The history with screenshots is in the [devlog](devlog/README.md). The rules for the look, the notes on the code and how to test are in [CLAUDE.md](CLAUDE.md).
 
-Last update: 2026-11-30.
+Last update: 2026-12-02.
 
 ## Now
 
-Last session: 2026-11-25: the water of the place picks each lake scene's version: sea, lake, river or fields with farms (devlog entry 36). Before that the same day: the land facts, the mild winter park, the seasons from the climate (ERA5) and 4 summer scenes in the tropics.
+Last session: 2026-12-02: public on GitHub Pages, and 10 bug fixes from a test run: the polar night and the midnight sun, the city search, the weather of a new place, the place name without the network or on a phone, bad test values, and the house button (devlog entry 38).
 
 - Live: [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/) (2026-12-02). To update it, run "Deploy to GitHub Pages" in the Actions tab.
 - Next, in this order (Alp, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.

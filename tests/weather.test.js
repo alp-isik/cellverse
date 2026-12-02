@@ -1,12 +1,44 @@
-// When the weather request fails, the clock asks again after a minute.
+// The real weather: it asks again after a minute when the request fails, it shows only the weather of
+// the place that shows now, and the test temperature in the address.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { refreshWeather } from "../src/background/weather/weather.js";
+import { getShownTemperature, refreshWeather, weather } from "../src/background/weather/weather.js";
+import { place } from "../src/background/sky/sun.js";
+import { setTestValue } from "../src/core/test-values.js";
+
+// The weather widget under the clock, as in index.html, so the weather can show.
+document.body.insertAdjacentHTML(
+  "beforeend",
+  `<div id="weather-widget" hidden>
+     <canvas id="weather-icon"></canvas>
+     <canvas id="weather-pixels"></canvas>
+     <span id="weather-text"></span>
+   </div>`,
+);
+
+const OSLO = { latitude: 59.91, longitude: 10.75 };
+const TOKYO = { latitude: 35.69, longitude: 139.69 };
+const SYDNEY = { latitude: -33.87, longitude: 151.21 };
+
+function moveTo(city) {
+  place.latitude = city.latitude;
+  place.longitude = city.longitude;
+}
+
+// An answer of Open-Meteo, like the real one.
+function weatherAnswer(temperature, weatherCode) {
+  return {
+    ok: true,
+    json: async () => ({ current: { temperature_2m: temperature, weather_code: weatherCode, wind_speed_10m: 10 } }),
+  };
+}
 
 afterEach(() => {
   vi.clearAllTimers();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  setTestValue("temperature", null);
+  moveTo(OSLO);
 });
 
 describe("refreshWeather", () => {
@@ -21,5 +53,71 @@ describe("refreshWeather", () => {
     expect(failingFetch).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1000);
     expect(failingFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves out a late answer for a place the page has left", async () => {
+    // The answer for Tokyo comes only when the test lets it.
+    let answerTokyo = null;
+    const fakeFetch = vi.fn((address) => {
+      if (address.includes("latitude=35.69")) {
+        return new Promise((resolve) => {
+          answerTokyo = () => resolve(weatherAnswer(11.5, 2));
+        });
+      }
+      return Promise.resolve(weatherAnswer(24.6, 0));
+    });
+    vi.stubGlobal("fetch", fakeFetch);
+
+    moveTo(TOKYO);
+    const tokyoRequest = refreshWeather();
+    moveTo(SYDNEY);
+    await refreshWeather();
+    answerTokyo();
+    await tokyoRequest;
+
+    expect(weather.temperature).toBe(24.6);
+    expect(weather.kind).toBe("clear");
+  });
+
+  it("takes away the weather of the old place at once on a new place, also when the new answer fails", async () => {
+    vi.useFakeTimers();
+    moveTo(OSLO);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(-3.4, 71)));
+    await refreshWeather();
+    expect(weather.kind).toBe("snow");
+
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    moveTo(TOKYO);
+    await refreshWeather();
+    expect(weather.kind).toBe("clear");
+    expect(weather.temperature).toBe(null);
+    expect(document.getElementById("weather-widget").hidden).toBe(true);
+  });
+
+  it("keeps the last weather when a refresh for the same place fails", async () => {
+    vi.useFakeTimers();
+    moveTo(OSLO);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(-3.4, 71)));
+    await refreshWeather();
+
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    await refreshWeather();
+    expect(weather.kind).toBe("snow");
+    expect(weather.temperature).toBe(-3.4);
+  });
+});
+
+describe("getShownTemperature", () => {
+  it("shows a test temperature from the address", () => {
+    setTestValue("temperature", "-3");
+    expect(getShownTemperature()).toBe(-3);
+  });
+
+  it("leaves out a test temperature that is not a number or not possible on Earth", () => {
+    weather.temperature = 5;
+    for (const testText of ["abc", "1e400", "-999", "Infinity"]) {
+      setTestValue("temperature", testText);
+      expect(getShownTemperature()).toBe(5);
+    }
   });
 });
