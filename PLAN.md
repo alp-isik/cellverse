@@ -8,14 +8,13 @@ Last update: 2026-11-30.
 
 Last session: 2026-11-25: the water of the place picks each lake scene's version: sea, lake, river or fields with farms (devlog entry 36). Before that the same day: the land facts, the mild winter park, the seasons from the climate (ERA5) and 4 summer scenes in the tropics.
 
-- Waiting for Alp: GitHub Pages needs the repo to be public (or a paid plan). The workflow is ready.
+- Live: [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/) (2026-12-02). To update it, run "Deploy to GitHub Pages" in the Actions tab.
 - Next, in this order (Alp, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
   1. Done 2026-11-25: **the season model**, merged to `main` (phase 7, below). The seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes.
   2. Done 2026-11-25: **scenes that fit the place** (phase 7): the mild winter, the spring trees by place and the summer scenes by place. The next scenes come with the land (3).
   3. **The land fits the place** (phase 7): sea, lake, mountains and trees that fit the place. Done so far: the land facts, the mountains, and the water of the place in every season (sea, lake, river or fields). Next: real roads and bridges, a fjord or an open coast, and the other kinds of landscape. It changes the whole world, so it comes before more buildings and landmarks: where a landmark stands depends on the land. Alp, 2026-11-25: "a big step": first a way to tell if the place has a sea, a lake or mountains (Ås still shows a beach), then a landscape for every kind of land (see "Every kind of landscape" in phase 7).
   4. **Every place looks like itself** (phase 7 and 8): a few houses for every known place, landmarks where they really stand, then more landmarks from [docs/places.md](docs/places.md).
   5. Small items between the big steps: people that do not vanish at the edge of a scene, trunks that stay still in a storm, hail and other new weather, people, winter trees, the same quality for every part (the open feedback below).
-  6. Put it online on GitHub Pages (phase 9, shared base), so the clock has a web address for the CV and the portfolio. Only Alp's choice is missing: the repo must be public.
 - `main` holds the working version. Small changes go straight to `main`. A big feature that takes several commits gets a short branch, deleted after its merge.
 
 ## Open feedback from Alp
@@ -305,7 +304,7 @@ Alp, 2026-11-25: every place should look like itself, not like one loop for all 
 One web app works on all screens, so the shared base comes first.
 
 - Shared base:
-  - [ ] Put it online on GitHub Pages, so each device can open it by a web address. The workflow is ready (2026-11-24, `.github/workflows/deploy-pages.yml`): it builds the page and publishes it, when started by hand. The repo is public now (2026-12-02). Next: Settings > Pages must use "GitHub Actions". Alp decides.
+  - [x] Online on GitHub Pages (2026-12-02): [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/). `.github/workflows/deploy-pages.yml` builds and publishes it when started by hand.
   - [x] A web app manifest (a small file with the app's name, icon and full-screen mode) and the Apple meta tags, so a browser can install the clock as an app (2026-11-24, `public/manifest.webmanifest`). The icons were a square of the winter night at first. Now they are a pixel picture (see "A symbol for the website").
   - [x] Fit any screen shape (2026-11-21): wide screens show the whole scene as before. A screen held upright shows the middle (clock, lake and moon), with a small "Rotate for the full view" hint that can be closed. The clock, the demo panel and the edit bar fit on a phone and a tablet. Screenshot cases for an upright phone, an upright tablet and a phone on its side.
   - [x] Keep the screen on with the Screen Wake Lock API (2026-11-24, `ui/wake-lock.js`), only when the clock runs as an installed app, so a normal tab does not stop the computer from sleeping.
@@ -317,6 +316,8 @@ One web app works on all screens, so the shared base comes first.
 - [ ] A small screen-only device: a Raspberry Pi with a small screen, or an old phone, that opens the clock full screen when it starts (kiosk mode).
 
 ## Small items
+
+- [ ] **A tree swing** (Alp, 2026-12-02). A swing that hangs from a strong branch of a leafy tree. Open: which season and scene, and whether a kid uses it.
 
 - [ ] **A shorter plan and a split devlog** (Alp, 2026-11-30). This plan is 72 KB and the devlog is 61 KB, too long to read in one go. Take the done items out of the plan (check first that the devlog has them), and move the old devlog entries to their own files in `devlog/`.
 - [x] **The demo panel for every visitor** (Alp, 2026-11-25: "i think we could make the current demo to be the actual page"). The panel shows without `?demo`. Hide is remembered in the browser, and Demo in the corner brings it back. The Edit button and the E key work only with `?edit`. `?panel=off` leaves it out for the tools.

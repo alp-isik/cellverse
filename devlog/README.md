@@ -674,6 +674,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the repo is public now. A scan of the whole git history found no secrets.
 - Changed: Pixel Window is on my GitHub profile README in place of the old weather app.
 - Removed: the archived `weather-app` repo. Entry 17 keeps its screenshots.
+- Added: the clock is live on GitHub Pages: [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/).
 - No license file on purpose: people can read the code, but not reuse it.
 
 ## Next

@@ -2,6 +2,8 @@
 
 A small pixel-art world that is a live digital clock and a weather app at the same time. The scene follows the season, the time of day and the real weather of your place, or of any city you search. Built with plain HTML, CSS and JavaScript modules, with no libraries. Vite runs it while you work on it and builds it for the web.
 
+**Live:** [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/)
+
 ![The camera goes once around the world: summer, autumn, winter and spring](media/tour.gif)
 
 ## Features
