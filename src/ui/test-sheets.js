@@ -37,7 +37,6 @@ function makeSheet(columnCount) {
   return sheet;
 }
 
-// A big icon for a kind of weather, by day or by night.
 function makeBigWeatherIcon(kind, isNight) {
   const icon = document.createElement("canvas");
   icon.className = "big-weather-icon";

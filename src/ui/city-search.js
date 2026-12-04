@@ -14,7 +14,6 @@ import { findRealPlaceName, place, showLocationFoundDuringSearch } from "../back
 import { refreshWeather } from "../background/weather/weather.js";
 import { showSkylineForCity } from "../background/places/skyline.js";
 
-// How many matching cities the list shows.
 const MAX_CHOICES = 5;
 // The list waits until typing stops this long, so it does not ask the API for every letter.
 const TYPING_PAUSE_MS = 300;

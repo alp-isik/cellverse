@@ -182,7 +182,6 @@ function drawMeadow(colors, fromX = 0, toX = WIDTH, getTopY = getSummerLakeMeado
   }
 }
 
-// The colors of the forest on the far shore.
 function getSummerLakeForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.farBushLight];
 }

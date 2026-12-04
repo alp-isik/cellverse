@@ -34,7 +34,7 @@ export const place = {
   isSearchedCity: false,
 };
 
-// How high the sun or moon climbs above the horizon, in canvas pixels.
+// How high the sun or moon climbs above the horizon, in grid steps.
 // SUN_ARC_HEIGHT is for a sun straight overhead. A lower sun climbs less.
 const SUN_ARC_HEIGHT = 80;
 const MIN_SUN_ARC_HEIGHT = 10;

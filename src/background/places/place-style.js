@@ -38,7 +38,6 @@ export function getRegion(city) {
   return "";
 }
 
-// True when the place is the capital of its country.
 export function isCapital(city) {
   if (city === null || city.feature_code !== CAPITAL_FEATURE_CODE) {
     return false;

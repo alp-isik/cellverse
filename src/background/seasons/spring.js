@@ -1,5 +1,6 @@
-// Spring: mountains behind a lake (or the sea, a river or fields, see water-kinds.js), a flower meadow, trees that fit the place and butterflies. The trees
-// are fresh green, cream-white bird cherry in the Nordic countries, or pink cherry in Japan.
+// Spring: mountains behind a lake (or the sea, a river or fields, see water-kinds.js), a flower meadow,
+// trees that fit the place and butterflies. The trees are fresh green, cream-white bird cherry in the
+// Nordic countries, or pink cherry in Japan.
 
 import {
   FINE_PIXEL,
@@ -98,7 +99,6 @@ const SPRING_COLORS = {
   houseRoofOther: "#4f6a8a",
   houseDoor: "#6b4a32",
   houseWindow: "#3a4a5a",
-  // The park bench, the same in every season (see bench.js).
   ...BENCH_COLORS,
   // The tulips next to the bench: red, pink and yellow, with green stems and leaves.
   tulips: ["#e0383e", "#ff8fb8", "#ffd84d"],
@@ -179,8 +179,8 @@ export const SPRING_MODELS = [
   makeSpringTuftModel("tuft 2", 138, 170),
   makeSpringTuftModel("tuft 3", 196, 166),
   makeSpringTuftModel("tuft 4", 222, 152),
-  // Added on 2026-11-21. A seeded random plans their leaves, so the other random parts of the
-  // scene (like the flowers) stay the same.
+  // A seeded random plans their leaves, so the other random parts of the scene (like the flowers)
+  // stay the same.
   withSeededRandom(21, () => makeCherryTreeModel("small cherry tree 1", 104, 172, 34)),
   withSeededRandom(22, () => makeCherryTreeModel("small cherry tree 2", 238, 172, 32)),
 ];

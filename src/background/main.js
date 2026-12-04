@@ -139,9 +139,8 @@ export function drawFrame() {
 // Runs once for every frame of the screen, about 60 times per second. The scene moves only
 // FRAMES_PER_SECOND times per second, to save power. While the camera moves, the layers are drawn
 // MOVING_FRAMES_PER_SECOND times per second, so the reflection on the water stays under the sun
-// or moon. Before, the reflection moved with the scene between two drawings, and jumped back.
-// On a screen faster than that, the finished layers are put together in the frames between,
-// so the slide stays smooth.
+// or moon. On a faster screen, the finished layers are put together in the frames between, so the
+// slide stays smooth.
 function onScreenFrame() {
   // Ask for the next frame first. If this drawing stops on an error, the next frame still comes,
   // so the scene does not freeze while the clock goes on.

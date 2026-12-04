@@ -1,6 +1,6 @@
-// People who walk across the front of each season: 4 adults and 3 kids, in small groups, and a dog. They are our
-// own little characters, seen from the side, drawn in code at their real size (see sizes.js). Their
-// legs and arms swing as they walk.
+// People who walk across the front of each season: 5 adults and 3 kids, in small groups, and a dog.
+// They are our own little characters, seen from the side, drawn in code at their real size (see
+// sizes.js). Their legs and arms swing as they walk.
 // In winter they wear coats and hats. In the rain they carry umbrellas. At night fewer people walk,
 // late at night no one, and in a storm everyone stays home.
 

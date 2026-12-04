@@ -151,7 +151,7 @@ const FAR_PINE_SPACING = 6;
 // much taller than the far trees of autumn, so the forest does not jump in height at a join.
 const FAR_PINE_HEIGHTS = { back: { lowest: 9, extra: 7 }, front: { lowest: 7, extra: 7 } };
 
-// 2026-11-21: the Christmas tree is the small pine by the cabin, where Alp moved it in the edit mode.
+// The Christmas tree is the small pine by the cabin, where Alp moved it in the edit mode.
 const CHRISTMAS_TREE = { x: 155, baseY: 155, height: 32 };
 
 // Where the lights hang, counted from the top of the Christmas tree, for a tree LIGHTS_TREE_HEIGHT tall.
@@ -182,8 +182,7 @@ export const WINTER_MODELS = [
   ...makeFarPineModels(),
   makeCabinModel(),
   makePathModel(),
-  // Back to front, so a pine further back is drawn first. The layout follows Alp's edits of 2026-11-21:
-  // the small Christmas tree by the cabin, a pine where the Christmas tree was, and a pine next to it.
+  // Back to front, so a pine further back is drawn first. The layout follows Alp's edits in the edit mode.
   makeChristmasTreeModel(),
   // A deer grazes in the snow between the Christmas tree and the pines on the right.
   makeDeerModel("deer", 194, 160),
@@ -531,6 +530,6 @@ export function drawWinter(colors, time, sky) {
   drawSnowAnimal(time, sky);
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.
   drawModelsEachFrame(WINTER_MODELS, colors, time, sky, "front");
-  // Falling snow is weather now (see weather/snow.js), so a clear winter day has none.
+  // Falling snow is weather (see weather/snow.js), so a clear winter day has none.
   drawPickedModel(WINTER_MODELS, colors, time, sky);
 }

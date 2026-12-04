@@ -1,9 +1,8 @@
-// Little animals: ducks that swim across the autumn lake, fireflies over the summer beach at night
-// (and a few at the end of spring),
-// a deer that grazes in the winter snow, butterflies in spring, gulls over the summer sea, a fish that
-// jumps in the lakes, a squirrel in autumn, and a hare by day and a fox at night in the winter snow.
-// They follow the weather and the time, true to nature: in a storm they all hide, the ducks sleep at
-// night, and the butterflies and the gulls fly only on dry days.
+// Little animals: ducks on the autumn lake, fireflies over the summer beach at night (and a few at the
+// end of spring), a deer in the winter snow, butterflies in spring, gulls over the summer sea, a fish
+// that jumps in the lakes, a squirrel in autumn, and a hare by day and a fox at night in the winter snow.
+// They follow the weather and the time: in a storm they all hide, the ducks sleep at night, and the
+// butterflies and the gulls fly only on dry days.
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
@@ -366,10 +365,9 @@ export function drawJumpingFish(time, sky, shineColor, topY, bottomY) {
 }
 
 // In the winter snow, a brown hare hops across by day, and a red fox trots across at night. (A white
-// mountain hare would be true to nature too, but it does not show on the snow.) Each leaves a line of
-// tracks behind it. One character per fine pixel: w is the hare's brown fur, r the fox's red fur, d the
-// dark ear tips and legs, and l the fox's light tail tip. They face left, and are
-// mirrored, because they run to the right.
+// mountain hare would be true to nature too, but it does not show on the snow.) Each leaves tracks.
+// One character per fine pixel: w is the hare's brown fur, r the fox's red fur, d the dark ear tips
+// and legs, and l the fox's light tail tip. They face left, and are mirrored to run to the right.
 const SNOW_ANIMAL_COLORS = { brown: "#9a7a5a", red: "#c8642a", dark: "#2a2420", light: "#f2ead8", track: "#b8c6d8" };
 const HARE_PICTURES = [
   [

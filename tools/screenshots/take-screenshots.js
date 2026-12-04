@@ -67,7 +67,8 @@ function getCases() {
   cases.push({ name: "climate-wet-winter-skyline", values: { climate: "wet", season: "winter", hour: 12, skyline: "" } });
   cases.push({ name: "climate-wet-join-autumn-winter", values: { climate: "wet", tour: "paused", cam: 1.5, hour: 12 } });
   cases.push({ name: "climate-wet-join-winter-spring", values: { climate: "wet", tour: "paused", cam: 2.5, hour: 12 } });
-  // A place with summer all year has 4 summer scenes: the beach (0), the bay (1), the harbour (2) and the rainforest (3).
+  // A place with summer all year has 4 summer scenes: the beach (0), the bay (1), the harbour (2) and
+  // the rainforest (3).
   cases.push({ name: "climate-tropical-join-beach-bay", values: { climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
   cases.push({ name: "climate-tropical-bay-day", values: { climate: "tropical", tour: "paused", cam: 1, hour: 12 } });
   cases.push({ name: "climate-tropical-bay-night", values: { climate: "tropical", tour: "paused", cam: 1, hour: 23 } });
@@ -159,8 +160,8 @@ function getCases() {
   }
   // The mountains by the land of the place (see land.js): low hills on flat land, like Berlin, a bit
   // more like Ås, and the full mountains on steep land, like Bergen. Flat and hills are away from the
-  // sea, so their summer is the summer lake. Without ?land= the screenshots
-  // have no land facts (no network), so the mountains keep their full height.
+  // sea, so their summer is the summer lake. Without ?land= the screenshots have no land facts (no
+  // network), so the mountains keep their full height.
   for (const land of ["flat", "hills", "steep"]) {
     cases.push({ name: `land-${land}-summer`, values: { land: land, season: "summer", hour: 12 } });
     cases.push({ name: `land-${land}-winter`, values: { land: land, season: "winter", hour: 12 } });
@@ -209,8 +210,8 @@ function getCases() {
   cases.push({ name: "shooting-star", values: { season: "autumn", hour: 23, seconds: 23.2 } });
   // The ducks on the autumn lake, when they swim in the middle of it.
   cases.push({ name: "ducks", values: { season: "autumn", hour: 12, seconds: 120 } });
-  // The new animals: the hare by day and the fox at night in the winter snow, with their tracks, and a
-  // fish in the air over the autumn lake. The gulls fly in every summer day shot.
+  // The hare by day and the fox at night in the winter snow, with their tracks, and a fish in the air
+  // over the autumn lake. The gulls fly in every summer day shot.
   cases.push({ name: "animals-hare", values: { season: "winter", hour: 12, seconds: 40 } });
   cases.push({ name: "animals-fox", values: { season: "winter", hour: 23, seconds: 40 } });
   cases.push({ name: "animals-fish", values: { season: "autumn", hour: 12, seconds: 9.35 } });

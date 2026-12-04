@@ -79,8 +79,8 @@ function drawPathKerbs(colors) {
   }
 }
 
-// One row of flagstones from leftX to rightX. The stones are about as wide as the row is far from
-// the cabin allows, and each row starts at another place, so the gaps do not line up.
+// One row of flagstones from leftX to rightX. The stones get wider further from the cabin, and each
+// row starts at another place, so the gaps do not line up.
 // pseudoRandom picks each stone's width, tone and snow, the same in every frame.
 function drawFlagstoneRow(colors, row, leftX, rightX, topY, rowHeight, distance) {
   const left = toFinePixel(leftX);

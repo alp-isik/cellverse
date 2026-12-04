@@ -49,7 +49,6 @@ const hourSlider = document.getElementById("demo-hour");
 
 // The number keys 1 to 4 pick a season. Key 0 is the Now button.
 const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
-// The tooltip of each season button.
 const SEASON_KEY_TITLES = { spring: "Key 1", summer: "Key 2", autumn: "Key 3", winter: "Key 4" };
 
 // The speed to go back to after a pause.

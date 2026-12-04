@@ -1,4 +1,5 @@
-// Autumn: the view from a hill over a lake (or the sea, a river or fields, see water-kinds.js), with colorful trees and falling leaves.
+// Autumn: the view from a hill over a lake (or the sea, a river or fields, see water-kinds.js), with
+// colorful trees and falling leaves.
 
 import {
   FINE_PIXEL,
@@ -76,7 +77,6 @@ export const AUTUMN_COLORS = {
   orangeLeaves: ["#7a3a12", "#c4581c", "#ec8a2e", "#f8c27a"],
   redLeaves: ["#5e1a14", "#9e2f22", "#cf4a2f", "#ee8a5e"],
   yellowLeaves: ["#6e5212", "#b88a1e", "#e3b83a", "#f6e08a"],
-  // The park bench, the same in every season (see bench.js).
   ...BENCH_COLORS,
   // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
   walkPath: "#9a7650",
@@ -103,9 +103,8 @@ export const AUTUMN_MODELS = [
   makeAutumnTreeModel("yellow tree", 62, 168, 56, "yellowLeaves"),
   makeAutumnTreeModel("red tree", 262, 170, 60, "redLeaves"),
   makeAutumnTreeModel("orange tree 2", 300, 172, 84, "orangeLeaves"),
-  // Added on 2026-11-21. A seeded random plans their leaves, so the other random parts of the
-  // scene (like the lake shines) stay the same. They stand behind the walk path (see walk-path.js),
-  // so they do not stand on it or cover the people.
+  // A seeded random plans their leaves, so the other random parts of the scene stay the same. They stand
+  // behind the walk path (see walk-path.js), so they do not stand on it or cover the people.
   withSeededRandom(11, () => makeAutumnTreeModel("small yellow tree", 98, 172, 34, "yellowLeaves")),
   withSeededRandom(12, () => makeAutumnTreeModel("small red tree", 222, 172, 36, "redLeaves")),
 ];
@@ -160,9 +159,9 @@ function drawHillDetails(colors, blades, leaves) {
   });
 }
 
-// A birch with a grass tuft at its foot, and fallen leaves under it. name must be different for each model in the season.
-// leafColors names the leaf colors in AUTUMN_COLORS.
-// Fallen leaves lie under it, in its 3 darker leaf shades, so they show on the yellow hill.
+// A birch with a grass tuft at its foot. name must be different for each model in the season.
+// leafColors names the leaf colors in AUTUMN_COLORS. Fallen leaves lie under it, in its 3 darker leaf
+// shades, so they show on the yellow hill.
 function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
   const getFallenColors = (colors) => colors[leafColors].slice(0, 3);
   return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors[leafColors], getFallenColors);

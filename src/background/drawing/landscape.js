@@ -7,9 +7,6 @@ import { drawBands } from "./shapes.js";
 import { drawReflection } from "../sky/sky.js";
 import { drawRainRings } from "../weather/rain.js";
 
-// Two rows of mountains. The far row is taller and sits behind the near row.
-// height is the middle height in grid steps. The two waves make the peaks. offset moves the peaks sideways.
-// snowLine: mountain parts higher than this get snow.
 // The colors the mountains mix in for the light side, the shade and the shaded snow.
 // Each season with mountains puts them in its own colors, so the sky's tint darkens them at night,
 // like every other color. Without the tint, the night mountains got pale, grey snow and light strokes.
@@ -19,7 +16,8 @@ export const MOUNTAIN_HELPER_COLORS = {
   mountainSnowShade: "#7d8fc0",
 };
 
-// 2026-11-20: all numbers made about 25% bigger, so the mountains stand taller.
+// Two rows of mountains: the far row is taller and sits behind the near row. height is the middle
+// height in grid steps. The two waves make the peaks. offset moves them sideways. Snow above snowLine.
 export const FAR_MOUNTAINS = { height: 25, bigWave: 10, smallWave: 4, offset: 2, snowLine: 31 };
 export const NEAR_MOUNTAINS = { height: 18, bigWave: 10, smallWave: 5, offset: 0, snowLine: 20 };
 
@@ -54,15 +52,11 @@ function getSnowLineHeight(range, x) {
   return range.snowLine - streak + wave;
 }
 
-// Draws a row of mountains along the horizon. Draw the far row first, in a paler color,
-// because far things look paler. snowColor paints snow on the high parts. Pass null for no snow.
-// The light comes from the top left, so where the mountain goes up to the right, that side
-// faces the light and gets a lighter color. Where it goes down, it is in shade.
-// The shape comes from the world x (worldOffsetX), so it goes on across the whole world.
-// fromX and toX limit the mountains to a part of the width.
-// getHeightShare(x) gives how much of its height the range has at x, from 0 to 1. A join next to
-// the sea passes it, so the mountains sink into the sea. Without it, the range has its full height.
-// helpers: the season's colors with MOUNTAIN_HELPER_COLORS in them.
+// Draws a row of mountains along the horizon. Draw the far row first, in a paler color. snowColor is
+// null for no snow. The light comes from the top left: a slope that goes up to the right is lit, one
+// that goes down is in shade. The shape follows the world x, so it goes on across the whole world.
+// fromX and toX limit the width. getHeightShare(x), from 0 to 1, lets a join sink the mountains into
+// the sea. helpers: the season's colors with MOUNTAIN_HELPER_COLORS in them.
 export function drawMountains(range, color, snowColor, helpers, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
   const lightColor = mixColors(color, helpers.mountainLight, 0.2);
   const shadeColor = mixColors(color, helpers.mountainShade, 0.18);

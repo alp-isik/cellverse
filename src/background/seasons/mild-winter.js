@@ -96,7 +96,6 @@ export const MILD_WINTER_COLORS = {
   // The holly bush: dark shiny leaves and red berries.
   holly: ["#1e3a2a", "#2e5a3c", "#4a7a52"],
   berry: "#c8323a",
-  // The park bench, the same in every season (see bench.js).
   ...BENCH_COLORS,
 };
 
