@@ -8,7 +8,7 @@ Last update: 2026-12-02.
 
 Last session: 2026-12-02: public on GitHub Pages, and 10 bug fixes from a test run: the polar night and the midnight sun, the city search, the weather of a new place, the place name without the network or on a phone, bad test values, and the house button (devlog entry 38).
 
-- Live: [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/) (2026-12-02). To update it, run "Deploy to GitHub Pages" in the Actions tab.
+- Live: [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/) (2026-12-02). A push to `main` updates it, after the tests pass. To start it by hand, run "Deploy to GitHub Pages" in the Actions tab.
 - Next, in this order (Alp, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
   1. Done 2026-11-25: **the season model**, merged to `main` (phase 7, below). The seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes.
   2. Done 2026-11-25: **scenes that fit the place** (phase 7): the mild winter, the spring trees by place and the summer scenes by place. The next scenes come with the land (3).
@@ -305,7 +305,7 @@ Alp, 2026-11-25: every place should look like itself, not like one loop for all 
 One web app works on all screens, so the shared base comes first.
 
 - Shared base:
-  - [x] Online on GitHub Pages (2026-12-02): [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/). `.github/workflows/deploy-pages.yml` builds and publishes it when started by hand.
+  - [x] Online on GitHub Pages (2026-12-02): [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/). `.github/workflows/deploy-pages.yml` builds it in one job and publishes it in a second job, on each push to `main` (2 jobs since 2026-12-04, because the deploy sometimes found no files when both ran in one job).
   - [x] A web app manifest (a small file with the app's name, icon and full-screen mode) and the Apple meta tags, so a browser can install the clock as an app (2026-11-24, `public/manifest.webmanifest`). The icons were a square of the winter night at first. Now they are a pixel picture (see "A symbol for the website").
   - [x] Fit any screen shape (2026-11-21): wide screens show the whole scene as before. A screen held upright shows the middle (clock, lake and moon), with a small "Rotate for the full view" hint that can be closed. The clock, the demo panel and the edit bar fit on a phone and a tablet. Screenshot cases for an upright phone, an upright tablet and a phone on its side.
   - [x] Keep the screen on with the Screen Wake Lock API (2026-11-24, `ui/wake-lock.js`), only when the clock runs as an installed app, so a normal tab does not stop the computer from sleeping.
