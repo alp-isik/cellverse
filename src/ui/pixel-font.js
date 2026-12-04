@@ -263,7 +263,6 @@ function drawSmallIcon(iconCanvas, rows) {
   setSmallTextWidth(iconCanvas);
 }
 
-// Draws the magnifier next to the place name.
 export function drawMagnifier(iconCanvas) {
   drawSmallIcon(iconCanvas, MAGNIFIER);
 }

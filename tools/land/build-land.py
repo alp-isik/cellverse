@@ -32,8 +32,8 @@ OUT = ROOT / "public" / "land"
 CELL = 0.05
 BLOCK = 10
 CELLS_PER_BLOCK = round(BLOCK / CELL)
-# The distances are worked out on a finer grid of 1/60 degree (3 per cell, so a cell has a middle one), around the block with a margin, so a
-# coast just outside the block still counts.
+# The distances are worked out on a finer grid of 1/60 degree (3 per cell, so a cell has a middle
+# one), around the block with a margin, so a coast just outside the block still counts.
 FINE = 1 / 60
 MARGIN = 1.0
 # Distances are kept up to this many km, in steps of a quarter km. 255 means "farther than that".

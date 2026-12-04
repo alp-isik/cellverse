@@ -9,7 +9,6 @@ import { makeModel } from "./models.js";
 import { drawGrassTuft } from "./grass.js";
 import { drawLimb, drawSwayingStrokeTree } from "./trees.js";
 
-// How many times a limb forks, from the trunk to the twigs.
 const BRANCH_DEPTH = 5;
 // A branch shorter than this, in grid steps, does not fork again.
 const SHORTEST_FORKING_BRANCH = 3;
@@ -21,7 +20,6 @@ const HAZE_SPREAD = 2.5;
 // From this fork on, each branch also gets short side twigs along it, so the crown looks dense.
 const SIDE_TWIGS_FROM_DEPTH = 3;
 
-// Plans a bare tree: its trunk, its branches and the haze at its twigs.
 // It uses Math.random, so call it once, inside withSeededRandom, and not every frame.
 export function makeBareTree(x, baseY, height) {
   const forkY = baseY - Math.round(height * 0.35);
@@ -96,7 +94,6 @@ function planBranch(branches, tips, fromX, fromY, angle, length, width, depth) {
   }
 }
 
-// The box around a bare tree: its trunk, its branches and its haze.
 function getBareTreeBox(tree) {
   let left = tree.x - tree.trunkWidth / 2;
   let right = tree.x + tree.trunkWidth / 2;
@@ -114,8 +111,7 @@ function getBareTreeBox(tree) {
   return { left, top, width: right - left, height: tree.baseY - top };
 }
 
-// Draws a tree from makeBareTree. colors needs the trunk colors (trunkLight, trunk, trunkShade, bark),
-// twig for the thin twigs and twigHaze for the fine haze around them.
+// colors needs trunkLight, trunk, trunkShade, bark, twig and twigHaze.
 export function drawBareTree(tree, colors) {
   ctx.fillStyle = colors.twigHaze;
   tree.hazeDots.forEach((dot) => ctx.fillRect(dot.x, dot.y, FINE_PIXEL, FINE_PIXEL));

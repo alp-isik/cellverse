@@ -20,7 +20,7 @@ import { getWindSpeed } from "./wind.js";
 import { drawSmallText } from "../../ui/pixel-font.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
-// After a failed request, the weather is asked again after this many seconds, not 15 minutes later.
+// After a failed request, the weather is asked again after this many seconds, not at the next refresh.
 const RETRY_SECONDS = 60;
 // The waiting retry, or null. Only one retry waits at a time.
 let retryTimer = null;
@@ -194,9 +194,8 @@ export function getShownTemperature() {
   return weather.temperature;
 }
 
-// Shows the weather icon, the temperature, the weather in words and the wind under
-// the clock. It shows once the real weather is known, or right away for a test weather (then without
-// a temperature).
+// Shows the weather icon, the temperature, the weather in words and the wind under the clock, once
+// the real weather is known, or right away for a test weather (then without a temperature).
 // It runs every second, so the icon changes to the moon when the night comes.
 function showWeatherWidget() {
   const widget = document.getElementById("weather-widget");

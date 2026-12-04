@@ -42,6 +42,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](#36-the-water-of-the-place-sea-lake-river-or-fields) |
 | 37  | 2026-11-25 | [Trees that fit the place](#37-trees-that-fit-the-place) |
 | 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes) |
+| 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments) |
 
 ## 1. First clock
 
@@ -687,6 +688,13 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: the house button went to Oslo when the browser gave the location after a search. Now it goes to the real place.
 - Changed: the clock now goes live on every push to `main`, after the tests pass. Before, the deploy had to be started by hand.
 - Learned: the speed did not change: 2.3 to 3.8 ms per frame for a season, 6.8 to 9.1 ms for a join (Oslo; the speed tool has no polar place).
+
+## 39. A steady deploy, and fewer comments
+
+2026-12-04
+
+- Fixed: the deploy to GitHub Pages failed now and then with "No artifacts named github-pages", and a re-run failed with "Multiple artifacts". The build and the deploy are now two jobs, so the upload is done before the deploy looks for it (actions/deploy-pages issue 451).
+- Changed: comments in 31 files. Removed about 20 that only repeat the code, and fixed or shortened about 35. Wrong ones fixed: the people count (5 adults, not 4), the sun arc unit (grid steps, not canvas pixels), and names of files that no longer exist. Only comments changed: the tests pass and the built site is the same, byte for byte.
 
 ## Next
 

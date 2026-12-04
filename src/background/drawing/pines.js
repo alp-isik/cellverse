@@ -17,13 +17,9 @@ const FAR_PINE_LEFT_SNOW_SHARE = 0.55;
 // A smaller far pine has no snow clumps or ticks. On a small tree they only add noise.
 const FAR_PINE_DETAIL_MIN_HEIGHT = 14;
 
-// A small far pine, in the same style as the big pines: a narrow cone of short tiers. Each tier
-// is wider at its bottom, so the edge is ragged like branch tips. The light comes from the left:
-// the left half is green with a light top on each tier, the right half is dark, and the outer edge
-// is in shadow. colors needs leavesShadow, leavesDark, leaves and leavesLight.
-// colors.snowLit and colors.snowShaded are optional. They put snow on the tiers.
-// pseudoRandom gives each tree its own tier height, tier offset, width and snow, the same in
-// every frame, so the trees next to each other do not look like copies.
+// A small far pine, in the style of the big pines: a narrow cone of short tiers with a ragged edge.
+// The light comes from the left. colors needs leavesShadow, leavesDark, leaves and leavesLight, and the
+// optional snowLit and snowShaded. pseudoRandom gives each tree its own look, so neighbors are not copies.
 export function drawPineTree(centerX, baseY, height, colors) {
   const seed = baseY + height;
   const tierHeight = FAR_PINE_TIER_HEIGHTS[Math.floor(pseudoRandom(centerX, seed) * FAR_PINE_TIER_HEIGHTS.length)];
@@ -119,13 +115,10 @@ function getFarPineHalfWidth(tree, row) {
   return toFinePixel(tree.maxHalfWidth * ((row + 1) / tree.height) * tierShare);
 }
 
-// The snow on the lit left side of one row of a small far pine. Snow piles up on the outer ends
-// of the branches, so white snow lies along the lower, outer part of each tier's sloped edge,
-// and is thickest at the first row, where it starts.
-// The snow stays just inside the dark outline. Then the outline of the tree stays whole, also
-// in front of the snowy mountains, which have about the same white. The tip is too thin for that,
-// so it has no snow. Every tier gets snow on the left, so the trees look even. snowShare is how
-// much of the tier's left edge has snow, from its bottom up.
+// The snow on the lit left side of one row of a small far pine. It lies along the lower, outer part
+// of the tier's edge, and is thickest at its first row. It stays just inside the dark outline, so the
+// outline stays whole in front of the snowy mountains. The tip is too thin, so it has no snow.
+// snowShare is how much of the tier's left edge has snow, from its bottom up.
 function drawFarPineLeftSnow(tree, y, rowInTier, halfWidth, snowShare, colors) {
   if (halfWidth < FINE_PIXEL * 2) {
     return;
@@ -143,10 +136,9 @@ function drawFarPineLeftSnow(tree, y, rowInTier, halfWidth, snowShare, colors) {
   ctx.fillRect(tree.centerX - halfWidth + FINE_PIXEL, y, snowWidth, FINE_PIXEL);
 }
 
-// A tiny belt of light blue snow on the shaded right side of one tier, shaped like "-'":
-// a short dash near the bottom of the tier, that tips up by one fine pixel at the right edge.
-// It hints that the snow goes around the tree, so the tree looks round, but it stays small,
-// so the shaded side keeps less snow than the lit side. It stays inside the dark outline.
+// A tiny belt of light blue snow on the shaded right side of one tier, shaped like "-'": a short dash
+// near the bottom of the tier that tips up at the right edge. It makes the tree look round. It stays
+// inside the dark outline.
 function drawFarPineSnowBelt(tree, tier, colors) {
   const dashRow = getFarPineTierTopRow(tree, tier + 1) - FINE_PIXEL * 2;
   const dashHalfWidth = getFarPineHalfWidth(tree, dashRow);
@@ -517,12 +509,9 @@ function drawPineStroke(startX, startY, direction, length, slope, thickness, lig
   }
 }
 
-// Snow lies like on a real pine: in one cap along the top of the outer end of a branch, where the
-// tier above does not cover it. The cap is thickest in its middle and thin at both ends.
-// The light comes from the left, so the snow is white on the left and light blue on the right, and
-// more branches stay bare on the right. Both colors are different from the snow on the ground.
-// A shadow line under the cap, between blue and the dark green, keeps it apart from the green.
-// pseudoRandom picks the same bare branches in every frame.
+// Snow lies in one cap along the top of the outer end of a branch, where the tier above does not cover
+// it, thickest in its middle. It is white on the lit left and light blue on the right, where more
+// branches stay bare. A shadow line under the cap keeps it apart from the green.
 function drawPineStrokeSnow(startX, startY, direction, length, slope, colors) {
   let snowColor = colors.snowLit;
   let bareShare = BARE_BRANCH_SHARE.left;

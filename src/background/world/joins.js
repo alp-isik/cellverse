@@ -146,7 +146,7 @@ function getJoinWaterTopY(leftSeason, rightSeason, time, joinX, groundTopY) {
 function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
   const key = spot.x + "-" + season;
   if (!joinTrees.has(key)) {
-    // The bay is not in SEASON_ORDER, so it gets the number after the 4 seasons.
+    // A scene that is not in SEASON_ORDER, like the bay, gets the number after the 4 seasons.
     let sceneNumber = SEASON_ORDER.indexOf(season);
     if (sceneNumber === -1) {
       sceneNumber = SEASON_ORDER.length;
@@ -158,8 +158,8 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
 }
 
 // One tree of a scene at a spot: an autumn birch, a snowy pine, a bare tree of the mild winter, a cherry
-// tree in bloom or a leafy tree of the bay or the summer lake. The harbour has a stack of crates there, the rainforest a banana plant, and the beach
-// beach grass by a rock.
+// tree in bloom or a leafy tree of the bay or the summer lake. The harbour has a stack of crates there,
+// the rainforest a banana plant, and the beach beach grass by a rock.
 function drawJoinTree(spot, season, colors, joinName, time) {
   if (season === "autumn") {
     const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];

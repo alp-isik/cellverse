@@ -11,7 +11,6 @@ import { getWindStrength } from "../weather/wind.js";
 // that far past fromX and toX, so a top can reach 2 * SHORE_TREE_MAX_RADIUS past them.
 const SHORE_TREE_MAX_RADIUS = 4;
 export const SHORE_OVERHANG = 2 * SHORE_TREE_MAX_RADIUS;
-// The ground line under the far forest.
 const SHORE_GROUND_Y = HORIZON_Y - 1;
 
 // A forest on the far shore of a lake, along the horizon. Far trees are small. A slim shore of
@@ -312,7 +311,6 @@ export function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colo
   }
 }
 
-// The box around a tree from makeStrokeTree: its leaf clumps and its trunk.
 function getStrokeTreeBox(tree) {
   let left = tree.x - tree.trunkWidth / 2;
   let right = tree.x + tree.trunkWidth / 2;
@@ -383,7 +381,6 @@ export function getStrokeTreeColors(colors, leaves) {
   };
 }
 
-// Draws a tree from makeStrokeTree.
 // colors needs trunkLight, trunk, trunkShade, bark and leaves (4 shades, dark first).
 export function drawStrokeTree(tree, colors) {
   const backClumps = tree.clumps.filter((clump) => !clump.isFront);

@@ -541,9 +541,9 @@ function resetEdits() {
   showEditInfo();
 }
 
-// Draws a box around each model of the season in view. The picked one is yellow.
-// Only 2 boxes show, so the scene stays calm: the model under the mouse in white,
-// and the picked model in yellow. A picked model in another season does not show.
+// Draws the edit boxes of the season in view. Only 2 boxes show, so the scene stays calm: the model
+// under the mouse in white, and the picked model in yellow. A picked model in another season does
+// not show.
 export function drawEditBoxes() {
   // The camera may have stopped on another season. fillAddList does nothing when it has not.
   fillAddList();

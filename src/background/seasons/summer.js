@@ -406,7 +406,7 @@ function drawPalmTree(colors, time, palm, name) {
   // loop is drawn once and cached, and a frame only copies the picture of the moment closest to now.
   const moment = Math.floor(((time % PALM_SWAY_LOOP_SECONDS) / PALM_SWAY_LOOP_SECONDS) * PALM_CROWN_MOMENTS);
   const momentTime = (moment / PALM_CROWN_MOMENTS) * PALM_SWAY_LOOP_SECONDS;
-  // Whole fine pixels, so the crown stays sharp. It reaches about 56 steps out from the top of
+  // Whole fine pixels, so the crown stays sharp. It takes in the fronds that reach out from the top of
   // the trunk, and lower down, where the fronds hang.
   const size = palm.size;
   const area = {
@@ -498,7 +498,6 @@ function getCoconutPalette(colors) {
   };
 }
 
-// A coconut on the sand, with a soft shadow under it. x and y are its top left corner.
 // 2 beach towels and a beach umbrella on the dry sand, right of the middle and behind the boardwalk.
 // Real sizes (see sizes.js): a towel is 1.8 x 0.9 m, the umbrella 2.1 m tall and 1.8 m wide.
 // The towels point out to the sea, one on each side of the umbrella. x is the left side of the left
@@ -619,6 +618,7 @@ function drawBeachUmbrella(colors, poleX, groundY, height, halfWidth, isOpen) {
   ctx.fillRect(poleX - halfWidth, topY + domeHeight, 2 * halfWidth, FINE_PIXEL);
 }
 
+// A coconut on the sand, with a soft shadow under it. x and y are its top left corner.
 function makeSandCoconutModel(name, picture, x, y) {
   const width = picture[0].length * FINE_PIXEL;
   const height = picture.length * FINE_PIXEL;
@@ -759,7 +759,6 @@ function makeIslandModel() {
   return makeModel("island", box, drawIsland, "far");
 }
 
-// The lighthouse on its rock. The lamp and its light move, so they are drawn in every frame.
 // The lighthouse with its keeper's cottage and its dock. The lamp, the light and the cottage window
 // move or glow, so they are drawn in every frame.
 function makeLighthouseModel() {

@@ -72,8 +72,7 @@ const SUN_GLOW_RADIUS = 30;
 const STAR_COLOR = "#fff4d6";
 
 // The bird has two pictures. Switching between them makes the wings flap.
-// "#" is a pixel, "." is empty.
-// k is a wing tip, w a wing and b the body. One letter is one grid step.
+// k is a wing tip, w a wing, b the body and "." is empty. One letter is one grid step.
 const BIRD_WINGS_UP = ["k.....k", ".ww.ww.", "...b..."];
 const BIRD_WINGS_DOWN = ["...b...", ".ww.ww.", "k.....k"];
 

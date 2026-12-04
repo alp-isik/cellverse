@@ -1,4 +1,5 @@
-// The icon in the browser tab (the favicon). It shows the season and the day or night of the page, so it follows the demo panel and a searched city too. The picture is in icon-picture.js.
+// The icon in the browser tab (the favicon). It shows the season and the day or night of the page, so
+// it follows the demo panel and a searched city too. The picture is in icon-picture.js.
 // The page draws it on a small canvas and gives it to the icon link in index.html as a PNG data URL.
 
 import { getPageTime, getCurrentHour } from "../core/time.js";

@@ -33,7 +33,6 @@ export function getPageSpeed() {
   return pageClock.speed;
 }
 
-// Goes back to the real time at normal speed.
 export function resetPageTime() {
   setPageTime(new Date());
   pageClock.speed = 1;

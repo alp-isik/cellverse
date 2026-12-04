@@ -4,8 +4,7 @@
 # sloping back to the ridge. The parts are whole cells and mirror around the middle, so every gable,
 # door and row of windows is even.
 #
-# The letters are roles, not colors. Each farm style gives its own colors (see
-# src/background/places/farm-styles.js):
+# The letters are roles, not colors. Each farm style gives its own colors (see farm_styles.py):
 #   L lit gable wall, W long wall, S wall in shade (the right end, under the eaves)
 #   E corner board, T trim (window and door frames, the cross on a barn door), V verge (the gable edge)
 #   Q roof at the ridge, R roof, K roof at the eaves (dark)
@@ -20,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'landmarks'))
 from grid import Grid  # noqa: E402
 
 # The sizes of each building for each row of fields, in fine pixels. The rows nearer to us get the
-# bigger sizes (see FARM_SIZE_STEPS_PER_METER in water-kinds.js). gable is the width of the gable end,
+# bigger sizes (see FARM_SIZES in src/background/places/farms.js). gable is the width of the gable end,
 # width the long side, wall the wall height, roof the roof height, chimney how far the chimney stands
 # above the ridge. pane is a window pane (width, height), door the house door or the barn door, and
 # spots where the windows left of the door start on the long side (the right ones mirror them).

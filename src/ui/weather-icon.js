@@ -4,9 +4,8 @@
 import { getMoonLight, isMoonLitOnRight } from "../background/sky/moon.js";
 
 // One character per pixel, up to 11 wide and 7 tall, as tall as a capital letter of the text next to it
-// (see pixel-font.js): Y is the sun's bright middle, y its edge and rays, m the lit moon,
-// d the dark part of the moon,
-// w a white cloud, g its grey underside, b rain, s snow, and z a lightning bolt.
+// (see pixel-font.js): Y is the sun's bright middle, y its edge and rays, m the lit moon, d the dark
+// part of the moon, w a white cloud, g its grey underside, b rain, s snow, and z a lightning bolt.
 const WEATHER_ICON_COLORS = {
   Y: "#ffe27a",
   y: "#f5b93a",

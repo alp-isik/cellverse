@@ -1,7 +1,7 @@
 // The water in front of the far shore, by the kind of water the shown place has (see getWaterKind in
 // world/land.js). The lake scenes (spring, the summer lake, autumn, the winter lake and the park) use
 // it, so each one fits the land of the place:
-// - lake: water from the horizon to the shore at y 140, as before.
+// - lake: water from the horizon to the shore at y 140.
 // - sea: the same, in the colors of the sea, with white caps, and rocks and seaweed along the shore.
 // - river: fields from the horizon down to the far bank, then the river, which flows to the right.
 // - none: fields from the horizon down to the ground in front.
@@ -198,12 +198,10 @@ const HEDGE_TREE_SPACING_METERS = 40;
 const FIELD_HAZE = 0.5;
 const HAZE_METERS = 2500;
 
-// The y of the ground at a distance in meters.
 function getGroundYAt(meters) {
   return HORIZON_Y + ((NEAR_GROUND_Y - HORIZON_Y) * NEAR_GROUND_METERS) / meters;
 }
 
-// The distance in meters of the ground at y.
 function getMetersAt(groundY) {
   return ((NEAR_GROUND_Y - HORIZON_Y) * NEAR_GROUND_METERS) / (groundY - HORIZON_Y);
 }
