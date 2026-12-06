@@ -2,7 +2,7 @@
 
 Checklist for the clock. `[x]` is done, `[ ]` is still to do. What the app does now is in the [README](README.md). The history with screenshots is in the [devlog](devlog/README.md). The rules for the look, the notes on the code and how to test are in [CLAUDE.md](CLAUDE.md).
 
-Last update: 2026-12-02.
+Last update: 2026-12-06.
 
 ## Now
 
@@ -22,6 +22,7 @@ Last session: 2026-12-02: public on GitHub Pages, and 10 bug fixes from a test r
 The done items of the feedback of 2026-11-24 and 2026-11-25 are in the devlog (entries 26 to 31). Alp liked: the snow that settles, the cloud shadows, the little animals and the people, the shooting stars, the sizes, the aurora belt, the far birds, the fireflies, the umbrellas, the landmarks and the building styles. Keep them.
 
 - [ ] **The same quality for every part** (Alp, 2026-11-25: "i want this quality for everything"). The landmarks and the buildings set the bar: fine pixels, their own real colors, light from the left, and the details that make a thing easy to know. Bring the older parts up to it, one at a time, with screenshots before and after: the trees, the mountains, the water, the cabin, the lighthouse, the people and the animals.
+- [ ] **A look like Wild n Chill** (Alp, 2026-12-06: "i want the pixel window to kind of look like that"). Wild n Chill is a cozy pixel-art survival game by Wombat Brawler (the Cast n Chill studio). Take its style lessons, not its art: our own drawings in code, because the repo is public. Open: which parts Alp means (colors, light, detail, depth). Next: Alp sends a screenshot, then we list the differences and pick the first changes.
 - [ ] **People vanish at the edge of a scene** (Alp, 2026-11-25: "sometimes people dissapear when theyre going into the new scene, looks kind of off"). A walker sometimes vanishes on the way from a scene into the join next to it. Find where: each scene and each join draws the walkers of its own scene (`drawPeople` with `shiftX`), so a walker can drop out where one piece stops and the next does not draw them, or where the walk loop puts them back on the other side. Fix it, or let them leave in a way that looks real: turn off the path, walk into a house or behind a tree.
 - [ ] **Palm comments in `summer.js`** (2026-12-04): they give 56, 46 and 48 steps for the palm, and do not agree with the code (`crownReach` = 48). Fix them the next time the palms change.
 - [ ] **Trunks stay still in a storm** (Alp, 2026-11-25). Now the whole leafy tree bends in a strong wind (`drawSwayingStrokeTree` in `drawing/trees.js`), so the trunk moves too, which is not real. The trunk and the thick branches stay still. Only the crown moves, a tiny bit. Check the pines and the palm too.
