@@ -2,7 +2,7 @@
 
 The task at hand. Everything else is in [PLAN.md](PLAN.md). When this goal is done, this note gets the next goal.
 
-Branch: `main`. Last work on the code: devlog entry 39 (2026-12-04). On 2026-12-06 and 2026-12-07 only the plan changed: a look like Wild n Chill, Pixel-verse, and a game idea (PLAN.md, open feedback and parked ideas).
+Branch: `main`. Last work on the code: devlog entry 39 (2026-12-04). On 2026-12-06 and 2026-12-07 only the plan changed: a look like Wild n Chill, Cellverse (the pixel universe idea), and a game idea (PLAN.md, open feedback and parked ideas).
 
 ## Goal
 
