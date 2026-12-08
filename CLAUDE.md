@@ -4,8 +4,8 @@ A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real s
 
 **Goal:** a world as true to life as pixel art allows. It is Alp's portfolio piece, and Alp comes back to it from time to time with updates and new ideas. So keep it easy to pick up again: clear code, one rule for each job, and a plan that says what comes next.
 
-- What the app does: `README.md`. What is done and what comes next: `PLAN.md`, a checklist. The progress log: `devlog/README.md`. The task at hand: `HANDOFF.md`.
-- **Plan and handoff:** `PLAN.md` holds everything. `HANDOFF.md` holds only the task at hand and the next steps for it. At the end of each session, write `HANDOFF.md` for the next one (the `write-handoff` skill), also when its goal is done: then it gets the next goal. Delete it only when nothing is left to hand off.
+- What the app does: `README.md`. What is done and what comes next: `PLAN.md`, a checklist. The progress log: `devlog/README.md`.
+- **Plan and handoff:** `PLAN.md` holds everything, and the next step is under Now. A `HANDOFF.md` is only for a task that stopped halfway (the `write-handoff` skill).
 - How each part of the code works: `docs/code-notes.md`. Read only the part you work on.
 - Which places get which landmark, and the easter eggs: `docs/places.md`, a checklist. Tick a place when its landmark is done.
 
