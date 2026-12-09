@@ -230,17 +230,38 @@ export function getWaterLineY(x, time) {
 // getLineY gives the water line at x. A join passes its own, so the edges of two seasons meet.
 // The dry sand then moves with it, and keeps the same distance from the water line.
 function drawShore(colors, time, fromX = 0, toX = WIDTH, getLineY = (x) => getWaterLineY(x, time)) {
+  // The tops of the wet sand, the dry sand and the foam in each column, one fine pixel wide.
+  const waterLineYs = [];
+  const drySandYs = [];
+  const foamYs = [];
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const ownWaterLineY = getWaterLineY(x, time);
     const waterLineY = getLineY(x);
-    const drySandY = SHORE_Y + 7 + Math.round(Math.sin(x * 0.1)) + (waterLineY - ownWaterLineY);
+    waterLineYs.push(waterLineY);
+    drySandYs.push(SHORE_Y + 7 + Math.round(Math.sin(x * 0.1)) + (waterLineY - ownWaterLineY));
+    foamYs.push(waterLineY - 1);
+  }
 
-    ctx.fillStyle = colors.wetSand;
-    ctx.fillRect(x, waterLineY, FINE_PIXEL, HEIGHT - waterLineY);
-    ctx.fillStyle = colors.sand;
-    ctx.fillRect(x, drySandY, FINE_PIXEL, HEIGHT - drySandY);
-    ctx.fillStyle = colors.foam;
-    ctx.fillRect(x, waterLineY - 1, FINE_PIXEL, 3 * FINE_PIXEL);
+  // The columns do not overlap, so each column still gets the wet sand, then the dry sand, then the foam.
+  ctx.fillStyle = colors.wetSand;
+  fillColumns(fromX, waterLineYs, (topY) => HEIGHT - topY);
+  ctx.fillStyle = colors.sand;
+  fillColumns(fromX, drySandYs, (topY) => HEIGHT - topY);
+  ctx.fillStyle = colors.foam;
+  fillColumns(fromX, foamYs, () => 3 * FINE_PIXEL);
+}
+
+// Fills columns one fine pixel wide from fromX: column i from topYs[i] down by getHeight(topYs[i]).
+// Columns next to each other with the same top are one fillRect. That gives the same pixels with far
+// fewer calls, because the shore is drawn in every frame.
+function fillColumns(fromX, topYs, getHeight) {
+  let runStart = 0;
+  for (let i = 1; i <= topYs.length; i++) {
+    if (i === topYs.length || topYs[i] !== topYs[runStart]) {
+      const topY = topYs[runStart];
+      ctx.fillRect(fromX + runStart * FINE_PIXEL, topY, (i - runStart) * FINE_PIXEL, getHeight(topY));
+      runStart = i;
+    }
   }
 }
 
