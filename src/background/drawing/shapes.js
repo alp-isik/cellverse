@@ -1,6 +1,6 @@
 // Basic shapes: circles, pixel pictures, color bands and lines.
 
-import { FINE_PIXEL, PIXELS_PER_STEP, WIDTH, ctx, toFinePixel } from "./canvas.js";
+import { FINE_PIXEL, PIXELS_PER_STEP, WIDTH, ctx, getCachedCanvas, toFinePixel, worldOffsetX } from "./canvas.js";
 
 // Draws a circle one fine row at a time, so the edges stay sharp.
 // The extra 0.25 stops a lone pixel from poking out at the top, bottom and sides.
@@ -48,7 +48,21 @@ export function drawColorPicture(rows, palette, x, y, pixelSize) {
 
 // Draws color bands from top to bottom, with a fine checkered row between two bands.
 // fromX and toX limit the bands to a part of the width. They must be whole steps.
+// The checkered rows take thousands of fillRect calls, so the bands are drawn once on a hidden canvas
+// and copied in each frame. They are drawn again when their colors change.
 export function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
+  const bandHeight = (bottomY - topY) / bandColors.length;
+  // The bands start on a whole step, and the last one ends on a whole step, so the copy stays sharp.
+  const areaTopY = Math.floor(topY);
+  const areaBottomY = Math.floor(topY + (bandColors.length - 1) * bandHeight) + Math.ceil(bandHeight);
+  const area = { x: fromX, y: areaTopY, width: toX - fromX, height: areaBottomY - areaTopY };
+  // Each scene has its own world x, so 2 scenes with bands at the same place get their own canvas.
+  const name = `bands ${worldOffsetX} ${fromX} ${toX} ${topY} ${bottomY}`;
+  const bandsCanvas = getCachedCanvas(name, bandColors, () => drawBandsNow(bandColors, topY, bottomY, fromX, toX), area);
+  ctx.drawImage(bandsCanvas, area.x, area.y, area.width, area.height);
+}
+
+function drawBandsNow(bandColors, topY, bottomY, fromX, toX) {
   const bandHeight = (bottomY - topY) / bandColors.length;
 
   for (let i = 0; i < bandColors.length; i++) {
