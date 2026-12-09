@@ -1,4 +1,4 @@
-// Starts the background: it draws the sky and the world 12 times per second.
+// Starts the background: it draws the sky and the world 30 times per second.
 // The season comes from season.js, the time of day from time.js and sun.js.
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
 // The panel under the clock clicks through them (see ui/demo.js).
@@ -33,7 +33,7 @@ import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 import { showLook } from "../ui/look.js";
 
-const FRAMES_PER_SECOND = 12;
+const FRAMES_PER_SECOND = 30;
 const MOVING_FRAMES_PER_SECOND = 60;
 // On a slow device, where a drawing takes longer than SLOW_DRAWING_MS on average, the camera moves
 // at SLOW_MOVING_FRAMES_PER_SECOND, so a slide stays even and does not stutter.
