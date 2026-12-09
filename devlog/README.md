@@ -46,6 +46,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse) |
 | 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel) |
 | 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
+| 43  | 2026-12-09 | [The page on a phone](#43-the-page-on-a-phone) |
 
 ## 1. First clock
 
@@ -732,6 +733,14 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: a screen with no mouse (a phone) hides the key tips and the key letters.
 - Fixed: stale docs found by a sceptic review: the tab icon has no time, `?demo` is gone, dead plan links, the devlog entry numbers.
 - Added: UI tests in a real Chrome (`npm run test:ui`, `tests/ui/panel-ui.js`): the cell size stays when the mode changes, the look stays after a reload, the readout, and the keys. The cell size test failed on the old code.
+
+## 43. The page on a phone
+
+2026-12-09 (afk run)
+
+- Changed: on a phone (or any screen under 40rem wide or 30rem high), the page starts with only the Panel button. Why: the open panel covered the clock digits upright and the weather line sideways.
+- Changed: on a small screen, the clock moves to the top while the panel is open, and the sun times in the panel header stay on one line.
+- Added: 2 UI tests at phone size (390 x 844 and 844 x 390): the panel starts hidden, and the open panel starts below the clock. Both failed on the old code.
 
 ## Next
 

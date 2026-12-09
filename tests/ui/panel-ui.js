@@ -117,3 +117,35 @@ describe("the keys", () => {
     assert.equal(await getOpenTab(), "tab-look");
   });
 });
+
+describe("on a phone", () => {
+  for (const [name, viewport] of [
+    ["upright", { width: 390, height: 844 }],
+    ["on its side", { width: 844, height: 390 }],
+  ]) {
+    it(`starts with only the Panel button, and the open panel leaves the clock free (${name})`, async () => {
+      const context = await browser.newContext({ viewport, hasTouch: true });
+      const phonePage = await context.newPage();
+      await phonePage.goto(server.url + "?season=winter&hour=12");
+      await phonePage.waitForSelector("#demo-show:not([hidden])");
+      assert.equal(await phonePage.isHidden("#demo-panel"), true);
+      await phonePage.click("#demo-show");
+      // The weather line shows only when the weather has come in, so take the lowest part that shows.
+      const clockBottom = await phonePage.evaluate(() =>
+        Math.max(
+          ...[...document.getElementById("clock-container").children].map(
+            (part) => part.getBoundingClientRect().bottom,
+          ),
+        ),
+      );
+      const panelTop = await phonePage.evaluate(
+        () => document.getElementById("demo-panel").getBoundingClientRect().top,
+      );
+      assert.ok(
+        clockBottom <= panelTop,
+        `the clock ends at ${clockBottom}, the panel starts at ${panelTop}`,
+      );
+      await context.close();
+    });
+  }
+});

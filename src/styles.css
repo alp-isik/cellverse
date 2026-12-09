@@ -380,9 +380,11 @@ body {
     font-weight: bold;
 }
 
-/* The sun times sit between the status and the buttons on the right. */
+/* The sun times sit between the status and the buttons on the right. On a narrow screen they go
+   to the next line as one piece. */
 #demo-sun-times {
     flex: 1;
+    white-space: nowrap;
 }
 
 /* The rows of one tab. hidden must win over display: grid. */
@@ -651,6 +653,16 @@ body {
     padding: 0.4em 0.9em;
     background: var(--panel-background);
     font-size: var(--panel-font-size);
+}
+
+/* On a small screen, the open panel takes the lower part of the screen, so the clock moves to the
+   top. The panel starts hidden there (isSmallScreen in demo.js). */
+@media (max-width: 40rem), (max-height: 30rem) {
+    body:has(#demo-panel:not([hidden])) #clock-container {
+        justify-content: flex-start;
+        padding-top: 1rem;
+        box-sizing: border-box;
+    }
 }
 
 /* On a narrow screen, the mode tiles take 2 rows. */
