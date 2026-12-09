@@ -25,7 +25,7 @@
          at cell 1. -->
     <canvas id="cells" hidden></canvas>
     <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
-    <div id="rotate-hint">
+    <div id="rotate-hint" class="pixel-box">
         <span>Rotate for the full view</span>
         <button id="rotate-hint-close" aria-label="Close the hint">x</button>
     </div>
@@ -47,11 +47,11 @@
                     <span class="visually-hidden">Back to my place</span>
                 </button>
             </div>
-            <form id="city-search" hidden>
+            <form id="city-search" class="pixel-box" hidden>
                 <input id="city-input" type="text" placeholder="Type a city, like Tokyo" autocomplete="off" aria-label="City">
                 <!-- The cities that match what is typed. A click shows one. -->
-                <ul id="city-choices"></ul>
-                <span id="city-message" role="status"></span>
+                <ul id="city-choices" class="demo-group"></ul>
+                <span id="city-message" class="demo-hint" role="status"></span>
             </form>
         </div>
         <!-- The time in pixel digits, drawn on the canvas, and as text for screen readers (see clock.js). -->
@@ -69,7 +69,7 @@
     </div>
 
     <!-- The edit bar only shows in edit mode (see edit.js). -->
-    <div id="edit-bar" hidden>
+    <div id="edit-bar" class="pixel-box" hidden>
         <span id="edit-info"></span>
         <button id="edit-duplicate" title="Add a copy of the picked part">Duplicate</button>
         <select id="edit-add-kind" title="A kind of part in this season" aria-label="Kind of part to add"></select>
@@ -86,7 +86,7 @@
             <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" aria-controls="world-rows" title="Key W">World <span class="key">W</span></button>
             <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" aria-controls="look-rows" title="Key M">Mode <span class="key">M</span></button>
         </div>
-        <section class="panel-box" aria-label="Panel">
+        <section class="panel-box pixel-box" aria-label="Panel">
             <div class="demo-header">
                 <span id="demo-status"></span>
                 <span class="demo-hint" id="demo-sun-times"></span>

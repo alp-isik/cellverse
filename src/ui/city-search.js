@@ -128,7 +128,11 @@ function showChoices(cities, name) {
   for (const city of cities) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = getCityChoiceLabel(city);
+    // The label starts with the name. The region and country after it are dim.
+    const region = document.createElement("span");
+    region.className = "city-region";
+    region.textContent = getCityChoiceLabel(city).slice(city.name.length);
+    button.append(city.name, region);
     button.addEventListener("click", () => pickCity(city));
     const item = document.createElement("li");
     item.append(button);

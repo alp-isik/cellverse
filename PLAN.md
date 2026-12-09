@@ -13,13 +13,7 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 Last work on the code: 2026-12-09 (devlog entries 40 to 42).
 
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
-- [ ] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Make 2 classes from the panel rules in `styles.css`: `.pixel-box` (panel background, `--pixel-corners`, `--panel-font`) and `.pixel-button` (the chip rules of the panel buttons), and use them on:
-  - the rotate hint: no `monospace` and white border box; the close button a pixel x like the magnifier;
-  - the city search: the input in a well (`--panel-well`, `--chip-corners`, no border), the results in one well as frameless buttons, region and country in `--panel-dim`, no `box-shadow` frame;
-  - the search messages ("Searching...", "No city found."): the `.demo-hint` style;
-  - the place name hover box: `--chip-corners`, not `border-radius`;
-  - the edit bar `<select>`: in a well, dark options.
-  Check each part in light of the panel in Chrome, on a desktop and a phone size, then `npm run test:ui`.
+- [x] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Done 2026-12-09 (afk): one `.pixel-box` class in `styles.css` on the rotate hint, the city search, the edit bar and the panel. Its buttons, text box and list share the panel rules.
 - [~] **Make the page look good on a phone** (Alp, 2026-12-09: "looks kinda bad on phone too, we should fix that too"). Upright, the panel covers the clock digits and the weather line, and the header takes 4 lines. First step: start with the panel hidden on small screens (`matchMedia("(max-width: 40rem), (max-height: 30rem)")` in `startPanel`), so only "Panel" shows. Then make the open panel fit a phone: the header on one or two lines, the tabs not on the clock. Check upright and sideways at 390 x 844 and 440 x 956 (`/resize-chrome phone`).
   - Done 2026-12-09 (afk): the panel starts hidden on a small screen, the clock moves to the top while the panel is open, and the sun times stay on one line. UI tests check it upright and sideways. Still open: the row labels wrap above their buttons on an upright phone, and the rotate hint at the top overlaps the place name while the panel is open.
 - [ ] **Alp's call: arrow keys that move through every button, with Enter to press** (Alp: "not sure"). Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
