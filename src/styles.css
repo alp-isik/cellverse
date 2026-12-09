@@ -145,11 +145,14 @@ body {
     align-items: flex-start;
     gap: calc(3 * var(--fine-pixel));
     margin-top: calc(4 * var(--fine-pixel));
+    /* As tall as the tallest weather text (a "g" or "y" and its shadow), so the clock stays in place
+       when the text changes. */
+    min-height: calc(10 * var(--fine-pixel));
 }
 
-/* hidden must win over display: flex above. */
+/* Until the weather is known, the line keeps its room, so the clock does not jump up when it comes. */
 #weather-widget[hidden] {
-    display: none;
+    visibility: hidden;
 }
 
 /* The city search right under the place name, in the same dark box as the demo panel. It floats over

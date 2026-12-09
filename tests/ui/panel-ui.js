@@ -179,6 +179,19 @@ describe("on a phone", () => {
   }
 });
 
+describe("the weather line", () => {
+  it("keeps the clock in place when the weather comes in", async () => {
+    const getClockTop = () => page.evaluate(() => document.getElementById("clock-pixels").getBoundingClientRect().top);
+    await page.goto(server.url + "?season=winter&hour=12&panel=off");
+    const topWithoutWeather = await getClockTop();
+    for (const weather of ["fog", "clear"]) {
+      await page.goto(server.url + `?season=winter&hour=12&panel=off&weather=${weather}`);
+      await page.waitForFunction(() => !document.getElementById("weather-widget").hidden);
+      assert.equal(await getClockTop(), topWithoutWeather, `the clock moved with the ${weather} line`);
+    }
+  });
+});
+
 describe("a bad saved value", () => {
   for (const [key, value] of [
     ["digital-clock-edits-2", '{"places":null,"copies":[]}'],
