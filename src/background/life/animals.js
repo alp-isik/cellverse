@@ -45,6 +45,7 @@ const DUCK_COLORS = {
 
 // One character per fine pixel: g is the green head, o the beak, r the white neck ring, b the body,
 // d the darker wing and w a ripple on the water. They face left, and are mirrored when they swim right.
+// prettier-ignore
 const DUCK = [
   ".gg...",
   "ogg...",
@@ -53,6 +54,7 @@ const DUCK = [
   "w....w",
 ];
 // A duckling is small and brown all over.
+// prettier-ignore
 const DUCKLING = [
   ".b..",
   "obbb",
@@ -281,10 +283,12 @@ export function drawButterflies(colors, time, sky) {
 // Gulls over the summer sea: white with dark wing tips. They glide in wide, slow circles low over the
 // water, under the clock, and flap now and then. One character per fine pixel: w is white and k a dark wing tip.
 const GULL_COLORS = { white: "#f4f4f0", tip: "#3a3a40" };
+// prettier-ignore
 const GULL_GLIDING = [
   "kww.wwk",
   "...w...",
 ];
+// prettier-ignore
 const GULL_FLAPPING = [
   "k.....k",
   ".ww.ww.",
@@ -369,6 +373,7 @@ export function drawJumpingFish(time, sky, shineColor, topY, bottomY) {
 // One character per fine pixel: w is the hare's brown fur, r the fox's red fur, d the dark ear tips
 // and legs, and l the fox's light tail tip. They face left, and are mirrored to run to the right.
 const SNOW_ANIMAL_COLORS = { brown: "#9a7a5a", red: "#c8642a", dark: "#2a2420", light: "#f2ead8", track: "#b8c6d8" };
+// prettier-ignore
 const HARE_PICTURES = [
   [
     "d.......",
@@ -387,6 +392,7 @@ const HARE_PICTURES = [
     ".d......d.",
   ],
 ];
+// prettier-ignore
 const FOX_PICTURES = [
   [
     "d..........",
@@ -461,6 +467,7 @@ export function drawSnowAnimal(time, sky) {
 // red-brown fur, t the bushy tail, w the light belly and d the eye. It faces right, and is mirrored
 // on the way back. It is about 0.4 m long with its tail (see sizes.js).
 const SQUIRREL_COLORS = { fur: "#b8582a", tail: "#c8703a", belly: "#f0dcc0", eye: "#1a120c" };
+// prettier-ignore
 const SQUIRREL_RUNNING = [
   [
     "tt......",
@@ -475,6 +482,7 @@ const SQUIRREL_RUNNING = [
     "..r..rr.",
   ],
 ];
+// prettier-ignore
 const SQUIRREL_SITTING = [
   "tt..rr.",
   "t..rrdr",

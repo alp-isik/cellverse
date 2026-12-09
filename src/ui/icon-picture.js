@@ -73,6 +73,7 @@ const SEA_COLORS = {
 
 // The top row of the land in each column, in the lower panes: low hills on the left, a pine forest
 // on the right.
+// prettier-ignore
 const LAND_TOPS = [
   18, 18, 18, 17, 17, 17, 18, 18, 18, 19, 19, 18, 18, 17, 17, 18,
   18, 18, 17, 18, 19, 18, 17, 18, 19, 18, 17, 18, 19, 18, 17, 18,

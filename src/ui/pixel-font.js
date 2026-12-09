@@ -235,6 +235,7 @@ export function drawSmallText(textCanvas, text) {
 }
 
 // A magnifier, as high as a capital letter. It shows that a click on the place name searches a city.
+// prettier-ignore
 const MAGNIFIER = [
   ".###...",
   "#...#..",
@@ -246,6 +247,7 @@ const MAGNIFIER = [
 ];
 
 // A house, as high as a capital letter. A click on it goes back to the visitor's own place.
+// prettier-ignore
 const HOUSE = [
   "...#...",
   "..###..",
