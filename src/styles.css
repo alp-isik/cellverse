@@ -689,10 +689,27 @@ body {
     }
 }
 
-/* On a narrow screen, the mode tiles take 2 rows. */
+/* On a narrow screen, the mode tiles take 2 rows. A row with a name keeps the name on the left: the
+   buttons wrap inside their well, and the hint and the i button go under them. */
 @media (max-width: 40rem) {
     .look-modes {
         grid-template-columns: repeat(4, 1fr);
+    }
+
+    .demo-row:has(> .demo-label) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: start;
+    }
+
+    .demo-row > .demo-hint,
+    #demo-info {
+        grid-column: 2;
+        justify-self: end;
+    }
+
+    .demo-row > .look-modes {
+        justify-self: stretch;
     }
 }
 

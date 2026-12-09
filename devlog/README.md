@@ -47,6 +47,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel) |
 | 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
 | 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts) |
+| 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
 
 ## 1. First clock
 
@@ -747,6 +748,12 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: the place sent to OpenStreetMap is rounded to about 100 m, as the README says.
 - Changed (accessibility): picked buttons say "pressed" to a screen reader, the button groups have names, the focus stays in place when the search or the panel closes, the focus ring shows on a picked button and on the place name, buttons are at least 24 px tall, the tab that is not open is easier to read, and "reduce motion" in the system turns the slide between seasons into a jump. On an upright phone the rotate hint no longer covers the place name. Reset in the edit mode asks first.
 - Fixed (from a user test): a weather or climate request that fails waits 1, 2, 4, 8 minutes before the next try, so a rate-limited API is not asked every minute. An empty `?hour=` or `?temperature=` is left out, not read as 0. A place name with no country no longer shows "undefined". Escape closes the search also from a city in the list, and Enter with 1 letter says "Type at least 2 letters."
+
+## 44. Fixes from the plan
+
+2026-12-10 (afk run)
+
+- Fixed: on a narrow screen (a phone held upright), each row name (Day, Tour, Sky, Mode, Cell, Color) stays on the left of its buttons. The buttons wrap inside their well, and the key tip and the i button go under them. Before, the name stood alone on a line above its buttons. A UI test at 390 x 844 and 844 x 390 checks it, and failed on the old code.
 
 ## Next
 
