@@ -1,6 +1,6 @@
 # Code notes
 
-How each part of Pixel Window works. `CLAUDE.md` has the short map. Read the part you work on.
+How each part of Cellverse works. `CLAUDE.md` has the short map. Read the part you work on.
 
 - All code is in `src/`, in folders by job: `core/` (the address, the page time and the place lookups), `ui/` (the clock, the demo panel, the rotate hint and the edit mode), and `background/` (the scene). The weather icon under the clock is a UI part too (`ui/weather-icon.js`). The scene has `drawing/` (shared drawing tools), `sky/` (sun and sky), `seasons/` (one scene per season), `life/` (the people and the little animals), `places/` (how each place looks: the skyline, its building styles and the landmarks), `world/` (the season table, the joins, the camera and the boat) and `weather/`. `background/main.js` runs the frame loop.
 - The code is ES modules. `index.html` loads `src/index.js`, and each file imports what it uses from the others. Imports can go in a loop, and that is fine for functions. But a value that a file works out while it loads (a `const` at the top) must come from a file that has loaded already, or the page stops with "before initialization". `world/layout.js` holds the places in the world that many files need, so it loads early. A file cannot change another file's variable: it calls a function of that file (`setWorldOffsetX`, `setPickedModel`).

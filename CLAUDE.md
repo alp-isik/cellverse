@@ -1,4 +1,4 @@
-# Pixel Window
+# Cellverse
 
 A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real sun and weather, and a demo panel. Plain HTML, CSS and JavaScript modules, run with Vite (`npm start`).
 
@@ -24,7 +24,7 @@ Keep these true in every change, and check them in the screenshots.
 - **Demo panel:** one Now button, between the seasons and the times of day, goes back to the real date, time and season. No other Real or Now button. Separate rows for the day (Pause, Real, 1 min/s, 10 min/s, 1 h/s), the tour (Off, Pause, Slow, Fast) and the sky. No 2x, 5x or 10x buttons. A season button moves the date to a day in that season.
 - **Winter pines:** all of them use the same 3 greens, one per tree, with needle strokes and snow.
 - **Screens:** an upright screen shows the middle of the scene, with a small rotate hint that can be closed. No forced rotation.
-- **Opening the page:** `npm start`, the VS Code task "Start Pixel Window", or Live Server. A plain file does not work (no modules from a file). The page is black behind the scene. The `darkreader-lock` line stops Dark Reader from hiding the scene.
+- **Opening the page:** `npm start`, the VS Code task "Start Cellverse", or Live Server. A plain file does not work (no modules from a file). The page is black behind the scene. The `darkreader-lock` line stops Dark Reader from hiding the scene.
 - **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` (above "Next") and a row in its table: number, date, title, short lines that start with Added, Changed, Fixed, Tried or Learned. Screenshots when the look changed. Plain words, no story.
 - **Plan:** keep `PLAN.md` a checklist. Tick `[x]` what is done, add new tasks as `[ ]` in the right phase.
 - **Check with screenshots:** take them before and after each change to the look, and compare with the tool.
