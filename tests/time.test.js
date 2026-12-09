@@ -67,6 +67,16 @@ describe("the hour in the shown time zone", () => {
     expect(getDateAtHour(morning, 13).toISOString()).toBe("2026-03-29T11:00:00.000Z");
     expect(morning.toISOString()).toBe("2026-03-29T08:00:00.000Z");
   });
+
+  it("follows the city's clock change, not the computer's", () => {
+    vi.stubEnv("TZ", "Europe/Oslo");
+    setShownTimeZone("Australia/Sydney");
+    // 5 April 2026: Sydney goes from 03:00 back to 02:00, from UTC+11 to UTC+10.
+    const morningInSydney = new Date("2026-04-04T20:00:00Z");
+    // 01:00 is still summer time, so it is 14:00 UTC the day before. 13:00 is UTC+10.
+    expect(getDateAtHour(morningInSydney, 1).toISOString()).toBe("2026-04-04T14:00:00.000Z");
+    expect(getDateAtHour(morningInSydney, 13).toISOString()).toBe("2026-04-05T03:00:00.000Z");
+  });
 });
 
 describe("getTestHour", () => {

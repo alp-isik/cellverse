@@ -44,6 +44,7 @@ let shownTimeZone = null;
 // One formatter for each time zone. Making a formatter is slow, so it is made once.
 const offsetFormatters = new Map();
 const MS_PER_MINUTE = 60 * 1000;
+const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
 
 // Sets the shown time zone. A missing time zone, or one the browser does not know, falls back to the
 // computer's own, so the clock keeps running.
@@ -94,15 +95,6 @@ export function toShownTime(date) {
   return new Date(date.getTime() + shiftMinutes * MS_PER_MINUTE);
 }
 
-// The other way around from toShownTime: from a wall clock of the shown time zone to the real date.
-function fromShownTime(shownDate) {
-  if (shownTimeZone === null) {
-    return shownDate;
-  }
-  const shiftMinutes = getShownUtcOffsetMinutes(shownDate) + shownDate.getTimezoneOffset();
-  return new Date(shownDate.getTime() - shiftMinutes * MS_PER_MINUTE);
-}
-
 // Returns the hour in the shown time zone as a decimal number, for example 13.5 for 13:30.
 // Seconds count too, so the sun moves smoothly when the demo speeds up the time.
 export function getCurrentHour(now) {
@@ -110,14 +102,19 @@ export function getCurrentHour(now) {
   return shown.getHours() + shown.getMinutes() / 60 + shown.getSeconds() / 3600;
 }
 
-// Returns a copy of date at a decimal hour of the same day in the shown time zone,
-// for example 13.5 for 13:30.
+// Returns a new date at a decimal hour of the same day in the shown time zone, for example 13.5 for
+// 13:30. It counts in UTC with the offset of the shown time zone, so only that zone's clock changes
+// count, not the computer's.
 export function getDateAtHour(date, hour) {
-  const shownDay = new Date(toShownTime(date));
-  // setHours counts on the wall clock, so on the day the clocks change, 13 is still 13:00. Adding
-  // hours to midnight would give 14:00 or 12:00 there.
-  shownDay.setHours(0, 0, 0, hour * 60 * MS_PER_MINUTE);
-  return fromShownTime(shownDay);
+  const offsetMinutes = getShownUtcOffsetMinutes(date);
+  // The wall clock of the shown time zone, written as a UTC time.
+  const shownMs = date.getTime() + offsetMinutes * MS_PER_MINUTE;
+  const shownMidnightMs = Math.floor(shownMs / MS_PER_DAY) * MS_PER_DAY;
+  const shownAtHourMs = shownMidnightMs + hour * 60 * MS_PER_MINUTE;
+  // On the day the clocks change, the offset at that hour can differ from the offset of date. So the
+  // first guess uses the offset of date, and the answer the offset at the guess.
+  const guess = new Date(shownAtHourMs - offsetMinutes * MS_PER_MINUTE);
+  return new Date(shownAtHourMs - getShownUtcOffsetMinutes(guess) * MS_PER_MINUTE);
 }
 
 // The hour from ?hour= in the address, or null when there is none. An hour that is not a number, or
