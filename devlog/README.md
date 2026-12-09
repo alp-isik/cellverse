@@ -705,7 +705,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the app is now Cellverse: the page title, the app name, the package name, the VS Code task and the docs. Every pixel and every character is one cell of the same grid. The new link: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/).
 - Added: a `// prettier-ignore` line above each sprite and pixel array, so Prettier keeps their rows when VS Code formats on save.
 - Changed: the GitHub repo is now `alp-isik/cellverse`, and the page is live at the new link. The old repo link forwards to the new one. The old page link gives 404.
-- Changed: the Look tab shows each key next to its row ("Mode M", "Cell [ ]"), not in one line at the bottom. That line now shows the grid and the time per frame, like "Grid 320 x 180 = 57 600 cells, 4.8 ms per frame".
+- Changed: the Look tab is now the Mode tab. W opens World and M opens Mode, and the arrow keys work in the open tab: Left / Right move 1 hour in World; in Mode, Up / Down pick the mode and Left / Right the cell size. Why: `[` and `]` need AltGr on Alp's Norwegian keyboard. Each row shows its key tip at the right end, and the panel is 50em wide to fit it. The bottom line shows the grid and the time per frame, like "Grid 320 x 180 = 57 600 cells, 4.8 ms per frame".
 
 ## 41. Display modes and a new panel
 

@@ -63,7 +63,7 @@ The scene is wide. On a screen held upright, it shows the middle (the clock, the
 
 ### Panel
 
-A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the times of day, the tour and the weather. **Look** picks the display mode. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back.
+A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the times of day, the tour and the weather. **Mode** picks the display mode. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back.
 
 The World tab:
 
@@ -74,12 +74,12 @@ The World tab:
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
 - **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse, the palm and the deer can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The list next to **Add** has the kinds of parts in all seasons, and **Add** puts a new one in the middle. A part from another season, like a cherry tree in autumn, keeps its own colors. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
 - **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow and Storm are for testing. Also `?weather=rain` in the address.
-- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel, M picks the next display mode (Shift+M the one before), [ and ] make the cells smaller or bigger.
+- **Keys**: W opens the World tab and M the Mode tab. The arrow keys work in the open tab: in World, Left and Right move 1 hour; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger. Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
 
-The Look tab:
+The Mode tab:
 
 - **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, Classic (` .:-=+*#%@`), Blocks (`░▒▓█`), Dense (70 characters), Dots (`·•●`) and Braille (1 to 8 dots). The edit mode always shows Pixel.
-- **Cell**: 1, 2, 3, 4, 6 or 8 scene pixels per cell. Next to it: the grid, the number of cells and the time the mode takes per frame. Each mode keeps its own cell size.
+- **Cell**: 1, 2, 3, 4, 6 or 8 scene pixels per cell. Under the rows: the grid, the number of cells and the time the mode takes per frame. Each mode keeps its own cell size.
 - **Color**: Color (each character in the color of its spot), Tinted (on a dark version of that color), Green and Mono. Only for the character modes.
 
 ### Testing in the address
@@ -120,9 +120,9 @@ src/
     pixel-font.js     the pixel font for all the text on the page, drawn in code
     demo.js           the panel under the clock and its World tab: seasons, time of day, day speed,
                       tour, weather
-    look-tab.js       the Look tab of the panel: the display mode, the cell size and the color
+    look-tab.js       the Mode tab of the panel: the display mode, the cell size and the color
     look.js           shows the scene in the picked display mode, as the last step of each frame
-    look-settings.js  the look from the address and the browser's storage, and the M, [ and ] keys
+    look-settings.js  the look from the address and the browser's storage, and the steps of the mode and cell size keys
     edit.js           the edit mode: drag, copy and remove the parts of a scene
     rotate-hint.js    the hint to rotate a screen held upright
     city-search.js    the city search that opens under the place name, with a list of matches

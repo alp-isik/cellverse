@@ -92,7 +92,7 @@ function getCases() {
   // The i button opens who made the clock and the data sources.
   cases.push({ name: "demo-credits", values: { hour: 12, panel: "on", click: "demo-info" } });
   // The display modes (see src/cells/ and ui/look.js): each mode at cell 4, Classic at cell 1 and 8,
-  // Pixel at cell 4 (a coarse pixel mosaic), and the Look tab of the panel.
+  // Pixel at cell 4 (a coarse pixel mosaic), and the Mode tab of the panel.
   for (const mode of ["mosaic", "classic", "blocks", "dense", "dots", "braille"]) {
     cases.push({ name: `display-${mode}-cell-4`, values: { season: "winter", hour: 15, mode: mode, cell: 4 } });
   }

@@ -1,6 +1,6 @@
 // The panel under the clock, for every visitor, with 2 tabs. The World tab moves, pauses and speeds up
 // the page time (see time.js), so the clock and the background both follow it. It switches the season
-// with ?season= in the address, and picks a test weather. The Look tab picks the display mode (see
+// with ?season= in the address, and picks a test weather. The Mode tab picks the display mode (see
 // look-tab.js).
 // Hide hides it, and the browser remembers that, so the clock stays clean after a reload. The Edit
 // button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
@@ -50,6 +50,8 @@ const credits = document.getElementById("demo-credits");
 const hourSlider = document.getElementById("demo-hour");
 // The 2 tabs of the panel and their rows.
 const PANEL_TABS = ["world", "look"];
+// The tab the arrow keys work in.
+let openTab = "world";
 
 // The number keys 1 to 4 pick a season. Key 0 is the Now button.
 const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
@@ -416,17 +418,19 @@ function updatePanel() {
 }
 
 function handleKey(event) {
-  // Typing in a text box is not a key for the demo. Neither is a key on the place name or the city search
+  // Typing in a text box or a list is not a key for the demo. Neither is a key on the place name or the city search
   // (see city-search.js), where Space and Enter open the search, nor a key that another part of the
   // page already used.
-  if (event.target instanceof HTMLInputElement || placeArea.contains(event.target) || event.defaultPrevented) {
+  if (
+    event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLSelectElement ||
+    placeArea.contains(event.target) ||
+    event.defaultPrevented
+  ) {
     return;
   }
-  const hour = getCurrentHour(getPageTime());
-  if (event.key === "ArrowLeft") {
-    jumpToHour(hour - 1);
-  } else if (event.key === "ArrowRight") {
-    jumpToHour(hour + 1);
+  if (event.key.startsWith("Arrow")) {
+    handleArrowKey(event);
   } else if (event.key === " ") {
     // Stops the page from scrolling down.
     event.preventDefault();
@@ -441,19 +445,49 @@ function handleKey(event) {
     goToNow();
   } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
     setSeason(SEASON_KEYS[event.key]);
+  } else if (event.key === "w" || event.key === "W") {
+    openPanelTab("world");
   } else if (event.key === "m" || event.key === "M") {
-    // Shift+M steps back.
-    stepLookMode(event.shiftKey ? -1 : 1);
-    showPanelTab("look");
-  } else if (event.key === "[") {
+    openPanelTab("look");
+  }
+}
+
+// The arrow keys work in the open tab, also while the panel is hidden. World: Left and Right move
+// 1 hour. Mode: Up and Down pick the mode, Left and Right the cell size.
+function handleArrowKey(event) {
+  // Stops the page from scrolling.
+  event.preventDefault();
+  if (openTab === "world") {
+    const hour = getCurrentHour(getPageTime());
+    if (event.key === "ArrowLeft") {
+      jumpToHour(hour - 1);
+    } else if (event.key === "ArrowRight") {
+      jumpToHour(hour + 1);
+    }
+    return;
+  }
+  if (event.key === "ArrowUp") {
+    stepLookMode(-1);
+  } else if (event.key === "ArrowDown") {
+    stepLookMode(1);
+  } else if (event.key === "ArrowLeft") {
     stepLookCellSize(-1);
-  } else if (event.key === "]") {
+  } else if (event.key === "ArrowRight") {
     stepLookCellSize(1);
   }
 }
 
-// Shows the rows of one tab of the panel: "world" or "look".
+// W and M show the panel too, if it was hidden.
+function openPanelTab(tabName) {
+  showPanelTab(tabName);
+  if (demoPanel.hidden) {
+    setPanelVisible(true);
+  }
+}
+
+// Shows the rows of one tab of the panel: "world" or "look" (the Mode tab).
 function showPanelTab(tabName) {
+  openTab = tabName;
   for (const name of PANEL_TABS) {
     document.getElementById("tab-" + name).setAttribute("aria-selected", String(name === tabName));
     document.getElementById(name + "-rows").hidden = name !== tabName;
