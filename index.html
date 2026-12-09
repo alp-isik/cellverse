@@ -172,23 +172,24 @@
                         <span class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)</span></li>
                 </ul>
             </div>
-            <!-- The Look tab: the display mode, the cell size and the color style. look-tab.js makes the buttons. -->
+            <!-- The Look tab: the display mode, the cell size and the color style, each with its key in the label.
+                 look-tab.js makes the buttons. -->
             <div class="panel-rows" id="look-rows" role="tabpanel" aria-labelledby="tab-look" hidden>
                 <div class="demo-row">
-                    <span class="demo-label">Mode</span>
+                    <span class="demo-label" title="Key M: next mode, Shift+M: back">Mode <span class="key">M</span></span>
                     <div class="demo-group look-modes" id="look-modes" aria-label="Display mode"></div>
                 </div>
                 <div class="demo-row">
-                    <span class="demo-label">Cell</span>
+                    <span class="demo-label" title="Keys [ and ]: smaller or bigger cells">Cell <span class="key">[ ]</span></span>
                     <div class="demo-group" id="look-cells" aria-label="Cell size"></div>
-                    <span class="demo-hint look-readout" id="look-readout"></span>
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Color</span>
                     <div class="demo-group" id="look-colors" aria-label="Color"></div>
                     <span class="demo-hint" id="look-color-hint"></span>
                 </div>
-                <span class="demo-hint">M: next mode, Shift+M: back. [ and ]: cell size.</span>
+                <!-- The grid of the look and how long the cells take to draw, updated 4 times a second. -->
+                <span class="demo-hint look-readout" id="look-readout"></span>
             </div>
         </section>
     </div>

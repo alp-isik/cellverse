@@ -1,5 +1,5 @@
 // The Look tab of the panel: a tile for each display mode with a sample of its cells, the cell sizes
-// with the grid and the time per frame, and the color styles (see look.js and src/cells/).
+// and the color styles, with the grid and the time per frame under them (see look.js and src/cells/).
 // The keys are in demo.js: M and Shift+M step through the modes, [ and ] change the cell size.
 
 import { CELL_SIZES, COLOR_STYLES, MODES, getMode } from "../cells/character-sets.js";
@@ -88,15 +88,16 @@ function formatCount(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
-// The grid of the look and the time the cells take per frame, like "160 x 90 = 14 400 cells, 2.1 ms".
+// The grid of the look and the time the cells take per frame, like
+// "Grid 160 x 90 = 14 400 cells, 2.1 ms per frame".
 // Pixel at cell 1 converts nothing, so it has no time.
 function showReadout() {
   const stats = getLookStats();
-  const cells = `${stats.columns} x ${stats.rows} = ${formatCount(stats.columns * stats.rows)} cells`;
+  const cells = `Grid ${stats.columns} x ${stats.rows} = ${formatCount(stats.columns * stats.rows)} cells`;
   if (stats.ms === 0) {
     readout.textContent = cells;
   } else {
-    readout.textContent = `${cells}, ${stats.ms.toFixed(1)} ms`;
+    readout.textContent = `${cells}, ${stats.ms.toFixed(1)} ms per frame`;
   }
 }
 
