@@ -2,7 +2,7 @@
 // with the grid and the time per frame, and the color styles (see look.js and src/cells/).
 // The keys are in demo.js: M and Shift+M step through the modes, [ and ] change the cell size.
 
-import { CELL_SIZES, COLOR_STYLES, MODES } from "../cells/character-sets.js";
+import { CELL_SIZES, COLOR_STYLES, MODES, getMode } from "../cells/character-sets.js";
 import { getCellSize, stepCellSize, stepMode } from "./look-settings.js";
 import { getLook, getLookStats, setLook } from "./look.js";
 
@@ -69,7 +69,7 @@ export function stepLookCellSize(step) {
 function showActiveLook() {
   const look = getLook();
   const cellSize = getCellSize(look);
-  const hasColors = look.mode !== "pixel" && look.mode !== "mosaic";
+  const hasColors = getMode(look.mode).kind === "characters";
   modeGroup.querySelectorAll("button").forEach((button) => {
     button.classList.toggle("active", button.dataset.value === look.mode);
   });
