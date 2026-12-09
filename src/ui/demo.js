@@ -25,7 +25,12 @@ import {
   place,
 } from "../background/sky/sun.js";
 import { getSkyColors } from "../background/sky/sky.js";
-import { SCENES, getScenesOfSeason, getSeason, placeHasSeason } from "../background/world/season.js";
+import {
+  SCENES,
+  getScenesOfSeason,
+  getSeason,
+  placeHasSeason,
+} from "../background/world/season.js";
 import { getSceneInView, getTourSpeed, isTourMode } from "../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
@@ -74,6 +79,12 @@ function isPanelOff() {
     return true;
   }
   return false;
+}
+
+// A phone or a small window: the open panel would cover most of the clock, so the page starts with
+// only the Panel button. The same sizes as the small screen rules in styles.css.
+function isSmallScreen() {
+  return window.matchMedia("(max-width: 40rem), (max-height: 30rem)").matches;
 }
 
 function isPanelHiddenBefore() {
@@ -350,7 +361,11 @@ function colorHourSlider(sunTimes) {
 function getSeasonAndScene(now) {
   const season = getSeason(now);
   const sceneInView = getSceneInView();
-  if (getScenesOfSeason(season).length < 2 || sceneInView === null || SCENES[sceneInView].season !== season) {
+  if (
+    getScenesOfSeason(season).length < 2 ||
+    sceneInView === null ||
+    SCENES[sceneInView].season !== season
+  ) {
     return season;
   }
   return season + ", " + SCENES[sceneInView].title.toLowerCase();
@@ -502,7 +517,7 @@ function toggleCredits() {
 }
 
 function startPanel() {
-  demoPanel.hidden = isPanelHiddenBefore();
+  demoPanel.hidden = isPanelHiddenBefore() || isSmallScreen();
   showButton.hidden = !demoPanel.hidden;
   editButton.hidden = !isEditAllowed;
 
