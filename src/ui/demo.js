@@ -1,6 +1,7 @@
-// The panel under the clock, for every visitor: it moves, pauses and speeds up the page time (see
-// time.js), so the clock and the background both follow it. It switches the season with ?season= in
-// the address, and picks a test weather.
+// The panel under the clock, for every visitor, with 2 tabs. The World tab moves, pauses and speeds up
+// the page time (see time.js), so the clock and the background both follow it. It switches the season
+// with ?season= in the address, and picks a test weather. The Look tab picks the display mode (see
+// look-tab.js).
 // Hide hides it, and the browser remembers that, so the clock stays clean after a reload. The Edit
 // button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
 // GIF and speed tools.
@@ -28,6 +29,7 @@ import { SCENES, getScenesOfSeason, getSeason, placeHasSeason } from "../backgro
 import { getSceneInView, getTourSpeed, isTourMode } from "../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
+import { startLookTab, stepLookCellSize, stepLookMode } from "./look-tab.js";
 
 const demoPanel = document.getElementById("demo-panel");
 // The place name and the city search under it (see city-search.js).
@@ -46,6 +48,8 @@ const editButton = document.getElementById("demo-edit");
 const infoButton = document.getElementById("demo-info");
 const credits = document.getElementById("demo-credits");
 const hourSlider = document.getElementById("demo-hour");
+// The 2 tabs of the panel and their rows.
+const PANEL_TABS = ["world", "look"];
 
 // The number keys 1 to 4 pick a season. Key 0 is the Now button.
 const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
@@ -437,6 +441,22 @@ function handleKey(event) {
     goToNow();
   } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
     setSeason(SEASON_KEYS[event.key]);
+  } else if (event.key === "m" || event.key === "M") {
+    // Shift+M steps back.
+    stepLookMode(event.shiftKey ? -1 : 1);
+    showPanelTab("look");
+  } else if (event.key === "[") {
+    stepLookCellSize(-1);
+  } else if (event.key === "]") {
+    stepLookCellSize(1);
+  }
+}
+
+// Shows the rows of one tab of the panel: "world" or "look".
+function showPanelTab(tabName) {
+  for (const name of PANEL_TABS) {
+    document.getElementById("tab-" + name).setAttribute("aria-selected", String(name === tabName));
+    document.getElementById(name + "-rows").hidden = name !== tabName;
   }
 }
 
@@ -493,6 +513,10 @@ function startPanel() {
   hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value)));
 
   infoButton.addEventListener("click", toggleCredits);
+  for (const name of PANEL_TABS) {
+    document.getElementById("tab-" + name).addEventListener("click", () => showPanelTab(name));
+  }
+  startLookTab();
   hideButton.addEventListener("click", () => setPanelVisible(false));
   showButton.addEventListener("click", () => setPanelVisible(true));
   document.addEventListener("keydown", handleKey);
