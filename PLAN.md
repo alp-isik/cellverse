@@ -10,7 +10,27 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 **Speed** (2026-12-09, after Alp's teacher demo felt laggy): 5 caches made a frame 2 to 3 times faster, with the same pixels. The desktop showed no dropped frames even before. The scene now redraws 30 times a second, not 12 (Alp, 2026-12-09). Open: all caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
 
-Last work on the code: 2026-12-09 (devlog entries 40 and 41).
+Last work on the code: 2026-12-09 (devlog entries 40 to 42).
+
+**Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
+- [ ] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Make 2 classes from the panel rules in `styles.css`: `.pixel-box` (panel background, `--pixel-corners`, `--panel-font`) and `.pixel-button` (the chip rules of the panel buttons), and use them on:
+  - the rotate hint: no `monospace` and white border box; the close button a pixel x like the magnifier;
+  - the city search: the input in a well (`--panel-well`, `--chip-corners`, no border), the results in one well as frameless buttons, region and country in `--panel-dim`, no `box-shadow` frame;
+  - the search messages ("Searching...", "No city found."): the `.demo-hint` style;
+  - the place name hover box: `--chip-corners`, not `border-radius`;
+  - the edit bar `<select>`: in a well, dark options.
+  Check each part in light of the panel in Chrome, on a desktop and a phone size, then `npm run test:ui`.
+- [ ] **Alp's call: the panel on a phone.** Upright, the panel covers the clock digits and the weather line, and the header takes 4 lines. Pick: start with the panel hidden on small screens (`matchMedia("(max-width: 40rem), (max-height: 30rem)")` in `startPanel`), so only "Panel" shows.
+- [ ] **Alp's call: arrow keys that move through every button, with Enter to press** (Alp: "not sure"). Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
+- [ ] **Alp's call: renames.** `ui/demo.js` and `#demo-panel` to `ui/panel.js` and `#panel`; `look-tab.js`, `tab-look`, `look-rows` to `mode-tab.js`, `tab-mode`, `mode-rows`; the "Mode" row in the Mode tab to "Style"; the storage keys `pixel-window-*` and `digital-clock-*` (move the old values over, else saved settings reset).
+- [ ] **Alp's call: the README first screen** says nothing about the cells: add one sentence on the display modes, and a 2 x 2 still (Pixel, Mosaic, Classic, Braille) under the GIF.
+- [ ] **The icon** (Alp: "we can do a bit more with the icon"): waits for the globe decision. Idea from the review: one pane of the window in Mosaic tiles (characters cannot be read at 16 px).
+- [ ] **Planet and space** (Alp: "basically a space simulation like that video", the reel in `inspo/reels/`; "click locations with their names to get closer to it like how google earth does it"). Review of 2026-12-09, measured with a prototype (in the chat scratchpad, not kept):
+  - Canvas 2D is enough: a turning globe at 640 x 360 takes under 2 ms a frame with a lookup table per view (a spin only adds to the longitude). No WebGL.
+  - Map: a new tool builds one 1440 x 720 world map (0.25 degree, about 164 KB) from `public/land/`. Use the sea layer and only big lakes, else Scandinavia gets speckled.
+  - First step: a Globe view (G key and a button in the World tab): the real land, the day and night line, orange lights on the night side, a dot for the shown place, the clock on top, drag or arrows to turn. Not a third tab, not the start screen. City lights need data: Natural Earth populated places (public domain).
+  - Later: names you can click (about 30), a zoom to x16 and a cell dissolve into the scene, then `findCity`; a zoom out from the scene; close views like the reel; the Moon; the solar system (check each map license first).
+  - Scope: the globe is 2 to 3 sessions. Cellverse adds no back-end proof for the job goal, so timebox it and check `context/roadmap.md` first.
 
 - **Other PC, after its first sync since the rename:** the sync clones `2-portfolio/cellverse` and moves the old `2-portfolio/pixel-window` to `~/github-trash` (kept 30 days). Git ignores `inspo/` and `tools/land/data/`, so if the old folder had them, move them from the trash into `cellverse/`. Then remove this line.
 - Live: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/). A push to `main` updates it, after the tests pass. To start it by hand, run "Deploy to GitHub Pages" in the Actions tab.
