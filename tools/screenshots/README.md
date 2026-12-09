@@ -32,11 +32,12 @@ Each run takes about 5 MB. When a new run starts, the tool deletes the old runs 
 
 ## What it takes
 
-79 screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run name>/` (not in git), in about 20 seconds:
+Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run name>/` (not in git):
 
 - the 4 seasons at dawn, day, dusk and night
 - the 4 joins between the seasons, by day and by night, and 2 joins in the rain
-- the demo panel, also after key presses
+- the panel, also after key presses
+- the display modes: each mode at cell 4, Pixel at cell 4, Classic at cell 1 and 8, 2 color styles, the Look tab, and the edit mode in Pixel
 - the edit mode: a drag, a copy, Reset, and a part from another season (a spring cherry tree in autumn)
 - a phone and a tablet
 - the boat (also in a storm), the lighthouse, the weather (also a partly cloudy day, fog at night and trees in a storm) and the 6 moon phases
