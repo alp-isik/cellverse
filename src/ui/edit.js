@@ -25,7 +25,7 @@ import {
 } from "../background/drawing/models.js";
 import { SCENES, getSeasonColorsLike } from "../background/world/season.js";
 import { camera, getSceneAt, isCameraMoving, isTourMode } from "../background/world/camera.js";
-import { isObject } from "../core/checks.js";
+import { isObject, readSavedJson } from "../core/checks.js";
 
 const editBar = document.getElementById("edit-bar");
 const editInfo = document.getElementById("edit-info");
@@ -382,22 +382,16 @@ function saveEdits() {
   }
 }
 
+function isSavedEdits(edits) {
+  if (isObject(edits) && isObject(edits.places) && Array.isArray(edits.copies)) {
+    return true;
+  }
+  return false;
+}
+
 // Returns the saved edits, or no edits when there are none or they cannot be read.
 function loadEdits() {
-  const noEdits = { places: {}, copies: [] };
-  try {
-    const savedText = localStorage.getItem(EDITS_KEY);
-    if (savedText === null) {
-      return noEdits;
-    }
-    const edits = JSON.parse(savedText);
-    if (!isObject(edits) || !isObject(edits.places) || !Array.isArray(edits.copies)) {
-      return noEdits;
-    }
-    return edits;
-  } catch (error) {
-    return noEdits;
-  }
+  return readSavedJson(EDITS_KEY, isSavedEdits) ?? { places: {}, copies: [] };
 }
 
 function isPlace(value) {

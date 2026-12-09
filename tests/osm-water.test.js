@@ -107,4 +107,15 @@ describe("getOsmWaterAt", () => {
     expect(getOsmWaterAt(60.4, 5.3)).toBe(null);
     expect(Object.keys(localStorage).some((key) => key.includes("60.400,5.300"))).toBe(false);
   });
+
+  it("reads a saved answer back, with null for none near", () => {
+    localStorage.setItem("pixel-window osm water 59.665,10.795", '{"version":1,"seaKm":8.4,"lakeKm":2.75,"riverKm":null}');
+    expect(getOsmWaterAt(59.665, 10.795)).toEqual({ seaKm: 8.4, lakeKm: 2.75, riverKm: Infinity });
+  });
+
+  it("asks again for a saved answer with a distance that is not a number", async () => {
+    localStorage.setItem("pixel-window osm water 61.000,9.000", '{"version":1,"seaKm":"far","lakeKm":0.5,"riverKm":null}');
+    const fetchStub = await askAt(61, 9, { elements: [] });
+    expect(fetchStub).toHaveBeenCalled();
+  });
 });

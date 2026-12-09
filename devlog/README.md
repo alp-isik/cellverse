@@ -761,6 +761,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: near the midnight sun weeks, the sunset is after midnight (Tromsø on 18 May: 00:18). The page showed night from 00:00 and "sunset 24:18". The sun, the time of day and the sky now count the hours from midday, so the sun stays low in the west until 00:18, and the panel shows "sunset 00:18". Unit tests check it, and failed on the old code.
 - Fixed: for a searched city, a jump to an hour (Dawn, Day, Dusk, Night, `?hour=`) near that city's clock change could land an hour off (Sydney on 5 April: 01:00 became 02:00). The hour is now counted in UTC with the city's own offset. A unit test checks it, and failed on the old code.
 - Fixed: the clock jumped up about 14 px when the weather came in, and 1 px when the weather text changed (a "g" or "y" is taller). The weather line now keeps its room from the start, as tall as its tallest text. A UI test checks it, and failed on the old code.
+- Changed: one reader for the values saved in the browser (`readSavedJson` in `core/checks.js`), each with its own check. A saved water or land value with a distance that is not a number is now asked again, not used.
 
 ## Next
 

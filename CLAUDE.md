@@ -36,7 +36,7 @@ Keep these true in every change, and check them in the screenshots.
 
 ## Code map
 
-- `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), place lookups (`geocoding.js`), checks for saved and fetched values (`checks.js`), the wait before a failed request is sent again (`retry-wait.js`).
+- `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), place lookups (`geocoding.js`), checks for saved and fetched values (`checks.js`, with `readSavedJson` for every value saved as JSON), the wait before a failed request is sent again (`retry-wait.js`).
 - `src/ui/`: the clock, the panel (World tab in `demo.js`, Mode tab in `look-tab.js`), the look (`look.js`, `look-settings.js`), edit mode, city search, place name, pixel font, icons.
 - `src/cells/`: the display modes (Pixel, Mosaic and the character modes). It imports nothing from the app.
 - `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` has its own folder, `bay.js`, `harbour.js` and `rainforest.js` are more summer scenes, `mild-winter.js` is the winter park for a mild place, `summer-lake.js` is summer away from the sea; the water of the place, sea, lake, river or fields, is in `drawing/water-kinds.js`), `life/` (people and animals), `world/` (season table, climate, land facts, joins, camera, boat, ferry), `places/` (how each place looks: `pickPlaceStyle`, the skyline, the building styles and pictures, and the landmarks), `weather/`.
