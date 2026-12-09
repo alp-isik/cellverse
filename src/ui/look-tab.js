@@ -4,7 +4,7 @@
 // change the cell size.
 
 import { CELL_SIZES, COLOR_STYLES, MODES, getMode } from "../cells/character-sets.js";
-import { getCellSize, stepCellSize, stepMode } from "./look-settings.js";
+import { stepCellSize, stepMode } from "./look-settings.js";
 import { getLook, getLookStats, setLook } from "./look.js";
 
 const modeGroup = document.getElementById("look-modes");
@@ -69,13 +69,12 @@ export function stepLookCellSize(step) {
 
 function showActiveLook() {
   const look = getLook();
-  const cellSize = getCellSize(look);
   const hasColors = getMode(look.mode).kind === "characters";
   modeGroup.querySelectorAll("button").forEach((button) => {
     button.classList.toggle("active", button.dataset.value === look.mode);
   });
   cellGroup.querySelectorAll("button").forEach((button) => {
-    button.classList.toggle("active", Number(button.dataset.value) === cellSize);
+    button.classList.toggle("active", Number(button.dataset.value) === look.cell);
   });
   colorGroup.querySelectorAll("button").forEach((button) => {
     button.classList.toggle("active", hasColors && button.dataset.value === look.color);
@@ -115,8 +114,7 @@ export function startLookTab() {
   for (const size of CELL_SIZES) {
     const title = `${size} scene pixel${size === 1 ? "" : "s"} per cell`;
     const button = makeButton(cellGroup, String(size), title, () => {
-      const look = getLook();
-      changeLook({ ...look, cells: { ...look.cells, [look.mode]: size } });
+      changeLook({ ...getLook(), cell: size });
     });
     button.textContent = String(size);
   }

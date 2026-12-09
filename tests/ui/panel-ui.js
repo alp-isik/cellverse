@@ -1,0 +1,119 @@
+// UI tests of the panel in a real Chrome: clicks and keys, and what the page shows after them.
+// Run: npm run test:ui (Node's own test runner, Playwright and the Vite dev server, see
+// tools/test-browser.js). Vitest does not run this file: jsdom cannot draw or lay out the page.
+
+const { after, before, beforeEach, describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const { startTestServer, startChrome } = require("../../tools/test-browser.js");
+
+let server;
+let browser;
+let page;
+
+before(async () => {
+  server = await startTestServer();
+  browser = await startChrome();
+});
+
+after(async () => {
+  await browser.close();
+  await server.close();
+});
+
+// Each test starts with an empty browser storage, so no saved look or hidden panel is left over.
+beforeEach(async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  page = await context.newPage();
+  await page.goto(server.url + "?season=winter&hour=12");
+  await page.waitForSelector("#demo-panel:not([hidden])");
+});
+
+function getPickedMode() {
+  return page.getAttribute("#look-modes button.active", "data-value");
+}
+
+function getPickedCell() {
+  return page.getAttribute("#look-cells button.active", "data-value");
+}
+
+function getOpenTab() {
+  return page.getAttribute('#demo-panel [role="tab"][aria-selected="true"]', "id");
+}
+
+describe("the Mode tab", () => {
+  it("keeps the picked cell size when the mode changes", async () => {
+    await page.click("#tab-look");
+    await page.click('#look-modes button[data-value="classic"]');
+    await page.click('#look-cells button[data-value="4"]');
+    await page.click('#look-modes button[data-value="blocks"]');
+    assert.equal(await getPickedMode(), "blocks");
+    assert.equal(await getPickedCell(), "4");
+    await page.click('#look-modes button[data-value="pixel"]');
+    assert.equal(await getPickedCell(), "4");
+  });
+
+  it("keeps the look after a reload", async () => {
+    await page.click("#tab-look");
+    await page.click('#look-modes button[data-value="dots"]');
+    await page.click('#look-cells button[data-value="6"]');
+    await page.goto(server.url + "?season=winter&hour=12");
+    assert.equal(await getPickedMode(), "dots");
+    assert.equal(await getPickedCell(), "6");
+  });
+
+  it("shows the grid of the cell size under the rows", async () => {
+    await page.click("#tab-look");
+    await page.click('#look-modes button[data-value="classic"]');
+    await page.click('#look-cells button[data-value="4"]');
+    // The scene is 640 x 360 canvas pixels, so cell 4 gives 160 x 90 cells.
+    assert.match(await page.textContent("#look-readout"), /^Grid 160 x 90 = 14 400 cells/);
+  });
+});
+
+describe("the keys", () => {
+  it("opens the World tab with W and the Mode tab with M", async () => {
+    await page.keyboard.press("m");
+    assert.equal(await getOpenTab(), "tab-look");
+    await page.keyboard.press("w");
+    assert.equal(await getOpenTab(), "tab-world");
+  });
+
+  it("steps the cell size with Left and Right in the Mode tab, and the mode with Up and Down", async () => {
+    await page.keyboard.press("m");
+    await page.click('#look-cells button[data-value="2"]');
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await getPickedCell(), "3");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await getPickedCell(), "1");
+    // The modes in order: Pixel, Mosaic, Classic, ...
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await getPickedMode(), "mosaic");
+    await page.keyboard.press("ArrowUp");
+    assert.equal(await getPickedMode(), "pixel");
+  });
+
+  it("moves the hour with Right in the World tab, and leaves the cell size alone", async () => {
+    const statusBefore = await page.textContent("#demo-status");
+    assert.match(statusBefore, /12:\d\d/);
+    await page.keyboard.press("ArrowRight");
+    // The status line shows the new time at the next frame.
+    await page.waitForFunction(
+      () => /13:\d\d/.test(document.getElementById("demo-status").textContent),
+      null,
+      {
+        timeout: 3000,
+      },
+    );
+    await page.keyboard.press("m");
+    assert.equal(await getPickedCell(), "1");
+  });
+
+  it("opens the hidden panel with M", async () => {
+    await page.keyboard.press("h");
+    assert.equal(await page.isHidden("#demo-panel"), true);
+    await page.keyboard.press("m");
+    assert.equal(await page.isVisible("#demo-panel"), true);
+    assert.equal(await getOpenTab(), "tab-look");
+  });
+});

@@ -8,7 +8,7 @@ import { canvas } from "../background/drawing/canvas.js";
 import { getGridSize } from "../cells/cell-math.js";
 import { createCellView } from "../cells/cell-view.js";
 import { getTestValue, setTestValue } from "../core/test-values.js";
-import { LOOK_STORAGE_KEY, getCellSize, isPlainPixels, readLook } from "./look-settings.js";
+import { LOOK_STORAGE_KEY, isPlainPixels, readLook } from "./look-settings.js";
 
 const cellsCanvas = document.getElementById("cells");
 const cellView = createCellView(cellsCanvas);
@@ -40,7 +40,7 @@ export function setLook(newLook) {
   } catch (error) {
     // Not saved. The look goes back to the saved one when the page loads again.
   }
-  const addressValues = { mode: look.mode, cell: String(getCellSize(look)), color: look.color };
+  const addressValues = { mode: look.mode, cell: String(look.cell), color: look.color };
   for (const [name, value] of Object.entries(addressValues)) {
     if (getTestValue(name) !== null) {
       setTestValue(name, value);
@@ -50,7 +50,7 @@ export function setLook(newLook) {
 
 // The grid of the look and the ms the cells take per frame, for the panel.
 export function getLookStats() {
-  const grid = getGridSize(canvas.width, canvas.height, getCellSize(look));
+  const grid = getGridSize(canvas.width, canvas.height, look.cell);
   return { columns: grid.columns, rows: grid.rows, ms: averageMs };
 }
 
@@ -69,11 +69,7 @@ export function showLook(isEditing) {
   }
   cellsCanvas.hidden = false;
   const start = performance.now();
-  cellView.draw(
-    canvas,
-    { mode: look.mode, cell: getCellSize(look), color: look.color },
-    getScreenWidth(),
-  );
+  cellView.draw(canvas, { mode: look.mode, cell: look.cell, color: look.color }, getScreenWidth());
   // Each new drawing counts for a tenth of the average, so the number in the panel is steady. The
   // first drawing after a change starts the average.
   const ms = performance.now() - start;
