@@ -763,6 +763,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: the clock jumped up about 14 px when the weather came in, and 1 px when the weather text changed (a "g" or "y" is taller). The weather line now keeps its room from the start, as tall as its tallest text. A UI test checks it, and failed on the old code.
 - Changed: one reader for the values saved in the browser (`readSavedJson` in `core/checks.js`), each with its own check. A saved water or land value with a distance that is not a number is now asked again, not used.
 - Added: clothes for each season (`life/clothes.js`). On the summer beach: swim trunks or a swimsuit, bare feet and sun hats. In the other summer scenes: T-shirts, shorts and dresses. Light jackets in spring, jackets and scarves in autumn, raincoats in the rain, and coats, knit hats, scarves and mittens in winter and in snow. Each person has their own colors. Unit tests check which clothes a scene and the weather give.
+- Changed: when an Overpass server fails, the page asks the mirror at once, and waits only when both failed. Before, a fast failure (0.2 s) still waited a full minute. 2 unit tests, both failed on the old code.
 
 ## Next
 
