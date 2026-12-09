@@ -93,6 +93,17 @@ describe("findCities", () => {
     expect(await findCities("Paris", 2)).toEqual([paris, parisInTexas]);
   });
 
+  it("puts the name in the typed letters before a bigger place with other marks", async () => {
+    // The order and the sizes of the real answer for "Ås".
+    const alorStar = { name: "Alor Star", country_code: "MY", population: 417800, latitude: 6.12, longitude: 100.37 };
+    const as = { name: "Ås", country_code: "NO", population: 7961, latitude: 59.66, longitude: 10.79 };
+    const asInBelgium = { name: "As", country_code: "BE", population: 7250, latitude: 51.01, longitude: 5.58 };
+    const asInCzechia = { name: "Aš", country_code: "CZ", population: 12683, latitude: 50.22, longitude: 12.19 };
+    vi.stubGlobal("fetch", fetchAnswering({ results: [alorStar, as, asInBelgium, asInCzechia] }));
+    expect(await findCities("Ås", 4)).toEqual([as, asInCzechia, asInBelgium, alorStar]);
+    expect(await findCities("ås", 1)).toEqual([as]);
+  });
+
   it("leaves out a match with no place on the Earth or a country code that is not text", async () => {
     const oslo = { name: "Oslo", country_code: "NO", latitude: 59.91, longitude: 10.75 };
     const broken = [

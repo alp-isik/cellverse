@@ -13,14 +13,22 @@ const SEARCH_COUNT = 10;
 // (admin1), a latitude, a longitude, a time zone like "Australia/Sydney", and for most places a
 // population. Returns an empty list when there is none.
 // The API ranks by its own rules: "Göreme" gives Goreme in Bulgaria first. So the places with the
-// typed name come first, the biggest first, and then the rest in the API's order.
+// typed name in the same letters come first, then those with the same plain letters, each the biggest
+// first, and then the rest in the API's order. "Ås" gives Ås in Norway before the bigger Aš in Czechia.
 export async function findCities(name, count, countryCode = "") {
   const cities = await askForCities(name, SEARCH_COUNT, countryCode);
-  const typedName = toSearchName(name);
-  const sameName = cities.filter((city) => toSearchName(city.name) === typedName);
-  sameName.sort((first, second) => (second.population ?? 0) - (first.population ?? 0));
-  const otherNames = cities.filter((city) => toSearchName(city.name) !== typedName);
-  return [...sameName, ...otherNames].slice(0, count);
+  const typedName = name.trim().toLowerCase();
+  const typedPlainName = toSearchName(name);
+  const sameLetters = cities.filter((city) => city.name.toLowerCase() === typedName);
+  const samePlainLetters = cities.filter(
+    (city) => city.name.toLowerCase() !== typedName && toSearchName(city.name) === typedPlainName,
+  );
+  const otherNames = cities.filter((city) => toSearchName(city.name) !== typedPlainName);
+  return [...sortBiggestFirst(sameLetters), ...sortBiggestFirst(samePlainLetters), ...otherNames].slice(0, count);
+}
+
+function sortBiggestFirst(cities) {
+  return [...cities].sort((first, second) => (second.population ?? 0) - (first.population ?? 0));
 }
 
 // A name to compare with another: plain small letters, so "Gøreme", "Göreme" and "goreme" are the same.
