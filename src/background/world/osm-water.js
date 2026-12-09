@@ -9,7 +9,7 @@ import { readSavedJson } from "../../core/checks.js";
 import { isTimeToAskAgain } from "../../core/retry-wait.js";
 
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
-// request per place, and a longer wait after each failure. When they are busy, an answer can take
+// request per place, and a longer wait after each round in which every server failed. When they are busy, an answer can take
 // half a minute, or not come.
 const OVERPASS_URLS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
 // The page gives up on an answer after this many seconds.
@@ -29,7 +29,7 @@ const OSM_WATER_VERSION = 1;
 const SAVED_WATER_KEY_START = "pixel-window osm water ";
 
 // The water of each place by its key: { seaKm, lakeKm, riverKm }, "asking" while the request runs,
-// or { failedAt, failures } after a failed request.
+// or { failedAt, failures } after a round in which every server failed.
 const waterByPlace = {};
 
 // The place is rounded to 3 decimals, about 100 m, so the answer is for the real spot.
@@ -209,17 +209,21 @@ function saveWater(key, facts) {
   }
 }
 
-// Marks the request for the place as failed, so isTimeToAskAgain (core/retry-wait.js) waits longer
-// after each failure.
-function rememberFailure(key, failures) {
+// A server failed: asks the next one at once. When the last one failed too, marks the place as
+// failed, so isTimeToAskAgain (core/retry-wait.js) waits, longer after each round.
+function handleFailure(key, latitude, longitude, failures, serverIndex) {
+  if (serverIndex + 1 < OVERPASS_URLS.length) {
+    askForWater(key, latitude, longitude, failures, serverIndex + 1);
+    return;
+  }
   waterByPlace[key] = { failedAt: Date.now(), failures: failures + 1 };
 }
 
-// Asks a server for the water of the place. failures is how many requests for it failed before: each
-// failure moves on to the next server in OVERPASS_URLS.
-async function askForWater(key, latitude, longitude, failures) {
+// Asks a server for the water of the place. failures is how many rounds of requests for it failed
+// before. Each round starts with the first server in OVERPASS_URLS.
+async function askForWater(key, latitude, longitude, failures, serverIndex = 0) {
   waterByPlace[key] = "asking";
-  const url = OVERPASS_URLS[failures % OVERPASS_URLS.length];
+  const url = OVERPASS_URLS[serverIndex];
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -227,22 +231,22 @@ async function askForWater(key, latitude, longitude, failures) {
       signal: AbortSignal.timeout(ANSWER_SECONDS * 1000),
     });
     if (!response.ok) {
-      rememberFailure(key, failures);
+      handleFailure(key, latitude, longitude, failures, serverIndex);
       return;
     }
     const answer = await response.json();
     // A busy server answers 200 with a remark, like "Query timed out", and no or only some shapes.
     // That is not "no water", so it is not saved.
     if (answer.remark !== undefined || !Array.isArray(answer.elements)) {
-      rememberFailure(key, failures);
+      handleFailure(key, latitude, longitude, failures, serverIndex);
       return;
     }
     const facts = makeWaterFacts(answer.elements, latitude, longitude);
     saveWater(key, facts);
     waterByPlace[key] = facts;
   } catch {
-    // No network, no answer in time, or a broken answer. The page asks again later.
-    rememberFailure(key, failures);
+    // No network, no answer in time, or a broken answer.
+    handleFailure(key, latitude, longitude, failures, serverIndex);
   }
 }
 

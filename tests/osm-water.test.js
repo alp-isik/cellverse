@@ -108,6 +108,31 @@ describe("getOsmWaterAt", () => {
     expect(Object.keys(localStorage).some((key) => key.includes("60.400,5.300"))).toBe(false);
   });
 
+  it("asks the next server at once when the first one fails", async () => {
+    const fetchStub = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValue({ ok: true, json: () => Promise.resolve({ elements: [] }) });
+    vi.stubGlobal("fetch", fetchStub);
+
+    expect(getOsmWaterAt(62, 10)).toBe(null);
+    await vi.waitFor(() => expect(getOsmWaterAt(62, 10)).toEqual({ seaKm: Infinity, lakeKm: Infinity, riverKm: Infinity }));
+    const askedUrls = fetchStub.mock.calls.map((call) => call[0]);
+    expect(askedUrls).toHaveLength(2);
+    expect(askedUrls[0]).not.toBe(askedUrls[1]);
+  });
+
+  it("waits before it asks again when every server failed", async () => {
+    const fetchStub = vi.fn().mockResolvedValue({ ok: false });
+    vi.stubGlobal("fetch", fetchStub);
+
+    getOsmWaterAt(63, 11);
+    await vi.waitFor(() => expect(fetchStub).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(getOsmWaterAt(63, 11)).toBe(null);
+    expect(fetchStub).toHaveBeenCalledTimes(2);
+  });
+
   it("reads a saved answer back, with null for none near", () => {
     localStorage.setItem("pixel-window osm water 59.665,10.795", '{"version":1,"seaKm":8.4,"lakeKm":2.75,"riverKm":null}');
     expect(getOsmWaterAt(59.665, 10.795)).toEqual({ seaKm: 8.4, lakeKm: 2.75, riverKm: Infinity });
