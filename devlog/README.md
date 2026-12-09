@@ -45,6 +45,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments) |
 | 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse) |
 | 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel) |
+| 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
 
 ## 1. First clock
 
@@ -707,6 +708,16 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Faster (after the teacher demo felt laggy): 5 caches (the sky and water bands, the clouds, the leafy trees in the joins, the summer shore, the test values) make a frame 2 to 3 times faster, with the same pixels. The scene now redraws 30 times a second, not 12, and the palm crowns cache 96 moments, not 48.
 
 ![Mosaic with the Look tab, Mosaic, Classic and Dense tinted](images/40-display-modes.png)
+
+## 42. The Mode tab, one cell size and UI tests
+
+2026-12-09
+
+- Changed: the bottom line of the Mode tab shows the grid and the time per frame, like "Grid 320 x 180 = 57 600 cells, 4.8 ms per frame".
+- Changed: the readout shows the time of the whole frame (the scene and the cells), so Pixel shows its ms too. Tinted is the first color style: plain Color left the dark parts too dark.
+- Fixed: on a phone, the city search list drew behind the panel and could not be tapped. The clock container goes above the panel while the search is open.
+- Changed: a screen with no mouse (a phone) hides the key tips and the key letters.
+- Added: UI tests in a real Chrome (`npm run test:ui`, `tests/ui/panel-ui.js`): the cell size stays when the mode changes, the look stays after a reload, the readout, and the keys. The cell size test failed on the old code.
 
 ## Next
 

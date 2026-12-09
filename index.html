@@ -78,7 +78,7 @@
         <button id="edit-export" title="Copy the moved places and the copies as JSON">Export</button>
         <button id="edit-reset" title="Put every part back in its first place, and delete all copies">Reset</button>
     </div>
-    <!-- The panel for every visitor, with 2 tabs: World (see demo.js) and Look (see look-tab.js).
+    <!-- The panel for every visitor, with 2 tabs: World (see demo.js) and Mode (see look-tab.js).
          Panel (H) brings it back after Hide. -->
     <button id="demo-show" hidden>Panel <span class="key">H</span></button>
     <div id="demo-panel" hidden>
@@ -127,7 +127,7 @@
                         <button data-speed="600" title="10 minutes per second">10 min/s</button>
                         <button data-speed="3600" title="1 hour per second">1 h/s</button>
                     </div>
-                    <span class="demo-hint">Left / Right: 1 hour</span>
+                    <span class="demo-hint key-tip">Left / Right: 1 hour</span>
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Tour</span>
@@ -137,7 +137,7 @@
                         <button data-tour="slow" title="20 seconds per season">Slow</button>
                         <button data-tour="fast" title="5 seconds per season">Fast</button>
                     </div>
-                    <span class="demo-hint">T: tour on / off</span>
+                    <span class="demo-hint key-tip">T: tour on / off</span>
                 </div>
                 <!-- Weather: Real is the real weather at your place. The others are for testing (see weather.js). -->
                 <div class="demo-row">
@@ -178,12 +178,12 @@
                 <div class="demo-row">
                     <span class="demo-label">Mode</span>
                     <div class="demo-group look-modes" id="look-modes" aria-label="Display mode"></div>
-                    <span class="demo-hint">Up / Down: mode</span>
+                    <span class="demo-hint key-tip">Up / Down: mode</span>
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Cell</span>
                     <div class="demo-group" id="look-cells" aria-label="Cell size"></div>
-                    <span class="demo-hint">Left / Right: cell size</span>
+                    <span class="demo-hint key-tip">Left / Right: cell size</span>
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Color</span>

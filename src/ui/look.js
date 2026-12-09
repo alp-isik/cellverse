@@ -14,8 +14,8 @@ const cellsCanvas = document.getElementById("cells");
 const cellView = createCellView(cellsCanvas);
 
 let look = readLook(new URLSearchParams(window.location.search), readStoredLook());
-// How long the cell view takes, on average over the last frames. 0 when nothing is converted.
-let averageMs = 0;
+// How long a whole frame takes to draw (the scene and the cells), on average. main.js measures it.
+let frameMs = 0;
 
 function readStoredLook() {
   try {
@@ -34,7 +34,6 @@ export function getLook() {
 // so a reload keeps the new look.
 export function setLook(newLook) {
   look = newLook;
-  averageMs = 0;
   try {
     localStorage.setItem(LOOK_STORAGE_KEY, JSON.stringify(look));
   } catch (error) {
@@ -48,10 +47,14 @@ export function setLook(newLook) {
   }
 }
 
-// The grid of the look and the ms the cells take per frame, for the panel.
+export function setFrameMs(ms) {
+  frameMs = ms;
+}
+
+// The grid of the look and the ms a frame takes, for the panel.
 export function getLookStats() {
   const grid = getGridSize(canvas.width, canvas.height, look.cell);
-  return { columns: grid.columns, rows: grid.rows, ms: averageMs };
+  return { columns: grid.columns, rows: grid.rows, ms: frameMs };
 }
 
 // How many screen pixels wide the scene shows: the canvas covers the window, like #background.
@@ -64,18 +67,8 @@ function getScreenWidth() {
 export function showLook(isEditing) {
   if (isEditing || isPlainPixels(look)) {
     cellsCanvas.hidden = true;
-    averageMs = 0;
     return;
   }
   cellsCanvas.hidden = false;
-  const start = performance.now();
   cellView.draw(canvas, { mode: look.mode, cell: look.cell, color: look.color }, getScreenWidth());
-  // Each new drawing counts for a tenth of the average, so the number in the panel is steady. The
-  // first drawing after a change starts the average.
-  const ms = performance.now() - start;
-  if (averageMs === 0) {
-    averageMs = ms;
-  } else {
-    averageMs = averageMs * 0.9 + ms * 0.1;
-  }
 }

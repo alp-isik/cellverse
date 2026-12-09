@@ -179,6 +179,13 @@ body {
     display: none;
 }
 
+/* The clock container makes its own stacking layer, so the z-index of the search only counts inside
+   it. While the search is open, the container goes above the panel, else a phone shows the list
+   behind the panel. Not always: the container is 90vh tall and would block clicks on the panel. */
+#clock-container:has(#city-search:not([hidden])) {
+    z-index: 3;
+}
+
 #city-search input,
 #city-search button {
     font-family: monospace;
@@ -480,10 +487,18 @@ body {
     font-weight: bold;
 }
 
-/* The key of a tab or of the show button, like the M in "Look M". */
+/* The key of a tab or of the show button, like the M in "Mode M". */
 .key {
     color: var(--panel-faint);
     font-weight: normal;
+}
+
+/* A screen with no mouse, like a phone, mostly has no keyboard either, so the key tips go away. */
+@media (any-hover: none) {
+    .key,
+    .key-tip {
+        display: none;
+    }
 }
 
 /* The dots under a season button with more than one scene, like the dots under a photo slider:
@@ -574,7 +589,7 @@ body {
     color: var(--panel-dim);
 }
 
-/* The Look tab: a tile for each display mode, with a sample of its cells above its name. */
+/* The Mode tab: a tile for each display mode, with a sample of its cells above its name. */
 .look-modes {
     flex: 1;
     display: grid;

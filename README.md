@@ -29,7 +29,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
 - Display modes: the whole scene can be shown in cells of 1 to 8 pixels. **Pixel** is the scene as drawn (bigger cells give a coarser pixel mosaic), **Mosaic** turns it into small stone tiles with grout, like a church mosaic, and **Classic**, **Blocks**, **Dense**, **Dots** and **Braille** draw a character in each cell, picked by its brightness, in color, tinted, green or mono. The clock, the place name and the weather stay in the pixel font. The browser remembers the look
-- The icon in the browser tab is a tiny pixel picture of the clock: it shows the time, the season and day or night, and changes with them
+- The icon in the browser tab is a tiny pixel window on the world: it shows the season and day or night of the page, and changes with them
 
 ## Devlog
 
@@ -51,7 +51,7 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```
    `npm run dev` starts it without opening the browser. In VS Code, the task "Start Cellverse" does the same (Ctrl+Shift+B).
 
-To run the tests, run `npm test` (Vitest, in jsdom). GitHub runs them and the build on every push (`.github/workflows/test.yml`). To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages on every push to `main`, after the tests pass.
+To run the tests, run `npm test` (Vitest, in jsdom). `npm run test:ui` clicks the panel in a real Chrome (Playwright and the dev server). GitHub runs them and the build on every push (`.github/workflows/test.yml`). To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages on every push to `main`, after the tests pass.
 
 
 The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Also rounded to about 1 km, it goes to the Open-Meteo historical weather API one time, for the seasons. It also goes to the free BigDataCloud API for the name of the place, until it gets one answer, and the name is saved in the browser. Rounded to about 100 m, it goes one time to the free Overpass API of OpenStreetMap, for the sea, lakes and rivers near the place. The answer is saved in the browser. It is not sent anywhere else. If you say no, the clock uses Oslo.
@@ -78,8 +78,8 @@ The World tab:
 The Mode tab:
 
 - **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, Classic (` .:-=+*#%@`), Blocks (`░▒▓█`), Dense (70 characters), Dots (`·•●`) and Braille (1 to 8 dots). The edit mode always shows Pixel.
-- **Cell**: 1, 2, 3, 4, 6 or 8 scene pixels per cell. Under the rows: the grid, the number of cells and the time the mode takes per frame. Each mode keeps its own cell size.
-- **Color**: Color (each character in the color of its spot), Tinted (on a dark version of that color), Green and Mono. Only for the character modes.
+- **Cell**: 1, 2, 3, 4, 6 or 8 scene pixels per cell. Under the rows: the grid, the number of cells and the time a whole frame takes to draw. The cell size stays when the mode changes.
+- **Color**: Color (each character in the color of its spot), Tinted (on a dark version of that color, the first choice, because plain Color leaves the dark parts too dark), Green and Mono. Only for the character modes.
 
 ### Testing in the address
 
@@ -90,7 +90,7 @@ The Mode tab:
 - `?icons` shows all weather icons big, by day and by night.
 - `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - `?mode=classic&cell=4&color=tinted` shows a display mode: `pixel`, `mosaic`, `classic`, `blocks`, `dense`, `dots` or `braille`, a cell size of 1, 2, 3, 4, 6 or 8, and a color of `color`, `tinted`, `green` or `mono`.
-- Use them together: `?season=winter&hour=23&demo`.
+- Use them together: `?season=winter&hour=23&weather=snow`.
 
 With a test season, the sun follows a day in the middle of that season, so summer gets long days and winter gets short ones.
 
@@ -115,7 +115,7 @@ src/
   ui/
     clock.js          shows the page time as HH:MM:SS
     icon-picture.js   the 32 x 32 pixel picture of the icon: a window on the land of a season
-    tab-icon.js       draws the tab icon again with the time, season and day or night of the page
+    tab-icon.js       draws the tab icon again with the season and day or night of the page
     pixel-font.js     the pixel font for all the text on the page, drawn in code
     demo.js           the panel under the clock and its World tab: seasons, time of day, day speed,
                       tour, weather
