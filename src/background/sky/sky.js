@@ -1,6 +1,6 @@
 // The sky for every season: colors for each time of day, sun, moon, stars, clouds and birds.
 
-import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
+import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
 import { mixColorSets, tintColors } from "../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 import { drawBands, drawCircle, drawColorPicture } from "../drawing/shapes.js";
@@ -222,11 +222,31 @@ export function drawSun(skyColors, position) {
   drawCircle(position.x, position.y, SUN_RADIUS);
 }
 
+// A cloud takes hundreds of fillRect calls, so it is drawn once on a hidden canvas and copied in
+// each frame. It is drawn again when the cloud colors change. x and bottomY are whole steps, so the
+// copy stays sharp.
+function drawCloud(skyColors, puffs, x, bottomY) {
+  const cloudColors = [skyColors.cloudShadow, skyColors.cloud, skyColors.cloudLight];
+  const name = "cloud " + puffs.map((puff) => `${puff.dx},${puff.dy},${puff.r}`).join(" ");
+  const area = getCloudArea(puffs);
+  const cloudCanvas = getCachedCanvas(name, cloudColors, () => drawCloudNow(skyColors, puffs, 0, 0), area);
+  ctx.drawImage(cloudCanvas, x + area.x, bottomY + area.y, area.width, area.height);
+}
+
+// The box around a cloud drawn at x 0 with its bottom at y 0, with room for the shade and the
+// streaks, in whole steps.
+function getCloudArea(puffs) {
+  const left = Math.min(...puffs.map((puff) => puff.dx - puff.r)) - 10;
+  const right = Math.max(...puffs.map((puff) => puff.dx + puff.r)) + 12;
+  const top = -Math.max(...puffs.map((puff) => puff.dy + 2 * puff.r)) - 2;
+  return { x: left, y: top, width: right - left, height: 4 - top };
+}
+
 // Each puff is drawn whole before the next one: the shade a little lower and to the right,
 // then the cloud color, then the light color a little higher and to the left.
 // So each puff is light on the top left and dark at the bottom right, and puffs in front
 // stand out from the ones behind them. Thin flat streaks finish the bottom.
-function drawCloud(skyColors, puffs, x, bottomY) {
+function drawCloudNow(skyColors, puffs, x, bottomY) {
   puffs.forEach((puff) => {
     const centerX = x + puff.dx;
     const centerY = bottomY - puff.dy - puff.r;
