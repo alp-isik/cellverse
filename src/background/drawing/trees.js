@@ -309,16 +309,18 @@ export function drawStillStrokeTree(cacheName, tree, colors) {
   ctx.drawImage(treeCanvas, area.x, area.y, area.width, area.height);
 }
 
-// A tree in the wind, from its own cached picture, in strips one grid step high. Each strip moves
-// sideways by the sway, more the higher it is, so the crown bends and the foot stays still.
-// A stronger wind bends it further (see wind.js), and each tree sways at its own moment.
+// A tree in the wind, from its own cached picture, in strips one grid step high. Each strip of the
+// crown moves sideways by the sway, more the higher it is, so the crown bends. The trunk stays still,
+// like a real trunk in a storm. A stronger wind bends it further (see wind.js), and each tree sways at
+// its own moment.
 export function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors) {
   const area = getTreeArea(box);
   const treeCanvas = getCachedCanvas(cacheName + "-swaying", colors, drawTree, area);
   const sway = Math.sin(time * 1.4 + tree.x * 0.07) * (getWindStrength() - 1) * 1.6;
+  const crownHeight = tree.forkY - box.top;
   for (let row = 0; row < area.height; row += 1) {
-    // 0 at the foot of the tree, 1 at the top of its crown.
-    const heightShare = Math.max(0, (tree.baseY - (area.y + row)) / box.height);
+    // 0 at the fork, where the trunk ends, and below it; 1 at the top of the crown.
+    const heightShare = Math.max(0, (tree.forkY - (area.y + row)) / crownHeight);
     const offset = toFinePixel(sway * heightShare * heightShare);
     const sourceY = row * PIXELS_PER_STEP;
     const sourceWidth = treeCanvas.width;

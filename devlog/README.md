@@ -757,6 +757,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: a search for Ås showed a lake, then the farms. The land grid measures from the middle of a 5 km cell, and the cell of Ås holds a part of a lake, so the page showed a lake until OpenStreetMap answered (the lake is 2.75 km away). Now no lake or river shows until that answer comes. A unit test checks it, and failed on the old code.
 - Fixed: a search for "Ås" put Aš in Czechia first (it is bigger, and both are "As" in plain letters), so Enter opened Czechia. A name in the typed letters now comes first.
 - Fixed: walkers vanished on the way from a join into the next season, and popped up at the other edge. A walker looped over 660 steps, but a season and its join are 480. Now the loop is 480, so where a walker leaves a join, the same walker of the next season takes over at the same spot (only the clothes change). The people come by a bit more often. A unit test follows each walker through a season, a join and the next season, and failed on the old code.
+- Changed: in a storm the trunks of the leafy and the bare trees stand still, and only the crown sways, most at the top. Before, the whole tree bent from its foot. Checked with the storm screenshots.
 
 ## Next
 
