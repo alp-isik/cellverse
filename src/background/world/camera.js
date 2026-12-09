@@ -245,7 +245,7 @@ function drawSeasonPiece(index, offsetX, view) {
     drawPuddles(groundColors);
   }
   // The people walk at the front, behind only the parts that stand in front of their path (see people.js).
-  drawPeople(scene.season, view.time, sceneSky);
+  drawPeople(scene.season, sceneName, view.time, sceneSky);
   drawPartsInFrontOfPeople(sceneName, scene.models, groundColors, view.time, sceneSky);
   setWorldOffsetX(0);
 }
@@ -273,8 +273,8 @@ function drawJoinPiece(index, offsetX, view) {
   drawJoin(leftSceneName, rightSceneName, leftColors, rightColors, view.time, leftWorldX, leftWorldX + WORLD_SPACING, sky);
   // The people of both seasons walk on into the join, so they do not vanish at a season's edge.
   // The left season's x is WIDTH more than the join's x, and the right season's JOIN_WIDTH less.
-  drawPeople(leftScene.season, view.time, sky, -WIDTH);
-  drawPeople(rightScene.season, view.time, sky, JOIN_WIDTH);
+  drawPeople(leftScene.season, leftSceneName, view.time, sky, -WIDTH);
+  drawPeople(rightScene.season, rightSceneName, view.time, sky, JOIN_WIDTH);
 }
 
 // Returns the layer of a piece (a season or a join), drawn in this round.
