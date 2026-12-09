@@ -110,13 +110,21 @@ function makeDotMask(radiusShare, size) {
   return mask;
 }
 
-// The 8 dots stand on a grid of 2 x 4 over the whole cell. They are small, so the rows of dots stay
-// apart and do not run together into lines.
+// The 8 dots stand on a grid of 2 x 4 over the whole cell. A dot is a square a sixth of the cell
+// wide, so the rows of dots stay apart and do not run together into lines.
 function makeBrailleMask(dotBits, size) {
   const mask = new Uint32Array(size * size);
+  const dotSize = Math.max(1, Math.round(size / 6));
   BRAILLE_DOTS.forEach(([column, row], bit) => {
-    if ((dotBits & (1 << bit)) !== 0) {
-      inkCircle(mask, size, ((column + 0.5) * size) / 2, ((row + 0.5) * size) / 4, size / 16);
+    if ((dotBits & (1 << bit)) === 0) {
+      return;
+    }
+    const left = Math.max(0, Math.round(((column + 0.5) * size) / 2 - dotSize / 2));
+    const top = Math.max(0, Math.round(((row + 0.5) * size) / 4 - dotSize / 2));
+    for (let y = top; y < Math.min(size, top + dotSize); y++) {
+      for (let x = left; x < Math.min(size, left + dotSize); x++) {
+        mask[y * size + x] = INK;
+      }
     }
   });
   return mask;

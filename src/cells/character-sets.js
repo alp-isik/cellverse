@@ -16,7 +16,9 @@ export const MODES = [
     characters: " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
   },
   { id: "dots", name: "Dots", kind: "characters", characters: " ·•●" },
-  { id: "braille", name: "Braille", kind: "characters", characters: " ⠁⠃⠇⡇⡏⡟⡿⣿" },
+  // 1 to 8 dots, added in a spread order (like a dither), so a half-lit area does not turn into
+  // stripes of full left columns.
+  { id: "braille", name: "Braille", kind: "characters", characters: " ⠁⠅⠕⢕⢝⢽⢿⣿" },
 ];
 
 // The size of a cell, in pixels of the source canvas.

@@ -30,7 +30,9 @@ const GROUT_BASE = [16, 14, 12];
 // One color as a 32-bit pixel of an ImageData. Every browser stores the bytes as R, G, B, A in memory,
 // and the processors they run on read a 32-bit number with its lowest byte first, so R is the low byte.
 function packColor(red, green, blue) {
-  return (255 << 24) | (Math.min(255, blue) << 16) | (Math.min(255, green) << 8) | Math.min(255, red);
+  return (
+    (255 << 24) | (Math.min(255, blue) << 16) | (Math.min(255, green) << 8) | Math.min(255, red)
+  );
 }
 
 export function createCellView(target) {
@@ -52,7 +54,10 @@ export function createCellView(target) {
       return grid;
     }
     const pixels = readCells(source, grid, look.cell);
-    const glyphSize = Math.max(1, Math.floor(Math.min(MAX_TARGET_WIDTH, screenWidth) / grid.columns));
+    const glyphSize = Math.max(
+      1,
+      Math.floor(Math.min(MAX_TARGET_WIDTH, screenWidth) / grid.columns),
+    );
     prepareImage(grid.columns * glyphSize, grid.rows * glyphSize);
     if (mode.kind === "mosaic") {
       writeTiles(pixels, grid, glyphSize);
@@ -75,7 +80,17 @@ export function createCellView(target) {
     setTargetSize(grid.columns, grid.rows);
     targetContext.imageSmoothingEnabled = true;
     targetContext.imageSmoothingQuality = "high";
-    targetContext.drawImage(source, 0, 0, grid.columns * cellSize, grid.rows * cellSize, 0, 0, grid.columns, grid.rows);
+    targetContext.drawImage(
+      source,
+      0,
+      0,
+      grid.columns * cellSize,
+      grid.rows * cellSize,
+      0,
+      0,
+      grid.columns,
+      grid.rows,
+    );
   }
 
   // The mean color of each cell, as R, G, B, A bytes. The browser shrinks the source to one pixel
@@ -87,7 +102,17 @@ export function createCellView(target) {
     }
     reader.imageSmoothingEnabled = true;
     reader.imageSmoothingQuality = "high";
-    reader.drawImage(source, 0, 0, grid.columns * cellSize, grid.rows * cellSize, 0, 0, grid.columns, grid.rows);
+    reader.drawImage(
+      source,
+      0,
+      0,
+      grid.columns * cellSize,
+      grid.rows * cellSize,
+      0,
+      0,
+      grid.columns,
+      grid.rows,
+    );
     return reader.getImageData(0, 0, grid.columns, grid.rows).data;
   }
 
@@ -135,7 +160,11 @@ export function createCellView(target) {
           ink = packColor((red * INK_BOOST) | 0, (green * INK_BOOST) | 0, (blue * INK_BOOST) | 0);
         }
         if (colorStyle === "tinted") {
-          paper = packColor((red * TINT_SHARE) | 0, (green * TINT_SHARE) | 0, (blue * TINT_SHARE) | 0);
+          paper = packColor(
+            (red * TINT_SHARE) | 0,
+            (green * TINT_SHARE) | 0,
+            (blue * TINT_SHARE) | 0,
+          );
         }
         inkRow[column] = ink;
         paperRow[column] = paper;
