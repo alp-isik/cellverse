@@ -219,8 +219,8 @@ export function getLandAt(latitude, longitude) {
 // When OpenStreetMap has answered for the exact place (see osm-water.js, null until then), its
 // distances to the sea, a lake and a big river replace the grid's. Until then no lake or river
 // counts: the grid measures from the middle of a cell of about 5 km, and the place can be 3 km from
-// there, so it cannot tell if a lake is within the 1 or 2 km of getWaterKind. Ås, 2.75 km from its
-// lake, showed a lake until the answer came. The sea counts within 5 km, so the grid's sea stays.
+// there, so it cannot tell if a lake is within the 1 or 2 km of getWaterKind. The sea counts within
+// 5 km, so the grid's sea stays.
 export function addOsmWater(gridLand, osmWater) {
   if (osmWater === null) {
     return { ...gridLand, lakeKm: Infinity, riverKm: Infinity };

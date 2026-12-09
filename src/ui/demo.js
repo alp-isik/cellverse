@@ -23,6 +23,7 @@ import {
   getTestSeason,
   getTimeOfDay,
   place,
+  wrapHour,
 } from "../background/sky/sun.js";
 import { getSkyColors } from "../background/sky/sky.js";
 import {
@@ -102,7 +103,7 @@ function isPanelHiddenBefore() {
 // Turns a decimal hour into "HH:MM", for example 13.5 into "13:30". A sunset after midnight, like 24.3
 // near the midnight sun weeks, is "00:18".
 function formatHour(hour) {
-  const totalMinutes = Math.floor((((hour % 24) + 24) % 24) * 60);
+  const totalMinutes = Math.floor(wrapHour(hour) * 60);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
@@ -123,22 +124,19 @@ function jumpToHour(hour) {
 // from midday: Day to the highest sun or the lightest hour, Night to midnight.
 const POLAR_JUMP_HOURS_FROM_NOON = { dawn: -6, day: 0, dusk: 6, night: 12 };
 
-// The hour each time-of-day button jumps to, from the day's real sunrise and sunset.
+// The hour each time-of-day button jumps to, from the day's real sunrise and sunset: Dawn to sunrise,
+// Day to midday, Dusk to a quarter hour before sunset, Night to 01:00. It stays on the same date when
+// the sunset is after midnight.
 function getJumpHour(timeOfDay, sunTimes) {
   if (sunTimes.polar !== null) {
-    return (sunTimes.solarNoon + POLAR_JUMP_HOURS_FROM_NOON[timeOfDay]) % 24;
+    return wrapHour(sunTimes.solarNoon + POLAR_JUMP_HOURS_FROM_NOON[timeOfDay]);
   }
-  if (timeOfDay === "dawn") {
-    return sunTimes.sunrise;
+  if (timeOfDay === "night") {
+    return 1;
   }
-  if (timeOfDay === "day") {
-    return (sunTimes.sunrise + sunTimes.sunset) / 2;
-  }
-  if (timeOfDay === "dusk") {
-    // Kept on the same date when the sunset is after midnight.
-    return (sunTimes.sunset - 0.25) % 24;
-  }
-  return 1;
+  const halfDay = sunTimes.halfDayHours;
+  const hoursFromNoon = { dawn: -halfDay, day: 0, dusk: halfDay - 0.25 };
+  return wrapHour(sunTimes.solarNoon + hoursFromNoon[timeOfDay]);
 }
 
 function setSpeed(speed) {
