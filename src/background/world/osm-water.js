@@ -3,7 +3,7 @@
 // lake in one corner of a cell counts for the whole cell. This asks the Overpass API of OpenStreetMap
 // (free, no login; the data is © OpenStreetMap contributors, ODbL, credited in the i panel) once per
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
-// the grid.
+// the grid's sea and counts no lake or river (see addOsmWater).
 
 import { isTimeToAskAgain } from "../../core/retry-wait.js";
 
@@ -231,8 +231,7 @@ async function askForWater(key, latitude, longitude, failures) {
     saveWater(key, facts);
     waterByPlace[key] = facts;
   } catch {
-    // No network, no answer in time, or a broken answer. The page asks again later, and keeps the
-    // grid until then.
+    // No network, no answer in time, or a broken answer. The page asks again later.
     rememberFailure(key, failures);
   }
 }
