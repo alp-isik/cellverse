@@ -12,6 +12,7 @@ import { drawLine } from "../drawing/shapes.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
+import { JOIN_WIDTH, WORLD_SPACING } from "../world/layout.js";
 
 // How tall a person is, in meters.
 const ADULT_METERS = 1.75;
@@ -62,10 +63,6 @@ const GROUPS = [
 ];
 // Where the people walk: the bottom of their feet, near the front of the scene.
 const WALK_Y = 177;
-// A group walks off one side and comes back on the other after this much room, in grid steps.
-// So the way is empty for a while now and then. Half of it is past each edge of the season: the people
-// walk on through the join next to it (see drawJoinPiece in camera.js), so they do not vanish in view.
-const WALK_LOOP_ROOM = 340;
 // How far a person gets with one step, in meters. The legs swing once for each step.
 const ADULT_STEP_METERS = 0.7;
 const KID_STEP_METERS = 0.5;
@@ -109,8 +106,21 @@ export function getGroupCountOut(hour) {
   return count;
 }
 
-// Draws the people of a season. They walk at places in the scene, so each season has its own walkers.
-// shiftX moves them, so a join can draw the people of the season next to it in its own x.
+// Where a walker of a group is in the x of its season: the group's place, minus the walker's gap
+// behind the first one, in meters. A group walks off one side of its season, through the join next to
+// it, and on into the next season. Its loop is one season and one join long (WORLD_SPACING), half a
+// join past each edge. So where it leaves a join, the same walker of the season on the other side
+// comes in at the same spot (see drawJoinPiece in camera.js), and nobody vanishes or pops up in view.
+export function getWalkerX(groupIndex, gap, time) {
+  const group = GROUPS[groupIndex];
+  const stepsPerMeter = getStepsPerMeter(WALK_Y);
+  const walkedSteps = time * group.speed * stepsPerMeter * group.direction;
+  const groupX = (((group.startX + walkedSteps) % WORLD_SPACING) + WORLD_SPACING) % WORLD_SPACING;
+  return groupX - JOIN_WIDTH / 2 - gap * stepsPerMeter * group.direction;
+}
+
+// Draws the people of a season. Each season draws its own walkers, in its own clothes. shiftX moves
+// them, so a join can draw the people of the season next to it in its own x.
 export function drawPeople(season, time, sky, shiftX = 0) {
   if (isTooStormyToBeOut()) {
     return;
@@ -118,20 +128,13 @@ export function drawPeople(season, time, sky, shiftX = 0) {
   const groupCount = getGroupCountOut(getCurrentHour(getPageTime()));
   const hasUmbrellas = getWeatherLook().rain > 0;
   const isCold = isBreathVisible(season);
-  const stepsPerMeter = getStepsPerMeter(WALK_Y);
-  const loopWidth = WIDTH + WALK_LOOP_ROOM;
-
-  // Where a walker of a group is: the group's place, minus its gap behind the first one, in meters.
-  const getWalkerX = (group, gap) => {
-    const walkedSteps = time * group.speed * stepsPerMeter * group.direction;
-    const groupX = (((group.startX + walkedSteps) % loopWidth) + loopWidth) % loopWidth;
-    return groupX - WALK_LOOP_ROOM / 2 - gap * stepsPerMeter * group.direction + shiftX;
-  };
 
   if (DOG.group < groupCount) {
     const group = GROUPS[DOG.group];
     const dogColors = tintColors({ fur: DOG.fur, dark: DOG.dark, leash: DOG.leash }, sky.colors.tint, sky.colors.tintAmount);
-    drawDogOnLeash(dogColors, getWalkerX(group, DOG.gap), getWalkerX(group, 0), time * group.speed, group.direction);
+    const dogX = getWalkerX(DOG.group, DOG.gap, time) + shiftX;
+    const ownerX = getWalkerX(DOG.group, 0, time) + shiftX;
+    drawDogOnLeash(dogColors, dogX, ownerX, time * group.speed, group.direction);
   }
 
   PEOPLE.forEach((person, i) => {
@@ -141,7 +144,7 @@ export function drawPeople(season, time, sky, shiftX = 0) {
     const group = GROUPS[person.group];
     const walkedMeters = time * group.speed;
     // The others in a group walk behind the first one.
-    const x = getWalkerX(group, person.gap);
+    const x = getWalkerX(person.group, person.gap, time) + shiftX;
     let clothes = person.shirt;
     if (season === "winter") {
       clothes = person.coat;
