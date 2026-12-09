@@ -110,7 +110,7 @@ async function lookUpRealPlaceName() {
     if (placeName === null || place.isSearchedCity) {
       return;
     }
-    place.name = placeName.name + ", " + placeName.countryName;
+    place.name = getCityLabel({ name: placeName.name, country: placeName.countryName });
     const city = await findCity(placeName.name, placeName.countryCode);
     if (city === null || place.isSearchedCity) {
       return;

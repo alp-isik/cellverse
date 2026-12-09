@@ -18,21 +18,24 @@ import { drawWeatherIcon } from "../../ui/weather-icon.js";
 import { drawCloudShadows } from "./cloud-shadows.js";
 import { getWindSpeed } from "./wind.js";
 import { drawSmallText } from "../../ui/pixel-font.js";
+import { getRetryWaitSeconds } from "../../core/retry-wait.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
-// After a failed request, the weather is asked again after this many seconds, not at the next refresh.
-const RETRY_SECONDS = 60;
+// After a failed request, the weather is asked again before the next refresh (see core/retry-wait.js).
 // The waiting retry, or null. Only one retry waits at a time.
 let retryTimer = null;
+let failuresInRow = 0;
 
 function retrySoon() {
+  failuresInRow += 1;
   if (retryTimer !== null) {
     return;
   }
+  const waitSeconds = Math.min(getRetryWaitSeconds(failuresInRow), WEATHER_REFRESH_MINUTES * 60);
   retryTimer = setTimeout(() => {
     retryTimer = null;
     refreshWeather();
-  }, RETRY_SECONDS * 1000);
+  }, waitSeconds * 1000);
 }
 
 // How each kind of weather looks. cloudCover goes from 0 (clear) to 1 (overcast). rain, snow and
@@ -163,6 +166,7 @@ export async function refreshWeather() {
     weather.temperature = answer.current.temperature_2m;
     weather.windSpeed = answer.current.wind_speed_10m;
     weatherPlaceKey = placeKey;
+    failuresInRow = 0;
     showWeatherWidget();
   } catch (error) {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
@@ -188,7 +192,8 @@ function isPossibleTemperature(temperature) {
 // number, or out of the range above, is left out.
 export function getShownTemperature() {
   const testText = getTestValue("temperature");
-  if (testText !== null && isPossibleTemperature(Number(testText))) {
+  // Number("") is 0, so an empty ?temperature= would show 0°C.
+  if (testText !== null && testText.trim() !== "" && isPossibleTemperature(Number(testText))) {
     return Number(testText);
   }
   return weather.temperature;

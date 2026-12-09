@@ -124,7 +124,8 @@ export function getDateAtHour(date, hour) {
 // not an hour of the day (from 0 up to 24), is left out too.
 export function getTestHour() {
   const testHourText = getTestValue("hour");
-  if (testHourText === null) {
+  // Number("") is 0, so an empty ?hour= would mean midnight.
+  if (testHourText === null || testHourText.trim() === "") {
     return null;
   }
   const testHour = Number(testHourText);

@@ -76,7 +76,7 @@ describe("getTestHour", () => {
   });
 
   it("leaves out an hour that is not a number or not an hour of the day", () => {
-    for (const testText of ["abc", "1e400", "99", "-5", "24"]) {
+    for (const testText of ["abc", "1e400", "99", "-5", "24", "", " "]) {
       setTestValue("hour", testText);
       expect(getTestHour()).toBe(null);
     }

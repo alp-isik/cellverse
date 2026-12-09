@@ -95,6 +95,25 @@ describe("Enter in the search", () => {
     pressEnter();
     await vi.waitFor(() => expect(place.name).toBe("Tokyo, Japan"));
   });
+
+  it("asks for more letters when the name is too short", async () => {
+    await loadSearch(makeFakeFetch());
+    type("P");
+    pressEnter();
+    expect(document.getElementById("city-message").textContent).toBe("Type at least 2 letters.");
+  });
+});
+
+describe("Escape in the search", () => {
+  it("closes the search also from a city in the list", async () => {
+    await loadSearch(makeFakeFetch());
+    document.getElementById("place").click();
+    type("Paris");
+    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices button").length).toBe(1));
+    const cityButton = document.querySelector("#city-choices button");
+    cityButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(document.getElementById("city-search").hidden).toBe(true);
+  });
 });
 
 describe("a ?city= link", () => {

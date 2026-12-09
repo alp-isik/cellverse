@@ -29,6 +29,7 @@ describe("getCityLabel", () => {
 
   it("shows only the city when the country is not known", () => {
     expect(getCityLabel({ name: "Sydney" })).toBe("Sydney");
+    expect(getCityLabel({ name: "Sydney", country: "" })).toBe("Sydney");
   });
 });
 

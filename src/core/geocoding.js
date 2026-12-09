@@ -148,7 +148,7 @@ export async function findPlaceName(latitude, longitude) {
 
 // The name of a city for the widget under the clock, like "Sydney, Australia".
 export function getCityLabel(city) {
-  if (city.country === undefined) {
+  if (typeof city.country !== "string" || city.country === "") {
     return city.name;
   }
   return city.name + ", " + city.country;

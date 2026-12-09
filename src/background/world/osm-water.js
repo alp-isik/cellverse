@@ -5,6 +5,8 @@
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
 // the grid.
 
+import { isTimeToAskAgain } from "../../core/retry-wait.js";
+
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
 // request per place, and a longer wait after each failure. When they are busy, an answer can take
 // half a minute, or not come.
@@ -24,9 +26,6 @@ const KM_PER_DEGREE = 111.2;
 // The version of the saved answers. A new rule gets a new version, so the answers are asked again.
 const OSM_WATER_VERSION = 1;
 const SAVED_WATER_KEY_START = "pixel-window osm water ";
-// After a failed request, the place is asked again after this many seconds, twice as long after each
-// failure.
-const FIRST_RETRY_SECONDS = 60;
 
 // The water of each place by its key: { seaKm, lakeKm, riverKm }, "asking" while the request runs,
 // or { failedAt, failures } after a failed request.
@@ -200,7 +199,8 @@ function saveWater(key, facts) {
   }
 }
 
-// Marks the request for the place as failed, so isTimeToAskAgain can wait longer after each failure.
+// Marks the request for the place as failed, so isTimeToAskAgain (core/retry-wait.js) waits longer
+// after each failure.
 function rememberFailure(key, failures) {
   waterByPlace[key] = { failedAt: Date.now(), failures: failures + 1 };
 }
@@ -235,16 +235,6 @@ async function askForWater(key, latitude, longitude, failures) {
     // grid until then.
     rememberFailure(key, failures);
   }
-}
-
-// True when a failed request was long enough ago to ask again: 1 minute after the first failure, then
-// 2, 4, 8 and so on.
-function isTimeToAskAgain(failed) {
-  const waitSeconds = FIRST_RETRY_SECONDS * 2 ** (failed.failures - 1);
-  if (Date.now() - failed.failedAt > waitSeconds * 1000) {
-    return true;
-  }
-  return false;
 }
 
 // Returns { seaKm, lakeKm, riverKm } for the exact place, or null while it is not known. The first call
