@@ -26,7 +26,7 @@ import { isStrongWind } from "../weather/wind.js";
 import { addSettledSnow } from "../weather/snow.js";
 import { addFrost } from "../weather/frost.js";
 import { getWeatherLook } from "../weather/weather.js";
-import { drawPathLights, drawPuddles } from "../drawing/walk-path.js";
+import { drawPathLights, drawPuddleRings, drawPuddles } from "../drawing/walk-path.js";
 import { drawPartsInFrontOfPeople, drawPeople } from "../life/people.js";
 
 const SLIDE_SECONDS_PER_SEASON = 2.5;
@@ -243,6 +243,7 @@ function drawSeasonPiece(index, offsetX, view) {
   drawPathLights(groundColors);
   if (getWeatherLook().rain > 0) {
     drawPuddles(groundColors);
+    drawPuddleRings(groundColors, view.time, sceneSky);
   }
   // The people walk at the front, behind only the parts that stand in front of their path (see people.js).
   drawPeople(scene.season, sceneName, view.time, sceneSky);
