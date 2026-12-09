@@ -1,4 +1,4 @@
-// The look settings (ui/look-settings.js): from the address and the saved text, and the M, [ and ]
+// The look settings (ui/look-settings.js): from the address and the saved text, and the mode and cell size
 // keys.
 
 import { describe, expect, it } from "vitest";
@@ -61,7 +61,7 @@ describe("readLook", () => {
   });
 });
 
-describe("the M, [ and ] keys", () => {
+describe("the mode and cell size keys", () => {
   it("steps from Pixel to Mosaic, and back from Pixel to Braille", () => {
     const look = readFrom("");
     expect(stepMode(look, 1).mode).toBe("mosaic");

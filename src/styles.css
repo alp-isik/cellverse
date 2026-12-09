@@ -308,7 +308,8 @@ body {
     left: 50%;
     transform: translateX(-50%);
     z-index: 2;
-    width: min(44em, calc(100% - 2rem));
+    /* 50em leaves room for the key tip at the right end of the Mode row. */
+    width: min(50em, calc(100% - 2rem));
     color: var(--panel-ink);
     font-family: var(--panel-font);
     font-size: var(--panel-font-size);
@@ -619,12 +620,6 @@ body {
     margin-right: 0.35em;
     padding: 0 0.15em;
     font-weight: bold;
-}
-
-/* The Look labels hold their key too, like "Cell [ ]", so they are wider, on one line. */
-#look-rows .demo-label {
-    width: 4.6em;
-    white-space: nowrap;
 }
 
 .look-readout {

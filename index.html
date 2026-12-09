@@ -83,8 +83,8 @@
     <button id="demo-show" hidden>Panel <span class="key">H</span></button>
     <div id="demo-panel" hidden>
         <div class="panel-tabs" role="tablist" aria-label="Panel">
-            <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" aria-controls="world-rows">World</button>
-            <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" aria-controls="look-rows" title="Key M: next mode">Look <span class="key">M</span></button>
+            <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" aria-controls="world-rows" title="Key W">World <span class="key">W</span></button>
+            <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" aria-controls="look-rows" title="Key M">Mode <span class="key">M</span></button>
         </div>
         <section class="panel-box" aria-label="Panel">
             <div class="demo-header">
@@ -172,16 +172,18 @@
                         <span class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)</span></li>
                 </ul>
             </div>
-            <!-- The Look tab: the display mode, the cell size and the color style, each with its key in the label.
-                 look-tab.js makes the buttons. -->
+            <!-- The Mode tab: the display mode, the cell size and the color style. look-tab.js makes the buttons.
+                 While it is open, the arrow keys change the mode and the cell size (see handleKey in demo.js). -->
             <div class="panel-rows" id="look-rows" role="tabpanel" aria-labelledby="tab-look" hidden>
                 <div class="demo-row">
-                    <span class="demo-label" title="Key M: next mode, Shift+M: back">Mode <span class="key">M</span></span>
+                    <span class="demo-label">Mode</span>
                     <div class="demo-group look-modes" id="look-modes" aria-label="Display mode"></div>
+                    <span class="demo-hint">Up / Down: mode</span>
                 </div>
                 <div class="demo-row">
-                    <span class="demo-label" title="Keys [ and ]: smaller or bigger cells">Cell <span class="key">[ ]</span></span>
+                    <span class="demo-label">Cell</span>
                     <div class="demo-group" id="look-cells" aria-label="Cell size"></div>
+                    <span class="demo-hint">Left / Right: cell size</span>
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Color</span>
