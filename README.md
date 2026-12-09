@@ -1,8 +1,8 @@
-# Pixel Window
+# Cellverse
 
 A small pixel-art world that is a live digital clock and a weather app at the same time. The scene follows the season, the time of day and the real weather of your place, or of any city you search. Built with plain HTML, CSS and JavaScript modules, with no libraries. Vite runs it while you work on it and builds it for the web.
 
-**Live:** [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/)
+**Live:** [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/)
 
 ![The camera goes once around the world: summer, autumn, winter and spring](media/tour.gif)
 
@@ -38,17 +38,17 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/alp-isik/pixel-window.git
+   git clone https://github.com/alp-isik/cellverse.git
    ```
 2. Install the tools (Node.js is needed):
    ```bash
    npm install
    ```
-3. Start Pixel Window. It opens in the browser with the demo panel:
+3. Start Cellverse. It opens in the browser with the demo panel:
    ```bash
    npm start
    ```
-   `npm run dev` starts it without opening the browser. In VS Code, the task "Start Pixel Window" does the same (Ctrl+Shift+B).
+   `npm run dev` starts it without opening the browser. In VS Code, the task "Start Cellverse" does the same (Ctrl+Shift+B).
 
 To run the tests, run `npm test` (Vitest, in jsdom). GitHub runs them and the build on every push (`.github/workflows/test.yml`). To build the page for the web, run `npm run build`. The page is then in `dist/`. The workflow `.github/workflows/deploy-pages.yml` builds it and puts it on GitHub Pages on every push to `main`, after the tests pass.
 
@@ -92,7 +92,7 @@ index.html            the page: the background canvas, the clock and the demo pa
 package.json          the npm scripts: start, dev, build, test, screenshots, compare, speed, gif, format,
                       format:check (Prettier, set in .prettierrc.json)
 vite.config.mjs       the Vite settings, and the test settings
-.vscode/              the VS Code tasks (Start Pixel Window, Chrome at max detail) and the Live Server setting
+.vscode/              the VS Code tasks (Start Cellverse, Chrome at max detail) and the Live Server setting
 .github/workflows/    test.yml runs the tests and the build on every push, deploy-pages.yml puts the
                       clock on GitHub Pages on every push to main
 src/
@@ -145,7 +145,7 @@ tests/                the unit tests: the moon phase, the time zones, sunrise an
                       weather retry, the city search, the place name, the join details, the
                       scale of sizes and the hours when people walk
 tools/
-  test-browser.js     starts Pixel Window on Vite and Chrome, for the tools below
+  test-browser.js     starts Cellverse on Vite and Chrome, for the tools below
   screenshots/        takes screenshots with frozen time, to check that a change keeps the look
   speed/              times how long one frame takes to draw, in each season
   gif/                makes the GIF at the top of this README (needs Python with Pillow)

@@ -1,4 +1,4 @@
-# Pixel Window
+# Cellverse
 
 A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real sun and weather, and a demo panel. Plain HTML, CSS and JavaScript modules, run with Vite (`npm start`).
 
@@ -28,7 +28,7 @@ Keep these true in every change, and check them in the screenshots.
 - **Winter pines:** all of them use the same 3 greens, one per tree, with needle strokes and snow.
 - **Winter house:** a brown log cottage on a low stone base, like the English cottage in Alp's picture without its middle floor. Ground floor, left to right: a single window, the arched door in a white arch, a wide window (cross, green shutters, window box). The same wide window on the side, one big gable window. Shutters on every window, white frames, window boxes, stone steps, holly bushes, a stone chimney. The path is flagstones in a mild S with smooth edges and a kerb line on each side. (Red boards were tried; Alp chose brown logs.)
 - **Screens:** an upright screen shows the middle of the scene, with a small rotate hint that can be closed. No forced rotation.
-- **Opening the page:** `npm start`, the VS Code task "Start Pixel Window", or Live Server. A plain file does not work (no modules from a file). The page is black behind the scene. The `darkreader-lock` line stops Dark Reader from hiding the scene.
+- **Opening the page:** `npm start`, the VS Code task "Start Cellverse", or Live Server. A plain file does not work (no modules from a file). The page is black behind the scene. The `darkreader-lock` line stops Dark Reader from hiding the scene.
 - **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` (above "Next") and a row in its table: number, date, title, short lines that start with Added, Changed, Fixed, Tried or Learned. Screenshots when the look changed. Plain words, no story.
 - **Plan:** keep `PLAN.md` a checklist. Tick `[x]` what is done, add new tasks as `[ ]` in the right phase.
 - **Check with screenshots:** take them before and after each change to the look, and compare with the tool.

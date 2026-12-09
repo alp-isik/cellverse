@@ -1,6 +1,6 @@
 {
-  "name": "Pixel Window",
-  "short_name": "Pixel Window",
+  "name": "Cellverse",
+  "short_name": "Cellverse",
   "description": "A clock over a pixel-art scene that follows the season, the time of day and the weather.",
   "start_url": "./",
   "display": "fullscreen",

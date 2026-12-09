@@ -1,6 +1,6 @@
 # Devlog
 
-Progress log for Pixel Window. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed.
+Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed.
 
 | #   | Date       | Entry                                                                 |
 | --- | ---------- | --------------------------------------------------------------------- |
@@ -43,6 +43,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 37  | 2026-11-25 | [Trees that fit the place](#37-trees-that-fit-the-place) |
 | 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes) |
 | 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments) |
+| 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse) |
 
 ## 1. First clock
 
@@ -695,6 +696,12 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 
 - Fixed: the deploy to GitHub Pages failed now and then with "No artifacts named github-pages", and a re-run failed with "Multiple artifacts". The build and the deploy are now two jobs, so the upload is done before the deploy looks for it (actions/deploy-pages issue 451).
 - Changed: comments in 31 files. Removed about 20 that only repeat the code, and fixed or shortened about 35. Wrong ones fixed: the people count (5 adults, not 4), the sun arc unit (grid steps, not canvas pixels), and names of files that no longer exist. Only comments changed: the tests pass and the built site is the same, byte for byte.
+
+## 40. Pixel Window is now Cellverse
+
+2026-12-09
+
+- Changed: the app is now Cellverse: the page title, the app name, the package name, the VS Code task and the docs. Every pixel and every character is one cell of the same grid. The new link: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/).
 
 ## Next
 

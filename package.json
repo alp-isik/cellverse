@@ -1,5 +1,5 @@
 {
-  "name": "pixel-window",
+  "name": "cellverse",
   "private": true,
   "description": "A pixel-art world that is a live clock and a weather app at once, drawn in code with plain JavaScript.",
   "scripts": {
