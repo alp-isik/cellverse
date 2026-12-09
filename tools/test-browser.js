@@ -8,24 +8,32 @@ const { chromium } = require("playwright-core");
 const PROJECT_DIR = path.resolve(__dirname, "..");
 
 // Starts the dev server. testScriptFile is a module that runs after the app's own modules, for
-// example to move the camera. It is added to the page only on this server, not in the app.
+// example to move the camera. It is added to the page only on this server, not in the app. Without
+// it, the page is the app as it is.
 // Returns the address of the page and a function that stops the server.
 async function startTestServer(testScriptFile) {
   // Vite is an ES module, so a CommonJS file loads it with import().
   const { createServer } = await import("vite");
-  const testScriptUrl = "/" + path.relative(PROJECT_DIR, testScriptFile).split(path.sep).join("/");
-  const addTestScript = {
-    name: "add-test-script",
-    transformIndexHtml(html) {
-      return html.replace("</body>", `<script type="module" src="${testScriptUrl}"></script>\n</body>`);
-    },
-  };
+  const plugins = [];
+  if (testScriptFile !== undefined) {
+    const testScriptUrl =
+      "/" + path.relative(PROJECT_DIR, testScriptFile).split(path.sep).join("/");
+    plugins.push({
+      name: "add-test-script",
+      transformIndexHtml(html) {
+        return html.replace(
+          "</body>",
+          `<script type="module" src="${testScriptUrl}"></script>\n</body>`,
+        );
+      },
+    });
+  }
   const server = await createServer({
     root: PROJECT_DIR,
     logLevel: "error",
     // No reload while a test runs.
     server: { hmr: false },
-    plugins: [addTestScript],
+    plugins,
   });
   await server.listen();
   return { url: server.resolvedUrls.local[0], close: () => server.close() };

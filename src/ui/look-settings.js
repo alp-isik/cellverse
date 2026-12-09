@@ -1,18 +1,15 @@
 // The look of the scene: the display mode, the cell size and the color style (see src/cells/).
 // The browser remembers it, like Hide. The address can set it for the tools: ?mode=classic&cell=4&color=tinted.
-// Each mode keeps its own cell size, so Pixel stays sharp after a try of Classic at 8.
+// One cell size for all modes: the size Alp picks stays when he changes the mode.
 
 import { CELL_SIZES, COLOR_STYLES, MODES } from "../cells/character-sets.js";
 
 // The key for the look in the browser's storage (localStorage).
 export const LOOK_STORAGE_KEY = "pixel-window-look";
 
-// Pixel at cell 1 is the scene as it is drawn. The other modes start at cell 4, where the characters
-// and the tiles are big enough to see.
-const DEFAULT_CELLS = { pixel: 1, mosaic: 4, classic: 4, blocks: 4, dense: 4, dots: 4, braille: 4 };
-
+// Pixel at cell 1 is the scene as it is drawn.
 export function getDefaultLook() {
-  return { mode: "pixel", color: "color", cells: { ...DEFAULT_CELLS } };
+  return { mode: "pixel", color: "color", cell: 1 };
 }
 
 function isMode(id) {
@@ -51,12 +48,15 @@ export function readLook(addressParams, storedText) {
     if (isColorStyle(stored.color)) {
       look.color = stored.color;
     }
-    if (stored.cells !== null && typeof stored.cells === "object") {
-      for (const mode of MODES) {
-        if (isCellSize(stored.cells[mode.id])) {
-          look.cells[mode.id] = stored.cells[mode.id];
-        }
-      }
+    if (isCellSize(stored.cell)) {
+      look.cell = stored.cell;
+    } else if (
+      stored.cells !== null &&
+      typeof stored.cells === "object" &&
+      isCellSize(stored.cells[look.mode])
+    ) {
+      // A look saved before 2026-12-09 has a cell size per mode. Keep the one of its mode.
+      look.cell = stored.cells[look.mode];
     }
   }
   if (isMode(addressParams.get("mode"))) {
@@ -67,13 +67,9 @@ export function readLook(addressParams, storedText) {
   }
   const addressCell = Number(addressParams.get("cell"));
   if (isCellSize(addressCell)) {
-    look.cells[look.mode] = addressCell;
+    look.cell = addressCell;
   }
   return look;
-}
-
-export function getCellSize(look) {
-  return look.cells[look.mode];
 }
 
 // The next mode in the list (step 1) or the one before (step -1), round and round.
@@ -85,14 +81,14 @@ export function stepMode(look, step) {
 
 // The next bigger cell size (step 1) or the next smaller (step -1). It stops at the ends.
 export function stepCellSize(look, step) {
-  const index = CELL_SIZES.indexOf(getCellSize(look));
+  const index = CELL_SIZES.indexOf(look.cell);
   const nextIndex = Math.min(CELL_SIZES.length - 1, Math.max(0, index + step));
-  return { ...look, cells: { ...look.cells, [look.mode]: CELL_SIZES[nextIndex] } };
+  return { ...look, cell: CELL_SIZES[nextIndex] };
 }
 
 // True for the look that is the scene as it is drawn: then there is nothing to convert.
 export function isPlainPixels(look) {
-  if (look.mode === "pixel" && getCellSize(look) === 1) {
+  if (look.mode === "pixel" && look.cell === 1) {
     return true;
   }
   return false;
