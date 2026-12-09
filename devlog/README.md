@@ -765,6 +765,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Added: clothes for each season (`life/clothes.js`). On the summer beach: swim trunks or a swimsuit, bare feet and sun hats. In the other summer scenes: T-shirts, shorts and dresses. Light jackets in spring, jackets and scarves in autumn, raincoats in the rain, and coats, knit hats, scarves and mittens in winter and in snow. Each person has their own colors. Unit tests check which clothes a scene and the weather give.
 - Changed: when an Overpass server fails, the page asks the mirror at once, and waits only when both failed. Before, a fast failure (0.2 s) still waited a full minute. 2 unit tests, both failed on the old code.
 - Fixed: for a searched city, the shown hour could be one off near the computer's own clock change (Sydney seen from Oslo on 29 March: 11:30 for 10:30). `toShownTime` now builds the date from the city's wall clock. A unit test checks it, and failed on the old code.
+- Changed: the puddles on the path have a ragged edge, a soft rim of wet mud, the sky and a tree in the water, and rain rings when it rains.
 
 ## Next
 
