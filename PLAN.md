@@ -19,6 +19,14 @@ Last work on the code: 2026-12-09 (devlog entries 40 to 42).
 - [ ] **Alp's call: arrow keys that move through every button, with Enter to press** (Alp: "not sure"). Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
 - [ ] **Alp's call: renames.** `ui/demo.js` and `#demo-panel` to `ui/panel.js` and `#panel`; `look-tab.js`, `tab-look`, `look-rows` to `mode-tab.js`, `tab-mode`, `mode-rows`; the "Mode" row in the Mode tab to "Style"; the storage keys `pixel-window-*` and `digital-clock-*` (move the old values over, else saved settings reset).
 - [ ] **Alp's call: the README first screen** says nothing about the cells: add one sentence on the display modes, and a 2 x 2 still (Pixel, Mosaic, Classic, Braille) under the GIF.
+- [ ] **Alp's call, from the review of 2026-12-09 (afk):**
+  - The location is saved for good and never asked again, so a laptop that moves keeps the old city. Ask the browser each visit when the permission is given already? Pick: yes.
+  - A darker shadow under the white clock, place name and weather text (now 30% black, 2.3-2.7:1 on a light sky). It changes the look. Pick: try 70%, compare screenshots.
+  - A switch to turn off the letter keys (WCAG 2.1.4). Pick: later.
+  - A LICENSE file: the repo is public with none, so all rights are reserved.
+  - The deploy workflow: give `pages: write` and `id-token: write` to the deploy job only. Pick: yes.
+  - `npm run format:check` fails on 66 files (old drift, CI does not run it). Run `npm run format` once in its own commit? Pick: yes.
+- [ ] **Ideas from the review** (each too big for a small fix): sun times counted around midnight (a sunset after 24:00 near the midnight-sun weeks gives about 1 hour of wrong sky); `getDateAtHour` in UTC for a searched city; one `readSavedJson(key, isValid)` for the 7 storage readers; the rotate hint in the page flow; the city search as a real combobox; keyboard moves in the edit mode; the panel tabs touch the weather line on a 320 px screen; the clock moves up 18 px when the weather comes in.
 - [ ] **The icon** (Alp: "we can do a bit more with the icon"): waits for the globe decision. Idea from the review: one pane of the window in Mosaic tiles (characters cannot be read at 16 px).
 - [ ] **Planet and space** (Alp: "basically a space simulation like that video", the reel in `inspo/reels/`; "click locations with their names to get closer to it like how google earth does it"). Review of 2026-12-09, measured with a prototype (in the chat scratchpad, not kept):
   - Canvas 2D is enough: a turning globe at 640 x 360 takes under 2 ms a frame with a lookup table per view (a spin only adds to the longitude). No WebGL.
