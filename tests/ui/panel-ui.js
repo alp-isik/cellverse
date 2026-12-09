@@ -152,6 +152,30 @@ describe("on a phone", () => {
         `the clock ends at ${clockBottom}, the panel starts at ${panelTop}`,
       );
     });
+
+    it(`keeps each row name on the left of its buttons (${name})`, async () => {
+      await page.setViewportSize(viewport);
+      await page.reload();
+      await page.click("#demo-show");
+      for (const tab of ["#tab-world", "#tab-look"]) {
+        await page.click(tab);
+        const misplaced = await page.evaluate(() =>
+          [...document.querySelectorAll(".panel-rows:not([hidden]) .demo-label")]
+            .filter((label) => {
+              const name = label.getBoundingClientRect();
+              const group = label.nextElementSibling.getBoundingClientRect();
+              const isBeside = name.right <= group.left;
+              const isInLine = name.top >= group.top && name.bottom <= group.bottom;
+              if (isBeside && isInLine) {
+                return false;
+              }
+              return true;
+            })
+            .map((label) => label.textContent),
+        );
+        assert.deepEqual(misplaced, [], `${tab}: these names are not beside their buttons`);
+      }
+    });
   }
 });
 
