@@ -1,8 +1,13 @@
 // The water near the exact place from OpenStreetMap (osm-water.js): which tags count, and the
 // distances and areas from an Overpass answer.
 
-import { describe, expect, it } from "vitest";
-import { getWaterKindOfTags, makeWaterFacts, makeWaterQuery } from "../src/background/world/osm-water.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  getOsmWaterAt,
+  getWaterKindOfTags,
+  makeWaterFacts,
+  makeWaterQuery,
+} from "../src/background/world/osm-water.js";
 
 // A place at 60 degrees north: a degree of longitude is half as long as a degree of latitude there.
 const PLACE = { latitude: 60, longitude: 10 };
@@ -73,5 +78,33 @@ describe("makeWaterQuery", () => {
     expect(query).toContain('way["natural"="coastline"](59.94604,9.89209,60.05396,10.10791)');
     expect(query).toContain('nwr["natural"="water"](59.97302,9.94604,60.02698,10.05396)');
     expect(query).toContain("out geom(59.94604,9.89209,60.05396,10.10791)");
+  });
+});
+
+describe("getOsmWaterAt", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // Starts the request for a place, and waits until its answer is handled. Returns the fetch stub.
+  async function askAt(latitude, longitude, answer) {
+    const fetchStub = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(answer) });
+    vi.stubGlobal("fetch", fetchStub);
+    expect(getOsmWaterAt(latitude, longitude)).toBe(null);
+    await vi.waitFor(() => expect(fetchStub).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return fetchStub;
+  }
+
+  it("sends the place rounded to about 100 m, not the exact place", async () => {
+    const fetchStub = await askAt(59.912345, 10.754321, { elements: [] });
+    const sentQuery = fetchStub.mock.calls[0][1].body.get("data");
+    expect(sentQuery).toBe(makeWaterQuery(59.912, 10.754));
+  });
+
+  it("does not take the answer of a busy server for a place with no water", async () => {
+    await askAt(60.4, 5.3, { remark: "runtime error: Query timed out in query", elements: [] });
+    expect(getOsmWaterAt(60.4, 5.3)).toBe(null);
+    expect(Object.keys(localStorage).some((key) => key.includes("60.400,5.300"))).toBe(false);
   });
 });

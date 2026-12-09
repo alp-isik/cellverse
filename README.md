@@ -55,7 +55,7 @@ To run the tests, run `npm test` (Vitest, in jsdom). `npm run test:ui` clicks th
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
-The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Also rounded to about 1 km, it goes to the Open-Meteo historical weather API one time, for the seasons. It also goes to the free BigDataCloud API for the name of the place, until it gets one answer, and the name is saved in the browser. Rounded to about 100 m, it goes one time to the free Overpass API of OpenStreetMap, for the sea, lakes and rivers near the place. The answer is saved in the browser. It is not sent anywhere else. If you say no, the clock uses Oslo.
+The browser asks to use your location, one time. The answer is saved in the browser, so it does not ask again. The location is used to work out sunrise and sunset. Rounded to about 1 km, it goes to the free Open-Meteo API for the weather. Also rounded to about 1 km, it goes to the Open-Meteo historical weather API one time, for the seasons. It also goes to the free BigDataCloud API for the name of the place, until it gets one answer, and the name is saved in the browser. Rounded to about 100 m, it goes one time to the free Overpass API of OpenStreetMap (overpass-api.de, or the overpass.private.coffee mirror when that one fails), for the sea, lakes and rivers near the place. The answer is saved in the browser. It is not sent anywhere else. If you say no, the clock uses Oslo.
 
 ### Phones and tablets
 
@@ -74,7 +74,7 @@ The World tab:
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
 - **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse, the palm and the deer can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The list next to **Add** has the kinds of parts in all seasons, and **Add** puts a new one in the middle. A part from another season, like a cherry tree in autumn, keeps its own colors. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
 - **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow and Storm are for testing. Also `?weather=rain` in the address.
-- **Keys**: W opens the World tab and M the Mode tab. The arrow keys work in the open tab: in World, Left and Right move 1 hour; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger. Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
+- **Keys**: W opens the World tab and M the Mode tab. The arrow keys work in the open tab: in World, Left and Right move 1 hour; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger. Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel. On a focused button, Space and Enter press the button. With "reduce motion" on in the system settings, a new season shows at once, without the slide across the world.
 
 The Mode tab:
 
@@ -113,6 +113,7 @@ src/
                       ?edit, ?weather=, ?city=, ?icons, ?favicon, ?mode=, ?cell=, ?color=)
     time.js           the time the page shows, and the shown time zone of a searched city
     geocoding.js      finds a city by its name, and the name of a place by its coordinates
+    checks.js         checks for values from the browser's storage and from the APIs
   ui/
     clock.js          shows the page time as HH:MM:SS
     icon-picture.js   the 32 x 32 pixel picture of the icon: a window on the land of a season
@@ -188,5 +189,6 @@ docs/places.md        the places and the landmark each one gets
 
 - Weather, climate and city search: [Open-Meteo](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The climate uses ERA5 from the Copernicus Climate Change Service.
 - Place names: [BigDataCloud](https://www.bigdatacloud.com/) free client-side reverse geocoding.
+- Water near the place: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under ODbL, through the Overpass API.
 - Land facts, built by `tools/land/build-land.py`: [Natural Earth](https://www.naturalearthdata.com/) (public domain), [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (Messager et al. 2016, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (public domain).
 - The page shows these credits behind the i button in the panel.

@@ -25,6 +25,7 @@ import {
 } from "../background/drawing/models.js";
 import { SCENES, getSeasonColorsLike } from "../background/world/season.js";
 import { camera, getSceneAt, isCameraMoving, isTourMode } from "../background/world/camera.js";
+import { isObject } from "../core/checks.js";
 
 const editBar = document.getElementById("edit-bar");
 const editInfo = document.getElementById("edit-info");
@@ -390,7 +391,7 @@ function loadEdits() {
       return noEdits;
     }
     const edits = JSON.parse(savedText);
-    if (typeof edits.places !== "object" || !Array.isArray(edits.copies)) {
+    if (!isObject(edits) || !isObject(edits.places) || !Array.isArray(edits.copies)) {
       return noEdits;
     }
     return edits;
@@ -400,7 +401,7 @@ function loadEdits() {
 }
 
 function isPlace(value) {
-  if (value !== undefined && Number.isFinite(value.x) && Number.isFinite(value.y)) {
+  if (isObject(value) && Number.isFinite(value.x) && Number.isFinite(value.y)) {
     return true;
   }
   return false;
@@ -428,12 +429,17 @@ function applySavedEdits() {
   });
 
   edits.copies.forEach((savedCopy) => {
-    const scene = SCENES[savedCopy.season];
-    const fromSeason = savedCopy.fromSeason ?? null;
-    const fromScene = SCENES[fromSeason ?? savedCopy.season];
-    if (scene === undefined || fromScene === undefined || !isPlace(savedCopy)) {
+    if (!isPlace(savedCopy)) {
       return;
     }
+    const fromSeason = savedCopy.fromSeason ?? null;
+    const fromSceneName = fromSeason ?? savedCopy.season;
+    // hasOwn, so a name like "toString" is not taken for a scene.
+    if (!Object.hasOwn(SCENES, savedCopy.season) || !Object.hasOwn(SCENES, fromSceneName)) {
+      return;
+    }
+    const scene = SCENES[savedCopy.season];
+    const fromScene = SCENES[fromSceneName];
     const original = findModelByName(fromScene.models, savedCopy.copyOf);
     if (original === null || isCopy(original)) {
       return;
@@ -519,12 +525,17 @@ async function exportEdits() {
     await navigator.clipboard.writeText(editsText);
     editInfo.textContent = "Copied the edits as JSON.";
   } catch (error) {
-    editInfo.textContent = "Export failed. The browser blocked the copy.";
+    editInfo.textContent =
+      "Export failed: the browser blocked the copy. Allow the clipboard for this page and try again.";
   }
 }
 
 // The Reset button: puts every first model back in its place, and deletes all copies.
 function resetEdits() {
+  // It cannot be undone, so it asks first.
+  if (!window.confirm("Put every part back and delete all copies? This cannot be undone.")) {
+    return;
+  }
   Object.entries(SCENES).forEach(([season, scene]) => {
     // Change the list itself, not a new one, because the season draws this same list.
     const firstModels = scene.models.filter((model) => !isCopy(model));

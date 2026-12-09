@@ -113,9 +113,11 @@ export function getCurrentHour(now) {
 // Returns a copy of date at a decimal hour of the same day in the shown time zone,
 // for example 13.5 for 13:30.
 export function getDateAtHour(date, hour) {
-  const startOfDay = toShownTime(date);
-  startOfDay.setHours(0, 0, 0, 0);
-  return fromShownTime(new Date(startOfDay.getTime() + hour * 60 * 60 * 1000));
+  const shownDay = new Date(toShownTime(date));
+  // setHours counts on the wall clock, so on the day the clocks change, 13 is still 13:00. Adding
+  // hours to midnight would give 14:00 or 12:00 there.
+  shownDay.setHours(0, 0, 0, hour * 60 * MS_PER_MINUTE);
+  return fromShownTime(shownDay);
 }
 
 // The hour from ?hour= in the address, or null when there is none. An hour that is not a number, or

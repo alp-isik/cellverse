@@ -200,6 +200,11 @@ function saveWater(key, facts) {
   }
 }
 
+// Marks the request for the place as failed, so isTimeToAskAgain can wait longer after each failure.
+function rememberFailure(key, failures) {
+  waterByPlace[key] = { failedAt: Date.now(), failures: failures + 1 };
+}
+
 // Asks a server for the water of the place. failures is how many requests for it failed before: each
 // failure moves on to the next server in OVERPASS_URLS.
 async function askForWater(key, latitude, longitude, failures) {
@@ -212,17 +217,23 @@ async function askForWater(key, latitude, longitude, failures) {
       signal: AbortSignal.timeout(ANSWER_SECONDS * 1000),
     });
     if (!response.ok) {
-      waterByPlace[key] = { failedAt: Date.now(), failures: failures + 1 };
+      rememberFailure(key, failures);
       return;
     }
     const answer = await response.json();
-    const facts = makeWaterFacts(answer.elements || [], latitude, longitude);
+    // A busy server answers 200 with a remark, like "Query timed out", and no or only some shapes.
+    // That is not "no water", so it is not saved.
+    if (answer.remark !== undefined || !Array.isArray(answer.elements)) {
+      rememberFailure(key, failures);
+      return;
+    }
+    const facts = makeWaterFacts(answer.elements, latitude, longitude);
     saveWater(key, facts);
     waterByPlace[key] = facts;
   } catch {
     // No network, no answer in time, or a broken answer. The page asks again later, and keeps the
     // grid until then.
-    waterByPlace[key] = { failedAt: Date.now(), failures: failures + 1 };
+    rememberFailure(key, failures);
   }
 }
 
@@ -238,7 +249,10 @@ function isTimeToAskAgain(failed) {
 
 // Returns { seaKm, lakeKm, riverKm } for the exact place, or null while it is not known. The first call
 // for a place starts the request, so the page asks again by itself.
-export function getOsmWaterAt(latitude, longitude) {
+export function getOsmWaterAt(exactLatitude, exactLongitude) {
+  // Rounded to about 100 m, so the exact place is not sent. The same numbers make the key.
+  const latitude = Number(exactLatitude.toFixed(3));
+  const longitude = Number(exactLongitude.toFixed(3));
   const key = getPlaceKey(latitude, longitude);
   const known = waterByPlace[key];
   if (known === undefined) {

@@ -51,8 +51,14 @@ function openSearch() {
   input.focus();
 }
 
+// The focus goes back to the place name when it was in the search, else a keyboard visitor starts
+// again at the top of the page.
 function closeSearch() {
+  const hadFocus = form.contains(document.activeElement);
   form.hidden = true;
+  if (hadFocus) {
+    placeButton.focus();
+  }
   placeButton.setAttribute("aria-expanded", "false");
   input.value = "";
   showChoices([], "");
@@ -105,6 +111,9 @@ function showHome() {
     findRealPlaceName();
   }
   setTestValue("city", null);
+  if (document.activeElement === homeButton) {
+    placeButton.focus();
+  }
   homeButton.hidden = true;
   closeSearch();
   refreshWeather();
@@ -191,7 +200,7 @@ async function updateChoices() {
     }
   } catch {
     if (requestNumber === lastRequestNumber) {
-      message.textContent = "Could not search right now.";
+      message.textContent = "Could not search right now. Check the connection and try again.";
     }
   }
 }

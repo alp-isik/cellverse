@@ -743,6 +743,9 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Added: 2 UI tests at phone size (390 x 844 and 844 x 390): the panel starts hidden, and the open panel starts below the clock. Both failed on the old code.
 - Changed: the rotate hint, the city search and the edit bar look like the panel (`.pixel-box` in `styles.css`): the same dark box, pixel-step corners, pixel font, and buttons, text box and lists in faint wells. The city the arrow keys are on is white, like a picked panel button, and the region and country of each city are dim.
 - Changed: the panel rules are class rules now, not id rules, so one rule styles the buttons of every box. The clock no longer makes its own layer (`z-index`), so the city list draws above the open panel on a phone on its side.
+- Fixed (from a full review): a broken saved value (edits or place) or a broken search answer no longer stops the page. Samoa, Tonga and Kiribati no longer show night all day. A busy map server no longer makes a coastal city lose its sea for good. The real weather loads also after a `?weather=` link. Space on a focused button presses it, and browser shortcuts like Ctrl+0 and Alt+Left no longer change the page. The hour slider follows the time after a drag that ends off the slider. A jump to 13:00 on the day the clocks change is 13:00, not 14:00.
+- Fixed: the place sent to OpenStreetMap is rounded to about 100 m, as the README says.
+- Changed (accessibility): picked buttons say "pressed" to a screen reader, the button groups have names, the focus stays in place when the search or the panel closes, the focus ring shows on a picked button and on the place name, buttons are at least 24 px tall, the tab that is not open is easier to read, and "reduce motion" in the system turns the slide between seasons into a jump. On an upright phone the rotate hint no longer covers the place name. Reset in the edit mode asks first.
 
 ## Next
 

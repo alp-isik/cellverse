@@ -71,13 +71,13 @@ function showActiveLook() {
   const look = getLook();
   const hasColors = getMode(look.mode).kind === "characters";
   modeGroup.querySelectorAll("button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.value === look.mode);
+    button.setAttribute("aria-pressed", String(button.dataset.value === look.mode));
   });
   cellGroup.querySelectorAll("button").forEach((button) => {
-    button.classList.toggle("active", Number(button.dataset.value) === look.cell);
+    button.setAttribute("aria-pressed", String(Number(button.dataset.value) === look.cell));
   });
   colorGroup.querySelectorAll("button").forEach((button) => {
-    button.classList.toggle("active", hasColors && button.dataset.value === look.color);
+    button.setAttribute("aria-pressed", String(hasColors && button.dataset.value === look.color));
     button.disabled = !hasColors;
   });
   colorHint.textContent = hasColors ? "" : "for the character modes";

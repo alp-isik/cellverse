@@ -131,6 +131,12 @@ function getClosestPosition(fromPosition, seasonIndex) {
 
 function startSlide(seasonIndex, time) {
   camera.targetIndex = seasonIndex;
+  // A visitor who asked the system for less motion gets a jump, not a slide across the whole world.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    camera.position = seasonIndex;
+    camera.slideSeconds = 0;
+    return;
+  }
   camera.slideFrom = camera.position;
   camera.slideTo = getClosestPosition(camera.position, seasonIndex);
   camera.slideStartTime = time;
