@@ -156,7 +156,7 @@ src/
                       place, from OpenStreetMap)
     weather/          the real weather (weather.js), the wind, rain, snow, fog, thunder,
                       and cloud shadows
-    main.js           draws the scene 12 times per second, 60 while the camera moves
+    main.js           draws the scene 30 times per second, 60 while the camera moves
                       (30 on a slow device)
 tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
                       the polar night and the midnight sun, the seasons, settled snow, the

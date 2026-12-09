@@ -714,6 +714,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the panel has 2 tabs, World (the rows of the old demo panel) and Look (a tile with a sample for each mode, the cell sizes with the grid and the ms per frame, the colors). The buttons have no frame, sit in a faint well, and have pixel-step corners. The show button says "Panel H".
 - Learned: one bitmap per character, written into one `ImageData`, costs about the same at every cell size: 2 to 3 ms at cell 4 and about 5 ms at cell 1 in the tools. With the graphics card, reading the frame back waits for the card, so cell 1 takes a few ms more. `npm run speed -- --modes` prints the table.
 - Tried: the braille set of the plan (left column first) made stripes. The dots now come in a spread order.
+- Faster (after the teacher demo felt laggy): 5 caches (the sky and water bands, the clouds, the leafy trees in the joins, the summer shore, the test values) make a frame 2 to 3 times faster, with the same pixels. The scene now redraws 30 times a second, not 12, and the palm crowns cache 96 moments, not 48.
 
 ![Mosaic with the Look tab, Mosaic, Classic and Dense tinted](images/40-display-modes.png)
 

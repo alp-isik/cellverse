@@ -8,7 +8,7 @@ Last update: 2026-12-09.
 
 Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look like Wild n Chill" below). Not built yet: show Alp the plan in a few lines and wait for a yes. Then **clothes for each season** (below, the design is ready). Built and merged 2026-12-09: **display modes** and **a new panel** (devlog entry 41, open parts under "Parked ideas").
 
-**Speed** (2026-12-09, after Alp's teacher demo felt laggy): 5 caches made a frame 2 to 3 times faster, with the same pixels. The desktop showed no dropped frames even before. Open, Alp's call: the scene redraws only 12 times a second (`FRAMES_PER_SECOND` in `main.js`; 24 or 30 would fit now), and all caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
+**Speed** (2026-12-09, after Alp's teacher demo felt laggy): 5 caches made a frame 2 to 3 times faster, with the same pixels. The desktop showed no dropped frames even before. The scene now redraws 30 times a second, not 12 (Alp, 2026-12-09). Open: all caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
 
 Last work on the code: 2026-12-09 (devlog entries 40 and 41).
 

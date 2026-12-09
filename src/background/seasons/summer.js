@@ -447,9 +447,9 @@ function drawPalmTree(colors, time, palm, name) {
 
 // Each frond sways with Math.sin(time * 1.5 + ...), so the crown's sway repeats after this many seconds.
 const PALM_SWAY_LOOP_SECONDS = (2 * Math.PI) / 1.5;
-// How many moments of the loop are cached. At 12 frames per second, 48 moments in 4.2 seconds
-// look as smooth as drawing every frame.
-const PALM_CROWN_MOMENTS = 48;
+// How many moments of the loop are cached. 96 moments in 4.2 seconds are about 23 a second, close
+// to the 30 frames per second of the scene.
+const PALM_CROWN_MOMENTS = 96;
 
 // The coconut pictures, one character per fine pixel: o is the outline, L the light side of the
 // shell, l a lighter spot on it, b the shell, d its dark side, w the white flesh, g its grey middle and
