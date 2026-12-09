@@ -758,6 +758,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: a search for "Ås" put Aš in Czechia first (it is bigger, and both are "As" in plain letters), so Enter opened Czechia. A name in the typed letters now comes first.
 - Fixed: walkers vanished on the way from a join into the next season, and popped up at the other edge. A walker looped over 660 steps, but a season and its join are 480. Now the loop is 480, so where a walker leaves a join, the same walker of the next season takes over at the same spot (only the clothes change). The people come by a bit more often. A unit test follows each walker through a season, a join and the next season, and failed on the old code.
 - Changed: in a storm the trunks of the leafy and the bare trees stand still, and only the crown sways, most at the top. Before, the whole tree bent from its foot. Checked with the storm screenshots.
+- Fixed: near the midnight sun weeks, the sunset is after midnight (Tromsø on 18 May: 00:18). The page showed night from 00:00 and "sunset 24:18". The sun, the time of day and the sky now count the hours from midday, so the sun stays low in the west until 00:18, and the panel shows "sunset 00:18". Unit tests check it, and failed on the old code.
 
 ## Next
 

@@ -4,7 +4,7 @@ import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, getCachedCanvas, toFinePixel } from 
 import { mixColorSets, tintColors } from "../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 import { drawBands, drawCircle, drawColorPicture } from "../drawing/shapes.js";
-import { GOLDEN_HOURS, TWILIGHT_HOURS, getSunHeight, getTimeOfDay } from "./sun.js";
+import { GOLDEN_HOURS, TWILIGHT_HOURS, getHalfDayHours, getHoursFromNoon, getSunHeight, getTimeOfDay } from "./sun.js";
 import { getWindStrength } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { MOON_RADIUS } from "./moon.js";
@@ -149,18 +149,21 @@ export function getSkyColors(hour, sunTimes) {
   if (sunTimes.polar !== null) {
     return getPolarSkyColors(hour, sunTimes);
   }
+  // Counted from midday, so a sunset after midnight works too (see getHoursFromNoon in sun.js).
+  const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
+  const halfDay = getHalfDayHours(sunTimes);
   const changes = [
-    { hour: sunTimes.sunrise - TWILIGHT_HOURS, from: "night", to: "dawn" },
-    { hour: sunTimes.sunrise + GOLDEN_HOURS, from: "dawn", to: "day" },
-    { hour: sunTimes.sunset - GOLDEN_HOURS, from: "day", to: "dusk" },
-    { hour: sunTimes.sunset + TWILIGHT_HOURS, from: "dusk", to: "night" },
+    { hoursFromNoon: -halfDay - TWILIGHT_HOURS, from: "night", to: "dawn" },
+    { hoursFromNoon: -halfDay + GOLDEN_HOURS, from: "dawn", to: "day" },
+    { hoursFromNoon: halfDay - GOLDEN_HOURS, from: "day", to: "dusk" },
+    { hoursFromNoon: halfDay + TWILIGHT_HOURS, from: "dusk", to: "night" },
   ];
 
   for (const change of changes) {
-    const fadeStart = change.hour - SKY_FADE_HOURS / 2;
-    const fadeEnd = change.hour + SKY_FADE_HOURS / 2;
-    if (hour >= fadeStart && hour < fadeEnd) {
-      const amount = (hour - fadeStart) / SKY_FADE_HOURS;
+    const fadeStart = change.hoursFromNoon - SKY_FADE_HOURS / 2;
+    const fadeEnd = change.hoursFromNoon + SKY_FADE_HOURS / 2;
+    if (hoursFromNoon >= fadeStart && hoursFromNoon < fadeEnd) {
+      const amount = (hoursFromNoon - fadeStart) / SKY_FADE_HOURS;
       return mixColorSets(SKY_COLORS[change.from], SKY_COLORS[change.to], amount);
     }
   }
