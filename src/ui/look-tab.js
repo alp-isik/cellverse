@@ -88,9 +88,8 @@ function formatCount(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
-// The grid of the look and the time the cells take per frame, like
-// "Grid 160 x 90 = 14 400 cells, 2.1 ms per frame".
-// Pixel at cell 1 converts nothing, so it has no time.
+// The grid of the look and the time a whole frame takes to draw, the scene and the cells, like
+// "Grid 160 x 90 = 14 400 cells, 7.1 ms per frame". Before the first frame, it has no time.
 function showReadout() {
   const stats = getLookStats();
   const cells = `Grid ${stats.columns} x ${stats.rows} = ${formatCount(stats.columns * stats.rows)} cells`;

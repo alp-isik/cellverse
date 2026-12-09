@@ -45,6 +45,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments) |
 | 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse) |
 | 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel) |
+| 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
 
 ## 1. First clock
 
@@ -705,7 +706,6 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the app is now Cellverse: the page title, the app name, the package name, the VS Code task and the docs. Every pixel and every character is one cell of the same grid. The new link: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/).
 - Added: a `// prettier-ignore` line above each sprite and pixel array, so Prettier keeps their rows when VS Code formats on save.
 - Changed: the GitHub repo is now `alp-isik/cellverse`, and the page is live at the new link. The old repo link forwards to the new one. The old page link gives 404.
-- Changed: the Look tab is now the Mode tab. W opens World and M opens Mode, and the arrow keys work in the open tab: Left / Right move 1 hour in World; in Mode, Up / Down pick the mode and Left / Right the cell size. Why: `[` and `]` need AltGr on Alp's Norwegian keyboard. Each row shows its key tip at the right end, and the panel is 50em wide to fit it. The bottom line shows the grid and the time per frame, like "Grid 320 x 180 = 57 600 cells, 4.8 ms per frame".
 
 ## 41. Display modes and a new panel
 
@@ -719,6 +719,19 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Faster (after the teacher demo felt laggy): 5 caches (the sky and water bands, the clouds, the leafy trees in the joins, the summer shore, the test values) make a frame 2 to 3 times faster, with the same pixels. The scene now redraws 30 times a second, not 12, and the palm crowns cache 96 moments, not 48.
 
 ![Mosaic with the Look tab, Mosaic, Classic and Dense tinted](images/40-display-modes.png)
+
+## 42. The Mode tab, one cell size and UI tests
+
+2026-12-09
+
+- Changed: the Look tab is now the Mode tab. W opens World and M opens Mode, and the arrow keys work in the open tab: Left / Right move 1 hour in World; in Mode, Up / Down pick the mode and Left / Right the cell size. Why: `[` and `]` need AltGr on Alp's Norwegian keyboard. Each row shows its key tip at the right end, and the panel is 50em wide to fit it.
+- Changed: the bottom line of the Mode tab shows the grid and the time per frame, like "Grid 320 x 180 = 57 600 cells, 4.8 ms per frame".
+- Changed: one cell size for all modes. The size Alp picks stays when he changes the mode (before, each mode kept its own). A look saved the old way keeps the size of its mode.
+- Changed: the readout shows the time of the whole frame (the scene and the cells), so Pixel shows its ms too. Tinted is the first color style: plain Color left the dark parts too dark.
+- Fixed: on a phone, the city search list drew behind the panel and could not be tapped. The clock container goes above the panel while the search is open.
+- Changed: a screen with no mouse (a phone) hides the key tips and the key letters.
+- Fixed: stale docs found by a sceptic review: the tab icon has no time, `?demo` is gone, dead plan links, the devlog entry numbers.
+- Added: UI tests in a real Chrome (`npm run test:ui`, `tests/ui/panel-ui.js`): the cell size stays when the mode changes, the look stays after a reload, the readout, and the keys. The cell size test failed on the old code.
 
 ## Next
 

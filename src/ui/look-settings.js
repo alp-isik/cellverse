@@ -7,9 +7,10 @@ import { CELL_SIZES, COLOR_STYLES, MODES } from "../cells/character-sets.js";
 // The key for the look in the browser's storage (localStorage).
 export const LOOK_STORAGE_KEY = "pixel-window-look";
 
-// Pixel at cell 1 is the scene as it is drawn.
+// Pixel at cell 1 is the scene as it is drawn. Tinted is the first color style for the character modes:
+// plain Color leaves the dark parts of the scene too dark to read (Alp, 2026-12-09).
 export function getDefaultLook() {
-  return { mode: "pixel", color: "color", cell: 1 };
+  return { mode: "pixel", color: "tinted", cell: 1 };
 }
 
 function isMode(id) {

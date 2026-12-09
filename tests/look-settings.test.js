@@ -9,19 +9,19 @@ function readFrom(address, storedText = null) {
 }
 
 describe("readLook", () => {
-  it("starts as Pixel at cell 1 in color, with nothing saved", () => {
+  it("starts as Pixel at cell 1, tinted, with nothing saved", () => {
     const look = readFrom("");
     expect(look.mode).toBe("pixel");
     expect(look.cell).toBe(1);
-    expect(look.color).toBe("color");
+    expect(look.color).toBe("tinted");
     expect(isPlainPixels(look)).toBe(true);
   });
 
   it("reads the mode, the cell and the color from the address", () => {
-    const look = readFrom("?mode=classic&cell=4&color=tinted");
+    const look = readFrom("?mode=classic&cell=4&color=mono");
     expect(look.mode).toBe("classic");
     expect(look.cell).toBe(4);
-    expect(look.color).toBe("tinted");
+    expect(look.color).toBe("mono");
   });
 
   it("reads the saved look", () => {
@@ -47,7 +47,7 @@ describe("readLook", () => {
     const look = readFrom("?mode=fancy&cell=5&color=pink", "{not json");
     expect(look.mode).toBe("pixel");
     expect(look.cell).toBe(1);
-    expect(look.color).toBe("color");
+    expect(look.color).toBe("tinted");
   });
 
   it("gives every mode cell 1 when nothing set the cell", () => {

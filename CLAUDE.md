@@ -75,6 +75,7 @@ Check as much as the change needs, not more:
   Only some cases: add parts of their names, like `take-screenshots.js after landmark,style-bergen`. The compare uses the cases in both runs.
   Output in `tools/screenshots/out/` (not in git). Only the newest runs are kept. To try a change again, run `after` again, so `before` stays. The tool has no network, so the weather is clear unless `?weather=` picks one.
 - `npm test` runs the unit tests (jsdom cannot draw: `tests/setup.js` gives a stand-in canvas). Add a test for logic that does not draw.
+- `npm run test:ui` runs the UI tests in a real Chrome (`tests/ui/panel-ui.js`, Node's test runner and Playwright). Run it after a change to the panel or the keys.
 - `node --check` on each changed `.js` file, and `npm run build` for broken imports.
 - `npm run speed` (and `-- --slow`) prints ms per frame per season. `-- --modes` prints each display mode at cell 1, 2 and 4 on the 4K screen and a laptop. Run it before and after a change that could slow the drawing.
 - `npm run gif` makes the README GIF again (Python with Pillow). `node tools/icons/make-icons.js` makes the app icons again.

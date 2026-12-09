@@ -5,7 +5,14 @@
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
 import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
-import { askForRealLocation, getSkyLightPosition, getSunDate, getSunTimes, isSunUp, place } from "./sky/sun.js";
+import {
+  askForRealLocation,
+  getSkyLightPosition,
+  getSunDate,
+  getSunTimes,
+  isSunUp,
+  place,
+} from "./sky/sun.js";
 import {
   drawBirds,
   drawClouds,
@@ -27,11 +34,16 @@ import { setPlaceWaterKind } from "./drawing/water-kinds.js";
 import { isBigCity } from "./places/skyline.js";
 import { getFarmStyleName } from "./places/farms.js";
 import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
-import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWeather } from "./weather/weather.js";
+import {
+  addWeatherToSky,
+  drawWeatherInFront,
+  getVisibleStarBrightness,
+  startWeather,
+} from "./weather/weather.js";
 import { drawLightningBolt } from "./weather/thunder.js";
 import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
-import { showLook } from "../ui/look.js";
+import { setFrameMs, showLook } from "../ui/look.js";
 
 const FRAMES_PER_SECOND = 30;
 const MOVING_FRAMES_PER_SECOND = 60;
@@ -124,7 +136,9 @@ function showLandOfPlace() {
   setPlaceMountainShare(mountainShare);
   setPlaceWaterKind(waterKind);
   setBeachTrees(getPlaceBeachTrees());
-  setLandVariant("mountains " + mountainShare + " water " + waterKind + " farms " + getFarmStyleName());
+  setLandVariant(
+    "mountains " + mountainShare + " water " + waterKind + " farms " + getFarmStyleName(),
+  );
 }
 
 // Draws the sky and the scenes on their layers again, and puts them on the screen.
@@ -163,6 +177,7 @@ function onScreenFrame() {
     drawFrame();
     // Each new drawing counts for a tenth of the average, so one slow drawing does not change much.
     averageDrawingMs = averageDrawingMs * 0.9 + (performance.now() - drawingStart) * 0.1;
+    setFrameMs(averageDrawingMs);
   } else if (isCameraMoving()) {
     const now = getPageTime();
     putWorldOnScreen(now, time, getSkyState(now, time));
