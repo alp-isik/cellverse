@@ -12,17 +12,8 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 Last work on the code: 2026-12-09 (devlog entries 40 and 41).
 
-- **Rename to Cellverse** (Alp, 2026-12-09: "yes rename it, I just need to send my teacher the new link when we are done"). The name, the docs, the profile README and the CV are ready in commits that are not pushed yet. Do the rest in one go, when Alp says "we are done", in this order:
-  1. In this folder, run `gh repo rename cellverse`. GitHub sends the old repo link on to the new one, so the repo link the teacher has keeps working. The Pages link `alp-isik.github.io/pixel-window` stops working: GitHub does not send it on.
-  2. Run `git remote -v`. If `origin` is not `https://github.com/alp-isik/cellverse.git` yet, run `git remote set-url origin https://github.com/alp-isik/cellverse.git`.
-  3. Push `main` here, and the commits in `2-portfolio/alp-isik` and `0-personal/career`.
-  4. Check the deploy: the "Deploy to GitHub Pages" run in the Actions tab passes. If no run starts, check that Settings > Pages still has "GitHub Actions" as the source, then start the run by hand. Open [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/) and check that the scene, the clock, the panel and the tab icon load. `base: "./"` in `vite.config.mjs` makes the paths work in any folder, so it needs no change.
-  5. Rename the local folder `2-portfolio/pixel-window` to `2-portfolio/cellverse` on this PC. VS Code holds the folder while it is open: stop the dev server and close VS Code first (or use `windows/run-with-vscode-closed.ps1` in claude-config). `inspo/` is not in git: it moves with the folder.
-  6. Update `context/github-folder-layout.md` in claude-config: the path `2-portfolio/cellverse` with `https://github.com/alp-isik/cellverse.git`, and a Removed row for `2-portfolio/pixel-window` with the old URL `https://github.com/alp-isik/pixel-window.git`. Commit and push it. The other PC reads it at its next sync: it clones `cellverse` and moves the old `pixel-window` folder to `~/github-trash/`. If that PC has an `inspo/` folder in it, move it to the new folder by hand.
-  7. Mirror the folder in `local-files/files/` if it has one. On 2026-12-09 it had no `2-portfolio/pixel-window`, so check only.
-  8. Alp sends his teacher the new link: https://alp-isik.github.io/cellverse/ (repo: https://github.com/alp-isik/cellverse).
-  9. Remove these steps from Now, and add a line to the devlog.
-- Live: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/) after the rename (until then [alp-isik.github.io/pixel-window](https://alp-isik.github.io/pixel-window/)). A push to `main` updates it, after the tests pass. To start it by hand, run "Deploy to GitHub Pages" in the Actions tab.
+- **Rename to Cellverse:** done on GitHub 2026-12-09. Left: rename the local folder `2-portfolio/pixel-window` to `2-portfolio/cellverse` while VS Code is closed (`windows/run-with-vscode-closed.ps1` in claude-config). Then Alp sends his teacher the new link: https://alp-isik.github.io/cellverse/.
+- Live: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/). A push to `main` updates it, after the tests pass. To start it by hand, run "Deploy to GitHub Pages" in the Actions tab.
 - Next, in this order (Alp, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
   1. Done 2026-11-25: **the season model**, merged to `main` (phase 7, below). The seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes.
   2. Done 2026-11-25: **scenes that fit the place** (phase 7): the mild winter, the spring trees by place and the summer scenes by place. The next scenes come with the land (3).
