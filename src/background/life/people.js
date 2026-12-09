@@ -143,7 +143,6 @@ export function drawPeople(season, time, sky, shiftX = 0) {
     }
     const group = GROUPS[person.group];
     const walkedMeters = time * group.speed;
-    // The others in a group walk behind the first one.
     const x = getWalkerX(person.group, person.gap, time) + shiftX;
     let clothes = person.shirt;
     if (season === "winter") {

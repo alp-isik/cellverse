@@ -4,7 +4,7 @@ import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, getCachedCanvas, toFinePixel } from 
 import { mixColorSets, tintColors } from "../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 import { drawBands, drawCircle, drawColorPicture } from "../drawing/shapes.js";
-import { GOLDEN_HOURS, TWILIGHT_HOURS, getHalfDayHours, getHoursFromNoon, getSunHeight, getTimeOfDay } from "./sun.js";
+import { GOLDEN_HOURS, TWILIGHT_HOURS, getHoursFromNoon, getSunHeight, getTimeOfDay } from "./sun.js";
 import { getWindStrength } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { MOON_RADIUS } from "./moon.js";
@@ -151,7 +151,7 @@ export function getSkyColors(hour, sunTimes) {
   }
   // Counted from midday, so a sunset after midnight works too (see getHoursFromNoon in sun.js).
   const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const halfDay = getHalfDayHours(sunTimes);
+  const halfDay = sunTimes.halfDayHours;
   const changes = [
     { hoursFromNoon: -halfDay - TWILIGHT_HOURS, from: "night", to: "dawn" },
     { hoursFromNoon: -halfDay + GOLDEN_HOURS, from: "dawn", to: "day" },

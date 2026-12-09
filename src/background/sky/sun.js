@@ -189,7 +189,9 @@ function getDayOfYear(date) {
 }
 
 // Returns the sun times of a day, as local decimal hours, for example 8.5 for 08:30:
-// - sunrise, sunset and solarNoon, the hour when the sun is highest.
+// - sunrise, sunset and solarNoon, the hour when the sun is highest. A sunrise can be before 0 and a
+//   sunset after 24 (Tromsø in May), so count from midday (getHoursFromNoon), or wrap with wrapHour.
+// - halfDayHours: the hours from sunrise to midday, and from midday to sunset.
 // - highestAngle: how high the sun gets at midday, in degrees above the horizon (below it when negative).
 // - polar: "night" on a day when the sun does not rise (polar night), "day" on a day when it does not
 //   set (midnight sun), and null on other days. A polar night has its sunrise and sunset at midday, so
@@ -211,11 +213,12 @@ export function getSunTimes(date, latitude, longitude) {
   const timeZoneHours = getShownUtcOffsetMinutes(date) / 60;
   const solarNoonAnyDay = 12 - longitude / 15 - equationOfTimeMinutes / 60 + timeZoneHours;
   // Kept from 0 to 24: in Samoa (UTC+13 at 172 degrees west) the sum is about 36.5, a day too late.
-  const solarNoon = ((solarNoonAnyDay % 24) + 24) % 24;
+  const solarNoon = wrapHour(solarNoonAnyDay);
   const sunTimes = {
     sunrise: solarNoon,
     sunset: solarNoon,
     solarNoon: solarNoon,
+    halfDayHours: 0,
     highestAngle: 90 - Math.abs(latitude - sunDeclination),
     polar: null,
     latitude: latitude,
@@ -241,6 +244,7 @@ export function getSunTimes(date, latitude, longitude) {
     sunTimes.polar = "day";
     sunTimes.sunrise = solarNoon - 12;
     sunTimes.sunset = solarNoon + 12;
+    sunTimes.halfDayHours = 12;
     return sunTimes;
   }
 
@@ -248,6 +252,7 @@ export function getSunTimes(date, latitude, longitude) {
   const halfDayHours = (Math.acos(cosHourAngle) * 180) / Math.PI / 15;
   sunTimes.sunrise = solarNoon - halfDayHours;
   sunTimes.sunset = solarNoon + halfDayHours;
+  sunTimes.halfDayHours = halfDayHours;
   return sunTimes;
 }
 
@@ -267,12 +272,12 @@ export function getSunHeight(hour, sunTimes) {
 // weeks the sunset can be after midnight (Tromsø on 18 May: 24.3, so 00:18), and a sunrise can be
 // before it. Counted from midday, 00:10 is just before that sunset, not 24 hours before it.
 export function getHoursFromNoon(hour, sunTimes) {
-  return ((((hour - sunTimes.solarNoon + 12) % 24) + 24) % 24) - 12;
+  return wrapHour(hour - sunTimes.solarNoon + 12) - 12;
 }
 
-// The hours from midday to sunset, and from sunrise to midday.
-export function getHalfDayHours(sunTimes) {
-  return sunTimes.sunset - sunTimes.solarNoon;
+// An hour kept from 0 up to 24: 24.3 is 0.3, and -1 is 23.
+export function wrapHour(hour) {
+  return ((hour % 24) + 24) % 24;
 }
 
 export function isSunUp(hour, sunTimes) {
@@ -283,7 +288,7 @@ export function isSunUp(hour, sunTimes) {
     return false;
   }
   const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const halfDay = getHalfDayHours(sunTimes);
+  const halfDay = sunTimes.halfDayHours;
   if (hoursFromNoon >= -halfDay && hoursFromNoon < halfDay) {
     return true;
   }
@@ -300,7 +305,7 @@ export function getTimeOfDay(hour, sunTimes) {
     return "day";
   }
   const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const halfDay = getHalfDayHours(sunTimes);
+  const halfDay = sunTimes.halfDayHours;
   if (hoursFromNoon < -halfDay - TWILIGHT_HOURS || hoursFromNoon >= halfDay + TWILIGHT_HOURS) {
     return "night";
   }
@@ -321,7 +326,7 @@ export function getTimeOfDay(hour, sunTimes) {
 // same, highest at midnight.
 export function getSkyLightPosition(hour, sunTimes) {
   if (sunTimes.polar === "day") {
-    const dayProgress = ((hour - sunTimes.sunrise + 24) % 24) / 24;
+    const dayProgress = wrapHour(hour - sunTimes.sunrise) / 24;
     const sunHeight = Math.round(SUN_ARC_HEIGHT * Math.sin(toRadians(getSunHeight(hour, sunTimes))));
     return {
       x: Math.round(20 + dayProgress * (WIDTH - 40)),
@@ -330,7 +335,7 @@ export function getSkyLightPosition(hour, sunTimes) {
   }
 
   const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const halfDay = getHalfDayHours(sunTimes);
+  const halfDay = sunTimes.halfDayHours;
   let progress;
   let arcHeight;
   if (isSunUp(hour, sunTimes)) {
@@ -339,7 +344,7 @@ export function getSkyLightPosition(hour, sunTimes) {
     arcHeight = Math.max(MIN_SUN_ARC_HEIGHT, realArcHeight);
   } else {
     const nightLength = 24 - 2 * halfDay;
-    const hoursSinceSunset = (hoursFromNoon - halfDay + 24) % 24;
+    const hoursSinceSunset = wrapHour(hoursFromNoon - halfDay);
     progress = hoursSinceSunset / nightLength;
     arcHeight = MOON_ARC_HEIGHT;
   }

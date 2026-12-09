@@ -9,6 +9,7 @@ import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
+import { getHoursFromNoon } from "../sky/sun.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { getWindSpeed } from "../weather/wind.js";
 import { isLandmarkShown } from "./skyline.js";
@@ -238,7 +239,7 @@ function drawLetterPicture(rows, palette, left, top) {
 // Draws the balloons in the sky layer. sky holds the hour, the sun times and the sky colors (see
 // main.js). time is the animation clock, for the burner.
 export function drawBalloons(sky, time) {
-  const hoursFromSunrise = sky.hour - sky.sunTimes.sunrise;
+  const hoursFromSunrise = getHoursFromNoon(sky.hour, sky.sunTimes) + sky.sunTimes.halfDayHours;
   if (!areBalloonsFlying(hoursFromSunrise)) {
     return;
   }

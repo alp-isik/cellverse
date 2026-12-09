@@ -27,8 +27,9 @@ export async function findCities(name, count, countryCode = "") {
   return [...sortBiggestFirst(sameLetters), ...sortBiggestFirst(samePlainLetters), ...otherNames].slice(0, count);
 }
 
+// Sorts a list in place, and returns it.
 function sortBiggestFirst(cities) {
-  return [...cities].sort((first, second) => (second.population ?? 0) - (first.population ?? 0));
+  return cities.sort((first, second) => (second.population ?? 0) - (first.population ?? 0));
 }
 
 // A name to compare with another: plain small letters, so "Gøreme", "Göreme" and "goreme" are the same.
