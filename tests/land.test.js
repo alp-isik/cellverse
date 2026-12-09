@@ -1,7 +1,14 @@
 // The land facts of a place: which block file and cell hold it, and what the bytes mean.
 
 import { describe, expect, it } from "vitest";
-import { getBlockName, getCellOfPlace, getMountainShare, getWaterKind, makeLandFacts } from "../src/background/world/land.js";
+import {
+  addOsmWater,
+  getBlockName,
+  getCellOfPlace,
+  getMountainShare,
+  getWaterKind,
+  makeLandFacts,
+} from "../src/background/world/land.js";
 
 describe("getBlockName", () => {
   it("names a block by its south west corner", () => {
@@ -74,5 +81,29 @@ describe("getWaterKind", () => {
 
   it("gives null while the land is not known", () => {
     expect(getWaterKind(null, false)).toBe(null);
+  });
+});
+
+describe("addOsmWater", () => {
+  // The grid cell of Ås holds a part of a lake (0 km), but the town is 2.75 km from it (OpenStreetMap).
+  const asGrid = makeLandFacts([32, 0, 85, 16, 5]);
+  const asOsm = { seaKm: 8.4, lakeKm: 2.75, riverKm: Infinity };
+
+  it("shows no lake while OpenStreetMap has not answered, as the grid cannot tell 1 km", () => {
+    expect(getWaterKind(addOsmWater(asGrid, null), false)).toBe("none");
+  });
+
+  it("uses the answer of OpenStreetMap when it has come", () => {
+    expect(getWaterKind(addOsmWater(asGrid, asOsm), false)).toBe("none");
+    const hamarOsm = { seaKm: Infinity, lakeKm: 0.11, riverKm: 2.2 };
+    expect(getWaterKind(addOsmWater(asGrid, hamarOsm), false)).toBe("lake");
+  });
+
+  it("keeps the sea of the grid while OpenStreetMap has not answered", () => {
+    expect(getWaterKind(addOsmWater(makeLandFacts([7, 18, 255, 61, 6]), null), false)).toBe("sea");
+  });
+
+  it("keeps the mountains of the grid", () => {
+    expect(addOsmWater(asGrid, asOsm).reliefM).toBe(160);
   });
 });

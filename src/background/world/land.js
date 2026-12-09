@@ -203,9 +203,7 @@ function saveLand(key, values) {
 }
 
 // Returns the facts of the land at the place (see makeLandFacts), or null while they are not known.
-// The first call for a place starts reading its block, so the page asks again by itself. When
-// OpenStreetMap has answered for the exact place (see osm-water.js), its distances to the sea, a lake
-// and a big river replace the grid's, which hold for a whole cell of about 5 km.
+// The first call for a place starts reading its block, so the page asks again by itself.
 export function getLandAt(latitude, longitude) {
   const testLand = getTestValue("land");
   if (Object.hasOwn(TEST_LANDS, testLand)) {
@@ -215,9 +213,17 @@ export function getLandAt(latitude, longitude) {
   if (gridLand === null) {
     return null;
   }
-  const osmWater = getOsmWaterAt(latitude, longitude);
+  return addOsmWater(gridLand, getOsmWaterAt(latitude, longitude));
+}
+
+// When OpenStreetMap has answered for the exact place (see osm-water.js, null until then), its
+// distances to the sea, a lake and a big river replace the grid's. Until then no lake or river
+// counts: the grid measures from the middle of a cell of about 5 km, and the place can be 3 km from
+// there, so it cannot tell if a lake is within the 1 or 2 km of getWaterKind. Ås, 2.75 km from its
+// lake, showed a lake until the answer came. The sea counts within 5 km, so the grid's sea stays.
+export function addOsmWater(gridLand, osmWater) {
   if (osmWater === null) {
-    return gridLand;
+    return { ...gridLand, lakeKm: Infinity, riverKm: Infinity };
   }
   return { ...gridLand, ...osmWater };
 }

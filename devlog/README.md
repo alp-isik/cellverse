@@ -754,6 +754,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 2026-12-10 (afk run)
 
 - Fixed: on a narrow screen (a phone held upright), each row name (Day, Tour, Sky, Mode, Cell, Color) stays on the left of its buttons. The buttons wrap inside their well, and the key tip and the i button go under them. Before, the name stood alone on a line above its buttons. A UI test at 390 x 844 and 844 x 390 checks it, and failed on the old code.
+- Fixed: a search for Ås showed a lake, then the farms. The land grid measures from the middle of a 5 km cell, and the cell of Ås holds a part of a lake, so the page showed a lake until OpenStreetMap answered (the lake is 2.75 km away). Now no lake or river shows until that answer comes. A unit test checks it, and failed on the old code.
 
 ## Next
 
