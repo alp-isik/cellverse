@@ -281,9 +281,7 @@ export function drawWeatherInFront(skyColors, time) {
 export function startWeather() {
   showWeatherWidget();
   setInterval(showWeatherWidget, 1000);
-  if (getTestWeatherKind() !== null) {
-    return;
-  }
+  // The real weather loads under a test weather too, so it is there when the visitor goes back to it.
   refreshWeather();
   setInterval(refreshWeather, WEATHER_REFRESH_MINUTES * 60 * 1000);
 }

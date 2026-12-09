@@ -80,11 +80,11 @@
     </div>
     <!-- The panel for every visitor, with 2 tabs: World (see demo.js) and Mode (see look-tab.js).
          Panel (H) brings it back after Hide. -->
-    <button id="demo-show" hidden>Panel <span class="key">H</span></button>
+    <button id="demo-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
     <div id="demo-panel" hidden>
         <div class="panel-tabs" role="tablist" aria-label="Panel">
-            <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" aria-controls="world-rows" title="Key W">World <span class="key">W</span></button>
-            <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" aria-controls="look-rows" title="Key M">Mode <span class="key">M</span></button>
+            <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" aria-controls="world-rows" title="Key W">World <span class="key" aria-hidden="true">W</span></button>
+            <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" aria-controls="look-rows" title="Key M">Mode <span class="key" aria-hidden="true">M</span></button>
         </div>
         <section class="panel-box pixel-box" aria-label="Panel">
             <div class="demo-header">
@@ -96,7 +96,7 @@
             <div class="panel-rows" id="world-rows" role="tabpanel" aria-labelledby="tab-world">
                 <!-- The buttons in a group touch, so a group reads as one control. -->
                 <div class="demo-row">
-                    <div class="demo-group" aria-label="Season">
+                    <div class="demo-group" role="group" aria-label="Season">
                         <button data-season="spring" title="Key 1">Spring</button>
                         <button data-season="summer" title="Key 2">Summer</button>
                         <button data-season="autumn" title="Key 3">Autumn</button>
@@ -104,7 +104,7 @@
                     </div>
                     <!-- Now goes back to the real date, time and season, at normal speed, with the tour off. -->
                     <button id="demo-now" title="Key 0: the real date, time and season">Now</button>
-                    <div class="demo-group" aria-label="Time of day">
+                    <div class="demo-group" role="group" aria-label="Time of day">
                         <button data-jump="dawn">Dawn</button>
                         <button data-jump="day">Day</button>
                         <button data-jump="dusk">Dusk</button>
@@ -120,7 +120,7 @@
                      The two are separate, so the tour can run while the day stands still. -->
                 <div class="demo-row">
                     <span class="demo-label">Day</span>
-                    <div class="demo-group" aria-label="Day speed">
+                    <div class="demo-group" role="group" aria-label="Day speed">
                         <button data-speed="0" title="Key Space">Pause</button>
                         <button data-speed="1" title="The real time">Real</button>
                         <button data-speed="60" title="1 minute per second">1 min/s</button>
@@ -131,7 +131,7 @@
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Tour</span>
-                    <div class="demo-group" aria-label="Tour">
+                    <div class="demo-group" role="group" aria-label="Tour">
                         <button data-tour="" title="Key T">Off</button>
                         <button data-tour="paused" title="Stops the camera where it is">Pause</button>
                         <button data-tour="slow" title="20 seconds per season">Slow</button>
@@ -142,7 +142,7 @@
                 <!-- Weather: Real is the real weather at your place. The others are for testing (see weather.js). -->
                 <div class="demo-row">
                     <span class="demo-label">Sky</span>
-                    <div class="demo-group" aria-label="Weather">
+                    <div class="demo-group" role="group" aria-label="Weather">
                         <button data-weather="">Real</button>
                         <button data-weather="clear">Clear</button>
                         <button data-weather="cloudy">Cloudy</button>
@@ -153,7 +153,7 @@
                         <button data-weather="storm">Storm</button>
                     </div>
                     <!-- In the bottom right corner: shows and hides the data sources under this row. -->
-                    <button id="demo-info" title="Who made it, and where the data comes from" aria-expanded="false" aria-controls="demo-credits">i</button>
+                    <button id="demo-info" title="Who made it, and where the data comes from" aria-label="Credits and data sources" aria-expanded="false" aria-controls="demo-credits">i</button>
                 </div>
                 <!-- Who made the clock, and the sources of the data, behind the i button. The data licenses ask
                      for a credit on the page (see tools/land/README.md). -->
@@ -177,17 +177,17 @@
             <div class="panel-rows" id="look-rows" role="tabpanel" aria-labelledby="tab-look" hidden>
                 <div class="demo-row">
                     <span class="demo-label">Mode</span>
-                    <div class="demo-group look-modes" id="look-modes" aria-label="Display mode"></div>
+                    <div class="demo-group look-modes" id="look-modes" role="group" aria-label="Display mode"></div>
                     <span class="demo-hint key-tip">Up / Down: mode</span>
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Cell</span>
-                    <div class="demo-group" id="look-cells" aria-label="Cell size"></div>
+                    <div class="demo-group" id="look-cells" role="group" aria-label="Cell size"></div>
                     <span class="demo-hint key-tip">Left / Right: cell size</span>
                 </div>
                 <div class="demo-row">
                     <span class="demo-label">Color</span>
-                    <div class="demo-group" id="look-colors" aria-label="Color"></div>
+                    <div class="demo-group" id="look-colors" role="group" aria-label="Color"></div>
                     <span class="demo-hint" id="look-color-hint"></span>
                 </div>
                 <!-- The grid of the look and how long the cells take to draw, updated 4 times a second. -->

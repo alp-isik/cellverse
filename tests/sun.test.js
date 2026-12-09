@@ -46,6 +46,16 @@ describe("getSunTimes", () => {
     expect(Math.abs(times.sunset - 22.73)).toBeLessThan(TEN_MINUTES_IN_HOURS);
     expect(times.polar).toBe(null);
   });
+  // Apia is at 171.8 degrees west, but its clock is UTC+13, a day ahead of its longitude.
+  it("puts midday at noon in Apia, where the time zone is far from the longitude", () => {
+    setShownTimeZone("Pacific/Apia");
+    const times = getSunTimes(new Date("2026-06-21T00:00:00Z"), -13.83, -171.76);
+    // Midday about 12:30, sunrise about 07:00 and sunset about 18:00.
+    expect(times.solarNoon).toBeGreaterThan(12);
+    expect(times.solarNoon).toBeLessThan(13);
+    expect(isSunUp(12, times)).toBe(true);
+    expect(isSunUp(2, times)).toBe(false);
+  });
 });
 
 describe("a polar night", () => {

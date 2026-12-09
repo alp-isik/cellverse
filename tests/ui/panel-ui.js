@@ -29,11 +29,11 @@ beforeEach(async () => {
 });
 
 function getPickedMode() {
-  return page.getAttribute("#look-modes button.active", "data-value");
+  return page.getAttribute("#look-modes button[aria-pressed=true]", "data-value");
 }
 
 function getPickedCell() {
-  return page.getAttribute("#look-cells button.active", "data-value");
+  return page.getAttribute("#look-cells button[aria-pressed=true]", "data-value");
 }
 
 function getOpenTab() {
@@ -138,10 +138,50 @@ describe("on a phone", () => {
         ),
         panelTop: document.getElementById("demo-panel").getBoundingClientRect().top,
       }));
+      // The place name must take clicks: nothing, like the rotate hint, may lie on it.
+      const isPlaceFree = await page.evaluate(() => {
+        const place = document.getElementById("place");
+        const box = place.getBoundingClientRect();
+        return place.contains(
+          document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2),
+        );
+      });
+      assert.equal(isPlaceFree, true, "something lies on the place name");
       assert.ok(
         clockBottom <= panelTop,
         `the clock ends at ${clockBottom}, the panel starts at ${panelTop}`,
       );
+    });
+  }
+});
+
+describe("a bad saved value", () => {
+  for (const [key, value] of [
+    ["digital-clock-edits-2", '{"places":null,"copies":[]}'],
+    ["digital-clock-edits-2", '{"places":{},"copies":[null]}'],
+    [
+      "digital-clock-edits-2",
+      '{"places":{},"copies":[{"season":"toString","copyOf":"x","number":1,"x":0,"y":0}]}',
+    ],
+    ["digitalClockPlace", "{}"],
+    ["digitalClockPlace", '{"latitude":"59.9","longitude":"10.7"}'],
+  ]) {
+    it(`leaves the page working (${key} = ${value})`, async () => {
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.evaluate(
+        ([savedKey, savedValue]) => localStorage.setItem(savedKey, savedValue),
+        [key, value],
+      );
+      await page.reload();
+      await page.waitForSelector("#demo-panel:not([hidden])");
+      // A few frames, so an error in the frame loop shows too.
+      await page.evaluate(async () => {
+        for (let frame = 0; frame < 5; frame += 1) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      });
+      assert.deepEqual(errors, []);
     });
   }
 });

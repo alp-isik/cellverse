@@ -7,6 +7,7 @@ import { toRadians } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
 import { showSkylineForCity } from "../places/skyline.js";
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
+import { isObject, isOnEarth } from "../../core/checks.js";
 import { getMiddleMonthOf, getPlaceSeasons } from "../world/climate.js";
 
 // The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its
@@ -49,15 +50,19 @@ export const GOLDEN_HOURS = 1.5;
 // Chrome does not remember the answer for a page opened from a file, so without this it asks on every visit.
 const SAVED_PLACE_KEY = "digitalClockPlace";
 
-// Returns the saved answer: { latitude, longitude }, "declined", or null when there is none.
-// localStorage can be blocked, for example in a private window. Then there is no saved answer.
+// Returns the saved answer: { latitude, longitude }, "declined", or null when there is none or it is
+// broken. localStorage can be blocked, for example in a private window. Then there is no saved answer.
 function readSavedPlace() {
   try {
     const savedText = localStorage.getItem(SAVED_PLACE_KEY);
     if (savedText === null) {
       return null;
     }
-    return JSON.parse(savedText);
+    const saved = JSON.parse(savedText);
+    if (saved === "declined" || (isObject(saved) && isOnEarth(saved.latitude, saved.longitude))) {
+      return saved;
+    }
+    return null;
   } catch {
     return null;
   }
@@ -204,7 +209,9 @@ export function getSunTimes(date, latitude, longitude) {
 
   // The sun times are in the shown time zone: the computer's own, or a searched city's (see time.js).
   const timeZoneHours = getShownUtcOffsetMinutes(date) / 60;
-  const solarNoon = 12 - longitude / 15 - equationOfTimeMinutes / 60 + timeZoneHours;
+  const solarNoonAnyDay = 12 - longitude / 15 - equationOfTimeMinutes / 60 + timeZoneHours;
+  // Kept from 0 to 24: in Samoa (UTC+13 at 172 degrees west) the sum is about 36.5, a day too late.
+  const solarNoon = ((solarNoonAnyDay % 24) + 24) % 24;
   const sunTimes = {
     sunrise: solarNoon,
     sunset: solarNoon,

@@ -4,6 +4,7 @@
 
 const rotateHint = document.getElementById("rotate-hint");
 const rotateHintCloseButton = document.getElementById("rotate-hint-close");
+const placeButton = document.getElementById("place");
 
 // The key for "the hint was closed" in the browser's storage (localStorage).
 const ROTATE_HINT_CLOSED_KEY = "digital-clock-rotate-hint-closed";
@@ -21,6 +22,8 @@ function isRotateHintClosed() {
 }
 
 function closeRotateHint() {
+  // The close button had the focus. It goes to the place name, the next part, not to the page top.
+  placeButton.focus();
   rotateHint.classList.add("closed");
   try {
     localStorage.setItem(ROTATE_HINT_CLOSED_KEY, "yes");

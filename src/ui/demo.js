@@ -283,8 +283,14 @@ function toggleEditMode() {
 }
 
 function setPanelVisible(isVisible) {
+  const hadFocus =
+    demoPanel.contains(document.activeElement) || document.activeElement === showButton;
   demoPanel.hidden = !isVisible;
   showButton.hidden = isVisible;
+  // The focus moves to the button that takes its place, else a keyboard visitor starts at the top.
+  if (hadFocus) {
+    (isVisible ? hideButton : showButton).focus();
+  }
   try {
     if (isVisible) {
       localStorage.removeItem(PANEL_HIDDEN_KEY);
@@ -322,25 +328,28 @@ function showActiveButtons() {
   // With the real season, none is lit either. The Now button shows that (see updatePanel).
   const activeSeason = getTestSeason();
   seasonButtons.forEach((button) => {
-    button.classList.toggle("active", !isTourMode() && button.dataset.season === activeSeason);
+    button.setAttribute(
+      "aria-pressed",
+      String(!isTourMode() && button.dataset.season === activeSeason),
+    );
   });
   let activeTour = getTourSpeed();
   if (activeTour === null) {
     activeTour = "";
   }
   tourButtons.forEach((button) => {
-    button.classList.toggle("active", button.dataset.tour === activeTour);
+    button.setAttribute("aria-pressed", String(button.dataset.tour === activeTour));
   });
   speedButtons.forEach((button) => {
-    button.classList.toggle("active", Number(button.dataset.speed) === getPageSpeed());
+    button.setAttribute("aria-pressed", String(Number(button.dataset.speed) === getPageSpeed()));
   });
-  editButton.classList.toggle("active", isEditMode());
+  editButton.setAttribute("aria-pressed", String(isEditMode()));
   let activeWeather = getTestWeatherKind();
   if (activeWeather === null) {
     activeWeather = "";
   }
   weatherButtons.forEach((button) => {
-    button.classList.toggle("active", button.dataset.weather === activeWeather);
+    button.setAttribute("aria-pressed", String(button.dataset.weather === activeWeather));
   });
 }
 
@@ -417,10 +426,10 @@ function updatePanel() {
   sunTimesLabel.textContent = getSunTimesText(sunTimes);
 
   jumpButtons.forEach((button) => {
-    button.classList.toggle("active", button.dataset.jump === timeOfDay);
+    button.setAttribute("aria-pressed", String(button.dataset.jump === timeOfDay));
   });
   // The page time moves away from now on its own, for example after a pause, so this check runs here.
-  nowButton.classList.toggle("active", isShowingNow());
+  nowButton.setAttribute("aria-pressed", String(isShowingNow()));
 
   if (!isDraggingSlider) {
     hourSlider.value = hour;
@@ -434,14 +443,21 @@ function updatePanel() {
 
 function handleKey(event) {
   // Typing in a text box or a list is not a key for the demo. Neither is a key on the place name or the city search
-  // (see city-search.js), where Space and Enter open the search, nor a key that another part of the
-  // page already used.
+  // (see city-search.js), where Space and Enter open the search, a key that another part of the
+  // page already used, nor a browser shortcut like Ctrl+0 or Alt+Left.
   if (
     event.target instanceof HTMLInputElement ||
     event.target instanceof HTMLSelectElement ||
     placeArea.contains(event.target) ||
-    event.defaultPrevented
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey
   ) {
+    return;
+  }
+  // Space on a button presses the button.
+  if (event.key === " " && event.target instanceof HTMLButtonElement) {
     return;
   }
   if (event.key.startsWith("Arrow")) {
@@ -512,7 +528,6 @@ function showPanelTab(tabName) {
 // The i button shows the data sources under the last row, and hides them again.
 function toggleCredits() {
   credits.hidden = !credits.hidden;
-  infoButton.classList.toggle("active", !credits.hidden);
   infoButton.setAttribute("aria-expanded", String(!credits.hidden));
 }
 
@@ -556,9 +571,12 @@ function startPanel() {
   hourSlider.addEventListener("pointerdown", () => {
     isDraggingSlider = true;
   });
-  hourSlider.addEventListener("pointerup", () => {
-    isDraggingSlider = false;
-  });
+  // On the page, not on the slider: the mouse or the finger can leave the slider before the drag ends.
+  for (const eventName of ["pointerup", "pointercancel"]) {
+    window.addEventListener(eventName, () => {
+      isDraggingSlider = false;
+    });
+  }
   hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value)));
 
   infoButton.addEventListener("click", toggleCredits);

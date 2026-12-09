@@ -1,7 +1,7 @@
 // The shown time zone of a searched city: its offset from UTC, also in summer time, and the hours the
 // clock shows there. The tests give the same answer on any computer, whatever its own time zone.
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getCurrentHour,
   getDateAtHour,
@@ -15,6 +15,7 @@ import { setTestValue } from "../src/core/test-values.js";
 afterEach(() => {
   setShownTimeZone(null);
   setTestValue("hour", null);
+  vi.unstubAllEnvs();
 });
 
 describe("getShownUtcOffsetMinutes", () => {
@@ -57,6 +58,14 @@ describe("the hour in the shown time zone", () => {
     setShownTimeZone("Asia/Tokyo");
     const oneInTheAfternoon = getDateAtHour(new Date("2026-11-24T00:00:00Z"), 13);
     expect(oneInTheAfternoon.toISOString()).toBe("2026-11-24T04:00:00.000Z");
+  });
+
+  it("finds 13:00 on the day the clocks go forward, and leaves the given date alone", () => {
+    vi.stubEnv("TZ", "Europe/Oslo");
+    // 29 March 2026: Oslo goes from 02:00 to 03:00. 13:00 summer time is 11:00 UTC.
+    const morning = new Date("2026-03-29T08:00:00Z");
+    expect(getDateAtHour(morning, 13).toISOString()).toBe("2026-03-29T11:00:00.000Z");
+    expect(morning.toISOString()).toBe("2026-03-29T08:00:00.000Z");
   });
 });
 

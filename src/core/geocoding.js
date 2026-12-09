@@ -3,6 +3,8 @@
 // findPlaceName: coordinates to a place name, with the free client-side API of BigDataCloud. Its fair use
 // policy allows calls from the visitor's browser for the visitor's own place, not from a server.
 
+import { isObject, isOnEarth } from "./checks.js";
+
 // How many places each search asks the API for. The answer is then cut to the count that is needed.
 const SEARCH_COUNT = 10;
 
@@ -51,10 +53,24 @@ async function askForCities(name, count, countryCode) {
     throw new Error("The geocoding API answered " + response.status);
   }
   const answer = await response.json();
-  if (answer.results === undefined) {
+  if (!Array.isArray(answer.results)) {
     return [];
   }
-  return answer.results;
+  return answer.results.filter(isUsableCity);
+}
+
+// True for a match the page can show: a name, a place on the Earth, and a country code that is text.
+// A broken answer can lack them, and the drawing would then stop on every frame.
+function isUsableCity(city) {
+  if (
+    isObject(city) &&
+    typeof city.name === "string" &&
+    isOnEarth(city.latitude, city.longitude) &&
+    (city.country_code === undefined || typeof city.country_code === "string")
+  ) {
+    return true;
+  }
+  return false;
 }
 
 // The best match for a city name, or null when there is none.
@@ -79,7 +95,11 @@ function readSavedPlaceNames() {
     if (savedText === null) {
       return {};
     }
-    return JSON.parse(savedText);
+    const savedNames = JSON.parse(savedText);
+    if (!isObject(savedNames)) {
+      return {};
+    }
+    return savedNames;
   } catch {
     return {};
   }
@@ -119,7 +139,7 @@ export async function findPlaceName(latitude, longitude) {
     name = answer.locality;
   }
   let placeName = null;
-  if (name !== undefined && name !== "") {
+  if (typeof name === "string" && name !== "") {
     placeName = { name: name, countryName: answer.countryName, countryCode: answer.countryCode };
   }
   savePlaceName(placeKey, placeName);

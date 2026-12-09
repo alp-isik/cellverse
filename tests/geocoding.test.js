@@ -49,19 +49,59 @@ describe("findCities", () => {
   });
 
   it("puts the places with the typed name first, also with other special letters", async () => {
-    const goremeInBulgaria = { name: "Goreme", country_code: "BG" };
-    const goreme = { name: "Göreme", country_code: "TR", population: 6350 };
-    const park = { name: "Göreme National Park", country_code: "TR" };
+    const goremeInBulgaria = {
+      name: "Goreme",
+      country_code: "BG",
+      latitude: 41.73,
+      longitude: 25.4,
+    };
+    const goreme = {
+      name: "Göreme",
+      country_code: "TR",
+      population: 6350,
+      latitude: 38.64,
+      longitude: 34.83,
+    };
+    const park = {
+      name: "Göreme National Park",
+      country_code: "TR",
+      latitude: 38.63,
+      longitude: 34.85,
+    };
     vi.stubGlobal("fetch", fetchAnswering({ results: [goremeInBulgaria, goreme, park] }));
     expect(await findCities("Göreme", 5)).toEqual([goreme, goremeInBulgaria, park]);
     expect(await findCities("gøreme", 1)).toEqual([goreme]);
   });
 
   it("puts the biggest place with the typed name first", async () => {
-    const parisInTexas = { name: "Paris", country_code: "US", population: 25000 };
-    const paris = { name: "Paris", country_code: "FR", population: 2100000 };
+    const parisInTexas = {
+      name: "Paris",
+      country_code: "US",
+      population: 25000,
+      latitude: 33.66,
+      longitude: -95.56,
+    };
+    const paris = {
+      name: "Paris",
+      country_code: "FR",
+      population: 2100000,
+      latitude: 48.85,
+      longitude: 2.35,
+    };
     vi.stubGlobal("fetch", fetchAnswering({ results: [parisInTexas, paris] }));
     expect(await findCities("Paris", 2)).toEqual([paris, parisInTexas]);
+  });
+
+  it("leaves out a match with no place on the Earth or a country code that is not text", async () => {
+    const oslo = { name: "Oslo", country_code: "NO", latitude: 59.91, longitude: 10.75 };
+    const broken = [
+      { name: "Oslo", latitude: "59.9", longitude: "10.7" },
+      { name: "Oslo", latitude: 200, longitude: 10.75 },
+      { name: "Oslo", country_code: 5, latitude: 59.91, longitude: 10.75 },
+      null,
+    ];
+    vi.stubGlobal("fetch", fetchAnswering({ results: [...broken, oslo] }));
+    expect(await findCities("Oslo", 5)).toEqual([oslo]);
   });
 });
 
