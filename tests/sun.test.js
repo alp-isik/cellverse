@@ -117,6 +117,36 @@ describe("a midnight sun", () => {
   });
 });
 
+describe("a sunset after midnight", () => {
+  // Tromsø on 18 May, 2 days before the midnight sun: the sun sets at about 00:18 and rises at about
+  // 01:03, so it is only under the horizon for 45 minutes.
+  function getTromsoMayTimes() {
+    setShownTimeZone("Europe/Oslo");
+    return getSunTimes(new Date("2026-05-18T10:00:00Z"), TROMSO.latitude, TROMSO.longitude);
+  }
+
+  it("keeps the sun up just after midnight, low in the west", () => {
+    const times = getTromsoMayTimes();
+    expect(isSunUp(0.05, times)).toBe(true);
+    expect(getTimeOfDay(0.05, times)).toBe("dusk");
+    const beforeMidnight = getSkyLightPosition(23.95, times);
+    const afterMidnight = getSkyLightPosition(0.05, times);
+    expect(Math.abs(afterMidnight.x - beforeMidnight.x)).toBeLessThan(5);
+    expect(afterMidnight.x).toBeGreaterThan(beforeMidnight.x);
+  });
+
+  it("has twilight, not night, in the short time the sun is down", () => {
+    const times = getTromsoMayTimes();
+    expect(isSunUp(0.6, times)).toBe(false);
+    expect(getTimeOfDay(0.6, times)).not.toBe("night");
+  });
+
+  it("has the same sky just before and just after midnight", () => {
+    const times = getTromsoMayTimes();
+    expect(getSkyColors(0.01, times)).toEqual(getSkyColors(23.99, times));
+  });
+});
+
 describe("findMissingPlaceName", () => {
   const BERGEN = { name: "Bergen", country: "Norway", country_code: "NO", latitude: 60.39, longitude: 5.32, population: 285911 };
 

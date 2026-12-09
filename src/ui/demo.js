@@ -99,9 +99,10 @@ function isPanelHiddenBefore() {
   }
 }
 
-// Turns a decimal hour into "HH:MM", for example 13.5 into "13:30".
+// Turns a decimal hour into "HH:MM", for example 13.5 into "13:30". A sunset after midnight, like 24.3
+// near the midnight sun weeks, is "00:18".
 function formatHour(hour) {
-  const totalMinutes = Math.floor(hour * 60);
+  const totalMinutes = Math.floor((((hour % 24) + 24) % 24) * 60);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
@@ -134,7 +135,8 @@ function getJumpHour(timeOfDay, sunTimes) {
     return (sunTimes.sunrise + sunTimes.sunset) / 2;
   }
   if (timeOfDay === "dusk") {
-    return sunTimes.sunset - 0.25;
+    // Kept on the same date when the sunset is after midnight.
+    return (sunTimes.sunset - 0.25) % 24;
   }
   return 1;
 }
