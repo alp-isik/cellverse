@@ -31,6 +31,7 @@ import { addWeatherToSky, drawWeatherInFront, getVisibleStarBrightness, startWea
 import { drawLightningBolt } from "./weather/thunder.js";
 import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
+import { showLook } from "../ui/look.js";
 
 const FRAMES_PER_SECOND = 12;
 const MOVING_FRAMES_PER_SECOND = 60;
@@ -94,7 +95,8 @@ function drawSkyLayer(sky, time) {
   drawBalloons(sky, time);
 }
 
-// Moves the camera to where it is now, and puts the layers on the screen (see camera.js).
+// Moves the camera to where it is now, and puts the layers on the screen (see camera.js). Last, it
+// shows the finished scene in the picked display mode (see look.js).
 function putWorldOnScreen(now, time, sky) {
   const cameraPosition = updateCamera(getSeason(now), time);
   drawWorld(cameraPosition, {
@@ -107,6 +109,7 @@ function putWorldOnScreen(now, time, sky) {
   if (isEditMode()) {
     drawEditBoxes();
   }
+  showLook(isEditMode());
 }
 
 // Fits the land to the shown place: low hills on flat land, the full mountains where it is steep, the
