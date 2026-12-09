@@ -28,6 +28,7 @@ A small pixel-art world that is a live digital clock and a weather app at the sa
 - The land fits the place: a place more than 5 km from the sea, like Ås, gets a summer lake with a wooden jetty and water lilies in place of the beach. Flat land like Berlin gets only low hills behind the lake, a hilly place like Ås low ridges, and Bergen the full snowy mountains. The water fits the place too, in every season, measured on OpenStreetMap from the exact spot (a small town needs the water within 1 km, a big city within 2 km): by the sea, a bay with rocks along the shore that stays open in winter; by a river, fields and then the river, which freezes in a snowy winter; and with no water near, farmland with hedges, a road, straw bales after the harvest, and farms that look like the place: red barns in the Nordic countries, terracotta in the south, a red gambrel barn and a silo in America. The facts (how far the sea, a lake and a big river are, and how steep and high the land is) come from small files next to the page, built once from public maps, so the page asks no outside service for them
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
+- Display modes: the whole scene can be shown in cells of 1 to 8 pixels. **Pixel** is the scene as drawn (bigger cells give a coarser pixel mosaic), **Mosaic** turns it into small stone tiles with grout, like a church mosaic, and **Classic**, **Blocks**, **Dense**, **Dots** and **Braille** draw a character in each cell, picked by its brightness, in color, tinted, green or mono. The clock, the place name and the weather stay in the pixel font. The browser remembers the look
 - The icon in the browser tab is a tiny pixel picture of the clock: it shows the time, the season and day or night, and changes with them
 
 ## Devlog
@@ -44,7 +45,7 @@ A progress log, from a clock on a video to the painted scene, with screenshots o
    ```bash
    npm install
    ```
-3. Start Pixel Window. It opens in the browser with the demo panel:
+3. Start Pixel Window. It opens in the browser with the panel:
    ```bash
    npm start
    ```
@@ -60,9 +61,11 @@ The browser asks to use your location, one time. The answer is saved in the brow
 
 The scene is wide. On a screen held upright, it shows the middle (the clock, the lake and the moon), with a small hint to rotate the screen for the full view. The close button hides the hint, and the browser remembers it.
 
-### Demo panel
+### Panel
 
-A panel under the clock lets anyone try the seasons, the times of day, the tour and the weather. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Demo** in the corner brings it back.
+A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the times of day, the tour and the weather. **Look** picks the display mode. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back.
+
+The World tab:
 
 - **Season**: show any season, and the camera slides to it. The date moves to the 15th of the season's middle month at the place, so the sun times match. Only the seasons the place really has get a button.
 - **Now**: one button between the seasons and the times of day. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
@@ -71,7 +74,13 @@ A panel under the clock lets anyone try the seasons, the times of day, the tour 
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. Also `?tour=slow`, `?tour=fast` or `?tour=paused` in the address. The tour and the day speed are separate, so the tour can run while the day stands still.
 - **Edit**: point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse, the palm and the deer can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The list next to **Add** has the kinds of parts in all seasons, and **Add** puts a new one in the middle. A part from another season, like a cherry tree in autumn, keeps its own colors. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies. Also `?edit` in the address.
 - **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow and Storm are for testing. Also `?weather=rain` in the address.
-- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel.
+- **Keys**: Left and Right move 1 hour, Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, E turns the edit mode on or off, H hides the panel, M picks the next display mode (Shift+M the one before), [ and ] make the cells smaller or bigger.
+
+The Look tab:
+
+- **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, Classic (` .:-=+*#%@`), Blocks (`░▒▓█`), Dense (70 characters), Dots (`·•●`) and Braille (1 to 8 dots). The edit mode always shows Pixel.
+- **Cell**: 1, 2, 3, 4, 6 or 8 scene pixels per cell. Next to it: the grid, the number of cells and the time the mode takes per frame. Each mode keeps its own cell size.
+- **Color**: Color (each character in the color of its spot), Tinted (on a dark version of that color), Green and Mono. Only for the character modes.
 
 ### Testing in the address
 
@@ -81,6 +90,7 @@ A panel under the clock lets anyone try the seasons, the times of day, the tour 
 - `?weather=snow&temperature=-3` shows a test weather with a test temperature, also without the network.
 - `?icons` shows all weather icons big, by day and by night.
 - `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
+- `?mode=classic&cell=4&color=tinted` shows a display mode: `pixel`, `mosaic`, `classic`, `blocks`, `dense`, `dots` or `braille`, a cell size of 1, 2, 3, 4, 6 or 8, and a color of `color`, `tinted`, `green` or `mono`.
 - Use them together: `?season=winter&hour=23&demo`.
 
 With a test season, the sun follows a day in the middle of that season, so summer gets long days and winter gets short ones.
@@ -88,7 +98,7 @@ With a test season, the sun follows a day in the middle of that season, so summe
 ## Project structure
 
 ```
-index.html            the page: the background canvas, the clock and the demo panel
+index.html            the page: the background canvas, the cells canvas, the clock and the panel
 package.json          the npm scripts: start, dev, build, test, screenshots, compare, speed, gif, format,
                       format:check (Prettier, set in .prettierrc.json)
 vite.config.mjs       the Vite settings, and the test settings
@@ -97,10 +107,10 @@ vite.config.mjs       the Vite settings, and the test settings
                       clock on GitHub Pages on every push to main
 src/
   index.js            loads every file of the app
-  styles.css          layout, canvas scaling, the clock and the demo panel
+  styles.css          layout, canvas scaling, the clock and the panel
   core/
     test-values.js    reads and changes the values in the address (?season=, ?hour=, ?panel=, ?tour=,
-                      ?edit, ?weather=, ?city=, ?icons, ?favicon)
+                      ?edit, ?weather=, ?city=, ?icons, ?favicon, ?mode=, ?cell=, ?color=)
     time.js           the time the page shows, and the shown time zone of a searched city
     geocoding.js      finds a city by its name, and the name of a place by its coordinates
   ui/
@@ -108,7 +118,11 @@ src/
     icon-picture.js   the 32 x 32 pixel picture of the icon: a window on the land of a season
     tab-icon.js       draws the tab icon again with the time, season and day or night of the page
     pixel-font.js     the pixel font for all the text on the page, drawn in code
-    demo.js           the panel under the clock: seasons, time of day, day speed, tour, weather
+    demo.js           the panel under the clock and its World tab: seasons, time of day, day speed,
+                      tour, weather
+    look-tab.js       the Look tab of the panel: the display mode, the cell size and the color
+    look.js           shows the scene in the picked display mode, as the last step of each frame
+    look-settings.js  the look from the address and the browser's storage, and the M, [ and ] keys
     edit.js           the edit mode: drag, copy and remove the parts of a scene
     rotate-hint.js    the hint to rotate a screen held upright
     city-search.js    the city search that opens under the place name, with a list of matches
@@ -116,6 +130,10 @@ src/
     wake-lock.js      keeps the screen on when the clock runs as an installed app
     weather-icon.js   the weather icon next to the temperature
     test-sheets.js    test pages with big icons: all weather icons (?icons) and the favicon (?favicon)
+  cells/              the display modes, with no Pixel Window code in it: cell-view.js (draws a
+                      canvas again in cells), character-sets.js (the modes), cell-math.js (the grid
+                      and the character of each cell), glyphs.js (a bitmap of each character) and
+                      mosaic.js (the stone tiles)
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), water-kinds
@@ -143,11 +161,12 @@ src/
 tests/                the unit tests: the moon phase, the time zones, sunrise and sunset,
                       the polar night and the midnight sun, the seasons, settled snow, the
                       weather retry, the city search, the place name, the join details, the
-                      scale of sizes and the hours when people walk
+                      scale of sizes, the hours when people walk, the display modes and the
+                      look settings
 tools/
   test-browser.js     starts Pixel Window on Vite and Chrome, for the tools below
   screenshots/        takes screenshots with frozen time, to check that a change keeps the look
-  speed/              times how long one frame takes to draw, in each season
+  speed/              times how long one frame takes to draw, in each season, and each display mode
   gif/                makes the GIF at the top of this README (needs Python with Pillow)
   icons/              makes the app icons from the icon picture: summer, 12:00, day and night
   landmarks/          draws the landmark pictures and writes them into places/landmarks.js
@@ -170,4 +189,4 @@ docs/places.md        the places and the landmark each one gets
 - Weather, climate and city search: [Open-Meteo](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The climate uses ERA5 from the Copernicus Climate Change Service.
 - Place names: [BigDataCloud](https://www.bigdatacloud.com/) free client-side reverse geocoding.
 - Land facts, built by `tools/land/build-land.py`: [Natural Earth](https://www.naturalearthdata.com/) (public domain), [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (Messager et al. 2016, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (public domain).
-- The page shows these credits behind the i button in the demo panel.
+- The page shows these credits behind the i button in the panel.

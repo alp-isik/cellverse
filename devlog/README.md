@@ -43,6 +43,7 @@ Progress log for Pixel Window. Oldest entry first. A new entry goes at the botto
 | 37  | 2026-11-25 | [Trees that fit the place](#37-trees-that-fit-the-place) |
 | 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes) |
 | 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments) |
+| 40  | 2026-12-09 | [Display modes and a new panel](#40-display-modes-and-a-new-panel) |
 
 ## 1. First clock
 
@@ -695,6 +696,18 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 
 - Fixed: the deploy to GitHub Pages failed now and then with "No artifacts named github-pages", and a re-run failed with "Multiple artifacts". The build and the deploy are now two jobs, so the upload is done before the deploy looks for it (actions/deploy-pages issue 451).
 - Changed: comments in 31 files. Removed about 20 that only repeat the code, and fixed or shortened about 35. Wrong ones fixed: the people count (5 adults, not 4), the sun arc unit (grid steps, not canvas pixels), and names of files that no longer exist. Only comments changed: the tests pass and the built site is the same, byte for byte.
+
+## 40. Display modes and a new panel
+
+2026-12-09
+
+- Added: display modes. The finished frame is drawn again in cells of 1 to 8 pixels: Pixel (a coarser pixel mosaic above cell 1), Mosaic (stone tiles with grout, like a church mosaic), and the character modes Classic, Blocks, Dense, Dots and Braille, in color, tinted, green or mono. The clock, the place and the weather stay in the pixel font. The edit mode shows Pixel. The code is in `src/cells/`, with no app code in it.
+- Added: settings saved in the browser like Hide, and in the address (`?mode=classic&cell=4&color=tinted`). Keys: M and Shift+M step through the modes, [ and ] change the cell size.
+- Changed: the panel has 2 tabs, World (the rows of the old demo panel) and Look (a tile with a sample for each mode, the cell sizes with the grid and the ms per frame, the colors). The buttons have no frame, sit in a faint well, and have pixel-step corners. The show button says "Panel H".
+- Learned: one bitmap per character, written into one `ImageData`, costs about the same at every cell size: 2 to 3 ms at cell 4 and about 5 ms at cell 1 in the tools. With the graphics card, reading the frame back waits for the card, so cell 1 takes a few ms more. `npm run speed -- --modes` prints the table.
+- Tried: the braille set of the plan (left column first) made stripes. The dots now come in a spread order.
+
+![Mosaic with the Look tab, Mosaic, Classic and Dense tinted](images/40-display-modes.png)
 
 ## Next
 
