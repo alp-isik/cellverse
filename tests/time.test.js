@@ -54,6 +54,16 @@ describe("the hour in the shown time zone", () => {
     expect(getCurrentHour(midnightInLondon)).toBe(9);
   });
 
+  it("shows the city's hour on the night the computer's own clock goes forward", () => {
+    vi.stubEnv("TZ", "Europe/Oslo");
+    setShownTimeZone("Australia/Sydney");
+    // 23:30 UTC on 28 March 2026 is 10:30 on 29 March in Sydney (UTC+11). Oslo goes from 02:00 to
+    // 03:00 in between, at 01:00 UTC.
+    const lateEvening = new Date("2026-03-28T23:30:00Z");
+    expect(getCurrentHour(lateEvening)).toBe(10.5);
+    expect(toShownTime(lateEvening).getDate()).toBe(29);
+  });
+
   it("finds a time of day in the city", () => {
     setShownTimeZone("Asia/Tokyo");
     const oneInTheAfternoon = getDateAtHour(new Date("2026-11-24T00:00:00Z"), 13);

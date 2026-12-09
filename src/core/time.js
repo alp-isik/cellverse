@@ -91,8 +91,19 @@ export function toShownTime(date) {
   if (shownTimeZone === null) {
     return date;
   }
-  const shiftMinutes = getShownUtcOffsetMinutes(date) + date.getTimezoneOffset();
-  return new Date(date.getTime() + shiftMinutes * MS_PER_MINUTE);
+  // The wall clock of the shown time zone, written as a UTC time. It is built again as a local time,
+  // so a clock change of the computer's own time zone in between does not move the hour. Only in the
+  // hour the computer's clock skips can the getters be an hour ahead.
+  const wall = new Date(date.getTime() + getShownUtcOffsetMinutes(date) * MS_PER_MINUTE);
+  return new Date(
+    wall.getUTCFullYear(),
+    wall.getUTCMonth(),
+    wall.getUTCDate(),
+    wall.getUTCHours(),
+    wall.getUTCMinutes(),
+    wall.getUTCSeconds(),
+    wall.getUTCMilliseconds(),
+  );
 }
 
 // Returns the hour in the shown time zone as a decimal number, for example 13.5 for 13:30.
