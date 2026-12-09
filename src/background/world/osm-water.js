@@ -5,6 +5,7 @@
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
 // the grid's sea and counts no lake or river (see addOsmWater).
 
+import { readSavedJson } from "../../core/checks.js";
 import { isTimeToAskAgain } from "../../core/retry-wait.js";
 
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
@@ -172,22 +173,31 @@ export function makeWaterFacts(elements, latitude, longitude) {
   return facts;
 }
 
-// localStorage can be blocked, for example in a private window. Then nothing is saved.
+// JSON has no Infinity, so "none near" is saved as null.
+function isSavedKm(value) {
+  if (value === null || (Number.isFinite(value) && value >= 0)) {
+    return true;
+  }
+  return false;
+}
+
+function isSavedWater(saved) {
+  if (saved?.version === OSM_WATER_VERSION && isSavedKm(saved.seaKm) && isSavedKm(saved.lakeKm) && isSavedKm(saved.riverKm)) {
+    return true;
+  }
+  return false;
+}
+
 function readSavedWater(key) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVED_WATER_KEY_START + key));
-    if (saved !== null && saved.version === OSM_WATER_VERSION) {
-      // JSON has no Infinity, so "none near" is saved as null.
-      return {
-        seaKm: saved.seaKm === null ? Infinity : saved.seaKm,
-        lakeKm: saved.lakeKm === null ? Infinity : saved.lakeKm,
-        riverKm: saved.riverKm === null ? Infinity : saved.riverKm,
-      };
-    }
-    return null;
-  } catch {
+  const saved = readSavedJson(SAVED_WATER_KEY_START + key, isSavedWater);
+  if (saved === null) {
     return null;
   }
+  return {
+    seaKm: saved.seaKm === null ? Infinity : saved.seaKm,
+    lakeKm: saved.lakeKm === null ? Infinity : saved.lakeKm,
+    riverKm: saved.riverKm === null ? Infinity : saved.riverKm,
+  };
 }
 
 function saveWater(key, facts) {

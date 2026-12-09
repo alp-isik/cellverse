@@ -6,6 +6,7 @@
 // the plan, phase 7).
 // Until the answer comes, or without the network, the season follows the calendar (see season.js).
 
+import { readSavedJson } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
 import { isTimeToAskAgain } from "../../core/retry-wait.js";
 
@@ -324,22 +325,20 @@ function isMonthNumbers(value) {
   return false;
 }
 
-// localStorage can be blocked, for example in a private window. Then nothing is saved.
 // The browser keeps the month means, snow days and rain. An older save in another form is asked again.
+function isSavedClimate(saved) {
+  if (isMonthNumbers(saved?.monthTemperatures) && isMonthNumbers(saved?.monthSnowDays) && isMonthNumbers(saved?.monthRain)) {
+    return true;
+  }
+  return false;
+}
+
 function readSavedClimate(key) {
-  try {
-    const savedText = localStorage.getItem(SAVED_CLIMATE_KEY_START + key);
-    if (savedText === null) {
-      return null;
-    }
-    const saved = JSON.parse(savedText);
-    if (isMonthNumbers(saved?.monthTemperatures) && isMonthNumbers(saved?.monthSnowDays) && isMonthNumbers(saved?.monthRain)) {
-      return makeClimate(saved.monthTemperatures, saved.monthSnowDays, saved.monthRain);
-    }
-    return null;
-  } catch {
+  const saved = readSavedJson(SAVED_CLIMATE_KEY_START + key, isSavedClimate);
+  if (saved === null) {
     return null;
   }
+  return makeClimate(saved.monthTemperatures, saved.monthSnowDays, saved.monthRain);
 }
 
 function saveClimate(key, climate) {

@@ -7,7 +7,7 @@ import { toRadians } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
 import { showSkylineForCity } from "../places/skyline.js";
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
-import { isObject, isOnEarth } from "../../core/checks.js";
+import { isObject, isOnEarth, readSavedJson } from "../../core/checks.js";
 import { getMiddleMonthOf, getPlaceSeasons } from "../world/climate.js";
 
 // The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its
@@ -50,22 +50,12 @@ export const GOLDEN_HOURS = 1.5;
 // Chrome does not remember the answer for a page opened from a file, so without this it asks on every visit.
 const SAVED_PLACE_KEY = "digitalClockPlace";
 
-// Returns the saved answer: { latitude, longitude }, "declined", or null when there is none or it is
-// broken. localStorage can be blocked, for example in a private window. Then there is no saved answer.
-function readSavedPlace() {
-  try {
-    const savedText = localStorage.getItem(SAVED_PLACE_KEY);
-    if (savedText === null) {
-      return null;
-    }
-    const saved = JSON.parse(savedText);
-    if (saved === "declined" || (isObject(saved) && isOnEarth(saved.latitude, saved.longitude))) {
-      return saved;
-    }
-    return null;
-  } catch {
-    return null;
+// True for a saved answer: { latitude, longitude } or "declined".
+function isSavedPlace(saved) {
+  if (saved === "declined" || (isObject(saved) && isOnEarth(saved.latitude, saved.longitude))) {
+    return true;
   }
+  return false;
 }
 
 function savePlace(answer) {
@@ -149,7 +139,7 @@ export function showLocationFoundDuringSearch() {
 // If the user says no, the clock keeps Oslo.
 export function askForRealLocation() {
   showSkylineForCity(place.city);
-  const savedPlace = readSavedPlace();
+  const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
   if (savedPlace === "declined") {
     return;
   }

@@ -5,6 +5,7 @@
 // Each file is a greyscale PNG of 200 x 1000 pixels: 5 layers of 200 x 200 cells of 0.05 degrees,
 // in the order of LAYERS. Row 0 of a layer is the north edge of the block.
 
+import { readSavedJson } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
 import { getOsmWaterAt } from "./osm-water.js";
 
@@ -181,17 +182,25 @@ function getPlaceKey(latitude, longitude) {
   return latitude.toFixed(2) + "," + longitude.toFixed(2);
 }
 
-// localStorage can be blocked, for example in a private window. Then nothing is saved.
+// True for the bytes of the 5 layers of a cell, saved with this version of the files.
+function isSavedLand(saved) {
+  if (
+    saved?.version === LAND_VERSION &&
+    Array.isArray(saved.values) &&
+    saved.values.length === LAYERS.length &&
+    saved.values.every((value) => Number.isInteger(value))
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function readSavedLand(key) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVED_LAND_KEY_START + key));
-    if (saved !== null && saved.version === LAND_VERSION && Array.isArray(saved.values)) {
-      return makeLandFacts(saved.values);
-    }
-    return null;
-  } catch {
+  const saved = readSavedJson(SAVED_LAND_KEY_START + key, isSavedLand);
+  if (saved === null) {
     return null;
   }
+  return makeLandFacts(saved.values);
 }
 
 function saveLand(key, values) {

@@ -3,7 +3,7 @@
 // findPlaceName: coordinates to a place name, with the free client-side API of BigDataCloud. Its fair use
 // policy allows calls from the visitor's browser for the visitor's own place, not from a server.
 
-import { isObject, isOnEarth } from "./checks.js";
+import { isObject, isOnEarth, readSavedJson } from "./checks.js";
 
 // How many places each search asks the API for. The answer is then cut to the count that is needed.
 const SEARCH_COUNT = 10;
@@ -97,21 +97,8 @@ export async function findCity(name, countryCode = "") {
 const SAVED_PLACE_NAMES_KEY = "pixel-window place names";
 
 // Returns the saved answers by place, like { "59.91,10.75": { name, countryName, countryCode } }.
-// localStorage can be blocked, for example in a private window. Then nothing is saved.
 function readSavedPlaceNames() {
-  try {
-    const savedText = localStorage.getItem(SAVED_PLACE_NAMES_KEY);
-    if (savedText === null) {
-      return {};
-    }
-    const savedNames = JSON.parse(savedText);
-    if (!isObject(savedNames)) {
-      return {};
-    }
-    return savedNames;
-  } catch {
-    return {};
-  }
+  return readSavedJson(SAVED_PLACE_NAMES_KEY, isObject) ?? {};
 }
 
 function savePlaceName(placeKey, placeName) {
