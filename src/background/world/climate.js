@@ -7,6 +7,7 @@
 // Until the answer comes, or without the network, the season follows the calendar (see season.js).
 
 import { getTestValue } from "../../core/test-values.js";
+import { isTimeToAskAgain } from "../../core/retry-wait.js";
 
 // For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter) or
 // ?climate=wet (a short, mild winter with a little snow), with the month means of Singapore and Istanbul,
@@ -244,12 +245,10 @@ export function getMiddleMonthOf(seasons, season) {
 }
 
 // The answer for each place, by its key (see getPlaceKey): the climate of the place (see makeClimate),
-// "asking" while the request runs, or the time of a failed request. Kept for the whole visit, and in the browser
+// "asking" while the request runs, or { failedAt, failures } after a failed request. Kept for the whole visit, and in the browser
 // (localStorage), so a place is asked only once.
 const climateByPlace = {};
 const SAVED_CLIMATE_KEY_START = "pixel-window climate ";
-// After a failed request, the climate is asked again after this many seconds.
-const RETRY_SECONDS = 60;
 // The 10 years the climate comes from, and the data: ERA5.
 const CLIMATE_YEARS = { start: "2010-01-01", end: "2019-12-31" };
 const CLIMATE_MODEL = "era5";
@@ -352,7 +351,13 @@ function saveClimate(key, climate) {
   }
 }
 
-async function askForClimate(key, latitude, longitude) {
+// Marks the request for the place as failed, so isTimeToAskAgain (core/retry-wait.js) waits longer
+// after each failure. failures is how many failed before this one.
+function rememberFailure(key, failures) {
+  climateByPlace[key] = { failedAt: Date.now(), failures: failures + 1 };
+}
+
+async function askForClimate(key, latitude, longitude, failures) {
   climateByPlace[key] = "asking";
   const params = new URLSearchParams({
     latitude: latitude.toFixed(2),
@@ -365,7 +370,7 @@ async function askForClimate(key, latitude, longitude) {
   try {
     const response = await fetch("https://archive-api.open-meteo.com/v1/archive?" + params.toString());
     if (!response.ok) {
-      climateByPlace[key] = Date.now();
+      rememberFailure(key, failures);
       return;
     }
     const answer = await response.json();
@@ -373,7 +378,7 @@ async function askForClimate(key, latitude, longitude) {
     const monthSnowDays = getMonthSnowDays(answer.daily.time, answer.daily.snowfall_sum);
     const monthRain = getMonthRain(answer.daily.time, answer.daily.precipitation_sum);
     if (!isMonthNumbers(monthTemperatures)) {
-      climateByPlace[key] = Date.now();
+      rememberFailure(key, failures);
       return;
     }
     const climate = makeClimate(monthTemperatures, monthSnowDays, monthRain);
@@ -381,7 +386,7 @@ async function askForClimate(key, latitude, longitude) {
     saveClimate(key, climate);
   } catch {
     // No network, or a broken answer. The season follows the calendar, and the page asks again soon.
-    climateByPlace[key] = Date.now();
+    rememberFailure(key, failures);
   }
 }
 
@@ -401,14 +406,20 @@ function getPlaceClimate(latitude, longitude) {
       climateByPlace[key] = answer;
     }
   }
-  if (typeof answer === "object" && answer !== null) {
-    return answer;
+  if (answer === null || answer === undefined) {
+    askForClimate(key, latitude, longitude, 0);
+    return null;
   }
-  const isFailedLongAgo = typeof answer === "number" && Date.now() - answer > RETRY_SECONDS * 1000;
-  if (answer === null || answer === undefined || isFailedLongAgo) {
-    askForClimate(key, latitude, longitude);
+  if (answer === "asking") {
+    return null;
   }
-  return null;
+  if (answer.failedAt !== undefined) {
+    if (isTimeToAskAgain(answer)) {
+      askForClimate(key, latitude, longitude, answer.failures);
+    }
+    return null;
+  }
+  return answer;
 }
 
 // Returns the season of each month at the place, or null while it is not known.

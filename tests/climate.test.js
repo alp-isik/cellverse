@@ -1,10 +1,11 @@
 // The seasons of each month come from the mean temperature of each month of the place.
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getBeachTreesWith,
   getMiddleMonthOf,
+  getPlaceSeasons,
   isMildWinterWith,
   isRainforestWith,
   isWeatherPossibleWith,
@@ -178,5 +179,38 @@ describe("isWeatherPossibleWith", () => {
       expect(isWeatherPossibleWith(MONTH_TEMPERATURES.singapore, kind)).toBe(true);
       expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, kind)).toBe(true);
     }
+  });
+});
+
+describe("getPlaceSeasons when the climate API fails", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  // Asks for the place, and waits until the failed answer is handled.
+  async function askOnce() {
+    expect(getPlaceSeasons(12.34, 56.78)).toBe(null);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+
+  it("waits 1 minute after the first failure, then 2 minutes after the second", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T12:00:00Z"));
+    const fetchStub = vi.fn().mockResolvedValue({ ok: false, status: 429 });
+    vi.stubGlobal("fetch", fetchStub);
+
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(new Date("2026-12-09T12:01:01Z"));
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(2);
+    // 1 minute after the second failure is too early.
+    vi.setSystemTime(new Date("2026-12-09T12:02:02Z"));
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(2);
+    vi.setSystemTime(new Date("2026-12-09T12:03:02Z"));
+    await askOnce();
+    expect(fetchStub).toHaveBeenCalledTimes(3);
   });
 });

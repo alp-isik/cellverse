@@ -53,6 +53,11 @@ describe("refreshWeather", () => {
     expect(failingFetch).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1000);
     expect(failingFetch).toHaveBeenCalledTimes(2);
+    // The second failure in a row waits twice as long, so a limited API is not asked every minute.
+    await vi.advanceTimersByTimeAsync(119000);
+    expect(failingFetch).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(failingFetch).toHaveBeenCalledTimes(3);
   });
 
   it("leaves out a late answer for a place the page has left", async () => {
@@ -115,7 +120,7 @@ describe("getShownTemperature", () => {
 
   it("leaves out a test temperature that is not a number or not possible on Earth", () => {
     weather.temperature = 5;
-    for (const testText of ["abc", "1e400", "-999", "Infinity"]) {
+    for (const testText of ["abc", "1e400", "-999", "Infinity", "", " "]) {
       setTestValue("temperature", testText);
       expect(getShownTemperature()).toBe(5);
     }

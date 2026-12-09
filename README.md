@@ -114,6 +114,7 @@ src/
     time.js           the time the page shows, and the shown time zone of a searched city
     geocoding.js      finds a city by its name, and the name of a place by its coordinates
     checks.js         checks for values from the browser's storage and from the APIs
+    retry-wait.js     how long to wait before a failed API request is sent again
   ui/
     clock.js          shows the page time as HH:MM:SS
     icon-picture.js   the 32 x 32 pixel picture of the icon: a window on the land of a season

@@ -225,6 +225,10 @@ async function handleSearch(event) {
   // The form would reload the page otherwise.
   event.preventDefault();
   clearTimeout(typingTimer);
+  if (input.value.trim().length < MIN_NAME_LENGTH) {
+    message.textContent = `Type at least ${MIN_NAME_LENGTH} letters.`;
+    return;
+  }
   if (!isListForTypedName()) {
     await updateChoices();
   }
@@ -271,7 +275,8 @@ document.addEventListener("click", (event) => {
 input.addEventListener("input", handleTyping);
 form.addEventListener("submit", handleSearch);
 homeButton.addEventListener("click", showHome);
-input.addEventListener("keydown", (event) => {
+// On the form, so Escape works on a city in the list too, not only in the text box.
+form.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeSearch();
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
