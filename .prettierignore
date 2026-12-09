@@ -1,0 +1,5 @@
+# Made by the Python tools in tools/farms and tools/landmarks. Change the tools, not these files.
+src/background/places/farm-pictures.js
+src/background/places/landmarks.js
+
+package-lock.json

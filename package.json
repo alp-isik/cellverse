@@ -11,11 +11,14 @@
     "screenshots": "node tools/screenshots/take-screenshots.js",
     "compare": "node tools/screenshots/compare-screenshots.js",
     "speed": "node tools/speed/time-frames.js",
-    "gif": "node tools/gif/take-gif-frames.js && python tools/gif/make-gif.py"
+    "gif": "node tools/gif/take-gif-frames.js && python tools/gif/make-gif.py",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "jsdom": "^29.1.1",
     "playwright-core": "^1.65.1",
+    "prettier": "^3.10.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
   }

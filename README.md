@@ -89,7 +89,8 @@ With a test season, the sun follows a day in the middle of that season, so summe
 
 ```
 index.html            the page: the background canvas, the clock and the demo panel
-package.json          the npm scripts: start, dev, build, test, screenshots, compare, speed, gif
+package.json          the npm scripts: start, dev, build, test, screenshots, compare, speed, gif, format,
+                      format:check (Prettier, set in .prettierrc.json)
 vite.config.mjs       the Vite settings, and the test settings
 .vscode/              the VS Code tasks (Start Pixel Window, Chrome at max detail) and the Live Server setting
 .github/workflows/    test.yml runs the tests and the build on every push, deploy-pages.yml puts the
