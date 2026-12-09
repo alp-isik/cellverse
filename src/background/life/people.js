@@ -72,6 +72,8 @@ const KID_STEP_METERS = 0.5;
 // How far the legs and arms swing to each side, as an angle.
 const LEG_SWING = 0.4;
 const ARM_SWING = 0.5;
+// With the hands in the pockets, the arm hangs this share of its length, to the hip.
+const POCKET_ARM_SHARE = 0.7;
 const SHOE_COLOR = "#2a2422";
 // A paper shopping bag.
 const BAG_COLOR = "#c8a26a";
@@ -213,12 +215,17 @@ function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) 
   // The bag is in the near hand, or in the back hand when the near hand holds an umbrella.
   const shape = look.shape;
   const backHandHasBag = walk.hasBag && look.hasUmbrella;
-  const backArm = { sleeve: colors.sleeve, bare: colors.backSkin, hand: colors.backSkin };
-  drawArmForWalk(backArm, colors, shape, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag);
-  const backLeg = { cloth: colors.backLeg, bare: colors.backSkin };
-  const nearLeg = { cloth: colors.legs, bare: colors.skin };
-  drawLeg(backLeg, colors, shape, hipX, hipY, legLength, -legAngle * direction, direction);
-  drawLeg(nearLeg, colors, shape, hipX, hipY, legLength, legAngle * direction, direction);
+  // Each limb: how much the clothes cover, the cloth and bare colors, and the color of the hand or the
+  // foot (a mitten in winter, a shoe or a bare foot).
+  const handColor = shape.hasMittens ? colors.knit : null;
+  const footColor = shape.isBarefoot ? null : colors.shoes;
+  const backArm = { coverShare: shape.sleeveShare, cloth: colors.sleeve, bare: colors.backSkin, end: handColor ?? colors.backSkin };
+  const nearArm = { coverShare: shape.sleeveShare, cloth: colors.sleeve, bare: colors.bareArm, end: handColor ?? colors.skin };
+  const backLeg = { coverShare: shape.legShare, cloth: colors.backLeg, bare: colors.backSkin, end: footColor ?? colors.backSkin };
+  const nearLeg = { coverShare: shape.legShare, cloth: colors.legs, bare: colors.skin, end: footColor ?? colors.skin };
+  drawArmForWalk(backArm, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag ? colors.bag : null);
+  drawLeg(backLeg, hipX, hipY, legLength, -legAngle * direction, direction);
+  drawLeg(nearLeg, hipX, hipY, legLength, legAngle * direction, direction);
   if (colors.skirt !== undefined) {
     drawSkirt(colors.skirt, hipX, hipY, height, bodyWidth, Math.abs(legAngle));
   }
@@ -248,8 +255,7 @@ function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) 
   if (look.hasUmbrella) {
     drawUmbrella(colors, hipX + direction * FINE_PIXEL * 2, bodyTopY - headSize, stepsPerMeter);
   } else {
-    const nearArm = { sleeve: colors.sleeve, bare: colors.bareArm, hand: colors.skin };
-    drawArmForWalk(nearArm, colors, shape, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag);
+    drawArmForWalk(nearArm, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag ? colors.bag : null);
   }
   ctx.restore();
 }
@@ -264,69 +270,55 @@ function drawLimb(fromX, fromY, length, angle, thickness, color) {
   return { x: toFinePixel(toX), y: toFinePixel(toY) };
 }
 
-// An arm or a leg: bare, with the part from the shoulder or the hip covered by the clothes.
-// coverShare is how much is covered (see KINDS in clothes.js). Returns the end, where the hand or the
-// foot is.
-function drawCoveredLimb(fromX, fromY, length, angle, thickness, coverShare, clothColor, bareColor) {
-  let end = null;
-  if (coverShare < 1) {
-    end = drawLimb(fromX, fromY, length, angle, thickness, bareColor);
-  }
-  if (coverShare > 0) {
-    const clothEnd = drawLimb(fromX, fromY, length * coverShare, angle, thickness, clothColor);
-    end = end ?? clothEnd;
+// An arm or a leg (see drawPerson): bare, with the part from the shoulder or the hip covered by the
+// clothes. Returns the end, where the hand or the foot is.
+function drawCoveredLimb(limb, fromX, fromY, length, angle, thickness) {
+  const end = drawLimb(fromX, fromY, length, angle, thickness, limb.bare);
+  if (limb.coverShare > 0) {
+    drawLimb(fromX, fromY, length * Math.min(1, limb.coverShare), angle, thickness, limb.cloth);
   }
   return end;
 }
 
-// An arm, with a hand at its end: a mitten in the knit color in winter. armColors gives the sleeve,
-// the bare arm and the hand, so the far arm can be darker. Returns where the hand is.
-function drawArm(armColors, colors, shape, shoulderX, shoulderY, length, angle) {
-  const hand = drawCoveredLimb(shoulderX, shoulderY, length - FINE_PIXEL, angle, FINE_PIXEL, shape.sleeveShare, armColors.sleeve, armColors.bare);
-  ctx.fillStyle = armColors.hand;
-  if (shape.hasMittens) {
-    ctx.fillStyle = colors.knit;
-  }
+// An arm, with a hand at its end. Returns where the hand is.
+function drawArm(arm, shoulderX, shoulderY, length, angle) {
+  const hand = drawCoveredLimb(arm, shoulderX, shoulderY, length - FINE_PIXEL, angle, FINE_PIXEL);
+  ctx.fillStyle = arm.end;
   ctx.fillRect(hand.x, hand.y + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
   return hand;
 }
 
 // An arm for the way a person walks. With the hands in the pockets, the arm hangs still and ends
-// at the hip, with no hand to see. hasBag puts a bag in this hand.
-function drawArmForWalk(armColors, colors, shape, walk, shoulderX, shoulderY, length, angle, hasBag) {
+// at the hip, with no hand to see. bagColor puts a bag in this hand, or is null for none.
+function drawArmForWalk(arm, walk, shoulderX, shoulderY, length, angle, bagColor) {
   if (walk.handsInPockets) {
     // The sleeve covers the same length of the arm as when it swings.
-    const pocketArmShare = 0.7;
-    const coverShare = Math.min(1, shape.sleeveShare / pocketArmShare);
-    drawCoveredLimb(shoulderX, shoulderY, length * pocketArmShare, 0, FINE_PIXEL, coverShare, armColors.sleeve, armColors.bare);
+    const pocketArm = { ...arm, coverShare: arm.coverShare / POCKET_ARM_SHARE };
+    drawCoveredLimb(pocketArm, shoulderX, shoulderY, length * POCKET_ARM_SHARE, 0, FINE_PIXEL);
     return;
   }
-  const hand = drawArm(armColors, colors, shape, shoulderX, shoulderY, length, angle);
-  if (hasBag) {
-    drawBag(colors, hand);
+  const hand = drawArm(arm, shoulderX, shoulderY, length, angle);
+  if (bagColor !== null) {
+    drawBag(bagColor, hand);
   }
 }
 
 // A shopping bag that hangs from the hand: about 0.35 m wide and 0.3 m tall, in a darker shade of
 // the clothes.
-function drawBag(colors, hand) {
+function drawBag(color, hand) {
   const stepsPerMeter = getStepsPerMeter(WALK_Y);
   const width = toFinePixel(0.35 * stepsPerMeter);
   const height = toFinePixel(0.3 * stepsPerMeter);
-  ctx.fillStyle = colors.bag;
+  ctx.fillStyle = color;
   ctx.fillRect(hand.x - toFinePixel(width / 2), hand.y + 2 * FINE_PIXEL, width, height);
 }
 
-// A leg: 1 step thick, with a shoe that points the way the person walks, or a bare foot on the beach.
-// legColors gives the cloth and the bare leg, so the far leg can be darker.
-function drawLeg(legColors, colors, shape, hipX, hipY, length, angle, direction) {
+// A leg: 1 step thick, with a shoe that points the way the person walks, or a bare foot.
+function drawLeg(leg, hipX, hipY, length, angle, direction) {
   // The leg is 1 step thick, and drawLine draws each point to the right and down from it.
   const legX = hipX - FINE_PIXEL;
-  const foot = drawCoveredLimb(legX, hipY, length - 1, angle, 1, shape.legShare, legColors.cloth, legColors.bare);
-  ctx.fillStyle = colors.shoes;
-  if (shape.isBarefoot) {
-    ctx.fillStyle = legColors.bare;
-  }
+  const foot = drawCoveredLimb(leg, legX, hipY, length - 1, angle, 1);
+  ctx.fillStyle = leg.end;
   ctx.fillRect(foot.x + Math.min(0, direction) * FINE_PIXEL, WALK_Y - FINE_PIXEL, 1 + FINE_PIXEL, FINE_PIXEL);
 }
 

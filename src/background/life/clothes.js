@@ -21,17 +21,19 @@ const WARDROBES = [
   { shirt: "#a8546a", springJacket: "#c8a8b8", autumnJacket: "#6a3a4a", coat: "#2f4a6a", knit: "#c8c0b0", swimwear: "#2f4a6a", raincoat: "#8a8aa8", shorts: "#3a3036", beach: "summer", summerLegs: "dress", sunHat: true },
 ];
 
-// The shape of each kind of clothes. sleeveShare and legShare are how much of the arm and the leg is
-// covered, from the shoulder and the hip: 1 is long, 0.3 a short sleeve or shorts, 0 bare. topKey is
-// the color of the top in WARDROBES. belowHips is how far the top reaches below the hips, as a share
-// of the height. hat is "knit", "sun" or null.
+// The shape of each kind of clothes: what it changes from DEFAULT_SHAPE. sleeveShare and legShare are
+// how much of the arm and the leg is covered, from the shoulder and the hip: 1 is long, 0.3 a short
+// sleeve or shorts, 0 bare. topKey is the color of the top in WARDROBES. belowHips is how far the top
+// reaches below the hips, as a share of the height. hat is "knit", "sun" or null.
+const DEFAULT_SHAPE = { sleeveShare: 1, legShare: 1, belowHips: 0, hasScarf: false, hat: null, hasMittens: false, isBareTop: false, isBarefoot: false };
 const KINDS = {
-  winter: { topKey: "coat", sleeveShare: 1, legShare: 1, belowHips: 0.12, hasScarf: true, hat: "knit", hasMittens: true },
-  mildWinter: { topKey: "coat", sleeveShare: 1, legShare: 1, belowHips: 0.12, hasScarf: true, hat: null, hasMittens: false },
-  rain: { topKey: "raincoat", sleeveShare: 1, legShare: 1, belowHips: 0.1, hasScarf: false, hat: null, hasMittens: false },
-  autumn: { topKey: "autumnJacket", sleeveShare: 1, legShare: 1, belowHips: 0.08, hasScarf: true, hat: null, hasMittens: false },
-  spring: { topKey: "springJacket", sleeveShare: 1, legShare: 1, belowHips: 0.04, hasScarf: false, hat: null, hasMittens: false },
-  summer: { topKey: "shirt", sleeveShare: 0.3, legShare: 1, belowHips: 0, hasScarf: false, hat: null, hasMittens: false },
+  winter: { topKey: "coat", belowHips: 0.12, hasScarf: true, hat: "knit", hasMittens: true },
+  mildWinter: { topKey: "coat", belowHips: 0.12, hasScarf: true },
+  rain: { topKey: "raincoat", belowHips: 0.1 },
+  autumn: { topKey: "autumnJacket", belowHips: 0.08, hasScarf: true },
+  spring: { topKey: "springJacket", belowHips: 0.04 },
+  summer: { topKey: "shirt", sleeveShare: 0.3 },
+  beach: { topKey: "swimwear", sleeveShare: 0, legShare: 0, isBarefoot: true },
 };
 // How much of the leg shorts and swim trunks cover.
 const SHORTS_SHARE = 0.3;
@@ -62,49 +64,37 @@ export function getClothesKind(season, sceneName) {
 
 // What a person wears for a kind of clothes (see getClothesKind). Returns the colors (top, legs and,
 // for some, a skirt, the knit and the hat) and the shape (see KINDS). The shape stays out of the
-// colors, because tintColors only mixes colors.
+// colors, because tintColors only mixes colors. On the beach: swim trunks with a bare top, or a
+// swimsuit with bare legs. Those who keep their summer clothes there wear them.
 export function getOutfit(personIndex, person, kind) {
   const wardrobe = WARDROBES[personIndex];
   let clothesKind = kind;
   if (kind === "beach" && wardrobe.beach === "summer") {
     clothesKind = "summer";
   }
-  if (clothesKind === "beach") {
-    return getBeachOutfit(wardrobe);
-  }
 
-  const shape = { ...KINDS[clothesKind], isBareTop: false, isBarefoot: false };
+  const shape = { ...DEFAULT_SHAPE, ...KINDS[clothesKind] };
   const colors = { top: wardrobe[shape.topKey], legs: person.trousers, knit: wardrobe.knit };
-  if (person.skirt !== null) {
+  if (person.skirt !== null && clothesKind !== "beach") {
     colors.skirt = person.skirt;
   }
-  if (clothesKind === "summer") {
-    if (wardrobe.summerLegs === "shorts") {
-      colors.legs = wardrobe.shorts;
-      shape.legShare = SHORTS_SHARE;
-    } else if (wardrobe.summerLegs === "dress") {
-      colors.skirt = wardrobe.shirt;
-      shape.legShare = 0;
-    }
-    if (wardrobe.sunHat) {
-      shape.hat = "sun";
-      colors.hatBand = wardrobe.knit;
-      colors.straw = STRAW_COLOR;
+  if (clothesKind === "beach") {
+    colors.legs = wardrobe.swimwear;
+    if (wardrobe.beach === "trunks") {
+      shape.isBareTop = true;
+      shape.legShare = TRUNKS_SHARE;
     }
   }
-  return { colors, shape };
-}
-
-// On the beach: bare feet, swim trunks with a bare top, or a swimsuit with bare legs, and a sun hat
-// for those who wear one.
-function getBeachOutfit(wardrobe) {
-  const shape = { sleeveShare: 0, legShare: 0, belowHips: 0, hasScarf: false, hat: null, hasMittens: false, isBareTop: false, isBarefoot: true };
-  const colors = { top: wardrobe.swimwear, legs: wardrobe.swimwear, knit: wardrobe.knit };
-  if (wardrobe.beach === "trunks") {
-    shape.isBareTop = true;
-    shape.legShare = TRUNKS_SHARE;
+  if (clothesKind === "summer" && wardrobe.summerLegs === "shorts") {
+    colors.legs = wardrobe.shorts;
+    shape.legShare = SHORTS_SHARE;
   }
-  if (wardrobe.sunHat) {
+  if (clothesKind === "summer" && wardrobe.summerLegs === "dress") {
+    colors.skirt = wardrobe.shirt;
+    shape.legShare = 0;
+  }
+  const isSunny = clothesKind === "summer" || clothesKind === "beach";
+  if (isSunny && wardrobe.sunHat) {
     shape.hat = "sun";
     colors.hatBand = wardrobe.knit;
     colors.straw = STRAW_COLOR;
