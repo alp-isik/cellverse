@@ -37,7 +37,8 @@ Keep these true in every change, and check them in the screenshots.
 ## Code map
 
 - `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), place lookups (`geocoding.js`).
-- `src/ui/`: the clock, demo panel, edit mode, city search, place name, pixel font, icons.
+- `src/ui/`: the clock, the panel (World tab in `demo.js`, Look tab in `look-tab.js`), the look (`look.js`, `look-settings.js`), edit mode, city search, place name, pixel font, icons.
+- `src/cells/`: the display modes (Pixel, Mosaic and the character modes). It imports nothing from the app.
 - `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` has its own folder, `bay.js`, `harbour.js` and `rainforest.js` are more summer scenes, `mild-winter.js` is the winter park for a mild place, `summer-lake.js` is summer away from the sea; the water of the place, sea, lake, river or fields, is in `drawing/water-kinds.js`), `life/` (people and animals), `world/` (season table, climate, land facts, joins, camera, boat, ferry), `places/` (how each place looks: `pickPlaceStyle`, the skyline, the building styles and pictures, and the landmarks), `weather/`.
 - `tests/`: Vitest unit tests. `tools/`: screenshots, speed, GIF, icons, land facts (`public/land/` is made by `tools/land/build-land.py`), landmarks (`places/landmarks.js` is made by `tools/landmarks/write-landmarks.py`: change the pictures there), farms (`places/farm-pictures.js` is made by `tools/farms/write-farms.py`: change the pictures or the colors there).
 
@@ -63,8 +64,8 @@ Check as much as the change needs, not more:
 - **A look change in one spot:** screenshots of only the cases it touches (the filter below), and one crop.
 - **A big look change, or one that could slow the drawing:** all screenshots and `npm run speed`.
 
-- `npm start` opens the clock. The panel under the clock is for every visitor (Edit only with `?edit`). Keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T tour, E edit mode, H hides the panel.
-- Test values in the address: `?season=`, `?hour=`, `?panel=off` (no panel), `?tour=`, `?edit`, `?weather=`, `?temperature=`, `?climate=` (`mild`: no winter, `tropical`: summer all year, `wet`: a short mild winter, like Istanbul), `?land=` (`flat`, `hills`, `steep` or `river`: the mountains and the water of the place), `?scene=` (a scene of the shown season, like `bay`), `?city=`, `?icons`, `?favicon` (big test pages, `ui/test-sheets.js`). In the screenshot tool also `?seconds=` (animation clock), `?date=` (the default is 2026-11-21), `?skyline` (a big city) and `?place=` (any place, also a small one).
+- `npm start` opens the clock. The panel under the clock is for every visitor (Edit only with `?edit`). Keys: Left and Right move 1 hour, Space pauses, 0 is Now, 1 to 4 pick a season, T tour, E edit mode, H hides the panel, M the next display mode (Shift+M back), [ and ] the cell size.
+- Test values in the address: `?season=`, `?hour=`, `?panel=off` (no panel), `?tour=`, `?edit`, `?weather=`, `?temperature=`, `?climate=` (`mild`: no winter, `tropical`: summer all year, `wet`: a short mild winter, like Istanbul), `?land=` (`flat`, `hills`, `steep` or `river`: the mountains and the water of the place), `?scene=` (a scene of the shown season, like `bay`), `?city=`, `?icons`, `?favicon` (big test pages, `ui/test-sheets.js`), `?mode=`, `?cell=` and `?color=` (the display mode, like `?mode=classic&cell=4&color=tinted`). In the screenshot tool also `?seconds=` (animation clock), `?date=` (the default is 2026-11-21), `?skyline` (a big city) and `?place=` (any place, also a small one).
 - Screenshots (Playwright, `npm install` once). Same code gives the same bytes. See `tools/screenshots/README.md`:
   ```
   node tools/screenshots/take-screenshots.js before
@@ -75,5 +76,5 @@ Check as much as the change needs, not more:
   Output in `tools/screenshots/out/` (not in git). Only the newest runs are kept. To try a change again, run `after` again, so `before` stays. The tool has no network, so the weather is clear unless `?weather=` picks one.
 - `npm test` runs the unit tests (jsdom cannot draw: `tests/setup.js` gives a stand-in canvas). Add a test for logic that does not draw.
 - `node --check` on each changed `.js` file, and `npm run build` for broken imports.
-- `npm run speed` (and `-- --slow`) prints ms per frame per season. Run it before and after a change that could slow the drawing.
+- `npm run speed` (and `-- --slow`) prints ms per frame per season. `-- --modes` prints each display mode at cell 1, 2 and 4 on the 4K screen and a laptop. Run it before and after a change that could slow the drawing.
 - `npm run gif` makes the README GIF again (Python with Pillow). `node tools/icons/make-icons.js` makes the app icons again.

@@ -1,6 +1,7 @@
 // Times how long the clock takes to draw one frame, for each season by day, winter by night, and 2 joins.
 //   node tools/speed/time-frames.js
-//   node tools/speed/time-frames.js --slow   (like a slow device: the processor runs 4 times slower)
+//   node tools/speed/time-frames.js --slow    (like a slow device: the processor runs 4 times slower)
+//   node tools/speed/time-frames.js --modes   (each display mode at cell 1, 2 and 4, on 2 screens)
 // It prints the average and the slowest time in milliseconds. At 12 frames per second,
 // a frame has about 83 ms, but a fast frame saves battery and leaves room for the weather.
 // It needs Chrome and the packages (run npm install once). It starts the Vite dev server, and
@@ -12,6 +13,15 @@ const { startTestServer, startChrome } = require("../test-browser.js");
 // With --slow, Chrome runs the page as on a processor this many times slower.
 const SLOW_DEVICE_FACTOR = 4;
 const isSlowDevice = process.argv.includes("--slow");
+const isModeTable = process.argv.includes("--modes");
+
+// The screens of the mode table: Alp's 4K screen at 120 % (3200 x 1800 page pixels) and a laptop.
+const SCREENS = [
+  { name: "4K", viewport: { width: 3200, height: 1800 }, deviceScaleFactor: 1.2 },
+  { name: "laptop", viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
+];
+const TABLE_MODES = ["pixel", "mosaic", "classic", "blocks", "dense", "dots", "braille"];
+const TABLE_CELL_SIZES = [1, 2, 4];
 
 const CASES = [
   { name: "spring day", values: { season: "spring", hour: 12 } },
@@ -34,8 +44,8 @@ const CASES = [
 ];
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.
-async function readSpeedTitle(browser, pageUrl) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+async function readSpeedTitle(browser, pageUrl, screen = { viewport: { width: 1280, height: 720 } }) {
+  const page = await browser.newPage(screen);
   if (isSlowDevice) {
     // The Chrome DevTools Protocol can slow down the processor for a page.
     const devTools = await page.context().newCDPSession(page);
@@ -48,9 +58,35 @@ async function readSpeedTitle(browser, pageUrl) {
   return title;
 }
 
+// Prints the ms per frame of each display mode: the whole frame, and the display mode alone.
+async function printModeTable(browser, serverUrl) {
+  console.log("screen  mode     cell  frame ms  mode ms");
+  for (const screen of SCREENS) {
+    for (const mode of TABLE_MODES) {
+      for (const cell of TABLE_CELL_SIZES) {
+        const values = { panel: "off", season: "winter", hour: 15, mode: mode, cell: cell };
+        const title = await readSpeedTitle(browser, serverUrl + "?" + new URLSearchParams(values), screen);
+        const parts = title.split(" ");
+        const start = screen.name.padEnd(8) + mode.padEnd(9) + String(cell).padStart(4);
+        if (parts[0] !== "SPEED") {
+          console.log(start + "  failed: " + title);
+          continue;
+        }
+        console.log(start + parts[1].padStart(10) + parts[3].padStart(9));
+      }
+    }
+  }
+}
+
 async function main() {
   const server = await startTestServer(path.join(__dirname, "time-in-page.js"));
   const browser = await startChrome();
+  if (isModeTable) {
+    await printModeTable(browser, server.url);
+    await browser.close();
+    await server.close();
+    return;
+  }
 
   if (isSlowDevice) {
     console.log("As on a slow device: the processor runs " + SLOW_DEVICE_FACTOR + " times slower.");

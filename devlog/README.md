@@ -44,6 +44,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes) |
 | 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments) |
 | 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse) |
+| 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel) |
 
 ## 1. First clock
 
@@ -703,6 +704,18 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 
 - Changed: the app is now Cellverse: the page title, the app name, the package name, the VS Code task and the docs. Every pixel and every character is one cell of the same grid. The new link: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/).
 - Added: a `// prettier-ignore` line above each sprite and pixel array, so Prettier keeps their rows when VS Code formats on save.
+
+## 41. Display modes and a new panel
+
+2026-12-09
+
+- Added: display modes. The finished frame is drawn again in cells of 1 to 8 pixels: Pixel (a coarser pixel mosaic above cell 1), Mosaic (stone tiles with grout, like a church mosaic), and the character modes Classic, Blocks, Dense, Dots and Braille, in color, tinted, green or mono. The clock, the place and the weather stay in the pixel font. The edit mode shows Pixel. The code is in `src/cells/`, with no app code in it.
+- Added: settings saved in the browser like Hide, and in the address (`?mode=classic&cell=4&color=tinted`). Keys: M and Shift+M step through the modes, [ and ] change the cell size.
+- Changed: the panel has 2 tabs, World (the rows of the old demo panel) and Look (a tile with a sample for each mode, the cell sizes with the grid and the ms per frame, the colors). The buttons have no frame, sit in a faint well, and have pixel-step corners. The show button says "Panel H".
+- Learned: one bitmap per character, written into one `ImageData`, costs about the same at every cell size: 2 to 3 ms at cell 4 and about 5 ms at cell 1 in the tools. With the graphics card, reading the frame back waits for the card, so cell 1 takes a few ms more. `npm run speed -- --modes` prints the table.
+- Tried: the braille set of the plan (left column first) made stripes. The dots now come in a spread order.
+
+![Mosaic with the Look tab, Mosaic, Classic and Dense tinted](images/40-display-modes.png)
 
 ## Next
 
