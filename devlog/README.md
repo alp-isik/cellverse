@@ -702,6 +702,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 2026-12-09
 
 - Changed: the app is now Cellverse: the page title, the app name, the package name, the VS Code task and the docs. Every pixel and every character is one cell of the same grid. The new link: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/).
+- Added: a `// prettier-ignore` line above each sprite and pixel array, so Prettier keeps their rows when VS Code formats on save.
 
 ## Next
 

@@ -52,6 +52,7 @@ Rules that break things when you forget them:
 - **Random:** random strokes are made once from a fixed seed. Give a new `makeRandomPoints` list or `pseudoRandom` call a seed no other one in that file uses. Make a new random tree inside `withSeededRandom`.
 - **Sizes:** use `metersToSteps(meters, groundY)` for every new part, and add it to the size table in the plan.
 - **Text:** all text uses the pixel font (`ui/pixel-font.js`).
+- **Sprites:** a new sprite or pixel array gets a `// prettier-ignore` line above it. Else Prettier (VS Code formats on save) puts a short one on one line, and the picture is lost.
 
 ## How to test
 

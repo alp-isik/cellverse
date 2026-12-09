@@ -23,6 +23,7 @@ const ICON_WIDTH = 11;
 const ICON_HEIGHT = 7;
 
 // A cloud with falling things under it: rain, snow or lightning.
+// prettier-ignore
 const SMALL_CLOUD = [
   "..www....",
   ".wwwwww..",
@@ -30,6 +31,7 @@ const SMALL_CLOUD = [
   ".ggggggg.",
 ];
 
+// prettier-ignore
 const WEATHER_ICONS = {
   sun: [
     "...y...",
