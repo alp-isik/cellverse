@@ -762,10 +762,10 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: for a searched city, a jump to an hour (Dawn, Day, Dusk, Night, `?hour=`) near that city's clock change could land an hour off (Sydney on 5 April: 01:00 became 02:00). The hour is now counted in UTC with the city's own offset. A unit test checks it, and failed on the old code.
 - Fixed: the clock jumped up about 14 px when the weather came in, and 1 px when the weather text changed (a "g" or "y" is taller). The weather line now keeps its room from the start, as tall as its tallest text. A UI test checks it, and failed on the old code.
 - Changed: one reader for the values saved in the browser (`readSavedJson` in `core/checks.js`), each with its own check. A saved water or land value with a distance that is not a number is now asked again, not used.
+- Added: clothes for each season (`life/clothes.js`). On the summer beach: swim trunks or a swimsuit, bare feet and sun hats. In the other summer scenes: T-shirts, shorts and dresses. Light jackets in spring, jackets and scarves in autumn, raincoats in the rain, and coats, knit hats, scarves and mittens in winter and in snow. Each person has their own colors. Unit tests check which clothes a scene and the weather give.
 
 ## Next
 
-- Clothes for each season: beachwear, autumn jackets, winter coats.
 - Real roads and bridges from OpenStreetMap, so the land in front and the land behind connect, and a tractor on the road.
 - Tell a fjord from an open coast, so an open coast shows the open sea.
 - Far mountains from a wider view, so Denver sees the Rockies.

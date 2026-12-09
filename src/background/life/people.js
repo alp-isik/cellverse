@@ -1,8 +1,8 @@
 // People who walk across the front of each season: 5 adults and 3 kids, in small groups, and a dog.
 // They are our own little characters, seen from the side, drawn in code at their real size (see
 // sizes.js). Their legs and arms swing as they walk.
-// In winter they wear coats and hats. In the rain they carry umbrellas. At night fewer people walk,
-// late at night no one, and in a storm everyone stays home.
+// They dress for the season and the weather (see clothes.js). In the rain they carry umbrellas. At
+// night fewer people walk, late at night no one, and in a storm everyone stays home.
 
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
@@ -13,24 +13,27 @@ import { getStepsPerMeter } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { JOIN_WIDTH, WORLD_SPACING } from "../world/layout.js";
+import { getClothesKind, getOutfit } from "./clothes.js";
 
 // How tall a person is, in meters.
 const ADULT_METERS = 1.75;
 const KID_METERS = 1.2;
 
-// Each person: kid or adult, hair and skin, a shirt for spring, summer and autumn, a coat for winter,
-// trousers (or tights under a skirt), an umbrella for the rain, its group, and how far it walks behind
-// the first one of its group, in meters. hairStyle is "short", "long" (down to the shoulders),
-// "ponytail" or "bun" (see drawHairStyle). skirt is the color of a skirt, or null for none.
+// Each person: kid or adult, hair and skin, trousers (or tights under a skirt), an umbrella for the
+// rain, its group, and how far it walks behind the first one of its group, in meters. hairStyle is
+// "short", "long" (down to the shoulders), "ponytail" or "bun" (see drawHairStyle). skirt is the color
+// of a skirt, or null for none. The clothes for each season are in WARDROBES (clothes.js), in the same
+// order.
+// prettier-ignore
 const PEOPLE = [
-  { isKid: false, hair: "#1e1612", hairStyle: "short", skin: "#8d5a3b", shirt: "#f2efe6", coat: "#3a4a3a", trousers: "#3a3a42", skirt: null, umbrella: "#2f5a8a", group: 0, gap: 0 },
-  { isKid: false, hair: "#5a3a26", hairStyle: "long", skin: "#c98f63", shirt: "#4f9a5a", coat: "#5a3a6a", trousers: "#2a2a30", skirt: null, umbrella: "#c8423a", group: 0, gap: 0.9 },
-  { isKid: false, hair: "#3a2a20", hairStyle: "short", skin: "#f1c7a0", shirt: "#3f7fc4", coat: "#8a2f2a", trousers: "#2f3a4a", skirt: null, umbrella: "#e8c23a", group: 1, gap: 0 },
-  { isKid: true, hair: "#c8923a", hairStyle: "short", skin: "#f1c7a0", shirt: "#e8c23a", coat: "#2f6a8a", trousers: "#3a4a6a", skirt: null, umbrella: "#e06a8a", group: 1, gap: 1 },
-  { isKid: true, hair: "#3a2a20", hairStyle: "ponytail", skin: "#f1c7a0", shirt: "#e06a8a", coat: "#d8d4c8", trousers: "#4a3a5a", skirt: "#3f5aa8", umbrella: "#4f9a5a", group: 1, gap: 2 },
-  { isKid: true, hair: "#1e1612", hairStyle: "short", skin: "#c98f63", shirt: "#e8843a", coat: "#c8423a", trousers: "#2f3a4a", skirt: null, umbrella: "#3f7fc4", group: 2, gap: 0 },
-  { isKid: false, hair: "#8a8a8a", hairStyle: "short", skin: "#f1c7a0", shirt: "#8a6a4e", coat: "#4a3a2a", trousers: "#3a3a42", skirt: null, umbrella: "#2a2a30", group: 3, gap: 0 },
-  { isKid: false, hair: "#c4c4c4", hairStyle: "bun", skin: "#e2b08a", shirt: "#a8546a", coat: "#2f4a6a", trousers: "#3a3036", skirt: "#4a4a5e", umbrella: "#6a3a5a", group: 3, gap: 0.8 },
+  { isKid: false, hair: "#1e1612", hairStyle: "short", skin: "#8d5a3b", trousers: "#3a3a42", skirt: null, umbrella: "#2f5a8a", group: 0, gap: 0 },
+  { isKid: false, hair: "#5a3a26", hairStyle: "long", skin: "#c98f63", trousers: "#2a2a30", skirt: null, umbrella: "#c8423a", group: 0, gap: 0.9 },
+  { isKid: false, hair: "#3a2a20", hairStyle: "short", skin: "#f1c7a0", trousers: "#2f3a4a", skirt: null, umbrella: "#e8c23a", group: 1, gap: 0 },
+  { isKid: true, hair: "#c8923a", hairStyle: "short", skin: "#f1c7a0", trousers: "#3a4a6a", skirt: null, umbrella: "#e06a8a", group: 1, gap: 1 },
+  { isKid: true, hair: "#3a2a20", hairStyle: "ponytail", skin: "#f1c7a0", trousers: "#4a3a5a", skirt: "#3f5aa8", umbrella: "#4f9a5a", group: 1, gap: 2 },
+  { isKid: true, hair: "#1e1612", hairStyle: "short", skin: "#c98f63", trousers: "#2f3a4a", skirt: null, umbrella: "#3f7fc4", group: 2, gap: 0 },
+  { isKid: false, hair: "#8a8a8a", hairStyle: "short", skin: "#f1c7a0", trousers: "#3a3a42", skirt: null, umbrella: "#2a2a30", group: 3, gap: 0 },
+  { isKid: false, hair: "#c4c4c4", hairStyle: "bun", skin: "#e2b08a", trousers: "#3a3036", skirt: "#4a4a5e", umbrella: "#6a3a5a", group: 3, gap: 0.8 },
 ];
 // The way each person walks, in the order of PEOPLE, so they do not look copied: stride is the step
 // length next to a normal step (a longer step is a slower pace at the same speed), armSwing how far
@@ -119,15 +122,17 @@ export function getWalkerX(groupIndex, gap, time) {
   return groupX - JOIN_WIDTH / 2 - gap * stepsPerMeter * group.direction;
 }
 
-// Draws the people of a season. Each season draws its own walkers, in its own clothes. shiftX moves
-// them, so a join can draw the people of the season next to it in its own x.
-export function drawPeople(season, time, sky, shiftX = 0) {
+// Draws the people of a scene, of its season. Each scene draws its own walkers, in the clothes of its
+// scene and season (see clothes.js). shiftX moves them, so a join can draw the people of the scene
+// next to it in its own x.
+export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   if (isTooStormyToBeOut()) {
     return;
   }
   const groupCount = getGroupCountOut(getCurrentHour(getPageTime()));
   const hasUmbrellas = getWeatherLook().rain > 0;
   const isCold = isBreathVisible(season);
+  const clothesKind = getClothesKind(season, sceneName);
 
   if (DOG.group < groupCount) {
     const group = GROUPS[DOG.group];
@@ -144,32 +149,29 @@ export function drawPeople(season, time, sky, shiftX = 0) {
     const group = GROUPS[person.group];
     const walkedMeters = time * group.speed;
     const x = getWalkerX(person.group, person.gap, time) + shiftX;
-    let clothes = person.shirt;
-    if (season === "winter") {
-      clothes = person.coat;
-    }
+    const outfit = getOutfit(i, person, clothesKind);
+    // A bare arm is a shade darker than the skin, so it shows on a bare chest. The far arm and leg are
+    // darker still.
     const dayColors = {
+      ...outfit.colors,
       hair: person.hair,
       skin: person.skin,
-      clothes,
-      sleeve: mixColors(clothes, "#000000", 0.2),
-      trousers: person.trousers,
-      backLeg: mixColors(person.trousers, "#000000", 0.3),
+      bareArm: mixColors(person.skin, "#000000", 0.12),
+      backSkin: mixColors(person.skin, "#000000", 0.3),
+      sleeve: mixColors(outfit.colors.top, "#000000", 0.2),
+      backLeg: mixColors(outfit.colors.legs, "#000000", 0.3),
       shoes: SHOE_COLOR,
       umbrella: person.umbrella,
       umbrellaShade: mixColors(person.umbrella, "#000000", 0.3),
       bag: BAG_COLOR,
     };
-    if (person.skirt !== null) {
-      dayColors.skirt = person.skirt;
-    }
     const colors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
     // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
     let breathShare = null;
     if (isCold) {
       breathShare = ((time + i * 0.9) % BREATH_SECONDS) / BREATH_SECONDS;
     }
-    const look = { isWinter: season === "winter", hasUmbrella: hasUmbrellas, breathShare };
+    const look = { shape: outfit.shape, hasUmbrella: hasUmbrellas, breathShare };
     drawPerson(person, WALKS[i], colors, look, x, walkedMeters, group.direction);
   });
 }
@@ -209,24 +211,36 @@ function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) 
   }
 
   // The bag is in the near hand, or in the back hand when the near hand holds an umbrella.
+  const shape = look.shape;
   const backHandHasBag = walk.hasBag && look.hasUmbrella;
-  drawArmForWalk(colors, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag);
-  drawLeg(hipX, hipY, legLength, -legAngle * direction, direction, colors.backLeg, colors.shoes);
-  drawLeg(hipX, hipY, legLength, legAngle * direction, direction, colors.trousers, colors.shoes);
+  const backArm = { sleeve: colors.sleeve, bare: colors.backSkin, hand: colors.backSkin };
+  drawArmForWalk(backArm, colors, shape, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag);
+  const backLeg = { cloth: colors.backLeg, bare: colors.backSkin };
+  const nearLeg = { cloth: colors.legs, bare: colors.skin };
+  drawLeg(backLeg, colors, shape, hipX, hipY, legLength, -legAngle * direction, direction);
+  drawLeg(nearLeg, colors, shape, hipX, hipY, legLength, legAngle * direction, direction);
   if (colors.skirt !== undefined) {
     drawSkirt(colors.skirt, hipX, hipY, height, bodyWidth, Math.abs(legAngle));
   }
 
-  // The body. A winter coat goes down over the hips.
-  let bodyBottomY = hipY;
-  if (look.isWinter) {
-    bodyBottomY = hipY + toFinePixel(height * 0.08);
-  }
+  // The body. A jacket or a coat goes down over the hips. Swim trunks leave the top bare, with the
+  // waistband at the hips.
+  const bodyBottomY = hipY + toFinePixel(height * shape.belowHips);
   const bodyLeftX = hipX - toFinePixel(bodyWidth / 2);
-  ctx.fillStyle = colors.clothes;
+  ctx.fillStyle = colors.top;
+  if (shape.isBareTop) {
+    ctx.fillStyle = colors.skin;
+  }
   ctx.fillRect(bodyLeftX, bodyTopY, bodyWidth, bodyBottomY - bodyTopY);
+  if (shape.isBareTop) {
+    ctx.fillStyle = colors.legs;
+    ctx.fillRect(bodyLeftX, hipY - FINE_PIXEL, bodyWidth, FINE_PIXEL);
+  }
+  if (shape.hasScarf) {
+    drawScarf(colors.knit, bodyLeftX, bodyTopY, bodyWidth, direction);
+  }
 
-  drawHead(colors, look, person.hairStyle, hipX, bodyTopY, headSize, direction);
+  drawHead(colors, shape.hat, person.hairStyle, hipX, bodyTopY, headSize, direction);
   if (look.breathShare !== null && look.breathShare < BREATH_SHOW_SHARE) {
     drawBreath(hipX + direction * (headSize / 2), bodyTopY - headSize / 2, look.breathShare / BREATH_SHOW_SHARE, direction);
   }
@@ -234,7 +248,8 @@ function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) 
   if (look.hasUmbrella) {
     drawUmbrella(colors, hipX + direction * FINE_PIXEL * 2, bodyTopY - headSize, stepsPerMeter);
   } else {
-    drawArmForWalk(colors, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag);
+    const nearArm = { sleeve: colors.sleeve, bare: colors.bareArm, hand: colors.skin };
+    drawArmForWalk(nearArm, colors, shape, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag);
   }
   ctx.restore();
 }
@@ -249,22 +264,44 @@ function drawLimb(fromX, fromY, length, angle, thickness, color) {
   return { x: toFinePixel(toX), y: toFinePixel(toY) };
 }
 
-// An arm in the sleeve's color, with a hand of skin at its end. Returns where the hand is.
-function drawArm(colors, shoulderX, shoulderY, length, angle) {
-  const hand = drawLimb(shoulderX, shoulderY, length - FINE_PIXEL, angle, FINE_PIXEL, colors.sleeve);
-  ctx.fillStyle = colors.skin;
+// An arm or a leg: bare, with the part from the shoulder or the hip covered by the clothes.
+// coverShare is how much is covered (see KINDS in clothes.js). Returns the end, where the hand or the
+// foot is.
+function drawCoveredLimb(fromX, fromY, length, angle, thickness, coverShare, clothColor, bareColor) {
+  let end = null;
+  if (coverShare < 1) {
+    end = drawLimb(fromX, fromY, length, angle, thickness, bareColor);
+  }
+  if (coverShare > 0) {
+    const clothEnd = drawLimb(fromX, fromY, length * coverShare, angle, thickness, clothColor);
+    end = end ?? clothEnd;
+  }
+  return end;
+}
+
+// An arm, with a hand at its end: a mitten in the knit color in winter. armColors gives the sleeve,
+// the bare arm and the hand, so the far arm can be darker. Returns where the hand is.
+function drawArm(armColors, colors, shape, shoulderX, shoulderY, length, angle) {
+  const hand = drawCoveredLimb(shoulderX, shoulderY, length - FINE_PIXEL, angle, FINE_PIXEL, shape.sleeveShare, armColors.sleeve, armColors.bare);
+  ctx.fillStyle = armColors.hand;
+  if (shape.hasMittens) {
+    ctx.fillStyle = colors.knit;
+  }
   ctx.fillRect(hand.x, hand.y + FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
   return hand;
 }
 
 // An arm for the way a person walks. With the hands in the pockets, the arm hangs still and ends
 // at the hip, with no hand to see. hasBag puts a bag in this hand.
-function drawArmForWalk(colors, walk, shoulderX, shoulderY, length, angle, hasBag) {
+function drawArmForWalk(armColors, colors, shape, walk, shoulderX, shoulderY, length, angle, hasBag) {
   if (walk.handsInPockets) {
-    drawLimb(shoulderX, shoulderY, length * 0.7, 0, FINE_PIXEL, colors.sleeve);
+    // The sleeve covers the same length of the arm as when it swings.
+    const pocketArmShare = 0.7;
+    const coverShare = Math.min(1, shape.sleeveShare / pocketArmShare);
+    drawCoveredLimb(shoulderX, shoulderY, length * pocketArmShare, 0, FINE_PIXEL, coverShare, armColors.sleeve, armColors.bare);
     return;
   }
-  const hand = drawArm(colors, shoulderX, shoulderY, length, angle);
+  const hand = drawArm(armColors, colors, shape, shoulderX, shoulderY, length, angle);
   if (hasBag) {
     drawBag(colors, hand);
   }
@@ -280,14 +317,28 @@ function drawBag(colors, hand) {
   ctx.fillRect(hand.x - toFinePixel(width / 2), hand.y + 2 * FINE_PIXEL, width, height);
 }
 
-// A leg: 1 step thick, with a shoe that points the way the person walks.
-function drawLeg(hipX, hipY, length, angle, direction, color, shoeColor) {
+// A leg: 1 step thick, with a shoe that points the way the person walks, or a bare foot on the beach.
+// legColors gives the cloth and the bare leg, so the far leg can be darker.
+function drawLeg(legColors, colors, shape, hipX, hipY, length, angle, direction) {
   // The leg is 1 step thick, and drawLine draws each point to the right and down from it.
   const legX = hipX - FINE_PIXEL;
-  const foot = drawLimb(legX, hipY, length - 1, angle, 1, color);
-  const footX = foot.x;
-  ctx.fillStyle = shoeColor;
-  ctx.fillRect(footX + Math.min(0, direction) * FINE_PIXEL, WALK_Y - FINE_PIXEL, 1 + FINE_PIXEL, FINE_PIXEL);
+  const foot = drawCoveredLimb(legX, hipY, length - 1, angle, 1, shape.legShare, legColors.cloth, legColors.bare);
+  ctx.fillStyle = colors.shoes;
+  if (shape.isBarefoot) {
+    ctx.fillStyle = legColors.bare;
+  }
+  ctx.fillRect(foot.x + Math.min(0, direction) * FINE_PIXEL, WALK_Y - FINE_PIXEL, 1 + FINE_PIXEL, FINE_PIXEL);
+}
+
+// A scarf: a row around the neck, and its end hanging 3 fine pixels down the front of the chest.
+function drawScarf(color, bodyLeftX, bodyTopY, bodyWidth, direction) {
+  ctx.fillStyle = color;
+  ctx.fillRect(bodyLeftX, bodyTopY, bodyWidth, FINE_PIXEL);
+  let endX = bodyLeftX + FINE_PIXEL;
+  if (direction > 0) {
+    endX = bodyLeftX + bodyWidth - 2 * FINE_PIXEL;
+  }
+  ctx.fillRect(endX, bodyTopY + FINE_PIXEL, FINE_PIXEL, 3 * FINE_PIXEL);
 }
 
 // A skirt from the hips down to about the knees, a bit wider at the hem. It swings a little wider as
@@ -305,8 +356,8 @@ function drawSkirt(color, hipX, hipY, height, bodyWidth, legOpening) {
 }
 
 // The hair beyond a short cut: long hair down the back to the shoulders, a ponytail that hangs
-// behind the head, or a bun on the back of the head. A winter hat covers a bun.
-function drawHairStyle(colors, look, hairStyle, leftX, topY, size, direction) {
+// behind the head, or a bun on the back of the head. A hat covers a bun.
+function drawHairStyle(colors, hat, hairStyle, leftX, topY, size, direction) {
   // The back of the head is on the left when the person walks to the right.
   let backX = leftX;
   let outsideX = leftX - FINE_PIXEL;
@@ -320,14 +371,16 @@ function drawHairStyle(colors, look, hairStyle, leftX, topY, size, direction) {
     ctx.fillRect(backX - direction * FINE_PIXEL, topY + FINE_PIXEL, FINE_PIXEL, size + FINE_PIXEL);
   } else if (hairStyle === "ponytail") {
     ctx.fillRect(outsideX, topY + FINE_PIXEL, FINE_PIXEL, size);
-  } else if (hairStyle === "bun" && !look.isWinter) {
+  } else if (hairStyle === "bun" && hat === null) {
     ctx.fillRect(outsideX, topY - FINE_PIXEL, FINE_PIXEL * 2, FINE_PIXEL * 2);
   }
 }
 
-// The head: a square of skin, with hair on top and at the back. In winter, a hat in the coat's color.
-// hairStyle adds long hair, a ponytail or a bun (see drawHairStyle).
-function drawHead(colors, look, hairStyle, centerX, bottomY, size, direction) {
+// The head: a square of skin, with hair on top and at the back. hat is "knit" for a winter hat that
+// covers the hair and the ears, "sun" for a straw hat (a crown of 2 fine pixels with a band, and a brim
+// 2 fine pixels wider on each side, about 0.45 m), or null. hairStyle adds long hair, a ponytail or a
+// bun (see drawHairStyle).
+function drawHead(colors, hat, hairStyle, centerX, bottomY, size, direction) {
   const leftX = centerX - toFinePixel(size / 2);
   const topY = bottomY - size;
   ctx.fillStyle = colors.skin;
@@ -337,9 +390,9 @@ function drawHead(colors, look, hairStyle, centerX, bottomY, size, direction) {
   if (direction < 0) {
     backX = leftX + size - FINE_PIXEL;
   }
-  if (look.isWinter) {
-    drawHairStyle(colors, look, hairStyle, leftX, topY, size, direction);
-    ctx.fillStyle = colors.sleeve;
+  if (hat === "knit") {
+    drawHairStyle(colors, hat, hairStyle, leftX, topY, size, direction);
+    ctx.fillStyle = colors.knit;
     ctx.fillRect(leftX - FINE_PIXEL, topY - FINE_PIXEL, size + 2 * FINE_PIXEL, 2 * FINE_PIXEL);
     ctx.fillRect(backX, topY, FINE_PIXEL, size - FINE_PIXEL);
     return;
@@ -347,7 +400,14 @@ function drawHead(colors, look, hairStyle, centerX, bottomY, size, direction) {
   ctx.fillStyle = colors.hair;
   ctx.fillRect(leftX, topY - FINE_PIXEL, size, 2 * FINE_PIXEL);
   ctx.fillRect(backX, topY, FINE_PIXEL, size - FINE_PIXEL);
-  drawHairStyle(colors, look, hairStyle, leftX, topY, size, direction);
+  drawHairStyle(colors, hat, hairStyle, leftX, topY, size, direction);
+  if (hat === "sun") {
+    ctx.fillStyle = colors.straw;
+    ctx.fillRect(leftX, topY - 2 * FINE_PIXEL, size, FINE_PIXEL);
+    ctx.fillRect(leftX - 2 * FINE_PIXEL, topY, size + 4 * FINE_PIXEL, FINE_PIXEL);
+    ctx.fillStyle = colors.hatBand;
+    ctx.fillRect(leftX, topY - FINE_PIXEL, size, FINE_PIXEL);
+  }
 }
 
 // An umbrella over the head: a dome about 1 m wide, with a darker rim and a thin handle down to the hand.
