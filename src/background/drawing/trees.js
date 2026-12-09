@@ -287,18 +287,33 @@ export function drawFallenUnderTree(x, baseY, height, fallenColors) {
 }
 
 // Room around a tree's box for the leaf dabs at the edge of its crown and the grass at its foot.
-const SWAYING_TREE_MARGIN = 3;
+const TREE_AREA_MARGIN = 3;
+
+// The area of a tree's own hidden canvas: its box with TREE_AREA_MARGIN around it, in whole steps,
+// so the copy stays sharp.
+function getTreeArea(box) {
+  return {
+    x: Math.floor(box.left) - TREE_AREA_MARGIN,
+    y: Math.floor(box.top) - TREE_AREA_MARGIN,
+    width: Math.ceil(box.width) + 2 * TREE_AREA_MARGIN,
+    height: Math.ceil(box.height) + 2 * TREE_AREA_MARGIN,
+  };
+}
+
+// A stroke tree that stands still but is drawn in every frame, like the trees in a join (see joins.js).
+// It takes hundreds of fillRect calls, so it is drawn once on its own hidden canvas and copied in each
+// frame. It is drawn again when its colors change. cacheName keeps the picture of each tree apart.
+export function drawStillStrokeTree(cacheName, tree, colors) {
+  const area = getTreeArea(getStrokeTreeBox(tree));
+  const treeCanvas = getCachedCanvas(cacheName, colors, () => drawStrokeTree(tree, colors), area);
+  ctx.drawImage(treeCanvas, area.x, area.y, area.width, area.height);
+}
 
 // A tree in the wind, from its own cached picture, in strips one grid step high. Each strip moves
 // sideways by the sway, more the higher it is, so the crown bends and the foot stays still.
 // A stronger wind bends it further (see wind.js), and each tree sways at its own moment.
 export function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors) {
-  const area = {
-    x: Math.floor(box.left) - SWAYING_TREE_MARGIN,
-    y: Math.floor(box.top) - SWAYING_TREE_MARGIN,
-    width: Math.ceil(box.width) + 2 * SWAYING_TREE_MARGIN,
-    height: Math.ceil(box.height) + 2 * SWAYING_TREE_MARGIN,
-  };
+  const area = getTreeArea(box);
   const treeCanvas = getCachedCanvas(cacheName + "-swaying", colors, drawTree, area);
   const sway = Math.sin(time * 1.4 + tree.x * 0.07) * (getWindStrength() - 1) * 1.6;
   for (let row = 0; row < area.height; row += 1) {

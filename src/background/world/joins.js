@@ -25,7 +25,7 @@ import {
 } from "../drawing/canvas.js";
 import { easeInOut, pseudoRandom, withSeededRandom } from "../drawing/math.js";
 import { drawCircle, drawColorPicture } from "../drawing/shapes.js";
-import { SHORE_OVERHANG, drawStrokeTree, getStrokeTreeColors, makeStrokeTree } from "../drawing/trees.js";
+import { SHORE_OVERHANG, drawStillStrokeTree, getStrokeTreeColors, makeStrokeTree } from "../drawing/trees.js";
 import { drawSwayingPine } from "../drawing/pines.js";
 import { drawBareTree, makeBareTree } from "../drawing/bare-trees.js";
 import { drawGrassTuft } from "../drawing/grass.js";
@@ -161,14 +161,15 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
 // tree in bloom or a leafy tree of the bay or the summer lake. The harbour has a stack of crates there,
 // the rainforest a banana plant, and the beach beach grass by a rock.
 function drawJoinTree(spot, season, colors, joinName, time) {
+  const treeName = joinName + "-tree-" + spot.x;
   if (season === "autumn") {
     const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];
     const leafName = leafNames[Math.floor(pseudoRandom(spot.x, 41) * leafNames.length)];
-    drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors[leafName]));
+    drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors[leafName]));
   } else if (season === "spring") {
-    drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
+    drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
   } else if (season === "bay" || season === "summerLake") {
-    drawStrokeTree(getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.leafyTree));
+    drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.leafyTree));
   } else if (season === "mildWinter") {
     drawBareTree(getJoinStrokeTree(spot, season, makeBareTree), colors);
   } else if (season === "harbour") {
