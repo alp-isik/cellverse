@@ -12,7 +12,7 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 Last work on the code: 2026-12-09 (devlog entries 40 and 41).
 
-- **Rename to Cellverse:** done on GitHub 2026-12-09. Left: rename the local folder `2-portfolio/pixel-window` to `2-portfolio/cellverse` while VS Code is closed (`windows/run-with-vscode-closed.ps1` in claude-config). Then Alp sends his teacher the new link: https://alp-isik.github.io/cellverse/.
+- **Rename to Cellverse:** done 2026-12-09, also the local folder. Left: Alp sends his teacher the new link, https://alp-isik.github.io/cellverse/.
 - Live: [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/). A push to `main` updates it, after the tests pass. To start it by hand, run "Deploy to GitHub Pages" in the Actions tab.
 - Next, in this order (Alp, 2026-11-25). The big changes come first, because the work after them builds on them. Small fixes fit between them.
   1. Done 2026-11-25: **the season model**, merged to `main` (phase 7, below). The seasons come from the climate (ERA5), snow makes winter, the weather row follows the place, and a summer-only place has 4 summer scenes.

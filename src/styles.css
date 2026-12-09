@@ -621,6 +621,12 @@ body {
     font-weight: bold;
 }
 
+/* The Look labels hold their key too, like "Cell [ ]", so they are wider, on one line. */
+#look-rows .demo-label {
+    width: 4.6em;
+    white-space: nowrap;
+}
+
 .look-readout {
     font-variant-numeric: tabular-nums;
 }
