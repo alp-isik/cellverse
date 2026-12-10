@@ -2,7 +2,7 @@
 
 import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
-import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { makeRandomPoints, pseudoRandom, wrap } from "../drawing/math.js";
 import { getWeatherLook } from "./weather.js";
 import { getWindSpeed } from "./wind.js";
 
@@ -27,7 +27,7 @@ export function drawRain(amount, skyColors, time) {
     // Some fall a little faster than others.
     const fallSpeed = RAIN_FALL_SPEED * (1 + (i % 3) * 0.15);
     const y = (streak.y + time * fallSpeed) % HEIGHT;
-    const x = (((streak.x + y * slant) % WIDTH) + WIDTH) % WIDTH;
+    const x = wrap(streak.x + y * slant, WIDTH);
     // A streak is a short line of fine pixels down a slope.
     for (let step = 0; step < RAIN_STREAK_LENGTH; step++) {
       const stepX = toFinePixel(x + step * slant * FINE_PIXEL);

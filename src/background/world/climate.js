@@ -66,7 +66,8 @@ const STONE_PINES_WARMEST_FROM = 22;
 // than a third of the wettest winter month.
 const DRY_SUMMER_BELOW_MM = 40;
 
-// The month after or before month, around the year: after 11 (December) comes 0 (January).
+// The month after or before month, around the year: after 11 (December) comes 0 (January). Like
+// wrap in drawing/math.js, which climate.js does not import: it loads no drawing code.
 function getMonthAfter(month, steps) {
   return (((month + steps) % 12) + 12) % 12;
 }
