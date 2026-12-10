@@ -115,7 +115,7 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   const isCold = isBreathVisible(season);
   const isDark = isNight(sky);
   const clothesKind = getClothesKind(season, sceneName, isDark);
-  // The couple stops only at a bench, and not in the snow: else it strolls on (see getWalkClock).
+  // The couple stops only at a bench, and not in the snow: else it strolls on (see walkers.js).
   const canSit = BENCH_SCENES.includes(sceneName) && getWeatherLook().snow === 0;
 
   // The people behind the bench first, so the people on the path walk in front of them.

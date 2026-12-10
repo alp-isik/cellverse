@@ -54,7 +54,7 @@ export function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
 // fromX and toX keep the lines inside the water of this scene, so they never reach over the land
 // of the strip next to it. A join draws its own lines (see joins.js).
 export function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
-  // Under a full cloud cover, the sun or moon is hidden, so it has no reflection (see weather.js).
+  // Under a full cloud cover, the sun or moon is hidden, so it has no reflection (see weather-in-scene.js).
   if (sky.colors.isLightHidden === true) {
     return;
   }
