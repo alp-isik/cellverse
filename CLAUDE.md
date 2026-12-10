@@ -78,5 +78,6 @@ Check as much as the change needs, not more:
 - `npm test` runs the unit tests (jsdom cannot draw: `tests/setup.js` gives a stand-in canvas). Add a test for logic that does not draw.
 - `npm run test:ui` runs the UI tests in a real Chrome (`tests/ui/panel-ui.js`, Node's test runner and Playwright). Run it after a change to the panel or the keys.
 - `node --check` on each changed `.js` file, and `npm run build` for broken imports.
+- CI runs `npm run format:check`, so run `npm run format` before a commit. An edit made outside VS Code skips the format on save.
 - `npm run speed` (and `-- --slow`) prints ms per frame per season. `-- --modes` prints each display mode at cell 1, 2 and 3 on the 4K screen and a laptop. Run it before and after a change that could slow the drawing.
 - `npm run gif` makes the README GIF again (Python with Pillow). `node tools/icons/make-icons.js` makes the app icons again.
