@@ -125,7 +125,8 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - Each card is our same simulation, only small (Alp, 2026-12-10: "it would be our simulation rn, just small"; "it would have their own season and like stuff living there"): the season, sky, weather and life of that place. Only the real time on a card: no demo speeds, no slider, no tour ("we dont have time for super crazy shit").
   - The cost: the scene now draws one place at a time (one place, season, weather and sky). A card needs a scene draw that takes the place as input. Real time only keeps it cheap: a card can redraw at a low frame rate (about 10 a second), and its still parts use `drawCached`.
   - Each card needs the climate and weather of its place: the offline climate grid (Now) keeps this from hitting the Open-Meteo limit.
-  - Open: how a visitor adds and removes a pin (the city search?), how many fit, where the cards go on a phone, and if a click on a card shows its scene in the big view.
+  - Open: how a visitor adds and removes a pin (the city search?), how many fit, and where the cards go on a phone.
+  - With the planet (Alp, 2026-12-10: "looking at the world from outer space too we can still have those pinned stuff on the side and zoom into there"): the cards stay on the side in the planet view too, and a click on a card zooms down to that place, the same zoom as a click on a name on the globe. So build the zoom once for both.
 - [ ] A switch to turn off the letter keys (WCAG 2.1.4). Alp's pick from the review of 2026-12-09: later.
 - [ ] Maybe the pixel font in the panels (idea from Alp, 2026-11-21: pixel art for all indicators).
 - [ ] A paint tool in the edit mode: draw on the scene one grid step at a time, so the drawing is pixel art too.
