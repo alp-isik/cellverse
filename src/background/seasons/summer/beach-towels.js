@@ -3,9 +3,7 @@
 
 import { FINE_PIXEL, ctx, toFinePixel } from "../../drawing/canvas.js";
 import { drawNothing, makeModel } from "../../drawing/models.js";
-import { isNight } from "../../sky/sky-colors.js";
-import { isTooStormyToBeOut } from "../../weather/wind.js";
-import { getWeatherLook } from "../../weather/weather.js";
+import { isFairWeather } from "../../weather/wind.js";
 import { metersToSteps } from "../../drawing/sizes.js";
 
 // 2 beach towels and a beach umbrella on the dry sand, right of the middle and behind the boardwalk.
@@ -41,7 +39,8 @@ export function makeBeachTowelModel() {
   const box = { left, top, width: right - left, height: TOWEL.groundY + 1 - top };
   // The sand moves with the tide, so the towels are drawn in every frame, like the coconuts.
   const drawTowelsAndUmbrella = (colors, time, sky) => {
-    const isOpen = isBeachUmbrellaOpen(sky);
+    // The umbrella is open by day in good weather, and folded at night, in rain or snow and in a storm.
+    const isOpen = isFairWeather(sky);
     if (isOpen) {
       // The shade of the umbrella on the sand, under it.
       ctx.fillStyle = colors.sandDot;
@@ -52,15 +51,6 @@ export function makeBeachTowelModel() {
     drawBeachTowel(colors, RIGHT_TOWEL_STRIPES, rightTowelX, TOWEL.groundY, width, length);
   };
   return makeModel("beach towels and umbrella", box, drawNothing, "front", drawTowelsAndUmbrella);
-}
-
-// The umbrella is open by day in good weather, and folded at night, in rain or snow and in a storm.
-function isBeachUmbrellaOpen(sky) {
-  const look = getWeatherLook();
-  if (isNight(sky) || look.rain > 0 || look.snow > 0 || isTooStormyToBeOut()) {
-    return false;
-  }
-  return true;
 }
 
 // A towel that lies flat and points out to the sea, seen from the hill: stripes across it, from its
