@@ -12,6 +12,13 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 Last work on the code: 2026-12-09 (devlog entries 40 to 42).
 
+- [ ] **Fixes from the code review of the afk branch (2026-12-10):**
+  - The puddle rain rings get the night tint twice (`drawPuddleRings` in `drawing/walk-path.js` mixes `puddleShine` with the sky again, but it gets tinted colors), so they are too dark at night.
+  - The puddle rings ignore the amount of rain: each puddle always has a ring, while the lake rings follow the rain.
+  - Beach walkers wear swimwear and sun hats at night and in the cold (`life/clothes.js`): use summer clothes when it is dark or cool.
+  - The city search compares names without `normalize("NFC")`, so "Ås" typed on a Mac keyboard can miss (`core/geocoding.js`).
+  - When the weather never loads, the empty weather line keeps its room under the clock for good (`#weather-widget[hidden]` in `styles.css`).
+
 **Open questions from the afk run of 2026-12-10:**
 - [ ] Very small phone (320 x 568, or 568 x 320): the open World tab covers the weather line. Pick: (a) the panel scrolls in the room under the weather line (Claude's pick), (b) fewer rows there, (c) hide the clock and weather while the panel is open.
 - [ ] The Ås fix shows no lake or river until OpenStreetMap answers (a lake town shows fields on its first visit). Keep it, or keep the grid as a guess after some failed tries?
