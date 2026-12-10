@@ -21,7 +21,7 @@ Last work on the code: 2026-12-09 (devlog entries 40 to 42).
 
 **Open questions from the afk run of 2026-12-10:**
 - [ ] Very small phone (320 x 568, or 568 x 320): the open World tab covers the weather line. Pick: (a) the panel scrolls in the room under the weather line (Claude's pick), (b) fewer rows there, (c) hide the clock and weather while the panel is open.
-- [ ] The Ås fix shows no lake or river until OpenStreetMap answers (a lake town shows fields on its first visit). Keep it, or keep the grid as a guess after some failed tries?
+- [x] The Ås fix shows no lake or river until OpenStreetMap answers (a lake town shows fields on its first visit). Alp, 2026-12-10: keep it.
 
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
 - [x] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Done 2026-12-09 (afk): one `.pixel-box` class in `styles.css` on the rotate hint, the city search, the edit bar and the panel. Its buttons, text box and list share the panel rules.
