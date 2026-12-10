@@ -27,7 +27,7 @@ import {
 } from "../drawing/landscape.js";
 import { drawBush, drawShoreForest, drawShoreLine, makeShoreForestModels } from "../drawing/trees.js";
 import { makeBareTreeModel } from "../drawing/bare-trees.js";
-import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { drawGrassBlades, drawGrassTuft, drawMeadowGround } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawPuddles, drawWalkPath } from "../drawing/walk-path.js";
 import { drawDucks } from "../life/animals.js";
@@ -137,22 +137,6 @@ export function getParkTopY(x) {
   return LAWN_TOP_Y + toFinePixel(Math.sin(x * 0.028 + 4) * 3);
 }
 
-// The grass in front of the lake. Its top edge catches the light.
-// getTopY gives the top edge at x. A join passes its own, so the edges of two scenes meet.
-function drawWinterGrass(colors, fromX = 0, toX = WIDTH, getTopY = getParkTopY) {
-  for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const topY = getTopY(x);
-    ctx.fillStyle = colors.meadowLight;
-    ctx.fillRect(x, topY, FINE_PIXEL, 1);
-    ctx.fillStyle = colors.meadow[0];
-    ctx.fillRect(x, topY + 1, FINE_PIXEL, HEIGHT - topY);
-    ctx.fillStyle = colors.meadow[1];
-    ctx.fillRect(x, topY + 12, FINE_PIXEL, HEIGHT);
-    ctx.fillStyle = colors.meadow[2];
-    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
-  }
-}
-
 // The colors of the far forest: mostly bare trees, one tree in four an evergreen.
 function getFarForestColors(colors) {
   return [colors.farBareTrees, colors.farBareTreesWarm, colors.farBareTrees, colors.farEvergreen];
@@ -196,7 +180,7 @@ function drawGroundDetails(colors, points = { blades: grassBlades, leaves: falle
 // getWaterTopY gives where the water starts, for the rocks of a sea shore.
 export function drawMildWinterBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
   drawWaterDownToBottom(getPlaceWaterColors(colors), LAWN_TOP_Y + 6, fromX, toX);
-  drawWinterGrass(colors, fromX, toX, getGroundTopY);
+  drawMeadowGround(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   // The ground details go on into the join, and fade out with this side of it.
   drawGroundDetails(colors, {
@@ -224,7 +208,7 @@ function drawMildWinterLand(colors) {
   // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(getFarShoreColor(colors, colors.farBareTrees[0]));
-  drawWinterGrass(colors);
+  drawMeadowGround(colors, 0, WIDTH, getParkTopY);
   drawSeaShore(colors, 0, WIDTH, getParkTopY);
   drawGroundDetails(colors);
   drawWalkPath(colors, false);
