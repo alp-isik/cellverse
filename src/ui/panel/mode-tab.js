@@ -1,11 +1,11 @@
 // The Mode tab of the panel: a tile for each display mode with a sample of its cells, the cell sizes
 // and the color styles, with the grid and the time per frame under them (see look.js and src/cells/).
-// The keys are in demo.js: M opens the tab, then Up and Down step through the modes, Left and Right
+// The keys are in panel.js: M opens the tab, then Up and Down step through the modes, Left and Right
 // change the cell size.
 
-import { CELL_SIZES, COLOR_STYLES, MODES, getMode } from "../cells/character-sets.js";
-import { stepCellSize, stepMode } from "./look-settings.js";
-import { getLook, getLookStats, setLook } from "./look.js";
+import { CELL_SIZES, COLOR_STYLES, MODES, getMode } from "../../cells/character-sets.js";
+import { stepCellSize, stepMode } from "../look-settings.js";
+import { getLook, getLookStats, setLook } from "../look.js";
 
 const modeGroup = document.getElementById("look-modes");
 const cellGroup = document.getElementById("look-cells");

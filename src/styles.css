@@ -278,8 +278,8 @@ body {
     gap: 8px;
 }
 
-/* The panel under the clock, its 2 tabs, and the button that shows it again after Hide (see demo.js
-   and look-tab.js). Still pixel art, but light: the buttons have no frame. A group of buttons sits in
+/* The panel under the clock, its 2 tabs, and the button that shows it again after Hide (see
+   ui/panel/). Still pixel art, but light: the buttons have no frame. A group of buttons sits in
    a faint well, and the picked one is filled white. Every corner is cut in pixel steps. The text size
    is in rem only, so browser zoom makes it bigger in step (WCAG 1.4.4). The grey texts keep a contrast
    of 4.5:1 (WCAG AA) on the panel, also over a white sky: --panel-faint 4.9:1, --panel-dim 6.7:1. */
@@ -538,7 +538,7 @@ body {
     color: var(--panel-dim);
 }
 
-/* With the single-key shortcuts off (the Keys button, see demo.js), the key tips go away. */
+/* With the single-key shortcuts off (the Keys button, see panel.js), the key tips go away. */
 .keys-off .key,
 .keys-off .key-tip {
     display: none;
@@ -558,7 +558,7 @@ body {
 }
 
 /* The dots under a season button with more than one scene, like the dots under a photo slider:
-   one square per scene, filled for the scene in view (see showSceneDots in demo.js). They take the
+   one square per scene, filled for the scene in view (see showSceneDots in world-tab.js). They take the
    text color, so they show on a lit button too. */
 .scene-dots {
     display: flex;
@@ -579,7 +579,7 @@ body {
 }
 
 /* "appearance: none" removes the browser's own slider look,
-   so the sky colors from demo.js show as the background. */
+   so the sky colors from world-tab.js show as the background. */
 #demo-hour {
     appearance: none;
     display: block;
@@ -710,7 +710,7 @@ body {
 }
 
 /* On a small screen, the open panel takes the lower part of the screen, so the clock moves to the
-   top. The panel starts hidden there (isSmallScreen in demo.js). Its text is smaller there. */
+   top. The panel starts hidden there (isSmallScreen in panel.js). Its text is smaller there. */
 @media (max-width: 40rem), (max-height: 30rem) {
     :root {
         --panel-font-size: 0.8125rem;

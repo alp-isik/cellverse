@@ -13,7 +13,7 @@
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with its
 // province (admin1 in the geocoding answer).
 // ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date to a day
-// of that season (followTestSeason in demo.js). The moon phases and the fireflies need the exact date.
+// of that season (followTestSeason in ui/panel/world-tab.js). The moon phases and the fireflies need the exact date.
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
 // the picture.
 
