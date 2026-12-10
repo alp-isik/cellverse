@@ -16,7 +16,7 @@ import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { JOIN_WIDTH, WORLD_SPACING } from "../world/layout.js";
-import { isNight } from "./animals.js";
+import { isNight } from "../sky/sky-colors.js";
 import { getClothesKind, getOutfit } from "./clothes.js";
 
 // How tall a person is, in meters.

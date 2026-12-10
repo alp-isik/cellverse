@@ -8,17 +8,10 @@ import { getFramesPerSecond } from "./frame-rate.js";
 import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
 import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
 import { askForRealLocation, place } from "../place/place.js";
-import {
-  drawBirds,
-  drawClouds,
-  drawShootingStar,
-  drawSky,
-  drawStars,
-  drawSun,
-  dimLightBehindClouds,
-  drawWeatherClouds,
-  getSkyColors,
-} from "./sky/sky.js";
+import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
+import { drawBirds } from "./life/birds.js";
+import { dimLightBehindClouds, drawClouds, drawWeatherClouds } from "./sky/clouds.js";
+import { drawShootingStar, drawStars } from "./sky/stars.js";
 import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
 import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./world/season.js";

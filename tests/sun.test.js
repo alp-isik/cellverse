@@ -12,7 +12,7 @@ import {
 } from "../src/background/sky/sun.js";
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
-import { getSkyColors } from "../src/background/sky/sky.js";
+import { getSkyColors } from "../src/background/sky/sky-colors.js";
 import { HORIZON_Y } from "../src/background/drawing/canvas.js";
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };

@@ -6,8 +6,7 @@
 import { HEIGHT, HORIZON_Y, WIDTH, ctx } from "../drawing/canvas.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawLine } from "../drawing/shapes.js";
-import { getCloudX } from "../sky/sky.js";
-import { WEATHER_CLOUDS } from "../sky/sky.js";
+import { WEATHER_CLOUDS, getCloudX } from "../sky/clouds.js";
 import { getWeatherLook } from "./weather.js";
 import { prefersLessMotion } from "../../core/motion.js";
 
