@@ -256,7 +256,7 @@ function getBuildingPalette(buildingColors, farMountainColor, nightShare) {
 }
 
 // Draws the buildings of a big city and the landmark of the place between fromX and toX, in the
-// scene's own x. colors.nightShare (see camera.js) is 0 by day and 1 at night, for the windows.
+// scene's own x. colors.nightShare (see world-view.js) is 0 by day and 1 at night, for the windows.
 // getHeightShare lowers the buildings near the sea, like the mountains (see joins.js): they sink, so
 // their shape stays the same.
 export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {

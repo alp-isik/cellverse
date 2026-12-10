@@ -25,10 +25,10 @@ screenCtx.scale(PIXELS_PER_STEP, PIXELS_PER_STEP);
 export let ctx = screenCtx;
 
 // Room on both sides of a scene, in grid steps. Trees at the edge of a scene reach into it,
-// so they show over the strip next to the scene when the camera moves (see camera.js).
+// so they show over the strip next to the scene when the camera moves (see world-view.js).
 export const SCENE_MARGIN = 48;
 
-// Where the scene that is drawn now stands in the world, in grid steps (see camera.js).
+// Where the scene that is drawn now stands in the world, in grid steps (see world-view.js).
 // The mountains use it, so the mountain range goes on from one part of the world to the next.
 export let worldOffsetX = 0;
 

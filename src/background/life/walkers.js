@@ -69,7 +69,7 @@ export function getGroupsOut(hour) {
 // behind the first one, in meters. A group walks off one side of its season, through the join next to
 // it, and on into the next season. Its loop is one season and one join long (WORLD_SPACING), half a
 // join past each edge. So where it leaves a join, the same walker of the season on the other side
-// comes in at the same spot (see drawJoinPiece in camera.js), and nobody vanishes or pops up in view.
+// comes in at the same spot (see drawJoinPiece in world-view.js), and nobody vanishes or pops up in view.
 // canSit is true where the scene has a bench the couple can sit on (see getWalkClock).
 export function getWalkerX(groupIndex, gap, time, canSit) {
   const group = GROUPS[groupIndex];

@@ -21,13 +21,8 @@ import { setPlaceMountainShare } from "./drawing/mountains.js";
 import { setPlaceWaterKind } from "./drawing/water.js";
 import { isBigCity } from "./places/skyline.js";
 import { getFarmStyleName } from "./places/farms.js";
-import {
-  drawWorld,
-  isCameraMoving,
-  pauseTourFromAddress,
-  skyLayer,
-  updateCamera,
-} from "./world/camera.js";
+import { isCameraMoving, pauseTourFromAddress, updateCamera } from "./world/camera.js";
+import { drawWorld, skyLayer } from "./world/world-view.js";
 import { startWeather } from "./weather/weather.js";
 import {
   addWeatherToSky,
@@ -95,7 +90,7 @@ function drawSkyLayer(sky, time) {
   drawBalloons(sky, time);
 }
 
-// Moves the camera to where it is now, and puts the layers on the screen (see camera.js). Last, it
+// Moves the camera to where it is now, and puts the layers on the screen (see camera.js and world-view.js). Last, it
 // shows the finished scene in the picked display mode (see look.js). time is the world clock, for all
 // that moves in the world. The camera is the viewer, so it moves on the real seconds (realTime).
 function putWorldOnScreen(now, time, realTime, sky) {

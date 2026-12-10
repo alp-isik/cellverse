@@ -180,7 +180,7 @@ export function getScenesOfSeason(season) {
 
 // The colors of a season for a part from that season that stands in another one, like a cherry tree in
 // autumn (see the Add list in edit.js). shownColors are the colors the other season draws with. They
-// hold the sky's tint (skyTint, see camera.js), so the part gets the same dawn, dusk or night look.
+// hold the sky's tint (skyTint, see world-view.js), so the part gets the same dawn, dusk or night look.
 // The last answer for each season is kept, so a part drawn in every frame does not tint again.
 const lastSeasonColors = {};
 

@@ -243,7 +243,7 @@ export function makeStrokeTree(x, baseY, height, crown = ROUND_CROWN) {
 // under the tree, or null for none (see drawFallenUnderTree).
 // The season's colors need the trunk colors and grassTuft. A copy plans its own leaves.
 // In calm or light wind, the tree stands still in the cached land. In a strong wind, the cached land
-// leaves it out (colors.isStrongWind, see camera.js), and it sways in every frame instead.
+// leaves it out (colors.isStrongWind, see world-view.js), and it sways in every frame instead.
 // cacheName keeps the cached picture of each tree apart. crown is its shape (see makeStrokeTree).
 export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallenColors = null, crown = ROUND_CROWN) {
   const makeParts = (tree, cacheName) => {

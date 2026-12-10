@@ -7,7 +7,7 @@ import { getFootY, getGroupsOut, getWalkClock, getWalkerX } from "../src/backgro
 import { WORLD_SPACING } from "../src/background/world/layout.js";
 
 // The world x of a season (0 to WIDTH), its join (to WORLD_SPACING) and the next season. Like
-// camera.js, the season and the join draw the season's walker at x, and the join and the next season
+// world-view.js, the season and the join draw the season's walker at x, and the join and the next season
 // draw the next season's walker one season and one join further, at x + WORLD_SPACING.
 const NEXT_SEASON_END = WORLD_SPACING + WIDTH;
 const LARGEST_STEP = 2;
