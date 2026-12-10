@@ -103,8 +103,6 @@ const SPRING_COLORS = {
   // The tulips next to the bench: red, pink and yellow, with green stems and leaves.
   tulips: ["#e0383e", "#ff8fb8", "#ffd84d"],
   tulipLeaf: "#3f8a34",
-  // The butterflies: a yellow one, a white one and a blue one (see animals.js).
-  butterflies: ["#ffd84d", "#f8f8f0", "#8fb8ff"],
 };
 
 // The trees of spring by place: blossomTree is the big trees from dark to light, blossomBush one tree
@@ -188,6 +186,8 @@ export const SPRING_MODELS = [
 
 const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 201);
 const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1, 202);
+// The first butterflies of spring (see animals.js).
+const SPRING_BUTTERFLIES = ["brimstone", "smallWhite", "peacock"];
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT, 203);
 const fallingPetals = makeRandomPoints(40, 0, HEIGHT, 204);
 
@@ -332,7 +332,7 @@ export function drawSpring(colors, time, sky) {
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 
-  drawButterflies(colors.butterflies, time, sky);
+  drawButterflies(SPRING_BUTTERFLIES, time, sky, flowers);
   // A few fireflies on the nights at the end of spring.
   if (isLateSpring()) {
     drawFireflies(time, sky.colors.starBrightness, LATE_SPRING_FIREFLY_COUNT);

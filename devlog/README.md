@@ -49,6 +49,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts) |
 | 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
 | 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
+| 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
 
 ## 1. First clock
 
@@ -757,6 +758,14 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 
 
 ![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
+
+## 46. Real butterflies
+
+
+- Added: the wings beat open, half and closed, about 3 times a second, and the body bobs with them. Closed wings show the underside color. In each 16-second round, a butterfly with a flower near its path glides down, rests on it for 4 seconds with its wings opening and closing slowly, then flies on.
+- Checked with day, night and rain screenshots of spring, the summer lake, the bay and the rainforest. Unit tests for the landing.
+
+![Spring, the rainforest and the summer lake, before (left) and after (right)](images/46-butterflies.png)
 
 ## Next
 
