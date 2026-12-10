@@ -24,10 +24,39 @@ const PAGE_HTML = `
   </div>`;
 
 const CITIES = {
-  paris: { name: "Paris", country: "France", latitude: 48.85, longitude: 2.35, timezone: "Europe/Paris", population: 2138551 },
-  tokyo: { name: "Tokyo", country: "Japan", latitude: 35.69, longitude: 139.69, timezone: "Asia/Tokyo", population: 9733276 },
-  sydney: { name: "Sydney", country: "Australia", latitude: -33.87, longitude: 151.21, timezone: "Australia/Sydney", population: 4627345 },
-  bergen: { name: "Bergen", country: "Norway", country_code: "NO", latitude: 60.39, longitude: 5.32, timezone: "Europe/Oslo", population: 285911 },
+  paris: {
+    name: "Paris",
+    country: "France",
+    latitude: 48.85,
+    longitude: 2.35,
+    timezone: "Europe/Paris",
+    population: 2138551,
+  },
+  tokyo: {
+    name: "Tokyo",
+    country: "Japan",
+    latitude: 35.69,
+    longitude: 139.69,
+    timezone: "Asia/Tokyo",
+    population: 9733276,
+  },
+  sydney: {
+    name: "Sydney",
+    country: "Australia",
+    latitude: -33.87,
+    longitude: 151.21,
+    timezone: "Australia/Sydney",
+    population: 4627345,
+  },
+  bergen: {
+    name: "Bergen",
+    country: "Norway",
+    country_code: "NO",
+    latitude: 60.39,
+    longitude: 5.32,
+    timezone: "Europe/Oslo",
+    population: 285911,
+  },
 };
 
 // A fetch for the city search, BigDataCloud and the weather. slowNames holds the names whose answer
@@ -50,10 +79,16 @@ function makeFakeFetch(slowNames = []) {
       return { ok: true, json: async () => ({ results }) };
     }
     if (url.hostname === "api.bigdatacloud.net") {
-      return { ok: true, json: async () => ({ city: "Bergen", countryName: "Norway", countryCode: "NO" }) };
+      return {
+        ok: true,
+        json: async () => ({ city: "Bergen", countryName: "Norway", countryCode: "NO" }),
+      };
     }
     if (url.hostname === "api.open-meteo.com") {
-      return { ok: true, json: async () => ({ current: { temperature_2m: 10, weather_code: 0, wind_speed_10m: 5 } }) };
+      return {
+        ok: true,
+        json: async () => ({ current: { temperature_2m: 10, weather_code: 0, wind_speed_10m: 5 } }),
+      };
     }
     return { ok: false, status: 503, json: async () => ({}) };
   });
@@ -93,7 +128,9 @@ describe("Enter in the search", () => {
   it("shows the city for the text in the box now, not the list of an older text", async () => {
     const { place } = await loadSearch(makeFakeFetch());
     type("Paris");
-    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices button").length).toBe(1));
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices button").length).toBe(1),
+    );
     // Enter right after typing, before the list for Tokyo comes.
     input().value = "Tokyo";
     pressEnter();
@@ -108,7 +145,9 @@ describe("Enter in the search", () => {
     pressEnter();
     // The visitor types on before the slow answer for Tokyo comes, and the list for Paris shows.
     type("Paris");
-    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices button").length).toBe(1));
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices button").length).toBe(1),
+    );
     fakeFetch.answer("tokyo");
     // Lets the late answer for Tokyo arrive, and Enter go on.
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -128,7 +167,9 @@ describe("Escape in the search", () => {
     await loadSearch(makeFakeFetch());
     document.getElementById("place").click();
     type("Paris");
-    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices button").length).toBe(1));
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices button").length).toBe(1),
+    );
     const cityButton = document.querySelector("#city-choices button");
     cityButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(document.getElementById("city-search").hidden).toBe(true);
@@ -141,7 +182,9 @@ describe("the arrow keys in the search", () => {
     const { place } = await loadSearch(makeFakeFetch());
     document.getElementById("place").click();
     type("Paris");
-    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1));
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1),
+    );
     expect(input().getAttribute("aria-expanded")).toBe("true");
     expect(input().hasAttribute("aria-activedescendant")).toBe(false);
 
@@ -162,7 +205,11 @@ describe("the list in the search", () => {
     type("Paris");
     await vi.waitFor(() => expect(input().getAttribute("aria-expanded")).toBe("true"));
     type("Zzzz");
-    await vi.waitFor(() => expect(document.getElementById("city-message").textContent).toBe("No city found. Check the spelling."));
+    await vi.waitFor(() =>
+      expect(document.getElementById("city-message").textContent).toBe(
+        "No city found. Check the spelling.",
+      ),
+    );
     expect(input().getAttribute("aria-expanded")).toBe("false");
     expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(0);
   });
@@ -170,16 +217,23 @@ describe("the list in the search", () => {
   it("goes when a search fails, so nothing picks a city of the older text", async () => {
     await loadSearch(makeFakeFetch());
     type("Paris");
-    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1));
+    await vi.waitFor(() =>
+      expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1),
+    );
     type("Offline");
-    await vi.waitFor(() => expect(document.getElementById("city-message").textContent).toMatch(/Could not search/));
+    await vi.waitFor(() =>
+      expect(document.getElementById("city-message").textContent).toMatch(/Could not search/),
+    );
     expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(0);
     expect(input().getAttribute("aria-expanded")).toBe("false");
   });
 
   // The page itself, not the test page: a screen reader needs these to hear the list.
   it("is a combobox with a listbox in index.html", () => {
-    const page = new DOMParser().parseFromString(fs.readFileSync("index.html", "utf8"), "text/html");
+    const page = new DOMParser().parseFromString(
+      fs.readFileSync("index.html", "utf8"),
+      "text/html",
+    );
     const box = page.getElementById("city-input");
     expect(box.getAttribute("role")).toBe("combobox");
     expect(box.getAttribute("aria-controls")).toBe("city-choices");

@@ -87,7 +87,11 @@ describe("a polar night", () => {
 
   it("stays dark at midday where the sun is far under the horizon", () => {
     setShownTimeZone("Europe/Oslo");
-    const times = getSunTimes(new Date("2026-12-02T11:00:00Z"), LONGYEARBYEN.latitude, LONGYEARBYEN.longitude);
+    const times = getSunTimes(
+      new Date("2026-12-02T11:00:00Z"),
+      LONGYEARBYEN.latitude,
+      LONGYEARBYEN.longitude,
+    );
     expect(times.polar).toBe("night");
     expect(getSkyColors(times.solarNoon, times).starBrightness).toBe(1);
   });

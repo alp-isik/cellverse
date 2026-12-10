@@ -78,7 +78,8 @@ function areBalloonsFlying(hoursFromSunrise) {
   if (!isLandmarkShown("Rock Chimneys")) {
     return false;
   }
-  const lastLandingHours = FIRST_START_HOURS + START_SPREAD_HOURS + SHORTEST_FLIGHT_HOURS + FLIGHT_SPREAD_HOURS;
+  const lastLandingHours =
+    FIRST_START_HOURS + START_SPREAD_HOURS + SHORTEST_FLIGHT_HOURS + FLIGHT_SPREAD_HOURS;
   if (hoursFromSunrise < FIRST_START_HOURS || hoursFromSunrise > lastLandingHours) {
     return false;
   }
@@ -154,9 +155,13 @@ function getFlightY(groundY) {
 
 // One balloon's flight: where it stands, when it flies, how high, and its colors.
 function getBalloon(index) {
-  const groundY = FARTHEST_GROUND_Y + pseudoRandom(index, 201) * (NEAREST_GROUND_Y - FARTHEST_GROUND_Y);
+  const groundY =
+    FARTHEST_GROUND_Y + pseudoRandom(index, 201) * (NEAREST_GROUND_Y - FARTHEST_GROUND_Y);
   const width = Math.max(4, Math.round(metersToSteps(BALLOON_WIDTH_METERS, groundY) / FINE_PIXEL));
-  const height = Math.max(5, Math.round(metersToSteps(BALLOON_HEIGHT_METERS, groundY) / FINE_PIXEL));
+  const height = Math.max(
+    5,
+    Math.round(metersToSteps(BALLOON_HEIGHT_METERS, groundY) / FINE_PIXEL),
+  );
   const key = width + " " + height;
   if (!balloonPictures.has(key)) {
     balloonPictures.set(key, makeBalloonPicture(width, height));
@@ -233,12 +238,23 @@ export function drawBalloons(sky, time) {
     const x = toFinePixel(balloon.startX + hoursFlown * DRIFT_STEPS_PER_HOUR * stepsPerMeter);
     const bottomY = balloon.groundY - (balloon.groundY - balloon.flightY) * heightShare;
     const top = toFinePixel(bottomY - balloon.picture.length * FINE_PIXEL);
-    drawColorPicture(balloon.picture, getBalloonPalette(balloon.colors, sky.skyColors), x, top, FINE_PIXEL);
+    drawColorPicture(
+      balloon.picture,
+      getBalloonPalette(balloon.colors, sky.skyColors),
+      x,
+      top,
+      FINE_PIXEL,
+    );
     // Now and then the burner flares in the mouth of the envelope.
     if (pseudoRandom(balloon.index, Math.floor(time * 2)) < BURNER_SHARE) {
       const width = balloon.picture[0].length;
       ctx.fillStyle = FLAME_COLOR;
-      ctx.fillRect(x + Math.floor(width / 2) * FINE_PIXEL, top + balloon.envelopeHeight * FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
+      ctx.fillRect(
+        x + Math.floor(width / 2) * FINE_PIXEL,
+        top + balloon.envelopeHeight * FINE_PIXEL,
+        FINE_PIXEL,
+        FINE_PIXEL,
+      );
     }
   }
 }

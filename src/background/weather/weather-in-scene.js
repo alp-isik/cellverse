@@ -34,7 +34,10 @@ export function addWeatherToSky(skyColors) {
     cloudShadow: mixColors(skyColors.cloudShadow, OVERCAST_SKY_COLOR, greyAmount),
     tint: mixColors(skyColors.tint, OVERCAST_GROUND_TINT, look.cloudCover * dayShare),
     // Rain makes the ground wet, so a bit darker still.
-    tintAmount: Math.min(0.8, skyColors.tintAmount + (look.cloudCover * 0.25 + look.rain * 0.1) * dayShare),
+    tintAmount: Math.min(
+      0.8,
+      skyColors.tintAmount + (look.cloudCover * 0.25 + look.rain * 0.1) * dayShare,
+    ),
     isLightHidden: look.cloudCover >= 0.9,
     lightVisibility: 1 - 0.3 * look.cloudCover - 0.4 * look.fog,
     lightStrength: skyColors.lightStrength * (1 - 0.5 * look.cloudCover) * (1 - look.fog),

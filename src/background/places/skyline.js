@@ -7,7 +7,15 @@
 // The buildings stand at places in the world (worldOffsetX), so the skyline goes on through the joins
 // like the mountains. pseudoRandom gives each building its own kind, size and colors.
 
-import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, setSceneVariant, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
+import {
+  FINE_PIXEL,
+  HORIZON_Y,
+  WIDTH,
+  ctx,
+  setSceneVariant,
+  toFinePixel,
+  worldOffsetX,
+} from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
@@ -299,10 +307,20 @@ function drawBuildings(colors, fromX, toX, getHeightShare, baseY) {
     }
     const paletteKey = Object.values(building.colors).join(" ");
     if (!palettes.has(paletteKey)) {
-      palettes.set(paletteKey, getBuildingPalette(building.colors, colors.farMountain, colors.nightShare));
+      palettes.set(
+        paletteKey,
+        getBuildingPalette(building.colors, colors.farMountain, colors.nightShare),
+      );
     }
     const clip = { fromX: shownLeft, toX: shownRight, bottomY: baseY };
-    drawColorPicture(building.picture, palettes.get(paletteKey), left, baseY - height, FINE_PIXEL, clip);
+    drawColorPicture(
+      building.picture,
+      palettes.get(paletteKey),
+      left,
+      baseY - height,
+      FINE_PIXEL,
+      clip,
+    );
   }
 }
 
@@ -333,7 +351,8 @@ function drawStreetLights(fromX, toX, baseY, nightShare, getHeightShare) {
   }
   ctx.fillStyle = WINDOW_GLOW;
   ctx.globalAlpha = nightShare;
-  const firstX = Math.ceil((fromX + worldOffsetX) / STREET_LIGHT_SPACING) * STREET_LIGHT_SPACING - worldOffsetX;
+  const firstX =
+    Math.ceil((fromX + worldOffsetX) / STREET_LIGHT_SPACING) * STREET_LIGHT_SPACING - worldOffsetX;
   for (let x = firstX; x < toX; x += STREET_LIGHT_SPACING) {
     if (getHeightShare(x) > 0.5) {
       ctx.fillRect(x, baseY - STREET_LIGHT_HEIGHT, FINE_PIXEL, FINE_PIXEL);

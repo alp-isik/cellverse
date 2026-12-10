@@ -31,20 +31,30 @@ const CASES = [
   { name: "winter night", values: { season: "winter", hour: 23 } },
   // The mild winter park, and in a storm, where its bare trees sway in every frame.
   { name: "mild winter day", values: { climate: "wet", season: "winter", hour: 12 } },
-  { name: "mild winter storm", values: { climate: "wet", season: "winter", hour: 12, weather: "storm" } },
+  {
+    name: "mild winter storm",
+    values: { climate: "wet", season: "winter", hour: 12, weather: "storm" },
+  },
   // The summer lake, at a place away from the sea (see summer-lake.js).
   { name: "summer lake day", values: { land: "hills", season: "summer", hour: 12 } },
   // The water of the place (see water.js): a river, the open sea in winter, and fields in a join.
   { name: "river spring day", values: { land: "river", season: "spring", hour: 12 } },
   { name: "sea winter day", values: { land: "steep", season: "winter", hour: 12 } },
-  { name: "fields join autumn-winter", values: { land: "flat", tour: "paused", cam: 1.5, hour: 12 } },
+  {
+    name: "fields join autumn-winter",
+    values: { land: "flat", tour: "paused", cam: 1.5, hour: 12 },
+  },
   // Halfway through a slide: 2 seasons and the join between them are on the screen.
   { name: "join summer-autumn", values: { tour: "paused", cam: 0.5, hour: 12 } },
   { name: "join autumn-winter", values: { tour: "paused", cam: 1.5, hour: 12 } },
 ];
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.
-async function readSpeedTitle(browser, pageUrl, screen = { viewport: { width: 1280, height: 720 } }) {
+async function readSpeedTitle(
+  browser,
+  pageUrl,
+  screen = { viewport: { width: 1280, height: 720 } },
+) {
   const page = await browser.newPage(screen);
   if (isSlowDevice) {
     // The Chrome DevTools Protocol can slow down the processor for a page.
@@ -52,7 +62,9 @@ async function readSpeedTitle(browser, pageUrl, screen = { viewport: { width: 12
     await devTools.send("Emulation.setCPUThrottlingRate", { rate: SLOW_DEVICE_FACTOR });
   }
   await page.goto(pageUrl);
-  await page.waitForFunction(() => document.title.startsWith("SPEED"), null, { timeout: 10000 }).catch(() => {});
+  await page
+    .waitForFunction(() => document.title.startsWith("SPEED"), null, { timeout: 10000 })
+    .catch(() => {});
   const title = await page.title();
   await page.close();
   return title;
@@ -65,7 +77,11 @@ async function printModeTable(browser, serverUrl) {
     for (const mode of TABLE_MODES) {
       for (const cell of TABLE_CELL_SIZES) {
         const values = { panel: "off", season: "winter", hour: 15, mode: mode, cell: cell };
-        const title = await readSpeedTitle(browser, serverUrl + "?" + new URLSearchParams(values), screen);
+        const title = await readSpeedTitle(
+          browser,
+          serverUrl + "?" + new URLSearchParams(values),
+          screen,
+        );
         const parts = title.split(" ");
         const start = screen.name.padEnd(8) + mode.padEnd(9) + String(cell).padStart(4);
         if (parts[0] !== "SPEED") {
@@ -93,7 +109,8 @@ async function main() {
   }
   console.log("case                  average ms  slowest ms");
   for (const testCase of CASES) {
-    const pageUrl = server.url + "?" + new URLSearchParams({ panel: "off", ...testCase.values }).toString();
+    const pageUrl =
+      server.url + "?" + new URLSearchParams({ panel: "off", ...testCase.values }).toString();
     const title = await readSpeedTitle(browser, pageUrl);
     const parts = title.split(" ");
     if (parts[0] !== "SPEED") {

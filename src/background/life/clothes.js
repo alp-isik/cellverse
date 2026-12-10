@@ -26,7 +26,16 @@ const WARDROBES = [
 // how much of the arm and the leg is covered, from the shoulder and the hip: 1 is long, 0.3 a short
 // sleeve or shorts, 0 bare. topKey is the color of the top in WARDROBES. belowHips is how far the top
 // reaches below the hips, as a share of the height. hat is "knit", "sun" or null.
-const DEFAULT_SHAPE = { sleeveShare: 1, legShare: 1, belowHips: 0, hasScarf: false, hat: null, hasMittens: false, isBareTop: false, isBarefoot: false };
+const DEFAULT_SHAPE = {
+  sleeveShare: 1,
+  legShare: 1,
+  belowHips: 0,
+  hasScarf: false,
+  hat: null,
+  hasMittens: false,
+  isBareTop: false,
+  isBarefoot: false,
+};
 const KINDS = {
   winter: { topKey: "coat", belowHips: 0.12, hasScarf: true, hat: "knit", hasMittens: true },
   mildWinter: { topKey: "coat", belowHips: 0.12, hasScarf: true },

@@ -3,9 +3,25 @@
 // the water, tied to iron bollards. Across the harbour stand the hills, the far forest and the skyline.
 // Crates, a coil of rope and a harbour lamp stand on the quay.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  SHORE_Y,
+  WIDTH,
+  ctx,
+  drawCached,
+  toFinePixel,
+  worldOffsetX,
+} from "../drawing/canvas.js";
 import { makeRandomPoints, wrap } from "../drawing/math.js";
-import { drawModels, drawModelsEachFrame, drawNothing, drawPickedModel, makeModel } from "../drawing/models.js";
+import {
+  drawModels,
+  drawModelsEachFrame,
+  drawNothing,
+  drawPickedModel,
+  makeModel,
+} from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -83,12 +99,30 @@ const PAVING_ROW_SHARE = 0.4;
 // A rope runs from each end of the boat to a bollard on the quay.
 const BOATS = [
   {
-    name: "fishing boat", x: 52, waterY: 138.5, length: 38, hullColorName: "boatBlue",
-    cabinFrom: 0.18, cabinWidth: 0.34, cabinMeters: 1.8, mastMeters: 4, hasLitWindows: true, phase: 0,
+    name: "fishing boat",
+    x: 52,
+    waterY: 138.5,
+    length: 38,
+    hullColorName: "boatBlue",
+    cabinFrom: 0.18,
+    cabinWidth: 0.34,
+    cabinMeters: 1.8,
+    mastMeters: 4,
+    hasLitWindows: true,
+    phase: 0,
   },
   {
-    name: "motor boat", x: 192, waterY: 138.5, length: 30, hullColorName: "boatRed",
-    cabinFrom: 0.42, cabinWidth: 0.3, cabinMeters: 1.1, mastMeters: 0, hasLitWindows: false, phase: 1.7,
+    name: "motor boat",
+    x: 192,
+    waterY: 138.5,
+    length: 30,
+    hullColorName: "boatRed",
+    cabinFrom: 0.42,
+    cabinWidth: 0.3,
+    cabinMeters: 1.1,
+    mastMeters: 0,
+    hasLitWindows: false,
+    phase: 1.7,
   },
 ];
 // How tall a hull stands over the water, in meters.
@@ -106,8 +140,12 @@ const LAMP_LIGHT_COLOR = "#ffe6a0";
 export const HARBOUR_MODELS = [
   ...makeShoreForestModels(getHarbourForestColors, 4),
   ...BOATS.map((boat) => makeBoatModel(boat)),
-  makeModel("crates", { left: 18, top: 146, width: 22, height: 20 }, (colors) => drawCrateStack(colors, 20, 165)),
-  makeModel("rope coil", { left: 262, top: 154, width: 16, height: 8 }, (colors) => drawRopeCoil(colors, 270, 158)),
+  makeModel("crates", { left: 18, top: 146, width: 22, height: 20 }, (colors) =>
+    drawCrateStack(colors, 20, 165),
+  ),
+  makeModel("rope coil", { left: 262, top: 154, width: 16, height: 8 }, (colors) =>
+    drawRopeCoil(colors, 270, 158),
+  ),
   makeHarbourLampModel(),
 ];
 
@@ -134,7 +172,10 @@ function getPavingRowLines() {
   let y = SHORE_Y + COPING_HEIGHT + FINE_PIXEL;
   while (y < HEIGHT) {
     lines.push(y);
-    y += Math.max(FINE_PIXEL * 2, toFinePixel(metersToSteps(PAVING_STONE_METERS, y) * PAVING_ROW_SHARE));
+    y += Math.max(
+      FINE_PIXEL * 2,
+      toFinePixel(metersToSteps(PAVING_STONE_METERS, y) * PAVING_ROW_SHARE),
+    );
   }
   return lines;
 }
@@ -170,7 +211,7 @@ function drawQuay(colors, fromX = 0, toX = WIDTH, getTopY = getQuayTopY) {
       ctx.fillRect(x, rowTopY, FINE_PIXEL, FINE_PIXEL);
       const rowBottomY = PAVING_ROW_LINES[row + 1] ?? HEIGHT;
       const stoneLength = metersToSteps(PAVING_STONE_METERS, rowTopY);
-      const shift = (row % 2) * stoneLength / 2;
+      const shift = ((row % 2) * stoneLength) / 2;
       if (wrap(worldX + shift, stoneLength) < FINE_PIXEL) {
         ctx.fillRect(x, rowTopY, FINE_PIXEL, rowBottomY - rowTopY);
       }
@@ -254,7 +295,11 @@ function drawBoat(colors, boat, time, sky) {
   }
   const windowY = cabinTop + 2 * FINE_PIXEL;
   const windowHeight = Math.min(2 * FINE_PIXEL, cabinHeight - 3 * FINE_PIXEL);
-  for (let x = cabinLeft + FINE_PIXEL; x + 2 * FINE_PIXEL < cabinLeft + cabinWidth - FINE_PIXEL; x += 3 * FINE_PIXEL) {
+  for (
+    let x = cabinLeft + FINE_PIXEL;
+    x + 2 * FINE_PIXEL < cabinLeft + cabinWidth - FINE_PIXEL;
+    x += 3 * FINE_PIXEL
+  ) {
     ctx.fillRect(x, windowY, 2 * FINE_PIXEL, windowHeight);
   }
 
@@ -273,7 +318,11 @@ function drawBoat(colors, boat, time, sky) {
   // The ropes from the stern and the bow to the bollards.
   const [sternBollardX, bowBollardX] = getBollardXs(boat);
   drawRope(colors, { x: boat.x, y: deckY }, getRopeEndOnBollard(sternBollardX));
-  drawRope(colors, { x: boat.x + boat.length - FINE_PIXEL, y: deckY }, getRopeEndOnBollard(bowBollardX));
+  drawRope(
+    colors,
+    { x: boat.x + boat.length - FINE_PIXEL, y: deckY },
+    getRopeEndOnBollard(bowBollardX),
+  );
 }
 
 // A boat moves, so it is drawn in every frame. The box takes in the mast and the ropes.
@@ -285,7 +334,9 @@ function makeBoatModel(boat) {
     width: boat.length + 2 * BOLLARD_GAP,
     height: SHORE_Y - boat.waterY + mastSteps + 1,
   };
-  return makeModel(boat.name, box, drawNothing, "front", (colors, time, sky) => drawBoat(colors, boat, time, sky));
+  return makeModel(boat.name, box, drawNothing, "front", (colors, time, sky) =>
+    drawBoat(colors, boat, time, sky),
+  );
 }
 
 // A wooden crate, size steps on each side, with a light top, a dark side and boards across.
@@ -337,7 +388,12 @@ function drawHarbourLampPost(colors) {
   const topY = getHarbourLampTop();
   ctx.fillStyle = colors.lampPost;
   ctx.fillRect(HARBOUR_LAMP.x, topY, FINE_PIXEL * 2, HARBOUR_LAMP.groundY - topY);
-  ctx.fillRect(HARBOUR_LAMP.x - FINE_PIXEL, HARBOUR_LAMP.groundY - FINE_PIXEL * 2, FINE_PIXEL * 4, FINE_PIXEL * 2);
+  ctx.fillRect(
+    HARBOUR_LAMP.x - FINE_PIXEL,
+    HARBOUR_LAMP.groundY - FINE_PIXEL * 2,
+    FINE_PIXEL * 4,
+    FINE_PIXEL * 2,
+  );
   // The lantern's frame: a roof and a base around the glass.
   ctx.fillRect(HARBOUR_LAMP.x - FINE_PIXEL * 2, topY - FINE_PIXEL * 6, FINE_PIXEL * 6, FINE_PIXEL);
   ctx.fillRect(HARBOUR_LAMP.x - FINE_PIXEL, topY - FINE_PIXEL * 7, FINE_PIXEL * 4, FINE_PIXEL);
@@ -362,7 +418,12 @@ function drawHarbourLampGlass(colors, time, sky) {
 
 function makeHarbourLampModel() {
   const topY = getHarbourLampTop() - FINE_PIXEL * 7;
-  const box = { left: HARBOUR_LAMP.x - 2, top: topY, width: 5, height: HARBOUR_LAMP.groundY - topY };
+  const box = {
+    left: HARBOUR_LAMP.x - 2,
+    top: topY,
+    width: 5,
+    height: HARBOUR_LAMP.groundY - topY,
+  };
   return makeModel("harbour lamp", box, drawHarbourLampPost, "front", drawHarbourLampGlass);
 }
 

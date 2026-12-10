@@ -20,7 +20,11 @@ const TEST_CLIMATES = {
     snowDays: null,
     rain: [240, 160, 185, 180, 170, 135, 150, 150, 140, 165, 255, 290],
   },
-  mild: { temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5], snowDays: null, rain: null },
+  mild: {
+    temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
+    snowDays: null,
+    rain: null,
+  },
   wet: {
     temperatures: [7.1, 7.8, 9.4, 12.8, 17.9, 22.6, 25.1, 25.5, 22.3, 17.1, 13.8, 9.2],
     snowDays: [5.3, 2.7, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 1.9],
@@ -108,7 +112,11 @@ function markSeason(seasons, monthTemperatures, coreStart, season, isPartOfSeaso
       seasons[after] = season;
       last = after;
       isGrowing = true;
-    } else if (freeMonths > 2 && seasons[before] === null && isPartOfSeason(monthTemperatures[before])) {
+    } else if (
+      freeMonths > 2 &&
+      seasons[before] === null &&
+      isPartOfSeason(monthTemperatures[before])
+    ) {
       seasons[before] = season;
       first = before;
       isGrowing = true;
@@ -120,7 +128,9 @@ function markSeason(seasons, monthTemperatures, coreStart, season, isPartOfSeaso
 // With a winter, autumn runs up to the winter. Without one, autumn runs up to and with the coldest
 // month, while it cools down, and spring comes after it, while it warms up. Both get one month at least.
 function fillSpringAndAutumn(seasons, monthTemperatures) {
-  const summerEnd = seasons.findIndex((name, month) => name === "summer" && seasons[getMonthAfter(month, 1)] !== "summer");
+  const summerEnd = seasons.findIndex(
+    (name, month) => name === "summer" && seasons[getMonthAfter(month, 1)] !== "summer",
+  );
   // The free months in order, from the first one after summer.
   const freeMonths = [];
   let freeMonthsBeforeWinter = null;
@@ -166,7 +176,11 @@ function markSnowWinter(seasons, monthTemperatures, monthSnowDays) {
     startMonth = snowiestMonth;
     monthsToColdest.add(snowiestMonth);
     const direction = (coldestMonth - snowiestMonth + 12) % 12 <= 6 ? 1 : -1;
-    for (let month = snowiestMonth; month !== coldestMonth; month = getMonthAfter(month, direction)) {
+    for (
+      let month = snowiestMonth;
+      month !== coldestMonth;
+      month = getMonthAfter(month, direction)
+    ) {
       monthsToColdest.add(getMonthAfter(month, direction));
     }
   }
@@ -178,7 +192,9 @@ function markSnowWinter(seasons, monthTemperatures, monthSnowDays) {
     return false;
   };
   const isRoomForWinter = (month) => {
-    const isNextToSummer = seasons[getMonthAfter(month, 1)] === "summer" || seasons[getMonthAfter(month, -1)] === "summer";
+    const isNextToSummer =
+      seasons[getMonthAfter(month, 1)] === "summer" ||
+      seasons[getMonthAfter(month, -1)] === "summer";
     if (seasons[month] === null && !isNextToSummer) {
       return true;
     }
@@ -224,14 +240,26 @@ export function pickSeasonOfEachMonth(monthTemperatures, monthSnowDays = null) {
   }
 
   const seasons = new Array(12).fill(null);
-  markSeason(seasons, monthTemperatures, findCoreStart(monthTemperatures, 1), "summer", (temperature) => temperature >= SUMMER_FROM);
+  markSeason(
+    seasons,
+    monthTemperatures,
+    findCoreStart(monthTemperatures, 1),
+    "summer",
+    (temperature) => temperature >= SUMMER_FROM,
+  );
   if (monthSnowDays !== null) {
     markSnowWinter(seasons, monthTemperatures, monthSnowDays);
   } else {
     // Winter needs room for its 3 months and one month of spring and autumn around it.
     const freeMonths = seasons.filter((name) => name === null).length;
     if (coldest < SNOW_WINTER_BELOW && freeMonths >= SEASON_CORE_MONTHS + 2) {
-      markSeason(seasons, monthTemperatures, findCoreStart(monthTemperatures, -1), "winter", (temperature) => temperature < FROST_BELOW);
+      markSeason(
+        seasons,
+        monthTemperatures,
+        findCoreStart(monthTemperatures, -1),
+        "winter",
+        (temperature) => temperature < FROST_BELOW,
+      );
     }
   }
   fillSpringAndAutumn(seasons, monthTemperatures);
@@ -241,7 +269,9 @@ export function pickSeasonOfEachMonth(monthTemperatures, monthSnowDays = null) {
 // The middle month of a season in seasons (the season of each month), or null when the season is not
 // there or lasts all year. A season can run over the new year, like a winter from November to March.
 export function getMiddleMonthOf(seasons, season) {
-  const firstMonth = seasons.findIndex((name, month) => name === season && seasons[getMonthAfter(month, -1)] !== season);
+  const firstMonth = seasons.findIndex(
+    (name, month) => name === season && seasons[getMonthAfter(month, -1)] !== season,
+  );
   if (firstMonth === -1) {
     return null;
   }
@@ -326,7 +356,11 @@ function makeClimate(monthTemperatures, monthSnowDays, monthRain) {
 
 // True for a list of 12 numbers, one for each month.
 function isMonthNumbers(value) {
-  if (Array.isArray(value) && value.length === 12 && value.every((number) => Number.isFinite(number))) {
+  if (
+    Array.isArray(value) &&
+    value.length === 12 &&
+    value.every((number) => Number.isFinite(number))
+  ) {
     return true;
   }
   return false;
@@ -360,7 +394,11 @@ function readSavedClimate(key) {
 }
 
 function saveClimate(key, climate) {
-  const saved = { monthTemperatures: climate.monthTemperatures, monthSnowDays: climate.monthSnowDays, monthRain: climate.monthRain };
+  const saved = {
+    monthTemperatures: climate.monthTemperatures,
+    monthSnowDays: climate.monthSnowDays,
+    monthRain: climate.monthRain,
+  };
   saveJson(SAVED_CLIMATE_KEY_START + key, saved);
 }
 
@@ -381,7 +419,9 @@ async function askForClimate(key, latitude, longitude, failures) {
     daily: "temperature_2m_mean,snowfall_sum,precipitation_sum",
   });
   try {
-    const response = await fetch("https://archive-api.open-meteo.com/v1/archive?" + params.toString());
+    const response = await fetch(
+      "https://archive-api.open-meteo.com/v1/archive?" + params.toString(),
+    );
     if (!response.ok) {
       rememberFailure(key, failures);
       return;
@@ -546,7 +586,10 @@ export function getBeachTreesWith(monthTemperatures, monthRain = null) {
   if (coldest <= MILD_WINTER_ABOVE) {
     return "birch";
   }
-  if (Math.max(...monthTemperatures) >= STONE_PINES_WARMEST_FROM && hasDrySummer(monthTemperatures, monthRain)) {
+  if (
+    Math.max(...monthTemperatures) >= STONE_PINES_WARMEST_FROM &&
+    hasDrySummer(monthTemperatures, monthRain)
+  ) {
     return "stonePines";
   }
   return "leafyTrees";

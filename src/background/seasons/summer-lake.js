@@ -24,7 +24,12 @@ import {
   NEAR_MOUNTAINS,
   drawMountains,
 } from "../drawing/mountains.js";
-import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
+import {
+  drawShoreForest,
+  drawShoreLine,
+  makeLeafyTreeModel,
+  makeShoreForestModels,
+} from "../drawing/trees.js";
 import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
@@ -108,7 +113,6 @@ export const SUMMER_LAKE_COLORS = {
   lilyFlowers: ["#ffffff", "#ffb4d0"],
 };
 
-
 // The jetty goes straight out from the shore, away from us, so it gets narrower toward its far end.
 // x is its middle. It is 2 m wide, on the scale of sizes.js.
 const JETTY = { x: 210, nearY: 141, farY: 129, widthMeters: 1.6 };
@@ -139,7 +143,12 @@ const LILY_PADS = [
 export const SUMMER_LAKE_MODELS = [
   ...makeShoreForestModels(getSummerLakeForestColors, 4),
   // The lilies and the jetty lie on the water, in the far layer, so the meadow covers their near edge.
-  makeModel("water lilies", { left: 110, top: 132, width: 126, height: 5 }, drawWaterLiliesOnLake, "far"),
+  makeModel(
+    "water lilies",
+    { left: 110, top: 132, width: 126, height: 5 },
+    drawWaterLiliesOnLake,
+    "far",
+  ),
   makeModel("jetty", getJettyBox(), drawJettyOnWater, "far"),
   makeLeafyTreeModel("leafy tree 1", 24, 172, 79),
   makeLeafyTreeModel("leafy tree 2", 66, 166, 54),
@@ -172,7 +181,12 @@ function getSummerLakeForestColors(colors) {
 
 // The far forest for a join. The scene itself draws it as models.
 function drawSummerLakeForest(colors, fromX, toX) {
-  drawShoreForest(getSummerLakeForestColors(colors), getFarShoreColor(colors, colors.farBush[0]), fromX, toX);
+  drawShoreForest(
+    getSummerLakeForestColors(colors),
+    getFarShoreColor(colors, colors.farBush[0]),
+    fromX,
+    toX,
+  );
 }
 
 // The half width of the jetty at a y, in grid steps on the fine grid: 1 m at the scale of that y.
@@ -183,7 +197,12 @@ function getJettyHalfWidth(y) {
 function getJettyBox() {
   const halfWidth = getJettyHalfWidth(JETTY.nearY);
   // The box takes in the posts on the left and the shadow on the right.
-  return { left: JETTY.x - halfWidth - FINE_PIXEL, top: JETTY.farY, width: 2 * halfWidth + 1.5, height: JETTY.nearY - JETTY.farY + 3 };
+  return {
+    left: JETTY.x - halfWidth - FINE_PIXEL,
+    top: JETTY.farY,
+    width: 2 * halfWidth + 1.5,
+    height: JETTY.nearY - JETTY.farY + 3,
+  };
 }
 
 // The wooden jetty, seen from the shore: a deck of planks across it, narrower toward the far end. The
@@ -216,7 +235,10 @@ function drawJetty(colors) {
     ctx.fillStyle = colors.jetty;
     if (y >= nextGapY) {
       ctx.fillStyle = colors.jettyGap;
-      nextGapY = y + toFinePixel(PLANK_STEPS * getStepsPerMeter(y) / getStepsPerMeter(JETTY.nearY)) + FINE_PIXEL;
+      nextGapY =
+        y +
+        toFinePixel((PLANK_STEPS * getStepsPerMeter(y)) / getStepsPerMeter(JETTY.nearY)) +
+        FINE_PIXEL;
     }
     ctx.fillRect(left, y, width, FINE_PIXEL);
     // The left edge catches the light, the right edge is in shade.
@@ -282,7 +304,15 @@ export function drawSummerLakeBase(colors, time, fromX, toX, getGroundTopY) {
 // The mountains, the far forest and the skyline, for the strip between two scenes (see joins.js).
 // getHeightShare makes the mountains sink into the sea, in the join next to the beach.
 export function drawSummerLakeFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(
+    FAR_MOUNTAINS,
+    colors.farMountain,
+    colors.mountainSnow,
+    colors,
+    fromX,
+    toX,
+    getHeightShare,
+  );
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
   drawSummerLakeForest(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);

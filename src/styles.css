@@ -2,28 +2,37 @@
    so a fine pixel is the bigger of 1/640 of the width and 1/360 of the height. The small text and the
    weather icon use it, so they sit on the same pixel grid as the scene. */
 :root {
-    --fine-pixel: max(100vw / 640, 100vh / 360);
-    /* The corners of a dark box in pixel art: cut in 2 steps of one fine pixel each. */
-    --corner: var(--fine-pixel);
-    --pixel-corners: polygon(
-        0 calc(2 * var(--corner)), var(--corner) calc(2 * var(--corner)), var(--corner) var(--corner),
-        calc(2 * var(--corner)) var(--corner), calc(2 * var(--corner)) 0,
-        calc(100% - 2 * var(--corner)) 0, calc(100% - 2 * var(--corner)) var(--corner),
-        calc(100% - var(--corner)) var(--corner), calc(100% - var(--corner)) calc(2 * var(--corner)),
-        100% calc(2 * var(--corner)),
-        100% calc(100% - 2 * var(--corner)), calc(100% - var(--corner)) calc(100% - 2 * var(--corner)),
-        calc(100% - var(--corner)) calc(100% - var(--corner)), calc(100% - 2 * var(--corner)) calc(100% - var(--corner)),
-        calc(100% - 2 * var(--corner)) 100%,
-        calc(2 * var(--corner)) 100%, calc(2 * var(--corner)) calc(100% - var(--corner)),
-        var(--corner) calc(100% - var(--corner)), var(--corner) calc(100% - 2 * var(--corner)),
-        0 calc(100% - 2 * var(--corner))
-    );
+  --fine-pixel: max(100vw / 640, 100vh / 360);
+  /* The corners of a dark box in pixel art: cut in 2 steps of one fine pixel each. */
+  --corner: var(--fine-pixel);
+  --pixel-corners: polygon(
+    0 calc(2 * var(--corner)),
+    var(--corner) calc(2 * var(--corner)),
+    var(--corner) var(--corner),
+    calc(2 * var(--corner)) var(--corner),
+    calc(2 * var(--corner)) 0,
+    calc(100% - 2 * var(--corner)) 0,
+    calc(100% - 2 * var(--corner)) var(--corner),
+    calc(100% - var(--corner)) var(--corner),
+    calc(100% - var(--corner)) calc(2 * var(--corner)),
+    100% calc(2 * var(--corner)),
+    100% calc(100% - 2 * var(--corner)),
+    calc(100% - var(--corner)) calc(100% - 2 * var(--corner)),
+    calc(100% - var(--corner)) calc(100% - var(--corner)),
+    calc(100% - 2 * var(--corner)) calc(100% - var(--corner)),
+    calc(100% - 2 * var(--corner)) 100%,
+    calc(2 * var(--corner)) 100%,
+    calc(2 * var(--corner)) calc(100% - var(--corner)),
+    var(--corner) calc(100% - var(--corner)),
+    var(--corner) calc(100% - 2 * var(--corner)),
+    0 calc(100% - 2 * var(--corner))
+  );
 }
 
 /* Black behind the scene, so the page is dark before the scene is drawn or when it fails. */
 body {
-    margin: 0;
-    background: #000;
+  margin: 0;
+  background: #000;
 }
 
 /* The canvas is small. The browser scales it up to fill the screen,
@@ -31,24 +40,24 @@ body {
    mode, over it (see look.js). */
 #background,
 #cells {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    image-rendering: pixelated;
-    pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 #clock-container {
-    display: flex;
-    /* The place name, the clock, and the weather under it. */
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 90vh;
-    position: relative;
+  display: flex;
+  /* The place name, the clock, and the weather under it. */
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 90vh;
+  position: relative;
 }
 
 /* The pixel digits of the clock (see clock.js). The canvas is 95 pixels wide, and one canvas pixel is
@@ -56,9 +65,9 @@ body {
    bigger of 1/320 of the width and 1/180 of the height. On a narrow phone, the clock shrinks to fit.
    "pixelated" keeps every pixel sharp. */
 #clock-pixels {
-    display: block;
-    width: min(94vw, max(29.69vw, 52.78vh));
-    image-rendering: pixelated;
+  display: block;
+  width: min(94vw, max(29.69vw, 52.78vh));
+  image-rendering: pixelated;
 }
 
 /* The small text in the pixel font: the place name and the weather. drawSmallText (pixel-font.js) sets
@@ -66,84 +75,84 @@ body {
    canvas has 1 pixel of outline on each side. The margin takes back the one on the top and the left,
    so the letters stay where they were and line up with the parts next to them, like the weather icon. */
 .pixel-text {
-    display: block;
-    max-width: 94vw;
-    height: auto;
-    margin: calc(-1 * var(--fine-pixel)) 0 0 calc(-1 * var(--fine-pixel));
-    image-rendering: pixelated;
+  display: block;
+  max-width: 94vw;
+  height: auto;
+  margin: calc(-1 * var(--fine-pixel)) 0 0 calc(-1 * var(--fine-pixel));
+  image-rendering: pixelated;
 }
 
 /* The place name above the clock, with the city search that opens under it. */
 #place-area {
-    position: relative;
-    margin-bottom: calc(2 * var(--fine-pixel));
+  position: relative;
+  margin-bottom: calc(2 * var(--fine-pixel));
 }
 
 /* The place name, and the house button next to it while a searched city shows. The row stays on the
    screen: a long name shrinks (min-width: 0 lets it), and the magnifier and the house keep their size. */
 #place-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: calc(1 * var(--fine-pixel));
-    max-width: 94vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(1 * var(--fine-pixel));
+  max-width: 94vw;
 }
 
 #place,
 #place-pixels {
-    min-width: 0;
+  min-width: 0;
 }
 
 #place-search-icon,
 #place-home {
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 /* The place name with the magnifier, and the house: buttons without the look of a form button. On
    hover and while the search is open, a dark box shows that they can be clicked. */
 #place,
 #place-home {
-    display: flex;
-    align-items: center;
-    gap: calc(3 * var(--fine-pixel));
-    padding: calc(2 * var(--fine-pixel)) calc(3 * var(--fine-pixel));
-    border: none;
-    background: transparent;
-    clip-path: var(--chip-corners);
-    cursor: pointer;
-    --place-hover: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--fine-pixel));
+  padding: calc(2 * var(--fine-pixel)) calc(3 * var(--fine-pixel));
+  border: none;
+  background: transparent;
+  clip-path: var(--chip-corners);
+  cursor: pointer;
+  --place-hover: rgba(0, 0, 0, 0.35);
 }
 
 /* hidden must win over display: flex above. */
 #place-home[hidden] {
-    display: none;
+  display: none;
 }
 
 #place[aria-expanded="true"] {
-    background: var(--place-hover);
+  background: var(--place-hover);
 }
 
 /* Only with a mouse: after a tap on a phone, the hover color would stay on. */
 @media (hover: hover) {
-    #place:hover,
-    #place-home:hover {
-        background: var(--place-hover);
-    }
+  #place:hover,
+  #place-home:hover {
+    background: var(--place-hover);
+  }
 }
 
 /* Text that only screen readers read: on the page, but 1 pixel big and clipped. */
 .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* The clock holds the weather line under it. */
 #clock {
-    position: relative;
+  position: relative;
 }
 
 /* The weather under the clock: the icon, then the text. The icon is as tall as a capital letter, and
@@ -151,131 +160,131 @@ body {
    under the clock and takes no room in the page, so the clock stays in place when the weather comes
    or changes. */
 #weather-widget {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    display: flex;
-    align-items: flex-start;
-    gap: calc(3 * var(--fine-pixel));
-    margin-top: calc(4 * var(--fine-pixel));
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(3 * var(--fine-pixel));
+  margin-top: calc(4 * var(--fine-pixel));
 }
 
 /* hidden must win over display: flex above. */
 #weather-widget[hidden] {
-    display: none;
+  display: none;
 }
 
 /* The city search right under the place name, in the same dark box as the demo panel. It floats over
    the scene, so the clock does not move when it opens. */
 #city-search {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 3;
-    width: min(22rem, 94vw);
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-top: 0.3rem;
-    padding: 0.5em 0.6em;
-    /* Darker than the panel, so the clock digits under it do not show through the names. */
-    background: rgba(0, 0, 0, 0.88);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: min(22rem, 94vw);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  padding: 0.5em 0.6em;
+  /* Darker than the panel, so the clock digits under it do not show through the names. */
+  background: rgba(0, 0, 0, 0.88);
 }
 
 #city-search[hidden] {
-    display: none;
+  display: none;
 }
 
 #city-search input::placeholder {
-    color: var(--panel-faint);
+  color: var(--panel-faint);
 }
 
 #city-search button[hidden] {
-    display: none;
+  display: none;
 }
 
 /* The matching cities, one button per line, in one well (.panel-group) like the panel buttons. */
 #city-choices {
-    flex-direction: column;
-    margin: 0;
-    list-style: none;
+  flex-direction: column;
+  margin: 0;
+  list-style: none;
 }
 
 #city-choices:empty {
-    display: none;
+  display: none;
 }
 
 /* A long name wraps. */
 #city-choices button {
-    width: 100%;
-    text-align: left;
-    white-space: normal;
+  width: 100%;
+  text-align: left;
+  white-space: normal;
 }
 
 .city-region {
-    color: var(--panel-dim);
+  color: var(--panel-dim);
 }
 
 #city-choices .is-marked .city-region {
-    color: inherit;
+  color: inherit;
 }
 
 /* Empty, it takes no room but stays on the page, so a screen reader reads the text that comes in.
    With display: none the live region would be gone, and the first message is often not read. */
 #city-message:empty {
-    position: absolute;
+  position: absolute;
 }
 
 /* The icon is 11 x 7 pixels, one fine pixel each, like the text. "pixelated" keeps it sharp. */
 #weather-icon {
-    width: calc(11 * var(--fine-pixel));
-    height: calc(7 * var(--fine-pixel));
-    image-rendering: pixelated;
+  width: calc(11 * var(--fine-pixel));
+  height: calc(7 * var(--fine-pixel));
+  image-rendering: pixelated;
 }
 
 /* The test sheets (?icons and ?favicon, see test-sheets.js): small pictures at a big size, on black
    over the scene. The weather icons and the favicon are 6 times their size. */
 .test-sheet {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: grid;
-    gap: calc(6 * var(--fine-pixel));
-    align-items: center;
-    justify-items: center;
-    align-content: center;
-    justify-content: center;
-    background: #000000;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  gap: calc(6 * var(--fine-pixel));
+  align-items: center;
+  justify-items: center;
+  align-content: center;
+  justify-content: center;
+  background: #000000;
 }
 
 .big-weather-icon {
-    width: calc(11 * 6 * var(--fine-pixel));
-    height: calc(7 * 6 * var(--fine-pixel));
-    image-rendering: pixelated;
+  width: calc(11 * 6 * var(--fine-pixel));
+  height: calc(7 * 6 * var(--fine-pixel));
+  image-rendering: pixelated;
 }
 
 .favicon-cell {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .big-favicon {
-    width: 192px;
-    height: 192px;
-    image-rendering: pixelated;
+  width: 192px;
+  height: 192px;
+  image-rendering: pixelated;
 }
 
 /* The real sizes stand side by side under the big one. The browser scales them like a tab does. */
 .favicon-cell div {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* The panel under the clock, its 2 tabs, and the button that shows it again after Hide (see
@@ -284,168 +293,182 @@ body {
    is in rem only, so browser zoom makes it bigger in step (WCAG 1.4.4). The grey texts keep a contrast
    of 4.5:1 (WCAG AA) on the panel, also over a white sky: --panel-faint 4.9:1, --panel-dim 6.7:1. */
 :root {
-    --panel-font: "Cascadia Mono", Consolas, ui-monospace, monospace;
-    --panel-font-size: 1rem;
-    --panel-ink: #ffffff;
-    --panel-dim: #c4c4c4;
-    --panel-faint: #a8a8a8;
-    --panel-background: rgba(0, 0, 0, 0.78);
-    --panel-well: rgba(255, 255, 255, 0.09);
-    --panel-hover: rgba(255, 255, 255, 0.18);
-    /* A tab or the show button under the mouse: solid, a little lighter than the panel, so it does not
+  --panel-font: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --panel-font-size: 1rem;
+  --panel-ink: #ffffff;
+  --panel-dim: #c4c4c4;
+  --panel-faint: #a8a8a8;
+  --panel-background: rgba(0, 0, 0, 0.78);
+  --panel-well: rgba(255, 255, 255, 0.09);
+  --panel-hover: rgba(255, 255, 255, 0.18);
+  /* A tab or the show button under the mouse: solid, a little lighter than the panel, so it does not
        let the scene through. */
-    --panel-solid-hover: #262626;
-    --panel-focus: #ffd98a;
-    /* A small corner: one pixel step cut off, like a pixel-art button. */
-    --chip-corners: polygon(
-        0 var(--corner), var(--corner) var(--corner), var(--corner) 0,
-        calc(100% - var(--corner)) 0, calc(100% - var(--corner)) var(--corner),
-        100% var(--corner), 100% calc(100% - var(--corner)),
-        calc(100% - var(--corner)) calc(100% - var(--corner)), calc(100% - var(--corner)) 100%,
-        var(--corner) 100%, var(--corner) calc(100% - var(--corner)), 0 calc(100% - var(--corner))
-    );
-    /* A tab: only the top corners are cut, in 2 steps, so it sits on the panel. */
-    --tab-corners: polygon(
-        0 100%, 0 calc(2 * var(--corner)), var(--corner) calc(2 * var(--corner)), var(--corner) var(--corner),
-        calc(2 * var(--corner)) var(--corner), calc(2 * var(--corner)) 0,
-        calc(100% - 2 * var(--corner)) 0, calc(100% - 2 * var(--corner)) var(--corner),
-        calc(100% - var(--corner)) var(--corner), calc(100% - var(--corner)) calc(2 * var(--corner)),
-        100% calc(2 * var(--corner)), 100% 100%
-    );
+  --panel-solid-hover: #262626;
+  --panel-focus: #ffd98a;
+  /* A small corner: one pixel step cut off, like a pixel-art button. */
+  --chip-corners: polygon(
+    0 var(--corner),
+    var(--corner) var(--corner),
+    var(--corner) 0,
+    calc(100% - var(--corner)) 0,
+    calc(100% - var(--corner)) var(--corner),
+    100% var(--corner),
+    100% calc(100% - var(--corner)),
+    calc(100% - var(--corner)) calc(100% - var(--corner)),
+    calc(100% - var(--corner)) 100%,
+    var(--corner) 100%,
+    var(--corner) calc(100% - var(--corner)),
+    0 calc(100% - var(--corner))
+  );
+  /* A tab: only the top corners are cut, in 2 steps, so it sits on the panel. */
+  --tab-corners: polygon(
+    0 100%,
+    0 calc(2 * var(--corner)),
+    var(--corner) calc(2 * var(--corner)),
+    var(--corner) var(--corner),
+    calc(2 * var(--corner)) var(--corner),
+    calc(2 * var(--corner)) 0,
+    calc(100% - 2 * var(--corner)) 0,
+    calc(100% - 2 * var(--corner)) var(--corner),
+    calc(100% - var(--corner)) var(--corner),
+    calc(100% - var(--corner)) calc(2 * var(--corner)),
+    100% calc(2 * var(--corner)),
+    100% 100%
+  );
 }
 
 #panel {
-    position: fixed;
-    bottom: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    /* 50em leaves room for the key tip at the right end of the Mode row. */
-    width: min(50em, calc(100% - 2rem));
-    color: var(--panel-ink);
-    font-family: var(--panel-font);
-    font-size: var(--panel-font-size);
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  /* 50em leaves room for the key tip at the right end of the Mode row. */
+  width: min(50em, calc(100% - 2rem));
+  color: var(--panel-ink);
+  font-family: var(--panel-font);
+  font-size: var(--panel-font-size);
 }
 
 /* The tabs start after the stepped corner of the box. */
 .panel-tabs {
-    display: flex;
-    gap: calc(2 * var(--fine-pixel));
-    padding-left: calc(3 * var(--fine-pixel));
+  display: flex;
+  gap: calc(2 * var(--fine-pixel));
+  padding-left: calc(3 * var(--fine-pixel));
 }
 
 /* A dark box in the panel style: the panel, the edit bar, the city search and the rotate hint. */
 .pixel-box {
-    background: var(--panel-background);
-    clip-path: var(--pixel-corners);
-    color: var(--panel-ink);
-    font-family: var(--panel-font);
-    font-size: var(--panel-font-size);
+  background: var(--panel-background);
+  clip-path: var(--pixel-corners);
+  color: var(--panel-ink);
+  font-family: var(--panel-font);
+  font-size: var(--panel-font-size);
 }
 
 .panel-box {
-    box-sizing: border-box;
-    padding: 0.6em 0.7em 0.65em;
+  box-sizing: border-box;
+  padding: 0.6em 0.7em 0.65em;
 }
 
 /* The edit bar sits at the top, in the same style as the panel. */
 #edit-bar {
-    position: fixed;
-    top: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    display: flex;
-    /* On a small screen the buttons go on to a second row. */
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5em;
-    max-width: calc(100% - 2rem);
-    box-sizing: border-box;
-    padding: 0.4em 0.6em;
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  /* On a small screen the buttons go on to a second row. */
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
+  max-width: calc(100% - 2rem);
+  box-sizing: border-box;
+  padding: 0.4em 0.6em;
 }
 
 /* The list of kinds next to Add looks like a button (the shared rules below). */
 #edit-bar select {
-    appearance: none;
+  appearance: none;
 }
 
 #edit-bar option {
-    background: #1c1c1c;
-    color: var(--panel-ink);
+  background: #1c1c1c;
+  color: var(--panel-ink);
 }
 
 #edit-info {
-    white-space: nowrap;
+  white-space: nowrap;
 }
 
 /* hidden must win over display: flex above. */
 #edit-bar[hidden] {
-    display: none;
+  display: none;
 }
 
 .panel-header {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.3em 0.6em;
-    margin-bottom: 0.55em;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.3em 0.6em;
+  margin-bottom: 0.55em;
 }
 
 #panel-status {
-    font-size: 1.12em;
-    font-weight: bold;
+  font-size: 1.12em;
+  font-weight: bold;
 }
 
 /* The sun times sit between the status and the buttons on the right. On a narrow screen they go
    to the next line as one piece. */
 #panel-sun-times {
-    flex: 1;
-    white-space: nowrap;
+  flex: 1;
+  white-space: nowrap;
 }
 
 /* The rows of one tab. hidden must win over display: grid. */
 .panel-rows {
-    display: grid;
-    gap: 0.45em;
+  display: grid;
+  gap: 0.45em;
 }
 
 .panel-rows[hidden] {
-    display: none;
+  display: none;
 }
 
 .panel-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45em;
 }
 
 /* The first row of the World tab spreads the seasons, Now and the times of day over the width. */
 #world-rows > .panel-row:first-child {
-    justify-content: space-between;
+  justify-content: space-between;
 }
 
 /* A hint and the i button take the free space, so they stand at the right end of their row. */
 .panel-row > .panel-hint,
 #panel-info {
-    margin-left: auto;
+  margin-left: auto;
 }
 
 /* The name of a row, like "Day" or "Mode". The fixed width lines up the groups below each other. */
 .panel-label {
-    width: 3.4em;
-    color: var(--panel-dim);
+  width: 3.4em;
+  color: var(--panel-dim);
 }
 
 /* A group of buttons in one well, so it reads as one control. */
 .panel-group {
-    display: flex;
-    flex-wrap: wrap;
-    padding: calc(0.5 * var(--fine-pixel));
-    background: var(--panel-well);
-    clip-path: var(--chip-corners);
+  display: flex;
+  flex-wrap: wrap;
+  padding: calc(0.5 * var(--fine-pixel));
+  background: var(--panel-well);
+  clip-path: var(--chip-corners);
 }
 
 /* The buttons, the text box and the list of every dark box (.pixel-box), and the tabs and the show
@@ -454,33 +477,33 @@ body {
 #panel .panel-tab,
 #panel-show,
 .pixel-box :is(button, input[type="text"], select) {
-    padding: 0.28em 0.6em;
-    border: none;
-    background: var(--panel-well);
-    clip-path: var(--chip-corners);
-    color: var(--panel-ink);
-    font-family: var(--panel-font);
-    font-size: inherit;
-    white-space: nowrap;
-    cursor: pointer;
-    /* 24px is the smallest target a finger or a shaky hand can hit (WCAG 2.5.8). */
-    min-height: 24px;
+  padding: 0.28em 0.6em;
+  border: none;
+  background: var(--panel-well);
+  clip-path: var(--chip-corners);
+  color: var(--panel-ink);
+  font-family: var(--panel-font);
+  font-size: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  /* 24px is the smallest target a finger or a shaky hand can hit (WCAG 2.5.8). */
+  min-height: 24px;
 }
 
 /* In a well, a button has no background of its own. */
 .pixel-box .panel-group button {
-    background: transparent;
+  background: transparent;
 }
 
 @media (hover: hover) {
-    #panel .panel-tab:hover,
-    #panel-show:hover {
-        background: var(--panel-solid-hover);
-    }
+  #panel .panel-tab:hover,
+  #panel-show:hover {
+    background: var(--panel-solid-hover);
+  }
 
-    .pixel-box button:hover:not(:disabled) {
-        background: var(--panel-hover);
-    }
+  .pixel-box button:hover:not(:disabled) {
+    background: var(--panel-hover);
+  }
 }
 
 /* The picked button (aria-pressed, so a screen reader hears it too), the open credits, and the city
@@ -489,8 +512,8 @@ body {
 .pixel-box button[aria-pressed="true"]:hover,
 #panel-info[aria-expanded="true"],
 #city-choices button.is-marked {
-    background: var(--panel-ink);
-    color: #000000;
+  background: var(--panel-ink);
+  color: #000000;
 }
 
 /* The outline of the browser would be cut off by the clip-path, so the focus ring is inside. */
@@ -499,292 +522,294 @@ body {
 #place:focus-visible,
 #place-home:focus-visible,
 .pixel-box :is(button, input, select):focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--panel-focus);
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--panel-focus);
 }
 
 /* On a white picked button the yellow ring hardly shows, so it gets a black ring inside. */
 .pixel-box button[aria-pressed="true"]:focus-visible {
-    box-shadow: inset 0 0 0 2px #000000, inset 0 0 0 4px var(--panel-focus);
+  box-shadow:
+    inset 0 0 0 2px #000000,
+    inset 0 0 0 4px var(--panel-focus);
 }
 
 .pixel-box button:disabled {
-    color: var(--panel-faint);
-    cursor: default;
+  color: var(--panel-faint);
+  cursor: default;
 }
 
 /* The tabs: a dark tab, and the open one in the color of the box, so it joins the box. */
 #panel .panel-tab {
-    padding: 0.3em 1em 0.25em;
-    background: rgba(0, 0, 0, 0.7);
-    clip-path: var(--tab-corners);
-    color: var(--panel-dim);
+  padding: 0.3em 1em 0.25em;
+  background: rgba(0, 0, 0, 0.7);
+  clip-path: var(--tab-corners);
+  color: var(--panel-dim);
 }
 
 #panel .panel-tab[aria-selected="true"] {
-    background: var(--panel-background);
-    color: var(--panel-ink);
-    font-weight: bold;
+  background: var(--panel-background);
+  color: var(--panel-ink);
+  font-weight: bold;
 }
 
 /* The key of a tab or of the show button, like the M in "Mode M". */
 .key {
-    color: var(--panel-faint);
-    font-weight: normal;
+  color: var(--panel-faint);
+  font-weight: normal;
 }
 
 /* On the darker tab that is not open, the faint key would be too faint to read. */
 #panel .panel-tab[aria-selected="false"] .key {
-    color: var(--panel-dim);
+  color: var(--panel-dim);
 }
 
 /* With the single-key shortcuts off (the Keys button, see panel.js), the key tips go away. */
 .keys-off .key,
 .keys-off .key-tip {
-    display: none;
+  display: none;
 }
 
 /* A screen with no mouse, like a phone, mostly has no keyboard either, so the key tips go away. */
 @media (any-hover: none) {
-    .key,
-    .key-tip {
-        display: none;
-    }
+  .key,
+  .key-tip {
+    display: none;
+  }
 
-    /* iPhone Safari zooms the page into a text box with smaller text than 16px. */
-    #city-input {
-        font-size: max(16px, 1em);
-    }
+  /* iPhone Safari zooms the page into a text box with smaller text than 16px. */
+  #city-input {
+    font-size: max(16px, 1em);
+  }
 }
 
 /* The dots under a season button with more than one scene, like the dots under a photo slider:
    one square per scene, filled for the scene in view (see showSceneDots in world-tab.js). They take the
    text color, so they show on a lit button too. */
 .scene-dots {
-    display: flex;
-    justify-content: center;
-    gap: 0.3em;
-    margin-top: 0.15em;
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+  margin-top: 0.15em;
 }
 
 .scene-dot {
-    width: 0.4em;
-    height: 0.4em;
-    box-sizing: border-box;
-    border: 1px solid currentColor;
+  width: 0.4em;
+  height: 0.4em;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
 }
 
 .scene-dot.current {
-    background: currentColor;
+  background: currentColor;
 }
 
 /* "appearance: none" removes the browser's own slider look,
    so the sky colors from world-tab.js show as the background. */
 #panel-hour {
-    appearance: none;
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    height: 0.9em;
-    margin: 0.15em 0 0;
-    background: #555555;
-    cursor: pointer;
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 0.9em;
+  margin: 0.15em 0 0;
+  background: #555555;
+  cursor: pointer;
 }
 
 /* The thumb has two names: one for Chrome and Safari, one for Firefox. */
 #panel-hour::-webkit-slider-thumb {
-    appearance: none;
-    width: 0.5em;
-    height: 1.35em;
-    border: 2px solid #000000;
-    background: var(--panel-ink);
+  appearance: none;
+  width: 0.5em;
+  height: 1.35em;
+  border: 2px solid #000000;
+  background: var(--panel-ink);
 }
 
 #panel-hour::-moz-range-thumb {
-    width: 0.5em;
-    height: 1.35em;
-    border: 2px solid #000000;
-    border-radius: 0;
-    background: var(--panel-ink);
+  width: 0.5em;
+  height: 1.35em;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background: var(--panel-ink);
 }
 
 .panel-hour-marks {
-    display: flex;
-    justify-content: space-between;
-    margin-top: -0.2em;
-    color: var(--panel-faint);
-    font-size: 0.8em;
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.2em;
+  color: var(--panel-faint);
+  font-size: 0.8em;
 }
 
 .panel-hint {
-    color: var(--panel-faint);
-    font-size: 0.85em;
+  color: var(--panel-faint);
+  font-size: 0.85em;
 }
 
 /* The data sources, small and grey under the last row, shown by the i button. */
 .panel-credits {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--panel-faint);
-    font-size: 0.85em;
-    line-height: 1.5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--panel-faint);
+  font-size: 0.85em;
+  line-height: 1.5;
 }
 
 /* One source with its license. A line breaks only between sources, never inside a name. */
 .panel-credits .credit {
-    white-space: nowrap;
+  white-space: nowrap;
 }
 
 .panel-credits a {
-    color: var(--panel-dim);
+  color: var(--panel-dim);
 }
 
 /* The maker's line stands out a little from the data sources under it. */
 .panel-credits .maker {
-    color: var(--panel-dim);
+  color: var(--panel-dim);
 }
 
 /* The Mode tab: a tile for each display mode, with a sample of its cells above its name. */
 .look-modes {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
 }
 
 #panel .look-mode {
-    display: grid;
-    justify-items: center;
-    gap: 0.25em;
-    padding: 0.4em 0.2em 0.3em;
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+  padding: 0.4em 0.2em 0.3em;
 }
 
 .look-sample {
-    display: flex;
-    align-items: center;
-    height: 1.3em;
-    padding: 0 0.25em;
-    font-size: 1.05em;
-    line-height: 1;
+  display: flex;
+  align-items: center;
+  height: 1.3em;
+  padding: 0 0.25em;
+  font-size: 1.05em;
+  line-height: 1;
 }
 
 /* On the picked tile, the sample sits on a dark strip, so its colors still show. */
 .look-mode[aria-pressed="true"] .look-sample {
-    background: #000000;
+  background: #000000;
 }
 
 .look-square {
-    width: 0.55em;
-    height: 0.55em;
+  width: 0.55em;
+  height: 0.55em;
 }
 
 /* A stone tile of the Mosaic sample: grout around it, and a lit top and left edge. */
 .look-tile {
-    width: 0.45em;
-    height: 0.45em;
-    margin: 0 0.06em;
-    box-shadow: inset 1px 1px rgba(255, 255, 255, 0.35);
+  width: 0.45em;
+  height: 0.45em;
+  margin: 0 0.06em;
+  box-shadow: inset 1px 1px rgba(255, 255, 255, 0.35);
 }
 
 .look-readout {
-    font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The show button sits where the panel is, so the panel opens and closes in the same place. */
 #panel-show {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 1rem;
-    z-index: 2;
-    padding: 0.4em 0.9em;
-    background: var(--panel-background);
-    font-size: var(--panel-font-size);
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 1rem;
+  z-index: 2;
+  padding: 0.4em 0.9em;
+  background: var(--panel-background);
+  font-size: var(--panel-font-size);
 }
 
 /* On a small screen, the open panel takes the lower part of the screen, so the clock moves to the
    top. The panel starts hidden there (isSmallScreen in panel.js). Its text is smaller there. */
 @media (max-width: 40rem), (max-height: 30rem) {
-    :root {
-        --panel-font-size: 0.8125rem;
-    }
+  :root {
+    --panel-font-size: 0.8125rem;
+  }
 
-    body:has(#panel:not([hidden])) #clock-container {
-        justify-content: flex-start;
-        padding-top: 1rem;
-        box-sizing: border-box;
-    }
+  body:has(#panel:not([hidden])) #clock-container {
+    justify-content: flex-start;
+    padding-top: 1rem;
+    box-sizing: border-box;
+  }
 }
 
 /* On a narrow screen, the mode tiles take 2 rows of 3. A row with a name keeps the name on the left: the
    buttons wrap inside their well, and the hint and the i button go under them. */
 @media (max-width: 40rem) {
-    .look-modes {
-        grid-auto-flow: row;
-        grid-template-columns: repeat(3, 1fr);
-    }
+  .look-modes {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+  }
 
-    .panel-row:has(> .panel-label) {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        justify-items: start;
-    }
+  .panel-row:has(> .panel-label) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+  }
 
-    .panel-row > .panel-hint,
-    #panel-info {
-        grid-column: 2;
-        justify-self: end;
-    }
+  .panel-row > .panel-hint,
+  #panel-info {
+    grid-column: 2;
+    justify-self: end;
+  }
 
-    .panel-row > .look-modes {
-        justify-self: stretch;
-    }
+  .panel-row > .look-modes {
+    justify-self: stretch;
+  }
 }
 
 /* On a low screen, like a phone on its side, the panel packs its rows closer, so it covers less of
    the clock. */
 @media (max-height: 30rem) {
-    .panel-box {
-        padding: 0.4em 0.6em 0.45em;
-    }
+  .panel-box {
+    padding: 0.4em 0.6em 0.45em;
+  }
 
-    .panel-header {
-        margin-bottom: 0.3em;
-    }
+  .panel-header {
+    margin-bottom: 0.3em;
+  }
 
-    .panel-rows {
-        gap: 0.25em;
-    }
+  .panel-rows {
+    gap: 0.25em;
+  }
 
-    #panel button {
-        padding: 0.18em 0.5em;
-    }
+  #panel button {
+    padding: 0.18em 0.5em;
+  }
 }
 
 /* The rotate hint shows only on a screen held upright, until it is closed (see rotate-hint.js). */
 #rotate-hint {
-    display: none;
-    position: fixed;
-    top: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-    align-items: center;
-    gap: 0.6em;
-    padding: 0.35em 0.4em 0.35em 0.8em;
-    white-space: nowrap;
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 0.4em 0.35em 0.8em;
+  white-space: nowrap;
 }
 
 @media (orientation: portrait) {
-    #rotate-hint:not(.closed) {
-        display: flex;
-    }
+  #rotate-hint:not(.closed) {
+    display: flex;
+  }
 }
 
 /* On an upright phone with the panel open, the clock is at the top too, so it goes under the hint.
    Else the hint covers the place name, the way into the city search. */
 @media (orientation: portrait) and (max-width: 40rem) {
-    body:has(#panel:not([hidden])):has(#rotate-hint:not(.closed)) #clock-container {
-        padding-top: 4rem;
-    }
+  body:has(#panel:not([hidden])):has(#rotate-hint:not(.closed)) #clock-container {
+    padding-top: 4rem;
+  }
 }

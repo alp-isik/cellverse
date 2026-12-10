@@ -65,9 +65,12 @@ function pressKeys() {
   if (!screenshotParams.has("keys")) {
     return;
   }
-  screenshotParams.get("keys").split(",").forEach((key) => {
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: key }));
-  });
+  screenshotParams
+    .get("keys")
+    .split(",")
+    .forEach((key) => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: key }));
+    });
 }
 
 // Turns a grid point into a point on the page, the other way around from getGridPoint in edit.js.
@@ -86,7 +89,10 @@ function getPagePoint(gridX, gridY) {
 // Clicks the buttons named in ?click=, by their ids, in order.
 function clickButtons() {
   if (screenshotParams.has("click")) {
-    screenshotParams.get("click").split(",").forEach((id) => document.getElementById(id).click());
+    screenshotParams
+      .get("click")
+      .split(",")
+      .forEach((id) => document.getElementById(id).click());
   }
 }
 

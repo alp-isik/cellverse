@@ -3,7 +3,13 @@
 import { HORIZON_Y, ctx } from "../drawing/canvas.js";
 import { mixColorSets } from "../drawing/colors.js";
 import { drawBands, drawCircle } from "../drawing/shapes.js";
-import { GOLDEN_HOURS, TWILIGHT_HOURS, getHoursFromNoon, getSunHeight, getTimeOfDay } from "./sun.js";
+import {
+  GOLDEN_HOURS,
+  TWILIGHT_HOURS,
+  getHoursFromNoon,
+  getSunHeight,
+  getTimeOfDay,
+} from "./sun.js";
 
 // tint and tintAmount color the ground: dark blue at night, warm at dusk.
 // starBrightness goes from 0 (no stars) to 1 (all stars).

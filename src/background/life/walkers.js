@@ -74,7 +74,8 @@ export function getGroupsOut(hour) {
 export function getWalkerX(groupIndex, gap, time, canSit) {
   const group = GROUPS[groupIndex];
   const stepsPerMeter = getStepsPerMeter(WALK_Y);
-  const walkedSteps = getWalkClock(groupIndex, time, canSit).seconds * group.speed * stepsPerMeter * group.direction;
+  const walkedSteps =
+    getWalkClock(groupIndex, time, canSit).seconds * group.speed * stepsPerMeter * group.direction;
   const groupX = wrap(group.startX + walkedSteps, WORLD_SPACING);
   return groupX - JOIN_WIDTH / 2 - gap * stepsPerMeter * group.direction;
 }

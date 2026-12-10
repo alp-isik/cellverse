@@ -9,7 +9,9 @@ import { drawLightningFlash } from "../src/background/weather/thunder.js";
 const AT_A_STRIKE = 7.05;
 
 function askForLessMotion(isAsked) {
-  vi.stubGlobal("matchMedia", (query) => ({ matches: isAsked && query.includes("prefers-reduced-motion") }));
+  vi.stubGlobal("matchMedia", (query) => ({
+    matches: isAsked && query.includes("prefers-reduced-motion"),
+  }));
 }
 
 describe("drawLightningFlash", () => {

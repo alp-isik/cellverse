@@ -43,7 +43,12 @@ function drawCloud(skyColors, puffs, x, bottomY) {
   const cloudColors = [skyColors.cloudShadow, skyColors.cloud, skyColors.cloudLight];
   const name = "cloud " + puffs.map((puff) => `${puff.dx},${puff.dy},${puff.r}`).join(" ");
   const area = getCloudArea(puffs);
-  const cloudCanvas = getCachedCanvas(name, cloudColors, () => drawCloudNow(skyColors, puffs, 0, 0), area);
+  const cloudCanvas = getCachedCanvas(
+    name,
+    cloudColors,
+    () => drawCloudNow(skyColors, puffs, 0, 0),
+    area,
+  );
   ctx.drawImage(cloudCanvas, x + area.x, bottomY + area.y, area.width, area.height);
 }
 
@@ -136,7 +141,11 @@ export function getCloudBottoms(time) {
   return getShownClouds().map((cloud) => {
     const x = getCloudX(cloud, time);
     const bottomPuffs = cloud.puffs.filter((puff) => puff.dy === 0);
-    return { left: x + bottomPuffs[0].dx, right: x + bottomPuffs[bottomPuffs.length - 1].dx, y: cloud.y };
+    return {
+      left: x + bottomPuffs[0].dx,
+      right: x + bottomPuffs[bottomPuffs.length - 1].dx,
+      y: cloud.y,
+    };
   });
 }
 
@@ -152,7 +161,8 @@ function getCloudCoverOfLight(position, radius, time) {
     const bottom = cloud.y;
     // How much of the light's width and height the box covers, each from 0 to 1.
     const coveredWidth = Math.min(right, position.x + radius) - Math.max(left, position.x - radius);
-    const coveredHeight = Math.min(bottom, position.y + radius) - Math.max(top, position.y - radius);
+    const coveredHeight =
+      Math.min(bottom, position.y + radius) - Math.max(top, position.y - radius);
     if (coveredWidth <= 0 || coveredHeight <= 0) {
       return;
     }

@@ -52,7 +52,15 @@ export function drawStonePath(colors) {
     // The row is drawn a little wider than the path. The clip cuts it to the path's edges.
     const middleX = getPathMiddleX(distance + rowHeight / 2);
     const rowHalfWidth = getPathHalfWidth(distance + rowHeight) + 2;
-    drawFlagstoneRow(colors, row, middleX - rowHalfWidth, middleX + rowHalfWidth, CABIN.baseY + distance, rowHeight, distance);
+    drawFlagstoneRow(
+      colors,
+      row,
+      middleX - rowHalfWidth,
+      middleX + rowHalfWidth,
+      CABIN.baseY + distance,
+      rowHeight,
+      distance,
+    );
     distance += rowHeight;
     row++;
   }
@@ -98,7 +106,15 @@ function drawFlagstoneRow(colors, row, leftX, rightX, topY, rowHeight, distance)
     if (toX - fromX >= 1) {
       const tone = Math.floor(pseudoRandom(stone, row + 3) * colors.stone.length);
       const hasSnow = pseudoRandom(row + 5, stone) > 0.7;
-      drawFlagstone(colors, fromX, topY, toX - fromX - FINE_PIXEL, rowHeight - FINE_PIXEL, tone, hasSnow);
+      drawFlagstone(
+        colors,
+        fromX,
+        topY,
+        toX - fromX - FINE_PIXEL,
+        rowHeight - FINE_PIXEL,
+        tone,
+        hasSnow,
+      );
     }
     stoneX += width;
     stone++;
@@ -119,4 +135,3 @@ function drawPathLantern(colors, x, baseY) {
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(postX - FINE_PIXEL, baseY - 7, 2, FINE_PIXEL);
 }
-

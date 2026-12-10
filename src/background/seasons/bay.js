@@ -22,7 +22,12 @@ import {
   drawMountains,
 } from "../drawing/mountains.js";
 import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
-import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
+import {
+  drawShoreForest,
+  drawShoreLine,
+  makeLeafyTreeModel,
+  makeShoreForestModels,
+} from "../drawing/trees.js";
 import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
@@ -75,7 +80,6 @@ export const BAY_COLORS = {
   palmLeafShade: SUMMER_COLORS.palmLeafShade,
   palmLeafBack: SUMMER_COLORS.palmLeafBack,
 };
-
 
 // The palm on the right, in front, where the spring scene has its big cherry tree. It leans to the
 // right, away from the leafy tree next to it.

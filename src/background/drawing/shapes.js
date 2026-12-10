@@ -1,6 +1,14 @@
 // Basic shapes: circles, pixel pictures, color bands and lines.
 
-import { FINE_PIXEL, PIXELS_PER_STEP, WIDTH, ctx, getCachedCanvas, toFinePixel, worldOffsetX } from "./canvas.js";
+import {
+  FINE_PIXEL,
+  PIXELS_PER_STEP,
+  WIDTH,
+  ctx,
+  getCachedCanvas,
+  toFinePixel,
+  worldOffsetX,
+} from "./canvas.js";
 
 // Draws a circle one fine row at a time, so the edges stay sharp.
 // The extra 0.25 stops a lone pixel from poking out at the top, bottom and sides.
@@ -24,7 +32,6 @@ export function pictureToCells(rows) {
   });
   return cells;
 }
-
 
 // Draws a picture in several colors. Each letter in rows is a key of palette, for example
 // { y: "#ffd84a" }. "." is empty. pixelSize is the size of one letter, in grid steps.
@@ -69,11 +76,17 @@ export function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
   const bandHeight = (bottomY - topY) / bandColors.length;
   // The bands start on a whole step, and the last one ends on a whole step, so the copy stays sharp.
   const areaTopY = Math.floor(topY);
-  const areaBottomY = Math.floor(topY + (bandColors.length - 1) * bandHeight) + Math.ceil(bandHeight);
+  const areaBottomY =
+    Math.floor(topY + (bandColors.length - 1) * bandHeight) + Math.ceil(bandHeight);
   const area = { x: fromX, y: areaTopY, width: toX - fromX, height: areaBottomY - areaTopY };
   // Each scene has its own world x, so 2 scenes with bands at the same place get their own canvas.
   const name = `bands ${worldOffsetX} ${fromX} ${toX} ${topY} ${bottomY}`;
-  const bandsCanvas = getCachedCanvas(name, bandColors, () => drawBandsNow(bandColors, topY, bottomY, fromX, toX), area);
+  const bandsCanvas = getCachedCanvas(
+    name,
+    bandColors,
+    () => drawBandsNow(bandColors, topY, bottomY, fromX, toX),
+    area,
+  );
   ctx.drawImage(bandsCanvas, area.x, area.y, area.width, area.height);
 }
 

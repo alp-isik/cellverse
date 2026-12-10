@@ -61,7 +61,11 @@ function makeFaviconUrl(season, look) {
   const iconCanvas = document.createElement("canvas");
   iconCanvas.width = ICON_GRID_SIZE;
   iconCanvas.height = ICON_GRID_SIZE;
-  const picture = makeIconPicture({ season, leftLight: look.leftLight, rightLight: look.rightLight });
+  const picture = makeIconPicture({
+    season,
+    leftLight: look.leftLight,
+    rightLight: look.rightLight,
+  });
   drawIconPicture(iconCanvas.getContext("2d"), picture);
   return iconCanvas.toDataURL("image/png");
 }

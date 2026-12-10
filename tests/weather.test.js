@@ -29,7 +29,9 @@ function moveTo(city) {
 function weatherAnswer(temperature, weatherCode) {
   return {
     ok: true,
-    json: async () => ({ current: { temperature_2m: temperature, weather_code: weatherCode, wind_speed_10m: 10 } }),
+    json: async () => ({
+      current: { temperature_2m: temperature, weather_code: weatherCode, wind_speed_10m: 10 },
+    }),
   };
 }
 

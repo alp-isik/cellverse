@@ -84,8 +84,22 @@ const SUN_CENTER = { x: 9, y: 9 };
 const MOON_CENTER = { x: 22, y: 9 };
 
 // Stars show in each upper pane that is night.
-const BRIGHT_STARS = [{ x: 18, y: 4 }, { x: 27, y: 5 }, { x: 26, y: 12 }, { x: 5, y: 4 }, { x: 12, y: 6 }, { x: 6, y: 12 }];
-const DIM_STARS = [{ x: 24, y: 3 }, { x: 19, y: 12 }, { x: 28, y: 9 }, { x: 9, y: 3 }, { x: 4, y: 8 }, { x: 13, y: 11 }];
+const BRIGHT_STARS = [
+  { x: 18, y: 4 },
+  { x: 27, y: 5 },
+  { x: 26, y: 12 },
+  { x: 5, y: 4 },
+  { x: 12, y: 6 },
+  { x: 6, y: 12 },
+];
+const DIM_STARS = [
+  { x: 24, y: 3 },
+  { x: 19, y: 12 },
+  { x: 28, y: 9 },
+  { x: 9, y: 3 },
+  { x: 4, y: 8 },
+  { x: 13, y: 11 },
+];
 
 // The light of the sun and the moon on the sea: one stripe per row, from column "from" to column "to".
 const SUN_LIGHT = [
@@ -208,7 +222,11 @@ function drawFrame(picture) {
   for (let y = 0; y < ICON_GRID_SIZE; y++) {
     for (let x = 0; x < ICON_GRID_SIZE; x++) {
       const isOutline = x === 0 || y === 0 || x === ICON_GRID_SIZE - 1 || y === ICON_GRID_SIZE - 1;
-      const isOuterWood = x < FRAME_WIDTH || y < FRAME_WIDTH || x >= ICON_GRID_SIZE - FRAME_WIDTH || y >= ICON_GRID_SIZE - FRAME_WIDTH;
+      const isOuterWood =
+        x < FRAME_WIDTH ||
+        y < FRAME_WIDTH ||
+        x >= ICON_GRID_SIZE - FRAME_WIDTH ||
+        y >= ICON_GRID_SIZE - FRAME_WIDTH;
       const isCross = (x >= CROSS_FROM && x <= CROSS_TO) || (y >= CROSS_FROM && y <= CROSS_TO);
       const isLightEdge = x === 1 || y === 1 || x === CROSS_FROM || y === CROSS_FROM;
       if (isOutline) {

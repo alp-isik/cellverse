@@ -69,14 +69,14 @@ const GLYPHS = {
   y: [".....", ".....", "#...#", "#...#", "#...#", "#...#", ".####", "....#", ".###."],
   z: [".....", ".....", "#####", "...#.", "..#..", ".#...", "#####"],
   // Letters that are not a plain letter with a mark.
-  "ı": ["...", "...", "##.", ".#.", ".#.", ".#.", "###"],
-  "ø": [".....", ".....", ".###.", "#..##", "#.#.#", "##..#", ".###."],
-  "Ø": [".###.", "#..##", "#..##", "#.#.#", "##..#", "##..#", ".###."],
-  "æ": [".......", ".......", ".##.##.", "...#..#", ".######", "#..#...", ".##.###"],
-  "Æ": [".####", "#.#..", "#.#..", "#####", "#.#..", "#.#..", "#.###"],
-  "ß": [".##.", "#..#", "#..#", "#.#.", "#..#", "#..#", "#.#."],
-  "ł": ["##.", ".#.", ".##", "##.", ".#.", ".#.", "###"],
-  "Ł": ["#....", "#....", "#.#..", "##...", "#....", "#....", "#####"],
+  ı: ["...", "...", "##.", ".#.", ".#.", ".#.", "###"],
+  ø: [".....", ".....", ".###.", "#..##", "#.#.#", "##..#", ".###."],
+  Ø: [".###.", "#..##", "#..##", "#.#.#", "##..#", "##..#", ".###."],
+  æ: [".......", ".......", ".##.##.", "...#..#", ".######", "#..#...", ".##.###"],
+  Æ: [".####", "#.#..", "#.#..", "#####", "#.#..", "#.#..", "#.###"],
+  ß: [".##.", "#..#", "#..#", "#.#.", "#..#", "#..#", "#.#."],
+  ł: ["##.", ".#.", ".##", "##.", ".#.", ".#.", "###"],
+  Ł: ["#....", "#....", "#.#..", "##...", "#....", "#....", "#####"],
   " ": ["..", "..", "..", "..", "..", "..", ".."],
   ",": ["..", "..", "..", "..", "..", ".#", ".#", "#."],
   ".": [".", ".", ".", ".", ".", ".", "#"],
@@ -212,7 +212,12 @@ function drawPieces(textCtx, layout, pixelSize, isBold, offset, color) {
   const litWidth = isBold ? 1 + BOLD_EXTRA : 1;
   textCtx.fillStyle = color;
   forEachLitPixel(layout, (x, y) => {
-    textCtx.fillRect(x * pixelSize + offset, y * pixelSize + offset, litWidth * pixelSize, pixelSize);
+    textCtx.fillRect(
+      x * pixelSize + offset,
+      y * pixelSize + offset,
+      litWidth * pixelSize,
+      pixelSize,
+    );
   });
 }
 
@@ -299,7 +304,12 @@ const HOUSE = [
 
 // Draws a small icon at the size of the small text, with the same outline.
 function drawSmallIcon(iconCanvas, rows) {
-  const layout = { pieces: [{ rows: rows, left: 0, top: 0 }], width: rows[0].length, top: 0, bottom: CAPITAL_HEIGHT };
+  const layout = {
+    pieces: [{ rows: rows, left: 0, top: 0 }],
+    width: rows[0].length,
+    top: 0,
+    bottom: CAPITAL_HEIGHT,
+  };
   drawOutlinedLayout(iconCanvas, layout);
   setSmallTextWidth(iconCanvas);
 }

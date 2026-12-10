@@ -1,7 +1,12 @@
 // Which landmarks a place gets: its own, or the ones of its area, also for a small place.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { AREA_LANDMARKS, PLACE_LANDMARKS, isLandmarkShown, showSkylineForCity } from "../src/background/places/skyline.js";
+import {
+  AREA_LANDMARKS,
+  PLACE_LANDMARKS,
+  isLandmarkShown,
+  showSkylineForCity,
+} from "../src/background/places/skyline.js";
 import { LANDMARKS } from "../src/background/places/landmarks.js";
 
 describe("the landmark of a place", () => {
@@ -10,14 +15,24 @@ describe("the landmark of a place", () => {
   });
 
   it("is the city's own landmarks, more than one for some", () => {
-    showSkylineForCity({ name: "Ankara", country_code: "TR", admin1: "Ankara", population: 5000000 });
+    showSkylineForCity({
+      name: "Ankara",
+      country_code: "TR",
+      admin1: "Ankara",
+      population: 5000000,
+    });
     expect(isLandmarkShown("Anıtkabir")).toBe(true);
     expect(isLandmarkShown("Atakule")).toBe(true);
     expect(isLandmarkShown("Blue Mosque")).toBe(false);
   });
 
   it("is the landmark of the area for a small town in it", () => {
-    showSkylineForCity({ name: "Göreme", country_code: "TR", admin1: "Nevşehir Province", population: 2000 });
+    showSkylineForCity({
+      name: "Göreme",
+      country_code: "TR",
+      admin1: "Nevşehir Province",
+      population: 2000,
+    });
     expect(isLandmarkShown("Rock Chimneys")).toBe(true);
   });
 

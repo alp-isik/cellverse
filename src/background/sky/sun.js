@@ -167,7 +167,9 @@ export function getTimeOfDay(hour, sunTimes) {
 export function getSkyLightPosition(hour, sunTimes) {
   if (sunTimes.polar === "day") {
     const dayProgress = wrapHour(hour - sunTimes.sunrise) / 24;
-    const sunHeight = Math.round(SUN_ARC_HEIGHT * Math.sin(toRadians(getSunHeight(hour, sunTimes))));
+    const sunHeight = Math.round(
+      SUN_ARC_HEIGHT * Math.sin(toRadians(getSunHeight(hour, sunTimes))),
+    );
     return {
       x: Math.round(20 + dayProgress * (WIDTH - 40)),
       y: HORIZON_Y - 6 - sunHeight,

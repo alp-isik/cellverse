@@ -180,6 +180,6 @@ function askBrowserForLocation() {
       if (error.code === error.PERMISSION_DENIED) {
         savePlace("declined");
       }
-    }
+    },
   );
 }

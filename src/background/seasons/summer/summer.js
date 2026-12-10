@@ -213,7 +213,12 @@ function fillColumns(fromX, topYs, getHeight) {
   for (let i = 1; i <= topYs.length; i++) {
     if (i === topYs.length || topYs[i] !== topYs[runStart]) {
       const topY = topYs[runStart];
-      ctx.fillRect(fromX + runStart * FINE_PIXEL, topY, (i - runStart) * FINE_PIXEL, getHeight(topY));
+      ctx.fillRect(
+        fromX + runStart * FINE_PIXEL,
+        topY,
+        (i - runStart) * FINE_PIXEL,
+        getHeight(topY),
+      );
       runStart = i;
     }
   }
@@ -263,9 +268,23 @@ export const SUMMER_MODELS = [
   onlyWithBeachTrees("leafyTrees", makeLeafyTreeModel("leafy tree", 30, 172, 79)),
   onlyWithBeachTrees("leafyTrees", makeLeafyTreeModel("small leafy tree", 8, 174, 45)),
   // The stone pine of a coast with a hot, dry summer, like Istanbul: a flat crown high on a bare trunk.
-  onlyWithBeachTrees("stonePines", makeStrokeTreeModel("stone pine", 34, 172, 79, (colors) => colors.stonePineNeedles, null, UMBRELLA_CROWN)),
+  onlyWithBeachTrees(
+    "stonePines",
+    makeStrokeTreeModel(
+      "stone pine",
+      34,
+      172,
+      79,
+      (colors) => colors.stonePineNeedles,
+      null,
+      UMBRELLA_CROWN,
+    ),
+  ),
   // The birch of a cold place. Its white trunk shows against the sand.
-  onlyWithBeachTrees("birch", makeStrokeTreeModel("birch", 58, 172, 70, (colors) => colors.birchLeaves)),
+  onlyWithBeachTrees(
+    "birch",
+    makeStrokeTreeModel("birch", 58, 172, 70, (colors) => colors.birchLeaves),
+  ),
   makeBeachTowelModel(),
 ];
 
@@ -298,7 +317,11 @@ export function drawSummer(colors, time, sky) {
   drawShore(colors, time);
   drawSandDots(colors);
   // The boardwalk does not move, so it is drawn once and copied after that.
-  const pathColors = { walkPath: colors.walkPath, walkPathEdge: colors.walkPathEdge, walkPathMark: colors.walkPathMark };
+  const pathColors = {
+    walkPath: colors.walkPath,
+    walkPathEdge: colors.walkPathEdge,
+    walkPathMark: colors.walkPathMark,
+  };
   drawCached("summer-path", pathColors, () => drawWalkPath(pathColors, true));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);

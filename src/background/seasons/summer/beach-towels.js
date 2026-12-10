@@ -44,7 +44,12 @@ export function makeBeachTowelModel() {
     if (isOpen) {
       // The shade of the umbrella on the sand, under it.
       ctx.fillStyle = colors.sandDot;
-      ctx.fillRect(poleX - umbrellaHalfWidth + 1, poleGroundY - FINE_PIXEL, 2 * umbrellaHalfWidth - 1, 2 * FINE_PIXEL);
+      ctx.fillRect(
+        poleX - umbrellaHalfWidth + 1,
+        poleGroundY - FINE_PIXEL,
+        2 * umbrellaHalfWidth - 1,
+        2 * FINE_PIXEL,
+      );
     }
     drawBeachUmbrella(colors, poleX, poleGroundY, umbrellaHeight, umbrellaHalfWidth, isOpen);
     drawBeachTowel(colors, LEFT_TOWEL_STRIPES, TOWEL.x, TOWEL.groundY, width, length);
@@ -69,7 +74,9 @@ function drawBeachTowel(colors, stripes, x, groundY, width, length) {
   for (let dy = 0; dy < length; dy += FINE_PIXEL) {
     // From the far end (0) to the near end (1).
     const nearShare = dy / (length - FINE_PIXEL);
-    const rowHalfWidth = toFinePixel((width / 2) * (TOWEL_FAR_WIDTH_SHARE + (1 - TOWEL_FAR_WIDTH_SHARE) * nearShare));
+    const rowHalfWidth = toFinePixel(
+      (width / 2) * (TOWEL_FAR_WIDTH_SHARE + (1 - TOWEL_FAR_WIDTH_SHARE) * nearShare),
+    );
     rowLeftX = toFinePixel(middleX) - rowHalfWidth;
     rowRightX = toFinePixel(middleX) + rowHalfWidth;
     const stripe = Math.floor(dy / TOWEL_STRIPE_HEIGHT) % stripes.length;
@@ -82,7 +89,11 @@ function drawBeachTowel(colors, stripes, x, groundY, width, length) {
   // The fringe: a white thread on every other column, 1 fine pixel past each end.
   ctx.fillStyle = colors.towelWhite;
   const farHalfWidth = toFinePixel((width / 2) * TOWEL_FAR_WIDTH_SHARE);
-  for (let fringeX = toFinePixel(middleX) - farHalfWidth; fringeX < toFinePixel(middleX) + farHalfWidth; fringeX += 2 * FINE_PIXEL) {
+  for (
+    let fringeX = toFinePixel(middleX) - farHalfWidth;
+    fringeX < toFinePixel(middleX) + farHalfWidth;
+    fringeX += 2 * FINE_PIXEL
+  ) {
     ctx.fillRect(fringeX, topY - FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
   }
   for (let fringeX = rowLeftX; fringeX < rowRightX; fringeX += 2 * FINE_PIXEL) {
@@ -102,7 +113,12 @@ function drawBeachUmbrella(colors, poleX, groundY, height, halfWidth, isOpen) {
     ctx.fillStyle = colors.beachUmbrella;
     ctx.fillRect(poleX - FINE_PIXEL, topY + FINE_PIXEL, 3 * FINE_PIXEL, foldedLength);
     ctx.fillStyle = colors.beachUmbrellaRim;
-    ctx.fillRect(poleX - FINE_PIXEL, topY + FINE_PIXEL + toFinePixel(foldedLength / 2), 3 * FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(
+      poleX - FINE_PIXEL,
+      topY + FINE_PIXEL + toFinePixel(foldedLength / 2),
+      3 * FINE_PIXEL,
+      FINE_PIXEL,
+    );
     return;
   }
 

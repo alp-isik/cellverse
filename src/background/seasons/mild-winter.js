@@ -24,7 +24,12 @@ import {
   NEAR_MOUNTAINS,
   drawMountains,
 } from "../drawing/mountains.js";
-import { drawBush, drawShoreForest, drawShoreLine, makeShoreForestModels } from "../drawing/trees.js";
+import {
+  drawBush,
+  drawShoreForest,
+  drawShoreLine,
+  makeShoreForestModels,
+} from "../drawing/trees.js";
 import { makeBareTreeModel } from "../drawing/bare-trees.js";
 import { drawGrassBlades, drawGrassTuft, drawMeadowGround } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
@@ -142,14 +147,24 @@ function getFarForestColors(colors) {
 
 // A holly bush with a few red berries. The box takes in the whole round bush.
 function makeHollyModel(name, bush) {
-  const box = { left: bush.x - bush.radius - 1, top: bush.groundY - 2 * bush.radius - 1, width: 2 * bush.radius + 2, height: 2 * bush.radius + 1 };
+  const box = {
+    left: bush.x - bush.radius - 1,
+    top: bush.groundY - 2 * bush.radius - 1,
+    width: 2 * bush.radius + 2,
+    height: 2 * bush.radius + 1,
+  };
   const drawHolly = (colors) => {
     drawBush(bush.x, bush.groundY, bush.radius, colors.holly);
     ctx.fillStyle = colors.berry;
     for (let i = 0; i < bush.radius * 2; i++) {
       const dx = (pseudoRandom(bush.x + i, 557) - 0.5) * 1.4 * bush.radius;
       const dy = (pseudoRandom(bush.x + i, 558) - 0.5) * 1.4 * bush.radius;
-      ctx.fillRect(toFinePixel(bush.x + dx), toFinePixel(bush.groundY - bush.radius + dy), FINE_PIXEL, FINE_PIXEL);
+      ctx.fillRect(
+        toFinePixel(bush.x + dx),
+        toFinePixel(bush.groundY - bush.radius + dy),
+        FINE_PIXEL,
+        FINE_PIXEL,
+      );
     }
     drawGrassTuft(bush.x, bush.groundY, 2 * bush.radius + 2, colors.grassTuft);
   };
@@ -158,7 +173,10 @@ function makeHollyModel(name, bush) {
 
 // The grass blades, the wet leaves and the frost sparkles. A join gives its own points (see
 // drawMildWinterBase). colors.frostShare is set when there is frost (see addFrost in frost.js).
-function drawGroundDetails(colors, points = { blades: grassBlades, leaves: fallenLeaves, sparkles: frostSparkles }) {
+function drawGroundDetails(
+  colors,
+  points = { blades: grassBlades, leaves: fallenLeaves, sparkles: frostSparkles },
+) {
   drawGrassBlades(points.blades, colors.grassTuft);
   points.leaves.forEach((leaf, i) => {
     ctx.fillStyle = colors.fallenLeaves[i % colors.fallenLeaves.length];
@@ -170,7 +188,9 @@ function drawGroundDetails(colors, points = { blades: grassBlades, leaves: falle
   // The list is in a random order, so its first part is spread over the whole grass.
   const sparkleCount = Math.round(points.sparkles.length * colors.frostShare);
   ctx.fillStyle = colors.frostSparkle;
-  points.sparkles.slice(0, sparkleCount).forEach((sparkle) => ctx.fillRect(sparkle.x, sparkle.y, FINE_PIXEL, FINE_PIXEL));
+  points.sparkles
+    .slice(0, sparkleCount)
+    .forEach((sparkle) => ctx.fillRect(sparkle.x, sparkle.y, FINE_PIXEL, FINE_PIXEL));
 }
 
 // The water and the grass, without the trees, for the strip between two scenes (see joins.js).
@@ -191,9 +211,22 @@ export function drawMildWinterBase(colors, time, fromX, toX, getGroundTopY, getW
 
 // The mountains, the far forest and the skyline, for the strip between two scenes (see joins.js).
 export function drawMildWinterFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(
+    FAR_MOUNTAINS,
+    colors.farMountain,
+    colors.mountainSnow,
+    colors,
+    fromX,
+    toX,
+    getHeightShare,
+  );
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
-  drawShoreForest(getFarForestColors(colors), getFarShoreColor(colors, colors.farBareTrees[0]), fromX, toX);
+  drawShoreForest(
+    getFarForestColors(colors),
+    getFarShoreColor(colors, colors.farBareTrees[0]),
+    fromX,
+    toX,
+  );
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 

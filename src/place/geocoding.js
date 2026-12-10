@@ -22,10 +22,15 @@ export async function findCities(name, count, countryCode = "") {
   const typedPlainName = toSearchName(name);
   const sameLetters = cities.filter((city) => toSameLettersName(city.name) === typedName);
   const samePlainLetters = cities.filter(
-    (city) => toSameLettersName(city.name) !== typedName && toSearchName(city.name) === typedPlainName,
+    (city) =>
+      toSameLettersName(city.name) !== typedName && toSearchName(city.name) === typedPlainName,
   );
   const otherNames = cities.filter((city) => toSearchName(city.name) !== typedPlainName);
-  return [...sortBiggestFirst(sameLetters), ...sortBiggestFirst(samePlainLetters), ...otherNames].slice(0, count);
+  return [
+    ...sortBiggestFirst(sameLetters),
+    ...sortBiggestFirst(samePlainLetters),
+    ...otherNames,
+  ].slice(0, count);
 }
 
 // Sorts a list in place, and returns it.
@@ -45,7 +50,19 @@ function toSearchName(name) {
 }
 
 // Letters that do not split into a plain letter and a mark, like the Turkish dotless i.
-const PLAIN_LETTERS = { ı: "i", İ: "I", ø: "o", Ø: "O", æ: "ae", Æ: "Ae", ß: "ss", ł: "l", Ł: "L", đ: "d", Đ: "D" };
+const PLAIN_LETTERS = {
+  ı: "i",
+  İ: "I",
+  ø: "o",
+  Ø: "O",
+  æ: "ae",
+  Æ: "Ae",
+  ß: "ss",
+  ł: "l",
+  Ł: "L",
+  đ: "d",
+  Đ: "D",
+};
 
 // The name with plain letters: "Göreme" and "Gøreme" become "Goreme".
 export function toPlainLetters(name) {
@@ -64,7 +81,9 @@ async function askForCities(name, count, countryCode) {
   if (countryCode !== "") {
     params.set("countryCode", countryCode);
   }
-  const response = await fetch("https://geocoding-api.open-meteo.com/v1/search?" + params.toString());
+  const response = await fetch(
+    "https://geocoding-api.open-meteo.com/v1/search?" + params.toString(),
+  );
   if (!response.ok) {
     throw new Error("The geocoding API answered " + response.status);
   }
@@ -138,8 +157,14 @@ export async function findPlaceName(latitude, longitude) {
     return savedNames[placeKey];
   }
 
-  const params = new URLSearchParams({ latitude: latitudeText, longitude: longitudeText, localityLanguage: "en" });
-  const response = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?" + params.toString());
+  const params = new URLSearchParams({
+    latitude: latitudeText,
+    longitude: longitudeText,
+    localityLanguage: "en",
+  });
+  const response = await fetch(
+    "https://api.bigdatacloud.net/data/reverse-geocode-client?" + params.toString(),
+  );
   if (!response.ok) {
     throw new Error("The reverse geocoding API answered " + response.status);
   }

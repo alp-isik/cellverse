@@ -1,7 +1,12 @@
 // The place the page shows: the name of the visitor's own place, and the location the browser gives.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { askForRealLocation, findMissingPlaceName, findRealPlaceName, place } from "../src/place/place.js";
+import {
+  askForRealLocation,
+  findMissingPlaceName,
+  findRealPlaceName,
+  place,
+} from "../src/place/place.js";
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 
@@ -10,13 +15,23 @@ afterEach(() => {
 });
 
 describe("findMissingPlaceName", () => {
-  const BERGEN = { name: "Bergen", country: "Norway", country_code: "NO", latitude: 60.39, longitude: 5.32, population: 285911 };
+  const BERGEN = {
+    name: "Bergen",
+    country: "Norway",
+    country_code: "NO",
+    latitude: 60.39,
+    longitude: 5.32,
+    population: 285911,
+  };
 
   // A fetch with the answers of BigDataCloud and the Open-Meteo city search for Bergen.
   function fetchForBergen() {
     return vi.fn(async (address) => {
       if (address.includes("bigdatacloud")) {
-        return { ok: true, json: async () => ({ city: "Bergen", countryName: "Norway", countryCode: "NO" }) };
+        return {
+          ok: true,
+          json: async () => ({ city: "Bergen", countryName: "Norway", countryCode: "NO" }),
+        };
       }
       return { ok: true, json: async () => ({ results: [BERGEN] }) };
     });
@@ -83,20 +98,32 @@ describe("askForRealLocation", () => {
     Object.defineProperty(navigator, "geolocation", {
       configurable: true,
       value: {
-        getCurrentPosition: (onLocation) => onLocation({ coords: { latitude: 60.391234, longitude: 5.324567 } }),
+        getCurrentPosition: (onLocation) =>
+          onLocation({ coords: { latitude: 60.391234, longitude: 5.324567 } }),
       },
     });
     askForRealLocation();
-    expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({ latitude: 60.391, longitude: 5.325 });
+    expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({
+      latitude: 60.391,
+      longitude: 5.325,
+    });
   });
 
   describe("with a saved place", () => {
-    const getCurrentPosition = vi.fn((onLocation) => onLocation({ coords: { latitude: 63.43, longitude: 10.39 } }));
+    const getCurrentPosition = vi.fn((onLocation) =>
+      onLocation({ coords: { latitude: 63.43, longitude: 10.39 } }),
+    );
 
     function setUpBrowser(permissionState) {
       vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
-      localStorage.setItem("digitalClockPlace", JSON.stringify({ latitude: 60.391, longitude: 5.325 }));
-      Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition } });
+      localStorage.setItem(
+        "digitalClockPlace",
+        JSON.stringify({ latitude: 60.391, longitude: 5.325 }),
+      );
+      Object.defineProperty(navigator, "geolocation", {
+        configurable: true,
+        value: { getCurrentPosition },
+      });
       Object.defineProperty(navigator, "permissions", {
         configurable: true,
         value: { query: async () => ({ state: permissionState }) },
@@ -114,7 +141,10 @@ describe("askForRealLocation", () => {
       askForRealLocation();
       expect(place.latitude).toBe(60.391);
       await vi.waitFor(() => expect(place.latitude).toBe(63.43));
-      expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({ latitude: 63.43, longitude: 10.39 });
+      expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({
+        latitude: 63.43,
+        longitude: 10.39,
+      });
     });
 
     it("does not ask the browser when the permission is not given for good", async () => {

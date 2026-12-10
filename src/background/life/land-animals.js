@@ -79,7 +79,13 @@ function drawDeer(x, baseY, time, sky) {
     return;
   }
   const colors = tintColors(DEER_COLORS, sky.colors.tint, sky.colors.tintAmount);
-  const palette = { b: colors.body, s: colors.back, l: colors.legs, w: colors.belly, d: colors.dark };
+  const palette = {
+    b: colors.body,
+    s: colors.back,
+    l: colors.legs,
+    w: colors.belly,
+    d: colors.dark,
+  };
   let rows = DEER_GRAZING;
   if (time % DEER_LOOP_SECONDS < DEER_LOOK_SECONDS) {
     rows = DEER_HEAD_UP;
@@ -90,7 +96,12 @@ function drawDeer(x, baseY, time, sky) {
 // The deer as a model, so it can be dragged in the edit mode. It moves its head, so it is drawn in
 // every frame. x is its left side and baseY the bottom of its hooves.
 export function makeDeerModel(name, x, baseY) {
-  const box = { left: x, top: baseY - DEER_HEIGHT, width: Math.ceil(DEER_WIDTH), height: Math.ceil(DEER_HEIGHT) };
+  const box = {
+    left: x,
+    top: baseY - DEER_HEIGHT,
+    width: Math.ceil(DEER_WIDTH),
+    height: Math.ceil(DEER_HEIGHT),
+  };
   const drawEachFrame = (colors, time, sky) => drawDeer(x, baseY, time, sky);
   return makeModel(name, box, drawNothing, "front", drawEachFrame);
 }
@@ -99,7 +110,13 @@ export function makeDeerModel(name, x, baseY) {
 // mountain hare would be true to nature too, but it does not show on the snow.) Each leaves tracks.
 // One character per fine pixel: w is the hare's brown fur, r the fox's red fur, d the dark ear tips
 // and legs, and l the fox's light tail tip. They face left, and are mirrored to run to the right.
-const SNOW_ANIMAL_COLORS = { brown: "#9a7a5a", red: "#c8642a", dark: "#2a2420", light: "#f2ead8", track: "#b8c6d8" };
+const SNOW_ANIMAL_COLORS = {
+  brown: "#9a7a5a",
+  red: "#c8642a",
+  dark: "#2a2420",
+  light: "#f2ead8",
+  track: "#b8c6d8",
+};
 // prettier-ignore
 const HARE_PICTURES = [
   [
@@ -240,7 +257,8 @@ export function drawSquirrel(time, sky) {
   } else if (secondsInLoop < SQUIRREL_RUN_SECONDS + SQUIRREL_SIT_SECONDS) {
     share = 1;
   } else if (secondsInLoop < 2 * SQUIRREL_RUN_SECONDS + SQUIRREL_SIT_SECONDS) {
-    share = 1 - (secondsInLoop - SQUIRREL_RUN_SECONDS - SQUIRREL_SIT_SECONDS) / SQUIRREL_RUN_SECONDS;
+    share =
+      1 - (secondsInLoop - SQUIRREL_RUN_SECONDS - SQUIRREL_SIT_SECONDS) / SQUIRREL_RUN_SECONDS;
     isGoingRight = false;
     isRunning = true;
   } else {

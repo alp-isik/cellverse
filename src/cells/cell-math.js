@@ -72,6 +72,7 @@ export function makeLevelTable(inkShares) {
 export function pickCharacters(pixels, cellCount, levels, indexes) {
   for (let cell = 0; cell < cellCount; cell++) {
     const i = cell * 4;
-    indexes[cell] = levels[SHAPED_LEVELS[getBrightnessByte(pixels[i], pixels[i + 1], pixels[i + 2])]];
+    indexes[cell] =
+      levels[SHAPED_LEVELS[getBrightnessByte(pixels[i], pixels[i + 1], pixels[i + 2])]];
   }
 }

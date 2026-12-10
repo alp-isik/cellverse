@@ -47,7 +47,12 @@ export function drawBench(colors) {
   // The iron ends: a post from the backrest down to the ground, a foot, and an armrest to the front.
   ctx.fillStyle = colors.benchIron;
   [BENCH.left + 1.5, right - 2.5].forEach((postX) => {
-    ctx.fillRect(postX, BENCH.backTopY - FINE_PIXEL, 1, BENCH.groundY - BENCH.backTopY + FINE_PIXEL);
+    ctx.fillRect(
+      postX,
+      BENCH.backTopY - FINE_PIXEL,
+      1,
+      BENCH.groundY - BENCH.backTopY + FINE_PIXEL,
+    );
     ctx.fillRect(postX - FINE_PIXEL, BENCH.groundY - FINE_PIXEL, 2, FINE_PIXEL);
     ctx.fillRect(postX - FINE_PIXEL, BENCH.seatY - 1.5, 2, FINE_PIXEL);
   });

@@ -87,8 +87,18 @@ function planBranch(branches, tips, fromX, fromY, angle, length, width, depth) {
       const twigY = fromY + (toY - fromY) * share;
       const twigAngle = angle + side * (0.6 + Math.random() * 0.4);
       const twigLength = length * (0.3 + Math.random() * 0.2);
-      const twigEnd = { x: twigX + Math.sin(twigAngle) * twigLength, y: twigY - Math.cos(twigAngle) * twigLength };
-      branches.push({ fromX: twigX, fromY: twigY, toX: twigEnd.x, toY: twigEnd.y, startWidth: endWidth * 0.5, endWidth: endWidth * 0.3 });
+      const twigEnd = {
+        x: twigX + Math.sin(twigAngle) * twigLength,
+        y: twigY - Math.cos(twigAngle) * twigLength,
+      };
+      branches.push({
+        fromX: twigX,
+        fromY: twigY,
+        toX: twigEnd.x,
+        toY: twigEnd.y,
+        startWidth: endWidth * 0.5,
+        endWidth: endWidth * 0.3,
+      });
       tips.push(twigEnd);
     });
   }
@@ -121,7 +131,15 @@ export function drawBareTree(tree, colors) {
       ctx.fillStyle = colors.twig;
       drawLine(branch.fromX, branch.fromY, branch.toX, branch.toY, FINE_PIXEL);
     } else {
-      drawLimb(branch.fromX, branch.fromY, branch.toX, branch.toY, branch.startWidth, branch.endWidth, colors);
+      drawLimb(
+        branch.fromX,
+        branch.fromY,
+        branch.toX,
+        branch.toY,
+        branch.startWidth,
+        branch.endWidth,
+        colors,
+      );
     }
   });
   drawLimb(tree.x, tree.baseY, tree.x, tree.forkY, tree.trunkWidth, tree.forkWidth, colors);
@@ -151,10 +169,15 @@ export function makeBareTreeModel(name, x, baseY, height) {
   };
 
   // The tree plans its branches from a fixed seed, so it does not depend on the order the files load in.
-  const parts = makeParts(withSeededRandom(200000 + x, () => makeBareTree(x, baseY, height)), name);
+  const parts = makeParts(
+    withSeededRandom(200000 + x, () => makeBareTree(x, baseY, height)),
+    name,
+  );
   const model = makeModel(name, parts.box, parts.draw, "front", parts.drawEachFrame);
   model.makeVariant = (variant) => {
-    const tree = withSeededRandom(variant * 1000 + 200000 + x, () => makeBareTree(x, baseY, height));
+    const tree = withSeededRandom(variant * 1000 + 200000 + x, () =>
+      makeBareTree(x, baseY, height),
+    );
     return makeParts(tree, name + "-variant-" + variant);
   };
   return model;

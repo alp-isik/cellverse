@@ -47,7 +47,12 @@ describe("getWaterKindOfTags", () => {
 describe("makeWaterFacts", () => {
   it("measures the distance from the place to the nearest shore", () => {
     // A lake of about 1 km by 1 km, its south shore 2 km north of the place.
-    const lake = makeSquare({ natural: "water" }, PLACE.latitude + 2 * ONE_KM, PLACE.longitude - ONE_KM, ONE_KM);
+    const lake = makeSquare(
+      { natural: "water" },
+      PLACE.latitude + 2 * ONE_KM,
+      PLACE.longitude - ONE_KM,
+      ONE_KM,
+    );
     const facts = makeWaterFacts([lake], PLACE.latitude, PLACE.longitude);
     expect(facts.lakeKm).toBeCloseTo(2, 1);
     expect(facts.seaKm).toBe(Infinity);
@@ -56,17 +61,33 @@ describe("makeWaterFacts", () => {
 
   it("leaves out a lake smaller than 0.25 km2", () => {
     // About 0.3 km by 0.3 km: 0.09 km2.
-    const pond = makeSquare({ natural: "water" }, PLACE.latitude + ONE_KM, PLACE.longitude, 0.3 * ONE_KM);
+    const pond = makeSquare(
+      { natural: "water" },
+      PLACE.latitude + ONE_KM,
+      PLACE.longitude,
+      0.3 * ONE_KM,
+    );
     expect(makeWaterFacts([pond], PLACE.latitude, PLACE.longitude).lakeKm).toBe(Infinity);
   });
 
   it("counts a lake cut by the box, because its size is not known", () => {
-    const cutLake = { type: "way", tags: { natural: "water" }, geometry: [{ lat: 60.01, lon: 10 }, null, { lat: 60.01, lon: 10.01 }] };
+    const cutLake = {
+      type: "way",
+      tags: { natural: "water" },
+      geometry: [{ lat: 60.01, lon: 10 }, null, { lat: 60.01, lon: 10.01 }],
+    };
     expect(makeWaterFacts([cutLake], PLACE.latitude, PLACE.longitude).lakeKm).toBeCloseTo(1.1, 1);
   });
 
   it("measures the coastline of the sea", () => {
-    const coast = { type: "way", tags: { natural: "coastline" }, geometry: [{ lat: 59.9, lon: 9.9 }, { lat: 59.9, lon: 10.1 }] };
+    const coast = {
+      type: "way",
+      tags: { natural: "coastline" },
+      geometry: [
+        { lat: 59.9, lon: 9.9 },
+        { lat: 59.9, lon: 10.1 },
+      ],
+    };
     expect(makeWaterFacts([coast], PLACE.latitude, PLACE.longitude).seaKm).toBeCloseTo(11.1, 1);
   });
 });
@@ -116,7 +137,13 @@ describe("getOsmWaterAt", () => {
     vi.stubGlobal("fetch", fetchStub);
 
     expect(getOsmWaterAt(62, 10)).toBe(null);
-    await vi.waitFor(() => expect(getOsmWaterAt(62, 10)).toEqual({ seaKm: Infinity, lakeKm: Infinity, riverKm: Infinity }));
+    await vi.waitFor(() =>
+      expect(getOsmWaterAt(62, 10)).toEqual({
+        seaKm: Infinity,
+        lakeKm: Infinity,
+        riverKm: Infinity,
+      }),
+    );
     const askedUrls = fetchStub.mock.calls.map((call) => call[0]);
     expect(askedUrls).toHaveLength(2);
     expect(askedUrls[0]).not.toBe(askedUrls[1]);
@@ -134,12 +161,18 @@ describe("getOsmWaterAt", () => {
   });
 
   it("reads a saved answer back, with null for none near", () => {
-    localStorage.setItem("pixel-window osm water 59.665,10.795", '{"version":1,"seaKm":8.4,"lakeKm":2.75,"riverKm":null}');
+    localStorage.setItem(
+      "pixel-window osm water 59.665,10.795",
+      '{"version":1,"seaKm":8.4,"lakeKm":2.75,"riverKm":null}',
+    );
     expect(getOsmWaterAt(59.665, 10.795)).toEqual({ seaKm: 8.4, lakeKm: 2.75, riverKm: Infinity });
   });
 
   it("asks again for a saved answer with a distance that is not a number", async () => {
-    localStorage.setItem("pixel-window osm water 61.000,9.000", '{"version":1,"seaKm":"far","lakeKm":0.5,"riverKm":null}');
+    localStorage.setItem(
+      "pixel-window osm water 61.000,9.000",
+      '{"version":1,"seaKm":"far","lakeKm":0.5,"riverKm":null}',
+    );
     const fetchStub = await askAt(61, 9, { elements: [] });
     expect(fetchStub).toHaveBeenCalled();
   });

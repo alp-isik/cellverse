@@ -181,11 +181,20 @@ function drawFrond(frond, frondIndex, topX, topY, sway, colors) {
 // name keeps the cached crowns of each palm apart.
 function drawPalmTree(colors, time, palm, name) {
   const topY = palm.baseY - palm.trunkHeight;
-  const topX = drawPalmTrunk(colors, palm.baseX, palm.baseY, palm.trunkHeight, palm.trunkBend, palm.size);
+  const topX = drawPalmTrunk(
+    colors,
+    palm.baseX,
+    palm.baseY,
+    palm.trunkHeight,
+    palm.trunkBend,
+    palm.size,
+  );
 
   // The crown sways in a loop. It takes long to draw, so each of PALM_CROWN_MOMENTS moments in the
   // loop is drawn once and cached, and a frame only copies the picture of the moment closest to now.
-  const moment = Math.floor(((time % PALM_SWAY_LOOP_SECONDS) / PALM_SWAY_LOOP_SECONDS) * PALM_CROWN_MOMENTS);
+  const moment = Math.floor(
+    ((time % PALM_SWAY_LOOP_SECONDS) / PALM_SWAY_LOOP_SECONDS) * PALM_CROWN_MOMENTS,
+  );
   const momentTime = (moment / PALM_CROWN_MOMENTS) * PALM_SWAY_LOOP_SECONDS;
   // Whole fine pixels, so the crown stays sharp. It takes in the fronds that reach out from the top of
   // the trunk, and lower down, where the fronds hang.

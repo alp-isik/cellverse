@@ -44,7 +44,10 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
       sceneNumber = SEASON_ORDER.length;
     }
     const seed = 5000 + spot.x * 10 + sceneNumber;
-    joinTrees.set(key, withSeededRandom(seed, () => makeTree(spot.x, spot.baseY, spot.height)));
+    joinTrees.set(
+      key,
+      withSeededRandom(seed, () => makeTree(spot.x, spot.baseY, spot.height)),
+    );
   }
   return joinTrees.get(key);
 }
@@ -52,7 +55,11 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
 // A tree of a leafy kind at a spot, in leafColor.
 function drawJoinStrokeTree(spot, season, colors, joinName, leafColor) {
   const treeName = joinName + "-tree-" + spot.x;
-  drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, leafColor));
+  drawStillStrokeTree(
+    treeName,
+    getJoinStrokeTree(spot, season),
+    getStrokeTreeColors(colors, leafColor),
+  );
 }
 
 // An autumn birch, in one of the autumn leaf colors.
@@ -102,7 +109,11 @@ function drawJoinBeachGrass(spot, season, colors) {
   drawCircle(spot.x + 4, groundY - 2, 3);
   ctx.fillStyle = colors.rock;
   drawCircle(spot.x + 3, groundY - 3, 2);
-  drawGrassTuft(spot.x - 2, groundY, 12, [colors.palmLeafShade, colors.palmLeaf, colors.palmLeafLight]);
+  drawGrassTuft(spot.x - 2, groundY, 12, [
+    colors.palmLeafShade,
+    colors.palmLeaf,
+    colors.palmLeafLight,
+  ]);
 }
 
 // The tree of each scene, a key of SCENES (see scenes.js).

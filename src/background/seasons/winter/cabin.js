@@ -30,7 +30,14 @@ function drawRoofSlope(centerX, topY, bottomY, depth) {
 
 // The house, seen from the front left: its front gable faces us and its right side goes back.
 // wallTopY is the top of the ground floor. depth is how far the side goes back, in grid steps.
-export const CABIN = { centerX: 104, wallHalfWidth: 17, wallTopY: 140, baseY: 156, overhang: 3, depth: 16 };
+export const CABIN = {
+  centerX: 104,
+  wallHalfWidth: 17,
+  wallTopY: 140,
+  baseY: 156,
+  overhang: 3,
+  depth: 16,
+};
 
 // The middle of the door. It stands a little left of the middle of the house, so a single window fits
 // on its left and a wide window on its right. The lantern and the path start from it.
@@ -76,7 +83,15 @@ function drawStoneWall(colors, left, topY, width, height, seed) {
       const toX = Math.min(x + stoneWidth, left + width);
       const tone = Math.floor(pseudoRandom(row + 12, stone + seed) * colors.stone.length);
       if (toX - fromX >= 1 && rowHeight >= 1) {
-        drawFlagstone(colors, fromX, y, toX - fromX - FINE_PIXEL, rowHeight - FINE_PIXEL, tone, false);
+        drawFlagstone(
+          colors,
+          fromX,
+          y,
+          toX - fromX - FINE_PIXEL,
+          rowHeight - FINE_PIXEL,
+          tone,
+          false,
+        );
       }
       x += stoneWidth;
       stone++;
@@ -262,7 +277,12 @@ function drawArch(centerX, topY, width, height, color) {
       halfWidth = Math.sqrt(radius * radius - rise * rise);
     }
     const left = toFinePixel(centerX - halfWidth);
-    ctx.fillRect(left, topY + row, toFinePixel(centerX + halfWidth) - left + FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(
+      left,
+      topY + row,
+      toFinePixel(centerX + halfWidth) - left + FINE_PIXEL,
+      FINE_PIXEL,
+    );
   }
 }
 
@@ -343,7 +363,11 @@ function drawEntrance(colors) {
   drawFlagstone(colors, centerX - 6, CABIN.baseY + 1, 12, 1.5, 0, false);
 
   [centerX - 9, centerX + 9].forEach((bushX) => {
-    drawBush(bushX, CABIN.baseY + 2, 2.5, [colors.pineDark[1], colors.pine[1], colors.pineLight[1]]);
+    drawBush(bushX, CABIN.baseY + 2, 2.5, [
+      colors.pineDark[1],
+      colors.pine[1],
+      colors.pineLight[1],
+    ]);
     ctx.fillStyle = colors.pineSnow;
     ctx.fillRect(bushX - 1.5, CABIN.baseY - 3, 3, FINE_PIXEL);
     ctx.fillRect(bushX - 1, CABIN.baseY - 3.5, 2, FINE_PIXEL);

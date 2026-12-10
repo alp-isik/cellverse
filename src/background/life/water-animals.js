@@ -123,8 +123,18 @@ export function drawJumpingFish(time, sky, shineColor, topY, bottomY) {
     ctx.globalAlpha = 1 - share;
     ctx.fillRect(ringX - halfWidth, waterY, FINE_PIXEL, FINE_PIXEL);
     ctx.fillRect(ringX + halfWidth, waterY, FINE_PIXEL, FINE_PIXEL);
-    ctx.fillRect(ringX - halfWidth + FINE_PIXEL, waterY - FINE_PIXEL, 2 * halfWidth - FINE_PIXEL, FINE_PIXEL);
-    ctx.fillRect(ringX - halfWidth + FINE_PIXEL, waterY + FINE_PIXEL, 2 * halfWidth - FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(
+      ringX - halfWidth + FINE_PIXEL,
+      waterY - FINE_PIXEL,
+      2 * halfWidth - FINE_PIXEL,
+      FINE_PIXEL,
+    );
+    ctx.fillRect(
+      ringX - halfWidth + FINE_PIXEL,
+      waterY + FINE_PIXEL,
+      2 * halfWidth - FINE_PIXEL,
+      FINE_PIXEL,
+    );
     ctx.globalAlpha = 1;
   }
 }
