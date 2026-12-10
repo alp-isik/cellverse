@@ -1,7 +1,7 @@
 // Times how long the clock takes to draw one frame, for each season by day, winter by night, and 2 joins.
 //   node tools/speed/time-frames.js
 //   node tools/speed/time-frames.js --slow    (like a slow device: the processor runs 4 times slower)
-//   node tools/speed/time-frames.js --modes   (each display mode at cell 1, 2 and 4, on 2 screens)
+//   node tools/speed/time-frames.js --modes   (each display mode at cell 1, 2 and 3, on 2 screens)
 // It prints the average and the slowest time in milliseconds. At 12 frames per second,
 // a frame has about 83 ms, but a fast frame saves battery and leaves room for the weather.
 // It needs Chrome and the packages (run npm install once). It starts the Vite dev server, and
@@ -20,8 +20,8 @@ const SCREENS = [
   { name: "4K", viewport: { width: 3200, height: 1800 }, deviceScaleFactor: 1.2 },
   { name: "laptop", viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },
 ];
-const TABLE_MODES = ["pixel", "mosaic", "classic", "blocks", "dense", "dots", "braille"];
-const TABLE_CELL_SIZES = [1, 2, 4];
+const TABLE_MODES = ["pixel", "mosaic", "ascii", "dots", "braille"];
+const TABLE_CELL_SIZES = [1, 2, 3];
 
 const CASES = [
   { name: "spring day", values: { season: "spring", hour: 12 } },

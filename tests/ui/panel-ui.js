@@ -117,31 +117,32 @@ function getContrastOverWhite({ color, backgrounds }) {
 describe("the Mode tab", () => {
   it("keeps the picked cell size when the mode changes", async () => {
     await page.click("#tab-mode");
-    await page.click('#look-modes button[data-value="classic"]');
-    await page.click('#look-cells button[data-value="4"]');
-    await page.click('#look-modes button[data-value="blocks"]');
-    assert.equal(await getPickedMode(), "blocks");
-    assert.equal(await getPickedCell(), "4");
+    await page.click('#look-modes button[data-value="ascii"]');
+    await page.click('#look-cells button[data-value="3"]');
+    await page.click('#look-modes button[data-value="braille"]');
+    assert.equal(await getPickedMode(), "braille");
+    assert.equal(await getPickedCell(), "3");
     await page.click('#look-modes button[data-value="pixel"]');
-    assert.equal(await getPickedCell(), "4");
+    assert.equal(await getPickedCell(), "3");
   });
 
   it("keeps the look after a reload", async () => {
     await page.click("#tab-mode");
     await page.click('#look-modes button[data-value="dots"]');
-    await page.click('#look-cells button[data-value="6"]');
+    await page.click('#look-cells button[data-value="2"]');
     await page.goto(server.url + "?season=winter&hour=12");
     assert.equal(await getPickedMode(), "dots");
-    assert.equal(await getPickedCell(), "6");
+    assert.equal(await getPickedCell(), "2");
   });
 
   it("shows the grid of the cell size under the rows", async () => {
     await page.click("#tab-mode");
-    await page.click('#look-modes button[data-value="classic"]');
-    await page.click('#look-cells button[data-value="4"]');
-    // The scene is 640 x 360 canvas pixels, so cell 4 gives 160 x 90 cells.
-    assert.match(await page.textContent("#look-readout"), /^Grid 160 x 90 = 14 400 cells/);
+    await page.click('#look-modes button[data-value="ascii"]');
+    await page.click('#look-cells button[data-value="2"]');
+    // The scene is 640 x 360 canvas pixels, so cell 2 gives 320 x 180 cells.
+    assert.match(await page.textContent("#look-readout"), /^Grid 320 x 180 = 57 600 cells/);
   });
+
 });
 
 describe("the keys", () => {
@@ -160,7 +161,7 @@ describe("the keys", () => {
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft");
     assert.equal(await getPickedCell(), "1");
-    // The modes in order: Pixel, Mosaic, Classic, ...
+    // The modes in order: Pixel, Mosaic, ASCII, ...
     await page.keyboard.press("ArrowDown");
     assert.equal(await getPickedMode(), "mosaic");
     await page.keyboard.press("ArrowUp");

@@ -9,32 +9,42 @@ function readFrom(address, storedText = null) {
 }
 
 describe("readLook", () => {
-  it("starts as Pixel at cell 1, tinted, with nothing saved", () => {
+  it("starts as Pixel at cell 1 with nothing saved", () => {
     const look = readFrom("");
     expect(look.mode).toBe("pixel");
     expect(look.cell).toBe(1);
-    expect(look.color).toBe("tinted");
     expect(isPlainPixels(look)).toBe(true);
   });
 
-  it("reads the mode, the cell and the color from the address", () => {
-    const look = readFrom("?mode=classic&cell=4&color=mono");
-    expect(look.mode).toBe("classic");
-    expect(look.cell).toBe(4);
-    expect(look.color).toBe("mono");
+  it("reads the mode and the cell from the address", () => {
+    const look = readFrom("?mode=ascii&cell=3");
+    expect(look.mode).toBe("ascii");
+    expect(look.cell).toBe(3);
   });
 
   it("reads the saved look", () => {
-    const look = readFrom("", JSON.stringify({ mode: "mosaic", color: "green", cell: 6 }));
+    const look = readFrom("", JSON.stringify({ mode: "mosaic", cell: 2 }));
     expect(look.mode).toBe("mosaic");
-    expect(look.cell).toBe(6);
-    expect(look.color).toBe("green");
+    expect(look.cell).toBe(2);
   });
 
   it("reads a look saved with a cell size per mode, the way it was before 2026-12-09", () => {
-    const look = readFrom("", JSON.stringify({ mode: "classic", cells: { pixel: 1, classic: 6 } }));
-    expect(look.mode).toBe("classic");
-    expect(look.cell).toBe(6);
+    const look = readFrom("", JSON.stringify({ mode: "mosaic", cells: { pixel: 1, mosaic: 2 } }));
+    expect(look.mode).toBe("mosaic");
+    expect(look.cell).toBe(2);
+  });
+
+  it("turns a saved Classic into ASCII and a cell bigger than 3 into 3 (both before 2026-12-11)", () => {
+    const look = readFrom("", JSON.stringify({ mode: "classic", cell: 8 }));
+    expect(look.mode).toBe("ascii");
+    expect(look.cell).toBe(3);
+    expect(readFrom("?mode=classic&cell=6").mode).toBe("ascii");
+    expect(readFrom("?mode=classic&cell=6").cell).toBe(3);
+  });
+
+  it("starts as Pixel when the saved mode was removed (Blocks, Dense)", () => {
+    expect(readFrom("", JSON.stringify({ mode: "blocks", cell: 2 })).mode).toBe("pixel");
+    expect(readFrom("?mode=dense").mode).toBe("pixel");
   });
 
   it("lets the address win over the saved look", () => {
@@ -44,10 +54,9 @@ describe("readLook", () => {
   });
 
   it("leaves out values it does not know, and a broken saved text", () => {
-    const look = readFrom("?mode=fancy&cell=5&color=pink", "{not json");
+    const look = readFrom("?mode=fancy&cell=0", "{not json");
     expect(look.mode).toBe("pixel");
     expect(look.cell).toBe(1);
-    expect(look.color).toBe("tinted");
   });
 
   it("gives every mode cell 1 when nothing set the cell", () => {
@@ -62,21 +71,21 @@ describe("the mode and cell size keys", () => {
     expect(stepMode(look, -1).mode).toBe("braille");
   });
 
-  it("steps the cell size from 4 to 6 and to 3", () => {
-    const look = readFrom("?mode=classic&cell=4");
-    expect(stepCellSize(look, 1).cell).toBe(6);
-    expect(stepCellSize(look, -1).cell).toBe(3);
+  it("steps the cell size from 2 to 3 and to 1", () => {
+    const look = readFrom("?mode=ascii&cell=2");
+    expect(stepCellSize(look, 1).cell).toBe(3);
+    expect(stepCellSize(look, -1).cell).toBe(1);
   });
 
-  it("stops at cell 1 and at cell 8", () => {
+  it("stops at cell 1 and at cell 3", () => {
     expect(stepCellSize(readFrom("?cell=1"), -1).cell).toBe(1);
-    expect(stepCellSize(readFrom("?mode=classic&cell=8"), 1).cell).toBe(8);
+    expect(stepCellSize(readFrom("?mode=ascii&cell=3"), 1).cell).toBe(3);
   });
 
   it("keeps the cell size when the mode changes", () => {
-    const look = stepCellSize(readFrom("?mode=classic&cell=4"), 1);
-    expect(stepMode(look, 1).cell).toBe(6);
-    expect(stepMode(look, -1).cell).toBe(6);
+    const look = stepCellSize(readFrom("?mode=ascii&cell=1"), 1);
+    expect(stepMode(look, 1).cell).toBe(2);
+    expect(stepMode(look, -1).cell).toBe(2);
   });
 
   it("makes Pixel at cell 2 a converted look", () => {

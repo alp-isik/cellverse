@@ -6,6 +6,7 @@
 
 import { canvas } from "../background/drawing/canvas.js";
 import { getGridSize } from "../cells/cell-math.js";
+import { getMode } from "../cells/character-sets.js";
 import { createCellView } from "../cells/cell-view.js";
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { LOOK_STORAGE_KEY, isPlainPixels, readLook } from "./look-settings.js";
@@ -36,7 +37,7 @@ export function getLook() {
 export function setLook(newLook) {
   look = newLook;
   saveJson(LOOK_STORAGE_KEY, look);
-  const addressValues = { mode: look.mode, cell: String(look.cell), color: look.color };
+  const addressValues = { mode: look.mode, cell: String(look.cell) };
   for (const [name, value] of Object.entries(addressValues)) {
     if (getTestValue(name) !== null) {
       setTestValue(name, value);
@@ -60,6 +61,18 @@ function getScreenWidth() {
   return Math.round(canvas.width * scale * window.devicePixelRatio);
 }
 
+// How #cells is scaled to the screen. Sharp ("pixelated") at a whole factor. At a factor that is not
+// whole, like 1.32 on a phone, sharp scaling makes some 1-pixel lines 2 pixels wide and leaves others,
+// which shows as a grid of thick dark lines in Mosaic and the character modes, so they scale smooth.
+// Pixel mode stays sharp: its cells are big blocks, and smooth would blur them.
+function getCellsScaling(screenWidth) {
+  const factor = screenWidth / cellsCanvas.width;
+  if (getMode(look.mode).kind === "pixel" || Number.isInteger(factor)) {
+    return "pixelated";
+  }
+  return "auto";
+}
+
 // Draws the finished scene in the look. The edit mode shows Pixel, so its boxes stay sharp.
 export function showLook(isEditing) {
   if (isEditing || isPlainPixels(look)) {
@@ -67,5 +80,10 @@ export function showLook(isEditing) {
     return;
   }
   cellsCanvas.hidden = false;
-  cellView.draw(canvas, { mode: look.mode, cell: look.cell, color: look.color }, getScreenWidth());
+  const screenWidth = getScreenWidth();
+  cellView.draw(canvas, look, screenWidth);
+  const scaling = getCellsScaling(screenWidth);
+  if (cellsCanvas.style.imageRendering !== scaling) {
+    cellsCanvas.style.imageRendering = scaling;
+  }
 }

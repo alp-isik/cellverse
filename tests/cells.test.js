@@ -1,17 +1,9 @@
-// The cell view (src/cells/): the grid per cell size, the character of each cell, and the braille
-// dots.
+// The cell view (src/cells/): the grid per cell size, the character of each cell by the ink it
+// has, and the braille dots.
 
 import { describe, expect, it } from "vitest";
-import { getMode } from "../src/cells/character-sets.js";
-import {
-  getCharacterIndex,
-  getGridSize,
-  pickCharacters,
-  shapeBrightness,
-} from "../src/cells/cell-math.js";
+import { getGridSize, getInkShares, makeLevelTable, pickCharacters } from "../src/cells/cell-math.js";
 import { getGlyphMasks } from "../src/cells/glyphs.js";
-
-const CLASSIC = getMode("classic").characters;
 
 describe("getGridSize", () => {
   it("has one cell per pixel at cell 1", () => {
@@ -22,29 +14,41 @@ describe("getGridSize", () => {
     expect(getGridSize(640, 360, 3)).toEqual({ columns: 213, rows: 120 });
   });
 
-  it("has 80 x 45 cells at cell 8", () => {
-    expect(getGridSize(640, 360, 8)).toEqual({ columns: 80, rows: 45 });
-  });
 });
 
 describe("the character of a cell", () => {
-  it("stretches 0.4 between 0.2 and 0.6 to 0.5, and takes the root: 0.707", () => {
-    expect(shapeBrightness(0.4, 0.2, 0.6)).toBeCloseTo(0.707, 3);
+  // 4 characters with no ink, a tenth, half, and all of the ink of the fullest one.
+  const LEVELS = makeLevelTable([0, 0.04, 0.2, 0.4]);
+
+  it("picks the character whose ink matches the brightness", () => {
+    expect(LEVELS[0]).toBe(0);
+    expect(LEVELS[26]).toBe(1);
+    expect(LEVELS[128]).toBe(2);
+    expect(LEVELS[255]).toBe(3);
   });
 
-  it("picks # in Classic for that cell (index 7)", () => {
-    const index = getCharacterIndex(shapeBrightness(0.4, 0.2, 0.6), CLASSIC.length);
-    expect(index).toBe(7);
-    expect(CLASSIC[index]).toBe("#");
+  it("gives a black cell a space and a white cell the fullest character", () => {
+    // A black and a white cell, as R, G, B, A.
+    const pixels = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255]);
+    const indexes = new Uint8Array(2);
+    pickCharacters(pixels, 2, LEVELS, indexes);
+    expect([...indexes]).toEqual([0, 3]);
   });
 
-  it("gives the darkest cell a space and the brightest cell the last character", () => {
-    // 3 grey cells of brightness 0.2, 0.4 and 0.6 (51, 102 and 153 of 255), as R, G, B, A.
-    const pixels = new Uint8ClampedArray([51, 51, 51, 255, 102, 102, 102, 255, 153, 153, 153, 255]);
-    const indexes = new Uint8Array(3);
-    const shaped = new Float32Array(3);
-    pickCharacters(pixels, 3, CLASSIC.length, indexes, shaped);
-    expect([...indexes].map((index) => CLASSIC[index])).toEqual([" ", "#", "@"]);
+  it("keeps the character of a cell when only another cell gets darker", () => {
+    // Cell 0 stays grey. Cell 1, the darkest of the frame, gets darker, like a walker in dark clothes.
+    const before = new Uint8ClampedArray([128, 128, 128, 255, 60, 60, 60, 255]);
+    const after = new Uint8ClampedArray([128, 128, 128, 255, 30, 30, 30, 255]);
+    const indexes = new Uint8Array(2);
+    pickCharacters(before, 2, LEVELS, indexes);
+    const greyBefore = indexes[0];
+    pickCharacters(after, 2, LEVELS, indexes);
+    expect(indexes[0]).toBe(greyBefore);
+  });
+
+  it("measures the ink of each character mask", () => {
+    const [space, fullBraille] = getGlyphMasks(" ⣿", 8);
+    expect(getInkShares([space, fullBraille])).toEqual([0, 8 / 64]);
   });
 });
 
