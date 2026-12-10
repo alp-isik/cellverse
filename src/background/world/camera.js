@@ -243,7 +243,7 @@ function drawSeasonPiece(index, offsetX, view) {
   drawPathLights(groundColors);
   if (getWeatherLook().rain > 0) {
     drawPuddles(groundColors);
-    drawPuddleRings(groundColors, view.time, sceneSky);
+    drawPuddleRings(groundColors, view.time);
   }
   // The people walk at the front, behind only the parts that stand in front of their path (see people.js).
   drawPeople(scene.season, sceneName, view.time, sceneSky);

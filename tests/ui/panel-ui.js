@@ -129,10 +129,11 @@ describe("on a phone", () => {
       await page.waitForSelector("#demo-show:not([hidden])");
       assert.equal(await page.isHidden("#demo-panel"), true);
       await page.click("#demo-show");
-      // The weather line shows only when the weather has come in, so take the lowest part that shows.
+      // The weather line hangs under the clock and shows only when the weather has come in, so take
+      // the lowest part that shows.
       const { clockBottom, panelTop } = await page.evaluate(() => ({
         clockBottom: Math.max(
-          ...[...document.getElementById("clock-container").children].map(
+          ...[...document.querySelectorAll("#clock-container > *, #weather-widget")].map(
             (part) => part.getBoundingClientRect().bottom,
           ),
         ),
@@ -180,8 +181,23 @@ describe("on a phone", () => {
 });
 
 describe("the weather line", () => {
+  it("takes no room under the clock while the weather is not known", async () => {
+    await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.abort());
+    await page.goto(server.url + "?season=winter&hour=12&panel=off");
+    // The place name and the clock are in the middle of their area, with no empty line under them.
+    const { partsMiddle, areaMiddle } = await page.evaluate(() => {
+      const area = document.getElementById("clock-container").getBoundingClientRect();
+      const top = document.getElementById("place-area").getBoundingClientRect().top;
+      const bottom = document.getElementById("clock").getBoundingClientRect().bottom;
+      return { partsMiddle: (top + bottom) / 2, areaMiddle: area.top + area.height / 2 };
+    });
+    assert.equal(await page.isHidden("#weather-widget"), true);
+    assert.ok(Math.abs(partsMiddle - areaMiddle) < 1, `the parts are centered at ${partsMiddle}, not ${areaMiddle}`);
+  });
+
   it("keeps the clock in place when the weather comes in", async () => {
     const getClockTop = () => page.evaluate(() => document.getElementById("clock-pixels").getBoundingClientRect().top);
+    await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.abort());
     await page.goto(server.url + "?season=winter&hour=12&panel=off");
     const topWithoutWeather = await getClockTop();
     for (const weather of ["fog", "clear"]) {

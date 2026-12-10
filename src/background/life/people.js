@@ -13,6 +13,7 @@ import { getStepsPerMeter } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { JOIN_WIDTH, WORLD_SPACING } from "../world/layout.js";
+import { isNight } from "./animals.js";
 import { getClothesKind, getOutfit } from "./clothes.js";
 
 // How tall a person is, in meters.
@@ -134,7 +135,8 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   const groupCount = getGroupCountOut(getCurrentHour(getPageTime()));
   const hasUmbrellas = getWeatherLook().rain > 0;
   const isCold = isBreathVisible(season);
-  const clothesKind = getClothesKind(season, sceneName);
+  const isDark = isNight(sky);
+  const clothesKind = getClothesKind(season, sceneName, isDark);
 
   if (DOG.group < groupCount) {
     const group = GROUPS[DOG.group];
@@ -151,7 +153,7 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
     const group = GROUPS[person.group];
     const walkedMeters = time * group.speed;
     const x = getWalkerX(person.group, person.gap, time) + shiftX;
-    const outfit = getOutfit(i, person, clothesKind);
+    const outfit = getOutfit(i, person, clothesKind, isDark);
     // A bare arm is a shade darker than the skin, so it shows on a bare chest. The far arm and leg are
     // darker still.
     const dayColors = {

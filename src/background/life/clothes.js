@@ -1,9 +1,10 @@
 // The clothes of the walkers (see people.js) for each season and weather: swimwear and sun hats on the
-// summer beach, T-shirts, shorts and dresses in the other summer scenes, light jackets in spring,
-// jackets and scarves in autumn, raincoats in the rain, and coats, knit hats, scarves and mittens in
-// winter. Each person has their own colors for each kind.
+// summer beach on a warm day, T-shirts, shorts and dresses in the other summer scenes and on the beach
+// at night or on a cool day, light jackets in spring, jackets and scarves in autumn, raincoats in the
+// rain, and coats, knit hats, scarves and mittens in winter. Each person has their own colors for each
+// kind.
 
-import { getWeatherLook } from "../weather/weather.js";
+import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 
 // The colors of each person, in the order of PEOPLE in people.js. beach is what they wear on the summer
 // beach: "trunks", "swimsuit", or "summer" for the summer clothes. summerLegs is what they wear on
@@ -39,10 +40,23 @@ const KINDS = {
 const SHORTS_SHARE = 0.3;
 const TRUNKS_SHARE = 0.15;
 const STRAW_COLOR = "#d8b878";
+// Below this temperature, in degrees C, nobody swims, so the beach walkers keep their summer clothes.
+const SWIM_FROM_TEMPERATURE = 20;
+
+// True when the real temperature is too cool for swimwear. While it is not known (no network), the
+// summer counts as warm.
+function isTooCoolToSwim() {
+  const temperature = getShownTemperature();
+  if (temperature !== null && temperature < SWIM_FROM_TEMPERATURE) {
+    return true;
+  }
+  return false;
+}
 
 // The kind of clothes in a scene, from its season and the weather: "winter" also in snow, "mildWinter"
-// in the mild winter park, "rain" in the rain, "beach" on the summer beach, and else the season.
-export function getClothesKind(season, sceneName) {
+// in the mild winter park, "rain" in the rain, "beach" on the summer beach on a warm day, and else the
+// season. isDark is true at night (see isNight in animals.js): then nobody wears swimwear.
+export function getClothesKind(season, sceneName, isDark) {
   const weatherLook = getWeatherLook();
   if (weatherLook.snow > 0) {
     return "winter";
@@ -56,7 +70,7 @@ export function getClothesKind(season, sceneName) {
   if (weatherLook.rain > 0) {
     return "rain";
   }
-  if (sceneName === "summer") {
+  if (sceneName === "summer" && !isDark && !isTooCoolToSwim()) {
     return "beach";
   }
   return season;
@@ -65,8 +79,9 @@ export function getClothesKind(season, sceneName) {
 // What a person wears for a kind of clothes (see getClothesKind). Returns the colors (top, legs and,
 // for some, a skirt, the knit and the hat) and the shape (see KINDS). The shape stays out of the
 // colors, because tintColors only mixes colors. On the beach: swim trunks with a bare top, or a
-// swimsuit with bare legs. Those who keep their summer clothes there wear them.
-export function getOutfit(personIndex, person, kind) {
+// swimsuit with bare legs. Those who keep their summer clothes there wear them. isDark is true at
+// night: then nobody wears a sun hat.
+export function getOutfit(personIndex, person, kind, isDark) {
   const wardrobe = WARDROBES[personIndex];
   let clothesKind = kind;
   if (kind === "beach" && wardrobe.beach === "summer") {
@@ -94,7 +109,7 @@ export function getOutfit(personIndex, person, kind) {
     shape.legShare = 0;
   }
   const isSunny = clothesKind === "summer" || clothesKind === "beach";
-  if (isSunny && wardrobe.sunHat) {
+  if (isSunny && wardrobe.sunHat && !isDark) {
     shape.hat = "sun";
     colors.hatBand = wardrobe.knit;
     colors.straw = STRAW_COLOR;
