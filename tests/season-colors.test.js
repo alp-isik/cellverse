@@ -1,5 +1,5 @@
 // A part from another season, like a cherry tree in autumn, draws with the colors of its own season,
-// tinted like the scene it stands in (getSeasonColorsLike in season.js).
+// tinted like the scene it stands in (getSeasonColorsLike in scenes.js).
 
 import { describe, expect, it } from "vitest";
 import { SCENES, getSeasonColorsLike } from "../src/background/world/scenes.js";

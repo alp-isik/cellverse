@@ -8,7 +8,7 @@ import { SHORE_OVERHANG } from "../drawing/trees.js";
 // The seasons in the order they stand in the world, from left to right. After spring comes summer again.
 export const SEASON_ORDER = ["summer", "autumn", "winter", "spring"];
 
-// The scenes of the world for the shown place, left to right, by their name in SCENES (see season.js).
+// The scenes of the world for the shown place, left to right, by their name in SCENES (see scenes.js).
 // Mostly one scene per season, in the order of SEASON_ORDER. A place with no snowy winter has no winter
 // in its world (see climate.js). A place with summer all year gets more than one summer scene, like the
 // beach and the bay. The camera sets it in each frame.

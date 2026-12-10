@@ -295,7 +295,7 @@ export function makeSandCoconutModel(name, picture, x, y) {
   return makeModel(name, box, drawNothing, "front", drawCoconut);
 }
 
-// The fronds at the top of the trunk, and the coconuts. size makes a smaller crown (see BIG_PALM).
+// The fronds at the top of the trunk, and the coconuts. size makes a smaller crown (see BIG_PALM in summer.js).
 // Each frond sways at its own moment, so the crown moves like a real one in the wind. windStrength
 // is 1 in calm or light wind, and more in a strong wind, so the fronds flap wider.
 // The small palm is young, so it has no coconuts.
@@ -319,7 +319,7 @@ function drawPalmCrown(colors, time, topX, topY, size, windStrength) {
 // The palm. It sways, so it is drawn in every frame. The box takes in the trunk and the crown. The
 // longest frond is 46 steps long (see PALM_FRONDS), so the box reaches 48 steps to each side of the top
 // of the trunk, with room for its leaflets.
-// palm is like BIG_PALM. The bay uses it too (see bay.js), so its colors need the palm colors.
+// palm is like BIG_PALM in summer.js. The bay uses it too (see bay.js), so its colors need the palm colors.
 export function makePalmModel(name, palm) {
   const topX = palm.baseX + palm.trunkBend;
   const topY = palm.baseY - palm.trunkHeight;

@@ -72,7 +72,7 @@ function drawSkyLayer(sky, time) {
     drawNorthernLights(time, starBrightness);
   }
   // Under a full cloud cover, the sun and the moon are hidden. Fewer clouds dim them, and fog makes
-  // them a pale disc (see weather.js).
+  // them a pale disc (see weather-in-scene.js).
   if (sky.skyColors.isLightHidden !== true) {
     ctx.globalAlpha = sky.skyColors.lightVisibility;
     if (isSunUp(sky.hour, sky.sunTimes)) {

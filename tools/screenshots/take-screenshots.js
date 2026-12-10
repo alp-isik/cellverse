@@ -132,7 +132,7 @@ function getCases() {
   cases.push({ name: "tablet-upright", size: "820,1180", values: { season: "winter", hour: 12, panel: "on" } });
   cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, panel: "on", edit: "" } });
   // The older couple stops in the middle of each scene from second 6 to 26: on the bench where there is
-  // one (see people.js), else on the path.
+  // one (see walkers.js), else on the path.
   cases.push({ name: "bench-sit", values: { season: "autumn", hour: 12, seconds: 15 } });
   cases.push({ name: "bench-stop-beach", values: { season: "summer", hour: 12, seconds: 15 } });
   cases.push({ name: "bench-stop-snow", values: { climate: "wet", season: "winter", hour: 12, weather: "snow", seconds: 15 } });
