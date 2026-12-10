@@ -18,7 +18,7 @@ import {
   drawSummerBase,
   getSummerColors,
   getWaterLineY,
-} from "../seasons/summer.js";
+} from "../seasons/summer/summer.js";
 import { BAY_COLORS, BAY_MODELS, drawBay, drawBayBase, drawBayFarLand, getLawnTopY } from "../seasons/bay.js";
 import {
   HARBOUR_COLORS,
@@ -71,8 +71,8 @@ import {
 import { getPlaceSceneRing } from "./season.js";
 
 // One scene for each season, and more scenes for a season at a place that has only that season (see
-// getMoreScenesOf in season.js). The key is the scene's name. season is the season it shows: the panel, the people
-// and the season rule use that. title names the scene in the panel, like "summer, bay, day".
+// getMoreScenesOf in season.js). The key is the scene's name. season is the season it shows: the panel,
+// the people and the season rule use that. title names the scene in the panel, like "summer, bay, day".
 // draw draws the whole scene. drawBase draws only its mountains, water and ground, over a range of x,
 // for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
 // like the tide on the summer beach, so it cannot be cached.

@@ -54,7 +54,7 @@ function getSettledSnowShare() {
   return Math.round(share * 10) / 10;
 }
 
-// A copy of a season's colors with its ground colors (see groundColorNames in season.js) turned toward
+// A copy of a season's colors with its ground colors (see groundColorNames in scenes.js) turned toward
 // white by the settled snow. Without settled snow, it is the colors themselves.
 export function addSettledSnow(colors, groundColorNames) {
   const share = getSettledSnowShare();

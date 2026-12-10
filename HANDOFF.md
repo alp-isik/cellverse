@@ -6,7 +6,7 @@ Run: desktop, started 2026-12-10 21:52, running
 
 ## Now
 
-Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 14. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-14` and `node tools/screenshots/compare-screenshots.js layout-13 layout-14`: it must say 0 different.
+Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 15. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-15` and `node tools/screenshots/compare-screenshots.js layout-14 layout-15`: it must say 0 different.
 
 ## Tasks
 
@@ -27,7 +27,7 @@ Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item
    11. [x] Water in `drawing/water.js`, `landscape.js` to `mountains.js`.
    12. [x] Split `sky.js`: sky colors, stars, clouds, birds.
    13. [x] Split `animals.js`: water animals, insects, land animals.
-   14. [ ] Split `summer.js` into `seasons/summer/`.
+   14. [x] Split `summer.js` into `seasons/summer/`.
    15. [ ] Split `people.js`: `life/walkers.js`.
    16. [ ] Split `weather.js`: the widget and the weather in the scene.
    17. [ ] Split `camera.js`: `world/world-view.js`.

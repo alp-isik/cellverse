@@ -29,7 +29,8 @@ import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
 import { drawJumpingFish } from "../life/water-animals.js";
-import { SUMMER_COLORS, makePalmModel } from "./summer.js";
+import { SUMMER_COLORS } from "./summer/summer.js";
+import { makePalmModel } from "../drawing/palms.js";
 import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.

@@ -43,7 +43,7 @@ export function getFrostShareAt(hour, weatherLook, temperature) {
   return Math.round(share * 10) / 10;
 }
 
-// A copy of a scene's colors with its grass colors (frostColorNames in season.js) turned toward white
+// A copy of a scene's colors with its grass colors (frostColorNames in scenes.js) turned toward white
 // by the frost, and frostShare for the white sparkles on the grass. Without frost, the colors themselves.
 export function addFrost(colors, frostColorNames) {
   if (frostColorNames === undefined) {

@@ -255,7 +255,7 @@ function getShownColors(scene, skyColors) {
   colors.nightShare = getNightShare(skyColors);
   colors.isStrongWind = isStrongWind();
   // A part with its own colors, like a farm or a tree from another season, tints them with these (see
-  // getSeasonColorsLike in season.js). The colors are the key of the cached land, so the amount is
+  // getSeasonColorsLike in scenes.js). The colors are the key of the cached land, so the amount is
   // rounded: a tiny change in it must not draw the land again in every frame.
   colors.skyTint = skyColors.tint;
   colors.skyTintAmount = Math.round(skyColors.tintAmount * 100) / 100;
