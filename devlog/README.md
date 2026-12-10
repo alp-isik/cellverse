@@ -227,4 +227,5 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Changed: `/simplify` merged 3 meadow drawers into one, 2 fair-weather checks into one, and fixed comments that named old files.
 - Fixed: the park fills up one group an hour in the morning, like it thins out in the evening (all 4 groups from 8, before at 7 the family and the kid came at once).
 - Fixed: a tour for a visitor who asked for less motion jumps from scene to scene, so the page draws 30 frames a second, not 60.
+- Changed: the panel ids follow the file names (`#panel`, `panel-*`, `tab-mode`, `mode-rows`). The saved settings keep their keys. The stale lines in `CLAUDE.md` are fixed (Live Server does not work, the size table is in `docs/sizes.md`).
 - Learned: a build does not catch a lost import of a name that the code still uses. The screenshots and ESLint `no-undef` did.
