@@ -301,35 +301,8 @@ function drawBuildings(colors, fromX, toX, getHeightShare, baseY) {
     if (!palettes.has(paletteKey)) {
       palettes.set(paletteKey, getBuildingPalette(building.colors, colors.farMountain, colors.nightShare));
     }
-    drawBuildingPicture(building.picture, palettes.get(paletteKey), left, baseY - height, shownLeft, shownRight, baseY);
-  }
-}
-
-// Draws a building picture with its top left corner at left, topY, only between fromX and toX and above
-// bottomY. Cells of the same letter side by side are drawn as one box, so it draws fast.
-function drawBuildingPicture(picture, palette, left, topY, fromX, toX, bottomY) {
-  for (let row = 0; row < picture.length; row++) {
-    const y = topY + row * FINE_PIXEL;
-    if (y >= bottomY) {
-      return;
-    }
-    const cells = picture[row];
-    let column = 0;
-    while (column < cells.length) {
-      const letter = cells[column];
-      let end = column + 1;
-      while (end < cells.length && cells[end] === letter) {
-        end++;
-      }
-      const color = palette[letter];
-      const runLeft = Math.max(fromX, left + column * FINE_PIXEL);
-      const runRight = Math.min(toX, left + end * FINE_PIXEL);
-      if (color !== undefined && runRight > runLeft) {
-        ctx.fillStyle = color;
-        ctx.fillRect(runLeft, y, runRight - runLeft, FINE_PIXEL);
-      }
-      column = end;
-    }
+    const clip = { fromX: shownLeft, toX: shownRight, bottomY: baseY };
+    drawColorPicture(building.picture, palettes.get(paletteKey), left, baseY - height, FINE_PIXEL, clip);
   }
 }
 
