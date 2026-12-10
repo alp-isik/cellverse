@@ -1,0 +1,402 @@
+# Devlog: entries 1 to 25
+
+Older entries of the [devlog](README.md). Oldest entry first.
+
+## 1. First clock
+
+2026-02-05
+
+![The first version: a white clock over a looping beach video](images/01-video-clock.png)
+
+- Added: a white `HH:MM:SS` clock over a looping beach video.
+- Problem: the video was about 87 MB, and the scene was the same loop forever.
+
+## 2. README
+
+2026-10-02
+
+- Added: the first README.
+
+## 3. Pixel beach
+
+2026-11-18
+
+![The pixel beach: a palm tree, a sun with a reflection, and waves](images/02-pixel-beach.png)
+
+- Changed: the video is gone. The scene is drawn in code on a small canvas: a few kilobytes of JavaScript in place of an 87 MB video.
+- Added: a sky in color bands, a sun with a reflection on the water, waves, a moving tide, a palm tree and a bird.
+- Inspiration: the mood of the beach at the end of the game Katana Zero, in my own art.
+
+## 4. Four seasons and the real sun
+
+2026-11-18
+
+![Spring: green hills and cherry trees](images/03-seasons-spring.png)
+![Winter: pines, a cabin and a Christmas tree](images/03-seasons-winter.png)
+
+- Added: a scene for each season: spring hills, the summer beach, an autumn lake and a winter forest.
+- Added: real sunrise and sunset for your location. A northern winter day is short, and its sun stays low.
+- Added: the colors fade over 1 hour from dawn to day to dusk to night.
+- Added: the first leaf strokes on the trees, inspired by tree drawings on Instagram.
+- Added: a demo panel (`?demo`): pick a season, jump to a time of day, drag a slider through the day, and run the time up to 3600 times faster.
+
+## 5. Marker style
+
+2026-11-18
+
+![Summer: a palm with separate fronds, painted in layered strokes](images/04-marker-summer.png)
+![Autumn: birch trees with white bark](images/04-marker-autumn.png)
+
+- Changed: the palm, in 4 tries:
+  1. More leaves on the old shape. Fuller, but still the wrong shape.
+  2. A fan of fronds. Closer, but stiff.
+  3. Cut-outs of real paintings. They clashed with the pixel style, and they were someone else's art. Removed.
+  4. Separate fronds in a dome, with dense dark strokes and lighter strokes on top. Kept.
+- Changed: the trunks have 3 tones, a taper and limbs that grow up into the crown.
+- Changed: the far forests are rows of round tree tops.
+- Learned: shape first. More detail on the wrong shape does not help.
+
+## 6. Lakes, mountains and speed
+
+2026-11-18
+
+![Spring with mountains, a lake and a far forest](images/05-lakes-spring.png)
+![Winter with a frozen lake, a dense pine forest and a log cabin](images/05-lakes-winter.png)
+
+- Added: the same layout in every season: mountains, a lake, a forest on the far shore and the ground in front. Winter has a frozen lake.
+- Added: snow that runs down the mountain gullies, and strokes that follow the slopes.
+- Fixed: speed. A frame took up to 92 ms, at 12 frames per second. Now the parts that do not move are drawn once on a hidden canvas and then only copied. A frame takes about 4 ms.
+- Changed: a more compact demo panel.
+- Learned: draw the still parts once and copy them. That made the page about 20 times faster.
+
+## 7. Wind and small details
+
+2026-11-18
+
+![Spring today](images/06-now-spring.png)
+![Summer at dusk](images/06-now-summer-dusk.png)
+![Autumn today](images/06-now-autumn.png)
+![Winter at night, with window light on the snow](images/06-now-winter-night.png)
+
+- Added: the pines bend in the wind. Each tier of branches is cached on its own, and the tips move in gusts that never repeat the same way.
+- Added: birds cross the sky in groups: 1, 2 or 3 birds, or a flock in a V.
+- Added: an island with a small lighthouse on the summer horizon.
+- Changed: the cabin is seen at an angle, with round logs, a path through the snow, a lantern, smoke, and window light on the snow at night.
+
+![The demo panel: season, time of day, a slider in sky colors, and speed](images/06-now-demo.png)
+
+- Changed: the hour slider in the demo panel shows the colors of the sky over the day.
+
+## 8. One world with a camera
+
+2026-11-18
+
+- Added: the 4 seasons stand side by side in one world: summer, autumn, winter, spring, and back to summer.
+- Added: when the season changes, the camera slides there the short way, 2.5 seconds per season. The sky stays, the ground slides.
+- Added: tour mode (`?tour=slow` or `?tour=fast`). The camera glides around the world on its own.
+- Added: joins: a strip between 2 seasons, where one fades into the next.
+- Problem: the joins showed 2 shores at different heights, see-through hills over the sea, and trees on top of each other. Fixed in entry 9.
+
+## 9. One world, polished
+
+2026-11-18
+
+![From spring to summer: the mountains sink into the sea, and the far forest ends in a cape](images/07-join-spring-summer.png)
+![From summer to autumn at night: the island runs on into the autumn shore, and the moon shines on the water](images/07-join-summer-autumn.png)
+
+- Fixed: the joins looked like two pictures that fade into each other. Now they look like real land.
+- Fixed: all seasons have their shore at the same height (y 140), so it stays level through the joins. The summer tide fades out near the edges.
+- Added: real coasts next to summer. The mountains sink into the sea, the far forest ends in a cape, and the island's beach runs on into the autumn shore. Only these 2 joins have sand.
+- Fixed: the sun and moon shine only on water. Not on land, and not on the winter ice.
+- Fixed: a season stays drawn until its edge trees are off the screen.
+
+![The winter cottage at dusk: brown logs, an arched door, shuttered windows and a stone chimney](images/07-winter-cottage.png)
+
+- Changed: the winter cabin is now a log cottage in the shape of an English cottage: a stone base, an arched door with a wreath, green shutters, window boxes, a stone chimney and snow on the roof like icing.
+- Added: a winding flagstone path with kerbs, stone steps and 2 holly bushes.
+- Changed: the winter pines use 3 greens, like the autumn forest.
+- Tried: a red Norwegian house with white trim. I kept the brown logs.
+
+![The demo panel with separate rows for the day and the tour](images/07-demo-panel.png)
+
+- Changed: the demo panel has separate Day and Tour rows, so the tour can run while the day stands still.
+- Changed: a season button moves the date to a day in that season, so the sun times match.
+- Changed: the 950-line drawing file is now 9 files by topic. Screenshots before and after: same pixels.
+- Learned: where two scenes meet, a fade is not enough. The land must make sense: a coast, a cape, a beach that runs on.
+- Learned: screenshots before and after, with the time and the random numbers frozen, show exactly what changed.
+
+## 10. Code tidy-up
+
+2026-11-18
+
+- Changed: all code moved into `src/`. The winter files (`winter.js`, `cabin.js`, `cabin-path.js`) moved into `seasons/winter/`.
+- Changed: `main.js` now only runs the frame loop. The season table and the season picking moved to `season.js`.
+- Changed: helpers moved to the file they belong in: reading the address to `test-values.js`, `getCurrentHour` to `time.js`, `easeInOut` and `toRadians` to `drawing/math.js`, `drawFlagstone` to `cabin.js`.
+- Changed: one helper for the stroke tree colors, in place of the same object in 4 places.
+- Changed: this devlog is now a log, oldest entry first, and the plan is a checklist.
+- Changed: the rules for the look and the notes on the code moved from the plan to `CLAUDE.md`.
+- Added: a screenshot tool (`tools/screenshots/`). It freezes the time and the random numbers, takes 28 screenshots, and compares 2 runs byte for byte.
+- Checked: 28 screenshots (4 seasons at 4 times of day, the 4 joins by day and night, the demo panel with key presses), before and after. Same pixels.
+
+## 11. Pines like a picture
+
+2026-11-19
+
+![The picture (left) and my pine (right), at the same height](images/09-pines-compare.png)
+![The new pines in the teal of the picture, without snow](images/09-pines-teal.png)
+![The same pines in the 3 greens](images/09-pines-greens.png)
+
+- Changed: the big pines, the pines in the joins and the Christmas tree now look like a pixel-art pine from a picture I found. Each tier has a long stroke to each side that slopes down, with 2 shorter fingers under it. The strokes have patches of light on top, a dark underside and dark tips, and they overlap the tiers below.
+- Changed: the pines are narrower, with a thin spire on top and a wider trunk with a light edge and dark bark lines, in the 3 browns of the picture.
+- Changed: the Christmas lights sit closer to the trunk, because the tree is narrower.
+- Changed: the trunk looked blocky. Now it has a slightly wider foot, a shaded right side and long bark lines that wave gently.
+- Changed: the star on the Christmas tree is drawn in fine pixels, with sharp points, a light side and a shaded side. It sits on the top branches.
+- Tried: rows of needle strokes along each branch. It looked like stripes.
+- Tried: clumps that overlap like roof tiles. Close, but the tiers stuck out like shelves.
+- Tried: the teal of the picture and the 3 greens. Not picked yet.
+
+![The winter scene with snow on the new pines, and the far pines in the same style](images/09-pines-snow.png)
+
+- Added: snow back on the big pines, in lumps on top of the strokes. It has its own colors: white on the lit left side, light blue on the shaded right side, and a blue line under each lump. So it does not blend into the snow on the ground.
+- Changed: the far pines are in the same style as the big ones: ragged tiers, light on the left, dark on the right, and snow caps in place of the white bands. All winter pines now use the same colors.
+- Tried: small snow lumps on the far pines. They looked dotty. Now the snow lies on the top of each tier and runs down its upper edges, so it reads as lines.
+- Tried: the same snow on every far pine. It looked like copies. Now each far pine has its own tier height, width and snow length, and every tier still gets snow.
+- Fixed: on the back far pines, the snow on the edge had the same white as the snowy mountains behind, so the trees looked chewed. Now the snow stays just inside the dark outline, and the tips have no white dot.
+- Changed: the snow on the far pines lies on the outer ends of the branches, like real snow. White along the lower left edge of each tier, and a tiny light blue belt on the right side of most tiers, shaped like "-'": a short dash that tips up at the edge. It hints that the snow goes around the tree (idea from Alp). More than half the tiers also get one small clump of snow inside the tree, in a shape like a tiny Tetris piece (L, J, S, Z, an upside-down T, a short bar): white on the lit half, light blue on the shaded half. Most tiers also get a small light blue "`" on the right side.
+- Fixed: each far pine was split into a light half and a dark half by a straight line down its middle, so the forest looked striped. Now the split slants inside each tier and moves a bit per tier.
+- Fixed: far pines of the same size next to each other had their tiers at the same rows, and the same snow length, so their snow made a grid of slashes. Now each tree's tiers start at its own offset, and each tier's snow has its own length, from a short lump to a long line. Tried: the same snow on both edges, but it looked like a white outline. Tried: only a small lump or a short line on the right, but the right side looked bare. Tried: a belt from the middle that curves up to the edge, but the snow looked wormy.
+- Learned: put the picture and my drawing side by side at the same height. It shows the real differences: the shape, how much light, the slope of the strokes.
+
+## 12. Edit mode
+
+2026-11-20 and 2026-11-21
+
+![Edit mode in autumn: the edit bar at the top, and a copied tree with its own leaves](images/10-edit-mode.png)
+
+- Added: an edit mode. The Edit button or key E in the demo panel turns it on, or `?edit` in the address. Point at a part of the scene to see its box, and drag it somewhere else.
+- Added: an edit bar at the top with the name and place of the picked part, and the buttons Duplicate, Delete, Export and Reset. The browser saves the moved places and the copies, so they stay after a reload.
+- Added: every part of every season is a model now (`drawing/models.js`): each far tree and far pine, the big trees, the bench, the cabin and its path, the island, the lighthouse and the palm. The mountains stay fixed, because they run on into the joins.
+- Added: a copied tree gets its own leaves, and a copied pine its own branches.
+- Added: more front trees: a small yellow and a small red tree in autumn, 2 small cherry trees in spring, a small pine in winter. The middle stays clear for the clock.
+- Changed: the picked part is drawn on top of everything, so it never hides behind another one.
+- Changed: the Christmas tree uses the same colors and snow as the other pines.
+- Changed: one Now button in the demo panel takes the place of the Real and Now buttons.
+- Tried: a box around every part at once. With all the far trees, it was too many boxes. Now only the part under the mouse and the picked part show a box.
+- Tried: copies that look exactly like the part they copy. 2 trees side by side looked like twins.
+
+![Winter at night: taller mountains with moonlit snow](images/10-winter-night.png)
+
+- Changed: the mountains are about 25% taller.
+- Fixed: at night the mountain snow looked grey and flat, and the shaded snow was as dark as the rock. The helper colors for light and shade are now darkened by the night like the rest, and the snow catches the moonlight, so the night darkens it less.
+
+![Autumn with the 2 new small trees](images/10-autumn-front-trees.png)
+
+## 13. Phones, speed and smooth slides
+
+2026-11-21
+
+![A phone held upright: the middle of the scene, with a hint to rotate](images/11-phone-upright.png)
+
+- Added: on a screen held upright, the scene shows its middle (the clock, the lake and the moon), with a small "Rotate for the full view" hint that can be closed.
+- Added: `tools/speed/time-frames.js` times one frame in each season.
+- Changed: a frame takes about 2 to 4 ms, down from 11 to 18 ms. The 2 joins beside a season were drawn even when they were off the screen, and the palm's crown is now cached at 48 moments of its sway.
+- Fixed: during a slide or the tour, the reflection on the water skipped. The scene is now drawn 60 times per second while the camera moves, and 12 times per second when it stands still.
+- Learned: headless Chrome keeps a page at least 512 wide, so a phone test needs a window with the phone's shape, not its size.
+- Learned: time the parts of a frame before making it faster. The slow part was not the one I expected.
+
+## 14. Lighthouse, boat and palms
+
+2026-11-21
+
+![Summer: the small palm at the left, coconuts at the top and at the foot, and the boat at the lighthouse dock](images/12-summer.png)
+![The boat at the pier on the cape, by 2 small cottages](images/12-boat-at-pier.png)
+![The lighthouse at night: its beam and the light on the sea](images/12-lighthouse-night.png)
+
+- Added: at dusk and at night, the lighthouse beam sweeps around, and each flash throws a streak of light on the sea.
+- Added: a small sailboat (`boat.js`). It waits at the lighthouse, sails along the horizon to a pier on the cape between spring and summer, waits there and sails back.
+- Added: a pier and 2 tiny cottages on the cape. Their windows glow at night.
+- Added: a smaller palm next to the big one, a bunch of coconuts where the fronds meet, and a whole and a cracked coconut at the foot of the trunk.
+- Changed: my layout from the edit mode is now in the code for everyone. In winter, the small pine by the cabin is the Christmas tree, with the lights scaled to its size, and 2 pines stand where the Christmas tree was. In summer, the small palm stands at the left edge, in front.
+  ![Winter at night: the small Christmas tree by the cabin, and 2 pines where it stood before](images/12-winter-christmas-tree.png)
+  ![Autumn: the new park bench](images/12-autumn-bench.png)
+
+- Added: a keeper's cottage next to the lighthouse, with a window that glows at night, and a small dock where the boat moors.
+- Changed: the autumn bench is a park bench now: 2 wooden slats with a light top edge, dark iron ends with armrests, and a few fallen leaves on it.
+- Tried: a pier on the spring lake. It hid behind a cherry tree, and the cape made more sense.
+- Tried: coconuts in many places: under the fronds (hidden), hanging below the crown (looked odd), and in front of the leaves. A cartoon palm picture from Alp showed the bunch right where the fronds meet.
+
+## 15. Real weather, part 1
+
+2026-11-21
+
+![Rain on an autumn day: a grey sky, more clouds, and rain streaks](images/13-weather-rain.png)
+![A storm on a winter night: no moon, no stars, and rain](images/13-weather-storm-night.png)
+
+- Added: the real weather at your place, from the free Open-Meteo API, like in my weather app. It asks again every 15 minutes.
+- Added: clouds make the sky and the ground greyer, with more clouds. Under a full cover, the sun, the moon, their reflection and the stars are hidden.
+- Added: rain streaks that the wind slants, and snow in any season.
+- Added: the temperature under the clock, and a Sky row in the demo panel to test each weather.
+- Changed: winter's falling snow is weather now, so a clear winter day has none.
+- Fixed: at night the rain had the dark night tint and vanished. Now it takes only half of the tint.
+- Learned: the lights (lighthouse, windows) use the darkness to know when to glow. Clouds must hide the stars without making the night less dark, or the lights go out.
+
+## 16. Real weather, part 2
+
+2026-11-21
+
+![Fog in autumn: the far shore fades away](images/14-weather-fog.png)
+![A storm in summer: a lightning bolt and a flash](images/14-weather-lightning.png)
+
+- Added: fog, a haze that is thickest at the horizon, so it hides the far mountains and the far shore.
+- Added: thunder in a storm, a lightning bolt and a white flash every 7 seconds.
+- Added: rings on the lakes and the sea where the rain lands, and darker, wet ground in the rain.
+- Added: wind. A strong wind makes the pines sway harder, the clouds drift faster, and the leaves, petals and snow blow further. Calm and light wind keep the normal look.
+- Added: a small pixel icon next to the temperature: the sun or the moon, a cloud, fog, rain, snow or a storm.
+- Changed: the code is in folders by job: `core/` (the address and the page time), `ui/` (clock, panels, edit mode), and in the scene `sky/` and `world/` next to `drawing/`, `seasons/` and `weather/`. All screenshots had the same pixels before and after the move.
+- Learned: a shell command with a "°" sign in it broke. Writing the script to a file first worked.
+
+## 17. The old weather app, archived
+
+2026-11-23
+
+This is how my weather app looked. It was my first app with the Open-Meteo API, and the clock's weather code came from it.
+
+![My weather app: Oslo, 1.1 °C, clear sky](images/08-weather-app.png)
+![The dark theme](images/15-weather-app-dark.png)
+![A search for Sydney: 21.8 °C, overcast](images/15-weather-app-sydney.png)
+
+- It had: a city search, the temperature, the weather in words with an icon, the humidity, the wind, and a light and a dark theme.
+- Changed: its weather code is in the clock now, so the repo is archived on GitHub. It was deleted on 2026-12-02 (see entry 38). These screenshots are what is left of it.
+- Changed: the repo is no longer in my github folder.
+- Next from it: the city search comes into the clock in phase 6.
+
+## 18. Moon phase and lightning
+
+2026-11-23
+
+![The moon phases, from left: new moon, growing crescent, first quarter, full moon, last quarter, shrinking crescent](images/16-moon-phases.png)
+
+- Added: the moon follows the real moon phase, worked out from the date. A growing moon is lit on the right, a shrinking moon on the left, and a new moon does not show.
+- Added: a fuller moon gives a stronger reflection on the water and a slightly brighter clear night. Under a full cloud cover, the moon does not change the night.
+- Changed: the screenshot tool freezes the date too (2026-11-21), and `?date=` picks another one. 6 new screenshots show the moon phases.
+- Fixed: my first try made the reflection in the joins too strong. The join fades its reflection, and my code replaced that fade. Now the 2 fades are multiplied.
+- Fixed: the lightning bolt came from the top of the screen, above the clouds, and stopped in the air. Now it comes down from a storm cloud and strikes the far land at the horizon, behind the mountains.
+- Added: rain rings in the water of the joins. Before, they stopped at the edge of each season. They fade out toward the frozen winter lake.
+- Learned: the screenshots used today's real date, so anything that follows the date changed from day to day.
+
+## 19. Winter pines, reviewed
+
+2026-11-23
+
+![Winter by day: before (top) and after (bottom)](images/17-winter-pines.png)
+
+- Tried: a full review of the winter trees. It found that all pines used one teal, so the wish of 3 greens was broken.
+- Changed: the pines use 3 greens again: the teal of the picture, a green and a blue-green. A pine further back is a little paler, so a group does not merge into one.
+- Changed: the far pines are smaller, slimmer and a bit further apart, with less snow, so the forest reads as trees and the mountains show. The dark band under them is slimmer and softer.
+- Changed: the front pines have light branch tips, a smaller dark core, and fewer, bigger snow lumps.
+- Learned: the models are made while winter.js loads, so a constant they use must stand above the models list, or the page breaks.
+
+## 20. A steady screenshot tool
+
+2026-11-24
+
+- Changed: the screenshot tool uses Playwright, a library that drives Chrome. A run takes 12 seconds, not 39. It needs `npm install` once. The clock itself still needs no packages.
+- Fixed: some join screenshots changed between 2 runs of the same code. Now 3 runs in a row give the same pixels.
+- Changed: the trees in the joins get their random leaves from a fixed seed, so they look the same after each page load.
+- Learned: the flaky shots had 3 causes. The first frame could come before the test moved the camera, and the frozen time stopped any later frame. The graphics card drew the faded joins a bit differently each time. The join trees took their random leaves at their first drawing, so they changed with what was drawn before.
+
+## 21. Modules and Vite
+
+2026-11-24
+
+- Changed: the code is ES modules. Each file imports what it uses, in place of 37 script tags that had to stay in one order.
+- Added: Vite. `npm start` opens the clock, and `npm run build` makes the page for the web. VS Code tasks start the clock and make Chrome 1080p.
+- Changed: the stars, flowers, lake shines and tree leaves come from fixed seeds, so they look the same after each load.
+- Changed: the screenshots are 1920 x 1080, like a full HD screen.
+- Changed: the page is black behind the scene, so a broken page is not a white screen.
+- Fixed: Live Server reloaded my open page for every screenshot the tool wrote, so it flashed white. Now it ignores that folder.
+- Changed: the speed tool uses Playwright and Vite too, through the same helper as the screenshot tool (`tools/test-browser.js`).
+- Learned: with modules, files can import each other in a loop. That is fine for functions, but a value a file works out while it loads must come from a file that loaded before it. A small file with the places in the world (`layout.js`) broke the last loop.
+- Learned: all 54 screenshots had the same pixels before and after the move, so the look did not change.
+- Changed: `styles.css` moved into `src/`, next to the rest of the app. The Chrome script is now `resize-chrome-1080p.ps1`, because it resizes the open window.
+- Fixed: the screenshot test pressed its keys sometimes before the first frame and sometimes after it. Now it presses them after, like a person on a running page.
+
+## 22. A city search, weather and animals
+
+2026-11-24
+
+![A search for Sydney: its local time, spring, and rain](images/18-city-search-sydney.png)
+![Northern lights over the winter cottage](images/18-northern-lights.png)
+![The skyline of a big city on a winter night](images/18-skyline-night.png)
+![Sydney: the skyline with the Opera House](images/18-landmark-sydney.png)
+![Ducks on the autumn lake](images/18-ducks.png)
+![A partly cloudy day: a dimmer sun, cloud shadows, and the weather in words](images/18-partly-cloudy.png)
+
+- Added: a city search, like in my old weather app. Click the weather under the clock and type a city. The clock shows its local time, season, sun and weather. "My place" goes back. `?city=Tokyo` in the address opens a city, so a link can show it.
+- Added: a big city (over 100 000 people) gets a skyline along the far shore, with windows and street lights that glow at night. Paris, Sydney, Oslo, Istanbul, London, New York, Tokyo and Rome also get their landmark, drawn in my own style.
+- Added: the place, the weather in words and the wind under the clock, like "Sydney, Australia: Rain, wind 19 km/h".
+- Added: clouds dim the sun and the moon, a passing cloud weakens their reflection, fog makes them a pale disc, and clouds throw shadows on the ground.
+- Added: birds stay away in bad weather, the boat stays at its dock in a storm, and the chimney smoke, the palm and the leafy trees follow the wind.
+- Added: the moon in the weather icon follows the moon phase. South of the equator, the moon is lit on the other side.
+- Added: in a long snowfall, the snow settles and the ground turns white, in any season.
+- Added: a shooting star now and then on clear nights.
+- Changed: the clock and the temperature are drawn in a bold pixel font, so they match the scene.
+- Fixed: the northern lights showed in Ankara. Now they show only near the poles, 55 degrees or more from the equator.
+- Changed: the Chrome script shows the page at 2560 x 1440 real pixels on my 4K screen.
+- Added: an Add list in the edit bar: pick a kind of part in the season, and Add puts a new one in the middle.
+- Added: northern lights on clear winter nights, ducks on the autumn lake, fireflies on summer nights, and a grazing deer in the winter snow.
+- Added: little people walk across the front of each season: a family, a couple and a child. They wear coats in winter and stay home in the rain.
+- Added: a GIF at the top of the README, and an app manifest with an icon, so the clock can be installed as an app. As an app, it keeps the screen on.
+- Changed: the joins are less bare: the grass, flowers, fallen leaves and sand dots of each season go on into them and fade out.
+- Changed: the winter pines have less even tiers, brown trunks, and a blue shadow on the snow at their foot.
+- Added: unit tests with Vitest: the moon phase, the time zones of searched cities, sunrise and sunset, the seasons, settled snow and the join details. GitHub runs them and the build on every push.
+- Added: a workflow that puts the clock on GitHub Pages, started by hand once the repo is public.
+- Changed: on a slow device, a slide draws 30 frames per second instead of 60, so it does not stutter.
+- Changed: the weather widget has a tooltip, and the keyboard can open the city search.
+- Fixed: the screenshot test sometimes took the picture before the clock text showed the new time after a key press.
+- Learned: the first run on GitHub failed, because the lock file made on Windows missed 2 packages that Linux needs. A clean lock file fixed it.
+- Learned: a join frame is slower because it copies more layers. The tools run Chrome without the graphics card, so the copies run on the processor. Copying only the visible part gave no gain.
+
+## 23. The name of my own place, and the pixel text
+
+2026-11-24
+
+![The place name, the clock and the weather in the pixel font](images/23-pixel-text.png)
+
+- Added: the clock shows the name of my own place, like "Bergen, Norway". BigDataCloud's free API finds the name from the coordinates. Without the network, the coordinates are the name.
+- Changed: one rule for the skyline at every place: the start place, my own place and a searched city. A place with 100 000 people or more gets buildings. So Oslo at the start has its skyline now, like a search for Oslo.
+- Changed: Oslo shows as "Oslo, Norway", like a searched city.
+- Changed: all text uses our pixel font, now with letters and accents (å, ø, ş, ı, ü and more). The clock is big and bold. The place name, the temperature, the weather and the wind are one smaller size, on the same pixel grid as the scene.
+- Changed: the place name sits above the clock, and the weather under it.
+- Changed: a clearer city search. The place name is the button, with a magnifier. The box opens right under it, and while I type it lists the matching cities with their region, like "Paris, Texas, United States".
+- Changed: a search no longer goes into the address, so a reload goes back to my own place. A link with `?city=Tokyo` still opens Tokyo.
+- Added to the plan: a real aurora belt that connects and flickers a little.
+- Changed: the Chrome script is now `resize-chrome-max-detail.ps1`. It makes the page as big as the screen allows, with a whole number of real pixels per canvas pixel: 3200 x 1800 on my 4K screen.
+- Learned: the old 1080p script did not ask Windows for real pixels, so at 150% scaling its window was really 2880 x 1620. That is why the 2560 x 1440 page looked smaller.
+- Fixed: the script guessed the height of Chrome's bars (130 pixels), but with the bookmarks bar they are 181. The page was not 16:9, so the top and the bottom of the scene were cut off. Now the script measures the page inside the window.
+
+## 24. Pixel Window, and a live tab icon
+
+2026-11-24
+
+![The app icon: summer at 12:00, day on the left and night on the right](images/24-app-icon.png)
+
+![The tab icon in winter at night, summer and spring by day, and autumn at night](images/24-tab-icons.png)
+
+- Changed: the project is now Pixel Window (`pixel-window`). It is a clock and a weather app at the same time, in a small pixel world.
+- Added: a new icon, a 32 x 32 pixel picture drawn in code. A time in the pixel font stands over a sky, land and sea. The app icon is summer at 12:00, day on the left and night on the right.
+- Added: the icon in the browser tab is live. It shows the time, the season and day or night, also in the demo and for a searched city. In spring the land has blossoms, in autumn yellow leaves, and in winter snow and ice.
+- Learned: an installed app icon cannot change. The device saves it once. Only the tab icon can be live.
+- Learned: the tests failed when the path started with a small `c:`. Vitest then loaded itself twice. From `C:\` they pass.
+
+## 25. Clean-up after the rename
+
+2026-11-24
+
+- Changed: the VS Code task is now "Start Pixel Window". The README and this devlog use the new name too.
+- Changed: the GIF at the top of the README is new. It shows the place name and the pixel text above the clock.
+- Changed: the reference pictures are no longer in the project folder. I keep them in a chat on claude.ai.
+- Added to the plan: the sun or moon under the clock must sit on the same line as the text. Now it sits a bit lower.
+- Learned: the code has no unused files, functions or pictures. A scan checked every export and every image.
+- Learned: `git pull --rebase` drops merge commits that are not pushed yet. `git pull --rebase=merges` keeps them.
+- Learned: after a history rewrite, GitHub can show an old contributor on the repo page for a while.
