@@ -23,7 +23,7 @@ import {
   drawMountains,
 } from "../drawing/mountains.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
-import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
+import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
@@ -265,19 +265,6 @@ export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
-// The grass blades and the flowers of the meadow. A join gives its own points (see drawSpringBase).
-function drawMeadowDetails(colors, blades = grassBlades, flowerPoints = flowers) {
-  drawGrassBlades(blades, colors.grassTuft);
-
-  // Each flower is a colored dot on a green stem.
-  flowerPoints.forEach((flower, i) => {
-    ctx.fillStyle = colors.grass;
-    ctx.fillRect(flower.x, flower.y + 1, 1, 1);
-    ctx.fillStyle = colors.flowers[i % colors.flowers.length];
-    ctx.fillRect(flower.x, flower.y, 1, 1);
-  });
-}
-
 // Everything in the spring scene that does not move.
 function drawSpringLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
@@ -289,7 +276,7 @@ function drawSpringLand(colors) {
   drawShoreLine(getFarShoreColor(colors, colors.farBush[0]));
   drawMeadowGround(colors, 0, WIDTH, getMeadowTopY);
   drawSeaShore(colors, 0, WIDTH, getMeadowTopY);
-  drawMeadowDetails(colors);
+  drawMeadowDetails(colors, grassBlades, flowers);
   drawWalkPath(colors, false);
 }
 
