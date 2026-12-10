@@ -8,7 +8,7 @@ import {
   getCityLabel,
   getCoordinatesLabel,
   toPlainLetters,
-} from "../src/core/geocoding.js";
+} from "../src/place/geocoding.js";
 import { isBigCity } from "../src/background/places/skyline.js";
 
 // A fetch that answers with this JSON.

@@ -29,7 +29,7 @@ import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
 import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./world/season.js";
 import { setBeachTrees } from "./seasons/summer.js";
-import { getLandAt, getMountainShare, getWaterKind } from "./world/land.js";
+import { getLandAt, getMountainShare, getWaterKind } from "../place/land.js";
 import { setPlaceMountainShare } from "./drawing/landscape.js";
 import { setPlaceWaterKind } from "./drawing/water-kinds.js";
 import { isBigCity } from "./places/skyline.js";

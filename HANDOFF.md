@@ -6,7 +6,7 @@ Run: desktop, started 2026-12-10 21:52, running
 
 ## Now
 
-Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 7. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-7` and `node tools/screenshots/compare-screenshots.js layout-6 layout-7`: it must say 0 different.
+Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 8. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-8` and `node tools/screenshots/compare-screenshots.js layout-7 layout-8`: it must say 0 different.
 
 ## Tasks
 
@@ -20,7 +20,7 @@ Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item
    4. [x] One picture drawer: `drawColorPicture` in `shapes.js`.
    5. [x] `core/storage.js`: saved JSON and flags.
    6. [x] `core/place-cache.js`: one answer cache for climate and OSM water.
-   7. [ ] `src/place/`: climate, land, OSM water, geocoding.
+   7. [x] `src/place/`: climate, land, OSM water, geocoding.
    8. [ ] `place/place.js`: the place state out of `sun.js` and `city-search.js`.
    9. [ ] `world/scenes.js`: the scene list out of `season.js`.
    10. [ ] Season dates to `season.js`, one `getPlaceSunTimes`.

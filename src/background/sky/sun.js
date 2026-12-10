@@ -6,12 +6,12 @@ import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
 import { toRadians, wrap } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
 import { showSkylineForCity } from "../places/skyline.js";
-import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
+import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../place/geocoding.js";
 import { isObject, isOnEarth } from "../../core/checks.js";
-import { getMiddleMonthOf, getPlaceSeasons } from "../world/climate.js";
+import { getMiddleMonthOf, getPlaceSeasons } from "../../place/climate.js";
 import { readSavedJson, saveJson } from "../../core/storage.js";
 
-// The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its
+// The start place, Oslo, as the geocoding API gives it (see place/geocoding.js), so the page knows its
 // population, country and region without the network. "PPLC" marks a capital.
 const START_CITY = {
   name: "Oslo",
@@ -68,7 +68,7 @@ function savePlace(answer) {
 let isPlaceNameMissing = false;
 
 // Finds the name and the population of the visitor's own place, the same way as for a searched city:
-// the name from the coordinates, then the city by that name (see core/geocoding.js).
+// the name from the coordinates, then the city by that name (see place/geocoding.js).
 // Until then, and without the network, the coordinates are the name.
 export async function findRealPlaceName() {
   place.name = getCoordinatesLabel(place.latitude, place.longitude);

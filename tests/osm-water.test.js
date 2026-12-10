@@ -7,7 +7,7 @@ import {
   getWaterKindOfTags,
   makeWaterFacts,
   makeWaterQuery,
-} from "../src/background/world/osm-water.js";
+} from "../src/place/osm-water.js";
 
 // A place at 60 degrees north: a degree of longitude is half as long as a degree of latitude there.
 const PLACE = { latitude: 60, longitude: 10 };

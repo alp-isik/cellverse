@@ -8,7 +8,7 @@ import {
   getMountainShare,
   getWaterKind,
   makeLandFacts,
-} from "../src/background/world/land.js";
+} from "../src/place/land.js";
 
 describe("getBlockName", () => {
   it("names a block by its south west corner", () => {

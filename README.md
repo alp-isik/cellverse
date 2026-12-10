@@ -76,7 +76,8 @@ The browser asks to use your location, one time. The answer is saved in the brow
 ## Project structure
 
 ```
-src/core/        the page time, the test values in the address, place lookups
+src/core/        the page time, the test values in the address, the browser storage
+src/place/       the facts of a place: lookups, climate, land, water
 src/ui/          the clock, the panel, the city search, the edit mode, the pixel font
 src/cells/       the display modes (no app code in it)
 src/background/  the scene: main.js runs the frame loop; drawing/, sky/, seasons/, life/,

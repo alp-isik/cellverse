@@ -1,6 +1,6 @@
 # Climate study
 
-Why the seasons of a place come from ERA5, and how the source was checked. Done 2026-11-25. The rule that turns the month means into seasons is in [code-notes.md](code-notes.md) (`world/climate.js`).
+Why the seasons of a place come from ERA5, and how the source was checked. Done 2026-11-25. The rule that turns the month means into seasons is in [code-notes.md](code-notes.md) (`place/climate.js`).
 
 ## The sources
 

@@ -33,7 +33,7 @@ export function isLandmarkShown(name) {
   return false;
 }
 
-// True for a big city. city is an answer of findCity (see core/geocoding.js), or null for a place that
+// True for a big city. city is an answer of findCity (see place/geocoding.js), or null for a place that
 // is not known. The answer has no population for some places. Then the place counts as small.
 export function isBigCity(city) {
   if (city === null || city.population === undefined) {

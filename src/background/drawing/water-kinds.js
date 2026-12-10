@@ -1,5 +1,5 @@
 // The water in front of the far shore, by the kind of water the shown place has (see getWaterKind in
-// world/land.js). The lake scenes (spring, the summer lake, autumn, the winter lake and the park) use
+// place/land.js). The lake scenes (spring, the summer lake, autumn, the winter lake and the park) use
 // it, so each one fits the land of the place:
 // - lake: water from the horizon to the shore at y 140.
 // - sea: the same, in the colors of the sea, with white caps, and rocks and seaweed along the shore.
