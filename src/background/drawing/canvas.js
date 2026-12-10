@@ -83,7 +83,17 @@ export function drawLayerAt(layer, offsetX) {
 export function drawLayerStrip(layer, fromX, width) {
   const sourceX = (fromX + SCENE_MARGIN) * PIXELS_PER_STEP;
   const sourceWidth = width * PIXELS_PER_STEP;
-  ctx.drawImage(layer.canvas, sourceX, 0, sourceWidth, layer.canvas.height, fromX, 0, width, HEIGHT);
+  ctx.drawImage(
+    layer.canvas,
+    sourceX,
+    0,
+    sourceWidth,
+    layer.canvas.height,
+    fromX,
+    0,
+    width,
+    HEIGHT,
+  );
 }
 
 // The parts of a scene that do not move (mountains, forests, fields, trees) take long to draw.
@@ -108,7 +118,8 @@ const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, he
 export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
   // A season stands at another place in the world when the place has fewer seasons (see layout.js),
   // and its mountains follow worldOffsetX, so it is part of the key too.
-  const colorsKey = sceneVariant + " " + landVariant + " " + worldOffsetX + " " + JSON.stringify(colors);
+  const colorsKey =
+    sceneVariant + " " + landVariant + " " + worldOffsetX + " " + JSON.stringify(colors);
   let cached = drawingCache.get(name);
   if (cached === undefined) {
     const hiddenCanvas = document.createElement("canvas");
@@ -116,7 +127,14 @@ export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
     hiddenCanvas.height = area.height * PIXELS_PER_STEP;
     const hiddenCtx = hiddenCanvas.getContext("2d");
     // Move the drawing, so the top left corner of the area lands on the top left of the canvas.
-    hiddenCtx.setTransform(PIXELS_PER_STEP, 0, 0, PIXELS_PER_STEP, -area.x * PIXELS_PER_STEP, -area.y * PIXELS_PER_STEP);
+    hiddenCtx.setTransform(
+      PIXELS_PER_STEP,
+      0,
+      0,
+      PIXELS_PER_STEP,
+      -area.x * PIXELS_PER_STEP,
+      -area.y * PIXELS_PER_STEP,
+    );
     cached = { canvas: hiddenCanvas, ctx: hiddenCtx, colorsKey: null };
     drawingCache.set(name, cached);
   }

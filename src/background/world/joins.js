@@ -105,18 +105,19 @@ function drawInSidePlace(side, drawPart) {
 function drawJoinSide(side, time, getGroundTopY, getWaterTopY, isMoving, withFarLand) {
   const scene = SCENES[side.season];
   const toX = side.baseFromX + JOIN_WIDTH;
-  const drawSide = () => drawInSidePlace(side, () => {
-    // The base draws in the season's own x. Adding shiftX turns that into the join x.
-    const getSideTopY = (x) => getGroundTopY(x + side.shiftX);
-    const getSideWaterTopY = (x) => getWaterTopY(x + side.shiftX);
-    scene.drawBase(side.colors, time, side.baseFromX, toX, getSideTopY, getSideWaterTopY);
-    if (hasFieldsInJoin(getWaterTopY)) {
-      drawFarFields(side.colors, side.baseFromX, toX, getSideWaterTopY, getSideTopY);
-    }
-    if (withFarLand) {
-      scene.drawFarLand(side.colors, side.baseFromX, toX);
-    }
-  });
+  const drawSide = () =>
+    drawInSidePlace(side, () => {
+      // The base draws in the season's own x. Adding shiftX turns that into the join x.
+      const getSideTopY = (x) => getGroundTopY(x + side.shiftX);
+      const getSideWaterTopY = (x) => getWaterTopY(x + side.shiftX);
+      scene.drawBase(side.colors, time, side.baseFromX, toX, getSideTopY, getSideWaterTopY);
+      if (hasFieldsInJoin(getWaterTopY)) {
+        drawFarFields(side.colors, side.baseFromX, toX, getSideWaterTopY, getSideTopY);
+      }
+      if (withFarLand) {
+        scene.drawFarLand(side.colors, side.baseFromX, toX);
+      }
+    });
   drawOnLayer(side.layer, () => {
     if (isMoving) {
       drawSide();
@@ -260,25 +261,46 @@ function drawJoinRainRings(leftSeason, rightSeason, sky, time, getGroundTopY, ge
 // Draws the join between two seasons on the current canvas, with its left edge at x = 0.
 // leftWorldX and rightWorldX are where the two seasons stand in the world, for their mountains.
 // sky holds the sky colors and where the sun or moon is, in join x.
-export function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time, leftWorldX, rightWorldX, sky) {
+export function drawJoin(
+  leftSeason,
+  rightSeason,
+  leftColors,
+  rightColors,
+  time,
+  leftWorldX,
+  rightWorldX,
+  sky,
+) {
   const joinName = leftSeason + "-" + rightSeason;
   // The left season goes on past its right edge, so its x runs from WIDTH to WIDTH + JOIN_WIDTH here.
   const leftSide = {
-    layer: joinLeftLayer, cacheName: joinName + "-left", season: leftSeason, colors: leftColors,
-    worldX: leftWorldX, baseFromX: WIDTH, shiftX: -WIDTH,
+    layer: joinLeftLayer,
+    cacheName: joinName + "-left",
+    season: leftSeason,
+    colors: leftColors,
+    worldX: leftWorldX,
+    baseFromX: WIDTH,
+    shiftX: -WIDTH,
   };
   // The right season goes on before its left edge, so its x runs from -JOIN_WIDTH to 0 here.
   const rightSide = {
-    layer: joinRightLayer, cacheName: joinName + "-right", season: rightSeason, colors: rightColors,
-    worldX: rightWorldX, baseFromX: -JOIN_WIDTH, shiftX: JOIN_WIDTH,
+    layer: joinRightLayer,
+    cacheName: joinName + "-right",
+    season: rightSeason,
+    colors: rightColors,
+    worldX: rightWorldX,
+    baseFromX: -JOIN_WIDTH,
+    shiftX: JOIN_WIDTH,
   };
 
   const getGroundTopY = (joinX) => getJoinGroundTopY(leftSeason, rightSeason, time, joinX);
-  const getWaterTopY = (joinX) => getJoinWaterTopY(leftSeason, rightSeason, time, joinX, getGroundTopY(joinX));
+  const getWaterTopY = (joinX) =>
+    getJoinWaterTopY(leftSeason, rightSeason, time, joinX, getGroundTopY(joinX));
   // The shared edge moves when one side moves, like the tide on the beach. Then both sides move.
   const isMoving = SCENES[leftSeason].isBaseMoving || SCENES[rightSeason].isBaseMoving;
   // When both seasons have far land, their mountains stand in the same places, so they can fade.
-  const isNextToSea = SCENES[leftSeason].drawFarLand === null || SCENES[rightSeason].drawFarLand === null;
+  const isNextToSea =
+    SCENES[leftSeason].drawFarLand === null || SCENES[rightSeason].drawFarLand === null;
   drawJoinSide(leftSide, time, getGroundTopY, getWaterTopY, isMoving, !isNextToSea);
   drawJoinSide(rightSide, time, getGroundTopY, getWaterTopY, isMoving, !isNextToSea);
 

@@ -3,7 +3,12 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { WIDTH } from "../src/background/drawing/canvas.js";
-import { getFootY, getGroupsOut, getWalkClock, getWalkerX } from "../src/background/life/walkers.js";
+import {
+  getFootY,
+  getGroupsOut,
+  getWalkClock,
+  getWalkerX,
+} from "../src/background/life/walkers.js";
 import { WORLD_SPACING } from "../src/background/world/layout.js";
 
 // The world x of a season (0 to WIDTH), its join (to WORLD_SPACING) and the next season. Like
@@ -58,8 +63,14 @@ describe("getWalkerX", () => {
         for (let time = 0; time < 1000; time += timeStep) {
           const before = getDrawnXs(groupIndex, gap, time, canSit, nextCanSit);
           const after = getDrawnXs(groupIndex, gap, time + timeStep, canSit, nextCanSit);
-          expect(isEachNearOrAtFarEnd(after, before), `group ${groupIndex} pops up at ${time.toFixed(2)} s`).toBe(true);
-          expect(isEachNearOrAtFarEnd(before, after), `group ${groupIndex} vanishes at ${time.toFixed(2)} s`).toBe(true);
+          expect(
+            isEachNearOrAtFarEnd(after, before),
+            `group ${groupIndex} pops up at ${time.toFixed(2)} s`,
+          ).toBe(true);
+          expect(
+            isEachNearOrAtFarEnd(before, after),
+            `group ${groupIndex} vanishes at ${time.toFixed(2)} s`,
+          ).toBe(true);
         }
       }
     }
@@ -98,7 +109,11 @@ describe("the couple's stop", () => {
       }
       // At the stop, with no stop a second before or after: a walk past.
       const isNearStop = Math.abs(x - benchMiddleLeft) < 0.5;
-      if (isNearStop && !getWalkClock(3, time - 1, true).isStopped && !getWalkClock(3, time + 1, true).isStopped) {
+      if (
+        isNearStop &&
+        !getWalkClock(3, time - 1, true).isStopped &&
+        !getWalkClock(3, time + 1, true).isStopped
+      ) {
         walkPasts++;
       }
     }

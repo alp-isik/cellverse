@@ -103,7 +103,10 @@ export function getShownUtcOffsetMinutes(date) {
     return -date.getTimezoneOffset();
   }
   if (!offsetFormatters.has(shownTimeZone)) {
-    const formatter = new Intl.DateTimeFormat("en-US", { timeZone: shownTimeZone, timeZoneName: "longOffset" });
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: shownTimeZone,
+      timeZoneName: "longOffset",
+    });
     offsetFormatters.set(shownTimeZone, formatter);
   }
   const parts = offsetFormatters.get(shownTimeZone).formatToParts(date);

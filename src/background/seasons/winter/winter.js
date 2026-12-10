@@ -1,7 +1,16 @@
 // Winter: snowy mountains behind a frozen lake (or the open sea, a frozen river or snowy fields, see
 // water.js), a pine forest, a log cottage and a Christmas tree.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel } from "../../drawing/canvas.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  SHORE_Y,
+  WIDTH,
+  ctx,
+  drawCached,
+  toFinePixel,
+} from "../../drawing/canvas.js";
 import { mixColors, tintColors } from "../../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../../drawing/math.js";
 import { drawBands, drawColorPicture } from "../../drawing/shapes.js";
@@ -28,8 +37,20 @@ import {
   getPineTierBend,
   getPineTiers,
 } from "../../drawing/pines.js";
-import { CABIN, drawCabin, drawChimneySmoke, drawWindowLightOnSnow, getCabinRoofPeakY } from "./cabin.js";
-import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddleX } from "./cabin-path.js";
+import {
+  CABIN,
+  drawCabin,
+  drawChimneySmoke,
+  drawWindowLightOnSnow,
+  getCabinRoofPeakY,
+} from "./cabin.js";
+import {
+  PATH_LENGTH,
+  PATH_START,
+  drawStonePath,
+  getPathHalfWidth,
+  getPathMiddleX,
+} from "./cabin-path.js";
 import { drawSnowAnimal, makeDeerModel } from "../../life/land-animals.js";
 import { drawSkyline } from "../../places/skyline.js";
 import { drawWalkPath } from "../../drawing/walk-path.js";
@@ -195,7 +216,6 @@ export const WINTER_MODELS = [
   makeBigPineModel("big pine 4", WINTER_PINES[3], 0),
 ];
 
-
 const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SHORE_Y - 3, 401);
 const seaShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 402);
 
@@ -269,12 +289,15 @@ function getFarPineSpots(fromX, toX) {
   const lastPlace = Math.ceil(toX / FAR_PINE_SPACING) + 1;
   for (let place = firstPlace; place <= lastPlace; place++) {
     const x = place * FAR_PINE_SPACING + Math.round(pseudoRandom(place, 9) * 2);
-    const height = FAR_PINE_HEIGHTS.back.lowest + Math.round(pseudoRandom(x, 9) * FAR_PINE_HEIGHTS.back.extra);
+    const height =
+      FAR_PINE_HEIGHTS.back.lowest + Math.round(pseudoRandom(x, 9) * FAR_PINE_HEIGHTS.back.extra);
     spots.push({ isBack: true, x, baseY: HORIZON_Y - 2, height, seed: 8 });
   }
   for (let place = firstPlace; place <= lastPlace; place++) {
-    const x = place * FAR_PINE_SPACING + FAR_PINE_SPACING / 2 + Math.round(pseudoRandom(place, 5) * 2) - 1;
-    const height = FAR_PINE_HEIGHTS.front.lowest + Math.round(pseudoRandom(x, 5) * FAR_PINE_HEIGHTS.front.extra);
+    const x =
+      place * FAR_PINE_SPACING + FAR_PINE_SPACING / 2 + Math.round(pseudoRandom(place, 5) * 2) - 1;
+    const height =
+      FAR_PINE_HEIGHTS.front.lowest + Math.round(pseudoRandom(x, 5) * FAR_PINE_HEIGHTS.front.extra);
     spots.push({ isBack: false, x, baseY: HORIZON_Y - 1, height, seed: 6 });
   }
   return spots;
@@ -316,7 +339,12 @@ function drawFarPineShore(colors, fromX = 0, toX = WIDTH) {
 function makeFarPineModels() {
   return getFarPineSpots(0, WIDTH).map((spot, i) => {
     const halfWidth = Math.ceil(spot.height * FAR_PINE_WIDEST);
-    const box = { left: spot.x - halfWidth, top: spot.baseY - spot.height, width: 2 * halfWidth, height: spot.height };
+    const box = {
+      left: spot.x - halfWidth,
+      top: spot.baseY - spot.height,
+      width: 2 * halfWidth,
+      height: spot.height,
+    };
     const name = `far pine ${i + 1}`;
     return makeModel(name, box, (colors) => drawFarPine(colors, spot), "far");
   });
@@ -327,7 +355,12 @@ function makeFarPineModels() {
 function makeCabinModel() {
   const left = CABIN.centerX - CABIN.wallHalfWidth - 10;
   const top = getCabinRoofPeakY() - 8;
-  const box = { left, top, width: CABIN.wallHalfWidth * 2 + CABIN.depth + 12, height: CABIN.baseY + 3 - top };
+  const box = {
+    left,
+    top,
+    width: CABIN.wallHalfWidth * 2 + CABIN.depth + 12,
+    height: CABIN.baseY + 3 - top,
+  };
   const drawMovingParts = (colors, time, sky) => {
     drawChimneySmoke(colors, time);
     drawWindowLightOnSnow(sky.colors.starBrightness);
@@ -345,7 +378,12 @@ function makePathModel() {
     right = Math.max(right, getPathMiddleX(distance) + getPathHalfWidth(distance) + 4);
   }
   const top = CABIN.baseY + PATH_START - 4;
-  const box = { left: Math.floor(left), top, width: Math.ceil(right - left), height: CABIN.baseY + PATH_LENGTH - top };
+  const box = {
+    left: Math.floor(left),
+    top,
+    width: Math.ceil(right - left),
+    height: CABIN.baseY + PATH_LENGTH - top,
+  };
   const model = makeModel("path", box, drawStonePath);
   model.isFlat = true;
   return model;
@@ -364,7 +402,8 @@ function getSwayingPineBox(pine) {
 
 // A big pine. It sways, so it is drawn in every frame. green picks one of the 3 greens.
 function makeBigPineModel(name, pine, green) {
-  const drawPine = (colors, time) => drawSwayingPine(name, pine, getBigPineColors(colors, green, pine), time);
+  const drawPine = (colors, time) =>
+    drawSwayingPine(name, pine, getBigPineColors(colors, green, pine), time);
   const model = makeModel(name, getSwayingPineBox(pine), drawNothing, "front", drawPine);
   model.makeVariant = (variant) => makeBigPineVariant(name, pine, green, variant);
   return model;
@@ -394,10 +433,21 @@ function makeBigPineVariant(name, pine, green, variant) {
 // Its copies look the same, because the lights hang on the branches of this one pine.
 function makeChristmasTreeModel() {
   const drawTree = (colors, time) => {
-    drawSwayingPine("christmas-tree", CHRISTMAS_TREE, getBigPineColors(colors, 2, CHRISTMAS_TREE), time);
+    drawSwayingPine(
+      "christmas-tree",
+      CHRISTMAS_TREE,
+      getBigPineColors(colors, 2, CHRISTMAS_TREE),
+      time,
+    );
     drawChristmasLights(time);
   };
-  return makeModel("christmas tree", getSwayingPineBox(CHRISTMAS_TREE), drawNothing, "front", drawTree);
+  return makeModel(
+    "christmas tree",
+    getSwayingPineBox(CHRISTMAS_TREE),
+    drawNothing,
+    "front",
+    drawTree,
+  );
 }
 
 // The colors for a pine with snow, in one of the 3 greens (green is 0, 1 or 2).
@@ -428,7 +478,8 @@ const FURTHEST_PINE_PALENESS = 0.15;
 
 // The colors of a big pine in one of the 3 greens, paler the further back it stands.
 function getBigPineColors(colors, green, pine) {
-  const distance = (NEAREST_PINE_BASE_Y - pine.baseY) / (NEAREST_PINE_BASE_Y - FURTHEST_PINE_BASE_Y);
+  const distance =
+    (NEAREST_PINE_BASE_Y - pine.baseY) / (NEAREST_PINE_BASE_Y - FURTHEST_PINE_BASE_Y);
   const paleness = Math.min(1, Math.max(0, distance)) * FURTHEST_PINE_PALENESS;
   return tintColors(getWinterPineColors(colors, green), colors.ice[0], paleness);
 }
@@ -461,7 +512,8 @@ function drawChristmasLights(time) {
         tier = tiers[tiers.length - 1];
       }
       const bend = getPineTierBend(tree, tier, time);
-      ctx.fillStyle = CHRISTMAS_LIGHT_COLORS[(i + Math.floor(time)) % CHRISTMAS_LIGHT_COLORS.length];
+      ctx.fillStyle =
+        CHRISTMAS_LIGHT_COLORS[(i + Math.floor(time)) % CHRISTMAS_LIGHT_COLORS.length];
       ctx.fillRect(x, y + getBranchBendOffset(tree, tier, bend, x), 1, 1);
     }
   });
@@ -485,8 +537,24 @@ export function drawWinterBase(colors, time, fromX, toX, getGroundTopY, getWater
 // The mountains and the far pines, for the strip between two seasons (see joins.js).
 // Winter is never next to summer, but getHeightShare works here as in the other seasons.
 export function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(
+    FAR_MOUNTAINS,
+    colors.farMountain,
+    colors.mountainSnow,
+    colors,
+    fromX,
+    toX,
+    getHeightShare,
+  );
+  drawMountains(
+    NEAR_MOUNTAINS,
+    colors.mountain,
+    colors.mountainSnow,
+    colors,
+    fromX,
+    toX,
+    getHeightShare,
+  );
   drawFarPines(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }

@@ -42,7 +42,10 @@ function getOpenTab() {
 
 // Opens the page in a new browser window with its own options, like a screen size or less motion.
 async function openPage(address, contextOptions) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...contextOptions });
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+    ...contextOptions,
+  });
   page = await context.newPage();
   await page.goto(server.url + address);
 }
@@ -94,13 +97,20 @@ function getContrast(first, second) {
 function getTextAndBackgrounds(selector) {
   return page.$$eval(selector, (elements) =>
     elements
-      .filter((element) => element.checkVisibility() && element.textContent.trim() !== "" && !element.disabled)
+      .filter(
+        (element) =>
+          element.checkVisibility() && element.textContent.trim() !== "" && !element.disabled,
+      )
       .map((element) => {
         const backgrounds = [];
         for (let part = element; part !== document.body; part = part.parentElement) {
           backgrounds.push(getComputedStyle(part).backgroundColor);
         }
-        return { text: element.textContent.trim(), color: getComputedStyle(element).color, backgrounds };
+        return {
+          text: element.textContent.trim(),
+          color: getComputedStyle(element).color,
+          backgrounds,
+        };
       }),
   );
 }
@@ -142,7 +152,6 @@ describe("the Mode tab", () => {
     // The scene is 640 x 360 canvas pixels, so cell 2 gives 320 x 180 cells.
     assert.match(await page.textContent("#look-readout"), /^Grid 320 x 180 = 57 600 cells/);
   });
-
 });
 
 describe("the keys", () => {
@@ -267,18 +276,26 @@ describe("the weather line", () => {
       return { partsMiddle: (top + bottom) / 2, areaMiddle: area.top + area.height / 2 };
     });
     assert.equal(await page.isHidden("#weather-widget"), true);
-    assert.ok(Math.abs(partsMiddle - areaMiddle) < 1, `the parts are centered at ${partsMiddle}, not ${areaMiddle}`);
+    assert.ok(
+      Math.abs(partsMiddle - areaMiddle) < 1,
+      `the parts are centered at ${partsMiddle}, not ${areaMiddle}`,
+    );
   });
 
   it("keeps the clock in place when the weather comes in", async () => {
-    const getClockTop = () => page.evaluate(() => document.getElementById("clock-pixels").getBoundingClientRect().top);
+    const getClockTop = () =>
+      page.evaluate(() => document.getElementById("clock-pixels").getBoundingClientRect().top);
     await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.abort());
     await page.goto(server.url + "?season=winter&hour=12&panel=off");
     const topWithoutWeather = await getClockTop();
     for (const weather of ["fog", "clear"]) {
       await page.goto(server.url + `?season=winter&hour=12&panel=off&weather=${weather}`);
       await page.waitForFunction(() => !document.getElementById("weather-widget").hidden);
-      assert.equal(await getClockTop(), topWithoutWeather, `the clock moved with the ${weather} line`);
+      assert.equal(
+        await getClockTop(),
+        topWithoutWeather,
+        `the clock moved with the ${weather} line`,
+      );
     }
   });
 });
@@ -330,7 +347,11 @@ describe("the tour", () => {
       await page.waitForTimeout(100);
       seasons = await readSeasons();
     }
-    assert.notEqual(seasons.seasonInView, seasons.dateSeason, "the camera did not leave the season of the date");
+    assert.notEqual(
+      seasons.seasonInView,
+      seasons.dateSeason,
+      "the camera did not leave the season of the date",
+    );
     // The status line follows 5 times per second.
     await page.waitForTimeout(300);
     assert.match(await page.textContent("#panel-status"), new RegExp(", " + seasons.seasonInView));
@@ -346,7 +367,9 @@ describe("less motion (prefers-reduced-motion)", () => {
     await page.click('[data-tour="slow"]');
     const positions = [];
     for (let sample = 0; sample < 10; sample += 1) {
-      positions.push(await importInPage("/src/background/world/camera.js", "return module.camera.position;"));
+      positions.push(
+        await importInPage("/src/background/world/camera.js", "return module.camera.position;"),
+      );
       await page.waitForTimeout(100);
     }
     assert.deepEqual(
@@ -380,7 +403,12 @@ describe("the place name", () => {
           continue;
         }
         litPixels += 1;
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
           const next = getPixel(x + dx, y + dy);
           if (isLit(next)) {
             continue;
@@ -400,13 +428,18 @@ describe("the place name", () => {
   it("gives the whole of a long name in the tooltip", async () => {
     const longName = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom";
     await importInPage("/src/place/place.js", "module.place.name = value;", longName);
-    await page.waitForFunction((name) => document.getElementById("place").title.includes(name), longName);
+    await page.waitForFunction(
+      (name) => document.getElementById("place").title.includes(name),
+      longName,
+    );
   });
 });
 
 describe("the scene", () => {
   it("has a text for a screen reader with the place and the season", async () => {
-    await page.waitForFunction(() => document.getElementById("background").getAttribute("aria-label") !== null);
+    await page.waitForFunction(
+      () => document.getElementById("background").getAttribute("aria-label") !== null,
+    );
     assert.equal(await page.getAttribute("#background", "role"), "img");
     const label = await page.getAttribute("#background", "aria-label");
     assert.match(label, /winter/);
@@ -463,14 +496,22 @@ describe("the panel for screen readers and the keyboard", () => {
   it("makes the text twice as big at 200 % browser zoom", async () => {
     // Browser zoom gives a CSS pixel more screen pixels, and the page fewer CSS pixels.
     const getTextSize = async (zoom) => {
-      await openPage("?season=winter&hour=12", { viewport: { width: 1920 / zoom, height: 1080 / zoom }, deviceScaleFactor: zoom });
+      await openPage("?season=winter&hour=12", {
+        viewport: { width: 1920 / zoom, height: 1080 / zoom },
+        deviceScaleFactor: zoom,
+      });
       await page.waitForSelector("#panel:not([hidden])");
-      const cssSize = await page.$eval("#panel-status", (status) => parseFloat(getComputedStyle(status).fontSize));
+      const cssSize = await page.$eval("#panel-status", (status) =>
+        parseFloat(getComputedStyle(status).fontSize),
+      );
       return cssSize * zoom;
     };
     const normalSize = await getTextSize(1);
     const zoomedSize = await getTextSize(2);
-    assert.ok(zoomedSize >= normalSize * 1.99, `${normalSize} px at 100 %, ${zoomedSize} px at 200 %`);
+    assert.ok(
+      zoomedSize >= normalSize * 1.99,
+      `${normalSize} px at 100 %, ${zoomedSize} px at 200 %`,
+    );
   });
 });
 

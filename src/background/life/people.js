@@ -7,7 +7,15 @@
 // Who walks when, and where: walkers.js.
 
 import { getCurrentHour, getPageTime } from "../../core/time.js";
-import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  SCENE_MARGIN,
+  WIDTH,
+  ctx,
+  getCachedCanvas,
+  toFinePixel,
+} from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
 import { BENCH_BOX, BENCH_GROUND_Y, BENCH_SCENES } from "../drawing/bench.js";
 import { drawModels, drawModelsEachFrame, getModelBox, isShownAtPlace } from "../drawing/models.js";
@@ -130,12 +138,23 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   const offPath = walkers.filter((walker) => walker.footY < WALK_Y);
   const onPath = walkers.filter((walker) => walker.footY === WALK_Y);
   const drawWalker = (walker) =>
-    drawWalkerOfScene(walker, time, sky, { clothesKind, isDark, isCold, hasUmbrellas, canSit, shiftX });
+    drawWalkerOfScene(walker, time, sky, {
+      clothesKind,
+      isDark,
+      isCold,
+      hasUmbrellas,
+      canSit,
+      shiftX,
+    });
 
   offPath.forEach(drawWalker);
   if (groupsOut.includes(DOG.group)) {
     const group = GROUPS[DOG.group];
-    const dogColors = tintColors({ fur: DOG.fur, dark: DOG.dark, leash: DOG.leash }, sky.colors.tint, sky.colors.tintAmount);
+    const dogColors = tintColors(
+      { fur: DOG.fur, dark: DOG.dark, leash: DOG.leash },
+      sky.colors.tint,
+      sky.colors.tintAmount,
+    );
     const dogX = getWalkerX(DOG.group, DOG.gap, time, canSit) + shiftX;
     const ownerX = getWalkerX(DOG.group, 0, time, canSit) + shiftX;
     drawDogOnLeash(dogColors, dogX, ownerX, time * group.speed, group.direction);
@@ -173,7 +192,12 @@ function drawWalkerOfScene(walker, time, sky, scene) {
   if (scene.isCold) {
     breathShare = ((time + i * 0.9) % BREATH_SECONDS) / BREATH_SECONDS;
   }
-  const look = { shape: outfit.shape, hasUmbrella: scene.hasUmbrellas, breathShare, isStanding: clock.isStopped };
+  const look = {
+    shape: outfit.shape,
+    hasUmbrella: scene.hasUmbrellas,
+    breathShare,
+    isStanding: clock.isStopped,
+  };
   ctx.save();
   if (footY < BENCH_GROUND_Y) {
     clipOutBench(scene.shiftX);
@@ -191,7 +215,12 @@ function drawWalkerOfScene(walker, time, sky, scene) {
 function clipOutBench(shiftX) {
   ctx.beginPath();
   ctx.rect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
-  ctx.rect(BENCH_BOX.left + shiftX, BENCH_BOX.top - FINE_PIXEL, BENCH_BOX.width, BENCH_GROUND_Y - BENCH_BOX.top + FINE_PIXEL);
+  ctx.rect(
+    BENCH_BOX.left + shiftX,
+    BENCH_BOX.top - FINE_PIXEL,
+    BENCH_BOX.width,
+    BENCH_GROUND_Y - BENCH_BOX.top + FINE_PIXEL,
+  );
   ctx.clip("evenodd");
 }
 
@@ -207,7 +236,12 @@ function drawSeatedPerson(person, colors, shape, x) {
 
   // The back, from the shoulders down behind the backrest.
   ctx.fillStyle = shape.isBareTop ? colors.skin : colors.top;
-  ctx.fillRect(centerX - toFinePixel(shoulderWidth / 2), shoulderY, shoulderWidth, BENCH_GROUND_Y - shoulderY);
+  ctx.fillRect(
+    centerX - toFinePixel(shoulderWidth / 2),
+    shoulderY,
+    shoulderWidth,
+    BENCH_GROUND_Y - shoulderY,
+  );
   if (shape.hasScarf) {
     ctx.fillStyle = colors.knit;
     ctx.fillRect(leftX, shoulderY, headSize, FINE_PIXEL);
@@ -218,7 +252,12 @@ function drawSeatedPerson(person, colors, shape, x) {
   ctx.fillRect(leftX, topY - FINE_PIXEL, headSize, headSize + FINE_PIXEL);
   if (shape.hat === "knit") {
     ctx.fillStyle = colors.knit;
-    ctx.fillRect(leftX - FINE_PIXEL, topY - FINE_PIXEL, headSize + 2 * FINE_PIXEL, toFinePixel(headSize / 2) + FINE_PIXEL);
+    ctx.fillRect(
+      leftX - FINE_PIXEL,
+      topY - FINE_PIXEL,
+      headSize + 2 * FINE_PIXEL,
+      toFinePixel(headSize / 2) + FINE_PIXEL,
+    );
   } else if (shape.hat === "sun") {
     drawSunHat(colors, leftX, topY, headSize);
   } else if (person.hairStyle === "bun") {
@@ -269,11 +308,40 @@ function drawPerson(person, walk, colors, look, footX, footY, walkedMeters, dire
   // foot (a mitten in winter, a shoe or a bare foot).
   const handColor = shape.hasMittens ? colors.knit : null;
   const footColor = shape.isBarefoot ? null : colors.shoes;
-  const backArm = { coverShare: shape.sleeveShare, cloth: colors.sleeve, bare: colors.backSkin, end: handColor ?? colors.backSkin };
-  const nearArm = { coverShare: shape.sleeveShare, cloth: colors.sleeve, bare: colors.bareArm, end: handColor ?? colors.skin };
-  const backLeg = { coverShare: shape.legShare, cloth: colors.backLeg, bare: colors.backSkin, end: footColor ?? colors.backSkin };
-  const nearLeg = { coverShare: shape.legShare, cloth: colors.legs, bare: colors.skin, end: footColor ?? colors.skin };
-  drawArmForWalk(backArm, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag ? colors.bag : null, stepsPerMeter);
+  const backArm = {
+    coverShare: shape.sleeveShare,
+    cloth: colors.sleeve,
+    bare: colors.backSkin,
+    end: handColor ?? colors.backSkin,
+  };
+  const nearArm = {
+    coverShare: shape.sleeveShare,
+    cloth: colors.sleeve,
+    bare: colors.bareArm,
+    end: handColor ?? colors.skin,
+  };
+  const backLeg = {
+    coverShare: shape.legShare,
+    cloth: colors.backLeg,
+    bare: colors.backSkin,
+    end: footColor ?? colors.backSkin,
+  };
+  const nearLeg = {
+    coverShare: shape.legShare,
+    cloth: colors.legs,
+    bare: colors.skin,
+    end: footColor ?? colors.skin,
+  };
+  drawArmForWalk(
+    backArm,
+    walk,
+    hipX,
+    shoulderY,
+    armLength,
+    -armAngle * direction,
+    backHandHasBag ? colors.bag : null,
+    stepsPerMeter,
+  );
   drawLeg(backLeg, hipX, hipY, footY, legLength, -legAngle * direction, direction);
   drawLeg(nearLeg, hipX, hipY, footY, legLength, legAngle * direction, direction);
   if (colors.skirt !== undefined) {
@@ -299,13 +367,27 @@ function drawPerson(person, walk, colors, look, footX, footY, walkedMeters, dire
 
   drawHead(colors, shape.hat, person.hairStyle, hipX, bodyTopY, headSize, direction);
   if (look.breathShare !== null && look.breathShare < BREATH_SHOW_SHARE) {
-    drawBreath(hipX + direction * (headSize / 2), bodyTopY - headSize / 2, look.breathShare / BREATH_SHOW_SHARE, direction);
+    drawBreath(
+      hipX + direction * (headSize / 2),
+      bodyTopY - headSize / 2,
+      look.breathShare / BREATH_SHOW_SHARE,
+      direction,
+    );
   }
 
   if (look.hasUmbrella) {
     drawUmbrella(colors, hipX + direction * FINE_PIXEL * 2, bodyTopY - headSize, stepsPerMeter);
   } else {
-    drawArmForWalk(nearArm, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag ? colors.bag : null, stepsPerMeter);
+    drawArmForWalk(
+      nearArm,
+      walk,
+      hipX,
+      shoulderY,
+      armLength,
+      armAngle * direction,
+      walk.hasBag ? colors.bag : null,
+      stepsPerMeter,
+    );
   }
   ctx.restore();
 }
@@ -367,7 +449,12 @@ function drawLeg(leg, hipX, hipY, footY, length, angle, direction) {
   const legX = hipX - FINE_PIXEL;
   const foot = drawCoveredLimb(leg, legX, hipY, length - 1, angle, 1);
   ctx.fillStyle = leg.end;
-  ctx.fillRect(foot.x + Math.min(0, direction) * FINE_PIXEL, footY - FINE_PIXEL, 1 + FINE_PIXEL, FINE_PIXEL);
+  ctx.fillRect(
+    foot.x + Math.min(0, direction) * FINE_PIXEL,
+    footY - FINE_PIXEL,
+    1 + FINE_PIXEL,
+    FINE_PIXEL,
+  );
 }
 
 // A scarf: a row around the neck, and its end hanging 3 fine pixels down the front of the chest.
@@ -390,7 +477,9 @@ function drawSkirt(color, hipX, hipY, height, bodyWidth, legOpening) {
   ctx.fillStyle = color;
   const rowCount = Math.round(length / FINE_PIXEL);
   for (let row = 0; row < rowCount; row++) {
-    const halfWidth = toFinePixel(topHalfWidth + ((hemHalfWidth - topHalfWidth) * row) / Math.max(1, rowCount - 1));
+    const halfWidth = toFinePixel(
+      topHalfWidth + ((hemHalfWidth - topHalfWidth) * row) / Math.max(1, rowCount - 1),
+    );
     ctx.fillRect(hipX - halfWidth, hipY - FINE_PIXEL + row * FINE_PIXEL, 2 * halfWidth, FINE_PIXEL);
   }
 }
@@ -480,7 +569,12 @@ function drawUmbrella(colors, handleX, headTopY, stepsPerMeter) {
 export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
   const nearModels = models.filter((model) => {
     const box = getModelBox(model);
-    if (model.layer === "front" && !model.isFlat && isShownAtPlace(model) && box.top + box.height > WALK_Y) {
+    if (
+      model.layer === "front" &&
+      !model.isFlat &&
+      isShownAtPlace(model) &&
+      box.top + box.height > WALK_Y
+    ) {
       return true;
     }
     return false;
@@ -489,8 +583,18 @@ export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
     return;
   }
   const stripTopY = Math.floor(WALK_Y - ADULT_METERS * getStepsPerMeter(WALK_Y) - 2);
-  const strip = { x: -SCENE_MARGIN, y: stripTopY, width: WIDTH + 2 * SCENE_MARGIN, height: HEIGHT - stripTopY };
-  const stillParts = getCachedCanvas(season + "-near", colors, () => drawModels(nearModels, colors, "front"), strip);
+  const strip = {
+    x: -SCENE_MARGIN,
+    y: stripTopY,
+    width: WIDTH + 2 * SCENE_MARGIN,
+    height: HEIGHT - stripTopY,
+  };
+  const stillParts = getCachedCanvas(
+    season + "-near",
+    colors,
+    () => drawModels(nearModels, colors, "front"),
+    strip,
+  );
   ctx.drawImage(stillParts, strip.x, strip.y, strip.width, strip.height);
 
   ctx.save();

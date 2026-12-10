@@ -6,6 +6,7 @@
 
 // The region of each country, by its country code. A country that is not in the list has no region,
 // so it gets its own style or the general one.
+// prettier-ignore
 const COUNTRY_REGIONS = {
   nordic: ["NO", "SE", "DK", "FI", "IS"],
   "western-europe": ["GB", "IE", "FR", "BE", "NL", "LU", "DE", "AT", "CH"],

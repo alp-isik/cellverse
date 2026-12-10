@@ -21,7 +21,12 @@ import {
   NEAR_MOUNTAINS,
   drawMountains,
 } from "../drawing/mountains.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
+import {
+  drawShoreForest,
+  drawShoreLine,
+  makeShoreForestModels,
+  makeStrokeTreeModel,
+} from "../drawing/trees.js";
 import { drawGrassBlades } from "../drawing/grass.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import { drawFallingThings } from "../drawing/falling.js";
@@ -116,12 +121,19 @@ const fallingLeaves = makeRandomPoints(30, 0, HEIGHT, 104);
 // The colors of the forest on the far side of the lake: round tree tops in orange, red and yellow.
 // Far trees look paler, so they use the lighter 3 of the 4 leaf shades.
 function getAutumnForestColors(colors) {
-  return [colors.orangeLeaves, colors.redLeaves, colors.yellowLeaves].map((leaves) => leaves.slice(1));
+  return [colors.orangeLeaves, colors.redLeaves, colors.yellowLeaves].map((leaves) =>
+    leaves.slice(1),
+  );
 }
 
 // The far forest for a join. The scene itself draws it as models.
 function drawAutumnForest(colors, fromX, toX) {
-  drawShoreForest(getAutumnForestColors(colors), getFarShoreColor(colors, colors.redLeaves[1]), fromX, toX);
+  drawShoreForest(
+    getAutumnForestColors(colors),
+    getFarShoreColor(colors, colors.redLeaves[1]),
+    fromX,
+    toX,
+  );
 }
 
 // The hill we look out from. Its top edge goes gently up and down.
@@ -163,7 +175,14 @@ function drawHillDetails(colors, blades, leaves) {
 // shades, so they show on the yellow hill.
 function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
   const getFallenColors = (colors) => colors[leafColors].slice(0, 3);
-  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors[leafColors], getFallenColors);
+  return makeStrokeTreeModel(
+    name,
+    x,
+    baseY,
+    height,
+    (colors) => colors[leafColors],
+    getFallenColors,
+  );
 }
 
 // The lake and the hill, without the details, for the strip between two seasons (see joins.js).
@@ -183,7 +202,15 @@ export function drawAutumnBase(colors, time, fromX, toX, getGroundTopY, getWater
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains rise from the sea, in the join next to summer.
 export function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(
+    FAR_MOUNTAINS,
+    colors.farMountain,
+    colors.farMountainSnow,
+    colors,
+    fromX,
+    toX,
+    getHeightShare,
+  );
   drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
   drawAutumnForest(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);

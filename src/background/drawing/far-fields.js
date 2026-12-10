@@ -3,7 +3,15 @@
 // place is in places/farms.js). The scenes with no water, or a river, show them (see water.js),
 // and the joins carry them on from one scene to the next.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  SHORE_Y,
+  ctx,
+  toFinePixel,
+  worldOffsetX,
+} from "./canvas.js";
 import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
 import { drawCircle } from "./shapes.js";
@@ -200,7 +208,11 @@ function drawHedge(colors, rowNumber, topY, fromX, toX, farms) {
     return;
   }
   const haze = getHaze(topY);
-  const hedgeColors = [colors.hedge, mixColors(colors.hedge, colors.hedgeLight, 0.5), colors.hedgeLight];
+  const hedgeColors = [
+    colors.hedge,
+    mixColors(colors.hedge, colors.hedgeLight, 0.5),
+    colors.hedgeLight,
+  ];
   const bushColors = hedgeColors.map((color) => mixColors(color, colors.farFieldHaze, haze));
   ctx.fillStyle = bushColors[0];
   ctx.fillRect(fromX, topY, toX - fromX, FINE_PIXEL);
@@ -223,7 +235,9 @@ export function getHedgeTrees(rowNumber, fromX, toX, farms) {
   const radius = treeHeight / 2;
   const xs = [];
   for (let x = Math.floor(fromX - radius); x < toX + radius; x += 1) {
-    const isInFarm = farms.some((farm) => x + radius > farm.treeX - farm.treeRadius && x - radius < farm.rightX);
+    const isInFarm = farms.some(
+      (farm) => x + radius > farm.treeX - farm.treeRadius && x - radius < farm.rightX,
+    );
     if (pseudoRandom(x + worldOffsetX, 90 + rowNumber) < treeChance && !isInFarm) {
       xs.push(x);
     }
@@ -252,7 +266,11 @@ function drawFarms(colors, rowNumber, farms) {
   const hedgeY = FIELD_ROWS[rowNumber].topY;
   const groundY = hedgeY + FINE_PIXEL;
   const haze = getHaze(hedgeY);
-  const hedgeColors = [colors.hedge, mixColors(colors.hedge, colors.hedgeLight, 0.5), colors.hedgeLight];
+  const hedgeColors = [
+    colors.hedge,
+    mixColors(colors.hedge, colors.hedgeLight, 0.5),
+    colors.hedgeLight,
+  ];
   const treeColors = hedgeColors.map((color) => mixColors(color, colors.farFieldHaze, haze));
   farms.forEach((farm) => {
     if (farm.treeRadius >= 1) {
@@ -286,7 +304,14 @@ export function getFarms(rowNumber, fromX, toX, getBottomY) {
     if (getBottomY(x) < groundY + 1 || getBottomY(x + farmWidth) < groundY + 1) {
       continue;
     }
-    farms.push({ leftX: x, rightX: x + farmWidth, worldX, sizeName, treeX: x - treeRadius, treeRadius });
+    farms.push({
+      leftX: x,
+      rightX: x + farmWidth,
+      worldX,
+      sizeName,
+      treeX: x - treeRadius,
+      treeRadius,
+    });
   }
   return farms;
 }
@@ -318,7 +343,12 @@ function drawStrawBales(colors, fromX, toX) {
       ctx.fillStyle = middle;
       drawCircle(x - FINE_PIXEL, groundY - radius - FINE_PIXEL, radius - FINE_PIXEL);
       ctx.fillStyle = light;
-      ctx.fillRect(x - toFinePixel(radius / 2), groundY - toFinePixel(radius * 1.5), FINE_PIXEL, FINE_PIXEL);
+      ctx.fillRect(
+        x - toFinePixel(radius / 2),
+        groundY - toFinePixel(radius * 1.5),
+        FINE_PIXEL,
+        FINE_PIXEL,
+      );
     }
   });
 }

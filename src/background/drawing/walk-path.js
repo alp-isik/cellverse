@@ -20,7 +20,12 @@ const MARK_SHARE = 0.12;
 // toX limit it to a part of the width. The edges bend with the world x, so they line up from a season
 // into a join.
 export function drawWalkPath(colors, hasPlanks, fromX = 0, toX = WIDTH) {
-  const look = { fill: colors.walkPath, edge: colors.walkPathEdge, mark: colors.walkPathMark, hasPlanks };
+  const look = {
+    fill: colors.walkPath,
+    edge: colors.walkPathEdge,
+    mark: colors.walkPathMark,
+    hasPlanks,
+  };
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const worldX = x + worldOffsetX;
     const topY = WALK_PATH_TOP_Y + toFinePixel(Math.sin(worldX * 0.05) * 0.8);
@@ -91,7 +96,9 @@ function getPuddleRows(puddle, i) {
   if (pseudoRandom(i, 90) < 0.5) {
     const width = toFinePixel(2 + pseudoRandom(i, 91) * 2);
     const shiftY = pseudoRandom(i, 92) < 0.5 ? -FINE_PIXEL : FINE_PIXEL;
-    rows.push(...getPoolRows(puddle.x + puddle.width - FINE_PIXEL, puddle.y + shiftY, width, i + 50));
+    rows.push(
+      ...getPoolRows(puddle.x + puddle.width - FINE_PIXEL, puddle.y + shiftY, width, i + 50),
+    );
   }
   return rows;
 }
@@ -113,7 +120,12 @@ export function drawPuddles(colors) {
     });
     // The near row of the main pool: its rows come first (see getPuddleRows).
     const nearRow = rows.find((row) => row.y === puddle.y + FINE_PIXEL);
-    ctx.fillRect(nearRow.fromX + FINE_PIXEL, nearRow.y + FINE_PIXEL, toFinePixel((nearRow.toX - nearRow.fromX) / 2), FINE_PIXEL);
+    ctx.fillRect(
+      nearRow.fromX + FINE_PIXEL,
+      nearRow.y + FINE_PIXEL,
+      toFinePixel((nearRow.toX - nearRow.fromX) / 2),
+      FINE_PIXEL,
+    );
     // The water: the sky in it, and the dark band of the far side on its far row.
     rows.forEach((row) => {
       ctx.fillStyle = row.isFar ? colors.puddle : colors.puddleShine;
@@ -121,7 +133,8 @@ export function drawPuddles(colors) {
     });
     // A tree on the far side of the path, as a darker spot in the band of the main pool.
     const farRow = rows[0];
-    const treeX = farRow.fromX + toFinePixel(pseudoRandom(i, 88) * (farRow.toX - farRow.fromX - FINE_PIXEL));
+    const treeX =
+      farRow.fromX + toFinePixel(pseudoRandom(i, 88) * (farRow.toX - farRow.fromX - FINE_PIXEL));
     ctx.fillStyle = treeColor;
     ctx.fillRect(treeX, farRow.y, FINE_PIXEL, FINE_PIXEL);
     // Two small drops of water on the path, a few steps past each end of the puddle.
@@ -158,7 +171,9 @@ export function drawPuddleRings(colors, time) {
     const round = Math.floor(ringTime / PUDDLE_RING_SECONDS);
     const age = (ringTime % PUDDLE_RING_SECONDS) / PUDDLE_RING_SECONDS;
     const halfWidth = toFinePixel(age * 1.5);
-    const middleX = toFinePixel(puddle.x + 1 + pseudoRandom(i * 31 + round, 89) * (puddle.width - 2));
+    const middleX = toFinePixel(
+      puddle.x + 1 + pseudoRandom(i * 31 + round, 89) * (puddle.width - 2),
+    );
     const fromX = Math.max(puddle.x, middleX - halfWidth);
     const toX = Math.min(puddle.x + puddle.width, middleX + halfWidth + FINE_PIXEL);
     ctx.globalAlpha = 0.8 * (1 - age);

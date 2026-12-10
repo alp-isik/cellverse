@@ -64,7 +64,12 @@ export function getFarmSizeName(stepsPerMeter) {
 // The width of the widest farm of a size, in grid steps: the house, the barn and the silo, with the gaps.
 export function getFarmWidth(sizeName) {
   const pictures = FARM_PICTURES[sizeName];
-  const cells = pictures.house[0].length + HOUSE_BARN_GAP + pictures.barn[0].length + 1 + pictures.silo[0].length;
+  const cells =
+    pictures.house[0].length +
+    HOUSE_BARN_GAP +
+    pictures.barn[0].length +
+    1 +
+    pictures.silo[0].length;
   return cells * FINE_PIXEL;
 }
 
@@ -96,7 +101,14 @@ export function drawFarmBuildings(sceneColors, haze, worldX, leftX, groundY, siz
   if (!look.hasBarn) {
     return;
   }
-  x = drawFarmPicture(pictures[style.barnKind], style.barn, sceneColors, haze, x + HOUSE_BARN_GAP * FINE_PIXEL, groundY);
+  x = drawFarmPicture(
+    pictures[style.barnKind],
+    style.barn,
+    sceneColors,
+    haze,
+    x + HOUSE_BARN_GAP * FINE_PIXEL,
+    groundY,
+  );
   if (style.silo !== null) {
     drawFarmPicture(pictures.silo, style.silo, sceneColors, haze, x + FINE_PIXEL, groundY);
   }

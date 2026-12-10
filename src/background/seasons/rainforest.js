@@ -3,7 +3,18 @@
 // jungle on the far shore with the skyline in front, green water, and a jungle floor with a red earth
 // path, a big jungle tree, banana plants with split leaves, ferns and red heliconia flowers.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  PIXELS_PER_STEP,
+  SHORE_Y,
+  WIDTH,
+  ctx,
+  drawCached,
+  toFinePixel,
+  worldOffsetX,
+} from "../drawing/canvas.js";
 import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
@@ -14,7 +25,12 @@ import {
   drawMountains,
 } from "../drawing/mountains.js";
 import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
+import {
+  drawShoreForest,
+  drawShoreLine,
+  makeShoreForestModels,
+  makeStrokeTreeModel,
+} from "../drawing/trees.js";
 import { drawGrassBlades, drawMeadowGround } from "../drawing/grass.js";
 import { metersToSteps } from "../drawing/sizes.js";
 import { drawSkyline } from "../places/skyline.js";
@@ -91,7 +107,13 @@ const BIG_BANANA_LEAVES = [
 const BANANA_PLANTS = [
   { name: "banana plant", x: 84, groundY: 166, meters: 5.5, leaves: BIG_BANANA_LEAVES },
   { name: "big banana plant", x: 290, groundY: 174, meters: 7, leaves: BIG_BANANA_LEAVES },
-  { name: "small banana plant", x: 250, groundY: 158, meters: 3.5, leaves: BIG_BANANA_LEAVES.slice(0, 4) },
+  {
+    name: "small banana plant",
+    x: 250,
+    groundY: 158,
+    meters: 3.5,
+    leaves: BIG_BANANA_LEAVES.slice(0, 4),
+  },
 ];
 
 // The parts of the rainforest bay, in the order they are drawn (see models.js). They stand off the walk
@@ -163,10 +185,18 @@ function drawBigLeaf(colors, isOld, baseX, baseY, angle, length, width, droop, h
     y: baseY + Math.sin(angle) * length * share + droop * share * share,
   });
   // The colors of the upper half and the lower half: their face, their veins and their edge.
-  let upper = { face: colors.bananaLeafLight, vein: colors.bananaLeafVein, edge: colors.bananaLeaf };
+  let upper = {
+    face: colors.bananaLeafLight,
+    vein: colors.bananaLeafVein,
+    edge: colors.bananaLeaf,
+  };
   let lower = { face: colors.bananaLeaf, vein: colors.bananaLeafDark, edge: colors.bananaLeafDark };
   if (isOld) {
-    upper = { face: colors.bananaLeafOld, vein: colors.bananaLeafOldDark, edge: colors.bananaLeafOldDark };
+    upper = {
+      face: colors.bananaLeafOld,
+      vein: colors.bananaLeafOldDark,
+      edge: colors.bananaLeafOldDark,
+    };
     lower = upper;
   }
   for (let step = 0; step <= steps; step++) {
@@ -198,12 +228,22 @@ function drawBigLeaf(colors, isOld, baseX, baseY, angle, length, width, droop, h
       } else if (isVein) {
         ctx.fillStyle = half.vein;
       }
-      ctx.fillRect(toFinePixel(point.x + normalX * across), toFinePixel(point.y + normalY * across), FINE_PIXEL, FINE_PIXEL);
+      ctx.fillRect(
+        toFinePixel(point.x + normalX * across),
+        toFinePixel(point.y + normalY * across),
+        FINE_PIXEL,
+        FINE_PIXEL,
+      );
     }
     ctx.fillStyle = isOld ? colors.bananaLeafOldDark : colors.bananaLeafRib;
     ctx.fillRect(toFinePixel(point.x), toFinePixel(point.y), FINE_PIXEL, FINE_PIXEL);
     if (share < 0.5) {
-      ctx.fillRect(toFinePixel(point.x + normalX * FINE_PIXEL), toFinePixel(point.y + normalY * FINE_PIXEL), FINE_PIXEL, FINE_PIXEL);
+      ctx.fillRect(
+        toFinePixel(point.x + normalX * FINE_PIXEL),
+        toFinePixel(point.y + normalY * FINE_PIXEL),
+        FINE_PIXEL,
+        FINE_PIXEL,
+      );
     }
   }
 }
@@ -244,18 +284,45 @@ export function drawBananaPlant(colors, x, groundY, height, leaves = BIG_BANANA_
   const topY = toFinePixel(groundY - height * 0.5);
   drawBananaStem(colors, x, topY, groundY, height);
   // The old leaf hangs down on the left of the stem.
-  drawBigLeaf(colors, true, x - FINE_PIXEL, topY + FINE_PIXEL, 1.85, height * 0.32, height * 0.1, 0, false);
+  drawBigLeaf(
+    colors,
+    true,
+    x - FINE_PIXEL,
+    topY + FINE_PIXEL,
+    1.85,
+    height * 0.32,
+    height * 0.1,
+    0,
+    false,
+  );
   leaves.forEach((leaf, index) => {
     const droop = (leaf.droop * height) / 40;
-    drawBigLeaf(colors, false, x, topY, leaf.angle, height * leaf.lengthShare, height * 0.22, droop, index % 2 === 1);
+    drawBigLeaf(
+      colors,
+      false,
+      x,
+      topY,
+      leaf.angle,
+      height * leaf.lengthShare,
+      height * 0.22,
+      droop,
+      index % 2 === 1,
+    );
   });
 }
 
 function makeBananaPlantModel(plant) {
   const height = metersToSteps(plant.meters, plant.groundY);
   const reach = toFinePixel(height * 0.7);
-  const box = { left: plant.x - reach, top: plant.groundY - height, width: 2 * reach, height: height };
-  return makeModel(plant.name, box, (colors) => drawBananaPlant(colors, plant.x, plant.groundY, height, plant.leaves));
+  const box = {
+    left: plant.x - reach,
+    top: plant.groundY - height,
+    width: 2 * reach,
+    height: height,
+  };
+  return makeModel(plant.name, box, (colors) =>
+    drawBananaPlant(colors, plant.x, plant.groundY, height, plant.leaves),
+  );
 }
 
 // A fern: fronds that arch up and out from one spot, each with short leaflets on both sides, smaller
@@ -269,7 +336,9 @@ function drawFern(colors, x, groundY, meters) {
       const share = step / steps;
       // The frond bends down toward its tip.
       const fx = toFinePixel(x + Math.cos(angle) * height * share);
-      const fy = toFinePixel(groundY + Math.sin(angle) * height * share + height * 0.5 * share * share);
+      const fy = toFinePixel(
+        groundY + Math.sin(angle) * height * share + height * 0.5 * share * share,
+      );
       ctx.fillStyle = frondIndex % 2 === 0 ? colors.fern : colors.fernLight;
       ctx.fillRect(fx, fy, FINE_PIXEL, FINE_PIXEL);
       if (step % 2 === 0 && share < 0.9) {

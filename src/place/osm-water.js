@@ -11,7 +11,10 @@ import { readSavedJson, saveJson } from "../core/storage.js";
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
 // request per place, and a longer wait after each round in which every server failed. When they are busy, an answer can take
 // half a minute, or not come.
-const OVERPASS_URLS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+const OVERPASS_URLS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+];
 // The page gives up on an answer after this many seconds.
 const ANSWER_SECONDS = 40;
 // How far around the point to look, in km, as boxes. The sea counts up to 5 km, or 10 km for a big
@@ -41,8 +44,14 @@ function getPlaceKey(latitude, longitude) {
 // A box around the point, km wide to each side, as "south,west,north,east" for Overpass.
 function getBox(latitude, longitude, km) {
   const latitudeDegrees = km / KM_PER_DEGREE;
-  const longitudeDegrees = km / (KM_PER_DEGREE * Math.max(0.1, Math.cos((latitude * Math.PI) / 180)));
-  const box = [latitude - latitudeDegrees, longitude - longitudeDegrees, latitude + latitudeDegrees, longitude + longitudeDegrees];
+  const longitudeDegrees =
+    km / (KM_PER_DEGREE * Math.max(0.1, Math.cos((latitude * Math.PI) / 180)));
+  const box = [
+    latitude - latitudeDegrees,
+    longitude - longitudeDegrees,
+    latitude + latitudeDegrees,
+    longitude + longitudeDegrees,
+  ];
   return box.map((value) => value.toFixed(5)).join(",");
 }
 
@@ -86,7 +95,9 @@ function getLines(element) {
     return [element.geometry];
   }
   if (element.type === "relation" && Array.isArray(element.members)) {
-    return element.members.filter((member) => Array.isArray(member.geometry)).map((member) => member.geometry);
+    return element.members
+      .filter((member) => Array.isArray(member.geometry))
+      .map((member) => member.geometry);
   }
   return [];
 }
@@ -115,7 +126,9 @@ function getDistanceToSegment(a, b) {
 function getDistanceToLines(lines, latitude, longitude) {
   let nearest = Infinity;
   lines.forEach((line) => {
-    const points = line.map((point) => (point === null ? null : toKmFromPlace(point, latitude, longitude)));
+    const points = line.map((point) =>
+      point === null ? null : toKmFromPlace(point, latitude, longitude),
+    );
     for (let i = 0; i < points.length; i++) {
       const a = points[i];
       if (a === null) {
@@ -135,7 +148,11 @@ function getDistanceToLines(lines, latitude, longitude) {
 // The area of a closed way in km², or null when part of it is outside the box or it is not closed.
 // A relation is a big lake with islands or many parts, so it has no area here and counts as big.
 function getAreaKm2(element, latitude, longitude) {
-  if (element.type !== "way" || !Array.isArray(element.geometry) || element.geometry.includes(null)) {
+  if (
+    element.type !== "way" ||
+    !Array.isArray(element.geometry) ||
+    element.geometry.includes(null)
+  ) {
     return null;
   }
   const points = element.geometry.map((point) => toKmFromPlace(point, latitude, longitude));
@@ -183,7 +200,12 @@ function isSavedKm(value) {
 }
 
 function isSavedWater(saved) {
-  if (saved?.version === OSM_WATER_VERSION && isSavedKm(saved.seaKm) && isSavedKm(saved.lakeKm) && isSavedKm(saved.riverKm)) {
+  if (
+    saved?.version === OSM_WATER_VERSION &&
+    isSavedKm(saved.seaKm) &&
+    isSavedKm(saved.lakeKm) &&
+    isSavedKm(saved.riverKm)
+  ) {
     return true;
   }
   return false;
@@ -202,7 +224,12 @@ function readSavedWater(key) {
 }
 
 function saveWater(key, facts) {
-  const saved = { version: OSM_WATER_VERSION, seaKm: facts.seaKm, lakeKm: facts.lakeKm, riverKm: facts.riverKm };
+  const saved = {
+    version: OSM_WATER_VERSION,
+    seaKm: facts.seaKm,
+    lakeKm: facts.lakeKm,
+    riverKm: facts.riverKm,
+  };
   saveJson(SAVED_WATER_KEY_START + key, saved);
 }
 

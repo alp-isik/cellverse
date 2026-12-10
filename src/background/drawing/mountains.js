@@ -54,7 +54,15 @@ function getSnowLineHeight(range, x) {
 // that goes down is in shade. The shape follows the world x, so it goes on across the whole world.
 // fromX and toX limit the width. getHeightShare(x), from 0 to 1, lets a join sink the mountains into
 // the sea. helpers: the season's colors with MOUNTAIN_HELPER_COLORS in them.
-export function drawMountains(range, color, snowColor, helpers, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
+export function drawMountains(
+  range,
+  color,
+  snowColor,
+  helpers,
+  fromX = 0,
+  toX = WIDTH,
+  getHeightShare = () => 1,
+) {
   const lightColor = mixColors(color, helpers.mountainLight, 0.2);
   const shadeColor = mixColors(color, helpers.mountainShade, 0.18);
   let snowShadeColor = null;
@@ -65,7 +73,8 @@ export function drawMountains(range, color, snowColor, helpers, fromX = 0, toX =
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const worldX = x + worldOffsetX;
     const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
-    const nextHeight = getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
+    const nextHeight =
+      getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
     const isFacingLight = nextHeight > exactHeight;
     const height = toFinePixel(exactHeight);
     const topY = HORIZON_Y - height;
@@ -100,7 +109,8 @@ function drawMountainStrokes(range, color, snowStrokeColor, helpers, fromX, toX,
   for (let x = Math.ceil(fromX); x < toX; x += 1) {
     const worldX = x + worldOffsetX;
     const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
-    const nextHeight = getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
+    const nextHeight =
+      getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
     const isFacingLight = nextHeight > exactHeight;
     const topY = HORIZON_Y - exactHeight;
     const snowBottomY = HORIZON_Y - getSnowLineHeight(range, worldX);
@@ -129,4 +139,3 @@ function drawMountainStrokes(range, color, snowStrokeColor, helpers, fromX, toX,
     }
   }
 }
-

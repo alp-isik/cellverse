@@ -39,11 +39,17 @@ export function showWeatherWidget() {
   const now = getPageTime();
   const sunTimes = getPlaceSunTimes(now);
   const isNight = !isSunUp(getCurrentHour(now), sunTimes);
-  drawWeatherIcon(document.getElementById("weather-icon"), getShownWeatherKind(), isNight, getMoonPhase(now));
+  drawWeatherIcon(
+    document.getElementById("weather-icon"),
+    getShownWeatherKind(),
+    isNight,
+    getMoonPhase(now),
+  );
 
   // The temperature, the weather in words and the wind, like "3°C  Clear, wind 4 km/h". The place name
   // is above the clock (see place-name.js).
-  let weatherText = WEATHER_WORDS[getShownWeatherKind()] + ", wind " + Math.round(getWindSpeed()) + " km/h";
+  let weatherText =
+    WEATHER_WORDS[getShownWeatherKind()] + ", wind " + Math.round(getWindSpeed()) + " km/h";
   if (temperature !== null) {
     weatherText = `${Math.round(temperature)}°C  ` + weatherText;
   }

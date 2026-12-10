@@ -380,7 +380,11 @@ function makeStoneTower(random, isLit, options) {
     fillCells(grid, width / 2 - 1, 0, 1, 6, "T");
   }
   // 3 tiers, each one 2 cells in on each side from the one under it.
-  const tierTops = [topY, topY + Math.round((height - topY) * 0.2), topY + Math.round((height - topY) * 0.45)];
+  const tierTops = [
+    topY,
+    topY + Math.round((height - topY) * 0.2),
+    topY + Math.round((height - topY) * 0.45),
+  ];
   tierTops.forEach((tierTop, tier) => {
     const inset = (2 - tier) * 2;
     let tierBottom = height;

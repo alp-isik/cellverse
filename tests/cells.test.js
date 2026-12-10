@@ -2,7 +2,12 @@
 // has, and the braille dots.
 
 import { describe, expect, it } from "vitest";
-import { getGridSize, getInkShares, makeLevelTable, pickCharacters } from "../src/cells/cell-math.js";
+import {
+  getGridSize,
+  getInkShares,
+  makeLevelTable,
+  pickCharacters,
+} from "../src/cells/cell-math.js";
 import { getGlyphMasks } from "../src/cells/glyphs.js";
 
 describe("getGridSize", () => {
@@ -13,7 +18,6 @@ describe("getGridSize", () => {
   it("leaves out the last pixel column at cell 3", () => {
     expect(getGridSize(640, 360, 3)).toEqual({ columns: 213, rows: 120 });
   });
-
 });
 
 describe("the character of a cell", () => {

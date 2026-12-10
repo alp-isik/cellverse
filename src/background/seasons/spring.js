@@ -22,7 +22,12 @@ import {
   NEAR_MOUNTAINS,
   drawMountains,
 } from "../drawing/mountains.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
+import {
+  drawShoreForest,
+  drawShoreLine,
+  makeShoreForestModels,
+  makeStrokeTreeModel,
+} from "../drawing/trees.js";
 import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawSkyline } from "../places/skyline.js";
@@ -35,7 +40,13 @@ import {
 } from "../life/insects.js";
 import { drawJumpingFish } from "../life/water-animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
-import { BENCH_BOX, BENCH_COLORS, BENCH_GROUND_Y, drawBench, isBehindBench } from "../drawing/bench.js";
+import {
+  BENCH_BOX,
+  BENCH_COLORS,
+  BENCH_GROUND_Y,
+  drawBench,
+  isBehindBench,
+} from "../drawing/bench.js";
 import { ROAD_COLORS } from "../drawing/far-fields.js";
 import {
   SEA_SHORE_COLORS,
@@ -163,7 +174,6 @@ export function getSpringColors() {
   return springColorsByLook[look];
 }
 
-
 // The parts of the spring scene, in the order they are drawn (see models.js).
 // The tufts are out in the meadow, away from the trees. The small trees and the tufts stand behind
 // the walk path (see walk-path.js), so they do not stand on it or cover the people.
@@ -182,7 +192,6 @@ export const SPRING_MODELS = [
   makeCherryTreeModel("small cherry tree 1", 104, 172, 34),
   makeCherryTreeModel("small cherry tree 2", 238, 172, 32),
 ];
-
 
 const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 201);
 const flowers = makeRandomPoints(70, SHORE_Y + 6, HEIGHT - 1, 202);
@@ -205,14 +214,26 @@ function getSpringForestColors(colors) {
 
 // The far forest for a join. The scene itself draws it as models.
 function drawSpringForest(colors, fromX, toX) {
-  drawShoreForest(getSpringForestColors(colors), getFarShoreColor(colors, colors.farBush[0]), fromX, toX);
+  drawShoreForest(
+    getSpringForestColors(colors),
+    getFarShoreColor(colors, colors.farBush[0]),
+    fromX,
+    toX,
+  );
 }
 
 // A tree in bloom, with a grass tuft at its foot. The models keep the name "cherry tree", so the saved
 // edits of the edit mode still find them.
 // Fallen petals lie under a tree in bloom. A green tree has no petals, so nothing lies under it.
 function makeCherryTreeModel(name, x, baseY, height) {
-  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.blossomTree, (colors) => colors.petals);
+  return makeStrokeTreeModel(
+    name,
+    x,
+    baseY,
+    height,
+    (colors) => colors.blossomTree,
+    (colors) => colors.petals,
+  );
 }
 
 // The tulips by the bench: { dx, height, color } for each one, left of the left end of the bench. They
@@ -259,8 +280,24 @@ export function drawSpringBase(colors, time, fromX, toX, getGroundTopY, getWater
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains sink into the sea, in the join next to summer.
 export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors, fromX, toX, getHeightShare);
+  drawMountains(
+    FAR_MOUNTAINS,
+    colors.farMountain,
+    colors.mountainSnow,
+    colors,
+    fromX,
+    toX,
+    getHeightShare,
+  );
+  drawMountains(
+    NEAR_MOUNTAINS,
+    colors.mountain,
+    colors.mountainSnow,
+    colors,
+    fromX,
+    toX,
+    getHeightShare,
+  );
   drawSpringForest(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
@@ -339,7 +376,12 @@ function drawCapeCottages(colors, sky) {
   const height = CAPE_COTTAGE.length * FINE_PIXEL;
   const topY = HORIZON_Y - 1.5 - height;
   CAPE_COTTAGES.forEach((cottage) => {
-    const palette = { r: colors[cottage.roof], w: colors.houseWall, d: colors.houseDoor, y: colors.houseWindow };
+    const palette = {
+      r: colors[cottage.roof],
+      w: colors.houseWall,
+      d: colors.houseDoor,
+      y: colors.houseWindow,
+    };
     drawColorPicture(CAPE_COTTAGE, palette, cottage.x, topY, FINE_PIXEL);
     // The window light glows, so it uses WINDOW_LIGHT_COLOR from cabin.js, not the tinted colors.
     const glow = sky.colors.starBrightness;

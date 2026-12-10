@@ -19,7 +19,9 @@ describe("shortenPlaceName", () => {
   });
 
   it("cuts a very long name to 40 characters, with ... at the end", () => {
-    const shortName = shortenPlaceName("Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom");
+    const shortName = shortenPlaceName(
+      "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom",
+    );
     expect(shortName).toBe("Llanfairpwllgwyngyllgogerychwyrndrobw...");
     expect(shortName.length).toBe(40);
   });

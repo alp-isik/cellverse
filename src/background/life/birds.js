@@ -79,7 +79,8 @@ export function drawBirds(skyColors, time, season) {
   // trip counts the trips across the sky. Its number picks the group and the height.
   const trip = Math.floor(distance / tripLength);
   const leaderX = Math.floor(distance % tripLength) - 20;
-  const tripY = BIRD_FLIGHT.highestY + pseudoRandom(trip, 14) * (BIRD_FLIGHT.lowestY - BIRD_FLIGHT.highestY);
+  const tripY =
+    BIRD_FLIGHT.highestY + pseudoRandom(trip, 14) * (BIRD_FLIGHT.lowestY - BIRD_FLIGHT.highestY);
 
   const birdCount = getBirdCount(trip);
   const palette = getBirdPalette(getBirdKind(trip, birdCount, season), skyColors);

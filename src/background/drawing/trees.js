@@ -1,6 +1,15 @@
 // Leafy trees: the shore forest, bushes, tree lines and the big stroke trees.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, WIDTH, ctx, getCachedCanvas, toFinePixel } from "./canvas.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  HORIZON_Y,
+  PIXELS_PER_STEP,
+  WIDTH,
+  ctx,
+  getCachedCanvas,
+  toFinePixel,
+} from "./canvas.js";
 import { pseudoRandom, withSeededRandom } from "./math.js";
 import { drawCircle, pictureToCells } from "./shapes.js";
 import { makeModel } from "./models.js";
@@ -32,7 +41,14 @@ export function drawShoreLine(shoreColor, fromX = 0, toX = WIDTH) {
 // The joins draw their own far forest with drawShoreForest. After the models, draw drawShoreLine.
 // getColorSets(colors) gives the color sets from the season's colors. colorSetCount is how many.
 export function makeShoreForestModels(getColorSets, colorSetCount) {
-  const spots = getTreelineSpots(() => SHORE_GROUND_Y, 2, SHORE_TREE_MAX_RADIUS, colorSetCount, 0, WIDTH);
+  const spots = getTreelineSpots(
+    () => SHORE_GROUND_Y,
+    2,
+    SHORE_TREE_MAX_RADIUS,
+    colorSetCount,
+    0,
+    WIDTH,
+  );
   return spots.map((spot, i) => {
     const box = {
       left: spot.x - spot.radius,
@@ -40,7 +56,8 @@ export function makeShoreForestModels(getColorSets, colorSetCount) {
       width: 2 * spot.radius,
       height: 2 * spot.radius,
     };
-    const drawTop = (colors) => drawBush(spot.x, spot.groundY, spot.radius, getColorSets(colors)[spot.colorIndex]);
+    const drawTop = (colors) =>
+      drawBush(spot.x, spot.groundY, spot.radius, getColorSets(colors)[spot.colorIndex]);
     return makeModel(`far tree ${i + 1}`, box, drawTop, "far");
   });
 }
@@ -136,7 +153,12 @@ const UMBRELLA_CLUMPS = [
 // and the middle of the crown are, radiusShare is the radius of the crown. clumps are its leaf clumps.
 const ROUND_CROWN = { forkShare: 0.35, crownShare: 0.66, radiusShare: 0.33, clumps: CROWN_CLUMPS };
 // A long bare trunk and a wide, flat crown on top.
-export const UMBRELLA_CROWN = { forkShare: 0.62, crownShare: 0.84, radiusShare: 0.4, clumps: UMBRELLA_CLUMPS };
+export const UMBRELLA_CROWN = {
+  forkShare: 0.62,
+  crownShare: 0.84,
+  radiusShare: 0.4,
+  clumps: UMBRELLA_CLUMPS,
+};
 
 // The first 3 shades of a clump. Each layer is smaller and moved further to the top left
 // than the one before. shift and size are parts of the clump radius.
@@ -245,7 +267,15 @@ export function makeStrokeTree(x, baseY, height, crown = ROUND_CROWN) {
 // In calm or light wind, the tree stands still in the cached land. In a strong wind, the cached land
 // leaves it out (colors.isStrongWind, see world-view.js), and it sways in every frame instead.
 // cacheName keeps the cached picture of each tree apart. crown is its shape (see makeStrokeTree).
-export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallenColors = null, crown = ROUND_CROWN) {
+export function makeStrokeTreeModel(
+  name,
+  x,
+  baseY,
+  height,
+  getLeaves,
+  getFallenColors = null,
+  crown = ROUND_CROWN,
+) {
   const makeParts = (tree, cacheName) => {
     const box = getStrokeTreeBox(tree);
     const drawTree = (colors) => {
@@ -270,11 +300,16 @@ export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallen
   };
 
   // The tree plans its leaves from a fixed seed, so it does not depend on the order the files load in.
-  const parts = makeParts(withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height, crown)), name);
+  const parts = makeParts(
+    withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height, crown)),
+    name,
+  );
   const model = makeModel(name, parts.box, parts.draw, "front", parts.drawEachFrame);
   // x is in the seed, so copies of two trees with the same variant number still look different.
   model.makeVariant = (variant) => {
-    const tree = withSeededRandom(variant * 1000 + x, () => makeStrokeTree(x, baseY, height, crown));
+    const tree = withSeededRandom(variant * 1000 + x, () =>
+      makeStrokeTree(x, baseY, height, crown),
+    );
     return makeParts(tree, name + "-variant-" + variant);
   };
   return model;
@@ -345,7 +380,17 @@ export function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colo
     const offset = toFinePixel(sway * heightShare * heightShare);
     const sourceY = row * PIXELS_PER_STEP;
     const sourceWidth = treeCanvas.width;
-    ctx.drawImage(treeCanvas, 0, sourceY, sourceWidth, PIXELS_PER_STEP, area.x + offset, area.y + row, area.width, 1);
+    ctx.drawImage(
+      treeCanvas,
+      0,
+      sourceY,
+      sourceWidth,
+      PIXELS_PER_STEP,
+      area.x + offset,
+      area.y + row,
+      area.width,
+      1,
+    );
   }
 }
 

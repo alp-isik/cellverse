@@ -49,7 +49,11 @@ export function addFrost(colors, frostColorNames) {
   if (frostColorNames === undefined) {
     return colors;
   }
-  const share = getFrostShareAt(getCurrentHour(getPageTime()), getWeatherLook(), getShownTemperature());
+  const share = getFrostShareAt(
+    getCurrentHour(getPageTime()),
+    getWeatherLook(),
+    getShownTemperature(),
+  );
   if (share === 0) {
     return colors;
   }

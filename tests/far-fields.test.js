@@ -53,7 +53,9 @@ describe("the farms in the far fields", () => {
         const farmLeftX = farm.treeX - farm.treeRadius;
         for (const x of trees.xs) {
           const isInFarm = x + trees.radius > farmLeftX && x - trees.radius < farm.rightX;
-          expect(isInFarm, `row ${rowNumber}: a tree at ${x} in the farm at ${farm.leftX}`).toBe(false);
+          expect(isInFarm, `row ${rowNumber}: a tree at ${x} in the farm at ${farm.leftX}`).toBe(
+            false,
+          );
         }
       }
     }

@@ -23,7 +23,12 @@ export function shortenPlaceName(name) {
   if (characters.length <= MAX_SHOWN_NAME_LENGTH) {
     return name;
   }
-  return characters.slice(0, MAX_SHOWN_NAME_LENGTH - 3).join("").trimEnd() + "...";
+  return (
+    characters
+      .slice(0, MAX_SHOWN_NAME_LENGTH - 3)
+      .join("")
+      .trimEnd() + "..."
+  );
 }
 
 function updatePlaceName() {

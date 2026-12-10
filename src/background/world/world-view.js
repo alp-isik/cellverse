@@ -46,7 +46,10 @@ function getNightShare(skyColors) {
 // join both use it, so a part looks the same in both.
 function getShownColors(scene, skyColors) {
   // Settled snow and frost go on before the night tint, so the night darkens them too.
-  const seasonColors = addFrost(addSettledSnow(scene.colors, scene.groundColorNames), scene.frostColorNames);
+  const seasonColors = addFrost(
+    addSettledSnow(scene.colors, scene.groundColorNames),
+    scene.frostColorNames,
+  );
   const colors = tintColors(seasonColors, skyColors.tint, skyColors.tintAmount);
   colors.nightShare = getNightShare(skyColors);
   colors.isStrongWind = isStrongWind();
@@ -100,7 +103,16 @@ function drawJoinPiece(index, offsetX, view) {
   // so the mountains of both sides line up.
   const leftWorldX = getSeasonWorldX(index);
   const sky = getPieceSky(view, offsetX);
-  drawJoin(leftSceneName, rightSceneName, leftColors, rightColors, view.time, leftWorldX, leftWorldX + WORLD_SPACING, sky);
+  drawJoin(
+    leftSceneName,
+    rightSceneName,
+    leftColors,
+    rightColors,
+    view.time,
+    leftWorldX,
+    leftWorldX + WORLD_SPACING,
+    sky,
+  );
   // The people of both seasons walk on into the join, so they do not vanish at a season's edge.
   // The left season's x is WIDTH more than the join's x, and the right season's JOIN_WIDTH less.
   drawPeople(leftScene.season, leftSceneName, view.time, sky, -WIDTH);
@@ -133,10 +145,22 @@ function getPiecesNear(firstIndex) {
   const pieces = [];
   for (let index = firstIndex - 1; index <= firstIndex + 1; index++) {
     const name = getSceneAt(index) + "-" + getSceneAt(index + 1);
-    pieces.push({ name: name, isJoin: true, index: index, worldX: index * WORLD_SPACING + WIDTH, width: JOIN_WIDTH });
+    pieces.push({
+      name: name,
+      isJoin: true,
+      index: index,
+      worldX: index * WORLD_SPACING + WIDTH,
+      width: JOIN_WIDTH,
+    });
   }
   for (let index = firstIndex - 1; index <= firstIndex + 1; index++) {
-    pieces.push({ name: getSceneAt(index), isJoin: false, index: index, worldX: index * WORLD_SPACING, width: WIDTH });
+    pieces.push({
+      name: getSceneAt(index),
+      isJoin: false,
+      index: index,
+      worldX: index * WORLD_SPACING,
+      width: WIDTH,
+    });
   }
   return pieces;
 }

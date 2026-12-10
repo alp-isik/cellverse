@@ -13,7 +13,9 @@ function main() {
   const firstRun = process.argv[2];
   const secondRun = process.argv[3];
   if (firstRun === undefined || secondRun === undefined) {
-    console.log("Give 2 run names, for example: node tools/screenshots/compare-screenshots.js before after");
+    console.log(
+      "Give 2 run names, for example: node tools/screenshots/compare-screenshots.js before after",
+    );
     process.exit(1);
   }
 

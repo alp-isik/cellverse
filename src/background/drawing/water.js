@@ -197,7 +197,9 @@ export function drawSea(colors, shines, time, sky, bottomY) {
     }
     const round = Math.floor(age);
     const x = toFinePixel(pseudoRandom(cap + round * 31, 62) * WIDTH);
-    const y = toFinePixel(HORIZON_Y + 4 + pseudoRandom(cap + round * 31, 63) * (bottomY - HORIZON_Y - 12));
+    const y = toFinePixel(
+      HORIZON_Y + 4 + pseudoRandom(cap + round * 31, 63) * (bottomY - HORIZON_Y - 12),
+    );
     const length = FINE_PIXEL + toFinePixel((y - HORIZON_Y) / 12);
     ctx.fillRect(x, y, length, FINE_PIXEL);
   }
@@ -223,7 +225,6 @@ function drawRiver(colors, time, sky, bottomY) {
   drawReflection(sky, RIVER_TOP_Y, bottomY, time);
   drawRainRings(RIVER_TOP_Y, bottomY, time, sky);
 }
-
 
 // The fields of the place in a scene's own cached land, for a river or no water. getGroundTopY gives
 // the ground in front of the scene.

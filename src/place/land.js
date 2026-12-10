@@ -50,14 +50,22 @@ export function getBlockName(latitude, longitude) {
   const west = Math.floor(longitude / BLOCK_DEGREES) * BLOCK_DEGREES;
   const northSouth = south >= 0 ? "N" : "S";
   const eastWest = west >= 0 ? "E" : "W";
-  return northSouth + String(Math.abs(south)).padStart(2, "0") + eastWest + String(Math.abs(west)).padStart(3, "0");
+  return (
+    northSouth +
+    String(Math.abs(south)).padStart(2, "0") +
+    eastWest +
+    String(Math.abs(west)).padStart(3, "0")
+  );
 }
 
 // The row and column of the place's cell in its block. Row 0 is the north edge.
 export function getCellOfPlace(latitude, longitude) {
   const south = Math.floor(latitude / BLOCK_DEGREES) * BLOCK_DEGREES;
   const west = Math.floor(longitude / BLOCK_DEGREES) * BLOCK_DEGREES;
-  const row = Math.min(CELLS_PER_BLOCK - 1, Math.floor((south + BLOCK_DEGREES - latitude) / CELL_DEGREES));
+  const row = Math.min(
+    CELLS_PER_BLOCK - 1,
+    Math.floor((south + BLOCK_DEGREES - latitude) / CELL_DEGREES),
+  );
   const column = Math.min(CELLS_PER_BLOCK - 1, Math.floor((longitude - west) / CELL_DEGREES));
   return { row, column };
 }
@@ -97,7 +105,8 @@ export function getMountainShare(land) {
     return 1;
   }
   const steepness = (land.reliefM - FLAT_RELIEF_M) / (STEEP_RELIEF_M - FLAT_RELIEF_M);
-  const share = FLAT_MOUNTAIN_SHARE + (1 - FLAT_MOUNTAIN_SHARE) * Math.min(Math.max(steepness, 0), 1);
+  const share =
+    FLAT_MOUNTAIN_SHARE + (1 - FLAT_MOUNTAIN_SHARE) * Math.min(Math.max(steepness, 0), 1);
   // Rounded to hundredths, so the cache key stays short (see canvas.js).
   return Math.round(share * 100) / 100;
 }

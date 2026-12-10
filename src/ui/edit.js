@@ -247,7 +247,12 @@ function drawEditBox(model, color) {
   // A line is drawn on both sides of its path. Half a line width in keeps it on whole canvas pixels,
   // so it stays sharp.
   const inset = FINE_PIXEL / 2;
-  ctx.strokeRect(box.left + inset, box.top + inset, box.width - FINE_PIXEL, box.height - FINE_PIXEL);
+  ctx.strokeRect(
+    box.left + inset,
+    box.top + inset,
+    box.width - FINE_PIXEL,
+    box.height - FINE_PIXEL,
+  );
 }
 
 forgetOldEdits();

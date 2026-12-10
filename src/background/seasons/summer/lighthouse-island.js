@@ -121,7 +121,12 @@ function drawIsland(colors) {
 // The island, with its back hill and its reflection under it. It reaches into the join after summer,
 // where the autumn shore goes on from it.
 export function makeIslandModel() {
-  const box = { left: ISLAND_LEFT, top: HORIZON_Y - 14, width: ISLAND_RIGHT - ISLAND_LEFT, height: 18 };
+  const box = {
+    left: ISLAND_LEFT,
+    top: HORIZON_Y - 14,
+    width: ISLAND_RIGHT - ISLAND_LEFT,
+    height: 18,
+  };
   return makeModel("island", box, drawIsland, "far");
 }
 
@@ -179,7 +184,13 @@ function drawKeeperCottageWindowLight(brightness) {
     return;
   }
   ctx.globalAlpha = brightness;
-  drawColorPicture(KEEPER_COTTAGE, { y: WINDOW_LIGHT_COLOR }, KEEPER_COTTAGE_X, KEEPER_COTTAGE_Y, FINE_PIXEL);
+  drawColorPicture(
+    KEEPER_COTTAGE,
+    { y: WINDOW_LIGHT_COLOR },
+    KEEPER_COTTAGE_X,
+    KEEPER_COTTAGE_Y,
+    FINE_PIXEL,
+  );
   ctx.globalAlpha = 1;
 }
 

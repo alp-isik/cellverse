@@ -25,7 +25,9 @@ const MONTH_TEMPERATURES = {
 // One letter for each month from January: S summer, a autumn, W winter, p spring.
 function getSeasonLetters(monthTemperatures) {
   const letters = { summer: "S", autumn: "a", winter: "W", spring: "p" };
-  return pickSeasonOfEachMonth(monthTemperatures).map((season) => letters[season]).join("");
+  return pickSeasonOfEachMonth(monthTemperatures)
+    .map((season) => letters[season])
+    .join("");
 }
 
 describe("pickSeasonOfEachMonth", () => {
@@ -69,7 +71,9 @@ const ERA5_CLIMATES = {
 describe("pickSeasonOfEachMonth with snow days", () => {
   function getSnowSeasonLetters(climate) {
     const letters = { summer: "S", autumn: "a", winter: "W", spring: "p" };
-    return pickSeasonOfEachMonth(climate.temperatures, climate.snowDays).map((season) => letters[season]).join("");
+    return pickSeasonOfEachMonth(climate.temperatures, climate.snowDays)
+      .map((season) => letters[season])
+      .join("");
   }
 
   it("gives Istanbul a winter from December to February, where snow falls", () => {
@@ -87,7 +91,10 @@ describe("pickSeasonOfEachMonth with snow days", () => {
 
   it("keeps a month of spring and autumn between winter and summer, also where it snows long", () => {
     // Tromsø: snow from September to June, but summer is June to August.
-    const tromso = { temperatures: MONTH_TEMPERATURES.tromso, snowDays: [15, 16, 21, 17, 7, 1.2, 0, 0, 1.1, 10, 16, 20] };
+    const tromso = {
+      temperatures: MONTH_TEMPERATURES.tromso,
+      snowDays: [15, 16, 21, 17, 7, 1.2, 0, 0, 1.1, 10, 16, 20],
+    };
     expect(getSnowSeasonLetters(tromso)).toBe("WWWWpSSSaWWW");
   });
 });
@@ -138,11 +145,15 @@ describe("getBeachTreesWith", () => {
   });
 
   it("gives a stone pine to Istanbul, with a hot, dry summer", () => {
-    expect(getBeachTreesWith(ERA5_CLIMATES.istanbul.temperatures, ERA5_RAIN.istanbul)).toBe("stonePines");
+    expect(getBeachTreesWith(ERA5_CLIMATES.istanbul.temperatures, ERA5_RAIN.istanbul)).toBe(
+      "stonePines",
+    );
   });
 
   it("gives leafy trees to Vancouver (a cool summer) and Tokyo (a wet summer)", () => {
-    expect(getBeachTreesWith(ERA5_CLIMATES.vancouver.temperatures, ERA5_RAIN.vancouver)).toBe("leafyTrees");
+    expect(getBeachTreesWith(ERA5_CLIMATES.vancouver.temperatures, ERA5_RAIN.vancouver)).toBe(
+      "leafyTrees",
+    );
     expect(getBeachTreesWith(TOKYO.temperatures, TOKYO.rain)).toBe("leafyTrees");
   });
 
@@ -179,8 +190,12 @@ describe("getMiddleMonthOf", () => {
   });
 
   it("gives null for a season the place does not have, or one that lasts all year", () => {
-    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.istanbul), "winter")).toBe(null);
-    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.singapore), "summer")).toBe(null);
+    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.istanbul), "winter")).toBe(
+      null,
+    );
+    expect(getMiddleMonthOf(pickSeasonOfEachMonth(MONTH_TEMPERATURES.singapore), "summer")).toBe(
+      null,
+    );
   });
 });
 
@@ -202,8 +217,16 @@ describe("isWeatherPossibleWith", () => {
   });
 
   it("gives snow where snow days happen, from the snow days when they are known", () => {
-    expect(isWeatherPossibleWith(ERA5_CLIMATES.vancouver.temperatures, "snow", ERA5_CLIMATES.vancouver.snowDays)).toBe(true);
-    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "snow", new Array(12).fill(0))).toBe(false);
+    expect(
+      isWeatherPossibleWith(
+        ERA5_CLIMATES.vancouver.temperatures,
+        "snow",
+        ERA5_CLIMATES.vancouver.snowDays,
+      ),
+    ).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "snow", new Array(12).fill(0))).toBe(
+      false,
+    );
   });
 
   it("gives clear, cloudy, overcast and fog to every place", () => {
@@ -256,7 +279,11 @@ describe("getPlaceSeasons on the next visit", () => {
   // An answer of the climate API with only the mean temperature: one year of days at 10 °C.
   function answerWithOnlyTemperatures() {
     const time = [];
-    for (let day = new Date("2019-01-01T00:00:00Z"); day.getUTCFullYear() === 2019; day.setUTCDate(day.getUTCDate() + 1)) {
+    for (
+      let day = new Date("2019-01-01T00:00:00Z");
+      day.getUTCFullYear() === 2019;
+      day.setUTCDate(day.getUTCDate() + 1)
+    ) {
       time.push(day.toISOString().slice(0, 10));
     }
     const daily = { time, temperature_2m_mean: time.map(() => 10) };

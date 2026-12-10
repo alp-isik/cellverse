@@ -22,7 +22,8 @@ const FAR_PINE_DETAIL_MIN_HEIGHT = 14;
 // optional snowLit and snowShaded. pseudoRandom gives each tree its own look, so neighbors are not copies.
 export function drawPineTree(centerX, baseY, height, colors) {
   const seed = baseY + height;
-  const tierHeight = FAR_PINE_TIER_HEIGHTS[Math.floor(pseudoRandom(centerX, seed) * FAR_PINE_TIER_HEIGHTS.length)];
+  const tierHeight =
+    FAR_PINE_TIER_HEIGHTS[Math.floor(pseudoRandom(centerX, seed) * FAR_PINE_TIER_HEIGHTS.length)];
   const tree = {
     centerX,
     topY: baseY - height,
@@ -31,7 +32,9 @@ export function drawPineTree(centerX, baseY, height, colors) {
     // The tiers start at a different row in each tree, so the tiers of two trees with the same
     // height and tier height do not line up side by side. It is a whole number of fine pixels.
     tierOffset: toFinePixel(pseudoRandom(seed, centerX + 3) * tierHeight),
-    maxHalfWidth: height * (FAR_PINE_NARROWEST + pseudoRandom(seed, centerX) * (FAR_PINE_WIDEST - FAR_PINE_NARROWEST)),
+    maxHalfWidth:
+      height *
+      (FAR_PINE_NARROWEST + pseudoRandom(seed, centerX) * (FAR_PINE_WIDEST - FAR_PINE_NARROWEST)),
   };
 
   for (let row = 0; row < height; row += FINE_PIXEL) {
@@ -53,7 +56,12 @@ export function drawPineTree(centerX, baseY, height, colors) {
       const tierShift = (pseudoRandom(centerX, tier + seed) - 0.5) * 0.4;
       const litShare = 0.75 + tierShift + 0.3 * (1 - rowInTier / tree.tierHeight);
       ctx.fillStyle = colors.leaves;
-      ctx.fillRect(left + FINE_PIXEL, y, Math.max(FINE_PIXEL, toFinePixel(halfWidth * litShare)), FINE_PIXEL);
+      ctx.fillRect(
+        left + FINE_PIXEL,
+        y,
+        Math.max(FINE_PIXEL, toFinePixel(halfWidth * litShare)),
+        FINE_PIXEL,
+      );
       if (rowInTier < 1) {
         ctx.fillStyle = colors.leavesLight;
         ctx.fillRect(left + FINE_PIXEL, y, toFinePixel(halfWidth * 0.6), FINE_PIXEL);
@@ -79,7 +87,10 @@ export function drawPineTree(centerX, baseY, height, colors) {
       // in one of the Tetris-like shapes.
       if (hasSnowDetails && pseudoRandom(centerX + seed, tier) < 0.6) {
         const place = pseudoRandom(tier + seed, centerX) * 2 - 1;
-        const shape = FAR_PINE_SNOW_SHAPES[Math.floor(pseudoRandom(seed - tier, centerX) * FAR_PINE_SNOW_SHAPES.length)];
+        const shape =
+          FAR_PINE_SNOW_SHAPES[
+            Math.floor(pseudoRandom(seed - tier, centerX) * FAR_PINE_SNOW_SHAPES.length)
+          ];
         drawFarPineSnowSprinkle(tree, tier, place, shape, colors);
       }
       // Most tiers get a small "`" on the right side.
@@ -247,7 +258,8 @@ export function getPineTiers(pine) {
     if (heightShare < 0.15) {
       bottomShare = 0.75 + (heightShare / 0.15) * 0.25;
     }
-    const branchLength = (getPineMaxBranchLength(pine) * (1 - heightShare) + 2) * randomShare * bottomShare;
+    const branchLength =
+      (getPineMaxBranchLength(pine) * (1 - heightShare) + 2) * randomShare * bottomShare;
     // Room for the tips, the snow on top, and the strokes that droop down over the tiers below.
     const area = {
       x: toFinePixel(pine.x - branchLength - 3),
@@ -256,7 +268,9 @@ export function getPineTiers(pine) {
       height: Math.ceil(branchLength * 0.75 + 10),
     };
     tiers.push({ index, y, heightShare, branchLength, area });
-    y -= toFinePixel(PINE_TIER_SPACING.smallest + pseudoRandom(pine.x, index + 50) * PINE_TIER_SPACING.extra);
+    y -= toFinePixel(
+      PINE_TIER_SPACING.smallest + pseudoRandom(pine.x, index + 50) * PINE_TIER_SPACING.extra,
+    );
   }
   return tiers;
 }
@@ -364,14 +378,23 @@ function drawBendingTier(tierCanvas, pine, tier, bend) {
   while (stripStartX < areaRight) {
     const stripOffset = getBranchBendOffset(pine, tier, bend, stripStartX);
     let stripEndX = stripStartX + FINE_PIXEL;
-    while (stripEndX < areaRight && getBranchBendOffset(pine, tier, bend, stripEndX) === stripOffset) {
+    while (
+      stripEndX < areaRight &&
+      getBranchBendOffset(pine, tier, bend, stripEndX) === stripOffset
+    ) {
       stripEndX += FINE_PIXEL;
     }
     const stripWidth = stripEndX - stripStartX;
     ctx.drawImage(
       tierCanvas,
-      (stripStartX - area.x) * PIXELS_PER_STEP, 0, stripWidth * PIXELS_PER_STEP, area.height * PIXELS_PER_STEP,
-      stripStartX, area.y + stripOffset, stripWidth, area.height
+      (stripStartX - area.x) * PIXELS_PER_STEP,
+      0,
+      stripWidth * PIXELS_PER_STEP,
+      area.height * PIXELS_PER_STEP,
+      stripStartX,
+      area.y + stripOffset,
+      stripWidth,
+      area.height,
     );
     stripStartX = stripEndX;
   }
@@ -392,7 +415,12 @@ export function drawSwayingPine(name, pine, colors, time) {
     width: Math.ceil(maxBranchLength * PINE_CORE_SHARE * 2 + 2),
     height: Math.ceil(pine.height + 3),
   };
-  const trunkCanvas = getCachedCanvas(name + "-trunk", colors, () => drawPineTrunk(pine, colors), trunkArea);
+  const trunkCanvas = getCachedCanvas(
+    name + "-trunk",
+    colors,
+    () => drawPineTrunk(pine, colors),
+    trunkArea,
+  );
   ctx.drawImage(trunkCanvas, trunkArea.x, trunkArea.y, trunkArea.width, trunkArea.height);
 
   getPineTiers(pine).forEach((tier) => {
@@ -445,10 +473,28 @@ function drawPineSpray(trunkX, trunkY, direction, tier, colors) {
     const fingerY = trunkY + along * slope * 0.8 + thickness * 0.5;
     const fingerLength = (length - along) * (0.9 + pseudoRandom(seed, finger + 4) * 0.3) + 1;
     const fingerLight = getPineStrokeLight(seed, finger, direction, 0.6);
-    drawPineStroke(fingerX, fingerY, direction, fingerLength, slope + 0.1, thickness * 0.75, fingerLight, colors);
+    drawPineStroke(
+      fingerX,
+      fingerY,
+      direction,
+      fingerLength,
+      slope + 0.1,
+      thickness * 0.75,
+      fingerLight,
+      colors,
+    );
   }
   const light = getPineStrokeLight(seed, 0, direction, 1);
-  drawPineStroke(startX, trunkY, direction, length + FINE_PIXEL * 2, slope, thickness, light, colors);
+  drawPineStroke(
+    startX,
+    trunkY,
+    direction,
+    length + FINE_PIXEL * 2,
+    slope,
+    thickness,
+    light,
+    colors,
+  );
   if (colors.snowLit) {
     drawPineStrokeSnow(startX, trunkY, direction, length + FINE_PIXEL * 2, slope, colors);
   }

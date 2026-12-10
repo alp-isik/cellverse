@@ -46,138 +46,321 @@ function getCases() {
   // A mild place has no snowy winter, so its world is summer, autumn and spring (see climate.js).
   // Then autumn is at 1, and the join from autumn to spring at 1.5. A tropical place is summer only, so
   // the camera stays on summer, also when it is told to go to a join.
-  cases.push({ name: "climate-mild-join-autumn-spring-day", values: { climate: "mild", tour: "paused", cam: 1.5, hour: 12 } });
-  cases.push({ name: "climate-mild-join-autumn-spring-night", values: { climate: "mild", tour: "paused", cam: 1.5, hour: 23 } });
+  cases.push({
+    name: "climate-mild-join-autumn-spring-day",
+    values: { climate: "mild", tour: "paused", cam: 1.5, hour: 12 },
+  });
+  cases.push({
+    name: "climate-mild-join-autumn-spring-night",
+    values: { climate: "mild", tour: "paused", cam: 1.5, hour: 23 },
+  });
   // The trees on the beach follow the climate (see getBeachTreesWith in climate.js): leafy trees where
   // the winter is mild, palms where it is warm all year. Without a climate, a birch.
   cases.push({ name: "beach-trees-mild", values: { climate: "mild", season: "summer", hour: 12 } });
   // ?climate=wet has the month means and the rain of Istanbul: a stone pine on the beach.
-  cases.push({ name: "beach-trees-stone-pine", values: { climate: "wet", season: "summer", hour: 12 } });
-  cases.push({ name: "beach-trees-tropical", values: { climate: "tropical", tour: "paused", cam: 0, hour: 12 } });
+  cases.push({
+    name: "beach-trees-stone-pine",
+    values: { climate: "wet", season: "summer", hour: 12 },
+  });
+  cases.push({
+    name: "beach-trees-tropical",
+    values: { climate: "tropical", tour: "paused", cam: 0, hour: 12 },
+  });
   // The panel of a mild place has no Winter button, and Summer moves the date to its middle month.
-  cases.push({ name: "climate-mild-panel", values: { climate: "mild", hour: 12, panel: "on", keys: "2" } });
+  cases.push({
+    name: "climate-mild-panel",
+    values: { climate: "mild", hour: 12, panel: "on", keys: "2" },
+  });
   // A place with a mild winter, like Istanbul, has all 4 seasons, and the mild winter park in place of
   // the frozen lake (see mild-winter.js). Winter is at 2, between the joins at 1.5 and 2.5.
-  cases.push({ name: "climate-wet-winter-day", values: { climate: "wet", season: "winter", hour: 12 } });
+  cases.push({
+    name: "climate-wet-winter-day",
+    values: { climate: "wet", season: "winter", hour: 12 },
+  });
   // Frost on the grass: full at night, half melted in the morning, gone at noon (see frost.js).
-  cases.push({ name: "climate-wet-winter-morning", values: { climate: "wet", season: "winter", hour: 9.5 } });
-  cases.push({ name: "climate-wet-winter-dusk", values: { climate: "wet", season: "winter", hour: 16 } });
-  cases.push({ name: "climate-wet-winter-night", values: { climate: "wet", season: "winter", hour: 23 } });
-  cases.push({ name: "climate-wet-winter-rain", values: { climate: "wet", season: "winter", hour: 12, weather: "rain" } });
-  cases.push({ name: "climate-wet-winter-snow", values: { climate: "wet", season: "winter", hour: 12, weather: "snow" } });
-  cases.push({ name: "climate-wet-winter-storm", values: { climate: "wet", season: "winter", hour: 12, weather: "storm" } });
-  cases.push({ name: "climate-wet-winter-skyline", values: { climate: "wet", season: "winter", hour: 12, skyline: "" } });
-  cases.push({ name: "climate-wet-join-autumn-winter", values: { climate: "wet", tour: "paused", cam: 1.5, hour: 12 } });
-  cases.push({ name: "climate-wet-join-winter-spring", values: { climate: "wet", tour: "paused", cam: 2.5, hour: 12 } });
+  cases.push({
+    name: "climate-wet-winter-morning",
+    values: { climate: "wet", season: "winter", hour: 9.5 },
+  });
+  cases.push({
+    name: "climate-wet-winter-dusk",
+    values: { climate: "wet", season: "winter", hour: 16 },
+  });
+  cases.push({
+    name: "climate-wet-winter-night",
+    values: { climate: "wet", season: "winter", hour: 23 },
+  });
+  cases.push({
+    name: "climate-wet-winter-rain",
+    values: { climate: "wet", season: "winter", hour: 12, weather: "rain" },
+  });
+  cases.push({
+    name: "climate-wet-winter-snow",
+    values: { climate: "wet", season: "winter", hour: 12, weather: "snow" },
+  });
+  cases.push({
+    name: "climate-wet-winter-storm",
+    values: { climate: "wet", season: "winter", hour: 12, weather: "storm" },
+  });
+  cases.push({
+    name: "climate-wet-winter-skyline",
+    values: { climate: "wet", season: "winter", hour: 12, skyline: "" },
+  });
+  cases.push({
+    name: "climate-wet-join-autumn-winter",
+    values: { climate: "wet", tour: "paused", cam: 1.5, hour: 12 },
+  });
+  cases.push({
+    name: "climate-wet-join-winter-spring",
+    values: { climate: "wet", tour: "paused", cam: 2.5, hour: 12 },
+  });
   // A place with summer all year has 4 summer scenes: the beach (0), the bay (1), the harbour (2) and
   // the rainforest (3).
-  cases.push({ name: "climate-tropical-join-beach-bay", values: { climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
-  cases.push({ name: "climate-tropical-bay-day", values: { climate: "tropical", tour: "paused", cam: 1, hour: 12 } });
-  cases.push({ name: "climate-tropical-bay-night", values: { climate: "tropical", tour: "paused", cam: 1, hour: 23 } });
-  cases.push({ name: "climate-tropical-bay-skyline", values: { climate: "tropical", tour: "paused", cam: 1, hour: 12, skyline: "" } });
-  cases.push({ name: "climate-tropical-join-bay-harbour", values: { climate: "tropical", tour: "paused", cam: 1.5, hour: 12, skyline: "" } });
-  cases.push({ name: "climate-tropical-harbour-day", values: { climate: "tropical", tour: "paused", cam: 2, hour: 12, skyline: "" } });
-  cases.push({ name: "climate-tropical-harbour-night", values: { climate: "tropical", tour: "paused", cam: 2, hour: 23, skyline: "" } });
-  cases.push({ name: "climate-tropical-join-harbour-rainforest", values: { climate: "tropical", tour: "paused", cam: 2.5, hour: 12, skyline: "" } });
-  cases.push({ name: "climate-tropical-rainforest-day", values: { climate: "tropical", tour: "paused", cam: 3, hour: 12, skyline: "" } });
-  cases.push({ name: "climate-tropical-rainforest-night", values: { climate: "tropical", tour: "paused", cam: 3, hour: 23, skyline: "" } });
-  cases.push({ name: "climate-tropical-join-rainforest-beach", values: { climate: "tropical", tour: "paused", cam: 3.5, hour: 12, skyline: "" } });
+  cases.push({
+    name: "climate-tropical-join-beach-bay",
+    values: { climate: "tropical", tour: "paused", cam: 0.5, hour: 12 },
+  });
+  cases.push({
+    name: "climate-tropical-bay-day",
+    values: { climate: "tropical", tour: "paused", cam: 1, hour: 12 },
+  });
+  cases.push({
+    name: "climate-tropical-bay-night",
+    values: { climate: "tropical", tour: "paused", cam: 1, hour: 23 },
+  });
+  cases.push({
+    name: "climate-tropical-bay-skyline",
+    values: { climate: "tropical", tour: "paused", cam: 1, hour: 12, skyline: "" },
+  });
+  cases.push({
+    name: "climate-tropical-join-bay-harbour",
+    values: { climate: "tropical", tour: "paused", cam: 1.5, hour: 12, skyline: "" },
+  });
+  cases.push({
+    name: "climate-tropical-harbour-day",
+    values: { climate: "tropical", tour: "paused", cam: 2, hour: 12, skyline: "" },
+  });
+  cases.push({
+    name: "climate-tropical-harbour-night",
+    values: { climate: "tropical", tour: "paused", cam: 2, hour: 23, skyline: "" },
+  });
+  cases.push({
+    name: "climate-tropical-join-harbour-rainforest",
+    values: { climate: "tropical", tour: "paused", cam: 2.5, hour: 12, skyline: "" },
+  });
+  cases.push({
+    name: "climate-tropical-rainforest-day",
+    values: { climate: "tropical", tour: "paused", cam: 3, hour: 12, skyline: "" },
+  });
+  cases.push({
+    name: "climate-tropical-rainforest-night",
+    values: { climate: "tropical", tour: "paused", cam: 3, hour: 23, skyline: "" },
+  });
+  cases.push({
+    name: "climate-tropical-join-rainforest-beach",
+    values: { climate: "tropical", tour: "paused", cam: 3.5, hour: 12, skyline: "" },
+  });
   // A tropical place has no Snow button, and a snow test weather there shows the real weather.
-  cases.push({ name: "climate-tropical-panel", values: { climate: "tropical", hour: 12, panel: "on", weather: "snow" } });
+  cases.push({
+    name: "climate-tropical-panel",
+    values: { climate: "tropical", hour: 12, panel: "on", weather: "snow" },
+  });
   // The panel with ?scene=bay: the camera rests on the bay, and the second dot under Summer is filled.
-  cases.push({ name: "climate-tropical-panel-bay", values: { climate: "tropical", hour: 12, panel: "on", scene: "bay" } });
+  cases.push({
+    name: "climate-tropical-panel-bay",
+    values: { climate: "tropical", hour: 12, panel: "on", scene: "bay" },
+  });
   // The panel, also after key presses: a season, 1 hour on, pause, and the tour.
   cases.push({ name: "panel-winter", values: { season: "winter", hour: 12, panel: "on" } });
-  cases.push({ name: "panel-keys-autumn", values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" } });
-  cases.push({ name: "panel-keys-pause-tour", values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" } });
+  cases.push({
+    name: "panel-keys-autumn",
+    values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" },
+  });
+  cases.push({
+    name: "panel-keys-pause-tour",
+    values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" },
+  });
   cases.push({ name: "panel-hidden", values: { hour: 12, panel: "on", keys: "h" } });
   // The i button opens who made the clock and the data sources.
   cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", click: "panel-info" } });
   // The display modes (see src/cells/ and ui/look.js): each mode at cell 3, ASCII at cell 1 and 2,
   // and the Mode tab of the panel.
   for (const mode of ["pixel", "mosaic", "ascii", "dots", "braille"]) {
-    cases.push({ name: `display-${mode}-cell-3`, values: { season: "winter", hour: 15, mode: mode, cell: 3 } });
+    cases.push({
+      name: `display-${mode}-cell-3`,
+      values: { season: "winter", hour: 15, mode: mode, cell: 3 },
+    });
   }
-  cases.push({ name: "display-ascii-cell-1", values: { season: "winter", hour: 15, mode: "ascii", cell: 1 } });
-  cases.push({ name: "display-ascii-cell-2", values: { season: "autumn", hour: 12, mode: "ascii", cell: 2 } });
-  cases.push({ name: "display-braille-night", values: { season: "summer", hour: 23, mode: "braille", cell: 2 } });
-  cases.push({ name: "display-mode-tab", values: { season: "winter", hour: 15, mode: "ascii", cell: 3, panel: "on", click: "tab-mode" } });
+  cases.push({
+    name: "display-ascii-cell-1",
+    values: { season: "winter", hour: 15, mode: "ascii", cell: 1 },
+  });
+  cases.push({
+    name: "display-ascii-cell-2",
+    values: { season: "autumn", hour: 12, mode: "ascii", cell: 2 },
+  });
+  cases.push({
+    name: "display-braille-night",
+    values: { season: "summer", hour: 23, mode: "braille", cell: 2 },
+  });
+  cases.push({
+    name: "display-mode-tab",
+    values: { season: "winter", hour: 15, mode: "ascii", cell: 3, panel: "on", click: "tab-mode" },
+  });
   // The edit mode shows Pixel, so its boxes stay sharp.
-  cases.push({ name: "display-edit-shows-pixel", values: { season: "autumn", hour: 12, mode: "ascii", cell: 3, edit: "" } });
+  cases.push({
+    name: "display-edit-shows-pixel",
+    values: { season: "autumn", hour: 12, mode: "ascii", cell: 3, edit: "" },
+  });
   // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,
   // and Reset after both. The Reset shot must have the same pixels as "edit-autumn".
   const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "162,166,122,156" };
   cases.push({ name: "edit-autumn", values: { season: "autumn", hour: 12, edit: "" } });
   cases.push({ name: "edit-autumn-drag", values: benchDrag });
   cases.push({ name: "edit-autumn-duplicate", values: { ...benchDrag, click: "edit-duplicate" } });
-  cases.push({ name: "edit-autumn-reset", values: { ...benchDrag, click: "edit-duplicate,edit-reset" } });
+  cases.push({
+    name: "edit-autumn-reset",
+    values: { ...benchDrag, click: "edit-duplicate,edit-reset" },
+  });
   // A part from another season: a cherry tree of spring in autumn at dusk, in the dusk tint, and a
   // duplicate of it.
-  const addCherry = { season: "autumn", hour: 17, edit: "", drag: "160,20,160,20", add: "spring/small cherry tree 1" };
+  const addCherry = {
+    season: "autumn",
+    hour: 17,
+    edit: "",
+    drag: "160,20,160,20",
+    add: "spring/small cherry tree 1",
+  };
   cases.push({ name: "edit-autumn-add-cherry", values: { ...addCherry, click: "edit-add" } });
-  cases.push({ name: "edit-autumn-add-cherry-twice", values: { ...addCherry, click: "edit-add,edit-duplicate" } });
+  cases.push({
+    name: "edit-autumn-add-cherry-twice",
+    values: { ...addCherry, click: "edit-add,edit-duplicate" },
+  });
   // A copy of a tree and of a pine, picked with a drag that does not move them. Each copy must
   // have its own look.
   const pickYellowTree = { season: "autumn", hour: 12, edit: "", drag: "62,130,62,130" };
   const pickWinterPine = { season: "winter", hour: 12, edit: "", drag: "50,150,50,150" };
-  cases.push({ name: "edit-autumn-tree-copy", values: { ...pickYellowTree, click: "edit-duplicate" } });
-  cases.push({ name: "edit-winter-pine-copy", values: { ...pickWinterPine, click: "edit-duplicate" } });
+  cases.push({
+    name: "edit-autumn-tree-copy",
+    values: { ...pickYellowTree, click: "edit-duplicate" },
+  });
+  cases.push({
+    name: "edit-winter-pine-copy",
+    values: { ...pickWinterPine, click: "edit-duplicate" },
+  });
   // Other screens: an upright phone (with the rotate hint), an upright tablet, and a phone on its side
   // with the demo panel and the edit bar.
   // Headless Chrome keeps a page at least 512 wide, so the upright phone is 512 x 1108:
   // the shape of a 390 x 844 phone.
   cases.push({ name: "phone-upright", size: "512,1108", values: { season: "autumn", hour: 12 } });
-  cases.push({ name: "tablet-upright", size: "820,1180", values: { season: "winter", hour: 12, panel: "on" } });
-  cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, panel: "on", edit: "" } });
+  cases.push({
+    name: "tablet-upright",
+    size: "820,1180",
+    values: { season: "winter", hour: 12, panel: "on" },
+  });
+  cases.push({
+    name: "phone-sideways",
+    size: "844,390",
+    values: { season: "spring", hour: 12, panel: "on", edit: "" },
+  });
   // The older couple stops in the middle of each scene from second 6 to 26: on the bench where there is
   // one (see walkers.js), else on the path.
   cases.push({ name: "bench-sit", values: { season: "autumn", hour: 12, seconds: 15 } });
   cases.push({ name: "bench-stop-beach", values: { season: "summer", hour: 12, seconds: 15 } });
-  cases.push({ name: "bench-stop-snow", values: { climate: "wet", season: "winter", hour: 12, weather: "snow", seconds: 15 } });
+  cases.push({
+    name: "bench-stop-snow",
+    values: { climate: "wet", season: "winter", hour: 12, weather: "snow", seconds: 15 },
+  });
   // On the way up to the bench, past the path light, and on the way down, past the tulips.
   cases.push({ name: "bench-walk-light", values: { season: "autumn", hour: 12, seconds: 4.5 } });
   cases.push({ name: "bench-walk-tulips", values: { season: "spring", hour: 12, seconds: 27 } });
   // The boat on its trip (see boat.js): sailing in summer, and waiting at the pier on the cape in the
   // join between spring and summer. And the lighthouse flash at night, with its streak on the sea.
   cases.push({ name: "boat-sailing", values: { season: "summer", hour: 12, seconds: 60 } });
-  cases.push({ name: "boat-at-pier", values: { tour: "paused", cam: 3.5, hour: 12, seconds: 115 } });
+  cases.push({
+    name: "boat-at-pier",
+    values: { tour: "paused", cam: 3.5, hour: 12, seconds: 115 },
+  });
   cases.push({ name: "lighthouse-flash", values: { season: "summer", hour: 23, seconds: 4 } });
   // The weather: rain in autumn, snow in spring, an overcast summer day, and a storm at night.
   cases.push({ name: "weather-rain", values: { season: "autumn", hour: 12, weather: "rain" } });
   cases.push({ name: "weather-snow", values: { season: "spring", hour: 12, weather: "snow" } });
-  cases.push({ name: "weather-overcast", values: { season: "summer", hour: 12, weather: "overcast" } });
+  cases.push({
+    name: "weather-overcast",
+    values: { season: "summer", hour: 12, weather: "overcast" },
+  });
   // A partly cloudy day dims the sun and its reflection, and fog at night makes the moon a pale disc.
   cases.push({ name: "weather-cloudy", values: { season: "summer", hour: 12, weather: "cloudy" } });
   cases.push({ name: "weather-fog-night", values: { season: "autumn", hour: 23, weather: "fog" } });
-  cases.push({ name: "weather-storm-night", values: { season: "winter", hour: 23, weather: "storm" } });
+  cases.push({
+    name: "weather-storm-night",
+    values: { season: "winter", hour: 23, weather: "storm" },
+  });
   // Fog, and a lightning strike (it strikes when the animation clock is a multiple of 7 seconds).
   cases.push({ name: "weather-fog", values: { season: "autumn", hour: 12, weather: "fog" } });
   // The weather line under the clock with a temperature, as with the network.
-  cases.push({ name: "weather-line", values: { season: "winter", hour: 12, weather: "snow", temperature: -3 } });
-  cases.push({ name: "weather-lightning", values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 } });
+  cases.push({
+    name: "weather-line",
+    values: { season: "winter", hour: 12, weather: "snow", temperature: -3 },
+  });
+  cases.push({
+    name: "weather-lightning",
+    values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 },
+  });
   // Rain rings in the joins: on open water on both sides, and fading out toward the winter ice.
-  cases.push({ name: "join-summer-autumn-rain", values: { tour: "paused", cam: 0.5, hour: 12, weather: "rain" } });
-  cases.push({ name: "join-autumn-winter-rain", values: { tour: "paused", cam: 1.5, hour: 12, weather: "rain" } });
+  cases.push({
+    name: "join-summer-autumn-rain",
+    values: { tour: "paused", cam: 0.5, hour: 12, weather: "rain" },
+  });
+  cases.push({
+    name: "join-autumn-winter-rain",
+    values: { tour: "paused", cam: 1.5, hour: 12, weather: "rain" },
+  });
   // The skyline of a big city: by day in autumn, at night in winter, and through the join next to summer.
   cases.push({ name: "skyline-autumn-day", values: { season: "autumn", hour: 12, skyline: "" } });
   cases.push({ name: "skyline-winter-night", values: { season: "winter", hour: 23, skyline: "" } });
-  cases.push({ name: "skyline-join-spring-summer", values: { tour: "paused", cam: 3.5, hour: 12, skyline: "" } });
+  cases.push({
+    name: "skyline-join-spring-summer",
+    values: { tour: "paused", cam: 3.5, hour: 12, skyline: "" },
+  });
   // The landmarks of famous cities.
-  for (const city of ["FR/Paris", "AU/Sydney", "NO/Oslo", "TR/Istanbul", "GB/London", "US/New York", "JP/Tokyo", "IT/Rome", "TR/Ankara"]) {
+  for (const city of [
+    "FR/Paris",
+    "AU/Sydney",
+    "NO/Oslo",
+    "TR/Istanbul",
+    "GB/London",
+    "US/New York",
+    "JP/Tokyo",
+    "IT/Rome",
+    "TR/Ankara",
+  ]) {
     const cityName = city.split("/")[1];
-    cases.push({ name: `landmark-${cityName.toLowerCase().replace(" ", "-")}`, values: { season: "autumn", hour: 12, skyline: city } });
+    cases.push({
+      name: `landmark-${cityName.toLowerCase().replace(" ", "-")}`,
+      values: { season: "autumn", hour: 12, skyline: city },
+    });
   }
   // Cappadocia: a small town gets the rock chimneys, and the balloons fly at sunrise (8:00 in the test
   // autumn, with the sun of Oslo), not at noon and not in the rain.
   const goreme = { place: "TR/Göreme", province: "Nevşehir Province", population: 2000 };
   cases.push({ name: "cappadocia-sunrise", values: { season: "autumn", hour: 8.5, ...goreme } });
   cases.push({ name: "cappadocia-noon", values: { season: "autumn", hour: 12, ...goreme } });
-  cases.push({ name: "cappadocia-sunrise-rain", values: { season: "autumn", hour: 8.5, weather: "rain", ...goreme } });
+  cases.push({
+    name: "cappadocia-sunrise-rain",
+    values: { season: "autumn", hour: 8.5, weather: "rain", ...goreme },
+  });
   // The building style of a place (see places/building-styles.js), by day and at night.
   for (const city of ["NO/Bergen", "TR/Izmir", "FR/Lyon", "US/Chicago", "JP/Osaka", "PL/Warsaw"]) {
     const cityName = city.split("/")[1].toLowerCase();
-    cases.push({ name: `style-${cityName}-day`, values: { season: "autumn", hour: 12, skyline: city } });
-    cases.push({ name: `style-${cityName}-night`, values: { season: "winter", hour: 23, skyline: city } });
+    cases.push({
+      name: `style-${cityName}-day`,
+      values: { season: "autumn", hour: 12, skyline: city },
+    });
+    cases.push({
+      name: `style-${cityName}-night`,
+      values: { season: "winter", hour: 23, skyline: city },
+    });
   }
   // The mountains by the land of the place (see land.js): low hills on flat land, like Berlin, a bit
   // more like Ås, and the full mountains on steep land, like Bergen. Flat and hills are away from the
@@ -186,49 +369,112 @@ function getCases() {
   for (const land of ["flat", "hills", "steep"]) {
     cases.push({ name: `land-${land}-summer`, values: { land: land, season: "summer", hour: 12 } });
     cases.push({ name: `land-${land}-winter`, values: { land: land, season: "winter", hour: 12 } });
-    cases.push({ name: `land-${land}-join-summer-autumn`, values: { land: land, tour: "paused", cam: 0.5, hour: 12 } });
+    cases.push({
+      name: `land-${land}-join-summer-autumn`,
+      values: { land: land, tour: "paused", cam: 0.5, hour: 12 },
+    });
   }
   // Away from the sea (hills, like Ås), summer is the lake with the jetty in place of the beach (see
   // summer-lake.js): at night, in the rain, and in the join from spring.
-  cases.push({ name: "land-hills-summer-night", values: { land: "hills", season: "summer", hour: 23 } });
-  cases.push({ name: "land-hills-summer-rain", values: { land: "hills", season: "summer", hour: 12, weather: "rain" } });
-  cases.push({ name: "land-hills-join-spring-summer", values: { land: "hills", tour: "paused", cam: 3.5, hour: 12 } });
+  cases.push({
+    name: "land-hills-summer-night",
+    values: { land: "hills", season: "summer", hour: 23 },
+  });
+  cases.push({
+    name: "land-hills-summer-rain",
+    values: { land: "hills", season: "summer", hour: 12, weather: "rain" },
+  });
+  cases.push({
+    name: "land-hills-join-spring-summer",
+    values: { land: "hills", tour: "paused", cam: 3.5, hour: 12 },
+  });
   // The water of the place picks the version of each lake scene (see water.js): by the sea
   // (steep, like Bergen), by a river (river, like Cologne) or with no water near (flat, like Berlin).
   // Each season, the mild winter park, and the joins. In the tropics the bay comes after the fields.
   for (const land of ["steep", "river", "flat"]) {
     for (const season of ["spring", "autumn"]) {
-      cases.push({ name: `water-${land}-${season}`, values: { land: land, season: season, hour: 12 } });
+      cases.push({
+        name: `water-${land}-${season}`,
+        values: { land: land, season: season, hour: 12 },
+      });
     }
-    cases.push({ name: `water-${land}-park`, values: { land: land, climate: "wet", season: "winter", hour: 12 } });
+    cases.push({
+      name: `water-${land}-park`,
+      values: { land: land, climate: "wet", season: "winter", hour: 12 },
+    });
     for (const [join, position] of Object.entries(JOIN_POSITIONS)) {
-      cases.push({ name: `water-${land}-join-${join}`, values: { land: land, tour: "paused", cam: position, hour: 12 } });
+      cases.push({
+        name: `water-${land}-join-${join}`,
+        values: { land: land, tour: "paused", cam: position, hour: 12 },
+      });
     }
   }
-  cases.push({ name: "water-river-summer-night", values: { land: "river", season: "summer", hour: 23 } });
-  cases.push({ name: "water-river-autumn-rain", values: { land: "river", season: "autumn", hour: 12, weather: "rain" } });
-  cases.push({ name: "water-steep-winter-night", values: { land: "steep", season: "winter", hour: 23 } });
-  cases.push({ name: "water-flat-tropical-join-fields-bay", values: { land: "flat", climate: "tropical", tour: "paused", cam: 0.5, hour: 12 } });
-  cases.push({ name: "water-river-tropical-join-rainforest-river", values: { land: "river", climate: "tropical", tour: "paused", cam: 3.5, hour: 12 } });
+  cases.push({
+    name: "water-river-summer-night",
+    values: { land: "river", season: "summer", hour: 23 },
+  });
+  cases.push({
+    name: "water-river-autumn-rain",
+    values: { land: "river", season: "autumn", hour: 12, weather: "rain" },
+  });
+  cases.push({
+    name: "water-steep-winter-night",
+    values: { land: "steep", season: "winter", hour: 23 },
+  });
+  cases.push({
+    name: "water-flat-tropical-join-fields-bay",
+    values: { land: "flat", climate: "tropical", tour: "paused", cam: 0.5, hour: 12 },
+  });
+  cases.push({
+    name: "water-river-tropical-join-rainforest-river",
+    values: { land: "river", climate: "tropical", tour: "paused", cam: 3.5, hour: 12 },
+  });
   // The farm styles by place (see places/farms.js), on flat land with no water near: the Nordic red
   // barn (Oslo, the start place), and a small place in Italy, the United States, Japan, Poland and Germany.
   for (const place of ["IT/Montalcino", "US/Ames", "JP/Biei", "PL/Kazimierz", "DE/Celle"]) {
     const placeName = place.split("/")[1].toLowerCase();
-    cases.push({ name: `farms-${placeName}`, values: { land: "flat", season: "summer", hour: 12, place: place, population: 5000 } });
+    cases.push({
+      name: `farms-${placeName}`,
+      values: { land: "flat", season: "summer", hour: 12, place: place, population: 5000 },
+    });
   }
-  cases.push({ name: "farms-nordic-winter-night", values: { land: "flat", season: "winter", hour: 17 } });
+  cases.push({
+    name: "farms-nordic-winter-night",
+    values: { land: "flat", season: "winter", hour: 17 },
+  });
   // A join with fields at night: the farms and the trees of the other side get the night tint too.
-  cases.push({ name: "farms-join-night", values: { land: "flat", tour: "paused", cam: 1.5, hour: 23 } });
+  cases.push({
+    name: "farms-join-night",
+    values: { land: "flat", tour: "paused", cam: 1.5, hour: 23 },
+  });
   // The spring trees by place (see spring.js): bird cherry in Oslo (the spring-* cases), cherry in
   // Japan, and green trees in London and in a small place with no style of its own.
-  cases.push({ name: "spring-trees-tokyo", values: { season: "spring", hour: 12, skyline: "JP/Tokyo" } });
-  cases.push({ name: "spring-trees-london", values: { season: "spring", hour: 12, skyline: "GB/London" } });
-  cases.push({ name: "spring-trees-small-place", values: { season: "spring", hour: 12, place: "BR/Paraty", population: 30000 } });
+  cases.push({
+    name: "spring-trees-tokyo",
+    values: { season: "spring", hour: 12, skyline: "JP/Tokyo" },
+  });
+  cases.push({
+    name: "spring-trees-london",
+    values: { season: "spring", hour: 12, skyline: "GB/London" },
+  });
+  cases.push({
+    name: "spring-trees-small-place",
+    values: { season: "spring", hour: 12, place: "BR/Paraty", population: 30000 },
+  });
   // The Sydney ferry in front of the Opera House, by day in spring and at night in autumn (lit windows).
-  cases.push({ name: "sydney-ferry-day", values: { season: "spring", hour: 12, skyline: "AU/Sydney", seconds: 30 } });
-  cases.push({ name: "sydney-ferry-night", values: { season: "autumn", hour: 23, skyline: "AU/Sydney", seconds: 30 } });
+  cases.push({
+    name: "sydney-ferry-day",
+    values: { season: "spring", hour: 12, skyline: "AU/Sydney", seconds: 30 },
+  });
+  cases.push({
+    name: "sydney-ferry-night",
+    values: { season: "autumn", hour: 23, skyline: "AU/Sydney", seconds: 30 },
+  });
   // In a strong wind, the leafy trees sway: autumn in a storm, at a moment when they lean.
-  cases.push({ name: "trees-in-storm", values: { season: "autumn", hour: 12, weather: "storm", seconds: 6 } });
+  cases.push({
+    name: "trees-in-storm",
+    values: { season: "autumn", hour: 12, weather: "storm", seconds: 6 },
+  });
   // A shooting star on a clear night, in its flight.
   cases.push({ name: "shooting-star", values: { season: "autumn", hour: 23, seconds: 23.2 } });
   // The ducks on the autumn lake, when they swim in the middle of it.
@@ -244,11 +490,17 @@ function getCases() {
   // The favicon sheet: the icon of each season, by day, by night and split, big and at its real sizes.
   cases.push({ name: "favicon-sheet", values: { favicon: "" } });
   // A few fireflies over the spring meadow on a May night (the end of spring in Oslo).
-  cases.push({ name: "fireflies-late-spring", values: { season: "spring", hour: 23, date: "2026-05-20", seconds: 3 } });
+  cases.push({
+    name: "fireflies-late-spring",
+    values: { season: "spring", hour: 23, date: "2026-05-20", seconds: 3 },
+  });
   // In the evening only one group of people walks.
   cases.push({ name: "people-evening", values: { season: "spring", hour: 21, seconds: 20 } });
   // In a storm the boat stays at the lighthouse dock, also at a moment it would be sailing.
-  cases.push({ name: "boat-in-storm", values: { season: "summer", hour: 12, weather: "storm", seconds: 60 } });
+  cases.push({
+    name: "boat-in-storm",
+    values: { season: "summer", hour: 12, weather: "storm", seconds: 60 },
+  });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
   // A clear test weather shows the widget, with the moon icon in the same phase.
   const moonDates = {
@@ -260,7 +512,10 @@ function getCases() {
     "waning-crescent": "2026-12-05",
   };
   for (const [phase, date] of Object.entries(moonDates)) {
-    cases.push({ name: `moon-${phase}`, values: { season: "autumn", hour: 23, date: date, weather: "clear" } });
+    cases.push({
+      name: `moon-${phase}`,
+      values: { season: "autumn", hour: 23, date: date, weather: "clear" },
+    });
   }
   return cases;
 }
@@ -329,9 +584,11 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   await page.goto(pageUrl);
   // after-load.js sets screenshotReady when its work is done, for example after a drag.
   // Then the fonts must be loaded, and 2 more screen frames drawn, so the picture is complete.
-  await page.waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 }).catch(() => {
-    errors.push("The page did not get ready in 5 seconds.");
-  });
+  await page
+    .waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 })
+    .catch(() => {
+      errors.push("The page did not get ready in 5 seconds.");
+    });
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -354,7 +611,9 @@ function getChosenCases(filterText) {
 async function main() {
   const runName = process.argv[2];
   if (runName === undefined) {
-    console.log("Give the run a name, for example: node tools/screenshots/take-screenshots.js before");
+    console.log(
+      "Give the run a name, for example: node tools/screenshots/take-screenshots.js before",
+    );
     process.exit(1);
   }
   // The run folder is deleted first, so a name like "../src" must not reach a folder outside out/.

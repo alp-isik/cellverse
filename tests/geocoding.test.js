@@ -35,11 +35,15 @@ describe("getCityLabel", () => {
 
 describe("getCityChoiceLabel", () => {
   it("shows the region, so cities with the same name differ", () => {
-    expect(getCityChoiceLabel({ name: "Paris", admin1: "Texas", country: "United States" })).toBe("Paris, Texas, United States");
+    expect(getCityChoiceLabel({ name: "Paris", admin1: "Texas", country: "United States" })).toBe(
+      "Paris, Texas, United States",
+    );
   });
 
   it("leaves out a region with the same name as the city", () => {
-    expect(getCityChoiceLabel({ name: "Oslo", admin1: "Oslo", country: "Norway" })).toBe("Oslo, Norway");
+    expect(getCityChoiceLabel({ name: "Oslo", admin1: "Oslo", country: "Norway" })).toBe(
+      "Oslo, Norway",
+    );
   });
 });
 
@@ -95,18 +99,54 @@ describe("findCities", () => {
 
   it("puts the name in the typed letters before a bigger place with other marks", async () => {
     // The order and the sizes of the real answer for "Ås".
-    const alorStar = { name: "Alor Star", country_code: "MY", population: 417800, latitude: 6.12, longitude: 100.37 };
-    const as = { name: "Ås", country_code: "NO", population: 7961, latitude: 59.66, longitude: 10.79 };
-    const asInBelgium = { name: "As", country_code: "BE", population: 7250, latitude: 51.01, longitude: 5.58 };
-    const asInCzechia = { name: "Aš", country_code: "CZ", population: 12683, latitude: 50.22, longitude: 12.19 };
+    const alorStar = {
+      name: "Alor Star",
+      country_code: "MY",
+      population: 417800,
+      latitude: 6.12,
+      longitude: 100.37,
+    };
+    const as = {
+      name: "Ås",
+      country_code: "NO",
+      population: 7961,
+      latitude: 59.66,
+      longitude: 10.79,
+    };
+    const asInBelgium = {
+      name: "As",
+      country_code: "BE",
+      population: 7250,
+      latitude: 51.01,
+      longitude: 5.58,
+    };
+    const asInCzechia = {
+      name: "Aš",
+      country_code: "CZ",
+      population: 12683,
+      latitude: 50.22,
+      longitude: 12.19,
+    };
     vi.stubGlobal("fetch", fetchAnswering({ results: [alorStar, as, asInBelgium, asInCzechia] }));
     expect(await findCities("Ås", 4)).toEqual([as, asInCzechia, asInBelgium, alorStar]);
     expect(await findCities("ås", 1)).toEqual([as]);
   });
 
   it("finds the typed name also when its mark is typed as a letter of its own, like on a Mac", async () => {
-    const as = { name: "Ås", country_code: "NO", population: 7961, latitude: 59.66, longitude: 10.79 };
-    const asInCzechia = { name: "Aš", country_code: "CZ", population: 12683, latitude: 50.22, longitude: 12.19 };
+    const as = {
+      name: "Ås",
+      country_code: "NO",
+      population: 7961,
+      latitude: 59.66,
+      longitude: 10.79,
+    };
+    const asInCzechia = {
+      name: "Aš",
+      country_code: "CZ",
+      population: 12683,
+      latitude: 50.22,
+      longitude: 12.19,
+    };
     vi.stubGlobal("fetch", fetchAnswering({ results: [asInCzechia, as] }));
     // "A", then the ring above as its own mark, then "s".
     expect(await findCities("Ås", 2)).toEqual([as, asInCzechia]);
@@ -150,17 +190,35 @@ describe("getCoordinatesLabel", () => {
 
 describe("findPlaceName", () => {
   it("gives the city and its country", async () => {
-    vi.stubGlobal("fetch", fetchAnswering({ city: "Oslo", locality: "Sentrum", countryName: "Norway", countryCode: "NO" }));
-    expect(await findPlaceName(59.91, 10.75)).toEqual({ name: "Oslo", countryName: "Norway", countryCode: "NO" });
+    vi.stubGlobal(
+      "fetch",
+      fetchAnswering({
+        city: "Oslo",
+        locality: "Sentrum",
+        countryName: "Norway",
+        countryCode: "NO",
+      }),
+    );
+    expect(await findPlaceName(59.91, 10.75)).toEqual({
+      name: "Oslo",
+      countryName: "Norway",
+      countryCode: "NO",
+    });
   });
 
   it("gives the locality out of town", async () => {
-    vi.stubGlobal("fetch", fetchAnswering({ city: "", locality: "Finse", countryName: "Norway", countryCode: "NO" }));
+    vi.stubGlobal(
+      "fetch",
+      fetchAnswering({ city: "", locality: "Finse", countryName: "Norway", countryCode: "NO" }),
+    );
     expect((await findPlaceName(60.6, 7.5)).name).toBe("Finse");
   });
 
   it("gives null for a place with no name", async () => {
-    vi.stubGlobal("fetch", fetchAnswering({ city: "", locality: "", countryName: "", countryCode: "" }));
+    vi.stubGlobal(
+      "fetch",
+      fetchAnswering({ city: "", locality: "", countryName: "", countryCode: "" }),
+    );
     expect(await findPlaceName(0, -30)).toBe(null);
   });
 
@@ -192,8 +250,15 @@ describe("findPlaceName", () => {
 
   it("asks again when the saved name of the place is broken", async () => {
     localStorage.setItem("pixel-window place names", JSON.stringify({ "59.91,10.75": "Oslo" }));
-    vi.stubGlobal("fetch", fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" }));
-    expect(await findPlaceName(59.91, 10.75)).toEqual({ name: "Oslo", countryName: "Norway", countryCode: "NO" });
+    vi.stubGlobal(
+      "fetch",
+      fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" }),
+    );
+    expect(await findPlaceName(59.91, 10.75)).toEqual({
+      name: "Oslo",
+      countryName: "Norway",
+      countryCode: "NO",
+    });
   });
 
   it("asks again for another place", async () => {
@@ -205,7 +270,10 @@ describe("findPlaceName", () => {
   });
 
   it("still works when the browser blocks saving", async () => {
-    vi.stubGlobal("fetch", fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" }));
+    vi.stubGlobal(
+      "fetch",
+      fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" }),
+    );
     const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new Error("blocked");
     });

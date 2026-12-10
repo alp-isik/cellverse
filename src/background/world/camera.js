@@ -203,7 +203,8 @@ export function updateCamera(season, time) {
       camera.position = getRingIndex(camera.slideTo);
       camera.slideSeconds = 0;
     } else {
-      camera.position = camera.slideFrom + (camera.slideTo - camera.slideFrom) * easeInOut(progress);
+      camera.position =
+        camera.slideFrom + (camera.slideTo - camera.slideFrom) * easeInOut(progress);
     }
   }
   return camera.position;

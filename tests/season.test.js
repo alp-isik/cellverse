@@ -30,7 +30,12 @@ describe("getPlaceSceneRing", () => {
     setTestValue("climate", "tropical");
     const ring = getPlaceSceneRing("summer");
     expect(ring).toEqual(["summer", "bay", "harbour", "rainforest"]);
-    expect(ring.map((sceneName) => SCENES[sceneName].season)).toEqual(["summer", "summer", "summer", "summer"]);
+    expect(ring.map((sceneName) => SCENES[sceneName].season)).toEqual([
+      "summer",
+      "summer",
+      "summer",
+      "summer",
+    ]);
   });
 });
 

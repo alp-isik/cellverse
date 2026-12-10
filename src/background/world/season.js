@@ -4,7 +4,12 @@
 
 import { toShownTime } from "../../core/time.js";
 import { place } from "../../place/place.js";
-import { getBeachTreesAt, getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "../../place/climate.js";
+import {
+  getBeachTreesAt,
+  getPlaceSeasons,
+  hasMildWinterAt,
+  hasRainforestAt,
+} from "../../place/climate.js";
 import { isBigCity } from "../places/skyline.js";
 import { getLandAt, getWaterKind } from "../../place/land.js";
 import { SEASON_ORDER } from "./layout.js";
@@ -83,7 +88,9 @@ export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
   let seasons = SEASON_ORDER;
   if (placeSeasons !== null) {
-    seasons = SEASON_ORDER.filter((season) => placeSeasons.includes(season) || season === shownSeason);
+    seasons = SEASON_ORDER.filter(
+      (season) => placeSeasons.includes(season) || season === shownSeason,
+    );
   }
   let ring = seasons;
   if (seasons.length === 1) {
@@ -114,7 +121,10 @@ function isMildWinterPlace() {
   if (hasMildWinterAt(place.latitude, place.longitude)) {
     return true;
   }
-  if (getPlaceSeasons(place.latitude, place.longitude) === null && Math.abs(place.latitude) < WARM_ALL_YEAR_LATITUDE) {
+  if (
+    getPlaceSeasons(place.latitude, place.longitude) === null &&
+    Math.abs(place.latitude) < WARM_ALL_YEAR_LATITUDE
+  ) {
     return true;
   }
   return false;
@@ -160,4 +170,3 @@ function getCalendarSeason(month) {
   }
   return season;
 }
-

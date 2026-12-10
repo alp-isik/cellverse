@@ -166,7 +166,11 @@ function isUsableWeatherAnswer(answer) {
     return false;
   }
   const { temperature_2m, weather_code, wind_speed_10m } = answer.current;
-  if (!Number.isFinite(temperature_2m) || !Number.isFinite(weather_code) || !Number.isFinite(wind_speed_10m)) {
+  if (
+    !Number.isFinite(temperature_2m) ||
+    !Number.isFinite(weather_code) ||
+    !Number.isFinite(wind_speed_10m)
+  ) {
     return false;
   }
   return true;
@@ -179,7 +183,11 @@ const HIGHEST_TEST_TEMPERATURE = 60;
 
 // True for a number in the range above.
 function isPossibleTemperature(temperature) {
-  if (Number.isNaN(temperature) || temperature < LOWEST_TEST_TEMPERATURE || temperature > HIGHEST_TEST_TEMPERATURE) {
+  if (
+    Number.isNaN(temperature) ||
+    temperature < LOWEST_TEST_TEMPERATURE ||
+    temperature > HIGHEST_TEST_TEMPERATURE
+  ) {
     return false;
   }
   return true;
