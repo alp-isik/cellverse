@@ -89,4 +89,41 @@ describe("askForRealLocation", () => {
     askForRealLocation();
     expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({ latitude: 60.391, longitude: 5.325 });
   });
+
+  describe("with a saved place", () => {
+    const getCurrentPosition = vi.fn((onLocation) => onLocation({ coords: { latitude: 63.43, longitude: 10.39 } }));
+
+    function setUpBrowser(permissionState) {
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+      localStorage.setItem("digitalClockPlace", JSON.stringify({ latitude: 60.391, longitude: 5.325 }));
+      Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition } });
+      Object.defineProperty(navigator, "permissions", {
+        configurable: true,
+        value: { query: async () => ({ state: permissionState }) },
+      });
+    }
+
+    afterEach(() => {
+      delete navigator.permissions;
+      getCurrentPosition.mockClear();
+      place.longitude = OSLO.longitude;
+    });
+
+    it("moves to the new place of a laptop that moved, when the permission is given", async () => {
+      setUpBrowser("granted");
+      askForRealLocation();
+      expect(place.latitude).toBe(60.391);
+      await vi.waitFor(() => expect(place.latitude).toBe(63.43));
+      expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({ latitude: 63.43, longitude: 10.39 });
+    });
+
+    it("does not ask the browser when the permission is not given for good", async () => {
+      setUpBrowser("prompt");
+      askForRealLocation();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(getCurrentPosition).not.toHaveBeenCalled();
+      expect(place.latitude).toBe(60.391);
+    });
+  });
 });

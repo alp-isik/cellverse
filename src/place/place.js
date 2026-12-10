@@ -32,8 +32,8 @@ export const place = {
   isSearchedCity: false,
 };
 
-// The answer to the location question is saved in the browser (localStorage), so the page asks only once.
-// Chrome does not remember the answer for a page opened from a file, so without this it asks on every visit.
+// The answer to the location question is saved in the browser (localStorage), so the page shows the
+// place at once on the next visit, and does not ask again after a no.
 const SAVED_PLACE_KEY = "digitalClockPlace";
 
 // True for a saved answer: { latitude, longitude } or "declined".
@@ -127,8 +127,31 @@ export function askForRealLocation() {
   }
   if (savedPlace !== null) {
     showRealPlace(savedPlace.latitude, savedPlace.longitude);
+    askAgainIfAllowed();
     return;
   }
+  askBrowserForLocation();
+}
+
+// The saved place shows at once. A laptop that moved gets its new place too: when the permission is
+// given already, the browser answers again with no question to the visitor.
+async function askAgainIfAllowed() {
+  if (!navigator.permissions) {
+    return;
+  }
+  let permission;
+  try {
+    permission = await navigator.permissions.query({ name: "geolocation" });
+  } catch {
+    // Older Safari does not know the name "geolocation": keep the saved place.
+    return;
+  }
+  if (permission.state === "granted") {
+    askBrowserForLocation();
+  }
+}
+
+function askBrowserForLocation() {
   if (!navigator.geolocation) {
     return;
   }
@@ -139,6 +162,9 @@ export function askForRealLocation() {
       // the README), so the browser does not keep where the visitor lives.
       const latitude = Number(position.coords.latitude.toFixed(3));
       const longitude = Number(position.coords.longitude.toFixed(3));
+      if (latitude === place.latitude && longitude === place.longitude) {
+        return;
+      }
       savePlace({ latitude: latitude, longitude: longitude });
       // A city from the search stays. The house button goes to the real place.
       if (place.isSearchedCity) {

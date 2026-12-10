@@ -233,6 +233,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
   - The mild winter drew its puddles twice in the rain.
 - Changed: the park thins out by the hour (`getGroupsOut`): from 20 one group goes home each hour, the kid first and the dog walkers last, and in the morning they come back the same way. Before, 4 groups dropped to 1 at 20:00 sharp.
 - Changed: the deploy job alone may deploy (`pages: write`, `id-token: write`). The build job runs the npm packages, so it gets only read rights.
+- Added: a Keys button in the panel turns the single-letter keys off and on, so they do not clash with a screen reader or speech input (WCAG 2.1.4).
 - Changed: the location is saved rounded to about 100 m. No part of the page needs more.
 - Changed: the cloud shadows lie on the ground. Each scene and join draws them after its ground and before its trees and houses, so a tree in front covers a shadow (Alp: "the cloud shadow should be behind the tree if it's not directly above it"). 143 day screenshots changed, the night ones are the same, and the speed is the same.
 
@@ -262,4 +263,9 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: the cell sizes are 1, 2 and 3. Blocks and Dense are gone, and Classic is now ASCII. A saved look moves over: Classic to ASCII, a bigger cell to 3, a removed mode to Pixel.
 - Changed: one light rule for all modes: every cell gives off the same light as its part of the scene. The paper behind a character gets the light the character does not give, and a mosaic tile is brighter where the grout takes room. At cell 1 the modes were 35 to 55 % darker than Pixel. The Color row (Color, Tinted, Green, Mono) is gone: the rule replaces it.
 - Fixed: on a phone, Mosaic and the character modes showed a grid of thick dark lines. The cells canvas is shown 1.32 times bigger there, so sharp scaling made some 1-pixel lines 2 pixels wide. At a factor that is not whole, they now scale smooth. Pixel mode, the laptop and the 4K screen (factor 1 and 2) stay sharp.
+- Changed: the shadow under the clock digits is 70 % black, like the outline of the small text. At 30 % the digits got lost on a bright winter sky.
+- Changed: with the location permission given, the page reads the location again on each visit, with no question. Before, the first answer was saved for good, so a laptop that moved kept the old city.
+- Changed: the plan is cleaned up after a sceptic review: done and repeated items are gone, the Globe view is in Now.
 - Learned: math for each color of each cell is slow at cell 1 (Mosaic went from 5.2 to 10.4 ms). Tables made once fix it: every mode at cell 1 is now faster than before, ASCII 6.1 to 4.8 ms and Mosaic 5.2 to 4.8 ms on the laptop screen.
+
+![The clock at 30 % (left) and 70 % (right) shadow, winter and summer](images/53-clock-shadow.png)
