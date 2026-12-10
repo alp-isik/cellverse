@@ -10,7 +10,7 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 **Speed** (2026-12-09, after Alp's teacher demo felt laggy): 5 caches made a frame 2 to 3 times faster, with the same pixels. The desktop showed no dropped frames even before. The scene now redraws 30 times a second, not 12 (Alp, 2026-12-09). Open: all caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
 
-Last work on the code: 2026-12-10 (devlog entry 45).
+Last work on the code: 2026-12-10 (devlog entry 46).
 
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
 - [x] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Done 2026-12-09 (afk): one `.pixel-box` class in `styles.css` on the rotate hint, the city search, the edit bar and the panel. Its buttons, text box and list share the panel rules.
@@ -72,7 +72,7 @@ The done items of the feedback of 2026-11-24 and 2026-11-25 are in the devlog (e
   - [ ] Check the box question live: the public Overpass servers were full on 2026-11-25 (502, and 35 s per answer before that). The circle question (`around`) answered right; the box question that replaced it, because it is cheaper for the server, has no live check yet.
 - [x] **Women and girls among the walkers** (Alp, 2026-11-25: "it's all boys"). Done 2026-11-25 (`hairStyle` and `skirt` in `PEOPLE`, `people.js`): long hair, a ponytail and a skirt, and an older woman with a bun.
 - [ ] **People that are less copy-paste.** Each person walks in their own way. 2026-11-25, a first step (`WALKS` in `people.js`): each person has their own step length, arm swing, 2 kids hop, the older man keeps his hands in his pockets, and the father carries a shopping bag. Still open: a stop at the lake or on the bench.
-- [ ] **Better butterflies** (Alp, 2026-11-25: "something to make the butterflies better too"). Bring them to the quality of the landmarks (`life/animals.js`): real species colors, wings that flap and fold, a flight that flutters and stops on flowers.
+- [x] **Better butterflies** (Alp, 2026-11-25: "something to make the butterflies better too"). Bring them to the quality of the landmarks (`life/animals.js`): real species colors, wings that flap and fold, a flight that flutters and stops on flowers.
 - [ ] **A view for each size of place** (Alp, 2026-12-04: "Tromsø being a 80k city but it needs a small city view", "the farm view should be like under 10k people"). Now there are 2 sizes: the farms and little houses under 100 000, and the skyline over it (`isBigCity`). Add a small city view between them: a low town, and no skyscrapers in the background. Proposal: farms under about 10 000, the small city from 10 000 to 100 000, the skyline over 100 000. Pick the numbers with Alp. Open: a big city with no tall buildings (Bergen, about 290 000) may need the small city view too. Also: a touristy place gets a landmark even when it is small, like Göreme (add them to [docs/places.md](docs/places.md)). See "Every known place has a few houses at least" (phase 8).
 - [x] **Bug: a search for Ås shows a lake, then the farms** (Alp, 2026-11-25). Fixed 2026-12-10 (afk): the grid cell of Ås holds part of a lake, so it showed a lake until OpenStreetMap answered (2.75 km, fields). Now no lake or river counts until that answer (`addOsmWater` in `land.js`). A lake town like Hamar shows fields until the first answer, which is saved.
 - [ ] **A big city has a city in front too, not farms** (Alp, 2026-11-30: "Beijing has a farm in the front and the background is a big city"). A city over 100 000 people (`isBigCity`) with no water near shows the skyline behind fields with farms (`drawFarFields` and `drawFarms` in `drawing/water-kinds.js`). Draw a city part there instead: streets, rows of houses and low blocks in the style of the place (`pickPlaceStyle`), city trees and a park, bigger toward the front, with windows that glow at night and snow on the roofs in winter. No hedges, straw bales, barns or silos. In every season and in the joins. A small place keeps its fields and farms (and gets the village feel of "Every known place has a few houses at least", phase 8).
@@ -105,6 +105,7 @@ One scale for the whole scene (`drawing/sizes.js`): we look from a hill, with ou
 | Beach towel (2) | 0.9 x 1.8 m, pointing to the sea | 168 | 6.5 x 9.5 (a bit long, so it reads as a towel) |
 | Beach umbrella | 2.1 m tall, 1.8 m wide | 163 | 15 x 12.5 |
 | Duck | 0.6 m long | 133 (water) | 3 (a bit big, so it shows) |
+| Butterfly | about 5 cm across the wings | 157 to 163 (in flight) | 3.5 wide (big, so it shows) |
 | Jetty (summer lake) | 1.6 m wide | 129 to 141 (water) | 5 wide at the far end, 7 at the shore |
 | Water lily pad | about 0.4 m | 133 to 136 (water) | 2 to 3 (a bit big, so they show) |
 | Sydney ferry | about 35 m long | 104 (water, near the far shore) | 8 |

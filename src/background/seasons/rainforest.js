@@ -72,12 +72,12 @@ export const RAINFOREST_COLORS = {
   jungleTree: ["#14401e", "#24602a", "#3f8434", "#6aaa44"],
   heliconia: "#e0402e",
   heliconiaTip: "#f2c23a",
-  // The butterflies: a blue one, a yellow one and an orange one (see animals.js).
-  butterflies: ["#3a7ae0", "#ffd84d", "#f29a3a"],
 };
 
 // All scenes have their shore at about y 140, so the shore stays level from scene to scene.
 const FLOOR_TOP_Y = 140;
+// Tropical butterflies (see animals.js).
+const RAINFOREST_BUTTERFLIES = ["morpho", "sulphur", "julia"];
 
 // The banana plants: where the stem stands, its height in meters, and its leaves. Each leaf leaves the
 // top of the stem at an angle (0 is to the right, minus is up), with a length as a share of the plant's
@@ -368,7 +368,7 @@ export function drawRainforest(colors, time, sky) {
   drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, FLOOR_TOP_Y + 6);
   drawCached("rainforest", colors, () => drawRainforestLand(colors));
   drawModelsEachFrame(RAINFOREST_MODELS, colors, time, sky, "front");
-  drawButterflies(colors.butterflies, time, sky);
+  drawButterflies(RAINFOREST_BUTTERFLIES, time, sky);
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
   drawPickedModel(RAINFOREST_MODELS, colors, time, sky);
 }

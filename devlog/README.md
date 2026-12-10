@@ -49,6 +49,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts) |
 | 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
 | 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
+| 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
 
 ## 1. First clock
 
@@ -776,6 +777,16 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the puddles on the path looked like grey patches (Alp: "needs work to be more realistic"). Seen from the hill, a puddle is wide and flat and mirrors the sky. Now each one is 5 to 10 steps wide, mostly the light sky, with a dark band on its far row where the far side of the path shows in it. The outline is uneven and not the same on both sides, half of them have a second, smaller pool at one end, the wet mud is only in spots, and two small drops of water lie near each one. The rain rings are dark on the light water. Checked with all rain screenshots (autumn, spring, the wet winter, the hills, the river, Cappadocia at sunrise).
 
 ![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
+
+## 46. Real butterflies
+
+2026-12-10 (afk run)
+
+- Changed: the butterflies were one-color "H" shapes (Alp: "something to make the butterflies better too"). Now each scene has real kinds in their own colors, in fine pixels: brimstone, small white and peacock in spring; common blue, small tortoiseshell and small white by the summer lake; brimstone, small white and small tortoiseshell in the bay; blue morpho, sulphur and julia in the rainforest.
+- Added: the wings beat open, half and closed, about 3 times a second, and the body bobs with them. Closed wings show the underside color. In each 16-second round, a butterfly with a flower near its path glides down, rests on it for 4 seconds with its wings opening and closing slowly, then flies on.
+- Checked with day, night and rain screenshots of spring, the summer lake, the bay and the rainforest. Unit tests for the landing.
+
+![Spring, the rainforest and the summer lake, before (left) and after (right)](images/46-butterflies.png)
 
 ## Next
 
