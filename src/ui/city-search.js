@@ -11,7 +11,7 @@
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
-import { findRealPlaceName, place, showLocationFoundDuringSearch } from "../background/sky/sun.js";
+import { findRealPlaceName, place, showLocationFoundDuringSearch } from "../place/place.js";
 import { refreshWeather } from "../background/weather/weather.js";
 import { showSkylineForCity } from "../background/places/skyline.js";
 
@@ -105,7 +105,7 @@ function showHome() {
   setShownTimeZone(null);
   showSkylineForCity(place.city);
   // The browser can give the real location while a searched city shows. Then the own place is there
-  // now (see sun.js). Else, if the name of the own place was not found yet, for example because a
+  // now (see place.js). Else, if the name of the own place was not found yet, for example because a
   // search came first, it asks again.
   const isMovedToRealLocation = showLocationFoundDuringSearch();
   if (!isMovedToRealLocation && place.city === null) {

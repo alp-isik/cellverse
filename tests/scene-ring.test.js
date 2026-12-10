@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTestValue } from "../src/core/test-values.js";
-import { place } from "../src/background/sky/sun.js";
+import { place } from "../src/place/place.js";
 import { SCENES, getPlaceSceneRing, getScenesOfSeason, getSeason } from "../src/background/world/season.js";
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };

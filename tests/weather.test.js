@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getShownTemperature, refreshWeather, weather } from "../src/background/weather/weather.js";
-import { place } from "../src/background/sky/sun.js";
+import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
 
 // The weather widget under the clock, as in index.html, so the weather can show.

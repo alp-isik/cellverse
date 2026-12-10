@@ -300,7 +300,7 @@ describe("a season in the address", () => {
     assert.equal(pageDay, sunDay);
     assert.ok((await page.textContent("#demo-status")).includes(sunDay));
     // South of the equator, summer is in another month: the date follows the new place.
-    await importInPage("/src/background/sky/sun.js", "module.place.latitude = -33.87;");
+    await importInPage("/src/place/place.js", "module.place.latitude = -33.87;");
     await page.waitForTimeout(500);
     const south = await getDays();
     assert.notEqual(south.sunDay, sunDay);
@@ -397,7 +397,7 @@ describe("the place name", () => {
 
   it("gives the whole of a long name in the tooltip", async () => {
     const longName = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom";
-    await importInPage("/src/background/sky/sun.js", "module.place.name = value;", longName);
+    await importInPage("/src/place/place.js", "module.place.name = value;", longName);
     await page.waitForFunction((name) => document.getElementById("place").title.includes(name), longName);
   });
 });

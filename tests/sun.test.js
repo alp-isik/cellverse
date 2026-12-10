@@ -1,19 +1,16 @@
 // Sunrise and sunset, and the season north and south of the equator.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
 import {
-  askForRealLocation,
-  findMissingPlaceName,
-  findRealPlaceName,
   getSkyLightPosition,
   getSunDate,
   getSunHeight,
   getSunTimes,
   getTimeOfDay,
   isSunUp,
-  place,
 } from "../src/background/sky/sun.js";
+import { place } from "../src/place/place.js";
 import { getSkyColors } from "../src/background/sky/sky.js";
 import { HORIZON_Y } from "../src/background/drawing/canvas.js";
 import { setTestValue } from "../src/core/test-values.js";
@@ -157,56 +154,6 @@ describe("a sunset after midnight", () => {
   });
 });
 
-describe("findMissingPlaceName", () => {
-  const BERGEN = { name: "Bergen", country: "Norway", country_code: "NO", latitude: 60.39, longitude: 5.32, population: 285911 };
-
-  // A fetch with the answers of BigDataCloud and the Open-Meteo city search for Bergen.
-  function fetchForBergen() {
-    return vi.fn(async (address) => {
-      if (address.includes("bigdatacloud")) {
-        return { ok: true, json: async () => ({ city: "Bergen", countryName: "Norway", countryCode: "NO" }) };
-      }
-      return { ok: true, json: async () => ({ results: [BERGEN] }) };
-    });
-  }
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    localStorage.clear();
-    place.longitude = OSLO.longitude;
-    place.isSearchedCity = false;
-  });
-
-  it("asks again for the name of the own place after a failed lookup, until it is known", async () => {
-    place.latitude = BERGEN.latitude;
-    place.longitude = BERGEN.longitude;
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
-    await findRealPlaceName();
-    expect(place.name).toBe("60.39° N, 5.32° E");
-
-    const fakeFetch = fetchForBergen();
-    vi.stubGlobal("fetch", fakeFetch);
-    findMissingPlaceName();
-    await vi.waitFor(() => expect(place.name).toBe("Bergen, Norway"));
-    const callCount = fakeFetch.mock.calls.length;
-    findMissingPlaceName();
-    expect(fakeFetch).toHaveBeenCalledTimes(callCount);
-  });
-
-  it("does not ask while a searched city shows", async () => {
-    place.latitude = BERGEN.latitude;
-    place.longitude = BERGEN.longitude;
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
-    await findRealPlaceName();
-
-    const fakeFetch = fetchForBergen();
-    vi.stubGlobal("fetch", fakeFetch);
-    place.isSearchedCity = true;
-    findMissingPlaceName();
-    expect(fakeFetch).not.toHaveBeenCalled();
-  });
-});
-
 describe("getSeason", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -257,37 +204,5 @@ describe("getSunDate", () => {
     place.latitude = -33.87;
     place.longitude = 151.21;
     expect(getSunDate(now).getMonth()).toBe(0);
-  });
-});
-
-describe("askForRealLocation", () => {
-  // The weather widget under the clock, as in index.html: a real location asks for its weather.
-  beforeEach(() => {
-    document.body.insertAdjacentHTML(
-      "beforeend",
-      '<div id="weather-widget" hidden><canvas id="weather-icon"></canvas><canvas id="weather-pixels"></canvas><span id="weather-text"></span></div>',
-    );
-  });
-
-  afterEach(() => {
-    document.getElementById("weather-widget").remove();
-    delete navigator.geolocation;
-    localStorage.clear();
-    vi.unstubAllGlobals();
-  });
-
-  // Nothing on the page needs more than about 100 m (OpenStreetMap gets 3 decimals), so the browser
-  // keeps no more than that of where the visitor lives.
-  it("saves the location rounded to about 100 m", () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
-    localStorage.clear();
-    Object.defineProperty(navigator, "geolocation", {
-      configurable: true,
-      value: {
-        getCurrentPosition: (onLocation) => onLocation({ coords: { latitude: 60.391234, longitude: 5.324567 } }),
-      },
-    });
-    askForRealLocation();
-    expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({ latitude: 60.391, longitude: 5.325 });
   });
 });

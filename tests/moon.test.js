@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { getMoonLight, getMoonPhase, isMoonLitOnRight } from "../src/background/sky/moon.js";
-import { place } from "../src/background/sky/sun.js";
+import { place } from "../src/place/place.js";
 
 describe("getMoonPhase", () => {
   it("gives a full moon on 24 November 2026", () => {

@@ -3,7 +3,8 @@
 // place, the season the camera shows and the time of day.
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
-import { getSunDate, getSunTimes, getTimeOfDay, place } from "../background/sky/sun.js";
+import { getSunDate, getSunTimes, getTimeOfDay } from "../background/sky/sun.js";
+import { place } from "../place/place.js";
 import { getSeasonInView } from "../background/world/camera.js";
 
 const sceneCanvas = document.getElementById("background");

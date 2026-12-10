@@ -26,9 +26,9 @@ import {
   getSunTimes,
   getTestSeason,
   getTimeOfDay,
-  place,
   wrapHour,
 } from "../background/sky/sun.js";
+import { place } from "../place/place.js";
 import { getSkyColors } from "../background/sky/sky.js";
 import {
   SCENES,

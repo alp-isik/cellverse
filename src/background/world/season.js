@@ -3,7 +3,8 @@
 
 import { toShownTime } from "../../core/time.js";
 import { tintColors } from "../drawing/colors.js";
-import { getTestSeason, place } from "../sky/sun.js";
+import { getTestSeason } from "../sky/sun.js";
+import { place } from "../../place/place.js";
 import { getBeachTreesAt, getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "../../place/climate.js";
 import { isBigCity } from "../places/skyline.js";
 import { getLandAt, getWaterKind } from "../../place/land.js";
