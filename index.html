@@ -54,8 +54,8 @@
                 <input id="city-input" type="text" placeholder="Type a city, like Tokyo" autocomplete="off" aria-label="City"
                        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-choices">
                 <!-- The cities that match what is typed. A click shows one. -->
-                <ul id="city-choices" class="demo-group" role="listbox" aria-label="Cities"></ul>
-                <span id="city-message" class="demo-hint" role="status"></span>
+                <ul id="city-choices" class="panel-group" role="listbox" aria-label="Cities"></ul>
+                <span id="city-message" class="panel-hint" role="status"></span>
             </form>
         </div>
         <!-- The time in pixel digits, drawn on the canvas, and as text for screen readers (see clock.js). -->
@@ -84,32 +84,32 @@
     </div>
     <!-- The panel for every visitor, with 2 tabs: World (see ui/panel/world-tab.js) and Mode (see mode-tab.js).
          Panel (H) brings it back after Hide. -->
-    <button id="demo-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
-    <div id="demo-panel" hidden>
+    <button id="panel-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
+    <div id="panel" hidden>
         <div class="panel-tabs" role="tablist" aria-label="Panel">
             <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" tabindex="0" aria-controls="world-rows" title="Key W">World <span class="key" aria-hidden="true">W</span></button>
-            <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" tabindex="-1" aria-controls="look-rows" title="Key M">Mode <span class="key" aria-hidden="true">M</span></button>
+            <button class="panel-tab" role="tab" id="tab-mode" aria-selected="false" tabindex="-1" aria-controls="mode-rows" title="Key M">Mode <span class="key" aria-hidden="true">M</span></button>
         </div>
         <section class="panel-box pixel-box" aria-label="Panel">
-            <div class="demo-header">
-                <span id="demo-status"></span>
-                <span class="demo-hint" id="demo-sun-times"></span>
-                <button id="demo-keys" aria-pressed="true" title="Turn the single-key shortcuts off and on">Keys</button>
-                <button id="demo-edit" title="Key E: drag the parts of the scene">Edit</button>
-                <button id="demo-hide" title="Key H">Hide</button>
+            <div class="panel-header">
+                <span id="panel-status"></span>
+                <span class="panel-hint" id="panel-sun-times"></span>
+                <button id="panel-keys" aria-pressed="true" title="Turn the single-key shortcuts off and on">Keys</button>
+                <button id="panel-edit" title="Key E: drag the parts of the scene">Edit</button>
+                <button id="panel-hide" title="Key H">Hide</button>
             </div>
             <div class="panel-rows" id="world-rows" role="tabpanel" aria-labelledby="tab-world">
                 <!-- The buttons in a group touch, so a group reads as one control. -->
-                <div class="demo-row">
-                    <div class="demo-group" role="group" aria-label="Season">
+                <div class="panel-row">
+                    <div class="panel-group" role="group" aria-label="Season">
                         <button data-season="spring" title="Key 1">Spring</button>
                         <button data-season="summer" title="Key 2">Summer</button>
                         <button data-season="autumn" title="Key 3">Autumn</button>
                         <button data-season="winter" title="Key 4">Winter</button>
                     </div>
                     <!-- Now goes back to the real date, time and season, at normal speed, with the tour off. -->
-                    <button id="demo-now" title="Key 0: the real date, time and season">Now</button>
-                    <div class="demo-group" role="group" aria-label="Time of day">
+                    <button id="panel-now" title="Key 0: the real date, time and season">Now</button>
+                    <div class="panel-group" role="group" aria-label="Time of day">
                         <button data-jump="dawn">Dawn</button>
                         <button data-jump="day">Day</button>
                         <button data-jump="dusk">Dusk</button>
@@ -117,37 +117,37 @@
                     </div>
                 </div>
                 <!-- world-tab.js colors the slider like the sky at each hour of the day. -->
-                <input id="demo-hour" type="range" min="0" max="23.99" step="0.01" aria-label="Hour of the day">
-                <div class="demo-hour-marks">
+                <input id="panel-hour" type="range" min="0" max="23.99" step="0.01" aria-label="Hour of the day">
+                <div class="panel-hour-marks">
                     <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
                 </div>
                 <!-- Day: how fast the clock and the day and night run. Tour: the camera gliding around the world.
                      The two are separate, so the tour can run while the day stands still. -->
-                <div class="demo-row">
-                    <span class="demo-label">Day</span>
-                    <div class="demo-group" role="group" aria-label="Day speed">
+                <div class="panel-row">
+                    <span class="panel-label">Day</span>
+                    <div class="panel-group" role="group" aria-label="Day speed">
                         <button data-speed="0" title="Key Space">Pause</button>
                         <button data-speed="1" title="The real time">Real</button>
                         <button data-speed="60" title="1 minute per second">1 min/s</button>
                         <button data-speed="600" title="10 minutes per second">10 min/s</button>
                         <button data-speed="3600" title="1 hour per second">1 h/s</button>
                     </div>
-                    <span class="demo-hint key-tip">Left / Right: 1 hour</span>
+                    <span class="panel-hint key-tip">Left / Right: 1 hour</span>
                 </div>
-                <div class="demo-row">
-                    <span class="demo-label">Tour</span>
-                    <div class="demo-group" role="group" aria-label="Tour">
+                <div class="panel-row">
+                    <span class="panel-label">Tour</span>
+                    <div class="panel-group" role="group" aria-label="Tour">
                         <button data-tour="" title="Key T">Off</button>
                         <button data-tour="paused" title="Stops the camera where it is">Pause</button>
                         <button data-tour="slow" title="20 seconds per season">Slow</button>
                         <button data-tour="fast" title="5 seconds per season">Fast</button>
                     </div>
-                    <span class="demo-hint key-tip">T: tour on / off</span>
+                    <span class="panel-hint key-tip">T: tour on / off</span>
                 </div>
                 <!-- Weather: Real is the real weather at your place. The others are for testing (see weather.js). -->
-                <div class="demo-row">
-                    <span class="demo-label">Sky</span>
-                    <div class="demo-group" role="group" aria-label="Weather">
+                <div class="panel-row">
+                    <span class="panel-label">Sky</span>
+                    <div class="panel-group" role="group" aria-label="Weather">
                         <button data-weather="">Real</button>
                         <button data-weather="clear">Clear</button>
                         <button data-weather="cloudy">Cloudy</button>
@@ -158,11 +158,11 @@
                         <button data-weather="storm">Storm</button>
                     </div>
                     <!-- In the bottom right corner: shows and hides the data sources under this row. -->
-                    <button id="demo-info" title="Who made it, and where the data comes from" aria-label="Credits and data sources" aria-expanded="false" aria-controls="demo-credits">i</button>
+                    <button id="panel-info" title="Who made it, and where the data comes from" aria-label="Credits and data sources" aria-expanded="false" aria-controls="panel-credits">i</button>
                 </div>
                 <!-- Who made the clock, and the sources of the data, behind the i button. The data licenses ask
                      for a credit on the page (see tools/land/README.md). -->
-                <ul id="demo-credits" class="demo-credits" hidden>
+                <ul id="panel-credits" class="panel-credits" hidden>
                     <li class="maker">Made by Alp Işık:
                         <span class="credit"><a href="https://github.com/alp-isik" target="_blank" rel="noopener">GitHub</a></span></li>
                     <li>Weather, climate and city search:
@@ -179,24 +179,24 @@
             </div>
             <!-- The Mode tab: the display mode, the cell size and the color style. mode-tab.js makes the buttons.
                  While it is open, the arrow keys change the mode and the cell size (see handleKey in panel.js). -->
-            <div class="panel-rows" id="look-rows" role="tabpanel" aria-labelledby="tab-look" hidden>
-                <div class="demo-row">
-                    <span class="demo-label">Mode</span>
-                    <div class="demo-group look-modes" id="look-modes" role="group" aria-label="Display mode"></div>
-                    <span class="demo-hint key-tip">Up / Down: mode</span>
+            <div class="panel-rows" id="mode-rows" role="tabpanel" aria-labelledby="tab-mode" hidden>
+                <div class="panel-row">
+                    <span class="panel-label">Mode</span>
+                    <div class="panel-group look-modes" id="look-modes" role="group" aria-label="Display mode"></div>
+                    <span class="panel-hint key-tip">Up / Down: mode</span>
                 </div>
-                <div class="demo-row">
-                    <span class="demo-label">Cell</span>
-                    <div class="demo-group" id="look-cells" role="group" aria-label="Cell size"></div>
-                    <span class="demo-hint key-tip">Left / Right: cell size</span>
+                <div class="panel-row">
+                    <span class="panel-label">Cell</span>
+                    <div class="panel-group" id="look-cells" role="group" aria-label="Cell size"></div>
+                    <span class="panel-hint key-tip">Left / Right: cell size</span>
                 </div>
-                <div class="demo-row">
-                    <span class="demo-label">Color</span>
-                    <div class="demo-group" id="look-colors" role="group" aria-label="Color"></div>
-                    <span class="demo-hint" id="look-color-hint"></span>
+                <div class="panel-row">
+                    <span class="panel-label">Color</span>
+                    <div class="panel-group" id="look-colors" role="group" aria-label="Color"></div>
+                    <span class="panel-hint" id="look-color-hint"></span>
                 </div>
                 <!-- The grid of the look and how long the cells take to draw, updated 4 times a second. -->
-                <span class="demo-hint look-readout" id="look-readout"></span>
+                <span class="panel-hint look-readout" id="look-readout"></span>
             </div>
         </section>
     </div>

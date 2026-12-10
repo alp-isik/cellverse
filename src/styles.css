@@ -198,7 +198,7 @@ body {
     display: none;
 }
 
-/* The matching cities, one button per line, in one well (.demo-group) like the panel buttons. */
+/* The matching cities, one button per line, in one well (.panel-group) like the panel buttons. */
 #city-choices {
     flex-direction: column;
     margin: 0;
@@ -314,7 +314,7 @@ body {
     );
 }
 
-#demo-panel {
+#panel {
     position: fixed;
     bottom: 1rem;
     left: 50%;
@@ -385,7 +385,7 @@ body {
     display: none;
 }
 
-.demo-header {
+.panel-header {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -393,14 +393,14 @@ body {
     margin-bottom: 0.55em;
 }
 
-#demo-status {
+#panel-status {
     font-size: 1.12em;
     font-weight: bold;
 }
 
 /* The sun times sit between the status and the buttons on the right. On a narrow screen they go
    to the next line as one piece. */
-#demo-sun-times {
+#panel-sun-times {
     flex: 1;
     white-space: nowrap;
 }
@@ -415,7 +415,7 @@ body {
     display: none;
 }
 
-.demo-row {
+.panel-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -423,24 +423,24 @@ body {
 }
 
 /* The first row of the World tab spreads the seasons, Now and the times of day over the width. */
-#world-rows > .demo-row:first-child {
+#world-rows > .panel-row:first-child {
     justify-content: space-between;
 }
 
 /* A hint and the i button take the free space, so they stand at the right end of their row. */
-.demo-row > .demo-hint,
-#demo-info {
+.panel-row > .panel-hint,
+#panel-info {
     margin-left: auto;
 }
 
 /* The name of a row, like "Day" or "Mode". The fixed width lines up the groups below each other. */
-.demo-label {
+.panel-label {
     width: 3.4em;
     color: var(--panel-dim);
 }
 
 /* A group of buttons in one well, so it reads as one control. */
-.demo-group {
+.panel-group {
     display: flex;
     flex-wrap: wrap;
     padding: calc(0.5 * var(--fine-pixel));
@@ -450,9 +450,9 @@ body {
 
 /* The buttons, the text box and the list of every dark box (.pixel-box), and the tabs and the show
    button of the panel: no frame, a faint well, pixel-step corners. Class rules, so a well
-   (.demo-group) and the picked button can change them. */
-#demo-panel .panel-tab,
-#demo-show,
+   (.panel-group) and the picked button can change them. */
+#panel .panel-tab,
+#panel-show,
 .pixel-box :is(button, input[type="text"], select) {
     padding: 0.28em 0.6em;
     border: none;
@@ -468,13 +468,13 @@ body {
 }
 
 /* In a well, a button has no background of its own. */
-.pixel-box .demo-group button {
+.pixel-box .panel-group button {
     background: transparent;
 }
 
 @media (hover: hover) {
-    #demo-panel .panel-tab:hover,
-    #demo-show:hover {
+    #panel .panel-tab:hover,
+    #panel-show:hover {
         background: var(--panel-solid-hover);
     }
 
@@ -487,15 +487,15 @@ body {
    the arrow keys are on in the search list. */
 .pixel-box button[aria-pressed="true"],
 .pixel-box button[aria-pressed="true"]:hover,
-#demo-info[aria-expanded="true"],
+#panel-info[aria-expanded="true"],
 #city-choices button.is-marked {
     background: var(--panel-ink);
     color: #000000;
 }
 
 /* The outline of the browser would be cut off by the clip-path, so the focus ring is inside. */
-#demo-panel .panel-tab:focus-visible,
-#demo-show:focus-visible,
+#panel .panel-tab:focus-visible,
+#panel-show:focus-visible,
 #place:focus-visible,
 #place-home:focus-visible,
 .pixel-box :is(button, input, select):focus-visible {
@@ -514,14 +514,14 @@ body {
 }
 
 /* The tabs: a dark tab, and the open one in the color of the box, so it joins the box. */
-#demo-panel .panel-tab {
+#panel .panel-tab {
     padding: 0.3em 1em 0.25em;
     background: rgba(0, 0, 0, 0.7);
     clip-path: var(--tab-corners);
     color: var(--panel-dim);
 }
 
-#demo-panel .panel-tab[aria-selected="true"] {
+#panel .panel-tab[aria-selected="true"] {
     background: var(--panel-background);
     color: var(--panel-ink);
     font-weight: bold;
@@ -534,7 +534,7 @@ body {
 }
 
 /* On the darker tab that is not open, the faint key would be too faint to read. */
-#demo-panel .panel-tab[aria-selected="false"] .key {
+#panel .panel-tab[aria-selected="false"] .key {
     color: var(--panel-dim);
 }
 
@@ -580,7 +580,7 @@ body {
 
 /* "appearance: none" removes the browser's own slider look,
    so the sky colors from world-tab.js show as the background. */
-#demo-hour {
+#panel-hour {
     appearance: none;
     display: block;
     box-sizing: border-box;
@@ -592,7 +592,7 @@ body {
 }
 
 /* The thumb has two names: one for Chrome and Safari, one for Firefox. */
-#demo-hour::-webkit-slider-thumb {
+#panel-hour::-webkit-slider-thumb {
     appearance: none;
     width: 0.5em;
     height: 1.35em;
@@ -600,7 +600,7 @@ body {
     background: var(--panel-ink);
 }
 
-#demo-hour::-moz-range-thumb {
+#panel-hour::-moz-range-thumb {
     width: 0.5em;
     height: 1.35em;
     border: 2px solid #000000;
@@ -608,7 +608,7 @@ body {
     background: var(--panel-ink);
 }
 
-.demo-hour-marks {
+.panel-hour-marks {
     display: flex;
     justify-content: space-between;
     margin-top: -0.2em;
@@ -616,13 +616,13 @@ body {
     font-size: 0.8em;
 }
 
-.demo-hint {
+.panel-hint {
     color: var(--panel-faint);
     font-size: 0.85em;
 }
 
 /* The data sources, small and grey under the last row, shown by the i button. */
-.demo-credits {
+.panel-credits {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -632,16 +632,16 @@ body {
 }
 
 /* One source with its license. A line breaks only between sources, never inside a name. */
-.demo-credits .credit {
+.panel-credits .credit {
     white-space: nowrap;
 }
 
-.demo-credits a {
+.panel-credits a {
     color: var(--panel-dim);
 }
 
 /* The maker's line stands out a little from the data sources under it. */
-.demo-credits .maker {
+.panel-credits .maker {
     color: var(--panel-dim);
 }
 
@@ -652,7 +652,7 @@ body {
     grid-template-columns: repeat(7, 1fr);
 }
 
-#demo-panel .look-mode {
+#panel .look-mode {
     display: grid;
     justify-items: center;
     gap: 0.25em;
@@ -698,7 +698,7 @@ body {
 }
 
 /* The show button sits where the panel is, so the panel opens and closes in the same place. */
-#demo-show {
+#panel-show {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
@@ -716,7 +716,7 @@ body {
         --panel-font-size: 0.8125rem;
     }
 
-    body:has(#demo-panel:not([hidden])) #clock-container {
+    body:has(#panel:not([hidden])) #clock-container {
         justify-content: flex-start;
         padding-top: 1rem;
         box-sizing: border-box;
@@ -730,19 +730,19 @@ body {
         grid-template-columns: repeat(4, 1fr);
     }
 
-    .demo-row:has(> .demo-label) {
+    .panel-row:has(> .panel-label) {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         justify-items: start;
     }
 
-    .demo-row > .demo-hint,
-    #demo-info {
+    .panel-row > .panel-hint,
+    #panel-info {
         grid-column: 2;
         justify-self: end;
     }
 
-    .demo-row > .look-modes {
+    .panel-row > .look-modes {
         justify-self: stretch;
     }
 }
@@ -754,7 +754,7 @@ body {
         padding: 0.4em 0.6em 0.45em;
     }
 
-    .demo-header {
+    .panel-header {
         margin-bottom: 0.3em;
     }
 
@@ -762,7 +762,7 @@ body {
         gap: 0.25em;
     }
 
-    #demo-panel button {
+    #panel button {
         padding: 0.18em 0.5em;
     }
 }
@@ -790,7 +790,7 @@ body {
 /* On an upright phone with the panel open, the clock is at the top too, so it goes under the hint.
    Else the hint covers the place name, the way into the city search. */
 @media (orientation: portrait) and (max-width: 40rem) {
-    body:has(#demo-panel:not([hidden])):has(#rotate-hint:not(.closed)) #clock-container {
+    body:has(#panel:not([hidden])):has(#rotate-hint:not(.closed)) #clock-container {
         padding-top: 4rem;
     }
 }
