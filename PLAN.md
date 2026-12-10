@@ -20,7 +20,7 @@ Last work on the code: 2026-12-09 (devlog entries 40 to 42).
   - When the weather never loads, the empty weather line keeps its room under the clock for good (`#weather-widget[hidden]` in `styles.css`).
 
 **Open questions from the afk run of 2026-12-10:**
-- [ ] Very small phone (320 x 568, or 568 x 320): the open World tab covers the weather line. Pick: (a) the panel scrolls in the room under the weather line (Claude's pick), (b) fewer rows there, (c) hide the clock and weather while the panel is open.
+- [x] Very small phone (320 x 568, or 568 x 320): the open World tab covers the weather line. Alp, 2026-12-10: no scrolling panel ("they just literally scroll with their hands"). Left as it is.
 - [x] The Ås fix shows no lake or river until OpenStreetMap answers (a lake town shows fields on its first visit). Alp, 2026-12-10: keep it.
 
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
@@ -41,7 +41,7 @@ Last work on the code: 2026-12-09 (devlog entries 40 to 42).
 - [x] **`getDateAtHour` in UTC** (from the review). Done 2026-12-10 (afk): a jump to an hour (the time-of-day buttons, `?hour=`) for a searched city follows that city's clock change, not the computer's.
 - [x] **The clock jumps when the weather comes in** (from the review). Done 2026-12-10 (afk): the weather line keeps its room (10 fine pixels) while it is hidden, so the clock stays in place when the weather comes and when the text changes. At 320 x 640 the panel tabs no longer touch the weather line.
 - [x] **One reader for saved values** (from the review). Done 2026-12-10 (afk): `readSavedJson(key, isValid)` in `core/checks.js` reads the 6 JSON values (place, place names, climate, land, water, edits), each with its own check. The saved water and land values are now checked too.
-- [ ] **Ideas from the review** (each too big for a small fix): the rotate hint in the page flow; the city search as a real combobox; keyboard moves in the edit mode; on a very small phone (320 x 568, or 568 x 320 on its side) the open World tab still covers the weather line: a panel that scrolls, or fewer rows there.
+- [ ] **Ideas from the review** (each too big for a small fix): the rotate hint in the page flow; the city search as a real combobox; keyboard moves in the edit mode; on a very small phone the open World tab covers the weather line (Alp: leave it).
 - [ ] **The icon** (Alp: "we can do a bit more with the icon"): waits for the globe decision. Idea from the review: one pane of the window in Mosaic tiles (characters cannot be read at 16 px).
 - [ ] **Planet and space** (Alp: "basically a space simulation like that video", the reel in `inspo/reels/`; "click locations with their names to get closer to it like how google earth does it"). Review of 2026-12-09, measured with a prototype (in the chat scratchpad, not kept):
   - Canvas 2D is enough: a turning globe at 640 x 360 takes under 2 ms a frame with a lookup table per view (a spin only adds to the longitude). No WebGL.
