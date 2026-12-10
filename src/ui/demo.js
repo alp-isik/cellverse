@@ -20,17 +20,16 @@ import {
   setPageTime,
   toShownTime,
 } from "../core/time.js";
-import {
-  getMiddleMonthOfSeason,
-  getSunDate,
-  getSunTimes,
-  getTestSeason,
-  getTimeOfDay,
-  wrapHour,
-} from "../background/sky/sun.js";
+import { getPlaceSunTimes, getTimeOfDay, wrapHour } from "../background/sky/sun.js";
 import { place } from "../place/place.js";
 import { getSkyColors } from "../background/sky/sky.js";
-import { getSeason, placeHasSeason } from "../background/world/season.js";
+import {
+  getMiddleMonthOfSeason,
+  getSeason,
+  getSunDate,
+  getTestSeason,
+  placeHasSeason,
+} from "../background/world/season.js";
 import { SCENES, getScenesOfSeason } from "../background/world/scenes.js";
 import {
   getSceneInView,
@@ -181,7 +180,7 @@ function isShowingNow() {
 }
 
 // Moves the page date to the 15th of the middle month of a season at the place (see
-// getMiddleMonthOfSeason in sun.js), at the same time of day. Then the date in the panel belongs
+// getMiddleMonthOfSeason in season.js), at the same time of day. Then the date in the panel belongs
 // to the season.
 function jumpToSeasonDate(season) {
   const now = getPageTime();
@@ -192,7 +191,7 @@ function jumpToSeasonDate(season) {
 }
 
 // With ?season= in the address, the page date moves to the day of that season that the sun follows
-// (see getSunDate in sun.js), like after a click on a season button. The middle month of a season
+// (see getSunDate in season.js), like after a click on a season button. The middle month of a season
 // changes when the place or its climate comes in, so this runs again a few times per second. It
 // moves the date only when the season or its month changed, so the visitor can still move the time.
 function followTestSeason() {
@@ -414,7 +413,7 @@ function updatePanel() {
   const now = getPageTime();
   const hour = getCurrentHour(now);
   const sunDate = getSunDate(now);
-  const sunTimes = getSunTimes(sunDate, place.latitude, place.longitude);
+  const sunTimes = getPlaceSunTimes(now);
   const timeOfDay = getTimeOfDay(hour, sunTimes);
 
   // A picked season that the new place does not have, like winter after a search for Istanbul, goes
@@ -600,7 +599,7 @@ function startPanel() {
 
   jumpButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const sunTimes = getSunTimes(getSunDate(getPageTime()), place.latitude, place.longitude);
+      const sunTimes = getPlaceSunTimes(getPageTime());
       jumpToHour(getJumpHour(button.dataset.jump, sunTimes));
     });
   });

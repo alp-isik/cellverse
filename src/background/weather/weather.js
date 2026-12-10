@@ -9,7 +9,7 @@ import { getTestValue } from "../../core/test-values.js";
 import { isWeatherPossibleAt } from "../../place/climate.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { mixColors } from "../drawing/colors.js";
-import { getSunDate, getSunTimes, isSunUp } from "../sky/sun.js";
+import { getPlaceSunTimes, isSunUp } from "../sky/sun.js";
 import { findMissingPlaceName, place } from "../../place/place.js";
 import { getMoonPhase } from "../sky/moon.js";
 import { drawRain } from "./rain.js";
@@ -230,7 +230,7 @@ function showWeatherWidget() {
   widget.hidden = false;
 
   const now = getPageTime();
-  const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
+  const sunTimes = getPlaceSunTimes(now);
   const isNight = !isSunUp(getCurrentHour(now), sunTimes);
   drawWeatherIcon(document.getElementById("weather-icon"), getShownWeatherKind(), isNight, getMoonPhase(now));
 

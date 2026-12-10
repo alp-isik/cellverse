@@ -1,11 +1,10 @@
 // Works out when the sun rises and sets, and where the sun or moon is in the sky.
 
-import { getTestValue } from "../../core/test-values.js";
-import { getShownDate, getShownUtcOffsetMinutes, toShownTime } from "../../core/time.js";
+import { getShownUtcOffsetMinutes, toShownTime } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
 import { toRadians, wrap } from "../drawing/math.js";
-import { getMiddleMonthOf, getPlaceSeasons } from "../../place/climate.js";
 import { place } from "../../place/place.js";
+import { getSunDate } from "../world/season.js";
 
 // How high the sun or moon climbs above the horizon, in grid steps.
 // SUN_ARC_HEIGHT is for a sun straight overhead. A lower sun climbs less.
@@ -93,6 +92,11 @@ export function getSunTimes(date, latitude, longitude) {
   sunTimes.sunset = solarNoon + halfDayHours;
   sunTimes.halfDayHours = halfDayHours;
   return sunTimes;
+}
+
+// The sun times of the day the sun follows (see getSunDate in season.js) at the shown place.
+export function getPlaceSunTimes(now) {
+  return getSunTimes(getSunDate(now), place.latitude, place.longitude);
 }
 
 // How high the sun is at an hour of the day, in degrees above the horizon (below it when negative).
@@ -194,46 +198,3 @@ export function getSkyLightPosition(hour, sunTimes) {
   };
 }
 
-// Counted from 0: 0 is January. The middle month of each season in the north, by the calendar.
-export const MIDDLE_MONTH_OF_SEASON = {
-  spring: 3,
-  summer: 6,
-  autumn: 9,
-  winter: 0,
-};
-
-// Returns the season from ?season= in the address, or null if there is no valid one.
-export function getTestSeason() {
-  const testSeason = getTestValue("season");
-  if (Object.keys(MIDDLE_MONTH_OF_SEASON).includes(testSeason)) {
-    return testSeason;
-  }
-  return null;
-}
-
-// The date the sun follows. With ?season= set, it is the 15th of a month in the middle
-// of that season, so a test of summer gets long summer days.
-export function getSunDate(now) {
-  const testSeason = getTestSeason();
-  if (testSeason === null) {
-    return now;
-  }
-  return getShownDate(toShownTime(now).getFullYear(), getMiddleMonthOfSeason(testSeason), 15, 12);
-}
-
-// The middle month of a season at the shown place, counted from 0 (January), for a day in that season.
-// It follows the climate of the place (see climate.js). Without it, it follows the calendar, 6 months
-// later south of the equator: summer in Sydney is in January.
-export function getMiddleMonthOfSeason(season) {
-  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
-  if (placeSeasons !== null) {
-    const middleMonth = getMiddleMonthOf(placeSeasons, season);
-    if (middleMonth !== null) {
-      return middleMonth;
-    }
-  }
-  if (place.latitude < 0) {
-    return (MIDDLE_MONTH_OF_SEASON[season] + 6) % 12;
-  }
-  return MIDDLE_MONTH_OF_SEASON[season];
-}
