@@ -1,6 +1,6 @@
 # Land facts
 
-`build-land.py` builds the land facts of the whole world once, offline. The page reads them from `public/land/` (see `src/background/world/land.js`).
+`build-land.py` builds the land facts of the whole world once, offline. The page reads them from `public/land/` (see `src/place/land.js`).
 
 For each cell of 0.05 degrees (about 5.5 km) there are 5 facts: the distance to the sea, to a lake (1 km² or more) and to a big river, the relief (highest minus lowest point within about 9 km), and the mean height. Each block of 10 x 10 degrees is one greyscale PNG with the 5 facts as layers. A block that is only sea has no file.
 
@@ -24,7 +24,7 @@ python tools/land/build-land.py N50E010   only some blocks, for a test
 
 ## Land types
 
-Desert, steppe, savanna and tundra come from the climate (the Köppen rules in `src/background/world/climate.js`), not from a land cover map. So the build needs no login anywhere.
+Desert, steppe, savanna and tundra come from the climate (the Köppen rules in `src/place/climate.js`), not from a land cover map. So the build needs no login anywhere.
 
 ## Credits
 

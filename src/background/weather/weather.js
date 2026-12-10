@@ -6,7 +6,7 @@
 
 import { isObject } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
-import { isWeatherPossibleAt } from "../world/climate.js";
+import { isWeatherPossibleAt } from "../../place/climate.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { mixColors } from "../drawing/colors.js";
 import { findMissingPlaceName, getSunDate, getSunTimes, isSunUp, place } from "../sky/sun.js";

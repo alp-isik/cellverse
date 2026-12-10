@@ -11,7 +11,7 @@ import {
   isRainforestWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
-} from "../src/background/world/climate.js";
+} from "../src/place/climate.js";
 
 const MONTH_TEMPERATURES = {
   singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
@@ -271,7 +271,7 @@ describe("getPlaceSeasons on the next visit", () => {
 
     // The next visit: the page loads again, with only what the browser saved.
     vi.resetModules();
-    const nextVisit = await import("../src/background/world/climate.js");
+    const nextVisit = await import("../src/place/climate.js");
     const nextFetch = vi.fn().mockResolvedValue(answerWithOnlyTemperatures());
     vi.stubGlobal("fetch", nextFetch);
     expect(nextVisit.getPlaceSeasons(21.43, 65.87)).not.toBe(null);

@@ -5,9 +5,9 @@
 // Each file is a greyscale PNG of 200 x 1000 pixels: 5 layers of 200 x 200 cells of 0.05 degrees,
 // in the order of LAYERS. Row 0 of a layer is the north edge of the block.
 
-import { getTestValue } from "../../core/test-values.js";
+import { getTestValue } from "../core/test-values.js";
 import { SEA_SEARCH_KM, getOsmWaterAt } from "./osm-water.js";
-import { readSavedJson, saveJson } from "../../core/storage.js";
+import { readSavedJson, saveJson } from "../core/storage.js";
 
 // The layers of a block file, from the top (see tools/land/build-land.py).
 const LAYERS = ["sea", "lake", "river", "relief", "height"];

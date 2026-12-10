@@ -6,9 +6,9 @@
 // the plan, phase 7).
 // Until the answer comes, or without the network, the season follows the calendar (see season.js).
 
-import { getTestValue } from "../../core/test-values.js";
-import { getPlaceAnswer } from "../../core/place-cache.js";
-import { readSavedJson, saveJson } from "../../core/storage.js";
+import { getTestValue } from "../core/test-values.js";
+import { getPlaceAnswer } from "../core/place-cache.js";
+import { readSavedJson, saveJson } from "../core/storage.js";
 
 // For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter) or
 // ?climate=wet (a short, mild winter with a little snow), with the month means of Singapore and Istanbul,

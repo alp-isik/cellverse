@@ -4,7 +4,7 @@ For each cell of 0.05 degrees (about 5.5 km), it works out 5 facts:
 the distance to the sea, to a lake and to a big river, the relief (the highest minus the lowest point
 around the cell), and the mean height. It writes one greyscale PNG for each block of 10 x 10 degrees
 into public/land/, with the 5 facts as 5 layers on top of each other. A block that
-is only sea gets no file. The page reads the block of its place (see src/background/world/land.js).
+is only sea gets no file. The page reads the block of its place (see src/place/land.js).
 
 Run: python tools/land/build-land.py               (all blocks, about 1-2 hours)
      python tools/land/build-land.py N50E010       (only some blocks, for a quick test)

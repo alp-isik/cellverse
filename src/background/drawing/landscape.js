@@ -22,7 +22,7 @@ export const FAR_MOUNTAINS = { height: 25, bigWave: 10, smallWave: 4, offset: 2,
 export const NEAR_MOUNTAINS = { height: 18, bigWave: 10, smallWave: 5, offset: 0, snowLine: 20 };
 
 // How tall the mountains stand at the shown place, as a share of their full height (see
-// getMountainShare in world/land.js). Low hills have no snow, because they stay under the snow line.
+// getMountainShare in place/land.js). Low hills have no snow, because they stay under the snow line.
 // main.js sets it in each frame, and puts it in the cache key (setLandVariant in canvas.js).
 let placeMountainShare = 1;
 

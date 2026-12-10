@@ -4,9 +4,9 @@
 import { toShownTime } from "../../core/time.js";
 import { tintColors } from "../drawing/colors.js";
 import { getTestSeason, place } from "../sky/sun.js";
-import { getBeachTreesAt, getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "./climate.js";
+import { getBeachTreesAt, getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "../../place/climate.js";
 import { isBigCity } from "../places/skyline.js";
-import { getLandAt, getWaterKind } from "./land.js";
+import { getLandAt, getWaterKind } from "../../place/land.js";
 import { HORIZON_Y } from "../drawing/canvas.js";
 import { getShownWaterKind, getWaterTopY } from "../drawing/water-kinds.js";
 import { SEASON_ORDER } from "./layout.js";

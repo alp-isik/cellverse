@@ -1,7 +1,7 @@
 // The one rule that picks how a place looks: every place looks like itself (see CLAUDE.md).
 // A style table has 4 levels: cities, countries, regions and a general style. pickPlaceStyle takes the
 // most exact one there is for the place: its city, then its country, then its region, then the
-// general style. city is a geocoding answer (see core/geocoding.js), or null when the place is not
+// general style. city is a geocoding answer (see place/geocoding.js), or null when the place is not
 // known.
 
 // The region of each country, by its country code. A country that is not in the list has no region,

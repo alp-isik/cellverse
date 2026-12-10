@@ -3,8 +3,8 @@
 // findPlaceName: coordinates to a place name, with the free client-side API of BigDataCloud. Its fair use
 // policy allows calls from the visitor's browser for the visitor's own place, not from a server.
 
-import { isObject, isOnEarth } from "./checks.js";
-import { readSavedJson, saveJson } from "./storage.js";
+import { isObject, isOnEarth } from "../core/checks.js";
+import { readSavedJson, saveJson } from "../core/storage.js";
 
 // How many places each search asks the API for. The answer is then cut to the count that is needed.
 const SEARCH_COUNT = 10;
