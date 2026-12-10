@@ -6,7 +6,7 @@ Run: desktop, started 2026-12-10 21:52, running
 
 ## Now
 
-Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 3. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-3` and `node tools/screenshots/compare-screenshots.js layout-2 layout-3`: it must say 0 different.
+Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 4. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-4` and `node tools/screenshots/compare-screenshots.js layout-3 layout-4`: it must say 0 different.
 
 ## Tasks
 
@@ -16,7 +16,7 @@ Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item
 4. [ ] Layout and code shape (17-21) with `/tidy-github cellverse` part C: one commit per item.
    1. [x] Dead code and exact copies: `isCapital`, the `withSeededRandom` wrappers, one `makeGrassTuftModel` and `makeLeafyTreeModel`, exports no other file uses.
    2. [x] One ground drawer: `drawMeadowGround` in `grass.js`.
-   3. [ ] One shore line: `SHORE_Y` in `canvas.js`.
+   3. [x] One shore line: `SHORE_Y` in `canvas.js`.
    4. [ ] One picture drawer: `drawColorPicture` in `shapes.js`.
    5. [ ] `core/storage.js`: saved JSON and flags.
    6. [ ] `core/place-cache.js`: one answer cache for climate and OSM water.

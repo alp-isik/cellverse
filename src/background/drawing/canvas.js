@@ -8,6 +8,8 @@
 export const WIDTH = 320;
 export const HEIGHT = 180;
 export const HORIZON_Y = 100;
+// All seasons and scenes have their shore at y 140, so the shore stays level through the joins.
+export const SHORE_Y = 140;
 export const PIXELS_PER_STEP = 2;
 export const FINE_PIXEL = 1 / PIXELS_PER_STEP;
 

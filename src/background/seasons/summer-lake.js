@@ -9,6 +9,7 @@ import {
   HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
+  SHORE_Y,
   WIDTH,
   ctx,
   drawCached,
@@ -107,8 +108,6 @@ export const SUMMER_LAKE_COLORS = {
   lilyFlowers: ["#ffffff", "#ffb4d0"],
 };
 
-// All scenes have their shore at about y 140, so the shore stays level from scene to scene.
-const MEADOW_TOP_Y = 140;
 
 // The jetty goes straight out from the shore, away from us, so it gets narrower toward its far end.
 // x is its middle. It is 2 m wide, on the scale of sizes.js.
@@ -155,16 +154,16 @@ export const SUMMER_LAKE_MODELS = [
   makeLeafyTreeModel("small leafy tree 2", 238, 172, 32),
 ];
 
-const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 401);
-const flowers = makeRandomPoints(80, MEADOW_TOP_Y + 6, HEIGHT - 1, 402);
+const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 401);
+const flowers = makeRandomPoints(80, SHORE_Y + 6, HEIGHT - 1, 402);
 // Butterflies of a summer meadow (see animals.js). They land only on flowers the bench does not hide.
 const LAKE_BUTTERFLIES = ["commonBlue", "smallTortoiseshell", "smallWhite"];
 const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT, 403);
+const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 403);
 
 // The top edge of the meadow goes gently up and down, a bit other than spring and the bay.
 export function getSummerLakeMeadowTopY(x) {
-  return MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.028 + 3) * 3);
+  return SHORE_Y + toFinePixel(Math.sin(x * 0.028 + 3) * 3);
 }
 
 function getSummerLakeForestColors(colors) {
@@ -271,7 +270,7 @@ function drawWaterLilies(colors) {
 // The water and the meadow, without the details, for the strip between two scenes (see joins.js).
 // getGroundTopY gives the top edge of the meadow.
 export function drawSummerLakeBase(colors, time, fromX, toX, getGroundTopY) {
-  drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
+  drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
   // The grass and the flowers go on into the join, and fade out with this side of it.
   const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
@@ -318,9 +317,9 @@ function drawSummerLakeLand(colors) {
 
 export function drawSummerLake(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawPlaceWater(colors, lakeShines, time, sky, MEADOW_TOP_Y + 6);
+  drawPlaceWater(colors, lakeShines, time, sky, SHORE_Y + 6);
   if (hasWaterInFront()) {
-    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), MEADOW_TOP_Y - 4);
+    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), SHORE_Y - 4);
   }
   drawCached("summerLake", colors, () => drawSummerLakeLand(colors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.

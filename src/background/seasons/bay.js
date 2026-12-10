@@ -7,6 +7,7 @@ import {
   HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
+  SHORE_Y,
   WIDTH,
   ctx,
   drawCached,
@@ -76,8 +77,6 @@ export const BAY_COLORS = {
   palmLeafBack: SUMMER_COLORS.palmLeafBack,
 };
 
-// All scenes have their shore at about y 140, so the shore stays level from scene to scene.
-const LAWN_TOP_Y = 140;
 
 // The palm on the right, in front, where the spring scene has its big cherry tree. It leans to the
 // right, away from the leafy tree next to it.
@@ -99,15 +98,15 @@ export const BAY_MODELS = [
   makeLeafyTreeModel("small leafy tree 2", 238, 172, 30),
 ];
 
-const bayShines = makeRandomPoints(20, HORIZON_Y + 6, LAWN_TOP_Y - 4, 301);
-const flowers = makeRandomPoints(45, LAWN_TOP_Y + 6, HEIGHT - 1, 302);
+const bayShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 301);
+const flowers = makeRandomPoints(45, SHORE_Y + 6, HEIGHT - 1, 302);
 // Butterflies of the flower beds (see animals.js).
 const BAY_BUTTERFLIES = ["brimstone", "smallWhite", "smallTortoiseshell"];
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, LAWN_TOP_Y + 4, HEIGHT, 303);
+const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 303);
 
 // The top edge of the lawn goes gently up and down, a bit other than the spring meadow.
 export function getLawnTopY(x) {
-  return LAWN_TOP_Y + toFinePixel(Math.sin(x * 0.025 + 2) * 3);
+  return SHORE_Y + toFinePixel(Math.sin(x * 0.025 + 2) * 3);
 }
 
 // The colors of the forest on the far shore. About one tree in four is a bit yellow.
@@ -123,7 +122,7 @@ function drawBayForest(colors, fromX, toX) {
 // The water and the lawn, without the details, for the strip between two scenes (see joins.js).
 // getGroundTopY gives the top edge of the lawn.
 export function drawBayBase(colors, time, fromX, toX, getGroundTopY) {
-  drawWaterDownToBottom(colors.lake, LAWN_TOP_Y + 6, fromX, toX);
+  drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
   // The grass and the flowers go on into the join, and fade out with this side of it.
   const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
@@ -169,8 +168,8 @@ function drawBayLand(colors) {
 
 export function drawBay(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, LAWN_TOP_Y + 6);
-  drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, LAWN_TOP_Y - 4);
+  drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, SHORE_Y + 6);
+  drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, SHORE_Y - 4);
   drawCached("bay", colors, () => drawBayLand(colors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);

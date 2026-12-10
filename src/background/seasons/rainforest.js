@@ -3,7 +3,7 @@
 // jungle on the far shore with the skyline in front, green water, and a jungle floor with a red earth
 // path, a big jungle tree, banana plants with split leaves, ferns and red heliconia flowers.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
 import { makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
@@ -75,8 +75,6 @@ export const RAINFOREST_COLORS = {
   heliconiaTip: "#f2c23a",
 };
 
-// All scenes have their shore at about y 140, so the shore stays level from scene to scene.
-const FLOOR_TOP_Y = 140;
 // Tropical butterflies (see animals.js).
 const RAINFOREST_BUTTERFLIES = ["morpho", "sulphur", "julia"];
 
@@ -117,12 +115,12 @@ export const RAINFOREST_MODELS = [
   ...BANANA_PLANTS.map((plant) => makeBananaPlantModel(plant)),
 ];
 
-const bayShines = makeRandomPoints(20, HORIZON_Y + 6, FLOOR_TOP_Y - 4, 501);
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, FLOOR_TOP_Y + 4, HEIGHT, 502);
+const bayShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 501);
+const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 502);
 
 // The top edge of the jungle floor goes up and down, a bit more than a lawn.
 export function getFloorTopY(x) {
-  return FLOOR_TOP_Y + toFinePixel(Math.sin(x * 0.035 + 4) * 3);
+  return SHORE_Y + toFinePixel(Math.sin(x * 0.035 + 4) * 3);
 }
 
 function getRainforestForestColors(colors) {
@@ -317,7 +315,7 @@ function makeHeliconiaModel(name, x, groundY) {
 // The water and the jungle floor, without the details, for the strip between two scenes (see joins.js).
 // getGroundTopY gives the top edge of the floor.
 export function drawRainforestBase(colors, time, fromX, toX, getGroundTopY) {
-  drawWaterDownToBottom(colors.lake, FLOOR_TOP_Y + 6, fromX, toX);
+  drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
   drawGrassBlades(getPointsInStrip(grassBlades, fromX, toX, getGroundTopY), colors.grassTuft);
   drawWalkPath(colors, false, fromX, toX);
@@ -349,7 +347,7 @@ function drawRainforestLand(colors) {
 
 export function drawRainforest(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, FLOOR_TOP_Y + 6);
+  drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, SHORE_Y + 6);
   drawCached("rainforest", colors, () => drawRainforestLand(colors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
