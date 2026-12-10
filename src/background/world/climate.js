@@ -515,6 +515,15 @@ export function hasRainforestAt(latitude, longitude) {
   return isRainforestWith(climate.monthTemperatures, climate.monthRain);
 }
 
+// The rain of the SEASON_CORE_MONTHS months from coreStart (see findCoreStart).
+function getCoreRain(monthRain, coreStart) {
+  const coreRain = [];
+  for (let step = 0; step < SEASON_CORE_MONTHS; step++) {
+    coreRain.push(monthRain[getMonthAfter(coreStart, step)]);
+  }
+  return coreRain;
+}
+
 // True when the summer is dry (see DRY_SUMMER_BELOW_MM), with these month means and month rain in mm.
 // Summer and winter are the 3 warmest and the 3 coldest months in a row. False when the rain is not
 // known (null).
@@ -522,10 +531,8 @@ export function hasDrySummer(monthTemperatures, monthRain) {
   if (monthRain === null) {
     return false;
   }
-  const summerStart = findCoreStart(monthTemperatures, 1);
-  const winterStart = findCoreStart(monthTemperatures, -1);
-  const summerRain = [0, 1, 2].map((step) => monthRain[getMonthAfter(summerStart, step)]);
-  const winterRain = [0, 1, 2].map((step) => monthRain[getMonthAfter(winterStart, step)]);
+  const summerRain = getCoreRain(monthRain, findCoreStart(monthTemperatures, 1));
+  const winterRain = getCoreRain(monthRain, findCoreStart(monthTemperatures, -1));
   const driestSummer = Math.min(...summerRain);
   if (driestSummer < DRY_SUMMER_BELOW_MM && driestSummer < Math.max(...winterRain) / 3) {
     return true;

@@ -25,12 +25,6 @@ export function pictureToCells(rows) {
   return cells;
 }
 
-// Draws a picture made of "#" and "." rows, one grid step for each "#".
-export function drawPixelPicture(rows, x, y) {
-  pictureToCells(rows).forEach(([column, row]) => {
-    ctx.fillRect(x + column, y + row, 1, 1);
-  });
-}
 
 // Draws a picture in several colors. Each letter in rows is a key of palette, for example
 // { y: "#ffd84a" }. "." is empty. pixelSize is the size of one letter, in grid steps.

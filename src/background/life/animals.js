@@ -6,7 +6,7 @@
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { easeInOut, pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { drawNothing, makeModel } from "../drawing/models.js";
 import { getWeatherLook } from "../weather/weather.js";
@@ -323,6 +323,8 @@ const ROUND_SECONDS = 16;
 const LANDING_AT = 9;
 const GLIDE_SECONDS = 1;
 const REST_SECONDS = 4;
+const REST_FROM = LANDING_AT + GLIDE_SECONDS;
+const REST_TO = REST_FROM + REST_SECONDS;
 // The flowers a butterfly may land on: within this many steps of the middle of its path, on the
 // meadow above the walk path.
 const FLOWER_REACH = 30;
@@ -350,30 +352,20 @@ export function getRestFlower(flight, flowers) {
   return nearest;
 }
 
-// A smooth step from 0 to 1, so a glide starts and ends slowly.
-function easeInOut(share) {
-  return share * share * (3 - 2 * share);
-}
-
 // Where the butterfly is, and if it rests: { x, y, isResting }. y is the foot of the body.
 export function getButterflySpot(flight, flightTime, flower) {
   const spot = getFlightSpot(flight, flightTime);
-  if (flower === null) {
-    return { ...spot, isResting: false };
-  }
   const roundTime = ((flightTime % ROUND_SECONDS) + ROUND_SECONDS) % ROUND_SECONDS;
-  const restFrom = LANDING_AT + GLIDE_SECONDS;
-  const restTo = restFrom + REST_SECONDS;
-  if (roundTime < LANDING_AT || roundTime >= restTo + GLIDE_SECONDS) {
+  if (flower === null || roundTime < LANDING_AT || roundTime >= REST_TO + GLIDE_SECONDS) {
     return { ...spot, isResting: false };
   }
-  if (roundTime >= restFrom && roundTime < restTo) {
+  if (roundTime >= REST_FROM && roundTime < REST_TO) {
     return { x: flower.x, y: flower.y, isResting: true };
   }
-  // A glide down to the flower, or up from it.
+  // A glide down to the flower, or up from it. The glide starts and ends slowly.
   let share = (roundTime - LANDING_AT) / GLIDE_SECONDS;
-  if (roundTime >= restTo) {
-    share = 1 - (roundTime - restTo) / GLIDE_SECONDS;
+  if (roundTime >= REST_TO) {
+    share = 1 - (roundTime - REST_TO) / GLIDE_SECONDS;
   }
   const amount = easeInOut(share);
   return {
