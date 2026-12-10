@@ -1,10 +1,11 @@
-// The scenes of the world for the shown place: one scene for each season it has, and more summer
-// scenes for a place with summer all year.
+// The season the page shows, the date the sun follows for a test season, and the scenes of the world
+// for the shown place: one scene for each season it has, and more summer scenes for a place with summer
+// all year.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTestValue } from "../src/core/test-values.js";
 import { place } from "../src/place/place.js";
-import { getPlaceSceneRing, getSeason } from "../src/background/world/season.js";
+import { getPlaceSceneRing, getSeason, getSunDate } from "../src/background/world/season.js";
 import { SCENES, getScenesOfSeason } from "../src/background/world/scenes.js";
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
@@ -107,5 +108,58 @@ describe("the summer scenes by the land", () => {
     vi.stubGlobal("fetch", () => Promise.reject(new Error("no network")));
     setTestValue("climate", "mild");
     expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "spring"]);
+  });
+});
+
+describe("getSeason", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("follows the calendar while the climate is not known: summer in July in the north, winter in the south", () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    const july = new Date(2026, 6, 15, 12);
+    place.latitude = OSLO.latitude;
+    expect(getSeason(july)).toBe("summer");
+    place.latitude = -33.87;
+    expect(getSeason(july)).toBe("winter");
+  });
+
+  it("follows the climate of the place once it is known: a place warm all year is summer in January", async () => {
+    // A year of days at 27 degrees C: summer all year.
+    const days = [];
+    for (let month = 1; month <= 12; month++) {
+      days.push("2015-" + String(month).padStart(2, "0") + "-15");
+    }
+    const answer = { daily: { time: days, temperature_2m_mean: days.map(() => 27) } };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => answer }));
+    // 25 degrees north, outside the guess near the equator (see season.js), so the calendar gives
+    // winter until the answer comes.
+    place.latitude = 25.3;
+    place.longitude = 55.3;
+    const january = new Date(2026, 0, 15, 12);
+
+    expect(getSeason(january)).toBe("winter");
+    await vi.waitFor(() => expect(getSeason(january)).toBe("summer"));
+  });
+});
+
+describe("getSunDate", () => {
+  afterEach(() => {
+    setTestValue("season", null);
+    vi.unstubAllGlobals();
+  });
+
+  it("gives a test summer a summer day south of the equator too", () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    setTestValue("season", "summer");
+    const now = new Date(2026, 10, 21, 12);
+    place.latitude = 59.91;
+    place.longitude = 10.75;
+    expect(getSunDate(now).getMonth()).toBe(6);
+    // Sydney, with a place no other test uses, so its climate is not known.
+    place.latitude = -33.87;
+    place.longitude = 151.21;
+    expect(getSunDate(now).getMonth()).toBe(0);
   });
 });

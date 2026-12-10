@@ -6,7 +6,7 @@
 import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
 import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
-import { getSkyLightPosition, getSunDate, getSunTimes, isSunUp } from "./sky/sun.js";
+import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
 import { askForRealLocation, place } from "../place/place.js";
 import {
   drawBirds,
@@ -57,7 +57,7 @@ let lastLayerTime = -Infinity;
 // for the page time now. time is the world clock, for the clouds that pass in front of the light.
 function getSkyState(now, time) {
   const hour = getCurrentHour(now);
-  const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
+  const sunTimes = getPlaceSunTimes(now);
   const moonPhase = getMoonPhase(now);
   const isSun = isSunUp(hour, sunTimes);
   const skyColors = addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun);

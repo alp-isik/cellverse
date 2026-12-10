@@ -3,7 +3,7 @@
 // place, the season the camera shows and the time of day.
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
-import { getSunDate, getSunTimes, getTimeOfDay } from "../background/sky/sun.js";
+import { getPlaceSunTimes, getTimeOfDay } from "../background/sky/sun.js";
 import { place } from "../place/place.js";
 import { getSeasonInView } from "../background/world/camera.js";
 
@@ -11,7 +11,7 @@ const sceneCanvas = document.getElementById("background");
 
 function updateSceneLabel() {
   const now = getPageTime();
-  const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
+  const sunTimes = getPlaceSunTimes(now);
   const timeOfDay = getTimeOfDay(getCurrentHour(now), sunTimes);
   const label = `A pixel-art scene of ${place.name}: ${getSeasonInView(now)}, ${timeOfDay}`;
   // The label is set again only when it changes.

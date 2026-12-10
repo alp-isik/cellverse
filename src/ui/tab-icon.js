@@ -4,8 +4,7 @@
 
 import { getPageTime, getCurrentHour } from "../core/time.js";
 import { getSeason } from "../background/world/season.js";
-import { getSunDate, getSunTimes, isSunUp } from "../background/sky/sun.js";
-import { place } from "../place/place.js";
+import { getPlaceSunTimes, isSunUp } from "../background/sky/sun.js";
 import { makeIconPicture, drawIconPicture, ICON_GRID_SIZE } from "./icon-picture.js";
 
 const tabIconLink = document.getElementById("tab-icon");
@@ -17,7 +16,7 @@ let shownLookKey = "";
 
 function getPageLook() {
   const now = getPageTime();
-  const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
+  const sunTimes = getPlaceSunTimes(now);
   const light = isSunUp(getCurrentHour(now), sunTimes) ? "day" : "night";
   return { season: getSeason(now), leftLight: light, rightLight: light };
 }
