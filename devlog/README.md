@@ -57,6 +57,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world)                                                          |
 | 50  | 2026-12-10 | [Farms that stand free](#50-farms-that-stand-free)                                                                          |
 | 51  | 2026-12-10 | [Bug fixes from the review, and cloud shadows on the ground](#51-bug-fixes-from-the-review-and-cloud-shadows-on-the-ground) |
+| 52  | 2026-12-10 | [Every file has one job](#52-every-file-has-one-job)                                                                        |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -238,3 +239,13 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 - Changed: the README is for a new reader. The first line is about the cells and the display modes, with a new GIF, a still of 4 display modes and a "How it's built" list. The manual for the panel, the keys and the address moved to `docs/usage.md`.
 - Changed: the plan holds only Now, Next, Later and Decisions. The size table moved to `docs/sizes.md` and the climate study to `docs/climate-study.md`. Entries 1 to 37 of this devlog moved to their own files.
+
+## 52. Every file has one job
+
+2026-12-10
+
+- Changed: 20 layout moves, each its own commit, with no change to the look (196 screenshots the same before and after). Big files are split by job: the sky, the animals, the summer scene, the people, the weather, the camera, the panel and edit mode. The place facts moved to `src/place/`, the browser storage to `core/storage.js`, one answer cache to `core/place-cache.js`. Copies of the same helper became one.
+- Changed: `/simplify` merged 3 meadow drawers into one, 2 fair-weather checks into one, and fixed comments that named old files.
+- Fixed: the park fills up one group an hour in the morning, like it thins out in the evening (all 4 groups from 8, before at 7 the family and the kid came at once).
+- Fixed: a tour for a visitor who asked for less motion jumps from scene to scene, so the page draws 30 frames a second, not 60.
+- Learned: a build does not catch a lost import of a name that the code still uses. The screenshots and ESLint `no-undef` did.
