@@ -121,7 +121,7 @@ const CHARACTER_GAP = 1;
 const BOLD_EXTRA = 1;
 const TEXT_COLOR = "#ffffff";
 // A hard shadow keeps the big clock digits easy to read on light scenes, like snow.
-const SHADOW_COLOR = "rgba(0, 0, 0, 0.3)";
+const SHADOW_COLOR = "rgba(0, 0, 0, 0.7)";
 // The small text has a dark outline all around, so it stays easy to read also in front of the sun.
 // Over a white sky, the outline gives the white text a contrast of about 8:1 (WCAG AA asks 4.5:1).
 const OUTLINE_COLOR = "rgba(0, 0, 0, 0.7)";
