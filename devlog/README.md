@@ -52,6 +52,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
 | 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
 | 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach) |
+| 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world) |
 
 ## 1. First clock
 
@@ -787,6 +788,13 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed (tidy): one `wrap` helper in `drawing/math.js` for the 7 places that keep a value inside a range that goes around (the hour, the scene ring, the walkers). Same pixels.
 
 ![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
+
+## 49. One clock for the whole world
+
+2026-12-10
+
+- Learned: the full day speed is too fast to see: at 1 h/s a boat would cross the screen about 50 times a second.
+- Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: only the beach and snow cases changed; a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
 
 ## Next
 

@@ -11,9 +11,10 @@ import { WORLD_SPACING } from "../src/background/world/layout.js";
 const NEXT_SEASON_END = WORLD_SPACING + WIDTH;
 const LARGEST_STEP = 2;
 
-function getDrawnXs(groupIndex, gap, time) {
-  const x = getWalkerX(groupIndex, gap, time);
-  const nextX = x + WORLD_SPACING;
+// canSit and nextCanSit: if the season and the next season have a bench the couple can sit on.
+function getDrawnXs(groupIndex, gap, time, canSit, nextCanSit) {
+  const x = getWalkerX(groupIndex, gap, time, canSit);
+  const nextX = getWalkerX(groupIndex, gap, time, nextCanSit) + WORLD_SPACING;
   const drawnXs = [];
   if (x >= 0 && x < WORLD_SPACING) {
     drawnXs.push(x);
@@ -42,13 +43,21 @@ const WALKERS = [0, 1, 2, 3].flatMap((groupIndex) => [
 describe("getWalkerX", () => {
   it("moves each walker only a small step at a time, except at the far ends of the two seasons", () => {
     const timeStep = 0.05;
+    const benchMixes = [
+      [true, true],
+      [true, false],
+      [false, true],
+      [false, false],
+    ];
     for (const { groupIndex, gap } of WALKERS) {
-      // 1000 seconds is more than one round of the slowest group.
-      for (let time = 0; time < 1000; time += timeStep) {
-        const before = getDrawnXs(groupIndex, gap, time);
-        const after = getDrawnXs(groupIndex, gap, time + timeStep);
-        expect(isEachNearOrAtFarEnd(after, before), `group ${groupIndex} pops up at ${time.toFixed(2)} s`).toBe(true);
-        expect(isEachNearOrAtFarEnd(before, after), `group ${groupIndex} vanishes at ${time.toFixed(2)} s`).toBe(true);
+      for (const [canSit, nextCanSit] of benchMixes) {
+        // 1000 seconds is more than one round of the slowest group.
+        for (let time = 0; time < 1000; time += timeStep) {
+          const before = getDrawnXs(groupIndex, gap, time, canSit, nextCanSit);
+          const after = getDrawnXs(groupIndex, gap, time + timeStep, canSit, nextCanSit);
+          expect(isEachNearOrAtFarEnd(after, before), `group ${groupIndex} pops up at ${time.toFixed(2)} s`).toBe(true);
+          expect(isEachNearOrAtFarEnd(before, after), `group ${groupIndex} vanishes at ${time.toFixed(2)} s`).toBe(true);
+        }
       }
     }
   });
@@ -59,12 +68,63 @@ describe("the couple's stop", () => {
   const benchMiddleLeft = 159.5;
 
   it("stands still at the stop for 20 seconds, then walks on to the left", () => {
-    const stopX = getWalkerX(3, 0, 10);
+    const stopX = getWalkerX(3, 0, 10, true);
     expect(stopX).toBeCloseTo(benchMiddleLeft);
-    expect(getWalkerX(3, 0, 25)).toBeCloseTo(benchMiddleLeft);
-    expect(getWalkClock(3, 15).isStopped).toBe(true);
-    expect(getWalkClock(3, 30).isStopped).toBe(false);
-    expect(getWalkerX(3, 0, 30)).toBeLessThan(benchMiddleLeft);
+    expect(getWalkerX(3, 0, 25, true)).toBeCloseTo(benchMiddleLeft);
+    expect(getWalkClock(3, 15, true).isStopped).toBe(true);
+    expect(getWalkClock(3, 30, true).isStopped).toBe(false);
+    expect(getWalkerX(3, 0, 30, true)).toBeLessThan(benchMiddleLeft);
+  });
+
+  it("stops now and then, for 10 to 30 seconds, and never jumps", () => {
+    const stops = [];
+    let stoppedSeconds = 0;
+    let lastX = getWalkerX(3, 0, 0, true);
+    let walkPasts = 0;
+    for (let time = 0.1; time < 2000; time += 0.1) {
+      const x = getWalkerX(3, 0, time, true);
+      // A step of 0.1 s moves the couple a fraction of a step, also where the loop wraps around.
+      const moved = Math.min(Math.abs(x - lastX), 480 - Math.abs(x - lastX));
+      expect(moved).toBeLessThan(1);
+      lastX = x;
+      if (getWalkClock(3, time, true).isStopped) {
+        stoppedSeconds += 0.1;
+      } else if (stoppedSeconds > 0) {
+        stops.push(stoppedSeconds);
+        stoppedSeconds = 0;
+      }
+      // At the stop, with no stop a second before or after: a walk past.
+      const isNearStop = Math.abs(x - benchMiddleLeft) < 0.5;
+      if (isNearStop && !getWalkClock(3, time - 1, true).isStopped && !getWalkClock(3, time + 1, true).isStopped) {
+        walkPasts++;
+      }
+    }
+    expect(stops.length).toBeGreaterThan(5);
+    for (const seconds of stops) {
+      expect(seconds).toBeGreaterThan(9.9);
+      expect(seconds).toBeLessThan(30.1);
+    }
+    // Some rounds the couple walks past the bench without a stop.
+    expect(walkPasts).toBeGreaterThan(0);
+  });
+
+  it("never stops where there is no bench, and is at the same spot in the joins", () => {
+    let lastX = getWalkerX(3, 0, 0, false);
+    for (let time = 0.1; time < 2000; time += 0.1) {
+      expect(getWalkClock(3, time, false).isStopped).toBe(false);
+      // Slow or not, it moves: at least a fifth of a step each 0.1 s, also where the loop wraps around.
+      const x = getWalkerX(3, 0, time, false);
+      const moved = Math.min(Math.abs(x - lastX), 480 - Math.abs(x - lastX));
+      expect(moved).toBeGreaterThan(0.2);
+      lastX = x;
+      for (const gap of [0, 0.8]) {
+        const atBench = getWalkerX(3, gap, time, true);
+        // Outside the scene, from x 0 to 320, the walker is in a join.
+        if (atBench < 0 || atBench > 320) {
+          expect(getWalkerX(3, gap, time, false)).toBeCloseTo(atBench);
+        }
+      }
+    }
   });
 
   it("never stops the other groups", () => {

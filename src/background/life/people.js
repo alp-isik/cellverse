@@ -3,7 +3,7 @@
 // sizes.js). Their legs and arms swing as they walk.
 // They dress for the season and the weather (see clothes.js). In the rain they carry umbrellas. At
 // night fewer people walk, late at night no one, and in a storm everyone stays home. The older couple
-// stops for a while in the middle of each scene: on the bench where there is one, else to look at the view.
+// now and then sits on the bench in the middle of a scene. Where there is no bench, it strolls on slower.
 
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
@@ -70,11 +70,19 @@ const GROUPS = [
 ];
 // Where the people walk: the bottom of their feet, near the front of the scene.
 const WALK_Y = 177;
-// The older couple (group 3) stops in the middle of each scene for a while, at the same moment in
-// every scene, so a walker that goes from one scene into the next is at the same spot in both. x is
+// The older couple (group 3) now and then sits on the bench in the middle of a scene, at the same moment
+// in every scene, so a walker that goes from one scene into the next is at the same spot in both. x is
 // where the first of them stops: on the left half of the bench. The second one, a gap behind, gets
 // the right half. Their walk clock stands still while they stop (see getWalkClock).
-const STOP = { group: 3, x: BENCH_BOX.left + 4.5, seconds: 20 };
+const STOP = { group: 3, x: BENCH_BOX.left + 4.5 };
+// How long the couple stops in each round, in seconds. 0 is a round they walk past. The list looks
+// random, so the stops do not come like clockwork. After the last round it starts again.
+const STOP_SECONDS_EACH_ROUND = [20, 0, 14, 28, 0, 0, 11, 0, 25, 17, 0, 30];
+const ALL_STOPS_SECONDS = STOP_SECONDS_EACH_ROUND.reduce((sum, seconds) => sum + seconds, 0);
+// The stretch on each side of the stop where the couple slows down when it cannot sit. Both of them
+// stay inside the scene on it (the stop is near the middle, at x 160 of 320), also a walker 3 m behind,
+// so the joins, where one scene hands the walkers over to the next, never see the slow part.
+const STROLL_STEPS = 120;
 // Where there is a bench, the couple leaves the path on a slope up to the grass behind the bench,
 // walks along behind it, sits, and goes down to the path again on the other side. The feet are at
 // BEHIND_BENCH_Y behind the bench, and back on WALK_Y SLOPE_TO steps beside it. The slope is short, so
@@ -138,36 +146,71 @@ export function getGroupCountOut(hour) {
 // it, and on into the next season. Its loop is one season and one join long (WORLD_SPACING), half a
 // join past each edge. So where it leaves a join, the same walker of the season on the other side
 // comes in at the same spot (see drawJoinPiece in camera.js), and nobody vanishes or pops up in view.
-export function getWalkerX(groupIndex, gap, time) {
+// canSit is true where the scene has a bench the couple can sit on (see getWalkClock).
+export function getWalkerX(groupIndex, gap, time, canSit) {
   const group = GROUPS[groupIndex];
   const stepsPerMeter = getStepsPerMeter(WALK_Y);
-  const walkedSteps = getWalkClock(groupIndex, time).seconds * group.speed * stepsPerMeter * group.direction;
+  const walkedSteps = getWalkClock(groupIndex, time, canSit).seconds * group.speed * stepsPerMeter * group.direction;
   const groupX = wrap(group.startX + walkedSteps, WORLD_SPACING);
   return groupX - JOIN_WIDTH / 2 - gap * stepsPerMeter * group.direction;
 }
 
 // How long a group has walked by time, in seconds, and if it stands still now: { seconds, isStopped }.
-// For the couple that stops (STOP), it is the time less its stops so far. Each round of the scene it
-// walks one loop, then stops once, when its first walker reaches STOP.x.
-export function getWalkClock(groupIndex, time) {
+// For the couple that stops (STOP), each round has a stretch around STOP.x, STROLL_STEPS on each side,
+// that takes the walk time plus that round's stop (STOP_SECONDS_EACH_ROUND). Where the couple canSit,
+// it walks to the stop, sits, and walks on. Where it cannot, it strolls the whole stretch slower. So
+// the couple only stops at a real bench, and leaves the stretch at the same moment in every scene.
+export function getWalkClock(groupIndex, time, canSit) {
   if (groupIndex !== STOP.group) {
     return { seconds: time, isStopped: false };
   }
   const group = GROUPS[groupIndex];
   const stepsPerSecond = group.speed * getStepsPerMeter(WALK_Y);
   const loopSeconds = WORLD_SPACING / stepsPerSecond;
-  // When the group first reaches the stop, from time 0 (see getWalkerX).
+  const halfStretchSeconds = STROLL_STEPS / stepsPerSecond;
+  // When the group first reaches the start of the stretch, from time 0 (see getWalkerX).
   const stopGroupX = STOP.x + JOIN_WIDTH / 2;
   const stepsToStop = wrap((stopGroupX - group.startX) * group.direction, WORLD_SPACING);
-  const firstStop = stepsToStop / stepsPerSecond;
-  // Each round: the stop, then one loop.
-  const roundSeconds = STOP.seconds + loopSeconds;
-  const rounds = Math.floor((time - firstStop) / roundSeconds);
-  const intoRound = time - firstStop - rounds * roundSeconds;
-  return {
-    seconds: firstStop + rounds * loopSeconds + Math.max(0, intoRound - STOP.seconds),
-    isStopped: intoRound < STOP.seconds,
-  };
+  const firstStretch = stepsToStop / stepsPerSecond - halfStretchSeconds;
+  // How many times the whole list of rounds has passed, and how far into the list time is now.
+  const roundCount = STOP_SECONDS_EACH_ROUND.length;
+  const listSeconds = ALL_STOPS_SECONDS + roundCount * loopSeconds;
+  const lists = Math.floor((time - firstStretch) / listSeconds);
+  let intoList = time - firstStretch - lists * listSeconds;
+  let walkedSeconds = firstStretch + lists * roundCount * loopSeconds;
+  // Each round: the stretch, then the rest of the loop.
+  const restSeconds = loopSeconds - 2 * halfStretchSeconds;
+  for (const stopSeconds of STOP_SECONDS_EACH_ROUND) {
+    const stretchSeconds = 2 * halfStretchSeconds + stopSeconds;
+    if (intoList < stretchSeconds) {
+      const onStretch = walkStretch(intoList, halfStretchSeconds, stopSeconds, canSit);
+      return { seconds: walkedSeconds + onStretch.seconds, isStopped: onStretch.isStopped };
+    }
+    intoList -= stretchSeconds;
+    walkedSeconds += 2 * halfStretchSeconds;
+    if (intoList < restSeconds) {
+      return { seconds: walkedSeconds + intoList, isStopped: false };
+    }
+    intoList -= restSeconds;
+    walkedSeconds += restSeconds;
+  }
+  // Rounding can leave a tiny rest at the very end of the list: that is the start of the next one.
+  return { seconds: walkedSeconds, isStopped: false };
+}
+
+// The walk clock on the stretch around a stop, from its start: { seconds walked, isStopped }.
+function walkStretch(intoStretch, halfStretchSeconds, stopSeconds, canSit) {
+  if (!canSit) {
+    const slowShare = (2 * halfStretchSeconds) / (2 * halfStretchSeconds + stopSeconds);
+    return { seconds: intoStretch * slowShare, isStopped: false };
+  }
+  if (intoStretch < halfStretchSeconds) {
+    return { seconds: intoStretch, isStopped: false };
+  }
+  if (intoStretch < halfStretchSeconds + stopSeconds) {
+    return { seconds: halfStretchSeconds, isStopped: true };
+  }
+  return { seconds: intoStretch - stopSeconds, isStopped: false };
 }
 
 // Where the feet of a walker at x are, in y. The couple that stops leaves the path where there is a
@@ -201,7 +244,7 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   const isCold = isBreathVisible(season);
   const isDark = isNight(sky);
   const clothesKind = getClothesKind(season, sceneName, isDark);
-  // In the snow nobody sits down, so the couple only stops on the path. In the rain they stay home.
+  // The couple stops only at a bench, and not in the snow: else it strolls on (see getWalkClock).
   const canSit = BENCH_SCENES.includes(sceneName) && getWeatherLook().snow === 0;
 
   // The people behind the bench first, so the people on the path walk in front of them.
@@ -210,19 +253,20 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
     if (person.group >= groupCount) {
       return;
     }
-    const x = getWalkerX(person.group, person.gap, time);
+    const x = getWalkerX(person.group, person.gap, time, canSit);
     walkers.push({ person, i, x, footY: getFootY(person.group, x, canSit) });
   });
   const offPath = walkers.filter((walker) => walker.footY < WALK_Y);
   const onPath = walkers.filter((walker) => walker.footY === WALK_Y);
-  const drawWalker = (walker) => drawWalkerOfScene(walker, time, sky, { clothesKind, isDark, isCold, hasUmbrellas, shiftX });
+  const drawWalker = (walker) =>
+    drawWalkerOfScene(walker, time, sky, { clothesKind, isDark, isCold, hasUmbrellas, canSit, shiftX });
 
   offPath.forEach(drawWalker);
   if (DOG.group < groupCount) {
     const group = GROUPS[DOG.group];
     const dogColors = tintColors({ fur: DOG.fur, dark: DOG.dark, leash: DOG.leash }, sky.colors.tint, sky.colors.tintAmount);
-    const dogX = getWalkerX(DOG.group, DOG.gap, time) + shiftX;
-    const ownerX = getWalkerX(DOG.group, 0, time) + shiftX;
+    const dogX = getWalkerX(DOG.group, DOG.gap, time, canSit) + shiftX;
+    const ownerX = getWalkerX(DOG.group, 0, time, canSit) + shiftX;
     drawDogOnLeash(dogColors, dogX, ownerX, time * group.speed, group.direction);
   }
   onPath.forEach(drawWalker);
@@ -233,7 +277,7 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
 function drawWalkerOfScene(walker, time, sky, scene) {
   const { person, i, footY } = walker;
   const group = GROUPS[person.group];
-  const clock = getWalkClock(person.group, time);
+  const clock = getWalkClock(person.group, time, scene.canSit);
   const walkedMeters = clock.seconds * group.speed;
   const x = walker.x + scene.shiftX;
   const outfit = getOutfit(i, person, scene.clothesKind, scene.isDark);
