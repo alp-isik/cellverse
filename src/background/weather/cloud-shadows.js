@@ -4,7 +4,7 @@
 // the trees and houses that stand on it, so a tree in front of a shadow covers it.
 
 import { FINE_PIXEL, HEIGHT, ctx, toFinePixel } from "../drawing/canvas.js";
-import { getCloudBottoms } from "../sky/sky.js";
+import { getCloudBottoms } from "../sky/clouds.js";
 
 const SHADOW_COLOR = "#1c2a3a";
 const SHADOW_OPACITY = 0.14;

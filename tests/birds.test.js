@@ -1,7 +1,7 @@
 // The kind of birds on a trip across the sky follows the season, true to nature.
 
 import { describe, expect, it } from "vitest";
-import { getBirdKind } from "../src/background/sky/sky.js";
+import { getBirdKind } from "../src/background/life/birds.js";
 
 // Trips 0 to 99, to see each kind that a rule allows.
 function getKinds(birdCount, season) {

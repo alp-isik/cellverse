@@ -13,16 +13,7 @@ import { getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { getPageTime, toShownTime } from "../../core/time.js";
 import { place } from "../../place/place.js";
-
-// From this much night (the sky's starBrightness: 0 by day, 1 at night), the day animals hide.
-const NIGHT_SHARE = 0.5;
-
-export function isNight(sky) {
-  if (sky.colors.starBrightness >= NIGHT_SHARE) {
-    return true;
-  }
-  return false;
-}
+import { isNight } from "../sky/sky-colors.js";
 
 // True on a dry day with no storm, when the butterflies and the gulls fly.
 function isFlyingWeather(sky) {

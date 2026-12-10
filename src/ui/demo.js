@@ -29,7 +29,7 @@ import {
   wrapHour,
 } from "../background/sky/sun.js";
 import { place } from "../place/place.js";
-import { getSkyColors } from "../background/sky/sky.js";
+import { getSkyColors } from "../background/sky/sky-colors.js";
 import { getSeason, placeHasSeason } from "../background/world/season.js";
 import { SCENES, getScenesOfSeason } from "../background/world/scenes.js";
 import {

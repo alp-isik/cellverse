@@ -17,7 +17,7 @@ const DAYS_PER_MOON_CYCLE = 29.530588853;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 // A full moon makes the night this much less dark, and a new moon this much darker (see tintAmount
-// in sky.js). Half of it each way.
+// in sky-colors.js). Half of it each way.
 const MOON_NIGHT_BRIGHTNESS = 0.1;
 
 export function getMoonPhase(date) {

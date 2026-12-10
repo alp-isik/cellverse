@@ -136,7 +136,7 @@ export function isSunUp(hour, sunTimes) {
 }
 
 // Returns "dawn", "day", "dusk" or "night". A polar night is night all day, and a midnight sun is day
-// all day. Their sky follows the real height of the sun (see getSkyColors in sky.js).
+// all day. Their sky follows the real height of the sun (see getSkyColors in sky-colors.js).
 export function getTimeOfDay(hour, sunTimes) {
   if (sunTimes.polar === "night") {
     return "night";
