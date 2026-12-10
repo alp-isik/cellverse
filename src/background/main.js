@@ -28,12 +28,12 @@ import {
   skyLayer,
   updateCamera,
 } from "./world/camera.js";
+import { startWeather } from "./weather/weather.js";
 import {
   addWeatherToSky,
   drawWeatherInFront,
   getVisibleStarBrightness,
-  startWeather,
-} from "./weather/weather.js";
+} from "./weather/weather-in-scene.js";
 import { drawLightningBolt } from "./weather/thunder.js";
 import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
