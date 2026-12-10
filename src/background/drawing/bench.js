@@ -15,6 +15,8 @@ export const BENCH_COLORS = {
 
 // Where the bench stands in every season, as a model box (see models.js).
 export const BENCH_BOX = { left: 155, top: 163, width: 14, height: 7 };
+// The scenes that have the bench (see season.js). People sit on it there (see people.js).
+export const BENCH_SCENES = ["spring", "autumn", "mildWinter", "summerLake"];
 
 // A park bench seen from behind, facing the lake: 2 wooden slats on the backrest, the edge of the seat
 // under them, and dark iron ends with an armrest and feet. A few fallen leaves lie on it, and a grass
