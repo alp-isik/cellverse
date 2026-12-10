@@ -1,5 +1,5 @@
 // Winter: snowy mountains behind a frozen lake (or the open sea, a frozen river or snowy fields, see
-// water-kinds.js), a pine forest, a log cottage and a Christmas tree.
+// water.js), a pine forest, a log cottage and a Christmas tree.
 
 import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel } from "../../drawing/canvas.js";
 import { mixColors, tintColors } from "../../drawing/colors.js";
@@ -15,11 +15,10 @@ import {
 import { drawCloudShadows } from "../../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
+  MOUNTAIN_HELPER_COLORS,
   NEAR_MOUNTAINS,
   drawMountains,
-  drawWaterDownToBottom,
-  MOUNTAIN_HELPER_COLORS,
-} from "../../drawing/landscape.js";
+} from "../../drawing/mountains.js";
 import {
   FAR_PINE_WIDEST,
   drawPineTree,
@@ -40,9 +39,10 @@ import {
   drawFieldsOfPlace,
   drawSea,
   drawSeaShore,
+  drawWaterDownToBottom,
   getShownWaterKind,
   getWaterBandTopY,
-} from "../../drawing/water-kinds.js";
+} from "../../drawing/water.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const WINTER_COLORS = {
@@ -54,12 +54,12 @@ export const WINTER_COLORS = {
   ice: ["#cfe3f2", "#bfd8ee", "#afcde8"],
   iceShine: "#f2f8fd",
   iceCrack: "#8fb0cf",
-  // By the sea the water stays open (see water-kinds.js): dark, cold blue, and snow on the rocks.
+  // By the sea the water stays open (see water.js): dark, cold blue, and snow on the rocks.
   sea: ["#4e6e8c", "#426280", "#385674"],
   seaShine: "#a8c0d8",
   ...SEA_SHORE_COLORS,
   seaRockSnow: "#f4f8fc",
-  // The fields under snow, by a river or with no water near (see water-kinds.js). The even ones have
+  // The fields under snow, by a river or with no water near (see water.js). The even ones have
   // furrows in farFieldStripes, where the snow lies thin on the ridges.
   farFields: ["#eef4fa", "#e4edf7", "#f4f8fc", "#e8f0f8"],
   farFieldStripes: ["#d4e0ee", "#e4edf7", "#dce6f2", "#e8f0f8"],
@@ -200,7 +200,7 @@ const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SHORE_Y - 3, 401);
 const seaShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 402);
 
 // The frozen lake or river: pale blue ice with white shine lines and a few thin cracks. topY is where
-// the water starts: the horizon, or the top of the river (see water-kinds.js). The fields cover the
+// the water starts: the horizon, or the top of the river (see water.js). The fields cover the
 // ice above the river's far bank. Ice does not move, so nothing here changes with time.
 function drawFrozenLake(colors, topY) {
   drawBands(colors.ice, topY, SHORE_Y + 6);

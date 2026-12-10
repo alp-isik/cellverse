@@ -3,7 +3,7 @@
 
 import { tintColors } from "../drawing/colors.js";
 import { HORIZON_Y } from "../drawing/canvas.js";
-import { getShownWaterKind, getWaterTopY } from "../drawing/water-kinds.js";
+import { getShownWaterKind, getWaterTopY } from "../drawing/water.js";
 import {
   getSpringColors,
   SPRING_MODELS,
@@ -78,10 +78,10 @@ import { getPlaceSceneRing } from "./season.js";
 // like the tide on the summer beach, so it cannot be cached.
 // getGroundTopY(x, time) gives the y where the ground in front starts, so a join can match it.
 // getWaterTopY(x, time) gives the y where the water starts: the horizon, the far bank of a river, or
-// the ground in front where the place has no water (see water-kinds.js). A join matches it too.
+// the ground in front where the place has no water (see water.js). A join matches it too.
 // drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
-// The lake scenes follow the water of the place (see water-kinds.js), so their title and reflection
+// The lake scenes follow the water of the place (see water.js), so their title and reflection
 // are getters.
 // groundColorNames are the colors of the ground, which settled snow turns white (see snow.js).
 // frostColorNames are the colors of the grass, which frost turns white on a cold night (see frost.js).
@@ -158,7 +158,7 @@ export const SCENES = {
   },
 };
 
-// The titles of the scenes that follow the water of the place (see water-kinds.js). The summer lake
+// The titles of the scenes that follow the water of the place (see water.js). The summer lake
 // never stands by the sea: there the beach shows.
 const WINTER_TITLES = { lake: "Frozen lake", river: "Frozen river", sea: "Snowy coast", none: "Snowy fields" };
 

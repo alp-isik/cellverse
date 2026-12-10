@@ -40,7 +40,7 @@ export function setSceneVariant(variant) {
   sceneVariant = variant;
 }
 
-// A name for the land at the place, like "mountains 0.37" (see landscape.js). It is part of the cache
+// A name for the land at the place, like "mountains 0.37" (see mountains.js). It is part of the cache
 // key too, so the cached land is drawn again when the land facts of the place come in.
 let landVariant = "";
 

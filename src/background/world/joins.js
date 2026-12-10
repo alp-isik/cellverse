@@ -30,7 +30,7 @@ import { SHORE_OVERHANG, drawStillStrokeTree, getStrokeTreeColors, makeStrokeTre
 import { drawSwayingPine } from "../drawing/pines.js";
 import { drawBareTree, makeBareTree } from "../drawing/bare-trees.js";
 import { drawGrassTuft } from "../drawing/grass.js";
-import { drawReflection } from "../sky/sky.js";
+import { drawReflection } from "../drawing/water.js";
 import { ISLAND_RIGHT } from "../seasons/summer.js";
 import { drawCrateStack } from "../seasons/harbour.js";
 import { drawBananaPlant } from "../seasons/rainforest.js";

@@ -195,7 +195,7 @@ function getCases() {
   cases.push({ name: "land-hills-summer-night", values: { land: "hills", season: "summer", hour: 23 } });
   cases.push({ name: "land-hills-summer-rain", values: { land: "hills", season: "summer", hour: 12, weather: "rain" } });
   cases.push({ name: "land-hills-join-spring-summer", values: { land: "hills", tour: "paused", cam: 3.5, hour: 12 } });
-  // The water of the place picks the version of each lake scene (see water-kinds.js): by the sea
+  // The water of the place picks the version of each lake scene (see water.js): by the sea
   // (steep, like Bergen), by a river (river, like Cologne) or with no water near (flat, like Berlin).
   // Each season, the mild winter park, and the joins. In the tropics the bay comes after the fields.
   for (const land of ["steep", "river", "flat"]) {

@@ -15,17 +15,15 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
+  MOUNTAIN_HELPER_COLORS,
   NEAR_MOUNTAINS,
   drawMountains,
-  drawWaterDownToBottom,
-  MOUNTAIN_HELPER_COLORS,
-  getPointsInStrip,
-} from "../drawing/landscape.js";
+} from "../drawing/mountains.js";
 import { drawBush, drawShoreForest, drawShoreLine, makeShoreForestModels } from "../drawing/trees.js";
 import { makeBareTreeModel } from "../drawing/bare-trees.js";
 import { drawGrassBlades, drawGrassTuft, drawMeadowGround } from "../drawing/grass.js";
@@ -39,10 +37,11 @@ import {
   drawFieldsOfPlace,
   drawPlaceWater,
   drawSeaShore,
+  drawWaterDownToBottom,
+  getFarShoreColor,
   getPlaceWaterColors,
   hasWaterInFront,
-  getFarShoreColor,
-} from "../drawing/water-kinds.js";
+} from "../drawing/water.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them. They are muted and grey, for a
 // damp winter day.
@@ -54,11 +53,11 @@ export const MILD_WINTER_COLORS = {
   // Open water, grey-blue, with a pale shine.
   lake: ["#7d90a4", "#708498", "#64788d"],
   lakeShine: "#b8c6d4",
-  // By the sea (see water-kinds.js): grey-green open sea, and the rocky shore.
+  // By the sea (see water.js): grey-green open sea, and the rocky shore.
   sea: ["#6e8494", "#627888", "#566c7c"],
   seaShine: "#b0c0cc",
   ...SEA_SHORE_COLORS,
-  // The fields of a place by a river or with no water near (see water-kinds.js), wet and dull:
+  // The fields of a place by a river or with no water near (see water.js), wet and dull:
   // ploughed mud, grey-green pasture, winter wheat and old grass. The even ones have furrows in
   // farFieldStripes.
   farFields: ["#6e5a48", "#7e8e64", "#6a8a54", "#8a9470"],

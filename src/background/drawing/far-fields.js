@@ -1,6 +1,6 @@
 // The far fields: rows of fields from the horizon down, with hedges and their trees between the rows,
 // a gravel road and straw bales on the near field, and farms along the hedges (how a farm looks at the
-// place is in places/farms.js). The scenes with no water, or a river, show them (see water-kinds.js),
+// place is in places/farms.js). The scenes with no water, or a river, show them (see water.js),
 // and the joins carry them on from one scene to the next.
 
 import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
@@ -324,7 +324,7 @@ function drawStrawBales(colors, fromX, toX) {
 }
 
 // The color of the far fields at the horizon, in the haze: the far forest stands on it where there is
-// no shore (see getFarShoreColor in water-kinds.js).
+// no shore (see getFarShoreColor in water.js).
 export function getHazyFieldColor(colors) {
   return mixColors(colors.farFields[1], colors.farFieldHaze, FIELD_HAZE);
 }

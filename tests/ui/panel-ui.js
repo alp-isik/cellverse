@@ -289,7 +289,7 @@ describe("a season in the address", () => {
     const getDays = () =>
       page.evaluate(async () => {
         const { getPageTime, toShownTime } = await import("/src/core/time.js");
-        const { getSunDate } = await import("/src/background/world/season.js");
+        const { getSunDate } = await import("/src/background/sky/sun.js");
         const options = { day: "numeric", month: "short" };
         return {
           pageDay: toShownTime(getPageTime()).toLocaleDateString("en-GB", options),

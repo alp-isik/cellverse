@@ -24,8 +24,8 @@ import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./world/season.js";
 import { setBeachTrees } from "./seasons/summer.js";
 import { getLandAt, getMountainShare, getWaterKind } from "../place/land.js";
-import { setPlaceMountainShare } from "./drawing/landscape.js";
-import { setPlaceWaterKind } from "./drawing/water-kinds.js";
+import { setPlaceMountainShare } from "./drawing/mountains.js";
+import { setPlaceWaterKind } from "./drawing/water.js";
 import { isBigCity } from "./places/skyline.js";
 import { getFarmStyleName } from "./places/farms.js";
 import {
@@ -121,7 +121,7 @@ function putWorldOnScreen(now, time, realTime, sky) {
 }
 
 // Fits the land to the shown place: low hills on flat land, the full mountains where it is steep, the
-// water it really has (see water-kinds.js) and the trees of its beach (see summer.js). The land facts
+// water it really has (see water.js) and the trees of its beach (see summer.js). The land facts
 // and the climate come in a moment after the place changes (see land.js and climate.js), so this runs
 // every frame. The land variant is part of the cache key, so the cached land is drawn again when the
 // land changes. The beach trees change the summer colors, which are part of the key too.

@@ -9,12 +9,11 @@ import { drawModels, drawModelsEachFrame, drawNothing, drawPickedModel, makeMode
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
-  NEAR_MOUNTAINS,
-  drawLake,
-  drawMountains,
-  drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
-} from "../drawing/landscape.js";
+  NEAR_MOUNTAINS,
+  drawMountains,
+} from "../drawing/mountains.js";
+import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../drawing/trees.js";
 import { drawCircle } from "../drawing/shapes.js";
 import { metersToSteps } from "../drawing/sizes.js";
@@ -27,7 +26,7 @@ import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const HARBOUR_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
-  // The fields for a join next to a scene with fields (see water-kinds.js).
+  // The fields for a join next to a scene with fields (see water.js).
   ...SUMMER_FIELD_COLORS,
   // The hills across the harbour, a bit hazy over the city.
   farMountain: "#9db3ae",

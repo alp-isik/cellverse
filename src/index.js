@@ -9,7 +9,7 @@ import "./background/drawing/colors.js";
 import "./background/drawing/math.js";
 import "./background/drawing/shapes.js";
 import "./background/drawing/models.js";
-import "./background/drawing/landscape.js";
+import "./background/drawing/mountains.js";
 import "./background/drawing/trees.js";
 import "./background/drawing/pines.js";
 import "./background/drawing/grass.js";

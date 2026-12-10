@@ -2,13 +2,13 @@
 // is in scenes.js).
 // For testing, add ?season=winter to the address.
 
-import { getShownDate, toShownTime } from "../../core/time.js";
-import { getTestValue } from "../../core/test-values.js";
+import { toShownTime } from "../../core/time.js";
 import { place } from "../../place/place.js";
-import { getBeachTreesAt, getMiddleMonthOf, getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "../../place/climate.js";
+import { getBeachTreesAt, getPlaceSeasons, hasMildWinterAt, hasRainforestAt } from "../../place/climate.js";
 import { isBigCity } from "../places/skyline.js";
 import { getLandAt, getWaterKind } from "../../place/land.js";
 import { SEASON_ORDER } from "./layout.js";
+import { getTestSeason } from "../sky/sun.js";
 
 // The more scenes of summer at a place with summer all year, after the beach. Then the world has more
 // than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
@@ -78,7 +78,7 @@ function getKnownOrGuessedSeasons() {
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
 // A place with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter
 // gets the mild winter scene in place of the frozen lake, and a place away from the sea the summer
-// lake in place of the beach. The lake scenes then follow the water of the place (see water-kinds.js).
+// lake in place of the beach. The lake scenes then follow the water of the place (see water.js).
 export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
   let seasons = SEASON_ORDER;
@@ -161,46 +161,3 @@ function getCalendarSeason(month) {
   return season;
 }
 
-// Counted from 0: 0 is January. The middle month of each season in the north, by the calendar.
-const MIDDLE_MONTH_OF_SEASON = {
-  spring: 3,
-  summer: 6,
-  autumn: 9,
-  winter: 0,
-};
-
-// Returns the season from ?season= in the address, or null if there is no valid one.
-export function getTestSeason() {
-  const testSeason = getTestValue("season");
-  if (Object.keys(MIDDLE_MONTH_OF_SEASON).includes(testSeason)) {
-    return testSeason;
-  }
-  return null;
-}
-
-// The date the sun follows. With ?season= set, it is the 15th of a month in the middle
-// of that season, so a test of summer gets long summer days.
-export function getSunDate(now) {
-  const testSeason = getTestSeason();
-  if (testSeason === null) {
-    return now;
-  }
-  return getShownDate(toShownTime(now).getFullYear(), getMiddleMonthOfSeason(testSeason), 15, 12);
-}
-
-// The middle month of a season at the shown place, counted from 0 (January), for a day in that season.
-// It follows the climate of the place (see climate.js). Without it, it follows the calendar, 6 months
-// later south of the equator: summer in Sydney is in January.
-export function getMiddleMonthOfSeason(season) {
-  const placeSeasons = getPlaceSeasons(place.latitude, place.longitude);
-  if (placeSeasons !== null) {
-    const middleMonth = getMiddleMonthOf(placeSeasons, season);
-    if (middleMonth !== null) {
-      return middleMonth;
-    }
-  }
-  if (place.latitude < 0) {
-    return (MIDDLE_MONTH_OF_SEASON[season] + 6) % 12;
-  }
-  return MIDDLE_MONTH_OF_SEASON[season];
-}

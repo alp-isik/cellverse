@@ -4,18 +4,16 @@
 // path, a big jungle tree, banana plants with split leaves, ferns and red heliconia flowers.
 
 import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
-import { makeRandomPoints } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
-  NEAR_MOUNTAINS,
-  drawLake,
-  drawMountains,
-  drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
-  getPointsInStrip,
-} from "../drawing/landscape.js";
+  NEAR_MOUNTAINS,
+  drawMountains,
+} from "../drawing/mountains.js";
+import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawMeadowGround } from "../drawing/grass.js";
 import { metersToSteps } from "../drawing/sizes.js";
@@ -27,7 +25,7 @@ import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const RAINFOREST_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
-  // The fields for a join next to a scene with fields (see water-kinds.js).
+  // The fields for a join next to a scene with fields (see water.js).
   ...SUMMER_FIELD_COLORS,
   // Jungle hills: deep green near, pale and blue in the mist far away.
   farMountain: "#7fa294",

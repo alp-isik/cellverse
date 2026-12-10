@@ -1,4 +1,4 @@
-// Spring: mountains behind a lake (or the sea, a river or fields, see water-kinds.js), a flower meadow,
+// Spring: mountains behind a lake (or the sea, a river or fields, see water.js), a flower meadow,
 // trees that fit the place and butterflies. The trees are fresh green, cream-white bird cherry in the
 // Nordic countries, or pink cherry in Japan.
 
@@ -13,17 +13,15 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
+  MOUNTAIN_HELPER_COLORS,
   NEAR_MOUNTAINS,
   drawMountains,
-  drawWaterDownToBottom,
-  MOUNTAIN_HELPER_COLORS,
-  getPointsInStrip,
-} from "../drawing/landscape.js";
+} from "../drawing/mountains.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
@@ -44,12 +42,13 @@ import {
   drawFieldsOfPlace,
   drawPlaceWater,
   drawSeaShore,
+  drawWaterDownToBottom,
+  getFarShoreColor,
   getFishTopY,
   getPlaceWaterColors,
   hasWaterInFront,
   hasWaterToTheHorizon,
-  getFarShoreColor,
-} from "../drawing/water-kinds.js";
+} from "../drawing/water.js";
 import { place } from "../../place/place.js";
 import { pickPlaceStyle } from "../places/place-style.js";
 
@@ -61,11 +60,11 @@ const SPRING_COLORS = {
   mountainSnow: "#f2f5fb",
   lake: ["#6aa8dc", "#5a98d0", "#4e8ac4"],
   lakeShine: "#a8d2f2",
-  // By the sea (see water-kinds.js): a deeper, greener blue than the lake, and the rocky shore.
+  // By the sea (see water.js): a deeper, greener blue than the lake, and the rocky shore.
   sea: ["#5a9ac4", "#4a88b6", "#3e7aa8"],
   seaShine: "#a0cce6",
   ...SEA_SHORE_COLORS,
-  // The fields of a place by a river or with no water near (see water-kinds.js), in May: ploughed
+  // The fields of a place by a river or with no water near (see water.js), in May: ploughed
   // soil, grass, young crops and yellow rapeseed. The even ones have furrows in farFieldStripes.
   farFields: ["#9c7a56", "#64a846", "#86c256", "#e4d64e", "#a8d270", "#78b850"],
   farFieldStripes: ["#7c5e40", "#64a846", "#68a242", "#e4d64e", "#8cb858", "#78b850"],
