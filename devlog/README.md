@@ -50,6 +50,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
 | 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
 | 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
+| 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
 
 ## 1. First clock
 
@@ -787,6 +788,16 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Checked with day, night and rain screenshots of spring, the summer lake, the bay and the rainforest. Unit tests for the landing.
 
 ![Spring, the rainforest and the summer lake, before (left) and after (right)](images/46-butterflies.png)
+
+## 47. The couple sits on the bench
+
+2026-12-10 (afk run)
+
+- Added: the older couple stops for 20 seconds in the middle of each scene (Alp: "sometimes the people should get off the road and sit to the bench"). Where there is a bench (spring, autumn, the summer lake, the mild winter park), they walk up a slope behind it, sit down side by side, seen from behind with their heads and shoulders above the backrest, then go down to the path on the other side. Elsewhere, and in falling snow, they stand on the path and look at the view. In the rain they stay home, as before.
+- Learned: the walkers go from one scene into the next through the join, so the stop must happen at the same moment in every scene. Their walk clock stands still while they stop (`getWalkClock`), and only what they do there depends on the scene.
+- Checked with screenshots of the walk up, the sitting, the stop on the beach and in the snow, the unit tests for the stop, and the old test that no walker pops up or vanishes in a join.
+
+![Autumn sitting, autumn and spring on the way up, the beach and the snow stop, before (left) and after (right)](images/47-bench.png)
 
 ## Next
 

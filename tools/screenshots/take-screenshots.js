@@ -131,6 +131,11 @@ function getCases() {
   cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, panel: "on", edit: "" } });
   // The boat on its trip (see boat.js): sailing in summer, and waiting at the pier on the cape in the
   // join between spring and summer. And the lighthouse flash at night, with its streak on the sea.
+  // The older couple stops in the middle of each scene from second 6 to 26: on the bench where there is
+  // one (see people.js), else on the path.
+  cases.push({ name: "bench-sit", values: { season: "autumn", hour: 12, seconds: 15 } });
+  cases.push({ name: "bench-stop-beach", values: { season: "summer", hour: 12, seconds: 15 } });
+  cases.push({ name: "bench-stop-snow", values: { climate: "wet", season: "winter", hour: 12, weather: "snow", seconds: 15 } });
   cases.push({ name: "boat-sailing", values: { season: "summer", hour: 12, seconds: 60 } });
   cases.push({ name: "boat-at-pier", values: { tour: "paused", cam: 3.5, hour: 12, seconds: 115 } });
   cases.push({ name: "lighthouse-flash", values: { season: "summer", hour: 23, seconds: 4 } });
