@@ -6,6 +6,8 @@ Last update: 2026-12-10.
 
 ## Now
 
+First: review the `afk` branch before new work here. Its report is in `HANDOFF.md` on that branch.
+
 Next step: the **display modes sort**, then **the dark foreground frame** (under "A look like Wild n Chill" below): each needs a plan and Alp's yes first.
 
 - [x] **One world clock** (Alp, 2026-12-10: "the entire simulation should have the time as a thing theyre connected as"). Done (devlog entry 49): all motion follows the day speed, capped at 16x; Pause freezes the world; the camera tour stays on real time.
