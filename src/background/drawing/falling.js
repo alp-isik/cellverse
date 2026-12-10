@@ -1,6 +1,7 @@
 // Things that fall from the sky: snow, leaves and petals.
 
 import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "./canvas.js";
+import { wrap } from "./math.js";
 import { getWindStrength } from "../weather/wind.js";
 
 // Snow, leaves or petals that fall down and come back at the top.
@@ -13,7 +14,7 @@ export function drawFallingThings(things, time, settings) {
     const fallSpeed = settings.fallSpeed * (1 + (i % 3) * 0.3);
     const y = (thing.y + time * fallSpeed) % HEIGHT;
     const sway = Math.sin(time * 1.5 + i) * settings.swayWidth;
-    const x = (((thing.x + time * windSpeed + sway) % WIDTH) + WIDTH) % WIDTH;
+    const x = wrap(thing.x + time * windSpeed + sway, WIDTH);
     // Every fourth one is a little bigger.
     let size = settings.size;
     if (i % 4 === 0) {

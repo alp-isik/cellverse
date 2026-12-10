@@ -3,7 +3,7 @@
 import { getTestValue } from "../../core/test-values.js";
 import { getShownUtcOffsetMinutes } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
-import { toRadians } from "../drawing/math.js";
+import { toRadians, wrap } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
 import { showSkylineForCity } from "../places/skyline.js";
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
@@ -267,7 +267,7 @@ export function getHoursFromNoon(hour, sunTimes) {
 
 // An hour kept from 0 up to 24: 24.3 is 0.3, and -1 is 23.
 export function wrapHour(hour) {
-  return ((hour % 24) + 24) % 24;
+  return wrap(hour, 24);
 }
 
 export function isSunUp(hour, sunTimes) {

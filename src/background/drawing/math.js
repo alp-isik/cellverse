@@ -1,5 +1,5 @@
 // Number tools: random points, pseudoRandom for patterns that must stay the same in every frame,
-// a smooth easing curve, and degrees to radians.
+// a smooth easing curve, degrees to radians, and a value kept inside a range that goes around.
 
 import { WIDTH } from "./canvas.js";
 
@@ -48,6 +48,11 @@ export function withSeededRandom(seed, makePart) {
 // Starts slow, moves fast in the middle and ends slow. progress goes from 0 to 1.
 export function easeInOut(progress) {
   return progress * progress * (3 - 2 * progress);
+}
+
+// value kept from 0 up to length, also below 0, for things that go around: wrap(-1, 24) is 23.
+export function wrap(value, length) {
+  return ((value % length) + length) % length;
 }
 
 export function toRadians(degrees) {

@@ -8,6 +8,7 @@
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
+import { wrap } from "../drawing/math.js";
 import { BENCH_BOX, BENCH_GROUND_Y, BENCH_SCENES } from "../drawing/bench.js";
 import { drawModels, drawModelsEachFrame, getModelBox, isShownAtPlace } from "../drawing/models.js";
 import { drawLine } from "../drawing/shapes.js";
@@ -141,7 +142,7 @@ export function getWalkerX(groupIndex, gap, time) {
   const group = GROUPS[groupIndex];
   const stepsPerMeter = getStepsPerMeter(WALK_Y);
   const walkedSteps = getWalkClock(groupIndex, time).seconds * group.speed * stepsPerMeter * group.direction;
-  const groupX = (((group.startX + walkedSteps) % WORLD_SPACING) + WORLD_SPACING) % WORLD_SPACING;
+  const groupX = wrap(group.startX + walkedSteps, WORLD_SPACING);
   return groupX - JOIN_WIDTH / 2 - gap * stepsPerMeter * group.direction;
 }
 

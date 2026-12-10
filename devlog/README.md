@@ -808,6 +808,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: a stroke tree takes a crown shape (`ROUND_CROWN`, `UMBRELLA_CROWN` in `drawing/trees.js`). `?climate=wet` now has the rain of Istanbul too, so it shows the stone pine.
 - Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
 - Fixed (code review): the couple's slope up to the bench is shorter, so they walk in front of the spring tulips and the path light, not over them. A butterfly on the summer lake no longer rests on a flower behind the bench. The drops of a puddle lie past its second pool, and the wet mud follows the main pool.
+- Changed (tidy): one `wrap` helper in `drawing/math.js` for the 7 places that keep a value inside a range that goes around (the hour, the scene ring, the walkers). Same pixels.
 
 ![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
 

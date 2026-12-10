@@ -6,7 +6,7 @@
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
-import { easeInOut, pseudoRandom } from "../drawing/math.js";
+import { easeInOut, pseudoRandom, wrap } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { drawNothing, makeModel } from "../drawing/models.js";
 import { getWeatherLook } from "../weather/weather.js";
@@ -355,7 +355,7 @@ export function getRestFlower(flight, flowers) {
 // Where the butterfly is, and if it rests: { x, y, isResting }. y is the foot of the body.
 export function getButterflySpot(flight, flightTime, flower) {
   const spot = getFlightSpot(flight, flightTime);
-  const roundTime = ((flightTime % ROUND_SECONDS) + ROUND_SECONDS) % ROUND_SECONDS;
+  const roundTime = wrap(flightTime, ROUND_SECONDS);
   if (flower === null || roundTime < LANDING_AT || roundTime >= REST_TO + GLIDE_SECONDS) {
     return { ...spot, isResting: false };
   }
