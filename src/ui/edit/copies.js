@@ -1,7 +1,7 @@
 // The copies of the models in edit mode (see edit.js): the Duplicate, Add and Delete buttons, and how a
 // copy is made, also from another season.
 
-import { WIDTH, redrawCachedLater, toFinePixel } from "../../background/drawing/canvas.js";
+import { WIDTH, toFinePixel } from "../../background/drawing/canvas.js";
 import { makeModel } from "../../background/drawing/models.js";
 import { SCENES, getSeasonColorsLike } from "../../background/world/scenes.js";
 import {
@@ -101,7 +101,6 @@ export function duplicatePickedModel() {
   models.push(copy);
 
   pickModel(copy, editState.season);
-  redrawCachedLater(editState.season);
   saveEdits();
   showEditInfo();
 }
@@ -180,7 +179,6 @@ export function addPartOfKind() {
   models.push(copy);
 
   pickModel(copy, season);
-  redrawCachedLater(season);
   saveEdits();
   showEditInfo();
 }
@@ -198,7 +196,6 @@ export function deletePickedModel() {
   const models = SCENES[editState.season].models;
   models.splice(models.indexOf(editState.model), 1);
 
-  redrawCachedLater(editState.season);
   pickModel(null, editState.season);
   saveEdits();
   showEditInfo();
