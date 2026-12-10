@@ -6,6 +6,7 @@ import {
   HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
+  SHORE_Y,
   WIDTH,
   ctx,
   drawCached,
@@ -90,8 +91,6 @@ export const AUTUMN_COLORS = {
   puddleShine: "#b8c4d0",
 };
 
-// All seasons have their shore at about y 140, so the shore stays level from season to season.
-const LAKE_BOTTOM_Y = 140;
 // Where the ducks swim: the bottom of their bodies, in the near part of the lake. A duck is small, so
 // further out it would be too small to see (see sizes.js).
 const DUCK_WATER_Y = 133;
@@ -109,9 +108,9 @@ export const AUTUMN_MODELS = [
   makeAutumnTreeModel("small red tree", 222, 172, 36, "redLeaves"),
 ];
 
-const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4, 101);
-const fallenLeaves = makeRandomPoints(70, LAKE_BOTTOM_Y + 8, HEIGHT, 102);
-const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, LAKE_BOTTOM_Y + 6, HEIGHT, 103);
+const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 101);
+const fallenLeaves = makeRandomPoints(70, SHORE_Y + 8, HEIGHT, 102);
+const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, SHORE_Y + 6, HEIGHT, 103);
 const fallingLeaves = makeRandomPoints(30, 0, HEIGHT, 104);
 
 // The colors of the forest on the far side of the lake: round tree tops in orange, red and yellow.
@@ -127,7 +126,7 @@ function drawAutumnForest(colors, fromX, toX) {
 
 // The hill we look out from. Its top edge goes gently up and down.
 export function getHillTopY(x) {
-  return LAKE_BOTTOM_Y + toFinePixel(Math.sin(x * 0.02) * 5);
+  return SHORE_Y + toFinePixel(Math.sin(x * 0.02) * 5);
 }
 
 // The hill in bands, without the grass and leaves. fromX and toX limit it to a part of the width.
@@ -171,7 +170,7 @@ function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
 // getGroundTopY gives the top edge of the hill.
 // getWaterTopY gives where the water starts, for the rocks of a sea shore.
 export function drawAutumnBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
-  drawWaterDownToBottom(getPlaceWaterColors(colors), LAKE_BOTTOM_Y + 6, fromX, toX);
+  drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawAutumnHillGround(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   // The grass and the fallen leaves go on into the join, and fade out with this side of it.
@@ -205,11 +204,11 @@ function drawAutumnLand(colors) {
 
 export function drawAutumn(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawPlaceWater(colors, autumnLakeShines, time, sky, LAKE_BOTTOM_Y + 6);
+  drawPlaceWater(colors, autumnLakeShines, time, sky, SHORE_Y + 6);
   // The ducks swim on the water, behind the land, so the trees and the shore cover them at the edges.
   if (hasWaterInFront()) {
     drawDucks(time, sky, DUCK_WATER_Y);
-    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), LAKE_BOTTOM_Y - 4);
+    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), SHORE_Y - 4);
   }
   // The ferry of Sydney sails along the far shore, behind the land (see ferry.js). It needs open water
   // up to the far shore.

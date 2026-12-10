@@ -5,6 +5,7 @@ import {
   FINE_PIXEL,
   HEIGHT,
   HORIZON_Y,
+  SHORE_Y,
   WIDTH,
   ctx,
   drawCached,
@@ -154,9 +155,6 @@ export function getSummerColors() {
 // The lighthouse lamp glows, so the night does not make it darker. That is why it is not in SUMMER_COLORS.
 const LIGHTHOUSE_LAMP_COLOR = "#fff1a8";
 
-// The middle of the water line. All seasons have their shore at about y 140, so the shore stays
-// level from season to season. The tide moves it up and down from here.
-export const SHORE_Y = 140;
 // Near the left and right edges of the scene, the tide and the ripples fade out over this width,
 // in grid steps. Then the water line meets the joins at a fixed height.
 const TIDE_EDGE_WIDTH = 60;
@@ -226,7 +224,7 @@ function drawSea(colors, time, sky) {
   drawRainRings(HORIZON_Y, SHORE_Y, time, sky);
 }
 
-// The water line moves in and out like the tide, with small ripples along it.
+// The water line moves in and out like the tide around SHORE_Y, with small ripples along it.
 // Near the edges of the scene, and outside it, it stays still at SHORE_Y.
 export function getWaterLineY(x, time) {
   const ripple = Math.sin(x * 0.06 + time) * 2;

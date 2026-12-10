@@ -14,6 +14,7 @@ import {
   FINE_PIXEL,
   HEIGHT,
   HORIZON_Y,
+  SHORE_Y,
   WIDTH,
   ctx,
   drawCached,
@@ -30,7 +31,7 @@ import { drawSwayingPine } from "../drawing/pines.js";
 import { drawBareTree, makeBareTree } from "../drawing/bare-trees.js";
 import { drawGrassTuft } from "../drawing/grass.js";
 import { drawReflection } from "../sky/sky.js";
-import { ISLAND_RIGHT, SHORE_Y } from "../seasons/summer.js";
+import { ISLAND_RIGHT } from "../seasons/summer.js";
 import { drawCrateStack } from "../seasons/harbour.js";
 import { drawBananaPlant } from "../seasons/rainforest.js";
 import { WINDOW_LIGHT_COLOR } from "../seasons/winter/cabin.js";

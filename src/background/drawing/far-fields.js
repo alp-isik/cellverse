@@ -3,7 +3,7 @@
 // place is in places/farms.js). The scenes with no water, or a river, show them (see water-kinds.js),
 // and the joins carry them on from one scene to the next.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
 import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
 import { drawCircle } from "./shapes.js";
@@ -17,11 +17,10 @@ export const ROAD_COLORS = {
   farRoad: "#c4b08a",
 };
 
-// The fields follow the scale of sizes.js. The ground at NEAR_GROUND_Y is about NEAR_GROUND_METERS
+// The fields follow the scale of sizes.js. The ground at SHORE_Y is about NEAR_GROUND_METERS
 // away, and a thing twice as far away stands half as far below the horizon. So the ground from y 111
 // down to the shore is only about 150 m deep: one big field. Further away, the rows of fields get
 // thinner and thinner toward the horizon.
-const NEAR_GROUND_Y = 140;
 const NEAR_GROUND_METERS = 60;
 // A hedge between two rows of fields every this many meters away from us, and the width of a field.
 const FIELD_DEPTH_METERS = 150;
@@ -34,11 +33,11 @@ const FIELD_HAZE = 0.5;
 const HAZE_METERS = 2500;
 
 function getGroundYAt(meters) {
-  return HORIZON_Y + ((NEAR_GROUND_Y - HORIZON_Y) * NEAR_GROUND_METERS) / meters;
+  return HORIZON_Y + ((SHORE_Y - HORIZON_Y) * NEAR_GROUND_METERS) / meters;
 }
 
 function getMetersAt(groundY) {
-  return ((NEAR_GROUND_Y - HORIZON_Y) * NEAR_GROUND_METERS) / (groundY - HORIZON_Y);
+  return ((SHORE_Y - HORIZON_Y) * NEAR_GROUND_METERS) / (groundY - HORIZON_Y);
 }
 
 // The rows of fields, far first: { topY, bottomY } on the fine grid. The hedges stand at the tops.

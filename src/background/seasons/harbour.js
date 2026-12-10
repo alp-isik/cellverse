@@ -3,7 +3,7 @@
 // the water, tied to iron bollards. Across the harbour stand the hills, the far forest and the skyline.
 // Crates, a coil of rope and a harbour lamp stand on the quay.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
 import { makeRandomPoints, wrap } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawNothing, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
@@ -70,9 +70,8 @@ export const HARBOUR_COLORS = {
   lampGlass: "#c8d0d4",
 };
 
-// All scenes have their shore at y 140. The quay's edge is straight, like a real quay.
-const QUAY_TOP_Y = 140;
-// The coping stones along the edge, in grid steps.
+// The quay's edge is at SHORE_Y, straight, like a real quay. The coping stones along the edge, in grid
+// steps.
 const COPING_HEIGHT = 1.5;
 // A paving stone is about this wide, in meters (see sizes.js). Seen from above, its depth looks much
 // shorter than its width, so a row of stones is this share of a stone's width.
@@ -113,11 +112,11 @@ export const HARBOUR_MODELS = [
   makeHarbourLampModel(),
 ];
 
-const harbourShines = makeRandomPoints(20, HORIZON_Y + 6, QUAY_TOP_Y - 4, 401);
+const harbourShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 401);
 
 // The quay's edge is straight.
 export function getQuayTopY() {
-  return QUAY_TOP_Y;
+  return SHORE_Y;
 }
 
 function getHarbourForestColors(colors) {
@@ -133,7 +132,7 @@ function drawHarbourForest(colors, fromX, toX) {
 // deep, so the rows get taller toward us.
 function getPavingRowLines() {
   const lines = [];
-  let y = QUAY_TOP_Y + COPING_HEIGHT + FINE_PIXEL;
+  let y = SHORE_Y + COPING_HEIGHT + FINE_PIXEL;
   while (y < HEIGHT) {
     lines.push(y);
     y += Math.max(FINE_PIXEL * 2, toFinePixel(metersToSteps(PAVING_STONE_METERS, y) * PAVING_ROW_SHARE));
@@ -187,8 +186,8 @@ function getBollardXs(boat) {
 
 // A short iron bollard on the coping, with a wider cap. The light comes from the left.
 function drawBollard(colors, x) {
-  const height = metersToSteps(0.6, QUAY_TOP_Y);
-  const topY = QUAY_TOP_Y - height + FINE_PIXEL;
+  const height = metersToSteps(0.6, SHORE_Y);
+  const topY = SHORE_Y - height + FINE_PIXEL;
   ctx.fillStyle = colors.bollard;
   ctx.fillRect(x, topY, 3 * FINE_PIXEL, height);
   ctx.fillRect(x - FINE_PIXEL, topY, 5 * FINE_PIXEL, FINE_PIXEL);
@@ -198,8 +197,8 @@ function drawBollard(colors, x) {
 
 // Where a rope ends on a bollard: just under its cap.
 function getRopeEndOnBollard(bollardX) {
-  const height = metersToSteps(0.6, QUAY_TOP_Y);
-  return { x: bollardX + FINE_PIXEL, y: QUAY_TOP_Y - height + 2 * FINE_PIXEL };
+  const height = metersToSteps(0.6, SHORE_Y);
+  return { x: bollardX + FINE_PIXEL, y: SHORE_Y - height + 2 * FINE_PIXEL };
 }
 
 // A rope from one point to another, sagging a bit in the middle.
@@ -285,7 +284,7 @@ function makeBoatModel(boat) {
     left: boat.x - BOLLARD_GAP,
     top: boat.waterY - mastSteps - 1,
     width: boat.length + 2 * BOLLARD_GAP,
-    height: QUAY_TOP_Y - boat.waterY + mastSteps + 1,
+    height: SHORE_Y - boat.waterY + mastSteps + 1,
   };
   return makeModel(boat.name, box, drawNothing, "front", (colors, time, sky) => drawBoat(colors, boat, time, sky));
 }
@@ -371,7 +370,7 @@ function makeHarbourLampModel() {
 // The water and the quay, without the details, for the strip between two scenes (see joins.js).
 // getGroundTopY gives the quay's edge.
 export function drawHarbourBase(colors, time, fromX, toX, getGroundTopY) {
-  drawWaterDownToBottom(colors.lake, QUAY_TOP_Y + 6, fromX, toX);
+  drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawQuay(colors, fromX, toX, getGroundTopY);
   drawWalkPath(colors, false, fromX, toX);
 }
@@ -400,7 +399,7 @@ function drawHarbourLand(colors) {
 
 export function drawHarbour(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawLake(colors.lake, colors.lakeShine, harbourShines, time, sky, QUAY_TOP_Y + 6);
+  drawLake(colors.lake, colors.lakeShine, harbourShines, time, sky, SHORE_Y + 6);
   drawCached("harbour", colors, () => drawHarbourLand(colors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);

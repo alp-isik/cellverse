@@ -7,6 +7,7 @@ import {
   HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
+  SHORE_Y,
   WIDTH,
   ctx,
   drawCached,
@@ -160,8 +161,6 @@ export function getSpringColors() {
   return springColorsByLook[look];
 }
 
-// All seasons have their shore at about y 140, so the shore stays level from season to season.
-const MEADOW_TOP_Y = 140;
 
 // The parts of the spring scene, in the order they are drawn (see models.js).
 // The tufts are out in the meadow, away from the trees. The small trees and the tufts stand behind
@@ -183,17 +182,17 @@ export const SPRING_MODELS = [
 ];
 
 
-const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 201);
-const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1, 202);
+const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 201);
+const flowers = makeRandomPoints(70, SHORE_Y + 6, HEIGHT - 1, 202);
 // The first butterflies of spring (see animals.js). They land only on flowers the bench does not hide.
 const SPRING_BUTTERFLIES = ["brimstone", "smallWhite", "peacock"];
 const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT, 203);
+const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 203);
 const fallingPetals = makeRandomPoints(40, 0, HEIGHT, 204);
 
 // The top edge of the meadow goes gently up and down.
 export function getMeadowTopY(x) {
-  return MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
+  return SHORE_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
 }
 
 // The colors of the forest on the far side of the lake. About one tree in four is in bloom, or a lighter
@@ -245,7 +244,7 @@ function drawSpringBench(colors) {
 // getGroundTopY gives the top edge of the meadow.
 // getWaterTopY gives where the water starts, for the rocks of a sea shore.
 export function drawSpringBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
-  drawWaterDownToBottom(getPlaceWaterColors(colors), MEADOW_TOP_Y + 6, fromX, toX);
+  drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   // The grass and the flowers go on into the join, and fade out with this side of it.
@@ -294,9 +293,9 @@ function drawSpringLand(colors) {
 
 export function drawSpring(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
-  drawPlaceWater(colors, springLakeShines, time, sky, MEADOW_TOP_Y + 6);
+  drawPlaceWater(colors, springLakeShines, time, sky, SHORE_Y + 6);
   if (hasWaterInFront()) {
-    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), MEADOW_TOP_Y - 4);
+    drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), SHORE_Y - 4);
   }
   // The ferry of Sydney sails along the far shore, behind the land (see ferry.js). It needs open water
   // up to the far shore.

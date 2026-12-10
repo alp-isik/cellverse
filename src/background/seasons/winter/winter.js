@@ -1,7 +1,7 @@
 // Winter: snowy mountains behind a frozen lake (or the open sea, a frozen river or snowy fields, see
 // water-kinds.js), a pine forest, a log cottage and a Christmas tree.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, drawCached, toFinePixel } from "../../drawing/canvas.js";
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, SHORE_Y, WIDTH, ctx, drawCached, toFinePixel } from "../../drawing/canvas.js";
 import { mixColors, tintColors } from "../../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../../drawing/math.js";
 import { drawBands, drawColorPicture } from "../../drawing/shapes.js";
@@ -195,17 +195,15 @@ export const WINTER_MODELS = [
   makeBigPineModel("big pine 4", WINTER_PINES[3], 0),
 ];
 
-// All seasons have their shore at about y 140, so the shore stays level from season to season.
-const SNOW_FIELD_TOP_Y = 140;
 
-const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 3, 401);
-const seaShines = makeRandomPoints(20, HORIZON_Y + 6, SNOW_FIELD_TOP_Y - 4, 402);
+const iceShines = makeRandomPoints(16, HORIZON_Y + 6, SHORE_Y - 3, 401);
+const seaShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 402);
 
 // The frozen lake or river: pale blue ice with white shine lines and a few thin cracks. topY is where
 // the water starts: the horizon, or the top of the river (see water-kinds.js). The fields cover the
 // ice above the river's far bank. Ice does not move, so nothing here changes with time.
 function drawFrozenLake(colors, topY) {
-  drawBands(colors.ice, topY, SNOW_FIELD_TOP_Y + 6);
+  drawBands(colors.ice, topY, SHORE_Y + 6);
 
   ctx.fillStyle = colors.iceShine;
   iceShines.forEach((shine) => {
@@ -215,8 +213,8 @@ function drawFrozenLake(colors, topY) {
   // Each crack zigzags to the right. pseudoRandom keeps its shape the same in every frame.
   // The cracks lie in the far part of the ice, or across the narrow river.
   ctx.fillStyle = colors.iceCrack;
-  const crackStart = Math.min(8, toFinePixel((SNOW_FIELD_TOP_Y - topY) / 3));
-  const crackRange = Math.min(14, SNOW_FIELD_TOP_Y - topY - 9);
+  const crackStart = Math.min(8, toFinePixel((SHORE_Y - topY) / 3));
+  const crackRange = Math.min(14, SHORE_Y - topY - 9);
   for (let crack = 0; crack < 6; crack++) {
     let x = Math.floor(pseudoRandom(crack, 1) * WIDTH);
     let y = topY + crackStart + Math.floor(pseudoRandom(crack, 2) * crackRange);
@@ -234,7 +232,7 @@ function drawFrozenLake(colors, topY) {
 
 // The snow field in front of the lake. Its top edge goes gently up and down and catches the light.
 export function getSnowFieldTopY(x) {
-  return SNOW_FIELD_TOP_Y + toFinePixel(Math.sin(x * 0.03) * 3);
+  return SHORE_Y + toFinePixel(Math.sin(x * 0.03) * 3);
 }
 
 // getTopY gives the top edge at x. A join passes its own, so the edges of two seasons meet.
@@ -439,8 +437,8 @@ function getBigPineColors(colors, green, pine) {
 function drawSnowDrifts(colors, fromX = 0, toX = WIDTH) {
   ctx.fillStyle = colors.snowShadow;
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    ctx.fillRect(x, SNOW_FIELD_TOP_Y + 14 + toFinePixel(Math.sin(x * 0.04) * 3), FINE_PIXEL, FINE_PIXEL);
-    ctx.fillRect(x, SNOW_FIELD_TOP_Y + 36 + toFinePixel(Math.sin(x * 0.03 + 2) * 4), FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x, SHORE_Y + 14 + toFinePixel(Math.sin(x * 0.04) * 3), FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(x, SHORE_Y + 36 + toFinePixel(Math.sin(x * 0.03 + 2) * 4), FINE_PIXEL, FINE_PIXEL);
   }
 }
 
@@ -477,7 +475,7 @@ function drawChristmasLights(time) {
 // (see joins.js). getGroundTopY gives the top edge of the snow field.
 // getWaterTopY gives where the water starts, for the rocks of a sea shore.
 export function drawWinterBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
-  drawWaterDownToBottom(getWinterWaterColors(colors), SNOW_FIELD_TOP_Y + 6, fromX, toX);
+  drawWaterDownToBottom(getWinterWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawSnowField(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   drawSnowDrifts(colors, fromX, toX);
@@ -523,7 +521,7 @@ function drawWinterLand(colors) {
 export function drawWinter(colors, time, sky) {
   // By the sea the water is open, so it moves and is drawn in every frame. The land covers its edges.
   if (getShownWaterKind() === "sea") {
-    drawSea(colors, seaShines, time, sky, SNOW_FIELD_TOP_Y + 6);
+    drawSea(colors, seaShines, time, sky, SHORE_Y + 6);
   }
   drawCached("winter", colors, () => drawWinterLand(colors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.

@@ -9,6 +9,7 @@ import {
   HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
+  SHORE_Y,
   WIDTH,
   ctx,
   drawCached,
@@ -100,8 +101,6 @@ export const MILD_WINTER_COLORS = {
   ...BENCH_COLORS,
 };
 
-// All scenes have their shore at about y 140, so the shore stays level from scene to scene.
-const LAWN_TOP_Y = 140;
 // The ducks swim here, the bottom of their bodies, like on the autumn lake.
 const DUCK_WATER_Y = 133;
 
@@ -125,16 +124,16 @@ export const MILD_WINTER_MODELS = [
   makeBareTreeModel("small bare tree 2", 230, 172, 36),
 ];
 
-const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAWN_TOP_Y - 4, 551);
+const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 551);
 // The frost sparkles on the grass. A part of them shows, by how much frost there is.
-const frostSparkles = makeRandomPoints(520, LAWN_TOP_Y + 2, HEIGHT, 552);
-const fallenLeaves = makeRandomPoints(35, LAWN_TOP_Y + 6, HEIGHT, 554);
+const frostSparkles = makeRandomPoints(520, SHORE_Y + 2, HEIGHT, 552);
+const fallenLeaves = makeRandomPoints(35, SHORE_Y + 6, HEIGHT, 554);
 // Winter grass is short, so it has fewer blades than the lawns of spring and summer.
-const grassBlades = makeRandomPoints(180 * PIXELS_PER_STEP, LAWN_TOP_Y + 4, HEIGHT, 555);
+const grassBlades = makeRandomPoints(180 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 555);
 
 // The top edge of the grass goes gently up and down, a bit other than in the other scenes.
 export function getParkTopY(x) {
-  return LAWN_TOP_Y + toFinePixel(Math.sin(x * 0.028 + 4) * 3);
+  return SHORE_Y + toFinePixel(Math.sin(x * 0.028 + 4) * 3);
 }
 
 // The colors of the far forest: mostly bare trees, one tree in four an evergreen.
@@ -179,7 +178,7 @@ function drawGroundDetails(colors, points = { blades: grassBlades, leaves: falle
 // getGroundTopY gives the top edge of the grass.
 // getWaterTopY gives where the water starts, for the rocks of a sea shore.
 export function drawMildWinterBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
-  drawWaterDownToBottom(getPlaceWaterColors(colors), LAWN_TOP_Y + 6, fromX, toX);
+  drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   // The ground details go on into the join, and fade out with this side of it.
@@ -218,7 +217,7 @@ function drawMildWinterLand(colors) {
 
 export function drawMildWinter(colors, time, sky) {
   // The water does not freeze, so it moves and is drawn in every frame. The land covers its edges.
-  drawPlaceWater(colors, lakeShines, time, sky, LAWN_TOP_Y + 6);
+  drawPlaceWater(colors, lakeShines, time, sky, SHORE_Y + 6);
   if (hasWaterInFront()) {
     drawDucks(time, sky, DUCK_WATER_Y);
   }
