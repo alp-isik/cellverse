@@ -36,8 +36,8 @@ import {
 } from "../life/animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
 import { BENCH_BOX, BENCH_COLORS, BENCH_GROUND_Y, drawBench, isBehindBench } from "../drawing/bench.js";
+import { ROAD_COLORS } from "../drawing/far-fields.js";
 import {
-  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,

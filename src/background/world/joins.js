@@ -39,7 +39,7 @@ import { SCENES } from "./season.js";
 import { drawBoatOnPiece } from "./boat.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawRainRings } from "../weather/rain.js";
-import { drawFarFields } from "../drawing/water-kinds.js";
+import { drawFarFields } from "../drawing/far-fields.js";
 import { CAPE_PIER, JOIN_WIDTH, LAND_REACH_TO_OPEN_SEA, SEASON_ORDER } from "./layout.js";
 
 // Each side of a join is drawn here first, so it can fade out before the two sides are put together.
@@ -221,7 +221,7 @@ function drawInSidePlace(side, drawPart) {
 
 // Draws one side of a join on its layer: the season's base, from side.baseFromX in the season's own x.
 // getGroundTopY and getWaterTopY give the shared ground and water edges at a join x. Above the water
-// edge, the side's fields (see water-kinds.js). withFarLand adds the mountains and the far shore, so
+// edge, the side's fields (see far-fields.js). withFarLand adds the mountains and the far shore, so
 // they fade with the side. A side that does not move is drawn once and cached.
 function drawJoinSide(side, time, getGroundTopY, getWaterTopY, isMoving, withFarLand) {
   const scene = SCENES[side.season];

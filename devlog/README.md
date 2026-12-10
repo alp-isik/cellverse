@@ -53,6 +53,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
 | 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach) |
 | 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world) |
+| 50  | 2026-12-10 | [Farms that stand free](#50-farms-that-stand-free) |
 
 ## 1. First clock
 
@@ -794,7 +795,15 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 2026-12-10
 
 - Learned: the full day speed is too fast to see: at 1 h/s a boat would cross the screen about 50 times a second.
-- Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: only the beach and snow cases changed; a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
+- Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: 40 cases changed, all scenes without a bench (at the default 5 s the couple is mid-stroll there: x 220, not 173); a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
+
+## 50. Farms that stand free
+
+2026-12-10
+
+- Checked: a new test (`tests/far-fields.test.js`, failed before the fix); 27 field screenshots changed, as they should; `npm run speed` 0.9 to 5.2 ms a frame.
+
+![The autumn farms, before (top) and after (bottom)](images/50-farms.png)
 
 ## Next
 

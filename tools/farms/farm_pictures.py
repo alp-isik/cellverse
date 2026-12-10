@@ -1,4 +1,4 @@
-# The pictures of the farm buildings in the fields (see src/background/drawing/water-kinds.js), one
+# The pictures of the farm buildings in the fields (see src/background/drawing/far-fields.js), one
 # character per fine pixel (half a grid step), like the landmarks. Each building is seen at an angle from
 # the left: the gable end on the left, in full light, and the long side on the right, with the roof
 # sloping back to the ridge. The parts are whole cells and mirror around the middle, so every gable,
