@@ -111,7 +111,8 @@ export function drawPuddles(colors) {
       ctx.fillRect(row.fromX - FINE_PIXEL, row.y, FINE_PIXEL, FINE_PIXEL);
       ctx.fillRect(row.toX, row.y, FINE_PIXEL, FINE_PIXEL);
     });
-    const nearRow = rows.reduce((near, row) => (row.y > near.y ? row : near));
+    // The near row of the main pool: its rows come first (see getPuddleRows).
+    const nearRow = rows.find((row) => row.y === puddle.y + FINE_PIXEL);
     ctx.fillRect(nearRow.fromX + FINE_PIXEL, nearRow.y + FINE_PIXEL, toFinePixel((nearRow.toX - nearRow.fromX) / 2), FINE_PIXEL);
     // The water: the sky in it, and the dark band of the far side on its far row.
     rows.forEach((row) => {
@@ -123,10 +124,13 @@ export function drawPuddles(colors) {
     const treeX = farRow.fromX + toFinePixel(pseudoRandom(i, 88) * (farRow.toX - farRow.fromX - FINE_PIXEL));
     ctx.fillStyle = treeColor;
     ctx.fillRect(treeX, farRow.y, FINE_PIXEL, FINE_PIXEL);
-    // Two small drops of water on the path, a few steps from the puddle.
+    // Two small drops of water on the path, a few steps past each end of the puddle.
     ctx.fillStyle = colors.puddleShine;
+    const leftEnd = Math.min(...rows.map((row) => row.fromX));
+    const rightEnd = Math.max(...rows.map((row) => row.toX));
     [-1, 1].forEach((side, drop) => {
-      const dropX = toFinePixel(puddle.x + puddle.width / 2 + side * (puddle.width / 2 + 2 + pseudoRandom(i * 2 + drop, 93) * 3));
+      const gap = 2 + pseudoRandom(i * 2 + drop, 93) * 3;
+      const dropX = toFinePixel(side < 0 ? leftEnd - gap : rightEnd + gap);
       const dropY = toFinePixel(puddle.y + (pseudoRandom(i * 2 + drop, 94) - 0.5) * 2);
       ctx.fillRect(dropX, dropY, FINE_PIXEL * 2, FINE_PIXEL);
     });

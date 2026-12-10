@@ -21,10 +21,25 @@ export const BENCH_GROUND_Y = BENCH_BOX.top + BENCH_BOX.height;
 // land. People sit on it there (see people.js). Add a scene here when it gets the bench.
 export const BENCH_SCENES = ["spring", "autumn", "mildWinter", "summerLake"];
 
+// True when a point of the ground lies behind the bench, so the bench hides it.
+export function isBehindBench(point) {
+  const isInWidth = point.x >= BENCH_BOX.left && point.x <= BENCH_BOX.left + BENCH_BOX.width;
+  if (isInWidth && point.y >= BENCH_BOX.top && point.y <= BENCH_GROUND_Y) {
+    return true;
+  }
+  return false;
+}
+
 // A park bench seen from behind, facing the lake: 2 wooden slats on the backrest, the edge of the seat
 // under them, and dark iron ends with an armrest and feet. A few fallen leaves lie on it, and a grass
 // tuft grows at each leg. It is 1.8 m wide and 0.9 m tall, on the scale of sizes.js.
-const BENCH = { left: 155, width: 14, backTopY: 163, seatY: 167, groundY: BENCH_GROUND_Y };
+const BENCH = {
+  left: BENCH_BOX.left,
+  width: BENCH_BOX.width,
+  backTopY: BENCH_BOX.top,
+  seatY: 167,
+  groundY: BENCH_GROUND_Y,
+};
 
 export function drawBench(colors) {
   const right = BENCH.left + BENCH.width;

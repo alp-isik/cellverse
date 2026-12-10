@@ -76,10 +76,11 @@ const WALK_Y = 177;
 const STOP = { group: 3, x: BENCH_BOX.left + 4.5, seconds: 20 };
 // Where there is a bench, the couple leaves the path on a slope up to the grass behind the bench,
 // walks along behind it, sits, and goes down to the path again on the other side. The feet are at
-// BEHIND_BENCH_Y up to SLOPE_FROM steps beside the bench, and back on WALK_Y at SLOPE_TO steps.
+// BEHIND_BENCH_Y behind the bench, and back on WALK_Y SLOPE_TO steps beside it. The slope is short, so
+// a walker on it is in front of the tulips by the spring bench and the path light at x 176: the
+// walkers are drawn after them.
 const BEHIND_BENCH_Y = BENCH_GROUND_Y - FINE_PIXEL;
-const SLOPE_FROM = 2.5;
-const SLOPE_TO = 12;
+const SLOPE_TO = 6;
 // Sitting, the shoulders are about this high above the ground, and from behind they are this wide.
 const SEATED_SHOULDER_METERS = 1.1;
 const SHOULDER_METERS = 0.45;
@@ -169,7 +170,7 @@ export function getWalkClock(groupIndex, time) {
 }
 
 // Where the feet of a walker at x are, in y. The couple that stops leaves the path where there is a
-// bench, when canSit, to sit on it (see SLOPE_FROM). The others stay on the path.
+// bench, when canSit, to sit on it (see SLOPE_TO). The others stay on the path.
 export function getFootY(groupIndex, x, canSit) {
   if (groupIndex !== STOP.group || !canSit) {
     return WALK_Y;
@@ -179,11 +180,11 @@ export function getFootY(groupIndex, x, canSit) {
   if (besideBench >= SLOPE_TO) {
     return WALK_Y;
   }
-  if (besideBench <= SLOPE_FROM) {
+  if (besideBench <= 0) {
     return BEHIND_BENCH_Y;
   }
   // On a slope: share is 0 on the path and 1 behind the bench.
-  const share = (SLOPE_TO - besideBench) / (SLOPE_TO - SLOPE_FROM);
+  const share = (SLOPE_TO - besideBench) / SLOPE_TO;
   return toFinePixel(WALK_Y + (BEHIND_BENCH_Y - WALK_Y) * share);
 }
 

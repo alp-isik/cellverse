@@ -79,4 +79,12 @@ describe("the couple's stop", () => {
     expect(getFootY(0, 160, true)).toBe(177);
     expect(getFootY(3, 100, true)).toBe(177);
   });
+
+  // The walkers are drawn after the path light at x 176 (its foot at y 175) and the spring tulips left
+  // of the bench (at x 151.5 and 153, their foot at y 170), so a walker there must stand in front.
+  it("keeps the walk up to the bench in front of the path light and the tulips", () => {
+    expect(getFootY(3, 176, true)).toBeGreaterThanOrEqual(175);
+    expect(getFootY(3, 153, true)).toBeGreaterThan(170);
+    expect(getFootY(3, 151.5, true)).toBeGreaterThan(170);
+  });
 });
