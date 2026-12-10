@@ -302,7 +302,7 @@ function drawCrate(colors, x, groundY, size) {
   ctx.fillRect(x + FINE_PIXEL, top + toFinePixel(size / 2), size - 2 * FINE_PIXEL, FINE_PIXEL);
 }
 
-// 3 crates of 1 m: 2 at the bottom and one on top. The joins use it too (see joins.js).
+// 3 crates of 1 m: 2 at the bottom and one on top. The joins use it too (see join-trees.js).
 export function drawCrateStack(colors, x, groundY) {
   const size = metersToSteps(1, groundY);
   drawCrate(colors, x, groundY, size);

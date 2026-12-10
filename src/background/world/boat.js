@@ -1,5 +1,5 @@
 // The sailboat: it sails along the horizon between the lighthouse in summer and the pier on the cape
-// in the join between spring and summer (CAPE_PIER in joins.js), and waits at each end. Far away, it
+// in the join between spring and summer (CAPE_PIER in layout.js), and waits at each end. Far away, it
 // looks small, like a ship on the horizon. It crosses summer and the join, so each piece (a season or
 // a join) draws it with drawBoatOnPiece, after its water and before its land.
 

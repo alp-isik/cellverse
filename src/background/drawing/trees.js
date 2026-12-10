@@ -321,7 +321,7 @@ function getTreeArea(box) {
   };
 }
 
-// A stroke tree that stands still but is drawn in every frame, like the trees in a join (see joins.js).
+// A stroke tree that stands still but is drawn in every frame, like the trees in a join (see join-trees.js).
 // It takes hundreds of fillRect calls, so it is drawn once on its own hidden canvas and copied in each
 // frame. It is drawn again when its colors change. cacheName keeps the picture of each tree apart.
 export function drawStillStrokeTree(cacheName, tree, colors) {

@@ -10,6 +10,7 @@ import {
   drawSpring,
   drawSpringBase,
   drawSpringFarLand,
+  drawSpringCoast,
   getMeadowTopY,
 } from "../seasons/spring.js";
 import {
@@ -80,6 +81,8 @@ import { getPlaceSceneRing } from "./season.js";
 // getWaterTopY(x, time) gives the y where the water starts: the horizon, the far bank of a river, or
 // the ground in front where the place has no water (see water.js). A join matches it too.
 // drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
+// drawCoast draws more on the far shore in a join next to summer, like spring's cape cottages and pier.
+// The other scenes have none.
 // hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
 // The lake scenes follow the water of the place (see water.js), so their title and reflection
 // are getters.
@@ -94,26 +97,26 @@ export const SCENES = {
   spring: {
     season: "spring", title: "Meadow", get colors() { return getSpringColors(); }, draw: drawSpring, drawBase: drawSpringBase, isBaseMoving: false,
     getGroundTopY: (x) => getMeadowTopY(x), getWaterTopY: (x) => getWaterTopY(x, getMeadowTopY(x)),
-    drawFarLand: drawSpringFarLand, get hasReflection() { return hasOpenWater(); },
+    drawFarLand: drawSpringFarLand, drawCoast: drawSpringCoast, get hasReflection() { return hasOpenWater(); },
     models: SPRING_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   // The colors of the beach follow the trees of the place: palms, leafy trees or a birch
   // (see summer.js), so colors is a getter too.
   summer: {
     season: "summer", title: "Beach", get colors() { return getSummerColors(); }, draw: drawSummer, drawBase: drawSummerBase, isBaseMoving: true,
-    getGroundTopY: (x, time) => getWaterLineY(x, time), getWaterTopY: () => HORIZON_Y, drawFarLand: null, hasReflection: true,
+    getGroundTopY: (x, time) => getWaterLineY(x, time), getWaterTopY: () => HORIZON_Y, drawFarLand: null, drawCoast: null, hasReflection: true,
     models: SUMMER_MODELS, groundColorNames: ["sand", "wetSand", "sandDot", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   autumn: {
     season: "autumn", title: "Hills", colors: AUTUMN_COLORS, draw: drawAutumn, drawBase: drawAutumnBase, isBaseMoving: false,
     getGroundTopY: (x) => getHillTopY(x), getWaterTopY: (x) => getWaterTopY(x, getHillTopY(x)),
-    drawFarLand: drawAutumnFarLand, get hasReflection() { return hasOpenWater(); },
+    drawFarLand: drawAutumnFarLand, drawCoast: null, get hasReflection() { return hasOpenWater(); },
     models: AUTUMN_MODELS, groundColorNames: ["hill", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   winter: {
     season: "winter", get title() { return WINTER_TITLES[getShownWaterKind()]; }, colors: WINTER_COLORS, draw: drawWinter,
     drawBase: drawWinterBase, isBaseMoving: false, getGroundTopY: (x) => getSnowFieldTopY(x),
-    getWaterTopY: (x) => getWaterTopY(x, getSnowFieldTopY(x)), drawFarLand: drawWinterFarLand,
+    getWaterTopY: (x) => getWaterTopY(x, getSnowFieldTopY(x)), drawFarLand: drawWinterFarLand, drawCoast: null,
     // Only the sea stays open: a lake or a river is ice.
     get hasReflection() { return getShownWaterKind() === "sea"; },
     models: WINTER_MODELS, groundColorNames: [],
@@ -122,7 +125,7 @@ export const SCENES = {
   mildWinter: {
     season: "winter", title: "Park", colors: MILD_WINTER_COLORS, draw: drawMildWinter, drawBase: drawMildWinterBase,
     isBaseMoving: false, getGroundTopY: (x) => getParkTopY(x), getWaterTopY: (x) => getWaterTopY(x, getParkTopY(x)),
-    drawFarLand: drawMildWinterFarLand, get hasReflection() { return hasOpenWater(); },
+    drawFarLand: drawMildWinterFarLand, drawCoast: null, get hasReflection() { return hasOpenWater(); },
     models: MILD_WINTER_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
     frostColorNames: ["meadowLight", "meadow", "grass", "grassTuft"],
     // The path is wet in a mild winter, so the scene draws its puddles also when it does not rain.
@@ -133,19 +136,19 @@ export const SCENES = {
     season: "summer", get title() { return SUMMER_LAKE_TITLES[getShownWaterKind()]; }, colors: SUMMER_LAKE_COLORS,
     draw: drawSummerLake, drawBase: drawSummerLakeBase, isBaseMoving: false,
     getGroundTopY: (x) => getSummerLakeMeadowTopY(x), getWaterTopY: (x) => getWaterTopY(x, getSummerLakeMeadowTopY(x)),
-    drawFarLand: drawSummerLakeFarLand, get hasReflection() { return hasOpenWater(); }, models: SUMMER_LAKE_MODELS,
+    drawFarLand: drawSummerLakeFarLand, drawCoast: null, get hasReflection() { return hasOpenWater(); }, models: SUMMER_LAKE_MODELS,
     groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   // The bay, a second summer scene with a far shore, so the skyline shows (see bay.js).
   bay: {
     season: "summer", title: "Bay", colors: BAY_COLORS, draw: drawBay, drawBase: drawBayBase, isBaseMoving: false,
-    getGroundTopY: (x) => getLawnTopY(x), getWaterTopY: () => HORIZON_Y, drawFarLand: drawBayFarLand, hasReflection: true,
+    getGroundTopY: (x) => getLawnTopY(x), getWaterTopY: () => HORIZON_Y, drawFarLand: drawBayFarLand, drawCoast: null, hasReflection: true,
     models: BAY_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
   },
   // The harbour, a third summer scene: a stone quay with moored boats (see harbour.js).
   harbour: {
     season: "summer", title: "Harbour", colors: HARBOUR_COLORS, draw: drawHarbour, drawBase: drawHarbourBase,
-    isBaseMoving: false, getGroundTopY: () => getQuayTopY(), getWaterTopY: () => HORIZON_Y, drawFarLand: drawHarbourFarLand,
+    isBaseMoving: false, getGroundTopY: () => getQuayTopY(), getWaterTopY: () => HORIZON_Y, drawFarLand: drawHarbourFarLand, drawCoast: null,
     hasReflection: true,
     models: HARBOUR_MODELS, groundColorNames: ["coping", "paving", "walkPath", "walkPathEdge", "walkPathMark"],
   },
@@ -153,7 +156,7 @@ export const SCENES = {
   rainforest: {
     season: "summer", title: "Rainforest", colors: RAINFOREST_COLORS, draw: drawRainforest,
     drawBase: drawRainforestBase, isBaseMoving: false, getGroundTopY: (x) => getFloorTopY(x), getWaterTopY: () => HORIZON_Y,
-    drawFarLand: drawRainforestFarLand, hasReflection: true, models: RAINFOREST_MODELS,
+    drawFarLand: drawRainforestFarLand, drawCoast: null, hasReflection: true, models: RAINFOREST_MODELS,
     groundColorNames: ["meadowLight", "meadow", "walkPath", "walkPathEdge", "walkPathMark"],
   },
 };
