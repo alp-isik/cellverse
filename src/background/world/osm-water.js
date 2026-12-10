@@ -5,7 +5,7 @@
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
 // the grid's sea and counts no lake or river (see addOsmWater).
 
-import { isTimeToAskAgain } from "../../core/retry-wait.js";
+import { getPlaceAnswer } from "../../core/place-cache.js";
 import { readSavedJson, saveJson } from "../../core/storage.js";
 
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
@@ -254,24 +254,10 @@ export function getOsmWaterAt(exactLatitude, exactLongitude) {
   const latitude = Number(exactLatitude.toFixed(3));
   const longitude = Number(exactLongitude.toFixed(3));
   const key = getPlaceKey(latitude, longitude);
-  const known = waterByPlace[key];
-  if (known === undefined) {
-    const saved = readSavedWater(key);
-    if (saved !== null) {
-      waterByPlace[key] = saved;
-      return saved;
-    }
-    askForWater(key, latitude, longitude, 0);
-    return null;
-  }
-  if (known === "asking") {
-    return null;
-  }
-  if (known.failedAt !== undefined) {
-    if (isTimeToAskAgain(known)) {
-      askForWater(key, latitude, longitude, known.failures);
-    }
-    return null;
-  }
-  return known;
+  return getPlaceAnswer(
+    waterByPlace,
+    key,
+    () => readSavedWater(key),
+    (failures) => askForWater(key, latitude, longitude, failures),
+  );
 }

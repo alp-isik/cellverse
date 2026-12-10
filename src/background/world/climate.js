@@ -7,7 +7,7 @@
 // Until the answer comes, or without the network, the season follows the calendar (see season.js).
 
 import { getTestValue } from "../../core/test-values.js";
-import { isTimeToAskAgain } from "../../core/retry-wait.js";
+import { getPlaceAnswer } from "../../core/place-cache.js";
 import { readSavedJson, saveJson } from "../../core/storage.js";
 
 // For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter) or
@@ -412,27 +412,12 @@ function getPlaceClimate(latitude, longitude) {
     return makeClimate(test.temperatures, test.snowDays, test.rain);
   }
   const key = getPlaceKey(latitude, longitude);
-  let answer = climateByPlace[key];
-  if (answer === undefined) {
-    answer = readSavedClimate(key);
-    if (answer !== null) {
-      climateByPlace[key] = answer;
-    }
-  }
-  if (answer === null || answer === undefined) {
-    askForClimate(key, latitude, longitude, 0);
-    return null;
-  }
-  if (answer === "asking") {
-    return null;
-  }
-  if (answer.failedAt !== undefined) {
-    if (isTimeToAskAgain(answer)) {
-      askForClimate(key, latitude, longitude, answer.failures);
-    }
-    return null;
-  }
-  return answer;
+  return getPlaceAnswer(
+    climateByPlace,
+    key,
+    () => readSavedClimate(key),
+    (failures) => askForClimate(key, latitude, longitude, failures),
+  );
 }
 
 // Returns the season of each month at the place, or null while it is not known.
