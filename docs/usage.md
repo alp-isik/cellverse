@@ -25,7 +25,7 @@ A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the t
 - **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, ASCII (` .:-=+*#%@`), Dots (`·•●`) and Braille (1 to 8 dots). The edit mode always shows Pixel.
 - **Cell**: 1, 2 or 3 scene pixels per cell. Under the rows: the grid, the number of cells and the time a whole frame takes to draw. The cell size stays when the mode changes.
 
-The browser remembers the mode, the cell size and the color.
+The browser remembers the mode and the cell size.
 
 ## Keys
 

@@ -29,8 +29,8 @@ Keep these true in every change, and check them in the screenshots.
 - **Winter house:** a brown log cottage on a low stone base, like the English cottage in Alp's picture without its middle floor. Ground floor, left to right: a single window, the arched door in a white arch, a wide window (cross, green shutters, window box). The same wide window on the side, one big gable window. Shutters on every window, white frames, window boxes, stone steps, holly bushes, a stone chimney. The path is flagstones in a mild S with smooth edges and a kerb line on each side. (Red boards were tried; Alp chose brown logs.)
 - **Screens:** an upright screen shows the middle of the scene, with a small rotate hint that can be closed. No forced rotation.
 - **Opening the page:** `npm start` or the VS Code task "Start Cellverse". A plain file does not work (no modules from a file), and Live Server does not either (the land files give 404, so every place is sea). The page is black behind the scene. The `darkreader-lock` line stops Dark Reader from hiding the scene.
-- **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` (above "Next") and a row in its table: number, date, title, short lines that start with Added, Changed, Fixed, Tried or Learned. Screenshots when the look changed. Plain words, no story.
-- **Plan:** keep `PLAN.md` a checklist. Tick `[x]` what is done, add new tasks as `[ ]` in the right phase.
+- **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` and a row in its table: number, date, title, short lines that start with Added, Changed, Fixed, Tried or Learned. Screenshots when the look changed. Plain words, no story.
+- **Plan:** keep `PLAN.md` a checklist. Tick `[x]` what is done, add new tasks as `[ ]` in Now, Next or Later.
 - **Check with screenshots:** take them before and after each change to the look, and compare with the tool.
 - **Open few pictures:** each picture costs Alp's usage. Trust the compare tool's text first. Open a picture only when the look should change, and then one small crop of the changed part.
 
@@ -78,5 +78,5 @@ Check as much as the change needs, not more:
 - `npm test` runs the unit tests (jsdom cannot draw: `tests/setup.js` gives a stand-in canvas). Add a test for logic that does not draw.
 - `npm run test:ui` runs the UI tests in a real Chrome (`tests/ui/panel-ui.js`, Node's test runner and Playwright). Run it after a change to the panel or the keys.
 - `node --check` on each changed `.js` file, and `npm run build` for broken imports.
-- `npm run speed` (and `-- --slow`) prints ms per frame per season. `-- --modes` prints each display mode at cell 1, 2 and 4 on the 4K screen and a laptop. Run it before and after a change that could slow the drawing.
+- `npm run speed` (and `-- --slow`) prints ms per frame per season. `-- --modes` prints each display mode at cell 1, 2 and 3 on the 4K screen and a laptop. Run it before and after a change that could slow the drawing.
 - `npm run gif` makes the README GIF again (Python with Pillow). `node tools/icons/make-icons.js` makes the app icons again.
