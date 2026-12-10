@@ -139,7 +139,8 @@ src/
   background/
     drawing/          shared drawing tools, one file per topic: canvas and cache, colors, math,
                       shapes, models (parts of a scene), landscape (mountains and lake), water-kinds
-                      (the sea, lake, river or fields of the place), trees,
+                      (the sea, lake or river of the place), far-fields (the
+                      fields, hedges and farms), trees,
                       pines, grass, falling things, sizes (one scale for all parts) and the
                       walk path
     sky/              sun.js (location, sunrise and sunset, where the sun and moon are),

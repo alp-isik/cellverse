@@ -31,8 +31,8 @@ import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench, isBehindBench } from "../drawing/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
+import { ROAD_COLORS } from "../drawing/far-fields.js";
 import {
-  ROAD_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,
   getFishTopY,

@@ -53,6 +53,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
 | 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach) |
 | 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world) |
+| 50  | 2026-12-10 | [Farms that stand free](#50-farms-that-stand-free) |
 
 ## 1. First clock
 
@@ -822,7 +823,17 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the older couple stops now and then, not every round: a list of 12 rounds, 0 (a walk past) to 30 seconds (Alp: "maybe randomize it a lil bit").
 - Fixed: the couple stood still in the scenes without a bench (winter, the beach, the bay, the harbour, the rainforest) and in snow (Alp: "if the bench doesnt exist dont make em wait"). There they now stroll slower over the middle of the scene, so they reach the joins at the same moment as in the bench scenes.
 - Learned: the full day speed is too fast to see: at 1 h/s a boat would cross the screen about 50 times a second.
-- Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: only the beach and snow cases changed; a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
+- Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: 40 cases changed, all scenes without a bench (at the default 5 s the couple is mid-stroll there: x 220, not 173); a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
+
+## 50. Farms that stand free
+
+2026-12-10
+
+- Fixed: in the far fields a house looked like it stood on a tree, or cut one in half (Alp: "this breaks the illusion"). Two causes. All hedges with their trees were drawn first, then all farms, so a far farm was drawn over the crown of a nearer tree: a 7 m hedge tree is always taller than the gap to the row behind it. And the yard tree and the hedge trees stood on the same line as the house, half behind it. Now each row's hedge and farms are drawn far to near, the yard tree stands beside the house, and no hedge tree stands in a farm.
+- Changed: the fields, hedges, road, straw bales and farms moved out of `water-kinds.js` into their own file, `drawing/far-fields.js` (Alp: "wym water kinds while we are drawing a farm"). The move alone: all 195 screenshots the same.
+- Checked: a new test (`tests/far-fields.test.js`, failed before the fix); 27 field screenshots changed, as they should; `npm run speed` 0.9 to 5.2 ms a frame.
+
+![The autumn farms, before (top) and after (bottom)](images/50-farms.png)
 
 ## Next
 

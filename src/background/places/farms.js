@@ -1,7 +1,7 @@
 // How a farm in the fields looks at the shown place: its style by the same rule as the buildings (see
 // place-style.js), the size of its pictures for its row of fields, and its colors at this time of day.
 // The pictures and the colors of each style are in farm-pictures.js (made by tools/farms/).
-// The fields themselves are in drawing/water-kinds.js.
+// The fields themselves are in drawing/far-fields.js.
 
 import { FINE_PIXEL, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";

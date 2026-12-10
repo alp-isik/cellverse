@@ -29,8 +29,8 @@ import { drawDucks, drawJumpingFish, drawSquirrel } from "../life/animals.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { drawSydneyFerry } from "../world/ferry.js";
+import { ROAD_COLORS } from "../drawing/far-fields.js";
 import {
-  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,

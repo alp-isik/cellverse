@@ -33,8 +33,8 @@ import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddle
 import { drawSnowAnimal, makeDeerModel } from "../../life/animals.js";
 import { drawSkyline } from "../../places/skyline.js";
 import { drawWalkPath } from "../../drawing/walk-path.js";
+import { ROAD_COLORS } from "../../drawing/far-fields.js";
 import {
-  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawSea,

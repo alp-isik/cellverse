@@ -31,8 +31,8 @@ import { drawSkyline } from "../places/skyline.js";
 import { drawPuddles, drawWalkPath } from "../drawing/walk-path.js";
 import { drawDucks } from "../life/animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
+import { ROAD_COLORS } from "../drawing/far-fields.js";
 import {
-  ROAD_COLORS,
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
   drawPlaceWater,

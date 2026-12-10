@@ -12,14 +12,14 @@ Next step: the **display modes sort**, then **the dark foreground frame** (under
 - [x] **The older couple stops at random** (Alp, 2026-12-10: "maybe randomize it a lil bit"). Done (devlog entry 49): a list of 12 rounds, 0 to 30 s each.
 - [x] **The couple stops only where it can sit** (Alp, 2026-12-10: "if the bench doesnt exist dont make em wait"). Done (devlog entry 49): without a bench, or in snow, they stroll slower over the middle of the scene (Alp's pick of 2 ways).
 - [ ] **Weather that fits the season** (Alp, 2026-12-10: "does it actually ever snow in summer, no?"). The Weather row and the weather pick follow the place's climate now, not the shown season. Offer only the weather that really happens in that season at that place (no snow in summer). Plan first.
-- [ ] **Far trees cut by a house** (Alp, 2026-12-10: "sometimes a house cuts the tree halfway"). Find the cases, then draw the far layers in a true depth order, so the world reads as 2D or 2.5D. Alp: "litterally a 2d or even a 2.5d simulation of a world".
+- [x] **Far trees cut by a house** (Alp, 2026-12-10: "sometimes a house cuts the tree halfway", "litterally a 2d or even a 2.5d simulation of a world"). Done for the far fields (devlog entry 50): drawn row by row, far to near, and each farm stands free. Not checked yet: the houses and trees of the scenes themselves (the cabin, the mild winter park); the review looks at them.
 - [ ] **From the planet down to the scenes** (Alp, 2026-12-10): the planet view (phase "Planet and space") needs a way to move down to these scenes. Plan it with Alp.
 
 **Speed** (2026-12-09, after Alp's teacher demo felt laggy): 5 caches made a frame 2 to 3 times faster, with the same pixels. The desktop showed no dropped frames even before. The scene now redraws 30 times a second, not 12 (Alp, 2026-12-09). Open: all caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
 
 **Speed pass** (Alp, 2026-12-10: "60 is base goal, our aim is higher", "if it can't be done i want proof why"): 60 fps at all times is the floor, the aim is the screen's refresh rate, also on the slow laptop. Also make the download small. Measure first (`npm run speed`, Lighthouse, Chrome DevTools Performance panel), fix the biggest cost, then measure again. A limit needs proof (a measurement or the docs). Open: the scene redraws 30 times a second (Alp's pick, 2026-12-09); ask Alp if the pass raises it.
 
-Last work on the code: 2026-12-10 (devlog entry 49).
+Last work on the code: 2026-12-10 (devlog entry 50).
 
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
 - [x] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Done 2026-12-09 (afk): one `.pixel-box` class in `styles.css` on the rotate hint, the city search, the edit bar and the panel. Its buttons, text box and list share the panel rules.
