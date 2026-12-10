@@ -58,15 +58,21 @@ function getShownColors(scene, skyColors) {
   return colors;
 }
 
+// The sky of a piece (a season or a join) at offsetX on the screen. The sun or moon stays in the sky,
+// so on the piece it stands offsetX further left.
+function getPieceSky(view, offsetX) {
+  const lightPosition = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
+  return { colors: view.skyColors, lightPosition, offsetX };
+}
+
 // Draws a season's scene on its layer. offsetX is where the scene is on the screen right now.
 // The sun and moon stay in the sky, so their reflection on the water moves with the scene.
 function drawSeasonPiece(index, offsetX, view) {
   const sceneName = getSceneAt(index);
   const scene = SCENES[sceneName];
   const groundColors = getShownColors(scene, view.skyColors);
-  const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   setWorldOffsetX(getSeasonWorldX(index));
-  const sceneSky = { colors: view.skyColors, lightPosition: sceneLight, offsetX: offsetX };
+  const sceneSky = getPieceSky(view, offsetX);
   scene.draw(groundColors, view.time, sceneSky);
   drawPathLights(groundColors);
   if (getWeatherLook().rain > 0) {
@@ -93,8 +99,7 @@ function drawJoinPiece(index, offsetX, view) {
   // The right season's world x is one spacing after the left one's, also where the world goes around,
   // so the mountains of both sides line up.
   const leftWorldX = getSeasonWorldX(index);
-  const joinLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
-  const sky = { colors: view.skyColors, lightPosition: joinLight, offsetX: offsetX };
+  const sky = getPieceSky(view, offsetX);
   drawJoin(leftSceneName, rightSceneName, leftColors, rightColors, view.time, leftWorldX, leftWorldX + WORLD_SPACING, sky);
   // The people of both seasons walk on into the join, so they do not vanish at a season's edge.
   // The left season's x is WIDTH more than the join's x, and the right season's JOIN_WIDTH less.
