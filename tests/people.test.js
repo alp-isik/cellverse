@@ -43,13 +43,15 @@ const WALKERS = [0, 1, 2, 3].flatMap((groupIndex) => [
 describe("getWalkerX", () => {
   it("moves each walker only a small step at a time, except at the far ends of the two seasons", () => {
     const timeStep = 0.05;
-    const benchMixes = [
+    // Only the couple (group 3) walks another way where there is a bench, so only it needs each mix.
+    const allBenchMixes = [
       [true, true],
       [true, false],
       [false, true],
       [false, false],
     ];
     for (const { groupIndex, gap } of WALKERS) {
+      const benchMixes = groupIndex === 3 ? allBenchMixes : [[true, true]];
       for (const [canSit, nextCanSit] of benchMixes) {
         // 1000 seconds is more than one round of the slowest group.
         for (let time = 0; time < 1000; time += timeStep) {
