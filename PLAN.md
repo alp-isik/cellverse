@@ -12,6 +12,10 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 Last work on the code: 2026-12-09 (devlog entries 40 to 42).
 
+**Open questions from the afk run of 2026-12-10:**
+- [ ] Very small phone (320 x 568, or 568 x 320): the open World tab covers the weather line. Pick: (a) the panel scrolls in the room under the weather line (Claude's pick), (b) fewer rows there, (c) hide the clock and weather while the panel is open.
+- [ ] The Ås fix shows no lake or river until OpenStreetMap answers (a lake town shows fields on its first visit). Keep it, or keep the grid as a guess after some failed tries?
+
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
 - [x] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Done 2026-12-09 (afk): one `.pixel-box` class in `styles.css` on the rotate hint, the city search, the edit bar and the panel. Its buttons, text box and list share the panel rules.
 - [x] **Make the page look good on a phone** (Alp, 2026-12-09: "looks kinda bad on phone too, we should fix that too"). Upright, the panel covers the clock digits and the weather line, and the header takes 4 lines. First step: start with the panel hidden on small screens (`matchMedia("(max-width: 40rem), (max-height: 30rem)")` in `startPanel`), so only "Panel" shows. Then make the open panel fit a phone: the header on one or two lines, the tabs not on the clock. Check upright and sideways at 390 x 844 and 440 x 956 (`/resize-chrome phone`).
