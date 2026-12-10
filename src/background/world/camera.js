@@ -61,9 +61,10 @@ export function pauseTourFromAddress() {
   }
 }
 
-// A paused tour has no seconds per season, so the camera stands still.
+// A paused tour has no seconds per season, so the camera stands still. For a visitor who asked for less
+// motion, a tour jumps (see updateCamera), so the camera stands still between the jumps.
 export function isCameraMoving() {
-  const isGliding = camera.isTouring && camera.tourSecondsPerSeason > 0;
+  const isGliding = camera.isTouring && camera.tourSecondsPerSeason > 0 && !prefersLessMotion();
   if (isGliding || camera.slideSeconds > 0) {
     return true;
   }

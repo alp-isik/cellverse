@@ -170,6 +170,8 @@ describe("getGroupsOut", () => {
   it("fills the park one group an hour in the early morning", () => {
     expect(getGroupsOut(5.5)).toHaveLength(1);
     expect(getGroupsOut(6.5)).toHaveLength(2);
+    expect(getGroupsOut(7.5)).toHaveLength(3);
+    expect(getGroupsOut(8)).toHaveLength(4);
   });
 
   it("sends the kid home first, and keeps the dog walkers out longest", () => {

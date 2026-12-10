@@ -48,13 +48,13 @@ const SLOPE_TO = 6;
 // older couple (3), the family (1), and the kid (2), who goes home first. The morning is the same.
 const GROUPS_BY_TIME_OUT = [0, 3, 1, 2];
 
-// The groups that walk at this hour. The park fills up from 5 and empties from 20: one more group
-// each hour, all 4 from 7 to 20, and none from 23 to 5. In the rain, at most 2 go out.
+// The groups that walk at this hour. The park fills up from 5 and empties from 20: one group more or
+// less each hour, all 4 from 8 to 20, and none from 23 to 5. In the rain, at most 2 go out.
 export function getGroupsOut(hour) {
   let count = 0;
-  if (hour >= 7 && hour < 20) {
+  if (hour >= 8 && hour < 20) {
     count = GROUPS.length;
-  } else if (hour >= 5 && hour < 7) {
+  } else if (hour >= 5 && hour < 8) {
     count = Math.floor(hour - 5) + 1;
   } else if (hour >= 20 && hour < 23) {
     count = 23 - Math.floor(hour);
