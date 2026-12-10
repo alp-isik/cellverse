@@ -12,8 +12,8 @@ import { isTimeToAskAgain } from "../../core/retry-wait.js";
 
 // For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter) or
 // ?climate=wet (a short, mild winter with a little snow), with the month means of Singapore and Istanbul,
-// for wet also the snow days of Istanbul, and for tropical the rain of Singapore in mm (see
-// tests/climate.test.js).
+// for wet also the snow days and the rain of Istanbul (so its beach gets stone pines), and for tropical
+// the rain of Singapore in mm (see tests/climate.test.js).
 const TEST_CLIMATES = {
   tropical: {
     temperatures: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
@@ -24,7 +24,7 @@ const TEST_CLIMATES = {
   wet: {
     temperatures: [7.1, 7.8, 9.4, 12.8, 17.9, 22.6, 25.1, 25.5, 22.3, 17.1, 13.8, 9.2],
     snowDays: [5.3, 2.7, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 1.9],
-    rain: null,
+    rain: [104, 69, 67, 42, 40, 35, 33, 18, 45, 88, 56, 106],
   },
 };
 
@@ -59,6 +59,12 @@ const RAINFOREST_DRIEST_MM = 60;
 // Palms grow by the sea where the coldest month is this warm or warmer, in degrees C: Nice (9 °C),
 // Barcelona, Lisbon and Sydney have them. Istanbul (6 °C) and London (5 °C) are too cold.
 const PALMS_COLDEST_FROM = 8;
+// Stone pines grow on a coast with a hot, dry summer that is too cold for palms, like Istanbul (Köppen's
+// Csa): the warmest month at this temperature or warmer, and a dry summer (see hasDrySummer).
+const STONE_PINES_WARMEST_FROM = 22;
+// In Köppen's climates, a summer is dry when its driest month has less rain than this, in mm, and less
+// than a third of the wettest winter month.
+const DRY_SUMMER_BELOW_MM = 40;
 
 // The month after or before month, around the year: after 11 (December) comes 0 (January).
 function getMonthAfter(month, steps) {
@@ -509,18 +515,40 @@ export function hasRainforestAt(latitude, longitude) {
   return isRainforestWith(climate.monthTemperatures, climate.monthRain);
 }
 
-// The trees on the summer beach with these month means: "palms" in a warm place (see
-// PALMS_COLDEST_FROM), "leafyTrees" where the winter is mild (see MILD_WINTER_ABOVE), like London,
-// and "birch" where the winter is cold, like Oslo.
-export function getBeachTreesWith(monthTemperatures) {
+// True when the summer is dry (see DRY_SUMMER_BELOW_MM), with these month means and month rain in mm.
+// Summer and winter are the 3 warmest and the 3 coldest months in a row. False when the rain is not
+// known (null).
+export function hasDrySummer(monthTemperatures, monthRain) {
+  if (monthRain === null) {
+    return false;
+  }
+  const summerStart = findCoreStart(monthTemperatures, 1);
+  const winterStart = findCoreStart(monthTemperatures, -1);
+  const summerRain = [0, 1, 2].map((step) => monthRain[getMonthAfter(summerStart, step)]);
+  const winterRain = [0, 1, 2].map((step) => monthRain[getMonthAfter(winterStart, step)]);
+  const driestSummer = Math.min(...summerRain);
+  if (driestSummer < DRY_SUMMER_BELOW_MM && driestSummer < Math.max(...winterRain) / 3) {
+    return true;
+  }
+  return false;
+}
+
+// The trees on the summer beach with these month means and month rain in mm (or null): "palms" in a
+// warm place (see PALMS_COLDEST_FROM), "stonePines" on a coast with a mild winter and a hot, dry
+// summer, like Istanbul (see STONE_PINES_WARMEST_FROM), "leafyTrees" where the winter is mild (see
+// MILD_WINTER_ABOVE), like London, and "birch" where the winter is cold, like Oslo.
+export function getBeachTreesWith(monthTemperatures, monthRain = null) {
   const coldest = Math.min(...monthTemperatures);
   if (coldest >= PALMS_COLDEST_FROM) {
     return "palms";
   }
-  if (coldest > MILD_WINTER_ABOVE) {
-    return "leafyTrees";
+  if (coldest <= MILD_WINTER_ABOVE) {
+    return "birch";
   }
-  return "birch";
+  if (Math.max(...monthTemperatures) >= STONE_PINES_WARMEST_FROM && hasDrySummer(monthTemperatures, monthRain)) {
+    return "stonePines";
+  }
+  return "leafyTrees";
 }
 
 // The trees on the summer beach at the place (see getBeachTreesWith), or null while its climate is
@@ -530,5 +558,5 @@ export function getBeachTreesAt(latitude, longitude) {
   if (climate === null) {
     return null;
   }
-  return getBeachTreesWith(climate.monthTemperatures);
+  return getBeachTreesWith(climate.monthTemperatures, climate.monthRain);
 }

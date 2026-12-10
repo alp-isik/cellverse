@@ -1,5 +1,5 @@
-// Summer: a beach with the trees of the place (palms, leafy trees or a birch), and an island with a
-// lighthouse far out at sea.
+// Summer: a beach with the trees of the place (palms, a stone pine, leafy trees or a birch), and an
+// island with a lighthouse far out at sea.
 
 import {
   FINE_PIXEL,
@@ -21,7 +21,7 @@ import {
   drawPickedModel,
   makeModel,
 } from "../drawing/models.js";
-import { drawBush, makeStrokeTreeModel } from "../drawing/trees.js";
+import { UMBRELLA_CROWN, drawBush, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawReflection } from "../sky/sky.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
@@ -90,7 +90,7 @@ export const SUMMER_COLORS = {
   beachUmbrellaPole: "#d8d4cc",
 };
 
-// The trees on the beach of the shown place: "palms", "leafyTrees" or "birch" (see
+// The trees on the beach of the shown place: "palms", "stonePines", "leafyTrees" or "birch" (see
 // getBeachTreesWith in climate.js). main.js sets it in each frame with setBeachTrees.
 let beachTrees = "palms";
 
@@ -117,6 +117,15 @@ const BEACH_TREE_COLORS = {
     trunkShade: "#4c3424",
     bark: "#3a2618",
     leafyTree: ["#1f5424", "#367e30", "#5fae3a", "#a6d84a"],
+    grassTuft: ["#36742e", "#5aa83a", "#a2d448"],
+  },
+  // A stone pine: red-brown bark in plates, and dark grey-green needles.
+  stonePines: {
+    trunkLight: "#b07a56",
+    trunk: "#80503a",
+    trunkShade: "#523226",
+    bark: "#2e1c14",
+    stonePineNeedles: ["#1c3a26", "#2c5632", "#47753c", "#7ea45a"],
     grassTuft: ["#36742e", "#5aa83a", "#a2d448"],
   },
   // A birch: the white bark of the autumn birches, with small light green summer leaves.
@@ -936,6 +945,8 @@ export const SUMMER_MODELS = [
   // Where the palms stand in a warm place. A seeded random plans their leaves.
   onlyWithBeachTrees("leafyTrees", makeStrokeTreeModel("leafy tree", 30, 172, 79, (colors) => colors.leafyTree)),
   onlyWithBeachTrees("leafyTrees", makeStrokeTreeModel("small leafy tree", 8, 174, 45, (colors) => colors.leafyTree)),
+  // The stone pine of a coast with a hot, dry summer, like Istanbul: a flat crown high on a bare trunk.
+  onlyWithBeachTrees("stonePines", makeStrokeTreeModel("stone pine", 34, 172, 79, (colors) => colors.stonePineNeedles, null, UMBRELLA_CROWN)),
   // The birch of a cold place. Its white trunk shows against the sand.
   onlyWithBeachTrees("birch", makeStrokeTreeModel("birch", 58, 172, 70, (colors) => colors.birchLeaves)),
   makeBeachTowelModel(),
