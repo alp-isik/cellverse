@@ -1,5 +1,6 @@
-// The time the page shows. The clock and the background both read it from here.
-// Normally it is the real time. The demo panel can move it, pause it or speed it up.
+// The time the page shows, and the world clock that all motion runs on. The clock and the background
+// both read them from here. Normally they are the real time. The demo panel can move the time, pause
+// it or speed it up, and the world clock follows the speed.
 // For testing, ?hour=23 in the address starts the page at 23:00 today.
 
 import { getTestValue } from "./test-values.js";
@@ -23,10 +24,43 @@ export function setPageTime(date) {
   pageClock.startRealTime = Date.now();
 }
 
+// The world clock, in seconds: everything that moves (people, animals, boats, rain, waves, clouds)
+// runs on it. It follows the day speed, so Pause stops the world and a fast day moves it faster.
+// It starts at the real seconds (performance.now), so at normal speed it is the same clock.
+const worldClock = {
+  // The world seconds and the real seconds at the last speed change. The world runs on from there.
+  startWorldSeconds: performance.now() / 1000,
+  startRealSeconds: performance.now() / 1000,
+  speed: 1,
+};
+
+export function getWorldSeconds() {
+  const realSecondsPassed = performance.now() / 1000 - worldClock.startRealSeconds;
+  return worldClock.startWorldSeconds + realSecondsPassed * worldClock.speed;
+}
+
+// How much faster the world moves at a day speed. It follows the day speed only up to 16 times: at
+// 1 hour per second, a boat at that speed would cross the screen about 50 times a second, a flicker.
+function getMotionSpeed(daySpeed) {
+  if (daySpeed <= 1) {
+    return daySpeed;
+  }
+  if (daySpeed <= 60) {
+    return 4;
+  }
+  if (daySpeed <= 600) {
+    return 8;
+  }
+  return 16;
+}
+
 export function setPageSpeed(speed) {
-  // Start again from the current page time, so a new speed does not make the time jump.
+  // Start again from the current page time and world seconds, so a new speed does not make them jump.
   setPageTime(getPageTime());
   pageClock.speed = speed;
+  worldClock.startWorldSeconds = getWorldSeconds();
+  worldClock.startRealSeconds = performance.now() / 1000;
+  worldClock.speed = getMotionSpeed(speed);
 }
 
 export function getPageSpeed() {
@@ -34,8 +68,8 @@ export function getPageSpeed() {
 }
 
 export function resetPageTime() {
+  setPageSpeed(1);
   setPageTime(new Date());
-  pageClock.speed = 1;
 }
 
 // The time zone the page shows, like "Australia/Sydney", or null for the computer's own time zone.
