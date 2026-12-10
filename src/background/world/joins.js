@@ -36,7 +36,7 @@ import { drawCrateStack } from "../seasons/harbour.js";
 import { drawBananaPlant } from "../seasons/rainforest.js";
 import { WINDOW_LIGHT_COLOR } from "../seasons/winter/cabin.js";
 import { getWinterPineColors } from "../seasons/winter/winter.js";
-import { SCENES } from "./season.js";
+import { SCENES } from "./scenes.js";
 import { drawBoatOnPiece } from "./boat.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawRainRings } from "../weather/rain.js";

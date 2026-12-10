@@ -2,7 +2,7 @@
 // tinted like the scene it stands in (getSeasonColorsLike in season.js).
 
 import { describe, expect, it } from "vitest";
-import { SCENES, getSeasonColorsLike } from "../src/background/world/season.js";
+import { SCENES, getSeasonColorsLike } from "../src/background/world/scenes.js";
 
 describe("getSeasonColorsLike", () => {
   it("gives the colors of its own season by day", () => {

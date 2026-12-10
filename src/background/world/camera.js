@@ -23,7 +23,8 @@ import {
 } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { easeInOut, wrap } from "../drawing/math.js";
-import { SCENES, getPlaceSceneRing, getSeason } from "./season.js";
+import { getPlaceSceneRing, getSeason } from "./season.js";
+import { SCENES } from "./scenes.js";
 import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, WORLD_SPACING, getSceneRing, setSceneRing } from "./layout.js";
 import { isStrongWind } from "../weather/wind.js";
