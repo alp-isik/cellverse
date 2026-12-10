@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { WIDTH } from "../src/background/drawing/canvas.js";
-import { getWalkerX } from "../src/background/life/people.js";
+import { getFootY, getWalkClock, getWalkerX } from "../src/background/life/people.js";
 import { WORLD_SPACING } from "../src/background/world/layout.js";
 
 // The world x of a season (0 to WIDTH), its join (to WORLD_SPACING) and the next season. Like
@@ -51,5 +51,40 @@ describe("getWalkerX", () => {
         expect(isEachNearOrAtFarEnd(before, after), `group ${groupIndex} vanishes at ${time.toFixed(2)} s`).toBe(true);
       }
     }
+  });
+});
+
+// The older couple (group 3) stops in the middle of each scene: on the bench where there is one.
+describe("the couple's stop", () => {
+  const benchMiddleLeft = 159.5;
+
+  it("stands still at the stop for 20 seconds, then walks on to the left", () => {
+    const stopX = getWalkerX(3, 0, 10);
+    expect(stopX).toBeCloseTo(benchMiddleLeft);
+    expect(getWalkerX(3, 0, 25)).toBeCloseTo(benchMiddleLeft);
+    expect(getWalkClock(3, 15).isStopped).toBe(true);
+    expect(getWalkClock(3, 30).isStopped).toBe(false);
+    expect(getWalkerX(3, 0, 30)).toBeLessThan(benchMiddleLeft);
+  });
+
+  it("never stops the other groups", () => {
+    for (let time = 0; time < 200; time += 1) {
+      expect(getWalkClock(0, time)).toEqual({ seconds: time, isStopped: false });
+    }
+  });
+
+  it("leaves the path only for the couple, near a bench they can sit on", () => {
+    expect(getFootY(3, 160, true)).toBe(169.5);
+    expect(getFootY(3, 160, false)).toBe(177);
+    expect(getFootY(0, 160, true)).toBe(177);
+    expect(getFootY(3, 100, true)).toBe(177);
+  });
+
+  // The walkers are drawn after the path light at x 176 (its foot at y 175) and the spring tulips left
+  // of the bench (at x 151.5 and 153, their foot at y 170), so a walker there must stand in front.
+  it("keeps the walk up to the bench in front of the path light and the tulips", () => {
+    expect(getFootY(3, 176, true)).toBeGreaterThanOrEqual(175);
+    expect(getFootY(3, 153, true)).toBeGreaterThan(170);
+    expect(getFootY(3, 151.5, true)).toBeGreaterThan(170);
   });
 });

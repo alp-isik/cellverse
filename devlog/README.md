@@ -48,6 +48,10 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
 | 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts) |
 | 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
+| 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
+| 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
+| 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
+| 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach) |
 
 ## 1. First clock
 
@@ -750,6 +754,39 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: when an Overpass server fails, the page asks the mirror at once, and waits only when both failed. Before, a fast failure (0.2 s) still waited a full minute. 2 unit tests, both failed on the old code.
 - Fixed: for a searched city, the shown hour could be one off near the computer's own clock change (Sydney seen from Oslo on 29 March: 11:30 for 10:30). `toShownTime` now builds the date from the city's wall clock. A unit test checks it, and failed on the old code.
 - Changed: the puddles on the path have a ragged edge, a soft rim of wet mud, the sky and a tree in the water, and rain rings when it rains.
+
+## 45. Puddles that look like water
+
+
+
+![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
+
+## 46. Real butterflies
+
+
+- Added: the wings beat open, half and closed, about 3 times a second, and the body bobs with them. Closed wings show the underside color. In each 16-second round, a butterfly with a flower near its path glides down, rests on it for 4 seconds with its wings opening and closing slowly, then flies on.
+- Checked with day, night and rain screenshots of spring, the summer lake, the bay and the rainforest. Unit tests for the landing.
+
+![Spring, the rainforest and the summer lake, before (left) and after (right)](images/46-butterflies.png)
+
+## 47. The couple sits on the bench
+
+
+- Learned: the walkers go from one scene into the next through the join, so the stop must happen at the same moment in every scene. Their walk clock stands still while they stop (`getWalkClock`), and only what they do there depends on the scene.
+- Checked with screenshots of the walk up, the sitting, the stop on the beach and in the snow, the unit tests for the stop, and the old test that no walker pops up or vanishes in a join.
+
+![Autumn sitting, autumn and spring on the way up, the beach and the snow stop, before (left) and after (right)](images/47-bench.png)
+
+## 48. A stone pine on the beach
+
+
+- Added: a coast with a mild winter and a hot, dry summer, like Istanbul, gets a stone pine (umbrella pine) on the beach in place of the leafy trees: a long bare trunk in red-brown, limbs that fan out, and a wide, flat crown of dark grey-green needles. The rule is a simple form of Köppen's: the warmest month 22 °C or more, and the driest of the 3 warmest months under 40 mm and under a third of the wettest of the 3 coldest. Vancouver (a cool summer) and Tokyo (a wet summer) keep the leafy trees.
+- Changed: a stroke tree takes a crown shape (`ROUND_CROWN`, `UMBRELLA_CROWN` in `drawing/trees.js`). `?climate=wet` now has the rain of Istanbul too, so it shows the stone pine.
+- Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
+- Fixed (code review): the couple's slope up to the bench is shorter, so they walk in front of the spring tulips and the path light, not over them. A butterfly on the summer lake no longer rests on a flower behind the bench. The drops of a puddle lie past its second pool, and the wet mud follows the main pool.
+- Changed (tidy): one `wrap` helper in `drawing/math.js` for the 7 places that keep a value inside a range that goes around (the hour, the scene ring, the walkers). Same pixels.
+
+![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
 
 ## Next
 

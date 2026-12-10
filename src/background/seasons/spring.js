@@ -35,7 +35,7 @@ import {
   isLateSpring,
 } from "../life/animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
-import { BENCH_COLORS, drawBench } from "../drawing/bench.js";
+import { BENCH_BOX, BENCH_COLORS, BENCH_GROUND_Y, drawBench, isBehindBench } from "../drawing/bench.js";
 import {
   ROAD_COLORS,
   SEA_SHORE_COLORS,
@@ -103,8 +103,6 @@ const SPRING_COLORS = {
   // The tulips next to the bench: red, pink and yellow, with green stems and leaves.
   tulips: ["#e0383e", "#ff8fb8", "#ffd84d"],
   tulipLeaf: "#3f8a34",
-  // The butterflies: a yellow one, a white one and a blue one (see animals.js).
-  butterflies: ["#ffd84d", "#f8f8f0", "#8fb8ff"],
 };
 
 // The trees of spring by place: blossomTree is the big trees from dark to light, blossomBush one tree
@@ -188,6 +186,9 @@ export const SPRING_MODELS = [
 
 const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 201);
 const flowers = makeRandomPoints(70, MEADOW_TOP_Y + 6, HEIGHT - 1, 202);
+// The first butterflies of spring (see animals.js). They land only on flowers the bench does not hide.
+const SPRING_BUTTERFLIES = ["brimstone", "smallWhite", "peacock"];
+const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT, 203);
 const fallingPetals = makeRandomPoints(40, 0, HEIGHT, 204);
 
@@ -239,15 +240,13 @@ const BENCH_TULIPS = [
   { dx: 6.5, height: 4.5, color: 0 },
   { dx: 8, height: 3, color: 1 },
 ];
-const BENCH_LEFT = 155;
-const BENCH_GROUND_Y = 170;
 
 // The park bench, with a small group of tulips to its left. Each tulip is a stem with a leaf
 // and a cup-shaped head: 3 fine pixels wide, with a notch in the middle of the top.
 function drawSpringBench(colors) {
   drawBench(colors);
   BENCH_TULIPS.forEach((tulip) => {
-    const x = BENCH_LEFT - tulip.dx;
+    const x = BENCH_BOX.left - tulip.dx;
     const headY = BENCH_GROUND_Y - tulip.height;
     ctx.fillStyle = colors.tulipLeaf;
     ctx.fillRect(x, headY + 1, FINE_PIXEL, tulip.height - 1);
@@ -332,7 +331,7 @@ export function drawSpring(colors, time, sky) {
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 
-  drawButterflies(colors.butterflies, time, sky);
+  drawButterflies(SPRING_BUTTERFLIES, time, sky, butterflyFlowers);
   // A few fireflies on the nights at the end of spring.
   if (isLateSpring()) {
     drawFireflies(time, sky.colors.starBrightness, LATE_SPRING_FIREFLY_COUNT);

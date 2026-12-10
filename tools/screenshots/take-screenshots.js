@@ -51,6 +51,8 @@ function getCases() {
   // The trees on the beach follow the climate (see getBeachTreesWith in climate.js): leafy trees where
   // the winter is mild, palms where it is warm all year. Without a climate, a birch.
   cases.push({ name: "beach-trees-mild", values: { climate: "mild", season: "summer", hour: 12 } });
+  // ?climate=wet has the month means and the rain of Istanbul: a stone pine on the beach.
+  cases.push({ name: "beach-trees-stone-pine", values: { climate: "wet", season: "summer", hour: 12 } });
   cases.push({ name: "beach-trees-tropical", values: { climate: "tropical", tour: "paused", cam: 0, hour: 12 } });
   // The panel of a mild place has no Winter button, and Summer moves the date to its middle month.
   cases.push({ name: "climate-mild-panel", values: { climate: "mild", hour: 12, panel: "on", keys: "2" } });
@@ -129,6 +131,14 @@ function getCases() {
   cases.push({ name: "phone-upright", size: "512,1108", values: { season: "autumn", hour: 12 } });
   cases.push({ name: "tablet-upright", size: "820,1180", values: { season: "winter", hour: 12, panel: "on" } });
   cases.push({ name: "phone-sideways", size: "844,390", values: { season: "spring", hour: 12, panel: "on", edit: "" } });
+  // The older couple stops in the middle of each scene from second 6 to 26: on the bench where there is
+  // one (see people.js), else on the path.
+  cases.push({ name: "bench-sit", values: { season: "autumn", hour: 12, seconds: 15 } });
+  cases.push({ name: "bench-stop-beach", values: { season: "summer", hour: 12, seconds: 15 } });
+  cases.push({ name: "bench-stop-snow", values: { climate: "wet", season: "winter", hour: 12, weather: "snow", seconds: 15 } });
+  // On the way up to the bench, past the path light, and on the way down, past the tulips.
+  cases.push({ name: "bench-walk-light", values: { season: "autumn", hour: 12, seconds: 4.5 } });
+  cases.push({ name: "bench-walk-tulips", values: { season: "spring", hour: 12, seconds: 27 } });
   // The boat on its trip (see boat.js): sailing in summer, and waiting at the pier on the cape in the
   // join between spring and summer. And the lighthouse flash at night, with its streak on the sea.
   cases.push({ name: "boat-sailing", values: { season: "summer", hour: 12, seconds: 60 } });

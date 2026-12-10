@@ -4,7 +4,7 @@
 // Crates, a coil of rope and a harbour lamp stand on the quay.
 
 import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
-import { makeRandomPoints } from "../drawing/math.js";
+import { makeRandomPoints, wrap } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawNothing, drawPickedModel, makeModel } from "../drawing/models.js";
 import {
   FAR_MOUNTAINS,
@@ -172,7 +172,7 @@ function drawQuay(colors, fromX = 0, toX = WIDTH, getTopY = getQuayTopY) {
       const rowBottomY = PAVING_ROW_LINES[row + 1] ?? HEIGHT;
       const stoneLength = metersToSteps(PAVING_STONE_METERS, rowTopY);
       const shift = (row % 2) * stoneLength / 2;
-      if ((((worldX + shift) % stoneLength) + stoneLength) % stoneLength < FINE_PIXEL) {
+      if (wrap(worldX + shift, stoneLength) < FINE_PIXEL) {
         ctx.fillRect(x, rowTopY, FINE_PIXEL, rowBottomY - rowTopY);
       }
     }

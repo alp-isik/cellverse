@@ -74,8 +74,6 @@ export const BAY_COLORS = {
   palmLeaf: SUMMER_COLORS.palmLeaf,
   palmLeafShade: SUMMER_COLORS.palmLeafShade,
   palmLeafBack: SUMMER_COLORS.palmLeafBack,
-  // The butterflies: a yellow one, a white one and an orange one (see animals.js).
-  butterflies: ["#ffd84d", "#f8f8f0", "#f29a3a"],
 };
 
 // All scenes have their shore at about y 140, so the shore stays level from scene to scene.
@@ -104,6 +102,8 @@ export const BAY_MODELS = [
 
 const bayShines = makeRandomPoints(20, HORIZON_Y + 6, LAWN_TOP_Y - 4, 301);
 const flowers = makeRandomPoints(45, LAWN_TOP_Y + 6, HEIGHT - 1, 302);
+// Butterflies of the flower beds (see animals.js).
+const BAY_BUTTERFLIES = ["brimstone", "smallWhite", "smallTortoiseshell"];
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, LAWN_TOP_Y + 4, HEIGHT, 303);
 
 // The top edge of the lawn goes gently up and down, a bit other than the spring meadow.
@@ -203,7 +203,7 @@ export function drawBay(colors, time, sky) {
   // The palm sways, and in a strong wind the leafy trees sway too, so they are drawn in every frame.
   drawModelsEachFrame(BAY_MODELS, colors, time, sky, "front");
 
-  drawButterflies(colors.butterflies, time, sky);
+  drawButterflies(BAY_BUTTERFLIES, time, sky, flowers);
   // Fireflies on warm nights, like on the beach.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
   drawPickedModel(BAY_MODELS, colors, time, sky);

@@ -18,7 +18,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
-import { easeInOut } from "../drawing/math.js";
+import { easeInOut, wrap } from "../drawing/math.js";
 import { SCENES, getPlaceSceneRing } from "./season.js";
 import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, WORLD_SPACING, getSceneRing, setSceneRing } from "./layout.js";
@@ -86,8 +86,7 @@ export function isCameraMoving() {
 // The place in the scene ring for any index. The world goes around, so with 4 seasons -1 and 3 are
 // both spring (3).
 function getRingIndex(index) {
-  const length = getSceneRing().length;
-  return ((index % length) + length) % length;
+  return wrap(index, getSceneRing().length);
 }
 
 // The name of the scene at any index, a key of SCENES (see season.js).
