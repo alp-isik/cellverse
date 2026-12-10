@@ -2,24 +2,15 @@
 // (no key). It asks again every WEATHER_REFRESH_MINUTES. The weather is separate from the season,
 // so a winter day can be clear and a summer day can be rainy.
 // For testing, ?weather=rain in the address (or the Weather row in the demo panel) picks a weather.
-// Without the network, the weather stays clear.
+// Without the network, the weather stays clear. The widget under the clock is in ui/weather-widget.js,
+// the weather in the scene in weather-in-scene.js.
 
 import { isObject } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
 import { isWeatherPossibleAt } from "../../place/climate.js";
-import { getCurrentHour, getPageTime } from "../../core/time.js";
-import { mixColors } from "../drawing/colors.js";
-import { getPlaceSunTimes, isSunUp } from "../sky/sun.js";
 import { findMissingPlaceName, place } from "../../place/place.js";
-import { getMoonPhase } from "../sky/moon.js";
-import { drawRain } from "./rain.js";
-import { drawSnow } from "./snow.js";
-import { drawFog } from "./fog.js";
-import { drawLightningFlash } from "./thunder.js";
-import { drawWeatherIcon } from "../../ui/weather-icon.js";
-import { getWindSpeed } from "./wind.js";
-import { drawSmallText } from "../../ui/pixel-font.js";
 import { getRetryWaitSeconds } from "../../core/retry-wait.js";
+import { showWeatherWidget } from "../../ui/weather-widget.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
 // After a failed request, the weather is asked again before the next refresh (see core/retry-wait.js).
@@ -50,17 +41,6 @@ export const WEATHER_LOOKS = {
   rain: { cloudCover: 1, rain: 0.6, snow: 0, fog: 0, thunder: false, wind: 20 },
   snow: { cloudCover: 0.9, rain: 0, snow: 0.7, fog: 0, thunder: false, wind: 15 },
   storm: { cloudCover: 1, rain: 1, snow: 0, fog: 0, thunder: true, wind: 45 },
-};
-
-// Each kind of weather in words, for the widget under the clock.
-const WEATHER_WORDS = {
-  clear: "Clear",
-  cloudy: "Partly cloudy",
-  overcast: "Overcast",
-  fog: "Fog",
-  rain: "Rain",
-  snow: "Snow",
-  storm: "Thunderstorm",
 };
 
 // The weather now. temperature is in degrees C, and null until the first answer comes.
@@ -108,7 +88,7 @@ export function getTestWeatherKind() {
 }
 
 // The kind of weather to show: the test weather, or the real one.
-function getShownWeatherKind() {
+export function getShownWeatherKind() {
   const testKind = getTestWeatherKind();
   if (testKind !== null) {
     return testKind;
@@ -215,90 +195,6 @@ export function getShownTemperature() {
     return Number(testText);
   }
   return weather.temperature;
-}
-
-// Shows the weather icon, the temperature, the weather in words and the wind under the clock, once
-// the real weather is known, or right away for a test weather (then without a temperature).
-// It runs every second, so the icon changes to the moon when the night comes.
-function showWeatherWidget() {
-  const widget = document.getElementById("weather-widget");
-  const temperature = getShownTemperature();
-  if (temperature === null && getTestWeatherKind() === null) {
-    widget.hidden = true;
-    return;
-  }
-  widget.hidden = false;
-
-  const now = getPageTime();
-  const sunTimes = getPlaceSunTimes(now);
-  const isNight = !isSunUp(getCurrentHour(now), sunTimes);
-  drawWeatherIcon(document.getElementById("weather-icon"), getShownWeatherKind(), isNight, getMoonPhase(now));
-
-  // The temperature, the weather in words and the wind, like "3°C  Clear, wind 4 km/h". The place name
-  // is above the clock (see place-name.js).
-  let weatherText = WEATHER_WORDS[getShownWeatherKind()] + ", wind " + Math.round(getWindSpeed()) + " km/h";
-  if (temperature !== null) {
-    weatherText = `${Math.round(temperature)}°C  ` + weatherText;
-  }
-  // The text in the pixel font (see pixel-font.js), and as text for screen readers.
-  drawSmallText(document.getElementById("weather-pixels"), weatherText);
-  document.getElementById("weather-text").textContent = weatherText;
-}
-
-// The sky colors with the weather in them. Clouds make the sky and the ground greyer and a bit
-// darker, by day more than by night. Under a full cover, the sun, the moon and their reflection are
-// hidden. starBrightness stays, because the lights (lighthouse, windows) use it to know it is dark.
-const OVERCAST_SKY_COLOR = "#8d96a3";
-const OVERCAST_GROUND_TINT = "#5f6873";
-
-// lightVisibility is how clearly the sun or the moon shows: 1 in a clear sky. Clouds dim it a bit, and
-// fog makes it a pale disc. lightStrength (see moon.js) is how strong its reflection is: clouds make it
-// weaker, and fog hides it.
-export function addWeatherToSky(skyColors) {
-  const look = getWeatherLook();
-  if (look.cloudCover === 0) {
-    return { ...skyColors, lightVisibility: 1 };
-  }
-  // At night the sky is dark anyway, so the clouds change it less.
-  const dayShare = 1 - skyColors.starBrightness;
-  const greyAmount = look.cloudCover * (0.25 + 0.4 * dayShare);
-  return {
-    ...skyColors,
-    bands: skyColors.bands.map((color) => mixColors(color, OVERCAST_SKY_COLOR, greyAmount)),
-    cloud: mixColors(skyColors.cloud, OVERCAST_SKY_COLOR, greyAmount),
-    cloudLight: mixColors(skyColors.cloudLight, OVERCAST_SKY_COLOR, greyAmount),
-    cloudShadow: mixColors(skyColors.cloudShadow, OVERCAST_SKY_COLOR, greyAmount),
-    tint: mixColors(skyColors.tint, OVERCAST_GROUND_TINT, look.cloudCover * dayShare),
-    // Rain makes the ground wet, so a bit darker still.
-    tintAmount: Math.min(0.8, skyColors.tintAmount + (look.cloudCover * 0.25 + look.rain * 0.1) * dayShare),
-    isLightHidden: look.cloudCover >= 0.9,
-    lightVisibility: 1 - 0.3 * look.cloudCover - 0.4 * look.fog,
-    lightStrength: skyColors.lightStrength * (1 - 0.5 * look.cloudCover) * (1 - look.fog),
-  };
-}
-
-// Clouds hide the stars, but the night is as dark as before.
-export function getVisibleStarBrightness(skyColors) {
-  return skyColors.starBrightness * (1 - getWeatherLook().cloudCover);
-}
-
-// Fog, rain, snow and the lightning flash are in front of everything, so they are drawn on the screen
-// after the world. The lightning bolt is in the sky (see thunder.js), and the cloud shadows on the
-// ground of each scene (see cloud-shadows.js).
-export function drawWeatherInFront(skyColors, time) {
-  const look = getWeatherLook();
-  if (look.fog > 0) {
-    drawFog(look.fog, skyColors);
-  }
-  if (look.rain > 0) {
-    drawRain(look.rain, skyColors, time);
-  }
-  if (look.snow > 0) {
-    drawSnow(look.snow, skyColors, time);
-  }
-  if (look.thunder) {
-    drawLightningFlash(time);
-  }
 }
 
 export function startWeather() {
