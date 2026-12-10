@@ -91,7 +91,8 @@ export function getShownWaterKind() {
   return placeWaterKind;
 }
 
-// True when the shown scene has water in front of the far shore, so ducks and fish fit there.
+// True when the shown scene has water in front of the far shore, so ducks and fish fit there, and
+// the sun and moon shine on it.
 export function hasWaterInFront() {
   if (getShownWaterKind() === "none") {
     return false;
