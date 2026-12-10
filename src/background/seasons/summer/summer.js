@@ -16,7 +16,7 @@ import {
 import { easeInOut, getPointsInStrip, makeRandomPoints } from "../../drawing/math.js";
 import { drawBands } from "../../drawing/shapes.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel } from "../../drawing/models.js";
-import { UMBRELLA_CROWN, makeStrokeTreeModel } from "../../drawing/trees.js";
+import { UMBRELLA_CROWN, makeLeafyTreeModel, makeStrokeTreeModel } from "../../drawing/trees.js";
 import { drawReflection } from "../../drawing/water.js";
 import { drawBoatOnPiece } from "../../world/boat.js";
 import { drawRainRings } from "../../weather/rain.js";
@@ -260,8 +260,8 @@ export const SUMMER_MODELS = [
   onlyWithBeachTrees("palms", makeSandCoconutModel("coconut", COCONUT_ON_SAND, 17, 167)),
   onlyWithBeachTrees("palms", makeSandCoconutModel("cracked coconut", CRACKED_COCONUT, 26.5, 169)),
   // Where the palms stand in a warm place. A seeded random plans their leaves.
-  onlyWithBeachTrees("leafyTrees", makeStrokeTreeModel("leafy tree", 30, 172, 79, (colors) => colors.leafyTree)),
-  onlyWithBeachTrees("leafyTrees", makeStrokeTreeModel("small leafy tree", 8, 174, 45, (colors) => colors.leafyTree)),
+  onlyWithBeachTrees("leafyTrees", makeLeafyTreeModel("leafy tree", 30, 172, 79)),
+  onlyWithBeachTrees("leafyTrees", makeLeafyTreeModel("small leafy tree", 8, 174, 45)),
   // The stone pine of a coast with a hot, dry summer, like Istanbul: a flat crown high on a bare trunk.
   onlyWithBeachTrees("stonePines", makeStrokeTreeModel("stone pine", 34, 172, 79, (colors) => colors.stonePineNeedles, null, UMBRELLA_CROWN)),
   // The birch of a cold place. Its white trunk shows against the sand.
