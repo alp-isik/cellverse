@@ -15,13 +15,16 @@ export const BENCH_COLORS = {
 
 // Where the bench stands in every season, as a model box (see models.js).
 export const BENCH_BOX = { left: 155, top: 163, width: 14, height: 7 };
-// The scenes that have the bench (see season.js). People sit on it there (see people.js).
+// Where the feet of the bench stand.
+export const BENCH_GROUND_Y = BENCH_BOX.top + BENCH_BOX.height;
+// The scenes that draw the bench: autumn, the mild winter and the summer lake as a model, spring in its
+// land. People sit on it there (see people.js). Add a scene here when it gets the bench.
 export const BENCH_SCENES = ["spring", "autumn", "mildWinter", "summerLake"];
 
 // A park bench seen from behind, facing the lake: 2 wooden slats on the backrest, the edge of the seat
 // under them, and dark iron ends with an armrest and feet. A few fallen leaves lie on it, and a grass
 // tuft grows at each leg. It is 1.8 m wide and 0.9 m tall, on the scale of sizes.js.
-const BENCH = { left: 155, width: 14, backTopY: 163, seatY: 167, groundY: 170 };
+const BENCH = { left: 155, width: 14, backTopY: 163, seatY: 167, groundY: BENCH_GROUND_Y };
 
 export function drawBench(colors) {
   const right = BENCH.left + BENCH.width;

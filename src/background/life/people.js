@@ -8,10 +8,10 @@
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
-import { BENCH_BOX, BENCH_SCENES } from "../drawing/bench.js";
+import { BENCH_BOX, BENCH_GROUND_Y, BENCH_SCENES } from "../drawing/bench.js";
 import { drawModels, drawModelsEachFrame, getModelBox, isShownAtPlace } from "../drawing/models.js";
 import { drawLine } from "../drawing/shapes.js";
-import { getStepsPerMeter } from "../drawing/sizes.js";
+import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { JOIN_WIDTH, WORLD_SPACING } from "../world/layout.js";
@@ -75,21 +75,20 @@ const WALK_Y = 177;
 // the right half. Their walk clock stands still while they stop (see getWalkClock).
 const STOP = { group: 3, x: BENCH_BOX.left + 4.5, seconds: 20 };
 // Where there is a bench, the couple leaves the path on a slope up to the grass behind the bench,
-// walks along behind it, sits, and goes down to the path again on the other side. The feet go up
-// from WALK_Y to BEHIND_BENCH_Y between the far end of a slope (on the path) and its near end.
-const BEHIND_BENCH_Y = BENCH_BOX.top + BENCH_BOX.height - FINE_PIXEL;
-const BENCH_ROUTE = {
-  leftFarX: BENCH_BOX.left - 12,
-  leftNearX: BENCH_BOX.left - 2.5,
-  rightNearX: BENCH_BOX.left + BENCH_BOX.width + 2.5,
-  rightFarX: BENCH_BOX.left + BENCH_BOX.width + 12,
-};
+// walks along behind it, sits, and goes down to the path again on the other side. The feet are at
+// BEHIND_BENCH_Y up to SLOPE_FROM steps beside the bench, and back on WALK_Y at SLOPE_TO steps.
+const BEHIND_BENCH_Y = BENCH_GROUND_Y - FINE_PIXEL;
+const SLOPE_FROM = 2.5;
+const SLOPE_TO = 12;
 // Sitting, the shoulders are about this high above the ground, and from behind they are this wide.
 const SEATED_SHOULDER_METERS = 1.1;
 const SHOULDER_METERS = 0.45;
 // How far a person gets with one step, in meters. The legs swing once for each step.
 const ADULT_STEP_METERS = 0.7;
 const KID_STEP_METERS = 0.5;
+// The head is this share of the height. A kid's head is bigger next to its body.
+const ADULT_HEAD_SHARE = 0.14;
+const KID_HEAD_SHARE = 0.19;
 // How far the legs and arms swing to each side, as an angle.
 const LEG_SWING = 0.4;
 const ARM_SWING = 0.5;
@@ -170,23 +169,21 @@ export function getWalkClock(groupIndex, time) {
 }
 
 // Where the feet of a walker at x are, in y. The couple that stops leaves the path where there is a
-// bench, when canSit, to sit on it (see BENCH_ROUTE). The others stay on the path.
+// bench, when canSit, to sit on it (see SLOPE_FROM). The others stay on the path.
 export function getFootY(groupIndex, x, canSit) {
   if (groupIndex !== STOP.group || !canSit) {
     return WALK_Y;
   }
-  const route = BENCH_ROUTE;
-  if (x <= route.leftFarX || x >= route.rightFarX) {
+  // How far x is beside the bench, on either side. Less than 0 is behind it.
+  const besideBench = Math.max(BENCH_BOX.left - x, x - (BENCH_BOX.left + BENCH_BOX.width));
+  if (besideBench >= SLOPE_TO) {
     return WALK_Y;
   }
-  if (x >= route.leftNearX && x <= route.rightNearX) {
+  if (besideBench <= SLOPE_FROM) {
     return BEHIND_BENCH_Y;
   }
   // On a slope: share is 0 on the path and 1 behind the bench.
-  let share = (x - route.leftFarX) / (route.leftNearX - route.leftFarX);
-  if (x > route.rightNearX) {
-    share = (route.rightFarX - x) / (route.rightFarX - route.rightNearX);
-  }
+  const share = (SLOPE_TO - besideBench) / (SLOPE_TO - SLOPE_FROM);
   return toFinePixel(WALK_Y + (BEHIND_BENCH_Y - WALK_Y) * share);
 }
 
@@ -254,10 +251,6 @@ function drawWalkerOfScene(walker, time, sky, scene) {
     bag: BAG_COLOR,
   };
   const colors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
-  if (clock.isStopped && footY === BEHIND_BENCH_Y) {
-    drawSeatedPerson(person, colors, outfit.shape, x, scene.shiftX);
-    return;
-  }
   // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
   let breathShare = null;
   if (scene.isCold) {
@@ -265,10 +258,14 @@ function drawWalkerOfScene(walker, time, sky, scene) {
   }
   const look = { shape: outfit.shape, hasUmbrella: scene.hasUmbrellas, breathShare, isStanding: clock.isStopped };
   ctx.save();
-  if (footY < BENCH_BOX.top + BENCH_BOX.height) {
+  if (footY < BENCH_GROUND_Y) {
     clipOutBench(scene.shiftX);
   }
-  drawPerson(person, WALKS[i], colors, look, x, footY, walkedMeters, group.direction);
+  if (clock.isStopped && footY === BEHIND_BENCH_Y) {
+    drawSeatedPerson(person, colors, outfit.shape, x);
+  } else {
+    drawPerson(person, WALKS[i], colors, look, x, footY, walkedMeters, group.direction);
+  }
   ctx.restore();
 }
 
@@ -277,48 +274,39 @@ function drawWalkerOfScene(walker, time, sky, scene) {
 function clipOutBench(shiftX) {
   ctx.beginPath();
   ctx.rect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
-  ctx.rect(BENCH_BOX.left + shiftX, BENCH_BOX.top - FINE_PIXEL, BENCH_BOX.width, BENCH_BOX.height + FINE_PIXEL);
+  ctx.rect(BENCH_BOX.left + shiftX, BENCH_BOX.top - FINE_PIXEL, BENCH_BOX.width, BENCH_GROUND_Y - BENCH_BOX.top + FINE_PIXEL);
   ctx.clip("evenodd");
 }
 
 // An adult who sits on the bench, seen from behind, facing the view: the back of the head and the
 // shoulders show above the backrest. The rest is behind the bench. x is the middle of the person.
-function drawSeatedPerson(person, colors, shape, x, shiftX) {
-  const groundY = BENCH_BOX.top + BENCH_BOX.height;
-  const stepsPerMeter = getStepsPerMeter(groundY);
-  const headSize = toFinePixel(ADULT_METERS * stepsPerMeter * 0.14);
-  const shoulderWidth = toFinePixel(SHOULDER_METERS * stepsPerMeter);
-  const shoulderY = toFinePixel(groundY - SEATED_SHOULDER_METERS * stepsPerMeter);
+function drawSeatedPerson(person, colors, shape, x) {
+  const headSize = metersToSteps(ADULT_METERS * ADULT_HEAD_SHARE, BENCH_GROUND_Y);
+  const shoulderWidth = metersToSteps(SHOULDER_METERS, BENCH_GROUND_Y);
+  const shoulderY = BENCH_GROUND_Y - metersToSteps(SEATED_SHOULDER_METERS, BENCH_GROUND_Y);
   const centerX = toFinePixel(x);
+  const leftX = centerX - toFinePixel(headSize / 2);
+  const topY = shoulderY - headSize;
 
-  ctx.save();
-  clipOutBench(shiftX);
   // The back, from the shoulders down behind the backrest.
   ctx.fillStyle = shape.isBareTop ? colors.skin : colors.top;
-  ctx.fillRect(centerX - toFinePixel(shoulderWidth / 2), shoulderY, shoulderWidth, groundY - shoulderY);
+  ctx.fillRect(centerX - toFinePixel(shoulderWidth / 2), shoulderY, shoulderWidth, BENCH_GROUND_Y - shoulderY);
   if (shape.hasScarf) {
     ctx.fillStyle = colors.knit;
-    ctx.fillRect(centerX - toFinePixel(headSize / 2), shoulderY, headSize, FINE_PIXEL);
+    ctx.fillRect(leftX, shoulderY, headSize, FINE_PIXEL);
   }
   // The back of the head: hair, or a knit hat over the top half. A bun sits on top, a sun hat's brim
   // sticks out on both sides.
-  const leftX = centerX - toFinePixel(headSize / 2);
-  const topY = shoulderY - headSize;
   ctx.fillStyle = colors.hair;
   ctx.fillRect(leftX, topY - FINE_PIXEL, headSize, headSize + FINE_PIXEL);
   if (shape.hat === "knit") {
     ctx.fillStyle = colors.knit;
     ctx.fillRect(leftX - FINE_PIXEL, topY - FINE_PIXEL, headSize + 2 * FINE_PIXEL, toFinePixel(headSize / 2) + FINE_PIXEL);
   } else if (shape.hat === "sun") {
-    ctx.fillStyle = colors.straw;
-    ctx.fillRect(leftX, topY - 2 * FINE_PIXEL, headSize, FINE_PIXEL);
-    ctx.fillRect(leftX - 2 * FINE_PIXEL, topY, headSize + 4 * FINE_PIXEL, FINE_PIXEL);
-    ctx.fillStyle = colors.hatBand;
-    ctx.fillRect(leftX, topY - FINE_PIXEL, headSize, FINE_PIXEL);
+    drawSunHat(colors, leftX, topY, headSize);
   } else if (person.hairStyle === "bun") {
     ctx.fillRect(centerX - FINE_PIXEL, topY - 2 * FINE_PIXEL, 2 * FINE_PIXEL, FINE_PIXEL);
   }
-  ctx.restore();
 }
 
 // Draws one person, with the feet at (footX, footY). direction is 1 when it walks to the right.
@@ -327,12 +315,11 @@ function drawPerson(person, walk, colors, look, footX, footY, walkedMeters, dire
   const stepsPerMeter = getStepsPerMeter(footY);
   let height = ADULT_METERS * stepsPerMeter;
   let stepMeters = ADULT_STEP_METERS;
-  // A kid's head is bigger next to its body.
-  let headShare = 0.14;
+  let headShare = ADULT_HEAD_SHARE;
   if (person.isKid) {
     height = KID_METERS * stepsPerMeter;
     stepMeters = KID_STEP_METERS;
-    headShare = 0.19;
+    headShare = KID_HEAD_SHARE;
   }
   stepMeters *= walk.stride;
   const headSize = toFinePixel(height * headShare);
@@ -538,12 +525,18 @@ function drawHead(colors, hat, hairStyle, centerX, bottomY, size, direction) {
   ctx.fillRect(backX, topY, FINE_PIXEL, size - FINE_PIXEL);
   drawHairStyle(colors, hat, hairStyle, leftX, topY, size, direction);
   if (hat === "sun") {
-    ctx.fillStyle = colors.straw;
-    ctx.fillRect(leftX, topY - 2 * FINE_PIXEL, size, FINE_PIXEL);
-    ctx.fillRect(leftX - 2 * FINE_PIXEL, topY, size + 4 * FINE_PIXEL, FINE_PIXEL);
-    ctx.fillStyle = colors.hatBand;
-    ctx.fillRect(leftX, topY - FINE_PIXEL, size, FINE_PIXEL);
+    drawSunHat(colors, leftX, topY, size);
   }
+}
+
+// A straw hat on a head of this size at (leftX, topY): a crown of 2 fine pixels with a band, and a
+// brim 2 fine pixels wider on each side.
+function drawSunHat(colors, leftX, topY, size) {
+  ctx.fillStyle = colors.straw;
+  ctx.fillRect(leftX, topY - 2 * FINE_PIXEL, size, FINE_PIXEL);
+  ctx.fillRect(leftX - 2 * FINE_PIXEL, topY, size + 4 * FINE_PIXEL, FINE_PIXEL);
+  ctx.fillStyle = colors.hatBand;
+  ctx.fillRect(leftX, topY - FINE_PIXEL, size, FINE_PIXEL);
 }
 
 // An umbrella over the head: a dome about 1 m wide, with a darker rim and a thin handle down to the hand.

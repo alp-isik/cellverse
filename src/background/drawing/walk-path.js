@@ -125,12 +125,11 @@ export function drawPuddles(colors) {
     ctx.fillRect(treeX, farRow.y, FINE_PIXEL, FINE_PIXEL);
     // Two small drops of water on the path, a few steps from the puddle.
     ctx.fillStyle = colors.puddleShine;
-    for (let drop = 0; drop < 2; drop++) {
-      const side = drop === 0 ? -1 : 1;
+    [-1, 1].forEach((side, drop) => {
       const dropX = toFinePixel(puddle.x + puddle.width / 2 + side * (puddle.width / 2 + 2 + pseudoRandom(i * 2 + drop, 93) * 3));
       const dropY = toFinePixel(puddle.y + (pseudoRandom(i * 2 + drop, 94) - 0.5) * 2);
       ctx.fillRect(dropX, dropY, FINE_PIXEL * 2, FINE_PIXEL);
-    }
+    });
   }
 }
 
