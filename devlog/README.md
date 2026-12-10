@@ -804,9 +804,10 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 
 2026-12-10 (afk run)
 
-- Added: a coast with a mild winter and a hot, dry summer, like Istanbul, gets a stone pine (umbrella pine) on the beach in place of the leafy trees: a long bare trunk in red-brown, limbs that fan out, and a wide, flat crown of dark grey-green needles. The rule is Köppen's: the warmest month 22 °C or more, and the driest summer month under 40 mm and under a third of the wettest winter month. Vancouver (a cool summer) and Tokyo (a wet summer) keep the leafy trees.
+- Added: a coast with a mild winter and a hot, dry summer, like Istanbul, gets a stone pine (umbrella pine) on the beach in place of the leafy trees: a long bare trunk in red-brown, limbs that fan out, and a wide, flat crown of dark grey-green needles. The rule is a simple form of Köppen's: the warmest month 22 °C or more, and the driest of the 3 warmest months under 40 mm and under a third of the wettest of the 3 coldest. Vancouver (a cool summer) and Tokyo (a wet summer) keep the leafy trees.
 - Changed: a stroke tree takes a crown shape (`ROUND_CROWN`, `UMBRELLA_CROWN` in `drawing/trees.js`). `?climate=wet` now has the rain of Istanbul too, so it shows the stone pine.
 - Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
+- Fixed (code review): the couple's slope up to the bench is shorter, so they walk in front of the spring tulips and the path light, not over them. A butterfly on the summer lake no longer rests on a flower behind the bench. The drops of a puddle lie past its second pool, and the wet mud follows the main pool.
 
 ![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
 

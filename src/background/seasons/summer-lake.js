@@ -29,7 +29,7 @@ import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
-import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
+import { BENCH_BOX, BENCH_COLORS, drawBench, isBehindBench } from "../drawing/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
 import {
   ROAD_COLORS,
@@ -157,8 +157,9 @@ export const SUMMER_LAKE_MODELS = [
 
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 401);
 const flowers = makeRandomPoints(80, MEADOW_TOP_Y + 6, HEIGHT - 1, 402);
-// Butterflies of a summer meadow (see animals.js).
+// Butterflies of a summer meadow (see animals.js). They land only on flowers the bench does not hide.
 const LAKE_BUTTERFLIES = ["commonBlue", "smallTortoiseshell", "smallWhite"];
+const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT, 403);
 
 // The top edge of the meadow goes gently up and down, a bit other than spring and the bay.
@@ -352,7 +353,7 @@ export function drawSummerLake(colors, time, sky) {
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SUMMER_LAKE_MODELS, colors, time, sky, "front");
 
-  drawButterflies(LAKE_BUTTERFLIES, time, sky, flowers);
+  drawButterflies(LAKE_BUTTERFLIES, time, sky, butterflyFlowers);
   // Fireflies on warm nights, like on the beach.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
   drawPickedModel(SUMMER_LAKE_MODELS, colors, time, sky);

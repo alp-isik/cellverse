@@ -525,8 +525,9 @@ function getCoreRain(monthRain, coreStart) {
 }
 
 // True when the summer is dry (see DRY_SUMMER_BELOW_MM), with these month means and month rain in mm.
-// Summer and winter are the 3 warmest and the 3 coldest months in a row. False when the rain is not
-// known (null).
+// Summer and winter are the 3 warmest and the 3 coldest months in a row: a simpler rule than
+// Köppen's, which compares the warm and the cold half of the year. False when the rain is not known
+// (null).
 export function hasDrySummer(monthTemperatures, monthRain) {
   if (monthRain === null) {
     return false;
