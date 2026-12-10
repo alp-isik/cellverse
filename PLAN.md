@@ -10,6 +10,8 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 **Speed** (2026-12-09, after Alp's teacher demo felt laggy): 5 caches made a frame 2 to 3 times faster, with the same pixels. The desktop showed no dropped frames even before. The scene now redraws 30 times a second, not 12 (Alp, 2026-12-09). Open: all caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
 
+**Speed pass** (Alp, 2026-12-10: "60 is base goal, our aim is higher", "if it can't be done i want proof why"): 60 fps at all times is the floor, the aim is the screen's refresh rate, also on the slow laptop. Also make the download small. Measure first (`npm run speed`, Lighthouse, Chrome DevTools Performance panel), fix the biggest cost, then measure again. A limit needs proof (a measurement or the docs). Open: the scene redraws 30 times a second (Alp's pick, 2026-12-09); ask Alp if the pass raises it. Start only after the `afk` branch is merged.
+
 Last work on the code: 2026-12-10 (devlog entry 48).
 
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
