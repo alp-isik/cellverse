@@ -6,9 +6,9 @@
 // the plan, phase 7).
 // Until the answer comes, or without the network, the season follows the calendar (see season.js).
 
-import { readSavedJson } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
 import { isTimeToAskAgain } from "../../core/retry-wait.js";
+import { readSavedJson, saveJson } from "../../core/storage.js";
 
 // For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter) or
 // ?climate=wet (a short, mild winter with a little snow), with the month means of Singapore and Istanbul,
@@ -360,12 +360,8 @@ function readSavedClimate(key) {
 }
 
 function saveClimate(key, climate) {
-  try {
-    const saved = { monthTemperatures: climate.monthTemperatures, monthSnowDays: climate.monthSnowDays, monthRain: climate.monthRain };
-    localStorage.setItem(SAVED_CLIMATE_KEY_START + key, JSON.stringify(saved));
-  } catch {
-    // Not saved. The page asks again on the next visit.
-  }
+  const saved = { monthTemperatures: climate.monthTemperatures, monthSnowDays: climate.monthSnowDays, monthRain: climate.monthRain };
+  saveJson(SAVED_CLIMATE_KEY_START + key, saved);
 }
 
 // Marks the request for the place as failed, so isTimeToAskAgain (core/retry-wait.js) waits longer

@@ -3,7 +3,8 @@
 // findPlaceName: coordinates to a place name, with the free client-side API of BigDataCloud. Its fair use
 // policy allows calls from the visitor's browser for the visitor's own place, not from a server.
 
-import { isObject, isOnEarth, readSavedJson } from "./checks.js";
+import { isObject, isOnEarth } from "./checks.js";
+import { readSavedJson, saveJson } from "./storage.js";
 
 // How many places each search asks the API for. The answer is then cut to the count that is needed.
 const SEARCH_COUNT = 10;
@@ -120,13 +121,9 @@ function isSavedPlaceName(placeName) {
 }
 
 function savePlaceName(placeKey, placeName) {
-  try {
-    const savedNames = readSavedPlaceNames();
-    savedNames[placeKey] = placeName;
-    localStorage.setItem(SAVED_PLACE_NAMES_KEY, JSON.stringify(savedNames));
-  } catch {
-    // Not saved, so the page asks again on the next visit.
-  }
+  const savedNames = readSavedPlaceNames();
+  savedNames[placeKey] = placeName;
+  saveJson(SAVED_PLACE_NAMES_KEY, savedNames);
 }
 
 // Asks BigDataCloud for the name of the place at these coordinates, once per place (see above). Returns

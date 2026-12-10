@@ -5,9 +5,9 @@
 // Each file is a greyscale PNG of 200 x 1000 pixels: 5 layers of 200 x 200 cells of 0.05 degrees,
 // in the order of LAYERS. Row 0 of a layer is the north edge of the block.
 
-import { readSavedJson } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
 import { SEA_SEARCH_KM, getOsmWaterAt } from "./osm-water.js";
+import { readSavedJson, saveJson } from "../../core/storage.js";
 
 // The layers of a block file, from the top (see tools/land/build-land.py).
 const LAYERS = ["sea", "lake", "river", "relief", "height"];
@@ -209,11 +209,7 @@ function readSavedLand(key) {
 }
 
 function saveLand(key, values) {
-  try {
-    localStorage.setItem(SAVED_LAND_KEY_START + key, JSON.stringify({ version: LAND_VERSION, values }));
-  } catch {
-    // Not saved. The page reads the block again on the next visit.
-  }
+  saveJson(SAVED_LAND_KEY_START + key, { version: LAND_VERSION, values });
 }
 
 // Returns the facts of the land at the place (see makeLandFacts), or null while they are not known.

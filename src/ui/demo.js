@@ -45,6 +45,7 @@ import {
 import { getTestWeatherKind, isWeatherPossible } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./look-tab.js";
+import { readSavedFlag, saveFlag } from "../core/storage.js";
 
 const demoPanel = document.getElementById("demo-panel");
 // The place name and the city search under it (see city-search.js).
@@ -101,33 +102,6 @@ function isPanelOff() {
 // only the Panel button. The same sizes as the small screen rules in styles.css.
 function isSmallScreen() {
   return window.matchMedia("(max-width: 40rem), (max-height: 30rem)").matches;
-}
-
-// True when the browser saved "yes" for the key. The storage can be blocked, for example in a private
-// window. Then it is false.
-function isSavedYes(key) {
-  try {
-    if (localStorage.getItem(key) === "yes") {
-      return true;
-    }
-    return false;
-  } catch (error) {
-    return false;
-  }
-}
-
-// Saves "yes" for the key, or removes it. When the storage is blocked, it is not saved, and the page
-// starts with the default again.
-function saveYes(key, isYes) {
-  try {
-    if (isYes) {
-      localStorage.setItem(key, "yes");
-    } else {
-      localStorage.removeItem(key);
-    }
-  } catch (error) {
-    // Not saved.
-  }
 }
 
 // Turns a decimal hour into "HH:MM", for example 13.5 into "13:30". A sunset after midnight, like 24.3
@@ -338,7 +312,7 @@ function setPanelVisible(isVisible) {
   if (hadFocus) {
     (isVisible ? hideButton : showButton).focus();
   }
-  saveYes(PANEL_HIDDEN_KEY, !isVisible);
+  saveFlag(PANEL_HIDDEN_KEY, !isVisible);
 }
 
 // The Keys button: turns the single-key shortcuts off and on. Without them, the key hints go away too
@@ -347,7 +321,7 @@ function setKeysOn(isOn) {
   areKeysOn = isOn;
   keysButton.setAttribute("aria-pressed", String(isOn));
   document.body.classList.toggle("keys-off", !isOn);
-  saveYes(KEYS_OFF_KEY, !isOn);
+  saveFlag(KEYS_OFF_KEY, !isOn);
 }
 
 // In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
@@ -609,7 +583,7 @@ function toggleCredits() {
 }
 
 function startPanel() {
-  demoPanel.hidden = isSavedYes(PANEL_HIDDEN_KEY) || isSmallScreen();
+  demoPanel.hidden = readSavedFlag(PANEL_HIDDEN_KEY) || isSmallScreen();
   showButton.hidden = !demoPanel.hidden;
   editButton.hidden = !isEditAllowed;
 
@@ -662,7 +636,7 @@ function startPanel() {
   }
   document.querySelector("#demo-panel [role=tablist]").addEventListener("keydown", handleTabKey);
   showPanelTab(openTab);
-  setKeysOn(!isSavedYes(KEYS_OFF_KEY));
+  setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
   keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));
   startLookTab();
   hideButton.addEventListener("click", () => setPanelVisible(false));
