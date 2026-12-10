@@ -6,7 +6,7 @@ Run: desktop, started 2026-12-10 21:52, running
 
 ## Now
 
-Task 4 is done: all 20 layout items, each with 0 different screenshots, `npm test` and `npm run build` (and `npm run test:ui` for the panel items). Next: task 5. To go on: `git checkout afk`, then run `/simplify` on the task 4 commits.
+Task 5: `/simplify` done (commits daa7224, b73594a, 691c9bb, 8657f88, 6d9c01f, 6d2d39a, 178a9bf): stale comments, reuse of shared helpers, one `isFairWeather`, one `drawMeadowDetails`, one `getPieceSky`. Checks: `npm run build`, `npm test` (271), `npm run test:ui` (31), screenshots `final` vs `simplify` 0 different. Next: a fresh `/code-review` on `main...afk`.
 
 ## Tasks
 
