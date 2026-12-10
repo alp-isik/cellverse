@@ -2,14 +2,17 @@
 // They are our own little characters, seen from the side, drawn in code at their real size (see
 // sizes.js). Their legs and arms swing as they walk.
 // They dress for the season and the weather (see clothes.js). In the rain they carry umbrellas. At
-// night fewer people walk, late at night no one, and in a storm everyone stays home.
+// night fewer people walk, late at night no one, and in a storm everyone stays home. The older couple
+// stops for a while in the middle of each scene: on the bench where there is one, else to look at the view.
 
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { FINE_PIXEL, HEIGHT, SCENE_MARGIN, WIDTH, ctx, getCachedCanvas, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
+import { wrap } from "../drawing/math.js";
+import { BENCH_BOX, BENCH_GROUND_Y, BENCH_SCENES } from "../drawing/bench.js";
 import { drawModels, drawModelsEachFrame, getModelBox, isShownAtPlace } from "../drawing/models.js";
 import { drawLine } from "../drawing/shapes.js";
-import { getStepsPerMeter } from "../drawing/sizes.js";
+import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { JOIN_WIDTH, WORLD_SPACING } from "../world/layout.js";
@@ -67,9 +70,27 @@ const GROUPS = [
 ];
 // Where the people walk: the bottom of their feet, near the front of the scene.
 const WALK_Y = 177;
+// The older couple (group 3) stops in the middle of each scene for a while, at the same moment in
+// every scene, so a walker that goes from one scene into the next is at the same spot in both. x is
+// where the first of them stops: on the left half of the bench. The second one, a gap behind, gets
+// the right half. Their walk clock stands still while they stop (see getWalkClock).
+const STOP = { group: 3, x: BENCH_BOX.left + 4.5, seconds: 20 };
+// Where there is a bench, the couple leaves the path on a slope up to the grass behind the bench,
+// walks along behind it, sits, and goes down to the path again on the other side. The feet are at
+// BEHIND_BENCH_Y behind the bench, and back on WALK_Y SLOPE_TO steps beside it. The slope is short, so
+// a walker on it is in front of the tulips by the spring bench and the path light at x 176: the
+// walkers are drawn after them.
+const BEHIND_BENCH_Y = BENCH_GROUND_Y - FINE_PIXEL;
+const SLOPE_TO = 6;
+// Sitting, the shoulders are about this high above the ground, and from behind they are this wide.
+const SEATED_SHOULDER_METERS = 1.1;
+const SHOULDER_METERS = 0.45;
 // How far a person gets with one step, in meters. The legs swing once for each step.
 const ADULT_STEP_METERS = 0.7;
 const KID_STEP_METERS = 0.5;
+// The head is this share of the height. A kid's head is bigger next to its body.
+const ADULT_HEAD_SHARE = 0.14;
+const KID_HEAD_SHARE = 0.19;
 // How far the legs and arms swing to each side, as an angle.
 const LEG_SWING = 0.4;
 const ARM_SWING = 0.5;
@@ -120,9 +141,52 @@ export function getGroupCountOut(hour) {
 export function getWalkerX(groupIndex, gap, time) {
   const group = GROUPS[groupIndex];
   const stepsPerMeter = getStepsPerMeter(WALK_Y);
-  const walkedSteps = time * group.speed * stepsPerMeter * group.direction;
-  const groupX = (((group.startX + walkedSteps) % WORLD_SPACING) + WORLD_SPACING) % WORLD_SPACING;
+  const walkedSteps = getWalkClock(groupIndex, time).seconds * group.speed * stepsPerMeter * group.direction;
+  const groupX = wrap(group.startX + walkedSteps, WORLD_SPACING);
   return groupX - JOIN_WIDTH / 2 - gap * stepsPerMeter * group.direction;
+}
+
+// How long a group has walked by time, in seconds, and if it stands still now: { seconds, isStopped }.
+// For the couple that stops (STOP), it is the time less its stops so far. Each round of the scene it
+// walks one loop, then stops once, when its first walker reaches STOP.x.
+export function getWalkClock(groupIndex, time) {
+  if (groupIndex !== STOP.group) {
+    return { seconds: time, isStopped: false };
+  }
+  const group = GROUPS[groupIndex];
+  const stepsPerSecond = group.speed * getStepsPerMeter(WALK_Y);
+  const loopSeconds = WORLD_SPACING / stepsPerSecond;
+  // When the group first reaches the stop, from time 0 (see getWalkerX).
+  const stopGroupX = STOP.x + JOIN_WIDTH / 2;
+  const stepsToStop = wrap((stopGroupX - group.startX) * group.direction, WORLD_SPACING);
+  const firstStop = stepsToStop / stepsPerSecond;
+  // Each round: the stop, then one loop.
+  const roundSeconds = STOP.seconds + loopSeconds;
+  const rounds = Math.floor((time - firstStop) / roundSeconds);
+  const intoRound = time - firstStop - rounds * roundSeconds;
+  return {
+    seconds: firstStop + rounds * loopSeconds + Math.max(0, intoRound - STOP.seconds),
+    isStopped: intoRound < STOP.seconds,
+  };
+}
+
+// Where the feet of a walker at x are, in y. The couple that stops leaves the path where there is a
+// bench, when canSit, to sit on it (see SLOPE_TO). The others stay on the path.
+export function getFootY(groupIndex, x, canSit) {
+  if (groupIndex !== STOP.group || !canSit) {
+    return WALK_Y;
+  }
+  // How far x is beside the bench, on either side. Less than 0 is behind it.
+  const besideBench = Math.max(BENCH_BOX.left - x, x - (BENCH_BOX.left + BENCH_BOX.width));
+  if (besideBench >= SLOPE_TO) {
+    return WALK_Y;
+  }
+  if (besideBench <= 0) {
+    return BEHIND_BENCH_Y;
+  }
+  // On a slope: share is 0 on the path and 1 behind the bench.
+  const share = (SLOPE_TO - besideBench) / SLOPE_TO;
+  return toFinePixel(WALK_Y + (BEHIND_BENCH_Y - WALK_Y) * share);
 }
 
 // Draws the people of a scene, of its season. Each scene draws its own walkers, in the clothes of its
@@ -137,7 +201,23 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   const isCold = isBreathVisible(season);
   const isDark = isNight(sky);
   const clothesKind = getClothesKind(season, sceneName, isDark);
+  // In the snow nobody sits down, so the couple only stops on the path. In the rain they stay home.
+  const canSit = BENCH_SCENES.includes(sceneName) && getWeatherLook().snow === 0;
 
+  // The people behind the bench first, so the people on the path walk in front of them.
+  const walkers = [];
+  PEOPLE.forEach((person, i) => {
+    if (person.group >= groupCount) {
+      return;
+    }
+    const x = getWalkerX(person.group, person.gap, time);
+    walkers.push({ person, i, x, footY: getFootY(person.group, x, canSit) });
+  });
+  const offPath = walkers.filter((walker) => walker.footY < WALK_Y);
+  const onPath = walkers.filter((walker) => walker.footY === WALK_Y);
+  const drawWalker = (walker) => drawWalkerOfScene(walker, time, sky, { clothesKind, isDark, isCold, hasUmbrellas, shiftX });
+
+  offPath.forEach(drawWalker);
   if (DOG.group < groupCount) {
     const group = GROUPS[DOG.group];
     const dogColors = tintColors({ fur: DOG.fur, dark: DOG.dark, leash: DOG.leash }, sky.colors.tint, sky.colors.tintAmount);
@@ -145,53 +225,103 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
     const ownerX = getWalkerX(DOG.group, 0, time) + shiftX;
     drawDogOnLeash(dogColors, dogX, ownerX, time * group.speed, group.direction);
   }
-
-  PEOPLE.forEach((person, i) => {
-    if (person.group >= groupCount) {
-      return;
-    }
-    const group = GROUPS[person.group];
-    const walkedMeters = time * group.speed;
-    const x = getWalkerX(person.group, person.gap, time) + shiftX;
-    const outfit = getOutfit(i, person, clothesKind, isDark);
-    // A bare arm is a shade darker than the skin, so it shows on a bare chest. The far arm and leg are
-    // darker still.
-    const dayColors = {
-      ...outfit.colors,
-      hair: person.hair,
-      skin: person.skin,
-      bareArm: mixColors(person.skin, "#000000", 0.12),
-      backSkin: mixColors(person.skin, "#000000", 0.3),
-      sleeve: mixColors(outfit.colors.top, "#000000", 0.2),
-      backLeg: mixColors(outfit.colors.legs, "#000000", 0.3),
-      shoes: SHOE_COLOR,
-      umbrella: person.umbrella,
-      umbrellaShade: mixColors(person.umbrella, "#000000", 0.3),
-      bag: BAG_COLOR,
-    };
-    const colors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
-    // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
-    let breathShare = null;
-    if (isCold) {
-      breathShare = ((time + i * 0.9) % BREATH_SECONDS) / BREATH_SECONDS;
-    }
-    const look = { shape: outfit.shape, hasUmbrella: hasUmbrellas, breathShare };
-    drawPerson(person, WALKS[i], colors, look, x, walkedMeters, group.direction);
-  });
+  onPath.forEach(drawWalker);
 }
 
-// Draws one person, with the feet at footX on WALK_Y. direction is 1 when it walks to the right.
+// Draws one walker of drawPeople: { person, i (its place in PEOPLE), x (in the scene), footY }. scene
+// holds what drawPeople worked out for the whole scene.
+function drawWalkerOfScene(walker, time, sky, scene) {
+  const { person, i, footY } = walker;
+  const group = GROUPS[person.group];
+  const clock = getWalkClock(person.group, time);
+  const walkedMeters = clock.seconds * group.speed;
+  const x = walker.x + scene.shiftX;
+  const outfit = getOutfit(i, person, scene.clothesKind, scene.isDark);
+  // A bare arm is a shade darker than the skin, so it shows on a bare chest. The far arm and leg are
+  // darker still.
+  const dayColors = {
+    ...outfit.colors,
+    hair: person.hair,
+    skin: person.skin,
+    bareArm: mixColors(person.skin, "#000000", 0.12),
+    backSkin: mixColors(person.skin, "#000000", 0.3),
+    sleeve: mixColors(outfit.colors.top, "#000000", 0.2),
+    backLeg: mixColors(outfit.colors.legs, "#000000", 0.3),
+    shoes: SHOE_COLOR,
+    umbrella: person.umbrella,
+    umbrellaShade: mixColors(person.umbrella, "#000000", 0.3),
+    bag: BAG_COLOR,
+  };
+  const colors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
+  // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
+  let breathShare = null;
+  if (scene.isCold) {
+    breathShare = ((time + i * 0.9) % BREATH_SECONDS) / BREATH_SECONDS;
+  }
+  const look = { shape: outfit.shape, hasUmbrella: scene.hasUmbrellas, breathShare, isStanding: clock.isStopped };
+  ctx.save();
+  if (footY < BENCH_GROUND_Y) {
+    clipOutBench(scene.shiftX);
+  }
+  if (clock.isStopped && footY === BEHIND_BENCH_Y) {
+    drawSeatedPerson(person, colors, outfit.shape, x);
+  } else {
+    drawPerson(person, WALKS[i], colors, look, x, footY, walkedMeters, group.direction);
+  }
+  ctx.restore();
+}
+
+// Lets nothing be drawn on the bench, from the top of its posts down, so a person behind it shows only
+// above it. shiftX moves the bench like the people (see drawPeople).
+function clipOutBench(shiftX) {
+  ctx.beginPath();
+  ctx.rect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+  ctx.rect(BENCH_BOX.left + shiftX, BENCH_BOX.top - FINE_PIXEL, BENCH_BOX.width, BENCH_GROUND_Y - BENCH_BOX.top + FINE_PIXEL);
+  ctx.clip("evenodd");
+}
+
+// An adult who sits on the bench, seen from behind, facing the view: the back of the head and the
+// shoulders show above the backrest. The rest is behind the bench. x is the middle of the person.
+function drawSeatedPerson(person, colors, shape, x) {
+  const headSize = metersToSteps(ADULT_METERS * ADULT_HEAD_SHARE, BENCH_GROUND_Y);
+  const shoulderWidth = metersToSteps(SHOULDER_METERS, BENCH_GROUND_Y);
+  const shoulderY = BENCH_GROUND_Y - metersToSteps(SEATED_SHOULDER_METERS, BENCH_GROUND_Y);
+  const centerX = toFinePixel(x);
+  const leftX = centerX - toFinePixel(headSize / 2);
+  const topY = shoulderY - headSize;
+
+  // The back, from the shoulders down behind the backrest.
+  ctx.fillStyle = shape.isBareTop ? colors.skin : colors.top;
+  ctx.fillRect(centerX - toFinePixel(shoulderWidth / 2), shoulderY, shoulderWidth, BENCH_GROUND_Y - shoulderY);
+  if (shape.hasScarf) {
+    ctx.fillStyle = colors.knit;
+    ctx.fillRect(leftX, shoulderY, headSize, FINE_PIXEL);
+  }
+  // The back of the head: hair, or a knit hat over the top half. A bun sits on top, a sun hat's brim
+  // sticks out on both sides.
+  ctx.fillStyle = colors.hair;
+  ctx.fillRect(leftX, topY - FINE_PIXEL, headSize, headSize + FINE_PIXEL);
+  if (shape.hat === "knit") {
+    ctx.fillStyle = colors.knit;
+    ctx.fillRect(leftX - FINE_PIXEL, topY - FINE_PIXEL, headSize + 2 * FINE_PIXEL, toFinePixel(headSize / 2) + FINE_PIXEL);
+  } else if (shape.hat === "sun") {
+    drawSunHat(colors, leftX, topY, headSize);
+  } else if (person.hairStyle === "bun") {
+    ctx.fillRect(centerX - FINE_PIXEL, topY - 2 * FINE_PIXEL, 2 * FINE_PIXEL, FINE_PIXEL);
+  }
+}
+
+// Draws one person, with the feet at (footX, footY). direction is 1 when it walks to the right.
 // Back parts first (the far arm and leg), then the body and head, then the near arm and leg.
-function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) {
-  const stepsPerMeter = getStepsPerMeter(WALK_Y);
+function drawPerson(person, walk, colors, look, footX, footY, walkedMeters, direction) {
+  const stepsPerMeter = getStepsPerMeter(footY);
   let height = ADULT_METERS * stepsPerMeter;
   let stepMeters = ADULT_STEP_METERS;
-  // A kid's head is bigger next to its body.
-  let headShare = 0.14;
+  let headShare = ADULT_HEAD_SHARE;
   if (person.isKid) {
     height = KID_METERS * stepsPerMeter;
     stepMeters = KID_STEP_METERS;
-    headShare = 0.19;
+    headShare = KID_HEAD_SHARE;
   }
   stepMeters *= walk.stride;
   const headSize = toFinePixel(height * headShare);
@@ -201,10 +331,13 @@ function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) 
   const armLength = height * 0.38;
 
   // The legs swing once for each step. The hips go up and down a little, so the feet stay on the ground.
-  const legAngle = Math.sin((walkedMeters / stepMeters) * Math.PI) * LEG_SWING;
+  let legAngle = Math.sin((walkedMeters / stepMeters) * Math.PI) * LEG_SWING;
+  if (look.isStanding) {
+    legAngle = 0;
+  }
   const armAngle = -legAngle * (ARM_SWING / LEG_SWING) * walk.armSwing;
   const hipX = toFinePixel(footX);
-  const hipY = toFinePixel(WALK_Y - legLength * Math.cos(legAngle));
+  const hipY = toFinePixel(footY - legLength * Math.cos(legAngle));
   const bodyTopY = hipY - bodyLength;
   const shoulderY = bodyTopY + FINE_PIXEL;
 
@@ -225,9 +358,9 @@ function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) 
   const nearArm = { coverShare: shape.sleeveShare, cloth: colors.sleeve, bare: colors.bareArm, end: handColor ?? colors.skin };
   const backLeg = { coverShare: shape.legShare, cloth: colors.backLeg, bare: colors.backSkin, end: footColor ?? colors.backSkin };
   const nearLeg = { coverShare: shape.legShare, cloth: colors.legs, bare: colors.skin, end: footColor ?? colors.skin };
-  drawArmForWalk(backArm, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag ? colors.bag : null);
-  drawLeg(backLeg, hipX, hipY, legLength, -legAngle * direction, direction);
-  drawLeg(nearLeg, hipX, hipY, legLength, legAngle * direction, direction);
+  drawArmForWalk(backArm, walk, hipX, shoulderY, armLength, -armAngle * direction, backHandHasBag ? colors.bag : null, stepsPerMeter);
+  drawLeg(backLeg, hipX, hipY, footY, legLength, -legAngle * direction, direction);
+  drawLeg(nearLeg, hipX, hipY, footY, legLength, legAngle * direction, direction);
   if (colors.skirt !== undefined) {
     drawSkirt(colors.skirt, hipX, hipY, height, bodyWidth, Math.abs(legAngle));
   }
@@ -257,7 +390,7 @@ function drawPerson(person, walk, colors, look, footX, walkedMeters, direction) 
   if (look.hasUmbrella) {
     drawUmbrella(colors, hipX + direction * FINE_PIXEL * 2, bodyTopY - headSize, stepsPerMeter);
   } else {
-    drawArmForWalk(nearArm, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag ? colors.bag : null);
+    drawArmForWalk(nearArm, walk, hipX, shoulderY, armLength, armAngle * direction, walk.hasBag ? colors.bag : null, stepsPerMeter);
   }
   ctx.restore();
 }
@@ -292,7 +425,7 @@ function drawArm(arm, shoulderX, shoulderY, length, angle) {
 
 // An arm for the way a person walks. With the hands in the pockets, the arm hangs still and ends
 // at the hip, with no hand to see. bagColor puts a bag in this hand, or is null for none.
-function drawArmForWalk(arm, walk, shoulderX, shoulderY, length, angle, bagColor) {
+function drawArmForWalk(arm, walk, shoulderX, shoulderY, length, angle, bagColor, stepsPerMeter) {
   if (walk.handsInPockets) {
     // The sleeve covers the same length of the arm as when it swings.
     const pocketArm = { ...arm, coverShare: arm.coverShare / POCKET_ARM_SHARE };
@@ -301,14 +434,12 @@ function drawArmForWalk(arm, walk, shoulderX, shoulderY, length, angle, bagColor
   }
   const hand = drawArm(arm, shoulderX, shoulderY, length, angle);
   if (bagColor !== null) {
-    drawBag(bagColor, hand);
+    drawBag(bagColor, hand, stepsPerMeter);
   }
 }
 
-// A shopping bag that hangs from the hand: about 0.35 m wide and 0.3 m tall, in a darker shade of
-// the clothes.
-function drawBag(color, hand) {
-  const stepsPerMeter = getStepsPerMeter(WALK_Y);
+// A shopping bag that hangs from the hand: about 0.35 m wide and 0.3 m tall.
+function drawBag(color, hand, stepsPerMeter) {
   const width = toFinePixel(0.35 * stepsPerMeter);
   const height = toFinePixel(0.3 * stepsPerMeter);
   ctx.fillStyle = color;
@@ -316,12 +447,12 @@ function drawBag(color, hand) {
 }
 
 // A leg: 1 step thick, with a shoe that points the way the person walks, or a bare foot.
-function drawLeg(leg, hipX, hipY, length, angle, direction) {
+function drawLeg(leg, hipX, hipY, footY, length, angle, direction) {
   // The leg is 1 step thick, and drawLine draws each point to the right and down from it.
   const legX = hipX - FINE_PIXEL;
   const foot = drawCoveredLimb(leg, legX, hipY, length - 1, angle, 1);
   ctx.fillStyle = leg.end;
-  ctx.fillRect(foot.x + Math.min(0, direction) * FINE_PIXEL, WALK_Y - FINE_PIXEL, 1 + FINE_PIXEL, FINE_PIXEL);
+  ctx.fillRect(foot.x + Math.min(0, direction) * FINE_PIXEL, footY - FINE_PIXEL, 1 + FINE_PIXEL, FINE_PIXEL);
 }
 
 // A scarf: a row around the neck, and its end hanging 3 fine pixels down the front of the chest.
@@ -396,12 +527,18 @@ function drawHead(colors, hat, hairStyle, centerX, bottomY, size, direction) {
   ctx.fillRect(backX, topY, FINE_PIXEL, size - FINE_PIXEL);
   drawHairStyle(colors, hat, hairStyle, leftX, topY, size, direction);
   if (hat === "sun") {
-    ctx.fillStyle = colors.straw;
-    ctx.fillRect(leftX, topY - 2 * FINE_PIXEL, size, FINE_PIXEL);
-    ctx.fillRect(leftX - 2 * FINE_PIXEL, topY, size + 4 * FINE_PIXEL, FINE_PIXEL);
-    ctx.fillStyle = colors.hatBand;
-    ctx.fillRect(leftX, topY - FINE_PIXEL, size, FINE_PIXEL);
+    drawSunHat(colors, leftX, topY, size);
   }
+}
+
+// A straw hat on a head of this size at (leftX, topY): a crown of 2 fine pixels with a band, and a
+// brim 2 fine pixels wider on each side.
+function drawSunHat(colors, leftX, topY, size) {
+  ctx.fillStyle = colors.straw;
+  ctx.fillRect(leftX, topY - 2 * FINE_PIXEL, size, FINE_PIXEL);
+  ctx.fillRect(leftX - 2 * FINE_PIXEL, topY, size + 4 * FINE_PIXEL, FINE_PIXEL);
+  ctx.fillStyle = colors.hatBand;
+  ctx.fillRect(leftX, topY - FINE_PIXEL, size, FINE_PIXEL);
 }
 
 // An umbrella over the head: a dome about 1 m wide, with a darker rim and a thin handle down to the hand.

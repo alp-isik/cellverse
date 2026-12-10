@@ -29,7 +29,7 @@ import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
-import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
+import { BENCH_BOX, BENCH_COLORS, drawBench, isBehindBench } from "../drawing/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
 import {
   ROAD_COLORS,
@@ -104,8 +104,6 @@ export const SUMMER_LAKE_COLORS = {
   lilyPad: "#3f8a3a",
   lilyPadLight: "#6cb04e",
   lilyFlowers: ["#ffffff", "#ffb4d0"],
-  // The butterflies: a yellow one, a white one and a blue one (see animals.js).
-  butterflies: ["#ffd84d", "#f8f8f0", "#8fb8ff"],
 };
 
 // All scenes have their shore at about y 140, so the shore stays level from scene to scene.
@@ -159,6 +157,9 @@ export const SUMMER_LAKE_MODELS = [
 
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 401);
 const flowers = makeRandomPoints(80, MEADOW_TOP_Y + 6, HEIGHT - 1, 402);
+// Butterflies of a summer meadow (see animals.js). They land only on flowers the bench does not hide.
+const LAKE_BUTTERFLIES = ["commonBlue", "smallTortoiseshell", "smallWhite"];
+const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, MEADOW_TOP_Y + 4, HEIGHT, 403);
 
 // The top edge of the meadow goes gently up and down, a bit other than spring and the bay.
@@ -352,7 +353,7 @@ export function drawSummerLake(colors, time, sky) {
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SUMMER_LAKE_MODELS, colors, time, sky, "front");
 
-  drawButterflies(colors.butterflies, time, sky);
+  drawButterflies(LAKE_BUTTERFLIES, time, sky, butterflyFlowers);
   // Fireflies on warm nights, like on the beach.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
   drawPickedModel(SUMMER_LAKE_MODELS, colors, time, sky);

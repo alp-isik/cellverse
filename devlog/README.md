@@ -48,6 +48,10 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
 | 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts) |
 | 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
+| 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
+| 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
+| 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
+| 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach) |
 
 ## 1. First clock
 
@@ -767,6 +771,47 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: for a searched city, the shown hour could be one off near the computer's own clock change (Sydney seen from Oslo on 29 March: 11:30 for 10:30). `toShownTime` now builds the date from the city's wall clock. A unit test checks it, and failed on the old code.
 - Changed: the puddles on the path have a ragged edge, a soft rim of wet mud, the sky and a tree in the water, and rain rings when it rains.
 - Fixed (from the code review of the afk branch): the puddle rain rings got the night tint twice, and now follow the amount of rain like the lake rings. Beach walkers wear summer clothes at night and below 20 °C, and no sun hats at night. The city search finds "Ås" also when it is typed as "A" and a ring, like on a Mac (`normalize("NFC")`). The weather line hangs under the clock, so it takes no room while the weather is not known, and the clock still stays in place when it comes. Unit tests (clothes, search) and a UI test (the weather line) check them, and failed on the old code. The puddles are checked with the rain and storm screenshots.
+
+## 45. Puddles that look like water
+
+2026-12-10 (afk run)
+
+- Changed: the puddles on the path looked like grey patches (Alp: "needs work to be more realistic"). Seen from the hill, a puddle is wide and flat and mirrors the sky. Now each one is 5 to 10 steps wide, mostly the light sky, with a dark band on its far row where the far side of the path shows in it. The outline is uneven and not the same on both sides, half of them have a second, smaller pool at one end, the wet mud is only in spots, and two small drops of water lie near each one. The rain rings are dark on the light water. Checked with all rain screenshots (autumn, spring, the wet winter, the hills, the river, Cappadocia at sunrise).
+
+![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
+
+## 46. Real butterflies
+
+2026-12-10 (afk run)
+
+- Changed: the butterflies were one-color "H" shapes (Alp: "something to make the butterflies better too"). Now each scene has real kinds in their own colors, in fine pixels: brimstone, small white and peacock in spring; common blue, small tortoiseshell and small white by the summer lake; brimstone, small white and small tortoiseshell in the bay; blue morpho, sulphur and julia in the rainforest.
+- Added: the wings beat open, half and closed, about 3 times a second, and the body bobs with them. Closed wings show the underside color. In each 16-second round, a butterfly with a flower near its path glides down, rests on it for 4 seconds with its wings opening and closing slowly, then flies on.
+- Checked with day, night and rain screenshots of spring, the summer lake, the bay and the rainforest. Unit tests for the landing.
+
+![Spring, the rainforest and the summer lake, before (left) and after (right)](images/46-butterflies.png)
+
+## 47. The couple sits on the bench
+
+2026-12-10 (afk run)
+
+- Added: the older couple stops for 20 seconds in the middle of each scene (Alp: "sometimes the people should get off the road and sit to the bench"). Where there is a bench (spring, autumn, the summer lake, the mild winter park), they walk up a slope behind it, sit down side by side, seen from behind with their heads and shoulders above the backrest, then go down to the path on the other side. Elsewhere, and in falling snow, they stand on the path and look at the view. In the rain they stay home, as before.
+- Learned: the walkers go from one scene into the next through the join, so the stop must happen at the same moment in every scene. Their walk clock stands still while they stop (`getWalkClock`), and only what they do there depends on the scene.
+- Checked with screenshots of the walk up, the sitting, the stop on the beach and in the snow, the unit tests for the stop, and the old test that no walker pops up or vanishes in a join.
+
+![Autumn sitting, autumn and spring on the way up, the beach and the snow stop, before (left) and after (right)](images/47-bench.png)
+
+## 48. A stone pine on the beach
+
+2026-12-10 (afk run)
+
+- Added: a coast with a mild winter and a hot, dry summer, like Istanbul, gets a stone pine (umbrella pine) on the beach in place of the leafy trees: a long bare trunk in red-brown, limbs that fan out, and a wide, flat crown of dark grey-green needles. The rule is a simple form of Köppen's: the warmest month 22 °C or more, and the driest of the 3 warmest months under 40 mm and under a third of the wettest of the 3 coldest. Vancouver (a cool summer) and Tokyo (a wet summer) keep the leafy trees.
+- Changed: a stroke tree takes a crown shape (`ROUND_CROWN`, `UMBRELLA_CROWN` in `drawing/trees.js`). `?climate=wet` now has the rain of Istanbul too, so it shows the stone pine.
+- Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
+- Fixed (code review): the couple's slope up to the bench is shorter, so they walk in front of the spring tulips and the path light, not over them. A butterfly on the summer lake no longer rests on a flower behind the bench. The drops of a puddle lie past its second pool, and the wet mud follows the main pool.
+- Changed (tidy): one `wrap` helper in `drawing/math.js` for the 7 places that keep a value inside a range that goes around (the hour, the scene ring, the walkers). Same pixels.
+- Changed: the city search is a real combobox (the WAI-ARIA pattern), so a screen reader hears the list and the city the arrow keys mark. Tab no longer stops on each city: the arrows move through the list. Same look. The search message ("No city found", a network error) is now read out the first time too, and a failed search clears the list of the older text, so a click can no longer pick from it.
+
+![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
 
 ## Next
 

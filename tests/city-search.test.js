@@ -1,7 +1,8 @@
-// The city search: Enter, a slow ?city= link, the length of the name, and the house button.
+// The city search: Enter, the arrow keys, a slow ?city= link, the length of the name, and the house button.
 // city-search.js finds its elements when it loads, so each test puts the page's elements in first and
 // loads the files again (vi.resetModules).
 
+import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 // The parts of index.html that the search, the place and the weather use.
@@ -11,9 +12,9 @@ const PAGE_HTML = `
     <button id="place" type="button"></button>
     <button id="place-home" type="button" hidden></button>
     <form id="city-search" hidden>
-      <input id="city-input" type="text">
-      <ul id="city-choices"></ul>
-      <span id="city-message"></span>
+      <input id="city-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-choices">
+      <ul id="city-choices" role="listbox"></ul>
+      <span id="city-message" role="status"></span>
     </form>
   </div>
   <div id="weather-widget" hidden>
@@ -37,6 +38,9 @@ function makeFakeFetch(slowNames = []) {
     const url = new URL(address);
     if (url.hostname === "geocoding-api.open-meteo.com") {
       const name = url.searchParams.get("name").toLowerCase();
+      if (name === "offline") {
+        throw new TypeError("Failed to fetch");
+      }
       if (slowNames.includes(name)) {
         await new Promise((resolve) => {
           waitingAnswers[name] = resolve;
@@ -113,6 +117,59 @@ describe("Escape in the search", () => {
     const cityButton = document.querySelector("#city-choices button");
     cityButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(document.getElementById("city-search").hidden).toBe(true);
+  });
+});
+
+describe("the arrow keys in the search", () => {
+  // A screen reader follows aria-activedescendant on the text box to the marked city.
+  it("tell a screen reader which city is marked, and Enter shows it", async () => {
+    const { place } = await loadSearch(makeFakeFetch());
+    document.getElementById("place").click();
+    type("Paris");
+    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1));
+    expect(input().getAttribute("aria-expanded")).toBe("true");
+    expect(input().hasAttribute("aria-activedescendant")).toBe(false);
+
+    input().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    const option = document.querySelector("#city-choices [role=option]");
+    expect(input().getAttribute("aria-activedescendant")).toBe(option.id);
+    expect(option.getAttribute("aria-selected")).toBe("true");
+
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Paris, France"));
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+describe("the list in the search", () => {
+  it("closes when no city is found", async () => {
+    await loadSearch(makeFakeFetch());
+    type("Paris");
+    await vi.waitFor(() => expect(input().getAttribute("aria-expanded")).toBe("true"));
+    type("Zzzz");
+    await vi.waitFor(() => expect(document.getElementById("city-message").textContent).toBe("No city found. Check the spelling."));
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(0);
+  });
+
+  it("goes when a search fails, so nothing picks a city of the older text", async () => {
+    await loadSearch(makeFakeFetch());
+    type("Paris");
+    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1));
+    type("Offline");
+    await vi.waitFor(() => expect(document.getElementById("city-message").textContent).toMatch(/Could not search/));
+    expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(0);
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  // The page itself, not the test page: a screen reader needs these to hear the list.
+  it("is a combobox with a listbox in index.html", () => {
+    const page = new DOMParser().parseFromString(fs.readFileSync("index.html", "utf8"), "text/html");
+    const box = page.getElementById("city-input");
+    expect(box.getAttribute("role")).toBe("combobox");
+    expect(box.getAttribute("aria-controls")).toBe("city-choices");
+    expect(page.getElementById("city-choices").getAttribute("role")).toBe("listbox");
+    expect(page.getElementById("city-message").getAttribute("role")).toBe("status");
   });
 });
 
