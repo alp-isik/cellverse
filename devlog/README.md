@@ -51,6 +51,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
 | 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
 | 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
+| 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach) |
 
 ## 1. First clock
 
@@ -798,6 +799,16 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Checked with screenshots of the walk up, the sitting, the stop on the beach and in the snow, the unit tests for the stop, and the old test that no walker pops up or vanishes in a join.
 
 ![Autumn sitting, autumn and spring on the way up, the beach and the snow stop, before (left) and after (right)](images/47-bench.png)
+
+## 48. A stone pine on the beach
+
+2026-12-10 (afk run)
+
+- Added: a coast with a mild winter and a hot, dry summer, like Istanbul, gets a stone pine (umbrella pine) on the beach in place of the leafy trees: a long bare trunk in red-brown, limbs that fan out, and a wide, flat crown of dark grey-green needles. The rule is Köppen's: the warmest month 22 °C or more, and the driest summer month under 40 mm and under a third of the wettest winter month. Vancouver (a cool summer) and Tokyo (a wet summer) keep the leafy trees.
+- Changed: a stroke tree takes a crown shape (`ROUND_CROWN`, `UMBRELLA_CROWN` in `drawing/trees.js`). `?climate=wet` now has the rain of Istanbul too, so it shows the stone pine.
+- Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
+
+![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
 
 ## Next
 

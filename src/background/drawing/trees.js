@@ -122,6 +122,22 @@ const CROWN_CLUMPS = [
   { dx: 0, dy: -0.3, size: 0.45, isFront: false },
 ];
 
+// A stone pine (umbrella pine): a wide, flat crown of clumps side by side. The limbs fan out to it
+// from the fork, under the crown.
+const UMBRELLA_CLUMPS = [
+  { dx: -0.85, dy: 0.08, size: 0.3, isFront: true },
+  { dx: -0.5, dy: -0.08, size: 0.36, isFront: false },
+  { dx: 0, dy: -0.14, size: 0.4, isFront: false },
+  { dx: 0.5, dy: -0.08, size: 0.36, isFront: false },
+  { dx: 0.85, dy: 0.08, size: 0.3, isFront: true },
+];
+
+// The shapes of a stroke tree, as parts of its height: forkShare and crownShare are how high the fork
+// and the middle of the crown are, radiusShare is the radius of the crown. clumps are its leaf clumps.
+const ROUND_CROWN = { forkShare: 0.35, crownShare: 0.66, radiusShare: 0.33, clumps: CROWN_CLUMPS };
+// A long bare trunk and a wide, flat crown on top.
+export const UMBRELLA_CROWN = { forkShare: 0.62, crownShare: 0.84, radiusShare: 0.4, clumps: UMBRELLA_CLUMPS };
+
 // The first 3 shades of a clump. Each layer is smaller and moved further to the top left
 // than the one before. shift and size are parts of the clump radius.
 const CLUMP_LAYERS = [
@@ -169,14 +185,14 @@ function makeLightDabs(clump) {
   return dabs;
 }
 
-// Plans a stroke tree: where its fork, leaf clumps and leaf dabs go.
-// The dabs are random, so call this once at the start and not every frame.
-export function makeStrokeTree(x, baseY, height) {
-  const forkY = baseY - Math.round(height * 0.35);
-  const crownRadius = height * 0.33;
-  const crownY = baseY - height * 0.66;
+// Plans a stroke tree: where its fork, leaf clumps and leaf dabs go. crown is its shape (ROUND_CROWN
+// or UMBRELLA_CROWN). The dabs are random, so call this once at the start and not every frame.
+export function makeStrokeTree(x, baseY, height, crown = ROUND_CROWN) {
+  const forkY = baseY - Math.round(height * crown.forkShare);
+  const crownRadius = height * crown.radiusShare;
+  const crownY = baseY - height * crown.crownShare;
 
-  const clumps = CROWN_CLUMPS.map((clump) => {
+  const clumps = crown.clumps.map((clump) => {
     return {
       x: Math.round(x + clump.dx * crownRadius),
       y: Math.round(crownY + clump.dy * crownRadius),
@@ -228,8 +244,8 @@ export function makeStrokeTree(x, baseY, height) {
 // The season's colors need the trunk colors and grassTuft. A copy plans its own leaves.
 // In calm or light wind, the tree stands still in the cached land. In a strong wind, the cached land
 // leaves it out (colors.isStrongWind, see camera.js), and it sways in every frame instead.
-// cacheName keeps the cached picture of each tree apart.
-export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallenColors = null) {
+// cacheName keeps the cached picture of each tree apart. crown is its shape (see makeStrokeTree).
+export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallenColors = null, crown = ROUND_CROWN) {
   const makeParts = (tree, cacheName) => {
     const box = getStrokeTreeBox(tree);
     const drawTree = (colors) => {
@@ -254,11 +270,11 @@ export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallen
   };
 
   // The tree plans its leaves from a fixed seed, so it does not depend on the order the files load in.
-  const parts = makeParts(withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height)), name);
+  const parts = makeParts(withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height, crown)), name);
   const model = makeModel(name, parts.box, parts.draw, "front", parts.drawEachFrame);
   // x is in the seed, so copies of two trees with the same variant number still look different.
   model.makeVariant = (variant) => {
-    const tree = withSeededRandom(variant * 1000 + x, () => makeStrokeTree(x, baseY, height));
+    const tree = withSeededRandom(variant * 1000 + x, () => makeStrokeTree(x, baseY, height, crown));
     return makeParts(tree, name + "-variant-" + variant);
   };
   return model;
