@@ -158,7 +158,7 @@ export function getWalkClock(groupIndex, time) {
   const loopSeconds = WORLD_SPACING / stepsPerSecond;
   // When the group first reaches the stop, from time 0 (see getWalkerX).
   const stopGroupX = STOP.x + JOIN_WIDTH / 2;
-  const stepsToStop = (((stopGroupX - group.startX) * group.direction) % WORLD_SPACING + WORLD_SPACING) % WORLD_SPACING;
+  const stepsToStop = wrap((stopGroupX - group.startX) * group.direction, WORLD_SPACING);
   const firstStop = stepsToStop / stepsPerSecond;
   // Each round: the stop, then one loop.
   const roundSeconds = STOP.seconds + loopSeconds;

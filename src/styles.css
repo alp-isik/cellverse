@@ -221,8 +221,10 @@ body {
     color: inherit;
 }
 
+/* Empty, it takes no room but stays on the page, so a screen reader reads the text that comes in.
+   With display: none the live region would be gone, and the first message is often not read. */
 #city-message:empty {
-    display: none;
+    position: absolute;
 }
 
 /* The icon is 11 x 7 pixels, one fine pixel each, like the text. "pixelated" keeps it sharp. */
