@@ -1,4 +1,4 @@
-// The city search: Enter, a slow ?city= link, the length of the name, and the house button.
+// The city search: Enter, the arrow keys, a slow ?city= link, the length of the name, and the house button.
 // city-search.js finds its elements when it loads, so each test puts the page's elements in first and
 // loads the files again (vi.resetModules).
 
@@ -113,6 +113,27 @@ describe("Escape in the search", () => {
     const cityButton = document.querySelector("#city-choices button");
     cityButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(document.getElementById("city-search").hidden).toBe(true);
+  });
+});
+
+describe("the arrow keys in the search", () => {
+  // A screen reader follows aria-activedescendant on the text box to the marked city.
+  it("tell a screen reader which city is marked, and Enter shows it", async () => {
+    const { place } = await loadSearch(makeFakeFetch());
+    document.getElementById("place").click();
+    type("Paris");
+    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices [role=option]").length).toBe(1));
+    expect(input().getAttribute("aria-expanded")).toBe("true");
+    expect(input().hasAttribute("aria-activedescendant")).toBe(false);
+
+    input().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    const option = document.querySelector("#city-choices [role=option]");
+    expect(input().getAttribute("aria-activedescendant")).toBe(option.id);
+    expect(option.getAttribute("aria-selected")).toBe("true");
+
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Paris, France"));
+    expect(input().getAttribute("aria-expanded")).toBe("false");
   });
 });
 

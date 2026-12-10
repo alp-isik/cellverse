@@ -48,9 +48,12 @@
                 </button>
             </div>
             <form id="city-search" class="pixel-box" hidden>
-                <input id="city-input" type="text" placeholder="Type a city, like Tokyo" autocomplete="off" aria-label="City">
+                <!-- A combobox (the WAI-ARIA pattern): a screen reader hears the list, and the city the arrow
+                     keys mark (aria-activedescendant, set in city-search.js). -->
+                <input id="city-input" type="text" placeholder="Type a city, like Tokyo" autocomplete="off" aria-label="City"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-choices">
                 <!-- The cities that match what is typed. A click shows one. -->
-                <ul id="city-choices" class="demo-group"></ul>
+                <ul id="city-choices" class="demo-group" role="listbox" aria-label="Cities"></ul>
                 <span id="city-message" class="demo-hint" role="status"></span>
             </form>
         </div>
