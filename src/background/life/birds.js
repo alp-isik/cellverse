@@ -6,8 +6,7 @@ import { tintColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { getWeatherLook } from "../weather/weather.js";
-import { isTooStormyToBeOut } from "../weather/wind.js";
-import { isNight } from "../sky/sky-colors.js";
+import { isFairWeather } from "../weather/wind.js";
 
 // The bird has two pictures. Switching between them makes the wings flap.
 // k is a wing tip, w a wing, b the body and "." is empty. One letter is one grid step.
@@ -104,15 +103,6 @@ export function drawBirds(skyColors, time, season) {
   }
 }
 
-// True on a dry day with no storm, when the butterflies and the gulls fly.
-export function isFlyingWeather(sky) {
-  const look = getWeatherLook();
-  if (isNight(sky) || look.rain > 0 || look.snow > 0 || isTooStormyToBeOut()) {
-    return false;
-  }
-  return true;
-}
-
 // Gulls over the summer sea: white with dark wing tips. They glide in wide, slow circles low over the
 // water, under the clock, and flap now and then. One character per fine pixel: w is white and k a dark wing tip.
 const GULL_COLORS = { white: "#f4f4f0", tip: "#3a3a40" };
@@ -137,7 +127,7 @@ const GULLS = [
 ];
 
 export function drawGulls(time, sky) {
-  if (!isFlyingWeather(sky)) {
+  if (!isFairWeather(sky)) {
     return;
   }
   const colors = tintColors(GULL_COLORS, sky.colors.tint, sky.colors.tintAmount);

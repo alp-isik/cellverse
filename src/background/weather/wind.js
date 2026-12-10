@@ -1,6 +1,7 @@
 // The wind: the real wind speed, or the wind of the test weather. Pines sway harder, clouds drift
 // faster, falling leaves and petals blow further, and rain slants more.
 
+import { isNight } from "../sky/sky-colors.js";
 import { WEATHER_LOOKS, getTestWeatherKind, getWeatherLook, weather } from "./weather.js";
 
 // Up to this speed in km/h, the scene looks as it always did. Above it, things move more.
@@ -45,4 +46,14 @@ export function isTooStormyToBeOut() {
     return true;
   }
   return false;
+}
+
+// True by day when it is dry and not too stormy: the butterflies and the gulls fly, and the beach
+// umbrella is open.
+export function isFairWeather(sky) {
+  const look = getWeatherLook();
+  if (isNight(sky) || look.rain > 0 || look.snow > 0 || isTooStormyToBeOut()) {
+    return false;
+  }
+  return true;
 }

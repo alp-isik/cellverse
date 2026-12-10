@@ -6,10 +6,9 @@ import { tintColors } from "../drawing/colors.js";
 import { easeInOut, pseudoRandom, wrap } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { getWeatherLook } from "../weather/weather.js";
-import { isTooStormyToBeOut } from "../weather/wind.js";
+import { isFairWeather, isTooStormyToBeOut } from "../weather/wind.js";
 import { getPageTime, toShownTime } from "../../core/time.js";
 import { place } from "../../place/place.js";
-import { isFlyingWeather } from "./birds.js";
 
 // True to nature: the common glow-worm of Europe lives up to about central Finland, and glows from
 // May to September, mostly in July, on dry nights. So the fireflies show in summer, a few at the end
@@ -218,7 +217,7 @@ export function getButterflySpot(flight, flightTime, flower) {
 // kindNames are the butterflies of the scene, one for each flight (keys of BUTTERFLY_KINDS). flowers
 // are the flower points of the scene's meadow, if it has any, so the butterflies can land on them.
 export function drawButterflies(kindNames, time, sky, flowers = []) {
-  if (!isFlyingWeather(sky)) {
+  if (!isFairWeather(sky)) {
     return;
   }
   BUTTERFLY_FLIGHTS.forEach((flight, i) => {
