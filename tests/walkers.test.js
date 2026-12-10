@@ -1,8 +1,9 @@
-// The walkers: nobody vanishes or pops up where a season meets the join next to it.
+// The walkers: nobody vanishes or pops up where a season meets the join next to it, and the people who
+// walk at the hours and in the weather that make sense.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { WIDTH } from "../src/background/drawing/canvas.js";
-import { getFootY, getWalkClock, getWalkerX } from "../src/background/life/people.js";
+import { getFootY, getGroupsOut, getWalkClock, getWalkerX } from "../src/background/life/walkers.js";
 import { WORLD_SPACING } from "../src/background/world/layout.js";
 
 // The world x of a season (0 to WIDTH), its join (to WORLD_SPACING) and the next season. Like
@@ -148,5 +149,41 @@ describe("the couple's stop", () => {
     expect(getFootY(3, 176, true)).toBeGreaterThanOrEqual(175);
     expect(getFootY(3, 153, true)).toBeGreaterThan(170);
     expect(getFootY(3, 151.5, true)).toBeGreaterThan(170);
+  });
+});
+
+describe("getGroupsOut", () => {
+  afterEach(() => {
+    history.replaceState(null, "", "/");
+  });
+  it("lets all 4 groups walk by day", () => {
+    expect(getGroupsOut(12)).toHaveLength(4);
+    expect(getGroupsOut(19.9)).toHaveLength(4);
+  });
+
+  it("thins the park out one group an hour in the evening", () => {
+    expect(getGroupsOut(20.5)).toHaveLength(3);
+    expect(getGroupsOut(21.5)).toHaveLength(2);
+    expect(getGroupsOut(22.5)).toHaveLength(1);
+  });
+
+  it("fills the park one group an hour in the early morning", () => {
+    expect(getGroupsOut(5.5)).toHaveLength(1);
+    expect(getGroupsOut(6.5)).toHaveLength(2);
+  });
+
+  it("sends the kid home first, and keeps the dog walkers out longest", () => {
+    expect(getGroupsOut(20.5)).not.toContain(2);
+    expect(getGroupsOut(22.5)).toEqual([0]);
+  });
+
+  it("lets no one walk late at night", () => {
+    expect(getGroupsOut(2)).toEqual([]);
+    expect(getGroupsOut(23.5)).toEqual([]);
+  });
+
+  it("sends fewer people out in the rain", () => {
+    history.replaceState(null, "", "/?weather=rain");
+    expect(getGroupsOut(12)).toHaveLength(2);
   });
 });
