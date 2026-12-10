@@ -8,6 +8,7 @@
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
+import { drawColorPicture } from "../drawing/shapes.js";
 import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
 import { getHoursFromNoon } from "../sky/sun.js";
 import { getWeatherLook } from "../weather/weather.js";
@@ -215,27 +216,6 @@ function getBalloonPalette(colors, skyColors) {
   };
 }
 
-// Draws a picture of letters with its top left corner at left, top. Cells of the same letter side by
-// side are drawn as one box, so it draws fast.
-function drawLetterPicture(rows, palette, left, top) {
-  rows.forEach((cells, row) => {
-    let column = 0;
-    while (column < cells.length) {
-      const letter = cells[column];
-      let end = column + 1;
-      while (end < cells.length && cells[end] === letter) {
-        end++;
-      }
-      const color = palette[letter];
-      if (color !== undefined) {
-        ctx.fillStyle = color;
-        ctx.fillRect(left + column * FINE_PIXEL, top + row * FINE_PIXEL, (end - column) * FINE_PIXEL, FINE_PIXEL);
-      }
-      column = end;
-    }
-  });
-}
-
 // Draws the balloons in the sky layer. sky holds the hour, the sun times and the sky colors (see
 // main.js). time is the animation clock, for the burner.
 export function drawBalloons(sky, time) {
@@ -253,7 +233,7 @@ export function drawBalloons(sky, time) {
     const x = toFinePixel(balloon.startX + hoursFlown * DRIFT_STEPS_PER_HOUR * stepsPerMeter);
     const bottomY = balloon.groundY - (balloon.groundY - balloon.flightY) * heightShare;
     const top = toFinePixel(bottomY - balloon.picture.length * FINE_PIXEL);
-    drawLetterPicture(balloon.picture, getBalloonPalette(balloon.colors, sky.skyColors), x, top);
+    drawColorPicture(balloon.picture, getBalloonPalette(balloon.colors, sky.skyColors), x, top, FINE_PIXEL);
     // Now and then the burner flares in the mouth of the envelope.
     if (pseudoRandom(balloon.index, Math.floor(time * 2)) < BURNER_SHARE) {
       const width = balloon.picture[0].length;

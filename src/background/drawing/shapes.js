@@ -28,16 +28,37 @@ export function pictureToCells(rows) {
 
 // Draws a picture in several colors. Each letter in rows is a key of palette, for example
 // { y: "#ffd84a" }. "." is empty. pixelSize is the size of one letter, in grid steps.
-export function drawColorPicture(rows, palette, x, y, pixelSize) {
-  rows.forEach((row, rowIndex) => {
-    for (let column = 0; column < row.length; column++) {
-      const color = palette[row[column]];
-      if (color !== undefined) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x + column * pixelSize, y + rowIndex * pixelSize, pixelSize, pixelSize);
-      }
+// Cells of the same letter side by side are drawn as one box, so it draws fast.
+// clip, when given, is { fromX, toX, bottomY }: only the part between fromX and toX and above bottomY
+// is drawn.
+export function drawColorPicture(rows, palette, x, y, pixelSize, clip = null) {
+  for (let row = 0; row < rows.length; row++) {
+    const top = y + row * pixelSize;
+    if (clip !== null && top >= clip.bottomY) {
+      return;
     }
-  });
+    const cells = rows[row];
+    let column = 0;
+    while (column < cells.length) {
+      const letter = cells[column];
+      let end = column + 1;
+      while (end < cells.length && cells[end] === letter) {
+        end++;
+      }
+      const color = palette[letter];
+      let runLeft = x + column * pixelSize;
+      let runRight = x + end * pixelSize;
+      if (clip !== null) {
+        runLeft = Math.max(clip.fromX, runLeft);
+        runRight = Math.min(clip.toX, runRight);
+      }
+      if (color !== undefined && runRight > runLeft) {
+        ctx.fillStyle = color;
+        ctx.fillRect(runLeft, top, runRight - runLeft, pixelSize);
+      }
+      column = end;
+    }
+  }
 }
 
 // Draws color bands from top to bottom, with a fine checkered row between two bands.
