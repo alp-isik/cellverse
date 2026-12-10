@@ -51,6 +51,9 @@ import {
 } from "../drawing/water.js";
 import { place } from "../../place/place.js";
 import { pickPlaceStyle } from "../places/place-style.js";
+import { drawColorPicture } from "../drawing/shapes.js";
+import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
+import { CAPE_PIER } from "../world/layout.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 const SPRING_COLORS = {
@@ -91,7 +94,7 @@ const SPRING_COLORS = {
   trunk: "#7a5238",
   trunkShade: "#4e3222",
   bark: "#3a2418",
-  // The pier on the cape in the join between spring and summer (see joins.js).
+  // The pier on the cape in the join between spring and summer (see drawSpringCoast).
   pier: "#8a6242",
   pierShade: "#5c3f2a",
   // The 2 cottages by the pier.
@@ -324,4 +327,58 @@ export function drawSpring(colors, time, sky) {
     });
   }
   drawPickedModel(SPRING_MODELS, colors, time, sky);
+}
+
+// 2 tiny cottages on the cape, by the pier, in front of the far forest. One character per fine pixel:
+// r is the roof, w the wall, d the door and y a window. The windows light up at night.
+const CAPE_COTTAGE = [
+  "...rr...",
+  "..rrrr..",
+  ".rrrrrr.",
+  "rrrrrrrr",
+  ".wwwwww.",
+  ".wydwyw.",
+  ".wwdwww.",
+];
+
+// In join x: the left edge of each cottage, and its roof color in spring's colors.
+const CAPE_COTTAGES = [
+  { x: 68, roof: "houseRoof" },
+  { x: 76, roof: "houseRoofOther" },
+];
+
+// The cottages stand on the far shore. sky gives the night: windows glow as it gets dark.
+function drawCapeCottages(colors, sky) {
+  const height = CAPE_COTTAGE.length * FINE_PIXEL;
+  const topY = HORIZON_Y - 1.5 - height;
+  CAPE_COTTAGES.forEach((cottage) => {
+    const palette = { r: colors[cottage.roof], w: colors.houseWall, d: colors.houseDoor, y: colors.houseWindow };
+    drawColorPicture(CAPE_COTTAGE, palette, cottage.x, topY, FINE_PIXEL);
+    // The window light glows, so it uses WINDOW_LIGHT_COLOR from cabin.js, not the tinted colors.
+    const glow = sky.colors.starBrightness;
+    if (glow > 0) {
+      ctx.globalAlpha = glow;
+      drawColorPicture(CAPE_COTTAGE, { y: WINDOW_LIGHT_COLOR }, cottage.x, topY, FINE_PIXEL);
+      ctx.globalAlpha = 1;
+    }
+  });
+}
+
+// The pier on the cape, seen from the side: a plank deck with a dark edge under it,
+// and a post every 3 steps down into the water. colors are spring's.
+function drawCapePier(colors) {
+  ctx.fillStyle = colors.pierShade;
+  for (let x = CAPE_PIER.fromX + 2; x < CAPE_PIER.fromX + CAPE_PIER.length; x += 3) {
+    ctx.fillRect(x, HORIZON_Y - 1, FINE_PIXEL, 1.5);
+  }
+  ctx.fillRect(CAPE_PIER.fromX, HORIZON_Y - 1.5, CAPE_PIER.length, FINE_PIXEL);
+  ctx.fillStyle = colors.pier;
+  ctx.fillRect(CAPE_PIER.fromX, HORIZON_Y - 2, CAPE_PIER.length, FINE_PIXEL);
+}
+
+// The cape in the join between spring and summer: the cottages and the pier on spring's far shore,
+// in join x (see drawCoast in scenes.js).
+export function drawSpringCoast(colors, sky) {
+  drawCapeCottages(colors, sky);
+  drawCapePier(colors);
 }

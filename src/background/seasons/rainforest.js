@@ -239,7 +239,7 @@ function drawBananaStem(colors, x, topY, groundY, height) {
 }
 
 // A banana plant: a thick stem, an old brown leaf that hangs down along it, and big leaves that leave its
-// top. The joins use it too (see joins.js). x is the middle of the stem, height is in grid steps.
+// top. The joins use it too (see join-trees.js). x is the middle of the stem, height is in grid steps.
 export function drawBananaPlant(colors, x, groundY, height, leaves = BIG_BANANA_LEAVES) {
   const topY = toFinePixel(groundY - height * 0.5);
   drawBananaStem(colors, x, topY, groundY, height);

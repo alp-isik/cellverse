@@ -8,7 +8,8 @@
 // are not faded. They end at a coast: the mountains sink into the sea, and the far shore ends.
 // The sun or moon shines on the water of the join too, but not on its land (drawJoinReflection).
 // Rain rings land on its water too (drawJoinRainRings). Both fade out toward the frozen winter lake.
-// Two trees stand in it: a tree of the left season on the left, and one of the right season on the right.
+// Two trees stand in it: a tree of the left season on the left, and one of the right season on the right
+// (join-trees.js). Next to summer, a scene can draw more on its coast (drawCoast in scenes.js).
 
 import {
   FINE_PIXEL,
@@ -24,25 +25,18 @@ import {
   setWorldOffsetX,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { easeInOut, pseudoRandom, withSeededRandom } from "../drawing/math.js";
-import { drawCircle, drawColorPicture } from "../drawing/shapes.js";
-import { SHORE_OVERHANG, drawStillStrokeTree, getStrokeTreeColors, makeStrokeTree } from "../drawing/trees.js";
-import { drawSwayingPine } from "../drawing/pines.js";
-import { drawBareTree, makeBareTree } from "../drawing/bare-trees.js";
-import { drawGrassTuft } from "../drawing/grass.js";
+import { easeInOut, pseudoRandom } from "../drawing/math.js";
+import { SHORE_OVERHANG } from "../drawing/trees.js";
 import { drawReflection } from "../drawing/water.js";
 import { ISLAND_RIGHT } from "../seasons/summer/lighthouse-island.js";
-import { drawCrateStack } from "../seasons/harbour.js";
-import { drawBananaPlant } from "../seasons/rainforest.js";
-import { WINDOW_LIGHT_COLOR } from "../seasons/winter/cabin.js";
-import { getWinterPineColors } from "../seasons/winter/winter.js";
 import { SCENES } from "./scenes.js";
 import { drawBoatOnPiece } from "./boat.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawRainRings } from "../weather/rain.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { drawFarFields } from "../drawing/far-fields.js";
-import { CAPE_PIER, JOIN_WIDTH, LAND_REACH_TO_OPEN_SEA, SEASON_ORDER } from "./layout.js";
+import { JOIN_WIDTH, LAND_REACH_TO_OPEN_SEA } from "./layout.js";
+import { drawJoinTrees } from "./join-trees.js";
 
 // Each side of a join is drawn here first, so it can fade out before the two sides are put together.
 const joinLeftLayer = makeLayer();
@@ -56,72 +50,6 @@ const ISLAND_END_X = ISLAND_RIGHT - WIDTH;
 const BEACH_LENGTH = 60;
 // How wide the slope is where the mountains rise from the sea, in grid steps.
 const MOUNTAIN_RISE_WIDTH = 70;
-
-
-// 2 tiny cottages on the cape, by the pier, in front of the far forest. One character per fine pixel:
-// r is the roof, w the wall, d the door and y a window. The windows light up at night.
-const CAPE_COTTAGE = [
-  "...rr...",
-  "..rrrr..",
-  ".rrrrrr.",
-  "rrrrrrrr",
-  ".wwwwww.",
-  ".wydwyw.",
-  ".wwdwww.",
-];
-// In join x: the left edge of each cottage, and its roof color in spring's colors.
-const CAPE_COTTAGES = [
-  { x: 68, roof: "houseRoof" },
-  { x: 76, roof: "houseRoofOther" },
-];
-
-// The cottages stand on the far shore. sky gives the night: windows glow as it gets dark.
-function drawCapeCottages(colors, sky) {
-  const height = CAPE_COTTAGE.length * FINE_PIXEL;
-  const topY = HORIZON_Y - 1.5 - height;
-  CAPE_COTTAGES.forEach((cottage) => {
-    const palette = { r: colors[cottage.roof], w: colors.houseWall, d: colors.houseDoor, y: colors.houseWindow };
-    drawColorPicture(CAPE_COTTAGE, palette, cottage.x, topY, FINE_PIXEL);
-    // The window light glows, so it uses WINDOW_LIGHT_COLOR from cabin.js, not the tinted colors.
-    const glow = sky.colors.starBrightness;
-    if (glow > 0) {
-      ctx.globalAlpha = glow;
-      drawColorPicture(CAPE_COTTAGE, { y: WINDOW_LIGHT_COLOR }, cottage.x, topY, FINE_PIXEL);
-      ctx.globalAlpha = 1;
-    }
-  });
-}
-
-// The pier on the cape, seen from the side: a plank deck with a dark edge under it,
-// and a post every 3 steps down into the water. colors are spring's.
-function drawCapePier(colors) {
-  ctx.fillStyle = colors.pierShade;
-  for (let x = CAPE_PIER.fromX + 2; x < CAPE_PIER.fromX + CAPE_PIER.length; x += 3) {
-    ctx.fillRect(x, HORIZON_Y - 1, FINE_PIXEL, 1.5);
-  }
-  ctx.fillRect(CAPE_PIER.fromX, HORIZON_Y - 1.5, CAPE_PIER.length, FINE_PIXEL);
-  ctx.fillStyle = colors.pier;
-  ctx.fillRect(CAPE_PIER.fromX, HORIZON_Y - 2, CAPE_PIER.length, FINE_PIXEL);
-}
-
-// Where the trees in a join stand, in grid steps from the join's left edge.
-// The big trees at the edge of each season reach about 35 steps into the join, so these two stand
-// between them. They are small enough that no tree covers another one.
-const JOIN_TREE_SPOTS = [
-  { x: 57, baseY: 170, height: 46 },
-  { x: 104, baseY: 168, height: 42 },
-];
-
-// Stroke trees are planned once, because their leaf strokes are random. The key is the spot and the season.
-const joinTrees = new Map();
-
-// Returns the season of the tree at a spot: the season whose ground the spot is closer to.
-function getJoinTreeSeason(spot, leftSeason, rightSeason) {
-  if (spot.x < JOIN_WIDTH / 2) {
-    return leftSeason;
-  }
-  return rightSeason;
-}
 
 // Returns the y where the ground starts at joinX (in grid steps from the join's left edge).
 // It goes from the left season's edge to the right season's edge, slowly at both ends,
@@ -140,57 +68,6 @@ function getJoinWaterTopY(leftSeason, rightSeason, time, joinX, groundTopY) {
   const leftY = SCENES[leftSeason].getWaterTopY(WIDTH + joinX, time);
   const rightY = SCENES[rightSeason].getWaterTopY(joinX - JOIN_WIDTH, time);
   return Math.min(groundTopY, toFinePixel(leftY + (rightY - leftY) * share));
-}
-
-// The tree of a season at a spot: a leafy tree, or a bare tree with makeTree = makeBareTree. It is made
-// the first time it is drawn, inside withSeededRandom, so it has the same leaves or branches every time,
-// and the other random parts of the scene keep their look. The seed is different for each spot and season.
-function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
-  const key = spot.x + "-" + season;
-  if (!joinTrees.has(key)) {
-    // A scene that is not in SEASON_ORDER, like the bay, gets the number after the 4 seasons.
-    let sceneNumber = SEASON_ORDER.indexOf(season);
-    if (sceneNumber === -1) {
-      sceneNumber = SEASON_ORDER.length;
-    }
-    const seed = 5000 + spot.x * 10 + sceneNumber;
-    joinTrees.set(key, withSeededRandom(seed, () => makeTree(spot.x, spot.baseY, spot.height)));
-  }
-  return joinTrees.get(key);
-}
-
-// One tree of a scene at a spot: an autumn birch, a snowy pine, a bare tree of the mild winter, a cherry
-// tree in bloom or a leafy tree of the bay or the summer lake. The harbour has a stack of crates there,
-// the rainforest a banana plant, and the beach beach grass by a rock.
-function drawJoinTree(spot, season, colors, joinName, time) {
-  const treeName = joinName + "-tree-" + spot.x;
-  if (season === "autumn") {
-    const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];
-    const leafName = leafNames[Math.floor(pseudoRandom(spot.x, 41) * leafNames.length)];
-    drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors[leafName]));
-  } else if (season === "spring") {
-    drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.blossomTree));
-  } else if (season === "bay" || season === "summerLake") {
-    drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), getStrokeTreeColors(colors, colors.leafyTree));
-  } else if (season === "mildWinter") {
-    drawBareTree(getJoinStrokeTree(spot, season, makeBareTree), colors);
-  } else if (season === "harbour") {
-    drawCrateStack(colors, spot.x - 6, Math.min(spot.baseY, HEIGHT - 2));
-  } else if (season === "rainforest") {
-    drawBananaPlant(colors, spot.x, Math.min(spot.baseY, HEIGHT - 2), spot.height * 0.8);
-  } else if (season === "winter") {
-    const pine = { x: spot.x, baseY: spot.baseY, height: spot.height };
-    // pseudoRandom picks the pine's green, the same in every frame.
-    const green = Math.floor(pseudoRandom(spot.x, 43) * colors.pine.length);
-    drawSwayingPine(joinName + "-pine-" + spot.x, pine, getWinterPineColors(colors, green), time);
-  } else {
-    const groundY = Math.min(spot.baseY, HEIGHT - 2);
-    ctx.fillStyle = colors.rockShade;
-    drawCircle(spot.x + 4, groundY - 2, 3);
-    ctx.fillStyle = colors.rock;
-    drawCircle(spot.x + 3, groundY - 3, 2);
-    drawGrassTuft(spot.x - 2, groundY, 12, [colors.palmLeafShade, colors.palmLeaf, colors.palmLeafLight]);
-  }
 }
 
 // Makes a side of the join fade across it. fromOpacity is how solid it is at the left edge,
@@ -421,9 +298,8 @@ export function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time,
 
   if (SCENES[rightSeason].drawFarLand === null) {
     drawFarLandToSea(leftSide, rightColors, true);
-    if (leftSeason === "spring") {
-      drawCapeCottages(leftColors, sky);
-      drawCapePier(leftColors);
+    if (SCENES[leftSeason].drawCoast !== null) {
+      SCENES[leftSeason].drawCoast(leftColors, sky);
     }
   } else if (SCENES[leftSeason].drawFarLand === null) {
     drawFarLandToSea(rightSide, leftColors, false);
@@ -431,12 +307,5 @@ export function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time,
 
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, JOIN_WIDTH);
-  JOIN_TREE_SPOTS.forEach((spot) => {
-    const season = getJoinTreeSeason(spot, leftSeason, rightSeason);
-    let treeColors = leftColors;
-    if (season === rightSeason) {
-      treeColors = rightColors;
-    }
-    drawJoinTree(spot, season, treeColors, joinName, time);
-  });
+  drawJoinTrees(leftSeason, rightSeason, leftColors, rightColors, joinName, time);
 }
