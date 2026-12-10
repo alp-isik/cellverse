@@ -32,6 +32,7 @@ import "./background/world/season.js";
 import "./background/world/scenes.js";
 import "./background/world/joins.js";
 import "./background/world/camera.js";
+import "./background/world/world-view.js";
 import "./background/world/boat.js";
 import "./background/weather/weather.js";
 import "./background/weather/wind.js";
