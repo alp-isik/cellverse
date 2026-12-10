@@ -17,7 +17,7 @@ import {
   getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
-import { drawGrassBlades } from "../drawing/grass.js";
+import { drawGrassBlades, drawMeadowGround } from "../drawing/grass.js";
 import { metersToSteps } from "../drawing/sizes.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
@@ -152,22 +152,6 @@ function drawMist(colors, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
     }
   }
   ctx.globalAlpha = 1;
-}
-
-// The jungle floor in front of the water. Its top edge catches the light.
-// getTopY gives the top edge at x. A join passes its own, so the edges of two scenes meet.
-function drawFloor(colors, fromX = 0, toX = WIDTH, getTopY = getFloorTopY) {
-  for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const topY = getTopY(x);
-    ctx.fillStyle = colors.meadowLight;
-    ctx.fillRect(x, topY, FINE_PIXEL, 1);
-    ctx.fillStyle = colors.meadow[0];
-    ctx.fillRect(x, topY + 1, FINE_PIXEL, HEIGHT - topY);
-    ctx.fillStyle = colors.meadow[1];
-    ctx.fillRect(x, topY + 12, FINE_PIXEL, HEIGHT);
-    ctx.fillStyle = colors.meadow[2];
-    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
-  }
 }
 
 // A big leaf along a gentle curve, from (baseX, baseY) out at angle, length grid steps long. A short stalk
@@ -334,7 +318,7 @@ function makeHeliconiaModel(name, x, groundY) {
 // getGroundTopY gives the top edge of the floor.
 export function drawRainforestBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, FLOOR_TOP_Y + 6, fromX, toX);
-  drawFloor(colors, fromX, toX, getGroundTopY);
+  drawMeadowGround(colors, fromX, toX, getGroundTopY);
   drawGrassBlades(getPointsInStrip(grassBlades, fromX, toX, getGroundTopY), colors.grassTuft);
   drawWalkPath(colors, false, fromX, toX);
 }
@@ -358,7 +342,7 @@ function drawRainforestLand(colors) {
   // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
-  drawFloor(colors);
+  drawMeadowGround(colors, 0, WIDTH, getFloorTopY);
   drawGrassBlades(grassBlades, colors.grassTuft);
   drawWalkPath(colors, false);
 }

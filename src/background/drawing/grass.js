@@ -1,6 +1,6 @@
-// Grass: thin blades scattered over the ground, and tufts.
+// Grass: the meadow ground, thin blades scattered over it, and tufts.
 
-import { FINE_PIXEL, PIXELS_PER_STEP, ctx } from "./canvas.js";
+import { FINE_PIXEL, HEIGHT, PIXELS_PER_STEP, ctx } from "./canvas.js";
 import { makeModel } from "./models.js";
 
 // Thin grass blades scattered over the ground, in 3 shades.
@@ -38,6 +38,23 @@ export function drawGrassTuft(centerX, groundY, width, grassColors) {
     // The bottom half stands straight. The top half leans over.
     ctx.fillRect(x, groundY - bladeHeight / 2, FINE_PIXEL, bladeHeight / 2);
     ctx.fillRect(x + lean, groundY - bladeHeight, FINE_PIXEL, bladeHeight / 2);
+  }
+}
+
+// A meadow or lawn from fromX to toX, down to the bottom: a light top edge that catches the light, then
+// 3 shades that get darker toward the front. getTopY gives the top edge at x. A join passes its own,
+// so the edges of two scenes meet.
+export function drawMeadowGround(colors, fromX, toX, getTopY) {
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
+    const topY = getTopY(x);
+    ctx.fillStyle = colors.meadowLight;
+    ctx.fillRect(x, topY, FINE_PIXEL, 1);
+    ctx.fillStyle = colors.meadow[0];
+    ctx.fillRect(x, topY + 1, FINE_PIXEL, HEIGHT - topY);
+    ctx.fillStyle = colors.meadow[1];
+    ctx.fillRect(x, topY + 12, FINE_PIXEL, HEIGHT);
+    ctx.fillStyle = colors.meadow[2];
+    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
   }
 }
 

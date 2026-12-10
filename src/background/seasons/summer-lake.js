@@ -26,7 +26,7 @@ import {
   getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
-import { drawGrassBlades, makeGrassTuftModel } from "../drawing/grass.js";
+import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
@@ -167,22 +167,6 @@ export function getSummerLakeMeadowTopY(x) {
   return MEADOW_TOP_Y + toFinePixel(Math.sin(x * 0.028 + 3) * 3);
 }
 
-// The meadow in front of the lake. Its top edge catches the light.
-// getTopY gives the top edge at x. A join passes its own, so the edges of two scenes meet.
-function drawMeadow(colors, fromX = 0, toX = WIDTH, getTopY = getSummerLakeMeadowTopY) {
-  for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const topY = getTopY(x);
-    ctx.fillStyle = colors.meadowLight;
-    ctx.fillRect(x, topY, FINE_PIXEL, 1);
-    ctx.fillStyle = colors.meadow[0];
-    ctx.fillRect(x, topY + 1, FINE_PIXEL, HEIGHT - topY);
-    ctx.fillStyle = colors.meadow[1];
-    ctx.fillRect(x, topY + 12, FINE_PIXEL, HEIGHT);
-    ctx.fillStyle = colors.meadow[2];
-    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
-  }
-}
-
 function getSummerLakeForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.farBushLight];
 }
@@ -288,7 +272,7 @@ function drawWaterLilies(colors) {
 // getGroundTopY gives the top edge of the meadow.
 export function drawSummerLakeBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, MEADOW_TOP_Y + 6, fromX, toX);
-  drawMeadow(colors, fromX, toX, getGroundTopY);
+  drawMeadowGround(colors, fromX, toX, getGroundTopY);
   // The grass and the flowers go on into the join, and fade out with this side of it.
   const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
   const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
@@ -327,7 +311,7 @@ function drawSummerLakeLand(colors) {
   // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(getFarShoreColor(colors, colors.farBush[0]));
-  drawMeadow(colors);
+  drawMeadowGround(colors, 0, WIDTH, getSummerLakeMeadowTopY);
   drawMeadowDetails(colors);
   drawWalkPath(colors, false);
 }
