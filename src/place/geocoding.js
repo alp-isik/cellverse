@@ -100,7 +100,7 @@ export async function findCity(name, countryCode = "") {
 
 // The answers of BigDataCloud are saved in the browser (localStorage), one per rounded place. Its fair use
 // policy allows a call only for the location the browser has just given, not for a saved one. The location
-// is saved in sun.js, so on the next visit the name comes from here, and BigDataCloud is not asked again.
+// is saved in place.js, so on the next visit the name comes from here, and BigDataCloud is not asked again.
 const SAVED_PLACE_NAMES_KEY = "pixel-window place names";
 
 // Returns the saved answers by place, like { "59.91,10.75": { name, countryName, countryCode } }.

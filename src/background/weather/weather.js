@@ -1,4 +1,4 @@
-// The weather: the real weather at the page's place (place in sun.js), from the free Open-Meteo API
+// The weather: the real weather at the page's place (place in place/place.js), from the free Open-Meteo API
 // (no key). It asks again every WEATHER_REFRESH_MINUTES. The weather is separate from the season,
 // so a winter day can be clear and a summer day can be rainy.
 // For testing, ?weather=rain in the address (or the Weather row in the demo panel) picks a weather.
@@ -9,7 +9,8 @@ import { getTestValue } from "../../core/test-values.js";
 import { isWeatherPossibleAt } from "../../place/climate.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { mixColors } from "../drawing/colors.js";
-import { findMissingPlaceName, getSunDate, getSunTimes, isSunUp, place } from "../sky/sun.js";
+import { getSunDate, getSunTimes, isSunUp } from "../sky/sun.js";
+import { findMissingPlaceName, place } from "../../place/place.js";
 import { getMoonPhase } from "../sky/moon.js";
 import { drawRain } from "./rain.js";
 import { drawSnow } from "./snow.js";
@@ -140,7 +141,7 @@ function clearWeather() {
 // asks again in a minute. On a new place, the weather of the old place goes at once, so it does not
 // show there while the answer is on its way, or when it fails.
 export async function refreshWeather() {
-  // The name of the own place can be missing after a failure. Each refresh asks again (see sun.js).
+  // The name of the own place can be missing after a failure. Each refresh asks again (see place.js).
   findMissingPlaceName();
   const placeKey = getWeatherPlaceKey();
   if (placeKey !== weatherPlaceKey) {

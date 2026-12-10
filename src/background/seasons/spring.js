@@ -50,7 +50,7 @@ import {
   hasWaterToTheHorizon,
   getFarShoreColor,
 } from "../drawing/water-kinds.js";
-import { place } from "../sky/sun.js";
+import { place } from "../../place/place.js";
 import { pickPlaceStyle } from "../places/place-style.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.

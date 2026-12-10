@@ -61,13 +61,13 @@ function makeFakeFetch(slowNames = []) {
   return fakeFetch;
 }
 
-// Loads the search on a fresh page. Returns the place the page shows (see sun.js).
+// Loads the search on a fresh page. Returns the place the page shows (see place.js).
 async function loadSearch(fakeFetch) {
   vi.stubGlobal("fetch", fakeFetch);
   vi.resetModules();
   document.body.innerHTML = PAGE_HTML;
   await import("../src/ui/city-search.js");
-  return await import("../src/background/sky/sun.js");
+  return await import("../src/place/place.js");
 }
 
 const input = () => document.getElementById("city-input");

@@ -12,7 +12,7 @@ import { drawNothing, makeModel } from "../drawing/models.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { getPageTime, toShownTime } from "../../core/time.js";
-import { place } from "../sky/sun.js";
+import { place } from "../../place/place.js";
 
 // From this much night (the sky's starBrightness: 0 by day, 1 at night), the day animals hide.
 const NIGHT_SHARE = 0.5;

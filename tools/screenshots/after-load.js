@@ -21,7 +21,7 @@ import { HEIGHT, WIDTH, canvas } from "../../src/background/drawing/canvas.js";
 import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
 import { showSkylineForCity } from "../../src/background/places/skyline.js";
-import { place } from "../../src/background/sky/sun.js";
+import { place } from "../../src/place/place.js";
 import { getCurrentHour, getDateAtHour, getPageTime, setPageTime } from "../../src/core/time.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
@@ -35,7 +35,7 @@ if (screenshotParams.has("skyline")) {
   if (name.includes("/")) {
     [countryCode, name] = name.split("/");
   }
-  // The page keeps the city in place.city too, like a real place (see sun.js), for the spring trees.
+  // The page keeps the city in place.city too, like a real place (see place.js), for the spring trees.
   place.city = { name: name, country_code: countryCode, population: BIG_TEST_POPULATION };
   showSkylineForCity(place.city);
 }

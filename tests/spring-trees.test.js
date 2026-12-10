@@ -2,7 +2,7 @@
 // countries, and fresh green trees everywhere else.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { place } from "../src/background/sky/sun.js";
+import { place } from "../src/place/place.js";
 import { getSpringColors, getSpringTreeLook } from "../src/background/seasons/spring.js";
 
 const START_CITY = place.city;

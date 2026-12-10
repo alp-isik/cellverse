@@ -1,19 +1,13 @@
 // Starts the background: it draws the sky and the world 30 or 60 times per second (see frame-rate.js).
-// The season comes from season.js, the time of day from time.js and sun.js.
+// The season comes from season.js, the time of day from time.js and sun.js, the place from place.js.
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
 // The panel under the clock clicks through them (see ui/demo.js).
 
 import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
 import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
-import {
-  askForRealLocation,
-  getSkyLightPosition,
-  getSunDate,
-  getSunTimes,
-  isSunUp,
-  place,
-} from "./sky/sun.js";
+import { getSkyLightPosition, getSunDate, getSunTimes, isSunUp } from "./sky/sun.js";
+import { askForRealLocation, place } from "../place/place.js";
 import {
   drawBirds,
   drawClouds,

@@ -7,7 +7,7 @@ import { FINE_PIXEL, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
-import { place } from "../sky/sun.js";
+import { place } from "../../place/place.js";
 import { FARM_PICTURES, FARM_STYLES } from "./farm-pictures.js";
 import { pickPlaceStyle } from "./place-style.js";
 

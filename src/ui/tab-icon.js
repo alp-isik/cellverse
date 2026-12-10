@@ -4,7 +4,8 @@
 
 import { getPageTime, getCurrentHour } from "../core/time.js";
 import { getSeason } from "../background/world/season.js";
-import { getSunTimes, getSunDate, isSunUp, place } from "../background/sky/sun.js";
+import { getSunDate, getSunTimes, isSunUp } from "../background/sky/sun.js";
+import { place } from "../place/place.js";
 import { makeIconPicture, drawIconPicture, ICON_GRID_SIZE } from "./icon-picture.js";
 
 const tabIconLink = document.getElementById("tab-icon");

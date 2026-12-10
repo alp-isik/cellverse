@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { isFireflyPlace, isLateSpring } from "../src/background/life/animals.js";
-import { place } from "../src/background/sky/sun.js";
+import { place } from "../src/place/place.js";
 import { resetPageTime, setPageTime } from "../src/core/time.js";
 
 describe("isFireflyPlace", () => {

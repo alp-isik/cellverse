@@ -15,6 +15,7 @@ import "./background/drawing/pines.js";
 import "./background/drawing/grass.js";
 import "./background/drawing/falling.js";
 import "./background/world/layout.js";
+import "./place/place.js";
 import "./background/sky/sun.js";
 import "./background/sky/sky.js";
 import "./background/sky/moon.js";
