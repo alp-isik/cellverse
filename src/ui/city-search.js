@@ -1,6 +1,8 @@
 // The city search: click the place name above the clock, and a box opens under it. While you type, it
 // lists the cities that match, with their region and country. A click on one shows that city. The
-// Up and Down arrows mark a city in the list, and Enter shows the marked one (or the first). The page
+// Up and Down arrows mark a city in the list, and Enter shows the marked one (or the first). The box
+// is a combobox (the WAI-ARIA pattern): the focus stays in the text box, and aria-activedescendant
+// tells a screen reader which city is marked. The page
 // then shows that city's sun, weather, season and local time. The house next to the place name
 // goes back to the visitor's own place.
 // The cities come from the free Open-Meteo geocoding API (no key).
@@ -128,15 +130,22 @@ function pickCity(city) {
   closeSearch();
 }
 
-// Fills the list with a button for each city. name is the typed name the cities are for.
+// Fills the list with a button for each city. name is the typed name the cities are for. Each button is
+// an option of the listbox, out of the Tab order: the arrow keys move through the list.
 function showChoices(cities, name) {
   shownChoices = cities;
   shownChoicesName = name;
   markedIndex = -1;
   choiceList.replaceChildren();
-  for (const city of cities) {
+  input.setAttribute("aria-expanded", String(cities.length > 0));
+  input.removeAttribute("aria-activedescendant");
+  cities.forEach((city, i) => {
     const button = document.createElement("button");
     button.type = "button";
+    button.id = `city-choice-${i}`;
+    button.setAttribute("role", "option");
+    button.setAttribute("aria-selected", "false");
+    button.tabIndex = -1;
     // The label starts with the name. The region and country after it are dim.
     const region = document.createElement("span");
     region.className = "city-region";
@@ -144,9 +153,10 @@ function showChoices(cities, name) {
     button.append(city.name, region);
     button.addEventListener("click", () => pickCity(city));
     const item = document.createElement("li");
+    item.setAttribute("role", "none");
     item.append(button);
     choiceList.append(item);
-  }
+  });
 }
 
 // Marks the city at index in the list, so Enter picks it. It looks like a city under the mouse.
@@ -155,7 +165,9 @@ function markChoice(index) {
   const buttons = choiceList.querySelectorAll("button");
   buttons.forEach((button, i) => {
     button.classList.toggle("is-marked", i === index);
+    button.setAttribute("aria-selected", String(i === index));
   });
+  input.setAttribute("aria-activedescendant", buttons[index].id);
 }
 
 // Down marks the next city in the list, Up the one before. Past the end, it goes around.

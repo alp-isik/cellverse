@@ -809,6 +809,7 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
 - Fixed (code review): the couple's slope up to the bench is shorter, so they walk in front of the spring tulips and the path light, not over them. A butterfly on the summer lake no longer rests on a flower behind the bench. The drops of a puddle lie past its second pool, and the wet mud follows the main pool.
 - Changed (tidy): one `wrap` helper in `drawing/math.js` for the 7 places that keep a value inside a range that goes around (the hour, the scene ring, the walkers). Same pixels.
+- Changed: the city search is a real combobox (the WAI-ARIA pattern), so a screen reader hears the list and the city the arrow keys mark. Tab no longer stops on each city: the arrows move through the list. Same look.
 
 ![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
 
