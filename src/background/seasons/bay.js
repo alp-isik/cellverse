@@ -27,7 +27,8 @@ import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestMode
 import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
-import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
+import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
+import { drawJumpingFish } from "../life/water-animals.js";
 import { SUMMER_COLORS, makePalmModel } from "./summer.js";
 import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
@@ -98,7 +99,7 @@ export const BAY_MODELS = [
 
 const bayShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 301);
 const flowers = makeRandomPoints(45, SHORE_Y + 6, HEIGHT - 1, 302);
-// Butterflies of the flower beds (see animals.js).
+// Butterflies of the flower beds (see insects.js).
 const BAY_BUTTERFLIES = ["brimstone", "smallWhite", "smallTortoiseshell"];
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 303);
 

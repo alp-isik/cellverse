@@ -29,7 +29,7 @@ import { makeBareTreeModel } from "../drawing/bare-trees.js";
 import { drawGrassBlades, drawGrassTuft, drawMeadowGround } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawPuddles, drawWalkPath } from "../drawing/walk-path.js";
-import { drawDucks } from "../life/animals.js";
+import { drawDucks } from "../life/water-animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import { ROAD_COLORS } from "../drawing/far-fields.js";
 import {

@@ -39,7 +39,7 @@ export function getWindStrength() {
 const STORMY_WIND_SPEED = 40;
 
 // True in a thunderstorm or a wind of STORMY_WIND_SPEED or more: the boat stays at its dock, and the
-// people and the animals stay home (see people.js and animals.js).
+// people and the animals stay home (see people.js and the files in life/).
 export function isTooStormyToBeOut() {
   if (getWeatherLook().thunder || getWindSpeed() >= STORMY_WIND_SPEED) {
     return true;

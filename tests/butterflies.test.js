@@ -1,7 +1,7 @@
 // The butterflies land on a flower near their path, rest there for a while, then fly on.
 
 import { describe, expect, it } from "vitest";
-import { getButterflySpot, getRestFlower } from "../src/background/life/animals.js";
+import { getButterflySpot, getRestFlower } from "../src/background/life/insects.js";
 
 const flight = { middleX: 160, width: 70, middleY: 157, speed: 0.35, start: 0 };
 

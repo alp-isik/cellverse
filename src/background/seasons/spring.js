@@ -31,9 +31,9 @@ import {
   LATE_SPRING_FIREFLY_COUNT,
   drawButterflies,
   drawFireflies,
-  drawJumpingFish,
   isLateSpring,
-} from "../life/animals.js";
+} from "../life/insects.js";
+import { drawJumpingFish } from "../life/water-animals.js";
 import { drawSydneyFerry } from "../world/ferry.js";
 import { BENCH_BOX, BENCH_COLORS, BENCH_GROUND_Y, drawBench, isBehindBench } from "../drawing/bench.js";
 import { ROAD_COLORS } from "../drawing/far-fields.js";
@@ -183,7 +183,7 @@ export const SPRING_MODELS = [
 
 const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 201);
 const flowers = makeRandomPoints(70, SHORE_Y + 6, HEIGHT - 1, 202);
-// The first butterflies of spring (see animals.js). They land only on flowers the bench does not hide.
+// The first butterflies of spring (see insects.js). They land only on flowers the bench does not hide.
 const SPRING_BUTTERFLIES = ["brimstone", "smallWhite", "peacock"];
 const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 203);

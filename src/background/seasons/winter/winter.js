@@ -30,7 +30,7 @@ import {
 } from "../../drawing/pines.js";
 import { CABIN, drawCabin, drawChimneySmoke, drawWindowLightOnSnow, getCabinRoofPeakY } from "./cabin.js";
 import { PATH_LENGTH, PATH_START, drawStonePath, getPathHalfWidth, getPathMiddleX } from "./cabin-path.js";
-import { drawSnowAnimal, makeDeerModel } from "../../life/animals.js";
+import { drawSnowAnimal, makeDeerModel } from "../../life/land-animals.js";
 import { drawSkyline } from "../../places/skyline.js";
 import { drawWalkPath } from "../../drawing/walk-path.js";
 import { ROAD_COLORS } from "../../drawing/far-fields.js";
@@ -527,7 +527,7 @@ export function drawWinter(colors, time, sky) {
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
   drawCached("winter-trees", colors, () => drawModels(WINTER_MODELS, colors, "front"));
-  // The hare or the fox runs in front of the cabin, behind the big pines (see animals.js).
+  // The hare or the fox runs in front of the cabin, behind the big pines (see land-animals.js).
   drawSnowAnimal(time, sky);
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.
   drawModelsEachFrame(WINTER_MODELS, colors, time, sky, "front");
