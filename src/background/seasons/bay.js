@@ -13,8 +13,8 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
-import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { makeRandomPoints } from "../drawing/math.js";
+import { drawModels, drawModelsEachFrame, drawPickedModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -25,8 +25,8 @@ import {
   MOUNTAIN_HELPER_COLORS,
   getPointsInStrip,
 } from "../drawing/landscape.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
-import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
+import { drawGrassBlades, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
@@ -92,13 +92,12 @@ export const BAY_MODELS = [
   makeLeafyTreeModel("leafy tree 2", 66, 166, 52),
   makeLeafyTreeModel("leafy tree 3", 258, 168, 56),
   makePalmModel("bay palm", BAY_PALM),
-  makeBayTuftModel("tuft 1", 120, 152),
-  makeBayTuftModel("tuft 2", 150, 170),
-  makeBayTuftModel("tuft 3", 196, 166),
-  makeBayTuftModel("tuft 4", 222, 152),
-  // A seeded random plans their leaves, so the other random parts of the scene stay the same.
-  withSeededRandom(31, () => makeLeafyTreeModel("small leafy tree 1", 104, 172, 32)),
-  withSeededRandom(32, () => makeLeafyTreeModel("small leafy tree 2", 238, 172, 30)),
+  makeGrassTuftModel("tuft 1", 120, 152),
+  makeGrassTuftModel("tuft 2", 150, 170),
+  makeGrassTuftModel("tuft 3", 196, 166),
+  makeGrassTuftModel("tuft 4", 222, 152),
+  makeLeafyTreeModel("small leafy tree 1", 104, 172, 32),
+  makeLeafyTreeModel("small leafy tree 2", 238, 172, 30),
 ];
 
 const bayShines = makeRandomPoints(20, HORIZON_Y + 6, LAWN_TOP_Y - 4, 301);
@@ -136,16 +135,6 @@ function getBayForestColors(colors) {
 // The far forest for a join. The scene itself draws it as models.
 function drawBayForest(colors, fromX, toX) {
   drawShoreForest(getBayForestColors(colors), colors.farBush[0], fromX, toX);
-}
-
-function makeLeafyTreeModel(name, x, baseY, height) {
-  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.leafyTree);
-}
-
-// A grass tuft 10 steps wide. Its box takes in the dark patch and the blades (see drawGrassTuft).
-function makeBayTuftModel(name, x, y) {
-  const box = { left: x - 8, top: y - 4, width: 16, height: 6 };
-  return makeModel(name, box, (colors) => drawGrassTuft(x, y, 10, colors.grassTuft));
 }
 
 // The water and the lawn, without the details, for the strip between two scenes (see joins.js).

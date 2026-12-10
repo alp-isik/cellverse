@@ -14,7 +14,7 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints, pseudoRandom, withSeededRandom } from "../drawing/math.js";
+import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
@@ -25,8 +25,8 @@ import {
   MOUNTAIN_HELPER_COLORS,
   getPointsInStrip,
 } from "../drawing/landscape.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
-import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
+import { drawGrassBlades, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
@@ -146,14 +146,13 @@ export const SUMMER_LAKE_MODELS = [
   makeLeafyTreeModel("leafy tree 2", 66, 166, 54),
   makeLeafyTreeModel("leafy tree 3", 258, 168, 58),
   makeLeafyTreeModel("leafy tree 4", 298, 172, 83),
-  makeSummerLakeTuftModel("tuft 1", 120, 152),
+  makeGrassTuftModel("tuft 1", 120, 152),
   makeModel("bench", BENCH_BOX, drawBench),
-  makeSummerLakeTuftModel("tuft 2", 138, 170),
-  makeSummerLakeTuftModel("tuft 3", 196, 166),
-  makeSummerLakeTuftModel("tuft 4", 222, 152),
-  // A seeded random plans their leaves, so the other random parts of the scene stay the same.
-  withSeededRandom(41, () => makeLeafyTreeModel("small leafy tree 1", 104, 172, 34)),
-  withSeededRandom(42, () => makeLeafyTreeModel("small leafy tree 2", 238, 172, 32)),
+  makeGrassTuftModel("tuft 2", 138, 170),
+  makeGrassTuftModel("tuft 3", 196, 166),
+  makeGrassTuftModel("tuft 4", 222, 152),
+  makeLeafyTreeModel("small leafy tree 1", 104, 172, 34),
+  makeLeafyTreeModel("small leafy tree 2", 238, 172, 32),
 ];
 
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, MEADOW_TOP_Y - 4, 401);
@@ -191,16 +190,6 @@ function getSummerLakeForestColors(colors) {
 // The far forest for a join. The scene itself draws it as models.
 function drawSummerLakeForest(colors, fromX, toX) {
   drawShoreForest(getSummerLakeForestColors(colors), getFarShoreColor(colors, colors.farBush[0]), fromX, toX);
-}
-
-function makeLeafyTreeModel(name, x, baseY, height) {
-  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.leafyTree);
-}
-
-// A grass tuft 10 steps wide. Its box takes in the dark patch and the blades (see drawGrassTuft).
-function makeSummerLakeTuftModel(name, x, y) {
-  const box = { left: x - 8, top: y - 4, width: 16, height: 6 };
-  return makeModel(name, box, (colors) => drawGrassTuft(x, y, 10, colors.grassTuft));
 }
 
 // The half width of the jetty at a y, in grid steps on the fine grid: 1 m at the scale of that y.

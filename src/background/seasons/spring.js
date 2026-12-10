@@ -12,7 +12,7 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
+import { makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
@@ -24,7 +24,7 @@ import {
   getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
-import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { drawGrassBlades, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
@@ -172,16 +172,14 @@ export const SPRING_MODELS = [
   makeCherryTreeModel("cherry tree 2", 66, 166, 54),
   makeCherryTreeModel("cherry tree 3", 258, 168, 58),
   makeCherryTreeModel("cherry tree 4", 298, 172, 83),
-  makeSpringTuftModel("tuft 1", 120, 152),
+  makeGrassTuftModel("tuft 1", 120, 152),
   // The bench stands where the autumn bench stands, facing the lake. Tuft 2 is left of it.
   makeModel("bench", { left: 146, top: 163, width: 23, height: 7 }, drawSpringBench),
-  makeSpringTuftModel("tuft 2", 138, 170),
-  makeSpringTuftModel("tuft 3", 196, 166),
-  makeSpringTuftModel("tuft 4", 222, 152),
-  // A seeded random plans their leaves, so the other random parts of the scene (like the flowers)
-  // stay the same.
-  withSeededRandom(21, () => makeCherryTreeModel("small cherry tree 1", 104, 172, 34)),
-  withSeededRandom(22, () => makeCherryTreeModel("small cherry tree 2", 238, 172, 32)),
+  makeGrassTuftModel("tuft 2", 138, 170),
+  makeGrassTuftModel("tuft 3", 196, 166),
+  makeGrassTuftModel("tuft 4", 222, 152),
+  makeCherryTreeModel("small cherry tree 1", 104, 172, 34),
+  makeCherryTreeModel("small cherry tree 2", 238, 172, 32),
 ];
 
 
@@ -257,12 +255,6 @@ function drawSpringBench(colors) {
     ctx.fillRect(x - FINE_PIXEL, headY, FINE_PIXEL, FINE_PIXEL);
     ctx.fillRect(x + FINE_PIXEL, headY, FINE_PIXEL, FINE_PIXEL);
   });
-}
-
-// A grass tuft 10 steps wide. Its box takes in the dark patch and the blades (see drawGrassTuft).
-function makeSpringTuftModel(name, x, y) {
-  const box = { left: x - 8, top: y - 4, width: 16, height: 6 };
-  return makeModel(name, box, (colors) => drawGrassTuft(x, y, 10, colors.grassTuft));
 }
 
 // The lake and the meadow, without the details, for the strip between two seasons (see joins.js).
