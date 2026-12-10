@@ -1,14 +1,10 @@
-// The panel under the clock, for every visitor, with 2 tabs. The World tab moves, pauses and speeds up
-// the page time (see time.js), so the clock and the background both follow it. It switches the season
-// with ?season= in the address, and picks a test weather. The Mode tab picks the display mode (see
-// look-tab.js).
-// Hide hides it, and the browser remembers that, so the clock stays clean after a reload. Keys turns
-// the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that too. The Edit
-// button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
-// GIF and speed tools. With ?season= in the address, the page date moves to a day of that season,
-// also without the panel.
+// The World tab of the panel (see panel.js). It moves, pauses and speeds up the page time (see time.js),
+// so the clock and the background both follow it. It switches the season with ?season= in the address,
+// starts and stops the tour, and picks a test weather. Its status line shows the date, the season and
+// the sun times. With ?season= in the address, the page date moves to a day of that season, also
+// without the panel.
 
-import { getTestValue, setTestValue } from "../core/test-values.js";
+import { getTestValue, setTestValue } from "../../core/test-values.js";
 import {
   getCurrentHour,
   getDateAtHour,
@@ -19,7 +15,7 @@ import {
   setPageSpeed,
   setPageTime,
   toShownTime,
-} from "../core/time.js";
+} from "../../core/time.js";
 import {
   getMiddleMonthOfSeason,
   getPlaceSunTimes,
@@ -27,27 +23,19 @@ import {
   getTestSeason,
   getTimeOfDay,
   wrapHour,
-} from "../background/sky/sun.js";
-import { place } from "../place/place.js";
-import { getSkyColors } from "../background/sky/sky-colors.js";
-import { getSeason, placeHasSeason } from "../background/world/season.js";
-import { SCENES, getScenesOfSeason } from "../background/world/scenes.js";
+} from "../../background/sky/sun.js";
+import { place } from "../../place/place.js";
+import { getSkyColors } from "../../background/sky/sky-colors.js";
+import { getSeason, placeHasSeason } from "../../background/world/season.js";
+import { SCENES, getScenesOfSeason } from "../../background/world/scenes.js";
 import {
   getSceneInView,
   getSeasonInView,
   getTourSpeed,
   isTourMode,
-} from "../background/world/camera.js";
-import { getTestWeatherKind, isWeatherPossible } from "../background/weather/weather.js";
-import { isEditMode, setEditMode } from "./edit.js";
-import { startLookTab, stepLookCellSize, stepLookMode } from "./look-tab.js";
-import { readSavedFlag, saveFlag } from "../core/storage.js";
+} from "../../background/world/camera.js";
+import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
 
-const demoPanel = document.getElementById("demo-panel");
-// The place name and the city search under it (see city-search.js).
-const placeArea = document.getElementById("place-area");
-const showButton = document.getElementById("demo-show");
-const hideButton = document.getElementById("demo-hide");
 const statusLabel = document.getElementById("demo-status");
 const sunTimesLabel = document.getElementById("demo-sun-times");
 const seasonButtons = document.querySelectorAll("[data-season]");
@@ -56,49 +44,20 @@ const speedButtons = document.querySelectorAll("[data-speed]");
 const tourButtons = document.querySelectorAll("[data-tour]");
 const weatherButtons = document.querySelectorAll("[data-weather]");
 const nowButton = document.getElementById("demo-now");
-const keysButton = document.getElementById("demo-keys");
-const editButton = document.getElementById("demo-edit");
-const infoButton = document.getElementById("demo-info");
-const credits = document.getElementById("demo-credits");
 const hourSlider = document.getElementById("demo-hour");
-// The 2 tabs of the panel and their rows, in the order they stand.
-const PANEL_TABS = ["world", "look"];
-// The tab the arrow keys work in.
-let openTab = "world";
 
-// The number keys 1 to 4 pick a season. Key 0 is the Now button.
-const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
+// The key of each season button, for its title. The keys are in panel.js.
 const SEASON_KEY_TITLES = { spring: "Key 1", summer: "Key 2", autumn: "Key 3", winter: "Key 4" };
 
 // The speed to go back to after a pause.
 let speedBeforePause = 1;
 let isDraggingSlider = false;
+
 // The day and place the slider colors are for. The colors change only when one of them changes.
 let sliderColorsKey = "";
 
-// The key for "the panel is hidden" in the browser's storage (localStorage).
-const PANEL_HIDDEN_KEY = "pixel-window-panel-hidden";
-// The key for "the single-key shortcuts are off".
-const KEYS_OFF_KEY = "pixel-window-keys-off";
-let areKeysOn = true;
 // The season and the month the page date was last moved to for ?season= (see followTestSeason).
 let seasonDateKey = "";
-// The edit mode is for the author: the Edit button and the E key work only when the page opened
-// with ?edit. Edit mode itself can be turned off and on again after that.
-const isEditAllowed = getTestValue("edit") !== null;
-
-function isPanelOff() {
-  if (getTestValue("panel") === "off") {
-    return true;
-  }
-  return false;
-}
-
-// A phone or a small window: the open panel would cover most of the clock, so the page starts with
-// only the Panel button. The same sizes as the small screen rules in styles.css.
-function isSmallScreen() {
-  return window.matchMedia("(max-width: 40rem), (max-height: 30rem)").matches;
-}
 
 // Turns a decimal hour into "HH:MM", for example 13.5 into "13:30". A sunset after midnight, like 24.3
 // near the midnight sun weeks, is "00:18".
@@ -116,7 +75,7 @@ function formatDate(date) {
 
 // Moves the page time to an hour of the page's current day.
 // An hour below 0 or above 24 moves into the day before or after.
-function jumpToHour(hour) {
+export function jumpToHour(hour) {
   setPageTime(getDateAtHour(getPageTime(), hour));
 }
 
@@ -147,7 +106,7 @@ function setSpeed(speed) {
   showActiveButtons();
 }
 
-function togglePause() {
+export function togglePause() {
   if (getPageSpeed() === 0) {
     setSpeed(speedBeforePause);
   } else {
@@ -156,7 +115,7 @@ function togglePause() {
 }
 
 // The Now button: goes back to the real date, time and season, at normal speed, with the tour off.
-function goToNow() {
+export function goToNow() {
   setTestValue("season", null);
   setTestValue("scene", null);
   setTestValue("tour", null);
@@ -210,7 +169,7 @@ function followTestSeason() {
 // not have has no button, and its key does nothing. A season with more than one scene, like summer in
 // the tropics (the beach and the bay), shows a dot for each scene. Picking the shown season again goes
 // on to its next scene, like the next slide.
-function setSeason(season) {
+export function setSeason(season) {
   if (!placeHasSeason(season)) {
     return;
   }
@@ -293,33 +252,6 @@ function setTestWeather(kind) {
   showActiveButtons();
 }
 
-// The Edit button and key E: turns the edit mode on or off (see edit.js).
-function toggleEditMode() {
-  setEditMode(!isEditMode());
-  showActiveButtons();
-}
-
-function setPanelVisible(isVisible) {
-  const hadFocus =
-    demoPanel.contains(document.activeElement) || document.activeElement === showButton;
-  demoPanel.hidden = !isVisible;
-  showButton.hidden = isVisible;
-  // The focus moves to the button that takes its place, else a keyboard visitor starts at the top.
-  if (hadFocus) {
-    (isVisible ? hideButton : showButton).focus();
-  }
-  saveFlag(PANEL_HIDDEN_KEY, !isVisible);
-}
-
-// The Keys button: turns the single-key shortcuts off and on. Without them, the key hints go away too
-// (see .keys-off in styles.css).
-function setKeysOn(isOn) {
-  areKeysOn = isOn;
-  keysButton.setAttribute("aria-pressed", String(isOn));
-  document.body.classList.toggle("keys-off", !isOn);
-  saveFlag(KEYS_OFF_KEY, !isOn);
-}
-
 // In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
 // (see camera.js). tourSpeed "paused" stops it where it is, and "" ends the tour.
 // The tour does not change the day speed.
@@ -333,7 +265,7 @@ function setTour(tourSpeed) {
 }
 
 // Key T: starts a slow tour, or ends the tour.
-function toggleTour() {
+export function toggleTour() {
   if (isTourMode()) {
     setTour("");
   } else {
@@ -341,9 +273,9 @@ function toggleTour() {
   }
 }
 
-function showActiveButtons() {
+export function showActiveButtons() {
   // During the tour, no season button is lit, because the camera shows all of them.
-  // With the real season, none is lit either. The Now button shows that (see updatePanel).
+  // With the real season, none is lit either. The Now button shows that (see showWorldTab).
   const activeSeason = getTestSeason();
   seasonButtons.forEach((button) => {
     button.setAttribute(
@@ -361,7 +293,6 @@ function showActiveButtons() {
   speedButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(Number(button.dataset.speed) === getPageSpeed()));
   });
-  editButton.setAttribute("aria-pressed", String(isEditMode()));
   let activeWeather = getTestWeatherKind();
   if (activeWeather === null) {
     activeWeather = "";
@@ -409,33 +340,36 @@ function getSunTimesText(sunTimes) {
   return `sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
 }
 
-// Shows the page time, the season, the time of day and the sun times. Runs 5 times per second.
-function updatePanel() {
+// A picked season or weather that the place does not have, like winter after a search for Istanbul or
+// snow after a search for Singapore, goes back to the real one. Runs 5 times per second (see panel.js).
+export function dropTestValuesThePlaceLacks() {
+  const testSeason = getTestSeason();
+  if (testSeason !== null && !placeHasSeason(testSeason)) {
+    setTestValue("season", null);
+    showActiveButtons();
+  }
+  const testWeather = getTestValue("weather");
+  if (testWeather !== null && !isWeatherPossible(testWeather)) {
+    setTestValue("weather", null);
+    showActiveButtons();
+  }
+}
+
+// Shows the page time, the season, the time of day and the sun times. Runs 5 times per second (see
+// panel.js).
+export function showWorldTab() {
   const now = getPageTime();
   const hour = getCurrentHour(now);
   const sunDate = getSunDate(now);
   const sunTimes = getPlaceSunTimes(now);
   const timeOfDay = getTimeOfDay(hour, sunTimes);
 
-  // A picked season that the new place does not have, like winter after a search for Istanbul, goes
-  // back to the real season.
-  const testSeason = getTestSeason();
-  if (testSeason !== null && !placeHasSeason(testSeason)) {
-    setTestValue("season", null);
-    showActiveButtons();
-  }
   // Only the seasons of the place have a button (see climate.js).
   seasonButtons.forEach((button) => {
     button.hidden = !placeHasSeason(button.dataset.season);
     showSceneDots(button);
   });
-  // The same for the weather: a picked weather that never happens at the new place, like snow after a
-  // search for Singapore, goes back to the real weather, and it has no button there.
-  const testWeather = getTestValue("weather");
-  if (testWeather !== null && !isWeatherPossible(testWeather)) {
-    setTestValue("weather", null);
-    showActiveButtons();
-  }
+  // The same for the weather: a weather that never happens at the place has no button.
   weatherButtons.forEach((button) => {
     button.hidden = button.dataset.weather !== "" && !isWeatherPossible(button.dataset.weather);
   });
@@ -461,128 +395,8 @@ function updatePanel() {
   }
 }
 
-function handleKey(event) {
-  if (!areKeysOn) {
-    return;
-  }
-  // Typing in a text box or a list is not a key for the demo. Neither is a key on the place name or the city search
-  // (see city-search.js), where Space and Enter open the search, a key that another part of the
-  // page already used, nor a browser shortcut like Ctrl+0 or Alt+Left.
-  if (
-    event.target instanceof HTMLInputElement ||
-    event.target instanceof HTMLSelectElement ||
-    placeArea.contains(event.target) ||
-    event.defaultPrevented ||
-    event.ctrlKey ||
-    event.altKey ||
-    event.metaKey
-  ) {
-    return;
-  }
-  // Space on a button presses the button.
-  if (event.key === " " && event.target instanceof HTMLButtonElement) {
-    return;
-  }
-  if (event.key.startsWith("Arrow")) {
-    handleArrowKey(event);
-  } else if (event.key === " ") {
-    // Stops the page from scrolling down.
-    event.preventDefault();
-    togglePause();
-  } else if (event.key === "h" || event.key === "H") {
-    setPanelVisible(demoPanel.hidden);
-  } else if (event.key === "t" || event.key === "T") {
-    toggleTour();
-  } else if ((event.key === "e" || event.key === "E") && isEditAllowed) {
-    toggleEditMode();
-  } else if (event.key === "0") {
-    goToNow();
-  } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
-    setSeason(SEASON_KEYS[event.key]);
-  } else if (event.key === "w" || event.key === "W") {
-    openPanelTab("world");
-  } else if (event.key === "m" || event.key === "M") {
-    openPanelTab("look");
-  }
-}
-
-// The arrow keys work in the open tab, also while the panel is hidden. World: Left and Right move
-// 1 hour. Mode: Up and Down pick the mode, Left and Right the cell size.
-function handleArrowKey(event) {
-  // Stops the page from scrolling.
-  event.preventDefault();
-  if (openTab === "world") {
-    const hour = getCurrentHour(getPageTime());
-    if (event.key === "ArrowLeft") {
-      jumpToHour(hour - 1);
-    } else if (event.key === "ArrowRight") {
-      jumpToHour(hour + 1);
-    }
-    return;
-  }
-  if (event.key === "ArrowUp") {
-    stepLookMode(-1);
-  } else if (event.key === "ArrowDown") {
-    stepLookMode(1);
-  } else if (event.key === "ArrowLeft") {
-    stepLookCellSize(-1);
-  } else if (event.key === "ArrowRight") {
-    stepLookCellSize(1);
-  }
-}
-
-// W and M show the panel too, if it was hidden.
-function openPanelTab(tabName) {
-  showPanelTab(tabName);
-  if (demoPanel.hidden) {
-    setPanelVisible(true);
-  }
-}
-
-// Shows the rows of one tab of the panel: "world" or "look" (the Mode tab). Only the open tab is in
-// the Tab order. The arrow keys go to the other tabs (see handleTabKey).
-function showPanelTab(tabName) {
-  openTab = tabName;
-  for (const name of PANEL_TABS) {
-    const tab = document.getElementById("tab-" + name);
-    tab.setAttribute("aria-selected", String(name === tabName));
-    tab.tabIndex = name === tabName ? 0 : -1;
-    document.getElementById(name + "-rows").hidden = name !== tabName;
-  }
-}
-
-// The keys on a tab, like the WAI-ARIA tabs pattern: Left and Right open the tab before or after it
-// (around at the ends), Home the first tab, End the last one. The focus goes with it.
-function handleTabKey(event) {
-  const index = PANEL_TABS.indexOf(openTab);
-  const count = PANEL_TABS.length;
-  const newIndexes = {
-    ArrowLeft: (index - 1 + count) % count,
-    ArrowRight: (index + 1) % count,
-    Home: 0,
-    End: count - 1,
-  };
-  if (!Object.hasOwn(newIndexes, event.key)) {
-    return;
-  }
-  // Stops the page from scrolling, and handleKey from moving the hour.
-  event.preventDefault();
-  const tabName = PANEL_TABS[newIndexes[event.key]];
-  showPanelTab(tabName);
-  document.getElementById("tab-" + tabName).focus();
-}
-
-// The i button shows the data sources under the last row, and hides them again.
-function toggleCredits() {
-  credits.hidden = !credits.hidden;
-  infoButton.setAttribute("aria-expanded", String(!credits.hidden));
-}
-
-function startPanel() {
-  demoPanel.hidden = readSavedFlag(PANEL_HIDDEN_KEY) || isSmallScreen();
-  showButton.hidden = !demoPanel.hidden;
-  editButton.hidden = !isEditAllowed;
-
+// Makes the buttons and the hour slider of the World tab work.
+export function startWorldTab() {
   seasonButtons.forEach((button) => {
     // A click on a dot picks that scene. A click anywhere else on the button picks the season.
     button.addEventListener("click", (event) => {
@@ -613,7 +427,6 @@ function startPanel() {
   weatherButtons.forEach((button) => {
     button.addEventListener("click", () => setTestWeather(button.dataset.weather));
   });
-  editButton.addEventListener("click", toggleEditMode);
 
   hourSlider.addEventListener("pointerdown", () => {
     isDraggingSlider = true;
@@ -625,30 +438,7 @@ function startPanel() {
     });
   }
   hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value)));
-
-  infoButton.addEventListener("click", toggleCredits);
-  for (const name of PANEL_TABS) {
-    document.getElementById("tab-" + name).addEventListener("click", () => showPanelTab(name));
-  }
-  document.querySelector("#demo-panel [role=tablist]").addEventListener("keydown", handleTabKey);
-  showPanelTab(openTab);
-  setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
-  keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));
-  startLookTab();
-  hideButton.addEventListener("click", () => setPanelVisible(false));
-  showButton.addEventListener("click", () => setPanelVisible(true));
-  document.addEventListener("keydown", handleKey);
-
-  showActiveButtons();
-  updatePanel();
-  setInterval(updatePanel, 200);
-  // Once more right after the first frames, when the camera stands on its scene, so the dots and the
-  // status show it at once (see getSceneInView in camera.js).
-  requestAnimationFrame(() => requestAnimationFrame(updatePanel));
 }
 
 followTestSeason();
 setInterval(followTestSeason, 200);
-if (!isPanelOff()) {
-  startPanel();
-}

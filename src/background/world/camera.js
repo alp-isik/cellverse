@@ -82,7 +82,7 @@ export function getSceneAt(index) {
 }
 
 // The name of the scene the camera is closest to, or null before the first frame. During the tour it
-// changes as the scenes pass (the dots of the panel follow it, see demo.js).
+// changes as the scenes pass (the dots of the panel follow it, see world-tab.js).
 export function getSceneInView() {
   if (camera.position === null) {
     return null;
