@@ -62,11 +62,14 @@ body {
 }
 
 /* The small text in the pixel font: the place name and the weather. drawSmallText (pixel-font.js) sets
-   the width, so one canvas pixel is one fine pixel. On a narrow phone, a long text shrinks to fit. */
+   the width, so one canvas pixel is one fine pixel. On a narrow phone, a long text shrinks to fit. The
+   canvas has 1 pixel of outline on each side. The margin takes back the one on the top and the left,
+   so the letters stay where they were and line up with the parts next to them, like the weather icon. */
 .pixel-text {
     display: block;
     max-width: 94vw;
     height: auto;
+    margin: calc(-1 * var(--fine-pixel)) 0 0 calc(-1 * var(--fine-pixel));
     image-rendering: pixelated;
 }
 
@@ -277,17 +280,21 @@ body {
 
 /* The panel under the clock, its 2 tabs, and the button that shows it again after Hide (see demo.js
    and look-tab.js). Still pixel art, but light: the buttons have no frame. A group of buttons sits in
-   a faint well, and the picked one is filled white. Every corner is cut in pixel steps. The text
-   grows a little with the window, so it reads well on a laptop and on a 4K screen. */
+   a faint well, and the picked one is filled white. Every corner is cut in pixel steps. The text size
+   is in rem only, so browser zoom makes it bigger in step (WCAG 1.4.4). The grey texts keep a contrast
+   of 4.5:1 (WCAG AA) on the panel, also over a white sky: --panel-faint 4.9:1, --panel-dim 6.7:1. */
 :root {
     --panel-font: "Cascadia Mono", Consolas, ui-monospace, monospace;
-    --panel-font-size: clamp(0.8125rem, 0.5rem + 0.42vw, 1.15rem);
+    --panel-font-size: 1rem;
     --panel-ink: #ffffff;
     --panel-dim: #c4c4c4;
-    --panel-faint: #9a9a9a;
+    --panel-faint: #a8a8a8;
     --panel-background: rgba(0, 0, 0, 0.78);
     --panel-well: rgba(255, 255, 255, 0.09);
     --panel-hover: rgba(255, 255, 255, 0.18);
+    /* A tab or the show button under the mouse: solid, a little lighter than the panel, so it does not
+       let the scene through. */
+    --panel-solid-hover: #262626;
     --panel-focus: #ffd98a;
     /* A small corner: one pixel step cut off, like a pixel-art button. */
     --chip-corners: polygon(
@@ -467,7 +474,10 @@ body {
 
 @media (hover: hover) {
     #demo-panel .panel-tab:hover,
-    #demo-show:hover,
+    #demo-show:hover {
+        background: var(--panel-solid-hover);
+    }
+
     .pixel-box button:hover:not(:disabled) {
         background: var(--panel-hover);
     }
@@ -526,6 +536,12 @@ body {
 /* On the darker tab that is not open, the faint key would be too faint to read. */
 #demo-panel .panel-tab[aria-selected="false"] .key {
     color: var(--panel-dim);
+}
+
+/* With the single-key shortcuts off (the Keys button, see demo.js), the key tips go away. */
+.keys-off .key,
+.keys-off .key-tip {
+    display: none;
 }
 
 /* A screen with no mouse, like a phone, mostly has no keyboard either, so the key tips go away. */
@@ -694,8 +710,12 @@ body {
 }
 
 /* On a small screen, the open panel takes the lower part of the screen, so the clock moves to the
-   top. The panel starts hidden there (isSmallScreen in demo.js). */
+   top. The panel starts hidden there (isSmallScreen in demo.js). Its text is smaller there. */
 @media (max-width: 40rem), (max-height: 30rem) {
+    :root {
+        --panel-font-size: 0.8125rem;
+    }
+
     body:has(#demo-panel:not([hidden])) #clock-container {
         justify-content: flex-start;
         padding-top: 1rem;

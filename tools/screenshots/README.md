@@ -61,4 +61,4 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 | `take-screenshots.js` | Makes a test copy of `index.html` and takes the screenshots with Playwright and Chrome |
 | `compare-screenshots.js` | Compares two runs, file by file |
 | `freeze.js` | Loads before the clock's scripts: freezes the time, the date (`?date=`), the random numbers, the network and the location |
-| `after-load.js` | A module that runs after the clock's own modules: moves the camera (`?cam=`), shows a skyline (`?skyline`, or `?skyline=Paris` with a landmark), presses keys (`?keys=`), drags (`?drag=`), picks a kind in the Add list (`?add=`) and clicks (`?click=`), then tells the tool it is ready |
+| `after-load.js` | A module that runs after the clock's own modules: keeps the date of `?date=` also with `?season=`, moves the camera (`?cam=`), shows a skyline (`?skyline`, or `?skyline=Paris` with a landmark), presses keys (`?keys=`), drags (`?drag=`), picks a kind in the Add list (`?add=`) and clicks (`?click=`), then tells the tool it is ready |

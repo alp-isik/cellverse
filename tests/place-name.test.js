@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 // The elements of the place name in index.html. place-name.js finds them when it loads.
 document.body.insertAdjacentHTML(
   "beforeend",
-  `<canvas id="place-pixels"></canvas>
+  `<button id="place"></button>
+   <canvas id="place-pixels"></canvas>
    <canvas id="place-search-icon"></canvas>
    <canvas id="place-home-icon"></canvas>
    <span id="place-text"></span>`,

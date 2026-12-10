@@ -21,7 +21,7 @@ const LIT_WINDOW_COLOR = "#ffd98a";
 
 // One character per fine pixel: c the cream decks, y the yellow funnel and trim, g the green hull,
 // k the windows. It is about 35 m long, close to the far shore: 8 steps (see the size table in
-// PLAN.md). The ferry has a bow at both ends, like the real Sydney ferries, so it needs no
+// docs/sizes.md). The ferry has a bow at both ends, like the real Sydney ferries, so it needs no
 // mirrored picture when it turns.
 const FERRY = [
   ".......yy.......",

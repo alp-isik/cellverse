@@ -12,6 +12,7 @@ import {
   drawPickedModel,
   makeModel,
 } from "../../drawing/models.js";
+import { drawCloudShadows } from "../../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -517,7 +518,6 @@ function drawWinterLand(colors) {
   drawSeaShore(colors, 0, WIDTH, getSnowFieldTopY);
   drawSnowDrifts(colors);
   drawWalkPath(colors, false);
-  drawModels(WINTER_MODELS, colors, "front");
 }
 
 export function drawWinter(colors, time, sky) {
@@ -526,6 +526,9 @@ export function drawWinter(colors, time, sky) {
     drawSea(colors, seaShines, time, sky, SNOW_FIELD_TOP_Y + 6);
   }
   drawCached("winter", colors, () => drawWinterLand(colors));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
+  drawCached("winter-trees", colors, () => drawModels(WINTER_MODELS, colors, "front"));
   // The hare or the fox runs in front of the cabin, behind the big pines (see animals.js).
   drawSnowAnimal(time, sky);
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.

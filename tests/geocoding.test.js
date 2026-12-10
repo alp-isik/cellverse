@@ -190,6 +190,12 @@ describe("findPlaceName", () => {
     expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 
+  it("asks again when the saved name of the place is broken", async () => {
+    localStorage.setItem("pixel-window place names", JSON.stringify({ "59.91,10.75": "Oslo" }));
+    vi.stubGlobal("fetch", fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" }));
+    expect(await findPlaceName(59.91, 10.75)).toEqual({ name: "Oslo", countryName: "Norway", countryCode: "NO" });
+  });
+
   it("asks again for another place", async () => {
     const fakeFetch = fetchAnswering({ city: "Oslo", countryName: "Norway", countryCode: "NO" });
     vi.stubGlobal("fetch", fakeFetch);

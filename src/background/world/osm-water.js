@@ -14,10 +14,11 @@ import { isTimeToAskAgain } from "../../core/retry-wait.js";
 const OVERPASS_URLS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
 // The page gives up on an answer after this many seconds.
 const ANSWER_SECONDS = 40;
-// How far around the point to look, in km, as boxes. The sea counts up to 5 km (see getWaterKind in
-// land.js), a lake or a river up to 2 km. A box is cheaper for the server than a circle. The answer
+// How far around the point to look, in km, as boxes. The sea counts up to 5 km, or 10 km for a big
+// city (see getWaterKind in land.js), a lake or a river up to 2 km. Past SEA_SEARCH_KM the grid
+// tells the sea (see addOsmWater). A box is cheaper for the server than a circle. The answer
 // holds the shapes only inside the sea box, so a big lake like Mjøsa does not send its whole shore.
-const SEA_SEARCH_KM = 6;
+export const SEA_SEARCH_KM = 6;
 const WATER_SEARCH_KM = 3;
 // A lake counts when it is at least this big, in km². Smaller ones are ponds.
 const SMALLEST_LAKE_KM2 = 0.25;

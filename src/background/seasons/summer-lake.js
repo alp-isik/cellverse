@@ -16,6 +16,7 @@ import {
 } from "../drawing/canvas.js";
 import { makeRandomPoints, pseudoRandom, withSeededRandom } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -340,7 +341,6 @@ function drawSummerLakeLand(colors) {
   drawMeadow(colors);
   drawMeadowDetails(colors);
   drawWalkPath(colors, false);
-  drawModels(SUMMER_LAKE_MODELS, colors, "front");
 }
 
 export function drawSummerLake(colors, time, sky) {
@@ -350,6 +350,9 @@ export function drawSummerLake(colors, time, sky) {
     drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), MEADOW_TOP_Y - 4);
   }
   drawCached("summerLake", colors, () => drawSummerLakeLand(colors));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
+  drawCached("summerLake-trees", colors, () => drawModels(SUMMER_LAKE_MODELS, colors, "front"));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SUMMER_LAKE_MODELS, colors, time, sky, "front");
 

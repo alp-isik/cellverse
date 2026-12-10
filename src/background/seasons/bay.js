@@ -15,6 +15,7 @@ import {
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -192,7 +193,6 @@ function drawBayLand(colors) {
   drawLawn(colors);
   drawLawnDetails(colors);
   drawWalkPath(colors, false);
-  drawModels(BAY_MODELS, colors, "front");
 }
 
 export function drawBay(colors, time, sky) {
@@ -200,6 +200,9 @@ export function drawBay(colors, time, sky) {
   drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, LAWN_TOP_Y + 6);
   drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, LAWN_TOP_Y - 4);
   drawCached("bay", colors, () => drawBayLand(colors));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
+  drawCached("bay-trees", colors, () => drawModels(BAY_MODELS, colors, "front"));
   // The palm sways, and in a strong wind the leafy trees sway too, so they are drawn in every frame.
   drawModelsEachFrame(BAY_MODELS, colors, time, sky, "front");
 

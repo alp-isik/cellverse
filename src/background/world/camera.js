@@ -2,12 +2,16 @@
 // (see joins.js). The camera shows one part of the world. When the season changes, it slides to the
 // new season, the short way around. In tour mode it glides around on its own: ?tour=slow or
 // ?tour=fast in the address (?tour alone is slow). ?tour=paused stops the tour where it is.
+// A visitor who asked the system for less motion (prefers-reduced-motion) gets jumps, not slides: the
+// camera jumps to a new season, and the tour jumps from scene to scene. A tour from the address then
+// waits, paused, until the visitor starts it.
 //
-// The sky, each season and each join are drawn on their own hidden canvas (a layer),
-// FRAMES_PER_SECOND times per second. While the camera moves, the layers are put together
+// The sky, each season and each join are drawn on their own hidden canvas (a layer), 30 or 60 times
+// per second (see frame-rate.js). While the camera moves, the layers are put together
 // at the screen's own frame rate, so the slide looks smooth.
 
-import { getTestValue } from "../../core/test-values.js";
+import { getTestValue, setTestValue } from "../../core/test-values.js";
+import { prefersLessMotion } from "../../core/motion.js";
 import {
   SCENE_MARGIN,
   WIDTH,
@@ -19,7 +23,7 @@ import {
 } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { easeInOut, wrap } from "../drawing/math.js";
-import { SCENES, getPlaceSceneRing } from "./season.js";
+import { SCENES, getPlaceSceneRing, getSeason } from "./season.js";
 import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, WORLD_SPACING, getSceneRing, setSceneRing } from "./layout.js";
 import { isStrongWind } from "../weather/wind.js";
@@ -74,6 +78,13 @@ export function isTourMode() {
   return false;
 }
 
+// Runs once when the page starts (see main.js).
+export function pauseTourFromAddress() {
+  if (prefersLessMotion() && isTourMode() && getTourSpeed() !== "paused") {
+    setTestValue("tour", "paused");
+  }
+}
+
 // A paused tour has no seconds per season, so the camera stands still.
 export function isCameraMoving() {
   const isGliding = camera.isTouring && camera.tourSecondsPerSeason > 0;
@@ -103,6 +114,16 @@ export function getSceneInView() {
   return getSceneAt(Math.round(camera.position));
 }
 
+// The season the camera shows: in a tour the season of the scene in view, else the season of the
+// date, the one the camera rests on or slides to.
+export function getSeasonInView(now) {
+  const sceneInView = getSceneInView();
+  if (isTourMode() && sceneInView !== null) {
+    return SCENES[sceneInView].season;
+  }
+  return getSeason(now);
+}
+
 // Where the camera rests for the season: the scene from ?scene= (the panel's dots set it) when it is a
 // scene of the season in the ring, or else the first scene of the season. Its other scenes show in the tour.
 function getRestIndex(ring, season) {
@@ -130,8 +151,7 @@ function getClosestPosition(fromPosition, seasonIndex) {
 
 function startSlide(seasonIndex, time) {
   camera.targetIndex = seasonIndex;
-  // A visitor who asked the system for less motion gets a jump, not a slide across the whole world.
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (prefersLessMotion()) {
     camera.position = seasonIndex;
     camera.slideSeconds = 0;
     return;
@@ -186,7 +206,11 @@ export function updateCamera(season, time) {
       camera.tourSecondsPerSeason = secondsPerSeason;
     }
     const glide = (time - camera.tourStartTime) / secondsPerSeason;
-    camera.position = (camera.tourStartPosition + glide) % ring.length;
+    if (prefersLessMotion()) {
+      camera.position = (Math.round(camera.tourStartPosition) + Math.floor(glide)) % ring.length;
+    } else {
+      camera.position = (camera.tourStartPosition + glide) % ring.length;
+    }
     return camera.position;
   }
 
@@ -220,28 +244,38 @@ function getNightShare(skyColors) {
   return Math.round(skyColors.starBrightness * 10) / 10;
 }
 
+// The colors a scene is drawn in now: its own, with settled snow and frost, tinted for the time of
+// day, and what its parts need to know: how dark it is, the wind, and the sky tint. A season and a
+// join both use it, so a part looks the same in both.
+function getShownColors(scene, skyColors) {
+  // Settled snow and frost go on before the night tint, so the night darkens them too.
+  const seasonColors = addFrost(addSettledSnow(scene.colors, scene.groundColorNames), scene.frostColorNames);
+  const colors = tintColors(seasonColors, skyColors.tint, skyColors.tintAmount);
+  colors.nightShare = getNightShare(skyColors);
+  colors.isStrongWind = isStrongWind();
+  // A part with its own colors, like a farm or a tree from another season, tints them with these (see
+  // getSeasonColorsLike in season.js). The colors are the key of the cached land, so the amount is
+  // rounded: a tiny change in it must not draw the land again in every frame.
+  colors.skyTint = skyColors.tint;
+  colors.skyTintAmount = Math.round(skyColors.tintAmount * 100) / 100;
+  return colors;
+}
+
 // Draws a season's scene on its layer. offsetX is where the scene is on the screen right now.
 // The sun and moon stay in the sky, so their reflection on the water moves with the scene.
 function drawSeasonPiece(index, offsetX, view) {
   const sceneName = getSceneAt(index);
   const scene = SCENES[sceneName];
-  // Settled snow and frost go on before the night tint, so the night darkens them too.
-  const seasonColors = addFrost(addSettledSnow(scene.colors, scene.groundColorNames), scene.frostColorNames);
-  const groundColors = tintColors(seasonColors, view.skyColors.tint, view.skyColors.tintAmount);
-  groundColors.nightShare = getNightShare(view.skyColors);
-  groundColors.isStrongWind = isStrongWind();
-  // A part from another season tints its own colors with these (see getSeasonColorsLike in season.js).
-  // The colors are the key of the cached land, so the amount is rounded: a tiny change in it must not
-  // draw the land again in every frame.
-  groundColors.skyTint = view.skyColors.tint;
-  groundColors.skyTintAmount = Math.round(view.skyColors.tintAmount * 100) / 100;
+  const groundColors = getShownColors(scene, view.skyColors);
   const sceneLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   setWorldOffsetX(getSeasonWorldX(index));
-  const sceneSky = { colors: view.skyColors, lightPosition: sceneLight };
+  const sceneSky = { colors: view.skyColors, lightPosition: sceneLight, offsetX: offsetX };
   scene.draw(groundColors, view.time, sceneSky);
   drawPathLights(groundColors);
   if (getWeatherLook().rain > 0) {
-    drawPuddles(groundColors);
+    if (scene.hasPuddlesAlways !== true) {
+      drawPuddles(groundColors);
+    }
     drawPuddleRings(groundColors, view.time);
   }
   // The people walk at the front, behind only the parts that stand in front of their path (see people.js).
@@ -257,19 +291,13 @@ function drawJoinPiece(index, offsetX, view) {
   const rightSceneName = getSceneAt(index + 1);
   const leftScene = SCENES[leftSceneName];
   const rightScene = SCENES[rightSceneName];
-  const leftSeasonColors = addFrost(addSettledSnow(leftScene.colors, leftScene.groundColorNames), leftScene.frostColorNames);
-  const rightSeasonColors = addFrost(addSettledSnow(rightScene.colors, rightScene.groundColorNames), rightScene.frostColorNames);
-  const leftColors = tintColors(leftSeasonColors, view.skyColors.tint, view.skyColors.tintAmount);
-  const rightColors = tintColors(rightSeasonColors, view.skyColors.tint, view.skyColors.tintAmount);
-  leftColors.nightShare = getNightShare(view.skyColors);
-  rightColors.nightShare = getNightShare(view.skyColors);
-  leftColors.isStrongWind = isStrongWind();
-  rightColors.isStrongWind = isStrongWind();
+  const leftColors = getShownColors(leftScene, view.skyColors);
+  const rightColors = getShownColors(rightScene, view.skyColors);
   // The right season's world x is one spacing after the left one's, also where the world goes around,
   // so the mountains of both sides line up.
   const leftWorldX = getSeasonWorldX(index);
   const joinLight = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
-  const sky = { colors: view.skyColors, lightPosition: joinLight };
+  const sky = { colors: view.skyColors, lightPosition: joinLight, offsetX: offsetX };
   drawJoin(leftSceneName, rightSceneName, leftColors, rightColors, view.time, leftWorldX, leftWorldX + WORLD_SPACING, sky);
   // The people of both seasons walk on into the join, so they do not vanish at a season's edge.
   // The left season's x is WIDTH more than the join's x, and the right season's JOIN_WIDTH less.

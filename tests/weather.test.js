@@ -110,6 +110,20 @@ describe("refreshWeather", () => {
     expect(weather.kind).toBe("snow");
     expect(weather.temperature).toBe(-3.4);
   });
+
+  it("keeps the last weather when the answer has gaps", async () => {
+    vi.useFakeTimers();
+    moveTo(OSLO);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(-3.4, 71)));
+    await refreshWeather();
+
+    // Open-Meteo can answer with null for a value it has no data for.
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(null, null)));
+    await refreshWeather();
+    expect(weather.kind).toBe("snow");
+    expect(weather.temperature).toBe(-3.4);
+    expect(document.getElementById("weather-text").textContent).not.toContain("NaN");
+  });
 });
 
 describe("getShownTemperature", () => {

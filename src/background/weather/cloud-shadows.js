@@ -1,9 +1,9 @@
 // Cloud shadows: each cloud in the sky throws a faint dark oval on the ground in front of the shore,
 // and the oval drifts with its cloud. Only in sunlight: none at night, and none under a full cloud
-// cover, where the light has no direction. They are drawn in front of the world, so a shadow also
-// falls over the trees under it.
+// cover, where the light has no direction. Each scene and join draws them on its own ground, before
+// the trees and houses that stand on it, so a tree in front of a shadow covers it.
 
-import { FINE_PIXEL, ctx, toFinePixel } from "../drawing/canvas.js";
+import { FINE_PIXEL, HEIGHT, ctx, toFinePixel } from "../drawing/canvas.js";
 import { getCloudBottoms } from "../sky/sky.js";
 
 const SHADOW_COLOR = "#1c2a3a";
@@ -14,7 +14,11 @@ const HIGHEST_CLOUD_Y = 28;
 const FURTHEST_SHADOW_Y = 148;
 const SHADOW_DROP_PER_STEP = 0.55;
 
-export function drawCloudShadows(skyColors, time) {
+// sky holds the sky colors and offsetX, where the piece (a season or a join) is on the screen.
+// pieceWidth is the width of the piece. Each piece draws only on its own strip, so a shadow over the
+// edge of a season is not drawn twice.
+export function drawCloudShadows(sky, time, pieceWidth) {
+  const skyColors = sky.colors;
   if (skyColors.isLightHidden === true) {
     return;
   }
@@ -23,6 +27,12 @@ export function drawCloudShadows(skyColors, time) {
   if (sunShare <= 0) {
     return;
   }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, pieceWidth, HEIGHT);
+  ctx.clip();
+  // The clouds are in screen x.
+  ctx.translate(-sky.offsetX, 0);
   ctx.fillStyle = SHADOW_COLOR;
   ctx.globalAlpha = SHADOW_OPACITY * sunShare;
   getCloudBottoms(time).forEach((cloud) => {
@@ -33,7 +43,7 @@ export function drawCloudShadows(skyColors, time) {
     const halfHeight = 2 + nearness * 0.06;
     drawOval(centerX, centerY, halfWidth, halfHeight);
   });
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 // A flat oval, one row of fine pixels at a time, so its edge stays sharp like the rest of the scene.

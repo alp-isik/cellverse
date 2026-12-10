@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { HEIGHT } from "../src/background/drawing/canvas.js";
 import { FIELD_ROW_COUNT, getFarms, getHedgeTrees } from "../src/background/drawing/far-fields.js";
+import { getFarmLook } from "../src/background/places/farms.js";
 
 // A long stretch of the world, with no water in front, so many farms and trees stand on it.
 const FROM_X = 0;
@@ -28,6 +29,20 @@ describe("the farms in the far fields", () => {
       for (const farm of farms) {
         expect(farm.treeX + farm.treeRadius).toBeLessThanOrEqual(farm.leftX);
       }
+    }
+  });
+
+  it("gives the farms of each row different house walls, and a barn to about 70 in 100", () => {
+    for (const { rowNumber, farms } of getFarmsOfAllRows()) {
+      if (farms.length < 20) {
+        continue;
+      }
+      const looks = farms.map((farm) => getFarmLook(farm.worldX));
+      const wallKinds = new Set(looks.map((look) => JSON.stringify(look.walls)));
+      expect(wallKinds.size, `row ${rowNumber}`).toBeGreaterThan(1);
+      const barnShare = looks.filter((look) => look.hasBarn).length / looks.length;
+      expect(barnShare, `row ${rowNumber}`).toBeGreaterThan(0.5);
+      expect(barnShare, `row ${rowNumber}`).toBeLessThan(0.9);
     }
   });
 

@@ -2,9 +2,11 @@
 // the page time (see time.js), so the clock and the background both follow it. It switches the season
 // with ?season= in the address, and picks a test weather. The Mode tab picks the display mode (see
 // look-tab.js).
-// Hide hides it, and the browser remembers that, so the clock stays clean after a reload. The Edit
+// Hide hides it, and the browser remembers that, so the clock stays clean after a reload. Keys turns
+// the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that too. The Edit
 // button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
-// GIF and speed tools.
+// GIF and speed tools. With ?season= in the address, the page date moves to a day of that season,
+// also without the panel.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import {
@@ -12,9 +14,11 @@ import {
   getDateAtHour,
   getPageSpeed,
   getPageTime,
+  getShownDate,
   resetPageTime,
   setPageSpeed,
   setPageTime,
+  toShownTime,
 } from "../core/time.js";
 import {
   getMiddleMonthOfSeason,
@@ -32,7 +36,12 @@ import {
   getSeason,
   placeHasSeason,
 } from "../background/world/season.js";
-import { getSceneInView, getTourSpeed, isTourMode } from "../background/world/camera.js";
+import {
+  getSceneInView,
+  getSeasonInView,
+  getTourSpeed,
+  isTourMode,
+} from "../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../background/weather/weather.js";
 import { isEditMode, setEditMode } from "./edit.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./look-tab.js";
@@ -50,11 +59,12 @@ const speedButtons = document.querySelectorAll("[data-speed]");
 const tourButtons = document.querySelectorAll("[data-tour]");
 const weatherButtons = document.querySelectorAll("[data-weather]");
 const nowButton = document.getElementById("demo-now");
+const keysButton = document.getElementById("demo-keys");
 const editButton = document.getElementById("demo-edit");
 const infoButton = document.getElementById("demo-info");
 const credits = document.getElementById("demo-credits");
 const hourSlider = document.getElementById("demo-hour");
-// The 2 tabs of the panel and their rows.
+// The 2 tabs of the panel and their rows, in the order they stand.
 const PANEL_TABS = ["world", "look"];
 // The tab the arrow keys work in.
 let openTab = "world";
@@ -71,6 +81,11 @@ let sliderColorsKey = "";
 
 // The key for "the panel is hidden" in the browser's storage (localStorage).
 const PANEL_HIDDEN_KEY = "pixel-window-panel-hidden";
+// The key for "the single-key shortcuts are off".
+const KEYS_OFF_KEY = "pixel-window-keys-off";
+let areKeysOn = true;
+// The season and the month the page date was last moved to for ?season= (see followTestSeason).
+let seasonDateKey = "";
 // The edit mode is for the author: the Edit button and the E key work only when the page opened
 // with ?edit. Edit mode itself can be turned off and on again after that.
 const isEditAllowed = getTestValue("edit") !== null;
@@ -88,15 +103,30 @@ function isSmallScreen() {
   return window.matchMedia("(max-width: 40rem), (max-height: 30rem)").matches;
 }
 
-function isPanelHiddenBefore() {
+// True when the browser saved "yes" for the key. The storage can be blocked, for example in a private
+// window. Then it is false.
+function isSavedYes(key) {
   try {
-    if (localStorage.getItem(PANEL_HIDDEN_KEY) === "yes") {
+    if (localStorage.getItem(key) === "yes") {
       return true;
     }
     return false;
   } catch (error) {
-    // The storage can be blocked, for example in a private window. Then the panel shows.
     return false;
+  }
+}
+
+// Saves "yes" for the key, or removes it. When the storage is blocked, it is not saved, and the page
+// starts with the default again.
+function saveYes(key, isYes) {
+  try {
+    if (isYes) {
+      localStorage.setItem(key, "yes");
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch (error) {
+    // Not saved.
   }
 }
 
@@ -185,8 +215,25 @@ function isShowingNow() {
 // to the season.
 function jumpToSeasonDate(season) {
   const now = getPageTime();
-  const seasonDay = new Date(now.getFullYear(), getMiddleMonthOfSeason(season), 15);
-  setPageTime(getDateAtHour(seasonDay, getCurrentHour(now)));
+  const year = toShownTime(now).getFullYear();
+  const month = getMiddleMonthOfSeason(season);
+  setPageTime(getShownDate(year, month, 15, getCurrentHour(now)));
+  seasonDateKey = season + " " + month;
+}
+
+// With ?season= in the address, the page date moves to the day of that season that the sun follows
+// (see getSunDate in sun.js), like after a click on a season button. The middle month of a season
+// changes when the place or its climate comes in, so this runs again a few times per second. It
+// moves the date only when the season or its month changed, so the visitor can still move the time.
+function followTestSeason() {
+  const season = getTestSeason();
+  if (season === null) {
+    seasonDateKey = "";
+    return;
+  }
+  if (season + " " + getMiddleMonthOfSeason(season) !== seasonDateKey) {
+    jumpToSeasonDate(season);
+  }
 }
 
 // Picking a season ends the tour, and moves the date to a day in that season. A season the place does
@@ -291,15 +338,16 @@ function setPanelVisible(isVisible) {
   if (hadFocus) {
     (isVisible ? hideButton : showButton).focus();
   }
-  try {
-    if (isVisible) {
-      localStorage.removeItem(PANEL_HIDDEN_KEY);
-    } else {
-      localStorage.setItem(PANEL_HIDDEN_KEY, "yes");
-    }
-  } catch (error) {
-    // Not saved. The panel shows again when the page loads again.
-  }
+  saveYes(PANEL_HIDDEN_KEY, !isVisible);
+}
+
+// The Keys button: turns the single-key shortcuts off and on. Without them, the key hints go away too
+// (see .keys-off in styles.css).
+function setKeysOn(isOn) {
+  areKeysOn = isOn;
+  keysButton.setAttribute("aria-pressed", String(isOn));
+  document.body.classList.toggle("keys-off", !isOn);
+  saveYes(KEYS_OFF_KEY, !isOn);
 }
 
 // In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
@@ -365,10 +413,10 @@ function colorHourSlider(sunTimes) {
   hourSlider.style.background = `linear-gradient(to right, ${colorStops.join(", ")})`;
 }
 
-// The season for the status line, with the scene in view when the season has more than one, like
-// "summer, bay".
+// The season the camera shows, for the status line, with the scene in view when the season has more
+// than one, like "summer, bay".
 function getSeasonAndScene(now) {
-  const season = getSeason(now);
+  const season = getSeasonInView(now);
   const sceneInView = getSceneInView();
   if (
     getScenesOfSeason(season).length < 2 ||
@@ -434,6 +482,8 @@ function updatePanel() {
   if (!isDraggingSlider) {
     hourSlider.value = hour;
   }
+  // A screen reader reads the hour as a time, like "13:30", not as "13.5".
+  hourSlider.setAttribute("aria-valuetext", formatHour(hour));
   const colorsKey = `${sunDate.toDateString()} ${place.latitude} ${place.longitude}`;
   if (colorsKey !== sliderColorsKey) {
     colorHourSlider(sunTimes);
@@ -442,6 +492,9 @@ function updatePanel() {
 }
 
 function handleKey(event) {
+  if (!areKeysOn) {
+    return;
+  }
   // Typing in a text box or a list is not a key for the demo. Neither is a key on the place name or the city search
   // (see city-search.js), where Space and Enter open the search, a key that another part of the
   // page already used, nor a browser shortcut like Ctrl+0 or Alt+Left.
@@ -516,13 +569,37 @@ function openPanelTab(tabName) {
   }
 }
 
-// Shows the rows of one tab of the panel: "world" or "look" (the Mode tab).
+// Shows the rows of one tab of the panel: "world" or "look" (the Mode tab). Only the open tab is in
+// the Tab order. The arrow keys go to the other tabs (see handleTabKey).
 function showPanelTab(tabName) {
   openTab = tabName;
   for (const name of PANEL_TABS) {
-    document.getElementById("tab-" + name).setAttribute("aria-selected", String(name === tabName));
+    const tab = document.getElementById("tab-" + name);
+    tab.setAttribute("aria-selected", String(name === tabName));
+    tab.tabIndex = name === tabName ? 0 : -1;
     document.getElementById(name + "-rows").hidden = name !== tabName;
   }
+}
+
+// The keys on a tab, like the WAI-ARIA tabs pattern: Left and Right open the tab before or after it
+// (around at the ends), Home the first tab, End the last one. The focus goes with it.
+function handleTabKey(event) {
+  const index = PANEL_TABS.indexOf(openTab);
+  const count = PANEL_TABS.length;
+  const newIndexes = {
+    ArrowLeft: (index - 1 + count) % count,
+    ArrowRight: (index + 1) % count,
+    Home: 0,
+    End: count - 1,
+  };
+  if (!Object.hasOwn(newIndexes, event.key)) {
+    return;
+  }
+  // Stops the page from scrolling, and handleKey from moving the hour.
+  event.preventDefault();
+  const tabName = PANEL_TABS[newIndexes[event.key]];
+  showPanelTab(tabName);
+  document.getElementById("tab-" + tabName).focus();
 }
 
 // The i button shows the data sources under the last row, and hides them again.
@@ -532,7 +609,7 @@ function toggleCredits() {
 }
 
 function startPanel() {
-  demoPanel.hidden = isPanelHiddenBefore() || isSmallScreen();
+  demoPanel.hidden = isSavedYes(PANEL_HIDDEN_KEY) || isSmallScreen();
   showButton.hidden = !demoPanel.hidden;
   editButton.hidden = !isEditAllowed;
 
@@ -583,6 +660,10 @@ function startPanel() {
   for (const name of PANEL_TABS) {
     document.getElementById("tab-" + name).addEventListener("click", () => showPanelTab(name));
   }
+  document.querySelector("#demo-panel [role=tablist]").addEventListener("keydown", handleTabKey);
+  showPanelTab(openTab);
+  setKeysOn(!isSavedYes(KEYS_OFF_KEY));
+  keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));
   startLookTab();
   hideButton.addEventListener("click", () => setPanelVisible(false));
   showButton.addEventListener("click", () => setPanelVisible(true));
@@ -596,6 +677,8 @@ function startPanel() {
   requestAnimationFrame(() => requestAnimationFrame(updatePanel));
 }
 
+followTestSeason();
+setInterval(followTestSeason, 200);
 if (!isPanelOff()) {
   startPanel();
 }

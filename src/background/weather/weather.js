@@ -4,6 +4,7 @@
 // For testing, ?weather=rain in the address (or the Weather row in the demo panel) picks a weather.
 // Without the network, the weather stays clear.
 
+import { isObject } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
 import { isWeatherPossibleAt } from "../world/climate.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
@@ -15,7 +16,6 @@ import { drawSnow } from "./snow.js";
 import { drawFog } from "./fog.js";
 import { drawLightningFlash } from "./thunder.js";
 import { drawWeatherIcon } from "../../ui/weather-icon.js";
-import { drawCloudShadows } from "./cloud-shadows.js";
 import { getWindSpeed } from "./wind.js";
 import { drawSmallText } from "../../ui/pixel-font.js";
 import { getRetryWaitSeconds } from "../../core/retry-wait.js";
@@ -162,6 +162,11 @@ export async function refreshWeather() {
     if (getWeatherPlaceKey() !== placeKey) {
       return;
     }
+    // Open-Meteo can answer with null for a value it has no data for. Then the last weather stays.
+    if (!isUsableWeatherAnswer(answer)) {
+      retrySoon();
+      return;
+    }
     weather.kind = getWeatherKind(answer.current.weather_code);
     weather.temperature = answer.current.temperature_2m;
     weather.windSpeed = answer.current.wind_speed_10m;
@@ -172,6 +177,18 @@ export async function refreshWeather() {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
     retrySoon();
   }
+}
+
+// True when the answer has the 3 values the page shows, each a number.
+function isUsableWeatherAnswer(answer) {
+  if (!isObject(answer) || !isObject(answer.current)) {
+    return false;
+  }
+  const { temperature_2m, weather_code, wind_speed_10m } = answer.current;
+  if (!Number.isFinite(temperature_2m) || !Number.isFinite(weather_code) || !Number.isFinite(wind_speed_10m)) {
+    return false;
+  }
+  return true;
 }
 
 // A test temperature must be in this range, in degrees C: about the coldest and the hottest ever
@@ -264,10 +281,10 @@ export function getVisibleStarBrightness(skyColors) {
   return skyColors.starBrightness * (1 - getWeatherLook().cloudCover);
 }
 
-// Cloud shadows, fog, rain, snow and the lightning flash are in front of everything, so they are drawn
-// on the screen after the world. The lightning bolt is in the sky (see thunder.js).
+// Fog, rain, snow and the lightning flash are in front of everything, so they are drawn on the screen
+// after the world. The lightning bolt is in the sky (see thunder.js), and the cloud shadows on the
+// ground of each scene (see cloud-shadows.js).
 export function drawWeatherInFront(skyColors, time) {
-  drawCloudShadows(skyColors, time);
   const look = getWeatherLook();
   if (look.fog > 0) {
     drawFog(look.fog, skyColors);

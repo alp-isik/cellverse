@@ -1,8 +1,9 @@
 // Sunrise and sunset, and the season north and south of the equator.
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
 import {
+  askForRealLocation,
   findMissingPlaceName,
   findRealPlaceName,
   getSkyLightPosition,
@@ -30,6 +31,15 @@ afterEach(() => {
 });
 
 describe("getSunTimes", () => {
+  // Anchorage at the equinox: sunrise moves about 3 minutes a day. 23:00 on 19 March there is already
+  // 20 March on a computer in Europe, but the sun must follow the day of the searched city.
+  it("follows the date of the searched city, not of the computer", () => {
+    setShownTimeZone("America/Anchorage");
+    const lateEvening = getSunTimes(new Date("2026-03-20T07:00:00Z"), 61.22, -149.9);
+    const midday = getSunTimes(new Date("2026-03-19T20:00:00Z"), 61.22, -149.9);
+    expect(Math.abs(lateEvening.sunrise - midday.sunrise)).toBeLessThan(0.01);
+  });
+
   it("gives a short day in Oslo in midwinter", () => {
     setShownTimeZone("Europe/Oslo");
     const times = getSunTimes(new Date("2026-12-21T12:00:00Z"), OSLO.latitude, OSLO.longitude);
@@ -247,5 +257,37 @@ describe("getSunDate", () => {
     place.latitude = -33.87;
     place.longitude = 151.21;
     expect(getSunDate(now).getMonth()).toBe(0);
+  });
+});
+
+describe("askForRealLocation", () => {
+  // The weather widget under the clock, as in index.html: a real location asks for its weather.
+  beforeEach(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<div id="weather-widget" hidden><canvas id="weather-icon"></canvas><canvas id="weather-pixels"></canvas><span id="weather-text"></span></div>',
+    );
+  });
+
+  afterEach(() => {
+    document.getElementById("weather-widget").remove();
+    delete navigator.geolocation;
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  // Nothing on the page needs more than about 100 m (OpenStreetMap gets 3 decimals), so the browser
+  // keeps no more than that of where the visitor lives.
+  it("saves the location rounded to about 100 m", () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    localStorage.clear();
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: {
+        getCurrentPosition: (onLocation) => onLocation({ coords: { latitude: 60.391234, longitude: 5.324567 } }),
+      },
+    });
+    askForRealLocation();
+    expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({ latitude: 60.391, longitude: 5.325 });
   });
 });

@@ -6,6 +6,7 @@
 import { FINE_PIXEL, HEIGHT, HORIZON_Y, PIXELS_PER_STEP, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
 import { makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -360,13 +361,15 @@ function drawRainforestLand(colors) {
   drawFloor(colors);
   drawGrassBlades(grassBlades, colors.grassTuft);
   drawWalkPath(colors, false);
-  drawModels(RAINFOREST_MODELS, colors, "front");
 }
 
 export function drawRainforest(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, FLOOR_TOP_Y + 6);
   drawCached("rainforest", colors, () => drawRainforestLand(colors));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
+  drawCached("rainforest-trees", colors, () => drawModels(RAINFOREST_MODELS, colors, "front"));
   drawModelsEachFrame(RAINFOREST_MODELS, colors, time, sky, "front");
   drawButterflies(RAINFOREST_BUTTERFLIES, time, sky);
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);

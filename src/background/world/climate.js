@@ -332,9 +332,20 @@ function isMonthNumbers(value) {
   return false;
 }
 
-// The browser keeps the month means, snow days and rain. An older save in another form is asked again.
+// The browser keeps the month means, snow days and rain. The snow days and the rain can be null, when
+// the answer had no data for them (see makeClimate). An older save in another form is asked again.
 function isSavedClimate(saved) {
-  if (isMonthNumbers(saved?.monthTemperatures) && isMonthNumbers(saved?.monthSnowDays) && isMonthNumbers(saved?.monthRain)) {
+  if (!isMonthNumbers(saved?.monthTemperatures)) {
+    return false;
+  }
+  if (!isMonthNumbersOrNull(saved.monthSnowDays) || !isMonthNumbersOrNull(saved.monthRain)) {
+    return false;
+  }
+  return true;
+}
+
+function isMonthNumbersOrNull(value) {
+  if (value === null || isMonthNumbers(value)) {
     return true;
   }
   return false;

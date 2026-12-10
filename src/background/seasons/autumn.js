@@ -13,6 +13,7 @@ import {
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -201,7 +202,6 @@ function drawAutumnLand(colors) {
   drawShoreLine(getFarShoreColor(colors, colors.redLeaves[1]));
   drawAutumnHill(colors);
   drawWalkPath(colors, false);
-  drawModels(AUTUMN_MODELS, colors, "front");
 }
 
 export function drawAutumn(colors, time, sky) {
@@ -218,6 +218,9 @@ export function drawAutumn(colors, time, sky) {
     drawSydneyFerry(time, sky);
   }
   drawCached("autumn", colors, () => drawAutumnLand(colors));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
+  drawCached("autumn-trees", colors, () => drawModels(AUTUMN_MODELS, colors, "front"));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(AUTUMN_MODELS, colors, time, sky, "front");
   drawSquirrel(time, sky);

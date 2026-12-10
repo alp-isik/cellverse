@@ -6,6 +6,7 @@
 import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, drawCached, toFinePixel, worldOffsetX } from "../drawing/canvas.js";
 import { makeRandomPoints, wrap } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawNothing, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -395,13 +396,15 @@ function drawHarbourLand(colors) {
   drawQuay(colors);
   BOATS.forEach((boat) => getBollardXs(boat).forEach((x) => drawBollard(colors, x)));
   drawWalkPath(colors, false);
-  drawModels(HARBOUR_MODELS, colors, "front");
 }
 
 export function drawHarbour(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, harbourShines, time, sky, QUAY_TOP_Y + 6);
   drawCached("harbour", colors, () => drawHarbourLand(colors));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
+  drawCached("harbour-trees", colors, () => drawModels(HARBOUR_MODELS, colors, "front"));
   // The boats bob and the lamp glows, so they are drawn in every frame.
   drawModelsEachFrame(HARBOUR_MODELS, colors, time, sky, "front");
   drawGulls(time, sky);

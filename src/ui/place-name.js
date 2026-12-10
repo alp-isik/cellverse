@@ -7,6 +7,7 @@
 import { place } from "../background/sky/sun.js";
 import { drawHouse, drawMagnifier, drawSmallText } from "./pixel-font.js";
 
+const placeButton = document.getElementById("place");
 const placeCanvas = document.getElementById("place-pixels");
 const placeText = document.getElementById("place-text");
 let shownName = null;
@@ -31,9 +32,15 @@ function updatePlaceName() {
     return;
   }
   shownName = place.name;
-  drawSmallText(placeCanvas, shortenPlaceName(place.name));
-  // Screen readers get the whole name.
+  const shortName = shortenPlaceName(place.name);
+  drawSmallText(placeCanvas, shortName);
+  // Screen readers get the whole name, and the tooltip too when the name is cut.
   placeText.textContent = place.name;
+  if (shortName === place.name) {
+    placeButton.title = "Search a city";
+  } else {
+    placeButton.title = `${place.name}. Search a city`;
+  }
 }
 
 drawMagnifier(document.getElementById("place-search-icon"));
