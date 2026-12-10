@@ -9,6 +9,7 @@ import { getGridSize } from "../cells/cell-math.js";
 import { createCellView } from "../cells/cell-view.js";
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { LOOK_STORAGE_KEY, isPlainPixels, readLook } from "./look-settings.js";
+import { saveJson } from "../core/storage.js";
 
 const cellsCanvas = document.getElementById("cells");
 const cellView = createCellView(cellsCanvas);
@@ -34,11 +35,7 @@ export function getLook() {
 // so a reload keeps the new look.
 export function setLook(newLook) {
   look = newLook;
-  try {
-    localStorage.setItem(LOOK_STORAGE_KEY, JSON.stringify(look));
-  } catch (error) {
-    // Not saved. The look goes back to the saved one when the page loads again.
-  }
+  saveJson(LOOK_STORAGE_KEY, look);
   const addressValues = { mode: look.mode, cell: String(look.cell), color: look.color };
   for (const [name, value] of Object.entries(addressValues)) {
     if (getTestValue(name) !== null) {

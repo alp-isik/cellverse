@@ -7,8 +7,9 @@ import { toRadians, wrap } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
 import { showSkylineForCity } from "../places/skyline.js";
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "../../core/geocoding.js";
-import { isObject, isOnEarth, readSavedJson } from "../../core/checks.js";
+import { isObject, isOnEarth } from "../../core/checks.js";
 import { getMiddleMonthOf, getPlaceSeasons } from "../world/climate.js";
+import { readSavedJson, saveJson } from "../../core/storage.js";
 
 // The start place, Oslo, as the geocoding API gives it (see core/geocoding.js), so the page knows its
 // population, country and region without the network. "PPLC" marks a capital.
@@ -59,11 +60,7 @@ function isSavedPlace(saved) {
 }
 
 function savePlace(answer) {
-  try {
-    localStorage.setItem(SAVED_PLACE_KEY, JSON.stringify(answer));
-  } catch {
-    // The answer is not saved, so the page asks again on the next visit.
-  }
+  saveJson(SAVED_PLACE_KEY, answer);
 }
 
 // True while the name of the visitor's own place is not known because the lookup failed, for example

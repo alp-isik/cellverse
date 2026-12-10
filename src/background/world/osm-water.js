@@ -5,8 +5,8 @@
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
 // the grid's sea and counts no lake or river (see addOsmWater).
 
-import { readSavedJson } from "../../core/checks.js";
 import { isTimeToAskAgain } from "../../core/retry-wait.js";
+import { readSavedJson, saveJson } from "../../core/storage.js";
 
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
 // request per place, and a longer wait after each round in which every server failed. When they are busy, an answer can take
@@ -202,12 +202,8 @@ function readSavedWater(key) {
 }
 
 function saveWater(key, facts) {
-  try {
-    const saved = { version: OSM_WATER_VERSION, seaKm: facts.seaKm, lakeKm: facts.lakeKm, riverKm: facts.riverKm };
-    localStorage.setItem(SAVED_WATER_KEY_START + key, JSON.stringify(saved));
-  } catch {
-    // Not saved. The page asks again on the next visit.
-  }
+  const saved = { version: OSM_WATER_VERSION, seaKm: facts.seaKm, lakeKm: facts.lakeKm, riverKm: facts.riverKm };
+  saveJson(SAVED_WATER_KEY_START + key, saved);
 }
 
 // A server failed: asks the next one at once. When the last one failed too, marks the place as

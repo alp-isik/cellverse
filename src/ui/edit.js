@@ -25,7 +25,8 @@ import {
 } from "../background/drawing/models.js";
 import { SCENES, getSeasonColorsLike } from "../background/world/season.js";
 import { camera, getSceneAt, isCameraMoving, isTourMode } from "../background/world/camera.js";
-import { isObject, readSavedJson } from "../core/checks.js";
+import { isObject } from "../core/checks.js";
+import { readSavedJson, saveJson } from "../core/storage.js";
 
 const editBar = document.getElementById("edit-bar");
 const editInfo = document.getElementById("edit-info");
@@ -375,11 +376,7 @@ function getEdits() {
 }
 
 function saveEdits() {
-  try {
-    localStorage.setItem(EDITS_KEY, JSON.stringify(getEdits()));
-  } catch (error) {
-    // Not saved. The edits stay until the page loads again.
-  }
+  saveJson(EDITS_KEY, getEdits());
 }
 
 function isSavedEdits(edits) {

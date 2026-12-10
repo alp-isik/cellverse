@@ -21,22 +21,3 @@ export function isOnEarth(latitude, longitude) {
   }
   return false;
 }
-
-// Reads a value back from the browser's storage (localStorage), saved as JSON. Returns null when there
-// is none, when it is broken, or when isValid(value) is false, like an old save in another form. The
-// storage can be blocked, for example in a private window. Then nothing is saved, and this gives null.
-export function readSavedJson(key, isValid) {
-  try {
-    const savedText = localStorage.getItem(key);
-    if (savedText === null) {
-      return null;
-    }
-    const saved = JSON.parse(savedText);
-    if (!isValid(saved)) {
-      return null;
-    }
-    return saved;
-  } catch {
-    return null;
-  }
-}
