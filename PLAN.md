@@ -6,13 +6,17 @@ Last update: 2026-12-10.
 
 ## Now
 
-- **First: review the `afk` branch** before new work here. It holds an `/afk` run (2026-12-10), pushed to GitHub. Its report and questions are in `HANDOFF.md` on that branch: `git fetch`, then `git switch afk`.
+Next step: **one world clock** (Alp's yes, 2026-12-10). Today only the sun, the sky and the season follow the day speed; people, boats, birds, rain, waves and clouds run on real time. Alp: "the entire simulation should have the time as a thing theyre connected as". Build: a world clock in `core/time.js` at the shown speed, read by every moving part. Pause freezes all motion. The camera tour, the panel and the frame rate stay on real time. Motion speed is capped, so it stays visible: Real 1x, 1 min/s 4x, 10 min/s 8x, 1 h/s 16x. Snow cover grows on the world clock.
 
-Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look like Wild n Chill" below). Not built yet: show Alp the plan in a few lines and wait for a yes. **Clothes for each season** were built 2026-12-10 (afk). Built and merged 2026-12-09: **display modes** and **a new panel** (devlog entry 41, open parts under "Parked ideas").
+Then: **the older couple stops at random** (Alp's yes, 2026-12-10: "maybe randomize it a lil bit"): each round, a pick from a fixed seed says if they sit (about half the rounds) and for how long (10 to 30 s), the same in every scene, so the join handover holds. Then the **display modes sort**, then **the dark foreground frame** (under "A look like Wild n Chill" below): each needs a plan and Alp's yes first.
+
+- [ ] **Weather that fits the season** (Alp, 2026-12-10: "does it actually ever snow in summer, no?"). The Weather row and the weather pick follow the place's climate now, not the shown season. Offer only the weather that really happens in that season at that place (no snow in summer). Plan first.
+- [ ] **Far trees cut by a house** (Alp, 2026-12-10: "sometimes a house cuts the tree halfway"). Find the cases, then draw the far layers in a true depth order, so the world reads as 2D or 2.5D. Alp: "litterally a 2d or even a 2.5d simulation of a world".
+- [ ] **From the planet down to the scenes** (Alp, 2026-12-10): the planet view (phase "Planet and space") needs a way to move down to these scenes. Plan it with Alp.
 
 **Speed** (2026-12-09, after Alp's teacher demo felt laggy): 5 caches made a frame 2 to 3 times faster, with the same pixels. The desktop showed no dropped frames even before. The scene now redraws 30 times a second, not 12 (Alp, 2026-12-09). Open: all caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
 
-**Speed pass** (Alp, 2026-12-10: "60 is base goal, our aim is higher", "if it can't be done i want proof why"): 60 fps at all times is the floor, the aim is the screen's refresh rate, also on the slow laptop. Also make the download small. Measure first (`npm run speed`, Lighthouse, Chrome DevTools Performance panel), fix the biggest cost, then measure again. A limit needs proof (a measurement or the docs). Open: the scene redraws 30 times a second (Alp's pick, 2026-12-09); ask Alp if the pass raises it. Start only after the `afk` branch is merged.
+**Speed pass** (Alp, 2026-12-10: "60 is base goal, our aim is higher", "if it can't be done i want proof why"): 60 fps at all times is the floor, the aim is the screen's refresh rate, also on the slow laptop. Also make the download small. Measure first (`npm run speed`, Lighthouse, Chrome DevTools Performance panel), fix the biggest cost, then measure again. A limit needs proof (a measurement or the docs). Open: the scene redraws 30 times a second (Alp's pick, 2026-12-09); ask Alp if the pass raises it.
 
 Last work on the code: 2026-12-10 (devlog entry 48).
 
