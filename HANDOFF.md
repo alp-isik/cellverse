@@ -6,14 +6,14 @@ Run: desktop, started 2026-12-10 21:52, running
 
 ## Now
 
-Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 20. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-20` and `node tools/screenshots/compare-screenshots.js layout-19 layout-20`: it must say 0 different.
+Task 4 is done: all 20 layout items, each with 0 different screenshots, `npm test` and `npm run build` (and `npm run test:ui` for the panel items). Next: task 5. To go on: `git checkout afk`, then run `/simplify` on the task 4 commits.
 
 ## Tasks
 
 1. [x] The review fixes made in the chat before the run, with tests that failed first (commit 3134511, together with task 2: they share camera.js and demo.js).
 2. [x] UI fixes by an agent: city search Enter (1), `?season=` date (4), tour status line (5), place name outline (10), panel grey (11), reduced motion incl. lightning (12), long place names (13), canvas label (14), sliders, tabs and Keys button (15), tab hover, 60 fps while the day runs fast (commit 3134511).
 3. [x] Docs fixes by an agent, checked: plan reshape (22), README for a hiring reader (23), README errors (24), Node version (16), license decision (27), devlog and quotes (29).
-4. [ ] Layout and code shape (17-21) with `/tidy-github cellverse` part C: one commit per item.
+4. [x] Layout and code shape (17-21) with `/tidy-github cellverse` part C: one commit per item.
    1. [x] Dead code and exact copies: `isCapital`, the `withSeededRandom` wrappers, one `makeGrassTuftModel` and `makeLeafyTreeModel`, exports no other file uses.
    2. [x] One ground drawer: `drawMeadowGround` in `grass.js`.
    3. [x] One shore line: `SHORE_Y` in `canvas.js`.
@@ -21,7 +21,7 @@ Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item
    5. [x] `core/storage.js`: saved JSON and flags.
    6. [x] `core/place-cache.js`: one answer cache for climate and OSM water.
    7. [x] `src/place/`: climate, land, OSM water, geocoding.
-   8. [x] `place/place.js`: the place state out of `sun.js` and `city-search.js`.
+   8. [x] `place/place.js`: the place state out of `sun.js`. The place half of `city-search.js` stays: `showHome` mixes the place state and UI steps, so a split needs a logic change.
    9. [x] `world/scenes.js`: the scene list out of `season.js`.
    10. [x] One `getPlaceSunTimes` in `sun.js`, the season tests in `season.test.js`. The season dates stay in `sun.js`: in `season.js` they made a load loop (fixed in item 11).
    11. [x] Water in `drawing/water.js`, `landscape.js` to `mountains.js`.
@@ -33,5 +33,5 @@ Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item
    17. [x] Split `camera.js`: `world/world-view.js`.
    18. [x] Join trees: `world/join-trees.js`.
    19. [x] Split the panel: `ui/panel/`.
-   20. [ ] Split `edit.js`: `ui/edit/`.
+   20. [x] Split `edit.js`: `ui/edit/`.
 5. [ ] Close: `/simplify`, all checks, a fresh `/code-review`, the report.
