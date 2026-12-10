@@ -12,10 +12,6 @@ Next step: **the dark foreground frame** (Alp's pick, 2026-12-07, under "A look 
 
 Last work on the code: 2026-12-10 (devlog entry 44).
 
-**Open questions from the afk run of 2026-12-10:**
-- [x] Very small phone (320 x 568, or 568 x 320): checked 2026-12-10 with the World tab open, the weather line is no longer covered (the panel starts 3 px under it), and nothing needs to scroll. No change needed.
-- [x] The Ås fix shows no lake or river until OpenStreetMap answers (a lake town shows fields on its first visit). Alp, 2026-12-10: keep it.
-
 **Open from 2026-12-09, in this order** (Alp asked for each; the details come from 2 review agents):
 - [x] **Old UI parts in the panel style** (Alp: "i want the old ui elements to get updated too now we have a nice panel"). Done 2026-12-09 (afk): one `.pixel-box` class in `styles.css` on the rotate hint, the city search, the edit bar and the panel. Its buttons, text box and list share the panel rules.
 - [x] **Make the page look good on a phone** (Alp, 2026-12-09: "looks kinda bad on phone too, we should fix that too"). Upright, the panel covers the clock digits and the weather line, and the header takes 4 lines. First step: start with the panel hidden on small screens (`matchMedia("(max-width: 40rem), (max-height: 30rem)")` in `startPanel`), so only "Panel" shows. Then make the open panel fit a phone: the header on one or two lines, the tabs not on the clock. Check upright and sideways at 390 x 844 and 440 x 956 (the DevTools device toolbar).
@@ -422,6 +418,7 @@ One web app works on all screens, so the shared base comes first.
 
 ## Decisions
 
+- 2026-12-10: a searched place shows no lake or river until OpenStreetMap answers, so Ås does not show a lake first. A lake town shows fields on its first visit until the answer comes. Alp: keep it.
 - 2x detail, not 3x: at 3x the leaf dabs get too small and the trees look smooth, not painted. To try again, change `PIXELS_PER_STEP` and make the leaf dabs bigger.
 - If pixel art stops working for the look, the fallback is a painted style at screen size (no pixels).
 - The stack is plain HTML, CSS and JavaScript with a canvas (2026-11-18). When the files got long, the fix was to split them by topic, not a new stack. 2026-11-24: Vite (MIT): a dev server (`npm run dev`) and `import`/`export` between the files, in place of 40 script tags in a fixed order. No React: it does not help with drawing on a canvas. The cost: the page no longer opens as a file. A `.vscode` task can start the dev server.
