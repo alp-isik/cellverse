@@ -3,7 +3,7 @@
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
 // The panel under the clock clicks through them (see ui/demo.js).
 
-import { getCurrentHour, getPageTime } from "../core/time.js";
+import { getCurrentHour, getPageTime, getWorldSeconds } from "../core/time.js";
 import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
 import {
   askForRealLocation,
@@ -59,7 +59,7 @@ let layerRound = 0;
 let lastLayerTime = -Infinity;
 
 // The hour, the sun times, the moon phase, the season, the sky colors and where the sun or moon is,
-// for the page time now. time is the animation clock, for the clouds that pass in front of the light.
+// for the page time now. time is the world clock, for the clouds that pass in front of the light.
 function getSkyState(now, time) {
   const hour = getCurrentHour(now);
   const sunTimes = getSunTimes(getSunDate(now), place.latitude, place.longitude);
@@ -108,9 +108,10 @@ function drawSkyLayer(sky, time) {
 }
 
 // Moves the camera to where it is now, and puts the layers on the screen (see camera.js). Last, it
-// shows the finished scene in the picked display mode (see look.js).
-function putWorldOnScreen(now, time, sky) {
-  const cameraPosition = updateCamera(getSeason(now), time);
+// shows the finished scene in the picked display mode (see look.js). time is the world clock, for all
+// that moves in the world. The camera is the viewer, so it moves on the real seconds (realTime).
+function putWorldOnScreen(now, time, realTime, sky) {
+  const cameraPosition = updateCamera(getSeason(now), realTime);
   drawWorld(cameraPosition, {
     skyColors: sky.skyColors,
     time: time,
@@ -145,12 +146,13 @@ function showLandOfPlace() {
 export function drawFrame() {
   showLandOfPlace();
   const now = getPageTime();
-  const time = performance.now() / 1000;
+  const time = getWorldSeconds();
+  const realTime = performance.now() / 1000;
   const sky = getSkyState(now, time);
   layerRound++;
-  lastLayerTime = time;
+  lastLayerTime = realTime;
   drawOnLayer(skyLayer, () => drawSkyLayer(sky, time));
-  putWorldOnScreen(now, time, sky);
+  putWorldOnScreen(now, time, realTime, sky);
 }
 
 // Runs once for every frame of the screen, about 60 times per second. The scene moves only
@@ -162,7 +164,7 @@ function onScreenFrame() {
   // Ask for the next frame first. If this drawing stops on an error, the next frame still comes,
   // so the scene does not freeze while the clock goes on.
   requestAnimationFrame(onScreenFrame);
-  const time = performance.now() / 1000;
+  const realTime = performance.now() / 1000;
   let framesPerSecond = FRAMES_PER_SECOND;
   if (isCameraMoving()) {
     framesPerSecond = MOVING_FRAMES_PER_SECOND;
@@ -172,7 +174,7 @@ function onScreenFrame() {
   }
   // 0.9 leaves room for screen frames that come a little early, so a 60 Hz screen does not skip
   // every other drawing.
-  if (time - lastLayerTime >= 0.9 / framesPerSecond) {
+  if (realTime - lastLayerTime >= 0.9 / framesPerSecond) {
     const drawingStart = performance.now();
     drawFrame();
     // Each new drawing counts for a tenth of the average, so one slow drawing does not change much.
@@ -180,7 +182,8 @@ function onScreenFrame() {
     setFrameMs(averageDrawingMs);
   } else if (isCameraMoving()) {
     const now = getPageTime();
-    putWorldOnScreen(now, time, getSkyState(now, time));
+    const time = getWorldSeconds();
+    putWorldOnScreen(now, time, realTime, getSkyState(now, time));
   }
 }
 

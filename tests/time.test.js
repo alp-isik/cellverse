@@ -1,5 +1,6 @@
 // The shown time zone of a searched city: its offset from UTC, also in summer time, and the hours the
 // clock shows there. The tests give the same answer on any computer, whatever its own time zone.
+// Also the world clock, which follows the day speed of the panel.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -7,6 +8,9 @@ import {
   getDateAtHour,
   getShownUtcOffsetMinutes,
   getTestHour,
+  getWorldSeconds,
+  resetPageTime,
+  setPageSpeed,
   setShownTimeZone,
   toShownTime,
 } from "../src/core/time.js";
@@ -100,5 +104,51 @@ describe("getTestHour", () => {
       setTestValue("hour", testText);
       expect(getTestHour()).toBe(null);
     }
+  });
+});
+
+describe("the world clock", () => {
+  let realMs = 1000;
+
+  function waitRealSeconds(seconds) {
+    realMs += seconds * 1000;
+  }
+
+  function getWorldSecondsDuring(realSeconds) {
+    const start = getWorldSeconds();
+    waitRealSeconds(realSeconds);
+    return getWorldSeconds() - start;
+  }
+
+  afterEach(() => {
+    resetPageTime();
+    vi.restoreAllMocks();
+  });
+
+  it("runs at the speed the panel buttons give, up to 16 times", () => {
+    vi.spyOn(performance, "now").mockImplementation(() => realMs);
+    resetPageTime();
+    expect(getWorldSecondsDuring(2)).toBeCloseTo(2);
+    setPageSpeed(60);
+    expect(getWorldSecondsDuring(2)).toBeCloseTo(8);
+    setPageSpeed(600);
+    expect(getWorldSecondsDuring(2)).toBeCloseTo(16);
+    setPageSpeed(3600);
+    expect(getWorldSecondsDuring(2)).toBeCloseTo(32);
+  });
+
+  it("stands still while the day is paused", () => {
+    vi.spyOn(performance, "now").mockImplementation(() => realMs);
+    setPageSpeed(0);
+    expect(getWorldSecondsDuring(5)).toBe(0);
+  });
+
+  it("does not jump when the speed changes", () => {
+    vi.spyOn(performance, "now").mockImplementation(() => realMs);
+    setPageSpeed(60);
+    waitRealSeconds(3);
+    const before = getWorldSeconds();
+    setPageSpeed(3600);
+    expect(getWorldSeconds()).toBeCloseTo(before);
   });
 });
