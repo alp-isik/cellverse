@@ -21,6 +21,19 @@ export function drawGrassBlades(blades, bladeColors) {
   });
 }
 
+// The grass blades and the flowers of a meadow or a lawn. Each flower is a colored dot on a green
+// stem. A join gives its own points.
+export function drawMeadowDetails(colors, blades, flowerPoints) {
+  drawGrassBlades(blades, colors.grassTuft);
+
+  flowerPoints.forEach((flower, i) => {
+    ctx.fillStyle = colors.grass;
+    ctx.fillRect(flower.x, flower.y + 1, 1, 1);
+    ctx.fillStyle = colors.flowers[i % colors.flowers.length];
+    ctx.fillRect(flower.x, flower.y, 1, 1);
+  });
+}
+
 // A tuft of grass: a flat dark patch on the ground, with thin blades that lean left or right.
 // grassColors are 3 shades, dark first.
 export function drawGrassTuft(centerX, groundY, width, grassColors) {

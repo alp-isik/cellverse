@@ -9,7 +9,6 @@ import {
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
-  ctx,
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
@@ -24,7 +23,7 @@ import {
 } from "../drawing/mountains.js";
 import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
 import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
-import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
+import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
@@ -127,7 +126,7 @@ export function drawBayBase(colors, time, fromX, toX, getGroundTopY) {
   // The grass and the flowers go on into the join, and fade out with this side of it.
   const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
   const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
-  drawLawnDetails(colors, stripBlades, stripFlowers);
+  drawMeadowDetails(colors, stripBlades, stripFlowers);
   drawWalkPath(colors, false, fromX, toX);
 }
 
@@ -140,19 +139,6 @@ export function drawBayFarLand(colors, fromX, toX, getHeightShare) {
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
-// The grass blades and the flowers of the lawn. A join gives its own points (see drawBayBase).
-function drawLawnDetails(colors, blades = grassBlades, flowerPoints = flowers) {
-  drawGrassBlades(blades, colors.grassTuft);
-
-  // Each flower is a colored dot on a green stem.
-  flowerPoints.forEach((flower, i) => {
-    ctx.fillStyle = colors.grass;
-    ctx.fillRect(flower.x, flower.y + 1, 1, 1);
-    ctx.fillStyle = colors.flowers[i % colors.flowers.length];
-    ctx.fillRect(flower.x, flower.y, 1, 1);
-  });
-}
-
 // Everything in the bay that does not move.
 function drawBayLand(colors) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors);
@@ -162,7 +148,7 @@ function drawBayLand(colors) {
   drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
   drawMeadowGround(colors, 0, WIDTH, getLawnTopY);
-  drawLawnDetails(colors);
+  drawMeadowDetails(colors, grassBlades, flowers);
   drawWalkPath(colors, false);
 }
 
