@@ -138,21 +138,30 @@ body {
     white-space: nowrap;
 }
 
+/* The clock holds the weather line under it. */
+#clock {
+    position: relative;
+}
+
 /* The weather under the clock: the icon, then the text. The icon is as tall as a capital letter, and
-   its top lines up with the top of the letters, so it stands on the line of the text. */
+   its top lines up with the top of the letters, so it stands on the line of the text. The line hangs
+   under the clock and takes no room in the page, so the clock stays in place when the weather comes
+   or changes. */
 #weather-widget {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
     display: flex;
     align-items: flex-start;
     gap: calc(3 * var(--fine-pixel));
     margin-top: calc(4 * var(--fine-pixel));
-    /* As tall as the tallest weather text (a "g" or "y" and its shadow), so the clock stays in place
-       when the text changes. */
-    min-height: calc(10 * var(--fine-pixel));
 }
 
-/* Until the weather is known, the line keeps its room, so the clock does not jump up when it comes. */
+/* hidden must win over display: flex above. */
 #weather-widget[hidden] {
-    visibility: hidden;
+    display: none;
 }
 
 /* The city search right under the place name, in the same dark box as the demo panel. It floats over

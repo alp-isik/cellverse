@@ -104,6 +104,14 @@ describe("findCities", () => {
     expect(await findCities("ås", 1)).toEqual([as]);
   });
 
+  it("finds the typed name also when its mark is typed as a letter of its own, like on a Mac", async () => {
+    const as = { name: "Ås", country_code: "NO", population: 7961, latitude: 59.66, longitude: 10.79 };
+    const asInCzechia = { name: "Aš", country_code: "CZ", population: 12683, latitude: 50.22, longitude: 12.19 };
+    vi.stubGlobal("fetch", fetchAnswering({ results: [asInCzechia, as] }));
+    // "A", then the ring above as its own mark, then "s".
+    expect(await findCities("Ås", 2)).toEqual([as, asInCzechia]);
+  });
+
   it("leaves out a match with no place on the Earth or a country code that is not text", async () => {
     const oslo = { name: "Oslo", country_code: "NO", latitude: 59.91, longitude: 10.75 };
     const broken = [

@@ -45,13 +45,18 @@ const MAX_RAIN_RINGS = 30;
 const RAIN_RING_SECONDS = 0.8;
 const RAIN_RING_COLOR = "#d8e6f2";
 
+// How many of maxCount rings show in the rain now: all of them in a storm, none when it is dry.
+// The rings on the lakes and on the puddles (see walk-path.js) both use it.
+export function getRainRingCount(maxCount) {
+  return Math.round(maxCount * getWeatherLook().rain);
+}
+
 export function drawRainRings(topY, bottomY, time, sky) {
-  const amount = getWeatherLook().rain;
-  if (amount === 0) {
+  const ringCount = getRainRingCount(MAX_RAIN_RINGS);
+  if (ringCount === 0) {
     return;
   }
   ctx.fillStyle = mixColors(RAIN_RING_COLOR, sky.colors.tint, sky.colors.tintAmount * 0.5);
-  const ringCount = Math.round(MAX_RAIN_RINGS * amount);
   for (let i = 0; i < ringCount; i++) {
     // Each ring starts at its own moment, and lands at a new place each time.
     const ringTime = time + i * 0.37;

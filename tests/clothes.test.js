@@ -4,12 +4,15 @@ import { afterEach, describe, expect, it } from "vitest";
 import { getClothesKind, getOutfit } from "../src/background/life/clothes.js";
 import { weather } from "../src/background/weather/weather.js";
 
-// The first person (a man with trunks for the beach) and the last (an older woman with a skirt).
+// The first person (a man with trunks for the beach), the second (a woman with a swimsuit and a sun
+// hat) and the last (an older woman with a skirt).
 const MAN = { trousers: "#3a3a42", skirt: null };
+const WOMAN = { trousers: "#2a2a30", skirt: null };
 const OLDER_WOMAN = { trousers: "#3a3036", skirt: "#4a4a5e" };
 
 afterEach(() => {
   weather.kind = "clear";
+  weather.temperature = null;
 });
 
 describe("getClothesKind", () => {
@@ -29,6 +32,17 @@ describe("getClothesKind", () => {
     weather.kind = "snow";
     expect(getClothesKind("spring", "spring")).toBe("winter");
   });
+
+  it("gives summer clothes on the beach at night", () => {
+    expect(getClothesKind("summer", "summer", true)).toBe("summer");
+  });
+
+  it("gives swimwear on the beach only when it is 20 degrees or warmer", () => {
+    weather.temperature = 15;
+    expect(getClothesKind("summer", "summer", false)).toBe("summer");
+    weather.temperature = 25;
+    expect(getClothesKind("summer", "summer", false)).toBe("beach");
+  });
 });
 
 describe("getOutfit", () => {
@@ -45,6 +59,11 @@ describe("getOutfit", () => {
     expect(shape.isBarefoot).toBe(false);
     expect(shape.hat).toBe("sun");
     expect(colors.skirt).toBe(colors.top);
+  });
+
+  it("gives a sun hat by day, but not at night", () => {
+    expect(getOutfit(1, WOMAN, "summer", false).shape.hat).toBe("sun");
+    expect(getOutfit(1, WOMAN, "summer", true).shape.hat).toBe(null);
   });
 
   it("gives a coat that reaches below the hips, a knit hat, a scarf and mittens in winter", () => {

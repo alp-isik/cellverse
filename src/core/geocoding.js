@@ -17,11 +17,11 @@ const SEARCH_COUNT = 10;
 // first, and then the rest in the API's order. "Ås" gives Ås in Norway before the bigger Aš in Czechia.
 export async function findCities(name, count, countryCode = "") {
   const cities = await askForCities(name, SEARCH_COUNT, countryCode);
-  const typedName = name.trim().toLowerCase();
+  const typedName = toSameLettersName(name);
   const typedPlainName = toSearchName(name);
-  const sameLetters = cities.filter((city) => city.name.toLowerCase() === typedName);
+  const sameLetters = cities.filter((city) => toSameLettersName(city.name) === typedName);
   const samePlainLetters = cities.filter(
-    (city) => city.name.toLowerCase() !== typedName && toSearchName(city.name) === typedPlainName,
+    (city) => toSameLettersName(city.name) !== typedName && toSearchName(city.name) === typedPlainName,
   );
   const otherNames = cities.filter((city) => toSearchName(city.name) !== typedPlainName);
   return [...sortBiggestFirst(sameLetters), ...sortBiggestFirst(samePlainLetters), ...otherNames].slice(0, count);
@@ -30,6 +30,12 @@ export async function findCities(name, count, countryCode = "") {
 // Sorts a list in place, and returns it.
 function sortBiggestFirst(cities) {
   return cities.sort((first, second) => (second.population ?? 0) - (first.population ?? 0));
+}
+
+// A name to compare with another in the same letters, in small letters. normalize("NFC") joins a
+// letter and its mark into one, so "Ås" typed as "A" and a ring (like on a Mac) matches "Ås".
+function toSameLettersName(name) {
+  return name.trim().normalize("NFC").toLowerCase();
 }
 
 // A name to compare with another: plain small letters, so "Gøreme", "Göreme" and "goreme" are the same.

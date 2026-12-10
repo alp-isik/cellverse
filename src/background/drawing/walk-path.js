@@ -6,6 +6,7 @@
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
 import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
+import { getRainRingCount } from "../weather/rain.js";
 
 export const WALK_PATH_TOP_Y = 175;
 const WALK_PATH_BOTTOM_Y = 179.5;
@@ -104,17 +105,21 @@ export function drawPuddles(colors) {
   }
 }
 
-// Rain rings on the puddles: in each puddle, now and then, a light ring that grows from a dot to a
-// short line and fades. They move, so they are drawn in every frame. sky tints them like the rings
-// on the lakes (see drawRainRings in weather/rain.js).
+// Rain rings on the puddles: in a puddle, now and then, a light ring that grows from a dot to a
+// short line and fades. They move, so they are drawn in every frame. The rain sets how many puddles
+// have rings, like the rings on the lakes (see getRainRingCount in weather/rain.js). colors are
+// tinted already, so the rings get the night tint only once.
 const PUDDLE_RING_SECONDS = 0.9;
+// The puddles that get a ring first, so light rain spreads its rings along the whole path.
+const PUDDLE_RING_ORDER = [3, 0, 5, 1, 6, 2, 4];
 
-export function drawPuddleRings(colors, time, sky) {
+export function drawPuddleRings(colors, time) {
   if (colors.puddle === undefined) {
     return;
   }
-  ctx.fillStyle = mixColors(colors.puddleShine, sky.colors.tint, sky.colors.tintAmount * 0.5);
-  for (let i = 0; i < PUDDLE_COUNT; i++) {
+  ctx.fillStyle = colors.puddleShine;
+  const ringCount = getRainRingCount(PUDDLE_COUNT);
+  for (const i of PUDDLE_RING_ORDER.slice(0, ringCount)) {
     const puddle = getPuddle(i);
     // Each puddle has its own moment, and the ring lands at a new place each time.
     const ringTime = time + i * 0.41;
