@@ -28,7 +28,8 @@ import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestMode
 import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
-import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies, drawJumpingFish } from "../life/animals.js";
+import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
+import { drawJumpingFish } from "../life/water-animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench, isBehindBench } from "../drawing/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
 import { ROAD_COLORS } from "../drawing/far-fields.js";
@@ -155,7 +156,7 @@ export const SUMMER_LAKE_MODELS = [
 
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 401);
 const flowers = makeRandomPoints(80, SHORE_Y + 6, HEIGHT - 1, 402);
-// Butterflies of a summer meadow (see animals.js). They land only on flowers the bench does not hide.
+// Butterflies of a summer meadow (see insects.js). They land only on flowers the bench does not hide.
 const LAKE_BUTTERFLIES = ["commonBlue", "smallTortoiseshell", "smallWhite"];
 const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
 const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 403);

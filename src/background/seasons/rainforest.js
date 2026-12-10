@@ -19,7 +19,7 @@ import { drawGrassBlades, drawMeadowGround } from "../drawing/grass.js";
 import { metersToSteps } from "../drawing/sizes.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
-import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/animals.js";
+import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
 import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
@@ -73,7 +73,7 @@ export const RAINFOREST_COLORS = {
   heliconiaTip: "#f2c23a",
 };
 
-// Tropical butterflies (see animals.js).
+// Tropical butterflies (see insects.js).
 const RAINFOREST_BUTTERFLIES = ["morpho", "sulphur", "julia"];
 
 // The banana plants: where the stem stands, its height in meters, and its leaves. Each leaf leaves the

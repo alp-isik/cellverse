@@ -55,7 +55,7 @@ function isTooCoolToSwim() {
 
 // The kind of clothes in a scene, from its season and the weather: "winter" also in snow, "mildWinter"
 // in the mild winter park, "rain" in the rain, "beach" on the summer beach on a warm day, and else the
-// season. isDark is true at night (see isNight in animals.js): then nobody wears swimwear.
+// season. isDark is true at night (see isNight in sky-colors.js): then nobody wears swimwear.
 export function getClothesKind(season, sceneName, isDark) {
   const weatherLook = getWeatherLook();
   if (weatherLook.snow > 0) {

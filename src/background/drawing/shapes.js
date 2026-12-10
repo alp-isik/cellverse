@@ -106,3 +106,8 @@ export function drawLine(fromX, fromY, toX, toY, thickness) {
     ctx.fillRect(toFinePixel(x), toFinePixel(y), thickness, thickness);
   }
 }
+
+// The picture turned left to right, for an animal that walks or swims the other way.
+export function mirrorPicture(rows) {
+  return rows.map((row) => row.split("").reverse().join(""));
+}

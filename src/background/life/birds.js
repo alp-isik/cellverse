@@ -1,10 +1,13 @@
 // The birds that fly across the sky: one bird, a small group or a flock, black birds, gulls or geese.
+// And the gulls that glide over the summer sea on dry days.
 
-import { WIDTH } from "../drawing/canvas.js";
+import { FINE_PIXEL, WIDTH, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { getWeatherLook } from "../weather/weather.js";
+import { isTooStormyToBeOut } from "../weather/wind.js";
+import { isNight } from "../sky/sky-colors.js";
 
 // The bird has two pictures. Switching between them makes the wings flap.
 // k is a wing tip, w a wing, b the body and "." is empty. One letter is one grid step.
@@ -99,4 +102,56 @@ export function drawBirds(skyColors, time, season) {
       drawColorPicture(BIRD_WINGS_DOWN, palette, x, y, 1);
     }
   }
+}
+
+// True on a dry day with no storm, when the butterflies and the gulls fly.
+export function isFlyingWeather(sky) {
+  const look = getWeatherLook();
+  if (isNight(sky) || look.rain > 0 || look.snow > 0 || isTooStormyToBeOut()) {
+    return false;
+  }
+  return true;
+}
+
+// Gulls over the summer sea: white with dark wing tips. They glide in wide, slow circles low over the
+// water, under the clock, and flap now and then. One character per fine pixel: w is white and k a dark wing tip.
+const GULL_COLORS = { white: "#f4f4f0", tip: "#3a3a40" };
+
+// prettier-ignore
+const GULL_GLIDING = [
+  "kww.wwk",
+  "...w...",
+];
+
+// prettier-ignore
+const GULL_FLAPPING = [
+  "k.....k",
+  ".ww.ww.",
+  "...w...",
+];
+
+const GULLS = [
+  { middleX: 110, middleY: 90, width: 40, height: 3, speed: 0.12, start: 0 },
+  { middleX: 150, middleY: 93, width: 30, height: 2, speed: 0.15, start: 2.5 },
+  { middleX: 230, middleY: 87, width: 50, height: 3, speed: 0.1, start: 5 },
+];
+
+export function drawGulls(time, sky) {
+  if (!isFlyingWeather(sky)) {
+    return;
+  }
+  const colors = tintColors(GULL_COLORS, sky.colors.tint, sky.colors.tintAmount);
+  const palette = { w: colors.white, k: colors.tip };
+  GULLS.forEach((gull, i) => {
+    const angle = time * gull.speed + gull.start;
+    const x = toFinePixel(gull.middleX + Math.cos(angle) * gull.width);
+    const y = toFinePixel(gull.middleY + Math.sin(angle) * gull.height);
+    // Each gull flaps for a short while every few seconds.
+    const isFlapping = (time + i * 1.7) % 5 < 1 && Math.floor(time * 6) % 2 === 0;
+    let rows = GULL_GLIDING;
+    if (isFlapping) {
+      rows = GULL_FLAPPING;
+    }
+    drawColorPicture(rows, palette, x, y, FINE_PIXEL);
+  });
 }

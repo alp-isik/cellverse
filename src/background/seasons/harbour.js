@@ -19,7 +19,7 @@ import { drawCircle } from "../drawing/shapes.js";
 import { metersToSteps } from "../drawing/sizes.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
-import { drawGulls } from "../life/animals.js";
+import { drawGulls } from "../life/birds.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
