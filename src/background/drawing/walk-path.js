@@ -47,11 +47,13 @@ export function drawWalkPath(colors, hasPlanks, fromX = 0, toX = WIDTH) {
 
 // Puddles on a dirt path in the rain: flat pools of water at fixed places, away from the edges of
 // the season. Only a season with puddle colors has them (spring and autumn, and the wet paths of some
-// other scenes). Each one has a ragged edge, a dark rim of wet mud, a streak of the grey sky and the
-// dark shape of a tree in the water. drawPuddleRings adds the rain rings.
+// other scenes). Seen from the hill, a puddle is wide and flat, and its water mirrors the sky: it is
+// light (puddleShine), with a dark band (puddle) along its far edge, where the far side of the path
+// and the grass show in it. Its outline is uneven, some puddles have a second, smaller pool at one
+// end, and wet mud and small drops of water lie around it. drawPuddleRings adds the rain rings.
 const PUDDLE_COUNT = 7;
-// How much darker the wet mud around a puddle, and the tree in the water, are.
-const WET_RIM_DARKNESS = 0.15;
+// How much darker the wet mud next to a puddle, and the tree in its far band, are.
+const WET_MUD_DARKNESS = 0.12;
 const TREE_IN_WATER_DARKNESS = 0.25;
 
 // The place and size of puddle i, in grid steps: x is its left end, y its middle row.
@@ -59,22 +61,37 @@ function getPuddle(i) {
   return {
     x: toFinePixel(24 + i * 42 + pseudoRandom(i, 83) * 20),
     y: toFinePixel(176.5 + pseudoRandom(i, 84) * 1.5),
-    width: toFinePixel(3 + pseudoRandom(i, 85) * 3),
+    width: toFinePixel(5 + pseudoRandom(i, 85) * 5),
   };
 }
 
-// The 3 rows of puddle i, top to bottom: { y, fromX, toX }. The middle row is the widest. The rows
-// above and below are 1 or 2 fine pixels shorter at each end, so the edge is ragged.
-function getPuddleRows(puddle, i) {
+// The rows of one pool, top to bottom: { y, fromX, toX, isFar }. The middle row is the widest. Each end of
+// the far and near rows is 1 to 3 fine pixels shorter, picked apart, so no pool is the same on both
+// sides. seed keeps the pools apart.
+function getPoolRows(x, middleY, width, seed) {
   const rows = [];
   for (let row = -1; row <= 1; row++) {
-    let fromX = puddle.x;
-    let toX = puddle.x + puddle.width;
+    let fromX = x;
+    let toX = x + width;
     if (row !== 0) {
-      fromX += FINE_PIXEL * (1 + Math.floor(pseudoRandom(i * 3 + row, 86) * 2));
-      toX -= FINE_PIXEL * (1 + Math.floor(pseudoRandom(i * 3 + row, 87) * 2));
+      fromX += FINE_PIXEL * (1 + Math.floor(pseudoRandom(seed * 3 + row, 86) * 3));
+      toX -= FINE_PIXEL * (1 + Math.floor(pseudoRandom(seed * 3 + row, 87) * 3));
     }
-    rows.push({ y: puddle.y + row * FINE_PIXEL, fromX, toX });
+    if (toX > fromX) {
+      rows.push({ y: middleY + row * FINE_PIXEL, fromX, toX, isFar: row === -1 });
+    }
+  }
+  return rows;
+}
+
+// All rows of puddle i: the main pool, and on about half of them a smaller pool that runs on from
+// its right end, a fine pixel higher or lower.
+function getPuddleRows(puddle, i) {
+  const rows = getPoolRows(puddle.x, puddle.y, puddle.width, i);
+  if (pseudoRandom(i, 90) < 0.5) {
+    const width = toFinePixel(2 + pseudoRandom(i, 91) * 2);
+    const shiftY = pseudoRandom(i, 92) < 0.5 ? -FINE_PIXEL : FINE_PIXEL;
+    rows.push(...getPoolRows(puddle.x + puddle.width - FINE_PIXEL, puddle.y + shiftY, width, i + 50));
   }
   return rows;
 }
@@ -83,30 +100,42 @@ export function drawPuddles(colors) {
   if (colors.puddle === undefined) {
     return;
   }
-  const rimColor = mixColors(colors.walkPath, "#000000", WET_RIM_DARKNESS);
+  const mudColor = mixColors(colors.walkPath, "#000000", WET_MUD_DARKNESS);
   const treeColor = mixColors(colors.puddle, "#000000", TREE_IN_WATER_DARKNESS);
   for (let i = 0; i < PUDDLE_COUNT; i++) {
     const puddle = getPuddle(i);
     const rows = getPuddleRows(puddle, i);
-    // The wet rim: one fine pixel of dark mud around the water.
-    ctx.fillStyle = rimColor;
-    rows.forEach((row) => ctx.fillRect(row.fromX - FINE_PIXEL, row.y, row.toX - row.fromX + 2 * FINE_PIXEL, FINE_PIXEL));
-    ctx.fillRect(rows[0].fromX, rows[0].y - FINE_PIXEL, rows[0].toX - rows[0].fromX, FINE_PIXEL);
-    ctx.fillRect(rows[2].fromX, rows[2].y + FINE_PIXEL, rows[2].toX - rows[2].fromX, FINE_PIXEL);
-    // The water.
-    ctx.fillStyle = colors.puddle;
-    rows.forEach((row) => ctx.fillRect(row.fromX, row.y, row.toX - row.fromX, FINE_PIXEL));
-    // The grey sky in the far half of the water, and the dark shape of a tree in it.
-    ctx.fillStyle = colors.puddleShine;
-    ctx.fillRect(puddle.x + toFinePixel(puddle.width * 0.3), puddle.y, toFinePixel(puddle.width * 0.3), FINE_PIXEL);
-    const treeX = rows[0].fromX + toFinePixel(pseudoRandom(i, 88) * (rows[0].toX - rows[0].fromX - FINE_PIXEL));
+    // Wet mud: a fine pixel past the ends of each row, and under some of the near row.
+    ctx.fillStyle = mudColor;
+    rows.forEach((row) => {
+      ctx.fillRect(row.fromX - FINE_PIXEL, row.y, FINE_PIXEL, FINE_PIXEL);
+      ctx.fillRect(row.toX, row.y, FINE_PIXEL, FINE_PIXEL);
+    });
+    const nearRow = rows.reduce((near, row) => (row.y > near.y ? row : near));
+    ctx.fillRect(nearRow.fromX + FINE_PIXEL, nearRow.y + FINE_PIXEL, toFinePixel((nearRow.toX - nearRow.fromX) / 2), FINE_PIXEL);
+    // The water: the sky in it, and the dark band of the far side on its far row.
+    rows.forEach((row) => {
+      ctx.fillStyle = row.isFar ? colors.puddle : colors.puddleShine;
+      ctx.fillRect(row.fromX, row.y, row.toX - row.fromX, FINE_PIXEL);
+    });
+    // A tree on the far side of the path, as a darker spot in the band of the main pool.
+    const farRow = rows[0];
+    const treeX = farRow.fromX + toFinePixel(pseudoRandom(i, 88) * (farRow.toX - farRow.fromX - FINE_PIXEL));
     ctx.fillStyle = treeColor;
-    ctx.fillRect(treeX, rows[0].y, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillRect(treeX, farRow.y, FINE_PIXEL, FINE_PIXEL);
+    // Two small drops of water on the path, a few steps from the puddle.
+    ctx.fillStyle = colors.puddleShine;
+    for (let drop = 0; drop < 2; drop++) {
+      const side = drop === 0 ? -1 : 1;
+      const dropX = toFinePixel(puddle.x + puddle.width / 2 + side * (puddle.width / 2 + 2 + pseudoRandom(i * 2 + drop, 93) * 3));
+      const dropY = toFinePixel(puddle.y + (pseudoRandom(i * 2 + drop, 94) - 0.5) * 2);
+      ctx.fillRect(dropX, dropY, FINE_PIXEL * 2, FINE_PIXEL);
+    }
   }
 }
 
-// Rain rings on the puddles: in a puddle, now and then, a light ring that grows from a dot to a
-// short line and fades. They move, so they are drawn in every frame. The rain sets how many puddles
+// Rain rings on the puddles: in a puddle, now and then, a dark ring on the light water that grows
+// from a dot to a short line and fades. They move, so they are drawn in every frame. The rain sets how many puddles
 // have rings, like the rings on the lakes (see getRainRingCount in weather/rain.js). colors are
 // tinted already, so the rings get the night tint only once.
 const PUDDLE_RING_SECONDS = 0.9;
@@ -117,7 +146,7 @@ export function drawPuddleRings(colors, time) {
   if (colors.puddle === undefined) {
     return;
   }
-  ctx.fillStyle = colors.puddleShine;
+  ctx.fillStyle = colors.puddle;
   const ringCount = getRainRingCount(PUDDLE_COUNT);
   for (const i of PUDDLE_RING_ORDER.slice(0, ringCount)) {
     const puddle = getPuddle(i);

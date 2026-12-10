@@ -48,6 +48,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
 | 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts) |
 | 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
+| 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
 
 ## 1. First clock
 
@@ -750,6 +751,12 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: when an Overpass server fails, the page asks the mirror at once, and waits only when both failed. Before, a fast failure (0.2 s) still waited a full minute. 2 unit tests, both failed on the old code.
 - Fixed: for a searched city, the shown hour could be one off near the computer's own clock change (Sydney seen from Oslo on 29 March: 11:30 for 10:30). `toShownTime` now builds the date from the city's wall clock. A unit test checks it, and failed on the old code.
 - Changed: the puddles on the path have a ragged edge, a soft rim of wet mud, the sky and a tree in the water, and rain rings when it rains.
+
+## 45. Puddles that look like water
+
+
+
+![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
 
 ## Next
 
