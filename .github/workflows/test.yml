@@ -1,5 +1,5 @@
-# Runs the unit tests and the build on every push and pull request, so a broken change shows up on
-# GitHub at once. The screenshot tool needs Chrome and is not part of it.
+# Runs the format check, the unit tests and the build on every push and pull request, so a broken
+# change shows up on GitHub at once. The screenshot tool needs Chrome and is not part of it.
 name: Test
 
 on:
@@ -19,5 +19,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run format:check
       - run: npm test
       - run: npm run build
