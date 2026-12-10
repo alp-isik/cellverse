@@ -139,7 +139,7 @@ function getLayerIndex(model) {
 }
 
 function isOnPanel(element) {
-  if (element.closest("#demo-panel, #demo-show, #edit-bar") !== null) {
+  if (element.closest("#panel, #panel-show, #edit-bar") !== null) {
     return true;
   }
   return false;

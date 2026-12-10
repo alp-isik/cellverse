@@ -25,7 +25,7 @@ beforeEach(async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   page = await context.newPage();
   await page.goto(server.url + "?season=winter&hour=12");
-  await page.waitForSelector("#demo-panel:not([hidden])");
+  await page.waitForSelector("#panel:not([hidden])");
 });
 
 function getPickedMode() {
@@ -37,7 +37,7 @@ function getPickedCell() {
 }
 
 function getOpenTab() {
-  return page.getAttribute('#demo-panel [role="tab"][aria-selected="true"]', "id");
+  return page.getAttribute('#panel [role="tab"][aria-selected="true"]', "id");
 }
 
 // Opens the page in a new browser window with its own options, like a screen size or less motion.
@@ -116,7 +116,7 @@ function getContrastOverWhite({ color, backgrounds }) {
 
 describe("the Mode tab", () => {
   it("keeps the picked cell size when the mode changes", async () => {
-    await page.click("#tab-look");
+    await page.click("#tab-mode");
     await page.click('#look-modes button[data-value="classic"]');
     await page.click('#look-cells button[data-value="4"]');
     await page.click('#look-modes button[data-value="blocks"]');
@@ -127,7 +127,7 @@ describe("the Mode tab", () => {
   });
 
   it("keeps the look after a reload", async () => {
-    await page.click("#tab-look");
+    await page.click("#tab-mode");
     await page.click('#look-modes button[data-value="dots"]');
     await page.click('#look-cells button[data-value="6"]');
     await page.goto(server.url + "?season=winter&hour=12");
@@ -136,7 +136,7 @@ describe("the Mode tab", () => {
   });
 
   it("shows the grid of the cell size under the rows", async () => {
-    await page.click("#tab-look");
+    await page.click("#tab-mode");
     await page.click('#look-modes button[data-value="classic"]');
     await page.click('#look-cells button[data-value="4"]');
     // The scene is 640 x 360 canvas pixels, so cell 4 gives 160 x 90 cells.
@@ -147,7 +147,7 @@ describe("the Mode tab", () => {
 describe("the keys", () => {
   it("opens the World tab with W and the Mode tab with M", async () => {
     await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-look");
+    assert.equal(await getOpenTab(), "tab-mode");
     await page.keyboard.press("w");
     assert.equal(await getOpenTab(), "tab-world");
   });
@@ -168,12 +168,12 @@ describe("the keys", () => {
   });
 
   it("moves the hour with Right in the World tab, and leaves the cell size alone", async () => {
-    const statusBefore = await page.textContent("#demo-status");
+    const statusBefore = await page.textContent("#panel-status");
     assert.match(statusBefore, /12:\d\d/);
     await page.keyboard.press("ArrowRight");
     // The status line shows the new time at the next frame.
     await page.waitForFunction(
-      () => /13:\d\d/.test(document.getElementById("demo-status").textContent),
+      () => /13:\d\d/.test(document.getElementById("panel-status").textContent),
       null,
       {
         timeout: 3000,
@@ -185,10 +185,10 @@ describe("the keys", () => {
 
   it("opens the hidden panel with M", async () => {
     await page.keyboard.press("h");
-    assert.equal(await page.isHidden("#demo-panel"), true);
+    assert.equal(await page.isHidden("#panel"), true);
     await page.keyboard.press("m");
-    assert.equal(await page.isVisible("#demo-panel"), true);
-    assert.equal(await getOpenTab(), "tab-look");
+    assert.equal(await page.isVisible("#panel"), true);
+    assert.equal(await getOpenTab(), "tab-mode");
   });
 });
 
@@ -200,9 +200,9 @@ describe("on a phone", () => {
     it(`starts with only the Panel button, and the open panel leaves the clock free (${name})`, async () => {
       await page.setViewportSize(viewport);
       await page.reload();
-      await page.waitForSelector("#demo-show:not([hidden])");
-      assert.equal(await page.isHidden("#demo-panel"), true);
-      await page.click("#demo-show");
+      await page.waitForSelector("#panel-show:not([hidden])");
+      assert.equal(await page.isHidden("#panel"), true);
+      await page.click("#panel-show");
       // The weather line hangs under the clock and shows only when the weather has come in, so take
       // the lowest part that shows.
       const { clockBottom, panelTop } = await page.evaluate(() => ({
@@ -211,7 +211,7 @@ describe("on a phone", () => {
             (part) => part.getBoundingClientRect().bottom,
           ),
         ),
-        panelTop: document.getElementById("demo-panel").getBoundingClientRect().top,
+        panelTop: document.getElementById("panel").getBoundingClientRect().top,
       }));
       // The place name must take clicks: nothing, like the rotate hint, may lie on it.
       const isPlaceFree = await page.evaluate(() => {
@@ -231,11 +231,11 @@ describe("on a phone", () => {
     it(`keeps each row name on the left of its buttons (${name})`, async () => {
       await page.setViewportSize(viewport);
       await page.reload();
-      await page.click("#demo-show");
-      for (const tab of ["#tab-world", "#tab-look"]) {
+      await page.click("#panel-show");
+      for (const tab of ["#tab-world", "#tab-mode"]) {
         await page.click(tab);
         const misplaced = await page.evaluate(() =>
-          [...document.querySelectorAll(".panel-rows:not([hidden]) .demo-label")]
+          [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-label")]
             .filter((label) => {
               const name = label.getBoundingClientRect();
               const group = label.nextElementSibling.getBoundingClientRect();
@@ -298,7 +298,7 @@ describe("a season in the address", () => {
       });
     const { pageDay, sunDay } = await getDays();
     assert.equal(pageDay, sunDay);
-    assert.ok((await page.textContent("#demo-status")).includes(sunDay));
+    assert.ok((await page.textContent("#panel-status")).includes(sunDay));
     // South of the equator, summer is in another month: the date follows the new place.
     await importInPage("/src/place/place.js", "module.place.latitude = -33.87;");
     await page.waitForTimeout(500);
@@ -332,7 +332,7 @@ describe("the tour", () => {
     assert.notEqual(seasons.seasonInView, seasons.dateSeason, "the camera did not leave the season of the date");
     // The status line follows 5 times per second.
     await page.waitForTimeout(300);
-    assert.match(await page.textContent("#demo-status"), new RegExp(", " + seasons.seasonInView));
+    assert.match(await page.textContent("#panel-status"), new RegExp(", " + seasons.seasonInView));
   });
 });
 
@@ -340,7 +340,7 @@ describe("less motion (prefers-reduced-motion)", () => {
   // Rain, people and the clock still move: the scene is a living clock. Only the camera stands still.
   it("does not start a tour from the address, and the tour the visitor starts jumps from scene to scene", async () => {
     await openPage("?tour=slow&hour=12", { reducedMotion: "reduce" });
-    await page.waitForSelector("#demo-panel:not([hidden])");
+    await page.waitForSelector("#panel:not([hidden])");
     assert.equal(await page.getAttribute('[data-tour="paused"]', "aria-pressed"), "true");
     await page.click('[data-tour="slow"]');
     const positions = [];
@@ -416,41 +416,41 @@ describe("the scene", () => {
 
 describe("the panel for screen readers and the keyboard", () => {
   it("gives the hour slider its value as a time", async () => {
-    const valueText = await page.getAttribute("#demo-hour", "aria-valuetext");
+    const valueText = await page.getAttribute("#panel-hour", "aria-valuetext");
     assert.match(valueText ?? "", /^12:\d\d$/);
   });
 
   it("moves between the tabs with the arrow keys, and only the open tab is in the Tab order", async () => {
-    const statusBefore = await page.textContent("#demo-status");
+    const statusBefore = await page.textContent("#panel-status");
     assert.equal(await page.getAttribute("#tab-world", "tabindex"), "0");
-    assert.equal(await page.getAttribute("#tab-look", "tabindex"), "-1");
+    assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
     await page.focus("#tab-world");
     await page.keyboard.press("ArrowRight");
-    assert.equal(await getOpenTab(), "tab-look");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-look");
-    assert.equal(await page.getAttribute("#tab-look", "tabindex"), "0");
+    assert.equal(await getOpenTab(), "tab-mode");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-mode");
+    assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "0");
     await page.keyboard.press("Home");
     assert.equal(await getOpenTab(), "tab-world");
     await page.keyboard.press("End");
-    assert.equal(await getOpenTab(), "tab-look");
+    assert.equal(await getOpenTab(), "tab-mode");
     await page.keyboard.press("ArrowLeft");
     assert.equal(await getOpenTab(), "tab-world");
     // The arrow keys on a tab do not move the hour.
-    assert.equal((await page.textContent("#demo-status")).slice(0, 15), statusBefore.slice(0, 15));
+    assert.equal((await page.textContent("#panel-status")).slice(0, 15), statusBefore.slice(0, 15));
   });
 
   it("turns the single-key shortcuts off and on, and keeps the choice", async () => {
-    await page.click("#demo-keys");
-    assert.equal(await page.getAttribute("#demo-keys", "aria-pressed"), "false");
+    await page.click("#panel-keys");
+    assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "false");
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-world");
     await page.reload();
-    await page.waitForSelector("#demo-panel:not([hidden])");
+    await page.waitForSelector("#panel:not([hidden])");
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-world");
-    await page.click("#demo-keys");
+    await page.click("#panel-keys");
     await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-look");
+    assert.equal(await getOpenTab(), "tab-mode");
   });
 
   it("does not use a key typed in the city search as a shortcut", async () => {
@@ -463,8 +463,8 @@ describe("the panel for screen readers and the keyboard", () => {
     // Browser zoom gives a CSS pixel more screen pixels, and the page fewer CSS pixels.
     const getTextSize = async (zoom) => {
       await openPage("?season=winter&hour=12", { viewport: { width: 1920 / zoom, height: 1080 / zoom }, deviceScaleFactor: zoom });
-      await page.waitForSelector("#demo-panel:not([hidden])");
-      const cssSize = await page.$eval("#demo-status", (status) => parseFloat(getComputedStyle(status).fontSize));
+      await page.waitForSelector("#panel:not([hidden])");
+      const cssSize = await page.$eval("#panel-status", (status) => parseFloat(getComputedStyle(status).fontSize));
       return cssSize * zoom;
     };
     const normalSize = await getTextSize(1);
@@ -475,12 +475,12 @@ describe("the panel for screen readers and the keyboard", () => {
 
 describe("the panel colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
-    await page.click("#demo-info");
-    for (const tab of ["#tab-world", "#tab-look"]) {
+    await page.click("#panel-info");
+    for (const tab of ["#tab-world", "#tab-mode"]) {
       await page.click(tab);
       const texts = await getTextAndBackgrounds(
-        "#demo-panel .panel-tab, #demo-panel .key, #demo-panel .demo-hint, #demo-panel .demo-label, " +
-          "#demo-status, .demo-hour-marks span, .demo-credits li",
+        "#panel .panel-tab, #panel .key, #panel .panel-hint, #panel .panel-label, " +
+          "#panel-status, .panel-hour-marks span, .panel-credits li",
       );
       const weak = texts
         .map((text) => ({ text: text.text, contrast: getContrastOverWhite(text) }))
@@ -490,8 +490,8 @@ describe("the panel colors", () => {
   });
 
   it("keep a tab that is not open solid and readable under the mouse", async () => {
-    for (const selector of ["#tab-look", "#demo-show"]) {
-      if (selector === "#demo-show") {
+    for (const selector of ["#tab-mode", "#panel-show"]) {
+      if (selector === "#panel-show") {
         await page.keyboard.press("h");
       }
       await page.hover(selector);
@@ -522,7 +522,7 @@ describe("a bad saved value", () => {
         [key, value],
       );
       await page.reload();
-      await page.waitForSelector("#demo-panel:not([hidden])");
+      await page.waitForSelector("#panel:not([hidden])");
       // A few frames, so an error in the frame loop shows too.
       await page.evaluate(async () => {
         for (let frame = 0; frame < 5; frame += 1) {

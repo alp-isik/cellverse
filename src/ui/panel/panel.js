@@ -23,17 +23,17 @@ import {
   toggleTour,
 } from "./world-tab.js";
 
-const demoPanel = document.getElementById("demo-panel");
+const demoPanel = document.getElementById("panel");
 // The place name and the city search under it (see city-search.js).
 const placeArea = document.getElementById("place-area");
-const showButton = document.getElementById("demo-show");
-const hideButton = document.getElementById("demo-hide");
-const keysButton = document.getElementById("demo-keys");
-const editButton = document.getElementById("demo-edit");
-const infoButton = document.getElementById("demo-info");
-const credits = document.getElementById("demo-credits");
+const showButton = document.getElementById("panel-show");
+const hideButton = document.getElementById("panel-hide");
+const keysButton = document.getElementById("panel-keys");
+const editButton = document.getElementById("panel-edit");
+const infoButton = document.getElementById("panel-info");
+const credits = document.getElementById("panel-credits");
 // The 2 tabs of the panel and their rows, in the order they stand.
-const PANEL_TABS = ["world", "look"];
+const PANEL_TABS = ["world", "mode"];
 // The tab the arrow keys work in.
 let openTab = "world";
 
@@ -134,7 +134,7 @@ function handleKey(event) {
   } else if (event.key === "w" || event.key === "W") {
     openPanelTab("world");
   } else if (event.key === "m" || event.key === "M") {
-    openPanelTab("look");
+    openPanelTab("mode");
   }
 }
 
@@ -171,7 +171,7 @@ function openPanelTab(tabName) {
   }
 }
 
-// Shows the rows of one tab of the panel: "world" or "look" (the Mode tab). Only the open tab is in
+// Shows the rows of one tab of the panel: "world" or "mode". Only the open tab is in
 // the Tab order. The arrow keys go to the other tabs (see handleTabKey).
 function showPanelTab(tabName) {
   openTab = tabName;
@@ -222,7 +222,7 @@ function startPanel() {
   for (const name of PANEL_TABS) {
     document.getElementById("tab-" + name).addEventListener("click", () => showPanelTab(name));
   }
-  document.querySelector("#demo-panel [role=tablist]").addEventListener("keydown", handleTabKey);
+  document.querySelector("#panel [role=tablist]").addEventListener("keydown", handleTabKey);
   showPanelTab(openTab);
   setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
   keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));

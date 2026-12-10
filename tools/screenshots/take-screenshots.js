@@ -86,13 +86,13 @@ function getCases() {
   cases.push({ name: "climate-tropical-panel", values: { climate: "tropical", hour: 12, panel: "on", weather: "snow" } });
   // The panel with ?scene=bay: the camera rests on the bay, and the second dot under Summer is filled.
   cases.push({ name: "climate-tropical-panel-bay", values: { climate: "tropical", hour: 12, panel: "on", scene: "bay" } });
-  // The demo panel, also after key presses: a season, 1 hour on, pause, and the tour.
-  cases.push({ name: "demo-winter", values: { season: "winter", hour: 12, panel: "on" } });
-  cases.push({ name: "demo-keys-autumn", values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" } });
-  cases.push({ name: "demo-keys-pause-tour", values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" } });
-  cases.push({ name: "demo-hidden", values: { hour: 12, panel: "on", keys: "h" } });
+  // The panel, also after key presses: a season, 1 hour on, pause, and the tour.
+  cases.push({ name: "panel-winter", values: { season: "winter", hour: 12, panel: "on" } });
+  cases.push({ name: "panel-keys-autumn", values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" } });
+  cases.push({ name: "panel-keys-pause-tour", values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" } });
+  cases.push({ name: "panel-hidden", values: { hour: 12, panel: "on", keys: "h" } });
   // The i button opens who made the clock and the data sources.
-  cases.push({ name: "demo-credits", values: { hour: 12, panel: "on", click: "demo-info" } });
+  cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", click: "panel-info" } });
   // The display modes (see src/cells/ and ui/look.js): each mode at cell 4, Classic at cell 1 and 8,
   // Pixel at cell 4 (a coarse pixel mosaic), and the Mode tab of the panel.
   for (const mode of ["mosaic", "classic", "blocks", "dense", "dots", "braille"]) {
@@ -103,7 +103,7 @@ function getCases() {
   cases.push({ name: "display-classic-cell-8", values: { season: "winter", hour: 15, mode: "classic", cell: 8 } });
   cases.push({ name: "display-dense-tinted", values: { season: "autumn", hour: 12, mode: "dense", cell: 3, color: "tinted" } });
   cases.push({ name: "display-braille-green", values: { season: "summer", hour: 23, mode: "braille", cell: 2, color: "green" } });
-  cases.push({ name: "display-look-tab", values: { season: "winter", hour: 15, mode: "classic", cell: 4, panel: "on", click: "tab-look" } });
+  cases.push({ name: "display-mode-tab", values: { season: "winter", hour: 15, mode: "classic", cell: 4, panel: "on", click: "tab-mode" } });
   // The edit mode shows Pixel, so its boxes stay sharp.
   cases.push({ name: "display-edit-shows-pixel", values: { season: "autumn", hour: 12, mode: "classic", cell: 4, edit: "" } });
   // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,

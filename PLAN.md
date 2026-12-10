@@ -29,9 +29,9 @@ In this order. Each item with "plan first" needs a plan and Alp's yes before the
   - Already follow the clock: the people per hour, frost, fireflies, night lights (page time); lightning, shooting stars, boats, clouds, leaves (world clock).
 - [ ] **Cloud shadows:** a tree that stands inside a shadow is not shaded yet. (The shadows lie behind the trees since entry 51.) The same for the flat parts drawn after the ground (grass tufts, fallen leaves, beach towels, coconuts) and the people: a passing shadow should shade them too (code review of 2026-12-10).
 - [ ] **Houses that cut trees in the scenes** (Alp, 2026-12-10: "sometimes a house cuts the tree halfway", "literally a 2D or even a 2.5D simulation of a world"). Fixed for the far fields (entry 50). Check the houses and trees of the scenes themselves: the cabin, the mild winter park.
-- [ ] **Alp checks the look:** the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
+- [ ] **Alp checks the look:** the panel text at 16 px on the laptop, the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
 - [ ] **Alp's call: arrow keys that move through every button, with Enter to press** (Alp: "not sure"). Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
-- [ ] **Alp's call: renames.** `#demo-panel` to `#panel` (and `.demo-*`); `tab-look`, `look-rows` to `tab-mode`, `mode-rows` (the files are `ui/panel/panel.js` and `mode-tab.js` already); the "Mode" row in the Mode tab to "Style"; the storage keys `pixel-window-*` and `digital-clock-*` (move the old values over, else saved settings reset).
+- [ ] **Alp's call:** rename the "Mode" row in the Mode tab to "Style".
 - [ ] **Alp's calls from the review of 2026-12-09:**
   - The location is saved for good and never asked again, so a laptop that moves keeps the old city. Ask the browser each visit when the permission is given already? Pick: yes.
   - A darker shadow under the white clock, place name and weather text (now 30% black, 2.3-2.7:1 on a light sky). It changes the look. Pick: try 70%, compare screenshots.
@@ -161,6 +161,7 @@ Newest first in each group. Alp's words in quotes.
 
 From the build of 2026-12-09 (entries 41 and 42; Alp: "I love it. We can even add more", "the Demo button should be a little bit cleaner").
 
+- 2026-12-10: the panel ids follow the file names: `#panel` and `panel-*`, `tab-mode`, `mode-rows` (Alp's yes). The storage keys `pixel-window-*` and `digital-clock-*` stay: a rename must move the saved values, or settings reset. `tools/resize-chrome-max-detail.ps1` stays next to the `/resize-chrome` skill: it works without a chat. The panel text stays 16 px (`1rem`).
 - A Mode row, not an on and off switch (Alp: "dot isn't ASCII"). Pixel at cell 1 converts nothing, so the scene is as fast as before. A bigger cell in Pixel mode gives a coarser pixel mosaic (Alp: yes).
 - Mosaic (Alp: "looks like actual mosaic tiles like in churches"): stone tiles with grout and a small color shift per tile that stays the same from frame to frame, so nothing flickers.
 - Each character is a bitmap made once per mode and size, and all cells go into one `ImageData`. Why: the speed test showed it costs about the same at every cell size. Blocks, dots and braille are drawn as shapes, so they are sharp at every size and need no font.

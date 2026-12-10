@@ -36,15 +36,15 @@ import {
 } from "../../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
 
-const statusLabel = document.getElementById("demo-status");
-const sunTimesLabel = document.getElementById("demo-sun-times");
+const statusLabel = document.getElementById("panel-status");
+const sunTimesLabel = document.getElementById("panel-sun-times");
 const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 const tourButtons = document.querySelectorAll("[data-tour]");
 const weatherButtons = document.querySelectorAll("[data-weather]");
-const nowButton = document.getElementById("demo-now");
-const hourSlider = document.getElementById("demo-hour");
+const nowButton = document.getElementById("panel-now");
+const hourSlider = document.getElementById("panel-hour");
 
 // The key of each season button, for its title. The keys are in panel.js.
 const SEASON_KEY_TITLES = { spring: "Key 1", summer: "Key 2", autumn: "Key 3", winter: "Key 4" };
