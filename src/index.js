@@ -41,6 +41,7 @@ import "./ui/demo.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";
 import "./ui/place-name.js";
+import "./ui/scene-label.js";
 import "./ui/wake-lock.js";
 import "./ui/tab-icon.js";
 import "./ui/test-sheets.js";

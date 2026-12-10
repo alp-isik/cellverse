@@ -39,6 +39,7 @@ import { SCENES } from "./season.js";
 import { drawBoatOnPiece } from "./boat.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawRainRings } from "../weather/rain.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { drawFarFields } from "../drawing/far-fields.js";
 import { CAPE_PIER, JOIN_WIDTH, LAND_REACH_TO_OPEN_SEA, SEASON_ORDER } from "./layout.js";
 
@@ -427,6 +428,8 @@ export function drawJoin(leftSeason, rightSeason, leftColors, rightColors, time,
     drawFarLandToSea(rightSide, leftColors, false);
   }
 
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, JOIN_WIDTH);
   JOIN_TREE_SPOTS.forEach((spot) => {
     const season = getJoinTreeSeason(spot, leftSeason, rightSeason);
     let treeColors = leftColors;

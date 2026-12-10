@@ -246,3 +246,35 @@ describe("getPlaceSeasons when the climate API fails", () => {
     expect(fetchStub).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("getPlaceSeasons on the next visit", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  // An answer of the climate API with only the mean temperature: one year of days at 10 °C.
+  function answerWithOnlyTemperatures() {
+    const time = [];
+    for (let day = new Date("2019-01-01T00:00:00Z"); day.getUTCFullYear() === 2019; day.setUTCDate(day.getUTCDate() + 1)) {
+      time.push(day.toISOString().slice(0, 10));
+    }
+    const daily = { time, temperature_2m_mean: time.map(() => 10) };
+    return { ok: true, json: async () => ({ daily }) };
+  }
+
+  it("reads a saved climate without snow and rain data, and does not ask again", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answerWithOnlyTemperatures()));
+    expect(getPlaceSeasons(21.43, 65.87)).toBe(null);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(getPlaceSeasons(21.43, 65.87)).not.toBe(null);
+
+    // The next visit: the page loads again, with only what the browser saved.
+    vi.resetModules();
+    const nextVisit = await import("../src/background/world/climate.js");
+    const nextFetch = vi.fn().mockResolvedValue(answerWithOnlyTemperatures());
+    vi.stubGlobal("fetch", nextFetch);
+    expect(nextVisit.getPlaceSeasons(21.43, 65.87)).not.toBe(null);
+    expect(nextFetch).not.toHaveBeenCalled();
+  });
+});

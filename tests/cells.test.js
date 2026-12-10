@@ -1,5 +1,5 @@
 // The cell view (src/cells/): the grid per cell size, the character of each cell, and the braille
-// dots. The worked example is the one in the plan.
+// dots.
 
 import { describe, expect, it } from "vitest";
 import { getMode } from "../src/cells/character-sets.js";

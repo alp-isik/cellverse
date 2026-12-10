@@ -1,9 +1,10 @@
-// Starts the background: it draws the sky and the world 30 times per second.
+// Starts the background: it draws the sky and the world 30 or 60 times per second (see frame-rate.js).
 // The season comes from season.js, the time of day from time.js and sun.js.
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
 // The panel under the clock clicks through them (see ui/demo.js).
 
-import { getCurrentHour, getPageTime, getWorldSeconds } from "../core/time.js";
+import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
+import { getFramesPerSecond } from "./frame-rate.js";
 import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
 import {
   askForRealLocation,
@@ -33,7 +34,13 @@ import { setPlaceMountainShare } from "./drawing/landscape.js";
 import { setPlaceWaterKind } from "./drawing/water-kinds.js";
 import { isBigCity } from "./places/skyline.js";
 import { getFarmStyleName } from "./places/farms.js";
-import { drawWorld, isCameraMoving, skyLayer, updateCamera } from "./world/camera.js";
+import {
+  drawWorld,
+  isCameraMoving,
+  pauseTourFromAddress,
+  skyLayer,
+  updateCamera,
+} from "./world/camera.js";
 import {
   addWeatherToSky,
   drawWeatherInFront,
@@ -45,12 +52,6 @@ import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 import { setFrameMs, showLook } from "../ui/look.js";
 
-const FRAMES_PER_SECOND = 30;
-const MOVING_FRAMES_PER_SECOND = 60;
-// On a slow device, where a drawing takes longer than SLOW_DRAWING_MS on average, the camera moves
-// at SLOW_MOVING_FRAMES_PER_SECOND, so a slide stays even and does not stutter.
-const SLOW_DRAWING_MS = 12;
-const SLOW_MOVING_FRAMES_PER_SECOND = 30;
 // How long a drawing takes, on average over the last drawings, in ms.
 let averageDrawingMs = 0;
 
@@ -155,23 +156,16 @@ export function drawFrame() {
   putWorldOnScreen(now, time, realTime, sky);
 }
 
-// Runs once for every frame of the screen, about 60 times per second. The scene moves only
-// FRAMES_PER_SECOND times per second, to save power. While the camera moves, the layers are drawn
-// MOVING_FRAMES_PER_SECOND times per second, so the reflection on the water stays under the sun
-// or moon. On a faster screen, the finished layers are put together in the frames between, so the
-// slide stays smooth.
+// Runs once for every frame of the screen, about 60 times per second. The scene is drawn 30 or 60 times
+// per second (see frame-rate.js): 60 while the camera moves, so the reflection on the water stays under
+// the sun or moon, and while the day runs faster than the real time, so the sky moves smoothly. On a
+// faster screen, the finished layers are put together in the frames between, so a slide stays smooth.
 function onScreenFrame() {
   // Ask for the next frame first. If this drawing stops on an error, the next frame still comes,
   // so the scene does not freeze while the clock goes on.
   requestAnimationFrame(onScreenFrame);
   const realTime = performance.now() / 1000;
-  let framesPerSecond = FRAMES_PER_SECOND;
-  if (isCameraMoving()) {
-    framesPerSecond = MOVING_FRAMES_PER_SECOND;
-    if (averageDrawingMs > SLOW_DRAWING_MS) {
-      framesPerSecond = SLOW_MOVING_FRAMES_PER_SECOND;
-    }
-  }
+  const framesPerSecond = getFramesPerSecond(isCameraMoving(), getPageSpeed(), averageDrawingMs);
   // 0.9 leaves room for screen frames that come a little early, so a 60 Hz screen does not skip
   // every other drawing.
   if (realTime - lastLayerTime >= 0.9 / framesPerSecond) {
@@ -189,4 +183,5 @@ function onScreenFrame() {
 
 askForRealLocation();
 startWeather();
+pauseTourFromAddress();
 requestAnimationFrame(onScreenFrame);

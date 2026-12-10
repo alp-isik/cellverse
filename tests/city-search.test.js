@@ -100,6 +100,21 @@ describe("Enter in the search", () => {
     await vi.waitFor(() => expect(place.name).toBe("Tokyo, Japan"));
   });
 
+  it("picks no city when the text changes while the list for Enter is on its way", async () => {
+    const fakeFetch = makeFakeFetch(["tokyo"]);
+    const { place } = await loadSearch(fakeFetch);
+    const startName = place.name;
+    type("Tokyo");
+    pressEnter();
+    // The visitor types on before the slow answer for Tokyo comes, and the list for Paris shows.
+    type("Paris");
+    await vi.waitFor(() => expect(document.querySelectorAll("#city-choices button").length).toBe(1));
+    fakeFetch.answer("tokyo");
+    // Lets the late answer for Tokyo arrive, and Enter go on.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(place.name).toBe(startName);
+  });
+
   it("asks for more letters when the name is too short", async () => {
     await loadSearch(makeFakeFetch());
     type("P");

@@ -61,7 +61,6 @@ const DOG_STEP_METERS = 0.3;
 
 // Each group: where it starts, in grid steps, its speed in meters per second, and its way (1 is to
 // the right, -1 to the left). A family with kids walks slower than 2 adults.
-// The order counts: at night only the first groups walk (see getGroupCountOut).
 const GROUPS = [
   { startX: 220, speed: 1.3, direction: -1 },
   { startX: 40, speed: 1, direction: 1 },
@@ -126,19 +125,25 @@ function isBreathVisible(season) {
   return false;
 }
 
-// How many groups walk at this hour: all of them by day, 1 in the early morning and the late evening,
-// and none late at night. In the rain, fewer people go out.
-export function getGroupCountOut(hour) {
+// The groups in the order they stay out in the evening: the couple with the dog (0) longest, then the
+// older couple (3), the family (1), and the kid (2), who goes home first. The morning is the same.
+const GROUPS_BY_TIME_OUT = [0, 3, 1, 2];
+
+// The groups that walk at this hour. The park fills up from 5 and empties from 20: one more group
+// each hour, all 4 from 7 to 20, and none from 23 to 5. In the rain, at most 2 go out.
+export function getGroupsOut(hour) {
   let count = 0;
   if (hour >= 7 && hour < 20) {
     count = GROUPS.length;
-  } else if (hour >= 5 && hour < 23) {
-    count = 1;
+  } else if (hour >= 5 && hour < 7) {
+    count = Math.floor(hour - 5) + 1;
+  } else if (hour >= 20 && hour < 23) {
+    count = 23 - Math.floor(hour);
   }
   if (getWeatherLook().rain > 0) {
     count = Math.min(count, 2);
   }
-  return count;
+  return GROUPS_BY_TIME_OUT.slice(0, count);
 }
 
 // Where a walker of a group is in the x of its season: the group's place, minus the walker's gap
@@ -239,7 +244,7 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   if (isTooStormyToBeOut()) {
     return;
   }
-  const groupCount = getGroupCountOut(getCurrentHour(getPageTime()));
+  const groupsOut = getGroupsOut(getCurrentHour(getPageTime()));
   const hasUmbrellas = getWeatherLook().rain > 0;
   const isCold = isBreathVisible(season);
   const isDark = isNight(sky);
@@ -250,7 +255,7 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   // The people behind the bench first, so the people on the path walk in front of them.
   const walkers = [];
   PEOPLE.forEach((person, i) => {
-    if (person.group >= groupCount) {
+    if (!groupsOut.includes(person.group)) {
       return;
     }
     const x = getWalkerX(person.group, person.gap, time, canSit);
@@ -262,7 +267,7 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
     drawWalkerOfScene(walker, time, sky, { clothesKind, isDark, isCold, hasUmbrellas, canSit, shiftX });
 
   offPath.forEach(drawWalker);
-  if (DOG.group < groupCount) {
+  if (groupsOut.includes(DOG.group)) {
     const group = GROUPS[DOG.group];
     const dogColors = tintColors({ fur: DOG.fur, dark: DOG.dark, leash: DOG.leash }, sky.colors.tint, sky.colors.tintAmount);
     const dogX = getWalkerX(DOG.group, DOG.gap, time, canSit) + shiftX;

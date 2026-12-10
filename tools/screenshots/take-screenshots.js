@@ -219,6 +219,8 @@ function getCases() {
     cases.push({ name: `farms-${placeName}`, values: { land: "flat", season: "summer", hour: 12, place: place, population: 5000 } });
   }
   cases.push({ name: "farms-nordic-winter-night", values: { land: "flat", season: "winter", hour: 17 } });
+  // A join with fields at night: the farms and the trees of the other side get the night tint too.
+  cases.push({ name: "farms-join-night", values: { land: "flat", tour: "paused", cam: 1.5, hour: 23 } });
   // The spring trees by place (see spring.js): bird cherry in Oslo (the spring-* cases), cherry in
   // Japan, and green trees in London and in a small place with no style of its own.
   cases.push({ name: "spring-trees-tokyo", values: { season: "spring", hour: 12, skyline: "JP/Tokyo" } });
@@ -355,6 +357,11 @@ async function main() {
   const runName = process.argv[2];
   if (runName === undefined) {
     console.log("Give the run a name, for example: node tools/screenshots/take-screenshots.js before");
+    process.exit(1);
+  }
+  // The run folder is deleted first, so a name like "../src" must not reach a folder outside out/.
+  if (!/^[a-z0-9-]+$/i.test(runName)) {
+    console.log("Use only letters, digits and - in the run name, for example: before");
     process.exit(1);
   }
   const chosenCases = getChosenCases(process.argv[3]);

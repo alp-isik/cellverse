@@ -12,6 +12,8 @@
 // landmark of that city.
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with its
 // province (admin1 in the geocoding answer).
+// ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date to a day
+// of that season (followTestSeason in demo.js). The moon phases and the fireflies need the exact date.
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
 // the picture.
 
@@ -20,6 +22,7 @@ import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
 import { showSkylineForCity } from "../../src/background/places/skyline.js";
 import { place } from "../../src/background/sky/sun.js";
+import { getCurrentHour, getDateAtHour, getPageTime, setPageTime } from "../../src/core/time.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -46,6 +49,11 @@ if (screenshotParams.has("place")) {
     population: Number(screenshotParams.get("population") ?? 0),
   };
   showSkylineForCity(place.city);
+}
+
+// The frozen new Date() is the day of ?date=.
+if (screenshotParams.has("date")) {
+  setPageTime(getDateAtHour(new Date(), getCurrentHour(getPageTime())));
 }
 
 if (screenshotParams.has("cam")) {

@@ -130,6 +130,8 @@ export const SCENES = {
     drawFarLand: drawMildWinterFarLand, get hasReflection() { return hasOpenWater(); },
     models: MILD_WINTER_MODELS, groundColorNames: ["meadowLight", "meadow", "grass", "walkPath", "walkPathEdge", "walkPathMark"],
     frostColorNames: ["meadowLight", "meadow", "grass", "grassTuft"],
+    // The path is wet in a mild winter, so the scene draws its puddles also when it does not rain.
+    hasPuddlesAlways: true,
   },
   // The summer lake, in place of the beach at a place away from the sea (see summer-lake.js).
   summerLake: {

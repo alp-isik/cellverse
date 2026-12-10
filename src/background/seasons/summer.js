@@ -26,6 +26,7 @@ import { drawReflection } from "../sky/sky.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
 import { drawRainRings } from "../weather/rain.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { SUMMER_FIREFLY_COUNT, drawFireflies, drawGulls, isNight } from "../life/animals.js";
 import { getWindStrength, isTooStormyToBeOut } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
@@ -992,6 +993,8 @@ export function drawSummer(colors, time, sky) {
   // The boardwalk does not move, so it is drawn once and copied after that.
   const pathColors = { walkPath: colors.walkPath, walkPathEdge: colors.walkPathEdge, walkPathMark: colors.walkPathMark };
   drawCached("summer-path", pathColors, () => drawWalkPath(pathColors, true));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
   // starBrightness is 0 by day and 1 at night. The trees in front cover some of the fireflies.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
   // The leafy trees and the birch stand still in a calm wind, so they are drawn once and copied after that.

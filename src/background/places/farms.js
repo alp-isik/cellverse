@@ -68,21 +68,32 @@ export function getFarmWidth(sizeName) {
   return cells * FINE_PIXEL;
 }
 
+// The look of the farm at worldX, the same every time: { walls } (one of the style's house walls) and
+// hasBarn. The seeds are far from the ones that place the farms in far-fields.js (110 and up): with the
+// same seed, every farm got the first wall color, because a farm stands only where that number is tiny.
+export function getFarmLook(worldX) {
+  const style = FARM_STYLES[getFarmStyleName()];
+  return {
+    walls: style.houseWalls[Math.floor(pseudoRandom(worldX, 501) * style.houseWalls.length)],
+    hasBarn: pseudoRandom(worldX, 502) < BARN_SHARE,
+  };
+}
+
 // Draws the buildings of one farm with their left edge at leftX and their foundation on groundY: the
 // house, and in most farms the barn to its right, and a silo next to the barn where the style has one.
-// worldX picks the house color and the barn, the same every time. sceneColors are the colors of the
-// scene, with its sky tint, and haze how much the far rows mix toward the haze at the horizon.
+// worldX picks the look (see getFarmLook). sceneColors are the colors of the scene, with its sky tint,
+// and haze how much the far rows mix toward the haze at the horizon.
 export function drawFarmBuildings(sceneColors, haze, worldX, leftX, groundY, sizeName) {
   const style = FARM_STYLES[getFarmStyleName()];
   const pictures = FARM_PICTURES[sizeName];
-  const walls = style.houseWalls[Math.floor(pseudoRandom(worldX, 112) * style.houseWalls.length)];
-  const houseRoles = { ...style.house, ...walls };
+  const look = getFarmLook(worldX);
+  const houseRoles = { ...style.house, ...look.walls };
   if (!style.hasShutters) {
     houseRoles.G = houseRoles.W;
   }
   let x = toFinePixel(leftX);
   x = drawFarmPicture(pictures.house, houseRoles, sceneColors, haze, x, groundY);
-  if (pseudoRandom(worldX, 111) >= BARN_SHARE) {
+  if (!look.hasBarn) {
     return;
   }
   x = drawFarmPicture(pictures[style.barnKind], style.barn, sceneColors, haze, x + HOUSE_BARN_GAP * FINE_PIXEL, groundY);
@@ -102,10 +113,7 @@ function drawFarmPicture(rows, roles, sceneColors, haze, leftX, groundY) {
 // The colors of the roles for the scene: tinted for dawn, dusk or night like the scene, mixed toward
 // the haze, snow on the roof in a snowy winter (the eaves stay dark), and the windows glowing at night.
 function makeFarmPalette(roles, sceneColors, haze) {
-  let tinted = roles;
-  if (sceneColors.skyTint !== undefined) {
-    tinted = tintColors(roles, sceneColors.skyTint, sceneColors.skyTintAmount);
-  }
+  const tinted = tintColors(roles, sceneColors.skyTint, sceneColors.skyTintAmount);
   const palette = {};
   for (const role of Object.keys(tinted)) {
     palette[role] = mixColors(tinted[role], sceneColors.farFieldHaze, haze);

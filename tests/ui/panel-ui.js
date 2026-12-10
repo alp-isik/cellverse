@@ -40,6 +40,80 @@ function getOpenTab() {
   return page.getAttribute('#demo-panel [role="tab"][aria-selected="true"]', "id");
 }
 
+// Opens the page in a new browser window with its own options, like a screen size or less motion.
+async function openPage(address, contextOptions) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...contextOptions });
+  page = await context.newPage();
+  await page.goto(server.url + address);
+}
+
+// Loads a module of the app in the page. The dev server gives the same module the app uses.
+function importInPage(file, callback, argument) {
+  return page.evaluate(
+    async ([modulePath, code, value]) => {
+      const module = await import(modulePath);
+      return new Function("module", "value", code)(module, value);
+    },
+    [file, callback, argument],
+  );
+}
+
+// Turns a CSS color like "rgba(0, 0, 0, 0.78)" into [red, green, blue, alpha], 0 to 255 and 0 to 1.
+function parseColor(cssColor) {
+  const numbers = cssColor.match(/[\d.]+/g).map(Number);
+  if (numbers.length === 3) {
+    numbers.push(1);
+  }
+  return numbers;
+}
+
+// Puts a see-through color over a solid one. Both are [red, green, blue, alpha].
+function putOver(top, bottom) {
+  const alpha = top[3];
+  return [0, 1, 2].map((i) => top[i] * alpha + bottom[i] * (1 - alpha)).concat(1);
+}
+
+// The relative luminance of a solid color, by the WCAG formula.
+function getLuminance(color) {
+  const [red, green, blue] = color.slice(0, 3).map((value) => {
+    const share = value / 255;
+    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+// The WCAG contrast ratio of two solid colors, from 1 to 21.
+function getContrast(first, second) {
+  const lighter = Math.max(getLuminance(first), getLuminance(second));
+  const darker = Math.min(getLuminance(first), getLuminance(second));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// The text color of an element and the backgrounds behind it, from the element up to the body. The
+// body is left out: the scene is behind the panel, and the test puts the brightest sky there.
+function getTextAndBackgrounds(selector) {
+  return page.$$eval(selector, (elements) =>
+    elements
+      .filter((element) => element.checkVisibility() && element.textContent.trim() !== "" && !element.disabled)
+      .map((element) => {
+        const backgrounds = [];
+        for (let part = element; part !== document.body; part = part.parentElement) {
+          backgrounds.push(getComputedStyle(part).backgroundColor);
+        }
+        return { text: element.textContent.trim(), color: getComputedStyle(element).color, backgrounds };
+      }),
+  );
+}
+
+// The contrast of a text on its backgrounds, over a white sky: the worst case for light text.
+function getContrastOverWhite({ color, backgrounds }) {
+  let behind = [255, 255, 255, 1];
+  for (const background of [...backgrounds].reverse()) {
+    behind = putOver(parseColor(background), behind);
+  }
+  return getContrast(putOver(parseColor(color), behind), behind);
+}
+
 describe("the Mode tab", () => {
   it("keeps the picked cell size when the mode changes", async () => {
     await page.click("#tab-look");
@@ -204,6 +278,226 @@ describe("the weather line", () => {
       await page.goto(server.url + `?season=winter&hour=12&panel=off&weather=${weather}`);
       await page.waitForFunction(() => !document.getElementById("weather-widget").hidden);
       assert.equal(await getClockTop(), topWithoutWeather, `the clock moved with the ${weather} line`);
+    }
+  });
+});
+
+describe("a season in the address", () => {
+  // The panel shows the date the sun follows, like after a click on a season button.
+  it("moves the page date to the day of that season that the sun follows", async () => {
+    await page.goto(server.url + "?season=summer&hour=12");
+    const getDays = () =>
+      page.evaluate(async () => {
+        const { getPageTime, toShownTime } = await import("/src/core/time.js");
+        const { getSunDate } = await import("/src/background/sky/sun.js");
+        const options = { day: "numeric", month: "short" };
+        return {
+          pageDay: toShownTime(getPageTime()).toLocaleDateString("en-GB", options),
+          sunDay: toShownTime(getSunDate(getPageTime())).toLocaleDateString("en-GB", options),
+        };
+      });
+    const { pageDay, sunDay } = await getDays();
+    assert.equal(pageDay, sunDay);
+    assert.ok((await page.textContent("#demo-status")).includes(sunDay));
+    // South of the equator, summer is in another month: the date follows the new place.
+    await importInPage("/src/background/sky/sun.js", "module.place.latitude = -33.87;");
+    await page.waitForTimeout(500);
+    const south = await getDays();
+    assert.notEqual(south.sunDay, sunDay);
+    assert.equal(south.pageDay, south.sunDay);
+  });
+});
+
+describe("the tour", () => {
+  it("shows the season the camera shows in the status line, not the season of the date", async () => {
+    await page.goto(server.url + "?tour=fast&hour=12");
+    // Waits until the camera shows another season than the date has, then checks the status line.
+    const readSeasons = () =>
+      page.evaluate(async () => {
+        const { getSceneInView } = await import("/src/background/world/camera.js");
+        const { SCENES, getSeason } = await import("/src/background/world/season.js");
+        const { getPageTime } = await import("/src/core/time.js");
+        const sceneInView = getSceneInView();
+        return {
+          seasonInView: sceneInView === null ? null : SCENES[sceneInView].season,
+          dateSeason: getSeason(getPageTime()),
+        };
+      });
+    let seasons = await readSeasons();
+    for (let wait = 0; wait < 150 && seasons.seasonInView === seasons.dateSeason; wait += 1) {
+      await page.waitForTimeout(100);
+      seasons = await readSeasons();
+    }
+    assert.notEqual(seasons.seasonInView, seasons.dateSeason, "the camera did not leave the season of the date");
+    // The status line follows 5 times per second.
+    await page.waitForTimeout(300);
+    assert.match(await page.textContent("#demo-status"), new RegExp(", " + seasons.seasonInView));
+  });
+});
+
+describe("less motion (prefers-reduced-motion)", () => {
+  // Rain, people and the clock still move: the scene is a living clock. Only the camera stands still.
+  it("does not start a tour from the address, and the tour the visitor starts jumps from scene to scene", async () => {
+    await openPage("?tour=slow&hour=12", { reducedMotion: "reduce" });
+    await page.waitForSelector("#demo-panel:not([hidden])");
+    assert.equal(await page.getAttribute('[data-tour="paused"]', "aria-pressed"), "true");
+    await page.click('[data-tour="slow"]');
+    const positions = [];
+    for (let sample = 0; sample < 10; sample += 1) {
+      positions.push(await importInPage("/src/background/world/camera.js", "return module.camera.position;"));
+      await page.waitForTimeout(100);
+    }
+    assert.deepEqual(
+      positions.filter((position) => !Number.isInteger(position)),
+      [],
+      "the camera glided",
+    );
+  });
+});
+
+describe("the place name", () => {
+  it("is easy to read on a bright sky: a dark outline around every lit pixel", async () => {
+    const pixels = await page.evaluate(() => {
+      const canvas = document.getElementById("place-pixels");
+      const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      return { width: canvas.width, height: canvas.height, data: Array.from(data) };
+    });
+    const getPixel = (x, y) => {
+      if (x < 0 || y < 0 || x >= pixels.width || y >= pixels.height) {
+        return [0, 0, 0, 0];
+      }
+      const start = (y * pixels.width + x) * 4;
+      return pixels.data.slice(start, start + 4);
+    };
+    const isLit = (pixel) => pixel[0] > 200 && pixel[3] === 255;
+    let weakEdges = 0;
+    let litPixels = 0;
+    for (let y = 0; y < pixels.height; y += 1) {
+      for (let x = 0; x < pixels.width; x += 1) {
+        if (!isLit(getPixel(x, y))) {
+          continue;
+        }
+        litPixels += 1;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const next = getPixel(x + dx, y + dy);
+          if (isLit(next)) {
+            continue;
+          }
+          // The pixel next to the text, over a white sky, against the white text.
+          const edge = putOver([next[0], next[1], next[2], next[3] / 255], [255, 255, 255, 1]);
+          if (getContrast(edge, [255, 255, 255, 1]) < 4.5) {
+            weakEdges += 1;
+          }
+        }
+      }
+    }
+    assert.ok(litPixels > 0, "no text drawn");
+    assert.equal(weakEdges, 0, "edges of the text with too little contrast on a white sky");
+  });
+
+  it("gives the whole of a long name in the tooltip", async () => {
+    const longName = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom";
+    await importInPage("/src/background/sky/sun.js", "module.place.name = value;", longName);
+    await page.waitForFunction((name) => document.getElementById("place").title.includes(name), longName);
+  });
+});
+
+describe("the scene", () => {
+  it("has a text for a screen reader with the place and the season", async () => {
+    await page.waitForFunction(() => document.getElementById("background").getAttribute("aria-label") !== null);
+    assert.equal(await page.getAttribute("#background", "role"), "img");
+    const label = await page.getAttribute("#background", "aria-label");
+    assert.match(label, /winter/);
+    assert.match(label, /Norway/);
+    assert.equal(await page.getAttribute("#cells", "aria-hidden"), "true");
+  });
+});
+
+describe("the panel for screen readers and the keyboard", () => {
+  it("gives the hour slider its value as a time", async () => {
+    const valueText = await page.getAttribute("#demo-hour", "aria-valuetext");
+    assert.match(valueText ?? "", /^12:\d\d$/);
+  });
+
+  it("moves between the tabs with the arrow keys, and only the open tab is in the Tab order", async () => {
+    const statusBefore = await page.textContent("#demo-status");
+    assert.equal(await page.getAttribute("#tab-world", "tabindex"), "0");
+    assert.equal(await page.getAttribute("#tab-look", "tabindex"), "-1");
+    await page.focus("#tab-world");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await getOpenTab(), "tab-look");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-look");
+    assert.equal(await page.getAttribute("#tab-look", "tabindex"), "0");
+    await page.keyboard.press("Home");
+    assert.equal(await getOpenTab(), "tab-world");
+    await page.keyboard.press("End");
+    assert.equal(await getOpenTab(), "tab-look");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await getOpenTab(), "tab-world");
+    // The arrow keys on a tab do not move the hour.
+    assert.equal((await page.textContent("#demo-status")).slice(0, 15), statusBefore.slice(0, 15));
+  });
+
+  it("turns the single-key shortcuts off and on, and keeps the choice", async () => {
+    await page.click("#demo-keys");
+    assert.equal(await page.getAttribute("#demo-keys", "aria-pressed"), "false");
+    await page.keyboard.press("m");
+    assert.equal(await getOpenTab(), "tab-world");
+    await page.reload();
+    await page.waitForSelector("#demo-panel:not([hidden])");
+    await page.keyboard.press("m");
+    assert.equal(await getOpenTab(), "tab-world");
+    await page.click("#demo-keys");
+    await page.keyboard.press("m");
+    assert.equal(await getOpenTab(), "tab-look");
+  });
+
+  it("does not use a key typed in the city search as a shortcut", async () => {
+    await page.click("#place");
+    await page.keyboard.type("m");
+    assert.equal(await getOpenTab(), "tab-world");
+  });
+
+  it("makes the text twice as big at 200 % browser zoom", async () => {
+    // Browser zoom gives a CSS pixel more screen pixels, and the page fewer CSS pixels.
+    const getTextSize = async (zoom) => {
+      await openPage("?season=winter&hour=12", { viewport: { width: 1920 / zoom, height: 1080 / zoom }, deviceScaleFactor: zoom });
+      await page.waitForSelector("#demo-panel:not([hidden])");
+      const cssSize = await page.$eval("#demo-status", (status) => parseFloat(getComputedStyle(status).fontSize));
+      return cssSize * zoom;
+    };
+    const normalSize = await getTextSize(1);
+    const zoomedSize = await getTextSize(2);
+    assert.ok(zoomedSize >= normalSize * 1.99, `${normalSize} px at 100 %, ${zoomedSize} px at 200 %`);
+  });
+});
+
+describe("the panel colors", () => {
+  it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
+    await page.click("#demo-info");
+    for (const tab of ["#tab-world", "#tab-look"]) {
+      await page.click(tab);
+      const texts = await getTextAndBackgrounds(
+        "#demo-panel .panel-tab, #demo-panel .key, #demo-panel .demo-hint, #demo-panel .demo-label, " +
+          "#demo-status, .demo-hour-marks span, .demo-credits li",
+      );
+      const weak = texts
+        .map((text) => ({ text: text.text, contrast: getContrastOverWhite(text) }))
+        .filter((text) => text.contrast < 4.5);
+      assert.deepEqual(weak, [], `${tab}: text with too little contrast`);
+    }
+  });
+
+  it("keep a tab that is not open solid and readable under the mouse", async () => {
+    for (const selector of ["#tab-look", "#demo-show"]) {
+      if (selector === "#demo-show") {
+        await page.keyboard.press("h");
+      }
+      await page.hover(selector);
+      const [text] = await getTextAndBackgrounds(selector);
+      const background = parseColor(text.backgrounds[0]);
+      assert.equal(background[3], 1, `${selector} is see-through under the mouse`);
+      assert.ok(getContrastOverWhite(text) >= 4.5, `${selector}: ${getContrastOverWhite(text)}`);
     }
   });
 });

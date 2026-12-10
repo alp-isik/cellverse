@@ -7,7 +7,7 @@
 
 import { readSavedJson } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
-import { getOsmWaterAt } from "./osm-water.js";
+import { SEA_SEARCH_KM, getOsmWaterAt } from "./osm-water.js";
 
 // The layers of a block file, from the top (see tools/land/build-land.py).
 const LAYERS = ["sea", "lake", "river", "relief", "height"];
@@ -29,10 +29,11 @@ const RETRY_SECONDS = 60;
 
 // For testing: ?land=flat (like Berlin, no water near), ?land=hills (like Ås, by a lake), ?land=steep
 // (like Bergen, by the sea) or ?land=river (like Cologne, by the Rhine), as the bytes of their cells
-// (see makeLandFacts). The screenshot tool has no network, so it uses these.
+// (see makeLandFacts). The screenshot tool has no network, so it uses these. The sea of hills is 12 km
+// away, not the 8 km of Ås, so it stays inland also for a big city (see BIG_CITY_SEA_KM).
 const TEST_LANDS = {
   flat: [255, 45, 255, 3, 2],
-  hills: [32, 0, 85, 16, 5],
+  hills: [48, 0, 85, 16, 5],
   steep: [7, 18, 255, 61, 6],
   river: [255, 40, 2, 8, 3],
 };
@@ -105,10 +106,12 @@ export function getMountainShare(land) {
 // "none". The sea comes first, then a lake, then a big river. null while the facts are not known.
 // A lake or a river shows in a small town only when it is really close: within SMALL_PLACE_WATER_KM
 // of the place. A big city spreads further, so there it counts within BIG_CITY_WATER_KM (Alp,
-// 2026-11-25). The sea counts within SEA_KM everywhere, like the beach.
+// 2026-11-25). The sea counts within SEA_KM of a small place and BIG_CITY_SEA_KM of a big city: the
+// geocoder puts a big city in its middle, which can be far from its own coast (Singapore: 5.5 km).
 // When a lake and a river are both near, the river wins if it is at most RIVER_TIE_KM further away:
 // in a city, parts of a river are often mapped as plain water, like the Spree in Berlin.
 const SEA_KM = 5;
+const BIG_CITY_SEA_KM = 10;
 const SMALL_PLACE_WATER_KM = 1;
 const BIG_CITY_WATER_KM = 2;
 const RIVER_TIE_KM = 0.1;
@@ -118,10 +121,12 @@ export function getWaterKind(land, isBigPlace) {
     return null;
   }
   let waterKm = SMALL_PLACE_WATER_KM;
+  let seaKm = SEA_KM;
   if (isBigPlace) {
     waterKm = BIG_CITY_WATER_KM;
+    seaKm = BIG_CITY_SEA_KM;
   }
-  if (land.seaKm <= SEA_KM) {
+  if (land.seaKm <= seaKm) {
     return "sea";
   }
   const hasLake = land.lakeKm <= waterKm;
@@ -234,7 +239,13 @@ export function addOsmWater(gridLand, osmWater) {
   if (osmWater === null) {
     return { ...gridLand, lakeKm: Infinity, riverKm: Infinity };
   }
-  return { ...gridLand, ...osmWater };
+  // OpenStreetMap looks for the coast only within SEA_SEARCH_KM. No coast there means further away,
+  // so then the grid tells how far, but never nearer than the search reached.
+  let seaKm = osmWater.seaKm;
+  if (seaKm === Infinity) {
+    seaKm = Math.max(gridLand.seaKm, SEA_SEARCH_KM);
+  }
+  return { ...gridLand, ...osmWater, seaKm: seaKm };
 }
 
 // The facts of the grid cell of the place, or null while its block is not read.

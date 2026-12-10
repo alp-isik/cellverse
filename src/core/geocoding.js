@@ -107,6 +107,18 @@ function readSavedPlaceNames() {
   return readSavedJson(SAVED_PLACE_NAMES_KEY, isObject) ?? {};
 }
 
+// True for a saved answer the page can use: null (a place with no name), or an object with a name in
+// text. A broken one, from an old version or a hand edit, is asked for again.
+function isSavedPlaceName(placeName) {
+  if (placeName === null) {
+    return true;
+  }
+  if (isObject(placeName) && typeof placeName.name === "string" && placeName.name !== "") {
+    return true;
+  }
+  return false;
+}
+
 function savePlaceName(placeKey, placeName) {
   try {
     const savedNames = readSavedPlaceNames();
@@ -125,7 +137,7 @@ export async function findPlaceName(latitude, longitude) {
   const longitudeText = longitude.toFixed(2);
   const placeKey = latitudeText + "," + longitudeText;
   const savedNames = readSavedPlaceNames();
-  if (Object.hasOwn(savedNames, placeKey)) {
+  if (Object.hasOwn(savedNames, placeKey) && isSavedPlaceName(savedNames[placeKey])) {
     return savedNames[placeKey];
   }
 

@@ -224,9 +224,9 @@ function handleTyping() {
   typingTimer = setTimeout(updateChoices, TYPING_PAUSE_MS);
 }
 
-// True when the list shows the cities for the text in the box now.
-function isListForTypedName() {
-  if (shownChoicesName === input.value.trim()) {
+// True when the box holds name, and the list shows the cities for it.
+function isListFor(name) {
+  if (input.value.trim() === name && shownChoicesName === name) {
     return true;
   }
   return false;
@@ -238,16 +238,17 @@ async function handleSearch(event) {
   // The form would reload the page otherwise.
   event.preventDefault();
   clearTimeout(typingTimer);
-  if (input.value.trim().length < MIN_NAME_LENGTH) {
+  const enteredName = input.value.trim();
+  if (enteredName.length < MIN_NAME_LENGTH) {
     message.textContent = `Type at least ${MIN_NAME_LENGTH} letters.`;
     return;
   }
-  if (!isListForTypedName()) {
+  if (!isListFor(enteredName)) {
     await updateChoices();
   }
-  // The text changed again while the list was on its way, or the request failed. Then Enter picks
-  // nothing, so it never shows a city for an old text.
-  if (!isListForTypedName()) {
+  // The text changed while the list was on its way, or the request failed. Then Enter picks nothing,
+  // so it only shows a city for the text Enter was pressed for.
+  if (!isListFor(enteredName)) {
     return;
   }
   if (markedIndex >= 0) {

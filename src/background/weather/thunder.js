@@ -1,7 +1,7 @@
 // Thunder: in a storm, lightning strikes every THUNDER_EVERY_SECONDS. The bolt comes down from the
 // bottom of a storm cloud to the far land at the horizon. It is drawn in the sky layer, so the
 // mountains and the land in front hide its lower end, like a strike far away. The whole scene
-// flashes white for a moment, in front of everything.
+// flashes white for a moment, in front of everything, unless the visitor asked for less motion.
 
 import { HEIGHT, HORIZON_Y, WIDTH, ctx } from "../drawing/canvas.js";
 import { pseudoRandom } from "../drawing/math.js";
@@ -9,6 +9,7 @@ import { drawLine } from "../drawing/shapes.js";
 import { getCloudX } from "../sky/sky.js";
 import { WEATHER_CLOUDS } from "../sky/sky.js";
 import { getWeatherLook } from "./weather.js";
+import { prefersLessMotion } from "../../core/motion.js";
 
 const THUNDER_EVERY_SECONDS = 7;
 const FLASH_SECONDS = 0.3;
@@ -74,7 +75,7 @@ export function drawLightningBolt(time) {
 
 export function drawLightningFlash(time) {
   const strike = getStrike(time);
-  if (strike.fade === 0) {
+  if (strike.fade === 0 || prefersLessMotion()) {
     return;
   }
   ctx.fillStyle = FLASH_COLOR;

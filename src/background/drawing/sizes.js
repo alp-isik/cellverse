@@ -2,7 +2,7 @@
 // We look out from a hill, with our eyes EYE_HEIGHT_METERS above the ground. Then a thing that stands
 // on the ground further down the screen is closer, and bigger: at the horizon it is 0 steps per meter.
 // The cabin door (2 m), the front trees (about 10 m) and the people all follow this scale.
-// The size table is in PLAN.md ("Sizes that make sense").
+// The size table is in docs/sizes.md.
 
 import { HORIZON_Y, toFinePixel } from "./canvas.js";
 

@@ -14,6 +14,7 @@ import {
 } from "../drawing/canvas.js";
 import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
   NEAR_MOUNTAINS,
@@ -313,7 +314,6 @@ function drawSpringLand(colors) {
   drawSeaShore(colors, 0, WIDTH, getMeadowTopY);
   drawMeadowDetails(colors);
   drawWalkPath(colors, false);
-  drawModels(SPRING_MODELS, colors, "front");
 }
 
 export function drawSpring(colors, time, sky) {
@@ -328,6 +328,9 @@ export function drawSpring(colors, time, sky) {
     drawSydneyFerry(time, sky);
   }
   drawCached("spring", colors, () => drawSpringLand(colors));
+  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
+  drawCloudShadows(sky, time, WIDTH);
+  drawCached("spring-trees", colors, () => drawModels(SPRING_MODELS, colors, "front"));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 

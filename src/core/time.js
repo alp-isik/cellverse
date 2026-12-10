@@ -156,10 +156,22 @@ export function getDateAtHour(date, hour) {
   const shownMs = date.getTime() + offsetMinutes * MS_PER_MINUTE;
   const shownMidnightMs = Math.floor(shownMs / MS_PER_DAY) * MS_PER_DAY;
   const shownAtHourMs = shownMidnightMs + hour * 60 * MS_PER_MINUTE;
-  // On the day the clocks change, the offset at that hour can differ from the offset of date. So the
-  // first guess uses the offset of date, and the answer the offset at the guess.
-  const guess = new Date(shownAtHourMs - offsetMinutes * MS_PER_MINUTE);
-  return new Date(shownAtHourMs - getShownUtcOffsetMinutes(guess) * MS_PER_MINUTE);
+  return fromShownWallClock(shownAtHourMs, offsetMinutes);
+}
+
+// Returns a new date at a decimal hour of a day in the shown time zone. The month counts from 0
+// (January), as in Date.
+export function getShownDate(year, month, day, hour) {
+  const shownMs = Date.UTC(year, month, day) + hour * 60 * MS_PER_MINUTE;
+  return fromShownWallClock(shownMs, getShownUtcOffsetMinutes(new Date(shownMs)));
+}
+
+// Returns the date at a wall clock time of the shown time zone, written as a UTC time. On the day the
+// clocks change, the offset at that time can differ from the first guess. So the first guess uses
+// guessOffsetMinutes, and the answer the offset at the guess.
+function fromShownWallClock(shownMs, guessOffsetMinutes) {
+  const guess = new Date(shownMs - guessOffsetMinutes * MS_PER_MINUTE);
+  return new Date(shownMs - getShownUtcOffsetMinutes(guess) * MS_PER_MINUTE);
 }
 
 // The hour from ?hour= in the address, or null when there is none. An hour that is not a number, or

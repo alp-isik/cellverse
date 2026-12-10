@@ -120,8 +120,11 @@ const CHARACTER_GAP = 1;
 // wider than its picture. Only the clock is bold, because its digits have room for it.
 const BOLD_EXTRA = 1;
 const TEXT_COLOR = "#ffffff";
-// A hard shadow keeps the text easy to read on light scenes, like snow.
+// A hard shadow keeps the big clock digits easy to read on light scenes, like snow.
 const SHADOW_COLOR = "rgba(0, 0, 0, 0.3)";
+// The small text has a dark outline all around, so it stays easy to read also in front of the sun.
+// Over a white sky, the outline gives the white text a contrast of about 8:1 (WCAG AA asks 4.5:1).
+const OUTLINE_COLOR = "rgba(0, 0, 0, 0.7)";
 
 // Splits a character into its letter and its marks: "å" is "a" with a ring above. A character the font
 // does not have becomes "?". Returns { rows, markAbove, markBelow }, the marks are null when there are none.
@@ -190,21 +193,27 @@ export function layOutText(text, isBold) {
   return { pieces: pieces, width: Math.max(0, left - CHARACTER_GAP), top: top, bottom: bottom };
 }
 
-// Draws the lit pixels of the laid-out text, in one color. offset moves it, for the shadow.
-function drawPieces(textCtx, layout, pixelSize, isBold, offset, color) {
-  const litWidth = isBold ? 1 + BOLD_EXTRA : 1;
-  textCtx.fillStyle = color;
+// Calls drawPixel(x, y) for each lit font pixel of the laid-out text, with x and y counted from the
+// top left of the text.
+function forEachLitPixel(layout, drawPixel) {
   for (const piece of layout.pieces) {
     piece.rows.forEach((row, rowIndex) => {
       for (let column = 0; column < row.length; column++) {
         if (row[column] === "#") {
-          const x = (piece.left + column) * pixelSize + offset;
-          const y = (piece.top + rowIndex - layout.top) * pixelSize + offset;
-          textCtx.fillRect(x, y, litWidth * pixelSize, pixelSize);
+          drawPixel(piece.left + column, piece.top + rowIndex - layout.top);
         }
       }
     });
   }
+}
+
+// Draws the lit pixels of the laid-out text, in one color. offset moves it, for the shadow.
+function drawPieces(textCtx, layout, pixelSize, isBold, offset, color) {
+  const litWidth = isBold ? 1 + BOLD_EXTRA : 1;
+  textCtx.fillStyle = color;
+  forEachLitPixel(layout, (x, y) => {
+    textCtx.fillRect(x * pixelSize + offset, y * pixelSize + offset, litWidth * pixelSize, pixelSize);
+  });
 }
 
 // Draws a laid-out text on a canvas: first the shadow, one canvas pixel to the lower right, then the
@@ -216,6 +225,36 @@ function drawLayout(textCanvas, layout, pixelSize, isBold) {
   const textCtx = textCanvas.getContext("2d");
   drawPieces(textCtx, layout, pixelSize, isBold, 1, SHADOW_COLOR);
   drawPieces(textCtx, layout, pixelSize, isBold, 0, TEXT_COLOR);
+}
+
+// Draws a laid-out small text on a canvas, one canvas pixel per font pixel, with the outline: each
+// pixel next to the text, also on a slant, gets the outline color once, so the see-through color is
+// even. The canvas gets the size of the text, plus 1 pixel on each side for the outline. The text is
+// 1 pixel in from the top left: the lit pixel x, y is at x + 1, y + 1.
+function drawOutlinedLayout(textCanvas, layout) {
+  textCanvas.width = layout.width + 2;
+  textCanvas.height = layout.bottom - layout.top + 2;
+  const textCtx = textCanvas.getContext("2d");
+  const litPixels = new Set();
+  forEachLitPixel(layout, (x, y) => litPixels.add(`${x + 1},${y + 1}`));
+  const outlinePixels = new Set();
+  forEachLitPixel(layout, (x, y) => {
+    for (let nextX = x; nextX <= x + 2; nextX++) {
+      for (let nextY = y; nextY <= y + 2; nextY++) {
+        const key = `${nextX},${nextY}`;
+        if (!litPixels.has(key)) {
+          outlinePixels.add(key);
+        }
+      }
+    }
+  });
+  textCtx.fillStyle = OUTLINE_COLOR;
+  for (const key of outlinePixels) {
+    const [x, y] = key.split(",").map(Number);
+    textCtx.fillRect(x, y, 1, 1);
+  }
+  textCtx.fillStyle = TEXT_COLOR;
+  forEachLitPixel(layout, (x, y) => textCtx.fillRect(x + 1, y + 1, 1, 1));
 }
 
 export function drawPixelText(textCanvas, text, pixelSize, isBold = false) {
@@ -230,7 +269,7 @@ function setSmallTextWidth(textCanvas) {
 
 // Draws the small text of the page (the place name and the weather): one font pixel is one canvas pixel.
 export function drawSmallText(textCanvas, text) {
-  drawPixelText(textCanvas, text, 1);
+  drawOutlinedLayout(textCanvas, layOutText(text, false));
   setSmallTextWidth(textCanvas);
 }
 
@@ -258,10 +297,10 @@ const HOUSE = [
   ".##.##.",
 ];
 
-// Draws a small icon at the size of the small text, with the same shadow.
+// Draws a small icon at the size of the small text, with the same outline.
 function drawSmallIcon(iconCanvas, rows) {
   const layout = { pieces: [{ rows: rows, left: 0, top: 0 }], width: rows[0].length, top: 0, bottom: CAPITAL_HEIGHT };
-  drawLayout(iconCanvas, layout, 1, false);
+  drawOutlinedLayout(iconCanvas, layout);
   setSmallTextWidth(iconCanvas);
 }
 

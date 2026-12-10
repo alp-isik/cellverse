@@ -1,7 +1,7 @@
 // Works out when the sun rises and sets, and where the sun or moon is in the sky.
 
 import { getTestValue } from "../../core/test-values.js";
-import { getShownUtcOffsetMinutes } from "../../core/time.js";
+import { getShownDate, getShownUtcOffsetMinutes, toShownTime } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
 import { toRadians, wrap } from "../drawing/math.js";
 import { refreshWeather } from "../weather/weather.js";
@@ -153,13 +153,17 @@ export function askForRealLocation() {
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
-      savePlace({ latitude: position.coords.latitude, longitude: position.coords.longitude });
+      // Rounded to 3 decimals, about 100 m: no part of the page needs more (see the privacy part of
+      // the README), so the browser does not keep where the visitor lives.
+      const latitude = Number(position.coords.latitude.toFixed(3));
+      const longitude = Number(position.coords.longitude.toFixed(3));
+      savePlace({ latitude: latitude, longitude: longitude });
       // A city from the search stays. The house button goes to the real place.
       if (place.isSearchedCity) {
-        locationFoundDuringSearch = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        locationFoundDuringSearch = { latitude: latitude, longitude: longitude };
         return;
       }
-      showRealPlace(position.coords.latitude, position.coords.longitude);
+      showRealPlace(latitude, longitude);
       // The weather was for Oslo until now, so ask for the weather of the real place.
       refreshWeather();
     },
@@ -172,10 +176,13 @@ export function askForRealLocation() {
   );
 }
 
+// The day of the year in the shown time zone: 1 on 1 January. It counts in UTC, so a clock change
+// does not make a day 23 hours long.
 function getDayOfYear(date) {
-  const startOfYear = new Date(date.getFullYear(), 0, 0);
+  const shown = toShownTime(date);
   const millisecondsPerDay = 24 * 60 * 60 * 1000;
-  return Math.floor((date - startOfYear) / millisecondsPerDay);
+  const shownDay = Date.UTC(shown.getFullYear(), shown.getMonth(), shown.getDate());
+  return (shownDay - Date.UTC(shown.getFullYear(), 0, 0)) / millisecondsPerDay;
 }
 
 // Returns the sun times of a day, as local decimal hours, for example 8.5 for 08:30:
@@ -369,7 +376,7 @@ export function getSunDate(now) {
   if (testSeason === null) {
     return now;
   }
-  return new Date(now.getFullYear(), getMiddleMonthOfSeason(testSeason), 15);
+  return getShownDate(toShownTime(now).getFullYear(), getMiddleMonthOfSeason(testSeason), 15, 12);
 }
 
 // The middle month of a season at the shown place, counted from 0 (January), for a day in that season.

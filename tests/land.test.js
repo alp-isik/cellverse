@@ -68,6 +68,14 @@ describe("getWaterKind", () => {
     expect(getWaterKind(lakeAt2Km, true)).toBe("lake");
   });
 
+  // Singapore: the geocoder's point is 5.5 km from the sea, but the city reaches the coast.
+  it("counts the sea within 10 km of a big city, and within 5 km of a small place", () => {
+    const seaAt5AndAHalfKm = makeLandFacts([22, 255, 255, 0, 0]);
+    expect(getWaterKind(seaAt5AndAHalfKm, true)).toBe("sea");
+    expect(getWaterKind(seaAt5AndAHalfKm, false)).toBe("none");
+    expect(getWaterKind(makeLandFacts([44, 255, 255, 0, 0]), true)).toBe("none");
+  });
+
   it("picks the river when a lake is about as close, like the Spree mapped as plain water", () => {
     const berlin = { seaKm: Infinity, lakeKm: 0.19, riverKm: 0.21 };
     const hamar = { seaKm: Infinity, lakeKm: 0.11, riverKm: 2.2 };
@@ -97,6 +105,14 @@ describe("addOsmWater", () => {
     expect(getWaterKind(addOsmWater(asGrid, asOsm), false)).toBe("none");
     const hamarOsm = { seaKm: Infinity, lakeKm: 0.11, riverKm: 2.2 };
     expect(getWaterKind(addOsmWater(asGrid, hamarOsm), false)).toBe("lake");
+  });
+
+  // OpenStreetMap looks for the coast only within 6 km, so "none" there means "further than 6 km".
+  it("keeps a big city by the sea when the coast is past the OpenStreetMap search", () => {
+    const singaporeGrid = makeLandFacts([22, 255, 255, 0, 0]);
+    const noWaterNear = { seaKm: Infinity, lakeKm: Infinity, riverKm: Infinity };
+    expect(getWaterKind(addOsmWater(singaporeGrid, noWaterNear), true)).toBe("sea");
+    expect(getWaterKind(addOsmWater(singaporeGrid, noWaterNear), false)).toBe("none");
   });
 
   it("keeps the sea of the grid while OpenStreetMap has not answered", () => {

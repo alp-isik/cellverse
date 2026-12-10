@@ -20,10 +20,11 @@
     <script type="module" src="src/index.js"></script>
 </head>
 <body>
-    <canvas id="background"></canvas>
+    <!-- The scene. scene-label.js keeps its text for screen readers up to date. -->
+    <canvas id="background" role="img" aria-label="A pixel-art scene"></canvas>
     <!-- The scene again in the picked display mode, over #background (see look.js). Hidden in Pixel mode
-         at cell 1. -->
-    <canvas id="cells" hidden></canvas>
+         at cell 1. A screen reader reads the scene once, from #background. -->
+    <canvas id="cells" hidden aria-hidden="true"></canvas>
     <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
     <div id="rotate-hint" class="pixel-box">
         <span>Rotate for the full view</span>
@@ -86,13 +87,14 @@
     <button id="demo-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
     <div id="demo-panel" hidden>
         <div class="panel-tabs" role="tablist" aria-label="Panel">
-            <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" aria-controls="world-rows" title="Key W">World <span class="key" aria-hidden="true">W</span></button>
-            <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" aria-controls="look-rows" title="Key M">Mode <span class="key" aria-hidden="true">M</span></button>
+            <button class="panel-tab" role="tab" id="tab-world" aria-selected="true" tabindex="0" aria-controls="world-rows" title="Key W">World <span class="key" aria-hidden="true">W</span></button>
+            <button class="panel-tab" role="tab" id="tab-look" aria-selected="false" tabindex="-1" aria-controls="look-rows" title="Key M">Mode <span class="key" aria-hidden="true">M</span></button>
         </div>
         <section class="panel-box pixel-box" aria-label="Panel">
             <div class="demo-header">
                 <span id="demo-status"></span>
                 <span class="demo-hint" id="demo-sun-times"></span>
+                <button id="demo-keys" aria-pressed="true" title="Turn the single-key shortcuts off and on">Keys</button>
                 <button id="demo-edit" title="Key E: drag the parts of the scene">Edit</button>
                 <button id="demo-hide" title="Key H">Hide</button>
             </div>
