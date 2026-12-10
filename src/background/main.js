@@ -15,7 +15,7 @@ import { drawShootingStar, drawStars } from "./sky/stars.js";
 import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
 import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./world/season.js";
-import { setBeachTrees } from "./seasons/summer.js";
+import { setBeachTrees } from "./seasons/summer/summer.js";
 import { getLandAt, getMountainShare, getWaterKind } from "../place/land.js";
 import { setPlaceMountainShare } from "./drawing/mountains.js";
 import { setPlaceWaterKind } from "./drawing/water.js";

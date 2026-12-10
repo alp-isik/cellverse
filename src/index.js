@@ -23,7 +23,7 @@ import "./background/sky/clouds.js";
 import "./background/life/birds.js";
 import "./background/sky/moon.js";
 import "./background/seasons/spring.js";
-import "./background/seasons/summer.js";
+import "./background/seasons/summer/summer.js";
 import "./background/seasons/autumn.js";
 import "./background/seasons/winter/cabin.js";
 import "./background/seasons/winter/cabin-path.js";

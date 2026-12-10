@@ -31,7 +31,7 @@ import { drawSwayingPine } from "../drawing/pines.js";
 import { drawBareTree, makeBareTree } from "../drawing/bare-trees.js";
 import { drawGrassTuft } from "../drawing/grass.js";
 import { drawReflection } from "../drawing/water.js";
-import { ISLAND_RIGHT } from "../seasons/summer.js";
+import { ISLAND_RIGHT } from "../seasons/summer/lighthouse-island.js";
 import { drawCrateStack } from "../seasons/harbour.js";
 import { drawBananaPlant } from "../seasons/rainforest.js";
 import { WINDOW_LIGHT_COLOR } from "../seasons/winter/cabin.js";
@@ -49,7 +49,7 @@ const joinLeftLayer = makeLayer();
 const joinRightLayer = makeLayer();
 
 // On summer's right side, summer's island reaches into the join and ends there (ISLAND_RIGHT in
-// summer.js). The land of the next season starts where the island ends, so the island runs on into it.
+// lighthouse-island.js). The land of the next season starts where the island ends, so the island runs on into it.
 const ISLAND_END_X = ISLAND_RIGHT - WIDTH;
 // Next to summer, the far shore gets a sand beach like summer's island. It thins out over this
 // length away from the coast, into the season's own shore, in grid steps.

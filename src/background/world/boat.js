@@ -6,7 +6,7 @@
 import { FINE_PIXEL, HORIZON_Y, SCENE_MARGIN, WIDTH, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
 import { drawColorPicture } from "../drawing/shapes.js";
-import { LIGHTHOUSE_DOCK } from "../seasons/summer.js";
+import { LIGHTHOUSE_DOCK } from "../seasons/summer/lighthouse-island.js";
 import { CAPE_PIER, JOIN_WIDTH, WORLD_SPACING, getSceneRing } from "./layout.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 
@@ -34,7 +34,7 @@ const SAILBOAT_MIRRORED = SAILBOAT.map((row) => row.split("").reverse().join("")
 const BOAT_WIDTH = SAILBOAT[0].length * FINE_PIXEL;
 
 // The boat's x is in summer's own x: 0 is summer's left edge, and the join before summer starts
-// JOIN_WIDTH to the left. It waits at the end of the lighthouse dock (LIGHTHOUSE_DOCK in summer.js),
+// JOIN_WIDTH to the left. It waits at the end of the lighthouse dock (LIGHTHOUSE_DOCK in lighthouse-island.js),
 // and just right of the pier's end.
 // Its hull sits in the water: the lowest row of the hull is on the sea, just below the horizon.
 const BOAT_Y = HORIZON_Y - 3.5;
@@ -43,8 +43,8 @@ const BOAT_AT_PIER_X = CAPE_PIER.fromX + CAPE_PIER.length + FINE_PIXEL - JOIN_WI
 const BOAT_SPEED = 3;
 const BOAT_WAIT_SECONDS = 15;
 
-// Where the boat waits at the lighthouse. It is worked out when the boat is drawn, not when this file
-// loads, because summer.js loads this file before it has made LIGHTHOUSE_DOCK.
+// Where the boat waits at the lighthouse: just left of the end of the dock. It is worked out when the
+// boat is drawn.
 function getBoatAtLighthouseX() {
   return LIGHTHOUSE_DOCK.fromX - BOAT_WIDTH - FINE_PIXEL;
 }
