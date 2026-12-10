@@ -26,6 +26,7 @@ import "./background/seasons/winter/cabin.js";
 import "./background/seasons/winter/cabin-path.js";
 import "./background/seasons/winter/winter.js";
 import "./background/world/season.js";
+import "./background/world/scenes.js";
 import "./background/world/joins.js";
 import "./background/world/camera.js";
 import "./background/world/boat.js";

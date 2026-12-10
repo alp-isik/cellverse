@@ -315,7 +315,8 @@ describe("the tour", () => {
     const readSeasons = () =>
       page.evaluate(async () => {
         const { getSceneInView } = await import("/src/background/world/camera.js");
-        const { SCENES, getSeason } = await import("/src/background/world/season.js");
+        const { SCENES } = await import("/src/background/world/scenes.js");
+        const { getSeason } = await import("/src/background/world/season.js");
         const { getPageTime } = await import("/src/core/time.js");
         const sceneInView = getSceneInView();
         return {

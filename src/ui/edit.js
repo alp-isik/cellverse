@@ -23,7 +23,7 @@ import {
   makeModel,
   setPickedModel,
 } from "../background/drawing/models.js";
-import { SCENES, getSeasonColorsLike } from "../background/world/season.js";
+import { SCENES, getSeasonColorsLike } from "../background/world/scenes.js";
 import { camera, getSceneAt, isCameraMoving, isTourMode } from "../background/world/camera.js";
 import { isObject } from "../core/checks.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
