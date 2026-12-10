@@ -58,6 +58,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 50  | 2026-12-10 | [Farms that stand free](#50-farms-that-stand-free)                                                                          |
 | 51  | 2026-12-10 | [Bug fixes from the review, and cloud shadows on the ground](#51-bug-fixes-from-the-review-and-cloud-shadows-on-the-ground) |
 | 52  | 2026-12-10 | [Every file has one job](#52-every-file-has-one-job)                                                                        |
+| 53  | 2026-12-11 | [Fewer modes, no flicker](#53-fewer-modes-no-flicker)                                                                       |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -250,3 +251,15 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: a tour for a visitor who asked for less motion jumps from scene to scene, so the page draws 30 frames a second, not 60.
 - Changed: the panel ids follow the file names (`#panel`, `panel-*`, `tab-mode`, `mode-rows`). The saved settings keep their keys. The stale lines in `CLAUDE.md` are fixed (Live Server does not work, the size table is in `docs/sizes.md`).
 - Learned: a build does not catch a lost import of a name that the code still uses. The screenshots and ESLint `no-undef` did.
+
+## 53. Fewer modes, no flicker
+
+2026-12-11
+
+- Fixed: the character modes flickered by day. Each frame stretched the brightness to its own darkest cell, and by day that cell changes in every frame (0.16 to 0.24 in 2 seconds), so the whole picture moved. Now one fixed scale: ASCII changed 5 to 15 % of its pixels per frame by day, now a steady 4 to 7 %, less than Pixel.
+- Changed: each character is picked by the ink it really has, so a half-bright cell gets half the ink in every mode, and Braille is no longer brighter than ASCII.
+- Changed: the mode box in the Mode tab covers only the modes, not the whole row.
+- Changed: the cell sizes are 1, 2 and 3. Blocks and Dense are gone, and Classic is now ASCII. A saved look moves over: Classic to ASCII, a bigger cell to 3, a removed mode to Pixel.
+- Changed: one light rule for all modes: every cell gives off the same light as its part of the scene. The paper behind a character gets the light the character does not give, and a mosaic tile is brighter where the grout takes room. At cell 1 the modes were 35 to 55 % darker than Pixel. The Color row (Color, Tinted, Green, Mono) is gone: the rule replaces it.
+- Fixed: on a phone, Mosaic and the character modes showed a grid of thick dark lines. The cells canvas is shown 1.32 times bigger there, so sharp scaling made some 1-pixel lines 2 pixels wide. At a factor that is not whole, they now scale smooth. Pixel mode, the laptop and the 4K screen (factor 1 and 2) stay sharp.
+- Learned: math for each color of each cell is slow at cell 1 (Mosaic went from 5.2 to 10.4 ms). Tables made once fix it: every mode at cell 1 is now faster than before, ASCII 6.1 to 4.8 ms and Mosaic 5.2 to 4.8 ms on the laptop screen.

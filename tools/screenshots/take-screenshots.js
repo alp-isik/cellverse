@@ -93,19 +93,17 @@ function getCases() {
   cases.push({ name: "panel-hidden", values: { hour: 12, panel: "on", keys: "h" } });
   // The i button opens who made the clock and the data sources.
   cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", click: "panel-info" } });
-  // The display modes (see src/cells/ and ui/look.js): each mode at cell 4, Classic at cell 1 and 8,
-  // Pixel at cell 4 (a coarse pixel mosaic), and the Mode tab of the panel.
-  for (const mode of ["mosaic", "classic", "blocks", "dense", "dots", "braille"]) {
-    cases.push({ name: `display-${mode}-cell-4`, values: { season: "winter", hour: 15, mode: mode, cell: 4 } });
+  // The display modes (see src/cells/ and ui/look.js): each mode at cell 3, ASCII at cell 1 and 2,
+  // and the Mode tab of the panel.
+  for (const mode of ["pixel", "mosaic", "ascii", "dots", "braille"]) {
+    cases.push({ name: `display-${mode}-cell-3`, values: { season: "winter", hour: 15, mode: mode, cell: 3 } });
   }
-  cases.push({ name: "display-pixel-cell-4", values: { season: "winter", hour: 15, mode: "pixel", cell: 4 } });
-  cases.push({ name: "display-classic-cell-1", values: { season: "winter", hour: 15, mode: "classic", cell: 1 } });
-  cases.push({ name: "display-classic-cell-8", values: { season: "winter", hour: 15, mode: "classic", cell: 8 } });
-  cases.push({ name: "display-dense-tinted", values: { season: "autumn", hour: 12, mode: "dense", cell: 3, color: "tinted" } });
-  cases.push({ name: "display-braille-green", values: { season: "summer", hour: 23, mode: "braille", cell: 2, color: "green" } });
-  cases.push({ name: "display-mode-tab", values: { season: "winter", hour: 15, mode: "classic", cell: 4, panel: "on", click: "tab-mode" } });
+  cases.push({ name: "display-ascii-cell-1", values: { season: "winter", hour: 15, mode: "ascii", cell: 1 } });
+  cases.push({ name: "display-ascii-cell-2", values: { season: "autumn", hour: 12, mode: "ascii", cell: 2 } });
+  cases.push({ name: "display-braille-night", values: { season: "summer", hour: 23, mode: "braille", cell: 2 } });
+  cases.push({ name: "display-mode-tab", values: { season: "winter", hour: 15, mode: "ascii", cell: 3, panel: "on", click: "tab-mode" } });
   // The edit mode shows Pixel, so its boxes stay sharp.
-  cases.push({ name: "display-edit-shows-pixel", values: { season: "autumn", hour: 12, mode: "classic", cell: 4, edit: "" } });
+  cases.push({ name: "display-edit-shows-pixel", values: { season: "autumn", hour: 12, mode: "ascii", cell: 3, edit: "" } });
   // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,
   // and Reset after both. The Reset shot must have the same pixels as "edit-autumn".
   const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "162,166,122,156" };

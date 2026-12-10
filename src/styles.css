@@ -647,9 +647,9 @@ body {
 
 /* The Mode tab: a tile for each display mode, with a sample of its cells above its name. */
 .look-modes {
-    flex: 1;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
 }
 
 #panel .look-mode {
@@ -686,13 +686,6 @@ body {
     box-shadow: inset 1px 1px rgba(255, 255, 255, 0.35);
 }
 
-.look-swatch {
-    display: inline-block;
-    margin-right: 0.35em;
-    padding: 0 0.15em;
-    font-weight: bold;
-}
-
 .look-readout {
     font-variant-numeric: tabular-nums;
 }
@@ -723,11 +716,12 @@ body {
     }
 }
 
-/* On a narrow screen, the mode tiles take 2 rows. A row with a name keeps the name on the left: the
+/* On a narrow screen, the mode tiles take 2 rows of 3. A row with a name keeps the name on the left: the
    buttons wrap inside their well, and the hint and the i button go under them. */
 @media (max-width: 40rem) {
     .look-modes {
-        grid-template-columns: repeat(4, 1fr);
+        grid-auto-flow: row;
+        grid-template-columns: repeat(3, 1fr);
     }
 
     .panel-row:has(> .panel-label) {

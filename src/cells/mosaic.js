@@ -14,6 +14,7 @@ const CHANNEL_SPREAD = 0.1;
 
 const shapesCache = new Map();
 const shiftsCache = new Map();
+const sharesCache = new Map();
 
 // A number from a cell's column and row that looks random but is the same in every frame.
 function hashCell(column, row) {
@@ -54,6 +55,25 @@ export function getTileShapes(size) {
   }
   shapesCache.set(size, shapes);
   return shapes;
+}
+
+// The share of grout, face and lit edge pixels in the tiles of one size, on average over the shapes.
+// The light rule in cell-view.js uses it to keep each tile as bright as its cell.
+export function getTileShares(size) {
+  if (sharesCache.has(size)) {
+    return sharesCache.get(size);
+  }
+  const counts = [0, 0, 0];
+  const shapes = getTileShapes(size);
+  for (const mask of shapes) {
+    for (const part of mask) {
+      counts[part]++;
+    }
+  }
+  const total = shapes.length * size * size;
+  const shares = counts.map((count) => count / total);
+  sharesCache.set(size, shares);
+  return shares;
 }
 
 // For each cell of a grid: the shape of its tile, and a color factor for red, green and blue.

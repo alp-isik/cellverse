@@ -22,9 +22,8 @@ A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the t
 
 ### The Mode tab
 
-- **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, Classic (` .:-=+*#%@`), Blocks (`░▒▓█`), Dense (70 characters), Dots (`·•●`) and Braille (1 to 8 dots). The edit mode always shows Pixel.
-- **Cell**: 1, 2, 3, 4, 6 or 8 scene pixels per cell. Under the rows: the grid, the number of cells and the time a whole frame takes to draw. The cell size stays when the mode changes.
-- **Color**: Color (each character in the color of its spot), Tinted (on a dark version of that color, the first choice, because plain Color leaves the dark parts too dark), Green and Mono. Only for the character modes.
+- **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, ASCII (` .:-=+*#%@`), Dots (`·•●`) and Braille (1 to 8 dots). The edit mode always shows Pixel.
+- **Cell**: 1, 2 or 3 scene pixels per cell. Under the rows: the grid, the number of cells and the time a whole frame takes to draw. The cell size stays when the mode changes.
 
 The browser remembers the mode, the cell size and the color.
 
@@ -55,7 +54,7 @@ Point at a part of the scene to see its box, and drag it to a new place. Every t
 - `?tour=slow`, `?tour=fast` or `?tour=paused` starts the tour.
 - `?climate=mild` (no winter), `tropical` (summer all year) or `wet` (a short mild winter, like Istanbul) gives a test climate.
 - `?land=flat`, `hills`, `steep` or `river` gives test land: the mountains and the water of the place.
-- `?mode=classic&cell=4&color=tinted` shows a display mode: `pixel`, `mosaic`, `classic`, `blocks`, `dense`, `dots` or `braille`, a cell size of 1, 2, 3, 4, 6 or 8, and a color of `color`, `tinted`, `green` or `mono`.
+- `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
 - `?panel=off` leaves the panel out. `?edit` allows the edit mode.
 - `?icons` shows all weather icons big, by day and by night. `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&weather=snow`.

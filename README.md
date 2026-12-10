@@ -6,7 +6,7 @@ A pixel-art world drawn in code, where every cell of the grid can be a pixel, a 
 
 ![The camera goes once around the world: summer, autumn, winter and spring](media/tour.gif)
 
-![The same autumn scene in 4 display modes, left to right: Pixel, Mosaic, Classic characters and Braille](media/display-modes.png)
+![The same autumn scene in 4 display modes, left to right: Pixel, Mosaic, ASCII characters and Braille](media/display-modes.png)
 
 ## How it's built
 
@@ -19,7 +19,7 @@ A pixel-art world drawn in code, where every cell of the grid can be a pixel, a 
 
 ## Features
 
-- Display modes: the whole scene can be shown in cells of 1 to 8 pixels. **Pixel** is the scene as drawn (bigger cells give a coarser pixel mosaic), **Mosaic** turns it into small stone tiles with grout, like a church mosaic, and **Classic**, **Blocks**, **Dense**, **Dots** and **Braille** draw a character in each cell, picked by its brightness, in color, tinted, green or mono. The clock, the place name and the weather stay in the pixel font. The browser remembers the look
+- Display modes: the whole scene can be shown in cells of 1 to 3 pixels. **Pixel** is the scene as drawn (bigger cells give a coarser pixel mosaic), **Mosaic** turns it into small stone tiles with grout, like a church mosaic, and **ASCII**, **Dots** and **Braille** draw a character in each cell, picked by its brightness and the ink of each character. Every mode gives off the same light as the scene. The clock, the place name and the weather stay in the pixel font. The browser remembers the look
 - Shows the current time as `HH:MM:SS`, in a bold pixel font drawn in code. The place name above it and the weather under it use the same font, one size smaller, with letters and accents
 - A different scene for each season:
   - **Spring**: snowy mountains behind a lake, a flower meadow, trees that fit the place (fresh green, cream-white bird cherry in the Nordic countries, pink cherry in Japan), the park bench with tulips by it, butterflies, a fish that jumps in the lake, and falling petals from the blossom trees

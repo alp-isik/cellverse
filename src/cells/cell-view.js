@@ -3,29 +3,55 @@
 // mean color of its part of the source. Use it as the last step of a frame, so the drawing code before
 // it does not change.
 //   const view = createCellView(targetCanvas);
-//   view.draw(sourceCanvas, { mode: "classic", cell: 4, color: "tinted" }, screenWidth);
+//   view.draw(sourceCanvas, { mode: "ascii", cell: 3 }, screenWidth);
 // Speed: the character and mosaic modes write all cells into one ImageData and put it on the target
 // in one call. A bitmap of each character is made once per size (see glyphs.js). So the time follows
 // the size of the target, not the number of cells.
 
 import { getMode } from "./character-sets.js";
-import { getGridSize, pickCharacters } from "./cell-math.js";
+import { getGridSize, getInkShares, makeLevelTable, pickCharacters } from "./cell-math.js";
 import { getGlyphMasks } from "./glyphs.js";
-import { FACE, GROUT, LIT_EDGE, getTileShapes, getTileShifts } from "./mosaic.js";
+import { FACE, GROUT, LIT_EDGE, getTileShapes, getTileShares, getTileShifts } from "./mosaic.js";
 
 // The character and mosaic modes draw the target at most this many pixels wide. CSS scales it up
 // sharp. A wider target takes longer to write and shows little more.
 const MAX_TARGET_WIDTH = 1920;
-// The characters are a little brighter than their cell, because a character covers only part of it.
-const INK_BOOST = 1.25;
-// In the Tinted style, the background of a cell is its color at this share.
-const TINT_SHARE = 0.3;
+// The light rule: every cell gives off the same light as its part of the scene, so no mode is darker
+// than Pixel. A character is this much brighter than its cell, and the paper behind it gets the rest
+// of the light (see getPaper).
+const INK_BOOST = 1.6;
 // The tiles of the mosaic catch the light on their top and left edge.
 const LIT_EDGE_BOOST = 1.2;
 const LIT_EDGE_ADD = 10;
 // The grout takes a little of the color around it, so it is darker at night.
 const GROUT_SHARE = 0.25;
 const GROUT_BASE = [16, 14, 12];
+
+// The paper color of one channel, so that the ink on inkShare of the cell and the paper on the rest
+// give the cell's own value on average: inkShare * ink + (1 - inkShare) * paper = value.
+function getPaper(value, ink, inkShare) {
+  if (inkShare >= 1) {
+    return 0;
+  }
+  return Math.max(0, (value - inkShare * ink) / (1 - inkShare));
+}
+
+// The grout of a mosaic tile for one channel: dark, with a little of the cell color. Where the cell is
+// so bright that the face and the lit edge are full and still give too little light, the grout gets
+// the rest, so a tile in a bright sky is as bright as its cell.
+function getTileGrout(value, base, shares) {
+  const dark = value * GROUT_SHARE + base;
+  const needed = (value - (shares[FACE] + shares[LIT_EDGE]) * 255) / shares[GROUT];
+  return Math.min(255, Math.max(dark, needed));
+}
+
+// The face of a mosaic tile for one channel, so that the face, the lit edge (LIT_EDGE_BOOST times the
+// face, plus LIT_EDGE_ADD) and the grout give the cell's own value on average. shares holds the share
+// of each part of a tile at this size.
+function getTileFace(value, grout, shares) {
+  const rest = value - shares[GROUT] * grout - shares[LIT_EDGE] * LIT_EDGE_ADD;
+  return Math.max(0, rest / (shares[FACE] + shares[LIT_EDGE] * LIT_EDGE_BOOST));
+}
 
 // One color as a 32-bit pixel of an ImageData. Every browser stores the bytes as R, G, B, A in memory,
 // and the processors they run on read a 32-bit number with its lowest byte first, so R is the low byte.
@@ -35,6 +61,58 @@ function packColor(red, green, blue) {
   );
 }
 
+// The value count of one color channel.
+const CHANNEL_VALUES = 256;
+// The ink color of each channel value (see INK_BOOST).
+const INK = new Uint8Array(CHANNEL_VALUES);
+for (let value = 0; value < CHANNEL_VALUES; value++) {
+  INK[value] = Math.min(255, value * INK_BOOST);
+}
+
+const inkCache = new Map();
+const tileLightCache = new Map();
+
+// For a character set at one size: its level table (see makeLevelTable), and for each character the
+// paper color of each channel value (see getPaper). Made once and kept: the math for each channel of
+// each cell is too slow at cell 1.
+function getInk(characters, size, masks) {
+  const key = characters + " " + size;
+  if (!inkCache.has(key)) {
+    const shares = getInkShares(masks);
+    const papers = shares.map((share) => {
+      const paper = new Uint8Array(CHANNEL_VALUES);
+      for (let value = 0; value < CHANNEL_VALUES; value++) {
+        paper[value] = getPaper(value, INK[value], share);
+      }
+      return paper;
+    });
+    inkCache.set(key, { levels: makeLevelTable(shares), papers });
+  }
+  return inkCache.get(key);
+}
+
+// For the mosaic tiles of one size: the grout and the face of each channel value, per channel (the
+// grout base differs per channel). Made once and kept, like getInk.
+function getTileLight(size) {
+  if (!tileLightCache.has(size)) {
+    const shares = getTileShares(size);
+    const grouts = [];
+    const faces = [];
+    for (let channel = 0; channel < 3; channel++) {
+      const grout = new Uint8Array(CHANNEL_VALUES);
+      const face = new Float32Array(CHANNEL_VALUES);
+      for (let value = 0; value < CHANNEL_VALUES; value++) {
+        grout[value] = getTileGrout(value, GROUT_BASE[channel], shares);
+        face[value] = getTileFace(value, grout[value], shares);
+      }
+      grouts.push(grout);
+      faces.push(face);
+    }
+    tileLightCache.set(size, { grouts, faces });
+  }
+  return tileLightCache.get(size);
+}
+
 export function createCellView(target) {
   const targetContext = target.getContext("2d");
   const reader = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -42,9 +120,8 @@ export function createCellView(target) {
   let imagePixels = null;
   // Kept from frame to frame, so a frame needs no new memory.
   let indexes = new Uint8Array(0);
-  let shaped = new Float32Array(0);
 
-  // Draws the source on the target in the look { mode, cell, color }. screenWidth is how many screen
+  // Draws the source on the target in the look { mode, cell }. screenWidth is how many screen
   // pixels wide the target shows. Returns the grid: { columns, rows }.
   function draw(source, look, screenWidth) {
     const mode = getMode(look.mode);
@@ -62,7 +139,7 @@ export function createCellView(target) {
     if (mode.kind === "mosaic") {
       writeTiles(pixels, grid, glyphSize);
     } else {
-      writeCharacters(pixels, grid, glyphSize, mode.characters, look.color);
+      writeCharacters(pixels, grid, glyphSize, mode.characters);
     }
     targetContext.putImageData(image, 0, 0);
     return grid;
@@ -126,48 +203,26 @@ export function createCellView(target) {
 
   // Writes the character of each cell: every pixel of its bitmap gets the ink or the paper color.
   // The loop goes along the rows of the target, so it writes the memory in order.
-  function writeCharacters(pixels, grid, glyphSize, characters, colorStyle) {
+  function writeCharacters(pixels, grid, glyphSize, characters) {
     const { columns, rows } = grid;
     const cellCount = columns * rows;
     if (indexes.length < cellCount) {
       indexes = new Uint8Array(cellCount);
-      shaped = new Float32Array(cellCount);
     }
-    const characterCount = [...characters].length;
-    pickCharacters(pixels, cellCount, characterCount, indexes, shaped);
     const masks = getGlyphMasks(characters, glyphSize);
+    const ink = getInk(characters, glyphSize, masks);
+    pickCharacters(pixels, cellCount, ink.levels, indexes);
     const width = columns * glyphSize;
     const inkRow = new Int32Array(columns);
     const paperRow = new Int32Array(columns);
     const maskRow = new Array(columns);
-    const black = packColor(0, 0, 0);
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
         const cell = row * columns + column;
         const i = cell * 4;
-        const red = pixels[i];
-        const green = pixels[i + 1];
-        const blue = pixels[i + 2];
-        const light = shaped[cell];
-        let paper = black;
-        let ink;
-        if (colorStyle === "green") {
-          ink = packColor(0, (80 + light * 175) | 0, (40 + light * 60) | 0);
-        } else if (colorStyle === "mono") {
-          const grey = (light * 255) | 0;
-          ink = packColor(grey, grey, grey);
-        } else {
-          ink = packColor((red * INK_BOOST) | 0, (green * INK_BOOST) | 0, (blue * INK_BOOST) | 0);
-        }
-        if (colorStyle === "tinted") {
-          paper = packColor(
-            (red * TINT_SHARE) | 0,
-            (green * TINT_SHARE) | 0,
-            (blue * TINT_SHARE) | 0,
-          );
-        }
-        inkRow[column] = ink;
-        paperRow[column] = paper;
+        const paper = ink.papers[indexes[cell]];
+        inkRow[column] = packColor(INK[pixels[i]], INK[pixels[i + 1]], INK[pixels[i + 2]]);
+        paperRow[column] = packColor(paper[pixels[i]], paper[pixels[i + 1]], paper[pixels[i + 2]]);
         maskRow[column] = masks[indexes[cell]];
       }
       for (let y = 0; y < glyphSize; y++) {
@@ -192,6 +247,9 @@ export function createCellView(target) {
   function writeTiles(pixels, grid, glyphSize) {
     const { columns, rows } = grid;
     const shapes = getTileShapes(glyphSize);
+    const light = getTileLight(glyphSize);
+    const [groutReds, groutGreens, groutBlues] = light.grouts;
+    const [faceReds, faceGreens, faceBlues] = light.faces;
     const shifts = getTileShifts(columns, rows);
     const width = columns * glyphSize;
     const palette = new Int32Array(columns * 3);
@@ -201,13 +259,13 @@ export function createCellView(target) {
         const cell = row * columns + column;
         const i = cell * 4;
         const f = cell * 3;
-        const red = pixels[i] * shifts.factors[f];
-        const green = pixels[i + 1] * shifts.factors[f + 1];
-        const blue = pixels[i + 2] * shifts.factors[f + 2];
+        const red = faceReds[pixels[i]] * shifts.factors[f];
+        const green = faceGreens[pixels[i + 1]] * shifts.factors[f + 1];
+        const blue = faceBlues[pixels[i + 2]] * shifts.factors[f + 2];
         palette[column * 3 + GROUT] = packColor(
-          (pixels[i] * GROUT_SHARE + GROUT_BASE[0]) | 0,
-          (pixels[i + 1] * GROUT_SHARE + GROUT_BASE[1]) | 0,
-          (pixels[i + 2] * GROUT_SHARE + GROUT_BASE[2]) | 0,
+          groutReds[pixels[i]],
+          groutGreens[pixels[i + 1]],
+          groutBlues[pixels[i + 2]],
         );
         palette[column * 3 + FACE] = packColor(red | 0, green | 0, blue | 0);
         palette[column * 3 + LIT_EDGE] = packColor(
