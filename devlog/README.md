@@ -48,6 +48,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests) |
 | 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts) |
 | 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan) |
+| 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water) |
 
 ## 1. First clock
 
@@ -767,6 +768,14 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Fixed: for a searched city, the shown hour could be one off near the computer's own clock change (Sydney seen from Oslo on 29 March: 11:30 for 10:30). `toShownTime` now builds the date from the city's wall clock. A unit test checks it, and failed on the old code.
 - Changed: the puddles on the path have a ragged edge, a soft rim of wet mud, the sky and a tree in the water, and rain rings when it rains.
 - Fixed (from the code review of the afk branch): the puddle rain rings got the night tint twice, and now follow the amount of rain like the lake rings. Beach walkers wear summer clothes at night and below 20 °C, and no sun hats at night. The city search finds "Ås" also when it is typed as "A" and a ring, like on a Mac (`normalize("NFC")`). The weather line hangs under the clock, so it takes no room while the weather is not known, and the clock still stays in place when it comes. Unit tests (clothes, search) and a UI test (the weather line) check them, and failed on the old code. The puddles are checked with the rain and storm screenshots.
+
+## 45. Puddles that look like water
+
+2026-12-10 (afk run)
+
+- Changed: the puddles on the path looked like grey patches (Alp: "needs work to be more realistic"). Seen from the hill, a puddle is wide and flat and mirrors the sky. Now each one is 5 to 10 steps wide, mostly the light sky, with a dark band on its far row where the far side of the path shows in it. The outline is uneven and not the same on both sides, half of them have a second, smaller pool at one end, the wet mud is only in spots, and two small drops of water lie near each one. The rain rings are dark on the light water. Checked with all rain screenshots (autumn, spring, the wet winter, the hills, the river, Cappadocia at sunrise).
+
+![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
 
 ## Next
 
