@@ -34,7 +34,7 @@ const CASES = [
   { name: "mild winter storm", values: { climate: "wet", season: "winter", hour: 12, weather: "storm" } },
   // The summer lake, at a place away from the sea (see summer-lake.js).
   { name: "summer lake day", values: { land: "hills", season: "summer", hour: 12 } },
-  // The water of the place (see water-kinds.js): a river, the open sea in winter, and fields in a join.
+  // The water of the place (see water.js): a river, the open sea in winter, and fields in a join.
   { name: "river spring day", values: { land: "river", season: "spring", hour: 12 } },
   { name: "sea winter day", values: { land: "steep", season: "winter", hour: 12 } },
   { name: "fields join autumn-winter", values: { land: "flat", tour: "paused", cam: 1.5, hour: 12 } },

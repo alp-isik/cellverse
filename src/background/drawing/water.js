@@ -1,6 +1,7 @@
-// The water in front of the far shore, by the kind of water the shown place has (see getWaterKind in
-// place/land.js). The lake scenes (spring, the summer lake, autumn, the winter lake and the park) use
-// it, so each one fits the land of the place:
+// Water: the water bands, the drifting shine and the reflection of the sun or moon, and the water in
+// front of the far shore, by the kind of water the shown place has (see getWaterKind in place/land.js).
+// The lake scenes (spring, the summer lake, autumn, the winter lake and the park) use it, so each one
+// fits the land of the place:
 // - lake: water from the horizon to the shore at y 140.
 // - sea: the same, in the colors of the sea, with white caps, and rocks and seaweed along the shore.
 // - river: fields from the horizon down to the far bank (see far-fields.js), then the river, which
@@ -8,12 +9,10 @@
 // - none: fields from the horizon down to the ground in front.
 // While the land is not known, the scenes show the lake.
 
-import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel } from "./canvas.js";
+import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, toFinePixel } from "./canvas.js";
 import { pseudoRandom } from "./math.js";
-import { drawLake } from "./landscape.js";
 import { drawBands } from "./shapes.js";
 import { drawFarFields, getHazyFieldColor } from "./far-fields.js";
-import { drawReflection } from "../sky/sky.js";
 import { drawRainRings } from "../weather/rain.js";
 
 // The rocks and the seaweed of a sea shore, the same in every season. A season with snow puts snow on
@@ -25,6 +24,56 @@ export const SEA_SHORE_COLORS = {
   seaweed: "#4c5226",
   seaFoam: "#eef4f6",
 };
+
+// Water bands from the horizon down to bandsBottomY, as in the scene, and then the last band
+// on down to the bottom edge. In a join the ground can start lower than in the season itself,
+// so the water must go on below it.
+export function drawWaterDownToBottom(waterColors, bandsBottomY, fromX, toX) {
+  drawBands(waterColors, HORIZON_Y, bandsBottomY, fromX, toX);
+  ctx.fillStyle = waterColors[waterColors.length - 1];
+  ctx.fillRect(fromX, bandsBottomY, toX - fromX, HEIGHT - bandsBottomY);
+}
+
+// A lake between the far shore and the ground in front. Short light lines drift on the water,
+// and the sun or moon shines on it. shines come from makeRandomPoints. bottomY is in grid steps.
+export function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
+  drawBands(waterColors, HORIZON_Y, bottomY);
+
+  ctx.fillStyle = shineColor;
+  shines.forEach((shine, i) => {
+    const drift = Math.round(Math.sin(time * 0.6 + i) * 2);
+    ctx.fillRect(shine.x + drift, shine.y, shine.length, 1);
+  });
+
+  drawReflection(sky, HORIZON_Y, bottomY, time);
+  drawRainRings(HORIZON_Y, bottomY, time, sky);
+}
+
+// The sun or moon shines on water: a column of lines that gets thinner toward the viewer.
+// sky holds the sky colors and the position of the sun or moon.
+// fromX and toX keep the lines inside the water of this scene, so they never reach over the land
+// of the strip next to it. A join draws its own lines (see joins.js).
+export function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
+  // Under a full cloud cover, the sun or moon is hidden, so it has no reflection (see weather.js).
+  if (sky.colors.isLightHidden === true) {
+    return;
+  }
+  // A thinner moon gives a fainter reflection, and a new moon none (see moon.js).
+  // A join can fade the reflection already (see joins.js), so keep its fade and add this one to it.
+  const startAlpha = ctx.globalAlpha;
+  ctx.globalAlpha = startAlpha * sky.colors.lightStrength;
+  ctx.fillStyle = sky.colors.reflection;
+  for (let y = topY + 1; y < bottomY; y += 1) {
+    const distance = y - topY;
+    const width = Math.max(2, 28 - distance * 0.5 + Math.sin(time * 3 + y) * 4);
+    const leftX = Math.max(fromX, toFinePixel(sky.lightPosition.x - width / 2));
+    const rightX = Math.min(toX, toFinePixel(sky.lightPosition.x - width / 2) + toFinePixel(width));
+    if (rightX > leftX) {
+      ctx.fillRect(leftX, y, rightX - leftX, FINE_PIXEL);
+    }
+  }
+  ctx.globalAlpha = startAlpha;
+}
 
 // The kind of water of the shown place: "sea", "lake", "river", "none", or null while it is not known.
 // main.js sets it in each frame.

@@ -1,6 +1,6 @@
 // The summer lake: summer at a place away from the sea, like Ås (see getPlaceSceneRing in season.js).
 // The beach needs the sea, so an inland place gets this in its place. By a river or with no water
-// near, the river or fields take the place of the lake (see water-kinds.js). By a lake: deep summer blue, a
+// near, the river or fields take the place of the lake (see water.js). By a lake: deep summer blue, a
 // meadow with summer flowers, leafy trees, the park bench, a wooden jetty out into the lake and water
 // lilies along the shore.
 
@@ -15,17 +15,15 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
+  MOUNTAIN_HELPER_COLORS,
   NEAR_MOUNTAINS,
   drawMountains,
-  drawWaterDownToBottom,
-  MOUNTAIN_HELPER_COLORS,
-  getPointsInStrip,
-} from "../drawing/landscape.js";
+} from "../drawing/mountains.js";
 import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
 import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
@@ -37,13 +35,14 @@ import { ROAD_COLORS } from "../drawing/far-fields.js";
 import {
   drawFieldsOfPlace,
   drawPlaceWater,
+  drawWaterDownToBottom,
+  getFarShoreColor,
   getFishTopY,
   getShownWaterKind,
   hasWaterInFront,
-  getFarShoreColor,
-} from "../drawing/water-kinds.js";
+} from "../drawing/water.js";
 
-// The fields of summer by a river or with no water near (see water-kinds.js): golden wheat, green
+// The fields of summer by a river or with no water near (see water.js): golden wheat, green
 // pasture, pale barley, deep green crops and cut hay. The even ones have furrows in farFieldStripes.
 // The other summer scenes use them too, for a join next to fields.
 export const SUMMER_FIELD_COLORS = {

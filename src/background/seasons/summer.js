@@ -13,7 +13,13 @@ import {
   toFinePixel,
   worldOffsetX,
 } from "../drawing/canvas.js";
-import { easeInOut, makeRandomPoints, pseudoRandom, toRadians } from "../drawing/math.js";
+import {
+  easeInOut,
+  getPointsInStrip,
+  makeRandomPoints,
+  pseudoRandom,
+  toRadians,
+} from "../drawing/math.js";
 import { drawBands, drawColorPicture, drawLine } from "../drawing/shapes.js";
 import {
   drawModels,
@@ -23,7 +29,7 @@ import {
   makeModel,
 } from "../drawing/models.js";
 import { UMBRELLA_CROWN, drawBush, makeStrokeTreeModel } from "../drawing/trees.js";
-import { drawReflection } from "../sky/sky.js";
+import { drawReflection } from "../drawing/water.js";
 import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { drawBoatOnPiece } from "../world/boat.js";
 import { drawRainRings } from "../weather/rain.js";
@@ -32,7 +38,6 @@ import { SUMMER_FIREFLY_COUNT, drawFireflies, drawGulls, isNight } from "../life
 import { getWindStrength, isTooStormyToBeOut } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { metersToSteps } from "../drawing/sizes.js";
-import { getPointsInStrip } from "../drawing/landscape.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.

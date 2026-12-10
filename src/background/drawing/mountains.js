@@ -1,11 +1,8 @@
-// The far view: two rows of mountains along the horizon, and the lake in front of them.
+// The far view: two rows of mountains along the horizon.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
+import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
 import { mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
-import { drawBands } from "./shapes.js";
-import { drawReflection } from "../sky/sky.js";
-import { drawRainRings } from "../weather/rain.js";
 
 // The colors the mountains mix in for the light side, the shade and the shaded snow.
 // Each season with mountains puts them in its own colors, so the sky's tint darkens them at night,
@@ -133,37 +130,3 @@ function drawMountainStrokes(range, color, snowStrokeColor, helpers, fromX, toX,
   }
 }
 
-// Water bands from the horizon down to bandsBottomY, as in the scene, and then the last band
-// on down to the bottom edge. In a join the ground can start lower than in the season itself,
-// so the water must go on below it.
-export function drawWaterDownToBottom(waterColors, bandsBottomY, fromX, toX) {
-  drawBands(waterColors, HORIZON_Y, bandsBottomY, fromX, toX);
-  ctx.fillStyle = waterColors[waterColors.length - 1];
-  ctx.fillRect(fromX, bandsBottomY, toX - fromX, HEIGHT - bandsBottomY);
-}
-
-// A lake between the far shore and the ground in front. Short light lines drift on the water,
-// and the sun or moon shines on it. shines come from makeRandomPoints. bottomY is in grid steps.
-export function drawLake(waterColors, shineColor, shines, time, sky, bottomY) {
-  drawBands(waterColors, HORIZON_Y, bottomY);
-
-  ctx.fillStyle = shineColor;
-  shines.forEach((shine, i) => {
-    const drift = Math.round(Math.sin(time * 0.6 + i) * 2);
-    ctx.fillRect(shine.x + drift, shine.y, shine.length, 1);
-  });
-
-  drawReflection(sky, HORIZON_Y, bottomY, time);
-  drawRainRings(HORIZON_Y, bottomY, time, sky);
-}
-
-// The points of a season's ground details (like flowers or fallen leaves), for a strip of a join from
-// fromX to toX, in the season's own x: the points with an x from 0 up to the strip's width, moved into
-// the strip, and only those below the ground edge (getGroundTopY), so none lie on the water.
-export function getPointsInStrip(points, fromX, toX, getGroundTopY) {
-  const width = toX - fromX;
-  return points
-    .filter((point) => point.x < width)
-    .map((point) => ({ ...point, x: point.x + fromX }))
-    .filter((point) => point.y >= getGroundTopY(point.x) + 2);
-}

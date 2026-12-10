@@ -355,32 +355,6 @@ export function drawBirds(skyColors, time, season) {
   }
 }
 
-// The sun or moon shines on water: a column of lines that gets thinner toward the viewer.
-// sky holds the sky colors and the position of the sun or moon.
-// fromX and toX keep the lines inside the water of this scene, so they never reach over the land
-// of the strip next to it. A join draws its own lines (see joins.js).
-export function drawReflection(sky, topY, bottomY, time, fromX = 0, toX = WIDTH) {
-  // Under a full cloud cover, the sun or moon is hidden, so it has no reflection (see weather.js).
-  if (sky.colors.isLightHidden === true) {
-    return;
-  }
-  // A thinner moon gives a fainter reflection, and a new moon none (see moon.js).
-  // A join can fade the reflection already (see joins.js), so keep its fade and add this one to it.
-  const startAlpha = ctx.globalAlpha;
-  ctx.globalAlpha = startAlpha * sky.colors.lightStrength;
-  ctx.fillStyle = sky.colors.reflection;
-  for (let y = topY + 1; y < bottomY; y += 1) {
-    const distance = y - topY;
-    const width = Math.max(2, 28 - distance * 0.5 + Math.sin(time * 3 + y) * 4);
-    const leftX = Math.max(fromX, toFinePixel(sky.lightPosition.x - width / 2));
-    const rightX = Math.min(toX, toFinePixel(sky.lightPosition.x - width / 2) + toFinePixel(width));
-    if (rightX > leftX) {
-      ctx.fillRect(leftX, y, rightX - leftX, FINE_PIXEL);
-    }
-  }
-  ctx.globalAlpha = startAlpha;
-}
-
 // More clouds when it is cloudy: they drift slower and lower than the 3 clouds of a clear day.
 export const WEATHER_CLOUDS = [
   { x: 80, y: 34, speed: 1.5, puffs: BIG_CLOUD },

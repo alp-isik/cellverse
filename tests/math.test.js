@@ -1,7 +1,7 @@
 // The details of a season (like flowers), moved into a strip of a join.
 
 import { describe, expect, it } from "vitest";
-import { getPointsInStrip } from "../src/background/drawing/landscape.js";
+import { getPointsInStrip } from "../src/background/drawing/math.js";
 
 describe("getPointsInStrip", () => {
   it("moves the points into the strip, and keeps only those below the ground edge", () => {

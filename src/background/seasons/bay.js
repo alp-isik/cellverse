@@ -13,18 +13,16 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
-  NEAR_MOUNTAINS,
-  drawLake,
-  drawMountains,
-  drawWaterDownToBottom,
   MOUNTAIN_HELPER_COLORS,
-  getPointsInStrip,
-} from "../drawing/landscape.js";
+  NEAR_MOUNTAINS,
+  drawMountains,
+} from "../drawing/mountains.js";
+import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
 import { drawShoreForest, drawShoreLine, makeLeafyTreeModel, makeShoreForestModels } from "../drawing/trees.js";
 import { drawGrassBlades, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
@@ -36,7 +34,7 @@ import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const BAY_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
-  // The fields for a join next to a scene with fields (see water-kinds.js).
+  // The fields for a join next to a scene with fields (see water.js).
   ...SUMMER_FIELD_COLORS,
   // Green hills, with no snow: a warm place. The far ones are paler and bluer.
   farMountain: "#8fb3a6",

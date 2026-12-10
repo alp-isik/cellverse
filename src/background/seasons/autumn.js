@@ -1,4 +1,4 @@
-// Autumn: the view from a hill over a lake (or the sea, a river or fields, see water-kinds.js), with
+// Autumn: the view from a hill over a lake (or the sea, a river or fields, see water.js), with
 // colorful trees and falling leaves.
 
 import {
@@ -12,17 +12,15 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
+  MOUNTAIN_HELPER_COLORS,
   NEAR_MOUNTAINS,
   drawMountains,
-  drawWaterDownToBottom,
-  MOUNTAIN_HELPER_COLORS,
-  getPointsInStrip,
-} from "../drawing/landscape.js";
+} from "../drawing/mountains.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
 import { drawGrassBlades } from "../drawing/grass.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
@@ -37,12 +35,13 @@ import {
   drawFieldsOfPlace,
   drawPlaceWater,
   drawSeaShore,
+  drawWaterDownToBottom,
+  getFarShoreColor,
   getFishTopY,
   getPlaceWaterColors,
   hasWaterInFront,
   hasWaterToTheHorizon,
-  getFarShoreColor,
-} from "../drawing/water-kinds.js";
+} from "../drawing/water.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const AUTUMN_COLORS = {
@@ -52,11 +51,11 @@ export const AUTUMN_COLORS = {
   mountain: "#7189c8",
   lake: ["#5f8fc4", "#4f7fb6", "#4472a8"],
   lakeShine: "#8fb5dd",
-  // By the sea (see water-kinds.js): a greyer blue than the lake, and the rocky shore.
+  // By the sea (see water.js): a greyer blue than the lake, and the rocky shore.
   sea: ["#5888b0", "#4a78a2", "#3e6a94"],
   seaShine: "#88b0d4",
   ...SEA_SHORE_COLORS,
-  // The fields of a place by a river or with no water near (see water-kinds.js), after the harvest:
+  // The fields of a place by a river or with no water near (see water.js), after the harvest:
   // ploughed soil, faded pasture, stubble, green winter wheat and yellowed grass. The even ones have
   // furrows in farFieldStripes.
   farFields: ["#8a6440", "#a2ac5a", "#dcb868", "#7c9a4a", "#74523a", "#c8b05a"],

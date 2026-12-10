@@ -1,15 +1,17 @@
 // Sunrise and sunset, the height and path of the sun, and the sky they give.
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
 import {
   getSkyLightPosition,
+  getSunDate,
   getSunHeight,
   getSunTimes,
   getTimeOfDay,
   isSunUp,
 } from "../src/background/sky/sun.js";
 import { place } from "../src/place/place.js";
+import { setTestValue } from "../src/core/test-values.js";
 import { getSkyColors } from "../src/background/sky/sky.js";
 import { HORIZON_Y } from "../src/background/drawing/canvas.js";
 
@@ -148,5 +150,25 @@ describe("a sunset after midnight", () => {
   it("has the same sky just before and just after midnight", () => {
     const times = getTromsoMayTimes();
     expect(getSkyColors(0.01, times)).toEqual(getSkyColors(23.99, times));
+  });
+});
+
+describe("getSunDate", () => {
+  afterEach(() => {
+    setTestValue("season", null);
+    vi.unstubAllGlobals();
+  });
+
+  it("gives a test summer a summer day south of the equator too", () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    setTestValue("season", "summer");
+    const now = new Date(2026, 10, 21, 12);
+    place.latitude = 59.91;
+    place.longitude = 10.75;
+    expect(getSunDate(now).getMonth()).toBe(6);
+    // Sydney, with a place no other test uses, so its climate is not known.
+    place.latitude = -33.87;
+    place.longitude = 151.21;
+    expect(getSunDate(now).getMonth()).toBe(0);
   });
 });
