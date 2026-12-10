@@ -52,6 +52,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies) |
 | 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench) |
 | 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach) |
+| 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world) |
 
 ## 1. First clock
 
@@ -812,6 +813,16 @@ This is how my weather app looked. It was my first app with the Open-Meteo API, 
 - Changed: the city search is a real combobox (the WAI-ARIA pattern), so a screen reader hears the list and the city the arrow keys mark. Tab no longer stops on each city: the arrows move through the list. Same look. The search message ("No city found", a network error) is now read out the first time too, and a failed search clears the list of the older text, so a click can no longer pick from it.
 
 ![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
+
+## 49. One clock for the whole world
+
+2026-12-10
+
+- Changed: all motion runs on one world clock that follows the day speed (Alp: "the entire simulation should have the time as a thing theyre connected as"). Pause freezes the people, animals, boats, rain, waves and clouds. A fast day moves them faster, capped so they stay visible: 4x at 1 min/s, 8x at 10 min/s, 16x at 1 h/s. The settled snow grows on it too. The camera tour and the frame rate stay on real time.
+- Changed: the older couple stops now and then, not every round: a list of 12 rounds, 0 (a walk past) to 30 seconds (Alp: "maybe randomize it a lil bit").
+- Fixed: the couple stood still in the scenes without a bench (winter, the beach, the bay, the harbour, the rainforest) and in snow (Alp: "if the bench doesnt exist dont make em wait"). There they now stroll slower over the middle of the scene, so they reach the joins at the same moment as in the bench scenes.
+- Learned: the full day speed is too fast to see: at 1 h/s a boat would cross the screen about 50 times a second.
+- Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: only the beach and snow cases changed; a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
 
 ## Next
 
