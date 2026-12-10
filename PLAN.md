@@ -8,6 +8,8 @@ Last update: 2026-12-10.
 
 ## Now
 
+First: review the `afk` branch before new work here. Its report is in `HANDOFF.md` on that branch.
+
 In this order. Each item with "plan first" needs a plan and Alp's yes before the build.
 
 - [ ] **Sort the display modes** (Alp, 2026-12-10). Plan first. It comes before the dark frame (Alp's yes, 2026-12-10). Alp's view: Mosaic is his favorite ("it has an awesome vibe"). Keep Pixel; drop Blocks (it looks like Pixel until the cell is 1 pixel, and Pixel looks better). Keep Classic, renamed "ASCII". Keep Dots. Not sure: Dense and Braille. The light is not the same in each mode (Braille looks much brighter than ASCII): one brightness rule for all character modes. Hide each control that does nothing in the shown mode (the Color row does nothing in some modes). Alp: "if a UI element doesn't work on some of them, prob shouldn't show for that section".
