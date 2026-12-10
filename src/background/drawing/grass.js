@@ -1,6 +1,7 @@
 // Grass: thin blades scattered over the ground, and tufts.
 
 import { FINE_PIXEL, PIXELS_PER_STEP, ctx } from "./canvas.js";
+import { makeModel } from "./models.js";
 
 // Thin grass blades scattered over the ground, in 3 shades.
 // Blades lower on the screen are taller, because they are closer.
@@ -38,4 +39,10 @@ export function drawGrassTuft(centerX, groundY, width, grassColors) {
     ctx.fillRect(x, groundY - bladeHeight / 2, FINE_PIXEL, bladeHeight / 2);
     ctx.fillRect(x + lean, groundY - bladeHeight, FINE_PIXEL, bladeHeight / 2);
   }
+}
+
+// A grass tuft 10 steps wide. Its box takes in the dark patch and the blades (see drawGrassTuft).
+export function makeGrassTuftModel(name, x, y) {
+  const box = { left: x - 8, top: y - 4, width: 16, height: 6 };
+  return makeModel(name, box, (colors) => drawGrassTuft(x, y, 10, colors.grassTuft));
 }

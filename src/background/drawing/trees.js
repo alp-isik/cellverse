@@ -280,10 +280,15 @@ export function makeStrokeTreeModel(name, x, baseY, height, getLeaves, getFallen
   return model;
 }
 
+// A leafy tree as a model: a stroke tree with the season's leafyTree colors.
+export function makeLeafyTreeModel(name, x, baseY, height) {
+  return makeStrokeTreeModel(name, x, baseY, height, (colors) => colors.leafyTree);
+}
+
 // Fallen leaves or petals on the ground under a tree: a flat oval of small dabs around the foot of the
 // trunk, denser near the trunk, where the crown drops the most. fallenColors is a list of colors, or null
 // for none. pseudoRandom keeps the dabs in the same places in every frame.
-export function drawFallenUnderTree(x, baseY, height, fallenColors) {
+function drawFallenUnderTree(x, baseY, height, fallenColors) {
   if (fallenColors === null || fallenColors.length === 0) {
     return;
   }
@@ -415,7 +420,7 @@ export function getStrokeTreeColors(colors, leaves) {
 }
 
 // colors needs trunkLight, trunk, trunkShade, bark and leaves (4 shades, dark first).
-export function drawStrokeTree(tree, colors) {
+function drawStrokeTree(tree, colors) {
   const backClumps = tree.clumps.filter((clump) => !clump.isFront);
   const frontClumps = tree.clumps.filter((clump) => clump.isFront);
 

@@ -16,9 +16,6 @@ const COUNTRY_REGIONS = {
   "north-america": ["US", "CA"],
 };
 
-// The geocoding API marks a capital with this feature code.
-const CAPITAL_FEATURE_CODE = "PPLC";
-
 // The country code of a place, like "NO", or "" when it is not known.
 export function getCountryCode(city) {
   if (city === null || city.country_code === undefined) {
@@ -36,13 +33,6 @@ export function getRegion(city) {
     }
   }
   return "";
-}
-
-export function isCapital(city) {
-  if (city === null || city.feature_code !== CAPITAL_FEATURE_CODE) {
-    return false;
-  }
-  return true;
 }
 
 // The key of a city in a style table, like "NO/Bergen". The country is part of it, because many

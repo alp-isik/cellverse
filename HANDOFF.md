@@ -6,7 +6,7 @@ Run: desktop, started 2026-12-10 21:52, running
 
 ## Now
 
-Task 4: the layout moves of `/tidy-github cellverse` part C. The proposal of the scan agent has 20 items in a safe order (item 1: dead code and exact copies, item 2: one ground drawer, item 3: one SHORE_Y, ...). Next step: before item 1, take screenshots `node tools/screenshots/take-screenshots.js layout-before`, then do item 1, run `npm test` (PowerShell), `npm run build`, screenshots `layout-after` and compare: all must be the same.
+Task 4: the layout moves of `/tidy-github cellverse` part C, one commit per item. Next: item 2. Proof per item: `npm test` (PowerShell), `npm run build`, then `node tools/screenshots/take-screenshots.js layout-2` and `node tools/screenshots/compare-screenshots.js layout-1 layout-2`: it must say 0 different.
 
 ## Tasks
 
@@ -14,4 +14,24 @@ Task 4: the layout moves of `/tidy-github cellverse` part C. The proposal of the
 2. [x] UI fixes by an agent: city search Enter (1), `?season=` date (4), tour status line (5), place name outline (10), panel grey (11), reduced motion incl. lightning (12), long place names (13), canvas label (14), sliders, tabs and Keys button (15), tab hover, 60 fps while the day runs fast (commit 3134511).
 3. [x] Docs fixes by an agent, checked: plan reshape (22), README for a hiring reader (23), README errors (24), Node version (16), license decision (27), devlog and quotes (29).
 4. [ ] Layout and code shape (17-21) with `/tidy-github cellverse` part C: one commit per item.
+   1. [x] Dead code and exact copies: `isCapital`, the `withSeededRandom` wrappers, one `makeGrassTuftModel` and `makeLeafyTreeModel`, exports no other file uses.
+   2. [ ] One ground drawer: `drawMeadowGround` in `grass.js`.
+   3. [ ] One shore line: `SHORE_Y` in `canvas.js`.
+   4. [ ] One picture drawer: `drawColorPicture` in `shapes.js`.
+   5. [ ] `core/storage.js`: saved JSON and flags.
+   6. [ ] `core/place-cache.js`: one answer cache for climate and OSM water.
+   7. [ ] `src/place/`: climate, land, OSM water, geocoding.
+   8. [ ] `place/place.js`: the place state out of `sun.js` and `city-search.js`.
+   9. [ ] `world/scenes.js`: the scene list out of `season.js`.
+   10. [ ] Season dates to `season.js`, one `getPlaceSunTimes`.
+   11. [ ] Water in `drawing/water.js`, `landscape.js` to `mountains.js`.
+   12. [ ] Split `sky.js`: sky colors, stars, clouds, birds.
+   13. [ ] Split `animals.js`: water animals, insects, land animals.
+   14. [ ] Split `summer.js` into `seasons/summer/`.
+   15. [ ] Split `people.js`: `life/walkers.js`.
+   16. [ ] Split `weather.js`: the widget and the weather in the scene.
+   17. [ ] Split `camera.js`: `world/world-view.js`.
+   18. [ ] Join trees: `world/join-trees.js`.
+   19. [ ] Split the panel: `ui/panel/`.
+   20. [ ] Split `edit.js`: `ui/edit/`.
 5. [ ] Close: `/simplify`, all checks, a fresh `/code-review`, the report.

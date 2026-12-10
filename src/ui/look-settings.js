@@ -9,7 +9,7 @@ export const LOOK_STORAGE_KEY = "pixel-window-look";
 
 // Pixel at cell 1 is the scene as it is drawn. Tinted is the first color style for the character modes:
 // plain Color leaves the dark parts of the scene too dark to read (Alp, 2026-12-09).
-export function getDefaultLook() {
+function getDefaultLook() {
   return { mode: "pixel", color: "tinted", cell: 1 };
 }
 

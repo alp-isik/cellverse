@@ -30,7 +30,7 @@ import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { SUMMER_FIREFLY_COUNT, drawFireflies, drawGulls, isNight } from "../life/animals.js";
 import { getWindStrength, isTooStormyToBeOut } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
-import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
+import { metersToSteps } from "../drawing/sizes.js";
 import { getPointsInStrip } from "../drawing/landscape.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 

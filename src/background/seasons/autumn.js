@@ -11,7 +11,7 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints, withSeededRandom } from "../drawing/math.js";
+import { makeRandomPoints } from "../drawing/math.js";
 import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
@@ -23,7 +23,7 @@ import {
   getPointsInStrip,
 } from "../drawing/landscape.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels, makeStrokeTreeModel } from "../drawing/trees.js";
-import { drawGrassBlades, drawGrassTuft } from "../drawing/grass.js";
+import { drawGrassBlades } from "../drawing/grass.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../drawing/bench.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawDucks, drawJumpingFish, drawSquirrel } from "../life/animals.js";
@@ -104,10 +104,9 @@ export const AUTUMN_MODELS = [
   makeAutumnTreeModel("yellow tree", 62, 168, 56, "yellowLeaves"),
   makeAutumnTreeModel("red tree", 262, 170, 60, "redLeaves"),
   makeAutumnTreeModel("orange tree 2", 300, 172, 84, "orangeLeaves"),
-  // A seeded random plans their leaves, so the other random parts of the scene stay the same. They stand
-  // behind the walk path (see walk-path.js), so they do not stand on it or cover the people.
-  withSeededRandom(11, () => makeAutumnTreeModel("small yellow tree", 98, 172, 34, "yellowLeaves")),
-  withSeededRandom(12, () => makeAutumnTreeModel("small red tree", 222, 172, 36, "redLeaves")),
+  // They stand behind the walk path (see walk-path.js), so they do not stand on it or cover the people.
+  makeAutumnTreeModel("small yellow tree", 98, 172, 34, "yellowLeaves"),
+  makeAutumnTreeModel("small red tree", 222, 172, 36, "redLeaves"),
 ];
 
 const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, LAKE_BOTTOM_Y - 4, 101);

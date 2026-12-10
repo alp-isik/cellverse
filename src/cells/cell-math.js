@@ -7,7 +7,7 @@ export function getGridSize(width, height, cellSize) {
 }
 
 // The brightness of a color from 0 to 1, as the eye sees it: green looks brightest, blue darkest.
-export function getBrightness(red, green, blue) {
+function getBrightness(red, green, blue) {
   return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
 }
 

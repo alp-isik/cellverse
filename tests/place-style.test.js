@@ -1,7 +1,7 @@
 // The one rule that picks how a place looks: city, then country, then region, then general.
 
 import { describe, expect, it } from "vitest";
-import { getCountryCode, getRegion, isCapital, pickPlaceStyle } from "../src/background/places/place-style.js";
+import { getCountryCode, getRegion, pickPlaceStyle } from "../src/background/places/place-style.js";
 
 const STYLES = {
   cities: { "NO/Bergen": "bergen" },
@@ -44,11 +44,5 @@ describe("place facts", () => {
   it("finds the region of a country", () => {
     expect(getRegion({ country_code: "TR" })).toBe("middle-east");
     expect(getRegion({ country_code: "PE" })).toBe("");
-  });
-
-  it("knows a capital by its feature code", () => {
-    expect(isCapital({ name: "Ankara", feature_code: "PPLC" })).toBe(true);
-    expect(isCapital({ name: "Istanbul", feature_code: "PPLA" })).toBe(false);
-    expect(isCapital(null)).toBe(false);
   });
 });
