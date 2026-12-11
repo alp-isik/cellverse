@@ -832,7 +832,7 @@ describe("the Globe view", () => {
         top: box.top,
         bottom: box.bottom,
         hasTop:
-          document.getElementById("place-card-title").checkVisibility() ||
+          document.getElementById("place-house").checkVisibility() ||
           document.getElementById("place-pin").checkVisibility(),
       };
     });
@@ -855,22 +855,24 @@ describe("the Globe view", () => {
     assert.ok(Math.abs((scene.left + scene.right) / 2 - 640) < 2);
   });
 
-  // The top of the card: the title ("Your location" with a house), or a pin before the place name.
+  // The icon before the place name in the card: a house for the visitor's own place, with "Your
+  // location" for a screen reader, or a pin for another place.
   function getCardTop() {
-    return page.evaluate(() => ({
-      title: document.getElementById("place-card-title").checkVisibility()
-        ? document.getElementById("place-card-title-text").textContent
-        : null,
-      hasPin: document.getElementById("place-pin").checkVisibility(),
-      placeName: document.getElementById("place-text").textContent,
-    }));
+    return page.evaluate(() => {
+      const house = document.getElementById("place-house");
+      return {
+        house: house.checkVisibility() ? house.getAttribute("aria-label") : null,
+        hasPin: document.getElementById("place-pin").checkVisibility(),
+        placeName: document.getElementById("place-text").textContent,
+      };
+    });
   }
 
-  it("titles the card Your location for the visitor's place, and puts a pin before another place's name", async () => {
+  it("puts a house before the name of the visitor's place, and a pin before another place's name", async () => {
     // A first visit: the start place is not the visitor's location.
     await openPage("?season=winter&hour=12&globe");
     await waitForLabel(/^The Earth from space/);
-    assert.deepEqual(await getCardTop(), { title: null, hasPin: true, placeName: "Oslo, Norway" });
+    assert.deepEqual(await getCardTop(), { house: null, hasPin: true, placeName: "Oslo, Norway" });
 
     // A visitor whose browser gave the location.
     await page.evaluate(() =>
@@ -879,7 +881,7 @@ describe("the Globe view", () => {
     await page.reload();
     await waitForLabel(/^The Earth from space/);
     const ownPlace = await getCardTop();
-    assert.equal(ownPlace.title, "Your location");
+    assert.equal(ownPlace.house, "Your location");
     assert.equal(ownPlace.hasPin, false);
 
     // A searched city, and back home with the house button.
@@ -895,9 +897,9 @@ describe("the Globe view", () => {
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.getElementById("place-pin").checkVisibility());
-    assert.deepEqual(await getCardTop(), { title: null, hasPin: true, placeName: "Tokyo, Japan" });
+    assert.deepEqual(await getCardTop(), { house: null, hasPin: true, placeName: "Tokyo, Japan" });
     await page.click("#place-home");
-    await page.waitForFunction(() => document.getElementById("place-card-title").checkVisibility());
+    await page.waitForFunction(() => document.getElementById("place-house").checkVisibility());
     assert.equal((await getCardTop()).hasPin, false);
   });
 
@@ -910,6 +912,110 @@ describe("the Globe view", () => {
     assert.ok(card.top <= 40, `the card starts at ${card.top}`);
     assert.ok(card.bottom <= panelTop, `the card ends at ${card.bottom}, the panel at ${panelTop}`);
     assert.ok(card.left >= 0 && card.right <= 390, `the card is ${card.left} to ${card.right}`);
+  });
+
+  // The middle of each line of the card, from left to right in CSS pixels, and the box of the card.
+  function getCardLines() {
+    return page.evaluate(() => {
+      const getMiddle = (id) => {
+        const box = document.getElementById(id).getBoundingClientRect();
+        return (box.left + box.right) / 2;
+      };
+      const card = document.getElementById("clock-container").getBoundingClientRect();
+      return {
+        placeRow: getMiddle("place-row"),
+        time: getMiddle("clock-pixels"),
+        weather: getMiddle("weather-widget"),
+        card: { left: card.left, right: card.right, top: card.top, bottom: card.bottom },
+      };
+    });
+  }
+
+  it("centers every line of the card, and keeps the card on a narrow phone", async () => {
+    for (const viewport of [
+      { width: 1280, height: 720 },
+      { width: 390, height: 844 },
+      { width: 320, height: 568 },
+    ]) {
+      // The longest weather words, so the weather line is the widest line.
+      await openPage("?season=winter&hour=12&globe&weather=cloudy&temperature=-10", { viewport });
+      await page.waitForSelector("#weather-widget:not([hidden])");
+      const lines = await getCardLines();
+      const where = `${viewport.width} wide: ${JSON.stringify(lines)}`;
+      for (const middle of [lines.time, lines.weather]) {
+        assert.ok(Math.abs(middle - lines.placeRow) <= 1, where);
+      }
+      assert.ok(lines.card.left >= 0 && lines.card.right <= viewport.width, where);
+      assert.ok(lines.card.top >= 0 && lines.card.bottom <= viewport.height, where);
+    }
+  });
+
+  // The middle of the capitals of each canvas in the place row of the card, from the top in CSS
+  // pixels. An icon is as high as a capital, with 1 pixel of outline above and below. A text canvas
+  // also has the rows of its accents above and its descenders below (see pixel-font.js).
+  function getPlaceRowMiddles() {
+    return page.evaluate(() => {
+      const middles = {};
+      for (const id of [
+        "place-house",
+        "place-pin",
+        "place-pixels",
+        "place-search-icon",
+        "place-home-icon",
+      ]) {
+        const canvas = document.getElementById(id);
+        if (!canvas.checkVisibility()) {
+          continue;
+        }
+        const box = canvas.getBoundingClientRect();
+        const pixel = box.height / canvas.height;
+        const rowsAbove = Number(canvas.style.getPropertyValue("--rows-above-capitals"));
+        middles[id] = box.top + (1 + rowsAbove + 3.5) * pixel;
+      }
+      return middles;
+    });
+  }
+
+  it("lines up the icons of the place row with the capitals of the name", async () => {
+    for (const viewport of [
+      { width: 1920, height: 1080 },
+      { width: 390, height: 844 },
+    ]) {
+      // Another place: the pin, the name, the search icon and the house button.
+      await openPage("?season=winter&hour=12&globe", { viewport });
+      await page.waitForSelector("#place-home", { state: "visible" });
+      const other = await getPlaceRowMiddles();
+      // The visitor's own place, with an accent above a capital: the house, the name and the search icon.
+      await page.route(/bigdatacloud/, (route) =>
+        route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({ city: "\u00c5s", countryName: "Norway", countryCode: "NO" }),
+        }),
+      );
+      await page.evaluate(() =>
+        localStorage.setItem("digitalClockPlace", '{"latitude":59.66,"longitude":10.79}'),
+      );
+      await page.reload();
+      await page.waitForFunction(
+        () => document.getElementById("place-text").textContent === "\u00c5s, Norway",
+      );
+      const own = await getPlaceRowMiddles();
+      assert.deepEqual(Object.keys(other), [
+        "place-pin",
+        "place-pixels",
+        "place-search-icon",
+        "place-home-icon",
+      ]);
+      assert.deepEqual(Object.keys(own), ["place-house", "place-pixels", "place-search-icon"]);
+      for (const middles of [other, own]) {
+        for (const middle of Object.values(middles)) {
+          const where = `${viewport.width} wide: ${JSON.stringify(middles)}`;
+          assert.ok(Math.abs(middle - middles["place-pixels"]) <= 0.5, where);
+        }
+      }
+      // The accent of "Ås" does not move the row: the capitals are as high in both cards.
+      assert.ok(Math.abs(own["place-pixels"] - other["place-pixels"]) <= 0.5);
+    }
   });
 
   // The button of a city on the globe, by its name.
@@ -1144,7 +1250,8 @@ describe("the Globe view", () => {
   it("opens on the globe on a first visit, and does not ask for the location", async () => {
     await openPage("");
     await waitForLabel(/^The Earth from space/);
-    assert.equal(await page.isVisible("#place-locate"), true);
+    // The house after the place name asks for the location.
+    assert.equal(await page.isVisible("#place-home"), true);
     // The tools and the tests have values in the address: they open on the scene.
     await page.goto(server.url + "?hour=12");
     await waitForLabel(/^A pixel-art scene of /);
@@ -1157,15 +1264,15 @@ describe("the Globe view", () => {
     );
     await page.reload();
     await waitForLabel(/^A pixel-art scene of /);
-    assert.equal(await page.isVisible("#place-locate"), false);
+    assert.equal(await page.isVisible("#place-home"), false);
   });
 
-  it("zooms into the visitor's place after a click on Use my location", async () => {
+  it("zooms into the visitor's place after a click on the house in the card", async () => {
     await openPage("", { geolocation: { latitude: 35.69, longitude: 139.69 } });
     await waitForLabel(/^The Earth from space/);
     // The visitor says yes to the question of the browser.
     await page.context().grantPermissions(["geolocation"]);
-    await page.click("#place-locate");
+    await page.click("#place-home");
     await waitForLabel(/^A pixel-art scene of /);
     await waitForOpenTab("tab-scene");
     const saved = await page.evaluate(() => localStorage.getItem("digitalClockPlace"));

@@ -271,15 +271,19 @@ export function drawPixelText(textCanvas, text, pixelSize, isBold = false) {
 }
 
 // The page shows one canvas pixel of the small text as one fine pixel of the scene (--fine-pixel in
-// styles.css).
-function setSmallTextWidth(textCanvas) {
+// styles.css). The rows of an accent above and a descender below the capitals go to the styles too,
+// so the place card can line up every text and icon on its capitals.
+function setSmallTextSize(textCanvas, layout) {
   textCanvas.style.width = `calc(${textCanvas.width} * var(--fine-pixel))`;
+  textCanvas.style.setProperty("--rows-above-capitals", -layout.top);
+  textCanvas.style.setProperty("--rows-below-capitals", layout.bottom - CAPITAL_HEIGHT);
 }
 
 // Draws the small text of the page (the place name and the weather): one font pixel is one canvas pixel.
 export function drawSmallText(textCanvas, text) {
-  drawOutlinedLayout(textCanvas, layOutText(text, false));
-  setSmallTextWidth(textCanvas);
+  const layout = layOutText(text, false);
+  drawOutlinedLayout(textCanvas, layout);
+  setSmallTextSize(textCanvas, layout);
 }
 
 // A magnifier, as high as a capital letter. It shows that a click on the place name searches a city.
@@ -327,7 +331,7 @@ function drawSmallIcon(iconCanvas, rows) {
     bottom: CAPITAL_HEIGHT,
   };
   drawOutlinedLayout(iconCanvas, layout);
-  setSmallTextWidth(iconCanvas);
+  setSmallTextSize(iconCanvas, layout);
 }
 
 export function drawMagnifier(iconCanvas) {

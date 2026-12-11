@@ -1,19 +1,19 @@
 // The place card of the Globe view: while the globe shows, the place name, the clock and the weather
 // line stand in a dark box in the top right corner, so the middle is free for the Earth (the class
-// globe-shown, see globe.js and styles.css). This file draws the top of the card and the "Use my
-// location" button. While the page shows the place the browser gave, the card has the title "Your
-// location" with a house. Another place (a searched city, or the start place before the browser gave
-// one) has no title, but a pin before its place name, like "Oslo, Norway", so the name is not said
-// twice. The button shows only while the browser has nothing saved about the place (see
-// canAskForLocation in place.js): a click asks the browser for the location, and then the globe zooms
-// into the place and opens its scene.
+// globe-shown, see globe.js and styles.css). Every line of the card is centered, and both kinds of card
+// have the same lines on the same spots. While the page shows the place the browser gave, a house
+// stands before the name. Another place (a searched city, or the start place before the browser gave
+// one) has a pin there, and the house button after the search icon. On a searched city the house goes
+// back to the visitor's own place (see city-search.js). While the browser has nothing saved about the
+// place (see canAskForLocation in place.js), the house also shows on the start place: a click asks the
+// browser for the location, and then the globe zooms into the place and opens its scene.
 
-import { drawHouse, drawPin, drawSmallText } from "./pixel-font.js";
+import { drawHouse, drawPin } from "./pixel-font.js";
 import { askBrowserForLocation, canAskForLocation, hasSavedPlace, place } from "../place/place.js";
-import { zoomGlobeTo } from "../background/globe/globe.js";
+import { isGlobeShown, zoomGlobeTo } from "../background/globe/globe.js";
 
 const clockContainer = document.getElementById("clock-container");
-const locateButton = document.getElementById("place-locate");
+const homeButton = document.getElementById("place-home");
 
 function isOwnLocationShown() {
   if (hasSavedPlace() && !place.isSearchedCity) {
@@ -22,29 +22,30 @@ function isOwnLocationShown() {
   return false;
 }
 
-// The styles show the title or the pin (see .shows-other-place in styles.css).
-function showCardTop() {
+// The styles show the house or the pin before the name, and the house button after it (see
+// .shows-other-place and .can-ask-location in styles.css).
+function showCardIcons() {
   clockContainer.classList.toggle("shows-other-place", !isOwnLocationShown());
-}
-
-function showLocateButton() {
-  locateButton.hidden = !canAskForLocation();
+  clockContainer.classList.toggle("can-ask-location", canAskForLocation());
 }
 
 function zoomIntoOwnPlace() {
   zoomGlobeTo(place.latitude, place.longitude);
 }
 
-drawHouse(document.getElementById("place-card-icon"));
-drawSmallText(document.getElementById("place-card-title-pixels"), "Your location");
+// On a searched city, city-search.js goes back to the own place first. The answer of the browser comes
+// later, so it always finds the own place shown.
+function askForOwnPlace() {
+  if (!isGlobeShown() || !canAskForLocation()) {
+    return;
+  }
+  askBrowserForLocation(zoomIntoOwnPlace);
+}
+
+drawHouse(document.getElementById("place-house"));
 drawPin(document.getElementById("place-pin"));
-drawSmallText(document.getElementById("place-locate-pixels"), "Use my location");
-locateButton.addEventListener("click", () => askBrowserForLocation(zoomIntoOwnPlace));
-showCardTop();
-showLocateButton();
+homeButton.addEventListener("click", askForOwnPlace);
+showCardIcons();
 // The answer of the browser and a searched city come later, so check a few times per second, like
 // the place name.
-setInterval(() => {
-  showCardTop();
-  showLocateButton();
-}, 250);
+setInterval(showCardIcons, 250);

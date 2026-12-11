@@ -58,21 +58,25 @@ body {
 
 /* The place card of the Globe view (see ui/place-card.js): the place name, the clock and the weather
    line move from the middle into a dark box in the top right corner, so the middle is free for the
-   Earth. The clock is half its size there, and the weather line is in the box. On a narrow screen the
-   card is at the top in the middle. The box is drawn behind the card (::before), so the city search
-   can open out of it. The title (a house and "Your location"), the pin before another place's name
-   and the "Use my location" button show only in the card. */
-#place-card-title {
-  display: none;
-}
-
+   Earth. The box has the look of the panel: its background, its pixel-step corners and its padding,
+   the same on all 4 sides. Every line is centered. The clock is half its size there, and the weather
+   line is in the box. On a narrow screen the card is at the top in the middle, and it never gets wider
+   than the screen. The box is drawn behind the card (::before), so the city search can open out of
+   it. The house or the pin before the place name shows only in the card. */
 .globe-shown #clock-container {
+  --card-margin: 1rem;
   z-index: 1;
   flex: none;
+  box-sizing: border-box;
   width: fit-content;
+  max-width: calc(100% - 2 * var(--card-margin));
   height: auto;
-  margin: 1rem 1rem 0 auto;
-  padding: calc(4 * var(--fine-pixel)) calc(6 * var(--fine-pixel));
+  margin: var(--card-margin) var(--card-margin) 0 auto;
+  /* The room of the panel, but at least 4 fine pixels: on a big screen the pixel text grows, and the
+     room grows with it, so the text stays clear of the stepped corners. */
+  --card-padding: max(var(--box-padding), calc(4 * var(--fine-pixel)));
+  padding: var(--card-padding);
+  font-size: var(--panel-font-size);
 }
 
 .globe-shown #clock-container::before {
@@ -84,47 +88,77 @@ body {
   clip-path: var(--pixel-corners);
 }
 
-.globe-shown #place-card-title {
-  display: flex;
-  align-items: center;
-  gap: calc(3 * var(--fine-pixel));
-  margin-bottom: calc(2 * var(--fine-pixel));
+/* A line that is too long for a narrow card shrinks: the place name (see #place-row) and the
+   weather words. */
+.globe-shown :is(#place-area, #clock, #weather-widget) {
+  max-width: 100%;
 }
 
-#place-card-icon {
-  flex-shrink: 0;
+.globe-shown #weather-pixels {
+  min-width: 0;
 }
 
+/* The house or the pin, on the same spot before the place name (see place-card.js). */
+#place-house,
 #place-pin {
   display: none;
   flex-shrink: 0;
   margin-right: calc(2 * var(--fine-pixel));
 }
 
-/* Another place than the visitor's own: no title, a pin before the place name (see place-card.js). */
-.globe-shown #clock-container.shows-other-place #place-card-title {
-  display: none;
-}
-
+.globe-shown #clock-container:not(.shows-other-place) #place-house,
 .globe-shown #clock-container.shows-other-place #place-pin {
   display: block;
 }
 
-.globe-shown #place-area {
-  margin-bottom: calc(1 * var(--fine-pixel));
+/* The house button after the search icon (the class can-ask-location, see place-card.js): on another
+   place it also shows while the browser can still ask for the location, not only while a searched
+   city shows (see city-search.js). */
+.globe-shown #clock-container.shows-other-place.can-ask-location #place-home {
+  display: flex;
 }
 
+/* Every icon and text in the pixel font lines up on the capital letters: the box of each canvas is
+   the capitals and the outline, and an accent above or a descender below hangs out of it (the rows
+   come from drawSmallText, see pixel-font.js). So in a row centered on its middle, the icons and the
+   capitals have the same top and bottom, and a name with an accent, like "Ås", is as high as one
+   without. */
+.globe-shown #clock-container .pixel-text {
+  margin-top: calc(-1 * var(--rows-above-capitals, 0) * var(--fine-pixel));
+  margin-bottom: calc(-1 * var(--rows-below-capitals, 0) * var(--fine-pixel));
+}
+
+/* The place name button has 2 fine pixels of room above its text (for the hover box). The top margin
+   takes it back, so the text has the same room to the edge of the card as the other sides. */
+.globe-shown #place-area {
+  margin: calc(-2 * var(--fine-pixel)) 0 calc(1 * var(--fine-pixel));
+}
+
+/* The time and the weather line under it, each in the middle of the card. */
+.globe-shown #clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* A canvas pixel of the time is one fine pixel. When the card has no room for that, it is the biggest
+   whole number of CSS pixels that fits, so the digits stay sharp. --fits is 1 when the time fits at
+   one fine pixel, else 0. */
 .globe-shown #clock-pixels {
-  width: min(94vw, calc(var(--clock-canvas-width, 95) * var(--fine-pixel)));
+  --clock-room: calc(100vw - 2 * var(--card-margin) - 2 * var(--card-padding));
+  --room-pixel: calc(var(--clock-room) / var(--clock-canvas-width, 95));
+  --fits: max(0, sign(var(--room-pixel) - var(--fine-pixel)));
+  --clock-pixel: calc(
+    var(--fits) * var(--fine-pixel) + (1 - var(--fits)) *
+      max(1px, round(down, var(--room-pixel), 1px))
+  );
+  width: calc(var(--clock-canvas-width, 95) * var(--clock-pixel));
 }
 
 .globe-shown #weather-widget {
   position: static;
   transform: none;
-  margin-top: calc(3 * var(--fine-pixel));
-}
-
-.globe-shown #place-locate {
+  align-items: center;
   margin-top: calc(3 * var(--fine-pixel));
 }
 
@@ -142,7 +176,7 @@ body {
 
 @media (max-width: 40rem) {
   .globe-shown #clock-container {
-    margin: 1rem auto 0;
+    margin: var(--card-margin) auto 0;
   }
 
   .globe-shown #city-search {
@@ -288,8 +322,7 @@ body {
 /* The place name with the magnifier, and the house: buttons without the look of a form button. On
    hover and while the search is open, a dark box shows that they can be clicked. */
 #place,
-#place-home,
-#place-locate {
+#place-home {
   display: flex;
   align-items: center;
   gap: calc(3 * var(--fine-pixel));
@@ -301,11 +334,8 @@ body {
   --place-hover: rgba(0, 0, 0, 0.35);
 }
 
-/* hidden must win over display: flex above. "Use my location" shows only in the card of the Globe
-   view. */
-#place-home[hidden],
-#place-locate[hidden],
-:root:not(.globe-shown) #place-locate {
+/* hidden must win over display: flex above. */
+#place-home[hidden] {
   display: none;
 }
 
@@ -316,8 +346,7 @@ body {
 /* Only with a mouse: after a tap on a phone, the hover color would stay on. */
 @media (hover: hover) {
   #place:hover,
-  #place-home:hover,
-  #place-locate:hover {
+  #place-home:hover {
     background: var(--place-hover);
   }
 }
@@ -481,6 +510,8 @@ body {
   --panel-dim: #c4c4c4;
   --panel-faint: #a8a8a8;
   --panel-background: rgba(0, 0, 0, 0.78);
+  /* The room inside a dark box: the sides of the panel, and all 4 sides of the place card. */
+  --box-padding: 0.7em;
   --panel-well: rgba(255, 255, 255, 0.09);
   --panel-hover: rgba(255, 255, 255, 0.18);
   /* A tab or the show button under the mouse: solid, a little lighter than the panel, so it does not
@@ -571,7 +602,7 @@ body {
 
 .panel-box {
   box-sizing: border-box;
-  padding: 0.6em 0.7em 0.65em;
+  padding: 0.6em var(--box-padding) 0.65em;
 }
 
 /* The header of the panel: the status, the sun times under it, and the buttons on the right. Each
@@ -792,7 +823,6 @@ body {
 #panel-show:focus-visible,
 #place:focus-visible,
 #place-home:focus-visible,
-#place-locate:focus-visible,
 .globe-city:focus-visible,
 .pixel-box :is(button, input):focus-visible {
   outline: 2px solid transparent;

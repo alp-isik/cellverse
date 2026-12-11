@@ -31,7 +31,8 @@ const form = document.getElementById("city-search");
 const input = document.getElementById("city-input");
 const choiceList = document.getElementById("city-choices");
 const message = document.getElementById("city-message");
-// The house next to the place name: it shows while a searched city shows.
+// The house next to the place name: it shows while a searched city shows. The place card of the Globe
+// view also shows it while the browser can still ask for the location (see place-card.js).
 const homeButton = document.getElementById("place-home");
 
 // The page's own place, kept while a city shows, so the house button can go back to it.
