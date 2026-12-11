@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Task 17, hail: built and checked, committed. Next: close the project again: `/simplify` on the hail commit, all checks (`npm test` in PowerShell, `npm run lint`, `npm run build`, `npm run test:ui`), a fresh `/code-review`, then the report lines, the Run line closed and the log line.
+Task 17, hail: built and checked, committed. `/simplify` done (the rain slant is shared, clearer names in `hail.js`, the same pixels). Next: a fresh `/code-review` on 25deff7..HEAD, then all checks (`npm test` in PowerShell, `npm run lint`, `npm run build`, `npm run test:ui`), then the report lines, the Run line closed and the log line.
 
 ## Tasks
 
