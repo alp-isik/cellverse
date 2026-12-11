@@ -63,7 +63,7 @@ const BLOCKED_REQUESTS = /archive-api\.open-meteo\.com|overpass[-.][^/]*\/api\//
 const TEST_LOCALE = "en-IE";
 
 // Opens a new browser window (its own storage) that does not send those requests.
-async function newTestContext(browser, options) {
+async function newTestContext(browser, options = {}) {
   const locale = options.locale === undefined ? TEST_LOCALE : options.locale;
   const context = await browser.newContext({ ...options, locale });
   await context.route(BLOCKED_REQUESTS, (route) => route.abort());

@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Close cellverse again: a fresh `/code-review` of task 13 (`git diff 967bb33...afk`), fix its clear findings, then Run closed, Now empty, the log line.
+Close cellverse again: fresh `/code-review` agents check task 13 (`git diff 967bb33...dcba2e2`) and tasks 14 and the test waits (`git diff dcba2e2...ed759ad`). Fix their clear findings, then Run closed, Now empty, the log line.
 
 ## Tasks
 
@@ -24,7 +24,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 10. [x] More blossom trees by place (PLAN Next): pink cherry in Korea and Washington D.C., apple blossom (white with a pink blush) in 9 Hardanger villages (Ulvik, Lofthus, Utne, Kinsarvik, Odda, Jondal, Eidfjord, Norheimsund, Øystese) and their municipalities Ullensvang and Kvam (the start place can give the municipality; from the code review), and white plum blossom in China. The names come from the geocoding API the page uses. Checked: unit tests (294), 2 new screenshot cases (`spring-trees-beijing`, `spring-trees-ulvik`), the 3 old tree cases the same; the first plum colors read as brown balls, so the shade is now a soft grey-brown.
 11. [x] A landmark for Berlin (PLAN Next: a landmark for every capital, Europe first): the Brandenburg Gate, 54 x 34 fine pixels, in sandstone with the green bronze quadriga, light from the left (`berlin()` in `tools/landmarks/pictures.py`). From the code review: the columns now take more than half the height, as in life (they were a third), the horse legs are even, the staff no longer covers a horse head, and the low attic step has its lit edge. Checked: the landmark preview, a new screenshot case `landmark-berlin` (it stands among the buildings on the far shore and reads at once), the old landmark cases the same.
 12. [x] The UI tests in CI: a `ui` job in `.github/workflows/test.yml` runs `npm run test:ui` on every push, with the Chrome of the Ubuntu runner (no new package). Checked: the run on `afk` passed both jobs, 42/42 UI tests in about 1 minute. A 10-minute limit stops a hung browser. From the code review: when Chrome did not start, the run hung until that limit (the test cleanup closed the browser first and failed, so the dev server stayed open); it now fails in 2 seconds (checked with a wrong `CHROME_PATH`). The 2 UI tests that checked after a fixed wait (300 and 500 ms) now wait for the result, so a slow runner does not fail them. The README and the deploy workflow now say that only the unit tests stop a deploy.
-13. [x] Time and units in the visitor's own style (PLAN Next): the clock, the times in the World tab and the weather line follow the browser language (`src/ui/visitor-format.js`). A US visitor sees 3:45:12 PM, °F and mph; the UK 15:45:12, °C and mph; Norway 15:45:12, °C and km/h. The clock canvas sets its own width, so "PM" keeps the digit size, and it fits on a 390 px phone. Checked: 6 unit tests, 2 UI tests (en-US on a phone and en-GB), lint, build, and all screenshots: the same, plus 2 new cases (`weather-line-us`, `phone-upright-us`). Each call takes 0.04 ms.
+13. [x] Time and units in the visitor's own style (PLAN Next): the clock, the times in the World tab and the weather line follow the browser language (`src/ui/visitor-format.js`). A US visitor sees 3:45:12 PM, °F and mph; the UK 15:45:12, °C and mph; Norway 15:45:12, °C and km/h. The clock canvas sets its own width, so "PM" keeps the digit size, and it fits on a 390 px phone. Checked: 6 unit tests, 2 UI tests (en-US on a phone and en-GB), lint, build, and all screenshots: the same, plus 2 new cases (`weather-line-us`, `phone-upright-us`). From the code review: the 12-hour clock changed its width at 10:00 and 1:00, so it jumped sideways; a blank as wide as a digit now keeps it as wide as "12:00:00 PM" (a UI test from 3:45 PM to 10:30 PM failed before). The style is worked out once, not on each call, and a language tag the browser cannot read gives 24 hours, °C and km/h, not a blank page.
 14. [x] The squirrel runs up a birch (PLAN Later): in autumn it runs to the small birch, climbs 7 steps up its trunk, clings for 2 seconds, comes down head first, runs back and sits. Checked: 2 unit tests for the turned picture, 2 new screenshot cases (`animals-squirrel-up`, `animals-squirrel-down`); the 2 old squirrel cases changed only where the squirrel is (its loop is 3.7 seconds longer).
 
 ## Report
@@ -60,6 +60,8 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 12. **More landmarks**: I drew one (the Brandenburg Gate, task 11) and stopped, so you can judge the style before I draw more capitals.
 
+13. **The code map in `CLAUDE.md`** does not name `src/ui/visitor-format.js` (task 13). Add to the `src/ui/` line: "the time and the units in the visitor's own style (`visitor-format.js`)". A rule file change, so it waits for your yes. My pick: yes, together with Needs you 2.
+
 ### What you see now
 
 - G, or Globe in the View row, shows the Earth from space: real land, sea and big lakes, the day and night line for the shown time, city lights at night, a red dot on the place. Drag to turn it. The arrow keys still move the hour. (818521f, aed0116)
@@ -91,6 +93,8 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Decisions I made
 
+- Task 13, from the review: Korean, Taiwanese, Arabic and Hindi browsers also get "AM" and "PM" in English, since the page is in English. The marks under the hour slider stay 00, 06, 12, 18, 24. The Bahamas and Belize get °C (they use both scales).
+
 - In the Globe view the arrow keys move the hour, and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot. (818521f)
 - The world map is a 156 KB PNG made from the land files by `tools/globe/build-world-map.py`, so the page asks no outside service.
 - Code review fixes (35418f3): the globe tilt stops at a pole, a second finger does not turn the globe, the edit mode always shows the scene (and the label and View buttons say so), the tools wait for the world map with a promise, and the "globe dusk" speed case now measures the real redraw: 16 ms a frame on a 4x slower processor at a fast day.
@@ -116,6 +120,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - Task 8: the 2 live checks (the Overpass box question, the climate of searched cities) did not run: Open-Meteo used up its daily limit, overpass-api.de has banned this network (Needs you 9), and the mirror's database was down. Both stay open in `PLAN.md`. Chrome logs "Failed to load resource" for each blocked request in the UI tests; no test reads the console, so nothing fails.
 - Task 9, not fixed: the hour slider updates its spoken time 5 times a second, so at a fast day a screen reader on the slider may read each new minute (a fix needs a choice: stop it while the slider has the focus, or speak less often). Not checked: a real screen reader, Firefox and Safari, touch, the edit mode.
 - From the task 10 review, older than this branch: `?city=Washington` (and maybe the start place in D.C.) picks Washington, Utah, because `findCities` puts the biggest exact name match first, and D.C. is named "Washington D.C.". So it gets no cherry trees and the wrong city. A searched and picked "Washington D.C." works. Not fixed: a change to the city ranking is outside the task.
+- From the task 13 review, older than this branch: the date in the World tab uses the visitor's own time zone, not the shown one (`formatDate` skips `toShownTime`), so a visitor in Oslo at 20:00 who picks Tokyo sees Wednesday where Tokyo has Thursday. Not fixed: outside the task.
 - Not built from PLAN Next: the tractor on the farm road (Needs you 10) and the type checks (`typescript` is a new package that none of your repos uses).
 - From the task 12 review, not fixed: each test page still asks the live weather forecast (about 42 calls a push); the job uses the Chrome of the `ubuntu-latest` image, so a new image without Chrome fails it; a failing UI test saves no screenshot in CI. None failed in the 2 runs so far.
 - No stash.

@@ -758,7 +758,7 @@ describe("a bad saved value", () => {
 });
 
 describe("the visitor's own style", () => {
-  it("shows a US visitor 12-hour time, °F and mph, and the wider clock fits on a phone", async () => {
+  it("shows a US visitor 12-hour time, °F and mph, and the clock keeps its width at 10 PM", async () => {
     await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", {
       locale: "en-US",
       viewport: { width: 390, height: 844 },
@@ -769,8 +769,14 @@ describe("the visitor's own style", () => {
     assert.match(await page.textContent("#panel-status"), / 3:4\d PM,/);
     // -3 °C is 26.6 °F.
     assert.match(await page.textContent("#weather-text"), /^27°F {2}Snow, wind \d+ mph$/);
-    const clock = await page.locator("#clock-pixels").boundingBox();
-    assert.ok(clock.x >= 0 && clock.x + clock.width <= 390);
+    // The hour gets a second digit at 10 PM: the drawn clock keeps its width, so it does not jump.
+    const getClockWidth = () => page.evaluate(() => document.getElementById("clock-pixels").width);
+    const widthAt3 = await getClockWidth();
+    await importInPage("/src/ui/panel/world-tab.js", "module.jumpToHour(value);", 22.5);
+    await page.waitForFunction(() =>
+      document.getElementById("clock-text").textContent.startsWith("10:"),
+    );
+    assert.equal(await getClockWidth(), widthAt3);
   });
 
   it("shows a visitor from the UK 24-hour time and °C", async () => {

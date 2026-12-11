@@ -70,7 +70,7 @@ function getMinuteOfDay(hour) {
 }
 
 // Turns a decimal hour into a time of day in the visitor's own style, for example 13.5 into "13:30" or
-// "1:30 PM". A sunset after midnight, like 24.3 near the midnight sun weeks, is "00:18".
+// "1:30 PM". A sunset after midnight, like 24.3 near the midnight sun weeks, is "00:18" or "12:18 AM".
 function formatHour(hour) {
   const totalMinutes = getMinuteOfDay(hour);
   return formatTimeOfDay(Math.floor(totalMinutes / 60), totalMinutes % 60);

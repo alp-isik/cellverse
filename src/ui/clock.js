@@ -10,6 +10,11 @@ import { formatTimeOfDay } from "./visitor-format.js";
 // Each font pixel is 2 x 2 canvas pixels, so the shadow sits half a font pixel to the lower right.
 const CANVAS_PIXELS_PER_FONT_PIXEL = 2;
 
+// In 12-hour time the hour has 1 or 2 digits. The drawn clock puts a blank as wide as a digit in
+// front of "9:59:59 PM", so it is as wide as "12:00:00 PM" and does not move at 10:00.
+const DIGIT_SPACE = "\u2007";
+const LONGEST_TIME = formatTimeOfDay(12, 0, 0);
+
 const clockCanvas = document.getElementById("clock-pixels");
 const clockText = document.getElementById("clock-text");
 let shownText = "";
@@ -23,7 +28,8 @@ function updateClock() {
     return;
   }
   shownText = timeString;
-  drawPixelText(clockCanvas, timeString, CANVAS_PIXELS_PER_FONT_PIXEL, true);
+  const drawnText = timeString.padStart(LONGEST_TIME.length, DIGIT_SPACE);
+  drawPixelText(clockCanvas, drawnText, CANVAS_PIXELS_PER_FONT_PIXEL, true);
   // "3:45:12 PM" is wider than "15:45:12": the page sizes the clock by its canvas (see styles.css).
   clockCanvas.style.setProperty("--clock-canvas-width", clockCanvas.width);
   clockText.textContent = timeString;
