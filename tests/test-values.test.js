@@ -10,9 +10,9 @@ afterEach(() => {
 
 describe("getTestValue", () => {
   it("reads a value, an empty value and a missing value", () => {
-    history.replaceState(null, "", "?season=winter&edit");
+    history.replaceState(null, "", "?season=winter&globe");
     expect(getTestValue("season")).toBe("winter");
-    expect(getTestValue("edit")).toBe("");
+    expect(getTestValue("globe")).toBe("");
     expect(getTestValue("hour")).toBe(null);
   });
 

@@ -5,7 +5,8 @@
 let parsedSearch = null;
 let parsedParams = null;
 
-// Returns the value of a test value, "" when it has no value (like ?edit), or null when it is not there.
+// Returns the value of a test value, "" when it has no value (like ?globe), or null when it is not
+// there.
 export function getTestValue(name) {
   if (window.location.search !== parsedSearch) {
     parsedSearch = window.location.search;

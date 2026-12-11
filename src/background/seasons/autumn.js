@@ -13,7 +13,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
-import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -257,5 +257,4 @@ export function drawAutumn(colors, time, sky) {
     windSpeed: 6,
     swayWidth: 4,
   });
-  drawPickedModel(AUTUMN_MODELS, colors, time, sky);
 }

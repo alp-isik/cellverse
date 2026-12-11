@@ -550,7 +550,7 @@ body {
   margin-left: auto;
 }
 
-/* A dark box in the panel style: the panel, the edit bar, the city search and the rotate hint. */
+/* A dark box in the panel style: the panel, the city search and the rotate hint. */
 .pixel-box {
   background: var(--panel-background);
   clip-path: var(--pixel-corners);
@@ -562,43 +562,6 @@ body {
 .panel-box {
   box-sizing: border-box;
   padding: 0.6em 0.7em 0.65em;
-}
-
-/* The edit bar sits at the top, in the same style as the panel. */
-#edit-bar {
-  position: fixed;
-  top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: flex;
-  /* On a small screen the buttons go on to a second row. */
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5em;
-  max-width: calc(100% - 2rem);
-  box-sizing: border-box;
-  padding: 0.4em 0.6em;
-}
-
-/* The list of kinds next to Add looks like a button (the shared rules below). */
-#edit-bar select {
-  appearance: none;
-}
-
-#edit-bar option {
-  background: #1c1c1c;
-  color: var(--panel-ink);
-}
-
-#edit-info {
-  white-space: nowrap;
-}
-
-/* hidden must win over display: flex above. */
-#edit-bar[hidden] {
-  display: none;
 }
 
 /* The header of the panel: the status, the sun times under it, and the buttons on the right. Each
@@ -630,7 +593,6 @@ body {
   grid-column: 2;
   grid-row: 1;
   display: flex;
-  gap: 0.6em;
 }
 
 /* A narrow panel: the date and time on one line, the season and the time of day on the next. */
@@ -642,7 +604,7 @@ body {
 
 /* A very narrow panel, like a small phone: the status takes the whole width, so its 2 lines never wrap
    into a third, also in a wider font. The buttons stand next to the sun times, which always keep 2
-   lines. Edit and Hide (Edit only with ?edit) stand above each other. */
+   lines. */
 @container panel (width < 46ch) {
   #panel-status {
     grid-column: 1 / -1;
@@ -656,10 +618,6 @@ body {
 
   .panel-header-buttons {
     grid-row: 2;
-  }
-
-  .panel-header-buttons:has(#panel-edit:not([hidden])) {
-    flex-direction: column;
   }
 }
 
@@ -756,12 +714,12 @@ body {
   clip-path: var(--chip-corners);
 }
 
-/* The buttons, the text box and the list of every dark box (.pixel-box), and the tabs and the show
-   button of the panel: no frame, a faint well, pixel-step corners. Class rules, so a well
-   (.panel-group) and the picked button can change them. */
+/* The buttons and the text box of every dark box (.pixel-box), and the tabs and the show button
+   of the panel: no frame, a faint well, pixel-step corners. Class rules, so a well (.panel-group)
+   and the picked button can change them. */
 #panel .panel-tab,
 #panel-show,
-.pixel-box :is(button, input[type="text"], select) {
+.pixel-box :is(button, input[type="text"]) {
   padding: 0.28em 0.6em;
   border: none;
   background: var(--panel-well);
@@ -810,7 +768,7 @@ body {
 #place-home:focus-visible,
 #place-locate:focus-visible,
 .globe-city:focus-visible,
-.pixel-box :is(button, input, select):focus-visible {
+.pixel-box :is(button, input):focus-visible {
   outline: 2px solid transparent;
   outline-offset: -2px;
   box-shadow:

@@ -40,7 +40,7 @@ const slowestTime = Math.max(...frameTimes);
 
 const lookStart = performance.now();
 for (let i = 0; i < FRAME_COUNT; i++) {
-  showLook(false);
+  showLook();
 }
 const lookTime = (performance.now() - lookStart) / FRAME_COUNT;
 document.title = `SPEED ${averageTime.toFixed(1)} ${slowestTime.toFixed(1)} ${lookTime.toFixed(1)}`;

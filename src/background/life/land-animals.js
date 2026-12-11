@@ -93,8 +93,8 @@ function drawDeer(x, baseY, time, sky) {
   drawColorPicture(rows, palette, x, baseY - DEER_HEIGHT, FINE_PIXEL);
 }
 
-// The deer as a model, so it can be dragged in the edit mode. It moves its head, so it is drawn in
-// every frame. x is its left side and baseY the bottom of its hooves.
+// The deer as a model in its season's list. It moves its head, so it is drawn in every frame.
+// x is its left side and baseY the bottom of its hooves.
 export function makeDeerModel(name, x, baseY) {
   const box = {
     left: x,

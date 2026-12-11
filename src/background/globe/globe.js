@@ -16,7 +16,6 @@ import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { prefersLessMotion } from "../../core/motion.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 import { hasSavedPlace, place } from "../../place/place.js";
-import { isEditMode } from "../../ui/edit.js";
 import { CITY_LIGHTS } from "./city-lights.js";
 import {
   TRANSITION_END_SECONDS,
@@ -149,12 +148,8 @@ let fadeCanvas = null;
 let pictureKey = "";
 
 // How much of the screen picture is the globe now: 1 is only the globe, 0 only the scene, and a share
-// between them while one fades over the other. The edit mode shows the scene, so its parts can be
-// dragged. The globe comes back after it.
+// between them while one fades over the other.
 export function getGlobeShareOnScreen() {
-  if (isEditMode()) {
-    return 0;
-  }
   if (transition !== null) {
     return getGlobeOpacity(transition.seconds);
   }
@@ -170,15 +165,15 @@ export function isGlobeShown() {
   return false;
 }
 
-// True when the visitor picked the Globe view, also while the edit mode shows the scene. It changes
-// at the press, before the way to the picked view has run.
+// True when the visitor picked the Globe view. It changes at the press, before the way to the
+// picked view has run.
 export function isGlobeChosen() {
   return isShown;
 }
 
 // While the globe shows, the clock is in the place card, and a drag with a finger turns the
-// globe instead of moving the page (see styles.css). The edit mode calls it too (see panel.js).
-export function showGlobeClass() {
+// globe instead of moving the page (see styles.css).
+function showGlobeClass() {
   document.documentElement.classList.toggle("globe-shown", isGlobeShown());
 }
 
@@ -294,7 +289,7 @@ function turnToNewPlace() {
 
 // Zooms into a point of the Earth, and the scene fades in there. Every way into a place from the globe
 // uses it (see globe-transition.js). When the scene starts to fade in, onArrive runs (to pick the
-// place). With less motion (prefers-reduced-motion), in the edit mode, or when the globe does not show
+// place). With less motion (prefers-reduced-motion), or when the globe does not show
 // (the browser can give the location after the visitor left the globe), the scene shows at once.
 export function zoomGlobeTo(latitude, longitude, onArrive = () => {}) {
   spinDegreesPerSecond = 0;
@@ -321,7 +316,7 @@ export function zoomGlobeTo(latitude, longitude, onArrive = () => {}) {
 
 // The way out of the scene: the camera rises to the sky, the globe fades in, zoomed into the place,
 // and it zooms out. The view turns to the place first, so the zoom ends on the globe with the place in
-// view. With less motion, and in the edit mode, the globe is picked at once.
+// view. With less motion, the globe is picked at once.
 function riseToGlobe() {
   spinDegreesPerSecond = 0;
   pickGlobe(true);
@@ -330,7 +325,7 @@ function riseToGlobe() {
     transition.onArrive = null;
     return;
   }
-  if (prefersLessMotion() || isEditMode()) {
+  if (prefersLessMotion()) {
     showGlobeClass();
     return;
   }
@@ -366,14 +361,13 @@ function arrive() {
 }
 
 // Moves the way between the globe and the scene for this frame (see drawFrame in main.js). With less
-// motion, or in the edit mode, it jumps to its end. The place card follows the picture
-// (showGlobeClass).
+// motion, it jumps to its end. The place card follows the picture (showGlobeClass).
 export function updateGlobeTransition() {
   if (transition === null) {
     return;
   }
   const nowMs = performance.now();
-  if (prefersLessMotion() || isEditMode()) {
+  if (prefersLessMotion()) {
     transition.seconds = transition.direction > 0 ? TRANSITION_END_SECONDS : 0;
   } else {
     const elapsedSeconds = transition.lastMs === null ? 0 : (nowMs - transition.lastMs) / 1000;
@@ -415,7 +409,7 @@ export function isGlobeZooming() {
 // How many grid steps the camera of the scene looks above the normal view now: more than 0 only on the
 // way between the globe and the scene.
 export function getCameraTiltSteps() {
-  if (transition === null || isEditMode()) {
+  if (transition === null) {
     return 0;
   }
   return getSinkSteps(transition.seconds);

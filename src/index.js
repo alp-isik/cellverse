@@ -42,7 +42,6 @@ import "./background/weather/snow.js";
 import "./background/weather/fog.js";
 import "./background/weather/thunder.js";
 import "./ui/weather-icon.js";
-import "./ui/edit.js";
 import "./background/main.js";
 import "./ui/panel/panel.js";
 import "./ui/rotate-hint.js";

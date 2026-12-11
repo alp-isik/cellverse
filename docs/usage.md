@@ -18,7 +18,6 @@ A panel under the clock has 4 tabs. **Globe** and **Scene** switch the view, and
 - **Speed**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds). The whole world follows it: Pause freezes the people, the boats, the rain and the clouds, and a fast day makes them move faster, up to 16 times, so they stay visible. The tour moves at its own speed.
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. The tour and the day speed are separate, so the tour can run while the day stands still. The status line shows the season the camera shows. Opening the globe ends the tour.
 - **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow, Storm and Hail are for testing. Only the weather that can happen at the place gets a button.
-- **Edit**: only in the scene, when the page opens with `?edit` in the address. See [Edit mode](#edit-mode).
 
 ### The Globe view
 
@@ -29,7 +28,7 @@ A panel under the clock has 4 tabs. **Globe** and **Scene** switch the view, and
 
 ### The Mode tab
 
-- **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, ASCII (` .:-=+*#%@`), Dots (`·•●`) and Braille (1 to 8 dots). The edit mode always shows Pixel.
+- **Mode**: a tile for each display mode, with a sample of its cells: Pixel, Mosaic, ASCII (` .:-=+*#%@`), Dots (`·•●`) and Braille (1 to 8 dots).
 - **Cell**: 1, 2 or 3 scene pixels per cell. Under the rows: the grid, the number of cells and the time a whole frame takes to draw. The cell size stays when the mode changes.
 
 The browser remembers the mode and the cell size.
@@ -39,17 +38,10 @@ The browser remembers the mode and the cell size.
 - G shows or hides the globe (from any tab), S opens the Scene tab, M the Mode tab, I the i tab. S, M and I show a hidden panel.
 - The arrow keys work in the open tab: in Globe and Scene, Left and Right move 1 hour; in Scene, Up and Down step through the Sky row; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger. On the globe, Shift and an arrow key turn it 15 degrees that way, in every tab.
 - Space pauses the day, 0 is Now, H hides the panel. In the scene, 1 to 4 pick a season and T starts or stops the tour; on the globe they do nothing.
-- E turns the edit mode on or off, only when the page opened with `?edit`.
 - On a focused button, Space and Enter press the button.
 - The **Keys** button in the i tab turns these single-key shortcuts off and on, and the browser remembers it. They never work while you type in the city search.
 - On the tabs, Left and Right move the focus to the other tab, Home and End to the first and last, and Enter or Space opens it.
 - With "reduce motion" on in the system settings, the camera jumps and does not slide: a new season shows at once, a tour jumps from scene to scene, and a tour from the address starts paused. Rain, people and the clock still move.
-
-## Edit mode
-
-Open the page with `?edit` in the address. Then the Edit button and the E key turn the edit mode on and off.
-
-Point at a part of the scene to see its box, and drag it to a new place. Every tree, the far trees and pines, the bench, the cabin, its path, the island, the lighthouse, the palm and the deer can move. The mountains stay. It works while the camera stands on a season. A bar at the top shows the name and place of the picked part. **Duplicate** adds a copy of it (a copied tree or pine gets its own leaves or branches), and **Delete** removes a copy. The list next to **Add** has the kinds of parts in all seasons, and **Add** puts a new one in the middle. A part from another season, like a cherry tree in autumn, keeps its own colors. The browser saves the edits, so they stay after a reload. **Export** copies them as JSON, and **Reset** puts every part back and deletes all copies.
 
 ## Test values in the address
 
@@ -63,7 +55,7 @@ Point at a part of the scene to see its box, and drag it to a new place. Every t
 - `?land=flat`, `hills`, `steep` or `river` gives test land: the mountains and the water of the place.
 - `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
 - `?globe` opens the Globe view. Without `?globe`, only a first visit opens it (see [the Globe view](#the-globe-view)).
-- `?panel=off` leaves the panel out. `?edit` allows the edit mode.
+- `?panel=off` leaves the panel out.
 - `?icons` shows all weather icons big, by day and by night. `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&weather=snow`.
 

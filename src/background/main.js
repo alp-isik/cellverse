@@ -37,7 +37,6 @@ import {
 } from "./weather/weather-in-scene.js";
 import { drawLightningBolt } from "./weather/thunder.js";
 import { drawBalloons } from "./places/balloons.js";
-import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 import { setFrameMs, showLook } from "../ui/look.js";
 import {
   drawGlobe,
@@ -141,10 +140,7 @@ function putWorldOnScreen(now, time, realTime, sky) {
     drawGlobe(now, globeShare);
     placeCityButtons();
   }
-  if (isEditMode()) {
-    drawEditBoxes();
-  }
-  showLook(isEditMode());
+  showLook();
 }
 
 // Fits the land to the shown place: low hills on flat land, the full mountains where it is steep, the
@@ -172,7 +168,7 @@ export function drawFrame() {
     lastLayerTime = performance.now() / 1000;
     drawGlobe(getPageTime());
     placeCityButtons();
-    showLook(false);
+    showLook();
     return;
   }
   showLandOfPlace();

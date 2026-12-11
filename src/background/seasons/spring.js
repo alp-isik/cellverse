@@ -15,7 +15,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
-import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -253,8 +253,7 @@ function drawSpringForest(colors, fromX, toX) {
   );
 }
 
-// A tree in bloom, with a grass tuft at its foot. The models keep the name "cherry tree", so the saved
-// edits of the edit mode still find them.
+// A tree in bloom, with a grass tuft at its foot.
 // Fallen petals lie under a tree in bloom. A green tree has no petals, so nothing lies under it.
 function makeCherryTreeModel(name, x, baseY, height) {
   return makeStrokeTreeModel(
@@ -381,7 +380,6 @@ export function drawSpring(colors, time, sky) {
       swayWidth: 3,
     });
   }
-  drawPickedModel(SPRING_MODELS, colors, time, sky);
 }
 
 // 2 tiny cottages on the cape, by the pier, in front of the far forest. One character per fine pixel:

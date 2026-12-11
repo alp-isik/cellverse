@@ -63,6 +63,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 55  | 2026-12-11 | [Snowy mountains, and the review of the afk run](#55-snowy-mountains-and-the-review-of-the-afk-run)                         |
 | 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
 | 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                           |
+| 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                  |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -347,3 +348,11 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: the stutter at dawn and dusk. At a fast winter dusk on a 4 times slower processor, the slowest frame went from 206 ms to 31 ms, and the redraws per tint change from 143 to 3 or 4. The look is the same; at night the city buildings keep a little more of their own color.
 - Learned: a tint drawn over a copy must keep the tint share of the old color math, or the buildings go dark at night.
 - Fixed: a UI test waits for a zoom frame before it checks that the city buttons hide, so a slow CI machine does not fail it.
+
+## 58. No more edit mode
+
+- Removed: the edit mode: `?edit`, the Edit button, the E key, and the edit bar with Duplicate, Add, Delete, Export and Reset. Alp says where a part goes, and Claude changes its place in the code.
+- Removed: the code only the edit mode used: the picked model, the model offsets, the copy looks of trees and pines (`makeVariant`), the colors for a part from another season (`getSeasonColorsLike`) and `redrawCachedLater`.
+- Removed: the edit screenshot cases, the edit UI tests, and `?drag=` and `?add=` in the screenshot tool.
+- Changed: the page no longer reads the saved edits (`digital-clock-edits-2`), so a part a visitor moved goes back to its place in the code. The old key stays in the browser.
+- Learned: the `water-flat-join-*` screenshots change a few pixels from run to run, also on the old code.

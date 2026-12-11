@@ -6,20 +6,13 @@
 // matches the view on the screen: a change of the view from elsewhere, like a click on a city of the
 // globe, lights the other one. The globe hides the rows that only change the scene.
 // Hide hides the panel, and the browser remembers that, so the clock stays clean after a reload. Keys
-// turns the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that too. The Edit
-// button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
-// GIF and speed tools. After a few seconds with no input, the panel rests out of sight (see
-// panel-rest.js).
+// turns the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that too.
+// ?panel=off leaves the panel out, for the screenshot, GIF and speed tools. After a few seconds
+// with no input, the panel rests out of sight (see panel-rest.js).
 
 import { getTestValue } from "../../core/test-values.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
-import {
-  isGlobeChosen,
-  setGlobeShown,
-  showGlobeClass,
-  turnViewBy,
-} from "../../background/globe/globe.js";
-import { isEditMode, setEditMode } from "../edit.js";
+import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../background/globe/globe.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
 import { restPanelWhenIdle, startPanelRest } from "./panel-rest.js";
 import { readSavedFlag, saveFlag } from "../../core/storage.js";
@@ -42,7 +35,6 @@ const placeArea = document.getElementById("place-area");
 const showButton = document.getElementById("panel-show");
 const hideButton = document.getElementById("panel-hide");
 const keysButton = document.getElementById("panel-keys");
-const editButton = document.getElementById("panel-edit");
 // The 4 tabs of the panel, in the order they stand, and the id of the rows each one shows. Globe and
 // Scene share their rows.
 const PANEL_TABS = ["globe", "scene", "mode", "info"];
@@ -61,9 +53,6 @@ const PANEL_HIDDEN_KEY = "pixel-window-panel-hidden";
 // The key for "the single-key shortcuts are off".
 const KEYS_OFF_KEY = "pixel-window-keys-off";
 let areKeysOn = true;
-// The edit mode is for the author: the Edit button and the E key work only when the page opened
-// with ?edit. Edit mode itself can be turned off and on again after that.
-const isEditAllowed = getTestValue("edit") !== null;
 
 function isPanelOff() {
   if (getTestValue("panel") === "off") {
@@ -86,40 +75,21 @@ function isViewTab(tabName) {
 }
 
 // The picked view: "globe" or "scene". It changes at the press, also while the way to it still runs
-// (see globe-transition.js), so the lit tab follows the press at once. The edit mode always shows the
-// scene.
+// (see globe-transition.js), so the lit tab follows the press at once.
 function getShownView() {
-  if (isGlobeChosen() && !isEditMode()) {
+  if (isGlobeChosen()) {
     return "globe";
   }
   return "scene";
 }
 
-// The Edit button and key E: turns the edit mode on or off (see edit.js).
-function toggleEditMode() {
-  setEditMode(!isEditMode());
-  // The edit mode shows the scene, so the clock leaves the card of the Globe view.
-  showGlobeClass();
-  showEditButton();
-  showActiveButtons();
-  followView();
-}
-
-function showEditButton() {
-  editButton.setAttribute("aria-pressed", String(isEditMode()));
-}
-
 // The Globe and Scene tabs and the keys G and S: show the globe or the scene. Opening the globe ends
-// the tour, and the edit mode, which always shows the scene. The view changes only through
-// setGlobeShown (see globe.js), and only when it is another view, so a click on the open tab does not
-// stop a turn of the globe.
+// the tour. The view changes only through setGlobeShown (see globe.js), and only when it is another
+// view, so a click on the open tab does not stop a turn of the globe.
 function showView(view) {
   const wantsGlobe = view === "globe";
   if (wantsGlobe) {
     endTour();
-    if (isEditMode()) {
-      toggleEditMode();
-    }
   }
   if (isGlobeChosen() !== wantsGlobe) {
     setGlobeShown(wantsGlobe);
@@ -129,7 +99,7 @@ function showView(view) {
 }
 
 // Key G: the globe, or the scene when the visitor picked the globe. It flips the visitor's pick, not
-// the view on the screen: in the edit mode, G on the scene turns the pick of the globe off.
+// the view on the screen: G on the way into the scene turns the pick of the globe back on.
 function toggleView() {
   const view = isGlobeChosen() ? "scene" : "globe";
   showView(view);
@@ -143,9 +113,8 @@ function rememberShownView() {
   demoPanel.classList.toggle("globe-picked", lastShownView === "globe");
 }
 
-// The view can change outside the panel: a click on a city of the globe, "Use my location", the edit
-// mode. Then the other view tab lights. Runs 5 times per second, and after the edit
-// mode changes. With Mode or i open, the open tab stays.
+// The view can change outside the panel: a click on a city of the globe, "Use my location". Then
+// the other view tab lights. Runs 5 times per second. With Mode or i open, the open tab stays.
 function followView() {
   const view = getShownView();
   if (view === lastShownView) {
@@ -182,12 +151,11 @@ function handleKey(event) {
   if (!areKeysOn) {
     return;
   }
-  // Typing in a text box or a list is not a key for the demo. Neither is a key on the place name or the city search
-  // (see city-search.js), where Space and Enter open the search, a key that another part of the
-  // page already used, nor a browser shortcut like Ctrl+0 or Alt+Left.
+  // Typing in a text box is not a key for the demo. Neither is a key on the place name or the
+  // city search (see city-search.js), where Space and Enter open the search, a key that another
+  // part of the page already used, nor a browser shortcut like Ctrl+0 or Alt+Left.
   if (
     event.target instanceof HTMLInputElement ||
-    event.target instanceof HTMLSelectElement ||
     placeArea.contains(event.target) ||
     event.defaultPrevented ||
     event.ctrlKey ||
@@ -218,8 +186,6 @@ function handleKey(event) {
     openPanelTab("mode");
   } else if (key === "i") {
     openPanelTab("info");
-  } else if (key === "e" && isEditAllowed) {
-    toggleEditMode();
   } else if (event.key === "0") {
     goToNow();
   } else if (lastShownView === "globe") {
@@ -343,11 +309,9 @@ function handleTabKey(event) {
 function startPanel() {
   demoPanel.hidden = readSavedFlag(PANEL_HIDDEN_KEY) || isSmallScreen();
   showButton.hidden = !demoPanel.hidden;
-  editButton.hidden = !isEditAllowed;
 
   startWorldTab();
   startTourRow();
-  editButton.addEventListener("click", toggleEditMode);
 
   for (const name of PANEL_TABS) {
     document.getElementById("tab-" + name).addEventListener("click", () => pickPanelTab(name));
@@ -363,7 +327,6 @@ function startPanel() {
   document.addEventListener("keydown", handleKey);
   startPanelRest();
 
-  showEditButton();
   showActiveButtons();
   updatePanel();
   setInterval(updatePanel, 200);

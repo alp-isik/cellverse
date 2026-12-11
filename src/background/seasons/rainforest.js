@@ -16,7 +16,7 @@ import {
   worldOffsetX,
 } from "../drawing/canvas.js";
 import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
-import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -424,5 +424,4 @@ export function drawRainforest(colors, time, sky) {
   drawModelsEachFrame(RAINFOREST_MODELS, colors, time, sky, "front");
   drawButterflies(RAINFOREST_BUTTERFLIES, time, sky);
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
-  drawPickedModel(RAINFOREST_MODELS, colors, time, sky);
 }

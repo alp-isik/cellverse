@@ -112,24 +112,6 @@
          zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->
     <div id="globe-cities" role="group" aria-label="Cities on the globe"></div>
 
-    <!-- The edit bar only shows in edit mode (see edit.js). -->
-    <div id="edit-bar" class="pixel-box" hidden>
-      <span id="edit-info"></span>
-      <button id="edit-duplicate" title="Add a copy of the picked part">Duplicate</button>
-      <select
-        id="edit-add-kind"
-        title="A kind of part in this season"
-        aria-label="Kind of part to add"
-      ></select>
-      <button id="edit-add" title="Add a new part of the chosen kind in the middle of the view">
-        Add
-      </button>
-      <button id="edit-delete" title="Delete the picked copy">Delete</button>
-      <button id="edit-export" title="Copy the moved places and the copies as JSON">Export</button>
-      <button id="edit-reset" title="Put every part back in its first place, and delete all copies">
-        Reset
-      </button>
-    </div>
     <!-- The panel for every visitor, with 4 tabs: Globe and Scene, which also switch the view and share
          their rows (see ui/panel/world-tab.js), Mode (see mode-tab.js), and i, with the Keys switch and
          the credits, at the right end. Panel (H) brings it back after Hide. -->
@@ -193,12 +175,7 @@
             ><span id="panel-date-time"></span> <span id="panel-season-time"></span
           ></span>
           <span class="panel-hint" id="panel-sun-times"></span>
-          <!-- Edit is for the scene, so the globe hides it. It keeps its room there, so the status
-               keeps its lines. -->
           <div class="panel-header-buttons">
-            <button id="panel-edit" class="scene-only" title="Key E: drag the parts of the scene">
-              Edit
-            </button>
             <button id="panel-hide" title="Key H">Hide</button>
           </div>
         </div>
