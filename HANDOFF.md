@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20, closed 06:25.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20, closed 06:25, opened again 06:27 (running).
 
 ## Now
 
-Nothing: the run of this project is closed. The report is below.
+Task 17, hail: built and checked, committed. Next: close the project again: `/simplify` on the hail commit, all checks (`npm test` in PowerShell, `npm run lint`, `npm run build`, `npm run test:ui`), a fresh `/code-review`, then the report lines, the Run line closed and the log line.
 
 ## Tasks
 
@@ -28,6 +28,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 14. [x] The squirrel runs up a birch (PLAN Later): in autumn it runs to the small birch, climbs 7 steps up its trunk, clings for 2 seconds, comes down head first, runs back and sits. Checked: 2 unit tests for the turned picture, 2 new screenshot cases (`animals-squirrel-up`, `animals-squirrel-down`); the 2 old squirrel cases changed only where the squirrel is (its loop is 1 second longer). From the code review (no bug): 4 unit tests for the squirrel's loop, the squirrel in the size table (`docs/sizes.md`), a long comment line wrapped.
 15. [x] The date in the World tab follows the shown place (a bug older than this branch, from the task 13 review): a visitor in Oslo at 21:00 on a Wednesday who picks Tokyo saw "Wed 18 Nov 05:00"; now "Thu 19 Nov 05:00". Checked: a new UI test with the browser in Oslo time failed on the old line and passes now.
 16. [x] Reykjavik gets its landmark, Hallgrímskirkja ("A landmark for every capital" in `PLAN.md`): a tall white concrete tower with a tall, narrow spire and a cross (from the code review: the first top was short and blunt, like a gable), and a wing of steps on each side that falls away in a curve, like basalt columns, with a long window over the door. The key is `IS/Reykjavik`: the geocoding API writes the name without the accent (checked live). Checked: a new screenshot case `landmark-reykjavik` (one crop looked at), the other 10 landmark cases the same, 307 unit tests, lint, format, build.
+17. [x] Hail (PLAN Next, "More kinds of weather"): a thunderstorm with hail (WMO codes 96 and 99) shows small white stones that fall fast, nearly straight, and bounce once on the front ground, never on the water. It counts as a storm, so the people and the birds stay away. The Sky row has a Hail button where storms can happen, and the line under the clock says "Hail" with its own icon. Checked: a new unit test (the codes 95, 96 and 99), hail added to the climate test (none where it never thaws), a new screenshot case `weather-hail` (2 crops looked at), the weather cases the same, the 7 panel cases differ only in the new button, 308 unit tests, 45 UI tests, lint, format, build.
 
 ## Report
 
@@ -78,6 +79,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - `npm run lint` (ESLint) runs locally and in CI. (004bb9c)
 - Berlin shows the Brandenburg Gate on the far shore (task 11 commit).
 - Reykjavik shows Hallgrímskirkja on the far shore (28c48be).
+- A thunderstorm with hail shows white stones that bounce on the ground, a Hail button in the Sky row, and "Hail" under the clock (task 17 commit).
 - In spring, Seoul and Washington D.C. get pink cherry trees, the Hardanger villages apple blossom, and Chinese cities white plum blossom (task 10 commit).
 - Keyboard and screen reader fixes: the panel scrolls on a low screen, the focus ring shows in High Contrast, a picked city is read out at once, W or M keeps the focus on a shown part, Tab out of the search closes it, and the hour slider steps 1 minute (task 9 commit).
 - GitHub runs the UI tests on every push, in a `ui` job, and the job fails at once when Chrome does not start (task 12 commits).

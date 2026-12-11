@@ -23,6 +23,7 @@ const WEATHER_WORDS = {
   rain: "Rain",
   snow: "Snow",
   storm: "Thunderstorm",
+  hail: "Hail",
 };
 
 // Shows the weather icon, the temperature, the weather in words and the wind under the clock, once

@@ -1,9 +1,10 @@
 // The weather in the scene: clouds make the sky and the ground greyer and hide the stars, and fog,
-// rain, snow and the lightning flash are drawn in front of everything.
+// rain, snow, hail and the lightning flash are drawn in front of everything.
 
 import { mixColors } from "../drawing/colors.js";
 import { drawRain } from "./rain.js";
 import { drawSnow } from "./snow.js";
+import { drawHail } from "./hail.js";
 import { drawFog } from "./fog.js";
 import { drawLightningFlash } from "./thunder.js";
 import { getWeatherLook } from "./weather.js";
@@ -49,7 +50,7 @@ export function getVisibleStarBrightness(skyColors) {
   return skyColors.starBrightness * (1 - getWeatherLook().cloudCover);
 }
 
-// Fog, rain, snow and the lightning flash are in front of everything, so they are drawn on the screen
+// Fog, rain, snow, hail and the lightning flash are in front of everything, so they are drawn on the screen
 // after the world. The lightning bolt is in the sky (see thunder.js), and the cloud shadows on the
 // ground of each scene (see cloud-shadows.js).
 export function drawWeatherInFront(skyColors, time) {
@@ -62,6 +63,9 @@ export function drawWeatherInFront(skyColors, time) {
   }
   if (look.snow > 0) {
     drawSnow(look.snow, skyColors, time);
+  }
+  if (look.hail > 0) {
+    drawHail(look.hail, skyColors, time);
   }
   if (look.thunder) {
     drawLightningFlash(time);

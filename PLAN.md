@@ -78,7 +78,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - [ ] More or fewer people by the place (Alp, 2026-12-10): a big city gets a busy path, a village or farm a quiet one. Tie it to the size of the place (`isBigCity`, the population) and to the season and weather.
   - [ ] People as models in the edit mode, more looks, and people that fit the searched city, for example in local folk dress. Use our own characters: famous people and film characters are risky, because their name and look are often protected.
 - [ ] **The same quality for every part** (Alp, 2026-11-25: "I want this quality for everything"). The landmarks and the buildings set the bar: fine pixels, their own real colors, light from the left, and the details that make a thing easy to know. Bring the older parts up to it, one at a time, with screenshots before and after: the trees, the mountains, the water, the cabin, the lighthouse, the people and the animals.
-- [ ] **More kinds of weather, where they really happen** (Alp, 2026-11-25). Hail: Open-Meteo gives it as a thunderstorm with hail (WMO codes 96 and 99), small white balls that bounce on the ground. Maybe also sleet (rain and snow together) and freezing rain, and a sandstorm in deserts. Each one only where it happens.
+- [ ] **More kinds of weather, where they really happen** (Alp, 2026-11-25). Hail is done (afk run of 2026-12-11). Maybe also sleet (rain and snow together) and freezing rain, and a sandstorm in deserts. Each one only where it happens.
 
 ## Later
 

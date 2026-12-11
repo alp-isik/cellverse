@@ -18,7 +18,7 @@ A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the t
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds). The whole world follows it: Pause freezes the people, the boats, the rain and the clouds, and a fast day makes them move faster, up to 16 times, so they stay visible. The tour moves at its own speed.
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. The tour and the day speed are separate, so the tour can run while the day stands still. The status line shows the season the camera shows.
 - **View**: **Scene** shows the scene, **Globe** the whole Earth from space (or the G key): the real land and sea, the line between day and night for the panel's time, city lights on the night side, and a dot on the place. The clock stays on top. Drag the globe to turn it. A new place turns it back, so its dot shows. The time buttons, the slider and the day speed move the day and night line.
-- **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow and Storm are for testing. Only the weather that can happen at the place gets a button.
+- **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow, Storm and Hail are for testing. Only the weather that can happen at the place gets a button.
 - **Edit**: only when the page opens with `?edit` in the address. See [Edit mode](#edit-mode).
 
 ### The Mode tab
