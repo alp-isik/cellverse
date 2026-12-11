@@ -300,9 +300,18 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 ## 55. Snowy mountains, and the review of the afk run
 
+2026-12-11
+
 - Changed: snowy winter mountains are white from top to foot, with a tree line that goes up and down in stands, a calm grey-green forest below it, a few rock bands under the crest, and a paler far row. Before, hills under the snow line were hazy blue-grey above white ground.
 - Added: Shift and the arrow keys turn and tilt the globe; the plain arrows still move the hour.
 - Changed: every yellow focus ring has a dark ring inside it, so it shows on every sky (at least 4:1 now, from 1.03:1 on the hour slider).
 - Changed: on a small phone, the place name, the clock and the weather line stay at the top, and the open panel sits under them.
 - Added: Ruff lints and formats the Python tools, also in CI.
 - Learned: overpass-api.de banned the home network for good after many test runs had asked it for the water of the start place. Tests now block every outside host, and the plan moves the water and the climate to data built once offline.
+- Added: the climate comes from a grid built once offline: ERA5 monthly means of 2010 to 2019 in 460 tiles (8.5 MB), with the temperature and the snow days moved to the height of the place. A new place costs no climate call. Open-Meteo gives today's weather, and the climate only over the open sea. Checked against the saved climate of Tokyo, Singapore, Istanbul and Vancouver (Vancouver now has winter from November to March).
+- Added: a View tab (V) with Scene and Globe, the tour and the sky. The World tab keeps the time and the day speed. A picked season that a new place does not have goes back to the real season.
+- Added: on the globe, about 30 big cities with a dot and a name. A click zooms in and opens the city's scene.
+- Added: in the Globe view, the place name, the clock and the weather move into a card in the top right corner, with a "Use my location" button.
+- Changed: the globe spins on after a drag and slows down, and turns slowly by itself after 5 seconds with no input.
+- Changed: a first visit opens on the globe, turned to the visitor's time zone. The location is asked only after a click.
+- Added: unit tests fail when they ask a host other than localhost, and the test browser blocks every outside host.

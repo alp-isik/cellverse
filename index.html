@@ -32,6 +32,12 @@
     </div>
 
     <div id="clock-container">
+      <!-- In the Globe view, the place name, the clock and the weather line form the "Your place" card in
+           the top right corner (see place-card.js). This is its title, shown only there. -->
+      <div id="place-card-title">
+        <canvas id="place-card-title-pixels" class="pixel-text" aria-hidden="true"></canvas>
+        <span class="visually-hidden">Your place</span>
+      </div>
       <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
              A click opens the city search right under it (see city-search.js). While a searched city
              shows, a house next to the name goes back to the visitor's own place. -->
@@ -91,7 +97,16 @@
           <span id="weather-text" class="visually-hidden"></span>
         </div>
       </div>
+      <!-- In the card of the Globe view, on a visit with no saved place: a click asks the browser for the
+           location, and the globe zooms into it (see place-card.js). -->
+      <button id="place-locate" type="button" hidden>
+        <canvas id="place-locate-pixels" class="pixel-text" aria-hidden="true"></canvas>
+        <span class="visually-hidden">Use my location</span>
+      </button>
     </div>
+    <!-- The big cities of the Globe view: a dot and a name on each city that faces the viewer. A click
+         zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->
+    <div id="globe-cities" role="group" aria-label="Cities on the globe"></div>
 
     <!-- The edit bar only shows in edit mode (see edit.js). -->
     <div id="edit-bar" class="pixel-box" hidden>
@@ -111,8 +126,8 @@
         Reset
       </button>
     </div>
-    <!-- The panel for every visitor, with 2 tabs: World (see ui/panel/world-tab.js) and Mode (see mode-tab.js).
-         Panel (H) brings it back after Hide. -->
+    <!-- The panel for every visitor, with 3 tabs: World (see ui/panel/world-tab.js), View (see view-tab.js)
+         and Mode (see mode-tab.js). Panel (H) brings it back after Hide. -->
     <button id="panel-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
     <div id="panel" hidden>
       <div class="panel-tabs" role="tablist" aria-label="Panel">
@@ -126,6 +141,17 @@
           title="Key W"
         >
           World <span class="key" aria-hidden="true">W</span>
+        </button>
+        <button
+          class="panel-tab"
+          role="tab"
+          id="tab-view"
+          aria-selected="false"
+          tabindex="-1"
+          aria-controls="view-rows"
+          title="Key V"
+        >
+          View <span class="key" aria-hidden="true">V</span>
         </button>
         <button
           class="panel-tab"
@@ -176,8 +202,8 @@
           <div class="panel-hour-marks">
             <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
           </div>
-          <!-- Day: how fast the clock and the day and night run. Tour: the camera gliding around the world.
-                     The two are separate, so the tour can run while the day stands still. -->
+          <!-- Day: how fast the clock and the day and night run. The tour (in the View tab) is separate,
+               so the tour can run while the day stands still. -->
           <div class="panel-row">
             <span class="panel-label">Day</span>
             <div class="panel-group" role="group" aria-label="Day speed">
@@ -189,16 +215,10 @@
             </div>
             <span class="panel-hint key-tip">Left / Right: 1 hour</span>
           </div>
-          <div class="panel-row">
-            <span class="panel-label">Tour</span>
-            <div class="panel-group" role="group" aria-label="Tour">
-              <button data-tour="" title="Key T">Off</button>
-              <button data-tour="paused" title="Stops the camera where it is">Pause</button>
-              <button data-tour="slow" title="20 seconds per season">Slow</button>
-              <button data-tour="fast" title="5 seconds per season">Fast</button>
-            </div>
-            <span class="panel-hint key-tip">T: tour on / off</span>
-          </div>
+        </div>
+        <!-- The View tab: the view, the tour and a test weather (see view-tab.js). While it is open,
+             Left and Right step through the weather of the Sky row (see handleKey in panel.js). -->
+        <div class="panel-rows" id="view-rows" role="tabpanel" aria-labelledby="tab-view" hidden>
           <!-- View: the scene, or the whole Earth from space (see background/globe/globe.js). -->
           <div class="panel-row">
             <span class="panel-label">View</span>
@@ -212,6 +232,16 @@
               </button>
             </div>
             <span class="panel-hint key-tip">G: globe on / off, Shift + arrows: turn</span>
+          </div>
+          <div class="panel-row">
+            <span class="panel-label">Tour</span>
+            <div class="panel-group" role="group" aria-label="Tour">
+              <button data-tour="" title="Key T">Off</button>
+              <button data-tour="paused" title="Stops the camera where it is">Pause</button>
+              <button data-tour="slow" title="20 seconds per season">Slow</button>
+              <button data-tour="fast" title="5 seconds per season">Fast</button>
+            </div>
+            <span class="panel-hint key-tip">T: tour on / off</span>
           </div>
           <!-- Weather: Real is the real weather at your place. The others are for testing (see weather.js). -->
           <div class="panel-row">
@@ -227,16 +257,20 @@
               <button data-weather="storm">Storm</button>
               <button data-weather="hail">Hail</button>
             </div>
-            <!-- In the bottom right corner: shows and hides the data sources under this row. -->
-            <button
-              id="panel-info"
-              title="Who made it, and where the data comes from"
-              aria-label="Credits and data sources"
-              aria-expanded="false"
-              aria-controls="panel-credits"
-            >
-              i
-            </button>
+            <!-- The key tip and the i button stay together at the right end, also when they wrap. -->
+            <div class="panel-row-end">
+              <span class="panel-hint key-tip">Left / Right: sky</span>
+              <!-- In the bottom right corner: shows and hides the data sources under this row. -->
+              <button
+                id="panel-info"
+                title="Who made it, and where the data comes from"
+                aria-label="Credits and data sources"
+                aria-expanded="false"
+                aria-controls="panel-credits"
+              >
+                i
+              </button>
+            </div>
           </div>
           <!-- Who made the clock, and the sources of the data, behind the i button. The data licenses ask
                      for a credit on the page (see tools/land/README.md). -->
@@ -254,6 +288,16 @@
               <span class="credit"
                 ><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC
                 BY 4.0)</span
+              >
+            </li>
+            <li>
+              Climate:
+              <span class="credit"
+                >Contains modified
+                <a href="https://doi.org/10.24381/cds.f17050d7" target="_blank" rel="noopener"
+                  >Copernicus Climate Change Service information</a
+                >
+                (ERA5, CC BY 4.0)</span
               >
             </li>
             <li>

@@ -1,12 +1,14 @@
 // The climate of the shown place: which season each month of the year really is there.
-// The page asks Open-Meteo's free historical weather API once per place for 10 years of ERA5 data
-// (weather rebuilt from real measurements): the mean temperature, the snowfall and the rain of each day. It picks
-// the seasons from them with pickSeasonOfEachMonth. Singapore is summer all year, Istanbul gets a short
-// snowy winter, and Tromsø a long one. ERA5 was the closest to the station normals of 22 cities (see
-// the plan, phase 7).
-// Until the answer comes, or without the network, the season follows the calendar (see season.js).
+// It comes from ERA5 (weather rebuilt from real measurements), 2010-2019: the mean temperature, the
+// snow days and the rain of each month. First from the offline climate grid next to the page (see
+// climate-grid.js). Where the grid has no file, the page asks Open-Meteo's free historical weather API
+// once per place for the 10 years of daily data. It picks the seasons from them with
+// pickSeasonOfEachMonth. Singapore is summer all year, Istanbul gets a short snowy winter, and Tromsø a
+// long one. ERA5 was the closest to the station normals of 22 cities (see docs/climate-study.md).
+// Until the climate is known, or without the network, the season follows the calendar (see season.js).
 
 import { getTestValue } from "../core/test-values.js";
+import { NO_TILE, getGridClimateAt } from "./climate-grid.js";
 import { getPlaceAnswer } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 
@@ -285,10 +287,12 @@ export function getMiddleMonthOf(seasons, season) {
   return getMonthAfter(firstMonth, Math.floor(length / 2));
 }
 
-// The answer for each place, by its key (see getPlaceKey): the climate of the place (see makeClimate),
-// "asking" while the request runs, or { failedAt, failures } after a failed request. Kept for the whole visit, and in the browser
-// (localStorage), so a place is asked only once.
+// The answer of Open-Meteo for each place, by its key (see getPlaceKey): the climate of the place (see
+// makeClimate), "asking" while the request runs, or { failedAt, failures } after a failed request. Kept
+// for the whole visit, and in the browser (localStorage), so a place is asked only once.
 const climateByPlace = {};
+// The climate of each place from the offline grid, by its key, once it is known.
+const gridClimateByPlace = {};
 const SAVED_CLIMATE_KEY_START = "pixel-window climate ";
 // The 10 years the climate comes from, and the data: ERA5.
 const CLIMATE_YEARS = { start: "2010-01-01", end: "2019-12-31" };
@@ -446,8 +450,27 @@ async function askForClimate(key, latitude, longitude, failures) {
   }
 }
 
-// Returns the climate of the place (see makeClimate), or null while it is not known. The first call
-// for a place starts the request, so the page asks again by itself when the place changes.
+// The climate of the place from the offline grid (see makeClimate), null while its file is not read,
+// or NO_TILE where the grid has no file.
+function getGridClimate(key, latitude, longitude) {
+  if (gridClimateByPlace[key] !== undefined) {
+    return gridClimateByPlace[key];
+  }
+  const values = getGridClimateAt(latitude, longitude);
+  if (values === null || values === NO_TILE) {
+    return values;
+  }
+  gridClimateByPlace[key] = makeClimate(
+    values.monthTemperatures,
+    values.monthSnowDays,
+    values.monthRain,
+  );
+  return gridClimateByPlace[key];
+}
+
+// Returns the climate of the place (see makeClimate), or null while it is not known: the test climate,
+// else the offline grid, else Open-Meteo. The first call for a place starts the request, so the page
+// asks again by itself when the place changes.
 function getPlaceClimate(latitude, longitude) {
   const testClimate = getTestValue("climate");
   if (Object.hasOwn(TEST_CLIMATES, testClimate)) {
@@ -455,6 +478,10 @@ function getPlaceClimate(latitude, longitude) {
     return makeClimate(test.temperatures, test.snowDays, test.rain);
   }
   const key = getPlaceKey(latitude, longitude);
+  const gridClimate = getGridClimate(key, latitude, longitude);
+  if (gridClimate !== NO_TILE) {
+    return gridClimate;
+  }
   return getPlaceAnswer(
     climateByPlace,
     key,

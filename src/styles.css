@@ -56,6 +56,151 @@ body {
   touch-action: pinch-zoom;
 }
 
+/* The "Your place" card of the Globe view (see ui/place-card.js): the place name, the clock and the
+   weather line move from the middle into a dark box in the top right corner, so the middle is free for
+   the Earth. The clock is half its size there, and the weather line is in the box. On a narrow screen
+   the card is at the top in the middle. The box is drawn behind the card (::before), so the city
+   search can open out of it. The title and the "Use my location" button show only in the card. */
+#place-card-title {
+  display: none;
+}
+
+.globe-shown #clock-container {
+  z-index: 1;
+  flex: none;
+  width: fit-content;
+  height: auto;
+  margin: 1rem 1rem 0 auto;
+  padding: calc(4 * var(--fine-pixel)) calc(6 * var(--fine-pixel));
+}
+
+.globe-shown #clock-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--panel-background);
+  clip-path: var(--pixel-corners);
+}
+
+.globe-shown #place-card-title {
+  display: block;
+  margin-bottom: calc(2 * var(--fine-pixel));
+}
+
+.globe-shown #place-area {
+  margin-bottom: calc(1 * var(--fine-pixel));
+}
+
+.globe-shown #clock-pixels {
+  width: min(94vw, calc(var(--clock-canvas-width, 95) * var(--fine-pixel)));
+}
+
+.globe-shown #weather-widget {
+  position: static;
+  transform: none;
+  margin-top: calc(3 * var(--fine-pixel));
+}
+
+.globe-shown #place-locate {
+  margin-top: calc(3 * var(--fine-pixel));
+}
+
+/* The search opens to the left, so it stays on the screen. */
+.globe-shown #city-search {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* The whole globe fits on an upright screen, so the rotate hint is not needed there. */
+.globe-shown #rotate-hint:not(.closed) {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .globe-shown #clock-container {
+    margin: 1rem auto 0;
+  }
+
+  .globe-shown #city-search {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+/* The big cities of the Globe view (see ui/globe-city-buttons.js): a button with a dot and the name
+   in the pixel font, with the middle of the dot on the city (--x and --y). The name stands on the
+   right of the dot, or on the left with .label-left. Only the buttons take a press, so a drag between
+   them turns the globe. */
+#globe-cities {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+:root:not(.globe-shown) #globe-cities {
+  display: none;
+}
+
+.globe-city {
+  /* From the left edge of the button to the middle of the dot: the padding and half the dot. */
+  --dot-middle: calc(2.5 * var(--fine-pixel));
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--fine-pixel));
+  padding: var(--fine-pixel);
+  border: none;
+  background: transparent;
+  clip-path: var(--chip-corners);
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(var(--x), var(--y)) translate(calc(-1 * var(--dot-middle)), -50%);
+}
+
+.globe-city.label-left {
+  flex-direction: row-reverse;
+  transform: translate(var(--x), var(--y)) translate(calc(-100% + var(--dot-middle)), -50%);
+}
+
+.globe-city[hidden] {
+  display: none;
+}
+
+/* A light dot with a dark ring, so it shows on the day side and on the night side. */
+.globe-city-dot {
+  flex: none;
+  width: calc(3 * var(--fine-pixel));
+  height: calc(3 * var(--fine-pixel));
+  background: #ffe6a0;
+  box-shadow: 0 0 0 var(--fine-pixel) rgba(0, 0, 0, 0.7);
+}
+
+/* The name of a city with the place name's style: the outline in the font, no box. */
+.globe-city .pixel-text {
+  margin: 0;
+}
+
+/* On a small globe only the dots show, with more room around each, so a finger can still hit one. */
+.only-dots .globe-city {
+  --dot-middle: calc(5.5 * var(--fine-pixel));
+  padding: calc(4 * var(--fine-pixel));
+}
+
+.only-dots .globe-city .pixel-text {
+  display: none;
+}
+
+@media (hover: hover) {
+  .globe-city:hover {
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
+
 #clock-container {
   display: flex;
   /* The place name, the clock, and the weather under it. */
@@ -116,7 +261,8 @@ body {
 /* The place name with the magnifier, and the house: buttons without the look of a form button. On
    hover and while the search is open, a dark box shows that they can be clicked. */
 #place,
-#place-home {
+#place-home,
+#place-locate {
   display: flex;
   align-items: center;
   gap: calc(3 * var(--fine-pixel));
@@ -128,8 +274,11 @@ body {
   --place-hover: rgba(0, 0, 0, 0.35);
 }
 
-/* hidden must win over display: flex above. */
-#place-home[hidden] {
+/* hidden must win over display: flex above. "Use my location" shows only in the card of the Globe
+   view. */
+#place-home[hidden],
+#place-locate[hidden],
+:root:not(.globe-shown) #place-locate {
   display: none;
 }
 
@@ -140,7 +289,8 @@ body {
 /* Only with a mouse: after a tap on a phone, the hover color would stay on. */
 @media (hover: hover) {
   #place:hover,
-  #place-home:hover {
+  #place-home:hover,
+  #place-locate:hover {
     background: var(--place-hover);
   }
 }
@@ -292,7 +442,7 @@ body {
   gap: 8px;
 }
 
-/* The panel under the clock, its 2 tabs, and the button that shows it again after Hide (see
+/* The panel under the clock, its 3 tabs, and the button that shows it again after Hide (see
    ui/panel/). Still pixel art, but light: the buttons have no frame. A group of buttons sits in
    a faint well, and the picked one is filled white. Every corner is cut in pixel steps. The text size
    is in rem only, so browser zoom makes it bigger in step (WCAG 1.4.4). The grey texts keep a contrast
@@ -458,10 +608,17 @@ body {
   justify-content: space-between;
 }
 
-/* A hint and the i button take the free space, so they stand at the right end of their row. */
+/* A hint, or the key tip with the i button, takes the free space, so it stands at the right end of
+   its row. */
 .panel-row > .panel-hint,
-#panel-info {
+.panel-row-end {
   margin-left: auto;
+}
+
+.panel-row-end {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
 }
 
 /* The name of a row, like "Day" or "Mode". The fixed width lines up the groups below each other. */
@@ -532,6 +689,8 @@ body {
 #panel-show:focus-visible,
 #place:focus-visible,
 #place-home:focus-visible,
+#place-locate:focus-visible,
+.globe-city:focus-visible,
 .pixel-box :is(button, input, select):focus-visible {
   outline: 2px solid transparent;
   outline-offset: -2px;
@@ -781,7 +940,7 @@ body.panel-resting #panel * {
     height: 100dvh;
   }
 
-  body:not(.panel-resting):has(#panel:not([hidden])) #clock-container {
+  :root:not(.globe-shown) body:not(.panel-resting):has(#panel:not([hidden])) #clock-container {
     flex: none;
     height: auto;
     justify-content: flex-start;
@@ -817,7 +976,7 @@ body.panel-resting #panel * {
   }
 
   .panel-row > .panel-hint,
-  #panel-info {
+  .panel-row-end {
     grid-column: 2;
     justify-self: end;
   }
@@ -870,7 +1029,8 @@ body.panel-resting #panel * {
 /* On an upright phone with the panel open, the clock is at the top too, so it goes under the hint.
    Else the hint covers the place name, the way into the city search. */
 @media (orientation: portrait) and (max-width: 40rem) {
-  body:not(.panel-resting):has(#panel:not([hidden])):has(#rotate-hint:not(.closed))
+  :root:not(.globe-shown)
+    body:not(.panel-resting):has(#panel:not([hidden])):has(#rotate-hint:not(.closed))
     #clock-container {
     padding-top: 4rem;
   }

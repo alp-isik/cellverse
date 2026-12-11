@@ -1,10 +1,10 @@
 // The World tab of the panel (see panel.js). It moves, pauses and speeds up the page time (see time.js),
-// so the clock and the background both follow it. It switches the season with ?season= in the address,
-// starts and stops the tour, and picks a test weather. Its status line shows the date, the season and
-// the sun times. With ?season= in the address, the page date moves to a day of that season, also
-// without the panel.
+// so the clock and the background both follow it, and it switches the season with ?season= in the
+// address. The view, the tour and the weather are in the View tab (see view-tab.js). The status line
+// of the panel shows the date, the season and the sun times. With ?season= in the address, the page
+// date moves to a day of that season, also without the panel.
 
-import { getTestValue, setTestValue } from "../../core/test-values.js";
+import { setTestValue } from "../../core/test-values.js";
 import {
   getCurrentHour,
   getDateAtHour,
@@ -28,24 +28,15 @@ import { place } from "../../place/place.js";
 import { getSkyColors } from "../../background/sky/sky-colors.js";
 import { getSeason, placeHasSeason } from "../../background/world/season.js";
 import { SCENES, getScenesOfSeason } from "../../background/world/scenes.js";
-import {
-  getSceneInView,
-  getSeasonInView,
-  getTourSpeed,
-  isTourMode,
-} from "../../background/world/camera.js";
-import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
-import { isGlobeChosen, isGlobeShown, setGlobeShown } from "../../background/globe/globe.js";
+import { getSceneInView, getSeasonInView, isTourMode } from "../../background/world/camera.js";
 import { formatTimeOfDay } from "../visitor-format.js";
+import { showViewButtons } from "./view-tab.js";
 
 const statusLabel = document.getElementById("panel-status");
 const sunTimesLabel = document.getElementById("panel-sun-times");
 const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
-const tourButtons = document.querySelectorAll("[data-tour]");
-const weatherButtons = document.querySelectorAll("[data-weather]");
-const viewButtons = document.querySelectorAll("[data-view]");
 const nowButton = document.getElementById("panel-now");
 const hourSlider = document.getElementById("panel-hour");
 
@@ -246,52 +237,6 @@ function showSceneDots(button) {
   button.title = `${SEASON_KEY_TITLES[season]}. Scenes: ${titles}. Press again for the next one.`;
 }
 
-// The Weather row: "" is the real weather, the others are for testing (see weather.js). A weather that
-// never happens at the place has no button.
-function setTestWeather(kind) {
-  if (kind !== "" && !isWeatherPossible(kind)) {
-    return;
-  }
-  if (kind === "") {
-    setTestValue("weather", null);
-  } else {
-    setTestValue("weather", kind);
-  }
-  showActiveButtons();
-}
-
-// In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
-// (see camera.js). tourSpeed "paused" stops it where it is, and "" ends the tour.
-// The tour does not change the day speed.
-function setTour(tourSpeed) {
-  if (tourSpeed === "") {
-    setTestValue("tour", null);
-  } else {
-    setTestValue("tour", tourSpeed);
-  }
-  showActiveButtons();
-}
-
-// The View row and key G: the scene, or the Globe view (see globe.js).
-function setView(view) {
-  setGlobeShown(view === "globe");
-  showActiveButtons();
-}
-
-// It flips the visitor's pick, not the view on the screen: the edit mode always shows the scene.
-export function toggleGlobe() {
-  setView(isGlobeChosen() ? "scene" : "globe");
-}
-
-// Key T: starts a slow tour, or ends the tour.
-export function toggleTour() {
-  if (isTourMode()) {
-    setTour("");
-  } else {
-    setTour("slow");
-  }
-}
-
 export function showActiveButtons() {
   // During the tour, no season button is lit, because the camera shows all of them.
   // With the real season, none is lit either. The Now button shows that (see showWorldTab).
@@ -302,27 +247,11 @@ export function showActiveButtons() {
       String(!isTourMode() && button.dataset.season === activeSeason),
     );
   });
-  let activeTour = getTourSpeed();
-  if (activeTour === null) {
-    activeTour = "";
-  }
-  tourButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.tour === activeTour));
-  });
   speedButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(Number(button.dataset.speed) === getPageSpeed()));
   });
-  let activeWeather = getTestWeatherKind();
-  if (activeWeather === null) {
-    activeWeather = "";
-  }
-  weatherButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.weather === activeWeather));
-  });
-  const activeView = isGlobeShown() ? "globe" : "scene";
-  viewButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.view === activeView));
-  });
+  // Now and a season end the tour, so the Tour row of the View tab changes too.
+  showViewButtons();
 }
 
 // Colors the hour slider like the sky over the day, with the sky color at the horizon.
@@ -363,17 +292,12 @@ function getSunTimesText(sunTimes) {
   return `sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
 }
 
-// A picked season or weather that the place does not have, like winter after a search for Istanbul or
-// snow after a search for Singapore, goes back to the real one. Runs 5 times per second (see panel.js).
-export function dropTestValuesThePlaceLacks() {
+// A picked season that the place does not have, like winter after a search for Istanbul, goes back to
+// the real one. Runs 5 times per second (see panel.js).
+export function dropSeasonThePlaceLacks() {
   const testSeason = getTestSeason();
   if (testSeason !== null && !placeHasSeason(testSeason)) {
     setTestValue("season", null);
-    showActiveButtons();
-  }
-  const testWeather = getTestValue("weather");
-  if (testWeather !== null && !isWeatherPossible(testWeather)) {
-    setTestValue("weather", null);
     showActiveButtons();
   }
 }
@@ -391,10 +315,6 @@ export function showWorldTab() {
   seasonButtons.forEach((button) => {
     button.hidden = !placeHasSeason(button.dataset.season);
     showSceneDots(button);
-  });
-  // The same for the weather: a weather that never happens at the place has no button.
-  weatherButtons.forEach((button) => {
-    button.hidden = button.dataset.weather !== "" && !isWeatherPossible(button.dataset.weather);
   });
 
   statusLabel.textContent = `${formatDate(toShownTime(now))} ${formatHour(hour)}, ${getSeasonAndScene(now)}, ${timeOfDay}`;
@@ -431,12 +351,6 @@ export function startWorldTab() {
       }
     });
   });
-  tourButtons.forEach((button) => {
-    button.addEventListener("click", () => setTour(button.dataset.tour));
-  });
-  viewButtons.forEach((button) => {
-    button.addEventListener("click", () => setView(button.dataset.view));
-  });
 
   jumpButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -450,9 +364,6 @@ export function startWorldTab() {
   });
 
   nowButton.addEventListener("click", goToNow);
-  weatherButtons.forEach((button) => {
-    button.addEventListener("click", () => setTestWeather(button.dataset.weather));
-  });
 
   hourSlider.addEventListener("pointerdown", () => {
     isDraggingSlider = true;

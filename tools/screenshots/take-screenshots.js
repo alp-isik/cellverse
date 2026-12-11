@@ -181,8 +181,13 @@ function getCases() {
     values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" },
   });
   cases.push({ name: "panel-hidden", values: { hour: 12, panel: "on", keys: "h" } });
-  // The i button opens who made the clock and the data sources.
-  cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", click: "panel-info" } });
+  // The i button in the View tab opens who made the clock and the data sources.
+  cases.push({
+    name: "panel-credits",
+    values: { hour: 12, panel: "on", click: "tab-view,panel-info" },
+  });
+  // The View tab with the tour on, after the keys T and V.
+  cases.push({ name: "panel-view-tab", values: { hour: 12, panel: "on", keys: "t,v" } });
   // The display modes (see src/cells/ and ui/look.js): each mode at cell 3, ASCII at cell 1 and 2,
   // and the Mode tab of the panel.
   for (const mode of ["pixel", "mosaic", "ascii", "dots", "braille"]) {
@@ -541,6 +546,12 @@ function getCases() {
   cases.push({ name: "globe-night", values: { globe: "", hour: 23 } });
   cases.push({ name: "globe-equinox-dusk", values: { globe: "", hour: 18, date: "2027-03-20" } });
   cases.push({ name: "globe-phone-upright", size: "512,1108", values: { globe: "", hour: 12 } });
+  // The "Your place" card stays above the open panel on a phone on its side.
+  cases.push({
+    name: "globe-phone-sideways-panel",
+    size: "844,390",
+    values: { globe: "", hour: 12, panel: "on", keys: "v" },
+  });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
   // A clear test weather shows the widget, with the moon icon in the same phase.
   const moonDates = {

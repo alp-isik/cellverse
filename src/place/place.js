@@ -1,5 +1,6 @@
 // The place the page shows: Oslo at the start, then the visitor's own place when the browser gives it,
-// with its name and its city from the geocoding API.
+// with its name and its city from the geocoding API. The browser asks the visitor for the location only
+// after a click on "Use my location" in the Globe view (see ui/place-card.js), never at load.
 
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
 import { isObject, isOnEarth } from "../core/checks.js";
@@ -46,6 +47,27 @@ function isSavedPlace(saved) {
 
 function savePlace(answer) {
   saveJson(SAVED_PLACE_KEY, answer);
+}
+
+// True when the browser keeps the visitor's own place. A "no" to the location question is no place.
+export function hasSavedPlace() {
+  const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
+  if (savedPlace === null || savedPlace === "declined") {
+    return false;
+  }
+  return true;
+}
+
+// True when the browser can still ask the visitor for the location: it has the question, and nothing
+// is saved, no place and no "no". Only then the Globe view shows "Use my location".
+export function canAskForLocation() {
+  if (!navigator.geolocation) {
+    return false;
+  }
+  if (readSavedJson(SAVED_PLACE_KEY, isSavedPlace) !== null) {
+    return false;
+  }
+  return true;
 }
 
 // True while the name of the visitor's own place is not known because the lookup failed, for example
@@ -117,8 +139,9 @@ export function showLocationFoundDuringSearch() {
   return true;
 }
 
-// Uses the saved answer if there is one. Otherwise the browser asks the user, one time.
-// If the user says no, the clock keeps Oslo.
+// Runs at load: shows the saved place, if there is one. The browser does not ask the visitor here: the
+// visitor asks with "Use my location" (askBrowserForLocation). Until then, and after a no, the clock
+// keeps Oslo.
 export function askForRealLocation() {
   showSkylineForCity(place.city);
   const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
@@ -127,14 +150,12 @@ export function askForRealLocation() {
   }
   if (savedPlace !== null) {
     showRealPlace(savedPlace.latitude, savedPlace.longitude);
-    askAgainIfAllowed();
-    return;
   }
-  askBrowserForLocation();
+  askAgainIfAllowed();
 }
 
-// The saved place shows at once. A laptop that moved gets its new place too: when the permission is
-// given already, the browser answers again with no question to the visitor.
+// When the permission is given already, the browser answers with no question to the visitor. So a
+// laptop that moved gets its new place, and a visitor who allowed it before gets it back.
 async function askAgainIfAllowed() {
   if (!navigator.permissions) {
     return;
@@ -151,7 +172,9 @@ async function askAgainIfAllowed() {
   }
 }
 
-function askBrowserForLocation() {
+// Asks the browser for the visitor's location. If the permission is not given yet, the browser asks the
+// visitor. onFound runs when the page has moved to the visitor's place.
+export function askBrowserForLocation(onFound = () => {}) {
   if (!navigator.geolocation) {
     return;
   }
@@ -163,6 +186,7 @@ function askBrowserForLocation() {
       const latitude = Number(position.coords.latitude.toFixed(3));
       const longitude = Number(position.coords.longitude.toFixed(3));
       if (latitude === place.latitude && longitude === place.longitude) {
+        onFound();
         return;
       }
       savePlace({ latitude: latitude, longitude: longitude });
@@ -174,6 +198,7 @@ function askBrowserForLocation() {
       showRealPlace(latitude, longitude);
       // The weather was for Oslo until now, so ask for the weather of the real place.
       refreshWeather();
+      onFound();
     },
     (error) => {
       // Save only a real no. If the location just failed, the page tries again next time.

@@ -124,8 +124,9 @@ function showHome() {
 }
 
 // Shows the picked city and closes the search. A ?city= from a link leaves the address, so a reload
-// goes back to the own place, not to the city of the link.
-function pickCity(city) {
+// goes back to the own place, not to the city of the link. A city clicked on the globe comes here too
+// (see globe-city-buttons.js).
+export function pickCity(city) {
   hasVisitorPicked = true;
   showCity(city);
   setTestValue("city", null);

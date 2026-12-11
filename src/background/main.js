@@ -39,8 +39,9 @@ import { drawLightningBolt } from "./weather/thunder.js";
 import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 import { setFrameMs, showLook } from "../ui/look.js";
-import { drawGlobe, isGlobeShown } from "./globe/globe.js";
+import { drawGlobe, isGlobeMoving, isGlobeShown } from "./globe/globe.js";
 import { isDraggingGlobe } from "../ui/globe-drag.js";
+import { placeCityButtons } from "../ui/globe-city-buttons.js";
 
 // How long a drawing takes, on average over the last drawings, in ms.
 let averageDrawingMs = 0;
@@ -142,6 +143,7 @@ export function drawFrame() {
   if (isGlobeShown()) {
     lastLayerTime = performance.now() / 1000;
     drawGlobe(getPageTime());
+    placeCityButtons();
     showLook(false);
     return;
   }
@@ -165,7 +167,7 @@ function onScreenFrame() {
   // so the scene does not freeze while the clock goes on.
   requestAnimationFrame(onScreenFrame);
   const realTime = performance.now() / 1000;
-  const isViewMoving = isGlobeShown() ? isDraggingGlobe() : isCameraMoving();
+  const isViewMoving = isGlobeShown() ? isDraggingGlobe() || isGlobeMoving() : isCameraMoving();
   const framesPerSecond = getFramesPerSecond(isViewMoving, getPageSpeed(), averageDrawingMs);
   // 0.9 leaves room for screen frames that come a little early, so a 60 Hz screen does not skip
   // every other drawing.
