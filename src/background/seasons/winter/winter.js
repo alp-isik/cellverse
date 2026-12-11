@@ -14,13 +14,7 @@ import {
 import { deriveColors, mixColors, tintColors } from "../../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../../drawing/math.js";
 import { drawBands, drawColorPicture } from "../../drawing/shapes.js";
-import {
-  drawModels,
-  drawModelsEachFrame,
-  drawNothing,
-  drawPickedModel,
-  makeModel,
-} from "../../drawing/models.js";
+import { drawModels, drawModelsEachFrame, drawNothing, makeModel } from "../../drawing/models.js";
 import { drawCloudShadows } from "../../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -175,7 +169,7 @@ const FAR_PINE_SPACING = 6;
 // much taller than the far trees of autumn, so the forest does not jump in height at a join.
 const FAR_PINE_HEIGHTS = { back: { lowest: 9, extra: 7 }, front: { lowest: 7, extra: 7 } };
 
-// The Christmas tree is the small pine by the cabin, where Alp moved it in the edit mode.
+// The Christmas tree is the small pine by the cabin.
 const CHRISTMAS_TREE = { x: 155, baseY: 155, height: 32 };
 
 // Where the lights hang, counted from the top of the Christmas tree, for a tree LIGHTS_TREE_HEIGHT tall.
@@ -206,7 +200,7 @@ export const WINTER_MODELS = [
   ...makeFarPineModels(),
   makeCabinModel(),
   makePathModel(),
-  // Back to front, so a pine further back is drawn first. The layout follows Alp's edits in the edit mode.
+  // Back to front, so a pine further back is drawn first.
   makeChristmasTreeModel(),
   // A deer grazes in the snow between the Christmas tree and the pines on the right.
   makeDeerModel("deer", 194, 160),
@@ -406,33 +400,11 @@ function getSwayingPineBox(pine) {
 function makeBigPineModel(name, pine, green) {
   const drawPine = (colors, time) =>
     drawSwayingPine(name, pine, getBigPineColors(colors, green, pine), time);
-  const model = makeModel(name, getSwayingPineBox(pine), drawNothing, "front", drawPine);
-  model.makeVariant = (variant) => makeBigPineVariant(name, pine, green, variant);
-  return model;
-}
-
-// How far apart in x the plans of two pine variants are, in grid steps (see makeBigPineVariant).
-const PINE_VARIANT_SPACING = 37;
-
-// A copy of a big pine with its own look. A pine's look comes from pseudoRandom with its x,
-// so the copy plans a pine at another x, and moves it back to the pine's place when it draws it.
-function makeBigPineVariant(name, pine, green, variant) {
-  const shiftX = variant * PINE_VARIANT_SPACING;
-  const plannedPine = { x: pine.x + shiftX, baseY: pine.baseY, height: pine.height };
-  // The swaying pine caches its parts by name, so each variant needs its own name.
-  const cacheName = name + "-variant-" + variant;
-  const drawPine = (colors, time) => {
-    ctx.save();
-    ctx.translate(-shiftX, 0);
-    drawSwayingPine(cacheName, plannedPine, getBigPineColors(colors, green, pine), time);
-    ctx.restore();
-  };
-  return { box: getSwayingPineBox(pine), draw: drawNothing, drawEachFrame: drawPine };
+  return makeModel(name, getSwayingPineBox(pine), drawNothing, "front", drawPine);
 }
 
 // The Christmas tree, with its lights and the star. It is a pine like the big ones, with the same
 // colors and snow. It sways, so it is drawn in every frame.
-// Its copies look the same, because the lights hang on the branches of this one pine.
 function makeChristmasTreeModel() {
   const drawTree = (colors, time) => {
     drawSwayingPine(
@@ -605,5 +577,4 @@ export function drawWinter(colors, time, sky) {
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.
   drawModelsEachFrame(WINTER_MODELS, colors, time, sky, "front");
   // Falling snow is weather (see weather/snow.js), so a clear winter day has none.
-  drawPickedModel(WINTER_MODELS, colors, time, sky);
 }

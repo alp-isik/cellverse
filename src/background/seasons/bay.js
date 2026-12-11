@@ -13,7 +13,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
-import { drawModels, drawModelsEachFrame, drawPickedModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -170,5 +170,4 @@ export function drawBay(colors, time, sky) {
   drawButterflies(BAY_BUTTERFLIES, time, sky, flowers);
   // Fireflies on warm nights, like on the beach.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
-  drawPickedModel(BAY_MODELS, colors, time, sky);
 }

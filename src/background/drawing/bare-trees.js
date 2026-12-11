@@ -147,38 +147,24 @@ export function drawBareTree(tree, colors) {
 
 // A bare tree as a model, with a grass tuft at its foot, like a stroke tree (see makeStrokeTreeModel in
 // trees.js). In calm or light wind it stands still in the cached land. In a strong wind it sways in
-// every frame. A copy plans its own branches.
+// every frame.
 export function makeBareTreeModel(name, x, baseY, height) {
-  const makeParts = (tree, cacheName) => {
-    const box = getBareTreeBox(tree);
-    const drawTree = (colors) => {
-      drawBareTree(tree, colors);
-      drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 14, colors.grassTuft);
-    };
-    const draw = (colors) => {
-      if (colors.isStrongWind !== true) {
-        drawTree(colors);
-      }
-    };
-    const drawEachFrame = (colors, time) => {
-      if (colors.isStrongWind === true) {
-        drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors);
-      }
-    };
-    return { box, draw, drawEachFrame };
-  };
-
   // The tree plans its branches from a fixed seed, so it does not depend on the order the files load in.
-  const parts = makeParts(
-    withSeededRandom(200000 + x, () => makeBareTree(x, baseY, height)),
-    name,
-  );
-  const model = makeModel(name, parts.box, parts.draw, "front", parts.drawEachFrame);
-  model.makeVariant = (variant) => {
-    const tree = withSeededRandom(variant * 1000 + 200000 + x, () =>
-      makeBareTree(x, baseY, height),
-    );
-    return makeParts(tree, name + "-variant-" + variant);
+  const tree = withSeededRandom(200000 + x, () => makeBareTree(x, baseY, height));
+  const box = getBareTreeBox(tree);
+  const drawTree = (colors) => {
+    drawBareTree(tree, colors);
+    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 14, colors.grassTuft);
   };
-  return model;
+  const draw = (colors) => {
+    if (colors.isStrongWind !== true) {
+      drawTree(colors);
+    }
+  };
+  const drawEachFrame = (colors, time) => {
+    if (colors.isStrongWind === true) {
+      drawSwayingStrokeTree(name, tree, box, time, drawTree, colors);
+    }
+  };
+  return makeModel(name, box, draw, "front", drawEachFrame);
 }

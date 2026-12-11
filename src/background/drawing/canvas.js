@@ -180,7 +180,7 @@ function getDrawnPart(name, colors, drawPart, area, isTinted) {
     drawingCache.set(name, cached);
   }
 
-  // A part can move to another area, like a model after a drag in the edit mode.
+  // A new part, or a part drawn over another area, gets a hidden canvas of the area's size.
   if (!isSameArea(cached.area, area)) {
     fitToArea(cached.picture, area);
     cached.layers = new Map();
@@ -393,16 +393,6 @@ function layTint(tintCtx, width, height, tint, amount) {
   tintCtx.fillRect(0, 0, width, height);
   tintCtx.globalAlpha = 1;
   tintCtx.globalCompositeOperation = "source-over";
-}
-
-// Makes the cache draw a part again the next time it is used, for example after a model moved.
-// The parts named after it, like "autumn-near" for "autumn", are drawn again too.
-export function redrawCachedLater(name) {
-  for (const [cachedName, cached] of drawingCache) {
-    if (cachedName === name || cachedName.startsWith(name + "-")) {
-      cached.colorsKey = null;
-    }
-  }
 }
 
 // Rounds a value down to a whole fine pixel, so shapes stay sharp and never blur.

@@ -15,7 +15,7 @@ import {
 } from "../../drawing/canvas.js";
 import { easeInOut, getPointsInStrip, makeRandomPoints } from "../../drawing/math.js";
 import { drawBands } from "../../drawing/shapes.js";
-import { drawModels, drawModelsEachFrame, drawPickedModel } from "../../drawing/models.js";
+import { drawModels, drawModelsEachFrame } from "../../drawing/models.js";
 import { UMBRELLA_CROWN, makeLeafyTreeModel, makeStrokeTreeModel } from "../../drawing/trees.js";
 import { drawReflection } from "../../drawing/water.js";
 import { drawBoatOnPiece } from "../../world/boat.js";
@@ -245,7 +245,7 @@ export function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
 // The palms: where the trunk stands, how tall it is, how far its top leans to the right
 // (minus is to the left), and its size compared to the big palm (the crown and the trunk's width).
 const BIG_PALM = { baseX: 32, baseY: 172, trunkHeight: 78, trunkBend: 16, size: 1 };
-// The small palm stands at the left edge, in front, where Alp moved it in the edit mode (2026-11-21).
+// The small palm stands at the left edge, in front.
 const SMALL_PALM = { baseX: 13, baseY: 172, trunkHeight: 45, trunkBend: -8, size: 0.54 };
 
 // Marks a model to show only on a beach with these trees (see beachTrees).
@@ -291,7 +291,6 @@ export const SUMMER_MODELS = [
 export function drawSummer(colors, time, sky) {
   drawSea(colors, time, sky);
   // The island does not move, so it is drawn once and copied after that.
-  // The cache is named after the season, so the edit mode can draw it again (see edit.js).
   drawCached("summer", colors, (dayColors) => drawModels(SUMMER_MODELS, dayColors, "far"));
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "far");
   drawBoatOnPiece(worldOffsetX, time, sky);
@@ -307,5 +306,4 @@ export function drawSummer(colors, time, sky) {
   // The leafy trees and the birch stand still in a calm wind, so they are drawn once and copied after that.
   drawCached("summer-trees", colors, (dayColors) => drawModels(SUMMER_MODELS, dayColors, "front"));
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");
-  drawPickedModel(SUMMER_MODELS, colors, time, sky);
 }

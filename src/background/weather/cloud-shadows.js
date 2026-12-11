@@ -112,7 +112,7 @@ let modelCanvas = null;
 let modelCtx = null;
 
 // Draws a model on the hidden canvas, over area (in grid steps), the same way the scene draws it. Its
-// still part comes from a cache named after the scene, so the edit mode draws it again after a change.
+// still part comes from a cache named after the scene and the model.
 function drawModelOnCanvas(sceneName, model, colors, time, sky, area) {
   if (modelCanvas === null) {
     modelCanvas = document.createElement("canvas");
@@ -143,9 +143,9 @@ function drawModelOnCanvas(sceneName, model, colors, time, sky, area) {
 // shaded from its top down to its foot, across the width of the oval at its foot. A flat part, like
 // the path, only where the oval lies on it.
 function getModelShadePath(model, ovals, area) {
-  const left = model.box.left + model.offsetX;
+  const left = model.box.left;
   const right = left + model.box.width;
-  const footY = model.box.top + model.box.height + model.offsetY;
+  const footY = model.box.top + model.box.height;
   const path = new Path2D();
   let hasShade = false;
   for (const oval of ovals) {
@@ -187,8 +187,8 @@ export function shadeModelsInCloudShadows(sceneName, models, colors, time, sky) 
       continue;
     }
     const area = {
-      x: toFinePixel(model.box.left + model.offsetX - MODEL_MARGIN),
-      y: toFinePixel(model.box.top + model.offsetY - MODEL_MARGIN),
+      x: toFinePixel(model.box.left - MODEL_MARGIN),
+      y: toFinePixel(model.box.top - MODEL_MARGIN),
       width: toFinePixel(model.box.width + 2 * MODEL_MARGIN),
       height: toFinePixel(model.box.height + 2 * MODEL_MARGIN),
     };

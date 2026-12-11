@@ -263,10 +263,10 @@ export function makeStrokeTree(x, baseY, height, crown = ROUND_CROWN) {
 // A stroke tree as a model, with a grass tuft at its foot. getLeaves(colors) gives its 4 leaf shades.
 // getFallenColors(colors), when given, gives the colors of the leaves or petals that lie on the ground
 // under the tree, or null for none (see drawFallenUnderTree).
-// The season's colors need the trunk colors and grassTuft. A copy plans its own leaves.
+// The season's colors need the trunk colors and grassTuft.
 // In calm or light wind, the tree stands still in the cached land. In a strong wind, the cached land
 // leaves it out (colors.isStrongWind, see world-view.js), and it sways in every frame instead.
-// cacheName keeps the cached picture of each tree apart. crown is its shape (see makeStrokeTree).
+// The name keeps the cached picture of each tree apart. crown is its shape (see makeStrokeTree).
 export function makeStrokeTreeModel(
   name,
   x,
@@ -276,43 +276,28 @@ export function makeStrokeTreeModel(
   getFallenColors = null,
   crown = ROUND_CROWN,
 ) {
-  const makeParts = (tree, cacheName) => {
-    const box = getStrokeTreeBox(tree);
-    const drawTree = (colors) => {
-      if (getFallenColors !== null) {
-        drawFallenUnderTree(tree.x, tree.baseY, height, getFallenColors(colors));
-      }
-      drawStrokeTree(tree, getStrokeTreeColors(colors, getLeaves(colors)));
-      // Some trees stand below the bottom edge, so keep the grass on screen.
-      drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
-    };
-    const draw = (colors) => {
-      if (colors.isStrongWind !== true) {
-        drawTree(colors);
-      }
-    };
-    const drawEachFrame = (colors, time) => {
-      if (colors.isStrongWind === true) {
-        drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors);
-      }
-    };
-    return { box, draw, drawEachFrame };
-  };
-
   // The tree plans its leaves from a fixed seed, so it does not depend on the order the files load in.
-  const parts = makeParts(
-    withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height, crown)),
-    name,
-  );
-  const model = makeModel(name, parts.box, parts.draw, "front", parts.drawEachFrame);
-  // x is in the seed, so copies of two trees with the same variant number still look different.
-  model.makeVariant = (variant) => {
-    const tree = withSeededRandom(variant * 1000 + x, () =>
-      makeStrokeTree(x, baseY, height, crown),
-    );
-    return makeParts(tree, name + "-variant-" + variant);
+  const tree = withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height, crown));
+  const box = getStrokeTreeBox(tree);
+  const drawTree = (colors) => {
+    if (getFallenColors !== null) {
+      drawFallenUnderTree(tree.x, tree.baseY, height, getFallenColors(colors));
+    }
+    drawStrokeTree(tree, getStrokeTreeColors(colors, getLeaves(colors)));
+    // Some trees stand below the bottom edge, so keep the grass on screen.
+    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
   };
-  return model;
+  const draw = (colors) => {
+    if (colors.isStrongWind !== true) {
+      drawTree(colors);
+    }
+  };
+  const drawEachFrame = (colors, time) => {
+    if (colors.isStrongWind === true) {
+      drawSwayingStrokeTree(name, tree, box, time, drawTree, colors);
+    }
+  };
+  return makeModel(name, box, draw, "front", drawEachFrame);
 }
 
 // A leafy tree as a model: a stroke tree with the season's leafyTree colors.

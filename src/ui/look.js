@@ -72,9 +72,9 @@ function getCellsScaling(screenWidth) {
   return "auto";
 }
 
-// Draws the finished scene in the look. The edit mode shows Pixel, so its boxes stay sharp.
-export function showLook(isEditing) {
-  if (isEditing || isPlainPixels(look)) {
+// Draws the finished scene in the look.
+export function showLook() {
+  if (isPlainPixels(look)) {
     cellsCanvas.hidden = true;
     return;
   }

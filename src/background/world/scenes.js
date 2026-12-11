@@ -1,7 +1,6 @@
 // The table of the scenes of the world: the drawing functions, colors and models of each one, and the
 // scenes of a season at the shown place.
 
-import { makeShownColors } from "../drawing/colors.js";
 import { HORIZON_Y } from "../drawing/canvas.js";
 import { getShownWaterKind, getWaterTopY, hasWaterInFront } from "../drawing/water.js";
 import {
@@ -96,8 +95,8 @@ import { getPlaceSceneRing } from "./season.js";
 // groundColorNames are the colors of the ground, which settled snow turns white (see snow.js).
 // frostColorNames are the colors of the grass, which frost turns white on a cold night (see frost.js).
 // Only the mild winter has them: the other scenes are too warm, or under snow.
-// models are the parts the edit mode can drag (see edit.js). They are drawn in the cache named after
-// the scene.
+// models are the parts of the scene (see models.js). They are drawn in the cache named after the
+// scene.
 export const SCENES = {
   // The colors of spring follow the place: its trees are green, bird cherry or cherry (see spring.js).
   // So colors is a getter: each read asks spring.js for the colors of the shown place.
@@ -310,33 +309,4 @@ const SUMMER_LAKE_TITLES = { lake: "Lake", river: "River", sea: "Lake", none: "F
 // tropics. It reads the place, not the camera's ring, so it is right before the first frame too.
 export function getScenesOfSeason(season) {
   return getPlaceSceneRing(season).filter((sceneName) => SCENES[sceneName].season === season);
-}
-
-// The colors of a season for a part from that season that stands in another one, like a cherry tree in
-// autumn (see the Add list in edit/copies.js). shownColors are the colors the other season draws with. They
-// hold the sky's tint (skyTint, see makeShownColors in colors.js), so the part gets the same dawn, dusk
-// or night look. In a cache they are day colors, so the part is drawn in its day colors too.
-// The last answer for each season is kept, so a part drawn in every frame does not tint again.
-const lastSeasonColors = {};
-
-export function getSeasonColorsLike(season, shownColors) {
-  const key = [
-    shownColors.skyTint,
-    shownColors.skyTintAmount,
-    shownColors.nightShare,
-    shownColors.isStrongWind,
-  ].join(" ");
-  const last = lastSeasonColors[season];
-  if (last !== undefined && last.key === key) {
-    return last.colors;
-  }
-  const dayColors = { ...SCENES[season].colors, isStrongWind: shownColors.isStrongWind };
-  const colors = makeShownColors(
-    dayColors,
-    shownColors.skyTint,
-    shownColors.skyTintAmount,
-    shownColors.nightShare,
-  );
-  lastSeasonColors[season] = { key, colors };
-  return colors;
 }
