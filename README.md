@@ -14,7 +14,7 @@ A pixel-art world drawn in code, where every cell of the grid can be a pixel, a 
 - **Seasons from real climate data.** The page asks for 10 years of ERA5 data for the place and picks the seasons from the month means and the snow days. Before ERA5 was picked, 4 sources were checked against the station normals of 22 cities: ERA5 was the closest, 0.9 °C off on average ([the study](docs/climate-study.md)).
 - **A world land grid, built offline.** A Python script turns Natural Earth, HydroLAKES and NOAA ETOPO 2022 into 460 small PNG tiles (cells of about 5 km) next to the page. The page reads the tile of the place, with no outside service. OpenStreetMap then measures the water near the exact point.
 - **Pixel-exact screenshot tests.** Playwright takes the scene with a frozen time, date and random numbers, and compares two runs byte for byte, so a refactor proves that it keeps every pixel. Vitest unit tests and UI tests in a real Chrome check the logic and the panel.
-- **CI that blocks a bad deploy.** GitHub Actions runs the unit tests and the build on every push. The deploy to GitHub Pages runs the tests first, so a failing test does not go live.
+- **CI that blocks a bad deploy.** GitHub Actions runs the unit tests, the UI tests in Chrome and the build on every push. The deploy to GitHub Pages runs the unit tests first, so a failing unit test does not go live.
 - **The display modes are a separate module** (`src/cells/`): it reads a finished canvas, draws it again in cells, and imports nothing from the app.
 
 ## Features
@@ -68,7 +68,7 @@ You need [Node.js](https://nodejs.org/) 22.12 or newer of Node 22, or Node 24 (G
 
 - `npm test` runs the unit tests (Vitest, in jsdom). `npm run lint` runs ESLint (likely bugs, like a name with no import), and `npm run format:check` Prettier. GitHub runs all three and the build on every push (`.github/workflows/test.yml`).
 - `npm run test:ui` clicks the panel in a real Chrome (Playwright and the dev server). It needs Google Chrome on the PC, or `CHROME_PATH` set to a Chrome. GitHub runs it too, in its own `ui` job. The UI tests and the speed tool block the climate and OpenStreetMap requests, so a run does not use up the free quota of those APIs. The screenshot, speed and GIF tools need Chrome too.
-- `npm run build` builds the page for the web, into `dist/`. The workflow `.github/workflows/deploy-pages.yml` runs the tests, builds the page and puts it on GitHub Pages on every push to `main`.
+- `npm run build` builds the page for the web, into `dist/`. The workflow `.github/workflows/deploy-pages.yml` runs the unit tests, builds the page and puts it on GitHub Pages on every push to `main`.
 
 The clock can be installed as an app, full screen: "Install" in the address bar of Chrome or Edge, or "Add to Home Screen" on a phone. As an app, it keeps the screen on.
 
