@@ -23,21 +23,27 @@ const MPH_REGIONS = new Set(["GB", "US", "PR", "GU", "VI", "AS", "MP", "UM"]);
 
 const KILOMETERS_PER_MILE = 1.609344;
 
-// The region of a language, like "US" for "en-US". A language with no region gets its likely one:
-// "en" gives "US", "nb" gives "NO".
-function getRegion(language) {
-  return new Intl.Locale(language).maximize().region;
+// The style of a language, like "en-US": 12 or 24 hours, and the units. A language with no region
+// gets its likely one: "en" gives the US, "nb" Norway. A tag the browser cannot read gets 24 hours,
+// °C and km/h.
+export function getStyleOfLanguage(language) {
+  let hourCycle;
+  let region;
+  try {
+    hourCycle = new Intl.DateTimeFormat(language, { hour: "numeric" }).resolvedOptions().hourCycle;
+    region = new Intl.Locale(language).maximize().region;
+  } catch {
+    return { uses12Hours: false, usesFahrenheit: false, usesMph: false };
+  }
+  return {
+    uses12Hours: hourCycle === "h11" || hourCycle === "h12",
+    usesFahrenheit: FAHRENHEIT_REGIONS.has(region),
+    usesMph: MPH_REGIONS.has(region),
+  };
 }
 
-// True when the language writes the time with AM and PM, like "en-US".
-export function uses12HourClock(language = navigator.language) {
-  const hourCycle = new Intl.DateTimeFormat(language, { hour: "numeric" }).resolvedOptions()
-    .hourCycle;
-  if (hourCycle === "h11" || hourCycle === "h12") {
-    return true;
-  }
-  return false;
-}
+// Worked out once: the page calls the format functions many times a second.
+const VISITOR_STYLE = getStyleOfLanguage(navigator.language);
 
 function twoDigits(value) {
   return String(value).padStart(2, "0");
@@ -45,9 +51,9 @@ function twoDigits(value) {
 
 // The time of day, like "15:45" or "3:45 PM". hours is 0 to 23. With seconds: "15:45:12" or
 // "3:45:12 PM".
-export function formatTimeOfDay(hours, minutes, seconds, language = navigator.language) {
+export function formatTimeOfDay(hours, minutes, seconds, style = VISITOR_STYLE) {
   const secondsPart = seconds === undefined ? "" : ":" + twoDigits(seconds);
-  if (!uses12HourClock(language)) {
+  if (!style.uses12Hours) {
     return `${twoDigits(hours)}:${twoDigits(minutes)}${secondsPart}`;
   }
   const amOrPm = hours < 12 ? "AM" : "PM";
@@ -57,16 +63,16 @@ export function formatTimeOfDay(hours, minutes, seconds, language = navigator.la
 }
 
 // The temperature, rounded, like "3°C" or "37°F".
-export function formatTemperature(celsius, language = navigator.language) {
-  if (FAHRENHEIT_REGIONS.has(getRegion(language))) {
+export function formatTemperature(celsius, style = VISITOR_STYLE) {
+  if (style.usesFahrenheit) {
     return `${Math.round((celsius * 9) / 5 + 32)}°F`;
   }
   return `${Math.round(celsius)}°C`;
 }
 
 // The wind speed, rounded, like "4 km/h" or "2 mph".
-export function formatWindSpeed(kilometersPerHour, language = navigator.language) {
-  if (MPH_REGIONS.has(getRegion(language))) {
+export function formatWindSpeed(kilometersPerHour, style = VISITOR_STYLE) {
+  if (style.usesMph) {
     return `${Math.round(kilometersPerHour / KILOMETERS_PER_MILE)} mph`;
   }
   return `${Math.round(kilometersPerHour)} km/h`;
