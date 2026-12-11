@@ -93,17 +93,17 @@ export function getSceneAtScreenX(cameraPosition, screenX) {
 }
 
 // The part of the canvas that shows on the screen, in steps. The canvas covers the window
-// (getCoverScale), so an upright phone shows only the middle of it.
-function getShownArea() {
+// (getCoverScale), so an upright phone shows only the middle of it. The canvas sits in the middle, so
+// as much is cut off at the bottom as at the top. The cut is rounded down to whole fine pixels, so the
+// area is never smaller than what shows, and the corners reach the screen edges: an area rounded in
+// left a line of the scene under the bottom corners on a screen that is not 16:9.
+export function getShownArea() {
   const stepsPerScreenPixel = 1 / (getCoverScale() * PIXELS_PER_STEP);
-  const width = toFinePixel(Math.min(WIDTH, window.innerWidth * stepsPerScreenPixel));
-  const height = toFinePixel(Math.min(HEIGHT, window.innerHeight * stepsPerScreenPixel));
-  return {
-    left: toFinePixel((WIDTH - width) / 2),
-    top: toFinePixel((HEIGHT - height) / 2),
-    width,
-    height,
-  };
+  const width = Math.min(WIDTH, window.innerWidth * stepsPerScreenPixel);
+  const height = Math.min(HEIGHT, window.innerHeight * stepsPerScreenPixel);
+  const cutX = toFinePixel((WIDTH - width) / 2);
+  const cutY = toFinePixel((HEIGHT - height) / 2);
+  return { left: cutX, top: cutY, width: WIDTH - 2 * cutX, height: HEIGHT - 2 * cutY };
 }
 
 // Where a corner goes on the canvas: at the corner of the shown area. On a narrow screen it keeps its
