@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, running.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22.
 
 ## Now
 
-Close cellverse again after task 8: a small simplify on the task 8 diff, all checks, a fresh code review of `ee29bf1..afk`, the report lines, then Run closed and Now empty.
+Nothing: the run of this project is closed. The report is below.
 
 ## Tasks
 
@@ -19,7 +19,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 5. [x] Houses that cut trees: checked, nothing to fix. The cabin is the only building model in a scene and overlaps no tree box; the mild winter park has no house; the skyline stands in front of the far forest by design.
 6. [x] ESLint with the recommended rules: `npm run lint` and a step in CI (`.github/workflows/test.yml`). It found 5 unused `error` names in `catch`, now plain `catch {`. The same 3 packages as pull-the-lever: `eslint`, `@eslint/js`, `globals`.
 7. [x] A user test of the Globe view, and UI tests for its controls (the UI tests had none). 4 new UI tests in `tests/ui/panel-ui.js`: G and the View row (with `?globe` and the screen reader text), a reload keeps it, a drag turns it but a drag on the panel does not (this test failed with the panel rule taken out), the edit mode shows the scene. The user test in Chrome found no bug and no console error: the dot shows at night, in the tour, on a phone held upright, in a narrow window and after a city search (Tokyo); Mosaic and ASCII show it; the fastest day keeps 17 ms frames; a drag back from the pole moves at once. Found: no key turns the globe (Needs you 5). From the code review: G in the edit mode turned the globe on but never off; it now flips your pick (a new UI test failed before the fix).
-8. [x] The live checks of the Overpass box question and the climate of searched cities (PLAN, Later): blocked, both stay open in `PLAN.md`. Every Open-Meteo archive request answered 429, also at 04:19. The cause was ours: each UI test and speed page is a new browser window with an empty storage, so it asked the 10 years of climate again (about 261 of the 5,000 calls an hour each). Now `newTestPage` in `tools/test-browser.js` blocks the archive and Overpass for the UI tests and the speed tool (the screenshot and GIF tools blocked them already). overpass-api.de took no connection, and the mirror answered 429. Checked: UI tests 36/36, unit tests 293, lint, format, `npm run speed`, and a request list that shows both blocked.
+8. [x] The live checks of the Overpass box question and the climate of searched cities (PLAN, Later): blocked, both stay open in `PLAN.md`. Every Open-Meteo archive request answered 429, also at 04:19. The cause was ours: each UI test and speed page is a new browser window with an empty storage, so it asked the 10 years of climate again (about 261 of the 5,000 calls an hour each). Now `newTestPage` in `tools/test-browser.js` blocks the archive and Overpass for the UI tests and the speed tool (the screenshot and GIF tools blocked them already). overpass-api.de took no connection, and the mirror answered 429. Checked: UI tests 36/36, unit tests 293, lint, format, `npm run speed`, and a request list that shows both blocked. From the code review (no bugs): the Overpass pattern now matches only the server address, and the file header names every tool that uses it.
 
 ## Report
 
@@ -69,6 +69,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - The world map is a 156 KB PNG made from the land files by `tools/globe/build-world-map.py`, so the page asks no outside service.
 - Code review fixes (35418f3): the globe tilt stops at a pole, a second finger does not turn the globe, the edit mode always shows the scene (and the label and View buttons say so), the tools wait for the world map with a promise, and the "globe dusk" speed case now measures the real redraw: 16 ms a frame on a 4x slower processor at a fast day.
 - `/simplify` changes (6071e86): `getCachedCanvas` now follows a part that moved, the shade caches are named after the scene, one PNG reader (`core/grey-png.js`) and one cover-scale function.
+- The UI tests and the speed tool block the Open-Meteo archive and Overpass (`newTestPage` in `tools/test-browser.js`), so they show the calendar season and the land grid, as the page does offline. The screenshot tool did that already. (task 8 commits)
 - ESLint uses the same 3 packages as pull-the-lever: `eslint`, `@eslint/js` and `globals`. (004bb9c)
 
 ### Skipped and not checked
@@ -83,6 +84,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - Not built: the sky colors still jump with the date during a slide (in `PLAN.md`).
 - Skipped from `/simplify`: cloud shadows worked out once per person (small).
 - Not checked by a screenshot: an edge tree in a cloud shadow in front of the people (no case has one). The code is the same shade pass, run again in that strip.
+- Task 8: the 2 live checks (the Overpass box question, the climate of searched cities) did not run: Open-Meteo and the Overpass mirror answered 429 from this PC, and overpass-api.de took no connection. Both stay open in `PLAN.md`. Chrome logs "Failed to load resource" for each blocked request in the UI tests; no test reads the console, so nothing fails.
 - No stash.
 
 ### Ideas
