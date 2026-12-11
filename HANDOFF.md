@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, running.
 
 ## Now
 
-Task 5: houses that cut trees in the scenes. Next step: take screenshots of winter (the cabin) and the mild winter park (`?climate=wet&season=winter`), with the edit boxes (`?edit`), and look for a house box that overlaps a tree box; check the model boxes in the page with `SCENES[name].models`.
+Task 6: ESLint. Next step: copy the ESLint setup of `pull-the-lever` or the ChoreLog frontend (`eslint.config.js`, the devDependencies), add `npm run lint`, fix what it finds, and add the lint step to `.github/workflows/`.
 
 ## Tasks
 
@@ -16,7 +16,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 2. [x] Speed pass, part 1. A still join caches its faded sides as one picture: 24 to 17 ms a frame on a 4x slowed processor, the same pixels in all 38 join screenshots. New speed cases for a fast dusk show the rest of the problem (see Needs you).
 3. [x] Cloud shadows shade what stands in them: trees, the bench, flat parts like the path, people and the dog, on a sunny day with clouds. Checked: 12 new screenshot cases (a cloudy midday per season at 3 moments), only the parts in the shade change; speed the same on a clear day (about 1.1 ms). Left: the 2 trees in each join are not models, so they are not shaded.
 4. [x] The sky follows the camera: the northern lights fade in and out with the winter ground during a slide and in the tour, and the bird kind follows the scene in view. Checked: 3 new unit tests; at rest the screenshots are the same, and the joins next to winter now show the lights at half strength (before, a winter click showed them at once over summer). The sky colors still jump with the date (see PLAN.md).
-5. [ ] Houses that cut trees in the scenes: check the cabin and the mild winter park, fix what overlaps.
+5. [x] Houses that cut trees: checked, nothing to fix. The cabin is the only building model in a scene and overlaps no tree box; the mild winter park has no house; the skyline stands in front of the far forest by design.
 6. [ ] ESLint with the recommended rules, `npm run lint`, and a run in CI (Next 3).
 
 ## Notes for the report
