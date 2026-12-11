@@ -31,7 +31,7 @@ import { getSeason, placeHasSeason } from "../../background/world/season.js";
 import { turnToPlace } from "../../background/globe/globe.js";
 import { SCENES, getScenesOfSeason } from "../../background/world/scenes.js";
 import { getSceneInView, getSeasonInView, isTourMode } from "../../background/world/camera.js";
-import { formatTimeOfDay } from "../visitor-format.js";
+import { formatHourMark, formatTimeOfDay } from "../visitor-format.js";
 import { showSkyRow, startSkyRow } from "./sky-row.js";
 import { showTourButtons } from "./tour-row.js";
 
@@ -44,6 +44,8 @@ const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 const nowButton = document.getElementById("panel-now");
 const hourSlider = document.getElementById("panel-hour");
+// The hours under the slider, like "06" or "6 AM".
+const hourMarks = document.querySelectorAll(".panel-hour-marks [data-hour]");
 
 // The key of each season button, for its title. The keys are in panel.js.
 const SEASON_KEY_TITLES = { spring: "Key 1", summer: "Key 2", autumn: "Key 3", winter: "Key 4" };
@@ -65,8 +67,9 @@ function getMinuteOfDay(hour) {
   return Math.floor(milliseconds / 60000) % 1440;
 }
 
-// Turns a decimal hour into a time of day in the visitor's own style, for example 13.5 into "13:30" or
-// "1:30 PM". A sunset after midnight, like 24.3 near the midnight sun weeks, is "00:18" or "12:18 AM".
+// Turns a decimal hour into a time of day in the visitor's own style or the time format pick (see
+// visitor-format.js), for example 13.5 into "13:30" or "1:30 PM". A sunset after midnight, like 24.3
+// near the midnight sun weeks, is "00:18" or "12:18 AM".
 function formatHour(hour) {
   const totalMinutes = getMinuteOfDay(hour);
   return formatTimeOfDay(Math.floor(totalMinutes / 60), totalMinutes % 60);
@@ -272,6 +275,16 @@ function colorHourSlider(sunTimes) {
   hourSlider.style.background = `linear-gradient(to right, ${colorStops.join(", ")})`;
 }
 
+// The hours under the slider follow the time format pick. A mark is written again only when it changes.
+function showHourMarks() {
+  hourMarks.forEach((mark) => {
+    const text = formatHourMark(Number(mark.dataset.hour));
+    if (mark.textContent !== text) {
+      mark.textContent = text;
+    }
+  });
+}
+
 // The season the camera shows, for the status line, with the scene in view when the season has more
 // than one, like "summer, bay".
 function getSeasonAndScene(now) {
@@ -338,6 +351,7 @@ export function showWorldTab() {
   }
   // A screen reader reads the hour as a time, like "13:30", not as "13.5".
   hourSlider.setAttribute("aria-valuetext", formatHour(hour));
+  showHourMarks();
   const colorsKey = `${sunDate.toDateString()} ${place.latitude} ${place.longitude}`;
   if (colorsKey !== sliderColorsKey) {
     colorHourSlider(sunTimes);
