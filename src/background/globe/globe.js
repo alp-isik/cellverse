@@ -1,20 +1,22 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
 // (see world-map.js), the line between day and night for the page time, city lights on the night side
-// (see city-lights.js), and a dot on the shown place. The clock moves into the "Your place" card (see
+// (see city-lights.js), and a dot on the shown place. The clock moves into the place card (see
 // ui/place-card.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the View
 // row of the panel turn it on and off, ?globe in the address opens it, and so does a first visit. A
-// drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows down, and with no
-// input for a few seconds it turns slowly by itself, like the real Earth. A click on a city zooms into
-// it (zoomGlobeTo).
+// drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows down. The camera
+// stays still against the sun, so the Earth turns under it with the page time, like the real Earth: the
+// line between day and night stays in place, and the land moves. A click on a city zooms into it, and
+// its scene opens (zoomGlobeTo).
 
 import { canvas, getCoverScale } from "../drawing/canvas.js";
-import { pseudoRandom, toRadians } from "../drawing/math.js";
+import { easeInOut, pseudoRandom, toRadians } from "../drawing/math.js";
 import { getCurrentHour } from "../../core/time.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { prefersLessMotion } from "../../core/motion.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 import { hasSavedPlace, place } from "../../place/place.js";
 import { isEditMode } from "../../ui/edit.js";
+import { startCameraSink } from "../world/camera.js";
 import { CITY_LIGHTS } from "./city-lights.js";
 import {
   FIRST_LAND,
@@ -27,6 +29,7 @@ import {
 import {
   getSunPoint,
   getSunShare,
+  getViewLongitude,
   makeViewTable,
   projectToScreen,
   unprojectFromCenter,
@@ -53,12 +56,10 @@ const LIGHTS_FADE_SHARE = 0.08;
 const BIG_CITY_MILLIONS = 8;
 const SMALL_CITY_MILLIONS = 2;
 // The zoom into a city or the visitor's place: the disc grows this many times in this many seconds.
-const ZOOM_SCALE = 8;
-const ZOOM_SECONDS = 1;
-// With no input for this many seconds, the globe turns by itself, at one turn in 2 minutes. It speeds
-// up over 1 second, so it does not jump into motion.
-const SELF_TURN_AFTER_SECONDS = 5;
-const SELF_TURN_DEGREES_PER_SECOND = 3;
+const ZOOM_SCALE = 16;
+const ZOOM_SECONDS = 1.5;
+// From this zoom scale on, the picture is worked out in blocks of 2 x 2 pixels (see getViewTable).
+const BLOCK_FROM_SCALE = 2;
 // After a drag, the globe spins on at the speed of the drag, and the speed falls by about two thirds
 // in each SPIN_SLOW_DOWN_SECONDS, so it stops in about 1.5 seconds. A drag that stood still for
 // SPIN_HOLD_SECONDS before the release does not spin.
@@ -101,22 +102,24 @@ function isFirstVisit() {
 }
 
 let isShown = getTestValue("globe") !== null || isFirstVisit();
-// How far a drag turned the globe from the view on the place, in degrees.
-let turnDegrees = 0;
+// How far the middle of the view is east of the point under the sun, in degrees. The camera stays
+// still against the sun, so the view turns with the page time (see getViewLongitude). A drag, the spin
+// after it and Shift with the arrow keys add to it.
+let degreesFromSun = 0;
 let tiltDegrees = 0;
-// The place the turn is for. A new place resets the turn, so its dot shows.
+// The longitude the next drawing puts in the middle of the view, or null: a new place, or the time
+// zone on a first visit.
+let aimLongitude = null;
+// The place the turn is for. A new place turns the view back to it, so its dot shows.
 let turnPlaceKey = "";
 // The spin after a drag, in degrees of longitude per second to the east (0: no spin), and the speed of
 // the drag, worked out from its last move.
 let spinDegreesPerSecond = 0;
 let dragDegreesPerSecond = 0;
 let lastDragMs = 0;
-// True while a pointer holds the globe (see ui/globe-drag.js).
-let isHeld = false;
-// The time of the last input on the globe, and of the last step of the turn (null: no step yet).
-let lastInputMs = performance.now();
-let lastTurnMs = null;
-// The zoom into a point: { latitude, longitude, startMs, onDone }, or null.
+// The time of the last step of the spin (null: no step yet).
+let lastSpinMs = null;
+// The zoom into a point: { latitude, longitude, startMs, onArrive }, or null.
 let zoom = null;
 // The view of the last drawing, for the buttons of the cities (getGlobeSpot).
 let lastView = null;
@@ -138,19 +141,18 @@ export function isGlobeChosen() {
   return isShown;
 }
 
-// While the globe shows, the clock is in the "Your place" card, and a drag with a finger turns the
+// While the globe shows, the clock is in the place card, and a drag with a finger turns the
 // globe instead of moving the page (see styles.css). The edit mode calls it too (see panel.js).
 export function showGlobeClass() {
   document.documentElement.classList.toggle("globe-shown", isGlobeShown());
 }
 
 // Shows or hides the globe. ?globe in the address follows, so a reload keeps it. A zoom on its way
-// stops. The globe that comes back waits a few seconds before it turns by itself.
+// stops, and so does a spin.
 export function setGlobeShown(shown) {
   isShown = shown;
   zoom = null;
   spinDegreesPerSecond = 0;
-  lastInputMs = performance.now();
   showGlobeClass();
   if (shown) {
     setTestValue("globe", "");
@@ -161,19 +163,14 @@ export function setGlobeShown(shown) {
 
 // A pointer takes hold of the globe (see ui/globe-drag.js): a spin stops.
 export function holdGlobe() {
-  isHeld = true;
   spinDegreesPerSecond = 0;
   dragDegreesPerSecond = 0;
-  lastInputMs = performance.now();
 }
 
 // The pointer lets go: the globe spins on at the speed of the drag, unless the drag stood still just
 // before, or the visitor asked for less motion.
 export function releaseGlobe() {
-  isHeld = false;
-  const now = performance.now();
-  lastInputMs = now;
-  if (prefersLessMotion() || now - lastDragMs > SPIN_HOLD_SECONDS * 1000) {
+  if (prefersLessMotion() || performance.now() - lastDragMs > SPIN_HOLD_SECONDS * 1000) {
     return;
   }
   spinDegreesPerSecond = dragDegreesPerSecond;
@@ -194,11 +191,10 @@ export function turnGlobeBy(screenPixelsRight, screenPixelsDown) {
 }
 
 // Moves the middle of the view this many degrees to the east and to the north (see the keys in
-// panel.js). It counts as input, so the globe stops turning by itself.
+// panel.js). A spin stops.
 export function turnViewBy(degreesEast, degreesNorth) {
-  lastInputMs = performance.now();
   spinDegreesPerSecond = 0;
-  turnDegrees = wrapLongitude(turnDegrees + degreesEast);
+  degreesFromSun = wrapLongitude(degreesFromSun + degreesEast);
   // The tilt stops at a pole, so a turn back moves the globe at once.
   const placeTilt = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES;
   const tilt = tiltDegrees + degreesNorth;
@@ -228,21 +224,28 @@ function getPlaceKey() {
 // On a first visit the place is not known yet, so the globe turns to the visitor's time zone: the
 // longitude where the sun is highest at 12:00 of that zone, 15 degrees for each hour away from UTC.
 function turnToTimeZone() {
-  const timeZoneLongitude = -new Date().getTimezoneOffset() / 4;
   turnPlaceKey = getPlaceKey();
-  turnDegrees = wrapLongitude(timeZoneLongitude - place.longitude);
+  aimLongitude = -new Date().getTimezoneOffset() / 4;
 }
 
-// Starts a zoom into a point of the Earth, and calls onDone when it ends, about 1 second later. With
-// less motion (prefers-reduced-motion), there is no zoom: onDone runs at once.
-export function zoomGlobeTo(latitude, longitude, onDone) {
+// Zooms into a point of the Earth, then opens the scene there. Every zoom into a place from the globe
+// uses it. The zoom takes ZOOM_SECONDS. At its end, onArrive runs (to pick the place), the globe hides,
+// and the scene opens with the camera tilted up at the sky. Then the camera sinks down to the normal
+// view (see startCameraSink in camera.js). With less motion (prefers-reduced-motion), the scene opens
+// at once, with no zoom and no sink.
+export function zoomGlobeTo(latitude, longitude, onArrive = () => {}) {
   spinDegreesPerSecond = 0;
-  lastInputMs = performance.now();
   if (prefersLessMotion()) {
-    onDone();
+    openSceneFromGlobe(onArrive);
     return;
   }
-  zoom = { latitude, longitude, startMs: performance.now(), onDone };
+  zoom = { latitude, longitude, startMs: performance.now(), onArrive };
+}
+
+function openSceneFromGlobe(onArrive) {
+  onArrive();
+  setGlobeShown(false);
+  startCameraSink();
 }
 
 export function isGlobeZooming() {
@@ -257,47 +260,32 @@ export function isGlobeMoving() {
   return false;
 }
 
-// The spin after a drag, which slows down, and the slow turn with no input. Both move the view, not
-// the time. The time comes from performance.now, which the screenshot tool freezes, so there the globe
-// stands still.
-function turnOnItsOwn() {
+// The spin after a drag, which slows down. It moves the view on top of the turn with the time. It runs
+// on performance.now, which the screenshot tool freezes, so there the globe stands still.
+function spinAfterDrag() {
   const now = performance.now();
   const seconds =
-    lastTurnMs === null ? 0 : Math.min(MAX_TURN_STEP_SECONDS, (now - lastTurnMs) / 1000);
-  lastTurnMs = now;
-  if (spinDegreesPerSecond !== 0) {
-    turnDegrees = wrapLongitude(turnDegrees + spinDegreesPerSecond * seconds);
-    spinDegreesPerSecond *= Math.exp(-seconds / SPIN_SLOW_DOWN_SECONDS);
-    if (Math.abs(spinDegreesPerSecond) < SPIN_STOP_DEGREES_PER_SECOND) {
-      spinDegreesPerSecond = 0;
-      lastInputMs = now;
-    }
+    lastSpinMs === null ? 0 : Math.min(MAX_TURN_STEP_SECONDS, (now - lastSpinMs) / 1000);
+  lastSpinMs = now;
+  if (spinDegreesPerSecond === 0) {
     return;
   }
-  const idleSeconds = (now - lastInputMs) / 1000;
-  if (isHeld || zoom !== null || prefersLessMotion() || idleSeconds < SELF_TURN_AFTER_SECONDS) {
-    return;
+  degreesFromSun = wrapLongitude(degreesFromSun + spinDegreesPerSecond * seconds);
+  spinDegreesPerSecond *= Math.exp(-seconds / SPIN_SLOW_DOWN_SECONDS);
+  if (Math.abs(spinDegreesPerSecond) < SPIN_STOP_DEGREES_PER_SECOND) {
+    spinDegreesPerSecond = 0;
   }
-  // The real Earth turns to the east, so the land moves to the right and the view moves west.
-  const speedShare = Math.min(1, idleSeconds - SELF_TURN_AFTER_SECONDS);
-  turnDegrees = wrapLongitude(turnDegrees - SELF_TURN_DEGREES_PER_SECOND * speedShare * seconds);
 }
 
-// An ease in and out: slow at the start and at the end. share and the answer go from 0 to 1.
-function easeInOut(share) {
-  if (share < 0.5) {
-    return 2 * share * share;
-  }
-  return 1 - (2 - 2 * share) ** 2 / 2;
-}
-
-// The view while it zooms: the disc grows, and the zoom point slides to the middle of the canvas.
+// The view while it zooms: the zoom point slides to the middle of the canvas with an ease in and out,
+// and the disc grows around it. The growth speeds up to the end (an ease in), so the view falls into
+// the scene, and the scene sinks on from there (see startCameraSink in camera.js).
 function getZoomedView(view, share) {
-  const eased = easeInOut(share);
-  const scale = ZOOM_SCALE ** eased;
+  const slide = easeInOut(share);
+  const scale = ZOOM_SCALE ** (share * share);
   const spot = projectToScreen(zoom.latitude, zoom.longitude, view);
-  const spotX = spot.x + (view.centerX - spot.x) * eased;
-  const spotY = spot.y + (view.centerY - spot.y) * eased;
+  const spotX = spot.x + (view.centerX - spot.x) * slide;
+  const spotY = spot.y + (view.centerY - spot.y) * slide;
   return {
     ...view,
     radius: view.radius * scale,
@@ -311,17 +299,22 @@ function getZoomShare() {
   return Math.min(1, (performance.now() - zoom.startMs) / (ZOOM_SECONDS * 1000));
 }
 
-// The view on the place, turned by the drag, and zoomed while a zoom runs.
-function getView() {
+// The view for the sun point: still against the sun, turned by the drag, and zoomed while a zoom runs.
+// A new place turns the view back to it.
+function getView(sunPoint) {
   const placeKey = getPlaceKey();
   if (placeKey !== turnPlaceKey) {
     turnPlaceKey = placeKey;
-    turnDegrees = 0;
+    aimLongitude = place.longitude;
     tiltDegrees = 0;
+  }
+  if (aimLongitude !== null) {
+    degreesFromSun = wrapLongitude(aimLongitude - sunPoint.longitude);
+    aimLongitude = null;
   }
   const view = {
     centerLatitude: place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees,
-    centerLongitude: wrapLongitude(place.longitude + turnDegrees),
+    centerLongitude: getViewLongitude(sunPoint, degreesFromSun),
     radius: getGlobeRadius(),
     centerX: canvas.width / 2,
     centerY: canvas.height / 2,
@@ -349,12 +342,15 @@ export function getGlobeSpot(latitude, longitude) {
 }
 
 // The view table changes only when the tilt, the size or the place of the disc changes. A turn only
-// moves the longitude.
+// moves the longitude. A zoom changes it in every frame. While a zoom shows the disc at
+// BLOCK_FROM_SCALE times its size or more, the table has one point for each block of 2 x 2 pixels: as
+// much detail as the still globe has, and 4 times faster.
 function getViewTable(view) {
-  const key = [view.centerLatitude, view.radius, view.centerX, view.centerY].join(" ");
+  const blockSize = view.radius >= BLOCK_FROM_SCALE * getGlobeRadius() ? 2 : 1;
+  const key = [view.centerLatitude, view.radius, view.centerX, view.centerY, blockSize].join(" ");
   if (key !== viewTableKey) {
     viewTableKey = key;
-    viewTable = makeViewTable(view, canvas.width, canvas.height);
+    viewTable = makeViewTable(view, canvas.width, canvas.height, blockSize);
   }
   return viewTable;
 }
@@ -462,6 +458,19 @@ function drawEarth(bytes, view, table, cells, sunPoint) {
     if (light > 0 && Math.abs(sunShare) < TWILIGHT_SHARE / 2) {
       mixPixel(bytes, pixel, COLORS.twilight, 0.18);
     }
+    if (table.blockSize > 1) {
+      copyToBlock(bytes, pixel, table.blockSize);
+    }
+  }
+}
+
+// Copies the color of the top left pixel of a block to the other pixels of the block.
+function copyToBlock(bytes, pixel, blockSize) {
+  for (let stepY = 0; stepY < blockSize; stepY++) {
+    for (let stepX = 0; stepX < blockSize; stepX++) {
+      const target = (pixel + stepY * canvas.width + stepX) * 4;
+      bytes.copyWithin(target, pixel * 4, pixel * 4 + 3);
+    }
   }
 }
 
@@ -534,26 +543,31 @@ export function drawGlobe(now) {
   if (imageData === null) {
     imageData = new ImageData(canvas.width, canvas.height);
   }
-  turnOnItsOwn();
-  const view = getView();
-  lastView = view;
+  spinAfterDrag();
   const sunTimes = getPlaceSunTimes(now);
-  const sunPoint = getSunPoint(
+  const exactSunPoint = getSunPoint(
     place.longitude,
     getCurrentHour(now),
     sunTimes.solarNoon,
     sunTimes.declination,
   );
+  // Rounded, so at the real speed most frames show the same picture: the sun point moves 0.1 degree
+  // in 24 seconds. The view follows the sun point, so it turns in the same steps.
+  const sunPoint = {
+    latitude: Math.round(exactSunPoint.latitude * 100) / 100,
+    longitude: Math.round(exactSunPoint.longitude * 10) / 10,
+  };
+  const view = getView(sunPoint);
+  lastView = view;
   const cells = getWorldMapCells();
-  // At the real speed the sun point moves 0.1 degree in 24 seconds, so most frames show the same.
   const newPictureKey = [
     view.centerLatitude,
     view.centerLongitude,
     view.radius,
     view.centerX,
     view.centerY,
-    sunPoint.latitude.toFixed(2),
-    sunPoint.longitude.toFixed(1),
+    sunPoint.latitude,
+    sunPoint.longitude,
     place.latitude,
     place.longitude,
     cells !== null,
@@ -571,9 +585,9 @@ export function drawGlobe(now) {
   canvas.getContext("2d").putImageData(imageData, 0, 0);
   // The zoom ends after its last picture.
   if (zoom !== null && getZoomShare() >= 1) {
-    const onDone = zoom.onDone;
+    const onArrive = zoom.onArrive;
     zoom = null;
-    onDone();
+    openSceneFromGlobe(onArrive);
   }
 }
 

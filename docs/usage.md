@@ -4,11 +4,11 @@ The panel, the keys and the test values in the address. How to start it: the [RE
 
 ## Phones and tablets
 
-The scene is wide. On a screen held upright, it shows the middle (the clock, the lake and the moon), with a small hint to rotate the screen for the full view. The close button hides the hint, and the browser remembers it. On a small screen the page starts with the panel hidden: only the Panel button shows. With the panel open, the place name, the clock and the weather stand at the top, and the panel fills the room under them; a panel taller than that room scrolls. In the Globe view the "Your place" card stands at the top in the middle, and on a small globe the cities show only their dots.
+The scene is wide. On a screen held upright, it shows the middle (the clock, the lake and the moon), with a small hint to rotate the screen for the full view. The close button hides the hint, and the browser remembers it. On a small screen the page starts with the panel hidden: only the Panel button shows. With the panel open, the place name, the clock and the weather stand at the top, and the panel fills the room under them; a panel taller than that room scrolls. In the Globe view the place card (a house and "Your location" for your own place, a pin and the city name for another city) stands at the top in the middle, and on a small globe the cities show only their dots.
 
 ## Panel
 
-A panel under the clock has 3 tabs. **World** lets anyone try the seasons and the times of day. **View** switches between the scene and the globe, and has the tour and the weather. **Mode** picks the display mode. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back. After 5 seconds with no mouse, touch or key, the panel fades out of sight, so the clock works as a widget or a wallpaper: a move, a tap or a key brings it back. It stays while the mouse is over it or the keyboard focus is in it. An installed app starts with it faded. The **i** button shows who made it and the data sources.
+A panel under the clock has 4 tabs. **World** lets anyone try the seasons, the times of day and the weather. **View** switches between the scene and the globe, and has the tour. **Mode** picks the display mode. The **i** tab at the right end shows who made it and the data sources. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back. After 5 seconds with no mouse, touch or key, the panel fades out of sight, so the clock works as a widget or a wallpaper: a move, a tap or a key brings it back. It stays while the mouse is over it or the keyboard focus is in it. An installed app starts with it faded.
 
 ### The World tab
 
@@ -16,15 +16,15 @@ A panel under the clock has 3 tabs. **World** lets anyone try the seasons and th
 - **Now**: one button between the seasons and the times of day. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds). The whole world follows it: Pause freezes the people, the boats, the rain and the clouds, and a fast day makes them move faster, up to 16 times, so they stay visible. The tour moves at its own speed.
+- **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow, Storm and Hail are for testing. Only the weather that can happen at the place gets a button.
 - **Edit**: only when the page opens with `?edit` in the address. See [Edit mode](#edit-mode).
 
 ### The View tab
 
-- **View**: **Scene** shows the scene, **Globe** the whole Earth from space (or the G key): the real land and sea, the line between day and night for the panel's time, city lights on the night side, and a dot on the place. The place name, the clock and the weather line move into the "Your place" card in the top right corner. Drag the globe to turn it, or press Shift and an arrow key. After a drag it spins on and slows down, and after 5 seconds with no input it turns slowly by itself (one turn in 2 minutes), like the real Earth. With "reduce motion" on, it does neither. A new place turns it back, so its dot shows. The time buttons, the slider and the day speed move the day and night line.
-- **Cities on the globe**: about 30 big cities have a dot and a name. Click one (or Tab to it and press Enter): the globe zooms into it in about 1 second, then shows its scene, like a city from the search. With "reduce motion" on, the scene shows at once. A drag that starts on a city turns the globe and does not open it.
+- **View**: **Scene** shows the scene, **Globe** the whole Earth from space (or the G key): the real land and sea, the line between day and night for the panel's time, city lights on the night side, and a dot on the place. The place name, the clock and the weather line move into the place card (a house and "Your location" for your own place, a pin and the city name for another city) in the top right corner. Drag the globe to turn it, or press Shift and an arrow key. After a drag it spins on and slows down (not with "reduce motion"). The globe turns with the shown time like the real Earth, 15 degrees an hour: the day and night line stays in place and the land moves. At the real speed it looks still, at 1 h/s one turn takes 24 seconds, Pause stops it, and the hour slider turns it back. A new place turns it back, so its dot shows. The time buttons, the slider and the day speed turn the Earth.
+- **Cities on the globe**: about 30 big cities have a dot and a name. Click one (or Tab to it and press Enter): the globe zooms 16 times into it in 1.5 seconds, then the scene opens looking up at the sky, and the camera sinks down to the normal view in 1 second, like a city from the search. With "reduce motion" on, the scene shows at once. A drag that starts on a city turns the globe and does not open it.
 - **First visit**: a visitor with no saved place and nothing after `?` in the address opens on the globe, turned to the time zone of the computer. The browser does not ask for the location at load: **Use my location** in the card asks, and then the globe zooms into the place. Or search a city, or click one. A returning visitor (with a saved place) opens on the scene. A test value in the address, like `?hour=12`, always opens the scene.
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. The tour and the day speed are separate, so the tour can run while the day stands still. The status line shows the season the camera shows.
-- **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow, Storm and Hail are for testing. Only the weather that can happen at the place gets a button.
 
 ### The Mode tab
 
@@ -35,8 +35,8 @@ The browser remembers the mode and the cell size.
 
 ## Keys
 
-- W opens the World tab, V the View tab, M the Mode tab.
-- The arrow keys work in the open tab: in World, Left and Right move 1 hour; in View, Left and Right step through the weather of the Sky row; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger. In the Globe view, Shift and an arrow key turn the globe 15 degrees that way, in every tab.
+- W opens the World tab, V the View tab, M the Mode tab, I the i tab.
+- The arrow keys work in the open tab: in World, Left and Right move 1 hour, and Up and Down step through the weather of the Sky row; in View, Up and Down switch between the scene and the globe, and Left and Right step through the tour; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger. In the Globe view, Shift and an arrow key turn the globe 15 degrees that way, in every tab.
 - Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, G shows or hides the globe, H hides the panel.
 - E turns the edit mode on or off, only when the page opened with `?edit`.
 - On a focused button, Space and Enter press the button.

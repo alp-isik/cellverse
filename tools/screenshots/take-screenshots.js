@@ -181,10 +181,28 @@ function getCases() {
     values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" },
   });
   cases.push({ name: "panel-hidden", values: { hour: 12, panel: "on", keys: "h" } });
-  // The i button in the View tab opens who made the clock and the data sources.
+  // The i tab shows who made the clock and the data sources.
+  cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", click: "tab-info" } });
+  // A US visitor in the rainforest at night: the longest status line, "12:57 AM" and the scene name.
+  // The date and time, and the season and time of day, take 2 lines on a narrow panel.
+  const usRainforest = {
+    climate: "tropical",
+    season: "summer",
+    scene: "rainforest",
+    hour: 0.95,
+    panel: "on",
+  };
   cases.push({
-    name: "panel-credits",
-    values: { hour: 12, panel: "on", click: "tab-view,panel-info" },
+    name: "panel-us-rainforest",
+    locale: "en-US",
+    size: "1280,720",
+    values: usRainforest,
+  });
+  cases.push({
+    name: "phone-panel-us-rainforest",
+    locale: "en-US",
+    size: "390,844",
+    values: { ...usRainforest, keys: "w" },
   });
   // The View tab with the tour on, after the keys T and V.
   cases.push({ name: "panel-view-tab", values: { hour: 12, panel: "on", keys: "t,v" } });
@@ -546,12 +564,16 @@ function getCases() {
   cases.push({ name: "globe-night", values: { globe: "", hour: 23 } });
   cases.push({ name: "globe-equinox-dusk", values: { globe: "", hour: 18, date: "2027-03-20" } });
   cases.push({ name: "globe-phone-upright", size: "512,1108", values: { globe: "", hour: 12 } });
-  // The "Your place" card stays above the open panel on a phone on its side.
+  // The place card stays above the open panel on a phone on its side.
   cases.push({
     name: "globe-phone-sideways-panel",
     size: "844,390",
     values: { globe: "", hour: 12, panel: "on", keys: "v" },
   });
+  // The scene after a zoom from the globe: the camera tilted up at the sky at the start of the sink,
+  // and on its way down at night (see startCameraSink in camera.js).
+  cases.push({ name: "globe-sink-start", values: { season: "winter", hour: 12, sink: 0 } });
+  cases.push({ name: "globe-sink-night", values: { season: "autumn", hour: 23, sink: 0.3 } });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
   // A clear test weather shows the widget, with the moon icon in the same phase.
   const moonDates = {

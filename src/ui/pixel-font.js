@@ -304,6 +304,18 @@ const HOUSE = [
   ".##.##.",
 ];
 
+// A map pin, as high as a capital letter. It marks a place that is not the visitor's own location.
+// prettier-ignore
+const PIN = [
+  ".###.",
+  "#####",
+  "##.##",
+  "#####",
+  ".###.",
+  "..#..",
+  "..#..",
+];
+
 // Draws a small icon at the size of the small text, with the same outline.
 function drawSmallIcon(iconCanvas, rows) {
   const layout = {
@@ -320,7 +332,12 @@ export function drawMagnifier(iconCanvas) {
   drawSmallIcon(iconCanvas, MAGNIFIER);
 }
 
-// Draws the house of the button that goes back to the visitor's own place.
+// Draws the house of the button that goes back to the visitor's own place, and of the title of the
+// card in the Globe view.
 export function drawHouse(iconCanvas) {
   drawSmallIcon(iconCanvas, HOUSE);
+}
+
+export function drawPin(iconCanvas) {
+  drawSmallIcon(iconCanvas, PIN);
 }

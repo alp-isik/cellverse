@@ -315,3 +315,14 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: the globe spins on after a drag and slows down, and turns slowly by itself after 5 seconds with no input.
 - Changed: a first visit opens on the globe, turned to the visitor's time zone. The location is asked only after a click.
 - Added: unit tests fail when they ask a host other than localhost, and the test browser blocks every outside host.
+- Changed: the globe turns with the shown time, 15 degrees an hour, like the real Earth: the day and night line stays still and the land moves. At the real speed it looks still, at 1 h/s one turn takes 24 seconds. It no longer turns by itself.
+- Changed: a click on a city zooms 16 times in 1.5 seconds, then the scene opens looking up at the sky, and the camera sinks down to the normal view in 1 second. With "reduce motion", it switches at once.
+- Fixed: zoom frames went from about 34 ms to about 12 ms: from 2 times the size, the globe is worked out in 2 x 2 blocks.
+- Changed: the panel has the tabs World, View, Mode and i. The Sky row is in the World tab, and the credits are in the i tab at the right end (key I). In View, Up and Down switch the view and Left and Right step the tour.
+- Changed: the globe card says "Your location" with a house for the visitor's own place, or the city name with a pin.
+- Fixed: the panel slid up and down while the time ran, with 12-hour times and long scene names. The panel header is now a grid with fixed lines. Learned: a wrapping row that holds changing text moves everything around it.
+- Fixed: near the edge of the globe, city names covered each other (Cairo and Dubai). A smaller city whose name would cover a bigger one now shows only its dot.
+- Fixed: a UI test failed on CI when the climate tile came in the middle of the test. Each test now waits for the climate first.
+- Changed: a short README for first-time visitors; the full feature list is in `docs/features.md`.
+
+![The globe at dusk on the equinox](../media/globe.png)

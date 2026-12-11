@@ -1,14 +1,23 @@
-// The Globe view: points of the Earth on the screen and back, and the sun point.
+// The Globe view: points of the Earth on the screen and back, the sun point, and the turn of the view
+// with the page time.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getSunPoint,
   getSunShare,
+  getViewLongitude,
   makeViewTable,
   projectToScreen,
   unprojectFromCenter,
   wrapLongitude,
 } from "../src/background/globe/globe-math.js";
+import {
+  getCurrentHour,
+  getPageTime,
+  resetPageTime,
+  setPageSpeed,
+  setPageTime,
+} from "../src/core/time.js";
 
 // A disc of radius 100 in the middle of a 640 x 360 canvas, facing 20 N 10 E.
 const VIEW = { centerLatitude: 20, centerLongitude: 10, radius: 100, centerX: 320, centerY: 180 };
@@ -34,6 +43,69 @@ describe("getSunPoint", () => {
     expect(getSunPoint(10.75, 18, 12, 0).longitude).toBeCloseTo(-79.25);
     // 12 hours later it is over the other side of the Earth.
     expect(getSunPoint(0, 0, 12, 0).longitude).toBeCloseTo(-180);
+  });
+});
+
+// The camera stays still against the sun, so the Earth turns under it with the page time.
+describe("getViewLongitude", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    resetPageTime();
+  });
+
+  // The view of a camera that looks at the sun point (degreesFromSun 0), for Oslo at an hour, with
+  // the solar noon at 12:00 and the sun over the equator.
+  function getViewAt(hour) {
+    const sunPoint = getSunPoint(10.75, hour, 12, 0);
+    return { centerLatitude: 0, centerLongitude: getViewLongitude(sunPoint, 0), radius: 100 };
+  }
+
+  it("turns the view 15 degrees west each hour, and a full turn each day", () => {
+    expect(getViewAt(12).centerLongitude).toBeCloseTo(10.75);
+    expect(getViewAt(13).centerLongitude).toBeCloseTo(-4.25);
+    expect(getViewAt(18).centerLongitude).toBeCloseTo(-79.25);
+    expect(getViewAt(36).centerLongitude).toBeCloseTo(10.75);
+  });
+
+  it("keeps a drag on top of the turn", () => {
+    expect(getViewLongitude({ latitude: 0, longitude: -4.25 }, 30)).toBeCloseTo(25.75);
+    expect(getViewLongitude({ latitude: 0, longitude: 170 }, 30)).toBeCloseTo(-160);
+  });
+
+  it("keeps the line between day and night still, and moves the land east", () => {
+    const view = { ...getViewAt(13), centerX: 320, centerY: 180 };
+    const sun = getSunPoint(10.75, 13, 12, 0);
+    // The sun point stays in the middle, so the line between day and night stays in place.
+    expect(projectToScreen(sun.latitude, sun.longitude, view).x).toBeCloseTo(320);
+    // An hour after noon, Oslo (59.91 N) is 15 degrees east of the middle, on the right:
+    // 320 + 100 * cos(59.91) * sin(15) = 320 + 100 * 0.5014 * 0.2588 = 332.98.
+    expect(projectToScreen(59.91, 10.75, view).x).toBeCloseTo(332.98, 1);
+  });
+
+  it("turns once in 24 seconds at the day speed of 1 hour per second", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-21T12:00:00Z"));
+    setPageTime(new Date("2026-11-21T12:00:00Z"));
+    setPageSpeed(3600);
+    const startLongitude = getViewAt(getCurrentHour(getPageTime())).centerLongitude;
+    // 6 seconds are 6 hours: a quarter turn, 90 degrees to the west.
+    vi.advanceTimersByTime(6000);
+    const quarterLongitude = getViewAt(getCurrentHour(getPageTime())).centerLongitude;
+    expect(wrapLongitude(quarterLongitude - startLongitude)).toBeCloseTo(-90);
+    // 24 seconds are 24 hours: one whole turn, back where it started.
+    vi.advanceTimersByTime(18000);
+    const turnLongitude = getViewAt(getCurrentHour(getPageTime())).centerLongitude;
+    expect(wrapLongitude(turnLongitude - startLongitude)).toBeCloseTo(0);
+  });
+
+  it("stands still while the day is paused", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-21T12:00:00Z"));
+    setPageTime(new Date("2026-11-21T12:00:00Z"));
+    setPageSpeed(0);
+    const startLongitude = getViewAt(getCurrentHour(getPageTime())).centerLongitude;
+    vi.advanceTimersByTime(60000);
+    expect(getViewAt(getCurrentHour(getPageTime())).centerLongitude).toBeCloseTo(startLongitude);
   });
 });
 
@@ -101,6 +173,32 @@ describe("makeViewTable", () => {
     const table = makeViewTable(VIEW, 640, 360);
     expect(table.pixels.length).toBeGreaterThan(Math.PI * 99 * 99);
     expect(table.pixels.length).toBeLessThan(Math.PI * 101 * 101);
+  });
+
+  it("has one entry per block of 2 x 2 pixels with a block size of 2, each on even pixels", () => {
+    const table = makeViewTable(VIEW, 640, 360, 2);
+    expect(table.blockSize).toBe(2);
+    expect(table.pixels.length).toBeGreaterThan((Math.PI * 98 * 98) / 4);
+    expect(table.pixels.length).toBeLessThan((Math.PI * 102 * 102) / 4);
+    for (const pixel of table.pixels) {
+      expect((pixel % 640) % 2).toBe(0);
+      expect(Math.floor(pixel / 640) % 2).toBe(0);
+    }
+    // A block covers the whole canvas on a deep zoom, and its last pixel is still on the canvas.
+    const deep = makeViewTable({ ...VIEW, radius: 2400, centerY: 181 }, 640, 360, 2);
+    expect(deep.pixels.length).toBe(320 * 180);
+    expect(Math.max(...deep.pixels) + 640 + 1).toBeLessThan(640 * 360);
+  });
+
+  it("gives the sine and cosine of the latitude of each point", () => {
+    const table = makeViewTable(VIEW, 640, 360);
+    const middle = table.pixels.indexOf(180 * 640 + 320);
+    expect(table.latitudeSines[middle]).toBeCloseTo(
+      Math.sin((table.latitudes[middle] * Math.PI) / 180),
+    );
+    expect(table.latitudeCosines[middle]).toBeCloseTo(
+      Math.cos((table.latitudes[middle] * Math.PI) / 180),
+    );
   });
 
   it("leaves out the pixels outside the canvas", () => {

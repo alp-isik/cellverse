@@ -5,6 +5,8 @@
 // A visitor who asked the system for less motion (prefers-reduced-motion) gets jumps, not slides: the
 // camera jumps to a new season, and the tour jumps from scene to scene. A tour from the address then
 // waits, paused, until the visitor starts it. world-view.js draws what the camera shows.
+// After a zoom from the Globe view, the scene opens with the camera tilted up at the sky, and the
+// camera sinks down to the normal view (startCameraSink). Less motion has no sink.
 
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { prefersLessMotion } from "../../core/motion.js";
@@ -16,6 +18,10 @@ import { getSceneRing, setSceneRing } from "./layout.js";
 const SLIDE_SECONDS_PER_SEASON = 2.5;
 // How long the tour takes from one season to the next, for each tour speed.
 const TOUR_SECONDS_PER_SEASON = { slow: 20, fast: 5 };
+// The sink after a zoom from the globe starts this many grid steps above the normal view (the
+// horizon at y 160 in place of y 100), and ends in this many seconds.
+const SINK_START_STEPS = 60;
+const SINK_SECONDS = 1;
 
 // position counts seasons from the start of the season ring (see layout.js): with all 4 seasons, 0 shows
 // summer, 1 shows autumn, and 0.5 is half way, in the join between them. During a slide it can go
@@ -33,6 +39,10 @@ export const camera = {
   tourSecondsPerSeason: 0,
   // False until the first frame has set the season ring.
   hasRing: false,
+  // The sink after a zoom from the globe: true until the next frame of the scene starts it, then the
+  // time it started, in real seconds (null: no sink).
+  isSinkWaiting: false,
+  sinkStartTime: null,
 };
 
 // Returns the tour speed from the address: "slow", "fast", "paused", or null when there is no tour.
@@ -65,10 +75,46 @@ export function pauseTourFromAddress() {
 // motion, a tour jumps (see updateCamera), so the camera stands still between the jumps.
 export function isCameraMoving() {
   const isGliding = camera.isTouring && camera.tourSecondsPerSeason > 0 && !prefersLessMotion();
-  if (isGliding || camera.slideSeconds > 0) {
+  const isSinking = camera.isSinkWaiting || camera.sinkStartTime !== null;
+  if (isGliding || isSinking || camera.slideSeconds > 0) {
     return true;
   }
   return false;
+}
+
+// Tilts the camera up at the sky, so the next frame of the scene starts the sink down to the normal
+// view (see zoomGlobeTo in globe.js). The sink starts on that frame, not now, because the first frame
+// of a new place can take long. With less motion there is no sink.
+export function startCameraSink() {
+  if (prefersLessMotion()) {
+    return;
+  }
+  camera.isSinkWaiting = true;
+  camera.sinkStartTime = null;
+}
+
+// How many grid steps the camera stands above the normal view, this many seconds into the sink. It
+// sinks fast at first and slow at the end (an ease out), and ends at 0.
+export function getSinkSteps(secondsIntoSink) {
+  const share = Math.min(1, Math.max(0, secondsIntoSink / SINK_SECONDS));
+  return SINK_START_STEPS * (1 - share) ** 2;
+}
+
+// Moves the sink for this frame and returns how many grid steps the camera stands above the normal
+// view: 0 with no sink. time is the real seconds, like in updateCamera.
+export function updateCameraSink(time) {
+  if (camera.isSinkWaiting) {
+    camera.isSinkWaiting = false;
+    camera.sinkStartTime = time;
+  }
+  if (camera.sinkStartTime === null) {
+    return 0;
+  }
+  const steps = getSinkSteps(time - camera.sinkStartTime);
+  if (steps === 0) {
+    camera.sinkStartTime = null;
+  }
+  return steps;
 }
 
 // The place in the scene ring for any index. The world goes around, so with 4 seasons -1 and 3 are

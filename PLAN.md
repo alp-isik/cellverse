@@ -11,11 +11,9 @@ Last update: 2026-12-11.
 In this order. Each item with "plan first" needs a plan and Alp's yes before the build.
 
 - [ ] **The dark foreground frame** (Alp's pick, 2026-12-07), the first lesson of "A look like Wild n Chill" (Later). Plan first. The idea: a new file draws near-black plants: reeds and grass at the bottom corners, and branches that hang in at the top corners. The plants change with the season (summer reeds, spring leaves, autumn leaves and bare twigs, winter branches with snow). The color comes from the season's darkest color, darker at night (`tintColors`), with a thin warm edge light at dawn and dusk. It stays out of the middle, so it covers no people and not the clock. Check an upright screen too. Version 1 is fixed to the screen and drawn once with `drawCached`. Draw it in `putWorldOnScreen` in `main.js`, after `drawWeatherInFront` and before `showLook`, so the display modes convert it too. Open: always on or a switch, and in the edit mode? Later it can move a bit faster than the camera for more depth. Check: new "before" screenshots first, then "after" and one crop, and `npm run speed` before and after. `inspo/wild-n-chill/` is not in git.
-- [ ] **The globe, step 3** (Alp, 2026-12-11, after he tried step 2). Plan first for each part:
-  - The real turn rate (Alp: "it should also follow like the real turn rate i feel its turning so fast now"). Now it turns by itself once in 2 minutes. The Earth turns once a day, 15 degrees an hour, so at the real speed it looks still, and at 1 h/s a turn takes 24 seconds. The idea: the turn follows the page time, so the day speed buttons turn it.
-  - The zoom into a city (Alp: "zoom should be more to the globe", "camera should like slowly fall into our normal scene"). Now it zooms 8 times in 1 second, then cuts to the scene. The idea: a deeper zoom, then the scene starts looking up at the sky and the camera sinks down to the normal view. With "reduce motion", a plain switch.
-  - The card name (Alp: "ur place sounds off ... like Home icon Location or your location maybe"). Now the card says "Your place".
-  - The tabs (Alp: "some stuff doesnt make sense where it is"): what goes in World, View and Mode.
+- [ ] **The globe, step 3** (Alp, 2026-12-11). Done: the turn follows the page time, the deep zoom with the camera sink, the place card name, and the tabs (devlog entry 55). Open, plan first:
+  - An even smoother change from the globe into the scene (Alp: "i want even smoother camera change to scene").
+  - Leaving the scene does the reverse (Alp: "when we get out of the scene it should do the reverse of what we are doing"): the camera rises to the sky, then the globe zooms out from the place into space.
   - A full city list: a build tool writes the city lights once from Natural Earth "populated places" (public domain, about 1 MB), like the world map (Alp's yes, 2026-12-11).
   - Later: a click anywhere asks for the place name, then the same zoom. The name must come from offline data or a service with room for it (the rule on live services in Alp's `CLAUDE.md`).
   - Later: desert and snow colors on the globe from the climate grid.
@@ -86,6 +84,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - A browser that adds noise to canvas reads (Brave) could misread the land files, the climate tiles and the world map. Not checked.
   - A touch on the faded hour slider moves the hour, because a slider acts on the touch itself, not on a click. Check on a real phone.
   - The squirrel climbs the old spot of the small birch after the birch is moved in the edit mode.
+  - The walkers unit tests loop 20,000 steps, so they can pass the 5 second limit while other tests run on the PC at the same time.
 - [ ] **More kinds of weather, where they really happen** (Alp, 2026-11-25). Hail is done (afk run of 2026-12-11). Maybe also sleet (rain and snow together) and freezing rain, and a sandstorm in deserts. Each one only where it happens.
 
 ## Later

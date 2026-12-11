@@ -1,48 +1,13 @@
-// The View tab of the panel (see panel.js): the view (the scene, or the Globe view, see globe.js), the
-// tour of the camera (see camera.js) and a test weather in the Sky row (see weather.js). The keys are
-// in panel.js: V opens the tab, then Left and Right step through the weather of the Sky row.
+// The View tab of the panel (see panel.js): the view (the scene, or the Globe view, see globe.js) and
+// the tour of the camera (see camera.js). The keys are in panel.js: V opens the tab, then Up and Down
+// switch the view, and Left and Right step through the Tour row.
 
-import { getTestValue, setTestValue } from "../../core/test-values.js";
+import { setTestValue } from "../../core/test-values.js";
 import { getTourSpeed, isTourMode } from "../../background/world/camera.js";
-import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
 import { isGlobeChosen, isGlobeShown, setGlobeShown } from "../../background/globe/globe.js";
 
 const tourButtons = document.querySelectorAll("[data-tour]");
-const weatherButtons = document.querySelectorAll("[data-weather]");
 const viewButtons = document.querySelectorAll("[data-view]");
-
-// The Sky row: "" is the real weather, the others are for testing (see weather.js). A weather that
-// never happens at the place has no button.
-function setTestWeather(kind) {
-  if (kind !== "" && !isWeatherPossible(kind)) {
-    return;
-  }
-  if (kind === "") {
-    setTestValue("weather", null);
-  } else {
-    setTestValue("weather", kind);
-  }
-  showViewButtons();
-}
-
-// The weather in the Sky row now: "" for the real weather.
-function getActiveWeather() {
-  const kind = getTestWeatherKind();
-  if (kind === null) {
-    return "";
-  }
-  return kind;
-}
-
-// Left and Right in the View tab: the weather before or after the picked one in the Sky row, around
-// at the ends. Only the weather that can happen at the place counts.
-export function stepWeather(step) {
-  const kinds = [...weatherButtons]
-    .filter((button) => !button.hidden)
-    .map((button) => button.dataset.weather);
-  const index = kinds.indexOf(getActiveWeather());
-  setTestWeather(kinds[(index + step + kinds.length) % kinds.length]);
-}
 
 // In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
 // (see camera.js). tourSpeed "paused" stops it where it is, and "" ends the tour.
@@ -54,6 +19,23 @@ function setTour(tourSpeed) {
     setTestValue("tour", tourSpeed);
   }
   showViewButtons();
+}
+
+// The tour in the Tour row now: "" for no tour.
+function getActiveTour() {
+  const tourSpeed = getTourSpeed();
+  if (tourSpeed === null) {
+    return "";
+  }
+  return tourSpeed;
+}
+
+// Left and Right in the View tab: the tour before or after the picked one in the Tour row, around at
+// the ends.
+export function stepTour(step) {
+  const speeds = [...tourButtons].map((button) => button.dataset.tour);
+  const index = speeds.indexOf(getActiveTour());
+  setTour(speeds[(index + step + speeds.length) % speeds.length]);
 }
 
 // The View row and key G: the scene, or the Globe view (see globe.js).
@@ -76,42 +58,17 @@ export function toggleTour() {
   }
 }
 
-// Lights the picked button of each row.
+// Lights the picked button of each row. The view can change outside the panel, like after a click on a
+// city of the globe, so this runs 5 times per second too (see panel.js).
 export function showViewButtons() {
-  let activeTour = getTourSpeed();
-  if (activeTour === null) {
-    activeTour = "";
-  }
+  const activeTour = getActiveTour();
   tourButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.tour === activeTour));
-  });
-  const activeWeather = getActiveWeather();
-  weatherButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.weather === activeWeather));
   });
   const activeView = isGlobeShown() ? "globe" : "scene";
   viewButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.view === activeView));
   });
-}
-
-// A picked weather that the place does not have, like snow after a search for Singapore, goes back to
-// the real one. Runs 5 times per second (see panel.js).
-export function dropWeatherThePlaceLacks() {
-  const testWeather = getTestValue("weather");
-  if (testWeather !== null && !isWeatherPossible(testWeather)) {
-    setTestValue("weather", null);
-  }
-}
-
-// Only the weather that can happen at the place has a button. The view can change outside the panel,
-// like after a click on a city of the globe, so the buttons are lit here too. Runs 5 times per second
-// (see panel.js).
-export function showViewTab() {
-  weatherButtons.forEach((button) => {
-    button.hidden = button.dataset.weather !== "" && !isWeatherPossible(button.dataset.weather);
-  });
-  showViewButtons();
 }
 
 // Makes the buttons of the View tab work.
@@ -121,8 +78,5 @@ export function startViewTab() {
   });
   viewButtons.forEach((button) => {
     button.addEventListener("click", () => setView(button.dataset.view));
-  });
-  weatherButtons.forEach((button) => {
-    button.addEventListener("click", () => setTestWeather(button.dataset.weather));
   });
 }
