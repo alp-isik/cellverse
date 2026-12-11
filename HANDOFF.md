@@ -69,6 +69,8 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 15. **Type checks** (PLAN Next, your yes of 2026-12-11; ESLint is done): `// @ts-check` and `tsc --noEmit` need the `typescript` package, and no other repo of yours uses it, so a run may not add it. Options: (a) add `typescript` as a dev package, a `npm run typecheck` step in CI, and turn the checks on file by file, the small `src/core/` files first; (b) wait. My pick: a, in a session with you, so you see the first type errors it finds.
 
+16. **Overhead wires in Japan** (PLAN Next). The skyline stands on the far shore, kilometres away, and power lines cannot be seen from that far, so wires there would go against "true to nature". Options: (a) wait until a city has a street in front (the PLAN item "A big city has a city in front too"), and put the poles and wires there; (b) draw them on the far skyline anyway, as a sign of Japan; (c) drop the item. My pick: a. Not built.
+
 ### What you see now
 
 - G, or Globe in the View row, shows the Earth from space: real land, sea and big lakes, the day and night line for the shown time, city lights at night, a red dot on the place. Drag to turn it. The arrow keys still move the hour. (818521f, aed0116)
@@ -104,6 +106,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Decisions I made
 
+- Task 17 (hail, cbffe8e): hail is a thunderstorm with hail, as Open-Meteo gives it, so it has thunder and rain, and the people and birds stay away. It is offered where a storm is offered (a month that thaws), in every season, like the storm: hail is rare in winter, but the weather pick checks only the place, not the season. The line under the clock says "Hail", short enough for a phone. The stones bounce on the front ground only, never on the water.
 - Task 13, from the review: Korean, Taiwanese, Arabic and Hindi browsers also get "AM" and "PM" in English, since the page is in English. The marks under the hour slider stay 00, 06, 12, 18, 24. The Bahamas and Belize get °C (they use both scales).
 
 - In the Globe view the arrow keys move the hour, and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot. (818521f)
