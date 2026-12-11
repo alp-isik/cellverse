@@ -103,6 +103,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 3. Open http://localhost:5173/?season=spring&hour=12&weather=cloudy and watch a cloud shadow drift over a tree and the people.
 4. Open http://localhost:5173/?season=autumn&hour=22&weather=clear (the start place, Ås, is far enough north), then press 4 for winter: the northern lights fade in during the slide.
 5. Search Reykjavik in the World tab (or Berlin): its landmark stands on the far shore, right of the lake.
+6. Open http://localhost:5173/?season=summer&hour=15&weather=hail: small white stones fall and bounce on the sand, and the line under the clock says "Hail".
 
 ### Decisions I made
 
@@ -138,7 +139,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - Task 9, not fixed: the hour slider updates its spoken time 5 times a second, so at a fast day a screen reader on the slider may read each new minute (a fix needs a choice: stop it while the slider has the focus, or speak less often). Not checked: a real screen reader, Firefox and Safari, touch, the edit mode.
 - From the task 10 review, older than this branch: `?city=Washington` (and maybe the start place in D.C.) picks Washington, Utah, because `findCities` puts the biggest exact name match first, and D.C. is named "Washington D.C.". So it gets no cherry trees and the wrong city. A searched and picked "Washington D.C." works. Not fixed: a change to the city ranking is outside the task.
 - From the task 14 review, not fixed: a visitor who drags or deletes the small birch in the edit mode sees the squirrel climb the old spot (only in that browser; the code notes say so). A fix would pass the birch's place from `autumn.js` to the squirrel; small gain for now. The tour UI test now fails with a timeout, without the status text it read.
-- Not built from PLAN Next: the tractor on the farm road (Needs you 10) and the type checks (`typescript` is a new package that none of your repos uses).
+- Not built from PLAN Next: the tractor (Needs you 10), the type checks (Needs you 15), the winter hills (Needs you 11), the Japan wires (Needs you 16), more landmarks (Needs you 12), and more or fewer people by place (it needs more people than the 8 there are, part of "many different people").
 - From the task 12 review, not fixed: each test page still asks the live weather forecast (about 42 calls a push); the job uses the Chrome of the `ubuntu-latest` image, so a new image without Chrome fails it; a failing UI test saves no screenshot in CI. None failed in the 2 runs so far.
 - No stash.
 
