@@ -289,6 +289,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Added: a landmark for Reykjavik, Hallgrímskirkja: the tall white tower with its cross, and the wings of steps that fall away like basalt columns.
 - Added: the clock, the panel times and the weather line follow the visitor's browser language: a visitor from the US sees 3:45 PM, °F and mph, one from the UK 15:45, °C and mph, and one from Norway 15:45, °C and km/h.
 - Added: hail, in a thunderstorm with hail (WMO codes 96 and 99): small white stones fall fast and bounce once on the ground. A Hail button in the Sky row and a hail icon under the clock.
+- Added: the panel fades out of sight after 5 seconds with no mouse, touch or key, and comes back on a move, a tap or a key. It stays while the mouse is over it or the keyboard focus is in it, and an installed app starts with it faded.
 - Added: the autumn squirrel climbs the trunk of the small birch, clings there, and comes down head first.
 - Added: GitHub runs the UI tests on every push, in a `ui` job with the runner's Chrome.
 - Fixed: the date in the World tab followed the visitor's own time zone, so a city far away could show yesterday's date.

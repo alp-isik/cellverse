@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20, closed 06:25, opened again 06:27, closed 06:38.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20, closed 06:25, opened again 06:27, closed 06:38, opened again 06:39 (running).
 
 ## Now
 
-Nothing: the run of this project is closed. The report is below.
+Task 18, the panel rests: built and checked, about to be committed. Next: close the project again: `/simplify` on the task 18 commit, a fresh `/code-review`, all checks (`npm test` in PowerShell, `npm run lint`, `npm run build`, `npm run test:ui`), the report, the Run line closed and the log line.
 
 ## Tasks
 
@@ -29,6 +29,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 15. [x] The date in the World tab follows the shown place (a bug older than this branch, from the task 13 review): a visitor in Oslo at 21:00 on a Wednesday who picks Tokyo saw "Wed 18 Nov 05:00"; now "Thu 19 Nov 05:00". Checked: a new UI test with the browser in Oslo time failed on the old line and passes now.
 16. [x] Reykjavik gets its landmark, Hallgrímskirkja ("A landmark for every capital" in `PLAN.md`): a tall white concrete tower with a tall, narrow spire and a cross (from the code review: the first top was short and blunt, like a gable), and a wing of steps on each side that falls away in a curve, like basalt columns, with a long window over the door. The key is `IS/Reykjavik`: the geocoding API writes the name without the accent (checked live). Checked: a new screenshot case `landmark-reykjavik` (one crop looked at), the other 10 landmark cases the same, 307 unit tests, lint, format, build.
 17. [x] Hail (PLAN Next, "More kinds of weather"): a thunderstorm with hail (WMO codes 96 and 99) shows small white stones that fall fast, nearly straight, and bounce once on the front ground, never on the water. It counts as a storm, so the people and the birds stay away. The Sky row has a Hail button where storms can happen, and the line under the clock says "Hail" with its own icon. From the code review: hail only where a month is warm (15 °C or more), stones of a true size (1 fine pixel) with a bounce in meters. Checked: a new unit test (the codes 95, 96 and 99), a new climate test (Oslo and Sydney yes, Tromsø and Antarctica no), a new screenshot case `weather-hail` (2 crops looked at), the weather cases the same, the 7 panel cases differ only in the new button, 309 unit tests, 45 UI tests, lint, format, build.
+18. [x] The panel hides by itself (PLAN Later, Alp's item of 2026-11-25): after 5 seconds with no mouse, touch or key, the panel and the Panel button fade out of sight, so the clock works as a widget or a wallpaper. A move, a tap or a key brings them back; a faded button cannot be pressed, so the first tap only wakes the panel. It stays while the mouse is over it or the keyboard focus is in it, and an installed app starts with it faded. Fading is not the Hide button: the saved hidden state stays. Checked: 3 new UI tests (it fades and comes back; it stays with the keyboard focus in it, which failed with that rule taken out; an installed app starts faded), 48 UI tests, 309 unit tests, lint, format, build, and the 8 panel screenshots the same (the screenshot tool freezes the time, so its panel never fades).
 
 ## Report
 
@@ -63,7 +64,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 12. **More landmarks**: I drew one (the Brandenburg Gate, task 11) and stopped, so you can judge the style before I draw more capitals. Later in the run I drew a second one, Hallgrímskirkja for Reykjavik (task 16, 28c48be), against this note: judge both, and revert 28c48be if it is not what you want. I draw no more until you answer.
 
-13. **The code map in `CLAUDE.md`** does not name `src/ui/visitor-format.js` (task 13). Add to the `src/ui/` line: "the time and the units in the visitor's own style (`visitor-format.js`)". A rule file change, so it waits for your yes. My pick: yes, together with Needs you 2.
+13. **The code map in `CLAUDE.md`** does not name `src/ui/visitor-format.js` (task 13) or `src/ui/panel/panel-rest.js` (task 18). Add to the `src/ui/` line: "the time and the units in the visitor's own style (`visitor-format.js`)", and in the panel part: "the fade after a few seconds with no input in `panel-rest.js`". A rule file change, so it waits for your yes. My pick: yes, together with Needs you 2.
 
 14. **The size of the landmarks**: `CLAUDE.md` says every part uses `metersToSteps` and has a row in `docs/sizes.md`, but no landmark does. They are drawn to be easy to know, not to scale: Hallgrímskirkja (75 m) is 52 fine pixels tall, Big Ben (96 m) 48. Options: (a) write the exception into `docs/sizes.md` ("landmarks are drawn to be known, not to scale"); (b) give the landmarks one scale. My pick: a, since only one landmark stands in a scene. Found by the code review of task 16.
 
@@ -81,6 +82,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - `npm run lint` (ESLint) runs locally and in CI. (004bb9c)
 - Berlin shows the Brandenburg Gate on the far shore (task 11 commit).
 - Reykjavik shows Hallgrímskirkja on the far shore (28c48be).
+- The panel fades out after 5 seconds with no input, and comes back on a move, a tap or a key (task 18 commit).
 - A thunderstorm with hail shows white stones that bounce on the ground, a Hail button in the Sky row, and "Hail" under the clock (task 17 commit).
 - In spring, Seoul and Washington D.C. get pink cherry trees, the Hardanger villages apple blossom, and Chinese cities white plum blossom (task 10 commit).
 - Keyboard and screen reader fixes: the panel scrolls on a low screen, the focus ring shows in High Contrast, a picked city is read out at once, W or M keeps the focus on a shown part, Tab out of the search closes it, and the hour slider steps 1 minute (task 9 commit).
@@ -104,9 +106,11 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 4. Open http://localhost:5173/?season=autumn&hour=22&weather=clear (the start place, Ås, is far enough north), then press 4 for winter: the northern lights fade in during the slide.
 5. Search Reykjavik in the World tab (or Berlin): its landmark stands on the far shore, right of the lake.
 6. Open http://localhost:5173/?season=summer&hour=15&weather=hail: small white stones fall and bounce on the sand, and the line under the clock says "Hail".
+7. Leave the mouse still for 5 seconds: the panel fades out. Move the mouse: it comes back.
 
 ### Decisions I made
 
+- Task 18 (the panel rests): 5 seconds, the short end of "a few seconds", like the controls of a video player. The panel stays while a real mouse is over it (a phone keeps a sticky hover after a tap, so it does not count there) or the keyboard focus is in it; a mouse click leaves the focus on its button, so only a keyboard focus counts. Less motion turns the fade off. In the edit mode it fades too.
 - Task 17 (hail, cbffe8e): hail is a thunderstorm with hail, as Open-Meteo gives it, so it has thunder and rain, and the people and birds stay away. From the code review, it is offered only where the warmest month is 15 °C or more (Oslo and Sydney yes, Tromsø and Svalbard no), since hail comes from warm-season storms. The pick checks only the place, not the season, like every weather kind. The line under the clock says "Hail", short enough for a phone. The stones bounce on the front ground only, never on the water. Each stone is 1 fine pixel (about 6 cm at the front, the size of big hail) and bounces 25 cm (`docs/sizes.md`). Codes 96 (slight) and 99 (heavy hail) look the same, as all rain codes share one rain.
 - Task 13, from the review: Korean, Taiwanese, Arabic and Hindi browsers also get "AM" and "PM" in English, since the page is in English. The marks under the hour slider stay 00, 06, 12, 18, 24. The Bahamas and Belize get °C (they use both scales).
 

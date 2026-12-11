@@ -40,7 +40,7 @@ A pixel-art world drawn in code, where every cell of the grid can be a pixel, a 
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
 - A Globe view (the G key): the whole Earth in pixel art from space, with the real land, the day and night line of the shown time, city lights on the night side, and a dot on the place. Drag it to turn it
-- A panel under the clock to try the seasons, the times of day, the day speed, a tour around the world and the weather, and to pick the display mode. How to use it, the keys and the test values in the address: [docs/usage.md](docs/usage.md)
+- A panel under the clock that fades out after a few seconds with no input, to try the seasons, the times of day, the day speed, a tour around the world and the weather, and to pick the display mode. How to use it, the keys and the test values in the address: [docs/usage.md](docs/usage.md)
 - An edit mode for the author (with `?edit` in the address): drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - The icon in the browser tab is a tiny pixel window on the world: it shows the season and day or night of the page, and changes with them
 

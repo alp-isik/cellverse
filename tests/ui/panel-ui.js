@@ -696,6 +696,62 @@ describe("the panel for screen readers and the keyboard", () => {
   });
 });
 
+// After 5 seconds with no mouse, touch or key, the panel fades out of sight (see panel-rest.js).
+describe("the panel at rest", () => {
+  function isResting() {
+    return page.evaluate(() => document.body.classList.contains("panel-resting"));
+  }
+
+  it("fades out with no input, cannot be pressed then, and comes back on a mouse move", async () => {
+    // The mouse stays still away from the panel, at the top left.
+    await page.waitForFunction(() => document.body.classList.contains("panel-resting"), null, {
+      timeout: 8000,
+    });
+    const panelLook = await page.$eval("#panel", (panel) => getComputedStyle(panel).pointerEvents);
+    assert.equal(panelLook, "none");
+    // Resting is not the Hide button: the panel is still there for a screen reader.
+    assert.equal(await page.getAttribute("#panel", "hidden"), null);
+    await page.mouse.move(200, 200);
+    assert.equal(await isResting(), false);
+  });
+
+  it("starts at rest in an installed app (full screen, no browser bars)", async () => {
+    await page.context().close();
+    page = await newTestPage(browser, { viewport: { width: 1280, height: 720 } });
+    // Chrome cannot emulate the display mode of an installed app, so the page is told it runs as one.
+    await page.addInitScript(() => {
+      const realMatchMedia = window.matchMedia.bind(window);
+      window.matchMedia = (query) => {
+        if (query.includes("display-mode: fullscreen")) {
+          return { matches: true };
+        }
+        return realMatchMedia(query);
+      };
+    });
+    await page.goto(server.url + "?season=winter&hour=12");
+    await page.waitForSelector("#panel:not([hidden])", { state: "attached" });
+    assert.equal(await isResting(), true);
+  });
+
+  it("stays while the keyboard focus is in it", async () => {
+    // Tab until the focus is on a button of the panel.
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press("Tab");
+      if (
+        await page.evaluate(() => document.getElementById("panel").contains(document.activeElement))
+      ) {
+        break;
+      }
+    }
+    const isFocusInPanel = await page.evaluate(() =>
+      document.getElementById("panel").contains(document.activeElement),
+    );
+    assert.equal(isFocusInPanel, true);
+    await page.waitForTimeout(6500);
+    assert.equal(await isResting(), false);
+  });
+});
+
 describe("the panel colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
     await page.click("#panel-info");
