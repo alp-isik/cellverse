@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20, closed 06:25, opened again 06:27 (running).
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20, closed 06:25, opened again 06:27, closed 06:38.
 
 ## Now
 
-Task 17, hail: built and checked, committed. `/simplify` done (the rain slant is shared, clearer names in `hail.js`, the same pixels). Next: a fresh `/code-review` on 25deff7..HEAD, then all checks (`npm test` in PowerShell, `npm run lint`, `npm run build`, `npm run test:ui`), then the report lines, the Run line closed and the log line.
+Nothing: the run of this project is closed. The report is below.
 
 ## Tasks
 
@@ -28,7 +28,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 14. [x] The squirrel runs up a birch (PLAN Later): in autumn it runs to the small birch, climbs 7 steps up its trunk, clings for 2 seconds, comes down head first, runs back and sits. Checked: 2 unit tests for the turned picture, 2 new screenshot cases (`animals-squirrel-up`, `animals-squirrel-down`); the 2 old squirrel cases changed only where the squirrel is (its loop is 1 second longer). From the code review (no bug): 4 unit tests for the squirrel's loop, the squirrel in the size table (`docs/sizes.md`), a long comment line wrapped.
 15. [x] The date in the World tab follows the shown place (a bug older than this branch, from the task 13 review): a visitor in Oslo at 21:00 on a Wednesday who picks Tokyo saw "Wed 18 Nov 05:00"; now "Thu 19 Nov 05:00". Checked: a new UI test with the browser in Oslo time failed on the old line and passes now.
 16. [x] Reykjavik gets its landmark, Hallgrímskirkja ("A landmark for every capital" in `PLAN.md`): a tall white concrete tower with a tall, narrow spire and a cross (from the code review: the first top was short and blunt, like a gable), and a wing of steps on each side that falls away in a curve, like basalt columns, with a long window over the door. The key is `IS/Reykjavik`: the geocoding API writes the name without the accent (checked live). Checked: a new screenshot case `landmark-reykjavik` (one crop looked at), the other 10 landmark cases the same, 307 unit tests, lint, format, build.
-17. [x] Hail (PLAN Next, "More kinds of weather"): a thunderstorm with hail (WMO codes 96 and 99) shows small white stones that fall fast, nearly straight, and bounce once on the front ground, never on the water. It counts as a storm, so the people and the birds stay away. The Sky row has a Hail button where storms can happen, and the line under the clock says "Hail" with its own icon. Checked: a new unit test (the codes 95, 96 and 99), hail added to the climate test (none where it never thaws), a new screenshot case `weather-hail` (2 crops looked at), the weather cases the same, the 7 panel cases differ only in the new button, 308 unit tests, 45 UI tests, lint, format, build.
+17. [x] Hail (PLAN Next, "More kinds of weather"): a thunderstorm with hail (WMO codes 96 and 99) shows small white stones that fall fast, nearly straight, and bounce once on the front ground, never on the water. It counts as a storm, so the people and the birds stay away. The Sky row has a Hail button where storms can happen, and the line under the clock says "Hail" with its own icon. From the code review: hail only where a month is warm (15 °C or more), stones of a true size (1 fine pixel) with a bounce in meters. Checked: a new unit test (the codes 95, 96 and 99), a new climate test (Oslo and Sydney yes, Tromsø and Antarctica no), a new screenshot case `weather-hail` (2 crops looked at), the weather cases the same, the 7 panel cases differ only in the new button, 309 unit tests, 45 UI tests, lint, format, build.
 
 ## Report
 
@@ -106,7 +106,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Decisions I made
 
-- Task 17 (hail, cbffe8e): hail is a thunderstorm with hail, as Open-Meteo gives it, so it has thunder and rain, and the people and birds stay away. It is offered where a storm is offered (a month that thaws), in every season, like the storm: hail is rare in winter, but the weather pick checks only the place, not the season. The line under the clock says "Hail", short enough for a phone. The stones bounce on the front ground only, never on the water.
+- Task 17 (hail, cbffe8e): hail is a thunderstorm with hail, as Open-Meteo gives it, so it has thunder and rain, and the people and birds stay away. From the code review, it is offered only where the warmest month is 15 °C or more (Oslo and Sydney yes, Tromsø and Svalbard no), since hail comes from warm-season storms. The pick checks only the place, not the season, like every weather kind. The line under the clock says "Hail", short enough for a phone. The stones bounce on the front ground only, never on the water. Each stone is 1 fine pixel (about 6 cm at the front, the size of big hail) and bounces 25 cm (`docs/sizes.md`). Codes 96 (slight) and 99 (heavy hail) look the same, as all rain codes share one rain.
 - Task 13, from the review: Korean, Taiwanese, Arabic and Hindi browsers also get "AM" and "PM" in English, since the page is in English. The marks under the hour slider stay 00, 06, 12, 18, 24. The Bahamas and Belize get °C (they use both scales).
 
 - In the Globe view the arrow keys move the hour, and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot. (818521f)
@@ -121,6 +121,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Skipped and not checked
 
+- Task 17, from the code review, not done: the weather pick checks the place, not the season, for every kind, because one weather covers all 4 seasons of the world at once; a storm (thunder) is still offered wherever a month thaws, Svalbard too (older than hail).
 - Task 16, from `/simplify`, not done: one helper for the shaded blocks that `reykjavik()`, `atakule()` and `berlin()` all write by hand (a change to 3 pictures). Not checked: whether the real clock of Hallgrímskirkja sits above or below the bell openings.
 - Tasks 12 to 15: the simplify pass was done by me on the changed code (about 250 lines), not by 4 agents; 2 fresh agents ran the code review.
 - Task 7: the simplify pass was done by me on the one new test block (about 80 lines), not by 4 agents. The label and View row checks read the state, not the drawing: only the drag test looks at the canvas. Not checked: the `globe-shown` class (the finger rule for the globe) stays on in the edit mode.

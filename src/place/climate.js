@@ -54,6 +54,9 @@ const SNOW_POSSIBLE_BELOW = 10;
 // A winter is mild when its coldest month is warmer than this: the snow melts again, and the lakes do
 // not freeze. London, Istanbul and Vancouver get the mild winter scene, Oslo the frozen lake.
 const MILD_WINTER_ABOVE = 0;
+// Hail comes from a thunderstorm in a warm month, so a place gets hail only when its warmest month
+// is this warm or warmer. Oslo (17.5 °C) and Sydney get it. Tromsø (13 °C) and Svalbard do not.
+const HAIL_WARMEST_FROM = 15;
 // A rainforest grows where every month is warm and wet (Köppen's tropical rainforest and monsoon
 // climates): the coldest month at this temperature or warmer, in degrees C, and the driest month with
 // RAINFOREST_DRIEST_MM of rain or more. A monsoon place has a short dry season, but so much rain in the
@@ -470,8 +473,9 @@ export function getPlaceSeasons(latitude, longitude) {
 }
 
 // True when the weather kind (see WEATHER_LOOKS in weather.js) can happen with these month means and
-// snow days. Snow needs snow days now and then, or without snow data (null) a cool winter. Rain,
-// storms and hail need a month that thaws, so a place that never thaws, like inner Antarctica, gets only snow.
+// snow days. Snow needs snow days now and then, or without snow data (null) a cool winter. Rain and
+// storms need a month that thaws, so a place that never thaws, like inner Antarctica, gets only snow.
+// Hail needs a warm month (HAIL_WARMEST_FROM).
 // Clear, cloudy, overcast and fog happen everywhere.
 export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = null) {
   const warmest = Math.max(...monthTemperatures);
@@ -489,7 +493,13 @@ export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = n
     }
     return false;
   }
-  if (kind === "rain" || kind === "storm" || kind === "hail") {
+  if (kind === "hail") {
+    if (warmest >= HAIL_WARMEST_FROM) {
+      return true;
+    }
+    return false;
+  }
+  if (kind === "rain" || kind === "storm") {
     if (warmest >= FROST_BELOW) {
       return true;
     }

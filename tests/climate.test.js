@@ -210,12 +210,17 @@ describe("isWeatherPossibleWith", () => {
     expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "snow")).toBe(false);
   });
 
-  it("gives no rain, storm or hail to a place that never thaws", () => {
+  it("gives no rain or storm to a place that never thaws", () => {
     expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "rain")).toBe(false);
     expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "storm")).toBe(false);
-    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "hail")).toBe(false);
-    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "hail")).toBe(true);
     expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "snow")).toBe(true);
+  });
+
+  it("gives hail only where a month is warm enough for hail storms", () => {
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.oslo, "hail")).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.sydney, "hail")).toBe(true);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.tromso, "hail")).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "hail")).toBe(false);
   });
 
   it("gives snow where snow days happen, from the snow days when they are known", () => {
