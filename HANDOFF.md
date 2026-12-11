@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Close the project again: `/simplify` and a fresh `/code-review` on task 16, then the report and the log line.
+Close the project again: `/simplify` is done (the pointed top of Hallgrímskirkja is drawn row by row, the same picture). Next: apply the clear findings of the fresh `/code-review` of task 16, then Run closed and the log line.
 
 ## Tasks
 

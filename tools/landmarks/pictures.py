@@ -577,10 +577,11 @@ def reykjavik():
     g.rect(24, 8, 24, height - 1, 'h')
     g.rect(18, 9, 18, 42, 'h')
     g.rect(21, 9, 21, 42, 'h')
-    # The pointed top and the cross.
-    g.poly([(15, 8), (24.5, 8), (19.75, 3)], 'c')
-    g.line([(15, 8), (19, 3)], 'l')
-    g.line([(24, 8), (20, 3)], 'h')
+    # The pointed top, row by row (y, left x, right x), lit on the left, and the cross.
+    for y, left, right in ((4, 18, 21), (5, 17, 22), (6, 17, 22), (7, 16, 23), (8, 15, 24)):
+        g.rect(left, y, right, y, 'c')
+        g.put(left, y, 'l')
+        g.put(right, y, 'h')
     g.rect(19, 0, 20, 3, 'h')
     g.rect(18, 1, 21, 1, 'h')
     # The bell slots, the clock, the long window and the door.
