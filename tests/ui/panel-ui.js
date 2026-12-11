@@ -1031,8 +1031,17 @@ describe("the Globe view", () => {
     await page.keyboard.press("g");
     assert.equal(await getPickedView(), "scene");
     assert.equal((await getWayState()).isZooming, true);
-    // No city button shows while the globe zooms.
-    assert.equal(await page.locator(".globe-city:not([hidden])").count(), 0);
+    // No city button shows while the globe zooms. The buttons hide at the next drawing, which on a slow
+    // machine comes after this line, so the test waits for a frame of the zoom with no button.
+    await page.waitForFunction(
+      async () => {
+        const globeModule = await import("/src/background/globe/globe.js");
+        const shownButtons = document.querySelectorAll(".globe-city:not([hidden])").length;
+        return globeModule.isGlobeZooming() && shownButtons === 0;
+      },
+      null,
+      { timeout: 1000 },
+    );
     await waitForWayEnd();
     assert.deepEqual(await getWayState(), SCENE_AT_REST);
     assert.equal(await page.evaluate(() => window.sawFade), true);
