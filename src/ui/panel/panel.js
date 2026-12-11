@@ -184,6 +184,10 @@ function showPanelTab(tabName) {
     tab.tabIndex = name === tabName ? 0 : -1;
     document.getElementById(name + "-rows").hidden = name !== tabName;
   }
+  // W or M with the focus in the rows that just hid: the focus goes to the open tab, not lost.
+  if (document.activeElement.closest("[hidden]")) {
+    document.getElementById("tab-" + tabName).focus();
+  }
 }
 
 // The keys on a tab, like the WAI-ARIA tabs pattern: Left and Right open the tab before or after it

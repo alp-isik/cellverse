@@ -14,6 +14,7 @@ import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place
 import { findRealPlaceName, place, showLocationFoundDuringSearch } from "../place/place.js";
 import { refreshWeather } from "../background/weather/weather.js";
 import { showSkylineForCity } from "../background/places/skyline.js";
+import { updatePlaceName } from "./place-name.js";
 
 const MAX_CHOICES = 5;
 // The list waits until typing stops this long, so it does not ask the API for every letter.
@@ -88,6 +89,7 @@ function showCity(city) {
   place.name = getCityLabel(city);
   place.city = city;
   place.isSearchedCity = true;
+  updatePlaceName();
   setShownTimeZone(city.timezone);
   showSkylineForCity(city);
   homeButton.hidden = false;
@@ -102,6 +104,7 @@ function showHome() {
   hasVisitorPicked = true;
   Object.assign(place, homePlace);
   homePlace = null;
+  updatePlaceName();
   setShownTimeZone(null);
   showSkylineForCity(place.city);
   // The browser can give the real location while a searched city shows. Then the own place is there
@@ -283,6 +286,13 @@ placeButton.addEventListener("click", toggleSearch);
 // A click somewhere else on the page closes the search.
 document.addEventListener("click", (event) => {
   if (!form.hidden && !placeArea.contains(event.target)) {
+    closeSearch();
+  }
+});
+// Tab out of the search closes it too. Only when the focus goes to another part of the page: a
+// browser that does not focus a clicked button gives no new focus, and the click above handles that.
+placeArea.addEventListener("focusout", (event) => {
+  if (!form.hidden && event.relatedTarget !== null && !placeArea.contains(event.relatedTarget)) {
     closeSearch();
   }
 });

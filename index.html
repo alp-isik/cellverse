@@ -171,15 +171,8 @@
               <button data-jump="night">Night</button>
             </div>
           </div>
-          <!-- world-tab.js colors the slider like the sky at each hour of the day. -->
-          <input
-            id="panel-hour"
-            type="range"
-            min="0"
-            max="23.99"
-            step="0.01"
-            aria-label="Hour of the day"
-          />
+          <!-- The minute of the day, so an arrow key moves 1 minute. world-tab.js colors the slider like the sky at each hour. -->
+          <input id="panel-hour" type="range" min="0" max="1439" aria-label="Hour of the day" />
           <div class="panel-hour-marks">
             <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
           </div>

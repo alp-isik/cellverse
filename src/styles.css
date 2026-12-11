@@ -351,6 +351,9 @@ body {
   z-index: 2;
   /* 50em leaves room for the key tip at the right end of the Mode row. */
   width: min(50em, calc(100% - 2rem));
+  /* On a low screen or at a big zoom the panel scrolls, so its top stays on the screen. */
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   color: var(--panel-ink);
   font-family: var(--panel-font);
   font-size: var(--panel-font-size);
@@ -522,13 +525,15 @@ body {
   color: #000000;
 }
 
-/* The outline of the browser would be cut off by the clip-path, so the focus ring is inside. */
+/* The outline of the browser would be cut off by the clip-path, so the focus ring is inside. The
+   see-through outline is for Windows High Contrast: it removes the shadow and gives the outline a color. */
 #panel .panel-tab:focus-visible,
 #panel-show:focus-visible,
 #place:focus-visible,
 #place-home:focus-visible,
 .pixel-box :is(button, input, select):focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
   box-shadow: inset 0 0 0 2px var(--panel-focus);
 }
 
