@@ -1022,6 +1022,40 @@ describe("the Globe view", () => {
     return box.x;
   }
 
+  it("turns back to the place after a jump in time: a time of day, Now and a season", async () => {
+    await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    // ?season= moves the date after the page loads, so the first view is not exactly on the place. A
+    // jump to Day gives the view on the place.
+    await page.evaluate(() => document.querySelector('[data-jump="day"]').click());
+    await getStillPicture();
+    const parisX = await getCityX("Paris");
+    const turnAwayAndClick = async (selector) => {
+      await page.keyboard.press("Shift+ArrowRight");
+      await page.keyboard.press("Shift+ArrowRight");
+      await getStillPicture();
+      assert.notEqual(await getCityX("Paris"), parisX);
+      await page.evaluate(
+        (buttonSelector) => document.querySelector(buttonSelector).click(),
+        selector,
+      );
+      await page.waitForFunction(
+        (startX) => {
+          const button = [...document.querySelectorAll(".globe-city")].find((city) =>
+            city.textContent.includes("Paris"),
+          );
+          return Math.abs(button.getBoundingClientRect().x - startX) <= 1;
+        },
+        parisX,
+        { timeout: 3000 },
+      );
+    };
+    // Night is about 12 hours later: without the turn back, the place would be on the far side.
+    await turnAwayAndClick('[data-jump="night"]');
+    await turnAwayAndClick('[data-season="summer"]');
+    await turnAwayAndClick("#panel-now");
+  });
+
   it("does not turn by itself while the day is paused", async () => {
     await openGlobeWithMap();
     await page.keyboard.press("Space");

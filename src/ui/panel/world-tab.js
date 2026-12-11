@@ -28,6 +28,7 @@ import {
 import { place } from "../../place/place.js";
 import { getSkyColors } from "../../background/sky/sky-colors.js";
 import { getSeason, placeHasSeason } from "../../background/world/season.js";
+import { turnToPlace } from "../../background/globe/globe.js";
 import { SCENES, getScenesOfSeason } from "../../background/world/scenes.js";
 import { getSceneInView, getSeasonInView, isTourMode } from "../../background/world/camera.js";
 import { formatTimeOfDay } from "../visitor-format.js";
@@ -123,6 +124,7 @@ export function goToNow() {
   setTestValue("scene", null);
   setTestValue("tour", null);
   resetPageTime();
+  turnToPlace();
   speedBeforePause = 1;
   showActiveButtons();
 }
@@ -187,6 +189,7 @@ export function setSeason(season) {
   setTestValue("season", season);
   setTestValue("scene", null);
   jumpToSeasonDate(season);
+  turnToPlace();
   showActiveButtons();
 }
 
@@ -197,6 +200,7 @@ function pickScene(sceneName) {
   if (getSeason(getPageTime()) !== season) {
     setTestValue("season", season);
     jumpToSeasonDate(season);
+    turnToPlace();
   }
   setTestValue("tour", null);
   setTestValue("scene", sceneName);
@@ -362,6 +366,7 @@ export function startWorldTab() {
     button.addEventListener("click", () => {
       const sunTimes = getPlaceSunTimes(getPageTime());
       jumpToHour(getJumpHour(button.dataset.jump, sunTimes));
+      turnToPlace();
     });
   });
 
