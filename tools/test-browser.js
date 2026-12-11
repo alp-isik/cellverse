@@ -1,5 +1,5 @@
-// Shared by the screenshot tool and the speed tool. It starts the clock on the Vite dev server with
-// one extra test script on the page, and it starts Chrome with Playwright.
+// Shared by the screenshot tool, the speed tool and the UI tests. It starts the clock on the Vite dev
+// server with one extra test script on the page, starts Chrome with Playwright, and opens test pages.
 // The app is ES modules, and Chrome does not load modules from a file, so the tools need a server.
 
 const path = require("path");
@@ -50,4 +50,18 @@ function startChrome() {
   return chromium.launch({ channel: "chrome", args });
 }
 
-module.exports = { startTestServer, startChrome };
+// The outside answers a test page must not ask for: the 10 years of climate (Open-Meteo counts one
+// request as about 261 of the 5,000 calls it allows an hour) and the OpenStreetMap water (the public
+// Overpass servers ask for fair use). A new browser window has an empty storage, so each page would
+// ask again, and a test run would use up the hour for the real page on this PC. Without them the
+// page uses the calendar season and the land grid, as it does offline.
+const BLOCKED_REQUESTS = /archive-api\.open-meteo\.com|overpass/;
+
+// Opens a page in a new browser window (its own storage) that does not send those requests.
+async function newTestPage(browser, options) {
+  const context = await browser.newContext(options);
+  await context.route(BLOCKED_REQUESTS, (route) => route.abort());
+  return context.newPage();
+}
+
+module.exports = { startTestServer, startChrome, newTestPage };

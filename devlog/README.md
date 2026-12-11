@@ -282,6 +282,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Added: ESLint with the recommended rules, in CI too.
 - Added: UI tests for the Globe view: G and the View row, a reload with `?globe`, a drag on the globe and on the panel, and the edit mode. A user test of the globe (the tour, Mosaic and ASCII, the fastest day, a phone, a narrow window, a searched city) found no bug.
 - Fixed: G in the edit mode turned the globe on but never off. It now flips the visitor's pick, so the scene stays after the edit mode.
+- Fixed: the UI tests and the speed tool asked the 10 years of climate and the OpenStreetMap water for each new test page, and used up the free Open-Meteo quota of this PC (429 for the real page too). They now block those requests.
 - Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
 
 ![The Globe view at dusk on the equinox](images/54-globe.png)
