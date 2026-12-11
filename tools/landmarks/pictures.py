@@ -572,13 +572,16 @@ def reykjavik():
             g.rect(x1, top, x1, height - 1, 'h')
             g.rect(x0, top, x1, top, 'l')
     # The tower, with 2 grooves down its face.
-    g.rect(15, 8, 24, height - 1, 'c')
-    g.rect(15, 8, 15, height - 1, 'l')
-    g.rect(24, 8, 24, height - 1, 'h')
-    g.rect(18, 9, 18, 42, 'h')
-    g.rect(21, 9, 21, 42, 'h')
-    # The pointed top, row by row (y, left x, right x), lit on the left, and the cross.
-    for y, left, right in ((4, 18, 21), (5, 17, 22), (6, 17, 22), (7, 16, 23), (8, 15, 24)):
+    g.rect(15, 12, 24, height - 1, 'c')
+    g.rect(15, 12, 15, height - 1, 'l')
+    g.rect(24, 12, 24, height - 1, 'h')
+    g.rect(15, 12, 24, 12, 'l')
+    g.rect(18, 13, 18, 42, 'h')
+    g.rect(21, 13, 21, 42, 'h')
+    # The tall, narrow spire on top, row by row (y, left x, right x), lit on the left, and the cross.
+    spire = ((11, 17, 22), (10, 17, 22), (9, 18, 21), (8, 18, 21), (7, 18, 21), (6, 19, 20),
+             (5, 19, 20), (4, 19, 20))
+    for y, left, right in spire:
         g.rect(left, y, right, y, 'c')
         g.put(left, y, 'l')
         g.put(right, y, 'h')
@@ -586,9 +589,9 @@ def reykjavik():
     g.rect(18, 1, 21, 1, 'h')
     # The bell slots, the clock, the long window and the door.
     for x in (17, 19, 20, 22):
-        g.rect(x, 10, x, 13, 'k')
-    g.rect(19, 17, 20, 18, 'k')
-    g.rect(19, 25, 20, 42, 'k')
+        g.rect(x, 14, x, 17, 'k')
+    g.rect(19, 21, 20, 22, 'k')
+    g.rect(19, 26, 20, 42, 'k')
     g.rect(18, 45, 21, 49, 'd')
     g.rect(19, 44, 20, 44, 'd')
     # The plinth under the whole church.
