@@ -359,6 +359,12 @@ function getCases() {
     "TR/Ankara",
     "DE/Berlin",
     "IS/Reykjavik",
+    "NO/Tromsø",
+    "SE/Stockholm",
+    "DK/Copenhagen",
+    "FI/Helsinki",
+    "EE/Tallinn",
+    "LV/Riga",
   ]) {
     const cityName = city.split("/")[1];
     cases.push({

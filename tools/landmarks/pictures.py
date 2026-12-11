@@ -686,6 +686,431 @@ def reykjavik():
     return g, {'c': '#d8d6d0', 'l': '#eeede8', 'h': '#a8a59d', 'k': '#4c535c', 'd': '#33373d'}
 
 
+def tromso():
+    # The Arctic Cathedral: a tall white A-frame of roof panels, one inside the other, with thin
+    # thin strips between them, a glass front with a big cross in the middle, and a low entrance
+    # hall at its foot. The left roof slope is in the light, the right one in the shade.
+    width, height = 44, 40
+    g = Grid(width, height)
+    center = 22
+    base = 33
+    # The panels: each one is a triangle with the same slope, its tip 5 rows under the one before.
+    # The innermost one is the glass front. A thin strip runs along the edge of each inner panel.
+    panel_count = 3
+    half_base = 18
+
+    def left_edge(tip):
+        return [(center, tip), (center - half_base * (base + 1 - tip) / (base + 1), base + 1)]
+
+    g.poly(left_edge(0) + [(center, base + 1)], 'l')
+    g.poly(left_edge(5 * panel_count) + [(center, base + 1)], 'b')
+    for k in range(1, panel_count):
+        g.line(left_edge(5 * k), 'c')
+    # The glass front: frames that run up, a light reflection on the left, and the cross.
+    for y in range(base + 1):
+        for x in range(center):
+            if g.get(x, y) != 'b':
+                continue
+            if (center - x) % 3 == 0:
+                g.put(x, y, 'g')
+            elif x + y // 3 == 22:
+                g.put(x, y, 'q')
+    mirror_left_half(g, {'l': 'h', 'q': 'b'})
+    g.rect(center - 1, 17, center, base, 'w')
+    g.rect(center - 4, 24, center + 3, 24, 'w')
+    # The low entrance hall: white walls, a band of windows and the door in the middle.
+    g.rect(1, 34, width - 2, height - 1, 'c')
+    g.rect(1, 34, width - 2, 34, 'l')
+    g.rect(1, 35, 1, height - 1, 'l')
+    g.rect(width - 2, 35, width - 2, height - 1, 'h')
+    for x in range(4, width - 4, 3):
+        g.rect(x, 36, x + 1, 37, 'k')
+    g.rect(center - 2, 35, center + 1, height - 1, 'k')
+    g.rect(1, height - 1, width - 2, height - 1, 'h')
+    return g, {
+        'l': '#f3f5f7',
+        'c': '#dde1e6',
+        'h': '#b4bac4',
+        'k': '#4a5868',
+        'b': '#3c5674',
+        'g': '#2c3e54',
+        'q': '#7a9cbe',
+        'w': '#e8ecf0',
+    }
+
+
+def stockholm():
+    # Stockholm City Hall: a long building of dark red brick with a green copper roof and an arcade
+    # on the water, and the tall square brick tower at its right end. On top of the tower a stone
+    # gallery with small corner towers, a green copper lantern and the 3 gold crowns.
+    width, height = 64, 62
+    g = Grid(width, height)
+    bottom = height - 1
+
+    def brick_block(left, right, top):
+        g.rect(left, top, right, bottom, 'c')
+        g.rect(left, top, left + 1, bottom, 'l')
+        g.rect(right - 1, top, right, bottom, 'h')
+
+    # The long body, with its copper roof, a row of small windows and the arcade at the bottom.
+    brick_block(0, 46, 41)
+    g.rect(1, 37, 45, 40, 'g')
+    g.rect(1, 37, 45, 37, 'p')
+    g.rect(0, 40, 46, 40, 'n')
+    for x in range(4, 44, 4):
+        g.rect(x, 44, x, 46, 'k')
+    for x in range(3, 44, 5):
+        g.rect(x, 53, x + 2, bottom, 'k')
+        g.put(x, 53, 'c')
+        g.put(x + 2, 53, 'c')
+    g.rect(0, 51, 46, 51, 's')
+    # A slim tower at the left end, with a copper cap and a gold tip.
+    brick_block(6, 9, 32)
+    g.rect(6, 29, 9, 31, 'g')
+    g.rect(6, 29, 6, 31, 'p')
+    g.rect(9, 29, 9, 31, 'n')
+    g.rect(7, 27, 8, 28, 'g')
+    g.put(8, 28, 'n')
+    g.rect(7, 26, 7, 26, 'a')
+    # The big tower: brick, with slits for windows, lit on the left.
+    brick_block(47, 58, 16)
+    for y0, y1 in ((19, 27), (31, 37), (43, 47)):
+        g.rect(51, y0, 51, y1, 'k')
+        g.rect(54, y0, 54, y1, 'k')
+    # The stone gallery at the top, with a small tower at each corner.
+    g.rect(46, 14, 59, 15, 's')
+    g.rect(46, 14, 46, 15, 'w')
+    for x in (46, 58):
+        g.rect(x, 10, x + 1, 13, 's')
+        g.put(x, 9, 'g')
+        g.put(x + 1, 9, 'n')
+    # The copper lantern in steps, and the 3 gold crowns on its spire.
+    for y0, y1, left, right in ((12, 13, 49, 56), (8, 11, 50, 55), (5, 7, 51, 54), (3, 4, 52, 53)):
+        g.rect(left, y0, right, y1, 'g')
+        g.rect(left, y0, left, y1, 'p')
+        g.rect(right, y0, right, y1, 'n')
+    for x, y in ((51, 1), (54, 1), (52, 0), (53, 0), (52, 2), (53, 2)):
+        g.put(x, y, 'a')
+    return g, {
+        'c': '#9a4632',
+        'l': '#b65a42',
+        'h': '#6e3024',
+        'k': '#2e2422',
+        'g': '#5f9a82',
+        'p': '#86bca4',
+        'n': '#3f6e5c',
+        's': '#cabea6',
+        'w': '#ece4d0',
+        'a': '#e0b448',
+    }
+
+
+def copenhagen():
+    # Nyhavn: a row of narrow old town houses on the canal, each in its own strong color, with white
+    # window frames and red tile or dark slate roofs, and an old wooden ship with 2 masts in front.
+    width, height = 64, 40
+    g = Grid(width, height)
+    bottom = height - 1
+    # Each house: its width, the top of its wall, its color, a roof of tiles ('r') or slate ('s'),
+    # and True for a gable that faces the canal.
+    houses = (
+        (8, 18, 'e', 's', False),
+        (7, 14, 'y', 'r', True),
+        (9, 16, 'b', 's', False),
+        (7, 12, 'o', 'r', True),
+        (8, 15, 'u', 'r', False),
+        (8, 17, 'y', 's', False),
+        (9, 13, 'e', 'r', True),
+        (8, 16, 'm', 's', False),
+    )
+    lit_roof = {'r': 'q', 's': 't'}
+    left = 0
+    for house_width, wall_top, wall, roof, gable in houses:
+        right = left + house_width - 1
+        g.rect(left, wall_top, right, bottom, wall)
+        g.rect(left, wall_top, right, wall_top, 'w')
+        # The windows: 2 or 3 in each floor, 4 rows apart.
+        for y in range(wall_top + 2, bottom - 1, 4):
+            for x in range(left + 2, right - 1, 3):
+                g.rect(x, y, x, y + 1, 'k')
+        if gable:
+            # A pointed gable over the wall, lit on its left side.
+            middle = (left + right) / 2
+            for y in range(wall_top - 6, wall_top):
+                half = (y - (wall_top - 7)) * house_width / 12
+                for x in range(left, right + 1):
+                    offset = x + 0.5 - (middle + 0.5)
+                    if abs(offset) < half:
+                        g.put(x, y, wall)
+                g.put(round(middle - half + 0.5), y, lit_roof[roof])
+                g.put(round(middle + half - 0.5), y, roof)
+            g.put(round(middle), wall_top - 3, 'k')
+        else:
+            # A roof along the canal: a lit left end, a shaded right end and a dormer.
+            ridge = wall_top - 5
+            corners = [
+                (left, wall_top),
+                (left + 2, ridge),
+                (right - 1, ridge),
+                (right + 1, wall_top),
+            ]
+            g.poly(corners, roof)
+            g.line([(left, wall_top - 1), (left + 2, ridge)], lit_roof[roof])
+            g.rect(left + 3, wall_top - 3, left + 4, wall_top - 3, 'w')
+            g.rect(left + 3, wall_top - 2, left + 4, wall_top - 2, 'k')
+        left = right + 1
+    # The ship at the quay: a dark hull with a pale stripe, and 2 masts with yards and a rope to the bow.
+    g.poly([(6, 35), (33, 35), (36, 33), (32, 40), (8, 40)], 'n')
+    g.rect(8, 36, 32, 36, 'v')
+    for mast, top in ((14, 6), (25, 9)):
+        g.rect(mast, top, mast, 34, 'x')
+        for y in (top + 5, top + 12):
+            g.rect(mast - 4, y, mast + 4, y, 'x')
+    g.line([(25, 9), (35, 33)], 'x')
+    return g, {
+        'e': '#bc4630',
+        'y': '#e8b440',
+        'b': '#4a7cae',
+        'o': '#e07c36',
+        'u': '#ece4d2',
+        'm': '#7fae92',
+        'w': '#f6f2e8',
+        'k': '#2c3038',
+        'r': '#a8452f',
+        'q': '#cc6a4c',
+        's': '#4a4e58',
+        't': '#6e7480',
+        'n': '#26303e',
+        'v': '#d8d0bc',
+        'x': '#4a3626',
+    }
+
+
+def helsinki():
+    # Helsinki Cathedral: white walls on a broad granite staircase, a front of 6 columns under a
+    # pediment, a big green dome on a tall drum of columns, a small green dome at each corner, gold
+    # crosses and zinc statues of the apostles on the roof.
+    width, height = 60, 54
+    g = Grid(width, height)
+    center = 30
+
+    def green_dome(cx, top, base, half):
+        # The upper half of an ellipse, lit on the left, with a gold cross on top.
+        cells = g.mask(lambda d: d.ellipse((cx - half, top, cx + half, 2 * base - top), fill=255))
+        for x, y in cells:
+            if y > base:
+                continue
+            if x + 0.5 < cx - half * 0.35:
+                g.put(x, y, 'p')
+            elif x + 0.5 > cx + half * 0.45:
+                g.put(x, y, 'n')
+            else:
+                g.put(x, y, 'g')
+        cross = round(cx - 0.5)
+        g.rect(cross, top - 3, cross, top - 1, 'a')
+        g.rect(cross - 1, top - 2, cross + 1, top - 2, 'a')
+
+    def white_block(left, right, top, bottom):
+        g.rect(left, top, right, bottom, 'c')
+        g.rect(left, top, left, bottom, 'l')
+        g.rect(right, top, right, bottom, 'h')
+
+    # The steps, wider at the bottom, and the base the church stands on.
+    for y in range(38, height):
+        half = 22 + (y - 38) * 8 / 15
+        g.rect(round(center - half), y, round(center + half) - 1, y, 's' if y % 2 == 0 else 'd')
+    # The body with its windows.
+    white_block(7, 52, 25, 37)
+    g.rect(7, 25, 52, 25, 'l')
+    for x in (10, 14, 44, 48):
+        g.rect(x, 29, x + 1, 33, 'k')
+    # The corner domes on their drums.
+    for cx in (12, 48):
+        white_block(cx - 4, cx + 3, 20, 24)
+        for x in range(cx - 3, cx + 3, 2):
+            g.rect(x, 21, x, 23, 'k')
+        green_dome(cx, 15, 19, 4)
+    # The drum and the big dome.
+    white_block(center - 9, center + 8, 13, 24)
+    for x in range(center - 7, center + 8, 3):
+        g.rect(x, 15, x, 22, 'k')
+    g.rect(center - 10, 12, center + 9, 12, 'l')
+    green_dome(center, 4, 11, 8)
+    # The front: 6 columns under the pediment, with shade behind them.
+    g.rect(center - 9, 27, center + 8, 37, 'k')
+    for x in range(center - 9, center + 9, 3):
+        g.rect(x, 27, x, 37, 'l')
+        g.rect(x + 1, 27, x + 1, 37, 'c')
+    g.rect(center - 10, 25, center + 9, 26, 'c')
+    g.rect(center - 10, 25, center + 9, 25, 'l')
+    for y in range(19, 25):
+        half = (y - 18) * 10 / 6
+        g.rect(round(center - half), y, round(center + half) - 1, y, 'c')
+        g.put(round(center - half), y, 'l')
+        g.put(round(center + half) - 1, y, 'h')
+    # The zinc apostles on the roof line and on the tip of the pediment.
+    for x in (8, 18, 22, 37, 41, 51):
+        g.rect(x, 23, x, 24, 'z')
+    g.rect(center - 1, 17, center, 18, 'z')
+    return g, {
+        'c': '#e6e6e0',
+        'l': '#f6f6f2',
+        'h': '#b6bab8',
+        'k': '#4c5660',
+        'g': '#5f9a85',
+        'p': '#86bca6',
+        'n': '#40705f',
+        'a': '#d8b04a',
+        's': '#c8c0b6',
+        'd': '#a0988e',
+        'z': '#6c7a82',
+    }
+
+
+def tallinn():
+    # The Old Town of Tallinn: a grey limestone wall with a covered walk under red tiles, round towers
+    # with tall red cone roofs, and the tall green spire of St. Olaf's Church behind them.
+    width, height = 64, 60
+    g = Grid(width, height)
+    bottom = height - 1
+
+    def shade_by_column(left, right, top, lit, middle, shaded):
+        # Fills a round shape: the left quarter in the light, the right quarter in the shade.
+        span = right - left + 1
+        for x in range(left, right + 1):
+            share = (x - left + 0.5) / span
+            color = lit if share < 0.28 else shaded if share > 0.72 else middle
+            g.rect(x, top, x, bottom, color)
+
+    # St. Olaf's Church: the stone tower and the spire, with a small lantern half way up.
+    g.rect(5, 26, 15, bottom, 'c')
+    g.rect(5, 26, 6, bottom, 'l')
+    g.rect(14, 26, 15, bottom, 'h')
+    g.rect(9, 29, 11, 34, 'k')
+    for y in range(4, 26):
+        half = 0.6 + 4.9 * ((y - 4) / 21) ** 1.4
+        for x in range(4, 17):
+            offset = x + 0.5 - 10.5
+            if abs(offset) <= half:
+                g.put(x, y, 'p' if offset < -half * 0.3 else 'n' if offset > half * 0.4 else 'g')
+    g.rect(9, 12, 11, 13, 'c')
+    g.rect(10, 0, 10, 3, 'a')
+    g.rect(9, 1, 11, 1, 'a')
+    # The wall with its covered walk, and an arched gate.
+    g.rect(0, 41, width - 1, bottom, 'c')
+    g.rect(0, 41, width - 1, 41, 'l')
+    g.rect(0, 38, width - 1, 40, 'r')
+    g.rect(0, 38, width - 1, 38, 'q')
+    g.rect(0, 40, width - 1, 40, 'x')
+    g.rect(31, 50, 34, bottom, 'k')
+    g.rect(32, 49, 33, 49, 'k')
+    for x in (3, 18, 46):
+        g.put(x, 45, 'k')
+    # The round towers: (left, right, top of the wall, tip of the cone).
+    for left, right, wall_top, tip in ((20, 29, 23, 7), (36, 43, 29, 16), (51, 60, 25, 10)):
+        shade_by_column(left, right, wall_top, 'l', 'c', 'h')
+        middle = (left + right + 1) / 2
+        half_base = (right - left + 1) / 2 + 1
+        for y in range(tip, wall_top):
+            half = half_base * (y - tip + 1) / (wall_top - tip)
+            for x in range(left - 1, right + 2):
+                offset = x + 0.5 - middle
+                if abs(offset) > half:
+                    continue
+                tile = 'q' if offset < -half * 0.3 else 'x' if offset > half * 0.4 else 'r'
+                g.put(x, y, tile)
+        g.rect(left - 1, wall_top, right + 1, wall_top, 'x')
+        for y in range(wall_top + 4, 38, 6):
+            g.rect(round(middle) - 1, y, round(middle) - 1, y + 1, 'k')
+    return g, {
+        'c': '#c2b8a4',
+        'l': '#dcd3c0',
+        'h': '#948a78',
+        'k': '#3e3832',
+        'r': '#b44c32',
+        'q': '#d26a4c',
+        'x': '#843822',
+        'g': '#4e7e6a',
+        'p': '#73a690',
+        'n': '#355a4c',
+        'a': '#d8b04a',
+    }
+
+
+def riga():
+    # The House of the Blackheads: a tall front of red brick with white stone trim, a stepped gable
+    # with white scrolls and gold tips, a big gold clock, tall windows, and a small spire on top. On
+    # its right the lower Schwab House, in the same style.
+    width, height = 50, 46
+    g = Grid(width, height)
+    bottom = height - 1
+
+    def stepped_front(left, right, wall_top, steps, wall, lit, shaded):
+        # The wall, then the steps of the gable from the bottom up: (rows, cells in from each side).
+        g.rect(left, wall_top, right, bottom, wall)
+        g.rect(left, wall_top, left, bottom, lit)
+        g.rect(right, wall_top, right, bottom, shaded)
+        y = wall_top
+        for rows, inset in steps:
+            x0, x1 = left + inset, right - inset
+            g.rect(x0, y - rows, x1, y - 1, wall)
+            g.rect(x0, y - rows, x0, y - 1, lit)
+            g.rect(x1, y - rows, x1, y - 1, shaded)
+            # A white scroll on each step, with a gold tip.
+            g.rect(x0 - 2, y - 1, x0 - 1, y - 1, 'w')
+            g.rect(x1 + 1, y - 1, x1 + 2, y - 1, 'w')
+            g.put(x0 - 2, y - 2, 'a')
+            g.put(x1 + 2, y - 2, 'a')
+            g.rect(x0, y, x1, y, 'w')
+            y -= rows
+        return y
+
+    # The Schwab House first, so the House of the Blackheads stands in front of it.
+    stepped_front(31, 48, 27, ((5, 3), (4, 6), (3, 8)), 'e', 'f', 'h')
+    for y0 in (29, 35):
+        for x in range(34, 47, 4):
+            g.rect(x, y0, x + 1, y0 + 3, 'k')
+    g.rect(38, 41, 41, bottom, 'k')
+    g.rect(31, 33, 48, 33, 'w')
+    # The House of the Blackheads.
+    top = stepped_front(0, 29, 22, ((5, 2), (5, 6), (4, 9), (4, 12)), 'c', 'l', 'h')
+    g.rect(14, top - 3, 15, top - 1, 'w')
+    g.rect(14, top - 5, 15, top - 4, 'a')
+    # White bands between the floors, and the tall arched windows.
+    for y in (30, 37):
+        g.rect(0, y, 29, y, 'w')
+    for y0, y1 in ((24, 29), (32, 36)):
+        for x in (3, 9, 19, 25):
+            g.rect(x, y0, x + 1, y1, 'k')
+            g.rect(x - 1, y0 - 1, x + 2, y0 - 1, 'w')
+    # The clock in the gable: a gold ring round a dark face, with gold hands.
+    g.ellipse((11, 11, 18, 18), 'a')
+    g.ellipse((12, 12, 17, 17), 'b')
+    g.rect(14, 13, 14, 15, 'a')
+    g.rect(15, 15, 16, 15, 'a')
+    # The statues on each side of the clock, and the arched door with its steps.
+    for x in (6, 23):
+        g.rect(x, 16, x, 19, 'w')
+        g.put(x, 15, 'a')
+    g.rect(12, 39, 17, bottom, 'k')
+    g.rect(13, 38, 16, 38, 'k')
+    g.rect(11, 38, 11, bottom, 'w')
+    g.rect(18, 38, 18, bottom, 'w')
+    for x in (3, 25):
+        g.rect(x, 40, x + 1, 43, 'k')
+    return g, {
+        'c': '#a8483a',
+        'l': '#c4604e',
+        'h': '#7a3226',
+        'e': '#c26a54',
+        'f': '#d8846c',
+        'w': '#eee6d6',
+        'k': '#2e2a2e',
+        'a': '#e0b448',
+        'b': '#283448',
+    }
+
+
 # Each landmark by its name: the function that draws it, what it shows, and what each character is.
 # Which place shows which landmarks is in PLACE_LANDMARKS in src/background/places/skyline.js.
 LANDMARKS = {
@@ -846,6 +1271,106 @@ LANDMARKS = {
             'q': 'its lit edge',
             'g': 'the window frames',
             'a': 'the red light on the mast',
+        },
+    ),
+    'Arctic Cathedral': (
+        tromso,
+        'The Arctic Cathedral: a tall white A-frame of roof panels, one inside the other, with thin strips between them, a glass front with a big cross, and a low entrance hall at its foot.',
+        {
+            'l': 'the lit roof panels',
+            'c': 'the entrance hall and the strips between the panels',
+            'h': 'the panels in the shade',
+            'k': 'the windows and the door',
+            'b': 'the glass front',
+            'g': 'its frames',
+            'q': 'a reflection in the glass',
+            'w': 'the cross',
+        },
+    ),
+    'Stockholm City Hall': (
+        stockholm,
+        'Stockholm City Hall: a long building of dark red brick with a green copper roof and an arcade on the water, a slim tower at the left end, and the tall square tower with a stone gallery, a copper lantern and the 3 gold crowns.',
+        {
+            'c': 'the brick',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'k': 'the windows and the arches',
+            'g': 'the copper',
+            'p': 'its lit side',
+            'n': 'its shade',
+            's': 'the stone',
+            'w': 'its lit side',
+            'a': 'the gold',
+        },
+    ),
+    'Nyhavn': (
+        copenhagen,
+        'Nyhavn: a row of narrow old houses on the canal, each in its own strong color, with white window frames and roofs of red tiles or dark slate, and an old wooden ship with 2 masts in front.',
+        {
+            'e': 'a red house',
+            'y': 'a yellow house',
+            'b': 'a blue house',
+            'o': 'an orange house',
+            'u': 'a white house',
+            'm': 'a green house',
+            'w': 'the white trim and the dormers',
+            'k': 'the windows',
+            'r': 'the tile roofs',
+            'q': 'their lit side',
+            's': 'the slate roofs',
+            't': 'their lit side',
+            'n': 'the hull',
+            'v': 'its stripe',
+            'x': 'the masts, the yards and the ropes',
+        },
+    ),
+    'Helsinki Cathedral': (
+        helsinki,
+        'Helsinki Cathedral: white walls on a broad granite staircase, a front of 6 columns under a pediment, a big green dome on a drum of columns, a small green dome at each corner, gold crosses and zinc statues on the roof.',
+        {
+            'c': 'the white walls',
+            'l': 'their lit side',
+            'h': 'their shade',
+            'k': 'the windows and the shade between the columns',
+            'g': 'the green domes',
+            'p': 'their lit side',
+            'n': 'their shade',
+            'a': 'the gold crosses',
+            's': 'the steps',
+            'd': 'their shade',
+            'z': 'the zinc statues',
+        },
+    ),
+    'Tallinn Old Town': (
+        tallinn,
+        "The Old Town of Tallinn: a grey limestone wall with a covered walk under red tiles and an arched gate, round towers with tall red cone roofs, and the tall green spire of St. Olaf's Church behind them.",
+        {
+            'c': 'the limestone',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'k': 'the gate, the windows and the loopholes',
+            'r': 'the red tiles',
+            'q': 'their lit side',
+            'x': 'their shade',
+            'g': 'the green spire',
+            'p': 'its lit side',
+            'n': 'its shade',
+            'a': 'the gold cross',
+        },
+    ),
+    'House of the Blackheads': (
+        riga,
+        'The House of the Blackheads: a tall front of red brick with white stone trim, a stepped gable with white scrolls and gold tips, a big gold clock and tall windows, and the lower Schwab House on its right.',
+        {
+            'c': 'the brick',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'e': 'the brick of the Schwab House',
+            'f': 'its lit side',
+            'w': 'the white stone trim',
+            'k': 'the windows and the doors',
+            'a': 'the gold',
+            'b': 'the clock face',
         },
     ),
 }
