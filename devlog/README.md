@@ -69,6 +69,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 61  | 2026-12-11 | [The dark foreground frame](#61-the-dark-foreground-frame)                                                                  |
 | 62  | 2026-12-11 | [A smooth way into a city](#62-a-smooth-way-into-a-city)                                                                    |
 | 63  | 2026-12-11 | [Settings and About in one tab, and Auto by time zone](#63-settings-and-about-in-one-tab-and-auto-by-time-zone)             |
+| 64  | 2026-12-11 | [More detail at the bottom of the frame](#64-more-detail-at-the-bottom-of-the-frame)                                        |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -411,3 +412,14 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: Alp's en-US Chrome in Norway showed AM/PM, °F and mph. Now it shows 15:45, °C and km/h.
 - Learned: the settings and the credits in one view are taller than the Scene tab on a laptop (about 195 against 185 px), and the tallest tab sets the height of all tabs, so the credits sit behind About.
 - Learned: a web page cannot read the Windows region; the time zone is the best hint. `Intl.DateTimeFormat("en-Latn-GB")` reads as plain "en", 12 hours: drop the script.
+
+## 64. More detail at the bottom of the frame
+
+![Winter bottom corners before and after: the grey snow mound under the stalks is gone, and dark clumps with snow on top reach the screen edge](../media/bottom-plants.png)
+
+- Changed: the bottom corners of the frame are no longer one flat dark mass. Each corner is a row of round clumps that overlap: a solid heart, and blades that fan out of it with gaps, so the top is ragged and the ground shows between the blades.
+- Added: plants you can tell apart, per scene. Spring: ferns with leaflets, an unrolling fern, a dandelion gone to seed. Lawn: plantain leaves with ribs, a dandelion. Lake: cattails with a lit side and a spike, reeds, pebbles. Beach: lyme grass in tufts with seed heads like ears of wheat, driftwood with grain, a shell and pebbles. Rainforest: big leaves with ribs, one split like a monstera, a fern. Autumn: bracken with lobed leaflets, a broken blade, dry leaves, a stone with a pine cone. Winter: clumps with snow on top, stalks with snow caps and flat seed heads, a small spruce. Mild winter park: dry leaves and a stone.
+- Added: two more dark tones for depth: a near tone for the leaves closest to the camera, and an edge light for some blade tips and the veins of the near leaves. It stays dark by day and gets darker at night.
+- Fixed: a line of the scene under the bottom plants. In winter the snow mound of the frame reached the screen edge in a light color, so a row of snow showed under the dark stalks; now the snow lies on dark clumps, and every clump is dark down to the bottom row. And on a window that is not 16:9 (a browser with its bars), the shown area was rounded in to fine pixels, so the bottom corners ended up to 1 fine pixel above the screen edge and a green line of ground showed in spring; now it is rounded out.
+- Changed: the frame code is in 3 files: `foreground-plants.js` (the top boughs and the table of kinds), `ground-plants.js` (the bottom corners) and `frame-shapes.js` (the shared shapes).
+- Learned: the screenshot tool uses 1920 x 1080, exactly 16:9, so it never showed the rounding gap. A unit test now checks the bottom row of each kind, and one checks the shown area on a wide window and an upright phone.
