@@ -68,6 +68,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 60  | 2026-12-11 | [A 12 h or 24 h clock](#60-a-12-h-or-24-h-clock)                                                                            |
 | 61  | 2026-12-11 | [The dark foreground frame](#61-the-dark-foreground-frame)                                                                  |
 | 62  | 2026-12-11 | [A smooth way into a city](#62-a-smooth-way-into-a-city)                                                                    |
+| 63  | 2026-12-11 | [Settings and About in one tab, and Auto by time zone](#63-settings-and-about-in-one-tab-and-auto-by-time-zone)             |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -401,3 +402,12 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: the way into a new city stalled right when the scene faded in: 2 frames of 133 and 100 ms (667 and 500 ms on a 4 times slower processor). The first drawing of a new place builds the land and the caches. Now that drawing comes in the wait, about 0.15 s after the click, while nothing moves. In the zoom and the fade no frame takes more than 17 ms (83 ms on the slow processor, the same as the way into the place that shows).
 - Fixed: the globe no longer turns a little when the city is picked. The sun point comes from the solar noon of the place, so it moved about 1 degree with the place: 4 px for Paris on the still globe, and 16 times more at the old place of the pick, the fade. The turn from the sun now takes that up.
 - Learned: a slow first drawing is not seen when it comes while the picture stands still. Do the slow work before a motion starts, not in it.
+
+## 63. Settings and About in one tab, and Auto by time zone
+
+- Changed: the i tab is gone. The gear tab has the settings on top and an About button at the bottom. About shows who made it and the data sources in place of the settings. O opens the gear tab with the settings, I with About.
+- Changed: Auto follows the country of the visitor's time zone, not the browser language. A zone with no country, like UTC, falls back to the language.
+- Added: `tools/time-zones/build-zone-countries.py` writes `src/ui/zone-countries.js` from the IANA time zone database: 418 zones and 124 old names, 3.9 kB gzip.
+- Fixed: Alp's en-US Chrome in Norway showed AM/PM, °F and mph. Now it shows 15:45, °C and km/h.
+- Learned: the settings and the credits in one view are taller than the Scene tab on a laptop (about 195 against 185 px), and the tallest tab sets the height of all tabs, so the credits sit behind About.
+- Learned: a web page cannot read the Windows region; the time zone is the best hint. `Intl.DateTimeFormat("en-Latn-GB")` reads as plain "en", 12 hours: drop the script.

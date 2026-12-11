@@ -13,6 +13,11 @@ const fs = require("fs");
 const path = require("path");
 const { startTestServer, startChrome, newTestContext } = require("../test-browser.js");
 
+// The US cases need a time zone with no country, so the browser language (en-US) gives the style
+// (see getVisitorStyle in ui/visitor-format.js). UTC+1 is the offset of Oslo on the default date, so
+// the scene stays the same.
+const US_STYLE_ZONE = "Etc/GMT-1";
+
 const OUT_DIR = path.join(__dirname, "out");
 
 // An hour in each time of day, for a day in the middle of each season in Oslo.
@@ -186,8 +191,8 @@ function getCases() {
     values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" },
   });
   cases.push({ name: "panel-hidden", values: { hour: 12, panel: "on", keys: "h" } });
-  // The i tab shows who made the clock and the data sources.
-  cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", click: "tab-info" } });
+  // The settings tab with About shows who made the clock and the data sources.
+  cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", keys: "i" } });
   // A US visitor in the rainforest at night: the longest status line, "12:57 AM" and the scene name.
   // The date and time, and the season and time of day, take 2 lines on a narrow panel.
   const usRainforest = {
@@ -200,12 +205,14 @@ function getCases() {
   cases.push({
     name: "panel-us-rainforest",
     locale: "en-US",
+    timezoneId: US_STYLE_ZONE,
     size: "1280,720",
     values: usRainforest,
   });
   cases.push({
     name: "phone-panel-us-rainforest",
     locale: "en-US",
+    timezoneId: US_STYLE_ZONE,
     size: "390,844",
     values: { ...usRainforest, keys: "s" },
   });
@@ -304,8 +311,19 @@ function getCases() {
   // A visitor from the US: the clock with PM, °F and mph (see ui/visitor-format.js). On an upright
   // phone, the wider clock must still fit.
   const usValues = { season: "winter", hour: 15.75, weather: "snow", temperature: -3 };
-  cases.push({ name: "weather-line-us", locale: "en-US", values: usValues });
-  cases.push({ name: "phone-upright-us", locale: "en-US", size: "390,844", values: usValues });
+  cases.push({
+    name: "weather-line-us",
+    locale: "en-US",
+    timezoneId: US_STYLE_ZONE,
+    values: usValues,
+  });
+  cases.push({
+    name: "phone-upright-us",
+    locale: "en-US",
+    timezoneId: US_STYLE_ZONE,
+    size: "390,844",
+    values: usValues,
+  });
   // Hail on a summer day: stones in the air, and some that bounce on the front ground.
   cases.push({ name: "weather-hail", values: { season: "summer", hour: 15, weather: "hail" } });
   cases.push({
@@ -622,6 +640,7 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   const context = await newTestContext(browser, {
     viewport: getScreenSize(testCase),
     locale: testCase.locale,
+    timezoneId: testCase.timezoneId,
   });
   await context.addInitScript({ path: path.join(__dirname, "freeze.js") });
   const page = await context.newPage();

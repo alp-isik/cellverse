@@ -190,10 +190,10 @@ describe("the Mode tab", () => {
 });
 
 describe("the keys", () => {
-  it("opens the Globe tab with G, the Scene tab with S, the Mode tab with M, the settings with O and the i tab with I", async () => {
+  it("opens the Globe tab with G, the Scene tab with S, the Mode tab with M, the settings with O and About with I", async () => {
     assert.equal(await getOpenTab(), "tab-scene");
     const tabs = await page.$$eval('#panel [role="tab"]', (buttons) => buttons.map((b) => b.id));
-    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-mode", "tab-settings", "tab-info"]);
+    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-mode", "tab-settings"]);
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-mode");
     assert.equal(await page.isVisible('[data-weather="clear"]'), false);
@@ -207,10 +207,19 @@ describe("the keys", () => {
     assert.equal(await getOpenTab(), "tab-settings");
     assert.equal(await page.isVisible("#panel-keys"), true);
     assert.equal(await page.isVisible('[data-time-format="12h"]'), true);
+    assert.equal(await page.isVisible("#about-credits"), false);
+    // I opens the same tab with About: the credits in place of the settings.
     await page.keyboard.press("i");
-    assert.equal(await getOpenTab(), "tab-info");
-    assert.match(await page.textContent("#info-rows"), /Made by Alp Işık/);
+    assert.equal(await getOpenTab(), "tab-settings");
+    assert.equal(await page.getAttribute("#about-button", "aria-expanded"), "true");
+    assert.equal(await page.isVisible("#about-credits"), true);
+    assert.match(await page.textContent("#about-credits"), /Made by Alp Işık/);
     assert.equal(await page.isVisible("#panel-keys"), false);
+    // O shows the settings again.
+    await page.keyboard.press("o");
+    assert.equal(await page.getAttribute("#about-button", "aria-expanded"), "false");
+    assert.equal(await page.isVisible("#about-credits"), false);
+    assert.equal(await page.isVisible("#panel-keys"), true);
     // M, O and I do not change the view.
     assert.equal(
       await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
@@ -261,22 +270,18 @@ describe("the keys", () => {
     assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
   });
 
-  it("puts the settings tab and the i tab on their own at the right end of the tab row", async () => {
-    const { infoRight, settingsLeft, settingsRight, modeRight, panelRight } = await page.evaluate(
-      () => ({
-        infoRight: document.getElementById("tab-info").getBoundingClientRect().right,
-        settingsLeft: document.getElementById("tab-settings").getBoundingClientRect().left,
-        settingsRight: document.getElementById("tab-settings").getBoundingClientRect().right,
-        modeRight: document.getElementById("tab-mode").getBoundingClientRect().right,
-        panelRight: document.getElementById("panel").getBoundingClientRect().right,
-      }),
-    );
+  it("puts the settings tab on its own at the right end of the tab row", async () => {
+    const { settingsLeft, settingsRight, modeRight, panelRight } = await page.evaluate(() => ({
+      settingsLeft: document.getElementById("tab-settings").getBoundingClientRect().left,
+      settingsRight: document.getElementById("tab-settings").getBoundingClientRect().right,
+      modeRight: document.getElementById("tab-mode").getBoundingClientRect().right,
+      panelRight: document.getElementById("panel").getBoundingClientRect().right,
+    }));
     assert.ok(
-      panelRight - infoRight < 20,
-      `the i tab ends at ${infoRight}, the panel at ${panelRight}`,
+      panelRight - settingsRight < 20,
+      `the settings tab ends at ${settingsRight}, the panel at ${panelRight}`,
     );
     assert.ok(settingsLeft - modeRight > 200, "the settings tab stands next to the Mode tab");
-    assert.ok(infoRight - settingsRight < 60, "the settings tab does not stand next to the i tab");
   });
 
   it("steps the weather of the Sky row with Up and Down in the Scene tab, and the hour stays", async () => {
@@ -296,7 +301,7 @@ describe("the keys", () => {
     assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
   });
 
-  it("does nothing with the arrow keys in the settings tab and the i tab", async () => {
+  it("does nothing with the arrow keys in the settings tab, with About closed or open", async () => {
     const getPicked = () =>
       page.evaluate(() =>
         [...document.querySelectorAll("#panel [aria-pressed=true]")].map(
@@ -365,7 +370,7 @@ describe("the Globe and Scene tabs", () => {
     assert.equal(await isGlobeChosen(), true);
     assert.equal(await getOpenTab(), "tab-globe");
     await page.click("#tab-mode");
-    await page.click("#tab-info");
+    await page.click("#tab-settings");
     assert.equal(await isGlobeChosen(), true);
     await page.click("#tab-scene");
     assert.equal(await isGlobeChosen(), false);
@@ -416,8 +421,9 @@ describe("the Globe and Scene tabs", () => {
     assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
   });
 
-  it("keep the panel the same height in every tab, so the tab row does not jump", async () => {
+  it("keep the panel the same height in every tab, also with About open, so the tab row does not jump", async () => {
     for (const viewport of [
+      { width: 1920, height: 1080 },
       { width: 1280, height: 720 },
       { width: 900, height: 700 },
       { width: 390, height: 844 },
@@ -425,18 +431,24 @@ describe("the Globe and Scene tabs", () => {
     ]) {
       await page.setViewportSize(viewport);
       const places = [];
-      for (const tab of [
+      // The About button opens and closes the credits in the settings tab.
+      for (const button of [
         "#tab-globe",
         "#tab-scene",
         "#tab-mode",
         "#tab-settings",
-        "#tab-info",
+        "#about-button",
+        "#about-button",
         "#tab-globe",
       ]) {
-        await page.click(tab);
+        await page.click(button);
+        // On a small phone the panel scrolls, and a click on About, low in the panel, scrolls it
+        // into view. The scroll is added back, so only a change of the height counts.
         places.push(
           await page.evaluate(() => ({
-            tabTop: document.getElementById("tab-scene").getBoundingClientRect().top,
+            tabTop:
+              document.getElementById("tab-scene").getBoundingClientRect().top +
+              document.getElementById("panel").scrollTop,
             boxHeight: document.querySelector(".panel-box").getBoundingClientRect().height,
           })),
         );
@@ -490,7 +502,7 @@ describe("on a phone", () => {
       await page.setViewportSize(viewport);
       await page.reload();
       await page.click("#panel-show");
-      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-settings", "#tab-info"]) {
+      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-settings"]) {
         await page.click(tab);
         const misplaced = await page.evaluate(() =>
           [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-label")]
@@ -1320,7 +1332,6 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "0");
     assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-settings", "tabindex"), "-1");
-    assert.equal(await page.getAttribute("#tab-info", "tabindex"), "-1");
     await page.focus("#tab-scene");
     // An arrow only moves the focus: the Mode tab does not open, and from Scene to Globe the view
     // does not change.
@@ -1329,22 +1340,20 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await getOpenTab(), "tab-scene");
     await page.keyboard.press("ArrowRight");
     assert.equal(await getFocusId(), "tab-settings");
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await getFocusId(), "tab-info");
     // Around at the end: the first tab.
     await page.keyboard.press("ArrowRight");
     assert.equal(await getFocusId(), "tab-globe");
     assert.equal(await getOpenTab(), "tab-scene");
     await page.waitForFunction(() => !document.documentElement.classList.contains("globe-shown"));
     await page.keyboard.press("End");
-    assert.equal(await getFocusId(), "tab-info");
+    assert.equal(await getFocusId(), "tab-settings");
     await page.keyboard.press("Home");
     assert.equal(await getFocusId(), "tab-globe");
     await page.keyboard.press("ArrowLeft");
-    assert.equal(await getFocusId(), "tab-info");
+    assert.equal(await getFocusId(), "tab-settings");
     await page.keyboard.press("Enter");
-    assert.equal(await getOpenTab(), "tab-info");
-    assert.equal(await page.getAttribute("#tab-info", "tabindex"), "0");
+    assert.equal(await getOpenTab(), "tab-settings");
+    assert.equal(await page.getAttribute("#tab-settings", "tabindex"), "0");
     assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "-1");
     // Space on the Globe tab opens it, and the globe with it.
     await page.keyboard.press("Home");
@@ -1564,8 +1573,15 @@ describe("the panel at rest", () => {
 
 describe("the panel colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
-    for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-settings", "#tab-info"]) {
-      await page.click(tab);
+    // The last click opens About, so the credits are checked too.
+    for (const button of [
+      "#tab-globe",
+      "#tab-scene",
+      "#tab-mode",
+      "#tab-settings",
+      "#about-button",
+    ]) {
+      await page.click(button);
       const texts = await getTextAndBackgrounds(
         "#panel .panel-tab, #panel .key, #panel .panel-hint, #panel .panel-label, " +
           "#panel-status, .panel-hour-marks span, .panel-credits li",
@@ -1573,7 +1589,7 @@ describe("the panel colors", () => {
       const weak = texts
         .map((text) => ({ text: text.text, contrast: getContrastOverWhite(text) }))
         .filter((text) => text.contrast < 4.5);
-      assert.deepEqual(weak, [], `${tab}: text with too little contrast`);
+      assert.deepEqual(weak, [], `${button}: text with too little contrast`);
     }
   });
 
@@ -1616,10 +1632,13 @@ describe("a bad saved value", () => {
   }
 });
 
+// Auto takes the style of the country of the visitor's time zone, and of the browser language when
+// the zone has no country (see ui/visitor-format.js). So each test here gives its own time zone.
 describe("the visitor's own style", () => {
   it("shows a US visitor 12-hour time, °F and mph, and the clock keeps its width at 10 PM", async () => {
     await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", {
       locale: "en-US",
+      timezoneId: "America/New_York",
       viewport: { width: 390, height: 844 },
     });
     // A phone opens with the panel closed, so wait for the clock.
@@ -1638,11 +1657,25 @@ describe("the visitor's own style", () => {
     assert.equal(await getClockWidth(), widthAt3);
   });
 
-  it("shows a visitor from the UK 24-hour time and °C", async () => {
-    await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", { locale: "en-GB" });
+  it("shows a visitor from the UK 24-hour time, °C and mph", async () => {
+    await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", {
+      locale: "en-GB",
+      timezoneId: "Europe/London",
+    });
     await page.waitForSelector("#panel:not([hidden])");
     assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
-    assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow/);
+    assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow, wind \d+ mph$/);
+  });
+
+  it("shows a visitor in Norway with an en-US browser 24-hour time, °C and km/h", async () => {
+    await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", {
+      locale: "en-US",
+      timezoneId: "Europe/Oslo",
+    });
+    await page.waitForSelector("#panel:not([hidden])");
+    await page.waitForFunction(() => document.getElementById("weather-text").textContent !== "");
+    assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
+    assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow, wind \d+ km\/h$/);
   });
 });
 
@@ -1683,8 +1716,8 @@ describe("the time format in the settings tab", () => {
     assert.equal(await page.getAttribute('[data-time-format="12h"]', "aria-pressed"), "true");
   });
 
-  it("follows the browser language with Auto, and picks with Enter and Space", async () => {
-    await openPage("?season=winter&hour=15.75", { locale: "en-US" });
+  it("follows the browser language with Auto in a time zone with no country, and picks with Enter and Space", async () => {
+    await openPage("?season=winter&hour=15.75", { locale: "en-US", timezoneId: "UTC" });
     await page.waitForSelector("#panel:not([hidden])");
     await page.waitForFunction(() =>
       / PM$/.test(document.getElementById("clock-text").textContent),
@@ -1714,17 +1747,22 @@ describe("the time format in the settings tab", () => {
     assert.match(await page.textContent("#clock-text"), /^\d\d:\d\d:\d\d$/);
   });
 
-  it("names the gear tab Settings, and fits all 5 tabs and every row on a small phone", async () => {
-    assert.equal(await page.getAttribute("#tab-settings", "aria-label"), "Settings");
+  it("names the gear tab Settings and About, and fits all 4 tabs and every row on a small phone", async () => {
+    assert.equal(await page.getAttribute("#tab-settings", "aria-label"), "Settings and About");
     await page.setViewportSize({ width: 320, height: 568 });
-    for (const tab of ["#tab-scene", "#tab-mode", "#tab-settings", "#tab-info"]) {
+    // The last click opens About, so the credits are checked too.
+    for (const tab of ["#tab-scene", "#tab-mode", "#tab-settings", "#about-button"]) {
       await page.click(tab);
       const { tabTops, tabsRight, boxRight, widestRight } = await page.evaluate(() => {
         const box = document.querySelector(".panel-box").getBoundingClientRect();
         const tabs = [...document.querySelectorAll('#panel [role="tab"]')].map((tab) =>
           tab.getBoundingClientRect(),
         );
-        const parts = [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-row > *")];
+        const parts = [
+          ...document.querySelectorAll(
+            ".panel-rows:not([hidden]) :is(.panel-row > *, .panel-credits .credit)",
+          ),
+        ];
         return {
           tabTops: new Set(tabs.map((tab) => tab.top)).size,
           tabsRight: Math.max(...tabs.map((tab) => tab.right)),
@@ -1742,16 +1780,46 @@ describe("the time format in the settings tab", () => {
   });
 });
 
+describe("About in the settings tab", () => {
+  it("shows the credits in place of the settings, and About stays in its place", async () => {
+    await page.click("#tab-settings");
+    const getAboutTop = () =>
+      page.evaluate(() => document.getElementById("about-button").getBoundingClientRect().top);
+    const topClosed = await getAboutTop();
+    // Enter on About opens it, and the focus stays on it.
+    await page.focus("#about-button");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.getAttribute("#about-button", "aria-expanded"), "true");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "about-button");
+    assert.equal(await page.isVisible("#panel-keys"), false);
+    assert.match(await page.textContent("#about-credits"), /OpenStreetMap/);
+    assert.equal(await getAboutTop(), topClosed);
+    // The credits link to their sources.
+    const links = await page.$$eval("#about-credits a", (anchors) => anchors.length);
+    assert.equal(links, 8);
+    await page.keyboard.press("Enter");
+    assert.equal(await page.isVisible("#panel-keys"), true);
+    assert.equal(await page.isVisible("#about-credits"), false);
+  });
+
+  it("moves the focus to About when I hides the button it was on", async () => {
+    await page.click("#tab-settings");
+    await page.focus("#panel-keys");
+    await page.keyboard.press("i");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "about-button");
+  });
+});
+
 describe("the status lines", () => {
-  // A US visitor gets the longest times ("12:57 AM"), and the tropical summer has 3 scenes, so the
+  // The 12 h pick gives the longest times ("12:57 AM"), and the tropical summer has 3 scenes, so the
   // status also names the scene, like "summer, rainforest". The texts change with the time, but the
   // panel keeps its place, so the tabs and the rows do not jump.
   it("keep the panel in place while the time runs, on a laptop and on a phone", async () => {
     await openPage("?climate=tropical&season=summer&scene=rainforest&hour=12", {
-      locale: "en-US",
       timezoneId: "Europe/Oslo",
     });
     await page.waitForSelector("#panel:not([hidden])");
+    await importInPage("/src/ui/visitor-format.js", 'module.setTimeFormat("12h")');
     // 1 and 2 digit days and hours, and every time of day.
     const moments = [];
     for (const day of ["2026-04-28", "2026-05-01"]) {

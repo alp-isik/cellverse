@@ -27,7 +27,7 @@ function updateClock() {
     return;
   }
   shownText = timeString;
-  // The time format can change in the i tab, so the longest time follows it.
+  // The time format can change in the settings tab, so the longest time follows it.
   const longestTime = formatTimeOfDay(12, 0, 0);
   const drawnText = timeString.padStart(longestTime.length, DIGIT_SPACE);
   drawPixelText(clockCanvas, drawnText, CANVAS_PIXELS_PER_FONT_PIXEL, true);

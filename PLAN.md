@@ -128,7 +128,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - Each card needs the climate and weather of its place: the offline climate grid has them, so the cards do not hit the Open-Meteo limit.
   - Open: how a visitor adds and removes a pin (the city search?), how many fit, and where the cards go on a phone.
   - With the planet (Alp, 2026-12-10: "looking at the world from outer space too we can still have those pinned stuff on the side and zoom into there"): the cards stay on the side in the planet view too, and a click on a card zooms down to that place, the same zoom as a click on a name on the globe. So build the zoom once for both.
-- [x] **A time format switch** (Alp, 2026-12-11: "let the user arrange how the time shows to them, maybe even in us they dont want that and wanna see 24hrs"). Now the clock follows the browser language (`ui/visitor-format.js`), so an en-US browser gets 12 hours. Done: Auto, 24 h and 12 h in the new settings tab (a gear), saved in the browser.
+- [x] **A time format switch** (Alp, 2026-12-11: "let the user arrange how the time shows to them, maybe even in us they dont want that and wanna see 24hrs"). Done: Auto, 24 h and 12 h in the new settings tab (a gear), saved in the browser.
 - [ ] Maybe the pixel font in the panels (idea from Alp, 2026-11-21: pixel art for all indicators).
 
 ### Screens and devices

@@ -6,7 +6,7 @@
 // zoomed into the place, for example ?transition=1.33 for the scene half faded in over the globe
 // (see globe-transition.js). The way out shows the same picture at the same point.
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
-// ?click= clicks buttons by id after the keys, for example ?click=tab-info.
+// ?click= clicks buttons by id after the keys, for example ?click=about-button.
 // ?skyline shows the skyline of a big city (see skyline.js), without the network, in the general style.
 // ?skyline=FR/Paris gives the country code and the name, so it also shows the building style and the
 // landmark of that city.

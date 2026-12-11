@@ -1,6 +1,6 @@
 // The time format row of the settings tab (see panel.js): Auto, 24 h or 12 h, for the clock and every
-// time in the panel. Auto follows the browser language. The pick and its saved value are in
-// visitor-format.js.
+// time in the panel. Auto follows the country of the visitor's time zone. The pick and its saved
+// value are in visitor-format.js.
 
 import { getTimeFormat, setTimeFormat } from "../visitor-format.js";
 import { showWorldTab } from "./world-tab.js";
