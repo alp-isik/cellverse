@@ -786,3 +786,20 @@ describe("the visitor's own style", () => {
     assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow/);
   });
 });
+
+describe("the date in the status line", () => {
+  it("is the date of the shown place, also when the visitor's own date is another", async () => {
+    // 20:00 UTC is Wednesday 21:00 in Oslo and Thursday 05:00 in Tokyo.
+    await openPage("?season=winter&hour=12", { timezoneId: "Europe/Oslo" });
+    await page.waitForSelector("#panel:not([hidden])");
+    await page.evaluate(async () => {
+      const time = await import("/src/core/time.js");
+      time.setPageSpeed(0);
+      time.setShownTimeZone("Asia/Tokyo");
+      time.setPageTime(new Date("2026-11-18T20:00:00Z"));
+    });
+    await page.waitForFunction(() =>
+      document.getElementById("panel-status").textContent.startsWith("Thu 19 Nov 05:00"),
+    );
+  });
+});
