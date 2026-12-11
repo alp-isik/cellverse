@@ -41,7 +41,7 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 - the edit mode: a drag, a copy, Reset, and a part from another season (a spring cherry tree in autumn)
 - a phone and a tablet
 - the boat (also in a storm), the lighthouse, the weather (also a partly cloudy day, fog at night and trees in a storm) and the 6 moon phases
-- the skyline of a big city, by day, at night and at the cape, and 9 landmarks
+- the skyline of a big city, by day, at night and at the cape, and the landmark of each city in the list
 - Cappadocia: the rock chimneys in a small town, with the balloons at sunrise, and none at noon or in the rain
 - the ducks, a shooting star, the hare, the fox, a jumping fish, the squirrel, and the people in the evening
 - the weather line under the clock, with a test temperature

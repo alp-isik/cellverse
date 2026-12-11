@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Close the project again: `/simplify` is done (the pointed top of Hallgrímskirkja is drawn row by row, the same picture). Next: apply the clear findings of the fresh `/code-review` of task 16, then Run closed and the log line.
+Task 17: low hills in a snowy winter ("Low hills in a snowy winter" in `PLAN.md`): white with dark forest, not bare grey rock. Before screenshots of the `land-` cases are taken. Next: change `drawMountains` in `src/background/drawing/mountains.js`, then `take-screenshots.js after land-` and compare.
 
 ## Tasks
 
@@ -27,7 +27,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 13. [x] Time and units in the visitor's own style (PLAN Next): the clock, the times in the World tab and the weather line follow the browser language (`src/ui/visitor-format.js`). A US visitor sees 3:45:12 PM, °F and mph; the UK 15:45:12, °C and mph; Norway 15:45:12, °C and km/h. The clock canvas sets its own width, so "PM" keeps the digit size, and it fits on a 390 px phone. Checked: 6 unit tests, 2 UI tests (en-US on a phone and en-GB), lint, build, and all screenshots: the same, plus 2 new cases (`weather-line-us`, `phone-upright-us`). From the code review: the 12-hour clock changed its width at 10:00 and 1:00, so it jumped sideways; a blank as wide as a digit now keeps it as wide as "12:00:00 PM" (a UI test from 3:45 PM to 10:30 PM failed before). The style is worked out once, not on each call, and a language tag the browser cannot read gives 24 hours, °C and km/h, not a blank page.
 14. [x] The squirrel runs up a birch (PLAN Later): in autumn it runs to the small birch, climbs 7 steps up its trunk, clings for 2 seconds, comes down head first, runs back and sits. Checked: 2 unit tests for the turned picture, 2 new screenshot cases (`animals-squirrel-up`, `animals-squirrel-down`); the 2 old squirrel cases changed only where the squirrel is (its loop is 1 second longer). From the code review (no bug): 4 unit tests for the squirrel's loop, the squirrel in the size table (`docs/sizes.md`), a long comment line wrapped.
 15. [x] The date in the World tab follows the shown place (a bug older than this branch, from the task 13 review): a visitor in Oslo at 21:00 on a Wednesday who picks Tokyo saw "Wed 18 Nov 05:00"; now "Thu 19 Nov 05:00". Checked: a new UI test with the browser in Oslo time failed on the old line and passes now.
-16. [x] Reykjavik gets its landmark, Hallgrímskirkja ("A landmark for every capital" in `PLAN.md`): a tall white concrete tower with a pointed top and a cross, and a wing of steps on each side that falls away in a curve, like basalt columns, with a long window over the door. The key is `IS/Reykjavik`: the geocoding API writes the name without the accent (checked live). Checked: a new screenshot case `landmark-reykjavik` (one crop looked at), the other 10 landmark cases the same, 307 unit tests, lint, format, build.
+16. [x] Reykjavik gets its landmark, Hallgrímskirkja ("A landmark for every capital" in `PLAN.md`): a tall white concrete tower with a tall, narrow spire and a cross (from the code review: the first top was short and blunt, like a gable), and a wing of steps on each side that falls away in a curve, like basalt columns, with a long window over the door. The key is `IS/Reykjavik`: the geocoding API writes the name without the accent (checked live). Checked: a new screenshot case `landmark-reykjavik` (one crop looked at), the other 10 landmark cases the same, 307 unit tests, lint, format, build.
 
 ## Report
 
@@ -63,6 +63,8 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 12. **More landmarks**: I drew one (the Brandenburg Gate, task 11) and stopped, so you can judge the style before I draw more capitals. Later in the run I drew a second one, Hallgrímskirkja for Reykjavik (task 16, 28c48be), against this note: judge both, and revert 28c48be if it is not what you want. I draw no more until you answer.
 
 13. **The code map in `CLAUDE.md`** does not name `src/ui/visitor-format.js` (task 13). Add to the `src/ui/` line: "the time and the units in the visitor's own style (`visitor-format.js`)". A rule file change, so it waits for your yes. My pick: yes, together with Needs you 2.
+
+14. **The size of the landmarks**: `CLAUDE.md` says every part uses `metersToSteps` and has a row in `docs/sizes.md`, but no landmark does. They are drawn to be easy to know, not to scale: Hallgrímskirkja (75 m) is 52 fine pixels tall, Big Ben (96 m) 48. Options: (a) write the exception into `docs/sizes.md` ("landmarks are drawn to be known, not to scale"); (b) give the landmarks one scale. My pick: a, since only one landmark stands in a scene. Found by the code review of task 16.
 
 ### What you see now
 
