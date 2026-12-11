@@ -1,7 +1,8 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
 // (see world-map.js), the line between day and night for the page time, city lights on the night side
 // (see city-lights.js), and a dot on the shown place. The clock stays on top. Key G and the View row
-// of the panel turn it on and off, ?globe in the address opens it, and a drag turns the globe.
+// of the panel turn it on and off, ?globe in the address opens it, and a drag or Shift and the arrow
+// keys turn the globe.
 
 import { canvas, getCoverScale } from "../drawing/canvas.js";
 import { pseudoRandom, toRadians } from "../drawing/math.js";
@@ -110,13 +111,20 @@ export function setGlobeShown(shown) {
   }
 }
 
-// Turns the globe by a drag of this many screen pixels.
+// Turns the globe by a drag of this many screen pixels. The land follows the pointer, so a drag to the
+// right shows more of the west.
 export function turnGlobeBy(screenPixelsRight, screenPixelsDown) {
   const degreesPerPixel = 180 / Math.PI / getGlobeRadius() / getCoverScale();
-  turnDegrees -= screenPixelsRight * degreesPerPixel;
-  // The tilt stops at a pole, so a drag back moves the globe at once.
+  turnViewBy(-screenPixelsRight * degreesPerPixel, screenPixelsDown * degreesPerPixel);
+}
+
+// Moves the middle of the view this many degrees to the east and to the north (see the keys in
+// panel.js).
+export function turnViewBy(degreesEast, degreesNorth) {
+  turnDegrees += degreesEast;
+  // The tilt stops at a pole, so a turn back moves the globe at once.
   const placeTilt = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES;
-  const tilt = tiltDegrees + screenPixelsDown * degreesPerPixel;
+  const tilt = tiltDegrees + degreesNorth;
   tiltDegrees = Math.min(90 - placeTilt, Math.max(-90 - placeTilt, tilt));
 }
 

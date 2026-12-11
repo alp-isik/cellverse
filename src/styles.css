@@ -524,8 +524,10 @@ body {
   color: #000000;
 }
 
-/* The outline of the browser would be cut off by the clip-path, so the focus ring is inside. The
-   see-through outline is for Windows High Contrast: it removes the shadow and gives the outline a color. */
+/* The outline of the browser would be cut off by the clip-path, so the focus ring is inside. A yellow
+   ring with a black ring inside it shows on every sky: the yellow on a dark sky, the black on a bright
+   one, like on the place name and the hour slider. The see-through outline is for Windows High
+   Contrast: it removes the shadows and gives the outline a color. */
 #panel .panel-tab:focus-visible,
 #panel-show:focus-visible,
 #place:focus-visible,
@@ -533,10 +535,12 @@ body {
 .pixel-box :is(button, input, select):focus-visible {
   outline: 2px solid transparent;
   outline-offset: -2px;
-  box-shadow: inset 0 0 0 2px var(--panel-focus);
+  box-shadow:
+    inset 0 0 0 2px var(--panel-focus),
+    inset 0 0 0 4px #000000;
 }
 
-/* On a white picked button the yellow ring hardly shows, so it gets a black ring inside. */
+/* On a white picked button the yellow ring hardly shows, so the black ring is outside it. */
 .pixel-box button[aria-pressed="true"]:focus-visible {
   box-shadow:
     inset 0 0 0 2px #000000,
@@ -762,17 +766,39 @@ body.panel-resting #panel * {
   font-size: var(--panel-font-size);
 }
 
-/* On a small screen, the open panel takes the lower part of the screen, so the clock moves to the
-   top. The panel starts hidden there (isSmallScreen in panel.js). Its text is smaller there. */
+/* On a small screen, the open panel takes the lower part of the screen, so the place name, the clock
+   and the weather line move to the top, and the panel fills the room under them. A panel taller than
+   that room scrolls, so it never covers them: the place name is the way into the city search. The
+   panel starts hidden there (isSmallScreen in panel.js). Its text is smaller there. */
 @media (max-width: 40rem), (max-height: 30rem) {
   :root {
     --panel-font-size: 0.8125rem;
   }
 
+  body:not(.panel-resting):has(#panel:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
   body:not(.panel-resting):has(#panel:not([hidden])) #clock-container {
+    flex: none;
+    height: auto;
     justify-content: flex-start;
-    padding-top: 1rem;
+    /* The bottom keeps room for the weather line, which hangs under the clock and takes no room. */
+    padding: 1rem 0 calc(16 * var(--fine-pixel));
     box-sizing: border-box;
+  }
+
+  /* In the page flow under the clock, not fixed over it. The auto top margin keeps it at the bottom. */
+  body:not(.panel-resting) #panel:not([hidden]) {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: auto auto 1rem;
   }
 }
 
