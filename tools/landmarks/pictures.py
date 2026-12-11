@@ -555,6 +555,48 @@ def berlin():
     return g, {'c': '#d6c296', 'l': '#ebdcb6', 'h': '#a99068', 'm': '#bea67a', 'k': '#4e4032',
                'd': '#3a2f25', 'q': '#4f7d68', 'p': '#7eab94', 'n': '#36594b'}
 
+def reykjavik():
+    # Hallgrímskirkja: a tall white concrete tower with a pointed top and a cross, and on each side a
+    # wing of steps that fall away from it, like the basalt columns of Iceland. A long window runs up
+    # over the door, and the bells sit behind the slots near the top.
+    width, height = 40, 52
+    g = Grid(width, height)
+    # The wings: each step is a column, lit on its left face and on its top, shaded on its right.
+    # (left x, right x, top y) of the left wing, from the tower outwards: high near the tower, then
+    # lower and lower in a curve. The right wing mirrors it.
+    steps = [(12, 14, 20), (10, 11, 28), (8, 9, 34), (6, 7, 39), (4, 5, 43), (2, 3, 46), (0, 1, 48)]
+    for left, right, top in steps:
+        for x0, x1 in ((left, right), (width - 1 - right, width - 1 - left)):
+            g.rect(x0, top, x1, height - 1, 'c')
+            g.rect(x0, top, x0, height - 1, 'l')
+            g.rect(x1, top, x1, height - 1, 'h')
+            g.rect(x0, top, x1, top, 'l')
+    # The tower, with 2 grooves down its face.
+    g.rect(15, 8, 24, height - 1, 'c')
+    g.rect(15, 8, 15, height - 1, 'l')
+    g.rect(24, 8, 24, height - 1, 'h')
+    g.rect(18, 9, 18, 42, 'h')
+    g.rect(21, 9, 21, 42, 'h')
+    # The pointed top and the cross.
+    g.poly([(15, 8), (24.5, 8), (19.75, 3)], 'c')
+    g.line([(15, 8), (19, 3)], 'l')
+    g.line([(24, 8), (20, 3)], 'h')
+    g.rect(19, 0, 20, 3, 'h')
+    g.rect(18, 1, 21, 1, 'h')
+    # The bell slots, the clock, the long window and the door.
+    for x in (17, 19, 20, 22):
+        g.rect(x, 10, x, 13, 'k')
+    g.rect(19, 17, 20, 18, 'k')
+    g.rect(19, 25, 20, 42, 'k')
+    g.rect(18, 45, 21, 49, 'd')
+    g.rect(19, 44, 20, 44, 'd')
+    # The plinth under the whole church.
+    g.rect(0, 50, width - 1, height - 1, 'c')
+    g.rect(0, 50, width - 1, 50, 'l')
+    g.rect(0, height - 1, width - 1, height - 1, 'h')
+    return g, {'c': '#d8d6d0', 'l': '#eeede8', 'h': '#a8a59d', 'k': '#4c535c', 'd': '#33373d'}
+
+
 # Each landmark by its name: the function that draws it, what it shows, and what each character is.
 # Which place shows which landmarks is in PLACE_LANDMARKS in src/background/places/skyline.js.
 LANDMARKS = {
@@ -589,6 +631,9 @@ LANDMARKS = {
     'Brandenburg Gate': (berlin, 'The Brandenburg Gate: 6 sandstone columns with 5 dark passages, the middle one wider, under a band of carved blocks and a stepped attic, with the green bronze quadriga on top.',
                          {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'm': 'the carved blocks and the relief',
                           'k': 'the passages', 'd': 'their darkest shade', 'q': 'the bronze', 'p': 'its lit side', 'n': 'its shade'}),
+    'Hallgrímskirkja': (reykjavik, 'Hallgrímskirkja: a tall white concrete tower with a pointed top and a cross, and a wing of steps on each side that falls away from it, like basalt columns, with a long window over the door.',
+                        {'c': 'the concrete', 'l': 'its lit side', 'h': 'its shade and the cross', 'k': 'the windows and the clock',
+                         'd': 'the door'}),
     'Atakule': (atakule, 'Atakule: a slim concrete tower with a round head, a band of blue glass and a small dome, over a low shopping centre.',
                 {'c': 'the concrete', 'l': 'its lit side', 'h': 'its shade and the mast', 'b': 'the glass', 'q': 'its lit edge',
                  'g': 'the window frames', 'a': 'the red light on the mast'}),

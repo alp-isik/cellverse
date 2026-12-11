@@ -350,6 +350,7 @@ function getCases() {
     "IT/Rome",
     "TR/Ankara",
     "DE/Berlin",
+    "IS/Reykjavik",
   ]) {
     const cityName = city.split("/")[1];
     cases.push({
