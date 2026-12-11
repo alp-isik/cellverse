@@ -70,6 +70,12 @@ export const PLACE_LANDMARKS = {
   "IT/Rome": ["Colosseum"],
   "DE/Berlin": ["Brandenburg Gate"],
   "IS/Reykjavik": ["Hallgrímskirkja"],
+  "NO/Tromsø": ["Arctic Cathedral"],
+  "SE/Stockholm": ["Stockholm City Hall"],
+  "DK/Copenhagen": ["Nyhavn"],
+  "FI/Helsinki": ["Helsinki Cathedral"],
+  "EE/Tallinn": ["Tallinn Old Town"],
+  "LV/Riga": ["House of the Blackheads"],
 };
 
 // The landmarks of a whole area, by the country code and the province (admin1 in the geocoding

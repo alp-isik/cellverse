@@ -27,17 +27,17 @@ Last update: 2026-12-11.
 - [x] **Berlin, Germany:** the Brandenburg Gate.
 - [x] **Reykjavík, Iceland:** Hallgrímskirkja.
 - [x] **Cappadocia, Türkiye** (area: Nevşehir Province): the rock chimneys, and hot-air balloons at sunrise in calm weather.
+- [x] **Tromsø, Norway:** the Arctic Cathedral, white and pointed.
+- [x] **Stockholm, Sweden:** the City Hall with its tower on the water.
+- [x] **Copenhagen, Denmark:** Nyhavn, the colorful houses on the canal, with an old ship.
+- [x] **Helsinki, Finland:** the white cathedral with green domes, on its steps.
+- [x] **Tallinn, Estonia:** the Old Town walls and towers, with the spire of St. Olaf's Church.
+- [x] **Riga, Latvia:** the House of the Blackheads and the Schwab House.
 
 ## Europe
 
 - [ ] **Oslo:** later the Holmenkollen ski jump on its hill.
 - [ ] **Bergen, Norway:** Bryggen, the row of colorful wooden houses on the harbour.
-- [ ] **Tromsø, Norway:** the Arctic Cathedral, white and pointed.
-- [ ] **Stockholm, Sweden:** the City Hall tower on the water.
-- [ ] **Copenhagen, Denmark:** Nyhavn, the colorful houses on the canal.
-- [ ] **Helsinki, Finland:** the white cathedral with green domes.
-- [ ] **Tallinn, Estonia:** the Old Town walls and towers.
-- [ ] **Riga, Latvia:** the House of the Blackheads.
 - [ ] **Vilnius, Lithuania:** Gediminas Tower on its hill.
 - [ ] **Warsaw, Poland:** the Palace of Culture and Science.
 - [ ] **Berlin:** later the TV Tower.

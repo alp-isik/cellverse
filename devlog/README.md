@@ -71,6 +71,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 63  | 2026-12-11 | [Settings and About in one tab, and Auto by time zone](#63-settings-and-about-in-one-tab-and-auto-by-time-zone)             |
 | 64  | 2026-12-11 | [More detail at the bottom of the frame](#64-more-detail-at-the-bottom-of-the-frame)                                        |
 | 65  | 2026-12-11 | [A centered place card](#65-a-centered-place-card)                                                                          |
+| 66  | 2026-12-11 | [Six more landmarks](#66-six-more-landmarks)                                                                                |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -435,3 +436,11 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: on a narrow phone the card ran off the screen. Now it fits, and the time shrinks in whole pixels, so it stays sharp.
 - Fixed: icons sat lower than the capitals next to them, and an accent like "Å" made the row taller. Now icons and capitals have the same top and bottom.
 - Learned: a pixel-text canvas holds its accents and descenders. Take them out of its box with margins, and centering lines up the capitals.
+
+## 66. Six more landmarks
+
+- Added: landmarks for Tromsø (the Arctic Cathedral), Stockholm (the City Hall with its tower and 3 gold crowns), Copenhagen (Nyhavn, colorful canal houses and an old ship), Helsinki (the white cathedral with green domes on its steps), Tallinn (the Old Town wall, round towers with red cones and St. Olaf's spire) and Riga (the House of the Blackheads and the Schwab House).
+- Added: a test that a place under 100 000 people with ø in its name (Tromsø) gets its landmark.
+- Changed: the landmark list has 18 of 202 places done.
+- Learned: Bergen's building style already draws the Bryggen rows, so Bryggen waits for the "landmark can be more than one building" item.
+- Learned: the landmark tool must run without `python -I`, because it imports its pictures from its own folder.
