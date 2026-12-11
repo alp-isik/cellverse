@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, running.
 
 ## Now
 
-Task 3: cloud shadows on trees, flat parts and people. Next step: read `src/background/weather/cloud-shadows.js` and how a scene draws its trees after the shadows (the second cache, like `autumn-trees`), then plan where the shade goes.
+Task 4: the sky follows the camera in a season slide. Next step: read `getSkyState` in `src/background/main.js` (it uses `getSeason(now)`) and `getSeasonInView` in `world/camera.js`, then mix the season effects of the sky by the camera position.
 
 ## Tasks
 
@@ -14,7 +14,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 1. [x] The Globe view. G or the View row shows the Earth from space: real land, sea and big lakes, the day and night line of the shown time, city lights at night, a dot on the place, drag to turn. Checked: 13 new unit tests, UI tests, 4 new screenshot cases, Mosaic mode, Chrome with no console errors. Speed: 3.6 ms for a new picture, about 0 ms while nothing changes.
 2. [x] Speed pass, part 1. A still join caches its faded sides as one picture: 24 to 17 ms a frame on a 4x slowed processor, the same pixels in all 38 join screenshots. New speed cases for a fast dusk show the rest of the problem (see Needs you).
-3. [ ] Cloud shadows shade the trees, the flat parts and the people inside them.
+3. [x] Cloud shadows shade what stands in them: trees, the bench, flat parts like the path, people and the dog, on a sunny day with clouds. Checked: 12 new screenshot cases (a cloudy midday per season at 3 moments), only the parts in the shade change; speed the same on a clear day (about 1.1 ms). Left: the 2 trees in each join are not models, so they are not shaded.
 4. [ ] The sky follows the camera in a season slide, not the target season.
 5. [ ] Houses that cut trees in the scenes: check the cabin and the mild winter park, fix what overlaps.
 6. [ ] ESLint with the recommended rules, `npm run lint`, and a run in CI (Next 3).
