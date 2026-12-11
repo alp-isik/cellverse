@@ -71,6 +71,8 @@ export const WINTER_COLORS = {
   farMountain: "#a9bde0",
   mountain: "#7f98c6",
   mountainSnow: "#eef3fa",
+  // The dark spruce forest on the white slopes under the tree line (see drawMountains).
+  mountainForest: "#2b5352",
   // Ice on the lake, from far to near.
   ice: ["#cfe3f2", "#bfd8ee", "#afcde8"],
   iceShine: "#f2f8fd",
