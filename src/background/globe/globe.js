@@ -61,9 +61,14 @@ const LIGHT_STEPS = 6;
 // LIGHTS_FADE_SHARE.
 const LIGHTS_ON_SHARE = -0.03;
 const LIGHTS_FADE_SHARE = 0.08;
-// A city of this many million people or more gets a glow around its light.
-const BIG_CITY_MILLIONS = 8;
-const SMALL_CITY_MILLIONS = 2;
+// How bright a light is follows the number of people on its pixel, on a log scale: the smallest
+// places in the list (50,000 people) get DIMMEST_LIGHT, and FULL_LIGHT_THOUSANDS or more the full
+// light. So many small towns stay faint dots, and the big cities stand out. A pixel with
+// GLOW_THOUSANDS or more also gets a glow around it.
+const DIMMEST_LIGHT = 0.3;
+const DIMMEST_LIGHT_THOUSANDS = 50;
+const FULL_LIGHT_THOUSANDS = 2000;
+const GLOW_THOUSANDS = 8000;
 // From this zoom scale on, the picture is worked out in blocks of 2 x 2 pixels (see getViewTable).
 const BLOCK_FROM_SCALE = 2;
 // After a drag, the globe spins on at the speed of the drag, and the speed falls by about two thirds
@@ -534,6 +539,14 @@ function getSpaceBytes() {
   return spaceBytes;
 }
 
+// The city lights, with the sine and cosine of each latitude worked out once (see findPixelLights).
+const LIGHT_POINTS = CITY_LIGHTS.map(([latitude, longitude, thousands]) => ({
+  latitudeSine: Math.sin(toRadians(latitude)),
+  latitudeCosine: Math.cos(toRadians(latitude)),
+  longitude,
+  thousands,
+}));
+
 // The day and night colors of each kind of ground.
 const SEA_COLORS = [COLORS.sea, COLORS.nightSea];
 const LAKE_COLORS = [COLORS.lake, COLORS.nightSea];
@@ -651,32 +664,89 @@ function drawAir(bytes, view, sunPoint) {
   }
 }
 
+// The city lights on the night side. The people of all places on one pixel add up, so a pixel with
+// many towns shines like one city of their size, and the towns do not make a blur.
 function drawCityLights(bytes, view, sunPoint) {
-  for (const [, latitude, longitude, millions] of CITY_LIGHTS) {
-    const sunShare = getSunShare(latitude, longitude, sunPoint);
-    if (sunShare > LIGHTS_ON_SHARE) {
+  const pixelLights = findPixelLights(view, sunPoint);
+  // The glows first, so a glow never covers the light of the pixel next to it.
+  for (const { x, y, thousands, strength } of pixelLights.values()) {
+    if (thousands < GLOW_THOUSANDS) {
       continue;
     }
-    const spot = projectToScreen(latitude, longitude, view);
-    if (!spot.isFront) {
-      continue;
-    }
-    const x = Math.floor(spot.x);
-    const y = Math.floor(spot.y);
-    const strength = Math.min(1, (LIGHTS_ON_SHARE - sunShare) / LIGHTS_FADE_SHARE);
-    const coreStrength = millions < SMALL_CITY_MILLIONS ? strength * 0.6 : strength;
-    mixPixel(bytes, y * canvas.width + x, COLORS.cityLight, coreStrength);
-    if (millions >= BIG_CITY_MILLIONS) {
-      for (const [stepX, stepY] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
+    for (const [stepX, stepY] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      if (isOnCanvas(x + stepX, y + stepY)) {
         mixPixel(bytes, (y + stepY) * canvas.width + x + stepX, COLORS.cityGlow, strength * 0.7);
       }
     }
   }
+  for (const [pixel, { thousands, strength }] of pixelLights) {
+    mixPixel(bytes, pixel, COLORS.cityLight, strength * getLightShare(thousands));
+  }
+}
+
+// The lit pixels: a Map from the pixel index to { x, y, thousands, strength }. thousands is the people
+// of all lights on the pixel, and strength how far their lights are on, from 0 near the line between
+// day and night to 1 in the night.
+// getSunShare and projectToScreen, with the parts that are the same for each light worked out once
+// (LIGHT_POINTS) or once per picture: there are thousands of lights, and the globe can be worked out
+// again in every frame while it turns.
+function findPixelLights(view, sunPoint) {
+  const sunSine = Math.sin(toRadians(sunPoint.latitude));
+  const sunCosine = Math.cos(toRadians(sunPoint.latitude));
+  const centerSine = Math.sin(toRadians(view.centerLatitude));
+  const centerCosine = Math.cos(toRadians(view.centerLatitude));
+  const pixelLights = new Map();
+  for (const { latitudeSine, latitudeCosine, longitude, thousands } of LIGHT_POINTS) {
+    const sunShare =
+      latitudeSine * sunSine +
+      latitudeCosine * sunCosine * Math.cos(toRadians(longitude - sunPoint.longitude));
+    if (sunShare > LIGHTS_ON_SHARE) {
+      continue;
+    }
+    const turn = toRadians(longitude - view.centerLongitude);
+    const turnCosine = Math.cos(turn);
+    // On the far side of the Earth.
+    if (centerSine * latitudeSine + centerCosine * latitudeCosine * turnCosine <= 0) {
+      continue;
+    }
+    const up = centerCosine * latitudeSine - centerSine * latitudeCosine * turnCosine;
+    const x = Math.floor(view.centerX + view.radius * latitudeCosine * Math.sin(turn));
+    const y = Math.floor(view.centerY - view.radius * up);
+    // In a zoom, most of the Earth is off the canvas.
+    if (!isOnCanvas(x, y)) {
+      continue;
+    }
+    const strength = Math.min(1, (LIGHTS_ON_SHARE - sunShare) / LIGHTS_FADE_SHARE);
+    const pixel = y * canvas.width + x;
+    const pixelLight = pixelLights.get(pixel);
+    if (pixelLight === undefined) {
+      pixelLights.set(pixel, { x, y, thousands, strength });
+      continue;
+    }
+    pixelLight.thousands += thousands;
+    pixelLight.strength = Math.max(pixelLight.strength, strength);
+  }
+  return pixelLights;
+}
+
+// How much of the light color a pixel with this many thousand people gets (see DIMMEST_LIGHT).
+function getLightShare(thousands) {
+  const scale =
+    Math.log(thousands / DIMMEST_LIGHT_THOUSANDS) /
+    Math.log(FULL_LIGHT_THOUSANDS / DIMMEST_LIGHT_THOUSANDS);
+  return DIMMEST_LIGHT + (1 - DIMMEST_LIGHT) * Math.min(1, Math.max(0, scale));
+}
+
+function isOnCanvas(x, y) {
+  if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) {
+    return false;
+  }
+  return true;
 }
 
 // A red dot with a white ring on the shown place, when it is on the side that faces the viewer.
