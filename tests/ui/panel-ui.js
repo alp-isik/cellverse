@@ -822,19 +822,11 @@ describe("the Globe view", () => {
     );
   });
 
-  // The box of the place card, and whether its top shows (the title or the pin before the place name).
+  // The box of the place card.
   function getCard() {
     return page.evaluate(() => {
       const box = document.getElementById("clock-container").getBoundingClientRect();
-      return {
-        left: box.left,
-        right: box.right,
-        top: box.top,
-        bottom: box.bottom,
-        hasTop:
-          document.getElementById("place-house").checkVisibility() ||
-          document.getElementById("place-pin").checkVisibility(),
-      };
+      return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
     });
   }
 
@@ -842,7 +834,6 @@ describe("the Globe view", () => {
     await page.keyboard.press("g");
     await waitForLabel(/^The Earth from space/);
     const card = await getCard();
-    assert.equal(card.hasTop, true);
     assert.ok(card.right >= 1280 - 40, `the card ends at ${card.right}`);
     assert.ok(card.top <= 40, `the card starts at ${card.top}`);
     assert.ok(card.left > 640, `the card starts at x ${card.left}, in the middle`);
@@ -850,57 +841,172 @@ describe("the Globe view", () => {
     await page.keyboard.press("g");
     await waitForLabel(/^A pixel-art scene of /);
     const scene = await getCard();
-    assert.equal(scene.hasTop, false);
     // In the scene the clock stands in the middle again.
     assert.ok(Math.abs((scene.left + scene.right) / 2 - 640) < 2);
   });
 
-  // The icon before the place name in the card: a house for the visitor's own place, with "Your
-  // location" for a screen reader, or a pin for another place.
-  function getCardTop() {
+  // The place row above the clock, in the scene or in the card: the buttons and icons that show, in
+  // their order, the place name, and the house button with its name for a screen reader, its title,
+  // whether it marks the current location, and its background.
+  function getPlaceRow() {
     return page.evaluate(() => {
-      const house = document.getElementById("place-house");
+      const house = document.getElementById("place-home");
       return {
-        house: house.checkVisibility() ? house.getAttribute("aria-label") : null,
-        hasPin: document.getElementById("place-pin").checkVisibility(),
+        parts: [...document.querySelectorAll("#place-row button, #place-row canvas")]
+          .filter((part) => part.checkVisibility())
+          .map((part) => part.id),
         placeName: document.getElementById("place-text").textContent,
+        house: {
+          name: house.querySelector(".visually-hidden").textContent,
+          title: house.title,
+          current: house.getAttribute("aria-current"),
+          background: getComputedStyle(house).backgroundColor,
+        },
       };
     });
   }
 
-  it("puts a house before the name of the visitor's place, and a pin before another place's name", async () => {
-    // A first visit: the start place is not the visitor's location.
-    await openPage("?season=winter&hour=12&globe");
-    await waitForLabel(/^The Earth from space/);
-    assert.deepEqual(await getCardTop(), { house: null, hasPin: true, placeName: "Oslo, Norway" });
+  // The parts of the place row, the same in the scene and in the card, on every place.
+  const PLACE_ROW_PARTS = [
+    "place",
+    "place-pixels",
+    "place-search-icon",
+    "place-home",
+    "place-home-icon",
+  ];
+  // The house on another place: its normal look, with no background.
+  const GO_HOME = {
+    name: "Go to my location",
+    title: "Go to my location",
+    current: null,
+    background: "rgba(0, 0, 0, 0)",
+  };
+  // The house at home: lit like a picked panel button.
+  const YOU_ARE_HERE = {
+    name: "You are here",
+    title: "You are here",
+    current: "location",
+    background: "rgb(255, 255, 255)",
+  };
 
-    // A visitor whose browser gave the location.
-    await page.evaluate(() =>
-      localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}'),
-    );
-    await page.reload();
-    await waitForLabel(/^The Earth from space/);
-    const ownPlace = await getCardTop();
-    assert.equal(ownPlace.house, "Your location");
-    assert.equal(ownPlace.hasPin, false);
+  // The middle of the place row from the left, and the top of the clock, in CSS pixels.
+  function getRowMiddleAndClockTop() {
+    return page.evaluate(() => {
+      const row = document.getElementById("place-row").getBoundingClientRect();
+      const clock = document.getElementById("clock-pixels").getBoundingClientRect();
+      return { rowMiddle: (row.left + row.right) / 2, clockTop: clock.top };
+    });
+  }
 
-    // A searched city, and back home with the house button.
+  // Searches Tokyo with the city search and shows it. The geocoding API knows only Tokyo, so the name
+  // lookup of the own place after the way home finds nothing and keeps its name.
+  async function searchTokyo() {
     const tokyo = { name: "Tokyo", country: "Japan", latitude: 35.69, longitude: 139.69 };
-    await page.route(/geocoding-api\.open-meteo\.com/, (route) =>
-      route.fulfill({
-        contentType: "application/json",
-        body: JSON.stringify({ results: [{ ...tokyo, timezone: "Asia/Tokyo" }] }),
-      }),
-    );
+    await page.route(/geocoding-api\.open-meteo\.com/, (route) => {
+      const results = route.request().url().includes("Tokyo")
+        ? [{ ...tokyo, timezone: "Asia/Tokyo" }]
+        : [];
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify({ results }) });
+    });
     await page.click("#place");
     await page.keyboard.type("Tokyo");
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => document.getElementById("place-pin").checkVisibility());
-    assert.deepEqual(await getCardTop(), { house: null, hasPin: true, placeName: "Tokyo, Japan" });
+    await page.waitForFunction(
+      () => document.getElementById("place-home").title !== "You are here",
+    );
+    // The mouse leaves the house, so it shows no hover box.
+    await page.mouse.move(0, 0);
+  }
+
+  // A visitor whose browser gave the location of Bergen, on the scene.
+  async function openAtHome() {
+    await page.route(/bigdatacloud/, (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ city: "Bergen", countryName: "Norway", countryCode: "NO" }),
+      }),
+    );
+    await page.evaluate(() =>
+      localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}'),
+    );
+    await page.reload();
+    await waitForLabel(/^A pixel-art scene of /);
+    await page.waitForFunction(
+      () => document.getElementById("place-text").textContent === "Bergen, Norway",
+    );
+  }
+
+  it("shows the house after the place name in the scene, lit with You are here at home", async () => {
+    await openAtHome();
+    const home = await getPlaceRow();
+    assert.deepEqual(home, {
+      parts: PLACE_ROW_PARTS,
+      placeName: "Bergen, Norway",
+      house: YOU_ARE_HERE,
+    });
+    const homeSpots = await getRowMiddleAndClockTop();
+    // A click at home does nothing.
     await page.click("#place-home");
-    await page.waitForFunction(() => document.getElementById("place-house").checkVisibility());
-    assert.equal((await getCardTop()).hasPin, false);
+    await page.mouse.move(0, 0);
+    assert.deepEqual(await getPlaceRow(), home);
+
+    // On a searched city the house goes home, and the row and the clock stay on their spots.
+    await searchTokyo();
+    assert.deepEqual(await getPlaceRow(), {
+      parts: PLACE_ROW_PARTS,
+      placeName: "Tokyo, Japan",
+      house: GO_HOME,
+    });
+    const citySpots = await getRowMiddleAndClockTop();
+    assert.ok(
+      Math.abs(citySpots.rowMiddle - homeSpots.rowMiddle) <= 0.5,
+      JSON.stringify(citySpots),
+    );
+    assert.equal(citySpots.clockTop, homeSpots.clockTop);
+    await page.click("#place-home");
+    await page.waitForFunction(
+      () => document.getElementById("place-home").title === "You are here",
+    );
+    assert.equal(await page.textContent("#place-text"), "Bergen, Norway");
+  });
+
+  it("shows the same place row in the card as in the scene, at home and on a searched city", async () => {
+    await openAtHome();
+    await page.mouse.move(0, 0);
+    const sceneHome = await getPlaceRow();
+    await page.keyboard.press("g");
+    await waitForLabel(/^The Earth from space/);
+    assert.deepEqual(await getPlaceRow(), sceneHome);
+    // A click at home does nothing: the page stays on the globe, on the same place.
+    await page.click("#place-home");
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    assert.equal(
+      await page.evaluate(() => document.documentElement.classList.contains("globe-shown")),
+      true,
+    );
+    assert.deepEqual(await getPlaceRow(), sceneHome);
+
+    await searchTokyo();
+    const cardCity = await getPlaceRow();
+    assert.equal(cardCity.placeName, "Tokyo, Japan");
+    assert.deepEqual(cardCity.house, GO_HOME);
+    // The focus is on the place name after the search, where G is not a key, so the tab switches.
+    await page.click("#tab-scene");
+    await page.mouse.move(0, 0);
+    await waitForLabel(/^A pixel-art scene of /);
+    assert.deepEqual(await getPlaceRow(), cardCity);
+  });
+
+  it("says Go to my location on the start place of a first visit, in the card", async () => {
+    await openPage("?season=winter&hour=12&globe");
+    await waitForLabel(/^The Earth from space/);
+    assert.deepEqual(await getPlaceRow(), {
+      parts: PLACE_ROW_PARTS,
+      placeName: "Oslo, Norway",
+      house: GO_HOME,
+    });
   });
 
   it("keeps the card at the top on a phone, above the open panel", async () => {
@@ -908,7 +1014,6 @@ describe("the Globe view", () => {
     await page.click("#panel-show");
     const card = await getCard();
     const panelTop = await page.$eval("#panel", (panel) => panel.getBoundingClientRect().top);
-    assert.equal(card.hasTop, true);
     assert.ok(card.top <= 40, `the card starts at ${card.top}`);
     assert.ok(card.bottom <= panelTop, `the card ends at ${card.bottom}, the panel at ${panelTop}`);
     assert.ok(card.left >= 0 && card.right <= 390, `the card is ${card.left} to ${card.right}`);
@@ -956,13 +1061,7 @@ describe("the Globe view", () => {
   function getPlaceRowMiddles() {
     return page.evaluate(() => {
       const middles = {};
-      for (const id of [
-        "place-house",
-        "place-pin",
-        "place-pixels",
-        "place-search-icon",
-        "place-home-icon",
-      ]) {
+      for (const id of ["place-pixels", "place-search-icon", "place-home-icon"]) {
         const canvas = document.getElementById(id);
         if (!canvas.checkVisibility()) {
           continue;
@@ -981,11 +1080,11 @@ describe("the Globe view", () => {
       { width: 1920, height: 1080 },
       { width: 390, height: 844 },
     ]) {
-      // Another place: the pin, the name, the search icon and the house button.
+      // Another place: the name, the search icon and the house button. The own place has the same row.
       await openPage("?season=winter&hour=12&globe", { viewport });
-      await page.waitForSelector("#place-home", { state: "visible" });
+      await waitForLabel(/^The Earth from space/);
       const other = await getPlaceRowMiddles();
-      // The visitor's own place, with an accent above a capital: the house, the name and the search icon.
+      // The visitor's own place, with an accent above a capital, and the lit house.
       await page.route(/bigdatacloud/, (route) =>
         route.fulfill({
           contentType: "application/json",
@@ -1001,12 +1100,11 @@ describe("the Globe view", () => {
       );
       const own = await getPlaceRowMiddles();
       assert.deepEqual(Object.keys(other), [
-        "place-pin",
         "place-pixels",
         "place-search-icon",
         "place-home-icon",
       ]);
-      assert.deepEqual(Object.keys(own), ["place-house", "place-pixels", "place-search-icon"]);
+      assert.deepEqual(Object.keys(own), Object.keys(other));
       for (const middles of [other, own]) {
         for (const middle of Object.values(middles)) {
           const where = `${viewport.width} wide: ${JSON.stringify(middles)}`;
@@ -1264,7 +1362,8 @@ describe("the Globe view", () => {
     );
     await page.reload();
     await waitForLabel(/^A pixel-art scene of /);
-    assert.equal(await page.isVisible("#place-home"), false);
+    assert.equal(await page.isVisible("#place-home"), true);
+    assert.equal(await page.getAttribute("#place-home", "title"), "You are here");
   });
 
   it("zooms into the visitor's place after a click on the house in the card", async () => {
@@ -1588,6 +1687,223 @@ describe("the panel for screen readers and the keyboard", () => {
       zoomedSize >= normalSize * 1.99,
       `${normalSize} px at 100 %, ${zoomedSize} px at 200 %`,
     );
+  });
+});
+
+// The hour slider is a loop: a drag or a key past an end goes on into the next day or the day before
+// (see world-tab.js).
+describe("the hour slider as a loop", () => {
+  // Pauses the clock at an hour of the page's day, so only the test moves the time.
+  async function pauseAt(hour) {
+    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
+    await importInPage("/src/ui/panel/world-tab.js", "module.jumpToHour(value)", hour);
+  }
+
+  // The day of the page time and the days before and after it, as the status line writes them, like
+  // "Thu 14 Jan".
+  function getDays() {
+    return importInPage(
+      "/src/core/time.js",
+      `const shown = module.toShownTime(module.getPageTime());
+      const write = (days) =>
+        new Date(shown.getFullYear(), shown.getMonth(), shown.getDate() + days).toLocaleDateString(
+          "en-GB",
+          { weekday: "short", day: "numeric", month: "short" },
+        );
+      return { before: write(-1), today: write(0), after: write(1) };`,
+    );
+  }
+
+  // Waits until the slider says a time that matches the pattern and the status line shows the day,
+  // and returns the time.
+  async function waitForDayAndTime(day, timePattern) {
+    await page.waitForFunction(
+      ([dayText, source]) =>
+        document.getElementById("panel-date-time").textContent.startsWith(dayText + " ") &&
+        new RegExp(source).test(
+          document.getElementById("panel-hour").getAttribute("aria-valuetext"),
+        ),
+      [day, timePattern.source],
+      { timeout: 3000 },
+    );
+    return page.getAttribute("#panel-hour", "aria-valuetext");
+  }
+
+  // The spot of the slider where the middle of the thumb stands at an hour, and the pixels of one
+  // hour. The thumb is 0.5em and 2 border pixels on each side wide (see styles.css), and its middle
+  // runs from half its width after the start to half its width before the end, like the browser's
+  // own slider.
+  function getSliderSpot(hour) {
+    return page.evaluate((spotHour) => {
+      const slider = document.getElementById("panel-hour");
+      const box = slider.getBoundingClientRect();
+      const thumbWidth = 0.5 * parseFloat(getComputedStyle(slider).fontSize) + 4;
+      const room = box.width - thumbWidth;
+      return {
+        x: box.left + thumbWidth / 2 + ((spotHour * 60) / 1439) * room,
+        y: box.top + box.height / 2,
+        hourPixels: (60 / 1439) * room,
+      };
+    }, hour);
+  }
+
+  it("goes on into the next day when a drag passes the right end", async () => {
+    await pauseAt(22);
+    const days = await getDays();
+    const start = await getSliderSpot(22);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    // 3 hours to the right: past the end of the slider, and on.
+    await page.mouse.move(start.x + 3 * start.hourPixels, start.y, { steps: 12 });
+    await page.mouse.up();
+    const time = await waitForDayAndTime(days.after, /^0[01]:\d\d$/);
+    assert.ok(time >= "00:58" && time <= "01:02", `the slider says ${time}`);
+  });
+
+  it("goes back into the day before when a drag passes the left end", async () => {
+    await pauseAt(1);
+    const days = await getDays();
+    const start = await getSliderSpot(1);
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x - 2 * start.hourPixels, start.y, { steps: 12 });
+    await page.mouse.up();
+    const time = await waitForDayAndTime(days.before, /^2[23]:\d\d$/);
+    assert.ok(time >= "22:58" && time <= "23:02", `the slider says ${time}`);
+  });
+
+  it("follows a finger past the end of the slider", async () => {
+    await openPage("?season=winter&hour=12", { hasTouch: true });
+    await page.waitForSelector("#panel:not([hidden])");
+    await waitForWinterDate();
+    await pauseAt(23);
+    const days = await getDays();
+    const start = await getSliderSpot(23);
+    const client = await page.context().newCDPSession(page);
+    const touch = (type, x) =>
+      client.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x, y: start.y }],
+      });
+    await touch("touchStart", start.x);
+    for (let step = 1; step <= 10; step++) {
+      await touch("touchMove", start.x + (step / 10) * 2 * start.hourPixels);
+    }
+    await touch("touchEnd");
+    const time = await waitForDayAndTime(days.after, /^0[01]:\d\d$/);
+    assert.ok(time >= "00:58" && time <= "01:02", `the slider says ${time}`);
+  });
+
+  it("jumps to the hour of a plain click, on the same day", async () => {
+    await pauseAt(6);
+    const days = await getDays();
+    const spot = await getSliderSpot(18);
+    await page.mouse.click(spot.x, spot.y);
+    const time = await waitForDayAndTime(days.today, /^1[78]:\d\d$/);
+    assert.ok(time >= "17:59" && time <= "18:01", `the slider says ${time}`);
+  });
+
+  it("goes from 23:00 to 00:00 of the next day with Right, and back with Left", async () => {
+    await pauseAt(23);
+    const days = await getDays();
+    await page.keyboard.press("ArrowRight");
+    await waitForDayAndTime(days.after, /^00:00$/);
+    await page.keyboard.press("ArrowLeft");
+    await waitForDayAndTime(days.today, /^23:00$/);
+  });
+
+  it("goes from 00:00 to 23:00 of the day before with Left", async () => {
+    await pauseAt(0);
+    const days = await getDays();
+    await page.keyboard.press("ArrowLeft");
+    await waitForDayAndTime(days.before, /^23:00$/);
+  });
+
+  it("goes past the ends with the keys on the slider: 1 minute with an arrow, 1 hour with Page Up", async () => {
+    await pauseAt(23 + 59 / 60);
+    const days = await getDays();
+    await page.focus("#panel-hour");
+    await page.keyboard.press("ArrowRight");
+    await waitForDayAndTime(days.after, /^00:00$/);
+    await page.keyboard.press("ArrowLeft");
+    await waitForDayAndTime(days.today, /^23:59$/);
+    await page.keyboard.press("PageUp");
+    await waitForDayAndTime(days.after, /^00:59$/);
+    await page.keyboard.press("PageDown");
+    await page.keyboard.press("ArrowDown");
+    await waitForDayAndTime(days.today, /^23:58$/);
+  });
+});
+
+describe("the gear of the settings tab", () => {
+  // The first and last rows of screen pixels with ink in the gear and in the key letter next to it,
+  // from a screenshot of the tab, as a person sees it. Ink is a pixel clearly lighter than the gap
+  // between the gear and the letter.
+  async function getInkRows() {
+    const tab = await page.locator("#tab-settings").boundingBox();
+    const gear = await page.locator("#tab-settings-icon").boundingBox();
+    const key = await page.locator("#tab-settings .key").boundingBox();
+    const shot = await page.screenshot({ clip: tab });
+    return page.evaluate(
+      async ([picture, tabBox, gearBox, keyBox]) => {
+        const image = new Image();
+        image.src = "data:image/png;base64," + picture;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const getLight = (x, y) => {
+          const index = (y * canvas.width + x) * 4;
+          return pixels[index] + pixels[index + 1] + pixels[index + 2];
+        };
+        const gapX = Math.round((gearBox.x + gearBox.width + keyBox.x) / 2 - tabBox.x);
+        let gapLight = 0;
+        for (let y = 0; y < canvas.height; y++) {
+          gapLight = Math.max(gapLight, getLight(gapX, y));
+        }
+        const getRows = (box) => {
+          const rows = [];
+          for (let y = 0; y < canvas.height; y++) {
+            for (
+              let x = Math.ceil(box.x - tabBox.x);
+              x < Math.floor(box.x + box.width - tabBox.x);
+              x++
+            ) {
+              if (getLight(x, y) > gapLight + 120) {
+                rows.push(y);
+                break;
+              }
+            }
+          }
+          return [rows[0], rows.at(-1)];
+        };
+        return { gear: getRows(gearBox), key: getRows(keyBox) };
+      },
+      [shot.toString("base64"), tab, gear, key],
+    );
+  }
+
+  it("lines up the gear with the capital of its key, in whole screen pixels", async () => {
+    for (const viewport of [
+      { width: 1920, height: 1080 },
+      { width: 390, height: 844 },
+    ]) {
+      await openPage("?season=winter&hour=12", { viewport });
+      // The panel draws the gear when it starts. A phone starts with only the Panel button.
+      await page.waitForSelector("#tab-settings-icon path[d]", { state: "attached" });
+      if (await page.isVisible("#panel-show")) {
+        await page.click("#panel-show");
+      }
+      const rows = await getInkRows();
+      const where = `${viewport.width} wide: ${JSON.stringify(rows)}`;
+      assert.ok(rows.key[1] - rows.key[0] >= 6, `the letter is found, ${where}`);
+      // The gear is higher than the letter, with as many rows above it as below it.
+      assert.ok(rows.gear[0] < rows.key[0], where);
+      assert.equal(rows.key[0] - rows.gear[0], rows.gear[1] - rows.key[1], where);
+    }
   });
 });
 

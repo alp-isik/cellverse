@@ -7,6 +7,7 @@
 
 import { setTestValue } from "../../core/test-values.js";
 import {
+  addShownHours,
   getCurrentHour,
   getDateAtHour,
   getPageSpeed,
@@ -43,16 +44,41 @@ const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 const nowButton = document.getElementById("panel-now");
+// The hour slider is a loop: past 23:59 it goes on at 00:00 of the next day, and back past 00:00 to
+// the day before. The page handles its drag and its arrow keys (see startHourSlider), because the
+// browser's own slider stops at the ends.
 const hourSlider = document.getElementById("panel-hour");
+// The slider and the hours under it. A press anywhere on it moves the time.
+const hourTrack = document.querySelector(".panel-hour-track");
 // The hours under the slider, like "06" or "6 AM".
 const hourMarks = document.querySelectorAll(".panel-hour-marks [data-hour]");
 
 // The key of each season button, for its title. The keys are in panel.js.
 const SEASON_KEY_TITLES = { spring: "Key 1", summer: "Key 2", autumn: "Key 3", winter: "Key 4" };
 
+// The last minute of the day on the slider (its max in index.html).
+const LAST_SLIDER_MINUTE = 1439;
+// The thumb of the slider: 0.5em wide with a border of 2 CSS pixels on each side (see
+// #panel-hour::-webkit-slider-thumb in styles.css). Its middle runs from half its width after the
+// start of the slider to half its width before the end.
+const THUMB_WIDTH_EM = 0.5;
+const THUMB_BORDER_PIXELS = 2;
+// The keys on the slider, and the minutes each one moves the time. Home and End stay the browser's
+// own: 00:00 and 23:59 of the same day.
+const SLIDER_KEY_MINUTES = {
+  ArrowRight: 1,
+  ArrowUp: 1,
+  ArrowLeft: -1,
+  ArrowDown: -1,
+  PageUp: 60,
+  PageDown: -60,
+};
+
 // The speed to go back to after a pause.
 let speedBeforePause = 1;
-let isDraggingSlider = false;
+// The drag on the slider: the pointer, where it started on the screen, and the page time then. null
+// when no drag runs.
+let sliderDrag = null;
 
 // The day and place the slider colors are for. The colors change only when one of them changes.
 let sliderColorsKey = "";
@@ -84,6 +110,13 @@ function formatDate(date) {
 // An hour below 0 or above 24 moves into the day before or after.
 export function jumpToHour(hour) {
   setPageTime(getDateAtHour(getPageTime(), hour));
+}
+
+// Moves the page time some hours on, or back when hours is below 0. Past midnight it goes on into the
+// next day or the day before, so the date, the season and the sky follow. The Left and Right keys of
+// the panel and the keys and the drag of the slider all move the time this way.
+export function moveHours(hours) {
+  setPageTime(addShownHours(getPageTime(), hours));
 }
 
 // On a day with no sunrise or no sunset near the poles, each time-of-day button jumps this many hours
@@ -275,6 +308,79 @@ function colorHourSlider(sunTimes) {
   hourSlider.style.background = `linear-gradient(to right, ${colorStops.join(", ")})`;
 }
 
+// Puts the thumb of the slider on an hour. A screen reader reads the hour as a time, like "13:30",
+// not as "13.5".
+function showHourOnSlider(hour) {
+  hourSlider.value = getMinuteOfDay(hour);
+  hourSlider.setAttribute("aria-valuetext", formatHour(hour));
+}
+
+// The width of the thumb and the room its middle runs in, in CSS pixels.
+function getSliderSizes() {
+  const fontSize = parseFloat(getComputedStyle(hourSlider).fontSize);
+  const thumbWidth = THUMB_WIDTH_EM * fontSize + 2 * THUMB_BORDER_PIXELS;
+  const box = hourSlider.getBoundingClientRect();
+  return { thumbWidth, thumbStart: box.left + thumbWidth / 2, thumbRoom: box.width - thumbWidth };
+}
+
+// A press on the slider or the hours under it. A press beside the thumb moves the thumb there, on the
+// same day, like the browser's own slider. Then a drag moves the time as far as the pointer moves, so
+// the thumb stays under the finger, and past an end it goes on at the other end.
+function startSliderDrag(event) {
+  if (!event.isPrimary || event.button !== 0) {
+    return;
+  }
+  // Stops the text of the hours from being picked while the mouse drags.
+  event.preventDefault();
+  hourSlider.focus({ preventScroll: true });
+  const sizes = getSliderSizes();
+  const thumbMiddle = sizes.thumbStart + (hourSlider.value / LAST_SLIDER_MINUTE) * sizes.thumbRoom;
+  if (Math.abs(event.clientX - thumbMiddle) > sizes.thumbWidth / 2) {
+    const share = Math.min(Math.max((event.clientX - sizes.thumbStart) / sizes.thumbRoom, 0), 1);
+    jumpToHour(Math.round(share * LAST_SLIDER_MINUTE) / 60);
+  }
+  hourTrack.setPointerCapture(event.pointerId);
+  sliderDrag = { pointerId: event.pointerId, startX: event.clientX, startTime: getPageTime() };
+  showHourOnSlider(getCurrentHour(getPageTime()));
+}
+
+function moveSliderDrag(event) {
+  if (sliderDrag === null || event.pointerId !== sliderDrag.pointerId) {
+    return;
+  }
+  const minutesMoved =
+    ((event.clientX - sliderDrag.startX) / getSliderSizes().thumbRoom) * LAST_SLIDER_MINUTE;
+  setPageTime(addShownHours(sliderDrag.startTime, minutesMoved / 60));
+  showHourOnSlider(getCurrentHour(getPageTime()));
+}
+
+function endSliderDrag(event) {
+  if (sliderDrag !== null && event.pointerId === sliderDrag.pointerId) {
+    sliderDrag = null;
+  }
+}
+
+// The arrow keys move 1 minute and Page Up and Page Down 1 hour, also past an end of the slider.
+function handleSliderKey(event) {
+  if (!Object.hasOwn(SLIDER_KEY_MINUTES, event.key) || event.ctrlKey || event.altKey) {
+    return;
+  }
+  // The browser's own step would stop at the ends.
+  event.preventDefault();
+  moveHours(SLIDER_KEY_MINUTES[event.key] / 60);
+  showHourOnSlider(getCurrentHour(getPageTime()));
+}
+
+// The drag, the keys, and a screen reader that sets the value (an input event).
+function startHourSlider() {
+  hourTrack.addEventListener("pointerdown", startSliderDrag);
+  hourTrack.addEventListener("pointermove", moveSliderDrag);
+  hourTrack.addEventListener("pointerup", endSliderDrag);
+  hourTrack.addEventListener("pointercancel", endSliderDrag);
+  hourSlider.addEventListener("keydown", handleSliderKey);
+  hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value) / 60));
+}
+
 // The hours under the slider follow the time format pick. A mark is written again only when it changes.
 function showHourMarks() {
   hourMarks.forEach((mark) => {
@@ -346,11 +452,7 @@ export function showWorldTab() {
   // The page time moves away from now on its own, for example after a pause, so this check runs here.
   nowButton.setAttribute("aria-pressed", String(isShowingNow()));
 
-  if (!isDraggingSlider) {
-    hourSlider.value = getMinuteOfDay(hour);
-  }
-  // A screen reader reads the hour as a time, like "13:30", not as "13.5".
-  hourSlider.setAttribute("aria-valuetext", formatHour(hour));
+  showHourOnSlider(hour);
   showHourMarks();
   const colorsKey = `${sunDate.toDateString()} ${place.latitude} ${place.longitude}`;
   if (colorsKey !== sliderColorsKey) {
@@ -388,16 +490,7 @@ export function startWorldTab() {
 
   nowButton.addEventListener("click", goToNow);
 
-  hourSlider.addEventListener("pointerdown", () => {
-    isDraggingSlider = true;
-  });
-  // On the page, not on the slider: the mouse or the finger can leave the slider before the drag ends.
-  for (const eventName of ["pointerup", "pointercancel"]) {
-    window.addEventListener(eventName, () => {
-      isDraggingSlider = false;
-    });
-  }
-  hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value) / 60));
+  startHourSlider();
   startSkyRow();
 }
 

@@ -47,7 +47,7 @@ import "./ui/panel/panel.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";
 import "./ui/place-name.js";
-import "./ui/place-card.js";
+import "./ui/home-button.js";
 import "./ui/globe-city-buttons.js";
 import "./ui/scene-label.js";
 import "./ui/wake-lock.js";

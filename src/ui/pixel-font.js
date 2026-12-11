@@ -1,8 +1,8 @@
 // A small pixel font, drawn in code, for all the text on the page: the clock, the place name and the
 // weather. It matches the pixel art of the scene and the weather icon. A text is drawn on its own small
 // canvas, which the page scales up. The clock is bold and big, all other text is regular and smaller.
-// It also holds the small icons: the magnifier, the house and the pin on a canvas, and the gear of
-// the panel as an SVG.
+// It also holds the small icons: the magnifier and the house on a canvas, and the gear of
+// the panel as an SVG, lined up with the letters of the panel font next to it.
 
 // One character per font pixel: "#" is a lit pixel, "." is empty. Rows 0 to 6 are the height of a
 // capital letter. Small letters start at row 2. A letter that goes below the line, like g or y, has
@@ -310,18 +310,6 @@ const HOUSE = [
   ".##.##.",
 ];
 
-// A map pin, as high as a capital letter. It marks a place that is not the visitor's own location.
-// prettier-ignore
-const PIN = [
-  ".###.",
-  "#####",
-  "##.##",
-  "#####",
-  ".###.",
-  "..#..",
-  "..#..",
-];
-
 // Draws a small icon at the size of the small text, with the same outline.
 function drawSmallIcon(iconCanvas, rows) {
   const layout = {
@@ -338,14 +326,9 @@ export function drawMagnifier(iconCanvas) {
   drawSmallIcon(iconCanvas, MAGNIFIER);
 }
 
-// Draws the house of the button that goes back to the visitor's own place, and of the title of the
-// card in the Globe view.
+// Draws the house of the button that goes back to the visitor's own place.
 export function drawHouse(iconCanvas) {
   drawSmallIcon(iconCanvas, HOUSE);
-}
-
-export function drawPin(iconCanvas) {
-  drawSmallIcon(iconCanvas, PIN);
 }
 
 // A gear with 8 teeth, for the settings tab of the panel.
@@ -382,4 +365,32 @@ function drawSvgIcon(iconSvg, rows) {
 // Draws the gear of the settings tab.
 export function drawGear(iconSvg) {
   drawSvgIcon(iconSvg, GEAR);
+}
+
+// A canvas to measure the letters of the panel font with.
+let measureCanvas = null;
+
+// Lines up an SVG icon with the capitals of the text next to it, like the icons of the place card:
+// the same middle, in whole screen pixels. The panel font is not the pixel font, so the browser gives
+// the rows of the letters above and below the baseline, at the size they have on the screen. The icon
+// gets as many rows above them as below them, as many as fit in 1em, so it is a bit higher than the
+// letters. Equal rows on both sides matter: an icon with an even number of rows next to a letter with
+// an odd number cannot have the same middle (the 16 rows of the gear next to the 11 rows of "O" were
+// half a pixel off). The size and the place go to the styles (.tab-icon in styles.css).
+export function lineUpIconWithText(iconSvg, textElement) {
+  const style = getComputedStyle(textElement);
+  const ratio = window.devicePixelRatio;
+  const fontSize = parseFloat(style.fontSize) * ratio;
+  if (measureCanvas === null) {
+    measureCanvas = document.createElement("canvas");
+  }
+  const context = measureCanvas.getContext("2d");
+  context.font = `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
+  const letters = context.measureText(textElement.textContent.trim());
+  const rowsAbove = Math.round(letters.actualBoundingBoxAscent);
+  const rowsBelow = Math.round(letters.actualBoundingBoxDescent);
+  const sideRows = Math.floor((Math.round(fontSize) - rowsAbove - rowsBelow) / 2);
+  const iconRows = rowsAbove + rowsBelow + 2 * sideRows;
+  iconSvg.style.setProperty("--icon-size", `${iconRows / ratio}px`);
+  iconSvg.style.setProperty("--icon-below-baseline", `${(rowsBelow + sideRows) / ratio}px`);
 }

@@ -31,8 +31,8 @@ const form = document.getElementById("city-search");
 const input = document.getElementById("city-input");
 const choiceList = document.getElementById("city-choices");
 const message = document.getElementById("city-message");
-// The house next to the place name: it shows while a searched city shows. The place card of the Globe
-// view also shows it while the browser can still ask for the location (see place-card.js).
+// The house next to the place name. It shows on every place, and on a searched city a click goes back
+// to the visitor's own place. Its name and its look at home are in home-button.js.
 const homeButton = document.getElementById("place-home");
 
 // The page's own place, kept while a city shows, so the house button can go back to it.
@@ -93,7 +93,6 @@ function showCity(city) {
   updatePlaceName();
   setShownTimeZone(city.timezone);
   showSkylineForCity(city);
-  homeButton.hidden = false;
   refreshWeather();
 }
 
@@ -116,10 +115,6 @@ function showHome() {
     findRealPlaceName();
   }
   setTestValue("city", null);
-  if (document.activeElement === homeButton) {
-    placeButton.focus();
-  }
-  homeButton.hidden = true;
   closeSearch();
   refreshWeather();
 }

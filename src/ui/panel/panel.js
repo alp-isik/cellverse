@@ -12,18 +12,17 @@
 // with no input, the panel rests out of sight (see panel-rest.js).
 
 import { getTestValue } from "../../core/test-values.js";
-import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../background/globe/globe.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
 import { restPanelWhenIdle, startPanelRest } from "./panel-rest.js";
 import { readSavedFlag, saveFlag } from "../../core/storage.js";
-import { drawGear } from "../pixel-font.js";
+import { drawGear, lineUpIconWithText } from "../pixel-font.js";
 import { setAboutOpen, startAboutRow } from "./about-row.js";
 import { startTimeFormatRow } from "./time-format-row.js";
 import {
   dropSeasonThePlaceLacks,
   goToNow,
-  jumpToHour,
+  moveHours,
   setSeason,
   showActiveButtons,
   showWorldTab,
@@ -226,7 +225,7 @@ function handleArrowKey(event) {
   const isUpOrDown = event.key === "ArrowUp" || event.key === "ArrowDown";
   if (isViewTab(openTab)) {
     if (!isUpOrDown) {
-      jumpToHour(getCurrentHour(getPageTime()) + step);
+      moveHours(step);
     } else if (openTab === "scene") {
       stepWeather(step);
     }
@@ -318,6 +317,14 @@ function handleTabKey(event) {
   document.getElementById("tab-" + PANEL_TABS[newIndexes[event.key]]).focus();
 }
 
+// The gear of the settings tab lines up with its key letter, O.
+function lineUpGear() {
+  lineUpIconWithText(
+    document.getElementById("tab-settings-icon"),
+    document.querySelector("#tab-settings .key"),
+  );
+}
+
 function startPanel() {
   demoPanel.hidden = readSavedFlag(PANEL_HIDDEN_KEY) || isSmallScreen();
   showButton.hidden = !demoPanel.hidden;
@@ -336,6 +343,9 @@ function startPanel() {
   startTimeFormatRow();
   startAboutRow();
   drawGear(document.getElementById("tab-settings-icon"));
+  lineUpGear();
+  // A small screen has smaller text, and the browser zoom changes the screen pixels of a CSS pixel.
+  window.addEventListener("resize", lineUpGear);
   startLookTab();
   hideButton.addEventListener("click", () => setPanelVisible(false));
   showButton.addEventListener("click", () => setPanelVisible(true));

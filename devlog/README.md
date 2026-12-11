@@ -72,6 +72,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 64  | 2026-12-11 | [More detail at the bottom of the frame](#64-more-detail-at-the-bottom-of-the-frame)                                        |
 | 65  | 2026-12-11 | [A centered place card](#65-a-centered-place-card)                                                                          |
 | 66  | 2026-12-11 | [Six more landmarks](#66-six-more-landmarks)                                                                                |
+| 67  | 2026-12-11 | [A day bar that loops, and one house for every place](#67-a-day-bar-that-loops-and-one-house-for-every-place)               |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -444,3 +445,13 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: the landmark list has 18 of 202 places done.
 - Learned: Bergen's building style already draws the Bryggen rows, so Bryggen waits for the "landmark can be more than one building" item.
 - Learned: the landmark tool must run without `python -I`, because it imports its pictures from its own folder.
+
+## 67. A day bar that loops, and one house for every place
+
+- Added: a drag past either end of the hour slider goes on into the next day or the day before, with the thumb under the mouse or finger.
+- Added: Left and Right, and the slider keys, wrap past midnight too. Page Up and Page Down move 1 hour.
+- Changed: the house shows on every place, in the scene and on the globe card. At home it is lit and says "You are here".
+- Changed: the globe card shows the same row as the scene, without the pin.
+- Fixed: the gear lines up with its key letter in whole screen pixels. Its 16 rows could not share a middle with the 11 rows of the O.
+- Fixed: the scene place row lines up on the capitals, so the clock no longer moves with accents or descenders in the place name.
+- Learned: the browser's own range input stops at its ends, so a looping slider handles the pointer itself.

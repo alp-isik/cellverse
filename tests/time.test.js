@@ -4,6 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  addShownHours,
   getCurrentHour,
   getDateAtHour,
   getShownUtcOffsetMinutes,
@@ -90,6 +91,70 @@ describe("the hour in the shown time zone", () => {
     // 01:00 is still summer time, so it is 14:00 UTC the day before. 13:00 is UTC+10.
     expect(getDateAtHour(morningInSydney, 1).toISOString()).toBe("2026-04-04T14:00:00.000Z");
     expect(getDateAtHour(morningInSydney, 13).toISOString()).toBe("2026-04-05T03:00:00.000Z");
+  });
+});
+
+// The hour slider and the Left and Right keys of the panel move the time with addShownHours, so they
+// loop past midnight into the next day or the day before.
+describe("addShownHours", () => {
+  // The time in Oslo, like "2026-11-25 00:30:00.000".
+  function writeOsloTime(date) {
+    const shown = toShownTime(date);
+    const pad = (number, length = 2) => String(number).padStart(length, "0");
+    return (
+      `${shown.getFullYear()}-${pad(shown.getMonth() + 1)}-${pad(shown.getDate())} ` +
+      `${pad(shown.getHours())}:${pad(shown.getMinutes())}:${pad(shown.getSeconds())}.` +
+      pad(shown.getMilliseconds(), 3)
+    );
+  }
+
+  it("goes on past midnight into the next day", () => {
+    setShownTimeZone("Europe/Oslo");
+    // 22:30 UTC is 23:30 in Oslo in November (UTC+1).
+    const lateEvening = new Date("2026-11-24T22:30:00Z");
+    expect(writeOsloTime(addShownHours(lateEvening, 1))).toBe("2026-11-25 00:30:00.000");
+  });
+
+  it("goes back past midnight into the day before", () => {
+    setShownTimeZone("Europe/Oslo");
+    const afterMidnight = new Date("2026-11-24T23:15:00Z");
+    expect(writeOsloTime(afterMidnight)).toBe("2026-11-25 00:15:00.000");
+    expect(writeOsloTime(addShownHours(afterMidnight, -1))).toBe("2026-11-24 23:15:00.000");
+    expect(writeOsloTime(addShownHours(afterMidnight, -1 / 4 - 1 / 60))).toBe(
+      "2026-11-24 23:59:00.000",
+    );
+  });
+
+  it("moves more than a day in one drag", () => {
+    setShownTimeZone("Europe/Oslo");
+    const noon = new Date("2026-11-24T11:00:00Z");
+    expect(writeOsloTime(addShownHours(noon, 25))).toBe("2026-11-25 13:00:00.000");
+    expect(writeOsloTime(addShownHours(noon, 37))).toBe("2026-11-26 01:00:00.000");
+    expect(writeOsloTime(addShownHours(noon, -36))).toBe("2026-11-23 00:00:00.000");
+  });
+
+  it("steps whole minutes, so 01:39 and 1 minute is 01:40, not 01:39:59.999", () => {
+    setShownTimeZone("Europe/Oslo");
+    // Hour 1.65 is 01:39, the hour that showed the rounding error of the slider.
+    const at0139 = getDateAtHour(new Date("2026-11-24T11:00:00Z"), 1.65);
+    expect(writeOsloTime(at0139)).toBe("2026-11-24 01:39:00.000");
+    expect(writeOsloTime(addShownHours(at0139, 1 / 60))).toBe("2026-11-24 01:40:00.000");
+  });
+
+  it("counts the hours on the shown clock on the night the clocks go back", () => {
+    setShownTimeZone("Europe/Oslo");
+    // 25 October 2026: Oslo goes from 03:00 back to 02:00, from UTC+2 to UTC+1. 00:30 and 3 hours on
+    // the clock is 03:30, 4 real hours later.
+    const halfPastMidnight = new Date("2026-10-24T22:30:00Z");
+    const later = addShownHours(halfPastMidnight, 3);
+    expect(writeOsloTime(later)).toBe("2026-10-25 03:30:00.000");
+    expect(later.toISOString()).toBe("2026-10-25T02:30:00.000Z");
+  });
+
+  it("leaves the given date alone", () => {
+    const date = new Date("2026-11-24T22:30:00Z");
+    addShownHours(date, 5);
+    expect(date.toISOString()).toBe("2026-11-24T22:30:00.000Z");
   });
 });
 
