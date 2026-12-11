@@ -62,6 +62,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 54  | 2026-12-11 | [The Globe view, and an afk run](#54-the-globe-view-and-an-afk-run)                                                         |
 | 55  | 2026-12-11 | [Snowy mountains, and the review of the afk run](#55-snowy-mountains-and-the-review-of-the-afk-run)                         |
 | 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
+| 57  | 2026-12-11 | [City lights on the globe](#57-city-lights-on-the-globe)                                                                    |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -337,3 +338,8 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: the Day row is now Speed. The key hints sit on their own rows. On the tabs, an arrow moves the focus and Enter opens the tab, because Globe and Scene switch the view.
 - Removed: the View row, and the W and V keys.
 - Fixed: on the narrowest phones (under about 370 px), the panel grew by a line at night: the status shared its line with Hide, and a wider font wrapped it. The status now takes the whole width there, and Hide stands next to the sun times. The test now also runs in a wide font, like the one on GitHub's Linux.
+
+## 57. City lights on the globe
+
+- Added: about 4,200 city lights on the night side of the globe, built once by `tools/globe/build-city-lights.py` from Natural Earth populated places (public domain). The people on one pixel add up, so towns are faint dots and big cities stand out. The page is 24 kB bigger (gzip), and the turn is as fast as before.
+- Fixed: a UI test waits for a zoom frame before it checks that the city buttons hide, so a slow CI machine does not fail it.

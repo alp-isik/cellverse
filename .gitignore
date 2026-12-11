@@ -19,6 +19,9 @@ __pycache__/
 # The big public data the land tool builds from (see tools/land/README.md).
 tools/land/data/
 
+# The Natural Earth places the city lights tool builds from (see tools/globe/README.md).
+tools/globe/data/
+
 # The ERA5 data the climate tool builds from (see tools/climate/README.md).
 tools/climate/data/
 

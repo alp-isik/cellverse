@@ -4,7 +4,8 @@ import globals from "globals";
 // ESLint finds likely bugs, such as a name that is used but never imported, and unused code.
 // Prettier does the formatting, so no style rules here. Run it with npm run lint.
 export default [
-  { ignores: ["dist/", "node_modules/", "tools/screenshots/out/", "inspo/"] },
+  // .claude/ holds the worktrees of Claude helpers: copies of this repo with their own changes.
+  { ignores: ["dist/", "node_modules/", "tools/screenshots/out/", "inspo/", ".claude/"] },
 
   js.configs.recommended,
 
