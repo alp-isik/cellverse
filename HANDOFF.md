@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Task 18, the panel rests: built and checked, about to be committed. Next: close the project again: `/simplify` on the task 18 commit, a fresh `/code-review`, all checks (`npm test` in PowerShell, `npm run lint`, `npm run build`, `npm run test:ui`), the report, the Run line closed and the log line.
+Task 18, the panel rests: committed (aa6a1b1), CI passed. The simplify pass was done by me (about 80 lines, nothing to cut). A fresh `/code-review` on c06fe38..aa6a1b1 runs. Next: fix its clear findings, then all checks (`npm test` in PowerShell, `npm run lint`, `npm run build`, `npm run test:ui`), the report, the Run line closed and the log line.
 
 ## Tasks
 
