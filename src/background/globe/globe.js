@@ -89,6 +89,11 @@ export function isGlobeShown() {
   return isShown && !isEditMode();
 }
 
+// True when the visitor picked the Globe view, also while the edit mode shows the scene.
+export function isGlobeChosen() {
+  return isShown;
+}
+
 // While the globe shows, a drag with a finger turns it, instead of moving the page (see styles.css).
 function showGlobeClass() {
   document.documentElement.classList.toggle("globe-shown", isShown);

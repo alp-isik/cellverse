@@ -2,7 +2,7 @@
 // Run: npm run test:ui (Node's own test runner, Playwright and the Vite dev server, see
 // tools/test-browser.js). Vitest does not run this file: jsdom cannot draw or lay out the page.
 
-const { after, before, beforeEach, describe, it } = require("node:test");
+const { after, afterEach, before, beforeEach, describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const { startTestServer, startChrome } = require("../../tools/test-browser.js");
 
@@ -28,6 +28,11 @@ beforeEach(async () => {
   await page.waitForSelector("#panel:not([hidden])");
 });
 
+// A page left open keeps drawing, and slows the tests after it.
+afterEach(async () => {
+  await page.context().close();
+});
+
 function getPickedMode() {
   return page.getAttribute("#look-modes button[aria-pressed=true]", "data-value");
 }
@@ -42,6 +47,7 @@ function getOpenTab() {
 
 // Opens the page in a new browser window with its own options, like a screen size or less motion.
 async function openPage(address, contextOptions) {
+  await page.context().close();
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     ...contextOptions,
@@ -462,7 +468,11 @@ describe("the Globe view", () => {
     );
   }
 
-  // The picture on the canvas, once it has stopped changing: the world map loads after the page.
+  function getAddress() {
+    return page.evaluate(() => location.search);
+  }
+
+  // The picture on the canvas, once it has stopped changing.
   async function getStillPicture() {
     let before = null;
     for (let tries = 0; tries < 20; tries++) {
@@ -486,12 +496,12 @@ describe("the Globe view", () => {
   it("shows the Earth with G, and the scene again with the View row", async () => {
     await page.keyboard.press("g");
     assert.equal(await getPickedView(), "globe");
-    assert.match(page.url(), /[?&]globe/);
+    assert.match(await getAddress(), /[?&]globe/);
     await waitForLabel(/^The Earth from space, with a dot on /);
 
     await page.click('[data-view="scene"]');
     assert.equal(await getPickedView(), "scene");
-    assert.doesNotMatch(page.url(), /[?&]globe/);
+    assert.doesNotMatch(await getAddress(), /[?&]globe/);
     await waitForLabel(/^A pixel-art scene of /);
   });
 
@@ -507,6 +517,8 @@ describe("the Globe view", () => {
     // A paused clock, so only the drag can change the picture.
     await page.keyboard.press("Space");
     await page.keyboard.press("g");
+    // The world map loads after the page. Without it, the globe has no land yet.
+    await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
     const start = await getStillPicture();
 
     // The status line: no button, so only the panel rule keeps the drag off the globe.
@@ -514,13 +526,24 @@ describe("the Globe view", () => {
     await dragFrom(status.x + 10, status.y + status.height / 2);
     assert.equal(await getStillPicture(), start);
 
-    await dragFrom(640, 200);
+    // The clock sits on the globe, and a drag on it turns the globe.
+    const clock = await page.locator("#clock-container").boundingBox();
+    await dragFrom(clock.x + clock.width / 2, clock.y + clock.height / 2);
     assert.notEqual(await getStillPicture(), start);
   });
 
   it("shows the scene in the edit mode, so its parts can be dragged", async () => {
     await openPage("?season=winter&hour=12&globe&edit");
     await page.waitForSelector("#panel:not([hidden])");
+    assert.equal(await getPickedView(), "scene");
+    await waitForLabel(/^A pixel-art scene of /);
+  });
+
+  it("turns the globe off with G in the edit mode, so the scene stays after it", async () => {
+    await openPage("?season=winter&hour=12&globe&edit");
+    await page.waitForSelector("#panel:not([hidden])");
+    await page.keyboard.press("g");
+    await page.keyboard.press("e");
     assert.equal(await getPickedView(), "scene");
     await waitForLabel(/^A pixel-art scene of /);
   });

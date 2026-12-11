@@ -35,7 +35,7 @@ import {
   isTourMode,
 } from "../../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
-import { isGlobeShown, setGlobeShown } from "../../background/globe/globe.js";
+import { isGlobeChosen, isGlobeShown, setGlobeShown } from "../../background/globe/globe.js";
 
 const statusLabel = document.getElementById("panel-status");
 const sunTimesLabel = document.getElementById("panel-sun-times");
@@ -272,8 +272,9 @@ function setView(view) {
   showActiveButtons();
 }
 
+// It flips the visitor's pick, not the view on the screen: the edit mode always shows the scene.
 export function toggleGlobe() {
-  setView(isGlobeShown() ? "scene" : "globe");
+  setView(isGlobeChosen() ? "scene" : "globe");
 }
 
 // Key T: starts a slow tour, or ends the tour.
