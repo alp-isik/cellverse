@@ -702,17 +702,36 @@ describe("the panel at rest", () => {
     return page.evaluate(() => document.body.classList.contains("panel-resting"));
   }
 
-  it("fades out with no input, cannot be pressed then, and comes back on a mouse move", async () => {
+  it("fades out with no input, and comes back on a mouse move", async () => {
     // The mouse stays still away from the panel, at the top left.
     await page.waitForFunction(() => document.body.classList.contains("panel-resting"), null, {
       timeout: 8000,
     });
-    const panelLook = await page.$eval("#panel", (panel) => getComputedStyle(panel).pointerEvents);
-    assert.equal(panelLook, "none");
     // Resting is not the Hide button: the panel is still there for a screen reader.
     assert.equal(await page.getAttribute("#panel", "hidden"), null);
     await page.mouse.move(200, 200);
     assert.equal(await isResting(), false);
+  });
+
+  it("only wakes up on a tap on a faded button, and does not press it", async () => {
+    await openPage("?season=winter&hour=12", { hasTouch: true });
+    await page.waitForFunction(() => document.body.classList.contains("panel-resting"), null, {
+      timeout: 8000,
+    });
+    const keysButton = await page.$("#panel-keys");
+    const box = await keysButton.boundingBox();
+    // The faded panel still takes the tap, so it does not go to the scene behind it.
+    const tapTargetId = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).closest("button")?.id,
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+    assert.equal(tapTargetId, "panel-keys");
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    assert.equal(await isResting(), false);
+    assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "true");
+    // The next tap presses it.
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "false");
   });
 
   it("starts at rest in an installed app (full screen, no browser bars)", async () => {

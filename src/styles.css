@@ -726,7 +726,8 @@ body {
 }
 
 /* After a few seconds with no mouse, touch or key, the panel and its show button rest out of sight
-   (see panel-rest.js). A faded button cannot be pressed, so a tap on it only brings the panel back. */
+   (see panel-rest.js). A tap on a faded button only brings the panel back. A faded panel counts as
+   gone for the layout, so on a small screen the clock goes back to the middle. */
 #panel,
 #panel-show {
   transition: opacity 0.4s;
@@ -734,7 +735,6 @@ body {
 
 body.panel-resting :is(#panel, #panel-show) {
   opacity: 0;
-  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -763,7 +763,7 @@ body.panel-resting :is(#panel, #panel-show) {
     --panel-font-size: 0.8125rem;
   }
 
-  body:has(#panel:not([hidden])) #clock-container {
+  body:not(.panel-resting):has(#panel:not([hidden])) #clock-container {
     justify-content: flex-start;
     padding-top: 1rem;
     box-sizing: border-box;
@@ -838,7 +838,8 @@ body.panel-resting :is(#panel, #panel-show) {
 /* On an upright phone with the panel open, the clock is at the top too, so it goes under the hint.
    Else the hint covers the place name, the way into the city search. */
 @media (orientation: portrait) and (max-width: 40rem) {
-  body:has(#panel:not([hidden])):has(#rotate-hint:not(.closed)) #clock-container {
+  body:not(.panel-resting):has(#panel:not([hidden])):has(#rotate-hint:not(.closed))
+    #clock-container {
     padding-top: 4rem;
   }
 }
