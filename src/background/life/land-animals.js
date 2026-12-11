@@ -4,7 +4,7 @@
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
-import { drawColorPicture, mirrorPicture } from "../drawing/shapes.js";
+import { drawColorPicture, mirrorPicture, turnPictureLeft } from "../drawing/shapes.js";
 import { drawNothing, makeModel } from "../drawing/models.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
@@ -206,8 +206,8 @@ export function drawSnowAnimal(time, sky) {
   drawColorPicture(rows, palette, toFinePixel(x), y, FINE_PIXEL);
 }
 
-// A red squirrel in autumn: it runs along the hill between 2 birches, stops, sits up and looks around,
-// and runs back. By day only, and not in the rain or a storm. One character per fine pixel: r is the
+// A red squirrel in autumn: it runs along the hill to the small birch, climbs its trunk, clings there,
+// comes down head first, runs back, and sits up and looks around. By day only, and not in the rain or a storm. One character per fine pixel: r is the
 // red-brown fur, t the bushy tail, w the light belly and d the eye. It faces right, and is mirrored
 // on the way back. It is about 0.4 m long with its tail (see sizes.js).
 const SQUIRREL_COLORS = { fur: "#b8582a", tail: "#c8703a", belly: "#f0dcc0", eye: "#1a120c" };
@@ -234,47 +234,68 @@ const SQUIRREL_SITTING = [
   ".t.rw..",
   ".ttrr..",
 ];
-// The way it runs, in grid steps, and the bottom of its feet. It runs, sits, runs back and sits.
+// The way it runs, in grid steps, and the bottom of its feet.
 const SQUIRREL_WAY = { fromX: 66, toX: 96, groundY: 171 };
+// The trunk of the small birch ("small yellow tree" in seasons/autumn.js): its middle, and how many
+// steps the squirrel climbs. The crown starts about 11 steps up.
+const SQUIRREL_TRUNK = { x: 98, climbSteps: 7 };
 const SQUIRREL_RUN_SECONDS = 2.5;
+const SQUIRREL_CLIMB_SECONDS = 1.5;
+const SQUIRREL_CLING_SECONDS = 2;
 const SQUIRREL_SIT_SECONDS = 4;
+
+// Where the squirrel is at a moment of its loop: its picture, and its left and bottom edges in grid
+// steps. The loop: run right, climb up, cling, climb down, run back, sit.
+function getSquirrelPose(time) {
+  const runFrame = SQUIRREL_RUNNING[Math.floor(time * 8) % 2];
+  const wayLength = SQUIRREL_WAY.toX - SQUIRREL_WAY.fromX;
+  const groundY = SQUIRREL_WAY.groundY;
+  // The climbing picture is 2 steps wide, so this puts it on the middle of the trunk.
+  const trunkX = SQUIRREL_TRUNK.x - 1;
+  const topY = groundY - SQUIRREL_TRUNK.climbSteps;
+  const loopSeconds =
+    2 * SQUIRREL_RUN_SECONDS +
+    2 * SQUIRREL_CLIMB_SECONDS +
+    SQUIRREL_CLING_SECONDS +
+    SQUIRREL_SIT_SECONDS;
+  let seconds = time % loopSeconds;
+
+  if (seconds < SQUIRREL_RUN_SECONDS) {
+    const x = SQUIRREL_WAY.fromX + (seconds / SQUIRREL_RUN_SECONDS) * wayLength;
+    return { rows: runFrame, x, bottomY: groundY };
+  }
+  seconds -= SQUIRREL_RUN_SECONDS;
+  if (seconds < SQUIRREL_CLIMB_SECONDS) {
+    const bottomY = groundY - (seconds / SQUIRREL_CLIMB_SECONDS) * SQUIRREL_TRUNK.climbSteps;
+    return { rows: turnPictureLeft(runFrame), x: trunkX, bottomY };
+  }
+  seconds -= SQUIRREL_CLIMB_SECONDS;
+  if (seconds < SQUIRREL_CLING_SECONDS) {
+    return { rows: turnPictureLeft(SQUIRREL_RUNNING[0]), x: trunkX, bottomY: topY };
+  }
+  seconds -= SQUIRREL_CLING_SECONDS;
+  if (seconds < SQUIRREL_CLIMB_SECONDS) {
+    // Head first: the picture faces left, so the turn puts the head at the bottom.
+    const bottomY = topY + (seconds / SQUIRREL_CLIMB_SECONDS) * SQUIRREL_TRUNK.climbSteps;
+    return { rows: turnPictureLeft(mirrorPicture(runFrame)), x: trunkX, bottomY };
+  }
+  seconds -= SQUIRREL_CLIMB_SECONDS;
+  if (seconds < SQUIRREL_RUN_SECONDS) {
+    const x = SQUIRREL_WAY.toX - (seconds / SQUIRREL_RUN_SECONDS) * wayLength;
+    return { rows: mirrorPicture(runFrame), x, bottomY: groundY };
+  }
+  return { rows: mirrorPicture(SQUIRREL_SITTING), x: SQUIRREL_WAY.fromX, bottomY: groundY };
+}
 
 export function drawSquirrel(time, sky) {
   const look = getWeatherLook();
   if (isNight(sky) || look.rain > 0 || isTooStormyToBeOut()) {
     return;
   }
-  const loopSeconds = 2 * (SQUIRREL_RUN_SECONDS + SQUIRREL_SIT_SECONDS);
-  const secondsInLoop = time % loopSeconds;
-  const wayLength = SQUIRREL_WAY.toX - SQUIRREL_WAY.fromX;
-  // Where it is on its way (0 at the start, 1 at the end), which way it faces, and if it runs.
-  let share = 0;
-  let isGoingRight = true;
-  let isRunning = false;
-  if (secondsInLoop < SQUIRREL_RUN_SECONDS) {
-    share = secondsInLoop / SQUIRREL_RUN_SECONDS;
-    isRunning = true;
-  } else if (secondsInLoop < SQUIRREL_RUN_SECONDS + SQUIRREL_SIT_SECONDS) {
-    share = 1;
-  } else if (secondsInLoop < 2 * SQUIRREL_RUN_SECONDS + SQUIRREL_SIT_SECONDS) {
-    share =
-      1 - (secondsInLoop - SQUIRREL_RUN_SECONDS - SQUIRREL_SIT_SECONDS) / SQUIRREL_RUN_SECONDS;
-    isGoingRight = false;
-    isRunning = true;
-  } else {
-    isGoingRight = false;
-  }
-
-  let rows = SQUIRREL_SITTING;
-  if (isRunning) {
-    rows = SQUIRREL_RUNNING[Math.floor(time * 8) % 2];
-  }
-  if (!isGoingRight) {
-    rows = mirrorPicture(rows);
-  }
+  const pose = getSquirrelPose(time);
   const colors = tintColors(SQUIRREL_COLORS, sky.colors.tint, sky.colors.tintAmount);
   const palette = { r: colors.fur, t: colors.tail, w: colors.belly, d: colors.eye };
-  const x = toFinePixel(SQUIRREL_WAY.fromX + share * wayLength);
-  const y = toFinePixel(SQUIRREL_WAY.groundY - rows.length * FINE_PIXEL);
-  drawColorPicture(rows, palette, x, y, FINE_PIXEL);
+  const x = toFinePixel(pose.x);
+  const y = toFinePixel(pose.bottomY - pose.rows.length * FINE_PIXEL);
+  drawColorPicture(pose.rows, palette, x, y, FINE_PIXEL);
 }

@@ -124,3 +124,13 @@ export function drawLine(fromX, fromY, toX, toY, thickness) {
 export function mirrorPicture(rows) {
   return rows.map((row) => row.split("").reverse().join(""));
 }
+
+// The picture turned a quarter to the left: its right edge becomes the top, for an animal that faces
+// right and climbs up. All rows must be as long.
+export function turnPictureLeft(rows) {
+  const turned = [];
+  for (let column = rows[0].length - 1; column >= 0; column -= 1) {
+    turned.push(rows.map((row) => row[column]).join(""));
+  }
+  return turned;
+}
