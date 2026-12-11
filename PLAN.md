@@ -112,7 +112,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 - [ ] The color bands in the ground of a join (like the darker rows of the meadow) fade into each other, so two sets of faint rows show. Match them if they look wrong.
 - [ ] If a join does not look right, replace it with a hand-made one: a rocky cape with a lighthouse (summer to autumn), the lake freezing (autumn to winter), snow melting into the meadow (winter to spring), the lake opening into the sea (spring to summer).
 - [ ] **A tree swing** (Alp, 2026-12-02): a swing that hangs from a strong branch of a leafy tree. Open: which season and scene, and whether a kid uses it.
-- [ ] The squirrel runs up a birch.
+- [x] The squirrel runs up a birch (afk run of 2026-12-11).
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
 ### Panel and page

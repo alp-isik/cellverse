@@ -287,6 +287,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Added: more spring trees by place: pink cherry in Korea and Washington D.C., apple blossom in the Hardanger villages (white with a pink blush), and white plum blossom in China.
 - Added: a landmark for Berlin, the Brandenburg Gate: 6 sandstone columns with dark passages, the stepped attic and the green bronze quadriga.
 - Added: the clock, the panel times and the weather line follow the visitor's browser language: a visitor from the US sees 3:45 PM, °F and mph, one from the UK 15:45, °C and mph, and one from Norway 15:45, °C and km/h.
+- Added: the autumn squirrel climbs the trunk of the small birch, clings there, and comes down head first.
 - Added: GitHub runs the UI tests on every push, in a `ui` job with the runner's Chrome.
 - Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
 

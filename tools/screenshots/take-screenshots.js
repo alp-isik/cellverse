@@ -510,6 +510,12 @@ function getCases() {
   cases.push({ name: "animals-fox", values: { season: "winter", hour: 23, seconds: 40 } });
   cases.push({ name: "animals-fish", values: { season: "autumn", hour: 12, seconds: 9.35 } });
   cases.push({ name: "animals-squirrel", values: { season: "autumn", hour: 12, seconds: 14.2 } });
+  // The squirrel clings to the trunk of the small birch, and climbs down head first.
+  cases.push({ name: "animals-squirrel-up", values: { season: "autumn", hour: 12, seconds: 4.8 } });
+  cases.push({
+    name: "animals-squirrel-down",
+    values: { season: "autumn", hour: 12, seconds: 7.1 },
+  });
   // The icon sheet: every weather icon big, by day and by night.
   cases.push({ name: "weather-icons", values: { icons: "" } });
   // The favicon sheet: the icon of each season, by day, by night and split, big and at its real sizes.
