@@ -1,36 +1,74 @@
 // A drag with the mouse, a finger or a pen turns the globe in the Globe view (see globe.js). A drag
-// that starts on the panel, the place name or another control is left to that control.
+// that starts on the panel, the "Your place" card or another control is left to that control. A drag
+// may start on a city of the globe (see globe-city-buttons.js): it turns the globe, and the click at
+// its end does not open the city. A press that moves less than DRAG_THRESHOLD_PIXELS is a click, not
+// a drag, so a shaky hand still opens a city.
 
-import { isGlobeShown, turnGlobeBy } from "../background/globe/globe.js";
+import { holdGlobe, isGlobeShown, releaseGlobe, turnGlobeBy } from "../background/globe/globe.js";
 
-// The pointer that drags, with its last place. A second finger (to zoom) does not turn the globe.
+const DRAG_THRESHOLD_PIXELS = 5;
+
+// The pointer that drags, with where it went down and its last place. A second finger (to zoom) does
+// not turn the globe.
 let lastPointer = null;
+// True when the last press moved more than the threshold, so its click is not a click on a city.
+let wasDrag = false;
 
 export function isDraggingGlobe() {
   return lastPointer !== null;
+}
+
+// True when the last press of a pointer was a drag (see globe-city-buttons.js).
+export function wasLastPressADrag() {
+  return wasDrag;
 }
 
 function startDrag(event) {
   if (!isGlobeShown() || event.button !== 0 || lastPointer !== null) {
     return;
   }
-  if (event.target.closest("button, input, select, a, #panel, #place-area, #rotate-hint")) {
+  const isOnCity = event.target.closest(".globe-city") !== null;
+  const isOnControl =
+    event.target.closest(
+      "button, input, select, a, #panel, #place-area, #rotate-hint, #clock-container",
+    ) !== null;
+  if (isOnControl && !isOnCity) {
     return;
   }
-  lastPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  wasDrag = false;
+  lastPointer = {
+    id: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    x: event.clientX,
+    y: event.clientY,
+  };
+  holdGlobe();
 }
 
 function moveDrag(event) {
   if (lastPointer === null || event.pointerId !== lastPointer.id) {
     return;
   }
+  if (!wasDrag) {
+    const distance = Math.hypot(
+      event.clientX - lastPointer.startX,
+      event.clientY - lastPointer.startY,
+    );
+    if (distance < DRAG_THRESHOLD_PIXELS) {
+      return;
+    }
+    wasDrag = true;
+  }
   turnGlobeBy(event.clientX - lastPointer.x, event.clientY - lastPointer.y);
-  lastPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  lastPointer.x = event.clientX;
+  lastPointer.y = event.clientY;
 }
 
 function endDrag(event) {
   if (lastPointer !== null && event.pointerId === lastPointer.id) {
     lastPointer = null;
+    releaseGlobe();
   }
 }
 

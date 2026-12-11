@@ -2,9 +2,12 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  askBrowserForLocation,
   askForRealLocation,
+  canAskForLocation,
   findMissingPlaceName,
   findRealPlaceName,
+  hasSavedPlace,
   place,
 } from "../src/place/place.js";
 
@@ -92,7 +95,7 @@ describe("askForRealLocation", () => {
 
   // Nothing on the page needs more than about 100 m (OpenStreetMap gets 3 decimals), so the browser
   // keeps no more than that of where the visitor lives.
-  it("saves the location rounded to about 100 m", () => {
+  it("saves the location rounded to about 100 m, and calls onFound", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
     localStorage.clear();
     Object.defineProperty(navigator, "geolocation", {
@@ -102,11 +105,46 @@ describe("askForRealLocation", () => {
           onLocation({ coords: { latitude: 60.391234, longitude: 5.324567 } }),
       },
     });
-    askForRealLocation();
+    const onFound = vi.fn();
+    askBrowserForLocation(onFound);
     expect(JSON.parse(localStorage.getItem("digitalClockPlace"))).toEqual({
       latitude: 60.391,
       longitude: 5.325,
     });
+    expect(onFound).toHaveBeenCalledTimes(1);
+    expect(hasSavedPlace()).toBe(true);
+    expect(canAskForLocation()).toBe(false);
+  });
+
+  // The browser asks the visitor only after a click on "Use my location" (see place-card.js).
+  it("does not ask the visitor at load when nothing is saved", async () => {
+    localStorage.clear();
+    const getCurrentPosition = vi.fn();
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+    Object.defineProperty(navigator, "permissions", {
+      configurable: true,
+      value: { query: async () => ({ state: "prompt" }) },
+    });
+    askForRealLocation();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(hasSavedPlace()).toBe(false);
+    expect(canAskForLocation()).toBe(true);
+    delete navigator.permissions;
+  });
+
+  it("counts a no to the location question as no place, and does not offer the question again", () => {
+    localStorage.setItem("digitalClockPlace", JSON.stringify("declined"));
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: { getCurrentPosition: vi.fn() },
+    });
+    expect(hasSavedPlace()).toBe(false);
+    expect(canAskForLocation()).toBe(false);
   });
 
   describe("with a saved place", () => {

@@ -50,23 +50,31 @@ function startChrome() {
   return chromium.launch({ channel: "chrome", args });
 }
 
-// The outside answers a test page must not ask for: the 10 years of climate (Open-Meteo counts one
-// request as about 261 of the 5,000 calls it allows an hour) and the OpenStreetMap water (the public
-// Overpass servers ask for fair use). A new browser window has an empty storage, so each page would
-// ask again, and a test run would use up the hour for the real page on this PC. Without them the
-// page uses the calendar season and the land grid, as it does offline.
-const BLOCKED_REQUESTS = /archive-api\.open-meteo\.com|overpass[-.][^/]*\/api\//;
+// A test page asks no outside host, only the dev server on this PC. The free services have limits
+// for each IP: Open-Meteo counts the 10 years of climate of one place as about 261 of the 5,000 calls
+// it allows an hour, and the public Overpass servers ask for fair use. A new browser window has an
+// empty storage, so each page would ask again, and a test run would use up the limits of the real page
+// on this PC. An outside answer would also change from run to run. A test that needs one (the weather,
+// a city search) answers it with its own page.route, which comes before this rule. Without them the
+// page shows no weather, and takes the climate and the land from the files of the page.
+function isOutsideRequest(url) {
+  const hostname = new URL(url).hostname;
+  if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]") {
+    return false;
+  }
+  return true;
+}
 
 // The page writes the time and the units in the style of the browser language (see
 // ui/visitor-format.js). A test window uses this one on every PC and on GitHub, so it shows 15:45, °C
 // and km/h, unless a test gives its own locale. Not en-GB: the UK gives the wind in mph.
 const TEST_LOCALE = "en-IE";
 
-// Opens a new browser window (its own storage) that does not send those requests.
+// Opens a new browser window (its own storage) that sends no request to an outside host.
 async function newTestContext(browser, options = {}) {
   const locale = options.locale === undefined ? TEST_LOCALE : options.locale;
   const context = await browser.newContext({ ...options, locale });
-  await context.route(BLOCKED_REQUESTS, (route) => route.abort());
+  await context.route(isOutsideRequest, (route) => route.abort());
   return context;
 }
 

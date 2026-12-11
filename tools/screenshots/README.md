@@ -36,7 +36,8 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 
 - the 4 seasons at dawn, day, dusk and night
 - the 4 joins between the seasons, by day and by night, and 2 joins in the rain
-- the panel, also after key presses
+- the panel, also after key presses, and its View tab with the credits
+- the Globe view by day, by night and at the equinox, with the "Your place" card and the cities, on an upright phone, and on a phone on its side with the open panel
 - the display modes: each mode at cell 4, Pixel at cell 4, Classic at cell 1 and 8, 2 color styles, the Mode tab, and the edit mode in Pixel
 - the edit mode: a drag, a copy, Reset, and a part from another season (a spring cherry tree in autumn)
 - a phone and a tablet

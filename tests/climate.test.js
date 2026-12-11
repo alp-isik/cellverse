@@ -13,6 +13,13 @@ import {
   pickSeasonOfEachMonth,
 } from "../src/place/climate.js";
 
+// The offline climate grid has no file for any place here, so the climate comes from the stubbed
+// Open-Meteo answers (see climate-grid.test.js for the grid).
+vi.mock("../src/place/climate-grid.js", async (importOriginal) => {
+  const grid = await importOriginal();
+  return { ...grid, getGridClimateAt: () => grid.NO_TILE };
+});
+
 const MONTH_TEMPERATURES = {
   singapore: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
   oslo: [-5.5, -4.4, 0.5, 5.3, 11.5, 15.6, 17.5, 16.7, 13.6, 7.5, 0.2, -3.8],

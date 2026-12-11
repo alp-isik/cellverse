@@ -241,8 +241,9 @@ export function addOsmWater(gridLand, osmWater) {
   return { ...gridLand, ...osmWater, seaKm: seaKm };
 }
 
-// The facts of the grid cell of the place, or null while its block is not read.
-function getGridLandAt(latitude, longitude) {
+// The facts of the grid cell of the place, without the OpenStreetMap water, or null while its block
+// is not read. The climate grid takes the height of the place from it (see climate-grid.js).
+export function getGridLandAt(latitude, longitude) {
   const key = getPlaceKey(latitude, longitude);
   if (landByPlace[key] !== undefined) {
     return landByPlace[key];

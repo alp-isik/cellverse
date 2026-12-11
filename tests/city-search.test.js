@@ -296,8 +296,8 @@ describe("the house button", () => {
         },
       },
     });
-    const { askForRealLocation, place } = await loadSearch(makeFakeFetch());
-    askForRealLocation();
+    const { askBrowserForLocation, place } = await loadSearch(makeFakeFetch());
+    askBrowserForLocation();
     type("Tokyo");
     pressEnter();
     await vi.waitFor(() => expect(place.name).toBe("Tokyo, Japan"));

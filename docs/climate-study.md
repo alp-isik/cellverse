@@ -59,3 +59,12 @@ ERA5, 2010-2019, mean days a month with 1 cm of snow or more:
 - The page asks `archive-api.open-meteo.com/v1/archive`, `models=era5`, `daily=temperature_2m_mean,snowfall_sum,precipitation_sum`, 2010-2019, with the place at 2 decimals (request and saved key). It is about 70 KB before compression. No API key.
 - Cost: Open-Meteo counts one call for each 2 weeks of data, so 10 years are about 261 calls (the review of 2026-12-10; the study first counted 52). The free limit for each visitor's IP is 600 calls a minute, 5,000 an hour and 10,000 a day: about 2 new places a minute and 19 an hour. The 5th search in 45 s got HTTP 429. A test of many cities must go slowly.
 - License: free only for non-commercial use, with credit to Open-Meteo (CC BY 4.0) and Copernicus for ERA5. A portfolio is non-commercial.
+
+## The offline climate grid
+
+Built 2026-12-11 with `tools/climate/` (see its README). The page reads it from `public/climate/`, and asks Open-Meteo only where a block has no file.
+
+- The request: CDS `reanalysis-era5-single-levels-monthly-means`, `monthly_averaged_reanalysis`, 0.25 degrees, the whole world, 2010-2019 at 00:00, GRIB. 4 requests (2 m temperature, total precipitation, snowfall: 120 fields each; the geopotential: 1 field), 751 MB in all. The CDS had them ready: each came in 1-2 minutes. The 460 tiles are 8.5 MB.
+- Snow days: ERA5's monthly means have the snowfall, not the days. The stand-in, S / 4 mm a day (at least 1 day from 0.29 mm), fits Istanbul's saved snow days best. Every month the study counts as snowy (days of 1 cm) gets 1 snow day or more, and the 10 places with no snow get none.
+- The snow follows the height of the place. One number for all places, or one for each band of temperature, could not match Vancouver (none of 5,832 sets of 3 bands): its ERA5 point is on the slope at 224 m, with 15-52 mm of snowfall a month from November to March, while the saved daily data of the city has fewer than 2 snow days in each. So the page scales the point's snow days by the share of freezing days at the place over that share at the point, with a logistic spread of 2 °C (tried: a normal spread, and scales of 1 to 3 °C; 2 °C fits Istanbul best: January 4.8, February 2.6, March 0.8, December 1.8, saved 5.3, 2.7, 0.8, 1.9).
+- The gate results, 2026-12-11 (`check-climate.js`): Tokyo and Singapore the same in all; Istanbul the same seasons, weather, trees, mild winter and rainforest, 0.37 °C too cold; Vancouver the same weather, trees, mild winter and rainforest, 0.43 °C too cold, and the accepted winter months 3 and 11.
