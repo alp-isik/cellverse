@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20 (running).
 
 ## Now
 
-Nothing: the run of this project is closed. The report is below.
+Close the project again: `/simplify` and a fresh `/code-review` on task 16, then the report and the log line.
 
 ## Tasks
 
@@ -27,6 +27,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 13. [x] Time and units in the visitor's own style (PLAN Next): the clock, the times in the World tab and the weather line follow the browser language (`src/ui/visitor-format.js`). A US visitor sees 3:45:12 PM, °F and mph; the UK 15:45:12, °C and mph; Norway 15:45:12, °C and km/h. The clock canvas sets its own width, so "PM" keeps the digit size, and it fits on a 390 px phone. Checked: 6 unit tests, 2 UI tests (en-US on a phone and en-GB), lint, build, and all screenshots: the same, plus 2 new cases (`weather-line-us`, `phone-upright-us`). From the code review: the 12-hour clock changed its width at 10:00 and 1:00, so it jumped sideways; a blank as wide as a digit now keeps it as wide as "12:00:00 PM" (a UI test from 3:45 PM to 10:30 PM failed before). The style is worked out once, not on each call, and a language tag the browser cannot read gives 24 hours, °C and km/h, not a blank page.
 14. [x] The squirrel runs up a birch (PLAN Later): in autumn it runs to the small birch, climbs 7 steps up its trunk, clings for 2 seconds, comes down head first, runs back and sits. Checked: 2 unit tests for the turned picture, 2 new screenshot cases (`animals-squirrel-up`, `animals-squirrel-down`); the 2 old squirrel cases changed only where the squirrel is (its loop is 1 second longer). From the code review (no bug): 4 unit tests for the squirrel's loop, the squirrel in the size table (`docs/sizes.md`), a long comment line wrapped.
 15. [x] The date in the World tab follows the shown place (a bug older than this branch, from the task 13 review): a visitor in Oslo at 21:00 on a Wednesday who picks Tokyo saw "Wed 18 Nov 05:00"; now "Thu 19 Nov 05:00". Checked: a new UI test with the browser in Oslo time failed on the old line and passes now.
+16. [x] Reykjavik gets its landmark, Hallgrímskirkja ("A landmark for every capital" in `PLAN.md`): a tall white concrete tower with a pointed top and a cross, and a wing of steps on each side that falls away in a curve, like basalt columns, with a long window over the door. The key is `IS/Reykjavik`: the geocoding API writes the name without the accent (checked live). Checked: a new screenshot case `landmark-reykjavik` (one crop looked at), the other 10 landmark cases the same, 307 unit tests, lint, format, build.
 
 ## Report
 

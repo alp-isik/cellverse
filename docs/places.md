@@ -25,6 +25,7 @@ Last update: 2026-12-11.
 - [x] **Rome, Italy:** the Colosseum.
 - [x] **Ankara, Türkiye:** Anıtkabir, with a Turkish flag, and Atakule.
 - [x] **Berlin, Germany:** the Brandenburg Gate.
+- [x] **Reykjavík, Iceland:** Hallgrímskirkja.
 - [x] **Cappadocia, Türkiye** (area: Nevşehir Province): the rock chimneys, and hot-air balloons at sunrise in calm weather.
 
 ## Europe
@@ -35,7 +36,6 @@ Last update: 2026-12-11.
 - [ ] **Stockholm, Sweden:** the City Hall tower on the water.
 - [ ] **Copenhagen, Denmark:** Nyhavn, the colorful houses on the canal.
 - [ ] **Helsinki, Finland:** the white cathedral with green domes.
-- [ ] **Reykjavík, Iceland:** Hallgrímskirkja.
 - [ ] **Tallinn, Estonia:** the Old Town walls and towers.
 - [ ] **Riga, Latvia:** the House of the Blackheads.
 - [ ] **Vilnius, Lithuania:** Gediminas Tower on its hill.
