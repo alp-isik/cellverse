@@ -640,28 +640,29 @@ body {
   }
 }
 
-/* A very narrow panel, like a small phone: the buttons stand above each other, so the status keeps
-   the room it needs. The Edit button (only with ?edit) needs that room sooner. */
+/* A very narrow panel, like a small phone: Edit and Hide (Edit only with ?edit) stand above each
+   other, so the status keeps the room it needs. */
 @container panel (width < 46ch) {
-  .panel-header-buttons {
-    flex-direction: column;
-  }
-}
-
-@container panel (width < 52ch) {
   .panel-header-buttons:has(#panel-edit:not([hidden])) {
     flex-direction: column;
   }
 }
 
-/* The rows of one tab. hidden must win over display: grid. */
-.panel-rows {
+/* The rows of all tabs lie on top of each other in one grid cell, and a closed tab is only invisible,
+   so the box is as tall as the tallest tab, and the tab row does not jump when the tab changes. */
+.panel-tab-rows {
   display: grid;
+}
+
+.panel-rows {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
   gap: 0.45em;
 }
 
 .panel-rows[hidden] {
-  display: none;
+  visibility: hidden;
 }
 
 .panel-row {
@@ -671,9 +672,48 @@ body {
   gap: 0.45em;
 }
 
-/* The first row of the World tab spreads the seasons, Now and the times of day over the width. */
-#world-rows > .panel-row:first-child {
+/* The globe hides the rows that only change the scene. The panel follows the picked view, at the press,
+   also while the way to it runs (see panel.js). They keep their room, so the Globe and Scene
+   tabs are as tall. A hint that is only for the globe takes no room in the scene. */
+#panel.globe-picked .scene-only {
+  visibility: hidden;
+}
+
+#panel:not(.globe-picked) .globe-only {
+  display: none;
+}
+
+/* The first row of the Scene tab spreads the seasons, Now and the times of day over the width. */
+.panel-first-row {
   justify-content: space-between;
+}
+
+/* On the globe, Now and the times of day stand first, and the seasons hide at the end of the row. They
+   keep their room, so the row breaks at the same width as in the scene and keeps its height. The hint
+   to turn the globe stands in their place. */
+#panel.globe-picked .panel-first-row {
+  justify-content: flex-start;
+}
+
+.panel-seasons {
+  position: relative;
+}
+
+#panel.globe-picked .panel-seasons {
+  order: 1;
+  margin-left: auto;
+}
+
+#panel.globe-picked .panel-seasons > .panel-group {
+  visibility: hidden;
+}
+
+.panel-seasons > .panel-hint {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
 }
 
 /* A hint takes the free space, so it stands at the right end of its row. */
@@ -681,7 +721,12 @@ body {
   margin-left: auto;
 }
 
-/* The name of a row, like "Day" or "Mode". The fixed width lines up the groups below each other. */
+/* The hint of the Keys button says what the button is for, so it stands right next to it. */
+.panel-row > .panel-keys-hint {
+  margin-left: 0;
+}
+
+/* The name of a row, like "Speed" or "Mode". The fixed width lines up the groups below each other. */
 .panel-label {
   width: 3.4em;
   color: var(--panel-dim);
@@ -835,6 +880,12 @@ body {
   background: currentColor;
 }
 
+/* The hour slider and the hours under it take the row, next to the key hint. */
+.panel-hour-track {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+
 /* "appearance: none" removes the browser's own slider look,
    so the sky colors from world-tab.js show as the background. */
 #panel-hour {
@@ -868,7 +919,7 @@ body {
 .panel-hour-marks {
   display: flex;
   justify-content: space-between;
-  margin-top: -0.2em;
+  margin-top: 0.25em;
   color: var(--panel-faint);
   font-size: 0.8em;
 }
