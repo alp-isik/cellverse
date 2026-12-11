@@ -720,16 +720,25 @@ describe("the panel at rest", () => {
     });
     const keysButton = await page.$("#panel-keys");
     const box = await keysButton.boundingBox();
-    // The faded panel still takes the tap, so it does not go to the scene behind it.
-    const tapTargetId = await page.evaluate(
-      ([x, y]) => document.elementFromPoint(x, y).closest("button")?.id,
+    // The faded panel takes the tap, not the scene behind it, and its buttons and slider take none.
+    const tapTarget = await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).id,
       [box.x + box.width / 2, box.y + box.height / 2],
     );
-    assert.equal(tapTargetId, "panel-keys");
+    assert.equal(tapTarget, "panel");
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     assert.equal(await isResting(), false);
     assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "true");
-    // The next tap presses it.
+    // A tap on the faded hour slider does not move the hour.
+    await page.waitForFunction(() => document.body.classList.contains("panel-resting"), null, {
+      timeout: 8000,
+    });
+    const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
+    const slider = await (await page.$("#panel-hour")).boundingBox();
+    await page.touchscreen.tap(slider.x + slider.width - 4, slider.y + slider.height / 2);
+    assert.equal(await isResting(), false);
+    assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
+    // The next tap on the Keys button presses it.
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "false");
   });

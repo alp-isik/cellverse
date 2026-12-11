@@ -11,8 +11,9 @@ const panelParts = [document.getElementById("panel"), document.getElementById("p
 let lastInputTime = performance.now();
 // "mouse", "touch" or "pen", from the last pointer event.
 let lastPointerType = "mouse";
-// True from a tap on the faded panel until its click: that tap only wakes the panel, so a button
-// the visitor cannot see is not pressed.
+// True from a tap on the faded panel or Panel button until its click: that tap only wakes them, so
+// a button the visitor cannot see is not pressed. The parts of the faded panel take no press at all
+// (styles.css), so the hour slider and the lists do not act on the tap either.
 let isWakingTap = false;
 
 function isInstalledApp() {
