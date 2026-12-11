@@ -726,8 +726,10 @@ body {
 }
 
 /* After a few seconds with no mouse, touch or key, the panel and its show button rest out of sight
-   (see panel-rest.js). A tap on a faded button only brings the panel back. A faded panel counts as
-   gone for the layout, so on a small screen the clock goes back to the middle. */
+   (see panel-rest.js). A tap on the faded panel only brings it back: its parts take no press, so the
+   hour slider does not jump and a list does not open, and the tap lands on the panel, not on the
+   scene behind it. A faded panel counts as gone for the layout, so on a small screen the clock goes
+   back to the middle. */
 #panel,
 #panel-show {
   transition: opacity 0.4s;
@@ -735,6 +737,10 @@ body {
 
 body.panel-resting :is(#panel, #panel-show) {
   opacity: 0;
+}
+
+body.panel-resting #panel * {
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
