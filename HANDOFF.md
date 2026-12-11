@@ -36,6 +36,8 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 ### Needs you
 
+Answered by Alp on 2026-12-11 (the decisions are in PLAN.md): 1 yes (A, planned), 2 yes, 3 yes, 4 yes (fixed in claude-config), 5 yes (built), 6 yes (built), 7 yes (built), 8 yes (built: all at the top on a phone), 9 yes (planned), 10 yes (planned), 11 yes after a preview (built), 12 yes, 13 yes (done), 14 close to scale (planned), 15 wait (ESLint is enough for now), 16 yes (wait for a street).
+
 1. **The dusk hitch.** Through dawn and dusk the colors change once a minute, and about 85 cached pictures draw again: 91 ms in autumn and 142 ms in winter on a 4x slower processor. That is one stutter a minute, and at a fast day (1 h/s) a slow picture in every frame. Options:
    - (A) Draw each cache once in day colors, and lay the tint over the copy (one fill a frame). It removes the redraws, but the mountain snow gets less tint, so it needs its own layer, and every screenshot changes a little.
    - (B) Spread the redraws over frames. No stutter, but on a slow device some parts lag the others at a fast dusk.

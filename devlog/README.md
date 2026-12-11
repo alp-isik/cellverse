@@ -60,6 +60,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 52  | 2026-12-10 | [Every file has one job](#52-every-file-has-one-job)                                                                        |
 | 53  | 2026-12-11 | [Fewer modes, no flicker](#53-fewer-modes-no-flicker)                                                                       |
 | 54  | 2026-12-11 | [The Globe view, and an afk run](#54-the-globe-view-and-an-afk-run)                                                         |
+| 55  | 2026-12-11 | [Snowy mountains, and the review of the afk run](#55-snowy-mountains-and-the-review-of-the-afk-run)                         |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -296,3 +297,12 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
 
 ![The Globe view at dusk on the equinox](images/54-globe.png)
+
+## 55. Snowy mountains, and the review of the afk run
+
+- Changed: snowy winter mountains are white from top to foot, with a tree line that goes up and down in stands, a calm grey-green forest below it, a few rock bands under the crest, and a paler far row. Before, hills under the snow line were hazy blue-grey above white ground.
+- Added: Shift and the arrow keys turn and tilt the globe; the plain arrows still move the hour.
+- Changed: every yellow focus ring has a dark ring inside it, so it shows on every sky (at least 4:1 now, from 1.03:1 on the hour slider).
+- Changed: on a small phone, the place name, the clock and the weather line stay at the top, and the open panel sits under them.
+- Added: Ruff lints and formats the Python tools, also in CI.
+- Learned: overpass-api.de banned the home network for good after many test runs had asked it for the water of the start place. Tests now block every outside host, and the plan moves the water and the climate to data built once offline.

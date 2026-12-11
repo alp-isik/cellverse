@@ -38,7 +38,7 @@ Keep these true in every change, and check them in the screenshots.
 
 - `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), checks for saved and fetched values (`checks.js`), the browser storage (`storage.js`, with `readSavedJson` for every value saved as JSON), the wait before a failed request is sent again (`retry-wait.js`), the answers of an API for each place (`place-cache.js`), the bytes of a grey PNG for the land files and the world map (`grey-png.js`).
 - `src/place/`: the place the page shows (`place.js`), and the facts of a place: place lookups (`geocoding.js`), the climate (`climate.js`), the land facts (`land.js`) and the water from OpenStreetMap (`osm-water.js`).
-- `src/ui/`: the clock, the panel (`panel/`: `panel.js`, World tab in `world-tab.js`, Mode tab in `mode-tab.js`), the look (`look.js`, `look-settings.js`), edit mode (`edit.js`, with its copies and saved edits in `edit/`), city search, place name, pixel font, icons.
+- `src/ui/`: the clock, the panel (`panel/`: `panel.js`, World tab in `world-tab.js`, Mode tab in `mode-tab.js`, the fade after a few seconds with no input in `panel-rest.js`), the look (`look.js`, `look-settings.js`), edit mode (`edit.js`, with its copies and saved edits in `edit/`), city search, place name, pixel font, icons, the drag that turns the globe (`globe-drag.js`), the time and the units in the visitor's own style (`visitor-format.js`).
 - `src/cells/`: the display modes (Pixel, Mosaic and the character modes). It imports nothing from the app.
 - `src/background/`: `main.js` runs the frame loop. `drawing/` (shared tools), `sky/`, `seasons/` (one scene per season, `winter/` and `summer/` have their own folders, `bay.js`, `harbour.js` and `rainforest.js` are more summer scenes, `mild-winter.js` is the winter park for a mild place, `summer-lake.js` is summer away from the sea; the water of the place, sea, lake, river or fields, is in `drawing/water.js`, the fields and farms in `drawing/far-fields.js`), `life/` (people, animals and birds), `world/` (scene table, season, joins, camera, world view, boat, ferry), `globe/` (the Globe view: the Earth from space, its math, the world map and the city lights), `places/` (how each place looks: `pickPlaceStyle`, the skyline, the building styles and pictures, and the landmarks), `weather/`.
 - `tests/`: Vitest unit tests. `tools/`: screenshots, speed, GIF, icons, land facts (`public/land/` is made by `tools/land/build-land.py`), landmarks (`places/landmarks.js` is made by `tools/landmarks/write-landmarks.py`: change the pictures there), farms (`places/farm-pictures.js` is made by `tools/farms/write-farms.py`: change the pictures or the colors there), the world map (`public/globe/world-map.png` is made by `tools/globe/build-world-map.py` from `public/land/`).
@@ -61,7 +61,7 @@ Rules that break things when you forget them:
 Check as much as the change needs, not more:
 
 - **Text, plan, docs:** no checks.
-- **Code that does not change the look:** `npm run build` and `npm test` (in PowerShell: Vitest fails in Git Bash).
+- **Code that does not change the look:** `npm run build`, `npm run lint` and `npm test` (in PowerShell: Vitest fails in Git Bash).
 - **A look change in one spot:** screenshots of only the cases it touches (the filter below), and one crop.
 - **A big look change, or one that could slow the drawing:** all screenshots and `npm run speed`.
 
@@ -78,6 +78,7 @@ Check as much as the change needs, not more:
 - `npm test` runs the unit tests (jsdom cannot draw: `tests/setup.js` gives a stand-in canvas). Add a test for logic that does not draw.
 - `npm run test:ui` runs the UI tests in a real Chrome (`tests/ui/panel-ui.js`, Node's test runner and Playwright). Run it after a change to the panel or the keys.
 - `node --check` on each changed `.js` file, and `npm run build` for broken imports.
-- CI runs `npm run format:check`, so run `npm run format` before a commit. An edit made outside VS Code skips the format on save.
+- CI runs `npm run format:check` and `npm run lint`, so run `npm run format` and `npm run lint` before a commit. An edit made outside VS Code skips the format on save.
+- Python tools: `ruff check tools` and `ruff format --check tools` (CI runs both). `ruff format tools` fixes the format. Install once: `python -m pip install ruff`.
 - `npm run speed` (and `-- --slow`) prints ms per frame per season. `-- --modes` prints each display mode at cell 1, 2 and 3 on the 4K screen and a laptop. Run it before and after a change that could slow the drawing.
 - `npm run gif` makes the README GIF again (Python with Pillow). `node tools/icons/make-icons.js` makes the app icons again.
