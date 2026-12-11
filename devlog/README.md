@@ -307,3 +307,4 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Added: the S key, the Keys switch in the i tab, and one height for all tabs, so the tab row does not jump.
 - Changed: the Day row is now Speed. The key hints sit on their own rows. On the tabs, an arrow moves the focus and Enter opens the tab, because Globe and Scene switch the view.
 - Removed: the View row, and the W and V keys.
+- Fixed: on the narrowest phones (under about 370 px), the panel grew by a line at night: the status shared its line with Hide, and a wider font wrapped it. The status now takes the whole width there, and Hide stands next to the sun times. The test now also runs in a wide font, like the one on GitHub's Linux.
