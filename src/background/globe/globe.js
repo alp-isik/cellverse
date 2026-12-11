@@ -6,18 +6,27 @@
 // drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows down. The camera
 // stays still against the sun, so the Earth turns under it with the page time, like the real Earth: the
 // line between day and night stays in place, and the land moves. A click on a city zooms into it, and
-// its scene opens (zoomGlobeTo).
+// its scene fades in (zoomGlobeTo). The way out of the scene is the same way backward (see
+// globe-transition.js).
 
 import { canvas, getCoverScale } from "../drawing/canvas.js";
-import { easeInOut, pseudoRandom, toRadians } from "../drawing/math.js";
+import { pseudoRandom, toRadians } from "../drawing/math.js";
 import { getCurrentHour } from "../../core/time.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { prefersLessMotion } from "../../core/motion.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 import { hasSavedPlace, place } from "../../place/place.js";
 import { isEditMode } from "../../ui/edit.js";
-import { startCameraSink } from "../world/camera.js";
 import { CITY_LIGHTS } from "./city-lights.js";
+import {
+  TRANSITION_END_SECONDS,
+  getGlobeOpacity,
+  getSinkSteps,
+  getZoomScale,
+  getZoomSlide,
+  isSceneOnTimeline,
+  stepTimeline,
+} from "./globe-transition.js";
 import {
   FIRST_LAND,
   HEIGHT_STEP_M,
@@ -55,9 +64,6 @@ const LIGHTS_FADE_SHARE = 0.08;
 // A city of this many million people or more gets a glow around its light.
 const BIG_CITY_MILLIONS = 8;
 const SMALL_CITY_MILLIONS = 2;
-// The zoom into a city or the visitor's place: the disc grows this many times in this many seconds.
-const ZOOM_SCALE = 16;
-const ZOOM_SECONDS = 1.5;
 // From this zoom scale on, the picture is worked out in blocks of 2 x 2 pixels (see getViewTable).
 const BLOCK_FROM_SCALE = 2;
 // After a drag, the globe spins on at the speed of the drag, and the speed falls by about two thirds
@@ -119,8 +125,12 @@ let dragDegreesPerSecond = 0;
 let lastDragMs = 0;
 // The time of the last step of the spin (null: no step yet).
 let lastSpinMs = null;
-// The zoom into a point: { latitude, longitude, startMs, onArrive }, or null.
-let zoom = null;
+// The way between the globe and the scene (see globe-transition.js), or null: { seconds, direction,
+// latitude, longitude, onArrive, lastMs }. seconds is the point of the timeline, direction is 1 on the
+// way in to the scene and -1 on the way out to the globe, latitude and longitude are the zoom point,
+// onArrive runs when the scene starts to fade in (null when it ran), and lastMs is the time of the
+// last step (null before the first frame).
+let transition = null;
 // The view of the last drawing, for the buttons of the cities (getGlobeSpot).
 let lastView = null;
 
@@ -128,15 +138,35 @@ let viewTable = null;
 let viewTableKey = "";
 let imageData = null;
 let spaceBytes = null;
+// A canvas for the globe picture while it fades over the scene (see drawPictureOver).
+let fadeCanvas = null;
 // What the last globe picture shows. While it stays the same, the picture is not worked out again.
 let pictureKey = "";
 
-// The edit mode shows the scene, so its parts can be dragged. The globe comes back after it.
-export function isGlobeShown() {
-  return isShown && !isEditMode();
+// How much of the screen picture is the globe now: 1 is only the globe, 0 only the scene, and a share
+// between them while one fades over the other. The edit mode shows the scene, so its parts can be
+// dragged. The globe comes back after it.
+export function getGlobeShareOnScreen() {
+  if (isEditMode()) {
+    return 0;
+  }
+  if (transition !== null) {
+    return getGlobeOpacity(transition.seconds);
+  }
+  return isShown ? 1 : 0;
 }
 
-// True when the visitor picked the Globe view, also while the edit mode shows the scene.
+// True while the globe is the main picture on the screen: on the way in until the scene has faded in
+// half way, and on the way out from the point where the globe has faded in half way.
+export function isGlobeShown() {
+  if (getGlobeShareOnScreen() >= 0.5) {
+    return true;
+  }
+  return false;
+}
+
+// True when the visitor picked the Globe view, also while the edit mode shows the scene. It changes
+// at the press, before the way to the picked view has run.
 export function isGlobeChosen() {
   return isShown;
 }
@@ -147,18 +177,30 @@ export function showGlobeClass() {
   document.documentElement.classList.toggle("globe-shown", isGlobeShown());
 }
 
-// Shows or hides the globe. ?globe in the address follows, so a reload keeps it. A zoom on its way
-// stops, and so does a spin.
-export function setGlobeShown(shown) {
+// The visitor's pick. ?globe in the address follows, so a reload keeps it.
+function pickGlobe(shown) {
   isShown = shown;
-  zoom = null;
-  spinDegreesPerSecond = 0;
-  showGlobeClass();
   if (shown) {
     setTestValue("globe", "");
   } else if (getTestValue("globe") !== null) {
     setTestValue("globe", null);
   }
+}
+
+// The View row and key G (see ui/panel/view-tab.js): shows the globe or the scene. The way out rises
+// from the scene and zooms out of the place (riseToGlobe). The way in zooms into the place, or into
+// the middle of the view when the place is on the far side (zoomGlobeTo). A press while a way runs
+// turns it back from where it is.
+export function setGlobeShown(shown) {
+  if (shown === isShown) {
+    return;
+  }
+  if (shown) {
+    riseToGlobe();
+    return;
+  }
+  const point = getZoomPointForPlace();
+  zoomGlobeTo(point.latitude, point.longitude);
 }
 
 // A pointer takes hold of the globe (see ui/globe-drag.js): a spin stops.
@@ -228,33 +270,153 @@ function turnToTimeZone() {
   aimLongitude = -new Date().getTimezoneOffset() / 4;
 }
 
-// Zooms into a point of the Earth, then opens the scene there. Every zoom into a place from the globe
-// uses it. The zoom takes ZOOM_SECONDS. At its end, onArrive runs (to pick the place), the globe hides,
-// and the scene opens with the camera tilted up at the sky. Then the camera sinks down to the normal
-// view (see startCameraSink in camera.js). With less motion (prefers-reduced-motion), the scene opens
-// at once, with no zoom and no sink.
+// Turns the view to the shown place: the place shows PLACE_ABOVE_MIDDLE_DEGREES above the middle.
+function turnToPlace() {
+  turnPlaceKey = getPlaceKey();
+  aimLongitude = place.longitude;
+  tiltDegrees = 0;
+}
+
+// A new place turns the view back to it, so its dot shows.
+function turnToNewPlace() {
+  if (getPlaceKey() !== turnPlaceKey) {
+    turnToPlace();
+  }
+}
+
+// Zooms into a point of the Earth, and the scene fades in there. Every way into a place from the globe
+// uses it (see globe-transition.js). When the scene starts to fade in, onArrive runs (to pick the
+// place). With less motion (prefers-reduced-motion), in the edit mode, or when the globe does not show
+// (the browser can give the location after the visitor left the globe), the scene shows at once.
 export function zoomGlobeTo(latitude, longitude, onArrive = () => {}) {
   spinDegreesPerSecond = 0;
-  if (prefersLessMotion()) {
-    openSceneFromGlobe(onArrive);
+  // On the way out, the way turns back in from where it is. A way in that runs already keeps its
+  // own place.
+  if (transition !== null) {
+    pickGlobe(false);
+    if (transition.direction < 0) {
+      transition.direction = 1;
+      transition.onArrive = onArrive;
+    }
     return;
   }
-  zoom = { latitude, longitude, startMs: performance.now(), onArrive };
+  if (prefersLessMotion() || !isGlobeShown()) {
+    onArrive();
+    pickGlobe(false);
+    showGlobeClass();
+    return;
+  }
+  turnToNewPlace();
+  pickGlobe(false);
+  transition = { seconds: 0, direction: 1, latitude, longitude, onArrive, lastMs: null };
 }
 
-function openSceneFromGlobe(onArrive) {
+// The way out of the scene: the camera rises to the sky, the globe fades in, zoomed into the place,
+// and it zooms out. The view turns to the place first, so the zoom ends on the globe with the place in
+// view. With less motion, and in the edit mode, the globe is picked at once.
+function riseToGlobe() {
+  spinDegreesPerSecond = 0;
+  pickGlobe(true);
+  if (transition !== null) {
+    transition.direction = -1;
+    transition.onArrive = null;
+    return;
+  }
+  if (prefersLessMotion() || isEditMode()) {
+    showGlobeClass();
+    return;
+  }
+  turnToPlace();
+  transition = {
+    seconds: TRANSITION_END_SECONDS,
+    direction: -1,
+    latitude: place.latitude,
+    longitude: place.longitude,
+    onArrive: null,
+    lastMs: null,
+  };
+}
+
+// The point that key G zooms into: the shown place, or the middle of the view when the place is on
+// the far side of the Earth (a zoom into a point the viewer cannot see would look wrong).
+function getZoomPointForPlace() {
+  if (lastView === null || projectToScreen(place.latitude, place.longitude, lastView).isFront) {
+    return { latitude: place.latitude, longitude: place.longitude };
+  }
+  return { latitude: lastView.centerLatitude, longitude: lastView.centerLongitude };
+}
+
+// The way in reaches the scene: onArrive picks the place. The view of the globe stays where it is, so
+// the globe does not jump in the last frames of the fade, or on a way back out.
+function arrive() {
+  const centerLatitude = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees;
+  const onArrive = transition.onArrive;
+  transition.onArrive = null;
   onArrive();
-  setGlobeShown(false);
-  startCameraSink();
+  tiltDegrees = centerLatitude - (place.latitude - PLACE_ABOVE_MIDDLE_DEGREES);
+  turnPlaceKey = getPlaceKey();
 }
 
+// Moves the way between the globe and the scene for this frame (see drawFrame in main.js). With less
+// motion, or in the edit mode, it jumps to its end. The place card follows the picture
+// (showGlobeClass).
+export function updateGlobeTransition() {
+  if (transition === null) {
+    return;
+  }
+  const nowMs = performance.now();
+  if (prefersLessMotion() || isEditMode()) {
+    transition.seconds = transition.direction > 0 ? TRANSITION_END_SECONDS : 0;
+  } else {
+    const elapsedSeconds = transition.lastMs === null ? 0 : (nowMs - transition.lastMs) / 1000;
+    transition.seconds = stepTimeline(transition.seconds, transition.direction, elapsedSeconds);
+  }
+  transition.lastMs = nowMs;
+  if (transition.onArrive !== null && isSceneOnTimeline(transition.seconds)) {
+    arrive();
+  }
+  const isAtEnd =
+    transition.direction > 0
+      ? transition.seconds >= TRANSITION_END_SECONDS
+      : transition.seconds <= 0;
+  if (isAtEnd) {
+    transition = null;
+  }
+  showGlobeClass();
+}
+
+// The screenshot tool holds the way in at this point of its timeline, zoomed into the shown place (see
+// tools/screenshots/after-load.js). The real seconds are frozen there, so it stays.
+export function holdGlobeTransitionAt(seconds) {
+  turnToPlace();
+  transition = {
+    seconds: seconds,
+    direction: 1,
+    latitude: place.latitude,
+    longitude: place.longitude,
+    onArrive: null,
+    lastMs: null,
+  };
+}
+
+// True while the globe zooms in or out, on the way between the globe and the scene.
 export function isGlobeZooming() {
-  return zoom !== null;
+  return transition !== null;
 }
 
-// True while the view moves on its own fast enough to need more frames: a zoom or a spin.
+// How many grid steps the camera of the scene looks above the normal view now: more than 0 only on the
+// way between the globe and the scene.
+export function getCameraTiltSteps() {
+  if (transition === null || isEditMode()) {
+    return 0;
+  }
+  return getSinkSteps(transition.seconds);
+}
+
+// True while the view moves on its own fast enough to need more frames: the way between the globe and
+// the scene, or a spin.
 export function isGlobeMoving() {
-  if (zoom !== null || spinDegreesPerSecond !== 0) {
+  if (transition !== null || spinDegreesPerSecond !== 0) {
     return true;
   }
   return false;
@@ -277,13 +439,12 @@ function spinAfterDrag() {
   }
 }
 
-// The view while it zooms: the zoom point slides to the middle of the canvas with an ease in and out,
-// and the disc grows around it. The growth speeds up to the end (an ease in), so the view falls into
-// the scene, and the scene sinks on from there (see startCameraSink in camera.js).
-function getZoomedView(view, share) {
-  const slide = easeInOut(share);
-  const scale = ZOOM_SCALE ** (share * share);
-  const spot = projectToScreen(zoom.latitude, zoom.longitude, view);
+// The view while it zooms: the zoom point slides to the middle of the canvas, and the disc grows
+// around it (see globe-transition.js).
+function getZoomedView(view, seconds) {
+  const slide = getZoomSlide(seconds);
+  const scale = getZoomScale(seconds);
+  const spot = projectToScreen(transition.latitude, transition.longitude, view);
   const spotX = spot.x + (view.centerX - spot.x) * slide;
   const spotY = spot.y + (view.centerY - spot.y) * slide;
   return {
@@ -294,19 +455,12 @@ function getZoomedView(view, share) {
   };
 }
 
-// How far the zoom is, from 0 to 1.
-function getZoomShare() {
-  return Math.min(1, (performance.now() - zoom.startMs) / (ZOOM_SECONDS * 1000));
-}
-
-// The view for the sun point: still against the sun, turned by the drag, and zoomed while a zoom runs.
-// A new place turns the view back to it.
+// The view for the sun point: still against the sun, turned by the drag, and zoomed on the way between
+// the globe and the scene. A new place turns the view back to it, but not while the way runs: the way
+// in picks the place on its way (see arrive).
 function getView(sunPoint) {
-  const placeKey = getPlaceKey();
-  if (placeKey !== turnPlaceKey) {
-    turnPlaceKey = placeKey;
-    aimLongitude = place.longitude;
-    tiltDegrees = 0;
+  if (transition === null) {
+    turnToNewPlace();
   }
   if (aimLongitude !== null) {
     degreesFromSun = wrapLongitude(aimLongitude - sunPoint.longitude);
@@ -319,10 +473,10 @@ function getView(sunPoint) {
     centerX: canvas.width / 2,
     centerY: canvas.height / 2,
   };
-  if (zoom === null) {
+  if (transition === null) {
     return view;
   }
-  return getZoomedView(view, getZoomShare());
+  return getZoomedView(view, transition.seconds);
 }
 
 // Where a point of the Earth shows on the page, in CSS pixels from the top left of the window:
@@ -538,8 +692,9 @@ function drawPlaceDot(bytes, view) {
   }
 }
 
-// Draws the globe on the screen canvas for the page time now.
-export function drawGlobe(now) {
+// Draws the globe on the screen canvas for the page time now. An opacity below 1 draws it partly
+// see-through over the scene, on the way between the globe and the scene.
+export function drawGlobe(now, opacity = 1) {
   if (imageData === null) {
     imageData = new ImageData(canvas.width, canvas.height);
   }
@@ -581,14 +736,30 @@ export function drawGlobe(now) {
     drawCityLights(bytes, view, sunPoint);
     drawPlaceDot(bytes, view);
   }
+  if (opacity < 1) {
+    drawPictureOver(opacity);
+    return;
+  }
   // putImageData ignores the grid scale of the context, so it fills the canvas pixel for pixel.
   canvas.getContext("2d").putImageData(imageData, 0, 0);
-  // The zoom ends after its last picture.
-  if (zoom !== null && getZoomShare() >= 1) {
-    const onArrive = zoom.onArrive;
-    zoom = null;
-    openSceneFromGlobe(onArrive);
+}
+
+// Draws the globe picture over the scene, partly see-through. putImageData replaces the pixels and
+// cannot mix them, so the picture goes on a canvas of its own first, and drawImage mixes it in.
+function drawPictureOver(opacity) {
+  if (fadeCanvas === null) {
+    fadeCanvas = document.createElement("canvas");
+    fadeCanvas.width = canvas.width;
+    fadeCanvas.height = canvas.height;
   }
+  fadeCanvas.getContext("2d").putImageData(imageData, 0, 0);
+  const screen = canvas.getContext("2d");
+  screen.save();
+  // Canvas pixels, not grid steps, like putImageData.
+  screen.setTransform(1, 0, 0, 1, 0, 0);
+  screen.globalAlpha = opacity;
+  screen.drawImage(fadeCanvas, 0, 0);
+  screen.restore();
 }
 
 if (isFirstVisit()) {

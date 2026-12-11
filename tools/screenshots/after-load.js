@@ -2,8 +2,9 @@
 // It imports the same files as the app, so it works on the same camera and canvas.
 // ?cam= puts the camera at a position, for example 0.5 for the join between summer and autumn.
 // Use it with ?tour=paused, so the camera stays there.
-// ?sink= shows the scene that many seconds into the sink after a zoom from the globe, for example
-// ?sink=0 for the camera tilted up at the sky (see startCameraSink in camera.js).
+// ?transition= shows the way between the globe and the scene at that many seconds of its timeline,
+// zoomed into the place, for example ?transition=1.33 for the scene half faded in over the globe
+// (see globe-transition.js). The way out shows the same picture at the same point.
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
 // ?drag= drags from one grid point to another in edit mode, for example ?drag=160,160,120,150.
 // ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
@@ -27,6 +28,7 @@ import { showSkylineForCity } from "../../src/background/places/skyline.js";
 import { place } from "../../src/place/place.js";
 import { getCurrentHour, getDateAtHour, getPageTime, setPageTime } from "../../src/core/time.js";
 import { waitForWorldMap } from "../../src/background/globe/world-map.js";
+import { holdGlobeTransitionAt } from "../../src/background/globe/globe.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -62,7 +64,7 @@ if (screenshotParams.has("date")) {
 
 // The Globe view reads its world map file first (see world-map.js), then it draws the globe again.
 async function drawGlobeWithMap() {
-  if (!screenshotParams.has("globe")) {
+  if (!screenshotParams.has("globe") && !screenshotParams.has("transition")) {
     return;
   }
   await waitForWorldMap();
@@ -73,9 +75,9 @@ if (screenshotParams.has("cam")) {
   camera.position = Number(screenshotParams.get("cam"));
 }
 
-// The real seconds are frozen (see freeze.js), so the sink stays at this point.
-if (screenshotParams.has("sink")) {
-  camera.sinkStartTime = performance.now() / 1000 - Number(screenshotParams.get("sink"));
+// The real seconds are frozen (see freeze.js), so the way stays at this point.
+if (screenshotParams.has("transition")) {
+  holdGlobeTransitionAt(Number(screenshotParams.get("transition")));
 }
 
 // Presses the keys of ?keys=, like a person on a page that already runs.

@@ -570,11 +570,17 @@ function getCases() {
     size: "844,390",
     values: { globe: "", hour: 12, panel: "on", keys: "v" },
   });
-  // The scene after a zoom from the globe: the camera tilted up at the sky at the start of the sink,
-  // and on its way down at night (see startCameraSink in camera.js).
-  cases.push({ name: "globe-sink-start", values: { season: "winter", hour: 12, sink: 0 } });
-  cases.push({ name: "globe-sink-night", values: { season: "autumn", hour: 23, sink: 0.3 } });
-  // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
+  // The way between the globe and the scene (see globe-transition.js), the same for the way in and
+  // the way out: the zoom, the scene half faded in over the globe (also in a display mode), the scene
+  // alone with the camera tilted up at the sky, and the camera on its way down at night.
+  cases.push({ name: "globe-zoom", values: { season: "winter", hour: 12, transition: 0.9 } });
+  cases.push({ name: "globe-fade", values: { season: "winter", hour: 12, transition: 1.33 } });
+  cases.push({
+    name: "globe-fade-ascii",
+    values: { season: "winter", hour: 12, transition: 1.33, mode: "ascii", cell: 2 },
+  });
+  cases.push({ name: "globe-sink-start", values: { season: "winter", hour: 12, transition: 1.5 } });
+  cases.push({ name: "globe-sink-night", values: { season: "autumn", hour: 23, transition: 1.9 } }); // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
   // A clear test weather shows the widget, with the moon icon in the same phase.
   const moonDates = {
     new: "2026-11-09",
