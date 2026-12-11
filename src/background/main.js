@@ -33,6 +33,8 @@ import { drawLightningBolt } from "./weather/thunder.js";
 import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 import { setFrameMs, showLook } from "../ui/look.js";
+import { drawGlobe, isGlobeShown } from "./globe/globe.js";
+import { isDraggingGlobe } from "../ui/globe-drag.js";
 
 // How long a drawing takes, on average over the last drawings, in ms.
 let averageDrawingMs = 0;
@@ -125,8 +127,20 @@ function showLandOfPlace() {
   );
 }
 
-// Draws the sky and the scenes on their layers again, and puts them on the screen.
+// The Globe view shows in place of the scene, but the edit mode always shows the scene.
+function isGlobeInView() {
+  return isGlobeShown() && !isEditMode();
+}
+
+// Draws the sky and the scenes on their layers again, and puts them on the screen. In the Globe view
+// it draws the globe instead (see globe.js).
 export function drawFrame() {
+  if (isGlobeInView()) {
+    lastLayerTime = performance.now() / 1000;
+    drawGlobe(getPageTime());
+    showLook(false);
+    return;
+  }
   showLandOfPlace();
   const now = getPageTime();
   const time = getWorldSeconds();
@@ -147,7 +161,8 @@ function onScreenFrame() {
   // so the scene does not freeze while the clock goes on.
   requestAnimationFrame(onScreenFrame);
   const realTime = performance.now() / 1000;
-  const framesPerSecond = getFramesPerSecond(isCameraMoving(), getPageSpeed(), averageDrawingMs);
+  const isViewMoving = isGlobeInView() ? isDraggingGlobe() : isCameraMoving();
+  const framesPerSecond = getFramesPerSecond(isViewMoving, getPageSpeed(), averageDrawingMs);
   // 0.9 leaves room for screen frames that come a little early, so a 60 Hz screen does not skip
   // every other drawing.
   if (realTime - lastLayerTime >= 0.9 / framesPerSecond) {
@@ -156,7 +171,7 @@ function onScreenFrame() {
     // Each new drawing counts for a tenth of the average, so one slow drawing does not change much.
     averageDrawingMs = averageDrawingMs * 0.9 + (performance.now() - drawingStart) * 0.1;
     setFrameMs(averageDrawingMs);
-  } else if (isCameraMoving()) {
+  } else if (isCameraMoving() && !isGlobeInView()) {
     const now = getPageTime();
     const time = getWorldSeconds();
     putWorldOnScreen(now, time, realTime, getSkyState(now, time));

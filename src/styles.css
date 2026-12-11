@@ -50,6 +50,12 @@ body {
   pointer-events: none;
 }
 
+/* In the Globe view, a drag with a finger turns the globe (see ui/globe-drag.js). Pinch zoom still
+   works. */
+.globe-shown {
+  touch-action: pinch-zoom;
+}
+
 #clock-container {
   display: flex;
   /* The place name, the clock, and the weather under it. */

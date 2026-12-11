@@ -45,8 +45,15 @@ performance.now = () => frozenSeconds * 1000;
 // Nothing saved from an earlier screenshot, like a model moved by ?drag=. All runs share one Chrome profile.
 localStorage.clear();
 
-// No network, so the weather stays clear unless ?weather= picks one.
-window.fetch = () => Promise.reject(new Error("No network in screenshots."));
+// No network, so the weather stays clear unless ?weather= picks one. Only the world map of the Globe
+// view loads: it is a file of the page itself, the same in every run (see world-map.js).
+const realFetch = window.fetch;
+window.fetch = (address, options) => {
+  if (String(address).startsWith("globe/")) {
+    return realFetch(address, options);
+  }
+  return Promise.reject(new Error("No network in screenshots."));
+};
 
 // No location, so the sun always follows Oslo.
 Object.defineProperty(navigator, "geolocation", { value: undefined });

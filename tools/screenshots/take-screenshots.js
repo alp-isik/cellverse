@@ -501,6 +501,12 @@ function getCases() {
     name: "boat-in-storm",
     values: { season: "summer", hour: 12, weather: "storm", seconds: 60 },
   });
+  // The Globe view (see globe.js): the line between day and night over the place, by day and by
+  // night, at the equinox, and on an upright phone.
+  cases.push({ name: "globe-day", values: { globe: "", hour: 12 } });
+  cases.push({ name: "globe-night", values: { globe: "", hour: 23 } });
+  cases.push({ name: "globe-equinox-dusk", values: { globe: "", hour: 18, date: "2027-03-20" } });
+  cases.push({ name: "globe-phone-upright", size: "512,1108", values: { globe: "", hour: 12 } });
   // The moon phases in November and December 2026, on an autumn night (see freeze.js for ?date=).
   // A clear test weather shows the widget, with the moon icon in the same phase.
   const moonDates = {

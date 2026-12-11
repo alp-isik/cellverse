@@ -19,6 +19,7 @@ import {
   showActiveButtons,
   showWorldTab,
   startWorldTab,
+  toggleGlobe,
   togglePause,
   toggleTour,
 } from "./world-tab.js";
@@ -125,6 +126,8 @@ function handleKey(event) {
     setPanelVisible(demoPanel.hidden);
   } else if (event.key === "t" || event.key === "T") {
     toggleTour();
+  } else if (event.key === "g" || event.key === "G") {
+    toggleGlobe();
   } else if ((event.key === "e" || event.key === "E") && isEditAllowed) {
     toggleEditMode();
   } else if (event.key === "0") {
