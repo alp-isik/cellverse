@@ -371,7 +371,8 @@ export function getBranchBendOffset(pine, tier, bend, x) {
 // Copies a cached tier so its branches bend. The tier is copied in column strips, and each strip
 // moves down by the bend at its distance from the trunk. Columns next to each other that move
 // by the same amount are copied together, so a tier needs only a few copies.
-function drawBendingTier(tierCanvas, pine, tier, bend) {
+// The tier is in a slot of partsCanvas, with its top at slotY (see getPinePartSlots).
+function drawBendingTier(partsCanvas, slots, slotY, pine, tier, bend) {
   const area = tier.area;
   const areaRight = area.x + area.width;
   let stripStartX = area.x;
@@ -386,9 +387,9 @@ function drawBendingTier(tierCanvas, pine, tier, bend) {
     }
     const stripWidth = stripEndX - stripStartX;
     ctx.drawImage(
-      tierCanvas,
-      (stripStartX - area.x) * PIXELS_PER_STEP,
-      0,
+      partsCanvas,
+      (stripStartX - slots.area.x) * PIXELS_PER_STEP,
+      slotY * PIXELS_PER_STEP,
       stripWidth * PIXELS_PER_STEP,
       area.height * PIXELS_PER_STEP,
       stripStartX,
@@ -400,8 +401,38 @@ function drawBendingTier(tierCanvas, pine, tier, bend) {
   }
 }
 
-// Draws a pine whose branches move in the wind. The trunk and each tier are drawn once on their
-// own hidden canvas. In every frame they are only copied, with the branches of each tier bent.
+// The trunk and the tiers of a pine are cached on one hidden canvas, each part in its own slot, one
+// under the other, so at dusk the cache makes one tinted copy for the whole pine (see getCachedCanvas
+// in canvas.js). parts are the areas of the parts. Returns the area of the canvas, with the scene's x,
+// and the top y of each part's slot.
+function getPinePartSlots(parts) {
+  const left = Math.min(...parts.map((part) => part.x));
+  const right = Math.max(...parts.map((part) => part.x + part.width));
+  const slotYs = [];
+  let slotY = 0;
+  for (const part of parts) {
+    slotYs.push(slotY);
+    slotY += part.height;
+  }
+  return { area: { x: left, y: 0, width: right - left, height: slotY }, slotYs };
+}
+
+// Draws each part of a pine in its slot. A part is clipped to its slot, so it does not reach into
+// the next one.
+function drawPinePartsInSlots(parts, slots, drawPart) {
+  parts.forEach((part, i) => {
+    ctx.save();
+    ctx.translate(0, slots.slotYs[i] - part.y);
+    ctx.beginPath();
+    ctx.rect(part.x, part.y, part.width, part.height);
+    ctx.clip();
+    drawPart(i);
+    ctx.restore();
+  });
+}
+
+// Draws a pine whose branches move in the wind. The trunk and each tier are drawn once on a hidden
+// canvas. In every frame they are only copied, with the branches of each tier bent.
 // The lowest tier is drawn first, so the higher branches hang over the lower ones.
 // name must be different for each pine.
 export function drawSwayingPine(name, pine, colors, time) {
@@ -415,18 +446,34 @@ export function drawSwayingPine(name, pine, colors, time) {
     width: Math.ceil(maxBranchLength * PINE_CORE_SHARE * 2 + 2),
     height: Math.ceil(pine.height + 3),
   };
-  const trunkCanvas = getCachedCanvas(
-    name + "-trunk",
-    colors,
-    () => drawPineTrunk(pine, colors),
-    trunkArea,
-  );
-  ctx.drawImage(trunkCanvas, trunkArea.x, trunkArea.y, trunkArea.width, trunkArea.height);
+  const tiers = getPineTiers(pine);
+  // The trunk is the first part, then the tiers.
+  const parts = [trunkArea, ...tiers.map((tier) => tier.area)];
+  const slots = getPinePartSlots(parts);
+  const drawParts = (pineColors) =>
+    drawPinePartsInSlots(parts, slots, (i) => {
+      if (i === 0) {
+        drawPineTrunk(pine, pineColors);
+      } else {
+        drawPineTier(pine, tiers[i - 1], pineColors);
+      }
+    });
+  const partsCanvas = getCachedCanvas(name + "-parts", colors, drawParts, slots.area);
 
-  getPineTiers(pine).forEach((tier) => {
-    const drawTier = () => drawPineTier(pine, tier, colors);
-    const tierCanvas = getCachedCanvas(name + "-tier-" + tier.index, colors, drawTier, tier.area);
-    drawBendingTier(tierCanvas, pine, tier, getPineTierBend(pine, tier, time));
+  ctx.drawImage(
+    partsCanvas,
+    (trunkArea.x - slots.area.x) * PIXELS_PER_STEP,
+    0,
+    trunkArea.width * PIXELS_PER_STEP,
+    trunkArea.height * PIXELS_PER_STEP,
+    trunkArea.x,
+    trunkArea.y,
+    trunkArea.width,
+    trunkArea.height,
+  );
+  tiers.forEach((tier, i) => {
+    const bend = getPineTierBend(pine, tier, time);
+    drawBendingTier(partsCanvas, slots, slots.slotYs[i + 1], pine, tier, bend);
   });
 }
 

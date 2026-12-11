@@ -12,6 +12,8 @@ import {
   HORIZON_Y,
   WIDTH,
   ctx,
+  drawNightLight,
+  drawWithTintShare,
   setSceneVariant,
   toFinePixel,
   worldOffsetX,
@@ -168,6 +170,10 @@ const SHADE = "#141824";
 // they go dark and their windows glow.
 const BUILDING_COLOR_SHARE = 0.78;
 const NIGHT_COLOR_LOSS = 0.6;
+// In a cache, the buildings get the share of the tint that the far mountain color in them gets: more at
+// night, when they lose their colors.
+const BUILDING_TINT_SHARE = 1 - BUILDING_COLOR_SHARE;
+const BUILDING_NIGHT_TINT_SHARE = 1 - BUILDING_COLOR_SHARE * (1 - NIGHT_COLOR_LOSS);
 // How many windows glow at night.
 const LIT_WINDOW_SHARE = 0.45;
 
@@ -266,7 +272,8 @@ function getBuildingPalette(buildingColors, farMountainColor, nightShare) {
 }
 
 // Draws the buildings of a big city and the landmark of the place between fromX and toX, in the
-// scene's own x. colors.nightShare (see world-view.js) is 0 by day and 1 at night, for the windows.
+// scene's own x. colors.nightShare (see makeShownColors in colors.js) is 0 by day and 1 at night, for
+// the windows. In a cache it is 0, and the lit windows go in the night lights (see drawNightLight).
 // getHeightShare lowers the buildings near the sea, like the mountains (see joins.js): they sink, so
 // their shape stays the same.
 export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () => 1) {
@@ -274,10 +281,13 @@ export function drawSkyline(colors, fromX = 0, toX = WIDTH, getHeightShare = () 
   if (isSkylineShown) {
     drawBuildings(colors, fromX, toX, getHeightShare, baseY);
     drawStreetLights(fromX, toX, baseY, colors.nightShare, getHeightShare);
+    drawNightLight(() => drawStreetLights(fromX, toX, baseY, 1, getHeightShare));
   }
   for (const shown of shownLandmarks) {
     if (fromX <= shown.x && toX >= shown.x + getLandmarkWidth(shown.landmark)) {
-      drawLandmark(shown.landmark, shown.x, colors.farMountain, baseY);
+      drawWithTintShare(LANDMARK_TINT_SHARE, () =>
+        drawLandmark(shown.landmark, shown.x, colors.farMountain, baseY),
+      );
     }
   }
 }
@@ -315,20 +325,28 @@ function drawBuildings(colors, fromX, toX, getHeightShare, baseY) {
       );
     }
     const clip = { fromX: shownLeft, toX: shownRight, bottomY: baseY };
-    drawColorPicture(
-      building.picture,
-      palettes.get(paletteKey),
-      left,
-      baseY - height,
-      FINE_PIXEL,
-      clip,
+    const drawBuilding = () =>
+      drawColorPicture(
+        building.picture,
+        palettes.get(paletteKey),
+        left,
+        baseY - height,
+        FINE_PIXEL,
+        clip,
+      );
+    drawWithTintShare(BUILDING_TINT_SHARE, drawBuilding, BUILDING_NIGHT_TINT_SHARE);
+    const litPalette = { l: WINDOW_GLOW, N: building.colors.neon };
+    drawNightLight(() =>
+      drawColorPicture(building.picture, litPalette, left, baseY - height, FINE_PIXEL, clip),
     );
   }
 }
 
 // How much of its own colors a landmark keeps. The rest is the far mountain color, so the landmark
-// looks a bit far away, and the dusk and the night darken it like the mountains.
+// looks a bit far away, and the dusk and the night darken it like the mountains. In a cache, its own
+// colors get no tint: the landmark gets the tint share of the far mountain color in it.
 const LANDMARK_COLOR_SHARE = 0.85;
+const LANDMARK_TINT_SHARE = 1 - LANDMARK_COLOR_SHARE;
 
 // A landmark stands on the shore at x, in its own colors, mixed a little with the far mountains.
 function drawLandmark(landmark, x, farMountainColor, baseY) {

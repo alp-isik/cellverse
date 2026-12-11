@@ -3,7 +3,7 @@
 // The pictures and the colors of each style are in farm-pictures.js (made by tools/farms/).
 // The fields themselves are in drawing/far-fields.js.
 
-import { FINE_PIXEL, toFinePixel } from "../drawing/canvas.js";
+import { FINE_PIXEL, drawNightLight, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../drawing/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
@@ -115,10 +115,14 @@ export function drawFarmBuildings(sceneColors, haze, worldX, leftX, groundY, siz
 }
 
 // Draws one picture with its lowest row on groundY, in the colors of its roles at this time of day.
+// In a cache, the lit windows go in the night lights (see drawNightLight in canvas.js).
 // Returns the x of its right edge.
 function drawFarmPicture(rows, roles, sceneColors, haze, leftX, groundY) {
   const topY = groundY - rows.length * FINE_PIXEL;
   drawColorPicture(rows, makeFarmPalette(roles, sceneColors, haze), leftX, topY, FINE_PIXEL);
+  if (roles.w !== undefined) {
+    drawNightLight(() => drawColorPicture(rows, { w: FARM_WINDOW_LIGHT }, leftX, topY, FINE_PIXEL));
+  }
   return leftX + rows[0].length * FINE_PIXEL;
 }
 

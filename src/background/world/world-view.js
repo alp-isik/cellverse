@@ -12,7 +12,7 @@ import {
   setWorldOffsetX,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { tintColors } from "../drawing/colors.js";
+import { makeShownColors } from "../drawing/colors.js";
 import { SCENES } from "./scenes.js";
 import { drawJoin } from "./joins.js";
 import { JOIN_WIDTH, WORLD_SPACING } from "./layout.js";
@@ -36,30 +36,28 @@ function getSeasonWorldX(index) {
   return getRingIndex(index) * WORLD_SPACING;
 }
 
-// How dark it is, from 0 (day) to 1 (night), for lights in the cached land, like the windows of the
-// skyline (see skyline.js). It is rounded to tenths, so the cached land is not drawn again in every frame.
-function getNightShare(skyColors) {
-  return Math.round(skyColors.starBrightness * 10) / 10;
+// Rounds the tint amount and how dark it is (the stars' brightness) to hundredths. A smaller change
+// does not show, and each change makes the caches make their tinted copies again (see canvas.js).
+function toHundredths(share) {
+  return Math.round(share * 100) / 100;
 }
 
 // The colors a scene is drawn in now: its own, with settled snow and frost, tinted for the time of
-// day, and what its parts need to know: how dark it is, the wind, and the sky tint. A season and a
-// join both use it, so a part looks the same in both.
+// day, and what its parts need to know: how dark it is, the wind, and the sky tint (see
+// makeShownColors in colors.js). A season and a join both use it, so a part looks the same in both.
 function getShownColors(scene, skyColors) {
   // Settled snow and frost go on before the night tint, so the night darkens them too.
   const seasonColors = addFrost(
     addSettledSnow(scene.colors, scene.groundColorNames),
     scene.frostColorNames,
   );
-  const colors = tintColors(seasonColors, skyColors.tint, skyColors.tintAmount);
-  colors.nightShare = getNightShare(skyColors);
-  colors.isStrongWind = isStrongWind();
-  // A part with its own colors, like a farm or a tree from another season, tints them with these (see
-  // getSeasonColorsLike in scenes.js). The colors are the key of the cached land, so the amount is
-  // rounded: a tiny change in it must not draw the land again in every frame.
-  colors.skyTint = skyColors.tint;
-  colors.skyTintAmount = Math.round(skyColors.tintAmount * 100) / 100;
-  return colors;
+  const dayColors = { ...seasonColors, isStrongWind: isStrongWind() };
+  return makeShownColors(
+    dayColors,
+    skyColors.tint,
+    toHundredths(skyColors.tintAmount),
+    toHundredths(skyColors.starBrightness),
+  );
 }
 
 // The sky of a piece (a season or a join) at offsetX on the screen. The sun or moon stays in the sky,

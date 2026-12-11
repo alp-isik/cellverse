@@ -1,7 +1,7 @@
 // The table of the scenes of the world: the drawing functions, colors and models of each one, and the
 // scenes of a season at the shown place.
 
-import { tintColors } from "../drawing/colors.js";
+import { makeShownColors } from "../drawing/colors.js";
 import { HORIZON_Y } from "../drawing/canvas.js";
 import { getShownWaterKind, getWaterTopY, hasWaterInFront } from "../drawing/water.js";
 import {
@@ -314,7 +314,8 @@ export function getScenesOfSeason(season) {
 
 // The colors of a season for a part from that season that stands in another one, like a cherry tree in
 // autumn (see the Add list in edit/copies.js). shownColors are the colors the other season draws with. They
-// hold the sky's tint (skyTint, see world-view.js), so the part gets the same dawn, dusk or night look.
+// hold the sky's tint (skyTint, see makeShownColors in colors.js), so the part gets the same dawn, dusk
+// or night look. In a cache they are day colors, so the part is drawn in its day colors too.
 // The last answer for each season is kept, so a part drawn in every frame does not tint again.
 const lastSeasonColors = {};
 
@@ -329,9 +330,13 @@ export function getSeasonColorsLike(season, shownColors) {
   if (last !== undefined && last.key === key) {
     return last.colors;
   }
-  const colors = tintColors(SCENES[season].colors, shownColors.skyTint, shownColors.skyTintAmount);
-  colors.nightShare = shownColors.nightShare;
-  colors.isStrongWind = shownColors.isStrongWind;
+  const dayColors = { ...SCENES[season].colors, isStrongWind: shownColors.isStrongWind };
+  const colors = makeShownColors(
+    dayColors,
+    shownColors.skyTint,
+    shownColors.skyTintAmount,
+    shownColors.nightShare,
+  );
   lastSeasonColors[season] = { key, colors };
   return colors;
 }

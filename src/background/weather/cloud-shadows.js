@@ -130,7 +130,7 @@ function drawModelOnCanvas(sceneName, model, colors, time, sky, area) {
   const stillPart = getCachedCanvas(
     sceneName + "-shade-" + model.name,
     colors,
-    () => drawModels([model], colors, model.layer),
+    (modelColors) => drawModels([model], modelColors, model.layer),
     area,
   );
   drawWith(modelCtx, () => {
