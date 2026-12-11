@@ -61,10 +61,17 @@ let sliderColorsKey = "";
 // The season and the month the page date was last moved to for ?season= (see followTestSeason).
 let seasonDateKey = "";
 
+// The minute of the day of a decimal hour, 0 to 1439. It rounds to whole milliseconds first, because
+// wrapHour leaves a tiny error: 1.65 comes out as 1.6499999999999986, and would floor to 01:38.
+function getMinuteOfDay(hour) {
+  const milliseconds = Math.round(wrapHour(hour) * 3600000);
+  return Math.floor(milliseconds / 60000) % 1440;
+}
+
 // Turns a decimal hour into "HH:MM", for example 13.5 into "13:30". A sunset after midnight, like 24.3
 // near the midnight sun weeks, is "00:18".
 function formatHour(hour) {
-  const totalMinutes = Math.floor(wrapHour(hour) * 60);
+  const totalMinutes = getMinuteOfDay(hour);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
@@ -401,7 +408,7 @@ export function showWorldTab() {
   nowButton.setAttribute("aria-pressed", String(isShowingNow()));
 
   if (!isDraggingSlider) {
-    hourSlider.value = Math.floor(wrapHour(hour) * 60);
+    hourSlider.value = getMinuteOfDay(hour);
   }
   // A screen reader reads the hour as a time, like "13:30", not as "13.5".
   hourSlider.setAttribute("aria-valuetext", formatHour(hour));

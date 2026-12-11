@@ -583,17 +583,19 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await getOpenTab(), "tab-mode");
   });
 
-  it("moves the hour slider 1 minute per arrow key", async () => {
-    // Space pauses the clock, so only the arrow key moves the time.
+  it("moves the hour slider 1 minute per arrow key, also from 01:39", async () => {
+    // Space pauses the clock, so only the slider moves the time. At 01:39 (hour 1.65) a rounding
+    // error showed 01:38, and the slider could not pass that minute while paused.
+    await openPage("?season=winter&hour=1.65");
+    await page.waitForSelector("#panel:not([hidden])");
     await page.keyboard.press(" ");
     await page.focus("#panel-hour");
-    const before = await page.getAttribute("#panel-hour", "aria-valuetext");
-    await page.keyboard.press("ArrowRight");
-    const [hours, minutes] = before.split(":").map(Number);
-    const oneMinuteLater = `${String(hours).padStart(2, "0")}:${String(minutes + 1).padStart(2, "0")}`;
+    assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), "01:39");
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press("ArrowRight");
+    }
     await page.waitForFunction(
-      (text) => document.getElementById("panel-hour").getAttribute("aria-valuetext") === text,
-      oneMinuteLater,
+      () => document.getElementById("panel-hour").getAttribute("aria-valuetext") === "01:41",
     );
   });
 
@@ -644,11 +646,13 @@ describe("the panel for screen readers and the keyboard", () => {
   it("shows a focus ring in Windows High Contrast, where shadows are removed", async () => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.focus("#panel-keys");
-    const outline = await page.$eval(
-      "#panel-keys",
-      (button) => getComputedStyle(button).outlineStyle,
-    );
-    assert.equal(outline, "solid");
+    // Outside High Contrast the outline is see-through; there the system gives it a color.
+    const [style, color] = await page.$eval("#panel-keys", (button) => {
+      const outline = getComputedStyle(button);
+      return [outline.outlineStyle, outline.outlineColor];
+    });
+    assert.equal(style, "solid");
+    assert.notEqual(color, "rgba(0, 0, 0, 0)");
   });
 
   it("does not use a key typed in the city search as a shortcut", async () => {
