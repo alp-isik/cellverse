@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, running.
 
 ## Now
 
-Closing the project. Step 1 (`/simplify`) is done and committed. Next: all checks (`npm run lint`, `npm test`, `npm run test:ui`, `npm run build`, browser), a fresh agent runs `/code-review` on `main...afk`, then the report below.
+Closing the project. Done: `/simplify` (commit 6071e86) and all checks (lint, 293 unit tests, 31 UI tests, build, 209 screenshots the same, speed, a globe drag in Chrome). Running: a fresh agent's `/code-review` on `main...afk`, and a full screenshot run of `main` against `afk` is done (82 of 193 differ, each explained). Next: wait for the review, then fix the clear review findings, write the report below, set Run to closed, commit and push. Devlog entry 54 is written, not committed yet.
 
 ## Tasks
 
@@ -19,16 +19,58 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 5. [x] Houses that cut trees: checked, nothing to fix. The cabin is the only building model in a scene and overlaps no tree box; the mild winter park has no house; the skyline stands in front of the far forest by design.
 6. [x] ESLint with the recommended rules: `npm run lint` and a step in CI (`.github/workflows/test.yml`). It found 5 unused `error` names in `catch`, now plain `catch {`. The same 3 packages as pull-the-lever: `eslint`, `@eslint/js`, `globals`.
 
-## Notes for the report
+## Report
 
-- Needs you: add lint to the checks in the project's `CLAUDE.md` (a rule change). Proposed: in How to test, "Code that does not change the look: `npm run build`, `npm run lint` and `npm test`", and "CI runs `npm run format:check` and `npm run lint`, so run `npm run format` and `npm run lint` before a commit."
+### Needs you
 
-- Needs you: the dusk hitch. Through dawn and dusk the colors change once a minute, and about 85 caches draw again: 91 ms in autumn and 142 ms in winter on a 4x slowed processor (a stutter once a minute; at a fast day, in every frame). Options: (A) draw each cache once in day colors and lay the tint over the copy, one fill per frame: removes the redraws, but the mountain snow gets a smaller tint, so it needs its own layer, and every screenshot changes a little; (B) spread the redraws over frames: no stutter, but on a slow device some parts lag the others by many frames at a fast dusk; (C) fewer color steps: fewer stutters at the real speed, none fixed at a fast day. My pick: A, as its own planned task, because only A gives 60 frames a second at a fast dusk.
+1. **The dusk hitch.** Through dawn and dusk the colors change once a minute, and about 85 cached pictures draw again: 91 ms in autumn and 142 ms in winter on a 4x slower processor. That is one stutter a minute, and at a fast day (1 h/s) a slow picture in every frame. Options:
+   - (A) Draw each cache once in day colors, and lay the tint over the copy (one fill a frame). It removes the redraws, but the mountain snow gets less tint, so it needs its own layer, and every screenshot changes a little.
+   - (B) Spread the redraws over frames. No stutter, but on a slow device some parts lag the others at a fast dusk.
+   - (C) Fewer color steps. Fewer stutters at the real speed, and no fix at a fast day.
 
-- Needs you: download Natural Earth populated places (public domain, about 1 MB, from the natural-earth-vector repo on GitHub) for a full city lights list. The run may not download files.
-- Needs you: the `/afk` hook did not mark this chat when `/afk` was typed in VS Code (2nd time). Fix in `claude-config` (`skills/afk/alp-is-back.js`): the prompt there may not start with `/afk`.
-- Decision: in the Globe view the arrow keys still move the hour (so the day and night line moves), and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot.
-- Not checked: screenshots of the scenes before and after (no "before" run of `main`); the scene code path did not change, and the unit and UI tests pass.
-- Simplify (4 review agents): fixed a cache that did not follow a moved part (`getCachedCanvas` now resizes when its area changes, so a cloud-shaded model is right after a drag in the edit mode); edge trees now keep their cloud shade in front of the people; the shade caches are named after the scene, so the edit mode reaches them; one PNG reader for the land files and the world map (`core/grey-png.js`); one cover-scale function; the globe view table builds in 7.6 ms instead of 13.5 ms (only during a vertical drag). 209 screenshots unchanged.
-- Skipped from simplify: the globe redraw at a fast time-lapse (3.6 ms, fine); a promise in place of the 50 ms poll in the screenshot tool's world-map wait (tool only); `getCloudShadows` worked out once per person (small).
-- Ideas: desert and steppe colors on the globe from the offline climate grid (rain per cell); snow cover in winter; clouds from the weather.
+   My pick: A, as its own planned task, because only A gives 60 frames a second at a fast dusk.
+
+2. **Lint in the project rules.** ESLint now runs in CI. Add it to How to test in `CLAUDE.md` (a rule change, so it needs your yes): "Code that does not change the look: `npm run build`, `npm run lint` and `npm test`", and "CI runs `npm run format:check` and `npm run lint`, so run `npm run format` and `npm run lint` before a commit."
+
+3. **A full city list for the night lights.** The globe has a hand-written list of about 170 big cities. Natural Earth "populated places" (public domain, about 1 MB, on GitHub) would give thousands. The run may not download files. My pick: yes, as a build tool that writes the list once, like the world map.
+
+4. **The `/afk` hook in VS Code** did not mark this chat when `/afk` was typed (the 2nd time). The fix is in `claude-config` (`skills/afk/alp-is-back.js`): the prompt text that VS Code sends may not start with `/afk`. My pick: fix it with `fix-bug` in a normal session.
+
+### What you see now
+
+- G, or Globe in the View row, shows the Earth from space: real land, sea and big lakes, the day and night line for the shown time, city lights at night, a red dot on the place. Drag to turn it. The arrow keys still move the hour. (818521f, aed0116)
+- A still join between two seasons draws faster: 24 to 17 ms a frame on a slow device, with the same pixels. (53d9b03)
+- On a sunny day with clouds, the trees, the bench, the path, the people and the dog darken where a cloud shadow lies. (b9feacb, 6071e86)
+- The northern lights fade in and out with the winter ground during a slide and the tour, and the birds follow the scene in view. (85dadfc)
+- No change for the houses: the cabin overlaps no tree. (cc85d15)
+- `npm run lint` (ESLint) runs locally and in CI. (004bb9c)
+
+### Demo
+
+Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localhost:5173.
+
+1. Press G. Drag the globe around, then press the Left and Right arrows to move the day and night line.
+2. Open http://localhost:5173/?globe&hour=18: the city lights shine on the night side, and the dot sits on the place.
+3. Open http://localhost:5173/?season=spring&hour=12&weather=cloudy and watch a cloud shadow drift over a tree and the people.
+4. Open http://localhost:5173/?season=autumn&hour=22&weather=clear (the start place, Ås, is far enough north), then press 4 for winter: the northern lights fade in during the slide.
+
+### Decisions I made
+
+- In the Globe view the arrow keys move the hour, and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot. (818521f)
+- The world map is a 156 KB PNG made from the land files by `tools/globe/build-world-map.py`, so the page asks no outside service.
+- `/simplify` changes (6071e86): `getCachedCanvas` now follows a part that moved, the shade caches are named after the scene, one PNG reader (`core/grey-png.js`) and one cover-scale function.
+- ESLint uses the same 3 packages as pull-the-lever: `eslint`, `@eslint/js` and `globals`. (004bb9c)
+
+### Skipped and not checked
+
+- Skipped: the plan items marked "plan first", the climate grid (waits for the CDS account), and your own checks.
+- Not built: shade on the 2 trees in each join. They are drawn by the join, not as models.
+- Not built: the sky colors still jump with the date during a slide (in `PLAN.md`).
+- Skipped from `/simplify`: the globe redraw at a fast time-lapse (3.6 ms, fine), a promise in place of the 50 ms poll in the screenshot tool, and cloud shadows worked out once per person (small).
+- Not checked by a screenshot: an edge tree in a cloud shadow in front of the people (no case has one). The code is the same shade pass, run again in that strip.
+- No stash.
+
+### Ideas
+
+- Globe: desert and steppe colors from the offline climate grid, snow cover in winter, and clouds from the weather.
+- Ruff for the Python tools (`tools/`), like ESLint for the JavaScript.
