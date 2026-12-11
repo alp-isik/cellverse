@@ -1,0 +1,16 @@
+# The Ruff lint and format rules for the Python tools in tools/. CI runs `ruff check` and
+# `ruff format --check`.
+line-length = 100
+extend-exclude = ["tools/land/data"]
+# The tools import their own modules from these folders, so the import order keeps them apart.
+src = ["tools/landmarks", "tools/farms"]
+
+[lint]
+# The default rules, plus: W white space, I import order, B likely bugs, UP newer Python syntax,
+# SIM simpler code.
+extend-select = ["W", "I", "B", "UP", "SIM"]
+# A long if-else is easier to read than the same code as one ternary line.
+ignore = ["SIM108"]
+
+[format]
+quote-style = "single"

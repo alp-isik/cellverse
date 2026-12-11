@@ -98,7 +98,7 @@ def tokyo():
                 g.put(x, top + 1, 'k' if x % 2 == 0 else 'w')
                 g.put(x, top + height - 1, 'v')
     # The antenna, red and white.
-    for y in range(0, 6):
+    for y in range(6):
         g.put(16, y, 'r' if y % 2 == 0 else 'w')
     mirror_left_half(g, {'r': 's', 'w': 'v'})
     return g, {'r': '#e85234', 's': '#b0301e', 'w': '#f4f2ec', 'v': '#c8c8c6', 'k': '#3e4250'}
@@ -152,13 +152,27 @@ def london():
     g.poly([(4, 6), (8.5, -1), (13.5, 6)], 'r')
     for x, y in ((8, 0), (9, 0), (3, 5), (14, 5)):
         g.put(x, y, 'a')
-    return g, {'c': '#d2bc8e', 'l': '#ead8ae', 'h': '#a08a62', 'k': '#4a3e30', 'w': '#f2ecd8',
-               'r': '#4e5868', 'a': '#d8b04a'}
+    return g, {
+        'c': '#d2bc8e',
+        'l': '#ead8ae',
+        'h': '#a08a62',
+        'k': '#4a3e30',
+        'w': '#f2ecd8',
+        'r': '#4e5868',
+        'a': '#d8b04a',
+    }
 
 
 def new_york():
     g = Grid(22, 56)
-    steps = [(44, 55, 0, 21), (36, 43, 2, 19), (12, 35, 4, 17), (8, 11, 6, 15), (5, 7, 8, 13), (2, 4, 9, 12)]
+    steps = [
+        (44, 55, 0, 21),
+        (36, 43, 2, 19),
+        (12, 35, 4, 17),
+        (8, 11, 6, 15),
+        (5, 7, 8, 13),
+        (2, 4, 9, 12),
+    ]
     for y0, y1, x0, x1 in steps:
         g.rect(x0, y0, x1, y1, 'c')
         g.rect(x0, y0, x0 + 1, y1, 'l')
@@ -235,7 +249,9 @@ def istanbul():
 
     # A dome: the upper half of an ellipse, lit on the left and shaded on the right, with a gold tip.
     def dome(cx, top, half, base):
-        cells = g.mask(lambda d: d.ellipse((cx - half, top, cx + half, top + 2 * (base - top)), fill=255))
+        cells = g.mask(
+            lambda d: d.ellipse((cx - half, top, cx + half, top + 2 * (base - top)), fill=255)
+        )
         for x, y in cells:
             if y > base:
                 continue
@@ -265,8 +281,16 @@ def istanbul():
             g.rect(x - 1, balcony_y, x + 2, balcony_y, 'c')
         g.rect(x, top, x + 1, top + 2, 'n')
         g.put(x, top - 1, 'a')
-    return g, {'c': '#ddd4c2', 'l': '#eee8da', 'h': '#b2a894', 'k': '#564c44', 'u': '#aab6c8',
-               'm': '#8494aa', 'n': '#62708a', 'a': '#d8b04a'}
+    return g, {
+        'c': '#ddd4c2',
+        'l': '#eee8da',
+        'h': '#b2a894',
+        'k': '#564c44',
+        'u': '#aab6c8',
+        'm': '#8494aa',
+        'n': '#62708a',
+        'a': '#d8b04a',
+    }
 
 
 def oslo():
@@ -293,8 +317,14 @@ def oslo():
     g.rect(59, 7, 59, 17, 'p')
     for x in range(4, 26, 5):
         g.line([(x, 17), (x + 3, 17 - 3 * 10 / 26)], 'p')
-    return g, {'w': '#f6f6f0', 'p': '#c4c8ce', 'b': '#4c6c8a', 'q': '#86aac6', 'v': '#d4d8dc',
-               'g': '#a4aab2'}
+    return g, {
+        'w': '#f6f6f0',
+        'p': '#c4c8ce',
+        'b': '#4c6c8a',
+        'q': '#86aac6',
+        'v': '#d4d8dc',
+        'g': '#a4aab2',
+    }
 
 
 def sydney():
@@ -312,7 +342,9 @@ def sydney():
             g.line(back_edge[:20], 'g', width=3)
         # The dark open face under the tip.
         inner = front + (back - front) * 0.32
-        face = front_edge + bezier((inner, base), (tx + (inner - tx) * 0.25, ty + (base - ty) * 0.55), tip)
+        face = front_edge + bezier(
+            (inner, base), (tx + (inner - tx) * 0.25, ty + (base - ty) * 0.55), tip
+        )
         g.poly(face, 'k')
         g.line(front_edge, 'p')
         g.put(round(tx), ty, 'w')
@@ -330,8 +362,15 @@ def sydney():
     for x in range(18, 61, 4):
         g.rect(x, 24, x + 2, 25, 'k')
     g.rect(0, 27, 63, 27, 'h')
-    return g, {'w': '#f8f2e0', 'g': '#c6c2b4', 'p': '#a89c84', 'k': '#4c3c32', 'c': '#dcb88a',
-               'l': '#eed6ae', 'h': '#ac8862'}
+    return g, {
+        'w': '#f8f2e0',
+        'g': '#c6c2b4',
+        'p': '#a89c84',
+        'k': '#4c3c32',
+        'c': '#dcb88a',
+        'l': '#eed6ae',
+        'h': '#ac8862',
+    }
 
 
 def anitkabir():
@@ -370,20 +409,33 @@ def anitkabir():
     # The flag on its pole, with the crescent and an upright star.
     g.rect(1, 1, 1, 43, 'p')
     g.put(1, 0, 'a')
-    flag = ["rrrrrrrrrrrrrrr",
-            "rrrwwwrrrrrrrrr",
-            "rrwwrrrrrrrrrrr",
-            "rwwrrrrrrrwrrrr",
-            "rwwrrrrrwwwwwrr",
-            "rwwrrrrrrwwwrrr",
-            "rrwwrrrrrwrwrrr",
-            "rrrwwwrrrrrrrrr",
-            "rrrrrrrrrrrrrrr"]
+    flag = [
+        'rrrrrrrrrrrrrrr',
+        'rrrwwwrrrrrrrrr',
+        'rrwwrrrrrrrrrrr',
+        'rwwrrrrrrrwrrrr',
+        'rwwrrrrrwwwwwrr',
+        'rwwrrrrrrwwwrrr',
+        'rrwwrrrrrwrwrrr',
+        'rrrwwwrrrrrrrrr',
+        'rrrrrrrrrrrrrrr',
+    ]
     for y, row in enumerate(flag):
         for x, c in enumerate(row):
             g.put(2 + x, 1 + y, c)
-    return g, {'c': '#cfae7e', 'l': '#e3c799', 'h': '#a3845c', 'm': '#bf9d6e', 'k': '#6b5440',
-               'd': '#4e3c2e', 'r': '#e30a17', 'w': '#f6f4ee', 'p': '#8a8e94', 'a': '#d8b04a'}
+    return g, {
+        'c': '#cfae7e',
+        'l': '#e3c799',
+        'h': '#a3845c',
+        'm': '#bf9d6e',
+        'k': '#6b5440',
+        'd': '#4e3c2e',
+        'r': '#e30a17',
+        'w': '#f6f4ee',
+        'p': '#8a8e94',
+        'a': '#d8b04a',
+    }
+
 
 def cappadocia():
     # The rock chimneys of Cappadocia: cones of soft pale stone, some with a dark cap of hard rock on a
@@ -405,7 +457,7 @@ def cappadocia():
         # A cone, round at the tip, lit on the left and in the shade on the right.
         for y in range(top, height):
             share = (y - top) / (base - top)
-            half = 1.8 + (base_half - 1.8) * share ** 0.8
+            half = 1.8 + (base_half - 1.8) * share**0.8
             # The top 2 rows are narrower, so the tip is round.
             if y == top:
                 half = 1.0
@@ -430,7 +482,7 @@ def cappadocia():
         neck_top = cap_top + 3
         for y in range(neck_top, height):
             share = (y - neck_top) / (base - neck_top)
-            half = 1.8 + (base_half - 1.8) * share ** 1.8
+            half = 1.8 + (base_half - 1.8) * share**1.8
             for x in range(width):
                 offset = x + 0.5 - center
                 if abs(offset) > half:
@@ -455,8 +507,16 @@ def cappadocia():
     cone(57, 15, 7, windows=((56, 24),))
     # A door at the foot of the big chimney.
     g.rect(36, 32, 37, 35, 'k')
-    return g, {'c': '#ead9b8', 'l': '#f7ebd2', 'h': '#c4a782', 'k': '#4e3d32', 'r': '#d8b896',
-               'p': '#d99f8a', 'm': '#6f5c4e', 'n': '#8e7867'}
+    return g, {
+        'c': '#ead9b8',
+        'l': '#f7ebd2',
+        'h': '#c4a782',
+        'k': '#4e3d32',
+        'r': '#d8b896',
+        'p': '#d99f8a',
+        'm': '#6f5c4e',
+        'n': '#8e7867',
+    }
 
 
 def atakule():
@@ -497,8 +557,15 @@ def atakule():
     # The mast on top.
     g.rect(center - 1, 0, center - 1, 5, 'h')
     g.put(center - 1, 0, 'a')
-    return g, {'c': '#e4e2dc', 'l': '#f4f3ef', 'h': '#aeaca6', 'b': '#3f6f9a', 'q': '#7ea6c8',
-               'g': '#2c4a66', 'a': '#d84a3a'}
+    return g, {
+        'c': '#e4e2dc',
+        'l': '#f4f3ef',
+        'h': '#aeaca6',
+        'b': '#3f6f9a',
+        'q': '#7ea6c8',
+        'g': '#2c4a66',
+        'a': '#d84a3a',
+    }
 
 
 def berlin():
@@ -552,8 +619,18 @@ def berlin():
     for head in (17, 21, 31, 35):
         g.rect(head, 2, head + 1, 3, 'q')
         g.put(head, 2, 'p')
-    return g, {'c': '#d6c296', 'l': '#ebdcb6', 'h': '#a99068', 'm': '#bea67a', 'k': '#4e4032',
-               'd': '#3a2f25', 'q': '#4f7d68', 'p': '#7eab94', 'n': '#36594b'}
+    return g, {
+        'c': '#d6c296',
+        'l': '#ebdcb6',
+        'h': '#a99068',
+        'm': '#bea67a',
+        'k': '#4e4032',
+        'd': '#3a2f25',
+        'q': '#4f7d68',
+        'p': '#7eab94',
+        'n': '#36594b',
+    }
+
 
 def reykjavik():
     # Hallgrímskirkja: a tall white concrete tower with a pointed top and a cross, and on each side a
@@ -579,8 +656,16 @@ def reykjavik():
     g.rect(18, 13, 18, 42, 'h')
     g.rect(21, 13, 21, 42, 'h')
     # The tall, narrow spire on top, row by row (y, left x, right x), lit on the left, and the cross.
-    spire = ((11, 17, 22), (10, 17, 22), (9, 18, 21), (8, 18, 21), (7, 18, 21), (6, 19, 20),
-             (5, 19, 20), (4, 19, 20))
+    spire = (
+        (11, 17, 22),
+        (10, 17, 22),
+        (9, 18, 21),
+        (8, 18, 21),
+        (7, 18, 21),
+        (6, 19, 20),
+        (5, 19, 20),
+        (4, 19, 20),
+    )
     for y, left, right in spire:
         g.rect(left, y, right, y, 'c')
         g.put(left, y, 'l')
@@ -604,41 +689,163 @@ def reykjavik():
 # Each landmark by its name: the function that draws it, what it shows, and what each character is.
 # Which place shows which landmarks is in PLACE_LANDMARKS in src/background/places/skyline.js.
 LANDMARKS = {
-    'Eiffel Tower': (paris, 'The Eiffel Tower: a bronze lattice, lit on the left, with 2 platforms and an arch between the legs.',
-                 {'e': 'the dark iron', 'f': 'the lit side', 'g': 'the shaded side'}),
-    'Sydney Opera House': (sydney, 'The Opera House: cream shells with a dark open face under each tip, on a sandstone podium with broad steps on the left.',
-                  {'w': 'the shells', 'g': 'their shade', 'p': 'the rim of the open face', 'k': 'the open face and the windows',
-                   'c': 'the podium', 'l': 'its lit terrace', 'h': 'its steps and shade'}),
-    'Oslo Opera House': (oslo, 'The Opera House: a white marble roof that slopes down into the water, a glass front and the tall stage tower.',
-                {'w': 'the marble', 'p': 'its shade', 'b': 'the glass', 'q': 'a reflection in the glass',
-                 'v': 'the metal stage tower', 'g': 'the frames and panel lines'}),
-    'Blue Mosque': (istanbul, 'The Blue Mosque: a big dome over half domes and corner domes, and 4 minarets.',
-                    {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the windows',
-                     'u': 'the lit side of the domes', 'm': 'the domes', 'n': 'their shade and the minaret caps', 'a': 'the gold tips'}),
-    'Big Ben': (london, 'Big Ben with its clock, and the Houses of Parliament with Victoria Tower on the right.',
-                  {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the windows and the clock hands',
-                   'w': 'the clock face', 'r': 'the slate roofs', 'a': 'the gold tips'}),
-    'Empire State Building': (new_york, 'The Empire State Building: a stone tower with setbacks and long rows of windows.',
-                    {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'b': 'the windows on the lit side',
-                     'k': 'the windows on the shaded side'}),
-    'Tokyo Tower': (tokyo, 'Tokyo Tower: a red and white lattice tower with 2 white decks.',
-                 {'r': 'the red', 's': 'the shaded red', 'w': 'the white', 'v': 'the shaded white', 'k': 'the deck windows'}),
-    'Colosseum': (rome, 'The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on the right.',
-                {'c': 'the stone', 'l': 'its lit ledges', 'h': 'its shade', 'k': 'the arches', 'd': 'the inner ring in shade'}),
-    'Anıtkabir': (anitkabir, 'Anıtkabir: the Hall of Honour, tall square pillars with deep shade between them under a thick plain stone band and a flat roof, on a tall stone base with broad steps, in warm limestone, and a Turkish flag on a pole on the left.',
-                  {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'm': 'the lines between the stones',
-                   'k': 'the shade between the pillars', 'd': 'the darkest shade under the roof',
-                   'r': 'the red of the flag', 'w': 'its white', 'p': 'the pole', 'a': 'its gold tip'}),
-    'Rock Chimneys': (cappadocia, 'The rock chimneys of Cappadocia: cones of pale stone, some with a dark cap of hard rock, with doors and windows cut into the rock, in front of a ridge with a pink band.',
-                      {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the doors and windows', 'r': 'the ridge',
-                       'p': 'its pink band', 'm': 'the dark caps', 'n': 'their lit side'}),
-    'Brandenburg Gate': (berlin, 'The Brandenburg Gate: 6 sandstone columns with 5 dark passages, the middle one wider, under a band of carved blocks and a stepped attic, with the green bronze quadriga on top.',
-                         {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'm': 'the carved blocks and the relief',
-                          'k': 'the passages', 'd': 'their darkest shade', 'q': 'the bronze', 'p': 'its lit side', 'n': 'its shade'}),
-    'Hallgrímskirkja': (reykjavik, 'Hallgrímskirkja: a tall white concrete tower with a pointed top and a cross, and a wing of steps on each side that falls away from it, like basalt columns, with a long window over the door.',
-                        {'c': 'the concrete', 'l': 'its lit side', 'h': 'its shade and the cross', 'k': 'the windows and the clock',
-                         'd': 'the door'}),
-    'Atakule': (atakule, 'Atakule: a slim concrete tower with a round head, a band of blue glass and a small dome, over a low shopping centre.',
-                {'c': 'the concrete', 'l': 'its lit side', 'h': 'its shade and the mast', 'b': 'the glass', 'q': 'its lit edge',
-                 'g': 'the window frames', 'a': 'the red light on the mast'}),
+    'Eiffel Tower': (
+        paris,
+        'The Eiffel Tower: a bronze lattice, lit on the left, with 2 platforms and an arch between the legs.',
+        {'e': 'the dark iron', 'f': 'the lit side', 'g': 'the shaded side'},
+    ),
+    'Sydney Opera House': (
+        sydney,
+        'The Opera House: cream shells with a dark open face under each tip, on a sandstone podium with broad steps on the left.',
+        {
+            'w': 'the shells',
+            'g': 'their shade',
+            'p': 'the rim of the open face',
+            'k': 'the open face and the windows',
+            'c': 'the podium',
+            'l': 'its lit terrace',
+            'h': 'its steps and shade',
+        },
+    ),
+    'Oslo Opera House': (
+        oslo,
+        'The Opera House: a white marble roof that slopes down into the water, a glass front and the tall stage tower.',
+        {
+            'w': 'the marble',
+            'p': 'its shade',
+            'b': 'the glass',
+            'q': 'a reflection in the glass',
+            'v': 'the metal stage tower',
+            'g': 'the frames and panel lines',
+        },
+    ),
+    'Blue Mosque': (
+        istanbul,
+        'The Blue Mosque: a big dome over half domes and corner domes, and 4 minarets.',
+        {
+            'c': 'the stone',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'k': 'the windows',
+            'u': 'the lit side of the domes',
+            'm': 'the domes',
+            'n': 'their shade and the minaret caps',
+            'a': 'the gold tips',
+        },
+    ),
+    'Big Ben': (
+        london,
+        'Big Ben with its clock, and the Houses of Parliament with Victoria Tower on the right.',
+        {
+            'c': 'the stone',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'k': 'the windows and the clock hands',
+            'w': 'the clock face',
+            'r': 'the slate roofs',
+            'a': 'the gold tips',
+        },
+    ),
+    'Empire State Building': (
+        new_york,
+        'The Empire State Building: a stone tower with setbacks and long rows of windows.',
+        {
+            'c': 'the stone',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'b': 'the windows on the lit side',
+            'k': 'the windows on the shaded side',
+        },
+    ),
+    'Tokyo Tower': (
+        tokyo,
+        'Tokyo Tower: a red and white lattice tower with 2 white decks.',
+        {
+            'r': 'the red',
+            's': 'the shaded red',
+            'w': 'the white',
+            'v': 'the shaded white',
+            'k': 'the deck windows',
+        },
+    ),
+    'Colosseum': (
+        rome,
+        'The Colosseum: 3 tiers of arches and the attic on the tall side, and the lower, broken side on the right.',
+        {
+            'c': 'the stone',
+            'l': 'its lit ledges',
+            'h': 'its shade',
+            'k': 'the arches',
+            'd': 'the inner ring in shade',
+        },
+    ),
+    'Anıtkabir': (
+        anitkabir,
+        'Anıtkabir: the Hall of Honour, tall square pillars with deep shade between them under a thick plain stone band and a flat roof, on a tall stone base with broad steps, in warm limestone, and a Turkish flag on a pole on the left.',
+        {
+            'c': 'the stone',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'm': 'the lines between the stones',
+            'k': 'the shade between the pillars',
+            'd': 'the darkest shade under the roof',
+            'r': 'the red of the flag',
+            'w': 'its white',
+            'p': 'the pole',
+            'a': 'its gold tip',
+        },
+    ),
+    'Rock Chimneys': (
+        cappadocia,
+        'The rock chimneys of Cappadocia: cones of pale stone, some with a dark cap of hard rock, with doors and windows cut into the rock, in front of a ridge with a pink band.',
+        {
+            'c': 'the stone',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'k': 'the doors and windows',
+            'r': 'the ridge',
+            'p': 'its pink band',
+            'm': 'the dark caps',
+            'n': 'their lit side',
+        },
+    ),
+    'Brandenburg Gate': (
+        berlin,
+        'The Brandenburg Gate: 6 sandstone columns with 5 dark passages, the middle one wider, under a band of carved blocks and a stepped attic, with the green bronze quadriga on top.',
+        {
+            'c': 'the stone',
+            'l': 'its lit side',
+            'h': 'its shade',
+            'm': 'the carved blocks and the relief',
+            'k': 'the passages',
+            'd': 'their darkest shade',
+            'q': 'the bronze',
+            'p': 'its lit side',
+            'n': 'its shade',
+        },
+    ),
+    'Hallgrímskirkja': (
+        reykjavik,
+        'Hallgrímskirkja: a tall white concrete tower with a pointed top and a cross, and a wing of steps on each side that falls away from it, like basalt columns, with a long window over the door.',
+        {
+            'c': 'the concrete',
+            'l': 'its lit side',
+            'h': 'its shade and the cross',
+            'k': 'the windows and the clock',
+            'd': 'the door',
+        },
+    ),
+    'Atakule': (
+        atakule,
+        'Atakule: a slim concrete tower with a round head, a band of blue glass and a small dome, over a low shopping centre.',
+        {
+            'c': 'the concrete',
+            'l': 'its lit side',
+            'h': 'its shade and the mast',
+            'b': 'the glass',
+            'q': 'its lit edge',
+            'g': 'the window frames',
+            'a': 'the red light on the mast',
+        },
+    ),
 }

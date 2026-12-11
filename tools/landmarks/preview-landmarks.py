@@ -29,7 +29,10 @@ for index, (draw, _, _) in enumerate(LANDMARKS.values()):
     for y, row in enumerate(grid.rows()):
         for x, letter in enumerate(row):
             if letter != '.':
-                sheet.putpixel((left + x, top + y), mix(FAR_MOUNTAIN, hex_rgb(colors[letter]), LANDMARK_COLOR_SHARE))
+                sheet.putpixel(
+                    (left + x, top + y),
+                    mix(FAR_MOUNTAIN, hex_rgb(colors[letter]), LANDMARK_COLOR_SHARE),
+                )
     shore_top = (index // TILES_PER_ROW + 1) * TILE_HEIGHT - 4
     for x in range((index % TILES_PER_ROW) * TILE_WIDTH, (index % TILES_PER_ROW + 1) * TILE_WIDTH):
         for y in range(shore_top, shore_top + 4):

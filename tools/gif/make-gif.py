@@ -7,19 +7,19 @@ from pathlib import Path
 from PIL import Image
 
 TOOL_DIR = Path(__file__).resolve().parent
-FRAMES_DIR = TOOL_DIR / "out"
-GIF_FILE = TOOL_DIR.parent.parent / "media" / "tour.gif"
+FRAMES_DIR = TOOL_DIR / 'out'
+GIF_FILE = TOOL_DIR.parent.parent / 'media' / 'tour.gif'
 # The same speed as FRAMES_PER_SECOND in take-gif-frames.js: 8 frames per second.
 MS_PER_FRAME = 125
 
 
 def main():
-    frame_files = sorted(FRAMES_DIR.glob("frame-*.png"))
+    frame_files = sorted(FRAMES_DIR.glob('frame-*.png'))
     if len(frame_files) == 0:
-        print("No frames. Run first: node tools/gif/take-gif-frames.js")
+        print('No frames. Run first: node tools/gif/take-gif-frames.js')
         return
     # A GIF has at most 256 colors in each frame. Pillow picks the best 256 for each frame.
-    frames = [Image.open(file).convert("RGB").quantize(colors=256) for file in frame_files]
+    frames = [Image.open(file).convert('RGB').quantize(colors=256) for file in frame_files]
     GIF_FILE.parent.mkdir(exist_ok=True)
     frames[0].save(
         GIF_FILE,
@@ -30,7 +30,7 @@ def main():
         optimize=True,
     )
     size_mb = GIF_FILE.stat().st_size / 1024 / 1024
-    print(f"{len(frames)} frames in {GIF_FILE}, {size_mb:.1f} MB")
+    print(f'{len(frames)} frames in {GIF_FILE}, {size_mb:.1f} MB')
 
 
 main()

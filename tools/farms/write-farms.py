@@ -8,9 +8,11 @@ from pathlib import Path
 from farm_pictures import make_all_pictures
 from farm_styles import FARM_STYLES
 
-OUTPUT_FILE = Path(__file__).resolve().parents[2] / 'src' / 'background' / 'places' / 'farm-pictures.js'
+OUTPUT_FILE = (
+    Path(__file__).resolve().parents[2] / 'src' / 'background' / 'places' / 'farm-pictures.js'
+)
 
-HEADER = '''// The farm buildings in the fields, drawn in our own style, one character per fine pixel (half a grid
+HEADER = """// The farm buildings in the fields, drawn in our own style, one character per fine pixel (half a grid
 // step), like the landmarks. Each building is seen at an angle from the left: the gable end in full
 // light, the long side with the roof sloping back. The letters are roles: L lit gable wall, W long
 // wall, S shade, E corner board, T trim, V verge, Q ridge, R roof, K eaves, w window, D house door,
@@ -18,7 +20,7 @@ HEADER = '''// The farm buildings in the fields, drawn in our own style, one cha
 // FARM_STYLES gives the colors of the roles for each style (see places/farms.js for which place gets
 // which style).
 // Made by tools/farms/write-farms.py: change the pictures or the colors there, then run it again.
-'''
+"""
 
 
 def to_js(value, indent):

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'landmarks'))
-from grid import Grid  # noqa: E402
+from grid import Grid
 
 # The sizes of each building for each row of fields, in fine pixels. The rows nearer to us get the
 # bigger sizes (see FARM_SIZES in src/background/places/farms.js). gable is the width of the gable end,
@@ -25,24 +25,67 @@ from grid import Grid  # noqa: E402
 # spots where the windows left of the door start on the long side (the right ones mirror them).
 SIZES = {
     'large': {
-        'house': dict(gable=8, width=28, wall=11, roof=8, chimney=3, pane=(2, 3), door=(2, 6), spots=[2, 7]),
-        'barn': dict(gable=12, width=32, wall=13, roof=10, pane=(2, 2), door=(10, 10)),
-        'silo': dict(width=6, height=26),
+        'house': {
+            'gable': 8,
+            'width': 28,
+            'wall': 11,
+            'roof': 8,
+            'chimney': 3,
+            'pane': (2, 3),
+            'door': (2, 6),
+            'spots': [2, 7],
+        },
+        'barn': {
+            'gable': 12,
+            'width': 32,
+            'wall': 13,
+            'roof': 10,
+            'pane': (2, 2),
+            'door': (10, 10),
+        },
+        'silo': {'width': 6, 'height': 26},
     },
     'medium': {
-        'house': dict(gable=6, width=14, wall=7, roof=5, chimney=2, pane=(1, 2), door=(2, 4), spots=[1]),
-        'barn': dict(gable=8, width=20, wall=8, roof=6, pane=None, door=(6, 6)),
-        'silo': dict(width=4, height=16),
+        'house': {
+            'gable': 6,
+            'width': 14,
+            'wall': 7,
+            'roof': 5,
+            'chimney': 2,
+            'pane': (1, 2),
+            'door': (2, 4),
+            'spots': [1],
+        },
+        'barn': {'gable': 8, 'width': 20, 'wall': 8, 'roof': 6, 'pane': None, 'door': (6, 6)},
+        'silo': {'width': 4, 'height': 16},
     },
     'small': {
-        'house': dict(gable=4, width=10, wall=5, roof=3, chimney=1, pane=(1, 1), door=(2, 2), spots=[2]),
-        'barn': dict(gable=6, width=14, wall=6, roof=4, pane=None, door=(4, 4)),
-        'silo': dict(width=3, height=10),
+        'house': {
+            'gable': 4,
+            'width': 10,
+            'wall': 5,
+            'roof': 3,
+            'chimney': 1,
+            'pane': (1, 1),
+            'door': (2, 2),
+            'spots': [2],
+        },
+        'barn': {'gable': 6, 'width': 14, 'wall': 6, 'roof': 4, 'pane': None, 'door': (4, 4)},
+        'silo': {'width': 3, 'height': 10},
     },
     'tiny': {
-        'house': dict(gable=4, width=6, wall=3, roof=2, chimney=0, pane=(1, 1), door=None, spots=[1]),
-        'barn': dict(gable=4, width=10, wall=4, roof=3, pane=None, door=(2, 2)),
-        'silo': dict(width=2, height=7),
+        'house': {
+            'gable': 4,
+            'width': 6,
+            'wall': 3,
+            'roof': 2,
+            'chimney': 0,
+            'pane': (1, 1),
+            'door': None,
+            'spots': [1],
+        },
+        'barn': {'gable': 4, 'width': 10, 'wall': 4, 'roof': 3, 'pane': None, 'door': (2, 2)},
+        'silo': {'width': 2, 'height': 7},
     },
 }
 
@@ -158,7 +201,13 @@ def draw_house(size):
             put_window(grid, mirrored_x, window_y, pane, framed)
             if framed:
                 grid.rect(x - 1, window_y + 1, x - 1, window_y + pane[1], 'G')
-                grid.rect(mirrored_x + window_width, window_y + 1, mirrored_x + window_width, window_y + pane[1], 'G')
+                grid.rect(
+                    mirrored_x + window_width,
+                    window_y + 1,
+                    mirrored_x + window_width,
+                    window_y + pane[1],
+                    'G',
+                )
 
         # The gable window, in the middle of the gable end, and one more up in its point when there is room.
         gable_pane = (2, pane[1]) if gable >= 6 else (2, 1)
@@ -200,7 +249,9 @@ def draw_barn(size, gambrel=False):
     if pane is not None:
         x = gable + 3
         put_window(grid, x, wall_top + 2, pane, True)
-        put_window(grid, mirror(x + pane[0] + 1, gable, gable + width - 1), wall_top + 2, pane, True)
+        put_window(
+            grid, mirror(x + pane[0] + 1, gable, gable + width - 1), wall_top + 2, pane, True
+        )
 
     # The hay door high in the gable, dark in a trim frame.
     if roof >= 6:

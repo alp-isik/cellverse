@@ -16,14 +16,14 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-LAND = ROOT / "public" / "land"
-OUT = ROOT / "public" / "globe" / "world-map.png"
+LAND = ROOT / 'public' / 'land'
+OUT = ROOT / 'public' / 'globe' / 'world-map.png'
 
 # The land files: blocks of 10 x 10 degrees, 200 x 200 cells of 0.05 degrees, 5 layers stacked from the
 # top (see src/place/land.js).
 BLOCK_DEGREES = 10
 CELLS_PER_BLOCK = 200
-LAYERS = ["sea", "lake", "river", "relief", "height"]
+LAYERS = ['sea', 'lake', 'river', 'relief', 'height']
 LAND_HEIGHT_STEP_M = 20
 
 # 5 x 5 land cells make one map cell of 0.25 degrees.
@@ -47,28 +47,30 @@ FIRST_LAND = 2
 
 
 def get_block_name(south, west):
-    north_south = "N" if south >= 0 else "S"
-    east_west = "E" if west >= 0 else "W"
-    return f"{north_south}{abs(south):02d}{east_west}{abs(west):03d}"
+    north_south = 'N' if south >= 0 else 'S'
+    east_west = 'E' if west >= 0 else 'W'
+    return f'{north_south}{abs(south):02d}{east_west}{abs(west):03d}'
 
 
 def read_layer(pixels, name):
     index = LAYERS.index(name)
-    return pixels[index * CELLS_PER_BLOCK:(index + 1) * CELLS_PER_BLOCK]
+    return pixels[index * CELLS_PER_BLOCK : (index + 1) * CELLS_PER_BLOCK]
 
 
 def group_cells(layer):
     """The land cells of a block, grouped per map cell: shape (40, 40, 25)."""
     grouped = layer.reshape(MAP_CELLS_PER_BLOCK, GROUP, MAP_CELLS_PER_BLOCK, GROUP)
-    return grouped.transpose(0, 2, 1, 3).reshape(MAP_CELLS_PER_BLOCK, MAP_CELLS_PER_BLOCK, GROUP * GROUP)
+    return grouped.transpose(0, 2, 1, 3).reshape(
+        MAP_CELLS_PER_BLOCK, MAP_CELLS_PER_BLOCK, GROUP * GROUP
+    )
 
 
 def build_block(path):
     """The map cells of one land file."""
     pixels = np.asarray(Image.open(path), dtype=np.uint8)
-    sea = group_cells(read_layer(pixels, "sea"))
-    lake = group_cells(read_layer(pixels, "lake"))
-    height = group_cells(read_layer(pixels, "height")).astype(np.float64)
+    sea = group_cells(read_layer(pixels, 'sea'))
+    lake = group_cells(read_layer(pixels, 'lake'))
+    height = group_cells(read_layer(pixels, 'height')).astype(np.float64)
 
     land_count = (sea > 0).sum(axis=2)
     lake_count = (lake == 0).sum(axis=2)
@@ -86,18 +88,20 @@ def main():
     world = np.full((MAP_HEIGHT, MAP_WIDTH), SEA, dtype=np.uint8)
     for south in range(-90, 90, BLOCK_DEGREES):
         for west in range(-180, 180, BLOCK_DEGREES):
-            path = LAND / (get_block_name(south, west) + ".png")
+            path = LAND / (get_block_name(south, west) + '.png')
             # No file means only sea.
             if not path.exists():
                 continue
             row = (90 - south - BLOCK_DEGREES) * MAP_CELLS_PER_BLOCK // BLOCK_DEGREES
             column = (west + 180) * MAP_CELLS_PER_BLOCK // BLOCK_DEGREES
-            world[row:row + MAP_CELLS_PER_BLOCK, column:column + MAP_CELLS_PER_BLOCK] = build_block(path)
+            world[row : row + MAP_CELLS_PER_BLOCK, column : column + MAP_CELLS_PER_BLOCK] = (
+                build_block(path)
+            )
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(world, mode="L").save(OUT, optimize=True)
+    Image.fromarray(world, mode='L').save(OUT, optimize=True)
     land_share = (world >= FIRST_LAND).mean()
-    print(f"Wrote {OUT.relative_to(ROOT)}: {OUT.stat().st_size // 1024} KB, land {land_share:.0%}")
+    print(f'Wrote {OUT.relative_to(ROOT)}: {OUT.stat().st_size // 1024} KB, land {land_share:.0%}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
