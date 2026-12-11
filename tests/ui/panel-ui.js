@@ -326,8 +326,12 @@ describe("a season in the address", () => {
     assert.ok((await page.textContent("#panel-status")).includes(sunDay));
     // South of the equator, summer is in another month: the date follows the new place.
     await importInPage("/src/place/place.js", "module.place.latitude = -33.87;");
-    await page.waitForTimeout(500);
-    const south = await getDays();
+    // The page checks the date 5 times per second. A slow runner may need longer.
+    let south = await getDays();
+    for (let wait = 0; wait < 50 && south.pageDay === pageDay; wait += 1) {
+      await page.waitForTimeout(100);
+      south = await getDays();
+    }
     assert.notEqual(south.sunDay, sunDay);
     assert.equal(south.pageDay, south.sunDay);
   });
@@ -360,8 +364,11 @@ describe("the tour", () => {
       "the camera did not leave the season of the date",
     );
     // The status line follows 5 times per second.
-    await page.waitForTimeout(300);
-    assert.match(await page.textContent("#panel-status"), new RegExp(", " + seasons.seasonInView));
+    await page.waitForFunction(
+      (season) => document.getElementById("panel-status").textContent.includes(", " + season),
+      seasons.seasonInView,
+      { timeout: 3000 },
+    );
   });
 });
 
