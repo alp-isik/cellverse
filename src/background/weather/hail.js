@@ -2,7 +2,15 @@
 // before they are gone. The wind slants them half as much as the rain. Only in a thunderstorm with
 // hail (see weather.js).
 
-import { FINE_PIXEL, SHORE_Y, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
+import {
+  FINE_PIXEL,
+  HEIGHT,
+  SHORE_Y,
+  VIEW_TOP,
+  WIDTH,
+  ctx,
+  toFinePixel,
+} from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom, wrap } from "../drawing/math.js";
 import { metersToSteps } from "../drawing/sizes.js";
@@ -10,9 +18,10 @@ import { getRainSlant } from "./rain.js";
 
 // The most stones, for heavy hail (amount 1).
 const MAX_HAILSTONES = 90;
-// The stones land on the front ground, below the shore and its slope, never on the water.
-const LAND_TOP_Y = SHORE_Y + 10;
-const LAND_BOTTOM_Y = 178;
+// The stones land on the front ground, below the shore and its slope, never on the water. The hail is
+// drawn on the screen, which shows the world from row VIEW_TOP down (see canvas.js).
+const LAND_TOP_Y = SHORE_Y + 10 - VIEW_TOP;
+const LAND_BOTTOM_Y = HEIGHT - 2;
 // Each stone lands at its own height (y). x only spreads the moments the stones start to fall.
 const hailstones = makeRandomPoints(MAX_HAILSTONES, LAND_TOP_Y, LAND_BOTTOM_Y, 651);
 // In grid steps per second. Hail is heavy, so it falls almost as fast as rain.
@@ -55,6 +64,7 @@ function getStonePosition(landY, secondsInCycle, fallSeconds, slant, side) {
   }
   const progress = (secondsInCycle - fallSeconds) / BOUNCE_SECONDS;
   // Up and down again in an arc: 4p(1 - p) is 0 at the start and the end, and 1 in the middle.
-  const height = metersToSteps(BOUNCE_METERS, landY) * 4 * progress * (1 - progress);
+  // landY is on the screen, and metersToSteps takes the y in the world.
+  const height = metersToSteps(BOUNCE_METERS, landY + VIEW_TOP) * 4 * progress * (1 - progress);
   return { x: landY * slant + side * progress * 2, y: landY - height };
 }

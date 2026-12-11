@@ -9,7 +9,7 @@
 // - none: fields from the horizon down to the ground in front.
 // While the land is not known, the scenes show the lake.
 
-import { FINE_PIXEL, HEIGHT, HORIZON_Y, WIDTH, ctx, toFinePixel } from "./canvas.js";
+import { FINE_PIXEL, HORIZON_Y, WIDTH, WORLD_HEIGHT, ctx, toFinePixel } from "./canvas.js";
 import { pseudoRandom } from "./math.js";
 import { drawBands } from "./shapes.js";
 import { drawFarFields, getHazyFieldColor } from "./far-fields.js";
@@ -31,7 +31,7 @@ export const SEA_SHORE_COLORS = {
 export function drawWaterDownToBottom(waterColors, bandsBottomY, fromX, toX) {
   drawBands(waterColors, HORIZON_Y, bandsBottomY, fromX, toX);
   ctx.fillStyle = waterColors[waterColors.length - 1];
-  ctx.fillRect(fromX, bandsBottomY, toX - fromX, HEIGHT - bandsBottomY);
+  ctx.fillRect(fromX, bandsBottomY, toX - fromX, WORLD_HEIGHT - bandsBottomY);
 }
 
 // A lake between the far shore and the ground in front. Short light lines drift on the water,

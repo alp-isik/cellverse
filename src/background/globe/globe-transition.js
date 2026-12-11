@@ -15,8 +15,8 @@ const ZOOM_SECONDS = 1.5;
 // The scene fades in over the last FADE_SECONDS of the zoom.
 const FADE_SECONDS = 0.35;
 const FADE_START_SECONDS = ZOOM_SECONDS - FADE_SECONDS;
-// The scene fades in with the camera this many grid steps above the normal view (the horizon at y 160
-// in place of y 100), and it sinks down in SINK_SECONDS, with an ease in and out.
+// The scene fades in with the camera this many grid steps above the normal view (the horizon at screen
+// y 152 in place of y 92), and it sinks down in SINK_SECONDS, with an ease in and out.
 const SINK_START_STEPS = 60;
 const SINK_SECONDS = 1.5;
 export const TRANSITION_END_SECONDS = FADE_START_SECONDS + SINK_SECONDS;

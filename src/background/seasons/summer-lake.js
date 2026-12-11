@@ -6,11 +6,11 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
@@ -164,11 +164,11 @@ export const SUMMER_LAKE_MODELS = [
 ];
 
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 401);
-const flowers = makeRandomPoints(80, SHORE_Y + 6, HEIGHT - 1, 402);
+const flowers = makeRandomPoints(99, SHORE_Y + 6, WORLD_HEIGHT - 1, 402);
 // Butterflies of a summer meadow (see insects.js). They land only on flowers the bench does not hide.
 const LAKE_BUTTERFLIES = ["commonBlue", "smallTortoiseshell", "smallWhite"];
 const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 403);
+const grassBlades = makeRandomPoints(460 * PIXELS_PER_STEP, SHORE_Y + 4, WORLD_HEIGHT, 403);
 
 // The top edge of the meadow goes gently up and down, a bit other than spring and the bay.
 export function getSummerLakeMeadowTopY(x) {

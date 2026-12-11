@@ -3,11 +3,11 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
@@ -114,9 +114,9 @@ export const AUTUMN_MODELS = [
 ];
 
 const autumnLakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 101);
-const fallenLeaves = makeRandomPoints(70, SHORE_Y + 8, HEIGHT, 102);
-const hillBlades = makeRandomPoints(325 * PIXELS_PER_STEP, SHORE_Y + 6, HEIGHT, 103);
-const fallingLeaves = makeRandomPoints(30, 0, HEIGHT, 104);
+const fallenLeaves = makeRandomPoints(88, SHORE_Y + 8, WORLD_HEIGHT, 102);
+const hillBlades = makeRandomPoints(400 * PIXELS_PER_STEP, SHORE_Y + 6, WORLD_HEIGHT, 103);
+const fallingLeaves = makeRandomPoints(30, 0, WORLD_HEIGHT, 104);
 
 // The colors of the forest on the far side of the lake: round tree tops in orange, red and yellow.
 // Far trees look paler, so they use the lighter 3 of the 4 leaf shades.
@@ -147,11 +147,11 @@ function drawAutumnHillGround(colors, fromX = 0, toX = WIDTH, getTopY = getHillT
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const topY = getTopY(x);
     ctx.fillStyle = colors.hill[0];
-    ctx.fillRect(x, topY, FINE_PIXEL, HEIGHT - topY);
+    ctx.fillRect(x, topY, FINE_PIXEL, WORLD_HEIGHT - topY);
     ctx.fillStyle = colors.hill[1];
-    ctx.fillRect(x, topY + 8, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 8, FINE_PIXEL, WORLD_HEIGHT);
     ctx.fillStyle = colors.hill[2];
-    ctx.fillRect(x, topY + 24, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 24, FINE_PIXEL, WORLD_HEIGHT);
   }
 }
 
@@ -256,5 +256,6 @@ export function drawAutumn(colors, time, sky) {
     fallSpeed: 10,
     windSpeed: 6,
     swayWidth: 4,
+    bottomY: WORLD_HEIGHT,
   });
 }

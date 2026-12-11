@@ -5,9 +5,9 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   SHORE_Y,
+  WORLD_HEIGHT,
   ctx,
   toFinePixel,
   worldOffsetX,
@@ -62,7 +62,7 @@ function makeFieldRows() {
   }
   tops.unshift(HORIZON_Y);
   return tops.map((topY, i) => {
-    let bottomY = HEIGHT;
+    let bottomY = WORLD_HEIGHT;
     if (i + 1 < tops.length) {
       bottomY = tops[i + 1];
     }
