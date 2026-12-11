@@ -60,8 +60,8 @@ body {
    line move from the middle into a dark box in the top right corner, so the middle is free for the
    Earth. The clock is half its size there, and the weather line is in the box. On a narrow screen the
    card is at the top in the middle. The box is drawn behind the card (::before), so the city search
-   can open out of it. The title (an icon and a text) and the "Use my location" button show only in
-   the card. */
+   can open out of it. The title (a house and "Your location"), the pin before another place's name
+   and the "Use my location" button show only in the card. */
 #place-card-title {
   display: none;
 }
@@ -93,6 +93,21 @@ body {
 
 #place-card-icon {
   flex-shrink: 0;
+}
+
+#place-pin {
+  display: none;
+  flex-shrink: 0;
+  margin-right: calc(2 * var(--fine-pixel));
+}
+
+/* Another place than the visitor's own: no title, a pin before the place name (see place-card.js). */
+.globe-shown #clock-container.shows-other-place #place-card-title {
+  display: none;
+}
+
+.globe-shown #clock-container.shows-other-place #place-pin {
+  display: block;
 }
 
 .globe-shown #place-area {
