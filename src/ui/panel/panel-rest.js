@@ -1,0 +1,55 @@
+// The panel rests out of sight after a few seconds with no mouse, touch or key, so the clock works as
+// a widget or a wallpaper and the panel does not cover it. A move, a tap or a key brings it back. An
+// installed app (full screen, no browser bars) starts with the panel at rest. The panel stays while
+// the mouse is over it or the keyboard focus is in it.
+// Resting only fades the panel and its Panel button (.panel-resting in styles.css). It is not the Hide
+// button, so the hidden state that the browser remembers stays as it is.
+// The time comes from performance.now, which the screenshot tool freezes, so there the panel never rests.
+
+const REST_AFTER_SECONDS = 5;
+const panelParts = [document.getElementById("panel"), document.getElementById("panel-show")];
+let lastInputTime = performance.now();
+
+function isInstalledApp() {
+  return window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+}
+
+// A phone keeps a "hover" on the last button it tapped, so only a real mouse counts as over the panel.
+// A click leaves the focus on its button too, so only a keyboard focus (:focus-visible) counts.
+function isPanelInUse() {
+  const hasMouse = window.matchMedia("(hover: hover)").matches;
+  return panelParts.some((part) => {
+    if (hasMouse && part.matches(":hover")) {
+      return true;
+    }
+    if (part.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) {
+      return true;
+    }
+    return false;
+  });
+}
+
+function wakePanel() {
+  lastInputTime = performance.now();
+  document.body.classList.remove("panel-resting");
+}
+
+// Runs with the update of the panel, 5 times a second (see panel.js).
+export function restPanelWhenIdle() {
+  if (isPanelInUse()) {
+    lastInputTime = performance.now();
+    return;
+  }
+  if (performance.now() - lastInputTime >= REST_AFTER_SECONDS * 1000) {
+    document.body.classList.add("panel-resting");
+  }
+}
+
+export function startPanelRest() {
+  for (const kind of ["pointermove", "pointerdown", "keydown", "wheel"]) {
+    document.addEventListener(kind, wakePanel, { capture: true, passive: true });
+  }
+  if (isInstalledApp()) {
+    document.body.classList.add("panel-resting");
+  }
+}

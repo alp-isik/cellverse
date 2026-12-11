@@ -8,7 +8,7 @@ The scene is wide. On a screen held upright, it shows the middle (the clock, the
 
 ## Panel
 
-A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the times of day, the tour and the weather. **Mode** picks the display mode. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back. The **i** button shows who made it and the data sources.
+A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the times of day, the tour and the weather. **Mode** picks the display mode. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back. After 5 seconds with no mouse, touch or key, the panel fades out of sight, so the clock works as a widget or a wallpaper: a move, a tap or a key brings it back. It stays while the mouse is over it or the keyboard focus is in it. An installed app starts with it faded. The **i** button shows who made it and the data sources.
 
 ### The World tab
 

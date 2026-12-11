@@ -4,12 +4,13 @@
 // Hide hides it, and the browser remembers that, so the clock stays clean after a reload. Keys turns
 // the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that too. The Edit
 // button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
-// GIF and speed tools.
+// GIF and speed tools. After a few seconds with no input, the panel rests out of sight (see panel-rest.js).
 
 import { getTestValue } from "../../core/test-values.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { isEditMode, setEditMode } from "../edit.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
+import { restPanelWhenIdle, startPanelRest } from "./panel-rest.js";
 import { readSavedFlag, saveFlag } from "../../core/storage.js";
 import {
   dropTestValuesThePlaceLacks,
@@ -237,6 +238,7 @@ function startPanel() {
   hideButton.addEventListener("click", () => setPanelVisible(false));
   showButton.addEventListener("click", () => setPanelVisible(true));
   document.addEventListener("keydown", handleKey);
+  startPanelRest();
 
   showEditButton();
   showActiveButtons();
@@ -251,6 +253,7 @@ function startPanel() {
 function updatePanel() {
   dropTestValuesThePlaceLacks();
   showWorldTab();
+  restPanelWhenIdle();
 }
 
 if (!isPanelOff()) {
