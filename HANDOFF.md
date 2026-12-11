@@ -6,20 +6,22 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, running.
 
 ## Now
 
-Task 2: the speed pass. Next step: run `npm run speed` and `npm run speed -- --slow`, find the biggest cost (the caches that redraw at each color change), fix it, measure again.
+Task 3: cloud shadows on trees, flat parts and people. Next step: read `src/background/weather/cloud-shadows.js` and how a scene draws its trees after the shadows (the second cache, like `autumn-trees`), then plan where the shade goes.
 
 ## Tasks
 
 Decided work from `PLAN.md`, in its order. The items with "plan first", the climate grid (waits for the CDS account) and Alp's own checks are skipped.
 
 1. [x] The Globe view. G or the View row shows the Earth from space: real land, sea and big lakes, the day and night line of the shown time, city lights at night, a dot on the place, drag to turn. Checked: 13 new unit tests, UI tests, 4 new screenshot cases, Mosaic mode, Chrome with no console errors. Speed: 3.6 ms for a new picture, about 0 ms while nothing changes.
-2. [ ] Speed pass: measure with `npm run speed`, fix the biggest cost, measure again.
+2. [x] Speed pass, part 1. A still join caches its faded sides as one picture: 24 to 17 ms a frame on a 4x slowed processor, the same pixels in all 38 join screenshots. New speed cases for a fast dusk show the rest of the problem (see Needs you).
 3. [ ] Cloud shadows shade the trees, the flat parts and the people inside them.
 4. [ ] The sky follows the camera in a season slide, not the target season.
 5. [ ] Houses that cut trees in the scenes: check the cabin and the mild winter park, fix what overlaps.
 6. [ ] ESLint with the recommended rules, `npm run lint`, and a run in CI (Next 3).
 
 ## Notes for the report
+
+- Needs you: the dusk hitch. Through dawn and dusk the colors change once a minute, and about 85 caches draw again: 91 ms in autumn and 142 ms in winter on a 4x slowed processor (a stutter once a minute; at a fast day, in every frame). Options: (A) draw each cache once in day colors and lay the tint over the copy, one fill per frame: removes the redraws, but the mountain snow gets a smaller tint, so it needs its own layer, and every screenshot changes a little; (B) spread the redraws over frames: no stutter, but on a slow device some parts lag the others by many frames at a fast dusk; (C) fewer color steps: fewer stutters at the real speed, none fixed at a fast day. My pick: A, as its own planned task, because only A gives 60 frames a second at a fast dusk.
 
 - Needs you: download Natural Earth populated places (public domain, about 1 MB, from the natural-earth-vector repo on GitHub) for a full city lights list. The run may not download files.
 - Needs you: the `/afk` hook did not mark this chat when `/afk` was typed in VS Code (2nd time). Fix in `claude-config` (`skills/afk/alp-is-back.js`): the prompt there may not start with `/afk`.

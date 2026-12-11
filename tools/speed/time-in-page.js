@@ -1,11 +1,12 @@
 // A module that runs after the clock's own modules (see time-frames.js and ../test-browser.js).
-// It draws FRAME_COUNT frames and puts the average and the slowest time in the page title, then the
+// It draws FRAME_COUNT frames (?minutes= moves the time between them) and puts the average and the slowest time in the page title, then the
 // average time of the display mode alone (see ui/look.js): 0 in Pixel mode at cell 1.
 // The first frame fills the caches, so it is drawn before the timing starts.
 
 import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
 import { showLook } from "../../src/ui/look.js";
+import { getPageTime, setPageTime } from "../../src/core/time.js";
 
 const FRAME_COUNT = 40;
 
@@ -16,9 +17,14 @@ if (timingParams.has("cam")) {
   camera.position = Number(timingParams.get("cam"));
 }
 
+// ?minutes= moves the page time that many minutes before each frame, so at dawn and dusk the colors
+// change in every frame and the caches draw again, like a fast day (see drawCached in canvas.js).
+const minutesPerFrame = Number(timingParams.get("minutes") ?? 0);
+
 drawFrame();
 const frameTimes = [];
 for (let i = 0; i < FRAME_COUNT; i++) {
+  setPageTime(new Date(getPageTime().getTime() + minutesPerFrame * 60 * 1000));
   const start = performance.now();
   drawFrame();
   frameTimes.push(performance.now() - start);

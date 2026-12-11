@@ -19,6 +19,7 @@ import {
   WIDTH,
   ctx,
   drawCached,
+  getCachedCanvas,
   drawLayerStrip,
   drawOnLayer,
   makeLayer,
@@ -101,8 +102,8 @@ function drawInSidePlace(side, drawPart) {
 // Draws one side of a join on its layer: the season's base, from side.baseFromX in the season's own x.
 // getGroundTopY and getWaterTopY give the shared ground and water edges at a join x. Above the water
 // edge, the side's fields (see far-fields.js). withFarLand adds the mountains and the far shore, so
-// they fade with the side. A side that does not move is drawn once and cached.
-function drawJoinSide(side, time, getGroundTopY, getWaterTopY, isMoving, withFarLand) {
+// they fade with the side.
+function drawJoinSide(side, time, getGroundTopY, getWaterTopY, withFarLand) {
   const scene = SCENES[side.season];
   const toX = side.baseFromX + JOIN_WIDTH;
   const drawSide = () =>
@@ -118,13 +119,7 @@ function drawJoinSide(side, time, getGroundTopY, getWaterTopY, isMoving, withFar
         scene.drawFarLand(side.colors, side.baseFromX, toX);
       }
     });
-  drawOnLayer(side.layer, () => {
-    if (isMoving) {
-      drawSide();
-    } else {
-      drawCached(side.cacheName, side.colors, drawSide);
-    }
-  });
+  drawOnLayer(side.layer, drawSide);
 }
 
 // True when the water edge of a join goes below the horizon somewhere, so fields show above it.
@@ -301,17 +296,28 @@ export function drawJoin(
   // When both seasons have far land, their mountains stand in the same places, so they can fade.
   const isNextToSea =
     SCENES[leftSeason].drawFarLand === null || SCENES[rightSeason].drawFarLand === null;
-  drawJoinSide(leftSide, time, getGroundTopY, getWaterTopY, isMoving, !isNextToSea);
-  drawJoinSide(rightSide, time, getGroundTopY, getWaterTopY, isMoving, !isNextToSea);
-
-  // "lighter" adds the two faded sides together, so in the middle each one shows by half.
-  // Where only one side has something, like mountains, it fades out with its side.
-  fadeJoinSide(joinLeftLayer, 1, 0);
-  fadeJoinSide(joinRightLayer, 0, 1);
-  drawLayerStrip(joinLeftLayer, 0, JOIN_WIDTH);
-  ctx.globalCompositeOperation = "lighter";
-  drawLayerStrip(joinRightLayer, 0, JOIN_WIDTH);
-  ctx.globalCompositeOperation = "source-over";
+  const drawBothSides = () => {
+    drawJoinSide(leftSide, time, getGroundTopY, getWaterTopY, !isNextToSea);
+    drawJoinSide(rightSide, time, getGroundTopY, getWaterTopY, !isNextToSea);
+    // "lighter" adds the two faded sides together, so in the middle each one shows by half.
+    // Where only one side has something, like mountains, it fades out with its side.
+    fadeJoinSide(joinLeftLayer, 1, 0);
+    fadeJoinSide(joinRightLayer, 0, 1);
+    drawLayerStrip(joinLeftLayer, 0, JOIN_WIDTH);
+    ctx.globalCompositeOperation = "lighter";
+    drawLayerStrip(joinRightLayer, 0, JOIN_WIDTH);
+    ctx.globalCompositeOperation = "source-over";
+  };
+  if (isMoving) {
+    drawBothSides();
+  } else {
+    // A join whose edge does not move looks the same until its colors change, so the faded and
+    // added sides are drawn once and cached: the fade costs the most of a join (npm run speed).
+    const joinArea = { x: 0, y: 0, width: JOIN_WIDTH, height: HEIGHT };
+    const cacheColors = [leftColors, rightColors, leftWorldX, rightWorldX];
+    const bothSides = getCachedCanvas(joinName + "-sides", cacheColors, drawBothSides, joinArea);
+    ctx.drawImage(bothSides, 0, 0, JOIN_WIDTH, HEIGHT);
+  }
 
   drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY, getWaterTopY);
   drawJoinRainRings(leftSeason, rightSeason, sky, time, getGroundTopY, getWaterTopY);
