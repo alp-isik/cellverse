@@ -33,19 +33,22 @@
 
     <div id="clock-container">
       <!-- In the Globe view, the place name, the clock and the weather line form the place card in the
-           top right corner (see place-card.js). This is its title, shown only there and only for the
-           visitor's own place: a house and "Your location". -->
-      <div id="place-card-title">
-        <canvas id="place-card-icon" class="pixel-text" aria-hidden="true"></canvas>
-        <canvas id="place-card-title-pixels" class="pixel-text" aria-hidden="true"></canvas>
-        <span id="place-card-title-text" class="visually-hidden">Your location</span>
-      </div>
+           top right corner (see place-card.js). -->
       <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
              A click opens the city search right under it (see city-search.js). While a searched city
-             shows, a house next to the name goes back to the visitor's own place. -->
+             shows, a house next to the name goes back to the visitor's own place. In the card of the
+             Globe view, the house also shows on a visit with no saved place: a click asks the browser
+             for the location, and the globe zooms into it (see place-card.js). -->
       <div id="place-area">
         <div id="place-row">
-          <!-- In the place card, a pin before the name of a place that is not the visitor's own. -->
+          <!-- In the place card, a house before the name of the visitor's own place, and a pin before
+               the name of another place, on the same spot. -->
+          <canvas
+            id="place-house"
+            class="pixel-text"
+            role="img"
+            aria-label="Your location"
+          ></canvas>
           <canvas id="place-pin" class="pixel-text" aria-hidden="true"></canvas>
           <button
             id="place"
@@ -59,9 +62,9 @@
             <span id="place-text" class="visually-hidden"></span>
             <span class="visually-hidden">Search a city</span>
           </button>
-          <button id="place-home" type="button" title="Back to my place" hidden>
+          <button id="place-home" type="button" title="Go to my location" hidden>
             <canvas id="place-home-icon" class="pixel-text" aria-hidden="true"></canvas>
-            <span class="visually-hidden">Back to my place</span>
+            <span class="visually-hidden">Go to my location</span>
           </button>
         </div>
         <form id="city-search" class="pixel-box" hidden>
@@ -101,12 +104,6 @@
           <span id="weather-text" class="visually-hidden"></span>
         </div>
       </div>
-      <!-- In the card of the Globe view, on a visit with no saved place: a click asks the browser for the
-           location, and the globe zooms into it (see place-card.js). -->
-      <button id="place-locate" type="button" hidden>
-        <canvas id="place-locate-pixels" class="pixel-text" aria-hidden="true"></canvas>
-        <span class="visually-hidden">Use my location</span>
-      </button>
     </div>
     <!-- The big cities of the Globe view: a dot and a name on each city that faces the viewer. A click
          zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->

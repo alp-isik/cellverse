@@ -70,6 +70,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 62  | 2026-12-11 | [A smooth way into a city](#62-a-smooth-way-into-a-city)                                                                    |
 | 63  | 2026-12-11 | [Settings and About in one tab, and Auto by time zone](#63-settings-and-about-in-one-tab-and-auto-by-time-zone)             |
 | 64  | 2026-12-11 | [More detail at the bottom of the frame](#64-more-detail-at-the-bottom-of-the-frame)                                        |
+| 65  | 2026-12-11 | [A centered place card](#65-a-centered-place-card)                                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -423,3 +424,14 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: a line of the scene under the bottom plants. In winter the snow mound of the frame reached the screen edge in a light color, so a row of snow showed under the dark stalks; now the snow lies on dark clumps, and every clump is dark down to the bottom row. And on a window that is not 16:9 (a browser with its bars), the shown area was rounded in to fine pixels, so the bottom corners ended up to 1 fine pixel above the screen edge and a green line of ground showed in spring; now it is rounded out.
 - Changed: the frame code is in 3 files: `foreground-plants.js` (the top boughs and the table of kinds), `ground-plants.js` (the bottom corners) and `frame-shapes.js` (the shared shapes).
 - Learned: the screenshot tool uses 1920 x 1080, exactly 16:9, so it never showed the rounding gap. A unit test now checks the bottom row of each kind, and one checks the shown area on a wide window and an upright phone.
+
+## 65. A centered place card
+
+- Changed: every line of the place card on the globe is centered. Both cards have the same rows: the place row, the time and the weather line.
+- Changed: a house before the name of your own place, a pin before another place. The "Your location" title is gone.
+- Changed: the "Use my location" button is now a house button after the search icon. It asks for the location, or goes back home from a searched city.
+- Changed: the card has the panel's background, corners and padding, the same on all sides.
+- Fixed: the time stood at the left of the card, because its box took the width of the wider weather line.
+- Fixed: on a narrow phone the card ran off the screen. Now it fits, and the time shrinks in whole pixels, so it stays sharp.
+- Fixed: icons sat lower than the capitals next to them, and an accent like "Å" made the row taller. Now icons and capitals have the same top and bottom.
+- Learned: a pixel-text canvas holds its accents and descenders. Take them out of its box with margins, and centering lines up the capitals.

@@ -122,9 +122,9 @@ function rememberShownView() {
   demoPanel.classList.toggle("globe-picked", lastShownView === "globe");
 }
 
-// The view can change outside the panel: a click on a city of the globe, "Use my location". Then
-// the other view tab lights. Runs 5 times per second. With Mode or the settings open, the open tab
-// stays.
+// The view can change outside the panel: a click on a city of the globe, or on the house in the
+// card. Then the other view tab lights. Runs 5 times per second. With Mode or the settings open, the
+// open tab stays.
 function followView() {
   const view = getShownView();
   if (view === lastShownView) {

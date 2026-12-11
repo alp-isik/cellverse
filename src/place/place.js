@@ -1,6 +1,6 @@
 // The place the page shows: Oslo at the start, then the visitor's own place when the browser gives it,
 // with its name and its city from the geocoding API. The browser asks the visitor for the location only
-// after a click on "Use my location" in the Globe view (see ui/place-card.js), never at load.
+// after a click on the house in the card of the Globe view (see ui/place-card.js), never at load.
 
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
 import { isObject, isOnEarth } from "../core/checks.js";
@@ -59,7 +59,8 @@ export function hasSavedPlace() {
 }
 
 // True when the browser can still ask the visitor for the location: it has the question, and nothing
-// is saved, no place and no "no". Only then the Globe view shows "Use my location".
+// is saved, no place and no "no". Only then the card of the Globe view shows the house on the start
+// place.
 export function canAskForLocation() {
   if (!navigator.geolocation) {
     return false;
@@ -140,8 +141,8 @@ export function showLocationFoundDuringSearch() {
 }
 
 // Runs at load: shows the saved place, if there is one. The browser does not ask the visitor here: the
-// visitor asks with "Use my location" (askBrowserForLocation). Until then, and after a no, the clock
-// keeps Oslo.
+// visitor asks with the house in the card of the Globe view (askBrowserForLocation). Until then, and
+// after a no, the clock keeps Oslo.
 export function askForRealLocation() {
   showSkylineForCity(place.city);
   const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
