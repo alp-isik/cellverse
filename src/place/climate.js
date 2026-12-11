@@ -490,6 +490,19 @@ function getPlaceClimate(latitude, longitude) {
   );
 }
 
+// True when the climate of the place is read from the files of the page: the test climate, or the
+// offline grid, also where the grid has no file. There the climate comes from Open-Meteo, a live
+// service that can take seconds, so this does not wait for it.
+export function isClimateFileRead(latitude, longitude) {
+  if (Object.hasOwn(TEST_CLIMATES, getTestValue("climate"))) {
+    return true;
+  }
+  if (getGridClimate(getPlaceKey(latitude, longitude), latitude, longitude) === null) {
+    return false;
+  }
+  return true;
+}
+
 // Returns the season of each month at the place, or null while it is not known.
 export function getPlaceSeasons(latitude, longitude) {
   const climate = getPlaceClimate(latitude, longitude);

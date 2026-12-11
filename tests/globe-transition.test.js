@@ -10,7 +10,6 @@ import {
   getSinkSteps,
   getZoomScale,
   getZoomSlide,
-  isSceneOnTimeline,
   stepTimeline,
 } from "../src/background/globe/globe-transition.js";
 
@@ -40,11 +39,6 @@ describe("the fade", () => {
     expect(getGlobeOpacity(1.5)).toBeCloseTo(0);
     expect(getGlobeOpacity(2)).toBe(0);
   });
-
-  it("needs the scene from the start of the fade", () => {
-    expect(isSceneOnTimeline(1.1)).toBe(false);
-    expect(isSceneOnTimeline(1.16)).toBe(true);
-  });
 });
 
 describe("the sink", () => {
@@ -71,7 +65,7 @@ describe("stepTimeline", () => {
     expect(stepTimeline(1, -1, 0.02)).toBeCloseTo(0.98);
   });
 
-  it("goes at most 0.05 s in one frame, so a slow first frame of a new place does not jump", () => {
+  it("goes at most 0.05 s in one frame, so a slow frame does not make it jump", () => {
     expect(stepTimeline(1, 1, 0.3)).toBeCloseTo(1.05);
     expect(stepTimeline(1, 1, -1)).toBe(1);
   });

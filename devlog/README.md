@@ -67,6 +67,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 59  | 2026-12-11 | [Room at the bottom](#59-room-at-the-bottom)                                                                                |
 | 60  | 2026-12-11 | [A 12 h or 24 h clock](#60-a-12-h-or-24-h-clock)                                                                            |
 | 61  | 2026-12-11 | [The dark foreground frame](#61-the-dark-foreground-frame)                                                                  |
+| 62  | 2026-12-11 | [A smooth way into a city](#62-a-smooth-way-into-a-city)                                                                    |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -392,3 +393,11 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: the frame sits at the corners of the part of the canvas that shows. On an upright phone only the tips of the corners show, so the people in the middle stay clear.
 - Learned: the night tint alone makes a dark color about as bright as the top of the night sky, so a dark shape needs black over the tint at night. The pink tint of dawn makes dark colors light, so the frame takes a darker tint than the scene.
 - Learned: the average time per frame stays about the same in `npm run speed` (spring day 1.3 to 1.2 ms, fast dusk winter 2.8 to 3.0 ms, join summer-autumn 5.4 to 5.8 ms): each corner is one cached copy per kind and tint. A rim colored again in each frame made the slowest frame of a fast winter dusk 3 to 4 ms slower, so the rim has one warm color, set once in its mask. With the bigger corners, that slowest frame goes from 13.5 ms to between 10 and 19 ms from run to run; the cause is not found.
+
+## 62. A smooth way into a city
+
+- Changed: a click on a city picks the city at once, on the still globe: the place card shows its name and time, and the red dot moves to it. Before, the city was picked only when the scene started to fade in.
+- Changed: the way in waits on the still globe until the land and the climate of the city are read from the files of the page (at most 1 second). Then the scene is drawn once under the globe, which still covers the screen, and the zoom starts. The live services (the weather, the OpenStreetMap water) do not hold it.
+- Fixed: the way into a new city stalled right when the scene faded in: 2 frames of 133 and 100 ms (667 and 500 ms on a 4 times slower processor). The first drawing of a new place builds the land and the caches. Now that drawing comes in the wait, about 0.15 s after the click, while nothing moves. In the zoom and the fade no frame takes more than 17 ms (83 ms on the slow processor, the same as the way into the place that shows).
+- Fixed: the globe no longer turns a little when the city is picked. The sun point comes from the solar noon of the place, so it moved about 1 degree with the place: 4 px for Paris on the still globe, and 16 times more at the old place of the pick, the fade. The turn from the sun now takes that up.
+- Learned: a slow first drawing is not seen when it comes while the picture stands still. Do the slow work before a motion starts, not in it.

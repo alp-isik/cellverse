@@ -24,6 +24,7 @@ import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./world/season.js";
 import { setBeachTrees } from "./seasons/summer/summer.js";
 import { getLandAt, getMountainShare, getWaterKind } from "../place/land.js";
+import { isClimateFileRead } from "../place/climate.js";
 import { setPlaceMountainShare } from "./drawing/mountains.js";
 import { setPlaceWaterKind } from "./drawing/water.js";
 import { isBigCity } from "./places/skyline.js";
@@ -52,7 +53,10 @@ import {
   getGlobeShareOnScreen,
   isGlobeMoving,
   isGlobeShown,
+  isGlobeWaitOver,
+  isGlobeWaitingForScene,
   isGlobeZooming,
+  startGlobeZoom,
   updateGlobeTransition,
 } from "./globe/globe.js";
 import { isDraggingGlobe } from "../ui/globe-drag.js";
@@ -172,10 +176,32 @@ function showLandOfPlace() {
   );
 }
 
+// True when the facts the scene of the place needs are in: the land and the climate from the files of
+// the page. The live services (the weather, the OpenStreetMap water) can take seconds, so they do not
+// count. The first call for a new place starts reading its files.
+function isSceneOfPlaceReady() {
+  if (getLandAt(place.latitude, place.longitude) === null) {
+    return false;
+  }
+  if (!isClimateFileRead(place.latitude, place.longitude)) {
+    return false;
+  }
+  return true;
+}
+
 // Draws the sky and the scenes on their layers again, and puts them on the screen. In the Globe view
 // it draws the globe instead (see globe.js), and on the way between them both.
 export function drawFrame() {
   updateGlobeTransition();
+  // The way into a place waits on the still globe until the facts of the place are in. Then the scene
+  // is drawn once under the globe, which still covers the whole screen. The first drawing of a place
+  // is slow (it builds the land and the caches), so it comes here, where nothing moves, and not in the
+  // middle of the zoom.
+  if (isGlobeWaitingForScene() && (isSceneOfPlaceReady() || isGlobeWaitOver())) {
+    drawScene();
+    startGlobeZoom();
+    return;
+  }
   if (getGlobeShareOnScreen() >= 1) {
     lastLayerTime = performance.now() / 1000;
     drawGlobe(getPageTime());
@@ -183,6 +209,11 @@ export function drawFrame() {
     showLook();
     return;
   }
+  drawScene();
+}
+
+// Draws the scene, with the globe over it while it shows (see putWorldOnScreen).
+function drawScene() {
   showLandOfPlace();
   const now = getPageTime();
   const time = getWorldSeconds();
