@@ -160,10 +160,10 @@ export function drawBay(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, SHORE_Y + 6);
   drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, SHORE_Y - 4);
-  drawCached("bay", colors, () => drawBayLand(colors));
+  drawCached("bay", colors, (dayColors) => drawBayLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("bay-trees", colors, () => drawModels(BAY_MODELS, colors, "front"));
+  drawCached("bay-trees", colors, (dayColors) => drawModels(BAY_MODELS, dayColors, "front"));
   // The palm sways, and in a strong wind the leafy trees sway too, so they are drawn in every frame.
   drawModelsEachFrame(BAY_MODELS, colors, time, sky, "front");
 

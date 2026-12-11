@@ -253,10 +253,12 @@ export function drawMildWinter(colors, time, sky) {
   if (hasWaterInFront()) {
     drawDucks(time, sky, DUCK_WATER_Y);
   }
-  drawCached("mildWinter", colors, () => drawMildWinterLand(colors));
+  drawCached("mildWinter", colors, (dayColors) => drawMildWinterLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("mildWinter-trees", colors, () => drawModels(MILD_WINTER_MODELS, colors, "front"));
+  drawCached("mildWinter-trees", colors, (dayColors) =>
+    drawModels(MILD_WINTER_MODELS, dayColors, "front"),
+  );
   // In a strong wind, the bare trees sway, so they are drawn in every frame (see bare-trees.js).
   drawModelsEachFrame(MILD_WINTER_MODELS, colors, time, sky, "front");
   drawPickedModel(MILD_WINTER_MODELS, colors, time, sky);

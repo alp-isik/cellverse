@@ -11,7 +11,7 @@ import {
   drawCached,
   toFinePixel,
 } from "../../drawing/canvas.js";
-import { mixColors, tintColors } from "../../drawing/colors.js";
+import { deriveColors, mixColors, tintColors } from "../../drawing/colors.js";
 import { makeRandomPoints, pseudoRandom } from "../../drawing/math.js";
 import { drawBands, drawColorPicture } from "../../drawing/shapes.js";
 import {
@@ -479,11 +479,14 @@ const FURTHEST_PINE_BASE_Y = 155;
 const FURTHEST_PINE_PALENESS = 0.15;
 
 // The colors of a big pine in one of the 3 greens, paler the further back it stands.
+// The pine caches its parts, so the colors keep the day colors (see deriveColors in colors.js).
 function getBigPineColors(colors, green, pine) {
   const distance =
     (NEAREST_PINE_BASE_Y - pine.baseY) / (NEAREST_PINE_BASE_Y - FURTHEST_PINE_BASE_Y);
   const paleness = Math.min(1, Math.max(0, distance)) * FURTHEST_PINE_PALENESS;
-  return tintColors(getWinterPineColors(colors, green), colors.ice[0], paleness);
+  return deriveColors(colors, (setColors) =>
+    tintColors(getWinterPineColors(setColors, green), setColors.ice[0], paleness),
+  );
 }
 
 // Soft blue lines in the snow show where it is deeper.
@@ -593,10 +596,10 @@ export function drawWinter(colors, time, sky) {
   if (getShownWaterKind() === "sea") {
     drawSea(colors, seaShines, time, sky, SHORE_Y + 6);
   }
-  drawCached("winter", colors, () => drawWinterLand(colors));
+  drawCached("winter", colors, (dayColors) => drawWinterLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("winter-trees", colors, () => drawModels(WINTER_MODELS, colors, "front"));
+  drawCached("winter-trees", colors, (dayColors) => drawModels(WINTER_MODELS, dayColors, "front"));
   // The hare or the fox runs in front of the cabin, behind the big pines (see land-animals.js).
   drawSnowAnimal(time, sky);
   // The smoke, the window light, the pines and the lights move, so they are drawn in every frame.

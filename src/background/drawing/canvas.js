@@ -72,10 +72,17 @@ export function drawOnLayer(layer, drawPart) {
 
 // Draws on another canvas context instead of the screen, with its own grid transform. After drawPart,
 // ctx is the canvas we drew on before, which is not always the screen.
+// In the pass of a cache layer, every part erases what is under it (see drawInLayer), also a part
+// drawn on another canvas first, like a side of a join.
 export function drawWith(otherCtx, drawPart) {
   const previousCtx = ctx;
+  const previousComposite = otherCtx.globalCompositeOperation;
   ctx = otherCtx;
+  if (cachePass !== null && cachePass.layerName !== null) {
+    otherCtx.globalCompositeOperation = "destination-out";
+  }
   drawPart();
+  otherCtx.globalCompositeOperation = previousComposite;
   ctx = previousCtx;
 }
 
@@ -123,12 +130,16 @@ export function drawLayerStrip(layer, fromX, width) {
 
 // The parts of a scene that do not move (mountains, forests, fields, trees) take long to draw.
 // drawCached draws them once on a hidden canvas, and after that it only copies the picture.
-// It draws them again when their colors change, for example when the evening tint gets stronger.
+// A scene part gets colors tinted for the time of day, which carry their day colors (see
+// makeShownColors in colors.js). Then the cache draws the part in its day colors, and lays the tint
+// over a copy (see getTintedCopy). So when the tint changes at dawn and dusk, only the copy is made
+// again. The part is drawn again only when its day colors change, like with settled snow or frost.
 const drawingCache = new Map();
 
 // name: a name for this part of the scene, different for each part.
 // colors: all the colors the part uses. A change in them makes the cache draw the part again.
-// drawPart: a function that draws the part.
+// drawPart(partColors): a function that draws the part. It must use partColors, not colors: for
+// tinted colors they are the day colors.
 export function drawCached(name, colors, drawPart) {
   const cachedCanvas = getCachedCanvas(name, colors, drawPart);
   ctx.drawImage(cachedCanvas, SCENE_AREA.x, SCENE_AREA.y, SCENE_AREA.width, SCENE_AREA.height);
@@ -141,16 +152,28 @@ const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, he
 // area is the part of the scene the canvas holds, in grid steps: { x, y, width, height }.
 // A small area, like one tier of a tree, keeps the hidden canvas small.
 export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
+  if (colors.dayColors === undefined) {
+    const cached = getDrawnPart(name, colors, () => drawPart(colors), area, false);
+    return cached.picture.canvas;
+  }
+  const dayColors = colors.dayColors;
+  const cached = getDrawnPart(name, dayColors, () => drawPart(dayColors), area, true);
+  return getTintedCopy(cached, colors);
+}
+
+// Returns the cache of a part, drawn with the colors in colorsKey. isTinted is true when a tinted copy
+// is made of it: then the part also gets its layers (see drawInLayer).
+function getDrawnPart(name, colors, drawPart, area, isTinted) {
   // A season stands at another place in the world when the place has fewer seasons (see layout.js),
   // and its mountains follow worldOffsetX, so it is part of the key too.
   const colorsKey =
     sceneVariant + " " + landVariant + " " + worldOffsetX + " " + JSON.stringify(colors);
   let cached = drawingCache.get(name);
   if (cached === undefined) {
-    const hiddenCanvas = document.createElement("canvas");
     cached = {
-      canvas: hiddenCanvas,
-      ctx: hiddenCanvas.getContext("2d"),
+      picture: makeHiddenCanvas(),
+      layers: new Map(),
+      tintedCopy: null,
       area: null,
       colorsKey: null,
     };
@@ -159,19 +182,32 @@ export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
 
   // A part can move to another area, like a model after a drag in the edit mode.
   if (!isSameArea(cached.area, area)) {
-    cached.canvas.width = area.width * PIXELS_PER_STEP;
-    cached.canvas.height = area.height * PIXELS_PER_STEP;
-    setAreaTransform(cached.ctx, area);
+    fitToArea(cached.picture, area);
+    cached.layers = new Map();
     cached.area = { ...area };
     cached.colorsKey = null;
   }
 
   if (cached.colorsKey !== colorsKey) {
-    cached.ctx.clearRect(area.x, area.y, area.width, area.height);
-    drawWith(cached.ctx, drawPart);
+    drawPartAgain(cached, drawPart, isTinted);
     cached.colorsKey = colorsKey;
+    if (cached.tintedCopy !== null) {
+      cached.tintedCopy.tintKey = null;
+    }
   }
-  return cached.canvas;
+  return cached;
+}
+
+function makeHiddenCanvas() {
+  const hiddenCanvas = document.createElement("canvas");
+  return { canvas: hiddenCanvas, ctx: hiddenCanvas.getContext("2d") };
+}
+
+// Sizes a hidden canvas for an area of the scene, with the grid transform of that area.
+function fitToArea(hidden, area) {
+  hidden.canvas.width = area.width * PIXELS_PER_STEP;
+  hidden.canvas.height = area.height * PIXELS_PER_STEP;
+  setAreaTransform(hidden.ctx, area);
 }
 
 function isSameArea(oldArea, area) {
@@ -184,6 +220,179 @@ function isSameArea(oldArea, area) {
     oldArea.width === area.width &&
     oldArea.height === area.height
   );
+}
+
+// The pass a cache draws now, for drawInLayer. null outside a cache, and while a cache draws a part
+// that gets no tinted copy. In the day pass, layerName is null and layerShares collects the layers
+// the part uses. In the pass of a layer, layerName is its name.
+let cachePass = null;
+
+// The layer of the lights that are on only at night. It has no tint shares: it gets no tint, and it is
+// laid over the copy as strong as the night (see getTintedCopy).
+const NIGHT_LIGHTS = "night lights";
+
+// Draws the whole part in the day pass. Then each layer the part used gets its own pass, on its own
+// hidden canvas.
+function drawPartAgain(cached, drawPart, isTinted) {
+  let dayPass = null;
+  const layerShares = new Map();
+  if (isTinted) {
+    dayPass = { layerName: null, layerShares };
+  }
+  drawInPass(dayPass, cached.picture, cached.area, drawPart);
+
+  const layers = new Map();
+  for (const [layerName, tintShares] of layerShares) {
+    let layer = cached.layers.get(layerName);
+    if (layer === undefined) {
+      layer = makeHiddenCanvas();
+      fitToArea(layer, cached.area);
+    }
+    layer.tintShares = tintShares;
+    drawInPass({ layerName }, layer, cached.area, drawPart);
+    layers.set(layerName, layer);
+  }
+  cached.layers = layers;
+}
+
+function drawInPass(pass, hidden, area, drawPart) {
+  const previousPass = cachePass;
+  cachePass = pass;
+  hidden.ctx.clearRect(area.x, area.y, area.width, area.height);
+  drawWith(hidden.ctx, drawPart);
+  cachePass = previousPass;
+}
+
+// Draws a part that the night tint makes darker less than the rest, like the snow on the mountains in
+// the moonlight. tintShare is the share of the tint it gets: 0 for none, 1 for all of it. A part that
+// gets a bigger share at night, like a building that loses its colors, gives nightTintShare: the share
+// goes from tintShare to nightTintShare with colors.nightShare.
+// Outside a cache it only draws the part: its colors have their own share of the tint there.
+export function drawWithTintShare(tintShare, drawPart, nightTintShare = tintShare) {
+  const shares = { day: tintShare, night: nightTintShare };
+  drawInLayer("tint share " + tintShare + " " + nightTintShare, shares, drawPart, true);
+}
+
+// Draws a light that is always on, like the cabin window. The tint does not change its color.
+export function drawLight(drawPart) {
+  drawWithTintShare(0, drawPart);
+}
+
+// Draws the lit look of a light that is on only at night, like a lit window of the skyline. Only a
+// cache draws it, in its own layer, which fades in with the night (see getTintedCopy). So the part
+// draws its look by day from colors.nightShare: 0 in the day colors. Outside a cache, the part
+// draws its lit look itself from colors.nightShare, and this draws nothing.
+export function drawNightLight(drawLitPart) {
+  drawInLayer(NIGHT_LIGHTS, null, drawLitPart, false);
+}
+
+// The day pass draws the whole part, and notes the layers it uses. The pass of a layer paints only the
+// parts of that layer. Every other part erases what is under it there (see drawWith), so the layer
+// holds only the parts of it that nothing covers. isInDayPicture is false for a part that the day
+// pass leaves out: it erases nothing in the other passes.
+function drawInLayer(layerName, tintShares, drawPart, isInDayPicture) {
+  if (cachePass === null) {
+    if (isInDayPicture) {
+      drawPart();
+    }
+    return;
+  }
+  if (cachePass.layerName === null) {
+    cachePass.layerShares.set(layerName, tintShares);
+    if (isInDayPicture) {
+      drawPart();
+    }
+    return;
+  }
+  if (cachePass.layerName === layerName) {
+    const composite = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = "source-over";
+    drawPart();
+    ctx.globalCompositeOperation = composite;
+    return;
+  }
+  if (isInDayPicture) {
+    drawPart();
+  }
+}
+
+// A hidden canvas for one layer while getTintedCopy tints it. It grows to the biggest cache.
+const layerTint = makeHiddenCanvas();
+
+// Returns the picture of a part with the tint of colors laid over it: the picture, a fill in the tint
+// color as strong as the tint amount, on the pixels the picture has ("source-atop"). That mixes each
+// pixel toward the tint, like tintColors mixes each color. Each layer gets its share of the tint, and
+// the night lights are laid over it as strong as the night (colors.nightShare).
+function getTintedCopy(cached, colors) {
+  const tint = colors.skyTint;
+  const amount = colors.skyTintAmount;
+  const nightShare = colors.nightShare;
+  const hasNightLights = cached.layers.has(NIGHT_LIGHTS) && nightShare > 0;
+  if (amount === 0 && !hasNightLights) {
+    return cached.picture.canvas;
+  }
+  if (cached.tintedCopy === null) {
+    cached.tintedCopy = makeHiddenCanvas();
+    cached.tintedCopy.tintKey = null;
+  }
+  const copy = cached.tintedCopy;
+  const tintKey = tint + " " + amount + " " + nightShare;
+  if (copy.tintKey === tintKey) {
+    return copy.canvas;
+  }
+
+  const width = cached.picture.canvas.width;
+  const height = cached.picture.canvas.height;
+  if (copy.canvas.width !== width || copy.canvas.height !== height) {
+    copy.canvas.width = width;
+    copy.canvas.height = height;
+  }
+  copyPicture(copy.ctx, cached.picture.canvas);
+  layTint(copy.ctx, width, height, tint, amount);
+
+  for (const [layerName, layer] of cached.layers) {
+    if (layerName === NIGHT_LIGHTS) {
+      continue;
+    }
+    if (layerTint.canvas.width < width || layerTint.canvas.height < height) {
+      layerTint.canvas.width = Math.max(layerTint.canvas.width, width);
+      layerTint.canvas.height = Math.max(layerTint.canvas.height, height);
+    }
+    const shares = layer.tintShares;
+    const tintShare = shares.day + (shares.night - shares.day) * nightShare;
+    copyPicture(layerTint.ctx, layer.canvas);
+    layTint(layerTint.ctx, width, height, tint, amount * tintShare);
+    copy.ctx.drawImage(layerTint.canvas, 0, 0, width, height, 0, 0, width, height);
+  }
+
+  if (hasNightLights) {
+    copy.ctx.globalAlpha = nightShare;
+    copy.ctx.drawImage(cached.layers.get(NIGHT_LIGHTS).canvas, 0, 0);
+    copy.ctx.globalAlpha = 1;
+  }
+  copy.tintKey = tintKey;
+  return copy.canvas;
+}
+
+// Puts a picture on the top left of a canvas in place of all it had. "copy" clears the rest, so no
+// clearRect is needed: that saves a pass over every pixel.
+function copyPicture(targetCtx, picture) {
+  targetCtx.globalCompositeOperation = "copy";
+  targetCtx.drawImage(picture, 0, 0);
+  targetCtx.globalCompositeOperation = "source-over";
+}
+
+// Fills a canvas with the tint color, as strong as amount, only where it has pixels.
+function layTint(tintCtx, width, height, tint, amount) {
+  if (amount === 0) {
+    return;
+  }
+  tintCtx.globalCompositeOperation = "source-atop";
+  tintCtx.globalAlpha = amount;
+  tintCtx.fillStyle = tint;
+  tintCtx.fillRect(0, 0, width, height);
+  tintCtx.globalAlpha = 1;
+  tintCtx.globalCompositeOperation = "source-over";
 }
 
 // Makes the cache draw a part again the next time it is used, for example after a model moved.

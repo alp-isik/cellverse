@@ -208,7 +208,8 @@ function drawPalmTree(colors, time, palm, name) {
   // A stronger wind makes the fronds flap wider (see wind.js). It is rounded to quarter steps, so only
   // a few sets of moments are cached.
   const windStrength = Math.round(getWindStrength() * 4) / 4;
-  const drawCrown = () => drawPalmCrown(colors, momentTime, topX, topY, size, windStrength);
+  const drawCrown = (crownColors) =>
+    drawPalmCrown(crownColors, momentTime, topX, topY, size, windStrength);
   const cacheName = name + "-crown-" + moment + "-wind-" + windStrength;
   const crownCanvas = getCachedCanvas(cacheName, colors, drawCrown, area);
   ctx.drawImage(crownCanvas, area.x, area.y, area.width, area.height);

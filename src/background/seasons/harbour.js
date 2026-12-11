@@ -460,10 +460,12 @@ function drawHarbourLand(colors) {
 export function drawHarbour(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, harbourShines, time, sky, SHORE_Y + 6);
-  drawCached("harbour", colors, () => drawHarbourLand(colors));
+  drawCached("harbour", colors, (dayColors) => drawHarbourLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("harbour-trees", colors, () => drawModels(HARBOUR_MODELS, colors, "front"));
+  drawCached("harbour-trees", colors, (dayColors) =>
+    drawModels(HARBOUR_MODELS, dayColors, "front"),
+  );
   // The boats bob and the lamp glows, so they are drawn in every frame.
   drawModelsEachFrame(HARBOUR_MODELS, colors, time, sky, "front");
   drawGulls(time, sky);

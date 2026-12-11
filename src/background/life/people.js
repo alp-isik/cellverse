@@ -610,7 +610,7 @@ export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
   const stillParts = getCachedCanvas(
     season + "-near",
     colors,
-    () => drawModels(nearModels, colors, "front"),
+    (dayColors) => drawModels(nearModels, dayColors, "front"),
     strip,
   );
   ctx.drawImage(stillParts, strip.x, strip.y, strip.width, strip.height);

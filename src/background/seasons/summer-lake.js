@@ -338,10 +338,12 @@ export function drawSummerLake(colors, time, sky) {
   if (hasWaterInFront()) {
     drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), SHORE_Y - 4);
   }
-  drawCached("summerLake", colors, () => drawSummerLakeLand(colors));
+  drawCached("summerLake", colors, (dayColors) => drawSummerLakeLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("summerLake-trees", colors, () => drawModels(SUMMER_LAKE_MODELS, colors, "front"));
+  drawCached("summerLake-trees", colors, (dayColors) =>
+    drawModels(SUMMER_LAKE_MODELS, dayColors, "front"),
+  );
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SUMMER_LAKE_MODELS, colors, time, sky, "front");
 

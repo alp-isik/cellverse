@@ -415,10 +415,12 @@ function drawRainforestLand(colors) {
 export function drawRainforest(colors, time, sky) {
   // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, SHORE_Y + 6);
-  drawCached("rainforest", colors, () => drawRainforestLand(colors));
+  drawCached("rainforest", colors, (dayColors) => drawRainforestLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("rainforest-trees", colors, () => drawModels(RAINFOREST_MODELS, colors, "front"));
+  drawCached("rainforest-trees", colors, (dayColors) =>
+    drawModels(RAINFOREST_MODELS, dayColors, "front"),
+  );
   drawModelsEachFrame(RAINFOREST_MODELS, colors, time, sky, "front");
   drawButterflies(RAINFOREST_BUTTERFLIES, time, sky);
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);

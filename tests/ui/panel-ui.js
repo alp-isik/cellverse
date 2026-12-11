@@ -1285,6 +1285,9 @@ describe("the panel for screen readers and the keyboard", () => {
 
   it("moves the focus between the tabs with the arrow keys, opens one with Enter, and only the open tab is in the Tab order", async () => {
     const getFocusId = () => page.evaluate(() => document.activeElement.id);
+    // A still clock, so the status changes only when a key moves the hour. The test opens the globe,
+    // which takes a few seconds, and the running clock could pass a 10-minute mark meanwhile.
+    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
     const statusBefore = await page.textContent("#panel-status");
     assert.equal(await page.getAttribute("#tab-globe", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "0");
@@ -1322,7 +1325,7 @@ describe("the panel for screen readers and the keyboard", () => {
       true,
     );
     // The arrow keys on a tab do not move the hour.
-    assert.equal((await page.textContent("#panel-status")).slice(0, 15), statusBefore.slice(0, 15));
+    assert.equal(await page.textContent("#panel-status"), statusBefore);
   });
 
   it("turns the single-key shortcuts off and on with Keys in the i tab, and keeps the choice", async () => {

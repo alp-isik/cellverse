@@ -14,18 +14,19 @@ export function mixColors(color, otherColor, amount) {
 }
 
 // The snow on the mountains catches the moonlight, so the tint darkens these colors less than the rest.
-// Without it, the shaded snow at night was almost as dark as the rock.
+// Without it, the shaded snow at night was almost as dark as the rock. A cache gives the snow this
+// share with drawWithTintShare (see mountains.js).
 const MOONLIT_COLOR_NAMES = ["mountainSnow", "farMountainSnow", "mountainSnowShade"];
-const MOONLIT_TINT_SHARE = 0.7;
+export const MOONLIT_TINT_SHARE = 0.7;
 
 // Returns a copy of a color set, with every color mixed toward the tint color.
-// This makes the ground dark at night and warm at dusk. A number in the set, like frostShare (see
-// frost.js), stays as it is.
+// This makes the ground dark at night and warm at dusk. A value that is not a color, like frostShare
+// (see frost.js) or isStrongWind, stays as it is.
 export function tintColors(colors, tintColor, amount) {
   const tinted = {};
   for (const name of Object.keys(colors)) {
     const value = colors[name];
-    if (typeof value === "number") {
+    if (typeof value === "number" || typeof value === "boolean") {
       tinted[name] = value;
       continue;
     }
@@ -40,6 +41,37 @@ export function tintColors(colors, tintColor, amount) {
     }
   }
   return tinted;
+}
+
+// What the day colors of a part say about the sky: no tint, and no night.
+const DAY_SKY = { skyTint: "#ffffff", skyTintAmount: 0, nightShare: 0 };
+
+// The colors a scene part is drawn in now: dayColors tinted toward skyTint, for dawn, dusk or night.
+// They also hold the tint, its amount and how dark it is (nightShare, 0 by day and 1 at night), for
+// a part with its own colors, like a farm. And they hold the day colors, so a cache can draw the part
+// in day colors and lay the tint over the copy (see getCachedCanvas in canvas.js).
+export function makeShownColors(dayColors, skyTint, skyTintAmount, nightShare) {
+  const shown = tintColors(dayColors, skyTint, skyTintAmount);
+  shown.skyTint = skyTint;
+  shown.skyTintAmount = skyTintAmount;
+  shown.nightShare = nightShare;
+  shown.dayColors = { ...dayColors, ...DAY_SKY };
+  return shown;
+}
+
+// Makes a color set from another one with makeColors, like the colors of one pine from the winter
+// colors. When colors are shown colors (see makeShownColors), the new set is made from their day
+// colors and tinted the same way, so a cache can still draw it in day colors.
+export function deriveColors(colors, makeColors) {
+  if (colors.dayColors === undefined) {
+    return makeColors(colors);
+  }
+  return makeShownColors(
+    makeColors(colors.dayColors),
+    colors.skyTint,
+    colors.skyTintAmount,
+    colors.nightShare,
+  );
 }
 
 // Mixes two color sets that have the same names. Numbers in the sets mix too.
