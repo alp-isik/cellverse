@@ -46,7 +46,7 @@ npm start
 
 ## Your location
 
-The page asks for your location only after a click on "Use my location". A rounded location goes to Open-Meteo for the weather, to BigDataCloud for the place name, and to OpenStreetMap for the water near you. Nothing else leaves the browser. Without it, the clock shows Oslo. [The details](docs/features.md#your-location-and-your-data).
+The page asks for your location only after a click on the house in the place card of the Globe view. A rounded location goes to Open-Meteo for the weather, to BigDataCloud for the place name, and to OpenStreetMap for the water near you. Nothing else leaves the browser. Without it, the clock shows Oslo. [The details](docs/features.md#your-location-and-your-data).
 
 ## Credits
 
