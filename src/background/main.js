@@ -27,7 +27,6 @@ import {
   isCameraMoving,
   pauseTourFromAddress,
   updateCamera,
-  updateCameraSink,
 } from "./world/camera.js";
 import { drawWorld, skyLayer } from "./world/world-view.js";
 import { startWeather } from "./weather/weather.js";
@@ -40,7 +39,15 @@ import { drawLightningBolt } from "./weather/thunder.js";
 import { drawBalloons } from "./places/balloons.js";
 import { drawEditBoxes, isEditMode } from "../ui/edit.js";
 import { setFrameMs, showLook } from "../ui/look.js";
-import { drawGlobe, isGlobeMoving, isGlobeShown } from "./globe/globe.js";
+import {
+  drawGlobe,
+  getCameraTiltSteps,
+  getGlobeShareOnScreen,
+  isGlobeMoving,
+  isGlobeShown,
+  isGlobeZooming,
+  updateGlobeTransition,
+} from "./globe/globe.js";
 import { isDraggingGlobe } from "../ui/globe-drag.js";
 import { placeCityButtons } from "../ui/globe-city-buttons.js";
 
@@ -108,15 +115,16 @@ function drawSkyLayer(sky, time) {
 // that moves in the world. The camera is the viewer, so it moves on the real seconds (realTime).
 function putWorldOnScreen(now, time, realTime, sky) {
   const cameraPosition = updateCamera(getSeason(now), realTime);
-  // After a zoom from the globe, the camera looks up at the sky and sinks down (see updateCameraSink):
-  // the sky and the land move down together, and the top band of the sky goes on above them.
-  const sinkSteps = toFinePixel(updateCameraSink(realTime));
-  if (sinkSteps > 0) {
+  // On the way between the globe and the scene, the camera looks up at the sky (see
+  // globe-transition.js): the sky and the land move down together, and the top band of the sky goes
+  // on above them.
+  const tiltSteps = toFinePixel(getCameraTiltSteps());
+  if (tiltSteps > 0) {
     ctx.fillStyle = sky.skyColors.bands[0];
-    ctx.fillRect(0, 0, WIDTH, sinkSteps);
+    ctx.fillRect(0, 0, WIDTH, tiltSteps);
   }
   ctx.save();
-  ctx.translate(0, sinkSteps);
+  ctx.translate(0, tiltSteps);
   drawWorld(cameraPosition, {
     skyColors: sky.skyColors,
     time: time,
@@ -126,6 +134,13 @@ function putWorldOnScreen(now, time, realTime, sky) {
   ctx.restore();
   // The rain and the snow fall in front of the camera, so they do not move with it.
   drawWeatherInFront(sky.skyColors, time);
+  // While the globe and the scene fade into each other, the globe shows over the scene, partly
+  // see-through. The display mode converts both together (showLook).
+  const globeShare = getGlobeShareOnScreen();
+  if (globeShare > 0) {
+    drawGlobe(now, globeShare);
+    placeCityButtons();
+  }
   if (isEditMode()) {
     drawEditBoxes();
   }
@@ -150,9 +165,10 @@ function showLandOfPlace() {
 }
 
 // Draws the sky and the scenes on their layers again, and puts them on the screen. In the Globe view
-// it draws the globe instead (see globe.js).
+// it draws the globe instead (see globe.js), and on the way between them both.
 export function drawFrame() {
-  if (isGlobeShown()) {
+  updateGlobeTransition();
+  if (getGlobeShareOnScreen() >= 1) {
     lastLayerTime = performance.now() / 1000;
     drawGlobe(getPageTime());
     placeCityButtons();
@@ -172,15 +188,23 @@ export function drawFrame() {
 
 // Runs once for every frame of the screen, about 60 times per second. The scene is drawn 30 or 60 times
 // per second (see frame-rate.js): 60 while the camera moves, so the reflection on the water stays under
-// the sun or moon, and while the day runs faster than the real time, so the sky moves smoothly. On a
-// faster screen, the finished layers are put together in the frames between, so a slide stays smooth.
+// the sun or moon, and while the day runs faster than the real time, so the sky moves smoothly. On the
+// way between the globe and the scene it is 60 also on a slow device. On a faster screen, the finished
+// layers are put together in the frames between, so a slide stays smooth. The way between the globe
+// and the scene draws whole frames only, because the globe goes over the layers.
 function onScreenFrame() {
   // Ask for the next frame first. If this drawing stops on an error, the next frame still comes,
   // so the scene does not freeze while the clock goes on.
   requestAnimationFrame(onScreenFrame);
   const realTime = performance.now() / 1000;
-  const isViewMoving = isGlobeShown() ? isDraggingGlobe() || isGlobeMoving() : isCameraMoving();
-  const framesPerSecond = getFramesPerSecond(isViewMoving, getPageSpeed(), averageDrawingMs);
+  const isTransition = isGlobeZooming();
+  const isViewMoving = isGlobeMoving() || (isGlobeShown() ? isDraggingGlobe() : isCameraMoving());
+  const framesPerSecond = getFramesPerSecond(
+    isViewMoving,
+    getPageSpeed(),
+    averageDrawingMs,
+    isTransition,
+  );
   // 0.9 leaves room for screen frames that come a little early, so a 60 Hz screen does not skip
   // every other drawing.
   if (realTime - lastLayerTime >= 0.9 / framesPerSecond) {
@@ -189,7 +213,7 @@ function onScreenFrame() {
     // Each new drawing counts for a tenth of the average, so one slow drawing does not change much.
     averageDrawingMs = averageDrawingMs * 0.9 + (performance.now() - drawingStart) * 0.1;
     setFrameMs(averageDrawingMs);
-  } else if (isCameraMoving() && !isGlobeShown()) {
+  } else if (isCameraMoving() && !isGlobeShown() && !isTransition) {
     const now = getPageTime();
     const time = getWorldSeconds();
     putWorldOnScreen(now, time, realTime, getSkyState(now, time));

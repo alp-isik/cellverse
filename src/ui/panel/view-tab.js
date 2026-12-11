@@ -4,7 +4,8 @@
 
 import { setTestValue } from "../../core/test-values.js";
 import { getTourSpeed, isTourMode } from "../../background/world/camera.js";
-import { isGlobeChosen, isGlobeShown, setGlobeShown } from "../../background/globe/globe.js";
+import { isGlobeChosen, setGlobeShown } from "../../background/globe/globe.js";
+import { isEditMode } from "../edit.js";
 
 const tourButtons = document.querySelectorAll("[data-tour]");
 const viewButtons = document.querySelectorAll("[data-view]");
@@ -59,13 +60,15 @@ export function toggleTour() {
 }
 
 // Lights the picked button of each row. The view can change outside the panel, like after a click on a
-// city of the globe, so this runs 5 times per second too (see panel.js).
+// city of the globe, so this runs 5 times per second too (see panel.js). The View row follows the
+// pick at once, also while the way to the picked view still runs (see globe-transition.js). The edit
+// mode always shows the scene.
 export function showViewButtons() {
   const activeTour = getActiveTour();
   tourButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.tour === activeTour));
   });
-  const activeView = isGlobeShown() ? "globe" : "scene";
+  const activeView = isGlobeChosen() && !isEditMode() ? "globe" : "scene";
   viewButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.view === activeView));
   });

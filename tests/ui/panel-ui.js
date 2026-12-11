@@ -682,6 +682,11 @@ describe("the Globe view", () => {
     await openPage("?season=winter&hour=12&globe&edit");
     await page.waitForSelector("#panel:not([hidden])");
     await page.keyboard.press("g");
+    // The edit mode shows the scene, so the pick changes with no way between them.
+    assert.equal(
+      await importInPage("/src/background/globe/globe.js", "return module.isGlobeZooming()"),
+      false,
+    );
     await page.keyboard.press("e");
     assert.equal(await getPickedView(), "scene");
     await waitForLabel(/^A pixel-art scene of /);
@@ -788,16 +793,21 @@ describe("the Globe view", () => {
     await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
   }
 
-  // Notes in the page when the scene shows with the camera tilted up at the sky, so a test can see
-  // the sink after the zoom (see startCameraSink in camera.js).
-  function watchForSink() {
+  // Notes in the page what the way between the globe and the scene shows in each frame (see
+  // globe-transition.js): window.sawFade when the globe and the scene showed together, and
+  // window.mostSceneTilt, the most grid steps the camera looked up while the scene was the main picture.
+  function watchTheWay() {
     return page.evaluate(async () => {
-      const cameraModule = await import("/src/background/world/camera.js");
       const globeModule = await import("/src/background/globe/globe.js");
-      window.sawSink = false;
+      window.sawFade = false;
+      window.mostSceneTilt = 0;
       const watch = () => {
-        if (!globeModule.isGlobeShown() && cameraModule.camera.sinkStartTime !== null) {
-          window.sawSink = true;
+        const globeShare = globeModule.getGlobeShareOnScreen();
+        if (globeShare > 0 && globeShare < 1) {
+          window.sawFade = true;
+        }
+        if (!globeModule.isGlobeShown()) {
+          window.mostSceneTilt = Math.max(window.mostSceneTilt, globeModule.getCameraTiltSteps());
         }
         requestAnimationFrame(watch);
       };
@@ -805,29 +815,126 @@ describe("the Globe view", () => {
     });
   }
 
-  it("opens the scene of a city after a click on it, with a zoom and a sink", async () => {
+  // What the page shows of the way between the globe and the scene now.
+  function getWayState() {
+    return page.evaluate(async () => {
+      const globeModule = await import("/src/background/globe/globe.js");
+      const cameraModule = await import("/src/background/world/camera.js");
+      return {
+        isGlobeShown: globeModule.isGlobeShown(),
+        isZooming: globeModule.isGlobeZooming(),
+        tiltSteps: globeModule.getCameraTiltSteps(),
+        isCameraMoving: cameraModule.isCameraMoving(),
+      };
+    });
+  }
+
+  // waitForFunction does not wait for an async check, so the page waits in a loop of its own.
+  function waitForWayEnd() {
+    return page.evaluate(async () => {
+      const globeModule = await import("/src/background/globe/globe.js");
+      const endMs = performance.now() + 5000;
+      while (globeModule.isGlobeZooming()) {
+        if (performance.now() > endMs) {
+          throw new Error("The way between the globe and the scene did not end.");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    });
+  }
+
+  const SCENE_AT_REST = {
+    isGlobeShown: false,
+    isZooming: false,
+    tiltSteps: 0,
+    isCameraMoving: false,
+  };
+  const GLOBE_AT_REST = {
+    isGlobeShown: true,
+    isZooming: false,
+    tiltSteps: 0,
+    isCameraMoving: false,
+  };
+
+  it("opens the scene of a city after a click on it, with a zoom, a fade and a sink", async () => {
     await openGlobeWithMap();
-    await watchForSink();
+    await watchTheWay();
     const paris = getCity("Paris");
     await paris.click();
-    // The zoom takes about 1.5 seconds: the globe shows while it runs.
-    assert.equal(
-      await importInPage("/src/background/globe/globe.js", "return module.isGlobeZooming()"),
-      true,
-    );
+    // The way takes about 2.7 seconds: the globe shows while it zooms.
+    const start = await getWayState();
+    assert.equal(start.isZooming, true);
+    assert.equal(start.isGlobeShown, true);
     await waitForLabel(/^A pixel-art scene of .*Paris/);
     assert.equal(await page.textContent("#place-text"), "Paris, France");
     assert.equal(await getPickedView(), "scene");
-    // The scene opened with the camera up at the sky, and it sinks down to the normal view.
-    await page.waitForFunction(() => window.sawSink === true, null, { timeout: 3000 });
-    await page.waitForFunction(
-      async () => {
-        const cameraModule = await import("/src/background/world/camera.js");
-        return !cameraModule.isCameraMoving();
-      },
-      null,
-      { timeout: 3000 },
-    );
+    await waitForWayEnd();
+    assert.deepEqual(await getWayState(), SCENE_AT_REST);
+    // The scene faded in over the globe with the camera up at the sky, and sank down to the normal view.
+    assert.equal(await page.evaluate(() => window.sawFade), true);
+    assert.ok((await page.evaluate(() => window.mostSceneTilt)) > 30);
+  });
+
+  it("rises out of the scene after G, and zooms out to the globe with the camera still", async () => {
+    await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+    await watchTheWay();
+    await page.keyboard.press("g");
+    // The View row follows the press at once. First the camera rises in the scene.
+    assert.equal(await getPickedView(), "globe");
+    const start = await getWayState();
+    assert.equal(start.isZooming, true);
+    assert.equal(start.isGlobeShown, false);
+    await waitForWayEnd();
+    assert.deepEqual(await getWayState(), GLOBE_AT_REST);
+    assert.equal(await page.evaluate(() => window.sawFade), true);
+    assert.ok((await page.evaluate(() => window.mostSceneTilt)) > 30);
+    await waitForLabel(/^The Earth from space/);
+    // The city buttons hide on the way, and show again on the still globe.
+    assert.equal(await getCity("Paris").isVisible(), true);
+  });
+
+  it("zooms into the shown place after G on the globe, and ends in the scene", async () => {
+    await openGlobeWithMap();
+    await watchTheWay();
+    await page.keyboard.press("g");
+    assert.equal(await getPickedView(), "scene");
+    assert.equal((await getWayState()).isZooming, true);
+    // No city button shows while the globe zooms.
+    assert.equal(await page.locator(".globe-city:not([hidden])").count(), 0);
+    await waitForWayEnd();
+    assert.deepEqual(await getWayState(), SCENE_AT_REST);
+    assert.equal(await page.evaluate(() => window.sawFade), true);
+    await waitForLabel(/^A pixel-art scene of .*Oslo/);
+  });
+
+  it("turns the way back from where it is after a second G", async () => {
+    await page.keyboard.press("g");
+    await page.waitForTimeout(300);
+    await page.keyboard.press("g");
+    assert.equal(await getPickedView(), "scene");
+    assert.doesNotMatch(await getAddress(), /[?&]globe/);
+    // The way back is as long as the way out so far, not a whole new way of 2.7 seconds.
+    const backStart = Date.now();
+    await waitForWayEnd();
+    assert.ok(Date.now() - backStart < 1500, `the way back took ${Date.now() - backStart} ms`);
+    assert.deepEqual(await getWayState(), SCENE_AT_REST);
+
+    // 3 presses fast end on the globe.
+    await page.keyboard.press("g");
+    await page.keyboard.press("g");
+    await page.keyboard.press("g");
+    await waitForWayEnd();
+    assert.equal(await getPickedView(), "globe");
+    assert.deepEqual(await getWayState(), GLOBE_AT_REST);
+  });
+
+  it("switches the view at once with less motion", async () => {
+    await openPage("?season=winter&hour=12", { reducedMotion: "reduce" });
+    await page.waitForSelector("#panel:not([hidden])");
+    await page.keyboard.press("g");
+    assert.deepEqual(await getWayState(), GLOBE_AT_REST);
+    await page.keyboard.press("g");
+    assert.deepEqual(await getWayState(), SCENE_AT_REST);
   });
 
   it("does not open a city after a drag that starts on it", async () => {
