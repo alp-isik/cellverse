@@ -687,7 +687,7 @@ describe("the Globe view", () => {
     await waitForLabel(/^A pixel-art scene of /);
   });
 
-  // The box of the place card, and whether its title shows.
+  // The box of the place card, and whether its top shows (the title or the pin before the place name).
   function getCard() {
     return page.evaluate(() => {
       const box = document.getElementById("clock-container").getBoundingClientRect();
@@ -696,7 +696,9 @@ describe("the Globe view", () => {
         right: box.right,
         top: box.top,
         bottom: box.bottom,
-        hasTitle: document.getElementById("place-card-title").checkVisibility(),
+        hasTop:
+          document.getElementById("place-card-title").checkVisibility() ||
+          document.getElementById("place-pin").checkVisibility(),
       };
     });
   }
@@ -705,7 +707,7 @@ describe("the Globe view", () => {
     await page.keyboard.press("g");
     await waitForLabel(/^The Earth from space/);
     const card = await getCard();
-    assert.equal(card.hasTitle, true);
+    assert.equal(card.hasTop, true);
     assert.ok(card.right >= 1280 - 40, `the card ends at ${card.right}`);
     assert.ok(card.top <= 40, `the card starts at ${card.top}`);
     assert.ok(card.left > 640, `the card starts at x ${card.left}, in the middle`);
@@ -713,26 +715,27 @@ describe("the Globe view", () => {
     await page.keyboard.press("g");
     await waitForLabel(/^A pixel-art scene of /);
     const scene = await getCard();
-    assert.equal(scene.hasTitle, false);
+    assert.equal(scene.hasTop, false);
     // In the scene the clock stands in the middle again.
     assert.ok(Math.abs((scene.left + scene.right) / 2 - 640) < 2);
   });
 
-  // The title of the card: its text, and its icon by the width of the drawn icon (the pin is 5 pixels
-  // wide, the house 7, and the outline adds 2).
-  function getCardTitle() {
+  // The top of the card: the title ("Your location" with a house), or a pin before the place name.
+  function getCardTop() {
     return page.evaluate(() => ({
-      text: document.getElementById("place-card-title-text").textContent,
-      icon: { 7: "pin", 9: "house" }[document.getElementById("place-card-icon").width],
-      isShown: document.getElementById("place-card-title").checkVisibility(),
+      title: document.getElementById("place-card-title").checkVisibility()
+        ? document.getElementById("place-card-title-text").textContent
+        : null,
+      hasPin: document.getElementById("place-pin").checkVisibility(),
+      placeName: document.getElementById("place-text").textContent,
     }));
   }
 
-  it("names the card: a house and Your location for the visitor's place, a pin and the name for a city", async () => {
+  it("titles the card Your location for the visitor's place, and puts a pin before another place's name", async () => {
     // A first visit: the start place is not the visitor's location.
     await openPage("?season=winter&hour=12&globe");
     await waitForLabel(/^The Earth from space/);
-    assert.deepEqual(await getCardTitle(), { text: "Oslo", icon: "pin", isShown: true });
+    assert.deepEqual(await getCardTop(), { title: null, hasPin: true, placeName: "Oslo, Norway" });
 
     // A visitor whose browser gave the location.
     await page.evaluate(() =>
@@ -740,7 +743,9 @@ describe("the Globe view", () => {
     );
     await page.reload();
     await waitForLabel(/^The Earth from space/);
-    assert.deepEqual(await getCardTitle(), { text: "Your location", icon: "house", isShown: true });
+    const ownPlace = await getCardTop();
+    assert.equal(ownPlace.title, "Your location");
+    assert.equal(ownPlace.hasPin, false);
 
     // A searched city, and back home with the house button.
     const tokyo = { name: "Tokyo", country: "Japan", latitude: 35.69, longitude: 139.69 };
@@ -754,15 +759,11 @@ describe("the Globe view", () => {
     await page.keyboard.type("Tokyo");
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(
-      () => document.getElementById("place-card-title-text").textContent === "Tokyo",
-    );
-    assert.deepEqual(await getCardTitle(), { text: "Tokyo", icon: "pin", isShown: true });
+    await page.waitForFunction(() => document.getElementById("place-pin").checkVisibility());
+    assert.deepEqual(await getCardTop(), { title: null, hasPin: true, placeName: "Tokyo, Japan" });
     await page.click("#place-home");
-    await page.waitForFunction(
-      () => document.getElementById("place-card-title-text").textContent === "Your location",
-    );
-    assert.equal((await getCardTitle()).icon, "house");
+    await page.waitForFunction(() => document.getElementById("place-card-title").checkVisibility());
+    assert.equal((await getCardTop()).hasPin, false);
   });
 
   it("keeps the card at the top on a phone, above the open panel", async () => {
@@ -770,7 +771,7 @@ describe("the Globe view", () => {
     await page.click("#panel-show");
     const card = await getCard();
     const panelTop = await page.$eval("#panel", (panel) => panel.getBoundingClientRect().top);
-    assert.equal(card.hasTitle, true);
+    assert.equal(card.hasTop, true);
     assert.ok(card.top <= 40, `the card starts at ${card.top}`);
     assert.ok(card.bottom <= panelTop, `the card ends at ${card.bottom}, the panel at ${panelTop}`);
     assert.ok(card.left >= 0 && card.right <= 390, `the card is ${card.left} to ${card.right}`);

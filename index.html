@@ -33,18 +33,20 @@
 
     <div id="clock-container">
       <!-- In the Globe view, the place name, the clock and the weather line form the place card in the
-           top right corner (see place-card.js). This is its title, shown only there: a house and "Your
-           location", or a pin and the name of another city. -->
+           top right corner (see place-card.js). This is its title, shown only there and only for the
+           visitor's own place: a house and "Your location". -->
       <div id="place-card-title">
         <canvas id="place-card-icon" class="pixel-text" aria-hidden="true"></canvas>
         <canvas id="place-card-title-pixels" class="pixel-text" aria-hidden="true"></canvas>
-        <span id="place-card-title-text" class="visually-hidden"></span>
+        <span id="place-card-title-text" class="visually-hidden">Your location</span>
       </div>
       <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
              A click opens the city search right under it (see city-search.js). While a searched city
              shows, a house next to the name goes back to the visitor's own place. -->
       <div id="place-area">
         <div id="place-row">
+          <!-- In the place card, a pin before the name of a place that is not the visitor's own. -->
+          <canvas id="place-pin" class="pixel-text" aria-hidden="true"></canvas>
           <button
             id="place"
             type="button"
