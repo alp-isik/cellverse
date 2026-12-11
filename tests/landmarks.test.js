@@ -26,6 +26,11 @@ describe("the landmark of a place", () => {
     expect(isLandmarkShown("Blue Mosque")).toBe(false);
   });
 
+  it("is the city's own landmark for a city under 100 000 people, with ø in its name", () => {
+    showSkylineForCity({ name: "Tromsø", country_code: "NO", population: 41915 });
+    expect(isLandmarkShown("Arctic Cathedral")).toBe(true);
+  });
+
   it("is the landmark of the area for a small town in it", () => {
     showSkylineForCity({
       name: "Göreme",
