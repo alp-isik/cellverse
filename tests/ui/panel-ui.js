@@ -31,6 +31,7 @@ beforeEach(async () => {
   page = await newTestPage(browser, { viewport: { width: 1280, height: 720 } });
   await page.goto(server.url + "?season=winter&hour=12");
   await page.waitForSelector("#panel:not([hidden])");
+  await waitForWinterDate();
 });
 
 // A page left open keeps drawing, and slows the tests after it.
@@ -48,6 +49,24 @@ function getPickedCell() {
 
 function getOpenTab() {
   return page.getAttribute('#panel [role="tab"][aria-selected="true"]', "id");
+}
+
+// When the climate of the place comes in, ?season=winter moves the date to the middle month of its
+// winter (see followTestSeason in world-tab.js). The climate can come late on a slow machine, so a
+// test that reads or sets the date waits for that move first.
+function waitForWinterDate() {
+  return page.evaluate(async () => {
+    const { place } = await import("/src/place/place.js");
+    const { getPlaceSeasons } = await import("/src/place/climate.js");
+    const { getMiddleMonthOfSeason } = await import("/src/background/sky/sun.js");
+    const { getPageTime, toShownTime } = await import("/src/core/time.js");
+    const isDateMoved = () =>
+      getPlaceSeasons(place.latitude, place.longitude) !== null &&
+      toShownTime(getPageTime()).getMonth() === getMiddleMonthOfSeason("winter");
+    while (!isDateMoved()) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  });
 }
 
 // Opens the page in a new browser window with its own options, like a screen size or less motion.
@@ -1089,20 +1108,7 @@ describe("the date in the status line", () => {
     // 20:00 UTC is Wednesday 21:00 in Oslo and Thursday 05:00 in Tokyo.
     await openPage("?season=winter&hour=12", { timezoneId: "Europe/Oslo" });
     await page.waitForSelector("#panel:not([hidden])");
-    // When the climate of the place comes in, ?season= moves the date to the middle month of its
-    // winter (see followTestSeason in world-tab.js). So the test sets its time after that move.
-    await page.evaluate(async () => {
-      const { place } = await import("/src/place/place.js");
-      const { getPlaceSeasons } = await import("/src/place/climate.js");
-      const { getMiddleMonthOfSeason } = await import("/src/background/sky/sun.js");
-      const { getPageTime, toShownTime } = await import("/src/core/time.js");
-      const isDateMoved = () =>
-        getPlaceSeasons(place.latitude, place.longitude) !== null &&
-        toShownTime(getPageTime()).getMonth() === getMiddleMonthOfSeason("winter");
-      while (!isDateMoved()) {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      }
-    });
+    await waitForWinterDate();
     await page.evaluate(async () => {
       const time = await import("/src/core/time.js");
       time.setPageSpeed(0);
