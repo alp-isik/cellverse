@@ -66,6 +66,7 @@ export const PLACE_LANDMARKS = {
   "US/New York": ["Empire State Building"],
   "JP/Tokyo": ["Tokyo Tower"],
   "IT/Rome": ["Colosseum"],
+  "DE/Berlin": ["Brandenburg Gate"],
 };
 
 // The landmarks of a whole area, by the country code and the province (admin1 in the geocoding

@@ -501,6 +501,62 @@ def atakule():
                'g': '#2c4a66', 'a': '#d84a3a'}
 
 
+def berlin():
+    # The Brandenburg Gate: 6 sandstone columns with 5 passages (the middle one wider), under a band
+    # of carved blocks and a stepped attic, with the green bronze quadriga on top: Victoria with her
+    # staff in a chariot pulled by 4 horses.
+    width, height = 54, 32
+    g = Grid(width, height)
+    # The steps under the gate.
+    g.rect(0, 30, width - 1, 31, 'c')
+    g.rect(0, 30, width - 1, 30, 'l')
+    g.rect(0, 31, width - 1, 31, 'h')
+    # The passages, darkest under the band, then the columns: lit on the left, shaded on the right.
+    g.rect(1, 19, 52, 29, 'k')
+    g.rect(1, 19, 52, 20, 'd')
+    for left in (1, 10, 19, 32, 41, 50):
+        g.rect(left, 19, left, 29, 'l')
+        g.rect(left + 1, 19, left + 1, 29, 'c')
+        g.rect(left + 2, 19, left + 2, 29, 'h')
+        # The capital and the base stick out a little.
+        g.rect(left - 1, 19, left + 3, 19, 'l')
+        g.rect(left - 1, 29, left + 3, 29, 'c')
+    # The band over the columns, with its carved blocks, and a shade line under it.
+    g.rect(0, 15, width - 1, 18, 'c')
+    g.rect(0, 15, width - 1, 15, 'l')
+    for x in range(2, width - 2, 3):
+        g.rect(x, 16, x, 17, 'm')
+    g.rect(0, 18, width - 1, 18, 'h')
+    # The stepped attic: a low step over the whole gate, and the high middle with its relief.
+    g.rect(3, 12, width - 4, 14, 'c')
+    g.rect(3, 12, width - 4, 12, 'l')
+    g.rect(width - 4, 12, width - 4, 14, 'h')
+    g.rect(16, 9, 37, 14, 'c')
+    g.rect(16, 9, 37, 9, 'l')
+    g.rect(16, 10, 16, 14, 'l')
+    g.rect(37, 10, 37, 14, 'h')
+    g.rect(18, 11, 35, 13, 'm')
+    # The quadriga: 4 horses with raised heads, the chariot, Victoria with her wings, and her staff
+    # with the wreath on top.
+    g.rect(17, 6, 36, 8, 'q')
+    for head in (17, 21, 31, 35):
+        g.rect(head, 4, head + 1, 5, 'q')
+        g.put(head, 4, 'p')
+    for leg in (18, 22, 32, 36):
+        g.put(leg, 8, '.')
+    g.rect(23, 5, 30, 8, 'n')
+    g.rect(23, 5, 23, 8, 'p')
+    g.rect(25, 1, 27, 5, 'q')
+    g.put(25, 2, 'p')
+    g.put(26, 0, 'q')
+    g.rect(23, 2, 24, 3, 'q')
+    g.rect(28, 2, 29, 3, 'n')
+    g.rect(31, 0, 31, 5, 'n')
+    g.rect(30, 0, 32, 0, 'q')
+    return g, {'c': '#d6c296', 'l': '#ebdcb6', 'h': '#a99068', 'm': '#bea67a', 'k': '#4e4032',
+               'd': '#3a2f25', 'q': '#4f7d68', 'p': '#7eab94', 'n': '#36594b'}
+
+
 # Each landmark by its name: the function that draws it, what it shows, and what each character is.
 # Which place shows which landmarks is in PLACE_LANDMARKS in src/background/places/skyline.js.
 LANDMARKS = {
@@ -532,6 +588,9 @@ LANDMARKS = {
     'Rock Chimneys': (cappadocia, 'The rock chimneys of Cappadocia: cones of pale stone, some with a dark cap of hard rock, with doors and windows cut into the rock, in front of a ridge with a pink band.',
                       {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'k': 'the doors and windows', 'r': 'the ridge',
                        'p': 'its pink band', 'm': 'the dark caps', 'n': 'their lit side'}),
+    'Brandenburg Gate': (berlin, 'The Brandenburg Gate: 6 sandstone columns with 5 dark passages, the middle one wider, under a band of carved blocks and a stepped attic, with the green bronze quadriga on top.',
+                         {'c': 'the stone', 'l': 'its lit side', 'h': 'its shade', 'm': 'the carved blocks and the relief',
+                          'k': 'the passages', 'd': 'their darkest shade', 'q': 'the bronze', 'p': 'its lit side', 'n': 'its shade'}),
     'Atakule': (atakule, 'Atakule: a slim concrete tower with a round head, a band of blue glass and a small dome, over a low shopping centre.',
                 {'c': 'the concrete', 'l': 'its lit side', 'h': 'its shade and the mast', 'b': 'the glass', 'q': 'its lit edge',
                  'g': 'the window frames', 'a': 'the red light on the mast'}),

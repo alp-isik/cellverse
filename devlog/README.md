@@ -260,6 +260,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Fixed: G in the edit mode turned the globe on but never off. It now flips the visitor's pick, so the scene stays after the edit mode.
 - Fixed, from an accessibility check of the panel: the panel scrolls on a low screen or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast; a picked city's name is read out at once; W or M moves the focus to the open tab when its button hides; Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (was 36 seconds, with no change in the spoken time). 6 new UI tests, each failed before. The code review found that a tiny rounding error made the paused slider stick on about 1 minute in 3: the minute of the day now rounds to whole milliseconds first.
 - Added: more spring trees by place: pink cherry in Korea and Washington D.C., apple blossom in the Hardanger villages (white with a pink blush), and white plum blossom in China.
+- Added: a landmark for Berlin, the Brandenburg Gate: 6 sandstone columns with dark passages, the stepped attic and the green bronze quadriga.
 - Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
 
 ![The Globe view at dusk on the equinox](images/54-globe.png)

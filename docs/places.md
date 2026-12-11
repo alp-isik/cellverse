@@ -1,7 +1,7 @@
 # Places and their landmarks
 
 
-Last update: 2026-11-25.
+Last update: 2026-12-11.
 
 ## Rules
 
@@ -22,6 +22,7 @@ Last update: 2026-11-25.
 - [x] **Tokyo, Japan:** Tokyo Tower.
 - [x] **Rome, Italy:** the Colosseum.
 - [x] **Ankara, Türkiye:** Anıtkabir, with a Turkish flag, and Atakule.
+- [x] **Berlin, Germany:** the Brandenburg Gate.
 - [x] **Cappadocia, Türkiye** (area: Nevşehir Province): the rock chimneys, and hot-air balloons at sunrise in calm weather.
 
 ## Europe
@@ -37,7 +38,7 @@ Last update: 2026-11-25.
 - [ ] **Riga, Latvia:** the House of the Blackheads.
 - [ ] **Vilnius, Lithuania:** Gediminas Tower on its hill.
 - [ ] **Warsaw, Poland:** the Palace of Culture and Science.
-- [ ] **Berlin, Germany:** the Brandenburg Gate. Later the TV Tower.
+- [ ] **Berlin:** later the TV Tower.
 - [ ] **Prague, Czechia:** Prague Castle above the river. Later the Charles Bridge.
 - [ ] **Vienna, Austria:** the Giant Ferris Wheel (Riesenrad).
 - [ ] **Bratislava, Slovakia:** the castle on its hill.
