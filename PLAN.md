@@ -126,7 +126,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - Each card needs the climate and weather of its place: the offline climate grid has them, so the cards do not hit the Open-Meteo limit.
   - Open: how a visitor adds and removes a pin (the city search?), how many fit, and where the cards go on a phone.
   - With the planet (Alp, 2026-12-10: "looking at the world from outer space too we can still have those pinned stuff on the side and zoom into there"): the cards stay on the side in the planet view too, and a click on a card zooms down to that place, the same zoom as a click on a name on the globe. So build the zoom once for both.
-- [ ] **A time format switch** (Alp, 2026-12-11: "let the user arrange how the time shows to them, maybe even in us they dont want that and wanna see 24hrs"). Now the clock follows the browser language (`ui/visitor-format.js`), so an en-US browser gets 12 hours. Add Auto, 24 h and 12 h in the panel, saved in the browser.
+- [x] **A time format switch** (Alp, 2026-12-11: "let the user arrange how the time shows to them, maybe even in us they dont want that and wanna see 24hrs"). Now the clock follows the browser language (`ui/visitor-format.js`), so an en-US browser gets 12 hours. Done: Auto, 24 h and 12 h in the new settings tab (a gear), saved in the browser.
 - [ ] Maybe the pixel font in the panels (idea from Alp, 2026-11-21: pixel art for all indicators).
 
 ### Screens and devices
@@ -135,6 +135,10 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 - [ ] iPad: "Add to Home Screen" in Safari opens it full screen. iPadOS cannot use a web page as the wallpaper or as a widget.
 - [ ] PC: install it as an app from Chrome or Edge, in a small window with no browser bars. Keep it on top with PowerToys "Always On Top", or use it as the wallpaper with Lively Wallpaper (a free Windows app that shows a web page as the wallpaper).
 - [ ] A small screen-only device: a Raspberry Pi with a small screen, or an old phone, that opens the clock full screen when it starts (kiosk mode).
+
+### Learning
+
+- [ ] A code walk-through of the whole project with Alp, one part at a time (Alp, 2026-12-11: "we will do a walkthru like after to the entire project at one point"). Start with the globe: Alp finds it the hardest part.
 
 ## Decisions
 

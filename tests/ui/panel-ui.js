@@ -190,10 +190,10 @@ describe("the Mode tab", () => {
 });
 
 describe("the keys", () => {
-  it("opens the Globe tab with G, the Scene tab with S, the Mode tab with M and the i tab with I", async () => {
+  it("opens the Globe tab with G, the Scene tab with S, the Mode tab with M, the settings with O and the i tab with I", async () => {
     assert.equal(await getOpenTab(), "tab-scene");
     const tabs = await page.$$eval('#panel [role="tab"]', (buttons) => buttons.map((b) => b.id));
-    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-mode", "tab-info"]);
+    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-mode", "tab-settings", "tab-info"]);
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-mode");
     assert.equal(await page.isVisible('[data-weather="clear"]'), false);
@@ -203,10 +203,15 @@ describe("the keys", () => {
       await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
       true,
     );
+    await page.keyboard.press("o");
+    assert.equal(await getOpenTab(), "tab-settings");
+    assert.equal(await page.isVisible("#panel-keys"), true);
+    assert.equal(await page.isVisible('[data-time-format="12h"]'), true);
     await page.keyboard.press("i");
     assert.equal(await getOpenTab(), "tab-info");
     assert.match(await page.textContent("#info-rows"), /Made by Alp Işık/);
-    // M and I do not change the view.
+    assert.equal(await page.isVisible("#panel-keys"), false);
+    // M, O and I do not change the view.
     assert.equal(
       await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
       true,
@@ -256,17 +261,22 @@ describe("the keys", () => {
     assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
   });
 
-  it("puts the i tab on its own at the right end of the tab row", async () => {
-    const { infoRight, modeRight, panelRight } = await page.evaluate(() => ({
-      infoRight: document.getElementById("tab-info").getBoundingClientRect().right,
-      modeRight: document.getElementById("tab-mode").getBoundingClientRect().right,
-      panelRight: document.getElementById("panel").getBoundingClientRect().right,
-    }));
+  it("puts the settings tab and the i tab on their own at the right end of the tab row", async () => {
+    const { infoRight, settingsLeft, settingsRight, modeRight, panelRight } = await page.evaluate(
+      () => ({
+        infoRight: document.getElementById("tab-info").getBoundingClientRect().right,
+        settingsLeft: document.getElementById("tab-settings").getBoundingClientRect().left,
+        settingsRight: document.getElementById("tab-settings").getBoundingClientRect().right,
+        modeRight: document.getElementById("tab-mode").getBoundingClientRect().right,
+        panelRight: document.getElementById("panel").getBoundingClientRect().right,
+      }),
+    );
     assert.ok(
       panelRight - infoRight < 20,
       `the i tab ends at ${infoRight}, the panel at ${panelRight}`,
     );
-    assert.ok(infoRight - modeRight > 200, "the i tab stands next to the Mode tab");
+    assert.ok(settingsLeft - modeRight > 200, "the settings tab stands next to the Mode tab");
+    assert.ok(infoRight - settingsRight < 60, "the settings tab does not stand next to the i tab");
   });
 
   it("steps the weather of the Sky row with Up and Down in the Scene tab, and the hour stays", async () => {
@@ -286,7 +296,7 @@ describe("the keys", () => {
     assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
   });
 
-  it("does nothing with the arrow keys in the i tab", async () => {
+  it("does nothing with the arrow keys in the settings tab and the i tab", async () => {
     const getPicked = () =>
       page.evaluate(() =>
         [...document.querySelectorAll("#panel [aria-pressed=true]")].map(
@@ -295,9 +305,11 @@ describe("the keys", () => {
       );
     const before = await getPicked();
     const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
-    await page.keyboard.press("i");
-    for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
-      await page.keyboard.press(key);
+    for (const tabKey of ["o", "i"]) {
+      await page.keyboard.press(tabKey);
+      for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+        await page.keyboard.press(key);
+      }
     }
     assert.deepEqual(await getPicked(), before);
     assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
@@ -413,7 +425,14 @@ describe("the Globe and Scene tabs", () => {
     ]) {
       await page.setViewportSize(viewport);
       const places = [];
-      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-info", "#tab-globe"]) {
+      for (const tab of [
+        "#tab-globe",
+        "#tab-scene",
+        "#tab-mode",
+        "#tab-settings",
+        "#tab-info",
+        "#tab-globe",
+      ]) {
         await page.click(tab);
         places.push(
           await page.evaluate(() => ({
@@ -471,7 +490,7 @@ describe("on a phone", () => {
       await page.setViewportSize(viewport);
       await page.reload();
       await page.click("#panel-show");
-      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-info"]) {
+      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-settings", "#tab-info"]) {
         await page.click(tab);
         const misplaced = await page.evaluate(() =>
           [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-label")]
@@ -1259,6 +1278,7 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await page.getAttribute("#tab-globe", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "0");
     assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
+    assert.equal(await page.getAttribute("#tab-settings", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-info", "tabindex"), "-1");
     await page.focus("#tab-scene");
     // An arrow only moves the focus: the Mode tab does not open, and from Scene to Globe the view
@@ -1266,6 +1286,8 @@ describe("the panel for screen readers and the keyboard", () => {
     await page.keyboard.press("ArrowRight");
     assert.equal(await getFocusId(), "tab-mode");
     assert.equal(await getOpenTab(), "tab-scene");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await getFocusId(), "tab-settings");
     await page.keyboard.press("ArrowRight");
     assert.equal(await getFocusId(), "tab-info");
     // Around at the end: the first tab.
@@ -1295,17 +1317,17 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await page.textContent("#panel-status"), statusBefore);
   });
 
-  it("turns the single-key shortcuts off and on with Keys in the i tab, and keeps the choice", async () => {
-    await page.click("#tab-info");
+  it("turns the single-key shortcuts off and on with Keys in the settings tab, and keeps the choice", async () => {
+    await page.click("#tab-settings");
     await page.click("#panel-keys");
     assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "false");
     await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-info");
+    assert.equal(await getOpenTab(), "tab-settings");
     await page.reload();
     await page.waitForSelector("#panel:not([hidden])");
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-scene");
-    await page.click("#tab-info");
+    await page.click("#tab-settings");
     await page.click("#panel-keys");
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-mode");
@@ -1373,7 +1395,7 @@ describe("the panel for screen readers and the keyboard", () => {
 
   it("shows a focus ring in Windows High Contrast, where shadows are removed", async () => {
     await page.emulateMedia({ forcedColors: "active" });
-    await page.keyboard.press("i");
+    await page.keyboard.press("o");
     await page.focus("#panel-keys");
     // Outside High Contrast the outline is see-through; there the system gives it a color.
     const [style, color] = await page.$eval("#panel-keys", (button) => {
@@ -1431,9 +1453,9 @@ describe("the panel at rest", () => {
 
   it("only wakes up on a tap on a faded button, and does not press it", async () => {
     await openPage("?season=winter&hour=12", { hasTouch: true });
-    // The Keys button is in the i tab.
+    // The Keys button is in the settings tab.
     await page.waitForSelector("#panel:not([hidden])");
-    await page.keyboard.press("i");
+    await page.keyboard.press("o");
     await page.waitForFunction(() => document.body.classList.contains("panel-resting"), null, {
       timeout: 8000,
     });
@@ -1501,7 +1523,7 @@ describe("the panel at rest", () => {
 
 describe("the panel colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
-    for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-info"]) {
+    for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-settings", "#tab-info"]) {
       await page.click(tab);
       const texts = await getTextAndBackgrounds(
         "#panel .panel-tab, #panel .key, #panel .panel-hint, #panel .panel-label, " +
@@ -1580,6 +1602,102 @@ describe("the visitor's own style", () => {
     await page.waitForSelector("#panel:not([hidden])");
     assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
     assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow/);
+  });
+});
+
+describe("the time format in the settings tab", () => {
+  it("writes the clock and the panel in 12 or 24 hours at once, and keeps the pick after a reload", async () => {
+    // A still clock, so a new minute cannot change the texts between the reads.
+    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
+    await page.keyboard.press("o");
+    assert.equal(await page.getAttribute('[data-time-format="auto"]', "aria-pressed"), "true");
+    await page.click('[data-time-format="12h"]');
+    assert.equal(await page.getAttribute('[data-time-format="12h"]', "aria-pressed"), "true");
+    await page.waitForFunction(() =>
+      / [AP]M$/.test(document.getElementById("clock-text").textContent),
+    );
+    assert.match(await page.textContent("#clock-text"), /^12:\d\d:\d\d PM$/);
+    assert.match(await page.textContent("#panel-status"), / 12:\d\d PM,/);
+    assert.match(
+      await page.textContent("#panel-sun-times"),
+      /^sunrise \d+:\d\d AM, sunset \d+:\d\d PM$/,
+    );
+    assert.match(await page.getAttribute("#panel-hour", "aria-valuetext"), /^12:\d\d PM$/);
+    assert.match(
+      await page.textContent(".panel-hour-marks"),
+      /12 AM\s*6 AM\s*12 PM\s*6 PM\s*12 AM/,
+    );
+
+    await page.click('[data-time-format="24h"]');
+    await page.waitForFunction(() => !/M$/.test(document.getElementById("clock-text").textContent));
+    assert.match(await page.textContent("#clock-text"), /^12:\d\d:\d\d$/);
+    assert.doesNotMatch(await page.textContent("#panel-status"), /[AP]M/);
+
+    await page.click('[data-time-format="12h"]');
+    await page.reload();
+    await page.waitForSelector("#panel:not([hidden])");
+    await page.waitForFunction(() =>
+      / [AP]M$/.test(document.getElementById("clock-text").textContent),
+    );
+    assert.equal(await page.getAttribute('[data-time-format="12h"]', "aria-pressed"), "true");
+  });
+
+  it("follows the browser language with Auto, and picks with Enter and Space", async () => {
+    await openPage("?season=winter&hour=15.75", { locale: "en-US" });
+    await page.waitForSelector("#panel:not([hidden])");
+    await page.waitForFunction(() =>
+      / PM$/.test(document.getElementById("clock-text").textContent),
+    );
+    await page.keyboard.press("o");
+    await page.focus('[data-time-format="24h"]');
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() =>
+      /^15:/.test(document.getElementById("clock-text").textContent),
+    );
+    // Tab goes from 24 h to 12 h, and Space picks it.
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.timeFormat), "12h");
+    await page.keyboard.press(" ");
+    assert.equal(await page.getAttribute('[data-time-format="12h"]', "aria-pressed"), "true");
+    await page.click('[data-time-format="auto"]');
+    await page.waitForFunction(() =>
+      / PM$/.test(document.getElementById("clock-text").textContent),
+    );
+  });
+
+  it("starts with Auto when the saved pick has a wrong shape", async () => {
+    await page.evaluate(() => localStorage.setItem("pixel-window-time-format", '"13h"'));
+    await page.reload();
+    await page.waitForSelector("#panel:not([hidden])");
+    assert.equal(await page.getAttribute('[data-time-format="auto"]', "aria-pressed"), "true");
+    assert.match(await page.textContent("#clock-text"), /^\d\d:\d\d:\d\d$/);
+  });
+
+  it("names the gear tab Settings, and fits all 5 tabs and every row on a small phone", async () => {
+    assert.equal(await page.getAttribute("#tab-settings", "aria-label"), "Settings");
+    await page.setViewportSize({ width: 320, height: 568 });
+    for (const tab of ["#tab-scene", "#tab-mode", "#tab-settings", "#tab-info"]) {
+      await page.click(tab);
+      const { tabTops, tabsRight, boxRight, widestRight } = await page.evaluate(() => {
+        const box = document.querySelector(".panel-box").getBoundingClientRect();
+        const tabs = [...document.querySelectorAll('#panel [role="tab"]')].map((tab) =>
+          tab.getBoundingClientRect(),
+        );
+        const parts = [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-row > *")];
+        return {
+          tabTops: new Set(tabs.map((tab) => tab.top)).size,
+          tabsRight: Math.max(...tabs.map((tab) => tab.right)),
+          boxRight: box.right,
+          widestRight: Math.max(...parts.map((part) => part.getBoundingClientRect().right)),
+        };
+      });
+      assert.equal(tabTops, 1, "the tabs wrap into a second row");
+      assert.ok(tabsRight <= boxRight, `the tabs end at ${tabsRight}, the box at ${boxRight}`);
+      assert.ok(
+        widestRight <= boxRight,
+        `${tab}: a row ends at ${widestRight}, the box at ${boxRight}`,
+      );
+    }
   });
 });
 

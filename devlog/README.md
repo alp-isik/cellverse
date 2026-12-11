@@ -65,6 +65,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                           |
 | 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                  |
 | 59  | 2026-12-11 | [Room at the bottom](#59-room-at-the-bottom)                                                                                |
+| 60  | 2026-12-11 | [A 12 h or 24 h clock](#60-a-12-h-or-24-h-clock)                                                                            |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -368,3 +369,11 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: the stars and the shooting stars start 8 rows lower in the world, so they show where they did before.
 - Changed: the fog and the hail are drawn on the screen, so they move their world rows up by 8 too. Leaves and petals fall to the bottom of the world, the snow to the bottom of the screen.
 - Learned: the layers grow about 4%, and `npm run speed` stays the same (spring day 1.1 ms, join summer-autumn 5.1 to 5.2 ms).
+
+## 60. A 12 h or 24 h clock
+
+- Added: a settings tab with a gear (key O), between Mode and i. It holds the Keys switch and the time format: Auto, 24 h or 12 h. Auto follows the browser language. The browser remembers the pick.
+- Changed: the clock, the status line, the sun times and the hour marks under the slider follow the pick at once. The units stay with the language.
+- Changed: the i tab now holds only the credits. On a very narrow panel the tabs have less side padding, so all 5 fit on a 320 px phone.
+- Fixed: on a phone, the panel cut off the right part of every tab (half the Sky row, the times of day, the end of the slider). The credits did not wrap, so the shared grid cell was as wide as the longest credit. Now the rows wrap inside the panel, which is a bit taller on a phone.
+- Learned: in a grid where all tabs share one cell, a single line that cannot wrap sets the width of every tab.

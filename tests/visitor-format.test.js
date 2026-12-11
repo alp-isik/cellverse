@@ -1,9 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
+  TIME_FORMAT_KEY,
+  applyTimeFormat,
+  formatHourMark,
   formatTemperature,
   formatTimeOfDay,
   formatWindSpeed,
   getStyleOfLanguage,
+  getTimeFormat,
+  readSavedTimeFormat,
+  setTimeFormat,
 } from "../src/ui/visitor-format.js";
 
 const NORWAY = getStyleOfLanguage("nb-NO");
@@ -55,5 +61,66 @@ describe("a language tag the browser cannot read", () => {
         usesMph: false,
       });
     }
+  });
+});
+
+describe("the time format pick (Auto, 24 h, 12 h)", () => {
+  afterEach(() => {
+    setTimeFormat("auto");
+    localStorage.clear();
+  });
+
+  it("writes 24-hour time with 24 h, also for a US visitor", () => {
+    expect(formatTimeOfDay(15, 45, undefined, applyTimeFormat(US, "24h"))).toBe("15:45");
+    expect(formatTimeOfDay(0, 5, undefined, applyTimeFormat(US, "24h"))).toBe("00:05");
+  });
+
+  it("writes AM and PM with 12 h, also for a visitor from Norway", () => {
+    const style = applyTimeFormat(NORWAY, "12h");
+    expect(formatTimeOfDay(15, 45, undefined, style)).toBe("3:45 PM");
+    expect(formatTimeOfDay(0, 5, undefined, style)).toBe("12:05 AM");
+    expect(formatTimeOfDay(12, 0, undefined, style)).toBe("12:00 PM");
+  });
+
+  it("follows the language with Auto", () => {
+    expect(formatTimeOfDay(15, 45, undefined, applyTimeFormat(US, "auto"))).toBe("3:45 PM");
+    expect(formatTimeOfDay(15, 45, undefined, applyTimeFormat(NORWAY, "auto"))).toBe("15:45");
+  });
+
+  it("changes only the hours, not the units", () => {
+    const style = applyTimeFormat(US, "24h");
+    expect(formatTemperature(20, style)).toBe("68°F");
+    expect(formatWindSpeed(10, style)).toBe("6 mph");
+  });
+
+  it("writes the hours under the slider in the picked format", () => {
+    const hours = [0, 6, 12, 18, 24];
+    const in24Hours = hours.map((hour) => formatHourMark(hour, applyTimeFormat(US, "24h")));
+    const in12Hours = hours.map((hour) => formatHourMark(hour, applyTimeFormat(NORWAY, "12h")));
+    expect(in24Hours).toEqual(["00", "06", "12", "18", "24"]);
+    expect(in12Hours).toEqual(["12 AM", "6 AM", "12 PM", "6 PM", "12 AM"]);
+  });
+
+  it("uses the pick at once, and saves it", () => {
+    setTimeFormat("12h");
+    expect(getTimeFormat()).toBe("12h");
+    expect(formatTimeOfDay(15, 45)).toBe("3:45 PM");
+    setTimeFormat("24h");
+    expect(formatTimeOfDay(15, 45)).toBe("15:45");
+    expect(readSavedTimeFormat()).toBe("24h");
+  });
+
+  it("starts with Auto when nothing is saved, or when the saved value has a wrong shape", () => {
+    expect(readSavedTimeFormat()).toBe("auto");
+    for (const savedText of ['"13h"', "12", '{"format":"12h"}', "{broken", "null"]) {
+      localStorage.setItem(TIME_FORMAT_KEY, savedText);
+      expect(readSavedTimeFormat()).toBe("auto");
+    }
+  });
+
+  it("leaves out a value that is not a pick", () => {
+    setTimeFormat("12h");
+    setTimeFormat("13h");
+    expect(getTimeFormat()).toBe("12h");
   });
 });
