@@ -14,12 +14,17 @@ const RAIN_COLOR = "#c8d8ea";
 // How many fine pixels long a streak is.
 const RAIN_STREAK_LENGTH = 6;
 
+// How far the rain moves sideways for each step down. A strong wind slants it more: at 40 km/h, a
+// streak moves 1 step sideways for each step down. Hail uses half of it (see hail.js).
+export function getRainSlant() {
+  return Math.min(1, getWindSpeed() / 40) + 0.3;
+}
+
 // amount goes from 0 to 1. The streaks take half of the sky's tint: they are darker at night,
 // but they still catch some light, or they vanish against the dark.
 export function drawRain(amount, skyColors, time) {
   const streakCount = Math.round(MAX_RAIN_STREAKS * amount);
-  // A strong wind slants the rain more. At 40 km/h, a streak moves 1 step sideways for each step down.
-  const slant = Math.min(1, getWindSpeed() / 40) + 0.3;
+  const slant = getRainSlant();
   ctx.fillStyle = mixColors(RAIN_COLOR, skyColors.tint, skyColors.tintAmount * 0.5);
   ctx.globalAlpha = 0.75;
   for (let i = 0; i < streakCount; i++) {
