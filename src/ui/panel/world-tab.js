@@ -36,6 +36,7 @@ import {
 } from "../../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
 import { isGlobeChosen, isGlobeShown, setGlobeShown } from "../../background/globe/globe.js";
+import { formatTimeOfDay } from "../visitor-format.js";
 
 const statusLabel = document.getElementById("panel-status");
 const sunTimesLabel = document.getElementById("panel-sun-times");
@@ -68,13 +69,11 @@ function getMinuteOfDay(hour) {
   return Math.floor(milliseconds / 60000) % 1440;
 }
 
-// Turns a decimal hour into "HH:MM", for example 13.5 into "13:30". A sunset after midnight, like 24.3
-// near the midnight sun weeks, is "00:18".
+// Turns a decimal hour into a time of day in the visitor's own style, for example 13.5 into "13:30" or
+// "1:30 PM". A sunset after midnight, like 24.3 near the midnight sun weeks, is "00:18".
 function formatHour(hour) {
   const totalMinutes = getMinuteOfDay(hour);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  return formatTimeOfDay(Math.floor(totalMinutes / 60), totalMinutes % 60);
 }
 
 // Turns a date into a short text, for example "Wed 18 Nov".

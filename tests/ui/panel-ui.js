@@ -749,3 +749,27 @@ describe("a bad saved value", () => {
     });
   }
 });
+
+describe("the visitor's own style", () => {
+  it("shows a US visitor 12-hour time, °F and mph, and the wider clock fits on a phone", async () => {
+    await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", {
+      locale: "en-US",
+      viewport: { width: 390, height: 844 },
+    });
+    // A phone opens with the panel closed, so wait for the clock.
+    await page.waitForFunction(() => /M$/.test(document.getElementById("clock-text").textContent));
+    assert.match(await page.textContent("#clock-text"), /^3:4\d:\d\d PM$/);
+    assert.match(await page.textContent("#panel-status"), / 3:4\d PM,/);
+    // -3 °C is 26.6 °F.
+    assert.match(await page.textContent("#weather-text"), /^27°F {2}Snow, wind \d+ mph$/);
+    const clock = await page.locator("#clock-pixels").boundingBox();
+    assert.ok(clock.x >= 0 && clock.x + clock.width <= 390);
+  });
+
+  it("shows a visitor from the UK 24-hour time and °C", async () => {
+    await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", { locale: "en-GB" });
+    await page.waitForSelector("#panel:not([hidden])");
+    assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
+    assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow/);
+  });
+});

@@ -57,11 +57,23 @@ function startChrome() {
 // page uses the calendar season and the land grid, as it does offline.
 const BLOCKED_REQUESTS = /archive-api\.open-meteo\.com|overpass[-.][^/]*\/api\//;
 
-// Opens a page in a new browser window (its own storage) that does not send those requests.
-async function newTestPage(browser, options) {
-  const context = await browser.newContext(options);
+// The page writes the time and the units in the style of the browser language (see
+// ui/visitor-format.js). A test window uses this one on every PC and on GitHub, so it shows 15:45, °C
+// and km/h, unless a test gives its own locale. Not en-GB: the UK gives the wind in mph.
+const TEST_LOCALE = "en-IE";
+
+// Opens a new browser window (its own storage) that does not send those requests.
+async function newTestContext(browser, options) {
+  const locale = options.locale === undefined ? TEST_LOCALE : options.locale;
+  const context = await browser.newContext({ ...options, locale });
   await context.route(BLOCKED_REQUESTS, (route) => route.abort());
+  return context;
+}
+
+// Opens a page in a new test window.
+async function newTestPage(browser, options) {
+  const context = await newTestContext(browser, options);
   return context.newPage();
 }
 
-module.exports = { startTestServer, startChrome, newTestPage };
+module.exports = { startTestServer, startChrome, newTestContext, newTestPage };

@@ -8,7 +8,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { startTestServer, startChrome } = require("../test-browser.js");
+const { startTestServer, startChrome, newTestContext } = require("../test-browser.js");
 
 const OUT_DIR = path.join(__dirname, "out");
 const SCREENSHOTS_DIR = path.join(__dirname, "..", "screenshots");
@@ -32,7 +32,7 @@ async function takeFrame(browser, serverUrl, frame, frameCount) {
     // The GIF shows the scene, without the panel.
     panel: "off",
   };
-  const context = await browser.newContext({ viewport: FRAME_SIZE });
+  const context = await newTestContext(browser, { viewport: FRAME_SIZE });
   await context.addInitScript({ path: path.join(SCREENSHOTS_DIR, "freeze.js") });
   const page = await context.newPage();
   await page.goto(serverUrl + "?" + new URLSearchParams(values).toString());

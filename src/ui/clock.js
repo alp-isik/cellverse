@@ -1,9 +1,11 @@
-// The clock on the page: it shows the page time (see time.js) as HH:MM:SS, in the shown time zone.
+// The clock on the page: it shows the page time (see time.js) in the shown time zone, as 15:45:12 or
+// 3:45:12 PM in the visitor's own style (see visitor-format.js).
 // The digits are bold pixel art (see pixel-font.js), drawn on a small canvas (#clock-pixels) that the page
 // scales up. The time is also in #clock-text for screen readers.
 
 import { getPageTime, toShownTime } from "../core/time.js";
 import { drawPixelText } from "./pixel-font.js";
+import { formatTimeOfDay } from "./visitor-format.js";
 
 // Each font pixel is 2 x 2 canvas pixels, so the shadow sits half a font pixel to the lower right.
 const CANVAS_PIXELS_PER_FONT_PIXEL = 2;
@@ -15,17 +17,15 @@ let shownText = "";
 function updateClock() {
   // The page time is the real time, unless the demo panel has moved or sped it up.
   const now = toShownTime(getPageTime());
-  const hours = now.getHours().toString().padStart(2, "0");
-  const minutes = now.getMinutes().toString().padStart(2, "0");
-  const seconds = now.getSeconds().toString().padStart(2, "0");
-
-  const timeString = `${hours}:${minutes}:${seconds}`;
+  const timeString = formatTimeOfDay(now.getHours(), now.getMinutes(), now.getSeconds());
   // The canvas is drawn again only when the time on it changes.
   if (timeString === shownText) {
     return;
   }
   shownText = timeString;
   drawPixelText(clockCanvas, timeString, CANVAS_PIXELS_PER_FONT_PIXEL, true);
+  // "3:45:12 PM" is wider than "15:45:12": the page sizes the clock by its canvas (see styles.css).
+  clockCanvas.style.setProperty("--clock-canvas-width", clockCanvas.width);
   clockText.textContent = timeString;
 }
 
