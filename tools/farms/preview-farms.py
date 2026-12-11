@@ -17,7 +17,7 @@ SIZE_NAMES = ['large', 'medium', 'small', 'tiny']
 
 
 def hex_rgb(color):
-    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+    return tuple(int(color[i : i + 2], 16) for i in (1, 3, 5))
 
 
 def put_picture(sheet, rows, palette, left, bottom):

@@ -25,8 +25,8 @@ import shapefile
 from rasterio.transform import from_origin
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "tools" / "land" / "data"
-OUT = ROOT / "public" / "land"
+DATA = ROOT / 'tools' / 'land' / 'data'
+OUT = ROOT / 'public' / 'land'
 
 # The cells of the page: 0.05 degrees, 200 x 200 cells in a block of 10 x 10 degrees.
 CELL = 0.05
@@ -50,23 +50,25 @@ RELIEF_RADIUS = 5
 RELIEF_STEP = 10
 HEIGHT_STEP = 20
 # The order of the layers in each PNG, from the top.
-LAYERS = ["sea", "lake", "river", "relief", "height"]
+LAYERS = ['sea', 'lake', 'river', 'relief', 'height']
 
 
 def read_geojson_shapes(name):
     """The geometries of a GeoJSON file in DATA."""
-    with open(DATA / name, encoding="utf-8") as file:
-        features = json.load(file)["features"]
-    return [feature["geometry"] for feature in features if feature["geometry"] is not None]
+    with open(DATA / name, encoding='utf-8') as file:
+        features = json.load(file)['features']
+    return [feature['geometry'] for feature in features if feature['geometry'] is not None]
 
 
 def read_hydrolakes():
     """The lakes of SMALLEST_LAKE_KM2 or more: (longitude, latitude, radius in degrees of latitude).
     The point is where the water flows out, on the shore. The lake is drawn as a disk of its own area
     around it, which is close enough at 0.05 degrees."""
-    reader = shapefile.Reader(str(DATA / "HydroLAKES_points_v10_shp" / "HydroLAKES_points_v10"), encoding="latin-1")
+    reader = shapefile.Reader(
+        str(DATA / 'HydroLAKES_points_v10_shp' / 'HydroLAKES_points_v10'), encoding='latin-1'
+    )
     names = [field[0] for field in reader.fields[1:]]
-    area_index = names.index("Lake_area")
+    area_index = names.index('Lake_area')
     lakes = []
     for shape_record in reader.iterShapeRecords():
         area = shape_record.record[area_index]
@@ -80,17 +82,22 @@ def read_hydrolakes():
 
 def get_block_name(south, west):
     """The file name of a block by its south west corner, like N50E010 or S10W080."""
-    north_south = "N" if south >= 0 else "S"
-    east_west = "E" if west >= 0 else "W"
-    return f"{north_south}{abs(south):02d}{east_west}{abs(west):03d}"
+    north_south = 'N' if south >= 0 else 'S'
+    east_west = 'E' if west >= 0 else 'W'
+    return f'{north_south}{abs(south):02d}{east_west}{abs(west):03d}'
 
 
 def shift(array, row_step, column_step, fill):
     """The array moved by whole cells, with fill where nothing moves in."""
     moved = np.full_like(array, fill)
     rows, columns = array.shape
-    moved[max(row_step, 0):rows + min(row_step, 0), max(column_step, 0):columns + min(column_step, 0)] = \
-        array[max(-row_step, 0):rows + min(-row_step, 0), max(-column_step, 0):columns + min(-column_step, 0)]
+    moved[
+        max(row_step, 0) : rows + min(row_step, 0),
+        max(column_step, 0) : columns + min(column_step, 0),
+    ] = array[
+        max(-row_step, 0) : rows + min(-row_step, 0),
+        max(-column_step, 0) : columns + min(-column_step, 0),
+    ]
     return moved
 
 
@@ -106,8 +113,14 @@ def get_distance_km(seeds, row_latitudes):
     for _ in range(min(rounds, 250)):
         before = distance
         for row_step, column_step, step in [
-            (1, 0, step_y), (-1, 0, step_y), (0, 1, step_x), (0, -1, step_x),
-            (1, 1, step_diagonal), (1, -1, step_diagonal), (-1, 1, step_diagonal), (-1, -1, step_diagonal),
+            (1, 0, step_y),
+            (-1, 0, step_y),
+            (0, 1, step_x),
+            (0, -1, step_x),
+            (1, 1, step_diagonal),
+            (1, -1, step_diagonal),
+            (-1, 1, step_diagonal),
+            (-1, -1, step_diagonal),
         ]:
             distance = np.minimum(distance, shift(distance, row_step, column_step, np.inf) + step)
         # Past MAX_KM the distance is not kept, so it stops growing there, and the loop ends sooner.
@@ -130,7 +143,7 @@ def sample_block(fine, margin_rows, margin_columns):
     when the middle of its cell is inland."""
     ratio = round(CELL / FINE)
     size = CELLS_PER_BLOCK * ratio
-    core = fine[margin_rows:margin_rows + size, margin_columns:margin_columns + size]
+    core = fine[margin_rows : margin_rows + size, margin_columns : margin_columns + size]
     return core.reshape(CELLS_PER_BLOCK, ratio, CELLS_PER_BLOCK, ratio).min(axis=(1, 3))
 
 
@@ -149,8 +162,10 @@ def get_height_and_relief(etopo, south, west):
     pixels_per_degree = 60
     pad = RELIEF_RADIUS
     window = rasterio.windows.from_bounds(
-        west - pad / pixels_per_degree, south - pad / pixels_per_degree,
-        west + BLOCK + pad / pixels_per_degree, south + BLOCK + pad / pixels_per_degree,
+        west - pad / pixels_per_degree,
+        south - pad / pixels_per_degree,
+        west + BLOCK + pad / pixels_per_degree,
+        south + BLOCK + pad / pixels_per_degree,
         transform=etopo.transform,
     )
     heights = etopo.read(1, window=window, boundless=True, fill_value=0).astype(np.float64)
@@ -163,7 +178,7 @@ def get_height_and_relief(etopo, south, west):
     columns = pad + middle + ratio * np.arange(CELLS_PER_BLOCK)
     cell_relief = (highest - lowest)[np.ix_(rows, columns)]
     # The mean of the 3 x 3 pixels of each cell.
-    inner = heights[pad:pad + CELLS_PER_BLOCK * ratio, pad:pad + CELLS_PER_BLOCK * ratio]
+    inner = heights[pad : pad + CELLS_PER_BLOCK * ratio, pad : pad + CELLS_PER_BLOCK * ratio]
     cell_height = inner.reshape(CELLS_PER_BLOCK, ratio, CELLS_PER_BLOCK, ratio).mean(axis=(1, 3))
     relief_values = np.minimum(np.round(cell_relief / RELIEF_STEP), 254).astype(np.uint8)
     height_values = np.minimum(np.round(cell_height / HEIGHT_STEP), 254).astype(np.uint8)
@@ -173,13 +188,23 @@ def get_height_and_relief(etopo, south, west):
 def write_grey_png(path, pixels):
     """A greyscale PNG with 8 bits per pixel, written with zlib, so the same data gives the same bytes."""
     height, width = pixels.shape
-    rows = b"".join(b"\x00" + pixels[row].tobytes() for row in range(height))
+    rows = b''.join(b'\x00' + pixels[row].tobytes() for row in range(height))
 
     def chunk(kind, data):
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        return (
+            struct.pack('>I', len(data))
+            + kind
+            + data
+            + struct.pack('>I', zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
 
-    header = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
-    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
+    header = struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0)
+    png = (
+        b'\x89PNG\r\n\x1a\n'
+        + chunk(b'IHDR', header)
+        + chunk(b'IDAT', zlib.compress(rows, 9))
+        + chunk(b'IEND', b'')
+    )
     path.write_bytes(png)
 
 
@@ -201,19 +226,27 @@ def build_block(south, west, shapes, lakes, etopo):
         if len(geometries) == 0:
             return np.zeros((rows, columns), dtype=bool)
         mask = rasterio.features.rasterize(
-            ((geometry, 1) for geometry in geometries), out_shape=(rows, columns), transform=transform,
-            fill=0, all_touched=all_touched, dtype="uint8",
+            ((geometry, 1) for geometry in geometries),
+            out_shape=(rows, columns),
+            transform=transform,
+            fill=0,
+            all_touched=all_touched,
+            dtype='uint8',
         )
         return mask.astype(bool)
 
-    land = rasterize(shapes["land"])
+    land = rasterize(shapes['land'])
     core = land[margin_rows:-margin_rows, margin_columns:-margin_columns]
     if not core.any():
         return None
 
     # The HydroLAKES lakes in and near the window, as disks.
-    near = (lakes[:, 0] > left - 1) & (lakes[:, 0] < left + columns * FINE + 1) & \
-           (lakes[:, 1] > north - rows * FINE - 1) & (lakes[:, 1] < north + 1)
+    near = (
+        (lakes[:, 0] > left - 1)
+        & (lakes[:, 0] < left + columns * FINE + 1)
+        & (lakes[:, 1] > north - rows * FINE - 1)
+        & (lakes[:, 1] < north + 1)
+    )
     disks = []
     for longitude, latitude, radius in lakes[near]:
         scale_x = 1 / max(math.cos(math.radians(latitude)), 0.05)
@@ -221,36 +254,36 @@ def build_block(south, west, shapes, lakes, etopo):
             (longitude + radius * scale_x * math.cos(angle), latitude + radius * math.sin(angle))
             for angle in np.linspace(0, 2 * math.pi, 12, endpoint=False)
         ]
-        disks.append({"type": "Polygon", "coordinates": [points + [points[0]]]})
+        disks.append({'type': 'Polygon', 'coordinates': [points + [points[0]]]})
 
     # Natural Earth leaves the big lakes out of the land, like Mälaren and Vänern. They are lakes, not sea.
-    big_lakes = rasterize(shapes["lakes"])
+    big_lakes = rasterize(shapes['lakes'])
     sea = ~land & ~big_lakes
     lake = big_lakes | rasterize(disks, all_touched=True)
-    river = rasterize(shapes["rivers"], all_touched=True)
+    river = rasterize(shapes['rivers'], all_touched=True)
 
     layers = {}
-    for name, seeds in [("sea", sea), ("lake", lake), ("river", river)]:
+    for name, seeds in [('sea', sea), ('lake', lake), ('river', river)]:
         distance = get_distance_km(seeds, row_latitudes)
         layers[name] = sample_block(to_km_values(distance), margin_rows, margin_columns)
-    layers["relief"], layers["height"] = get_height_and_relief(etopo, south, west)
+    layers['relief'], layers['height'] = get_height_and_relief(etopo, south, west)
     return np.vstack([layers[name] for name in LAYERS])
 
 
 def main():
     wanted = set(sys.argv[1:])
-    print("Reading the data...")
+    print('Reading the data...')
     shapes = {
-        "land": read_geojson_shapes("ne_10m_land.geojson"),
-        "lakes": read_geojson_shapes("ne_10m_lakes.geojson")
-        + read_geojson_shapes("ne_10m_lakes_europe.geojson")
-        + read_geojson_shapes("ne_10m_lakes_north_america.geojson"),
-        "rivers": read_geojson_shapes("ne_10m_rivers.geojson"),
+        'land': read_geojson_shapes('ne_10m_land.geojson'),
+        'lakes': read_geojson_shapes('ne_10m_lakes.geojson')
+        + read_geojson_shapes('ne_10m_lakes_europe.geojson')
+        + read_geojson_shapes('ne_10m_lakes_north_america.geojson'),
+        'rivers': read_geojson_shapes('ne_10m_rivers.geojson'),
     }
     lakes = read_hydrolakes()
     OUT.mkdir(parents=True, exist_ok=True)
     total_bytes = 0
-    with rasterio.open(DATA / "etopo_60s_surface.tif") as etopo:
+    with rasterio.open(DATA / 'etopo_60s_surface.tif') as etopo:
         for south in range(-90, 90, BLOCK):
             for west in range(-180, 180, BLOCK):
                 name = get_block_name(south, west)
@@ -259,12 +292,12 @@ def main():
                 pixels = build_block(south, west, shapes, lakes, etopo)
                 if pixels is None:
                     continue
-                path = OUT / f"{name}.png"
+                path = OUT / f'{name}.png'
                 write_grey_png(path, pixels)
                 total_bytes += path.stat().st_size
-                print(f"{name}: {path.stat().st_size // 1024} KB")
-    print(f"Done. {total_bytes / 1e6:.1f} MB in {OUT}.")
+                print(f'{name}: {path.stat().st_size // 1024} KB')
+    print(f'Done. {total_bytes / 1e6:.1f} MB in {OUT}.')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

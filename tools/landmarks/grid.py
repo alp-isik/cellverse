@@ -1,6 +1,7 @@
 # Small helpers to draw a landmark on a grid of characters, one character per fine pixel.
 from PIL import Image, ImageDraw
 
+
 class Grid:
     def __init__(self, width, height):
         self.width, self.height = width, height
@@ -72,7 +73,7 @@ def bezier(p0, p1, p2, n=24):
 
 
 def hex_rgb(h):
-    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    return tuple(int(h[i : i + 2], 16) for i in (1, 3, 5))
 
 
 def mix(a, b, amount):

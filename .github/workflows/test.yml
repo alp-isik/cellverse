@@ -1,6 +1,7 @@
 # Runs the format check, the lint, the unit tests and the build on every push and pull request, so a broken
 # change shows up on GitHub at once. A second job clicks the panel in Chrome (the UI tests); the runner
-# has Chrome installed. The screenshot tool is not part of it: its pictures are compared on the PC.
+# has Chrome installed. A third job lints and format-checks the Python tools with Ruff. The screenshot
+# tool is not part of it: its pictures are compared on the PC.
 name: Test
 
 on:
@@ -37,3 +38,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:ui
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The official action puts Ruff on the PATH. The pinned version keeps CI the same as the PC: a
+      # new Ruff can add rules.
+      - uses: astral-sh/ruff-action@v4.1.0
+        with:
+          version: "0.17.7"
+          args: "--version"
+      - run: ruff check tools
+      - run: ruff format --check tools
