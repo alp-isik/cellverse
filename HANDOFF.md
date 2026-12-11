@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, running.
 
 ## Now
 
-Task 6: ESLint. Next step: copy the ESLint setup of `pull-the-lever` or the ChoreLog frontend (`eslint.config.js`, the devDependencies), add `npm run lint`, fix what it finds, and add the lint step to `.github/workflows/`.
+All 6 tasks are done. Next step: close the project: `/simplify` over `main...afk`, all checks, a fresh agent runs `/code-review` on `main...afk`, then the report below.
 
 ## Tasks
 
@@ -17,9 +17,11 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 3. [x] Cloud shadows shade what stands in them: trees, the bench, flat parts like the path, people and the dog, on a sunny day with clouds. Checked: 12 new screenshot cases (a cloudy midday per season at 3 moments), only the parts in the shade change; speed the same on a clear day (about 1.1 ms). Left: the 2 trees in each join are not models, so they are not shaded.
 4. [x] The sky follows the camera: the northern lights fade in and out with the winter ground during a slide and in the tour, and the bird kind follows the scene in view. Checked: 3 new unit tests; at rest the screenshots are the same, and the joins next to winter now show the lights at half strength (before, a winter click showed them at once over summer). The sky colors still jump with the date (see PLAN.md).
 5. [x] Houses that cut trees: checked, nothing to fix. The cabin is the only building model in a scene and overlaps no tree box; the mild winter park has no house; the skyline stands in front of the far forest by design.
-6. [ ] ESLint with the recommended rules, `npm run lint`, and a run in CI (Next 3).
+6. [x] ESLint with the recommended rules: `npm run lint` and a step in CI (`.github/workflows/test.yml`). It found 5 unused `error` names in `catch`, now plain `catch {`. The same 3 packages as pull-the-lever: `eslint`, `@eslint/js`, `globals`.
 
 ## Notes for the report
+
+- Needs you: add lint to the checks in the project's `CLAUDE.md` (a rule change). Proposed: in How to test, "Code that does not change the look: `npm run build`, `npm run lint` and `npm test`", and "CI runs `npm run format:check` and `npm run lint`, so run `npm run format` and `npm run lint` before a commit."
 
 - Needs you: the dusk hitch. Through dawn and dusk the colors change once a minute, and about 85 caches draw again: 91 ms in autumn and 142 ms in winter on a 4x slowed processor (a stutter once a minute; at a fast day, in every frame). Options: (A) draw each cache once in day colors and lay the tint over the copy, one fill per frame: removes the redraws, but the mountain snow gets a smaller tint, so it needs its own layer, and every screenshot changes a little; (B) spread the redraws over frames: no stutter, but on a slow device some parts lag the others by many frames at a fast dusk; (C) fewer color steps: fewer stutters at the real speed, none fixed at a fast day. My pick: A, as its own planned task, because only A gives 60 frames a second at a fast dusk.
 

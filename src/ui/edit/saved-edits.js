@@ -71,7 +71,7 @@ function isPlace(value) {
 export function forgetOldEdits() {
   try {
     OLD_EDITS_KEYS.forEach((key) => localStorage.removeItem(key));
-  } catch (error) {
+  } catch {
     // The storage is blocked, so there is nothing to forget.
   }
 }
@@ -120,7 +120,7 @@ export async function exportEdits() {
   try {
     await navigator.clipboard.writeText(editsText);
     editInfo.textContent = "Copied the edits as JSON.";
-  } catch (error) {
+  } catch {
     editInfo.textContent =
       "Export failed: the browser blocked the copy. Allow the clipboard for this page and try again.";
   }

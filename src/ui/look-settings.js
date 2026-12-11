@@ -46,7 +46,7 @@ function parseStoredLook(storedText) {
   }
   try {
     return JSON.parse(storedText);
-  } catch (error) {
+  } catch {
     return null;
   }
 }

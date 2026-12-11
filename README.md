@@ -66,7 +66,7 @@ You need [Node.js](https://nodejs.org/) 22.12 or newer of Node 22, or Node 24 (G
    ```
    `npm run dev` starts it without opening the browser. In VS Code, the task "Start Cellverse" does the same (Ctrl+Shift+B).
 
-- `npm test` runs the unit tests (Vitest, in jsdom). GitHub runs them and the build on every push (`.github/workflows/test.yml`).
+- `npm test` runs the unit tests (Vitest, in jsdom). `npm run lint` runs ESLint (likely bugs, like a name with no import), and `npm run format:check` Prettier. GitHub runs all three and the build on every push (`.github/workflows/test.yml`).
 - `npm run test:ui` clicks the panel in a real Chrome (Playwright and the dev server). It needs Google Chrome on the PC, or `CHROME_PATH` set to a Chrome. GitHub does not run it. The screenshot, speed and GIF tools need Chrome too.
 - `npm run build` builds the page for the web, into `dist/`. The workflow `.github/workflows/deploy-pages.yml` runs the tests, builds the page and puts it on GitHub Pages on every push to `main`.
 
