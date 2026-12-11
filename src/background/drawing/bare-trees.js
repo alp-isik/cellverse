@@ -162,7 +162,7 @@ export function makeBareTreeModel(name, x, baseY, height) {
     };
     const drawEachFrame = (colors, time) => {
       if (colors.isStrongWind === true) {
-        drawSwayingStrokeTree(cacheName, tree, box, time, () => drawTree(colors), colors);
+        drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors);
       }
     };
     return { box, draw, drawEachFrame };

@@ -173,17 +173,33 @@ function drawFarLandToSea(landSide, seaColors, isLandOnLeft) {
   };
 
   // The far land does not move, so it is drawn once and cached.
-  const cacheColors = [landSide.colors, seaColors.islandSand];
-  drawCached(landSide.cacheName + "-far-land", cacheColors, () => {
-    drawInSidePlace(landSide, () => {
-      // The far land draws in the season's own x. Subtracting shiftX turns a join x into it.
-      const getSideHeightShare = (x) => getHeightShare(x + landSide.shiftX);
-      const fromX = landFromX - landSide.shiftX;
-      const toX = landToX - landSide.shiftX;
-      SCENES[landSide.season].drawFarLand(landSide.colors, fromX, toX, getSideHeightShare);
-    });
-    drawBeachNearSea(seaColors.islandSand, coastX, isLandOnLeft);
-  });
+  const dayParts = { land: landSide.colors.dayColors, sand: seaColors.dayColors.islandSand };
+  drawCached(
+    landSide.cacheName + "-far-land",
+    makeCacheColors(landSide.colors, dayParts),
+    (day) => {
+      drawInSidePlace(landSide, () => {
+        // The far land draws in the season's own x. Subtracting shiftX turns a join x into it.
+        const getSideHeightShare = (x) => getHeightShare(x + landSide.shiftX);
+        const fromX = landFromX - landSide.shiftX;
+        const toX = landToX - landSide.shiftX;
+        SCENES[landSide.season].drawFarLand(day.land, fromX, toX, getSideHeightShare);
+      });
+      drawBeachNearSea(day.sand, coastX, isLandOnLeft);
+    },
+  );
+}
+
+// The colors for a cache of the join that draws with the colors of both sides: dayParts holds the
+// day colors it needs, and the tint comes from shownColors, the same on both sides. So the cache draws
+// in day colors and lays the tint over the copy (see getCachedCanvas in canvas.js).
+function makeCacheColors(shownColors, dayParts) {
+  return {
+    skyTint: shownColors.skyTint,
+    skyTintAmount: shownColors.skyTintAmount,
+    nightShare: shownColors.nightShare,
+    dayColors: dayParts,
+  };
 }
 
 // The reflection of the sun or moon on the water of the join, only above the shared ground edge.
@@ -296,26 +312,53 @@ export function drawJoin(
   // When both seasons have far land, their mountains stand in the same places, so they can fade.
   const isNextToSea =
     SCENES[leftSeason].drawFarLand === null || SCENES[rightSeason].drawFarLand === null;
-  const drawBothSides = () => {
-    drawJoinSide(leftSide, time, getGroundTopY, getWaterTopY, !isNextToSea);
-    drawJoinSide(rightSide, time, getGroundTopY, getWaterTopY, !isNextToSea);
+  const drawBothSides = (leftSideColors, rightSideColors) => {
+    const withFarLand = !isNextToSea;
+    drawJoinSide(
+      { ...leftSide, colors: leftSideColors },
+      time,
+      getGroundTopY,
+      getWaterTopY,
+      withFarLand,
+    );
+    drawJoinSide(
+      { ...rightSide, colors: rightSideColors },
+      time,
+      getGroundTopY,
+      getWaterTopY,
+      withFarLand,
+    );
     // "lighter" adds the two faded sides together, so in the middle each one shows by half.
     // Where only one side has something, like mountains, it fades out with its side.
     fadeJoinSide(joinLeftLayer, 1, 0);
     fadeJoinSide(joinRightLayer, 0, 1);
+    // The side layers are finished, so they paint also in the pass of a cache layer, where other
+    // parts erase (see drawWith in canvas.js).
+    const composite = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = "source-over";
     drawLayerStrip(joinLeftLayer, 0, JOIN_WIDTH);
     ctx.globalCompositeOperation = "lighter";
     drawLayerStrip(joinRightLayer, 0, JOIN_WIDTH);
-    ctx.globalCompositeOperation = "source-over";
+    ctx.globalCompositeOperation = composite;
   };
   if (isMoving) {
-    drawBothSides();
+    drawBothSides(leftColors, rightColors);
   } else {
     // A join whose edge does not move looks the same until its colors change, so the faded and
     // added sides are drawn once and cached: the fade costs the most of a join (npm run speed).
     const joinArea = { x: 0, y: 0, width: JOIN_WIDTH, height: HEIGHT };
-    const cacheColors = [leftColors, rightColors, leftWorldX, rightWorldX];
-    const bothSides = getCachedCanvas(joinName + "-sides", cacheColors, drawBothSides, joinArea);
+    const dayParts = {
+      left: leftColors.dayColors,
+      right: rightColors.dayColors,
+      leftWorldX,
+      rightWorldX,
+    };
+    const bothSides = getCachedCanvas(
+      joinName + "-sides",
+      makeCacheColors(leftColors, dayParts),
+      (day) => drawBothSides(day.left, day.right),
+      joinArea,
+    );
     ctx.drawImage(bothSides, 0, 0, JOIN_WIDTH, HEIGHT);
   }
 

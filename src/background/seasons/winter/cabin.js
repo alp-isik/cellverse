@@ -3,7 +3,7 @@
 // ground floor, a wide window on the side, and one big window in the gable.
 // Also its lantern, firewood, steps, chimney smoke and window light. The path to it is in cabin-path.js.
 
-import { FINE_PIXEL, ctx, toFinePixel } from "../../drawing/canvas.js";
+import { FINE_PIXEL, ctx, drawLight, toFinePixel } from "../../drawing/canvas.js";
 import { pseudoRandom } from "../../drawing/math.js";
 import { drawCircle } from "../../drawing/shapes.js";
 import { drawBush } from "../../drawing/trees.js";
@@ -322,8 +322,10 @@ function drawWindowBox(colors, windowX, boxY, windowWidth) {
 
 // The glass of one sash: the warm light, curtains in its top corners, and a white cross.
 function drawWindowSash(colors, x, y, width, height) {
-  ctx.fillStyle = WINDOW_LIGHT_COLOR;
-  ctx.fillRect(x, y, width, height);
+  drawLight(() => {
+    ctx.fillStyle = WINDOW_LIGHT_COLOR;
+    ctx.fillRect(x, y, width, height);
+  });
   // Narrow sashes get small curtains, so the light still shows.
   let curtainSize = 2;
   if (width < 7) {
@@ -385,8 +387,10 @@ function drawLantern(colors) {
   ctx.fillStyle = colors.door;
   ctx.fillRect(x, y - 1, 1.5, FINE_PIXEL);
   ctx.fillRect(x, y, 1.5, 2);
-  ctx.fillStyle = WINDOW_LIGHT_COLOR;
-  ctx.fillRect(x + FINE_PIXEL, y + FINE_PIXEL, FINE_PIXEL, 1);
+  drawLight(() => {
+    ctx.fillStyle = WINDOW_LIGHT_COLOR;
+    ctx.fillRect(x + FINE_PIXEL, y + FINE_PIXEL, FINE_PIXEL, 1);
+  });
 }
 
 // A stack of firewood by the left wall, with snow on top. The log ends show as light dots.

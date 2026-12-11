@@ -291,44 +291,21 @@ export const SUMMER_MODELS = [
 export function drawSummer(colors, time, sky) {
   drawSea(colors, time, sky);
   // The island does not move, so it is drawn once and copied after that.
-  const islandColors = {
-    island: colors.island,
-    islandFar: colors.islandFar,
-    islandSand: colors.islandSand,
-    islandReflection: colors.islandReflection,
-    rock: colors.rock,
-    rockShade: colors.rockShade,
-    lighthouse: colors.lighthouse,
-    lighthouseShade: colors.lighthouseShade,
-    lighthouseTop: colors.lighthouseTop,
-    dock: colors.dock,
-    dockShade: colors.dockShade,
-    // For a far part from another season (see getSeasonColorsLike in scenes.js).
-    skyTint: colors.skyTint,
-    skyTintAmount: colors.skyTintAmount,
-    nightShare: colors.nightShare,
-    isStrongWind: colors.isStrongWind,
-  };
   // The cache is named after the season, so the edit mode can draw it again (see edit.js).
-  drawCached("summer", islandColors, () => drawModels(SUMMER_MODELS, islandColors, "far"));
+  drawCached("summer", colors, (dayColors) => drawModels(SUMMER_MODELS, dayColors, "far"));
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "far");
   drawBoatOnPiece(worldOffsetX, time, sky);
   drawGulls(time, sky);
   drawShore(colors, time);
   drawSandDots(colors);
   // The boardwalk does not move, so it is drawn once and copied after that.
-  const pathColors = {
-    walkPath: colors.walkPath,
-    walkPathEdge: colors.walkPathEdge,
-    walkPathMark: colors.walkPathMark,
-  };
-  drawCached("summer-path", pathColors, () => drawWalkPath(pathColors, true));
+  drawCached("summer-path", colors, (dayColors) => drawWalkPath(dayColors, true));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
   // starBrightness is 0 by day and 1 at night. The trees in front cover some of the fireflies.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
   // The leafy trees and the birch stand still in a calm wind, so they are drawn once and copied after that.
-  drawCached("summer-trees", colors, () => drawModels(SUMMER_MODELS, colors, "front"));
+  drawCached("summer-trees", colors, (dayColors) => drawModels(SUMMER_MODELS, dayColors, "front"));
   drawModelsEachFrame(SUMMER_MODELS, colors, time, sky, "front");
   drawPickedModel(SUMMER_MODELS, colors, time, sky);
 }

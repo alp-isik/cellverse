@@ -359,10 +359,10 @@ export function drawSpring(colors, time, sky) {
   if (hasWaterToTheHorizon()) {
     drawSydneyFerry(time, sky);
   }
-  drawCached("spring", colors, () => drawSpringLand(colors));
+  drawCached("spring", colors, (dayColors) => drawSpringLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("spring-trees", colors, () => drawModels(SPRING_MODELS, colors, "front"));
+  drawCached("spring-trees", colors, (dayColors) => drawModels(SPRING_MODELS, dayColors, "front"));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
 

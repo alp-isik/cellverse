@@ -1,7 +1,15 @@
 // The far view: two rows of mountains along the horizon.
 
-import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
-import { mixColors } from "./colors.js";
+import {
+  FINE_PIXEL,
+  HORIZON_Y,
+  WIDTH,
+  ctx,
+  drawWithTintShare,
+  toFinePixel,
+  worldOffsetX,
+} from "./canvas.js";
+import { MOONLIT_TINT_SHARE, mixColors } from "./colors.js";
 import { pseudoRandom } from "./math.js";
 
 // The colors the mountains mix in for the light side, the shade and the shaded snow.
@@ -112,25 +120,25 @@ export function drawMountains(
     const height = toFinePixel(exactHeight);
     const topY = HORIZON_Y - height;
 
+    let slopeColor = slopeShadeColor;
     if (isFacingLight) {
-      ctx.fillStyle = slopeLightColor;
-    } else {
-      ctx.fillStyle = slopeShadeColor;
+      slopeColor = slopeLightColor;
     }
-    ctx.fillRect(x, topY, FINE_PIXEL, height);
-
     // A mountain on snowy ground is white all over already, so it needs no snow cap.
     if (hasSnowyGround) {
+      drawSnow(slopeColor, x, topY, height);
       continue;
     }
+    ctx.fillStyle = slopeColor;
+    ctx.fillRect(x, topY, FINE_PIXEL, height);
+
     const snowDepth = toFinePixel(height - getSnowLineHeight(range, worldX));
     if (topSnowColor !== null && snowDepth > 0) {
+      let snowColor = snowShadeColor;
       if (isFacingLight) {
-        ctx.fillStyle = topSnowColor;
-      } else {
-        ctx.fillStyle = snowShadeColor;
+        snowColor = topSnowColor;
       }
-      ctx.fillRect(x, topY, FINE_PIXEL, snowDepth);
+      drawSnow(snowColor, x, topY, snowDepth);
     }
   }
 
@@ -149,6 +157,16 @@ export function drawMountains(
   } else {
     drawMountainStrokes(range, color, snowShadeColor, helpers, fromX, toX, getHeightShare);
   }
+}
+
+// The snow catches the moonlight, so the night tint darkens it less than the rest (see
+// MOONLIT_TINT_SHARE in colors.js). In a cache it goes in its own layer for that. It is one column of
+// snow, one fine pixel wide, from y down.
+function drawSnow(color, x, y, height) {
+  drawWithTintShare(MOONLIT_TINT_SHARE, () => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, FINE_PIXEL, height);
+  });
 }
 
 // Returns a smooth random value from 0 to 1 along the column at x, as a function of y: a random
@@ -371,16 +389,21 @@ function drawMountainStrokes(range, color, snowStrokeColor, helpers, fromX, toX,
 
       // On the sunny side the slope goes up to the right, so the stroke does too.
       let stepY = FINE_PIXEL;
-      ctx.fillStyle = shadeStrokeColor;
+      let strokeColor = shadeStrokeColor;
       if (isFacingLight) {
         stepY = -FINE_PIXEL;
-        ctx.fillStyle = lightStrokeColor;
+        strokeColor = lightStrokeColor;
       }
-      if (snowStrokeColor !== null && y < snowBottomY) {
-        ctx.fillStyle = snowStrokeColor;
-      }
+      const isInSnow = snowStrokeColor !== null && y < snowBottomY;
       for (let k = 0; k < 3; k++) {
-        ctx.fillRect(x + k * FINE_PIXEL, y + k * stepY, FINE_PIXEL, FINE_PIXEL);
+        const pointX = x + k * FINE_PIXEL;
+        const pointY = y + k * stepY;
+        if (isInSnow) {
+          drawSnow(snowStrokeColor, pointX, pointY, FINE_PIXEL);
+        } else {
+          ctx.fillStyle = strokeColor;
+          ctx.fillRect(pointX, pointY, FINE_PIXEL, FINE_PIXEL);
+        }
       }
     }
   }

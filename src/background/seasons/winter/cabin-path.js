@@ -1,7 +1,7 @@
 // The flagstone path from the cottage door down through the snow, with its kerbs and lantern posts.
 // It uses CABIN, DOOR_CENTER_X and drawFlagstone from cabin.js, so it loads after cabin.js.
 
-import { FINE_PIXEL, ctx, toFinePixel } from "../../drawing/canvas.js";
+import { FINE_PIXEL, ctx, drawLight, toFinePixel } from "../../drawing/canvas.js";
 import { pseudoRandom } from "../../drawing/math.js";
 import { CABIN, DOOR_CENTER_X, WINDOW_LIGHT_COLOR, drawFlagstone } from "./cabin.js";
 import { WALK_PATH_TOP_Y } from "../../drawing/walk-path.js";
@@ -130,8 +130,10 @@ function drawPathLantern(colors, x, baseY) {
   ctx.fillStyle = colors.door;
   ctx.fillRect(postX, baseY - 4, 1, 4);
   ctx.fillRect(postX - FINE_PIXEL, baseY - 6.5, 2, 2.5);
-  ctx.fillStyle = WINDOW_LIGHT_COLOR;
-  ctx.fillRect(postX, baseY - 6, 1, 1.5);
+  drawLight(() => {
+    ctx.fillStyle = WINDOW_LIGHT_COLOR;
+    ctx.fillRect(postX, baseY - 6, 1, 1.5);
+  });
   ctx.fillStyle = colors.pineSnow;
   ctx.fillRect(postX - FINE_PIXEL, baseY - 7, 2, FINE_PIXEL);
 }

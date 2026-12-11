@@ -242,10 +242,10 @@ export function drawAutumn(colors, time, sky) {
   if (hasWaterToTheHorizon()) {
     drawSydneyFerry(time, sky);
   }
-  drawCached("autumn", colors, () => drawAutumnLand(colors));
+  drawCached("autumn", colors, (dayColors) => drawAutumnLand(dayColors));
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
-  drawCached("autumn-trees", colors, () => drawModels(AUTUMN_MODELS, colors, "front"));
+  drawCached("autumn-trees", colors, (dayColors) => drawModels(AUTUMN_MODELS, dayColors, "front"));
   // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
   drawModelsEachFrame(AUTUMN_MODELS, colors, time, sky, "front");
   drawSquirrel(time, sky);

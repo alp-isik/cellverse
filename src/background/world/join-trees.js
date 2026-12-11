@@ -2,6 +2,7 @@
 // (see joins.js). Each scene has its own tree, or a part in place of a tree.
 
 import { HEIGHT, ctx } from "../drawing/canvas.js";
+import { deriveColors } from "../drawing/colors.js";
 import { pseudoRandom, withSeededRandom } from "../drawing/math.js";
 import { drawCircle } from "../drawing/shapes.js";
 import { drawStillStrokeTree, getStrokeTreeColors, makeStrokeTree } from "../drawing/trees.js";
@@ -52,31 +53,31 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
   return joinTrees.get(key);
 }
 
-// A tree of a leafy kind at a spot, in leafColor.
-function drawJoinStrokeTree(spot, season, colors, joinName, leafColor) {
+// A tree of a leafy kind at a spot, in the leaf colors named leafName. The tree is cached, so its
+// colors keep the day colors (see deriveColors in colors.js).
+function drawJoinStrokeTree(spot, season, colors, joinName, leafName) {
   const treeName = joinName + "-tree-" + spot.x;
-  drawStillStrokeTree(
-    treeName,
-    getJoinStrokeTree(spot, season),
-    getStrokeTreeColors(colors, leafColor),
+  const treeColors = deriveColors(colors, (setColors) =>
+    getStrokeTreeColors(setColors, setColors[leafName]),
   );
+  drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), treeColors);
 }
 
 // An autumn birch, in one of the autumn leaf colors.
 function drawAutumnJoinTree(spot, season, colors, joinName) {
   const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];
   const leafName = leafNames[Math.floor(pseudoRandom(spot.x, 41) * leafNames.length)];
-  drawJoinStrokeTree(spot, season, colors, joinName, colors[leafName]);
+  drawJoinStrokeTree(spot, season, colors, joinName, leafName);
 }
 
 // A cherry tree in bloom.
 function drawBlossomJoinTree(spot, season, colors, joinName) {
-  drawJoinStrokeTree(spot, season, colors, joinName, colors.blossomTree);
+  drawJoinStrokeTree(spot, season, colors, joinName, "blossomTree");
 }
 
 // A leafy tree of the bay or the summer lake.
 function drawLeafyJoinTree(spot, season, colors, joinName) {
-  drawJoinStrokeTree(spot, season, colors, joinName, colors.leafyTree);
+  drawJoinStrokeTree(spot, season, colors, joinName, "leafyTree");
 }
 
 // A bare tree of the mild winter.
@@ -99,7 +100,8 @@ function drawJoinPine(spot, season, colors, joinName, time) {
   const pine = { x: spot.x, baseY: spot.baseY, height: spot.height };
   // pseudoRandom picks the pine's green, the same in every frame.
   const green = Math.floor(pseudoRandom(spot.x, 43) * colors.pine.length);
-  drawSwayingPine(joinName + "-pine-" + spot.x, pine, getWinterPineColors(colors, green), time);
+  const pineColors = deriveColors(colors, (setColors) => getWinterPineColors(setColors, green));
+  drawSwayingPine(joinName + "-pine-" + spot.x, pine, pineColors, time);
 }
 
 // The beach has beach grass by a rock.

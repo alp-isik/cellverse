@@ -70,8 +70,8 @@ export function drawColorPicture(rows, palette, x, y, pixelSize, clip = null) {
 
 // Draws color bands from top to bottom, with a fine checkered row between two bands.
 // fromX and toX limit the bands to a part of the width. They must be whole steps.
-// The checkered rows take thousands of fillRect calls, so the bands are drawn once on a hidden canvas
-// and copied in each frame. They are drawn again when their colors change.
+// The bands are drawn once on a hidden canvas and copied in each frame. They are drawn again when
+// their colors change: in every frame of a fast dusk, for the sky.
 export function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
   const bandHeight = (bottomY - topY) / bandColors.length;
   // The bands start on a whole step, and the last one ends on a whole step, so the copy stays sharp.
@@ -84,30 +84,47 @@ export function drawBands(bandColors, topY, bottomY, fromX = 0, toX = WIDTH) {
   const bandsCanvas = getCachedCanvas(
     name,
     bandColors,
-    () => drawBandsNow(bandColors, topY, bottomY, fromX, toX),
+    () => drawBandsNow(bandColors, topY, bottomY, area),
     area,
   );
   ctx.drawImage(bandsCanvas, area.x, area.y, area.width, area.height);
 }
 
-function drawBandsNow(bandColors, topY, bottomY, fromX, toX) {
+// Draws the bands on their hidden canvas, which holds area (see drawBands).
+function drawBandsNow(bandColors, topY, bottomY, area) {
   const bandHeight = (bottomY - topY) / bandColors.length;
 
   for (let i = 0; i < bandColors.length; i++) {
     ctx.fillStyle = bandColors[i];
-    ctx.fillRect(fromX, Math.floor(topY + i * bandHeight), toX - fromX, Math.ceil(bandHeight));
+    ctx.fillRect(area.x, Math.floor(topY + i * bandHeight), area.width, Math.ceil(bandHeight));
   }
 
   for (let i = 1; i < bandColors.length; i++) {
     const y = Math.floor(topY + i * bandHeight) - 1;
-    ctx.fillStyle = bandColors[i];
-    for (let fineRow = 0; fineRow < PIXELS_PER_STEP; fineRow++) {
-      const rowY = y + fineRow * FINE_PIXEL;
-      for (let x = fromX + fineRow * FINE_PIXEL; x < toX; x += 2 * FINE_PIXEL) {
-        ctx.fillRect(x, rowY, FINE_PIXEL, FINE_PIXEL);
-      }
-    }
+    drawCheckeredRow(bandColors[i], y - area.y, area.width);
   }
+}
+
+// A tile of 2 x 2 canvas pixels for the checkered rows of the bands.
+const checkerTile = document.createElement("canvas");
+checkerTile.width = 2;
+checkerTile.height = 2;
+const checkerTileCtx = checkerTile.getContext("2d");
+
+// The checkered row between two bands: color on every other fine pixel, and in the next fine row on
+// the ones between. It is one fill with a pattern of the 2 x 2 tile, with its top left and bottom
+// right pixels on, not a fillRect for each fine pixel. The pattern starts at the canvas corner, so
+// the fill is in canvas pixels: y is in grid steps from the top of the canvas, and width in steps.
+function drawCheckeredRow(color, y, width) {
+  checkerTileCtx.clearRect(0, 0, 2, 2);
+  checkerTileCtx.fillStyle = color;
+  checkerTileCtx.fillRect(0, 0, 1, 1);
+  checkerTileCtx.fillRect(1, 1, 1, 1);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = ctx.createPattern(checkerTile, "repeat");
+  ctx.fillRect(0, y * PIXELS_PER_STEP, width * PIXELS_PER_STEP, PIXELS_PER_STEP);
+  ctx.restore();
 }
 
 // A straight line, for branches. thickness is in grid steps.

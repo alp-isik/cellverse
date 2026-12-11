@@ -62,7 +62,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 54  | 2026-12-11 | [The Globe view, and an afk run](#54-the-globe-view-and-an-afk-run)                                                         |
 | 55  | 2026-12-11 | [Snowy mountains, and the review of the afk run](#55-snowy-mountains-and-the-review-of-the-afk-run)                         |
 | 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
-| 57  | 2026-12-11 | [City lights on the globe](#57-city-lights-on-the-globe)                                                                    |
+| 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                           |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -339,7 +339,11 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Removed: the View row, and the W and V keys.
 - Fixed: on the narrowest phones (under about 370 px), the panel grew by a line at night: the status shared its line with Hide, and a wider font wrapped it. The status now takes the whole width there, and Hide stands next to the sun times. The test now also runs in a wide font, like the one on GitHub's Linux.
 
-## 57. City lights on the globe
+## 57. City lights, and faster dawn and dusk
 
 - Added: about 4,200 city lights on the night side of the globe, built once by `tools/globe/build-city-lights.py` from Natural Earth populated places (public domain). The people on one pixel add up, so towns are faint dots and big cities stand out. The page is 24 kB bigger (gzip), and the turn is as fast as before.
+- Added: the tint over the cached copy. Each cache draws once in day colors, with its own layers for moonlit snow, landmarks, buildings, lights and night lights. `tests/colors.test.js` checks the tint math with worked values.
+- Changed: one atlas canvas per pine; the sky band checker rows are drawn with a pattern.
+- Fixed: the stutter at dawn and dusk. At a fast winter dusk on a 4 times slower processor, the slowest frame went from 206 ms to 31 ms, and the redraws per tint change from 143 to 3 or 4. The look is the same; at night the city buildings keep a little more of their own color.
+- Learned: a tint drawn over a copy must keep the tint share of the old color math, or the buildings go dark at night.
 - Fixed: a UI test waits for a zoom frame before it checks that the city buttons hide, so a slow CI machine does not fail it.

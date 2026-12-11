@@ -293,7 +293,7 @@ export function makeStrokeTreeModel(
     };
     const drawEachFrame = (colors, time) => {
       if (colors.isStrongWind === true) {
-        drawSwayingStrokeTree(cacheName, tree, box, time, () => drawTree(colors), colors);
+        drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors);
       }
     };
     return { box, draw, drawEachFrame };
@@ -361,14 +361,19 @@ function getTreeArea(box) {
 // frame. It is drawn again when its colors change. cacheName keeps the picture of each tree apart.
 export function drawStillStrokeTree(cacheName, tree, colors) {
   const area = getTreeArea(getStrokeTreeBox(tree));
-  const treeCanvas = getCachedCanvas(cacheName, colors, () => drawStrokeTree(tree, colors), area);
+  const treeCanvas = getCachedCanvas(
+    cacheName,
+    colors,
+    (treeColors) => drawStrokeTree(tree, treeColors),
+    area,
+  );
   ctx.drawImage(treeCanvas, area.x, area.y, area.width, area.height);
 }
 
 // A tree in the wind, from its own cached picture, in strips one grid step high. Each strip of the
 // crown moves sideways by the sway, more the higher it is, so the crown bends. The trunk stays still,
 // like a real trunk in a storm. A stronger wind bends it further (see wind.js), and each tree sways at
-// its own moment.
+// its own moment. drawTree(treeColors) draws the tree for the cache (see getCachedCanvas in canvas.js).
 export function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors) {
   const area = getTreeArea(box);
   const treeCanvas = getCachedCanvas(cacheName + "-swaying", colors, drawTree, area);
