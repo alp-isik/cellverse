@@ -24,7 +24,7 @@ import { drawFrame } from "../../src/background/main.js";
 import { showSkylineForCity } from "../../src/background/places/skyline.js";
 import { place } from "../../src/place/place.js";
 import { getCurrentHour, getDateAtHour, getPageTime, setPageTime } from "../../src/core/time.js";
-import { getWorldMapCells } from "../../src/background/globe/world-map.js";
+import { waitForWorldMap } from "../../src/background/globe/world-map.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -59,13 +59,11 @@ if (screenshotParams.has("date")) {
 }
 
 // The Globe view reads its world map file first (see world-map.js), then it draws the globe again.
-async function waitForWorldMap() {
+async function drawGlobeWithMap() {
   if (!screenshotParams.has("globe")) {
     return;
   }
-  while (getWorldMapCells() === null) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+  await waitForWorldMap();
   drawFrame();
 }
 
@@ -142,7 +140,7 @@ if (screenshotParams.has("drag")) {
       waitMs = 200;
     }
     setTimeout(async () => {
-      await waitForWorldMap();
+      await drawGlobeWithMap();
       window.screenshotReady = true;
     }, waitMs);
   });

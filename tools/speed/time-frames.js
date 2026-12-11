@@ -48,7 +48,7 @@ const CASES = [
   { name: "fast dusk autumn", values: { season: "autumn", hour: 17, minutes: 2 } },
   { name: "fast dusk winter", values: { season: "winter", hour: 14.5, minutes: 2 } },
   // The Globe view (see globe.js), with the night side and its city lights.
-  { name: "globe dusk", values: { globe: "", hour: 17 } },
+  { name: "globe dusk", values: { globe: "", hour: 17, minutes: 2 } },
   // Halfway through a slide: 2 seasons and the join between them are on the screen.
   { name: "join summer-autumn", values: { tour: "paused", cam: 0.5, hour: 12 } },
   { name: "join autumn-winter", values: { tour: "paused", cam: 1.5, hour: 12 } },
