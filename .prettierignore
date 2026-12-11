@@ -3,3 +3,6 @@ src/background/places/farm-pictures.js
 src/background/places/landmarks.js
 
 package-lock.json
+
+# Git worktrees: copies of this repo with their own changes.
+.claude/
