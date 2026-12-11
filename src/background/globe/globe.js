@@ -270,11 +270,14 @@ function turnToTimeZone() {
   aimLongitude = -new Date().getTimezoneOffset() / 4;
 }
 
-// Turns the view to the shown place: the place shows PLACE_ABOVE_MIDDLE_DEGREES above the middle.
-function turnToPlace() {
+// Turns the view to the shown place: the place shows PLACE_ABOVE_MIDDLE_DEGREES above the middle, and
+// the spin after a drag stops. A jump in time (Now, a time of day, a season) calls it too, so a jump to
+// the night does not leave the place on the far side. An hour step does not: there the land moves.
+export function turnToPlace() {
   turnPlaceKey = getPlaceKey();
   aimLongitude = place.longitude;
   tiltDegrees = 0;
+  spinDegreesPerSecond = 0;
 }
 
 // A new place turns the view back to it, so its dot shows.
