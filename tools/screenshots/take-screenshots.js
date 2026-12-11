@@ -291,6 +291,16 @@ function getCases() {
   });
   // A partly cloudy day dims the sun and its reflection, and fog at night makes the moon a pale disc.
   cases.push({ name: "weather-cloudy", values: { season: "summer", hour: 12, weather: "cloudy" } });
+  // Cloud shadows on a cloudy midday in each season: they shade the ground, and the trees, the flat
+  // parts and the people that stand in them (see cloud-shadows.js).
+  for (const season of ["spring", "summer", "autumn", "winter"]) {
+    for (const seconds of [0, 40, 80]) {
+      cases.push({
+        name: `cloud-shadows-${season}-${seconds}`,
+        values: { season: season, hour: 12, weather: "cloudy", seconds: seconds },
+      });
+    }
+  }
   cases.push({ name: "weather-fog-night", values: { season: "autumn", hour: 23, weather: "fog" } });
   cases.push({
     name: "weather-storm-night",

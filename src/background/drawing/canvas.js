@@ -73,6 +73,14 @@ export function drawOnLayer(layer, drawPart) {
   ctx = previousCtx;
 }
 
+// Draws on another canvas context instead of the screen, with its own grid transform, like drawOnLayer.
+export function drawWith(otherCtx, drawPart) {
+  const previousCtx = ctx;
+  ctx = otherCtx;
+  drawPart();
+  ctx = previousCtx;
+}
+
 // Puts a layer on the current canvas, with the left edge of its scene at offsetX.
 export function drawLayerAt(layer, offsetX) {
   ctx.drawImage(layer.canvas, offsetX - SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);

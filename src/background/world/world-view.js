@@ -22,6 +22,7 @@ import { addFrost } from "../weather/frost.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { drawPathLights, drawPuddleRings, drawPuddles } from "../drawing/walk-path.js";
 import { drawPartsInFrontOfPeople, drawPeople } from "../life/people.js";
+import { shadeModelsInCloudShadows } from "../weather/cloud-shadows.js";
 import { getRingIndex, getSceneAt } from "./camera.js";
 
 export const skyLayer = makeLayer();
@@ -77,6 +78,7 @@ function drawSeasonPiece(index, offsetX, view) {
   setWorldOffsetX(getSeasonWorldX(index));
   const sceneSky = getPieceSky(view, offsetX);
   scene.draw(groundColors, view.time, sceneSky);
+  shadeModelsInCloudShadows(scene.models, groundColors, view.time, sceneSky);
   drawPathLights(groundColors);
   if (getWeatherLook().rain > 0) {
     if (scene.hasPuddlesAlways !== true) {

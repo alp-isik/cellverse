@@ -25,6 +25,7 @@ import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { isNight } from "../sky/sky-colors.js";
 import { getClothesKind, getOutfit } from "./clothes.js";
+import { SHADOW_COLOR, getCloudShadeAt } from "../weather/cloud-shadows.js";
 import {
   BEHIND_BENCH_Y,
   GROUPS,
@@ -150,12 +151,14 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
   offPath.forEach(drawWalker);
   if (groupsOut.includes(DOG.group)) {
     const group = GROUPS[DOG.group];
-    const dogColors = tintColors(
+    const dogX = getWalkerX(DOG.group, DOG.gap, time, canSit) + shiftX;
+    const tintedDogColors = tintColors(
       { fur: DOG.fur, dark: DOG.dark, leash: DOG.leash },
       sky.colors.tint,
       sky.colors.tintAmount,
     );
-    const dogX = getWalkerX(DOG.group, DOG.gap, time, canSit) + shiftX;
+    const dogShade = getCloudShadeAt(dogX, WALK_Y, sky, time);
+    const dogColors = tintColors(tintedDogColors, SHADOW_COLOR, dogShade);
     const ownerX = getWalkerX(DOG.group, 0, time, canSit) + shiftX;
     drawDogOnLeash(dogColors, dogX, ownerX, time * group.speed, group.direction);
   }
@@ -186,7 +189,9 @@ function drawWalkerOfScene(walker, time, sky, scene) {
     umbrellaShade: mixColors(person.umbrella, "#000000", 0.3),
     bag: BAG_COLOR,
   };
-  const colors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
+  const tintedColors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
+  // A person in a cloud shadow is shaded like the ground under them.
+  const colors = tintColors(tintedColors, SHADOW_COLOR, getCloudShadeAt(x, footY, sky, time));
   // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
   let breathShare = null;
   if (scene.isCold) {
