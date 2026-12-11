@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Task 12: the UI tests in CI: a `ui` job in `.github/workflows/test.yml` runs `npm run test:ui` on the Ubuntu runner's Chrome. Next: push, watch the run on the `afk` branch (`gh run list --branch afk`), fix what fails on Linux, then the docs (README: "GitHub does not run it").
+Close cellverse again: a fresh `/code-review` of `.github/workflows/test.yml` (task 12), then Run closed, Now empty, the log line.
 
 ## Tasks
 
@@ -23,7 +23,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 9. [x] An accessibility check of the panel and the page controls (a background agent with Playwright: the keyboard, names and states, live text, less motion, contrast, 200% zoom, 320 px). Fixed: the panel scrolls on a low screen (320 x 256) or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast (a see-through outline the system colors); a picked city's name is read out at once when the focus goes back to the place name (it waited up to 250 ms); W or M moves the focus to the open tab when its button hides (it stayed on a hidden button); Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (the slider now counts minutes, 0 to 1439). Checked: 6 new UI tests, each failed on the old code (42/42 pass), unit tests 293, lint, build, and 13 panel screenshots: the same except a 3 px strip at the slider thumb (12:00 is a fraction of a pixel further right on the minute scale). Not fixed: Needs you 7 and 8, and Skipped. From the code review: on the minute scale the slider got stuck on about 1 minute in 3 while paused (01:39 showed as 01:38, from a tiny rounding error in `wrapHour`), and the spoken time showed the minute before; one `getMinuteOfDay` now rounds to whole milliseconds first, for both (a test from 01:39 failed before). The High Contrast test now checks that the ring has a color.
 10. [x] More blossom trees by place (PLAN Next): pink cherry in Korea and Washington D.C., apple blossom (white with a pink blush) in 9 Hardanger villages (Ulvik, Lofthus, Utne, Kinsarvik, Odda, Jondal, Eidfjord, Norheimsund, Øystese) and their municipalities Ullensvang and Kvam (the start place can give the municipality; from the code review), and white plum blossom in China. The names come from the geocoding API the page uses. Checked: unit tests (294), 2 new screenshot cases (`spring-trees-beijing`, `spring-trees-ulvik`), the 3 old tree cases the same; the first plum colors read as brown balls, so the shade is now a soft grey-brown.
 11. [x] A landmark for Berlin (PLAN Next: a landmark for every capital, Europe first): the Brandenburg Gate, 54 x 34 fine pixels, in sandstone with the green bronze quadriga, light from the left (`berlin()` in `tools/landmarks/pictures.py`). From the code review: the columns now take more than half the height, as in life (they were a third), the horse legs are even, the staff no longer covers a horse head, and the low attic step has its lit edge. Checked: the landmark preview, a new screenshot case `landmark-berlin` (it stands among the buildings on the far shore and reads at once), the old landmark cases the same.
-12. [ ] The UI tests in CI.
+12. [x] The UI tests in CI: a `ui` job in `.github/workflows/test.yml` runs `npm run test:ui` on every push, with the Chrome of the Ubuntu runner (no new package). Checked: the run on `afk` passed both jobs, 42/42 UI tests in about 1 minute. A 10-minute limit stops a hung browser.
 
 ## Report
 
@@ -69,6 +69,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - Berlin shows the Brandenburg Gate on the far shore (task 11 commit).
 - In spring, Seoul and Washington D.C. get pink cherry trees, the Hardanger villages apple blossom, and Chinese cities white plum blossom (task 10 commit).
 - Keyboard and screen reader fixes: the panel scrolls on a low screen, the focus ring shows in High Contrast, a picked city is read out at once, W or M keeps the focus on a shown part, Tab out of the search closes it, and the hour slider steps 1 minute (task 9 commit).
+- GitHub runs the UI tests on every push, in a `ui` job (task 12 commit).
 - A UI test or speed run no longer uses up the free climate quota of the PC, so the real page keeps its climate after a test run. The 2 live checks wait for another day (task 8).
 
 - The Globe view has UI tests: G and the View row, a reload, a drag, the edit mode. G in the edit mode now turns the globe off too, so the scene stays after the edit mode (5a092d3, closing commit).
@@ -95,7 +96,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Skipped and not checked
 
-- Task 7: the simplify pass was done by me on the one new test block (about 80 lines), not by 4 agents. The label and View row checks read the state, not the drawing: only the drag test looks at the canvas. Not checked: the `globe-shown` class (the finger rule for the globe) stays on in the edit mode. The UI tests do not run in CI (as before).
+- Task 7: the simplify pass was done by me on the one new test block (about 80 lines), not by 4 agents. The label and View row checks read the state, not the drawing: only the drag test looks at the canvas. Not checked: the `globe-shown` class (the finger rule for the globe) stays on in the edit mode.
 
 - Skipped: the plan items marked "plan first", the climate grid (waits for the CDS account), and your own checks.
 - Not built: shade on the 2 trees in each join and on the hare, fox and squirrel. They are not models. In `PLAN.md`.
