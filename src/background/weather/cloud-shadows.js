@@ -13,9 +13,10 @@ import {
   ctx,
   drawWith,
   getCachedCanvas,
+  setAreaTransform,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { isShownAtPlace } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, isShownAtPlace } from "../drawing/models.js";
 import { getCloudBottoms } from "../sky/clouds.js";
 
 export const SHADOW_COLOR = "#1c2a3a";
@@ -76,20 +77,20 @@ export function drawCloudShadows(sky, time, pieceWidth) {
   // Each oval is filled on its own, so where two shadows lie over each other, the ground is darker.
   for (const oval of shadows.ovals) {
     ctx.beginPath();
-    addOvalToPath(oval);
+    addOvalToPath(ctx, oval);
     ctx.fill();
   }
   ctx.restore();
 }
 
-// Adds a flat oval to the path, one row of fine pixels at a time, so its edge stays sharp like the
-// rest of the scene.
-function addOvalToPath(oval) {
+// Adds a flat oval to a path (ctx or a Path2D), one row of fine pixels at a time, so its edge stays
+// sharp like the rest of the scene.
+function addOvalToPath(path, oval) {
   for (let dy = -oval.halfHeight; dy <= oval.halfHeight; dy += FINE_PIXEL) {
     const rowHalfWidth = getRowHalfWidth(oval, oval.centerY + dy);
     const left = toFinePixel(oval.centerX - rowHalfWidth);
     const width = toFinePixel(rowHalfWidth * 2);
-    ctx.rect(left, toFinePixel(oval.centerY + dy), width, FINE_PIXEL);
+    path.rect(left, toFinePixel(oval.centerY + dy), width, FINE_PIXEL);
   }
 }
 
@@ -108,31 +109,14 @@ export function getCloudShadeAt(x, footY, sky, time) {
 
 // A hidden canvas to draw one model on, made once and grown when a bigger model needs it.
 let modelCanvas = null;
-// A number for each model, for the name of its cached picture: two seasons can have a model with the
-// same name, like the bench.
-const modelNumbers = new WeakMap();
-let modelCount = 0;
+let modelCtx = null;
 
-// The still part of a model, cached like the trees of a scene (see drawCached in canvas.js).
-function getStillModelCanvas(model, colors, area) {
-  if (!modelNumbers.has(model)) {
-    modelCount++;
-    modelNumbers.set(model, modelCount);
-  }
-  const drawStill = () => {
-    ctx.save();
-    ctx.translate(model.offsetX, model.offsetY);
-    model.draw(colors);
-    ctx.restore();
-  };
-  const name = "cloud-shade-" + modelNumbers.get(model);
-  return getCachedCanvas(name, [colors, area], drawStill, area);
-}
-
-// Draws a model on the hidden canvas, over area (in grid steps), the same way the scene draws it.
-function drawModelOnCanvas(model, colors, time, sky, area) {
+// Draws a model on the hidden canvas, over area (in grid steps), the same way the scene draws it. Its
+// still part comes from a cache named after the scene, so the edit mode draws it again after a change.
+function drawModelOnCanvas(sceneName, model, colors, time, sky, area) {
   if (modelCanvas === null) {
     modelCanvas = document.createElement("canvas");
+    modelCtx = modelCanvas.getContext("2d");
   }
   const width = area.width * PIXELS_PER_STEP;
   const height = area.height * PIXELS_PER_STEP;
@@ -140,41 +124,60 @@ function drawModelOnCanvas(model, colors, time, sky, area) {
     modelCanvas.width = Math.max(modelCanvas.width, width);
     modelCanvas.height = Math.max(modelCanvas.height, height);
   }
-  const modelCtx = modelCanvas.getContext("2d");
   modelCtx.setTransform(1, 0, 0, 1, 0, 0);
-  modelCtx.clearRect(0, 0, modelCanvas.width, modelCanvas.height);
-  modelCtx.setTransform(
-    PIXELS_PER_STEP,
-    0,
-    0,
-    PIXELS_PER_STEP,
-    -area.x * PIXELS_PER_STEP,
-    -area.y * PIXELS_PER_STEP,
+  modelCtx.clearRect(0, 0, width, height);
+  setAreaTransform(modelCtx, area);
+  const stillPart = getCachedCanvas(
+    sceneName + "-shade-" + model.name,
+    colors,
+    () => drawModels([model], colors, model.layer),
+    area,
   );
   drawWith(modelCtx, () => {
-    ctx.drawImage(
-      getStillModelCanvas(model, colors, area),
-      area.x,
-      area.y,
-      area.width,
-      area.height,
-    );
-    if (model.drawEachFrame !== null) {
-      ctx.save();
-      ctx.translate(model.offsetX, model.offsetY);
-      model.drawEachFrame(colors, time, sky);
-      ctx.restore();
-    }
+    ctx.drawImage(stillPart, area.x, area.y, area.width, area.height);
+    drawModelsEachFrame([model], colors, time, sky, model.layer);
   });
-  return modelCtx;
+}
+
+// The part of a model in the shade, as a path, or null when no oval reaches it. A standing part is
+// shaded from its top down to its foot, across the width of the oval at its foot. A flat part, like
+// the path, only where the oval lies on it.
+function getModelShadePath(model, ovals, area) {
+  const left = model.box.left + model.offsetX;
+  const right = left + model.box.width;
+  const footY = model.box.top + model.box.height + model.offsetY;
+  const path = new Path2D();
+  let hasShade = false;
+  for (const oval of ovals) {
+    if (model.isFlat) {
+      if (oval.centerX + oval.halfWidth > left && oval.centerX - oval.halfWidth < right) {
+        addOvalToPath(path, oval);
+        hasShade = true;
+      }
+      continue;
+    }
+    const rowHalfWidth = getRowHalfWidth(oval, footY);
+    if (rowHalfWidth === null) {
+      continue;
+    }
+    const shadeLeft = toFinePixel(Math.max(left - MODEL_MARGIN, oval.centerX - rowHalfWidth));
+    const shadeRight = toFinePixel(Math.min(right + MODEL_MARGIN, oval.centerX + rowHalfWidth));
+    if (shadeLeft < shadeRight) {
+      path.rect(shadeLeft, area.y, shadeRight - shadeLeft, footY - area.y);
+      hasShade = true;
+    }
+  }
+  if (!hasShade) {
+    return null;
+  }
+  return path;
 }
 
 // Shades the front models of a scene that stand in a cloud shadow. Each one is drawn again on a hidden
 // canvas, and only its pixels in the shade are kept, in the shadow color ("source-in"). That is laid
 // over the scene as see-through as the shadow on the ground, so see-through parts like smoke only get
-// a bit darker. A standing part is shaded from its top down to its foot, across the width of the oval
-// at its foot. A flat part, like the path, only where the oval lies on it.
-export function shadeModelsInCloudShadows(models, colors, time, sky) {
+// a bit darker.
+export function shadeModelsInCloudShadows(sceneName, models, colors, time, sky) {
   const shadows = getCloudShadows(sky, time);
   if (shadows.ovals.length === 0) {
     return;
@@ -183,52 +186,21 @@ export function shadeModelsInCloudShadows(models, colors, time, sky) {
     if (model.layer !== "front" || !isShownAtPlace(model)) {
       continue;
     }
-    const left = model.box.left + model.offsetX;
-    const right = left + model.box.width;
-    const footY = model.box.top + model.box.height + model.offsetY;
-    const shades = [];
-    for (const oval of shadows.ovals) {
-      if (model.isFlat) {
-        if (oval.centerX + oval.halfWidth > left && oval.centerX - oval.halfWidth < right) {
-          shades.push(oval);
-        }
-        continue;
-      }
-      const rowHalfWidth = getRowHalfWidth(oval, footY);
-      if (rowHalfWidth === null) {
-        continue;
-      }
-      const shadeLeft = Math.max(left - MODEL_MARGIN, oval.centerX - rowHalfWidth);
-      const shadeRight = Math.min(right + MODEL_MARGIN, oval.centerX + rowHalfWidth);
-      if (shadeLeft < shadeRight) {
-        shades.push({ left: shadeLeft, right: shadeRight });
-      }
-    }
-    if (shades.length === 0) {
-      continue;
-    }
     const area = {
-      x: toFinePixel(left - MODEL_MARGIN),
+      x: toFinePixel(model.box.left + model.offsetX - MODEL_MARGIN),
       y: toFinePixel(model.box.top + model.offsetY - MODEL_MARGIN),
       width: toFinePixel(model.box.width + 2 * MODEL_MARGIN),
       height: toFinePixel(model.box.height + 2 * MODEL_MARGIN),
     };
-    const modelCtx = drawModelOnCanvas(model, colors, time, sky, area);
-    drawWith(modelCtx, () => {
-      ctx.beginPath();
-      for (const shade of shades) {
-        if (model.isFlat) {
-          addOvalToPath(shade);
-        } else {
-          const shadeLeft = toFinePixel(shade.left);
-          ctx.rect(shadeLeft, area.y, toFinePixel(shade.right) - shadeLeft, footY - area.y);
-        }
-      }
-      ctx.globalCompositeOperation = "source-in";
-      ctx.fillStyle = SHADOW_COLOR;
-      ctx.fill();
-      ctx.globalCompositeOperation = "source-over";
-    });
+    const shadePath = getModelShadePath(model, shadows.ovals, area);
+    if (shadePath === null) {
+      continue;
+    }
+    drawModelOnCanvas(sceneName, model, colors, time, sky, area);
+    modelCtx.globalCompositeOperation = "source-in";
+    modelCtx.fillStyle = SHADOW_COLOR;
+    modelCtx.fill(shadePath);
+    modelCtx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = shadows.opacity;
     ctx.drawImage(
       modelCanvas,

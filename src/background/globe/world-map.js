@@ -2,6 +2,8 @@
 // tools/globe/build-world-map.py builds it once from the land files (public/land/), so the page asks
 // no outside service. The page reads it the first time the globe shows.
 
+import { readGreyPngBytes } from "../../core/grey-png.js";
+
 const MAP_WIDTH = 1440;
 const MAP_HEIGHT = 720;
 const CELLS_PER_DEGREE = 4;
@@ -19,7 +21,6 @@ let cells = null;
 let isAsking = false;
 let lastFailTime = -Infinity;
 
-// Reads the map file. The PNG is grey, so the red value is the byte.
 async function readMap() {
   isAsking = true;
   try {
@@ -27,18 +28,7 @@ async function readMap() {
     if (!response.ok) {
       throw new Error("The world map gave " + response.status);
     }
-    const picture = await createImageBitmap(await response.blob());
-    const canvas = document.createElement("canvas");
-    canvas.width = picture.width;
-    canvas.height = picture.height;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    context.drawImage(picture, 0, 0);
-    const pixels = context.getImageData(0, 0, MAP_WIDTH, MAP_HEIGHT).data;
-    const bytes = new Uint8Array(MAP_WIDTH * MAP_HEIGHT);
-    for (let cell = 0; cell < bytes.length; cell++) {
-      bytes[cell] = pixels[cell * 4];
-    }
-    cells = bytes;
+    cells = await readGreyPngBytes(response);
   } catch (error) {
     console.warn("The world map could not be read:", error);
     lastFailTime = performance.now();

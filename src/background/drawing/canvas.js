@@ -67,18 +67,35 @@ export function makeLayer() {
 // Draws on a layer instead of the screen. drawPart draws with ctx as usual.
 export function drawOnLayer(layer, drawPart) {
   layer.ctx.clearRect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
-  const previousCtx = ctx;
-  ctx = layer.ctx;
-  drawPart();
-  ctx = previousCtx;
+  drawWith(layer.ctx, drawPart);
 }
 
-// Draws on another canvas context instead of the screen, with its own grid transform, like drawOnLayer.
+// Draws on another canvas context instead of the screen, with its own grid transform. After drawPart,
+// ctx is the canvas we drew on before, which is not always the screen.
 export function drawWith(otherCtx, drawPart) {
   const previousCtx = ctx;
   ctx = otherCtx;
   drawPart();
   ctx = previousCtx;
+}
+
+// Sets the transform of a hidden canvas so the top left corner of area (in grid steps) lands on the
+// top left of the canvas.
+export function setAreaTransform(areaCtx, area) {
+  areaCtx.setTransform(
+    PIXELS_PER_STEP,
+    0,
+    0,
+    PIXELS_PER_STEP,
+    -area.x * PIXELS_PER_STEP,
+    -area.y * PIXELS_PER_STEP,
+  );
+}
+
+// How many screen pixels make one canvas pixel. The canvas covers the window (object-fit: cover), so
+// a window with another shape than the canvas shows only the middle of it.
+export function getCoverScale() {
+  return Math.max(window.innerWidth / canvas.width, window.innerHeight / canvas.height);
 }
 
 // Puts a layer on the current canvas, with the left edge of its scene at offsetX.
@@ -131,32 +148,42 @@ export function getCachedCanvas(name, colors, drawPart, area = SCENE_AREA) {
   let cached = drawingCache.get(name);
   if (cached === undefined) {
     const hiddenCanvas = document.createElement("canvas");
-    hiddenCanvas.width = area.width * PIXELS_PER_STEP;
-    hiddenCanvas.height = area.height * PIXELS_PER_STEP;
-    const hiddenCtx = hiddenCanvas.getContext("2d");
-    // Move the drawing, so the top left corner of the area lands on the top left of the canvas.
-    hiddenCtx.setTransform(
-      PIXELS_PER_STEP,
-      0,
-      0,
-      PIXELS_PER_STEP,
-      -area.x * PIXELS_PER_STEP,
-      -area.y * PIXELS_PER_STEP,
-    );
-    cached = { canvas: hiddenCanvas, ctx: hiddenCtx, colorsKey: null };
+    cached = {
+      canvas: hiddenCanvas,
+      ctx: hiddenCanvas.getContext("2d"),
+      area: null,
+      colorsKey: null,
+    };
     drawingCache.set(name, cached);
+  }
+
+  // A part can move to another area, like a model after a drag in the edit mode.
+  if (!isSameArea(cached.area, area)) {
+    cached.canvas.width = area.width * PIXELS_PER_STEP;
+    cached.canvas.height = area.height * PIXELS_PER_STEP;
+    setAreaTransform(cached.ctx, area);
+    cached.area = { ...area };
+    cached.colorsKey = null;
   }
 
   if (cached.colorsKey !== colorsKey) {
     cached.ctx.clearRect(area.x, area.y, area.width, area.height);
-    // Go back to the canvas we drew on before, which is not always the screen.
-    const previousCtx = ctx;
-    ctx = cached.ctx;
-    drawPart();
-    ctx = previousCtx;
+    drawWith(cached.ctx, drawPart);
     cached.colorsKey = colorsKey;
   }
   return cached.canvas;
+}
+
+function isSameArea(oldArea, area) {
+  if (oldArea === null) {
+    return false;
+  }
+  return (
+    oldArea.x === area.x &&
+    oldArea.y === area.y &&
+    oldArea.width === area.width &&
+    oldArea.height === area.height
+  );
 }
 
 // Makes the cache draw a part again the next time it is used, for example after a model moved.

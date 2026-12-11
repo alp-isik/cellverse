@@ -4,7 +4,7 @@
 // shows. The clock, the place name and the weather are their own canvases over both, so they stay in
 // the pixel font.
 
-import { canvas } from "../background/drawing/canvas.js";
+import { canvas, getCoverScale } from "../background/drawing/canvas.js";
 import { getGridSize } from "../cells/cell-math.js";
 import { getMode } from "../cells/character-sets.js";
 import { createCellView } from "../cells/cell-view.js";
@@ -57,8 +57,7 @@ export function getLookStats() {
 
 // How many screen pixels wide the scene shows: the canvas covers the window, like #background.
 function getScreenWidth() {
-  const scale = Math.max(window.innerWidth / canvas.width, window.innerHeight / canvas.height);
-  return Math.round(canvas.width * scale * window.devicePixelRatio);
+  return Math.round(canvas.width * getCoverScale() * window.devicePixelRatio);
 }
 
 // How #cells is scaled to the screen. Sharp ("pixelated") at a whole factor. At a factor that is not

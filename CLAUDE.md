@@ -36,7 +36,7 @@ Keep these true in every change, and check them in the screenshots.
 
 ## Code map
 
-- `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), checks for saved and fetched values (`checks.js`), the browser storage (`storage.js`, with `readSavedJson` for every value saved as JSON), the wait before a failed request is sent again (`retry-wait.js`), the answers of an API for each place (`place-cache.js`).
+- `src/core/`: the address test values (`test-values.js`), the page time (`time.js`), checks for saved and fetched values (`checks.js`), the browser storage (`storage.js`, with `readSavedJson` for every value saved as JSON), the wait before a failed request is sent again (`retry-wait.js`), the answers of an API for each place (`place-cache.js`), the bytes of a grey PNG for the land files and the world map (`grey-png.js`).
 - `src/place/`: the place the page shows (`place.js`), and the facts of a place: place lookups (`geocoding.js`), the climate (`climate.js`), the land facts (`land.js`) and the water from OpenStreetMap (`osm-water.js`).
 - `src/ui/`: the clock, the panel (`panel/`: `panel.js`, World tab in `world-tab.js`, Mode tab in `mode-tab.js`), the look (`look.js`, `look-settings.js`), edit mode (`edit.js`, with its copies and saved edits in `edit/`), city search, place name, pixel font, icons.
 - `src/cells/`: the display modes (Pixel, Mosaic and the character modes). It imports nothing from the app.

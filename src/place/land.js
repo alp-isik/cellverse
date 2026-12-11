@@ -8,6 +8,7 @@
 import { getTestValue } from "../core/test-values.js";
 import { SEA_SEARCH_KM, getOsmWaterAt } from "./osm-water.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
+import { readGreyPngBytes } from "../core/grey-png.js";
 
 // The layers of a block file, from the top (see tools/land/build-land.py).
 const LAYERS = ["sea", "lake", "river", "relief", "height"];
@@ -152,24 +153,11 @@ export function getWaterKind(land, isBigPlace) {
 // The facts of open sea, for a place in a block with no file.
 const OPEN_SEA_FACTS = makeLandFacts([0, FAR, FAR, 0, 0]);
 
-// Reads a block file into one array of bytes per layer. The PNG is grey, so red, green and blue are
-// the same, and the red value is the byte.
+// Reads a block file into one array of bytes per layer. The layers lie one under the other in the PNG.
 async function readBlockFile(response) {
-  const picture = await createImageBitmap(await response.blob());
-  const canvas = document.createElement("canvas");
-  canvas.width = picture.width;
-  canvas.height = picture.height;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  context.drawImage(picture, 0, 0);
-  const pixels = context.getImageData(0, 0, picture.width, picture.height).data;
+  const bytes = await readGreyPngBytes(response);
   const cellCount = CELLS_PER_BLOCK * CELLS_PER_BLOCK;
-  return LAYERS.map((name, layer) => {
-    const bytes = new Uint8Array(cellCount);
-    for (let cell = 0; cell < cellCount; cell++) {
-      bytes[cell] = pixels[(layer * cellCount + cell) * 4];
-    }
-    return bytes;
-  });
+  return LAYERS.map((name, layer) => bytes.subarray(layer * cellCount, (layer + 1) * cellCount));
 }
 
 async function askForBlock(name) {

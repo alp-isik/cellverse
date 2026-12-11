@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, running.
 
 ## Now
 
-All 6 tasks are done. Next step: close the project: `/simplify` over `main...afk`, all checks, a fresh agent runs `/code-review` on `main...afk`, then the report below.
+Closing the project. Step 1 (`/simplify`) is done and committed. Next: all checks (`npm run lint`, `npm test`, `npm run test:ui`, `npm run build`, browser), a fresh agent runs `/code-review` on `main...afk`, then the report below.
 
 ## Tasks
 
@@ -29,4 +29,6 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - Needs you: the `/afk` hook did not mark this chat when `/afk` was typed in VS Code (2nd time). Fix in `claude-config` (`skills/afk/alp-is-back.js`): the prompt there may not start with `/afk`.
 - Decision: in the Globe view the arrow keys still move the hour (so the day and night line moves), and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot.
 - Not checked: screenshots of the scenes before and after (no "before" run of `main`); the scene code path did not change, and the unit and UI tests pass.
+- Simplify (4 review agents): fixed a cache that did not follow a moved part (`getCachedCanvas` now resizes when its area changes, so a cloud-shaded model is right after a drag in the edit mode); edge trees now keep their cloud shade in front of the people; the shade caches are named after the scene, so the edit mode reaches them; one PNG reader for the land files and the world map (`core/grey-png.js`); one cover-scale function; the globe view table builds in 7.6 ms instead of 13.5 ms (only during a vertical drag). 209 screenshots unchanged.
+- Skipped from simplify: the globe redraw at a fast time-lapse (3.6 ms, fine); a promise in place of the 50 ms poll in the screenshot tool's world-map wait (tool only); `getCloudShadows` worked out once per person (small).
 - Ideas: desert and steppe colors on the globe from the offline climate grid (rain per cell); snow cover in winter; clouds from the weather.
