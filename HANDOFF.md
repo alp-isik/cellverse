@@ -60,7 +60,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 11. **Low hills in a snowy winter** (PLAN Next). The hills of a flat or hilly place, like Ås (its hills reach about 19 of the 20 steps of the snow line), stay under the snow line, so they show grey rock with a few snow streaks while the ground is white. Options: (a) only low hills (a place whose mountains cannot reach the snow line) get white slopes with dark forest strokes; (b) every winter mountain gets white slopes with dark forest below the snow line, as real slopes look when snow lies on the ground; (c) leave it. My pick: b, it is truer to life, but it changes every winter picture, so it waits for your eye.
 
-12. **More landmarks**: I drew one (the Brandenburg Gate, task 11) and stopped, so you can judge the style before I draw more capitals.
+12. **More landmarks**: I drew one (the Brandenburg Gate, task 11) and stopped, so you can judge the style before I draw more capitals. Later in the run I drew a second one, Hallgrímskirkja for Reykjavik (task 16, 28c48be), against this note: judge both, and revert 28c48be if it is not what you want. I draw no more until you answer.
 
 13. **The code map in `CLAUDE.md`** does not name `src/ui/visitor-format.js` (task 13). Add to the `src/ui/` line: "the time and the units in the visitor's own style (`visitor-format.js`)". A rule file change, so it waits for your yes. My pick: yes, together with Needs you 2.
 
@@ -73,6 +73,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - No change for the houses: the cabin overlaps no tree. (cc85d15)
 - `npm run lint` (ESLint) runs locally and in CI. (004bb9c)
 - Berlin shows the Brandenburg Gate on the far shore (task 11 commit).
+- Reykjavik shows Hallgrímskirkja on the far shore (28c48be).
 - In spring, Seoul and Washington D.C. get pink cherry trees, the Hardanger villages apple blossom, and Chinese cities white plum blossom (task 10 commit).
 - Keyboard and screen reader fixes: the panel scrolls on a low screen, the focus ring shows in High Contrast, a picked city is read out at once, W or M keeps the focus on a shown part, Tab out of the search closes it, and the hour slider steps 1 minute (task 9 commit).
 - GitHub runs the UI tests on every push, in a `ui` job, and the job fails at once when Chrome does not start (task 12 commits).
@@ -93,6 +94,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 2. Open http://localhost:5173/?globe&hour=18: the city lights shine on the night side, and the dot sits on the place.
 3. Open http://localhost:5173/?season=spring&hour=12&weather=cloudy and watch a cloud shadow drift over a tree and the people.
 4. Open http://localhost:5173/?season=autumn&hour=22&weather=clear (the start place, Ås, is far enough north), then press 4 for winter: the northern lights fade in during the slide.
+5. Search Reykjavik in the World tab (or Berlin): its landmark stands on the far shore, right of the lake.
 
 ### Decisions I made
 
