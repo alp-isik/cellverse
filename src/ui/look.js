@@ -22,7 +22,7 @@ let frameMs = 0;
 function readStoredLook() {
   try {
     return localStorage.getItem(LOOK_STORAGE_KEY);
-  } catch (error) {
+  } catch {
     // The storage can be blocked, for example in a private window. Then the look starts as Pixel.
     return null;
   }

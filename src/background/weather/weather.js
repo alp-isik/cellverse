@@ -154,7 +154,7 @@ export async function refreshWeather() {
     weatherPlaceKey = placeKey;
     failuresInRow = 0;
     showWeatherWidget();
-  } catch (error) {
+  } catch {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
     retrySoon();
   }

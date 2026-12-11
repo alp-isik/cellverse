@@ -16,10 +16,14 @@
     "compare": "node tools/screenshots/compare-screenshots.js",
     "speed": "node tools/speed/time-frames.js",
     "gif": "node tools/gif/take-gif-frames.js && python tools/gif/make-gif.py",
+    "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "jsdom": "^29.1.1",
     "playwright-core": "^1.65.1",
     "prettier": "^3.10.2",
