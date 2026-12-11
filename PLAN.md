@@ -195,7 +195,7 @@ From the build of 2026-12-09 on (entries 41, 42 and 53; Alp: "I love it. We can 
 
 ### Art
 
-- Keep what Alp liked (feedback of 2026-11-24 and 2026-11-25): the snow that settles, the cloud shadows, the little animals and the people, the shooting stars, the sizes, the aurora belt, the far birds, the fireflies, the umbrellas, the landmarks and the building styles.
+- Keep what Alp liked (feedback of 2026-11-24 and 2026-11-25): the snow that settles, the cloud shadows, the little animals and the people, the shooting stars, the sizes, the aurora belt, the far birds, the fireflies, the umbrellas, the landmarks and the building styles. Also the panel that fades out after a few seconds with no input (Alp, 2026-12-11: "its a nice add i like it").
 - 2026-12-06: Wild n Chill gives style lessons, not art: our own drawings in code, because the repo is public.
 - 2026-11-18: cut-outs of paintings in the scene were tried. They clashed with the drawn pixel scene, so everything is drawn in code.
 - Inspiration: the beach at the end of Katana Zero (the mood for the summer scene), and tree drawings by an artist on Instagram (the stroke style for trees, pines, palms, clouds and grass; the scene no longer looks like their work). Own art, not copies.
