@@ -247,3 +247,15 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Learned: math for each color of each cell is slow at cell 1 (Mosaic went from 5.2 to 10.4 ms). Tables made once fix it: every mode at cell 1 is now faster than before, ASCII 6.1 to 4.8 ms and Mosaic 5.2 to 4.8 ms on the laptop screen.
 
 ![The clock at 30 % (left) and 70 % (right) shadow, winter and summer](images/53-clock-shadow.png)
+
+
+2026-12-11
+
+- Added: the Globe view (G, or Globe in the View row): the Earth from space with the real land, sea and big lakes, the line between day and night for the shown time, city lights at night and a dot on the place. A drag turns it. The world map is made once from the land files (`tools/globe/build-world-map.py`), so the page asks no outside service.
+- Added: a part that stands in a cloud shadow is shaded too: trees, the bench, the path, people and the dog.
+- Changed: the northern lights and the bird kind follow the scene in view, so the lights fade in and out with the winter ground during a slide.
+- Changed: a still join keeps its faded sides as one picture: 24 to 17 ms a frame on a 4x slower processor, the same pixels.
+- Added: ESLint with the recommended rules, in CI too.
+- Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
+
+![The Globe view at dusk on the equinox](images/54-globe.png)
