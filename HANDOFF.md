@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, running.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13.
 
 ## Now
 
-Closing the project. Done: `/simplify` (commit 6071e86) and all checks (lint, 293 unit tests, 31 UI tests, build, 209 screenshots the same, speed, a globe drag in Chrome). Running: a fresh agent's `/code-review` on `main...afk`, and a full screenshot run of `main` against `afk` is done (82 of 193 differ, each explained). Next: wait for the review, then fix the clear review findings, write the report below, set Run to closed, commit and push. Devlog entry 54 is written, not committed yet.
+Nothing: the project is closed. The report is below.
 
 ## Tasks
 
@@ -58,15 +58,19 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 - In the Globe view the arrow keys move the hour, and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot. (818521f)
 - The world map is a 156 KB PNG made from the land files by `tools/globe/build-world-map.py`, so the page asks no outside service.
+- Code review fixes (next commit): the globe tilt stops at a pole, a second finger does not turn the globe, the edit mode always shows the scene (and the label and View buttons say so), the tools wait for the world map with a promise, and the "globe dusk" speed case now measures the real redraw: 16 ms a frame on a 4x slower processor at a fast day.
 - `/simplify` changes (6071e86): `getCachedCanvas` now follows a part that moved, the shade caches are named after the scene, one PNG reader (`core/grey-png.js`) and one cover-scale function.
 - ESLint uses the same 3 packages as pull-the-lever: `eslint`, `@eslint/js` and `globals`. (004bb9c)
 
 ### Skipped and not checked
 
 - Skipped: the plan items marked "plan first", the climate grid (waits for the CDS account), and your own checks.
-- Not built: shade on the 2 trees in each join. They are drawn by the join, not as models.
+- Not built: shade on the 2 trees in each join and on the hare, fox and squirrel. They are not models. In `PLAN.md`.
+- From the code review, not fixed: the shade is laid over each model after the whole scene, so a part drawn later in front of it (the hare in front of the cabin, a tree in front of a tree) gets its faint shade too. The fix is to shade each model in its draw order, a bigger change to how a scene caches its models. In `PLAN.md`.
+- From the code review, not fixed: an edge tree with see-through parts in a shadow may show a faint seam at head height (shaded once above, twice below). No edge tree has see-through parts now.
+- From the code review, older than this branch: a browser that adds noise to canvas reads (Brave) could misread the land files and the world map. Not checked.
 - Not built: the sky colors still jump with the date during a slide (in `PLAN.md`).
-- Skipped from `/simplify`: the globe redraw at a fast time-lapse (3.6 ms, fine), a promise in place of the 50 ms poll in the screenshot tool, and cloud shadows worked out once per person (small).
+- Skipped from `/simplify`: cloud shadows worked out once per person (small).
 - Not checked by a screenshot: an edge tree in a cloud shadow in front of the people (no case has one). The code is the same shade pass, run again in that strip.
 - No stash.
 

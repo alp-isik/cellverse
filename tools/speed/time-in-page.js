@@ -8,6 +8,7 @@ import { camera } from "../../src/background/world/camera.js";
 import { drawFrame } from "../../src/background/main.js";
 import { showLook } from "../../src/ui/look.js";
 import { getPageTime, setPageTime } from "../../src/core/time.js";
+import { waitForWorldMap } from "../../src/background/globe/world-map.js";
 
 const FRAME_COUNT = 40;
 
@@ -22,6 +23,10 @@ if (timingParams.has("cam")) {
 // change in every frame and the caches draw again, like a fast day (see drawCached in canvas.js).
 const minutesPerFrame = Number(timingParams.get("minutes") ?? 0);
 
+// The Globe view draws its land only after the world map file is read.
+if (timingParams.has("globe")) {
+  await waitForWorldMap();
+}
 drawFrame();
 const frameTimes = [];
 for (let i = 0; i < FRAME_COUNT; i++) {

@@ -9,6 +9,7 @@ import { getCurrentHour } from "../../core/time.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 import { place } from "../../place/place.js";
+import { isEditMode } from "../../ui/edit.js";
 import { CITY_LIGHTS } from "./city-lights.js";
 import {
   FIRST_LAND,
@@ -83,8 +84,9 @@ let spaceBytes = null;
 // What the last globe picture shows. While it stays the same, the picture is not worked out again.
 let pictureKey = "";
 
+// The edit mode shows the scene, so its parts can be dragged. The globe comes back after it.
 export function isGlobeShown() {
-  return isShown;
+  return isShown && !isEditMode();
 }
 
 // While the globe shows, a drag with a finger turns it, instead of moving the page (see styles.css).
@@ -107,7 +109,10 @@ export function setGlobeShown(shown) {
 export function turnGlobeBy(screenPixelsRight, screenPixelsDown) {
   const degreesPerPixel = 180 / Math.PI / getGlobeRadius() / getCoverScale();
   turnDegrees -= screenPixelsRight * degreesPerPixel;
-  tiltDegrees += screenPixelsDown * degreesPerPixel;
+  // The tilt stops at a pole, so a drag back moves the globe at once.
+  const placeTilt = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES;
+  const tilt = tiltDegrees + screenPixelsDown * degreesPerPixel;
+  tiltDegrees = Math.min(90 - placeTilt, Math.max(-90 - placeTilt, tilt));
 }
 
 // How many canvas pixels show on the screen each way. A window with another shape than the canvas
@@ -133,9 +138,8 @@ function getView() {
     turnDegrees = 0;
     tiltDegrees = 0;
   }
-  const centerLatitude = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees;
   return {
-    centerLatitude: Math.min(90, Math.max(-90, centerLatitude)),
+    centerLatitude: place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees,
     centerLongitude: wrapLongitude(place.longitude + turnDegrees),
     radius: getGlobeRadius(),
     centerX: canvas.width / 2,

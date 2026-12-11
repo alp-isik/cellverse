@@ -18,11 +18,11 @@ const RETRY_SECONDS = 60;
 // The cells as bytes, row 0 at the north pole and column 0 at 180 degrees west. null while the map
 // is not read yet.
 let cells = null;
-let isAsking = false;
+// The request that runs now, or null.
+let reading = null;
 let lastFailTime = -Infinity;
 
 async function readMap() {
-  isAsking = true;
   try {
     const response = await fetch("globe/world-map.png");
     if (!response.ok) {
@@ -33,16 +33,25 @@ async function readMap() {
     console.warn("The world map could not be read:", error);
     lastFailTime = performance.now();
   }
-  isAsking = false;
+  reading = null;
 }
 
 // The cells of the map, or null while they are not read yet. The first call starts the request.
 export function getWorldMapCells() {
   const canAskAgain = performance.now() - lastFailTime > RETRY_SECONDS * 1000;
-  if (cells === null && !isAsking && canAskAgain) {
-    readMap();
+  if (cells === null && reading === null && canAskAgain) {
+    reading = readMap();
   }
   return cells;
+}
+
+// Starts the request if needed, and waits until the map is read or the request failed. For the tools,
+// which draw the globe once the map is there.
+export async function waitForWorldMap() {
+  getWorldMapCells();
+  if (reading !== null) {
+    await reading;
+  }
 }
 
 // The index of the map cell at a point of the Earth. The longitude is from -180 up to 180.
