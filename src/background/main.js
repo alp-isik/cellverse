@@ -43,6 +43,7 @@ import {
   getVisibleStarBrightness,
 } from "./weather/weather-in-scene.js";
 import { drawLightningBolt } from "./weather/thunder.js";
+import { drawForegroundFrame } from "./foreground/foreground-frame.js";
 import { drawBalloons } from "./places/balloons.js";
 import { setFrameMs, showLook } from "../ui/look.js";
 import {
@@ -125,7 +126,8 @@ function putWorldOnScreen(now, time, realTime, sky) {
   // VIEW_TOP. On the way between the globe and the scene, the camera looks up at the sky (see
   // globe-transition.js): the sky and the land move down together, and the top band of the sky goes
   // on above them.
-  const worldTopY = toFinePixel(getCameraTiltSteps()) - VIEW_TOP;
+  const tiltY = toFinePixel(getCameraTiltSteps());
+  const worldTopY = tiltY - VIEW_TOP;
   if (worldTopY > 0) {
     ctx.fillStyle = sky.skyColors.bands[0];
     ctx.fillRect(0, 0, WIDTH, worldTopY);
@@ -141,6 +143,8 @@ function putWorldOnScreen(now, time, realTime, sky) {
   ctx.restore();
   // The rain and the snow fall in front of the camera, so they do not move with it.
   drawWeatherInFront(sky.skyColors, time);
+  // The dark plants close to the camera frame the scene, in front of the rain (see foreground-frame.js).
+  drawForegroundFrame(cameraPosition, sky, tiltY);
   // While the globe and the scene fade into each other, the globe shows over the scene, partly
   // see-through. The display mode converts both together (showLook).
   const globeShare = getGlobeShareOnScreen();

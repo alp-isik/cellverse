@@ -39,3 +39,13 @@ Grid steps of 320 x 180, measured from the edges of the part of the canvas that 
 - The bottom plants cover the walkers at the screen edges for 2 to 3 seconds.
 - Dark branches on the bright summer beach look heavy: summer has no top branches.
 - The canvas uses `object-fit: cover`: a frame drawn in the canvas corners vanishes on an upright phone. Anchor it to the part that shows.
+
+## Version 1 as built (2026-12-11)
+
+Where the build differs from the spec above, and why. The code: `src/background/foreground/`; how it works: [code-notes.md](code-notes.md).
+
+- **Height:** first no plant was taller than a person (Alp: "the plants shouldn't be bigger than people, obviously"), and the frame covered only 1 to 1.6% of the screen. Alp then asked for more (2026-12-11: "it's just too little right now, both below and above ... we would need a little bit more"). Now the plants are 1.45 times the size at the front edge, as if closer to the camera: the tallest is 1.6 m, 22.5 steps, about 1.5 times a person on the path, and the bottom corners reach about y 160 at the edge, not 125. The top left comes down to y 72. The top right has only the top bough and ends above y 34, so the northern lights and the dusk sky stay clear, as the spec asks. Dense leaves read as dark smears, so the leaves are small, on short stalks, with sky between them. The frame covers about 3 to 6% of the screen in the forests and parks (winter 5.7%, spring 3.1%, autumn 2.9%, the mild winter park 2.4%), 3.4% in the rainforest, 0.6% at the beach and the bay, and almost nothing at the harbour: less than the 10 to 12% of the spec.
+- **Color:** the scene's darkest plant color mixed 70% toward a near-black blue. The tint is the sky tint made 70% darker, not a mix toward the darkest sky band: the cache needs day colors that do not change with the sky, and the light pink tint of dawn made the frame light. At night 40% black goes over it, so it stays darker than the top of the night sky. Snow on boughs is the scene's snow mixed 35% toward the shadow color: at half brightness it looked grey.
+- **Rim light:** one warm orange for all skies, not the horizon band: coloring the rim again in each frame cost about 3 ms in the slowest frame of a fast dusk.
+- **Joins:** a corner sinks out over the screen edge within 48 steps of the middle of a join, and the corner of the new scene comes back in, so nothing pops and nothing fades.
+- **Screenshots:** the frame is on in the screenshot tool too, so most cases changed once. The case `frame-off-autumn-day` (`?frame=off`) keeps the old look.

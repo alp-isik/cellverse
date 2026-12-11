@@ -66,6 +66,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                  |
 | 59  | 2026-12-11 | [Room at the bottom](#59-room-at-the-bottom)                                                                                |
 | 60  | 2026-12-11 | [A 12 h or 24 h clock](#60-a-12-h-or-24-h-clock)                                                                            |
+| 61  | 2026-12-11 | [The dark foreground frame](#61-the-dark-foreground-frame)                                                                  |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -377,3 +378,17 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: the i tab now holds only the credits. On a very narrow panel the tabs have less side padding, so all 5 fit on a 320 px phone.
 - Fixed: on a phone, the panel cut off the right part of every tab (half the Sky row, the times of day, the end of the slider). The credits did not wrap, so the shared grid cell was as wide as the longest credit. Now the rows wrap inside the panel, which is a bit taller on a phone.
 - Learned: in a grid where all tabs share one cell, a single line that cannot wrap sets the width of every tab.
+
+## 61. The dark foreground frame
+
+![Autumn before and after: a dark branch at the top left, bare twigs at the top right, grass and bracken at the bottom corners](../media/foreground-frame.png)
+
+- Added: the dark foreground frame, version 1 (`src/background/foreground/`): near-black plants in the 4 corners of the screen, in front of the scene and the weather. Each kind of scene has its own plants. Spring: a twig with young leaves and blossom, grass, ferns. Beach: lyme grass and driftwood. Summer lake: reeds and cattails. Bay lawn: grass and plantain leaves. Harbour quay (paved): only a small weed. Rainforest: hanging palm fronds and big leaves. Autumn: a branch with few leaves, bare twigs, dry grass and bracken. Winter: spruce boughs with snow, dry stalks in snow mounds. Mild winter park: bare twigs, a yew sprig, dry grass. Summer has no top branches, except the rainforest.
+- Added: the plants use the size at the front edge of the world times 1.45, as if closer to the camera. The tallest is 1.6 m, 22.5 steps, about 1.5 times a person on the path. The frame covers about 3 to 6% of the screen in the forests and parks, less at the beach, and almost nothing at the harbour. The new rows are in `docs/sizes.md`.
+- Changed: the first build kept every plant to the height of a person, and the frame covered only 1 to 1.6% of the screen. Alp asked for more, so the boughs are longer, fuller and come lower (out of the middle third of the screen), and the bottom clumps are taller and wider. Then the dense leaves read as dark smears: now each leaf is a small pointed oval on a short stalk, one at a time on alternate sides, with sky between them, and the palm leaflets are further apart. The top right keeps only the top bough, smaller, so it ends above y 30 and the northern lights and the dusk sky stay clear.
+- Added: the color is the scene's darkest plant color mixed toward near-black, with a darker sky tint than the scene, and more black at night. A thin warm rim light shows at dawn and dusk on the branch edges that face a low sun.
+- Added: in a join, the left corners show the scene under the left screen edge, and the right corners the scene under the right edge. Near the middle of a join, a corner sinks out of the screen, and the corner of the new scene comes back in.
+- Added: `?frame=off` leaves the frame out, and the screenshot case `frame-off-autumn-day`.
+- Changed: the frame sits at the corners of the part of the canvas that shows. On an upright phone only the tips of the corners show, so the people in the middle stay clear.
+- Learned: the night tint alone makes a dark color about as bright as the top of the night sky, so a dark shape needs black over the tint at night. The pink tint of dawn makes dark colors light, so the frame takes a darker tint than the scene.
+- Learned: the average time per frame stays about the same in `npm run speed` (spring day 1.3 to 1.2 ms, fast dusk winter 2.8 to 3.0 ms, join summer-autumn 5.4 to 5.8 ms): each corner is one cached copy per kind and tint. A rim colored again in each frame made the slowest frame of a fast winter dusk 3 to 4 ms slower, so the rim has one warm color, set once in its mask. With the bigger corners, that slowest frame goes from 13.5 ms to between 10 and 19 ms from run to run; the cause is not found.

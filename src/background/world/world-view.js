@@ -52,6 +52,12 @@ function getShownColors(scene, skyColors) {
     scene.frostColorNames,
   );
   const dayColors = { ...seasonColors, isStrongWind: isStrongWind() };
+  return tintForSky(dayColors, skyColors);
+}
+
+// The colors a part is drawn in now: its day colors with the tint of the sky, rounded the same way for
+// every part (see makeShownColors in colors.js). The foreground frame uses it too.
+export function tintForSky(dayColors, skyColors) {
   return makeShownColors(
     dayColors,
     skyColors.tint,
