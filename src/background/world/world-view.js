@@ -78,7 +78,7 @@ function drawSeasonPiece(index, offsetX, view) {
   setWorldOffsetX(getSeasonWorldX(index));
   const sceneSky = getPieceSky(view, offsetX);
   scene.draw(groundColors, view.time, sceneSky);
-  shadeModelsInCloudShadows(scene.models, groundColors, view.time, sceneSky);
+  shadeModelsInCloudShadows(sceneName, scene.models, groundColors, view.time, sceneSky);
   drawPathLights(groundColors);
   if (getWeatherLook().rain > 0) {
     if (scene.hasPuddlesAlways !== true) {

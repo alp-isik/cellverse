@@ -4,13 +4,13 @@
 // A view is { centerLatitude, centerLongitude, radius, centerX, centerY }: the point of the Earth in
 // the middle of the disc, and the size and place of the disc on the canvas, in canvas pixels.
 
-import { toRadians } from "../drawing/math.js";
+import { toRadians, wrap } from "../drawing/math.js";
 
 const DEGREES_PER_RADIAN = 180 / Math.PI;
 
 // A longitude from -180 up to 180.
 export function wrapLongitude(longitude) {
-  return ((((longitude + 180) % 360) + 360) % 360) - 180;
+  return wrap(longitude + 180, 360) - 180;
 }
 
 // The point where the sun stands straight overhead. Its latitude is the declination of the day. The
@@ -56,8 +56,9 @@ export function projectToScreen(latitude, longitude, view) {
   };
 }
 
-// The point of the Earth under a canvas pixel: { latitude, longitude }, or null off the disc. The
-// longitude is counted from the middle of the view, so a turn of the globe only adds to it.
+// The point of the Earth under a canvas pixel: { latitude, longitude, toViewer }, or null off the disc.
+// The longitude is counted from the middle of the view, so a turn of the globe only adds to it.
+// toViewer is how much the surface there faces the viewer: 1 in the middle, 0 at the edge.
 export function unprojectFromCenter(x, y, view) {
   const right = (x - view.centerX) / view.radius;
   const up = (view.centerY - y) / view.radius;
@@ -72,7 +73,11 @@ export function unprojectFromCenter(x, y, view) {
     right,
     toViewer * Math.cos(centerAngle) - up * Math.sin(centerAngle),
   );
-  return { latitude: latitude * DEGREES_PER_RADIAN, longitude: longitude * DEGREES_PER_RADIAN };
+  return {
+    latitude: latitude * DEGREES_PER_RADIAN,
+    longitude: longitude * DEGREES_PER_RADIAN,
+    toViewer,
+  };
 }
 
 // The point of the Earth under each canvas pixel of the disc, worked out once per view: a spin of the
@@ -81,14 +86,19 @@ export function unprojectFromCenter(x, y, view) {
 // view): its point, with the sine and cosine of the latitude for getSunShare; toViewer: how much the
 // surface faces the viewer, 1 in the middle, 0 at the edge.
 export function makeViewTable(view, canvasWidth, canvasHeight) {
-  const pixels = [];
-  const latitudes = [];
-  const longitudes = [];
-  const toViewer = [];
   const top = Math.max(0, Math.floor(view.centerY - view.radius));
   const bottom = Math.min(canvasHeight - 1, Math.ceil(view.centerY + view.radius));
   const left = Math.max(0, Math.floor(view.centerX - view.radius));
   const right = Math.min(canvasWidth - 1, Math.ceil(view.centerX + view.radius));
+  // Room for the whole square around the disc. The disc fills about 79% of it.
+  const room = (bottom - top + 1) * (right - left + 1);
+  const pixels = new Int32Array(room);
+  const latitudes = new Float32Array(room);
+  const latitudeSines = new Float32Array(room);
+  const latitudeCosines = new Float32Array(room);
+  const longitudes = new Float32Array(room);
+  const toViewer = new Float32Array(room);
+  let count = 0;
   for (let y = top; y <= bottom; y++) {
     for (let x = left; x <= right; x++) {
       // The middle of the pixel.
@@ -96,20 +106,21 @@ export function makeViewTable(view, canvasWidth, canvasHeight) {
       if (point === null) {
         continue;
       }
-      const sideways = (x + 0.5 - view.centerX) / view.radius;
-      const upward = (view.centerY - y - 0.5) / view.radius;
-      pixels.push(y * canvasWidth + x);
-      latitudes.push(point.latitude);
-      longitudes.push(point.longitude);
-      toViewer.push(Math.sqrt(1 - sideways * sideways - upward * upward));
+      pixels[count] = y * canvasWidth + x;
+      latitudes[count] = point.latitude;
+      latitudeSines[count] = Math.sin(toRadians(point.latitude));
+      latitudeCosines[count] = Math.cos(toRadians(point.latitude));
+      longitudes[count] = point.longitude;
+      toViewer[count] = point.toViewer;
+      count++;
     }
   }
   return {
-    pixels: Int32Array.from(pixels),
-    latitudes: Float32Array.from(latitudes),
-    latitudeSines: Float32Array.from(latitudes, (latitude) => Math.sin(toRadians(latitude))),
-    latitudeCosines: Float32Array.from(latitudes, (latitude) => Math.cos(toRadians(latitude))),
-    longitudes: Float32Array.from(longitudes),
-    toViewer: Float32Array.from(toViewer),
+    pixels: pixels.subarray(0, count),
+    latitudes: latitudes.subarray(0, count),
+    latitudeSines: latitudeSines.subarray(0, count),
+    latitudeCosines: latitudeCosines.subarray(0, count),
+    longitudes: longitudes.subarray(0, count),
+    toViewer: toViewer.subarray(0, count),
   };
 }

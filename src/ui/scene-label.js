@@ -15,9 +15,11 @@ function updateSceneLabel() {
   const now = getPageTime();
   const sunTimes = getPlaceSunTimes(now);
   const timeOfDay = getTimeOfDay(getCurrentHour(now), sunTimes);
-  let label = `A pixel-art scene of ${place.name}: ${getSeasonInView(now)}, ${timeOfDay}`;
+  let label;
   if (isGlobeShown()) {
     label = `The Earth from space, with a dot on ${place.name}, where it is ${timeOfDay}`;
+  } else {
+    label = `A pixel-art scene of ${place.name}: ${getSeasonInView(now)}, ${timeOfDay}`;
   }
   // The label is set again only when it changes.
   if (sceneCanvas.getAttribute("aria-label") !== label) {

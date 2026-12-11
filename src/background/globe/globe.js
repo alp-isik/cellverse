@@ -3,14 +3,21 @@
 // (see city-lights.js), and a dot on the shown place. The clock stays on top. Key G and the View row
 // of the panel turn it on and off, ?globe in the address opens it, and a drag turns the globe.
 
-import { canvas } from "../drawing/canvas.js";
+import { canvas, getCoverScale } from "../drawing/canvas.js";
 import { pseudoRandom, toRadians } from "../drawing/math.js";
 import { getCurrentHour } from "../../core/time.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 import { place } from "../../place/place.js";
 import { CITY_LIGHTS } from "./city-lights.js";
-import { FIRST_LAND, HEIGHT_STEP_M, LAKE, getMapIndex, getWorldMapCells } from "./world-map.js";
+import {
+  FIRST_LAND,
+  HEIGHT_STEP_M,
+  LAKE,
+  SEA,
+  getMapIndex,
+  getWorldMapCells,
+} from "./world-map.js";
 import {
   getSunPoint,
   getSunShare,
@@ -96,17 +103,17 @@ export function setGlobeShown(shown) {
   }
 }
 
-// Turns the globe by a drag of this many canvas pixels.
-export function turnGlobeBy(pixelsRight, pixelsDown) {
-  const degreesPerPixel = 180 / Math.PI / getGlobeRadius();
-  turnDegrees -= pixelsRight * degreesPerPixel;
-  tiltDegrees += pixelsDown * degreesPerPixel;
+// Turns the globe by a drag of this many screen pixels.
+export function turnGlobeBy(screenPixelsRight, screenPixelsDown) {
+  const degreesPerPixel = 180 / Math.PI / getGlobeRadius() / getCoverScale();
+  turnDegrees -= screenPixelsRight * degreesPerPixel;
+  tiltDegrees += screenPixelsDown * degreesPerPixel;
 }
 
-// How many canvas pixels show on the screen each way. The canvas covers the window (object-fit:
-// cover), so a window narrower than the canvas shows only its middle.
+// How many canvas pixels show on the screen each way. A window with another shape than the canvas
+// shows only its middle (see getCoverScale).
 function getShownCanvasSize() {
-  const scale = Math.max(window.innerWidth / canvas.width, window.innerHeight / canvas.height);
+  const scale = getCoverScale();
   return { width: window.innerWidth / scale, height: window.innerHeight / scale };
 }
 
@@ -153,7 +160,8 @@ function getSpaceBytes() {
   }
   spaceBytes = new Uint8ClampedArray(canvas.width * canvas.height * 4);
   for (let pixel = 0; pixel < canvas.width * canvas.height; pixel++) {
-    spaceBytes.set([...COLORS.space, 255], pixel * 4);
+    setPixel(spaceBytes, pixel, COLORS.space);
+    spaceBytes[pixel * 4 + 3] = 255;
   }
   for (let star = 0; star < STAR_COUNT; star++) {
     const x = Math.floor(pseudoRandom(star, 11) * canvas.width);
@@ -178,7 +186,7 @@ const MOUNTAIN_COLORS = [COLORS.mountain, COLORS.nightLand];
 
 // The day and night colors of a map cell.
 function getCellColors(cell, latitude) {
-  if (cell === undefined || cell < LAKE) {
+  if (cell === undefined || cell === SEA) {
     return SEA_COLORS;
   }
   if (cell === LAKE) {

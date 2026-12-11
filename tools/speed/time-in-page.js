@@ -1,6 +1,7 @@
 // A module that runs after the clock's own modules (see time-frames.js and ../test-browser.js).
-// It draws FRAME_COUNT frames (?minutes= moves the time between them) and puts the average and the slowest time in the page title, then the
-// average time of the display mode alone (see ui/look.js): 0 in Pixel mode at cell 1.
+// It draws FRAME_COUNT frames (?minutes= moves the time between them) and puts the average and the
+// slowest time in the page title, then the average time of the display mode alone (see ui/look.js):
+// 0 in Pixel mode at cell 1.
 // The first frame fills the caches, so it is drawn before the timing starts.
 
 import { camera } from "../../src/background/world/camera.js";

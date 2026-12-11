@@ -25,7 +25,8 @@ export default [
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 
-  // The tools and the UI tests are Node scripts with require().
+  // The tools and the UI tests are Node scripts with require(). The code inside their page.evaluate()
+  // runs in the browser, so they get the browser names too.
   {
     files: ["tools/**/*.js", "tests/ui/**/*.js"],
     ignores: [
@@ -33,12 +34,7 @@ export default [
       "tools/screenshots/freeze.js",
       "tools/speed/time-in-page.js",
     ],
-    languageOptions: { sourceType: "commonjs", globals: globals.node },
-  },
-  // The browser code inside page.evaluate() of the Node tools uses browser names too.
-  {
-    files: ["tools/**/*.js", "tests/ui/**/*.js"],
-    languageOptions: { globals: globals.browser },
+    languageOptions: { sourceType: "commonjs", globals: { ...globals.node, ...globals.browser } },
   },
 
   // The config files run in Node.

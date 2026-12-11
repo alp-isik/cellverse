@@ -25,7 +25,11 @@ import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { isNight } from "../sky/sky-colors.js";
 import { getClothesKind, getOutfit } from "./clothes.js";
-import { SHADOW_COLOR, getCloudShadeAt } from "../weather/cloud-shadows.js";
+import {
+  SHADOW_COLOR,
+  getCloudShadeAt,
+  shadeModelsInCloudShadows,
+} from "../weather/cloud-shadows.js";
 import {
   BEHIND_BENCH_Y,
   GROUPS,
@@ -157,12 +161,21 @@ export function drawPeople(season, sceneName, time, sky, shiftX = 0) {
       sky.colors.tint,
       sky.colors.tintAmount,
     );
-    const dogShade = getCloudShadeAt(dogX, WALK_Y, sky, time);
-    const dogColors = tintColors(tintedDogColors, SHADOW_COLOR, dogShade);
+    const dogColors = getShadedColors(tintedDogColors, dogX, WALK_Y, sky, time);
     const ownerX = getWalkerX(DOG.group, 0, time, canSit) + shiftX;
     drawDogOnLeash(dogColors, dogX, ownerX, time * group.speed, group.direction);
   }
   onPath.forEach(drawWalker);
+}
+
+// The colors of a person or an animal that stands at (x, footY). In a cloud shadow, they are shaded like
+// the ground under them.
+function getShadedColors(colors, x, footY, sky, time) {
+  const shade = getCloudShadeAt(x, footY, sky, time);
+  if (shade === 0) {
+    return colors;
+  }
+  return tintColors(colors, SHADOW_COLOR, shade);
 }
 
 // Draws one walker of drawPeople: { person, i (its place in PEOPLE), x (in the scene), footY }. scene
@@ -190,8 +203,7 @@ function drawWalkerOfScene(walker, time, sky, scene) {
     bag: BAG_COLOR,
   };
   const tintedColors = tintColors(dayColors, sky.colors.tint, sky.colors.tintAmount);
-  // A person in a cloud shadow is shaded like the ground under them.
-  const colors = tintColors(tintedColors, SHADOW_COLOR, getCloudShadeAt(x, footY, sky, time));
+  const colors = getShadedColors(tintedColors, x, footY, sky, time);
   // Where the person is in its breath, from 0 to 1. Each one breathes at its own moment.
   let breathShare = null;
   if (scene.isCold) {
@@ -570,7 +582,8 @@ function drawUmbrella(colors, handleX, headTopY, stepsPerMeter) {
 // The parts of a season that stand in front of the path, like the big trees at the edges, are drawn
 // again over the people, from the top of a person's head down. So the people walk behind them.
 // The parts that do not move come from a small cache, named after the season, so the edit mode draws
-// it again after a drag. The parts that move are drawn again in every frame, only in that strip.
+// it again after a drag. The parts that move are drawn again in every frame, only in that strip, and
+// so is the cloud shade on them.
 export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
   const nearModels = models.filter((model) => {
     const box = getModelBox(model);
@@ -607,6 +620,7 @@ export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
   ctx.rect(strip.x, strip.y, strip.width, strip.height);
   ctx.clip();
   drawModelsEachFrame(nearModels, colors, time, sky, "front");
+  shadeModelsInCloudShadows(season, nearModels, colors, time, sky);
   ctx.restore();
 }
 
