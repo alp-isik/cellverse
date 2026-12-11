@@ -64,6 +64,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
 | 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                           |
 | 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                  |
+| 59  | 2026-12-11 | [Room at the bottom](#59-room-at-the-bottom)                                                                                |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -356,3 +357,14 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Removed: the edit screenshot cases, the edit UI tests, and `?drag=` and `?add=` in the screenshot tool.
 - Changed: the page no longer reads the saved edits (`digital-clock-edits-2`), so a part a visitor moved goes back to its place in the code. The old key stays in the browser.
 - Learned: the `water-flat-join-*` screenshots change a few pixels from run to run, also on the old code.
+
+## 59. Room at the bottom
+
+![Autumn before and after: the scene sits 8 steps higher, with more ground at the bottom](../media/bottom-room.png)
+
+- Changed: the world is 188 rows tall, and the screen shows it from row 8 (`WORLD_HEIGHT`, `VIEW_TOP` in `drawing/canvas.js`). Everything moves up 8 steps, and the top 8 rows of the sky are off the screen. Nothing changes size: the shore stays at world y 140 (screen y 132).
+- Added: 8 rows of front ground under the walk path in every scene and join: grass, sand, snow, paving or jungle floor, with the grass blades, flowers, fallen leaves and sand dots of the rows above. Room for the dark foreground frame and small effects.
+- Changed: the sun climbs a bit less (arc 70 in place of 80), so the summer sun of Oslo at noon still fits under the top of the screen. The highest balloons of Cappadocia fly 4 steps lower.
+- Changed: the stars and the shooting stars start 8 rows lower in the world, so they show where they did before.
+- Changed: the fog and the hail are drawn on the screen, so they move their world rows up by 8 too. Leaves and petals fall to the bottom of the world, the snow to the bottom of the screen.
+- Learned: the layers grow about 4%, and `npm run speed` stays the same (spring day 1.1 ms, join summer-autumn 5.1 to 5.2 ms).

@@ -23,9 +23,10 @@ const BALLOON_WIDTH_METERS = 18;
 const FARTHEST_GROUND_Y = 101.5;
 const NEAREST_GROUND_Y = 105;
 // How high they fly on the screen: the y of the basket. A far balloon flies lower on the screen,
-// closer to the horizon, and a near one higher. Each one gets a bit of FLIGHT_Y_SPREAD more.
+// closer to the horizon, and a near one higher. Each one gets a bit of FLIGHT_Y_SPREAD more. The
+// highest near balloon stays under the top of the screen, at row VIEW_TOP of the sky (see canvas.js).
 const FARTHEST_FLIGHT_Y = 62;
-const NEAREST_FLIGHT_Y = 36;
+const NEAREST_FLIGHT_Y = 40;
 const FLIGHT_Y_SPREAD = 16;
 
 // The flights, in hours from sunrise: the first balloons go up a little before sunrise, and all are

@@ -4,20 +4,19 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
   worldOffsetX,
 } from "../../drawing/canvas.js";
 import { easeInOut, getPointsInStrip, makeRandomPoints } from "../../drawing/math.js";
-import { drawBands } from "../../drawing/shapes.js";
 import { drawModels, drawModelsEachFrame } from "../../drawing/models.js";
 import { UMBRELLA_CROWN, makeLeafyTreeModel, makeStrokeTreeModel } from "../../drawing/trees.js";
-import { drawReflection } from "../../drawing/water.js";
+import { drawReflection, drawWaterDownToBottom } from "../../drawing/water.js";
 import { drawBoatOnPiece } from "../../world/boat.js";
 import { drawRainRings } from "../../weather/rain.js";
 import { drawCloudShadows } from "../../weather/cloud-shadows.js";
@@ -155,10 +154,13 @@ export function getSummerColors() {
 const TIDE_EDGE_WIDTH = 60;
 
 const waveDashes = makeRandomPoints(30, HORIZON_Y + 4, SHORE_Y - 4, 301);
-const sandDots = makeRandomPoints(50, SHORE_Y + 10, HEIGHT, 302);
+const sandDots = makeRandomPoints(63, SHORE_Y + 10, WORLD_HEIGHT, 302);
+// The sea bands are planned from the horizon down to this y. The sand covers the lower bands, and the
+// last band goes on under it to the bottom.
+const SEA_BANDS_BOTTOM_Y = 180;
 
 function drawSea(colors, time, sky) {
-  drawBands(colors.sea, HORIZON_Y, HEIGHT);
+  drawWaterDownToBottom(colors.sea, SEA_BANDS_BOTTOM_Y, 0, WIDTH);
 
   ctx.fillStyle = colors.wave;
   waveDashes.forEach((dash, i) => {
@@ -198,9 +200,9 @@ function drawShore(colors, time, fromX = 0, toX = WIDTH, getLineY = (x) => getWa
 
   // The columns do not overlap, so each column still gets the wet sand, then the dry sand, then the foam.
   ctx.fillStyle = colors.wetSand;
-  fillColumns(fromX, waterLineYs, (topY) => HEIGHT - topY);
+  fillColumns(fromX, waterLineYs, (topY) => WORLD_HEIGHT - topY);
   ctx.fillStyle = colors.sand;
-  fillColumns(fromX, drySandYs, (topY) => HEIGHT - topY);
+  fillColumns(fromX, drySandYs, (topY) => WORLD_HEIGHT - topY);
   ctx.fillStyle = colors.foam;
   fillColumns(fromX, foamYs, () => 3 * FINE_PIXEL);
 }
@@ -235,7 +237,7 @@ function drawSandDots(colors, dots = sandDots) {
 // The sea and the beach, without the details, for the strip between two seasons (see joins.js).
 // getGroundTopY gives the water line.
 export function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
-  drawBands(colors.sea, HORIZON_Y, HEIGHT, fromX, toX);
+  drawWaterDownToBottom(colors.sea, SEA_BANDS_BOTTOM_Y, fromX, toX);
   drawShore(colors, time, fromX, toX, getGroundTopY);
   // The sand dots go on into the join, and fade out with this side of it.
   drawSandDots(colors, getPointsInStrip(sandDots, fromX, toX, getGroundTopY));

@@ -9,9 +9,9 @@
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import {
   FINE_PIXEL,
-  HEIGHT,
   SCENE_MARGIN,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   getCachedCanvas,
   toFinePixel,
@@ -231,7 +231,7 @@ function drawWalkerOfScene(walker, time, sky, scene) {
 // above it. shiftX moves the bench like the people (see drawPeople).
 function clipOutBench(shiftX) {
   ctx.beginPath();
-  ctx.rect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+  ctx.rect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, WORLD_HEIGHT);
   ctx.rect(
     BENCH_BOX.left + shiftX,
     BENCH_BOX.top - FINE_PIXEL,
@@ -604,7 +604,7 @@ export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
     x: -SCENE_MARGIN,
     y: stripTopY,
     width: WIDTH + 2 * SCENE_MARGIN,
-    height: HEIGHT - stripTopY,
+    height: WORLD_HEIGHT - stripTopY,
   };
   const stillParts = getCachedCanvas(
     season + "-near",

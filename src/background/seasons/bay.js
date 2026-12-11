@@ -4,11 +4,11 @@
 // flower beds, leafy trees and a palm.
 
 import {
-  HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
@@ -102,10 +102,10 @@ export const BAY_MODELS = [
 ];
 
 const bayShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 301);
-const flowers = makeRandomPoints(45, SHORE_Y + 6, HEIGHT - 1, 302);
+const flowers = makeRandomPoints(56, SHORE_Y + 6, WORLD_HEIGHT - 1, 302);
 // Butterflies of the flower beds (see insects.js).
 const BAY_BUTTERFLIES = ["brimstone", "smallWhite", "smallTortoiseshell"];
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 303);
+const grassBlades = makeRandomPoints(460 * PIXELS_PER_STEP, SHORE_Y + 4, WORLD_HEIGHT, 303);
 
 // The top edge of the lawn goes gently up and down, a bit other than the spring meadow.
 export function getLawnTopY(x) {

@@ -13,7 +13,7 @@ A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real s
 
 Keep these true in every change, and check them in the screenshots.
 
-- **Shore:** all 4 seasons have their shore at y 140, level through the joins. The far shore is a slim line in every season.
+- **Shore:** all 4 seasons have their shore at world y 140 (screen y 132), level through the joins. The far shore is a slim line in every season.
 - **Beach only next to summer:** sand only on summer's island and on the far shore in the 2 joins next to summer, thinning out away from summer. Spring and autumn have a slim dark line in their forest color, winter a slim snow line.
 - **Joins look like real land:** nothing fades in see-through. Next to summer, the mountains sink into the sea and the far forest ends in a cape. The island runs on into the autumn shore, with the same sand line.
 - **Trees:** in the joins, no tree covers another one, and each tree stands on the ground of its own season. No tree stands on the walk path or covers the people in the middle of a season.
@@ -46,7 +46,7 @@ Keep these true in every change, and check them in the screenshots.
 Rules that break things when you forget them:
 
 - **Load order:** a `const` worked out while a file loads must come from a file that loaded already, or the page stops with "before initialization". Functions may import in a loop. `world/layout.js` holds shared places, but it imports `drawing/trees.js`, so a new import in it can cause the "before initialization" stop. To change another file's variable, call its setter (`setWorldOffsetX`).
-- **Grid:** 320 x 180 steps, 2 canvas pixels per step. `FINE_PIXEL` is half a step. Use multiples of `FINE_PIXEL`, never `0.5` or `1.5`.
+- **Grid:** the screen is 320 x 180 steps (`HEIGHT`), the world 320 x 188 (`WORLD_HEIGHT`), and the screen shows the world from row 8 (`VIEW_TOP`). Layers, caches and ground fills use `WORLD_HEIGHT`. Only what is drawn on the screen in front of the camera (rain, snow, hail, fog, the flash, the globe) uses `HEIGHT`. 2 canvas pixels per step. `FINE_PIXEL` is half a step. Use multiples of `FINE_PIXEL`, never `0.5` or `1.5`.
 - **Colors:** each season defines its daytime colors once. `tintColors` mixes them for dawn, dusk and night. Lights stay out of the color set, so they stay bright. In a cache, a light that is always on uses `drawLight`, a light only at night `drawNightLight`, and a part the tint darkens less (moonlit snow, landmarks, buildings) `drawWithTintShare`.
 - **Cache:** `drawCached` draws still parts once and copies them each frame. It draws in the day colors and lays the tint over the copy. The `drawCached` closure must draw with the colors it is given, never the outer colors, or the part is tinted twice. A color set made from scene colors uses `deriveColors`. Keep raw changing numbers out of the colors. Moving parts are drawn every frame (a model's `drawEachFrame`).
 - **Models:** each part (tree, cabin, towel) is a model in its season's list (`AUTUMN_MODELS`). To move a part, change its place in the code.

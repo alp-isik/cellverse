@@ -6,11 +6,11 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
@@ -130,10 +130,10 @@ export const MILD_WINTER_MODELS = [
 
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 551);
 // The frost sparkles on the grass. A part of them shows, by how much frost there is.
-const frostSparkles = makeRandomPoints(520, SHORE_Y + 2, HEIGHT, 552);
-const fallenLeaves = makeRandomPoints(35, SHORE_Y + 6, HEIGHT, 554);
+const frostSparkles = makeRandomPoints(630, SHORE_Y + 2, WORLD_HEIGHT, 552);
+const fallenLeaves = makeRandomPoints(43, SHORE_Y + 6, WORLD_HEIGHT, 554);
 // Winter grass is short, so it has fewer blades than the lawns of spring and summer.
-const grassBlades = makeRandomPoints(180 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 555);
+const grassBlades = makeRandomPoints(220 * PIXELS_PER_STEP, SHORE_Y + 4, WORLD_HEIGHT, 555);
 
 // The top edge of the grass goes gently up and down, a bit other than in the other scenes.
 export function getParkTopY(x) {

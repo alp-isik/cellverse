@@ -1,12 +1,16 @@
 // The canvas, the grid, layers and the drawing cache. The other files in this folder draw with ctx.
 // The canvas is small. CSS scales it up, so each canvas pixel becomes a big, sharp block.
 
-// The scene is planned on a 320 x 180 grid, and all positions in the code use this grid.
+// The screen shows a 320 x 180 grid. The world is WORLD_HEIGHT steps tall, and all positions in the
+// world use this grid. The screen shows the world from row VIEW_TOP down to its bottom, so the top
+// rows of the sky are off the screen, and the front ground has room at the bottom.
 // The canvas has twice as many pixels each way, so 1 grid step is 2 canvas pixels.
 // Big shapes use whole steps. Fine details, like leaves and grass, use FINE_PIXEL:
 // half a step, which is 1 canvas pixel.
 export const WIDTH = 320;
 export const HEIGHT = 180;
+export const WORLD_HEIGHT = 188;
+export const VIEW_TOP = WORLD_HEIGHT - HEIGHT;
 export const HORIZON_Y = 100;
 // All seasons and scenes have their shore at y 140, so the shore stays level through the joins.
 export const SHORE_Y = 140;
@@ -54,11 +58,12 @@ export function setWorldOffsetX(x) {
   worldOffsetX = x;
 }
 
-// A layer is a hidden canvas with the same grid as the screen, and SCENE_MARGIN on both sides.
+// A layer is a hidden canvas with the grid of the world: WORLD_HEIGHT tall, and SCENE_MARGIN on both
+// sides.
 export function makeLayer() {
   const layerCanvas = document.createElement("canvas");
   layerCanvas.width = (WIDTH + 2 * SCENE_MARGIN) * PIXELS_PER_STEP;
-  layerCanvas.height = HEIGHT * PIXELS_PER_STEP;
+  layerCanvas.height = WORLD_HEIGHT * PIXELS_PER_STEP;
   const layerCtx = layerCanvas.getContext("2d");
   layerCtx.setTransform(PIXELS_PER_STEP, 0, 0, PIXELS_PER_STEP, SCENE_MARGIN * PIXELS_PER_STEP, 0);
   return { canvas: layerCanvas, ctx: layerCtx, drawnInRound: -1 };
@@ -66,7 +71,7 @@ export function makeLayer() {
 
 // Draws on a layer instead of the screen. drawPart draws with ctx as usual.
 export function drawOnLayer(layer, drawPart) {
-  layer.ctx.clearRect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+  layer.ctx.clearRect(-SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, WORLD_HEIGHT);
   drawWith(layer.ctx, drawPart);
 }
 
@@ -107,7 +112,7 @@ export function getCoverScale() {
 
 // Puts a layer on the current canvas, with the left edge of its scene at offsetX.
 export function drawLayerAt(layer, offsetX) {
-  ctx.drawImage(layer.canvas, offsetX - SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, HEIGHT);
+  ctx.drawImage(layer.canvas, offsetX - SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, WORLD_HEIGHT);
 }
 
 // Puts only a strip of a layer on the current canvas: fromX to fromX + width, in the layer's own x.
@@ -124,7 +129,7 @@ export function drawLayerStrip(layer, fromX, width) {
     fromX,
     0,
     width,
-    HEIGHT,
+    WORLD_HEIGHT,
   );
 }
 
@@ -146,7 +151,12 @@ export function drawCached(name, colors, drawPart) {
 }
 
 // The whole scene with its margins, as an area for getCachedCanvas.
-const SCENE_AREA = { x: -SCENE_MARGIN, y: 0, width: WIDTH + 2 * SCENE_MARGIN, height: HEIGHT };
+const SCENE_AREA = {
+  x: -SCENE_MARGIN,
+  y: 0,
+  width: WIDTH + 2 * SCENE_MARGIN,
+  height: WORLD_HEIGHT,
+};
 
 // Returns the hidden canvas for a part of the scene. It draws the part first if the colors changed.
 // area is the part of the scene the canvas holds, in grid steps: { x, y, width, height }.

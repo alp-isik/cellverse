@@ -3,10 +3,10 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
@@ -256,13 +256,13 @@ function drawSnowField(colors, fromX = 0, toX = WIDTH, getTopY = getSnowFieldTop
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
     const topY = getTopY(x);
     ctx.fillStyle = colors.snow[0];
-    ctx.fillRect(x, topY, FINE_PIXEL, HEIGHT - topY);
+    ctx.fillRect(x, topY, FINE_PIXEL, WORLD_HEIGHT - topY);
     ctx.fillStyle = colors.snow[1];
-    ctx.fillRect(x, topY + 2, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 2, FINE_PIXEL, WORLD_HEIGHT);
     ctx.fillStyle = colors.snow[2];
-    ctx.fillRect(x, topY + 14, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 14, FINE_PIXEL, WORLD_HEIGHT);
     ctx.fillStyle = colors.snow[3];
-    ctx.fillRect(x, topY + 34, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 34, FINE_PIXEL, WORLD_HEIGHT);
   }
 }
 

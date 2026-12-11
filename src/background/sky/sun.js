@@ -9,8 +9,10 @@ import { getMiddleMonthOf, getPlaceSeasons } from "../../place/climate.js";
 import { place } from "../../place/place.js";
 
 // How high the sun or moon climbs above the horizon, in grid steps.
-// SUN_ARC_HEIGHT is for a sun straight overhead. A lower sun climbs less.
-const SUN_ARC_HEIGHT = 80;
+// SUN_ARC_HEIGHT is for a sun straight overhead. A lower sun climbs less. The screen shows the sky
+// from row VIEW_TOP down (see canvas.js). With this arc, the summer sun of Oslo at noon fits under the
+// top of the screen with its glow. A higher sun reaches past it.
+const SUN_ARC_HEIGHT = 70;
 const MIN_SUN_ARC_HEIGHT = 10;
 const MOON_ARC_HEIGHT = 70;
 

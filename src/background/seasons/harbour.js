@@ -5,10 +5,10 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
@@ -164,7 +164,7 @@ function drawHarbourForest(colors, fromX, toX) {
 function getPavingRowLines() {
   const lines = [];
   let y = SHORE_Y + COPING_HEIGHT + FINE_PIXEL;
-  while (y < HEIGHT) {
+  while (y < WORLD_HEIGHT) {
     lines.push(y);
     y += Math.max(
       FINE_PIXEL * 2,
@@ -187,11 +187,11 @@ function drawQuay(colors, fromX = 0, toX = WIDTH, getTopY = getQuayTopY) {
     ctx.fillStyle = colors.copingShade;
     ctx.fillRect(x, topY + COPING_HEIGHT, FINE_PIXEL, FINE_PIXEL);
     ctx.fillStyle = colors.paving[0];
-    ctx.fillRect(x, pavingTopY, FINE_PIXEL, HEIGHT - pavingTopY);
+    ctx.fillRect(x, pavingTopY, FINE_PIXEL, WORLD_HEIGHT - pavingTopY);
     ctx.fillStyle = colors.paving[1];
-    ctx.fillRect(x, topY + 14, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 14, FINE_PIXEL, WORLD_HEIGHT);
     ctx.fillStyle = colors.paving[2];
-    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 30, FINE_PIXEL, WORLD_HEIGHT);
 
     // The lines between the stones: one along each row, and one at the end of each stone. The stones
     // of every second row are moved by half a stone, like a real paving.
@@ -203,7 +203,7 @@ function drawQuay(colors, fromX = 0, toX = WIDTH, getTopY = getQuayTopY) {
         continue;
       }
       ctx.fillRect(x, rowTopY, FINE_PIXEL, FINE_PIXEL);
-      const rowBottomY = PAVING_ROW_LINES[row + 1] ?? HEIGHT;
+      const rowBottomY = PAVING_ROW_LINES[row + 1] ?? WORLD_HEIGHT;
       const stoneLength = metersToSteps(PAVING_STONE_METERS, rowTopY);
       const shift = ((row % 2) * stoneLength) / 2;
       if (wrap(worldX + shift, stoneLength) < FINE_PIXEL) {

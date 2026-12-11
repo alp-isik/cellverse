@@ -8,8 +8,8 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   PIXELS_PER_STEP,
+  WORLD_HEIGHT,
   ctx,
   drawWith,
   getCachedCanvas,
@@ -70,7 +70,7 @@ export function drawCloudShadows(sky, time, pieceWidth) {
   }
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, pieceWidth, HEIGHT);
+  ctx.rect(0, 0, pieceWidth, WORLD_HEIGHT);
   ctx.clip();
   ctx.fillStyle = SHADOW_COLOR;
   ctx.globalAlpha = shadows.opacity;

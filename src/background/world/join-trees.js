@@ -1,7 +1,7 @@
 // The trees in a join: a tree of the left season on the left, and one of the right season on the right
 // (see joins.js). Each scene has its own tree, or a part in place of a tree.
 
-import { HEIGHT, ctx } from "../drawing/canvas.js";
+import { WORLD_HEIGHT, ctx } from "../drawing/canvas.js";
 import { deriveColors } from "../drawing/colors.js";
 import { pseudoRandom, withSeededRandom } from "../drawing/math.js";
 import { drawCircle } from "../drawing/shapes.js";
@@ -87,12 +87,12 @@ function drawBareJoinTree(spot, season, colors) {
 
 // The harbour has a stack of crates in place of a tree.
 function drawJoinCrates(spot, season, colors) {
-  drawCrateStack(colors, spot.x - 6, Math.min(spot.baseY, HEIGHT - 2));
+  drawCrateStack(colors, spot.x - 6, Math.min(spot.baseY, WORLD_HEIGHT - 2));
 }
 
 // The rainforest has a banana plant.
 function drawJoinBananaPlant(spot, season, colors) {
-  drawBananaPlant(colors, spot.x, Math.min(spot.baseY, HEIGHT - 2), spot.height * 0.8);
+  drawBananaPlant(colors, spot.x, Math.min(spot.baseY, WORLD_HEIGHT - 2), spot.height * 0.8);
 }
 
 // A snowy pine of the winter.
@@ -106,7 +106,7 @@ function drawJoinPine(spot, season, colors, joinName, time) {
 
 // The beach has beach grass by a rock.
 function drawJoinBeachGrass(spot, season, colors) {
-  const groundY = Math.min(spot.baseY, HEIGHT - 2);
+  const groundY = Math.min(spot.baseY, WORLD_HEIGHT - 2);
   ctx.fillStyle = colors.rockShade;
   drawCircle(spot.x + 4, groundY - 2, 3);
   ctx.fillStyle = colors.rock;

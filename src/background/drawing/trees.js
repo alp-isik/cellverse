@@ -2,10 +2,10 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   getCachedCanvas,
   toFinePixel,
@@ -284,8 +284,8 @@ export function makeStrokeTreeModel(
       drawFallenUnderTree(tree.x, tree.baseY, height, getFallenColors(colors));
     }
     drawStrokeTree(tree, getStrokeTreeColors(colors, getLeaves(colors)));
-    // Some trees stand below the bottom edge, so keep the grass on screen.
-    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 16, colors.grassTuft);
+    // A tree could stand below the bottom edge of the world, so keep the grass in the world.
+    drawGrassTuft(tree.x, Math.min(tree.baseY, WORLD_HEIGHT - 1), 16, colors.grassTuft);
   };
   const draw = (colors) => {
     if (colors.isStrongWind !== true) {
@@ -321,7 +321,7 @@ function drawFallenUnderTree(x, baseY, height, fallenColors) {
     const nearShare = pseudoRandom(x + i, 612);
     const dx = across * halfWidth * nearShare;
     const dy = (pseudoRandom(x + i, 613) * 2 - 1) * halfHeight * (1 - Math.abs(across) * nearShare);
-    const dabY = Math.min(HEIGHT - 1, toFinePixel(baseY - FINE_PIXEL + dy));
+    const dabY = Math.min(WORLD_HEIGHT - 1, toFinePixel(baseY - FINE_PIXEL + dy));
     ctx.fillStyle = fallenColors[i % fallenColors.length];
     ctx.fillRect(toFinePixel(x + dx), dabY, 2 * FINE_PIXEL, FINE_PIXEL);
   }

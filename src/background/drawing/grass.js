@@ -1,6 +1,6 @@
 // Grass: the meadow ground, thin blades scattered over it, and tufts.
 
-import { FINE_PIXEL, HEIGHT, PIXELS_PER_STEP, ctx } from "./canvas.js";
+import { FINE_PIXEL, PIXELS_PER_STEP, WORLD_HEIGHT, ctx } from "./canvas.js";
 import { makeModel } from "./models.js";
 
 // Thin grass blades scattered over the ground, in 3 shades.
@@ -63,11 +63,11 @@ export function drawMeadowGround(colors, fromX, toX, getTopY) {
     ctx.fillStyle = colors.meadowLight;
     ctx.fillRect(x, topY, FINE_PIXEL, 1);
     ctx.fillStyle = colors.meadow[0];
-    ctx.fillRect(x, topY + 1, FINE_PIXEL, HEIGHT - topY);
+    ctx.fillRect(x, topY + 1, FINE_PIXEL, WORLD_HEIGHT - topY);
     ctx.fillStyle = colors.meadow[1];
-    ctx.fillRect(x, topY + 12, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 12, FINE_PIXEL, WORLD_HEIGHT);
     ctx.fillStyle = colors.meadow[2];
-    ctx.fillRect(x, topY + 30, FINE_PIXEL, HEIGHT);
+    ctx.fillRect(x, topY + 30, FINE_PIXEL, WORLD_HEIGHT);
   }
 }
 

@@ -5,7 +5,14 @@
 
 import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
-import { WIDTH, ctx, drawOnLayer, setLandVariant, toFinePixel } from "./drawing/canvas.js";
+import {
+  VIEW_TOP,
+  WIDTH,
+  ctx,
+  drawOnLayer,
+  setLandVariant,
+  toFinePixel,
+} from "./drawing/canvas.js";
 import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
 import { askForRealLocation, place } from "../place/place.js";
 import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
@@ -114,16 +121,17 @@ function drawSkyLayer(sky, time) {
 // that moves in the world. The camera is the viewer, so it moves on the real seconds (realTime).
 function putWorldOnScreen(now, time, realTime, sky) {
   const cameraPosition = updateCamera(getSeason(now), realTime);
-  // On the way between the globe and the scene, the camera looks up at the sky (see
+  // The screen shows the world from row VIEW_TOP down (see canvas.js), so the world moves up by
+  // VIEW_TOP. On the way between the globe and the scene, the camera looks up at the sky (see
   // globe-transition.js): the sky and the land move down together, and the top band of the sky goes
   // on above them.
-  const tiltSteps = toFinePixel(getCameraTiltSteps());
-  if (tiltSteps > 0) {
+  const worldTopY = toFinePixel(getCameraTiltSteps()) - VIEW_TOP;
+  if (worldTopY > 0) {
     ctx.fillStyle = sky.skyColors.bands[0];
-    ctx.fillRect(0, 0, WIDTH, tiltSteps);
+    ctx.fillRect(0, 0, WIDTH, worldTopY);
   }
   ctx.save();
-  ctx.translate(0, tiltSteps);
+  ctx.translate(0, worldTopY);
   drawWorld(cameraPosition, {
     skyColors: sky.skyColors,
     time: time,
