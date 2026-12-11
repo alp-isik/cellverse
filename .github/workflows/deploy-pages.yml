@@ -1,6 +1,7 @@
 # Builds the clock and puts it on GitHub Pages.
 # It runs on every push to main, and when you start it: the Actions tab, "Deploy to GitHub Pages",
-# "Run workflow". The tests run first, so a push with a failing test does not go live.
+# "Run workflow". The unit tests run first, so a push with a failing unit test does not go live.
+# The UI tests (test.yml) do not stop the deploy.
 # Pages needs a public repo (on a private repo it needs a paid plan), and in Settings > Pages,
 # the source must be "GitHub Actions".
 name: Deploy to GitHub Pages

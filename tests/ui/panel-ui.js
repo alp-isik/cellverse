@@ -15,9 +15,15 @@ before(async () => {
   browser = await startChrome();
 });
 
+// When Chrome does not start, before() stops halfway. Close only what started: a server left open
+// keeps the run alive until a CI timeout stops it.
 after(async () => {
-  await browser.close();
-  await server.close();
+  if (browser !== undefined) {
+    await browser.close();
+  }
+  if (server !== undefined) {
+    await server.close();
+  }
 });
 
 // Each test starts with an empty browser storage, so no saved look or hidden panel is left over.
