@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, running.
 
 ## Now
 
-Nothing: the run of this project is closed. The report is below.
+Task 10: more blossom trees by place (PLAN Next): pink cherry in Korea and Washington D.C., apple blossom in the Hardanger villages, white plum blossom in China, through `SPRING_TREE_STYLES` and `SPRING_TREE_LOOKS` in `src/background/seasons/spring.js`. Next: unit tests in `tests/spring-trees.test.js`, screenshot cases `spring-trees-*`, then commit.
 
 ## Tasks
 
@@ -21,6 +21,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 7. [x] A user test of the Globe view, and UI tests for its controls (the UI tests had none). 4 new UI tests in `tests/ui/panel-ui.js`: G and the View row (with `?globe` and the screen reader text), a reload keeps it, a drag turns it but a drag on the panel does not (this test failed with the panel rule taken out), the edit mode shows the scene. The user test in Chrome found no bug and no console error: the dot shows at night, in the tour, on a phone held upright, in a narrow window and after a city search (Tokyo); Mosaic and ASCII show it; the fastest day keeps 17 ms frames; a drag back from the pole moves at once. Found: no key turns the globe (Needs you 5). From the code review: G in the edit mode turned the globe on but never off; it now flips your pick (a new UI test failed before the fix).
 8. [x] The live checks of the Overpass box question and the climate of searched cities (PLAN, Later): blocked, both stay open in `PLAN.md`. Every Open-Meteo archive request answered 429, also at 04:19. The cause was ours: each UI test and speed page is a new browser window with an empty storage, so it asked the 10 years of climate again (about 261 of the 5,000 calls an hour each). Now `newTestPage` in `tools/test-browser.js` blocks the archive and Overpass for the UI tests and the speed tool (the screenshot and GIF tools blocked them already). Later (04:58) overpass-api.de answered that this network is banned for good (Needs you 9), and the mirror's database was down. Open-Meteo: "Daily API request limit exceeded". Checked: UI tests 36/36, unit tests 293, lint, format, `npm run speed`, and a request list that shows both blocked. From the code review (no bugs): the Overpass pattern now matches only the server address, and the file header names every tool that uses it.
 9. [x] An accessibility check of the panel and the page controls (a background agent with Playwright: the keyboard, names and states, live text, less motion, contrast, 200% zoom, 320 px). Fixed: the panel scrolls on a low screen (320 x 256) or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast (a see-through outline the system colors); a picked city's name is read out at once when the focus goes back to the place name (it waited up to 250 ms); W or M moves the focus to the open tab when its button hides (it stayed on a hidden button); Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (the slider now counts minutes, 0 to 1439). Checked: 6 new UI tests, each failed on the old code (42/42 pass), unit tests 293, lint, build, and 13 panel screenshots: the same except a 3 px strip at the slider thumb (12:00 is a fraction of a pixel further right on the minute scale). Not fixed: Needs you 7 and 8, and Skipped. From the code review: on the minute scale the slider got stuck on about 1 minute in 3 while paused (01:39 showed as 01:38, from a tiny rounding error in `wrapHour`), and the spoken time showed the minute before; one `getMinuteOfDay` now rounds to whole milliseconds first, for both (a test from 01:39 failed before). The High Contrast test now checks that the ring has a color.
+10. [ ] More blossom trees by place: cherry in Korea and Washington D.C., apple blossom in Hardanger, plum blossom in China.
 
 ## Report
 
