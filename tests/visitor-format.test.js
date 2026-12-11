@@ -6,8 +6,10 @@ import {
   formatTemperature,
   formatTimeOfDay,
   formatWindSpeed,
+  getCountryOfTimeZone,
   getStyleOfLanguage,
   getTimeFormat,
+  getVisitorStyle,
   readSavedTimeFormat,
   setTimeFormat,
 } from "../src/ui/visitor-format.js";
@@ -64,6 +66,48 @@ describe("a language tag the browser cannot read", () => {
   });
 });
 
+describe("the style of the visitor's time zone", () => {
+  it("gives a visitor in Norway with an en-US browser 24 hours, °C and km/h", () => {
+    const style = getVisitorStyle("Europe/Oslo", "en-US");
+    expect(formatTimeOfDay(15, 45, undefined, style)).toBe("15:45");
+    expect(formatTemperature(-3, style)).toBe("-3°C");
+    expect(formatWindSpeed(10, style)).toBe("10 km/h");
+  });
+
+  it("gives a visitor in New York with an nb-NO browser 12 hours, °F and mph", () => {
+    const style = getVisitorStyle("America/New_York", "nb-NO");
+    expect(formatTimeOfDay(15, 45, undefined, style)).toBe("3:45 PM");
+    expect(formatTemperature(-3, style)).toBe("27°F");
+    expect(formatWindSpeed(10, style)).toBe("6 mph");
+  });
+
+  it("gives a visitor in London 24 hours, °C and mph", () => {
+    const style = getVisitorStyle("Europe/London", "en-US");
+    expect(formatTimeOfDay(15, 45, undefined, style)).toBe("15:45");
+    expect(formatTemperature(20, style)).toBe("20°C");
+    expect(formatWindSpeed(10, style)).toBe("6 mph");
+  });
+
+  it("knows the old names that browsers still give", () => {
+    expect(getCountryOfTimeZone("Asia/Calcutta")).toBe("IN");
+    expect(getCountryOfTimeZone("Europe/Kiev")).toBe("UA");
+    expect(getCountryOfTimeZone("America/Buenos_Aires")).toBe("AR");
+    expect(getCountryOfTimeZone("Asia/Saigon")).toBe("VN");
+    expect(getCountryOfTimeZone("Europe/Nicosia")).toBe("CY");
+    // backward links Africa/Asmera to Africa/Nairobi in Kenya, but the old name is in Eritrea.
+    expect(getCountryOfTimeZone("Africa/Asmera")).toBe("ER");
+  });
+
+  it("falls back to the browser language for a zone with no country", () => {
+    for (const timeZone of ["UTC", "Etc/GMT+5", "Mars/Olympus_Mons", "constructor", undefined]) {
+      expect(getCountryOfTimeZone(timeZone)).toBe(null);
+      expect(getVisitorStyle(timeZone, "en-US")).toEqual(US);
+    }
+    expect(formatTimeOfDay(15, 45, undefined, getVisitorStyle("UTC", "en-US"))).toBe("3:45 PM");
+    expect(formatTimeOfDay(15, 45, undefined, getVisitorStyle("UTC", "nb-NO"))).toBe("15:45");
+  });
+});
+
 describe("the time format pick (Auto, 24 h, 12 h)", () => {
   afterEach(() => {
     setTimeFormat("auto");
@@ -82,7 +126,7 @@ describe("the time format pick (Auto, 24 h, 12 h)", () => {
     expect(formatTimeOfDay(12, 0, undefined, style)).toBe("12:00 PM");
   });
 
-  it("follows the language with Auto", () => {
+  it("follows the visitor's style with Auto", () => {
     expect(formatTimeOfDay(15, 45, undefined, applyTimeFormat(US, "auto"))).toBe("3:45 PM");
     expect(formatTimeOfDay(15, 45, undefined, applyTimeFormat(NORWAY, "auto"))).toBe("15:45");
   });

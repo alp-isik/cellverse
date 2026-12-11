@@ -112,10 +112,10 @@
          zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->
     <div id="globe-cities" role="group" aria-label="Cities on the globe"></div>
 
-    <!-- The panel for every visitor, with 5 tabs: Globe and Scene, which also switch the view and share
+    <!-- The panel for every visitor, with 4 tabs: Globe and Scene, which also switch the view and share
          their rows (see ui/panel/world-tab.js), Mode (see mode-tab.js), and at the right end the
-         settings (a gear: the Keys switch and the time format) and i (the credits). Panel (H) brings it
-         back after Hide. -->
+         settings (a gear: the Keys switch, the time format, and About with the credits). Panel (H)
+         brings it back after Hide. -->
 
     <button id="panel-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
     <div id="panel" hidden>
@@ -162,24 +162,11 @@
           aria-selected="false"
           tabindex="-1"
           aria-controls="settings-rows"
-          aria-label="Settings"
-          title="Key O: settings, like the Keys switch and 12 or 24 hours"
+          aria-label="Settings and About"
+          title="Key O: settings, like the Keys switch and 12 or 24 hours. Key I: who made it, and where the data comes from."
         >
           <svg class="tab-icon" id="tab-settings-icon" aria-hidden="true"><path /></svg>
           <span class="key" aria-hidden="true">O</span>
-        </button>
-        <!-- The letter is the key, so this tab has no key tip. "Info" starts with it (WCAG 2.5.3). -->
-        <button
-          class="panel-tab"
-          role="tab"
-          id="tab-info"
-          aria-selected="false"
-          tabindex="-1"
-          aria-controls="info-rows"
-          aria-label="Info"
-          title="Key I: who made it, and where the data comes from"
-        >
-          i
         </button>
       </div>
       <section class="panel-box pixel-box" aria-label="Panel">
@@ -282,8 +269,9 @@
               <span class="panel-hint key-tip">Up / Down: sky</span>
             </div>
           </div>
-          <!-- The settings tab: the Keys switch and the time format. Each setting is a row with its
-               buttons and a hint next to them. -->
+          <!-- The settings tab: the settings on top, and About at the bottom. Each setting is a row with
+               its buttons and a hint next to them. About shows the credits in place of the settings,
+               so the tab is never taller than the Scene tab (see ui/panel/about-row.js). -->
           <div
             class="panel-rows"
             id="settings-rows"
@@ -291,36 +279,39 @@
             aria-labelledby="tab-settings"
             hidden
           >
-            <!-- Keys turns the single-key shortcuts off and on (WCAG 2.1.4, see panel.js). -->
-            <div class="panel-row">
-              <button
-                id="panel-keys"
-                aria-pressed="true"
-                title="Turn the single-key shortcuts off and on"
-              >
-                Keys
-              </button>
-              <span class="panel-hint panel-setting-hint"
-                >Single-key shortcuts, like G and Space</span
-              >
-            </div>
-            <!-- The time format of the clock and the panel. Auto follows the browser language (see
-                 ui/panel/time-format-row.js). -->
-            <div class="panel-row">
-              <div class="panel-group" role="group" aria-label="Time format">
-                <button data-time-format="auto" title="The style of your browser language">
-                  Auto
+            <div class="settings-list" id="settings-list">
+              <!-- Keys turns the single-key shortcuts off and on (WCAG 2.1.4, see panel.js). -->
+              <div class="panel-row">
+                <button
+                  id="panel-keys"
+                  aria-pressed="true"
+                  title="Turn the single-key shortcuts off and on"
+                >
+                  Keys
                 </button>
-                <button data-time-format="24h" title="24-hour time, like 15:45">24 h</button>
-                <button data-time-format="12h" title="12-hour time, like 3:45 PM">12 h</button>
+                <span class="panel-hint panel-setting-hint"
+                  >Single-key shortcuts, like G and Space</span
+                >
               </div>
-              <span class="panel-hint panel-setting-hint">Clock: 12 or 24 hours</span>
+              <!-- The time format of the clock and the panel. Auto follows the visitor's time zone (see
+                   ui/visitor-format.js and ui/panel/time-format-row.js). -->
+              <div class="panel-row">
+                <div class="panel-group" role="group" aria-label="Time format">
+                  <button
+                    data-time-format="auto"
+                    title="The style of the country of your time zone"
+                  >
+                    Auto
+                  </button>
+                  <button data-time-format="24h" title="24-hour time, like 15:45">24 h</button>
+                  <button data-time-format="12h" title="12-hour time, like 3:45 PM">12 h</button>
+                </div>
+                <span class="panel-hint panel-setting-hint">Clock: 12 or 24 hours</span>
+              </div>
             </div>
-          </div>
-          <!-- The i tab: who made the clock, and the sources of the data. The data licenses ask for a
-               credit on the page (see tools/land/README.md). -->
-          <div class="panel-rows" id="info-rows" role="tabpanel" aria-labelledby="tab-info" hidden>
-            <ul class="panel-credits">
+            <!-- Who made the clock, and the sources of the data. The data licenses ask for a credit on
+                 the page (see tools/land/README.md). -->
+            <ul class="panel-credits" id="about-credits" hidden>
               <li class="maker">
                 Made by Alp Işık:
                 <span class="credit"
@@ -390,6 +381,19 @@
                 >
               </li>
             </ul>
+            <!-- About stays at the bottom of the tab, open or closed, so it does not move under the
+                 mouse. -->
+            <div class="panel-row about-row">
+              <button
+                id="about-button"
+                aria-expanded="false"
+                aria-controls="about-credits"
+                title="Key I: who made it, and where the data comes from"
+              >
+                About
+              </button>
+              <span class="panel-hint panel-setting-hint">Who made it, and the data sources</span>
+            </div>
           </div>
           <!-- The Mode tab: the display mode and the cell size. mode-tab.js makes the buttons.
                  While it is open, the arrow keys change the mode and the cell size (see handleArrowKey in panel.js). -->

@@ -537,15 +537,15 @@ body {
   container: panel / inline-size;
 }
 
-/* The tabs start after the stepped corner of the box, and the i tab ends before the corner on the
-   right. */
+/* The tabs start after the stepped corner of the box, and the settings tab ends before the corner on
+   the right. */
 .panel-tabs {
   display: flex;
   gap: calc(2 * var(--fine-pixel));
   padding: 0 calc(3 * var(--fine-pixel));
 }
 
-/* The settings tab and the i tab stand on their own at the right end of the row. */
+/* The settings tab stands on its own at the right end of the row. */
 #panel .panel-tab-settings {
   margin-left: auto;
 }
@@ -709,6 +709,22 @@ body {
   margin-left: 0;
 }
 
+/* The settings tab: the settings, or the credits, on top, and the About row at the bottom, so About
+   does not move when it opens (see about-row.js). */
+#settings-rows {
+  align-content: space-between;
+}
+
+.settings-list {
+  display: grid;
+  gap: 0.45em;
+}
+
+/* hidden alone does not hide a part with its own display. */
+.settings-list[hidden] {
+  display: none;
+}
+
 /* The name of a row, like "Speed" or "Mode". The fixed width lines up the groups below each other. */
 .panel-label {
   width: 3.4em;
@@ -759,10 +775,10 @@ body {
   }
 }
 
-/* The picked button (aria-pressed, so a screen reader hears it too), and the city the arrow keys are on
-   in the search list. */
-.pixel-box button[aria-pressed="true"],
-.pixel-box button[aria-pressed="true"]:hover,
+/* The picked button (aria-pressed, so a screen reader hears it too), the open About button, and the
+   city the arrow keys are on in the search list. */
+.pixel-box button:is([aria-pressed="true"], [aria-expanded="true"]),
+.pixel-box button:is([aria-pressed="true"], [aria-expanded="true"]):hover,
 #city-choices button.is-marked {
   background: var(--panel-ink);
   color: #000000;
@@ -787,7 +803,7 @@ body {
 }
 
 /* On a white picked button the yellow ring hardly shows, so the black ring is outside it. */
-.pixel-box button[aria-pressed="true"]:focus-visible {
+.pixel-box button:is([aria-pressed="true"], [aria-expanded="true"]):focus-visible {
   box-shadow:
     inset 0 0 0 2px #000000,
     inset 0 0 0 4px var(--panel-focus);
@@ -806,7 +822,7 @@ body {
   color: var(--panel-dim);
 }
 
-/* A very narrow panel, like a small phone: the tabs get less room on each side, so all 5 fit in one
+/* A very narrow panel, like a small phone: the tabs get less room on each side, so all 4 fit in one
    row. After the rule above, so it wins. */
 @container panel (width < 46ch) {
   #panel .panel-tab {
@@ -920,7 +936,7 @@ body {
   font-size: 0.85em;
 }
 
-/* Who made it and the data sources, in the i tab. */
+/* Who made it and the data sources, behind About in the settings tab. */
 .panel-credits {
   margin: 0;
   padding: 0;
