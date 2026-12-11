@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, running.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32.
 
 ## Now
 
-Close cellverse again: fresh `/code-review` agents check task 13 (`git diff 967bb33...dcba2e2`) and tasks 14 and the test waits (`git diff dcba2e2...ed759ad`). Fix their clear findings, then Run closed, Now empty, the log line.
+Nothing: the run of this project is closed. The report is below.
 
 ## Tasks
 
@@ -25,7 +25,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 11. [x] A landmark for Berlin (PLAN Next: a landmark for every capital, Europe first): the Brandenburg Gate, 54 x 34 fine pixels, in sandstone with the green bronze quadriga, light from the left (`berlin()` in `tools/landmarks/pictures.py`). From the code review: the columns now take more than half the height, as in life (they were a third), the horse legs are even, the staff no longer covers a horse head, and the low attic step has its lit edge. Checked: the landmark preview, a new screenshot case `landmark-berlin` (it stands among the buildings on the far shore and reads at once), the old landmark cases the same.
 12. [x] The UI tests in CI: a `ui` job in `.github/workflows/test.yml` runs `npm run test:ui` on every push, with the Chrome of the Ubuntu runner (no new package). Checked: the run on `afk` passed both jobs, 42/42 UI tests in about 1 minute. A 10-minute limit stops a hung browser. From the code review: when Chrome did not start, the run hung until that limit (the test cleanup closed the browser first and failed, so the dev server stayed open); it now fails in 2 seconds (checked with a wrong `CHROME_PATH`). The 2 UI tests that checked after a fixed wait (300 and 500 ms) now wait for the result, so a slow runner does not fail them. The README and the deploy workflow now say that only the unit tests stop a deploy.
 13. [x] Time and units in the visitor's own style (PLAN Next): the clock, the times in the World tab and the weather line follow the browser language (`src/ui/visitor-format.js`). A US visitor sees 3:45:12 PM, °F and mph; the UK 15:45:12, °C and mph; Norway 15:45:12, °C and km/h. The clock canvas sets its own width, so "PM" keeps the digit size, and it fits on a 390 px phone. Checked: 6 unit tests, 2 UI tests (en-US on a phone and en-GB), lint, build, and all screenshots: the same, plus 2 new cases (`weather-line-us`, `phone-upright-us`). From the code review: the 12-hour clock changed its width at 10:00 and 1:00, so it jumped sideways; a blank as wide as a digit now keeps it as wide as "12:00:00 PM" (a UI test from 3:45 PM to 10:30 PM failed before). The style is worked out once, not on each call, and a language tag the browser cannot read gives 24 hours, °C and km/h, not a blank page.
-14. [x] The squirrel runs up a birch (PLAN Later): in autumn it runs to the small birch, climbs 7 steps up its trunk, clings for 2 seconds, comes down head first, runs back and sits. Checked: 2 unit tests for the turned picture, 2 new screenshot cases (`animals-squirrel-up`, `animals-squirrel-down`); the 2 old squirrel cases changed only where the squirrel is (its loop is 3.7 seconds longer).
+14. [x] The squirrel runs up a birch (PLAN Later): in autumn it runs to the small birch, climbs 7 steps up its trunk, clings for 2 seconds, comes down head first, runs back and sits. Checked: 2 unit tests for the turned picture, 2 new screenshot cases (`animals-squirrel-up`, `animals-squirrel-down`); the 2 old squirrel cases changed only where the squirrel is (its loop is 1 second longer). From the code review (no bug): 4 unit tests for the squirrel's loop, the squirrel in the size table (`docs/sizes.md`), a long comment line wrapped.
 15. [x] The date in the World tab follows the shown place (a bug older than this branch, from the task 13 review): a visitor in Oslo at 21:00 on a Wednesday who picks Tokyo saw "Wed 18 Nov 05:00"; now "Thu 19 Nov 05:00". Checked: a new UI test with the browser in Oslo time failed on the old line and passes now.
 
 ## Report
@@ -109,6 +109,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Skipped and not checked
 
+- Tasks 12 to 15: the simplify pass was done by me on the changed code (about 250 lines), not by 4 agents; 2 fresh agents ran the code review.
 - Task 7: the simplify pass was done by me on the one new test block (about 80 lines), not by 4 agents. The label and View row checks read the state, not the drawing: only the drag test looks at the canvas. Not checked: the `globe-shown` class (the finger rule for the globe) stays on in the edit mode.
 
 - Skipped: the plan items marked "plan first", the climate grid (waits for the CDS account), and your own checks.
@@ -122,6 +123,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - Task 8: the 2 live checks (the Overpass box question, the climate of searched cities) did not run: Open-Meteo used up its daily limit, overpass-api.de has banned this network (Needs you 9), and the mirror's database was down. Both stay open in `PLAN.md`. Chrome logs "Failed to load resource" for each blocked request in the UI tests; no test reads the console, so nothing fails.
 - Task 9, not fixed: the hour slider updates its spoken time 5 times a second, so at a fast day a screen reader on the slider may read each new minute (a fix needs a choice: stop it while the slider has the focus, or speak less often). Not checked: a real screen reader, Firefox and Safari, touch, the edit mode.
 - From the task 10 review, older than this branch: `?city=Washington` (and maybe the start place in D.C.) picks Washington, Utah, because `findCities` puts the biggest exact name match first, and D.C. is named "Washington D.C.". So it gets no cherry trees and the wrong city. A searched and picked "Washington D.C." works. Not fixed: a change to the city ranking is outside the task.
+- From the task 14 review, not fixed: a visitor who drags or deletes the small birch in the edit mode sees the squirrel climb the old spot (only in that browser; the code notes say so). A fix would pass the birch's place from `autumn.js` to the squirrel; small gain for now. The tour UI test now fails with a timeout, without the status text it read.
 - Not built from PLAN Next: the tractor on the farm road (Needs you 10) and the type checks (`typescript` is a new package that none of your repos uses).
 - From the task 12 review, not fixed: each test page still asks the live weather forecast (about 42 calls a push); the job uses the Chrome of the `ubuntu-latest` image, so a new image without Chrome fails it; a failing UI test saves no screenshot in CI. None failed in the 2 runs so far.
 - No stash.

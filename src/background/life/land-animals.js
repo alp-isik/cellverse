@@ -207,9 +207,10 @@ export function drawSnowAnimal(time, sky) {
 }
 
 // A red squirrel in autumn: it runs along the hill to the small birch, climbs its trunk, clings there,
-// comes down head first, runs back, and sits up and looks around. By day only, and not in the rain or a storm. One character per fine pixel: r is the
-// red-brown fur, t the bushy tail, w the light belly and d the eye. It faces right, and is mirrored
-// on the way back. It is about 0.4 m long with its tail (see sizes.js).
+// comes down head first, runs back, and sits up and looks around. By day only, and not in the rain
+// or a storm. One character per fine pixel: r is the red-brown fur, t the bushy tail, w the light
+// belly and d the eye. It faces right, and is mirrored on the way back. It is about 0.4 m long with
+// its tail (see docs/sizes.md).
 const SQUIRREL_COLORS = { fur: "#b8582a", tail: "#c8703a", belly: "#f0dcc0", eye: "#1a120c" };
 // prettier-ignore
 const SQUIRREL_RUNNING = [
@@ -246,7 +247,7 @@ const SQUIRREL_SIT_SECONDS = 4;
 
 // Where the squirrel is at a moment of its loop: its picture, and its left and bottom edges in grid
 // steps. The loop: run right, climb up, cling, climb down, run back, sit.
-function getSquirrelPose(time) {
+export function getSquirrelPose(time) {
   const runFrame = SQUIRREL_RUNNING[Math.floor(time * 8) % 2];
   const wayLength = SQUIRREL_WAY.toX - SQUIRREL_WAY.fromX;
   const groundY = SQUIRREL_WAY.groundY;
