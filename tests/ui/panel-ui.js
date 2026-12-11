@@ -4,7 +4,7 @@
 
 const { after, afterEach, before, beforeEach, describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { startTestServer, startChrome } = require("../../tools/test-browser.js");
+const { newTestPage, startTestServer, startChrome } = require("../../tools/test-browser.js");
 
 let server;
 let browser;
@@ -22,8 +22,7 @@ after(async () => {
 
 // Each test starts with an empty browser storage, so no saved look or hidden panel is left over.
 beforeEach(async () => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-  page = await context.newPage();
+  page = await newTestPage(browser, { viewport: { width: 1280, height: 720 } });
   await page.goto(server.url + "?season=winter&hour=12");
   await page.waitForSelector("#panel:not([hidden])");
 });
@@ -48,11 +47,7 @@ function getOpenTab() {
 // Opens the page in a new browser window with its own options, like a screen size or less motion.
 async function openPage(address, contextOptions) {
   await page.context().close();
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
-    ...contextOptions,
-  });
-  page = await context.newPage();
+  page = await newTestPage(browser, { viewport: { width: 1280, height: 720 }, ...contextOptions });
   await page.goto(server.url + address);
 }
 

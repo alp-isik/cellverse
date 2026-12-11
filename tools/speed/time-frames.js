@@ -8,7 +8,7 @@
 // Playwright drives the installed Chrome (see ../test-browser.js).
 
 const path = require("path");
-const { startTestServer, startChrome } = require("../test-browser.js");
+const { newTestPage, startTestServer, startChrome } = require("../test-browser.js");
 
 // With --slow, Chrome runs the page as on a processor this many times slower.
 const SLOW_DEVICE_FACTOR = 4;
@@ -60,7 +60,7 @@ async function readSpeedTitle(
   pageUrl,
   screen = { viewport: { width: 1280, height: 720 } },
 ) {
-  const page = await browser.newPage(screen);
+  const page = await newTestPage(browser, screen);
   if (isSlowDevice) {
     // The Chrome DevTools Protocol can slow down the processor for a page.
     const devTools = await page.context().newCDPSession(page);
@@ -71,7 +71,7 @@ async function readSpeedTitle(
     .waitForFunction(() => document.title.startsWith("SPEED"), null, { timeout: 10000 })
     .catch(() => {});
   const title = await page.title();
-  await page.close();
+  await page.context().close();
   return title;
 }
 
