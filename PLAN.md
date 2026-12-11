@@ -51,8 +51,8 @@ Alp, 2026-11-25: "a big step". Done: the land facts, the mountains, and the wate
   - [ ] Later: a wet season and a dry season for the tropics.
 - [ ] **Far mountains from a wider view:** the relief now looks about 9 km around the place, so Denver (140 m) gets low hills, but the Rockies stand 30 km away. Idea: a sixth layer with the highest land within about 50 km.
 - [ ] **Low hills in a snowy winter:** now they are bare grey rock, because they stay under the snow line. Real low hills there are white with dark forest.
-- [ ] **Check the Overpass box question live:** the public Overpass servers were full on 2026-11-25 (502, and 35 s per answer before that). The circle question (`around`) answered right; the box question that replaced it, because it is cheaper for the server, has no live check yet. On 2026-12-11 overpass-api.de took no connection and the mirror answered 429: try again another day.
-- [ ] **Check the climate on the real page** with a few searched cities (the screenshot tool has no network). On 2026-12-11 the Open-Meteo archive answered 429 all night: the UI tests had used up its quota (they now block it). Try again another day, with few cities: each one costs about 261 of the 5,000 calls an hour.
+- [ ] **Check the Overpass box question live:** the public Overpass servers were full on 2026-11-25 (502, and 35 s per answer before that). The circle question (`around`) answered right; the box question that replaced it, because it is cheaper for the server, has no live check yet. On 2026-12-11 overpass-api.de answered that this network is banned for good, and the mirror's database was down (an error page): run the check from another network, or after a choice on the ban (afk report).
+- [ ] **Check the climate on the real page** with a few searched cities (the screenshot tool has no network). On 2026-12-11 the Open-Meteo archive answered 429 ("Daily API request limit exceeded"): the UI tests had used up its quota (they now block it). Try again another day, with few cities: each one costs about 261 of the 5,000 calls an hour.
 
 ### 2. Every place looks like itself
 
