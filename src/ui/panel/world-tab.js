@@ -397,7 +397,7 @@ export function showWorldTab() {
     button.hidden = button.dataset.weather !== "" && !isWeatherPossible(button.dataset.weather);
   });
 
-  statusLabel.textContent = `${formatDate(now)} ${formatHour(hour)}, ${getSeasonAndScene(now)}, ${timeOfDay}`;
+  statusLabel.textContent = `${formatDate(toShownTime(now))} ${formatHour(hour)}, ${getSeasonAndScene(now)}, ${timeOfDay}`;
   sunTimesLabel.textContent = getSunTimesText(sunTimes);
 
   jumpButtons.forEach((button) => {
