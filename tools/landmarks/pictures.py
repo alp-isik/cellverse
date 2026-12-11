@@ -502,60 +502,58 @@ def atakule():
 
 
 def berlin():
-    # The Brandenburg Gate: 6 sandstone columns with 5 passages (the middle one wider), under a band
-    # of carved blocks and a stepped attic, with the green bronze quadriga on top: Victoria with her
-    # staff in a chariot pulled by 4 horses.
-    width, height = 54, 32
+    # The Brandenburg Gate: 6 tall sandstone columns with 5 passages (the middle one wider), under a
+    # band of carved blocks and a stepped attic, with the green bronze quadriga on top: Victoria with
+    # her staff in a chariot pulled by 4 horses. The columns are more than half the height, as in life.
+    width, height = 54, 34
     g = Grid(width, height)
     # The steps under the gate.
-    g.rect(0, 30, width - 1, 31, 'c')
-    g.rect(0, 30, width - 1, 30, 'l')
-    g.rect(0, 31, width - 1, 31, 'h')
+    g.rect(0, 32, width - 1, 33, 'c')
+    g.rect(0, 32, width - 1, 32, 'l')
+    g.rect(0, 33, width - 1, 33, 'h')
     # The passages, darkest under the band, then the columns: lit on the left, shaded on the right.
-    g.rect(1, 19, 52, 29, 'k')
-    g.rect(1, 19, 52, 20, 'd')
+    g.rect(1, 14, 52, 31, 'k')
+    g.rect(1, 14, 52, 15, 'd')
     for left in (1, 10, 19, 32, 41, 50):
-        g.rect(left, 19, left, 29, 'l')
-        g.rect(left + 1, 19, left + 1, 29, 'c')
-        g.rect(left + 2, 19, left + 2, 29, 'h')
+        g.rect(left, 14, left, 31, 'l')
+        g.rect(left + 1, 14, left + 1, 31, 'c')
+        g.rect(left + 2, 14, left + 2, 31, 'h')
         # The capital and the base stick out a little.
-        g.rect(left - 1, 19, left + 3, 19, 'l')
-        g.rect(left - 1, 29, left + 3, 29, 'c')
+        g.rect(left - 1, 14, left + 3, 14, 'l')
+        g.rect(left - 1, 31, left + 3, 31, 'c')
     # The band over the columns, with its carved blocks, and a shade line under it.
-    g.rect(0, 15, width - 1, 18, 'c')
-    g.rect(0, 15, width - 1, 15, 'l')
+    g.rect(0, 11, width - 1, 13, 'c')
+    g.rect(0, 11, width - 1, 11, 'l')
     for x in range(2, width - 2, 3):
-        g.rect(x, 16, x, 17, 'm')
-    g.rect(0, 18, width - 1, 18, 'h')
+        g.put(x, 12, 'm')
+    g.rect(0, 13, width - 1, 13, 'h')
     # The stepped attic: a low step over the whole gate, and the high middle with its relief.
-    g.rect(3, 12, width - 4, 14, 'c')
-    g.rect(3, 12, width - 4, 12, 'l')
-    g.rect(width - 4, 12, width - 4, 14, 'h')
-    g.rect(16, 9, 37, 14, 'c')
-    g.rect(16, 9, 37, 9, 'l')
-    g.rect(16, 10, 16, 14, 'l')
-    g.rect(37, 10, 37, 14, 'h')
-    g.rect(18, 11, 35, 13, 'm')
+    g.rect(3, 9, width - 4, 10, 'c')
+    g.rect(3, 9, width - 4, 9, 'l')
+    g.rect(3, 10, 3, 10, 'l')
+    g.rect(width - 4, 10, width - 4, 10, 'h')
+    g.rect(16, 7, 37, 10, 'c')
+    g.rect(16, 7, 37, 7, 'l')
+    g.rect(16, 8, 16, 10, 'l')
+    g.rect(37, 8, 37, 10, 'h')
+    g.rect(18, 8, 35, 9, 'm')
     # The quadriga: 4 horses with raised heads, the chariot, Victoria with her wings, and her staff
-    # with the wreath on top.
-    g.rect(17, 6, 36, 8, 'q')
+    # with the wreath on top. The heads come last, so nothing covers them.
+    g.rect(17, 4, 36, 6, 'q')
+    for leg in (18, 22, 31, 35):
+        g.put(leg, 6, '.')
+    g.rect(23, 3, 30, 6, 'n')
+    g.rect(23, 3, 23, 6, 'p')
+    g.rect(25, 0, 27, 3, 'q')
+    g.put(25, 1, 'p')
+    g.rect(23, 1, 24, 2, 'q')
+    g.rect(28, 1, 29, 2, 'n')
+    g.rect(30, 0, 30, 3, 'n')
     for head in (17, 21, 31, 35):
-        g.rect(head, 4, head + 1, 5, 'q')
-        g.put(head, 4, 'p')
-    for leg in (18, 22, 32, 36):
-        g.put(leg, 8, '.')
-    g.rect(23, 5, 30, 8, 'n')
-    g.rect(23, 5, 23, 8, 'p')
-    g.rect(25, 1, 27, 5, 'q')
-    g.put(25, 2, 'p')
-    g.put(26, 0, 'q')
-    g.rect(23, 2, 24, 3, 'q')
-    g.rect(28, 2, 29, 3, 'n')
-    g.rect(31, 0, 31, 5, 'n')
-    g.rect(30, 0, 32, 0, 'q')
+        g.rect(head, 2, head + 1, 3, 'q')
+        g.put(head, 2, 'p')
     return g, {'c': '#d6c296', 'l': '#ebdcb6', 'h': '#a99068', 'm': '#bea67a', 'k': '#4e4032',
                'd': '#3a2f25', 'q': '#4f7d68', 'p': '#7eab94', 'n': '#36594b'}
-
 
 # Each landmark by its name: the function that draws it, what it shows, and what each character is.
 # Which place shows which landmarks is in PLACE_LANDMARKS in src/background/places/skyline.js.
