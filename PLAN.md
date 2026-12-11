@@ -2,7 +2,7 @@
 
 Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog](devlog/README.md). Done work moves to the devlog. What the app does: the [README](README.md). The rules for the look and how to test: [CLAUDE.md](CLAUDE.md).
 
-Reference: [the review of 2026-12-10](docs/review-2026-12-10.md), [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
+Reference: [the review of 2026-12-10](docs/review-2026-12-10.md), [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [the scene list](docs/scenes.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
 Last update: 2026-12-11.
 
@@ -45,6 +45,8 @@ Alp, 2026-11-25: "a big step". Done: the land facts, the mountains, and the wate
 - [ ] **Real roads and bridges** (Alp, 2026-11-25: "the background and the front should connect from time to time", "as close to the real thing as possible"). Roads between the fields with small houses along them, and where a road crosses the river or the lake, a bridge that joins the land in front to the land behind. From OpenStreetMap (free, ODbL, credited in the i panel), asked like the water near the place (`place/osm-water.js`), or built offline like the land facts. Google Maps does not allow its map data to be copied.
 - [ ] **A tractor on the farm road** (Alp, 2026-11-25), driving slowly, in the seasons when farmers work: spring, summer and autumn. It moves, so it is drawn in every frame, after the cached land. Decided 2026-12-11 (afk report Needs you 10, Alp: yes): split the cached land of the 5 field scenes and the joins in two around the road, and draw the tractor between the halves. The same split lets the city windows go dark one by one.
 - [ ] **A fjord or an open coast:** the sea version now always shows a bay with a far shore. The sea cells around the place could tell an open coast (like Lisbon), which then shows the open sea in every season, like the beach.
+- **Scenes: 9 / 47 done.** The list that covers every kind of place: [docs/scenes.md](docs/scenes.md) (Alp, 2026-12-11: "gimme a list of scenes we should have that would cover every situation in the world"). Each time a scene is ticked there, update this count.
+
 - [ ] **Every kind of landscape** (Alp, 2026-11-25: "we probably should make every kind of landscape for different places, we would need them eventually"). A scene for each kind of land: a sea coast (the beach, cliffs, the harbour), a lake (the scenes now), a river, fields and farms, a forest with no water, mountains and a valley, a desert, a savanna, a steppe and the tundra. Each one in the seasons the place has. Desert, steppe, savanna and tundra come from the climate (Köppen rules), not from land cover data (see Decisions).
   - [ ] A dry tropical scene (a savanna or a desert coast) for a hot place with a long dry season, like Niamey or Darwin, in place of the rainforest.
   - [ ] A summer-only place with no water near still gets the bay and the harbour. Pick the more summer scenes by the water of the place too.
