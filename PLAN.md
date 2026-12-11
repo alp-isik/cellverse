@@ -2,7 +2,7 @@
 
 Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog](devlog/README.md). Done work moves to the devlog. What the app does: the [README](README.md). The rules for the look and how to test: [CLAUDE.md](CLAUDE.md).
 
-Reference: [the review of 2026-12-10](docs/review-2026-12-10.md), [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the landmark list](docs/places.md), [how the code works](docs/code-notes.md).
+Reference: [the review of 2026-12-10](docs/review-2026-12-10.md), [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the landmark list](docs/places.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
 Last update: 2026-12-11.
 
