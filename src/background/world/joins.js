@@ -36,6 +36,7 @@ import { getWeatherLook } from "../weather/weather.js";
 import { drawRainRings } from "../weather/rain.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { drawFarFields } from "../drawing/far-fields.js";
+import { drawJoinHaze } from "../drawing/haze.js";
 import { JOIN_WIDTH, LAND_REACH_TO_OPEN_SEA } from "./layout.js";
 import { drawJoinTrees } from "./join-trees.js";
 
@@ -376,6 +377,8 @@ export function drawJoin(
     drawFarLandToSea(rightSide, leftColors, false);
   }
 
+  // The haze of a hot scene fades out toward a scene with none.
+  drawJoinHaze(leftColors, rightColors, JOIN_WIDTH);
   // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, JOIN_WIDTH);
   drawJoinTrees(leftSeason, rightSeason, leftColors, rightColors, joinName, time);

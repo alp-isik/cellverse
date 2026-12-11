@@ -12,11 +12,17 @@ import { NO_TILE, getGridClimateAt } from "./climate-grid.js";
 import { getPlaceAnswer } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 
-// For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter) or
-// ?climate=wet (a short, mild winter with a little snow), with the month means of Singapore and Istanbul,
-// for wet also the snow days and the rain of Istanbul (so its beach gets stone pines), and for tropical
-// the rain of Singapore in mm (see tests/climate.test.js).
+// For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter),
+// ?climate=wet (a short, mild winter with a little snow) or ?climate=desert (hot and dry, like Cairo),
+// with the month means of Singapore and Istanbul, for wet also the snow days and the rain of Istanbul
+// (so its beach gets stone pines), for tropical the rain of Singapore in mm, and for desert the month
+// means and the rain of Cairo from the climate grid (see tests/climate.test.js).
 const TEST_CLIMATES = {
+  desert: {
+    temperatures: [14.5, 16.4, 19.3, 22.6, 26.8, 29.3, 30.1, 30.6, 28.7, 25.3, 20.7, 16.2],
+    snowDays: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    rain: [4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4],
+  },
   tropical: {
     temperatures: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
     snowDays: null,
@@ -68,12 +74,25 @@ const RAINFOREST_DRIEST_MM = 60;
 // Palms grow by the sea where the coldest month is this warm or warmer, in degrees C: Nice (9 °C),
 // Barcelona, Lisbon and Sydney have them. Istanbul (6 °C) and London (5 °C) are too cold.
 const PALMS_COLDEST_FROM = 8;
+// In Köppen's climates, a summer is hot when its warmest month is this warm or warmer, in degrees C.
 // Stone pines grow on a coast with a hot, dry summer that is too cold for palms, like Istanbul (Köppen's
-// Csa): the warmest month at this temperature or warmer, and a dry summer (see hasDrySummer).
-const STONE_PINES_WARMEST_FROM = 22;
+// Csa: a hot summer and a dry summer, see hasDrySummer).
+const HOT_SUMMER_FROM = 22;
 // In Köppen's climates, a summer is dry when its driest month has less rain than this, in mm, and less
 // than a third of the wettest winter month.
 const DRY_SUMMER_BELOW_MM = 40;
+// Köppen's dry climates: a place is dry when its year's rain in mm is less than DRY_MM_PER_DEGREE times
+// its mean temperature in degrees C, plus DRY_MM_WARM_RAIN when WARM_HALF_RAIN_SHARE of the rain or
+// more falls in the warm half of the year, plus DRY_MM_SPREAD_RAIN when the rain falls in both halves.
+// A desert gets less than half of that, a steppe more. A desert is hot when its mean temperature is
+// HOT_DESERT_FROM or more (Köppen's BWh): Cairo, Riyadh, Dubai and Phoenix.
+const DRY_MM_PER_DEGREE = 20;
+const DRY_MM_WARM_RAIN = 280;
+const DRY_MM_SPREAD_RAIN = 140;
+const WARM_HALF_RAIN_SHARE = 0.7;
+const HOT_DESERT_FROM = 18;
+// The months of each half of the year.
+const HALF_YEAR_MONTHS = 6;
 
 // The month after or before month, around the year: after 11 (December) comes 0 (January). Like
 // wrap in drawing/math.js, which climate.js does not import: it loads no drawing code.
@@ -81,13 +100,14 @@ function getMonthAfter(month, steps) {
   return (((month + steps) % 12) + 12) % 12;
 }
 
-// The first month of the 3 months in a row with the highest sum (sign 1), or the lowest (sign -1).
-function findCoreStart(monthTemperatures, sign) {
+// The first month of the monthCount months in a row with the highest sum (sign 1), or the lowest
+// (sign -1).
+function findCoreStart(monthTemperatures, sign, monthCount = SEASON_CORE_MONTHS) {
   let bestStart = 0;
   let bestSum = -Infinity;
   for (let start = 0; start < 12; start++) {
     let sum = 0;
-    for (let step = 0; step < SEASON_CORE_MONTHS; step++) {
+    for (let step = 0; step < monthCount; step++) {
       sum += sign * monthTemperatures[getMonthAfter(start, step)];
     }
     if (sum > bestSum) {
@@ -598,10 +618,10 @@ export function hasRainforestAt(latitude, longitude) {
   return isRainforestWith(climate.monthTemperatures, climate.monthRain);
 }
 
-// The rain of the SEASON_CORE_MONTHS months from coreStart (see findCoreStart).
-function getCoreRain(monthRain, coreStart) {
+// The rain of the monthCount months from coreStart (see findCoreStart).
+function getCoreRain(monthRain, coreStart, monthCount = SEASON_CORE_MONTHS) {
   const coreRain = [];
-  for (let step = 0; step < SEASON_CORE_MONTHS; step++) {
+  for (let step = 0; step < monthCount; step++) {
     coreRain.push(monthRain[getMonthAfter(coreStart, step)]);
   }
   return coreRain;
@@ -626,7 +646,7 @@ export function hasDrySummer(monthTemperatures, monthRain) {
 
 // The trees on the summer beach with these month means and month rain in mm (or null): "palms" in a
 // warm place (see PALMS_COLDEST_FROM), "stonePines" on a coast with a mild winter and a hot, dry
-// summer, like Istanbul (see STONE_PINES_WARMEST_FROM), "leafyTrees" where the winter is mild (see
+// summer, like Istanbul (see HOT_SUMMER_FROM), "leafyTrees" where the winter is mild (see
 // MILD_WINTER_ABOVE), like London, and "birch" where the winter is cold, like Oslo.
 export function getBeachTreesWith(monthTemperatures, monthRain = null) {
   const coldest = Math.min(...monthTemperatures);
@@ -637,7 +657,7 @@ export function getBeachTreesWith(monthTemperatures, monthRain = null) {
     return "birch";
   }
   if (
-    Math.max(...monthTemperatures) >= STONE_PINES_WARMEST_FROM &&
+    Math.max(...monthTemperatures) >= HOT_SUMMER_FROM &&
     hasDrySummer(monthTemperatures, monthRain)
   ) {
     return "stonePines";
@@ -653,4 +673,83 @@ export function getBeachTreesAt(latitude, longitude) {
     return null;
   }
   return getBeachTreesWith(climate.monthTemperatures, climate.monthRain);
+}
+
+// The mean of the 12 month means, in degrees C.
+function getYearMean(monthTemperatures) {
+  return monthTemperatures.reduce((sum, temperature) => sum + temperature, 0) / 12;
+}
+
+// The rain limit of Köppen's dry climates, in mm a year (see DRY_MM_PER_DEGREE). The warm half of the
+// year is the 6 warmest months in a row, so it works south of the equator too.
+function getDryLimitMm(monthTemperatures, monthRain) {
+  const yearRain = monthRain.reduce((sum, rain) => sum + rain, 0);
+  const warmHalfStart = findCoreStart(monthTemperatures, 1, HALF_YEAR_MONTHS);
+  const warmHalfRain = getCoreRain(monthRain, warmHalfStart, HALF_YEAR_MONTHS).reduce(
+    (sum, rain) => sum + rain,
+    0,
+  );
+  const limit = DRY_MM_PER_DEGREE * getYearMean(monthTemperatures);
+  if (warmHalfRain >= WARM_HALF_RAIN_SHARE * yearRain) {
+    return limit + DRY_MM_WARM_RAIN;
+  }
+  if (warmHalfRain > (1 - WARM_HALF_RAIN_SHARE) * yearRain) {
+    return limit + DRY_MM_SPREAD_RAIN;
+  }
+  return limit;
+}
+
+// True when these month means and month rain in mm make a hot desert (Köppen's BWh, see
+// HOT_DESERT_FROM): a mean of 18 °C or more, and less rain in the year than half the dry limit.
+// Cairo (16 mm, 23 °C) and Phoenix (256 mm, 24 °C) are hot deserts. False when the rain is not known
+// (null).
+export function isHotDesertWith(monthTemperatures, monthRain) {
+  if (monthRain === null || getYearMean(monthTemperatures) < HOT_DESERT_FROM) {
+    return false;
+  }
+  const yearRain = monthRain.reduce((sum, rain) => sum + rain, 0);
+  if (yearRain < getDryLimitMm(monthTemperatures, monthRain) / 2) {
+    return true;
+  }
+  return false;
+}
+
+// True when the place is a hot desert. False while its climate is not known.
+export function hasHotDesertAt(latitude, longitude) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return false;
+  }
+  return isHotDesertWith(climate.monthTemperatures, climate.monthRain);
+}
+
+// True when these month means and month rain in mm give a Mediterranean summer, with dry gold grass and
+// olive trees (Köppen's Csa): a mild winter (see MILD_WINTER_ABOVE) that is not tropical (see
+// RAINFOREST_COLDEST_FROM), a hot summer (see HOT_SUMMER_FROM) and a dry summer (see hasDrySummer).
+// Not in a hot desert. Rome, Athens, Istanbul, Los Angeles and Perth have it. Seattle has a dry summer
+// too, but a cool one. False when the rain is not known (null).
+export function isMediterraneanWith(monthTemperatures, monthRain) {
+  const coldest = Math.min(...monthTemperatures);
+  if (coldest <= MILD_WINTER_ABOVE || coldest >= RAINFOREST_COLDEST_FROM) {
+    return false;
+  }
+  if (Math.max(...monthTemperatures) < HOT_SUMMER_FROM) {
+    return false;
+  }
+  if (
+    !hasDrySummer(monthTemperatures, monthRain) ||
+    isHotDesertWith(monthTemperatures, monthRain)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+// True when the place has a Mediterranean summer. False while its climate is not known.
+export function hasMediterraneanAt(latitude, longitude) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return false;
+  }
+  return isMediterraneanWith(climate.monthTemperatures, climate.monthRain);
 }

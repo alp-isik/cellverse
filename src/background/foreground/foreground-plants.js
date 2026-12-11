@@ -30,7 +30,9 @@ import {
   toSideAngle,
 } from "./frame-shapes.js";
 import {
+  drawAgave,
   drawBigLeafPlant,
+  drawBoulder,
   drawBracken,
   drawBrokenBlade,
   drawCattail,
@@ -48,6 +50,7 @@ import {
   drawShellAndPebbles,
   drawSpruceSeedling,
   drawStoneWithCone,
+  drawThistle,
 } from "./ground-plants.js";
 
 const GRASS_HEIGHT = frontSize(1.5);
@@ -554,6 +557,82 @@ export const FRAME_KINDS = {
         { d: 34, rise: 0 },
         { d: 3, rise: 0.5 },
       ]);
+    },
+  },
+  // The hot desert: no boughs, the open sky; low clumps of dry grass, a small agave, a boulder and
+  // pebbles.
+  desert: {
+    makeColors: (colors) => makeFrameColors(colors.shrub[0]),
+    topLeft: null,
+    topRight: null,
+    bottomLeft: (colors) => {
+      drawClumps(
+        colors,
+        LEFT,
+        [
+          { d: 3, width: 16, height: 7, leaves: 0 },
+          { d: 15, width: 10, height: 4, leaves: 0 },
+          { d: 26, width: 12, height: 5, leaves: 0 },
+          { d: 38, width: 9, height: 3, leaves: 0 },
+        ],
+        853,
+      );
+      drawGrassClump(colors, LEFT, 0, 12, frontSize(0.9), 854);
+      drawAgave(colors, LEFT, 16, frontSize(0.75));
+      drawGrassClump(colors, LEFT, 24, 42, frontSize(0.6), 855);
+    },
+    bottomRight: (colors) => {
+      drawClumps(
+        colors,
+        RIGHT,
+        [
+          { d: 2, width: 12, height: 6, leaves: 0 },
+          { d: 17, width: 8, height: 3, leaves: 0 },
+          { d: 26, width: 10, height: 4, leaves: 0 },
+        ],
+        856,
+      );
+      drawGrassClump(colors, RIGHT, 0, 10, frontSize(0.8), 857);
+      drawBoulder(colors, RIGHT, 8);
+      drawGrassClump(colors, RIGHT, 20, 30, frontSize(0.5), 858);
+    },
+  },
+  // The dry summer hills: no boughs, the open sky; clumps of gold grass, a thistle, dry stalks and a
+  // stone.
+  dryHills: {
+    makeColors: (colors) => makeFrameColors(colors.oliveLeaf[0]),
+    topLeft: null,
+    topRight: null,
+    bottomLeft: (colors) => {
+      drawClumps(
+        colors,
+        LEFT,
+        [
+          { d: 2, width: 22, height: 12, leaves: 0 },
+          { d: 16, width: 18, height: 9, leaves: 0 },
+          { d: 29, width: 14, height: 6, leaves: 0 },
+          { d: 40, width: 10, height: 4, leaves: 0 },
+        ],
+        859,
+      );
+      drawGrassClump(colors, LEFT, 0, 50, GRASS_HEIGHT, 860);
+      drawThistle(colors, LEFT, 12, frontSize(1.4));
+      drawDryStalks(colors, LEFT, 26, 44, frontSize(1.1), 861);
+      drawStoneWithCone(colors, LEFT, 46);
+    },
+    bottomRight: (colors) => {
+      drawClumps(
+        colors,
+        RIGHT,
+        [
+          { d: 3, width: 18, height: 9, leaves: 0 },
+          { d: 16, width: 14, height: 6, leaves: 0 },
+          { d: 27, width: 10, height: 4, leaves: 0 },
+        ],
+        862,
+      );
+      drawGrassClump(colors, RIGHT, 0, 38, frontSize(1.3), 863);
+      drawThistle(colors, RIGHT, 22, frontSize(1));
     },
   },
   // The snowy winter forest: spruce boughs with snow; dry stalks with snow on their heads, tufts of

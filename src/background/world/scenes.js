@@ -75,6 +75,22 @@ import {
   drawSummerLakeFarLand,
   getSummerLakeMeadowTopY,
 } from "../seasons/summer-lake.js";
+import {
+  DESERT_COLORS,
+  makeDesertModels,
+  drawDesert,
+  drawDesertBase,
+  drawDesertFarLand,
+  getDuneTopY,
+} from "../seasons/desert.js";
+import {
+  DRY_HILLS_COLORS,
+  DRY_HILLS_MODELS,
+  drawDryHills,
+  drawDryHillsBase,
+  drawDryHillsFarLand,
+  getDryHillsTopY,
+} from "../seasons/dry-hills.js";
 import { getPlaceSceneRing } from "./season.js";
 
 // One scene for each season, and more scenes for a season at a place that has only that season (see
@@ -292,7 +308,63 @@ export const SCENES = {
     models: RAINFOREST_MODELS,
     groundColorNames: ["meadowLight", "meadow", "walkPath", "walkPathEdge", "walkPathMark"],
   },
+  // The hot desert, in every season of a hot, dry place (see desert.js and DESERT_SCENE_OF_SEASON in
+  // season.js). It looks the same all year, so each season has the same drawing.
+  desert: makeDesertScene("desert", "summer"),
+  desertSpring: makeDesertScene("desertSpring", "spring"),
+  desertAutumn: makeDesertScene("desertAutumn", "autumn"),
+  desertWinter: makeDesertScene("desertWinter", "winter"),
+  // The dry summer hills with olive trees, at a place with hot, dry summers (see dry-hills.js and
+  // getPlaceSceneRing in season.js).
+  dryHills: {
+    season: "summer",
+    title: "Olive grove",
+    colors: DRY_HILLS_COLORS,
+    draw: drawDryHills,
+    drawBase: drawDryHillsBase,
+    isBaseMoving: false,
+    getGroundTopY: (x) => getDryHillsTopY(x),
+    getWaterTopY: (x) => getWaterTopY(x, getDryHillsTopY(x)),
+    drawFarLand: drawDryHillsFarLand,
+    drawCoast: null,
+    get hasReflection() {
+      return hasWaterInFront();
+    },
+    models: DRY_HILLS_MODELS,
+    groundColorNames: [
+      "meadowLight",
+      "meadow",
+      "grass",
+      "walkPath",
+      "walkPathEdge",
+      "walkPathMark",
+    ],
+  },
 };
+
+// The desert scene sceneName, of a season (see SCENES).
+function makeDesertScene(sceneName, season) {
+  const models = makeDesertModels(sceneName);
+  return {
+    season,
+    get title() {
+      return DESERT_TITLES[getShownWaterKind()];
+    },
+    colors: DESERT_COLORS,
+    draw: (colors, time, sky) => drawDesert(colors, time, sky, sceneName, models),
+    drawBase: drawDesertBase,
+    isBaseMoving: false,
+    getGroundTopY: (x) => getDuneTopY(x),
+    getWaterTopY: (x) => getWaterTopY(x, getDuneTopY(x)),
+    drawFarLand: drawDesertFarLand,
+    drawCoast: null,
+    get hasReflection() {
+      return hasWaterInFront();
+    },
+    models,
+    groundColorNames: ["sand", "sandLight", "rippleLight", "walkPath", "walkPathMark"],
+  };
+}
 
 // The titles of the scenes that follow the water of the place (see water.js). The summer lake
 // never stands by the sea: there the beach shows.
@@ -304,6 +376,13 @@ const WINTER_TITLES = {
 };
 
 const SUMMER_LAKE_TITLES = { lake: "Lake", river: "River", sea: "Lake", none: "Fields" };
+
+const DESERT_TITLES = {
+  lake: "Oasis lake",
+  river: "Desert river",
+  sea: "Desert coast",
+  none: "Desert",
+};
 
 // The scenes of a season at the shown place, left to right, like ["summer", "bay"] for summer in the
 // tropics. It reads the place, not the camera's ring, so it is right before the first frame too.

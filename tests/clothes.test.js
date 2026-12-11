@@ -37,6 +37,18 @@ describe("getClothesKind", () => {
     expect(getClothesKind("summer", "summer", true)).toBe("summer");
   });
 
+  it("gives light clothes for the heat in the desert, and a light jacket in its mild winter", () => {
+    expect(getClothesKind("summer", "desert")).toBe("desert");
+    expect(getClothesKind("autumn", "desertAutumn")).toBe("desert");
+    expect(getClothesKind("winter", "desertWinter")).toBe("spring");
+    weather.kind = "rain";
+    expect(getClothesKind("summer", "desert")).toBe("rain");
+  });
+
+  it("gives summer clothes in the dry summer hills", () => {
+    expect(getClothesKind("summer", "dryHills")).toBe("summer");
+  });
+
   it("gives swimwear on the beach only when it is 20 degrees or warmer", () => {
     weather.temperature = 15;
     expect(getClothesKind("summer", "summer", false)).toBe("summer");
@@ -73,6 +85,20 @@ describe("getOutfit", () => {
     expect(shape.hasScarf).toBe(true);
     expect(shape.hasMittens).toBe(true);
     expect(colors.legs).toBe(MAN.trousers);
+  });
+
+  it("covers the arms and legs in the desert, with a sun hat by day for everyone", () => {
+    for (const [index, person] of [
+      [0, MAN],
+      [1, WOMAN],
+    ]) {
+      const { colors, shape } = getOutfit(index, person, "desert", false);
+      expect(shape.sleeveShare).toBe(1);
+      expect(shape.legShare).toBe(1);
+      expect(shape.hat).toBe("sun");
+      expect(colors.legs).not.toBe(person.trousers);
+    }
+    expect(getOutfit(0, MAN, "desert", true).shape.hat).toBe(null);
   });
 
   it("keeps the skirt over tights outside summer", () => {

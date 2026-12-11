@@ -7,6 +7,8 @@ import {
   hasDrySummer,
   getMiddleMonthOf,
   getPlaceSeasons,
+  isHotDesertWith,
+  isMediterraneanWith,
   isMildWinterWith,
   isRainforestWith,
   isWeatherPossibleWith,
@@ -186,6 +188,68 @@ describe("isRainforestWith", () => {
     expect(isRainforestWith(NIAMEY.temperatures, NIAMEY.rain)).toBe(false);
     expect(isRainforestWith(MONTH_TEMPERATURES.oslo, SINGAPORE_RAIN)).toBe(false);
     expect(isRainforestWith(MONTH_TEMPERATURES.singapore, null)).toBe(false);
+  });
+});
+
+// The month means and month rain in mm of the offline climate grid (ERA5, see climate-grid.js).
+const GRID_CLIMATES = {
+  cairo: {
+    temperatures: [14.5, 16.4, 19.3, 22.6, 26.8, 29.3, 30.1, 30.6, 28.7, 25.3, 20.7, 16.2],
+    rain: [4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4],
+  },
+  phoenix: {
+    temperatures: [12.7, 14.7, 19.3, 23.6, 27.2, 34, 35.3, 34.7, 31.4, 24.7, 17.6, 12.4],
+    rain: [36, 28, 16, 4, 4, 4, 28, 32, 28, 24, 24, 28],
+  },
+  rome: {
+    temperatures: [8, 8.8, 11.7, 15.2, 18.3, 23.7, 26.5, 26.6, 22.2, 17.9, 13.3, 8.9],
+    rain: [88, 104, 96, 72, 80, 36, 32, 20, 88, 112, 160, 76],
+  },
+  oslo: {
+    temperatures: [-4.1, -2.4, 1.5, 6.4, 11.9, 15.6, 18.4, 16.2, 12.7, 7.2, 2.6, -1.5],
+    rain: [76, 68, 52, 56, 96, 108, 108, 140, 112, 96, 96, 72],
+  },
+  singapore: {
+    temperatures: [26.3, 26.4, 27, 27.5, 27.8, 28, 27.6, 27.4, 27.4, 27.1, 26.8, 26.5],
+    rain: [160, 112, 136, 208, 252, 196, 176, 180, 152, 220, 328, 256],
+  },
+  seattle: {
+    temperatures: [5.7, 6, 8.2, 10.3, 13.7, 16.2, 19, 19.4, 16.3, 11.8, 7.8, 5.4],
+    rain: [164, 140, 172, 132, 76, 60, 24, 24, 84, 156, 184, 184],
+  },
+};
+
+// Köppen gives Cairo and Phoenix BWh (hot desert), Rome Csa (hot, dry summer), Seattle Csb (dry,
+// cool summer), Oslo Dfb and Singapore Af.
+describe("isHotDesertWith", () => {
+  it("gives the hot desert to Cairo and Phoenix", () => {
+    expect(isHotDesertWith(GRID_CLIMATES.cairo.temperatures, GRID_CLIMATES.cairo.rain)).toBe(true);
+    const phoenix = GRID_CLIMATES.phoenix;
+    expect(isHotDesertWith(phoenix.temperatures, phoenix.rain)).toBe(true);
+  });
+
+  it("gives no desert to Rome, Oslo or Singapore, or when the rain is not known", () => {
+    for (const name of ["rome", "oslo", "singapore"]) {
+      const climate = GRID_CLIMATES[name];
+      expect(isHotDesertWith(climate.temperatures, climate.rain)).toBe(false);
+    }
+    expect(isHotDesertWith(GRID_CLIMATES.cairo.temperatures, null)).toBe(false);
+  });
+});
+
+describe("isMediterraneanWith", () => {
+  it("gives Rome its hot, dry summer", () => {
+    expect(isMediterraneanWith(GRID_CLIMATES.rome.temperatures, GRID_CLIMATES.rome.rain)).toBe(
+      true,
+    );
+  });
+
+  it("gives it not to cool Seattle, Oslo, Singapore, the desert of Cairo, or when the rain is not known", () => {
+    for (const name of ["seattle", "oslo", "singapore", "cairo"]) {
+      const climate = GRID_CLIMATES[name];
+      expect(isMediterraneanWith(climate.temperatures, climate.rain)).toBe(false);
+    }
+    expect(isMediterraneanWith(GRID_CLIMATES.rome.temperatures, null)).toBe(false);
   });
 });
 

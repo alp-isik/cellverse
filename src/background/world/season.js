@@ -7,6 +7,8 @@ import { place } from "../../place/place.js";
 import {
   getBeachTreesAt,
   getPlaceSeasons,
+  hasHotDesertAt,
+  hasMediterraneanAt,
   hasMildWinterAt,
   hasRainforestAt,
 } from "../../place/climate.js";
@@ -24,6 +26,15 @@ const MORE_SUMMER_SCENES = [
   { name: "harbour", fitsPlace: () => isBigCity(place.city) },
   { name: "rainforest", fitsPlace: () => hasRainforestAt(place.latitude, place.longitude) },
 ];
+
+// The desert scene of each season, by its name in SCENES. A hot desert looks the same all year, so
+// each season of a desert place shows the desert (see desert.js).
+export const DESERT_SCENE_OF_SEASON = {
+  spring: "desertSpring",
+  summer: "desert",
+  autumn: "desertAutumn",
+  winter: "desertWinter",
+};
 
 // The more scenes of a season at a place that has only that season. A place with winter all year has
 // no city, so it keeps its one scene.
@@ -77,13 +88,22 @@ function getKnownOrGuessedSeasons() {
   return null;
 }
 
+// The summer scenes of a place with a Mediterranean summer, in place of its summer scene: the dry
+// hills in place of the green summer lake, and after the beach, so a place by the sea keeps its beach.
+const MEDITERRANEAN_SUMMER = {
+  summerLake: ["dryHills"],
+  summer: ["summer", "dryHills"],
+};
+
 // The scenes of the world for the shown place, by their names in SCENES (see layout.js). One scene for
 // each season the place really has (see climate.js), in the order of SEASON_ORDER. The shown season is
 // always in it, also a test season from ?season=. Until the climate is known, the world has all 4
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
-// A place with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter
-// gets the mild winter scene in place of the frozen lake, and a place away from the sea the summer
-// lake in place of the beach. The lake scenes then follow the water of the place (see water.js).
+// A hot desert gets the desert in every season (DESERT_SCENE_OF_SEASON), and no more scenes. A place
+// with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter gets the mild
+// winter scene in place of the frozen lake, and a place away from the sea the summer lake in place of
+// the beach. A place with a Mediterranean summer gets the dry hills in place of the summer lake, and
+// after the beach by the sea. The lake scenes then follow the water of the place (see water.js).
 export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
   let seasons = SEASON_ORDER;
@@ -91,6 +111,9 @@ export function getPlaceSceneRing(shownSeason) {
     seasons = SEASON_ORDER.filter(
       (season) => placeSeasons.includes(season) || season === shownSeason,
     );
+  }
+  if (hasHotDesertAt(place.latitude, place.longitude)) {
+    return seasons.map((season) => DESERT_SCENE_OF_SEASON[season]);
   }
   let ring = seasons;
   if (seasons.length === 1) {
@@ -101,6 +124,9 @@ export function getPlaceSceneRing(shownSeason) {
   }
   if (!isNearTheSea()) {
     ring = ring.map((sceneName) => (sceneName === "summer" ? "summerLake" : sceneName));
+  }
+  if (hasMediterraneanAt(place.latitude, place.longitude)) {
+    ring = ring.flatMap((sceneName) => MEDITERRANEAN_SUMMER[sceneName] ?? [sceneName]);
   }
   return ring;
 }

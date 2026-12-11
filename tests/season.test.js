@@ -4,7 +4,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTestValue } from "../src/core/test-values.js";
 import { place } from "../src/place/place.js";
-import { getPlaceSceneRing, getSeason } from "../src/background/world/season.js";
+import {
+  DESERT_SCENE_OF_SEASON,
+  getPlaceSceneRing,
+  getSeason,
+} from "../src/background/world/season.js";
 import { SCENES, getScenesOfSeason } from "../src/background/world/scenes.js";
 
 // The offline climate grid has no file for any place here, so the climate comes from the stubbed
@@ -49,7 +53,13 @@ describe("getPlaceSceneRing", () => {
 describe("the mild winter", () => {
   it("gives a place with a short, mild winter the park in place of the frozen lake", () => {
     setTestValue("climate", "wet");
-    expect(getPlaceSceneRing("winter")).toEqual(["summer", "autumn", "mildWinter", "spring"]);
+    expect(getPlaceSceneRing("winter")).toEqual([
+      "summer",
+      "dryHills",
+      "autumn",
+      "mildWinter",
+      "spring",
+    ]);
     expect(SCENES.mildWinter.season).toBe("winter");
     expect(getScenesOfSeason("winter")).toEqual(["mildWinter"]);
   });
@@ -119,6 +129,93 @@ describe("the summer scenes by the land", () => {
     vi.stubGlobal("fetch", () => Promise.reject(new Error("no network")));
     setTestValue("climate", "mild");
     expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "spring"]);
+  });
+});
+
+// Answers the climate request with one day in each month of one year: monthTemperatures in °C and
+// monthRain in mm (see getPlaceClimate in climate.js).
+function stubClimateAnswer(monthTemperatures, monthRain) {
+  const days = monthTemperatures.map(
+    (_, month) => "2015-" + String(month + 1).padStart(2, "0") + "-15",
+  );
+  const answer = {
+    daily: {
+      time: days,
+      temperature_2m_mean: monthTemperatures,
+      snowfall_sum: days.map(() => 0),
+      precipitation_sum: monthRain,
+    },
+  };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => answer }));
+}
+
+// The month means and rain of the offline climate grid (ERA5), for places no other test uses.
+const CAIRO = {
+  latitude: 30.05,
+  longitude: 31.25,
+  temperatures: [14.5, 16.4, 19.3, 22.6, 26.8, 29.3, 30.1, 30.6, 28.7, 25.3, 20.7, 16.2],
+  rain: [4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4],
+};
+const ROME = {
+  latitude: 41.9,
+  longitude: 12.5,
+  temperatures: [8, 8.8, 11.7, 15.2, 18.3, 23.7, 26.5, 26.6, 22.2, 17.9, 13.3, 8.9],
+  rain: [88, 104, 96, 72, 80, 36, 32, 20, 88, 112, 160, 76],
+};
+const OSLO_CLIMATE = {
+  latitude: 59.92,
+  longitude: 10.74,
+  temperatures: [-4.1, -2.4, 1.5, 6.4, 11.9, 15.6, 18.4, 16.2, 12.7, 7.2, 2.6, -1.5],
+  rain: [76, 68, 52, 56, 96, 108, 108, 140, 112, 96, 96, 72],
+};
+const SINGAPORE = {
+  latitude: 1.29,
+  longitude: 103.85,
+  temperatures: [26.3, 26.4, 27, 27.5, 27.8, 28, 27.6, 27.4, 27.4, 27.1, 26.8, 26.5],
+  rain: [160, 112, 136, 208, 252, 196, 176, 180, 152, 220, 328, 256],
+};
+
+// Moves the page to a place with this climate, and waits until the climate is known.
+async function goToClimate(climate) {
+  stubClimateAnswer(climate.temperatures, climate.rain);
+  place.latitude = climate.latitude;
+  place.longitude = climate.longitude;
+  getPlaceSceneRing("summer");
+  await vi.waitFor(() => expect(getSeason(new Date(2026, 6, 15, 12))).toBe("summer"));
+}
+
+describe("the dry scenes by the climate", () => {
+  it("gives Cairo the desert in every season, and no lake, park or rainforest", async () => {
+    await goToClimate(CAIRO);
+    const ring = getPlaceSceneRing("summer");
+    expect(ring).toContain("desert");
+    for (const sceneName of ring) {
+      expect(Object.values(DESERT_SCENE_OF_SEASON)).toContain(sceneName);
+    }
+  });
+
+  // Rome has no winter in the grid (its coldest month is 8 °C), so its world has 3 seasons.
+  it("gives Rome the dry hills in place of the summer lake, and keeps its other seasons", async () => {
+    setTestValue("land", "hills");
+    await goToClimate(ROME);
+    expect(getPlaceSceneRing("summer")).toEqual(["dryHills", "autumn", "spring"]);
+    expect(getScenesOfSeason("summer")).toEqual(["dryHills"]);
+  });
+
+  it("keeps the beach by the sea, with the dry hills after it", async () => {
+    setTestValue("land", "steep");
+    await goToClimate(ROME);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "dryHills", "autumn", "spring"]);
+  });
+
+  it("gives Oslo neither the desert nor the dry hills", async () => {
+    await goToClimate(OSLO_CLIMATE);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "winter", "spring"]);
+  });
+
+  it("keeps the rainforest of Singapore", async () => {
+    await goToClimate(SINGAPORE);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour", "rainforest"]);
   });
 });
 

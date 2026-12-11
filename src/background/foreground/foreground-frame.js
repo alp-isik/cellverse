@@ -24,7 +24,8 @@ import { tintForSky } from "../world/world-view.js";
 import { FRAME_KINDS } from "./foreground-plants.js";
 
 // The kind of frame of each scene (see FRAME_KINDS): plants in the forests and the parks, grass at
-// the beach, and only a weed on the paved quay.
+// the beach, only a weed on the paved quay, dry grass, an agave and a rock in the desert, and dry
+// grass and a thistle in the dry summer hills.
 const FRAME_KIND_OF_SCENE = {
   spring: "meadow",
   summer: "beach",
@@ -35,6 +36,11 @@ const FRAME_KIND_OF_SCENE = {
   autumn: "autumnHills",
   winter: "snowyForest",
   mildWinter: "winterPark",
+  desert: "desert",
+  desertSpring: "desert",
+  desertAutumn: "desert",
+  desertWinter: "desert",
+  dryHills: "dryHills",
 };
 
 export function getFrameKindName(sceneName) {

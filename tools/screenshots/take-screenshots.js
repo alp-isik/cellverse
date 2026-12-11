@@ -82,7 +82,8 @@ function getCases() {
     values: { climate: "mild", hour: 12, panel: "on", keys: "2" },
   });
   // A place with a mild winter, like Istanbul, has all 4 seasons, and the mild winter park in place of
-  // the frozen lake (see mild-winter.js). Winter is at 2, between the joins at 1.5 and 2.5.
+  // the frozen lake (see mild-winter.js). Its hot, dry summer adds the dry hills after the beach (see
+  // dry-hills.js), so winter is at 3, between the joins at 2.5 and 3.5.
   cases.push({
     name: "climate-wet-winter-day",
     values: { climate: "wet", season: "winter", hour: 12 },
@@ -118,11 +119,11 @@ function getCases() {
   });
   cases.push({
     name: "climate-wet-join-autumn-winter",
-    values: { climate: "wet", tour: "paused", cam: 1.5, hour: 12 },
+    values: { climate: "wet", tour: "paused", cam: 2.5, hour: 12 },
   });
   cases.push({
     name: "climate-wet-join-winter-spring",
-    values: { climate: "wet", tour: "paused", cam: 2.5, hour: 12 },
+    values: { climate: "wet", tour: "paused", cam: 3.5, hour: 12 },
   });
   // A place with summer all year has 4 summer scenes: the beach (0), the bay (1), the harbour (2) and
   // the rainforest (3).
@@ -169,6 +170,54 @@ function getCases() {
   cases.push({
     name: "climate-tropical-join-rainforest-beach",
     values: { climate: "tropical", tour: "paused", cam: 3.5, hour: 12, skyline: "" },
+  });
+  // A hot desert place, like Cairo, has the desert in every season (see desert.js): dunes, mesas, an
+  // oasis with no water near, and a far shore of sand by the sea, a lake or a river. Siwa is a small
+  // oasis town, so no skyline stands on the dunes.
+  const siwa = { climate: "desert", place: "EG/Siwa", population: 5000, scene: "desert" };
+  for (const [time, hour] of Object.entries(SEASON_HOURS.summer)) {
+    cases.push({
+      name: `desert-${time}`,
+      values: { ...siwa, land: "flat", season: "summer", hour: hour },
+    });
+  }
+  for (const land of ["steep", "hills", "river"]) {
+    cases.push({
+      name: `desert-water-${land}`,
+      values: { ...siwa, land: land, season: "summer", hour: 12 },
+    });
+  }
+  cases.push({
+    name: "desert-join",
+    values: { ...siwa, land: "flat", tour: "paused", cam: 0.5, hour: 12 },
+  });
+  cases.push({
+    name: "desert-skyline",
+    values: { climate: "desert", land: "flat", season: "summer", hour: 12, skyline: "EG/Cairo" },
+  });
+  // A place with dry, hot summers, like Rome (Köppen Cs), has the dry hills with olive trees in
+  // summer (see dry-hills.js). Inland (hills) they take the place of the summer lake, at 0. By the
+  // sea (no land known, so the beach), they come after the beach, at 1. Montalcino is a small town, so
+  // no skyline stands on the far shore.
+  const montalcino = { climate: "wet", place: "IT/Montalcino", population: 5000 };
+  const dryHills = { ...montalcino, scene: "dryHills" };
+  for (const [time, hour] of Object.entries(SEASON_HOURS.summer)) {
+    cases.push({
+      name: `dry-hills-${time}`,
+      values: { ...dryHills, land: "hills", season: "summer", hour: hour },
+    });
+  }
+  cases.push({
+    name: "dry-hills-join-spring-dry-hills",
+    values: { ...montalcino, land: "hills", tour: "paused", cam: 3.5, hour: 12 },
+  });
+  cases.push({
+    name: "dry-hills-join-dry-hills-autumn",
+    values: { ...montalcino, land: "hills", tour: "paused", cam: 0.5, hour: 12 },
+  });
+  cases.push({
+    name: "dry-hills-join-beach-dry-hills",
+    values: { ...montalcino, tour: "paused", cam: 0.5, hour: 12 },
   });
   // A tropical place has no Snow button, and a snow test weather there shows the real weather.
   cases.push({

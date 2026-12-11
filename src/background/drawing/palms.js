@@ -1,5 +1,7 @@
 // Palms: a bent trunk with bark lines, a crown of fronds painted in marker strokes that sways in the
-// wind, and coconuts on the tree and on the sand. The summer beach and the bay use them.
+// wind, and coconuts on the tree and on the sand. The summer beach and the bay use them. The date palm
+// of the desert has a straight trunk with the stubs of old fronds, a round crown of stiff fronds, and
+// bunches of dates under it.
 
 import { FINE_PIXEL, ctx, getCachedCanvas, toFinePixel } from "./canvas.js";
 import { pseudoRandom, toRadians } from "./math.js";
@@ -24,6 +26,23 @@ const PALM_FRONDS = [
   { angle: -140, length: 32, droop: 26, isBack: false },
   { angle: -40, length: 36, droop: 30, isBack: false },
   { angle: 75, length: 22, droop: 6, isBack: false },
+];
+
+// The fronds of a date palm: stiffer and shorter, so the crown is round. The upper ones stand up, and
+// the old lower ones hang down around the trunk.
+const DATE_PALM_FRONDS = [
+  { angle: -150, length: 30, droop: 14, isBack: true },
+  { angle: -30, length: 30, droop: 14, isBack: true },
+  { angle: -100, length: 26, droop: 5, isBack: true },
+  { angle: 150, length: 26, droop: 16, isBack: true },
+  { angle: 30, length: 26, droop: 16, isBack: true },
+  { angle: -170, length: 34, droop: 18, isBack: false },
+  { angle: -10, length: 34, droop: 18, isBack: false },
+  { angle: -125, length: 32, droop: 10, isBack: false },
+  { angle: -55, length: 32, droop: 10, isBack: false },
+  { angle: -85, length: 28, droop: 4, isBack: false },
+  { angle: 165, length: 26, droop: 20, isBack: false },
+  { angle: 15, length: 26, droop: 20, isBack: false },
 ];
 
 // Each frond is painted in layers, like the marker strokes in the inspiration.
@@ -74,6 +93,34 @@ function drawPalmTrunk(colors, baseX, baseY, trunkHeight, trunkBend, size = 1) {
       const barkStartX = leftX + 1 + toFinePixel(pseudoRandom(i, 2) * width * 0.4);
       ctx.fillRect(barkStartX, y, toFinePixel(width * 0.4), FINE_PIXEL);
     }
+    topX = middleX;
+  }
+  return topX;
+}
+
+// The trunk of a date palm: straight and about as wide at the top as at the foot, with the stubs of old
+// fronds in rows that slant up to the left and the right, so it looks woven. The light comes from the
+// left. Returns the middle of the trunk top, where the fronds start.
+function drawDatePalmTrunk(colors, baseX, baseY, trunkHeight, trunkBend, size) {
+  let topX = baseX;
+  const width = toFinePixel(5 * size + 1.5);
+  const shadeWidth = toFinePixel(width * 0.35);
+  for (let i = 0; i < trunkHeight; i += FINE_PIXEL) {
+    const share = i / trunkHeight;
+    const middleX = baseX + share * trunkBend;
+    const leftX = toFinePixel(middleX - width / 2);
+    const y = baseY - i;
+    ctx.fillStyle = colors.palmTrunk;
+    ctx.fillRect(leftX, y, width, FINE_PIXEL);
+    ctx.fillStyle = colors.palmTrunkLight;
+    ctx.fillRect(leftX, y, FINE_PIXEL, FINE_PIXEL);
+    ctx.fillStyle = colors.palmRing;
+    ctx.fillRect(leftX + width - shadeWidth, y, shadeWidth, FINE_PIXEL);
+    // The frond stubs: a dark mark that moves across the trunk and back, every 2 steps up.
+    const row = Math.floor(i / 2);
+    const across = ((i % 2) / 2) * width;
+    const markX = row % 2 === 0 ? leftX + across : leftX + width - FINE_PIXEL - across;
+    ctx.fillRect(toFinePixel(markX), y, FINE_PIXEL, FINE_PIXEL);
     topX = middleX;
   }
   return topX;
@@ -181,7 +228,11 @@ function drawFrond(frond, frondIndex, topX, topY, sway, colors) {
 // name keeps the cached crowns of each palm apart.
 function drawPalmTree(colors, time, palm, name) {
   const topY = palm.baseY - palm.trunkHeight;
-  const topX = drawPalmTrunk(
+  let drawTrunk = drawPalmTrunk;
+  if (palm.isDatePalm === true) {
+    drawTrunk = drawDatePalmTrunk;
+  }
+  const topX = drawTrunk(
     colors,
     palm.baseX,
     palm.baseY,
@@ -209,10 +260,38 @@ function drawPalmTree(colors, time, palm, name) {
   // a few sets of moments are cached.
   const windStrength = Math.round(getWindStrength() * 4) / 4;
   const drawCrown = (crownColors) =>
-    drawPalmCrown(crownColors, momentTime, topX, topY, size, windStrength);
+    drawPalmCrown(crownColors, momentTime, topX, topY, palm, windStrength);
   const cacheName = name + "-crown-" + moment + "-wind-" + windStrength;
   const crownCanvas = getCachedCanvas(cacheName, colors, drawCrown, area);
   ctx.drawImage(crownCanvas, area.x, area.y, area.width, area.height);
+}
+
+// A bunch of dates, one character per fine pixel: s is the stalk, d a date, l the light side of a date.
+// prettier-ignore
+const DATE_BUNCH = [
+  ".ss.",
+  "sdls",
+  "dldd",
+  "lddd",
+  "dld.",
+  ".d..",
+];
+
+// Where the bunches of dates hang, from the top of the trunk at size 1, under the fronds.
+const DATE_BUNCHES = [
+  { dx: -5, dy: 1.5 },
+  { dx: 2.5, dy: 2 },
+  { dx: -1.5, dy: 3 },
+];
+
+// The bunches of dates under the crown of a date palm. They ripen orange and brown in late summer.
+function drawDates(colors, topX, topY, size) {
+  const palette = { s: colors.palmTrunkLight, d: colors.dates, l: colors.datesLight };
+  DATE_BUNCHES.forEach((bunch) => {
+    const x = toFinePixel(topX + bunch.dx * size);
+    const y = toFinePixel(topY + bunch.dy * size);
+    drawColorPicture(DATE_BUNCH, palette, x, y, FINE_PIXEL);
+  });
 }
 
 // Each frond sways with Math.sin(time * 1.5 + ...), so the crown's sway repeats after this many seconds.
@@ -305,17 +384,28 @@ export function makeSandCoconutModel(name, picture, x, y) {
   return makeModel(name, box, drawNothing, "front", drawCoconut);
 }
 
-// The fronds at the top of the trunk, and the coconuts. size makes a smaller crown (see BIG_PALM in summer.js).
-// Each frond sways at its own moment, so the crown moves like a real one in the wind. windStrength
-// is 1 in calm or light wind, and more in a strong wind, so the fronds flap wider.
-// The small palm is young, so it has no coconuts.
-function drawPalmCrown(colors, time, topX, topY, size, windStrength) {
-  PALM_FRONDS.forEach((frond, frondIndex) => {
-    const sway = Math.sin(time * 1.5 + frondIndex * 0.8) * windStrength;
+// The fronds at the top of the trunk, and the coconuts or the dates. palm.size makes a smaller crown
+// (see BIG_PALM in summer.js). Each frond sways at its own moment, so the crown moves like a real one in
+// the wind. windStrength is 1 in calm or light wind, and more in a strong wind, so the fronds flap
+// wider. The small palm is young, so it has no coconuts. A date palm is stiffer, so it sways less.
+function drawPalmCrown(colors, time, topX, topY, palm, windStrength) {
+  const size = palm.size;
+  let fronds = PALM_FRONDS;
+  let swayShare = 1;
+  if (palm.isDatePalm === true) {
+    fronds = DATE_PALM_FRONDS;
+    swayShare = 0.5;
+  }
+  fronds.forEach((frond, frondIndex) => {
+    const sway = Math.sin(time * 1.5 + frondIndex * 0.8) * windStrength * swayShare;
     const sizedFrond = { ...frond, length: frond.length * size, droop: frond.droop * size };
     drawFrond(sizedFrond, frondIndex, topX, topY, sway * size, colors);
   });
 
+  if (palm.isDatePalm === true) {
+    drawDates(colors, topX, topY, size);
+    return;
+  }
   if (size === 1) {
     const palette = getCoconutPalette(colors);
     COCONUTS_ON_TREE.forEach((coconut) => {
@@ -330,6 +420,7 @@ function drawPalmCrown(colors, time, topX, topY, size, windStrength) {
 // longest frond is 46 steps long (see PALM_FRONDS), so the box reaches 48 steps to each side of the top
 // of the trunk, with room for its leaflets.
 // palm is like BIG_PALM in summer.js. The bay uses it too (see bay.js), so its colors need the palm colors.
+// A date palm has isDatePalm: true, and its colors need dates and datesLight too (see desert.js).
 export function makePalmModel(name, palm) {
   const topX = palm.baseX + palm.trunkBend;
   const topY = palm.baseY - palm.trunkHeight;
