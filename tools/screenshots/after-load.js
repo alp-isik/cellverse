@@ -2,6 +2,8 @@
 // It imports the same files as the app, so it works on the same camera and canvas.
 // ?cam= puts the camera at a position, for example 0.5 for the join between summer and autumn.
 // Use it with ?tour=paused, so the camera stays there.
+// ?sink= shows the scene that many seconds into the sink after a zoom from the globe, for example
+// ?sink=0 for the camera tilted up at the sky (see startCameraSink in camera.js).
 // ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
 // ?drag= drags from one grid point to another in edit mode, for example ?drag=160,160,120,150.
 // ?click= clicks buttons by id after the drag, for example ?click=edit-duplicate,edit-reset.
@@ -69,6 +71,11 @@ async function drawGlobeWithMap() {
 
 if (screenshotParams.has("cam")) {
   camera.position = Number(screenshotParams.get("cam"));
+}
+
+// The real seconds are frozen (see freeze.js), so the sink stays at this point.
+if (screenshotParams.has("sink")) {
+  camera.sinkStartTime = performance.now() / 1000 - Number(screenshotParams.get("sink"));
 }
 
 // Presses the keys of ?keys=, like a person on a page that already runs.

@@ -1,5 +1,5 @@
 // A drag with the mouse, a finger or a pen turns the globe in the Globe view (see globe.js). A drag
-// that starts on the panel, the "Your place" card or another control is left to that control. A drag
+// that starts on the panel, the place card or another control is left to that control. A drag
 // may start on a city of the globe (see globe-city-buttons.js): it turns the globe, and the click at
 // its end does not open the city. A press that moves less than DRAG_THRESHOLD_PIXELS is a click, not
 // a drag, so a shaky hand still opens a city.

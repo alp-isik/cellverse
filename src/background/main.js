@@ -5,7 +5,7 @@
 
 import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
-import { ctx, drawOnLayer, setLandVariant } from "./drawing/canvas.js";
+import { WIDTH, ctx, drawOnLayer, setLandVariant, toFinePixel } from "./drawing/canvas.js";
 import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
 import { askForRealLocation, place } from "../place/place.js";
 import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
@@ -27,6 +27,7 @@ import {
   isCameraMoving,
   pauseTourFromAddress,
   updateCamera,
+  updateCameraSink,
 } from "./world/camera.js";
 import { drawWorld, skyLayer } from "./world/world-view.js";
 import { startWeather } from "./weather/weather.js";
@@ -107,12 +108,23 @@ function drawSkyLayer(sky, time) {
 // that moves in the world. The camera is the viewer, so it moves on the real seconds (realTime).
 function putWorldOnScreen(now, time, realTime, sky) {
   const cameraPosition = updateCamera(getSeason(now), realTime);
+  // After a zoom from the globe, the camera looks up at the sky and sinks down (see updateCameraSink):
+  // the sky and the land move down together, and the top band of the sky goes on above them.
+  const sinkSteps = toFinePixel(updateCameraSink(realTime));
+  if (sinkSteps > 0) {
+    ctx.fillStyle = sky.skyColors.bands[0];
+    ctx.fillRect(0, 0, WIDTH, sinkSteps);
+  }
+  ctx.save();
+  ctx.translate(0, sinkSteps);
   drawWorld(cameraPosition, {
     skyColors: sky.skyColors,
     time: time,
     lightPosition: sky.lightPosition,
     round: layerRound,
   });
+  ctx.restore();
+  // The rain and the snow fall in front of the camera, so they do not move with it.
   drawWeatherInFront(sky.skyColors, time);
   if (isEditMode()) {
     drawEditBoxes();

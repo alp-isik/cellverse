@@ -181,33 +181,88 @@ describe("the Mode tab", () => {
 });
 
 describe("the keys", () => {
-  it("opens the World tab with W, the View tab with V and the Mode tab with M", async () => {
+  it("opens the World tab with W, the View tab with V, the Mode tab with M and the i tab with I", async () => {
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-mode");
     await page.keyboard.press("v");
     assert.equal(await getOpenTab(), "tab-view");
     assert.equal(await page.isVisible('[data-view="globe"]'), true);
     assert.equal(await page.isVisible('[data-season="winter"]'), false);
+    assert.equal(await page.isVisible('[data-weather="clear"]'), false);
+    await page.keyboard.press("i");
+    assert.equal(await getOpenTab(), "tab-info");
+    assert.match(await page.textContent("#info-rows"), /Made by Alp Işık/);
+    assert.equal(await page.isVisible('[data-view="globe"]'), false);
     await page.keyboard.press("w");
     assert.equal(await getOpenTab(), "tab-world");
+    // The weather is part of the world: the Sky row is in the World tab.
+    assert.equal(await page.isVisible('[data-weather="clear"]'), true);
     assert.equal(await page.isVisible('[data-tour="slow"]'), false);
   });
 
-  it("steps the weather of the Sky row with Left and Right in the View tab, and the hour stays", async () => {
+  it("puts the i tab on its own at the right end of the tab row", async () => {
+    const { infoRight, modeRight, panelRight } = await page.evaluate(() => ({
+      infoRight: document.getElementById("tab-info").getBoundingClientRect().right,
+      modeRight: document.getElementById("tab-mode").getBoundingClientRect().right,
+      panelRight: document.getElementById("panel").getBoundingClientRect().right,
+    }));
+    assert.ok(
+      panelRight - infoRight < 20,
+      `the i tab ends at ${infoRight}, the panel at ${panelRight}`,
+    );
+    assert.ok(infoRight - modeRight > 200, "the i tab stands next to the Mode tab");
+  });
+
+  it("steps the weather of the Sky row with Up and Down in the World tab, and the hour stays", async () => {
     const getPickedWeather = () =>
       page.getAttribute("[data-weather][aria-pressed=true]", "data-weather");
     const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
-    await page.keyboard.press("v");
     assert.equal(await getPickedWeather(), "");
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
     assert.equal(await getPickedWeather(), "clear");
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
     // Around at the start: the last weather button the place has.
     const lastWeather = await page.$$eval("[data-weather]:not([hidden])", (buttons) =>
       buttons.at(-1).getAttribute("data-weather"),
     );
     assert.equal(await getPickedWeather(), lastWeather);
+    assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
+  });
+
+  it("steps the tour with Left and Right in the View tab, and switches the view with Up and Down", async () => {
+    const getPickedTour = () => page.getAttribute("[data-tour][aria-pressed=true]", "data-tour");
+    const getPickedView = () => page.getAttribute("[data-view][aria-pressed=true]", "data-view");
+    const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
+    await page.keyboard.press("v");
+    assert.equal(await getPickedTour(), "");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await getPickedTour(), "paused");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    // Around at the start: the last button, Fast.
+    assert.equal(await getPickedTour(), "fast");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await getPickedView(), "globe");
+    await page.keyboard.press("ArrowUp");
+    assert.equal(await getPickedView(), "scene");
+    assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
+  });
+
+  it("does nothing with the arrow keys in the i tab", async () => {
+    const getPicked = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("#panel [aria-pressed=true]")].map(
+          (button) => button.outerHTML,
+        ),
+      );
+    const before = await getPicked();
+    const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
+    await page.keyboard.press("i");
+    for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+      await page.keyboard.press(key);
+    }
+    assert.deepEqual(await getPicked(), before);
     assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
   });
 
@@ -294,7 +349,7 @@ describe("on a phone", () => {
       await page.setViewportSize(viewport);
       await page.reload();
       await page.click("#panel-show");
-      for (const tab of ["#tab-world", "#tab-view", "#tab-mode"]) {
+      for (const tab of ["#tab-world", "#tab-view", "#tab-mode", "#tab-info"]) {
         await page.click(tab);
         const misplaced = await page.evaluate(() =>
           [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-label")]
@@ -585,7 +640,7 @@ describe("the Globe view", () => {
     await dragFrom(status.x + 10, status.y + status.height / 2);
     assert.equal(await getStillPicture(), start);
 
-    // The "Your place" card is a box of its own.
+    // The place card is a box of its own.
     const card = await page.locator("#clock-container").boundingBox();
     await dragFrom(card.x + 4, card.y + card.height / 2);
     assert.equal(await getStillPicture(), start);
@@ -632,7 +687,7 @@ describe("the Globe view", () => {
     await waitForLabel(/^A pixel-art scene of /);
   });
 
-  // The box of the "Your place" card, and whether its title shows.
+  // The box of the place card, and whether its title shows.
   function getCard() {
     return page.evaluate(() => {
       const box = document.getElementById("clock-container").getBoundingClientRect();
@@ -646,7 +701,7 @@ describe("the Globe view", () => {
     });
   }
 
-  it("moves the clock into the Your place card in the top right corner, and back in the scene", async () => {
+  it("moves the clock into the place card in the top right corner, and back in the scene", async () => {
     await page.keyboard.press("g");
     await waitForLabel(/^The Earth from space/);
     const card = await getCard();
@@ -661,6 +716,53 @@ describe("the Globe view", () => {
     assert.equal(scene.hasTitle, false);
     // In the scene the clock stands in the middle again.
     assert.ok(Math.abs((scene.left + scene.right) / 2 - 640) < 2);
+  });
+
+  // The title of the card: its text, and its icon by the width of the drawn icon (the pin is 5 pixels
+  // wide, the house 7, and the outline adds 2).
+  function getCardTitle() {
+    return page.evaluate(() => ({
+      text: document.getElementById("place-card-title-text").textContent,
+      icon: { 7: "pin", 9: "house" }[document.getElementById("place-card-icon").width],
+      isShown: document.getElementById("place-card-title").checkVisibility(),
+    }));
+  }
+
+  it("names the card: a house and Your location for the visitor's place, a pin and the name for a city", async () => {
+    // A first visit: the start place is not the visitor's location.
+    await openPage("?season=winter&hour=12&globe");
+    await waitForLabel(/^The Earth from space/);
+    assert.deepEqual(await getCardTitle(), { text: "Oslo", icon: "pin", isShown: true });
+
+    // A visitor whose browser gave the location.
+    await page.evaluate(() =>
+      localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}'),
+    );
+    await page.reload();
+    await waitForLabel(/^The Earth from space/);
+    assert.deepEqual(await getCardTitle(), { text: "Your location", icon: "house", isShown: true });
+
+    // A searched city, and back home with the house button.
+    const tokyo = { name: "Tokyo", country: "Japan", latitude: 35.69, longitude: 139.69 };
+    await page.route(/geocoding-api\.open-meteo\.com/, (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ results: [{ ...tokyo, timezone: "Asia/Tokyo" }] }),
+      }),
+    );
+    await page.click("#place");
+    await page.keyboard.type("Tokyo");
+    await page.waitForSelector("#city-choices [role=option]");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => document.getElementById("place-card-title-text").textContent === "Tokyo",
+    );
+    assert.deepEqual(await getCardTitle(), { text: "Tokyo", icon: "pin", isShown: true });
+    await page.click("#place-home");
+    await page.waitForFunction(
+      () => document.getElementById("place-card-title-text").textContent === "Your location",
+    );
+    assert.equal((await getCardTitle()).icon, "house");
   });
 
   it("keeps the card at the top on a phone, above the open panel", async () => {
@@ -685,11 +787,29 @@ describe("the Globe view", () => {
     await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
   }
 
-  it("opens the scene of a city after a click on it, with a zoom", async () => {
+  // Notes in the page when the scene shows with the camera tilted up at the sky, so a test can see
+  // the sink after the zoom (see startCameraSink in camera.js).
+  function watchForSink() {
+    return page.evaluate(async () => {
+      const cameraModule = await import("/src/background/world/camera.js");
+      const globeModule = await import("/src/background/globe/globe.js");
+      window.sawSink = false;
+      const watch = () => {
+        if (!globeModule.isGlobeShown() && cameraModule.camera.sinkStartTime !== null) {
+          window.sawSink = true;
+        }
+        requestAnimationFrame(watch);
+      };
+      watch();
+    });
+  }
+
+  it("opens the scene of a city after a click on it, with a zoom and a sink", async () => {
     await openGlobeWithMap();
+    await watchForSink();
     const paris = getCity("Paris");
     await paris.click();
-    // The zoom takes about 1 second: the globe shows while it runs.
+    // The zoom takes about 1.5 seconds: the globe shows while it runs.
     assert.equal(
       await importInPage("/src/background/globe/globe.js", "return module.isGlobeZooming()"),
       true,
@@ -697,6 +817,16 @@ describe("the Globe view", () => {
     await waitForLabel(/^A pixel-art scene of .*Paris/);
     assert.equal(await page.textContent("#place-text"), "Paris, France");
     assert.equal(await getPickedView(), "scene");
+    // The scene opened with the camera up at the sky, and it sinks down to the normal view.
+    await page.waitForFunction(() => window.sawSink === true, null, { timeout: 3000 });
+    await page.waitForFunction(
+      async () => {
+        const cameraModule = await import("/src/background/world/camera.js");
+        return !cameraModule.isCameraMoving();
+      },
+      null,
+      { timeout: 3000 },
+    );
   });
 
   it("does not open a city after a drag that starts on it", async () => {
@@ -712,6 +842,13 @@ describe("the Globe view", () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });
     await getCity("Cairo").focus();
     await page.keyboard.press("Enter");
+    // No zoom and no sink: the scene shows at once, with the camera at rest.
+    const state = await page.evaluate(async () => {
+      const cameraModule = await import("/src/background/world/camera.js");
+      const globeModule = await import("/src/background/globe/globe.js");
+      return { isGlobeShown: globeModule.isGlobeShown(), isMoving: cameraModule.isCameraMoving() };
+    });
+    assert.deepEqual(state, { isGlobeShown: false, isMoving: false });
     await waitForLabel(/^A pixel-art scene of .*Cairo/);
     assert.equal(await page.textContent("#place-text"), "Cairo, Egypt");
   });
@@ -771,15 +908,89 @@ describe("the Globe view", () => {
     assert.equal(still, stillLater, "the globe spun on with less motion");
   });
 
-  it("turns by itself after a few seconds with no input", async () => {
+  // The left edge of the button of a city, in CSS pixels.
+  async function getCityX(name) {
+    const box = await getCity(name).boundingBox();
+    return box.x;
+  }
+
+  it("does not turn by itself while the day is paused", async () => {
     await openGlobeWithMap();
     await page.keyboard.press("Space");
-    const start = await page.evaluate(() => document.getElementById("background").toDataURL());
+    const start = await getStillPicture();
+    const parisX = await getCityX("Paris");
+    // The old globe turned by itself after 5 seconds with no input.
+    await page.waitForTimeout(6000);
+    assert.equal(await getStillPicture(), start);
+    assert.equal(await getCityX("Paris"), parisX);
+  });
+
+  it("turns with the hour: an hour later the land has moved east", async () => {
+    await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    await getStillPicture();
+    const parisX = await getCityX("Paris");
+    await page.keyboard.press("ArrowRight");
     await page.waitForFunction(
-      (startPicture) => document.getElementById("background").toDataURL() !== startPicture,
-      start,
-      { timeout: 9000 },
+      () => document.getElementById("panel-hour").getAttribute("aria-valuetext").startsWith("13:"),
+      null,
+      { timeout: 3000 },
     );
+    // 15 degrees of longitude at Paris on a disc of 300 CSS pixels: about 50 pixels to the right.
+    await page.waitForFunction(
+      (startX) => {
+        const button = [...document.querySelectorAll(".globe-city")].find((city) =>
+          city.textContent.includes("Paris"),
+        );
+        return button.getBoundingClientRect().x > startX + 30;
+      },
+      parisX,
+      { timeout: 3000 },
+    );
+    // An hour back, the globe turns back.
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(
+      (startX) => {
+        const button = [...document.querySelectorAll(".globe-city")].find((city) =>
+          city.textContent.includes("Paris"),
+        );
+        return Math.abs(button.getBoundingClientRect().x - startX) <= 1;
+      },
+      parisX,
+      { timeout: 3000 },
+    );
+  });
+
+  it("never lets two city names cover each other, all the way around", async () => {
+    await openGlobeWithMap();
+    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
+    // 24 turns of 15 degrees: the whole Earth, so every city passes the edge, where they crowd.
+    for (let step = 0; step < 24; step += 1) {
+      await page.keyboard.press("Shift+ArrowRight");
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      );
+      const overlaps = await page.evaluate(() => {
+        const names = [...document.querySelectorAll(".globe-city:not([hidden]) .pixel-text")]
+          .filter((name) => getComputedStyle(name).visibility !== "hidden")
+          .map((name) => ({ city: name.parentElement.title, box: name.getBoundingClientRect() }));
+        const found = [];
+        names.forEach((a, index) => {
+          names.slice(index + 1).forEach((b) => {
+            const isOverlap =
+              a.box.left < b.box.right &&
+              b.box.left < a.box.right &&
+              a.box.top < b.box.bottom &&
+              b.box.top < a.box.bottom;
+            if (isOverlap) {
+              found.push(`${a.city} / ${b.city}`);
+            }
+          });
+        });
+        return found;
+      });
+      assert.deepEqual(overlaps, [], `after ${step + 1} turns`);
+    }
   });
 });
 
@@ -794,6 +1005,7 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await page.getAttribute("#tab-world", "tabindex"), "0");
     assert.equal(await page.getAttribute("#tab-view", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
+    assert.equal(await page.getAttribute("#tab-info", "tabindex"), "-1");
     await page.focus("#tab-world");
     await page.keyboard.press("ArrowRight");
     assert.equal(await getOpenTab(), "tab-view");
@@ -801,14 +1013,20 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await page.getAttribute("#tab-view", "tabindex"), "0");
     await page.keyboard.press("ArrowRight");
     assert.equal(await getOpenTab(), "tab-mode");
-    await page.keyboard.press("Home");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await getOpenTab(), "tab-info");
+    assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
+    // Around at the end: the first tab.
+    await page.keyboard.press("ArrowRight");
     assert.equal(await getOpenTab(), "tab-world");
     await page.keyboard.press("End");
-    assert.equal(await getOpenTab(), "tab-mode");
-    await page.keyboard.press("ArrowLeft");
-    assert.equal(await getOpenTab(), "tab-view");
-    await page.keyboard.press("ArrowLeft");
+    assert.equal(await getOpenTab(), "tab-info");
+    await page.keyboard.press("Home");
     assert.equal(await getOpenTab(), "tab-world");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await getOpenTab(), "tab-info");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await getOpenTab(), "tab-mode");
     // The arrow keys on a tab do not move the hour.
     assert.equal((await page.textContent("#panel-status")).slice(0, 15), statusBefore.slice(0, 15));
   });
@@ -1013,9 +1231,7 @@ describe("the panel at rest", () => {
 
 describe("the panel colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
-    await page.click("#tab-view");
-    await page.click("#panel-info");
-    for (const tab of ["#tab-world", "#tab-view", "#tab-mode"]) {
+    for (const tab of ["#tab-world", "#tab-view", "#tab-mode", "#tab-info"]) {
       await page.click(tab);
       const texts = await getTextAndBackgrounds(
         "#panel .panel-tab, #panel .key, #panel .panel-hint, #panel .panel-label, " +
@@ -1100,6 +1316,59 @@ describe("the visitor's own style", () => {
     await page.waitForSelector("#panel:not([hidden])");
     assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
     assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow/);
+  });
+});
+
+describe("the status lines", () => {
+  // A US visitor gets the longest times ("12:57 AM"), and the tropical summer has 3 scenes, so the
+  // status also names the scene, like "summer, rainforest". The texts change with the time, but the
+  // panel keeps its place, so the tabs and the rows do not jump.
+  it("keep the panel in place while the time runs, on a laptop and on a phone", async () => {
+    await openPage("?climate=tropical&season=summer&scene=rainforest&hour=12", {
+      locale: "en-US",
+      timezoneId: "Europe/Oslo",
+    });
+    await page.waitForSelector("#panel:not([hidden])");
+    // 1 and 2 digit days and hours, and every time of day.
+    const moments = [];
+    for (const day of ["2026-04-28", "2026-05-01"]) {
+      for (const time of ["00:30", "02:00", "04:30", "06:40", "11:40", "12:10", "21:00", "23:40"]) {
+        moments.push(`${day}T${time}:00+02:00`);
+      }
+    }
+    for (const viewport of [
+      { width: 1280, height: 720 },
+      { width: 900, height: 700 },
+      { width: 430, height: 900 },
+      { width: 390, height: 844 },
+      { width: 320, height: 568 },
+    ]) {
+      await page.setViewportSize(viewport);
+      // A mouse move keeps the panel from resting, which moves it on a small screen.
+      await page.mouse.move(10, 10);
+      const results = await page.evaluate(async (times) => {
+        const time = await import("/src/core/time.js");
+        const worldTab = await import("/src/ui/panel/world-tab.js");
+        time.setPageSpeed(0);
+        return times.map((moment) => {
+          time.setPageTime(new Date(moment));
+          worldTab.showWorldTab();
+          return {
+            text: document.getElementById("panel-status").textContent,
+            top: document.getElementById("panel").getBoundingClientRect().top,
+          };
+        });
+      }, moments);
+      const texts = new Set(results.map((result) => result.text));
+      assert.equal(texts.size, moments.length, "the status did not change with the time");
+      const tops = results.map((result) => `${result.top}: ${result.text}`);
+      const topValues = new Set(results.map((result) => result.top));
+      assert.equal(
+        topValues.size,
+        1,
+        `${viewport.width} wide, the panel moved:\n${tops.join("\n")}`,
+      );
+    }
   });
 });
 

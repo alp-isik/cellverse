@@ -1,6 +1,7 @@
 // The World tab of the panel (see panel.js). It moves, pauses and speeds up the page time (see time.js),
 // so the clock and the background both follow it, and it switches the season with ?season= in the
-// address. The view, the tour and the weather are in the View tab (see view-tab.js). The status line
+// address. Its last row, the weather, is in sky-row.js. The view and the tour are in the View tab (see
+// view-tab.js). The status line
 // of the panel shows the date, the season and the sun times. With ?season= in the address, the page
 // date moves to a day of that season, also without the panel.
 
@@ -30,9 +31,12 @@ import { getSeason, placeHasSeason } from "../../background/world/season.js";
 import { SCENES, getScenesOfSeason } from "../../background/world/scenes.js";
 import { getSceneInView, getSeasonInView, isTourMode } from "../../background/world/camera.js";
 import { formatTimeOfDay } from "../visitor-format.js";
+import { showSkyRow, startSkyRow } from "./sky-row.js";
 import { showViewButtons } from "./view-tab.js";
 
-const statusLabel = document.getElementById("panel-status");
+// The 2 parts of the status line (see index.html).
+const dateTimeLabel = document.getElementById("panel-date-time");
+const seasonTimeLabel = document.getElementById("panel-season-time");
 const sunTimesLabel = document.getElementById("panel-sun-times");
 const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
@@ -317,7 +321,8 @@ export function showWorldTab() {
     showSceneDots(button);
   });
 
-  statusLabel.textContent = `${formatDate(toShownTime(now))} ${formatHour(hour)}, ${getSeasonAndScene(now)}, ${timeOfDay}`;
+  dateTimeLabel.textContent = `${formatDate(toShownTime(now))} ${formatHour(hour)},`;
+  seasonTimeLabel.textContent = `${getSeasonAndScene(now)}, ${timeOfDay}`;
   sunTimesLabel.textContent = getSunTimesText(sunTimes);
 
   jumpButtons.forEach((button) => {
@@ -336,6 +341,7 @@ export function showWorldTab() {
     colorHourSlider(sunTimes);
     sliderColorsKey = colorsKey;
   }
+  showSkyRow();
 }
 
 // Makes the buttons and the hour slider of the World tab work.
@@ -375,6 +381,7 @@ export function startWorldTab() {
     });
   }
   hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value) / 60));
+  startSkyRow();
 }
 
 followTestSeason();
