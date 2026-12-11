@@ -8,6 +8,7 @@
 
 import { getTestValue } from "../../core/test-values.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
+import { isGlobeShown, turnViewBy } from "../../background/globe/globe.js";
 import { isEditMode, setEditMode } from "../edit.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
 import { restPanelWhenIdle, startPanelRest } from "./panel-rest.js";
@@ -41,6 +42,8 @@ let openTab = "world";
 
 // The number keys 1 to 4 pick a season. Key 0 is the Now button.
 const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
+// Shift and an arrow turn the globe by this much: 15 degrees of longitude is one hour of the sun.
+const GLOBE_KEY_STEP_DEGREES = 15;
 // The key for "the panel is hidden" in the browser's storage (localStorage).
 const PANEL_HIDDEN_KEY = "pixel-window-panel-hidden";
 // The key for "the single-key shortcuts are off".
@@ -143,10 +146,15 @@ function handleKey(event) {
 }
 
 // The arrow keys work in the open tab, also while the panel is hidden. World: Left and Right move
-// 1 hour. Mode: Up and Down pick the mode, Left and Right the cell size.
+// 1 hour. Mode: Up and Down pick the mode, Left and Right the cell size. In the Globe view, Shift and
+// an arrow turn the globe, in both tabs.
 function handleArrowKey(event) {
   // Stops the page from scrolling.
   event.preventDefault();
+  if (event.shiftKey && isGlobeShown()) {
+    turnGlobeWithKey(event.key);
+    return;
+  }
   if (openTab === "world") {
     const hour = getCurrentHour(getPageTime());
     if (event.key === "ArrowLeft") {
@@ -165,6 +173,20 @@ function handleArrowKey(event) {
   } else if (event.key === "ArrowRight") {
     stepLookCellSize(1);
   }
+}
+
+// Shift and an arrow: the view moves one step that way, so Shift+Right shows more of the east.
+function turnGlobeWithKey(key) {
+  const steps = {
+    ArrowLeft: [-GLOBE_KEY_STEP_DEGREES, 0],
+    ArrowRight: [GLOBE_KEY_STEP_DEGREES, 0],
+    ArrowUp: [0, GLOBE_KEY_STEP_DEGREES],
+    ArrowDown: [0, -GLOBE_KEY_STEP_DEGREES],
+  };
+  if (!Object.hasOwn(steps, key)) {
+    return;
+  }
+  turnViewBy(...steps[key]);
 }
 
 // W and M show the panel too, if it was hidden.

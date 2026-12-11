@@ -213,6 +213,9 @@ describe("on a phone", () => {
   for (const [name, viewport] of [
     ["upright", { width: 390, height: 844 }],
     ["on its side", { width: 844, height: 390 }],
+    // A small phone: the panel is taller than the room under the clock, so it scrolls.
+    ["small, upright", { width: 320, height: 568 }],
+    ["small, on its side", { width: 568, height: 320 }],
   ]) {
     it(`starts with only the Panel button, and the open panel leaves the clock free (${name})`, async () => {
       await page.setViewportSize(viewport);
@@ -538,6 +541,25 @@ describe("the Globe view", () => {
     const clock = await page.locator("#clock-container").boundingBox();
     await dragFrom(clock.x + clock.width / 2, clock.y + clock.height / 2);
     assert.notEqual(await getStillPicture(), start);
+  });
+
+  it("turns with Shift and an arrow key, and the hour stays", async () => {
+    // A paused clock, so only the key can change the picture.
+    await page.keyboard.press("Space");
+    await page.keyboard.press("g");
+    await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+    const start = await getStillPicture();
+    const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
+    await page.keyboard.press("Shift+ArrowRight");
+    assert.notEqual(await getStillPicture(), start);
+    assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
+    // Without Shift, the arrow still moves the hour.
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(
+      () => document.getElementById("panel-hour").getAttribute("aria-valuetext").startsWith("13:"),
+      null,
+      { timeout: 3000 },
+    );
   });
 
   it("shows the scene in the edit mode, so its parts can be dragged", async () => {
