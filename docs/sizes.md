@@ -2,7 +2,7 @@
 
 One scale for the whole scene (`drawing/sizes.js`). Add a row here for each new part.
 
-We look from a hill, with our eyes 9 m above the ground. A thing that stands on the ground at y has `(y - 100) / 9` grid steps per meter: 0 at the horizon, 6.2 at the cabin (y 156), 7.8 at the bench (y 170) and 8.6 where the people walk (y 177). Use `metersToSteps(meters, groundY)` for a new part.
+We look from a hill, with our eyes 9 m above the ground. A thing that stands on the ground at y has `(y - 100) / 9` grid steps per meter: 0 at the horizon, 6.2 at the cabin (y 156), 7.8 at the bench (y 170) and 8.6 where the people walk (y 177). Use `metersToSteps(meters, groundY)` for a new part. All y values here are world y: the world is 188 rows tall, and the screen shows it from y 8 down (`VIEW_TOP` in `drawing/canvas.js`).
 
 | Part                                      | Real size                                             | Stands at y                      | Size in steps                                                                                     |
 | ----------------------------------------- | ----------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------- |

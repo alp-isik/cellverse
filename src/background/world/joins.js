@@ -13,15 +13,15 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
-  getCachedCanvas,
   drawLayerStrip,
   drawOnLayer,
+  getCachedCanvas,
   makeLayer,
   setWorldOffsetX,
   toFinePixel,
@@ -84,7 +84,7 @@ function fadeJoinSide(layer, fromOpacity, toOpacity) {
   layer.ctx.globalCompositeOperation = "destination-in";
   layer.ctx.fillStyle = fade;
   // Only the join strip is used (see drawLayerStrip), so the fade covers only the strip.
-  layer.ctx.fillRect(0, 0, JOIN_WIDTH, HEIGHT);
+  layer.ctx.fillRect(0, 0, JOIN_WIDTH, WORLD_HEIGHT);
   layer.ctx.globalCompositeOperation = "source-over";
 }
 
@@ -220,7 +220,7 @@ function drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY, g
   ctx.save();
   clipToJoinWater(getGroundTopY, getWaterTopY);
   ctx.globalAlpha = strength;
-  drawReflection(sky, HORIZON_Y, HEIGHT, time, 0, JOIN_WIDTH);
+  drawReflection(sky, HORIZON_Y, WORLD_HEIGHT, time, 0, JOIN_WIDTH);
   ctx.restore();
 }
 
@@ -346,7 +346,7 @@ export function drawJoin(
   } else {
     // A join whose edge does not move looks the same until its colors change, so the faded and
     // added sides are drawn once and cached: the fade costs the most of a join (npm run speed).
-    const joinArea = { x: 0, y: 0, width: JOIN_WIDTH, height: HEIGHT };
+    const joinArea = { x: 0, y: 0, width: JOIN_WIDTH, height: WORLD_HEIGHT };
     const dayParts = {
       left: leftColors.dayColors,
       right: rightColors.dayColors,
@@ -359,7 +359,7 @@ export function drawJoin(
       (day) => drawBothSides(day.left, day.right),
       joinArea,
     );
-    ctx.drawImage(bothSides, 0, 0, JOIN_WIDTH, HEIGHT);
+    ctx.drawImage(bothSides, 0, 0, JOIN_WIDTH, WORLD_HEIGHT);
   }
 
   drawJoinReflection(leftSeason, rightSeason, sky, time, getGroundTopY, getWaterTopY);

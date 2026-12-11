@@ -1,11 +1,12 @@
 // The stars at night, which fade in as the sky gets dark, and now and then a shooting star.
 
-import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
+import { FINE_PIXEL, VIEW_TOP, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
 
 const STAR_COLOR = "#fff4d6";
 
-const stars = makeRandomPoints(60, 0, 60, 501);
+// The stars fill the top 60 rows of the screen (world rows from VIEW_TOP down).
+const stars = makeRandomPoints(60, VIEW_TOP, VIEW_TOP + 60, 501);
 
 // A shooting star crosses the sky every SHOOTING_STAR_EVERY_SECONDS, for SHOOTING_STAR_SECONDS.
 const SHOOTING_STAR_EVERY_SECONDS = 23;
@@ -23,7 +24,7 @@ export function drawShootingStar(time, brightness) {
     return;
   }
   const startX = 80 + pseudoRandom(number, 81) * (WIDTH - 120);
-  const startY = 8 + pseudoRandom(number, 82) * 30;
+  const startY = VIEW_TOP + 8 + pseudoRandom(number, 82) * 30;
   // The head moves 30 steps down to the left during its flight.
   const headX = startX - age * 30;
   const headY = startY + age * 15;

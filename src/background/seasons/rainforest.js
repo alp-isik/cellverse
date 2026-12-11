@@ -5,11 +5,11 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
@@ -136,7 +136,7 @@ export const RAINFOREST_MODELS = [
 ];
 
 const bayShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 501);
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 502);
+const grassBlades = makeRandomPoints(460 * PIXELS_PER_STEP, SHORE_Y + 4, WORLD_HEIGHT, 502);
 
 // The top edge of the jungle floor goes up and down, a bit more than a lawn.
 export function getFloorTopY(x) {

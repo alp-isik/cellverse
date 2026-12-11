@@ -24,6 +24,7 @@ export function drawSnow(amount, skyColors, time) {
     // drawFallingThings makes it stronger with the wind.
     windSpeed: 2,
     swayWidth: 2,
+    bottomY: HEIGHT,
   });
 }
 

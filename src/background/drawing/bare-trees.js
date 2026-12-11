@@ -2,7 +2,7 @@
 // forks again into thinner branches, and the thinnest twigs end in a fine haze, like a real oak or lime
 // tree in a park in January.
 
-import { FINE_PIXEL, HEIGHT, ctx, toFinePixel } from "./canvas.js";
+import { FINE_PIXEL, WORLD_HEIGHT, ctx, toFinePixel } from "./canvas.js";
 import { withSeededRandom } from "./math.js";
 import { drawLine } from "./shapes.js";
 import { makeModel } from "./models.js";
@@ -154,7 +154,7 @@ export function makeBareTreeModel(name, x, baseY, height) {
   const box = getBareTreeBox(tree);
   const drawTree = (colors) => {
     drawBareTree(tree, colors);
-    drawGrassTuft(tree.x, Math.min(tree.baseY, HEIGHT - 1), 14, colors.grassTuft);
+    drawGrassTuft(tree.x, Math.min(tree.baseY, WORLD_HEIGHT - 1), 14, colors.grassTuft);
   };
   const draw = (colors) => {
     if (colors.isStrongWind !== true) {

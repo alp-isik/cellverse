@@ -5,11 +5,11 @@
 
 import {
   FINE_PIXEL,
-  HEIGHT,
   HORIZON_Y,
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
+  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
@@ -225,12 +225,12 @@ export const SPRING_MODELS = [
 ];
 
 const springLakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 201);
-const flowers = makeRandomPoints(70, SHORE_Y + 6, HEIGHT - 1, 202);
+const flowers = makeRandomPoints(87, SHORE_Y + 6, WORLD_HEIGHT - 1, 202);
 // The first butterflies of spring (see insects.js). They land only on flowers the bench does not hide.
 const SPRING_BUTTERFLIES = ["brimstone", "smallWhite", "peacock"];
 const butterflyFlowers = flowers.filter((flower) => !isBehindBench(flower));
-const grassBlades = makeRandomPoints(375 * PIXELS_PER_STEP, SHORE_Y + 4, HEIGHT, 203);
-const fallingPetals = makeRandomPoints(40, 0, HEIGHT, 204);
+const grassBlades = makeRandomPoints(460 * PIXELS_PER_STEP, SHORE_Y + 4, WORLD_HEIGHT, 203);
+const fallingPetals = makeRandomPoints(40, 0, WORLD_HEIGHT, 204);
 
 // The top edge of the meadow goes gently up and down.
 export function getMeadowTopY(x) {
@@ -378,6 +378,7 @@ export function drawSpring(colors, time, sky) {
       fallSpeed: 7,
       windSpeed: 10,
       swayWidth: 3,
+      bottomY: WORLD_HEIGHT,
     });
   }
 }

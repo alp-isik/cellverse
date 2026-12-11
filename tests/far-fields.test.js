@@ -1,14 +1,14 @@
 // The farms in the far fields: a farm stands free, so no tree looks like it grows through a house.
 
 import { describe, expect, it } from "vitest";
-import { HEIGHT } from "../src/background/drawing/canvas.js";
+import { WORLD_HEIGHT } from "../src/background/drawing/canvas.js";
 import { FIELD_ROW_COUNT, getFarms, getHedgeTrees } from "../src/background/drawing/far-fields.js";
 import { getFarmLook } from "../src/background/places/farms.js";
 
 // A long stretch of the world, with no water in front, so many farms and trees stand on it.
 const FROM_X = 0;
 const TO_X = 20000;
-const noWater = () => HEIGHT;
+const noWater = () => WORLD_HEIGHT;
 
 function getFarmsOfAllRows() {
   const rows = [];
