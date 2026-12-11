@@ -44,6 +44,9 @@ const CASES = [
     name: "fields join autumn-winter",
     values: { land: "flat", tour: "paused", cam: 1.5, hour: 12 },
   },
+  // Dusk while the day runs fast: the colors change in every frame, so every cache draws again.
+  { name: "fast dusk autumn", values: { season: "autumn", hour: 17, minutes: 2 } },
+  { name: "fast dusk winter", values: { season: "winter", hour: 14.5, minutes: 2 } },
   // The Globe view (see globe.js), with the night side and its city lights.
   { name: "globe dusk", values: { globe: "", hour: 17 } },
   // Halfway through a slide: 2 seasons and the join between them are on the screen.
