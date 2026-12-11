@@ -101,6 +101,40 @@ export function getSeasonInView(now) {
   return getSeason(now);
 }
 
+// The season of the scene closest to the camera, also during a slide, so a part of the sky that
+// belongs to a season (the kind of birds) changes when the camera passes into it. Before the first
+// frame, the season of the date.
+export function getSeasonNearCamera(now) {
+  const sceneInView = getSceneInView();
+  if (sceneInView === null) {
+    return getSeason(now);
+  }
+  return SCENES[sceneInView].season;
+}
+
+// How much of the view a season fills now, from 0 to 1: 1 while the camera rests on a scene of the
+// season, 0.5 in the middle of a join next to it, and 0 further away. The northern lights of winter
+// fade with it, in step with the ground, during a slide and in the tour. Before the first frame, 1 for
+// the season of the date.
+export function getSeasonShareInView(season, now) {
+  if (camera.position === null) {
+    return getSeason(now) === season ? 1 : 0;
+  }
+  const ring = getSceneRing();
+  let share = 0;
+  ring.forEach((sceneName, index) => {
+    if (SCENES[sceneName].season !== season) {
+      return;
+    }
+    // The distance from the camera to the scene, the short way around the ring.
+    const distance = Math.abs(
+      wrap(camera.position - index + ring.length / 2, ring.length) - ring.length / 2,
+    );
+    share += Math.max(0, 1 - distance);
+  });
+  return Math.min(1, share);
+}
+
 // Where the camera rests for the season: the scene from ?scene= (the panel's dots set it) when it is a
 // scene of the season in the ring, or else the first scene of the season. Its other scenes show in the tour.
 function getRestIndex(ring, season) {

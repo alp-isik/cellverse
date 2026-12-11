@@ -21,7 +21,13 @@ import { setPlaceMountainShare } from "./drawing/mountains.js";
 import { setPlaceWaterKind } from "./drawing/water.js";
 import { isBigCity } from "./places/skyline.js";
 import { getFarmStyleName } from "./places/farms.js";
-import { isCameraMoving, pauseTourFromAddress, updateCamera } from "./world/camera.js";
+import {
+  getSeasonNearCamera,
+  getSeasonShareInView,
+  isCameraMoving,
+  pauseTourFromAddress,
+  updateCamera,
+} from "./world/camera.js";
 import { drawWorld, skyLayer } from "./world/world-view.js";
 import { startWeather } from "./weather/weather.js";
 import {
@@ -43,7 +49,8 @@ let averageDrawingMs = 0;
 let layerRound = 0;
 let lastLayerTime = -Infinity;
 
-// The hour, the sun times, the moon phase, the season, the sky colors and where the sun or moon is,
+// The hour, the sun times, the moon phase, the sky colors, where the sun or moon is, and the seasons
+// of the sky (see getSeasonShareInView in camera.js),
 // for the page time now. time is the world clock, for the clouds that pass in front of the light.
 function getSkyState(now, time) {
   const hour = getCurrentHour(now);
@@ -56,7 +63,9 @@ function getSkyState(now, time) {
     hour: hour,
     sunTimes: sunTimes,
     moonPhase: moonPhase,
-    season: getSeason(now),
+    // The parts of the sky that belong to a season follow the camera, not the date (see camera.js).
+    birdSeason: getSeasonNearCamera(now),
+    winterShare: getSeasonShareInView("winter", now),
     skyColors: dimLightBehindClouds(addWeatherToSky(skyColors), lightPosition, isSun, time),
     lightPosition: lightPosition,
   };
@@ -70,8 +79,8 @@ function drawSkyLayer(sky, time) {
     drawShootingStar(time, starBrightness);
   }
   // On winter nights near the poles, the northern lights. Clouds hide them like the stars.
-  if (sky.season === "winter" && starBrightness > 0 && isAuroraPlace(place.latitude)) {
-    drawNorthernLights(time, starBrightness);
+  if (sky.winterShare > 0 && starBrightness > 0 && isAuroraPlace(place.latitude)) {
+    drawNorthernLights(time, starBrightness * sky.winterShare);
   }
   // Under a full cloud cover, the sun and the moon are hidden. Fewer clouds dim them, and fog makes
   // them a pale disc (see weather-in-scene.js).
@@ -87,7 +96,7 @@ function drawSkyLayer(sky, time) {
   drawClouds(sky.skyColors, time);
   drawWeatherClouds(sky.skyColors, time);
   drawLightningBolt(time);
-  drawBirds(sky.skyColors, time, sky.season);
+  drawBirds(sky.skyColors, time, sky.birdSeason);
   // In Cappadocia, hot-air balloons at sunrise.
   drawBalloons(sky, time);
 }
