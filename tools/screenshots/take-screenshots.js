@@ -318,6 +318,8 @@ function getCases() {
   const usValues = { season: "winter", hour: 15.75, weather: "snow", temperature: -3 };
   cases.push({ name: "weather-line-us", locale: "en-US", values: usValues });
   cases.push({ name: "phone-upright-us", locale: "en-US", size: "390,844", values: usValues });
+  // Hail on a summer day: stones in the air, and some that bounce on the front ground.
+  cases.push({ name: "weather-hail", values: { season: "summer", hour: 15, weather: "hail" } });
   cases.push({
     name: "weather-lightning",
     values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 },

@@ -470,8 +470,8 @@ export function getPlaceSeasons(latitude, longitude) {
 }
 
 // True when the weather kind (see WEATHER_LOOKS in weather.js) can happen with these month means and
-// snow days. Snow needs snow days now and then, or without snow data (null) a cool winter. Rain and
-// storms need a month that thaws, so a place that never thaws, like inner Antarctica, gets only snow.
+// snow days. Snow needs snow days now and then, or without snow data (null) a cool winter. Rain,
+// storms and hail need a month that thaws, so a place that never thaws, like inner Antarctica, gets only snow.
 // Clear, cloudy, overcast and fog happen everywhere.
 export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = null) {
   const warmest = Math.max(...monthTemperatures);
@@ -489,7 +489,7 @@ export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = n
     }
     return false;
   }
-  if (kind === "rain" || kind === "storm") {
+  if (kind === "rain" || kind === "storm" || kind === "hail") {
     if (warmest >= FROST_BELOW) {
       return true;
     }

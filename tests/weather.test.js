@@ -126,6 +126,20 @@ describe("refreshWeather", () => {
     expect(weather.temperature).toBe(-3.4);
     expect(document.getElementById("weather-text").textContent).not.toContain("NaN");
   });
+
+  it("shows hail for a thunderstorm with hail (WMO codes 96 and 99), and a storm without it", async () => {
+    const expected = [
+      { code: 95, kind: "storm", words: "Thunderstorm" },
+      { code: 96, kind: "hail", words: "Hail" },
+      { code: 99, kind: "hail", words: "Hail" },
+    ];
+    for (const { code, kind, words } of expected) {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(18, code)));
+      await refreshWeather();
+      expect(weather.kind).toBe(kind);
+      expect(document.getElementById("weather-text").textContent).toContain(words);
+    }
+  });
 });
 
 describe("getShownTemperature", () => {

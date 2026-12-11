@@ -30,17 +30,18 @@ function retrySoon() {
   }, waitSeconds * 1000);
 }
 
-// How each kind of weather looks. cloudCover goes from 0 (clear) to 1 (overcast). rain, snow and
+// How each kind of weather looks. cloudCover goes from 0 (clear) to 1 (overcast). rain, snow, hail and
 // fog go from 0 (none) to 1 (heavy). thunder is true in a storm. wind is the wind speed in km/h
 // for the test weather (see wind.js). The real weather uses the real wind.
 export const WEATHER_LOOKS = {
-  clear: { cloudCover: 0, rain: 0, snow: 0, fog: 0, thunder: false, wind: 5 },
-  cloudy: { cloudCover: 0.5, rain: 0, snow: 0, fog: 0, thunder: false, wind: 10 },
-  overcast: { cloudCover: 1, rain: 0, snow: 0, fog: 0, thunder: false, wind: 10 },
-  fog: { cloudCover: 0.7, rain: 0, snow: 0, fog: 1, thunder: false, wind: 3 },
-  rain: { cloudCover: 1, rain: 0.6, snow: 0, fog: 0, thunder: false, wind: 20 },
-  snow: { cloudCover: 0.9, rain: 0, snow: 0.7, fog: 0, thunder: false, wind: 15 },
-  storm: { cloudCover: 1, rain: 1, snow: 0, fog: 0, thunder: true, wind: 45 },
+  clear: { cloudCover: 0, rain: 0, snow: 0, hail: 0, fog: 0, thunder: false, wind: 5 },
+  cloudy: { cloudCover: 0.5, rain: 0, snow: 0, hail: 0, fog: 0, thunder: false, wind: 10 },
+  overcast: { cloudCover: 1, rain: 0, snow: 0, hail: 0, fog: 0, thunder: false, wind: 10 },
+  fog: { cloudCover: 0.7, rain: 0, snow: 0, hail: 0, fog: 1, thunder: false, wind: 3 },
+  rain: { cloudCover: 1, rain: 0.6, snow: 0, hail: 0, fog: 0, thunder: false, wind: 20 },
+  snow: { cloudCover: 0.9, rain: 0, snow: 0.7, hail: 0, fog: 0, thunder: false, wind: 15 },
+  storm: { cloudCover: 1, rain: 1, snow: 0, hail: 0, fog: 0, thunder: true, wind: 45 },
+  hail: { cloudCover: 1, rain: 0.6, snow: 0, hail: 1, fog: 0, thunder: true, wind: 40 },
 };
 
 // The weather now. temperature is in degrees C, and null until the first answer comes.
@@ -63,6 +64,10 @@ function getWeatherKind(code) {
   }
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
     return "snow";
+  }
+  // A thunderstorm with slight (96) or heavy (99) hail.
+  if (code === 96 || code === 99) {
+    return "hail";
   }
   if (code >= 95) {
     return "storm";
