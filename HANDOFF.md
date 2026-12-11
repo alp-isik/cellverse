@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20 (running).
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, closed 05:32, opened again 06:20, closed 06:31.
 
 ## Now
 
-Task 17: low hills in a snowy winter ("Low hills in a snowy winter" in `PLAN.md`): white with dark forest, not bare grey rock. Before screenshots of the `land-` cases are taken. Next: change `drawMountains` in `src/background/drawing/mountains.js`, then `take-screenshots.js after land-` and compare.
+Nothing: the run of this project is closed. The report is below.
 
 ## Tasks
 
@@ -66,6 +66,8 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 14. **The size of the landmarks**: `CLAUDE.md` says every part uses `metersToSteps` and has a row in `docs/sizes.md`, but no landmark does. They are drawn to be easy to know, not to scale: Hallgrímskirkja (75 m) is 52 fine pixels tall, Big Ben (96 m) 48. Options: (a) write the exception into `docs/sizes.md` ("landmarks are drawn to be known, not to scale"); (b) give the landmarks one scale. My pick: a, since only one landmark stands in a scene. Found by the code review of task 16.
 
+15. **Low hills in a snowy winter** (`PLAN.md` Next): they are a hazy blue-grey with light strokes now. True to nature, every slope under the tree line is white with dark forest in a snowy winter, and only the bare tops above it are plain snow. Options: (a) that rule for both mountain rows, which changes the lower half of every winter mountain on the main page; (b) only the low hills of a flat place (`?land=flat` or `hills`) get it; (c) leave it. My pick: a, with a before and after for you to judge. Not built: it is a big look change.
+
 ### What you see now
 
 - G, or Globe in the View row, shows the Earth from space: real land, sea and big lakes, the day and night line for the shown time, city lights at night, a red dot on the place. Drag to turn it. The arrow keys still move the hour. (818521f, aed0116)
@@ -114,6 +116,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Skipped and not checked
 
+- Task 16, from `/simplify`, not done: one helper for the shaded blocks that `reykjavik()`, `atakule()` and `berlin()` all write by hand (a change to 3 pictures). Not checked: whether the real clock of Hallgrímskirkja sits above or below the bell openings.
 - Tasks 12 to 15: the simplify pass was done by me on the changed code (about 250 lines), not by 4 agents; 2 fresh agents ran the code review.
 - Task 7: the simplify pass was done by me on the one new test block (about 80 lines), not by 4 agents. The label and View row checks read the state, not the drawing: only the drag test looks at the canvas. Not checked: the `globe-shown` class (the finger rule for the globe) stays on in the edit mode.
 
