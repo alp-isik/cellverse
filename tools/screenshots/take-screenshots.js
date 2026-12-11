@@ -11,7 +11,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { startTestServer, startChrome } = require("../test-browser.js");
+const { startTestServer, startChrome, newTestContext } = require("../test-browser.js");
 
 const OUT_DIR = path.join(__dirname, "out");
 
@@ -313,6 +313,11 @@ function getCases() {
     name: "weather-line",
     values: { season: "winter", hour: 12, weather: "snow", temperature: -3 },
   });
+  // A visitor from the US: the clock with PM, °F and mph (see ui/visitor-format.js). On an upright
+  // phone, the wider clock must still fit.
+  const usValues = { season: "winter", hour: 15.75, weather: "snow", temperature: -3 };
+  cases.push({ name: "weather-line-us", locale: "en-US", values: usValues });
+  cases.push({ name: "phone-upright-us", locale: "en-US", size: "390,844", values: usValues });
   cases.push({
     name: "weather-lightning",
     values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 },
@@ -601,7 +606,10 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   // The panel shows only in the cases that ask for it (panel: "on").
   const values = { panel: "off", ...testCase.values };
   const pageUrl = testPageUrl + "?" + new URLSearchParams(values).toString();
-  const context = await browser.newContext({ viewport: getScreenSize(testCase) });
+  const context = await newTestContext(browser, {
+    viewport: getScreenSize(testCase),
+    locale: testCase.locale,
+  });
   await context.addInitScript({ path: path.join(__dirname, "freeze.js") });
   const page = await context.newPage();
   const errors = [];

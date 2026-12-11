@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Task 13: time and units in the visitor's own style (PLAN Next): `src/ui/visitor-format.js` (12-hour time, °F, mph from `navigator.language`), used by the clock, the weather line and the World tab; the test tools pin `en-GB` (`newTestContext` in `tools/test-browser.js`); 2 screenshot cases `weather-line-us` and `phone-upright-us`. The work is in the stash "afk: task 13 in progress" (`git stash pop`). Before screenshots are taken. Next: pop the stash, take `after`, compare (only the 2 new cases may be new), unit tests and a UI test for en-US.
+Close cellverse again: a fresh `/code-review` of task 13 (`git diff 967bb33...afk`), fix its clear findings, then Run closed, Now empty, the log line.
 
 ## Tasks
 
@@ -24,6 +24,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 10. [x] More blossom trees by place (PLAN Next): pink cherry in Korea and Washington D.C., apple blossom (white with a pink blush) in 9 Hardanger villages (Ulvik, Lofthus, Utne, Kinsarvik, Odda, Jondal, Eidfjord, Norheimsund, Øystese) and their municipalities Ullensvang and Kvam (the start place can give the municipality; from the code review), and white plum blossom in China. The names come from the geocoding API the page uses. Checked: unit tests (294), 2 new screenshot cases (`spring-trees-beijing`, `spring-trees-ulvik`), the 3 old tree cases the same; the first plum colors read as brown balls, so the shade is now a soft grey-brown.
 11. [x] A landmark for Berlin (PLAN Next: a landmark for every capital, Europe first): the Brandenburg Gate, 54 x 34 fine pixels, in sandstone with the green bronze quadriga, light from the left (`berlin()` in `tools/landmarks/pictures.py`). From the code review: the columns now take more than half the height, as in life (they were a third), the horse legs are even, the staff no longer covers a horse head, and the low attic step has its lit edge. Checked: the landmark preview, a new screenshot case `landmark-berlin` (it stands among the buildings on the far shore and reads at once), the old landmark cases the same.
 12. [x] The UI tests in CI: a `ui` job in `.github/workflows/test.yml` runs `npm run test:ui` on every push, with the Chrome of the Ubuntu runner (no new package). Checked: the run on `afk` passed both jobs, 42/42 UI tests in about 1 minute. A 10-minute limit stops a hung browser. From the code review: when Chrome did not start, the run hung until that limit (the test cleanup closed the browser first and failed, so the dev server stayed open); it now fails in 2 seconds (checked with a wrong `CHROME_PATH`). The README and the deploy workflow now say that only the unit tests stop a deploy.
+13. [x] Time and units in the visitor's own style (PLAN Next): the clock, the times in the World tab and the weather line follow the browser language (`src/ui/visitor-format.js`). A US visitor sees 3:45:12 PM, °F and mph; the UK 15:45:12, °C and mph; Norway 15:45:12, °C and km/h. The clock canvas sets its own width, so "PM" keeps the digit size, and it fits on a 390 px phone. Checked: 6 unit tests, 2 UI tests (en-US on a phone and en-GB), lint, build, and all screenshots: the same, plus 2 new cases (`weather-line-us`, `phone-upright-us`). Each call takes 0.04 ms.
 
 ## Report
 
@@ -69,12 +70,15 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - Berlin shows the Brandenburg Gate on the far shore (task 11 commit).
 - In spring, Seoul and Washington D.C. get pink cherry trees, the Hardanger villages apple blossom, and Chinese cities white plum blossom (task 10 commit).
 - Keyboard and screen reader fixes: the panel scrolls on a low screen, the focus ring shows in High Contrast, a picked city is read out at once, W or M keeps the focus on a shown part, Tab out of the search closes it, and the hour slider steps 1 minute (task 9 commit).
-- GitHub runs the UI tests on every push, in a `ui` job (task 12 commit).
+- GitHub runs the UI tests on every push, in a `ui` job, and the job fails at once when Chrome does not start (task 12 commits).
+- A visitor whose browser is set to US English sees 3:45 PM, °F and mph (task 13 commit).
 - A UI test or speed run no longer uses up the free climate quota of the PC, so the real page keeps its climate after a test run. The 2 live checks wait for another day (task 8).
 
 - The Globe view has UI tests: G and the View row, a reload, a drag, the edit mode. G in the edit mode now turns the globe off too, so the scene stays after the edit mode (5a092d3, closing commit).
 
 ### Demo
+
+To see the US style: in Chrome, Settings > Languages, move "English (United States)" to the top, or run `node tools/screenshots/take-screenshots.js after weather-line-us`.
 
 Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localhost:5173.
 
@@ -92,6 +96,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - The UI tests and the speed tool block the Open-Meteo archive and Overpass (`newTestPage` in `tools/test-browser.js`), so they show the calendar season and the land grid, as the page does offline. The screenshot tool did that already. (task 8 commits)
 - Task 10: Korea gets the cherry, not the plum (the plan named both; one look per place, and the cherry is Korea's best-known spring sight). A name key catches every place with that name: "NO/Lofthus" also catches Lofthus in Oslo, "NO/Ulvik" another Ulvik in Vestland, and "NO/Odda" an Odda in Rogaland.
 - Task 11: the Brandenburg Gate is my own drawing from what the gate looks like, in the style of the other landmarks. Revert the task 11 commits to take it out, or tell me what to change in the picture.
+- Task 13: the UK gets mph with °C, as the UK uses mph. The list of °F places is the US, its territories, Palau, Micronesia, the Marshall Islands and the Cayman Islands (Wikipedia, "Fahrenheit"). The date in the panel stays "Wed 18 Nov" for everyone: the plan named only the time and the units. "PM" is as big as the digits. The test tools use `en-IE` (24 hours, °C, km/h), so the old screenshots stay the same.
 - ESLint uses the same 3 packages as pull-the-lever: `eslint`, `@eslint/js` and `globals`. (004bb9c)
 
 ### Skipped and not checked

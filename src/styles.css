@@ -66,13 +66,12 @@ body {
   position: relative;
 }
 
-/* The pixel digits of the clock (see clock.js). The canvas is 95 pixels wide, and one canvas pixel is
-   one grid step of the scene: the scene's grid is 320 x 180 and covers the screen, so a step is the
-   bigger of 1/320 of the width and 1/180 of the height. On a narrow phone, the clock shrinks to fit.
-   "pixelated" keeps every pixel sharp. */
+/* The pixel digits of the clock (see clock.js). One canvas pixel is one grid step of the scene, 2 fine
+   pixels. The canvas is 95 pixels wide for "15:45:12", and clock.js sets its width for a longer time,
+   like "3:45:12 PM". On a narrow phone, the clock shrinks to fit. "pixelated" keeps every pixel sharp. */
 #clock-pixels {
   display: block;
-  width: min(94vw, max(29.69vw, 52.78vh));
+  width: min(94vw, calc(var(--clock-canvas-width, 95) * 2 * var(--fine-pixel)));
   image-rendering: pixelated;
 }
 

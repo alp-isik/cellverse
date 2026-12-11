@@ -7,6 +7,7 @@ import { getMoonPhase } from "../background/sky/moon.js";
 import { drawWeatherIcon } from "./weather-icon.js";
 import { getWindSpeed } from "../background/weather/wind.js";
 import { drawSmallText } from "./pixel-font.js";
+import { formatTemperature, formatWindSpeed } from "./visitor-format.js";
 import {
   getShownTemperature,
   getShownWeatherKind,
@@ -46,12 +47,12 @@ export function showWeatherWidget() {
     getMoonPhase(now),
   );
 
-  // The temperature, the weather in words and the wind, like "3°C  Clear, wind 4 km/h". The place name
-  // is above the clock (see place-name.js).
+  // The temperature, the weather in words and the wind, like "3°C  Clear, wind 4 km/h", in the
+  // visitor's own units (see visitor-format.js). The place name is above the clock (see place-name.js).
   let weatherText =
-    WEATHER_WORDS[getShownWeatherKind()] + ", wind " + Math.round(getWindSpeed()) + " km/h";
+    WEATHER_WORDS[getShownWeatherKind()] + ", wind " + formatWindSpeed(getWindSpeed());
   if (temperature !== null) {
-    weatherText = `${Math.round(temperature)}°C  ` + weatherText;
+    weatherText = formatTemperature(temperature) + "  " + weatherText;
   }
   // The text in the pixel font (see pixel-font.js), and as text for screen readers.
   drawSmallText(document.getElementById("weather-pixels"), weatherText);
