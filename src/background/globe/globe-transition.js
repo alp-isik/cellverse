@@ -20,8 +20,8 @@ const FADE_START_SECONDS = ZOOM_SECONDS - FADE_SECONDS;
 const SINK_START_STEPS = 60;
 const SINK_SECONDS = 1.5;
 export const TRANSITION_END_SECONDS = FADE_START_SECONDS + SINK_SECONDS;
-// The longest step of the timeline in one frame. The first frame of a new place can take long, and
-// the way goes on from where it was, not with a jump.
+// The longest step of the timeline in one frame. A slow frame, for example on a slow device, does not
+// make the way jump: it goes on from where it was.
 const MAX_STEP_SECONDS = 0.05;
 
 // How far a part of the timeline is at this point, from 0 to 1.
@@ -43,14 +43,6 @@ export function getZoomSlide(seconds) {
 // How much of the globe shows over the scene: 1 is only the globe, 0 only the scene.
 export function getGlobeOpacity(seconds) {
   return 1 - easeInOut(getPartShare(seconds, FADE_START_SECONDS, FADE_SECONDS));
-}
-
-// True from the point where the scene starts to fade in: the scene of the new place must be ready.
-export function isSceneOnTimeline(seconds) {
-  if (seconds >= FADE_START_SECONDS) {
-    return true;
-  }
-  return false;
 }
 
 // How many grid steps the camera looks above the normal view.

@@ -993,6 +993,47 @@ describe("the Globe view", () => {
     assert.ok((await page.evaluate(() => window.mostSceneTilt)) > 30);
   });
 
+  it("picks the city at the click, while the globe stands still, before the scene fades in", async () => {
+    await openGlobeWithMap();
+    // A paused clock and a still globe, so only the pick could move the globe.
+    await page.keyboard.press("Space");
+    await getStillPicture();
+    // Notes where Paris shows in the first frame after the click, and the place name in the first
+    // frame of the fade.
+    await page.evaluate(async () => {
+      const globeModule = await import("/src/background/globe/globe.js");
+      const placeModule = await import("/src/place/place.js");
+      window.parisSpotAtPick = null;
+      window.nameAtFade = null;
+      const watch = () => {
+        if (window.parisSpotAtPick === null && placeModule.place.city?.name === "Paris") {
+          window.parisSpotAtPick = globeModule.getGlobeSpot(48.85, 2.35);
+        }
+        if (window.nameAtFade === null && globeModule.getGlobeShareOnScreen() < 1) {
+          window.nameAtFade = document.getElementById("place-text").textContent;
+        }
+        requestAnimationFrame(watch);
+      };
+      watch();
+    });
+    const parisSpot = await importInPage(
+      "/src/background/globe/globe.js",
+      "return module.getGlobeSpot(48.85, 2.35)",
+    );
+    await getCity("Paris").click();
+    // The card shows the city at once, on the globe.
+    assert.equal(await page.textContent("#place-text"), "Paris, France");
+    assert.equal((await getWayState()).isGlobeShown, true);
+    await waitForWayEnd();
+    assert.deepEqual(await getWayState(), SCENE_AT_REST);
+    // The globe did not jump or turn at the pick, and the scene of Paris faded in.
+    const spotAtPick = await page.evaluate(() => window.parisSpotAtPick);
+    assert.ok(Math.abs(spotAtPick.x - parisSpot.x) <= 1, `x ${parisSpot.x} to ${spotAtPick.x}`);
+    assert.ok(Math.abs(spotAtPick.y - parisSpot.y) <= 1, `y ${parisSpot.y} to ${spotAtPick.y}`);
+    assert.equal(await page.evaluate(() => window.nameAtFade), "Paris, France");
+    await waitForLabel(/^A pixel-art scene of .*Paris/);
+  });
+
   it("rises out of the scene after G, and zooms out to the globe with the camera still", async () => {
     await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
     await watchTheWay();

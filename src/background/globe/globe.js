@@ -11,7 +11,7 @@
 
 import { canvas, getCoverScale } from "../drawing/canvas.js";
 import { pseudoRandom, toRadians } from "../drawing/math.js";
-import { getCurrentHour } from "../../core/time.js";
+import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { prefersLessMotion } from "../../core/motion.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
@@ -23,7 +23,6 @@ import {
   getSinkSteps,
   getZoomScale,
   getZoomSlide,
-  isSceneOnTimeline,
   stepTimeline,
 } from "./globe-transition.js";
 import {
@@ -78,6 +77,9 @@ const SPIN_STOP_DEGREES_PER_SECOND = 0.5;
 const SPIN_HOLD_SECONDS = 0.1;
 // The longest time step of a turn, so a tab that was in the background does not jump.
 const MAX_TURN_STEP_SECONDS = 0.1;
+// On the way in, the globe waits at most this long for the facts of a new place (see drawFrame in
+// main.js). Then the zoom starts also without them.
+const WAIT_FOR_SCENE_MS = 1000;
 
 // prettier-ignore
 const COLORS = {
@@ -130,10 +132,10 @@ let lastDragMs = 0;
 // The time of the last step of the spin (null: no step yet).
 let lastSpinMs = null;
 // The way between the globe and the scene (see globe-transition.js), or null: { seconds, direction,
-// latitude, longitude, onArrive, lastMs }. seconds is the point of the timeline, direction is 1 on the
+// latitude, longitude, waitEndMs, lastMs }. seconds is the point of the timeline, direction is 1 on the
 // way in to the scene and -1 on the way out to the globe, latitude and longitude are the zoom point,
-// onArrive runs when the scene starts to fade in (null when it ran), and lastMs is the time of the
-// last step (null before the first frame).
+// waitEndMs is the latest time the way in waits at its start for the scene of the place (null when it
+// does not wait), and lastMs is the time of the last step (null before the first frame).
 let transition = null;
 // The view of the last drawing, for the buttons of the cities (getGlobeSpot).
 let lastView = null;
@@ -288,10 +290,12 @@ function turnToNewPlace() {
 }
 
 // Zooms into a point of the Earth, and the scene fades in there. Every way into a place from the globe
-// uses it (see globe-transition.js). When the scene starts to fade in, onArrive runs (to pick the
-// place). With less motion (prefers-reduced-motion), or when the globe does not show
-// (the browser can give the location after the visitor left the globe), the scene shows at once.
-export function zoomGlobeTo(latitude, longitude, onArrive = () => {}) {
+// uses it (see globe-transition.js). pickPlace runs at once, so the place card shows the new place and
+// the dot moves to it while the globe stands still. The way in waits at its start until the scene of
+// the place is drawn once (see drawFrame in main.js). With less motion (prefers-reduced-motion), or
+// when the globe does not show (the browser can give the location after the visitor left the globe),
+// the scene shows at once.
+export function zoomGlobeTo(latitude, longitude, pickPlace = () => {}) {
   spinDegreesPerSecond = 0;
   // On the way out, the way turns back in from where it is. A way in that runs already keeps its
   // own place.
@@ -299,19 +303,27 @@ export function zoomGlobeTo(latitude, longitude, onArrive = () => {}) {
     pickGlobe(false);
     if (transition.direction < 0) {
       transition.direction = 1;
-      transition.onArrive = onArrive;
+      pickPlaceKeepingView(pickPlace);
     }
     return;
   }
   if (prefersLessMotion() || !isGlobeShown()) {
-    onArrive();
+    pickPlace();
     pickGlobe(false);
     showGlobeClass();
     return;
   }
   turnToNewPlace();
   pickGlobe(false);
-  transition = { seconds: 0, direction: 1, latitude, longitude, onArrive, lastMs: null };
+  pickPlaceKeepingView(pickPlace);
+  transition = {
+    seconds: 0,
+    direction: 1,
+    latitude,
+    longitude,
+    waitEndMs: performance.now() + WAIT_FOR_SCENE_MS,
+    lastMs: null,
+  };
 }
 
 // The way out of the scene: the camera rises to the sky, the globe fades in, zoomed into the place,
@@ -322,7 +334,7 @@ function riseToGlobe() {
   pickGlobe(true);
   if (transition !== null) {
     transition.direction = -1;
-    transition.onArrive = null;
+    transition.waitEndMs = null;
     return;
   }
   if (prefersLessMotion()) {
@@ -335,7 +347,7 @@ function riseToGlobe() {
     direction: -1,
     latitude: place.latitude,
     longitude: place.longitude,
-    onArrive: null,
+    waitEndMs: null,
     lastMs: null,
   };
 }
@@ -349,21 +361,53 @@ function getZoomPointForPlace() {
   return { latitude: lastView.centerLatitude, longitude: lastView.centerLongitude };
 }
 
-// The way in reaches the scene: onArrive picks the place. The view of the globe stays where it is, so
-// the globe does not jump in the last frames of the fade, or on a way back out.
-function arrive() {
+// Runs pickPlace, which picks the place of the way in, and keeps the view where it is, so the globe
+// does not jump or turn to the new place. The middle of the view follows the place (see getView), so
+// the tilt takes up the change. The sun point comes from the solar noon of the place, so it can move
+// a little with the place: the turn from the sun takes that up.
+function pickPlaceKeepingView(pickPlace) {
+  const now = getPageTime();
   const centerLatitude = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees;
-  const onArrive = transition.onArrive;
-  transition.onArrive = null;
-  onArrive();
+  const centerLongitude = getViewLongitude(getRoundedSunPoint(now), degreesFromSun);
+  pickPlace();
   tiltDegrees = centerLatitude - (place.latitude - PLACE_ABOVE_MIDDLE_DEGREES);
+  degreesFromSun = wrapLongitude(centerLongitude - getRoundedSunPoint(now).longitude);
   turnPlaceKey = getPlaceKey();
 }
 
-// Moves the way between the globe and the scene for this frame (see drawFrame in main.js). With less
-// motion, it jumps to its end. The place card follows the picture (showGlobeClass).
+// True while the way in waits at its start, on the still globe, for the scene of the new place (see
+// drawFrame in main.js).
+export function isGlobeWaitingForScene() {
+  if (transition !== null && transition.waitEndMs !== null) {
+    return true;
+  }
+  return false;
+}
+
+// True when the way in has waited WAIT_FOR_SCENE_MS: then it starts also without the facts of the place.
+export function isGlobeWaitOver() {
+  if (performance.now() >= transition.waitEndMs) {
+    return true;
+  }
+  return false;
+}
+
+// The scene of the new place is drawn once: the zoom starts. Its first step counts from now, not from
+// before that long drawing, so the zoom does not jump.
+export function startGlobeZoom() {
+  transition.waitEndMs = null;
+  transition.lastMs = performance.now();
+}
+
+// Moves the way between the globe and the scene for this frame (see drawFrame in main.js). While the
+// way in waits for the scene, it stays at its start. With less motion, it jumps to its end. The place
+// card follows the picture (showGlobeClass).
 export function updateGlobeTransition() {
   if (transition === null) {
+    return;
+  }
+  if (transition.waitEndMs !== null) {
+    showGlobeClass();
     return;
   }
   const nowMs = performance.now();
@@ -374,9 +418,6 @@ export function updateGlobeTransition() {
     transition.seconds = stepTimeline(transition.seconds, transition.direction, elapsedSeconds);
   }
   transition.lastMs = nowMs;
-  if (transition.onArrive !== null && isSceneOnTimeline(transition.seconds)) {
-    arrive();
-  }
   const isAtEnd =
     transition.direction > 0
       ? transition.seconds >= TRANSITION_END_SECONDS
@@ -396,12 +437,13 @@ export function holdGlobeTransitionAt(seconds) {
     direction: 1,
     latitude: place.latitude,
     longitude: place.longitude,
-    onArrive: null,
+    waitEndMs: null,
     lastMs: null,
   };
 }
 
-// True while the globe zooms in or out, on the way between the globe and the scene.
+// True while the globe zooms in or out, on the way between the globe and the scene, and while the way
+// in waits at its start.
 export function isGlobeZooming() {
   return transition !== null;
 }
@@ -459,7 +501,7 @@ function getZoomedView(view, seconds) {
 
 // The view for the sun point: still against the sun, turned by the drag, and zoomed on the way between
 // the globe and the scene. A new place turns the view back to it, but not while the way runs: the way
-// in picks the place on its way (see arrive).
+// in picks the place at its start, and keeps the view (see pickPlaceKeepingView).
 function getView(sunPoint) {
   if (transition === null) {
     turnToNewPlace();
@@ -759,13 +801,10 @@ function drawPlaceDot(bytes, view) {
   }
 }
 
-// Draws the globe on the screen canvas for the page time now. An opacity below 1 draws it partly
-// see-through over the scene, on the way between the globe and the scene.
-export function drawGlobe(now, opacity = 1) {
-  if (imageData === null) {
-    imageData = new ImageData(canvas.width, canvas.height);
-  }
-  spinAfterDrag();
+// The sun point for the page time now, rounded, so at the real speed most frames show the same
+// picture: the sun point moves 0.1 degree in 24 seconds. The view follows the sun point, so it turns in
+// the same steps.
+function getRoundedSunPoint(now) {
   const sunTimes = getPlaceSunTimes(now);
   const exactSunPoint = getSunPoint(
     place.longitude,
@@ -773,12 +812,20 @@ export function drawGlobe(now, opacity = 1) {
     sunTimes.solarNoon,
     sunTimes.declination,
   );
-  // Rounded, so at the real speed most frames show the same picture: the sun point moves 0.1 degree
-  // in 24 seconds. The view follows the sun point, so it turns in the same steps.
-  const sunPoint = {
+  return {
     latitude: Math.round(exactSunPoint.latitude * 100) / 100,
     longitude: Math.round(exactSunPoint.longitude * 10) / 10,
   };
+}
+
+// Draws the globe on the screen canvas for the page time now. An opacity below 1 draws it partly
+// see-through over the scene, on the way between the globe and the scene.
+export function drawGlobe(now, opacity = 1) {
+  if (imageData === null) {
+    imageData = new ImageData(canvas.width, canvas.height);
+  }
+  spinAfterDrag();
+  const sunPoint = getRoundedSunPoint(now);
   const view = getView(sunPoint);
   lastView = view;
   const cells = getWorldMapCells();
