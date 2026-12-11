@@ -56,11 +56,12 @@ body {
   touch-action: pinch-zoom;
 }
 
-/* The "Your place" card of the Globe view (see ui/place-card.js): the place name, the clock and the
-   weather line move from the middle into a dark box in the top right corner, so the middle is free for
-   the Earth. The clock is half its size there, and the weather line is in the box. On a narrow screen
-   the card is at the top in the middle. The box is drawn behind the card (::before), so the city
-   search can open out of it. The title and the "Use my location" button show only in the card. */
+/* The place card of the Globe view (see ui/place-card.js): the place name, the clock and the weather
+   line move from the middle into a dark box in the top right corner, so the middle is free for the
+   Earth. The clock is half its size there, and the weather line is in the box. On a narrow screen the
+   card is at the top in the middle. The box is drawn behind the card (::before), so the city search
+   can open out of it. The title (an icon and a text) and the "Use my location" button show only in
+   the card. */
 #place-card-title {
   display: none;
 }
@@ -84,8 +85,14 @@ body {
 }
 
 .globe-shown #place-card-title {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--fine-pixel));
   margin-bottom: calc(2 * var(--fine-pixel));
+}
+
+#place-card-icon {
+  flex-shrink: 0;
 }
 
 .globe-shown #place-area {
@@ -192,6 +199,11 @@ body {
 }
 
 .only-dots .globe-city .pixel-text {
+  display: none;
+}
+
+/* A name that would cover a bigger city's name (see hideCoveredNames): only the dot shows. */
+.globe-city.name-covered .pixel-text {
   display: none;
 }
 
@@ -442,7 +454,7 @@ body {
   gap: 8px;
 }
 
-/* The panel under the clock, its 3 tabs, and the button that shows it again after Hide (see
+/* The panel under the clock, its 4 tabs, and the button that shows it again after Hide (see
    ui/panel/). Still pixel art, but light: the buttons have no frame. A group of buttons sits in
    a faint well, and the picked one is filled white. Every corner is cut in pixel steps. The text size
    is in rem only, so browser zoom makes it bigger in step (WCAG 1.4.4). The grey texts keep a contrast
@@ -506,13 +518,21 @@ body {
   color: var(--panel-ink);
   font-family: var(--panel-font);
   font-size: var(--panel-font-size);
+  /* The header picks its layout by the width of the panel (see .panel-header). */
+  container: panel / inline-size;
 }
 
-/* The tabs start after the stepped corner of the box. */
+/* The tabs start after the stepped corner of the box, and the i tab ends before the corner on the
+   right. */
 .panel-tabs {
   display: flex;
   gap: calc(2 * var(--fine-pixel));
-  padding-left: calc(3 * var(--fine-pixel));
+  padding: 0 calc(3 * var(--fine-pixel));
+}
+
+/* The i tab stands on its own at the right end of the row. */
+#panel .panel-tab-info {
+  margin-left: auto;
 }
 
 /* A dark box in the panel style: the panel, the edit bar, the city search and the rotate hint. */
@@ -566,24 +586,57 @@ body {
   display: none;
 }
 
+/* The header of the panel: the status, the sun times under it, and the buttons on the right. Each
+   part has a fixed place in a grid, so a longer or shorter text never moves a part to another line,
+   and the panel keeps its height while the time runs. The layout follows only the width of the panel,
+   in ch (one character of the panel font, which is monospace): the longest status, "Wed 15 Sept
+   12:57 AM, summer, rainforest, night", fits on its line at each width. */
 .panel-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  flex-wrap: wrap;
   gap: 0.3em 0.6em;
   margin-bottom: 0.55em;
 }
 
 #panel-status {
+  grid-column: 1;
+  grid-row: 1;
   font-size: 1.12em;
   font-weight: bold;
 }
 
-/* The sun times sit between the status and the buttons on the right. On a narrow screen they go
-   to the next line as one piece. */
 #panel-sun-times {
-  flex: 1;
-  white-space: nowrap;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.panel-header-buttons {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  gap: 0.6em;
+}
+
+/* A narrow panel: the date and time on one line, the season and the time of day on the next. */
+@container panel (width < 78ch) {
+  #panel-status > span {
+    display: block;
+  }
+}
+
+/* A very narrow panel, like a small phone: the buttons stand above each other, so the status keeps
+   the room it needs. The Edit button (only with ?edit) needs that room sooner. */
+@container panel (width < 46ch) {
+  .panel-header-buttons {
+    flex-direction: column;
+  }
+}
+
+@container panel (width < 52ch) {
+  .panel-header-buttons:has(#panel-edit:not([hidden])) {
+    flex-direction: column;
+  }
 }
 
 /* The rows of one tab. hidden must win over display: grid. */
@@ -608,17 +661,9 @@ body {
   justify-content: space-between;
 }
 
-/* A hint, or the key tip with the i button, takes the free space, so it stands at the right end of
-   its row. */
-.panel-row > .panel-hint,
-.panel-row-end {
+/* A hint takes the free space, so it stands at the right end of its row. */
+.panel-row > .panel-hint {
   margin-left: auto;
-}
-
-.panel-row-end {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
 }
 
 /* The name of a row, like "Day" or "Mode". The fixed width lines up the groups below each other. */
@@ -671,11 +716,10 @@ body {
   }
 }
 
-/* The picked button (aria-pressed, so a screen reader hears it too), the open credits, and the city
-   the arrow keys are on in the search list. */
+/* The picked button (aria-pressed, so a screen reader hears it too), and the city the arrow keys are on
+   in the search list. */
 .pixel-box button[aria-pressed="true"],
 .pixel-box button[aria-pressed="true"]:hover,
-#panel-info[aria-expanded="true"],
 #city-choices button.is-marked {
   background: var(--panel-ink);
   color: #000000;
@@ -819,7 +863,7 @@ body {
   font-size: 0.85em;
 }
 
-/* The data sources, small and grey under the last row, shown by the i button. */
+/* Who made it and the data sources, in the i tab. */
 .panel-credits {
   margin: 0;
   padding: 0;
@@ -962,7 +1006,7 @@ body.panel-resting #panel * {
 }
 
 /* On a narrow screen, the mode tiles take 2 rows of 3. A row with a name keeps the name on the left: the
-   buttons wrap inside their well, and the hint and the i button go under them. */
+   buttons wrap inside their well, and the hint goes under them. */
 @media (max-width: 40rem) {
   .look-modes {
     grid-auto-flow: row;
@@ -975,8 +1019,7 @@ body.panel-resting #panel * {
     justify-items: start;
   }
 
-  .panel-row > .panel-hint,
-  .panel-row-end {
+  .panel-row > .panel-hint {
     grid-column: 2;
     justify-self: end;
   }

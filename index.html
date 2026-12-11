@@ -32,11 +32,13 @@
     </div>
 
     <div id="clock-container">
-      <!-- In the Globe view, the place name, the clock and the weather line form the "Your place" card in
-           the top right corner (see place-card.js). This is its title, shown only there. -->
+      <!-- In the Globe view, the place name, the clock and the weather line form the place card in the
+           top right corner (see place-card.js). This is its title, shown only there: a house and "Your
+           location", or a pin and the name of another city. -->
       <div id="place-card-title">
+        <canvas id="place-card-icon" class="pixel-text" aria-hidden="true"></canvas>
         <canvas id="place-card-title-pixels" class="pixel-text" aria-hidden="true"></canvas>
-        <span class="visually-hidden">Your place</span>
+        <span id="place-card-title-text" class="visually-hidden"></span>
       </div>
       <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
              A click opens the city search right under it (see city-search.js). While a searched city
@@ -126,8 +128,9 @@
         Reset
       </button>
     </div>
-    <!-- The panel for every visitor, with 3 tabs: World (see ui/panel/world-tab.js), View (see view-tab.js)
-         and Mode (see mode-tab.js). Panel (H) brings it back after Hide. -->
+    <!-- The panel for every visitor, with 4 tabs: World (see ui/panel/world-tab.js), View (see view-tab.js),
+         Mode (see mode-tab.js) and i, the credits, at the right end. Panel (H) brings it back after Hide. -->
+
     <button id="panel-show" hidden>Panel <span class="key" aria-hidden="true">H</span></button>
     <div id="panel" hidden>
       <div class="panel-tabs" role="tablist" aria-label="Panel">
@@ -164,20 +167,40 @@
         >
           Mode <span class="key" aria-hidden="true">M</span>
         </button>
+        <!-- The letter is the key, so this tab has no key tip. "Info" starts with it (WCAG 2.5.3). -->
+        <button
+          class="panel-tab panel-tab-info"
+          role="tab"
+          id="tab-info"
+          aria-selected="false"
+          tabindex="-1"
+          aria-controls="info-rows"
+          aria-label="Info"
+          title="Key I: who made it, and where the data comes from"
+        >
+          i
+        </button>
       </div>
       <section class="panel-box pixel-box" aria-label="Panel">
+        <!-- The status in 2 parts, the date and time, and the season and time of day, so each part
+             keeps its own line on a narrow panel. The line breaks never follow the length of the
+             text, so the panel does not grow and shrink while the time runs (see styles.css). -->
         <div class="panel-header">
-          <span id="panel-status"></span>
+          <span id="panel-status"
+            ><span id="panel-date-time"></span> <span id="panel-season-time"></span
+          ></span>
           <span class="panel-hint" id="panel-sun-times"></span>
-          <button
-            id="panel-keys"
-            aria-pressed="true"
-            title="Turn the single-key shortcuts off and on"
-          >
-            Keys
-          </button>
-          <button id="panel-edit" title="Key E: drag the parts of the scene">Edit</button>
-          <button id="panel-hide" title="Key H">Hide</button>
+          <div class="panel-header-buttons">
+            <button
+              id="panel-keys"
+              aria-pressed="true"
+              title="Turn the single-key shortcuts off and on"
+            >
+              Keys
+            </button>
+            <button id="panel-edit" title="Key E: drag the parts of the scene">Edit</button>
+            <button id="panel-hide" title="Key H">Hide</button>
+          </div>
         </div>
         <div class="panel-rows" id="world-rows" role="tabpanel" aria-labelledby="tab-world">
           <!-- The buttons in a group touch, so a group reads as one control. -->
@@ -215,35 +238,7 @@
             </div>
             <span class="panel-hint key-tip">Left / Right: 1 hour</span>
           </div>
-        </div>
-        <!-- The View tab: the view, the tour and a test weather (see view-tab.js). While it is open,
-             Left and Right step through the weather of the Sky row (see handleKey in panel.js). -->
-        <div class="panel-rows" id="view-rows" role="tabpanel" aria-labelledby="tab-view" hidden>
-          <!-- View: the scene, or the whole Earth from space (see background/globe/globe.js). -->
-          <div class="panel-row">
-            <span class="panel-label">View</span>
-            <div class="panel-group" role="group" aria-label="View">
-              <button data-view="scene" title="Key G">Scene</button>
-              <button
-                data-view="globe"
-                title="Key G: the Earth from space. Drag it, or Shift and the arrow keys, to turn it."
-              >
-                Globe
-              </button>
-            </div>
-            <span class="panel-hint key-tip">G: globe on / off, Shift + arrows: turn</span>
-          </div>
-          <div class="panel-row">
-            <span class="panel-label">Tour</span>
-            <div class="panel-group" role="group" aria-label="Tour">
-              <button data-tour="" title="Key T">Off</button>
-              <button data-tour="paused" title="Stops the camera where it is">Pause</button>
-              <button data-tour="slow" title="20 seconds per season">Slow</button>
-              <button data-tour="fast" title="5 seconds per season">Fast</button>
-            </div>
-            <span class="panel-hint key-tip">T: tour on / off</span>
-          </div>
-          <!-- Weather: Real is the real weather at your place. The others are for testing (see weather.js). -->
+          <!-- Sky: Real is the real weather at your place. The others are for testing (see sky-row.js). -->
           <div class="panel-row">
             <span class="panel-label">Sky</span>
             <div class="panel-group" role="group" aria-label="Weather">
@@ -257,24 +252,41 @@
               <button data-weather="storm">Storm</button>
               <button data-weather="hail">Hail</button>
             </div>
-            <!-- The key tip and the i button stay together at the right end, also when they wrap. -->
-            <div class="panel-row-end">
-              <span class="panel-hint key-tip">Left / Right: sky</span>
-              <!-- In the bottom right corner: shows and hides the data sources under this row. -->
+            <span class="panel-hint key-tip">Up / Down: sky</span>
+          </div>
+        </div>
+        <!-- The View tab: the view and the tour (see view-tab.js). While it is open, Up and Down switch
+             the view, and Left and Right step through the tour (see handleArrowKey in panel.js). -->
+        <div class="panel-rows" id="view-rows" role="tabpanel" aria-labelledby="tab-view" hidden>
+          <!-- View: the scene, or the whole Earth from space (see background/globe/globe.js). -->
+          <div class="panel-row">
+            <span class="panel-label">View</span>
+            <div class="panel-group" role="group" aria-label="View">
+              <button data-view="scene" title="Key G">Scene</button>
               <button
-                id="panel-info"
-                title="Who made it, and where the data comes from"
-                aria-label="Credits and data sources"
-                aria-expanded="false"
-                aria-controls="panel-credits"
+                data-view="globe"
+                title="Key G: the Earth from space. Drag it, or Shift and the arrow keys, to turn it."
               >
-                i
+                Globe
               </button>
             </div>
+            <span class="panel-hint key-tip">Up / Down or G: view, Shift + arrows: turn</span>
           </div>
-          <!-- Who made the clock, and the sources of the data, behind the i button. The data licenses ask
-                     for a credit on the page (see tools/land/README.md). -->
-          <ul id="panel-credits" class="panel-credits" hidden>
+          <div class="panel-row">
+            <span class="panel-label">Tour</span>
+            <div class="panel-group" role="group" aria-label="Tour">
+              <button data-tour="" title="Key T">Off</button>
+              <button data-tour="paused" title="Stops the camera where it is">Pause</button>
+              <button data-tour="slow" title="20 seconds per season">Slow</button>
+              <button data-tour="fast" title="5 seconds per season">Fast</button>
+            </div>
+            <span class="panel-hint key-tip">Left / Right: tour, T: on / off</span>
+          </div>
+        </div>
+        <!-- The i tab: who made the clock, and the sources of the data. The data licenses ask for a
+             credit on the page (see tools/land/README.md). -->
+        <div class="panel-rows" id="info-rows" role="tabpanel" aria-labelledby="tab-info" hidden>
+          <ul class="panel-credits">
             <li class="maker">
               Made by Alp Işık:
               <span class="credit"

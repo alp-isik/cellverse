@@ -1,7 +1,7 @@
-// The panel under the clock, for every visitor, with 3 tabs: World, with the season and the time (see
-// world-tab.js), View, with the view, the tour and the weather (see view-tab.js), and Mode, which picks
-// the display mode (see mode-tab.js). This file shows and hides the panel, opens the tabs, and handles
-// the keys and the credits.
+// The panel under the clock, for every visitor, with 4 tabs: World, with the season, the time and the
+// weather (see world-tab.js and sky-row.js), View, with the view and the tour (see view-tab.js), Mode,
+// which picks the display mode (see mode-tab.js), and i, with who made it and the data sources. This
+// file shows and hides the panel, opens the tabs, and handles the keys.
 // Hide hides it, and the browser remembers that, so the clock stays clean after a reload. Keys turns
 // the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that too. The Edit
 // button shows only with ?edit in the address. ?panel=off leaves the panel out, for the screenshot,
@@ -24,14 +24,8 @@ import {
   startWorldTab,
   togglePause,
 } from "./world-tab.js";
-import {
-  dropWeatherThePlaceLacks,
-  showViewTab,
-  startViewTab,
-  stepWeather,
-  toggleGlobe,
-  toggleTour,
-} from "./view-tab.js";
+import { dropWeatherThePlaceLacks, stepWeather } from "./sky-row.js";
+import { showViewButtons, startViewTab, stepTour, toggleGlobe, toggleTour } from "./view-tab.js";
 
 const demoPanel = document.getElementById("panel");
 // The place name and the city search under it (see city-search.js).
@@ -40,10 +34,8 @@ const showButton = document.getElementById("panel-show");
 const hideButton = document.getElementById("panel-hide");
 const keysButton = document.getElementById("panel-keys");
 const editButton = document.getElementById("panel-edit");
-const infoButton = document.getElementById("panel-info");
-const credits = document.getElementById("panel-credits");
-// The 3 tabs of the panel and their rows, in the order they stand.
-const PANEL_TABS = ["world", "view", "mode"];
+// The 4 tabs of the panel and their rows, in the order they stand.
+const PANEL_TABS = ["world", "view", "mode", "info"];
 // The tab the arrow keys work in.
 let openTab = "world";
 
@@ -153,13 +145,16 @@ function handleKey(event) {
     openPanelTab("view");
   } else if (event.key === "m" || event.key === "M") {
     openPanelTab("mode");
+  } else if (event.key === "i" || event.key === "I") {
+    openPanelTab("info");
   }
 }
 
-// The arrow keys work in the open tab, also while the panel is hidden. World: Left and Right move
-// 1 hour. View: Left and Right step through the weather of the Sky row. Mode: Up and Down pick the
-// mode, Left and Right the cell size. In the Globe view, Shift and an arrow turn the globe, in every
-// tab.
+// The arrow keys work in the open tab, also while the panel is hidden. In each tab, Up and Down step
+// through one row and Left and Right through another. World: Left and Right move 1 hour, Up and Down
+// step through the Sky row. View: Up and Down switch the view, Left and Right step through the Tour
+// row. Mode: Up and Down pick the mode, Left and Right the cell size. The i tab has none. In the Globe
+// view, Shift and an arrow turn the globe, in every tab.
 function handleArrowKey(event) {
   // Stops the page from scrolling.
   event.preventDefault();
@@ -167,31 +162,28 @@ function handleArrowKey(event) {
     turnGlobeWithKey(event.key);
     return;
   }
+  const steps = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 };
+  const step = steps[event.key];
+  const isUpOrDown = event.key === "ArrowUp" || event.key === "ArrowDown";
   if (openTab === "world") {
-    const hour = getCurrentHour(getPageTime());
-    if (event.key === "ArrowLeft") {
-      jumpToHour(hour - 1);
-    } else if (event.key === "ArrowRight") {
-      jumpToHour(hour + 1);
+    if (isUpOrDown) {
+      stepWeather(step);
+    } else {
+      jumpToHour(getCurrentHour(getPageTime()) + step);
     }
-    return;
-  }
-  if (openTab === "view") {
-    if (event.key === "ArrowLeft") {
-      stepWeather(-1);
-    } else if (event.key === "ArrowRight") {
-      stepWeather(1);
+  } else if (openTab === "view") {
+    // With 2 views, a step either way is the other view.
+    if (isUpOrDown) {
+      toggleGlobe();
+    } else {
+      stepTour(step);
     }
-    return;
-  }
-  if (event.key === "ArrowUp") {
-    stepLookMode(-1);
-  } else if (event.key === "ArrowDown") {
-    stepLookMode(1);
-  } else if (event.key === "ArrowLeft") {
-    stepLookCellSize(-1);
-  } else if (event.key === "ArrowRight") {
-    stepLookCellSize(1);
+  } else if (openTab === "mode") {
+    if (isUpOrDown) {
+      stepLookMode(step);
+    } else {
+      stepLookCellSize(step);
+    }
   }
 }
 
@@ -209,7 +201,7 @@ function turnGlobeWithKey(key) {
   turnViewBy(...steps[key]);
 }
 
-// W, V and M show the panel too, if it was hidden.
+// W, V, M and I show the panel too, if it was hidden.
 function openPanelTab(tabName) {
   showPanelTab(tabName);
   if (demoPanel.hidden) {
@@ -217,7 +209,7 @@ function openPanelTab(tabName) {
   }
 }
 
-// Shows the rows of one tab of the panel: "world", "view" or "mode". Only the open tab is in
+// Shows the rows of one tab of the panel: "world", "view", "mode" or "info". Only the open tab is in
 // the Tab order. The arrow keys go to the other tabs (see handleTabKey).
 function showPanelTab(tabName) {
   openTab = tabName;
@@ -227,7 +219,7 @@ function showPanelTab(tabName) {
     tab.tabIndex = name === tabName ? 0 : -1;
     document.getElementById(name + "-rows").hidden = name !== tabName;
   }
-  // W, V or M with the focus in the rows that just hid: the focus goes to the open tab, not lost.
+  // W, V, M or I with the focus in the rows that just hid: the focus goes to the open tab, not lost.
   if (document.activeElement.closest("[hidden]")) {
     document.getElementById("tab-" + tabName).focus();
   }
@@ -254,12 +246,6 @@ function handleTabKey(event) {
   document.getElementById("tab-" + tabName).focus();
 }
 
-// The i button shows the data sources under the last row, and hides them again.
-function toggleCredits() {
-  credits.hidden = !credits.hidden;
-  infoButton.setAttribute("aria-expanded", String(!credits.hidden));
-}
-
 function startPanel() {
   demoPanel.hidden = readSavedFlag(PANEL_HIDDEN_KEY) || isSmallScreen();
   showButton.hidden = !demoPanel.hidden;
@@ -269,7 +255,6 @@ function startPanel() {
   startViewTab();
   editButton.addEventListener("click", toggleEditMode);
 
-  infoButton.addEventListener("click", toggleCredits);
   for (const name of PANEL_TABS) {
     document.getElementById("tab-" + name).addEventListener("click", () => showPanelTab(name));
   }
@@ -297,7 +282,7 @@ function updatePanel() {
   dropSeasonThePlaceLacks();
   dropWeatherThePlaceLacks();
   showWorldTab();
-  showViewTab();
+  showViewButtons();
   restPanelWhenIdle();
 }
 
