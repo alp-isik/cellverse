@@ -34,7 +34,7 @@ Each run takes about 5 MB. When a new run starts, the tool deletes the old runs 
 
 Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run name>/` (not in git):
 
-- the 4 seasons at dawn, day, dusk and night
+- the 4 seasons at dawn, day, dusk and night, and an autumn day without the foreground frame (`?frame=off`)
 - the 4 joins between the seasons, by day and by night, and 2 joins in the rain
 - the panel, also after key presses, its Globe tab (the same height as the Scene tab) and the i tab with the credits, and the long US status line of the rainforest on a laptop and a phone (the panel must not jump)
 - the Globe view by day, by night and at the equinox, with the place card and the cities, on an upright phone, and on a phone on its side with the open panel

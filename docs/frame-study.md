@@ -39,3 +39,12 @@ Grid steps of 320 x 180, measured from the edges of the part of the canvas that 
 - The bottom plants cover the walkers at the screen edges for 2 to 3 seconds.
 - Dark branches on the bright summer beach look heavy: summer has no top branches.
 - The canvas uses `object-fit: cover`: a frame drawn in the canvas corners vanishes on an upright phone. Anchor it to the part that shows.
+
+## Version 1 as built (2026-12-11)
+
+Where the build differs from the spec above, and why. The code: `src/background/foreground/`; how it works: [code-notes.md](code-notes.md).
+
+- **Color:** the scene's darkest plant color mixed 70% toward a near-black blue. The tint is the sky tint made 70% darker, not a mix toward the darkest sky band: the cache needs day colors that do not change with the sky, and the light pink tint of dawn made the frame light. At night 40% black goes over it, so it stays darker than the top of the night sky. Snow on boughs is the scene's snow mixed 35% toward the shadow color: at half brightness it looked grey.
+- **Rim light:** one warm orange for all skies, not the horizon band: coloring the rim again in each frame cost about 3 ms in the slowest frame of a fast dusk.
+- **Joins:** a corner sinks out over the screen edge within 48 steps of the middle of a join, and the corner of the new scene comes back in, so nothing pops and nothing fades.
+- **Screenshots:** the frame is on in the screenshot tool too, so most cases changed once. The case `frame-off-autumn-day` (`?frame=off`) keeps the old look.
