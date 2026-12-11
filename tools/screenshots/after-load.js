@@ -12,6 +12,7 @@
 // landmark of that city.
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with its
 // province (admin1 in the geocoding answer).
+// ?globe shows the Globe view, after its world map has loaded.
 // ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date to a day
 // of that season (followTestSeason in ui/panel/world-tab.js). The moon phases and the fireflies need the exact date.
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
@@ -23,6 +24,7 @@ import { drawFrame } from "../../src/background/main.js";
 import { showSkylineForCity } from "../../src/background/places/skyline.js";
 import { place } from "../../src/place/place.js";
 import { getCurrentHour, getDateAtHour, getPageTime, setPageTime } from "../../src/core/time.js";
+import { getWorldMapCells } from "../../src/background/globe/world-map.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -54,6 +56,17 @@ if (screenshotParams.has("place")) {
 // The frozen new Date() is the day of ?date=.
 if (screenshotParams.has("date")) {
   setPageTime(getDateAtHour(new Date(), getCurrentHour(getPageTime())));
+}
+
+// The Globe view reads its world map file first (see world-map.js), then it draws the globe again.
+async function waitForWorldMap() {
+  if (!screenshotParams.has("globe")) {
+    return;
+  }
+  while (getWorldMapCells() === null) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  drawFrame();
 }
 
 if (screenshotParams.has("cam")) {
@@ -128,7 +141,8 @@ if (screenshotParams.has("drag")) {
     if (screenshotParams.has("keys")) {
       waitMs = 200;
     }
-    setTimeout(() => {
+    setTimeout(async () => {
+      await waitForWorldMap();
       window.screenshotReady = true;
     }, waitMs);
   });

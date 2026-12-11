@@ -17,6 +17,7 @@ A panel under the clock has 2 tabs. **World** lets anyone try the seasons, the t
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the slider through the day. The current time of day is lit up. The slider has the sky's colors, so you can see when dawn and dusk start.
 - **Day**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds). The whole world follows it: Pause freezes the people, the boats, the rain and the clouds, and a fast day makes them move faster, up to 16 times, so they stay visible. The tour moves at its own speed.
 - **Tour**: the camera glides around the whole world on its own, slow (20 seconds per season) or fast (5 seconds per season). **Pause** stops the camera where it is, and **Off** slides back to the season. The tour and the day speed are separate, so the tour can run while the day stands still. The status line shows the season the camera shows.
+- **View**: **Scene** shows the scene, **Globe** the whole Earth from space (or the G key): the real land and sea, the line between day and night for the panel's time, city lights on the night side, and a dot on the place. The clock stays on top. Drag the globe to turn it. A new place turns it back, so its dot shows. The time buttons, the slider and the day speed move the day and night line.
 - **Sky**: Real shows the real weather. Clear, Cloudy, Overcast, Fog, Rain, Snow and Storm are for testing. Only the weather that can happen at the place gets a button.
 - **Edit**: only when the page opens with `?edit` in the address. See [Edit mode](#edit-mode).
 
@@ -31,7 +32,7 @@ The browser remembers the mode and the cell size.
 
 - W opens the World tab, M the Mode tab.
 - The arrow keys work in the open tab: in World, Left and Right move 1 hour; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger.
-- Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, H hides the panel.
+- Space pauses the day, 0 is Now, 1 to 4 pick a season, T starts or stops the tour, G shows or hides the globe, H hides the panel.
 - E turns the edit mode on or off, only when the page opened with `?edit`.
 - On a focused button, Space and Enter press the button.
 - The **Keys** button in the panel header turns these single-key shortcuts off and on, and the browser remembers it. They never work while you type in the city search.
@@ -55,6 +56,7 @@ Point at a part of the scene to see its box, and drag it to a new place. Every t
 - `?climate=mild` (no winter), `tropical` (summer all year) or `wet` (a short mild winter, like Istanbul) gives a test climate.
 - `?land=flat`, `hills`, `steep` or `river` gives test land: the mountains and the water of the place.
 - `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
+- `?globe` opens the Globe view.
 - `?panel=off` leaves the panel out. `?edit` allows the edit mode.
 - `?icons` shows all weather icons big, by day and by night. `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&weather=snow`.

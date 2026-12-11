@@ -39,6 +39,7 @@ A pixel-art world drawn in code, where every cell of the grid can be a pixel, a 
 - The land fits the place: a place more than 5 km from the sea, like Ås, gets a summer lake with a wooden jetty and water lilies in place of the beach. Flat land like Berlin gets only low hills behind the lake, a hilly place like Ås low ridges, and Bergen the full snowy mountains. The water fits the place too, in every season, measured on OpenStreetMap from the exact spot (a small town needs the water within 1 km, a big city within 2 km): by the sea, a bay with rocks along the shore that stays open in winter; by a river, fields and then the river, which freezes in a snowy winter; and with no water near, farmland with hedges, a road, straw bales after the harvest, and farms that look like the place: red barns in the Nordic countries, terracotta in the south, a red gambrel barn and a silo in America. The facts (how far the sea, a lake and a big river are, and how steep and high the land is) come from small files next to the page, built once from public maps, so the page asks no outside service for them
 - South of the equator, the seasons switch around, and the moon is lit on the other side
 - The scene is drawn on a small canvas (640 x 360) and scaled up with sharp pixels to fill any window size. On a phone held upright, it shows the middle, with a hint to rotate
+- A Globe view (the G key): the whole Earth in pixel art from space, with the real land, the day and night line of the shown time, city lights on the night side, and a dot on the place. Drag it to turn it
 - A panel under the clock to try the seasons, the times of day, the day speed, a tour around the world and the weather, and to pick the display mode. How to use it, the keys and the test values in the address: [docs/usage.md](docs/usage.md)
 - An edit mode for the author (with `?edit` in the address): drag, copy and remove the parts of the scene, like the sprites of a 2D game
 - The icon in the browser tab is a tiny pixel window on the world: it shows the season and day or night of the page, and changes with them
@@ -81,11 +82,12 @@ src/place/       the shown place and its facts: lookups, climate, land, water
 src/ui/          the clock, the panel, the city search, the edit mode, the pixel font
 src/cells/       the display modes (no app code in it)
 src/background/  the scene: main.js runs the frame loop; drawing/, sky/, seasons/, life/,
-                 places/, world/, weather/
+                 places/, world/, weather/, globe/
 tests/           Vitest unit tests, and UI tests in a real Chrome (tests/ui/)
 tools/           screenshots, speed, GIF, icons, and the offline builders of the land grid,
-                 the landmarks and the farms
+                 the world map, the landmarks and the farms
 public/land/     the land grid tiles
+public/globe/    the world map of the Globe view
 docs/            how to use it, how the code works, sizes, the climate study, the places
 ```
 
@@ -96,7 +98,7 @@ The progress log is in `devlog/`, and what comes next in `PLAN.md`.
 - Weather, climate and city search: [Open-Meteo](https://open-meteo.com/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The climate uses ERA5 from the Copernicus Climate Change Service.
 - Place names: [BigDataCloud](https://www.bigdatacloud.com/) free client-side reverse geocoding.
 - Water near the place: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under ODbL, through the Overpass API.
-- Land facts, built by `tools/land/build-land.py`: [Natural Earth](https://www.naturalearthdata.com/) (public domain), [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (Messager et al. 2016, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (public domain).
+- Land facts, built by `tools/land/build-land.py` (the world map of the Globe view is built from them): [Natural Earth](https://www.naturalearthdata.com/) (public domain), [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (Messager et al. 2016, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (public domain).
 - The page shows these credits behind the i button in the panel.
 
 ## License

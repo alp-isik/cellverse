@@ -35,6 +35,7 @@ import {
   isTourMode,
 } from "../../background/world/camera.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
+import { isGlobeShown, setGlobeShown } from "../../background/globe/globe.js";
 
 const statusLabel = document.getElementById("panel-status");
 const sunTimesLabel = document.getElementById("panel-sun-times");
@@ -43,6 +44,7 @@ const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 const tourButtons = document.querySelectorAll("[data-tour]");
 const weatherButtons = document.querySelectorAll("[data-weather]");
+const viewButtons = document.querySelectorAll("[data-view]");
 const nowButton = document.getElementById("panel-now");
 const hourSlider = document.getElementById("panel-hour");
 
@@ -264,6 +266,16 @@ function setTour(tourSpeed) {
   showActiveButtons();
 }
 
+// The View row and key G: the scene, or the Globe view (see globe.js).
+function setView(view) {
+  setGlobeShown(view === "globe");
+  showActiveButtons();
+}
+
+export function toggleGlobe() {
+  setView(isGlobeShown() ? "scene" : "globe");
+}
+
 // Key T: starts a slow tour, or ends the tour.
 export function toggleTour() {
   if (isTourMode()) {
@@ -299,6 +311,10 @@ export function showActiveButtons() {
   }
   weatherButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.weather === activeWeather));
+  });
+  const activeView = isGlobeShown() ? "globe" : "scene";
+  viewButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === activeView));
   });
 }
 
@@ -410,6 +426,9 @@ export function startWorldTab() {
   });
   tourButtons.forEach((button) => {
     button.addEventListener("click", () => setTour(button.dataset.tour));
+  });
+  viewButtons.forEach((button) => {
+    button.addEventListener("click", () => setView(button.dataset.view));
   });
 
   jumpButtons.forEach((button) => {
