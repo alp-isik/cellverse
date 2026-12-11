@@ -448,6 +448,84 @@ describe("the scene", () => {
   });
 });
 
+describe("the Globe view", () => {
+  function getPickedView() {
+    return page.getAttribute('[data-view][aria-pressed="true"]', "data-view");
+  }
+
+  function waitForLabel(pattern) {
+    return page.waitForFunction(
+      (source) =>
+        new RegExp(source).test(document.getElementById("background").getAttribute("aria-label")),
+      pattern.source,
+      { timeout: 3000 },
+    );
+  }
+
+  // The picture on the canvas, once it has stopped changing: the world map loads after the page.
+  async function getStillPicture() {
+    let before = null;
+    for (let tries = 0; tries < 20; tries++) {
+      const picture = await page.evaluate(() => document.getElementById("background").toDataURL());
+      if (picture === before) {
+        return picture;
+      }
+      before = picture;
+      await page.waitForTimeout(250);
+    }
+    throw new Error("The globe did not stop changing.");
+  }
+
+  async function dragFrom(x, y) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 120, y + 30, { steps: 5 });
+    await page.mouse.up();
+  }
+
+  it("shows the Earth with G, and the scene again with the View row", async () => {
+    await page.keyboard.press("g");
+    assert.equal(await getPickedView(), "globe");
+    assert.match(page.url(), /[?&]globe/);
+    await waitForLabel(/^The Earth from space, with a dot on /);
+
+    await page.click('[data-view="scene"]');
+    assert.equal(await getPickedView(), "scene");
+    assert.doesNotMatch(page.url(), /[?&]globe/);
+    await waitForLabel(/^A pixel-art scene of /);
+  });
+
+  it("stays after a reload", async () => {
+    await page.click('[data-view="globe"]');
+    await page.reload();
+    await page.waitForSelector("#panel:not([hidden])");
+    assert.equal(await getPickedView(), "globe");
+    await waitForLabel(/^The Earth from space/);
+  });
+
+  it("turns with a drag on the Earth, but not with a drag on the panel", async () => {
+    // A paused clock, so only the drag can change the picture.
+    await page.keyboard.press("Space");
+    await page.keyboard.press("g");
+    const start = await getStillPicture();
+
+    // The status line: no button, so only the panel rule keeps the drag off the globe.
+    const status = await page.locator("#panel-status").boundingBox();
+    await dragFrom(status.x + 10, status.y + status.height / 2);
+    assert.equal(await getStillPicture(), start);
+
+    await dragFrom(640, 200);
+    assert.notEqual(await getStillPicture(), start);
+  });
+
+  it("shows the scene in the edit mode, so its parts can be dragged", async () => {
+    await openPage("?season=winter&hour=12&globe&edit");
+    await page.waitForSelector("#panel:not([hidden])");
+    assert.equal(await getPickedView(), "scene");
+    await waitForLabel(/^A pixel-art scene of /);
+  });
+});
+
 describe("the panel for screen readers and the keyboard", () => {
   it("gives the hour slider its value as a time", async () => {
     const valueText = await page.getAttribute("#panel-hour", "aria-valuetext");
