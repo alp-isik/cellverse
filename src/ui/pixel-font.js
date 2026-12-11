@@ -1,6 +1,8 @@
 // A small pixel font, drawn in code, for all the text on the page: the clock, the place name and the
 // weather. It matches the pixel art of the scene and the weather icon. A text is drawn on its own small
 // canvas, which the page scales up. The clock is bold and big, all other text is regular and smaller.
+// It also holds the small icons: the magnifier, the house and the pin on a canvas, and the gear of
+// the panel as an SVG.
 
 // One character per font pixel: "#" is a lit pixel, "." is empty. Rows 0 to 6 are the height of a
 // capital letter. Small letters start at row 2. A letter that goes below the line, like g or y, has
@@ -340,4 +342,40 @@ export function drawHouse(iconCanvas) {
 
 export function drawPin(iconCanvas) {
   drawSmallIcon(iconCanvas, PIN);
+}
+
+// A gear with 8 teeth, for the settings tab of the panel.
+// prettier-ignore
+const GEAR = [
+  "....###....",
+  ".##.###.##.",
+  ".#########.",
+  "..#######..",
+  "####...####",
+  "####...####",
+  "####...####",
+  "..#######..",
+  ".#########.",
+  ".##.###.##.",
+  "....###....",
+];
+
+// Draws a pixel picture as one SVG path, one square per lit pixel. The panel tabs change their text
+// color, so the picture takes it (fill: currentColor in styles.css), and it stays sharp at every size.
+function drawSvgIcon(iconSvg, rows) {
+  const squares = [];
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (row[x] === "#") {
+        squares.push(`M${x} ${y}h1v1h-1z`);
+      }
+    }
+  });
+  iconSvg.setAttribute("viewBox", `0 0 ${rows[0].length} ${rows.length}`);
+  iconSvg.querySelector("path").setAttribute("d", squares.join(""));
+}
+
+// Draws the gear of the settings tab.
+export function drawGear(iconSvg) {
+  drawSvgIcon(iconSvg, GEAR);
 }

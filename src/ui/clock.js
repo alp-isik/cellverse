@@ -1,5 +1,5 @@
 // The clock on the page: it shows the page time (see time.js) in the shown time zone, as 15:45:12 or
-// 3:45:12 PM in the visitor's own style (see visitor-format.js).
+// 3:45:12 PM in the visitor's own style or the time format pick (see visitor-format.js).
 // The digits are bold pixel art (see pixel-font.js), drawn on a small canvas (#clock-pixels) that the page
 // scales up. The time is also in #clock-text for screen readers.
 
@@ -13,7 +13,6 @@ const CANVAS_PIXELS_PER_FONT_PIXEL = 2;
 // In 12-hour time the hour has 1 or 2 digits. The drawn clock puts a blank as wide as a digit in
 // front of "9:59:59 PM", so it is as wide as "12:00:00 PM" and does not move at 10:00.
 const DIGIT_SPACE = "\u2007";
-const LONGEST_TIME = formatTimeOfDay(12, 0, 0);
 
 const clockCanvas = document.getElementById("clock-pixels");
 const clockText = document.getElementById("clock-text");
@@ -28,7 +27,9 @@ function updateClock() {
     return;
   }
   shownText = timeString;
-  const drawnText = timeString.padStart(LONGEST_TIME.length, DIGIT_SPACE);
+  // The time format can change in the i tab, so the longest time follows it.
+  const longestTime = formatTimeOfDay(12, 0, 0);
+  const drawnText = timeString.padStart(longestTime.length, DIGIT_SPACE);
   drawPixelText(clockCanvas, drawnText, CANVAS_PIXELS_PER_FONT_PIXEL, true);
   // "3:45:12 PM" is wider than "15:45:12": the page sizes the clock by its canvas (see styles.css).
   clockCanvas.style.setProperty("--clock-canvas-width", clockCanvas.width);
