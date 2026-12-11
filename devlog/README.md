@@ -271,3 +271,10 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
 
 ![The Globe view at dusk on the equinox](images/54-globe.png)
+
+
+- Changed: snowy winter mountains are white from top to foot, with a tree line that goes up and down in stands, a calm grey-green forest below it, a few rock bands under the crest, and a paler far row. Before, hills under the snow line were hazy blue-grey above white ground.
+- Added: Shift and the arrow keys turn and tilt the globe; the plain arrows still move the hour.
+- Changed: every yellow focus ring has a dark ring inside it, so it shows on every sky (at least 4:1 now, from 1.03:1 on the hour slider).
+- Changed: on a small phone, the place name, the clock and the weather line stay at the top, and the open panel sits under them.
+- Added: Ruff lints and formats the Python tools, also in CI.
