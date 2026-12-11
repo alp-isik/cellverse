@@ -39,6 +39,16 @@ const CASES = [
   { name: "summer lake day", values: { land: "hills", season: "summer", hour: 12 } },
   // The water of the place (see water.js): a river, the open sea in winter, and fields in a join.
   { name: "river spring day", values: { land: "river", season: "spring", hour: 12 } },
+  // The desert (see desert.js) and the dry summer hills (see dry-hills.js), with their haze.
+  { name: "desert day", values: { climate: "desert", land: "flat", season: "summer", hour: 12 } },
+  {
+    name: "desert join",
+    values: { climate: "desert", land: "flat", tour: "paused", cam: 0.5, hour: 12 },
+  },
+  {
+    name: "dry hills day",
+    values: { climate: "wet", land: "hills", season: "summer", hour: 12 },
+  },
   { name: "sea winter day", values: { land: "steep", season: "winter", hour: 12 } },
   {
     name: "fields join autumn-winter",

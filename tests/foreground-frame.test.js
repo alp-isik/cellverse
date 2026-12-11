@@ -35,6 +35,17 @@ describe("getFrameKindName", () => {
     const paved = FRAME_KINDS.paved;
     expect([paved.topLeft, paved.topRight, paved.bottomRight]).toEqual([null, null, null]);
   });
+
+  it("gives the desert and the dry hills dry grass, with the open sky above them", () => {
+    for (const sceneName of ["desert", "desertWinter"]) {
+      expect(getFrameKindName(sceneName)).toBe("desert");
+    }
+    expect(getFrameKindName("dryHills")).toBe("dryHills");
+    for (const kindName of ["desert", "dryHills"]) {
+      expect(FRAME_KINDS[kindName].topLeft).toBe(null);
+      expect(FRAME_KINDS[kindName].topRight).toBe(null);
+    }
+  });
 });
 
 describe("TALLEST_PLANT", () => {

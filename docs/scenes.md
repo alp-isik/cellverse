@@ -37,7 +37,7 @@ Last update: 2026-12-11.
 
 - [x] Park by a lake that does not freeze, winter (`mild-winter.js`)
 - [ ] Mediterranean coast, winter: green hills, rain
-- [ ] Mediterranean hills, summer: dry gold grass, olive trees, cypresses
+- [x] Mediterranean hills, summer: dry gold grass, olive trees, cypresses (`dry-hills.js`)
 
 ## Tropical (Singapore, Rio, Lagos, Mumbai)
 
@@ -51,7 +51,7 @@ Last update: 2026-12-11.
 
 ## Dry (Cairo, Dubai, Riyadh, Ulaanbaatar)
 
-- [ ] Hot desert: dunes, an oasis with date palms
+- [x] Hot desert: dunes, an oasis with date palms (`desert.js`)
 - [ ] Desert coast city: sea, sand, a corniche
 - [ ] Steppe, summer: wide dry grass
 - [ ] Steppe, winter: thin snow, wind

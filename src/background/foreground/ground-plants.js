@@ -1,7 +1,7 @@
 // The plants of the bottom corners of the dark foreground frame (see foreground-plants.js): round
 // clumps at the foot with gaps between their blades, the plants that stand out of them, and small
-// details at 1 or 2 fine pixels: fern leaflets, seed heads, cattails, shells, stones, dry leaves and
-// snow on the stalks. The near leaves take the near tone, and some blade tips the light of the sky.
+// details at 1 or 2 fine pixels: fern leaflets, seed heads, cattails, shells, stones, dry leaves,
+// an agave, a thistle and snow on the stalks. The near leaves take the near tone, and some blade tips the light of the sky.
 // A plant is given for the left side, d steps in from the screen edge, and turned for the right side.
 
 import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
@@ -533,4 +533,113 @@ const SPRUCE_SEEDLING = [
 export function drawSpruceSeedling(colors, side, d, footY) {
   const palette = { s: colors.snow, p: colors.plant };
   drawSmallPicture(SPRUCE_SEEDLING, palette, side, d, footY);
+}
+
+// The leaves of a small agave, given for the left side: the angle, the length as a share of the
+// height, and the tone. The outer leaves spread wide, the inner ones stand up.
+const AGAVE_LEAVES = [
+  { angle: -12, share: 0.7, isNear: false },
+  { angle: -168, share: 0.65, isNear: false },
+  { angle: -35, share: 0.95, isNear: true },
+  { angle: -145, share: 0.9, isNear: true },
+  { angle: -112, share: 0.95, isNear: false },
+  { angle: -62, share: 1, isNear: true },
+  { angle: -88, share: 0.8, isNear: true },
+];
+
+// A small agave in the desert: a rosette of thick, stiff leaves, broad at the foot and sharp at the
+// tip, d steps in from the edge. The near leaves get a light middle line.
+export function drawAgave(colors, side, d, height) {
+  const footX = fromEdge(side, d);
+  const footY = HEIGHT - 1;
+  AGAVE_LEAVES.forEach((leaf) => {
+    let color = colors.plant;
+    if (leaf.isNear) {
+      color = colors.plantNear;
+    }
+    const length = height * leaf.share;
+    drawLeaf(footX, footY, toSideAngle(side, leaf.angle), length, length * 0.32, colors, {
+      broadness: 0.35,
+      color,
+      veins: "middle",
+      veinColor: colors.edgeLight,
+    });
+  });
+  ctx.fillStyle = colors.plant;
+  ctx.fillRect(toFinePixel(footX - height * 0.4), footY, toFinePixel(height * 0.8), HEIGHT - footY);
+}
+
+// prettier-ignore
+const BOULDER = [
+  ".....llll.......",
+  "...llnnnnnl.....",
+  "..lnnnnnnnnnp...",
+  ".lnnnnnnnnnnnpp.",
+  "lnnnnnnnnnnnnppp",
+  "nnnnnnnnnnnnpppp",
+  "nnnnnnnnnnnppppp",
+  "nnnnnnnnnppppppp",
+];
+
+// prettier-ignore
+const PEBBLES = [
+  ".l...ll.",
+  "lnp.lnnp",
+];
+
+// A rounded desert boulder, lit from the top left, with two pebbles at its foot, d steps in from the
+// edge. The boulder keeps its light on the left on both sides.
+export function drawBoulder(colors, side, d) {
+  const palette = { n: colors.plantNear, l: colors.edgeLight, p: colors.plant };
+  drawSmallPicture(BOULDER, palette, side, d, HEIGHT);
+  drawSmallPicture(PEBBLES, palette, side, d + 9, HEIGHT, true);
+}
+
+// prettier-ignore
+const THISTLE_HEAD = [
+  ".b.b.b.",
+  "bbbbbbb",
+  ".bbbbb.",
+  ".nnnnn.",
+  "..nnn..",
+];
+
+// Where the spiny leaves leave the stalk of a thistle: a share of its height, and the side they point
+// to (1: to the middle of the screen, -1: to the edge).
+const THISTLE_LEAVES = [
+  { share: 0.3, toward: 1 },
+  { share: 0.5, toward: -1 },
+  { share: 0.7, toward: 1 },
+];
+const THISTLE_LEAF = frontSize(0.2);
+const THISTLE_SIDE_STALK = frontSize(0.15);
+
+// A thistle in dry grass, d steps in from the edge: a stiff stalk with spiny leaves that point up, a
+// round head on its top and one on a short side stalk, each with its tuft in the dull purple of the
+// frame.
+export function drawThistle(colors, side, d, height) {
+  const footX = fromEdge(side, d);
+  const lean = 1.5 * side;
+  ctx.fillStyle = colors.plant;
+  const tip = drawBlade(footX, FOOT_Y, height, lean, 2 * FINE_PIXEL);
+  THISTLE_LEAVES.forEach((leaf) => {
+    const x = toFinePixel(footX + lean * leaf.share * leaf.share);
+    const y = toFinePixel(FOOT_Y - height * leaf.share);
+    let angle = -40;
+    if (leaf.toward < 0) {
+      angle = -140;
+    }
+    const length = THISTLE_LEAF * (1.3 - leaf.share);
+    drawLeaf(x, y, toSideAngle(side, angle), length, length * 0.5, colors, {
+      color: colors.plantNear,
+      edge: "toothed",
+    });
+  });
+  const branchX = toFinePixel(footX + lean * 0.36);
+  const branchY = toFinePixel(FOOT_Y - height * 0.6);
+  ctx.fillStyle = colors.plant;
+  const branchTip = drawBlade(branchX, branchY, THISTLE_SIDE_STALK, 3 * side);
+  const palette = { b: colors.blossom, n: colors.plantNear };
+  drawColorPicture(THISTLE_HEAD, palette, branchTip.x - 1.5, branchTip.y - 2.5, FINE_PIXEL);
+  drawColorPicture(THISTLE_HEAD, palette, tip.x - 1.5, tip.y - 2.5, FINE_PIXEL);
 }

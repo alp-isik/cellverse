@@ -5,10 +5,16 @@ import { WORLD_HEIGHT, ctx } from "../drawing/canvas.js";
 import { deriveColors } from "../drawing/colors.js";
 import { pseudoRandom, withSeededRandom } from "../drawing/math.js";
 import { drawCircle } from "../drawing/shapes.js";
-import { drawStillStrokeTree, getStrokeTreeColors, makeStrokeTree } from "../drawing/trees.js";
+import {
+  OLIVE_CROWN,
+  drawStillStrokeTree,
+  getStrokeTreeColors,
+  makeStrokeTree,
+} from "../drawing/trees.js";
 import { drawSwayingPine } from "../drawing/pines.js";
 import { drawBareTree, makeBareTree } from "../drawing/bare-trees.js";
 import { drawGrassTuft } from "../drawing/grass.js";
+import { makePalmModel } from "../drawing/palms.js";
 import { drawCrateStack } from "../seasons/harbour.js";
 import { drawBananaPlant } from "../seasons/rainforest.js";
 import { getWinterPineColors } from "../seasons/winter/winter.js";
@@ -54,13 +60,23 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
 }
 
 // A tree of a leafy kind at a spot, in the leaf colors named leafName. The tree is cached, so its
-// colors keep the day colors (see deriveColors in colors.js).
-function drawJoinStrokeTree(spot, season, colors, joinName, leafName) {
+// colors keep the day colors (see deriveColors in colors.js). makeTree plans its shape (see
+// getJoinStrokeTree).
+function drawJoinStrokeTree(spot, season, colors, joinName, leafName, makeTree = makeStrokeTree) {
   const treeName = joinName + "-tree-" + spot.x;
   const treeColors = deriveColors(colors, (setColors) =>
     getStrokeTreeColors(setColors, setColors[leafName]),
   );
-  drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season), treeColors);
+  drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season, makeTree), treeColors);
+}
+
+// An olive tree of the dry hills: lower than the other join trees, with the wide olive crown.
+function makeJoinOliveTree(x, baseY, height) {
+  return makeStrokeTree(x, baseY, height * 0.8, OLIVE_CROWN);
+}
+
+function drawJoinOliveTree(spot, season, colors, joinName) {
+  drawJoinStrokeTree(spot, season, colors, joinName, "oliveLeaf", makeJoinOliveTree);
 }
 
 // An autumn birch, in one of the autumn leaf colors.
@@ -93,6 +109,20 @@ function drawJoinCrates(spot, season, colors) {
 // The rainforest has a banana plant.
 function drawJoinBananaPlant(spot, season, colors) {
   drawBananaPlant(colors, spot.x, Math.min(spot.baseY, WORLD_HEIGHT - 2), spot.height * 0.8);
+}
+
+// A young date palm of the desert. It sways like the palms of the desert (see palms.js), so it is drawn
+// in every frame.
+function drawJoinDatePalm(spot, season, colors, joinName, time) {
+  const palm = {
+    baseX: spot.x,
+    baseY: Math.min(spot.baseY, WORLD_HEIGHT - 2),
+    trunkHeight: Math.round(spot.height * 0.75),
+    trunkBend: 2,
+    size: 0.45,
+    isDatePalm: true,
+  };
+  makePalmModel(joinName + "-palm-" + spot.x, palm).drawEachFrame(colors, time);
 }
 
 // A snowy pine of the winter.
@@ -129,6 +159,11 @@ const JOIN_TREE_DRAWERS = {
   bay: drawLeafyJoinTree,
   harbour: drawJoinCrates,
   rainforest: drawJoinBananaPlant,
+  desert: drawJoinDatePalm,
+  desertSpring: drawJoinDatePalm,
+  desertAutumn: drawJoinDatePalm,
+  desertWinter: drawJoinDatePalm,
+  dryHills: drawJoinOliveTree,
 };
 
 // Draws the two trees of the join between leftSeason and rightSeason, each in its own season's colors.

@@ -57,6 +57,11 @@ export function setPlaceMountainShare(share) {
   placeMountainShare = share;
 }
 
+// The share of the full height, for a scene with its own far land, like the mesas of the desert.
+export function getPlaceMountainShare() {
+  return placeMountainShare;
+}
+
 // Returns the exact height, not rounded, so the slope check below stays correct on gentle slopes.
 function getMountainHeight(range, x) {
   const bigWave = Math.sin(x * 0.03 + range.offset) * range.bigWave;
