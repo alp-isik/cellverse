@@ -18,7 +18,7 @@ import {
 } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
 import { BENCH_BOX, BENCH_GROUND_Y, BENCH_SCENES } from "../drawing/bench.js";
-import { drawModels, drawModelsEachFrame, getModelBox, isShownAtPlace } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, isShownAtPlace } from "../drawing/models.js";
 import { drawLine } from "../drawing/shapes.js";
 import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
 import { getShownTemperature, getWeatherLook } from "../weather/weather.js";
@@ -581,12 +581,11 @@ function drawUmbrella(colors, handleX, headTopY, stepsPerMeter) {
 
 // The parts of a season that stand in front of the path, like the big trees at the edges, are drawn
 // again over the people, from the top of a person's head down. So the people walk behind them.
-// The parts that do not move come from a small cache, named after the season, so the edit mode draws
-// it again after a drag. The parts that move are drawn again in every frame, only in that strip, and
-// so is the cloud shade on them.
+// The parts that do not move come from a small cache, named after the season. The parts that move
+// are drawn again in every frame, only in that strip, and so is the cloud shade on them.
 export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
   const nearModels = models.filter((model) => {
-    const box = getModelBox(model);
+    const box = model.box;
     if (
       model.layer === "front" &&
       !model.isFlat &&

@@ -360,22 +360,10 @@ describe("the Globe and Scene tabs", () => {
     assert.equal(await getOpenTab(), "tab-scene");
   });
 
-  it("light the Globe tab with ?globe in the address, and the Scene tab in the edit mode", async () => {
+  it("light the Globe tab with ?globe in the address", async () => {
     await openPage("?season=winter&hour=12&globe");
     await page.waitForSelector("#panel:not([hidden])");
     assert.equal(await getOpenTab(), "tab-globe");
-    await openPage("?season=winter&hour=12&globe&edit");
-    await page.waitForSelector("#panel:not([hidden])");
-    assert.equal(await getOpenTab(), "tab-scene");
-    // E turns the edit mode off: the globe shows again, and its tab lights.
-    await page.keyboard.press("e");
-    assert.equal(await getOpenTab(), "tab-globe");
-    // The Globe tab ends the edit mode, which always shows the scene.
-    await page.keyboard.press("e");
-    assert.equal(await getOpenTab(), "tab-scene");
-    await page.click("#tab-globe");
-    assert.equal(await isGlobeChosen(), true);
-    assert.equal(await page.getAttribute("#panel-edit", "aria-pressed"), "false");
   });
 
   it("light the Scene tab when the view changes outside the panel", async () => {
@@ -801,27 +789,6 @@ describe("the Globe view", () => {
       null,
       { timeout: 3000 },
     );
-  });
-
-  it("shows the scene in the edit mode, so its parts can be dragged", async () => {
-    await openPage("?season=winter&hour=12&globe&edit");
-    await page.waitForSelector("#panel:not([hidden])");
-    assert.equal(await getPickedView(), "scene");
-    await waitForLabel(/^A pixel-art scene of /);
-  });
-
-  it("turns the globe off with G in the edit mode, so the scene stays after it", async () => {
-    await openPage("?season=winter&hour=12&globe&edit");
-    await page.waitForSelector("#panel:not([hidden])");
-    await page.keyboard.press("g");
-    // The edit mode shows the scene, so the pick changes with no way between them.
-    assert.equal(
-      await importInPage("/src/background/globe/globe.js", "return module.isGlobeZooming()"),
-      false,
-    );
-    await page.keyboard.press("e");
-    assert.equal(await getPickedView(), "scene");
-    await waitForLabel(/^A pixel-art scene of /);
   });
 
   // The box of the place card, and whether its top shows (the title or the pin before the place name).
@@ -1563,12 +1530,6 @@ describe("the panel colors", () => {
 
 describe("a bad saved value", () => {
   for (const [key, value] of [
-    ["digital-clock-edits-2", '{"places":null,"copies":[]}'],
-    ["digital-clock-edits-2", '{"places":{},"copies":[null]}'],
-    [
-      "digital-clock-edits-2",
-      '{"places":{},"copies":[{"season":"toString","copyOf":"x","number":1,"x":0,"y":0}]}',
-    ],
     ["digitalClockPlace", "{}"],
     ["digitalClockPlace", '{"latitude":"59.9","longitude":"10.7"}'],
   ]) {

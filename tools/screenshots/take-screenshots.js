@@ -231,49 +231,8 @@ function getCases() {
     name: "display-mode-tab",
     values: { season: "winter", hour: 15, mode: "ascii", cell: 3, panel: "on", click: "tab-mode" },
   });
-  // The edit mode shows Pixel, so its boxes stay sharp.
-  cases.push({
-    name: "display-edit-shows-pixel",
-    values: { season: "autumn", hour: 12, mode: "ascii", cell: 3, edit: "" },
-  });
-  // The edit mode: the boxes of the models, the bench dragged to the left and up, a copy of it,
-  // and Reset after both. The Reset shot must have the same pixels as "edit-autumn".
-  const benchDrag = { season: "autumn", hour: 12, edit: "", drag: "162,166,122,156" };
-  cases.push({ name: "edit-autumn", values: { season: "autumn", hour: 12, edit: "" } });
-  cases.push({ name: "edit-autumn-drag", values: benchDrag });
-  cases.push({ name: "edit-autumn-duplicate", values: { ...benchDrag, click: "edit-duplicate" } });
-  cases.push({
-    name: "edit-autumn-reset",
-    values: { ...benchDrag, click: "edit-duplicate,edit-reset" },
-  });
-  // A part from another season: a cherry tree of spring in autumn at dusk, in the dusk tint, and a
-  // duplicate of it.
-  const addCherry = {
-    season: "autumn",
-    hour: 17,
-    edit: "",
-    drag: "160,20,160,20",
-    add: "spring/small cherry tree 1",
-  };
-  cases.push({ name: "edit-autumn-add-cherry", values: { ...addCherry, click: "edit-add" } });
-  cases.push({
-    name: "edit-autumn-add-cherry-twice",
-    values: { ...addCherry, click: "edit-add,edit-duplicate" },
-  });
-  // A copy of a tree and of a pine, picked with a drag that does not move them. Each copy must
-  // have its own look.
-  const pickYellowTree = { season: "autumn", hour: 12, edit: "", drag: "62,130,62,130" };
-  const pickWinterPine = { season: "winter", hour: 12, edit: "", drag: "50,150,50,150" };
-  cases.push({
-    name: "edit-autumn-tree-copy",
-    values: { ...pickYellowTree, click: "edit-duplicate" },
-  });
-  cases.push({
-    name: "edit-winter-pine-copy",
-    values: { ...pickWinterPine, click: "edit-duplicate" },
-  });
   // Other screens: an upright phone (with the rotate hint), an upright tablet, and a phone on its side
-  // with the demo panel and the edit bar.
+  // with the demo panel.
   // Headless Chrome keeps a page at least 512 wide, so the upright phone is 512 x 1108:
   // the shape of a 390 x 844 phone.
   cases.push({ name: "phone-upright", size: "512,1108", values: { season: "autumn", hour: 12 } });
@@ -285,7 +244,7 @@ function getCases() {
   cases.push({
     name: "phone-sideways",
     size: "844,390",
-    values: { season: "spring", hour: 12, panel: "on", edit: "" },
+    values: { season: "spring", hour: 12, panel: "on" },
   });
   // The older couple stops in the middle of each scene from second 6 to 26: on the bench where there is
   // one (see walkers.js), else on the path.
@@ -665,7 +624,7 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   page.on("pageerror", (error) => errors.push(error.message));
 
   await page.goto(pageUrl);
-  // after-load.js sets screenshotReady when its work is done, for example after a drag.
+  // after-load.js sets screenshotReady when its work is done, for example after the key presses.
   // Then the fonts must be loaded, and 2 more screen frames drawn, so the picture is complete.
   await page
     .waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 })

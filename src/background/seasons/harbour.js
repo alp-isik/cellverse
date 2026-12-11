@@ -15,13 +15,7 @@ import {
   worldOffsetX,
 } from "../drawing/canvas.js";
 import { makeRandomPoints, wrap } from "../drawing/math.js";
-import {
-  drawModels,
-  drawModelsEachFrame,
-  drawNothing,
-  drawPickedModel,
-  makeModel,
-} from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, drawNothing, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -469,5 +463,4 @@ export function drawHarbour(colors, time, sky) {
   // The boats bob and the lamp glows, so they are drawn in every frame.
   drawModelsEachFrame(HARBOUR_MODELS, colors, time, sky, "front");
   drawGulls(time, sky);
-  drawPickedModel(HARBOUR_MODELS, colors, time, sky);
 }

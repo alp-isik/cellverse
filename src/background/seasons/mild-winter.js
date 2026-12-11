@@ -16,7 +16,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { getPointsInStrip, makeRandomPoints, pseudoRandom } from "../drawing/math.js";
-import { drawModels, drawModelsEachFrame, drawPickedModel, makeModel } from "../drawing/models.js";
+import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
   FAR_MOUNTAINS,
@@ -261,5 +261,4 @@ export function drawMildWinter(colors, time, sky) {
   );
   // In a strong wind, the bare trees sway, so they are drawn in every frame (see bare-trees.js).
   drawModelsEachFrame(MILD_WINTER_MODELS, colors, time, sky, "front");
-  drawPickedModel(MILD_WINTER_MODELS, colors, time, sky);
 }
