@@ -583,6 +583,74 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await getOpenTab(), "tab-mode");
   });
 
+  it("moves the hour slider 1 minute per arrow key", async () => {
+    // Space pauses the clock, so only the arrow key moves the time.
+    await page.keyboard.press(" ");
+    await page.focus("#panel-hour");
+    const before = await page.getAttribute("#panel-hour", "aria-valuetext");
+    await page.keyboard.press("ArrowRight");
+    const [hours, minutes] = before.split(":").map(Number);
+    const oneMinuteLater = `${String(hours).padStart(2, "0")}:${String(minutes + 1).padStart(2, "0")}`;
+    await page.waitForFunction(
+      (text) => document.getElementById("panel-hour").getAttribute("aria-valuetext") === text,
+      oneMinuteLater,
+    );
+  });
+
+  it("moves the focus to the open tab when M hides the button it was on", async () => {
+    await page.focus("#world-rows button[data-jump=dusk]");
+    await page.keyboard.press("m");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-mode");
+  });
+
+  it("closes the city search when Tab leaves it", async () => {
+    await page.click("#place");
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("Tab");
+    }
+    assert.equal(await page.evaluate(() => document.getElementById("city-search").hidden), true);
+    assert.equal(await page.getAttribute("#place", "aria-expanded"), "false");
+  });
+
+  it("gives the place name of a picked city at once, when the focus goes back to it", async () => {
+    const tokyo = { name: "Tokyo", country: "Japan", latitude: 35.69, longitude: 139.69 };
+    await page.route(/geocoding-api\.open-meteo\.com/, (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ results: [{ ...tokyo, timezone: "Asia/Tokyo" }] }),
+      }),
+    );
+    await page.click("#place");
+    await page.keyboard.type("Tokyo");
+    await page.waitForSelector("#city-choices [role=option]");
+    await page.keyboard.press("Enter");
+    const [focusId, name] = await page.evaluate(() => [
+      document.activeElement.id,
+      document.getElementById("place-text").textContent,
+    ]);
+    assert.equal(focusId, "place");
+    assert.match(name, /^Tokyo/);
+  });
+
+  it("keeps the top of the panel on a low screen (320 x 256)", async () => {
+    await openPage("?season=winter&hour=12", { viewport: { width: 320, height: 256 } });
+    await page.waitForSelector("#background[aria-label]", { state: "attached" });
+    await page.keyboard.press("w");
+    await page.waitForSelector("#panel:not([hidden])");
+    const top = await page.$eval("#panel", (panel) => panel.getBoundingClientRect().top);
+    assert.ok(top >= 0, `the panel starts at ${top} px`);
+  });
+
+  it("shows a focus ring in Windows High Contrast, where shadows are removed", async () => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.focus("#panel-keys");
+    const outline = await page.$eval(
+      "#panel-keys",
+      (button) => getComputedStyle(button).outlineStyle,
+    );
+    assert.equal(outline, "solid");
+  });
+
   it("does not use a key typed in the city search as a shortcut", async () => {
     await page.click("#place");
     await page.keyboard.type("m");

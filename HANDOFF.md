@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Task 9: an accessibility check of the panel and the page controls (a background agent with Playwright, findings only): the keyboard, names and states, live text, less motion, contrast, 200% zoom and 320 px. Next: fix the clear findings, one commit each, check them with `npm run test:ui`, and list the rest under Needs you.
+Close cellverse again after task 9: a fresh code review of the task 9 commit, the report lines, then Run closed and Now empty.
 
 ## Tasks
 
@@ -20,7 +20,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 6. [x] ESLint with the recommended rules: `npm run lint` and a step in CI (`.github/workflows/test.yml`). It found 5 unused `error` names in `catch`, now plain `catch {`. The same 3 packages as pull-the-lever: `eslint`, `@eslint/js`, `globals`.
 7. [x] A user test of the Globe view, and UI tests for its controls (the UI tests had none). 4 new UI tests in `tests/ui/panel-ui.js`: G and the View row (with `?globe` and the screen reader text), a reload keeps it, a drag turns it but a drag on the panel does not (this test failed with the panel rule taken out), the edit mode shows the scene. The user test in Chrome found no bug and no console error: the dot shows at night, in the tour, on a phone held upright, in a narrow window and after a city search (Tokyo); Mosaic and ASCII show it; the fastest day keeps 17 ms frames; a drag back from the pole moves at once. Found: no key turns the globe (Needs you 5). From the code review: G in the edit mode turned the globe on but never off; it now flips your pick (a new UI test failed before the fix).
 8. [x] The live checks of the Overpass box question and the climate of searched cities (PLAN, Later): blocked, both stay open in `PLAN.md`. Every Open-Meteo archive request answered 429, also at 04:19. The cause was ours: each UI test and speed page is a new browser window with an empty storage, so it asked the 10 years of climate again (about 261 of the 5,000 calls an hour each). Now `newTestPage` in `tools/test-browser.js` blocks the archive and Overpass for the UI tests and the speed tool (the screenshot and GIF tools blocked them already). overpass-api.de took no connection, and the mirror answered 429. Checked: UI tests 36/36, unit tests 293, lint, format, `npm run speed`, and a request list that shows both blocked. From the code review (no bugs): the Overpass pattern now matches only the server address, and the file header names every tool that uses it.
-9. [ ] An accessibility check of the panel and the page controls, and fixes for what it finds.
+9. [x] An accessibility check of the panel and the page controls (a background agent with Playwright: the keyboard, names and states, live text, less motion, contrast, 200% zoom, 320 px). Fixed: the panel scrolls on a low screen (320 x 256) or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast (a see-through outline the system colors); a picked city's name is read out at once when the focus goes back to the place name (it waited up to 250 ms); W or M moves the focus to the open tab when its button hides (it stayed on a hidden button); Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (the slider now counts minutes, 0 to 1439). Checked: 6 new UI tests, each failed on the old code (42/42 pass), unit tests 293, lint, build, and 13 panel screenshots: the same except a 3 px strip at the slider thumb (12:00 is a fraction of a pixel further right on the minute scale). Not fixed: Needs you 7 and 8, and Skipped.
 
 ## Report
 
@@ -43,6 +43,10 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 6. **Ruff for the Python tools** (`tools/`), like ESLint for the JavaScript (your rule: every project gets the usual linter for its language). No other repo of yours uses Ruff, so a run may not add it. Options: (a) add Ruff with `pip install ruff`, a `ruff check` and `ruff format` step in CI; (b) leave the Python tools without one. My pick: (a), in a session with you.
 
+7. **Faint focus rings on the scene.** The ring on the place name is 1.5:1 against the sky at noon and 2.0:1 at night, and the ring on the hour slider 1.03 to 1.3:1 (it vanishes on the light part); WCAG asks 3:1. Options: (a) a dark box behind the place name while it has the focus, and a ring outside the slider; (b) a second, dark ring inside the yellow one, like the picked buttons have; (c) leave it. My pick: b, it keeps the look and works on every sky. A look change, so it waits for you.
+
+8. **The open panel covers the place name on a small phone (320 x 568)**, so the way into the city search is hidden while the panel is open. Options: (a) move the place name above the panel, like the clock; (b) leave it, since Hide or the Panel button frees it. My pick: a, in a session with you (a layout change).
+
 ### What you see now
 
 - G, or Globe in the View row, shows the Earth from space: real land, sea and big lakes, the day and night line for the shown time, city lights at night, a red dot on the place. Drag to turn it. The arrow keys still move the hour. (818521f, aed0116)
@@ -51,6 +55,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - The northern lights fade in and out with the winter ground during a slide and the tour, and the birds follow the scene in view. (85dadfc)
 - No change for the houses: the cabin overlaps no tree. (cc85d15)
 - `npm run lint` (ESLint) runs locally and in CI. (004bb9c)
+- Keyboard and screen reader fixes: the panel scrolls on a low screen, the focus ring shows in High Contrast, a picked city is read out at once, W or M keeps the focus on a shown part, Tab out of the search closes it, and the hour slider steps 1 minute (task 9 commit).
 - A UI test or speed run no longer uses up the free climate quota of the PC, so the real page keeps its climate after a test run. The 2 live checks wait for another day (task 8).
 
 - The Globe view has UI tests: G and the View row, a reload, a drag, the edit mode. G in the edit mode now turns the globe off too, so the scene stays after the edit mode (5a092d3, closing commit).
@@ -86,6 +91,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - Skipped from `/simplify`: cloud shadows worked out once per person (small).
 - Not checked by a screenshot: an edge tree in a cloud shadow in front of the people (no case has one). The code is the same shade pass, run again in that strip.
 - Task 8: the 2 live checks (the Overpass box question, the climate of searched cities) did not run: Open-Meteo and the Overpass mirror answered 429 from this PC, and overpass-api.de took no connection. Both stay open in `PLAN.md`. Chrome logs "Failed to load resource" for each blocked request in the UI tests; no test reads the console, so nothing fails.
+- Task 9, not fixed: the hour slider updates its spoken time 5 times a second, so at a fast day a screen reader on the slider may read each new minute (a fix needs a choice: stop it while the slider has the focus, or speak less often). Not checked: a real screen reader, Firefox and Safari, touch, the edit mode.
 - No stash.
 
 ### Ideas

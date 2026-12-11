@@ -5,12 +5,16 @@
 import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// The parts of index.html that the search, the place and the weather use.
+// The parts of index.html that the search, the place name, the place and the weather use.
 const PAGE_HTML = `
   <canvas id="background"></canvas>
   <div id="place-area">
-    <button id="place" type="button"></button>
-    <button id="place-home" type="button" hidden></button>
+    <button id="place" type="button">
+      <canvas id="place-pixels"></canvas>
+      <canvas id="place-search-icon"></canvas>
+      <span id="place-text"></span>
+    </button>
+    <button id="place-home" type="button" hidden><canvas id="place-home-icon"></canvas></button>
     <form id="city-search" hidden>
       <input id="city-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-choices">
       <ul id="city-choices" role="listbox"></ul>

@@ -401,7 +401,7 @@ export function showWorldTab() {
   nowButton.setAttribute("aria-pressed", String(isShowingNow()));
 
   if (!isDraggingSlider) {
-    hourSlider.value = hour;
+    hourSlider.value = Math.floor(wrapHour(hour) * 60);
   }
   // A screen reader reads the hour as a time, like "13:30", not as "13.5".
   hourSlider.setAttribute("aria-valuetext", formatHour(hour));
@@ -457,7 +457,7 @@ export function startWorldTab() {
       isDraggingSlider = false;
     });
   }
-  hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value)));
+  hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value) / 60));
 }
 
 followTestSeason();

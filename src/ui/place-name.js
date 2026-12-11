@@ -31,7 +31,9 @@ export function shortenPlaceName(name) {
   );
 }
 
-function updatePlaceName() {
+// city-search.js calls it at once after a pick, so a screen reader hears the new name when the focus
+// goes back to the place name.
+export function updatePlaceName() {
   // The canvas is drawn again only when the name changes.
   if (place.name === shownName) {
     return;
