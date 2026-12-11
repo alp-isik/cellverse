@@ -458,10 +458,19 @@ function getCases() {
     values: { land: "flat", tour: "paused", cam: 1.5, hour: 23 },
   });
   // The spring trees by place (see spring.js): bird cherry in Oslo (the spring-* cases), cherry in
-  // Japan, and green trees in London and in a small place with no style of its own.
+  // Japan, plum blossom in China, apple blossom in Hardanger, and green trees in London and in a small
+  // place with no style of its own.
   cases.push({
     name: "spring-trees-tokyo",
     values: { season: "spring", hour: 12, skyline: "JP/Tokyo" },
+  });
+  cases.push({
+    name: "spring-trees-beijing",
+    values: { season: "spring", hour: 12, skyline: "CN/Beijing" },
+  });
+  cases.push({
+    name: "spring-trees-ulvik",
+    values: { season: "spring", hour: 12, place: "NO/Ulvik", population: 1000 },
   });
   cases.push({
     name: "spring-trees-london",
