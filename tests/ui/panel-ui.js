@@ -1627,13 +1627,25 @@ describe("the status lines", () => {
         moments.push(`${day}T${time}:00+02:00`);
       }
     }
-    for (const viewport of [
+    // The panel font of this PC, then a wider one: Linux on GitHub has no Cascadia Mono or Consolas,
+    // and its DejaVu Sans Mono is about as wide as Courier New.
+    const sizes = [
       { width: 1280, height: 720 },
       { width: 900, height: 700 },
       { width: 430, height: 900 },
       { width: 390, height: 844 },
       { width: 320, height: 568 },
-    ]) {
+    ];
+    const cases = [
+      ...sizes,
+      ...sizes.map((size) => ({ ...size, font: "'Courier New', monospace" })),
+    ];
+    for (const { font, ...viewport } of cases) {
+      if (font !== undefined) {
+        await page.addStyleTag({
+          content: `#panel, #panel * { font-family: ${font} !important; }`,
+        });
+      }
       await page.setViewportSize(viewport);
       // A mouse move keeps the panel from resting, which moves it on a small screen.
       await page.mouse.move(10, 10);
@@ -1657,7 +1669,7 @@ describe("the status lines", () => {
       assert.equal(
         topValues.size,
         1,
-        `${viewport.width} wide, the panel moved:\n${tops.join("\n")}`,
+        `${viewport.width} wide${font === undefined ? "" : " in " + font}, the panel moved:\n${tops.join("\n")}`,
       );
     }
   });

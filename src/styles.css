@@ -640,9 +640,24 @@ body {
   }
 }
 
-/* A very narrow panel, like a small phone: Edit and Hide (Edit only with ?edit) stand above each
-   other, so the status keeps the room it needs. */
+/* A very narrow panel, like a small phone: the status takes the whole width, so its 2 lines never wrap
+   into a third, also in a wider font. The buttons stand next to the sun times, which always keep 2
+   lines. Edit and Hide (Edit only with ?edit) stand above each other. */
 @container panel (width < 46ch) {
+  #panel-status {
+    grid-column: 1 / -1;
+    font-size: 1em;
+  }
+
+  #panel-sun-times {
+    grid-column: 1;
+    min-height: 2lh;
+  }
+
+  .panel-header-buttons {
+    grid-row: 2;
+  }
+
   .panel-header-buttons:has(#panel-edit:not([hidden])) {
     flex-direction: column;
   }
