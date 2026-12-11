@@ -39,6 +39,11 @@ function getCases() {
       cases.push({ name: `${season}-${timeOfDay}`, values: { season: season, hour: hour } });
     }
   }
+  // The same day without the dark plants in the corners (see foreground-frame.js), to compare.
+  cases.push({
+    name: "frame-off-autumn-day",
+    values: { season: "autumn", hour: 12, frame: "off" },
+  });
   for (const [join, position] of Object.entries(JOIN_POSITIONS)) {
     cases.push({ name: `join-${join}-day`, values: { tour: "paused", cam: position, hour: 12 } });
     cases.push({ name: `join-${join}-night`, values: { tour: "paused", cam: position, hour: 23 } });

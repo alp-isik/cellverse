@@ -63,6 +63,7 @@ The browser remembers both.
 - `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
 - `?globe` opens the Globe view. Without `?globe`, only a first visit opens it (see [the Globe view](#the-globe-view)).
 - `?panel=off` leaves the panel out.
+- `?frame=off` leaves out the dark plants in the corners of the screen (the foreground frame).
 - `?icons` shows all weather icons big, by day and by night. `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&weather=snow`.
 
