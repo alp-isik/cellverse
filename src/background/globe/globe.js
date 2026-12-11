@@ -1,7 +1,7 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
 // (see world-map.js), the line between day and night for the page time, city lights on the night side
 // (see city-lights.js), and a dot on the shown place. The clock moves into the place card (see
-// ui/place-card.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the Globe
+// ui/home-button.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the Globe
 // and Scene tabs of the panel turn it on and off, ?globe in the address opens it, and so does a first visit. A
 // drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows down. The camera
 // stays still against the sun, so the Earth turns under it with the page time, like the real Earth: the

@@ -78,7 +78,8 @@ let shownTimeZone = null;
 // One formatter for each time zone. Making a formatter is slow, so it is made once.
 const offsetFormatters = new Map();
 const MS_PER_MINUTE = 60 * 1000;
-const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
 
 // Sets the shown time zone. A missing time zone, or one the browser does not know, falls back to the
 // computer's own, so the clock keeps running.
@@ -160,6 +161,16 @@ export function getDateAtHour(date, hour) {
   const shownMidnightMs = Math.floor(shownMs / MS_PER_DAY) * MS_PER_DAY;
   const shownAtHourMs = shownMidnightMs + hour * 60 * MS_PER_MINUTE;
   return fromShownWallClock(shownAtHourMs, offsetMinutes);
+}
+
+// Returns a new date some hours later on the clock of the shown time zone, or earlier when hours is
+// below 0. It goes on past midnight: 23:30 and 1 hour is 00:30 of the next day, and 00:15 less 1 hour
+// is 23:15 of the day before. It counts in whole milliseconds, so a step of 1 minute never ends at
+// 59.999 seconds.
+export function addShownHours(date, hours) {
+  const offsetMinutes = getShownUtcOffsetMinutes(date);
+  const shownMs = date.getTime() + offsetMinutes * MS_PER_MINUTE + Math.round(hours * MS_PER_HOUR);
+  return fromShownWallClock(shownMs, offsetMinutes);
 }
 
 // Returns a new date at a decimal hour of a day in the shown time zone. The month counts from 0

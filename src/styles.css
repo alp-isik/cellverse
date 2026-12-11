@@ -56,13 +56,13 @@ body {
   touch-action: pinch-zoom;
 }
 
-/* The place card of the Globe view (see ui/place-card.js): the place name, the clock and the weather
-   line move from the middle into a dark box in the top right corner, so the middle is free for the
-   Earth. The box has the look of the panel: its background, its pixel-step corners and its padding,
-   the same on all 4 sides. Every line is centered. The clock is half its size there, and the weather
-   line is in the box. On a narrow screen the card is at the top in the middle, and it never gets wider
-   than the screen. The box is drawn behind the card (::before), so the city search can open out of
-   it. The house or the pin before the place name shows only in the card. */
+/* The place card of the Globe view: the place name, the clock and the weather line move from the
+   middle into a dark box in the top right corner, so the middle is free for the Earth. The card shows
+   the same parts as the scene, in the same order. Only the box and the place differ. The box has the
+   look of the panel: its background, its pixel-step corners and its padding, the same on all 4 sides.
+   Every line is centered. The clock is half its size there, and the weather line is in the box. On a
+   narrow screen the card is at the top in the middle, and it never gets wider than the screen. The box
+   is drawn behind the card (::before), so the city search can open out of it. */
 .globe-shown #clock-container {
   --card-margin: 1rem;
   z-index: 1;
@@ -98,31 +98,25 @@ body {
   min-width: 0;
 }
 
-/* The house or the pin, on the same spot before the place name (see place-card.js). */
-#place-house,
-#place-pin {
-  display: none;
-  flex-shrink: 0;
-  margin-right: calc(2 * var(--fine-pixel));
+/* The house button after the search icon shows on every place, in the scene and in the card. At
+   home it is lit like a picked button of the panel: a light box with the picture in black
+   (the colors of the canvas turned around). A click does nothing there. #place-row wins over the
+   look of the button and its hover further down. */
+#place-row #place-home[aria-current="location"] {
+  background: var(--panel-ink);
+  cursor: default;
 }
 
-.globe-shown #clock-container:not(.shows-other-place) #place-house,
-.globe-shown #clock-container.shows-other-place #place-pin {
-  display: block;
-}
-
-/* The house button after the search icon (the class can-ask-location, see place-card.js): on another
-   place it also shows while the browser can still ask for the location, not only while a searched
-   city shows (see city-search.js). */
-.globe-shown #clock-container.shows-other-place.can-ask-location #place-home {
-  display: flex;
+#place-home[aria-current="location"] #place-home-icon {
+  filter: invert(1);
 }
 
 /* Every icon and text in the pixel font lines up on the capital letters: the box of each canvas is
    the capitals and the outline, and an accent above or a descender below hangs out of it (the rows
    come from drawSmallText, see pixel-font.js). So in a row centered on its middle, the icons and the
    capitals have the same top and bottom, and a name with an accent, like "Ås", is as high as one
-   without. */
+   without. The place row follows it in the scene too, so it looks the same there as in the card. */
+#place-row .pixel-text,
 .globe-shown #clock-container .pixel-text {
   margin-top: calc(-1 * var(--rows-above-capitals, 0) * var(--fine-pixel));
   margin-bottom: calc(-1 * var(--rows-below-capitals, 0) * var(--fine-pixel));
@@ -299,8 +293,8 @@ body {
   margin-bottom: calc(2 * var(--fine-pixel));
 }
 
-/* The place name, and the house button next to it while a searched city shows. The row stays on the
-   screen: a long name shrinks (min-width: 0 lets it), and the magnifier and the house keep their size. */
+/* The place name, and the house button next to it. The row stays on the screen: a long name shrinks
+   (min-width: 0 lets it), and the magnifier and the house keep their size. */
 #place-row {
   display: flex;
   align-items: center;
@@ -332,11 +326,6 @@ body {
   clip-path: var(--chip-corners);
   cursor: pointer;
   --place-hover: rgba(0, 0, 0, 0.35);
-}
-
-/* hidden must win over display: flex above. */
-#place-home[hidden] {
-  display: none;
 }
 
 #place[aria-expanded="true"] {
@@ -582,11 +571,13 @@ body {
 }
 
 /* The gear of the settings tab: a pixel picture in the text color of the tab, a bit higher than a
-   capital letter. crispEdges keeps the pixels sharp at every size. */
+   capital letter, with the same middle as the key letter next to it. The size and the room under the
+   baseline come from lineUpIconWithText (see pixel-font.js). crispEdges keeps the pixels sharp at
+   every size. */
 .tab-icon {
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.15em;
+  width: var(--icon-size, 1em);
+  height: var(--icon-size, 1em);
+  vertical-align: calc(-1 * var(--icon-below-baseline, 0.15em));
   fill: currentColor;
   shape-rendering: crispEdges;
 }
@@ -917,14 +908,19 @@ body {
   background: currentColor;
 }
 
-/* The hour slider and the hours under it take the row, next to the key hint. */
+/* The hour slider and the hours under it take the row, next to the key hint. The page handles a press
+   and a drag on them (see world-tab.js), so a drag goes on past the ends. "touch-action: none" lets a
+   finger drag the thumb, and does not scroll the page. */
 .panel-hour-track {
   flex: 1 1 12em;
   min-width: 0;
+  cursor: pointer;
+  touch-action: none;
 }
 
 /* "appearance: none" removes the browser's own slider look,
-   so the sky colors from world-tab.js show as the background. */
+   so the sky colors from world-tab.js show as the background. The slider takes no press, so the
+   browser's own drag, which stops at the ends, does not start. The keys still work on it. */
 #panel-hour {
   appearance: none;
   display: block;
@@ -933,7 +929,7 @@ body {
   height: 0.9em;
   margin: 0.15em 0 0;
   background: #555555;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 /* The thumb has two names: one for Chrome and Safari, one for Firefox. */
