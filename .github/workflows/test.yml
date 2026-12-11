@@ -1,5 +1,6 @@
 # Runs the format check, the lint, the unit tests and the build on every push and pull request, so a broken
-# change shows up on GitHub at once. The screenshot tool needs Chrome and is not part of it.
+# change shows up on GitHub at once. A second job clicks the panel in Chrome (the UI tests); the runner
+# has Chrome installed. The screenshot tool is not part of it: its pictures are compared on the PC.
 name: Test
 
 on:
@@ -23,3 +24,16 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  ui:
+    runs-on: ubuntu-latest
+    # A hung browser must not hold the runner for hours.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:ui

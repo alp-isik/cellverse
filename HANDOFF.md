@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51, opened again 04:01, closed 04:22, opened again 04:32, closed 04:54, opened again 04:59, closed 05:07, opened again 05:09, running.
 
 ## Now
 
-Nothing: the run of this project is closed. The report is below.
+Task 12: the UI tests in CI: a `ui` job in `.github/workflows/test.yml` runs `npm run test:ui` on the Ubuntu runner's Chrome. Next: push, watch the run on the `afk` branch (`gh run list --branch afk`), fix what fails on Linux, then the docs (README: "GitHub does not run it").
 
 ## Tasks
 
@@ -23,6 +23,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 9. [x] An accessibility check of the panel and the page controls (a background agent with Playwright: the keyboard, names and states, live text, less motion, contrast, 200% zoom, 320 px). Fixed: the panel scrolls on a low screen (320 x 256) or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast (a see-through outline the system colors); a picked city's name is read out at once when the focus goes back to the place name (it waited up to 250 ms); W or M moves the focus to the open tab when its button hides (it stayed on a hidden button); Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (the slider now counts minutes, 0 to 1439). Checked: 6 new UI tests, each failed on the old code (42/42 pass), unit tests 293, lint, build, and 13 panel screenshots: the same except a 3 px strip at the slider thumb (12:00 is a fraction of a pixel further right on the minute scale). Not fixed: Needs you 7 and 8, and Skipped. From the code review: on the minute scale the slider got stuck on about 1 minute in 3 while paused (01:39 showed as 01:38, from a tiny rounding error in `wrapHour`), and the spoken time showed the minute before; one `getMinuteOfDay` now rounds to whole milliseconds first, for both (a test from 01:39 failed before). The High Contrast test now checks that the ring has a color.
 10. [x] More blossom trees by place (PLAN Next): pink cherry in Korea and Washington D.C., apple blossom (white with a pink blush) in 9 Hardanger villages (Ulvik, Lofthus, Utne, Kinsarvik, Odda, Jondal, Eidfjord, Norheimsund, Øystese) and their municipalities Ullensvang and Kvam (the start place can give the municipality; from the code review), and white plum blossom in China. The names come from the geocoding API the page uses. Checked: unit tests (294), 2 new screenshot cases (`spring-trees-beijing`, `spring-trees-ulvik`), the 3 old tree cases the same; the first plum colors read as brown balls, so the shade is now a soft grey-brown.
 11. [x] A landmark for Berlin (PLAN Next: a landmark for every capital, Europe first): the Brandenburg Gate, 54 x 34 fine pixels, in sandstone with the green bronze quadriga, light from the left (`berlin()` in `tools/landmarks/pictures.py`). From the code review: the columns now take more than half the height, as in life (they were a third), the horse legs are even, the staff no longer covers a horse head, and the low attic step has its lit edge. Checked: the landmark preview, a new screenshot case `landmark-berlin` (it stands among the buildings on the far shore and reads at once), the old landmark cases the same.
+12. [ ] The UI tests in CI.
 
 ## Report
 
