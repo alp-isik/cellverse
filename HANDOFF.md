@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, running.
 
 ## Now
 
-Nothing: the project is closed. The report is below.
+Closing the project again. Done: task 7 (this commit). Next: `/simplify` over the task 7 change, all checks, a fresh `/code-review` of it, then Run closed, Now empty.
 
 ## Tasks
 
@@ -18,6 +18,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 4. [x] The sky follows the camera: the northern lights fade in and out with the winter ground during a slide and in the tour, and the bird kind follows the scene in view. Checked: 3 new unit tests; at rest the screenshots are the same, and the joins next to winter now show the lights at half strength (before, a winter click showed them at once over summer). The sky colors still jump with the date (see PLAN.md).
 5. [x] Houses that cut trees: checked, nothing to fix. The cabin is the only building model in a scene and overlaps no tree box; the mild winter park has no house; the skyline stands in front of the far forest by design.
 6. [x] ESLint with the recommended rules: `npm run lint` and a step in CI (`.github/workflows/test.yml`). It found 5 unused `error` names in `catch`, now plain `catch {`. The same 3 packages as pull-the-lever: `eslint`, `@eslint/js`, `globals`.
+7. [x] A user test of the Globe view, and UI tests for its controls (the UI tests had none). 4 new UI tests in `tests/ui/panel-ui.js`: G and the View row (with `?globe` and the screen reader text), a reload keeps it, a drag turns it but a drag on the panel does not (this test failed with the panel rule taken out), the edit mode shows the scene. The user test in Chrome found no bug and no console error: the dot shows at night, in the tour, on a phone held upright, in a narrow window and after a city search (Tokyo); Mosaic and ASCII show it; the fastest day keeps 17 ms frames; a drag back from the pole moves at once. Found: no key turns the globe (Needs you 5).
 
 ## Report
 
@@ -35,6 +36,10 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 3. **A full city list for the night lights.** The globe has a hand-written list of about 170 big cities. Natural Earth "populated places" (public domain, about 1 MB, on GitHub) would give thousands. The run may not download files. My pick: yes, as a build tool that writes the list once, like the world map.
 
 4. **The `/afk` hook in VS Code** did not mark this chat when `/afk` was typed (the 2nd time). The fix is in `claude-config` (`skills/afk/alp-is-back.js`): the prompt text that VS Code sends may not start with `/afk`. My pick: fix it with `fix-bug` in a normal session.
+
+5. **A key to turn the globe.** The plan's first globe step says "drag or arrows to turn", but only a drag turns it: a keyboard user cannot. The arrows already move the hour in the World tab. Options: (a) Shift and the arrows turn the globe while it shows; (b) the arrows turn the globe while it shows, and the hour moves with the slider; (c) leave it to the drag. My pick: (a), it keeps the hour keys and adds the turn.
+
+6. **Ruff for the Python tools** (`tools/`), like ESLint for the JavaScript (your rule: every project gets the usual linter for its language). No other repo of yours uses Ruff, so a run may not add it. Options: (a) add Ruff with `pip install ruff`, a `ruff check` and `ruff format` step in CI; (b) leave the Python tools without one. My pick: (a), in a session with you.
 
 ### What you see now
 
@@ -76,5 +81,4 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 ### Ideas
 
-- Globe: desert and steppe colors from the offline climate grid, snow cover in winter, and clouds from the weather.
-- Ruff for the Python tools (`tools/`), like ESLint for the JavaScript.
+- Globe: desert and steppe colors from the offline climate grid, snow cover in winter, and clouds from the weather. Waits for the climate grid (your CDS account).
