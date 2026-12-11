@@ -1,8 +1,8 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
 // (see world-map.js), the line between day and night for the page time, city lights on the night side
 // (see city-lights.js), and a dot on the shown place. The clock moves into the place card (see
-// ui/place-card.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the View
-// row of the panel turn it on and off, ?globe in the address opens it, and so does a first visit. A
+// ui/place-card.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the Globe
+// and Scene tabs of the panel turn it on and off, ?globe in the address opens it, and so does a first visit. A
 // drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows down. The camera
 // stays still against the sun, so the Earth turns under it with the page time, like the real Earth: the
 // line between day and night stays in place, and the land moves. A click on a city zooms into it, and
@@ -187,7 +187,7 @@ function pickGlobe(shown) {
   }
 }
 
-// The View row and key G (see ui/panel/view-tab.js): shows the globe or the scene. The way out rises
+// The Globe and Scene tabs and the keys G and S (see ui/panel/panel.js): show the globe or the scene. The way out rises
 // from the scene and zooms out of the place (riseToGlobe). The way in zooms into the place, or into
 // the middle of the view when the place is on the far side (zoomGlobeTo). A press while a way runs
 // turns it back from where it is.
@@ -271,7 +271,7 @@ function turnToTimeZone() {
 }
 
 // Turns the view to the shown place: the place shows PLACE_ABOVE_MIDDLE_DEGREES above the middle, and
-// the spin after a drag stops. A jump in time (Now, a time of day, a season) calls it too, so a jump to
+// the spin after a drag stops. A jump in time (Now, a time of day) calls it too, so a jump to
 // the night does not leave the place on the far side. An hour step does not: there the land moves.
 export function turnToPlace() {
   turnPlaceKey = getPlaceKey();

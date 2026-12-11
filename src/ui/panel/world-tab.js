@@ -1,9 +1,9 @@
-// The World tab of the panel (see panel.js). It moves, pauses and speeds up the page time (see time.js),
-// so the clock and the background both follow it, and it switches the season with ?season= in the
-// address. Its last row, the weather, is in sky-row.js. The view and the tour are in the View tab (see
-// view-tab.js). The status line
-// of the panel shows the date, the season and the sun times. With ?season= in the address, the page
-// date moves to a day of that season, also without the panel.
+// The rows that the Globe and Scene tabs of the panel share (see panel.js). They move, pause and speed
+// up the page time (see time.js), so the clock and the background both follow it, and they switch the
+// season with ?season= in the address. The Tour row is in tour-row.js and the Sky row in sky-row.js.
+// The globe hides the seasons, the tour and the sky (.scene-only in styles.css). The status line of
+// the panel shows the date, the season and the sun times. With ?season= in the address, the page date
+// moves to a day of that season, also without the panel.
 
 import { setTestValue } from "../../core/test-values.js";
 import {
@@ -33,7 +33,7 @@ import { SCENES, getScenesOfSeason } from "../../background/world/scenes.js";
 import { getSceneInView, getSeasonInView, isTourMode } from "../../background/world/camera.js";
 import { formatTimeOfDay } from "../visitor-format.js";
 import { showSkyRow, startSkyRow } from "./sky-row.js";
-import { showViewButtons } from "./view-tab.js";
+import { showTourButtons } from "./tour-row.js";
 
 // The 2 parts of the status line (see index.html).
 const dateTimeLabel = document.getElementById("panel-date-time");
@@ -189,7 +189,6 @@ export function setSeason(season) {
   setTestValue("season", season);
   setTestValue("scene", null);
   jumpToSeasonDate(season);
-  turnToPlace();
   showActiveButtons();
 }
 
@@ -200,7 +199,6 @@ function pickScene(sceneName) {
   if (getSeason(getPageTime()) !== season) {
     setTestValue("season", season);
     jumpToSeasonDate(season);
-    turnToPlace();
   }
   setTestValue("tour", null);
   setTestValue("scene", sceneName);
@@ -258,8 +256,8 @@ export function showActiveButtons() {
   speedButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(Number(button.dataset.speed) === getPageSpeed()));
   });
-  // Now and a season end the tour, so the Tour row of the View tab changes too.
-  showViewButtons();
+  // Now and a season end the tour, so the Tour row changes too.
+  showTourButtons();
 }
 
 // Colors the hour slider like the sky over the day, with the sky color at the horizon.
@@ -348,7 +346,7 @@ export function showWorldTab() {
   showSkyRow();
 }
 
-// Makes the buttons and the hour slider of the World tab work.
+// Makes the buttons and the hour slider of the Globe and Scene tabs work.
 export function startWorldTab() {
   seasonButtons.forEach((button) => {
     // A click on a dot picks that scene. A click anywhere else on the button picks the season.

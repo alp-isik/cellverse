@@ -1,5 +1,5 @@
-// The Sky row of the World tab (see world-tab.js): the real weather, or a test weather (see weather.js).
-// The keys are in panel.js: in the World tab, Up and Down step through the weather of this row.
+// The Sky row of the Scene tab (see world-tab.js): the real weather, or a test weather (see weather.js).
+// The keys are in panel.js: in the Scene tab, Up and Down step through the weather of this row.
 
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
@@ -29,7 +29,7 @@ function getActiveWeather() {
   return kind;
 }
 
-// Up and Down in the World tab: the weather before or after the picked one in the Sky row, around at
+// Up and Down in the Scene tab: the weather before or after the picked one in the Sky row, around at
 // the ends. Only the weather that can happen at the place counts.
 export function stepWeather(step) {
   const kinds = [...weatherButtons]

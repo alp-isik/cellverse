@@ -202,10 +202,11 @@ function getCases() {
     name: "phone-panel-us-rainforest",
     locale: "en-US",
     size: "390,844",
-    values: { ...usRainforest, keys: "w" },
+    values: { ...usRainforest, keys: "s" },
   });
-  // The View tab with the tour on, after the keys T and V.
-  cases.push({ name: "panel-view-tab", values: { hour: 12, panel: "on", keys: "t,v" } });
+  // The Globe tab: Now first, the times of day, the hour slider and Speed. The seasons, the tour and
+  // the sky hide, and the panel keeps the height of the Scene tab.
+  cases.push({ name: "panel-globe-tab", values: { globe: "", hour: 12, panel: "on" } });
   // The display modes (see src/cells/ and ui/look.js): each mode at cell 3, ASCII at cell 1 and 2,
   // and the Mode tab of the panel.
   for (const mode of ["pixel", "mosaic", "ascii", "dots", "braille"]) {
@@ -568,7 +569,7 @@ function getCases() {
   cases.push({
     name: "globe-phone-sideways-panel",
     size: "844,390",
-    values: { globe: "", hour: 12, panel: "on", keys: "v" },
+    values: { globe: "", hour: 12, panel: "on", keys: "h" },
   });
   // The way between the globe and the scene (see globe-transition.js), the same for the way in and
   // the way out: the zoom, the scene half faded in over the globe (also in a display mode), the scene

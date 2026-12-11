@@ -61,6 +61,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 53  | 2026-12-11 | [Fewer modes, no flicker](#53-fewer-modes-no-flicker)                                                                       |
 | 54  | 2026-12-11 | [The Globe view, and an afk run](#54-the-globe-view-and-an-afk-run)                                                         |
 | 55  | 2026-12-11 | [Snowy mountains, and the review of the afk run](#55-snowy-mountains-and-the-review-of-the-afk-run)                         |
+| 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -319,7 +320,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: a click on a city zooms 16 times in 1.5 seconds, then the scene opens looking up at the sky, and the camera sinks down to the normal view in 1 second. With "reduce motion", it switches at once.
 - Fixed: zoom frames went from about 34 ms to about 12 ms: from 2 times the size, the globe is worked out in 2 x 2 blocks.
 - Added: the way out of the scene: the camera rises to the sky, the globe fades in and zooms out, the reverse of the way in. The way in now fades the scene in over the end of the zoom, and the sink takes 1.5 seconds with an ease in and out, so the motion never stops. A press while it runs turns it back. Learned: the zoom frames took about 12 ms, so the slow-device rule cut them to 30 frames a second; the way now always draws at 60.
-- Changed: Now, a time of day and a season turn the globe back to the place, so a jump to the night does not leave it on the far side.
+- Changed: Now and a time of day turn the globe back to the place, so a jump to the night does not leave it on the far side.
 - Changed: the panel has the tabs World, View, Mode and i. The Sky row is in the World tab, and the credits are in the i tab at the right end (key I). In View, Up and Down switch the view and Left and Right step the tour.
 - Changed: the globe card says "Your location" with a house for the visitor's own place. Another place gets a pin before its name, like "Oslo, Norway", so the name is not said twice.
 - Fixed: the panel slid up and down while the time ran, with 12-hour times and long scene names. The panel header is now a grid with fixed lines. Learned: a wrapping row that holds changing text moves everything around it.
@@ -328,3 +329,10 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: a short README for first-time visitors; the full feature list is in `docs/features.md`.
 
 ![The globe at dusk on the equinox](../media/globe.png)
+
+## 56. The tabs follow the view
+
+- Added: the Globe and Scene tabs. They switch the view, and the lit one follows the view also when it changes elsewhere (a city click, "Use my location", the edit mode). The globe hides the seasons, Tour and Sky, so Now stands first.
+- Added: the S key, the Keys switch in the i tab, and one height for all tabs, so the tab row does not jump.
+- Changed: the Day row is now Speed. The key hints sit on their own rows. On the tabs, an arrow moves the focus and Enter opens the tab, because Globe and Scene switch the view.
+- Removed: the View row, and the W and V keys.

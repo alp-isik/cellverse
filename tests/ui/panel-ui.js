@@ -51,6 +51,15 @@ function getOpenTab() {
   return page.getAttribute('#panel [role="tab"][aria-selected="true"]', "id");
 }
 
+// The view tab lights when the view changes, also from outside the panel, within a few updates of it.
+function waitForOpenTab(tabId) {
+  return page.waitForFunction(
+    (id) => document.querySelector('#panel [role="tab"][aria-selected="true"]').id === id,
+    tabId,
+    { timeout: 3000 },
+  );
+}
+
 // When the climate of the place comes in, ?season=winter moves the date to the middle month of its
 // winter (see followTestSeason in world-tab.js). The climate can come late on a slow machine, so a
 // test that reads or sets the date waits for that move first.
@@ -181,23 +190,70 @@ describe("the Mode tab", () => {
 });
 
 describe("the keys", () => {
-  it("opens the World tab with W, the View tab with V, the Mode tab with M and the i tab with I", async () => {
+  it("opens the Globe tab with G, the Scene tab with S, the Mode tab with M and the i tab with I", async () => {
+    assert.equal(await getOpenTab(), "tab-scene");
+    const tabs = await page.$$eval('#panel [role="tab"]', (buttons) => buttons.map((b) => b.id));
+    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-mode", "tab-info"]);
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-mode");
-    await page.keyboard.press("v");
-    assert.equal(await getOpenTab(), "tab-view");
-    assert.equal(await page.isVisible('[data-view="globe"]'), true);
-    assert.equal(await page.isVisible('[data-season="winter"]'), false);
     assert.equal(await page.isVisible('[data-weather="clear"]'), false);
+    await page.keyboard.press("g");
+    assert.equal(await getOpenTab(), "tab-globe");
+    assert.equal(
+      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      true,
+    );
     await page.keyboard.press("i");
     assert.equal(await getOpenTab(), "tab-info");
     assert.match(await page.textContent("#info-rows"), /Made by Alp Işık/);
-    assert.equal(await page.isVisible('[data-view="globe"]'), false);
-    await page.keyboard.press("w");
-    assert.equal(await getOpenTab(), "tab-world");
-    // The weather is part of the world: the Sky row is in the World tab.
+    // M and I do not change the view.
+    assert.equal(
+      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      true,
+    );
+    await page.keyboard.press("s");
+    assert.equal(await getOpenTab(), "tab-scene");
+    assert.equal(
+      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      false,
+    );
     assert.equal(await page.isVisible('[data-weather="clear"]'), true);
-    assert.equal(await page.isVisible('[data-tour="slow"]'), false);
+    assert.equal(await page.isVisible('[data-tour="slow"]'), true);
+    // G on the globe goes back to the scene, from any tab.
+    await page.keyboard.press("g");
+    await page.keyboard.press("m");
+    await page.keyboard.press("g");
+    assert.equal(await getOpenTab(), "tab-scene");
+  });
+
+  it("moves 1 hour with Left and Right on the globe, and does nothing with Up and Down there", async () => {
+    await page.keyboard.press("Space");
+    await page.keyboard.press("g");
+    const getPickedWeather = () =>
+      page.getAttribute("[data-weather][aria-pressed=true]", "data-weather");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await getPickedWeather(), "");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(
+      () => document.getElementById("panel-hour").getAttribute("aria-valuetext").startsWith("13:"),
+      null,
+      { timeout: 3000 },
+    );
+  });
+
+  it("does nothing with the keys of the seasons and the tour on the globe", async () => {
+    await page.keyboard.press("g");
+    const seasonBefore = await importInPage(
+      "/src/core/test-values.js",
+      'return module.getTestValue("season")',
+    );
+    await page.keyboard.press("2");
+    await page.keyboard.press("t");
+    assert.equal(
+      await importInPage("/src/core/test-values.js", 'return module.getTestValue("season")'),
+      seasonBefore,
+    );
+    assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
   });
 
   it("puts the i tab on its own at the right end of the tab row", async () => {
@@ -213,7 +269,7 @@ describe("the keys", () => {
     assert.ok(infoRight - modeRight > 200, "the i tab stands next to the Mode tab");
   });
 
-  it("steps the weather of the Sky row with Up and Down in the World tab, and the hour stays", async () => {
+  it("steps the weather of the Sky row with Up and Down in the Scene tab, and the hour stays", async () => {
     const getPickedWeather = () =>
       page.getAttribute("[data-weather][aria-pressed=true]", "data-weather");
     const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
@@ -227,25 +283,6 @@ describe("the keys", () => {
       buttons.at(-1).getAttribute("data-weather"),
     );
     assert.equal(await getPickedWeather(), lastWeather);
-    assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
-  });
-
-  it("steps the tour with Left and Right in the View tab, and switches the view with Up and Down", async () => {
-    const getPickedTour = () => page.getAttribute("[data-tour][aria-pressed=true]", "data-tour");
-    const getPickedView = () => page.getAttribute("[data-view][aria-pressed=true]", "data-view");
-    const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
-    await page.keyboard.press("v");
-    assert.equal(await getPickedTour(), "");
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await getPickedTour(), "paused");
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    // Around at the start: the last button, Fast.
-    assert.equal(await getPickedTour(), "fast");
-    await page.keyboard.press("ArrowDown");
-    assert.equal(await getPickedView(), "globe");
-    await page.keyboard.press("ArrowUp");
-    assert.equal(await getPickedView(), "scene");
     assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), hourBefore);
   });
 
@@ -281,7 +318,7 @@ describe("the keys", () => {
     assert.equal(await getPickedMode(), "pixel");
   });
 
-  it("moves the hour with Right in the World tab, and leaves the cell size alone", async () => {
+  it("moves the hour with Right in the Scene tab, and leaves the cell size alone", async () => {
     const statusBefore = await page.textContent("#panel-status");
     assert.match(statusBefore, /12:\d\d/);
     await page.keyboard.press("ArrowRight");
@@ -303,6 +340,103 @@ describe("the keys", () => {
     await page.keyboard.press("m");
     assert.equal(await page.isVisible("#panel"), true);
     assert.equal(await getOpenTab(), "tab-mode");
+  });
+});
+
+describe("the Globe and Scene tabs", () => {
+  function isGlobeChosen() {
+    return importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()");
+  }
+
+  it("switch the view with a click, and the other tabs do not", async () => {
+    await page.click("#tab-globe");
+    assert.equal(await isGlobeChosen(), true);
+    assert.equal(await getOpenTab(), "tab-globe");
+    await page.click("#tab-mode");
+    await page.click("#tab-info");
+    assert.equal(await isGlobeChosen(), true);
+    await page.click("#tab-scene");
+    assert.equal(await isGlobeChosen(), false);
+    assert.equal(await getOpenTab(), "tab-scene");
+  });
+
+  it("light the Globe tab with ?globe in the address, and the Scene tab in the edit mode", async () => {
+    await openPage("?season=winter&hour=12&globe");
+    await page.waitForSelector("#panel:not([hidden])");
+    assert.equal(await getOpenTab(), "tab-globe");
+    await openPage("?season=winter&hour=12&globe&edit");
+    await page.waitForSelector("#panel:not([hidden])");
+    assert.equal(await getOpenTab(), "tab-scene");
+    // E turns the edit mode off: the globe shows again, and its tab lights.
+    await page.keyboard.press("e");
+    assert.equal(await getOpenTab(), "tab-globe");
+    // The Globe tab ends the edit mode, which always shows the scene.
+    await page.keyboard.press("e");
+    assert.equal(await getOpenTab(), "tab-scene");
+    await page.click("#tab-globe");
+    assert.equal(await isGlobeChosen(), true);
+    assert.equal(await page.getAttribute("#panel-edit", "aria-pressed"), "false");
+  });
+
+  it("light the Scene tab when the view changes outside the panel", async () => {
+    await page.keyboard.press("g");
+    assert.equal(await getOpenTab(), "tab-globe");
+    await importInPage("/src/background/globe/globe.js", "module.setGlobeShown(false)");
+    await waitForOpenTab("tab-scene");
+    // With Mode open, Mode stays open.
+    await page.keyboard.press("m");
+    await importInPage("/src/background/globe/globe.js", "module.setGlobeShown(true)");
+    await page.waitForTimeout(500);
+    assert.equal(await getOpenTab(), "tab-mode");
+  });
+
+  it("hide the seasons, the Tour and the Sky on the globe, and Now stands first", async () => {
+    const getShown = () =>
+      Promise.all(
+        ['[data-season="winter"]', '[data-tour="slow"]', '[data-weather=""]', "#panel-now"].map(
+          (selector) => page.isVisible(selector),
+        ),
+      );
+    assert.deepEqual(await getShown(), [true, true, true, true]);
+    await page.click("#tab-globe");
+    assert.deepEqual(await getShown(), [false, false, false, true]);
+    const firstRow = await page.$$eval(".panel-first-row > *", (parts) =>
+      parts
+        .filter((part) => part.checkVisibility({ visibilityProperty: true }))
+        .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+        .map((part) => part.id || part.getAttribute("aria-label") || part.className),
+    );
+    assert.equal(firstRow[0], "panel-now");
+  });
+
+  it("end the tour when the globe opens", async () => {
+    await page.keyboard.press("t");
+    assert.equal(await page.getAttribute('[data-tour="slow"]', "aria-pressed"), "true");
+    await page.click("#tab-globe");
+    assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
+  });
+
+  it("keep the panel the same height in every tab, so the tab row does not jump", async () => {
+    for (const viewport of [
+      { width: 1280, height: 720 },
+      { width: 900, height: 700 },
+      { width: 390, height: 844 },
+      { width: 320, height: 568 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const places = [];
+      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-info", "#tab-globe"]) {
+        await page.click(tab);
+        places.push(
+          await page.evaluate(() => ({
+            tabTop: document.getElementById("tab-scene").getBoundingClientRect().top,
+            boxHeight: document.querySelector(".panel-box").getBoundingClientRect().height,
+          })),
+        );
+      }
+      const texts = places.map((place) => `${place.tabTop} ${place.boxHeight}`);
+      assert.equal(new Set(texts).size, 1, `${viewport.width} wide: ${texts.join(", ")}`);
+    }
   });
 });
 
@@ -349,7 +483,7 @@ describe("on a phone", () => {
       await page.setViewportSize(viewport);
       await page.reload();
       await page.click("#panel-show");
-      for (const tab of ["#tab-world", "#tab-view", "#tab-mode", "#tab-info"]) {
+      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-info"]) {
         await page.click(tab);
         const misplaced = await page.evaluate(() =>
           [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-label")]
@@ -478,7 +612,6 @@ describe("less motion (prefers-reduced-motion)", () => {
     await openPage("?tour=slow&hour=12", { reducedMotion: "reduce" });
     await page.waitForSelector("#panel:not([hidden])");
     assert.equal(await page.getAttribute('[data-tour="paused"]', "aria-pressed"), "true");
-    await page.click("#tab-view");
     await page.click('[data-tour="slow"]');
     const positions = [];
     for (let sample = 0; sample < 10; sample += 1) {
@@ -564,8 +697,9 @@ describe("the scene", () => {
 });
 
 describe("the Globe view", () => {
-  function getPickedView() {
-    return page.getAttribute('[data-view][aria-pressed="true"]', "data-view");
+  // The lit view tab of the panel: "globe" or "scene".
+  async function getPickedView() {
+    return (await getOpenTab()).replace("tab-", "");
   }
 
   function waitForLabel(pattern) {
@@ -602,22 +736,20 @@ describe("the Globe view", () => {
     await page.mouse.up();
   }
 
-  it("shows the Earth with G, and the scene again with the View row", async () => {
+  it("shows the Earth with G, and the scene again with the Scene tab", async () => {
     await page.keyboard.press("g");
     assert.equal(await getPickedView(), "globe");
     assert.match(await getAddress(), /[?&]globe/);
     await waitForLabel(/^The Earth from space, with a dot on /);
 
-    await page.keyboard.press("v");
-    await page.click('[data-view="scene"]');
+    await page.click("#tab-scene");
     assert.equal(await getPickedView(), "scene");
     assert.doesNotMatch(await getAddress(), /[?&]globe/);
     await waitForLabel(/^A pixel-art scene of /);
   });
 
   it("stays after a reload", async () => {
-    await page.keyboard.press("v");
-    await page.click('[data-view="globe"]');
+    await page.click("#tab-globe");
     await page.reload();
     await page.waitForSelector("#panel:not([hidden])");
     assert.equal(await getPickedView(), "globe");
@@ -987,6 +1119,7 @@ describe("the Globe view", () => {
     await page.context().grantPermissions(["geolocation"]);
     await page.click("#place-locate");
     await waitForLabel(/^A pixel-art scene of /);
+    await waitForOpenTab("tab-scene");
     const saved = await page.evaluate(() => localStorage.getItem("digitalClockPlace"));
     assert.deepEqual(JSON.parse(saved), { latitude: 35.69, longitude: 139.69 });
   });
@@ -1022,7 +1155,7 @@ describe("the Globe view", () => {
     return box.x;
   }
 
-  it("turns back to the place after a jump in time: a time of day, Now and a season", async () => {
+  it("turns back to the place after a jump in time: a time of day and Now", async () => {
     await openGlobeWithMap();
     await page.keyboard.press("Space");
     // ?season= moves the date after the page loads, so the first view is not exactly on the place. A
@@ -1052,7 +1185,6 @@ describe("the Globe view", () => {
     };
     // Night is about 12 hours later: without the turn back, the place would be on the far side.
     await turnAwayAndClick('[data-jump="night"]');
-    await turnAwayAndClick('[data-season="summer"]');
     await turnAwayAndClick("#panel-now");
   });
 
@@ -1142,46 +1274,59 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.match(valueText ?? "", /^12:\d\d$/);
   });
 
-  it("moves between the tabs with the arrow keys, and only the open tab is in the Tab order", async () => {
+  it("moves the focus between the tabs with the arrow keys, opens one with Enter, and only the open tab is in the Tab order", async () => {
+    const getFocusId = () => page.evaluate(() => document.activeElement.id);
     const statusBefore = await page.textContent("#panel-status");
-    assert.equal(await page.getAttribute("#tab-world", "tabindex"), "0");
-    assert.equal(await page.getAttribute("#tab-view", "tabindex"), "-1");
+    assert.equal(await page.getAttribute("#tab-globe", "tabindex"), "-1");
+    assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "0");
     assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-info", "tabindex"), "-1");
-    await page.focus("#tab-world");
+    await page.focus("#tab-scene");
+    // An arrow only moves the focus: the Mode tab does not open, and from Scene to Globe the view
+    // does not change.
     await page.keyboard.press("ArrowRight");
-    assert.equal(await getOpenTab(), "tab-view");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-view");
-    assert.equal(await page.getAttribute("#tab-view", "tabindex"), "0");
+    assert.equal(await getFocusId(), "tab-mode");
+    assert.equal(await getOpenTab(), "tab-scene");
     await page.keyboard.press("ArrowRight");
-    assert.equal(await getOpenTab(), "tab-mode");
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await getOpenTab(), "tab-info");
-    assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
+    assert.equal(await getFocusId(), "tab-info");
     // Around at the end: the first tab.
     await page.keyboard.press("ArrowRight");
-    assert.equal(await getOpenTab(), "tab-world");
+    assert.equal(await getFocusId(), "tab-globe");
+    assert.equal(await getOpenTab(), "tab-scene");
+    await page.waitForFunction(() => !document.documentElement.classList.contains("globe-shown"));
     await page.keyboard.press("End");
-    assert.equal(await getOpenTab(), "tab-info");
+    assert.equal(await getFocusId(), "tab-info");
     await page.keyboard.press("Home");
-    assert.equal(await getOpenTab(), "tab-world");
+    assert.equal(await getFocusId(), "tab-globe");
     await page.keyboard.press("ArrowLeft");
+    assert.equal(await getFocusId(), "tab-info");
+    await page.keyboard.press("Enter");
     assert.equal(await getOpenTab(), "tab-info");
-    await page.keyboard.press("ArrowLeft");
-    assert.equal(await getOpenTab(), "tab-mode");
+    assert.equal(await page.getAttribute("#tab-info", "tabindex"), "0");
+    assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "-1");
+    // Space on the Globe tab opens it, and the globe with it.
+    await page.keyboard.press("Home");
+    await page.keyboard.press(" ");
+    assert.equal(await getOpenTab(), "tab-globe");
+    assert.equal(
+      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      true,
+    );
     // The arrow keys on a tab do not move the hour.
     assert.equal((await page.textContent("#panel-status")).slice(0, 15), statusBefore.slice(0, 15));
   });
 
-  it("turns the single-key shortcuts off and on, and keeps the choice", async () => {
+  it("turns the single-key shortcuts off and on with Keys in the i tab, and keeps the choice", async () => {
+    await page.click("#tab-info");
     await page.click("#panel-keys");
     assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "false");
     await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-world");
+    assert.equal(await getOpenTab(), "tab-info");
     await page.reload();
     await page.waitForSelector("#panel:not([hidden])");
     await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-world");
+    assert.equal(await getOpenTab(), "tab-scene");
+    await page.click("#tab-info");
     await page.click("#panel-keys");
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-mode");
@@ -1241,7 +1386,7 @@ describe("the panel for screen readers and the keyboard", () => {
   it("keeps the top of the panel on a low screen (320 x 256)", async () => {
     await openPage("?season=winter&hour=12", { viewport: { width: 320, height: 256 } });
     await page.waitForSelector("#background[aria-label]", { state: "attached" });
-    await page.keyboard.press("w");
+    await page.keyboard.press("s");
     await page.waitForSelector("#panel:not([hidden])");
     const top = await page.$eval("#panel", (panel) => panel.getBoundingClientRect().top);
     assert.ok(top >= 0, `the panel starts at ${top} px`);
@@ -1249,6 +1394,7 @@ describe("the panel for screen readers and the keyboard", () => {
 
   it("shows a focus ring in Windows High Contrast, where shadows are removed", async () => {
     await page.emulateMedia({ forcedColors: "active" });
+    await page.keyboard.press("i");
     await page.focus("#panel-keys");
     // Outside High Contrast the outline is see-through; there the system gives it a color.
     const [style, color] = await page.$eval("#panel-keys", (button) => {
@@ -1262,7 +1408,7 @@ describe("the panel for screen readers and the keyboard", () => {
   it("does not use a key typed in the city search as a shortcut", async () => {
     await page.click("#place");
     await page.keyboard.type("m");
-    assert.equal(await getOpenTab(), "tab-world");
+    assert.equal(await getOpenTab(), "tab-scene");
   });
 
   it("makes the text twice as big at 200 % browser zoom", async () => {
@@ -1306,6 +1452,9 @@ describe("the panel at rest", () => {
 
   it("only wakes up on a tap on a faded button, and does not press it", async () => {
     await openPage("?season=winter&hour=12", { hasTouch: true });
+    // The Keys button is in the i tab.
+    await page.waitForSelector("#panel:not([hidden])");
+    await page.keyboard.press("i");
     await page.waitForFunction(() => document.body.classList.contains("panel-resting"), null, {
       timeout: 8000,
     });
@@ -1373,7 +1522,7 @@ describe("the panel at rest", () => {
 
 describe("the panel colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
-    for (const tab of ["#tab-world", "#tab-view", "#tab-mode", "#tab-info"]) {
+    for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-info"]) {
       await page.click(tab);
       const texts = await getTextAndBackgrounds(
         "#panel .panel-tab, #panel .key, #panel .panel-hint, #panel .panel-label, " +
