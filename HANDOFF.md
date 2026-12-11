@@ -58,7 +58,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 
 - In the Globe view the arrow keys move the hour, and a drag turns the globe. The place shows 35 degrees above the middle, so the clock does not cover its dot. (818521f)
 - The world map is a 156 KB PNG made from the land files by `tools/globe/build-world-map.py`, so the page asks no outside service.
-- Code review fixes (next commit): the globe tilt stops at a pole, a second finger does not turn the globe, the edit mode always shows the scene (and the label and View buttons say so), the tools wait for the world map with a promise, and the "globe dusk" speed case now measures the real redraw: 16 ms a frame on a 4x slower processor at a fast day.
+- Code review fixes (35418f3): the globe tilt stops at a pole, a second finger does not turn the globe, the edit mode always shows the scene (and the label and View buttons say so), the tools wait for the world map with a promise, and the "globe dusk" speed case now measures the real redraw: 16 ms a frame on a 4x slower processor at a fast day.
 - `/simplify` changes (6071e86): `getCachedCanvas` now follows a part that moved, the shade caches are named after the scene, one PNG reader (`core/grey-png.js`) and one cover-scale function.
 - ESLint uses the same 3 packages as pull-the-lever: `eslint`, `@eslint/js` and `globals`. (004bb9c)
 
