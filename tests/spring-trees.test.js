@@ -31,6 +31,9 @@ describe("getSpringTreeLook", () => {
     expect(getSpringTreeLook()).toBe("plum");
     place.city = { name: "Ulvik", country_code: "NO" };
     expect(getSpringTreeLook()).toBe("apple");
+    // The start place can give the municipality, like Ullensvang for Lofthus.
+    place.city = { name: "Ullensvang", country_code: "NO" };
+    expect(getSpringTreeLook()).toBe("apple");
     // Another Norwegian place keeps the bird cherry.
     place.city = { name: "Bergen", country_code: "NO" };
     expect(getSpringTreeLook()).toBe("birdCherry");
