@@ -169,7 +169,10 @@ const SPRING_TREE_LOOKS = {
 const SPRING_TREE_STYLES = {
   cities: {
     "US/Washington D.C.": "cherry",
-    // The fruit villages of Hardanger, where the apple trees flower along the fjord in May.
+    // The fruit villages of Hardanger, where the apple trees flower along the fjord in May, and their
+    // municipalities, which the start place can give in place of the village.
+    "NO/Ullensvang": "apple",
+    "NO/Kvam": "apple",
     "NO/Ulvik": "apple",
     "NO/Lofthus": "apple",
     "NO/Utne": "apple",
