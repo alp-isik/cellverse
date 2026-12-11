@@ -1,6 +1,6 @@
 // The camera in a tour: it glides from season to season, but jumps for a visitor who asked the system
 // for less motion (prefers-reduced-motion). A camera that jumps does not move between the jumps, so the
-// page can draw at the still frame rate (see frame-rate.js). And the sink after a zoom from the globe.
+// page can draw at the still frame rate (see frame-rate.js).
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -8,11 +8,8 @@ import {
   getSceneAt,
   getSeasonNearCamera,
   getSeasonShareInView,
-  getSinkSteps,
   isCameraMoving,
-  startCameraSink,
   updateCamera,
-  updateCameraSink,
 } from "../src/background/world/camera.js";
 import { SCENES } from "../src/background/world/scenes.js";
 
@@ -89,47 +86,5 @@ describe("getSeasonShareInView and getSeasonNearCamera", () => {
     expect(getSeasonNearCamera(new Date())).toBe("winter");
     camera.position = winterIndex - 0.6;
     expect(getSeasonNearCamera(new Date())).not.toBe("winter");
-  });
-});
-
-// After a zoom from the globe, the scene opens with the camera 60 grid steps up at the sky, and the
-// camera sinks down to the normal view in 1 second, fast at first: 60 * (1 - share) squared.
-describe("the sink after a zoom from the globe", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    camera.isSinkWaiting = false;
-    camera.sinkStartTime = null;
-  });
-
-  it("starts 60 steps up, has a quarter of it left at half time, and ends at 0", () => {
-    expect(getSinkSteps(0)).toBe(60);
-    expect(getSinkSteps(0.5)).toBe(15);
-    expect(getSinkSteps(0.9)).toBeCloseTo(0.6);
-    expect(getSinkSteps(1)).toBe(0);
-    expect(getSinkSteps(5)).toBe(0);
-  });
-
-  it("starts on the next frame of the scene, and moves the camera until it ends", () => {
-    askForLessMotion(false);
-    camera.slideSeconds = 0;
-    camera.isTouring = false;
-    startCameraSink();
-    expect(isCameraMoving()).toBe(true);
-    // The first frame of the new place came 3 seconds later: the sink starts there.
-    expect(updateCameraSink(3)).toBe(60);
-    expect(updateCameraSink(3.5)).toBe(15);
-    expect(isCameraMoving()).toBe(true);
-    expect(updateCameraSink(4)).toBe(0);
-    expect(isCameraMoving()).toBe(false);
-    expect(updateCameraSink(5)).toBe(0);
-  });
-
-  it("does not sink for a visitor who asked for less motion", () => {
-    askForLessMotion(true);
-    camera.slideSeconds = 0;
-    camera.isTouring = false;
-    startCameraSink();
-    expect(isCameraMoving()).toBe(false);
-    expect(updateCameraSink(3)).toBe(0);
   });
 });
