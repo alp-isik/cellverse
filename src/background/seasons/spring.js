@@ -1,6 +1,7 @@
 // Spring: mountains behind a lake (or the sea, a river or fields, see water.js), a flower meadow,
 // trees that fit the place and butterflies. The trees are fresh green, cream-white bird cherry in the
-// Nordic countries, or pink cherry in Japan.
+// Nordic countries, pink cherry in Japan, Korea and Washington D.C., apple blossom in Hardanger, or
+// white plum blossom in China.
 
 import {
   FINE_PIXEL,
@@ -147,12 +148,39 @@ const SPRING_TREE_LOOKS = {
     petals: ["#e27aa8", "#f8c6dc"],
     fallenLeaves: ["#e27aa8", "#f8c6dc", "#e27aa8"],
   },
+  // Apple blossom: green leaves below, white flowers with a pink blush on top.
+  apple: {
+    blossomTree: ["#2f6b2a", "#5a9a3a", "#eebccb", "#fcf0f3"],
+    blossomBush: ["#b8949f", "#e4c6d0", "#faecf0"],
+    petals: ["#eebccb", "#fcf0f3"],
+    fallenLeaves: ["#eebccb", "#fcf0f3", "#eebccb"],
+  },
+  // Plum blossom: it flowers before the leaves come, so a white crown with the soft grey-brown of the
+  // branches in its shade.
+  plum: {
+    blossomTree: ["#8a7468", "#b8a89e", "#ebe6de", "#fefcf8"],
+    blossomBush: ["#a8988e", "#dcd6cc", "#f8f6f0"],
+    petals: ["#e6e2da", "#fefcf8"],
+    fallenLeaves: ["#e6e2da", "#fefcf8", "#e6e2da"],
+  },
 };
 
 // Which spring trees a place gets, by the same rule as its buildings (see place-style.js).
 const SPRING_TREE_STYLES = {
-  cities: {},
-  countries: { JP: "cherry" },
+  cities: {
+    "US/Washington D.C.": "cherry",
+    // The fruit villages of Hardanger, where the apple trees flower along the fjord in May.
+    "NO/Ulvik": "apple",
+    "NO/Lofthus": "apple",
+    "NO/Utne": "apple",
+    "NO/Kinsarvik": "apple",
+    "NO/Odda": "apple",
+    "NO/Jondal": "apple",
+    "NO/Eidfjord": "apple",
+    "NO/Norheimsund": "apple",
+    "NO/Øystese": "apple",
+  },
+  countries: { JP: "cherry", KR: "cherry", CN: "plum" },
   regions: { nordic: "birdCherry" },
   general: "green",
 };
@@ -160,7 +188,7 @@ const SPRING_TREE_STYLES = {
 // The last spring colors for each tree look, so the colors are not copied in every frame.
 const springColorsByLook = {};
 
-// The name of the spring trees of the shown place: "green", "birdCherry" or "cherry".
+// The name of the spring trees of the shown place, a key of SPRING_TREE_LOOKS, like "birdCherry".
 export function getSpringTreeLook() {
   return pickPlaceStyle(SPRING_TREE_STYLES, place.city);
 }

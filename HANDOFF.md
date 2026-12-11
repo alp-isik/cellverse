@@ -6,7 +6,7 @@ Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13
 
 ## Now
 
-Task 10: more blossom trees by place (PLAN Next): pink cherry in Korea and Washington D.C., apple blossom in the Hardanger villages, white plum blossom in China, through `SPRING_TREE_STYLES` and `SPRING_TREE_LOOKS` in `src/background/seasons/spring.js`. Next: unit tests in `tests/spring-trees.test.js`, screenshot cases `spring-trees-*`, then commit.
+Close cellverse again after task 10: a fresh code review of the task 10 commit, the report lines, then Run closed and Now empty.
 
 ## Tasks
 
@@ -21,7 +21,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 7. [x] A user test of the Globe view, and UI tests for its controls (the UI tests had none). 4 new UI tests in `tests/ui/panel-ui.js`: G and the View row (with `?globe` and the screen reader text), a reload keeps it, a drag turns it but a drag on the panel does not (this test failed with the panel rule taken out), the edit mode shows the scene. The user test in Chrome found no bug and no console error: the dot shows at night, in the tour, on a phone held upright, in a narrow window and after a city search (Tokyo); Mosaic and ASCII show it; the fastest day keeps 17 ms frames; a drag back from the pole moves at once. Found: no key turns the globe (Needs you 5). From the code review: G in the edit mode turned the globe on but never off; it now flips your pick (a new UI test failed before the fix).
 8. [x] The live checks of the Overpass box question and the climate of searched cities (PLAN, Later): blocked, both stay open in `PLAN.md`. Every Open-Meteo archive request answered 429, also at 04:19. The cause was ours: each UI test and speed page is a new browser window with an empty storage, so it asked the 10 years of climate again (about 261 of the 5,000 calls an hour each). Now `newTestPage` in `tools/test-browser.js` blocks the archive and Overpass for the UI tests and the speed tool (the screenshot and GIF tools blocked them already). Later (04:58) overpass-api.de answered that this network is banned for good (Needs you 9), and the mirror's database was down. Open-Meteo: "Daily API request limit exceeded". Checked: UI tests 36/36, unit tests 293, lint, format, `npm run speed`, and a request list that shows both blocked. From the code review (no bugs): the Overpass pattern now matches only the server address, and the file header names every tool that uses it.
 9. [x] An accessibility check of the panel and the page controls (a background agent with Playwright: the keyboard, names and states, live text, less motion, contrast, 200% zoom, 320 px). Fixed: the panel scrolls on a low screen (320 x 256) or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast (a see-through outline the system colors); a picked city's name is read out at once when the focus goes back to the place name (it waited up to 250 ms); W or M moves the focus to the open tab when its button hides (it stayed on a hidden button); Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (the slider now counts minutes, 0 to 1439). Checked: 6 new UI tests, each failed on the old code (42/42 pass), unit tests 293, lint, build, and 13 panel screenshots: the same except a 3 px strip at the slider thumb (12:00 is a fraction of a pixel further right on the minute scale). Not fixed: Needs you 7 and 8, and Skipped. From the code review: on the minute scale the slider got stuck on about 1 minute in 3 while paused (01:39 showed as 01:38, from a tiny rounding error in `wrapHour`), and the spoken time showed the minute before; one `getMinuteOfDay` now rounds to whole milliseconds first, for both (a test from 01:39 failed before). The High Contrast test now checks that the ring has a color.
-10. [ ] More blossom trees by place: cherry in Korea and Washington D.C., apple blossom in Hardanger, plum blossom in China.
+10. [x] More blossom trees by place (PLAN Next): pink cherry in Korea and Washington D.C., apple blossom (white with a pink blush) in 9 Hardanger villages (Ulvik, Lofthus, Utne, Kinsarvik, Odda, Jondal, Eidfjord, Norheimsund, Øystese), and white plum blossom in China. The names come from the geocoding API the page uses. Checked: unit tests (294), 2 new screenshot cases (`spring-trees-beijing`, `spring-trees-ulvik`), the 3 old tree cases the same; the first plum colors read as brown balls, so the shade is now a soft grey-brown.
 
 ## Report
 
@@ -50,6 +50,8 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 
 9. **overpass-api.de has banned this network for good.** At 04:58 its status page said: queries "permanently banned", install your own Overpass or use a paid service, and do not contact the admins. The likely cause: until task 8, each UI test page and each speed page asked it for the water of the start place (dozens of requests per test run); the tests now block it. What it means: on your home network the page always falls back to the mirror (overpass.private.coffee), and when the mirror fails too (its database was down at 04:58), the water comes from the land grid. Visitors on other networks are not affected. Options: (a) build the water facts offline, like the land files (`tools/land/`), from OpenStreetMap's water and coastline data: no live API, no ban, no wait; (b) add a third public server to `OVERPASS_URLS`; (c) leave it. My pick: a, as its own planned task (a new build tool and a bigger data file).
 
+10. **The tractor on the farm road** (your PLAN item). The fields are drawn inside the cached land, under the far trees and the city skyline. A moving tractor must be drawn in every frame, so: (a) split the cached land of the 5 field scenes and the joins in two around the road, and draw the tractor between them (one more picture copy per frame); (b) draw it on top of the cached land, where it can drive in front of a far tree or a building; (c) wait. My pick: a, planned with you, since it changes how 5 scenes cache.
+
 ### What you see now
 
 - G, or Globe in the View row, shows the Earth from space: real land, sea and big lakes, the day and night line for the shown time, city lights at night, a red dot on the place. Drag to turn it. The arrow keys still move the hour. (818521f, aed0116)
@@ -58,6 +60,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - The northern lights fade in and out with the winter ground during a slide and the tour, and the birds follow the scene in view. (85dadfc)
 - No change for the houses: the cabin overlaps no tree. (cc85d15)
 - `npm run lint` (ESLint) runs locally and in CI. (004bb9c)
+- In spring, Seoul and Washington D.C. get pink cherry trees, the Hardanger villages apple blossom, and Chinese cities white plum blossom (task 10 commit).
 - Keyboard and screen reader fixes: the panel scrolls on a low screen, the focus ring shows in High Contrast, a picked city is read out at once, W or M keeps the focus on a shown part, Tab out of the search closes it, and the hour slider steps 1 minute (task 9 commit).
 - A UI test or speed run no longer uses up the free climate quota of the PC, so the real page keeps its climate after a test run. The 2 live checks wait for another day (task 8).
 
@@ -79,6 +82,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - Code review fixes (35418f3): the globe tilt stops at a pole, a second finger does not turn the globe, the edit mode always shows the scene (and the label and View buttons say so), the tools wait for the world map with a promise, and the "globe dusk" speed case now measures the real redraw: 16 ms a frame on a 4x slower processor at a fast day.
 - `/simplify` changes (6071e86): `getCachedCanvas` now follows a part that moved, the shade caches are named after the scene, one PNG reader (`core/grey-png.js`) and one cover-scale function.
 - The UI tests and the speed tool block the Open-Meteo archive and Overpass (`newTestPage` in `tools/test-browser.js`), so they show the calendar season and the land grid, as the page does offline. The screenshot tool did that already. (task 8 commits)
+- Task 10: Korea gets the cherry, not the plum (the plan named both; one look per place, and the cherry is Korea's best-known spring sight). A name key catches every place with that name: "NO/Lofthus" also catches Lofthus in Oslo, and "NO/Ulvik" another Ulvik in Vestland.
 - ESLint uses the same 3 packages as pull-the-lever: `eslint`, `@eslint/js` and `globals`. (004bb9c)
 
 ### Skipped and not checked
@@ -95,6 +99,7 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - Not checked by a screenshot: an edge tree in a cloud shadow in front of the people (no case has one). The code is the same shade pass, run again in that strip.
 - Task 8: the 2 live checks (the Overpass box question, the climate of searched cities) did not run: Open-Meteo used up its daily limit, overpass-api.de has banned this network (Needs you 9), and the mirror's database was down. Both stay open in `PLAN.md`. Chrome logs "Failed to load resource" for each blocked request in the UI tests; no test reads the console, so nothing fails.
 - Task 9, not fixed: the hour slider updates its spoken time 5 times a second, so at a fast day a screen reader on the slider may read each new minute (a fix needs a choice: stop it while the slider has the focus, or speak less often). Not checked: a real screen reader, Firefox and Safari, touch, the edit mode.
+- Not built from PLAN Next: the tractor on the farm road (Needs you 10) and the type checks (`typescript` is a new package that none of your repos uses).
 - No stash.
 
 ### Ideas

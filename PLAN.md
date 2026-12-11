@@ -69,7 +69,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 - [ ] **The tour shows other parts of the town** (Alp, 2026-11-25: "we see like opera house 2 times"). Each scene of the ring shows another slice of the skyline and other landmarks of the city, so the tour does not repeat itself.
 - [ ] **Overhead wires in Japan** (Alp, 2026-11-25): utility poles with many power lines along the streets, a well-known look of Tokyo and other Japanese cities. Part of the Japan style (`places/building-styles.js`).
 - [ ] **Windows that light up and go dark one by one at night.** Now each window is on or off all night, because the buildings are cached.
-- [ ] **More blossom trees by place:** pink cherry in Korea and Washington DC, apple blossom in Hardanger, white plum blossom in China and Korea.
+- [x] **More blossom trees by place:** pink cherry in Korea and Washington DC, apple blossom in Hardanger, white plum blossom in China and Korea. Done in the afk run of 2026-12-11; Korea got the cherry (one look per place).
 
 ### 3. More steps
 
