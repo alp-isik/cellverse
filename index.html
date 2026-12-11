@@ -33,23 +33,14 @@
 
     <div id="clock-container">
       <!-- In the Globe view, the place name, the clock and the weather line form the place card in the
-           top right corner (see place-card.js). -->
+           top right corner, with the same parts as in the scene (see styles.css). -->
       <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
-             A click opens the city search right under it (see city-search.js). While a searched city
-             shows, a house next to the name goes back to the visitor's own place. In the card of the
-             Globe view, the house also shows on a visit with no saved place: a click asks the browser
-             for the location, and the globe zooms into it (see place-card.js). -->
+             A click opens the city search right under it (see city-search.js). The house after it
+             shows on every place: at home it says "You are here", on a searched city it goes back to
+             the visitor's own place, and on a visit with no saved place it asks the browser for the
+             location (see home-button.js). -->
       <div id="place-area">
         <div id="place-row">
-          <!-- In the place card, a house before the name of the visitor's own place, and a pin before
-               the name of another place, on the same spot. -->
-          <canvas
-            id="place-house"
-            class="pixel-text"
-            role="img"
-            aria-label="Your location"
-          ></canvas>
-          <canvas id="place-pin" class="pixel-text" aria-hidden="true"></canvas>
           <button
             id="place"
             type="button"
@@ -62,7 +53,7 @@
             <span id="place-text" class="visually-hidden"></span>
             <span class="visually-hidden">Search a city</span>
           </button>
-          <button id="place-home" type="button" title="Go to my location" hidden>
+          <button id="place-home" type="button" title="Go to my location">
             <canvas id="place-home-icon" class="pixel-text" aria-hidden="true"></canvas>
             <span class="visually-hidden">Go to my location</span>
           </button>
@@ -209,8 +200,9 @@
             </div>
             <div class="panel-row">
               <div class="panel-hour-track">
-                <!-- The minute of the day, so an arrow key on it moves 1 minute. world-tab.js colors the
-                     slider like the sky at each hour. -->
+                <!-- The minute of the day, so an arrow key on it moves 1 minute. It is a loop: a drag or
+                     a key past an end goes on into the next day or the day before. world-tab.js
+                     handles that, and colors the slider like the sky at each hour. -->
                 <input
                   id="panel-hour"
                   type="range"

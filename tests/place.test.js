@@ -116,7 +116,7 @@ describe("askForRealLocation", () => {
     expect(canAskForLocation()).toBe(false);
   });
 
-  // The browser asks the visitor only after a click on the house in the place card (see place-card.js).
+  // The browser asks the visitor only after a click on the house (see home-button.js).
   it("does not ask the visitor at load when nothing is saved", async () => {
     localStorage.clear();
     const getCurrentPosition = vi.fn();
