@@ -151,6 +151,8 @@ const UMBRELLA_CLUMPS = [
 
 // The shapes of a stroke tree, as parts of its height: forkShare and crownShare are how high the fork
 // and the middle of the crown are, radiusShare is the radius of the crown. clumps are its leaf clumps.
+// A crown can also give trunkShare, how thick the trunk is at its foot (0.09 when not given), and
+// trunkTwist, how far the middle of the trunk bends to the left (0 when not given: a straight trunk).
 const ROUND_CROWN = { forkShare: 0.35, crownShare: 0.66, radiusShare: 0.33, clumps: CROWN_CLUMPS };
 // A long bare trunk and a wide, flat crown on top.
 export const UMBRELLA_CROWN = {
@@ -158,6 +160,25 @@ export const UMBRELLA_CROWN = {
   crownShare: 0.84,
   radiusShare: 0.4,
   clumps: UMBRELLA_CLUMPS,
+};
+
+// An olive tree: a short, thick, twisted trunk that forks low, and a wide, loose crown of clumps with
+// sky between them. Two low clumps hang in front of the limbs.
+const OLIVE_CLUMPS = [
+  { dx: -0.78, dy: 0.12, size: 0.34, isFront: false },
+  { dx: -0.32, dy: -0.28, size: 0.4, isFront: false },
+  { dx: 0.36, dy: -0.22, size: 0.38, isFront: false },
+  { dx: 0.82, dy: 0.1, size: 0.32, isFront: false },
+  { dx: -0.4, dy: 0.32, size: 0.28, isFront: true },
+  { dx: 0.44, dy: 0.34, size: 0.26, isFront: true },
+];
+export const OLIVE_CROWN = {
+  forkShare: 0.3,
+  crownShare: 0.62,
+  radiusShare: 0.46,
+  clumps: OLIVE_CLUMPS,
+  trunkShare: 0.12,
+  trunkTwist: 0.07,
 };
 
 // The first 3 shades of a clump. Each layer is smaller and moved further to the top left
@@ -244,8 +265,10 @@ export function makeStrokeTree(x, baseY, height, crown = ROUND_CROWN) {
 
   // The trunk is wide at the bottom and thinner at the fork. A limb grows from the fork
   // part of the way to each back clump. The clump's light dabs hide its end.
-  const trunkWidth = Math.max(3.5, toFinePixel(height * 0.09));
+  const trunkWidth = Math.max(3.5, toFinePixel(height * (crown.trunkShare ?? 0.09)));
   const forkWidth = toFinePixel(trunkWidth * 0.6);
+  const trunkTwist = crown.trunkTwist ?? 0;
+  const trunkMiddleX = toFinePixel(x - height * trunkTwist);
   const limbs = clumps
     .filter((clump) => !clump.isFront)
     .map((clump) => {
@@ -257,7 +280,7 @@ export function makeStrokeTree(x, baseY, height, crown = ROUND_CROWN) {
       };
     });
 
-  return { x, baseY, forkY, trunkWidth, forkWidth, clumps, limbs };
+  return { x, baseY, forkY, trunkWidth, forkWidth, trunkTwist, trunkMiddleX, clumps, limbs };
 }
 
 // A stroke tree as a model, with a grass tuft at its foot. getLeaves(colors) gives its 4 leaf shades.
@@ -442,6 +465,18 @@ function drawClumpLayers(clump, leafColors) {
   });
 }
 
+// The trunk of a stroke tree, from its foot to the fork: straight, or bent at its middle.
+function drawTrunk(tree, colors) {
+  if (tree.trunkTwist === 0) {
+    drawLimb(tree.x, tree.baseY, tree.x, tree.forkY, tree.trunkWidth, tree.forkWidth, colors);
+    return;
+  }
+  const middleY = (tree.baseY + tree.forkY) / 2;
+  const middleWidth = toFinePixel((tree.trunkWidth + tree.forkWidth) / 2);
+  drawLimb(tree.x, tree.baseY, tree.trunkMiddleX, middleY, tree.trunkWidth, middleWidth, colors);
+  drawLimb(tree.trunkMiddleX, middleY, tree.x, tree.forkY, middleWidth, tree.forkWidth, colors);
+}
+
 // The colors for drawStrokeTree: the trunk colors from a season's colors, and one set of leaves
 // (4 shades, dark first).
 export function getStrokeTreeColors(colors, leaves) {
@@ -467,7 +502,7 @@ function drawStrokeTree(tree, colors) {
     drawLimb(tree.x, tree.forkY, limb.toX, limb.toY, tree.forkWidth * 0.7, 1, colors);
   });
   backClumps.forEach((clump) => drawClumpLayers(clump, colors.leaves));
-  drawLimb(tree.x, tree.baseY, tree.x, tree.forkY, tree.trunkWidth, tree.forkWidth, colors);
+  drawTrunk(tree, colors);
   sideLimbs.forEach((limb) => {
     drawLimb(tree.x, tree.forkY, limb.toX, limb.toY, tree.forkWidth * 0.7, 1, colors);
   });

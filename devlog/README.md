@@ -70,6 +70,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 65  | 2026-12-11 | [A centered place card](#65-a-centered-place-card)                                                                          |
 | 66  | 2026-12-11 | [Six more landmarks](#66-six-more-landmarks)                                                                                |
 | 67  | 2026-12-11 | [A day bar that loops, and one house for every place](#67-a-day-bar-that-loops-and-one-house-for-every-place)               |
+| 68  | 2026-12-11 | [A desert and dry summer hills](#68-a-desert-and-dry-summer-hills)                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -422,3 +423,14 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Fixed: the gear lines up with its key letter in whole screen pixels. Its 16 rows could not share a middle with the 11 rows of the O.
 - Fixed: the scene place row lines up on the capitals, so the clock no longer moves with accents or descenders in the place name.
 - Learned: the browser's own range input stops at its ends, so a looping slider handles the pointer itself.
+
+## 68. A desert and dry summer hills
+
+- Added: a hot desert scene for Köppen BWh places, in every season: dunes, mesas, date palms, an oasis, a sandy shore by the sea.
+- Added: dry summer hills for Köppen Csa places: gold grass, olive trees, cypresses, a dry-stone wall. Inland in place of the summer lake, by the sea after the beach.
+- Added: a warm haze over the horizon on hot days, which fades across joins and is gone at night.
+- Added: desert clothes (long, light linen and sun hats) and frame plants (agave, boulder, thistle).
+- Changed: a desert place no longer gets the rainforest, the summer lake or the mild winter park.
+- Changed: Istanbul (`?climate=wet`) now has the dry hills after the beach.
+- Fixed: two desert scenes in one join redrew each other's cache every frame (200 ms). Each scene now has its own cache names.
+- Learned: a cache keeps one picture per name, so a scene drawn twice at once needs its own names.
