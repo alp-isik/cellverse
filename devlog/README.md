@@ -281,6 +281,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Changed: a still join keeps its faded sides as one picture: 24 to 17 ms a frame on a 4x slower processor, the same pixels.
 - Added: ESLint with the recommended rules, in CI too.
 - Added: UI tests for the Globe view: G and the View row, a reload with `?globe`, a drag on the globe and on the panel, and the edit mode. A user test of the globe (the tour, Mosaic and ASCII, the fastest day, a phone, a narrow window, a searched city) found no bug.
+- Fixed: G in the edit mode turned the globe on but never off. It now flips the visitor's pick, so the scene stays after the edit mode.
 - Learned: through dawn and dusk about 85 caches draw again once a minute, 91 to 142 ms on a slow device. A tint laid over the cached picture would fix it (a planned task).
 
 ![The Globe view at dusk on the equinox](images/54-globe.png)

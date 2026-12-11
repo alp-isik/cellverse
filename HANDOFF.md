@@ -2,11 +2,11 @@
 
 Review this branch before new work. After the merge, remove this file and the "First: review the `afk` branch" line in `PLAN.md`.
 
-Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, running.
+Run: desktop (MWAI-GAME-COMP), started 2026-12-11 01:14, closed 2026-12-11 02:13, opened again 03:37, closed 03:51.
 
 ## Now
 
-Closing the project again. Done: task 7 (this commit). Next: `/simplify` over the task 7 change, all checks, a fresh `/code-review` of it, then Run closed, Now empty.
+Nothing: the project is closed. The report is below.
 
 ## Tasks
 
@@ -18,7 +18,7 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 4. [x] The sky follows the camera: the northern lights fade in and out with the winter ground during a slide and in the tour, and the bird kind follows the scene in view. Checked: 3 new unit tests; at rest the screenshots are the same, and the joins next to winter now show the lights at half strength (before, a winter click showed them at once over summer). The sky colors still jump with the date (see PLAN.md).
 5. [x] Houses that cut trees: checked, nothing to fix. The cabin is the only building model in a scene and overlaps no tree box; the mild winter park has no house; the skyline stands in front of the far forest by design.
 6. [x] ESLint with the recommended rules: `npm run lint` and a step in CI (`.github/workflows/test.yml`). It found 5 unused `error` names in `catch`, now plain `catch {`. The same 3 packages as pull-the-lever: `eslint`, `@eslint/js`, `globals`.
-7. [x] A user test of the Globe view, and UI tests for its controls (the UI tests had none). 4 new UI tests in `tests/ui/panel-ui.js`: G and the View row (with `?globe` and the screen reader text), a reload keeps it, a drag turns it but a drag on the panel does not (this test failed with the panel rule taken out), the edit mode shows the scene. The user test in Chrome found no bug and no console error: the dot shows at night, in the tour, on a phone held upright, in a narrow window and after a city search (Tokyo); Mosaic and ASCII show it; the fastest day keeps 17 ms frames; a drag back from the pole moves at once. Found: no key turns the globe (Needs you 5).
+7. [x] A user test of the Globe view, and UI tests for its controls (the UI tests had none). 4 new UI tests in `tests/ui/panel-ui.js`: G and the View row (with `?globe` and the screen reader text), a reload keeps it, a drag turns it but a drag on the panel does not (this test failed with the panel rule taken out), the edit mode shows the scene. The user test in Chrome found no bug and no console error: the dot shows at night, in the tour, on a phone held upright, in a narrow window and after a city search (Tokyo); Mosaic and ASCII show it; the fastest day keeps 17 ms frames; a drag back from the pole moves at once. Found: no key turns the globe (Needs you 5). From the code review: G in the edit mode turned the globe on but never off; it now flips your pick (a new UI test failed before the fix).
 
 ## Report
 
@@ -50,6 +50,8 @@ Decided work from `PLAN.md`, in its order. The items with "plan first", the clim
 - No change for the houses: the cabin overlaps no tree. (cc85d15)
 - `npm run lint` (ESLint) runs locally and in CI. (004bb9c)
 
+- The Globe view has UI tests: G and the View row, a reload, a drag, the edit mode. G in the edit mode now turns the globe off too, so the scene stays after the edit mode (5a092d3, closing commit).
+
 ### Demo
 
 Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localhost:5173.
@@ -68,6 +70,8 @@ Run `npm start` (or the VS Code task "Start Cellverse"), and open http://localho
 - ESLint uses the same 3 packages as pull-the-lever: `eslint`, `@eslint/js` and `globals`. (004bb9c)
 
 ### Skipped and not checked
+
+- Task 7: the simplify pass was done by me on the one new test block (about 80 lines), not by 4 agents. The label and View row checks read the state, not the drawing: only the drag test looks at the canvas. Not checked: the `globe-shown` class (the finger rule for the globe) stays on in the edit mode. The UI tests do not run in CI (as before).
 
 - Skipped: the plan items marked "plan first", the climate grid (waits for the CDS account), and your own checks.
 - Not built: shade on the 2 trees in each join and on the hare, fox and squirrel. They are not models. In `PLAN.md`.
