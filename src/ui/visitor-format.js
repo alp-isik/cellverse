@@ -1,10 +1,15 @@
 // How the page writes the time of day, the temperature and the wind speed: in the style of the
-// visitor's own browser language (navigator.language), not of the shown place. A visitor from the US
-// gets 3:45 PM, °F and mph, and a visitor from Norway 15:45, °C and km/h.
-// The time format pick in the i tab of the panel (Auto, 24 h, 12 h) can force 12 or 24 hours. The
-// browser remembers the pick. The units always follow the language.
+// visitor, not of the shown place. A visitor from the US gets 3:45 PM, °F and mph, and a visitor
+// from Norway 15:45, °C and km/h.
+// The style comes from the country of the visitor's time zone, like "Europe/Oslo" for Norway (see
+// zone-countries.js). A web page cannot read the region setting of the computer, and the browser
+// language is often en-US also outside the US. A zone with no country, like "UTC", falls back to
+// the browser language (navigator.language).
+// The time format pick in the settings tab of the panel (Auto, 24 h, 12 h) can force 12 or 24
+// hours. The browser remembers the pick. The units always follow Auto.
 
 import { readSavedJson, saveJson } from "../core/storage.js";
+import { ZONE_COUNTRIES } from "./zone-countries.js";
 
 // The regions that give the temperature in °F: the US with its territories, the states that use the
 // US weather service (Palau, Micronesia, the Marshall Islands), and the Cayman Islands.
@@ -27,17 +32,24 @@ const MPH_REGIONS = new Set(["GB", "US", "PR", "GU", "VI", "AS", "MP", "UM"]);
 
 const KILOMETERS_PER_MILE = 1.609344;
 
-// The style of a language, like "en-US": 12 or 24 hours, and the units. A language with no region
-// gets its likely one: "en" gives the US, "nb" Norway. A tag the browser cannot read gets 24 hours,
-// °C and km/h.
-export function getStyleOfLanguage(language) {
-  let hourCycle;
+// The style for a language tag the browser cannot read: 24 hours, °C and km/h.
+const METRIC_24_HOUR_STYLE = { uses12Hours: false, usesFahrenheit: false, usesMph: false };
+
+// The style of a locale, like "en-US" or "und-NO": 12 or 24 hours, and the units. A locale with no
+// region gets its likely one: "en" gives the US, "nb" Norway. "und-NO" (no language, in Norway)
+// gets the likely language, Norwegian. Null for a tag the browser cannot read.
+function readStyleOfLocale(locale) {
   let region;
+  let hourCycle;
   try {
-    hourCycle = new Intl.DateTimeFormat(language, { hour: "numeric" }).resolvedOptions().hourCycle;
-    region = new Intl.Locale(language).maximize().region;
+    const likelyLocale = new Intl.Locale(locale).maximize();
+    region = likelyLocale.region;
+    // Without the script: the browser reads "en-Latn-GB" as plain "en", with 12 hours.
+    const languageAndRegion = likelyLocale.language + "-" + region;
+    const timeFormat = new Intl.DateTimeFormat(languageAndRegion, { hour: "numeric" });
+    hourCycle = timeFormat.resolvedOptions().hourCycle;
   } catch {
-    return { uses12Hours: false, usesFahrenheit: false, usesMph: false };
+    return null;
   }
   return {
     uses12Hours: hourCycle === "h11" || hourCycle === "h12",
@@ -46,7 +58,34 @@ export function getStyleOfLanguage(language) {
   };
 }
 
-// The picks of the time format: "auto" follows the browser language, "24h" and "12h" force one.
+// The style of a language, like "en-US". A tag the browser cannot read gets 24 hours, °C and km/h.
+export function getStyleOfLanguage(language) {
+  return readStyleOfLocale(language) ?? METRIC_24_HOUR_STYLE;
+}
+
+// The country of a time zone, like "NO" for "Europe/Oslo". Null for a zone with no country, like
+// "UTC" or "Etc/GMT+1", and for a name that is not a time zone.
+export function getCountryOfTimeZone(timeZone) {
+  if (!Object.hasOwn(ZONE_COUNTRIES, timeZone)) {
+    return null;
+  }
+  return ZONE_COUNTRIES[timeZone];
+}
+
+// The style of a visitor with a time zone, like "Europe/Oslo", and a browser language, like "en-US":
+// the style of the country of the time zone, or of the language when the zone has no country.
+export function getVisitorStyle(timeZone, language) {
+  const country = getCountryOfTimeZone(timeZone);
+  if (country !== null) {
+    const style = readStyleOfLocale("und-" + country);
+    if (style !== null) {
+      return style;
+    }
+  }
+  return getStyleOfLanguage(language);
+}
+
+// The picks of the time format: "auto" follows the visitor's style, "24h" and "12h" force one.
 export const TIME_FORMATS = ["auto", "24h", "12h"];
 // The key for the time format in the browser's storage (localStorage).
 export const TIME_FORMAT_KEY = "pixel-window-time-format";
@@ -58,8 +97,7 @@ function isTimeFormat(value) {
   return false;
 }
 
-// The style of a language with a time format pick on top: 24h and 12h change only the hours, not
-// the units.
+// A style with a time format pick on top: 24h and 12h change only the hours, not the units.
 export function applyTimeFormat(style, timeFormat) {
   if (timeFormat === "24h") {
     return { ...style, uses12Hours: false };
@@ -75,22 +113,27 @@ export function readSavedTimeFormat() {
   return readSavedJson(TIME_FORMAT_KEY, isTimeFormat) ?? "auto";
 }
 
-// Worked out once: the page calls the format functions many times a second.
-const LANGUAGE_STYLE = getStyleOfLanguage(navigator.language);
+// Worked out once: the page calls the format functions many times a second. The time zone is the
+// visitor's own, not the shown one of a searched city (see time.js).
+const AUTO_STYLE = getVisitorStyle(
+  Intl.DateTimeFormat().resolvedOptions().timeZone,
+  navigator.language,
+);
 let timeFormat = readSavedTimeFormat();
-let visitorStyle = applyTimeFormat(LANGUAGE_STYLE, timeFormat);
+let visitorStyle = applyTimeFormat(AUTO_STYLE, timeFormat);
 
 export function getTimeFormat() {
   return timeFormat;
 }
 
-// The pick in the i tab. Every text that writes a time reads the new style at its next update.
+// The pick in the settings tab. Every text that writes a time reads the new style at its next
+// update.
 export function setTimeFormat(newTimeFormat) {
   if (!isTimeFormat(newTimeFormat)) {
     return;
   }
   timeFormat = newTimeFormat;
-  visitorStyle = applyTimeFormat(LANGUAGE_STYLE, timeFormat);
+  visitorStyle = applyTimeFormat(AUTO_STYLE, timeFormat);
   saveJson(TIME_FORMAT_KEY, timeFormat);
 }
 

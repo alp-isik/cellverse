@@ -1,8 +1,8 @@
-// The panel under the clock, for every visitor, with 5 tabs: Globe and Scene, which share the rows of
+// The panel under the clock, for every visitor, with 4 tabs: Globe and Scene, which share the rows of
 // the time (see world-tab.js, tour-row.js and sky-row.js), Mode, which picks the display mode (see
-// mode-tab.js), the settings (a gear), with the Keys switch and the time format (see
-// time-format-row.js), and i, with who made it and the data sources. This file shows and hides the
-// panel, opens the tabs, switches the view, and handles the keys.
+// mode-tab.js), and the settings (a gear), with the Keys switch, the time format (see
+// time-format-row.js) and About, with who made it and the data sources (see about-row.js). This
+// file shows and hides the panel, opens the tabs, switches the view, and handles the keys.
 // The Globe and Scene tabs are also the switch of the view (see globe.js), and the lit one always
 // matches the view on the screen: a change of the view from elsewhere, like a click on a city of the
 // globe, lights the other one. The globe hides the rows that only change the scene.
@@ -18,6 +18,7 @@ import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
 import { restPanelWhenIdle, startPanelRest } from "./panel-rest.js";
 import { readSavedFlag, saveFlag } from "../../core/storage.js";
 import { drawGear } from "../pixel-font.js";
+import { setAboutOpen, startAboutRow } from "./about-row.js";
 import { startTimeFormatRow } from "./time-format-row.js";
 import {
   dropSeasonThePlaceLacks,
@@ -38,15 +39,14 @@ const placeArea = document.getElementById("place-area");
 const showButton = document.getElementById("panel-show");
 const hideButton = document.getElementById("panel-hide");
 const keysButton = document.getElementById("panel-keys");
-// The 5 tabs of the panel, in the order they stand, and the id of the rows each one shows. Globe and
+// The 4 tabs of the panel, in the order they stand, and the id of the rows each one shows. Globe and
 // Scene share their rows.
-const PANEL_TABS = ["globe", "scene", "mode", "settings", "info"];
+const PANEL_TABS = ["globe", "scene", "mode", "settings"];
 const TAB_ROWS = {
   globe: "world-rows",
   scene: "world-rows",
   mode: "mode-rows",
   settings: "settings-rows",
-  info: "info-rows",
 };
 // The open tab, which the arrow keys work in. startPanel sets it to the view on the screen.
 let openTab = "scene";
@@ -123,7 +123,8 @@ function rememberShownView() {
 }
 
 // The view can change outside the panel: a click on a city of the globe, "Use my location". Then
-// the other view tab lights. Runs 5 times per second. With Mode or i open, the open tab stays.
+// the other view tab lights. Runs 5 times per second. With Mode or the settings open, the open tab
+// stays.
 function followView() {
   const view = getShownView();
   if (view === lastShownView) {
@@ -193,10 +194,10 @@ function handleKey(event) {
     openPanelTab("scene");
   } else if (key === "m") {
     openPanelTab("mode");
-  } else if (key === "o") {
+  } else if (key === "o" || key === "i") {
+    // Both open the settings tab: O with the settings, I with About (the info).
     openPanelTab("settings");
-  } else if (key === "i") {
-    openPanelTab("info");
+    setAboutOpen(key === "i");
   } else if (event.key === "0") {
     goToNow();
   } else if (lastShownView === "globe") {
@@ -211,8 +212,8 @@ function handleKey(event) {
 
 // The arrow keys work in the open tab, also while the panel is hidden. Globe and Scene: Left and Right
 // move 1 hour, and in the Scene tab, Up and Down step through the Sky row. Mode: Up and Down pick the
-// mode, Left and Right the cell size. The settings and i tabs have none. In the Globe view, Shift and an arrow turn
-// the globe, in every tab.
+// mode, Left and Right the cell size. The settings tab has none. In the Globe view, Shift and an
+// arrow turn the globe, in every tab.
 function handleArrowKey(event) {
   // Stops the page from scrolling.
   event.preventDefault();
@@ -260,8 +261,8 @@ function openPanelTab(tabName) {
   }
 }
 
-// Lights one tab of the panel ("globe", "scene", "mode", "settings" or "info") and shows its rows. It does not
-// change the view (see showView). Only the open tab is in the Tab order. The arrow keys go to the other
+// Lights one tab of the panel ("globe", "scene", "mode" or "settings") and shows its rows. It does
+// not change the view (see showView). Only the open tab is in the Tab order. The arrow keys go to the other
 // tabs (see handleTabKey).
 function showPanelTab(tabName) {
   openTab = tabName;
@@ -333,6 +334,7 @@ function startPanel() {
   setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
   keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));
   startTimeFormatRow();
+  startAboutRow();
   drawGear(document.getElementById("tab-settings-icon"));
   startLookTab();
   hideButton.addEventListener("click", () => setPanelVisible(false));

@@ -25,5 +25,8 @@ tools/globe/data/
 # The ERA5 data the climate tool builds from (see tools/climate/README.md).
 tools/climate/data/
 
+# The IANA time zone files the time zone tool builds from (see tools/time-zones/README.md).
+tools/time-zones/data/
+
 # Keys for the tools, like the Copernicus (CDS) API key. Never in git.
 .env

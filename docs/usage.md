@@ -8,7 +8,7 @@ The scene is wide. On a screen held upright, it shows the middle (the clock, the
 
 ## Panel
 
-A panel under the clock has 5 tabs. **Globe** and **Scene** switch the view, and the lit one always shows the picked view. They share the time rows; the globe hides the rows that only change the scene (the seasons, Tour and Sky), so Now stands first. **Mode** picks the display mode. At the right end, the **settings** tab (a gear) holds the settings, and the **i** tab says who made it and where the data comes from. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back. After 5 seconds with no mouse, touch or key, the panel fades out of sight, so the clock works as a widget or a wallpaper: a move, a tap or a key brings it back. It stays while the mouse is over it or the keyboard focus is in it. An installed app starts with it faded.
+A panel under the clock has 4 tabs. **Globe** and **Scene** switch the view, and the lit one always shows the picked view. They share the time rows; the globe hides the rows that only change the scene (the seasons, Tour and Sky), so Now stands first. **Mode** picks the display mode. At the right end, the **settings** tab (a gear) holds the settings, and **About** at its bottom says who made it and where the data comes from. The clock and the scene both follow the panel's time. **Hide** (or the H key) hides it, and the browser remembers that. **Panel** at the bottom brings it back. After 5 seconds with no mouse, touch or key, the panel fades out of sight, so the clock works as a widget or a wallpaper: a move, a tap or a key brings it back. It stays while the mouse is over it or the keyboard focus is in it. An installed app starts with it faded.
 
 ### The Scene and Globe tabs
 
@@ -36,13 +36,14 @@ The browser remembers the mode and the cell size.
 ### The settings tab
 
 - **Keys**: turns the single-key shortcuts off and on.
-- **Auto / 24 h / 12 h**: the time format of the clock, the status line, the sun times and the hours under the slider. Auto follows the browser language (a US browser gets 3:45 PM). The units (°C or °F, km/h or mph) always follow the language.
+- **Auto / 24 h / 12 h**: the time format of the clock, the status line, the sun times and the hours under the slider. Auto follows the country of your time zone: Europe/Oslo gives 15:45, °C and km/h, also in an en-US browser, and a US zone gives 3:45 PM, °F and mph. A time zone with no country, like UTC, falls back to the browser language. The units (°C or °F, km/h or mph) always follow Auto; 24 h and 12 h change only the time.
+- **About** (at the bottom): who made it and the data sources, in place of the settings. Press it again for the settings.
 
 The browser remembers both.
 
 ## Keys
 
-- G shows or hides the globe (from any tab), S opens the Scene tab, M the Mode tab, O the settings tab, I the i tab. S, M, O and I show a hidden panel.
+- G shows or hides the globe (from any tab), S opens the Scene tab, M the Mode tab, O the settings tab, I the settings tab with About open. S, M, O and I show a hidden panel.
 - The arrow keys work in the open tab: in Globe and Scene, Left and Right move 1 hour; in Scene, Up and Down step through the Sky row; in Mode, Up and Down pick the display mode, and Left and Right make the cells smaller or bigger. On the globe, Shift and an arrow key turn it 15 degrees that way, in every tab.
 - Space pauses the day, 0 is Now, H hides the panel. In the scene, 1 to 4 pick a season and T starts or stops the tour; on the globe they do nothing.
 - On a focused button, Space and Enter press the button.
