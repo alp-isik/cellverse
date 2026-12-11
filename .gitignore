@@ -18,3 +18,6 @@ __pycache__/
 
 # The big public data the land tool builds from (see tools/land/README.md).
 tools/land/data/
+
+# Keys for the tools, like the Copernicus (CDS) API key. Never in git.
+.env
