@@ -1,6 +1,6 @@
 // The look of the scene: the display mode and the cell size (see src/cells/).
 // The browser remembers it, like Hide. The address can set it for the tools: ?mode=ascii&cell=3.
-// One cell size for all modes: the size Alp picks stays when he changes the mode.
+// One cell size for all modes: the picked size stays when the mode changes.
 
 import { CELL_SIZES, MODES } from "../cells/character-sets.js";
 

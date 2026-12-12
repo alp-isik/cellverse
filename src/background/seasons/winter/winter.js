@@ -96,7 +96,7 @@ export const WINTER_COLORS = {
   walkPathEdge: "#b1c0d4",
   walkPathMark: "#a3b5cc",
   // All pines come in 3 greens, like the 3 leaf colors of the autumn forest: the teal of the pine
-  // in Alp's picture, a green and a blue-green. Each pine picks one place in these lists: its
+  // in the picture, a green and a blue-green. Each pine picks one place in these lists: its
   // shadow, dark, middle and light shade.
   pineShadow: ["#1f3036", "#1c3226", "#1e2c34"],
   pineDark: ["#2b5352", "#295a3e", "#2e4a52"],
@@ -108,7 +108,7 @@ export const WINTER_COLORS = {
   treeSnowLit: "#ffffff",
   treeSnowShaded: "#d3e0ef",
   treeSnowShadow: "#9fb6d0",
-  // The trunk of the big pines: 3 browns near the cabin logs. The browns of the pine in Alp's picture
+  // The trunk of the big pines: 3 browns near the cabin logs. The browns of the pine in the picture
   // (#683039, #8e4839, #3d2130) looked pink next to the green.
   trunk: "#5e3a28",
   trunkLight: "#84573a",

@@ -579,7 +579,7 @@ function drawPineStroke(startX, startY, direction, length, slope, thickness, lig
 
     ctx.fillStyle = colors.leavesShadow;
     ctx.fillRect(x, top, FINE_PIXEL, height + FINE_PIXEL);
-    // The tip catches the light like the tips of the pine in Alp's picture: the middle green, with
+    // The tip catches the light like the tips of the pine in the picture: the middle green, with
     // a dark underside, so the points of the outline still stand out.
     if (place > 0.8) {
       ctx.fillStyle = colors.leaves;

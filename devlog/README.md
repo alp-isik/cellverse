@@ -126,10 +126,13 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 2026-12-09
 
+- Changed: the Look tab is now the Mode tab. W opens World and M opens Mode, and the arrow keys work in the open tab: Left / Right move 1 hour in World; in Mode, Up / Down pick the mode and Left / Right the cell size. Why: `[` and `]` need AltGr on a Norwegian keyboard. Each row shows its key tip at the right end, and the panel is 50em wide to fit it.
 - Changed: the bottom line of the Mode tab shows the grid and the time per frame, like "Grid 320 x 180 = 57 600 cells, 4.8 ms per frame".
+- Changed: one cell size for all modes. The picked size stays when the mode changes (before, each mode kept its own). A look saved the old way keeps the size of its mode.
 - Changed: the readout shows the time of the whole frame (the scene and the cells), so Pixel shows its ms too. Tinted is the first color style: plain Color left the dark parts too dark.
 - Fixed: on a phone, the city search list drew behind the panel and could not be tapped. The clock container goes above the panel while the search is open.
 - Changed: a screen with no mouse (a phone) hides the key tips and the key letters.
+- Fixed: stale docs: the tab icon has no time, `?demo` is gone, dead plan links, the devlog entry numbers.
 - Added: UI tests in a real Chrome (`npm run test:ui`, `tests/ui/panel-ui.js`): the cell size stays when the mode changes, the look stays after a reload, the readout, and the keys. The cell size test failed on the old code.
 
 ## 43. The page on a phone, and the old UI parts
@@ -166,12 +169,14 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 ## 45. Puddles that look like water
 
 
+- Changed: the puddles on the path looked like grey patches. Seen from the hill, a puddle is wide and flat and mirrors the sky. Now each one is 5 to 10 steps wide, mostly the light sky, with a dark band on its far row where the far side of the path shows in it. The outline is uneven and not the same on both sides, half of them have a second, smaller pool at one end, the wet mud is only in spots, and two small drops of water lie near each one. The rain rings are dark on the light water. Checked with all rain screenshots (autumn, spring, the wet winter, the hills, the river, Cappadocia at sunrise).
 
 ![The path in the rain, before (top) and after (bottom)](images/45-puddles.png)
 
 ## 46. Real butterflies
 
 
+- Changed: the butterflies were one-color "H" shapes. Now each scene has real kinds in their own colors, in fine pixels: brimstone, small white and peacock in spring; common blue, small tortoiseshell and small white by the summer lake; brimstone, small white and small tortoiseshell in the bay; blue morpho, sulphur and julia in the rainforest.
 - Added: the wings beat open, half and closed, about 3 times a second, and the body bobs with them. Closed wings show the underside color. In each 16-second round, a butterfly with a flower near its path glides down, rests on it for 4 seconds with its wings opening and closing slowly, then flies on.
 - Checked with day, night and rain screenshots of spring, the summer lake, the bay and the rainforest. Unit tests for the landing.
 
@@ -180,6 +185,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 ## 47. The couple sits on the bench
 
 
+- Added: the older couple stops for 20 seconds in the middle of each scene. Where there is a bench (spring, autumn, the summer lake, the mild winter park), they walk up a slope behind it, sit down side by side, seen from behind with their heads and shoulders above the backrest, then go down to the path on the other side. Elsewhere, and in falling snow, they stand on the path and look at the view. In the rain they stay home, as before.
 - Learned: the walkers go from one scene into the next through the join, so the stop must happen at the same moment in every scene. Their walk clock stands still while they stop (`getWalkClock`), and only what they do there depends on the scene.
 - Checked with screenshots of the walk up, the sitting, the stop on the beach and in the snow, the unit tests for the stop, and the old test that no walker pops up or vanishes in a join.
 
@@ -200,6 +206,9 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 2026-12-10
 
+- Changed: all motion runs on one world clock that follows the day speed. Pause freezes the people, animals, boats, rain, waves and clouds. A fast day moves them faster, capped so they stay visible: 4x at 1 min/s, 8x at 10 min/s, 16x at 1 h/s. The settled snow grows on it too. The camera tour and the frame rate stay on real time.
+- Changed: the older couple stops now and then, not every round: a list of 12 rounds, 0 (a walk past) to 30 seconds.
+- Fixed: the couple stood still in the scenes without a bench (winter, the beach, the bay, the harbour, the rainforest) and in snow. There they now stroll slower over the middle of the scene, so they reach the joins at the same moment as in the bench scenes.
 - Learned: the full day speed is too fast to see: at 1 h/s a boat would cross the screen about 50 times a second.
 - Checked: all 195 screenshots the same pixels at normal speed, 0 script errors; unit tests for the world clock and the random stops. The stroll: 40 cases changed, all scenes without a bench (at the default 5 s the couple is mid-stroll there: x 220, not 173); a test that the couple keeps moving where there is no bench, and that the joins match for every mix of bench and no-bench scenes.
 
@@ -207,6 +216,8 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 2026-12-10
 
+- Fixed: in the far fields a house looked like it stood on a tree, or cut one in half. Two causes. All hedges with their trees were drawn first, then all farms, so a far farm was drawn over the crown of a nearer tree: a 7 m hedge tree is always taller than the gap to the row behind it. And the yard tree and the hedge trees stood on the same line as the house, half behind it. Now each row's hedge and farms are drawn far to near, the yard tree stands beside the house, and no hedge tree stands in a farm.
+- Changed: the fields, hedges, road, straw bales and farms moved out of `water-kinds.js` into their own file, `drawing/far-fields.js`. The move alone: all 195 screenshots the same.
 - Checked: a new test (`tests/far-fields.test.js`, failed before the fix); 27 field screenshots changed, as they should; `npm run speed` 0.9 to 5.2 ms a frame.
 
 ![The autumn farms, before (top) and after (bottom)](images/50-farms.png)
@@ -229,6 +240,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Changed: the deploy job alone may deploy (`pages: write`, `id-token: write`). The build job runs the npm packages, so it gets only read rights.
 - Added: a Keys button in the panel turns the single-letter keys off and on, so they do not clash with a screen reader or speech input (WCAG 2.1.4).
 - Changed: the location is saved rounded to about 100 m. No part of the page needs more.
+- Changed: the cloud shadows lie on the ground. Each scene and join draws them after its ground and before its trees and houses, so a tree in front covers a shadow. 143 day screenshots changed, the night ones are the same, and the speed is the same.
 
 ![The red autumn tree, before (top, shaded by a shadow behind it) and after (bottom)](images/51-cloud-shadows.png)
 
@@ -258,6 +270,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Fixed: on a phone, Mosaic and the character modes showed a grid of thick dark lines. The cells canvas is shown 1.32 times bigger there, so sharp scaling made some 1-pixel lines 2 pixels wide. At a factor that is not whole, they now scale smooth. Pixel mode, the laptop and the 4K screen (factor 1 and 2) stay sharp.
 - Changed: the shadow under the clock digits is 70 % black, like the outline of the small text. At 30 % the digits got lost on a bright winter sky.
 - Changed: with the location permission given, the page reads the location again on each visit, with no question. Before, the first answer was saved for good, so a laptop that moved kept the old city.
+- Changed: the plan is cleaned up: done and repeated items are gone, the Globe view is in Now.
 - Learned: math for each color of each cell is slow at cell 1 (Mosaic went from 5.2 to 10.4 ms). Tables made once fix it: every mode at cell 1 is now faster than before, ASCII 6.1 to 4.8 ms and Mosaic 5.2 to 4.8 ms on the laptop screen.
 
 ![The clock at 30 % (left) and 70 % (right) shadow, winter and summer](images/53-clock-shadow.png)
@@ -272,6 +285,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Added: ESLint with the recommended rules, in CI too.
 - Added: UI tests for the Globe view: G and the View row, a reload with `?globe`, a drag on the globe and on the panel, and the edit mode. A user test of the globe (the tour, Mosaic and ASCII, the fastest day, a phone, a narrow window, a searched city) found no bug.
 - Fixed: G in the edit mode turned the globe on but never off. It now flips the visitor's pick, so the scene stays after the edit mode.
+- Fixed: the UI tests and the speed tool asked the 10 years of climate and the OpenStreetMap water for each new test page, and used up the free Open-Meteo quota of this PC (429 for the real page too). They now block those requests. Learned: a test must never ask a live service.
 - Fixed, from an accessibility check of the panel: the panel scrolls on a low screen or at a big zoom, so its top stays on the screen; the focus ring shows in Windows High Contrast; a picked city's name is read out at once; W or M moves the focus to the open tab when its button hides; Tab out of the city search closes it; an arrow key on the hour slider moves 1 minute (was 36 seconds, with no change in the spoken time). 6 new UI tests, each failed before. The code review found that a tiny rounding error made the paused slider stick on about 1 minute in 3: the minute of the day now rounds to whole milliseconds first.
 - Added: more spring trees by place: pink cherry in Korea and Washington D.C., apple blossom in the Hardanger villages (white with a pink blush), and white plum blossom in China.
 - Added: a landmark for Berlin, the Brandenburg Gate: 6 sandstone columns with dark passages, the stepped attic and the green bronze quadriga.
@@ -294,6 +308,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Changed: every yellow focus ring has a dark ring inside it, so it shows on every sky (at least 4:1 now, from 1.03:1 on the hour slider).
 - Changed: on a small phone, the place name, the clock and the weather line stay at the top, and the open panel sits under them.
 - Added: Ruff lints and formats the Python tools, also in CI.
+- Learned: free public services have strict limits. Tests now block every outside host, and the plan moves the water and the climate to data built once offline.
 - Added: the climate comes from a grid built once offline: ERA5 monthly means of 2010 to 2019 in 460 tiles (8.5 MB), with the temperature and the snow days moved to the height of the place. A new place costs no climate call. Open-Meteo gives today's weather, and the climate only over the open sea. Checked against the saved climate of Tokyo, Singapore, Istanbul and Vancouver (Vancouver now has winter from November to March).
 - Added: a View tab (V) with Scene and Globe, the tour and the sky. The World tab keeps the time and the day speed. A picked season that a new place does not have goes back to the real season.
 - Added: on the globe, about 30 big cities with a dot and a name. A click zooms in and opens the city's scene.
@@ -333,6 +348,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ## 58. No more edit mode
 
+- Removed: the edit mode: `?edit`, the Edit button, the E key, and the edit bar with Duplicate, Add, Delete, Export and Reset. The place of a part is now changed in the code.
 - Removed: the code only the edit mode used: the picked model, the model offsets, the copy looks of trees and pines (`makeVariant`), the colors for a part from another season (`getSeasonColorsLike`) and `redrawCachedLater`.
 - Removed: the edit screenshot cases, the edit UI tests, and `?drag=` and `?add=` in the screenshot tool.
 - Changed: the page no longer reads the saved edits (`digital-clock-edits-2`), so a part a visitor moved goes back to its place in the code. The old key stays in the browser.
@@ -363,6 +379,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 - Added: the dark foreground frame, version 1 (`src/background/foreground/`): near-black plants in the 4 corners of the screen, in front of the scene and the weather. Each kind of scene has its own plants. Spring: a twig with young leaves and blossom, grass, ferns. Beach: lyme grass and driftwood. Summer lake: reeds and cattails. Bay lawn: grass and plantain leaves. Harbour quay (paved): only a small weed. Rainforest: hanging palm fronds and big leaves. Autumn: a branch with few leaves, bare twigs, dry grass and bracken. Winter: spruce boughs with snow, dry stalks in snow mounds. Mild winter park: bare twigs, a yew sprig, dry grass. Summer has no top branches, except the rainforest.
 - Added: the plants use the size at the front edge of the world times 1.45, as if closer to the camera. The tallest is 1.6 m, 22.5 steps, about 1.5 times a person on the path. The frame covers about 3 to 6% of the screen in the forests and parks, less at the beach, and almost nothing at the harbour. The new rows are in `docs/sizes.md`.
+- Changed: the first build kept every plant to the height of a person, and the frame covered only 1 to 1.6% of the screen. That was too little, so the boughs are longer, fuller and come lower (out of the middle third of the screen), and the bottom clumps are taller and wider. Then the dense leaves read as dark smears: now each leaf is a small pointed oval on a short stalk, one at a time on alternate sides, with sky between them, and the palm leaflets are further apart. The top right keeps only the top bough, smaller, so it ends above y 30 and the northern lights and the dusk sky stay clear.
 - Added: the color is the scene's darkest plant color mixed toward near-black, with a darker sky tint than the scene, and more black at night. A thin warm rim light shows at dawn and dusk on the branch edges that face a low sun.
 - Added: in a join, the left corners show the scene under the left screen edge, and the right corners the scene under the right edge. Near the middle of a join, a corner sinks out of the screen, and the corner of the new scene comes back in.
 - Added: `?frame=off` leaves the frame out, and the screenshot case `frame-off-autumn-day`.
@@ -383,6 +400,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Changed: the i tab is gone. The gear tab has the settings on top and an About button at the bottom. About shows who made it and the data sources in place of the settings. O opens the gear tab with the settings, I with About.
 - Changed: Auto follows the country of the visitor's time zone, not the browser language. A zone with no country, like UTC, falls back to the language.
 - Added: `tools/time-zones/build-zone-countries.py` writes `src/ui/zone-countries.js` from the IANA time zone database: 418 zones and 124 old names, 3.9 kB gzip.
+- Fixed: an en-US Chrome in Norway showed AM/PM, °F and mph. Now it shows 15:45, °C and km/h.
 - Learned: the settings and the credits in one view are taller than the Scene tab on a laptop (about 195 against 185 px), and the tallest tab sets the height of all tabs, so the credits sit behind About.
 
 ## 64. More detail at the bottom of the frame

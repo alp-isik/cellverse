@@ -2,11 +2,13 @@
 
 A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real sun and weather, and a demo panel. Plain HTML, CSS and JavaScript modules, run with Vite (`npm start`).
 
+**Goal:** a world as true to life as pixel art allows. It is a portfolio piece that grows from time to time. So keep it easy to pick up again: clear code, one rule for each job, and a plan that says what comes next.
 
 - What the app does: `README.md`. What is done and what comes next: `PLAN.md`, a checklist. The progress log: `devlog/README.md`.
 - How each part of the code works: `docs/code-notes.md`. Read only the part you work on.
 - Which places get which landmark, and the easter eggs: `docs/places.md`, a checklist. Tick a place when its landmark is done.
 
+## The look
 
 Keep these true in every change, and check them in the screenshots.
 
@@ -23,11 +25,13 @@ Keep these true in every change, and check them in the screenshots.
 - **Every place looks like itself:** a city gets the buildings, landmark and details of that place, not one drawing for all places. The style comes from the city, then its country, then its region, then a general style. Every capital and the best-known places get a landmark. Landmarks and buildings use fine pixels, their own real colors and the light from the left.
 - **Demo panel:** one Now button, between the seasons and the times of day, goes back to the real date, time and season. No other Now button (Real in the Speed row is a speed, not a jump back). Separate rows for the speed (Pause, Real, 1 min/s, 10 min/s, 1 h/s), the tour (Off, Pause, Slow, Fast) and the sky. No 2x, 5x or 10x buttons. A season button moves the date to a day in that season. On the globe the seasons, Tour and Sky hide, so Now stands first.
 - **Winter pines:** all of them use the same 3 greens, one per tree, with needle strokes and snow.
+- **Winter house:** a brown log cottage on a low stone base, like an English cottage without its middle floor. Ground floor, left to right: a single window, the arched door in a white arch, a wide window (cross, green shutters, window box). The same wide window on the side, one big gable window. Shutters on every window, white frames, window boxes, stone steps, holly bushes, a stone chimney. The path is flagstones in a mild S with smooth edges and a kerb line on each side. (Red boards were tried; brown logs stayed.)
 - **Screens:** an upright screen shows the middle of the scene, with a small rotate hint that can be closed. No forced rotation.
 - **Opening the page:** `npm start` or the VS Code task "Start Cellverse". A plain file does not work (no modules from a file), and Live Server does not either (the land files give 404, so every place is sea). The page is black behind the scene. The `darkreader-lock` line stops Dark Reader from hiding the scene.
 - **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` and a row in its table: number, date, title, short lines that start with Added, Changed, Fixed, Tried or Learned. Screenshots when the look changed. Plain words, no story.
 - **Plan:** keep `PLAN.md` a checklist. Tick `[x]` what is done, add new tasks as `[ ]` in Now, Next or Later.
 - **Check with screenshots:** take them before and after each change to the look, and compare with the tool.
+- **Open few pictures:** each picture costs usage. Trust the compare tool's text first. Open a picture only when the look should change, and then one small crop of the changed part.
 
 ## Code map
 

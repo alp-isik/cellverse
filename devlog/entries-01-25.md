@@ -162,6 +162,7 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Tried: small snow lumps on the far pines. They looked dotty. Now the snow lies on the top of each tier and runs down its upper edges, so it reads as lines.
 - Tried: the same snow on every far pine. It looked like copies. Now each far pine has its own tier height, width and snow length, and every tier still gets snow.
 - Fixed: on the back far pines, the snow on the edge had the same white as the snowy mountains behind, so the trees looked chewed. Now the snow stays just inside the dark outline, and the tips have no white dot.
+- Changed: the snow on the far pines lies on the outer ends of the branches, like real snow. White along the lower left edge of each tier, and a tiny light blue belt on the right side of most tiers, shaped like "-'": a short dash that tips up at the edge. It hints that the snow goes around the tree. More than half the tiers also get one small clump of snow inside the tree, in a shape like a tiny Tetris piece (L, J, S, Z, an upside-down T, a short bar): white on the lit half, light blue on the shaded half. Most tiers also get a small light blue "`" on the right side.
 - Fixed: each far pine was split into a light half and a dark half by a straight line down its middle, so the forest looked striped. Now the split slants inside each tier and moves a bit per tier.
 - Fixed: far pines of the same size next to each other had their tiers at the same rows, and the same snow length, so their snow made a grid of slashes. Now each tree's tiers start at its own offset, and each tier's snow has its own length, from a short lump to a long line. Tried: the same snow on both edges, but it looked like a white outline. Tried: only a small lump or a short line on the right, but the right side looked bare. Tried: a belt from the middle that curves up to the edge, but the snow looked wormy.
 - Learned: put the picture and my drawing side by side at the same height. It shows the real differences: the shape, how much light, the slope of the strokes.
@@ -222,6 +223,7 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Added: a keeper's cottage next to the lighthouse, with a window that glows at night, and a small dock where the boat moors.
 - Changed: the autumn bench is a park bench now: 2 wooden slats with a light top edge, dark iron ends with armrests, and a few fallen leaves on it.
 - Tried: a pier on the spring lake. It hid behind a cherry tree, and the cape made more sense.
+- Tried: coconuts in many places: under the fronds (hidden), hanging below the crown (looked odd), and in front of the leaves. A cartoon palm picture showed the bunch right where the fronds meet.
 
 ## 15. Real weather, part 1
 

@@ -9,7 +9,7 @@ import { drawLine } from "../drawing/shapes.js";
 import { metersToSteps } from "../drawing/sizes.js";
 
 // The frame plants are closer to the camera than the front edge of the world, so they look this many
-// times bigger than a thing of the same size at the front edge (Alp allowed the front plants to look
+// times bigger than a thing of the same size at the front edge (the front plants may look
 // bigger, for the perspective).
 const CLOSER_THAN_FRONT_EDGE = 1.45;
 
