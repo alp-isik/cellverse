@@ -4,7 +4,7 @@ Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog
 
 Reference: [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [the scene list](docs/scenes.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
-Last update: 2026-12-12.
+Last update: 2026-12-13.
 
 ## Now
 
@@ -17,6 +17,7 @@ In this order. Each item with "plan first" needs a plan before the build.
 - [ ] **The globe, step 3**. Done: the turn follows the page time, the deep zoom with the camera sink, the place card name, the smooth way in and out of the scene (devlog entry 55), the tabs that follow the view (entry 56), and about 4,200 city lights from Natural Earth (entry 57). Open, plan first:
   - Later: a click anywhere asks for the place name, then the same zoom. The name must come from offline data or a service with room for it (as few live services as possible).
   - After the frame: land colors and mountain shading on the globe. Colors from the climate grid: tan deserts, dark green forests, white ice and snow. Shading from the heights in the world map, lit from the sun, so mountains show best near the day and night line, with snow on high peaks. No river lines: one pixel is about 42 km, and the Amazon is 2 to 10 km wide; a green strip through a desert, like the Nile, comes with the colors.
+  - Later: country borders and names on the globe, from Natural Earth (public domain), built once offline. Check first that they can be read: one pixel is about 42 km, so small countries may need a closer zoom.
 - [ ] **The weather of the shown date**. Plan first. Two parts:
   - The Sky row offers only the weather that really happens at the shown time at that place (no snow in summer). The data is there: `monthSnowDays` has a value per month, but `isWeatherPossibleWith` (`place/climate.js`) adds up the whole year, so snow is allowed in every month.
   - The real weather follows the shown date: past data for a past day, the forecast or the climate for later. Now it is always today's weather, also after a jump to July or to yesterday.
