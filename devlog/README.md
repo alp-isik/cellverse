@@ -71,6 +71,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 66  | 2026-12-11 | [Six more landmarks](#66-six-more-landmarks)                                                                                |
 | 67  | 2026-12-11 | [A day bar that loops, and one house for every place](#67-a-day-bar-that-loops-and-one-house-for-every-place)               |
 | 68  | 2026-12-11 | [A desert and dry summer hills](#68-a-desert-and-dry-summer-hills)                                                          |
+| 69  | 2026-12-12 | [A turning globe in the README](#69-a-turning-globe-in-the-readme)                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -434,3 +435,11 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Changed: Istanbul (`?climate=wet`) now has the dry hills after the beach.
 - Fixed: two desert scenes in one join redrew each other's cache every frame (200 ms). Each scene now has its own cache names.
 - Learned: a cache keeps one picture per name, so a scene drawn twice at once needs its own names.
+
+## 69. A turning globe in the README
+
+- Added: a GIF of the Globe view through one day, first in the README. `npm run gif:globe` makes it.
+- Changed: `npm run gif` is now `npm run gif:tour`.
+- Learned: when the folder path starts with a lower-case `c:`, as VS Code can give it, all unit tests fail with "Vitest failed to find the current suite". With `C:` they pass.
+
+![The globe turns through one day](../media/globe.gif)
