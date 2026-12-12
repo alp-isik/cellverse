@@ -59,6 +59,7 @@ A big step. Done: the land facts, the mountains, and the water of the place in e
   - [ ] Later: a wet season and a dry season for the tropics.
 - [ ] **Far mountains from a wider view:** the relief now looks about 9 km around the place, so Denver (140 m) gets low hills, but the Rockies stand 30 km away. Idea: a sixth layer with the highest land within about 50 km.
 - [ ] **The water facts offline.** The public Overpass API is shared and has strict limits, so the page should not depend on it. Build the water of each place once from OpenStreetMap water and coastline data into files, like the land grid (`tools/land/`) and the climate grid (`tools/climate/`): no live API, no limit, no wait. Plan first: the data source, its size, and the license credit. After it, propose an offline city search and place names: as few live services as possible.
+- [ ] **Review: a database for the place data?** Now the climate and the land are ready-made map tiles in `public/` (about 23 MB), and the page loads only the ones it needs. For this data, files win: it never changes while the app runs, and the page needs no server. A database and a small API can win for the city search and the place names (many rows, searched by text), or when visitors save something, like favorite places. Decide it with the water facts, and compare 3 things: the size of the files, the speed of a search, and the cost of a server that is always on.
 
 ### 2. Every place looks like itself
 
