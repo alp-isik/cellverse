@@ -1,5 +1,7 @@
 # Cellverse
 
+[![Tests](https://github.com/alp-isik/cellverse/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/cellverse/actions/workflows/test.yml)
+
 A living world clock: the real time, season, sun and weather of any place on Earth, drawn in pixel art with plain JavaScript.
 
 **Live:** [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/)
