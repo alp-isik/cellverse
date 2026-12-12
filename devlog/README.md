@@ -2,6 +2,7 @@
 
 Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. Each entry lists what changed, with screenshots when the look changed. What comes next is in the [plan](../PLAN.md).
 
+Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [entries-26-37.md](entries-26-37.md).
 
 | #   | Date       | Entry                                                                                                                       |
 | --- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -58,6 +59,8 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 | 51  | 2026-12-10 | [Bug fixes from the review, and cloud shadows on the ground](#51-bug-fixes-from-the-review-and-cloud-shadows-on-the-ground) |
 | 52  | 2026-12-10 | [Every file has one job](#52-every-file-has-one-job)                                                                        |
 | 53  | 2026-12-11 | [Fewer modes, no flicker](#53-fewer-modes-no-flicker)                                                                       |
+| 54  | 2026-12-11 | [The Globe view](#54-the-globe-view)                                                                                        |
+| 55  | 2026-12-11 | [Snowy mountains, and the zoom into a city](#55-snowy-mountains-and-the-zoom-into-a-city)                                   |
 | 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
 | 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                           |
 | 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                  |
@@ -137,6 +140,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ## 43. The page on a phone, and the old UI parts
 
+2026-12-09
 
 - Changed: on a phone (or any screen under 40rem wide or 30rem high), the page starts with only the Panel button. Why: the open panel covered the clock digits upright and the weather line sideways.
 - Changed: on a small screen, the clock moves to the top while the panel is open, and the sun times in the panel header stay on one line.
@@ -150,6 +154,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ## 44. Fixes from the plan
 
+2026-12-10
 
 - Fixed: on a narrow screen (a phone held upright), each row name (Day, Tour, Sky, Mode, Cell, Color) stays on the left of its buttons. The buttons wrap inside their well, and the key tip and the i button go under them. Before, the name stood alone on a line above its buttons. A UI test at 390 x 844 and 844 x 390 checks it, and failed on the old code.
 - Fixed: a search for Ås showed a lake, then the farms. The land grid measures from the middle of a 5 km cell, and the cell of Ås holds a part of a lake, so the page showed a lake until OpenStreetMap answered (the lake is 2.75 km away). Now no lake or river shows until that answer comes. A unit test checks it, and failed on the old code.
@@ -165,9 +170,11 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Changed: when an Overpass server fails, the page asks the mirror at once, and waits only when both failed. Before, a fast failure (0.2 s) still waited a full minute. 2 unit tests, both failed on the old code.
 - Fixed: for a searched city, the shown hour could be one off near the computer's own clock change (Sydney seen from Oslo on 29 March: 11:30 for 10:30). `toShownTime` now builds the date from the city's wall clock. A unit test checks it, and failed on the old code.
 - Changed: the puddles on the path have a ragged edge, a soft rim of wet mud, the sky and a tree in the water, and rain rings when it rains.
+- Fixed (from the code review): the puddle rain rings got the night tint twice, and now follow the amount of rain like the lake rings. Beach walkers wear summer clothes at night and below 20 °C, and no sun hats at night. The city search finds "Ås" also when it is typed as "A" and a ring, like on a Mac (`normalize("NFC")`). The weather line hangs under the clock, so it takes no room while the weather is not known, and the clock still stays in place when it comes. Unit tests (clothes, search) and a UI test (the weather line) check them, and failed on the old code. The puddles are checked with the rain and storm screenshots.
 
 ## 45. Puddles that look like water
 
+2026-12-10
 
 - Changed: the puddles on the path looked like grey patches. Seen from the hill, a puddle is wide and flat and mirrors the sky. Now each one is 5 to 10 steps wide, mostly the light sky, with a dark band on its far row where the far side of the path shows in it. The outline is uneven and not the same on both sides, half of them have a second, smaller pool at one end, the wet mud is only in spots, and two small drops of water lie near each one. The rain rings are dark on the light water. Checked with all rain screenshots (autumn, spring, the wet winter, the hills, the river, Cappadocia at sunrise).
 
@@ -175,6 +182,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ## 46. Real butterflies
 
+2026-12-10
 
 - Changed: the butterflies were one-color "H" shapes. Now each scene has real kinds in their own colors, in fine pixels: brimstone, small white and peacock in spring; common blue, small tortoiseshell and small white by the summer lake; brimstone, small white and small tortoiseshell in the bay; blue morpho, sulphur and julia in the rainforest.
 - Added: the wings beat open, half and closed, about 3 times a second, and the body bobs with them. Closed wings show the underside color. In each 16-second round, a butterfly with a flower near its path glides down, rests on it for 4 seconds with its wings opening and closing slowly, then flies on.
@@ -184,6 +192,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ## 47. The couple sits on the bench
 
+2026-12-10
 
 - Added: the older couple stops for 20 seconds in the middle of each scene. Where there is a bench (spring, autumn, the summer lake, the mild winter park), they walk up a slope behind it, sit down side by side, seen from behind with their heads and shoulders above the backrest, then go down to the path on the other side. Elsewhere, and in falling snow, they stand on the path and look at the view. In the rain they stay home, as before.
 - Learned: the walkers go from one scene into the next through the join, so the stop must happen at the same moment in every scene. Their walk clock stands still while they stop (`getWalkClock`), and only what they do there depends on the scene.
@@ -193,12 +202,14 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ## 48. A stone pine on the beach
 
+2026-12-10
 
 - Added: a coast with a mild winter and a hot, dry summer, like Istanbul, gets a stone pine (umbrella pine) on the beach in place of the leafy trees: a long bare trunk in red-brown, limbs that fan out, and a wide, flat crown of dark grey-green needles. The rule is a simple form of Köppen's: the warmest month 22 °C or more, and the driest of the 3 warmest months under 40 mm and under a third of the wettest of the 3 coldest. Vancouver (a cool summer) and Tokyo (a wet summer) keep the leafy trees.
 - Changed: a stroke tree takes a crown shape (`ROUND_CROWN`, `UMBRELLA_CROWN` in `drawing/trees.js`). `?climate=wet` now has the rain of Istanbul too, so it shows the stone pine.
 - Learned: Rome's ERA5 coldest month is 8.2 °C, so it keeps its palms.
 - Fixed (code review): the couple's slope up to the bench is shorter, so they walk in front of the spring tulips and the path light, not over them. A butterfly on the summer lake no longer rests on a flower behind the bench. The drops of a puddle lie past its second pool, and the wet mud follows the main pool.
 - Changed (tidy): one `wrap` helper in `drawing/math.js` for the 7 places that keep a value inside a range that goes around (the hour, the scene ring, the walkers). Same pixels.
+- Changed: the city search is a real combobox (the WAI-ARIA pattern), so a screen reader hears the list and the city the arrow keys mark. Tab no longer stops on each city: the arrows move through the list. Same look. The search message ("No city found", a network error) is now read out the first time too, and a failed search clears the list of the older text, so a click can no longer pick from it.
 
 ![The beach with ?climate=wet, before (left) and after (right)](images/48-stone-pine.png)
 
@@ -275,6 +286,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ![The clock at 30 % (left) and 70 % (right) shadow, winter and summer](images/53-clock-shadow.png)
 
+## 54. The Globe view
 
 2026-12-11
 
@@ -300,6 +312,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ![The Globe view at dusk on the equinox](images/54-globe.png)
 
+## 55. Snowy mountains, and the zoom into a city
 
 2026-12-11
 
@@ -332,6 +345,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 ## 56. The tabs follow the view
 
+- Added: the Globe and Scene tabs. They switch the view, and the lit one follows the view also when it changes elsewhere (a city click, "Use my location", the edit mode). The globe hides the seasons, Tour and Sky, so Now stands first.
 - Added: the S key, the Keys switch in the i tab, and one height for all tabs, so the tab row does not jump.
 - Changed: the Day row is now Speed. The key hints sit on their own rows. On the tabs, an arrow moves the focus and Enter opens the tab, because Globe and Scene switch the view.
 - Removed: the View row, and the W and V keys.
@@ -402,6 +416,7 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 - Added: `tools/time-zones/build-zone-countries.py` writes `src/ui/zone-countries.js` from the IANA time zone database: 418 zones and 124 old names, 3.9 kB gzip.
 - Fixed: an en-US Chrome in Norway showed AM/PM, °F and mph. Now it shows 15:45, °C and km/h.
 - Learned: the settings and the credits in one view are taller than the Scene tab on a laptop (about 195 against 185 px), and the tallest tab sets the height of all tabs, so the credits sit behind About.
+- Learned: a web page cannot read the Windows region; the time zone is the best hint. `Intl.DateTimeFormat("en-Latn-GB")` reads as plain "en", 12 hours: drop the script.
 
 ## 64. More detail at the bottom of the frame
 
