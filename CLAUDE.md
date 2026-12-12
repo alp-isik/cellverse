@@ -5,6 +5,7 @@ A clock over a pixel-art scene drawn in code: 4 seasons in one world, the real s
 **Goal:** a world as true to life as pixel art allows. It is a portfolio piece that grows from time to time. So keep it easy to pick up again: clear code, one rule for each job, and a plan that says what comes next.
 
 - What the app does: `README.md`. What is done and what comes next: `PLAN.md`, a checklist. The progress log: `devlog/README.md`.
+- **Plan:** `PLAN.md` holds all open work, and the next step is under Now.
 - How each part of the code works: `docs/code-notes.md`. Read only the part you work on.
 - Which places get which landmark, and the easter eggs: `docs/places.md`, a checklist. Tick a place when its landmark is done.
 
