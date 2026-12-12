@@ -29,7 +29,7 @@ tools/climate/data/
 tools/time-zones/data/
 
 # Local notes, not for the repo.
-CLAUDE.local.md
+*.local.md
 
 # Keys for the tools, like the Copernicus (CDS) API key. Never in git.
 .env
