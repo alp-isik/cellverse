@@ -4,7 +4,7 @@ Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog
 
 Reference: [the review of 2026-12-10](docs/review-2026-12-10.md), [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [the scene list](docs/scenes.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
-Last update: 2026-12-11.
+Last update: 2026-12-12.
 
 ## Now
 
@@ -137,6 +137,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - With the planet (Alp, 2026-12-10: "looking at the world from outer space too we can still have those pinned stuff on the side and zoom into there"): the cards stay on the side in the planet view too, and a click on a card zooms down to that place, the same zoom as a click on a name on the globe. So build the zoom once for both.
 - [x] **A time format switch** (Alp, 2026-12-11: "let the user arrange how the time shows to them, maybe even in us they dont want that and wanna see 24hrs"). Done: Auto, 24 h and 12 h in the new settings tab (a gear), saved in the browser.
 - [ ] **A flaky UI test:** "moves the focus between the tabs with the arrow keys" failed once on 2026-12-11 and passed on the next run of the same code. Find why before it hides a real bug.
+- [ ] **Mellow music** (Alp, 2026-12-12: "adding a mild music to the cellverse too like something mellow"). Plan first, Alp wants to talk about it later. Browsers block sound before the first click, so it starts off, with a switch in the settings tab. Open: one track, or one that follows the season and the time of day; and where the music comes from: ACE-Step makes it on the desktop PC (see Games in `context/looked-into.md` in `claude-config`), or a free track with a clear license. Keep the files small and load them only when the music is on.
 - [ ] Maybe the pixel font in the panels (idea from Alp, 2026-11-21: pixel art for all indicators).
 
 ### Screens and devices
