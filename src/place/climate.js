@@ -48,8 +48,8 @@ const FROST_BELOW = 0;
 const SNOW_WINTER_BELOW = 3;
 // A day with at least this much snowfall, in cm, counts as a snow day: snow you can see fall.
 const SNOW_DAY_FROM_CM = 0.2;
-// A month with this many snow days or more, on average, is winter: where snow falls, it is winter
-//. Then Istanbul and London get December to February, and Vancouver February.
+// A month with this many snow days or more, on average, is winter: where snow falls, it is
+// winter. Then Istanbul and London get December to February, and Vancouver February.
 const SNOW_DAYS_FOR_WINTER = 1;
 // Snow falls at a place now and then when it gets this many snow days a year on average: once in the
 // 10 years.

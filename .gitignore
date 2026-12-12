@@ -28,5 +28,8 @@ tools/climate/data/
 # The IANA time zone files the time zone tool builds from (see tools/time-zones/README.md).
 tools/time-zones/data/
 
+# Local notes, not for the repo.
+CLAUDE.local.md
+
 # Keys for the tools, like the Copernicus (CDS) API key. Never in git.
 .env

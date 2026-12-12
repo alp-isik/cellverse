@@ -1,10 +1,12 @@
 # Places and their landmarks
 
+The list of places that need their own look, and the landmark each one gets. `[x]` is done, `[ ]` is still to do. The rules are in [CLAUDE.md](../CLAUDE.md) ("Every place looks like itself"), and the work order is in the [plan](../PLAN.md).
 
 Last update: 2026-12-11.
 
 ## Rules
 
+- **Show the soul of the city**: a well-known city gets 2 landmarks, a city with very much to show (like Paris) up to 3, and a place with only one famous sight gets 1. They stand apart, with buildings between them.
 - **Not made up:** a place without a famous landmark gets a few houses in its local style, not a made-up landmark.
 - **Religious buildings** come only as a landmark, never in the streets of a style.
 - **An area landmark** belongs to a whole province (the `admin1` of the geocoding answer), so a small town there gets it too. Example: every place in Nevşehir Province gets the rock chimneys of Cappadocia.
@@ -244,4 +246,5 @@ Last update: 2026-12-11.
 
 Small surprises that show for a moment, true to the place.
 
+- [ ] **A mirage in the Sahara**: in the hot desert by day, water shimmers on the sand for a few seconds, then it is gone. Our own drawing, not copied from a game.
 - [ ] Ideas to pick from later: a head in the water of Loch Ness, a light in the night sky over Roswell, old cars on the road in Havana.

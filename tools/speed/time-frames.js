@@ -15,7 +15,7 @@ const SLOW_DEVICE_FACTOR = 4;
 const isSlowDevice = process.argv.includes("--slow");
 const isModeTable = process.argv.includes("--modes");
 
-// The screens of the mode table: Alp's 4K screen at 120 % (3200 x 1800 page pixels) and a laptop.
+// The screens of the mode table: a 4K screen at 120 % (3200 x 1800 page pixels) and a laptop.
 const SCREENS = [
   { name: "4K", viewport: { width: 3200, height: 1800 }, deviceScaleFactor: 1.2 },
   { name: "laptop", viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 },

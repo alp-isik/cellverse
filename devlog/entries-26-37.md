@@ -93,6 +93,7 @@ Older entries of the [devlog](README.md). Oldest entry first.
 
 - Changed: no tree stands on a walk path, like in a planned park. The big trees, the big pines at the edges and the 2 palms stand behind the path, at y 172, a bit smaller to fit the size scale. The people walk in front of them.
 - Changed: 2 towels point out to the sea, one on each side of the umbrella, with stripes across them (blue, white and yellow, and teal, white and coral) and a fringe at both ends. Their far end is a bit narrower, and they are a bit longer than strict perspective gives, so they look like towels, not boxes.
+- Tried: a towel at an angle (stair steps in the stripes), one lying along the beach (it looked wrong), and a short one toward the sea (it looked like a box).
 - Changed: the branch tiers of the big winter pines are closer, so more branches cover the dark core. Before, it showed as a triangle between the tiers.
 - Fixed: the dark core of the pines went down to the trunk, wider than the lowest branches, so a dark band showed under them. Now it ends at the lowest branches.
 - Changed: the snow on the big pines lies in one cap on the outer end of each branch, where the tier above does not cover it. Before, short lumps sat in the middle of the branches, so only loose white specks showed between the tiers.
@@ -129,6 +130,7 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Changed: the skyline buildings are drawn in fine pixels, like the landmarks, with their own real colors and the light from the left (`places/building-pictures.js`). 7 kinds: wooden houses with white trim, stone blocks with mansard or hip roofs, balconies and shutters, blocks of flats with stacks of balconies, glass towers, old stone towers, low Japanese houses, and cranes. Before, they were grey blocks.
 - Added: lit signs in Japan, red lights on masts and cranes, shop windows and chimney pots. At night the buildings go dark and the windows glow.
 - Changed: the landmarks are keyed by country and city, like `FR/Paris`, so a London in Canada does not get Big Ben. `?skyline=NO/Bergen` shows a city's style in the screenshot tool.
+- Tried: minarets and mosques between the Turkish blocks. A street full of religious buildings is not true to the city. They come only as a landmark now.
 - Learned: drawing runs of the same color as one box keeps the detailed buildings as fast as the old blocks.
 - Changed: the plan is tidier. The done feedback items moved out, and the open ones are in one section.
 
@@ -148,6 +150,8 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Changed: the panel under the clock is for every visitor. Hide is remembered, and Edit needs `?edit`.
 - Changed: the files are tidier: `places/` holds the skyline and the landmarks, `life/` the people and the animals, and `tools/landmarks/` draws the landmark pictures.
 - Added: `docs/places.md`, the landmarks of every capital and famous place, and easter eggs.
+- Tried: a star pointing at the crescent on the flag. Now a plain upright star, small.
+- Changed: Anıtkabir drawn again from photos: no raised hall on top, a thick plain roof band, tall square pillars and warm limestone.
 - Learned: the geocoding API calls the province "Nevşehir Province". Check the real answer before writing a key.
 
 ## 33. Seasons that fit the place
@@ -167,6 +171,7 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Changed: the world holds scenes, not seasons. Each scene says its season, so the buttons stay seasons.
 - Fixed: a test season in Sydney gave a winter sun. It uses the middle month of that season at the place now.
 - Tried: 4 climate sources against the station normals of 22 cities. ERA5 was the closest, about 0.9 °C off on average. The old climate model was 1.3 °C off and too cold everywhere.
+- Tried: "snow in that month in most years" as the winter rule. It gave Vancouver no winter, so the rule counts the snow days instead.
 - Learned: Tromsø was wrong because of the rounding, not the data. At a tenth of a degree, its point lay on a 699 m mountain. The place goes at 2 decimals now, like the weather.
 - Learned: 10 years of daily data counts as about 52 requests at Open-Meteo, and the limit is 5,000 an hour. A test of many cities must go slowly.
 
@@ -182,6 +187,7 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Added: bare trees. Big limbs fork up to 5 times, the thin branches get short side twigs, and a fine haze sits at the twig ends.
 - Added: frost on the grass of the park on clear, cold nights. It melts in the morning and is gone by 11:00. Clouds, rain, snow or air above 3 °C give no frost.
 - Added: `?climate=wet`, a test climate with Istanbul's temperatures and snow days.
+- Tried: thin snow patches on the grass. Frost took their place.
 
 ## 35. Scenes by place, and the land
 
@@ -199,6 +205,7 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Added: the summer lake, in place of the beach where the sea is more than 5 km away: a meadow with summer flowers, leafy trees, the bench, a wooden jetty and water lilies.
 - Added: the data credits behind an i button in the bottom right corner of the panel.
 - Added: `?land=flat`, `hills` or `steep` for testing.
+- Tried: NASA MODIS land cover for deserts and grassland. It needs a login, so the app stays independent: the land type will come from the climate instead.
 - Learned: a coastal city can read as inland when the middle of its cell is on land. The build takes the nearest the sea comes anywhere in the cell, so Oslo is 2 km from the sea, and Ås 8 km.
 
 ## 36. The water of the place: sea, lake, river or fields
@@ -240,5 +247,6 @@ Older entries of the [devlog](README.md). Oldest entry first.
 - Added: a part of a scene can grow only at some places (`fitsPlace` on a model). A part that does not fit is not drawn and cannot be picked in the edit mode.
 - Changed: the coconuts on the sand show only with the palms.
 - Changed: summer draws a bit faster in a cold place: 3.6 ms per frame, 4.1 ms with the palms.
+- Fixed: the far end of the farm roofs slopes like the gable, so the roof reads as seen at an angle. The houses and the barns, in all styles and sizes.
 - Tried: a pine next to the birch. It has the shape of a spruce, which does not grow on a beach, so it went.
 - Learned: the bay needs no rule. It shows only where it is summer all year, and palms grow there.

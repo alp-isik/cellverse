@@ -115,8 +115,8 @@ export function getMountainShare(land) {
 // The kind of water a place stands by, as far as a scene can show it: "sea", "lake", "river" or
 // "none". The sea comes first, then a lake, then a big river. null while the facts are not known.
 // A lake or a river shows in a small town only when it is really close: within SMALL_PLACE_WATER_KM
-// of the place. A big city spreads further, so there it counts within BIG_CITY_WATER_KM (Alp,
-// 2026-11-25). The sea counts within SEA_KM of a small place and BIG_CITY_SEA_KM of a big city: the
+// of the place. A big city spreads further, so there it counts within BIG_CITY_WATER_KM.
+// The sea counts within SEA_KM of a small place and BIG_CITY_SEA_KM of a big city: the
 // geocoder puts a big city in its middle, which can be far from its own coast (Singapore: 5.5 km).
 // When a lake and a river are both near, the river wins if it is at most RIVER_TIE_KM further away:
 // in a city, parts of a river are often mapped as plain water, like the Spree in Berlin.

@@ -50,7 +50,7 @@ describe("getFrameKindName", () => {
 
 describe("TALLEST_PLANT", () => {
   // An adult on the walk path is 15 steps tall (docs/sizes.md). The frame plants are closer to the
-  // camera, so they may look bigger, up to about 1.5 times a person (Alp's limit).
+  // camera, so they may look bigger, up to about 1.5 times a person (the limit).
   it("is at most about 1.5 times a person", () => {
     expect(TALLEST_PLANT).toBeLessThanOrEqual(15 * 1.5 + 0.5);
   });
