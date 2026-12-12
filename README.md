@@ -4,7 +4,7 @@ A living world clock: the real time, season, sun and weather of any place on Ear
 
 **Live:** [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/)
 
-![The camera goes once around the world: summer, autumn, winter and spring](media/tour.gif)
+<img src="media/globe.png" alt="The globe at dusk on the equinox: day on the left, city lights on the night side, the big cities with their names, and the place card with the clock, the search icon and the house" width="400"> <img src="media/tour.gif" alt="The camera goes once around the world: summer, autumn, winter and spring" width="400">
 
 ## What it does
 
@@ -14,8 +14,6 @@ A living world clock: the real time, season, sun and weather of any place on Ear
 - **A living scene.** People dress for the weather, boats sail, animals come out, and the northern lights show on clear winter nights in the far north.
 - **The whole Earth.** A globe view shows day and night and the city lights, and turns with the time like the real Earth. Click a big city to fly down into it.
 - **Display modes.** Show the same scene as pixels, mosaic tiles, ASCII, dots or Braille.
-
-![The globe at dusk on the equinox: day on the left, city lights on the night side, the big cities with their names, and the place card with the clock, the search icon and the house](media/globe.png)
 
 ![The same autumn scene in 4 display modes, left to right: Pixel, Mosaic, ASCII characters and Braille](media/display-modes.png)
 
