@@ -1,7 +1,10 @@
-// Takes the frames for the GIF at the top of the README: the camera goes once around the world
-// (summer, autumn, winter, spring and back to summer) at midday, while clouds and birds move on.
-//   node tools/gif/take-gif-frames.js
-//   python tools/gif/make-gif.py
+// Takes the frames for the two GIFs at the top of the README:
+// - tour: the camera goes once around the world (summer, autumn, winter, spring and back to summer)
+//   at midday, while clouds and birds move on.
+// - globe: the Globe view through one whole day. The line between day and night stands still and the
+//   Earth turns under it, like in the app when the time passes.
+//   node tools/gif/take-gif-frames.js tour      (or globe)
+//   python tools/gif/make-gif.py tour           (or globe)
 // It uses the frozen test page of the screenshot tool (freeze.js and after-load.js), so each frame
 // is the same in every run: ?cam= places the camera, and ?seconds= sets the animation clock.
 // The frames go to tools/gif/out/ (not in git).
@@ -18,8 +21,30 @@ const FRAMES_PER_SECOND = 8;
 // The camera spends this many seconds on each of the 4 seasons and the join after it.
 const SECONDS_PER_SEASON = 2.5;
 const SEASON_COUNT = 4;
+// The globe turns once in this many frames. The GIF plays them at the same speed as the tour.
+const GLOBE_FRAME_COUNT = 96;
+// The clock text changes on its own timer, every 100 ms (see clock.js).
+const CLOCK_WAIT_MS = 150;
 
-async function takeFrame(browser, serverUrl, frame, frameCount) {
+async function openTestPage(browser, serverUrl, values) {
+  const context = await newTestContext(browser, { viewport: FRAME_SIZE });
+  await context.addInitScript({ path: path.join(SCREENSHOTS_DIR, "freeze.js") });
+  const page = await context.newPage();
+  await page.goto(serverUrl + "?" + new URLSearchParams(values).toString());
+  await page.waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  return page;
+}
+
+async function saveFrame(page, frame) {
+  const fileName = "frame-" + String(frame).padStart(3, "0") + ".png";
+  await page.screenshot({ path: path.join(OUT_DIR, fileName) });
+}
+
+async function takeTourFrame(browser, serverUrl, frame, frameCount) {
   const values = {
     tour: "paused",
     cam: ((frame / frameCount) * SEASON_COUNT).toFixed(4),
@@ -32,33 +57,53 @@ async function takeFrame(browser, serverUrl, frame, frameCount) {
     // The GIF shows the scene, without the panel.
     panel: "off",
   };
-  const context = await newTestContext(browser, { viewport: FRAME_SIZE });
-  await context.addInitScript({ path: path.join(SCREENSHOTS_DIR, "freeze.js") });
-  const page = await context.newPage();
-  await page.goto(serverUrl + "?" + new URLSearchParams(values).toString());
-  await page.waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 });
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  });
-  const fileName = "frame-" + String(frame).padStart(3, "0") + ".png";
-  await page.screenshot({ path: path.join(OUT_DIR, fileName) });
-  await context.close();
+  const page = await openTestPage(browser, serverUrl, values);
+  await saveFrame(page, frame);
+  await page.context().close();
 }
 
+async function takeTourFrames(browser, serverUrl) {
+  const frameCount = Math.round(SECONDS_PER_SEASON * SEASON_COUNT * FRAMES_PER_SECOND);
+  for (let frame = 0; frame < frameCount; frame++) {
+    await takeTourFrame(browser, serverUrl, frame, frameCount);
+  }
+}
+
+// All frames come from one page: a new page would turn the globe back to the place.
+async function takeGlobeFrames(browser, serverUrl) {
+  // The equinox, at dusk in Oslo: day on the left, night on the right.
+  const values = { globe: "", date: "2026-09-22", hour: 18, weather: "clear", panel: "off" };
+  const page = await openTestPage(browser, serverUrl, values);
+  for (let frame = 0; frame < GLOBE_FRAME_COUNT; frame++) {
+    const hour = (values.hour + (frame / GLOBE_FRAME_COUNT) * 24) % 24;
+    await page.evaluate(async (pageHour) => {
+      const { getDateAtHour, setPageTime } = await import("/src/core/time.js");
+      const { drawFrame } = await import("/src/background/main.js");
+      setPageTime(getDateAtHour(new Date(), pageHour));
+      drawFrame();
+    }, hour);
+    await page.waitForTimeout(CLOCK_WAIT_MS);
+    await saveFrame(page, frame);
+  }
+}
+
+const TAKE_FRAMES = { tour: takeTourFrames, globe: takeGlobeFrames };
+
 async function main() {
+  const name = process.argv[2];
+  if (!Object.hasOwn(TAKE_FRAMES, name)) {
+    console.error("Say which GIF: tour or globe.");
+    process.exit(1);
+  }
   fs.rmSync(OUT_DIR, { recursive: true, force: true });
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const frameCount = Math.round(SECONDS_PER_SEASON * SEASON_COUNT * FRAMES_PER_SECOND);
 
   const server = await startTestServer(path.join(SCREENSHOTS_DIR, "after-load.js"));
   const browser = await startChrome();
-  for (let frame = 0; frame < frameCount; frame++) {
-    await takeFrame(browser, server.url, frame, frameCount);
-  }
+  await TAKE_FRAMES[name](browser, server.url);
   await browser.close();
   await server.close();
-  console.log(`${frameCount} frames in ${OUT_DIR}. Next: python tools/gif/make-gif.py`);
+  console.log(`Frames in ${OUT_DIR}. Next: python tools/gif/make-gif.py ${name}`);
 }
 
 main();

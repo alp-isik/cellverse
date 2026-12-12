@@ -76,4 +76,4 @@ Check as much as the change needs, not more:
 - CI runs `npm run format:check` and `npm run lint`, so run `npm run format` and `npm run lint` before a commit. An edit made outside VS Code skips the format on save.
 - Python tools: `ruff check tools` and `ruff format --check tools` (CI runs both). `ruff format tools` fixes the format. Install once: `python -m pip install ruff`.
 - `npm run speed` (and `-- --slow`) prints ms per frame per season. `-- --modes` prints each display mode at cell 1, 2 and 3 on the 4K screen and a laptop. Run it before and after a change that could slow the drawing.
-- `npm run gif` makes the README GIF again (Python with Pillow). `node tools/icons/make-icons.js` makes the app icons again.
+- `npm run gif:globe` and `npm run gif:tour` make the two README GIFs again (Python with Pillow). `node tools/icons/make-icons.js` makes the app icons again.
