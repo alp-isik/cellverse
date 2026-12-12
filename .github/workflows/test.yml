@@ -1,11 +1,15 @@
 # Runs the format check, the lint, the unit tests and the build on every push and pull request, so a broken
 # change shows up on GitHub at once. A second job clicks the panel in Chrome (the UI tests); the runner
 # has Chrome installed. A third job lints and format-checks the Python tools with Ruff. The screenshot
-# tool is not part of it: its pictures are compared on the PC.
+# tool is not part of it: its pictures are compared on the PC. A push that changes only docs does not run it.
 name: Test
 
 on:
   push:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "devlog/**"
   pull_request:
 
 permissions:

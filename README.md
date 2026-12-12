@@ -26,7 +26,7 @@ All the details: [docs/features.md](docs/features.md). The panel and its keys: [
 - **Plain JavaScript and canvas, no framework.** A 320 x 180 grid is drawn in code: 30 frames a second when still, 60 while the camera moves. Still parts are drawn once and cached. Vite runs and builds it.
 - **Data built once, offline.** Python tools turn public maps (Natural Earth, HydroLAKES, NOAA ETOPO) and ERA5 climate data into small image tiles next to the page, so the page needs no API for the land or the climate. ERA5 was picked after a test of 4 sources against 22 cities ([the study](docs/climate-study.md)).
 - **Pixel-exact screenshot tests.** Playwright takes the scene with a frozen clock and compares two runs byte for byte, so a refactor proves that it keeps every pixel. Vitest unit tests and UI tests in a real Chrome check the logic and the panel.
-- **CI that blocks a bad deploy.** GitHub Actions runs the linters, the unit tests, the UI tests, the build and a package audit on every push. A failing unit test does not go live.
+- **CI that blocks a bad deploy.** GitHub Actions runs the linters, the unit tests, the UI tests, the build and a package audit on every push that changes more than docs. A failing unit test does not go live.
 - **A separate display module.** `src/cells/` redraws a finished canvas in cells, and imports nothing from the app.
 
 How it grew, with screenshots of each version: [the devlog](devlog/README.md).
