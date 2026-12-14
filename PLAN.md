@@ -4,7 +4,7 @@ Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog
 
 Reference: [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [the scene list](docs/scenes.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
-Last update: 2026-12-13.
+Last update: 2026-12-14.
 
 ## Now
 
@@ -58,6 +58,8 @@ A big step. Done: the land facts, the mountains, and the water of the place in e
   - [ ] A summer-only place with no water near still gets the bay and the harbour. Pick the more summer scenes by the water of the place too.
   - [ ] Later maybe a 4th scene for a place with 3 seasons, like Istanbul.
   - [ ] Later: a wet season and a dry season for the tropics.
+- [ ] **Flower fields**: sunflowers first, then others, like tulips and lavender. Only where they really grow, and in the weeks they bloom. They can take the place of some fields in the farm scenes.
+- [ ] **A waterfall** in the mountain scenes, with spray at its foot, and ice at the edges in winter. The mountain valley in [docs/scenes.md](docs/scenes.md) is a good first place.
 - [ ] **Far mountains from a wider view:** the relief now looks about 9 km around the place, so Denver (140 m) gets low hills, but the Rockies stand 30 km away. Idea: a sixth layer with the highest land within about 50 km.
 - [ ] **The water facts offline.** The public Overpass API is shared and has strict limits, so the page should not depend on it. Build the water of each place once from OpenStreetMap water and coastline data into files, like the land grid (`tools/land/`) and the climate grid (`tools/climate/`): no live API, no limit, no wait. Plan first: the data source, its size, and the license credit. After it, propose an offline city search and place names: as few live services as possible.
 - [ ] **Review: a database for the place data?** Now the climate and the land are ready-made map tiles in `public/` (about 23 MB), and the page loads only the ones it needs. For this data, files win: it never changes while the app runs, and the page needs no server. A database and a small API can win for the city search and the place names (many rows, searched by text), or when visitors save something, like favorite places. Decide it with the water facts, and compare 3 things: the size of the files, the speed of a search, and the cost of a server that is always on.
@@ -96,6 +98,9 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - A touch on the faded hour slider moves the hour, because a slider acts on the touch itself, not on a click. Check on a real phone.
   - The walkers unit tests loop 20,000 steps, so they can pass the 5 second limit while other tests run on the PC at the same time.
 - [ ] **More kinds of weather, where they really happen**. Hail is done. Maybe also sleet (rain and snow together) and freezing rain, and a sandstorm in deserts. Each one only where it happens.
+- [ ] **A rainbow after rain**, when the rain stops and the sun comes out. True to nature: it stands opposite the sun, only while the sun is low (under about 42 degrees), and it fades after a few minutes.
+- [ ] **A surfer** on a beach with real surf, like Hawaii or Portugal. It needs bigger waves than the summer beach has now. Open: which places.
+- [ ] **A train that passes** through the scene from time to time, in the style of the country. Idea for Japan: a level crossing by the sea with cherry blossom, next to the overhead wires.
 
 ## Later
 
@@ -109,13 +114,17 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - Time on the planet: the planet runs the real date and season. A season pick, for demos, does not jump: the sun runs fast until that season comes, like time travel, and the Earth turns fast with it. On the globe a season shows only as a small tilt of the day and night line, so it needs the snow and green from the climate grid (step 3, Later) to be seen, and the solar system view to show the orbit.
   - Later: a zoom out from the scene; close views like the reel; the Moon; the solar system with the other planets, and the rest of space as far stars, no Milky Way. Check each map license first.
   - Scope: the globe is 2 to 3 sessions, with no timebox.
+- [ ] **A zoom that dives into the detail**. Plan first. From the globe down into a detailed city, then a switch to the view from the ground, with scenes that adapt to the real place. The reference is a 3D Tokyo made with three.js and Japan's open city data (PLATEAU). Open: how far pixel art on canvas 2D can go here (see the globe review above), because real 3D needs WebGL, and few countries have open 3D city data.
 - [ ] **The icon**: the Globe view is built, so this can start. Idea from the review: one pane of the window in Mosaic tiles (characters cannot be read at 16 px).
-- [ ] **Turn it into a game**. Open: what the player does and what the goal is. It is a web page already, so no port is needed. The engine: see Decisions.
+- [ ] **Turn it into a game**. Open: what the player does and what the goal is. Idea for the look: a camera a bit higher above the world, like 3D pixel art (the games Fawndell and Niwa). Risk: all drawings are made for a view from the side, so this means new art (see 2.5D). It is a web page already, so no port is needed. The engine: see Decisions.
 
 ### Look
 
 - [ ] **A look like Wild n Chill**. Wild n Chill is a cozy pixel-art survival game by Wombat Brawler (the Cast n Chill studio), out in August 2027. Lessons from its Steam screenshots (2026-12-07): a near-black foreground (leaves, branches, reeds) frames the scene (version 1 done, devlog entry 61); warm light from behind (gold and orange sky) against cool blue and purple shadows; mist and haze layers make far things lighter and paler, so the scene has depth; a warm rim light on the edges of trees and roofs; small floating lights (fireflies, dust); mist on the water. Reference pictures and trailers: `inspo/wild-n-chill/`.
   - [ ] The other lessons, one at a time, after the frame.
+- [ ] **More depth, so the world feels alive**. Lessons from a pixel-art scene of a bus stop in the snow: a dark branch and a fence close to the camera, a path that leads into the picture, lamps that get smaller with distance, and pools of warm light on cold snow. Goes with the frame, version 2.
+- [ ] **Motion lessons from other pixel artists**. Try one at a time, in our own code: trees in the wind as clumps of leaves that each move 1 pixel in a loop, a bit later the further downwind; snow that settles in stages, each pixel with the stage at which it turns white, and ice that grows in from the shore.
+- [ ] **Northern lights, compare with the reference**: folded curtains with a bright lower edge, red tops on strong nights, and their light on the snow. Ice stays without a reflection (`CLAUDE.md`).
 - [ ] **Art modes.** Plan first. Display modes in the style of the most famous painters, like Edvard Munch (swirling strokes, as in The Scream) and Leonardo da Vinci (soft edges, warm browns). Their old paintings are public domain, and a style is free to use.
   - How: a painting is no fixed pattern, but it can be built on the cell engine. First a **Paint** mode: each cell is a short brush stroke, turned along the edges of the scene (the direction the brightness changes least), from a set of stroke masks made once, like the characters. Each stroke keeps its shape from frame to frame, like the mosaic tiles, so nothing flickers.
   - Then the painters as Paint variants: Munch with longer strokes that curve along the flow and his strong orange and blue; da Vinci with soft blended edges (sfumato), warm earth colors and fine fixed cracks in the paint (craquelure).
@@ -128,7 +137,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 - [ ] Pines: get closer to the reference picture. It has more light teal, and its strokes are less regular. Compare side by side (`devlog/images/09-pines-compare.png`).
 - [ ] The color bands in the ground of a join (like the darker rows of the meadow) fade into each other, so two sets of faint rows show. Match them if they look wrong.
 - [ ] If a join does not look right, replace it with a hand-made one: a rocky cape with a lighthouse (summer to autumn), the lake freezing (autumn to winter), snow melting into the meadow (winter to spring), the lake opening into the sea (spring to summer).
-- [ ] **A tree swing**: a swing that hangs from a strong branch of a leafy tree. Open: which season and scene, and whether a kid uses it.
+- [ ] **A tree swing**: a swing that hangs from a strong branch of a leafy tree. Open: which season and scene, and whether a kid uses it. It is the first of a set of small cozy details: list more of them before the build.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
 ### Panel and page
@@ -210,4 +219,4 @@ From the build of 2026-12-09 on (entries 41, 42 and 53).
 - 2026-12-06: Wild n Chill gives style lessons, not art: our own drawings in code, because the repo is public.
 - 2026-11-18: cut-outs of paintings in the scene were tried. They clashed with the drawn pixel scene, so everything is drawn in code.
 - Inspiration: the beach at the end of Katana Zero (the mood for the summer scene), and tree drawings by an artist on Instagram (the stroke style for trees, pines, palms, clouds and grass; the scene no longer looks like their work). Own art, not copies.
-- The reference pictures are not in the repo or its git history, because they are someone else's art. `.gitignore` keeps `inspo/` out of git, so it is only on the PC where it was saved (the desktop or the laptop, from 2026-12-07). In it, one folder per source: `plant-drawings/` (241 tree and plant pictures from the Instagram artist), `reels/` (the ccucarol reel for Cellverse, with sound), and `wild-n-chill/` (10 Steam screenshots and 2 trailers with sound; links in `sources.txt` and `trailers.txt`).
+- The reference pictures are not in the repo or its git history, because they are someone else's art. `.gitignore` keeps `inspo/` out of git, so it is only on the PC where it was saved (the desktop or the laptop, from 2026-12-07). In it, one folder per source: `plant-drawings/` (241 tree and plant pictures from the Instagram artist), `reels/` (13 reels, with sound; a `.txt` next to the 12 newest has the caption and the link), and `wild-n-chill/` (10 Steam screenshots and 2 trailers with sound; links in `sources.txt` and `trailers.txt`).
