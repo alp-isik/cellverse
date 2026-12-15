@@ -155,6 +155,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 
 ### Screens and devices
 
+- [ ] **Full detail in every window size** (2026-12-15). The canvas (640 x 360) fills the window with `object-fit: cover`, so the pixel size is the larger of width / 640 and height / 360. On a maximized 2560 x 1600 screen that is exactly 4, and the fit cuts about 12 canvas pixels at the top and bottom. On a width that is not a multiple of 640 (1920 x 1080 gives 3, but 1366 gives 2.13), the pixels come out uneven, and a tall or narrow window cuts more of the scene. Plan first. Ideas: round the scale to a whole number and show more of the scene at the edges, or draw at the screen's own size. Test with Chrome maximized on common screen sizes, as real users have it.
 - [ ] Check the battery use on a real phone or tablet.
 - [ ] iPad: "Add to Home Screen" in Safari opens it full screen. iPadOS cannot use a web page as the wallpaper or as a widget.
 - [ ] PC: install it as an app from Chrome or Edge, in a small window with no browser bars. Keep it on top with PowerToys "Always On Top", or use it as the wallpaper with Lively Wallpaper (a free Windows app that shows a web page as the wallpaper).
