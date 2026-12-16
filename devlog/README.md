@@ -75,7 +75,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 67  | 2026-12-11 | [A day bar that loops, and one house for every place](#67-a-day-bar-that-loops-and-one-house-for-every-place)               |
 | 68  | 2026-12-11 | [A desert and dry summer hills](#68-a-desert-and-dry-summer-hills)                                                          |
 | 69  | 2026-12-12 | [A turning globe in the README](#69-a-turning-globe-in-the-readme)                                                          |
-| 70  | 2026-12-16 | [The Chrome resize never goes over](#70-the-chrome-resize-never-goes-over)                                                  |
+| 70  | 2026-12-16 | [The Chrome resize script leaves the repo](#70-the-chrome-resize-script-leaves-the-repo)                                    |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -478,8 +478,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 ![The globe turns through one day](../media/globe.gif)
 
-## 70. The Chrome resize never goes over
+## 70. The Chrome resize script leaves the repo
 
-- Fixed: `tools/resize-chrome-max-detail.ps1` gave a page of 1799 or 1801 high at random. 1801 made the scale 5.003, not 5, so the pixels came out uneven. It now shrinks the window until the page is not bigger than wanted: 3200 x 1799 on the 4K screen.
-- Fixed: the script found no page when another window covered Chrome. It now puts Chrome on top first, without taking the keyboard.
-- Learned: at 150% Windows scaling, Chrome sizes the page in steps of 1.5 real pixels, so no window size gives a page 1800 high.
+- Removed: `tools/resize-chrome-max-detail.ps1` and its VS Code task "Chrome at max detail". A copy outside this repo does the same job, so a fix is made in one place only.
+- Learned: at 150% Windows scaling, Chrome sizes the page in steps of 1.5 real pixels, so no window size gives a page 1800 high. A page of 1801 makes the scale 5.003, not 5, and the pixels come out uneven, so the resize must never go over: 3200 x 1799 on the 4K screen.

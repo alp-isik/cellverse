@@ -9,12 +9,6 @@
       "isBackground": true,
       "problemMatcher": [],
       "group": { "kind": "build", "isDefault": true }
-    },
-    {
-      "label": "Chrome at max detail",
-      "type": "shell",
-      "command": "powershell -ExecutionPolicy Bypass -File tools/resize-chrome-max-detail.ps1",
-      "problemMatcher": []
     }
   ]
 }
