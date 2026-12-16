@@ -32,7 +32,6 @@ Keep these true in every change, and check them in the screenshots.
 - **Devlog:** at the end of each work session, add an entry at the bottom of `devlog/README.md` and a row in its table: number, date, title, short lines that start with Added, Changed, Fixed, Tried or Learned. Screenshots when the look changed. Plain words, no story.
 - **Plan:** keep `PLAN.md` a checklist. Tick `[x]` what is done, add new tasks as `[ ]` in Now, Next or Later.
 - **Check with screenshots:** take them before and after each change to the look, and compare with the tool.
-- **Open few pictures:** each picture costs usage. Trust the compare tool's text first. Open a picture only when the look should change, and then one small crop of the changed part.
 
 ## Code map
 
