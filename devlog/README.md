@@ -495,3 +495,4 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 - Fixed: the box of the place name had 3 fine pixels of room on the left and 4 on the right. The magnifier now takes back the canvas outline on its right, like the house, so the room is 3 on both sides, in the scene and on the globe card.
 - Changed: the gap between the place-name box and the house box is 2 fine pixels, so the name, the magnifier and the house stay where they were.
+- Added: a UI test that measures the room inside both boxes from the canvas pixels, in the scene and on the globe card, at 1920 x 1080 and 1366 x 768. It fails on the old rule.
