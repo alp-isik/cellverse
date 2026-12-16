@@ -1116,6 +1116,91 @@ describe("the Globe view", () => {
     }
   });
 
+  // The room in the box of the place-name button and of the house button, in fine pixels: from each
+  // edge of the box to the ink of the name, the magnifier and the house. The ink is the white pixels
+  // of each canvas, without the dark outline, so a margin that is off shows here. The first letter
+  // stands for the name: a capital with no accent and no descender.
+  function getPlaceBoxRooms() {
+    return page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.width = "var(--fine-pixel)";
+      document.body.append(probe);
+      const finePixel = probe.getBoundingClientRect().width;
+      probe.remove();
+
+      // The box of the ink of a canvas, on the page. The ink of the first letter ends at the first
+      // column with no ink.
+      function getInk(canvasId, firstLetterOnly) {
+        const canvas = document.getElementById(canvasId);
+        const box = canvas.getBoundingClientRect();
+        const pixel = box.width / canvas.width;
+        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+        const isInk = (x, y) => {
+          const start = (y * canvas.width + x) * 4;
+          return data[start] > 200 && data[start + 3] === 255;
+        };
+        const columns = [...Array(canvas.width).keys()];
+        const rows = [...Array(canvas.height).keys()];
+        const hasInk = (x) => rows.some((y) => isInk(x, y));
+        const left = columns.findIndex(hasInk);
+        const right = firstLetterOnly
+          ? columns.findIndex((x) => x > left && !hasInk(x))
+          : columns.findLastIndex(hasInk) + 1;
+        const inkRows = rows.filter((y) => columns.slice(left, right).some((x) => isInk(x, y)));
+        return {
+          left: box.left + left * pixel,
+          right: box.left + right * pixel,
+          top: box.top + inkRows[0] * pixel,
+          bottom: box.top + (inkRows.at(-1) + 1) * pixel,
+        };
+      }
+
+      function getRooms(buttonId, ink) {
+        const box = document.getElementById(buttonId).getBoundingClientRect();
+        return {
+          left: (ink.left - box.left) / finePixel,
+          right: (box.right - ink.right) / finePixel,
+          above: (ink.top - box.top) / finePixel,
+          below: (box.bottom - ink.bottom) / finePixel,
+        };
+      }
+
+      // The name and the magnifier share a box: the name is at its left edge, the magnifier at its
+      // right edge.
+      const name = getRooms("place", getInk("place-pixels", true));
+      const magnifier = getRooms("place", getInk("place-search-icon", false));
+      return {
+        name: { left: name.left, above: name.above, below: name.below },
+        magnifier: { right: magnifier.right, above: magnifier.above, below: magnifier.below },
+        house: getRooms("place-home", getInk("place-home-icon", false)),
+      };
+    });
+  }
+
+  it("leaves 3 fine pixels of room around the name, the magnifier and the house in their boxes", async () => {
+    // A fine pixel is 3 CSS pixels at 1920 x 1080. At 1366 x 768 it is 2.134, and the browser rounds
+    // each box to 1/64 of a CSS pixel, so the room is a little off 3.
+    const wrongRooms = [];
+    for (const { viewport, tolerance } of [
+      { viewport: { width: 1920, height: 1080 }, tolerance: 0.001 },
+      { viewport: { width: 1366, height: 768 }, tolerance: 0.05 },
+    ]) {
+      for (const view of ["scene", "globe"]) {
+        await openPage("?season=winter&hour=12" + (view === "globe" ? "&globe" : ""), { viewport });
+        await waitForLabel(view === "globe" ? /^The Earth from space/ : /^A pixel-art scene of /);
+        const rooms = await getPlaceBoxRooms();
+        for (const [part, sides] of Object.entries(rooms)) {
+          for (const [side, room] of Object.entries(sides)) {
+            if (Math.abs(room - 3) > tolerance) {
+              wrongRooms.push(`${view}, ${viewport.width} wide, the ${part}, ${side}: ${room}`);
+            }
+          }
+        }
+      }
+    }
+    assert.deepEqual(wrongRooms, []);
+  });
+
   // The button of a city on the globe, by its name.
   function getCity(name) {
     return page.locator(".globe-city", { hasText: name });
