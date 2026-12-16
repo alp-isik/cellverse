@@ -77,6 +77,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 69  | 2026-12-12 | [A turning globe in the README](#69-a-turning-globe-in-the-readme)                                                          |
 | 70  | 2026-12-16 | [The Chrome resize script leaves the repo](#70-the-chrome-resize-script-leaves-the-repo)                                    |
 | 71  | 2026-12-16 | [Keys after a city search, and a centred house](#71-keys-after-a-city-search-and-a-centred-house)                           |
+| 72  | 2026-12-16 | [Even room in the place-name box](#72-even-room-in-the-place-name-box)                                                      |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -489,3 +490,8 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: after a city search, the shortcut keys did nothing until a click on the picture. The keys skipped every key on the place name, where the focus goes back after a pick (so a screen reader hears the new name). Now they skip only the city search itself, so the keys work on the place name and on the house button.
 - Fixed: the house icon sat half a fine pixel left of the middle of its box, which shows when it is lit and on hover. It now takes back the canvas outline on both sides.
 - Changed: every CI job stops after 10 minutes, so a stuck job fails soon.
+
+## 72. Even room in the place-name box
+
+- Fixed: the box of the place name had 3 fine pixels of room on the left and 4 on the right. The magnifier now takes back the canvas outline on its right, like the house, so the room is 3 on both sides, in the scene and on the globe card.
+- Changed: the gap between the place-name box and the house box is 2 fine pixels, so the name, the magnifier and the house stay where they were.
