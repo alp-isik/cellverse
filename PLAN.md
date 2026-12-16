@@ -187,7 +187,7 @@ From the build of 2026-12-09 on (entries 41, 42 and 53).
 - 2026-12-11: Dots and Braille both stay.
 - 2026-12-11: the cell sizes are 1, 2 and 3 (a bigger cell shows too little of the scene), and Blocks and Dense are gone. Classic is now ASCII. The character modes use one fixed brightness scale and pick each character by its measured ink, so they do not flicker. The light rule: every cell gives off the same light as the scene (the paper behind a character, and the face of a mosaic tile, get the rest of the light).
 - 2026-12-10: the Mode tab and its first row both stay "Mode". Not "Style".
-- 2026-12-10: the panel ids follow the file names: `#panel` and `panel-*`, `tab-mode`, `mode-rows`. The storage keys `pixel-window-*` and `digital-clock-*` stay: a rename must move the saved values, or settings reset. `tools/resize-chrome-max-detail.ps1` stays next to the `/resize-chrome` skill: it works without a chat. The panel text stays 16 px (`1rem`).
+- 2026-12-10: the panel ids follow the file names: `#panel` and `panel-*`, `tab-mode`, `mode-rows`. The storage keys `pixel-window-*` and `digital-clock-*` stay: a rename must move the saved values, or settings reset. The panel text stays 16 px (`1rem`).
 - A Mode row, not an on and off switch. Pixel at cell 1 converts nothing, so the scene is as fast as before. A bigger cell in Pixel mode gives a coarser pixel mosaic.
 - Mosaic: stone tiles with grout and a small color shift per tile that stays the same from frame to frame, so nothing flickers.
 - Each character is a bitmap made once per mode and size, and all cells go into one `ImageData`. Why: the speed test showed it costs about the same at every cell size. Dots and braille are drawn as shapes, so they are sharp at every size and need no font.
