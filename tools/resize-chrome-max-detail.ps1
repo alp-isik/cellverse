@@ -2,7 +2,7 @@
 # block of real pixels, so all the detail of the canvas shows, sharp and even.
 #   powershell -ExecutionPolicy Bypass -File tools/resize-chrome-max-detail.ps1
 # The canvas is 640 x 360 pixels (320 x 180 grid steps, 2 pixels per step). The page gets a whole
-# number of real pixels per canvas pixel: on a 3840 x 2160 screen, 5 (a page of 3200 x 1800), because
+# number of real pixels per canvas pixel: on a 3840 x 2160 screen, 5 (a page of 3200 x 1799 at 150% scaling), because
 # Chrome's bars and the taskbar take room. F11 in Chrome hides the bars and gives 6.
 # The script measures the page inside the window, so it works with or without the bookmarks bar.
 # Windows gives one main window for each Chrome, so with more Chrome windows open, only one moves.
@@ -23,6 +23,7 @@ public class ChromeWindow {
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr parent, ChildWindowCallback callback, IntPtr data);
   [DllImport("user32.dll")] public static extern int GetClassName(IntPtr window, StringBuilder name, int size);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
   // The part of a Chrome window that shows the page: its visible child window of the class
   // Chrome_RenderWidgetHostHWND. Returns false when there is none.
@@ -86,6 +87,11 @@ if ($null -eq $windows) {
 foreach ($process in $windows) {
   $window = $process.MainWindowHandle
   [ChromeWindow]::ShowWindow($window, $restore) | Out-Null
+  # Chrome draws no page in a window that another window covers, so there is nothing to measure.
+  # Topmost, then back to normal: the window ends on top, but the keyboard stays where it was.
+  $noSizeMoveActivate = 0x13
+  [ChromeWindow]::SetWindowPos($window, [IntPtr](-1), 0, 0, 0, 0, $noSizeMoveActivate) | Out-Null
+  [ChromeWindow]::SetWindowPos($window, [IntPtr](-2), 0, 0, 0, 0, $noSizeMoveActivate) | Out-Null
   Start-Sleep -Milliseconds $layoutWaitMs
 
   # The room that is not page: the bars at the top, and the borders around the window.
@@ -109,14 +115,25 @@ foreach ($process in $windows) {
   # The page in the middle of the work area.
   $left = $workArea.Left + [int](($workWidth - $pageWidth) / 2) - $before.pageLeftInWindow
   $top = $workArea.Top + [Math]::Max(0, [int](($workHeight - $pageHeight - $extraHeight) / 2))
-  [ChromeWindow]::MoveWindow($window, $left, $top, $pageWidth + $extraWidth, $pageHeight + $extraHeight, $true) | Out-Null
+  $windowWidth = $pageWidth + $extraWidth
+  $windowHeight = $pageHeight + $extraHeight
+  [ChromeWindow]::MoveWindow($window, $left, $top, $windowWidth, $windowHeight, $true) | Out-Null
   Start-Sleep -Milliseconds $layoutWaitMs
-
   $after = Measure-ChromeWindow $window
+
+  # At 150% scaling, Chrome sizes the page in steps of 1.5 real pixels, so the wanted size may not
+  # exist: 1800 comes out as 1799 or 1801. A page too big makes the scale-up uneven (1801 / 360 is
+  # not a whole 5), and a page 1 pixel too small only cuts a real pixel row. So shrink until it fits.
+  for ($try = 0; $try -lt 3 -and ($after.pageWidth -gt $pageWidth -or $after.pageHeight -gt $pageHeight); $try++) {
+    $windowWidth -= [Math]::Max(0, $after.pageWidth - $pageWidth)
+    $windowHeight -= [Math]::Max(0, $after.pageHeight - $pageHeight)
+    [ChromeWindow]::MoveWindow($window, $left, $top, $windowWidth, $windowHeight, $true) | Out-Null
+    Start-Sleep -Milliseconds $layoutWaitMs
+    $after = Measure-ChromeWindow $window
+  }
+
   Write-Output ("Page " + $after.pageWidth + " x " + $after.pageHeight + ", " + $scale + " real pixels per canvas pixel: " + $process.MainWindowTitle)
-  # At 150% scaling, Chrome sizes the page in steps of 1.5 real pixels, so it can be 1 pixel off,
-  # like 1799 for 1800. That cuts off less than a canvas pixel, so it is fine.
-  if ([Math]::Abs($after.pageWidth - $pageWidth) -gt 1 -or [Math]::Abs($after.pageHeight - $pageHeight) -gt 1) {
+  if ($after.pageWidth -gt $pageWidth -or $after.pageHeight -gt $pageHeight -or $pageWidth - $after.pageWidth -gt 1 -or $pageHeight - $after.pageHeight -gt 1) {
     Write-Output ("Wanted " + $pageWidth + " x " + $pageHeight + ". Run the script again.")
   }
 }
