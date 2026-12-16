@@ -1620,7 +1620,7 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await page.getAttribute("#place", "aria-expanded"), "false");
   });
 
-  it("gives the place name of a picked city at once, when the focus goes back to it", async () => {
+  it("gives the place name of a picked city at once, when the focus goes back to it, and the keys work there", async () => {
     const tokyo = { name: "Tokyo", country: "Japan", latitude: 35.69, longitude: 139.69 };
     await page.route(/geocoding-api\.open-meteo\.com/, (route) =>
       route.fulfill({
@@ -1638,6 +1638,9 @@ describe("the panel for screen readers and the keyboard", () => {
     ]);
     assert.equal(focusId, "place");
     assert.match(name, /^Tokyo/);
+    // The shortcut keys work at once, with the focus still on the place name.
+    await page.keyboard.press("m");
+    assert.equal(await getOpenTab(), "tab-mode");
   });
 
   it("keeps the top of the panel on a low screen (320 x 256)", async () => {

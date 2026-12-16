@@ -33,8 +33,8 @@ import { dropWeatherThePlaceLacks, stepWeather } from "./sky-row.js";
 import { endTour, showTourButtons, startTourRow, toggleTour } from "./tour-row.js";
 
 const demoPanel = document.getElementById("panel");
-// The place name and the city search under it (see city-search.js).
-const placeArea = document.getElementById("place-area");
+// The city search under the place name (see city-search.js).
+const citySearch = document.getElementById("city-search");
 const showButton = document.getElementById("panel-show");
 const hideButton = document.getElementById("panel-hide");
 const keysButton = document.getElementById("panel-keys");
@@ -160,12 +160,12 @@ function handleKey(event) {
   if (!areKeysOn) {
     return;
   }
-  // Typing in a text box is not a key for the demo. Neither is a key on the place name or the
-  // city search (see city-search.js), where Space and Enter open the search, a key that another
-  // part of the page already used, nor a browser shortcut like Ctrl+0 or Alt+Left.
+  // Typing in a text box is not a key for the demo. Neither is a key in the city search, a key that
+  // another part of the page already used, nor a browser shortcut like Ctrl+0 or Alt+Left. The place
+  // name is a button like the others: after a pick the focus goes back to it, and the keys work there.
   if (
     event.target instanceof HTMLInputElement ||
-    placeArea.contains(event.target) ||
+    citySearch.contains(event.target) ||
     event.defaultPrevented ||
     event.ctrlKey ||
     event.altKey ||

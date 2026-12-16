@@ -76,6 +76,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 68  | 2026-12-11 | [A desert and dry summer hills](#68-a-desert-and-dry-summer-hills)                                                          |
 | 69  | 2026-12-12 | [A turning globe in the README](#69-a-turning-globe-in-the-readme)                                                          |
 | 70  | 2026-12-16 | [The Chrome resize script leaves the repo](#70-the-chrome-resize-script-leaves-the-repo)                                    |
+| 71  | 2026-12-16 | [Keys after a city search, and a centred house](#71-keys-after-a-city-search-and-a-centred-house)                           |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -482,3 +483,9 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 - Removed: `tools/resize-chrome-max-detail.ps1` and its VS Code task "Chrome at max detail". A copy outside this repo does the same job, so a fix is made in one place only.
 - Learned: at 150% Windows scaling, Chrome sizes the page in steps of 1.5 real pixels, so no window size gives a page 1800 high. A page of 1801 makes the scale 5.003, not 5, and the pixels come out uneven, so the resize must never go over: 3200 x 1799 on the 4K screen.
+
+## 71. Keys after a city search, and a centred house
+
+- Fixed: after a city search, the shortcut keys did nothing until a click on the picture. The keys skipped every key on the place name, where the focus goes back after a pick (so a screen reader hears the new name). Now they skip only the city search itself, so the keys work on the place name and on the house button.
+- Fixed: the house icon sat half a fine pixel left of the middle of its box, which shows when it is lit and on hover. It now takes back the canvas outline on both sides.
+- Changed: every CI job stops after 10 minutes, so a stuck job fails soon.
