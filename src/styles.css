@@ -294,12 +294,13 @@ body {
 }
 
 /* The place name, and the house button next to it. The row stays on the screen: a long name shrinks
-   (min-width: 0 lets it), and the magnifier and the house keep their size. */
+   (min-width: 0 lets it), and the magnifier and the house keep their size. The gap is the room
+   between the boxes of the 2 buttons. */
 #place-row {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(1 * var(--fine-pixel));
+  gap: calc(2 * var(--fine-pixel));
   max-width: 94vw;
 }
 
@@ -313,8 +314,11 @@ body {
   flex-shrink: 0;
 }
 
-/* .pixel-text takes back the outline on the left of the canvas, not the one on the right. The house
-   takes back both, so it sits in the middle of its box, which shows at home (lit) and on hover. */
+/* .pixel-text takes back the outline on the left of the canvas, not the one on the right. The last
+   canvas of each button takes back that one too, so the box of the button has the same room on the
+   left and on the right: 3 fine pixels to the name, to the magnifier and to the house. The box shows
+   on hover, while the search is open, and on the house at home (lit). */
+#place-search-icon,
 #place-home-icon {
   margin-right: calc(-1 * var(--fine-pixel));
 }
