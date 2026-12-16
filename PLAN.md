@@ -31,13 +31,10 @@ In this order. Each item with "plan first" needs a plan before the build.
   - The settled snow (`snowStartTime` in `weather/snow.js`) is a running counter. Work it out from how long it has snowed up to the shown time, so a rewind melts it back and a jump to another day starts fresh.
   - The weather of the shown date: see that item above.
   - Already right: the people per hour, frost, fireflies and night lights follow the page time. Lightning, shooting stars, boats, clouds and leaves run on the world clock: they go back once the first gap is done.
-- [ ] **Center the house icon**. Measure its box against the text and the search icon in the scene row and the globe card, the same way as `lineUpIconWithText`.
 - [ ] **Open from the day bar and house work** (2026-12-11): after a "no" to the location question, should the house ask again? The slider drag is not checked in Firefox. A screen reader hears the slider time without the date, also past midnight.
-- [ ] **A time limit on the CI jobs**: `timeout-minutes: 10` on `test`, `python`, `build` and `deploy`, so a stuck job fails soon instead of running for hours.
 - [ ] **A consistency pass over the whole UI**: one style for buttons, cards, icons and text, the same spot for the same control.
 - [ ] **Check the look:** the tabs and the narrow-phone fix on a real phone, the panel text at 16 px on a laptop, the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
 - [ ] **Open: arrow keys that move through every button, with Enter to press.** Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
-- [ ] **Keys after a city search:** after Enter in the search, the focus stays on the place name, so the shortcut keys (G, S, 1 to 4) do nothing until a click on the picture. Move the focus to the picture when the search closes.
 - [ ] **Open: a "Click a city" hint** on the globe at the first visit. Nothing says now that a city can be clicked.
 
 ## Next

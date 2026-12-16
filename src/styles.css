@@ -313,6 +313,12 @@ body {
   flex-shrink: 0;
 }
 
+/* .pixel-text takes back the outline on the left of the canvas, not the one on the right. The house
+   takes back both, so it sits in the middle of its box, which shows at home (lit) and on hover. */
+#place-home-icon {
+  margin-right: calc(-1 * var(--fine-pixel));
+}
+
 /* The place name with the magnifier, and the house: buttons without the look of a form button. On
    hover and while the search is open, a dark box shows that they can be clicked. */
 #place,
