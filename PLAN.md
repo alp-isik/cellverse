@@ -120,6 +120,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 
 ### Look
 
+- [ ] **More 3D, or 2.5D** (2026-12-17). Real depth, perspective and camera moves, but still pixel art. Way to test first: three.js (MIT) draws the world as 3D shapes into a small picture, and the page blows it up with hard pixel edges. It is a rewrite of the drawing, so make a small test scene first (one season, one place) and compare it with today's look. Cost to check: download size, speed on the slow laptop, and which of today's rules in `CLAUDE.md` (The look) still fit.
 - [ ] **A look like Wild n Chill**. Wild n Chill is a cozy pixel-art survival game by Wombat Brawler (the Cast n Chill studio), out in August 2027. Lessons from its Steam screenshots (2026-12-07): a near-black foreground (leaves, branches, reeds) frames the scene (version 1 done, devlog entry 61); warm light from behind (gold and orange sky) against cool blue and purple shadows; mist and haze layers make far things lighter and paler, so the scene has depth; a warm rim light on the edges of trees and roofs; small floating lights (fireflies, dust); mist on the water. Reference pictures and trailers: `inspo/wild-n-chill/`.
   - [ ] The other lessons, one at a time, after the frame.
 - [ ] **More depth, so the world feels alive**. Lessons from a pixel-art scene of a bus stop in the snow: a dark branch and a fence close to the camera, a path that leads into the picture, lamps that get smaller with distance, and pools of warm light on cold snow. Goes with the frame, version 2.
