@@ -58,4 +58,4 @@ The page asks for your location only after a click on the house next to the plac
 
 ## License
 
-No license, on purpose: you can read the code, but not reuse it. All rights reserved.
+© 2026 Alp Işık. All rights reserved. No license, on purpose: you can read the code and learn from it, but not reuse it.
