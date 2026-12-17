@@ -4,7 +4,7 @@ Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog
 
 Reference: [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [the scene list](docs/scenes.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
-Last update: 2026-12-14.
+Last update: 2026-12-17.
 
 ## Now
 
@@ -18,6 +18,8 @@ In this order. Each item with "plan first" needs a plan before the build.
   - Later: a click anywhere asks for the place name, then the same zoom. The name must come from offline data or a service with room for it (as few live services as possible).
   - After the frame: land colors and mountain shading on the globe. Colors from the climate grid: tan deserts, dark green forests, white ice and snow. Shading from the heights in the world map, lit from the sun, so mountains show best near the day and night line, with snow on high peaks. No river lines: one pixel is about 42 km, and the Amazon is 2 to 10 km wide; a green strip through a desert, like the Nile, comes with the colors.
   - Later: country borders and names on the globe, from Natural Earth (public domain), built once offline. Check first that they can be read: one pixel is about 42 km, so small countries may need a closer zoom.
+  - A city pick in the search starts the same flight as a click on its dot. The globe stays still while the visitor types. On a click or Enter, it turns to the city and flies into its scene. In the Scene view, the search keeps the direct switch.
+  - The flight from the globe into a city is the best reason to try the clock. Keep it easy to find, and show it in the README GIF.
 - [ ] **The weather of the shown date**. Plan first. Two parts:
   - The Sky row offers only the weather that really happens at the shown time at that place (no snow in summer). The data is there: `monthSnowDays` has a value per month, but `isWeatherPossibleWith` (`place/climate.js`) adds up the whole year, so snow is allowed in every month.
   - The real weather follows the shown date: past data for a past day, the forecast or the climate for later. Now it is always today's weather, also after a jump to July or to yesterday.
@@ -35,7 +37,8 @@ In this order. Each item with "plan first" needs a plan before the build.
 - [ ] **A consistency pass over the whole UI**: one style for buttons, cards, icons and text, the same spot for the same control.
 - [ ] **Check the look:** the tabs and the narrow-phone fix on a real phone, the panel text at 16 px on a laptop, the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
 - [ ] **Open: arrow keys that move through every button, with Enter to press.** Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
-- [ ] **Open: a "Click a city" hint** on the globe at the first visit. Nothing says now that a city can be clicked.
+- [ ] **Open: a "Click a city" hint** on the globe at the first visit. Nothing says now that a city can be clicked. On a phone, show it before the first tap.
+- [ ] **A tap on the globe can open the wrong city.** The touch areas of near cities overlap. Examples on a fresh Oslo globe: at 390 x 844, a tap on the centre of London (169, 348) opens Paris; at 844 x 390, a tap on Istanbul (454, 145) opens Rome. Fix: when more than one area holds the tap, pick the nearest visible dot. Check each visible dot at its centre in both directions.
 
 ## Next
 
@@ -152,7 +155,9 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 
 ### Screens and devices
 
-- [ ] **Full detail in every window size** (2026-12-15). The canvas (640 x 360) fills the window with `object-fit: cover`, so the pixel size is the larger of width / 640 and height / 360. On a maximized 2560 x 1600 screen that is exactly 4, and the fit cuts about 12 canvas pixels at the top and bottom. On a width that is not a multiple of 640 (1920 x 1080 gives 3, but 1366 gives 2.13), the pixels come out uneven, and a tall or narrow window cuts more of the scene: an upright iPhone 16 Pro Max (440 x 956) shows only about a quarter of the width. Goal: one fit that works on every screen, not a fix per device. Plan first. Idea: make the canvas follow the window, with a whole-number pixel scale picked from the window height, so a wider window shows more of the world and a taller one gets more sky and front ground. An upright phone keeps the rule in `CLAUDE.md` (the middle of the scene, with the rotate hint), with a taller sky above it, like a phone wallpaper. About 20 files use the fixed 320 x 180 size (layers, caches, the foreground frame, weather, the globe), so it is a big change: write the plan, have it reviewed, then build it in steps with screenshot checks. Test with Chrome maximized on common screen sizes and on phones and tablets in both directions, as real users have them.
+- [ ] **Full detail in every window size** (2026-12-15). The canvas (640 x 360) fills the window with `object-fit: cover`, so the pixel size is the larger of width / 640 and height / 360. On a maximized 2560 x 1600 screen that is exactly 4, and the fit cuts about 12 canvas pixels at the top and bottom. On a width that is not a multiple of 640 (1920 x 1080 gives 3, but 1366 gives 2.13), the pixels come out uneven, and a tall or narrow window cuts more of the scene: an upright iPhone 16 Pro Max (440 x 956) shows only about a quarter of the width. Goal: one fit that works on every screen, not a fix per device. Plan first. Idea: make the canvas follow the window, with a whole-number pixel scale picked from the window height, so a wider window shows more of the world and a taller one gets more sky and front ground. An upright phone keeps the rule in `CLAUDE.md` (the middle of the scene, with the rotate hint), with a taller sky above it, like a phone wallpaper. About 20 files use the fixed 320 x 180 size (layers, caches, the foreground frame, weather, the globe), so it is a big change: write the plan, have it reviewed, then build it in steps with screenshot checks. Test with Chrome maximized on common screen sizes and on phones and tablets in both directions, as real users have them. Check each size with the panel open and with it hidden. Plan: [docs/fit-plan.md](docs/fit-plan.md).
+  - At 1280 x 720, the panel covers Lagos, Nairobi, São Paulo and Johannesburg on the globe until Hide. Keep each city dot reachable, for example with a smaller panel at the first view.
+  - At 390 x 844, Scene, Day and then Hide moves the clock down over the skyline. Keep the clock in the sky.
 - [ ] Check the battery use on a real phone or tablet.
 - [ ] iPad: "Add to Home Screen" in Safari opens it full screen. iPadOS cannot use a web page as the wallpaper or as a widget.
 - [ ] PC: install it as an app from Chrome or Edge, in a small window with no browser bars. Keep it on top with PowerToys "Always On Top", or use it as the wallpaper with Lively Wallpaper (a free Windows app that shows a web page as the wallpaper).
