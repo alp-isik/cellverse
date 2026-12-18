@@ -105,7 +105,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 
 ### Planet and space
 
-- [ ] **Planet and space** (the mood comes from a short video by ccucarol). The idea: zoom out from the scene to the whole Earth, then the solar system, the galaxy and black holes, all in pixel art. Later maybe a timelapse of the universe. Take the mood of the reel, not its art. Review of 2026-12-09, measured with a prototype (not kept):
+- [ ] **Planet and space** (the mood comes from a short video). The idea: zoom out from the scene to the whole Earth, then the solar system, the galaxy and black holes, all in pixel art. Later maybe a timelapse of the universe. Take the mood of the reel, not its art. Review of 2026-12-09, measured with a prototype (not kept):
   - Canvas 2D is enough: a turning globe at 640 x 360 takes under 2 ms a frame with a lookup table per view (a spin only adds to the longitude). No WebGL.
   - Map: a new tool builds one 1440 x 720 world map (0.25 degree, about 164 KB) from `public/land/`. Use the sea layer and only big lakes, else Scandinavia gets speckled.
   - Done: the Globe view (devlog entries 54 and 55). Its next steps are in Now.
