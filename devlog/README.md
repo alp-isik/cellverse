@@ -78,6 +78,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 70  | 2026-12-16 | [The Chrome resize script leaves the repo](#70-the-chrome-resize-script-leaves-the-repo)                                    |
 | 71  | 2026-12-16 | [Keys after a city search, and a centred house](#71-keys-after-a-city-search-and-a-centred-house)                           |
 | 72  | 2026-12-16 | [Even room in the place-name box](#72-even-room-in-the-place-name-box)                                                      |
+| 73  | 2026-12-18 | [The nearest city wins a tap](#73-the-nearest-city-wins-a-tap)                                                              |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -496,3 +497,9 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: the box of the place name had 3 fine pixels of room on the left and 4 on the right. The magnifier now takes back the canvas outline on its right, like the house, so the room is 3 on both sides, in the scene and on the globe card.
 - Changed: the gap between the place-name box and the house box is 2 fine pixels, so the name, the magnifier and the house stay where they were.
 - Added: a UI test that measures the room inside both boxes from the canvas pixels, in the scene and on the globe card, at 1920 x 1080 and 1366 x 768. It fails on the old rule.
+
+## 73. The nearest city wins a tap
+
+- Fixed: on a phone, a tap on the dot of London opened Paris, São Paulo opened Buenos Aires, and Istanbul opened Rome. The touch areas of near cities overlap, and the button on top took the tap. Now the nearest dot under the finger counts.
+- Added: a UI test that taps the middle of 4 of these dots on an upright and a sideways phone. It fails on the old rule.
+- Learned: London and Paris are 8 pixels apart on a phone, so a tap a little off can still open the other one.

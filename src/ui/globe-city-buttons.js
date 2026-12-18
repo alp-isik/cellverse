@@ -21,11 +21,39 @@ const cityGroup = document.getElementById("globe-cities");
 // show. A screen reader still reads the names, and the title shows them under the mouse.
 const MIN_RADIUS_FOR_NAMES = 100;
 
-// A click from the keyboard has no pointer press, so its detail is 0, and the last drag does not count.
-function openCity(event, city) {
-  if ((event.detail > 0 && wasLastPressADrag()) || isGlobeZooming()) {
+function isInside(box, x, y) {
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+}
+
+// The touch areas of near cities overlap, like London and Paris on a phone, and the browser gives the
+// click to the button on top. So of all the buttons under the pointer, the one with the nearest dot
+// counts.
+function findPressedCity(event, clickedCity) {
+  let pressedCity = clickedCity;
+  let shortestDistance = Infinity;
+  BIG_CITIES.forEach((city, index) => {
+    const button = cityButtons[index];
+    if (button.hidden || !isInside(button.getBoundingClientRect(), event.clientX, event.clientY)) {
+      return;
+    }
+    const spot = getGlobeSpot(city.latitude, city.longitude);
+    const distance = Math.hypot(spot.x - event.clientX, spot.y - event.clientY);
+    if (distance < shortestDistance) {
+      shortestDistance = distance;
+      pressedCity = city;
+    }
+  });
+  return pressedCity;
+}
+
+// A click from the keyboard has no pointer press, so its detail is 0: the last drag does not count,
+// and neither does the place of the pointer.
+function openCity(event, clickedCity) {
+  const isPointerClick = event.detail > 0;
+  if ((isPointerClick && wasLastPressADrag()) || isGlobeZooming()) {
     return;
   }
+  const city = isPointerClick ? findPressedCity(event, clickedCity) : clickedCity;
   zoomGlobeTo(city.latitude, city.longitude, () => pickCity(city));
 }
 

@@ -1294,6 +1294,27 @@ describe("the Globe view", () => {
     assert.ok((await page.evaluate(() => window.mostSceneTilt)) > 30);
   });
 
+  // On a phone the touch areas of near cities overlap: London and Paris are about 8 pixels apart.
+  it("opens the city whose dot is nearest to the tap, where touch areas overlap", async () => {
+    const taps = [
+      { city: "London", place: "London, United Kingdom", width: 390, height: 844 },
+      { city: "Paris", place: "Paris, France", width: 390, height: 844 },
+      { city: "São Paulo", place: "São Paulo, Brazil", width: 390, height: 844 },
+      { city: "Istanbul", place: "Istanbul, Turkey", width: 844, height: 390 },
+    ];
+    for (const { city, place, width, height } of taps) {
+      await openPage("?season=winter&hour=12&globe&city=Oslo", {
+        viewport: { width, height },
+        hasTouch: true,
+      });
+      await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+      await getCity(city).waitFor();
+      const dot = await getCity(city).locator(".globe-city-dot").boundingBox();
+      await page.touchscreen.tap(dot.x + dot.width / 2, dot.y + dot.height / 2);
+      assert.equal(await page.textContent("#place-text"), place);
+    }
+  });
+
   it("picks the city at the click, while the globe stands still, before the scene fades in", async () => {
     await openGlobeWithMap();
     // A paused clock and a still globe, so only the pick could move the globe.
