@@ -1,6 +1,6 @@
 # The dark foreground frame: a study of Wild n Chill
 
-A review of the 10 Steam screenshots and 2 trailers in `inspo/wild-n-chill/` (2026-12-11), for the PLAN item "The dark foreground frame". Style lessons only: no shapes or pixels are copied (see the Decisions in PLAN.md).
+A review of the 10 Steam screenshots and 2 trailers of the game (2026-12-11), for the PLAN item "The dark foreground frame". Style lessons only: no shapes or pixels are copied (see the Decisions in PLAN.md).
 
 ## What Wild n Chill does
 
