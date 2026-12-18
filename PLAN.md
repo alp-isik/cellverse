@@ -4,7 +4,7 @@ Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog
 
 Reference: [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [the scene list](docs/scenes.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
-Last update: 2026-12-17.
+Last update: 2026-12-18.
 
 ## Now
 
@@ -38,7 +38,6 @@ In this order. Each item with "plan first" needs a plan before the build.
 - [ ] **Check the look:** the tabs and the narrow-phone fix on a real phone, the panel text at 16 px on a laptop, the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
 - [ ] **Open: arrow keys that move through every button, with Enter to press.** Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
 - [ ] **Open: a "Click a city" hint** on the globe at the first visit. Nothing says now that a city can be clicked. On a phone, show it before the first tap.
-- [ ] **A tap on the globe can open the wrong city.** The touch areas of near cities overlap. Examples on a fresh Oslo globe: at 390 x 844, a tap on the centre of London (169, 348) opens Paris; at 844 x 390, a tap on Istanbul (454, 145) opens Rome. Fix: when more than one area holds the tap, pick the nearest visible dot. Check each visible dot at its centre in both directions.
 
 ## Next
 
