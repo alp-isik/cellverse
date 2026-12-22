@@ -1,9 +1,9 @@
 # Globe tools
 
-The tools here build the data of the Globe view (`src/background/globe/`) once, offline. The page never reads the source data.
+The tools here build the data of the Globe view (`src/world/globe/`) once, offline. The page never reads the source data.
 
 - `build-world-map.py` writes `public/globe/world-map.png` from the land files in `public/land/` (see `tools/land/README.md`). Run it again after a new build of `public/land/`. Needs numpy and Pillow.
-- `build-city-lights.py` writes `src/background/globe/city-lights.js`, the city lights on the night side, from Natural Earth populated places. Needs pyshp (`python -m pip install pyshp`, MIT), like the land tool.
+- `build-city-lights.py` writes `src/world/globe/city-lights.js`, the city lights on the night side, from Natural Earth populated places. Needs pyshp (`python -m pip install pyshp`, MIT), like the land tool.
 
 ## The city lights, once
 

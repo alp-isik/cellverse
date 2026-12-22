@@ -1,9 +1,9 @@
 // The farms in the far fields: a farm stands free, so no tree looks like it grows through a house.
 
 import { describe, expect, it } from "vitest";
-import { WORLD_HEIGHT } from "../src/background/drawing/canvas.js";
-import { FIELD_ROW_COUNT, getFarms, getHedgeTrees } from "../src/background/drawing/far-fields.js";
-import { getFarmLook } from "../src/background/places/farms.js";
+import { WORLD_HEIGHT } from "../src/world/drawing/canvas.js";
+import { FIELD_ROW_COUNT, getFarms, getHedgeTrees } from "../src/world/land/far-fields.js";
+import { getFarmLook } from "../src/world/land/farms.js";
 
 // A long stretch of the world, with no water in front, so many farms and trees stand on it.
 const FROM_X = 0;

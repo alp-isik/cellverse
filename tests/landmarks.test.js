@@ -6,8 +6,8 @@ import {
   PLACE_LANDMARKS,
   isLandmarkShown,
   showSkylineForCity,
-} from "../src/background/places/skyline.js";
-import { LANDMARKS } from "../src/background/places/landmarks.js";
+} from "../src/world/city/skyline.js";
+import { LANDMARKS } from "../src/world/city/landmarks.js";
 
 describe("the landmark of a place", () => {
   afterEach(() => {

@@ -3,7 +3,7 @@
 // ends the tour.
 
 import { setTestValue } from "../../core/test-values.js";
-import { getTourSpeed, isTourMode } from "../../background/world/camera.js";
+import { getTourSpeed, isTourMode } from "../../world/camera.js";
 
 const tourButtons = document.querySelectorAll("[data-tour]");
 

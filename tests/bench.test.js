@@ -1,7 +1,7 @@
 // The bench hides the ground behind it, so nothing may rest there.
 
 import { describe, expect, it } from "vitest";
-import { isBehindBench } from "../src/background/drawing/bench.js";
+import { isBehindBench } from "../src/world/land/bench.js";
 
 describe("isBehindBench", () => {
   it("is true for a point inside the bench, from its top to its feet", () => {

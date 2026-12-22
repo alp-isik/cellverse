@@ -4,11 +4,11 @@
 // 0 in Pixel mode at cell 1.
 // The first frame fills the caches, so it is drawn before the timing starts.
 
-import { camera } from "../../src/background/world/camera.js";
-import { drawFrame } from "../../src/background/main.js";
+import { camera } from "../../src/world/camera.js";
+import { drawFrame } from "../../src/world/frame-loop.js";
 import { showLook } from "../../src/ui/look.js";
 import { getPageTime, setPageTime } from "../../src/core/time.js";
-import { waitForWorldMap } from "../../src/background/globe/world-map.js";
+import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 
 const FRAME_COUNT = 40;
 

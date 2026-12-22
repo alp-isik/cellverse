@@ -2,14 +2,9 @@
 // walk at the hours and in the weather that make sense.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { WIDTH } from "../src/background/drawing/canvas.js";
-import {
-  getFootY,
-  getGroupsOut,
-  getWalkClock,
-  getWalkerX,
-} from "../src/background/life/walkers.js";
-import { WORLD_SPACING } from "../src/background/world/layout.js";
+import { WIDTH } from "../src/world/drawing/canvas.js";
+import { getFootY, getGroupsOut, getWalkClock, getWalkerX } from "../src/world/life/walkers.js";
+import { WORLD_SPACING } from "../src/world/layout.js";
 
 // The world x of a season (0 to WIDTH), its join (to WORLD_SPACING) and the next season. Like
 // world-view.js, the season and the join draw the season's walker at x, and the join and the next season

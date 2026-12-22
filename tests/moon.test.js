@@ -1,7 +1,7 @@
 // The moon phase from the date, how much of the moon is lit, and its lit side north and south.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { getMoonLight, getMoonPhase, isMoonLitOnRight } from "../src/background/sky/moon.js";
+import { getMoonLight, getMoonPhase, isMoonLitOnRight } from "../src/world/sky/moon.js";
 import { place } from "../src/place/place.js";
 
 describe("getMoonPhase", () => {

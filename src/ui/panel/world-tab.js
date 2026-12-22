@@ -25,13 +25,13 @@ import {
   getTestSeason,
   getTimeOfDay,
   wrapHour,
-} from "../../background/sky/sun.js";
+} from "../../world/sky/sun.js";
 import { place } from "../../place/place.js";
-import { getSkyColors } from "../../background/sky/sky-colors.js";
-import { getSeason, placeHasSeason } from "../../background/world/season.js";
-import { turnToPlace } from "../../background/globe/globe.js";
-import { SCENES, getScenesOfSeason } from "../../background/world/scenes.js";
-import { getSceneInView, getSeasonInView, isTourMode } from "../../background/world/camera.js";
+import { getSkyColors } from "../../world/sky/sky-colors.js";
+import { getSeason, placeHasSeason } from "../../world/season.js";
+import { turnToPlace } from "../../world/globe/globe.js";
+import { SCENES, getScenesOfSeason } from "../../world/scenes/scene-table.js";
+import { getSceneInView, getSeasonInView, isTourMode } from "../../world/camera.js";
 import { formatHourMark, formatTimeOfDay } from "../visitor-format.js";
 import { showSkyRow, startSkyRow } from "./sky-row.js";
 import { showTourButtons } from "./tour-row.js";

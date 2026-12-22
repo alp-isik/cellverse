@@ -7,7 +7,7 @@
 // place and opens its scene.
 
 import { askBrowserForLocation, canAskForLocation, hasSavedPlace, place } from "../place/place.js";
-import { isGlobeShown, zoomGlobeTo } from "../background/globe/globe.js";
+import { isGlobeShown, zoomGlobeTo } from "../world/globe/globe.js";
 
 const homeButton = document.getElementById("place-home");
 // The name of the house button for a screen reader.

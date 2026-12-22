@@ -1,10 +1,10 @@
-// Shows the scene in the picked look (see look-settings.js). main.js calls showLook as the last step of
+// Shows the scene in the picked look (see look-settings.js). frame-loop.js calls showLook as the last step of
 // each frame. It draws the finished scene of #background again on the #cells canvas over it, in the
 // picked display mode (see src/cells/). Pixel at cell 1 needs nothing: #cells hides, and #background
 // shows. The clock, the place name and the weather are their own canvases over both, so they stay in
 // the pixel font.
 
-import { canvas, getCoverScale } from "../background/drawing/canvas.js";
+import { canvas, getCoverScale } from "../world/drawing/canvas.js";
 import { getGridSize } from "../cells/cell-math.js";
 import { getMode } from "../cells/character-sets.js";
 import { createCellView } from "../cells/cell-view.js";
@@ -16,7 +16,7 @@ const cellsCanvas = document.getElementById("cells");
 const cellView = createCellView(cellsCanvas);
 
 let look = readLook(new URLSearchParams(window.location.search), readSavedLook());
-// How long a whole frame takes to draw (the scene and the cells), on average. main.js measures it.
+// How long a whole frame takes to draw (the scene and the cells), on average. frame-loop.js measures it.
 let frameMs = 0;
 
 export function getLook() {

@@ -2,8 +2,8 @@
 // the system for less motion (prefers-reduced-motion), as a flash over the whole screen can hurt.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ctx } from "../src/background/drawing/canvas.js";
-import { drawLightningFlash } from "../src/background/weather/thunder.js";
+import { ctx } from "../src/world/drawing/canvas.js";
+import { drawLightningFlash } from "../src/world/weather/thunder.js";
 
 // The time of a strike: lightning strikes every 7 seconds.
 const AT_A_STRIKE = 7.05;

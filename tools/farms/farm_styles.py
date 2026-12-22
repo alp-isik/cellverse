@@ -1,5 +1,5 @@
 # The colors of each farm style, by the roles of the letters in farm_pictures.py. Which place gets
-# which style is in src/background/places/farms.js (FARM_STYLE_TABLE).
+# which style is in src/world/land/farms.js (FARM_STYLE_TABLE).
 # house: the colors of the farm house. houseWalls: the wall colors a house can have (L lit gable,
 # W long side, S shade, E corner board); each farm picks one. barn: the colors of the barn.
 # barnKind: "barn" (a pitched roof) or "gambrel" (the American barn roof). silo: the colors of a silo

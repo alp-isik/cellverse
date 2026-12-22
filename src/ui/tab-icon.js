@@ -3,8 +3,8 @@
 // The page draws it on a small canvas and gives it to the icon link in index.html as a PNG data URL.
 
 import { getPageTime, getCurrentHour } from "../core/time.js";
-import { getSeason } from "../background/world/season.js";
-import { getPlaceSunTimes, isSunUp } from "../background/sky/sun.js";
+import { getSeason } from "../world/season.js";
+import { getPlaceSunTimes, isSunUp } from "../world/sky/sun.js";
 import { makeIconPicture, drawIconPicture, ICON_GRID_SIZE } from "./icon-picture.js";
 
 const tabIconLink = document.getElementById("tab-icon");

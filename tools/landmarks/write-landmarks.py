@@ -1,11 +1,11 @@
-# Writes the landmark pictures from pictures.py into src/background/places/landmarks.js.
+# Writes the landmark pictures from pictures.py into src/world/city/landmarks.js.
 #   python tools/landmarks/write-landmarks.py
 # Needs Pillow (pip install pillow), like the GIF tool.
 from pathlib import Path
 
 from pictures import LANDMARKS
 
-OUTPUT_FILE = Path(__file__).resolve().parents[2] / 'src' / 'background' / 'places' / 'landmarks.js'
+OUTPUT_FILE = Path(__file__).resolve().parents[2] / 'src' / 'world' / 'city' / 'landmarks.js'
 
 HEADER = """// The landmarks, drawn in our own style, one character per fine pixel (half a grid step). Each landmark
 // has its own colors, and "." is empty. The light comes from the left, like in the rest of the scene.

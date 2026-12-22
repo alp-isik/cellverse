@@ -10,8 +10,8 @@ import {
   getSeasonShareInView,
   isCameraMoving,
   updateCamera,
-} from "../src/background/world/camera.js";
-import { SCENES } from "../src/background/world/scenes.js";
+} from "../src/world/camera.js";
+import { SCENES } from "../src/world/scenes/scene-table.js";
 
 function askForLessMotion(isAsked) {
   vi.stubGlobal("matchMedia", (query) => ({

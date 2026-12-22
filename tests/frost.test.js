@@ -1,8 +1,8 @@
 // Frost on the grass of the mild winter: on clear, cold nights, melted by the morning sun.
 
 import { describe, expect, it } from "vitest";
-import { getFrostShareAt } from "../src/background/weather/frost.js";
-import { WEATHER_LOOKS } from "../src/background/weather/weather.js";
+import { getFrostShareAt } from "../src/world/weather/frost.js";
+import { WEATHER_LOOKS } from "../src/world/weather/weather.js";
 
 describe("getFrostShareAt", () => {
   it("gives full frost on a clear night, half in the morning, and none at noon", () => {

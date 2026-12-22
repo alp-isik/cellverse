@@ -2,7 +2,7 @@
 // known cities are in their real place, with about their real number of people.
 
 import { describe, expect, it } from "vitest";
-import { CITY_LIGHTS } from "../src/background/globe/city-lights.js";
+import { CITY_LIGHTS } from "../src/world/globe/city-lights.js";
 
 // The light nearest to a point, in degrees of latitude and longitude.
 function findNearestLight(latitude, longitude) {

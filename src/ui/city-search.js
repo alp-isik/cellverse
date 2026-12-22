@@ -12,8 +12,8 @@ import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
 import { findRealPlaceName, place, showLocationFoundDuringSearch } from "../place/place.js";
-import { refreshWeather } from "../background/weather/weather.js";
-import { showSkylineForCity } from "../background/places/skyline.js";
+import { refreshWeather } from "../world/weather/weather.js";
+import { showSkylineForCity } from "../world/city/skyline.js";
 import { updatePlaceName } from "./place-name.js";
 
 const MAX_CHOICES = 5;

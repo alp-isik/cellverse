@@ -2,7 +2,7 @@
 // the place that shows now, and the test temperature in the address.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getShownTemperature, refreshWeather, weather } from "../src/background/weather/weather.js";
+import { getShownTemperature, refreshWeather, weather } from "../src/world/weather/weather.js";
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
 

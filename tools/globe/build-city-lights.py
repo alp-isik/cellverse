@@ -1,4 +1,4 @@
-"""Builds the city lights of the Globe view (src/background/globe/city-lights.js) from Natural Earth.
+"""Builds the city lights of the Globe view (src/world/globe/city-lights.js) from Natural Earth.
 
 The source is Natural Earth "populated places", 10m, the simple version (public domain). Download it
 once and unzip it into tools/globe/data/ (see tools/globe/README.md). The page never reads it.
@@ -23,7 +23,7 @@ SOURCE = (
     / 'ne_10m_populated_places_simple'
     / 'ne_10m_populated_places_simple.dbf'
 )
-OUT = ROOT / 'src' / 'background' / 'globe' / 'city-lights.js'
+OUT = ROOT / 'src' / 'world' / 'globe' / 'city-lights.js'
 
 # Smaller places are left out: they make the file big, and Natural Earth lists them in some countries
 # much more than in others.

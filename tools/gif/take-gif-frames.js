@@ -78,7 +78,7 @@ async function takeGlobeFrames(browser, serverUrl) {
     const hour = (values.hour + (frame / GLOBE_FRAME_COUNT) * 24) % 24;
     await page.evaluate(async (pageHour) => {
       const { getDateAtHour, setPageTime } = await import("/src/core/time.js");
-      const { drawFrame } = await import("/src/background/main.js");
+      const { drawFrame } = await import("/src/world/frame-loop.js");
       setPageTime(getDateAtHour(new Date(), pageHour));
       drawFrame();
     }, hour);

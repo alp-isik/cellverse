@@ -18,13 +18,13 @@
 // When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
 // the picture.
 
-import { camera } from "../../src/background/world/camera.js";
-import { drawFrame } from "../../src/background/main.js";
-import { showSkylineForCity } from "../../src/background/places/skyline.js";
+import { camera } from "../../src/world/camera.js";
+import { drawFrame } from "../../src/world/frame-loop.js";
+import { showSkylineForCity } from "../../src/world/city/skyline.js";
 import { place } from "../../src/place/place.js";
 import { getCurrentHour, getDateAtHour, getPageTime, setPageTime } from "../../src/core/time.js";
-import { waitForWorldMap } from "../../src/background/globe/world-map.js";
-import { holdGlobeTransitionAt } from "../../src/background/globe/globe.js";
+import { waitForWorldMap } from "../../src/world/globe/world-map.js";
+import { holdGlobeTransitionAt } from "../../src/world/globe/globe.js";
 
 const screenshotParams = new URLSearchParams(window.location.search);
 

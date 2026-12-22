@@ -1,4 +1,4 @@
-"""Builds the world map of the Globe view (src/background/globe/) from the land files in public/land/.
+"""Builds the world map of the Globe view (src/world/globe/) from the land files in public/land/.
 
 The map is one greyscale PNG of 1440 x 720 cells of 0.25 degrees, row 0 at the north pole, column 0
 at 180 degrees west. Each cell is one byte:

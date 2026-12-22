@@ -1,8 +1,8 @@
 // The clouds drift with the wind, and a change of the wind must not move them at once.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { getCloudX } from "../src/background/sky/clouds.js";
-import { weather } from "../src/background/weather/weather.js";
+import { getCloudX } from "../src/world/sky/clouds.js";
+import { weather } from "../src/world/weather/weather.js";
 
 const CLOUD = { x: 20, speed: 3 };
 

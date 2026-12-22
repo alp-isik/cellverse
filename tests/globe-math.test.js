@@ -10,7 +10,7 @@ import {
   projectToScreen,
   unprojectFromCenter,
   wrapLongitude,
-} from "../src/background/globe/globe-math.js";
+} from "../src/world/globe/globe-math.js";
 import {
   getCurrentHour,
   getPageTime,

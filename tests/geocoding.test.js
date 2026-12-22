@@ -9,7 +9,7 @@ import {
   getCoordinatesLabel,
   toPlainLetters,
 } from "../src/place/geocoding.js";
-import { isBigCity } from "../src/background/places/skyline.js";
+import { isBigCity } from "../src/world/city/skyline.js";
 
 // A fetch that answers with this JSON.
 function fetchAnswering(answer) {

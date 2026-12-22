@@ -4,7 +4,7 @@
 // its end does not open the city. A press that moves less than DRAG_THRESHOLD_PIXELS is a click, not
 // a drag, so a shaky hand still opens a city.
 
-import { holdGlobe, isGlobeShown, releaseGlobe, turnGlobeBy } from "../background/globe/globe.js";
+import { holdGlobe, isGlobeShown, releaseGlobe, turnGlobeBy } from "../world/globe/globe.js";
 
 const DRAG_THRESHOLD_PIXELS = 5;
 

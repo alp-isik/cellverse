@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { place } from "../src/place/place.js";
-import { getSpringColors, getSpringTreeLook } from "../src/background/seasons/spring.js";
+import { getSpringColors, getSpringTreeLook } from "../src/world/scenes/spring.js";
 
 const START_CITY = place.city;
 
