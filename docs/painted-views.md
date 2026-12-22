@@ -96,6 +96,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 - **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the harbour in a town by the sea with 10,000 people or more (in summer it shows its beach), the valley between high mountains with no lake, the forest far from any water where leafy forests grow, the savanna in the dry and warm parts of Africa away from the sea, the rice steps in the warm and wet hills of Asia, the dry hills where olive trees grow, the rainforest where every month is warm and wet, the oasis in a hot desert, the steppe where the winter is cold and there is too little rain for trees, the high dry land over the last tree in the Andes and in Tibet, the tundra near both poles, the lake park in the rest.
 - **A big city keeps the lake park** until it has a painting of its own. In summer it goes to the sea. The rice steps show also in a big city: a park with spruces is not true there.
+- **Only where its land is there** (`true-land.js`): each of 7 views has a rule for its trees, its mountains and its water. The lake park needs a cold winter and mountains, the olive hills the Mediterranean Sea, the oasis a desert of Africa or Asia away from the sea. Where the rule says no, like in Bangkok, Berlin or Lima, [the sky view](#the-sky-view) shows. `tests/world-views.test.js` has the list of cities.
 - **A far city** (`city` in `view.js`) has one line in each view with room for it: `left` and `width` say where its strip lies, `foot` is the row of the ground, `away` how far it is, `haze` how much air lies before it, and `mirror` how clear it is in the water under it. It stands before all land that is farther away, nearer land hides its foot, and clouds pass behind it. The fjord, the forest, the valley and the rice steps have no place for one.
 - **The strip of a city** is painted, like the land: `skylines/<id>.webp` with the houses at noon and nothing behind them, its lower edge is the ground, and `skylines/<id>-mask.webp`, red for a window and green for how far away a house is. `skylines.json` lists `{ id, latitude, longitude }`, and `places` when a strip needs another spot in a view. `painted-city.js` finds the strip of a place and says how many windows are lit at an hour. A place with no strip shows an empty horizon. No drawn house or landmark comes into a painting.
 - **The season** comes from the climate and the date of the place (`season-stage.js`): the first yellow leaves, bare trees, the first snow, deep snow. The stages are numbers from 0 (spring) to 4 (deep winter), and each pixel has the moment when it turns white, falls or freezes.
@@ -150,11 +151,11 @@ What to know:
 
 # The sky view
 
-`?view=sky` is for a place that has no true painting of its own: its real sky over a low, dark, quiet line of land. It has no art at all, so it is there at once. `src/painted/sky/` has the scene, its shader and the stars.
+A place that has no true painting gets the sky view: its real sky over a low, dark, quiet line of land. It has no art at all, so it is there at once. `?view=sky` shows it at every place. `src/painted/sky/` has the scene, its shader and the stars.
 
 - **The sky is the one of all painted views** (`SKY_PARTS` in `engine/shaders.js`): the light of the hour, the clouds, rain, snow, hail, fog and lightning. A better sky there is a better sky everywhere.
 - **The stars are true** (`stars.js`): about 170 bright ones where they really stand, for the latitude, the date and the hour, seen to the south, or to the north below the equator. A new star is a line in the list. The milky way lies where it is too.
-- **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, water, and a town with as many lights as it has people. A big town lights the air and hides the small stars.
+- **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, grass that is green, dry or under snow by the season, water that freezes, and a town with as many lights as it has people. A big town lights the air and hides the small stars.
 
 # Many pieces
 

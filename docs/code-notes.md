@@ -52,7 +52,7 @@ In `src/world/`:
 - A city with paintings of its own (`painted/cities/`) picks one of its views by the light and the weather. `cities.js` is the data, `city-rule.js` the rule, and `pickCityView` in `painted-scenes.js` gives it the hour and the weather of the page.
 - `painted-state.js` is the only file that reads the app for a painted view. The engine gets a plain state and knows no place, no clock and no menu.
 - Motion in a painted view runs on the world clock, plus the date and hour at the start, so each day has other people. Only their number follows the hour that shows.
-- `sky/` draws the sky over a place that has no painting (`?view=sky`), in one program.
+- `sky/` draws the sky over a place that has no true painting (`true-land.js` says where that is), in one program.
 - There are 2 engines for the paintings. `engine/` draws the lake park from color numbers, and `whole/` draws a view that is one painting, like the fjord, by lighting each of its pixels. Both take the same state and give `{ draw, grid }`, so the page does not know which one it has (`painted-pictures.js`).
 - The sound follows the picture (`sound/soundscape.js`): beds that never stop, small sounds on top with uneven gaps, and recordings of what lives there (`sound/recordings.js`, a file in `sound/recordings/` plays by itself). How to measure it: `tools/sound/README.md`.
 - What both engines share is in `engine/`: the start of WebGL (`graphics.js`), the sky and the weather as numbers (`lights.js`) and as shader code (`shaders.js`), and the clouds (`cloud-maker.js`, `cloud-shaders.js`).

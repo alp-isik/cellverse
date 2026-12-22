@@ -188,6 +188,9 @@ function getPaintedStage(view, season, date) {
   return { ...stage, snow: Math.max(realSnow, onTops), snowfall: getFreshSnow() };
 }
 
+// Where the coldest month is this warm, in degrees C, the grass follows the rain and not the cold.
+const DRY_GRASS_FROM = 5;
+
 const getFreshSnow = () => getSnowfallShare() * MOST_FRESH_SNOW;
 
 function getUsualStage(view, season, { month, dayShare }, realSnow) {
@@ -257,8 +260,11 @@ function getUsualStage(view, season, { month, dayShare }, realSnow) {
   }
   const climate = { monthTemperatures: temperatures, monthRain, monthSeasons };
   const year = isKnown ? getTemperateYear(climate, season, month, dayShare, realSnow) : null;
+  // The sky view stands for every land, also one where the grass gets dry.
+  const canDry = view.isSky && isKnown && Math.min(...temperatures) >= DRY_GRASS_FROM;
   return {
     ...(year ?? { at: getStage(season, share), isMild: season === "mildWinter" }),
+    ...(canDry && getDryness(monthRain, month, dayShare)),
     snowfall: freshSnow,
     // Only the sea stays open: a lake and a river freeze.
     canFreeze: getShownWaterKind() !== "sea",

@@ -1,7 +1,8 @@
 // Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach, the
 // harbour, the mountain valley, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe, the
-// high dry land, the tundra, or the views of a city that has its own (see cities/cities.js). The scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate
-// of the place give the view. The other scenes are drawn in code.
+// high dry land, the tundra, the views of a city that has its own (see cities/cities.js), or only the sky, where none of
+// them is true (see true-land.js). The scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the
+// land and the climate of the place give the view. The other scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
 
 import { getTestValue } from "../core/test-values.js";
@@ -25,6 +26,7 @@ import { CITIES, getCityAt } from "./cities/cities.js";
 import { makeViewKeeper } from "./cities/city-rule.js";
 import { hasGraphicsCard, isPaintedReady } from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
+import { isLandThere } from "./true-land.js";
 import { desert } from "./views/desert/view.js";
 import { fjord } from "./views/fjord/view.js";
 import { forest } from "./views/forest/view.js";
@@ -60,7 +62,7 @@ const VIEWS = {
   steppe,
   highland,
   tundra,
-  // Only with ?view=sky for now: for the places that have no true painting.
+  // For the places that have no true painting (see true-land.js).
   sky,
 };
 
@@ -89,6 +91,7 @@ const VALLEY_RELIEF_M = 1000;
 // A town by the sea with so many people has a harbour.
 const HARBOUR_PEOPLE = 10000;
 
+const SEA_SCENE = "summer";
 // These scenes have no other painted view, so without the graphics card their drawn ones show.
 const DESERTS = Object.values(DESERT_SCENE_OF_SEASON);
 const ONLY_WHOLE = ["harbour", "dryHills", "rainforest", ...DESERTS];
@@ -151,19 +154,26 @@ function pickView(sceneName) {
   const isCity = isBigCity(place.city);
   const land = getLandAt(place.latitude, place.longitude);
   const waterKind = getWaterKind(land, isCity);
-  const isSeaScene = sceneName === "summer";
   const city = hasGraphicsCard() ? getCityAt(place) : null;
   if (city !== cityNow.city) {
     cityNow = { city, view: null, chosen: null };
   }
   // A view that is one whole painting needs the graphics card.
   if (!hasGraphicsCard()) {
-    return isSeaScene || ONLY_WHOLE.includes(sceneName) ? null : lake;
+    return sceneName === SEA_SCENE || ONLY_WHOLE.includes(sceneName) ? null : lake;
   }
   if (city !== null) {
     cityNow.view = pickCityView(city);
     return cityNow.view;
   }
+  const view = pickLandView(sceneName, { land, waterKind, isCity });
+  // Where its land is not there, only the sky is true.
+  return isLandThere(view.id, place, { land, waterKind, isCity }) ? view : sky;
+}
+
+// The painting that comes nearest to the land of the place.
+function pickLandView(sceneName, { land, waterKind, isCity }) {
+  const isSeaScene = sceneName === SEA_SCENE;
   if (hasTundraAt(place.latitude, place.longitude)) {
     return tundra;
   }

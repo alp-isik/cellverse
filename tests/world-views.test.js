@@ -1,5 +1,4 @@
 // Which painted view 224 real places get (almanac/cities.js), against the land that is there.
-// A test with it.fails is a known fault, see world-almanac.test.js.
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
@@ -139,7 +138,7 @@ describe("the view of a place", () => {
     expect([...(await getViews(name))]).toContain(view);
   });
 
-  it.fails.each(wrongPlaces)("KNOWN: is not $words in $name", async ({ name, view }) => {
+  it.each(wrongPlaces)("is not $words in $name", async ({ name, view }) => {
     expect([...(await getViews(name))]).not.toContain(view);
   });
 });

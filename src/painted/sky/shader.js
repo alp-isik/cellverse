@@ -27,6 +27,8 @@ uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
 uniform vec4 uStand;
 // The land: how high its hills are, how many trees it has, how much snow lies on it, and 1 with water before it.
 uniform vec4 uLand;
+// How dry the grass is, and how much of the water is ice, from 0 to 1.
+uniform float uDry, uIce;
 // The town: the middle of it, how wide it is, how big (0 to 1), and how much of its light is on.
 uniform vec4 uTown;
 // A number for this place, so no 2 horizons are the same.
@@ -240,13 +242,21 @@ void main() {
   float frontTop = front - treesAt(u.x + 70.0, 17.0, 15.0, 11.0) * 0.8 - 3.4 * blade * blade * (1.0 - 0.6 * uLand.z);
 
   vec3 grass = mix(vec3(0.42, 0.36, 0.22), vec3(0.15, 0.24, 0.13), min(1.0, uLand.y * 1.6));
+  grass = mix(grass, vec3(0.44, 0.37, 0.2), 0.8 * uDry);
   vec3 c;
   if (u.y > frontTop) {
     float grain = noise(u * vec2(0.9, 2.6)) * 0.6 + noise(u * vec2(3.0, 7.0)) * 0.4;
     float white = uLand.z * smoothstep(0.55 - uLand.z * 0.6, 0.75 - uLand.z * 0.5, grain) * smoothstep(-4.0, 3.0, u.y - front);
     c = landColor(grass * (0.24 + 0.28 * grain), 1.0, white);
   } else if (hasWater && u.y > shore) {
-    c = mix(waterAt(p, u, shore), uMist, uMistAmount * 0.35 * smoothstep(shore + 16.0, shore, u.y));
+    c = waterAt(p, u, shore);
+    if (uIce > 0.0) {
+      float floe = noise(vec2(u.x / 26.0, u.y / 2.6)) * 0.7 + noise(vec2(u.x / 7.0, u.y / 1.2)) * 0.3;
+      float drift = smoothstep(0.35, 0.75, noise(vec2(u.x / 40.0 + 9.0, u.y / 3.0)));
+      vec3 ice = landColor(vec3(0.5, 0.58, 0.64), 0.7, uLand.z * drift);
+      c = mix(c, ice, smoothstep(uIce * 1.2, uIce * 1.2 - 0.12, floe));
+    }
+    c = mix(c, uMist, uMistAmount * 0.35 * smoothstep(shore + 16.0, shore, u.y));
   } else if (u.y > middleTop) {
     float grain = noise(vec2(u.x / 7.0, u.y * 1.1));
     // Without water, fields lie between the line of the trees and us.

@@ -166,6 +166,8 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
       uMistAmount: clamp(getMistAmount(state, hour)),
       uStand: [Math.sin(latitude), Math.cos(latitude), isSouth ? -1 : 1, sight.starTurn],
       uLand: [sight.hills, sight.trees, season.snow, sight.hasWater ? 1 : 0],
+      uDry: season.dry,
+      uIce: season.ice,
       uTown: [
         400 + 60 * Math.sin(seed),
         40 + 170 * town,
