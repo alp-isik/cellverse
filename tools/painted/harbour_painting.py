@@ -202,7 +202,7 @@ def describe(p):
     p.sway[beside] = np.clip((sheet_y - keel)[beside] / unit / MIRROR_UNITS, 0, 1)
     # The ship floats, and takes its ropes along: how much of its way each part goes.
     # Its dark outline goes with it, or a thin line would stay where it was.
-    outline = widen(ship, 6) & ~(ship | sky | floor | water | standing | rope | (shore & greens))
+    outline = widen(ship, 6) & ~(ship | sky | floor | water | standing | rope | (shore & (p.light > 0.3)))
     p.set(outline, 'built')
     p.away[outline] = get_away(np.interp(sheet_x, *zip(*WATER_LINE, strict=True)))[outline]
     p.sway[ship | outline] = 1
