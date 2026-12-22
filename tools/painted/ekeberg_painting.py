@@ -3,7 +3,16 @@ bare painting is the same place in January, with no leaves."""
 
 import numpy as np
 
-from city_masks import Sheet, find_water, find_windows, fix_bare, frost_trees, is_sky, set_falling
+from city_masks import (
+    Sheet,
+    find_water,
+    find_windows,
+    fix_bare,
+    frost_trees,
+    is_sky,
+    keep_snow_off,
+    set_falling,
+)
 from city_windows import (
     ALWAYS,
     DARK,
@@ -92,6 +101,62 @@ HOUSES = [
     *((564, 490, 685, 586, 583), (437, 497, 584, 600, 597), (296, 503, 461, 611, 608)),
     *((149, 507, 318, 627, 622), (-1, 505, 104, 637, 633)),
 ]
+# Their roofs, that we see from above: the snow lies there, and not on the walls.
+ROOFS = [
+    [(80, 403), (215, 403), (215, 418), (80, 418)],
+    [(0, 505), (38, 505), (60, 512), (95, 512), (103, 522), (0, 522)],
+    [
+        (150, 514),
+        (193, 513),
+        (193, 506),
+        (250, 506),
+        (250, 514),
+        (296, 518),
+        (296, 520),
+        (150, 518),
+    ],
+    [(152, 524), (317, 529), (317, 532), (152, 528)],
+    [
+        (297, 509),
+        (330, 509),
+        (334, 501),
+        (420, 505),
+        (457, 512),
+        (457, 516),
+        (362, 517),
+        (297, 513),
+    ],
+    [
+        (437, 503),
+        (470, 500),
+        (500, 498),
+        (526, 499),
+        (545, 507),
+        (582, 508),
+        (582, 512),
+        (492, 512),
+        (437, 506),
+    ],
+    [
+        (565, 494),
+        (610, 491),
+        (645, 493),
+        (645, 497),
+        (682, 500),
+        (682, 504),
+        (624, 505),
+        (565, 498),
+    ],
+    [(655, 487), (690, 485), (777, 492), (777, 496), (727, 496), (655, 490)],
+    [(760, 486), (790, 484), (861, 490), (861, 494), (816, 494), (760, 489)],
+    [(859, 440), (1004, 440), (1004, 446.5), (859, 446.5)],
+    [(1043, 455.4), (1060, 454.7), (1063, 464.1), (1054, 471.7)],
+    [(1077, 453.9), (1098, 452.8), (1101, 462.2), (1090, 469.8)],
+    [(1112, 456.6), (1134, 454.7), (1139, 461.1), (1126, 472.5)],
+    [(1151, 452.8), (1170, 452.8), (1179, 467.9), (1166, 472.5)],
+    [(1174, 454.7), (1192, 449.7), (1210, 456.6), (1204, 461.1), (1179, 461.1)],
+    [(1179, 461.1), (1194, 456.6), (1394, 455.8), (1394, 462.2), (1179, 464.1)],
+]
 # Far towers: left, top, right, bottom, how far away.
 TOWERS = [
     *((876, 316, 920, 446, 8.8), (818, 322, 880, 472, 8.4), (936, 383, 1004, 446, 6.9)),
@@ -132,13 +197,15 @@ def describe(p):
     sky = is_sky(p.rgb) & (s.y < 344) & ~p.on_sheet(*TALL)
     p.is_high = np.zeros(p.shape, bool)
     towers = s.boxes(*[tower[:4] for tower in TOWERS])
+    # The hill shows beside the steps of this one.
+    towers &= ~(s.box(1322, 366, 1416, 452) & clean(g > r + 6, 5))
     hills = ~sky & (s.y < s.at(HILL_FOOT)) & ~towers & ~s.box(*MUSEUM)
     pine_area = p.on_sheet(*PINE)
     # Wide blue is the fjord, also between the houses. Glass is small.
     blue = find_water(p) & ~s.box(*MUSEUM) & ~towers
     fjord = widen(narrow(clean(blue, 7), 5), 6) & clean(blue, 5) & (s.y > 459)
 
-    bark = pine_area & (r > g + 22) & (r > b + 30) & ((s.y > 520) | (s.x > 1440))
+    bark = pine_area & (r > g + 22) & (r > b + 30) & ((s.y > 520) | ((s.x > 1440) & (s.y > 448)))
     # The dark gaps between the needles belong to the pine. What shows in its big gaps does not.
     pine = clean(pine_area & (green | bark | ((p.light < 0.3) & (s.y > 470))), 3)
     trunk = clean(pine & bark, 3)
@@ -222,6 +289,11 @@ def describe(p):
     p.snow_late[hills] += np.interp(s.y, [312, 400], [-0.15, 0.05])[hills]
     frost_trees(p, wood & leaves, 1.1, p.bare)
     frost_trees(p, shore_trees & leaves, 0.6, p.bare)
+    built = p.has('built')
+    keep_snow_off(p, built & (houses | sheds) & ~opera & ~museum, 2)
+    keep_snow_off(p, built & ((towers & land) | museum), 3)
+    roofs = np.any([p.on_sheet(*roof) for roof in ROOFS], 0)
+    p.snow_late[built & roofs] = -0.4
     p.snow_late[opera & ~p.has('window')] = -0.1
     p.snow_late[trunk] = 0.35
     # Light from below at night (see lightsOf in land.js): over 0.5 it is the warm one of the old warehouse, under it the soft
