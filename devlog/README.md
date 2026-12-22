@@ -2,6 +2,13 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-22: Oslo, with 9 scenes
+
+![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)
+
+- 3 more scenes: the main street with its lit shops, the ski jump over the city, and an old street with smoke over its roofs.
+- The winter of the old street is made from the summer painting: code takes the leaves away, and lets the boards and the bricks behind them go on.
+
 ## 2026-12-22: The true sky
 
 ![The stars of January over Oslo and of July over Siwa, a dusk in Singapore, a beach in winter, Bangkok, and the moon over Queenstown](images/true-sky.jpg)
@@ -10,7 +17,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The ground is as white as the snow that the weather service measures, and spring takes weeks: first green grass, then the leaves.
 - A place with no true painting, like Bangkok or Berlin, shows its real sky over a dark horizon. Before, it had a lake with spruces under snowy mountains.
 
-## 2026-12-22: Oslo, with 6 scenes
+## 2026-12-22: The first 6 scenes of Oslo
 
 ![The city from Aker Brygge, Ekeberg and Bjørvika, by day, at night and in the snow](../media/oslo.jpg)
 
@@ -126,4 +133,4 @@ The winter pine through its versions:
 
 - A white clock over a looping beach video of 87 MB.
 
-The long version, with every small step, is in the git history: `git show 475c1f8:devlog/README.md`.
+The long version, with every small step, is in the git history: `git show c7a03ec:devlog/README.md`.

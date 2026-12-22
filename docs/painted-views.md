@@ -13,7 +13,7 @@ The painting is 1536 x 864 (16:9), on a sheet of 1536 x 1024 with a black bar of
 - **Empty.** No people, animals, boats, clouds, birds, waves, or anything else that moves or changes. The sky is one flat light blue with a hard edge to the land.
 - **Calm water** in its own colors: deep, shallow, paler toward the horizon. White surf at rocks is fine, the tool takes it out. A river with a tide is painted at low water.
 - **Nothing important in the lower left corner** (190 x 60 units): the title stands there.
-- **Leafy trees** need a second painting with bare trees, where every trunk stays on its pixels. Snow, autumn colors and dry grass come from code. With only some trees, `draw_bare_trees` in `bare_trees.py` draws them (it needs the trunk, foot and height of each), and `fill_behind` paints what stands behind.
+- **Leafy trees** need a second painting with bare trees, where every trunk stays on its pixels. Snow, autumn colors and dry grass come from code. With only some trees, `draw_bare_trees` in `bare_trees.py` draws them (it needs the trunk, foot and height of each), and `fill_behind` paints what stands behind. A big near tree needs longer last twigs (`finest`), or its crown is a brown blob. `damstredet_winter.py` takes leaves and flowers off a wall and lets its boards and bricks go on (`borrow`).
 - **A wet and a dry season** need a second painting too. Paint the green one first, and give it as the model for the dry one. Where the 2 do not meet, `fix_bare` in the list keeps the first.
 - **Flowers of one season** may be in the painting: the mask calls them `flower`, and out of their season each shows the grass beside it (`uBloom`, see the hills).
 - **What moves** comes on its own sheets, on flat green (`#00ff00`), with room around each piece. Green plants come on flat pink (`#ff00ff`): the tool sees it by the first pixel.
@@ -39,6 +39,7 @@ python tools/painted/make-whole.py <view> <folder with the paintings>
 
 It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** at noon, sunset, night, in deep snow and in fog: a wrong one shows as a hard line.
 
+- **Only what is green may be a plant.** Autumn colors all of it, also a piece of wall between 2 leaves.
 - **A tree before the open sky** is `crown` in the mask: when its leaves fall, the real sky shows between the twigs (see the steppe).
 - **Blue ice before the sky** has the color of the sky. `flood` takes only what hangs together with the top of the picture.
 - **A single tree before a wood** needs a depth that begins with the one of the wood and is never steep. With a hard step, mist, cloud shadows and snow each draw a disc around it.
