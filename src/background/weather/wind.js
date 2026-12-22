@@ -36,6 +36,23 @@ export function getWindStrength() {
   return 1 + extraShare * (MAX_WIND_STRENGTH - 1);
 }
 
+// How far the wind has carried the clouds and the falling things up to a time: the world seconds, each
+// counted as strong as the wind was then. A new wind only changes the speed from now on. Time times the
+// strength would move every cloud to another place at once.
+let windChange = { time: 0, travel: 0, strength: null };
+
+export function getWindTravel(time) {
+  const strength = getWindStrength();
+  if (windChange.strength === null) {
+    windChange.strength = strength;
+  }
+  const travel = windChange.travel + (time - windChange.time) * windChange.strength;
+  if (strength !== windChange.strength) {
+    windChange = { time, travel, strength };
+  }
+  return travel;
+}
+
 // From this wind speed in km/h, the weather is too stormy to be out.
 const STORMY_WIND_SPEED = 40;
 

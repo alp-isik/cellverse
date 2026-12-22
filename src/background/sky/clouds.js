@@ -3,7 +3,7 @@
 
 import { FINE_PIXEL, WIDTH, ctx, getCachedCanvas } from "../drawing/canvas.js";
 import { drawCircle } from "../drawing/shapes.js";
-import { getWindStrength } from "../weather/wind.js";
+import { getWindTravel } from "../weather/wind.js";
 import { getWeatherLook } from "../weather/weather.js";
 import { MOON_RADIUS } from "./moon.js";
 import { SUN_RADIUS } from "./sky-colors.js";
@@ -93,7 +93,7 @@ function drawCloudNow(skyColors, puffs, x, bottomY) {
 // A stronger wind drifts the clouds faster (see weather/wind.js).
 export function getCloudX(cloud, time) {
   const loopWidth = WIDTH + 50;
-  return Math.floor((cloud.x + time * cloud.speed * getWindStrength()) % loopWidth) - 50;
+  return Math.floor((cloud.x + cloud.speed * getWindTravel(time)) % loopWidth) - 50;
 }
 
 export function drawClouds(skyColors, time) {
