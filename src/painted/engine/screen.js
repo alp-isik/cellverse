@@ -17,7 +17,7 @@ export async function createScreen(canvas, grid) {
   ]);
   gl.bindVertexArray(gl.createVertexArray());
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uCity"];
+  const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uCity", "uBoat", "uBoatRoom"];
   const textures = Object.fromEntries(
     names.map((name) => [name, makeTexture(gl, SHOW_SLOTS.picture, gl.NEAREST)]),
   );
@@ -45,7 +45,7 @@ export async function createScreen(canvas, grid) {
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16UI, width, height);
   }
 
-  // Sends a whole picture of numbers: "uFar", "uClouds" or "uWater". Its size is always the same.
+  // Sends a whole picture of numbers, like "uFar" or "uWater". Its size is always the same.
   const started = new Set();
   function setNumbers(name, numbers, width) {
     const height = numbers.length / width;

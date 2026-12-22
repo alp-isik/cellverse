@@ -254,7 +254,7 @@ precision highp int;
 precision highp usampler2D;
 out vec4 color;
 
-uniform usampler2D uNear, uFar, uClouds, uWater;
+uniform usampler2D uNear, uFar, uClouds, uWater, uBoat, uBoatRoom;
 uniform sampler2D uTable;
 uniform ivec2 uSize;
 uniform sampler2D uCity;
@@ -403,6 +403,23 @@ float ringsAt(vec2 u, float near) {
   return light;
 }
 
+// What stands behind the water, in the mirror. On the fine grid it is mixed from the 4 pixels around the place: whole
+// pixels would jump to the side row by row.
+vec3 mirrorPixel(ivec2 q, vec3 water, uint mirror) {
+  uint far = farAt(q);
+  vec3 c = far > 0u ? look(family(far, mirror)).rgb : water;
+  vec4 city = cityAt(q, far);
+  return mix(c, city.rgb, city.a * (0.62 - 0.16 * float(mirror)));
+}
+vec3 mirrorAt(vec2 q, vec3 water, uint mirror) {
+  if (!uFine) return mirrorPixel(ivec2(round(q)), water, mirror);
+  ivec2 corner = ivec2(floor(q));
+  vec2 share = fract(q);
+  vec3 upper = mix(mirrorPixel(corner, water, mirror), mirrorPixel(corner + ivec2(1, 0), water, mirror), share.x);
+  vec3 lower = mix(mirrorPixel(corner + ivec2(0, 1), water, mirror), mirrorPixel(corner + ivec2(1, 1), water, mirror), share.x);
+  return mix(upper, lower, share.y);
+}
+
 vec3 waterAt(ivec2 p, vec2 u) {
   float down = u.y - float(uWaterTop) / float(uUnit);
   float near = down / (float(uWaterBottom - uWaterTop) / float(uUnit));
@@ -415,8 +432,11 @@ vec3 waterAt(ivec2 p, vec2 u) {
     // The ripples go slowly to the right, each bundle of rows at its own speed: near us faster.
     int bundle = int(floor(down / mix(1.0, 4.0, near)));
     float speed = mix(0.5, 3.4, near) * (0.55 + 0.9 * random(ivec2(bundle, 77)));
-    uint number = waterNumber(p, int(floor((uTime * speed + 640.0 * random(ivec2(bundle, 12))) * float(uUnit))));
+    float way = (uTime * speed + 640.0 * random(ivec2(bundle, 12))) * float(uUnit);
+    uint number = waterNumber(p, int(floor(way)));
     own = look(number & 4095u);
+    // Between 2 pixels, so a ripple glides and does not tick.
+    if (uFine) own.rgb = mix(own.rgb, look(waterNumber(p, int(floor(way)) + 1) & 4095u).rgb, fract(way));
     if (kindOf(own) == ICE) {
       number = ${LAYER.water * LAYER_SIZE + 2 * 6 * CYCLE + 2 * CYCLE}u | ${FAMILY.reflection + 1}u << 12;
       own = look(number & 4095u);
@@ -424,13 +444,12 @@ vec3 waterAt(ivec2 p, vec2 u) {
     c = own.rgb;
     uint mirror = number >> 12;
     if (mirror > 0u) {
-      float wobble = sin(down * 0.55 - uTime * 1.1) * min(2.4, down * 0.045) + gust * 1.6 * near * sin(down * 1.3 - uTime * 2.3);
-      float lift = near * 1.4 * sin(down * 0.83 + uTime * 0.8);
-      ivec2 q = ivec2(p.x + int(round(wobble * float(uUnit))), 2 * uWaterTop - 1 - p.y + int(round(lift * float(uUnit))));
-      uint far = farAt(q);
-      if (far > 0u) c = look(family(far, mirror)).rgb;
-      vec4 city = cityAt(q, far);
-      c = mix(c, city.rgb, city.a * (0.62 - 0.16 * float(mirror)));
+      // Small waves bend the picture. Each patch of water has its own moment, or whole rows would slide like on an old screen.
+      float late = 8.0 * noise(vec2(u.x / 17.0 - uTime * 0.07, down / 9.0));
+      float wobble = sin(down * 0.55 - uTime * 1.1 + late) * min(1.7, down * 0.034) + gust * 1.5 * near * sin(down * 1.3 - uTime * 2.3 + late * 1.7);
+      float lift = near * 1.4 * sin(down * 0.83 + uTime * 0.8 + late);
+      vec2 q = vec2(float(p.x) + wobble * float(uUnit), float(2 * uWaterTop - 1 - p.y) + lift * float(uUnit));
+      c = mirrorAt(q, c, mirror);
     }
     // A gust is a dark, rough patch that runs over the lake.
     float rough = gust * smoothstep(0.35, 0.75, noise(vec2((u.x - uTime * 40.0) / 70.0, down / 16.0)));
@@ -439,6 +458,91 @@ vec3 waterAt(ivec2 p, vec2 u) {
     c = mix(c, uPathColor * 0.6 + c * 0.6, min(0.75, soften(ring, 4.0, p)));
   }
   return pathsAt(c, p, u, down, isIce);
+}
+
+// The boat, see life/boat.js. uBoat: its numbers, and in a row under them how far down it goes in each column.
+// uBoatRoom: the pixels that it may cover, in the box uBoatBox (left, top, width, height). uBoatPlace: where its middle is
+// now, and the sine and cosine of its turn. uBoatMiddle: the middle in its own picture. All in pixels.
+uniform bool uHasBoat, uIsAfloat;
+uniform vec4 uBoatBox, uBoatPlace;
+uniform vec2 uBoatMiddle;
+// The rope: both ends, how far it hangs, and the numbers of its 2 colors.
+uniform vec4 uRope;
+uniform vec3 uRopeLook;
+
+// The weights of 4 pixels in a row for a place between the middle 2: sharp, so a boat that glides stays crisp.
+vec4 sharpWeights(float t) {
+  return 0.5 * vec4(-t + 2.0 * t * t - t * t * t, 2.0 - 5.0 * t * t + 3.0 * t * t * t, t + 4.0 * t * t - 3.0 * t * t * t, -t * t + t * t * t);
+}
+uint boatNumber(ivec2 at) {
+  ivec2 size = textureSize(uBoat, 0) - ivec2(0, 1);
+  if (at.x < 0 || at.y < 0 || at.x >= size.x || at.y >= size.y) return 0u;
+  return texelFetch(uBoat, at, 0).r;
+}
+// The color of the boat at a place of its own picture, and how much of it is there. lamp: the lamp light on it.
+vec4 boatAt(vec2 at, float lamp) {
+  ivec2 corner = ivec2(floor(at - 0.5));
+  vec2 share = fract(at - 0.5);
+  vec4 across = sharpWeights(share.x), down = sharpWeights(share.y);
+  vec4 sum = vec4(0.0);
+  for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
+    uint number = boatNumber(corner + ivec2(x - 1, y - 1));
+    if (number == 0u) continue;
+    vec3 c = mix(look(number).rgb, look(family(number, ${FAMILY.glow}u)).rgb, lamp);
+    sum += vec4(c, 1.0) * across[x] * down[y];
+  }
+  if (sum.a < 0.02) return vec4(0.0);
+  return vec4(sum.rgb / sum.a, smoothstep(0.25, 0.75, sum.a));
+}
+// The row where the hull meets the water, or 0 beside it.
+float hullFoot(float x) {
+  ivec2 size = textureSize(uBoat, 0);
+  float at = clamp(x - 0.5, 0.0, float(size.x - 2));
+  float a = float(texelFetch(uBoat, ivec2(int(at), size.y - 1), 0).r), b = float(texelFetch(uBoat, ivec2(int(at) + 1, size.y - 1), 0).r);
+  return a > 0.0 && b > 0.0 ? mix(a, b, fract(at)) : 0.0;
+}
+vec3 boatOver(vec3 c, ivec2 p, vec2 u, bool isWater, float lamp) {
+  ivec2 inBox = p - ivec2(uBoatBox.xy);
+  if (inBox.x < 0 || inBox.y < 0 || inBox.x >= int(uBoatBox.z) || inBox.y >= int(uBoatBox.w)) return c;
+  if (texelFetch(uBoatRoom, inBox, 0).r == 0u) return c;
+  vec2 pixel = vec2(p) + 0.5;
+  vec2 away = pixel - uBoatPlace.xy;
+  vec2 at = vec2(away.x * uBoatPlace.w + away.y * uBoatPlace.z, away.y * uBoatPlace.w - away.x * uBoatPlace.z) + uBoatMiddle;
+  float unit = float(uUnit);
+  if (isWater && uIsAfloat) {
+    // Its mirror image is soft and broken, and gets weak on its way down. Right under the hull the water is dark.
+    float down = (at.y - hullFoot(at.x)) / unit;
+    float wave = (sin(u.y * 1.25 - uTime * 1.9) * 0.8 + sin(u.y * 0.57 + uTime * 1.2) * 0.6) * unit * clamp(down / 4.0, 0.0, 1.0);
+    float foot = hullFoot(at.x + wave);
+    down = (at.y - foot) / unit;
+    // The side of the stern stands upright: it has no image of its own.
+    bool isHull = foot > 0.0 && hullFoot(at.x + wave + 3.0 * unit) > 0.0;
+    if (isHull && down > -2.0 && down < 15.0) {
+      vec4 image = boatAt(vec2(at.x + wave, 2.0 * foot - at.y), 0.0);
+      c = mix(c, image.rgb * vec3(0.5, 0.58, 0.72) + c * 0.2, image.a * 0.72 * (1.0 - max(0.0, down) / 15.0));
+      c *= 1.0 - 0.34 * exp(-max(0.0, down) / 1.1);
+    }
+  }
+  vec4 boat = boatAt(at, lamp);
+  c = mix(c, boat.rgb, boat.a);
+  // The rope hangs in a bow from the post to the bow of the boat. Its 2 strands wind around each other.
+  float nearest = 99.0, along = 0.0;
+  vec2 from = uRope.xy;
+  for (int i = 1; i <= 14; i++) {
+    float t = float(i) / 14.0;
+    vec2 to = mix(uRope.xy, uRope.zw, t) + vec2(0.0, 4.0 * uRopeLook.x * t * (1.0 - t));
+    vec2 way = to - from;
+    float share = clamp(dot(pixel - from, way) / dot(way, way), 0.0, 1.0);
+    float side = length(pixel - from - way * share);
+    if (side < nearest) { nearest = side; along = t + (share - 1.0) / 14.0; }
+    from = to;
+  }
+  float rope = 1.0 - smoothstep(0.35 * unit, 0.35 * unit + 0.8, nearest);
+  if (rope > 0.0) {
+    uint number = uint(fract(along * 9.0) < 0.6 ? uRopeLook.y : uRopeLook.z);
+    c = mix(c, mix(look(number).rgb, look(family(number, ${FAMILY.glow}u)).rgb, lamp), rope);
+  }
+  return c;
 }
 
 // What bends in the wind: a pixel shows the leaf that the wind blew here from the left. Under it, the still one stays.
@@ -551,6 +655,7 @@ void main() {
     float light = lampAt(u, false) * uLamp;
     if (light > 0.0 && kind != LIGHT) c = mix(c, look(family(number, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
   }
+  if (uHasBoat) c = boatOver(c, p, u, isWater && kindOf(look(waterNumber(p, 0) & 4095u)) != ICE, soften(lampAt(u, false) * uLamp, 4.0, p));
   if (fog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, fog * fogAt(u, false, isWater, kind == PLANT));
   if (uBeams * uLowSun > 0.02) c += uGlow * soften(beamsAt(p, u) * uBeams * uLowSun * 0.42, 8.0, p);
   if (uRain > 0.0) c = rainAt(c, u);

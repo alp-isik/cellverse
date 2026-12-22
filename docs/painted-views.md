@@ -114,7 +114,7 @@ How the lake park is made. The art holds no colors but **color numbers**, and co
 | Far shore               | `shore`, 640 x 73                  | A strip. It mirrors in the water. Leafy trees are found by their light greens, and turn yellow. |
 | Water                   | `water`, 640 x 85                  | Only the ripples count. The color comes from the sky.                                           |
 | Ground                  | `bank`, 640 x 113                  | A strip with the path. Its upper edge is the near shore.                                        |
-| Things                  | trees, bench, lamp, jetty and boat | Each one alone. A boat may lie beside its jetty: `isBoat` tells them apart.                     |
+| Things                  | trees, bench, lamp, jetty and boat | Each one alone. A boat may lie beside its jetty: its `outline` cuts it out.                     |
 | Front plants            | `plantsLeft`, `plantsRight`        | Dark, in the lower corners, 10 to 15% of the picture.                                           |
 
 - **A tree that loses its leaves is painted twice**, with leaves and bare, on the same trunk. Front plants too: fresh and withered.
@@ -143,4 +143,5 @@ Copy the one of the lake. Every field has its comment there. The main ones:
 - **People**: `path` has the 2 rows of their feet. `places` has the spots where they stop, each with a way to it from the path. `horizon` makes far people smaller.
 - **Light**: `lamps` (the light in the air and on the ground), `windows`, and `lampPaths` for the light on the water.
 - **Life**: `chimney`, `owl`, `squirrel`, `frog`, `ducks`, `crowns` (where leaves fall). What a view leaves out does not come.
+- **`boat`**: the outline of the boat in the painting of the jetty, the point it rocks around, and its rope. It is drawn between the pixels (`boatOver` in `engine/shaders.js`). Never move a part of a thing by whole pixels alone, column by column or row by row: it looks like a picture on an old screen.
 - **`resident`**: somebody who lives there, with fixed spots by hour: `{ name, spots: [{ hours: [7, 11], x, foot, side, pose }] }`. The name is a figure of `life/figures.js`. The lake has none yet.

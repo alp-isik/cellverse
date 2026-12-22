@@ -11,6 +11,18 @@ const FRONT_FOOT = 999;
 // From this much ice on, boats lie still and nothing mirrors.
 export const FROZEN = 0.75;
 
+// True inside a closed line of [x, y] places: a ray to the right crosses it an odd number of times.
+function isInsideOutline(outline, x, y) {
+  let isInside = false;
+  outline.forEach(([ax, ay], i) => {
+    const [bx, by] = outline.at(i - 1);
+    if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * (bx - ax)) {
+      isInside = !isInside;
+    }
+  });
+  return isInside;
+}
+
 // Lets the page draw a frame between 2 parts of a long job.
 function rest() {
   return new Promise((resolve) => setTimeout(resolve));
@@ -29,7 +41,7 @@ export async function makeLand(view, pieces, layers, grid) {
   const shadows = makeGroundShadows(ground, unit);
   await rest();
   const water = makeWater(pieces[view.water.piece], view.water.top, view.water.bottom, unit);
-  const [jetty, boat] = splitBoat(view.jetty);
+  const [jetty, boat] = splitBoat(view.jetty, view.boat);
   const things = (await makeAllPlaced(view.things, false)).sort((a, b) => a.foot - b.foot);
   const frontPlants = await makeAllPlaced(view.frontPlants, true);
   const farLand = new Uint16Array(grid.stride * view.water.top * unit);
@@ -101,15 +113,27 @@ export async function makeLand(view, pieces, layers, grid) {
     return perches;
   }
 
-  // The jetty and the boat beside it are one painting. The boat rocks by itself, so it becomes a thing of its own.
-  function splitBoat(place) {
+  // The jetty and the boat beside it are one painting. The boat rocks by itself, so it becomes a thing of its own. Its rope
+  // follows it, so the painted one goes.
+  function splitBoat(place, { outline, painted }) {
     const piece = pieces[place.piece];
-    const isBoat = piece.colors.map((_, i) =>
-      place.isBoat((i % piece.width) / unit, Math.floor(i / piece.width) / unit) ? 1 : 0,
-    );
+    const isRope = (x, y) =>
+      x >= painted.x &&
+      x < painted.x + painted.width &&
+      y >= painted.y &&
+      y < painted.y + painted.height;
+    const getPart = (_, i) => {
+      const x = ((i % piece.width) + 0.5) / unit;
+      const y = (Math.floor(i / piece.width) + 0.5) / unit;
+      if (isInsideOutline(outline, x, y)) {
+        return "boat";
+      }
+      return isRope(x, y) ? "rope" : "jetty";
+    };
+    const parts = Array.from(piece.colors, getPart);
     const pick = (wanted) => ({
       ...piece,
-      colors: piece.colors.map((color, i) => (isBoat[i] === wanted ? color : 0)),
+      colors: piece.colors.map((color, i) => (parts[i] === wanted ? color : 0)),
     });
     const make = (summer, lights) =>
       makeThing(
@@ -123,7 +147,7 @@ export async function makeLand(view, pieces, layers, grid) {
         },
         unit,
       );
-    return [make(pick(0), getGlass(place.lantern)), make(pick(1), [])];
+    return [make(pick("jetty"), getGlass(place.lantern)), make(pick("boat"), [])];
   }
 
   function getGlass({ x, y, width, height }) {
@@ -240,12 +264,13 @@ export async function makeLand(view, pieces, layers, grid) {
       isWater: (x, y) => getLayer(field.still[getIndex(x, y)]) >= LAYER.water,
       put: (x, y, number) => (field.still[getIndex(x, y)] = number),
     };
-    for (let column = 0; column < view.jetty.boatLeft * unit; column++) {
+    for (let column = 0; column < jetty.width; column++) {
       let line = jetty.height - 1;
       while (line >= 0 && !jetty.isSolid(column, line)) {
         line--;
       }
-      if (line >= 0) {
+      // The lantern hangs in the air, high over the water.
+      if (line > jetty.height / 2) {
         const x = jetty.left + column + shift;
         mirrorColumn(stillField, x, jetty.top + line, 14 * unit, layers.jetty, 0);
       }

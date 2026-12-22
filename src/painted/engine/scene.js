@@ -2,6 +2,7 @@
 // no park, and no clock of the app: all that is special comes from the view (views/lake/view.js), and all that changes
 // from the state that draw gets.
 
+import { makeBoat } from "./boat.js";
 import { getHour, makeColors } from "./colors.js";
 import { makeClouds } from "./clouds.js";
 import { getShifts } from "./depth.js";
@@ -51,7 +52,22 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   const field = makeField(grid, view.ground.edge);
   const clouds = makeClouds(pieces, grid, view.water.top);
   const land = await makeLand(view, pieces, layers, grid);
-  const life = makeLife(view, { field, land, pieces, figures, layers, unit });
+  const boat = makeBoat(view, {
+    land,
+    field,
+    screen,
+    grid,
+    piece: pieces[view.jetty.piece],
+    layer: layers.jetty,
+  });
+  let boatValues = {};
+  // It is drawn between the ducks and the people.
+  function drawBoat(now) {
+    const { rings, values } = boat.draw(now);
+    boatValues = values;
+    return rings;
+  }
+  const life = makeLife(view, { field, land, pieces, figures, layers, unit, drawBoat });
 
   screen.setPlaces({
     uHorizon: view.water.top,
@@ -162,6 +178,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     }
     if (isMoved || isNewShadow) {
       land.placeNearLand(field, shifts, worn);
+      boat.update(shifts);
     }
     return light;
   }
@@ -234,6 +251,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       uMistRows: view.mistRows,
       ...getLamps(view.lamps, shifts, unit),
       ...getPaths(view, sky, hour, shifts, unit),
+      ...boatValues,
       uUnder: toLight(hour.water[2]),
       uRing: rings.filter(([, , age]) => age >= 0),
       ...updateCity(state, shifts),

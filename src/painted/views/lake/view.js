@@ -91,15 +91,33 @@ export const lake = {
     { piece: "plantsRight", winter: "plantsRightDry", x: 524, foot: 366 },
     { piece: "plantsLeft", winter: "plantsLeftDry", x: 642, foot: 364 },
   ],
-  // The boat is painted on the same piece as the jetty. It lies beside it, so it can rock by itself. isBoat tells which
-  // pixels are the boat, by their place in the piece, boatLeft where it begins and boatMiddle where it turns.
+  // The boat is painted on the same piece as the jetty. It rocks, so it becomes a thing of its own. All places here are in
+  // units of the piece. outline: the edge of the boat. middle: the point it rocks around. move: how far it lies from its
+  // painted place, so there is water between it and the bank. rope: from the post to the bow. painted: the box of the
+  // painted rope, which goes.
   jetty: {
     piece: "jetty",
     ...JETTY,
-    isBoat: (x, y) => x >= 59 && y >= 36 - Math.max(0, x - 66) * 0.6 && (x >= 70 || y >= 33),
-    boatLeft: 59,
-    boatMiddle: 82,
     lantern: { x: 67, y: 11, width: 3, height: 3 },
+  },
+  boat: {
+    outline: [
+      [58.6, 41],
+      [60.6, 37.4],
+      [69.8, 32.4],
+      [73, 30],
+      [77.6, 27.6],
+      [80, 20],
+      [108, 20],
+      [108, 60],
+      [66, 60],
+      [64, 53],
+      [60.4, 46.2],
+    ],
+    middle: { x: 82, y: 45 },
+    move: { x: 3, y: -8 },
+    rope: { from: { x: 48.6, y: 45 }, to: { x: 62.4, y: 46.5 }, sag: 6 },
+    painted: { x: 49.6, y: 46, width: 13, height: 9 },
   },
 
   // The lamps. halo: the light in the air, pool: the light on the ground, each { x, y, width, height } from its middle.
