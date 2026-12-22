@@ -7,3 +7,5 @@ src/painted/**/*.json
 package-lock.json
 
 .claude/
+# The places of the windows and lamps, one line for each view
+tools/painted/lights/

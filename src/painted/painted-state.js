@@ -163,6 +163,11 @@ function getPaintedDate() {
   return { month: date.getMonth(), dayShare: (date.getDate() - 0.5) / daysInMonth };
 }
 
+// Only the sea stays open: a lake and a river freeze, also the ones in a city by the sea.
+export function canWaterFreeze({ isFreshWater = false }, waterKind) {
+  return isFreshWater || waterKind !== "sea";
+}
+
 function getPaintedStage(view, season, { month, dayShare }) {
   // A mild winter is a winter in the climate.
   const climateSeason = season === "mildWinter" ? "winter" : season;
@@ -236,8 +241,7 @@ function getPaintedStage(view, season, { month, dayShare }) {
     at: Math.min(most, getStage(season, share)),
     isMild: season === "mildWinter",
     snowfall: freshSnow,
-    // Only the sea stays open: a lake and a river freeze.
-    canFreeze: getShownWaterKind() !== "sea",
+    canFreeze: canWaterFreeze(view, getShownWaterKind()),
   };
 }
 

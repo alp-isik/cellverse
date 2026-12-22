@@ -17,7 +17,9 @@ def find_heights(fall, source, goal, rounds=9000):
     inside = fall & ~known
     slope = np.zeros(fall.shape)
     rows = np.where(fall.any(1))[0]
-    slope[fall] = np.interp(np.mgrid[: fall.shape[0], : fall.shape[1]][0], [rows[0], rows[-1]], [1, 0])[fall]
+    slope[fall] = np.interp(
+        np.mgrid[: fall.shape[0], : fall.shape[1]][0], [rows[0], rows[-1]], [1, 0]
+    )[fall]
     slope[source], slope[goal] = 1, 0
     moves = [(0, 1), (0, -1), (1, 1), (1, -1)]
     counts = np.maximum(1, sum(np.roll(fall, way, axis) for axis, way in moves))
@@ -54,12 +56,7 @@ def measure_fall(p, fall, source, goal):
         ]
         near = [(a, b, w) for a, b, w in near if (a, b) != (y, x) and done[a, b] and w > 0]
         if not near:
-            near = [
-                (y + a, x + b, 1)
-                for a in (-1, 0, 1)
-                for b in (-1, 0, 1)
-                if done[y + a, x + b]
-            ]
+            near = [(y + a, x + b, 1) for a in (-1, 0, 1) for b in (-1, 0, 1) if done[y + a, x + b]]
         if not near:
             continue
         weight = sum(w for *_, w in near)

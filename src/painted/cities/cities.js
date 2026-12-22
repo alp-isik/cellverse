@@ -6,6 +6,7 @@ import { akerbrygge } from "../views/akerbrygge/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
 import { primrose } from "../views/primrose/view.js";
+import { sognsvann } from "../views/sognsvann/view.js";
 import { thames } from "../views/thames/view.js";
 import { isInArea } from "./area.js";
 
@@ -56,6 +57,12 @@ export const CITIES = [
         view: ekeberg,
         name: "the city from Ekeberg",
         shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
+      },
+      {
+        // The lake in the mist of the morning.
+        view: sognsvann,
+        name: "the lake Sognsvann",
+        shows: [{ light: ["morning"], weather: ["fog"] }],
       },
       {
         view: bjorvika,

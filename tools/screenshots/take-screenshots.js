@@ -249,6 +249,16 @@ function getPaintedCases() {
   add("ekeberg-rain", { ...ekeberg, date: "2026-10-14", hour: 19, weather: "rain" });
   add("ekeberg-fog", { ...ekeberg, date: "2026-10-10", hour: 10, weather: "fog" });
   add("ekeberg-snow", { ...ekeberg, date: "2026-01-20", hour: 12, weather: "snow" });
+  // Sognsvann: the lake in summer and at dusk, the first ice, the swept ring for the skaters, and the lake in bad weather.
+  const sognsvann = { ...ekeberg, view: "sognsvann" };
+  add("sognsvann-summer", { ...sognsvann, date: "2026-07-08", hour: 13 });
+  add("sognsvann-dusk", { ...sognsvann, date: "2026-07-08", hour: 21.8 });
+  add("sognsvann-night", { ...sognsvann, date: "2026-10-24", hour: 23 });
+  add("sognsvann-first-ice", { ...sognsvann, date: "2026-12-12", hour: 12 });
+  add("sognsvann-winter", { ...sognsvann, date: "2026-01-20", hour: 12 });
+  add("sognsvann-rain", { ...sognsvann, date: "2026-07-20", hour: 14, weather: "rain" });
+  add("sognsvann-fog", { ...sognsvann, date: "2026-10-10", hour: 9, weather: "fog" });
+  add("sognsvann-pixel", { ...sognsvann, date: "2026-07-08", hour: 13, quality: "pixel" });
   add("ekeberg-pixel", { ...ekeberg, date: "2026-10-14", hour: 21, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
