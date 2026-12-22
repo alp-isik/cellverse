@@ -7,7 +7,7 @@ const SHADE = [8, 12, 28];
 // The lightest a pixel behind the cream text may be (relative luminance), for a contrast of 4.7:1.
 const LIGHTEST_BEHIND = 0.155;
 // The shade goes from full to nothing over this many units.
-export const REACH = 50;
+const REACH = 50;
 // One pixel of the shade canvas for this many units: it is only a soft gradient.
 const UNITS_PER_PIXEL = 4;
 // The picture changes slowly, and to read it back from the graphics card takes time.

@@ -5,7 +5,7 @@ import { MOST_SIDEWAYS } from "./depth.js";
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
-export const QUALITIES = { fine: 2, pixel: 1 };
+const QUALITIES = { fine: 2, pixel: 1 };
 
 export function makeGrid(quality) {
   const unit = QUALITIES[quality];

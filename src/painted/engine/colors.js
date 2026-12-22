@@ -60,7 +60,7 @@ const LEAF_COLORS = [
 ];
 
 // The sky of a grey day: all its colors go most of the way to one pale grey, by day lighter than blue.
-export function makeGrey(colors, cover) {
+function makeGrey(colors, cover) {
   if (cover === 0) {
     return colors;
   }

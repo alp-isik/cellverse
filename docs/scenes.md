@@ -4,14 +4,16 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-Last update: 2026-12-11.
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are.
+
+Last update: 2026-12-22.
 
 ## Four seasons (Oslo, Berlin, New York, Tokyo)
 
-- [x] Lake park, spring (`spring.js`)
-- [x] Lake park, summer (`summer-lake.js`)
-- [x] Lake park, autumn (`autumn.js`)
-- [x] Lake park in snow, winter, with the log cabin (`winter/`)
+- [x] Lake park, spring (painted; drawn: `spring.js`)
+- [x] Lake park, summer (painted; drawn: `summer-lake.js`)
+- [x] Lake park, autumn (painted; drawn: `autumn.js`)
+- [x] Lake park in snow, winter (painted; drawn, with the log cabin: `winter/`)
 - [ ] Sea beach, spring
 - [x] Sea beach, summer, with the lighthouse island (`summer/`)
 - [ ] Sea beach, autumn: storm waves, an empty beach
@@ -35,7 +37,7 @@ Last update: 2026-12-11.
 
 ## Mild winter (London, Istanbul, Vancouver, Rome)
 
-- [x] Park by a lake that does not freeze, winter (`mild-winter.js`)
+- [x] Park by a lake that does not freeze, winter (painted; drawn: `mild-winter.js`)
 - [ ] Mediterranean coast, winter: green hills, rain
 - [x] Mediterranean hills, summer: dry gold grass, olive trees, cypresses (`dry-hills.js`)
 

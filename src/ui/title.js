@@ -9,6 +9,7 @@ import { place } from "../place/place.js";
 import { getCoverScale } from "../world/drawing/canvas.js";
 import { DIGIT_STEP, TIME_HEIGHT, TIME_WIDTH, getTimePixels } from "./hairline-time.js";
 import { drawSpacedText, measureSpacedText } from "./pixel-font.js";
+import { CAPITALS, PIXELS_PER_UNIT, SMALL_GAP, getTitleTime, layOut } from "./title-layout.js";
 import { shortenPlaceName } from "./place-name.js";
 import { placeShade } from "./title-shade.js";
 import { formatTimeOfDay } from "./visitor-format.js";
@@ -16,16 +17,6 @@ import { getTitleWeather } from "./weather-line.js";
 
 const TEXT_COLOR = "#fff6e4";
 const SHADOW_COLOR = "rgb(8 12 28 / 0.75)";
-// The canvas has 2 pixels for a unit of the picture, and a pixel of the small letters is one unit.
-const PIXELS_PER_UNIT = 2;
-// All in units. A window that shows less than NARROW of the picture, like an upright phone, gets a line for each part.
-const NARROW = 300;
-const LINE_HEIGHT = 12;
-const CAPITALS = 7;
-// From the time to its small letters (the seconds, AM and PM), and between the place and the weather.
-const SMALL_GAP = 8;
-const PART_GAP = 21;
-
 const title = document.getElementById("title");
 const textCanvas = document.getElementById("title-text");
 const clockButton = document.getElementById("clock");
@@ -35,74 +26,6 @@ const placeButton = document.getElementById("place");
 let hasSeconds = false;
 let shownText = "";
 let shownTitle = "";
-
-// The time as the title shows it: { time: "15:45" or " 3:45", period: "", "AM" or "PM", seconds }.
-export function getTitleTime(hours, minutes, seconds) {
-  const [time, period = ""] = formatTimeOfDay(hours, minutes).split(" ");
-  return { time: time.padStart(5, " "), period, seconds: String(seconds).padStart(2, "0") };
-}
-
-// Breaks a text into lines that fit a width, between its words. A word that is too long keeps its line.
-export function breakLines(text, width, gap) {
-  const lines = [];
-  for (const word of text.split(" ")) {
-    const longer = lines.length === 0 ? word : `${lines.at(-1)} ${word}`;
-    if (lines.length > 0 && measureSpacedText(longer, gap) <= width) {
-      lines[lines.length - 1] = longer;
-    } else {
-      lines.push(word);
-    }
-  }
-  return lines;
-}
-
-// Where everything goes, in units from the left and top edge of the window: { gap, lines, time, clock, place }. Each of
-// the lines is { text, x, y }.
-function layOut({ size, placeName, weather }) {
-  const isNarrow = size.width < NARROW;
-  const margin = isNarrow ? 12 : 20;
-  const gap = isNarrow ? 2 : 3;
-  // The menu button keeps the lower right corner.
-  const room = size.width - 2 * margin - (isNarrow ? 30 : 60);
-  const isOneLine =
-    measureSpacedText(placeName, gap) + PART_GAP + measureSpacedText(weather, gap) <= room;
-  const placeLines = breakLines(placeName, room, gap);
-  const weatherLines = weather === "" ? [] : breakLines(weather, room, gap);
-  const rows = isOneLine ? 1 : placeLines.length + weatherLines.length;
-  const firstRow = size.height - margin - (rows - 1) * LINE_HEIGHT - CAPITALS;
-  const timeTop = firstRow - LINE_HEIGHT - TIME_HEIGHT / PIXELS_PER_UNIT;
-  const lines = placeLines.map((text, i) => ({
-    text,
-    x: margin,
-    y: firstRow + i * LINE_HEIGHT,
-  }));
-  const placeWidth = Math.max(...lines.map(({ text }) => measureSpacedText(text, gap)));
-  const placeBox = {
-    x: margin,
-    y: firstRow,
-    width: placeWidth,
-    height: placeLines.length * LINE_HEIGHT - LINE_HEIGHT + CAPITALS,
-  };
-  if (isOneLine) {
-    lines.push({ text: weather, x: margin + placeWidth + PART_GAP, y: firstRow });
-  } else {
-    weatherLines.forEach((text, i) => {
-      lines.push({ text, x: margin, y: firstRow + (placeLines.length + i) * LINE_HEIGHT });
-    });
-  }
-  return {
-    gap,
-    lines,
-    time: { x: margin, y: timeTop },
-    clock: {
-      x: margin,
-      y: timeTop,
-      width: TIME_WIDTH / PIXELS_PER_UNIT + SMALL_GAP + measureSpacedText("00", gap),
-      height: TIME_HEIGHT / PIXELS_PER_UNIT,
-    },
-    place: placeBox,
-  };
-}
 
 function drawTime(ctx, pixels, x, y) {
   for (const [offset, color] of [
@@ -152,7 +75,7 @@ function placeOver(button, box, scale, room) {
 
 // Draws the title again when something in it changed. Also after a pick in the menu or the city search, so it follows at
 // once.
-export function updateTitle() {
+function updateTitle() {
   // The page time is the real time, unless the menu has moved or sped it up.
   const now = toShownTime(getPageTime());
   const wholeTime = formatTimeOfDay(now.getHours(), now.getMinutes(), now.getSeconds());

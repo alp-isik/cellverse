@@ -110,16 +110,16 @@ describe("findMissingPlaceName", () => {
 });
 
 describe("askForRealLocation", () => {
-  // The weather widget under the clock, as in index.html: a real location asks for its weather.
+  // The weather lines of the menu and a screen reader, as in index.html: a real location asks for its weather.
   beforeEach(() => {
     document.body.insertAdjacentHTML(
       "beforeend",
-      '<div id="weather-widget" hidden><canvas id="weather-icon"></canvas><canvas id="weather-pixels"></canvas><span id="weather-text"></span></div>',
+      '<div id="weather-lines"><p id="menu-weather" hidden><canvas id="weather-icon"></canvas><span id="menu-weather-text"></span></p><span id="weather-text"></span></div>',
     );
   });
 
   afterEach(() => {
-    document.getElementById("weather-widget").remove();
+    document.getElementById("weather-lines").remove();
     delete navigator.geolocation;
     localStorage.clear();
     vi.unstubAllGlobals();

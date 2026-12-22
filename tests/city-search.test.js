@@ -10,22 +10,19 @@ const PAGE_HTML = `
   <canvas id="background"></canvas>
   <div id="place-area">
     <button id="place" type="button">
-      <canvas id="place-pixels"></canvas>
-      <canvas id="place-search-icon"></canvas>
       <span id="place-text"></span>
     </button>
-    <button id="place-home" type="button" hidden><canvas id="place-home-icon"></canvas></button>
     <form id="city-search" hidden>
       <input id="city-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-choices">
       <ul id="city-choices" role="listbox"></ul>
       <span id="city-message" role="status"></span>
+      <button id="place-home" type="button"><span id="place-home-text"></span></button>
     </form>
   </div>
-  <div id="weather-widget" hidden>
-    <canvas id="weather-icon"></canvas>
-    <canvas id="weather-pixels"></canvas>
-    <span id="weather-text"></span>
-  </div>`;
+  <p id="menu-weather" hidden>
+    <canvas id="weather-icon"></canvas><span id="menu-weather-text"></span>
+  </p>
+  <span id="weather-text"></span>`;
 
 const CITIES = {
   paris: {

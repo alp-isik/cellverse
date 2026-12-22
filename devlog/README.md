@@ -80,6 +80,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 72  | 2026-12-16 | [Even room in the place-name box](#72-even-room-in-the-place-name-box)                                                      |
 | 73  | 2026-12-18 | [The nearest city wins a tap](#73-the-nearest-city-wins-a-tap)                                                              |
 | 74  | 2026-12-22 | [A clean house](#74-a-clean-house)                                                                                          |
+| 75  | 2026-12-22 | [The painted lake park](#75-the-painted-lake-park)                                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -517,3 +518,23 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: the outline of the far fields cut pixels in half. They got a mixed color that was not the same in every run.
 - Fixed: a UI test failed now and then: it read the date in the 0.2 seconds before the status line followed.
 - Learned: a clip along a slanted line gives half pixels. A clip of boxes on whole fine pixels stays sharp.
+
+## 75. The painted lake park
+
+![Autumn and winter at noon in Oslo: before (left) and after (right)](images/75-painted-lake.png)
+
+- Added: the lake park is a painting now, 1280 x 720 pixels. It shows every hour, season and weather of the place: its pixels hold numbers, and code gives them their colors. The painted views have their own engine in `src/painted/`, and [a guide](../docs/painted-views.md) for the 11 that follow.
+- Added: the season follows the date. The leaves turn and fall, the first snow comes on the tree tops, then the ground, and ice grows in from the shore. The sea stays open.
+- Added: long shadows, morning mist, beams of a low sun, the milky way, lamps, gusts that run over the grass, a boat that rocks, and people who come for a reason: to walk the dog, sit, or feed the ducks.
+- Added: sound, off at the start. Wind, small waves, rain, crickets and an owl.
+- Changed: a new season, place or weather comes over the picture pixel by pixel, and the camera stands still. The tour goes that way too.
+- Changed: the big clock is a title in the lower left corner, like in a film. The seconds show on hover. The place name in it is the city search.
+- Changed: the panel is one small menu that is closed at the start and hides itself. The hour is the sun on a line of the day.
+- Added: Quality (Fine or Pixel) and Camera (still or a slow drift) in the menu. The 5 display modes work on both.
+- Fixed: the first picture took 3.7 seconds of work in one piece on a slow laptop. The graphics card now gets its programs beside the page, and the rest comes in small parts.
+- Tried: the city behind the forest in its old drawing. With the haze of the hour before it, it reads as a town far away, so it stays until it is painted.
+- Learned: a picture kept as numbers makes a season cheap, about 1 ms of work for a frame, but the first dress of the numbers is slow. So a new season is prepared a few ms at a time, while the old picture stays.
+
+The winter pine through its versions: the first one, then strokes, a pine like a picture, 3 greens, wider with closer tiers, and the painted one in winter and in autumn.
+
+![The pine tree in 7 pictures, from a green triangle to the painted spruce](images/75-pine-tree.png)

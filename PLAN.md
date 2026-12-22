@@ -10,7 +10,18 @@ Last update: 2026-12-22.
 
 In this order. Each item with "plan first" needs a plan before the build.
 
-- [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row or button in the panel, saved in the browser like the display mode. Always on: then `?frame=off`, its screenshot case and the git tag `before-frame` go.
+- [ ] **The painted landscapes**, on the branch `painted`. It goes to `main`, and live, when all 11 scenes that the page shows now are painted, so the tour never mixes two looks. [How a view is made](docs/painted-views.md).
+  - [x] 1. The lake park: spring, summer, autumn, winter and the mild winter.
+  - [ ] 2 to 12. The sea beach, the rocky coast, the harbour, the forest, the mountain valley, the dry hills and savanna, the rice steps and rainforest, the hot desert, the steppe, the high dry land, the tundra and ice. The first three: beach, rocky coast with the lighthouse, forest bridge.
+  - [ ] The engine for a view that is not flat water behind flat ground: a floor that runs away from us, a view with no water, bigger and smaller people (the list at the end of the guide).
+  - [ ] What the drawn lake park could do, and the painted one cannot yet: blossom in spring (cherry in Japan, bird cherry in the north), fields, farms or a river at a place with no lake, low hills on flat land, the log cabin with the Christmas tree, puddles, frost, cloud shadows, warm haze, deer, hare, fox and butterflies, clothes for rain, and coats that fit the real temperature.
+  - [ ] Then the drawn lake scenes go: `spring.js`, `summer-lake.js`, `autumn.js`, `winter/`, `mild-winter.js` and what only they use. Until then they show when the art does not load.
+  - [ ] The resident: a cat with fixed spots by the hour (`life/resident.js` is ready).
+  - [ ] Painted buildings and landmarks behind the forest, in place of the drawn ones.
+  - [ ] More sounds: birds, ducks and frogs need recordings. The drawn scenes are quiet.
+  - [ ] New GIFs for the README, and the size of the first load on a phone.
+
+- [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row in the menu, saved in the browser like the display mode. Always on: then `?frame=off`, its screenshot case and the git tag `before-frame` go.
 - [ ] **The frame, version 2:** the plants move a bit faster than the camera (parallax of about 1.5 to 2 times the camera speed in a slide and the tour), and their tips sway 1 fine pixel in steps with the wind. Then the corners slide out with the camera in a join, in place of the sink.
 - [ ] **The globe, step 3**. Plan first:
   - Later: a click anywhere asks for the place name, then the same zoom. The name must come from offline data or a service with room for it (as few live services as possible).
@@ -30,9 +41,9 @@ In this order. Each item with "plan first" needs a plan before the build.
   - The settled snow (`snowStartTime` in `weather/snow.js`) is a running counter. Work it out from how long it has snowed up to the shown time, so a rewind melts it back and a jump to another day starts fresh.
   - The weather of the shown date: see that item above.
   - Already right: the people per hour, frost, fireflies and night lights follow the page time. Lightning, shooting stars, boats, clouds and leaves run on the world clock: they go back once the first gap is done.
-- [ ] **Open from the day bar and house work** (2026-12-11): after a "no" to the location question, should the house ask again? The slider drag is not checked in Firefox. A screen reader hears the slider time without the date, also past midnight.
+- [ ] **Open from the day bar and house work** (2026-12-11): after a "no" to the location question, should "Go to my location" ask again? The slider drag is not checked in Firefox. A screen reader hears the slider time without the date, also past midnight.
 - [ ] **A consistency pass over the whole UI**: one style for buttons, cards, icons and text, the same spot for the same control.
-- [ ] **Check the look:** the tabs and the narrow-phone fix on a real phone, the panel text at 16 px on a laptop, the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
+- [ ] **Check the look:** the title and the menu on a real phone, the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
 - [ ] **Open: arrow keys that move through every button, with Enter to press.** Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
 - [ ] **Open: a "Click a city" hint** on the globe at the first visit. Nothing says now that a city can be clicked. On a phone, show it before the first tap.
 
@@ -132,7 +143,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 - [ ] **A tree swing**: a swing that hangs from a strong branch of a leafy tree. Open: which season and scene, and whether a kid uses it. It is the first of a set of small cozy details: list more of them before the build.
 - [ ] A plane in the colors of the local flag carrier (the country's main airline), for example SAS in Norway. Only the colors, in our own drawing, no logo. Wait until the look of the scenes is right.
 
-### Panel and page
+### Menu and page
 
 - [ ] **Pinned clocks**. Pin a few more places, each as a small horizontal card with the place name and its real time, for example Tokyo and Washington DC. The idea: the cards sit on the right, the visitor can drag them, and each card has a small copy of our scene for that place as its background. Plan first:
   - Each card is our same simulation, only small: the season, sky, weather and life of that place. Only the real time on a card: no demo speeds, no slider, no tour.
@@ -140,16 +151,12 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - Each card needs the climate and weather of its place: the offline climate grid has them, so the cards do not hit the Open-Meteo limit.
   - Open: how a visitor adds and removes a pin (the city search?), how many fit, and where the cards go on a phone.
   - With the planet: the cards stay on the side in the planet view too, and a click on a card zooms down to that place, the same zoom as a click on a name on the globe. So build the zoom once for both.
-- [ ] **Mellow music**. Plan first. Browsers block sound before the first click, so it starts off, with a switch in the settings tab. Open: one track, or one that follows the season and the time of day; and where the music comes from: made with ACE-Step, or a free track with a clear license. Keep the files small and load them only when the music is on.
-- [ ] Maybe the pixel font in the panels (pixel art for all indicators).
+- [ ] **Mellow music**. Plan first. Browsers block sound before the first click, so it starts off, with a switch next to the Sound row. Open: one track, or one that follows the season and the time of day; and where the music comes from: made with ACE-Step, or a free track with a clear license. Keep the files small and load them only when the music is on.
 
 ### Screens and devices
 
 - [ ] **Full detail in every window size** (2026-12-15). The canvas (640 x 360) fills the window with `object-fit: cover`, so the pixel size is the larger of width / 640 and height / 360. On a maximized 2560 x 1600 screen that is exactly 4, and the fit cuts about 12 canvas pixels at the top and bottom. On a width that is not a multiple of 640 (1920 x 1080 gives 3, but 1366 gives 2.13), the pixels come out uneven, and a tall or narrow window cuts more of the scene: an upright iPhone 16 Pro Max (440 x 956) shows only about a quarter of the width. Goal: one fit that works on every screen, not a fix per device. Plan first. Idea: make the canvas follow the window, with a whole-number pixel scale picked from the window height, so a wider window shows more of the world and a taller one gets more sky and front ground. An upright phone keeps the rule in `CLAUDE.md` (the middle of the scene, with the rotate hint), with a taller sky above it, like a phone wallpaper. About 20 files use the fixed 320 x 180 size (layers, caches, the foreground frame, weather, the globe), so it is a big change: write the plan, have it reviewed, then build it in steps with screenshot checks. Test with Chrome maximized on common screen sizes and on phones and tablets in both directions, as real users have them. Check each size with the panel open and with it hidden. Plan: [docs/fit-plan.md](docs/fit-plan.md).
-  - At 1280 x 720, the panel covers Lagos, Nairobi, São Paulo and Johannesburg on the globe until Hide. Keep each city dot reachable, for example with a smaller panel at the first view.
-  - At 1440 x 900 (live site, 2026-12-17), the São Paulo and Johannesburg labels show through the panel, on top of its text. The panel must hide what is behind it.
   - On a 390 x 844 phone, the globe shows the city dots with no names. Check if that is on purpose.
-  - At 390 x 844, Scene, Day and then Hide moves the clock down over the skyline. Keep the clock in the sky.
 - [ ] Check the battery use on a real phone or tablet.
 - [ ] iPad: "Add to Home Screen" in Safari opens it full screen. iPadOS cannot use a web page as the wallpaper or as a widget.
 - [ ] PC: install it as an app from Chrome or Edge, in a small window with no browser bars. Keep it on top with PowerToys "Always On Top", or use it as the wallpaper with Lively Wallpaper (a free Windows app that shows a web page as the wallpaper).
@@ -172,23 +179,23 @@ Newest first in each group.
 - 2026-12-07: a game stays in plain JavaScript and canvas until the game is defined. Why: a 320 x 180 pixel world is light for a browser, and a game engine means a full rewrite in a new language. Look again if the game needs heavy physics or 3D: then Phaser (MIT, JavaScript, web) or Godot (MIT, exports to the web).
 - 2026-11-18 and 2026-11-24: plain HTML, CSS and JavaScript with a canvas. When the files got long, the fix was to split them by topic, not a new stack. Vite (MIT): a dev server and `import`/`export` between the files, in place of 40 script tags in a fixed order. No React: it does not help with drawing on a canvas. The cost: the page no longer opens as a file.
 - 2x detail, not 3x: at 3x the leaf dabs get too small and the trees look smooth, not painted. To try again, change `PIXELS_PER_STEP` and make the leaf dabs bigger.
-- If pixel art stops working for the look, the fallback is a painted style at screen size (no pixels).
 
-### Display modes and the panel
+### Display modes and the menu
 
-From the build of 2026-12-09 on (entries 41, 42 and 53).
+From the build of 2026-12-09 on (entries 41, 42, 53 and 75).
 
+- 2026-12-22: **a title and one small menu** in place of the big clock, the place card and the panel. The time stands in the lower left corner, with no seconds, like in a film. Everything else sits in one menu that is closed at the start and hides itself. Why: the page is a wallpaper first.
+- 2026-12-22: "Quality: Fine / Pixel" for the painted views. The display modes work on both, and a cell counts the same pixels in both.
 - 2026-12-11: Dots and Braille both stay.
 - 2026-12-11: the cell sizes are 1, 2 and 3 (a bigger cell shows too little of the scene), and Blocks and Dense are gone. Classic is now ASCII. The character modes use one fixed brightness scale and pick each character by its measured ink, so they do not flicker. The light rule: every cell gives off the same light as the scene (the paper behind a character, and the face of a mosaic tile, get the rest of the light).
 - 2026-12-10: the Mode tab and its first row both stay "Mode". Not "Style".
-- 2026-12-10: the panel ids follow the file names: `#panel` and `panel-*`, `tab-mode`, `mode-rows`. The storage keys `pixel-window-*` and `digital-clock-*` stay: a rename must move the saved values, or settings reset. The panel text stays 16 px (`1rem`).
+- 2026-12-22: the menu ids follow the file names: `#menu` and `menu-*`, `tab-mode`, `mode-rows`. The storage keys `pixel-window-*` and `digital-clock-*` stay: a rename must move the saved values, or settings reset.
 - A Mode row, not an on and off switch. Pixel at cell 1 converts nothing, so the scene is as fast as before. A bigger cell in Pixel mode gives a coarser pixel mosaic.
 - Mosaic: stone tiles with grout and a small color shift per tile that stays the same from frame to frame, so nothing flickers.
 - Each character is a bitmap made once per mode and size, and all cells go into one `ImageData`. Why: the speed test showed it costs about the same at every cell size. Dots and braille are drawn as shapes, so they are sharp at every size and need no font.
 - One cell size for all modes. No color styles: the light rule replaced Color and Tinted, and Green and Mono went with them.
-- 2026-12-11: **the tabs follow the view**: Globe (G), Scene (S), Mode (M), and i (I) alone at the right end. Globe and Scene also switch the view. The Scene tab has the seasons, Now, the times of day, the hour slider, Speed, Tour and Sky; the Globe tab only Now, the times of day, the slider and Speed, because the seasons, the tour, the sky and Edit do nothing visible there. All tabs have the same height. Why: a row that does nothing in the view on screen is confusing. The seasons come back to the globe when they show something there, like snow and green from the climate grid. The "Day" speed row is named Speed, and the Keys switch is in the i tab. Why letters: `[` and `]` need AltGr on a Norwegian keyboard.
-- 2026-12-11: a first visit (no saved place, nothing after `?`) opens on the globe, turned to the visitor's time zone. The location is asked only after a click on the house; a returning visitor goes straight to the last place.
-- 2026-12-11: the place card has no "Your location" title and no "Use my location" text button, only the house icon. The card on the globe looks the same as the place rows of the scene.
+- 2026-12-11: **the tabs follow the view**: Globe (G), Scene (S), Mode (M), and Settings (O) alone at the right end. Globe and Scene also switch the view. The Scene tab has the seasons, Now, the times of day, the hour slider, Speed, Tour and Sky; the Globe tab only Now, the times of day, the slider and Speed, because the seasons, the tour, the sky and Edit do nothing visible there. All tabs have the same height. Why: a row that does nothing in the view on screen is confusing. The seasons come back to the globe when they show something there, like snow and green from the climate grid. The "Day" speed row is named Speed, and the Keys switch is in the i tab. Why letters: `[` and `]` need AltGr on a Norwegian keyboard.
+- 2026-12-11: a first visit (no saved place, nothing after `?`) opens on the globe, turned to the visitor's time zone. The location is asked only after a click on "Go to my location"; a returning visitor goes straight to the last place.
 - 2026-12-11: keep the downloads in `tools/climate/data/` (git ignores them).
 - 2026-12-11: no type checks for now. ESLint runs locally and in CI. Look again if a bug comes that a type check would catch.
 - 2026-12-10: the rotate hint stays floating (in the page flow it pushes the clock down).
@@ -210,8 +217,13 @@ From the build of 2026-12-09 on (entries 41, 42 and 53).
 
 ### Art
 
+- 2026-12-22: **the landscapes are painted**, one by one, in place of "everything is drawn in code". Every landscape is its own picture, with its own view. A painting holds color numbers, and code makes the hour, the season and the weather. Why it works now and not in 2026-11: the whole picture is painted, so nothing clashes.
+- 2026-12-22: **the camera stands still.** One that follows the mouse makes people sick. A slow drift can be picked. A new season comes over the picture pixel by pixel, also in the tour.
+- 2026-12-22: between a painted and a drawn scene, the same change of pixels, not the flight over the globe. Why: in a tour the flight would come after every season, and it moves the whole screen.
+- 2026-12-22: winter comes from code: a snow number for each pixel, and bare trees under the leaves. The sea stays open, a lake freezes.
+- 2026-12-22: no 3D engine for the scenes: 3D shapes lose the painted look.
 - Keep these: the snow that settles, the cloud shadows, the little animals and the people, the shooting stars, the sizes, the aurora belt, the far birds, the fireflies, the umbrellas, the landmarks and the building styles. Also the panel that fades out after a few seconds with no input.
 - 2026-12-06: Wild n Chill gives style lessons, not art: our own drawings in code, because the repo is public.
-- 2026-11-18: cut-outs of paintings in the scene were tried. They clashed with the drawn pixel scene, so everything is drawn in code.
+- 2026-11-18: cut-outs of paintings in a drawn scene were tried. They clashed with it. So a view is painted as a whole, or drawn as a whole.
 - Inspiration: the beach at the end of Katana Zero (the mood for the summer scene), and tree drawings by an artist on Instagram (the stroke style for trees, pines, palms, clouds and grass; the scene no longer looks like their work). Own art, not copies.
 - The reference pictures are not in the repo or its git history, because they are someone else's art: tree drawings by an artist on Instagram, short videos of pixel art, and the Steam pictures of Wild n Chill.

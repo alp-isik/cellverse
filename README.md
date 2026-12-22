@@ -2,30 +2,31 @@
 
 [![Tests](https://github.com/alp-isik/cellverse/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/cellverse/actions/workflows/test.yml)
 
-A living world clock: the real time, season, sun and weather of any place on Earth, drawn in pixel art with plain JavaScript.
+A living world clock: the real time, season, sun and weather of any place on Earth, in pixel art with plain JavaScript.
 
 **Live:** [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/)
 
-<img src="media/globe.gif" alt="The globe turns through one day: day on the left, city lights on the night side, the big cities with their names, and the place card with the clock" width="400"> <img src="media/tour.gif" alt="The camera goes once around the world: summer, autumn, winter and spring" width="400">
+<img src="media/globe.gif" alt="The globe turns through one day: day on the left, city lights on the night side, the big cities with their names, and the time" width="400"> <img src="media/tour.gif" alt="The camera goes once around the world: summer, autumn, winter and spring" width="400">
 
 ## What it does
 
 - **The real world, right now.** The scene follows the real time, the sun and moon, and the live weather of your place, or of any city you search.
 - **Only the seasons a place really has.** Oslo gets four, Istanbul a short winter, Singapore summer all year. They come from 10 years of real climate data.
 - **Every place looks like itself.** Big cities get a skyline in their own building style, and well-known cities a landmark, like the Eiffel Tower or the Opera House. The land fits too: a sea, a lake, a river or farmland.
-- **A living scene.** People dress for the weather, boats sail, animals come out, and the northern lights show on clear winter nights in the far north.
+- **A living scene.** The painted lake park goes from fresh green to falling leaves, first snow and deep winter, by the climate and the date of the place. People walk the dog and feed the ducks, and the northern lights show on clear winter nights in the far north.
 - **The whole Earth.** A globe view shows day and night and the city lights, and turns with the time like the real Earth. Click a big city to fly down into it.
 - **Display modes.** Show the same scene as pixels, mosaic tiles, ASCII, dots or Braille.
 
 ![The same autumn scene in 4 display modes, left to right: Pixel, Mosaic, ASCII characters and Braille](media/display-modes.png)
 
-All the details: [docs/features.md](docs/features.md). The panel and its keys: [docs/usage.md](docs/usage.md).
+All the details: [docs/features.md](docs/features.md). The menu and its keys: [docs/usage.md](docs/usage.md).
 
 ## How it's built
 
-- **Plain JavaScript and canvas, no framework.** A 320 x 180 grid is drawn in code: 30 frames a second when still, 60 while the camera moves. Still parts are drawn once and cached. Vite runs and builds it.
+- **One painting for a whole year.** The pixels of a painted view hold color numbers, not colors. Code gives each number its color for the hour, the season and the weather, and says when a pixel turns white, falls or freezes. The graphics card (WebGL 2) adds the water, the wind, the mist and the light, so the processor has about 1 ms of work for a frame. [How a view is made](docs/painted-views.md).
+- **Plain JavaScript and canvas, no framework.** The other scenes are drawn in code on a 320 x 180 grid: 30 frames a second when still, 60 while the camera moves. Still parts are drawn once and cached. Vite runs and builds it.
 - **Data built once, offline.** Python tools turn public maps (Natural Earth, HydroLAKES, NOAA ETOPO) and ERA5 climate data into small image tiles next to the page, so the page needs no API for the land or the climate. ERA5 was picked after a test of 4 sources against 22 cities ([the study](docs/climate-study.md)).
-- **Pixel-exact screenshot tests.** Playwright takes the scene with a frozen clock and compares two runs byte for byte, so a refactor proves that it keeps every pixel. Vitest unit tests and UI tests in a real Chrome check the logic and the panel.
+- **Pixel-exact screenshot tests.** Playwright takes the scene with a frozen clock and compares two runs byte for byte, so a refactor proves that it keeps every pixel. Vitest unit tests and UI tests in a real Chrome check the logic and the menu.
 - **CI that blocks a bad deploy.** GitHub Actions runs the linters, the unit tests, the UI tests, the build and a package audit on every push that changes more than docs. A failing unit test does not go live.
 - **A separate display module.** `src/cells/` redraws a finished canvas in cells, and imports nothing from the app.
 
@@ -46,7 +47,7 @@ npm start
 
 ## Your location
 
-The page asks for your location only after a click on the house next to the place name. A rounded location goes to Open-Meteo for the weather, to BigDataCloud for the place name, and to OpenStreetMap for the water near you. A city search sends the name you type to Open-Meteo. Nothing else leaves the browser. Without it, the clock shows Oslo. [The details](docs/features.md#your-location-and-your-data).
+The page asks for your location only after a click on "Go to my location" in the city search. A rounded location goes to Open-Meteo for the weather, to BigDataCloud for the place name, and to OpenStreetMap for the water near you. A city search sends the name you type to Open-Meteo. Nothing else leaves the browser. Without it, the clock shows Oslo. [The details](docs/features.md#your-location-and-your-data).
 
 ## Credits
 

@@ -4,13 +4,14 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 
 ## The folders
 
-| Folder       | What it holds                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `src/core/`  | Helpers that know nothing about the picture: the page time, the browser storage, the test values in the address, math |
-| `src/place/` | The facts of the shown place: its name, climate, land and water                                                       |
-| `src/world/` | Everything drawn on the canvas behind the clock: the scenes, the sky, the weather, the globe                          |
-| `src/cells/` | The display modes (Mosaic, ASCII and the others). It imports nothing from the app, so another app can use it          |
-| `src/ui/`    | The parts on top of the canvas: the clock, the place name, the search, the panel                                      |
+| Folder         | What it holds                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/core/`    | Helpers that know nothing about the picture: the page time, the browser storage, the test values in the address, math          |
+| `src/place/`   | The facts of the shown place: its name, climate, land and water                                                                |
+| `src/world/`   | Everything drawn on the canvas behind the clock: the scenes, the sky, the weather, the globe                                   |
+| `src/cells/`   | The display modes (Mosaic, ASCII and the others). It imports nothing from the app, so another app can use it                   |
+| `src/painted/` | The painted views, like the lake park: the engine, who lives in them, and their art (see [painted-views.md](painted-views.md)) |
+| `src/ui/`      | The parts on top of the canvas: the title, the city search, the menu                                                           |
 
 `src/index.js` starts the app.
 
@@ -35,11 +36,21 @@ In `src/world/`:
 ## How a frame is drawn
 
 1. `onScreenFrame` in `frame-loop.js` runs once for each frame of the screen. `frame-rate.js` says if it is time to draw: 30 times a second for a still scene, 60 while the camera moves or the day runs fast.
-2. `drawScene` works out the state of the sky: the hour, the sun times, the moon phase, the colors, the weather.
+2. `drawScene` works out the state of the sky: the hour, the sun times, the moon phase, the colors, the weather. When the scene the camera shows is a painted one (`painted/painted-scenes.js`), `drawPaintedWorld` draws it on a canvas of its own under `#background`, and steps 3 and 4 fall away.
 3. The sky goes on its own hidden canvas. Then `drawWorld` in `world-view.js` draws each scene and join that is in view on a hidden canvas of its own, and puts them side by side on the screen.
 4. In front of that come the rain, the snow and the fog, then the dark foreground plants. They stand still on the screen when the camera moves.
 5. In the Globe view, `drawGlobe` draws the Earth in place of the scene, or over it on the way between the two.
-6. Last, `showLook` in `ui/look.js` turns the finished picture into the picked display mode.
+6. Last, `showLook` in `ui/look.js` turns the finished picture into the picked display mode, and `updateShade` in `ui/title-shade.js` makes the picture darker behind the title.
+
+## The painted views
+
+- A painted view and the drawn world never show side by side. `#background` lies over the painted canvas and is empty while a painted view shows. The globe still draws on `#background`, so it fades over both.
+- A change between a painted and a drawn scene clears `#background` pixel by pixel, or fills it (`world/picture-change.js`). A change inside a painted view (another season, place or weather) runs in the engine: it keeps the old picture and lets the new one through, clump by clump.
+- A painted scene has no join. So with one in the world, the tour goes in steps, and the camera slides only between two drawn scenes (`isGlidingTour` and `isPaintedOnTheWay` in `camera.js`).
+- `painted-state.js` is the only file that reads the app for a painted view. The engine gets a plain state and knows no place, no clock and no menu.
+- Motion in a painted view runs on the world clock, plus the date and hour at the start, so each day has other people. Only their number follows the hour that shows.
+- Without a graphics card (WebGL 2) the same numbers are drawn by the processor, coarse and with less in the air (`engine/flat-screen.js`).
+- The drawn lake scenes (spring, summer lake, autumn, winter, mild winter) are the spare: they show when the art does not load, and with `?painted=off`.
 
 ## The grid and the canvas
 
@@ -74,7 +85,7 @@ The parts that stand still (mountains, forests, buildings, trees) take long to d
 
 ## Time
 
-- `core/time.js` holds two clocks. The **page time** is what the clock shows, and the panel can move it or speed it up. The **world clock** (`getWorldSeconds`) moves the people, the waves and the clouds. It follows the speed of the day up to 16 times, and stops with Pause. Every `time` in the drawing code is the world clock.
+- `core/time.js` holds two clocks. The **page time** is what the clock shows, and the menu can move it or speed it up. The **world clock** (`getWorldSeconds`) moves the people, the waves and the clouds. It follows the speed of the day up to 16 times, and stops with Pause. Every `time` in the drawing code is the world clock.
 - The camera and the globe run on the real seconds: they are the viewer, not the world.
 - Read the hour and the month only through `getCurrentHour` and `toShownTime`. They follow the time zone of the shown place.
 - When the wind changes, only the speed of the clouds changes (`getWindTravel` in `wind.js`). Time multiplied by the wind would move them to another place at once.
@@ -131,9 +142,10 @@ Each cloud throws an oval on the ground. The ovals are drawn before the trees, s
 
 ## The page around the scene
 
-- All text is drawn with `ui/pixel-font.js`, one canvas for each text. A letter with a mark is the letter plus the mark.
+- The title (`ui/title.js`) stands in the lower left corner: the time in thin lines (`hairline-time.js`), the place and the weather in the pixel font. It is drawn on a canvas, and buttons with no look of their own lie over it: the time shows its seconds, the place opens the city search.
+- `title-shade.js` reads the picture behind the text once a second and makes it darker there, only as much as the text needs for a contrast of 4.5:1.
 - The time and the units follow the country of the visitor's time zone (`ui/visitor-format.js`), because a page cannot read the region setting of the computer.
-- The panel is in `ui/panel/`: `panel.js` opens the tabs and handles the keys, and each row has its own file. All tabs lie on top of each other in one grid cell, so the panel keeps its height. It fades out after 5 seconds with no input (`panel-rest.js`).
-- The browser asks for the location only after a click on the house next to the place name (`home-button.js`), never at load.
+- The menu is in `ui/menu/`: `menu.js` opens it and its tabs and handles the keys, and each row has its own file. All tabs lie on top of each other in one grid cell, so the menu keeps its height. It starts closed, and closes by itself (`menu-rest.js`).
+- The browser asks for the location only after a click on "Go to my location" in the city search (`home-button.js`), never at load.
 - Values the browser saved can be old or broken, so `core/storage.js` checks each one when it reads it.
 - The test values in the address, like `?hour=23`: [usage.md](usage.md#test-values-in-the-address).

@@ -42,7 +42,6 @@ export const WATER_BANDS = 6;
 export const TONES = 6;
 export const CYCLE = 16;
 export const CLOUD_TONES = 5;
-export const CLOUD_ZONES = 5;
 export const FIREFLY_PHASES = 12;
 
 // Color numbers in their layer.
