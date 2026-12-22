@@ -1,6 +1,5 @@
 // Every weather that the service can send, and the picture it gives. The codes: the WMO table in the docs of Open-Meteo
 // (https://open-meteo.com/en/docs).
-// A test with it.fails is a known fault: when it is fixed, the test turns red, and becomes a normal one.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getCloudValues } from "../src/painted/engine/lights.js";

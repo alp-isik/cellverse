@@ -147,8 +147,9 @@ export function toShownTime(date) {
 // Returns the hour in the shown time zone as a decimal number, for example 13.5 for 13:30.
 // Seconds count too, so the sun moves smoothly when the demo speeds up the time.
 export function getCurrentHour(now) {
-  const shown = toShownTime(now);
-  return shown.getHours() + shown.getMinutes() / 60 + shown.getSeconds() / 3600;
+  // Counted in UTC, so the hour that the computer's own clock skips in spring is there for other places.
+  const shownMs = now.getTime() + getShownUtcOffsetMinutes(now) * MS_PER_MINUTE;
+  return Math.floor((shownMs - Math.floor(shownMs / MS_PER_DAY) * MS_PER_DAY) / 1000) / 3600;
 }
 
 // Returns a new date at a decimal hour of the same day in the shown time zone, for example 13.5 for

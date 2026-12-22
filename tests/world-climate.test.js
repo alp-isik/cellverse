@@ -1,6 +1,5 @@
 // The seasons of real places on real days: snow, ice, leaves, the dry season and high water, against the climate normals of
 // their weather services. The page reads its own files of the climate and the land.
-// A test with it is a known fault, see world-almanac.test.js.
 
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
