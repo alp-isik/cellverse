@@ -1,8 +1,9 @@
-// The plants of the bottom corners of the dark foreground frame (see frame-kinds.js): round
-// clumps at the foot with gaps between their blades, the plants that stand out of them, and small
-// details at 1 or 2 fine pixels: fern leaflets, seed heads, cattails, shells, stones, dry leaves,
-// an agave, a thistle and snow on the stalks. The near leaves take the near tone, and some blade tips the light of the sky.
-// A plant is given for the left side, d steps in from the screen edge, and turned for the right side.
+// The plants of the bottom corners of the dark foreground frame (see frame-kinds.js): round clumps at
+// the foot with gaps between their blades, the plants that stand out of them, and small details at 1
+// or 2 fine pixels: fern leaflets, seed heads, cattails, shells, stones, dry leaves, an agave, a
+// thistle and snow on the stalks. The near leaves take the near tone, and some blade tips the light
+// of the sky. A plant is given for the left side, d steps in from the screen edge, and turned for the
+// right side.
 
 import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { pseudoRandom } from "../../core/math.js";

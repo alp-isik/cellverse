@@ -4,6 +4,8 @@
 // meadow with summer flowers, leafy trees, the park bench, a wooden jetty out into the lake and water
 // lilies along the shore.
 
+import { pseudoRandom } from "../../core/math.js";
+import { drawSkyline } from "../city/skyline.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
@@ -12,29 +14,15 @@ import {
   WIDTH,
   WORLD_HEIGHT,
   ctx,
-  drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { pseudoRandom } from "../../core/math.js";
+import { drawModels, makeModel } from "../drawing/models.js";
 import { makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
-import { makeLeafyTreeModel } from "../plants/trees.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
-import {
-  drawMeadowDetails,
-  drawMeadowDetailsInStrip,
-  drawMeadowGround,
-  makeGrassTuftModel,
-} from "../plants/grass.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
-import { drawJumpingFish } from "../life/water-animals.js";
-import { BENCH_BOX, BENCH_COLORS, drawBench, isBehindBench } from "../land/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
+import { BENCH_BOX, BENCH_COLORS, drawBench, isBehindBench } from "../land/bench.js";
 import { ROAD_COLORS } from "../land/far-fields.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
+import { drawWalkPath } from "../land/walk-path.js";
 import {
   drawFieldsOfPlace,
   drawPlaceWater,
@@ -44,6 +32,17 @@ import {
   getShownWaterKind,
   hasWaterInFront,
 } from "../land/water.js";
+import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
+import { drawJumpingFish } from "../life/water-animals.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
+import {
+  drawMeadowDetails,
+  drawMeadowDetailsInStrip,
+  drawMeadowGround,
+  makeGrassTuftModel,
+} from "../plants/grass.js";
+import { makeLeafyTreeModel } from "../plants/trees.js";
+import { drawLandAndModels } from "./land-and-models.js";
 
 // The fields of summer by a river or with no water near (see water.js): golden wheat, green
 // pasture, pale barley, deep green crops and cut hay. The even ones have furrows in farFieldStripes.
@@ -59,7 +58,6 @@ export const SUMMER_FIELD_COLORS = {
   strawBale: ["#a88a3a", "#d8b85a", "#f0dc8a"],
 };
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const SUMMER_LAKE_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   ...SUMMER_FIELD_COLORS,
@@ -74,7 +72,6 @@ export const SUMMER_LAKE_COLORS = {
   meadowLight: "#94d456",
   meadow: ["#56a640", "#4c983a", "#428a34"],
   grass: "#3e7e30",
-  // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
   walkPath: "#c8ac7c",
   walkPathEdge: "#9c8058",
   walkPathMark: "#e4d6b4",
@@ -276,8 +273,7 @@ function drawWaterLilies(colors) {
   });
 }
 
-// The water and the meadow, without the details, for the strip between two scenes (see joins.js).
-// getGroundTopY gives the top edge of the meadow.
+// The water and the meadow, without the details, for a join.
 export function drawSummerLakeBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
@@ -285,8 +281,7 @@ export function drawSummerLakeBase(colors, time, fromX, toX, getGroundTopY) {
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The mountains, the far forest and the skyline, for the strip between two scenes (see joins.js).
-// getHeightShare makes the mountains sink into the sea, in the join next to the beach.
+// The mountains, the far forest and the skyline, for a join.
 export function drawSummerLakeFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, colors.mountainSnow, null, fromX, toX, getHeightShare);
   drawShoreForest(
@@ -303,7 +298,6 @@ function drawSummerLakeLand(colors) {
   drawMountainRows(colors, colors.mountainSnow, null);
   drawFieldsOfPlace(colors, getSummerLakeMeadowTopY);
   drawModels(SUMMER_LAKE_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(getFarShoreColor(colors, colors.farBush[0]));
   drawMeadowGround(colors, 0, WIDTH, getSummerLakeMeadowTopY);
@@ -312,21 +306,12 @@ function drawSummerLakeLand(colors) {
 }
 
 export function drawSummerLake(colors, time, sky) {
-  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawPlaceWater(colors, lakeShines, time, sky, SHORE_Y + 6);
   if (hasWaterInFront()) {
     drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), SHORE_Y - 4);
   }
-  drawCached("summerLake", colors, (dayColors) => drawSummerLakeLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("summerLake-trees", colors, (dayColors) =>
-    drawModels(SUMMER_LAKE_MODELS, dayColors, "front"),
-  );
-  // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
-  drawModelsEachFrame(SUMMER_LAKE_MODELS, colors, time, sky, "front");
+  drawLandAndModels("summerLake", colors, time, sky, drawSummerLakeLand, SUMMER_LAKE_MODELS);
 
   drawButterflies(LAKE_BUTTERFLIES, time, sky, butterflyFlowers);
-  // Fireflies on warm nights, like on the beach.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
 }

@@ -199,7 +199,8 @@ function drawFrond(frond, frondIndex, topX, topY, sway, colors) {
     ctx.fillStyle = colors[layer.colorName];
     const pointsPerStroke = Math.round(layer.spacing / FINE_PIXEL);
     for (let index = 0; index < rib.length; index += pointsPerStroke) {
-      // pseudoRandom picks the same leaflets in every frame. The numbers give each frond and layer its own pick.
+      // pseudoRandom picks the same leaflets in every frame. The numbers give each frond and layer
+      // its own pick.
       if (pseudoRandom(frondIndex * 100 + index, layerIndex) >= layer.strokeShare) {
         continue;
       }

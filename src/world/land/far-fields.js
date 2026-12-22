@@ -275,8 +275,9 @@ function drawFarms(colors, rowNumber, farms) {
 
 // The farms along the hedge of a row, from fromX to toX: { leftX, rightX, worldX, sizeName, treeX,
 // treeRadius } for each. leftX and rightX are the ends of the buildings, treeX the middle of the yard
-// tree, which stands beside the house, so the house does not cut it in half. They stand on the world x, so they stay in place across a join. A farm stands only where its
-// hedge is on land: in a join, the water edge (getBottomY) can come up above the hedge.
+// tree, which stands beside the house, so the house does not cut it in half. They stand on the world
+// x, so they stay in place across a join. A farm stands only where its hedge is on land: in a join,
+// the water edge (getBottomY) can come up above the hedge.
 export function getFarms(rowNumber, fromX, toX, getBottomY) {
   const hedgeY = FIELD_ROWS[rowNumber].topY;
   const stepsPerMeter = getStepsPerMeter(hedgeY);

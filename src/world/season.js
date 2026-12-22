@@ -20,7 +20,7 @@ import { getTestSeason } from "./sky/sun.js";
 // The more scenes of summer at a place with summer all year, after the beach. Then the world has more
 // than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
 // Each scene shows only where it fits: the harbour in a big city, the rainforest where every month is
-// warm and wet (see isRainforestWith in climate.js), not in a dry place like Niamey.
+// warm and wet (see isRainforestWith in climate-rules.js), not in a dry place like Niamey.
 const MORE_SUMMER_SCENES = [
   { name: "bay", fitsPlace: () => true },
   { name: "harbour", fitsPlace: () => isBigCity(place.city) },
@@ -156,7 +156,7 @@ function isMildWinterPlace() {
   return false;
 }
 
-// The trees on the summer beach of the shown place (see getBeachTreesWith in climate.js). Until the
+// The trees on the summer beach of the shown place (see getBeachTreesWith in climate-rules.js). Until the
 // climate is known, palms near the equator, and a birch elsewhere, like the frozen lake.
 export function getPlaceBeachTrees() {
   const beachTrees = getBeachTreesAt(place.latitude, place.longitude);

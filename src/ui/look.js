@@ -1,8 +1,8 @@
-// Shows the scene in the picked look (see look-settings.js). frame-loop.js calls showLook as the last step of
-// each frame. It draws the finished scene of #background again on the #cells canvas over it, in the
-// picked display mode (see src/cells/). Pixel at cell 1 needs nothing: #cells hides, and #background
-// shows. The clock, the place name and the weather are their own canvases over both, so they stay in
-// the pixel font.
+// Shows the scene in the picked look (see look-settings.js). frame-loop.js calls showLook as the last
+// step of each frame. It draws the finished scene of #background again on the #cells canvas over it,
+// in the picked display mode (see src/cells/). Pixel at cell 1 needs nothing: #cells hides, and
+// #background shows. The clock, the place name and the weather are their own canvases over both, so
+// they stay in the pixel font.
 
 import { canvas, getCoverScale } from "../world/drawing/canvas.js";
 import { getGridSize } from "../cells/cell-math.js";

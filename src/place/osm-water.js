@@ -10,8 +10,8 @@ import { getPlaceAnswer, getPlaceKey } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
-// request per place, and a longer wait after each round in which every server failed. When they are busy, an answer can take
-// half a minute, or not come.
+// request per place, and a longer wait after each round in which every server failed. When they are
+// busy, an answer can take half a minute, or not come.
 const OVERPASS_URLS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",

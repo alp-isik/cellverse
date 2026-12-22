@@ -1,22 +1,19 @@
 // A module that runs after the clock's own modules (see take-screenshots.js and ../test-browser.js).
-// It imports the same files as the app, so it works on the same camera and canvas.
-// ?cam= puts the camera at a position, for example 0.5 for the join between summer and autumn.
-// Use it with ?tour=paused, so the camera stays there.
-// ?transition= shows the way between the globe and the scene at that many seconds of its timeline,
-// zoomed into the place, for example ?transition=1.33 for the scene half faded in over the globe
-// (see globe-transition.js). The way out shows the same picture at the same point.
-// ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight.
-// ?click= clicks buttons by id after the keys, for example ?click=about-button.
-// ?skyline shows the skyline of a big city (see skyline.js), without the network, in the general style.
-// ?skyline=FR/Paris gives the country code and the name, so it also shows the building style and the
-// landmark of that city.
-// ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with its
-// province (admin1 in the geocoding answer).
-// ?globe shows the Globe view, after its world map has loaded.
-// ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date to a day
-// of that season (followTestSeason in ui/panel/world-tab.js). The moon phases and the fireflies need the exact date.
-// When its work is done, it sets window.screenshotReady, so take-screenshots.js knows it can take
-// the picture.
+// It imports the same files as the app, so it works on the same camera and canvas. ?cam= puts the
+// camera at a position, for example 0.5 for the join between summer and autumn. Use it with
+// ?tour=paused, so the camera stays there. ?transition= shows the way between the globe and the scene
+// at that many seconds of its timeline, zoomed into the place, for example ?transition=1.33 for the
+// scene half faded in over the globe (see globe-transition.js). The way out shows the same picture at
+// the same point. ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight. ?click=
+// clicks buttons by id after the keys, for example ?click=about-button. ?skyline shows the skyline of
+// a big city (see skyline.js), without the network, in the general style. ?skyline=FR/Paris gives the
+// country code and the name, so it also shows the building style and the landmark of that city.
+// ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with
+// its province (admin1 in the geocoding answer). ?globe shows the Globe view, after its world map has
+// loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date
+// to a day of that season (followTestSeason in ui/panel/world-tab.js). The moon phases and the
+// fireflies need the exact date. When its work is done, it sets window.screenshotReady, so
+// take-screenshots.js knows it can take the picture.
 
 import { camera } from "../../src/world/camera.js";
 import { drawFrame } from "../../src/world/frame-loop.js";

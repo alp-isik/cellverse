@@ -3,6 +3,8 @@
 // the water, tied to iron bollards. Across the harbour stand the hills, the far forest and the skyline.
 // Crates, a coil of rope and a harbour lamp stand on the quay.
 
+import { wrap } from "../../core/math.js";
+import { drawSkyline } from "../city/skyline.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
@@ -10,26 +12,22 @@ import {
   WIDTH,
   WORLD_HEIGHT,
   ctx,
-  drawCached,
   toFinePixel,
   worldOffsetX,
 } from "../drawing/canvas.js";
-import { wrap } from "../../core/math.js";
+import { drawModels, drawNothing, makeModel } from "../drawing/models.js";
 import { makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, drawNothing, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
-import { drawLake, drawWaterDownToBottom } from "../land/water.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
 import { drawCircle } from "../drawing/shapes.js";
 import { metersToSteps } from "../drawing/sizes.js";
-import { drawSkyline } from "../city/skyline.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
 import { drawWalkPath } from "../land/walk-path.js";
+import { drawLake, drawWaterDownToBottom } from "../land/water.js";
 import { drawGulls } from "../life/birds.js";
-import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
+import { drawLandAndModels } from "./land-and-models.js";
 import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
+import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const HARBOUR_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   // The fields for a join next to a scene with fields (see water.js).
@@ -412,16 +410,14 @@ function makeHarbourLampModel() {
   return makeModel("harbour lamp", box, drawHarbourLampPost, "front", drawHarbourLampGlass);
 }
 
-// The water and the quay, without the details, for the strip between two scenes (see joins.js).
-// getGroundTopY gives the quay's edge.
+// The water and the quay, without the details, for a join.
 export function drawHarbourBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawQuay(colors, fromX, toX, getGroundTopY);
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The hills, the far forest and the skyline, for the strip between two scenes (see joins.js).
-// getHeightShare makes the hills sink into the sea, in the join next to the beach.
+// The hills, the far forest and the skyline, for a join.
 export function drawHarbourFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, null, null, fromX, toX, getHeightShare);
   drawShoreForest(getHarbourForestColors(colors), colors.farBush[0], fromX, toX);
@@ -432,7 +428,6 @@ export function drawHarbourFarLand(colors, fromX, toX, getHeightShare) {
 function drawHarbourLand(colors) {
   drawMountainRows(colors, null, null);
   drawModels(HARBOUR_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
   drawQuay(colors);
@@ -441,15 +436,7 @@ function drawHarbourLand(colors) {
 }
 
 export function drawHarbour(colors, time, sky) {
-  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, harbourShines, time, sky, SHORE_Y + 6);
-  drawCached("harbour", colors, (dayColors) => drawHarbourLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("harbour-trees", colors, (dayColors) =>
-    drawModels(HARBOUR_MODELS, dayColors, "front"),
-  );
-  // The boats bob and the lamp glows, so they are drawn in every frame.
-  drawModelsEachFrame(HARBOUR_MODELS, colors, time, sky, "front");
+  drawLandAndModels("harbour", colors, time, sky, drawHarbourLand, HARBOUR_MODELS);
   drawGulls(time, sky);
 }

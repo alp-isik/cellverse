@@ -34,9 +34,9 @@ const SAILBOAT_MIRRORED = mirrorPicture(SAILBOAT);
 const BOAT_WIDTH = SAILBOAT[0].length * FINE_PIXEL;
 
 // The boat's x is in summer's own x: 0 is summer's left edge, and the join before summer starts
-// JOIN_WIDTH to the left. It waits at the end of the lighthouse dock (LIGHTHOUSE_DOCK in lighthouse-island.js),
-// and just right of the pier's end.
-// Its hull sits in the water: the lowest row of the hull is on the sea, just below the horizon.
+// JOIN_WIDTH to the left. It waits at the end of the lighthouse dock (LIGHTHOUSE_DOCK in
+// lighthouse-island.js), and just right of the pier's end. Its hull sits in the water: the lowest row
+// of the hull is on the sea, just below the horizon.
 const BOAT_Y = HORIZON_Y - 3.5;
 const BOAT_AT_PIER_X = CAPE_PIER.fromX + CAPE_PIER.length + FINE_PIXEL - JOIN_WIDTH;
 const BOAT_AT_LIGHTHOUSE_X = LIGHTHOUSE_DOCK.fromX - BOAT_WIDTH - FINE_PIXEL;

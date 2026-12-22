@@ -64,7 +64,8 @@ function toKm(value) {
   return value * KM_STEP;
 }
 
-// The facts of a cell from the bytes of its 5 layers (see LAYERS): { seaKm, lakeKm, riverKm, reliefM, heightM }.
+// The facts of a cell from the bytes of its 5 layers (see LAYERS): { seaKm, lakeKm, riverKm, reliefM,
+// heightM }.
 export function makeLandFacts(values) {
   const [sea, lake, river, relief, height] = values;
   return {

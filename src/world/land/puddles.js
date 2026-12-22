@@ -106,9 +106,9 @@ export function drawPuddles(colors) {
 }
 
 // Rain rings on the puddles: in a puddle, now and then, a dark ring on the light water that grows
-// from a dot to a short line and fades. They move, so they are drawn in every frame. The rain sets how many puddles
-// have rings, like the rings on the lakes (see getRainRingCount in weather/rain.js). colors are
-// tinted already, so the rings get the night tint only once.
+// from a dot to a short line and fades. They move, so they are drawn in every frame. The rain sets
+// how many puddles have rings, like the rings on the lakes (see getRainRingCount in weather/rain.js).
+// colors are tinted already, so the rings get the night tint only once.
 const PUDDLE_RING_SECONDS = 0.9;
 // The puddles that get a ring first, so light rain spreads its rings along the whole path.
 const PUDDLE_RING_ORDER = [3, 0, 5, 1, 6, 2, 4];

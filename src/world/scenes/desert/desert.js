@@ -7,16 +7,8 @@
 
 import { pseudoRandom } from "../../../core/math.js";
 import { drawSkyline } from "../../city/skyline.js";
-import {
-  FINE_PIXEL,
-  HORIZON_Y,
-  SHORE_Y,
-  WIDTH,
-  ctx,
-  drawCached,
-  toFinePixel,
-} from "../../drawing/canvas.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../../drawing/models.js";
+import { FINE_PIXEL, HORIZON_Y, SHORE_Y, WIDTH, ctx, toFinePixel } from "../../drawing/canvas.js";
+import { drawModels, makeModel } from "../../drawing/models.js";
 import { makeRandomPoints } from "../../drawing/points.js";
 import { metersToSteps } from "../../drawing/sizes.js";
 import { FAR_MOUNTAINS, MOUNTAIN_HELPER_COLORS, drawMountains } from "../../land/mountains.js";
@@ -37,10 +29,8 @@ import { makePalmModel } from "../../plants/palms.js";
 import { drawFarDunes, drawNearDunes } from "./dunes.js";
 import { RIVER_BANK_Y, drawFarShorePalms, drawRiverBankPalms } from "./far-palms.js";
 import { drawMesas } from "./mesas.js";
-import { drawCloudShadows } from "../../weather/cloud-shadows.js";
-import { drawHaze } from "../../weather/haze.js";
+import { drawLandAndModels } from "../land-and-models.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const DESERT_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   // Pale, bare hills far away in the haze, and the red sandstone of the mesas in front of them. The
@@ -342,7 +332,7 @@ function makeDatePalmModel(sceneName, palm) {
   });
 }
 
-// The water, the far dunes and the sand in front, for the strip between two scenes (see joins.js).
+// The water, the far dunes and the sand in front, for a join.
 // getGroundTopY gives the top edge of the sand, and getWaterTopY where the water starts: the far
 // dunes go down to it.
 export function drawDesertBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
@@ -354,8 +344,7 @@ export function drawDesertBase(colors, time, fromX, toX, getGroundTopY, getWater
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The pale hills, the mesas, the far shore and the skyline, for the strip between two scenes (see
-// joins.js). getHeightShare makes the hills sink into the sea, in the join next to the beach.
+// The pale hills, the mesas, the far shore and the skyline, for a join.
 export function drawDesertFarLand(colors, fromX, toX, getHeightShare) {
   drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors, fromX, toX, getHeightShare);
   drawMesas(colors, fromX, toX, getHeightShare);
@@ -382,7 +371,6 @@ function drawDesertLand(colors, models) {
   if (hasWaterToTheHorizon()) {
     drawShoreLine(colors.farShore);
   }
-  // A big city has buildings at the horizon (see skyline.js).
   drawSkyline(colors);
   drawNearDunes(colors, 0, WIDTH, getDuneTopY);
   drawSeaShore(colors, 0, WIDTH, getDuneTopY);
@@ -392,13 +380,7 @@ function drawDesertLand(colors, models) {
 // The desert scene sceneName, with its models (see makeDesertModels). Its caches are named after the
 // scene, because two desert scenes show at once in a join, each at its own place in the world.
 export function drawDesert(colors, time, sky, sceneName, models) {
-  // The water moves, so it is drawn in every frame. The land covers its edges.
   drawPlaceWater(colors, lakeShines, time, sky, SHORE_Y + 6);
-  drawCached(sceneName, colors, (dayColors) => drawDesertLand(dayColors, models));
-  drawHaze(colors);
-  // The cloud shadows lie on the ground, so the rocks and the palms in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached(sceneName + "-front", colors, (dayColors) => drawModels(models, dayColors, "front"));
-  // The date palms sway, so they are drawn in every frame.
-  drawModelsEachFrame(models, colors, time, sky, "front");
+  const drawLand = (dayColors) => drawDesertLand(dayColors, models);
+  drawLandAndModels(sceneName, colors, time, sky, drawLand, models);
 }

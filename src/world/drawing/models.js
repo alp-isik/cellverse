@@ -3,14 +3,14 @@
 
 import { ctx } from "./canvas.js";
 
-// name: different for each model in a season, because the cloud shade caches each model by its name
+// name: different for each model in a scene, because the cloud shade caches each model by its name
 // (see cloud-shadows.js).
 // box: { left, top, width, height } in grid steps. The people and the cloud shade use it.
 // draw: a function (colors) that draws the part at its own place.
-// layer: "far" or "front". A season draws its models in layers, with other parts between them:
+// layer: "far" or "front". A scene draws its models in layers, with other parts between them:
 // first the far layer (like the far forest), then the land, then the front layer (like the big trees).
 // drawEachFrame: for the parts of the model that move, like a swaying pine or chimney smoke.
-// A function (colors, time, sky), or null. The season calls drawModelsEachFrame after its cached land.
+// A function (colors, time, sky), or null. The scene calls drawModelsEachFrame after its cached land.
 // isFlat: set it to true on a part that lies flat on the ground, like a path. The people walk over it,
 // not behind it (see drawPartsInFrontOfPeople in people.js).
 // fitsPlace: set it on a part that grows only at some places, like a palm. A function () that returns
@@ -35,7 +35,7 @@ export function isShownAtPlace(model) {
   return false;
 }
 
-// Draws the models of one layer, in list order. A season does this in its cached land.
+// Draws the models of one layer, in list order. A scene does this in its cached land.
 // save and restore keep a change to the canvas state in one model from reaching the next one.
 export function drawModels(models, colors, layer) {
   models.forEach((model) => {
@@ -48,7 +48,7 @@ export function drawModels(models, colors, layer) {
 }
 
 // Draws the moving parts of the models of one layer that have them, in list order.
-// A season does this in every frame.
+// A scene does this in every frame.
 export function drawModelsEachFrame(models, colors, time, sky, layer) {
   models.forEach((model) => {
     if (model.layer === layer && model.drawEachFrame !== null && isShownAtPlace(model)) {

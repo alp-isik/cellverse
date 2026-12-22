@@ -64,7 +64,7 @@ function getCases() {
     name: "climate-mild-join-autumn-spring-night",
     values: { climate: "mild", tour: "paused", cam: 1.5, hour: 23 },
   });
-  // The trees on the beach follow the climate (see getBeachTreesWith in climate.js): leafy trees where
+  // The trees on the beach follow the climate (see getBeachTreesWith in climate-rules.js): leafy trees where
   // the winter is mild, palms where it is warm all year. Without a climate, a birch.
   cases.push({ name: "beach-trees-mild", values: { climate: "mild", season: "summer", hour: 12 } });
   // ?climate=wet has the month means and the rain of Istanbul: a stone pine on the beach.

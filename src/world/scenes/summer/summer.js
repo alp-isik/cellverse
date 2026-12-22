@@ -33,7 +33,6 @@ import {
 import { makeBeachTowelModel } from "./beach-towels.js";
 import { makeIslandModel, makeLighthouseModel } from "./lighthouse-island.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const SUMMER_COLORS = {
   sea: ["#3f8fd0", "#2f7cc0", "#2569ad", "#1d5898"],
   wave: "#7cc0ec",
@@ -91,7 +90,7 @@ export const SUMMER_COLORS = {
 };
 
 // The trees on the beach of the shown place: "palms", "stonePines", "leafyTrees" or "birch" (see
-// getBeachTreesWith in climate.js). frame-loop.js sets it in each frame with setBeachTrees.
+// getBeachTreesWith in climate-rules.js). frame-loop.js sets it in each frame with setBeachTrees.
 let beachTrees = "palms";
 
 export function setBeachTrees(kind) {
@@ -235,12 +234,10 @@ function drawSandDots(colors, dots = sandDots) {
   });
 }
 
-// The sea and the beach, without the details, for the strip between two seasons (see joins.js).
-// getGroundTopY gives the water line.
+// The sea and the beach, without the details, for a join.
 export function drawSummerBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.sea, SEA_BANDS_BOTTOM_Y, fromX, toX);
   drawShore(colors, time, fromX, toX, getGroundTopY);
-  // The sand dots go on into the join, and fade out with this side of it.
   drawSandDots(colors, getPointsInStrip(sandDots, fromX, toX, getGroundTopY));
   drawWalkPath(colors, true, fromX, toX);
 }
@@ -302,7 +299,6 @@ export function drawSummer(colors, time, sky) {
   drawSandDots(colors);
   // The boardwalk does not move, so it is drawn once and copied after that.
   drawCached("summer-path", colors, (dayColors) => drawWalkPath(dayColors, true));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
   // starBrightness is 0 by day and 1 at night. The trees in front cover some of the fireflies.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);

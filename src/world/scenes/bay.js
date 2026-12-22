@@ -3,21 +3,22 @@
 // hills behind calm water, a dark green forest on the far shore with the skyline in front, a lawn with
 // flower beds, leafy trees and a palm.
 
+import { drawSkyline } from "../city/skyline.js";
 import {
   HORIZON_Y,
   PIXELS_PER_STEP,
   SHORE_Y,
   WIDTH,
   WORLD_HEIGHT,
-  drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
+import { drawModels } from "../drawing/models.js";
 import { makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
+import { drawWalkPath } from "../land/walk-path.js";
 import { drawLake, drawWaterDownToBottom } from "../land/water.js";
-import { makeLeafyTreeModel } from "../plants/trees.js";
+import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
+import { drawJumpingFish } from "../life/water-animals.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
 import {
   drawMeadowDetails,
@@ -25,15 +26,12 @@ import {
   drawMeadowGround,
   makeGrassTuftModel,
 } from "../plants/grass.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
-import { drawJumpingFish } from "../life/water-animals.js";
-import { SUMMER_COLORS } from "./summer/summer.js";
 import { makePalmModel } from "../plants/palms.js";
+import { makeLeafyTreeModel } from "../plants/trees.js";
+import { drawLandAndModels } from "./land-and-models.js";
 import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
+import { SUMMER_COLORS } from "./summer/summer.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const BAY_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   // The fields for a join next to a scene with fields (see water.js).
@@ -48,7 +46,6 @@ export const BAY_COLORS = {
   meadowLight: "#9ad85a",
   meadow: ["#4fa83e", "#46993a", "#3c8a34"],
   grass: "#3a7a30",
-  // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
   walkPath: "#d2c2a4",
   walkPathEdge: "#a08e70",
   walkPathMark: "#ece2cc",
@@ -113,8 +110,7 @@ function getBayForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.farBushYellow];
 }
 
-// The water and the lawn, without the details, for the strip between two scenes (see joins.js).
-// getGroundTopY gives the top edge of the lawn.
+// The water and the lawn, without the details, for a join.
 export function drawBayBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
@@ -122,8 +118,7 @@ export function drawBayBase(colors, time, fromX, toX, getGroundTopY) {
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The hills, the far forest and the skyline, for the strip between two scenes (see joins.js).
-// getHeightShare makes the hills sink into the sea, in the join next to the beach.
+// The hills, the far forest and the skyline, for a join.
 export function drawBayFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, null, null, fromX, toX, getHeightShare);
   drawShoreForest(getBayForestColors(colors), colors.farBush[0], fromX, toX);
@@ -134,7 +129,6 @@ export function drawBayFarLand(colors, fromX, toX, getHeightShare) {
 function drawBayLand(colors) {
   drawMountainRows(colors, null, null);
   drawModels(BAY_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
   drawMeadowGround(colors, 0, WIDTH, getLawnTopY);
@@ -143,17 +137,10 @@ function drawBayLand(colors) {
 }
 
 export function drawBay(colors, time, sky) {
-  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, SHORE_Y + 6);
   drawJumpingFish(time, sky, colors.lakeShine, HORIZON_Y + 10, SHORE_Y - 4);
-  drawCached("bay", colors, (dayColors) => drawBayLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("bay-trees", colors, (dayColors) => drawModels(BAY_MODELS, dayColors, "front"));
-  // The palm sways, and in a strong wind the leafy trees sway too, so they are drawn in every frame.
-  drawModelsEachFrame(BAY_MODELS, colors, time, sky, "front");
+  drawLandAndModels("bay", colors, time, sky, drawBayLand, BAY_MODELS);
 
   drawButterflies(BAY_BUTTERFLIES, time, sky, flowers);
-  // Fireflies on warm nights, like on the beach.
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
 }

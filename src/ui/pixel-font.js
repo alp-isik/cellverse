@@ -130,8 +130,9 @@ const SHADOW_COLOR = "rgba(0, 0, 0, 0.7)";
 // Over a white sky, the outline gives the white text a contrast of about 8:1 (WCAG AA asks 4.5:1).
 const OUTLINE_COLOR = "rgba(0, 0, 0, 0.7)";
 
-// Splits a character into its letter and its marks: "å" is "a" with a ring above. A character the font
-// does not have becomes "?". Returns { rows, markAbove, markBelow }, the marks are null when there are none.
+// Splits a character into its letter and its marks: "å" is "a" with a ring above. A character the
+// font does not have becomes "?". Returns { rows, markAbove, markBelow }, the marks are null when
+// there are none.
 export function getGlyphParts(character) {
   if (Object.hasOwn(GLYPHS, character)) {
     return { rows: GLYPHS[character], markAbove: null, markBelow: null };

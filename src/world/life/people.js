@@ -221,11 +221,11 @@ function clipOutBench(shiftX) {
   ctx.clip("evenodd");
 }
 
-// The parts of a season that stand in front of the path, like the big trees at the edges, are drawn
+// The parts of a scene that stand in front of the path, like the big trees at the edges, are drawn
 // again over the people, from the top of a person's head down. So the people walk behind them.
-// The parts that do not move come from a small cache, named after the season. The parts that move
+// The parts that do not move come from a small cache, named after the scene. The parts that move
 // are drawn again in every frame, only in that strip, and so is the cloud shade on them.
-export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
+export function drawPartsInFrontOfPeople(sceneName, models, colors, time, sky) {
   const nearModels = models.filter((model) => {
     const box = model.box;
     if (
@@ -249,7 +249,7 @@ export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
     height: WORLD_HEIGHT - stripTopY,
   };
   const stillParts = getCachedCanvas(
-    season + "-near",
+    sceneName + "-near",
     colors,
     (dayColors) => drawModels(nearModels, dayColors, "front"),
     strip,
@@ -261,6 +261,6 @@ export function drawPartsInFrontOfPeople(season, models, colors, time, sky) {
   ctx.rect(strip.x, strip.y, strip.width, strip.height);
   ctx.clip();
   drawModelsEachFrame(nearModels, colors, time, sky, "front");
-  shadeModelsInCloudShadows(season, nearModels, colors, time, sky);
+  shadeModelsInCloudShadows(sceneName, nearModels, colors, time, sky);
   ctx.restore();
 }

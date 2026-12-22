@@ -3,6 +3,10 @@
 // Nordic countries, pink cherry in Japan, Korea and Washington D.C., apple blossom in Hardanger, or
 // white plum blossom in China.
 
+import { pickPlaceStyle } from "../../place/place-style.js";
+import { place } from "../../place/place.js";
+import { drawSkyline } from "../city/skyline.js";
+import { drawSydneyFerry } from "../city/sydney-ferry.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
@@ -11,32 +15,12 @@ import {
   WIDTH,
   WORLD_HEIGHT,
   ctx,
-  drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
-import { makeStrokeTreeModel } from "../plants/trees.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
-import {
-  drawMeadowDetails,
-  drawMeadowDetailsInStrip,
-  drawMeadowGround,
-  makeGrassTuftModel,
-} from "../plants/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import {
-  LATE_SPRING_FIREFLY_COUNT,
-  drawButterflies,
-  drawFireflies,
-  isLateSpring,
-} from "../life/insects.js";
-import { drawJumpingFish } from "../life/water-animals.js";
-import { drawSydneyFerry } from "../city/sydney-ferry.js";
+import { drawModels, makeModel } from "../drawing/models.js";
+import { makeRandomPoints } from "../drawing/points.js";
+import { drawColorPicture } from "../drawing/shapes.js";
 import {
   BENCH_BOX,
   BENCH_COLORS,
@@ -45,6 +29,8 @@ import {
   isBehindBench,
 } from "../land/bench.js";
 import { ROAD_COLORS } from "../land/far-fields.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
+import { drawWalkPath } from "../land/walk-path.js";
 import {
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
@@ -57,13 +43,25 @@ import {
   hasWaterInFront,
   hasWaterToTheHorizon,
 } from "../land/water.js";
-import { place } from "../../place/place.js";
-import { pickPlaceStyle } from "../../place/place-style.js";
-import { drawColorPicture } from "../drawing/shapes.js";
-import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 import { CAPE_PIER } from "../layout.js";
+import {
+  LATE_SPRING_FIREFLY_COUNT,
+  drawButterflies,
+  drawFireflies,
+  isLateSpring,
+} from "../life/insects.js";
+import { drawJumpingFish } from "../life/water-animals.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
+import {
+  drawMeadowDetails,
+  drawMeadowDetailsInStrip,
+  drawMeadowGround,
+  makeGrassTuftModel,
+} from "../plants/grass.js";
+import { makeStrokeTreeModel } from "../plants/trees.js";
+import { drawLandAndModels } from "./land-and-models.js";
+import { WINDOW_LIGHT_COLOR } from "./winter/cabin.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 const SPRING_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#a3b8e0",
@@ -86,13 +84,10 @@ const SPRING_COLORS = {
   meadowLight: "#8fd65c",
   meadow: ["#62b44a", "#57a643", "#4c983c"],
   grass: "#4a8a3c",
-  // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
   walkPath: "#c4a676",
   walkPathEdge: "#9c8058",
   walkPathMark: "#e2d2b0",
-  // Puddles on the path in the rain (see walk-path.js).
   puddle: "#7f8c98",
-  // The low path lights (see walk-path.js).
   pathLightPost: "#3a3e44",
   puddleShine: "#c8d4e0",
   grassTuft: ["#3f7a33", "#5fae3a", "#a6d84a"],
@@ -253,7 +248,7 @@ function makeCherryTreeModel(name, x, baseY, height) {
 }
 
 // The tulips by the bench: { dx, height, color } for each one, left of the left end of the bench. They
-// stay clear of the path light at x 176 (see walk-path.js).
+// stay clear of the path light at x 176 (see path-lights.js).
 const BENCH_TULIPS = [
   { dx: 2, height: 3, color: 0 },
   { dx: 3.5, height: 4, color: 1 },
@@ -279,9 +274,7 @@ function drawSpringBench(colors) {
   });
 }
 
-// The lake and the meadow, without the details, for the strip between two seasons (see joins.js).
-// getGroundTopY gives the top edge of the meadow.
-// getWaterTopY gives where the water starts, for the rocks of a sea shore.
+// The lake and the meadow, without the details, for a join.
 export function drawSpringBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
   drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
@@ -290,8 +283,7 @@ export function drawSpringBase(colors, time, fromX, toX, getGroundTopY, getWater
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The mountains and the far forest, for the strip between two seasons (see joins.js).
-// getHeightShare makes the mountains sink into the sea, in the join next to summer.
+// The mountains and the far forest, for a join.
 export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, colors.mountainSnow, colors.mountainSnow, fromX, toX, getHeightShare);
   drawShoreForest(
@@ -308,7 +300,6 @@ function drawSpringLand(colors) {
   drawMountainRows(colors, colors.mountainSnow, colors.mountainSnow);
   drawFieldsOfPlace(colors, getMeadowTopY);
   drawModels(SPRING_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(getFarShoreColor(colors, colors.farBush[0]));
   drawMeadowGround(colors, 0, WIDTH, getMeadowTopY);
@@ -318,22 +309,16 @@ function drawSpringLand(colors) {
 }
 
 export function drawSpring(colors, time, sky) {
-  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawPlaceWater(colors, springLakeShines, time, sky, SHORE_Y + 6);
   if (hasWaterInFront()) {
     drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), SHORE_Y - 4);
   }
-  // The ferry of Sydney sails along the far shore, behind the land (see sydney-ferry.js). It needs open water
-  // up to the far shore.
+  // The ferry of Sydney sails along the far shore, behind the land (see sydney-ferry.js). It needs
+  // open water up to the far shore.
   if (hasWaterToTheHorizon()) {
     drawSydneyFerry(time, sky);
   }
-  drawCached("spring", colors, (dayColors) => drawSpringLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("spring-trees", colors, (dayColors) => drawModels(SPRING_MODELS, dayColors, "front"));
-  // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
-  drawModelsEachFrame(SPRING_MODELS, colors, time, sky, "front");
+  drawLandAndModels("spring", colors, time, sky, drawSpringLand, SPRING_MODELS);
 
   drawButterflies(SPRING_BUTTERFLIES, time, sky, butterflyFlowers);
   // A few fireflies on the nights at the end of spring.

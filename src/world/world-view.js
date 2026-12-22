@@ -1,5 +1,5 @@
-// The world view: draws the sky and the seasons and joins the camera shows (see camera.js).
-// The sky, each season and each join are drawn on their own hidden canvas (a layer), 30 or 60 times
+// The world view: draws the sky and the scenes and joins the camera shows (see camera.js).
+// The sky, each scene and each join are drawn on their own hidden canvas (a layer), 30 or 60 times
 // per second (see frame-rate.js). While the camera moves, the layers are put together
 // at the screen's own frame rate, so the slide looks smooth.
 
@@ -28,12 +28,12 @@ import { getRingIndex, getSceneAt } from "./camera.js";
 
 export const skyLayer = makeLayer();
 
-// One layer for each season and each join. A layer is made the first time its piece shows.
+// One layer for each scene and each join. A layer is made the first time its piece shows.
 const pieceLayers = {};
 
-// Where a season stands in the world, for its mountains. It is the same for a season every time
+// Where a scene stands in the world, for its mountains. It is the same for a scene every time
 // around the world, so its cached land never has to change.
-function getSeasonWorldX(index) {
+function getSceneWorldX(index) {
   return getRingIndex(index) * WORLD_SPACING;
 }
 
@@ -45,14 +45,14 @@ function toHundredths(share) {
 
 // The colors a scene is drawn in now: its own, with settled snow and frost, tinted for the time of
 // day, and what its parts need to know: how dark it is, the wind, and the sky tint (see
-// makeShownColors in colors.js). A season and a join both use it, so a part looks the same in both.
+// makeShownColors in colors.js). A scene and a join both use it, so a part looks the same in both.
 function getShownColors(scene, skyColors) {
   // Settled snow and frost go on before the night tint, so the night darkens them too.
-  const seasonColors = addFrost(
+  const sceneColors = addFrost(
     addSettledSnow(scene.colors, scene.groundColorNames),
     scene.frostColorNames,
   );
-  const dayColors = { ...seasonColors, isStrongWind: isStrongWind() };
+  const dayColors = { ...sceneColors, isStrongWind: isStrongWind() };
   return tintForSky(dayColors, skyColors);
 }
 
@@ -67,20 +67,20 @@ export function tintForSky(dayColors, skyColors) {
   );
 }
 
-// The sky of a piece (a season or a join) at offsetX on the screen. The sun or moon stays in the sky,
+// The sky of a piece (a scene or a join) at offsetX on the screen. The sun or moon stays in the sky,
 // so on the piece it stands offsetX further left.
 function getPieceSky(view, offsetX) {
   const lightPosition = { x: view.lightPosition.x - offsetX, y: view.lightPosition.y };
   return { colors: view.skyColors, lightPosition, offsetX };
 }
 
-// Draws a season's scene on its layer. offsetX is where the scene is on the screen right now.
+// Draws a scene on its layer. offsetX is where it is on the screen right now.
 // The sun and moon stay in the sky, so their reflection on the water moves with the scene.
-function drawSeasonPiece(index, offsetX, view) {
+function drawScenePiece(index, offsetX, view) {
   const sceneName = getSceneAt(index);
   const scene = SCENES[sceneName];
   const groundColors = getShownColors(scene, view.skyColors);
-  setWorldOffsetX(getSeasonWorldX(index));
+  setWorldOffsetX(getSceneWorldX(index));
   const sceneSky = getPieceSky(view, offsetX);
   scene.draw(groundColors, view.time, sceneSky);
   shadeModelsInCloudShadows(sceneName, scene.models, groundColors, view.time, sceneSky);
@@ -97,7 +97,7 @@ function drawSeasonPiece(index, offsetX, view) {
   setWorldOffsetX(0);
 }
 
-// Draws the join after the season at index on its layer. offsetX is where the join is on the screen
+// Draws the join after the scene at index on its layer. offsetX is where the join is on the screen
 // right now, so its reflection stands under the sun or moon.
 function drawJoinPiece(index, offsetX, view) {
   const leftSceneName = getSceneAt(index);
@@ -106,9 +106,9 @@ function drawJoinPiece(index, offsetX, view) {
   const rightScene = SCENES[rightSceneName];
   const leftColors = getShownColors(leftScene, view.skyColors);
   const rightColors = getShownColors(rightScene, view.skyColors);
-  // The right season's world x is one spacing after the left one's, also where the world goes around,
+  // The right scene's world x is one spacing after the left one's, also where the world goes around,
   // so the mountains of both sides line up.
-  const leftWorldX = getSeasonWorldX(index);
+  const leftWorldX = getSceneWorldX(index);
   const sky = getPieceSky(view, offsetX);
   drawJoin(
     leftSceneName,
@@ -120,13 +120,13 @@ function drawJoinPiece(index, offsetX, view) {
     leftWorldX + WORLD_SPACING,
     sky,
   );
-  // The people of both seasons walk on into the join, so they do not vanish at a season's edge.
-  // The left season's x is WIDTH more than the join's x, and the right season's JOIN_WIDTH less.
+  // The people of both scenes walk on into the join, so they do not vanish at a scene's edge.
+  // The left scene's x is WIDTH more than the join's x, and the right scene's JOIN_WIDTH less.
   drawPeople(leftScene.season, leftSceneName, view.time, sky, -WIDTH);
   drawPeople(rightScene.season, rightSceneName, view.time, sky, JOIN_WIDTH);
 }
 
-// Returns the layer of a piece (a season or a join), drawn in this round.
+// Returns the layer of a piece (a scene or a join), drawn in this round.
 // A piece that just came into view is drawn now.
 function getPieceLayer(piece, offsetX, view) {
   if (pieceLayers[piece.name] === undefined) {
@@ -138,7 +138,7 @@ function getPieceLayer(piece, offsetX, view) {
       if (piece.isJoin) {
         drawJoinPiece(piece.index, offsetX, view);
       } else {
-        drawSeasonPiece(piece.index, offsetX, view);
+        drawScenePiece(piece.index, offsetX, view);
       }
     });
     layer.drawnInRound = view.round;
@@ -146,7 +146,7 @@ function getPieceLayer(piece, offsetX, view) {
   return layer;
 }
 
-// The seasons and joins near the camera. The joins come first, so the trees at the edge of a season
+// The scenes and joins near the camera. The joins come first, so the trees at the edge of a scene
 // show over the join next to it.
 function getPiecesNear(firstIndex) {
   const pieces = [];
@@ -181,11 +181,11 @@ export function drawWorld(position, view) {
 
   getPiecesNear(Math.floor(cameraX / WORLD_SPACING)).forEach((piece) => {
     const offsetX = piece.worldX - cameraX;
-    // Skip a piece that is not on the screen. A season's layer has SCENE_MARGIN on both sides, where
-    // the trees at its edges reach over the join next to it. So a season stays until its margins are
+    // Skip a piece that is not on the screen. A scene's layer has SCENE_MARGIN on both sides, where
+    // the trees at its edges reach over the join next to it. So a scene stays until its margins are
     // off the screen too, or its edge trees would vanish in view. A join's margin never shows,
-    // because the seasons cover it, so a join goes as soon as its own strip is off the screen.
-    // That saves about 7 ms per frame while the camera stands on a season.
+    // because the scenes cover it, so a join goes as soon as its own strip is off the screen.
+    // That saves about 7 ms per frame while the camera stands on a scene.
     let margin = SCENE_MARGIN;
     if (piece.isJoin) {
       margin = 0;
