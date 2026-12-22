@@ -211,9 +211,9 @@ function forEachLitPixel(layout, drawPixel) {
   }
 }
 
-// Draws the lit pixels of the laid-out text, in one color. offset moves it, for the shadow.
-function drawPieces(textCtx, layout, pixelSize, isBold, offset, color) {
-  const litWidth = isBold ? 1 + BOLD_EXTRA : 1;
+// Draws the lit pixels of a bold text, in one color. offset moves it, for the shadow.
+function drawPieces(textCtx, layout, pixelSize, offset, color) {
+  const litWidth = 1 + BOLD_EXTRA;
   textCtx.fillStyle = color;
   forEachLitPixel(layout, (x, y) => {
     textCtx.fillRect(
@@ -225,15 +225,15 @@ function drawPieces(textCtx, layout, pixelSize, isBold, offset, color) {
   });
 }
 
-// Draws a laid-out text on a canvas: first the shadow, one canvas pixel to the lower right, then the
+// Draws a laid-out bold text on a canvas: first the shadow, one canvas pixel to the lower right, then the
 // text. The canvas gets the size of the text, plus 1 canvas pixel for the shadow. pixelSize is the
 // canvas pixels of one font pixel.
-function drawLayout(textCanvas, layout, pixelSize, isBold) {
+function drawLayout(textCanvas, layout, pixelSize) {
   textCanvas.width = layout.width * pixelSize + 1;
   textCanvas.height = (layout.bottom - layout.top) * pixelSize + 1;
   const textCtx = textCanvas.getContext("2d");
-  drawPieces(textCtx, layout, pixelSize, isBold, 1, SHADOW_COLOR);
-  drawPieces(textCtx, layout, pixelSize, isBold, 0, TEXT_COLOR);
+  drawPieces(textCtx, layout, pixelSize, 1, SHADOW_COLOR);
+  drawPieces(textCtx, layout, pixelSize, 0, TEXT_COLOR);
 }
 
 // Draws a laid-out small text on a canvas, one canvas pixel per font pixel, with the outline: each
@@ -266,8 +266,9 @@ function drawOutlinedLayout(textCanvas, layout) {
   forEachLitPixel(layout, (x, y) => textCtx.fillRect(x + 1, y + 1, 1, 1));
 }
 
-export function drawPixelText(textCanvas, text, pixelSize, isBold = false) {
-  drawLayout(textCanvas, layOutText(text, isBold), pixelSize, isBold);
+// The big bold text of the clock.
+export function drawBigText(textCanvas, text, pixelSize) {
+  drawLayout(textCanvas, layOutText(text, true), pixelSize);
 }
 
 // The page shows one canvas pixel of the small text as one fine pixel of the scene (--fine-pixel in

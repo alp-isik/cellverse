@@ -4,7 +4,7 @@
 // scales up. The time is also in #clock-text for screen readers.
 
 import { getPageTime, toShownTime } from "../core/time.js";
-import { drawPixelText } from "./pixel-font.js";
+import { drawBigText } from "./pixel-font.js";
 import { formatTimeOfDay } from "./visitor-format.js";
 
 // Each font pixel is 2 x 2 canvas pixels, so the shadow sits half a font pixel to the lower right.
@@ -30,7 +30,7 @@ function updateClock() {
   // The time format can change in the settings tab, so the longest time follows it.
   const longestTime = formatTimeOfDay(12, 0, 0);
   const drawnText = timeString.padStart(longestTime.length, DIGIT_SPACE);
-  drawPixelText(clockCanvas, drawnText, CANVAS_PIXELS_PER_FONT_PIXEL, true);
+  drawBigText(clockCanvas, drawnText, CANVAS_PIXELS_PER_FONT_PIXEL);
   // "3:45:12 PM" is wider than "15:45:12": the page sizes the clock by its canvas (see styles.css).
   clockCanvas.style.setProperty("--clock-canvas-width", clockCanvas.width);
   clockText.textContent = timeString;
