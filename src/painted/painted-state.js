@@ -20,7 +20,13 @@ import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weathe
 import { getDrift } from "./engine/depth.js";
 import { getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
-import { getDryness, getSeasonShare, getStage } from "./season-stage.js";
+import {
+  getDryness,
+  getGreenWinterStage,
+  getNorthMonth,
+  getSeasonShare,
+  getStage,
+} from "./season-stage.js";
 
 // One step of the drawn world is 2 units of a painted view.
 const UNITS_PER_STEP = 2;
@@ -67,23 +73,32 @@ function getPaintedSky({ hour, sunTimes, moonPhase, lightPosition }) {
 // The summer of engine/season.js: what a view shows that has a wet and a dry season.
 const SUMMER = 1;
 
-function getPaintedStage(view, season) {
-  // A mild winter is a winter in the climate.
-  const climateSeason = season === "mildWinter" ? "winter" : season;
+// The date at the place: { month (from 0), dayShare (how much of the month has passed) }.
+function getPaintedDate() {
   const date = toShownTime(getSunDate(getPageTime()));
   const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-  const dayShare = (date.getDate() - 0.5) / daysInMonth;
+  return { month: date.getMonth(), dayShare: (date.getDate() - 0.5) / daysInMonth };
+}
+
+function getPaintedStage(view, season, { month, dayShare }) {
+  // A mild winter is a winter in the climate.
+  const climateSeason = season === "mildWinter" ? "winter" : season;
   if (view.followsRain) {
     const monthRain = getMonthRainAt(place.latitude, place.longitude);
+    const dryness = monthRain === null ? {} : getDryness(monthRain, month, dayShare);
+    if (!view.hasGreenWinter) {
+      return { at: SUMMER, ...dryness };
+    }
     return {
-      at: SUMMER,
-      ...(monthRain === null ? {} : getDryness(monthRain, date.getMonth(), dayShare)),
+      at: getGreenWinterStage(getNorthMonth(month, dayShare, place.latitude)),
+      ...dryness,
+      snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
     };
   }
   const share = getSeasonShare(
     getPlaceSeasons(place.latitude, place.longitude),
     climateSeason,
-    date.getMonth(),
+    month,
     dayShare,
   );
   return {
@@ -142,10 +157,13 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
   const look = getWeatherLook();
   const paintedSky = getPaintedSky(sky);
   const time = getLiveSeconds(worldSeconds);
+  const date = getPaintedDate();
   const isDrifting = getPaintedSetting("camera") === "drift" && !prefersLessMotion();
   return {
     sky: paintedSky,
-    stage: getPaintedStage(view, season),
+    stage: getPaintedStage(view, season, date),
+    // For work that has its time in the year, like the olive harvest.
+    yearMonth: getNorthMonth(date.month, date.dayShare, place.latitude),
     // Which trees grow by the sea at the place: "palms", "stonePines", "leafyTrees" or "birch".
     trees: getPlaceBeachTrees(),
     place: { latitude: place.latitude, longitude: place.longitude },

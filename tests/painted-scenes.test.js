@@ -6,6 +6,7 @@ import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
 import {
   hasCoolSummerAt,
   hasLeafyForestAt,
+  hasOliveLandAt,
   hasRiceLandAt,
   hasSavannaAt,
 } from "../src/place/climate.js";
@@ -17,6 +18,7 @@ vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),
   hasCoolSummerAt: vi.fn(),
   hasLeafyForestAt: vi.fn(),
+  hasOliveLandAt: vi.fn(),
   hasRiceLandAt: vi.fn(),
   hasSavannaAt: vi.fn(),
 }));
@@ -44,6 +46,7 @@ describe("getPaintedScene", () => {
     hasGraphicsCard.mockReturnValue(true);
     hasCoolSummerAt.mockReturnValue(true);
     hasLeafyForestAt.mockReturnValue(true);
+    hasOliveLandAt.mockReturnValue(false);
     hasRiceLandAt.mockReturnValue(false);
     hasSavannaAt.mockReturnValue(false);
     place.city = { name: "Small", population: 3000 };
@@ -149,6 +152,31 @@ describe("getPaintedScene", () => {
     getLandAt.mockReturnValue(hills);
     place.city = { name: "Bandung", population: 1700000 };
     expect(getViewOf("summerLake")).toBe("rice");
+  });
+
+  it("shows the dry hills where olive trees grow, also in a big city, and keeps the beach, the harbour and a lake", () => {
+    hasOliveLandAt.mockReturnValue(true);
+    hasLeafyForestAt.mockReturnValue(false);
+    for (const land of [INLAND, MOUNTAINS]) {
+      getLandAt.mockReturnValue(land);
+      for (const name of [...SEASONS, "summerLake", "dryHills"]) {
+        expect(getViewOf(name)).toBe("hills");
+      }
+    }
+    getLandAt.mockReturnValue(BY_A_LAKE);
+    expect(getViewOf("spring")).toBe("lake");
+    getLandAt.mockReturnValue(FLAT_COAST);
+    expect(getViewOf("summer")).toBe("beach");
+    expect(getViewOf("dryHills")).toBe("hills");
+    place.city = { name: "Town", population: 72000 };
+    expect(getViewOf("winter")).toBe("harbour");
+    // Izmir has its skyline behind the hills.
+    place.city = { name: "Izmir", population: 4300000 };
+    expect(getViewOf("winter")).toBe("hills");
+    expect(getViewOf("summer")).toBe("beach");
+    // Without a graphics card, the hills are drawn.
+    hasGraphicsCard.mockReturnValue(false);
+    expect(getViewOf("dryHills")).toBe(null);
   });
 
   it("shows the lake park by a lake, and in a big city in every season but the summer by the sea", () => {

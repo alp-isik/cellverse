@@ -162,6 +162,18 @@ function isInlandRiceTown() {
   return false;
 }
 
+// Rice grows on steps where the land is this steep: the highest minus the lowest point within about 9 km, in meters. Ubud
+// has 480 and Kandy 750. The plain of Bangkok is flat.
+const RICE_RELIEF_M = 150;
+
+// True in the hills of the warm, wet lands of Asia.
+export function isInRiceHills() {
+  const land = getLandAt(place.latitude, place.longitude);
+  return (
+    land !== null && land.reliefM >= RICE_RELIEF_M && hasRiceLandAt(place.latitude, place.longitude)
+  );
+}
+
 // True when the winter at the shown place is mild (see climate.js). Near the equator it is warm all
 // year, so a test winter there is mild too, also before the climate is known.
 function isMildWinterPlace() {

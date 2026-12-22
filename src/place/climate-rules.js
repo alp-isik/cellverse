@@ -483,6 +483,32 @@ export function isRiceLandWith(monthTemperatures, monthRain, place) {
   return Math.min(...monthTemperatures) >= RICE_COLDEST_FROM && yearRain >= RICE_YEAR_MM;
 }
 
+// Olives and cypresses grow all around the Mediterranean Sea, also where the summer has a bit more rain than Köppen's dry
+// summer allows, like in Siena, Barcelona or Lisbon: a box in degrees, without the green Atlantic coast, the plain of the
+// Po (too cold in winter) and the Black Sea.
+const OLIVE_LANDS = { south: 30, north: 44.1, west: -10, east: 37 };
+const OLIVE_COLDEST_FROM = 4.5;
+const OLIVE_WARMEST_FROM = 21;
+// The driest summer month has less than this share of the rain of the wettest month.
+const OLIVE_SUMMER_RAIN = 0.6;
+
+// True when these month means and month rain in mm make dry hills with olive trees at a place, like around Izmir, Athens or
+// Siena, and at every place with a Mediterranean summer. False when the rain is not known (null).
+export function isOliveLandWith(monthTemperatures, monthRain, place) {
+  if (isMediterraneanWith(monthTemperatures, monthRain)) {
+    return true;
+  }
+  if (monthRain === null || !isInBox(place, OLIVE_LANDS)) {
+    return false;
+  }
+  const summerRain = getCoreRain(monthRain, findCoreStart(monthTemperatures, 1));
+  return (
+    Math.min(...monthTemperatures) >= OLIVE_COLDEST_FROM &&
+    Math.max(...monthTemperatures) >= OLIVE_WARMEST_FROM &&
+    Math.min(...summerRain) < OLIVE_SUMMER_RAIN * Math.max(...monthRain)
+  );
+}
+
 // A forest of old oaks with moss and ferns, like in Norway, Germany or Japan: warm enough in summer, not hot all year,
 // not the cold taiga with its thin spruces, and with rain enough for big trees.
 const LEAFY_WARMEST_FROM = 14;

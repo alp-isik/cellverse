@@ -34,7 +34,25 @@ function start() {
     deepWater: makeBed({ type: "lowpass", frequency: 190, q: 0.5 }),
     rain: makeBed({ type: "highpass", frequency: 1500, q: 0.1 }),
     rainLow: makeBed({ type: "bandpass", frequency: 480, q: 0.4 }),
+    cicadas: makeCicadas(),
   };
+}
+
+// Many cicadas at once: a high, narrow hiss that rattles about 40 times a second.
+function makeCicadas() {
+  const bed = makeBed({ type: "bandpass", frequency: 5200, q: 7 });
+  const rattle = audio.createGain();
+  rattle.gain.value = 0.55;
+  const beat = audio.createOscillator();
+  beat.type = "triangle";
+  beat.frequency.value = 41;
+  const depth = audio.createGain();
+  depth.gain.value = 0.45;
+  beat.connect(depth).connect(rattle.gain);
+  beat.start();
+  bed.gain.disconnect();
+  bed.gain.connect(rattle).connect(main);
+  return bed;
 }
 
 // 7 seconds of pink noise: closer to wind and water than white noise. Its end runs softly into its start.
@@ -162,7 +180,8 @@ export function setSoundOn(value) {
 
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
 // shows (see painted-state.js and draw in engine/scene.js). info.sounds: how its water sounds now, { volume, hertz,
-// deep }, and leaves: how many of them rustle there. Without it, it sounds like the lake. A drawn scene and the globe are quiet: state is null.
+// deep }, leaves: how many of them rustle there, and cicadas: how loud they sing. Without it, it sounds like the lake. A
+// drawn scene and the globe are quiet: state is null.
 export function playSound(state, info = null) {
   if (!isOn || audio === null) {
     return;
@@ -194,6 +213,7 @@ export function playSound(state, info = null) {
   glide(beds.deepWater.gain.gain, (water.deep ?? 0) * quiet, 0.2);
   glide(beds.rain.gain.gain, 0.3 * weather.rain);
   glide(beds.rainLow.gain.gain, 0.34 * weather.rain);
+  glide(beds.cicadas.gain.gain, 0.16 * (info.sounds?.cicadas ?? 0), 0.7);
   playSmall({ time, hour, weather, isWarm: season.isWarm });
 }
 

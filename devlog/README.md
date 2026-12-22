@@ -88,6 +88,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 80  | 2026-12-22 | [A savanna with a wet and a dry season](#80-a-savanna-with-a-wet-and-a-dry-season)                                          |
 | 81  | 2026-12-22 | [Rice on steps](#81-rice-on-steps)                                                                                          |
 | 82  | 2026-12-22 | [Repairs in the harbour and the valley](#82-repairs-in-the-harbour-and-the-valley)                                          |
+| 83  | 2026-12-22 | [A hill village between olive trees](#83-a-hill-village-between-olive-trees)                                                |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -629,3 +630,16 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Fixed: the rowing boat has a mirror image, so it lies in the water and not over it.
 - Fixed: a dotted line stood in the water beside the ship. It was the mirror image of a rope that is too thin for it.
 - Fixed: in fog, the bushes on the slope of the valley were torn apart. Their dark gaps counted as far away.
+
+## 83. A hill village between olive trees
+
+![The dry hills in April, in July and at the olive harvest in November](images/83-dry-hills.png)
+
+- Added: painted dry hills, as around Izmir. A village climbs up a round hill, a windmill turns on its top, and in front stands one very old olive tree.
+- Added: the year of that land. The winter is green, anemones and poppies open in spring, and in summer the grass is gold, the vines are green and the oleander blooms.
+- Added: the olive harvest in late autumn, with a pole, a net, crates, sacks and a red tractor. In the warm months 2 old friends play backgammon under the tree.
+- Added: a shepherd with sheep, black goats and his dog, storks, swallows, a hoopoe, a tortoise and a cat. In the heat the sheep lie in the shade, and cicadas sing.
+- Changed: a place where olive trees grow shows the dry hills in every season, also a big city, with its skyline behind the far hills. Izmir and Athens had a park with spruces before. By the sea they keep their beach in summer, and a town its harbour.
+- Changed: Siena, Barcelona and Lisbon count too. Their summer has a bit too much rain, or is a bit too cool, for the climate class of the Mediterranean.
+- Fixed: out of their season, flowers became dark green spots here. Now each one shows the grass beside it.
+- Learned: one painting is enough for winter and spring. Only the flowers are in one and not in the other.

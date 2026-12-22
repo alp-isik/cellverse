@@ -89,6 +89,20 @@ function getPaintedCases() {
   add("rice-ripe", { ...rice, date: "2026-10-25", hour: 12 });
   add("rice-dry", { ...rice, date: dry, hour: 13, seconds: 200 });
   add("rice-pixel", { ...rice, date: wet, hour: 12, quality: "pixel" });
+  // Olive land with a green winter and a dry summer. Sirince is a village, Izmir has a skyline.
+  const olives = { view: "hills", climate: "drysummer" };
+  const hills = { ...olives, place: "TR/Sirince", population: 600 };
+  add("hills-spring", { ...hills, date: "2026-04-20", hour: 13 });
+  add("hills-spring-dawn", { ...hills, date: "2026-04-25", hour: 6.1 });
+  add("hills-summer", { ...hills, date: "2026-07-25", hour: 11 });
+  add("hills-summer-dusk", { ...hills, date: "2026-08-10", hour: 20.3 });
+  add("hills-night", { ...hills, date: "2026-05-20", hour: 0.5 });
+  add("hills-harvest", { ...hills, date: "2026-11-10", hour: 11 });
+  add("hills-winter-overcast", { ...hills, date: "2026-01-20", hour: 12, weather: "overcast" });
+  add("hills-rain", { ...hills, date: "2026-12-10", hour: 13, weather: "rain" });
+  add("hills-fog", { ...hills, date: "2026-02-10", hour: 9.5, weather: "fog" });
+  add("hills-pixel", { ...hills, date: "2026-07-25", hour: 13, quality: "pixel" });
+  add("hills-izmir", { ...olives, date: "2026-06-10", hour: 18, skyline: "TR/Izmir" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

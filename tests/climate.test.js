@@ -13,6 +13,7 @@ import {
   isMediterraneanWith,
   isMildWinterWith,
   isRainforestWith,
+  isOliveLandWith,
   isRiceLandWith,
   isSavannaWith,
   isWeatherPossibleWith,
@@ -478,6 +479,50 @@ describe("isSavannaWith", () => {
   it("gives none when the rain is not known", () => {
     const { at, temperatures } = WARM_PLACES.nairobi;
     expect(isSavannaWith(temperatures, null, at)).toBe(false);
+  });
+});
+
+describe("isOliveLandWith", () => {
+  // From the climate grid too.
+  const PLACES = {
+    izmir: {
+      at: { latitude: 38.42, longitude: 27.14 },
+      temperatures: [8.7, 10.8, 13, 16.8, 21.5, 26.1, 29.4, 29.6, 25.1, 19.1, 14.7, 9.8],
+      rain: [156, 112, 84, 68, 52, 36, 4, 4, 24, 76, 84, 104],
+    },
+    // Its driest summer month has 40 mm, just too much for Köppen's dry summer.
+    siena: {
+      at: { latitude: 43.32, longitude: 11.33 },
+      temperatures: [5.5, 6.5, 9.7, 13.3, 16.3, 21.4, 24.2, 24.1, 19.8, 15.2, 10.6, 6.4],
+      rain: [76, 100, 84, 72, 96, 52, 48, 40, 92, 112, 156, 60],
+    },
+    perth: {
+      at: { latitude: -31.95, longitude: 115.86 },
+      temperatures: [25.2, 25.4, 23.6, 20.2, 16.8, 14.2, 13.4, 13.9, 15.1, 17.9, 21, 23.6],
+      rain: [32, 20, 20, 32, 64, 80, 100, 96, 56, 32, 16, 20],
+    },
+    bilbao: {
+      at: { latitude: 43.26, longitude: -2.93 },
+      temperatures: [9.5, 9.3, 11.3, 13.1, 15, 18, 20.3, 20.6, 19.1, 16.6, 12.8, 10.7],
+      rain: [160, 152, 112, 96, 80, 84, 60, 52, 60, 80, 160, 100],
+    },
+    milan: {
+      at: { latitude: 45.46, longitude: 9.19 },
+      temperatures: [3.8, 5.4, 10, 14.6, 17.9, 22.9, 25.3, 24.6, 19.8, 14.5, 9.3, 4.4],
+      rain: [64, 96, 92, 104, 140, 116, 92, 116, 112, 132, 184, 64],
+    },
+  };
+
+  it("finds the olive trees around the Mediterranean Sea and in Perth, not in Bilbao or Milan", () => {
+    const found = Object.entries(PLACES)
+      .filter(([, { at, temperatures, rain }]) => isOliveLandWith(temperatures, rain, at))
+      .map(([name]) => name);
+    expect(found).toEqual(["izmir", "siena", "perth"]);
+  });
+
+  it("gives none when the rain is not known", () => {
+    const { at, temperatures } = PLACES.izmir;
+    expect(isOliveLandWith(temperatures, null, at)).toBe(false);
   });
 });
 

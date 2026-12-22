@@ -2,7 +2,13 @@
 
 import { describe, expect, it } from "vitest";
 import { getSeason } from "../src/painted/engine/season.js";
-import { getDryness, getSeasonShare, getStage } from "../src/painted/season-stage.js";
+import {
+  getDryness,
+  getGreenWinterStage,
+  getNorthMonth,
+  getSeasonShare,
+  getStage,
+} from "../src/painted/season-stage.js";
 
 // The months of a place like Oslo: winter from November to March, summer from June to August.
 const MONTHS =
@@ -80,6 +86,32 @@ describe("getDryness", () => {
       expect(Math.abs(dry - before)).toBeLessThan(0.11);
       before = dry;
     }
+  });
+});
+
+describe("getGreenWinterStage", () => {
+  it("is young and green in January, and ripe from May to September", () => {
+    expect(getGreenWinterStage(0)).toBe(0);
+    expect(getGreenWinterStage(0.5)).toBeLessThan(0.1);
+    for (const month of [4.5, 6, 8.5]) {
+      expect(getGreenWinterStage(month)).toBe(1);
+    }
+    expect(getGreenWinterStage(11)).toBeLessThan(0.2);
+  });
+
+  it("is on its way in March and in October", () => {
+    for (const month of [2.2, 10]) {
+      expect(getGreenWinterStage(month)).toBeGreaterThan(0.2);
+      expect(getGreenWinterStage(month)).toBeLessThan(0.8);
+    }
+  });
+});
+
+describe("getNorthMonth", () => {
+  it("counts from January in the north, and from July in the south", () => {
+    expect(getNorthMonth(10, 0.5, 38)).toBe(10.5);
+    expect(getNorthMonth(4, 0.5, -32)).toBe(10.5);
+    expect(getNorthMonth(7, 0, -32)).toBe(1);
   });
 });
 

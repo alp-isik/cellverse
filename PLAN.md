@@ -15,12 +15,13 @@ In this order. Each item with "plan first" needs a plan before the build.
   - [x] 2 to 4. The fjord with the lighthouse, the forest with the hanging bridge, the beach with the big wave.
   - [x] 5. The harbour with the red ship.
   - [x] 6. The mountain valley with the waterfall.
-  - [x] 7. The savanna. The dry hills with their olive trees and cypresses need a painting of their own, with other animals and people. The savanna came first, because it covers more places.
+  - [x] 7. The savanna, and 7b. the dry hills with their olive trees.
   - [x] 8. The rice steps. The rainforest needs a painting of its own: there are no rice fields around Manaus. The rice came first, because more people live between rice fields.
-  - [ ] 7b to 12. The dry hills, the rainforest, the hot desert, the steppe, the high dry land, the tundra and ice.
+  - [ ] 8b to 12. The rainforest, the hot desert, the steppe, the high dry land, the tundra and ice.
   - [ ] What the harbour cannot do yet: palms in a warm country, a promenade for a desert city, and the houses or the skyline of the place on the far shore.
   - [ ] What the valley cannot do yet: snow that stays on the high parts in spring, cowbells, a lake between the mountains (such a place shows the lake park), and houses in the style of the place.
   - [ ] What the savanna cannot do yet: savannas outside Africa (Brazil, India, the north of Australia have other animals and trees, so they show their old scenes), a button for the wet and the dry season (it follows the date), and houses or a market in the style of the place.
+  - [ ] What the dry hills cannot do yet: other houses for Tuscany, Andalusia or California (all places show the same white village with its windmill), a mosque, a church or a landmark, a view of the sea for a place at the coast, almond trees in bloom in February, and bells on the goats.
   - [ ] What the rice steps cannot do yet: a skyline for a city in the hills (Bandung, Chiang Mai), rice on a plain (Bangkok, Dhaka: they keep their old scenes), steps with no palms for cool mountains (Sapa, Pokhara, Guilin), and temples or houses in the style of the place.
   - [ ] What the fjord, the forest and the beach cannot do yet: a stone pine or a birch on the beach, as the place has them (the drawn beach had them), other houses and plants on a steep coast in the south, a taiga with spruces, a skyline or a few houses of the place, the slow drift of the camera, lightning in the forest.
   - [ ] What the drawn lake park could do, and the painted one cannot yet: blossom in spring (cherry in Japan, bird cherry in the north), fields, farms or a river at a place with no lake, low hills on flat land, the log cabin with the Christmas tree, puddles, frost, cloud shadows, warm haze, deer, hare, fox and butterflies, clothes for rain, and coats that fit the real temperature.
@@ -72,7 +73,7 @@ A big step: it changes the whole world, so it comes before more buildings and la
 - [ ] **Real roads and bridges**. Roads between the fields with small houses along them, and where a road crosses the river or the lake, a bridge that joins the land in front to the land behind. From OpenStreetMap (free, ODbL, credited in the i panel), asked like the water near the place (`place/osm-water.js`), or built offline like the land facts. Google Maps does not allow its map data to be copied.
 - [ ] **A tractor on the farm road**, driving slowly, in the seasons when farmers work: spring, summer and autumn. It moves, so it is drawn in every frame, after the cached land. Decided 2026-12-11: split the cached land of the 5 field scenes and the joins in two around the road, and draw the tractor between the halves. The same split lets the city windows go dark one by one.
 - [ ] **A fjord or an open coast:** the sea version now always shows a bay with a far shore. The sea cells around the place could tell an open coast (like Lisbon), which then shows the open sea in every season, like the beach.
-- **Scenes: 30 / 47 done.** The list that covers every kind of place: [docs/scenes.md](docs/scenes.md). Each time a scene is ticked there, update this count.
+- **Scenes: 31 / 47 done.** The list that covers every kind of place: [docs/scenes.md](docs/scenes.md). Each time a scene is ticked there, update this count.
 
 - [ ] **Every kind of landscape**. A scene for each kind of land: a sea coast (the beach, cliffs, the harbour), a lake (the scenes now), a river, fields and farms, a forest with no water, mountains and a valley, a desert, a savanna, a steppe and the tundra. Each one in the seasons the place has. Desert, steppe, savanna and tundra come from the climate (Köppen rules), not from land cover data (see Decisions).
   - [ ] A dry tropical scene (a savanna or a desert coast) for a hot place with a long dry season, like Niamey or Darwin, in place of the rainforest.

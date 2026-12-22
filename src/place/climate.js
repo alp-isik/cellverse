@@ -19,6 +19,7 @@ import {
   isLeafyForestWith,
   isMediterraneanWith,
   isMildWinterWith,
+  isOliveLandWith,
   isRainforestWith,
   isRiceLandWith,
   isSavannaWith,
@@ -31,7 +32,8 @@ import {
 // with the month means of Singapore and Istanbul, for wet also the snow days and the rain of Istanbul
 // (so its beach gets stone pines), for tropical the rain of Singapore in mm, and for desert the month
 // means and the rain of Cairo from the climate grid (see tests/climate.test.js). ?climate=wetdry has a wet and a dry
-// season, like Bamako in the grid: green in August, dry from December to May.
+// season, like Bamako in the grid: green in August, dry from December to May. ?climate=drysummer is Izmir, with its dry
+// summer, and ?climate=amazon is Manaus, with its rainforest.
 const TEST_CLIMATES = {
   desert: {
     temperatures: [14.5, 16.4, 19.3, 22.6, 26.8, 29.3, 30.1, 30.6, 28.7, 25.3, 20.7, 16.2],
@@ -47,6 +49,18 @@ const TEST_CLIMATES = {
     temperatures: [24.2, 27.2, 30.3, 32.6, 32.4, 29.9, 27.3, 26.2, 26.8, 28.1, 26.9, 24.5],
     snowDays: null,
     rain: [0, 0, 0, 4, 32, 88, 196, 268, 164, 48, 0, 0],
+  },
+  // Izmir in the grid: green from November to May, gold from July to September.
+  drysummer: {
+    temperatures: [8.7, 10.8, 13.0, 16.8, 21.5, 26.1, 29.4, 29.6, 25.1, 19.1, 14.7, 9.8],
+    snowDays: [0.7, 0.3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2],
+    rain: [156, 112, 84, 68, 52, 36, 4, 4, 24, 76, 84, 104],
+  },
+  // Manaus in the grid: a rainforest with much more rain in March than in August.
+  amazon: {
+    temperatures: [26.4, 26.2, 26.4, 26.4, 26.5, 26.8, 26.9, 27.9, 28.4, 28.2, 27.6, 26.8],
+    snowDays: null,
+    rain: [288, 300, 388, 368, 276, 152, 80, 72, 108, 156, 192, 304],
   },
   mild: {
     temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
@@ -336,6 +350,11 @@ export function hasHotDesertAt(latitude, longitude) {
 // True when the place has a Mediterranean summer. False while its climate is not known.
 export function hasMediterraneanAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, isMediterraneanWith);
+}
+
+// True when olive trees grow on the dry hills at the place. False while its climate is not known.
+export function hasOliveLandAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, isOliveLandWith);
 }
 
 // True when old leafy forests grow at the place. False while its climate is not known.

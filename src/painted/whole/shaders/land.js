@@ -21,6 +21,9 @@ uniform float uCloudShade;
 uniform float uSkyFog;
 // How strong the light waves are that the wind sends over a plain of grass: 0 is none.
 uniform float uGrassWaves;
+// How many of the wild flowers are open, from 0 to 1. The others show the grass beside them. Under 0: the view has only
+// flowers that change their color with the season (see inSeason).
+uniform float uBloom;
 // The skyline of a big city on the horizon, 1 pixel for a unit, and how much haze lies before it.
 uniform sampler2D uCity;
 uniform bool uHasCity;
@@ -53,7 +56,7 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
     c = mix(c, vec3(light * 1.2 + 0.04, light * (0.92 + 0.12 * own) + 0.02, light * 0.42), uDry * (0.55 + 0.6 * own));
   }
   // Flowers come in late spring, and are brown seed heads in autumn.
-  if (kind == FLOWER) {
+  if (kind == FLOWER && uBloom < 0.0) {
     c = mix(c, vec3(light * 0.62, light * 0.86, light * 0.34), 1.0 - smoothstep(0.35, 0.8, uAt + turn * 0.3));
     c = mix(c, vec3(light * 0.78, light * 0.52, light * 0.38), smoothstep(1.5, 2.1, uAt + turn * 0.3));
   }
@@ -79,6 +82,16 @@ ivec2 swayed(ivec2 at, vec2 u) {
   return at;
 }
 
+// The nearest grass that is no flower, for a flower that is not open.
+const vec2 BESIDE[13] = vec2[13](vec2(-5, 1), vec2(6, -1), vec2(-9, -2), vec2(10, 2), vec2(2, 6), vec2(-14, 3), vec2(15, -3), vec2(-22, 0), vec2(27, 1), vec2(-37, -2), vec2(48, -1), vec2(-66, 1), vec2(-110, -2));
+ivec2 grassBeside(ivec2 at) {
+  for (int i = 0; i < 13; i++) {
+    ivec2 other = onArt(at + ivec2(BESIDE[i] * uScale));
+    if (materialAt(other) == GRASS) return other;
+  }
+  return at;
+}
+
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = (vec2(p) + 0.5) / uPixels;
@@ -98,6 +111,16 @@ void main() {
   vec4 mask = texelFetch(uMask, at, 0);
   vec4 more = texelFetch(uMore, at, 0);
   int kind = int(mask.r * 255.0 + 0.5);
+  float likeAround = 1.0;
+  if (kind == FLOWER && uBloom >= 0.0 && uBloom < 0.12 + 1.1 * more.g && !(uHasBare && uFallen > more.g)) {
+    vec2 here = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
+    at = grassBeside(at);
+    kind = GRASS;
+    // As light as the ground around the flower, also in the shade of a tree.
+    vec2 there = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
+    float lod = uFine ? 4.0 : 2.7;
+    likeAround = clamp(lightness(textureLod(uPainting, here, lod).rgb) / max(0.05, lightness(textureLod(uPainting, there, lod).rgb)), 0.6, 1.0);
+  }
   if (kind == SKY) {
     gl_FragDepth = 1.0;
     vec3 c = skyAt(p, u);
@@ -113,7 +136,7 @@ void main() {
   float far = kind == WATER || kind == WETSAND || kind == COBBLES ? depthOf(floorAway(u.y)) : mask.g;
   vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
   float mean = lightness(textureLod(uPainting, onPainting, uFine ? 4.6 : 3.3).rgb);
-  vec3 day = texelFetch(uPainting, at, 0).rgb;
+  vec3 day = texelFetch(uPainting, at, 0).rgb * likeAround;
   // Leaves fall pixel by pixel: under them lies the painting of the bare forest, with its own autumn on the ground.
   bool isBare = uHasBare && uFallen > more.g && !isFluid(kind);
   if (isBare) {

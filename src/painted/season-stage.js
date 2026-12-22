@@ -70,6 +70,35 @@ export function getStage(season, share) {
   return Math.round(stage / STEP) * STEP;
 }
 
+// Where the winter is green and the summer dry, like around the Mediterranean Sea: [months since 1 January, stage]. 0 is
+// the young grass after the first rains, then the flowers of spring come, and 1 is the ripe grass of summer.
+const GREEN_WINTER = [
+  [0, 0],
+  [1.4, 0.1],
+  [2.8, 0.75],
+  [4, 1],
+  [9, 1],
+  [10.6, 0.2],
+  [12, 0],
+];
+
+// yearMonth: months since 1 January, as in the north (see getNorthMonth).
+export function getGreenWinterStage(yearMonth) {
+  const next = GREEN_WINTER.findIndex(([month]) => month >= yearMonth);
+  if (next <= 0) {
+    return 0;
+  }
+  const [fromMonth, from] = GREEN_WINTER[next - 1];
+  const [toMonth, to] = GREEN_WINTER[next];
+  const stage = from + ((to - from) * (yearMonth - fromMonth)) / (toMonth - fromMonth);
+  return Math.round(stage / STEP) * STEP;
+}
+
+// How many months of the year have passed, as in the north: in the south, July is like January. month counts from 0.
+export function getNorthMonth(month, dayShare, latitude) {
+  return (month + dayShare + (latitude < 0 ? 6 : 0)) % 12;
+}
+
 // Grass is green while it rained enough in the last weeks. A wet month brings all the green that the ground can hold:
 // more rain than FULL_RAIN_MM makes nothing greener.
 const FULL_RAIN_MM = 120;
