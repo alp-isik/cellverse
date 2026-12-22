@@ -27,7 +27,6 @@ export const holmenkollen = {
   // Birches turn yellow.
   autumnRed: 0.1,
   // The snow lies only in the cold months, and not in April.
-  snowNeedsCold: true,
   cloudShade: 0.7,
   lamps: [],
   // The lights of the city on the clouds at night.
