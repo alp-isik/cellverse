@@ -45,9 +45,9 @@ export const POLES = [
 ];
 // The glass room of the lighthouse.
 export const LANTERN = { ...toUnits([451, 388]), foot: toRow(534) };
-// The 3 blank dials: the City Hall and 2 sides of the clock tower. foot: the row where the thing stands.
+export const CITY_HALL_CLOCK = { ...toUnits([611.6, 399]), half: 3.95, wide: 0.8, away: 46 };
+// The 2 blank dials of the clock tower that we see.
 export const DIALS = [
-  { ...toUnits([611.6, 399]), half: 4, high: 3.9, wide: 0.72, away: 46 },
   { ...toUnits([654.6, 458.6]), half: 3.1, high: 3.9, wide: 0.66, away: 9.1 },
   { ...toUnits([675.8, 458.6]), half: 3.2, high: 3.9, wide: 0.66, away: 9.1 },
 ];

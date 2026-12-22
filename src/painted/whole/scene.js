@@ -203,6 +203,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uLitWindows: 2,
       uFloodLight: 0,
       uFloodColor: [1.02, 0.74, 0.42],
+      uFloodSoft: own.values?.uFloodColor ?? [1.02, 0.74, 0.42],
       uLitSorts: [-1, 0, 0],
       uStreetLamps: [NO_LAMP],
       uStreetColor: NO_COLOR,

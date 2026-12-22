@@ -1,6 +1,7 @@
 // Which painted view a place gets: by its land, its climate and its size.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CITIES } from "../src/painted/cities/cities.js";
 import { getCityScenes, getPaintedScene, stepCityScene } from "../src/painted/painted-scenes.js";
 import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
 import {
@@ -331,8 +332,9 @@ describe("getPaintedScene", () => {
     expect(getViewOf("autumn")).toBe("lake");
   });
 
-  it("shows the painting of Oslo in the whole city, but not in the towns around it", () => {
+  it("shows the paintings of Oslo in the whole city, but not in the towns around it", () => {
     getLandAt.mockReturnValue(FLAT_COAST);
+    const OF_OSLO = CITIES.find(({ name }) => name === "Oslo").views.map(({ view }) => view.id);
     const inside = {
       "the center": [59.913, 10.746],
       Holmenkollen: [59.963, 10.667],
@@ -342,8 +344,8 @@ describe("getPaintedScene", () => {
     };
     for (const [name, [latitude, longitude]] of Object.entries(inside)) {
       Object.assign(place, { latitude, longitude });
-      expect(getViewOf("winter"), name).toBe("ekeberg");
-      expect(getViewOf("summer"), name).toBe("ekeberg");
+      expect(OF_OSLO, name).toContain(getViewOf("winter"));
+      expect(OF_OSLO, name).toContain(getViewOf("summer"));
     }
     const outside = {
       Sandvika: [59.89, 10.526],
@@ -355,7 +357,7 @@ describe("getPaintedScene", () => {
     };
     for (const [name, [latitude, longitude]] of Object.entries(outside)) {
       Object.assign(place, { latitude, longitude });
-      expect(getViewOf("winter"), name).not.toBe("ekeberg");
+      expect(OF_OSLO, name).not.toContain(getViewOf("winter"));
     }
   });
 

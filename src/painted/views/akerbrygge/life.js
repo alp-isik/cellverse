@@ -12,10 +12,11 @@ import {
 } from "../../cities/oslo/oslo.js";
 import { getNoise } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { drawHands } from "../../whole/clock-hands.js";
+import { drawHands, drawRing } from "../../whole/clock-hands.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import {
+  CITY_HALL_CLOCK,
   DIALS,
   FAR_LIGHTS,
   FAR_ROW,
@@ -27,6 +28,9 @@ import {
 } from "./places.js";
 
 const HAND = [0.12, 0.11, 0.14];
+const GOLD = [0.93, 0.74, 0.3];
+// Brighter in the dark, or the night would swallow it.
+const GOLD_LIT = [1, 0.92, 0.6];
 // The spotlights on the poles are whiter than the old lamps.
 const SPOT = [1, 0.9, 0.74];
 const GULL_METER = 11.4;
@@ -53,10 +57,17 @@ export function makeLife({ stage, art }) {
     },
   );
 
-  function drawClocks({ clock }) {
+  function drawClocks({ clock, hour }) {
     for (const dial of DIALS) {
       drawHands(stage, dial, { clock, color: HAND, far: getDepth(dial.away) - 0.006 });
     }
+    // The clock of the City Hall is only a ring, strokes and hands of gold on the brick. At night it glows a bit.
+    const look = {
+      color: hour.lamp > 0.5 ? GOLD_LIT : GOLD,
+      far: getDepth(CITY_HALL_CLOCK.away) - 0.006,
+    };
+    drawRing(stage, CITY_HALL_CLOCK, look);
+    drawHands(stage, CITY_HALL_CLOCK, { ...look, clock });
   }
 
   function drawBoats(now) {

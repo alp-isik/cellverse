@@ -16,9 +16,9 @@ from city_windows import (
     set_holes,
     set_walls,
 )
-from ekeberg_windows import HILL_STREETS, QUAY_LAMPS, WALLS
+from ekeberg_windows import QUAY_LAMPS, STAIR_FLOOR, STAIRS, WALLS
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
-from whole_painting import SHEET_TOP, clean, make_noise, narrow, widen
+from whole_painting import SHEET_TOP, clean, narrow, widen
 
 PAINTING = 'ekeberg.png'
 BARE = 'ekeberg-bare.png'
@@ -49,51 +49,74 @@ PINE = [
 HILL_FOOT = [(0, 384), (300, 388), (900, 400), (1536, 408)]
 # The upper edge of the trees on the slope.
 SLOPE = [
-    (0, 694),
-    (120, 726),
-    (330, 752),
-    (560, 786),
-    (780, 790),
-    (1000, 760),
-    (1300, 712),
-    (1536, 700),
+    *((0, 694), (100, 722), (165, 742), (240, 748), (450, 728), (640, 716), (800, 704)),
+    *((1000, 698), (1100, 686), (1180, 664), (1260, 640), (1310, 606), (1536, 600)),
 ]
-# What stands on a shore: left, top, right, foot. The far bank, the Opera, the Munch museum, the Barcode and Bispevika.
-STANDS = [
-    *((-1, 352, 640, 463), (380, 418, 736, 490), (638, 380, 808, 494), (806, 314, 1072, 486)),
-    *((1053, 366, 1440, 517), (1440, 366, 1537, 500)),
+# The level ground behind the front basin: the road, the grass and the quays.
+GROUND = [
+    *((0, 634), (150, 626), (320, 610), (460, 598), (583, 586), (690, 575), (862, 562), (862, 548)),
+    *((1000, 545), (1180, 516), (1410, 526), (1410, 640), (1200, 690), (640, 740), (0, 770)),
+]
+# The water: the bay in front of Sørenga, the one behind it, and the basin of Bispevika.
+WATER = [
+    [
+        *((0, 655), (100, 654), (205, 649), (300, 640), (400, 631), (540, 616), (640, 605)),
+        *((740, 594), (860, 583), (905, 584), (960, 590), (996, 596), (980, 606), (920, 625)),
+        *(
+            (840, 643),
+            (700, 670),
+            (560, 692),
+            (400, 720),
+            (300, 738),
+            (196, 752),
+            (150, 762),
+            (0, 762),
+        ),
+    ],
+    [(0, 461), (430, 461), (372, 478), (372, 486), (540, 489), (566, 489), (566, 496), (0, 500)],
+    [
+        *((861, 506), (900, 508), (960, 510), (1000, 513), (1060, 517), (1110, 522), (1182, 528)),
+        *((1182, 540), (1120, 553), (1035, 556), (980, 555), (900, 552), (861, 551)),
+    ],
+]
+# The trees that stand before it.
+TREES = [
+    *((0, 690, 230, 770), (862, 522, 906, 562), (987, 525, 1031, 566), (1036, 512, 1108, 572)),
+    *((1111, 510, 1172, 562), (1172, 505, 1200, 545)),
+]
+# The houses, from far to near: left, top, right, foot, and the row that they stand on.
+HOUSES = [
+    *((60, 400, 216, 460, 461), (370, 455, 545, 490, 486), (538, 410, 700, 488, 486)),
+    *((680, 388, 849, 494, 488), (858, 440, 1006, 500, 497), (1018, 450, 1184, 516, 512)),
+    *((1176, 455, 1396, 530, 526), (776, 485, 863, 567, 566), (655, 486, 780, 576, 574)),
+    *((564, 490, 685, 586, 583), (437, 497, 584, 600, 597), (296, 503, 461, 611, 608)),
+    *((149, 507, 318, 627, 622), (-1, 505, 104, 637, 633)),
 ]
 # Far towers: left, top, right, bottom, how far away.
 TOWERS = [
-    *((967, 316, 1014, 432, 8.8), (893, 326, 961, 440, 8.1), (921, 399, 997, 476, 6.6)),
-    *((1000, 377, 1062, 476, 6.6), (1073, 369, 1122, 452, 6.5), (1122, 398, 1145, 452, 6.6)),
-    *((1144, 379, 1200, 452, 6.5), (1205, 368, 1278, 456, 6.4), (1289, 381, 1324, 458, 6.4)),
-    *((1337, 371, 1418, 450, 6.4), (1418, 379, 1509, 470, 6.3)),
+    *((876, 316, 920, 446, 8.8), (818, 322, 880, 472, 8.4), (936, 383, 1004, 446, 6.9)),
+    *((1000, 374, 1062, 464, 6.6), (1069, 367, 1120, 460, 6.5), (1118, 396, 1136, 458, 6.6)),
+    *((1133, 376, 1190, 458, 6.4), (1190, 368, 1263, 460, 6.3), (1273, 380, 1312, 460, 6.2)),
+    *((1322, 368, 1416, 450, 6.1), (1413, 376, 1512, 465, 6)),
 ]
-# The slanted top of the Plaza tower: the sky mirrors in its glass.
-PLAZA = [(967, 326), (1006, 317), (1014, 317), (1014, 400), (967, 400)]
-# The glass hall of the Opera, and the slanted window at the top of the Munch museum.
-OPERA_GLASS = [
-    *((440, 476), (618, 450), (736, 463), (736, 466)),
-    *((656, 471), (656, 484), (600, 483)),
-]
-MUNCH_TOP = [(720, 389), (751, 391), (757, 415), (730, 415)]
+# The 2 tallest ones: the sky mirrors in their glass.
+TALL = [(818, 324), (880, 324), (914, 318), (920, 319), (920, 400), (818, 400)]
+MUSEUM = (686, 390, 848, 492)
 SKI_JUMP = (30, 306, 74, 334)
 # The spruces on the slope: the column and the row of the top, and half the width at the lower edge.
 SPRUCES = [(705, 806, 34), (985, 758, 54), (1173, 762, 48)]
-# The pier Sorenga with its brick houses, and its foot in the water.
-PIER = [
-    (0, 560),
-    (150, 500),
-    (330, 496),
-    (980, 472),
-    (1060, 508),
-    (1138, 532),
-    (1138, 547),
-    (442, 641),
-    (0, 649),
+# The 2 white boats at the quay, and the sheds beside the road: left, top, right, foot.
+BOATS = [(900, 488, 933, 519), (948, 488, 982, 523)]
+SHEDS = [(977, 648, 1062, 693), (1186, 612, 1252, 646), (1164, 540, 1222, 574)]
+# The slanted window at the top of the Munch museum.
+MUNCH_TOP = [(691.5, 399), (724.5, 398), (729.5, 417.5), (696.5, 417.5)]
+WAREHOUSE = (74, 412, 216, 456)
+# The streets on the hill, in parts: left, right, the lowest and the highest row, and how many. Many lie close to the city and
+# up to the ski jump at the left, few at the right, and the forest over them is dark.
+HILL_STREETS = [
+    *((0, 820, 402, 390, 30), (0, 640, 391, 376, 17), (0, 460, 377, 362, 9)),
+    *((30, 330, 363, 350, 4), (920, 1520, 398, 386, 13), (930, 1500, 386, 374, 4)),
 ]
-PIER_FOOT = [(0, 648), (440, 640), (800, 596), (1136, 547)]
 
 
 def read_bare(p, bare):
@@ -104,82 +127,84 @@ def describe(p):
     s = Sheet(p, HORIZON)
     r, g, b = (p.rgb[..., i] for i in range(3))
     green = (g > r + 10) & (g > b + 12)
-    sky = is_sky(p.rgb) & (s.y < 344) & ~p.on_sheet(*PLAZA)
+    bare_green = p.bare[..., 1] > p.bare[..., 0] + 8
+    leafy = clean(green | (np.abs(p.bare - p.rgb).max(-1) > 26), 5)
+    sky = is_sky(p.rgb) & (s.y < 344) & ~p.on_sheet(*TALL)
     p.is_high = np.zeros(p.shape, bool)
     towers = s.boxes(*[tower[:4] for tower in TOWERS])
-    hills = ~sky & (s.y < s.at(HILL_FOOT)) & ~towers
+    hills = ~sky & (s.y < s.at(HILL_FOOT)) & ~towers & ~s.box(*MUSEUM)
     pine_area = p.on_sheet(*PINE)
-    pier_area = p.on_sheet(*PIER)
-    stands = s.boxes(*STANDS) | pier_area
-    blue = clean(find_water(p), 5)
     # Wide blue is the fjord, also between the houses. Glass is small.
-    fjord = (
-        widen(narrow(clean(find_water(p) & ~s.box(456, 436, 740, 485), 7), 5), 6)
-        & blue
-        & (s.y > 455)
-    )
-    fjord &= ~s.boxes(*[tower[:4] for tower in TOWERS])
+    blue = find_water(p) & ~s.box(*MUSEUM) & ~towers
+    fjord = widen(narrow(clean(blue, 7), 5), 6) & clean(blue, 5) & (s.y > 459)
 
-    wood = (s.y > s.at(SLOPE)) & ~blue
     bark = pine_area & (r > g + 22) & (r > b + 30) & ((s.y > 520) | (s.x > 1440))
-    # The dark gaps between the needles belong to the pine, the water in its big gaps does not.
-    pine = pine_area & (green | bark | (narrow(pine_area, 14) & ~blue & (s.y > 470)))
-    pine = clean(pine, 3)
+    # The dark gaps between the needles belong to the pine. What shows in its big gaps does not.
+    pine = clean(pine_area & (green | bark | ((p.light < 0.3) & (s.y > 470))), 3)
     trunk = clean(pine & bark, 3)
-    wood = clean(wood, 5) & ~pine
-    water = ~sky & ~hills & ~wood & ~pine & (~stands | fjord) & (s.y > 456)
+    wood = clean((s.y > s.at(SLOPE)) & ~fjord, 5) & ~pine
+    near = ~sky & ~hills & ~wood & ~pine
+    basins = np.any([p.on_sheet(*shape) for shape in WATER], 0) & ~(leafy & s.boxes(*TREES))
+    boats = s.boxes(*BOATS) & (p.light > 0.55)
+    water = (near | wood) & (basins | (fjord & (s.x < 700))) & ~boats
+    sheds = s.boxes(*SHEDS) & ~green & (np.abs(r - b) < 34) & (p.light < 0.62)
+    wood &= ~water
     p.fix_edges(sky)
 
     p.set(np.ones(p.shape, bool), 'built')
     p.set(hills, 'needle')
     # Small light houses lie in the wood of the hills.
     p.set(hills & (r > g + 4), 'built')
-    p.set(s.box(*SKI_JUMP) & ~sky & (p.light > 0.56), 'built')
+    jump = s.box(*SKI_JUMP) & ~sky & (p.light > 0.56)
+    p.set(jump, 'built')
     p.set(water, 'water')
     p.lay_floor(water, HORIZON)
     p.away[hills] = np.interp(s.y, [312, 345, 400], [52, 34, 15])[hills]
 
     # The city between the hills and the shore: farther up means farther away.
-    land = s.boxes(*STANDS) & ~hills & ~sky & ~pine & ~water
+    land = near & ~water
     p.away[land] = np.interp(s.y, [350, 400, 440, 462], [15, 11, 8, 6.8])[land]
     for left, top, right, bottom, away in TOWERS:
-        own = s.box(left, top, right, bottom) & ~sky & ~pine
-        p.away[own] = away
-    opera = s.box(380, 418, 736, 490) & land & ~green
-    p.away[opera] = 6
-    munch = s.box(654, 380, 808, 494) & land & ~green & ((s.y > 470) | (s.x > 716))
-    p.away[munch] = 5.2
-    bispevika = s.box(1053, 450, 1440, 517) & land
-    p.away[bispevika] = 4.6
-    pier = pier_area & ~pine & ~wood & ~water & ~(munch & (s.y < 488))
-    p.away[pier] = s.foot(s.at(PIER_FOOT) - 6)[pier]
-    quay = (pier | bispevika) & (p.light > 0.6) & (r > b + 20)
-    p.set(quay & (s.y > np.where(pier, s.at(PIER_FOOT) - 26, 498)), 'path')
+        p.away[s.box(left, top, right, bottom) & land] = away
+    houses = np.zeros(p.shape, bool)
+    for left, top, right, foot, row in HOUSES:
+        own = s.box(left, top, right, foot) & land
+        p.away[own] = float(s.foot(row))
+        houses |= own
+    level = land & ~houses & (p.on_sheet(*GROUND) | (s.y > 455))
+    p.away[level] = s.foot(s.y)[level]
+    p.set(level & ~green, 'path')
+    for left, top, right, foot in SHEDS:
+        own = sheds & s.box(left, top, right, foot)
+        p.set(own, 'built')
+        p.away[own] = float(s.foot(foot))
+    p.set(boats, 'built')
+    p.away[boats] = float(s.foot(520))
+    grass = clean((level | wood) & green & bare_green & (s.y > 535) & (s.y < s.at(SLOPE) + 24), 5)
+    opera = s.box(372, 415, 698, 488) & land & ~green & (p.light > 0.5)
+    museum = s.box(*MUSEUM) & land & ~green
 
-    shore_trees = green & ~pine & ~wood & ~hills & ~sky & ~water & (s.y > 400)
+    shore_trees = land & green & (s.y > 400) & ~grass & ~sheds
     p.set(shore_trees | wood, 'leaf')
+    # A tree stands on the ground under it.
+    on_ground = shore_trees & (level | houses)
+    p.away[on_ground] = s.foot(s.y + 16)[on_ground]
+    p.set(grass, 'grass')
     # The spruces keep their needles: they are green in the bare painting too.
-    bare_green = p.bare[..., 1] > p.bare[..., 0] + 8
     cones = [
-        np.abs(s.x - x) < 6 + half * np.clip((s.y - top) / (915 - top), 0, 1)
+        (np.abs(s.x - x) < 6 + half * np.clip((s.y - top) / (915 - top), 0, 1)) & (s.y > top)
         for x, top, half in SPRUCES
     ]
-    spruce = (
-        np.any([cone & (s.y > top) for cone, (_, top, _) in zip(cones, SPRUCES, strict=True)], 0)
-        & wood
-    )
-    spruce &= clean(widen(bare_green, 2), 9)
+    spruce = np.any(cones, 0) & wood & clean(widen(bare_green, 2), 9)
     p.set(spruce | pine, 'needle')
     p.set(trunk, 'bark')
-    p.away[wood] = np.interp(s.y, [690, 800, 944], [0.62, 0.42, 0.24])[wood]
+    p.away[wood] = np.interp(s.y, [600, 690, 800, 944], [0.86, 0.62, 0.42, 0.24])[wood]
     p.away[pine] = 0.2
 
-    walls = (land | pier) & ~shore_trees & ~p.has('path') & ~opera
     # Glass that no list names keeps no snow, and stays dark at night.
-    dark = find_windows(p, walls) & towers
+    dark = find_windows(p, land & ~shore_trees & ~p.has('path', 'grass')) & towers
     p.set(dark, 'window')
     p.snow_late[dark] = 2
-    glass = p.on_sheet(*OPERA_GLASS) & (b > r + 24) & (p.light < 0.62)
     p.set(sky, 'sky')
     p.away[sky] = 60
 
@@ -191,10 +216,6 @@ def describe(p):
     p.sway[pine & ~trunk] = 0.22
     p.turn[~p.has('water')] = 1
     p.turn[p.has('built', 'path')] = 0
-    # The marble of the Opera is lit from below at night.
-    p.turn[opera & p.has('built')] = 0.3
-    p.sway[dark] = DARK / 255
-    light_city(p, s, glass, p.has('leaf') | pine | wood)
     set_falling(p, leaves, 4)
     frost_trees(p, hills & p.has('needle'), 0.8, more=0.025)
     # The first snow of the year lies up in the hills.
@@ -203,48 +224,62 @@ def describe(p):
     frost_trees(p, shore_trees & leaves, 0.6, p.bare)
     p.snow_late[opera & ~p.has('window')] = -0.1
     p.snow_late[trunk] = 0.35
+    # Light from below at night (see lightsOf in land.js): over 0.5 it is the warm one of the old warehouse, under it the soft
+    # cool one on the marble of the Opera.
+    p.turn[opera & p.has('built')] = 0.34
+    p.turn[museum & p.has('built')] = 0.06
+    p.turn[s.box(*WAREHOUSE) & p.has('built') & (p.light > 0.4)] = 0.95
+    p.sway[dark] = DARK / 255
+    light_city(p, s, p.has('leaf', 'grass') | pine | wood | boats, jump)
 
 
-def light_city(p, s, glass, hidden):
+def light_city(p, s, hidden, jump):
     """Every light of the city at night, from the list of its houses (see ekeberg_windows.py)."""
     set_walls(p, s, WALLS, hidden | p.has('sky', 'water'))
-    net = p.on_sheet((1145, 382), (1186, 382), (1186, 447), (1145, 447))
-    set_holes(p, net, p.light < 0.56, OFFICE, 11, 9)
-    light_up(p, glass, HALL, 0.5, 0.45, 0.85)
+    set_holes(p, s.box(1139, 381, 1178, 452), p.light < 0.5, OFFICE, 11, 9)
     light_up(p, p.on_sheet(*MUNCH_TOP) & (p.light < 0.42), HALL, 0.5, 0.75, 0.4)
+    for left, top, right, bottom in STAIRS:
+        own = s.box(left, top, right, bottom) & ((s.y - top) % STAIR_FLOOR < 3.4)
+        light_up(p, own & ~hidden, ALWAYS, 0.5, 0.6, 0.62)
+    light_hill(p, s)
+    set_dots(p, s, QUAY_LAMPS, ALWAYS, 2.4, 0.3, 0.95)
+    # The ski jump is the brightest light on the hill.
+    light_up(p, jump, ALWAYS, 0.5, 0.85, 0.62)
 
-    # The houses on the hill: each painted one has a light, and more stand between the trees, the fewer the higher up.
+
+def light_hill(p, s):
+    """The houses on the hill follow their streets, that climb slowly along the slope."""
     random = np.random.default_rng(5)
-    hill = p.has('needle') & (s.y < 402)
+    hill = p.has('needle') & (s.y < 404)
+    towers = s.boxes(*[tower[:4] for tower in TOWERS])
 
     def is_hill(x, y):
-        return SHEET_TOP <= y < 402 and x < 1535 and hill[int(y) - SHEET_TOP, int(x)]
+        return 0 <= x < 1535 and SHEET_TOP <= y < 404 and hill[int(y) - SHEET_TOP, int(x)]
 
-    high = s.boxes(*[tower[:4] for tower in TOWERS])
-    houses = clean(
-        p.has('built') & (s.y < s.at(HILL_FOOT)) & (s.y > 352) & (p.light > 0.5) & ~high, 3
-    )
-    names = name_shapes(houses)
+    painted = p.has('built') & (s.y < s.at(HILL_FOOT)) & (s.y > 352) & (p.light > 0.5) & ~towers
+    names = name_shapes(clean(painted, 3))
     middles = [
         (s.x[names == name].mean(), s.y[names == name].mean() + 1) for name in np.unique(names)[1:]
     ]
     set_dots(p, s, middles, HOME, 2.2, 0.3, 0.75)
-    clumps = make_noise(p.shape, 40, 9, 8)
-    places = zip(random.uniform(0, 1536, 2400), 402 - 70 * random.random(2400) ** 1.6, strict=True)
-    wooded = [
-        (x, y) for x, y in places if is_hill(x, y) and clumps[int(y) - SHEET_TOP, int(x)] > 0.4
-    ]
-    set_dots(p, s, wooded, HOME, 1.6, 0.22, 0.62)
-    for line in HILL_STREETS:
-        columns = np.arange(line[0][0], line[-1][0], 11)
-        lamps = [(x, np.interp(x, *zip(*line, strict=True))) for x in columns]
-        set_dots(p, s, [at for at in lamps if is_hill(*at)], ALWAYS, 1.7, 0.2, 0.75)
+
+    houses, lamps = [], []
+    for left, right, low, high, count in HILL_STREETS:
+        for _ in range(count):
+            x, y = random.uniform(left, right), random.uniform(high, low)
+            slope, bend = random.uniform(-0.1, 0.1), random.uniform(-0.0006, 0.0006)
+            for along in np.arange(0, random.uniform(40, 130), random.uniform(4, 6.5)):
+                row = y + slope * along + bend * along * along
+                kind = random.random()
+                if kind < 0.24:
+                    lamps.append((x + along, row))
+                elif kind < 0.85:
+                    houses.append((x + along, row + random.choice([-2.4, 2.2])))
+    set_dots(p, s, [at for at in houses if is_hill(*at)], HOME, 1.6, 0.24, 0.72)
+    set_dots(p, s, [at for at in lamps if is_hill(*at)], ALWAYS, 1.6, 0.2, 0.7)
 
     # The old town behind its first row of houses: a dot for a window under the eaves, here and there.
-    behind = zip(random.uniform(0, 890, 420), random.uniform(394, 414, 420), strict=True)
-    roofs = p.has('built') & ~s.box(638, 375, 808, 470)
+    behind = zip(random.uniform(0, 680, 330), random.uniform(394, 412, 330), strict=True)
+    roofs = p.has('built') & ~s.box(74, 400, 216, 460) & ~towers
     dots = [(x, y) for x, y in behind if roofs[int(y) - SHEET_TOP, int(x)]]
     set_dots(p, s, dots, HOME, 1.7, 0.25, 0.65)
-    set_dots(p, s, QUAY_LAMPS, ALWAYS, 2.4, 0.3, 0.95)
-    # The ski jump is lit all along.
-    light_up(p, p.has('built') & s.box(*SKI_JUMP), ALWAYS, 0.5, 0.95, 0.42)
