@@ -13,10 +13,11 @@ BARK = np.array([80, 62, 52])
 FINER = 4
 
 
-def draw_bare_trees(shape, trees, seed=5, finest=0, wide=0.206):
+def draw_bare_trees(shape, trees, seed=5, finest=0, wide=0.206, uneven=0):
     """How much light gets past the twigs: 1 is no twig, 0 is bark. shape: rows and columns of the picture. trees: for each one the
     column of its trunk, the row of its foot and how high it is, in pixels. finest: how long the last twigs are next to the
-    trunk: a big tree needs longer ones, or they fill its crown. wide: how thick the trunk is next to its length."""
+    trunk: a big tree needs longer ones, or they fill its crown. wide: how thick the trunk is next to its length. uneven: how
+    different the boughs of one tree are, from 0 to 1. With 0, all twigs of a crown end on one arc."""
     rows, columns = shape
     image = Image.new('L', (columns * FINER, rows * FINER), 255)
     draw = ImageDraw.Draw(image)
@@ -28,7 +29,10 @@ def draw_bare_trees(shape, trees, seed=5, finest=0, wide=0.206):
         if long < least:
             return
         for lean in (-0.5, 0.08, 0.55):
-            grow_branch(*to, angle + lean + random.normal(0, 0.14), long * 0.72, wide * 0.62, least)
+            share = 0.72 * (1 + uneven * random.uniform(-1, 1) if uneven else 1)
+            grow_branch(
+                *to, angle + lean + random.normal(0, 0.14), long * share, wide * 0.62, least
+            )
 
     for x, foot, height in trees:
         long = height * FINER / 3.05

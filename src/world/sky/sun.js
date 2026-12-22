@@ -166,12 +166,6 @@ export function getPlaceInPicture({ height, azimuth }, latitude) {
   };
 }
 
-// Where the sun stands in that picture, in whole grid steps. The painted views are finer.
-export function getSkyLightPosition(hour, sunTimes) {
-  const { x, y } = getPlaceInPicture(getSunPlace(hour, sunTimes), sunTimes.latitude);
-  return { x: Math.round(x), y: Math.round(y) };
-}
-
 // Counted from 0: 0 is January. The middle month of each season in the north, by the calendar.
 const MIDDLE_MONTH_OF_SEASON = {
   spring: 3,

@@ -226,7 +226,7 @@
   outline-color: var(--cream);
 }
 
-/* The key of a tab, like the M in "Mode M". */
+/* The key of a tab, like the S in "Scene S". */
 .key {
   color: var(--quiet);
   font-size: 0.85em;

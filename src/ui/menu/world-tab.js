@@ -22,8 +22,13 @@ import { showSkyRow, startSkyRow } from "./sky-row.js";
 import { showTourButtons } from "./tour-row.js";
 import { getSceneInView, getSeasonInView, isTourMode } from "../../world/camera.js";
 import { turnToPlace } from "../../world/globe/globe.js";
-import { SCENES, getScenesOfSeason } from "../../world/scenes/scene-table.js";
-import { getSeason, placeHasSeason } from "../../world/season.js";
+import {
+  SEASON_OF_SCENE,
+  getSceneTitle,
+  getScenesOfSeason,
+  getSeason,
+  placeHasSeason,
+} from "../../world/season.js";
 import {
   getMiddleMonthOfSeason,
   getPlaceSunTimes,
@@ -142,7 +147,7 @@ function followTestSeason() {
 
 // Picking a season ends the tour, and moves the date to a day in that season. A season the place does
 // not have has no button, and its key does nothing. A season with more than one scene, like summer in
-// the tropics (the beach and the bay), shows a dot for each scene. Picking the shown season again goes
+// the tropics (the beach and the harbour), shows a dot for each scene. Picking the shown season again goes
 // on to its next scene, like the next slide.
 export function setSeason(season) {
   if (!placeHasSeason(season)) {
@@ -162,10 +167,10 @@ export function setSeason(season) {
   showActiveButtons();
 }
 
-// A dot under a season button: the camera slides to that scene (see getRestIndex in camera.js). If the
+// A dot under a season button: that scene shows (see getRestIndex in camera.js). If the
 // page shows another season, the date moves to the scene's season first.
 function pickScene(sceneName) {
-  const season = SCENES[sceneName].season;
+  const season = SEASON_OF_SCENE[sceneName];
   if (getSeason(getPageTime()) !== season) {
     setTestValue("season", season);
     jumpToSeasonDate(season);
@@ -209,12 +214,12 @@ function showSceneDots(button) {
   dots.querySelectorAll(".scene-dot").forEach((dot) => {
     dot.classList.toggle("current", dot.dataset.scene === sceneInView);
   });
-  const titles = scenes.map((sceneName) => SCENES[sceneName].title).join(", ");
+  const titles = scenes.map(getSceneTitle).join(", ");
   button.title = `${SEASON_KEY_TITLES[season]}. Scenes: ${titles}. Press again for the next one.`;
 }
 
 export function showActiveButtons() {
-  // During the tour, no season button is lit, because the camera shows all of them.
+  // During the tour, no season button is lit, because the page shows all of them.
   // With the real season, none is lit either. The Now button shows that (see showWorldTab).
   const activeSeason = getTestSeason();
   seasonButtons.forEach((button) => {
@@ -230,19 +235,19 @@ export function showActiveButtons() {
   showTourButtons();
 }
 
-// The season the camera shows, for the status line, with the scene in view when the season has more
-// than one, like "summer, bay".
+// The season that shows, for the status line, with the scene in view when the season has more
+// than one, like "summer, harbour".
 function getSeasonAndScene(now) {
   const season = getSeasonInView(now);
   const sceneInView = getSceneInView();
   if (
     getScenesOfSeason(season).length < 2 ||
     sceneInView === null ||
-    SCENES[sceneInView].season !== season
+    SEASON_OF_SCENE[sceneInView] !== season
   ) {
     return season;
   }
-  return season + ", " + SCENES[sceneInView].title.toLowerCase();
+  return season + ", " + getSceneTitle(sceneInView).toLowerCase();
 }
 
 // The sun times for the menu, like "sunrise 08:12, sunset 16:02". Near the poles, some days have none.

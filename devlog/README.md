@@ -2,6 +2,18 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-22: One look
+
+- The old world that was drawn in code is gone, with its display modes like ASCII and Dots. Every place shows a painting or its real sky.
+- A PC without a graphics card shows the real sky everywhere, and a browser that cannot draw it says so. The quality and the camera moved into Settings.
+
+## 2026-12-22: Snow, rain and fog where they belong
+
+![Damstredet in the snow, Karl Johans gate on a rainy evening, Primrose Hill in fog, and the Thames with its pier](images/snow-rain-fog.jpg)
+
+- Snow lies on roofs, sills and boughs, and not on walls. Wet stones are dark, with soft light under the lamps and small puddles. Before, the street mirrored like a lake.
+- London has the green lamps of Westminster Bridge, the floating pier with its boats, the 3 white blocks before the City, and a brown river. Foggy days show Primrose Hill.
+
 ## 2026-12-22: A finer clock, the name of the scene, and weather icons
 
 ![The corner of 3 scenes with the time, and under it the place and the weather with its icon: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/finer-clock.jpg)

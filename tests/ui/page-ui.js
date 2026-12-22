@@ -165,10 +165,11 @@ describe("the title", () => {
     assert.equal(await page.textContent("#weather-text"), "Rain 3°C, wind 20 km/h");
   });
 
-  // Snow on the ground, or a dark night. Gives the letters, and how much shade lies under them.
-  const readLook = async (address) => {
-    await openPage(address);
-    await page.waitForFunction(() => document.getElementById("title").dataset.ink !== undefined);
+  // A lake with snow on the ground. Gives the letters, and how much shade lies under them.
+  const readLookOverSnow = async (hour) => {
+    const lake = "?season=winter&view=sognsvann&weather=snow&webgl=software&quality=pixel";
+    await openPage(`${lake}&hour=${hour}`, { withPaintedViews: true });
+    await page.waitForSelector("[data-view=sognsvann]:not([hidden])", { state: "attached" });
     await page.waitForTimeout(1500);
     return page.evaluate(() => {
       const title = document.getElementById("title");
@@ -180,13 +181,13 @@ describe("the title", () => {
   };
 
   it("has light letters with no shade at night", async () => {
-    const { ink, shade } = await readLook("?season=winter&hour=1&painted=off");
+    const { ink, shade } = await readLookOverSnow(1);
     assert.equal(ink, "light");
     assert.ok(shade < 0.1, `${shade} at night`);
   });
 
   it("has a shade under light letters, or dark ink, over snow", async () => {
-    const { ink, shade } = await readLook("?season=winter&hour=12&painted=off&weather=snow");
+    const { ink, shade } = await readLookOverSnow(12);
     assert.ok(ink === "dark" || shade > 0.1, `${ink} with ${shade}`);
   });
 });

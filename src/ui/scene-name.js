@@ -49,7 +49,7 @@ function startName() {
   }, NAME_SECONDS * 1000);
 }
 
-// Runs with each frame (see frame-loop.js). view: the painted view that shows now, or null for the globe and a drawn scene.
+// Runs with each frame (see frame-loop.js). view: the painted view that shows now, or null for the globe and the plain sky.
 export function showSceneName(view) {
   const key = view === null ? "" : getKey(view);
   if (key === shownKey) {

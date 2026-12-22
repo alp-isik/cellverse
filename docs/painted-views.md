@@ -44,7 +44,9 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 - **Blue ice before the sky** has the color of the sky. `flood` takes only what hangs together with the top of the picture.
 - **A single tree before a wood** needs a depth that begins with the one of the wood and is never steep. With a hard step, mist, cloud shadows and snow each draw a disc around it.
 - **What passes behind a pier or under an arch** needs its own depth: each arch is as far away as its pier, its inside a bit farther.
-- **Snow in a city** lies on what looks up. Give `keep_snow_off` (`city_masks.py`) the walls, not the roofs.
+- **A big tree near us before a wood:** toward its edge its depth goes over into the one of the wood, and only its bright leaves stay in front (`inner` in `primrose_painting.py`). Else mist draws its outline as a hard line, most of all in winter.
+- **Snow in a city** lies on what looks up. Give `keep_snow_off` (`city_masks.py`) the walls, not the roofs. Bare trees need `frost_trees`, or a wood is one white wall.
+- **What the painting has wrong or misses** can be drawn by code before the masks are made: the lamps and the pier of the Thames (`thames_lamps.py`, `thames_pier.py`), the 3 white blocks at Primrose Hill (`draw_blocks`).
 - **Falling water** (`falling_water.py`): each pixel says how long ago its water left the edge, and from which column. So the threads go around each rock and get faster.
 - **The lights of a city** stand in `tools/painted/lights/<view>.json`: each window and lamp. After a repair of the painting, check that list too, or a light glows where nothing is.
 - **A big lit hall** is not one flat color: paint its floors, columns and back wall into the glass (`light_opera` in `bjorvika_painting.py`). Its light on the water is wide and soft, the one of a lamp thin.
@@ -104,7 +106,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 ## 6. Check it
 
 - Add the view to `getPaintedCases` in `tools/screenshots/take-screenshots.js` and to `tools/speed/time-frames.js`.
-- `node tools/screenshots/take-screenshots.js after painted-<view>` takes its pictures, and `npm run speed -- --painted --slow --only=<view>` the time of a frame on a slow processor.
+- `node tools/screenshots/take-screenshots.js after painted-<view>` takes its pictures, and `npm run speed -- --slow --only=<view>` the time of a frame on a slow processor.
 - `node tools/world-check/film.js films.json <folder>` films it and finds jumps, and `still.js` there takes one picture of a real place and moment.
 - `?view=<view>` shows it at every place. Look at 4 hours, all seasons, rain, fog, snow and an upright phone. Zoom in 2 times: feet on the ground, no hard lines in the mist, light from one side.
 - **Measure its first start** on Windows with an empty cache. The driver copies each shader function into every place that calls it, so one more `airOver` or `mirroredAt` in a branch can cost 10 seconds. Pick the values in the branches, and call it once after them.
@@ -122,4 +124,3 @@ The first painting works with **color numbers**: its art holds no colors, and co
 
 - [`lake_sheets.py`](../tools/painted/lake_sheets.py) is its list: the box of each piece, its scale and its group (up to 63 colors each). `python tools/painted/cut-view.py lake <folder with the sheets>` writes `art.webp` and `art.json`. The picture is WebP without loss, because each grey value is a number.
 - [`view.js`](../src/painted/views/lake/view.js) has its pieces, their light and their places, each with a comment.
-- It is the only painting that works without a graphics card (`engine/flat-screen.js`), in the coarse quality.

@@ -4,7 +4,7 @@
   "engines": {
     "node": "^22.12.0 || >=24"
   },
-  "description": "A pixel-art world that is a live clock and a weather app at once, painted and drawn, in plain JavaScript.",
+  "description": "A pixel-art world that is a live clock and a weather app at once, in painted scenes, in plain JavaScript.",
   "scripts": {
     "dev": "vite",
     "start": "vite --open /",
@@ -15,8 +15,7 @@
     "screenshots": "node tools/screenshots/take-screenshots.js",
     "compare": "node tools/screenshots/compare-screenshots.js",
     "speed": "node tools/speed/time-frames.js",
-    "gif:tour": "node tools/gif/take-gif-frames.js tour && python tools/gif/make-gif.py tour",
-    "gif:globe": "node tools/gif/take-gif-frames.js globe && python tools/gif/make-gif.py globe",
+    "gif:globe": "node tools/gif/take-gif-frames.js && python tools/gif/make-gif.py",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

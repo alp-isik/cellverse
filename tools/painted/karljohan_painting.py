@@ -289,6 +289,8 @@ def light_city(p, s, houses, palace, hidden):
     for lamp in LIGHTS['lamps']:
         wide = max(4, 13 * lamp['reach'] / 210)
         own = (np.hypot((s.x - lamp['x']) / 0.8, s.y - lamp['y']) < wide) & (p.light > 0.6)
+        # The sky around the glass is not part of it, or it stays blue in the rain.
+        own &= ~is_sky(p.rgb, 40)
         light_up(p, own & (s.y > lamp['y'] - 0.55 * wide), ALWAYS, 0.5, 0.42, 1)
     for dial in LIGHTS['dials']:
         own = np.hypot((s.x - dial['x']) / dial['wide'], (s.y - dial['y']) / dial['high']) < 1

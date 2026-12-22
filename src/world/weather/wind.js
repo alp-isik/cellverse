@@ -1,8 +1,7 @@
-// The wind: the real wind speed, or the wind of the test weather. Pines sway harder, clouds drift
-// faster, falling leaves and petals blow further, and rain slants more.
+// The wind: the real wind speed, or the wind of the test weather. In a strong wind, what moves in a picture moves more, and the
+// clouds drift faster.
 
 import { getTestValue } from "../../core/test-values.js";
-import { isNight } from "../sky/sky-colors.js";
 import { getTestWeatherKind, getWeatherLook, weather } from "./weather.js";
 
 // A light breeze in km/h: the normal wind. Above it things move more, and under it less.
@@ -26,7 +25,7 @@ export function getWindSpeed() {
 }
 
 // The direction that the wind comes from, in degrees: from ?windfrom=, or the real one. null while it is not known.
-export function getWindFrom() {
+function getWindFrom() {
   const testDirection = Number.parseFloat(getTestValue("windfrom"));
   if (Number.isFinite(testDirection)) {
     return testDirection;
@@ -45,16 +44,6 @@ export function getWindWay(lookTo) {
   // It blows to the other side of where it comes from.
   const angle = ((from + 180 - lookTo) * Math.PI) / 180;
   return { across: Math.sin(angle), away: Math.cos(angle) };
-}
-
-// From this wind strength, the wind counts as strong: the leafy trees sway (see trees.js).
-const STRONG_WIND_STRENGTH = 1.25;
-
-export function isStrongWind() {
-  if (getWindStrength() >= STRONG_WIND_STRENGTH) {
-    return true;
-  }
-  return false;
 }
 
 // How strong the wind moves things: 1 in a light breeze, up to MAX_WIND_STRENGTH in a storm.
@@ -88,21 +77,11 @@ export function getWindTravel(time) {
 // From this wind speed in km/h, the weather is too stormy to be out.
 const STORMY_WIND_SPEED = 40;
 
-// True in a thunderstorm or a wind of STORMY_WIND_SPEED or more: the boat stays at its dock, and the
-// people and the animals stay home (see people.js and the files in life/).
+// True in a thunderstorm or a wind of STORMY_WIND_SPEED or more: nobody is out, and
+// no boat sails.
 export function isTooStormyToBeOut() {
   if (getWeatherLook().thunder || getWindSpeed() >= STORMY_WIND_SPEED) {
     return true;
   }
   return false;
-}
-
-// True by day when it is dry and not too stormy: the butterflies and the gulls fly, and the beach
-// umbrella is open.
-export function isFairWeather(sky) {
-  const look = getWeatherLook();
-  if (isNight(sky) || look.rain > 0 || look.snow > 0 || isTooStormyToBeOut()) {
-    return false;
-  }
-  return true;
 }

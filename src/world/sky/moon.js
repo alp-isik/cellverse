@@ -1,18 +1,11 @@
-// The moon: its phase from the date, where it stands over a place, its shape in the sky, and how much light it gives.
+// The moon: its phase from the date, where it stands over a place, and how much light it gives.
 // The phase goes from 0 (new moon) through 0.5 (full moon) to 1 (the next new moon).
 // A growing moon is lit on the right in the north half of the Earth, and on the left in the south.
 
-import { FINE_PIXEL, ctx, toFinePixel } from "../drawing/canvas.js";
-import { drawCircle } from "../drawing/shapes.js";
-import { getWeatherLook } from "../weather/weather.js";
 import { place } from "../../place/place.js";
 import { toRadians } from "../../core/math.js";
 import { getMoon, getPlaceInSky, getTurnTo } from "./almanac.js";
 import { getSunPlace } from "./sun.js";
-
-export const MOON_RADIUS = 10;
-const MOON_COLOR = "#f2ecd8";
-const MOON_SPOT_COLOR = "#d8d0b8";
 
 // The moon is up while its upper edge shows, with the air that bends its light, in degrees.
 const MOON_EDGE = -0.83;
@@ -57,12 +50,7 @@ export function getMoonLight(phase) {
 // the moon what getMoonStrength says. The reflection on the water uses it (see drawReflection).
 // A fuller moon also makes a clear night a bit less dark. The lights (lighthouse, windows) do not
 // change, because they use starBrightness to know it is dark.
-export function addMoonToSky(
-  skyColors,
-  moonStrength,
-  isSunUpNow,
-  cloudCover = getWeatherLook().cloudCover,
-) {
+export function addMoonToSky(skyColors, moonStrength, isSunUpNow, cloudCover) {
   if (isSunUpNow) {
     return { ...skyColors, lightStrength: 1 };
   }
@@ -87,37 +75,4 @@ export function isMoonLitOnRight(phase) {
     isLitOnRight = !isLitOnRight;
   }
   return isLitOnRight;
-}
-
-// Adds the lit part of the moon to the current path, one row at a time. The rows match the rows
-// of drawCircle. In each row, the lit share is the same as the lit share of the whole moon.
-function addLitMoonRows(position, phase) {
-  const litShare = getMoonLight(phase);
-  const roundedRadius = MOON_RADIUS + 0.25;
-  for (let dy = -MOON_RADIUS; dy <= MOON_RADIUS; dy += FINE_PIXEL) {
-    const halfWidth = toFinePixel(Math.sqrt(roundedRadius * roundedRadius - dy * dy));
-    const rowWidth = halfWidth * 2 + FINE_PIXEL;
-    const litWidth = toFinePixel(rowWidth * litShare);
-    let leftX = position.x - halfWidth;
-    if (isMoonLitOnRight(phase)) {
-      leftX = leftX + rowWidth - litWidth;
-    }
-    ctx.rect(leftX, position.y + dy, litWidth, FINE_PIXEL);
-  }
-}
-
-// Draws the moon in its phase: the whole moon with its spots, cut to the lit part.
-// A new moon has no lit part, so nothing shows.
-export function drawMoon(position, phase) {
-  ctx.save();
-  ctx.beginPath();
-  addLitMoonRows(position, phase);
-  ctx.clip();
-  ctx.fillStyle = MOON_COLOR;
-  drawCircle(position.x, position.y, MOON_RADIUS);
-  ctx.fillStyle = MOON_SPOT_COLOR;
-  ctx.fillRect(position.x - 4, position.y - 3, 3, 2);
-  ctx.fillRect(position.x + 2, position.y + 2, 2, 2);
-  ctx.fillRect(position.x - 1, position.y + 5, 2, 1);
-  ctx.restore();
 }

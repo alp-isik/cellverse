@@ -4,11 +4,9 @@
 
 import { makeBoat } from "./boat.js";
 import { getHour, makeColors } from "./colors.js";
-import { makeFlatClouds } from "./flat-clouds.js";
 import { getShifts } from "./depth.js";
 import { makeField } from "./field.js";
 import { FADE_SECONDS } from "./graphics.js";
-import { makeFlatScreen } from "./flat-screen.js";
 import { WIDTH, makeGrid } from "./grid.js";
 import { makeLand } from "./land.js";
 import {
@@ -45,9 +43,8 @@ const DRESS_STEPS = 60;
 const COLORS_EVERY_MS = 60;
 const SHADOWS_EVERY_MS = 130;
 
-// The page goes on while it is made. art: { view, sky, figures }, see art.js. isFlat: true
-// without a graphics card. Gives { draw(state), grid, screen }.
-export async function makeScene(view, art, { quality, canvas, isFlat }) {
+// The page goes on while it is made. art: { view, sky, figures }, see art.js. Gives { draw(state), grid, screen }.
+export async function makeScene(view, art, { quality, canvas }) {
   const grid = makeGrid(quality);
   const { unit } = grid;
   const layers = Object.fromEntries(view.groups.map(({ name }, i) => [name, i + 1]));
@@ -61,12 +58,8 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     ramps: figures.ramps,
     critters: CRITTER_COLORS.map(toRgb),
   });
-  const screen = isFlat
-    ? makeFlatScreen(canvas, grid)
-    : await createScreen(canvas, grid, view.water.top);
+  const screen = await createScreen(canvas, grid, view.water.top);
   const field = makeField(grid, view.ground.edge);
-  // Without a graphics card the clouds are painted pieces.
-  const flatClouds = isFlat ? makeFlatClouds(pieces, grid, view.water.top) : null;
   const land = await makeLand(view, pieces, layers, grid);
   const boat = makeBoat(view, {
     land,
@@ -206,14 +199,6 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   }
 
   function drawClouds(state, disc, shifts) {
-    if (isFlat) {
-      const { weather, cloudTravel } = state;
-      const look = { lowSun: hour.lowSun, amount: weather.clouds };
-      if (flatClouds.draw(cloudTravel, look, shifts)) {
-        screen.setNumbers("uClouds", flatClouds.field, grid.stride);
-      }
-      return;
-    }
     const eye = { row: view.horizon, lens: LENS, middle: WIDTH / 2 + shifts.clouds / unit };
     screen.drawClouds(getCloudValues(state, hour, disc, eye), {
       isAtOnce: state.isCloudAtOnce || fade === 0,

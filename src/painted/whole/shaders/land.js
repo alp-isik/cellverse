@@ -97,7 +97,7 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
   if (kind == LEAF && far <= uBlossomFar && uBlossom > 0.0 && noise(u / 1.7) * 0.75 + noise(u / 6.0) * 0.25 < uBlossom) {
     c = mix(c, vec3(1.0, 0.97, 0.95) * (0.6 + 0.6 * light), 0.9);
   }
-  if (kind == LEAF && far <= uBlossomFar && uBerries > 0.0 && random(ivec2(floor(u / 1.25))) < 0.11 * uBerries * step(0.5, noise(u / 5.0 + 40.0))) {
+  if (kind == LEAF && far <= uBlossomFar && uBerries > 0.0 && random(ivec2(floor(u / 0.84))) < 0.14 * uBerries * step(0.5, noise(u / 5.0 + 40.0))) {
     c = vec3(0.82, 0.12, 0.09) * (0.55 + 0.9 * light);
   }
   if (kind == GRASS && uDry > 0.0 && isGreen) {
