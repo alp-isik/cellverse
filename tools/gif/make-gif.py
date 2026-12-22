@@ -1,4 +1,4 @@
-# Puts the frames from take-gif-frames.js together into a GIF at the top of the README.
+# Puts the frames from take-gif-frames.js together into a GIF in media/.
 #   python tools/gif/make-gif.py tour      (or globe)
 # It needs Python with Pillow (free, the HPND license): pip install pillow
 

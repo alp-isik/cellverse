@@ -1,6 +1,31 @@
-# Sizes
+# The drawn world
 
-One scale for the whole scene (`drawing/sizes.js`). Add a row here for each new part.
+The first look of the app: scenes drawn in code. The paintings replaced it. It shows only where a painting cannot: the art does not load, there is no graphics card, or the address says `?painted=off`. **It leaves the app in version 1, and this file goes with it.**
+
+## The look
+
+- **Shore:** at world y 140 in every season, level through the joins, with a slim far shore. Sand only on summer's island and in the 2 joins next to summer. Spring and autumn end in a dark line, winter in a snow line.
+- **Joins look like real land:** next to summer the mountains sink into the sea and the far forest ends in a cape. Nothing fades in see-through, and no tree covers another one.
+- **Trees** stand on the ground of their own season, never on the walk path or before the people.
+- **Reflection only on water**, never on land or ice. A season stays drawn until its edge trees are off the screen.
+- **Buildings and landmarks** have fine pixels, their own real colors, and light from the left. The style comes from the city, else its country, else its region, else a general one (`place/place-style.js`).
+- **Winter pines** share 3 greens, one per tree. **The winter house** is a brown log cottage on a stone base, with an arched door, green shutters and a flagstone path.
+
+## The code
+
+The files: `src/world/` without `globe/`, `src/cells/` for the display modes, and `tools/landmarks/`, `tools/farms/`.
+
+- **Grid:** the screen is 320 x 180 steps (`HEIGHT`), the world 320 x 188 (`WORLD_HEIGHT`), and the screen shows it from row 8 (`VIEW_TOP`). Layers, caches and ground fills use `WORLD_HEIGHT`, only what is in front of the camera uses `HEIGHT`. `FINE_PIXEL` is half a step: use multiples of it, never `0.5`. A clip is made of boxes on whole fine pixels, because a slanted line gives mixed pixels that change from run to run.
+- **Cache:** `drawCached(name, colors, drawPart)` keeps one picture for each name. `drawPart` draws in the day colors it is given, never in the outer ones, or the part gets the night tint twice. Two scenes that show at once need two names. No raw changing number in the colors, or the part is drawn again in every frame.
+- **Light:** `drawLight` for a light that is always on, `drawNightLight` for one at night, `drawWithTintShare` for what the night darkens less.
+- **Models:** each tree, cabin or towel is a model in the list of its scene (`AUTUMN_MODELS`). `fitsPlace` says if it grows at the place.
+- **Joins:** the scenes of a place stand in a ring, with a join of half a screen between them. A pattern that goes on across a join takes the x of the world (`worldOffsetX`).
+- **Random:** `makeRandomPoints` and `pseudoRandom` need a seed that no other one in the file uses. A maker with `Math.random` runs inside `withSeededRandom`.
+- **Pictures as text** (sprites, landmarks) need a `// prettier-ignore` line above them.
+
+## Sizes
+
+One scale for all parts (`drawing/sizes.js`). A new part uses `metersToSteps(meters, groundY)` and gets a row here.
 
 We look from a hill, with our eyes 9 m above the ground. A thing that stands on the ground at y has `(y - 100) / 9` grid steps per meter: 0 at the horizon, 6.2 at the cabin (y 156), 7.8 at the bench (y 170) and 8.6 where the people walk (y 177). Use `metersToSteps(meters, groundY)` for a new part. All y values here are world y: the world is 188 rows tall, and the screen shows it from y 8 down (`VIEW_TOP` in `drawing/canvas.js`).
 

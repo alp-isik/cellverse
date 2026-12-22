@@ -1,5 +1,5 @@
 // The dark foreground frame: near-black plants in the corners of the screen, close to the camera, in
-// front of the scene and the weather (see docs/frame-study.md). Each kind of scene has its own plants
+// front of the scene and the weather. Each kind of scene has its own plants
 // (see frame-kinds.js). The frame is fixed to the screen: each corner is drawn once in its day
 // colors in the drawing cache (getCachedCanvas in canvas.js), and the tint goes over the copy.
 // ?frame=off leaves it out.
