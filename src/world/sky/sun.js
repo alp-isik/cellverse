@@ -5,7 +5,8 @@ import { getTestValue } from "../../core/test-values.js";
 import { getShownDate, getShownUtcOffsetMinutes, toShownTime } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
 import { toRadians, wrap } from "../../core/math.js";
-import { getMiddleMonthOf, getPlaceSeasons } from "../../place/climate.js";
+import { getPlaceSeasons } from "../../place/climate.js";
+import { getMiddleMonthOf } from "../../place/climate-rules.js";
 import { place } from "../../place/place.js";
 
 // How high the sun or moon climbs above the horizon, in grid steps.

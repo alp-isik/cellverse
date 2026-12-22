@@ -17,7 +17,7 @@ import { drawGrassTuft } from "./plants/grass.js";
 import { makePalmModel } from "./plants/palms.js";
 import { drawCrateStack } from "./scenes/harbour.js";
 import { drawBananaPlant } from "./scenes/rainforest.js";
-import { getWinterPineColors } from "./scenes/winter/winter.js";
+import { getWinterPineColors } from "./scenes/winter/snowy-pines.js";
 import { JOIN_WIDTH, SEASON_ORDER } from "./layout.js";
 
 // Where the trees in a join stand, in grid steps from the join's left edge.

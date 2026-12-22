@@ -16,7 +16,7 @@ import { mixColors } from "../drawing/colors.js";
 import { pseudoRandom } from "../../core/math.js";
 import { drawCircle } from "../drawing/shapes.js";
 import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
-import { drawBush } from "../plants/trees.js";
+import { drawBush } from "../plants/far-forest.js";
 import { drawFarmBuildings, getFarmSizeName, getFarmWidth } from "./farms.js";
 
 // The gravel road in the fields (see drawRoad). A season can give the road its own color, and a

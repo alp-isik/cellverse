@@ -82,7 +82,7 @@ import {
   drawDesertBase,
   drawDesertFarLand,
   getDuneTopY,
-} from "./desert.js";
+} from "./desert/desert.js";
 import {
   DRY_HILLS_COLORS,
   DRY_HILLS_MODELS,

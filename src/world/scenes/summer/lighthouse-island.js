@@ -5,7 +5,7 @@ import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel } from "../../drawing/ca
 import { pseudoRandom } from "../../../core/math.js";
 import { drawColorPicture } from "../../drawing/shapes.js";
 import { makeModel } from "../../drawing/models.js";
-import { drawBush } from "../../plants/trees.js";
+import { drawBush } from "../../plants/far-forest.js";
 import { WINDOW_LIGHT_COLOR } from "../winter/cabin.js";
 
 // The lighthouse lamp glows, so the night does not make it darker. That is why it is not in SUMMER_COLORS.

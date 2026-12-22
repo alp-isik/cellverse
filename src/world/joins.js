@@ -27,7 +27,7 @@ import {
   toFinePixel,
 } from "./drawing/canvas.js";
 import { easeInOut, pseudoRandom } from "../core/math.js";
-import { SHORE_OVERHANG } from "./plants/trees.js";
+import { SHORE_OVERHANG } from "./plants/far-forest.js";
 import { drawReflection } from "./land/water.js";
 import { ISLAND_RIGHT } from "./scenes/summer/lighthouse-island.js";
 import { SCENES } from "./scenes/scene-table.js";

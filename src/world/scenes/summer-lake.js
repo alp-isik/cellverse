@@ -20,12 +20,8 @@ import { makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
-import {
-  drawShoreForest,
-  drawShoreLine,
-  makeLeafyTreeModel,
-  makeShoreForestModels,
-} from "../plants/trees.js";
+import { makeLeafyTreeModel } from "../plants/trees.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
 import {
   drawMeadowDetails,
   drawMeadowDetailsInStrip,

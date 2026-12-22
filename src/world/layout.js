@@ -3,7 +3,7 @@
 // trees, so it loads early, and the files that use it do not need each other while they load.
 
 import { WIDTH } from "./drawing/canvas.js";
-import { SHORE_OVERHANG } from "./plants/trees.js";
+import { SHORE_OVERHANG } from "./plants/far-forest.js";
 
 // The seasons in the order they stand in the world, from left to right. After spring comes summer again.
 export const SEASON_ORDER = ["summer", "autumn", "winter", "spring"];

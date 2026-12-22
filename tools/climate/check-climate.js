@@ -100,7 +100,7 @@ async function main() {
   const grid = await importSource("place/climate-grid.js");
   const blocks = await importSource("place/block-files.js");
   const land = await importSource("place/land.js");
-  const rules = await importSource("place/climate.js");
+  const rules = await importSource("place/climate-rules.js");
 
   const failures = [];
   const notes = [];

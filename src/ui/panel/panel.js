@@ -11,26 +11,26 @@
 // ?panel=off leaves the panel out, for the screenshot, GIF and speed tools. After a few seconds
 // with no input, the panel rests out of sight (see panel-rest.js).
 
+import { readSavedFlag, saveFlag } from "../../core/storage.js";
 import { getTestValue } from "../../core/test-values.js";
-import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
+import { moveHours } from "../../core/time.js";
+import { setAboutOpen, startAboutRow } from "./about-row.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
 import { restPanelWhenIdle, startPanelRest } from "./panel-rest.js";
-import { readSavedFlag, saveFlag } from "../../core/storage.js";
-import { drawGear, lineUpIconWithText } from "../pixel-font.js";
-import { setAboutOpen, startAboutRow } from "./about-row.js";
+import { dropWeatherThePlaceLacks, stepWeather } from "./sky-row.js";
 import { startTimeFormatRow } from "./time-format-row.js";
+import { endTour, showTourButtons, startTourRow, toggleTour } from "./tour-row.js";
 import {
   dropSeasonThePlaceLacks,
   goToNow,
-  moveHours,
   setSeason,
   showActiveButtons,
   showWorldTab,
   startWorldTab,
   togglePause,
 } from "./world-tab.js";
-import { dropWeatherThePlaceLacks, stepWeather } from "./sky-row.js";
-import { endTour, showTourButtons, startTourRow, toggleTour } from "./tour-row.js";
+import { drawGear, lineUpIconWithText } from "../pixel-font.js";
+import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
 
 const demoPanel = document.getElementById("panel");
 // The city search under the place name (see city-search.js).

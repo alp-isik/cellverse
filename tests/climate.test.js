@@ -2,18 +2,18 @@
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { getPlaceSeasons } from "../src/place/climate.js";
 import {
   getBeachTreesWith,
   hasDrySummer,
   getMiddleMonthOf,
-  getPlaceSeasons,
   isHotDesertWith,
   isMediterraneanWith,
   isMildWinterWith,
   isRainforestWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
-} from "../src/place/climate.js";
+} from "../src/place/climate-rules.js";
 
 // The offline climate grid has no file for any place here, so the climate comes from the stubbed
 // Open-Meteo answers (see climate-grid.test.js for the grid).
