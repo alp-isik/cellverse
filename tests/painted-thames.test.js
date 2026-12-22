@@ -3,7 +3,13 @@
 import { describe, expect, it } from "vitest";
 import { getLitWindows } from "../src/painted/views/thames/life.js";
 import { BRIDGE_LAMPS, ROAD, getRoadPlace } from "../src/painted/views/thames/places.js";
-import { BOAT_KINDS, drawPier, getTide, getWeekday } from "../src/painted/views/thames/river.js";
+import {
+  BOAT_KINDS,
+  drawBoatTrip,
+  drawPier,
+  getTide,
+  getWeekday,
+} from "../src/painted/views/thames/river.js";
 import { getRush, getTraffic } from "../src/painted/views/thames/traffic.js";
 import { getHands } from "../src/painted/whole/clock-hands.js";
 
@@ -107,6 +113,53 @@ describe("the river", () => {
     // 2026-12-20 was a Sunday.
     expect(getWeekday(Date.UTC(2026, 11, 20) / 1000)).toBe(0);
     expect(getWeekday(Date.UTC(2026, 11, 23, 23, 59) / 1000)).toBe(3);
+  });
+});
+
+describe("a boat that goes under the bridge at night", () => {
+  // What the stage gets each half second of some trips up and down the river: the parts of the boat, and its lights.
+  const watch = () => {
+    const frames = [];
+    for (const seed of [0, 1, 2, 3, 4, 5]) {
+      for (let seconds = 0; seconds < 60; seconds += 0.5) {
+        const [parts, lights] = [[], []];
+        const stage = {
+          pieces: { riverBus: { width: 400, unit: 5 } },
+          add: (look) => look.stretch === undefined && parts.push(look),
+          addLine: () => {},
+          addGlow: (light) => lights.push(light),
+        };
+        const now = { time: seconds, hour: { lamp: 1 }, tide: 0.1 };
+        drawBoatTrip(stage, { id: "riverBus", seconds, seed }, now);
+        if (parts.length > 0) {
+          parts.sort((a, b) => a.side * (a.part[0] - b.part[0]));
+          frames.push({ parts, lights });
+        }
+      }
+    }
+    return frames;
+  };
+
+  it("is whole, and gets darker bit by bit with no line across it", () => {
+    for (const { parts } of watch()) {
+      const long = parts.reduce((sum, { part: [from, to] }) => sum + to - from, 0);
+      expect(long).toBeCloseTo(1);
+      parts.slice(1).forEach(({ alpha = 1 }, i) => {
+        expect(Math.abs(alpha - (parts[i].alpha ?? 1))).toBeLessThan(0.06);
+      });
+    }
+  });
+
+  it("shows its light only before the bridge", () => {
+    const getLight = ({ lights }) => lights[0]?.alpha ?? 0;
+    const isBeforeBridge = ({ parts }) => parts.length === 1;
+    const frames = watch();
+    const [before, under] = [true, false].map((is) =>
+      frames.filter((frame) => isBeforeBridge(frame) === is),
+    );
+    before.forEach((frame) => expect(getLight(frame)).toBeGreaterThan(0));
+    expect(Math.max(...before.map(getLight))).toBeCloseTo(0.75);
+    expect(under.some((frame) => getLight(frame) === 0)).toBe(true);
   });
 });
 

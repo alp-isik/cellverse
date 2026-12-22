@@ -69,6 +69,18 @@ WRONG_SHADOWS = [(1150, 548, 1244, 572), (1150, 580, 1340, 610), (1300, 586, 145
 # top of each one. How wide they are, and the row where the wood hides their feet.
 BLOCKS = [(300, 383, (196, 82, 66)), (325, 382, (222, 188, 84)), (355, 383, (70, 112, 176))]
 BLOCK = (20, 415)
+# The dark tower of flats beside Euston Tower: left, top, right.
+FLATS = (894, 367, 916)
+# One Blackfriars, a tower of blue glass on the south bank, with a slanted top and a belly to the right. Its edges on each row
+# of the sheet: (row, left, right).
+GLASS = [
+    (366, 798, 800),
+    (369, 793, 801),
+    (376, 792, 803),
+    (387, 791, 806),
+    (390, 791, 806),
+    (401, 790, 805),
+]
 # The meadow there, as a mean.
 MEADOW_COLOR = np.array([122, 153, 55])
 
@@ -87,8 +99,8 @@ def fix_bare(p, bare):
 
 
 def read_bare(p, bare):
-    p.bare = draw_blocks(bare.astype(float))
-    p.rgb = draw_blocks(p.rgb)
+    p.bare = draw_towers(draw_blocks(bare.astype(float)))
+    p.rgb = draw_towers(draw_blocks(p.rgb))
     p.light = p.rgb @ GREY / 255
 
 
@@ -110,6 +122,32 @@ def draw_blocks(rgb):
         room = (aside > 6) & (aside < 14) & (down < -2) & (down >= -5)
         drawn = np.where(room[..., None], [176, 178, 184], drawn)
     return drawn
+
+
+def draw_towers(rgb):
+    """Draws the dark flats and One Blackfriars, behind the low roofs."""
+    rows, columns = np.arange(rgb.shape[0])[:, None] + SHEET_TOP, np.arange(rgb.shape[1])
+    # Between the roofs only the blue hills lie behind them.
+    is_behind = (rows < 401) | (rows < 410) & (rgb[..., 2] > rgb[..., 0] + 14)
+    left, top, right = FLATS
+    aside, down = columns - left, rows - top
+    # The balconies stand out a bit, so its edges have teeth.
+    is_balcony = (down > 3) & (down % 3 > 0)
+    own = (aside >= 1 - is_balcony) & (columns < right - 1 + is_balcony) & (down >= 0)
+    shade = np.where(columns < right - 7, 1, 0.76) * np.where(is_balcony, 1, 0.78)
+    shade = np.where((down > 3) & (down % 3 == 1) & (aside % 4 > 1), 1.45 * shade, shade)
+    color = np.array([66, 72, 88]) * shade[..., None]
+    drawn = np.where((own & is_behind)[..., None], color, rgb)
+
+    at, lefts, rights = zip(*GLASS, strict=True)
+    from_, to = np.interp(rows, at, lefts), np.interp(rows, at, rights)
+    inside = np.clip(np.minimum(columns + 1 - from_, to + 1 - columns), 0, 1)
+    inside *= (rows >= at[0]) & (rows < at[-1])
+    share = np.clip((columns - from_) / np.maximum(1, to - from_), 0, 1)
+    # The sky lies in the glass: light at the left edge and in the belly, with thin lines between the floors.
+    shade = 1.2 - 0.46 * share + 0.4 * (share > 0.7) * (np.abs(rows - 389) < 2)
+    shade = np.where(rows % 3 == 0, 0.94 * shade, shade)
+    return drawn + (np.array([88, 122, 164]) * shade[..., None] - drawn) * inside[..., None]
 
 
 def describe(p):
