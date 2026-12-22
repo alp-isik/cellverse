@@ -2,26 +2,12 @@
 // Places are in units, see engine/grid.js.
 
 import { SURF } from "../../whole/shaders/surf.js";
-import { getWalkerArt } from "../../whole/art.js";
 import { makeLife } from "./life.js";
-
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-    ...getWalkerArt(),
-  };
-}
 
 export const beach = {
   id: "beach",
-  title: "Sea beach",
   isWhole: true,
-  getArt,
+  hasWalkers: true,
   // A narrow screen shows the part around this column: the edge of the water, where people stand.
   focus: 478,
   water: SURF,

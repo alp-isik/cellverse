@@ -4,22 +4,9 @@
 import { HARBOUR } from "../../whole/shaders/harbour.js";
 import { LAMPS, makeLife } from "./life.js";
 
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-  };
-}
-
 export const harbour = {
   id: "harbour",
-  title: "Harbour quay",
   isWhole: true,
-  getArt,
   // A narrow screen shows the part around this column: 2 lamps, the crane and the edge of the quay.
   focus: 240,
   water: HARBOUR,

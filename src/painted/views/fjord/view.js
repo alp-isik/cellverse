@@ -4,22 +4,9 @@
 import { SEA } from "../../whole/shaders/sea.js";
 import { makeLife } from "./life.js";
 
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-  };
-}
-
 export const fjord = {
   id: "fjord",
-  title: "Fjord",
   isWhole: true,
-  getArt,
   // A narrow screen shows the part around this column: the lighthouse and the boathouses.
   focus: 258,
   water: SEA,

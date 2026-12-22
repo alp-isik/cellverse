@@ -1,67 +1,21 @@
 // Who lives at the painted oasis, in which part of the world, and what the wind does with the sand. It follows from the
 // clock alone.
 
-import { describe, expect, it, vi } from "vitest";
-import { getSeason } from "../src/painted/engine/season.js";
-import walkerList from "../src/painted/shared/large/walkers.json";
+import { describe, expect, it } from "vitest";
 import list from "../src/painted/views/desert/fine/sprites.json";
 import { getDust, getLand, makeLife } from "../src/painted/views/desert/life.js";
 import { getJourney } from "../src/painted/whole/journey.js";
-import { MODE } from "../src/painted/whole/kinds.js";
-import { makeStage } from "../src/painted/whole/stage.js";
+import { getNames, watchLife } from "./watch-life.js";
 
-const START = 20000 * 24 * 3600;
-const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.5, isStormy: false };
 const RIYADH = { latitude: 24.7, longitude: 46.7 };
 const PHOENIX = { latitude: 33.4, longitude: -112 };
 const ALICE_SPRINGS = { latitude: -23.7, longitude: 133.9 };
 
-// All that shows in some minutes from an hour on: { moments (the sprites of each one), sounds, values }.
-function watch({ day = 0, clock = 9, minutes = 60, step = 2, weather = {}, ...more }) {
-  const { place = RIYADH, yearMonth = 4.5 } = more;
-  const drawn = [];
-  const life = makeLife({
-    stage: {
-      ...makeStage(list.pieces),
-      add: (sprite) => drawn.push(sprite),
-      addFigure: () => drawn.push({ piece: "walker" }),
-      addLine: () => {},
-      addGlow: () => {},
-    },
-    art: { walkerList },
-    screen: { setPalettes: vi.fn() },
-  });
-  const moments = [];
-  let info;
-  for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-    drawn.length = 0;
-    const hour = clock + seconds / 3600;
-    const night = hour < 5 || hour > 20 ? 1 : 0;
-    info = life.draw({
-      time: START + day * 24 * 3600 + hour * 3600,
-      clock: hour,
-      hour: {
-        night,
-        lamp: night,
-        beams: 1 - night,
-        lowSun: 0,
-        shadow: 0.6,
-        mist: [200, 220, 240],
-      },
-      season: getSeason({ at: 1 }),
-      yearMonth,
-      place,
-      weather: { ...CLEAR, ...weather },
-      sun: { x: 320, y: 40, isSun: night === 0, height: 40 },
-      cloudTravel: 0,
-      getWind: () => 0.4,
-    });
-    moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow));
-  }
-  return { moments, ...info };
+// All that shows in some minutes from an hour on (see watch-life.js).
+function watch({ clock = 9, minutes = 60, step = 2, place = RIYADH, yearMonth = 4.5, ...more }) {
+  const season = { at: 1 };
+  return watchLife({ makeLife, list }, { clock, minutes, step, place, yearMonth, season, ...more });
 }
-
-const getNames = ({ moments }) => new Set(moments.flat().map(({ piece }) => piece));
 
 describe("getJourney", () => {
   const way = { length: 10, speed: 2, stops: [{ at: 4, wait: 5 }] };

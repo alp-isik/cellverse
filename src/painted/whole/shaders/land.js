@@ -1,6 +1,7 @@
 // Paints everything that stands still: the big painting in the light of the hour, with its season, the wind in its
 // leaves, and its water. It also writes how far each pixel is, so a figure can walk behind a rock.
 
+import { CHANGE } from "../../engine/shaders.js";
 import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
@@ -142,18 +143,15 @@ vec3 sandOver(vec3 day, vec2 u, float away) {
   return mix(day, vec3(1.0, 0.87, 0.64) * (0.35 + 0.65 * lightness(day) / 0.75), 0.75 * streak * uSandDrift);
 }
 
+${CHANGE}
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = inHeat((vec2(p) + 0.5) / uPixels);
   ivec2 at = onArt(ivec2(u * uScale));
   gl_FragDepth = texelFetch(uMask, at, 0).g;
-  // A new season comes in clumps. Until then a pixel keeps the old one.
-  if (uChange < 1.0) {
-    float turn = 0.5 * noise(u / 24.0) + 0.26 * noise(u / 6.0) + 0.2 * random(p) + 0.18 * u.y / 360.0;
-    if (turn > 0.12 + 0.9 * uChange) {
-      color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
-      return;
-    }
+  if (isOld(p, u)) {
+    color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
+    return;
   }
   int still = materialAt(at);
   bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN);

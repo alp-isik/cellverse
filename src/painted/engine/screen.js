@@ -1,67 +1,27 @@
 // Shows the numbers of a frame with the graphics card (WebGL 2). The numbers are textures, and the colors of the hour
 // are one small texture, so a new hour changes 256 x 256 colors and not a million pixels.
 
+import { copyFrame, makePrograms, makeTexture, openCanvas } from "./graphics.js";
 import { HEIGHT, WIDTH } from "./grid.js";
 import { CORNERS, LAMPS, PAINT, PATHS, RINGS, SHOW } from "./shaders.js";
 
 const TABLE_SIZE = 256;
-
-// Compiles the 2 programs. It takes a second the first time, so the browser does it beside the page: asking for the
-// result too early would stop the page until it is there.
-async function makePrograms(gl) {
-  const programs = [PAINT, SHOW].map((code) => {
-    const program = gl.createProgram();
-    const shaders = [
-      [gl.VERTEX_SHADER, CORNERS],
-      [gl.FRAGMENT_SHADER, code],
-    ].map(([type, text]) => {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, text);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      return shader;
-    });
-    gl.linkProgram(program);
-    return { program, shaders };
-  });
-  const parallel = gl.getExtension("KHR_parallel_shader_compile");
-  const isDone = ({ program }) =>
-    parallel === null || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
-  while (!programs.every(isDone) && !gl.isContextLost()) {
-    await new Promise((resolve) => setTimeout(resolve, 15));
-  }
-  return programs.map(({ program, shaders }) => {
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const reasons = shaders.map((shader) => gl.getShaderInfoLog(shader));
-      throw new Error("The shaders do not work: " + [gl.getProgramInfoLog(program), ...reasons]);
-    }
-    const places = new Map();
-    const at = (name) => {
-      if (!places.has(name)) {
-        places.set(name, gl.getUniformLocation(program, name));
-      }
-      return places.get(name);
-    };
-    return { program, at };
-  });
-}
+// The slot of the finished picture, after the ones of the numbers.
+const SHOW_SLOT = 8;
 
 export async function createScreen(canvas, grid) {
-  const gl = canvas.getContext("webgl2", {
-    alpha: false,
-    antialias: false,
-    depth: false,
-    powerPreference: "high-performance",
-  });
-  if (gl === null) {
-    throw new Error("The graphics card gave no canvas.");
-  }
-  const [paint, shower] = await makePrograms(gl);
+  const gl = openCanvas(canvas);
+  const [paint, shower] = await makePrograms(gl, [
+    [CORNERS, PAINT],
+    [CORNERS, SHOW],
+  ]);
   gl.bindVertexArray(gl.createVertexArray());
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uCity", "uOld"];
-  const textures = Object.fromEntries(names.map((name) => [name, makeTexture(gl.NEAREST)]));
-  const picture = makeTexture(gl.LINEAR);
+  const textures = Object.fromEntries(
+    names.map((name) => [name, makeTexture(gl, SHOW_SLOT, gl.NEAREST)]),
+  );
+  const picture = makeTexture(gl, SHOW_SLOT, gl.LINEAR);
   const frame = makeFrame(picture);
   const oldFrame = makeFrame(textures.uOld);
   use("uOld");
@@ -77,20 +37,9 @@ export async function createScreen(canvas, grid) {
   gl.uniform1i(paint.at("uMargin"), grid.margin);
   gl.uniform1i(paint.at("uFine"), grid.unit > 1 ? 1 : 0);
 
-  function makeTexture(filter) {
-    const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + 8);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return texture;
-  }
-
   // A texture as big as the picture, to paint in.
   function makeFrame(texture) {
-    gl.activeTexture(gl.TEXTURE0 + 8);
+    gl.activeTexture(gl.TEXTURE0 + SHOW_SLOT);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, grid.width, grid.height);
     const buffer = gl.createFramebuffer();
@@ -187,10 +136,7 @@ export async function createScreen(canvas, grid) {
 
   // Keeps the picture of the last frame as the old one, for a change that comes over it pixel by pixel.
   function keepPicture() {
-    const { width, height } = grid;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldFrame);
-    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    copyFrame(gl, frame, oldFrame, grid);
   }
 
   const lists = { uHalo: 4, uPool: 4, uLampPower: 3, uPath: 4, uPathLook: 2, uRing: 4, uBands: 3 };
@@ -246,9 +192,9 @@ export async function createScreen(canvas, grid) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(shower.program);
-    gl.activeTexture(gl.TEXTURE0 + 8);
+    gl.activeTexture(gl.TEXTURE0 + SHOW_SLOT);
     gl.bindTexture(gl.TEXTURE_2D, picture);
-    gl.uniform1i(shower.at("uPicture"), 8);
+    gl.uniform1i(shower.at("uPicture"), SHOW_SLOT);
     gl.uniform4f(shower.at("uCut"), cut.x, cut.y, cut.width, cut.height);
     gl.uniform2f(shower.at("uWindow"), canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

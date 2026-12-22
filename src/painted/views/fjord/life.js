@@ -2,7 +2,7 @@
 // on the stairs, and now and then an eagle or a whale.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawBoat, makeTrip } from "../../whole/boats.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, toPicture } from "../../whole/floor.js";
@@ -237,7 +237,7 @@ export function makeLife({ stage }) {
   ];
 
   function drawMoments({ time, hour, weather }) {
-    const isRough = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
+    const isRough = isRoughWeather(weather);
     for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
       if (event.id === "eagle") {
         drawEagle(event);

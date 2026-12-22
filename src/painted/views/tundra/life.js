@@ -3,7 +3,7 @@
 // only where it really lives (see lands.js), and Antarctica has penguins, skuas and a station that sends up its weather
 // balloon. What swims and floats is in water-life.js. It follows from the clock and the time of the year alone.
 
-import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { isIn } from "../../whole/calendar.js";
@@ -39,9 +39,7 @@ import {
   WATER_EDGE,
 } from "./places.js";
 import { makeWaterLife } from "./water-life.js";
-
-const DAY_SECONDS = 24 * 3600;
-const WARM = [1, 0.76, 0.42];
+import { LAMP_LIGHT } from "../../whole/stage.js";
 
 const CLOUDS = [
   { piece: "cloudLow", x: 330, y: 118, size: 0.9, speed: 0.4, from: 0 },
@@ -166,16 +164,9 @@ function getState({ clock, weather, season, yearMonth }, home) {
 }
 
 export function makeLife({ stage }) {
-  const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE });
+  const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE, grass: 0.04 });
+  const { drawOnWay } = floor;
   const water = makeWaterLife(stage, floor);
-
-  // Somebody on a way over the floor. pieces: the pictures of the walk. long: how many meters each one lasts.
-  function drawOnWay(way, meters, { pieces, long, isBack = false, nearer = 0, up = 0 }, now) {
-    const { x, foot, side } = way.at(meters);
-    const piece = pieces[Math.floor(meters / long) % pieces.length];
-    const place = { x, foot: foot + nearer, side: isBack ? -side : side, wade: 0.04, up };
-    floor.draw(piece, place, now);
-  }
 
   function drawHome(now, name) {
     const { clock, hour, weather, season } = now;
@@ -196,7 +187,7 @@ export function makeLife({ stage }) {
       return;
     }
     const isLate = clock > 23 || clock < 5.5;
-    const light = { color: WARM, far: far - 0.008, alpha: 0.9 * hour.lamp };
+    const light = { color: LAMP_LIGHT, far: far - 0.008, alpha: 0.9 * hour.lamp };
     windows.forEach((place, i) => {
       // Late at night only a few people are awake.
       if (!isLate || i % 4 === 0) {
@@ -228,7 +219,7 @@ export function makeLife({ stage }) {
       }
       if (lead.stop === -1) {
         const pieces = ["reindeer1", "reindeer2"];
-        drawOnWay(way, meters, { pieces, long: 0.5, nearer }, now);
+        drawOnWay(way, meters, { pieces, steps: 0.5, nearer }, now);
         return;
       }
       const { x, foot } = way.at(meters);
@@ -295,7 +286,7 @@ export function makeLife({ stage }) {
         const slides = season.snow > SNOW_COVER && getRandom(slot, 67) > 0.7;
         const pieces = slides ? ["adelieSlides"] : ["adelie1", "adelie2"];
         const meters = isBack ? length - walked : walked;
-        drawOnWay(PENGUIN_WAY, meters, { pieces, long: 0.16, isBack }, now);
+        drawOnWay(PENGUIN_WAY, meters, { pieces, steps: 0.16, isBack }, now);
       }
     }
     // The last step is a jump into the water.
@@ -364,7 +355,7 @@ export function makeLife({ stage }) {
   }
 
   // Somebody who crosses the picture on a way, from one side or the other.
-  function cross(way, { seconds, seed }, { pieces, speed, long, hop = 0 }, now) {
+  function cross(way, { seconds, seed }, { pieces, speed, steps, hop = 0 }, now) {
     const walked = seconds * speed;
     if (walked > way.length) {
       return;
@@ -372,11 +363,11 @@ export function makeLife({ stage }) {
     const isBack = getRandom(seed, 131) > 0.5;
     const meters = isBack ? way.length - walked : walked;
     const up = hop * Math.abs(Math.sin(meters * 4));
-    drawOnWay(way, meters, { pieces, long, isBack, up }, now);
+    drawOnWay(way, meters, { pieces, steps, isBack, up }, now);
   }
 
   // light: where its lamp is, in units of the sprite from the middle of its foot.
-  function drawVehicle(event, { pieces, speed, long, light }, now) {
+  function drawVehicle(event, { pieces, speed, steps, light }, now) {
     const { length } = RIDE_WAY;
     const way = event.seconds * speed;
     if (way > length) {
@@ -387,11 +378,15 @@ export function makeLife({ stage }) {
     const goes = isBack ? -side : side;
     const trail = { x: x - goes * 20, foot, side: goes, seconds: event.seconds, dry: 1, brown: 0 };
     drawTrail(stage, floor, { ...trail, amount: 0.12 * speed }, now);
-    cross(RIDE_WAY, event, { pieces, speed, long }, now);
+    cross(RIDE_WAY, event, { pieces, speed, steps }, now);
     if (light !== undefined && now.hour.lamp > 0) {
       const size = floor.getSize(foot);
       const at = { x: x + goes * light.x * size, y: foot - light.y * size };
-      const look = { color: WARM, far: floor.getFar(foot) - 0.004, alpha: 0.9 * now.hour.lamp };
+      const look = {
+        color: LAMP_LIGHT,
+        far: floor.getFar(foot) - 0.004,
+        alpha: 0.9 * now.hour.lamp,
+      };
       stage.addGlow({ ...at, radius: 17, ...look, star: 2 });
     }
   }
@@ -405,7 +400,7 @@ export function makeLife({ stage }) {
       return;
     }
     if (at.stop === -1) {
-      drawOnWay(BEAR_WAY, at.meters, { pieces: ["bear1", "bear2"], long: 0.8 }, now);
+      drawOnWay(BEAR_WAY, at.meters, { pieces: ["bear1", "bear2"], steps: 0.8 }, now);
       return;
     }
     const { x, foot, side } = BEAR_WAY.at(at.meters);
@@ -422,7 +417,7 @@ export function makeLife({ stage }) {
     }
     const seconds = (now.clock - hour) * 3600;
     const { length } = BALLOON_WAY;
-    const walk = { pieces: ["scientist1", "scientist2"], long: 0.62 };
+    const walk = { pieces: ["scientist1", "scientist2"], steps: 0.62 };
     const speed = 1.15;
     const there = length / speed;
     const free = there + 9;
@@ -471,15 +466,15 @@ export function makeLife({ stage }) {
   }
 
   const walkers = {
-    woman: { pieces: ["woman1", "woman2"], speed: 1.2, long: 0.62 },
-    fisher: { pieces: ["fisher1", "fisher2"], speed: 1.05, long: 0.62 },
-    boy: { pieces: ["boy1", "boy2"], speed: 0.95, long: 0.45 },
-    scientist: { pieces: ["scientist1", "scientist2"], speed: 1.2, long: 0.62 },
+    woman: { pieces: ["woman1", "woman2"], speed: 1.2, steps: 0.62 },
+    fisher: { pieces: ["fisher1", "fisher2"], speed: 1.05, steps: 0.62 },
+    boy: { pieces: ["boy1", "boy2"], speed: 0.95, steps: 0.45 },
+    scientist: { pieces: ["scientist1", "scientist2"], speed: 1.2, steps: 0.62 },
   };
   const vehicles = {
-    snowmobile: { pieces: ["snowmobile"], speed: 8, long: 1, light: { x: 34, y: 27 } },
-    sled: { pieces: ["sled1", "sled2"], speed: 3.6, long: 0.9 },
-    vehicle: { pieces: ["snowVehicle"], speed: 2.4, long: 1, light: { x: 55, y: 88 } },
+    snowmobile: { pieces: ["snowmobile"], speed: 8, steps: 1, light: { x: 34, y: 27 } },
+    sled: { pieces: ["sled1", "sled2"], speed: 3.6, steps: 0.9 },
+    vehicle: { pieces: ["snowVehicle"], speed: 2.4, steps: 1, light: { x: 55, y: 88 } },
   };
 
   // Gives the wake of the boat, or null.
@@ -488,7 +483,7 @@ export function makeLife({ stage }) {
     const fox = {
       pieces: [now.season.snow > 0.3 ? "whiteFox" : "brownFox"],
       speed: 2.1,
-      long: 1,
+      steps: 1,
       hop: 0.7,
     };
     const draws = {

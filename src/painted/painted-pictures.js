@@ -78,7 +78,13 @@ async function makePiecesScene(view, quality, canvas) {
 async function load(view, quality) {
   const key = view.id + " " + quality;
   const failures = pictures.get(key)?.failures ?? 0;
-  const entry = { canvas: null, scene: null, failures, failedAt: null, wantedAt: performance.now() };
+  const entry = {
+    canvas: null,
+    scene: null,
+    failures,
+    failedAt: null,
+    wantedAt: performance.now(),
+  };
   pictures.set(key, entry);
   try {
     const canvas = document.createElement("canvas");
@@ -87,7 +93,7 @@ async function load(view, quality) {
     canvas.setAttribute("aria-hidden", "true");
     canvas.hidden = true;
     const scene = view.isWhole
-      ? await makeWholeScene(view, await loadWholeArt(view.getArt(quality)), { quality, canvas })
+      ? await makeWholeScene(view, await loadWholeArt(view, quality), { quality, canvas })
       : await makePiecesScene(view, quality, canvas);
     Object.assign(entry, { canvas, scene });
     background.before(canvas);

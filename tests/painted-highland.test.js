@@ -1,56 +1,19 @@
 // Who lives in the painted high dry land, in which land and at which hour. It follows from the clock alone.
 
 import { describe, expect, it } from "vitest";
-import { getSeason } from "../src/painted/engine/season.js";
 import list from "../src/painted/views/highland/fine/sprites.json";
 import { getLand, makeLife } from "../src/painted/views/highland/life.js";
-import { MODE } from "../src/painted/whole/kinds.js";
-import { makeStage } from "../src/painted/whole/stage.js";
+import { getNames, watchLife } from "./watch-life.js";
 
-const START = 20000 * 24 * 3600;
-const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.6, isStormy: false };
 const LA_PAZ = { latitude: -16.5, longitude: -68.15 };
 const LHASA = { latitude: 29.65, longitude: 91.1 };
 const KASHGAR = { latitude: 39.47, longitude: 75.99 };
 
-// All that shows in some minutes from an hour on: { moments (the sprites of each one), glows, lines, values }.
-function watch({ place = LA_PAZ, yearMonth = 6.5, clock = 10, minutes = 90, step = 2, ...more }) {
-  const { weather = {}, season = {} } = more;
-  const drawn = [];
-  let glows = 0;
-  let lines = 0;
-  const life = makeLife({
-    stage: {
-      ...makeStage(list.pieces),
-      add: (sprite) => drawn.push(sprite),
-      addLine: () => (lines += 1),
-      addGlow: () => (glows += 1),
-    },
-  });
-  const moments = [];
-  let info;
-  for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-    drawn.length = 0;
-    const hour = clock + seconds / 3600;
-    const night = hour < 5 || hour > 20 ? 1 : 0;
-    info = life.draw({
-      time: START + hour * 3600,
-      clock: hour % 24,
-      hour: { night, lamp: night, beams: 1 - night, lowSun: 0, shadow: 0.6 },
-      season: getSeason({ at: 0.4, dry: 1, ...season }),
-      yearMonth,
-      place,
-      weather: { ...CLEAR, ...weather },
-      sun: { x: 320, y: 40, isSun: night === 0, height: 40 },
-      cloudTravel: 0,
-      getWind: () => 0.4,
-    });
-    moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow && mode !== MODE.mirror));
-  }
-  return { moments, glows, lines, ...info };
+// All that shows in some minutes from an hour on (see watch-life.js).
+function watch({ clock = 10, minutes = 90, step = 2, place = LA_PAZ, yearMonth = 6.5, ...more }) {
+  const season = { at: 0.4, dry: 1, ...more.season };
+  return watchLife({ makeLife, list }, { clock, minutes, step, place, yearMonth, ...more, season });
 }
-
-const getNames = ({ moments }) => new Set(moments.flat().map(({ piece }) => piece));
 
 describe("the high dry land", () => {
   it("knows its lands", () => {

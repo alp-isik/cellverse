@@ -1,0 +1,68 @@
+// Shared by the tests of the painted views: lets the life of a view run for some minutes with no graphics card, and tells
+// who was there.
+
+import { DAY_SECONDS } from "../src/painted/engine/math.js";
+import { getSeason } from "../src/painted/engine/season.js";
+import walkerList from "../src/painted/shared/large/walkers.json";
+import { MODE } from "../src/painted/whole/kinds.js";
+import { makeStage } from "../src/painted/whole/stage.js";
+
+const START = 20000 * DAY_SECONDS;
+const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.5, isStormy: false };
+
+// view: { makeLife, list (its sprites) }. From an hour (clock) on, on one or more days, every step seconds. dusk: the hour
+// when the night begins, or night: 0 or 1 for all of it. season: the time of the year, see getSeason. weather: what is not
+// clear and calm. now: all else that the view asks for, like the place.
+// Gives { moments (the sprites of each one, without shadows and mirror images), glows, lines }, and what the last draw gave.
+export function watchLife(
+  { makeLife, list },
+  { clock, minutes, step, day = 0, days = 1, dusk = 20, night, season, weather, ...now },
+) {
+  const drawn = [];
+  const count = { glows: 0, lines: 0 };
+  const life = makeLife({
+    stage: {
+      ...makeStage(list.pieces),
+      add: (sprite) => drawn.push(sprite),
+      addFigure: () => drawn.push({ piece: "walker" }),
+      addLine: () => (count.lines += 1),
+      addGlow: () => (count.glows += 1),
+    },
+    art: { walkerList },
+    screen: { setPalettes: () => {} },
+  });
+  const moments = [];
+  let info;
+  for (let today = day; today < day + days; today++) {
+    for (let seconds = 0; seconds < minutes * 60; seconds += step) {
+      drawn.length = 0;
+      const hour = clock + seconds / 3600;
+      const dark = night ?? (hour < 5 || hour > dusk ? 1 : 0);
+      info = life.draw({
+        time: START + today * DAY_SECONDS + hour * 3600,
+        clock: hour % 24,
+        hour: {
+          night: dark,
+          lamp: dark,
+          beams: 1 - dark,
+          lowSun: 0,
+          shadow: 0.6,
+          mist: [200, 220, 240],
+        },
+        season: getSeason(season),
+        weather: { ...CLEAR, ...weather },
+        sun: { x: 320, y: 40, isSun: dark === 0, height: 40 },
+        cloudTravel: 0,
+        getWind: () => 0.4,
+        ...now,
+      });
+      moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow && mode !== MODE.mirror));
+    }
+  }
+  return { moments, ...count, ...info };
+}
+
+// The names of all sprites that showed.
+export function getNames({ moments }) {
+  return new Set(moments.flat().map(({ piece }) => piece));
+}

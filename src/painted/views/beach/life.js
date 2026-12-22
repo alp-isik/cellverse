@@ -1,8 +1,8 @@
 // What lives at the beach: the big wave and who rides it, walkers and a couple at the edge of the water, a girl with a
 // kite, sandpipers that run from the waves, gulls, a sail and a dog.
 
-import { getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
+import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawBigWave } from "../../whole/big-wave.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
@@ -17,7 +17,6 @@ const HORIZON = 207.5;
 // How high we stand over the sand, in meters.
 const EYE = 2.4;
 
-const DAY_SECONDS = 24 * 3600;
 // The big wave stands on the row of foam that comes in with it: how that row lies at the left edge (see big-wave.js).
 const WAVE_WAY = { reach: 205, horizon: HORIZON, tilt: -0.055 };
 
@@ -171,12 +170,8 @@ export function makeLife({ stage, art, screen }) {
   function drawStrollers(now) {
     const { time, clock, season, weather } = now;
     const isWet = weather.rain > 0.3 || weather.isStormy;
-    for (const actor of strolls.getActors({ time, clock, isCold: !season.isWarm, isWet })) {
-      walkers.draw(actor, getGround(now, actor));
-      if (actor.owner) {
-        walkers.drawLeash(actor.owner, actor);
-      }
-    }
+    const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet });
+    walkers.drawAll(actors, (actor) => getGround(now, actor));
   }
 
   // Somebody on the way to a place or back, from the side.
@@ -369,7 +364,7 @@ export function makeLife({ stage, art, screen }) {
 
   function draw(now) {
     const { time, hour, weather, season } = now;
-    const isRough = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
+    const isRough = isRoughWeather(weather);
     drawClouds(stage, CLOUDS, now);
     drawSail(now);
     // Only in summer and by day somebody is out there on a board.

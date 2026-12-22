@@ -2,7 +2,7 @@
 // come to drink, giraffes at the acacias, zebras or zebus in the grass, guineafowl, hornbills, vultures, and the dust of the
 // dry season. It follows from the clock alone.
 
-import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";
@@ -10,12 +10,11 @@ import { getDepth } from "../../whole/floor.js";
 import { drawPercher } from "../../whole/percher.js";
 import { drawShower } from "../../whole/shower.js";
 import { makeStanding } from "../../whole/standing.js";
+import { LAMP_LIGHT } from "../../whole/stage.js";
 
 const HORIZON = 230;
 // We sit on the ground, so our eyes are this many meters over it.
 const EYE = 1.35;
-const DAY_SECONDS = 24 * 3600;
-const WARM = [1, 0.76, 0.42];
 const FIREFLY = [0.78, 1, 0.42];
 
 const CLOUDS = [
@@ -342,7 +341,7 @@ export function makeLife({ stage }) {
   function drawVillage({ hour }) {
     if (hour.lamp > 0) {
       for (const [i, x] of VILLAGE.entries()) {
-        const light = { color: WARM, far: getDepth(38), alpha: 0.85 * hour.lamp };
+        const light = { color: LAMP_LIGHT, far: getDepth(38), alpha: 0.85 * hour.lamp };
         stage.addGlow({ x, y: 229 - 0.6 * (i % 2), radius: 2.6, ...light, star: 2 });
       }
     }

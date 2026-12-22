@@ -2,7 +2,7 @@
 // ducks that swim in the fields, egrets, butterflies, a scarecrow, and mist that climbs out of the forest. It follows from
 // the clock alone.
 
-import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
@@ -14,7 +14,6 @@ import { makeWalkers } from "../../whole/walkers.js";
 const HORIZON = 10;
 // How high we stand over the floor that the steps are, in meters.
 const EYE = 14.9;
-const DAY_SECONDS = 24 * 3600;
 const WARM = [1, 0.74, 0.38];
 const FIREFLY = [0.8, 1, 0.42];
 const DROP = [0.8, 0.9, 1];
@@ -274,12 +273,8 @@ export function makeLife({ stage, art, screen }) {
   function drawPeople(now) {
     const { time, clock, weather } = now;
     const isWet = weather.rain > 0.3 || weather.isStormy;
-    for (const actor of strolls.getActors({ time, clock, isCold: false, isWet })) {
-      walkers.draw(actor, { shadow: 0.25 * now.hour.shadow });
-      if (actor.owner) {
-        walkers.drawLeash(actor.owner, actor);
-      }
-    }
+    const actors = strolls.getActors({ time, clock, isCold: false, isWet });
+    walkers.drawAll(actors, () => ({ shadow: 0.25 * now.hour.shadow }));
   }
 
   // It grazes, looks at us, and at noon it lies in the mud.

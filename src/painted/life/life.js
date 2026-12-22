@@ -8,7 +8,7 @@ import { getWind } from "../engine/wind.js";
 import { makeBirds } from "./birds.js";
 import { drawBoat } from "./boat.js";
 import { makeCritters } from "./critters.js";
-import { getMoments } from "./moments.js";
+import { getMoments, isRoughWeather } from "./moments.js";
 import { getResident } from "./resident.js";
 import { drawSmoke } from "./smoke.js";
 import { makeVisits } from "./visits.js";
@@ -66,7 +66,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit }) {
   function draw(now) {
     const { time, clock, hour, season, weather, light, shifts } = now;
     const getShift = (row) => shifts.getRow(row);
-    const isRough = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
+    const isRough = isRoughWeather(weather);
     visits.plan(time, {
       clock,
       isCold: !season.isWarm,

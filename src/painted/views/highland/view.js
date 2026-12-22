@@ -3,29 +3,13 @@
 // rains, and bare most of the year. Places are in units, see engine/grid.js.
 
 import { POND } from "../../whole/shaders/pond.js";
-import { getWalkerArt } from "../../whole/art.js";
 import { makeLife } from "./life.js";
 import { HORIZON } from "./places.js";
 
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    // The same place at the end of the dry season.
-    bare: at("bare.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-    ...getWalkerArt(),
-  };
-}
-
 export const highland = {
   id: "highland",
-  title: "High dry land",
   isWhole: true,
-  getArt,
+  hasBare: true,
   // Green, bare earth, snow and ice follow the rain and the warmth of each month (see getHighLandYear in season-stage.js).
   isHighLand: true,
   // A narrow screen shows the part around this column: the top of the ice mountain, the lake and the path.

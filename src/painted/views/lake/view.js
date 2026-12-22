@@ -17,7 +17,6 @@ function getArt(quality) {
 
 export const lake = {
   id: "lake",
-  title: "Lake park",
   getArt,
 
   // The painted groups: how each stands in the light (look, see engine/colors.js), what the wind does with it, and its

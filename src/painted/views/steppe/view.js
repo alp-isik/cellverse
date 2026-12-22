@@ -3,28 +3,13 @@
 // white in winter. Places are in units, see engine/grid.js.
 
 import { FOUNTAIN } from "../../whole/shaders/fountain.js";
-import { getWalkerArt } from "../../whole/art.js";
 import { makeLife } from "./life.js";
-
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    // The same place in late autumn: gold grass and a bare tree.
-    bare: at("bare.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-    ...getWalkerArt(),
-  };
-}
 
 export const steppe = {
   id: "steppe",
-  title: "Steppe",
   isWhole: true,
-  getArt,
+  hasBare: true,
+  hasWalkers: true,
   // Green, gold and snow follow the warmth and the rain of each month (see getSteppeYear in season-stage.js).
   isSteppe: true,
   // A narrow screen shows the part around this column: the lone tree, the road and the poles.

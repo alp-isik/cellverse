@@ -1,15 +1,10 @@
 // Who lives on the painted steppe, in which land and at which time of the year. It follows from the clock alone.
 
-import { describe, expect, it, vi } from "vitest";
-import { getSeason } from "../src/painted/engine/season.js";
-import walkerList from "../src/painted/shared/large/walkers.json";
+import { describe, expect, it } from "vitest";
 import list from "../src/painted/views/steppe/fine/sprites.json";
 import { getLand, makeLife } from "../src/painted/views/steppe/life.js";
-import { MODE } from "../src/painted/whole/kinds.js";
-import { makeStage } from "../src/painted/whole/stage.js";
+import { getNames, watchLife } from "./watch-life.js";
 
-const START = 20000 * 24 * 3600;
-const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.6, isStormy: false };
 const KONYA = { latitude: 37.9, longitude: 32.5 };
 const ASTANA = { latitude: 51.2, longitude: 71.4 };
 const ULAANBAATAR = { latitude: 47.9, longitude: 106.9 };
@@ -20,46 +15,14 @@ const JULY = { yearMonth: 6.6, at: 1, dry: 1 };
 const NOVEMBER = { yearMonth: 10.6, at: 2.5, dry: 1 };
 const JANUARY = { yearMonth: 0.6, at: 4, dry: 1 };
 
-// All that shows in some minutes from an hour on: { moments (the sprites of each one), glows, sounds, values }.
-function watch({ when = MAY, day = 0, clock = 10, minutes = 60, step = 2, ...more }) {
-  const { place = KONYA, weather = {} } = more;
-  const drawn = [];
-  let glows = 0;
-  const life = makeLife({
-    stage: {
-      ...makeStage(list.pieces),
-      add: (sprite) => drawn.push(sprite),
-      addFigure: () => drawn.push({ piece: "walker" }),
-      addLine: () => {},
-      addGlow: () => (glows += 1),
-    },
-    art: { walkerList },
-    screen: { setPalettes: vi.fn() },
-  });
-  const moments = [];
-  let info;
-  for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-    drawn.length = 0;
-    const hour = clock + seconds / 3600;
-    const night = hour < 5 || hour > 20.5 ? 1 : 0;
-    info = life.draw({
-      time: START + day * 24 * 3600 + hour * 3600,
-      clock: hour,
-      hour: { night, lamp: night, beams: 1 - night, lowSun: 0, shadow: 0.6 },
-      season: getSeason({ at: when.at, dry: when.dry }),
-      yearMonth: when.yearMonth,
-      place,
-      weather: { ...CLEAR, ...weather },
-      sun: { x: 320, y: 40, isSun: night === 0, height: 40 },
-      cloudTravel: 0,
-      getWind: () => 0.4,
-    });
-    moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow));
-  }
-  return { moments, glows, ...info };
+// All that shows in some minutes from an hour on (see watch-life.js).
+function watch({ when = MAY, clock = 10, minutes = 60, step = 2, place = KONYA, ...more }) {
+  const { yearMonth, ...season } = when;
+  return watchLife(
+    { makeLife, list },
+    { clock, minutes, step, dusk: 20.5, place, yearMonth, season, ...more },
+  );
 }
-
-const getNames = ({ moments }) => new Set(moments.flat().map(({ piece }) => piece));
 
 describe("the steppe", () => {
   it("knows its lands", () => {

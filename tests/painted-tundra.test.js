@@ -2,15 +2,11 @@
 // alone.
 
 import { describe, expect, it } from "vitest";
-import { getSeason } from "../src/painted/engine/season.js";
 import list from "../src/painted/views/tundra/fine/sprites.json";
 import { getHome, getLand } from "../src/painted/views/tundra/lands.js";
 import { makeLife } from "../src/painted/views/tundra/life.js";
-import { MODE } from "../src/painted/whole/kinds.js";
-import { makeStage } from "../src/painted/whole/stage.js";
+import { getNames, watchLife } from "./watch-life.js";
 
-const START = 20000 * 24 * 3600;
-const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.6, isStormy: false };
 const NUUK = { latitude: 64.18, longitude: -51.72 };
 const ILULISSAT = { latitude: 69.22, longitude: -51.1 };
 const LONGYEARBYEN = { latitude: 78.22, longitude: 15.64 };
@@ -22,46 +18,13 @@ const VOSTOK = { latitude: -78.46, longitude: 106.84 };
 const SUMMER = { yearMonth: 6.3, season: { at: 1 } };
 const WINTER = { yearMonth: 1.5, season: { at: 2, snowfall: 1, frost: 1 } };
 
-// All that shows in some minutes from an hour on, over some days: { moments (the sprites of each one), glows, values }.
-function watch({ place = NUUK, yearMonth, season, clock = 9, minutes = 120, days = 1, ...more }) {
-  const { step = 2, weather = {}, waterKind = "sea" } = more;
-  const drawn = [];
-  let glows = 0;
-  const life = makeLife({
-    stage: {
-      ...makeStage(list.pieces),
-      add: (sprite) => drawn.push(sprite),
-      addLine: () => {},
-      addGlow: () => (glows += 1),
-    },
-  });
-  const moments = [];
-  let info;
-  for (let day = 0; day < days; day++) {
-    for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-      drawn.length = 0;
-      const hour = clock + seconds / 3600;
-      const night = hour < 5 || hour > 21 ? 1 : 0;
-      info = life.draw({
-        time: START + day * 24 * 3600 + hour * 3600,
-        clock: hour % 24,
-        hour: { night, lamp: night, beams: 1 - night, lowSun: 0, shadow: 0.6 },
-        season: getSeason(season),
-        yearMonth,
-        place,
-        waterKind,
-        weather: { ...CLEAR, ...weather },
-        sun: { x: 320, y: 40, isSun: night === 0, height: 40 },
-        cloudTravel: 0,
-        getWind: () => 0.4,
-      });
-      moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow && mode !== MODE.mirror));
-    }
-  }
-  return { moments, glows, ...info };
+// All that shows in some minutes from an hour on, over some days (see watch-life.js).
+function watch({ clock = 9, minutes = 120, step = 2, place = NUUK, waterKind = "sea", ...more }) {
+  return watchLife(
+    { makeLife, list },
+    { clock, minutes, step, dusk: 21, place, waterKind, ...more },
+  );
 }
-
-const getNames = ({ moments }) => new Set(moments.flat().map(({ piece }) => piece));
 
 const NORTHERN =
   /^(bear|reindeer|muskOx|whiteFox|brownFox|walrus|tern|snowGoose|beluga|woman|fisher|boy|sled|snowmobile|settlement|motorBoat)/;

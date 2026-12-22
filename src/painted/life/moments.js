@@ -46,3 +46,8 @@ function pick(kinds, slot, state) {
   }
   return kinds.find((_, i) => (rest -= weights[i]) <= 0) ?? null;
 }
+
+// True when most animals and people stay away.
+export function isRoughWeather({ rain, snow, isStormy }) {
+  return rain > 0.3 || snow > 0.3 || isStormy;
+}

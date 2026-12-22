@@ -1,62 +1,23 @@
 // Who lives and works on the painted dry hills, and at which time of the year. It follows from the clock alone.
 
-import { describe, expect, it, vi } from "vitest";
-import { getSeason } from "../src/painted/engine/season.js";
-import walkerList from "../src/painted/shared/large/walkers.json";
+import { describe, expect, it } from "vitest";
 import list from "../src/painted/views/hills/fine/sprites.json";
 import { makeLife } from "../src/painted/views/hills/life.js";
-import { MODE } from "../src/painted/whole/kinds.js";
-import { makeStage } from "../src/painted/whole/stage.js";
+import { getNames, watchLife } from "./watch-life.js";
 
-const START = 20000 * 24 * 3600;
-const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.6, isStormy: false };
 // yearMonth: months since 1 January. at and dry: see getGreenWinterStage and getDryness in season-stage.js.
 const APRIL = { yearMonth: 3.5, at: 0.9, dry: 0 };
 const JULY = { yearMonth: 6.7, at: 1, dry: 1 };
 const NOVEMBER = { yearMonth: 10.4, at: 0.3, dry: 0.1 };
 
-// All that shows in some minutes from an hour on: { moments (the sprites of each one), sounds, values }.
-function watch({ when = APRIL, clock = 10, minutes = 10, step = 1, weather = {} }) {
-  const drawn = [];
-  const life = makeLife({
-    stage: {
-      ...makeStage(list.pieces),
-      add: (sprite) => drawn.push(sprite),
-      addFigure: () => {},
-      addLine: () => {},
-      addGlow: () => {},
-    },
-    art: { walkerList },
-    screen: { setPalettes: vi.fn() },
-  });
-  const isNight = clock < 5 || clock > 21;
-  const moments = [];
-  let info;
-  for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-    drawn.length = 0;
-    info = life.draw({
-      time: START + clock * 3600 + seconds,
-      clock: clock + seconds / 3600,
-      hour: {
-        night: isNight ? 1 : 0,
-        lamp: isNight ? 1 : 0,
-        beams: isNight ? 0 : 1,
-        lowSun: 0,
-        shadow: 0.6,
-      },
-      season: getSeason({ at: when.at, dry: when.dry }),
-      yearMonth: when.yearMonth,
-      weather: { ...CLEAR, ...weather },
-      sun: { x: 320, y: 40, isSun: !isNight, height: 40 },
-      cloudTravel: 0,
-      getWind: () => 0.4,
-    });
-    moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow));
-  }
-  return { moments, ...info };
+// All that shows in some minutes from an hour on (see watch-life.js).
+function watch({ when = APRIL, clock = 10, minutes = 10, step = 1, ...more }) {
+  const { yearMonth, ...season } = when;
+  return watchLife(
+    { makeLife, list },
+    { clock, minutes, step, dusk: 21, yearMonth, season, ...more },
+  );
 }
-
-const getNames = ({ moments }) => new Set(moments.flat().map(({ piece }) => piece));
 
 describe("the dry hills", () => {
   it("has the olive harvest in November, with a break at noon, and not in spring or in the rain", () => {

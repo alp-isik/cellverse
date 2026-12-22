@@ -12,6 +12,7 @@ import { drawShower } from "../../whole/shower.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay } from "../../whole/strolls.js";
+import { LAMP_LIGHT } from "../../whole/stage.js";
 
 const HORIZON = 121;
 // How high our eyes are over the river, and over the deck of the tower, in meters.
@@ -19,7 +20,6 @@ const RIVER_EYE = 47;
 const DECK_EYE = 5.07;
 // The deck is half as far away as a floor at its row, see tools/painted/rainforest_painting.py.
 const DECK_NEARER = 0.13;
-const WARM = [1, 0.76, 0.42];
 const WAKE = [0.86, 0.94, 0.98];
 const DROP = [0.8, 0.9, 1];
 
@@ -250,7 +250,7 @@ export function makeLife({ stage }) {
     drawWake({ ...here, side, meter, wide, isLoud: name !== "canoe", alpha }, now);
     stage.add({ piece, ...place, foot: here.foot + 0.6 * size + bob, alpha });
     if (hour.lamp > 0) {
-      const light = { color: WARM, far: place.far - 0.01, alpha: 0.8 * hour.lamp * alpha };
+      const light = { color: LAMP_LIGHT, far: place.far - 0.01, alpha: 0.8 * hour.lamp * alpha };
       const y = here.foot - units * size * 0.6;
       stage.addGlow({ x: here.x - side * 3 * size, y, radius: 1.5 + 3 * size, ...light, star: 2 });
     }
@@ -532,7 +532,7 @@ export function makeLife({ stage }) {
   function drawLights({ hour }) {
     if (hour.lamp > 0) {
       for (const { x, y } of HOUSE_LIGHTS) {
-        const light = { color: WARM, far: getDepth(2.6), alpha: 0.9 * hour.lamp };
+        const light = { color: LAMP_LIGHT, far: getDepth(2.6), alpha: 0.9 * hour.lamp };
         stage.addGlow({ x, y, radius: 4, ...light, star: 1.8 });
       }
     }

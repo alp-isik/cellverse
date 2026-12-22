@@ -3,7 +3,7 @@
 // somebody who lays a stone on the cairn, riders, a truck and a house with smoke. The Andes, the Himalaya and the oases of
 // Inner Asia each have their own. It follows from the clock and the time of the year alone.
 
-import { getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
@@ -32,7 +32,6 @@ import {
   makeHerdWay,
 } from "./places.js";
 
-const DAY_SECONDS = 24 * 3600;
 const WARM = [1, 0.74, 0.4];
 
 const CLOUDS = [
@@ -181,7 +180,8 @@ const isRough = (weather) => weather.isStormy || weather.rain > 0.7 || weather.s
 const getWalked = (way, seconds) => Math.min(way.length, Math.max(0, seconds * HERD_SPEED));
 
 export function makeLife({ stage }) {
-  const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE });
+  const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE, grass: 0.04 });
+  const { drawOnWay } = floor;
   const ways = new Map();
 
   // The way of one animal between two places. It is the same every day, so it is kept.
@@ -190,18 +190,6 @@ export function makeLife({ stage }) {
       ways.set(key, make());
     }
     return ways.get(key);
-  }
-
-  function drawOnWay(
-    way,
-    meters,
-    { pieces, meters: long, isBack = false, nearer = 0, up = 0 },
-    now,
-  ) {
-    const { x, foot, side } = way.at(meters);
-    const piece = pieces[Math.floor(meters / long) % pieces.length];
-    const place = { x, foot: foot + nearer, side: isBack ? -side : side, wade: 0.04, up };
-    floor.draw(piece, place, now);
   }
 
   // Which part of the day it is, and how many seconds ago it began: the last one goes on through the night.
@@ -229,7 +217,7 @@ export function makeLife({ stage }) {
       if (isMoving && !staysIn) {
         const up =
           animal.walks.length === 1 ? 0.35 * Math.abs(Math.sin((meters / 0.4) * Math.PI)) : 0;
-        drawOnWay(way, meters, { pieces: animal.walks, meters: animal.meters, up }, now);
+        drawOnWay(way, meters, { pieces: animal.walks, steps: animal.meters, up }, now);
         return;
       }
       const isThere = meters > 0 && !staysIn;
@@ -263,7 +251,7 @@ export function makeLife({ stage }) {
     const place = way.at(meters);
     const { side } = place;
     if (isMoving) {
-      drawOnWay(way, meters, { pieces: ["herder1", "herder2"], meters: 0.62 }, now);
+      drawOnWay(way, meters, { pieces: ["herder1", "herder2"], steps: 0.62 }, now);
     } else {
       floor.draw("herderLeans", { ...place, side: -1, wade: 0.03 }, now);
     }
@@ -305,7 +293,7 @@ export function makeLife({ stage }) {
         const pieces = isCamel ? ["camel1", "camel2"] : ["vicunaRuns", "vicuna"];
         const long = isCamel ? 0.9 : 1.5;
         const up = isCamel ? 0 : 0.6 * Math.abs(Math.sin((meters / 1.5) * Math.PI));
-        drawOnWay(WILD_WAY, meters, { pieces, meters: long, nearer, up }, now);
+        drawOnWay(WILD_WAY, meters, { pieces, steps: long, nearer, up }, now);
         if (!isCamel && season.snow < SNOW_COVER) {
           const { x, foot, side } = WILD_WAY.at(meters);
           const trail = { x: x - side * 4, foot: foot + nearer, side, amount: 0.6 };
@@ -412,7 +400,7 @@ export function makeLife({ stage }) {
       return;
     }
     if (at.stop === -1) {
-      drawOnWay(PASS_WAY, at.meters, { pieces: ["hiker1", "hiker2"], meters: 0.7 }, now);
+      drawOnWay(PASS_WAY, at.meters, { pieces: ["hiker1", "hiker2"], steps: 0.7 }, now);
       return;
     }
     const { x, foot } = PASS_WAY.at(CAIRN_AT);
@@ -436,7 +424,7 @@ export function makeLife({ stage }) {
       const trail = { x: x - goes * 14, foot, side: goes, amount: dust, dry: season.dry, seconds };
       drawTrail(stage, floor, trail, now);
     }
-    drawOnWay(RIDE_WAY, meters, { pieces, meters: long, isBack }, now);
+    drawOnWay(RIDE_WAY, meters, { pieces, steps: long, isBack }, now);
     if (now.hour.lamp > 0) {
       const light = { color: WARM, far: floor.getFar(foot) - 0.004, alpha: 0.8 * now.hour.lamp };
       const size = floor.getSize(foot);
@@ -454,7 +442,7 @@ export function makeLife({ stage }) {
   function drawGirl({ seconds }, now) {
     const meters = seconds * 1.15;
     if (meters < SCHOOL_WAY.length) {
-      drawOnWay(SCHOOL_WAY, meters, { pieces: ["girl1", "girl2"], meters: 0.55 }, now);
+      drawOnWay(SCHOOL_WAY, meters, { pieces: ["girl1", "girl2"], steps: 0.55 }, now);
     }
   }
 

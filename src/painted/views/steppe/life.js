@@ -3,7 +3,7 @@
 // storks on a pole, a magpie, ground squirrels, a lark, a buzzard and a fox in the snow. Mongolia and Kazakhstan have a
 // round tent, and America has no flock. It follows from the clock and the time of the year alone.
 
-import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { drawButterflies } from "../../whole/butterflies.js";
@@ -46,9 +46,7 @@ import {
   WATER_WAY,
   WINDOWS,
 } from "./places.js";
-
-const DAY_SECONDS = 24 * 3600;
-const WARM = [1, 0.76, 0.42];
+import { LAMP_LIGHT } from "../../whole/stage.js";
 
 // The higher a cloud stands, the nearer it is: big ones over us, small ones over the horizon.
 const CLOUDS = [
@@ -151,18 +149,11 @@ const STORK = {
 };
 
 export function makeLife({ stage, art, screen }) {
-  const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE });
+  const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE, grass: 0.05 });
+  const { drawOnWay } = floor;
   const parties = ["olderCouple", "family", "dogMan", "woman"];
   const strolls = makeStrolls([{ ...STROLL_WAY, parties, share: 0.7 }]);
   const walkers = makeWalkers({ stage, art, screen, horizon: HORIZON });
-
-  // Somebody on a way over the floor. pieces: the pictures of the walk. steps: how many meters each one lasts.
-  function drawOnWay(way, meters, { pieces, steps, isBack = false, nearer = 0, up = 0 }, now) {
-    const { x, foot, side } = way.at(meters);
-    const piece = pieces[Math.floor(meters / steps) % pieces.length];
-    const place = { x, foot: foot + nearer, side: isBack ? -side : side, wade: 0.05, up };
-    floor.draw(piece, place, now);
-  }
 
   // They come from the left, graze on the meadow, drink at the trough and go on.
   function drawFlock(now, { grazesInSnow = false }) {
@@ -358,7 +349,11 @@ export function makeLife({ stage, art, screen }) {
     drawTrail(stage, floor, { x: x - side * 9, foot, side, seconds, ...trail }, now);
     floor.draw("minibus", { x, foot, side }, now);
     if (now.hour.lamp > 0) {
-      const light = { color: WARM, far: floor.getFar(foot) - 0.004, alpha: 0.9 * now.hour.lamp };
+      const light = {
+        color: LAMP_LIGHT,
+        far: floor.getFar(foot) - 0.004,
+        alpha: 0.9 * now.hour.lamp,
+      };
       stage.addGlow({ x: x + side * 11, y: foot - 4, radius: 6, ...light, star: 2 });
     }
   }
@@ -375,7 +370,7 @@ export function makeLife({ stage, art, screen }) {
       drawSmoke(stage, { ...top, far, ...look }, now);
     }
     if (hour.lamp > 0) {
-      const light = { color: WARM, far, alpha: 0.7 * hour.lamp };
+      const light = { color: LAMP_LIGHT, far, alpha: 0.7 * hour.lamp };
       stage.addGlow({ x, y: foot - 9, radius: 14, ...light, star: 1.2 });
     }
   }
@@ -487,7 +482,7 @@ export function makeLife({ stage, art, screen }) {
       }
     });
     if (hour.lamp > 0) {
-      const light = { color: WARM, far: getDepth(39), alpha: 0.85 * hour.lamp };
+      const light = { color: LAMP_LIGHT, far: getDepth(39), alpha: 0.85 * hour.lamp };
       for (const { x, y } of WINDOWS) {
         stage.addGlow({ x, y, radius: 2.4, ...light, star: 2 });
       }
@@ -497,12 +492,11 @@ export function makeLife({ stage, art, screen }) {
   function drawWalkers(now) {
     const { time, clock, season, hour, sun, weather } = now;
     const isWet = weather.rain > 0.2 || weather.snow > 0.3 || weather.isStormy;
-    for (const actor of strolls.getActors({ time, clock, isCold: !season.isWarm, isWet })) {
-      walkers.draw(actor, { shadow: 0.3 * hour.shadow, lean: (actor.x - sun.x) * 0.04 });
-      if (actor.owner) {
-        walkers.drawLeash(actor.owner, actor);
-      }
-    }
+    const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet });
+    walkers.drawAll(actors, (actor) => ({
+      shadow: 0.3 * hour.shadow,
+      lean: (actor.x - sun.x) * 0.04,
+    }));
   }
 
   const isDay = ({ night, isRough }) => night < 0.2 && !isRough;

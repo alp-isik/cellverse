@@ -3,16 +3,15 @@
 
 import { getHour } from "../engine/colors.js";
 import { HEIGHT, WIDTH } from "../engine/grid.js";
-import { getMistAmount } from "../engine/lights.js";
-import { clamp, mix } from "../engine/math.js";
+import { getMistAmount, getSkyValues, toLight } from "../engine/lights.js";
+import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { getSeason } from "../engine/season.js";
-import { getWind, getWindLine } from "../engine/wind.js";
+import { getWind } from "../engine/wind.js";
 import { getDepth } from "./floor.js";
 import { getLighthouse } from "./lighthouse.js";
 import { createWholeScreen } from "./screen.js";
 import { makeStage } from "./stage.js";
 
-const DAY_SECONDS = 24 * 3600;
 const CHANGE_SECONDS = 3.2;
 const SUN_RADIUS = 13;
 const LOW_SUN_RADIUS = 8;
@@ -25,8 +24,6 @@ const MOST_LAMPS = 6;
 
 // How many pixels make a unit. "fine" shows the painting pixel for pixel.
 const UNITS = { fine: 2.4, pixel: 1 };
-
-const toLight = (color) => color.map((value) => value / 255);
 
 // Where a big city stands: the middle of the skyline, the row of its foot, its size (1 fills the picture from side to side)
 // and its depth. By default it stands on the horizon.
@@ -84,7 +81,6 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     const hour = getHour(sky, weather.cover);
     const season = getSeason(state.stage);
     const disc = getDisc(sky, hour);
-    const moonLight = (1 - Math.cos(sky.moonPhase * 2 * Math.PI)) / 2;
     const now = {
       time: state.time,
       clock: sky.hour,
@@ -110,35 +106,18 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       lamp.power,
     ]);
     screen.setValues({
+      ...getSkyValues(state, hour),
       uTime: time,
-      uWind: getWindLine(state.time, weather.wind),
       uLevel: view.horizon,
       uHorizon: { integer: skyRow },
       uSkyStretch: view.skyStretch ?? 1,
-      uBands: hour.bands.map(toLight),
-
       uHaze: toLight(hour.haze),
       uTint: toLight(hour.tint),
       uTintAmount: hour.tintAmount,
-      uGlow: toLight(hour.glow),
-      uSun: toLight(mix(hour.sun, [255, 226, 130], hour.lowSun * 0.4)),
       uSunColor: toLight(hour.sun),
-
       uDisc: disc,
       uSide: Math.max(-1, Math.min(1, (disc[0] - WIDTH / 2) / 240)),
-      uPower: (sky.isSun ? 1 : 0.42 * hour.lightStrength) * (1 - Math.min(1, weather.cover * 1.1)),
-      uIsSun: sky.isSun,
-      uLowSun: hour.lowSun,
-      uBeams: hour.beams,
-      uNight: hour.night,
       uMoon: hour.moon,
-      uCover: weather.cover,
-      uDark: sky.isSun ? 0 : hour.night * (1 - Math.sqrt(moonLight)) * (1 - weather.cover),
-      uMoonPhase: sky.moonPhase,
-      uAurora: state.aurora,
-      uBolt: strike === null ? [0, 0, 0] : [strike.x, strike.seed, strike.fade],
-      uFlash: strike === null ? 0 : strike.flash,
-      uMist: toLight(hour.mist),
       uMistAmount: clamp(getMistAmount(state, hour)) * (view.mist ?? 1),
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
@@ -158,15 +137,9 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uSwell: 1,
       uSand: view.sand ?? NO_COLOR,
       uShallow: view.shallow ?? NO_COLOR,
-      uFog: weather.fog,
       uFogReach: view.fogReach ?? 0.75,
       uSkyFog: view.skyFog ?? 0.75,
-      uRain: weather.rain,
-      uSnow: weather.snow,
-      uHail: weather.hail,
-      uLamp: hour.lamp,
       uLamps: [...lamps, ...new Array(MOST_LAMPS).fill(NO_LAMP)].slice(0, MOST_LAMPS),
-      uPathColor: toLight(hour.light),
       uCloudDark: toLight(hour.cloud.shade),
       uCloudMiddle: toLight(hour.cloud.middle),
       uCloudLight: toLight(hour.cloud.light),

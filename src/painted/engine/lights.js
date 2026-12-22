@@ -1,8 +1,42 @@
 // The lights of a frame for the screen: the lamps, and what shines on the water.
 
-import { clamp } from "./math.js";
+import { clamp, mix } from "./math.js";
+import { getWindLine } from "./wind.js";
 
 const QUIET = [0, 0, 0, 0];
+const NO_BOLT = [0, 0, 0];
+
+// A color from 0 to 1, as the shaders have it.
+export const toLight = (color) => color.map((value) => value / 255);
+
+// The sky and the weather of a frame, by their names in the shaders of both engines. state: see draw in scene.js.
+export function getSkyValues({ sky, weather, strike, time, aurora }, hour) {
+  const moonLight = (1 - Math.cos(sky.moonPhase * 2 * Math.PI)) / 2;
+  return {
+    uWind: getWindLine(time, weather.wind),
+    uBands: hour.bands.map(toLight),
+    uGlow: toLight(hour.glow),
+    uSun: toLight(mix(hour.sun, [255, 226, 130], hour.lowSun * 0.4)),
+    uPower: (sky.isSun ? 1 : 0.42 * hour.lightStrength) * (1 - Math.min(1, weather.cover * 1.1)),
+    uIsSun: sky.isSun,
+    uLowSun: hour.lowSun,
+    uBeams: hour.beams,
+    uNight: hour.night,
+    uCover: weather.cover,
+    uDark: sky.isSun ? 0 : hour.night * (1 - Math.sqrt(moonLight)) * (1 - weather.cover),
+    uMoonPhase: sky.moonPhase,
+    uAurora: aurora,
+    uBolt: strike === null ? NO_BOLT : [strike.x, strike.seed, strike.fade],
+    uFlash: strike === null ? 0 : strike.flash,
+    uMist: toLight(hour.mist),
+    uFog: weather.fog,
+    uRain: weather.rain,
+    uSnow: weather.snow,
+    uHail: weather.hail,
+    uLamp: hour.lamp,
+    uPathColor: toLight(hour.light),
+  };
+}
 
 // view.lamps as lists for shaders.js. The far ones go with the far shore, the near ones with the ground at their foot.
 export function getLamps(lamps, shifts, unit) {

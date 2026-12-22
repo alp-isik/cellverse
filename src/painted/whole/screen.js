@@ -1,6 +1,7 @@
 // Shows a whole painting with the graphics card (WebGL 2): first the land, then every sprite on top of it, then the
 // rain and the light in the air. The land also writes its depth, so a sprite hides behind what is nearer.
 
+import { copyFrame, makePrograms, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
 import { FRONT } from "./shaders/front.js";
 import { getLandProgram } from "./shaders/land.js";
@@ -31,50 +32,10 @@ const TEXTURES = [
 ];
 const PICTURE_SLOT = TEXTURES.length;
 
-// Compiles the programs beside the page: to ask for the result too early would stop the page until it is there.
-async function makePrograms(gl, codes) {
-  const made = codes.map(([corners, code]) => {
-    const program = gl.createProgram();
-    const shaders = [
-      [gl.VERTEX_SHADER, corners],
-      [gl.FRAGMENT_SHADER, code],
-    ].map(([type, text]) => {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, text);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      return shader;
-    });
-    gl.linkProgram(program);
-    return { program, shaders };
-  });
-  const parallel = gl.getExtension("KHR_parallel_shader_compile");
-  const isDone = ({ program }) =>
-    parallel === null || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
-  while (!made.every(isDone) && !gl.isContextLost()) {
-    await new Promise((resolve) => setTimeout(resolve, 15));
-  }
-  return made.map(({ program, shaders }) => {
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const reasons = shaders.map((shader) => gl.getShaderInfoLog(shader));
-      throw new Error("The shaders do not work: " + [gl.getProgramInfoLog(program), ...reasons]);
-    }
-    return { program, places: new Map() };
-  });
-}
-
 // art: see art.js. grid: { width, height, unit }. artScale: how many pixels of the painting make one unit. water: the
 // code of the water of the view (shaders/sea.js and others).
 export async function createWholeScreen(canvas, grid, { art, artScale, water }) {
-  const gl = canvas.getContext("webgl2", {
-    alpha: false,
-    antialias: false,
-    depth: false,
-    powerPreference: "high-performance",
-  });
-  if (gl === null) {
-    throw new Error("The graphics card gave no canvas.");
-  }
+  const gl = openCanvas(canvas);
   const [land, sprites, front, shower] = await makePrograms(gl, [
     [CORNERS, getLandProgram(water)],
     [SPRITE_CORNERS, SPRITES],
@@ -106,19 +67,8 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     ...Object.fromEntries(TEXTURES.map((name, slot) => [name, { integer: slot }])),
   });
 
-  function makeTexture(slot, filter) {
-    const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + slot);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return texture;
-  }
-
   function makeEmpty(slot) {
-    const texture = makeTexture(slot, slot === PICTURE_SLOT ? gl.LINEAR : gl.NEAREST);
+    const texture = makeTexture(gl, slot, slot === PICTURE_SLOT ? gl.LINEAR : gl.NEAREST);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, grid.width, grid.height);
     return texture;
   }
@@ -139,7 +89,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   // Sends a picture of the art, and gives its texture. isSmooth: it is also read between its pixels, and smaller.
   function sendPicture(name, source, { isSmooth = false }) {
     const slot = TEXTURES.indexOf(name);
-    const texture = makeTexture(slot, gl.NEAREST);
+    const texture = makeTexture(gl, slot, gl.NEAREST);
     if (source === undefined) {
       gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
       return texture;
@@ -169,7 +119,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
 
   // The colors of the figures: 65 colors for each row (see figures.js).
   function setPalettes(bytes, width) {
-    makeTexture(TEXTURES.indexOf("uPalettes"), gl.NEAREST);
+    makeTexture(gl, TEXTURES.indexOf("uPalettes"), gl.NEAREST);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, bytes.length / 4 / width);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     const height = bytes.length / 4 / width;
@@ -192,13 +142,10 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
 
   // Gives the values of a frame to each program that knows them, by their name in the shaders.
   function setValues(values) {
-    for (const { program, places } of painters) {
+    for (const { program, at } of painters) {
       gl.useProgram(program);
       for (const [name, value] of Object.entries(values)) {
-        if (!places.has(name)) {
-          places.set(name, gl.getUniformLocation(program, name));
-        }
-        const place = places.get(name);
+        const place = at(name);
         if (place !== null) {
           setValue(place, name, value);
         }
@@ -226,10 +173,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
 
   // Keeps the picture of the last frame as the old one, for a change that comes over it pixel by pixel.
   function keepPicture() {
-    const { width, height } = grid;
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldFrame);
-    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    copyFrame(gl, frame, oldFrame, grid);
   }
 
   // Paints the picture and shows it. stage: { numbers, count }, see stage.js. hasFront: something lies before it all.
@@ -270,15 +214,9 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(shower.program);
     gl.bindVertexArray(empty);
-    gl.uniform1i(gl.getUniformLocation(shower.program, "uPicture"), PICTURE_SLOT);
-    gl.uniform4f(
-      gl.getUniformLocation(shower.program, "uCut"),
-      cut.x,
-      cut.y,
-      cut.width,
-      cut.height,
-    );
-    gl.uniform2f(gl.getUniformLocation(shower.program, "uWindow"), canvas.width, canvas.height);
+    gl.uniform1i(shower.at("uPicture"), PICTURE_SLOT);
+    gl.uniform4f(shower.at("uCut"), cut.x, cut.y, cut.width, cut.height);
+    gl.uniform2f(shower.at("uWindow"), canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

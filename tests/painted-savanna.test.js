@@ -1,55 +1,18 @@
 // Who is on the painted savanna, and when. It follows from the clock alone.
 
 import { describe, expect, it } from "vitest";
-import { getSeason } from "../src/painted/engine/season.js";
 import list from "../src/painted/views/savanna/fine/sprites.json";
 import { makeLife } from "../src/painted/views/savanna/life.js";
-import { makeStage } from "../src/painted/whole/stage.js";
+import { getNames, watchLife } from "./watch-life.js";
 
 const NAIROBI = { latitude: -1.29, longitude: 36.82 };
 const NIAMEY = { latitude: 13.51, longitude: 2.11 };
-const START = 20000 * 24 * 3600;
-const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.4, isStormy: false };
 
-// All that shows in some minutes at an hour: the sprites of each moment.
-function watch({ clock = 11, minutes = 60, step = 1, dry = 1, place = NAIROBI, weather = {} }) {
-  const drawn = [];
-  const life = makeLife({
-    stage: {
-      ...makeStage(list.pieces),
-      add: (sprite) => drawn.push(sprite),
-      addLine: () => {},
-      addGlow: () => {},
-    },
-  });
-  const isNight = clock < 5 || clock > 19;
-  const moments = [];
-  for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-    drawn.length = 0;
-    life.draw({
-      time: START + clock * 3600 + seconds,
-      clock,
-      hour: {
-        night: isNight ? 1 : 0,
-        lamp: isNight ? 1 : 0,
-        beams: isNight ? 0 : 1,
-        lowSun: 0,
-        shadow: 0.6,
-      },
-      season: getSeason({ at: 1, dry }),
-      weather: { ...CLEAR, ...weather },
-      place,
-      sun: { x: 320, y: 100, isSun: !isNight, height: 40 },
-      cloudTravel: 0,
-      getWind: () => 0.4,
-    });
-    // Without the shadows: they have the names of their things.
-    moments.push(drawn.filter(({ mode }) => mode !== 1));
-  }
-  return moments;
+// All that shows in some minutes from an hour on (see watch-life.js).
+function watch({ clock = 11, minutes = 60, step = 1, dry = 1, place = NAIROBI, ...more }) {
+  const season = { at: 1, dry };
+  return watchLife({ makeLife, list }, { clock, minutes, step, dusk: 19, place, season, ...more });
 }
-
-const getNames = (moments) => new Set(moments.flat().map(({ piece }) => piece));
 
 describe("the savanna", () => {
   it("has zebras near Nairobi, and zebus near Niamey", () => {
@@ -88,7 +51,7 @@ describe("the savanna", () => {
   });
 
   it("makes the elephants walk, and never jump", () => {
-    const moments = watch({ step: 0.25, minutes: 20 });
+    const { moments } = watch({ step: 0.25, minutes: 20 });
     const getCalf = (all) => all.find(({ piece }) => piece.startsWith("calf"));
     let seen = 0;
     for (let i = 1; i < moments.length; i++) {

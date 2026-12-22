@@ -9,17 +9,15 @@ import { makeField } from "./field.js";
 import { makeFlatScreen } from "./flat-screen.js";
 import { makeGrid } from "./grid.js";
 import { makeLand } from "./land.js";
-import { getLamps, getMistAmount, getPaths } from "./lights.js";
-import { clamp, mix, toRgb } from "./math.js";
+import { getLamps, getMistAmount, getPaths, getSkyValues, toLight } from "./lights.js";
+import { DAY_SECONDS, clamp, toRgb } from "./math.js";
 import { createScreen } from "./screen.js";
 import { getSeason } from "./season.js";
 import { getShadowLight } from "./shadows.js";
-import { getWindLine } from "./wind.js";
 import { CRITTER_COLORS } from "../life/critters.js";
 import { makeFigures } from "../life/figures.js";
 import { makeLife } from "../life/life.js";
 
-const DAY_SECONDS = 24 * 3600;
 const MOON_RADIUS = 11.5;
 const SUN_RADIUS = 13;
 // A low sun looks bigger.
@@ -32,8 +30,6 @@ const CHANGE_SECONDS = 3.2;
 // most this often, and not in the same frame.
 const COLORS_EVERY_MS = 60;
 const SHADOWS_EVERY_MS = 130;
-
-const toLight = (color) => color.map((value) => value / 255);
 
 // The page goes on while it is made. art: { view, sky, figures }, see art.js. isFlat: true
 // without a graphics card. Gives { draw(state), grid, screen }.
@@ -194,7 +190,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   // - city: { picture, version, haze }, or null.
   // - look: where the camera looks, from -1 (left) to 1. cut: the part of the picture that shows, in its pixels.
   function draw(state) {
-    const { sky, weather, cut, strike } = state;
+    const { sky, weather, cut } = state;
     if (prepareSeason(state)) {
       screen.show(cut);
       return null;
@@ -223,38 +219,15 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     });
     screen.setNear(field.now, field.takeBoxes());
 
-    const moonLight = (1 - Math.cos(sky.moonPhase * 2 * Math.PI)) / 2;
-    const moonless = 1 - Math.sqrt(moonLight);
     screen.setValues({
+      ...getSkyValues(state, hour),
       uTime: time,
-      uWind: getWindLine(state.time, weather.wind),
       uWaterShift: [shifts.getRow(view.water.top), shifts.getRow(view.water.bottom)],
-      uBands: hour.bands.map(toLight),
-      uGlow: toLight(hour.glow),
-      uSun: toLight(mix(hour.sun, [255, 226, 130], hour.lowSun * 0.4)),
       uDisc: getDisc(sky),
-      uPower: (sky.isSun ? 1 : 0.42 * hour.lightStrength) * (1 - Math.min(1, weather.cover * 1.1)),
-      uIsSun: sky.isSun,
-      uLowSun: hour.lowSun,
-      uBeams: hour.beams,
-      uNight: hour.night,
-      uCover: weather.cover,
-      uDark: sky.isSun ? 0 : hour.night * moonless * (1 - weather.cover),
-      uMoonPhase: sky.moonPhase,
-      uAurora: state.aurora,
-      uBolt: strike === null ? [0, 0, 0] : [strike.x, strike.seed, strike.fade],
-      uFlash: strike === null ? 0 : strike.flash,
-      uMist: toLight(hour.mist),
       uMistAmount: getMistAmount(state, hour),
       uMistRows: view.mistRows,
-      uFog: weather.fog,
-      uRain: weather.rain,
-      uSnow: weather.snow,
-      uHail: weather.hail,
-      uLamp: hour.lamp,
       ...getLamps(view.lamps, shifts, unit),
       ...getPaths(view, sky, hour, shifts, unit),
-      uPathColor: toLight(hour.light),
       uUnder: toLight(hour.water[2]),
       uRing: rings.filter(([, , age]) => age >= 0),
       ...updateCity(state, shifts),

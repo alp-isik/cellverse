@@ -5,6 +5,8 @@ import { MODE } from "./kinds.js";
 
 const MOST = 600;
 export const NUMBERS_EACH = 16;
+// The color of a lamp or a window for addGlow. A view with lamps of its own has its own color.
+export const LAMP_LIGHT = [1, 0.76, 0.42];
 // A foot lies on the same row as the ground under it, and must win.
 const BIAS = 0.006;
 

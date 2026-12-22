@@ -1,5 +1,7 @@
 // Small math that every part of the engine uses: colors, fixed random numbers, and a soft edge in pixels.
 
+export const DAY_SECONDS = 24 * 3600;
+
 // A 4 x 4 pattern of thresholds: it turns a soft edge into a pattern of whole pixels.
 const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 

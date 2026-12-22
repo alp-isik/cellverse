@@ -6,22 +6,9 @@ import { ICE_SEA } from "../../whole/shaders/ice.js";
 import { makeLife } from "./life.js";
 import { HORIZON } from "./places.js";
 
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-  };
-}
-
 export const tundra = {
   id: "tundra",
-  title: "Tundra and ice",
   isWhole: true,
-  getArt,
   // The red leaves, the snow and the ice of the sea follow the frost of each month (see getTundraYear in season-stage.js).
   isTundra: true,
   // A narrow screen shows the part around this column: the iceberg.

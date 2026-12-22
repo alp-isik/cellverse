@@ -1,13 +1,12 @@
 // What floats and swims in the bay of the tundra: the far coast with its mirror image, icebergs that drift by, whales that
 // come up to breathe, and a small motor boat.
 
-import { clamp, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getRandom, step } from "../../engine/math.js";
 import { getDepth, getFloorAway, toFloor } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { BERG_FOOT, BOAT_WAY, HORIZON, WHALES } from "./places.js";
+import { LAMP_LIGHT } from "../../whole/stage.js";
 
-const DAY_SECONDS = 24 * 3600;
-const WARM = [1, 0.76, 0.42];
 // From this much ice on, the bay holds what floats in it.
 const FIRM_ICE = 0.7;
 // The icebergs lie at these rows, in units from the first one, and start at these places. All of them are farther away than
@@ -163,7 +162,7 @@ export function makeWaterLife(stage, floor) {
     const size = floor.getSize(foot);
     stage.add({ piece: "motorBoat", x, foot: foot + 0.4, far, size, side, turn });
     if (now.hour.lamp > 0) {
-      const light = { color: WARM, far: far - 0.004, alpha: 0.8 * now.hour.lamp };
+      const light = { color: LAMP_LIGHT, far: far - 0.004, alpha: 0.8 * now.hour.lamp };
       stage.addGlow({ x: x + 5 * side, y: foot - 6, radius: 7, ...light, star: 2 });
     }
     const { across, away } = toFloor(x, foot, HORIZON);

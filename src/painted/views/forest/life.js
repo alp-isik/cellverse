@@ -3,7 +3,7 @@
 
 import { WIDTH } from "../../engine/grid.js";
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { makeStrolls } from "../../whole/strolls.js";
@@ -304,7 +304,7 @@ export function makeLife({ stage, art, screen }) {
 
   function draw(now) {
     const { time, clock, season, weather } = now;
-    const isRough = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
+    const isRough = isRoughWeather(weather);
     const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet: isRough });
     drawBridge(now, actors);
     drawPeople(now, actors);

@@ -60,6 +60,13 @@ uniform float uAurora;
 uniform vec3 uBolt;
 `;
 
+// A new season comes in clumps, on the tops of things first. Until then a pixel keeps the old one.
+export const CHANGE = `bool isOld(ivec2 p, vec2 u) {
+  if (uChange >= 1.0) return false;
+  float turn = 0.5 * noise(u / 24.0) + 0.26 * noise(u / 6.0) + 0.2 * random(p) + 0.18 * u.y / 360.0;
+  return turn > 0.12 + 0.9 * uChange;
+}`;
+
 export const SKY_PARTS = `// The colors from the top to the horizon, with no step between them.
 vec3 skyBand(vec2 u, ivec2 p) {
   float at = clamp(u.y / float(uHorizon), 0.0, 1.0) * 7.0;
@@ -156,6 +163,32 @@ vec3 boltAt(vec3 c, vec2 u) {
   float x = uBolt.x + 30.0 * (noise(vec2(u.y / 11.0, uBolt.y)) - 0.5) + 9.0 * (noise(vec2(u.y / 3.0, uBolt.y + 9.0)) - 0.5);
   float away = abs(u.x - x);
   return mix(c, vec3(1.0, 0.98, 0.91), uBolt.z * min(1.0, smoothstep(1.3, 0.5, away) + 0.35 * exp(-away / 6.0)));
+}
+
+// The sky with no clouds: the stars, the milky way, the northern lights, and the sun or the moon. high: the place of the
+// milky way and the northern lights, for a view that stretches them.
+vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
+  vec3 c = skyBand(u, p);
+  float shine = soften(shineAt(u), 9.0, p);
+  if (uNight > 0.0) {
+    float way = uDark > 0.0 ? milkyWay(high) * uDark : 0.0;
+    c += vec3(0.42, 0.48, 0.66) * soften(way, 8.0, p) * 0.5;
+    c += starsAt(u, p, way) * uNight * (1.0 - uCover) * (1.0 - 0.8 * shine);
+    if (uAurora > 0.0) c += auroraAt(high) * uAurora * 0.62;
+  }
+  c = mix(c, uGlow, shine);
+  vec2 q = (u - uDisc.xy) / uDisc.z;
+  // Fog leaves a pale disc, and a covered sky hides it.
+  float open = 1.0 - smoothstep(0.25, 0.8, uCover);
+  if (uIsSun) {
+    float edge = uFine ? 0.5 / uDisc.z : 0.01;
+    float inside = (1.0 - smoothstep(1.0 - edge, 1.0 + edge, length(q))) * open;
+    c = mix(c, mix(uSun, vec3(1.0, 0.99, 0.94), 0.75 * smoothstep(0.95, 0.2, length(q))), inside);
+  } else if (abs(q.x) < 1.1 && abs(q.y) < 1.1) {
+    vec4 moon = moonAt(q);
+    c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
+  }
+  return c;
 }
 
 `;
@@ -258,26 +291,7 @@ vec4 cityAt(ivec2 p, uint far) {
 const SKY = `
 ${SKY_VALUES}
 ${SKY_PARTS}vec3 skyAt(ivec2 p, vec2 u) {
-  vec3 c = skyBand(u, p);
-  float shine = soften(shineAt(u), 9.0, p);
-  if (uNight > 0.0) {
-    float way = uDark > 0.0 ? milkyWay(u) * uDark : 0.0;
-    c += vec3(0.42, 0.48, 0.66) * soften(way, 8.0, p) * 0.5;
-    c += starsAt(u, p, way) * uNight * (1.0 - uCover) * (1.0 - 0.8 * shine);
-    if (uAurora > 0.0) c += auroraAt(u) * uAurora * 0.62;
-  }
-  c = mix(c, uGlow, shine);
-  vec2 q = (u - uDisc.xy) / uDisc.z;
-  // Fog leaves a pale disc, and a covered sky hides it.
-  float open = 1.0 - smoothstep(0.25, 0.8, uCover);
-  if (uIsSun) {
-    float edge = uFine ? 0.5 / uDisc.z : 0.01;
-    float inside = (1.0 - smoothstep(1.0 - edge, 1.0 + edge, length(q))) * open;
-    c = mix(c, mix(uSun, vec3(1.0, 0.99, 0.94), 0.75 * smoothstep(0.95, 0.2, length(q))), inside);
-  } else if (abs(q.x) < 1.1 && abs(q.y) < 1.1) {
-    vec4 moon = moonAt(q);
-    c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
-  }
+  vec3 c = openSkyAt(p, u, u);
   uint number = texelFetch(uClouds, ivec2(p.x + uMargin, p.y), 0).r;
   if (number == 0u) return boltAt(c, u);
   vec4 cloud = look(number);
@@ -495,16 +509,13 @@ ${FALLING_WEATHER}float fogAt(vec2 u, bool isFar, bool isWater, bool isFront) {
   return mix(0.4, 0.14, clamp((u.y - 270.0) / 80.0, 0.0, 1.0)) * bank;
 }
 
+${CHANGE}
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = (vec2(p) + 0.5) / float(uUnit);
-  // A new season comes in clumps, on the tops of things first. Until then a pixel keeps the old one.
-  if (uChange < 1.0) {
-    float turn = 0.5 * noise(u / 24.0) + 0.26 * noise(u / 6.0) + 0.2 * random(p) + 0.18 * u.y / 360.0;
-    if (turn > 0.12 + 0.9 * uChange) {
-      color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
-      return;
-    }
+  if (isOld(p, u)) {
+    color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
+    return;
   }
   uint number = swayed(nearAt(p), p, u);
   vec4 own = number == 0u ? vec4(0.0) : look(number);

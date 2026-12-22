@@ -9,8 +9,8 @@ const ADULT_METERS = 1.74;
 const ADULT_UNITS = 60;
 
 // eye: how high we stand over the floor, in meters. lean: how far a shadow falls to the side for each unit that the
-// thing is away from the sun.
-export function makeStanding(stage, { horizon, eye, lean = 0.05 }) {
+// thing is away from the sun. grass: how much of somebody on a way the grass hides, from 0 to 1.
+export function makeStanding(stage, { horizon, eye, lean = 0.05, grass = 0 }) {
   const getFar = (foot) => getDepth(getFloorAway(foot, horizon));
   // How many units a meter is at a row.
   const getMeter = (foot) => (foot - horizon) / eye;
@@ -57,5 +57,15 @@ export function makeStanding(stage, { horizon, eye, lean = 0.05 }) {
     stage.add({ ...look, ...sunk, foot: sunk.foot - up, far, alpha });
   }
 
-  return { draw, getFar, getMeter, getSize };
+  // Somebody on a way (see makeFloorWay in strolls.js). pieces: the pictures of the walk. steps: how many meters each one
+  // lasts. nearer: how many rows nearer to us than the way. turned: -1 for one that is painted with its face to the left.
+  function drawOnWay(way, meters, look, now) {
+    const { pieces, steps, isBack = false, nearer = 0, turned = 1, up = 0 } = look;
+    const { x, foot, side } = way.at(meters);
+    const piece = pieces[Math.floor(meters / steps) % pieces.length];
+    const ownSide = side * turned * (isBack ? -1 : 1);
+    draw(piece, { x, foot: foot + nearer, side: ownSide, wade: grass, up }, now);
+  }
+
+  return { draw, drawOnWay, getFar, getMeter, getSize };
 }

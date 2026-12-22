@@ -2,12 +2,11 @@
 // (tools/painted/beach_wave.py). It is one of the waves of the beach (shaders/surf.js): it comes in with the rows of
 // foam, and what is left of it runs on as one of them.
 
-import { clamp, getRandom, step } from "../engine/math.js";
+import { DAY_SECONDS, clamp, getRandom, step } from "../engine/math.js";
 import { getDepth, getFloorAway } from "./floor.js";
 import { MODE } from "./kinds.js";
 import { WAVE_SECONDS, getWayOut } from "./shaders/surf.js";
 
-const DAY_SECONDS = 24 * 3600;
 // When it shows which picture: [seconds, number]. The full tube stays for a moment.
 const PICTURES = [
   [0, 0],

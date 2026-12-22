@@ -3,28 +3,13 @@
 // engine/grid.js.
 
 import { POND } from "../../whole/shaders/pond.js";
-import { getWalkerArt } from "../../whole/art.js";
 import { makeLife } from "./life.js";
-
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    // The same place after the harvest.
-    bare: at("bare.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-    ...getWalkerArt(),
-  };
-}
 
 export const rice = {
   id: "rice",
-  title: "Rice steps",
   isWhole: true,
-  getArt,
+  hasBare: true,
+  hasWalkers: true,
   // A wet and a dry season, from the rain of the place (see painted-state.js).
   followsRain: true,
   // A narrow screen shows the part around this column: the steps and the hut.

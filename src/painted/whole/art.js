@@ -1,9 +1,29 @@
 // Loads the art of a view that is one whole painting: pictures as they are, and the list of its sprites.
 
-async function fetchPicture(url) {
-  const answer = await fetch(url);
-  if (!answer.ok) {
-    throw new Error(`The art did not load (${answer.status}): ${url}`);
+import { fetchFile } from "../engine/art.js";
+
+// The addresses of the files of a view (views/<view>/view.js), by the name that the engine gives each one. hasBare: the
+// view has a second painting, bare or dry. hasWalkers: it shows the people and the dog of walkers.js.
+function getFiles({ id, hasBare = false, hasWalkers = false }, quality) {
+  const at = (file) => new URL(`../views/${id}/${quality}/${file}`, import.meta.url).href;
+  return {
+    painting: at("painting.webp"),
+    ...(hasBare && { bare: at("bare.webp") }),
+    mask: at("mask.webp"),
+    more: at("more.webp"),
+    sprites: at("sprites.webp"),
+    list: at("sprites.json"),
+    ...(hasWalkers && {
+      figures: new URL("../shared/large/walkers.webp", import.meta.url).href,
+      walkerList: new URL("../shared/large/walkers.json", import.meta.url).href,
+    }),
+  };
+}
+
+async function readFile(url) {
+  const answer = await fetchFile(url);
+  if (url.endsWith(".json")) {
+    return answer.json();
   }
   // The masks hold numbers, so the browser must not touch their colors.
   return createImageBitmap(await answer.blob(), {
@@ -12,28 +32,10 @@ async function fetchPicture(url) {
   });
 }
 
-async function fetchList(url) {
-  const answer = await fetch(url);
-  if (!answer.ok) {
-    throw new Error(`The art did not load (${answer.status}): ${url}`);
-  }
-  return answer.json();
-}
-
-// files: the addresses { painting, bare, mask, more, sprites, list, figures, walkerList } of a view. bare, figures and
-// walkerList are only there when the view has them.
-export async function loadWholeArt(files) {
-  const entries = Object.entries(files).map(async ([name, url]) => [
+export async function loadWholeArt(view, quality) {
+  const entries = Object.entries(getFiles(view, quality)).map(async ([name, url]) => [
     name,
-    await (name.toLowerCase().endsWith("list") ? fetchList(url) : fetchPicture(url)),
+    await readFile(url),
   ]);
   return Object.fromEntries(await Promise.all(entries));
-}
-
-// The people and the dog, for the views that show them (see walkers.js).
-export function getWalkerArt() {
-  return {
-    figures: new URL("../shared/large/walkers.webp", import.meta.url).href,
-    walkerList: new URL("../shared/large/walkers.json", import.meta.url).href,
-  };
 }

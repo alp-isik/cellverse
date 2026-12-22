@@ -2,7 +2,7 @@
 // marmot, ibex on a ledge, an eagle, a paraglider, smoke over the hut, and skiers when the snow is deep.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
@@ -219,12 +219,8 @@ export function makeLife({ stage, art, screen }) {
     if (season.snow > 0.5) {
       return;
     }
-    for (const actor of strolls.getActors({ time, clock, isCold: !season.isWarm, isWet })) {
-      walkers.draw(actor);
-      if (actor.owner) {
-        walkers.drawLeash(actor.owner, actor);
-      }
-    }
+    const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet });
+    walkers.drawAll(actors);
     if (!isWet) {
       drawPackhorse(now);
     }
@@ -478,7 +474,7 @@ export function makeLife({ stage, art, screen }) {
 
   function draw(now) {
     const { time, hour, weather, season } = now;
-    const isRough = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
+    const isRough = isRoughWeather(weather);
     drawClouds(stage, CLOUDS, now);
     drawSpray(now);
     drawMist(now);

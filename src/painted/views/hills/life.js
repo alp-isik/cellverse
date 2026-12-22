@@ -2,7 +2,7 @@
 // harvest in late autumn, two old friends at a game of backgammon, a flock with its shepherd and his dog, a stork, a hoopoe,
 // swallows, a tortoise and a cat on the wall. It follows from the clock and the time of the year alone.
 
-import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { isIn } from "../../whole/calendar.js";
@@ -15,12 +15,11 @@ import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay, makeStrolls } from "../../whole/strolls.js";
 import { drawSwallows } from "../../whole/swallows.js";
 import { makeWalkers } from "../../whole/walkers.js";
+import { LAMP_LIGHT } from "../../whole/stage.js";
 
 const HORIZON = 148;
 // How high our eyes are over the floor, in meters.
 const EYE = 3.85;
-const DAY_SECONDS = 24 * 3600;
-const WARM = [1, 0.76, 0.42];
 const FIREFLY = [0.8, 1, 0.42];
 const OLIVE_COLORS = [
   [0.2, 0.13, 0.2],
@@ -229,12 +228,11 @@ export function makeLife({ stage, art, screen }) {
   function drawPeople(now) {
     const { time, clock, season, weather } = now;
     const isWet = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
-    for (const actor of strolls.getActors({ time, clock, isCold: !season.isWarm, isWet })) {
-      walkers.draw(actor, { shadow: 0.3 * now.hour.shadow, lean: (actor.x - now.sun.x) * 0.04 });
-      if (actor.owner) {
-        walkers.drawLeash(actor.owner, actor);
-      }
-    }
+    const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet });
+    walkers.drawAll(actors, (actor) => ({
+      shadow: 0.3 * now.hour.shadow,
+      lean: (actor.x - now.sun.x) * 0.04,
+    }));
   }
 
   // She knocks the olives down with a long pole, and he picks them up from the net.
@@ -571,7 +569,7 @@ export function makeLife({ stage, art, screen }) {
         { x: 176, y: 128 },
         { x: 342, y: 145 },
       ]) {
-        const light = { color: WARM, far: getDepth(12.6), alpha: 0.8 * hour.lamp };
+        const light = { color: LAMP_LIGHT, far: getDepth(12.6), alpha: 0.8 * hour.lamp };
         stage.addGlow({ x, y, radius: 5, ...light, star: 1.6 });
       }
     }

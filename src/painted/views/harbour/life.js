@@ -2,7 +2,7 @@
 // harbour cat, a crane at work, boats that pass on the far side, a rowing boat that rocks at the quay, and gulls.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
@@ -383,7 +383,7 @@ export function makeLife({ stage }) {
   function draw(state) {
     const now = { ...state, wet: getWet(state) };
     const { time, hour, weather } = now;
-    const isRough = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
+    const isRough = isRoughWeather(weather);
     drawClouds(stage, CLOUDS, now);
     drawGulls(now);
     drawCrane(now);

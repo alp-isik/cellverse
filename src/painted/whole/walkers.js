@@ -156,5 +156,15 @@ export function makeWalkers({ stage, art, screen, horizon }) {
     }
   }
 
-  return { draw, getHand, drawLeash };
+  // Everybody of a stroll, with the leash of a dog. getGround gives the mirror image and the shadow of each one.
+  function drawAll(actors, getGround = () => ({})) {
+    for (const actor of actors) {
+      draw(actor, getGround(actor));
+      if (actor.owner) {
+        drawLeash(actor.owner, actor);
+      }
+    }
+  }
+
+  return { draw, drawAll, getHand, drawLeash };
 }

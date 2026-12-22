@@ -4,24 +4,10 @@
 import { POND } from "../../whole/shaders/pond.js";
 import { makeLife } from "./life.js";
 
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    // The same place in the dry season.
-    bare: at("bare.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-  };
-}
-
 export const savanna = {
   id: "savanna",
-  title: "Savanna",
   isWhole: true,
-  getArt,
+  hasBare: true,
   // A wet and a dry season, from the rain of the place (see painted-state.js).
   followsRain: true,
   // A narrow screen shows the part around this column: who sits under the tree, and the water hole.

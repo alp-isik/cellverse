@@ -3,7 +3,7 @@
 // that takes the sand off the crest. America and Australia have other animals. It follows from the clock and the time of
 // the year alone.
 
-import { clamp, getLightness, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getLightness, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
@@ -34,9 +34,8 @@ import {
   getDuneAway,
   getDuneMeter,
 } from "./places.js";
+import { LAMP_LIGHT } from "../../whole/stage.js";
 
-const DAY_SECONDS = 24 * 3600;
-const WARM = [1, 0.76, 0.42];
 const ROPE = [0.62, 0.48, 0.32];
 
 const CLOUDS = [
@@ -145,17 +144,10 @@ const isBadForPlay = ({ weather }) =>
 
 export function makeLife({ stage, art, screen }) {
   const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE });
+  const { drawOnWay } = floor;
   const parties = ["olderCouple", "family", "dogMan", "woman"];
   const strolls = makeStrolls([{ ...STROLL_WAY, parties, share: 0.7 }]);
   const walkers = makeWalkers({ stage, art, screen, horizon: HORIZON });
-
-  // Somebody on a way over the floor. pieces: the pictures of the walk. steps: how many meters each one lasts. turned:
-  // -1 for one that is painted with its face to the left.
-  function drawOnWay(way, meters, { pieces, steps, isBack = false, turned = 1, up = 0 }, now) {
-    const { x, foot, side } = way.at(meters);
-    const piece = pieces[Math.floor(meters / steps) % pieces.length];
-    floor.draw(piece, { x, foot, side: side * turned * (isBack ? -1 : 1), up }, now);
-  }
 
   // Sand flies off the crest to the side where the wind goes, and falls down the lee side.
   function drawPlumes({ time, weather, getWind }) {
@@ -348,7 +340,11 @@ export function makeLife({ stage, art, screen }) {
     const up = isDriving ? 0.5 * Math.abs(Math.sin(seconds * 9)) : 0;
     floor.draw("truck", { x, foot, side, up }, now);
     if (now.hour.lamp > 0) {
-      const glow = { color: WARM, far: floor.getFar(foot) - 0.01, alpha: 0.9 * now.hour.lamp };
+      const glow = {
+        color: LAMP_LIGHT,
+        far: floor.getFar(foot) - 0.01,
+        alpha: 0.9 * now.hour.lamp,
+      };
       stage.addGlow({ x: x + side * 70, y: foot - 26, radius: 13, ...glow, star: 2 });
     }
   }
@@ -657,12 +653,11 @@ export function makeLife({ stage, art, screen }) {
   function drawWalkers(now) {
     const { time, clock, season, hour, sun } = now;
     const crowd = { time, clock, isCold: !season.isWarm, isWet: isBadForPlay(now) };
-    for (const actor of strolls.getActors(crowd)) {
-      walkers.draw(actor, { shadow: 0.3 * hour.shadow, lean: (actor.x - sun.x) * 0.04 });
-      if (actor.owner) {
-        walkers.drawLeash(actor.owner, actor);
-      }
-    }
+    const actors = strolls.getActors(crowd);
+    walkers.drawAll(actors, (actor) => ({
+      shadow: 0.3 * hour.shadow,
+      lean: (actor.x - sun.x) * 0.04,
+    }));
   }
 
   // The air of a sandstorm is brown and hides what is far away.

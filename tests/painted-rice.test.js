@@ -1,51 +1,15 @@
 // Who works and lives on the painted rice steps, and when. It follows from the clock alone.
 
-import { describe, expect, it, vi } from "vitest";
-import { getSeason } from "../src/painted/engine/season.js";
+import { describe, expect, it } from "vitest";
 import list from "../src/painted/views/rice/fine/sprites.json";
 import { makeLife } from "../src/painted/views/rice/life.js";
-import walkerList from "../src/painted/shared/large/walkers.json";
-import { MODE } from "../src/painted/whole/kinds.js";
-import { makeStage } from "../src/painted/whole/stage.js";
+import { getNames, watchLife } from "./watch-life.js";
 
-const START = 20000 * 24 * 3600;
-const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.4, isStormy: false };
-
-// All that shows in some minutes at an hour: { moments (the sprites of each one), values }.
-function watch({ clock = 10, minutes = 10, step = 0.5, dry = 0, isDrying = false, weather = {} }) {
-  const drawn = [];
-  const life = makeLife({
-    stage: {
-      ...makeStage(list.pieces),
-      add: (sprite) => drawn.push(sprite),
-      addFigure: () => {},
-      addLine: () => {},
-      addGlow: () => {},
-    },
-    art: { walkerList },
-    screen: { setPalettes: vi.fn() },
-  });
-  const isNight = clock < 5 || clock > 19;
-  const moments = [];
-  let values;
-  for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-    drawn.length = 0;
-    ({ values } = life.draw({
-      time: START + clock * 3600 + seconds,
-      clock,
-      hour: { night: isNight ? 1 : 0, lamp: isNight ? 1 : 0, beams: isNight ? 0 : 1, shadow: 0.6 },
-      season: getSeason({ at: 1, dry, isDrying }),
-      weather: { ...CLEAR, ...weather },
-      sun: { x: 320, y: 10, isSun: !isNight, height: 40 },
-      cloudTravel: 0,
-      getWind: () => 0.4,
-    }));
-    moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow && mode !== MODE.mirror));
-  }
-  return { moments, values };
+// All that shows in some minutes from an hour on (see watch-life.js).
+function watch({ clock = 10, minutes = 10, step = 0.5, dry = 0, isDrying = false, ...more }) {
+  const season = { at: 1, dry, isDrying };
+  return watchLife({ makeLife, list }, { clock, minutes, step, dusk: 19, season, ...more });
 }
-
-const getNames = ({ moments }) => new Set(moments.flat().map(({ piece }) => piece));
 
 describe("the rice steps", () => {
   it("has a woman who sets seedlings in the wet season, not after the harvest", () => {

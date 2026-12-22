@@ -3,28 +3,13 @@
 // in the dry summer. Places are in units, see engine/grid.js.
 
 import { STREAM_WATER } from "../../whole/shaders/stream.js";
-import { getWalkerArt } from "../../whole/art.js";
 import { makeLife } from "./life.js";
-
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    // The same place in high summer.
-    bare: at("bare.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-    ...getWalkerArt(),
-  };
-}
 
 export const hills = {
   id: "hills",
-  title: "Dry hills",
   isWhole: true,
-  getArt,
+  hasBare: true,
+  hasWalkers: true,
   // Green after the first rains of autumn, gold in the dry summer, with flowers in between (see painted-state.js).
   followsRain: true,
   hasGreenWinter: true,

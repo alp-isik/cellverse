@@ -5,24 +5,10 @@
 import { POND } from "../../whole/shaders/pond.js";
 import { makeLife } from "./life.js";
 
-function getArt(quality) {
-  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
-  return {
-    painting: at("painting.webp"),
-    // The same place at low water.
-    bare: at("bare.webp"),
-    mask: at("mask.webp"),
-    more: at("more.webp"),
-    sprites: at("sprites.webp"),
-    list: at("sprites.json"),
-  };
-}
-
 export const rainforest = {
   id: "rainforest",
-  title: "Rainforest",
   isWhole: true,
-  getArt,
+  hasBare: true,
   // High and low water, from the rain of the place (see painted-state.js).
   followsRiver: true,
   // A narrow screen shows the part around this column: the kapok and the river.
