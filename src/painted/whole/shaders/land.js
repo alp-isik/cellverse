@@ -20,14 +20,13 @@ uniform float uCloudShade;
 ${SKY}
 ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
 // What the water of the view paints.
-bool isFluid(int kind) { return kind == WATER || kind == STREAM || kind == WETSAND; }
+bool isFluid(int kind) { return kind == WATER || kind == STREAM || kind == WETSAND || kind == COBBLES; }
 int materialAt(ivec2 at) { return int(texelFetch(uMask, at, 0).r * 255.0 + 0.5); }
 const vec3 SNOW_DARK = vec3(0.4, 0.51, 0.72), SNOW_MIDDLE = vec3(0.74, 0.82, 0.93), SNOW_LIGHT = vec3(0.98, 0.99, 1.0);
 vec3 snowColor(float own, float mean, float face) {
   float tone = clamp(0.62 + (own - mean) * 1.5 + 0.12 * face, 0.0, 1.0);
   return tone < 0.5 ? mix(SNOW_DARK, SNOW_MIDDLE, tone * 2.0) : mix(SNOW_MIDDLE, SNOW_LIGHT, tone * 2.0 - 1.0);
 }
-${water}
 
 // The noon color in this season. turn: when it turns in autumn, from 0 to 1.
 vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
@@ -53,6 +52,7 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
   return c;
 }
 
+${water}
 // What the wind blew here: the art pixel that shows, when it is a leaf or a blade that moved over from the left.
 ivec2 swayed(ivec2 at, vec2 u) {
   float gust = windAt(u.x);
@@ -98,7 +98,7 @@ void main() {
     return;
   }
   // The mask has too few steps for a level floor: there it comes from the row.
-  float far = kind == WATER || kind == WETSAND ? depthOf(floorAway(u.y)) : mask.g;
+  float far = kind == WATER || kind == WETSAND || kind == COBBLES ? depthOf(floorAway(u.y)) : mask.g;
   vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
   float mean = lightness(textureLod(uPainting, onPainting, uFine ? 4.6 : 3.3).rgb);
   vec3 day = texelFetch(uPainting, at, 0).rgb;

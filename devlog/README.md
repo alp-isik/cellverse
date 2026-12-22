@@ -83,6 +83,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 75  | 2026-12-22 | [The painted lake park](#75-the-painted-lake-park)                                                                          |
 | 76  | 2026-12-22 | [A fjord, a forest and a beach](#76-a-fjord-a-forest-and-a-beach)                                                           |
 | 77  | 2026-12-22 | [Waves that belong to the sea](#77-waves-that-belong-to-the-sea)                                                            |
+| 78  | 2026-12-22 | [An old harbour](#78-an-old-harbour)                                                                                        |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -568,3 +569,13 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Fixed: the dunes mirrored in the wet sand like a green puddle, and the painter's foam at the headland stood as white lines on the horizon.
 - Fixed: on a first visit from another time zone, Oslo showed the hour of the computer. It shows its own hour now, also after a look at another city.
 - Learned: a wave looks pasted on when its foot is a straight line. This one ends in loose streaks of water, and its row goes on to its right.
+
+## 78. An old harbour
+
+![The harbour at noon, on a winter evening and in the rain](images/78-harbour.png)
+
+- Added: a painted harbour. An old stone quay with a red cargo ship, a warehouse, 3 street lamps, a crane and a calm basin.
+- Added: water and stones that mirror. The basin shows the ship, the sky and the lights of the far shore. The stones of the quay do it when they are wet: in the rain, at night and in the early morning, with long streaks of lamp light.
+- Added: the harbour lives. The crane lifts crates, a ferry, a tug and a sailing boat pass behind it, a rowing boat rocks at the quay, a dock worker and a woman come to look at the water, an old sailor mends his net, and an orange cat sleeps on the crates. In deep winter a chain of lights hangs between the lamps.
+- Changed: a town by the sea with 10,000 people or more shows its harbour in autumn, winter and spring, and its beach in summer. A big warm city shows it in its tour.
+- Learned: a mirror needs only one number for each pixel, how far it is under the foot of the thing over it. What is far behind turns over at the horizon instead, or seams stand in the wet stones.

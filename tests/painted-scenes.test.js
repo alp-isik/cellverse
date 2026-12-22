@@ -60,6 +60,30 @@ describe("getPaintedScene", () => {
     expect(getViewOf("summer")).toBe("beach");
   });
 
+  it("shows the harbour in a town by the sea, and its beach in summer", () => {
+    getLandAt.mockReturnValue(FLAT_COAST);
+    place.city = { name: "Town", population: 24000 };
+    for (const name of SEASONS) {
+      expect(getViewOf(name)).toBe("harbour");
+    }
+    expect(getViewOf("summer")).toBe("beach");
+    // A town in a fjord keeps the fjord, and a place that nobody counted has no harbour.
+    getLandAt.mockReturnValue(FJORD);
+    expect(getViewOf("winter")).toBe("fjord");
+    getLandAt.mockReturnValue(FLAT_COAST);
+    place.city = null;
+    expect(getViewOf("winter")).toBe("beach");
+  });
+
+  it("shows the harbour of a big warm city", () => {
+    getLandAt.mockReturnValue(FLAT_COAST);
+    place.city = { name: "Big", population: 5000000 };
+    expect(getPaintedScene("harbour")).toMatchObject({ season: "summer" });
+    expect(getViewOf("harbour")).toBe("harbour");
+    hasGraphicsCard.mockReturnValue(false);
+    expect(getViewOf("harbour")).toBe(null);
+  });
+
   it("shows the forest far from any water, only where leafy forests grow", () => {
     getLandAt.mockReturnValue(INLAND);
     expect(getViewOf("summerLake")).toBe("forest");
@@ -99,7 +123,7 @@ describe("getPaintedScene", () => {
 
   it("leaves the other scenes drawn, and all of them with ?painted=off", () => {
     getLandAt.mockReturnValue(FJORD);
-    for (const name of ["bay", "harbour", "desert", "rainforest", null]) {
+    for (const name of ["bay", "desert", "rainforest", null]) {
       expect(getPaintedScene(name)).toBe(null);
     }
     history.replaceState(null, "", "/?painted=off");

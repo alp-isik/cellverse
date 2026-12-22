@@ -1,0 +1,602 @@
+{
+  "pieces": {
+    "docker-away1": {
+      "x": 128,
+      "y": 305,
+      "width": 135,
+      "height": 291,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        61.04,
+        105.0
+      ],
+      "units": 60.62
+    },
+    "docker-away2": {
+      "x": 267,
+      "y": 305,
+      "width": 121,
+      "height": 291,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        164.79,
+        104.58
+      ],
+      "units": 60.62
+    },
+    "docker-near1": {
+      "x": 641,
+      "y": 2,
+      "width": 138,
+      "height": 294,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        267.5,
+        105.0
+      ],
+      "units": 61.25
+    },
+    "docker-near2": {
+      "x": 783,
+      "y": 2,
+      "width": 125,
+      "height": 294,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        369.38,
+        105.0
+      ],
+      "units": 61.25
+    },
+    "docker-looks": {
+      "x": 2,
+      "y": 305,
+      "width": 122,
+      "height": 294,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        471.25,
+        105.0
+      ],
+      "units": 61.25
+    },
+    "woman-away1": {
+      "x": 392,
+      "y": 305,
+      "width": 112,
+      "height": 285,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        58.12,
+        241.67
+      ],
+      "units": 59.38
+    },
+    "woman-away2": {
+      "x": 508,
+      "y": 305,
+      "width": 100,
+      "height": 285,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        163.96,
+        241.67
+      ],
+      "units": 59.38
+    },
+    "woman-near1": {
+      "x": 612,
+      "y": 305,
+      "width": 112,
+      "height": 285,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        267.92,
+        241.67
+      ],
+      "units": 59.38
+    },
+    "woman-near2": {
+      "x": 728,
+      "y": 305,
+      "width": 103,
+      "height": 285,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        367.92,
+        241.67
+      ],
+      "units": 59.38
+    },
+    "woman-looks": {
+      "x": 835,
+      "y": 305,
+      "width": 98,
+      "height": 285,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        470.62,
+        241.67
+      ],
+      "units": 59.38
+    },
+    "woman-own": {
+      "x": 2,
+      "y": 603,
+      "width": 101,
+      "height": 284,
+      "unit": 4.8,
+      "middle": 0.423,
+      "place": [
+        574.17,
+        241.67
+      ],
+      "units": 59.17
+    },
+    "sailor-away1": {
+      "x": 2,
+      "y": 2,
+      "width": 131,
+      "height": 299,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        60.62,
+        384.17
+      ],
+      "units": 62.29
+    },
+    "sailor-away2": {
+      "x": 137,
+      "y": 2,
+      "width": 119,
+      "height": 299,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        164.38,
+        384.17
+      ],
+      "units": 62.29
+    },
+    "sailor-near1": {
+      "x": 260,
+      "y": 2,
+      "width": 129,
+      "height": 299,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        266.04,
+        384.17
+      ],
+      "units": 62.29
+    },
+    "sailor-near2": {
+      "x": 393,
+      "y": 2,
+      "width": 122,
+      "height": 299,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        367.5,
+        384.17
+      ],
+      "units": 62.29
+    },
+    "sailor-looks": {
+      "x": 519,
+      "y": 2,
+      "width": 118,
+      "height": 299,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        470.0,
+        384.17
+      ],
+      "units": 62.29
+    },
+    "sailor-own": {
+      "x": 107,
+      "y": 603,
+      "width": 227,
+      "height": 251,
+      "unit": 4.8,
+      "middle": 0.278,
+      "place": [
+        575.83,
+        383.75
+      ],
+      "units": 52.29
+    },
+    "dinghy": {
+      "x": 2,
+      "y": 891,
+      "width": 296,
+      "height": 166,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        178.12,
+        132.08
+      ],
+      "units": 57.64
+    },
+    "tug": {
+      "x": 545,
+      "y": 1061,
+      "width": 199,
+      "height": 93,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        478.54,
+        117.08
+      ],
+      "units": 38.75
+    },
+    "ferry": {
+      "x": 2,
+      "y": 1061,
+      "width": 218,
+      "height": 96,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        125.62,
+        254.17
+      ],
+      "units": 40.0
+    },
+    "sail": {
+      "x": 584,
+      "y": 891,
+      "width": 136,
+      "height": 119,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        317.5,
+        255.83
+      ],
+      "units": 49.58
+    },
+    "crate": {
+      "x": 733,
+      "y": 1161,
+      "width": 36,
+      "height": 67,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        462.08,
+        262.5
+      ],
+      "units": 27.92
+    },
+    "hook": {
+      "x": 480,
+      "y": 1309,
+      "width": 15,
+      "height": 30,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        575.21,
+        225.83
+      ],
+      "units": 12.5
+    },
+    "catSits": {
+      "x": 724,
+      "y": 891,
+      "width": 80,
+      "height": 113,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        58.75,
+        370.0
+      ],
+      "units": 15.69
+    },
+    "catLicks": {
+      "x": 449,
+      "y": 1061,
+      "width": 92,
+      "height": 94,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        153.75,
+        369.58
+      ],
+      "units": 13.06
+    },
+    "catSleeps": {
+      "x": 854,
+      "y": 1161,
+      "width": 93,
+      "height": 61,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        246.04,
+        367.08
+      ],
+      "units": 8.47
+    },
+    "catWalks1": {
+      "x": 748,
+      "y": 1061,
+      "width": 162,
+      "height": 90,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        353.54,
+        366.25
+      ],
+      "units": 12.5
+    },
+    "catWalks2": {
+      "x": 208,
+      "y": 1161,
+      "width": 151,
+      "height": 85,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        482.08,
+        365.83
+      ],
+      "units": 11.81
+    },
+    "catLooks": {
+      "x": 808,
+      "y": 891,
+      "width": 66,
+      "height": 111,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        586.88,
+        370.0
+      ],
+      "units": 15.42
+    },
+    "cloudTower": {
+      "x": 338,
+      "y": 603,
+      "width": 522,
+      "height": 177,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        209.79,
+        113.33
+      ],
+      "units": 73.75
+    },
+    "cloudRagged": {
+      "x": 302,
+      "y": 891,
+      "width": 278,
+      "height": 124,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.08,
+        113.33
+      ],
+      "units": 51.67
+    },
+    "streakLong": {
+      "x": 2,
+      "y": 1252,
+      "width": 373,
+      "height": 53,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        139.79,
+        192.92
+      ],
+      "units": 22.08
+    },
+    "streakMiddle": {
+      "x": 2,
+      "y": 1309,
+      "width": 262,
+      "height": 40,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        372.71,
+        186.67
+      ],
+      "units": 16.67
+    },
+    "streakShort": {
+      "x": 268,
+      "y": 1309,
+      "width": 208,
+      "height": 36,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        551.88,
+        190.0
+      ],
+      "units": 15.0
+    },
+    "cloudSoft": {
+      "x": 2,
+      "y": 1161,
+      "width": 202,
+      "height": 87,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        136.46,
+        270.0
+      ],
+      "units": 36.25
+    },
+    "cloudLow": {
+      "x": 472,
+      "y": 1161,
+      "width": 173,
+      "height": 76,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        342.29,
+        270.42
+      ],
+      "units": 31.67
+    },
+    "cloudTiny": {
+      "x": 379,
+      "y": 1252,
+      "width": 119,
+      "height": 53,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.71,
+        266.67
+      ],
+      "units": 22.08
+    },
+    "gull1": {
+      "x": 649,
+      "y": 1161,
+      "width": 80,
+      "height": 68,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        69.79,
+        351.25
+      ],
+      "units": 9.44
+    },
+    "gull2": {
+      "x": 502,
+      "y": 1252,
+      "width": 93,
+      "height": 50,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        171.04,
+        351.25
+      ],
+      "units": 6.94
+    },
+    "gull3": {
+      "x": 499,
+      "y": 1309,
+      "width": 114,
+      "height": 30,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        270.42,
+        351.25
+      ],
+      "units": 4.17
+    },
+    "gull4": {
+      "x": 599,
+      "y": 1252,
+      "width": 81,
+      "height": 48,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        371.46,
+        369.58
+      ],
+      "units": 6.67
+    },
+    "gull5": {
+      "x": 773,
+      "y": 1161,
+      "width": 77,
+      "height": 65,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        473.96,
+        380.83
+      ],
+      "units": 9.03
+    },
+    "gull6": {
+      "x": 684,
+      "y": 1252,
+      "width": 86,
+      "height": 43,
+      "unit": 7.199999999999999,
+      "middle": 0.5,
+      "place": [
+        573.33,
+        351.25
+      ],
+      "units": 5.97
+    },
+    "gullStands": {
+      "x": 224,
+      "y": 1061,
+      "width": 114,
+      "height": 95,
+      "unit": 19.2,
+      "middle": 0.5,
+      "place": [
+        410.0,
+        269.58
+      ],
+      "units": 4.95
+    },
+    "gullLooks": {
+      "x": 342,
+      "y": 1061,
+      "width": 103,
+      "height": 95,
+      "unit": 19.2,
+      "middle": 0.5,
+      "place": [
+        495.21,
+        269.58
+      ],
+      "units": 4.95
+    },
+    "gullAsleep": {
+      "x": 363,
+      "y": 1161,
+      "width": 105,
+      "height": 83,
+      "unit": 19.2,
+      "middle": 0.5,
+      "place": [
+        585.0,
+        269.58
+      ],
+      "units": 4.32
+    }
+  }
+}

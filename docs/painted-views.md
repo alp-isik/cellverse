@@ -4,7 +4,7 @@ A painted view is one landscape, painted once, that lives through every hour, se
 
 |                             | One whole painting                                                              | Many pieces                                |
 | --------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------ |
-| **Views**                   | The fjord, the forest, the beach. **The way for every new one**                 | The lake park                              |
+| **Views**                   | The fjord, the forest, the beach, the harbour. **The way for every new one**    | The lake park                              |
 | **The art**                 | One painting of the still land, as it is, and masks that say what each pixel is | Pieces on green, in color numbers          |
 | **The light**               | Worked out for each pixel on the graphics card                                  | One color for each number, 64 for a group  |
 | **Sharpness**               | Every pixel of the painting shows: 1536 x 864                                   | 1280 x 720, in fewer colors                |
@@ -25,6 +25,7 @@ The picture has 16:9, 1536 x 864. Sheets are 1536 x 1024, so the painting has a 
 - **The lower left corner** (190 x 60 units) has the title on it. Nothing important belongs there.
 - **What moves** comes on sheets of its own, on flat pure green (`#00ff00`), with some room around each piece. A figure keeps its size, clothes and colors in every pose.
 - **A wave** is cut by the border of its cell where the picture cuts it, and its foot runs out into loose streaks. A foot on a straight line of foam looks like a sticker.
+- **A figure that walks away from us** needs 2 poses for each direction: a stride, and both feet side by side. Code turns them over for the other foot.
 - **Green plants** come on flat pink (`#ff00ff`): the tool sees it by the first pixel of the sheet.
 - **Leafy trees** need a second painting: the same picture with bare trees. Every trunk stays where it is, because the view goes from one to the other pixel by pixel. Snow, autumn colors and dry grass come from code.
 
@@ -36,7 +37,7 @@ Copy [`tools/painted/fjord_painting.py`](../tools/painted/fjord_painting.py). `d
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | What it is (`set`)     | Its season, its snow, its wind, its light: `rock`, `grass`, `leaf`, `needle`, `water` ...                                                                                                                |
 | How far away (`away`)  | Haze, fog, mist, the light of a lighthouse, and who walks behind it. 1 is the floor at the lower edge, 60 the horizon. `lay_floor` is for the sea and a beach, `stand_on_floor` for a cliff in the water |
-| How it moves (`sway`)  | How far the wind moves it, from 0 to 1. For water: how far the shore is                                                                                                                                  |
+| How it moves (`sway`)  | How far the wind moves it, from 0 to 1. For water: how far the shore is, or in a harbour how far the foot of the thing is that mirrors in it (`measure_mirror`)                                          |
 | When it falls (`turn`) | For leaves. For water: where the painter put foam                                                                                                                                                        |
 | When snow covers it    | Worked out: ledges and tops first, steep rock never. `snow_late` moves it for a part                                                                                                                     |
 
@@ -52,7 +53,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 ## 3. Write view.js and life.js
 
-- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach), the row of the horizon, the air, the lamps, a lighthouse. Every field has its comment in `views/fjord/view.js`.
+- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror), the row of the horizon, the air, the lamps, a lighthouse. Every field has its comment in `views/fjord/view.js`.
 - **`life.js`**: who lives there. `draw` adds sprites to the `stage` for one moment and gives the values and the sounds of the view. It follows from the clock alone, so a moment always looks the same.
 
 | In `src/painted/whole/`                                  | What it gives                                                                       |
@@ -68,7 +69,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 `src/painted/painted-scenes.js` picks the view of a place:
 
-- **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the forest far from any water where leafy forests grow, the lake park in the rest.
+- **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the harbour in a town by the sea with 10,000 people or more (in summer it shows its beach), the forest far from any water where leafy forests grow, the lake park in the rest.
 - **A big city keeps the lake park**, because only that view has a skyline yet. In summer it goes to the sea.
 - **The season** comes from the climate and the date of the place (`season-stage.js`): the first yellow leaves, bare trees, the first snow, deep snow. The stages are numbers from 0 (spring) to 4 (deep winter), and each pixel has the moment when it turns white, falls or freezes.
 - **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.

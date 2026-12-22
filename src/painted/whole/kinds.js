@@ -23,6 +23,8 @@ export const MATERIAL = {
   // Trodden stone and planks: snow stays there last.
   path: 12,
   bark: 13,
+  // Flat stones that get wet, and mirror what stands on them.
+  cobbles: 14,
 };
 
 // How a sprite is drawn.

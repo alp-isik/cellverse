@@ -4,7 +4,7 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the fjord and the forest (`src/painted/painted-scenes.js`).
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord and the forest (`src/painted/painted-scenes.js`).
 
 Last update: 2026-12-22.
 
@@ -22,10 +22,10 @@ Last update: 2026-12-22.
 - [x] Rocky coast or fjord, summer (painted)
 - [x] Rocky coast or fjord, autumn (painted)
 - [x] Rocky coast or fjord, winter (painted)
-- [ ] Harbour quay, spring
-- [ ] Harbour quay, summer (the tropical `harbour.js` is a start)
-- [ ] Harbour quay, autumn
-- [ ] Harbour quay, winter
+- [x] Harbour quay, spring (painted)
+- [x] Harbour quay, summer (painted)
+- [x] Harbour quay, autumn (painted)
+- [x] Harbour quay, winter (painted)
 - [x] Forest with no water, spring (painted)
 - [x] Forest with no water, summer (painted)
 - [x] Forest with no water, autumn (painted)
@@ -45,7 +45,7 @@ Last update: 2026-12-22.
 
 - [x] Rainforest (`rainforest.js`)
 - [x] Bay with a lawn and palms (`bay.js`)
-- [x] Harbour quay (`harbour.js`)
+- [x] Harbour quay (painted; drawn: `harbour.js`)
 - [ ] Monsoon, wet season: rice fields under rain
 - [ ] Monsoon, dry season: dry fields, dust
 - [ ] Savanna, wet season: green grass, acacias

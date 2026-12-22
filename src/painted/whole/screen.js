@@ -8,7 +8,16 @@ import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
 import { NUMBERS_EACH } from "./stage.js";
 
 // The numbers of a list that the programs know, by its name: how many each item has.
-const LISTS = { uLamps: 4, uBands: 3, uBeamLine: 4, uBeamLook: 3, uBoats: 4, uRing: 4 };
+const LISTS = {
+  uLamps: 4,
+  uBands: 3,
+  uBeamLine: 4,
+  uBeamLook: 3,
+  uBoats: 4,
+  uRing: 4,
+  uPosts: 3,
+  uShoreLights: 1,
+};
 const TEXTURES = [
   "uPainting",
   "uBare",

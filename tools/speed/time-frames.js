@@ -87,6 +87,11 @@ const PAINTED_CASES = [
   { name: "forest night", values: { view: "forest", season: "summer", hour: 23 } },
   { name: "beach noon", values: { view: "beach", season: "summer", hour: 13 } },
   { name: "beach rain", values: { view: "beach", season: "autumn", hour: 13, weather: "rain" } },
+  { name: "harbour noon", values: { view: "harbour", season: "summer", hour: 13 } },
+  {
+    name: "harbour rain",
+    values: { view: "harbour", season: "autumn", hour: 20, weather: "rain" },
+  },
 ].map(({ name, values }) => ({ name, values: { painted: "on", view: "lake", ...values } }));
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.

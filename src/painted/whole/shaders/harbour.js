@@ -1,0 +1,133 @@
+// The calm water of a harbour, and the stones of its quay. Both are mirrors: the water always, the stones when they are
+// wet. In the mask, each pixel of them says how far it is under the foot of the thing that mirrors in it (red).
+
+// The mask counts up to this many units.
+const MIRROR_UNITS = 150;
+// The street lamps, whose light lies on the wet stones, and the small lights along the far shore.
+export const POSTS = 3;
+export const SHORE_LIGHTS = 9;
+
+export const HARBOUR = `
+// How wet the stones are: 0 is dry, 1 is in the rain.
+uniform float uWet;
+// Of each street lamp: the column of its light, the row of its foot, and how strong it is on the ground.
+uniform vec3 uPosts[${POSTS}];
+// The columns of the lights on the far shore, and the row where they stand.
+uniform float uShoreLights[${SHORE_LIGHTS}];
+uniform float uShoreRow;
+// The painted color of the water.
+uniform vec3 uShallow;
+
+// What a level mirror shows at a place, when the foot of the thing over it is this far up. push: how far the picture is
+// moved by waves or by rough stone.
+vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push) {
+  vec2 q = vec2(u.x + push.x, max(0.0, u.y - 2.0 * under + push.y));
+  ivec2 at = onArt(ivec2(q * uScale));
+  vec4 mask = texelFetch(uMask, at, 0);
+  // Next to the thing and over it, the mirror shows what is far behind: that turns over at the horizon.
+  float foot = depthOf(floorAway(u.y - under));
+  if (mask.g > foot + 0.05) {
+    q.y = max(0.0, 2.0 * uLevel - u.y + push.y);
+    at = onArt(ivec2(q * uScale));
+    mask = texelFetch(uMask, at, 0);
+  }
+  int kind = int(mask.r * 255.0 + 0.5);
+  if (kind == SKY) {
+    vec3 c = skyBand(q, p);
+    c = mix(c, uGlow, shineAt(q));
+    vec2 off = (q - uDisc.xy) / vec2(uDisc.z, uDisc.z * 1.4);
+    return mix(c, uIsSun ? uSun : uPathColor, (1.0 - smoothstep(0.8, 1.2, length(off))) * (1.0 - uCover) * (uIsSun ? 1.0 : 0.6));
+  }
+  if (isFluid(kind)) return lightUp(uShallow, 0.3, 0.0, 1.0);
+  vec3 day = texelFetch(uPainting, at, 0).rgb;
+  if (kind == WINDOW) return airOver(mix(lightUp(day, 0.42, 0.0, mask.g), vec3(1.0, 0.78, 0.4), uLamp), mask.g, q);
+  if (kind == LEAF) day = inSeason(day, kind, 0.4, q);
+  if (uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
+  // Fog hides a thing in the mirror too.
+  return airOver(lampLight(lightUp(day, 0.42, 0.0, mask.g), day, q), mask.g, q);
+}
+
+// The light of a lamp in a mirror: a long streak toward us, broken in rows.
+float streakAt(vec2 u, float x, float foot, float wide, float rows) {
+  float down = u.y - foot;
+  if (down < 0.0) return 0.0;
+  float half_ = wide * (0.6 + down * 0.02);
+  float side = (u.x - x + 0.9 * (noise(vec2(u.y * rows, uTime * 0.8)) - 0.5) * half_) / half_;
+  float broken = smoothstep(0.25, 0.7, noise(vec2(u.x * 0.05 + x, u.y * rows - uTime * 0.25)));
+  return exp(-side * side * 1.6) * broken * smoothstep(0.0, 5.0, down);
+}
+
+vec3 stonesAt(ivec2 p, vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
+  float away = floorAway(u.y);
+  float own = lightness(day);
+  float late = texelFetch(uMask, at, 0).b * 1.2;
+  bool isSnow = uSnowed > late + 0.07 * (random(at) - 0.5);
+  if (isSnow) {
+    day = snowColor(own, mean, 0.0);
+    mean = 0.74;
+  }
+  // Water stands in the joints, and in some low places as puddles.
+  vec2 place = floorPlace(u.x, away);
+  float low = noise(place * vec2(1.6, 0.9) + 3.0) * 0.7 + noise(place * vec2(5.0, 2.6)) * 0.3;
+  float puddle = isSnow ? 0.0 : smoothstep(0.68 - 0.2 * uWet, 0.72 - 0.2 * uWet, low) * smoothstep(0.08, 0.3, uWet);
+  float film = isSnow ? 0.0 : uWet * (0.55 + 0.9 * clamp(own / max(0.06, mean) - 0.7, 0.0, 0.6));
+  // Wet stone is darker.
+  vec3 c = lightUp(day * (1.0 - 0.34 * uWet * (isSnow ? 0.0 : 1.0)), mean, 0.0, depthOf(away));
+  c = lampLight(c, day, u);
+  float mirror = max(puddle * 0.72, film * 0.34) * (0.6 + 0.4 * smoothstep(1.0, 4.0, away));
+  if (mirror > 0.0) {
+    // The rough stone breaks the picture, a puddle keeps it.
+    float rough = (1.0 - puddle) * 7.0 + 0.6;
+    vec2 push = vec2(noise(vec2(u.x * 0.3, u.y * 0.9)) - 0.5, noise(vec2(u.x * 0.21 + 9.0, u.y * 0.6)) - 0.5) * vec2(rough, rough * 2.2);
+    if (uRain > 0.0) push += uRain * 2.0 * (noise(vec2(u.x * 0.5, u.y - uTime * 6.0)) - 0.5);
+    c = mix(c, mirroredAt(p, u, more.r * ${MIRROR_UNITS}.0, push), mirror);
+  }
+  if (uLamp > 0.0 && !isSnow) {
+    float light = 0.0;
+    for (int i = 0; i < ${POSTS}; i++) {
+      float down = u.y - uPosts[i].y;
+      light += streakAt(u, uPosts[i].x, uPosts[i].y, 9.0, 0.5) * uPosts[i].z * exp(-max(0.0, down) / 110.0);
+    }
+    float shine = clamp(own / max(0.06, mean) - 0.55, 0.0, 1.0);
+    c += vec3(1.0, 0.62, 0.24) * light * uLamp * uWet * (0.25 + 0.75 * max(shine, puddle)) * 0.95;
+  }
+  return c;
+}
+
+vec3 basinAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
+  float away = floorAway(u.y);
+  vec2 place = floorPlace(u.x, away);
+  float near = clamp(1.0 / away, 0.0, 1.0);
+  float gust = windAt(u.x);
+  float under = more.r * ${MIRROR_UNITS}.0;
+  // Small waves lie in long flat rows, wider and slower near us. Each row pushes the mirror picture to its own side.
+  float rows = mix(1.5, 0.34, smoothstep(0.0, 0.7, near));
+  float wave = noise(vec2(u.x * mix(0.09, 0.022, near) + uTime * 0.12, u.y * rows - uTime * 0.5));
+  float fine = noise(vec2(u.x * mix(0.2, 0.06, near) - uTime * 0.2, u.y * rows * 2.3 + uTime * 0.4));
+  float ripple = wave * 0.65 + fine * 0.35 - 0.5;
+  vec2 push = vec2(ripple * (4.0 + under * 0.32), (fine - 0.5) * (1.0 + under * 0.12)) * (0.6 + 0.7 * gust);
+  vec3 mirror = mirroredAt(p, u, under, push);
+  // Under the painter's light strokes lies one color.
+  vec3 deep = mix(day, uShallow, 0.55);
+  vec3 c = lightUp(deep * (1.0 + 0.5 * ripple), mean, 0.0, depthOf(away));
+  // Far away flat water is all mirror. Near us we look into it, and only some waves show the picture.
+  float grazing = mix(0.72, 0.42, smoothstep(0.05, 0.8, near));
+  float shows = smoothstep(-0.32, 0.12, ripple);
+  c = mix(c, mirror, grazing * (0.35 + 0.65 * shows) * (1.0 - 0.45 * uRain));
+  // The light side of the small waves.
+  c = mix(c, uBands[6], 0.34 * smoothstep(0.17, 0.26, ripple) * (0.4 + 0.6 * gust));
+  if (uLamp > 0.0) {
+    float light = 0.0;
+    for (int i = 0; i < ${SHORE_LIGHTS}; i++) light += streakAt(u, uShoreLights[i], uShoreRow, 2.4, 1.1) * exp(-(u.y - uShoreRow) / 24.0);
+    // The shore lights stand behind the ship: its side of the water does not have them.
+    c += vec3(1.0, 0.72, 0.36) * light * uLamp * step(u.y - under, uShoreRow + 1.5) * 0.9;
+  }
+  if (uRain > 0.0) c = mix(c, uBands[5], step(1.0 - 0.014 * uRain, random(ivec2(u * mix(2.0, 1.0, near)) + ivec2(int(uTime * 9.0) * 17))) * 0.5);
+  return c;
+}
+
+vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
+  ivec2 at = onArt(ivec2(u * uScale));
+  return materialAt(at) == COBBLES ? stonesAt(p, u, at, day, more, mean) : basinAt(p, u, day, more, mean);
+}
+`;

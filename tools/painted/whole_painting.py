@@ -27,12 +27,15 @@ KINDS = [
     'stream',
     'path',
     'bark',
+    'cobbles',
 ]
 KIND = {name: number for number, name in enumerate(KINDS)}
 # The same numbers as in src/painted/whole/floor.js.
 NEAREST, FARTHEST = 0.15, 60
 # The mask of the shore counts up to this many units.
 SHORE_UNITS = 42
+# The mask of a mirror counts up to this many units.
+MIRROR_UNITS = 150
 # The mask of a beach counts up to this many bottoms (see src/painted/whole/shaders/surf.js).
 BEACH_REACH = 12
 QUALITIES = {'fine': 2.4, 'pixel': 1}
@@ -261,6 +264,21 @@ class Painting:
         self.sway = np.where(floor, whole / 255, self.sway)
         self.turn = np.where(floor, np.floor((shore * 256 - whole) * 256) / 255, self.turn)
 
+    def measure_mirror(self, floor, water, ignored, horizon):
+        """How far each pixel of calm water and of wet stones is under the foot of what mirrors in it: the lowest thing
+        over it. The shader (src/painted/whole/shaders/harbour.js) looks up from there. ignored: ropes and posts before
+        the water. Stones with water behind them mirror what is far away, so there the horizon is the foot."""
+        rows = np.arange(self.shape[0])[:, None]
+        foot = np.zeros(self.shape)
+        for own, others in ((water, water | ignored), (floor, floor)):
+            # The last row over each pixel that is not part of the same surface.
+            last = np.maximum.accumulate(np.where(others, -1, rows), 0)
+            foot = np.where(own, last + 1, foot)
+        behind = np.take_along_axis(water, np.clip(foot.astype(int) - 1, 0, None), 0)
+        foot = np.where(floor & behind, horizon * self.unit, foot)
+        under = np.clip((rows - foot) / self.unit / MIRROR_UNITS, 0, 1)
+        self.sway = np.where(floor | water, under, self.sway)
+
     def add_air(self, color, bare_color, share):
         """Lays air of one color over the picture, and later of another one over the bare picture. share: how much of
         it, from 0 to 1."""
@@ -289,6 +307,7 @@ class Painting:
             'built': 0.6,
             'flower': 0.2,
             'path': 0.45,
+            'cobbles': 0.45,
             'bark': 0.75,
             'sand': 0.05,
             'wet_sand': 2,

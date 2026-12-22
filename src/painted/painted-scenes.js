@@ -1,4 +1,5 @@
-// Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest or the beach. The
+// Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach or the
+// harbour. The
 // scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate of the place
 // give the view. The other scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
@@ -12,9 +13,10 @@ import { hasGraphicsCard } from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
 import { fjord } from "./views/fjord/view.js";
 import { forest } from "./views/forest/view.js";
+import { harbour } from "./views/harbour/view.js";
 import { lake } from "./views/lake/view.js";
 
-const VIEWS = { lake, fjord, forest, beach };
+const VIEWS = { lake, fjord, forest, beach, harbour };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
 const SEASONS = {
@@ -24,10 +26,14 @@ const SEASONS = {
   autumn: "autumn",
   winter: "winter",
   mildWinter: "mildWinter",
+  // The harbour of a big warm city.
+  harbour: "summer",
 };
 // The land is this steep where a fjord can be: the highest minus the lowest point within about 9 km, in meters. Bergen
 // has 610, and Oslo, with its soft hills, 420.
 const FJORD_RELIEF_M = 500;
+// A town by the sea with so many people has a harbour.
+const HARBOUR_PEOPLE = 10000;
 
 function isSteepCoast(land, waterKind) {
   return (
@@ -38,8 +44,13 @@ function isSteepCoast(land, waterKind) {
   );
 }
 
+function isHarbourTown(city) {
+  return (city?.population ?? 0) >= HARBOUR_PEOPLE;
+}
+
 // The view of a scene at the shown place, or null for a drawn one. A small place shows the land it really has, in every
-// season. A big city keeps the lake park, because only that one has a skyline, and goes to the sea in summer.
+// season. A big city keeps the lake park, because only that one has a skyline, and goes to the sea in summer. A town by
+// the sea shows its harbour, and in summer the beach.
 function pickView(sceneName) {
   const isCity = isBigCity(place.city);
   const land = getLandAt(place.latitude, place.longitude);
@@ -47,10 +58,16 @@ function pickView(sceneName) {
   const isSeaScene = sceneName === "summer";
   // A view that is one whole painting needs the graphics card.
   if (!hasGraphicsCard()) {
-    return isSeaScene ? null : lake;
+    return isSeaScene || sceneName === "harbour" ? null : lake;
+  }
+  if (sceneName === "harbour") {
+    return harbour;
   }
   if (isSeaScene || (waterKind === "sea" && !isCity)) {
-    return isSteepCoast(land, waterKind) ? fjord : beach;
+    if (isSteepCoast(land, waterKind)) {
+      return fjord;
+    }
+    return !isSeaScene && isHarbourTown(place.city) ? harbour : beach;
   }
   if (waterKind === "none" && !isCity && hasLeafyForestAt(place.latitude, place.longitude)) {
     return forest;
