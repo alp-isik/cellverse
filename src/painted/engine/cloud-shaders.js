@@ -219,6 +219,12 @@ float hiddenSun() {
 vec3 cityOn(vec2 u) {
   return vec3(0.3, 0.18, 0.09) * uCityGlow.z * exp(-pow((u.x - uCityGlow.x) / max(1.0, uCityGlow.y), 2.0)) * smoothstep(-0.5, 1.0, u.y / float(uHorizon));
 }
+// How much of a cloud is around a place, from 0 to 1. A crumb stands alone.
+float cloudAround(vec2 u) {
+  float sum = 0.0;
+  for (int i = 0; i < 6; i++) sum += min(1.0, 1.5 * cloudLayer(u + vec2(float(i % 3 - 1) * 4.0, float(i / 3) * 3.0 - 1.5), 0).a);
+  return sum / 6.0;
+}
 vec3 cloudsOver(vec3 c, ivec2 p, vec2 u) {
   if (uHasClouds <= 0.0) return c;
   float near = uPower * (uIsSun ? 1.0 : 0.6) * exp(-length(u - uDisc.xy) / 62.0);
@@ -253,7 +259,9 @@ vec3 cloudsOver(vec3 c, ivec2 p, vec2 u) {
   body = mix(body, uGlow, near * (0.25 + 0.6 * (1.0 - heap.a)));
   // Far away the air takes their color.
   body = mix(body, mix(uBands[7], uBands[6], 0.4), 0.82 * (1.0 - exp(-own.b * 2.3)));
-  float edge = floor(smoothstep(0.12, 0.8, heap.a) * 9.0 + 0.5 + 0.7 * (dither(p) - 0.5)) / 9.0;
+  // Far away, the last bits of a cloud are only crumbs: they go.
+  float whole = mix(1.0, smoothstep(0.22, 0.42, cloudAround(u)), smoothstep(0.08, 0.2, own.b));
+  float edge = floor(smoothstep(0.12, 0.8, heap.a) * whole * 9.0 + 0.5 + 0.7 * (dither(p) - 0.5)) / 9.0;
   return mix(c, body, clamp(edge, 0.0, 1.0) * (1.0 - smoothstep(0.62, 1.0, own.b)));
 }
 `;

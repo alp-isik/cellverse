@@ -80,6 +80,9 @@ const HOMES = {
 // From this much snow on, the ground counts as white, and from this much ice on, it carries an animal.
 const SNOW_COVER = 0.5;
 const FIRM_ICE = 0.7;
+// In bottoms per second, and in seconds: a longer step than this is a jump of the clock.
+const ICE_SPEED = 0.004;
+const LONGEST_FRAME = 10;
 
 // South of this latitude nothing green grows. South Georgia lies north of it.
 const ANTARCTICA_BELOW = -60;
@@ -155,6 +158,18 @@ export function makeLife({ stage }) {
   const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE, grass: 0.04 });
   const { drawOnWay } = floor;
   const water = makeWaterLife(stage, floor);
+  const ice = { drifted: 0, at: null };
+
+  // How far the floes have gone, in bottoms. Loose ones go with the current, and a firm field holds them where they are.
+  // Another hour of the page does not move them.
+  function driftIce({ time, season }) {
+    const seconds = time - (ice.at ?? time);
+    ice.at = time;
+    if (season.ice <= FIRM_ICE && Math.abs(seconds) < LONGEST_FRAME) {
+      ice.drifted += seconds * ICE_SPEED;
+    }
+    return ice.drifted;
+  }
 
   function drawHome(now, name) {
     const { clock, hour, weather, season } = now;
@@ -568,8 +583,7 @@ export function makeLife({ stage }) {
       values: {
         uBoats: [wake?.boat ?? quiet, quiet, quiet],
         uTrails: [wake?.length ?? 0, 0, 0],
-        // Loose floes go with the current. A firm field stands still.
-        uDriftIce: [(time % DAY_SECONDS) * 0.004 * (season.ice > FIRM_ICE ? 0 : 1), 0, season.snow],
+        uDriftIce: [driftIce(now), 0, season.snow],
         uBarren: now.place.latitude < ANTARCTICA_BELOW ? 1 : 0,
         uBloom: isSouth ? 0 : step(yearMonth, 5, 5.7) * (1 - step(yearMonth, 7.8, 8.7)),
         uGreenShine: aurora,

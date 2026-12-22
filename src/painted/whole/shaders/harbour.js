@@ -145,8 +145,8 @@ Mirror basinAt(vec2 u, vec3 day, vec4 more, float mean) {
   float under = more.r * ${MIRROR_UNITS}.0;
   // Small waves lie in long flat rows, wider and slower near us. Each row pushes the mirror picture to its own side.
   float rows = mix(1.5, 0.34, smoothstep(0.0, 0.7, near));
-  float wave = noise(vec2(u.x * mix(0.09, 0.022, near) + uTime * 0.12, u.y * rows - uTime * 0.5));
-  float fine = noise(vec2(u.x * mix(0.2, 0.06, near) - uTime * 0.2, u.y * rows * 2.3 + uTime * 0.4));
+  float wave = noise(vec2(downwind(u.x) * mix(0.09, 0.022, near) - uTime * 0.12, u.y * rows - uTime * 0.5));
+  float fine = noise(vec2(downwind(u.x) * mix(0.2, 0.06, near) - uTime * 0.2, u.y * rows * 2.3 + uTime * 0.4));
   float ripple = wave * 0.65 + fine * 0.35 - 0.5;
   vec2 push = vec2(ripple * (4.0 + under * 0.32), (fine - 0.5) * (1.0 + under * 0.12)) * (0.6 + 0.7 * gust);
   // Under the painter's light strokes lies one color.

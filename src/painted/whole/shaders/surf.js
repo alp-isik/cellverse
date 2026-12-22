@@ -104,15 +104,15 @@ float runUp() {
   return uSwell < ${CALM} ? 0.03 + 0.94 * uSwell / ${CALM} : 0.7 + 0.3 * uSwell;
 }
 // Where wave number k is now: x is its edge (over 0 is out at sea), y the seconds since it reached the shore (under 0 on
-// its way in), z how far it is on its way back.
-vec3 waveNow(float k, vec2 place) {
+// its way in), z how far it is on its way back, w the highest line that it reaches on the sand.
+vec4 waveNow(float k, vec2 place) {
   float seconds = uWaveTime - k * WAVE_SECONDS;
   float size = (0.75 + 0.6 * random(ivec2(int(k), 3))) * runUp();
   // The shore runs away from us to the right. The bays of an edge change along it, and hardly on the way out: else the
   // edge would fold over itself.
   vec2 line = vec2(place.x + place.y, place.y - place.x) * 0.7;
   float lobes = min(1.0, 0.3 + runUp()) * ((noise(line * vec2(0.8, 0.15) + k * 7.3) - 0.5) * 1.2 + (noise(line * vec2(2.9, 0.4) + k * 3.1) - 0.5) * 0.3);
-  if (seconds < 0.0) return vec3(-seconds * (${NEAR_SPEED} - ${SPEED_GAIN} * seconds) + lobes * 0.5, seconds, 0.0);
+  if (seconds < 0.0) return vec4(-seconds * (${NEAR_SPEED} - ${SPEED_GAIN} * seconds) + lobes * 0.5, seconds, 0.0, 0.0);
   // It comes in fast, slows down on the sand, waits a moment, and runs back.
   float rise = clamp(seconds / ${RISE}, 0.0, 1.0);
   float most = -size - lobes * 0.9;
@@ -120,7 +120,7 @@ vec3 waveNow(float k, vec2 place) {
   float back = smoothstep(${BACK[0]}, ${BACK[1]}, seconds);
   // A small wave leaves the sand under it no time to dry.
   float low = mix(most, 1.1 + lobes * 0.3, min(1.0, runUp() + 0.1));
-  return vec3(mix(edge, low, back), seconds, back);
+  return vec4(mix(edge, low, back), seconds, back, most);
 }
 
 // A net of foam: thin white threads around dark holes, like soap. More of it closes the holes.
@@ -209,7 +209,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   vec2 lump = lumpAt(u, place, 7.0, uTime);
   // The oldest wave first: the newer one lies over it.
   for (int i = -2; i <= ${COMING}; i++) {
-    vec3 wave = waveNow(now + float(i), place);
+    vec4 wave = waveNow(now + float(i), place);
     float behind = shore - wave.x;
     bool isOut = wave.y < 0.0;
     // How much of it runs up the sand already, and does not roll in any more. All of it changes softly, or the whole sea
@@ -246,7 +246,9 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
       sinceDry = min(sinceDry, 6.0 * (1.0 - landed));
     } else if (!isOut) {
       shadeUnder = max(shadeUnder, (1.0 - smoothstep(0.0, 0.07, -behind)) * smoothstep(0.0, 0.5, wave.y));
-      if (wave.z > 0.0) sinceDry = min(sinceDry, wave.z * 4.0 * clamp(-behind, 0.0, 1.0) + 0.2);
+      // Only the sand that this wave reached is wet from it. It dries on until the wave is forgotten.
+      float reached = wave.z > 0.0 ? smoothstep(-0.04, 0.14, shore - wave.w) * (1.0 - smoothstep(8.0, 3.0 * WAVE_SECONDS, wave.y)) : 0.0;
+      sinceDry = min(sinceDry, mix(9.0, wave.z * 4.0 * clamp(-behind, 0.0, 1.0) + 0.2, reached));
     }
   }
 

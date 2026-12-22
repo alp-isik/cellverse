@@ -19,7 +19,7 @@ const SUMMER = [
 export function drawLeaves(
   stage,
   { count, area, far, isGreen = false, rest = 0 },
-  { time, getCarry },
+  { time, windSide = 1, getCarry },
 ) {
   const colors = isGreen ? SUMMER : AUTUMN;
   for (let i = 0; i < count; i++) {
@@ -36,7 +36,8 @@ export function drawLeaves(
     // It swings from side to side like a boat, and falls slower at the end of each swing.
     const swing = share * (15 + 9 * getRandom(seed, 6)) + i;
     const wide = 6 + 7 * getRandom(seed, 4);
-    const x = startX + Math.sin(swing) * wide + 30 * share + (110 * getCarry(startX, born)) / fall;
+    const blown = 30 * windSide * share + (110 * getCarry(startX, born)) / fall;
+    const x = startX + Math.sin(swing) * wide + blown;
     const y = area.top + (area.bottom - area.top) * share - 0.22 * wide * Math.cos(2 * swing);
     const depth = far[0] + (far[1] - far[0]) * getRandom(seed, 5);
     const size = 3.6 - 2.6 * depth;

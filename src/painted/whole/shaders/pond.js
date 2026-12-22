@@ -72,8 +72,8 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   if (uIce > 0.0 && uIce > 0.1 + 0.8 * noise(vec2(u.x / 34.0, u.y / 5.0)) * (0.4 + 0.6 * smoothstep(0.0, 30.0, u.y - uLevel))) return frozenAt(p, u, depthOf(away));
   float gust = windAt(u.x);
   // Small waves in flat rows run with the wind. In a calm moment the water is a mirror.
-  float wave = noise(vec2(u.x * mix(0.16, 0.05, near) - uTime * 0.5, u.y * mix(1.9, 0.75, near) + uTime * 0.25));
-  float fine = noise(vec2(u.x * mix(0.4, 0.13, near) - uTime * 0.9, u.y * mix(3.4, 1.6, near) - uTime * 0.3));
+  float wave = noise(vec2(downwind(u.x) * mix(0.16, 0.05, near) - uTime * 0.5, u.y * mix(1.9, 0.75, near) + uTime * 0.25));
+  float fine = noise(vec2(downwind(u.x) * mix(0.4, 0.13, near) - uTime * 0.9, u.y * mix(3.4, 1.6, near) - uTime * 0.3));
   float ripple = wave * 0.6 + fine * 0.4 - 0.5;
   float rough = 0.25 + gust;
   float drop = dropsAt(u, near);

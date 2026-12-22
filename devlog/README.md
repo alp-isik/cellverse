@@ -2,6 +2,12 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-22: The painted places as a film
+
+- The big ship of the harbour rides on the water with its ropes, hail bounces, the train rocks and stirs up dust or snow, and the far sea of the fjord glows at dusk.
+- Waves, smoke, leaves, flags, the kite and dust go to the side of the wind, and flags no longer flicker in a gust. The ferry no longer vanishes on open water.
+- The fishing boat of the fjord stays at its jetty: its turns did not look real.
+
 ## 2026-12-22: Oslo, with 9 scenes
 
 ![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)
