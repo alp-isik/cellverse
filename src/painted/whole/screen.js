@@ -4,6 +4,7 @@
 import { copyFrame, makePrograms, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
 import { FRONT } from "./shaders/front.js";
+import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "./puppets/sheet.js";
 import { getLandProgram } from "./shaders/land.js";
 import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
 import { NUMBERS_EACH } from "./stage.js";
@@ -29,18 +30,23 @@ const TEXTURES = [
   "uFigures",
   "uPalettes",
   "uCity",
+  "uPuppets",
 ];
+// The pictures of the parts of the puppets, for their own program.
+const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors"];
 const PICTURE_SLOT = TEXTURES.length;
+const FIRST_PUPPET_SLOT = PICTURE_SLOT + 1;
 
 // art: see art.js. grid: { width, height, unit }. artScale: how many pixels of the painting make one unit. water: the
 // code of the water of the view (shaders/sea.js and others).
 export async function createWholeScreen(canvas, grid, { art, artScale, water }) {
   const gl = openCanvas(canvas);
-  const [land, sprites, front, shower] = await makePrograms(gl, [
+  const [land, sprites, front, shower, puppets] = await makePrograms(gl, [
     [CORNERS, getLandProgram(water)],
     [SPRITE_CORNERS, SPRITES],
     [CORNERS, FRONT],
     [CORNERS, SHOW],
+    ...(art.people ? [[PUPPET_CORNERS, PUPPETS]] : []),
   ]);
   const painters = [land, sprites, front];
   const empty = gl.createVertexArray();
@@ -56,6 +62,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   sendPicture("uFigures", art.figures, {});
   let cityTexture = sendPicture("uCity", undefined, {});
   let cityVersion = null;
+  const puppetSheet = art.people ? startPuppets() : null;
   const list = makeSpriteList();
   setValues({
     uSize: { integers: [grid.width, grid.height] },
@@ -66,6 +73,12 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     uHasBare: art.bare !== undefined,
     ...Object.fromEntries(TEXTURES.map((name, slot) => [name, { integer: slot }])),
   });
+
+  function startPuppets() {
+    const slots = PUPPET_TEXTURES.map((name, i) => [name, FIRST_PUPPET_SLOT + i]);
+    const all = { ...Object.fromEntries(slots), uPuppets: TEXTURES.indexOf("uPuppets") };
+    return makePuppetSheet(gl, puppets, all, art);
+  }
 
   function makeEmpty(slot) {
     const texture = makeTexture(gl, slot, slot === PICTURE_SLOT ? gl.LINEAR : gl.NEAREST);
@@ -176,8 +189,9 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     copyFrame(gl, frame, oldFrame, grid);
   }
 
-  // Paints the picture and shows it. stage: { numbers, count }, see stage.js. hasFront: something lies before it all.
+  // Paints the picture and shows it. stage: { numbers, count, puppets }, see stage.js. hasFront: something lies before it all.
   function draw(stage, cut, hasFront) {
+    puppetSheet?.draw(stage.puppets);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, grid.width, grid.height);
     gl.enable(gl.DEPTH_TEST);
@@ -220,5 +234,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { setValues, setPalettes, setCity, keepPicture, draw, show };
+  const setPuppetColors = (bytes, width) => puppetSheet.setColors(bytes, width);
+
+  return { setValues, setPalettes, setPuppetColors, setCity, keepPicture, draw, show };
 }

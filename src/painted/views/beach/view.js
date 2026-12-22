@@ -7,7 +7,7 @@ import { makeLife } from "./life.js";
 export const beach = {
   id: "beach",
   isWhole: true,
-  hasWalkers: true,
+  hasPuppets: true,
   // Its waves are as high as the sea of the place is open (see place/waves.js).
   hasSurf: true,
   // A narrow screen shows the part around this column: the edge of the water, where people stand.

@@ -1,8 +1,7 @@
-// What lives at the beach: the big wave and who rides it, walkers and a couple at the edge of the water, a girl with a
-// kite, sandpipers that run from the waves, gulls, a sail and a dog.
+// What lives at the beach: the big wave and who rides it, the visitors with their dog and their kite (see visits.js), sandpipers
+// that run from the waves, gulls and a sail.
 
 import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawBigWave } from "../../whole/big-wave.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
@@ -10,12 +9,9 @@ import { makeGulls } from "../../whole/gulls.js";
 import { drawKite } from "../../whole/kite.js";
 import { MODE } from "../../whole/kinds.js";
 import { OPEN_OCEAN, getWash, getWaterEdge, getWaveTime } from "../../whole/shaders/surf.js";
-import { getCrowd, makeFloorWay, makeStrolls } from "../../whole/strolls.js";
-import { makeWalkers } from "../../whole/walkers.js";
-
-const HORIZON = 207.5;
-// How high we stand over the sand, in meters.
-const EYE = 2.4;
+import { makePuppets } from "../../whole/puppets/puppets.js";
+import { EYE, HORIZON, getShore } from "./places.js";
+import { makeBeachVisitors } from "./visits.js";
 
 // The big wave stands on the row of foam that comes in with it: how that row lies at the left edge (see big-wave.js).
 const WAVE_WAY = { reach: 205, horizon: HORIZON, tilt: -0.055 };
@@ -35,49 +31,9 @@ const CLOUDS = [
   { piece: "cloudTower", x: 980, y: 156, size: 0.8, speed: 0.45, from: 0.6 },
 ];
 
-const ROUTES = [
-  // From the right, down to the water. They look at the sea, and go back.
-  {
-    ...makeFloorWay(
-      [
-        { x: 700, foot: 292 },
-        { x: 486, foot: 287 },
-        { x: 700, foot: 280 },
-      ],
-      HORIZON,
-      EYE,
-    ),
-    parties: ["woman", "olderCouple", "dad", "family"],
-    stops: [{ at: 6, wait: [40, 80], side: -1 }],
-    share: 0.8,
-    isOneWay: true,
-  },
-  // Along the water, from the headland to us, or the other way.
-  {
-    ...makeFloorWay(
-      [
-        { x: 700, foot: 312 },
-        { x: 588, foot: 262 },
-        { x: 524, foot: 236 },
-        { x: 492, foot: 224 },
-        { x: 452, foot: 217 },
-      ],
-      HORIZON,
-      EYE,
-    ),
-    parties: ["dogWalkers", "dogMan", "boy", "olderCouple"],
-    share: 0.9,
-  },
-];
-
-// Where the painted couple stands and looks at the sea, and where the girl flies her kite: x and the row of the feet.
-const COUPLE = { x: 536, foot: 293 };
-const GIRL = { x: 520, foot: 262 };
-// They come this often, in seconds, walk in from the right edge, and go back the same way.
-const COUPLE_VISIT = { round: 760, way: 5.2, stay: [240, 520], share: 0.85 };
-const GIRL_VISIT = { round: 610, way: 8.2, stay: [150, 330], share: 0.75 };
-const WALK_SPEED = 1;
 const KITE_SIZE = 0.62;
+// A wind that a kite needs, and one that breaks its string.
+const KITE_WIND = [0.35, 1.5];
 
 // The water line between 2 points of the near bay: the sandpipers live there.
 const WATER_LINE = [
@@ -87,7 +43,6 @@ const WATER_LINE = [
   { x: 271, foot: 322 },
 ];
 const PIPERS = 6;
-const DOG = { from: 700, to: 410, foot: 297 };
 
 // The palms of a warm coast, and the plants under them, from far to near. shadow: how much of one falls on the sand.
 // before: the row of the flat sand before a dune that they stand on.
@@ -116,29 +71,9 @@ const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 // The waves never reach the sand on the right of this line, from (510, 244) to (640, 340). In winter snow lies there.
 const isOnDrySand = (x, foot) => x > 510 + (foot - 244) * 1.354;
 
-// Where somebody is who comes for a visit: { seconds (since the start), isThere, meters (left to the place) }, or null.
-function getVisit({ round, way, stay, share }, { time, clock, weather }, seed) {
-  const number = Math.floor(time / round);
-  const isWet = weather.rain > 0.25 || weather.snow > 0.3 || weather.isStormy;
-  if (isWet || getRandom(number, seed) > getCrowd(clock) * share) {
-    return null;
-  }
-  const seconds = time - number * round;
-  const long = stay[0] + (stay[1] - stay[0]) * getRandom(number, seed + 1);
-  const walk = way / WALK_SPEED;
-  if (seconds < walk) {
-    return { seconds, number, isThere: false, meters: way - seconds * WALK_SPEED, side: -1 };
-  }
-  if (seconds < walk + long) {
-    return { seconds: seconds - walk, number, isThere: true, left: walk + long - seconds };
-  }
-  const back = (seconds - walk - long) * WALK_SPEED;
-  return back > way ? null : { seconds, number, isThere: false, meters: back, side: 1 };
-}
-
 export function makeLife({ stage, art, screen }) {
-  const strolls = makeStrolls(ROUTES);
-  const walkers = makeWalkers({ stage, art, screen, horizon: HORIZON });
+  const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
+  const visitors = makeBeachVisitors();
   const drawGulls = makeGulls(stage, {
     count: 4,
     perches: PERCHES,
@@ -169,60 +104,71 @@ export function makeLife({ stage, art, screen }) {
     stage.add({ ...look, far });
   }
 
-  function drawStrollers(now) {
+  function drawVisitors(now) {
     const { time, clock, season, weather } = now;
-    const isWet = weather.rain > 0.3 || weather.isStormy;
-    const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet });
-    walkers.drawAll(actors, (actor) => getGround(now, actor));
-  }
-
-  // Somebody on the way to a place or back, from the side.
-  function drawComing(name, place, visit, gap, now) {
-    const adult = getAdult(place.foot);
-    const actor = {
-      name,
-      pose: "walk",
-      x: place.x + (visit.meters + gap) * (adult / 1.74),
-      foot: place.foot,
-      far: getFar(place.foot),
-      adult,
-      side: visit.side,
-      meters: visit.seconds * WALK_SPEED,
-      isCold: !now.season.isWarm,
+    const canFly =
+      now.trees !== "palms" && weather.wind > KITE_WIND[0] && weather.wind < KITE_WIND[1];
+    const isCold = !season.isWarm;
+    const state = { clock, weather, isCold, canFly };
+    const swell = getSwell(weather, now.openSea);
+    const day = getWaveTime(time % DAY_SECONDS, now.openSea);
+    // The thin water of a wave runs over their feet.
+    const getSwim = ({ x, foot }) => {
+      const deep = getShore(x, foot) - getWaterEdge(day, toFloor(x, foot, HORIZON), swell);
+      return deep > 0 ? Math.min(0.07, 0.012 + 0.03 * deep) : 0;
     };
-    walkers.draw(actor, getGround(now, actor));
-    return actor;
+    for (const visitor of visitors.getAll(time, state)) {
+      const ground = { ...getGround(now, visitor), swim: getSwim(visitor) };
+      const wind = now.getWind(visitor.x);
+      if (visitor.kind) {
+        const nose = puppets.drawAnimal(visitor, ground, wind).nose;
+        drawBall(visitor.balls, visitor.time, puppets.toPicture(nose, visitor), visitor.foot);
+      } else if (visitor.name) {
+        const spots = puppets.drawPerson({ isCold, isBarefoot: !isCold, ...visitor }, ground, wind);
+        if (visitor.act === "kite") {
+          drawOwnKite(visitor, puppets.toPicture(spots.hands.near, visitor), now);
+        }
+      } else {
+        drawBall(visitor.balls, visitor.time, null, visitor.foot, visitor);
+      }
+    }
   }
 
-  function drawCouple(now) {
-    const visit = getVisit(COUPLE_VISIT, now, 71);
-    if (visit === null) {
-      return;
+  // The ball flies in a bow, jumps twice and rolls. Then the dog has it in its mouth.
+  function drawBall(balls, seconds, mouth, foot, hand = null) {
+    for (const { from, lands, taken, back, goal } of balls) {
+      if (mouth !== null) {
+        if (seconds > taken && seconds < back) {
+          putBall({ x: mouth.x, foot, up: foot - mouth.y - 2 });
+        }
+        continue;
+      }
+      if (seconds < from || seconds > taken) {
+        continue;
+      }
+      const share = Math.min(1, (seconds - from) / (lands - from));
+      const [a, b] = [hand, goal].map((place) => toFloor(place.x, place.foot, HORIZON));
+      const at = (t) =>
+        toPicture(
+          { across: a.across + (b.across - a.across) * t, away: a.away + (b.away - a.away) * t },
+          HORIZON,
+        );
+      const after = Math.max(0, seconds - lands);
+      const rolls = 0.06 * (1 - Math.exp(-2.4 * after));
+      const { x, row } = at(0.94 * share + rolls);
+      const meter = puppets.getMeter(row);
+      const high = 1.3 * (1 - share) + 6 * share * (1 - share);
+      const jumps = after > 0 ? 0.35 * Math.abs(Math.sin(after * 6.5)) * Math.exp(-2.6 * after) : 0;
+      putBall({ x, foot: row, up: (high + jumps) * meter });
     }
-    const size = getAdult(COUPLE.foot) / 60;
-    if (visit.isThere) {
-      const isPointing = getRandom(Math.floor(visit.seconds / 9), visit.number) > 0.78;
-      const warm = isPointing ? "couplePoints" : "couple";
-      drawPainted(now.season.isWarm ? warm : "coupleCold", COUPLE, size, now);
-      return;
-    }
-    drawComing("beachMan", { ...COUPLE, x: COUPLE.x + 11 }, visit, 0, now);
-    const { x, foot, far, adult, side } = drawComing(
-      "beachWoman",
-      { ...COUPLE, x: COUPLE.x - 11 },
-      visit,
-      0,
-      now,
+  }
+
+  function putBall({ x, foot, up }) {
+    puppets.drawThing(
+      "ball",
+      { x, foot, up, size: 0.34, nearer: 0.003 },
+      { shadow: up < 3 ? 0.3 : 0 },
     );
-    const top = foot - adult * 0.8;
-    stage.add({
-      piece: "hat",
-      x: x - side * adult * 0.02,
-      foot: top,
-      far: far - 0.004,
-      size,
-      side,
-    });
   }
 
   function drawPalms({ hour, sun }) {
@@ -246,36 +192,10 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // The kite climbs on its string, dances in the real wind, and comes down before she goes home.
-  function drawGirl(now) {
-    const { time, season } = now;
-    // Not between palms: their leaves would catch the string.
-    const canFly = season.isWarm && now.trees !== "palms";
-    const visit = canFly ? getVisit(GIRL_VISIT, now, 81) : null;
-    if (visit === null) {
-      return;
-    }
-    const size = getAdult(GIRL.foot) / 60;
-    if (!visit.isThere) {
-      const girl = drawComing("kiteGirl", GIRL, visit, 0, now);
-      stage.add({
-        piece: "kite1",
-        x: girl.x - 5 * visit.side,
-        foot: GIRL.foot - 3,
-        far: girl.far - 0.004,
-        size: 0.34,
-        turn: 0.5,
-      });
-      return;
-    }
-    const pull = getNoise(time / 5, 3) > 0.5;
-    drawPainted(pull ? "girl2" : "girl1", { ...GIRL, side: -1 }, size, now);
-    const up = step(visit.seconds, 1, 16) * step(visit.left, 1, 12);
-    const hand = pull
-      ? { x: GIRL.x + 15.5 * size, y: GIRL.foot - 51 * size }
-      : { x: GIRL.x + 12.5 * size, y: GIRL.foot - 43 * size };
-    const far = getFar(GIRL.foot) - 0.01;
+  function drawOwnKite({ foot, seconds, left }, hand, now) {
+    const up = step(seconds, 1, 16) * step(left, 1, 12);
     const look = { size: KITE_SIZE, pieces: ["kite1", "kite2"], cross: 33 };
-    drawKite(stage, { hand, far, up, ...look }, now);
+    drawKite(stage, { hand, far: getFar(foot) - 0.01, up, ...look }, now);
   }
 
   // Sandpipers follow each wave down, pick in the wet sand, and run from the next one.
@@ -342,31 +262,8 @@ export function makeLife({ stage, art, screen }) {
     });
   }
 
-  // A dog with a ball runs along the water and back.
-  function drawDog({ seconds }, now) {
-    const run = 5;
-    const isBack = seconds > run;
-    const share = isBack ? 2 - seconds / run : seconds / run;
-    if (share < 0) {
-      return;
-    }
-    const jump = Math.abs(Math.sin(seconds * 8.5));
-    const foot = DOG.foot;
-    drawPainted(
-      "dogRuns",
-      { x: DOG.from + (DOG.to - DOG.from) * share, foot: foot - 2.5 * jump, side: isBack ? -1 : 1 },
-      getAdult(foot) / 60,
-      now,
-    );
-  }
-
-  const moments = [
-    { id: "dog", slots: 1, weight: ({ night, isRough }) => (night > 0.3 || isRough ? 0 : 1) },
-  ];
-
   function draw(now) {
     const { time, hour, weather, season, openSea } = now;
-    const isRough = isRoughWeather(weather);
     drawClouds(stage, CLOUDS, now);
     drawSail(now);
     // The big wave comes from an ocean. Only in summer and by day somebody is out there on a board.
@@ -378,12 +275,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.trees === "palms") {
       drawPalms(now);
     }
-    drawStrollers(now);
-    drawGirl(now);
-    drawCouple(now);
-    for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
-      drawDog(event, now);
-    }
+    drawVisitors(now);
     const waveTime = getWaveTime(time % DAY_SECONDS, openSea);
     const wash = getWash(waveTime) * (0.25 + 0.75 * getSeaShare(openSea));
     const water = { volume: 0.05 + 0.3 * wash, hertz: 420 + 900 * wash, deep: 0.08 + 0.3 * wash };

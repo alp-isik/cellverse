@@ -1,7 +1,9 @@
 // The list of all sprites of one frame, as the numbers that the graphics card reads. The life of a view adds them in
 // any order: they are drawn from far to near.
 
-import { MODE } from "./kinds.js";
+import { MODE, PUPPET } from "./kinds.js";
+import { SHEET, MOST_SQUARES } from "./puppets/sheet.js";
+import { CORNER_NUMBERS, makeSkinList } from "./puppets/skin.js";
 
 const MOST = 600;
 export const NUMBERS_EACH = 16;
@@ -15,14 +17,46 @@ const BIAS = 0.006;
 export function makeStage(pieces) {
   const numbers = new Float32Array(MOST * NUMBERS_EACH);
   let sprites = [];
+  // The puppets of this frame, and where the next one finds room on their sheet.
+  const skins = makeSkinList(MOST_SQUARES);
+  let room = { x: 0, y: 0, high: 0 };
 
-  // x and foot: the middle of its lower edge, in units. far: how far away it is, see floor.js. size: 1 is as painted.
+  // Puts a puppet on its sheet: draw(skins) adds its bent parts, around the point on the ground under it. Gives a piece for add:
+  // { x, y, width, height, unit (how many pixels a unit is), middle, below (how many pixels of it lie under its foot) }.
+  function makePuppet(draw, unit) {
+    const mark = skins.getMark();
+    draw(skins);
+    const { numbers } = skins;
+    let [left, top, right, bottom] = [0, 0, 0, 0];
+    const end = skins.getMark() * 4 * CORNER_NUMBERS;
+    for (let at = mark * 4 * CORNER_NUMBERS; at < end; at += CORNER_NUMBERS) {
+      left = Math.min(left, numbers[at]);
+      right = Math.max(right, numbers[at]);
+      top = Math.min(top, numbers[at + 1]);
+      bottom = Math.max(bottom, numbers[at + 1]);
+    }
+    const [x, y] = [Math.ceil(-left) + 4, Math.ceil(-top) + 4];
+    const [width, height] = [x + Math.ceil(right) + 4, y + Math.ceil(bottom) + 4];
+    if (room.x + width > SHEET.width) {
+      room = { x: 0, y: room.y + room.high, high: 0 };
+    }
+    if (room.y + height > SHEET.height) {
+      skins.dropSince(mark);
+      return null;
+    }
+    skins.moveSince(mark, room.x + x, room.y + y);
+    const piece = { x: room.x, y: room.y, width, height, unit, middle: x / width, isPuppet: true };
+    room = { ...room, x: room.x + width, high: Math.max(room.high, height) };
+    return { ...piece, below: height - y };
+  }
+
+  // piece: a name, or a puppet. x and foot: the middle of its lower edge, in units. far: how far away it is, see floor.js. size: 1 is as painted.
   // side: -1 turns it to the other side. turn: an angle around its foot. lean: how far its top is pushed, in units.
   // shown: how much of it is there, for a picture that comes pixel by pixel. part: a slice of it from left to right, as
   // shares of its width: then x is still the middle of the whole. wide: 1 as painted, less when it is turned away from
   // us. snow: how much of it lies on top, from 0 to 1.
   function add({ piece, x, foot, far, mode = MODE.plain, alpha = 1, side = 1, ...look }) {
-    const box = pieces[piece];
+    const box = piece.isPuppet ? piece : pieces[piece];
     if (box === undefined) {
       throw new Error("There is no sprite with the name " + piece);
     }
@@ -43,7 +77,7 @@ export function makeStage(pieces) {
     push({
       far: far - BIAS,
       order,
-      mode,
+      mode: box.isPuppet ? mode + PUPPET : mode,
       box: [box.x + part[0] * box.width, box.y, share * box.width, box.height],
       place: [
         x + ((part[0] + part[1]) / 2 - middle) * width * side,
@@ -116,8 +150,9 @@ export function makeStage(pieces) {
       numbers.set([...box, ...place, far, mode, alpha, shown, ...turn], i * NUMBERS_EACH);
     });
     sprites = [];
-    return { numbers, count: sorted.length };
+    room = { x: 0, y: 0, high: 0 };
+    return { numbers, count: sorted.length, puppets: skins.take() };
   }
 
-  return { add, addFigure, addLine, addGlow, take, pieces };
+  return { add, makePuppet, addFigure, addLine, addGlow, take, pieces };
 }

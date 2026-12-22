@@ -7,6 +7,7 @@ import { LAMPS, makeLife } from "./life.js";
 export const harbour = {
   id: "harbour",
   isWhole: true,
+  hasPuppets: true,
   // A narrow screen shows the part around this column: 2 lamps, the crane and the edge of the quay.
   focus: 240,
   water: HARBOUR,

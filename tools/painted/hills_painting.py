@@ -12,43 +12,15 @@ BARE = 'hills-gold.png'
 HORIZON = 148
 GREEN_SPRITES = ()
 PARTS = {}
-# The column where each body stands.
-MIDDLES = {
-    'beatsHigh': 116,
-    'beatsLow': 370,
-    'picksLow': 640,
-    'picksHigh': 912,
-    'shepherd1': 140,
-    'shepherd2': 385,
-    'shepherdLeans': 606,
-}
+MIDDLES = {}
 PEOPLE = 'hills-people.png'
 ANIMALS = 'hills-animals.png'
 # At its size 1, everything is as big as next to an adult of 60 units (34.5 units for a meter).
 SPRITES = {
-    'beatsHigh': (PEOPLE, (60, 5, 275, 365), 4.4, 2),
-    'beatsLow': (PEOPLE, (315, 80, 562, 365), 4.4, 2),
-    'picksLow': (PEOPLE, (550, 140, 800, 365), 4.4, 2),
-    'picksHigh': (PEOPLE, (825, 140, 1090, 365), 4.4, 2),
     'crates': (PEOPLE, (1145, 180, 1300, 360), 5, 2),
     'sack': (PEOPLE, (1340, 170, 1490, 360), 5.2, 2),
     'net': (PEOPLE, (15, 485, 625, 610), 3.7, 2),
-    'friendsPlay': (PEOPLE, (640, 395, 1035, 660), 5.7, 2),
-    'friendsLaugh': (PEOPLE, (1075, 390, 1490, 660), 5.7, 2),
-    'shepherd1': (PEOPLE, (30, 675, 265, 985), 4.65, 2),
-    'shepherd2': (PEOPLE, (320, 675, 460, 985), 4.65, 2),
-    'shepherdLeans': (PEOPLE, (550, 675, 680, 985), 4.65, 2),
     'tractor': (PEOPLE, (725, 680, 1495, 985), 3.9),
-    'sheep1': (ANIMALS, (20, 115, 220, 262), 4.95),
-    'sheep2': (ANIMALS, (252, 118, 436, 262), 4.95),
-    'sheepGrazes': (ANIMALS, (458, 132, 632, 262), 4.95),
-    'sheepLies': (ANIMALS, (668, 150, 855, 262), 4.95),
-    'goat1': (ANIMALS, (885, 100, 1085, 264), 4.4),
-    'goat2': (ANIMALS, (1115, 100, 1308, 264), 4.4),
-    'goatClimbs': (ANIMALS, (1355, 16, 1525, 264), 4.4),
-    'dog1': (ANIMALS, (18, 342, 256, 510), 4.8, 2),
-    'dog2': (ANIMALS, (286, 342, 503, 510), 4.8, 2),
-    'dogLies': (ANIMALS, (508, 378, 735, 510), 4.8, 2),
     'stork': (ANIMALS, (760, 300, 916, 510), 5.4),
     'storkCatches': (ANIMALS, (930, 370, 1100, 510), 5.4),
     'storkFlies': (ANIMALS, (1198, 278, 1524, 498), 6.2),
@@ -61,9 +33,6 @@ SPRITES = {
     'butterflyClosed': (ANIMALS, (1377, 603, 1490, 723), 22, 3),
     'tortoise1': (ANIMALS, (52, 857, 286, 988), 21, 3),
     'tortoise2': (ANIMALS, (368, 857, 588, 988), 21, 3),
-    'cat': (ANIMALS, (656, 788, 808, 995), 12, 3),
-    'catWashes': (ANIMALS, (906, 820, 1075, 990), 12, 3),
-    'catSleeps': (ANIMALS, (1110, 888, 1475, 990), 12, 3),
     **CLOUD_SPRITES,
 }
 

@@ -3,8 +3,9 @@
 import { fetchFile } from "../engine/art.js";
 
 // The addresses of the files of a view (views/<view>/view.js), by the name that the engine gives each one. hasBare: the
-// view has a second painting, bare or dry. hasWalkers: it shows the people and the dog of walkers.js.
-function getFiles({ id, hasBare = false, hasWalkers = false }, quality) {
+// view has a second painting, bare or dry. hasWalkers: it shows the people and the dog of walkers.js. hasPuppets: it shows the people and
+// animals of puppets/.
+function getFiles({ id, hasBare = false, hasWalkers = false, hasPuppets = false }, quality) {
   const at = (file) => new URL(`../views/${id}/${quality}/${file}`, import.meta.url).href;
   return {
     painting: at("painting.webp"),
@@ -16,6 +17,11 @@ function getFiles({ id, hasBare = false, hasWalkers = false }, quality) {
     ...(hasWalkers && {
       figures: new URL("../shared/large/walkers.webp", import.meta.url).href,
       walkerList: new URL("../shared/large/walkers.json", import.meta.url).href,
+    }),
+    ...(hasPuppets && {
+      people: new URL("../shared/puppets/people.webp", import.meta.url).href,
+      things: new URL("../shared/puppets/things.webp", import.meta.url).href,
+      puppetList: new URL("../shared/puppets/puppets.json", import.meta.url).href,
     }),
   };
 }

@@ -13,10 +13,8 @@ HORIZON = 207.5
 GREEN_SPRITES = tuple(beach_wave.NAMES)
 MADE_SHEETS = {'wave': (beach_wave.SHEET, beach_wave.make_sheet)}
 PARTS = {}
-# They stand at the same spot while she points.
 # A kite hangs on the middle of its cross.
 MIDDLES = {
-    'couplePoints': 547,
     'kite1': 203,
     'kite2': 425,
     'palmNear': 612,
@@ -26,12 +24,6 @@ THINGS = 'beach-things.png'
 PALMS = 'beach-palms.png'
 # At its size 1, an adult is 60 units tall, and a wave as high as in the picture.
 SPRITES = {
-    'couple': (THINGS, (75, 45, 310, 392), 5.4, 1.2),
-    'couplePoints': (THINGS, (365, 45, 665, 392), 5.4, 1.2),
-    'coupleCold': (THINGS, (755, 45, 995, 392), 5.4, 1.2),
-    'girl1': (THINGS, (1088, 125, 1245, 392), 5.4, 1.2),
-    'girl2': (THINGS, (1340, 92, 1475, 392), 5.4, 1.2),
-    'hat': (THINGS, (92, 80, 182, 134), 5.4, 1.2),
     'kite1': (THINGS, (45, 440, 270, 698), 5.4),
     'kite2': (THINGS, (355, 440, 580, 698), 5.4),
     'surfer1': (THINGS, (615, 465, 862, 700), 4),
@@ -41,7 +33,6 @@ SPRITES = {
     'piper2': (THINGS, (455, 845, 600, 950), 11.7, 2),
     'piper3': (THINGS, (640, 845, 780, 950), 11.7, 2),
     'piperPecks': (THINGS, (822, 850, 945, 950), 11.7, 2),
-    'dogRuns': (THINGS, (1230, 805, 1480, 948), 6),
     # A palm is as tall as 10 m look at the place where it stands.
     'palmNear': (PALMS, (30, 15, 770, 1000), 4.2),
     'palmPair': (PALMS, (785, 25, 1250, 485), 4.6),

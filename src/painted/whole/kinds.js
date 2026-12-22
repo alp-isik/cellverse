@@ -48,3 +48,6 @@ export const MODE = {
   // Its feet are in tall grass or in shallow water.
   wade: 8,
 };
+
+// This much more for a sprite from the sheet of the puppets (see puppets/sheet.js).
+export const PUPPET = 32;

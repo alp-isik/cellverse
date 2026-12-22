@@ -9,7 +9,7 @@ export const hills = {
   id: "hills",
   isWhole: true,
   hasBare: true,
-  hasWalkers: true,
+  hasPuppets: true,
   // Green after the first rains of autumn, gold in the dry summer, with flowers in between (see painted-state.js).
   followsRain: true,
   hasGreenWinter: true,

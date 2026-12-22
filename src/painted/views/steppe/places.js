@@ -13,45 +13,8 @@ const makeWay = (points) =>
     HORIZON,
     EYE,
   );
-// The way of a flock: over the meadow, across the road and along the trough to the right edge.
-// prettier-ignore
-const TO_MEADOW = [[-70, 286], [250, 288]];
-// prettier-ignore
-const TO_TROUGH = [...TO_MEADOW, [340, 296], [402, 313]];
-// prettier-ignore
-export const FLOCK_WAY = makeWay([...TO_TROUGH, [470, 330], [740, 335]]);
-export const MEADOW_AT = makeWay(TO_MEADOW).length;
-export const TROUGH_AT = makeWay(TO_TROUGH).length;
-
-// The horses come from far left, graze behind the tree, and run on behind the fountain.
-// prettier-ignore
-const TO_PASTURE = [[-90, 274], [190, 275]];
-// prettier-ignore
-export const HORSE_WAY = makeWay([...TO_PASTURE, [740, 274]]);
-export const PASTURE_AT = makeWay(TO_PASTURE).length;
-
-// prettier-ignore
-export const RIDER_WAY = makeWay([[-80, 299], [392, 303], [740, 300]]);
-// Before the end of the trough.
-export const RIDER_STOP_AT = makeWay([
-  [-80, 299],
-  [392, 303],
-]).length;
-
-// From the right edge to the spout of the fountain.
-// prettier-ignore
-export const WATER_WAY = makeWay([[690, 328], [560, 322], [482, 318]]);
-
-// From the left edge to the place where the kite flies.
-// prettier-ignore
-export const KITE_WAY = makeWay([[-30, 303], [268, 306]]);
-
 // prettier-ignore
 export const FOX_WAY = makeWay([[-40, 291], [150, 296], [330, 288], [700, 292]]);
-
-// People who only pass, where no village is.
-// prettier-ignore
-export const STROLL_WAY = makeWay([[-60, 296], [400, 322], [700, 330]]);
 
 const getPerch = (x, y, foot) => ({
   x,
@@ -70,10 +33,11 @@ export const PERCHES = [
 ];
 // The nest of the storks on the second pole, and the wet ground at the fountain where they look for frogs.
 export const NEST = { x: 455.6, y: 184, foot: 279.5 };
-export const STORK_PERCHES = [
-  getPerch(NEST.x, NEST.y - 5, NEST.foot),
-  getPerch(NEST.x, NEST.y - 5, NEST.foot),
-  getPerch(404, 324, 324),
+export const STORK_PERCH = getPerch(NEST.x, NEST.y - 5, NEST.foot);
+export const FROG_PLACES = [
+  { x: 404, foot: 326 },
+  { x: 452, foot: 334 },
+  { x: 150, foot: 300 },
 ];
 
 export const BURROWS = [
