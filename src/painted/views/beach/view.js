@@ -30,6 +30,8 @@ export const beach = {
   shallow: [0.27, 0.7, 0.72],
   horizon: 207.5,
   air: [0.5, 0.6, 0.72, 26],
+  // How fast fog hides what is farther away.
+  fogReach: 0.34,
   mist: 0.7,
   lamps: [],
   // How dark the shadows of clouds are.

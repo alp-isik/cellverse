@@ -128,6 +128,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uSand: view.sand ?? NO_COLOR,
       uShallow: view.shallow ?? NO_COLOR,
       uFog: weather.fog,
+      uFogReach: view.fogReach ?? 0.75,
       uRain: weather.rain,
       uSnow: weather.snow,
       uHail: weather.hail,

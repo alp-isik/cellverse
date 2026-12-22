@@ -29,6 +29,8 @@ export const forest = {
   // The floor of the gorge runs up to this row.
   horizon: 262,
   air: [0.4, 0.6, 0.7, 60],
+  // How fast fog hides what is farther away.
+  fogReach: 0.2,
   mist: 0.7,
   lamps: [
     { x: 162, y: 168, radius: 66, power: 0.9 },

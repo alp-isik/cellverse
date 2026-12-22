@@ -291,7 +291,8 @@ export function makeLife({ stage, art, screen }) {
     if (!sun.isSun) {
       return [0, 0, 0, 1];
     }
-    const open = clamp((sun.height - 1) / 7) * (1 - clamp(weather.cover * 1.5));
+    const open =
+      clamp((sun.height - 1) / 7) * (1 - clamp(weather.cover * 1.5)) * (1 - 0.75 * weather.fog);
     const power =
       open *
       (1 - 0.3 * clamp((sun.height - 30) / 25)) *

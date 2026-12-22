@@ -22,7 +22,8 @@ export function drawClouds(stage, list, { cloudTravel, weather }) {
       foot: y + 3 * getRandom(i, Math.floor((x + cloudTravel * speed) / way)),
       far: 1,
       mode: MODE.cloud,
-      alpha: amount * (piece.startsWith("streak") ? 0.75 : 1),
+      // Fog swallows them.
+      alpha: amount * (piece.startsWith("streak") ? 0.75 : 1) * (1 - 0.8 * weather.fog),
       size,
     });
   });

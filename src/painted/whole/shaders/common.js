@@ -31,7 +31,8 @@ ${SKY_VALUES}
 uniform float uSide;
 // Haze from this depth on, how much of it, how much of the land's own light stays at night, and how thick the mist is.
 uniform vec4 uAir;
-uniform float uMistAmount, uFog, uRain;
+// How fast the fog hides what is farther away.
+uniform float uMistAmount, uFog, uFogReach, uRain;
 // Lamps: x, y, radius, power.
 uniform vec4 uLamps[6];
 // The beams of a lighthouse. On the floor: across, away, angle, power. In the air: from x, y to x, y, and the widths.
@@ -146,7 +147,7 @@ vec3 airOver(vec3 c, float far, vec2 u) {
   }
   if (uFog > 0.0) {
     float bank = 0.85 + 0.3 * noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 40.0));
-    c = mix(c, uMist, min(0.97, uFog * (1.0 - exp(-away * 0.75)) * bank + uFog * 0.08));
+    c = mix(c, uMist, min(0.97, uFog * (1.0 - exp(-away * uFogReach)) * bank + uFog * 0.08));
   }
   return raysOver(c, far, u);
 }
