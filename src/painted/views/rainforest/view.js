@@ -30,8 +30,7 @@ export const rainforest = {
   water: POND,
   horizon: 121,
   // A big city stands on the horizon, behind the forest.
-  cityRow: 122,
-  cityHaze: 0.45,
+  city: { x: 236, row: 128, scale: 0.42, away: 40, haze: 0.55 },
   air: [0.5, 0.75, 0.7, 30],
   fogReach: 0.24,
   skyFog: 0.96,

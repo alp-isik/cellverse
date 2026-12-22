@@ -29,8 +29,7 @@ export const savanna = {
   water: POND,
   horizon: 230,
   // A big city stands on the horizon, on this row.
-  cityRow: 230,
-  cityHaze: 0.5,
+  city: { x: 296, row: 231, scale: 0.72, away: 44, haze: 0.5 },
   air: [0.45, 0.6, 0.72, 26],
   fogReach: 0.16,
   skyFog: 0.9,

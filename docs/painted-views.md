@@ -56,7 +56,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 ## 3. Write view.js and life.js
 
-- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it, `POND` for still water that mirrors the sky and dries up), the row of the horizon, the air, the lamps, a lighthouse, the row of the horizon where a big city stands (`cityRow`), if the year follows the rain (`followsRain`), if the winter is the green time (`hasGreenWinter`), if a river follows the rain (`followsRiver`), and if no leaf falls and nothing freezes in any season (`isWarmAllYear`). Every field has its comment in `views/fjord/view.js`.
+- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it, `POND` for still water that mirrors the sky and dries up), the row of the horizon, the air, the lamps, a lighthouse, where a big city stands (`city`, see step 4), if the year follows the rain (`followsRain`), if the winter is the green time (`hasGreenWinter`), if a river follows the rain (`followsRiver`), and if no leaf falls and nothing freezes in any season (`isWarmAllYear`). Every field has its comment in `views/fjord/view.js`.
 - **`life.js`**: who lives there. `draw` adds sprites to the `stage` for one moment and gives the values and the sounds of the view. It follows from the clock alone, so a moment always looks the same.
 
 | In `src/painted/whole/`                                               | What it gives                                                                                                                                    |
@@ -77,6 +77,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 - **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the harbour in a town by the sea with 10,000 people or more (in summer it shows its beach), the valley between high mountains with no lake, the forest far from any water where leafy forests grow, the savanna in the dry and warm parts of Africa away from the sea, the rice steps in the warm and wet hills of Asia, the dry hills where olive trees grow, the rainforest where every month is warm and wet, the oasis in a hot desert, the lake park in the rest.
 - **A big city keeps the lake park**, because that view has a skyline. In summer it goes to the sea. The savanna, the dry hills, the rainforest and the oasis have a skyline too. The rice steps have none yet, and show also in a big city: a park with spruces is not true there.
+- **A city belongs to the land** (`city` in `view.js`): `x` and `row` are the middle of its foot, `scale` how big it is, `away` how far, and `haze` how much air lies before it. It stands before all land that is farther away, nearer land hides its foot, and clouds pass behind it. Put it low, in a dip or on the plain, never on a ridge. Its landmark stands a bit right of its middle: keep that spot free.
 - **The season** comes from the climate and the date of the place (`season-stage.js`): the first yellow leaves, bare trees, the first snow, deep snow. The stages are numbers from 0 (spring) to 4 (deep winter), and each pixel has the moment when it turns white, falls or freezes.
 - **Where it is warm all year**, the rain of each month gives a wet and a dry season (`getDryness` in `season-stage.js`): 0 is green, 1 is months after the last rain. The dry hills use it too, together with `getGreenWinterStage`: young grass in January, ripe in May. `now.yearMonth` tells `life.js` the time of the year, the same in the north and in the south. A river follows the rain of the 3 months before (`getLowWater`): 0 is high water, 1 is low water with sandbanks.
 - **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.
@@ -129,7 +130,7 @@ Copy the one of the lake. Every field has its comment there. The main ones:
 
 - **`groups`**: how each group stands in the light (`look`, see `LOOKS` in `engine/colors.js`), what the wind does with it (`kind`), and its autumn colors.
 - **`mountains`, `shore`, `water`, `ground`, `things`, `frontPlants`**: the pieces and their places. A tree names its bare one as `winter`.
-- **The city**: `cityRow` is the row that the buildings stand on, behind the far shore.
+- **The city**: `city.row` is the row that the buildings stand on, behind the far shore.
 - **The title** (time, place, weather) stands in the lower left corner of every view, about 190 x 60 units. Nothing important belongs there.
 - **People**: `path` has the 2 rows of their feet. `places` has the spots where they stop, each with a way to it from the path. `horizon` makes far people smaller.
 - **Light**: `lamps` (the light in the air and on the ground), `windows`, and `lampPaths` for the light on the water.

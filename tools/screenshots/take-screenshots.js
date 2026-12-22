@@ -104,7 +104,8 @@ function getPaintedCases() {
   add("hills-pixel", { ...hills, date: "2026-07-25", hour: 13, quality: "pixel" });
   add("hills-izmir", { ...olives, date: "2026-06-10", hour: 18, skyline: "TR/Izmir" });
   // Manaus has high water in May and sandbanks in October. Each land has its own animals.
-  const jungle = { view: "rainforest", climate: "amazon", place: "BR/Tefe", population: 59000 };
+  const forest = { view: "rainforest", climate: "amazon" };
+  const jungle = { ...forest, place: "BR/Tefe", population: 59000 };
   const amazon = { ...jungle, at: "-3.1,-60.02", zone: "America/Manaus" };
   const congo = { ...jungle, at: "0.52,25.2", zone: "Africa/Lubumbashi" };
   const borneo = { ...jungle, at: "1.55,110.34", zone: "Asia/Kuching" };
@@ -121,7 +122,7 @@ function getPaintedCases() {
   add("rainforest-congo", { ...congo, date: high, hour: 9, seconds: 60 });
   add("rainforest-congo-bats", { ...congo, date: high, hour: 18.6, seconds: 60 });
   add("rainforest-borneo", { ...borneo, date: high, hour: 16, seconds: 200 });
-  add("rainforest-kuala-lumpur", { ...borneo, date: high, hour: 12, skyline: "MY/Kuala Lumpur" });
+  add("rainforest-manaus", { ...forest, date: high, hour: 20, skyline: "BR/Manaus" });
   // The desert looks nearly the same all year. Al Kharj is a small town, Cairo has a skyline.
   const dunes = { view: "desert", climate: "desert" };
   const oasis = { ...dunes, at: "24.1,47.3", zone: "Asia/Riyadh", place: "SA/Al Kharj" };

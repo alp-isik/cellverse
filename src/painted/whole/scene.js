@@ -7,6 +7,7 @@ import { getMistAmount } from "../engine/lights.js";
 import { clamp, mix } from "../engine/math.js";
 import { getSeason } from "../engine/season.js";
 import { getWind, getWindLine } from "../engine/wind.js";
+import { getDepth } from "./floor.js";
 import { getLighthouse } from "./lighthouse.js";
 import { createWholeScreen } from "./screen.js";
 import { makeStage } from "./stage.js";
@@ -26,6 +27,12 @@ const MOST_LAMPS = 6;
 const UNITS = { fine: 2.4, pixel: 1 };
 
 const toLight = (color) => color.map((value) => value / 255);
+
+// Where a big city stands: the middle of the skyline, the row of its foot, its size (1 fills the picture from side to side)
+// and its depth. By default it stands on the horizon.
+function getCityPlace({ x = WIDTH / 2, row = 0, scale = 1, away = 45 } = {}) {
+  return [x, row, scale, getDepth(away)];
+}
 
 // art: see art.js. Gives { draw(state), grid }, like makeScene in engine/scene.js.
 export async function makeWholeScene(view, art, { quality, canvas }) {
@@ -129,6 +136,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uMistAmount: clamp(getMistAmount(state, hour)) * (view.mist ?? 1),
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
+      uCityPlace: getCityPlace(view.city),
       uGrassWaves: 0,
       uSandDrift: 0,
       uHeat: 0,

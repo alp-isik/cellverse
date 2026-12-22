@@ -4,7 +4,7 @@ sprites lie (see make-whole.py). The bare painting is the same place in high sum
 import numpy as np
 
 from sky_sheets import CLOUD_SPRITES
-from whole_painting import SHEET_TOP, clean, get_floor_away, make_noise, narrow, widen
+from whole_painting import SHEET_TOP, blur, clean, get_floor_away, make_noise, narrow, widen
 
 PAINTING = 'hills-green.png'
 BARE = 'hills-gold.png'
@@ -271,7 +271,8 @@ def describe(p):
     p.lay_floor(np.ones(p.shape, bool), HORIZON)
     p.away = np.minimum(p.away, 12)
     p.away[village] = 13
-    blueness = b - r
+    # Whole slopes, not single trees: a city stands between them.
+    blueness = blur(np.clip(b - r, -60, 90), 7)
     p.away[far] = np.select([blueness > 46, blueness > 8], [48, 36], 24)[far]
     p.away[walls] = foot_of(748)
 

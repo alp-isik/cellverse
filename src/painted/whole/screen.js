@@ -164,7 +164,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     }
     cityVersion = city.version;
     gl.deleteTexture(cityTexture);
-    cityTexture = sendPicture("uCity", city.picture, {});
+    cityTexture = sendPicture("uCity", city.picture, { isSmooth: true });
   }
 
   // The colors of the figures: 65 colors for each row (see figures.js).

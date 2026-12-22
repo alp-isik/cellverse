@@ -188,7 +188,7 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
     aurora: getAurora(season, paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
     // Only a view with a far shore has a place for the city.
-    city: view.cityRow === undefined ? null : getPaintedCity(view, sky.skyColors),
+    city: view.city === undefined ? null : getPaintedCity(view, sky.skyColors),
     look: isDrifting ? getDrift(time) : 0,
   };
 }

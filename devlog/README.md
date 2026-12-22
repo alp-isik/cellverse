@@ -91,6 +91,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 83  | 2026-12-22 | [A hill village between olive trees](#83-a-hill-village-between-olive-trees)                                                |
 | 84  | 2026-12-22 | [A rainforest from above](#84-a-rainforest-from-above)                                                                      |
 | 85  | 2026-12-22 | [An oasis under a giant dune](#85-an-oasis-under-a-giant-dune)                                                              |
+| 86  | 2026-12-22 | [Skylines that belong to the land](#86-skylines-that-belong-to-the-land)                                                    |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -671,3 +672,12 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: a hot desert shows it in every season, also a big city, like Cairo, Riyadh, Timbuktu or Phoenix.
 - Changed: smoke, dust, butterflies, swallows and circling birds are shared parts now. Before, each view had its own.
 - Learned: a family with a rug cannot walk into the picture. A truck stops before them, and when it drives on, they sit there.
+
+## 86. Skylines that belong to the land
+
+![Istanbul between its hills, Manaus at night, and Nairobi behind the plain](images/86-skylines.png)
+
+- Fixed: the skyline of a big city looked like a cut-out. In the dry hills it stood on top of the ridge, and in the rainforest on the line of the horizon.
+- Changed: a city is smaller now, lies in the haze, and stands in the land: its foot is behind the nearer hill or the trees, and farther hills stand behind it. Its houses get lower at both ends.
+- Changed: clouds pass behind the houses, not before them. At night the lit windows shine through the haze.
+- Changed: the Blue Mosque of Istanbul and the Colosseum of Rome stand in the open. The old olive tree hid them before.

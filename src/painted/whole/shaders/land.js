@@ -28,10 +28,12 @@ uniform float uHeat;
 // How many of the wild flowers are open, from 0 to 1. The others show the grass beside them. Under 0: the view has only
 // flowers that change their color with the season (see inSeason).
 uniform float uBloom;
-// The skyline of a big city on the horizon, 1 pixel for a unit, and how much haze lies before it.
+// The skyline of a big city far away, 1 pixel for a unit, and how much haze lies before it. uCityPlace: its middle, the
+// row of its foot, how big it is, and how far away.
 uniform sampler2D uCity;
 uniform bool uHasCity;
 uniform float uCityHaze;
+uniform vec4 uCityPlace;
 ${SKY}
 ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
 // What the water of the view paints.
@@ -96,6 +98,21 @@ ivec2 grassBeside(ivec2 at) {
   return at;
 }
 
+// The city at a place, in the haze of the distance: its alpha is 0 where there is none.
+vec4 cityAt(vec2 u) {
+  float scale = uCityPlace.z;
+  vec2 at = vec2(320.0, uCityPlace.y) + (u - uCityPlace.xy) / scale;
+  // A small one ends in the picture. Its outer houses stand lower and lower behind the land, so it has no hard end.
+  if (scale < 1.0) at.y -= 34.0 * smoothstep(0.5, 1.0, abs(at.x - 320.0) / 320.0);
+  if (at.x < 0.0 || at.x >= 640.0 || at.y < 0.0 || at.y >= uCityPlace.y + 1.0) return vec4(0.0);
+  vec4 city = scale < 1.0 ? textureLod(uCity, at / vec2(640.0, 360.0), max(0.0, -log2(scale * uPixels))) : texelFetch(uCity, ivec2(at), 0);
+  if (city.a <= 0.5) return vec4(0.0);
+  vec3 c = city.rgb / city.a;
+  // A lit window shines through the haze of the night.
+  float lit = uNight * smoothstep(0.42, 0.7, lightness(c));
+  return vec4(mix(c, uHaze, uCityHaze * (1.0 - 0.8 * lit)), 1.0);
+}
+
 // Hot air lies on the ground: just over and under the horizon, thin rows of the picture move to the sides.
 vec2 inHeat(vec2 u) {
   float near = 1.0 - smoothstep(0.0, 15.0, abs(u.y - uLevel));
@@ -143,13 +160,14 @@ void main() {
     float lod = uFine ? 4.0 : 2.7;
     likeAround = clamp(lightness(textureLod(uPainting, here, lod).rgb) / max(0.05, lightness(textureLod(uPainting, there, lod).rgb)), 0.6, 1.0);
   }
-  if (kind == SKY) {
-    gl_FragDepth = 1.0;
-    vec3 c = skyAt(p, u);
-    if (uHasCity) {
-      vec4 city = texelFetch(uCity, ivec2(u), 0);
-      if (city.a > 0.5) c = mix(city.rgb, uHaze, uCityHaze);
-    }
+  // The city stands before the sky and before the land that is farther away, and nearer land hides its foot.
+  // Trees and bushes at its foot make that line uneven.
+  bool isBehind = kind == SKY || mask.g > uCityPlace.w + 0.03 * (noise(vec2(u.x / 2.3, 9.0)) - 0.5);
+  vec4 city = uHasCity && isBehind ? cityAt(u) : vec4(0.0);
+  if (kind == SKY || city.a > 0.0) {
+    // Clouds pass behind it.
+    gl_FragDepth = city.a > 0.0 ? uCityPlace.w : 1.0;
+    vec3 c = city.a > 0.0 ? city.rgb : skyAt(p, u);
     if (uFog > 0.0) c = mix(c, uMist, uFog * uSkyFog);
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
