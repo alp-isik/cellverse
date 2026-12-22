@@ -171,12 +171,13 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   // The city on the far shore, or null.
   function updateCity({ city, litWindows }, shifts) {
     screen.setCity(city);
-    const { left, foot, width, away, haze } = view.city;
+    const { left, foot, width, away, haze } = { ...view.city, ...city?.places[view.id] };
     return {
       uHasCity: city !== null,
       uCityPlace: [left + shifts.farShore / unit, foot, width, away],
       uCityHaze: haze,
       uCityLit: litWindows,
+      uCityCame: city?.came ?? 0,
     };
   }
 

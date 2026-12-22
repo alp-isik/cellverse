@@ -3,7 +3,8 @@
 //
 // A strip is 2 pictures in skylines/: <id>.webp, the houses at noon with nothing behind them, and <id>-mask.webp, where red is a
 // window and green is how far away a house is. Its lower edge is the ground. skylines.json lists them:
-// { id, latitude, longitude }.
+// { id, latitude, longitude }, and places when a strip needs another place than the one of a view, like
+// { hills: { left: -70 } }.
 
 import { cities } from "./skylines/skylines.json";
 
@@ -14,6 +15,8 @@ const FILES = import.meta.glob("./skylines/*.webp", {
 });
 // A place this near to a city, in degrees, sees it.
 const NEAR = 0.35;
+// So many milliseconds a city needs to come in, pixel by pixel, when its strip is there.
+const COMES = 1400;
 
 // The strip that is loaded or on its way: { id, strip }.
 let shown = { id: null, strip: null };
@@ -26,10 +29,10 @@ async function readPicture(name) {
   });
 }
 
-async function load(id) {
+async function load({ id, places = {} }) {
   const [picture, mask] = await Promise.all([readPicture(id), readPicture(`${id}-mask`)]);
   if (shown.id === id) {
-    shown = { id, strip: { id, picture, mask } };
+    shown = { id, strip: { id, picture, mask, places, start: performance.now() } };
   }
 }
 
@@ -42,19 +45,21 @@ export function findSkyline({ latitude, longitude }, list = cities) {
   return nearest !== undefined && getAway(nearest) < NEAR ? nearest : undefined;
 }
 
-// Gives { id, picture, mask } for the screen, or null: no strip for this place, or it is still on its way.
+// Gives { id, picture, mask, places, came (how much of it is there, from 0 to 1) } for the screen, or null: no strip for this place, or it is still on its way.
 export function getPaintedCity(place) {
-  const id = findSkyline(place)?.id ?? null;
+  const city = findSkyline(place);
+  const id = city?.id ?? null;
   if (id !== shown.id) {
     shown = { id, strip: null };
-    if (id !== null) {
-      load(id).catch(() => {
+    if (city !== undefined) {
+      load(city).catch(() => {
         // Without the files the horizon stays empty.
         shown = { id, strip: null };
       });
     }
   }
-  return shown.strip;
+  const { strip } = shown;
+  return strip && { ...strip, came: Math.min(1, (performance.now() - strip.start) / COMES) };
 }
 
 // How many of the windows are lit at an hour of the day, from 0 to 1: most in the evening, few in the dead of the night.

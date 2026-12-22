@@ -17,7 +17,7 @@ export const desert = {
   shallow: [0.02, 0.43, 0.46],
   horizon: 163,
   // A big city stands on the plain behind the palms, on this row.
-  city: { left: 470, foot: 167, width: 170, away: 42, haze: 0.58 },
+  city: { left: 440, foot: 168, width: 230, away: 42, haze: 0.4 },
   air: [0.62, 0.5, 0.7, 20],
   fogReach: 0.16,
   skyFog: 0.92,

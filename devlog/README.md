@@ -747,7 +747,7 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Added: one wind for everything. Boughs swing slowly, leaves tremble, gusts cross the grass and the water, smoke bends, and clouds change their shape on the way.
 - Added: a covered sky with heavy clouds, fog and mist that go by in banks, soft spray at the waterfall, and single leaves that fall in summer.
 - Changed: big waves only at the coast of an ocean. A map of all coasts says how open the sea is: 0.06 in Oslo, 0.88 in Lisbon. The water drains back slowly, as in a film of a real beach.
-- Changed: no drawn skyline or landmark stands in a painting any more. A place for painted ones is ready in 8 views.
+- Changed: no drawn skyline or landmark stands in a painting any more. 34 real cities have a painted one now, with true buildings in their true order, windows that light up in the evening, and a mirror image in the water. Every other place has an empty horizon.
 - Fixed: coconut palms stood in Lisbon and Sydney. They need 18 °C in every month.
 - Fixed: after some hours the leaves of a tree and the water of a brook fell into dust, because each spot had a speed of its own. Now 2 speeds are mixed.
 - Learned: the clock of the world counts to 86,400. What looks right in the first minute can be noise in the evening, so check motion late in the day.

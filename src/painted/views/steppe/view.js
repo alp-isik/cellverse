@@ -17,7 +17,7 @@ export const steppe = {
   water: FOUNTAIN,
   horizon: 257,
   // A big city lies on the plain before the far mountain.
-  city: { left: -10, foot: 262, width: 200, away: 34, haze: 0.55 },
+  city: { left: 5, foot: 259, width: 175, away: 34, haze: 0.4 },
   air: [0.6, 0.62, 0.7, 22],
   fogReach: 0.2,
   skyFog: 0.92,

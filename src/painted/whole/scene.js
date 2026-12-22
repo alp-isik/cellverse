@@ -75,7 +75,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
 
   function draw(state) {
     const { sky, weather, cut, strike, city } = state;
-    const cityPlace = { ...NO_CITY, ...view.city };
+    const cityPlace = { ...NO_CITY, ...view.city, ...city?.places[view.id] };
     startChange(state);
     changeSeconds = Math.min(CHANGE_SECONDS, changeSeconds + state.realSeconds);
     // Seconds of a day: small numbers, so the graphics card counts them right.
@@ -132,6 +132,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uCityHaze: cityPlace.haze,
       uCityMirror: cityPlace.mirror ?? 0,
       uCityLit: state.litWindows,
+      uCityCame: city?.came ?? 0,
       uGrassWaves: 0,
       uSandDrift: 0,
       uHeat: 0,

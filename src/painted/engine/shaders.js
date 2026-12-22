@@ -66,16 +66,17 @@ uniform vec3 uBolt;
 `;
 
 // The painted city far away: the strip of its houses, and where it stands. uCityPlace: its left end, the row of its foot, how wide
-// it is and how far away. uCityHaze: how much air lies before it. uCityLit: how many windows are lit, from 0 to 1.
+// it is and how far away. uCityHaze: how much air lies before it. uCityLit: how many windows are lit, and uCityCame:
+// how much of the city is there already, both from 0 to 1.
 export const CITY = `uniform sampler2D uCity, uCityMask;
 uniform bool uHasCity;
 uniform vec4 uCityPlace;
-uniform float uCityHaze, uCityLit;
+uniform float uCityHaze, uCityLit, uCityCame;
 // The city at a place of the picture, in the light of the hour and in its haze: its alpha is 0 where there is none.
 vec4 cityAt(vec2 u) {
   vec2 size = vec2(textureSize(uCity, 0));
   vec2 at = vec2((u.x - uCityPlace.x) / uCityPlace.z, 1.0 - (uCityPlace.y - u.y) / (uCityPlace.z * size.y / size.x));
-  if (at != clamp(at, 0.0, 1.0)) return vec4(0.0);
+  if (at != clamp(at, 0.0, 1.0) || random(ivec2(floor(u * uCityPixels))) >= uCityCame) return vec4(0.0);
   // One pixel of the picture is one of the painting, or a mean of some.
   float smaller = max(0.0, log2(size.x / (uCityPlace.z * uCityPixels)));
   vec4 city = textureLod(uCity, at, smaller);

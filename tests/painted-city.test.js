@@ -1,7 +1,9 @@
 // The painted skylines: which place sees which city, and its windows.
 
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { findSkyline, getLitWindows, getPaintedCity } from "../src/painted/painted-city.js";
+import { cities } from "../src/painted/skylines/skylines.json";
 
 const LIST = [
   { id: "oslo", latitude: 59.91, longitude: 10.75 },
@@ -18,6 +20,16 @@ describe("a painted skyline", () => {
     expect(findSkyline({ latitude: 60.39, longitude: 5.32 }, LIST)).toBe(undefined);
     expect(findSkyline({ latitude: 60.39, longitude: 5.32 }, [])).toBe(undefined);
     expect(getPaintedCity({ latitude: 0, longitude: -150 })).toBe(null);
+  });
+});
+
+describe("the list of skylines", () => {
+  it("has both pictures of each city", () => {
+    expect(cities.length).toBeGreaterThan(30);
+    for (const { id } of cities) {
+      expect(existsSync(`src/painted/skylines/${id}.webp`), id).toBe(true);
+      expect(existsSync(`src/painted/skylines/${id}-mask.webp`), id).toBe(true);
+    }
   });
 });
 
