@@ -32,12 +32,13 @@ const COMES = { more: [0.12, 0.48], low: [0.3, 0.38] };
 // How big a cloud is when it begins, next to its full size.
 const YOUNG = 0.12;
 
-export function makeClouds(pieces, grid, bottomRow) {
+// places: another list like PLACES, for a view with a bigger sky. size: a far cloud is smaller than its painting.
+export function makeClouds(pieces, grid, bottomRow, places = PLACES) {
   const { unit, stride, margin, getIndex } = grid;
   const height = bottomRow * unit;
   const field = new Uint16Array(stride * height);
   const pictures = new Map();
-  const clouds = PLACES.map((place) => ({ ...place, ...getCloud(place.name, place.isThin) }));
+  const clouds = places.map((place) => ({ ...place, ...getCloud(place.name, place.isThin) }));
   let last = "";
 
   function getCloud(name, isThin = false) {
@@ -97,9 +98,9 @@ export function makeClouds(pieces, grid, bottomRow) {
     };
   }
 
-  // A cloud that is not full grown: the same picture, smaller, on the same flat bottom.
-  function drawYoung({ numbers, width, height: rows, share }, left, bottom) {
-    const size = YOUNG + (1 - YOUNG) * share;
+  // A cloud that is far away or not full grown: the same picture, smaller, on the same flat bottom.
+  function drawSmall({ numbers, width, height: rows, share, size: most = 1 }, left, bottom) {
+    const size = most * (YOUNG + (1 - YOUNG) * share);
     const own = width * unit;
     const wide = Math.round(own * size);
     const from = left + Math.round((own - wide) / 2);
@@ -146,8 +147,8 @@ export function makeClouds(pieces, grid, bottomRow) {
     last = now;
     field.fill(0);
     shown.forEach((cloud, i) => {
-      if (cloud.share < 1) {
-        drawYoung(cloud, places[i], Math.round(cloud.bottom * unit));
+      if (cloud.share < 1 || cloud.size < 1) {
+        drawSmall(cloud, places[i], Math.round(cloud.bottom * unit));
         return;
       }
       const top = Math.round((cloud.bottom - cloud.height) * unit);

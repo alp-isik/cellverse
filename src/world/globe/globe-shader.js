@@ -4,6 +4,7 @@
 // Places are in units of the canvas of the page (640 x 360), directions as in sky-bodies.js.
 
 import { TOOLS } from "../../painted/engine/shaders.js";
+import { SPACE } from "../../painted/engine/space.js";
 import { WIND_POINTS } from "../../painted/engine/wind.js";
 
 export const GLOBE = `#version 300 es
@@ -30,6 +31,7 @@ uniform float uStarTurn, uMonth;
 // The shown place: a direction, and how strong its mark is.
 uniform vec4 uPlace;
 ${TOOLS}
+${SPACE}
 const float PI = 3.14159265;
 // How wide the view is that the stars, the sun and the moon stand in: this many units for 45 degrees.
 const float SKY = 330.0;
@@ -46,38 +48,6 @@ vec3 toStars(vec3 way) {
   float flat_ = sqrt(max(0.0, 1.0 - up * up));
   return vec3(cos(turn) * flat_, sin(turn) * flat_, up);
 }
-float hash(ivec3 cell, int salt) { return random(ivec2(cell.x * 131 + cell.z * 71 + salt, cell.y * 97 - cell.z * 53 + salt * 7)); }
-
-vec3 starsAt(vec3 way) {
-  vec3 light = vec3(0.0);
-  for (int i = 0; i < 2; i++) {
-    float size = i == 0 ? 46.0 : 17.0;
-    ivec3 cell = ivec3(floor(way * size));
-    if (hash(cell, 3 + i) > (i == 0 ? 0.36 : 0.13)) continue;
-    vec3 star = normalize((vec3(cell) + 0.2 + 0.6 * vec3(hash(cell, 11), hash(cell, 23), hash(cell, 37))) / size);
-    float away = length(cross(way, star)) * SKY * uPixels;
-    float bright = i == 0 ? 0.16 + 0.42 * pow(hash(cell, 51), 3.0) : 0.55 + 0.45 * hash(cell, 51);
-    vec3 tint = mix(vec3(0.72, 0.83, 1.0), vec3(1.0, 0.86, 0.68), hash(cell, 71));
-    light += tint * bright * (1.0 - smoothstep(0.35, i == 0 ? 0.95 : 1.25, away));
-    if (i == 1) light += tint * bright * 0.16 * exp(-away / 2.6);
-  }
-  return light;
-}
-
-// The milky way: a band around the whole sky, with clouds of light and dark lanes.
-vec3 milkyWayAt(vec3 way) {
-  const vec3 POLE = vec3(-0.868, -0.198, 0.456), START = vec3(-0.055, -0.873, -0.484);
-  float side = dot(way, POLE);
-  float along = atan(dot(way, cross(POLE, START)), dot(way, START));
-  vec2 at = vec2(along * 7.0, side * 9.0);
-  float cloud = noise(at * 1.1 + 5.0) * 0.5 + noise(at * 2.9 + 40.0) * 0.3 + noise(at * 7.0) * 0.2;
-  float core = exp(-along * along * 0.55);
-  float band = exp(-pow(side / (0.13 + 0.07 * core), 2.0));
-  float lane = 1.0 - 0.8 * exp(-pow((side + 0.02 - 0.05 * (noise(at * 0.8 + 90.0) - 0.5)) / 0.035, 2.0)) * smoothstep(0.3, 0.65, noise(at * 1.7 + 17.0));
-  vec3 tint = mix(vec3(0.3, 0.38, 0.62), vec3(0.62, 0.5, 0.52), core);
-  return tint * band * pow(cloud, 1.6) * lane * (0.34 + 0.5 * core);
-}
-
 // A body far behind the Earth, on the screen: its place in units from the middle, or far away when it is not behind it.
 vec2 behind(vec3 way) { return way.z < -0.05 ? way.xy / -way.z * SKY : vec2(9999.0); }
 
@@ -108,7 +78,7 @@ vec3 sunOver(vec3 c, vec2 at) {
 vec3 spaceAt(vec2 at) {
   vec3 way = toStars(normalize(vec3(at, -SKY)));
   vec3 c = vec3(0.012, 0.016, 0.042) + vec3(0.012, 0.014, 0.03) * noise(way.xy * 3.0 + way.z);
-  c += milkyWayAt(way) * 0.5 + starsAt(way);
+  c += milkyWayAt(way) * 0.5 + smallStarsAt(way, SKY * uPixels);
   return sunOver(moonOver(c, at), at);
 }
 
