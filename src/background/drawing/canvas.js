@@ -115,18 +115,16 @@ export function drawLayerAt(layer, offsetX) {
   ctx.drawImage(layer.canvas, offsetX - SCENE_MARGIN, 0, WIDTH + 2 * SCENE_MARGIN, WORLD_HEIGHT);
 }
 
-// Puts only a strip of a layer on the current canvas: fromX to fromX + width, in the layer's own x.
-// It is faster than the whole layer when only that strip has a drawing, like a side of a join.
-export function drawLayerStrip(layer, fromX, width) {
-  const sourceX = (fromX + SCENE_MARGIN) * PIXELS_PER_STEP;
-  const sourceWidth = width * PIXELS_PER_STEP;
+// Puts only the first width steps of a layer on the current canvas. It is faster than the whole layer
+// when only that strip has a drawing, like a side of a join.
+export function drawLayerStrip(layer, width) {
   ctx.drawImage(
     layer.canvas,
-    sourceX,
+    SCENE_MARGIN * PIXELS_PER_STEP,
     0,
-    sourceWidth,
+    width * PIXELS_PER_STEP,
     layer.canvas.height,
-    fromX,
+    0,
     0,
     width,
     WORLD_HEIGHT,

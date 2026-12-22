@@ -2,8 +2,8 @@
 //   node tools/speed/time-frames.js
 //   node tools/speed/time-frames.js --slow    (like a slow device: the processor runs 4 times slower)
 //   node tools/speed/time-frames.js --modes   (each display mode at cell 1, 2 and 3, on 2 screens)
-// It prints the average and the slowest time in milliseconds. At 12 frames per second,
-// a frame has about 83 ms, but a fast frame saves battery and leaves room for the weather.
+// It prints the average and the slowest time in milliseconds. At 60 frames per second, a frame has
+// about 16 ms.
 // It needs Chrome and the packages (run npm install once). It starts the Vite dev server, and
 // Playwright drives the installed Chrome (see ../test-browser.js).
 

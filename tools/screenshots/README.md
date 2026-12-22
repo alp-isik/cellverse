@@ -38,7 +38,7 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 - the 4 joins between the seasons, by day and by night, and 2 joins in the rain
 - the panel, also after key presses, its Globe tab (the same height as the Scene tab) and the settings tab with About open, and the long US status line of the rainforest on a laptop and a phone (the panel must not jump)
 - the Globe view by day, by night and at the equinox, with the place card and the cities, on an upright phone, and on a phone on its side with the open panel
-- the display modes: each mode at cell 4, Pixel at cell 4, Classic at cell 1 and 8, 2 color styles, and the Mode tab
+- the display modes: each mode at cell 3, ASCII at cell 1 and 2, Braille at night, and the Mode tab
 - a phone and a tablet
 - the boat (also in a storm), the lighthouse, the weather (also a partly cloudy day, fog at night and trees in a storm) and the 6 moon phases
 - the skyline of a big city, by day, at night and at the cape, and the landmark of each city in the list
@@ -53,6 +53,7 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 - `freeze.js` stops the time, the date and the random numbers.
 - `after-load.js` draws one more frame after it moved the camera or pressed the keys. The frozen time stops the frame loop, so the first frame may be from before the move.
 - Chrome runs without the graphics card. With it, faded parts like the joins can differ by a few pixels between runs.
+- One rare exception: about 1 run in 10 changes a single fine pixel at the edge of the fields in `farms-join-night` or `water-flat-join-autumn-winter`. Take that one case again before you look for a cause.
 
 ## Files
 

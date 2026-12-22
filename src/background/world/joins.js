@@ -266,7 +266,7 @@ function drawJoinRainRings(leftSeason, rightSeason, sky, time, getGroundTopY, ge
   fadeJoinSide(joinRainLayer, leftOpacity, rightOpacity);
   ctx.save();
   clipToJoinWater(getGroundTopY, getWaterTopY);
-  drawLayerStrip(joinRainLayer, 0, JOIN_WIDTH);
+  drawLayerStrip(joinRainLayer, JOIN_WIDTH);
   ctx.restore();
 }
 
@@ -337,9 +337,9 @@ export function drawJoin(
     // parts erase (see drawWith in canvas.js).
     const composite = ctx.globalCompositeOperation;
     ctx.globalCompositeOperation = "source-over";
-    drawLayerStrip(joinLeftLayer, 0, JOIN_WIDTH);
+    drawLayerStrip(joinLeftLayer, JOIN_WIDTH);
     ctx.globalCompositeOperation = "lighter";
-    drawLayerStrip(joinRightLayer, 0, JOIN_WIDTH);
+    drawLayerStrip(joinRightLayer, JOIN_WIDTH);
     ctx.globalCompositeOperation = composite;
   };
   if (isMoving) {

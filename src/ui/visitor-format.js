@@ -86,7 +86,7 @@ export function getVisitorStyle(timeZone, language) {
 }
 
 // The picks of the time format: "auto" follows the visitor's style, "24h" and "12h" force one.
-export const TIME_FORMATS = ["auto", "24h", "12h"];
+const TIME_FORMATS = ["auto", "24h", "12h"];
 // The key for the time format in the browser's storage (localStorage).
 export const TIME_FORMAT_KEY = "pixel-window-time-format";
 

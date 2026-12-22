@@ -132,7 +132,6 @@ export const WINTER_COLORS = {
   stoneGap: "#6e6a68",
   // The red berries on the holly bushes and in the window boxes.
   berry: "#d6333a",
-  chimney: "#6b6b75",
   smoke: "#c9ced8",
 };
 

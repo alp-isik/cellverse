@@ -9,13 +9,12 @@ import { refreshWeather } from "../background/weather/weather.js";
 import { showSkylineForCity } from "../background/places/skyline.js";
 
 // The start place, Oslo, as the geocoding API gives it (see place/geocoding.js), so the page knows its
-// population, country and region without the network. "PPLC" marks a capital.
+// population, country and region without the network.
 const START_CITY = {
   name: "Oslo",
   country: "Norway",
   country_code: "NO",
   admin1: "Oslo",
-  feature_code: "PPLC",
   latitude: 59.91,
   longitude: 10.75,
   population: 1082575,
