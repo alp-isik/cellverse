@@ -34,7 +34,9 @@ async function waitUntilDrawn(isDrawn) {
 describe("a painted view", () => {
   it("shows the lake park in winter, and the beach in summer", async () => {
     // Oslo is a big city by the sea. ?webgl=software lets the processor stand in for the graphics card.
-    await openPage("?season=winter&hour=12&webgl=software&quality=pixel", { withPaintedViews: true });
+    await openPage("?season=winter&hour=12&webgl=software&quality=pixel", {
+      withPaintedViews: true,
+    });
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
     await page.keyboard.press("2");
     await page.waitForSelector("[data-view=beach]:not([hidden])", { state: "attached" });
