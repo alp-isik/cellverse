@@ -8,6 +8,7 @@ import { camera } from "../../src/world/camera.js";
 import { drawFrame } from "../../src/world/frame-loop.js";
 import { showLook } from "../../src/ui/look.js";
 import { setTestValue } from "../../src/core/test-values.js";
+import { place } from "../../src/place/place.js";
 import { getPageTime, setPageTime } from "../../src/core/time.js";
 import { waitForPaintedGlobe } from "../../src/world/globe/painted-globe.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
@@ -19,6 +20,11 @@ const FRAME_COUNT = 40;
 const timingParams = new URLSearchParams(window.location.search);
 if (timingParams.has("cam")) {
   camera.position = Number(timingParams.get("cam"));
+}
+
+// ?at=40.71,-74.01 puts the place on the globe, for a view with the painted skyline of its city.
+if (timingParams.has("at")) {
+  [place.latitude, place.longitude] = timingParams.get("at").split(",").map(Number);
 }
 
 // ?minutes= moves the page time that many minutes before each frame, so at dawn and dusk the colors

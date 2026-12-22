@@ -77,12 +77,7 @@ const STEPPE = { view: "steppe", climate: "steppe" };
 const HIGHLAND = { view: "highland", climate: "coldsteppe" };
 const TUNDRA = { view: "tundra", climate: "polar" };
 const DESERT = { view: "desert", climate: "desert" };
-const NEW_YORK = {
-  view: "sky",
-  skyline: "US/New York",
-  at: "40.71,-74.01",
-  zone: "America/New_York",
-};
+const NEW_YORK = { view: "sky", at: "40.71,-74.01" };
 
 // The painted views (see src/painted/). A "new" case changes the season or the weather in the middle of the frames.
 const PAINTED_CASES = [
