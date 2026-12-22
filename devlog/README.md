@@ -86,6 +86,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 78  | 2026-12-22 | [An old harbour](#78-an-old-harbour)                                                                                        |
 | 79  | 2026-12-22 | [A valley with a waterfall](#79-a-valley-with-a-waterfall)                                                                  |
 | 80  | 2026-12-22 | [A savanna with a wet and a dry season](#80-a-savanna-with-a-wet-and-a-dry-season)                                          |
+| 81  | 2026-12-22 | [Rice on steps](#81-rice-on-steps)                                                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -607,3 +608,16 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Fixed: the wet sand of the beach had straight dark lines from side to side, like planks. They came from ripples that lay in rows of the picture. Now the film of water has soft hollows that lie flat on the beach.
 - Fixed: on the beach, a dog had a mirror image in the snow.
 - Learned: a season can be a second painting. The one for the green season was the model for the dry one, and nearly every pixel stayed in its place.
+
+## 81. Rice on steps
+
+![The rice steps in the wet season, with ripe rice, and at sunset](images/81-rice-steps.png)
+
+- Added: painted rice steps in green hills, seen from high up, with a hut under palms and the rainforest behind.
+- Added: flooded fields that mirror the sky, with clouds in them, and the sun as a path of broken light. Rain makes rings on them, and at sunset they turn pink and violet.
+- Added: the year of the rice, from the real rain of the place. The fields are flooded and green in the wet season. Then the rice gets ripe and gold, the water goes, the fields are cut, and straw stands in stacks on cracked earth. Ubud is green nearly all year, and Chiang Mai is dry from December to April.
+- Added: mist that climbs out of the forest: thick in the morning and in the rain, thin at noon.
+- Added: the steps live. A woman sets seedlings, a farmer works with his hoe and rests at the hut at noon, and people walk on the dikes. A water buffalo grazes and lies in the mud when it is hot, ducks look for food between the seedlings, egrets fly from field to field, and there are butterflies, a scarecrow and fireflies.
+- Changed: a place in the warm, wet hills of Asia away from the sea shows the rice steps, like Ubud, Kandy, Banaue or Chiang Mai.
+- Tried: mist made of small painted clouds. They looked like clouds with edges in front of the trees. Now it is made for each pixel, and it fills the dark gaps between the trees first.
+- Learned: in a picture from above, a field shows only a small part of the sky. The near fields mirror the sky high over us, and the far ones the sky over the hills.

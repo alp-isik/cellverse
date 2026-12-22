@@ -143,6 +143,19 @@ vec3 raysOver(vec3 c, float far, vec2 u) {
   return c + uSunColor * vec3(1.0, 0.97, 0.8) * light * (0.34 + 0.3 * lightness(c)) + uSunColor * dust * ray * uRays.z * depth * 0.5;
 }
 
+// Warm wet air that climbs out of a far forest in slow clouds: how much of it, and from how far away on.
+uniform vec2 uWisps;
+vec3 wispsOver(vec3 c, float away, vec2 u) {
+  if (uWisps.x <= 0.0) return c;
+  // It drifts to the side and up, and pulls itself apart on the way.
+  vec2 at = vec2(u.x / 62.0 - uTime * 0.006, u.y / 19.0 + uTime * 0.017);
+  at += (vec2(noise(at * 2.1 + uTime * 0.011), noise(at * 2.1 + 30.0)) - 0.5) * 0.45;
+  float cloud = noise(at) * 0.5 + noise(at * vec2(2.3, 2.9) + 5.0) * 0.26 + noise(at * vec2(5.1, 7.0) + 9.0) * 0.15 + noise(at * vec2(11.0, 15.0)) * 0.09;
+  float thick = smoothstep(0.56 - 0.26 * uWisps.x, 0.95 - 0.2 * uWisps.x, cloud) * smoothstep(uWisps.y, uWisps.y * 1.7, away);
+  // It fills the dark gaps first. The light crowns stand out of it.
+  return mix(c, uMist, min(0.84, thick * (1.1 - 0.62 * smoothstep(0.2, 0.6, lightness(c)))));
+}
+
 // The air before a thing: haze and fog grow with the distance, and mist lies low over the floor.
 vec3 airOver(vec3 c, float far, vec2 u) {
   float away = awayOf(far);
@@ -156,6 +169,7 @@ vec3 airOver(vec3 c, float far, vec2 u) {
     float thick = clamp(bank * 2.6 - 0.95, 0.0, 1.0) * exp(-height / uAir.w) * (1.0 - exp(-away * 0.5));
     c = mix(c, uMist, min(0.8, thick * uMistAmount * 0.8));
   }
+  c = wispsOver(c, away, u);
   if (uFog > 0.0) {
     float bank = 0.85 + 0.3 * noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 40.0));
     c = mix(c, uMist, min(0.97, uFog * (1.0 - exp(-away * uFogReach)) * bank + uFog * 0.08));

@@ -11,6 +11,7 @@ import {
   hasMediterraneanAt,
   hasMildWinterAt,
   hasRainforestAt,
+  hasRiceLandAt,
   hasSavannaAt,
 } from "../place/climate.js";
 import { isBigCity } from "./city/skyline.js";
@@ -22,9 +23,9 @@ import { getTestSeason } from "./sky/sun.js";
 // than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
 // Each scene shows only where it fits: the harbour in a big city, the rainforest where every month is
 // warm and wet (see isRainforestWith in climate-rules.js), not in a dry place like Niamey. A savanna far from the sea has
-// no bay and no harbour.
+// no bay and no harbour, and a small place in the rice lands of Asia, like Ubud, no bay.
 const MORE_SUMMER_SCENES = [
-  { name: "bay", fitsPlace: () => !isInlandSavanna() },
+  { name: "bay", fitsPlace: () => !isInlandSavanna() && !isInlandRiceTown() },
   { name: "harbour", fitsPlace: () => isBigCity(place.city) && !isInlandSavanna() },
   { name: "rainforest", fitsPlace: () => hasRainforestAt(place.latitude, place.longitude) },
 ];
@@ -149,6 +150,14 @@ function isNearTheSea() {
 function isInlandSavanna() {
   if (hasSavannaAt(place.latitude, place.longitude) && !isNearTheSea()) {
     return true;
+  }
+  return false;
+}
+
+// True for a small place in the rice lands of Asia that is not by the sea.
+function isInlandRiceTown() {
+  if (hasRiceLandAt(place.latitude, place.longitude) && !isBigCity(place.city)) {
+    return !isNearTheSea();
   }
   return false;
 }

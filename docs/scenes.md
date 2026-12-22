@@ -4,7 +4,7 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest and the savanna (`src/painted/painted-scenes.js`).
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest, the savanna and the rice steps (`src/painted/painted-scenes.js`).
 
 Last update: 2026-12-22.
 
@@ -46,8 +46,8 @@ Last update: 2026-12-22.
 - [x] Rainforest (`rainforest.js`)
 - [x] Bay with a lawn and palms (`bay.js`)
 - [x] Harbour quay (painted; drawn: `harbour.js`)
-- [ ] Monsoon, wet season: rice fields under rain
-- [ ] Monsoon, dry season: dry fields, dust
+- [x] Monsoon, wet season: rice fields under rain (painted, on steps in the hills)
+- [x] Monsoon, dry season: dry fields after the harvest (painted, on steps in the hills)
 - [x] Savanna, wet season: green grass, acacias (painted, in Africa)
 - [x] Savanna, dry season: gold grass, dry acacias, dust (painted, in Africa)
 

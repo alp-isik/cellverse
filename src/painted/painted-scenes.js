@@ -5,7 +5,12 @@
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
 
 import { getTestValue } from "../core/test-values.js";
-import { hasCoolSummerAt, hasLeafyForestAt, hasSavannaAt } from "../place/climate.js";
+import {
+  hasCoolSummerAt,
+  hasLeafyForestAt,
+  hasRiceLandAt,
+  hasSavannaAt,
+} from "../place/climate.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
 import { place } from "../place/place.js";
 import { isBigCity } from "../world/city/skyline.js";
@@ -15,10 +20,11 @@ import { fjord } from "./views/fjord/view.js";
 import { forest } from "./views/forest/view.js";
 import { harbour } from "./views/harbour/view.js";
 import { lake } from "./views/lake/view.js";
+import { rice } from "./views/rice/view.js";
 import { savanna } from "./views/savanna/view.js";
 import { valley } from "./views/valley/view.js";
 
-const VIEWS = { lake, fjord, forest, beach, harbour, valley, savanna };
+const VIEWS = { lake, fjord, forest, beach, harbour, valley, savanna, rice };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
 const SEASONS = {
@@ -36,6 +42,8 @@ const SEASONS = {
 const FJORD_RELIEF_M = 500;
 // And this steep where high mountains stand around a place, like Zermatt (2540) or Banff (1240).
 const VALLEY_RELIEF_M = 1000;
+// Rice grows on steps where the land is this steep, like around Ubud (480) or Kandy (750), not on the plain of Bangkok.
+const RICE_RELIEF_M = 150;
 // A town by the sea with so many people has a harbour.
 const HARBOUR_PEOPLE = 10000;
 
@@ -59,13 +67,20 @@ function isMountainValley(land, waterKind) {
   );
 }
 
+// Hills in the warm, wet lands of Asia.
+function isRiceHills(land) {
+  return (
+    land !== null && land.reliefM >= RICE_RELIEF_M && hasRiceLandAt(place.latitude, place.longitude)
+  );
+}
+
 function isHarbourTown(city) {
   return (city?.population ?? 0) >= HARBOUR_PEOPLE;
 }
 
 // The view of a scene at the shown place, or null for a drawn one. A small place shows the land it really has, in every
 // season. A big city keeps the lake park, because that one has a skyline, and goes to the sea in summer. The savanna has
-// a skyline too, on its horizon. A town by the sea shows its harbour, and in summer the beach.
+// a skyline too, on its horizon. The rice steps have none, but no spruces grow in Kandy or Chiang Mai. A town by the sea shows its harbour, and in summer the beach.
 function pickView(sceneName) {
   const isCity = isBigCity(place.city);
   const land = getLandAt(place.latitude, place.longitude);
@@ -86,6 +101,9 @@ function pickView(sceneName) {
   }
   if (waterKind !== "sea" && hasSavannaAt(place.latitude, place.longitude)) {
     return savanna;
+  }
+  if (waterKind !== "sea" && isRiceHills(land)) {
+    return rice;
   }
   if (!isCity && isMountainValley(land, waterKind)) {
     return valley;

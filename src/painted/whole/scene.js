@@ -129,6 +129,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
       uGrassWaves: 0,
+      uWisps: [0, 1],
       uRays: [0, 0, 0, 1],
       uShade: [0, 0],
       uSwell: 1,

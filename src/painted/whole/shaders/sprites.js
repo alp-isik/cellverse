@@ -11,7 +11,8 @@ const MODES = Object.entries(MODE)
 // aBox: where it is in the sheet, in its pixels. aPlace: the middle of its foot, its width and height, in units.
 // aLook: far, mode, alpha, and how much of it is there (0 to 1). aTurn: a turn around its foot, a lean to the
 // side (in units at its top), a number for its mode, and its side. The number is the brightness of a glow, the snow on a
-// thing, the palette of a figure (from -1 down), how brown a cloud of dust is, or how much of a thing the grass hides.
+// thing, the palette of a figure (from -1 down), how brown a cloud of dust is, or how much of a
+// thing the grass hides (the same plus 1: how much of it the water hides).
 export const SPRITE_CORNERS = `${COMMON}
 ${MODES}
 layout(location = 0) in vec4 aBox;
@@ -103,8 +104,11 @@ void main() {
       own.a = uFine ? smoothstep(0.35, 0.65, own.a) : step(0.5, own.a);
     }
     if (own.a < 0.02) discard;
-    // Blades of grass, each one as high as it likes, stand before the feet.
-    if (mode == IS_WADE && vIn.y > 1.0 - vTurn.z * (0.35 + 1.1 * noise(vec2(vAt.x * 1.7, 3.0)))) discard;
+    if (mode == IS_WADE) {
+      // Blades of grass, each one as high as it likes, stand before the feet. Water has a level line that moves a bit.
+      float blades = 0.35 + 1.1 * noise(vec2(vAt.x * 1.7, 3.0)), waves = 0.94 + 0.12 * noise(vec2(vAt.x * 0.6, uTime * 1.5));
+      if (vIn.y > 1.0 - (vTurn.z > 1.0 ? (vTurn.z - 1.0) * waves : vTurn.z * blades)) discard;
+    }
     // Snow lies on what has nothing over it, and on the light tops.
     if (mode == IS_PLAIN && vTurn.z > 0.0) {
       float over = textureGrad(uSheet, (at - vec2(0.0, 3.0)) / size, right, down).a;

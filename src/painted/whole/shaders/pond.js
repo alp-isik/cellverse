@@ -40,7 +40,7 @@ vec3 pondMirror(ivec2 p, vec2 u, vec2 push) {
   // Clouds drift through it.
   vec2 cloud = vec2((q.x - uPuffs.y) / 74.0, u.y / 27.0);
   float puff = noise(cloud) * 0.62 + noise(cloud * 2.7 + 7.0) * 0.26 + noise(cloud * 6.0) * 0.12;
-  float full = smoothstep(0.66 - 0.3 * uPuffs.x, 0.76 - 0.26 * uPuffs.x, puff);
+  float full = smoothstep(0.6 - 0.28 * uPuffs.x, 0.8 - 0.24 * uPuffs.x, puff);
   c = mix(c, mix(uCloudMiddle, uCloudLight, smoothstep(0.6, 0.85, puff)), 0.62 * full * (1.0 - uCover) * (1.0 - 0.75 * uNight));
   c = mix(c, uGlow, shineAt(q) * (1.0 - 0.5 * uNight));
   // Where a row of water shows only a bit of sky, the sun is a long path of broken light.

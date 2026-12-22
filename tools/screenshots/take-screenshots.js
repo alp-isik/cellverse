@@ -79,6 +79,16 @@ function getPaintedCases() {
   add("savanna-between", { ...savanna, date: "2026-10-20", hour: 12, seconds: 150 });
   add("savanna-pixel", { ...savanna, date: dry, hour: 13, quality: "pixel" });
   add("savanna-nairobi", { ...inKenya, date: dry, hour: 15, skyline: "KE/Nairobi" });
+  const rice = { view: "rice", climate: "wetdry" };
+  add("rice-wet", { ...rice, date: wet, hour: 10 });
+  add("rice-wet-dawn", { ...rice, date: wet, hour: 6.3 });
+  add("rice-wet-dusk", { ...rice, date: wet, hour: 20.9 });
+  add("rice-wet-night", { ...rice, date: wet, hour: 1 });
+  add("rice-rain", { ...rice, date: wet, hour: 12, weather: "rain" });
+  add("rice-fog", { ...rice, date: wet, hour: 9, weather: "fog" });
+  add("rice-ripe", { ...rice, date: "2026-10-25", hour: 12 });
+  add("rice-dry", { ...rice, date: dry, hour: 13, seconds: 200 });
+  add("rice-pixel", { ...rice, date: wet, hour: 12, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

@@ -1,5 +1,5 @@
 // Animals and people of a view that are painted sprites and stand on its level floor: each one as big as its place makes
-// it, with a shadow on the ground, and with its feet in the grass or in shallow water.
+// it, with a shadow on the ground or a mirror image in the water, and with its feet in the grass.
 
 import { getDepth, getFloorAway } from "./floor.js";
 import { MODE } from "./kinds.js";
@@ -16,19 +16,28 @@ export function makeStanding(stage, { horizon, eye, lean = 0.05 }) {
   const getMeter = (foot) => (foot - horizon) / eye;
   const getSize = (foot) => (getMeter(foot) * ADULT_METERS) / ADULT_UNITS;
 
-  // side: 1 as painted, -1 to the other side. up: how many units over the ground. wade: how much of it the grass or the
-  // water hides, from 0 to 1. nearer: a bit of depth, for what stands just before something.
-  function draw(piece, { x, foot, side = 1, up = 0, alpha = 1, wade = 0, nearer = 0 }, now) {
+  // side: 1 as painted, -1 to the other side. up: how many units over the ground. wade: how much of it the grass
+  // hides, from 0 to 1, and swim: how much the water hides. nearer: a bit of depth, for what stands just before something.
+  function draw(
+    piece,
+    { x, foot, side = 1, up = 0, alpha = 1, wade = 0, swim = 0, nearer = 0 },
+    now,
+  ) {
     const { hour, sun } = now;
     const size = getSize(foot);
     const far = getFar(foot) - nearer;
     const look = { piece, x, size, side };
     const { units } = stage.pieces[piece];
-    if (hour.shadow > 0) {
+    const tall = units * size;
+    if (swim > 0) {
+      // Water has no shadow on it, but a mirror image.
+      const lies = { far: getFar(foot + tall) - nearer, order: far, mode: MODE.mirror };
+      stage.add({ ...look, ...lies, foot: foot - swim * tall, stretch: -1, alpha: 0.4 * alpha });
+    } else if (hour.shadow > 0) {
       stage.add({
         ...look,
         foot,
-        far: getFar(foot + units * size * 0.2) - nearer,
+        far: getFar(foot + tall * 0.2) - nearer,
         order: far,
         mode: MODE.shadow,
         alpha: 0.34 * hour.shadow * alpha,
@@ -36,9 +45,15 @@ export function makeStanding(stage, { horizon, eye, lean = 0.05 }) {
         lean: (x - sun.x) * lean,
       });
     }
-    // The grass closes over the feet: they stand a bit deeper in it.
-    const sunk =
-      wade > 0 ? { mode: MODE.wade, snow: wade, foot: foot + 0.4 * wade * units * size } : { foot };
+    // Grass and water close over the feet: they stand a bit deeper in it.
+    const isIn = wade > 0 || swim > 0;
+    const sunk = isIn
+      ? {
+          mode: MODE.wade,
+          snow: swim > 0 ? 1 + swim : wade,
+          foot: foot + (0.6 * wade + swim) * tall,
+        }
+      : { foot };
     stage.add({ ...look, ...sunk, foot: sunk.foot - up, far, alpha });
   }
 

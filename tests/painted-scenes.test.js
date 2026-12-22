@@ -3,7 +3,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getPaintedScene } from "../src/painted/painted-scenes.js";
 import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
-import { hasCoolSummerAt, hasLeafyForestAt, hasSavannaAt } from "../src/place/climate.js";
+import {
+  hasCoolSummerAt,
+  hasLeafyForestAt,
+  hasRiceLandAt,
+  hasSavannaAt,
+} from "../src/place/climate.js";
 import { getLandAt } from "../src/place/land.js";
 import { place } from "../src/place/place.js";
 
@@ -12,6 +17,7 @@ vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),
   hasCoolSummerAt: vi.fn(),
   hasLeafyForestAt: vi.fn(),
+  hasRiceLandAt: vi.fn(),
   hasSavannaAt: vi.fn(),
 }));
 vi.mock("../src/place/land.js", async (importOriginal) => ({
@@ -38,6 +44,7 @@ describe("getPaintedScene", () => {
     hasGraphicsCard.mockReturnValue(true);
     hasCoolSummerAt.mockReturnValue(true);
     hasLeafyForestAt.mockReturnValue(true);
+    hasRiceLandAt.mockReturnValue(false);
     hasSavannaAt.mockReturnValue(false);
     place.city = { name: "Small", population: 3000 };
   });
@@ -125,6 +132,23 @@ describe("getPaintedScene", () => {
     hasGraphicsCard.mockReturnValue(false);
     getLandAt.mockReturnValue(INLAND);
     expect(getViewOf("summerLake")).toBe("lake");
+  });
+
+  it("shows the rice steps in the hills of the rice lands, also in a city, not on a plain or by the sea", () => {
+    hasRiceLandAt.mockReturnValue(true);
+    hasLeafyForestAt.mockReturnValue(false);
+    const hills = { ...INLAND, reliefM: 480 };
+    getLandAt.mockReturnValue(hills);
+    expect(getViewOf("summerLake")).toBe("rice");
+    getLandAt.mockReturnValue(MOUNTAINS);
+    expect(getViewOf("spring")).toBe("rice");
+    getLandAt.mockReturnValue({ ...hills, reliefM: 20 });
+    expect(getViewOf("summerLake")).toBe("lake");
+    getLandAt.mockReturnValue(FLAT_COAST);
+    expect(getViewOf("summer")).toBe("beach");
+    getLandAt.mockReturnValue(hills);
+    place.city = { name: "Bandung", population: 1700000 };
+    expect(getViewOf("summerLake")).toBe("rice");
   });
 
   it("shows the lake park by a lake, and in a big city in every season but the summer by the sea", () => {

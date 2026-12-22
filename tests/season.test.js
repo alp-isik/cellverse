@@ -234,6 +234,18 @@ describe("the savanna", () => {
   });
 });
 
+describe("the rice lands", () => {
+  it("has no bay in Ubud, in the hills, and keeps it in a big city", () => {
+    setTestValue("climate", "tropical");
+    setTestValue("land", "hills");
+    Object.assign(place, { latitude: -8.51, longitude: 115.26 });
+    place.city = { name: "Ubud", country_code: "ID", population: 74000 };
+    expect(getPlaceSceneRing("summer")).toEqual(["summerLake", "rainforest"]);
+    place.city = { name: "Bandung", country_code: "ID", population: 1700000 };
+    expect(getPlaceSceneRing("summer")).toContain("bay");
+  });
+});
+
 describe("getSeason", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
