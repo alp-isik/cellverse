@@ -154,14 +154,13 @@ function drawSkyLayer(sky, time) {
 
 // The scene the camera shows is a painted one (see src/painted/): it is drawn on its own canvas, under the drawn world.
 // While its art is on its way, only the sky of the hour shows. When the art does not load, the drawn scene does.
-function drawPaintedWorld(painted, sky, time, realTime) {
+// isWaiting: the facts of the place are not in yet.
+function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
   const isGlobeFull = getGlobeShareOnScreen() >= 1;
-  const isWaiting = isWaitingForFacts(realTime);
   if (isWaiting && hasShownScene() && getGlobeShareOnScreen() === 0) {
     // The last picture stays.
     return;
   }
-  // The first half comes first: isPaintedReady starts to load the art of a view, and a guess can be the wrong view.
   if (isWaiting || !isPaintedReady(painted.view)) {
     drawSky(sky.skyColors);
     ctx.fillStyle = sky.skyColors.bands.at(-1);
@@ -342,8 +341,10 @@ function drawScene() {
   lastLayerTime = realTime;
   updateCamera(getSeason(now), realTime);
   const painted = getPaintedScene(getSceneInView());
-  if (painted !== null && !hasPaintedFailed(painted.view)) {
-    drawPaintedWorld(painted, sky, time, realTime);
+  // The wait comes first: a question for a view starts to load its art, and a guess can be the wrong view.
+  const isWaiting = painted !== null && isWaitingForFacts(realTime);
+  if (isWaiting || (painted !== null && !hasPaintedFailed(painted.view))) {
+    drawPaintedWorld(painted, sky, { time, realTime, isWaiting });
     return;
   }
   layerRound++;

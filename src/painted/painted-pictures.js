@@ -22,6 +22,9 @@ let shownPicture = null;
 let lastDrawnMs = 0;
 // Without the graphics card the processor paints each pixel, so it draws only some pictures a second.
 const FLAT_EVERY_MS = 90;
+// A failed view, or a card that gave no context, is tried again after 4 seconds, then 8, 16 and so on: a graphics card
+// that wakes up needs only a moment, and the art is on our own page.
+const FIRST_RETRY_SECONDS = 4;
 
 // The figures and the clouds, the same for every view.
 function getSharedArt(name, quality) {
@@ -43,19 +46,26 @@ function hasWebGl() {
   // Not every browser keeps to the rule above, so the name of the card counts too.
   const info = context?.getExtension("WEBGL_debug_renderer_info");
   const card = info ? context.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
-  if (!isSoftwareFine && SOFTWARE_CARDS.test(card)) {
-    return false;
-  }
   // Some browsers have only a few contexts for a page, so this one goes back at once.
   context?.getExtension("WEBGL_lose_context")?.loseContext();
-  return context !== null;
+  return context !== null && (isSoftwareFine || !SOFTWARE_CARDS.test(card));
 }
 
 let canUseWebGl = null;
+let cardFailure = { failures: 0, failedAt: 0 };
 
-// A view that is one whole painting needs the graphics card (see painted-scenes.js).
+// A view that is one whole painting needs the graphics card (see painted-scenes.js). A yes stays, and a no is asked again.
 export function hasGraphicsCard() {
-  canUseWebGl ??= hasWebGl();
+  if (
+    canUseWebGl ||
+    (canUseWebGl === false && !isTimeToAskAgain(cardFailure, FIRST_RETRY_SECONDS))
+  ) {
+    return canUseWebGl;
+  }
+  canUseWebGl = hasWebGl();
+  if (!canUseWebGl) {
+    cardFailure = { failures: cardFailure.failures + 1, failedAt: Date.now() };
+  }
   return canUseWebGl;
 }
 
@@ -138,7 +148,10 @@ function getPicture(view) {
   if (entry?.scene) {
     return entry;
   }
-  if (entry === undefined || (entry.failedAt !== null && isTimeToAskAgain(entry))) {
+  if (
+    entry === undefined ||
+    (entry.failedAt !== null && isTimeToAskAgain(entry, FIRST_RETRY_SECONDS))
+  ) {
     load(view, quality);
   }
   return PAINTED_CHOICES.quality
@@ -154,10 +167,14 @@ export function isPaintedReady(view) {
   return false;
 }
 
-// True when the art of the view did not load: then the drawn scene shows, until a later try brings it.
+// True when the view did not load: then the drawn scene shows, until a later try brings it. It starts that try, because
+// nothing else asks for a view that does not show.
 export function hasPaintedFailed(view) {
+  if (getPicture(view)) {
+    return false;
+  }
   const entry = pictures.get(view.id + " " + getShownQuality());
-  if (entry !== undefined && entry.scene === null && entry.failures > 0) {
+  if (entry.failures > 0) {
     return true;
   }
   return false;

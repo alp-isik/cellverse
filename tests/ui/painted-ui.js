@@ -2,13 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const {
-  getServerUrl,
-  importInPage,
-  openPage,
-  openWindow,
-  useTestPage,
-} = require("./test-page.js");
+const { getServerUrl, importInPage, openPage, openWindow, useTestPage } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -93,6 +87,29 @@ describe("a painted view", () => {
     await waitUntilDrawn(true);
     assert.equal(await page.locator(".painted-view").count(), 0);
     assert.deepEqual(errors, []);
+  });
+
+  it("comes a moment later when its art or the graphics card failed once", async () => {
+    await openWindow({ withPaintedViews: true });
+    let fails = 1;
+    await page.route(/views\/fjord\/pixel\/mask\.webp/, (route) => {
+      const isFile = route.request().resourceType() === "fetch";
+      return isFile && fails-- > 0 ? route.abort() : route.continue();
+    });
+    // The first 2 questions for a context get none, like after the sleep of a laptop.
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      let missing = 2;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...more) {
+        return kind === "webgl2" && missing-- > 0 ? null : getContext.call(this, kind, ...more);
+      };
+    });
+    await page.goto(
+      getServerUrl() + "?season=summer&hour=12&view=fjord&webgl=software&quality=pixel",
+    );
+    await waitUntilDrawn(true);
+    await page.waitForSelector("[data-view=fjord]:not([hidden])", { state: "attached" });
+    assert.ok(fails < 0);
   });
 
   it("loads only the view of the place on the first visit", async () => {
