@@ -250,6 +250,27 @@ function getPaintedCases() {
   add("ekeberg-fog", { ...ekeberg, date: "2026-10-10", hour: 10, weather: "fog" });
   add("ekeberg-snow", { ...ekeberg, date: "2026-01-20", hour: 12, weather: "snow" });
   add("ekeberg-pixel", { ...ekeberg, date: "2026-10-14", hour: 21, quality: "pixel" });
+  // Aker Brygge: the steps, the lit houses, the 3 clocks and the wet stones.
+  const brygge = { ...ekeberg, view: "akerbrygge" };
+  add("akerbrygge-summer", { ...brygge, date: "2026-07-08", hour: 13 });
+  add("akerbrygge-dusk", { ...brygge, date: "2026-09-10", hour: 20 });
+  add("akerbrygge-night", { ...brygge, date: "2026-10-14", hour: 22 });
+  add("akerbrygge-rain", { ...brygge, date: "2026-10-14", hour: 19, weather: "rain" });
+  add("akerbrygge-fog", { ...brygge, date: "2026-10-10", hour: 10, weather: "fog" });
+  add("akerbrygge-snow", { ...brygge, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("akerbrygge-winter", { ...brygge, date: "2026-01-20", hour: 11 });
+  add("akerbrygge-pixel", { ...brygge, date: "2026-10-14", hour: 22, quality: "pixel" });
+  // Bjørvika: the light of the Opera at every hour and in every weather.
+  const opera = { ...ekeberg, view: "bjorvika" };
+  add("bjorvika-summer", { ...opera, date: "2026-07-08", hour: 13 });
+  add("bjorvika-dusk", { ...opera, date: "2026-10-14", hour: 18.7 });
+  add("bjorvika-night", { ...opera, date: "2026-10-14", hour: 22 });
+  add("bjorvika-late", { ...opera, date: "2026-12-10", hour: 2 });
+  add("bjorvika-rain", { ...opera, date: "2026-10-14", hour: 19, weather: "rain" });
+  add("bjorvika-fog", { ...opera, date: "2026-10-10", hour: 10, weather: "fog" });
+  add("bjorvika-snow", { ...opera, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("bjorvika-winter", { ...opera, date: "2026-01-20", hour: 11 });
+  add("bjorvika-pixel", { ...opera, date: "2026-10-14", hour: 22, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

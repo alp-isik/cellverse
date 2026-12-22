@@ -80,9 +80,9 @@ export function drawCityGlow(stage, { columns, y, radius }, { hour, weather }) {
   }
 }
 
-// How wet stone and planks are: rain, dew at night and in the morning, and a few damp places by day.
+// How wet stone and planks are: rain, dew at night, and a few damp places by day.
 export function getWet({ hour, weather }) {
-  const dew = 0.06 + 0.4 * Math.max(hour.night, 0.8 * hour.lowSun) + 0.12 * weather.cover;
+  const dew = 0.06 + 0.36 * hour.night + 0.12 * weather.cover;
   return clamp(Math.max(weather.rain * 1.4, dew, 0.55 * weather.fog, 0.6 * weather.snow));
 }
 

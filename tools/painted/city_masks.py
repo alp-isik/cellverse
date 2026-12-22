@@ -64,6 +64,12 @@ def set_falling(p, leaves, fine=5, seed=43):
     p.turn[leaves] = np.clip(0.08 + 0.36 * clumps + 0.54 * single, 0.05, 0.97)[leaves]
 
 
+def keep_snow_off(p, walls, ledge=2):
+    """No snow on a steep wall: only on its upper edge. ledge: how thick the snow lies there, in pixels."""
+    top = walls & ~np.roll(walls, ledge, 0)
+    p.snow_late[walls] = np.where(top, -0.6, 2)[walls]
+
+
 def frost_trees(p, trees, fine, colors=None, more=0):
     """Snow lies on the light side of each twig and each far tree top, and the gaps between them stay dark: else a wood is
     one white wall. fine: how big a twig or a far tree is, in units. colors: the painting with no leaves.

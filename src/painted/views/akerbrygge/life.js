@@ -29,8 +29,6 @@ import {
 
 const HAND = [0.12, 0.11, 0.14];
 const GOLD = [0.93, 0.74, 0.3];
-// Brighter in the dark, or the night would swallow it.
-const GOLD_LIT = [1, 0.92, 0.6];
 // The spotlights on the poles are whiter than the old lamps.
 const SPOT = [1, 0.9, 0.74];
 const GULL_METER = 11.4;
@@ -61,9 +59,10 @@ export function makeLife({ stage, art }) {
     for (const dial of DIALS) {
       drawHands(stage, dial, { clock, color: HAND, far: getDepth(dial.away) - 0.006 });
     }
-    // The clock of the City Hall is only a ring, strokes and hands of gold on the brick. At night it glows a bit.
+    // The clock of the City Hall is only a ring, strokes and hands of gold on the brick. At night they shine.
     const look = {
-      color: hour.lamp > 0.5 ? GOLD_LIT : GOLD,
+      color: GOLD,
+      shine: hour.lamp,
       far: getDepth(CITY_HALL_CLOCK.away) - 0.006,
     };
     drawRing(stage, CITY_HALL_CLOCK, look);
