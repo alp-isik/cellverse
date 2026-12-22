@@ -87,6 +87,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 79  | 2026-12-22 | [A valley with a waterfall](#79-a-valley-with-a-waterfall)                                                                  |
 | 80  | 2026-12-22 | [A savanna with a wet and a dry season](#80-a-savanna-with-a-wet-and-a-dry-season)                                          |
 | 81  | 2026-12-22 | [Rice on steps](#81-rice-on-steps)                                                                                          |
+| 82  | 2026-12-22 | [Repairs in the harbour and the valley](#82-repairs-in-the-harbour-and-the-valley)                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -621,3 +622,10 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: a place in the warm, wet hills of Asia away from the sea shows the rice steps, like Ubud, Kandy, Banaue or Chiang Mai.
 - Tried: mist made of small painted clouds. They looked like clouds with edges in front of the trees. Now it is made for each pixel, and it fills the dark gaps between the trees first.
 - Learned: in a picture from above, a field shows only a small part of the sky. The near fields mirror the sky high over us, and the far ones the sky over the hills.
+
+## 82. Repairs in the harbour and the valley
+
+- Added: light clothes for the people of the harbour in summer and in a hot country. Before, a woman with a coat and a scarf stood on the quay of Lagos.
+- Fixed: the rowing boat has a mirror image, so it lies in the water and not over it.
+- Fixed: a dotted line stood in the water beside the ship. It was the mirror image of a rope that is too thin for it.
+- Fixed: in fog, the bushes on the slope of the valley were torn apart. Their dark gaps counted as far away.

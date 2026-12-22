@@ -20,24 +20,30 @@ def clear_net(sheet):
     )
 
 
-PARTS = {'sailor-own': clear_net}
+PARTS = {'sailor-own': clear_net, 'sailorWarm-own': clear_net}
 # The column where each body stands.
 MIDDLES = {
     'woman-own': 1370,
     'sailor-own': 1330,
+    'womanWarm-own': 1362,
+    'sailorWarm-own': 1330,
 }
 THINGS = 'harbour-things.png'
 PEOPLE = 'harbour-people.png'
+# The same people in the clothes of a hot country: they stand on the same places of their sheet.
+WARM_PEOPLE = 'harbour-people-warm.png'
 POSES = ['away1', 'away2', 'near1', 'near2', 'looks', 'own']
 COLUMNS = [(50, 230), (320, 470), (555, 725), (805, 965), (1055, 1210), (1255, 1515)]
 ROWS = {'docker': (15, 335), 'woman': (350, 665), 'sailor': (680, 1010)}
 # At its size 1, an adult is 60 units tall, a cat fits to that, and a boat is as big as at its place.
 SPRITES = {
     **{
-        f'{name}-{pose}': (PEOPLE, (left, top, right, bottom), 4.95, 2)
+        f'{name}{warm}-{pose}': (sheet, (left, top, right, bottom), 4.95, 2)
+        for warm, sheet in (('', PEOPLE), ('Warm', WARM_PEOPLE))
         for name, (top, bottom) in ROWS.items()
         for pose, (left, right) in zip(POSES, COLUMNS, strict=True)
-        if (name, pose) != ('docker', 'own')
+        # Nobody shows the docker with a crate, and the sailor only sits.
+        if (name, pose) != ('docker', 'own') and (warm == '' or name != 'sailor' or pose == 'own')
     },
     'dinghy': (THINGS, (110, 45, 745, 400), 5.8, 1.2),
     'tug': (THINGS, (805, 40, 1490, 370), 7.9),
@@ -179,6 +185,10 @@ def describe(p):
     # Snow does not stay on steel that leans over.
     p.snow_late[hull] = 1
     p.snow_late[rope] = -0.2
+    # The 2 far ropes are too thin to mirror in the water: the shader knows them, and the steel next to them, by this kind.
+    thin = widen(rope, 2) & (rope | ship) & (sheet_x < 1180) & ~standing
+    p.set(thin, 'bark')
+    p.snow_late[thin] = -0.35
     p.snow_late[p.on_sheet((1177, 690), (1316, 690), (1316, 718), (1177, 718)) & standing] = -0.6
     p.set(water, 'water')
     p.set(sky, 'sky')

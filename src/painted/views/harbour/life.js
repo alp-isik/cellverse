@@ -98,6 +98,9 @@ const PERCHES = [
   { x: 345, y: 34, far: getDepth(4.9), size: 0.7 },
 ];
 
+// In the middle of summer, and all year in a hot country, they wear light clothes.
+const isHot = ({ at }) => at > 0.7 && at < 1.35;
+
 export function makeLife({ stage }) {
   const drawGulls = makeGulls(stage, {
     count: 4,
@@ -153,7 +156,8 @@ export function makeLife({ stage }) {
   }
 
   function drawVisitor({ name, stop, round, stay, share, seed }, now) {
-    const { time, clock, weather } = now;
+    const { time, clock, weather, season } = now;
+    const person = name + (isHot(season) ? "Warm" : "");
     const number = Math.floor(time / round);
     const isWet = weather.rain > 0.25 || weather.snow > 0.4 || weather.isStormy;
     if (getRandom(number, seed) > getCrowd(clock) * share * (isWet ? 0.3 : 1)) {
@@ -172,12 +176,12 @@ export function makeLife({ stage }) {
     const size = getAdult(place.foot) / 60;
     if (isThere) {
       const isBusy = name === "woman" && getRandom(Math.floor(seconds / 11), number) > 0.66;
-      drawStanding(`${name}-${isBusy ? "own" : "looks"}`, place, size, now);
+      drawStanding(`${person}-${isBusy ? "own" : "looks"}`, place, size, now);
       return;
     }
     // A stride, both feet side by side, and the same with the other foot.
     const beat = Math.floor(seconds * STEPS * 2) % 4;
-    const piece = `${name}-${isBack ? "away" : "near"}${(beat % 2) + 1}`;
+    const piece = `${person}-${isBack ? "away" : "near"}${(beat % 2) + 1}`;
     drawStanding(piece, { ...place, side: beat < 2 ? 1 : -1 }, size, now);
   }
 
@@ -188,7 +192,7 @@ export function makeLife({ stage }) {
     const isThere =
       clock > SAILOR.hours[0] && clock < SAILOR.hours[1] && hour.night < 0.3 && !isRough;
     if (isThere) {
-      drawStanding("sailor-own", SAILOR, size, now);
+      drawStanding(isHot(now.season) ? "sailorWarm-own" : "sailor-own", SAILOR, size, now);
     }
   }
 
@@ -279,6 +283,11 @@ export function makeLife({ stage }) {
     const foot = DINGHY.foot + 0.9 * rough * Math.sin(time * 1.25);
     const turn = 0.014 * rough * Math.sin(time * 1.25 + 1.3);
     const far = getFar(DINGHY.foot + 3);
+    // It lies at a slant, so its mirror image is not simply upside down: its side shows again under it, broken by the
+    // waves, in its own shade.
+    const under = { piece: "dinghy", x, size, turn, far: far + 0.002 };
+    stage.add({ ...under, foot: foot + 10, mode: MODE.mirror, alpha: 0.42 });
+    stage.add({ ...under, foot: foot + 4.5, mode: MODE.shadow, alpha: 0.4 });
     stage.add({ piece: "dinghy", x, size, foot, far, turn, snow: season.snow });
     // Small rings run out from its side.
     for (let i = 0; i < 3; i++) {

@@ -26,6 +26,11 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push) {
   vec4 mask = texelFetch(uMask, at, 0);
   // Next to the thing and over it, the mirror shows what is far behind: that turns over at the horizon.
   float foot = depthOf(floorAway(u.y - under));
+  // A thin rope would be a dotted line in the water. The hull behind it shows there.
+  if (int(mask.r * 255.0 + 0.5) == BARK) {
+    at = onArt(ivec2((q + vec2(9.0, 0.0)) * uScale));
+    mask = texelFetch(uMask, at, 0);
+  }
   if (mask.g > foot + 0.05) {
     q.y = max(0.0, 2.0 * uLevel - u.y + push.y);
     at = onArt(ivec2(q * uScale));

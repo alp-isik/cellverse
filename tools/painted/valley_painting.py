@@ -4,7 +4,7 @@ make-whole.py)."""
 import numpy as np
 
 from sky_sheets import CLOUD_SPRITES
-from whole_painting import SHEET_TOP, clean, get_floor_away, set_across, widen
+from whole_painting import SHEET_TOP, clean, get_floor_away, narrow, set_across, widen
 
 PAINTING = 'valley.png'
 BARE = None
@@ -96,7 +96,12 @@ def describe(p):
     # Along that line, bushes belong to the ground, and dark blue rock to the wall behind.
     ground |= (sheet_y > line - 34) & widen(p.greens, 4) & (sheet_x > 480)
     ground &= ~((sheet_y < line + 44) & (b > r + 22) & (p.light < 0.42) & (sheet_x > 330))
-    ground |= p.on_sheet((512, 730), (528, 690), (560, 658), (612, 648), (648, 664), (650, 700))
+    boulder = p.on_sheet((512, 730), (528, 690), (560, 658), (612, 648), (648, 664), (650, 700))
+    ground |= boulder & ~((b > r + 18) & (p.light < 0.36))
+    # The dark gaps in a bush are as near as its leaves, or fog fills them and tears the bush apart.
+    ground |= (
+        narrow(widen(ground, 9), 9) & (sheet_x > 630) & (sheet_x < 800) & (sheet_y > line - 60)
+    )
     # The snow and the ice of the far peak are nearly as blue as the sky.
     likeness = np.where(sheet_y > 300, 9, 26)
     sky = (np.abs(p.rgb - blue).max(-1) < likeness) & (sheet_y < 420) & ~water

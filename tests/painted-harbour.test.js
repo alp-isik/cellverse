@@ -37,9 +37,17 @@ function watch(clock, { rain = 0, at = 1, day = 20000, seconds = 0 } = {}) {
 
 describe("the harbour", () => {
   it("has the old sailor by day, and not at night or in the rain", () => {
-    expect(watch(12).names).toContain("sailor-own");
-    expect(watch(23).names).not.toContain("sailor-own");
-    expect(watch(12, { rain: 1 }).names).not.toContain("sailor-own");
+    const isThere = (names) => names.some((name) => name.startsWith("sailor"));
+    expect(isThere(watch(12).names)).toBe(true);
+    expect(isThere(watch(23).names)).toBe(false);
+    expect(isThere(watch(12, { rain: 1 }).names)).toBe(false);
+  });
+
+  it("dresses the people for the heat in summer, and for the cold in autumn and winter", () => {
+    expect(watch(12, { at: 1 }).names).toContain("sailorWarm-own");
+    for (const at of [0, 2, 4]) {
+      expect(watch(12, { at }).names).toContain("sailor-own");
+    }
   });
 
   it("always has exactly one cat", () => {
@@ -52,7 +60,7 @@ describe("the harbour", () => {
   });
 
   it("lets nobody jump on the quay: a tenth of a second is a small step", () => {
-    const isPerson = ({ piece, mode = 0 }) => /^(woman|docker)-/.test(piece) && mode === 0;
+    const isPerson = ({ piece, mode = 0 }) => /^(woman|docker)(Warm)?-/.test(piece) && mode === 0;
     const getPlaces = (seconds) =>
       new Map(
         watch(12, { seconds })

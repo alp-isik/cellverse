@@ -18,7 +18,7 @@ In this order. Each item with "plan first" needs a plan before the build.
   - [x] 7. The savanna. The dry hills with their olive trees and cypresses need a painting of their own, with other animals and people. The savanna came first, because it covers more places.
   - [x] 8. The rice steps. The rainforest needs a painting of its own: there are no rice fields around Manaus. The rice came first, because more people live between rice fields.
   - [ ] 7b to 12. The dry hills, the rainforest, the hot desert, the steppe, the high dry land, the tundra and ice.
-  - [ ] What the harbour cannot do yet: palms in a warm country, a promenade for a desert city, other clothes in summer, and the houses or the skyline of the place on the far shore.
+  - [ ] What the harbour cannot do yet: palms in a warm country, a promenade for a desert city, and the houses or the skyline of the place on the far shore.
   - [ ] What the valley cannot do yet: snow that stays on the high parts in spring, cowbells, a lake between the mountains (such a place shows the lake park), and houses in the style of the place.
   - [ ] What the savanna cannot do yet: savannas outside Africa (Brazil, India, the north of Australia have other animals and trees, so they show their old scenes), a button for the wet and the dry season (it follows the date), and houses or a market in the style of the place.
   - [ ] What the rice steps cannot do yet: a skyline for a city in the hills (Bandung, Chiang Mai), rice on a plain (Bangkok, Dhaka: they keep their old scenes), steps with no palms for cool mountains (Sapa, Pokhara, Guilin), and temples or houses in the style of the place.
