@@ -111,6 +111,19 @@ export function getSunHeight(hour, sunTimes) {
   return (Math.asin(sinHeight) * 180) / Math.PI;
 }
 
+// Where the sun is on the compass at an hour of the day, in degrees from the north over the east: 180 is the south.
+export function getSunAzimuth(hour, sunTimes) {
+  const hourAngle = toRadians((hour - sunTimes.solarNoon) * 15);
+  const latitudeAngle = toRadians(sunTimes.latitude);
+  const declinationAngle = toRadians(sunTimes.declination);
+  const fromSouth = Math.atan2(
+    Math.sin(hourAngle),
+    Math.cos(hourAngle) * Math.sin(latitudeAngle) -
+      Math.tan(declinationAngle) * Math.cos(latitudeAngle),
+  );
+  return wrap(180 + (fromSouth * 180) / Math.PI, 360);
+}
+
 // The hours from midday to the hour, from -12 to 12, counted around midnight. Near the midnight sun
 // weeks the sunset can be after midnight (Tromsø on 18 May: 24.3, so 00:18), and a sunrise can be
 // before it. Counted from midday, 00:10 is just before that sunset, not 24 hours before it.

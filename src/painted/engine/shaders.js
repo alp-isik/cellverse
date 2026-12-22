@@ -238,7 +238,8 @@ ${CLOUDS_OVER}vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
   vec2 at = vec2(u.x / 92.0 - uDeck.y * 0.0062, row) + bend * vec2(0.9, 0.7);
   float thick = lumpsAt(at);
   float open = mix(0.74, 0.04, uDeck.x);
-  float cover = smoothstep(open, open + 0.09, thick);
+  // A closed deck has no hole left.
+  float cover = max(smoothstep(open, open + 0.09, thick), smoothstep(0.9, 1.0, uDeck.x));
   if (cover <= 0.0) return c;
   // Light comes from over it: the side of a lump that looks up is light.
   float side = thick - lumpsAt(at + vec2(0.03, -0.16));

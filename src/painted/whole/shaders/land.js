@@ -12,6 +12,8 @@ out vec4 color;
 uniform sampler2D uPainting, uBare, uMask, uMore;
 uniform float uScale;
 uniform bool uHasBare;
+// The bare trees move in the wind too.
+uniform bool uHasLooseTwigs;
 uniform vec3 uPathColor;
 // The season, see engine/season.js.
 uniform float uFresh, uTurned, uFallen, uDry, uSnowed, uIce, uAt;
@@ -32,8 +34,18 @@ uniform float uHeat;
 uniform float uBloom;
 // How many leaves of a tree in spring are white blossom, from 0 to 1.
 uniform float uBlossom;
+// Only a tree nearer than this depth has the blossom, and red berries in autumn: how many of its leaves, from 0 to 1.
+uniform float uBlossomFar, uBerries;
+// How many trees turn orange and red in autumn, and not only yellow, from 0 to 1.
+uniform float uAutumnRed;
 // How much of the low plants is only gravel, from 0 to 1, where nothing grows.
 uniform float uBarren;
+// How many of the windows have a light on, from 0 to 1: each one has its own moment (green of uMore). Over 1: all of them.
+uniform float uLitWindows;
+// How strong the light is that shines on a building at night, from 0 to 1. Green of uMore: how much of it each stone gets.
+uniform float uFloodLight;
+// How much higher the water stands than at low tide, as a share of our height over it. What stands in it goes under.
+uniform float uTide;
 // How much light the northern lights throw on the snow, from 0 to 1.
 uniform float uGreenShine;
 ${CITY}
@@ -42,6 +54,8 @@ uniform float uCityMirror;
 ${SKY}
 ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
 // What the water of the view paints.
+// Things that are nearer than this, in bottoms, stand on land.
+const float NEAREST_IN_WATER = 3.5;
 bool isFluid(int kind) { return kind == WATER || kind == STREAM || kind == WETSAND || kind == COBBLES; }
 int materialAt(ivec2 at) { return int(texelFetch(uMask, at, 0).r * 255.0 + 0.5); }
 const vec3 SNOW_DARK = vec3(0.4, 0.51, 0.72), SNOW_MIDDLE = vec3(0.74, 0.82, 0.93), SNOW_LIGHT = vec3(0.98, 0.99, 1.0);
@@ -51,19 +65,23 @@ vec3 snowColor(float own, float mean, float face) {
 }
 
 // The noon color in this season. turn: when it turns in autumn, from 0 to 1.
-vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
+vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
   float light = lightness(c);
   bool isGreen = c.g > c.r * 0.98 && c.g > c.b * 1.12;
   if (uFresh > 0.0 && isGreen && (kind == GRASS || kind == LEAF)) c = mix(c, c * vec3(1.08, 1.05, 0.8) + vec3(0.06, 0.04, 0.0), uFresh * 0.6);
   if (kind == LEAF && uTurned > 0.0) {
     // Each clump has its own yellow, orange or red.
     float own = noise(u / 26.0 + 3.0) * 0.7 + noise(u / 7.0) * 0.3;
-    vec3 dark = mix(vec3(0.46, 0.27, 0.06), vec3(0.4, 0.13, 0.07), smoothstep(0.42, 0.72, own));
-    vec3 bright = mix(vec3(1.0, 0.8, 0.26), vec3(0.96, 0.46, 0.17), smoothstep(0.42, 0.72, own));
+    float red = smoothstep(0.42, 0.72, own) * uAutumnRed;
+    vec3 dark = mix(vec3(0.46, 0.27, 0.06), vec3(0.4, 0.13, 0.07), red);
+    vec3 bright = mix(vec3(1.0, 0.8, 0.26), vec3(0.96, 0.46, 0.17), red);
     c = mix(c, mix(dark, bright, clamp((light - 0.12) / 0.55, 0.0, 1.0)), smoothstep(turn * 0.6, turn * 0.6 + 0.4, uTurned));
   }
-  if (kind == LEAF && uBlossom > 0.0 && noise(u / 1.7) * 0.75 + noise(u / 6.0) * 0.25 < uBlossom) {
+  if (kind == LEAF && far <= uBlossomFar && uBlossom > 0.0 && noise(u / 1.7) * 0.75 + noise(u / 6.0) * 0.25 < uBlossom) {
     c = mix(c, vec3(1.0, 0.97, 0.95) * (0.6 + 0.6 * light), 0.9);
+  }
+  if (kind == LEAF && far <= uBlossomFar && uBerries > 0.0 && random(ivec2(floor(u / 1.25))) < 0.11 * uBerries * step(0.5, noise(u / 5.0 + 40.0))) {
+    c = vec3(0.82, 0.12, 0.09) * (0.55 + 0.9 * light);
   }
   if (kind == GRASS && uDry > 0.0 && isGreen) {
     float own = noise(u / 19.0 + 8.0);
@@ -75,6 +93,14 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
     c = mix(c, vec3(light * 0.62, light * 0.86, light * 0.34), 1.0 - smoothstep(0.35, 0.8, uAt + turn * 0.3));
     c = mix(c, vec3(light * 0.78, light * 0.52, light * 0.38), smoothstep(1.5, 2.1, uAt + turn * 0.3));
   }
+  return c;
+}
+
+// The colors of a building at night: its lit windows, and its stone in the light from below. light: how light its painted color
+// is.
+vec3 lightsOf(vec3 c, vec3 day, float light, int kind, float own) {
+  if (kind == WINDOW) return mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * light), uLamp * step(own, uLitWindows));
+  if (kind == BUILT && uFloodLight > 0.0) return mix(c, day * vec3(1.02, 0.74, 0.42), 0.8 * own * uFloodLight * uLamp);
   return c;
 }
 
@@ -97,7 +123,7 @@ vec2 windPush(vec2 u) {
   float down = 0.34 * gust * bough + 0.3 * cos(uTime * 2.3 + 14.0 * noise(u / 13.0 + 8.0)) * (0.16 + gust) + 0.36 * leaf * (0.05 + gust);
   return vec2(across, down);
 }
-bool isPlant(int kind) { return kind == LEAF || kind == CROWN || kind == GRASS || kind == FLOWER || kind == NEEDLE; }
+bool isPlant(int kind) { return kind == LEAF || kind == CROWN || kind == TWIG || kind == GRASS || kind == FLOWER || kind == NEEDLE; }
 // How loose something is, from 0 to 1. The mask says it for what is close. Every other plant moves a bit too, the less the
 // farther away it is.
 float looseAt(ivec2 at) {
@@ -112,7 +138,8 @@ float looseAt(ivec2 at) {
 // Where the pixel that shows here comes from, in pixels of the art: the wind moved it. Behind a leaf that moved away, the
 // land behind it shows.
 vec2 swayed(vec2 at, vec2 u) {
-  vec2 push = windPush(u) * uScale;
+  // Bare twigs catch less of it.
+  vec2 push = windPush(u) * uScale * (uHasLooseTwigs ? 1.0 - 0.45 * min(1.0, uFallen) : 1.0);
   float loose = max(looseAt(onArt(ivec2(at))), looseAt(onArt(ivec2(at - push * 0.6))));
   if (loose <= 0.0) return at;
   vec2 from = at - push * loose;
@@ -153,11 +180,11 @@ void main() {
   ivec2 at = onArt(ivec2(u * uScale));
   gl_FragDepth = texelFetch(uMask, at, 0).g;
   int still = materialAt(at);
-  bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN);
+  bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN || still == TWIG);
   // The place in the art, also between 2 of its pixels: then a leaf moves softly, and not in jumps.
   vec2 from = u * uScale;
   bool isMoved = false;
-  if (!isFluid(still) && !isGone) {
+  if (!isFluid(still) && (!isGone || uHasLooseTwigs)) {
     from = swayed(from, u);
     at = onArt(ivec2(from));
     isMoved = uFine;
@@ -166,6 +193,7 @@ void main() {
   vec4 more = texelFetch(uMore, at, 0);
   int kind = int(mask.r * 255.0 + 0.5);
   if (kind == CROWN) kind = uHasBare && uFallen > more.g ? SKY : LEAF;
+  if (kind == TWIG) kind = uFallen > more.g ? LEAF : SKY;
   float likeAround = 1.0;
   if (kind == FLOWER && uBloom >= 0.0 && uBloom < 0.12 + 1.1 * more.g && !(uHasBare && uFallen > more.g)) {
     vec2 here = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
@@ -188,8 +216,17 @@ void main() {
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
   }
+  if (uTide > 0.0 && kind != SKY && !isFluid(kind) && awayOf(mask.g) > NEAREST_IN_WATER) {
+    // The row of the high water at its foot. The inside of an arch (rock) lies a bit behind the face of the bridge.
+    float line = uWaterLevel.x + uWaterLevel.y / awayOf(mask.g) * (kind == ROCK ? 1.1 : 1.0) * (1.0 - uTide);
+    if (u.y > line) {
+      kind = WATER;
+      // Under 0: so many 255ths of a unit under that row.
+      more.r = -(u.y - line) / 255.0;
+    }
+  }
   // The mask has too few steps for a level floor: there it comes from the row.
-  float far = kind == WATER || kind == WETSAND || kind == COBBLES ? depthOf(floorAway(u.y)) : mask.g;
+  float far = kind == WATER ? depthOf(waterAway(u.y)) : kind == WETSAND || kind == COBBLES ? depthOf(floorAway(u.y)) : mask.g;
   vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
   float mean = lightness(textureLod(uPainting, onPainting, uFine ? 4.6 : 3.3).rgb);
   vec2 between = from / (vec2(640.0, 360.0) * uScale);
@@ -210,7 +247,7 @@ void main() {
       c = mix(c, image.rgb, image.a * uCityMirror * smoothstep(0.3, 0.62, noise(vec2(u.x * 0.2, down * 1.7 - uTime * 0.6)) + 0.2));
     }
   } else {
-    if (!isBare) day = inSeason(day, kind, more.g, u);
+    if (!isBare) day = inSeason(day, kind, more.g, u, mask.g);
     if (kind == GRASS && uGrassWaves > 0.0) {
       // The wind lays the blades down, and their light sides run over the plain.
       vec2 place = floorPlace(u.x, awayOf(far));
@@ -234,7 +271,7 @@ void main() {
     c = inShade(c, u);
     c = lampLight(c, day, u);
     c = beamLight(c, day, floorPlace(u.x, awayOf(far)));
-    if (kind == WINDOW) c = mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * own), uLamp);
+    c = lightsOf(c, day, own, kind, more.g);
   }
   // The snow and the ice take the color of the northern lights over them.
   if (uGreenShine > 0.0) c += vec3(0.015, 0.105, 0.055) * uGreenShine * smoothstep(0.1, 0.36, lightness(c)) * (0.6 + 0.4 * sin(u.x * 0.011 + uTime * 0.06));

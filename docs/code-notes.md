@@ -49,6 +49,7 @@ In `src/world/`:
 - `fadeNumber` in the state asks an engine for a plain soft fade from its last picture (`makeShower` in `engine/graphics.js`): at another place, and for every change when the visitor asked for less motion. Another view fades with CSS (`.is-leaving`), and a drawn scene clears `#background` (`world/picture-change.js`).
 - A speed that follows the wind must not be multiplied by the time: the wind changes from frame to frame, so the thing would jump. Take `windTravel`, how far the wind has blown so far.
 - A painted scene has no join. So with one in the world, the tour goes in steps, and the camera slides only between two drawn scenes (`isGlidingTour` and `isPaintedOnTheWay` in `camera.js`).
+- A city with paintings of its own (`painted/cities/`) picks one of its views by the light and the weather. `cities.js` is the data, `city-rule.js` the rule, and `pickCityView` in `painted-scenes.js` gives it the hour and the weather of the page.
 - `painted-state.js` is the only file that reads the app for a painted view. The engine gets a plain state and knows no place, no clock and no menu.
 - Motion in a painted view runs on the world clock, plus the date and hour at the start, so each day has other people. Only their number follows the hour that shows.
 - `sky/` draws the sky over a place that has no painting (`?view=sky`), in one program.

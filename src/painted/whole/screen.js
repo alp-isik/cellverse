@@ -21,6 +21,7 @@ const LISTS = {
   uRing: 4,
   uPosts: 3,
   uShoreLights: 1,
+  uStreaks: 4,
 };
 const TEXTURES = [
   "uPainting",

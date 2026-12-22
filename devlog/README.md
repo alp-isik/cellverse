@@ -98,7 +98,8 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 90  | 2026-12-22 | [The painted views, checked](#90-the-painted-views-checked)                                                                          |
 | 91  | 2026-12-22 | [Empty places, one wind](#91-empty-places-one-wind)                                                                                  |
 | 92  | 2026-12-22 | [Weather like weather, a painted globe, and the sky of any place](#92-weather-like-weather-a-painted-globe-and-the-sky-of-any-place) |
-| 93  | 2026-12-22 | [A real sky for every weather](#93-a-real-sky-for-every-weather)                                                                     |
+| 93  | 2026-12-22 | [London, with 2 views](#93-london-with-2-views)                                                                                      |
+| 94  | 2026-12-22 | [A real sky for every weather](#94-a-real-sky-for-every-weather)                                                                     |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -769,9 +770,28 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Learned: a film of the real thing shows what a still picture hides. A real sky does not turn grey: lumps grow until the last blue holes close.
 - Learned: a number that is multiplied by the time must never change with the weather. The sum of the wind until now can.
 
-## 93. A real sky for every weather
+## 93. London, with 2 views
 
-![A fair day, a broken sky, rain, heavy snow, a sunset and a night over a city](images/93-real-sky.jpg)
+![The Thames at 8 in the morning and in the evening, and Primrose Hill at sunrise in December and in July](images/93-london.png)
+
+- Added: the first city with paintings of its own. London shows the Thames at Westminster in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill with the whole skyline on clear days and in snow.
+- Added: the rule for it is data (`src/painted/cities/cities.js`), so the next city is one more entry. A view stays for at least an hour. Tried with 2 real weeks of weather: it changes on most days, and both views get their share.
+- Added: Big Ben shows the real time of London on both dials. The windows of the offices go out one after the other, and fewer are lit at the weekend.
+- Added: red buses, black cabs, cars and vans drive on the left over the bridge, the most at 8 and at 17, and a night bus at 3. River boats go under the arches by day, and a police boat at night.
+- Added: the river follows the moon. At new and at full moon it is high about 2 hours after noon, as in the real London.
+- Added: the sun stands where it really is. In January it goes down behind Parliament, and on 22 December it comes up next to the Shard.
+- Added: wet stone that mirrors the lamps, drops that splash on it, green light under the arches, and fireworks in the first 12 minutes of the year.
+- Added: on the hill, a hawthorn that blooms in May and has red berries in autumn, green parakeets, and the planes on their way to Heathrow.
+- Added: bare twigs move in the wind too.
+- Tried: people on the river path, a fox, a sledge, crows. They did not move well enough, so both places are quiet.
+- Learned: a view that is planned on a map first puts each tower where it stands. The first sketch had one arch too many, and the Shard 60 pixels too far to the right.
+- Learned: a boat that goes under a bridge needs 2 parts: one before the arch, and one in its shade behind it.
+- Learned: a tree before a wood has no hard depth. With one, the mist, the shadow of a cloud and the snow each draw a disc around it.
+- Removed: the far skyline of Lisbon. It did not look like the city, so its horizon is empty.
+
+## 94. A real sky for every weather
+
+![A fair day, a broken sky, rain, heavy snow, a sunset and a night over a city](images/94-real-sky.jpg)
 
 - Changed: the clouds are real shapes in the air now, not painted cut-outs. White heaps with a flat grey foot grow, melt and go by, small and pale toward the horizon. High over them lie thin threads of ice.
 - Changed: each weather has its own sky. Clear has no cloud at all, a grey day is one soft layer, snow falls out of a pale sheet, and only a storm has heavy dark folds.

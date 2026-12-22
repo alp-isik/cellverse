@@ -19,7 +19,7 @@ Last update: 2026-12-11.
 - [x] **Sydney, Australia:** the Opera House, with a ferry.
 - [x] **Oslo, Norway:** the Opera House.
 - [x] **Istanbul, Türkiye:** the Blue Mosque.
-- [x] **London, United Kingdom:** Big Ben and the Houses of Parliament.
+- [x] **London, United Kingdom:** Big Ben and the Houses of Parliament. It has 2 paintings of its own: the Thames at Westminster, and the whole skyline from Primrose Hill.
 - [x] **New York, United States:** the Empire State Building.
 - [x] **Tokyo, Japan:** Tokyo Tower.
 - [x] **Rome, Italy:** the Colosseum.
@@ -52,7 +52,7 @@ Last update: 2026-12-11.
 - [ ] **Luxembourg:** the Adolphe Bridge.
 - [ ] **Dublin, Ireland:** the Ha'penny Bridge.
 - [ ] **Edinburgh, United Kingdom:** the castle on its rock.
-- [ ] **London:** later Tower Bridge and the London Eye.
+- [ ] **London:** later Tower Bridge.
 - [ ] **Paris:** later the Arc de Triomphe and Notre-Dame, 3 in all.
 - [ ] **Monaco:** the Monte Carlo Casino.
 - [ ] **Madrid, Spain:** the Puerta de Alcalá.

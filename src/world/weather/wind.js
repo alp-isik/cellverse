@@ -35,17 +35,16 @@ export function getWindFrom() {
 }
 
 // Where the wind blows to in the picture: { across: 1 is to the right and -1 to the left, away: 1 is away from us and -1
-// toward us }. We look to the sun of noon: to the south, and in the southern half of the world to the north. While the
-// direction is not known, the wind blows to the right.
-export function getWindWay(latitude) {
+// toward us }. lookTo: the direction that we look to, in degrees (180 is the south). While the direction of the wind is not
+// known, it blows to the right.
+export function getWindWay(lookTo) {
   const from = getWindFrom();
   if (from === null) {
     return { across: 1, away: 0 };
   }
-  const angle = (from * Math.PI) / 180;
-  const looksSouth = latitude >= 0 ? 1 : -1;
-  // Looking south, the east is on the left.
-  return { across: looksSouth * Math.sin(angle), away: looksSouth * Math.cos(angle) };
+  // It blows to the other side of where it comes from.
+  const angle = ((from + 180 - lookTo) * Math.PI) / 180;
+  return { across: Math.sin(angle), away: Math.cos(angle) };
 }
 
 // From this wind strength, the wind counts as strong: the leafy trees sway (see trees.js).

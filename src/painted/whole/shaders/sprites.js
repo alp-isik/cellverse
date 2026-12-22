@@ -12,7 +12,7 @@ const MODES = Object.entries(MODE)
 // aLook: far, mode, alpha, and how much of it is there (0 to 1). aTurn: a turn around its foot, a lean to the
 // side (in units at its top), a number for its mode, and its side. The number is the brightness of a glow, the snow on a
 // thing, the palette of a figure (from -1 down), how brown a cloud of dust is, or how much of a
-// thing the grass hides (the same plus 1: how much of it the water hides).
+// thing the grass hides (the same plus 1: how much of it the water hides), or how far down the glass of a lit thing goes.
 export const SPRITE_CORNERS = `${COMMON}
 ${MODES}
 layout(location = 0) in vec4 aBox;
@@ -171,6 +171,11 @@ void main() {
   c = inShade(c, u);
   c = lampLight(c, own.rgb, u);
   c = beamLight(c, own.rgb, floorPlace(u.x, awayOf(vLook.x)));
+  if (mode == IS_LIT && uLamp > 0.0) {
+    // Glass is dark blue. The blue paint of a hull lies lower.
+    float glass = smoothstep(0.07, 0.13, own.b - own.r) * smoothstep(0.62, 0.42, lightness(own.rgb)) * step(vIn.y, vTurn.z);
+    c = mix(c, vec3(1.0, 0.8, 0.46) * (0.66 + 1.1 * lightness(own.rgb)), 0.92 * glass * uLamp);
+  }
   c = airOver(c, vLook.x, u);
   if (mode == IS_MIRROR) alpha *= 1.0 - 0.75 * (1.0 - vIn.y);
   color = vec4(c, 1.0) * own.a * alpha;

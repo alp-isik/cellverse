@@ -155,8 +155,10 @@ vec4 heapsAt(vec3 dir) {
     float thick = thickAt(p, 1.0 + smoothstep(9.0, 3.0, at) - 0.5 * smoothstep(12.0, 30.0, at));
     if (thick > 0.0) {
       float share = open * (1.0 - exp(-thick * fine * 26.0));
-      light += share * lightIn(p) * (0.42 + 0.58 * facing(p));
-      sky += share * clamp((p.y - BASE) / (0.3 + 0.55 * uHeaps.y), 0.0, 1.0);
+      float face = facing(p);
+      light += share * lightIn(p) * (0.42 + 0.58 * face);
+      // Also its foot, in the shade, has light and dark folds.
+      sky += share * clamp((p.y - BASE) / (0.3 + 0.55 * uHeaps.y) + 0.62 * (face - 0.55), 0.0, 1.0);
       far += share * at / FAR;
       open -= share;
     }

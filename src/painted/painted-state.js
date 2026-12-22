@@ -21,7 +21,13 @@ import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
 import { isAuroraPlace } from "../world/sky/northern-lights.js";
 import { getStarTurn } from "../world/globe/sky-bodies.js";
 import { getSkyColors } from "../world/sky/sky-colors.js";
-import { getExactSkyLightPosition, getSunDate, getSunHeight, isSunUp } from "../world/sky/sun.js";
+import {
+  getExactSkyLightPosition,
+  getSunAzimuth,
+  getSunDate,
+  getSunHeight,
+  isSunUp,
+} from "../world/sky/sun.js";
 import { getSnowfallShare } from "../world/weather/snow.js";
 import { getStrike } from "../world/weather/thunder.js";
 import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js";
@@ -119,6 +125,8 @@ function getPaintedSky({ hour, sunTimes, moonPhase, look }) {
     moonPhase: isMoonLitOnRight(moonPhase) === moonPhase < 0.5 ? moonPhase : 1 - moonPhase,
     isSun,
     sunHeight: getSunHeight(hour, sunTimes),
+    // For a view that looks to a real place on the compass.
+    sunAzimuth: getSunAzimuth(hour, sunTimes),
     colors: addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun, look.cloudCover),
     light: {
       x: lightPosition.x * UNITS_PER_STEP,
@@ -325,7 +333,8 @@ function getShownPicture({ view, season }, date, { hour, sunTimes, moonPhase }, 
   lastFlowMs = nowMs;
   const look = getWeatherLook();
   const isStormy = isTooStormyToBeOut();
-  const windWay = getWindWay(place.latitude);
+  // Most views look to the sun of noon: to the south, and in the southern half of the world to the north.
+  const windWay = getWindWay(view.compass?.middle ?? (place.latitude >= 0 ? 180 : 0));
   const now = {
     hour,
     sunTimes,

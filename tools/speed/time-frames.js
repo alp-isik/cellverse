@@ -146,6 +146,18 @@ const PAINTED_CASES = [
     name: "tundra polar night",
     values: { ...TUNDRA, date: "2026-12-20", hour: 22, weather: "snow", wind: 30 },
   },
+  { name: "thames noon", values: { view: "thames", date: "2026-07-08", hour: 13 } },
+  {
+    name: "thames rain",
+    values: { view: "thames", date: "2026-11-10", hour: 17.2, weather: "rain" },
+  },
+  { name: "thames fog", values: { view: "thames", date: "2026-01-14", hour: 12, weather: "fog" } },
+  { name: "primrose noon", values: { view: "primrose", date: "2026-07-08", hour: 13 } },
+  { name: "primrose night", values: { view: "primrose", date: "2026-10-24", hour: 21 } },
+  {
+    name: "primrose snow",
+    values: { view: "primrose", date: "2026-01-14", hour: 12, weather: "snow" },
+  },
 ].map(({ name, values }) => ({ name, values: { painted: "on", view: "lake", ...values } }));
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.

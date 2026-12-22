@@ -92,7 +92,7 @@ const NO_WEATHER = {
 export const weather = { ...NO_WEATHER };
 
 // Turns a weather code from Open-Meteo (the WMO codes) into one of the kinds in WEATHER_LOOKS.
-function getWeatherKind(code) {
+export function getWeatherKind(code) {
   if (code <= 1) {
     return "clear";
   }

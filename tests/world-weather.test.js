@@ -137,19 +137,19 @@ describe("the wind", () => {
   });
 
   it("comes from the side that the weather service says", async () => {
-    // We look south in the north, so a wind from the west (270 degrees) blows to the left. In the south it is the other way.
+    // When we look south (180 degrees), a wind from the west (270 degrees) blows to the left. Looking north, to the right.
     const { asked } = await getPicture(1, { wind_direction_10m: 270 });
     expect(asked).toContain("wind_direction_10m");
-    expect(getWindWay(59.9).across).toBeCloseTo(-1);
-    expect(getWindWay(-33.9).across).toBeCloseTo(1);
+    expect(getWindWay(180).across).toBeCloseTo(-1);
+    expect(getWindWay(0).across).toBeCloseTo(1);
     // From the south it blows toward somebody who looks to the south.
     await getPicture(1, { wind_direction_10m: 180 });
-    expect(getWindWay(59.9).away).toBeCloseTo(-1);
+    expect(getWindWay(180).away).toBeCloseTo(-1);
   });
 
   it("blows to the right while its direction is not known", async () => {
     await getPicture(1);
-    expect(getWindWay(59.9)).toEqual({ across: 1, away: 0 });
+    expect(getWindWay(180)).toEqual({ across: 1, away: 0 });
   });
 
   it("blows the rain the same way as the leaves, and slants it more when it is stronger", () => {
