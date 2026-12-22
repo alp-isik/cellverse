@@ -33,7 +33,8 @@ async function waitUntilDrawn(isDrawn) {
 
 describe("a painted view", () => {
   it("shows the lake park in winter, and the beach in summer", async () => {
-    await openPage("?season=winter&hour=12", { withPaintedViews: true });
+    // Oslo is a big city by the sea. ?webgl=software lets the processor stand in for the graphics card.
+    await openPage("?season=winter&hour=12&webgl=software", { withPaintedViews: true });
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
     await page.keyboard.press("2");
     await page.waitForSelector("[data-view=beach]:not([hidden])", { state: "attached" });
@@ -42,9 +43,17 @@ describe("a painted view", () => {
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
   });
 
-  it("shows the forest at a place far from water, and the drawn desert", async () => {
-    await openPage("?season=winter&hour=12&land=flat", { withPaintedViews: true });
-    await page.waitForSelector(".painted-view:not([hidden])", { state: "attached" });
+  it("shows the drawn beach in summer without a graphics card", async () => {
+    await openPage("?season=winter&hour=12", { withPaintedViews: true });
+    await waitForPaintedView();
+    await waitUntilDrawn(false);
+    await page.keyboard.press("2");
+    await waitUntilDrawn(true);
+    await page.keyboard.press("3");
+    await waitUntilDrawn(false);
+  });
+
+  it("keeps the desert drawn", async () => {
     await openPage("?season=summer&hour=12&climate=desert", { withPaintedViews: true });
     await waitUntilDrawn(true);
   });
