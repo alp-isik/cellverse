@@ -64,6 +64,7 @@ export function watchLife(
         sun: { x: 320, y: 40, isSun: dark === 0, height: 40 },
         cloudTravel: 0,
         getWind: () => 0.4,
+        getCarry: (x, since) => 0.4 * (START + today * DAY_SECONDS + hour * 3600 - since),
         shows: () => true,
         ...now,
       });

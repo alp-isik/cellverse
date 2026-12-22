@@ -107,7 +107,7 @@ export function makeWaterLife(stage, floor) {
           x: x + side * 2 * meter + 7 * now.getWind(x) * blow + 1.5 * (i % 2),
           foot: foot - 6 - (4 + 4 * i) * Math.sqrt(blow),
           far: floor.getFar(foot) - 0.004,
-          mode: MODE.cloud,
+          mode: MODE.smoke,
           size: 0.05 + (0.05 + 0.03 * i) * blow,
           alpha: 0.7 * (1 - blow) * step(blow, 0, 0.1),
         });

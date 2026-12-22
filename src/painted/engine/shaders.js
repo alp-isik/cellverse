@@ -336,7 +336,7 @@ float mistAt(vec2 u, ivec2 p) {
 }
 
 uint waterNumber(ivec2 p, int flow) {
-  int down = p.y - uWaterTop;
+  int down = clamp(p.y - uWaterTop, 0, uWaterBottom - uWaterTop - 1);
   float share = float(down) / float(uWaterBottom - uWaterTop);
   int shift = int(round(mix(uWaterShift.x, uWaterShift.y, share)));
   int column = p.x - shift + uWaterSpare - flow;
@@ -344,8 +344,20 @@ uint waterNumber(ivec2 p, int flow) {
   return texelFetch(uWater, ivec2(column, down), 0).r;
 }
 
-// The light of the sun, the moon and the lamps on the water: short flat dashes in patches, with dark gaps. It gets
-// wider toward us, and each row moves sideways by itself.
+// How far the small waves push what we see in them, in units. They come from 2 sides over the whole lake, so the picture bends
+// softly in every direction, and no row slides past another one.
+vec2 swellAt(vec2 u, float down, float near, float gust) {
+  float size = 0.16 + 0.84 * near;
+  vec2 at = vec2(u.x * 0.055, down * 0.62) / size;
+  float one = sin(at.x + at.y * 1.1 - uTime * 1.25 + 11.0 * noise(at * 0.47 + uTime * 0.07));
+  float two = sin(at.y * 1.7 - at.x * 1.6 - uTime * 0.9 + 12.0 * noise(at * 0.62 + 40.0 - uTime * 0.05));
+  float three = noise(vec2(u.x / 7.0, down / (0.8 + 3.4 * near) - uTime * 0.8)) * 2.0 - 1.0;
+  float power = 0.55 + 0.9 * gust;
+  return vec2((0.6 * one + 0.45 * two + 0.8 * three) * (0.35 + 2.1 * near), (0.5 * two + 0.5 * three) * (0.1 + 0.9 * near)) * power;
+}
+
+// The light of the sun, the moon and the lamps on the water: short flat dashes in patches, with dark gaps. It gets wider
+// toward us. Each dash flares up at its place and goes out again, where a small wave turns to the light.
 vec3 pathsAt(vec3 c, ivec2 p, vec2 u, float down, bool isIce) {
   for (int i = 0; i < ${PATHS}; i++) {
     vec4 path = uPath[i];
@@ -353,19 +365,22 @@ vec3 pathsAt(vec3 c, ivec2 p, vec2 u, float down, bool isIce) {
     float near = (down - path.y) / (float(uWaterBottom - uWaterTop) / float(uUnit) - path.y);
     float thick = 1.4 + near * 2.6;
     int wave = int(floor(down / thick));
-    float drift = sin(uTime * (0.5 + 0.5 * random(ivec2(wave, 5))) + float(wave) * 2.4) * (1.0 + 5.0 * near);
-    float patch_ = noise(vec2(float(wave) * 0.9 - uTime * 0.16, float(i) * 3.0));
+    float drift = (noise(vec2(down / (2.0 + 9.0 * near), uTime * 0.45 + 7.0 * float(i))) - 0.5) * (1.5 + 9.0 * near);
+    float patch_ = noise(vec2(down / (1.6 + 4.0 * near) - uTime * 0.3, float(i) * 3.0));
     float half_ = mix(path.z, path.w, near) * (0.35 + 0.9 * patch_);
     float away = u.x - path.x - drift;
     if (abs(away) > half_) continue;
     int dashRow = uFine ? int(floor(down * mix(2.0, 0.8, near))) : int(floor(down / (near > 0.45 ? 2.0 : 1.0)));
-    float dash = random(ivec2(int(floor((u.x - drift + float((wave * 7) % 13)) / (3.0 + near * 7.0))), dashRow));
+    ivec2 cell = ivec2(int(floor((u.x + float((wave * 7) % 13)) / (2.0 + near * 5.0))), dashRow);
+    float age = uTime * (0.35 + 0.5 * random(cell + 41)) + random(cell + 17) * 9.0;
+    float dash = random(cell + int(floor(age)) * 13);
+    float flare = smoothstep(0.0, 0.3, fract(age)) * smoothstep(1.0, 0.55, fract(age));
     float strength = 1.0 - abs(away) / (half_ + 1.0);
     if (isIce) {
       if (uPathLook[i].y > 0.5) c = mix(c, uPathColor, 0.32 * strength * uPower);
       continue;
     }
-    if (dash > uPathLook[i].x * (0.35 + strength * 0.75)) continue;
+    if (dash > uPathLook[i].x * (0.35 + strength * 0.75) * flare) continue;
     float level = min(2.0, floor(strength * 1.9 + dash * 1.2));
     float glint = 0.5 + 0.5 * cos((dash * 97.0 - uTime / 5.5) * 6.2832);
     float bright = 0.26 + 0.24 * level + 0.28 * glint * glint;
@@ -410,10 +425,12 @@ vec3 waterAt(ivec2 p, vec2 u) {
   vec3 c = own.rgb;
   float gust = windAt(u.x);
   if (!isIce) {
-    // The ripples go slowly to the right, each bundle of rows at its own speed: near us faster.
-    int bundle = int(floor(down / mix(1.0, 4.0, near)));
-    float speed = mix(0.5, 3.4, near) * (0.55 + 0.9 * random(ivec2(bundle, 77)));
-    uint number = waterNumber(p, int(floor((uTime * speed + 640.0 * random(ivec2(bundle, 12))) * float(uUnit))));
+    // The painted ripples bend with the waves. In patches that come and go, others take their place.
+    vec2 push = swellAt(u, down, near, gust);
+    float turn = noise(vec2(u.x / (9.0 + 26.0 * near) - uTime * 0.11, down / (1.4 + 6.0 * near) + uTime * 0.23));
+    float other = noise(vec2(u.x / (12.0 + 20.0 * near) + uTime * 0.13, down / (1.7 + 5.0 * near) - uTime * 0.19 + 60.0));
+    int place_ = (turn > 0.5 ? 0 : 211) + (other > 0.5 ? 0 : 97);
+    uint number = waterNumber(p + ivec2(round(push * float(uUnit))), place_ * uUnit);
     own = look(number & 4095u);
     if (kindOf(own) == ICE) {
       number = ${LAYER.water * LAYER_SIZE + 2 * 6 * CYCLE + 2 * CYCLE}u | ${FAMILY.reflection + 1}u << 12;
@@ -422,8 +439,9 @@ vec3 waterAt(ivec2 p, vec2 u) {
     c = own.rgb;
     uint mirror = number >> 12;
     if (mirror > 0u) {
-      float wobble = sin(down * 0.55 - uTime * 1.1) * min(2.4, down * 0.045) + gust * 1.6 * near * sin(down * 1.3 - uTime * 2.3);
-      float lift = near * 1.4 * sin(down * 0.83 + uTime * 0.8);
+      float deep = min(1.0, down * 0.05);
+      float wobble = push.x * (0.35 + 0.75 * deep) * deep;
+      float lift = push.y * 2.6 * deep;
       ivec2 q = ivec2(p.x + int(round(wobble * float(uUnit))), 2 * uWaterTop - 1 - p.y + int(round(lift * float(uUnit))));
       uint far = farAt(q);
       if (far > 0u) c = look(family(far, mirror)).rgb;
@@ -455,18 +473,25 @@ uint swayed(uint number, ivec2 p, vec2 u) {
     }
   }
   if (kind == PLANT || kind == FRONT || kind == LIGHT) return number;
-  float turn = noise(u / 13.0) * 6.2832;
-  float sway = 0.5 + 0.5 * sin(uTime * 2.1 + turn - u.x * 0.035);
-  int move = int(floor(1.9 * wind * (0.3 + 0.7 * sway) * unit + 0.35 * sway + 0.15));
   if (kind != GRASS) {
-    if (move == 0) return number;
-    int drop = noise(u / 9.0 + uTime * 0.4) > 0.55 ? move / 2 : 0;
-    uint other = nearAt(p - ivec2(move, drop));
-    return other > 0u && kindOf(look(other)) == LEAF ? other : number;
+    // Heavy boughs swing slowly and lean away from a gust, twigs follow faster, and leaves tremble on them.
+    float gust = windAt(u.x - 24.0 + 48.0 * noise(vec2(u.x / 70.0, u.y / 30.0 + uTime * 0.08)));
+    float bough = sin(uTime * (0.9 + 0.5 * noise(u / 71.0 + 4.0)) + 9.0 * noise(u / 40.0));
+    float twig = sin(uTime * 2.7 + 12.0 * noise(u / 12.0 + 20.0));
+    float leaf = sin(uTime * (6.5 + 5.0 * noise(u / 5.0)) + 20.0 * noise(u / 3.0 + 50.0));
+    vec2 push = vec2(2.2 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + gust) + 0.62 * twig * (0.2 + gust) + 0.4 * leaf * (0.1 + gust), 0.35 * gust * bough + 0.4 * leaf * (0.1 + gust));
+    ivec2 move = ivec2(round(push * unit));
+    if (move == ivec2(0)) return number;
+    uint other = nearAt(p - move);
+    int there = other == 0u ? 0 : kindOf(look(other));
+    if (there == LEAF) return other;
+    // Behind a leaf that moved away we see what is behind it.
+    return kind == LEAF && (there == 0 || there == WATER) ? other : number;
   }
-  // A gust combs the grass: the blades lean in waves.
-  float blade = noise(vec2(u.x / 5.0 - uTime * 2.6, u.y / 2.5)) * wind * 2.2;
-  int lean = int(floor(blade * unit * 0.8));
+  // A gust combs the lawn: the blades lean in waves that run over it, and tremble.
+  float wave = noise(vec2(u.x / 34.0 - uTime * 1.5, u.y / 9.0));
+  float blade = (0.25 + wind) * (2.4 * wave * wave + 0.7 * sin(uTime * 3.1 + 14.0 * noise(vec2(u.x / 5.0, u.y / 3.0))));
+  int lean = int(round(blade * unit * 0.62 * clamp((u.y - 262.0) / 60.0, 0.3, 1.0)));
   if (lean == 0) return number;
   uint other = nearAt(p - ivec2(lean, 0));
   return other > 0u && kindOf(look(other)) == GRASS ? other : number;
@@ -533,6 +558,8 @@ void main() {
       isFar = true;
       vec4 land = look(far);
       c = land.rgb;
+      // A gust that crosses the far shore turns the light side of the leaves up.
+      if (kindOf(land) != MOUNTAIN && kindOf(land) != LIGHT) c *= 1.0 + 0.2 * windAt(u.x) * (noise(vec2(u.x / 26.0 - uTime * 0.9, u.y / 8.0)) * 0.6 + noise(vec2(u.x / 5.0 - uTime * 1.9, u.y / 3.0)) * 0.4 - 0.45);
       float light = lampAt(u, true) * uLamp;
       if (light > 0.0 && kindOf(land) != LIGHT) c = mix(c, look(family(far, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
       // The shine of a low sun flows over the ridge.
@@ -552,6 +579,8 @@ void main() {
   } else {
     float light = lampAt(u, false) * uLamp;
     if (light > 0.0 && kind != LIGHT) c = mix(c, look(family(number, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
+    // Where the wind lays the grass down, its light side shows.
+    if (kind == GRASS) c *= 1.0 + 0.24 * windAt(u.x) * (soften(smoothstep(0.35, 0.8, noise(vec2(u.x / 42.0 - uTime * 1.3, u.y / 11.0)) * 0.7 + 0.3 * noise(vec2(u.x / 13.0 - uTime * 2.6, u.y / 5.0))), 7.0, p) - 0.3);
   }
   if (uFog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, uFog * fogAt(u, false, isWater, kind == PLANT));
   if (uBeams * uLowSun > 0.02) c += uGlow * soften(beamsAt(p, u) * uBeams * uLowSun * 0.42, 8.0, p);

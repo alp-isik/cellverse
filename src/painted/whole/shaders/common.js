@@ -105,7 +105,7 @@ vec3 lampLight(vec3 now, vec3 day, vec2 u) {
   float light = 0.0;
   for (int i = 0; i < 6; i++) {
     if (uLamps[i].w <= 0.0) continue;
-    light += pow(max(0.0, 1.0 - length((u - uLamps[i].xy) * vec2(1.0, 1.25)) / uLamps[i].z), 1.6) * uLamps[i].w;
+    light += pow(max(0.0, 1.0 - length((u - uLamps[i].xy) * vec2(1.0, 1.25)) / uLamps[i].z), 1.6) * uLamps[i].w * (0.9 + 0.1 * noise(vec2(uTime * 2.6 + float(i) * 17.0, 3.0)) + 0.06 * noise(vec2(uTime * 9.0, float(i) * 5.0)));
   }
   vec3 warm = mix(day, vec3(lightness(day)), 0.4) * vec3(1.25, 0.82, 0.44) + vec3(0.16, 0.08, 0.02);
   return mix(now, warm, min(1.0, light) * uLamp * 0.92);

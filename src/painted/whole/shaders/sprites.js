@@ -74,6 +74,7 @@ void main() {
   int mode = int(vLook.y + 0.5);
   bool isPuppet = mode >= ${PUPPET};
   if (isPuppet) mode -= ${PUPPET};
+  bool isCloud = mode == IS_CLOUD || mode == IS_SMOKE;
   float alpha = vLook.z;
   vec2 u = vAt;
   if (mode == IS_LINE) {
@@ -103,6 +104,15 @@ void main() {
     // A mirror in water is broken in rows that move by themselves.
     vec2 at = vSheet;
     if (mode == IS_MIRROR) at.x += sin(vAt.y * 1.1 + uTime * 1.6) * vIn.y * 1.6 * float(uFine ? 2 : 1);
+    // A cloud is never the same for long: it swells and frays while it goes. A puff of smoke does it faster.
+    if (isCloud) {
+      float quick = mode == IS_SMOKE ? 16.0 : 1.0;
+      // The turn of a puff is its own: so no 2 of them have the same shape.
+      vec2 q = vSheet / 46.0 + vTurn.x * 40.0;
+      vec2 swell = vec2(noise(q + vec2(uTime * 0.021 * quick, 3.0)), noise(q + vec2(17.0, uTime * 0.019 * quick))) - 0.5;
+      vec2 fray = vec2(noise(q * 3.7 + uTime * 0.05 * quick), noise(q * 3.7 + 31.0 - uTime * 0.046 * quick)) - 0.5;
+      at += swell * 16.0 + fray * 6.0;
+    }
     if (mode == IS_FLOW) at += (vec2(noise(vSheet / 13.0 + vec2(uTime * 1.3, -uTime * 2.1)), noise(vSheet / 13.0 + vec2(40.0 + uTime * 1.1, uTime * 2.4))) - 0.5) * 7.0 * smoothstep(0.0, 0.2, 1.0 - vIn.y);
     if (mode == IS_SWAY) {
       // The trunk only leans. Each leaf goes its own way, and a gust runs through the crown.
@@ -113,7 +123,7 @@ void main() {
     }
     at = clamp(at, vBox.xy + 0.5, vBox.xy + abs(vBox.zw) - 0.5);
     own = pieceAt(at / size, right, down, isPuppet);
-    if (mode != IS_CLOUD) {
+    if (!isCloud) {
       own.a = uFine ? smoothstep(0.35, 0.65, own.a) : step(0.5, own.a);
     }
     if (own.a < 0.02) discard;
@@ -134,7 +144,7 @@ void main() {
     color = vec4(0.05, 0.07, 0.13, 1.0) * own.a * alpha;
     return;
   }
-  if (mode == IS_CLOUD) {
+  if (isCloud) {
     // At noon a cloud is lit from above, at sunset from below: its lower edge is gold, and its body violet.
     float light = lightness(own.rgb);
     vec3 c = light < 0.86 ? mix(uCloudDark, uCloudMiddle, smoothstep(0.6, 0.86, light)) : mix(uCloudMiddle, uCloudLight, smoothstep(0.86, 0.98, light));

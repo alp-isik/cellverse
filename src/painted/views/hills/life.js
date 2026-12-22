@@ -238,7 +238,7 @@ export function makeLife({ stage, art, screen }) {
         x: x + side * (36 - 26 * share),
         foot: TRACTOR.foot - 43 - 14 * share,
         far: floor.getFar(TRACTOR.foot),
-        mode: MODE.cloud,
+        mode: MODE.smoke,
         size: 0.05 + 0.12 * share,
         alpha: 0.4 * Math.min(1, share * 6) * (1 - share),
         snow: 0.4,

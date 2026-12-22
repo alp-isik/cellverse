@@ -161,22 +161,24 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // Clouds of fine drops rise from the foot of the fall and drift with the wind.
-  function drawSpray({ time, season, getWind }) {
-    const wind = getWind(FALL.x);
+  function drawSpray({ time, season, getCarry }) {
     for (let i = 0; i < PUFFS; i++) {
       const long = 3.4 + 2.6 * getRandom(i, 1);
       const turn = time / long + getRandom(i, 2);
       const share = turn - Math.floor(turn);
       const seed = Math.floor(turn) * 13 + i;
-      const x = FALL.x + 30 * (getRandom(seed, 3) - 0.5) * (0.4 + share) + 26 * wind * share;
+      const x =
+        FALL.x +
+        30 * (getRandom(seed, 3) - 0.5) * (0.4 + share) +
+        (26 * getCarry(FALL.x, time - share * long)) / long;
       stage.add({
         piece: i % 3 === 0 ? "cloudRagged" : "cloudSoft",
         x,
         foot: FALL.foot + 7 - (10 + 34 * getRandom(seed, 4)) * share,
         far: FALL.far,
-        mode: MODE.cloud,
+        mode: MODE.smoke,
         size: (0.2 + 0.62 * share) * (0.8 + 0.4 * getRandom(seed, 5)),
-        alpha: 0.62 * Math.min(1, share * 5) * (1 - share) * (1 - 0.6 * season.ice),
+        alpha: 0.46 * Math.min(1, share * 5) * (1 - share) * (1 - 0.6 * season.ice),
       });
     }
   }

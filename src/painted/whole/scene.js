@@ -7,7 +7,7 @@ import { getMistAmount, getSkyValues, toLight } from "../engine/lights.js";
 import { makeShows } from "../resting.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { getSeason } from "../engine/season.js";
-import { getWind } from "../engine/wind.js";
+import { getCarry, getWind } from "../engine/wind.js";
 import { getDepth } from "./floor.js";
 import { getLighthouse } from "./lighthouse.js";
 import { createWholeScreen } from "./screen.js";
@@ -22,6 +22,9 @@ const APP_HORIZON = 176;
 const NO_COLOR = [0, 0, 0];
 const NO_LAMP = [0, 0, 1, 0];
 const MOST_LAMPS = 6;
+
+// How fast the shadows of the clouds go over the land, next to the clouds.
+const SHADOW_SPEED = 0.012;
 
 // How many pixels make a unit. "fine" shows the painting pixel for pixel.
 const UNITS = { fine: 2.4, pixel: 1 };
@@ -97,6 +100,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       sun: { x: disc[0], y: disc[1], isSun: sky.isSun, height: sky.sunHeight },
       cloudTravel: state.cloudTravel,
       getWind: (x) => getWind(x, state.time, weather.wind),
+      getCarry: (x, since) => getCarry(x, since, state.time, weather.wind),
       shows: makeShows(view.id, state.isEverybodyOut),
     };
     const own = life.draw(now);
@@ -124,6 +128,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uMistAmount: clamp(getMistAmount(state, hour)) * (view.mist ?? 1),
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
+      uCloudDrift: [state.cloudTravel * SHADOW_SPEED, weather.clouds],
       uCityPlace: getCityPlace(view.city),
       uGrassWaves: 0,
       uSandDrift: 0,

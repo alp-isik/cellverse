@@ -47,6 +47,8 @@ export const MODE = {
   sway: 7,
   // Its feet are in tall grass or in shallow water.
   wade: 8,
+  // A cloud that churns: smoke, dust, spray, breath in the cold.
+  smoke: 9,
 };
 
 // This much more for a sprite from the sheet of the puppets (see puppets/sheet.js).

@@ -18,6 +18,8 @@ uniform float uFresh, uTurned, uFallen, uDry, uSnowed, uIce, uAt;
 uniform float uChange;
 // How dark the shadows of clouds are on the land, from 0 to 1.
 uniform float uCloudShade;
+// How far the wind has carried the clouds, for their shadows, and how many clouds there are.
+uniform vec2 uCloudDrift;
 // How much of the sky the fog hides, from 0 to 1.
 uniform float uSkyFog;
 // How strong the light waves are that the wind sends over a plain of grass: 0 is none.
@@ -81,22 +83,38 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
 }
 
 ${water}
-// What the wind blew here: the art pixel that shows, when it is a leaf or a blade that moved over from the left.
-ivec2 swayed(ivec2 at, vec2 u) {
-  float gust = windAt(u.x);
-  float turn = noise(u / 13.0) * 6.2832;
-  float swing = 0.5 + 0.5 * sin(uTime * 1.9 + turn - u.x * 0.035);
-  // The most that something here can move, in units: the mask says how much of it.
-  float most = 3.4 * (0.18 + gust) * (0.35 + 0.65 * swing) + 0.3 * swing;
-  for (int i = 0; i < 2; i++) {
-    float share = i == 0 ? 1.0 : 0.5;
-    ivec2 other = onArt(at - ivec2(int(floor(most * share * uScale + 0.2)), noise(u / 9.0 + uTime * 0.4) > 0.6 ? 1 : 0));
-    if (other == at) return at;
-    float loose = texelFetch(uMore, other, 0).r;
-    int kind = materialAt(other);
-    if (!isFluid(kind) && loose >= share * 0.98 && loose > 0.0) return other;
-  }
-  return at;
+// How far the wind moves a plant here, in units, when it is as loose as a leaf at the end of a twig. Boughs are heavy: whole
+// clumps swing slowly and lean away from a gust. Twigs follow faster, and leaves tremble on them.
+vec2 windPush(vec2 u) {
+  // The front of a gust is not straight, and it needs a moment to get into a crown.
+  float gust = windAt(u.x - 30.0 + 60.0 * noise(vec2(u.x / 90.0, u.y / 34.0 + uTime * 0.08)));
+  float bough = sin(uTime * (0.9 + 0.5 * noise(u / 71.0 + 4.0)) + 9.0 * noise(u / 47.0));
+  float twig = sin(uTime * 2.7 + 12.0 * noise(u / 15.0 + 20.0));
+  float leaf = sin(uTime * (6.5 + 5.0 * noise(u / 6.0)) + 20.0 * noise(u / 3.4 + 50.0));
+  float across = 2.3 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + 0.75 * gust) + 0.62 * twig * (0.16 + gust) + 0.42 * leaf * (0.05 + gust);
+  float down = 0.34 * gust * bough + 0.3 * cos(uTime * 2.3 + 14.0 * noise(u / 13.0 + 8.0)) * (0.16 + gust) + 0.36 * leaf * (0.05 + gust);
+  return vec2(across, down);
+}
+bool isPlant(int kind) { return kind == LEAF || kind == CROWN || kind == GRASS || kind == FLOWER || kind == NEEDLE; }
+// How loose something is, from 0 to 1. The mask says it for what is close. Every other plant moves a bit too, the less the
+// farther away it is.
+float looseAt(ivec2 at) {
+  vec4 mask = texelFetch(uMask, at, 0);
+  int kind = int(mask.r * 255.0 + 0.5);
+  if (isFluid(kind)) return 0.0;
+  float own = texelFetch(uMore, at, 0).r;
+  if (!isPlant(kind)) return own;
+  float least = kind == NEEDLE ? 0.34 : kind == GRASS ? 0.42 : kind == FLOWER ? 0.6 : 0.66;
+  return max(own, least * clamp(0.95 / sqrt(awayOf(mask.g)), 0.1, 1.0));
+}
+// Where the pixel that shows here comes from, in pixels of the art: the wind moved it. Behind a leaf that moved away, the
+// land behind it shows.
+vec2 swayed(vec2 at, vec2 u) {
+  vec2 push = windPush(u) * uScale;
+  float loose = max(looseAt(onArt(ivec2(at))), looseAt(onArt(ivec2(at - push * 0.6))));
+  if (loose <= 0.0) return at;
+  vec2 from = at - push * loose;
+  return isFluid(materialAt(onArt(ivec2(from)))) ? at : from;
 }
 
 // The nearest grass that is no flower, for a flower that is not open.
@@ -155,7 +173,14 @@ void main() {
   }
   int still = materialAt(at);
   bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN);
-  if (!isFluid(still) && !isGone) at = swayed(at, u);
+  // The place in the art, also between 2 of its pixels: then a leaf moves softly, and not in jumps.
+  vec2 from = u * uScale;
+  bool isMoved = false;
+  if (!isFluid(still) && !isGone) {
+    from = swayed(from, u);
+    at = onArt(ivec2(from));
+    isMoved = uFine;
+  }
   vec4 mask = texelFetch(uMask, at, 0);
   vec4 more = texelFetch(uMore, at, 0);
   int kind = int(mask.r * 255.0 + 0.5);
@@ -186,11 +211,13 @@ void main() {
   float far = kind == WATER || kind == WETSAND || kind == COBBLES ? depthOf(floorAway(u.y)) : mask.g;
   vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
   float mean = lightness(textureLod(uPainting, onPainting, uFine ? 4.6 : 3.3).rgb);
-  vec3 day = texelFetch(uPainting, at, 0).rgb * likeAround;
+  vec2 between = from / (vec2(640.0, 360.0) * uScale);
+  if (likeAround < 1.0 || kind == GRASS && materialAt(onArt(ivec2(from))) == FLOWER) isMoved = false;
+  vec3 day = (isMoved ? textureLod(uPainting, between, 0.0).rgb : texelFetch(uPainting, at, 0).rgb) * likeAround;
   // Leaves fall pixel by pixel: under them lies the painting of the bare forest, with its own autumn on the ground.
   bool isBare = uHasBare && uFallen > more.g && !isFluid(kind);
   if (isBare) {
-    day = texelFetch(uBare, at, 0).rgb;
+    day = isMoved ? textureLod(uBare, between, 0.0).rgb : texelFetch(uBare, at, 0).rgb;
     mean = lightness(textureLod(uBare, onPainting, uFine ? 4.6 : 3.3).rgb);
   }
   vec3 c;
@@ -202,7 +229,9 @@ void main() {
       // The wind lays the blades down, and their light sides run over the plain.
       vec2 place = floorPlace(u.x, awayOf(far));
       float gust = noise(vec2(place.x * 0.8 - uTime * 0.42, place.y * 0.35)) * 0.7 + noise(vec2(place.x * 2.6 - uTime * 1.1, place.y * 1.1)) * 0.3;
-      day *= 1.0 + uGrassWaves * (smoothstep(0.42, 0.78, gust) - 0.3) * windAt(u.x);
+      // On a far slope they would only be stripes.
+      float seen = 1.0 - smoothstep(6.0, 13.0, awayOf(far));
+      day *= 1.0 + uGrassWaves * seen * (smoothstep(0.42, 0.78, gust) - 0.3) * windAt(u.x);
     }
     // Only over level ground: a dune rises out of the floor.
     if (kind == SAND && uSandDrift > 0.0 && abs(far - depthOf(floorAway(u.y))) < 0.02) day = sandOver(day, u, awayOf(far));
@@ -226,8 +255,9 @@ void main() {
   // Shadows of clouds wander over sea and land.
   float open = uBeams * (1.0 - uLowSun) * (1.0 - uCover) * uCloudShade;
   if (open > 0.0) {
-    vec2 place = floorPlace(u.x, awayOf(far)) * vec2(0.55, 0.4) - vec2(uTime * 0.011, 0.0);
-    float shade = smoothstep(0.52, 0.66, noise(place) * 0.72 + noise(place * 3.1 + 5.0) * 0.28);
+    vec2 place = floorPlace(u.x, awayOf(far)) * vec2(0.55, 0.4) - vec2(uCloudDrift.x, 0.0);
+    // Their edges change on the way, like the clouds.
+    float shade = smoothstep(0.56 - 0.1 * uCloudDrift.y, 0.7 - 0.1 * uCloudDrift.y, noise(place + vec2(0.0, uTime * 0.002)) * 0.72 + noise(place * 3.1 + vec2(5.0, uTime * 0.013)) * 0.28);
     c *= 1.0 - vec3(0.3, 0.26, 0.17) * shade * open * (1.0 - smoothstep(0.55, 0.8, far));
   }
   c = airOver(c, far, u);

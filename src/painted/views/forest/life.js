@@ -302,6 +302,16 @@ export function makeLife({ stage, art, screen }) {
     return [390 + side * 640, -230, power, 10];
   }
 
+  function drawFalling(now) {
+    const { season } = now;
+    const look = { area: { left: -40, right: 640, top: -10, bottom: 345 }, far: [0.3, 0.6] };
+    if (season.leavesFall) {
+      drawLeaves(stage, { ...look, count: Math.round(34 * step(season.at, 1.7, 2.1)) }, now);
+    } else if (season.isWarm) {
+      drawLeaves(stage, { ...look, count: 5, isGreen: true, rest: 1.5 }, now);
+    }
+  }
+
   function draw(now) {
     const { time, clock, season, weather } = now;
     const isRough = isRoughWeather(weather);
@@ -312,14 +322,7 @@ export function makeLife({ stage, art, screen }) {
     }
     drawAnimals(now, actors, isRough);
     drawFireflies(now);
-    if (season.leavesFall) {
-      const count = Math.round(34 * step(season.at, 1.7, 2.1));
-      drawLeaves(
-        stage,
-        { count, area: { left: -40, right: 640, top: -10, bottom: 345 }, far: [0.3, 0.6] },
-        now,
-      );
-    }
+    drawFalling(now);
     // The stream never stops, but it never sounds the same.
     const run = getNoise(time * 2.3, 5);
     const water = {
