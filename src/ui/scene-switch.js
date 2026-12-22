@@ -5,10 +5,10 @@
 
 import { getCityScenes, prepareNextScene, stepCityScene } from "../painted/painted-scenes.js";
 import { isGlobeShown } from "../world/globe/globe.js";
+import { saySceneOnce } from "./scene-name.js";
 
 const group = document.getElementById("scene-switch");
 const count = document.getElementById("scene-count");
-const message = document.getElementById("scene-message");
 // A finger that goes so many CSS pixels to the side, and mostly to the side, is a swipe.
 const SWIPE_PIXELS = 50;
 const MOST_SLANT = 0.6;
@@ -41,9 +41,8 @@ function step(steps) {
   }
   stepCityScene(steps);
   updateSwitch();
-  const { index, count: all, name } = getScenes();
-  // Only after a choice: a scene that comes by itself does not talk.
-  message.textContent = `Scene ${index + 1} of ${all}: ${name}`;
+  const { index, count: all, view } = getScenes();
+  saySceneOnce(view, `Scene ${index + 1} of ${all}: `);
 }
 
 function startSwipe(event) {

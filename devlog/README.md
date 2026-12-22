@@ -8,6 +8,13 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - Waves, smoke, leaves, flags, the kite and dust go to the side of the wind, and flags no longer flicker in a gust. The ferry no longer vanishes on open water.
 - The fishing boat of the fjord stays at its jetty: its turns did not look real.
 
+## 2026-12-22: The name of the scene, and a finer clock
+
+![The corner of 3 scenes with the name, the place, the time and the weather: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/scene-names.jpg)
+
+- A new scene shows its name for some seconds, like the caption of a postcard. A painting that is not the place itself says so.
+- The clock is real type now, the font Jost, with digits that keep their place. Over snow and sand it turns to dark ink, and elsewhere it has only as much shade as it needs to be read.
+
 ## 2026-12-22: Oslo, with 9 scenes
 
 ![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)
