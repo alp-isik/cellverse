@@ -13,6 +13,7 @@ const SECONDS = {
   falling: 1.9,
   fog: 3.4,
   wind: 3,
+  turn: 6,
   storm: 1.5,
   turned: 2.2,
   fallen: 2.4,
@@ -96,7 +97,7 @@ export function makePictureFlow() {
     return wrap(ease("moon", nearest, seconds, SECONDS.sun), 1);
   }
 
-  // look: { cloudCover, rain, snow, hail, fog, wind, storm, aurora }.
+  // look: { cloudCover, highClouds, rain, snow, hail, fog, wind, windAcross, windAway, storm, aurora }.
   function getLook(goal, seconds) {
     const before = getShown("cloudCover", goal.cloudCover);
     const wet = Math.max(...["rain", "snow", "hail"].map((name) => getShown(name, goal[name])));
@@ -110,11 +111,14 @@ export function makePictureFlow() {
     const falls = (name) => easeShare(name, goal[name] * isReady, seconds, SECONDS.falling);
     return {
       cloudCover,
+      highClouds: easeShare("highClouds", goal.highClouds ?? 0, seconds, SECONDS.clouds),
       rain: falls("rain"),
       snow: falls("snow"),
       hail: falls("hail"),
       fog: easeShare("fog", goal.fog, seconds, SECONDS.fog),
       wind: Math.max(0, ease("wind", goal.wind, seconds, SECONDS.wind)),
+      windAcross: ease("windAcross", goal.windAcross ?? 1, seconds, SECONDS.turn),
+      windAway: ease("windAway", goal.windAway ?? 0, seconds, SECONDS.turn),
       storm: easeShare("storm", goal.storm * isReady, seconds, SECONDS.storm),
       aurora: easeShare("aurora", goal.aurora, seconds, SECONDS.season),
     };

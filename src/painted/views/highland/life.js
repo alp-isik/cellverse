@@ -7,7 +7,6 @@ import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { getJourney } from "../../whole/journey.js";
@@ -33,18 +32,6 @@ import {
 } from "./places.js";
 
 const WARM = [1, 0.74, 0.4];
-
-const CLOUDS = [
-  { piece: "cloudTower", x: 250, y: 96, size: 1, speed: 1, from: 0 },
-  { piece: "cloudTiny", x: 520, y: 40, size: 1.1, speed: 1.2, from: 0 },
-  { piece: "cloudSoft", x: 760, y: 118, size: 0.8, speed: 0.6, from: 0 },
-  { piece: "cloudLow", x: 330, y: 134, size: 0.6, speed: 0.42, from: 0 },
-  { piece: "cloudRagged", x: 960, y: 72, size: 1.2, speed: 1.1, from: 0.1 },
-  { piece: "streakLong", x: 110, y: 30, size: 1, speed: 1.3, from: 0.15 },
-  { piece: "cloudTower", x: 640, y: 128, size: 0.8, speed: 0.7, from: 0.25 },
-  { piece: "cloudLow", x: 900, y: 110, size: 1.5, speed: 0.9, from: 0.4 },
-  { piece: "cloudRagged", x: 80, y: 126, size: 1.2, speed: 0.75, from: 0.5 },
-];
 
 // The pictures of each animal of a herd. meters: how long a step is.
 const ANIMALS = {
@@ -569,9 +556,8 @@ export function makeLife({ stage }) {
   }
 
   function draw(now) {
-    const { weather, season, hour, clock, cloudTravel, getWind } = now;
+    const { weather, season, hour, clock, getWind } = now;
     const home = LANDS[getLand(now.place)];
-    drawClouds(stage, CLOUDS, now);
     drawHouse(now, home);
     if (now.shows("shoreBirds")) {
       drawShoreBirds(now, home);
@@ -598,7 +584,6 @@ export function makeLife({ stage }) {
       values: {
         // The lake shows the mountains behind it.
         uMirror: [168, 1.7, 0.62],
-        uPuffs: [Math.max(0.3, weather.clouds), cloudTravel * 0.4],
         uBloom: step(season.dry, 0.5, 0.15) * (1 - season.snow),
         uDry: 0,
         uOwnWater: 0.42,

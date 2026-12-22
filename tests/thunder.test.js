@@ -3,10 +3,10 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ctx } from "../src/world/drawing/canvas.js";
-import { drawLightningFlash } from "../src/world/weather/thunder.js";
+import { drawLightningFlash, getStrike } from "../src/world/weather/thunder.js";
 
-// The time of a strike: lightning strikes every 7 seconds.
-const AT_A_STRIKE = 7.05;
+// Right after the last strike of the first minute.
+const AT_A_STRIKE = getStrike(60).time + 0.05;
 
 function askForLessMotion(isAsked) {
   vi.stubGlobal("matchMedia", (query) => ({

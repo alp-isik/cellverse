@@ -9,7 +9,6 @@ import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { getJourney } from "../../whole/journey.js";
@@ -40,23 +39,6 @@ import {
 } from "./places.js";
 import { makeSteppeVisitors } from "./visits.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
-
-// The higher a cloud stands, the nearer it is: big ones over us, small ones over the horizon.
-const CLOUDS = [
-  { piece: "cloudTower", x: 420, y: 122, size: 1.5, speed: 0.8, from: 0 },
-  { piece: "cloudSoft", x: 700, y: 176, size: 1.1, speed: 0.5, from: 0 },
-  { piece: "cloudTiny", x: 560, y: 214, size: 0.8, speed: 0.3, from: 0 },
-  { piece: "cloudLow", x: 905, y: 205, size: 0.8, speed: 0.33, from: 0 },
-  { piece: "cloudTiny", x: 300, y: 226, size: 0.6, speed: 0.24, from: 0 },
-  { piece: "cloudRagged", x: 1010, y: 92, size: 1.35, speed: 0.9, from: 0.1 },
-  { piece: "streakLong", x: 180, y: 40, size: 1.1, speed: 1, from: 0.1 },
-  { piece: "cloudSoft", x: 40, y: 222, size: 0.6, speed: 0.25, from: 0.1 },
-  { piece: "cloudTower", x: 830, y: 214, size: 0.7, speed: 0.36, from: 0.2 },
-  { piece: "streakMiddle", x: 660, y: 24, size: 1.3, speed: 1.1, from: 0.25 },
-  { piece: "cloudTower", x: 90, y: 150, size: 1.7, speed: 0.75, from: 0.4 },
-  { piece: "cloudLow", x: 600, y: 120, size: 1.8, speed: 0.85, from: 0.45 },
-  { piece: "cloudRagged", x: 330, y: 200, size: 1, speed: 0.45, from: 0.5 },
-];
 
 // When each of them is there, in months (see calendar.js).
 const STORKS = [2.8, 8];
@@ -426,7 +408,6 @@ export function makeLife({ stage, art, screen }) {
     const land = getLand(now.place);
     const home = LANDS[land];
     const turn = getTurn(season);
-    drawClouds(stage, CLOUDS, now);
     // In the afternoons of spring a shower stands over the far plain.
     const isShowerTime = isIn(SHOWERS, yearMonth) && clock > 12.5 && clock < 20;
     drawShower(stage, { top: 214, foot: 256.4, amount: isShowerTime ? 1 : 0 }, now);

@@ -7,7 +7,6 @@ import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math
 import { getMoments } from "../../life/moments.js";
 import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { isIn } from "../../whole/calendar.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { getJourney } from "../../whole/journey.js";
@@ -40,17 +39,6 @@ import {
 } from "./places.js";
 import { makeWaterLife } from "./water-life.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
-
-const CLOUDS = [
-  { piece: "cloudLow", x: 330, y: 118, size: 0.9, speed: 0.4, from: 0 },
-  { piece: "streakLong", x: 520, y: 52, size: 1.2, speed: 0.8, from: 0 },
-  { piece: "cloudTiny", x: 740, y: 92, size: 0.8, speed: 0.5, from: 0 },
-  { piece: "streakMiddle", x: 120, y: 30, size: 1.2, speed: 0.9, from: 0 },
-  { piece: "cloudSoft", x: 930, y: 104, size: 1, speed: 0.6, from: 0.1 },
-  { piece: "cloudLow", x: 640, y: 80, size: 1.7, speed: 0.75, from: 0.3 },
-  { piece: "cloudRagged", x: 210, y: 110, size: 1.2, speed: 0.6, from: 0.4 },
-  { piece: "cloudTower", x: 860, y: 126, size: 0.9, speed: 0.5, from: 0.5 },
-];
 
 // When each of them is there, in months as in the north: in the south, 6 is January (see calendar.js).
 const TERNS = [4.6, 7.8];
@@ -552,7 +540,6 @@ export function makeLife({ stage }) {
     const { time, season, weather, yearMonth, aurora = 0, getWind } = now;
     const home = getHome(now);
     const { isSouth = false, isIceCap = false, isInland = false } = home;
-    drawClouds(stage, CLOUDS, now);
     water.drawCoast(now, home.coast);
     water.drawBergs(now, home.bergs);
     if (isInland) {

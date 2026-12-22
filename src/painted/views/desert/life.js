@@ -7,7 +7,6 @@ import { DAY_SECONDS, clamp, getLightness, getNoise, getRandom, step } from "../
 import { getMoments } from "../../life/moments.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { getJourney } from "../../whole/journey.js";
@@ -37,17 +36,6 @@ import {
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
 const ROPE = [0.62, 0.48, 0.32];
-
-const CLOUDS = [
-  { piece: "cloudTiny", x: 640, y: 46, size: 0.9, speed: 0.4, from: 0 },
-  { piece: "streakLong", x: 250, y: 30, size: 0.9, speed: 0.7, from: 0 },
-  { piece: "cloudSoft", x: 420, y: 74, size: 0.9, speed: 0.4, from: 0.15 },
-  { piece: "streakMiddle", x: 860, y: 22, size: 1.1, speed: 0.8, from: 0.15 },
-  { piece: "cloudTower", x: 850, y: 104, size: 0.7, speed: 0.45, from: 0.3 },
-  { piece: "cloudRagged", x: 1010, y: 66, size: 0.9, speed: 0.5, from: 0.3 },
-  { piece: "cloudLow", x: 330, y: 112, size: 0.8, speed: 0.35, from: 0.4 },
-  { piece: "cloudTower", x: 620, y: 60, size: 1, speed: 0.6, from: 0.5 },
-];
 
 // When each of them is there, in months (see calendar.js). Birds of passage come in spring and in autumn.
 const PASSAGES = [
@@ -681,8 +669,6 @@ export function makeLife({ stage, art, screen }) {
     const { time, clock, hour, weather, season, yearMonth, getWind } = now;
     const home = LANDS[getLand(now.place)];
     const dust = getDust(weather);
-    const cloudy = { ...weather, fog: Math.max(weather.fog, dust) };
-    drawClouds(stage, CLOUDS, { ...now, weather: cloudy });
     drawPlumes(now);
     drawDates(now);
     drawOven(now);

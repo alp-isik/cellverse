@@ -2,6 +2,7 @@
 // are one small texture, so a new hour changes 256 x 256 colors and not a million pixels.
 
 import { makeCityTextures } from "./city-textures.js";
+import { CLOUD_PROGRAMS, makeCloudMaker } from "./cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "./graphics.js";
 import { CORNERS, LAMPS, PAINT, PATHS, RINGS, SHOW } from "./shaders.js";
 
@@ -10,15 +11,18 @@ const TABLE_SIZE = 256;
 const SHOW_SLOTS = { picture: 8, old: 9 };
 const CITY_SLOTS = { picture: 10, mask: 11 };
 
-export async function createScreen(canvas, grid) {
+// horizon: the row where the sky ends, in units.
+export async function createScreen(canvas, grid, horizon) {
   const gl = openCanvas(canvas);
-  const [paint, showProgram] = await makePrograms(gl, [
+  const [paint, showProgram, cloudPainter, cloudShaper] = await makePrograms(gl, [
     [CORNERS, PAINT],
     [CORNERS, SHOW],
+    ...CLOUD_PROGRAMS,
   ]);
-  gl.bindVertexArray(gl.createVertexArray());
+  const empty = gl.createVertexArray();
+  const clouds = makeCloudMaker(gl, [cloudPainter, cloudShaper], horizon);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uBoat", "uBoatRoom"];
+  const names = ["uNear", "uFar", "uWater", "uTable", "uBoat", "uBoatRoom"];
   const textures = Object.fromEntries(
     names.map((name) => [name, makeTexture(gl, SHOW_SLOTS.picture, gl.NEAREST)]),
   );
@@ -29,6 +33,7 @@ export async function createScreen(canvas, grid) {
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, TABLE_SIZE, TABLE_SIZE);
   gl.useProgram(paint.program);
   names.forEach((name, i) => gl.uniform1i(paint.at(name), i));
+  gl.uniform1i(paint.at("uClouds"), clouds.slot);
   gl.uniform1i(paint.at("uCity"), CITY_SLOTS.picture);
   gl.uniform1i(paint.at("uCityMask"), CITY_SLOTS.mask);
   const setCity = makeCityTextures(gl, CITY_SLOTS);
@@ -151,11 +156,15 @@ export async function createScreen(canvas, grid) {
   // Paints the picture, and shows it.
   function draw(cut) {
     gl.useProgram(paint.program);
+    gl.bindVertexArray(empty);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, grid.width, grid.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     shower.show(cut);
   }
+
+  // Before draw: the next part of the clouds, see cloud-maker.js.
+  const drawClouds = (values, way) => setValues(clouds.draw(values, way));
 
   // Only for tests: waits until the graphics card is done.
   function finish() {
@@ -172,6 +181,7 @@ export async function createScreen(canvas, grid) {
     setPlaces,
     keepPicture: shower.keepPicture,
     setFade: shower.setFade,
+    drawClouds,
     draw,
     show: shower.show,
     finish,

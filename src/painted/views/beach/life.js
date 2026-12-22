@@ -3,7 +3,6 @@
 
 import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
 import { drawBigWave } from "../../whole/big-wave.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { drawKite } from "../../whole/kite.js";
@@ -17,19 +16,6 @@ import { makeBeachVisitors } from "./visits.js";
 const WAVE_WAY = { reach: 205, horizon: HORIZON, tilt: -0.055 };
 
 const NO_WAVE = [-1, 0];
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 260, y: 116, size: 1.2, speed: 0.5, from: 0 },
-  { piece: "cloudTiny", x: 560, y: 134, size: 1, speed: 0.42, from: 0 },
-  { piece: "cloudTower", x: 830, y: 118, size: 0.95, speed: 0.55, from: 0 },
-  { piece: "streakLong", x: 90, y: 60, size: 1.1, speed: 0.8, from: 0.15 },
-  { piece: "cloudRagged", x: 1040, y: 96, size: 1.1, speed: 0.6, from: 0.3 },
-  { piece: "streakMiddle", x: 520, y: 38, size: 1.3, speed: 0.9, from: 0.3 },
-  { piece: "cloudSoft", x: 700, y: 158, size: 1, speed: 0.4, from: 0.4 },
-  { piece: "cloudTower", x: 380, y: 74, size: 1.15, speed: 0.7, from: 0.5 },
-  { piece: "cloudRagged", x: 40, y: 148, size: 1.2, speed: 0.5, from: 0.55 },
-  { piece: "cloudTower", x: 980, y: 156, size: 0.8, speed: 0.45, from: 0.6 },
-];
 
 const KITE_SIZE = 0.62;
 // A wind that a kite needs, and one that breaks its string.
@@ -266,7 +252,6 @@ export function makeLife({ stage, art, screen }) {
 
   function draw(now) {
     const { time, hour, weather, season, openSea } = now;
-    drawClouds(stage, CLOUDS, now);
     drawSail(now);
     // The big wave comes from an ocean. Only in summer and by day somebody is out there on a board.
     const hasSurfer = now.shows("surfer") && season.isWarm && hour.night < 0.1 && !weather.isStormy;

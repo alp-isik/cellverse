@@ -7,7 +7,6 @@ import { getMoments } from "../../life/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawLander } from "../../whole/lander.js";
 import { MODE } from "../../whole/kinds.js";
@@ -24,17 +23,6 @@ const FIREFLY = [0.8, 1, 0.42];
 const OLIVE_COLORS = [
   [0.2, 0.13, 0.2],
   [0.34, 0.4, 0.16],
-];
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 420, y: 62, size: 0.9, speed: 0.4, from: 0 },
-  { piece: "cloudTiny", x: 640, y: 40, size: 0.9, speed: 0.4, from: 0 },
-  { piece: "cloudTower", x: 850, y: 74, size: 0.7, speed: 0.45, from: 0 },
-  { piece: "streakLong", x: 200, y: 22, size: 0.9, speed: 0.7, from: 0.15 },
-  { piece: "cloudRagged", x: 1010, y: 58, size: 0.9, speed: 0.5, from: 0.3 },
-  { piece: "streakMiddle", x: 560, y: 14, size: 1.1, speed: 0.8, from: 0.3 },
-  { piece: "cloudLow", x: 330, y: 80, size: 0.8, speed: 0.35, from: 0.4 },
-  { piece: "cloudTower", x: 640, y: 50, size: 1, speed: 0.6, from: 0.5 },
 ];
 
 // When each of them is there, in months (see calendar.js).
@@ -391,7 +379,6 @@ export function makeLife({ stage, art, screen }) {
   function draw(now) {
     const { time, clock, weather, season, yearMonth, getWind } = now;
     const isRough = weather.rain > 0.4 || weather.snow > 0.3 || weather.isStormy;
-    drawClouds(stage, CLOUDS, now);
     drawMill(now);
     drawKitchenSmoke(now);
     drawUnderTree(now);

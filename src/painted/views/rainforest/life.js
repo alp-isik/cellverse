@@ -5,7 +5,6 @@
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawShower } from "../../whole/shower.js";
@@ -22,17 +21,6 @@ const DECK_EYE = 5.07;
 const DECK_NEARER = 0.13;
 const WAKE = [0.86, 0.94, 0.98];
 const DROP = [0.8, 0.9, 1];
-
-const CLOUDS = [
-  { piece: "cloudTower", x: 420, y: 96, size: 0.8, speed: 0.4, from: 0 },
-  { piece: "cloudSoft", x: 610, y: 70, size: 0.9, speed: 0.45, from: 0 },
-  { piece: "cloudTiny", x: 250, y: 108, size: 0.7, speed: 0.3, from: 0 },
-  { piece: "cloudTower", x: 860, y: 104, size: 0.6, speed: 0.35, from: 0 },
-  { piece: "cloudLow", x: 1010, y: 112, size: 0.8, speed: 0.3, from: 0 },
-  { piece: "cloudRagged", x: 120, y: 62, size: 1, speed: 0.55, from: 0.3 },
-  { piece: "cloudTower", x: 700, y: 88, size: 1.05, speed: 0.5, from: 0.4 },
-  { piece: "streakMiddle", x: 330, y: 30, size: 1.1, speed: 0.8, from: 0.3 },
-];
 
 // The way of the boats down the river, from the horizon to where it goes out of sight behind the crowns before us, in
 // pixels of the painting. It keeps to the deep water, so it is the same at low water.
@@ -561,9 +549,8 @@ export function makeLife({ stage }) {
   }
 
   function draw(now) {
-    const { time, clock, hour, weather, season, cloudTravel, getWind } = now;
+    const { time, clock, hour, weather, season, getWind } = now;
     const isRough = weather.rain > 0.5 || weather.isStormy;
-    drawClouds(stage, CLOUDS, now);
     drawShower(stage, { top: 84, foot: 121.5, amount: 0.5 + 0.5 * (1 - season.dry) }, now);
     drawKitchenSmoke(now);
     Object.keys(BOATS).forEach((name, i) => {
@@ -607,7 +594,6 @@ export function makeLife({ stage }) {
         // The river lies far below, so it shows the sky right over the forest.
         uMirror: [HORIZON, 0.8, 0],
         uFogMirror: 0.85,
-        uPuffs: [Math.max(0.3, weather.clouds), cloudTravel * 0.4],
         uWisps: [getMist(now), 2.2],
       },
       sounds: {
