@@ -2,6 +2,13 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-22: Snow, rain and fog where they belong
+
+![Damstredet in the snow, Karl Johans gate on a rainy evening, Primrose Hill in fog, and the Thames with its pier](images/snow-rain-fog.jpg)
+
+- Snow lies on roofs, sills and boughs, and not on walls. Wet stones are dark, with soft light under the lamps and small puddles. Before, the street mirrored like a lake.
+- London has the green lamps of Westminster Bridge, the floating pier with its boats, the 3 white blocks before the City, and a brown river. Foggy days show Primrose Hill.
+
 ## 2026-12-22: Oslo, with 9 scenes
 
 ![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)
