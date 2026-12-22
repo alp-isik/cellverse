@@ -127,16 +127,14 @@ function drawBank(bankColor, fromX, toX, getBottomY, getGroundTopY) {
   }
 }
 
-// The outline of the fields, from the horizon down to getBottomY, to clip the drawing to. It is made
-// once and used for each row.
+// The shape of the fields, from the horizon down to getBottomY, to clip the drawing to. It is made
+// once and used for each row. It is one box for each fine column: a slanted line would cut fine pixels
+// in half, and those get a mixed color that is not the same in every run.
 function makeFieldsClip(fromX, toX, getBottomY) {
   const path = new Path2D();
-  path.moveTo(fromX, HORIZON_Y);
-  path.lineTo(toX, HORIZON_Y);
-  for (let x = toX; x >= fromX; x -= FINE_PIXEL) {
-    path.lineTo(x, getBottomY(x));
+  for (let x = fromX; x < toX; x += FINE_PIXEL) {
+    path.rect(x, HORIZON_Y, FINE_PIXEL, getBottomY(x) - HORIZON_Y);
   }
-  path.closePath();
   return path;
 }
 
