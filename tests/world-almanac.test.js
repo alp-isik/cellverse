@@ -166,11 +166,11 @@ describe("the sun", () => {
 
   // Near the poles an error of 1 degree in the path of the sun moves the sunrise by half an hour and more, and the first and
   // the last day of the polar night by days.
-  it.fails.each(
+  it.each(
     USNO_DAYS.filter(({ name, sun }) => name !== "Reykjavik" && sun.rise !== null).filter(
       ({ latitude, date }) => Math.abs(latitude) > 69 && !date.endsWith("-09-23"),
     ),
-  )("KNOWN: rises within 6 minutes of the real time in $name on $date", (day) => {
+  )("rises within 6 minutes of the real time in $name on $date", (day) => {
     setShownTimeZone(day.zone);
     const times = getSunTimes(getDay(day).noon, day.latitude, day.longitude);
     expect(times.polar).toBe(null);
@@ -178,8 +178,8 @@ describe("the sun", () => {
   });
 
   // Who looks at the noon sun in the south looks north: east is on the right hand.
-  it.fails.each(PLACES.filter(({ latitude }) => latitude < -24 && latitude > -66))(
-    "KNOWN: goes from the right to the left in $name",
+  it.each(PLACES.filter(({ latitude }) => latitude < -24 && latitude > -66))(
+    "goes from the right to the left in $name",
     (day) => {
       setShownTimeZone(day.zone);
       const { noon } = getDay(day);
@@ -200,22 +200,19 @@ describe("the sun", () => {
   );
 
   // One picture looks one way: when the sun is in the same direction, it stands at the same place over the land.
-  it.fails(
-    "KNOWN: stands over the same land when it is in the same direction, in June and in December",
-    () => {
-      setShownTimeZone("Europe/Oslo");
-      const getX = (month, day) => {
-        for (let hour = 8; hour < 13; hour += 1 / 30) {
-          const date = getShownDate(2026, month, day, hour);
-          if (getSunAt(date, 59.91, 10.75).azimuth >= 150) {
-            return getSkyLightPosition(hour, getSunTimes(date, 59.91, 10.75)).x;
-          }
+  it("stands over the same land when it is in the same direction, in June and in December", () => {
+    setShownTimeZone("Europe/Oslo");
+    const getX = (month, day) => {
+      for (let hour = 8; hour < 13; hour += 1 / 30) {
+        const date = getShownDate(2026, month, day, hour);
+        if (getSunAt(date, 59.91, 10.75).azimuth >= 150) {
+          return getSkyLightPosition(hour, getSunTimes(date, 59.91, 10.75)).x;
         }
-        throw new Error("The sun was not in the south east");
-      };
-      expect(Math.abs(getX(5, 21) - getX(11, 21))).toBeLessThan(16);
-    },
-  );
+      }
+      throw new Error("The sun was not in the south east");
+    };
+    expect(Math.abs(getX(5, 21) - getX(11, 21))).toBeLessThan(16);
+  });
 });
 
 describe("the colors of the sky", () => {
@@ -234,8 +231,8 @@ describe("the colors of the sky", () => {
     },
   );
 
-  it.fails.each(PLACES.filter(({ name }) => ["Oslo", "Saint Petersburg"].includes(name)))(
-    "KNOWN: stays light in the white nights in $name",
+  it.each(PLACES.filter(({ name }) => ["Oslo", "Saint Petersburg"].includes(name)))(
+    "stays light in the white nights in $name",
     (day) => {
       forManyHours(day, (date, hour, times) => {
         if (getSunAt(date, day.latitude, day.longitude).height > -5.5) {
@@ -247,8 +244,8 @@ describe("the colors of the sky", () => {
 
   // The sky is blue until the sun is low: the red comes when its light goes a long way through the air, in the last 6 or so
   // degrees.
-  it.fails.each(PLACES.filter(({ latitude }) => Math.abs(latitude) < 45))(
-    "KNOWN: is blue while the sun is 12 degrees up in $name",
+  it.each(PLACES.filter(({ latitude }) => Math.abs(latitude) < 45))(
+    "is blue while the sun is 12 degrees up in $name",
     (day) => {
       forManyHours(day, (date, hour, times) => {
         if (getSunAt(date, day.latitude, day.longitude).height > 12) {

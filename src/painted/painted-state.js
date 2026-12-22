@@ -21,14 +21,7 @@ import { addMoonToSky, getMoonPlace, getMoonStrength } from "../world/sky/moon.j
 import { isAuroraPlace } from "../world/sky/northern-lights.js";
 import { getStarTurn } from "../world/globe/sky-bodies.js";
 import { getSkyColors } from "../world/sky/sky-colors.js";
-import {
-  getExactSkyLightPosition,
-  getPlaceInPicture,
-  getSunAzimuth,
-  getSunDate,
-  getSunHeight,
-  isSunUp,
-} from "../world/sky/sun.js";
+import { TWILIGHT_DEGREES, getPlaceInPicture, getSunDate, getSunPlace } from "../world/sky/sun.js";
 import { getSnowfallShare } from "../world/weather/snow.js";
 import { getStrike } from "../world/weather/thunder.js";
 import { getShownWeatherKind, getWeatherLook, weather } from "../world/weather/weather.js";
@@ -124,14 +117,11 @@ const toUnits = ({ x, y }) => ({ x: x * UNITS_PER_STEP, y: (y - VIEW_TOP) * UNIT
 // The sky of an hour: { hour, sunTimes, colors, isSun, sun, moon, light }. sun and moon: { x, y } in units, in a picture that
 // looks to the noon sun, and { height, azimuth } for one with a compass of its own. moon has its phase and tilt too (see
 // getMoonPlace in world/sky/moon.js). light: the one of them that lights the land, or null in a night with no moon.
+// isSun: it is the sun, also while its light still comes from behind the horizon, in the civil twilight.
 export function getPaintedSky({ hour, sunTimes, moon, look }) {
-  const isSun = isSunUp(hour, sunTimes);
-  const height = getSunHeight(hour, sunTimes);
-  const sun = {
-    ...toUnits(getExactSkyLightPosition(hour, sunTimes)),
-    height,
-    azimuth: getSunAzimuth(hour, sunTimes),
-  };
+  const sunPlace = getSunPlace(hour, sunTimes);
+  const isSun = sunPlace.height > -TWILIGHT_DEGREES;
+  const sun = { ...toUnits(getPlaceInPicture(sunPlace, sunTimes.latitude)), ...sunPlace };
   const moonPlace = getMoonPlace(hour, sunTimes, moon);
   const moonNow = {
     ...toUnits(getPlaceInPicture(moonPlace, sunTimes.latitude)),
@@ -143,7 +133,7 @@ export function getPaintedSky({ hour, sunTimes, moon, look }) {
     hour,
     sunTimes,
     isSun,
-    sunHeight: height,
+    sunHeight: sun.height,
     sun,
     moon: moonNow,
     light: isSun ? sun : moonPlace.isUp ? moonNow : null,

@@ -1,15 +1,9 @@
-// The sky for every season: its colors for each time of day, and the sun.
+// The sky for every season: its colors for each height of the sun, and the sun.
 
 import { HORIZON_Y, ctx } from "../drawing/canvas.js";
 import { mixColorSets } from "../drawing/colors.js";
 import { drawBands, drawCircle } from "../drawing/shapes.js";
-import {
-  GOLDEN_HOURS,
-  TWILIGHT_HOURS,
-  getHoursFromNoon,
-  getSunHeight,
-  getTimeOfDay,
-} from "./sun.js";
+import { getHoursFromNoon, getSunHeight } from "./sun.js";
 
 // tint and tintAmount color the ground: dark blue at night, warm at dusk.
 // starBrightness goes from 0 (no stars) to 1 (all stars).
@@ -40,6 +34,20 @@ const SKY_COLORS = {
     tintAmount: 0,
     starBrightness: 0,
   },
+  // The last hour of the sun: still blue above, and warm where the sun is.
+  golden: {
+    bands: ["#3b66b4", "#4b78bf", "#6389c4", "#8099c4", "#a2a9bf", "#c6b6b2", "#e6c09b", "#f7c684"],
+    sun: "#ffe7a4",
+    sunGlow: "#ffd08a",
+    cloud: "#e6c6b8",
+    cloudLight: "#fff0d8",
+    cloudShadow: "#a58fae",
+    reflection: "#ffe0a0",
+    bird: "#312c44",
+    tint: "#ffb070",
+    tintAmount: 0.18,
+    starBrightness: 0,
+  },
   dusk: {
     bands: ["#2b1b4a", "#3d2260", "#5a2a6e", "#7f3370", "#a8426c", "#d05a63", "#ee7d5a", "#f9a65a"],
     sun: "#ffd27a",
@@ -52,6 +60,20 @@ const SKY_COLORS = {
     tint: "#8c285a",
     tintAmount: 0.4,
     starBrightness: 0,
+  },
+  // The blue hour, when the sun is well under the horizon.
+  blue: {
+    bands: ["#141a45", "#1a2352", "#232e62", "#303b74", "#454a84", "#635a8c", "#8c6a86", "#b87f74"],
+    sun: "#ffd27a",
+    sunGlow: "#e8a070",
+    cloud: "#4c4a7e",
+    cloudLight: "#77689a",
+    cloudShadow: "#332f62",
+    reflection: "#e0c0b8",
+    bird: "#16142c",
+    tint: "#3a3f7a",
+    tintAmount: 0.5,
+    starBrightness: 0.25,
   },
   night: {
     bands: ["#0b0b1f", "#0f1029", "#131533", "#171a3d", "#1c2047", "#212651", "#272c5b", "#2d3365"],
@@ -72,72 +94,51 @@ const SKY_COLORS = {
 export const SUN_RADIUS = 24;
 const SUN_GLOW_RADIUS = 30;
 
-// Each change from one time of day to the next fades over this many hours.
-const SKY_FADE_HOURS = 1;
+// Which colors the sky has at a height of the sun, in degrees over the horizon. It is blue until the sun is low, because only
+// then its light goes a long way through the air. Then it follows the twilights: the civil one ends at -6 with the first
+// stars, and at -10 all of them are out. The same height takes minutes at the equator, and the whole night in June in Oslo.
+const EVENING = [
+  [8, "day"],
+  [3, "golden"],
+  [-1, "dusk"],
+  [-6, "blue"],
+  [-10, "night"],
+];
+const MORNING = [
+  [8, "day"],
+  [1, "dawn"],
+  [-6, "blue"],
+  [-10, "night"],
+];
+// Around noon and around midnight a low sun is neither in the evening nor in the morning. One turns into the other over so
+// many hours.
+const TURN_HOURS = 4;
+// The colors change in steps that no eye sees, so what is painted with them can stay for a while.
+const HEIGHT_STEPS = 10;
+const TURN_STEPS = 20;
 
-// The sky still has some light while the sun is less than this many degrees under the horizon (the
-// civil twilight). A sun less than this many degrees over the horizon gives the warm light of dusk.
-const TWILIGHT_DEGREES = 6;
-
-// The sky near the poles, on a day with no sunrise or no sunset. It follows the real height of the sun.
-// In a polar night, the sky turns toward the dawn colors around midday while the sun is less than
-// TWILIGHT_DEGREES under the horizon, the more the closer it is. Under the midnight sun, the sky turns
-// toward the dusk colors around midnight while the sun is low.
-function getPolarSkyColors(hour, sunTimes) {
-  const sunHeight = getSunHeight(hour, sunTimes);
-  if (sunTimes.polar === "night") {
-    const twilightShare = Math.min(1, Math.max(0, 1 + sunHeight / TWILIGHT_DEGREES));
-    return mixColorSets(SKY_COLORS.night, SKY_COLORS.dawn, twilightShare);
+function getColorsAt(course, height) {
+  const next = course.findIndex(([from]) => from <= height);
+  if (next === 0) {
+    return SKY_COLORS[course[0][1]];
   }
-  const lowSunShare = Math.min(1, Math.max(0, 1 - sunHeight / TWILIGHT_DEGREES));
-  return mixColorSets(SKY_COLORS.day, SKY_COLORS.dusk, lowSunShare);
+  if (next < 0) {
+    return SKY_COLORS[course.at(-1)[1]];
+  }
+  const [above, first] = course[next - 1];
+  const [under, second] = course[next];
+  return mixColorSets(SKY_COLORS[first], SKY_COLORS[second], (above - height) / (above - under));
 }
 
-// From this many degrees of latitude on, the nights of early and late summer never get dark: the sun is only a little under
-// the horizon.
-const WHITE_NIGHT_LATITUDE = 62;
-// The light of the evening turns into the light of the morning over this many hours around midnight.
-const MIDNIGHT_FADE_HOURS = 3;
-
-// The colors of the night. Near the poles they follow the height of the sun, like in a polar night.
-function getNightColors(hour, sunTimes) {
-  const share = Math.max(0, 1 + getSunHeight(hour, sunTimes) / TWILIGHT_DEGREES);
-  if (Math.abs(sunTimes.latitude) < WHITE_NIGHT_LATITUDE || share === 0) {
-    return SKY_COLORS.night;
-  }
-  const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const pastMidnight = hoursFromNoon > 0 ? hoursFromNoon - 12 : hoursFromNoon + 12;
-  const morning = Math.min(1, Math.max(0, 0.5 + pastMidnight / MIDNIGHT_FADE_HOURS));
-  const twilight = mixColorSets(SKY_COLORS.dusk, SKY_COLORS.dawn, morning);
-  return mixColorSets(SKY_COLORS.night, twilight, Math.min(1, share));
-}
-
-// Returns the sky colors for an hour. Near a change, such as dusk to night,
-// it mixes the two color sets, so the change is slow and smooth.
+// The sky colors for an hour, by the height of the sun.
 export function getSkyColors(hour, sunTimes) {
-  if (sunTimes.polar !== null) {
-    return getPolarSkyColors(hour, sunTimes);
-  }
-  // Counted from midday, so a sunset after midnight works too (see getHoursFromNoon in sun.js).
+  const height = Math.round(getSunHeight(hour, sunTimes) * HEIGHT_STEPS) / HEIGHT_STEPS;
+  // From -12 to 12, so 6 hours are the middle of a half day.
   const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const halfDay = sunTimes.halfDayHours;
-  const changes = [
-    { hoursFromNoon: -halfDay - TWILIGHT_HOURS, from: "night", to: "dawn" },
-    { hoursFromNoon: -halfDay + GOLDEN_HOURS, from: "dawn", to: "day" },
-    { hoursFromNoon: halfDay - GOLDEN_HOURS, from: "day", to: "dusk" },
-    { hoursFromNoon: halfDay + TWILIGHT_HOURS, from: "dusk", to: "night" },
-  ];
-
-  const sets = { ...SKY_COLORS, night: getNightColors(hour, sunTimes) };
-  for (const change of changes) {
-    const fadeStart = change.hoursFromNoon - SKY_FADE_HOURS / 2;
-    const fadeEnd = change.hoursFromNoon + SKY_FADE_HOURS / 2;
-    if (hoursFromNoon >= fadeStart && hoursFromNoon < fadeEnd) {
-      const amount = (hoursFromNoon - fadeStart) / SKY_FADE_HOURS;
-      return mixColorSets(sets[change.from], sets[change.to], amount);
-    }
-  }
-  return sets[getTimeOfDay(hour, sunTimes)];
+  const untilTurn = 6 - Math.abs(Math.abs(hoursFromNoon) - 6);
+  const own = Math.round(Math.min(1, 0.5 + untilTurn / TURN_HOURS) * TURN_STEPS) / TURN_STEPS;
+  const [now, other] = hoursFromNoon < 0 ? [MORNING, EVENING] : [EVENING, MORNING];
+  return mixColorSets(getColorsAt(other, height), getColorsAt(now, height), own);
 }
 
 export function drawSky(skyColors) {

@@ -1,5 +1,5 @@
-// Where the moon really stands between the stars, from the date. The low precision formula of the Astronomical Almanac
-// (page D22, good to 0.3 degrees for the direction).
+// Where the sun and the moon really stand between the stars, from the date. The low precision formulas of the Astronomical
+// Almanac: the sun of page C5, good to 0.01 degrees, and the moon of page D22, good to 0.3 degrees.
 
 import { toRadians, wrap } from "../../core/math.js";
 
@@ -22,9 +22,20 @@ function toEquator(longitude, latitude) {
   return { rise: toDegrees(Math.atan2(y, x)), declination: toDegrees(Math.asin(z)) };
 }
 
+// Where an even sun would be on its way around the sky, and where the real one is.
+const getMeanLongitude = (days) => 280.46 + 0.9856474 * days;
+
 function getSunLongitude(days) {
   const anomaly = 357.528 + 0.9856003 * days;
-  return 280.46 + 0.9856474 * days + 1.915 * sin(anomaly) + 0.02 * sin(2 * anomaly);
+  return getMeanLongitude(days) + 1.915 * sin(anomaly) + 0.02 * sin(2 * anomaly);
+}
+
+// The sun of a moment: { declination (how far north or south of the equator it is, in degrees), early (how many hours it stands
+// highest before an even clock says noon) }.
+export function getSun(date) {
+  const days = getDays(date);
+  const { rise, declination } = toEquator(getSunLongitude(days), 0);
+  return { declination, early: toHalfTurn(getMeanLongitude(days) - rise) / 15 };
 }
 
 // The moon of a moment, the same for the whole Earth:

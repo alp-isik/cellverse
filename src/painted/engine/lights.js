@@ -21,7 +21,10 @@ export function getSkyValues(state, hour) {
     uBands: hour.bands.map(toLight),
     uGlow: toLight(hour.glow),
     uSun: toLight(mix(hour.sun, [255, 226, 130], hour.lowSun * 0.4)),
-    uPower: (sky.isSun ? 1 : 0.42 * hour.lightStrength) * (1 - Math.min(1, weather.cover * 1.1)),
+    // The glow of the sun stays over the horizon for a while when it is down.
+    uPower:
+      (sky.isSun ? step(sky.sunHeight, -6, 0) : 0.42 * hour.lightStrength) *
+      (1 - Math.min(1, weather.cover * 1.1)),
     uIsSun: sky.isSun,
     uLowSun: hour.lowSun,
     uBeams: hour.beams,
@@ -29,7 +32,7 @@ export function getSkyValues(state, hour) {
     uCover: weather.cover,
     uDark: sky.isSun
       ? 0
-      : hour.night * (1 - Math.sqrt(sky.colors.lightStrength)) * (1 - weather.cover),
+      : step(hour.night, 0.25, 1) * (1 - Math.sqrt(sky.colors.lightStrength)) * (1 - weather.cover),
     ...getMoonLook(sky.moon),
     uAurora: aurora,
     // A shape under 0: no bolt, only light in the clouds.
@@ -123,8 +126,8 @@ const HEAPS_GONE = 0.97;
 
 // The sun of the painted land stands high at our left behind us by day, so clouds are lit on the side that we see. A low sun
 // and the moon stand before us, where they are in the picture.
-function getToLight([x], isSun, lowSun) {
-  const front = isSun ? lowSun : 0.7;
+function getToLight([x], { isSun, sunHeight }, lowSun) {
+  const front = !isSun ? 0.7 : sunHeight < 0 ? 1 : lowSun;
   const way = [
     ((x - WIDTH / 2) / 320) * (0.55 + 0.6 * front) - 0.55 * (1 - front),
     0.62 - 0.57 * front,
@@ -146,7 +149,7 @@ export function getCloudValues({ sky, weather, time, carried }, hour, disc, { ro
     uHeaps: [amount, 0.75 + 1.35 * step(weather.clouds, 0.15, 0.7)],
     uHigh: isClosed ? [0, 0] : [weather.highClouds, 0.7 * step(weather.highClouds, 0.45, 0.9)],
     uHighWay: [0.94, 0.34],
-    uToLight: getToLight(disc, sky.isSun, hour.lowSun),
+    uToLight: getToLight(disc, sky, hour.lowSun),
   };
 }
 

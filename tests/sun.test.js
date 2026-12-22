@@ -133,21 +133,23 @@ describe("a white night", () => {
     return getSkyColors(times.solarNoon + 12, times).starBrightness;
   };
 
-  it("never gets dark in June in Reykjavik or Nuuk, but does in September and in Oslo", () => {
+  it("never gets dark in June in Reykjavik, Nuuk or Oslo, but does in September", () => {
     expect(getMidnight(5, 64.2)).toBeLessThan(0.6);
     expect(getMidnight(8, 64.2)).toBe(1);
-    expect(getMidnight(5, 59.9)).toBe(1);
+    // The sun of Oslo is 7 degrees under the horizon then: a few stars, and light in the north.
+    expect(getMidnight(5, 59.9)).toBeLessThan(0.6);
+    expect(getMidnight(8, 59.9)).toBe(1);
     // In the south it is the other way around.
     expect(getMidnight(11, -64.2)).toBeLessThan(0.6);
   });
 });
 
 describe("a sunset after midnight", () => {
-  // Tromsø on 18 May, 2 days before the midnight sun: the sun sets at about 00:18 and rises at about
-  // 01:03, so it is only under the horizon for 45 minutes.
+  // Tromsø on 17 May, the last day before the midnight sun: the sun sets at about 00:13 and rises at about
+  // 01:08, so it is only under the horizon for 55 minutes.
   function getTromsoMayTimes() {
     setShownTimeZone("Europe/Oslo");
-    return getSunTimes(new Date("2026-05-18T10:00:00Z"), TROMSO.latitude, TROMSO.longitude);
+    return getSunTimes(new Date("2026-05-17T10:00:00Z"), TROMSO.latitude, TROMSO.longitude);
   }
 
   it("keeps the sun up just after midnight, low in the west", () => {

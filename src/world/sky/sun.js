@@ -8,29 +8,19 @@ import { easeInOut, toRadians, wrap } from "../../core/math.js";
 import { getPlaceSeasons } from "../../place/climate.js";
 import { getMiddleMonthOf } from "../../place/climate-rules.js";
 import { place } from "../../place/place.js";
-import { getPlaceInSky, toHalfTurn } from "./almanac.js";
+import { getPlaceInSky, getSun, toHalfTurn } from "./almanac.js";
 
 // How high the sun or moon climbs above the horizon, in grid steps.
 // SUN_ARC_HEIGHT is for a sun straight overhead. A lower sun climbs less. The screen shows the sky
 // from row VIEW_TOP down (see canvas.js). With this arc, the summer sun of Oslo at noon fits under the
 // top of the screen with its glow. A higher sun reaches past it.
 const SUN_ARC_HEIGHT = 70;
-const MIN_SUN_ARC_HEIGHT = 10;
-const MOON_ARC_HEIGHT = 70;
 
-// Dawn starts this many hours before sunrise. Dusk ends this many hours after sunset.
-export const TWILIGHT_HOURS = 0.5;
-// Dawn and dusk last this many hours while the sun is up.
-export const GOLDEN_HOURS = 1.5;
+const HOUR_MS = 60 * 60 * 1000;
 
-// The day of the year in the shown time zone: 1 on 1 January. It counts in UTC, so a clock change
-// does not make a day 23 hours long.
-function getDayOfYear(date) {
-  const shown = toShownTime(date);
-  const millisecondsPerDay = 24 * 60 * 60 * 1000;
-  const shownDay = Date.UTC(shown.getFullYear(), shown.getMonth(), shown.getDate());
-  return (shownDay - Date.UTC(shown.getFullYear(), 0, 0)) / millisecondsPerDay;
-}
+// The sky still has light while the sun is less than this many degrees under the horizon (the civil twilight), and a sun less
+// than this many degrees over it gives a warm light.
+export const TWILIGHT_DEGREES = 6;
 
 // Returns the sun times of a day, as local decimal hours, for example 8.5 for 08:30:
 // - sunrise, sunset and solarNoon, the hour when the sun is highest. A sunrise can be before 0 and a
@@ -41,23 +31,17 @@ function getDayOfYear(date) {
 //   set (midnight sun), and null on other days. A polar night has its sunrise and sunset at midday, so
 //   the day lasts 0 hours. A midnight sun has them 12 hours before and after midday, so it lasts 24.
 // - latitude and declination, for getSunHeight.
-// This is the "sunrise equation". It is correct to within a few minutes.
+// The sun moves a little between the stars all day: it is taken at midday, so a day has one set of times.
 export function getSunTimes(date, latitude, longitude) {
-  const dayOfYear = getDayOfYear(date);
-
-  // How far north or south of the equator the sun is today, in degrees.
-  const sunDeclination = -23.44 * Math.cos(((2 * Math.PI) / 365) * (dayOfYear + 10));
-
-  // The sun runs up to 16 minutes early or late during the year.
-  const yearAngle = (2 * Math.PI * (dayOfYear - 81)) / 364;
-  const equationOfTimeMinutes =
-    9.87 * Math.sin(2 * yearAngle) - 7.53 * Math.cos(yearAngle) - 1.5 * Math.sin(yearAngle);
-
   // The sun times are in the shown time zone: the computer's own, or a searched city's (see time.js).
   const timeZoneHours = getShownUtcOffsetMinutes(date) / 60;
-  const solarNoonAnyDay = 12 - longitude / 15 - equationOfTimeMinutes / 60 + timeZoneHours;
+  const shown = toShownTime(date);
+  const midnight = Date.UTC(shown.getFullYear(), shown.getMonth(), shown.getDate());
+  const meanNoon = 12 - longitude / 15;
   // Kept from 0 to 24: in Samoa (UTC+13 at 172 degrees west) the sum is about 36.5, a day too late.
-  const solarNoon = wrapHour(solarNoonAnyDay);
+  const noonHour = wrapHour(meanNoon + timeZoneHours) - timeZoneHours;
+  const { declination: sunDeclination, early } = getSun(new Date(midnight + noonHour * HOUR_MS));
+  const solarNoon = wrapHour(meanNoon + timeZoneHours - early);
   const sunTimes = {
     sunrise: solarNoon,
     sunset: solarNoon,
@@ -106,18 +90,13 @@ export function getSunHeight(hour, sunTimes) {
   return getSunPlace(hour, sunTimes).height;
 }
 
-// Where the sun is on the compass at an hour of the day, in degrees from the north over the east: 180 is the south.
-export function getSunAzimuth(hour, sunTimes) {
-  return getSunPlace(hour, sunTimes).azimuth;
-}
-
-// Both of them: { height, azimuth }.
+// The place of the sun: { height, azimuth }. azimuth: on the compass, in degrees from the north over the east: 180 is the south.
 export function getSunPlace(hour, sunTimes) {
   return getPlaceInSky((hour - sunTimes.solarNoon) * 15, sunTimes.declination, sunTimes.latitude);
 }
 
 // The hours from midday to the hour, from -12 to 12, counted around midnight. Near the midnight sun
-// weeks the sunset can be after midnight (Tromsø on 18 May: 24.3, so 00:18), and a sunrise can be
+// weeks the sunset can be after midnight (Tromsø on 17 May: 24.2, so 00:13), and a sunrise can be
 // before it. Counted from midday, 00:10 is just before that sunset, not 24 hours before it.
 export function getHoursFromNoon(hour, sunTimes) {
   return wrapHour(hour - sunTimes.solarNoon + 12) - 12;
@@ -152,64 +131,14 @@ export function getTimeOfDay(hour, sunTimes) {
   if (sunTimes.polar === "day") {
     return "day";
   }
-  const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const halfDay = sunTimes.halfDayHours;
-  if (hoursFromNoon < -halfDay - TWILIGHT_HOURS || hoursFromNoon >= halfDay + TWILIGHT_HOURS) {
+  const height = getSunHeight(hour, sunTimes);
+  if (height < -TWILIGHT_DEGREES) {
     return "night";
   }
-  if (hoursFromNoon < -halfDay + GOLDEN_HOURS) {
-    return "dawn";
-  }
-  if (hoursFromNoon < halfDay - GOLDEN_HOURS) {
+  if (height > TWILIGHT_DEGREES) {
     return "day";
   }
-  return "dusk";
-}
-
-// The sun (or the moon at night) moves in an arc:
-// it comes up on the left, is highest in the middle, and goes down on the right.
-// The sun's arc follows its real height, so a winter sun in the north stays low.
-// Under the midnight sun, the sun crosses the sky once in 24 hours, from one midnight (its sunrise) to the
-// next, at its real height: low at midnight and highest at midday. In a polar night, the moon does the
-// same, highest at midnight.
-// It gives whole grid steps. The painted views are finer: getExactSkyLightPosition has no steps, so there the sun glides.
-export function getSkyLightPosition(hour, sunTimes) {
-  return getLightPosition(hour, sunTimes, Math.round);
-}
-
-export function getExactSkyLightPosition(hour, sunTimes) {
-  return getLightPosition(hour, sunTimes, (value) => value);
-}
-
-function getLightPosition(hour, sunTimes, toStep) {
-  if (sunTimes.polar === "day") {
-    const dayProgress = wrapHour(hour - sunTimes.sunrise) / 24;
-    const sunHeight = toStep(SUN_ARC_HEIGHT * Math.sin(toRadians(getSunHeight(hour, sunTimes))));
-    return {
-      x: toStep(20 + dayProgress * (WIDTH - 40)),
-      y: HORIZON_Y - 6 - sunHeight,
-    };
-  }
-
-  const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
-  const halfDay = sunTimes.halfDayHours;
-  let progress;
-  let arcHeight;
-  if (isSunUp(hour, sunTimes)) {
-    progress = (hoursFromNoon + halfDay) / (2 * halfDay);
-    const realArcHeight = toStep(SUN_ARC_HEIGHT * Math.sin(toRadians(sunTimes.highestAngle)));
-    arcHeight = Math.max(MIN_SUN_ARC_HEIGHT, realArcHeight);
-  } else {
-    const nightLength = 24 - 2 * halfDay;
-    const hoursSinceSunset = wrapHour(hoursFromNoon - halfDay);
-    progress = hoursSinceSunset / nightLength;
-    arcHeight = MOON_ARC_HEIGHT;
-  }
-
-  return {
-    x: toStep(20 + progress * (WIDTH - 40)),
-    y: toStep(HORIZON_Y - 6 - Math.sin(progress * Math.PI) * arcHeight),
-  };
+  return getHoursFromNoon(hour, sunTimes) < 0 ? "dawn" : "dusk";
 }
 
 // A picture with no compass of its own looks to the noon sun: to the south, and in the south of the Earth to the north. It is
@@ -235,6 +164,12 @@ export function getPlaceInPicture({ height, azimuth }, latitude) {
     x: WIDTH / 2 + Math.sign(turn) * (WIDTH / 2 + SPARE) * way,
     y: HORIZON_Y - 6 - SUN_ARC_HEIGHT * Math.sin(toRadians(height)),
   };
+}
+
+// Where the sun stands in that picture, in whole grid steps. The painted views are finer.
+export function getSkyLightPosition(hour, sunTimes) {
+  const { x, y } = getPlaceInPicture(getSunPlace(hour, sunTimes), sunTimes.latitude);
+  return { x: Math.round(x), y: Math.round(y) };
 }
 
 // Counted from 0: 0 is January. The middle month of each season in the north, by the calendar.

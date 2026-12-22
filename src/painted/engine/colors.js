@@ -53,6 +53,8 @@ const SNOW_DARK = [118, 146, 196];
 const SNOW_MIDDLE = [190, 208, 236];
 const SNOW_LIGHT = [250, 252, 255];
 // A bare crown far away: too small for its twigs, only their color.
+// The civil twilight ends when the sun is so many degrees under the horizon.
+const TWILIGHT = 6;
 const TWIGS = [112, 98, 96];
 const LEAF_COLORS = [
   [255, 208, 62],
@@ -100,11 +102,15 @@ export function getHour(sky, cover) {
   const bands = colors.bands.map(toRgb);
   const horizon = bands[7];
   const tint = toRgb(colors.tint);
-  // 1 when the sun is on the horizon, 0 from 14 degrees up. After the sun is gone the land keeps its colors for a
-  // while, but there are no sunbeams.
-  const lowSun = sky.isSun ? clamp(1 - sky.sunHeight / 14) : clamp(1 + sky.sunHeight / 7) * 0.8;
+  // 1 when the sun is on the horizon, and 0 from 14 degrees up. After the sun is gone the land keeps its colors until the
+  // end of the civil twilight, but there are no sunbeams.
+  const { sunHeight } = sky;
+  const lowSun = clamp(sunHeight < 0 ? 1 + sunHeight / TWILIGHT : 1 - sunHeight / 14);
   const beams = sky.isSun ? clamp((sky.sunHeight + 1) / 3) * (1 - cover) : 0;
-  const moon = sky.isSun ? 0 : night * colors.lightStrength;
+  // The light of the sun on the water goes when the sun does, and the one of the moon comes when it gets dark.
+  const share = sky.isSun ? step(sunHeight, -1, 1) : step(-sunHeight, TWILIGHT, 9);
+  const lightStrength = colors.lightStrength * share;
+  const moon = sky.isSun ? 0 : night * lightStrength;
   const right = clamp(0.5 + ((sky.light?.x ?? 320) - 320) / 220);
   const rim = Math.max(lowSun * beams, 0.42 * moon);
   const isDay = 1 - clamp(colors.tintAmount * 2.5);
@@ -140,7 +146,7 @@ export function getHour(sky, cover) {
     ),
     // The light of the sun or the moon on the water.
     light: toRgb(colors.reflection),
-    lightStrength: colors.lightStrength,
+    lightStrength,
     cloud: {
       shade: toRgb(colors.cloudShadow),
       middle: toRgb(colors.cloud),

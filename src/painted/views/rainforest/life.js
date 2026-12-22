@@ -396,7 +396,7 @@ export function makeLife({ stage }) {
   // They leave their tree when the sun is down, a long stream over the forest, and come home before it is light.
   function drawBats({ time, clock, hour, weather, sun, place }) {
     const { bats = 0 } = LANDS[getLand(place)];
-    const isDusk = !sun.isSun && hour.night > 0.1 && hour.night < 0.96;
+    const isDusk = sun.height < -1 && hour.night > 0.1 && hour.night < 0.96;
     if (bats === 0 || !isDusk || weather.rain > 0.4 || weather.isStormy) {
       return;
     }
