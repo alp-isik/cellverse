@@ -4,7 +4,7 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest, the savanna, the rice steps, the dry hills and the rainforest (`src/painted/painted-scenes.js`).
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest, the savanna, the rice steps, the dry hills, the rainforest and the oasis (`src/painted/painted-scenes.js`).
 
 Last update: 2026-12-22.
 
@@ -53,7 +53,7 @@ Last update: 2026-12-22.
 
 ## Dry (Cairo, Dubai, Riyadh, Ulaanbaatar)
 
-- [x] Hot desert: dunes, an oasis with date palms (`desert.js`)
+- [x] Hot desert: a giant dune, an oasis with date palms (painted; drawn: `desert/`)
 - [ ] Desert coast city: sea, sand, a corniche
 - [ ] Steppe, summer: wide dry grass
 - [ ] Steppe, winter: thin snow, wind

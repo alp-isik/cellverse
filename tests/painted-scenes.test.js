@@ -189,6 +189,23 @@ describe("getPaintedScene", () => {
     expect(getViewOf("rainforest")).toBe(null);
   });
 
+  it("shows the oasis in the 4 scenes of a hot desert, also in a big city by the sea", () => {
+    place.city = { name: "Dubai", population: 3000000 };
+    getLandAt.mockReturnValue(FLAT_COAST);
+    const seasons = {
+      desertSpring: "spring",
+      desert: "summer",
+      desertAutumn: "autumn",
+      desertWinter: "winter",
+    };
+    for (const [name, season] of Object.entries(seasons)) {
+      expect(getPaintedScene(name)).toMatchObject({ season });
+      expect(getViewOf(name)).toBe("desert");
+    }
+    hasGraphicsCard.mockReturnValue(false);
+    expect(getViewOf("desert")).toBe(null);
+  });
+
   it("shows the lake park by a lake, and in a big city in every season but the summer by the sea", () => {
     getLandAt.mockReturnValue(BY_A_LAKE);
     expect(getViewOf("summerLake")).toBe("lake");
@@ -220,7 +237,7 @@ describe("getPaintedScene", () => {
 
   it("leaves the other scenes drawn, and all of them with ?painted=off", () => {
     getLandAt.mockReturnValue(FJORD);
-    for (const name of ["bay", "desert", null]) {
+    for (const name of ["bay", null]) {
       expect(getPaintedScene(name)).toBe(null);
     }
     history.replaceState(null, "", "/?painted=off");

@@ -1,6 +1,7 @@
 // The wind: the real wind speed, or the wind of the test weather. Pines sway harder, clouds drift
 // faster, falling leaves and petals blow further, and rain slants more.
 
+import { getTestValue } from "../../core/test-values.js";
 import { isNight } from "../sky/sky-colors.js";
 import { WEATHER_LOOKS, getTestWeatherKind, getWeatherLook, weather } from "./weather.js";
 
@@ -10,8 +11,12 @@ const CALM_WIND_SPEED = 10;
 const STORM_WIND_EXTRA = 30;
 const MAX_WIND_STRENGTH = 2.5;
 
-// The wind speed in km/h: from the test weather (?weather=), or the real one.
+// The wind speed in km/h: from ?wind=, from the test weather (?weather=), or the real one.
 export function getWindSpeed() {
+  const testSpeed = Number.parseFloat(getTestValue("wind"));
+  if (testSpeed >= 0) {
+    return testSpeed;
+  }
   const testKind = getTestWeatherKind();
   if (testKind !== null) {
     return WEATHER_LOOKS[testKind].wind;

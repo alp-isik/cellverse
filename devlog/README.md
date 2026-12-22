@@ -90,6 +90,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 82  | 2026-12-22 | [Repairs in the harbour and the valley](#82-repairs-in-the-harbour-and-the-valley)                                          |
 | 83  | 2026-12-22 | [A hill village between olive trees](#83-a-hill-village-between-olive-trees)                                                |
 | 84  | 2026-12-22 | [A rainforest from above](#84-a-rainforest-from-above)                                                                      |
+| 85  | 2026-12-22 | [An oasis under a giant dune](#85-an-oasis-under-a-giant-dune)                                                              |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -657,3 +658,16 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: a place in the rainforest far from the sea shows only this view, like Manaus, Kisangani or Kuching. By the sea it keeps its beach and its harbour. The drawn bay does not come there any more, so the tour has one look.
 - Fixed: in fog the river was bright blue. It mirrors the fog now.
 - Learned: the 2 paintings do not meet on every pixel. At the edge of water it shows at once, so the masks of the river come from both paintings.
+
+## 85. An oasis under a giant dune
+
+![The oasis by day, at sunset with the camels, and in a sandstorm](images/85-oasis.png)
+
+- Added: a painted hot desert. One giant dune with a knife-sharp crest, and at its foot a pool with date palms, small gardens and a mud-brick house.
+- Added: sand that moves. The wind takes it off the crest and lets it run over the ground in thin streaks. A strong wind makes a sandstorm: brown air that hides the land. At noon the hot air shakes over the horizon.
+- Added: the oasis lives. Camels come to drink, lie down and go on, a gardener hoes, children play ball, a family drinks tea on a rug, somebody climbs the dune, and a sandboard goes down its steep side. There are a donkey, doves, sandgrouse, a lizard and a fennec, and in America a roadrunner and a coyote.
+- Added: green dates in summer, ripe ones in autumn, and storks and swallows on their way in spring and autumn.
+- Added: `?wind=39` in the address, to see a strong wind on a calm day.
+- Changed: a hot desert shows it in every season, also a big city, like Cairo, Riyadh, Timbuktu or Phoenix.
+- Changed: smoke, dust, butterflies, swallows and circling birds are shared parts now. Before, each view had its own.
+- Learned: a family with a rug cannot walk into the picture. A truck stops before them, and when it drives on, they sit there.

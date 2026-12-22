@@ -5,12 +5,15 @@
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
+import { isIn } from "../../whole/calendar.js";
+import { drawCircling } from "../../whole/circling.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay, makeStrolls } from "../../whole/strolls.js";
+import { drawSwallows } from "../../whole/swallows.js";
 import { makeWalkers } from "../../whole/walkers.js";
 
 const HORIZON = 148;
@@ -35,17 +38,13 @@ const CLOUDS = [
   { piece: "cloudTower", x: 640, y: 50, size: 1, speed: 0.6, from: 0.5 },
 ];
 
-// The time of the year in months since 1 January, as in the north (yearMonth). A span can run over the new year.
+// When each of them is there, in months (see calendar.js).
 const HARVEST = [9.6, 12.4];
 const STORKS = [2.2, 8];
 const HOOPOES = [2.9, 9.2];
 const SWALLOWS = [2.5, 9.3];
 const TORTOISES = [2.3, 6.2];
 const FIREFLIES = [4.2, 6.3];
-
-function isIn([from, to], yearMonth) {
-  return (yearMonth >= from && yearMonth <= to) || yearMonth + 12 <= to;
-}
 
 const MILL = { x: 257.4, y: 43.6, far: getDepth(12.8) };
 const CHIMNEYS = [
@@ -444,24 +443,6 @@ export function makeLife({ stage, art, screen }) {
     floor.draw(piece, { ...place, x: place.x + across, side, alpha }, now);
   }
 
-  // Storks use the warm air over the hill: wide circles, no beat of a wing.
-  function drawFlyingStork({ seconds, seed }) {
-    const turn = seconds * 0.17 + seed;
-    const alpha = clamp(Math.min(seconds, 76 - seconds) / 2);
-    for (let i = 0; i < 2; i++) {
-      const own = turn + i * 2.4;
-      stage.add({
-        piece: "storkFlies",
-        x: 380 + 34 * i + (92 + 20 * i) * Math.cos(own),
-        foot: 52 + 17 * Math.sin(own) - 0.15 * seconds,
-        far: getDepth(14 + 4 * Math.sin(own)),
-        size: 0.32 + 0.07 * Math.sin(own),
-        side: Math.sin(own) > 0 ? -1 : 1,
-        alpha,
-      });
-    }
-  }
-
   function drawHoopoe(now) {
     const { time, hour, weather, yearMonth } = now;
     const isBad = weather.rain > 0.3 || weather.isStormy;
@@ -491,38 +472,6 @@ export function makeLife({ stage, art, screen }) {
       },
       now,
     );
-  }
-
-  // Fast bows over the terrace and around the houses, after flies.
-  function drawSwallows({ time, hour, weather, yearMonth }) {
-    const isBad = weather.rain > 0.5 || weather.isStormy;
-    if (!isIn(SWALLOWS, yearMonth) || hour.night > 0.15 || isBad) {
-      return;
-    }
-    const getPlace = (i, when) => ({
-      x: 320 + 360 * Math.sin(when * (0.31 + 0.04 * i) + i * 1.9),
-      y:
-        128 +
-        74 * Math.sin(when * (0.47 + 0.05 * i) + i * 2.7) +
-        30 * (getNoise(when / 2, i) - 0.5),
-    });
-    for (let i = 0; i < 5; i++) {
-      const own = getPlace(i, time);
-      const next = getPlace(i, time + 0.12);
-      const side = next.x > own.x ? 1 : -1;
-      const beats = getNoise(time * 0.9, 70 + i) > 0.42;
-      const isUp = beats && Math.floor(time * 11 + i) % 2 === 0;
-      const near = 0.5 + 0.5 * Math.sin(time * 0.23 + i * 1.3);
-      stage.add({
-        piece: isUp ? "swallowUp" : "swallowDown",
-        x: own.x,
-        foot: own.y,
-        far: getDepth(9 - 7.6 * near),
-        size: 0.42 + 0.55 * near,
-        side,
-        turn: Math.max(-0.6, Math.min(0.6, (next.y - own.y) * 0.14)) * side,
-      });
-    }
   }
 
   function drawTortoise(now) {
@@ -672,12 +621,14 @@ export function makeLife({ stage, art, screen }) {
       if (event.id === "tractor") {
         drawTractor(event, now);
       } else {
-        drawFlyingStork(event);
+        drawCircling(stage, { piece: "storkFlies", x: 380, y: 52, ...event });
       }
     }
     drawStork(now);
     drawHoopoe(now);
-    drawSwallows(now);
+    if (isIn(SWALLOWS, yearMonth)) {
+      drawSwallows(stage, { middle: 128, high: 74 }, now);
+    }
     drawTortoise(now);
     drawCat(now);
     drawFlowerVisitors(now);

@@ -73,6 +73,8 @@ function getPaintedSky({ hour, sunTimes, moonPhase, lightPosition }) {
 
 // The summer of engine/season.js: what a view shows that has a wet and a dry season.
 const SUMMER = 1;
+// The winter of a hot desert: some rain, fresh green and cool nights.
+const WARM_WINTER = 0.35;
 
 // The date at the place: { month (from 0), dayShare (how much of the month has passed) }.
 function getPaintedDate() {
@@ -97,6 +99,12 @@ function getPaintedStage(view, season, { month, dayShare }) {
     return {
       at: getGreenWinterStage(getNorthMonth(month, dayShare, place.latitude)),
       ...dryness,
+      snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
+    };
+  }
+  if (view.isWarmAllYear) {
+    return {
+      at: season === "winter" ? WARM_WINTER : SUMMER,
       snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
     };
   }

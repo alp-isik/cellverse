@@ -21,6 +21,10 @@ uniform float uCloudShade;
 uniform float uSkyFog;
 // How strong the light waves are that the wind sends over a plain of grass: 0 is none.
 uniform float uGrassWaves;
+// How much loose sand the wind blows over the ground, from 0 to 1.
+uniform float uSandDrift;
+// How much the hot air over the ground shakes what is far away, from 0 to 1.
+uniform float uHeat;
 // How many of the wild flowers are open, from 0 to 1. The others show the grass beside them. Under 0: the view has only
 // flowers that change their color with the season (see inSeason).
 uniform float uBloom;
@@ -92,9 +96,27 @@ ivec2 grassBeside(ivec2 at) {
   return at;
 }
 
+// Hot air lies on the ground: just over and under the horizon, thin rows of the picture move to the sides.
+vec2 inHeat(vec2 u) {
+  float near = 1.0 - smoothstep(0.0, 15.0, abs(u.y - uLevel));
+  if (uHeat <= 0.0 || near <= 0.0) return u;
+  float shake = noise(vec2(u.x / 21.0, u.y * 0.9 + uTime * 2.6)) + noise(vec2(u.x / 8.0 + 7.0, u.y * 1.7 + uTime * 4.3)) - 1.0;
+  return vec2(u.x + 1.9 * shake * near * uHeat, u.y);
+}
+
+// Loose sand runs over the ground in thin light streaks, close to the ground and faster than the ripples can follow.
+vec3 sandOver(vec3 day, vec2 u, float away) {
+  vec2 place = floorPlace(u.x, away);
+  float gust = windAt(u.x);
+  float lane = noise(vec2(place.x * 1.1 - uTime * 0.9, place.y * 7.0 + 0.5 * sin(place.x * 2.0)));
+  float grain = noise(vec2(place.x * 5.0 - uTime * 3.4, place.y * 23.0));
+  float streak = smoothstep(0.55, 0.85, lane * 0.62 + grain * 0.38 + 0.16 * (gust - 0.4));
+  return mix(day, vec3(1.0, 0.87, 0.64) * (0.35 + 0.65 * lightness(day) / 0.75), 0.75 * streak * uSandDrift);
+}
+
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
-  vec2 u = (vec2(p) + 0.5) / uPixels;
+  vec2 u = inHeat((vec2(p) + 0.5) / uPixels);
   ivec2 at = onArt(ivec2(u * uScale));
   gl_FragDepth = texelFetch(uMask, at, 0).g;
   // A new season comes in clumps. Until then a pixel keeps the old one.
@@ -154,6 +176,8 @@ void main() {
       float gust = noise(vec2(place.x * 0.8 - uTime * 0.42, place.y * 0.35)) * 0.7 + noise(vec2(place.x * 2.6 - uTime * 1.1, place.y * 1.1)) * 0.3;
       day *= 1.0 + uGrassWaves * (smoothstep(0.42, 0.78, gust) - 0.3) * windAt(u.x);
     }
+    // Only over level ground: a dune rises out of the floor.
+    if (kind == SAND && uSandDrift > 0.0 && abs(far - depthOf(floorAway(u.y))) < 0.02) day = sandOver(day, u, awayOf(far));
     float face = more.b * 2.0 - 1.0;
     float own = lightness(day);
     // The mask counts to 1.2. Single pixels turn a bit earlier or later than the ones around them.

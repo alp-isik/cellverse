@@ -122,6 +122,22 @@ function getPaintedCases() {
   add("rainforest-congo-bats", { ...congo, date: high, hour: 18.6, seconds: 60 });
   add("rainforest-borneo", { ...borneo, date: high, hour: 16, seconds: 200 });
   add("rainforest-kuala-lumpur", { ...borneo, date: high, hour: 12, skyline: "MY/Kuala Lumpur" });
+  // The desert looks nearly the same all year. Al Kharj is a small town, Cairo has a skyline.
+  const dunes = { view: "desert", climate: "desert" };
+  const oasis = { ...dunes, at: "24.1,47.3", zone: "Asia/Riyadh", place: "SA/Al Kharj" };
+  const arizona = { ...dunes, at: "33.4,-112.6", zone: "America/Phoenix", place: "US/Buckeye" };
+  add("desert-day", { ...oasis, date: "2026-10-10", hour: 13 });
+  add("desert-dawn", { ...oasis, date: "2026-05-02", hour: 5.5 });
+  add("desert-dusk", { ...oasis, date: "2026-05-02", hour: 17.6, seconds: 150 });
+  add("desert-night", { ...oasis, date: "2026-05-01", hour: 23, seconds: 30 });
+  add("desert-tea", { ...oasis, date: "2026-05-10", hour: 18.8, seconds: 60 });
+  add("desert-dust", { ...oasis, date: "2026-04-10", hour: 14, wind: 39 });
+  add("desert-overcast", { ...oasis, date: "2026-12-10", hour: 11, weather: "overcast" });
+  add("desert-rain", { ...oasis, date: "2026-01-20", hour: 12, weather: "rain" });
+  add("desert-fog", { ...oasis, date: "2026-01-10", hour: 9, weather: "fog" });
+  add("desert-pixel", { ...oasis, date: "2026-10-10", hour: 13, quality: "pixel" });
+  add("desert-arizona", { ...arizona, date: "2026-05-02", hour: 8, seconds: 110 });
+  add("desert-cairo", { ...dunes, date: "2026-04-24", hour: 10, skyline: "EG/Cairo" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

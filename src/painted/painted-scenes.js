@@ -1,5 +1,5 @@
 // Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach, the
-// harbour, the mountain valley, the savanna, the rice steps, the dry hills or the rainforest. The scene (a key of SCENES in
+// harbour, the mountain valley, the savanna, the rice steps, the dry hills, the rainforest or the oasis. The scene (a key of SCENES in
 // world/scenes/scene-table.js) gives the season, and the land and the climate of the place give the view. The other
 // scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
@@ -14,9 +14,10 @@ import {
 import { getLandAt, getWaterKind } from "../place/land.js";
 import { place } from "../place/place.js";
 import { isBigCity } from "../world/city/skyline.js";
-import { isInRiceHills } from "../world/season.js";
+import { DESERT_SCENE_OF_SEASON, isInRiceHills } from "../world/season.js";
 import { hasGraphicsCard } from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
+import { desert } from "./views/desert/view.js";
 import { fjord } from "./views/fjord/view.js";
 import { forest } from "./views/forest/view.js";
 import { harbour } from "./views/harbour/view.js";
@@ -27,7 +28,19 @@ import { rice } from "./views/rice/view.js";
 import { savanna } from "./views/savanna/view.js";
 import { valley } from "./views/valley/view.js";
 
-const VIEWS = { lake, fjord, forest, beach, harbour, valley, savanna, rice, hills, rainforest };
+const VIEWS = {
+  lake,
+  fjord,
+  forest,
+  beach,
+  harbour,
+  valley,
+  savanna,
+  rice,
+  hills,
+  rainforest,
+  desert,
+};
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
 const SEASONS = {
@@ -39,6 +52,10 @@ const SEASONS = {
   mildWinter: "mildWinter",
   dryHills: "summer",
   rainforest: "summer",
+  desertSpring: "spring",
+  desert: "summer",
+  desertAutumn: "autumn",
+  desertWinter: "winter",
   // The harbour of a big warm city.
   harbour: "summer",
 };
@@ -51,7 +68,8 @@ const VALLEY_RELIEF_M = 1000;
 const HARBOUR_PEOPLE = 10000;
 
 // These scenes have no other painted view, so without the graphics card their drawn ones show.
-const ONLY_WHOLE = ["harbour", "dryHills", "rainforest"];
+const DESERTS = Object.values(DESERT_SCENE_OF_SEASON);
+const ONLY_WHOLE = ["harbour", "dryHills", "rainforest", ...DESERTS];
 
 function isSteepCoast(land, waterKind) {
   return (
@@ -99,6 +117,9 @@ function pickView(sceneName) {
   }
   if (sceneName === "rainforest") {
     return rainforest;
+  }
+  if (DESERTS.includes(sceneName)) {
+    return desert;
   }
   if (isSeaScene || (waterKind === "sea" && !isCity)) {
     if (isSteepCoast(land, waterKind)) {
