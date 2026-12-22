@@ -163,9 +163,9 @@ export const CITIES = [
       {
         view: primrose,
         name: "Primrose Hill",
-        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
+        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow", "fog"] }],
       },
-      // The river in the rain, in fog, under a grey sky, in the gold light of the evening and at night.
+      // The river in the rain, under a grey sky, in the gold light of the evening and at night.
       { view: thames, name: "the Thames at Westminster" },
     ],
   },
