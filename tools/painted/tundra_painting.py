@@ -241,6 +241,9 @@ def describe(p):
     # How far the shore is from each pixel of the bay.
     land = ~water & ~sky
     # The bay goes on past the right edge of the picture.
+    # The boulders stand before it, and no wave breaks on them.
+    for outline, _ in BOULDERS:
+        land &= ~widen(p.on_sheet(*outline), 6)
     wide = np.concatenate([land, land[:, ::-1]], 1)
     shore = get_distance_to(wide, round(SHORE_UNITS * p.unit))[:, : p.shape[1]]
     shore = shore / p.unit / SHORE_UNITS

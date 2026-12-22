@@ -167,7 +167,7 @@ SHADOW_ROW = 787
 def take_out_shadow(p):
     """The corner stays a bit darker than the rest, but the shadow comes softly."""
     sheet_x, sheet_y = p.x * p.unit, p.y * p.unit + SHEET_TOP
-    in_shadow = sheet_y > SHADOW_ROW
+    in_shadow = np.clip((sheet_y - SHADOW_ROW + 4) / 5, 0, 1)
     side = np.clip((560 - sheet_x) / 420, 0, 1)
     deep = np.clip((sheet_y - SHADOW_ROW) / 150, 0, 1)
     light = 1 + 0.4 * side * (1 - 0.72 * deep) * in_shadow
@@ -284,7 +284,8 @@ def describe(p):
         fan = (aside**2 + high**2 < 1.1) & in_box(left, right, top, bottom)
         tuft = clean(widen(fan & straw, 2), 3) & fan & ~p.has('rock', 'path')
         p.sway[tuft] = (np.clip(1.5 / foot_of(foot), 0.2, 0.9) * (0.2 + 0.8 * high))[tuft]
-        p.away[tuft] = foot_of(foot) * 0.99
+        # Only the blades stand up. The ground between them stays the floor, or a cloud would leave a hole in its shadow.
+        p.away[fan & straw] = foot_of(foot) * 0.99
         # They look out of thin snow.
         p.snow_late[tuft] = 0.22
 

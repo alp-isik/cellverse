@@ -11,6 +11,16 @@ Last update: 2026-12-22.
 In this order. Each item with "plan first" needs a plan before the build.
 
 - [ ] **The painted landscapes**, on the branch `painted`. It goes to `main`, and live, when all 11 scenes that the page shows now are painted, so the tour never mixes two looks. [How a view is made](docs/painted-views.md).
+  - [ ] **What is missing before `painted` can go to `main`.** The real rules were walked over 326 cities on all continents, in each season they have (2026-12-22). In 282 of them the whole tour is painted, and in 44 it is not. The network was off: lakes and rivers come from the land files, not from OpenStreetMap.
+    1. **The green bay is the only drawn scene left, and all 44 have it.** Their other scenes are painted, so their tour mixes 2 looks. The reason is always the same: it is summer there all year, with no rainforest and no savanna inland, and the bay is their second summer scene (`MORE_SUMMER_SCENES` in `world/season.js`). The smallest way out: these places do without the bay. The better one: paint it.
+       - By the sea, 27: Yangon, Manila, Port Moresby, Mumbai, Chennai, Accra, Mogadishu, Mombasa, Dar es Salaam, Zanzibar, Luanda, Port Louis, Miami, Honolulu, Cancún, Panama City, Havana, Kingston, Santo Domingo, San Juan, Bridgetown, Cartagena, Fortaleza, Recife, Rio de Janeiro, Darwin, Cairns.
+       - Inland, 17: Bangkok, Chiang Mai, Ho Chi Minh City, Phnom Penh, Siem Reap, Vientiane, Mandalay, Bengaluru, Hyderabad, Mérida, San Salvador, Tegucigalpa, Managua, Caracas, Santa Cruz, Brasília, Cuiabá.
+       - A small town has it too: with 3,000 people in every one of the 326 places, 37 show the bay.
+    2. **The same 17 inland cities show the harbour with its big sea ship**, some of them over 1,000 km from the sea. The rule asks only for a big city.
+    3. **Painted, but not true: the lake park with its spruces in 58 warm cities** (no month under 10 °C), like Hanoi, Delhi, Dhaka, Kolkata, Taipei, Hong Kong, Mexico City, Addis Ababa, São Paulo, Buenos Aires, Houston, Sydney or Antofagasta. No look is mixed, but no spruce grows there. It needs a warm park or a plain with fields.
+    4. **A desert city by the sea shows only the oasis**: 9 of them, like Lima, Doha, Jeddah, Muscat and Karachi.
+    5. **Without a graphics card**, the summer by the sea, the dry hills, the rainforest, the desert and the harbour are drawn, and the lake park is painted. Say yes to that mix, or show only drawn scenes there.
+    6. The size of the first load on a phone, new GIFs for the README, and a look at the page on a real phone.
   - [x] 1. The lake park: spring, summer, autumn, winter and the mild winter.
   - [x] 2 to 4. The fjord with the lighthouse, the forest with the hanging bridge, the beach with the big wave.
   - [x] 5. The harbour with the red ship.

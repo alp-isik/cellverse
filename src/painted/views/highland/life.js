@@ -530,7 +530,11 @@ export function makeLife({ stage }) {
         const fold = 0.86 + 0.14 * flutter;
         stage.addLine(at, middle, { width: 5, color: color.map((c) => c * 0.98), far });
         const end = { x: at.x + lean, y: at.y + 6.5 - 0.5 * gust };
-        stage.addLine(middle, end, { width: 5, color: color.map((c) => c * fold), far });
+        stage.addLine({ x: middle.x, y: middle.y - 0.5 }, end, {
+          width: 5,
+          color: color.map((c) => c * fold),
+          far,
+        });
       }
     });
   }
