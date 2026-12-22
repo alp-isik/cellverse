@@ -126,6 +126,7 @@ export function makeLife({ stage, art }) {
         uStreaks: FAR_LIGHTS.map((x, i) => [x, FAR_ROW, 1.8, 0.42 * flicker(i)]),
       },
       sounds: {
+        isSilentNight: true,
         water: { volume: 0.02 + 0.06 * lap, hertz: 360 + 300 * lap, deep: 0.05 + 0.08 * lap },
         leaves: 0.12,
       },

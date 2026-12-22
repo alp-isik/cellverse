@@ -171,7 +171,7 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     glide(beds.leaves.gain.gain, (0.006 + 0.2 * wind ** 1.6) * leaves * quiet, 0.9);
     glide(beds.leaves.filter.frequency, 1300 + 700 * wind, 0.9);
     glide(beds.air.gain.gain, (0.02 + 0.3 * wind ** 1.3) * quiet, 0.9);
-    glide(beds.water.gain.gain, isWater ? 0.8 * (water.volume ?? 0) : 0, 0.3);
+    glide(beds.water.gain.gain, isWater ? 1.2 * (water.volume ?? 0) : 0, 0.3);
     glide(beds.water.filter.frequency, water.hertz ?? 420, 0.7);
     // The deep rush of a big wave, or of a fall.
     glide(beds.deepWater.gain.gain, (water.deep ?? 0) * quiet, 0.3);
@@ -257,13 +257,13 @@ export function makeSoundscape(ctx, output, random = Math.random) {
   function update(state, info, at, hoot) {
     const { time, weather } = state;
     const { season, sounds = {} } = info;
+    // Only the lake park gives no list of its sounds. It has the boat and the animals.
+    const isLakePark = info.sounds === undefined;
     const wind = getWind(250, time, weather.wind);
     // Snow swallows sound: first the flakes, then the white ground.
     const quiet = 1 - 0.65 * clamp(Math.max(season.snow * 1.6, weather.snow * 1.4));
     const isWater = season.ice < 0.5;
-    // The lake park gives no sound of its own.
-    const isLakePark = sounds.water === undefined;
-    const water = sounds.water ?? { lake: 0.24 + 0.32 * wind };
+    const water = isLakePark ? { lake: 0.24 + 0.32 * wind } : (sounds.water ?? {});
     setBeds(at, { info, wind, quiet, water, isWater });
     setLoops(at, { time, weather, quiet, water, isWater });
     if (isLakePark && isWater) {

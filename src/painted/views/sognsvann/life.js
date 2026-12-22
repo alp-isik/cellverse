@@ -8,7 +8,8 @@ export function makeLife() {
     return {
       values: { uCalm: 1, uFogMirror: 0.9 },
       sounds: {
-        water: { lake: (0.35 + 0.35 * lap) * open },
+        isSilentNight: true,
+        water: { lake: (0.2 + 0.2 * lap) * open },
         leaves: 0.5,
       },
     };

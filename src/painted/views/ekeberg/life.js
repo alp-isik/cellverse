@@ -144,8 +144,7 @@ export function makeLife({ stage, art }) {
           ]),
         ],
       },
-      // The fjord lies far below: no water is heard up here.
-      sounds: { water: { volume: 0 }, leaves: 0.55 },
+      sounds: { isSilentNight: true, leaves: 0.55 },
     };
   }
 

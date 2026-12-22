@@ -65,6 +65,7 @@ export function makeLife({ stage }) {
         uLitSorts: getLights(clock, time),
       },
       sounds: {
+        isSilentNight: true,
         water: { volume: (0.12 + 0.05 * roar) * flow, hertz: 620 + 380 * roar, deep: 0.12 },
         leaves: 0.4,
       },

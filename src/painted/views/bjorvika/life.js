@@ -105,6 +105,7 @@ export function makeLife({ stage, art }) {
         ],
       },
       sounds: {
+        isSilentNight: true,
         water: { volume: 0.02 + 0.05 * lap, hertz: 360 + 280 * lap, deep: 0.05 + 0.07 * lap },
         leaves: 0.05,
       },

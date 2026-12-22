@@ -201,7 +201,7 @@ export function makeLife({ stage, art }) {
           ...BANK_LAMPS.map(({ x }) => [x, getTideRow(224, tide), 2, 0.5 * flicker]),
         ],
       },
-      sounds: { water, leaves: 0.2 },
+      sounds: { isSilentNight: true, water, leaves: 0.2 },
     };
   }
 

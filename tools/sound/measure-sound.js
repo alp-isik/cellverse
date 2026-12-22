@@ -73,7 +73,7 @@ async function renderMoment({ moment, seconds, rate }) {
       strike: look.thunder && fade > 0 ? { x: 420, seed: number, fade } : null,
     };
   };
-  const info = { season: getSeason({ at: moment.at }), hour: { night: moment.night }, sounds: {} };
+  const info = { season: getSeason({ at: moment.at }), hour: { night: moment.night } };
   sound.setSoundOn(true);
   sound.playSound(getState(0), info);
   await waitForRecordings();

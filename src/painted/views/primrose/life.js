@@ -154,7 +154,7 @@ export function makeLife({ stage }) {
         uDry: 0.3 * season.dryGrass,
       },
       sounds: {
-        water: { volume: 0 },
+        isSilentNight: true,
         leaves: 0.6 * (1 - 0.5 * hour.night) * (weather.snow > 0.3 ? 0.4 : 1),
       },
     };
