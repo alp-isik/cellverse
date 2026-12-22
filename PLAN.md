@@ -1,20 +1,18 @@
 # Plan
 
-Open work and decisions. `[ ]` is open, `[x]` is done but not yet in the [devlog](devlog/README.md). Done work moves to the devlog. What the app does: the [README](README.md). The rules for the look and how to test: [CLAUDE.md](CLAUDE.md).
+Open work and decisions. Done work moves to the [devlog](devlog/README.md). What the app does: the [README](README.md). The rules for the look and how to test: [CLAUDE.md](CLAUDE.md).
 
 Reference: [the size table](docs/sizes.md), [the climate study](docs/climate-study.md), [the frame study](docs/frame-study.md), [the landmark list](docs/places.md), [the scene list](docs/scenes.md), [how the code works](docs/code-notes.md), [every feature in detail](docs/features.md).
 
-Last update: 2026-12-18.
+Last update: 2026-12-22.
 
 ## Now
 
 In this order. Each item with "plan first" needs a plan before the build.
 
-- [x] **Room at the bottom**. The world is 188 rows tall, and the screen shows it from row 8 (devlog entry 59). The whole scene moves up 8 steps, and the sky gets that much shorter; the people keep their size. The new strip at the bottom is front ground for the frame and small effects (puddles, snow, flowers). Before it: a git tag `before-frame` on the last good commit, pushed, as the save point.
-- [x] **The dark foreground frame, version 1** (devlog entry 61). Near-black plants in the 4 corners, by kind of scene: plants in forests and parks, grass at the beach, only a weed on the paved quay. The front plants look up to about 1.5 times a person on the path, as if closer to the camera. Fixed to the screen and cached; `?frame=off` turns it off. Spec: [docs/frame-study.md](docs/frame-study.md).
-- [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row or button in the panel, saved in the browser like the display mode.
+- [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row or button in the panel, saved in the browser like the display mode. Always on: then `?frame=off`, its screenshot case and the git tag `before-frame` go.
 - [ ] **The frame, version 2:** the plants move a bit faster than the camera (parallax of about 1.5 to 2 times the camera speed in a slide and the tour), and their tips sway 1 fine pixel in steps with the wind. Then the corners slide out with the camera in a join, in place of the sink.
-- [ ] **The globe, step 3**. Done: the turn follows the page time, the deep zoom with the camera sink, the place card name, the smooth way in and out of the scene (devlog entry 55), the tabs that follow the view (entry 56), and about 4,200 city lights from Natural Earth (entry 57). Open, plan first:
+- [ ] **The globe, step 3**. Plan first:
   - Later: a click anywhere asks for the place name, then the same zoom. The name must come from offline data or a service with room for it (as few live services as possible).
   - After the frame: land colors and mountain shading on the globe. Colors from the climate grid: tan deserts, dark green forests, white ice and snow. Shading from the heights in the world map, lit from the sun, so mountains show best near the day and night line, with snow on high peaks. No river lines: one pixel is about 42 km, and the Amazon is 2 to 10 km wide; a green strip through a desert, like the Nile, comes with the colors.
   - Later: country borders and names on the globe, from Natural Earth (public domain), built once offline. Check first that they can be read: one pixel is about 42 km, so small countries may need a closer zoom.
@@ -26,7 +24,6 @@ In this order. Each item with "plan first" needs a plan before the build.
   - Open: by month or by season, and what happens when it really snows in a summer month.
 - [ ] **Speed pass**. When the page asks for 60 frames a second (a moving camera, a fast day), it must get them, also on the slow laptop, and the aim for motion is the screen's refresh rate. A still scene draws 30 (Decisions). Also make the download small. Measure first (`npm run speed`, Lighthouse, the Performance panel of Chrome DevTools), fix the biggest cost, then measure again. A limit needs proof (a measurement or the docs).
   - All caches redraw at each color change (fast day speeds, dawn and dusk), which gives 70 to 90 ms hitches on a slow laptop. Check `chrome://gpu` on the laptop: without the graphics card, the scale-up to the screen is slow.
-  - [x] Option A (devlog entry 57): each cache draws once in day colors, and the tint goes over the copy. Fast winter dusk on the slow processor: 58.9 ms per frame (206 ms at worst) to 13.7 (31), and 143 cache redraws per tint change to 3 or 4 (the sky bands and 2 clouds follow the sky colors). Every case on a normal processor is under 16.7 ms now.
   - Still over 16.7 ms on the slow processor (4 times slower, no graphics card): the joins (17 to 28 ms) and the globe (26 ms). Proof: a winter frame still copies about 10 ms of canvas (the pine atlases and the land with its moonlit-snow layer); with the graphics card on, the same frame is 7 to 11 ms. Ideas: crop each cache layer to its own bounds, tint the pines per frame.
 - [ ] **The world follows the clock both ways**. Plan first. It is the base for the planet time travel. Its gaps:
   - The world clock (`getWorldSeconds`) runs only forward. It should follow the page time back too (the slider, a rewind, the planet time travel), with the same speed cap, so the people, boats, clouds and leaves go back.
@@ -45,7 +42,7 @@ The big steps first, because the work after them builds on them.
 
 ### 1. The land fits the place
 
-A big step. Done: the land facts, the mountains, and the water of the place in every season (sea, lake, river or fields). It changes the whole world, so it comes before more buildings and landmarks: where a landmark stands depends on the land.
+A big step: it changes the whole world, so it comes before more buildings and landmarks: where a landmark stands depends on the land.
 
 - [ ] **Real roads and bridges**. Roads between the fields with small houses along them, and where a road crosses the river or the lake, a bridge that joins the land in front to the land behind. From OpenStreetMap (free, ODbL, credited in the i panel), asked like the water near the place (`place/osm-water.js`), or built offline like the land facts. Google Maps does not allow its map data to be copied.
 - [ ] **A tractor on the farm road**, driving slowly, in the seasons when farmers work: spring, summer and autumn. It moves, so it is drawn in every frame, after the cached land. Decided 2026-12-11: split the cached land of the 5 field scenes and the joins in two around the road, and draw the tractor between the halves. The same split lets the city windows go dark one by one.
@@ -92,7 +89,6 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - `?city=Washington` picks Washington, Utah: `findCities` puts the biggest exact name match first, and D.C. is named "Washington D.C.".
   - Cloud shade: the 2 trees in each join and the hare, fox and squirrel are not models, so they get no shade. The shade is laid over each model after the whole scene, so a part drawn later in front of it gets its shade too: shade each model in its draw order instead.
   - The hour slider updates its spoken time 5 times a second, so at a fast day a screen reader may read each new minute. Pick: stop it while the slider has the focus, or speak less often.
-  - The UI tests still ask the live weather forecast (about 42 calls a push). Block it like the archive, by the rule on live services.
   - A browser that adds noise to canvas reads (Brave) could misread the land files, the climate tiles and the world map. Not checked.
   - A touch on the faded hour slider moves the hour, because a slider acts on the touch itself, not on a click. Check on a real phone.
   - The walkers unit tests loop 20,000 steps, so they can pass the 5 second limit while other tests run on the PC at the same time.
@@ -108,18 +104,16 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 - [ ] **Planet and space** (the mood comes from a short video). The idea: zoom out from the scene to the whole Earth, then the solar system, the galaxy and black holes, all in pixel art. Later maybe a timelapse of the universe. Take the mood of the reel, not its art. Review of 2026-12-09, measured with a prototype (not kept):
   - Canvas 2D is enough: a turning globe at 640 x 360 takes under 2 ms a frame with a lookup table per view (a spin only adds to the longitude). No WebGL.
   - Map: a new tool builds one 1440 x 720 world map (0.25 degree, about 164 KB) from `public/land/`. Use the sea layer and only big lakes, else Scandinavia gets speckled.
-  - Done: the Globe view (devlog entries 54 and 55). Its next steps are in Now.
   - From the planet down to the scenes: the zoom into a city (Now) is also the zoom for a click on a pinned card.
   - Time on the planet: the planet runs the real date and season. A season pick, for demos, does not jump: the sun runs fast until that season comes, like time travel, and the Earth turns fast with it. On the globe a season shows only as a small tilt of the day and night line, so it needs the snow and green from the climate grid (step 3, Later) to be seen, and the solar system view to show the orbit.
   - Later: a zoom out from the scene; close views like the reel; the Moon; the solar system with the other planets, and the rest of space as far stars, no Milky Way. Check each map license first.
-  - Scope: the globe is 2 to 3 sessions, with no timebox.
 - [ ] **A zoom that dives into the detail**. Plan first. From the globe down into a detailed city, then a switch to the view from the ground, with scenes that adapt to the real place. The reference is a 3D Tokyo made with three.js and Japan's open city data (PLATEAU). Open: how far pixel art on canvas 2D can go here (see the globe review above), because real 3D needs WebGL, and few countries have open 3D city data.
 - [ ] **The icon**: the Globe view is built, so this can start. Idea from the review: one pane of the window in Mosaic tiles (characters cannot be read at 16 px).
-- [ ] **Turn it into a game**. Open: what the player does and what the goal is. Idea for the look: a camera a bit higher above the world, like 3D pixel art (the games Fawndell and Niwa). Risk: all drawings are made for a view from the side, so this means new art (see 2.5D). It is a web page already, so no port is needed. The engine: see Decisions.
+- [ ] **Turn it into a game**. Open: what the player does and what the goal is. Idea for the look: a camera a bit higher above the world, like 3D pixel art (the games Fawndell and Niwa). Risk: all drawings are made for a view from the side, so this means new art (see "More 3D, or 2.5D"). It is a web page already, so no port is needed. The engine: see Decisions.
 
 ### Look
 
-- [ ] **More 3D, or 2.5D** (2026-12-17). Real depth, perspective and camera moves, but still pixel art. Way to test first: three.js (MIT) draws the world as 3D shapes into a small picture, and the page blows it up with hard pixel edges. It is a rewrite of the drawing, so make a small test scene first (one season, one place) and compare it with today's look. Cost to check: download size, speed on the slow laptop, and which of today's rules in `CLAUDE.md` (The look) still fit.
+- [ ] **More 3D, or 2.5D** (2026-12-17). Real depth, perspective and camera moves, but still pixel art. Way to test first: three.js (MIT) draws the world as 3D shapes into a small picture, and the page blows it up with hard pixel edges. It is a rewrite of the drawing, so make a small test scene first (one season, one place) and compare it with today's look. Cost to check: download size, speed on the slow laptop, and which of today's rules in `CLAUDE.md` (The look) still fit. Cheaper ways to try: layers that move at different speeds (parallax: the far mountains slower than the ground), sprite stacking (flat slices stacked to look 3D), or painted images with animation on top: the images feel better than code drawings, but the world must still move.
 - [ ] **A look like Wild n Chill**. Wild n Chill is a cozy pixel-art survival game by Wombat Brawler (the Cast n Chill studio), out in August 2027. Lessons from its Steam screenshots (2026-12-07): a near-black foreground (leaves, branches, reeds) frames the scene (version 1 done, devlog entry 61); warm light from behind (gold and orange sky) against cool blue and purple shadows; mist and haze layers make far things lighter and paler, so the scene has depth; a warm rim light on the edges of trees and roofs; small floating lights (fireflies, dust); mist on the water. Reference pictures and trailers: its Steam page.
   - [ ] The other lessons, one at a time, after the frame.
 - [ ] **More depth, so the world feels alive**. Lessons from a pixel-art scene of a bus stop in the snow: a dark branch and a fence close to the camera, a path that leads into the picture, lamps that get smaller with distance, and pools of warm light on cold snow. Goes with the frame, version 2.
@@ -130,7 +124,6 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - Then the painters as Paint variants: Munch with longer strokes that curve along the flow and his strong orange and blue; da Vinci with soft blended edges (sfumato), warm earth colors and fine fixed cracks in the paint (craquelure).
 - [ ] **More display modes: Stained glass, Cross-stitch and Old TV**. Plan first. Stained glass: uneven glass pieces with dark lead lines, lit from behind, close to Mosaic but with irregular pieces. Cross-stitch: each cell is a small X of thread on cloth. Old TV (CRT): red, green and blue stripes in each cell and dark scanlines. All three use the cell engine: one picture per cell, made once, with a fixed shape per cell, so they stay fast and do not flicker, and all follow the light rule.
   - Also: Edges (`/ \ | -` along the outlines) and Binary (`0 1`).
-- [ ] **2.5D**. Open: what 2.5D means here, for example layers that move at different speeds (parallax: the far mountains slower than the ground) or sprite stacking (flat slices stacked to look 3D). Risk: it touches every drawing. First step: one test scene. Also try painted images with animation on top (2026-12-17): the images feel better than code drawings, but the world must still move.
 - [ ] **Better effects with pixelfx** ([patch-gg/pixelfx](https://github.com/patch-gg/pixelfx), MIT): 244 pixel art effects in plain JavaScript, with weather and nature in the list. Use it to see how a good effect moves, for the rain, the snow, the thunder, the leaves, the butterflies and the puddles. Try one first: the thunder. The style must still match ours. If its code is copied, keep its MIT license text with it.
 - [ ] **Trees that live through the year**. The trees change slowly with the real date: in spring the buds open, the leaves grow and the blossoms open and then fall; in autumn the leaves turn and fall, fewer each week, until the trees are bare; in winter they stay bare or under snow. The date at the place and its climate set how far each step is. Each tree a bit early or late, so they do not change all at once.
 - [ ] **Pines on the beach dunes** of the North Sea and the Baltic. Waits until the land data has a coast type (sand or rock): a climate rule alone cannot tell a dune coast.
@@ -148,8 +141,6 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
   - Each card needs the climate and weather of its place: the offline climate grid has them, so the cards do not hit the Open-Meteo limit.
   - Open: how a visitor adds and removes a pin (the city search?), how many fit, and where the cards go on a phone.
   - With the planet: the cards stay on the side in the planet view too, and a click on a card zooms down to that place, the same zoom as a click on a name on the globe. So build the zoom once for both.
-- [x] **A time format switch**. Done: Auto, 24 h and 12 h in the new settings tab (a gear), saved in the browser.
-- [ ] **A flaky UI test:** "moves the focus between the tabs with the arrow keys" failed on 2026-12-11 and on 2026-12-12, and passed each time on the next run of the same code. Find why before it hides a real bug. Clue (2026-12-12): during the test the date moved from 15 January to 15 February, so the middle month of winter changed after `waitForWinterDate` was done. Not proven: the climate of the place changes a second time. Check that first.
 - [ ] **Mellow music**. Plan first. Browsers block sound before the first click, so it starts off, with a switch in the settings tab. Open: one track, or one that follows the season and the time of day; and where the music comes from: made with ACE-Step, or a free track with a clear license. Keep the files small and load them only when the music is on.
 - [ ] Maybe the pixel font in the panels (pixel art for all indicators).
 
