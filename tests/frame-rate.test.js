@@ -2,7 +2,7 @@
 // and 30 on a slow device, but always 60 on the way between the globe and the scene.
 
 import { describe, expect, it } from "vitest";
-import { getFramesPerSecond } from "../src/background/frame-rate.js";
+import { getFramesPerSecond } from "../src/world/frame-rate.js";
 
 describe("getFramesPerSecond", () => {
   it("draws a still scene at the real time 30 times per second", () => {

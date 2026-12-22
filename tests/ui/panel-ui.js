@@ -68,7 +68,7 @@ function waitForWinterDate() {
   return page.evaluate(async () => {
     const { place } = await import("/src/place/place.js");
     const { getPlaceSeasons } = await import("/src/place/climate.js");
-    const { getMiddleMonthOfSeason } = await import("/src/background/sky/sun.js");
+    const { getMiddleMonthOfSeason } = await import("/src/world/sky/sun.js");
     const { getPageTime, toShownTime } = await import("/src/core/time.js");
     const isDateMoved = () =>
       getPlaceSeasons(place.latitude, place.longitude) !== null &&
@@ -205,7 +205,7 @@ describe("the keys", () => {
     await page.keyboard.press("g");
     assert.equal(await getOpenTab(), "tab-globe");
     assert.equal(
-      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
       true,
     );
     await page.keyboard.press("o");
@@ -227,13 +227,13 @@ describe("the keys", () => {
     assert.equal(await page.isVisible("#panel-keys"), true);
     // M, O and I do not change the view.
     assert.equal(
-      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
       true,
     );
     await page.keyboard.press("s");
     assert.equal(await getOpenTab(), "tab-scene");
     assert.equal(
-      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
       false,
     );
     assert.equal(await page.isVisible('[data-weather="clear"]'), true);
@@ -367,7 +367,7 @@ describe("the keys", () => {
 
 describe("the Globe and Scene tabs", () => {
   function isGlobeChosen() {
-    return importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()");
+    return importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()");
   }
 
   it("switch the view with a click, and the other tabs do not", async () => {
@@ -391,11 +391,11 @@ describe("the Globe and Scene tabs", () => {
   it("light the Scene tab when the view changes outside the panel", async () => {
     await page.keyboard.press("g");
     assert.equal(await getOpenTab(), "tab-globe");
-    await importInPage("/src/background/globe/globe.js", "module.setGlobeShown(false)");
+    await importInPage("/src/world/globe/globe.js", "module.setGlobeShown(false)");
     await waitForOpenTab("tab-scene");
     // With Mode open, Mode stays open.
     await page.keyboard.press("m");
-    await importInPage("/src/background/globe/globe.js", "module.setGlobeShown(true)");
+    await importInPage("/src/world/globe/globe.js", "module.setGlobeShown(true)");
     await page.waitForTimeout(500);
     assert.equal(await getOpenTab(), "tab-mode");
   });
@@ -572,7 +572,7 @@ describe("a season in the address", () => {
     const getDays = () =>
       page.evaluate(async () => {
         const { getPageTime, toShownTime } = await import("/src/core/time.js");
-        const { getSunDate } = await import("/src/background/sky/sun.js");
+        const { getSunDate } = await import("/src/world/sky/sun.js");
         const options = { day: "numeric", month: "short" };
         return {
           pageDay: toShownTime(getPageTime()).toLocaleDateString("en-GB", options),
@@ -601,9 +601,9 @@ describe("the tour", () => {
     // Waits until the camera shows another season than the date has, then checks the status line.
     const readSeasons = () =>
       page.evaluate(async () => {
-        const { getSceneInView } = await import("/src/background/world/camera.js");
-        const { SCENES } = await import("/src/background/world/scenes.js");
-        const { getSeason } = await import("/src/background/world/season.js");
+        const { getSceneInView } = await import("/src/world/camera.js");
+        const { SCENES } = await import("/src/world/scenes/scene-table.js");
+        const { getSeason } = await import("/src/world/season.js");
         const { getPageTime } = await import("/src/core/time.js");
         const sceneInView = getSceneInView();
         return {
@@ -639,9 +639,7 @@ describe("less motion (prefers-reduced-motion)", () => {
     await page.click('[data-tour="slow"]');
     const positions = [];
     for (let sample = 0; sample < 10; sample += 1) {
-      positions.push(
-        await importInPage("/src/background/world/camera.js", "return module.camera.position;"),
-      );
+      positions.push(await importInPage("/src/world/camera.js", "return module.camera.position;"));
       await page.waitForTimeout(100);
     }
     assert.deepEqual(
@@ -788,7 +786,7 @@ describe("the Globe view", () => {
     await page.keyboard.press("Space");
     await page.keyboard.press("g");
     // The world map loads after the page. Without it, the globe has no land yet.
-    await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+    await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
     const start = await getStillPicture();
 
     // The status line: no button, so only the panel rule keeps the drag off the globe.
@@ -812,7 +810,7 @@ describe("the Globe view", () => {
     // A paused clock, so only the key can change the picture.
     await page.keyboard.press("Space");
     await page.keyboard.press("g");
-    await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+    await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
     const start = await getStillPicture();
     const hourBefore = await page.getAttribute("#panel-hour", "aria-valuetext");
     await page.keyboard.press("Shift+ArrowRight");
@@ -1214,7 +1212,7 @@ describe("the Globe view", () => {
   async function openGlobeWithMap(contextOptions) {
     await openPage("?season=winter&hour=12&globe", contextOptions);
     await page.waitForSelector("#panel:not([hidden])");
-    await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+    await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
   }
 
   // Notes in the page what the way between the globe and the scene shows in each frame (see
@@ -1222,7 +1220,7 @@ describe("the Globe view", () => {
   // window.mostSceneTilt, the most grid steps the camera looked up while the scene was the main picture.
   function watchTheWay() {
     return page.evaluate(async () => {
-      const globeModule = await import("/src/background/globe/globe.js");
+      const globeModule = await import("/src/world/globe/globe.js");
       window.sawFade = false;
       window.mostSceneTilt = 0;
       const watch = () => {
@@ -1242,8 +1240,8 @@ describe("the Globe view", () => {
   // What the page shows of the way between the globe and the scene now.
   function getWayState() {
     return page.evaluate(async () => {
-      const globeModule = await import("/src/background/globe/globe.js");
-      const cameraModule = await import("/src/background/world/camera.js");
+      const globeModule = await import("/src/world/globe/globe.js");
+      const cameraModule = await import("/src/world/camera.js");
       return {
         isGlobeShown: globeModule.isGlobeShown(),
         isZooming: globeModule.isGlobeZooming(),
@@ -1256,7 +1254,7 @@ describe("the Globe view", () => {
   // waitForFunction does not wait for an async check, so the page waits in a loop of its own.
   function waitForWayEnd() {
     return page.evaluate(async () => {
-      const globeModule = await import("/src/background/globe/globe.js");
+      const globeModule = await import("/src/world/globe/globe.js");
       const endMs = performance.now() + 5000;
       while (globeModule.isGlobeZooming()) {
         if (performance.now() > endMs) {
@@ -1312,7 +1310,7 @@ describe("the Globe view", () => {
         viewport: { width, height },
         hasTouch: true,
       });
-      await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+      await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
       await getCity(city).waitFor();
       const dot = await getCity(city).locator(".globe-city-dot").boundingBox();
       await page.touchscreen.tap(dot.x + dot.width / 2, dot.y + dot.height / 2);
@@ -1328,7 +1326,7 @@ describe("the Globe view", () => {
     // Notes where Paris shows in the first frame after the click, and the place name in the first
     // frame of the fade.
     await page.evaluate(async () => {
-      const globeModule = await import("/src/background/globe/globe.js");
+      const globeModule = await import("/src/world/globe/globe.js");
       const placeModule = await import("/src/place/place.js");
       window.parisSpotAtPick = null;
       window.nameAtFade = null;
@@ -1344,7 +1342,7 @@ describe("the Globe view", () => {
       watch();
     });
     const parisSpot = await importInPage(
-      "/src/background/globe/globe.js",
+      "/src/world/globe/globe.js",
       "return module.getGlobeSpot(48.85, 2.35)",
     );
     await getCity("Paris").click();
@@ -1362,7 +1360,7 @@ describe("the Globe view", () => {
   });
 
   it("rises out of the scene after G, and zooms out to the globe with the camera still", async () => {
-    await importInPage("/src/background/globe/world-map.js", "return module.waitForWorldMap()");
+    await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
     await watchTheWay();
     await page.keyboard.press("g");
     // The View row follows the press at once. First the camera rises in the scene.
@@ -1389,7 +1387,7 @@ describe("the Globe view", () => {
     // machine comes after this line, so the test waits for a frame of the zoom with no button.
     await page.waitForFunction(
       async () => {
-        const globeModule = await import("/src/background/globe/globe.js");
+        const globeModule = await import("/src/world/globe/globe.js");
         const shownButtons = document.querySelectorAll(".globe-city:not([hidden])").length;
         return globeModule.isGlobeZooming() && shownButtons === 0;
       },
@@ -1447,8 +1445,8 @@ describe("the Globe view", () => {
     await page.keyboard.press("Enter");
     // No zoom and no sink: the scene shows at once, with the camera at rest.
     const state = await page.evaluate(async () => {
-      const cameraModule = await import("/src/background/world/camera.js");
-      const globeModule = await import("/src/background/globe/globe.js");
+      const cameraModule = await import("/src/world/camera.js");
+      const globeModule = await import("/src/world/globe/globe.js");
       return { isGlobeShown: globeModule.isGlobeShown(), isMoving: cameraModule.isCameraMoving() };
     });
     assert.deepEqual(state, { isGlobeShown: false, isMoving: false });
@@ -1677,7 +1675,7 @@ describe("the panel for screen readers and the keyboard", () => {
     await page.keyboard.press(" ");
     assert.equal(await getOpenTab(), "tab-globe");
     assert.equal(
-      await importInPage("/src/background/globe/globe.js", "return module.isGlobeChosen()"),
+      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
       true,
     );
     // The arrow keys on a tab do not move the hour.

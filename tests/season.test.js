@@ -4,12 +4,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTestValue } from "../src/core/test-values.js";
 import { place } from "../src/place/place.js";
-import {
-  DESERT_SCENE_OF_SEASON,
-  getPlaceSceneRing,
-  getSeason,
-} from "../src/background/world/season.js";
-import { SCENES, getScenesOfSeason } from "../src/background/world/scenes.js";
+import { DESERT_SCENE_OF_SEASON, getPlaceSceneRing, getSeason } from "../src/world/season.js";
+import { SCENES, getScenesOfSeason } from "../src/world/scenes/scene-table.js";
 
 // The offline climate grid has no file for any place here, so the climate comes from the stubbed
 // Open-Meteo answers (see climate-grid.test.js for the grid).

@@ -2,7 +2,7 @@
 // The keys are in panel.js: in the Scene tab, Up and Down step through the weather of this row.
 
 import { getTestValue, setTestValue } from "../../core/test-values.js";
-import { getTestWeatherKind, isWeatherPossible } from "../../background/weather/weather.js";
+import { getTestWeatherKind, isWeatherPossible } from "../../world/weather/weather.js";
 
 const weatherButtons = document.querySelectorAll("[data-weather]");
 

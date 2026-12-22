@@ -318,7 +318,7 @@ function getCases() {
   // On the way up to the bench, past the path light, and on the way down, past the tulips.
   cases.push({ name: "bench-walk-light", values: { season: "autumn", hour: 12, seconds: 4.5 } });
   cases.push({ name: "bench-walk-tulips", values: { season: "spring", hour: 12, seconds: 27 } });
-  // The boat on its trip (see boat.js): sailing in summer, and waiting at the pier on the cape in the
+  // The boat on its trip (see sailboat.js): sailing in summer, and waiting at the pier on the cape in the
   // join between spring and summer. And the lighthouse flash at night, with its streak on the sea.
   cases.push({ name: "boat-sailing", values: { season: "summer", hour: 12, seconds: 60 } });
   cases.push({
@@ -430,7 +430,7 @@ function getCases() {
     name: "cappadocia-sunrise-rain",
     values: { season: "autumn", hour: 8.5, weather: "rain", ...goreme },
   });
-  // The building style of a place (see places/building-styles.js), by day and at night.
+  // The building style of a place (see city/building-styles.js), by day and at night.
   for (const city of ["NO/Bergen", "TR/Izmir", "FR/Lyon", "US/Chicago", "JP/Osaka", "PL/Warsaw"]) {
     const cityName = city.split("/")[1].toLowerCase();
     cases.push({
@@ -509,7 +509,7 @@ function getCases() {
     name: "water-river-tropical-join-rainforest-river",
     values: { land: "river", climate: "tropical", tour: "paused", cam: 3.5, hour: 12 },
   });
-  // The farm styles by place (see places/farms.js), on flat land with no water near: the Nordic red
+  // The farm styles by place (see land/farms.js), on flat land with no water near: the Nordic red
   // barn (Oslo, the start place), and a small place in Italy, the United States, Japan, Poland and Germany.
   for (const place of ["IT/Montalcino", "US/Ames", "JP/Biei", "PL/Kazimierz", "DE/Celle"]) {
     const placeName = place.split("/")[1].toLowerCase();

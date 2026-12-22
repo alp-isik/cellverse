@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSquirrelPose } from "../src/background/life/land-animals.js";
+import { getSquirrelPose } from "../src/world/life/land-animals.js";
 
 // The loop, from the timings in land-animals.js: run right 2.5 s, climb up 1.5 s, cling 2 s, climb
 // down 1.5 s, run back 2.5 s, sit 4 s. It runs from x 66 to 96, on the ground at 171, and climbs

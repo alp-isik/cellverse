@@ -2,7 +2,7 @@
 
 The list of scenes that together cover every kind of place in the world. `[x]` is done, `[ ]` is still to do. A scene is one drawing: one kind of land in one look of the year. A place gets the scenes of its climate (the seasons it really has) and its land (the water and the shape of the land). The count is in the [plan](../PLAN.md).
 
-The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `drawing/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
+The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
 Last update: 2026-12-11.
 

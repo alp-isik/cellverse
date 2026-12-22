@@ -12,7 +12,7 @@
 // with no input, the panel rests out of sight (see panel-rest.js).
 
 import { getTestValue } from "../../core/test-values.js";
-import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../background/globe/globe.js";
+import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
 import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
 import { restPanelWhenIdle, startPanelRest } from "./panel-rest.js";
 import { readSavedFlag, saveFlag } from "../../core/storage.js";

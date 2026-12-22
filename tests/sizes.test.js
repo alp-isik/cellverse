@@ -1,7 +1,7 @@
 // One scale for the scene (sizes.js).
 
 import { describe, expect, it } from "vitest";
-import { getStepsPerMeter, metersToSteps } from "../src/background/drawing/sizes.js";
+import { getStepsPerMeter, metersToSteps } from "../src/world/drawing/sizes.js";
 
 describe("getStepsPerMeter", () => {
   it("is 0 at the horizon, where things are far away", () => {

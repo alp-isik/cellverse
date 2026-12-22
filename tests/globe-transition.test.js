@@ -11,7 +11,7 @@ import {
   getZoomScale,
   getZoomSlide,
   stepTimeline,
-} from "../src/background/globe/globe-transition.js";
+} from "../src/world/globe/globe-transition.js";
 
 describe("the zoom", () => {
   it("grows the disc from 1 to 16 times, 2 times at half time", () => {

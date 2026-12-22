@@ -2,16 +2,16 @@
 // the camera stands in a join (see foreground-frame.js).
 
 import { afterEach, describe, expect, it } from "vitest";
-import { FINE_PIXEL, HEIGHT, WIDTH, ctx } from "../src/background/drawing/canvas.js";
+import { FINE_PIXEL, HEIGHT, WIDTH, ctx } from "../src/world/drawing/canvas.js";
 import {
   getFrameKindName,
   getSceneAtScreenX,
   getShownArea,
-} from "../src/background/foreground/foreground-frame.js";
-import { FRAME_KINDS } from "../src/background/foreground/foreground-plants.js";
-import { TALLEST_PLANT } from "../src/background/foreground/frame-shapes.js";
-import { SCENES } from "../src/background/world/scenes.js";
-import { SEASON_ORDER, setSceneRing } from "../src/background/world/layout.js";
+} from "../src/world/foreground/foreground-frame.js";
+import { FRAME_KINDS } from "../src/world/foreground/frame-kinds.js";
+import { TALLEST_PLANT } from "../src/world/foreground/frame-shapes.js";
+import { SCENES } from "../src/world/scenes/scene-table.js";
+import { SEASON_ORDER, setSceneRing } from "../src/world/layout.js";
 
 describe("getFrameKindName", () => {
   it("gives every scene a kind of frame", () => {

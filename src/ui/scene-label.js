@@ -4,10 +4,10 @@
 // Earth.
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
-import { getPlaceSunTimes, getTimeOfDay } from "../background/sky/sun.js";
+import { getPlaceSunTimes, getTimeOfDay } from "../world/sky/sun.js";
 import { place } from "../place/place.js";
-import { getSeasonInView } from "../background/world/camera.js";
-import { isGlobeShown } from "../background/globe/globe.js";
+import { getSeasonInView } from "../world/camera.js";
+import { isGlobeShown } from "../world/globe/globe.js";
 
 const sceneCanvas = document.getElementById("background");
 

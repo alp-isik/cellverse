@@ -9,11 +9,11 @@ import {
   getSunTimes,
   getTimeOfDay,
   isSunUp,
-} from "../src/background/sky/sun.js";
+} from "../src/world/sky/sun.js";
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
-import { getSkyColors } from "../src/background/sky/sky-colors.js";
-import { HORIZON_Y } from "../src/background/drawing/canvas.js";
+import { getSkyColors } from "../src/world/sky/sky-colors.js";
+import { HORIZON_Y } from "../src/world/drawing/canvas.js";
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 const TROMSO = { latitude: 69.65, longitude: 18.96 };

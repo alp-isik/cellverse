@@ -5,8 +5,8 @@
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
 import { isObject, isOnEarth } from "../core/checks.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
-import { refreshWeather } from "../background/weather/weather.js";
-import { showSkylineForCity } from "../background/places/skyline.js";
+import { refreshWeather } from "../world/weather/weather.js";
+import { showSkylineForCity } from "../world/city/skyline.js";
 
 // The start place, Oslo, as the geocoding API gives it (see place/geocoding.js), so the page knows its
 // population, country and region without the network.

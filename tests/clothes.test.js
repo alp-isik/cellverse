@@ -1,8 +1,8 @@
 // The clothes of the walkers: which kind a scene and the weather give, and what a person wears.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { getClothesKind, getOutfit } from "../src/background/life/clothes.js";
-import { weather } from "../src/background/weather/weather.js";
+import { getClothesKind, getOutfit } from "../src/world/life/clothes.js";
+import { weather } from "../src/world/weather/weather.js";
 
 // The first person (a man with trunks for the beach), the second (a woman with a swimsuit and a sun
 // hat) and the last (an older woman with a skirt).

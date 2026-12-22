@@ -1,7 +1,7 @@
 // The tint of the color sets for dawn, dusk and night, and the day colors the caches draw with.
 
 import { describe, expect, it } from "vitest";
-import { deriveColors, makeShownColors, tintColors } from "../src/background/drawing/colors.js";
+import { deriveColors, makeShownColors, tintColors } from "../src/world/drawing/colors.js";
 
 describe("tintColors", () => {
   it("mixes each color toward the tint, and the moonlit snow less", () => {

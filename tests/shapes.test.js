@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mirrorPicture, turnPictureLeft } from "../src/background/drawing/shapes.js";
+import { mirrorPicture, turnPictureLeft } from "../src/world/drawing/shapes.js";
 
 describe("turning a picture", () => {
   it("puts the right edge on top, for an animal that climbs up", () => {

@@ -1,7 +1,7 @@
 // Settled snow turns the ground colors white, and only those.
 
 import { afterEach, describe, expect, it } from "vitest";
-import { addSettledSnow } from "../src/background/weather/snow.js";
+import { addSettledSnow } from "../src/world/weather/snow.js";
 
 afterEach(() => {
   history.replaceState(null, "", "/");

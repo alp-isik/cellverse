@@ -5,13 +5,8 @@
 // keyboard visitor reaches them too. A drag that starts on a city turns the globe, and its click does
 // not open the city (see globe-drag.js).
 
-import { BIG_CITIES } from "../background/globe/big-cities.js";
-import {
-  getGlobeRadius,
-  getGlobeSpot,
-  isGlobeZooming,
-  zoomGlobeTo,
-} from "../background/globe/globe.js";
+import { BIG_CITIES } from "../world/globe/big-cities.js";
+import { getGlobeRadius, getGlobeSpot, isGlobeZooming, zoomGlobeTo } from "../world/globe/globe.js";
 import { pickCity } from "./city-search.js";
 import { wasLastPressADrag } from "./globe-drag.js";
 import { drawSmallText } from "./pixel-font.js";
@@ -118,7 +113,7 @@ function hideCoveredNames() {
 
 // Puts each button on its city, and hides the ones on the far side of the Earth and the names that
 // would cover a bigger city's name. While the globe zooms, all of them hide. Runs after each drawing
-// of the globe (see main.js).
+// of the globe (see frame-loop.js).
 export function placeCityButtons() {
   const isZooming = isGlobeZooming();
   const isOnlyDots = getGlobeRadius() < MIN_RADIUS_FOR_NAMES;

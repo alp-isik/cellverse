@@ -2,17 +2,17 @@
 // wind. weather.js shows it when the weather changes, and every second.
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
-import { getPlaceSunTimes, isSunUp } from "../background/sky/sun.js";
-import { getMoonPhase } from "../background/sky/moon.js";
+import { getPlaceSunTimes, isSunUp } from "../world/sky/sun.js";
+import { getMoonPhase } from "../world/sky/moon.js";
 import { drawWeatherIcon } from "./weather-icon.js";
-import { getWindSpeed } from "../background/weather/wind.js";
+import { getWindSpeed } from "../world/weather/wind.js";
 import { drawSmallText } from "./pixel-font.js";
 import { formatTemperature, formatWindSpeed } from "./visitor-format.js";
 import {
   getShownTemperature,
   getShownWeatherKind,
   getTestWeatherKind,
-} from "../background/weather/weather.js";
+} from "../world/weather/weather.js";
 
 // Each kind of weather in words, for the widget under the clock.
 const WEATHER_WORDS = {

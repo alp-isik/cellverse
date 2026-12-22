@@ -1,7 +1,7 @@
 // The one rule that picks how a place looks: city, then country, then region, then general.
 
 import { describe, expect, it } from "vitest";
-import { getCountryCode, getRegion, pickPlaceStyle } from "../src/background/places/place-style.js";
+import { getCountryCode, getRegion, pickPlaceStyle } from "../src/place/place-style.js";
 
 const STYLES = {
   cities: { "NO/Bergen": "bergen" },

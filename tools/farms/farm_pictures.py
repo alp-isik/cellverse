@@ -1,4 +1,4 @@
-# The pictures of the farm buildings in the fields (see src/background/drawing/far-fields.js), one
+# The pictures of the farm buildings in the fields (see src/world/land/far-fields.js), one
 # character per fine pixel (half a grid step), like the landmarks. Each building is seen at an angle from
 # the left: the gable end on the left, in full light, and the long side on the right, with the roof
 # sloping back to the ridge. The parts are whole cells and mirror around the middle, so every gable,
@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'landmarks'))
 from grid import Grid
 
 # The sizes of each building for each row of fields, in fine pixels. The rows nearer to us get the
-# bigger sizes (see FARM_SIZES in src/background/places/farms.js). gable is the width of the gable end,
+# bigger sizes (see FARM_SIZES in src/world/land/farms.js). gable is the width of the gable end,
 # width the long side, wall the wall height, roof the roof height, chimney how far the chimney stands
 # above the ridge. pane is a window pane (width, height), door the house door or the barn door, and
 # spots where the windows left of the door start on the long side (the right ones mirror them).

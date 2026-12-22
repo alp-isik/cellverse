@@ -1,5 +1,5 @@
 # The pictures of the landmarks, one character per fine pixel (half a grid step), with the colors of
-# each character. write-landmarks.py turns them into src/background/places/landmarks.js.
+# each character. write-landmarks.py turns them into src/world/city/landmarks.js.
 # The light comes from the left, like in the rest of the scene.
 import math
 
@@ -1112,7 +1112,7 @@ def riga():
 
 
 # Each landmark by its name: the function that draws it, what it shows, and what each character is.
-# Which place shows which landmarks is in PLACE_LANDMARKS in src/background/places/skyline.js.
+# Which place shows which landmarks is in PLACE_LANDMARKS in src/world/city/skyline.js.
 LANDMARKS = {
     'Eiffel Tower': (
         paris,

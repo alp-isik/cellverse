@@ -12,12 +12,12 @@
 
 A. The fit and the canvas
 
-- `src/background/drawing/canvas.js`: `WIDTH`, `HEIGHT`, `VIEW_TOP`, the 640 x 360 canvas, `getCoverScale`, `makeLayer`, `drawOnLayer`, `drawLayerAt`, the default area of `getCachedCanvas`.
-- New `src/background/drawing/screen-fit.js` (pure function) and `tests/screen-fit.test.js`.
-- `src/background/main.js`: `putWorldOnScreen` (`VIEW_TOP`, the fill above the world with `WIDTH`). Applies a new size at the start of a frame.
+- `src/world/drawing/canvas.js`: `WIDTH`, `HEIGHT`, `VIEW_TOP`, the 640 x 360 canvas, `getCoverScale`, `makeLayer`, `drawOnLayer`, `drawLayerAt`, the default area of `getCachedCanvas`.
+- New `src/world/drawing/screen-fit.js` (pure function) and `tests/screen-fit.test.js`.
+- `src/world/frame-loop.js`: `putWorldOnScreen` (`VIEW_TOP`, the fill above the world with `WIDTH`). Applies a new size at the start of a frame.
 - `src/styles.css`: `object-fit: cover` on `#background, #cells`, and `--fine-pixel: max(100vw / 640, 100vh / 360)`.
 - `src/ui/look.js`: `getScreenWidth` (cover scale).
-- `src/background/globe/globe.js`: `getCoverScale` in `turnGlobeBy`, `getShownCanvasSize`, `getGlobeSpot`. The star field is made once. The view table key has no canvas size.
+- `src/world/globe/globe.js`: `getCoverScale` in `turnGlobeBy`, `getShownCanvasSize`, `getGlobeSpot`. The star field is made once. The view table key has no canvas size.
 - `src/core/test-values.js`: the new `?view=`.
 - `index.html`: maybe `viewport-fit=cover` (choice H).
 
@@ -29,20 +29,20 @@ B. The camera and the pieces
 
 C. The sky: x on the screen, y in the world
 
-- `sky/sky-colors.js` (bands 0 to `HORIZON_Y` across `WIDTH`), `drawing/shapes.js` (`drawBands` default `toX`), `sky/stars.js` (60 rows from `VIEW_TOP`, x 80 to `WIDTH - 40`, shooting star), `sky/sun.js` (arc x 20 to `WIDTH - 20`), `sky/clouds.js` (loop `WIDTH + 50`), `sky/northern-lights.js`, `life/birds.js`, `places/balloons.js`, `weather/thunder.js` (bolt start), `weather/cloud-shadows.js` (already uses `sky.offsetX`).
+- `sky/sky-colors.js` (bands 0 to `HORIZON_Y` across `WIDTH`), `drawing/shapes.js` (`drawBands` default `toX`), `sky/stars.js` (60 rows from `VIEW_TOP`, x 80 to `WIDTH - 40`, shooting star), `sky/sun.js` (arc x 20 to `WIDTH - 20`), `sky/clouds.js` (loop `WIDTH + 50`), `sky/northern-lights.js`, `life/birds.js`, `city/balloons.js`, `weather/thunder.js` (bolt start), `weather/cloud-shadows.js` (already uses `sky.offsetX`).
 
 D. In front of the camera (screen x and y)
 
-- `weather/rain.js`, `weather/snow.js`, `weather/hail.js` (`LAND_TOP_Y`, `LAND_BOTTOM_Y`), `weather/fog.js` (`SCREEN_HORIZON_Y`), `weather/thunder.js` (flash), `drawing/falling.js` (width as an argument: snow on screen, leaves in the world), `drawing/math.js` (`makeRandomPoints` x over `WIDTH`).
+- `weather/rain.js`, `weather/snow.js`, `weather/hail.js` (`LAND_TOP_Y`, `LAND_BOTTOM_Y`), `weather/fog.js` (`SCREEN_HORIZON_Y`), `weather/thunder.js` (flash), `drawing/falling.js` (width as an argument: snow on screen, leaves in the world), `core/math.js` (`makeRandomPoints` x over `WIDTH`).
 
 E. The foreground frame (design grid 320 x 180, plus its place on the screen)
 
 - `foreground/foreground-frame.js`: `CORNERS`, `getShownArea`, `getCornerPlace`, `JOIN_MIDDLE_X`, rim light side `lightPosition.x < WIDTH / 2`.
-- `frame-shapes.js` (`FOOT_Y = HEIGHT + 1`, `columnX`), `foreground-plants.js`, `ground-plants.js`: become `FRAME_WIDTH`, `FRAME_HEIGHT`, no pixel change.
+- `frame-shapes.js` (`FOOT_Y = HEIGHT + 1`, `columnX`), `frame-kinds.js`, `bottom-plants.js`: become `FRAME_WIDTH`, `FRAME_HEIGHT`, no pixel change.
 
-F. Scene width only (rename `WIDTH` to `SCENE_WIDTH`): drawing/ (haze, mountains, trees, walk-path, water), places/skyline.js, life/ (insects, land-animals, water-animals, people), world/ (boat, joins), all seasons/, tests/walkers.test.js.
+F. Scene width only (rename `WIDTH` to `SCENE_WIDTH`): drawing/ (haze, mountains, trees, walk-path, water), city/skyline.js, life/ (insects, land-animals, water-animals, people), world/ (boat, joins), all seasons/, tests/walkers.test.js.
 
-G. Front ground: `WORLD_HEIGHT` as the bottom of a fill (only if step 4): canvas.js layers and cache; drawing/grass.js 66-70, water.js 34, far-fields.js 65; ground fills of autumn 150-154, desert 224-248, harbour 167-206, winter 259-265, summer 203-205; world/joins.js 88, 224, 350, 363; weather/cloud-shadows.js 73; life/people.js 234, 607. Seeded point ranges and `metersToSteps(m, WORLD_HEIGHT)` in frame-shapes.js stay at 188, so 16:9 stays byte for byte.
+G. Front ground: `WORLD_HEIGHT` as the bottom of a fill (only if step 4): canvas.js layers and cache; plants/grass.js 66-70, water.js 34, far-fields.js 65; ground fills of autumn 150-154, desert 224-248, harbour 167-206, winter 259-265, summer 203-205; world/joins.js 88, 224, 350, 363; weather/cloud-shadows.js 73; life/people.js 234, 607. Seeded point ranges and `metersToSteps(m, WORLD_HEIGHT)` in frame-shapes.js stay at 188, so 16:9 stays byte for byte.
 
 H. Tools and tests: `tools/screenshots/take-screenshots.js` (a device scale per case), `tools/speed/time-frames.js` (`--screens`), `tests/foreground-frame.test.js`. `tools/gif/take-gif-frames.js` needs no change.
 
@@ -174,8 +174,8 @@ Step 2 changes the camera, the pieces, the layer keys, the sky layer, 8 sky part
 What can be cut from the first version:
 
 - **Step 4 (front ground)**: about 14 files of ground fills (the plan's group G) and all layers 8.5% taller on every device, for at most 16 rows that only tablets and upright phones see (16 of 359 rows on the iPhone). Send all extra rows to the sky. It can come later without rework, because the split of the rows is one formula.
-- **Choice D, the extra sky bands**: the flat fill above the world exists already (`src/background/main.js:134-138`, made for the globe tilt). Ship flat plus the stars, look at a phone picture, then decide on bands.
-- **Tiles with new seeds for clouds and balloons**: step 2 names clouds twice, "loop over columns + 50" and "repeat per 320-column tile". Tiles break moving parts: a cloud that wraps in its own tile vanishes at the seam (`getCloudX`, `src/background/sky/clouds.js:94-97`). Tiles only for still points (stars, rain, snow). Moving parts get one loop over the shown width.
+- **Choice D, the extra sky bands**: the flat fill above the world exists already (`src/world/frame-loop.js:134-138`, made for the globe tilt). Ship flat plus the stars, look at a phone picture, then decide on bands.
+- **Tiles with new seeds for clouds and balloons**: step 2 names clouds twice, "loop over columns + 50" and "repeat per 320-column tile". Tiles break moving parts: a cloud that wraps in its own tile vanishes at the seam (`getCloudX`, `src/world/sky/clouds.js:94-97`). Tiles only for still points (stars, rain, snow). Moving parts get one loop over the shown width.
 - A simpler sky rule the plan misses: keep sky x in today's 320-wide space, centered on the screen. Then every window up to 320 steps wide is a plain crop, and stars, clouds, balloons and the aurora need no change. Only wide windows add tiles, and only the sun and moon arc (choice E) and the bird trip use the shown width.
 
 #### 5. `#cells` (the display modes) is not in the plan
@@ -184,13 +184,13 @@ Step 5 drops `object-fit: cover` from `#background, #cells` (`src/styles.css:41-
 
 #### 6. "Layers keyed by ring position" does not fix risk 6
 
-`getRingIndex` wraps by the ring length (`src/background/world/camera.js:77-79`). In a ring of 1 scene every copy has ring position 0, and in a ring of 2 a wide view shows index i - 1 and i + 1, the same position. Both copies would share one layer, drawn for one `offsetX` only (`world-view.js:130-146`), so the second copy gets the wrong reflection. The raw index as key grows without end in a tour. Key by the index wrapped over a length that is at least the number of pieces on screen (a multiple of the ring length, 3 or more). Test rings of 1 and 2 scenes, not only winter-winter.
+`getRingIndex` wraps by the ring length (`src/world/camera.js:77-79`). In a ring of 1 scene every copy has ring position 0, and in a ring of 2 a wide view shows index i - 1 and i + 1, the same position. Both copies would share one layer, drawn for one `offsetX` only (`world-view.js:130-146`), so the second copy gets the wrong reflection. The raw index as key grows without end in a tour. Key by the index wrapped over a length that is at least the number of pieces on screen (a multiple of the ring length, 3 or more). Test rings of 1 and 2 scenes, not only winter-winter.
 
 #### 7. Resize details that are missing
 
-- **A new size must force a full drawing in the same screen frame.** Setting `canvas.width` clears the canvas and its transform (`canvas.js:21-25`). A still scene draws at 30 a second (`main.js:249`), so a skipped frame shows black. The frames in between reuse old layers (`main.js:255-258`): with a new size the sky layer is the wrong size.
+- **A new size must force a full drawing in the same screen frame.** Setting `canvas.width` clears the canvas and its transform (`canvas.js:21-25`). A still scene draws at 30 a second (`frame-loop.js:249`), so a skipped frame shows black. The frames in between reuse old layers (`frame-loop.js:255-258`): with a new size the sky layer is the wrong size.
 - **Simpler than listeners:** read the size at the start of each screen frame and compare. No `resize` or `matchMedia` listener, and risk 5 is gone. The `ResizeObserver` only stores its last box.
-- **Leak:** `drawBands` names its cache by its x range (`src/background/drawing/shapes.js:84`). With `toX` = the screen width, a window drag makes one cache canvas per width, never freed. Give the sky bands one fixed name.
+- **Leak:** `drawBands` names its cache by its x range (`src/world/drawing/shapes.js:84`). With `toX` = the screen width, a window drag makes one cache canvas per width, never freed. Give the sky bands one fixed name.
 - **Globe:** the plan names the star field and the view table. `imageData` (`globe.js:824-826`), `fadeCanvas` (`864-868`) and `pictureKey` (`831-846`) also hold the old size.
 - **Sky layer height:** step 3 puts stars above world row 0, but the sky layer is a world layer, 188 rows from row 0 (`canvas.js:63-70`). Say that it gets taller.
 - **The probe element is not named.** After step 5 the canvas has its own size, so the observer needs another element (a fixed `inset: 0` box).
@@ -208,7 +208,7 @@ The unit test takes its values from this table, so fix the table first.
 #### 9. Smaller points
 
 - **"Headless Chrome min width 512" is not true now.** A 440 x 956 viewport gives `innerWidth` 440 in my run, and the tool has 390 x 844 cases already (`tools/screenshots/take-screenshots.js:265, 373`). The 512 comes from an old comment (`take-screenshots.js:297-299`). Use real phone sizes and fix the comment.
-- `columnX` is in `ground-plants.js:32`, not `frame-shapes.js`. `frame-shapes.js` has `fromEdge` (`63-68`).
+- `columnX` is in `bottom-plants.js:32`, not `frame-shapes.js`. `frame-shapes.js` has `fromEdge` (`63-68`).
 - Docs missing from list I: `README.md:26`, `docs/features.md:25`, `docs/frame-study.md:15, 41`, `tools/screenshots/README.md`.
 - `tests/ui/panel-ui.js` is not in list H. Its phone cases (320 x 568, lines 430, 467, 1043, 2178, 2263) get a 1 px fine pixel.
 - Group G (only if step 4 comes back) misses the floor of the falling leaves and petals: `autumn.js:259`, `spring.js:381`.
@@ -218,7 +218,7 @@ The unit test takes its values from this table, so fix the table first.
 
 ### What is right
 
-- Sections 0 and 1 match the code: `canvas.js:10-25, 63-70, 109-116`, `world-view.js:28, 131, 150-172, 178, 192`, `foreground-frame.js:53-76, 84-86, 106-113, 258`, `main.js:127-138`, `globe.js:226, 250-253, 529-540, 546-553, 557-576`, `styles.css:5, 41-51`, `look.js:59-61`. All line numbers in group G are exact.
+- Sections 0 and 1 match the code: `canvas.js:10-25, 63-70, 109-116`, `world-view.js:28, 131, 150-172, 178, 192`, `foreground-frame.js:53-76, 84-86, 106-113, 258`, `frame-loop.js:127-138`, `globe.js:226, 250-253, 529-540, 546-553, 557-576`, `styles.css:5, 41-51`, `look.js:59-61`. All line numbers in group G are exact.
 - Step 1 (split `WIDTH`, remove the exports so the build finds every use) is the right safety net: 46 files use `WIDTH`. The build catches a missing export, Vitest does not, so the 2 test files need a search by hand.
 - The even canvas size keeps the centered camera on whole fine pixels.
 - The area rule keeps the canvas near today's size (0.8 to 1.2 times) in every row where k_safe does not bite. Finding 3 has the rows where it does.

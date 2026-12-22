@@ -1,7 +1,7 @@
 // The northern lights show only near the poles.
 
 import { describe, expect, it } from "vitest";
-import { isAuroraPlace } from "../src/background/sky/northern-lights.js";
+import { isAuroraPlace } from "../src/world/sky/northern-lights.js";
 
 describe("isAuroraPlace", () => {
   it("shows them far in the north and far in the south", () => {
