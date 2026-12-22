@@ -37,8 +37,8 @@ jobs:
 
   ui:
     runs-on: ubuntu-latest
-    # A hung browser must not hold the runner for hours.
-    timeout-minutes: 10
+    # A hung browser must not hold the runner for hours. The tests take about 8 minutes there.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

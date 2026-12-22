@@ -20,7 +20,9 @@ In this order. Each item with "plan first" needs a plan before the build.
     3. **Painted, but not true: the lake park with its spruces in 58 warm cities** (no month under 10 °C), like Hanoi, Delhi, Dhaka, Kolkata, Taipei, Hong Kong, Mexico City, Addis Ababa, São Paulo, Buenos Aires, Houston, Sydney or Antofagasta. No look is mixed, but no spruce grows there. It needs a warm park or a plain with fields.
     4. **A desert city by the sea shows only the oasis**: 9 of them, like Lima, Doha, Jeddah, Muscat and Karachi.
     5. **Without a graphics card**, the summer by the sea, the dry hills, the rainforest, the desert and the harbour are drawn, and the lake park is painted. Say yes to that mix, or show only drawn scenes there.
-    6. The size of the first load on a phone, new GIFs for the README, and a look at the page on a real phone.
+    6. New GIFs for the README, and a look at the page on a real phone.
+    7. **The first load on a phone.** Measured on a slow line (1.6 Mbit/s, 150 ms) with a slow processor: the first picture of a place comes after 12 to 19 seconds, and only the sky shows until then. The page itself is 280 kB of code and 110 kB of land and climate. The art of a view is 1.2 MB (the valley) to 2.6 MB (the dry hills), and 230 kB more with the people. Ideas, from cheap to dear: the coarse art first (a quarter of the painting, but the same sprites) and the fine one after it. Smaller sprites: they are 0.3 to 1.1 MB, without loss. The last picture stays in place of the empty sky.
+    8. **The first start of a view on Windows** takes 1 to 5 seconds, because the graphics driver compiles its programs, also when the art is there already. Only the sky shows. An idea: start the other views of the tour while the page has nothing to do.
   - [x] 1. The lake park: spring, summer, autumn, winter and the mild winter.
   - [x] 2 to 4. The fjord with the lighthouse, the forest with the hanging bridge, the beach with the big wave.
   - [x] 5. The harbour with the red ship.
@@ -48,7 +50,9 @@ In this order. Each item with "plan first" needs a plan before the build.
   - [ ] The resident: a cat with fixed spots by the hour (`life/resident.js` is ready).
   - [ ] Painted buildings and landmarks behind the forest, in place of the drawn ones.
   - [ ] More sounds: birds, ducks, frogs and gulls need recordings. The drawn scenes are quiet.
-  - [ ] New GIFs for the README, and the size of the first load on a phone.
+  - [ ] The North Pole and the open sea of the Arctic have no climate file. When the live service does not answer, they show a beach.
+  - [ ] Pieces in the art that nobody draws: the walk of the old sailor, the running marmot and a short streak of cloud. They go when their sheets are cut again.
+  - [ ] A place that the visitor leaves goes on loading its art, and the next place waits for the same slow line.
 
 - [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row in the menu, saved in the browser like the display mode. Always on: then `?frame=off`, its screenshot case and the git tag `before-frame` go.
 - [ ] **The frame, version 2:** the plants move a bit faster than the camera (parallax of about 1.5 to 2 times the camera speed in a slide and the tour), and their tips sway 1 fine pixel in steps with the wind. Then the corners slide out with the camera in a join, in place of the sink.
@@ -78,7 +82,7 @@ In this order. Each item with "plan first" needs a plan before the build.
   - 3 things are called season: `getSeason` in `world/season.js` gives a word, `getSeason` in `painted/engine/season.js` gives numbers, and `getStage` lies between them.
   - 2 functions are called `lightUp` and have other numbers: `painted/engine/colors.js` and `painted/whole/shaders/common.js`.
   - `waterAt` in `painted/whole/shaders/sea.js` and `surf.js` is long, full of numbers found by eye, and has no unit test.
-  - `drawPaintedWorld` in `world/frame-loop.js` mixes the art, the facts of the place and a wait in its first `if`.
+  - `drawStanding` in the harbour, `drawPainted` on the beach and `drawOnSlope` in the valley do the work of `whole/standing.js` with other shadows. The fireflies of 4 views, and the birds that fly in a V in 2 views, are written again each time.
 - [ ] **Open: a "Click a city" hint** on the globe at the first visit. Nothing says now that a city can be clicked. On a phone, show it before the first tap.
 
 ## Next

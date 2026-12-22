@@ -19,6 +19,7 @@
 import { camera } from "../../src/world/camera.js";
 import { drawFrame } from "../../src/world/frame-loop.js";
 import { showSkylineForCity } from "../../src/world/city/skyline.js";
+import { isClimateFileRead } from "../../src/place/climate.js";
 import { place } from "../../src/place/place.js";
 import {
   getCurrentHour,
@@ -30,6 +31,8 @@ import {
 } from "../../src/core/time.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 import { holdGlobeTransitionAt } from "../../src/world/globe/globe.js";
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
@@ -94,8 +97,14 @@ async function waitForPaintedView() {
   if (screenshotParams.get("painted") !== "on") {
     return;
   }
+  // The first painted picture starts the clock of everybody in it. So it waits for the date of ?season=, which moves when
+  // the climate of the place is in, at most 0.2 seconds later (followTestSeason in ui/menu/world-tab.js).
+  while (!isClimateFileRead(place.latitude, place.longitude)) {
+    await wait(20);
+  }
+  await wait(300);
   while (document.querySelector(".painted-view:not([hidden])") === null) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await wait(50);
     drawFrame();
   }
 }

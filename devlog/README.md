@@ -95,6 +95,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 87  | 2026-12-22 | [The wide steppe](#87-the-wide-steppe)                                                                                      |
 | 88  | 2026-12-22 | [A pass at 4000 meters](#88-a-pass-at-4000-meters)                                                                          |
 | 89  | 2026-12-22 | [The coast of the ice](#89-the-coast-of-the-ice)                                                                            |
+| 90  | 2026-12-22 | [The painted views, checked](#90-the-painted-views-checked)                                                                 |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -724,3 +725,14 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: Nuuk, Longyearbyen, Utqiagvik and Antarctica had a beach with dunes or a fjord with a lighthouse before.
 - Learned: a far coast can be a picture of its own. So one bay is right for Greenland, Alaska and Antarctica.
 - Learned: one number for the ice is enough. The cells of a pattern become floes, and the number says how many there are and how wide the gaps between them are.
+
+## 90. The painted views, checked
+
+- Fixed: a painted view whose art or graphics card failed once stayed drawn until a reload. It tries again now after 4 seconds, then after 8, 16 and so on. So does the question for a graphics card.
+- Fixed: each painted view stayed in the memory of the graphics card for good, 690 MB after all 14 of them. Now 3 stay ready, the most that a tour has, and that is about 170 MB.
+- Fixed: at the first visit and after each search, the page first loaded the lake park or the beach, and only then the view of the place. That was 520 to 1,700 kB for nothing. It waits now for the land and the climate of the place, and the last picture stays that long. On a slow phone the first picture comes up to 8 seconds earlier.
+- Fixed: the high dry land loaded people that it never shows.
+- Fixed: a view with a wet and a dry season broke at a place where it never rains, and `?wind=1e999` gave an endless wind.
+- Changed: the art, the start of WebGL, the sky, the walk of a herd and the test setup are one shared part each. All pictures are the same to the pixel.
+- Learned: code that tries again is worth nothing when the page stops asking. The test now lets the art and the graphics card fail once, and waits for the picture.
+- Fixed: the picture tool sometimes took a season on the wrong date, with other people and another moon. It waits for the date now.
