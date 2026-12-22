@@ -102,7 +102,9 @@ The parts that stand still (mountains, forests, buildings, trees) take long to d
 
 ## The sun, the moon and the seasons
 
-- `sky/sun.js` works out sunrise and sunset. Near the poles a sunset can be after midnight, so everything counts the hours from midday. On a day with no sunrise or no sunset (`polar`), the sky follows the real height of the sun.
+- `sky/almanac.js` knows where the sun and the moon stand between the stars at a moment, and where that is for somebody at a latitude: the height and the direction on the compass. `sky/sun.js` works out sunrise and sunset from it. Near the poles a sunset can be after midnight, so everything counts the hours from midday.
+- The colors of the sky follow only the height of the sun (`EVENING` and `MORNING` in `sky-colors.js`), at every place: blue until it is 8 degrees up, gold, red when it sets, the blue hour at -6, and all stars at -10. So a sunset is short at the equator, and a June night in Oslo stays light.
+- `sky/moon.js`: the moon has its real phase, place and tilt, also by day, and lights the land only while it is up.
 - The season comes from the climate of the place, not from the calendar. `place/climate.js` reads the 12 month means from the files of the page (`climate-grid.js`), corrected to the height of the place. Only where there is no file, it asks Open-Meteo once. `climate-rules.js` turns the months into seasons, and says where a desert, a rainforest, palms or snow fit. Why ERA5, and why snow makes winter: [the climate study](climate-study.md).
 - `?season=` and the season buttons move the page date to a day in the middle of that season.
 

@@ -13,6 +13,8 @@ export const fjord = {
   // A narrow screen shows the part around this column: the lighthouse and the boathouses.
   focus: 258,
   water: SEA,
+  // A painting of a real place says which way it looks, in degrees: compass: { middle: 241, wide: 65 }. Without it, as here, it
+  // looks to the noon sun, see getPlaceInPicture in world/sky/sun.js.
   horizon: 33,
   skyStretch: 4,
   // Haze from this depth on, how much, how light the land is at night, and how high the mist stands (see common.js).
