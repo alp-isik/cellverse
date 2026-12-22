@@ -3,6 +3,7 @@
 // first. A view with no shows is for all the rest. Its place on the map also goes into place/start-city.js.
 
 import { akerbrygge } from "../views/akerbrygge/view.js";
+import { bjorvika } from "../views/bjorvika/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { thames } from "../views/thames/view.js";
@@ -54,12 +55,12 @@ export const CITIES = [
       {
         view: ekeberg,
         name: "the city from Ekeberg",
-        shows: [
-          {
-            light: ["morning", "day"],
-            weather: ["clear", "cloudy", "overcast", "fog", "snow"],
-          },
-        ],
+        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
+      },
+      {
+        view: bjorvika,
+        name: "the Opera in Bjørvika",
+        shows: [{ light: ["morning", "day"], weather: ["overcast", "fog"] }],
       },
       // Rain, the evening and the night, when the lamps light the wet planks.
       { view: akerbrygge, name: "Aker Brygge" },

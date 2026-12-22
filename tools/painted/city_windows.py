@@ -56,6 +56,12 @@ def light_up(p, own, sort, turn, hue, strength):
     p.snow_late[own] = 2
 
 
+def set_glow(p, own, hue, strength):
+    """A picture of a lit hall: each pixel of a light has its own color and strength."""
+    glow = np.round(np.clip(hue, 0, 1) * 15) * 16 + np.round(np.clip(strength, 0, 1) * 15)
+    p.glow[own] = (glow / 255)[own]
+
+
 def set_walls(p, s, walls, hidden, seed=7):
     """hidden: what stands before the walls, like trees. Each window moves by a pixel or 2 to where it is painted."""
     random = np.random.default_rng(seed)
