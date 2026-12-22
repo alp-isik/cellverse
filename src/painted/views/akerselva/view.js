@@ -6,6 +6,7 @@ import { FALLS } from "./water.js";
 
 export const akerselva = {
   id: "akerselva",
+  name: "The falls of the Akerselva",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,

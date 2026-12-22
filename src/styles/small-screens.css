@@ -8,7 +8,7 @@
     padding: 0.5rem 0.75rem 0.7rem;
   }
 
-  /* The place and the weather take the room beside the round buttons, so these stand on top of each other. */
+  /* The title takes the room beside the round buttons, so these stand on top of each other. */
   #globe-button {
     right: var(--corner-gap);
     bottom: calc(var(--corner-gap) + 44px + 10px);
@@ -17,6 +17,19 @@
   #scene-switch {
     right: var(--corner-gap);
     bottom: calc(var(--corner-gap) + 2 * (44px + 10px));
+  }
+
+  #title {
+    --title-margin: 1.6rem;
+    --title-time: 4.5rem;
+    /* As wide as the round buttons. */
+    --title-room: 5rem;
+  }
+
+  /* The weather gets a line of its own under the time. */
+  #clock-line {
+    flex-direction: column;
+    gap: 0.7rem;
   }
 
   /* The open menu would cover half of the title. It says the time and the weather itself. */

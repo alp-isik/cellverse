@@ -160,6 +160,13 @@ export function formatTimeOfDay(hours, minutes, seconds, style = visitorStyle) {
   return `${hour}:${twoDigits(minutes)}${secondsPart} ${amOrPm}`;
 }
 
+// The time in its parts, for the title: { hours: "15" or "3", minutes, seconds, period: "", "AM" or "PM" }.
+export function getTimeParts(hours, minutes, seconds, style = visitorStyle) {
+  const [time, period = ""] = formatTimeOfDay(hours, minutes, seconds, style).split(" ");
+  const [shownHours, shownMinutes, shownSeconds] = time.split(":");
+  return { hours: shownHours, minutes: shownMinutes, seconds: shownSeconds, period };
+}
+
 // A whole hour under the hour slider, 0 to 24: "06" and "24", or "6 AM" and "12 AM".
 export function formatHourMark(hours, style = visitorStyle) {
   if (!style.uses12Hours) {

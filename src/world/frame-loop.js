@@ -63,6 +63,7 @@ import { drawForegroundFrame } from "./foreground/foreground-frame.js";
 import { drawBalloons } from "./city/balloons.js";
 import { getLook, setFrameMs, showLook } from "../ui/look.js";
 import { isPlainPixels } from "../ui/look-settings.js";
+import { showSceneName } from "../ui/scene-name.js";
 import { updateShade } from "../ui/title-shade.js";
 import {
   drawGlobe,
@@ -170,7 +171,8 @@ function drawSkyLayer(sky, time) {
 function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
   const isGlobeFull = getGlobeShareOnScreen() >= 1;
   if (isWaiting && hasShownScene() && getGlobeShareOnScreen() === 0) {
-    // The last picture stays.
+    // The last picture stays, but it is not the one of this place.
+    showSceneName(null);
     return;
   }
   if (isWaiting || !isPaintedReady(painted.view)) {
@@ -178,6 +180,7 @@ function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
     ctx.fillStyle = sky.skyColors.bands.at(-1);
     ctx.fillRect(0, HORIZON_Y, WIDTH, HEIGHT - HORIZON_Y);
     drawGlobeOver();
+    showSceneName(null);
     showPicture("sky");
     return;
   }
@@ -197,7 +200,9 @@ function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
     clearDrawnPicture();
   }
   drawGlobeOver();
-  showPicture("painted", picture);
+  // On the way from or to the globe, the name waits until the globe is gone.
+  showSceneName(getGlobeShareOnScreen() > 0 ? null : painted.view);
+  showPicture(`painted ${painted.view.id}`, picture);
   playSound(state, picture.info);
 }
 
@@ -257,13 +262,14 @@ function putWorldOnScreen(now, time, realTime, sky) {
     hidePainted();
   }
   drawGlobeOver();
+  showSceneName(null);
   showPicture("drawn");
   isPaintedChanging = false;
   playSound(null);
 }
 
-// The last step of a frame: the picked display mode, and the shade behind the title, which reads the finished picture.
-// kind: "globe", "drawn", "painted" or "sky". painted: the painted view that shows (see drawPainted), or null.
+// The last step of a frame: the picked display mode, and the color of the title, which reads the finished picture.
+// kind: "globe", "drawn", "sky" or "painted" and the id of the view. painted: the painted view that shows (see drawPainted), or null.
 // globeCanvas: the painted globe over all of them, or null.
 function showPicture(kind, painted = null, globeCanvas = null) {
   const cells = showLook(painted);
@@ -346,6 +352,7 @@ export function drawFrame() {
     hidePainted();
     const globeCanvas = drawGlobe(getPageTime(), 1, isPlainPixels(getLook()));
     placeCityButtons();
+    showSceneName(null);
     showPicture("globe", null, globeCanvas);
     playSound(null);
     return;

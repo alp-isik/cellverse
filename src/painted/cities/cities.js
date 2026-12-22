@@ -1,6 +1,5 @@
 // The cities that have paintings of their own, and which one shows when. A new city is one more entry here: its outline on
-// the map, and its views with their names, the best one for a moment
-// first. A view with no shows is for all the rest. Its place on the map also goes into place/start-city.js.
+// the map, and its views (view.js has the name of each), the best one for a moment first. A view with no shows is for all the rest. Its place on the map also goes into place/start-city.js.
 
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { akerselva } from "../views/akerselva/view.js";
@@ -57,34 +56,29 @@ export const CITIES = [
     views: [
       {
         view: ekeberg,
-        name: "the city from Ekeberg",
         shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
       },
       {
         // The lake in the mist of the morning.
         view: sognsvann,
-        name: "the lake Sognsvann",
         shows: [{ light: ["morning"], weather: ["fog"] }],
       },
       {
         // The lighthouse has its best time in a storm.
         view: dyna,
-        name: "the lighthouse Dyna",
         shows: [{ light: ["morning", "day", "evening", "night"], weather: ["storm", "hail"] }],
       },
       {
         // Rain fills the river.
         view: akerselva,
-        name: "the falls of the Akerselva",
         shows: [{ light: ["morning", "day"], weather: ["rain"] }],
       },
       {
         view: bjorvika,
-        name: "the Opera in Bjørvika",
         shows: [{ light: ["morning", "day"], weather: ["overcast", "fog"] }],
       },
       // The evening and the night, when the lamps light the planks.
-      { view: akerbrygge, name: "Aker Brygge" },
+      { view: akerbrygge },
     ],
   },
   {
@@ -141,11 +135,10 @@ export const CITIES = [
     views: [
       {
         view: primrose,
-        name: "Primrose Hill",
         shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
       },
       // The river in the rain, in fog, under a grey sky, in the gold light of the evening and at night.
-      { view: thames, name: "the Thames at Westminster" },
+      { view: thames },
     ],
   },
 ];

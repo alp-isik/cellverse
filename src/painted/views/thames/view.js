@@ -8,6 +8,7 @@ import { HORIZON, RIVER as RIVER_LEVEL } from "./places.js";
 
 export const thames = {
   id: "thames",
+  name: "The Thames at Westminster",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
