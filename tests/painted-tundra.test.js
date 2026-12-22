@@ -47,13 +47,15 @@ describe("the coast of the tundra", () => {
   });
 
   it("never mixes the animals and the people of the 2 poles", () => {
+    // Everybody stays for longer than 5 seconds.
+    const long = { days: 2, step: 5 };
     for (const when of [SUMMER, WINTER]) {
       for (const place of [NUUK, LONGYEARBYEN, UTQIAGVIK, IQALUIT]) {
-        for (const name of getNames(watch({ place, ...when, days: 2 }))) {
+        for (const name of getNames(watch({ place, ...when, ...long }))) {
           expect(name).not.toMatch(SOUTHERN);
         }
       }
-      for (const name of getNames(watch({ place: CASEY, ...when, days: 2 }))) {
+      for (const name of getNames(watch({ place: CASEY, ...when, ...long }))) {
         expect(name).not.toMatch(NORTHERN);
       }
     }

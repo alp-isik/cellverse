@@ -55,18 +55,19 @@ describe("getWalkerX", () => {
       const benchMixes = groupIndex === 3 ? allBenchMixes : [[true, true]];
       for (const [canSit, nextCanSit] of benchMixes) {
         // 1000 seconds is more than one round of the slowest group.
-        for (let time = 0; time < 1000; time += timeStep) {
-          const before = getDrawnXs(groupIndex, gap, time, canSit, nextCanSit);
-          const after = getDrawnXs(groupIndex, gap, time + timeStep, canSit, nextCanSit);
-          expect(
-            isEachNearOrAtFarEnd(after, before),
-            `group ${groupIndex} pops up at ${time.toFixed(2)} s`,
-          ).toBe(true);
-          expect(
-            isEachNearOrAtFarEnd(before, after),
-            `group ${groupIndex} vanishes at ${time.toFixed(2)} s`,
-          ).toBe(true);
+        let before = getDrawnXs(groupIndex, gap, 0, canSit, nextCanSit);
+        const jumps = [];
+        for (let time = timeStep; time < 1000; time += timeStep) {
+          const now = getDrawnXs(groupIndex, gap, time, canSit, nextCanSit);
+          if (!isEachNearOrAtFarEnd(now, before)) {
+            jumps.push(`pops up at ${time.toFixed(2)} s`);
+          }
+          if (!isEachNearOrAtFarEnd(before, now)) {
+            jumps.push(`vanishes at ${time.toFixed(2)} s`);
+          }
+          before = now;
         }
+        expect(jumps, `group ${groupIndex}`).toEqual([]);
       }
     }
   });

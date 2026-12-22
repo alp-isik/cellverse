@@ -10,7 +10,5 @@ export default {
     environment: "jsdom",
     setupFiles: ["tests/setup.js"],
     include: ["tests/**/*.test.js"],
-    // Some tests watch a painted view for a whole day: 3 seconds alone, and more on a busy PC.
-    testTimeout: 20000,
   },
 };

@@ -96,12 +96,11 @@ describe("the high dry land", () => {
     for (const getPlace of [getHerder, getFirst]) {
       const places = moments.map(getPlace);
       expect(places.filter(Boolean).length).toBeGreaterThan(30000);
-      places.forEach((place, i) => {
+      const jumps = places.map((place, i) => {
         const before = places[i - 1];
-        if (place && before) {
-          expect(Math.hypot(place.x - before.x, place.foot - before.foot)).toBeLessThan(32);
-        }
+        return place && before ? Math.hypot(place.x - before.x, place.foot - before.foot) : 0;
       });
+      expect(Math.max(...jumps)).toBeLessThan(32);
     }
   });
 
