@@ -43,8 +43,10 @@ A city can have paintings of its real places. The light and the weather pick one
 | Oslo   | Damstredet, a street of old wooden houses | Clear evenings, also with some clouds                            |
 | Oslo   | Karl Johans gate, the main street         | Dark hours with snow, fog or a grey sky                          |
 | Oslo   | Aker Brygge                               | All the rest: clear nights, and rain after dark                  |
-| London | Primrose Hill                             | Clear days, and days with snow                                   |
+| London | Primrose Hill                             | Clear days, and days with snow or fog                            |
 | London | The Thames at Westminster                 | All the rest. Big Ben shows the time, and the river has its tide |
+
+**The name of the scene** shows for some seconds: "Damstredet" over "Oslo, Norway". A painting that is not the place itself says so: "A fjord under the sky of" over "Bergen, Norway".
 
 Windows light up by the hours of homes, offices and halls. A first visit opens on Oslo, or on the city of the visitor's time zone when it has paintings.
 

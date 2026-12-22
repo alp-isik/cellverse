@@ -3,6 +3,7 @@
 
 export const savanna = {
   id: "savanna",
+  name: "A savanna",
   isWhole: true,
   hasBare: true,
   // A wet and a dry season, from the rain of the place (see painted-state.js).

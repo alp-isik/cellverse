@@ -113,8 +113,7 @@ export function drawBoatTrip(stage, { id, seconds, seed }, { time, hour, tide })
     return;
   }
   const part = side > 0 ? [inside, 1] : [0, 1 - inside];
-  stage.add({ ...look, part, far: far + 0.002, mode: MODE.mirror, alpha: 0.5, stretch: -0.8 });
-  stage.add({ ...look, part, far });
+  addWithMirror(stage, { ...look, part }, far);
   if (inside === 0) {
     drawWake(stage, { x, foot, far, side, half, speed }, time);
   }
@@ -126,6 +125,38 @@ export function drawBoatTrip(stage, { id, seconds, seed }, { time, hour, tide })
       stage.addGlow({ ...place, radius: radius * size, color, far: far - 0.01, alpha, star: 1.3 });
     }
   }
+}
+
+// Westminster Pier floats at the far bank, and rises with the tide. 2 boats lie at it: the row and the column of each.
+const PIER = { x: 498, row: 226.4 };
+const BERTHS = [
+  { id: "sightseeing", x: 470, row: 227.6 },
+  { id: "riverBus", x: 534, row: 227.4 },
+];
+// Its lamps, in units from its middle.
+const PIER_LAMPS = [-52, -26, 0, 24, 50];
+
+export function drawPier(stage, { time, hour, tide }) {
+  const away = (row) => getDepth(getRiverAway(row));
+  const pier = { piece: "pier", x: PIER.x, foot: getTideRow(PIER.row, tide), size: 1, snow: 0.8 };
+  addWithMirror(stage, pier, away(PIER.row));
+  for (const { id, x, row } of BERTHS) {
+    const foot = getTideRow(row, tide) + 0.15 * Math.sin(time * 0.9 + x);
+    const boat = { piece: id, x, foot, size: getSize(row), side: 1, snow: BOATS[id].glass };
+    addWithMirror(stage, boat, away(row));
+  }
+  if (hour.lamp > 0) {
+    const light = { color: WARM, far: away(PIER.row) - 0.01, alpha: 0.6 * hour.lamp, star: 1.3 };
+    for (const aside of PIER_LAMPS) {
+      stage.addGlow({ x: PIER.x + aside, y: pier.foot - 6.5, radius: 4, ...light });
+    }
+  }
+}
+
+// A thing that floats, and what the water shows of it.
+function addWithMirror(stage, look, far) {
+  stage.add({ ...look, far: far + 0.002, mode: MODE.mirror, alpha: 0.5, stretch: -0.8 });
+  stage.add({ ...look, far, mode: MODE.lit });
 }
 
 function getHalf(stage, id) {

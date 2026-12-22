@@ -6,6 +6,7 @@ import { HORIZON } from "./places.js";
 
 export const primrose = {
   id: "primrose",
+  name: "Primrose Hill",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,

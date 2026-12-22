@@ -5,6 +5,7 @@ import { HORIZON, LANTERN, SHORE_ROW } from "./places.js";
 
 export const dyna = {
   id: "dyna",
+  name: "Dyna lighthouse",
   isWhole: true,
   hasBare: true,
   hasBirds: true,
@@ -23,7 +24,6 @@ export const dyna = {
   hasMistBanks: true,
   autumnRed: 0.3,
   cloudShade: 0.6,
-  snowNeedsCold: true,
   lamps: [{ x: LANTERN.x, y: LANTERN.y, radius: 34, power: 0.45 }],
   loadLife: () => import("./life.js"),
 };

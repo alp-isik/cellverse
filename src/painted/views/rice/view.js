@@ -4,6 +4,7 @@
 
 export const rice = {
   id: "rice",
+  name: "Rice terraces",
   isWhole: true,
   hasBare: true,
   hasWalkers: true,

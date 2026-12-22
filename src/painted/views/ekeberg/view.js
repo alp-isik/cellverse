@@ -6,6 +6,7 @@ import { HORIZON } from "./places.js";
 
 export const ekeberg = {
   id: "ekeberg",
+  name: "The view from Ekeberg",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
@@ -27,7 +28,6 @@ export const ekeberg = {
   // Birches, aspens and oaks turn yellow.
   autumnRed: 0.35,
   // The snow lies only in the cold months, and not in April.
-  snowNeedsCold: true,
   cloudShade: 0.7,
   lamps: [],
   // The lights of the city on the clouds at night.

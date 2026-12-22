@@ -3,6 +3,7 @@
 
 export const beach = {
   id: "beach",
+  name: "A beach",
   isWhole: true,
   // A far city stands on the horizon, left of the headland.
   city: { left: 20, foot: 208.5, width: 330, away: 45, haze: 0.42, mirror: 0.2 },

@@ -5,6 +5,7 @@ import { HORIZON, SHORE_ROW } from "./places.js";
 
 export const bjorvika = {
   id: "bjorvika",
+  name: "The Opera in Bjørvika",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
@@ -24,7 +25,6 @@ export const bjorvika = {
   hasMistBanks: true,
   autumnRed: 0.3,
   cloudShade: 0.5,
-  snowNeedsCold: true,
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },
   lamps: [],

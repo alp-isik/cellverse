@@ -3,6 +3,7 @@
 
 export const sognsvann = {
   id: "sognsvann",
+  name: "Sognsvann",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
@@ -22,7 +23,6 @@ export const sognsvann = {
   hasMistBanks: true,
   autumnRed: 0.12,
   cloudShade: 0.7,
-  snowNeedsCold: true,
   isFreshWater: true,
   lamps: [],
   loadLife: () => import("./life.js"),

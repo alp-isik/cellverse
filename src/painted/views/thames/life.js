@@ -22,7 +22,7 @@ import {
   getBridgeAway,
   getTideRow,
 } from "./places.js";
-import { BOAT_KINDS, drawBoatTrip, getStream, getTide, getWeekday } from "./river.js";
+import { BOAT_KINDS, drawBoatTrip, drawPier, getStream, getTide, getWeekday } from "./river.js";
 import { drawTraffic } from "./traffic.js";
 
 export { RIVER as WATER } from "../../whole/shaders/river.js";
@@ -155,6 +155,7 @@ export function makeLife({ stage, art }) {
       isStormy: weather.isStormy,
       isWarm: season.isWarm,
     };
+    drawPier(stage, now);
     for (const event of getMoments(BOAT_KINDS, time, outside)) {
       drawBoatTrip(stage, event, now);
     }

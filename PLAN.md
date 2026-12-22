@@ -18,7 +18,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] Weather: small crumbs hang around some far clouds. Hail does not bounce. The kite, the flag over Parliament and the waves do not turn with the wind.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
-  - [ ] London: in mist, the front tree of Primrose Hill has a hard edge, so the Thames shows in all fog. The tide shows 3 of its 7 meters.
+  - [ ] London: the tide of the Thames shows 3 of its 7 meters.
   - [ ] Oslo: at Aker Brygge the 2 towers of the City Hall stand a bit too far apart, and so do the Plaza and the post tower at Ekeberg. No photo shows the mill and the red house at the Akerselva in one picture, so that place is not proven. Only a new painting can do these: a steeper street and a dark wooded hill behind the black house at Damstredet, smaller houses at Holmenkollen, more trees on the islet of Sognsvann, rounder rocks at the Akerselva.
   - [ ] More cities, [one scene each](docs/places.md).
 - [ ] **3. The real sky, where there is no painting.**
@@ -28,7 +28,8 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] When the weather service does not answer, the picture is a blue summer day. The menu offers snow in July.
 - [ ] **4. The first picture in under 5 seconds on a slow phone.** It takes 12 to 19 now. Ideas: the coarse art first, smaller sprites, the last picture stays until the next one is there, a place that the visitor leaves stops loading, a smaller map for the globe (it loads 1.2 MB on a first visit). On Windows a new view takes 1 to 6 seconds to start: start the next one while the page has nothing to do.
 - [ ] **5. The drawn world and the display modes go**, with all code, tests, tools and [docs](docs/drawn-world.md) that only they use.
-- [ ] **6. One small menu, search and clock,** in one style, checked on a real phone.
+  - [ ] Then split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2. The unit tests of the tundra and the dry hills need almost 5 seconds each, so a busy PC runs into the limit: build the view once for all tests of the file.
+- [ ] **6. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
 - [ ] **7. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
 
 ## Ideas for later

@@ -4,6 +4,7 @@
 
 export const hills = {
   id: "hills",
+  name: "A hill village",
   isWhole: true,
   hasBare: true,
   hasPuppets: true,

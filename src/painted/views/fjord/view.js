@@ -3,6 +3,8 @@
 
 export const fjord = {
   id: "fjord",
+  // The title shows it (see ui/scene-name.js). A real place has the name that people there use. Every other one says what it is.
+  name: "A fjord",
   isWhole: true,
   hasBirds: true,
   // The mountains stay white when no snow lies by the water.

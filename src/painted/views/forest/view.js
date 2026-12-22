@@ -3,6 +3,7 @@
 
 export const forest = {
   id: "forest",
+  name: "A forest stream",
   isWhole: true,
   hasBare: true,
   hasWalkers: true,

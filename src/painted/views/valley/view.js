@@ -3,6 +3,7 @@
 
 export const valley = {
   id: "valley",
+  name: "A mountain valley",
   isWhole: true,
   hasWalkers: true,
   // The peak and the high slopes stay white when no snow lies on the floor.

@@ -6,6 +6,7 @@ import { HORIZON } from "./places.js";
 
 export const tundra = {
   id: "tundra",
+  name: "A polar bay",
   isWhole: true,
   // The red leaves, the snow and the ice of the sea follow the frost of each month (see getTundraYear in season-stage.js).
   isTundra: true,

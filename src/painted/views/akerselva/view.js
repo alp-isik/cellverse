@@ -3,6 +3,7 @@
 
 export const akerselva = {
   id: "akerselva",
+  name: "Vøyenfallene, Akerselva",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
@@ -20,7 +21,6 @@ export const akerselva = {
   mist: 0.6,
   autumnRed: 0.3,
   cloudShade: 0.5,
-  snowNeedsCold: true,
   isFreshWater: true,
   lamps: [],
   cityGlow: { left: -60, width: 760 },
