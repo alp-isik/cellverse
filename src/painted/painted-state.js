@@ -23,6 +23,7 @@ import { getPaintedSetting } from "./painted-settings.js";
 import {
   getDryness,
   getGreenWinterStage,
+  getLowWater,
   getNorthMonth,
   getSeasonShare,
   getStage,
@@ -83,6 +84,10 @@ function getPaintedDate() {
 function getPaintedStage(view, season, { month, dayShare }) {
   // A mild winter is a winter in the climate.
   const climateSeason = season === "mildWinter" ? "winter" : season;
+  if (view.followsRiver) {
+    const monthRain = getMonthRainAt(place.latitude, place.longitude);
+    return { at: SUMMER, dry: monthRain === null ? 0 : getLowWater(monthRain, month, dayShare) };
+  }
   if (view.followsRain) {
     const monthRain = getMonthRainAt(place.latitude, place.longitude);
     const dryness = monthRain === null ? {} : getDryness(monthRain, month, dayShare);

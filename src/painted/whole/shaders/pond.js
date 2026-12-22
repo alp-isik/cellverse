@@ -6,6 +6,8 @@ export const POND = `
 // The mirror: the row where we look level, how many rows up in the picture it goes for one row down, and how much of what
 // stands behind the water shows in it (0 is only the sky).
 uniform vec3 uMirror;
+// How much of the sky in it the fog hides, for a river that lies far below us.
+uniform float uFogMirror;
 // How many clouds are in the sky, from 0 to 1, and how far they went.
 uniform vec2 uPuffs;
 uniform vec3 uCloudMiddle, uCloudLight;
@@ -65,7 +67,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float rough = 0.25 + gust;
   float drop = dropsAt(u, near);
   vec2 push = vec2(ripple * 9.0, ripple * 5.0) * rough + drop * 3.0;
-  vec3 mirror = pondMirror(p, u, push);
+  vec3 mirror = mix(pondMirror(p, u, push), uMist, uFog * uFogMirror);
   vec3 c = lightUp(day * (0.92 + 0.35 * ripple * rough), mean, 0.0, depthOf(away));
   // We look into the water near us, and over it far away.
   c = mix(c, mirror, mix(0.86, 0.66, smoothstep(0.1, 0.9, near)));

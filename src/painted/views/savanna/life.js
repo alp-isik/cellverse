@@ -7,6 +7,7 @@ import { getMoments } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
+import { drawShower } from "../../whole/shower.js";
 import { makeStanding } from "../../whole/standing.js";
 
 const HORIZON = 230;
@@ -15,7 +16,6 @@ const EYE = 1.35;
 const DAY_SECONDS = 24 * 3600;
 const WARM = [1, 0.76, 0.42];
 const FIREFLY = [0.78, 1, 0.42];
-const RAIN_COLOR = [0.42, 0.5, 0.6];
 
 const CLOUDS = [
   { piece: "cloudSoft", x: 420, y: 196, size: 0.8, speed: 0.4, from: 0 },
@@ -351,40 +351,6 @@ export function makeLife({ stage }) {
     }
   }
 
-  // In the wet season a shower hangs far away over the plain, and moves with the wind.
-  function drawShower({ cloudTravel, season, weather, hour }) {
-    const amount = clamp(1 - 1.6 * season.dry) * step(weather.clouds, 0.2, 0.5);
-    if (amount === 0 || weather.fog > 0.3) {
-      return;
-    }
-    const x = ((((330 + cloudTravel * 0.3) % 760) + 760) % 760) - 60;
-    const alpha = amount * (1 - 0.5 * hour.night);
-    // Many thin curtains lie over each other, so it has no edge.
-    for (let i = 0; i < 40; i++) {
-      const at = x + (i - 19.5) * 2;
-      const strength = 0.5 + 0.5 * getNoise(cloudTravel * 0.2 + i * 0.3, 71);
-      stage.addLine(
-        { x: at, y: 198 },
-        { x: at - 9, y: 229.5 },
-        {
-          width: 11,
-          color: RAIN_COLOR,
-          far: 1,
-          alpha: 0.075 * alpha * strength * (1 - Math.abs(i - 19.5) / 21),
-        },
-      );
-    }
-    stage.add({
-      piece: "cloudLow",
-      x: x + 2,
-      foot: 206,
-      far: 1,
-      mode: MODE.cloud,
-      size: 0.72,
-      alpha,
-    });
-  }
-
   // A small whirl of dust walks over the dry plain.
   function drawDustDevil({ seconds, seed }, { getWind }) {
     const foot = 239 + 8 * getRandom(seed, 81);
@@ -469,7 +435,8 @@ export function makeLife({ stage }) {
     const { time, clock, hour, weather, season, cloudTravel, getWind } = now;
     const isRough = weather.rain > 0.5 || weather.isStormy;
     drawClouds(stage, CLOUDS, now);
-    drawShower(now);
+    // In the wet season a shower hangs over the plain.
+    drawShower(stage, { top: 198, foot: 229.5, amount: clamp(1 - 1.6 * season.dry) }, now);
     drawVultures(now);
     drawBrowsers(now);
     drawGrazers(now);

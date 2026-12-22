@@ -5,6 +5,7 @@ import { getSeason } from "../src/painted/engine/season.js";
 import {
   getDryness,
   getGreenWinterStage,
+  getLowWater,
   getNorthMonth,
   getSeasonShare,
   getStage,
@@ -104,6 +105,24 @@ describe("getGreenWinterStage", () => {
       expect(getGreenWinterStage(month)).toBeGreaterThan(0.2);
       expect(getGreenWinterStage(month)).toBeLessThan(0.8);
     }
+  });
+});
+
+describe("getLowWater", () => {
+  const MANAUS = [288, 300, 388, 368, 276, 152, 80, 72, 108, 156, 192, 304];
+  const KUCHING = [428, 376, 288, 296, 272, 204, 200, 192, 244, 324, 348, 440];
+
+  it("lets the river of Manaus fall some months after the rain, with sandbanks in October", () => {
+    expect(getLowWater(MANAUS, 3, 0.5)).toBe(0);
+    expect(getLowWater(MANAUS, 5, 0.5)).toBe(0);
+    expect(getLowWater(MANAUS, 9, 0.5)).toBeGreaterThan(0.9);
+    expect(getLowWater(MANAUS, 0, 0.5)).toBeLessThan(0.1);
+  });
+
+  it("keeps the river of Kuching high in most months", () => {
+    const low = Array.from({ length: 12 }, (_, month) => getLowWater(KUCHING, month, 0.5));
+    expect(low.filter((value) => value === 0).length).toBeGreaterThanOrEqual(8);
+    expect(Math.max(...low)).toBeLessThan(0.6);
   });
 });
 

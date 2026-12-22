@@ -179,6 +179,16 @@ describe("getPaintedScene", () => {
     expect(getViewOf("dryHills")).toBe(null);
   });
 
+  it("shows the rainforest from its tower, and draws it without a graphics card", () => {
+    for (const land of [INLAND, FLAT_COAST, null]) {
+      getLandAt.mockReturnValue(land);
+      expect(getPaintedScene("rainforest")).toMatchObject({ season: "summer" });
+      expect(getViewOf("rainforest")).toBe("rainforest");
+    }
+    hasGraphicsCard.mockReturnValue(false);
+    expect(getViewOf("rainforest")).toBe(null);
+  });
+
   it("shows the lake park by a lake, and in a big city in every season but the summer by the sea", () => {
     getLandAt.mockReturnValue(BY_A_LAKE);
     expect(getViewOf("summerLake")).toBe("lake");
@@ -210,7 +220,7 @@ describe("getPaintedScene", () => {
 
   it("leaves the other scenes drawn, and all of them with ?painted=off", () => {
     getLandAt.mockReturnValue(FJORD);
-    for (const name of ["bay", "desert", "rainforest", null]) {
+    for (const name of ["bay", "desert", null]) {
       expect(getPaintedScene(name)).toBe(null);
     }
     history.replaceState(null, "", "/?painted=off");

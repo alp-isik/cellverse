@@ -17,7 +17,8 @@ export function makeStage(pieces) {
   // x and foot: the middle of its lower edge, in units. far: how far away it is, see floor.js. size: 1 is as painted.
   // side: -1 turns it to the other side. turn: an angle around its foot. lean: how far its top is pushed, in units.
   // shown: how much of it is there, for a picture that comes pixel by pixel. part: a slice of it from left to right, as
-  // shares of its width: then x is still the middle of the whole. snow: how much of it lies on top, from 0 to 1.
+  // shares of its width: then x is still the middle of the whole. wide: 1 as painted, less when it is turned away from
+  // us. snow: how much of it lies on top, from 0 to 1.
   function add({ piece, x, foot, far, mode = MODE.plain, alpha = 1, side = 1, ...look }) {
     const box = pieces[piece];
     if (box === undefined) {
@@ -26,6 +27,7 @@ export function makeStage(pieces) {
     const {
       size = 1,
       stretch = 1,
+      wide = 1,
       turn = 0,
       lean = 0,
       order,
@@ -34,7 +36,7 @@ export function makeStage(pieces) {
       snow = 0,
     } = look;
     const share = part[1] - part[0];
-    const width = (box.width / box.unit) * size;
+    const width = (box.width / box.unit) * size * wide;
     const { middle = 0.5 } = box;
     push({
       far: far - BIAS,

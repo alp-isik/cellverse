@@ -3,6 +3,7 @@
 // For testing, add ?season=winter to the address.
 
 import { toShownTime } from "../core/time.js";
+import { getTestValue } from "../core/test-values.js";
 import { place } from "../place/place.js";
 import {
   getBeachTreesAt,
@@ -23,10 +24,17 @@ import { getTestSeason } from "./sky/sun.js";
 // than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
 // Each scene shows only where it fits: the harbour in a big city, the rainforest where every month is
 // warm and wet (see isRainforestWith in climate-rules.js), not in a dry place like Niamey. A savanna far from the sea has
-// no bay and no harbour, and a small place in the rice lands of Asia, like Ubud, no bay.
+// no bay and no harbour, and a small place in the rice lands of Asia, like Ubud, no bay. The rainforest is painted and has
+// a skyline, and the bay is still drawn: a place that has the rainforest does without the bay, so its tour has one look.
 const MORE_SUMMER_SCENES = [
-  { name: "bay", fitsPlace: () => !isInlandSavanna() && !isInlandRiceTown() },
-  { name: "harbour", fitsPlace: () => isBigCity(place.city) && !isInlandSavanna() },
+  {
+    name: "bay",
+    fitsPlace: () => !isInlandSavanna() && !isInlandRiceTown() && !hasPaintedRainforest(),
+  },
+  {
+    name: "harbour",
+    fitsPlace: () => isBigCity(place.city) && !isInlandSavanna() && !isInlandRainforest(),
+  },
   { name: "rainforest", fitsPlace: () => hasRainforestAt(place.latitude, place.longitude) },
 ];
 
@@ -120,7 +128,9 @@ export function getPlaceSceneRing(shownSeason) {
     return seasons.map((season) => DESERT_SCENE_OF_SEASON[season]);
   }
   let ring = seasons;
-  if (seasons.length === 1) {
+  if (seasons.length === 1 && isInlandRainforest() && !isInRiceHills()) {
+    ring = ["rainforest"];
+  } else if (seasons.length === 1) {
     ring = [seasons[0], ...getMoreScenesOf(seasons[0])];
   }
   if (isMildWinterPlace()) {
@@ -158,6 +168,18 @@ function isInlandSavanna() {
 function isInlandRiceTown() {
   if (hasRiceLandAt(place.latitude, place.longitude) && !isBigCity(place.city)) {
     return !isNearTheSea();
+  }
+  return false;
+}
+
+function hasPaintedRainforest() {
+  return getTestValue("painted") !== "off" && hasRainforestAt(place.latitude, place.longitude);
+}
+
+// True for a place in the rainforest that is not by the sea, like Manaus or Kisangani: it shows only the forest.
+function isInlandRainforest() {
+  if (hasPaintedRainforest() && !isNearTheSea()) {
+    return true;
   }
   return false;
 }

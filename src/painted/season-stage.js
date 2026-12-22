@@ -108,21 +108,42 @@ const GREEN_AT = 0.6;
 // Drier or wetter: so many months later against as many before.
 const TREND_MONTHS = 0.25;
 
+// A month has its value in its middle, and the days between two of them mix it. when: months since 1 January.
+function mixMonths(getMonth, when) {
+  const first = Math.floor(when - 0.5);
+  const share = when - 0.5 - first;
+  return getMonth(first) * (1 - share) + getMonth(first + 1) * share;
+}
+
+// A big river gets its water from the rain of a wide land, so it follows it some months later. It is at its lowest when
+// these months had less than LOW_AT of the rain of a mean month, and full from HIGH_AT on.
+const RIVER_MONTHS = 3;
+const LOW_AT = 0.45;
+const HIGH_AT = 0.85;
+
+// How low the river is, from 0 (high water) to 1 (sandbanks). The numbers are as for getDryness.
+export function getLowWater(monthRain, month, dayShare) {
+  const mean = monthRain.reduce((sum, rain) => sum + rain, 0) / 12;
+  const getLowMonth = (index) => {
+    let rain = 0;
+    for (let back = 1; back <= RIVER_MONTHS; back++) {
+      rain += monthRain[(((index - back) % 12) + 12) % 12] / RIVER_MONTHS;
+    }
+    return clamp((HIGH_AT - rain / mean) / (HIGH_AT - LOW_AT));
+  };
+  return Math.round(mixMonths(getLowMonth, month + dayShare) / STEP) * STEP;
+}
+
 // How dry the land is at a moment of the year: { dry, isDrying }. dry goes from 0 (green) to 1 (months after the last
 // rain). monthRain: the rain of each month in mm. month counts from 0, and dayShare is how much of it has passed.
 export function getDryness(monthRain, month, dayShare) {
   const wettest = Math.min(FULL_RAIN_MM, Math.max(...monthRain));
-  // A month has its value in its middle, and the days between two of them mix it.
   const getDryMonth = (index) => {
     const at = ((index % 12) + 12) % 12;
     const rain = 0.55 * monthRain[at] + 0.45 * monthRain[(at + 11) % 12];
     return 1 - clamp((rain / wettest - GREEN_FROM) / (GREEN_AT - GREEN_FROM));
   };
-  const getDryAt = (when) => {
-    const first = Math.floor(when - 0.5);
-    const share = when - 0.5 - first;
-    return getDryMonth(first) * (1 - share) + getDryMonth(first + 1) * share;
-  };
+  const getDryAt = (when) => mixMonths(getDryMonth, when);
   const now = month + dayShare;
   return {
     dry: Math.round(getDryAt(now) / STEP) * STEP,

@@ -21,6 +21,7 @@ const START_CITY = place.city;
 afterEach(() => {
   setTestValue("climate", null);
   setTestValue("land", null);
+  setTestValue("painted", null);
   place.city = START_CITY;
   place.latitude = OSLO.latitude;
   place.longitude = OSLO.longitude;
@@ -33,12 +34,11 @@ describe("getPlaceSceneRing", () => {
     expect(getPlaceSceneRing("summer")).toEqual(["summer", "autumn", "spring"]);
   });
 
-  it("gives a place with summer all year the beach, the bay, the harbour and the rainforest, all summer", () => {
+  it("gives a place with summer all year the beach, the harbour and the rainforest, all summer", () => {
     setTestValue("climate", "tropical");
     const ring = getPlaceSceneRing("summer");
-    expect(ring).toEqual(["summer", "bay", "harbour", "rainforest"]);
+    expect(ring).toEqual(["summer", "harbour", "rainforest"]);
     expect(ring.map((sceneName) => SCENES[sceneName].season)).toEqual([
-      "summer",
       "summer",
       "summer",
       "summer",
@@ -77,14 +77,14 @@ describe("the summer scenes by place", () => {
   it("leaves out the harbour in a small place", () => {
     setTestValue("climate", "tropical");
     place.city = { name: "Paraty", country_code: "BR", population: 30000 };
-    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "rainforest"]);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "rainforest"]);
   });
 });
 
 describe("getScenesOfSeason", () => {
-  it("gives the 4 summer scenes in the tropics, and one scene elsewhere", () => {
+  it("gives the 3 summer scenes in the tropics, and one scene elsewhere", () => {
     setTestValue("climate", "tropical");
-    expect(getScenesOfSeason("summer")).toEqual(["summer", "bay", "harbour", "rainforest"]);
+    expect(getScenesOfSeason("summer")).toEqual(["summer", "harbour", "rainforest"]);
     setTestValue("climate", "mild");
     expect(getScenesOfSeason("summer")).toEqual(["summer"]);
   });
@@ -211,7 +211,7 @@ describe("the dry scenes by the climate", () => {
 
   it("keeps the rainforest of Singapore", async () => {
     await goToClimate(SINGAPORE);
-    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour", "rainforest"]);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "harbour", "rainforest"]);
   });
 });
 
@@ -234,15 +234,38 @@ describe("the savanna", () => {
   });
 });
 
+describe("the rainforest", () => {
+  const goToManaus = (land, population) => {
+    setTestValue("climate", "tropical");
+    setTestValue("land", land);
+    Object.assign(place, { latitude: -3.1, longitude: -60.02 });
+    place.city = { name: "Manaus", country_code: "BR", population };
+  };
+
+  it("is the only scene of a place far from the sea, also of a big city", () => {
+    goToManaus("flat", 2200000);
+    expect(getPlaceSceneRing("summer")).toEqual(["rainforest"]);
+    goToManaus("river", 59000);
+    expect(getPlaceSceneRing("summer")).toEqual(["rainforest"]);
+  });
+
+  it("keeps the drawn bay by the sea only when all scenes are drawn", () => {
+    goToManaus("steep", 30000);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "rainforest"]);
+    setTestValue("painted", "off");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "rainforest"]);
+  });
+});
+
 describe("the rice lands", () => {
-  it("has no bay in Ubud, in the hills, and keeps it in a big city", () => {
+  it("has no bay and no harbour in the hills, also in a big city", () => {
     setTestValue("climate", "tropical");
     setTestValue("land", "hills");
     Object.assign(place, { latitude: -8.51, longitude: 115.26 });
     place.city = { name: "Ubud", country_code: "ID", population: 74000 };
     expect(getPlaceSceneRing("summer")).toEqual(["summerLake", "rainforest"]);
     place.city = { name: "Bandung", country_code: "ID", population: 1700000 };
-    expect(getPlaceSceneRing("summer")).toContain("bay");
+    expect(getPlaceSceneRing("summer")).toEqual(["summerLake", "rainforest"]);
   });
 });
 

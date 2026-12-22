@@ -29,6 +29,9 @@ def main():
     view = importlib.import_module(f'{name}_painting')
     painting = Painting(cut_frame(read(folder, view.PAINTING)))
     bare = cut_frame(read(folder, view.BARE)) if view.BARE else None
+    # Some masks need the second painting too, like the banks of a river at low water.
+    if hasattr(view, 'read_bare'):
+        view.read_bare(painting, bare)
     view.describe(painting)
     # A view can repair the places where its 2 paintings do not meet.
     if hasattr(view, 'fix_bare'):

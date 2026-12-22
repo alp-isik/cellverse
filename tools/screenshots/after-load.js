@@ -20,7 +20,14 @@ import { camera } from "../../src/world/camera.js";
 import { drawFrame } from "../../src/world/frame-loop.js";
 import { showSkylineForCity } from "../../src/world/city/skyline.js";
 import { place } from "../../src/place/place.js";
-import { getCurrentHour, getDateAtHour, getPageTime, setPageTime } from "../../src/core/time.js";
+import {
+  getCurrentHour,
+  getDateAtHour,
+  getPageTime,
+  jumpToHour,
+  setPageTime,
+  setShownTimeZone,
+} from "../../src/core/time.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 import { holdGlobeTransitionAt } from "../../src/world/globe/globe.js";
 
@@ -49,6 +56,14 @@ if (screenshotParams.has("place")) {
     population: Number(screenshotParams.get("population") ?? 0),
   };
   showSkylineForCity(place.city);
+}
+
+// ?at=-3.1,-60&zone=America/Manaus puts the place on the globe: latitude, longitude and time zone. The sun and the animals
+// of the rainforest follow it. The hour of ?hour= is the one in this zone.
+if (screenshotParams.has("at")) {
+  [place.latitude, place.longitude] = screenshotParams.get("at").split(",").map(Number);
+  setShownTimeZone(screenshotParams.get("zone"));
+  jumpToHour(Number(screenshotParams.get("hour")));
 }
 
 // The frozen new Date() is the day of ?date=.

@@ -103,6 +103,25 @@ function getPaintedCases() {
   add("hills-fog", { ...hills, date: "2026-02-10", hour: 9.5, weather: "fog" });
   add("hills-pixel", { ...hills, date: "2026-07-25", hour: 13, quality: "pixel" });
   add("hills-izmir", { ...olives, date: "2026-06-10", hour: 18, skyline: "TR/Izmir" });
+  // Manaus has high water in May and sandbanks in October. Each land has its own animals.
+  const jungle = { view: "rainforest", climate: "amazon", place: "BR/Tefe", population: 59000 };
+  const amazon = { ...jungle, at: "-3.1,-60.02", zone: "America/Manaus" };
+  const congo = { ...jungle, at: "0.52,25.2", zone: "Africa/Lubumbashi" };
+  const borneo = { ...jungle, at: "1.55,110.34", zone: "Asia/Kuching" };
+  const [high, low] = ["2026-05-10", "2026-10-10"];
+  add("rainforest-high", { ...amazon, date: high, hour: 10 });
+  add("rainforest-dawn", { ...amazon, date: high, hour: 5.4 });
+  add("rainforest-low", { ...amazon, date: low, hour: 15 });
+  add("rainforest-low-dusk", { ...amazon, date: low, hour: 17.4 });
+  add("rainforest-night", { ...amazon, date: high, hour: 23 });
+  add("rainforest-rain", { ...amazon, date: high, hour: 13, weather: "rain" });
+  add("rainforest-fog", { ...amazon, date: high, hour: 7, weather: "fog" });
+  add("rainforest-overcast", { ...amazon, date: low, hour: 12, weather: "overcast" });
+  add("rainforest-pixel", { ...amazon, date: low, hour: 12, quality: "pixel" });
+  add("rainforest-congo", { ...congo, date: high, hour: 9, seconds: 60 });
+  add("rainforest-congo-bats", { ...congo, date: high, hour: 18.6, seconds: 60 });
+  add("rainforest-borneo", { ...borneo, date: high, hour: 16, seconds: 200 });
+  add("rainforest-kuala-lumpur", { ...borneo, date: high, hour: 12, skyline: "MY/Kuala Lumpur" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

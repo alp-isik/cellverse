@@ -89,6 +89,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 81  | 2026-12-22 | [Rice on steps](#81-rice-on-steps)                                                                                          |
 | 82  | 2026-12-22 | [Repairs in the harbour and the valley](#82-repairs-in-the-harbour-and-the-valley)                                          |
 | 83  | 2026-12-22 | [A hill village between olive trees](#83-a-hill-village-between-olive-trees)                                                |
+| 84  | 2026-12-22 | [A rainforest from above](#84-a-rainforest-from-above)                                                                      |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -643,3 +644,16 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: Siena, Barcelona and Lisbon count too. Their summer has a bit too much rain, or is a bit too cool, for the climate class of the Mediterranean.
 - Fixed: out of their season, flowers became dark green spots here. Now each one shows the grass beside it.
 - Learned: one painting is enough for winter and spring. Only the flowers are in one and not in the other.
+
+## 84. A rainforest from above
+
+![The rainforest in the morning mist, at low water, and at sunset](images/84-rainforest.png)
+
+- Added: a painted rainforest. We stand on the top deck of an observation tower and look over a sea of treetops, with a giant kapok tree and a river that winds up to the horizon.
+- Added: high and low water. The river follows the rain of the 3 months before: Manaus has sandbanks and trees in bloom in October, and full water in May.
+- Added: a river ship, a long boat with passengers and a canoe. They follow the bends, get smaller far away, and look shorter when they come toward us.
+- Added: other animals for each land: macaws, howler monkeys and a sloth in America, grey parrots and colobus monkeys in Africa, hornbills and an orangutan on Borneo, and a stream of fruit bats at dusk.
+- Added: scientists, a ranger and visitors on the deck. When it is empty, a macaw, a toucan or a hornbill comes and sits on the rail.
+- Changed: a place in the rainforest far from the sea shows only this view, like Manaus, Kisangani or Kuching. By the sea it keeps its beach and its harbour. The drawn bay does not come there any more, so the tour has one look.
+- Fixed: in fog the river was bright blue. It mirrors the fog now.
+- Learned: the 2 paintings do not meet on every pixel. At the edge of water it shows at once, so the masks of the river come from both paintings.
