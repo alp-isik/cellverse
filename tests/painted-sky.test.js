@@ -3,7 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { getSkyPlace, getTownSize } from "../src/painted/sky/scene.js";
 import { HORIZON } from "../src/painted/sky/shader.js";
-import { STARS, STAR_MAP, makeStarMap } from "../src/painted/sky/stars.js";
+import { getStarLens, getStarValues } from "../src/painted/engine/star-sky.js";
+import { STARS, STAR_MAP, makeStarMap } from "../src/painted/engine/stars.js";
 
 describe("the town on the horizon", () => {
   it("is dark where nobody lives, and grows with its people", () => {
@@ -60,5 +61,23 @@ describe("the map of the bright stars", () => {
     expect(sirius).toBeGreaterThan(betelgeuse);
     expect(warmth).toBeGreaterThan(siriusWarmth);
     expect(Math.max(...map.filter((_, i) => i % 4 === 2))).toBe(sirius);
+  });
+});
+
+describe("where a painted view looks for its stars", () => {
+  const eye = { row: 200, pixels: 2 };
+  const getWay = (latitude, view) =>
+    (getStarValues({ place: { latitude }, starTurn: 0 }, view, eye).uStand[2] * 180) / Math.PI;
+
+  it("looks to the noon sun, or where its compass says", () => {
+    expect(getWay(59.9, {})).toBeCloseTo(180);
+    expect(getWay(-33.9, {})).toBeCloseTo(0);
+    expect(getWay(51.5, { compass: { middle: 241, wide: 65 } })).toBeCloseTo(241);
+  });
+
+  it("shows as many degrees as its compass says", () => {
+    const lens = getStarLens({ compass: { middle: 241, wide: 65 } });
+    // The edge of the picture is 320 units from its middle (stereographic).
+    expect((4 * Math.atan(320 / (2 * lens)) * 180) / Math.PI).toBeCloseTo(65);
   });
 });

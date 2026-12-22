@@ -24,6 +24,7 @@ import {
 import { DAY_SECONDS, clamp, toRgb } from "./math.js";
 import { createScreen } from "./screen.js";
 import { getShadowLight } from "./shadows.js";
+import { getStarValues } from "./star-sky.js";
 import { makeShows } from "../resting.js";
 import { CRITTER_COLORS } from "../life/critters.js";
 import { makeFigures } from "../life/figures.js";
@@ -281,6 +282,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
 
     screen.setValues({
       ...getSkyValues(state, hour),
+      ...getStarValues(state, view, { row: view.horizon, pixels: unit }),
       uTime: time,
       uWaterShift: [shifts.getRow(view.water.top), shifts.getRow(view.water.bottom)],
       ...discs,

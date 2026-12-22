@@ -5,6 +5,7 @@ import { makeCityTextures } from "../engine/city-textures.js";
 import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
+import { sendStars } from "../engine/star-sky.js";
 import { FRONT } from "./shaders/front.js";
 import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "../puppets/sheet.js";
 import { getLandProgram } from "./shaders/land.js";
@@ -80,6 +81,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water, sk
     uScale: artScale,
     uHasBare: art.bare !== undefined,
     uClouds: { integer: clouds.slot },
+    uStars: { integer: sendStars(gl) },
     ...Object.fromEntries(TEXTURES.map((name, slot) => [name, { integer: slot }])),
   });
 

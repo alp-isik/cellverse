@@ -5,6 +5,7 @@
 
 import { CLOUDS_OVER } from "./cloud-shaders.js";
 import { CYCLE, FAMILY, KIND, LAYER, LAYER_SIZE } from "./numbers.js";
+import { STAR_SKY } from "./star-sky.js";
 import { WIND_POINTS } from "./wind.js";
 
 export const LAMPS = 4;
@@ -123,7 +124,8 @@ vec4 cityAt(vec2 u) {
 }
 `;
 
-export const SKY_PARTS = `// The colors from the top to the horizon, with no step between them.
+export const SKY_PARTS = `${STAR_SKY}
+// The colors from the top to the horizon, with no step between them.
 vec3 skyBand(vec2 u, ivec2 p) {
   float at = clamp(u.y / float(uHorizon), 0.0, 1.0) * 7.0;
   if (!uFine) at = floor(at * 4.0 + 0.3 + 0.4 * dither(p)) / 4.0;
@@ -139,46 +141,6 @@ float shineAt(vec2 u) {
   float shine = 0.5 * exp(-away / 6.0) + 0.34 * exp(-away / 24.0) + 0.2 * exp(-away / 85.0);
   if (uIsSun) shine += 0.3 * uLowSun * exp(-abs(u.y - 140.0) / 24.0) * exp(-abs(u.x - uDisc.x) / 190.0);
   return min(1.0, shine * uPower);
-}
-
-// The milky way, on dark clear nights: a soft band of clouds of light with dark lanes in it.
-float milkyWay(vec2 u) {
-  vec2 q = vec2(u.x * 0.86 + u.y * 0.62, u.y * 0.86 - u.x * 0.5);
-  // The place itself is pulled around by noise, so nothing in it is round.
-  vec2 pull = vec2(noise(q / 31.0), noise(q / 31.0 + 40.0)) - 0.5;
-  vec2 w = q + pull * 18.0 + (vec2(noise(q / 9.0 + 9.0), noise(q / 9.0 + 70.0)) - 0.5) * 5.0;
-  float across = (w.y + 92.0) / 42.0;
-  float cloud = noise(w / 22.0) * 0.45 + noise(w / 9.0) * 0.32 + noise(w / 4.0) * 0.23;
-  float lane = 1.0 - 0.85 * exp(-pow((across - 0.1) / 0.16, 2.0)) * smoothstep(0.25, 0.7, noise(w / vec2(38.0, 20.0) + 7.0));
-  return exp(-across * across * 1.5) * pow(cloud, 1.5) * 1.25 * lane;
-}
-
-vec3 starsAt(vec2 u, ivec2 p, float way) {
-  vec3 light = vec3(0.0);
-  int size = 7 * uUnit;
-  ivec2 cell = p / size;
-  float chance = random(cell);
-  float height = 1.0 - smoothstep(60.0, 150.0, u.y);
-  if (chance < (0.1 + 0.5 * way) * height) {
-    ivec2 at = cell * size + 1 + ivec2(vec2(random(cell + 91), random(cell + 37)) * float(size - 3));
-    float bright = 0.35 + 0.65 * random(cell + 11);
-    float twinkle = 0.72 + 0.28 * sin(uTime * (1.2 + 2.0 * random(cell + 5)) + chance * 90.0);
-    ivec2 away = abs(p - at);
-    vec3 tint = mix(vec3(0.78, 0.86, 1.0), vec3(1.0, 0.92, 0.76), random(cell + 71));
-    if (away == ivec2(0)) light = tint * bright * twinkle;
-    else if (bright > 0.93 && (away.x + away.y == 1 || (uFine && min(away.x, away.y) == 0 && away.x + away.y == 2))) light = tint * twinkle * (away.x + away.y == 1 ? 0.42 : 0.16);
-  }
-  // Now and then a shooting star.
-  float number = floor(uTime / 41.0);
-  float age = (uTime - number * 41.0) / 0.8;
-  if (age < 1.0) {
-    vec2 head = vec2(160.0 + 400.0 * random(ivec2(int(number), 3)), 14.0 + 40.0 * random(ivec2(int(number), 9))) + age * vec2(-74.0, 34.0);
-    vec2 way2 = normalize(vec2(74.0, -34.0));
-    float along = dot(u - head, way2);
-    float side = length(u - head - way2 * along);
-    if (along > 0.0 && along < 26.0 && side < 0.7) light += vec3(0.9, 0.95, 1.0) * (1.0 - along / 26.0) * (1.0 - age);
-  }
-  return light;
 }
 
 // The disc of the moon in its phase: grey seas, a few craters, and a hint of its dark side.
@@ -274,14 +236,13 @@ ${CLOUDS_OVER}vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
 }
 
 // The sky with no clouds: the stars, the milky way, the northern lights, and the sun or the moon. high: the place of the
-// milky way and the northern lights, for a view that stretches them.
+// northern lights, for a view that stretches them.
 vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
   vec3 c = skyBand(u, p);
   float shine = soften(shineAt(u), 9.0, p) * (1.0 - 0.45 * hiddenSun());
   if (uNight > 0.0) {
-    float way = uDark > 0.0 ? milkyWay(high) * uDark : 0.0;
-    c += vec3(0.42, 0.48, 0.66) * soften(way, 8.0, p) * 0.5;
-    if (!isOnMoon(u)) c += starsAt(u, p, way) * uNight * (1.0 - uCover) * (1.0 - 0.8 * shine);
+    float clear = uNight * (1.0 - uCover) * (1.0 - 0.8 * shine);
+    if (!isOnMoon(u)) c += starsAt(u, clear, uDark, 1.0 - u.y / float(uHorizon)) + shootingStarAt(u) * clear;
     if (uAurora > 0.0) c += auroraAt(high) * uAurora * 0.62;
   }
   c = mix(c, uGlow, shine);

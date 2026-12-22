@@ -3,12 +3,9 @@
 // Places are in units (640 x 360), from the top left.
 
 import { FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES, TOOLS } from "../engine/shaders.js";
-import { SPACE } from "../engine/space.js";
 import { WIND_POINTS } from "../engine/wind.js";
 
 export const HORIZON = 304;
-// How wide our eyes are open: so many units for one radian at the horizon. Then the top of the picture is 80 degrees up.
-export const LENS = 181;
 
 export const SKY_VIEW = `#version 300 es
 precision highp float;
@@ -19,12 +16,8 @@ uniform ivec2 uSize;
 uniform int uUnit, uHorizon;
 uniform bool uFine;
 uniform float uTime, uWind[${WIND_POINTS}];
-uniform sampler2D uStars;
 uniform vec3 uMist, uPathColor;
 uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
-// Where we stand and look: sine and cosine of the latitude, 1 to the south and -1 to the north, and how far the stars have
-// turned (radians).
-uniform vec4 uStand;
 // The land: how high its hills are, how many trees it has, how much snow lies on it, and 1 with water before it.
 uniform vec4 uLand;
 // How dry the grass is, and how much of the water is ice, from 0 to 1.
@@ -36,50 +29,11 @@ uniform float uSeed;
 ${TOOLS}
 ${SKY_VALUES}
 ${FOG_RISE}
-${SPACE}
 ${SKY_PARTS}
 ${FALLING_WEATHER}
 const float LEVEL = ${HORIZON}.0;
-const float DEGREE = 0.01745329;
 
-// ---- The stars
-
-// The direction to the stars behind a place of the picture, for where we stand and the hour.
-vec3 toStars(vec2 u) {
-  // A lens that keeps every shape (stereographic), so the figures of the stars are right and each star is round.
-  vec2 at = vec2(u.x - 320.0, LEVEL - u.y) / (2.0 * ${LENS}.0);
-  float r = dot(at, at);
-  float south = (1.0 - r) / (1.0 + r) * uStand.z, west = 2.0 * at.x / (1.0 + r) * uStand.z, up = 2.0 * at.y / (1.0 + r);
-  float over = up * uStand.x - south * uStand.y;
-  float around = uStand.w - atan(west, up * uStand.y + south * uStand.x);
-  float flat_ = sqrt(max(0.0, 1.0 - over * over));
-  return vec3(cos(around) * flat_, sin(around) * flat_, over);
-}
-
-// The bright stars from their map: the ones in the degree of this pixel and in the ones around it.
-vec3 brightStarsAt(vec3 way, float size, float calm) {
-  float around = atan(way.y, way.x) / DEGREE;
-  float over = asin(clamp(way.z, -1.0, 1.0)) / DEGREE;
-  ivec2 here = ivec2(int(floor(around + 360.0)) % 360, int(floor(over + 90.0)));
-  vec3 light = vec3(0.0);
-  int reach = abs(over) > 60.0 ? 3 : 1;
-  for (int y = -1; y <= 1; y++) for (int x = -reach; x <= reach; x++) {
-    ivec2 cell = ivec2((here.x + x + 360) % 360, here.y + y);
-    if (cell.y < 0 || cell.y > 179) continue;
-    vec4 star = texelFetch(uStars, cell, 0);
-    if (star.b <= 0.0) continue;
-    float a = (float(cell.x) + star.r) * DEGREE, o = (float(cell.y) + star.g - 90.0) * DEGREE;
-    float away = length(cross(way, vec3(cos(a) * cos(o), sin(a) * cos(o), sin(o)))) * size;
-    // Stars low in the sky flicker, because more air lies before them.
-    float flicker = 1.0 - (1.0 - calm) * 0.6 * noise(vec2(uTime * 7.0 + a * 90.0, o * 40.0));
-    float power = star.b * star.b * 3.4 * flicker;
-    vec3 tint = mix(vec3(0.76, 0.87, 1.0), vec3(1.0, 0.74, 0.48), star.a);
-    float radius = 0.65 + 1.45 * star.b;
-    light += tint * power * (1.0 - smoothstep(radius * 0.5, radius + 0.35, away));
-    light += tint * power * 0.16 * exp(-away / (0.8 + 2.2 * star.b));
-  }
-  return light;
-}
+// ---- The northern lights
 
 // Curtains of northern light at 3 distances. Each hangs down to a bright edge, and its rays wander.
 vec3 curtainsAt(vec2 u) {
@@ -111,25 +65,10 @@ vec3 heavenAt(ivec2 p, vec2 u) {
   if (uNight > 0.0) {
     float moon = uIsSun ? 0.0 : uPower;
     float clear = uNight * (1.0 - uCover) * (1.0 - 0.85 * shine);
-    vec3 way = toStars(u);
-    vec2 out_ = vec2(u.x - 320.0, LEVEL - u.y) / (2.0 * ${LENS}.0);
-    float size = ${LENS}.0 * (1.0 + dot(out_, out_)) * float(uUnit);
-    // The air near the horizon takes light away.
-    float air = smoothstep(0.0, 0.26, high);
-    float dark = max(0.0, clear * air * (1.0 - 0.75 * uTown.z * uTown.w) * (1.0 - 1.4 * moon));
-    if (!isOnMoon(u)) {
-      c += milkyWayAt(way) * 0.62 * dark + smallStarsAt(way, size) * 0.85 * dark;
-      c += brightStarsAt(way, size, smoothstep(0.0, 0.5, high)) * clear * (0.25 + 0.75 * air) * (1.0 - 0.45 * moon);
-    }
+    float dark = max(0.0, clear * (1.0 - 0.75 * uTown.z * uTown.w) * (1.0 - 1.4 * moon));
+    if (!isOnMoon(u)) c += starsAt(u, clear * (1.0 - 0.45 * moon), dark, high);
     if (uAurora > 0.0) c += curtainsAt(u) * uAurora * 0.62;
-    // Now and then a shooting star.
-    float number = floor(uTime / 37.0), age = (uTime - number * 37.0) / 0.9;
-    if (age < 1.0) {
-      vec2 falls = normalize(vec2(random(ivec2(int(number), 5)) - 0.5, 0.34));
-      vec2 head = vec2(100.0 + 440.0 * random(ivec2(int(number), 3)), 24.0 + 90.0 * random(ivec2(int(number), 9))) + age * falls * 120.0;
-      float along = dot(head - u, falls), side = length(head - u - falls * along);
-      if (along > 0.0 && along < 44.0 && side < 0.8) c += vec3(0.9, 0.95, 1.0) * (1.0 - along / 44.0) * sin(age * 3.1416) * clear;
-    }
+    c += shootingStarAt(u) * clear;
   }
   c = mix(c, uGlow, shine);
   c += vec3(0.62, 0.4, 0.2) * dome * 0.5;

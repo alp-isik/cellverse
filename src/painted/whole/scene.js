@@ -15,6 +15,7 @@ import {
 import { makeShows } from "../resting.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { getPace, makeSpring, stepSpring } from "../engine/spring.js";
+import { getStarValues } from "../engine/star-sky.js";
 import { getCarry, getWind } from "../engine/wind.js";
 import { getDepth } from "./floor.js";
 import { getLighthouse } from "./lighthouse.js";
@@ -159,6 +160,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     ]);
     screen.setValues({
       ...getSkyValues(state, hour),
+      ...getStarValues(state, view, { row: skyRow, pixels: unit }),
       uTime: time,
       uLevel: view.horizon,
       uWaterLevel: view.waterLevel ?? [view.horizon, HEIGHT - view.horizon],

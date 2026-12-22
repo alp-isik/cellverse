@@ -5,6 +5,7 @@ import { makeCityTextures } from "./city-textures.js";
 import { CLOUD_PROGRAMS, makeCloudMaker } from "./cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "./graphics.js";
 import { CORNERS, LAMPS, PAINT, PATHS, RINGS, SHOW } from "./shaders.js";
+import { sendStars } from "./star-sky.js";
 
 const TABLE_SIZE = 256;
 // The slots of the finished picture and of the one before it, after the ones of the numbers.
@@ -34,6 +35,7 @@ export async function createScreen(canvas, grid, horizon) {
   gl.useProgram(paint.program);
   names.forEach((name, i) => gl.uniform1i(paint.at(name), i));
   gl.uniform1i(paint.at("uClouds"), clouds.slot);
+  gl.uniform1i(paint.at("uStars"), sendStars(gl));
   gl.uniform1i(paint.at("uCity"), CITY_SLOTS.picture);
   gl.uniform1i(paint.at("uCityMask"), CITY_SLOTS.mask);
   const setCity = makeCityTextures(gl, CITY_SLOTS);

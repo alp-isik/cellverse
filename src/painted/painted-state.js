@@ -328,21 +328,25 @@ const MANY_TREES_MM = 800;
 
 // What lies on the horizon of the sky view: how high the hills are and how many trees there are (both from 0 to 1), if there
 // is water, how many people live there, and how far the stars have turned over the place.
-function getSight({ hour, sunTimes }) {
+function getSight() {
   const { latitude, longitude, city } = place;
   const rain = getMonthRainAt(latitude, longitude)?.reduce((sum, value) => sum + value, 0);
   const summer = Math.max(...(getMonthTemperaturesAt(latitude, longitude) ?? [20]));
   const trees = clamp(((rain ?? 600) - TREES_FROM_MM) / (MANY_TREES_MM - TREES_FROM_MM));
-  // The sun stands over this longitude, counted from the place.
-  const sunPoint = { longitude: -15 * (hour - sunTimes.solarNoon) };
   return {
     hills: getMountainShare(getLandAt(latitude, longitude)),
     // Where the summer stays under 10 °C, no tree grows.
     trees: trees * clamp((summer - 9) / 4),
     hasWater: getShownWaterKind() !== "none",
     people: city?.population ?? 0,
-    starTurn: getStarTurn(sunPoint, getDayOfYear()),
   };
+}
+
+// How far the stars have turned over the place at an hour, in radians.
+function getPlaceStarTurn({ hour, sunTimes }) {
+  // The sun stands over this longitude, counted from the place.
+  const sunPoint = { longitude: -15 * (hour - sunTimes.solarNoon) };
+  return getStarTurn(sunPoint, getDayOfYear());
 }
 
 function getDayOfYear() {
@@ -440,7 +444,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     isCloudAtOnce: isAtOnce === true,
     aurora: getAurora(paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
-    sight: view.isSky ? getSight(shown) : null,
+    starTurn: getPlaceStarTurn(shown),
+    sight: view.isSky ? getSight() : null,
     // Only a view with a far shore has a place for the city.
     city: view.city === undefined ? null : getPaintedCity(place),
     litWindows: getLitWindows(paintedSky.hour % 24),

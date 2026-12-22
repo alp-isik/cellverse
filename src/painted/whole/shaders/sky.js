@@ -6,7 +6,7 @@ import { SKY_PARTS } from "../../engine/shaders.js";
 export const SKY = `
 uniform int uHorizon;
 ${SKY_PARTS}
-// The northern lights and the milky way are made for a high sky. A low strip of sky shows more of them.
+// The northern lights are made for a high sky. A low strip of sky shows more of them.
 uniform float uSkyStretch;
 
 vec3 skyAt(ivec2 p, vec2 u) {

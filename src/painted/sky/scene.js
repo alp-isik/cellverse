@@ -3,13 +3,7 @@
 
 import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
 import { getHour } from "../engine/colors.js";
-import {
-  FADE_SECONDS,
-  makePrograms,
-  makeShower,
-  makeTexture,
-  openCanvas,
-} from "../engine/graphics.js";
+import { FADE_SECONDS, makePrograms, makeShower, openCanvas } from "../engine/graphics.js";
 import { makeGrid } from "../engine/grid.js";
 import {
   getCloudValues,
@@ -20,10 +14,10 @@ import {
 } from "../engine/lights.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
-import { HORIZON, LENS, SKY_VIEW } from "./shader.js";
-import { STAR_MAP, makeStarMap } from "./stars.js";
+import { LENS, getStarValues, sendStars } from "../engine/star-sky.js";
+import { HORIZON, SKY_VIEW } from "./shader.js";
 
-const SLOTS = { stars: 0, picture: 1, old: 2 };
+const SLOTS = { picture: 0, old: 1 };
 const WIDTH = 640;
 const SUN_RADIUS = 13;
 const LOW_SUN_RADIUS = 9;
@@ -52,7 +46,7 @@ function getSeed({ latitude, longitude }) {
   return Math.abs(Math.sin(latitude * 12.9898 + longitude * 78.233) * 1000) % 1000;
 }
 
-// Where the sun or the moon stands, [x, y], in the lens of the stars (see toStars in shader.js). We look to the south, and from
+// Where the sun or the moon stands, [x, y], in the lens of the stars (see toStars in star-sky.js). We look to the south, and from
 // south of the equator to the north. height and azimuth are in degrees.
 export function getSkyPlace({ height, azimuth }, isSouth) {
   const up = (height * Math.PI) / 180;
@@ -81,9 +75,7 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
   const shower = makeShower(gl, showProgram, { canvas, grid, slots: SLOTS, frame });
   const empty = gl.createVertexArray();
   const clouds = makeCloudMaker(gl, [cloudPainter, cloudShaper], HORIZON);
-  makeTexture(gl, SLOTS.stars, gl.NEAREST);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, STAR_MAP.width, STAR_MAP.height);
-  send(STAR_MAP.width, STAR_MAP.height, gl.RGBA, gl.UNSIGNED_BYTE, makeStarMap());
+  const stars = sendStars(gl);
   gl.useProgram(painter.program);
   gl.uniform2i(painter.at("uSize"), grid.width, grid.height);
   const wholeNumbers = {
@@ -91,17 +83,13 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
     uHorizon: HORIZON,
     uFine: unit > 1 ? 1 : 0,
     uClouds: clouds.slot,
-    uStars: SLOTS.stars,
+    uStars: stars,
   };
   for (const [name, value] of Object.entries(wholeNumbers)) {
     gl.uniform1i(painter.at(name), value);
   }
   let fade = 1;
   let fadeNumber = null;
-
-  function send(width, height, format, type, data) {
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, format, type, data);
-  }
 
   // Another number asks for a fade from the last picture (see picture-flow.js).
   function updateFade(state) {
@@ -153,7 +141,6 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
       }),
       { isAtOnce: state.isCloudAtOnce || fade === 0, isQuick: state.isChanging },
     );
-    const latitude = (place.latitude * Math.PI) / 180;
     const seed = getSeed(place);
     const town = getTownSize(sight.people);
     gl.useProgram(painter.program);
@@ -164,7 +151,7 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
       ...cloudValues,
       ...discs,
       uMistAmount: clamp(getMistAmount(state, hour)),
-      uStand: [Math.sin(latitude), Math.cos(latitude), isSouth ? -1 : 1, sight.starTurn],
+      ...getStarValues(state, view, { row: HORIZON, pixels: unit }),
       uLand: [sight.hills, sight.trees, season.snow, sight.hasWater ? 1 : 0],
       uDry: season.dry,
       uIce: season.ice,

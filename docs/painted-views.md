@@ -154,7 +154,7 @@ What to know:
 A place that has no true painting gets the sky view: its real sky over a low, dark, quiet line of land. It has no art at all, so it is there at once. `?view=sky` shows it at every place. `src/painted/sky/` has the scene, its shader and the stars.
 
 - **The sky is the one of all painted views** (`SKY_PARTS` in `engine/shaders.js`): the light of the hour, the clouds, rain, snow, hail, fog and lightning. A better sky there is a better sky everywhere.
-- **The stars are true** (`stars.js`): about 170 bright ones where they really stand, for the latitude, the date and the hour, seen to the south, or to the north below the equator. A new star is a line in the list. The milky way lies where it is too.
+- **The stars are true, here and in every painted view** (`engine/stars.js` and `engine/star-sky.js`): about 170 bright ones where they really stand, for the latitude, the date and the hour, seen to the south, or to the north below the equator. A new star is a line in the list. The milky way lies where it is too.
 - **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, grass that is green, dry or under snow by the season, water that freezes, and a town with as many lights as it has people. A big town lights the air and hides the small stars.
 
 # Many pieces
