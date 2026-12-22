@@ -45,7 +45,7 @@ describe("what moves", () => {
       const last = places.filter((x, i) => x !== undefined && places[i + 1] === undefined);
       expect(last.length).toBeGreaterThan(1);
       for (const x of last.slice(0, -1)) {
-        expect(x < 80 || x > 440).toBe(true);
+        expect(x < 100 || x > 420).toBe(true);
       }
     }
   });

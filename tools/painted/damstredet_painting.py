@@ -9,7 +9,7 @@ from damstredet_winter import FAR_ROOF, GABLE, draw_winter
 from oslo_pieces import GREEN_SPRITES, MIDDLES
 from painted_pieces import GREY, grow
 from sky_sheets import CLOUD_SPRITES
-from whole_painting import clean, narrow, widen
+from whole_painting import blur, clean, narrow, widen
 
 PAINTING = BARE = 'damstredet/summer.png'
 # The street is one level floor. 1 bottom is about 4 m.
@@ -102,13 +102,22 @@ STREET_CROWN = [
     ),
     *((784, 650), (770, 664), (722, 664), (720, 604), (692, 570)),
 ]
+# Its trunk, and the bush under it.
+STREET_BUSH = (718, 665, 776, 706)
 FLOWERPOTS = (1148, 678, 1258, 757), (1430, 734, 1514, 802)
 TREES = (0, 78, 420, 440), (678, 520, 812, 668), (1184, 300, 1536, 802)
 FENCE, BENCH = (0, 636, 270, 716), (1298, 678, 1476, 834)
 # The roofs: what is tile inside these boxes gets snow.
 ROOFS = (90, 200, 650, 440), (628, 505, 728, 612), (770, 540, 856, 604), (850, 480, 960, 560)
 ROOFS += ((940, 310, 1362, 510),)
-CHIMNEYS = (374, 186, 426, 268), (1080, 306, 1132, 394), (658, 510, 681, 556)
+# The lower edge of the roof of the orange house.
+ORANGE_EAVES = [(850, 557), (945, 506)]
+CHIMNEYS = (
+    (374, 186, 426, 258),
+    (1080, 306, 1108, 388),
+    (1108, 306, 1132, 374),
+    (658, 510, 681, 545),
+)
 
 
 def read_bare(p, _):
@@ -140,21 +149,23 @@ def describe(p):
     flowers |= s.boxes(*FLOWERPOTS) & ((np.ptp(p.rgb, -1) > 40) & green | bright)
     flowers |= p.on_sheet(*DAISIES)
     flowers = clean(widen(flowers, 2), 3) & s.boxes(*GARDEN, *FLOWERPOTS) & ~pale & ~sky & ~street
+    flowers &= ~s.box(*STREET_BUSH)
     flowers &= ~s.boxes((598, 430, 654, 802), (486, 662, 530, 802)) & ~lamp
     bench = s.box(*BENCH) & (np.abs(r - b) < 54) & (r >= g - 2) & (p.light > 0.2)
     bench = clean(bench, 3)
     roofs = s.boxes(*ROOFS) & (r > g + 44) & ~s.boxes(*CHIMNEYS)
+    roofs &= ~(s.box(850, 480, 960, 560) & (s.y > s.at(ORANGE_EAVES)))
     trunk = s.box(0, 78, 130, 316) & (r > g + 6) & (p.light < 0.42) & (r > b + 8)
     slope = s.box(0, 78, 106, 440) | (
-        s.box(100, 78, 400, 300) & (s.y < s.at([(100, 284), (232, 206), (380, 246)]))
+        s.box(100, 78, 412, 300) & (s.y < s.at([(100, 284), (232, 206), (380, 246)]))
     )
     plants = slope & ~sky & ~trunk & ~s.box(374, 186, 426, 268)
     plants |= s.boxes(*TREES[1:]) & (green | (p.light < 0.24) & s.box(1290, 400, 1536, 802))
     plants |= p.on_sheet((1352, 402), (1400, 350), (1536, 360), (1536, 800), (1352, 800)) & ~sky
     # The shade of the shrub on the wall goes with it.
-    plants |= s.box(1184, 440, 1250, 690) & (p.light < 0.6)
+    plants |= s.boxes((1184, 440, 1250, 690), (1276, 690, 1350, 762)) & (p.light < 0.6)
     plants = clean(widen(plants, 2), 3) & s.boxes(*TREES) & ~sky & ~lamp & ~bench & ~roofs & ~trunk
-    plants |= p.on_sheet(*STREET_CROWN)
+    plants |= p.on_sheet(*STREET_CROWN) | (s.box(*STREET_BUSH) & ~street)
     plants &= (
         ~s.boxes((838, 78, 1184, 943), (1210, 385, 1262, 448))
         & ~flowers
@@ -192,7 +203,7 @@ def describe(p):
     p.set(lawn & ~pots, 'grass')
     p.set(plants, 'leaf')
     p.away[plants & (s.x < 420)] = 3.4
-    p.away[plants & s.box(*TREES[1])] = 5
+    p.away[plants & s.boxes(TREES[1], STREET_BUSH)] = 5
     p.away[plants & (s.x > 1180)] = 1.6
     # Leaves of the garden get yellow, and its flowers brown.
     p.set(flowers, 'leaf')
@@ -205,12 +216,19 @@ def describe(p):
     p.set(sky, 'sky')
     p.away[sky] = 60
 
-    p.bare, twigs, open_, reach = draw_winter(
+    p.bare, twigs, open_, reach, ground = draw_winter(
         p, s, plants, flowers, sky, lamp | bench | (roofs & ~plants)
     )
     dry = p.has('grass')
     straw = np.where(p.light > 0.72, 0.6, p.light)[..., None] * [236, 212, 146]
     p.bare = np.where(dry[..., None], 0.14 * p.rgb + 0.86 * straw, p.bare)
+    # The last leaves at the edge of the lamp and of the wall, and the dark strip where the lawn ended at the shrub.
+    left = s.box(1184, 300, 1360, 812) & ~plants & ~flowers & ~lawn & (g > b + 50) & (g > r - 40)
+    left &= (p.light > 0.3) & ~pots
+    p.bare = np.where(left[..., None], grow(p.bare, ~left & ~sky, 8), p.bare)
+    foot = s.box(1350, 792, 1536, 814) & ~bench & ~pots & (p.light < 0.3)
+    p.bare = np.where(foot[..., None], [104, 88, 74], p.bare)
+    ground |= foot
     p.set(open_, 'crown')
     p.set(reach & ~plants, 'twig')
     p.away[reach & ~plants] = np.where(s.x < 600, 3.4, 1.6)[reach & ~plants]
@@ -228,19 +246,25 @@ def describe(p):
     behind = (
         (loose | flowers) & ~twigs & ~open_ & s.boxes((106, 300, 600, 740), (1176, 340, 1350, 812))
     )
-    behind |= plants & s.box(*TREES[1]) & ~twigs
+    behind |= plants & s.boxes(TREES[1], STREET_BUSH) & ~twigs
+    behind |= (loose | flowers) & s.box(1140, 640, 1176, 762)
     # The 2 walls behind the plants look to us.
     facing = p.on_sheet((106, 516), (598, 516), (598, 740), (106, 740)) | p.on_sheet(*GABLE)
     p.face[facing & ~street & ~lamp & ~sky] = 0.42
     houses = p.has('built') & ~lamp & ~bench & ~roofs & ~pots
-    lay_snow(p, s, houses, roofs, pale, lamp, bench, pots)
+    lay_snow(p, s, houses, plants | flowers, roofs, pale, lamp, bench, pots)
     frost_trees(p, loose, 1.1, p.bare)
     frost_trees(p, flowers | p.has('grass'), 1.2, p.bare, more=0.03)
+    # Snow lies on the upper side of a bough, and not on a trunk.
+    p.snow_late[twigs] = np.where(twigs & ~np.roll(twigs, 2, 0), -0.25, 2)[twigs]
     p.snow_late[behind] = 2
     p.snow_late[behind & p.on_sheet(*FAR_ROOF)] = -0.3
     soil = flowers & s.box(270, 720, 494, 802) & (p.bare @ GREY < 120)
     p.snow_late[soil] = -0.15
     p.snow_late[p.has('grass')] = -0.4
+    p.snow_late[ground] = -0.7
+    # The painted shadows on the street get as white as the rest of it.
+    p.snow_late[street & (blur(p.light, 4) < 0.4)] = -0.4
     set_night(p, s, flowers | plants | lamp)
 
 
@@ -253,9 +277,10 @@ def mix_sky_edges(p, sky, plants, open_, reach):
     p.rgb = np.where(near[..., None], grow(p.rgb, ~(sky | reach), 14), p.rgb)
 
 
-def lay_snow(p, s, houses, roofs, fence, lamp, bench, pots):
-    """Snow lies on the roofs, the ledges, the fences and the bench, and not on a wall."""
-    keep_snow_off(p, houses, 2)
+def lay_snow(p, s, houses, green, roofs, fence, lamp, bench, pots):
+    """Snow lies on the roofs, the ledges, the fences and the bench, and not on a wall. green: the plants. The wall goes on behind
+    them, so it has no ledge there."""
+    keep_snow_off(p, houses | green, 2)
     p.snow_late[roofs] = -0.4
     chimneys = s.boxes(*CHIMNEYS) & houses
     p.snow_late[chimneys] = 2

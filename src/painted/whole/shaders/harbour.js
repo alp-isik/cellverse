@@ -86,8 +86,34 @@ float streakAt(vec2 u, float x, float foot, float wide, float rows) {
   return exp(-side * side * 1.6) * broken * smoothstep(0.0, 5.0, down);
 }
 
+// What wet stone shows. Its rough face smears all that stands over it into long soft streaks, so there is no outline in it: a
+// dark wall, a light sky and a lit window melt into each other.
+vec3 smearedAt(ivec2 p, vec2 u, float under) {
+  vec3 things = vec3(0.0), lights = vec3(0.0);
+  float sky = 0.0;
+  // Each stone lies a bit to its own side.
+  vec2 lean = vec2(noise(u * vec2(0.33, 0.8)), noise(u * vec2(0.42, 0.7) + 17.0)) - 0.5;
+  for (int i = 0; i < 6; i++) {
+    float side = (float(i % 3) - 1.0 + lean.x) * (1.5 + 0.05 * under);
+    float up = under * (0.3 + 0.36 * float(i)) * (1.0 + 0.5 * lean.y) + 1.0;
+    ivec2 at = onArt(ivec2(vec2(u.x + side, max(0.0, u.y - under - up)) * uScale));
+    int kind = materialAt(at);
+    vec4 more = texelFetch(uMore, at, 0);
+    bool isBare = uHasBare && uFallen > more.g;
+    if (kind == SKY || kind == CROWN && isBare || kind == TWIG && !isBare) {
+      sky += 1.0;
+      continue;
+    }
+    vec3 day = texelFetch(uPainting, at, 0).rgb;
+    things += day;
+    if (uLamp > 0.0) lights += lightsOf(vec3(0.0), day, 0.4, kind, more);
+  }
+  vec3 high = mix(skyBand(vec2(u.x, max(0.0, u.y - 2.0 * under)), p), uMist, uFog * uFogMirror);
+  return (lightUp(things / 6.0, 0.42, 0.0, 0.5) + lights / 6.0 + high * sky / 6.0);
+}
+
 // The stones. The light of the lamps on them is in waves: it comes on top.
-Mirror stonesAt(vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
+Mirror stonesAt(ivec2 p, vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
   float away = floorAway(u.y);
   float own = lightness(day);
   float late = texelFetch(uMask, at, 0).b * 1.2;
@@ -96,34 +122,41 @@ Mirror stonesAt(vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
     day = snowColor(own, mean, 0.0);
     mean = 0.74;
   }
-  // Water stands in the joints, and in some low places as puddles.
+  float wet = isSnow ? 0.0 : uWet;
+  // Only a few low places hold a small puddle. Far away they are too flat to see.
   vec2 place = floorPlace(u.x, away);
-  float low = noise(place * vec2(1.6, 0.9) + 3.0) * 0.7 + noise(place * vec2(5.0, 2.6)) * 0.3;
-  float puddle = isSnow ? 0.0 : smoothstep(0.68 - 0.2 * uWet, 0.72 - 0.2 * uWet, low) * smoothstep(0.08, 0.3, uWet);
+  float low = noise(place * vec2(4.2, 5.4) + 3.0) * 0.66 + noise(place * vec2(11.0, 15.0)) * 0.34;
+  float puddle = smoothstep(0.86 - 0.17 * wet, 0.89 - 0.17 * wet, low) * smoothstep(0.2, 0.6, wet) * (1.0 - smoothstep(4.0, 8.0, away));
   // Water runs off between planks (green of uMore says where they are), so only a wet film is on them.
   if (uCalm > 0.0) puddle *= 1.0 - 0.85 * more.g;
-  float film = isSnow ? 0.0 : uWet * (0.55 + 0.9 * clamp(own / max(0.06, mean) - 0.7, 0.0, 0.6));
   // Wet stone is darker.
-  vec3 c = lightUp(day * (1.0 - 0.34 * uWet * (isSnow ? 0.0 : 1.0)), mean, 0.0, depthOf(away));
+  vec3 c = lightUp(day * (1.0 - 0.5 * wet), mean, 0.0, depthOf(away));
   c = lampLight(c, day, u);
-  float mirror = max(puddle * 0.72, film * 0.34) * (0.6 + 0.4 * smoothstep(1.0, 4.0, away));
-  // In fog wet planks shine evenly: no outline of a house lies on them.
-  if (uCalm > 0.0) mirror *= 1.0 - 0.8 * uFog;
-  // The rough stone breaks the picture, a puddle keeps it.
-  float rough = (1.0 - puddle) * 7.0 + 0.6;
-  vec2 push = vec2(noise(vec2(u.x * 0.3, u.y * 0.9)) - 0.5, noise(vec2(u.x * 0.21 + 9.0, u.y * 0.6)) - 0.5) * vec2(rough, rough * 2.2);
-  if (uRain > 0.0) push += uRain * 2.0 * (noise(vec2(u.x * 0.5, u.y - uTime * 6.0)) - 0.5);
-  vec3 shine = vec3(0.0);
-  if (uLamp > 0.0 && !isSnow) {
-    float light = 0.0;
-    for (int i = 0; i < ${POSTS}; i++) {
-      float down = u.y - uPosts[i].y;
-      light += streakAt(u, uPosts[i].x, uPosts[i].y, 9.0, 0.5) * uPosts[i].z * exp(-max(0.0, down) / 110.0);
-    }
-    float smooth_ = clamp(own / max(0.06, mean) - 0.55, 0.0, 1.0);
-    shine = uPostColor * light * uLamp * uWet * (0.25 + 0.75 * max(smooth_, puddle)) * 0.95;
-  }
   float under = more.r * ${MIRROR_UNITS}.0;
+  vec3 shine = vec3(0.0);
+  if (wet > 0.0) {
+    // The upper side of each stone shines, its joints stay dull. The flatter we look at it, the more it shines.
+    float top = clamp(own / max(0.06, mean) - 0.5, 0.0, 1.0);
+    float broken = noise(u * vec2(0.4, 1.1)) * 0.6 + noise(u * vec2(0.9, 2.3) + 5.0) * 0.4;
+    float film = wet * mix(0.3, 0.62, smoothstep(0.8, 6.0, away)) * (0.3 + 0.7 * top) * smoothstep(0.1, 0.8, broken);
+    c = mix(c, smearedAt(p, u, under), min(0.7, film));
+    if (uLamp > 0.0) {
+      float light = 0.0;
+      for (int i = 0; i < ${POSTS}; i++) {
+        float down = u.y - uPosts[i].y;
+        if (down < 0.0) continue;
+        float side = (u.x - uPosts[i].x) / (4.6 * (0.7 + 0.016 * down));
+        light += exp(-side * side) * smoothstep(0.0, 6.0, down) * exp(-down / 80.0) * uPosts[i].z;
+      }
+      shine = uPostColor * light * uLamp * wet * (0.12 + 0.88 * max(top * smoothstep(0.2, 0.75, broken), puddle)) * 0.95;
+    }
+  }
+  float mirror = puddle * mix(0.42, 0.66, smoothstep(1.0, 4.0, away));
+  // In fog a puddle shines evenly: no outline of a house lies on it.
+  if (uCalm > 0.0) mirror *= 1.0 - 0.8 * uFog;
+  // Drops keep the water of a puddle in motion.
+  vec2 push = vec2(noise(vec2(u.x * 0.3, u.y * 0.9)) - 0.5, noise(vec2(u.x * 0.21 + 9.0, u.y * 0.6)) - 0.5) * vec2(0.6, 1.3);
+  if (uRain > 0.0) push += uRain * 3.0 * (noise(vec2(u.x * 0.5, u.y - uTime * 6.0)) - 0.5);
   return Mirror(c, mirror, under, floorAway(u.y - under), uLevel, push, vec4(shine, 0.0));
 }
 
@@ -178,7 +211,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   ivec2 at = onArt(ivec2(u * uScale));
   bool isStone = materialAt(at) == COBBLES;
   Mirror it;
-  if (isStone) it = stonesAt(u, at, day, more, mean); else it = basinAt(u, day, more, mean);
+  if (isStone) it = stonesAt(p, u, at, day, more, mean); else it = basinAt(u, day, more, mean);
   vec3 c = mix(it.color, seenIn(it, p, u), it.share);
   return isStone ? c + it.waves.rgb : lightOnBasin(c, u, it);
 }

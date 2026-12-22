@@ -17,7 +17,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] Real recordings for the sounds, with the license CC0 ([how](tools/sound/README.md)).
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
-  - [ ] London: in mist, the front tree of Primrose Hill has a hard edge, so the Thames shows in all fog. The tide shows 3 of its 7 meters.
+  - [ ] London: the tide of the Thames shows 3 of its 7 meters.
   - [ ] Oslo: at Aker Brygge the 2 towers of the City Hall stand a bit too far apart, and so do the Plaza and the post tower at Ekeberg. No photo shows the mill and the red house at the Akerselva in one picture, so that place is not proven. Only a new painting can do these: a steeper street and a dark wooded hill behind the black house at Damstredet, smaller houses at Holmenkollen, more trees on the islet of Sognsvann, rounder rocks at the Akerselva.
   - [ ] More cities, [one scene each](docs/places.md).
 - [ ] **3. The real sky, where there is no painting.**

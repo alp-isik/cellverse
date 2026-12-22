@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { getLitWindows } from "../src/painted/views/thames/life.js";
 import { BRIDGE_LAMPS, ROAD, getRoadPlace } from "../src/painted/views/thames/places.js";
-import { BOAT_KINDS, getTide, getWeekday } from "../src/painted/views/thames/river.js";
+import { BOAT_KINDS, drawPier, getTide, getWeekday } from "../src/painted/views/thames/river.js";
 import { getRush, getTraffic } from "../src/painted/views/thames/traffic.js";
 import { getHands } from "../src/painted/whole/clock-hands.js";
 
@@ -107,5 +107,25 @@ describe("the river", () => {
     // 2026-12-20 was a Sunday.
     expect(getWeekday(Date.UTC(2026, 11, 20) / 1000)).toBe(0);
     expect(getWeekday(Date.UTC(2026, 11, 23, 23, 59) / 1000)).toBe(3);
+  });
+});
+
+describe("the pier", () => {
+  const draw = (tide) => {
+    const added = [];
+    const stage = { add: (look) => added.push(look), addGlow: () => {} };
+    drawPier(stage, { time: 0, hour: { lamp: 0 }, tide });
+    return added;
+  };
+
+  it("floats: it rises with the tide, and the 2 boats at it too", () => {
+    const [low, high] = [draw(0), draw(0.23)];
+    expect(low.map(({ piece }) => piece)).toEqual(expect.arrayContaining(["pier", "riverBus"]));
+    low.forEach(({ foot }, i) => expect(high[i].foot).toBeLessThan(foot - 2));
+  });
+
+  it("has its boats before it, and not behind", () => {
+    const [pier, ...boats] = draw(0).filter(({ stretch }) => stretch === undefined);
+    boats.forEach(({ far }) => expect(far).toBeLessThan(pier.far));
   });
 });
