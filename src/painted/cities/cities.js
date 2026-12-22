@@ -3,6 +3,7 @@
 // first. A view with no shows is for all the rest. Its place on the map also goes into place/start-city.js.
 
 import { akerbrygge } from "../views/akerbrygge/view.js";
+import { akerselva } from "../views/akerselva/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
 import { dyna } from "../views/dyna/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
@@ -70,6 +71,12 @@ export const CITIES = [
         view: dyna,
         name: "the lighthouse Dyna",
         shows: [{ light: ["morning", "day", "evening", "night"], weather: ["storm", "hail"] }],
+      },
+      {
+        // Only the arrows lead here.
+        view: akerselva,
+        name: "the falls of the Akerselva",
+        shows: [],
       },
       {
         view: bjorvika,

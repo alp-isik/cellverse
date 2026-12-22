@@ -269,6 +269,15 @@ function getPaintedCases() {
   add("dyna-fog", { ...dyna, date: "2026-10-10", hour: 9, weather: "fog" });
   add("dyna-winter", { ...dyna, date: "2026-01-20", hour: 12 });
   add("dyna-pixel", { ...dyna, date: "2026-07-08", hour: 13, quality: "pixel" });
+  // The Akerselva: the falls in summer, high in the rain of May, with ice in January, and the lit windows of an evening.
+  const akerselva = { ...ekeberg, view: "akerselva" };
+  add("akerselva-summer", { ...akerselva, date: "2026-07-08", hour: 13 });
+  add("akerselva-dusk", { ...akerselva, date: "2026-07-08", hour: 22 });
+  add("akerselva-night", { ...akerselva, date: "2026-10-22", hour: 19.5 });
+  add("akerselva-rain", { ...akerselva, date: "2026-05-02", hour: 14, weather: "rain" });
+  add("akerselva-fog", { ...akerselva, date: "2026-10-10", hour: 9, weather: "fog" });
+  add("akerselva-winter", { ...akerselva, date: "2026-01-20", hour: 12 });
+  add("akerselva-pixel", { ...akerselva, date: "2026-07-08", hour: 13, quality: "pixel" });
   add("ekeberg-pixel", { ...ekeberg, date: "2026-10-14", hour: 21, quality: "pixel" });
   add("beach-palms", {
     view: "beach",

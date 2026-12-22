@@ -9,14 +9,15 @@ from falling_water import measure_fall
 from oslo_pieces import MIDDLES
 from painted_pieces import grow
 from sky_sheets import CLOUD_SPRITES
-from whole_painting import clean, get_floor_away, widen
+from whole_painting import blur_inside, clean, get_distance_to, get_floor_away, widen
 
 PAINTING = 'akerselva.png'
 BARE = 'akerselva-bare.png'
 HORIZON = 255
 GREEN_SPRITES = ()
 PARTS = {}
-SPRITES = {name: CLOUD_SPRITES[name] for name in ('cloudSoft', 'cloudRagged', 'cloudTiny')}
+# The spray at the foot of the falls.
+SPRITES = {name: CLOUD_SPRITES[name] for name in ('cloudSoft', 'cloudRagged')}
 __all__ = [
     'BARE',
     'GREEN_SPRITES',
@@ -33,6 +34,8 @@ LIGHTS = read_lights('akerselva')
 MOST_SECONDS = 4
 # In high water the falls cover so many more pixels of the rocks at each side.
 MORE_WATER = 7
+# The numbers of the shader say how far inside the painted water a pixel lies, from so many units outside it to so many inside.
+BANK_UNITS = (-3, 12)
 
 # Shapes on the sheet, as a picture viewer shows them.
 POOL = [
@@ -51,6 +54,10 @@ SECOND_MILL = (418, 366, 627, 512)
 BRIDGE = (612, 446, 1048, 532)
 RED_HOUSE = (1070, 288, 1300, 450)
 WILLOW_EDGE = [(80, 545), (300, 545), (330, 400), (480, 262), (780, 262), (781, 0)]
+TRUNK = [
+    *((0, 440), (150, 420), (110, 480), (70, 560), (80, 690), (140, 790), (230, 770), (230, 800)),
+    *((150, 826), (0, 828)),
+]
 # The branch of the big tree at the right, that hangs over the river and before the far trees.
 NEAR_TREE = [
     *((700, 78), (1536, 78), (1536, 520), (1380, 520), (1330, 400), (1300, 300), (1210, 236)),
@@ -71,6 +78,7 @@ def describe(p):
     least = np.minimum(np.minimum(r, g), b)
     white = p.on_sheet(*FALLS) & ((least > 118) & (b > r + 2) | ((s.y < 534) & (b > r + 14)))
     white = clean(widen(clean(white, 3), 1), 5) & ~pool & ~sky
+    white = fill_spots(white) & p.on_sheet(*FALLS) & ~pool & ~sky
     p.fix_edges(sky)
     r, g, b = (p.rgb[..., i] for i in range(3))
     green = (g > r + 8) & (g > b + 12)
@@ -113,7 +121,8 @@ def describe(p):
     set_falling(p, leaves, 4)
     p.turn[roof] = 0.55
     hidden = trees | sky
-    set_lights(p, LIGHTS['buildings'], hidden, far=('mill behind',))
+    # With this seed one window of the red house is lit until late, and the other one only in the evening.
+    set_lights(p, LIGHTS['buildings'], hidden, far=('mill behind',), seed=10)
     # Moss gets white before the bare rock, and the thin twigs only on their upper side.
     p.snow_late[moss] = -0.42
     p.snow_late[p.has('rock') & ~moss] = -0.22
@@ -122,6 +131,14 @@ def describe(p):
     low = leaves & (s.y > 500)
     frost_trees(p, low, 1.6, p.bare, 0.02)
     set_falls(p, s, white, pool)
+
+
+def fill_spots(white):
+    """A dark drop in the white water is no rock: only what is wider than 9 pixels stays."""
+    rock = ~widen(white, 5)
+    for _ in range(12):
+        rock = widen(rock, 1) & ~white
+    return ~rock
 
 
 def set_distances(p, s, plants, pool):
@@ -140,8 +157,13 @@ def set_distances(p, s, plants, pool):
     bank = (s.x > 1150) & (s.y > 440) & ~pool & ~s.box(*RED_HOUSE)
     p.away[bank] = np.interp(down, [0, 260, 560, 800], [1.15, 1.7, 3.6, 6])[bank]
     p.away[p.on_sheet(*NEAR_TREE) & (plants | (s.x > 1310))] = 1.6
-    willow = (s.x < 262) | (plants & (s.x < 545) & (s.y < 340)) | (plants & (s.x < 300))
+    trunk = p.on_sheet(*TRUNK)
+    willow = trunk | (plants & (s.x < 545) & (s.y < 340)) | (plants & (s.x < 300))
     p.away[willow & (s.y < 830)] = 1.8
+    # From the near leaves to the far ones there is no line, or it shows in the fog.
+    leaves = plants & (s.x > 1040) & (s.y < 780)
+    soft = np.exp(blur_inside(np.log(p.away), leaves, 12 * p.unit))
+    p.away[leaves] = soft[leaves]
 
 
 def set_falls(p, s, white, pool):
@@ -157,3 +179,8 @@ def set_falls(p, s, white, pool):
     p.sway[wet] = np.clip(seconds / MOST_SECONDS, 0, 1)[wet]
     # The columns of the edge, from 160 to 448.
     p.turn[wet] = np.clip((edge - 160) / 288, 0, 1)[wet]
+    # The pool and the lip are no banks.
+    inside = get_distance_to(~white & ~pool & (s.y > 514), round(BANK_UNITS[1] * p.unit))
+    outside = get_distance_to(white, round(-BANK_UNITS[0] * p.unit) + 1)
+    bank = np.where(white, inside, -outside) / p.unit
+    p.glow[wet] = np.interp(bank, BANK_UNITS, (0, 1))[wet]

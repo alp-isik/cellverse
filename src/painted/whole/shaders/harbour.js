@@ -53,7 +53,8 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
     c = mix(c, uMist, uFog * uFogMirror);
     return mix(c, uIsSun ? uSun : uPathColor, (1.0 - smoothstep(0.8, 1.2, length(off))) * (1.0 - uCover) * (uIsSun ? 1.0 : 0.6));
   }
-  if (isFluid(kind)) return lightUp(uShallow, 0.3, 0.0, 1.0);
+  // White water that falls mirrors like a thing.
+  if (isFluid(kind) && kind != STREAM) return lightUp(uShallow, 0.3, 0.0, 1.0);
   // One way out for all things: each more call of airOver costs seconds at the start of the view on Windows.
   vec3 day = isBare ? texelFetch(uBare, at, 0).rgb : texelFetch(uPainting, at, 0).rgb;
   if (kind == LEAF && !isBare) day = inSeason(day, kind, 0.4, q, mask.g);

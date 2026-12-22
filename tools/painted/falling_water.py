@@ -13,6 +13,14 @@ START, GAIN = 26, 9.5
 
 def find_heights(fall, source, goal, rounds=9000):
     """A smooth slope from 1 at the source to 0 at the goal, that knows the banks: its steepest way down is the way of the water."""
+    rows, columns = np.where(fall)
+    box = np.s_[rows.min() - 1 : rows.max() + 2, columns.min() - 1 : columns.max() + 2]
+    slope = np.zeros(fall.shape)
+    slope[box] = smooth_slope(fall[box], source[box], goal[box], rounds)
+    return slope
+
+
+def smooth_slope(fall, source, goal, rounds):
     known = source | goal
     inside = fall & ~known
     slope = np.zeros(fall.shape)
