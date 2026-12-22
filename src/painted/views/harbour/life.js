@@ -1,5 +1,5 @@
-// What lives in the harbour: people who come along the quay to look at the water, an old sailor who mends his net, the
-// harbour cat, a crane at work, boats that pass on the far side, a rowing boat that rocks at the quay, and gulls.
+// What lives in the harbour: the people of the quay (see visits.js), the harbour cat, a crane at work, boats that pass on the
+// far side, a rowing boat that rocks at the quay, and gulls.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
@@ -7,11 +7,10 @@ import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
-import { getCrowd } from "../../whole/strolls.js";
+import { makePuppets } from "../../puppets/puppets.js";
+import { EYE, HORIZON, SEAT } from "./places.js";
+import { makeHarbourVisitors } from "./visits.js";
 
-const HORIZON = 219;
-// How high we stand over the stones, in meters.
-const EYE = 1.4;
 const WARM = [1, 0.74, 0.38];
 
 // The street lamps: the middle of the glass, the row of the foot, how far the light reaches, and the size of its glow.
@@ -36,44 +35,20 @@ const CLOUDS = [
   { piece: "cloudRagged", x: 60, y: 150, size: 1.1, speed: 0.5, from: 0.55 },
 ];
 
-const getAdult = (foot) => (1.74 / EYE) * (foot - HORIZON);
 const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 
-// Who comes along the quay. They set out behind the crates at its far end, stop near us, and go back.
-const FAR_END = { x: 196, foot: 235.5 };
-const VISITORS = [
-  {
-    name: "woman",
-    stop: { x: 292, foot: 296 },
-    round: 310,
-    stay: [70, 150],
-    share: 0.8,
-    seed: 41,
-  },
-  {
-    name: "docker",
-    stop: { x: 226, foot: 312 },
-    round: 270,
-    stay: [40, 90],
-    share: 0.75,
-    seed: 52,
-  },
-];
-// In bottoms (see floor.js) and in steps for a second.
-const WALK_SPEED = 0.34;
-const STEPS = 1.9;
-// The old sailor sits on the far bollard from the morning to the evening. He is painted with it.
-const SAILOR = { x: 301.5, foot: 265, hours: [8, 19.5] };
-
-// Where the cat rests: on the stones or, with up, that many units higher. The poses fit the place.
+// Where the cat rests: on the stones or, with up, that many units higher. What it does fits the place.
 const CAT_SPOTS = [
-  { x: 37, foot: 277, up: 17.5, poses: ["catSleeps", "catLicks"], sleeps: true },
-  { x: 112, foot: 257, up: 35, poses: ["catSits", "catSleeps"], sleeps: true },
-  { x: 302, foot: 277, up: 0, poses: ["catLooks"] },
-  { x: 181, foot: 264, up: 0, poses: ["catLicks", "catSits"] },
-  { x: 246, foot: 284, up: 0, poses: ["catSits", "catLicks"] },
+  { x: 37, foot: 277, up: 17.5, acts: ["lie", "wash"], sleeps: true },
+  { x: 112, foot: 257, up: 35, acts: ["sit", "lie"], sleeps: true },
+  { x: 302, foot: 277, up: 0, acts: ["look", "sit"] },
+  { x: 181, foot: 264, up: 0, acts: ["wash", "sit"] },
+  { x: 246, foot: 284, up: 0, acts: ["sit", "wash"] },
 ];
-const CAT = { round: 170, speed: 0.55, jump: 0.45 };
+// speed: in bottoms (see floor.js) for a second. A round has some acts of so many seconds.
+const CAT = { round: 170, speed: 0.42, jump: 0.45, act: 34 };
+// The grey paint of the cat puppet, turned into ginger.
+const GINGER = [1.3, 0.96, 0.68];
 
 // The tip of the crane, and between which rows its load goes up and down.
 const CRANE = { x: 278, y: 100.5, high: 142, low: 212, far: getDepth(9.4), round: 96 };
@@ -101,44 +76,24 @@ const PERCHES = [
 // In the middle of summer, and all year in a hot country, they wear light clothes.
 const isHot = ({ at }) => at > 0.7 && at < 1.35;
 
-export function makeLife({ stage }) {
-  const drawGulls = makeGulls(stage, {
-    count: 4,
-    perches: PERCHES,
-    sky: { top: 30, bottom: 170, far: getDepth(4), size: 0.8 },
-  });
+export function makeLife({ stage, art, screen }) {
+  const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
+  const visitors = makeHarbourVisitors();
+  const drawGulls = makeGulls(
+    { stage, art, horizon: HORIZON },
+    {
+      count: 4,
+      perches: PERCHES,
+      sky: { top: 30, bottom: 170, far: getDepth(4), size: 0.8 },
+    },
+  );
 
-  // Somebody or something that stands on the quay. size 1 is an adult of 60 units.
-  function drawStanding(piece, { x, foot, side = 1, up = 0 }, size, now) {
-    const { hour, sun } = now;
-    const { units } = stage.pieces[piece];
-    const far = getFar(foot);
-    const look = { piece, x, foot: foot - up, size, side };
-    if (hour.shadow > 0 && up === 0) {
-      stage.add({
-        ...look,
-        far: getFar(foot + units * size * 0.2),
-        order: far,
-        mode: MODE.shadow,
-        alpha: 0.34 * hour.shadow,
-        stretch: -0.2,
-        lean: (x - sun.x) * 0.1,
-      });
-    }
-    // The wet stones mirror them.
-    if (now.wet > 0.05) {
-      stage.add({
-        ...look,
-        foot: foot + 0.5,
-        far: getFar(foot + units * size),
-        order: far,
-        mode: MODE.mirror,
-        alpha: 0.5 * now.wet,
-        stretch: -1,
-      });
-    }
-    stage.add({ ...look, far });
-  }
+  // The wet stones mirror everybody who stands on them.
+  const getGround = ({ hour, sun, wet }, x) => ({
+    shadow: 0.34 * hour.shadow,
+    lean: (x - sun.x) * 0.1,
+    mirror: wet > 0.05 ? 0.5 * wet : 0,
+  });
 
   // On the way from the far end to a place, or back: { x, foot }. share goes from 0 to 1.
   function getOnWay(from, to, share) {
@@ -155,44 +110,18 @@ export function makeLife({ stage }) {
     return Math.hypot(a.across - b.across, a.away - b.away) / speed;
   }
 
-  function drawVisitor({ name, stop, round, stay, share, seed }, now) {
-    const { time, clock, weather, season } = now;
-    const person = name + (isHot(season) ? "Warm" : "");
-    const number = Math.floor(time / round);
-    const isWet = weather.rain > 0.25 || weather.snow > 0.4 || weather.isStormy;
-    if (getRandom(number, seed) > getCrowd(clock) * share * (isWet ? 0.3 : 1)) {
-      return;
-    }
-    const seconds = time - number * round;
-    const way = getWaySeconds(FAR_END, stop, WALK_SPEED);
-    const long = stay[0] + (stay[1] - stay[0]) * getRandom(number, seed + 1);
-    if (seconds > 2 * way + long) {
-      return;
-    }
-    const isThere = seconds > way && seconds < way + long;
-    const isBack = seconds >= way + long;
-    const walked = isBack ? 1 - (seconds - way - long) / way : Math.min(1, seconds / way);
-    const place = getOnWay(FAR_END, stop, walked);
-    const size = getAdult(place.foot) / 60;
-    if (isThere) {
-      const isBusy = name === "woman" && getRandom(Math.floor(seconds / 11), number) > 0.66;
-      drawStanding(`${person}-${isBusy ? "own" : "looks"}`, place, size, now);
-      return;
-    }
-    // A stride, both feet side by side, and the same with the other foot.
-    const beat = Math.floor(seconds * STEPS * 2) % 4;
-    const piece = `${person}-${isBack ? "away" : "near"}${(beat % 2) + 1}`;
-    drawStanding(piece, { ...place, side: beat < 2 ? 1 : -1 }, size, now);
+  // The old sailor has a stool at his bollard. It stays there.
+  function drawStool(now) {
+    const place = { x: SEAT.x - 0.36 * puppets.getMeter(SEAT.foot), foot: SEAT.foot };
+    puppets.drawThing("stool", { ...place, nearer: -0.001 }, getGround(now, place.x));
   }
 
-  function drawSailor(now) {
-    const { clock, hour, weather } = now;
-    const size = getAdult(SAILOR.foot) / 60;
-    const isRough = weather.rain > 0.25 || weather.snow > 0.3 || weather.isStormy;
-    const isThere =
-      clock > SAILOR.hours[0] && clock < SAILOR.hours[1] && hour.night < 0.3 && !isRough;
-    if (isThere) {
-      drawStanding(isHot(now.season) ? "sailorWarm-own" : "sailor-own", SAILOR, size, now);
+  function drawVisitors(now) {
+    const { time, clock, weather, season } = now;
+    const isCold = !isHot(season);
+    for (const visitor of visitors.getAll(time, { clock, weather, isCold }, now.shows)) {
+      const ground = getGround(now, visitor.x);
+      puppets.drawPerson({ isCold, ...visitor }, ground, now.getWind(visitor.x));
     }
   }
 
@@ -207,27 +136,40 @@ export function makeLife({ stage }) {
     const [from, to] = [pick(number), pick(number + 1)];
     const walk = from === to ? 0 : getWaySeconds(from, to, CAT.speed);
     const left = CAT.round - seconds;
-    const sizeAt = (foot) => getAdult(foot) / 60;
+    const drawAt = (place, look) => {
+      const cat = { kind: "cat", seed: 3, time, color: GINGER, ...place, ...look };
+      puppets.drawAnimal(cat, getGround(now, place.x));
+    };
+    const stay = CAT.round - walk - 2 * CAT.jump;
     if (from === to || left > walk + 2 * CAT.jump) {
-      const pose = Math.floor((time + number) / 13);
-      const piece = isSleepy ? "catSleeps" : from.poses[pose % from.poses.length];
-      drawStanding(piece, from, sizeAt(from.foot), now);
+      const long = from === to ? CAT.round : stay;
+      const count = Math.max(1, Math.round(long / CAT.act));
+      const own = Math.min(count - 1, Math.floor((seconds / long) * count));
+      const since = seconds - (own * long) / count;
+      const act = isSleepy ? "lie" : from.acts[(number + own) % from.acts.length];
+      const rest = {
+        walk: { done: 1, all: 1, long: 0.4 },
+        seconds: since,
+        left: long / count - since,
+      };
+      drawAt(from, { act, side: 1, ...rest });
       return;
     }
     const share = clamp(1 - (left - CAT.jump) / walk);
     const place = getOnWay(from, to, share);
     // It jumps down from its place, and up on the next one.
     const down = clamp((walk + 2 * CAT.jump - left) / CAT.jump);
-    const up = clamp(1 - left / CAT.jump);
-    const height = from.up * (1 - down * down) + to.up * (1 - (1 - up) ** 2);
-    const piece = Math.floor(time * 5) % 2 === 0 ? "catWalks1" : "catWalks2";
-    const side = to.x < from.x ? -1 : 1;
-    drawStanding(piece, { ...place, up: height, side }, sizeAt(place.foot), now);
+    const jumpsUp = clamp(1 - left / CAT.jump);
+    const up = from.up * (1 - down * down) + to.up * (1 - (1 - jumpsUp) ** 2);
+    const meters = walk * CAT.speed * EYE;
+    const all = Math.max(2, Math.round(meters / 0.42));
+    const steps = { done: share * all, all, long: meters / all };
+    drawAt({ ...place, up }, { walk: steps, side: to.x < from.x ? -1 : 1 });
   }
 
-  // The crane lifts a crate, waits, and lets it down again. At night the hook hangs empty.
-  function drawCrane({ time, hour, weather, getWind }) {
-    const rests = hour.night > 0.5 || weather.isStormy;
+  // The crane lifts a crate, waits, and lets it down again. With nobody at work the hook hangs empty and swings.
+  function drawCrane({ time, hour, weather, getWind, shows }) {
+    const rests = !shows("crane") || hour.night > 0.5 || weather.isStormy;
     const share = (time % CRANE.round) / CRANE.round;
     const lift = step(share, 0.05, 0.4) * (1 - step(share, 0.55, 0.9));
     const isFull = share > 0.04 && share < 0.91;
@@ -387,13 +329,17 @@ export function makeLife({ stage }) {
     drawClouds(stage, CLOUDS, now);
     drawGulls(now);
     drawCrane(now);
-    for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
+    for (const event of getMoments(moments, time, { night: hour.night, isRough }, now.shows)) {
       drawPassing(event, now);
     }
     drawDinghy(now);
-    VISITORS.forEach((visitor) => drawVisitor(visitor, now));
-    drawSailor(now);
-    drawCat(now);
+    if (now.shows("people")) {
+      drawStool(now);
+    }
+    drawVisitors(now);
+    if (now.shows("cat")) {
+      drawCat(now);
+    }
     drawLamps(now);
     // Small waves clap against the wall of the quay.
     const clap = 0.5 + 0.5 * Math.sin(time * 1.25) * Math.sin(time * 0.37 + 2);

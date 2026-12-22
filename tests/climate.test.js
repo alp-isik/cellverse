@@ -7,6 +7,7 @@ import {
   hasCoolSummerWith,
   isLeafyForestWith,
   getBeachTreesWith,
+  hasCoconutPalmsWith,
   hasDrySummer,
   isHighLandWith,
   getMiddleMonthOf,
@@ -147,6 +148,14 @@ describe("hasDrySummer", () => {
 
   it("is false while the rain is not known", () => {
     expect(hasDrySummer(ERA5_CLIMATES.istanbul.temperatures, null)).toBe(false);
+  });
+});
+
+describe("hasCoconutPalmsWith", () => {
+  it("grows coconuts in Singapore, and none in Sydney or Istanbul", () => {
+    expect(hasCoconutPalmsWith(MONTH_TEMPERATURES.singapore)).toBe(true);
+    expect(hasCoconutPalmsWith(MONTH_TEMPERATURES.sydney)).toBe(false);
+    expect(hasCoconutPalmsWith(MONTH_TEMPERATURES.istanbul)).toBe(false);
   });
 });
 

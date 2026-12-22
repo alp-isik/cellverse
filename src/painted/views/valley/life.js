@@ -34,14 +34,6 @@ const CLOUDS = [
 const FALL = { top: 45, foot: 275.8, x: 117, speed: 3.6, far: getDepth(8) };
 const PUFFS = 20;
 
-const BANKS = [
-  { x: 60, foot: 214, size: 1.1 },
-  { x: 215, foot: 236, size: 1.3 },
-  { x: 150, foot: 256, size: 1.2 },
-  { x: 285, foot: 209, size: 1 },
-  { x: 95, foot: 178, size: 0.8 },
-];
-
 // The path from the stream up to the hut: x and the row of the feet.
 const PATH = [
   { x: 214, foot: 315 },
@@ -161,45 +153,32 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // Clouds of fine drops rise from the foot of the fall and drift with the wind.
-  function drawSpray({ time, season, getWind }) {
-    const wind = getWind(FALL.x);
+  function drawSpray({ time, season, getCarry }) {
     for (let i = 0; i < PUFFS; i++) {
       const long = 3.4 + 2.6 * getRandom(i, 1);
       const turn = time / long + getRandom(i, 2);
       const share = turn - Math.floor(turn);
       const seed = Math.floor(turn) * 13 + i;
-      const x = FALL.x + 30 * (getRandom(seed, 3) - 0.5) * (0.4 + share) + 26 * wind * share;
+      const x =
+        FALL.x +
+        30 * (getRandom(seed, 3) - 0.5) * (0.4 + share) +
+        (26 * getCarry(FALL.x, time - share * long)) / long;
       stage.add({
         piece: i % 3 === 0 ? "cloudRagged" : "cloudSoft",
         x,
         foot: FALL.foot + 7 - (10 + 34 * getRandom(seed, 4)) * share,
         far: FALL.far,
-        mode: MODE.cloud,
+        mode: MODE.smoke,
         size: (0.2 + 0.62 * share) * (0.8 + 0.4 * getRandom(seed, 5)),
-        alpha: 0.62 * Math.min(1, share * 5) * (1 - share) * (1 - 0.6 * season.ice),
+        alpha: 0.46 * Math.min(1, share * 5) * (1 - share) * (1 - 0.6 * season.ice),
       });
     }
   }
 
-  // Early in the morning thin banks of mist hang before the shady wall, and go when it gets warm.
-  function drawMist({ time, clock, weather, getWind }) {
-    const calm = clamp(1.3 - getWind(200)) * (1 - weather.rain);
-    const amount = step(clock, 3.5, 5.5) * (1 - step(clock, 8, 10)) * calm;
-    if (amount === 0) {
-      return;
-    }
-    BANKS.forEach(({ x, foot, size }, i) => {
-      const drift = 16 * Math.sin(time / 31 + i * 1.9);
-      stage.add({
-        piece: i % 2 === 0 ? "streakLong" : "streakMiddle",
-        x: x + drift,
-        foot: foot + 2 * Math.sin(time / 23 + i),
-        far: getDepth(6.5 + i * 0.1),
-        mode: MODE.cloud,
-        size,
-        alpha: 0.42 * amount,
-      });
-    });
+  // Early in the morning mist hangs before the shady wall, and goes when it gets warm.
+  function getMorningMist({ clock, weather }) {
+    const calm = clamp(1.25 - 0.6 * weather.wind) * (1 - weather.rain);
+    return 0.66 * step(clock, 3.5, 5.5) * (1 - step(clock, 8.5, 10.5)) * calm;
   }
 
   // Smoke over the hut: in the cold all day, else when they cook.
@@ -477,15 +456,24 @@ export function makeLife({ stage, art, screen }) {
     const isRough = isRoughWeather(weather);
     drawClouds(stage, CLOUDS, now);
     drawSpray(now);
-    drawMist(now);
     drawHutSmoke(now);
-    drawIbex(now);
-    drawCows(now);
-    drawMarmot(now);
-    drawPeople(now);
-    drawSkiers(now);
+    if (now.shows("ibex")) {
+      drawIbex(now);
+    }
+    if (now.shows("cows")) {
+      drawCows(now);
+    }
+    if (now.shows("marmot")) {
+      drawMarmot(now);
+    }
+    if (now.shows("people")) {
+      drawPeople(now);
+    }
+    if (now.shows("skiers")) {
+      drawSkiers(now);
+    }
     const state = { night: hour.night, isRough, isWarm: season.isWarm };
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "eagle") {
         drawEagle(event);
       } else {
@@ -501,6 +489,7 @@ export function makeLife({ stage, art, screen }) {
         uFall: [FALL.top, FALL.foot, FALL.speed, getFlow(now)],
         uBehind: [0.13, 0.21, 0.34],
         uShade: getShade(now),
+        uWisps: [getMorningMist(now), 4],
       },
       sounds: { water, leaves: 0.35 },
     };

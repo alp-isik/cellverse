@@ -13,47 +13,21 @@ BARE = 'steppe-gold.png'
 HORIZON = 257
 GREEN_SPRITES = ()
 PARTS = {}
-# The column where each body stands.
 MIDDLES = {
-    'shepherd1': 150,
-    'shepherd2': 400,
-    'shepherdLeans': 645,
-    'womanFills': 1345,
-    'girl': 105,
     # Its cross stands over this column.
     'kite': 340,
 }
 PEOPLE = 'steppe-people.png'
 ANIMALS = 'steppe-animals.png'
-# The dog, the storks, the swallows and the butterflies are the ones of the dry hills.
+# The storks, the swallows and the butterflies are the ones of the dry hills.
 HILLS = 'hills-animals.png'
 # At its size 1, everything is as big as next to an adult of 60 units (34.5 units for a meter). What stands far away keeps
 # fewer pixels.
 SPRITES = {
-    'shepherd1': (PEOPLE, (62, 55, 251, 320), 4.3, 2),
-    'shepherd2': (PEOPLE, (348, 48, 469, 320), 4.3, 2),
-    'shepherdLeans': (PEOPLE, (602, 46, 704, 320), 4.3, 2),
-    'woman1': (PEOPLE, (804, 63, 984, 320), 4.5, 2),
-    'woman2': (PEOPLE, (1088, 60, 1174, 319), 4.5, 2),
-    'womanFills': (PEOPLE, (1301, 104, 1465, 320), 4.5, 2),
-    'girl': (PEOPLE, (55, 416, 175, 644), 4.4, 2),
     'kite': (PEOPLE, (234, 392, 382, 628), 5.6, 2),
-    'rider1': (PEOPLE, (404, 369, 729, 642), 3.3, 1.3),
-    'rider2': (PEOPLE, (790, 368, 1110, 642), 3.3, 1.3),
-    'riderStands': (PEOPLE, (1190, 368, 1478, 644), 3.3, 1.3),
     'tractor': (PEOPLE, (52, 709, 398, 983), 2.6, 0.3),
     'harvester': (PEOPLE, (437, 693, 1045, 983), 2.1, 0.3),
     'minibus': (PEOPLE, (1066, 750, 1487, 983), 2.85, 0.4),
-    'sheep1': (ANIMALS, (14, 125, 168, 238), 3.6, 1.4),
-    'sheep2': (ANIMALS, (190, 126, 338, 238), 3.6, 1.4),
-    'sheepGrazes': (ANIMALS, (359, 140, 497, 239), 3.6, 1.4),
-    'sheepLies': (ANIMALS, (520, 138, 658, 240), 3.6, 1.4),
-    'horseGrazes': (ANIMALS, (690, 126, 867, 240), 2.1),
-    'horse': (ANIMALS, (891, 90, 1075, 240), 2.1),
-    'horseRuns': (ANIMALS, (1089, 101, 1320, 235), 2.1),
-    'horseGathers': (ANIMALS, (1339, 108, 1524, 236), 2.1),
-    'foal': (ANIMALS, (16, 338, 153, 492), 3.1),
-    'foalRuns': (ANIMALS, (175, 345, 349, 490), 3.1),
     'squirrel': (ANIMALS, (369, 381, 440, 489), 11, 3),
     'squirrelRuns': (ANIMALS, (487, 436, 611, 489), 11, 3),
     'magpie': (ANIMALS, (633, 405, 782, 489), 8.5, 2),
@@ -70,10 +44,8 @@ SPRITES = {
     'locomotive': (ANIMALS, (12, 841, 451, 976), 0.89, 0.3),
     'coach': (ANIMALS, (486, 840, 974, 976), 0.89, 0.3),
     'dining': (ANIMALS, (1014, 840, 1522, 976), 0.89, 0.3),
-    'dog1': (HILLS, (18, 342, 256, 510), 4.8, 2),
-    'dog2': (HILLS, (286, 342, 503, 510), 4.8, 2),
-    'dogLies': (HILLS, (508, 378, 735, 510), 4.8, 2),
     'stork': (HILLS, (760, 300, 916, 510), 5.4),
+    'storkCatches': (HILLS, (930, 370, 1100, 510), 5.4),
     'storkFlies': (HILLS, (1198, 278, 1524, 498), 6.2),
     'swallowUp': (HILLS, (748, 570, 926, 732), 14, 2),
     'swallowDown': (HILLS, (952, 638, 1130, 760), 14, 2),

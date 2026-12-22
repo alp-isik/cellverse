@@ -1,25 +1,25 @@
-// What lives on the dry hills: a windmill that turns in the real wind, smoke over the village, people on the lane, the olive
-// harvest in late autumn, two old friends at a game of backgammon, a flock with its shepherd and his dog, a stork, a hoopoe,
-// swallows, a tortoise and a cat on the wall. It follows from the clock and the time of the year alone.
+// What lives on the dry hills: a windmill that turns in the real wind, smoke over the village, the people, the flock and the cat
+// (see visits.js), a tractor, storks, a hoopoe, swallows and a tortoise. It follows from the clock and the time of the year
+// alone.
 
-import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
+import { drawLander } from "../../whole/lander.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
-import { makeFloorWay, makeStrolls } from "../../whole/strolls.js";
 import { drawSwallows } from "../../whole/swallows.js";
-import { makeWalkers } from "../../whole/walkers.js";
+import { BEAT } from "../../puppets/acts.js";
+import { makePuppets } from "../../puppets/puppets.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
+import { EYE, HORIZON, NET, TABLE } from "./places.js";
+import { makeHillVisitors } from "./visits.js";
 
-const HORIZON = 148;
-// How high our eyes are over the floor, in meters.
-const EYE = 3.85;
 const FIREFLY = [0.8, 1, 0.42];
 const OLIVE_COLORS = [
   [0.2, 0.13, 0.2],
@@ -57,113 +57,28 @@ const CHIMNEYS = [
 
 const SMOKE = { far: getDepth(12.7), high: 20, drift: [3, 24], size: [0.035, 0.14] };
 
-// The lane from the village to the gap in the wall, and then along the terrace, in pixels of the painting.
-const LANE = [
-  ...[
-    [618, 466],
-    [655, 481],
-    [672, 495],
-    [628, 510],
-    [580, 526],
-    [562, 540],
-    [592, 556],
-    [588, 568],
-  ],
-  ...[
-    [540, 586],
-    [502, 604],
-    [500, 624],
-    [548, 648],
-    [622, 672],
-    [664, 700],
-    [676, 742],
-    [650, 772],
-  ],
-  ...[
-    [560, 788],
-    [430, 790],
-    [250, 792],
-    [-70, 794],
-  ],
-];
-const LANE_WAY = makeFloorWay(
-  LANE.map(([x, y]) => ({ x: x / 2.4, foot: (y - 78) / 2.4 })),
-  HORIZON,
-  EYE,
-);
-const ROUTE = {
-  length: LANE_WAY.length,
-  // They come out between the houses.
-  at: (meters) => ({ ...LANE_WAY.at(meters), alpha: clamp(meters / 2) }),
-  parties: ["woman", "olderCouple", "dogMan", "family", "boy", "olderWoman", "dad"],
-  stops: [{ at: LANE_WAY.length - 13, wait: [10, 40] }],
-  share: 0.8,
-};
-
 // How far the sails turn in a second of a normal wind.
 const SAIL_SPEED = 0.57;
-const FADE_HOURS = 0.006;
-const getShare = ([from, to], clock) => clamp(Math.min(clock - from, to - clock) / FADE_HOURS);
-
-// The harvest under the old tree, with a break at noon.
-const HARVEST_HOURS = [
-  [8, 12],
-  [13, 16.4],
-];
-const BEATER = { x: 384, foot: 303, beat: 1.5 };
-const PICKER = { x: 502, foot: 313 };
-const NET = { x: 440, foot: 311 };
+// The crates and sacks of the harvest. They stay under the tree until the last olive is home.
 const HARVESTED = [
   { piece: "crates", x: 566, foot: 303 },
   { piece: "sack", x: 584, foot: 300 },
   { piece: "sack", x: 595, foot: 303 },
 ];
-// Two old friends sit in the shade of the tree, in the warm months.
-const FRIENDS = {
-  x: 560,
-  foot: 304,
-  hours: [
-    [10, 12.4],
-    [17, 20.2],
-  ],
-};
-
-// The flock comes out of the village side in the cool hours, and in the hot ones it rests in the shade.
-const FLOCK = { speed: 0.9, slice: 38, walk: 9 };
-const MEMBERS = [
-  { kind: "sheep", x: 34, foot: 289 },
-  { kind: "sheep", x: 78, foot: 294 },
-  { kind: "goat", x: 122, foot: 287 },
-  { kind: "sheep", x: 160, foot: 293 },
-  { kind: "sheep", x: 196, foot: 288 },
-  { kind: "goat", x: 58, foot: 285 },
+// In the warm months the table of the friends stands under the tree, with its 2 chairs.
+const CHAIRS = [
+  { x: TABLE.x - 27, side: 1 },
+  { x: TABLE.x + 27, side: -1 },
 ];
-// The hours of the flock on the terrace: in the hot months, and in the cool ones.
-const OUT_HOURS = {
-  hot: [
-    [6.5, 10],
-    [17.6, 20.4],
-  ],
-  cool: [
-    [9, 12.2],
-    [13.4, 16.2],
-  ],
-};
-const SHADE_HOURS = [12.5, 16.8];
-const SHADE = [
-  { x: 520, foot: 304 },
-  { x: 556, foot: 309 },
-  { x: 592, foot: 303 },
-  { x: 540, foot: 317 },
-];
-const SHEPHERD = { x: 232, foot: 291 };
-const DOG = { x: 206, foot: 298 };
-// A goat of the village that stretches up to the leaves of an olive tree in the valley.
-const CLIMBER = { x: 568, foot: 238.5, round: 90 };
 
 // The farm track behind the wall.
 const TRACTOR = { foot: 246, speed: 3.1, from: 720, to: -80 };
 
+// How a bird of the ground looks when it stands, eats and flies.
+const STORK = { stands: "stork", eats: "storkCatches", flies: ["storkFlies"] };
+const HOOPOE = { stands: "hoopoe", eats: "hoopoePecks" };
+// It comes from behind the old tree.
+const HOOPOE_DOOR = { x: 486, foot: 297 };
 const STORK_PLACES = [
   { x: 316, foot: 209, wade: 0.12 },
   { x: 352, foot: 204, wade: 0.12 },
@@ -177,13 +92,6 @@ const HOOPOE_PLACES = [
   { x: 214, foot: 303 },
 ];
 const TORTOISE = { from: 372, to: 500, foot: 333, speed: 0.05 };
-// The top of the wall, and what lies on it.
-const WALL_FAR = getDepth(1.6);
-const CAT_PLACES = [
-  { x: 324, foot: 249.5, far: WALL_FAR },
-  { x: 402, foot: 251.6, far: WALL_FAR },
-  { x: 228, foot: 250.6, far: WALL_FAR },
-];
 const BLOOMS = [
   { x: 372, y: 312 },
   { x: 402, y: 336 },
@@ -195,8 +103,8 @@ const BLOOMS = [
 
 export function makeLife({ stage, art, screen }) {
   const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE });
-  const strolls = makeStrolls([ROUTE]);
-  const walkers = makeWalkers({ stage, art, screen, horizon: HORIZON });
+  const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
+  const visitors = makeHillVisitors();
 
   // The sails turn around the axle as far as the wind goes. In a storm the miller stops them.
   function drawMill({ time, windTravel, weather }) {
@@ -226,173 +134,90 @@ export function makeLife({ stage, art, screen }) {
     });
   }
 
-  function drawPeople(now) {
-    const { time, clock, season, weather } = now;
-    const isWet = weather.rain > 0.3 || weather.snow > 0.3 || weather.isStormy;
-    const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet });
-    walkers.drawAll(actors, (actor) => ({
-      shadow: 0.3 * now.hour.shadow,
-      lean: (actor.x - now.sun.x) * 0.04,
-    }));
+  function drawVisitors(now) {
+    const { time, clock, season, weather, yearMonth, hour, sun } = now;
+    const isHarvest = isIn(HARVEST, yearMonth);
+    const isHot = season.at > 0.75 && season.at < 1.3;
+    const state = {
+      clock,
+      weather,
+      isHarvest,
+      isHot,
+      isCold: !season.isWarm,
+      isMild: season.at > 0.6,
+      isWhite: season.snow > 0.2,
+      hasFlowers: season.at > 0.4 && season.dry < 0.5,
+      // The shepherd is out with his flock.
+      hasOldMan: true,
+    };
+    for (const visitor of visitors.getAll(time, state, now.shows)) {
+      const ground = {
+        shadow: 0.32 * hour.shadow,
+        lean: (visitor.x - sun.x) * 0.05,
+        wade: visitor.up ? 0 : (visitor.wade ?? 0.025),
+      };
+      const wind = now.getWind(visitor.x);
+      if (visitor.kind) {
+        puppets.drawAnimal(visitor, ground, wind);
+        continue;
+      }
+      puppets.drawPerson({ isCold: state.isCold, ...visitor }, ground, wind);
+      if (visitor.act === "beat") {
+        drawFallingOlives(visitor);
+      }
+    }
   }
 
-  // She knocks the olives down with a long pole, and he picks them up from the net.
-  function drawHarvest(now) {
-    const { time, clock, weather, yearMonth } = now;
-    if (!isIn(HARVEST, yearMonth) || weather.rain > 0.2 || weather.snow > 0.2) {
+  function drawUnderTree({ hour, sun, yearMonth, season }) {
+    const getGround = (x) => ({ shadow: 0.3 * hour.shadow, lean: (x - sun.x) * 0.03, wade: 0.02 });
+    if (isIn(HARVEST, yearMonth)) {
+      // It lies flat: as near as its lower edge, and drawn before everybody on it.
+      const lies = { far: floor.getFar(NET.foot + 6), order: floor.getFar(NET.foot - 12) };
+      stage.add({ piece: "net", x: NET.x, foot: NET.foot + 4, ...lies });
+      HARVESTED.forEach(({ piece, ...place }) => floor.draw(piece, place, { hour, sun }));
       return;
     }
-    // Net and crates stay there over noon.
-    const day = getShare([HARVEST_HOURS[0][0], HARVEST_HOURS[1][1]], clock);
-    if (day === 0 || weather.isStormy) {
+    if (season.at < 0.6) {
       return;
     }
-    // It lies flat: as near as its lower edge, and drawn before everybody on it.
-    const lies = { far: floor.getFar(NET.foot + 6), order: floor.getFar(NET.foot - 12) };
-    stage.add({ piece: "net", x: NET.x, foot: NET.foot + 4, ...lies, alpha: day });
-    HARVESTED.forEach(({ piece, ...place }) => floor.draw(piece, { ...place, alpha: day }, now));
-    const alpha = Math.max(...HARVEST_HOURS.map((hours) => getShare(hours, clock)));
-    if (alpha === 0) {
-      return;
-    }
-    const beat = Math.floor(time / BEATER.beat);
-    const rests = getRandom(Math.floor(time / 14), 22) > 0.76;
-    const isHigh = rests || (time / BEATER.beat) % 1 < 0.6;
-    floor.draw(isHigh ? "beatsHigh" : "beatsLow", { ...BEATER, alpha }, now);
-    const isPicking = Math.floor(time / 1.7) % 2 === 0;
-    floor.draw(isPicking ? "picksLow" : "picksHigh", { ...PICKER, side: -1, alpha }, now);
-    if (!rests) {
-      drawFallingOlives(beat, time, alpha);
-    }
+    CHAIRS.forEach((chair) =>
+      puppets.drawThing(
+        "chair",
+        { ...chair, foot: TABLE.foot, nearer: -0.001 },
+        getGround(chair.x),
+      ),
+    );
+    puppets.drawThing("table", { ...TABLE, nearer: 0.002 }, getGround(TABLE.x));
   }
 
   // Each blow brings some olives down. They fall faster and faster, and jump once on the net.
-  function drawFallingOlives(beat, time, alpha) {
+  function drawFallingOlives({ x, side, seconds: acted }) {
+    const beat = Math.floor(acted / BEAT);
     for (let back = 0; back < 2; back++) {
       const blow = beat - back;
-      const seconds = time - (blow + 0.6) * BEATER.beat;
+      const seconds = acted - (blow + 0.6) * BEAT;
+      if (blow < 1) {
+        continue;
+      }
       for (let i = 0; i < 9; i++) {
         const seed = blow * 9 + i;
         const own = seconds - 0.3 * getRandom(seed, 23);
         const top = 208 + 16 * getRandom(seed, 24);
-        const ground = 303 + 11 * getRandom(seed, 25);
+        const ground = 305 + 11 * getRandom(seed, 25);
         const fall = Math.sqrt((ground - top) / 190);
         if (own < 0 || own > fall + 0.4) {
           continue;
         }
         const jump = own > fall ? 3 * Math.sin(((own - fall) / 0.4) * Math.PI) : 0;
-        const x = 404 + 44 * getRandom(seed, 26);
+        const at = x + side * (22 + 40 * getRandom(seed, 26));
         const y = own > fall ? ground - jump : top + 190 * own * own;
         stage.addLine(
-          { x, y },
-          { x, y: y - 1.5 },
-          { width: 1.4, color: OLIVE_COLORS[seed % 2], far: floor.getFar(ground), alpha },
+          { x: at, y },
+          { x: at, y: y - 1.5 },
+          { width: 1.4, color: OLIVE_COLORS[seed % 2], far: floor.getFar(ground) },
         );
       }
     }
-  }
-
-  function drawFriends(now) {
-    const { time, clock, season, weather, yearMonth } = now;
-    const isBad = weather.rain > 0.1 || weather.snow > 0 || weather.isStormy;
-    if (season.at < 0.6 || isBad || isIn(HARVEST, yearMonth)) {
-      return;
-    }
-    const day = Math.floor(time / DAY_SECONDS);
-    FRIENDS.hours.forEach((hours, part) => {
-      const alpha = getShare(hours, clock);
-      if (alpha === 0 || getRandom(day * 2 + part, 27) > 0.85) {
-        return;
-      }
-      const laughs = getRandom(Math.floor(time / 5), 28) > 0.7;
-      floor.draw(laughs ? "friendsLaugh" : "friendsPlay", { ...FRIENDS, alpha }, now);
-    });
-  }
-
-  // They walk in from the left, graze from place to place, and go home the same way.
-  function drawFlock(now) {
-    const { time, clock, season, weather } = now;
-    const isRough = weather.rain > 0.5 || weather.snow > 0.3 || weather.isStormy;
-    const spans = season.at > 0.6 ? OUT_HOURS.hot : OUT_HOURS.cool;
-    const hours = spans.find(([from, to]) => clock > from && clock < to);
-    // On some days they are on another hill.
-    const visit = Math.floor(time / DAY_SECONDS) * 2 + spans.indexOf(hours);
-    if (hours === undefined || isRough || season.snow > 0.2 || getRandom(visit, 37) > 0.78) {
-      return;
-    }
-    const since = (clock - hours[0]) * 3600;
-    const left = (hours[1] - clock) * 3600;
-    // How many meters somebody still has to go to his place, or has gone on the way home.
-    const getMissing = (x, foot, behind) => {
-      const way = (x + 60) / floor.getMeter(foot) + behind;
-      return way - Math.min(way, Math.min(since, left) * FLOCK.speed);
-    };
-    MEMBERS.forEach(({ kind, x: home, foot }, i) => {
-      // Not all of them come each time, and nobody has a fixed place.
-      if (getRandom(visit, i + 60) > 0.85) {
-        return;
-      }
-      const x = home + 26 * (getRandom(visit, i + 70) - 0.5);
-      const missing = getMissing(x, foot, i * 0.7);
-      const steps = [`${kind}1`, `${kind}2`];
-      if (missing > 0) {
-        const piece = steps[Math.floor(missing / 0.32 + i) % 2];
-        const at = x - missing * floor.getMeter(foot);
-        floor.draw(piece, { x: at, foot, side: since < left ? 1 : -1, wade: 0.05 }, now);
-        return;
-      }
-      const turn = time / FLOCK.slice + getRandom(i, 31);
-      const slice = Math.floor(turn);
-      const seconds = (turn - slice) * FLOCK.slice;
-      // Close to the time to go, they stay at their place, so that nobody jumps.
-      const calm = clamp((Math.min(since, left) - 300) / 60);
-      const getAcross = (n) => 26 * calm * (getRandom(n, i + 32) - 0.5);
-      const [from, to] = [getAcross(slice), getAcross(slice + 1)];
-      const isWalking = seconds < FLOCK.walk && calm > 0;
-      const eats = kind === "sheep" ? "sheepGrazes" : "goat2";
-      const looks = getRandom(Math.floor(time / 9 + i * 0.4), i + 38) > 0.7;
-      const piece = isWalking ? steps[Math.floor(time * 1.8 + i) % 2] : looks ? steps[1] : eats;
-      const across = from + (to - from) * clamp(seconds / FLOCK.walk);
-      floor.draw(piece, { x: x + across, foot, side: to > from ? 1 : -1, wade: 0.05 }, now);
-    });
-    const missing = getMissing(SHEPHERD.x, SHEPHERD.foot, 5);
-    const x = SHEPHERD.x - missing * floor.getMeter(SHEPHERD.foot);
-    const walks = Math.floor(missing / 0.7) % 2 === 0 ? "shepherd1" : "shepherd2";
-    const isHome = missing > 0 && since > left;
-    const side = missing > 0 && !isHome ? 1 : -1;
-    floor.draw(missing > 0 ? walks : "shepherdLeans", { x, foot: SHEPHERD.foot, side }, now);
-    const dogMissing = getMissing(DOG.x, DOG.foot, 7);
-    const dogWalks = Math.floor(dogMissing / 0.4) % 2 === 0 ? "dog1" : "dog2";
-    const dogX = DOG.x - dogMissing * floor.getMeter(DOG.foot);
-    floor.draw(
-      dogMissing > 0 ? dogWalks : "dogLies",
-      { x: dogX, foot: DOG.foot, side: isHome || dogMissing === 0 ? -1 : 1 },
-      now,
-    );
-  }
-
-  // In the heat of a summer day some of them lie in the shade of the old tree.
-  function drawRestingSheep(now) {
-    const { clock, season, weather, yearMonth } = now;
-    const alpha = getShare(SHADE_HOURS, clock);
-    if (alpha === 0 || season.at < 0.9 || isIn(HARVEST, yearMonth) || weather.rain > 0.3) {
-      return;
-    }
-    SHADE.forEach((place, i) =>
-      floor.draw("sheepLies", { ...place, side: i % 2 === 0 ? 1 : -1, alpha, wade: 0.04 }, now),
-    );
-  }
-
-  function drawClimber(now) {
-    const { time, hour, weather } = now;
-    const slot = Math.floor(time / CLIMBER.round);
-    if (hour.night > 0.2 || weather.isStormy || getRandom(slot, 41) > 0.7) {
-      return;
-    }
-    const seconds = time - slot * CLIMBER.round;
-    const alpha = clamp(Math.min(seconds, CLIMBER.round - seconds) / 1.5);
-    const climbs = getRandom(Math.floor(time / 11), 42) > 0.4;
-    floor.draw(climbs ? "goatClimbs" : "goat2", { ...CLIMBER, alpha, wade: 0.04 }, now);
   }
 
   // Behind the wall, a woman brings the olives to the press.
@@ -414,7 +239,7 @@ export function makeLife({ stage, art, screen }) {
         x: x + side * (36 - 26 * share),
         foot: TRACTOR.foot - 43 - 14 * share,
         far: floor.getFar(TRACTOR.foot),
-        mode: MODE.cloud,
+        mode: MODE.smoke,
         size: 0.05 + 0.12 * share,
         alpha: 0.4 * Math.min(1, share * 6) * (1 - share),
         snow: 0.4,
@@ -422,7 +247,7 @@ export function makeLife({ stage, art, screen }) {
     }
   }
 
-  // It walks through the field, stands, and catches a frog or a grasshopper.
+  // It flies in, lands, walks some steps, catches a frog or a grasshopper, and flies off.
   function drawStork(now) {
     const { time, hour, weather, yearMonth } = now;
     if (!isIn(STORKS, yearMonth) || hour.night > 0.4 || weather.isStormy) {
@@ -433,15 +258,16 @@ export function makeLife({ stage, art, screen }) {
       return;
     }
     const seconds = time - slot * 160;
-    const place = STORK_PLACES[Math.floor(getRandom(slot, 52) * STORK_PLACES.length)];
-    const alpha = clamp(Math.min(seconds, 160 - seconds) / 1.5);
-    const catches = getRandom(Math.floor(time / 3.7), 53) > 0.66;
-    const across = 16 * (getNoise(time / 23, 54) - 0.5);
-    const side = getNoise(time / 23 + 0.05, 54) > getNoise(time / 23, 54) ? 1 : -1;
-    const piece = catches ? "storkCatches" : "stork";
-    floor.draw(piece, { ...place, x: place.x + across, side, alpha }, now);
+    const { wade, ...place } = STORK_PLACES[Math.floor(getRandom(slot, 52) * STORK_PLACES.length)];
+    drawLander(
+      stage,
+      floor,
+      { ...place, wade, seconds, long: 120, pieces: STORK, step: 5, seed: slot },
+      now,
+    );
   }
 
+  // It comes from behind the old tree, looks for grubs in the ground with its long beak, and goes back there.
   function drawHoopoe(now) {
     const { time, hour, weather, yearMonth } = now;
     const isBad = weather.rain > 0.3 || weather.isStormy;
@@ -453,21 +279,19 @@ export function makeLife({ stage, art, screen }) {
       return;
     }
     const seconds = time - slot * 74;
-    const { x, foot } = HOOPOE_PLACES[Math.floor(getRandom(slot, 62) * HOOPOE_PLACES.length)];
-    const side = getRandom(slot, 63) > 0.5 ? 1 : -1;
-    // It runs a bit, then looks for grubs in the ground.
-    const runs = Math.floor(seconds / 9) + clamp((seconds % 9) / 1.4);
-    const isRunning = seconds % 9 < 1.4;
-    const isUp = isRunning || getRandom(Math.floor(time / 0.6), 64) > 0.62;
-    floor.draw(
-      isUp ? "hoopoe" : "hoopoePecks",
+    const place = HOOPOE_PLACES[Math.floor(getRandom(slot, 62) * HOOPOE_PLACES.length)];
+    drawLander(
+      stage,
+      floor,
       {
-        x: x + side * 6 * runs,
-        foot,
-        side,
-        up: isRunning ? 0.8 * Math.abs(Math.sin(seconds * 12)) : 0,
-        alpha: clamp(Math.min(seconds, 74 - seconds) / 0.8),
+        ...place,
         wade: 0.08,
+        seconds,
+        long: 60,
+        pieces: HOOPOE,
+        door: HOOPOE_DOOR,
+        step: 3,
+        seed: slot,
       },
       now,
     );
@@ -494,40 +318,6 @@ export function makeLife({ stage, art, screen }) {
       { x: isBack ? to - walked : from + walked, foot, side: isBack ? -1 : 1, wade: 0.12 },
       now,
     );
-  }
-
-  function drawCat({ time, clock, weather, hour }) {
-    if (weather.rain > 0.1 || weather.snow > 0.1 || weather.isStormy) {
-      return;
-    }
-    const slot = Math.floor(time / 420);
-    if (getRandom(slot, 81) > 0.75) {
-      return;
-    }
-    const seconds = time - slot * 420;
-    const place = CAT_PLACES[Math.floor(getRandom(slot, 82) * CAT_PLACES.length)];
-    // It sleeps in the heat, and sits up in the evening.
-    const sleeps = clock > 11 && clock < 17 && getRandom(slot, 83) > 0.3;
-    const washes = getRandom(Math.floor(time / 8), 84) > 0.6 && Math.floor(time * 1.6) % 2 === 0;
-    const side = getRandom(slot, 85) > 0.5 ? 1 : -1;
-    const alpha = clamp(Math.min(seconds, 420 - seconds) / 1.2);
-    stage.add({
-      piece: sleeps ? "catSleeps" : washes ? "catWashes" : "cat",
-      ...place,
-      side,
-      alpha,
-    });
-    if (hour.night > 0.6 && !sleeps && !washes) {
-      const { units } = stage.pieces.cat;
-      const eye = { x: place.x + side * 3.4, y: place.foot - 0.8 * units };
-      stage.addGlow({
-        ...eye,
-        radius: 1,
-        color: FIREFLY,
-        far: WALL_FAR - 0.01,
-        alpha: 0.5 * alpha,
-      });
-    }
   }
 
   function drawFlowerVisitors(now) {
@@ -604,32 +394,33 @@ export function makeLife({ stage, art, screen }) {
     drawClouds(stage, CLOUDS, now);
     drawMill(now);
     drawKitchenSmoke(now);
-    drawPeople(now);
-    drawHarvest(now);
-    drawFriends(now);
-    drawFlock(now);
-    drawRestingSheep(now);
-    drawClimber(now);
+    drawUnderTree(now);
+    drawVisitors(now);
     const state = {
       clock,
       isRough,
       isHarvest: isIn(HARVEST, yearMonth),
       hasStorks: isIn(STORKS, yearMonth),
     };
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "tractor") {
         drawTractor(event, now);
       } else {
         drawCircling(stage, { piece: "storkFlies", x: 380, y: 52, ...event });
       }
     }
-    drawStork(now);
-    drawHoopoe(now);
-    if (isIn(SWALLOWS, yearMonth)) {
+    if (now.shows("stork")) {
+      drawStork(now);
+    }
+    if (now.shows("hoopoe")) {
+      drawHoopoe(now);
+    }
+    if (now.shows("swallows") && isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 128, high: 74 }, now);
     }
-    drawTortoise(now);
-    drawCat(now);
+    if (now.shows("tortoise")) {
+      drawTortoise(now);
+    }
     drawFlowerVisitors(now);
     drawFireflies(now);
     drawLights(now);

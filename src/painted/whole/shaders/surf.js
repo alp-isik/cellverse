@@ -9,15 +9,15 @@ export const OPEN_OCEAN = 0.7;
 // The mask counts from -12 to 12, in 2 bytes.
 const SHORE_REACH = 12;
 // A new wave reaches the shore this often, in seconds.
-export const WAVE_SECONDS = 4.6;
+export const WAVE_SECONDS = 7.4;
 // So many waves are on their way to the shore at once.
 const COMING = 4;
 // How far out a wave is some seconds before it reaches the shore: in deeper water it is faster.
 const NEAR_SPEED = 0.24;
 const SPEED_GAIN = 0.011;
-// It runs up the sand for this long, and is back in the sea after this long, in seconds.
-const RISE = 2.6;
-const BACK = [2.9, 6.2];
+// It runs up the sand for this long, and drains back slowly from the first to the second of these times, in seconds.
+const RISE = 2.5;
+const BACK = [2.6, 9.8];
 
 // The clock of the waves: small ones come faster one after the other. openSea: from 0 to 1.
 export function getWaveTime(time, openSea) {
@@ -209,37 +209,40 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     vec3 wave = waveNow(now + float(i), place);
     float behind = shore - wave.x;
     bool isOut = wave.y < 0.0;
+    // How much of it runs up the sand already, and does not roll in any more. All of it changes softly, or the whole sea
+    // would jump when a wave arrives.
+    float landed = smoothstep(-1.6, 1.0, wave.y);
     float out_ = max(0.0, wave.x);
     // Far out only some of its crest breaks, near the shore all of it.
     float breaks = 1.0;
     float big = abs(now + float(i) - uBigWave.x) < 0.5 ? uBigWave.y * (1.0 - smoothstep(150.0, 330.0, u.x)) : 0.0;
-    if (isOut) {
+    if (landed < 1.0) {
       float open = noise(place * vec2(0.42, 0.3) + (now + float(i)) * 5.7) * 0.7 + noise(place * vec2(2.1, 1.3) + (now + float(i)) * 2.3) * 0.3;
       breaks = smoothstep(0.1, 0.24, open - 0.05 - 0.072 * out_ + 0.16 * (uSwell - 1.0) + big - 0.5 * calm * smoothstep(0.05, 0.7, out_));
+      breaks = mix(breaks, 1.0, landed);
       // The swell under it: a dark steep face toward the shore, light shines through its top, and a soft back.
       float long_ = 0.5 + 0.16 * out_;
       float face = smoothstep(-long_, -0.1 * long_, behind) * (1.0 - smoothstep(-0.1 * long_, 0.05, behind));
       float top = smoothstep(-0.3 * long_, 0.0, behind) * (1.0 - smoothstep(0.0, 0.55 * long_, behind));
       float back = smoothstep(0.1 * long_, 0.7 * long_, behind) * (1.0 - smoothstep(0.7 * long_, 1.7 * long_, behind));
       float far = 1.0 - smoothstep(8.0, 11.0, wave.x);
-      slope += (0.18 * top - 0.3 * face * (1.0 - 0.5 * top) + 0.05 * back) * far * (1.0 - 0.75 * calm);
-      thin = max(thin, top * far * (1.0 - 0.6 * breaks) * (1.0 - 0.8 * calm));
-    } else {
-      depth = max(depth, behind);
+      slope += (0.18 * top - 0.3 * face * (1.0 - 0.5 * top) + 0.05 * back) * far * (1.0 - 0.75 * calm) * (1.0 - landed);
+      thin = max(thin, top * far * (1.0 - 0.6 * breaks) * (1.0 - 0.8 * calm) * (1.0 - landed));
     }
+    depth = max(depth, behind);
     if (behind > 0.0) {
       // Behind its edge the foam opens into a net, and dissolves.
-      float young = isOut ? 0.72 : 0.9 - 0.9 * smoothstep(1.6, 8.5, wave.y);
-      float amount = young * exp(-behind * (isOut ? 0.75 : 0.34 + 0.09 * wave.y)) * (0.8 + 0.25 * uSwell) * breaks * (1.0 - 0.68 * calm);
+      float young = mix(0.72, 0.9 - 0.9 * smoothstep(2.0, 9.0, wave.y), landed);
+      float amount = young * exp(-behind * mix(0.75, 0.34 + 0.09 * max(0.0, wave.y), landed)) * (0.8 + 0.25 * uSwell) * breaks * (1.0 - 0.68 * calm);
       foam = max(foam, amount);
       // At its edge the foam stands up in lumps. It is high out in the surf, and only a seam when it runs back.
       float high = (0.1 + 0.07 * min(out_, 5.0)) * (0.5 + 1.0 * noise(place * vec2(2.2, 1.4) + wave.x * 0.4)) * (1.0 - 0.8 * wave.z) * breaks * (0.8 + 0.25 * uSwell) * (1.0 + 0.8 * big) * (1.0 - 0.62 * calm);
       float roll = behind - 0.05 * lump.x;
       float isRoll = step(0.12, breaks) * (1.0 - step(high * (0.6 + 0.75 * lump.x), roll)) * (1.0 - smoothstep(0.35, 0.7, wave.z));
       if (isRoll > edgeFoam) { edgeFoam = isRoll; edgeShade = lump.y; }
-      if (!isOut) sinceDry = 0.0;
+      sinceDry = min(sinceDry, 6.0 * (1.0 - landed));
     } else if (!isOut) {
-      shadeUnder = max(shadeUnder, 1.0 - smoothstep(0.0, 0.07, -behind));
+      shadeUnder = max(shadeUnder, (1.0 - smoothstep(0.0, 0.07, -behind)) * smoothstep(0.0, 0.5, wave.y));
       if (wave.z > 0.0) sinceDry = min(sinceDry, wave.z * 4.0 * clamp(-behind, 0.0, 1.0) + 0.2);
     }
   }
@@ -264,7 +267,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float film = smoothstep(0.15, 0.85, hollow);
   c = mix(c, c * vec3(1.06, 1.0, 0.97), wet);
   c = mix(c, mirror * 1.06 + 0.02, shine * grazing * (0.72 + 0.5 * film));
-  c *= 1.0 - 0.3 * shadeUnder * (1.0 - step(0.0001, depth));
+  c *= 1.0 - 0.2 * shadeUnder * (1.0 - step(0.0001, depth));
 
   if (depth > 0.0) {
     // Thin water shows the sand, deep water is blue green. Light runs through it.

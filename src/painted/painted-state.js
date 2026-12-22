@@ -5,11 +5,16 @@
 import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
-import { getMonthRainAt, getMonthTemperaturesAt, getPlaceSeasons } from "../place/climate.js";
+import { getTestValue } from "../core/test-values.js";
+import {
+  getMonthRainAt,
+  getMonthTemperaturesAt,
+  getPlaceSeasons,
+  hasCoconutPalmsAt,
+} from "../place/climate.js";
 import { place } from "../place/place.js";
 import { getLandAt, getMountainShare } from "../place/land.js";
 import { getOpenSeaAt } from "../place/waves.js";
-import { getPlaceBeachTrees } from "../world/season.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
 import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
@@ -19,13 +24,12 @@ import { getSkyColors } from "../world/sky/sky-colors.js";
 import { getExactSkyLightPosition, getSunDate, getSunHeight, isSunUp } from "../world/sky/sun.js";
 import { getSnowfallShare } from "../world/weather/snow.js";
 import { getStrike } from "../world/weather/thunder.js";
-import { addWeatherToSky } from "../world/weather/weather-in-scene.js";
 import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js";
 import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weather/wind.js";
 import { getDrift } from "./engine/depth.js";
 import { DAY_SECONDS, clamp } from "./engine/math.js";
 import { getSeason } from "./engine/season.js";
-import { getPaintedCity } from "./painted-city.js";
+import { getLitWindows, getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
 import { makePictureFlow } from "./picture-flow.js";
 import {
@@ -299,11 +303,13 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     season: shown.season,
     // For work that has its time in the year, like the olive harvest.
     yearMonth: getNorthMonth(date.month, date.dayShare, place.latitude),
-    // Which trees grow by the sea at the place: "palms", "stonePines", "leafyTrees" or "birch".
-    trees: getPlaceBeachTrees(),
+    // True where coconut palms grow by the sea.
+    hasCoconuts: hasCoconutPalmsAt(place.latitude, place.longitude),
     place: { latitude: place.latitude, longitude: place.longitude },
     // The water near the place: "sea", "lake", "river" or "none".
     waterKind: getShownWaterKind(),
+    // ?life=all shows also who rests for now (see resting.js).
+    isEverybodyOut: getTestValue("life") === "all",
     // How open the sea is, from 0 (a fjord) to 1 (an ocean), for a view with waves.
     openSea: view.hasSurf ? (getOpenSeaAt(place.latitude, place.longitude) ?? 0) : 0,
     fadeNumber: shown.fadeNumber,
@@ -316,10 +322,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     strike: getPaintedStrike(look, worldSeconds),
     sight: view.isSky ? getSight(shown) : null,
     // Only a view with a far shore has a place for the city.
-    city:
-      view.city === undefined
-        ? null
-        : getPaintedCity(view, addWeatherToSky(paintedSky.colors, look)),
+    city: view.city === undefined ? null : getPaintedCity(place),
+    litWindows: getLitWindows(paintedSky.hour % 24),
     look: isDrifting ? getDrift(time) : 0,
   };
 }

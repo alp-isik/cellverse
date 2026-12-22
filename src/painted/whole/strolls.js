@@ -92,6 +92,16 @@ export function makeStrolls(routes, names = {}) {
 
 const ADULT_METERS = 1.74;
 
+// The same places, for somebody who walks beside: so many meters to the right, and nearer to us.
+export function moveAside(points, { right = 0, nearer = 0 }, horizon, eye) {
+  return points.map(({ x, foot }) => {
+    const { across, away } = toFloor(x, foot, horizon);
+    const place = { across: across + right / eye, away: Math.max(0.3, away - nearer / eye) };
+    const { x: atX, row } = toPicture(place, horizon);
+    return { x: atX, foot: row };
+  });
+}
+
 // A way over the level floor. points: [{ x, foot }] in units. eye: how high the camera stands over the floor, in
 // meters. Farther away, people are smaller and seem slower, as they should.
 export function makeFloorWay(points, horizon, eye) {
@@ -124,5 +134,5 @@ export function makeFloorWay(points, horizon, eye) {
     };
   }
 
-  return { length, at };
+  return { length, at, getMeter: (foot) => (foot - horizon) / eye };
 }

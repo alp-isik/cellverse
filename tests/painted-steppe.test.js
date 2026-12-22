@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import list from "../src/painted/views/steppe/fine/sprites.json";
 import { getLand, makeLife } from "../src/painted/views/steppe/life.js";
-import { getNames, watchLife } from "./watch-life.js";
+import { getActs, getNames, watchLife } from "./watch-life.js";
 
 const KONYA = { latitude: 37.9, longitude: 32.5 };
 const ASTANA = { latitude: 51.2, longitude: 71.4 };
@@ -16,7 +16,7 @@ const NOVEMBER = { yearMonth: 10.6, at: 2.5, dry: 1 };
 const JANUARY = { yearMonth: 0.6, at: 4, dry: 1 };
 
 // All that shows in some minutes from an hour on (see watch-life.js).
-function watch({ when = MAY, clock = 10, minutes = 60, step = 2, place = KONYA, ...more }) {
+function watch({ when = MAY, clock = 10, minutes = 60, step = 4, place = KONYA, ...more }) {
   const { yearMonth, ...season } = when;
   return watchLife(
     { makeLife, list },
@@ -34,13 +34,18 @@ describe("the steppe", () => {
   });
 
   it("has the flock, the woman at the fountain, horses, a rider and a train", () => {
-    const names = getNames(watch({ minutes: 120 }));
+    const day = watch({ minutes: 150, step: 4 });
+    const names = getNames(day);
     for (const name of [
-      ...["sheepGrazes", "shepherdLeans", "dogLies", "womanFills", "horseGrazes", "horseRuns"],
-      ...["rider1", "locomotive", "dining", "minibus", "magpie", "squirrel", "larkFlies"],
+      ...["sheep", "village shepherd", "kangal", "village woman", "horse", "steppe rider"],
+      ...["saddle", "locomotive", "dining", "minibus", "magpie", "squirrel", "larkFlies"],
     ]) {
       expect(names).toContain(name);
     }
+    expect(getActs(day, "sheep")).toContain("graze");
+    expect(getActs(day, "sheep")).toContain("drink");
+    expect(getActs(day, "kangal")).toContain("lie");
+    expect(getActs(day, "village woman")).toContain("bendDown");
   });
 
   it("has storks in Anatolia from spring to summer, and only their empty nest in winter", () => {
@@ -62,10 +67,10 @@ describe("the steppe", () => {
 
   it("has walkers and no flock in America", () => {
     const names = getNames(watch({ place: DENVER, minutes: 120 }));
-    expect(names).toContain("walker");
-    expect(names).toContain("horseGrazes");
-    expect(names).not.toContain("sheepGrazes");
-    expect(names).not.toContain("womanFills");
+    expect(names).toContain("couple man");
+    expect(names).toContain("horse");
+    expect(names).not.toContain("sheep");
+    expect(names).not.toContain("village woman");
   });
 
   it("harvests in July, ploughs in October, and rests in winter", () => {
@@ -104,23 +109,18 @@ describe("the steppe", () => {
   });
 
   it("rolls loud when the train is near, and lights its windows at night", () => {
-    const day = watch({ minutes: 60 });
+    const day = watch({ minutes: 120 });
     const withTrain = day.moments.filter((all) => all.some(({ piece }) => piece === "coach"));
     expect(withTrain.length).toBeGreaterThan(3);
-    const night = watch({ clock: 22, minutes: 60 });
+    const night = watch({ clock: 21, minutes: 120 });
     expect(night.glows).toBeGreaterThan(day.glows + 100);
   });
 
   it("walks the flock in and never lets it jump", () => {
-    const { moments } = watch({ minutes: 60, step: 0.5 });
-    const places = moments.map(
-      (all) => all.find(({ piece }) => piece.startsWith("shepherd"))?.x ?? null,
-    );
-    expect(places.filter((x) => x !== null).length).toBeGreaterThan(300);
-    places.forEach((x, i) => {
-      if (x !== null && i > 0 && places[i - 1] !== null) {
-        expect(Math.abs(x - places[i - 1])).toBeLessThan(30);
-      }
-    });
+    const { moments } = watch({ minutes: 60, step: 1 });
+    const places = moments.map((all) => all.find(({ piece }) => piece === "village shepherd")?.x);
+    expect(places.filter((x) => x !== undefined).length).toBeGreaterThan(900);
+    const steps = places.map((x, i) => Math.abs(x - places[i - 1])).filter(Number.isFinite);
+    expect(Math.max(...steps)).toBeLessThan(45);
   });
 });

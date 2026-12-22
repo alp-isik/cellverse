@@ -53,10 +53,20 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   // In the evening each small wave shows either the sky or the deep water, and not a mix of both.
   float mirror = smoothstep(0.25, 0.62, 0.05 + 0.62 * grazing * grazing + ripple * 0.55 + 0.1 * small);
   c = mix(c, sky, mirror * 0.86 * (1.0 - isDay) + 0.1 * uCover * grazing);
+  // When the sun is low, the far water is a mirror of the glowing sky.
+  c = mix(c, mix(uBands[7], uBands[5], 0.3) * 0.94, 0.8 * uLowSun * (1.0 - uCover) * (1.0 - smoothstep(0.02, 0.36, near)));
   c *= 1.0 + ripple * (0.13 + 0.22 * gust);
-  // A gust runs over the water as a dark, rough patch.
-  float patch_ = smoothstep(0.5, 0.8, noise(vec2(place.x * 2.2 - uTime * 0.05, place.y * 1.3 + uTime * 0.02))) * min(1.0, uWind[10] * 1.3);
-  c *= 1.0 - 0.13 * patch_;
+  // A long swell comes in from the open sea: broad soft backs that bend on their way.
+  float bend = noise(place * vec2(0.9, 0.7) + vec2(3.0, uTime * 0.012)) * 7.0 + noise(place * vec2(2.6, 1.9) - uTime * 0.02) * 1.6;
+  float back = sin(place.y * 19.0 + place.x * 5.0 + bend + uTime * 0.85);
+  c *= 1.0 + (0.045 + 0.04 * gust) * back * smoothstep(0.12, 0.34, near) * (0.4 + 0.6 * noise(place * 1.7 + 11.0));
+  // Gusts fall down from the walls and run over the water as dark, rough patches with torn edges.
+  vec2 run_ = vec2(place.x * 1.5 - uTime * 0.075, place.y * 1.9 + uTime * 0.028);
+  float torn = noise(run_ * 1.0 + 0.35 * noise(run_ * 4.0 + uTime * 0.2)) * 0.66 + noise(run_ * vec2(5.0, 6.5) + vec2(-uTime * 0.13, 0.0)) * 0.34;
+  // Close to the horizon a gust is thinner than a pixel.
+  float patch_ = smoothstep(0.1, 0.3, near) * smoothstep(0.46, 0.68, torn) * min(1.0, 0.25 + uWind[10] * 1.3);
+  float cat = noise(vec2(place.x * 95.0 - uTime * 2.1, place.y * 60.0 + uTime * 0.7));
+  c *= 1.0 - patch_ * (0.13 + 0.12 * (cat - 0.5) * smoothstep(0.15, 0.5, near));
 
   // The glitter lies around the spot where the water mirrors the sun or the moon.
   float middle = 2.0 * uLevel - uDisc.y;
@@ -65,7 +75,8 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float zone = exp(-(off.x * off.x) / (wide * wide)) * exp(-off.y / (60.0 + 90.0 * uLowSun));
   // The sparks are small far away. Their size changes in steps, or they would lie in slanted lines.
   float shrink = exp2(floor(log2(away) * 1.5 + 0.5) / 1.5);
-  float spark = noise(vec2(u.x * 0.3 * shrink, u.y * 0.8 * shrink + uTime * 0.5) + vec2(noise(u * 0.11 + uTime * 0.3) * 3.0, 0.0));
+  vec2 g = inGrain(u);
+  float spark = noise(vec2(g.x * 0.3 * shrink, g.y * 0.8 * shrink + uTime * 0.5) + vec2(noise(g * 0.11 + uTime * 0.3) * 3.0, 0.0));
   float glint = smoothstep(0.78 - 0.34 * zone, 0.92 - 0.3 * zone, spark) * zone;
   c = mix(c, uPathColor, clamp(glint * (0.5 + 0.7 * uLowSun + 0.4 * uNight), 0.0, 0.92) * min(1.0, uPower * 1.2));
 

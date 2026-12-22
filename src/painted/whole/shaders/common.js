@@ -105,7 +105,7 @@ vec3 lampLight(vec3 now, vec3 day, vec2 u) {
   float light = 0.0;
   for (int i = 0; i < 6; i++) {
     if (uLamps[i].w <= 0.0) continue;
-    light += pow(max(0.0, 1.0 - length((u - uLamps[i].xy) * vec2(1.0, 1.25)) / uLamps[i].z), 1.6) * uLamps[i].w;
+    light += pow(max(0.0, 1.0 - length((u - uLamps[i].xy) * vec2(1.0, 1.25)) / uLamps[i].z), 1.6) * uLamps[i].w * (0.9 + 0.1 * noise(vec2(uTime * 2.6 + float(i) * 17.0, 3.0)) + 0.06 * noise(vec2(uTime * 9.0, float(i) * 5.0)));
   }
   vec3 warm = mix(day, vec3(lightness(day)), 0.4) * vec3(1.25, 0.82, 0.44) + vec3(0.16, 0.08, 0.02);
   return mix(now, warm, min(1.0, light) * uLamp * 0.92);
@@ -148,12 +148,18 @@ uniform vec2 uWisps;
 vec3 wispsOver(vec3 c, float away, vec2 u) {
   if (uWisps.x <= 0.0) return c;
   // It drifts to the side and up, and pulls itself apart on the way.
-  vec2 at = vec2(u.x / 62.0 - uTime * 0.006, u.y / 19.0 + uTime * 0.017);
+  vec2 g = inGrain(u);
+  vec2 at = vec2(g.x / 62.0 - uTime * 0.006, g.y / 19.0 + uTime * 0.017);
   at += (vec2(noise(at * 2.1 + uTime * 0.011), noise(at * 2.1 + 30.0)) - 0.5) * 0.45;
   float cloud = noise(at) * 0.5 + noise(at * vec2(2.3, 2.9) + 5.0) * 0.26 + noise(at * vec2(5.1, 7.0) + 9.0) * 0.15 + noise(at * vec2(11.0, 15.0)) * 0.09;
   float thick = smoothstep(0.56 - 0.26 * uWisps.x, 0.95 - 0.2 * uWisps.x, cloud) * smoothstep(uWisps.y, uWisps.y * 1.7, away);
   // It fills the dark gaps first. The light crowns stand out of it.
   return mix(c, uMist, min(0.84, thick * (1.1 - 0.62 * smoothstep(0.2, 0.6, lightness(c)))));
+}
+
+float fogBank(vec2 at) {
+  at += (vec2(noise(at * 1.7 + uTime * 0.02), noise(at * 1.7 + 20.0 - uTime * 0.017)) - 0.5) * 0.7;
+  return noise(at + vec2(0.0, uTime * 0.006)) * 0.62 + noise(at * 2.9 + 7.0) * 0.38;
 }
 
 // The air before a thing: haze and fog grow with the distance, and mist lies low over the floor.
@@ -171,9 +177,10 @@ vec3 airOver(vec3 c, float far, vec2 u) {
   }
   c = wispsOver(c, away, u);
   if (uFog > 0.0) {
-    float bank = 0.85 + 0.3 * noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 40.0));
+    // It is not one grey sheet: thick and thin banks go by and pull themselves apart, near us big and fast, far away small and slow.
+    float bank = mix(fogBank(vec2(u.x / 210.0 - uTime * 0.03, u.y / 74.0)), fogBank(vec2(u.x / 92.0 - uTime * 0.016, u.y / 27.0) + 40.0), smoothstep(1.2, 5.0, away));
     float fog = risenFog(u);
-    c = mix(c, uMist, min(0.97, fog * (1.0 - exp(-away * uFogReach)) * bank + fog * 0.08));
+    c = mix(c, uMist, min(0.97, fog * (1.0 - exp(-away * uFogReach * (0.35 + 1.35 * bank))) + fog * (0.02 + 0.14 * bank)));
   }
   return raysOver(c, far, u);
 }

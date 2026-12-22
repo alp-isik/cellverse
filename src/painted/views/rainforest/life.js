@@ -495,9 +495,9 @@ export function makeLife({ stage }) {
   }
 
   // Warm wet air climbs out of the forest: thick in the morning and after rain, thin at noon.
-  function getMist({ clock, weather, hour, getWind }) {
+  function getMist({ clock, weather, hour }) {
     const morning = step(clock, 3.5, 5.8) * (1 - step(clock, 8.5, 12));
-    const calm = clamp(1.25 - 0.5 * getWind(320));
+    const calm = clamp(1.25 - 0.3 * weather.wind);
     const amount = 0.24 + 0.6 * morning + 0.5 * weather.rain + 0.25 * hour.night;
     return Math.min(1, amount * calm);
   }
@@ -566,13 +566,22 @@ export function makeLife({ stage }) {
     drawClouds(stage, CLOUDS, now);
     drawShower(stage, { top: 84, foot: 121.5, amount: 0.5 + 0.5 * (1 - season.dry) }, now);
     drawKitchenSmoke(now);
-    Object.keys(BOATS).forEach((name, i) => drawBoat(name, BOATS[name], i, now));
-    for (const event of getMoments(moments, time, {
-      night: hour.night,
-      clock,
-      isRough,
-      land: getLand(now.place),
-    })) {
+    Object.keys(BOATS).forEach((name, i) => {
+      if (now.shows(name)) {
+        drawBoat(name, BOATS[name], i, now);
+      }
+    });
+    for (const event of getMoments(
+      moments,
+      time,
+      {
+        night: hour.night,
+        clock,
+        isRough,
+        land: getLand(now.place),
+      },
+      now.shows,
+    )) {
       if (event.id === "eagle") {
         drawEagle(event);
       } else {
@@ -580,11 +589,17 @@ export function makeLife({ stage }) {
       }
     }
     drawBats(now);
-    drawHanging(now);
-    drawClimbers(now);
+    if (now.shows("hanging")) {
+      drawHanging(now);
+    }
+    if (now.shows("climbers")) {
+      drawClimbers(now);
+    }
     const { butterflies: count } = LANDS[getLand(now.place)];
     drawButterflies(stage, { flowers: BLOOMS, count, seconds: 23, getLook: getFlowerLook }, now);
-    drawGuest(now, drawPeople(now));
+    if (now.shows("people")) {
+      drawGuest(now, drawPeople(now));
+    }
     drawDrops(now);
     drawLights(now);
     return {

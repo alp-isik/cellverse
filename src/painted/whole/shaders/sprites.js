@@ -1,7 +1,7 @@
 // Draws everything that moves on top of the land, one small picture after the other, from far to near. Each one stands
 // in the light of the hour, and hides behind what is nearer.
 
-import { MODE } from "../kinds.js";
+import { MODE, PUPPET } from "../kinds.js";
 import { COMMON } from "./common.js";
 
 const MODES = Object.entries(MODE)
@@ -42,7 +42,7 @@ ${MODES}
 in vec2 vSheet, vIn, vAt;
 flat in vec4 vLook, vTurn, vBox;
 out vec4 color;
-uniform sampler2D uSheet, uFigures, uPalettes, uMask;
+uniform sampler2D uSheet, uFigures, uPalettes, uMask, uPuppets;
 // A mirror image shows only on the pixels of water, for big things that float beside a shore.
 uniform bool uMirrorOnWater;
 uniform float uScale;
@@ -63,8 +63,18 @@ vec4 figureAt(vec2 at, int row) {
   return mix(top, bottom, share.y);
 }
 
+// A piece of the painted sheet, or a puppet, that was put together in this frame.
+vec4 pieceAt(vec2 at, vec2 right, vec2 down, bool isPuppet) {
+  if (!isPuppet) return textureGrad(uSheet, at, right, down);
+  vec4 own = textureGrad(uPuppets, at, right, down);
+  return vec4(own.rgb / max(own.a, 0.001), own.a);
+}
+
 void main() {
   int mode = int(vLook.y + 0.5);
+  bool isPuppet = mode >= ${PUPPET};
+  if (isPuppet) mode -= ${PUPPET};
+  bool isCloud = mode == IS_CLOUD || mode == IS_SMOKE;
   float alpha = vLook.z;
   vec2 u = vAt;
   if (mode == IS_LINE) {
@@ -82,7 +92,7 @@ void main() {
   if (mode == IS_MIRROR && uMirrorOnWater && int(texelFetch(uMask, ivec2(vAt * uScale), 0).r * 255.0 + 0.5) != WATER) discard;
   vec4 own = vec4(0.0);
   // The sheet has its colors in several sizes: how much of it lies under one pixel says which one fits.
-  vec2 size = vec2(textureSize(uSheet, 0));
+  vec2 size = vec2(isPuppet ? textureSize(uPuppets, 0) : textureSize(uSheet, 0));
   vec2 right = dFdx(vSheet) / size, down = dFdy(vSheet) / size;
   if (vTurn.z < 0.0) {
     vec2 at = vSheet;
@@ -94,6 +104,17 @@ void main() {
     // A mirror in water is broken in rows that move by themselves.
     vec2 at = vSheet;
     if (mode == IS_MIRROR) at.x += sin(vAt.y * 1.1 + uTime * 1.6) * vIn.y * 1.6 * float(uFine ? 2 : 1);
+    // A cloud is never the same for long: it swells and frays while it goes. A puff of smoke does it faster.
+    if (isCloud) {
+      float quick = mode == IS_SMOKE ? 16.0 : 1.0;
+      // The turn of a puff is its own: so no 2 of them have the same shape.
+      vec2 q = vSheet / 46.0 + vTurn.x * 40.0;
+      vec2 swell = vec2(noise(q + vec2(uTime * 0.021 * quick, 3.0)), noise(q + vec2(17.0, uTime * 0.019 * quick))) - 0.5;
+      vec2 fray = vec2(noise(q * 3.7 + uTime * 0.05 * quick), noise(q * 3.7 + 31.0 - uTime * 0.046 * quick)) - 0.5;
+      // Nothing is pushed over the edge of its box, or it would be cut off there.
+      vec2 room = min(vIn, 1.0 - vIn) * abs(vBox.zw);
+      at += (swell * 16.0 + fray * 6.0) * smoothstep(vec2(0.0), vec2(20.0), room) * smoothstep(0.0, 20.0, min(room.x, room.y));
+    }
     if (mode == IS_FLOW) at += (vec2(noise(vSheet / 13.0 + vec2(uTime * 1.3, -uTime * 2.1)), noise(vSheet / 13.0 + vec2(40.0 + uTime * 1.1, uTime * 2.4))) - 0.5) * 7.0 * smoothstep(0.0, 0.2, 1.0 - vIn.y);
     if (mode == IS_SWAY) {
       // The trunk only leans. Each leaf goes its own way, and a gust runs through the crown.
@@ -103,8 +124,10 @@ void main() {
       at.y += high * 6.0 * (noise(vSheet / 34.0 + vec2(uTime * 1.2, 11.0)) - 0.5) * push;
     }
     at = clamp(at, vBox.xy + 0.5, vBox.xy + abs(vBox.zw) - 0.5);
-    own = textureGrad(uSheet, at / size, right, down);
-    if (mode != IS_CLOUD) {
+    // Smoke and spray have no clear edge: a smaller copy of the painting is soft.
+    if (mode == IS_SMOKE) right *= 3.0, down *= 3.0;
+    own = pieceAt(at / size, right, down, isPuppet);
+    if (!isCloud) {
       own.a = uFine ? smoothstep(0.35, 0.65, own.a) : step(0.5, own.a);
     }
     if (own.a < 0.02) discard;
@@ -115,7 +138,7 @@ void main() {
     }
     // Snow lies on what has nothing over it, and on the light tops.
     if (mode == IS_PLAIN && vTurn.z > 0.0) {
-      float over = textureGrad(uSheet, (at - vec2(0.0, 3.0)) / size, right, down).a;
+      float over = pieceAt((at - vec2(0.0, 3.0)) / size, right, down, isPuppet).a;
       float late = 0.1 + 0.55 * noise(vSheet / 7.0) + (over < 0.5 ? 0.0 : 1.1 - lightness(own.rgb));
       if (late < vTurn.z) own.rgb = mix(vec3(0.74, 0.82, 0.93), vec3(0.98, 0.99, 1.0), 0.4 + 0.6 * lightness(own.rgb));
     }
@@ -125,14 +148,15 @@ void main() {
     color = vec4(0.05, 0.07, 0.13, 1.0) * own.a * alpha;
     return;
   }
-  if (mode == IS_CLOUD) {
+  if (isCloud) {
     // At noon a cloud is lit from above, at sunset from below: its lower edge is gold, and its body violet.
     float light = lightness(own.rgb);
     vec3 c = light < 0.86 ? mix(uCloudDark, uCloudMiddle, smoothstep(0.6, 0.86, light)) : mix(uCloudMiddle, uCloudLight, smoothstep(0.86, 0.98, light));
     float low = smoothstep(0.35, 1.0, vIn.y);
     c = mix(c, mix(uSkyTop, vec3(1.0, 0.72, 0.5), low), uLowSun * (0.28 + 0.5 * low) * (1.0 - uNight));
     // Rain clouds are heavy and dark, and a covered sky has no clear edges.
-    c = mix(c, mix(c * 0.8, uHaze, 0.45), uCover);
+    c = mix(c, mix(uBands[3], uBands[6], 0.5) * mix(0.72, 1.02, smoothstep(0.6, 1.0, light)), 0.86 * uCover);
+    alpha *= 1.0 - 0.45 * uCover;
     c = mix(c, c * 0.8, uNight);
     // Dust has the color of the ground.
     c = mix(c, lightness(c) * vec3(1.1, 0.88, 0.62), vTurn.z);
@@ -142,6 +166,8 @@ void main() {
     return;
   }
   vec3 c = lightUp(own.rgb, 0.42, 0.0, vLook.x);
+  // A wave is a mirror of the evening sky, like the sea around it.
+  if (mode == IS_FLOW) c = mix(c, c * vec3(0.66, 0.5, 0.62) + uBands[5] * (0.1 + 0.24 * lightness(own.rgb)), 0.78 * uLowSun);
   c = inShade(c, u);
   c = lampLight(c, own.rgb, u);
   c = beamLight(c, own.rgb, floorPlace(u.x, awayOf(vLook.x)));

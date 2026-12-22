@@ -1,0 +1,192 @@
+{
+  "cities": [
+    {
+      "id": "bangkok",
+      "latitude": 13.75,
+      "longitude": 100.5
+    },
+    {
+      "id": "barcelona",
+      "latitude": 41.39,
+      "longitude": 2.16
+    },
+    {
+      "id": "beijing",
+      "latitude": 39.91,
+      "longitude": 116.4
+    },
+    {
+      "id": "bergen",
+      "latitude": 60.39,
+      "longitude": 5.32
+    },
+    {
+      "id": "berlin",
+      "latitude": 52.52,
+      "longitude": 13.41
+    },
+    {
+      "id": "buenos-aires",
+      "latitude": -34.61,
+      "longitude": -58.38
+    },
+    {
+      "id": "cairo",
+      "latitude": 30.06,
+      "longitude": 31.25
+    },
+    {
+      "id": "chicago",
+      "latitude": 41.85,
+      "longitude": -87.65
+    },
+    {
+      "id": "delhi",
+      "latitude": 28.65,
+      "longitude": 77.23
+    },
+    {
+      "id": "dubai",
+      "latitude": 25.08,
+      "longitude": 55.31,
+      "places": {
+        "desert": {
+          "left": 498,
+          "foot": 169,
+          "width": 320,
+          "away": 42,
+          "haze": 0.42
+        }
+      }
+    },
+    {
+      "id": "istanbul",
+      "latitude": 41.01,
+      "longitude": 28.95
+    },
+    {
+      "id": "izmir",
+      "latitude": 38.42,
+      "longitude": 27.14
+    },
+    {
+      "id": "jakarta",
+      "latitude": -6.21,
+      "longitude": 106.85
+    },
+    {
+      "id": "johannesburg",
+      "latitude": -26.2,
+      "longitude": 28.04
+    },
+    {
+      "id": "konya",
+      "latitude": 37.87,
+      "longitude": 32.48
+    },
+    {
+      "id": "lagos",
+      "latitude": 6.45,
+      "longitude": 3.39
+    },
+    {
+      "id": "lima",
+      "latitude": -12.04,
+      "longitude": -77.03
+    },
+    {
+      "id": "lisbon",
+      "latitude": 38.72,
+      "longitude": -9.14
+    },
+    {
+      "id": "los-angeles",
+      "latitude": 34.05,
+      "longitude": -118.24,
+      "places": {
+        "hills": {
+          "left": -70,
+          "foot": 113,
+          "width": 230,
+          "away": 30,
+          "haze": 0.32
+        }
+      }
+    },
+    {
+      "id": "madrid",
+      "latitude": 40.42,
+      "longitude": -3.7
+    },
+    {
+      "id": "manila",
+      "latitude": 14.6,
+      "longitude": 120.98
+    },
+    {
+      "id": "mexico-city",
+      "latitude": 19.43,
+      "longitude": -99.13
+    },
+    {
+      "id": "moscow",
+      "latitude": 55.75,
+      "longitude": 37.62
+    },
+    {
+      "id": "mumbai",
+      "latitude": 19.07,
+      "longitude": 72.88
+    },
+    {
+      "id": "nairobi",
+      "latitude": -1.28,
+      "longitude": 36.82
+    },
+    {
+      "id": "new-york",
+      "latitude": 40.71,
+      "longitude": -74.01
+    },
+    {
+      "id": "oslo",
+      "latitude": 59.91,
+      "longitude": 10.75
+    },
+    {
+      "id": "paris",
+      "latitude": 48.85,
+      "longitude": 2.35
+    },
+    {
+      "id": "rome",
+      "latitude": 41.89,
+      "longitude": 12.51
+    },
+    {
+      "id": "sao-paulo",
+      "latitude": -23.55,
+      "longitude": -46.64
+    },
+    {
+      "id": "shanghai",
+      "latitude": 31.22,
+      "longitude": 121.46
+    },
+    {
+      "id": "singapore",
+      "latitude": 1.29,
+      "longitude": 103.85
+    },
+    {
+      "id": "sydney",
+      "latitude": -33.87,
+      "longitude": 151.21
+    },
+    {
+      "id": "tokyo",
+      "latitude": 35.69,
+      "longitude": 139.69
+    }
+  ]
+}

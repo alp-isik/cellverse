@@ -128,10 +128,10 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // It sleeps on its branch by day. In the dark it looks around, and now and then it flies off and comes back.
-  function drawOwl({ time, hour, weather }) {
+  function drawOwl({ time, hour, weather, shows }) {
     const isAwake = hour.night > 0.45;
     const trip = time % 210;
-    if (isAwake && trip > 170 && weather.rain < 0.3 && !weather.isStormy) {
+    if (isAwake && shows("owlFlight") && trip > 170 && weather.rain < 0.3 && !weather.isStormy) {
       const share = (trip - 170) / 40;
       const isBack = share > 0.5;
       const way = isBack ? 1 - (share - 0.5) * 2 : share * 2;
@@ -271,10 +271,10 @@ export function makeLife({ stage, art, screen }) {
   function drawAnimals(now, actors, isRough) {
     const { time, hour } = now;
     drawOwl(now);
-    if (hour.night < 0.2 && !isRough) {
+    if (now.shows("wren") && hour.night < 0.2 && !isRough) {
       drawWren(now);
     }
-    for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
+    for (const event of getMoments(moments, time, { night: hour.night, isRough }, now.shows)) {
       if (event.id === "deer") {
         drawDeer(event);
       } else if (event.id === "fox") {
@@ -302,22 +302,27 @@ export function makeLife({ stage, art, screen }) {
     return [390 + side * 640, -230, power, 10];
   }
 
+  function drawFalling(now) {
+    const { season } = now;
+    const look = { area: { left: -40, right: 640, top: -10, bottom: 345 }, far: [0.3, 0.6] };
+    if (season.leavesFall) {
+      drawLeaves(stage, { ...look, count: Math.round(34 * step(season.at, 1.7, 2.1)) }, now);
+    } else if (season.isWarm) {
+      drawLeaves(stage, { ...look, count: 5, isGreen: true, rest: 1.5 }, now);
+    }
+  }
+
   function draw(now) {
     const { time, clock, season, weather } = now;
     const isRough = isRoughWeather(weather);
     const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet: isRough });
     drawBridge(now, actors);
-    drawPeople(now, actors);
+    if (now.shows("people")) {
+      drawPeople(now, actors);
+    }
     drawAnimals(now, actors, isRough);
     drawFireflies(now);
-    if (season.leavesFall) {
-      const count = Math.round(34 * step(season.at, 1.7, 2.1));
-      drawLeaves(
-        stage,
-        { count, area: { left: -40, right: 640, top: -10, bottom: 345 }, far: [0.3, 0.6] },
-        now,
-      );
-    }
+    drawFalling(now);
     // The stream never stops, but it never sounds the same.
     const run = getNoise(time * 2.3, 5);
     const water = {

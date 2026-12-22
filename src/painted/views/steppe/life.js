@@ -1,9 +1,9 @@
-// What lives on the steppe: clouds that march over the huge sky, a shepherd with his flock and his dog, wild horses, a
-// rider, a woman who gets water at the fountain, a girl with a kite, a train, a minibus, tractors and a harvester far away,
+// What lives on the steppe: clouds that march over the huge sky, a shepherd with his flock and his 2 huge dogs, wild horses, a
+// rider, a woman at the fountain, children with a kite (see visits.js), a train, a minibus, tractors and a harvester far away,
 // storks on a pole, a magpie, ground squirrels, a lark, a buzzard and a fox in the snow. Mongolia and Kazakhstan have a
 // round tent, and America has no flock. It follows from the clock and the time of the year alone.
 
-import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { drawButterflies } from "../../whole/butterflies.js";
@@ -14,13 +14,14 @@ import { drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { getJourney } from "../../whole/journey.js";
 import { drawKite } from "../../whole/kite.js";
+import { drawLander } from "../../whole/lander.js";
 import { drawPercher } from "../../whole/percher.js";
 import { drawShower } from "../../whole/shower.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
-import { makeStrolls } from "../../whole/strolls.js";
 import { drawSwallows } from "../../whole/swallows.js";
-import { makeWalkers } from "../../whole/walkers.js";
+import { RIDE_HIGH } from "../../puppets/acts.js";
+import { makePuppets } from "../../puppets/puppets.js";
 import { drawTrain } from "./train.js";
 import {
   BACK_ROAD,
@@ -28,24 +29,16 @@ import {
   CHIMNEYS,
   EYE,
   FIELD,
-  FLOCK_WAY,
   FLOWERS,
+  FROG_PLACES,
   FOX_WAY,
   HORIZON,
-  HORSE_WAY,
-  KITE_WAY,
-  MEADOW_AT,
   NEST,
-  PASTURE_AT,
   PERCHES,
-  RIDER_STOP_AT,
-  RIDER_WAY,
-  STORK_PERCHES,
-  STROLL_WAY,
-  TROUGH_AT,
-  WATER_WAY,
+  STORK_PERCH,
   WINDOWS,
 } from "./places.js";
+import { makeSteppeVisitors } from "./visits.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
 // The higher a cloud stands, the nearer it is: big ones over us, small ones over the horizon.
@@ -106,33 +99,7 @@ export function getLand({ latitude, longitude }) {
 // From this much snow on, the ground counts as white.
 const SNOW_COVER = 0.3;
 
-const FLOCK = { round: 1500, speed: 0.8, meadow: 700, trough: 150 };
-// How many meters each sheep goes behind the first one, and how many units nearer or farther.
-const SHEEP = [
-  { gap: 0, nearer: 0 },
-  { gap: 0.9, nearer: -4 },
-  { gap: 1.5, nearer: 4 },
-  { gap: 2.5, nearer: -1 },
-  { gap: 3.1, nearer: 5 },
-  { gap: 3.9, nearer: -5 },
-  { gap: 4.6, nearer: 2 },
-  { gap: 5.6, nearer: -3 },
-  { gap: 6.1, nearer: 4 },
-];
-const SHEPHERD_GAP = 7.8;
-const DOG = { gap: 9.4, nearer: 5 };
-const LAST_GAP = 11;
-
-const HORSES = { round: 1300, speed: 8.5, wait: 620, gallop: 2.6 };
-const HERD = [
-  { gap: 0, nearer: 0, isFoal: false },
-  { gap: 3.4, nearer: 3, isFoal: false },
-  { gap: 5.2, nearer: 5, isFoal: true },
-  { gap: 7.6, nearer: -1, isFoal: false },
-  { gap: 11, nearer: 2, isFoal: false },
-];
-
-const KITE = { hours: [15.4, 18.2], speed: 1.3, hand: { x: 11, y: 45 } };
+const KITE_WIND = [0.3, 1.7];
 const TENT = { x: 412, foot: 277, pipe: { x: 28, y: 137 } };
 const MAGPIE = {
   perches: PERCHES,
@@ -140,180 +107,91 @@ const MAGPIE = {
   round: 74,
   speed: 70,
 };
-const STORK = {
-  perches: STORK_PERCHES,
-  pieces: ["stork", "storkFlies", "storkFlies"],
-  round: 130,
-  speed: 60,
-  sag: -14,
-};
+// One of the 2 storks stays on the nest. The other one looks for frogs, and comes back.
+const STORK = { perches: [STORK_PERCH], pieces: ["stork"], round: 130 };
+const HUNTER = { stands: "stork", eats: "storkCatches", flies: ["storkFlies"] };
+const HUNT = { round: 210, long: 130 };
 
 export function makeLife({ stage, art, screen }) {
   const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE, grass: 0.05 });
   const { drawOnWay } = floor;
-  const parties = ["olderCouple", "family", "dogMan", "woman"];
-  const strolls = makeStrolls([{ ...STROLL_WAY, parties, share: 0.7 }]);
-  const walkers = makeWalkers({ stage, art, screen, horizon: HORIZON });
+  const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
+  const visitors = makeSteppeVisitors();
 
-  // They come from the left, graze on the meadow, drink at the trough and go on.
-  function drawFlock(now, { grazesInSnow = false }) {
-    const { time, clock, hour, weather, season } = now;
-    const slot = Math.floor(time / FLOCK.round);
-    const isTime = clock > 6 && clock < 20 && hour.night < 0.3;
-    const isBad = weather.isStormy || weather.rain > 0.6 || weather.snow > 0.4;
-    const isInShed = season.snow > SNOW_COVER && !grazesInSnow;
-    if (!isTime || isBad || isInShed || getRandom(slot, 11) > 0.8) {
-      return;
-    }
-    const seconds = time - (slot + 0.1 * getRandom(slot, 12)) * FLOCK.round;
-    const stops = [
-      { at: MEADOW_AT, wait: FLOCK.meadow },
-      { at: TROUGH_AT, wait: FLOCK.trough },
-    ];
-    const lead = getJourney(
-      { length: FLOCK_WAY.length + LAST_GAP, speed: FLOCK.speed, stops },
-      seconds,
-    );
-    if (lead === null) {
-      return;
-    }
-    const isHalting = lead.stop !== -1;
-    const isNoon = season.isWarm && clock > 12 && clock < 15.5 && lead.stop === 0;
-    const getMeters = (gap) => {
-      const meters = lead.meters - gap;
-      return meters < 0 || meters > FLOCK_WAY.length ? null : meters;
+  function drawVisitors(now, { hasFlock, grazesInSnow = false }) {
+    const { time, clock, hour, weather, season, sun, yearMonth } = now;
+    const isCold = !season.isWarm;
+    const canFly =
+      isIn(KITES, yearMonth) && weather.wind > KITE_WIND[0] && weather.wind < KITE_WIND[1];
+    const state = {
+      clock,
+      weather,
+      night: hour.night,
+      hasFlock,
+      grazesInSnow,
+      canFly,
+      isWhite: season.snow > SNOW_COVER,
+      isFrozen: season.ice > 0.7,
     };
-    SHEEP.forEach(({ gap, nearer }, i) => {
-      const meters = getMeters(gap);
-      if (meters === null) {
-        return;
+    const all = visitors.getAll(time, state, now.shows);
+    for (const visitor of all) {
+      const ground = {
+        shadow: 0.32 * hour.shadow,
+        lean: (visitor.x - sun.x) * 0.05,
+        wade: 0.035,
+      };
+      const wind = now.getWind(visitor.x);
+      if (visitor.kind === undefined) {
+        const spots = puppets.drawPerson({ isCold, ...visitor }, ground, wind);
+        if (visitor.act === "kite") {
+          drawOwnKite(visitor, puppets.toPicture(spots.hands.near, visitor), now);
+        }
+        continue;
       }
-      if (!isHalting) {
-        drawOnWay(FLOCK_WAY, meters, { pieces: ["sheep1", "sheep2"], steps: 0.32, nearer }, now);
-        return;
-      }
-      const looks = getRandom(Math.floor(time / 9 + i * 0.4), i + 13) > 0.72;
-      const rests = isNoon && i % 3 !== 0;
-      const piece = rests ? "sheepLies" : looks ? "sheep2" : "sheepGrazes";
-      const { x, foot, side } = FLOCK_WAY.at(meters);
-      const turns = lead.stop === 0 && getRandom(Math.floor(time / 170), i + 23) > 0.6;
-      const place = { x, foot: foot + nearer, side: turns ? -side : side, wade: 0.08 };
-      floor.draw(piece, place, now);
-    });
-    const shepherd = getMeters(SHEPHERD_GAP);
-    if (shepherd !== null) {
-      const pieces = isHalting ? ["shepherdLeans"] : ["shepherd1", "shepherd2"];
-      drawOnWay(FLOCK_WAY, shepherd, { pieces, steps: 0.7 }, now);
-    }
-    const dog = getMeters(DOG.gap);
-    if (dog !== null) {
-      const pieces = isHalting ? ["dogLies"] : ["dog1", "dog2"];
-      drawOnWay(FLOCK_WAY, dog, { pieces, steps: 0.4, nearer: DOG.nearer }, now);
-    }
-  }
-
-  // Wild horses gallop in, graze for a while, and are gone again, also in the snow.
-  function drawHorses(now) {
-    const { time, hour, weather, season } = now;
-    const slot = Math.floor(time / HORSES.round);
-    if (weather.isStormy || getRandom(slot, 31) > 0.7) {
-      return;
-    }
-    const seconds = time - (slot + 0.3 * getRandom(slot, 32)) * HORSES.round;
-    const last = HERD.at(-1).gap;
-    const stops = [{ at: PASTURE_AT, wait: HORSES.wait }];
-    const length = HORSE_WAY.length + last;
-    const lead = getJourney({ length, speed: HORSES.speed, stops }, seconds);
-    if (lead === null) {
-      return;
-    }
-    HERD.forEach(({ gap, nearer, isFoal }, i) => {
-      const meters = lead.meters - gap;
-      if (meters < 0 || meters > HORSE_WAY.length) {
-        return;
-      }
-      const { x, foot, side } = HORSE_WAY.at(meters);
-      const row = foot + nearer;
-      if (lead.stop === -1) {
-        const turn = Math.floor(meters / HORSES.gallop + i * 0.5) % 2;
-        const pieces = isFoal ? ["foalRuns", "foal"] : ["horseRuns", "horseGathers"];
-        const up = 1.2 * Math.abs(Math.sin((meters / HORSES.gallop) * Math.PI));
-        const trail = { x: x - side * 8, foot: row, side, amount: 0.7, seconds: seconds + i };
-        const isWhite = season.snow > 0.3;
+      if (visitor.isWild && visitor.speed > 5) {
+        const { x, foot, side } = visitor;
+        const isWhite = season.snow > SNOW_COVER;
         const dry = isWhite ? 1 : season.dry * (1 - Math.min(1, 2 * weather.rain));
+        const trail = { x: x - side * 8, foot, side, amount: 0.7, seconds: time % 1000 };
         drawTrail(stage, floor, { ...trail, dry, brown: isWhite ? 0 : 1 }, now);
-        floor.draw(pieces[turn], { x, foot: row, side, up }, now);
-        return;
       }
-      const looks = hour.night > 0.5 || getRandom(Math.floor(time / 13 + i * 0.4), i + 33) > 0.65;
-      const stands = isFoal ? "foal" : "horse";
-      const turned = getRandom(Math.floor(time / 210), i + 43) > 0.5 ? -1 : 1;
-      const piece = looks || isFoal ? stands : "horseGrazes";
-      floor.draw(piece, { x, foot: row, side: turned, wade: 0.05 }, now);
-    });
+      const alert = getAlert(visitor, all);
+      const spots = puppets.drawAnimal({ ...visitor, alert }, ground, wind);
+      if (visitor.rider) {
+        drawRider(visitor, puppets.toPicture(spots.back, visitor), isCold, wind);
+      }
+    }
   }
 
-  // She trots by, and on some days her horse gets a rest at the fountain.
-  function drawRider({ seconds, seed }, now) {
-    const isBack = getRandom(seed, 51) > 0.5;
-    const { length } = RIDER_WAY;
-    const stop = isBack ? length - RIDER_STOP_AT : RIDER_STOP_AT;
-    const stops = getRandom(seed, 52) > 0.4 ? [{ at: stop, wait: 14 }] : [];
-    const at = getJourney({ length, speed: 3.1, stops }, seconds);
-    if (at === null) {
-      return;
+  // Whoever eats lifts the head when somebody comes close.
+  function getAlert({ act, x, foot }, all) {
+    if (act !== "graze") {
+      return 0;
     }
-    const meters = isBack ? length - at.meters : at.meters;
-    const pieces = at.stop === -1 ? ["rider1", "rider2"] : ["riderStands"];
-    drawOnWay(RIDER_WAY, meters, { pieces, steps: 1.1, isBack }, now);
+    const meter = floor.getMeter(foot);
+    const near = all
+      .filter((other) => other.speed > 0.9 && (other.name !== undefined || other.kind === "kangal"))
+      .map((other) => Math.hypot(other.x - x, 4 * (other.foot - foot)) / meter);
+    return 1 - step(Math.min(9, ...near), 1.6, 3.6);
   }
 
-  // She fills her can at the spout and carries it home.
-  function drawWaterWoman({ seconds }, now) {
-    const { length } = WATER_WAY;
-    const stops = [{ at: length, wait: 20 }];
-    const at = getJourney({ length: 2 * length, speed: 1.15, stops }, seconds);
-    if (at === null) {
-      return;
-    }
-    if (at.stop === 0 && at.waited > 2) {
-      const { x, foot } = WATER_WAY.at(length);
-      floor.draw("womanFills", { x, foot, side: 1, wade: 0.03 }, now);
-      return;
-    }
-    const isBack = at.meters > length;
-    const meters = isBack ? 2 * length - at.meters : at.meters;
-    drawOnWay(WATER_WAY, meters, { pieces: ["woman1", "woman2"], steps: 0.62, isBack }, now);
+  function drawRider({ rider, ...horse }, back, isCold, wind) {
+    const { foot, side, wide, seconds = 5, left = 5, time, speed } = horse;
+    const place = { foot, side, wide };
+    const high = foot - back.y;
+    puppets.drawThing("saddle", { ...place, x: back.x, nearer: 0.001, up: high - 1, size: 0.95 });
+    const meter = floor.getMeter(foot);
+    const up = high - (RIDE_HIGH * 1.8 - 0.02) * meter;
+    const rides = { act: "ride", seconds, left, isMoving: speed > 1.8 };
+    const rest = { done: 1, all: 1, long: 0.6 };
+    const person = { ...rider, ...place, ...rides, x: back.x, nearer: 0.002, up, time, walk: rest };
+    puppets.drawPerson({ isCold, ...person }, {}, wind);
   }
 
-  // A girl of the village comes with her kite in the afternoon, when there is wind enough.
-  function drawGirl(now) {
-    const { time, clock, weather, yearMonth, season } = now;
-    const [from, to] = KITE.hours;
-    const day = Math.floor(time / DAY_SECONDS);
-    const isBad = weather.rain > 0.1 || weather.isStormy || weather.fog > 0.4 || season.snow > 0.2;
-    const isOut = clock > from && clock < to && isIn(KITES, yearMonth);
-    if (!isOut || isBad || getRandom(day, 61) > 0.7) {
-      return;
-    }
-    const isBack = to - clock < clock - from;
-    const seconds = Math.min(clock - from, to - clock) * 3600;
-    const meters = Math.min(KITE_WAY.length, seconds * KITE.speed);
-    const place = KITE_WAY.at(meters);
-    const size = floor.getSize(place.foot);
-    if (meters < KITE_WAY.length) {
-      const side = isBack ? -place.side : place.side;
-      const actor = { ...place, name: "steppeGirl", pose: "walk", meters, side };
-      walkers.draw(actor, { shadow: 0.3 * now.hour.shadow, lean: (place.x - now.sun.x) * 0.04 });
-      const kite = { piece: "kite", x: place.x - 8 * side, foot: place.foot - 4 };
-      stage.add({ ...kite, far: place.far - 0.004, size: 0.5 * size, turn: 0.5 });
-      return;
-    }
-    floor.draw("girl", { x: place.x, foot: place.foot, wade: 0.04 }, now);
-    const hand = { x: place.x + KITE.hand.x * size, y: place.foot - KITE.hand.y * size };
-    const up = step(seconds - KITE_WAY.length / KITE.speed, 1, 16);
+  function drawOwnKite({ foot, seconds, left }, hand, now) {
+    const up = step(seconds, 1, 16) * step(left, 1, 12);
     const look = { size: 0.62, pieces: ["kite"], cross: 34 };
-    drawKite(stage, { hand, far: place.far - 0.01, up, ...look }, now);
+    drawKite(stage, { hand, far: floor.getFar(foot) - 0.01, up, ...look }, now);
   }
 
   // Machines on the far fields: the harvester in July, and a tractor that ploughs before the seed.
@@ -382,9 +260,18 @@ export function makeLife({ stage, art, screen }) {
     const piece = isIn(YOUNG_STORKS, yearMonth) ? "nestYoung" : "nest";
     const far = floor.getFar(NEST.foot) - 0.006;
     stage.add({ piece, x: NEST.x, foot: NEST.y + 1, far, size, snow: now.season.snow });
-    if (isIn(STORKS, yearMonth)) {
-      drawPercher(stage, hour.night > 0.5 ? { ...STORK, perches: [STORK_PERCHES[0]] } : STORK, now);
+    if (!isIn(STORKS, yearMonth)) {
+      return;
     }
+    drawPercher(stage, STORK, now);
+    const slot = Math.floor(now.time / HUNT.round);
+    if (hour.night > 0.3 || now.weather.isStormy || getRandom(slot, 72) > 0.7) {
+      return;
+    }
+    const place = FROG_PLACES[Math.floor(getRandom(slot, 73) * FROG_PLACES.length)];
+    const seconds = now.time - slot * HUNT.round;
+    const hunt = { ...place, wade: 0.05, seconds, long: HUNT.long, pieces: HUNTER, step: 9 };
+    drawLander(stage, floor, { ...hunt, seed: slot }, now);
   }
 
   // They look out of their burrow like little poles, and run to the next one.
@@ -489,46 +376,31 @@ export function makeLife({ stage, art, screen }) {
     }
   }
 
-  function drawWalkers(now) {
-    const { time, clock, season, hour, sun, weather } = now;
-    const isWet = weather.rain > 0.2 || weather.snow > 0.3 || weather.isStormy;
-    const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet });
-    walkers.drawAll(actors, (actor) => ({
-      shadow: 0.3 * hour.shadow,
-      lean: (actor.x - sun.x) * 0.04,
-    }));
-  }
-
   const isDay = ({ night, isRough }) => night < 0.2 && !isRough;
   const moments = [
-    { id: "train", slots: 1, weight: () => 1.5 },
+    { id: "train", slots: 1, weight: () => 0.5 },
     { id: "minibus", slots: 1, weight: ({ night, isRough }) => (isRough || night > 0.8 ? 0 : 0.8) },
-    { id: "rider", slots: 3, weight: (state) => (isDay(state) ? 0.9 : 0) },
-    { id: "water", slots: 2, weight: (state) => (state.hasFlock && isDay(state) ? 1.2 : 0) },
     { id: "buzzard", slots: 3, weight: (state) => (isDay(state) && state.isWarm ? 1.1 : 0) },
     { id: "fox", slots: 2, weight: (state) => (state.hasFox && !state.isRough ? 1.6 : 0) },
   ];
 
   // Gives how loud the train is.
-  function drawEvents(now, { hasFlock, grazesInSnow = false }) {
+  function drawEvents(now, { grazesInSnow = false }) {
     const { time, hour, weather, season } = now;
     const state = {
       night: hour.night,
       isRough: weather.rain > 0.5 || weather.snow > 0.5 || weather.isStormy,
       isWarm: season.isWarm,
       hasFox: season.snow > SNOW_COVER && !grazesInSnow,
-      hasFlock,
     };
     const draws = {
       minibus: (event) => drawMinibus(event, now),
-      rider: (event) => drawRider(event, now),
-      water: (event) => drawWaterWoman(event, now),
       buzzard: (event) =>
         drawCircling(stage, { piece: "buzzard", x: 250, y: 96, count: 1, size: 0.5, ...event }),
       fox: (event) => drawFox(event, now),
     };
     let rumble = 0;
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "train") {
         rumble = Math.max(rumble, drawTrain(stage, floor, event, now));
       } else {
@@ -559,26 +431,26 @@ export function makeLife({ stage, art, screen }) {
     const isShowerTime = isIn(SHOWERS, yearMonth) && clock > 12.5 && clock < 20;
     drawShower(stage, { top: 214, foot: 256.4, amount: isShowerTime ? 1 : 0 }, now);
     drawVillage(now);
-    drawFieldWork(now);
-    drawHorses(now);
-    if (home.hasFlock) {
-      drawFlock(now, home);
-      drawGirl(now);
-    } else {
-      drawWalkers(now);
+    if (now.shows("fieldWork")) {
+      drawFieldWork(now);
     }
+    drawVisitors(now, home);
     if (home.tent === "always" || (home.tent === "summer" && isIn(TENT_SUMMER, yearMonth))) {
       drawTent(now);
     }
-    if (home.hasStorks) {
+    if (home.hasStorks && now.shows("storks")) {
       drawStorks(now);
     }
-    if (hour.night < 0.4) {
+    if (now.shows("magpie") && hour.night < 0.4) {
       drawPercher(stage, MAGPIE, now);
     }
-    drawGroundSquirrels(now);
-    drawLark(now);
-    if (isIn(SWALLOWS, yearMonth)) {
+    if (now.shows("groundSquirrels")) {
+      drawGroundSquirrels(now);
+    }
+    if (now.shows("lark")) {
+      drawLark(now);
+    }
+    if (now.shows("swallows") && isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 214, high: 58 }, now);
     }
     if (season.at > 0.3 && season.at < 1.3 && season.dry < 0.5) {

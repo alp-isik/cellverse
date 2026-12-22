@@ -90,12 +90,15 @@ const PERCHES = [
   { x: 602, y: 268, far: getDepth(0.33), size: 2.2 },
 ];
 
-export function makeLife({ stage }) {
-  const drawGulls = makeGulls(stage, {
-    count: 5,
-    perches: PERCHES,
-    sky: { top: 60, bottom: 230, far: getDepth(1), size: 0.6 },
-  });
+export function makeLife({ stage, art }) {
+  const drawGulls = makeGulls(
+    { stage, art, horizon: HORIZON },
+    {
+      count: 5,
+      perches: PERCHES,
+      sky: { top: 60, bottom: 230, far: getDepth(1), size: 0.6 },
+    },
+  );
 
   // It comes in, lies at the jetty, and goes out. Gives its wake.
   function drawFishingBoat({ time, hour }) {
@@ -236,9 +239,9 @@ export function makeLife({ stage }) {
     { id: "whale", slots: 2, weight: ({ night }) => (night > 0.4 ? 0 : 0.6) },
   ];
 
-  function drawMoments({ time, hour, weather }) {
+  function drawMoments({ time, hour, weather, shows }) {
     const isRough = isRoughWeather(weather);
-    for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
+    for (const event of getMoments(moments, time, { night: hour.night, isRough }, shows)) {
       if (event.id === "eagle") {
         drawEagle(event);
       } else {
@@ -251,7 +254,9 @@ export function makeLife({ stage }) {
     drawClouds(stage, CLOUDS, now);
     drawGulls(now);
     drawMoments(now);
-    drawHikers(now);
+    if (now.shows("hikers")) {
+      drawHikers(now);
+    }
     const wakes = [drawFishingBoat(now), drawSail(now)].filter(Boolean);
     while (wakes.length < 3) {
       wakes.push({ boat: [0, 0, 0, 0], length: 1 });

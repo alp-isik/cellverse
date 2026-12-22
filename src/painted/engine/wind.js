@@ -18,6 +18,16 @@ export function getWind(x, time, strength) {
   return strength * (0.12 + 0.88 * gust * calm);
 }
 
+// How far the wind has carried something since a time, for a wind that is always 1: 1 more each second. Counted second by
+// second from its start, so what is on its way never jumps back when the wind gets weaker.
+export function getCarry(x, since, time, strength) {
+  let carried = 0;
+  for (let second = 0; second < time - since; second++) {
+    carried += getWind(x, since + second + 0.5, strength) * Math.min(1, time - since - second);
+  }
+  return carried;
+}
+
 // The wind from the left edge to the right one, for the screen.
 export function getWindLine(time, strength) {
   return Float32Array.from({ length: POINTS }, (_, i) =>

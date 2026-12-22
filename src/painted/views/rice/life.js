@@ -450,9 +450,9 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // Mist rises from the forest: thick in the morning and in the rain, thin at noon.
-  function getMist({ clock, weather, season, hour, getWind }) {
+  function getMist({ clock, weather, season, hour }) {
     const morning = step(clock, 4, 6) * (1 - step(clock, 9, 12.5));
-    const calm = clamp(1.25 - 0.5 * getWind(320));
+    const calm = clamp(1.25 - 0.3 * weather.wind);
     const amount = 0.3 + 0.55 * morning + 0.5 * weather.rain + 0.25 * hour.night;
     return Math.min(1, amount * calm) * (1 - 0.7 * season.dry);
   }
@@ -519,13 +519,27 @@ export function makeLife({ stage, art, screen }) {
     drawClouds(stage, CLOUDS, now);
     drawKitchenSmoke(now);
     drawScarecrow(now);
-    drawBuffalo(now);
-    drawDucks(now);
-    drawEgrets(now);
-    drawPeople(now);
-    drawPlanting(now);
-    drawFarmer(now);
-    drawWays(now);
+    if (now.shows("buffalo")) {
+      drawBuffalo(now);
+    }
+    if (now.shows("ducks")) {
+      drawDucks(now);
+    }
+    if (now.shows("egrets")) {
+      drawEgrets(now);
+    }
+    if (now.shows("people")) {
+      drawPeople(now);
+    }
+    if (now.shows("planting")) {
+      drawPlanting(now);
+    }
+    if (now.shows("farmer")) {
+      drawFarmer(now);
+    }
+    if (now.shows("ways")) {
+      drawWays(now);
+    }
     drawButterflies(stage, { flowers: FLOWERS, count: 2, getLook: getFlowerLook }, now);
     drawDrops(now);
     drawFireflies(now);

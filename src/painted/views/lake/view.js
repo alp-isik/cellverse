@@ -71,7 +71,7 @@ export const lake = {
   // tree tops.
   sunPath: { top: 80, bottom: 172, lift: 36 },
   // The buildings of a city stand behind the forest, on this row.
-  city: { row: 150 },
+  city: { left: 50, foot: 140, width: 540, away: 1, haze: 0.4 },
 
   // What stands on the near shore. The ones past the edges (below 0, over 640) show only when the camera moves.
   things: [

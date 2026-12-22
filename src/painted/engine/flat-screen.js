@@ -1,5 +1,5 @@
 // Shows the numbers of a frame without a graphics card that has WebGL 2: the painting, its colors, the mirror of the
-// water, the lamps and the city. No wind in the leaves, no soft sky, and no rain, snow or northern lights in the air.
+// water, and the lamps. No wind in the leaves, no soft sky, no far city, and no rain, snow or northern lights in the air.
 // It has the same functions as screen.js.
 
 import { FAMILY, KIND, LAYER, getLayer, withFamily } from "./numbers.js";
@@ -20,9 +20,6 @@ export function makeFlatScreen(canvas, grid) {
   const places = {};
   let near = null;
   let table = null;
-  // The pixels of the city, 1 for a unit, or null.
-  let city = null;
-  let cityVersion = null;
   // The colors of the sky, and what they were made for: they change only with the hour and the weather.
   let sky = null;
   let skyKey = "";
@@ -78,20 +75,6 @@ export function makeFlatScreen(canvas, grid) {
     }
   }
 
-  // The city stands before the sky and the mountains, in the air before it. 0 where there is none.
-  function getCity(x, y, far) {
-    if (city === null || (far > 0 && table[far] >>> 24 !== KIND.mountain)) {
-      return 0;
-    }
-    const at =
-      (Math.floor(y / unit) * (width / unit) + Math.floor(x / unit) - values.uCityShift) * 4;
-    if (city[at + 3] < 128) {
-      return 0;
-    }
-    const haze = values.uCityHaze;
-    return pack([0, 1, 2].map((i) => city[at + i] + (haze[i] * 255 - city[at + i]) * haze[3]));
-  }
-
   function getWater(x, down) {
     const number = numbers.uWater[down * widths.uWater + x + places.uWaterSpare];
     const mirror = number >> 12;
@@ -118,10 +101,6 @@ export function makeFlatScreen(canvas, grid) {
       return getWater(x, y - places.uWaterTop);
     }
     const far = numbers.uFar[getIndex(x, y)];
-    const building = getCity(x, y, far);
-    if (building !== 0) {
-      return building;
-    }
     const seen = far || numbers.uClouds[getIndex(x, y)];
     return seen > 0 ? table[seen] : sky[y * width + x];
   }
@@ -171,17 +150,6 @@ export function makeFlatScreen(canvas, grid) {
     old.getContext("2d").drawImage(picture, 0, 0);
   }
 
-  function setCity(cityPicture, version) {
-    if (cityPicture === null) {
-      city = null;
-      cityVersion = null;
-    } else if (version !== cityVersion) {
-      const { width: w, height: h } = cityPicture;
-      city = cityPicture.getContext("2d").getImageData(0, 0, w, h).data;
-      cityVersion = version;
-    }
-  }
-
   return {
     isFlat: true,
     setNumbers: (name, data, size) => {
@@ -190,7 +158,8 @@ export function makeFlatScreen(canvas, grid) {
     },
     setNear: (data) => (near = data),
     setTable: (data) => (table = data),
-    setCity,
+    // A far skyline needs the graphics card.
+    setCity: () => {},
     setValues: (data) => Object.assign(values, data),
     setPlaces: (data) => Object.assign(places, data),
     keepPicture,

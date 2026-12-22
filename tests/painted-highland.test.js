@@ -10,7 +10,7 @@ const LHASA = { latitude: 29.65, longitude: 91.1 };
 const KASHGAR = { latitude: 39.47, longitude: 75.99 };
 
 // All that shows in some minutes from an hour on (see watch-life.js).
-function watch({ clock = 10, minutes = 90, step = 2, place = LA_PAZ, yearMonth = 6.5, ...more }) {
+function watch({ clock = 10, minutes = 90, step = 4, place = LA_PAZ, yearMonth = 6.5, ...more }) {
   const season = { at: 0.4, dry: 1, ...more.season };
   return watchLife({ makeLife, list }, { clock, minutes, step, place, yearMonth, ...more, season });
 }
@@ -90,18 +90,30 @@ describe("the high dry land", () => {
   });
 
   it("walks the herd and its herder through the day and never lets them jump", () => {
-    const { moments } = watch({ clock: 6.6, minutes: 12 * 60, step: 1 });
     const getHerder = (all) => all.find(({ piece }) => piece.startsWith("herder"));
     const getFirst = (all) => all.find(({ piece }) => piece.startsWith("llama"));
-    for (const getPlace of [getHerder, getFirst]) {
+    const getLongestJump = ({ moments }, getPlace) => {
       const places = moments.map(getPlace);
-      expect(places.filter(Boolean).length).toBeGreaterThan(30000);
       const jumps = places.map((place, i) => {
         const before = places[i - 1];
         return place && before ? Math.hypot(place.x - before.x, place.foot - before.foot) : 0;
       });
-      expect(Math.max(...jumps)).toBeLessThan(32);
+      return Math.max(...jumps);
+    };
+    // They set out at these hours, and are there within some minutes: every second counts then.
+    const onTheWay = [6.65, 11.55, 14.15, 17.75, 18.05].map((clock) =>
+      watch({ clock, minutes: 14, step: 1 }),
+    );
+    // The rest of the day they stand, sit and eat at one place.
+    const day = watch({ clock: 6.6, minutes: 12 * 60, step: 20 });
+    for (const getPlace of [getHerder, getFirst]) {
+      expect(day.moments.map(getPlace).filter(Boolean).length).toBeGreaterThan(1500);
+      for (const walk of onTheWay) {
+        expect(getLongestJump(walk, getPlace)).toBeLessThan(32);
+      }
     }
+    const standing = watch({ clock: 8, minutes: 180, step: 20 });
+    expect(getLongestJump(standing, getHerder)).toBeLessThan(32);
   });
 
   it("lights the windows in the evening, and is dark late at night", () => {

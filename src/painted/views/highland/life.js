@@ -563,7 +563,7 @@ export function makeLife({ stage }) {
       dust: (event) => drawDustDevil(stage, floor, { x: 60, foot: 224, ...event }, now),
       geese: (event) => drawGeese(event),
     };
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       draws[event.id](event);
     }
   }
@@ -573,11 +573,21 @@ export function makeLife({ stage }) {
     const home = LANDS[getLand(now.place)];
     drawClouds(stage, CLOUDS, now);
     drawHouse(now, home);
-    drawShoreBirds(now, home);
-    drawWild(now, home);
-    drawHerd(now, home);
-    drawHerder(now);
-    drawLookout(now, home);
+    if (now.shows("shoreBirds")) {
+      drawShoreBirds(now, home);
+    }
+    if (now.shows("wild")) {
+      drawWild(now, home);
+    }
+    if (now.shows("herd")) {
+      drawHerd(now, home);
+    }
+    if (now.shows("herder")) {
+      drawHerder(now);
+    }
+    if (now.shows("lookout")) {
+      drawLookout(now, home);
+    }
     if (home.hasFlags) {
       drawFlags(now);
     }

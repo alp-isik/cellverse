@@ -1,13 +1,14 @@
 // Shows the numbers of a frame with the graphics card (WebGL 2). The numbers are textures, and the colors of the hour
 // are one small texture, so a new hour changes 256 x 256 colors and not a million pixels.
 
+import { makeCityTextures } from "./city-textures.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "./graphics.js";
-import { HEIGHT, WIDTH } from "./grid.js";
 import { CORNERS, LAMPS, PAINT, PATHS, RINGS, SHOW } from "./shaders.js";
 
 const TABLE_SIZE = 256;
 // The slots of the finished picture and of the one before it, after the ones of the numbers.
 const SHOW_SLOTS = { picture: 8, old: 9 };
+const CITY_SLOTS = { picture: 10, mask: 11 };
 
 export async function createScreen(canvas, grid) {
   const gl = openCanvas(canvas);
@@ -17,19 +18,20 @@ export async function createScreen(canvas, grid) {
   ]);
   gl.bindVertexArray(gl.createVertexArray());
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uCity", "uBoat", "uBoatRoom"];
+  const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uBoat", "uBoatRoom"];
   const textures = Object.fromEntries(
     names.map((name) => [name, makeTexture(gl, SHOW_SLOTS.picture, gl.NEAREST)]),
   );
   const frame = gl.createFramebuffer();
   const shower = makeShower(gl, showProgram, { canvas, grid, slots: SHOW_SLOTS, frame });
-  use("uCity");
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, WIDTH, HEIGHT);
   startNumbers("uNear", grid.stride, grid.height);
   use("uTable");
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, TABLE_SIZE, TABLE_SIZE);
   gl.useProgram(paint.program);
   names.forEach((name, i) => gl.uniform1i(paint.at(name), i));
+  gl.uniform1i(paint.at("uCity"), CITY_SLOTS.picture);
+  gl.uniform1i(paint.at("uCityMask"), CITY_SLOTS.mask);
+  const setCity = makeCityTextures(gl, CITY_SLOTS);
   gl.uniform2i(paint.at("uSize"), grid.width, grid.height);
   gl.uniform1i(paint.at("uUnit"), grid.unit);
   gl.uniform1i(paint.at("uMargin"), grid.margin);
@@ -106,19 +108,6 @@ export async function createScreen(canvas, grid) {
       gl.UNSIGNED_BYTE,
       bytes,
     );
-  }
-
-  // The city: a canvas of 1 pixel for a unit, sent only when its version is a new one. null: no city.
-  let cityVersion = null;
-  function setCity(picture, version) {
-    gl.useProgram(paint.program);
-    gl.uniform1i(paint.at("uHasCity"), picture === null ? 0 : 1);
-    if (picture === null || version === cityVersion) {
-      return;
-    }
-    cityVersion = version;
-    use("uCity");
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, picture);
   }
 
   const lists = { uHalo: 4, uPool: 4, uLampPower: 3, uPath: 4, uPathLook: 2, uRing: 4, uBands: 3 };

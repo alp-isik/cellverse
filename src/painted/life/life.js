@@ -3,7 +3,7 @@
 
 import { clamp, getRandom, step } from "../engine/math.js";
 import { FALLING, FIREFLY_PHASES, LAYER, LIGHT, getNumber } from "../engine/numbers.js";
-import { getWind } from "../engine/wind.js";
+import { getCarry, getWind } from "../engine/wind.js";
 import { makeBirds } from "./birds.js";
 import { makeCritters } from "./critters.js";
 import { getMoments, isRoughWeather } from "./moments.js";
@@ -72,22 +72,29 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
       isFrozen: season.ice > 0.15,
       isWet: weather.rain > 0.4 || weather.isStormy,
     });
-    const events = getMoments(moments, time, {
-      night: hour.night,
-      lowSun: hour.lowSun,
-      ice: season.ice,
-      isWarm: season.isWarm,
-      isRough,
-    });
+    const events = getMoments(
+      moments,
+      time,
+      {
+        night: hour.night,
+        lowSun: hour.lowSun,
+        ice: season.ice,
+        isWarm: season.isWarm,
+        isRough,
+      },
+      now.shows,
+    );
     const rings = [];
 
     drawChimneySmoke(now);
-    if (season.ice < 0.1) {
-      const feeding = visits.getFeeding(time);
+    if (season.ice < 0.1 && now.shows("ducks")) {
+      const feeding = now.shows("people") ? visits.getFeeding(time) : null;
       rings.push(...waterLife.drawDucks(field, view.ducks, time, { feeding, getShift }));
     }
     rings.push(...drawBoat(now));
-    const actors = visits.getActors(time, { isCold: !season.isWarm, rain: weather.rain });
+    const actors = now.shows("people")
+      ? visits.getActors(time, { isCold: !season.isWarm, rain: weather.rain })
+      : [];
     if (view.resident) {
       actors.push(...getResident(view.resident, clock));
       actors.sort((a, b) => a.foot - b.foot);
@@ -210,20 +217,26 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
     view.crowns.forEach((crown, tree) => {
       for (let i = 0; i < crown.count; i++) {
         const seed = tree * 100 + i;
-        const life = (time * (0.1 + 0.05 * getRandom(seed, 41)) + getRandom(seed, 42)) % 1;
-        const fall = Math.min(1, life * 1.25);
-        const startX = crown.left + getRandom(seed, 43) * (crown.right - crown.left);
-        const startY = crown.top + getRandom(seed, 44) * (crown.bottom - crown.top);
-        const endY = crown.ground - 6 + getRandom(seed, 45) * 24;
-        const drift = fall * (20 + 44 * strength) + 5 * Math.sin(fall * 17 + i);
+        // How long a leaf falls and lies there. Then the next one lets go, at another place.
+        const round = 7 + 3 * getRandom(seed, 41);
+        const turn = Math.floor(time / round + getRandom(seed, 42));
+        const born = (turn - getRandom(seed, 42)) * round;
+        const long = round * 0.8;
+        const fall = Math.min(1, (time - born) / long);
+        const leaf = seed + 7 * (turn % 9973);
+        const startX = crown.left + getRandom(leaf, 43) * (crown.right - crown.left);
+        const startY = crown.top + getRandom(leaf, 44) * (crown.bottom - crown.top);
+        const endY = crown.ground - 6 + getRandom(leaf, 45) * 24;
+        const carried = getCarry(startX, born, Math.min(time, born + long), strength);
+        const drift = 20 * fall + (60 * carried) / long + 5 * Math.sin(fall * 17 + i);
         const x = Math.round((startX + drift) * unit) + getShift(crown.ground);
         const y = Math.round((startY + (endY - startY) * fall) * unit);
         const color = FALLING.leaves + crown.color + (i % crown.colorCount);
-        const turn = fall < 1 ? Math.floor(fall * 34 + i) % 3 : 0;
+        const side = fall < 1 ? Math.floor(fall * 34 + i) % 3 : 0;
         field.mark(x - unit, y - unit, 3 * unit, 3 * unit);
         for (let k = -1; k < unit; k++) {
-          const across = turn === 1 ? 0 : k;
-          const down = turn === 0 ? 0 : k;
+          const across = side === 1 ? 0 : k;
+          const down = side === 0 ? 0 : k;
           field.put(x + across, y + down, getNumber(LAYER.falling, color), FRONT_FOOT);
         }
       }

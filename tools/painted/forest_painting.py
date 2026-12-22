@@ -118,17 +118,19 @@ def describe(p):
             (330, 850),
             (400, 830),
             (540, 815),
-            (620, 880),
-            (620, 945),
+            (680, 880),
+            (680, 945),
         ),
         *((0, 945),),
-    ) | p.on_sheet((1140, 945), (1150, 890), (1330, 775), (1536, 715), (1536, 945))
-    p.away[ferns & (p.y > 300)] = 0.4
+    ) | p.on_sheet((1080, 945), (1090, 890), (1330, 775), (1536, 715), (1536, 945))
+    # Between their leaves the floor behind them shows, and fog lies there.
+    ferns = clean(ferns & (p.y > 300) & (blue < 0.46), 3)
+    p.away[ferns] = 0.4
     # Steps that nobody sees make a small file.
     p.away = np.exp(np.round(np.log(p.away) * 30) / 30)
     stream = p.on_sheet(*STREAM) & (b > 118) & (b > r + 6) & (p.light > 0.36)
     stream = clean(stream, 5)
-    soften_air(p, trees | leaves_near | (ferns & (p.y > 300)))
+    soften_air(p, trees | leaves_near | ferns)
     moss = p.greens & (trees | (floor & (r > 88)))
     p.set(p.greens, 'leaf')
     p.set((blue > 0.45) & ~p.greens & ~floor, 'bark')

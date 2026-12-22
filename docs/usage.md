@@ -72,6 +72,7 @@ The browser remembers the time format and the keys.
 - `?tour=slow`, `?tour=fast` or `?tour=paused` starts the tour.
 - `?climate=mild` (no winter), `tropical` (summer all year) `wet` (a short mild winter, like Istanbul) `wetdry` (a wet and a dry season, like Bamako) `drysummer` (green in winter and gold in summer, like Izmir) or `amazon` (a rainforest with a rainy and a drier time, like Manaus) gives a test climate, `desert` the climate of Cairo (a hot desert), `steppe` and `coldsteppe` the climates of Ankara and Ulaanbaatar, and `polar` the one of Utqiagvik. `?scene=desert` or `?scene=dryHills` shows the desert or the dry summer hills, for example `?climate=desert&land=flat&scene=desert` or `?climate=wet&land=hills&season=summer&scene=dryHills`.
 - `?land=flat`, `hills`, `steep` or `river` gives test land: the mountains and the water of the place.
+- `?life=all` shows also the people and animals that rest for now (`src/painted/resting.js`).
 - `?waves=0.1` says how open the sea is, from 0 (a fjord) to 1 (an ocean). From 0.7 on, the big wave breaks at the beach.
 - `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
 - `?globe` opens the Globe view. Without `?globe`, only a first visit opens it (see [the Globe view](#the-globe-view)).

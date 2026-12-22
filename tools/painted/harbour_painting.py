@@ -12,51 +12,17 @@ HORIZON = 219
 GREEN_SPRITES = ()
 
 
-def clear_net(sheet):
-    """The holes of the net show the background, a bit darker."""
-    r, g, b = (sheet[..., i].astype(int) for i in range(3))
-    return np.where((g > r + 6)[..., None] & (g > b + 6)[..., None], [0, 255, 0], sheet).astype(
-        np.uint8
-    )
-
-
-PARTS = {'sailor-own': clear_net, 'sailorWarm-own': clear_net}
-# The column where each body stands.
-MIDDLES = {
-    'woman-own': 1370,
-    'sailor-own': 1330,
-    'womanWarm-own': 1362,
-    'sailorWarm-own': 1330,
-}
+PARTS = {}
+MIDDLES = {}
 THINGS = 'harbour-things.png'
-PEOPLE = 'harbour-people.png'
-# The same people in the clothes of a hot country: they stand on the same places of their sheet.
-WARM_PEOPLE = 'harbour-people-warm.png'
-POSES = ['away1', 'away2', 'near1', 'near2', 'looks', 'own']
-COLUMNS = [(50, 230), (320, 470), (555, 725), (805, 965), (1055, 1210), (1255, 1515)]
-ROWS = {'docker': (15, 335), 'woman': (350, 665), 'sailor': (680, 1010)}
 # At its size 1, an adult is 60 units tall, a cat fits to that, and a boat is as big as at its place.
 SPRITES = {
-    **{
-        f'{name}{warm}-{pose}': (sheet, (left, top, right, bottom), 4.95, 2)
-        for warm, sheet in (('', PEOPLE), ('Warm', WARM_PEOPLE))
-        for name, (top, bottom) in ROWS.items()
-        for pose, (left, right) in zip(POSES, COLUMNS, strict=True)
-        # Nobody shows the docker with a crate, and the sailor only sits.
-        if (name, pose) != ('docker', 'own') and (warm == '' or name != 'sailor' or pose == 'own')
-    },
     'dinghy': (THINGS, (110, 45, 745, 400), 5.8, 1.2),
     'tug': (THINGS, (805, 40, 1490, 370), 7.9),
     'ferry': (THINGS, (50, 470, 555, 695), 5.2),
     'sail': (THINGS, (590, 400, 935, 698), 5.7),
     'crate': (THINGS, (1025, 430, 1195, 715), 9.7),
     'hook': (THINGS, (1340, 485, 1420, 630), 9.7),
-    'catSits': (THINGS, (65, 770, 215, 975), 11.9, 3),
-    'catLicks': (THINGS, (285, 800, 455, 975), 11.9, 3),
-    'catSleeps': (THINGS, (505, 845, 675, 970), 11.9, 3),
-    'catWalks1': (THINGS, (705, 800, 990, 965), 11.9, 3),
-    'catWalks2': (THINGS, (1025, 805, 1290, 965), 11.9, 3),
-    'catLooks': (THINGS, (1345, 775, 1475, 975), 11.9, 3),
     **CLOUD_SPRITES,
     **GULL_SPRITES,
 }

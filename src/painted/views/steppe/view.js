@@ -9,7 +9,7 @@ export const steppe = {
   id: "steppe",
   isWhole: true,
   hasBare: true,
-  hasWalkers: true,
+  hasPuppets: true,
   // Green, gold and snow follow the warmth and the rain of each month (see getSteppeYear in season-stage.js).
   isSteppe: true,
   // A narrow screen shows the part around this column: the lone tree, the road and the poles.
@@ -17,7 +17,7 @@ export const steppe = {
   water: FOUNTAIN,
   horizon: 257,
   // A big city lies on the plain before the far mountain.
-  city: { x: 62, row: 262, scale: 0.34, away: 34, haze: 0.55 },
+  city: { left: 5, foot: 259, width: 175, away: 34, haze: 0.4 },
   air: [0.6, 0.62, 0.7, 22],
   fogReach: 0.2,
   skyFog: 0.92,

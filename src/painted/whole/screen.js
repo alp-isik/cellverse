@@ -1,9 +1,11 @@
 // Shows a whole painting with the graphics card (WebGL 2): first the land, then every sprite on top of it, then the
 // rain and the light in the air. The land also writes its depth, so a sprite hides behind what is nearer.
 
+import { makeCityTextures } from "../engine/city-textures.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
 import { FRONT } from "./shaders/front.js";
+import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "../puppets/sheet.js";
 import { getLandProgram } from "./shaders/land.js";
 import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
 import { NUMBERS_EACH } from "./stage.js";
@@ -28,18 +30,25 @@ const TEXTURES = [
   "uFigures",
   "uPalettes",
   "uCity",
+  "uCityMask",
+  "uPuppets",
 ];
 const SHOW_SLOTS = { picture: TEXTURES.length, old: TEXTURES.length + 1 };
+// The pictures of the parts of the puppets, for their own program.
+const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
+const FIRST_PUPPET_SLOT = SHOW_SLOTS.old + 1;
 
 // art: see art.js. grid: { width, height, unit }. artScale: how many pixels of the painting make one unit. water: the
 // code of the water of the view (shaders/sea.js and others).
 export async function createWholeScreen(canvas, grid, { art, artScale, water }) {
   const gl = openCanvas(canvas);
-  const [land, sprites, front, showProgram] = await makePrograms(gl, [
+  const hasPuppets = art.people !== undefined || art.birds !== undefined;
+  const [land, sprites, front, showProgram, puppets] = await makePrograms(gl, [
     [CORNERS, getLandProgram(water)],
     [SPRITE_CORNERS, SPRITES],
     [CORNERS, FRONT],
     [CORNERS, SHOW],
+    ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
   ]);
   const painters = [land, sprites, front];
   const empty = gl.createVertexArray();
@@ -52,8 +61,11 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   sendPicture("uMore", art.more, {});
   sendPicture("uSheet", art.sprites, { isSmooth: true });
   sendPicture("uFigures", art.figures, {});
-  let cityTexture = sendPicture("uCity", undefined, {});
-  let cityVersion = null;
+  const setCity = makeCityTextures(gl, {
+    picture: TEXTURES.indexOf("uCity"),
+    mask: TEXTURES.indexOf("uCityMask"),
+  });
+  const puppetSheet = hasPuppets ? startPuppets() : null;
   const list = makeSpriteList();
   setValues({
     uSize: { integers: [grid.width, grid.height] },
@@ -64,6 +76,12 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     uHasBare: art.bare !== undefined,
     ...Object.fromEntries(TEXTURES.map((name, slot) => [name, { integer: slot }])),
   });
+
+  function startPuppets() {
+    const slots = PUPPET_TEXTURES.map((name, i) => [name, FIRST_PUPPET_SLOT + i]);
+    const all = { ...Object.fromEntries(slots), uPuppets: TEXTURES.indexOf("uPuppets") };
+    return makePuppetSheet(gl, puppets, all, art);
+  }
 
   // The picture also knows how far away each of its pixels is.
   function addDepth() {
@@ -92,17 +110,6 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     }
     return texture;
-  }
-
-  // The city of the place: { picture, version, haze }, see painted-city.js, or null. It is sent only when it is a new one.
-  function setCity(city) {
-    setValues({ uHasCity: city !== null, uCityHaze: city?.haze ?? 0 });
-    if (city === null || city.version === cityVersion) {
-      return;
-    }
-    cityVersion = city.version;
-    gl.deleteTexture(cityTexture);
-    cityTexture = sendPicture("uCity", city.picture, { isSmooth: true });
   }
 
   // The colors of the figures: 65 colors for each row (see figures.js).
@@ -159,8 +166,9 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     }
   }
 
-  // Paints the picture and shows it. stage: { numbers, count }, see stage.js. hasFront: something lies before it all.
+  // Paints the picture and shows it. stage: { numbers, count, puppets }, see stage.js. hasFront: something lies before it all.
   function draw(stage, cut, hasFront) {
+    puppetSheet?.draw(stage.puppets);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, grid.width, grid.height);
     gl.enable(gl.DEPTH_TEST);
@@ -192,5 +200,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   }
 
   const { keepPicture, setFade } = shower;
-  return { setValues, setPalettes, setCity, keepPicture, setFade, draw };
+  const setPuppetColors = (bytes, width) => puppetSheet.setColors(bytes, width);
+
+  return { setValues, setPalettes, setPuppetColors, setCity, keepPicture, setFade, draw };
 }
