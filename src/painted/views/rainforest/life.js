@@ -4,10 +4,12 @@
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
+import { drawButterflies } from "../../whole/butterflies.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawShower } from "../../whole/shower.js";
+import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay } from "../../whole/strolls.js";
 
@@ -194,6 +196,8 @@ const HOUSE_LIGHTS = [
   { x: 175, y: 205 },
 ];
 const KITCHEN = { x: 146, y: 191 };
+
+const getFlowerLook = () => ({ far: getDepth(0.9), size: 0.95 });
 
 export function makeLife({ stage }) {
   const deck = makeStanding(stage, { horizon: HORIZON, eye: DECK_EYE });
@@ -490,32 +494,6 @@ export function makeLife({ stage }) {
     });
   }
 
-  function drawButterflies({ time, hour, weather, place }) {
-    const { butterflies } = LANDS[getLand(place)];
-    if (hour.night > 0.1 || weather.rain > 0.1 || weather.isStormy) {
-      return;
-    }
-    for (let i = 0; i < butterflies; i++) {
-      const at = time / 23 + i * 0.37;
-      const number = Math.floor(at);
-      const share = clamp((at - number) * 1.8);
-      const pick = (n) => BLOOMS[Math.floor(getRandom(n, 91 + i) * BLOOMS.length)];
-      const [from, to] = [pick(number), pick(number + 1)];
-      const isFlying = share < 1 && from !== to;
-      const open = 4 * share * (1 - share);
-      const flutter = isFlying ? 4 * Math.sin(time * 5 + i) + 18 * open : 0;
-      const beat = Math.floor(time * (isFlying ? 7 : 0.6) + i) % 2 === 0;
-      stage.add({
-        piece: beat ? "butterflyOpen" : "butterflyClosed",
-        x: from.x + (to.x - from.x) * share + 9 * Math.sin(time * 1.1 + i * 2) * open,
-        foot: from.y + (to.y - from.y) * share - flutter,
-        far: getDepth(0.9),
-        size: 0.95,
-        side: to.x > from.x ? 1 : -1,
-      });
-    }
-  }
-
   // Warm wet air climbs out of the forest: thick in the morning and after rain, thin at noon.
   function getMist({ clock, weather, hour, getWind }) {
     const morning = step(clock, 3.5, 5.8) * (1 - step(clock, 8.5, 12));
@@ -525,22 +503,10 @@ export function makeLife({ stage }) {
   }
 
   // The fire of the kitchen in the houses at the river, in the morning and in the evening.
-  function drawSmoke({ time, clock, getWind }) {
-    if (![6.2, 11.6, 18].some((hour) => Math.abs(clock - hour) < 0.8)) {
-      return;
-    }
-    const wind = getWind(KITCHEN.x);
-    for (let i = 0; i < 7; i++) {
-      const share = (time / 9 + i / 7) % 1;
-      stage.add({
-        piece: "cloudTiny",
-        x: KITCHEN.x + (3 + 20 * wind) * share + 1.5 * Math.sin(time * 0.5 + i * 2 + share * 4),
-        foot: KITCHEN.y - 24 * share,
-        far: getDepth(2.6),
-        mode: MODE.cloud,
-        size: 0.03 + 0.16 * share,
-        alpha: 0.5 * Math.min(1, share * 6) * (1 - share),
-      });
+  function drawKitchenSmoke(now) {
+    if ([6.2, 11.6, 18].some((hour) => Math.abs(now.clock - hour) < 0.8)) {
+      const look = { high: 24, drift: [3, 20], size: [0.03, 0.16], seconds: 9 };
+      drawSmoke(stage, { ...KITCHEN, far: getDepth(2.6), ...look }, now);
     }
   }
 
@@ -599,7 +565,7 @@ export function makeLife({ stage }) {
     const isRough = weather.rain > 0.5 || weather.isStormy;
     drawClouds(stage, CLOUDS, now);
     drawShower(stage, { top: 84, foot: 121.5, amount: 0.5 + 0.5 * (1 - season.dry) }, now);
-    drawSmoke(now);
+    drawKitchenSmoke(now);
     Object.keys(BOATS).forEach((name, i) => drawBoat(name, BOATS[name], i, now));
     for (const event of getMoments(moments, time, {
       night: hour.night,
@@ -616,7 +582,8 @@ export function makeLife({ stage }) {
     drawBats(now);
     drawHanging(now);
     drawClimbers(now);
-    drawButterflies(now);
+    const { butterflies: count } = LANDS[getLand(now.place)];
+    drawButterflies(stage, { flowers: BLOOMS, count, seconds: 23, getLook: getFlowerLook }, now);
     drawGuest(now, drawPeople(now));
     drawDrops(now);
     drawLights(now);

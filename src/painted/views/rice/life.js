@@ -3,9 +3,10 @@
 // the clock alone.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { drawButterflies } from "../../whole/butterflies.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
-import { MODE } from "../../whole/kinds.js";
+import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay, makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
@@ -190,6 +191,8 @@ const LEAF_TIPS = [
   { x: 60, y: 296 },
   { x: 236, y: 342 },
 ];
+const getFlowerLook = () => ({ far: getDepth(0.9), size: 1.15 });
+
 export function makeLife({ stage, art, screen }) {
   const floor = makeStanding(stage, { horizon: HORIZON, eye: EYE, lean: 0.02 });
   const strolls = makeStrolls(ROUTES, {
@@ -451,37 +454,6 @@ export function makeLife({ stage, art, screen }) {
     );
   }
 
-  // Up and down from flower to flower. It rests with its wings closed.
-  function drawButterflies({ time, hour, weather }) {
-    if (hour.night > 0.1 || weather.rain > 0.1 || weather.isStormy) {
-      return;
-    }
-    for (let i = 0; i < 2; i++) {
-      const at = time / 21 + i * 0.5;
-      const number = Math.floor(at);
-      const share = clamp((at - number) * 2.4);
-      const pick = (n) => FLOWERS[Math.floor(getRandom(n, 81 + i) * FLOWERS.length)];
-      const [from, to] = [pick(number), pick(number + 1)];
-      const isFlying = share < 1 && from !== to;
-      const open = 4 * share * (1 - share);
-      const flutter = isFlying
-        ? 3 * Math.sin(time * 6 + i) + 22 * open * (getNoise(time, i) - 0.3)
-        : 0;
-      const beat = Math.floor(time * (isFlying ? 9 : 0.8) + i) % 2 === 0;
-      stage.add({
-        piece: beat ? "butterflyOpen" : "butterflyClosed",
-        x:
-          from.x +
-          (to.x - from.x) * share +
-          (isFlying ? 9 * Math.sin(time * 1.3 + i * 2) * open : 0),
-        foot: from.y + (to.y - from.y) * share - flutter,
-        far: getDepth(0.9),
-        size: 1.15,
-        side: to.x > from.x ? 1 : -1,
-      });
-    }
-  }
-
   // Mist rises from the forest: thick in the morning and in the rain, thin at noon.
   function getMist({ clock, weather, season, hour, getWind }) {
     const morning = step(clock, 4, 6) * (1 - step(clock, 9, 12.5));
@@ -491,22 +463,10 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // The fire of the kitchen, in the morning and in the evening.
-  function drawSmoke({ time, clock, getWind }) {
-    if (![6, 11.5, 18].some((hour) => Math.abs(clock - hour) < 0.8)) {
-      return;
-    }
-    const wind = getWind(CHIMNEY.x);
-    for (let i = 0; i < 8; i++) {
-      const share = (time / 8 + i / 8) % 1;
-      stage.add({
-        piece: "cloudTiny",
-        x: CHIMNEY.x + (5 + 34 * wind) * share + 2 * Math.sin(time * 0.6 + i * 2 + share * 4),
-        foot: CHIMNEY.y + 2 - 34 * share,
-        far: getDepth(2.0),
-        mode: MODE.cloud,
-        size: 0.06 + 0.24 * share,
-        alpha: 0.5 * Math.min(1, share * 6) * (1 - share),
-      });
+  function drawKitchenSmoke(now) {
+    if ([6, 11.5, 18].some((hour) => Math.abs(now.clock - hour) < 0.8)) {
+      const look = { high: 34, drift: [5, 34], size: [0.06, 0.24], seconds: 8 };
+      drawSmoke(stage, { ...CHIMNEY, far: getDepth(2.0), ...look }, now);
     }
   }
 
@@ -562,7 +522,7 @@ export function makeLife({ stage, art, screen }) {
   function draw(now) {
     const { time, weather, season, cloudTravel, getWind } = now;
     drawClouds(stage, CLOUDS, now);
-    drawSmoke(now);
+    drawKitchenSmoke(now);
     drawScarecrow(now);
     drawBuffalo(now);
     drawDucks(now);
@@ -571,7 +531,7 @@ export function makeLife({ stage, art, screen }) {
     drawPlanting(now);
     drawFarmer(now);
     drawWays(now);
-    drawButterflies(now);
+    drawButterflies(stage, { flowers: FLOWERS, count: 2, getLook: getFlowerLook }, now);
     drawDrops(now);
     drawFireflies(now);
     drawHutLight(now);

@@ -5,8 +5,8 @@
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
+import { drawDustDevil, drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
-import { MODE } from "../../whole/kinds.js";
 import { drawShower } from "../../whole/shower.js";
 import { makeStanding } from "../../whole/standing.js";
 
@@ -162,26 +162,9 @@ export function makeLife({ stage }) {
       const wade = id === "giraffe" ? 0.05 : 0;
       floor.draw(piece, { x, foot: row, side, wade }, now);
       if (dust * now.season.dry > 0.2) {
-        drawDust({ x: x - side * 8, foot: row, side, amount: dust, seconds: meters / speed }, now);
+        const trail = { amount: dust, dry: now.season.dry, seconds: meters / speed };
+        drawTrail(stage, floor, { x: x - side * 8, foot: row, side, ...trail }, now);
       }
-    }
-  }
-
-  // Dry earth hangs in the air behind feet and wheels.
-  function drawDust({ x, foot, side, amount, seconds }, { season, getWind }) {
-    const meter = floor.getMeter(foot);
-    for (let i = 0; i < 5; i++) {
-      const age = (seconds * 0.9 + i / 5) % 1;
-      stage.add({
-        piece: i % 2 === 0 ? "cloudSoft" : "cloudRagged",
-        x: x - side * (4 + 2.4 * meter * age * amount) + 14 * getWind(x) * age,
-        foot: foot + 0.8 - 0.35 * meter * age,
-        far: floor.getFar(foot) - 0.004,
-        mode: MODE.cloud,
-        size: (0.05 + 0.16 * age) * (0.7 + 0.6 * amount),
-        alpha: 0.42 * amount * season.dry * (1 - age) * Math.min(1, age * 6),
-        snow: 1,
-      });
     }
   }
 
@@ -352,26 +335,9 @@ export function makeLife({ stage }) {
   }
 
   // A small whirl of dust walks over the dry plain.
-  function drawDustDevil({ seconds, seed }, { getWind }) {
-    const foot = 239 + 8 * getRandom(seed, 81);
-    const meter = floor.getMeter(foot);
-    const x = 300 + 260 * getRandom(seed, 82) + seconds * (2 + 5 * getWind(300));
-    const alpha = clamp(Math.min(seconds, 46 - seconds) / 5);
-    for (let i = 0; i < 22; i++) {
-      const share = i / 21;
-      const turn = seconds * 5 + i * 1.3;
-      const wide = (0.2 + 1.2 * share * share) * meter;
-      stage.add({
-        piece: i % 3 === 0 ? "cloudRagged" : "cloudSoft",
-        x: x + wide * Math.sin(turn) + 9 * Math.sin(seconds * 0.7 + share * 2.4) * share,
-        foot: foot - share * 5.2 * meter,
-        far: floor.getFar(foot),
-        mode: MODE.cloud,
-        size: 0.05 + 0.13 * share + 0.03 * (1 + Math.cos(turn)),
-        alpha: 0.34 * alpha * (1 - 0.75 * share),
-        snow: 1,
-      });
-    }
+  function drawDevil({ seconds, seed }, now) {
+    const place = { x: 300 + 260 * getRandom(seed, 82), foot: 239 + 8 * getRandom(seed, 81) };
+    drawDustDevil(stage, floor, { ...place, seconds }, now);
   }
 
   function drawFireflies({ time, hour, season, weather }) {
@@ -444,7 +410,7 @@ export function makeLife({ stage }) {
     const state = { night: hour.night, clock, isRough, rain: weather.rain, dry: season.dry };
     for (const event of getMoments(moments, time, state)) {
       if (event.id === "dustDevil") {
-        drawDustDevil(event, now);
+        drawDevil(event, now);
       } else {
         drawPassing(event.id, event, event.id === "giraffe" ? GIRAFFE_ROW : TRACK.foot, now);
       }

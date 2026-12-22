@@ -4,9 +4,11 @@
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
+import { drawButterflies } from "../../whole/butterflies.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
+import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay, makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
@@ -54,6 +56,8 @@ const CHIMNEYS = [
   { x: 331.6, y: 118 },
   { x: 161.8, y: 101 },
 ];
+
+const SMOKE = { far: getDepth(12.7), high: 20, drift: [3, 24], size: [0.035, 0.14] };
 
 // The lane from the village to the gap in the wall, and then along the terrace, in pixels of the painting.
 const LANE = [
@@ -212,25 +216,13 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // The stoves of the village: in the cold most of the day, else only when they cook.
-  function drawSmoke({ time, clock, season, weather, getWind }) {
+  function drawKitchenSmoke(now) {
+    const { clock, season, weather } = now;
     const isCooking = [7.2, 12.4, 19].some((hour) => Math.abs(clock - hour) < 0.9);
-    CHIMNEYS.forEach(({ x, y }, chimney) => {
-      const isOn = season.isWarm ? isCooking && chimney % 3 === 0 : isCooking || chimney % 2 === 0;
-      if (!isOn || weather.isStormy) {
-        return;
-      }
-      const wind = getWind(x);
-      for (let i = 0; i < 6; i++) {
-        const share = (time / 7 + i / 6 + chimney * 0.31) % 1;
-        stage.add({
-          piece: "cloudTiny",
-          x: x + (3 + 24 * wind) * share + 1.5 * Math.sin(time * 0.6 + i * 2 + chimney),
-          foot: y + 1 - 20 * share,
-          far: getDepth(12.7),
-          mode: MODE.cloud,
-          size: 0.035 + 0.14 * share,
-          alpha: 0.5 * Math.min(1, share * 8) * (1 - share),
-        });
+    CHIMNEYS.forEach((place, seed) => {
+      const isOn = season.isWarm ? isCooking && seed % 3 === 0 : isCooking || seed % 2 === 0;
+      if (isOn && !weather.isStormy) {
+        drawSmoke(stage, { ...place, ...SMOKE, seed }, now);
       }
     });
   }
@@ -590,30 +582,11 @@ export function makeLife({ stage, art, screen }) {
     }
   }
 
-  function drawButterflies({ time, hour, weather, season }) {
-    const isTime = season.at > 0.5 && season.dry < 0.6;
-    if (!isTime || hour.night > 0.1 || weather.rain > 0.1 || weather.isStormy) {
-      return;
-    }
-    for (let i = 0; i < 3; i++) {
-      const at = time / 19 + i * 0.37;
-      const number = Math.floor(at);
-      const share = clamp((at - number) * 2.2);
-      const pick = (n) => BLOOMS[Math.floor(getRandom(n, 91 + i) * BLOOMS.length)];
-      const [from, to] = [pick(number), pick(number + 1)];
-      const isFlying = share < 1 && from !== to;
-      const open = 4 * share * (1 - share);
-      const flutter = isFlying ? 3 * Math.sin(time * 6 + i) + 20 * open : 0;
-      const beat = Math.floor(time * (isFlying ? 9 : 0.8) + i) % 2 === 0;
-      const y = from.y + (to.y - from.y) * share - flutter;
-      stage.add({
-        piece: beat ? "butterflyOpen" : "butterflyClosed",
-        x: from.x + (to.x - from.x) * share + 7 * Math.sin(time * 1.3 + i * 2) * open,
-        foot: y,
-        far: floor.getFar(Math.max(from.y, to.y) + 6),
-        size: 0.5 + 0.004 * (y - 200),
-        side: to.x > from.x ? 1 : -1,
-      });
+  function drawFlowerVisitors(now) {
+    const { season } = now;
+    if (season.at > 0.5 && season.dry < 0.6) {
+      const getLook = (y) => ({ far: floor.getFar(y + 6), size: 0.5 + 0.004 * (y - 210) });
+      drawButterflies(stage, { flowers: BLOOMS, count: 3, seconds: 19, getLook }, now);
     }
   }
 
@@ -682,7 +655,7 @@ export function makeLife({ stage, art, screen }) {
     const isRough = weather.rain > 0.4 || weather.snow > 0.3 || weather.isStormy;
     drawClouds(stage, CLOUDS, now);
     drawMill(now);
-    drawSmoke(now);
+    drawKitchenSmoke(now);
     drawPeople(now);
     drawHarvest(now);
     drawFriends(now);
@@ -707,7 +680,7 @@ export function makeLife({ stage, art, screen }) {
     drawSwallows(now);
     drawTortoise(now);
     drawCat(now);
-    drawButterflies(now);
+    drawFlowerVisitors(now);
     drawFireflies(now);
     drawLights(now);
     return {

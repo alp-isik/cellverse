@@ -6,6 +6,7 @@ import { getMoments } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
+import { drawSmoke } from "../../whole/smoke.js";
 import { makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
 
@@ -202,23 +203,12 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // Smoke over the hut: in the cold all day, else when they cook.
-  function drawSmoke({ time, clock, season, getWind }) {
+  function drawHutSmoke(now) {
+    const { clock, season } = now;
     const cooks = [7, 12, 18.5].some((hour) => Math.abs(clock - hour) < 1.1);
-    if (season.isWarm && !cooks) {
-      return;
-    }
-    const wind = getWind(CHIMNEY.x);
-    for (let i = 0; i < 7; i++) {
-      const share = (time / 7 + i / 7) % 1;
-      stage.add({
-        piece: "cloudTiny",
-        x: CHIMNEY.x + (4 + 30 * wind) * share + 2 * Math.sin(time * 0.7 + i * 2 + share * 4),
-        foot: CHIMNEY.y + 1 - 26 * share,
-        far: CHIMNEY.far,
-        mode: MODE.cloud,
-        size: 0.05 + 0.2 * share,
-        alpha: 0.6 * Math.min(1, share * 8) * (1 - share),
-      });
+    if (!season.isWarm || cooks) {
+      const look = { high: 26, drift: [4, 30], size: [0.05, 0.2], alpha: 0.6 };
+      drawSmoke(stage, { ...CHIMNEY, ...look }, now);
     }
   }
 
@@ -492,7 +482,7 @@ export function makeLife({ stage, art, screen }) {
     drawClouds(stage, CLOUDS, now);
     drawSpray(now);
     drawMist(now);
-    drawSmoke(now);
+    drawHutSmoke(now);
     drawIbex(now);
     drawCows(now);
     drawMarmot(now);
