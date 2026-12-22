@@ -26,6 +26,7 @@ import { setPlaceWaterKind } from "./land/water.js";
 import { getSceneInView, getSceneOfSeason, pauseTourFromAddress, updateCamera } from "./camera.js";
 import { getWeatherLook, startWeather } from "./weather/weather.js";
 import { showNoPictureNote } from "../ui/no-picture-note.js";
+import { showSceneName } from "../ui/scene-name.js";
 import { updateShade } from "../ui/title-shade.js";
 import {
   drawGlobe,
@@ -79,8 +80,10 @@ function drawPainting(painted, sky) {
   });
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   drawGlobeOver();
+  // On the way from or to the globe, the name waits until the globe is gone.
+  showSceneName(getGlobeShareOnScreen() > 0 ? null : painted.view);
   if (picture !== null) {
-    followPicture("painted", picture.canvas);
+    followPicture(`painted ${painted.view.id}`, picture.canvas);
     playSound(state, picture.info);
   }
 }
@@ -91,6 +94,7 @@ function drawPlaceWithoutPainting({ hour, sunTimes }) {
   hidePainted();
   drawPlainSky(getSkyColors(hour, sunTimes), getWeatherLook().cloudCover);
   drawGlobeOver();
+  showSceneName(null);
   followPicture("sky");
   playSound(null);
 }
@@ -114,9 +118,9 @@ function isWaitingForFacts(realTime) {
   return false;
 }
 
-// The last step of a frame: the shade behind the title reads the finished picture.
-// kind: "globe", "painted" or "sky". paintedCanvas: the painting that shows, or null. globeCanvas: the painted globe over all of
-// them, or null.
+// The last step of a frame: the color of the title and its shade, which read the finished picture.
+// kind: "globe", "sky", or "painted" and the id of the view. paintedCanvas: the painting that shows, or null. globeCanvas: the
+// painted globe over all of them, or null.
 function followPicture(kind, paintedCanvas = null, globeCanvas = null) {
   // After a jump in time the picture is another one too.
   const halfHour = Math.round(getCurrentHour(getPageTime()) * 2);
@@ -184,6 +188,7 @@ export function drawFrame() {
     hidePainted();
     const globeCanvas = drawGlobe(getPageTime());
     placeCityButtons();
+    showSceneName(null);
     followPicture("globe", null, globeCanvas);
     playSound(null);
     return;
@@ -207,9 +212,11 @@ function drawScene() {
   const painted = getPaintedScene(getSceneInView());
   // The wait comes first: a question for a view starts to load its art, and a guess can be the wrong view.
   if (isWaitingForFacts(realTime)) {
-    // The last picture stays.
     if (!hasShownPainting || getGlobeShareOnScreen() > 0) {
       drawPlaceWithoutPainting(sky);
+    } else {
+      // The last picture stays, but it is not the one of this place.
+      showSceneName(null);
     }
     return;
   }

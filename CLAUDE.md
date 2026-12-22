@@ -28,7 +28,7 @@ The name on the page and in the docs is Postcard Earth. The repo, the address, `
 - **The title** stands in the lower left corner of every view, on every screen: the time without seconds, the place and the weather. The seconds show on hover, focus or a tap.
 - **One small menu** in the lower right corner, closed at the start, that hides itself. One Now button. Speeds: Pause, Real, 1 min/s, 10 min/s, 1 h/s, no 2x or 5x. On the globe the season, the tour and the sky hide.
 - **An upright screen** shows the middle of the picture, with a small rotate hint that can be closed. No forced rotation.
-- **Text** on the picture uses the pixel font (`ui/pixel-font.js`) and the thin lines of the title, and the menu the font of the system.
+- **Text:** the title uses Jost (`src/fonts/jost/`), the city names on the globe the pixel font (`ui/pixel-font.js`), and the menu the font of the system.
 
 ## Rules that break things when you forget them
 

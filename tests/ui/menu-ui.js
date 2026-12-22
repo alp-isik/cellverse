@@ -376,7 +376,7 @@ describe("About in the settings tab", () => {
     assert.equal(await getAboutTop(), topClosed);
     // The credits link to their sources.
     const links = await page.$$eval("#about-credits a", (anchors) => anchors.length);
-    assert.equal(links, 8);
+    assert.equal(links, 9);
     await page.keyboard.press("Enter");
     assert.equal(await page.isVisible("#menu-keys"), true);
     assert.equal(await page.isVisible("#about-credits"), false);

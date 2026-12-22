@@ -68,7 +68,9 @@ describe("the title", () => {
           );
           assert.ok(box.y + box.height <= viewport.height, `${part} ends under the screen`);
         }
-        assert.ok(clock.y + clock.height < place.y + place.height, "the place is under the time");
+        const weather = await getBox("weather-line");
+        assert.ok(weather.x + weather.width <= button.x, "the weather reaches the menu button");
+        assert.ok(place.y + place.height <= clock.y, "the place covers the time");
       }
     });
 
@@ -83,23 +85,54 @@ describe("the title", () => {
     });
   }
 
-  it("shows the seconds only while the mouse or the keyboard is on the time", async () => {
-    const countLitPixels = () =>
-      page.evaluate(() => {
-        const canvas = document.getElementById("title-text");
-        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-        return data.filter((value, i) => i % 4 === 3 && value > 0).length;
-      });
-    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
-    await page.waitForTimeout(200);
-    const without = await countLitPixels();
+  it("shows the seconds only while the mouse or the keyboard is on the time, and moves nothing", async () => {
+    const waitForSeconds = (opacity) =>
+      page.waitForFunction(
+        (value) => getComputedStyle(document.getElementById("time-seconds")).opacity === value,
+        opacity,
+      );
+    await waitForSeconds("0");
+    const weather = await getBox("weather-line");
     await page.hover("#clock");
-    const withSeconds = await countLitPixels();
-    assert.ok(withSeconds > without, "the seconds did not come");
+    await waitForSeconds("1");
+    assert.deepEqual(await getBox("weather-line"), weather);
     await page.mouse.move(600, 100);
-    assert.equal(await countLitPixels(), without);
+    await waitForSeconds("0");
     await page.focus("#clock");
-    assert.equal(await countLitPixels(), withSeconds);
+    await waitForSeconds("1");
+  });
+
+  it("keeps AM and PM away from the weather", async () => {
+    await openPage("?hour=9&weather=clear&temperature=3", {
+      viewport: { width: 1280, height: 720 },
+    });
+    await importInPage("/src/ui/visitor-format.js", 'module.setTimeFormat("12h")');
+    await page.waitForFunction(() => document.getElementById("time-period").textContent !== "");
+    const gap = await page.evaluate(() => {
+      const getEdges = (id) => {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById(id));
+        return range.getBoundingClientRect();
+      };
+      return getEdges("weather-line").left - getEdges("time-period").right;
+    });
+    assert.ok(gap >= 6, `${gap} pixels`);
+    await importInPage("/src/ui/visitor-format.js", 'module.setTimeFormat("24h")');
+  });
+
+  it("gives every digit the same room, so the time stays as wide in every minute", async () => {
+    await page.evaluate(() => document.fonts.ready);
+    const getWidth = (hour) =>
+      page.evaluate(
+        async ([value]) => {
+          const { jumpToHour } = await import("/src/core/time.js");
+          jumpToHour(value);
+          await new Promise((resolve) => setTimeout(resolve, 200));
+          return document.getElementById("time").getBoundingClientRect().width;
+        },
+        [hour],
+      );
+    assert.equal(await getWidth(20 + 11.5 / 60), await getWidth(20 + 48.5 / 60));
   });
 
   it("gives a screen reader the time with the seconds, the place and the weather with the wind", async () => {
@@ -110,42 +143,30 @@ describe("the title", () => {
     assert.equal(await page.textContent("#weather-text"), "Rain 3°C, wind 20 km/h");
   });
 
-  it("makes the picture darker behind the text only as much as it needs", async () => {
-    const getStrongest = () =>
-      page.evaluate(() => {
-        const canvas = document.getElementById("title-shade");
-        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-        return data.reduce((most, value, i) => (i % 4 === 3 ? Math.max(most, value) : most), 0);
-      });
-    await openPage("?season=winter&hour=12&weather=snow");
+  // A lake with snow on the ground. Gives the letters, and how much shade lies under them.
+  const readLookOverSnow = async (hour) => {
+    const lake = "?season=winter&view=sognsvann&weather=snow&webgl=software&quality=pixel";
+    await openPage(`${lake}&hour=${hour}`, { withPaintedViews: true });
+    await page.waitForSelector("[data-view=sognsvann]:not([hidden])", { state: "attached" });
     await page.waitForTimeout(1500);
-    const onSnow = await getStrongest();
-    await openPage("?season=winter&hour=1");
-    await page.waitForTimeout(1500);
-    const atNight = await getStrongest();
-    assert.ok(onSnow > 100, `${onSnow} in snow`);
-    assert.ok(atNight < 60, `${atNight} at night`);
+    return page.evaluate(() => {
+      const title = document.getElementById("title");
+      const shades = [...document.querySelectorAll(".title-line")].map((line) =>
+        Number(getComputedStyle(line).getPropertyValue("--shade")),
+      );
+      return { ink: title.dataset.ink, shade: Math.max(...shades) };
+    });
+  };
+
+  it("has light letters with no shade at night", async () => {
+    const { ink, shade } = await readLookOverSnow(1);
+    assert.equal(ink, "light");
+    assert.ok(shade < 0.1, `${shade} at night`);
   });
 
-  it("leaves the picture around the text as it is", async () => {
-    await openPage("?season=winter&hour=12&weather=snow");
-    await page.waitForTimeout(1500);
-    // The darkest spot in the strip between the time and the edge of the window, and right of the text.
-    const strongest = await page.evaluate(() => {
-      const canvas = document.getElementById("title-shade");
-      const clock = document.getElementById("clock").getBoundingClientRect();
-      const pixels = canvas.width / window.innerWidth;
-      const getMost = (x, y, width, height) => {
-        const box = [x, y, width, height].map((value) => Math.round(value * pixels));
-        const { data } = canvas.getContext("2d").getImageData(...box);
-        return data.reduce((most, value, i) => (i % 4 === 3 ? Math.max(most, value) : most), 0);
-      };
-      return [
-        getMost(0, clock.top, clock.left / 2, clock.height),
-        getMost(clock.right + clock.left / 2, clock.top, clock.width, clock.height),
-      ];
-    });
-    assert.deepEqual(strongest, [0, 0]);
+  it("has a shade under light letters, or dark ink, over snow", async () => {
+    const { ink, shade } = await readLookOverSnow(12);
+    assert.ok(ink === "dark" || shade > 0.1, `${ink} with ${shade}`);
   });
 });
 

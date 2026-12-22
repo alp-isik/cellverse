@@ -8,6 +8,7 @@ import { HORIZON } from "./places.js";
 
 export const highland = {
   id: "highland",
+  name: "A high salt lake",
   isWhole: true,
   hasBare: true,
   // Green, bare earth, snow and ice follow the rain and the warmth of each month (see getHighLandYear in season-stage.js).

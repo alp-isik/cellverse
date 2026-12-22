@@ -1,32 +1,36 @@
-// The shade behind the title: a soft dark edge that follows each letter, like under the subtitles of a film. It is only
-// as strong as the text needs there: nearly nothing over a night, more over a bright sky or snow. So the cream text
-// always has a contrast of at least 4.5:1 (WCAG AA), and the picture between the letters stays as it is.
+// The color of the title: light letters, and dark ink over a picture that is bright all over there, like snow. Where the picture
+// behind a line is not dark enough for the light ones, a soft shade follows its letters, only as strong as they need. So the text
+// always has a contrast of at least 4.5:1 (WCAG AA), and mostly there is no shade to see. title.css has its shape.
 
-import { canvas as background } from "../world/drawing/canvas.js";
-import { PIXELS_PER_UNIT } from "./title-layout.js";
+import { canvas as background, getCoverScale } from "../world/drawing/canvas.js";
 
-const SHADE = [8, 12, 28];
-// The lightest a pixel behind the cream text may be (relative luminance), for a contrast of 4.7:1.
-const LIGHTEST_BEHIND = 0.155;
-// How soft the edge of a letter is, in pixels of the title canvas. A thin line gives a weak shadow, so it is laid down
-// some times.
-const SOFTNESS = 9;
-const LAYERS = 10;
-// How far around a box its shade can reach, in units.
-const REACH = 8;
+// color: the letters. shade: what lies under them. The same colors as in title.css.
+const INKS = {
+  light: { color: [255, 246, 228], shade: [8, 12, 28] },
+  dark: { color: [20, 26, 44], shade: [238, 242, 250] },
+};
+// A bit more than the 4.5:1 of WCAG AA, for what moves between 2 checks.
+const CONTRAST = 4.7;
+// Single bright or dark specks behind a line do not count, like a flake or a gap between leaves.
+const SPECKS = 0.01;
+const STRENGTH_STEP = 0.02;
+const MOST_STRENGTH = 0.9;
+// Dark ink comes only where it needs no more shade than this, because a light shade looks like fog. Once it shows, it stays until
+// it needs more: else a cloud could turn the letters back and forth.
+const INK_COMES = 0.06;
+const INK_GOES = 0.24;
+// The dark corner does so much of the work, and the shade around the letters the rest.
+const CORNER_SHARE = 0.6;
+// How much of the dark corner there is where the lines end, and as how many full layers the ones of the shade count, right
+// beside a letter. Both measured on the page.
+const CORNER_AT_LINES = 0.6;
+const FULL_LAYERS = 0.85;
 // The picture changes slowly, and to read it back from the graphics card takes time.
 const CHECK_SECONDS = 1;
-const LEAST_CHANGE = 0.02;
 
-const shadeCanvas = document.getElementById("title-shade");
+const title = document.getElementById("title");
 const reader = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-
-// The boxes of the text in units from the left and top edge of the window, with the soft shape of the text of each at
-// full strength (halo), and how strong the shade is behind it.
-let boxes = [];
-let halos = [];
-let strengths = [];
-let windowSize = { width: 0, height: 0, scale: 1 };
+let ink = null;
 let lastCheckMs = -Infinity;
 let lastKind = "";
 
@@ -39,126 +43,80 @@ function getLuminance([r, g, b]) {
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
 
-// How strong the shade must be, from 0 to 1, so that the lightest of these pixels stays behind the text.
-export function getShadeStrength(pixels) {
+function getContrast(first, second) {
+  const [low, high] = [getLuminance(first), getLuminance(second)].sort((a, b) => a - b);
+  return (high + 0.05) / (low + 0.05);
+}
+
+// How strong the shade of an ink must be, from 0 to 0.9, so that its letters are easy to read on these pixels.
+export function getShadeStrength(pixels, inkName) {
+  const { color, shade } = INKS[inkName];
   const sorted = pixels
-    .map((color) => ({ color, light: getLuminance(color) }))
-    .sort((a, b) => a.light - b.light);
-  const { color } = sorted[Math.floor(sorted.length * 0.995)];
-  for (let strength = 0.12; strength < 0.9; strength += 0.02) {
-    const shaded = color.map((value, i) => value + (SHADE[i] - value) * strength);
-    if (getLuminance(shaded) <= LIGHTEST_BEHIND) {
+    .map((pixel) => ({ pixel, light: getLuminance(pixel) }))
+    .sort((a, b) => (inkName === "light" ? b.light - a.light : a.light - b.light));
+  // The pixel that is the most like the letters.
+  const { pixel } = sorted[Math.floor(sorted.length * SPECKS)];
+  for (let strength = 0; strength < MOST_STRENGTH; strength += STRENGTH_STEP) {
+    const shaded = pixel.map((value, i) => value + (shade[i] - value) * strength);
+    if (getContrast(color, shaded) >= CONTRAST) {
       return strength;
     }
   }
-  return 0.9;
+  return MOST_STRENGTH;
 }
 
-// The pixels that show behind a box now. layers: the canvases that show, the lowest first. Each covers the window.
-function readBehind(box, layers) {
-  const width = Math.ceil(box.width);
-  const height = Math.ceil(box.height);
-  reader.canvas.width = width;
-  reader.canvas.height = height;
+// The ink for the whole title, "light" or "dark". lines: the pixels behind each line. oldInk: the one that shows, or null.
+export function pickInk(lines, oldInk) {
+  const most = Math.max(...lines.map((pixels) => getShadeStrength(pixels, "dark")));
+  return most <= (oldInk === "dark" ? INK_GOES : INK_COMES) ? "dark" : "light";
+}
+
+// The pixels that show behind a box of the page now, one for each unit of the picture. layers: the canvases that show, the
+// lowest first. Each covers the window.
+function readBehind({ left, top, width, height }, layers) {
+  const scale = getCoverScale();
+  const [columns, rows] = [width, height].map((size) => Math.max(1, Math.ceil(size / scale)));
+  reader.canvas.width = columns;
+  reader.canvas.height = rows;
   for (const layer of layers) {
-    const zoom = Math.max(windowSize.width / layer.width, windowSize.height / layer.height);
-    const left = (layer.width - windowSize.width / zoom) / 2;
-    const top = (layer.height - windowSize.height / zoom) / 2;
-    reader.drawImage(
-      layer,
-      left + box.x / zoom,
-      top + box.y / zoom,
-      width / zoom,
-      height / zoom,
-      0,
-      0,
-      width,
-      height,
-    );
+    const zoom = Math.max(window.innerWidth / layer.width, window.innerHeight / layer.height);
+    const x = (layer.width - window.innerWidth / zoom) / 2 + left / zoom;
+    const y = (layer.height - window.innerHeight / zoom) / 2 + top / zoom;
+    reader.drawImage(layer, x, y, width / zoom, height / zoom, 0, 0, columns, rows);
   }
-  const { data } = reader.getImageData(0, 0, width, height);
-  return Array.from({ length: width * height }, (_, i) => [...data.subarray(i * 4, i * 4 + 3)]);
-}
-
-// The part of the title canvas that the shade of a box can reach, in its pixels.
-function getPart(box) {
-  return [box.x - REACH, box.y - REACH, box.width + 2 * REACH, box.height + 2 * REACH].map(
-    (value) => Math.round(value * PIXELS_PER_UNIT),
-  );
-}
-
-// Draws only the shadow of the text in a box: the text itself stays left of the canvas.
-function makeHalo(textCanvas, box) {
-  const part = getPart(box);
-  const [, , width, height] = part;
-  const halo = document.createElement("canvas");
-  halo.width = width;
-  halo.height = height;
-  const ctx = halo.getContext("2d");
-  ctx.shadowColor = `rgb(${SHADE.join(" ")})`;
-  ctx.shadowBlur = SOFTNESS;
-  ctx.shadowOffsetX = width;
-  // Only the text of this box, not of the one next to it.
-  const [top, bottom] = [REACH, REACH + box.height].map((value) => value * PIXELS_PER_UNIT);
-  for (let layer = 0; layer < LAYERS; layer++) {
-    ctx.drawImage(
-      textCanvas,
-      part[0],
-      part[1] + top,
-      width,
-      bottom - top,
-      -width,
-      top,
-      width,
-      bottom - top,
-    );
-  }
-  return halo;
-}
-
-function drawShade() {
-  shadeCanvas.width = Math.ceil(windowSize.width * PIXELS_PER_UNIT);
-  shadeCanvas.height = Math.ceil(windowSize.height * PIXELS_PER_UNIT);
-  const ctx = shadeCanvas.getContext("2d");
-  boxes.forEach((box, i) => {
-    ctx.globalAlpha = strengths[i] ?? 0;
-    ctx.drawImage(halos[i], getPart(box)[0], getPart(box)[1]);
-  });
-}
-
-// The text is another one, or has a new place or size: the shade follows with the next frame. size: the window in units.
-export function placeShade(textCanvas, newBoxes, size) {
-  halos = newBoxes.map((box) => makeHalo(textCanvas, box));
-  const isSame = JSON.stringify([boxes, windowSize]) === JSON.stringify([newBoxes, size]);
-  if (isSame) {
-    drawShade();
-    return;
-  }
-  boxes = newBoxes;
-  windowSize = size;
-  strengths = [];
-  lastCheckMs = -Infinity;
+  const { data } = reader.getImageData(0, 0, columns, rows);
+  return Array.from({ length: columns * rows }, (_, i) => [...data.subarray(i * 4, i * 4 + 3)]);
 }
 
 // Runs right after each drawing (see frame-loop.js): only then the graphics card still has the picture. paintedCanvas:
 // the painted view under #background, or null. topCanvas: the painted globe over both, or null. kind: what shows, like
-// "globe 26": another kind is another picture, so the shade follows at once.
+// "globe 26": another kind is another picture, so the title follows at once.
 export function updateShade(paintedCanvas, topCanvas, kind) {
   const now = performance.now();
-  const isSameSoon = kind === lastKind && now - lastCheckMs < CHECK_SECONDS * 1000;
-  if (boxes.length === 0 || isSameSoon) {
+  if (kind === lastKind && now - lastCheckMs < CHECK_SECONDS * 1000) {
     return;
   }
   lastKind = kind;
   lastCheckMs = now;
   const layers = [paintedCanvas, background, topCanvas].filter((layer) => layer !== null);
-  const needed = boxes.map((box) => getShadeStrength(readBehind(box, layers)));
-  const isSame =
-    strengths.length === needed.length &&
-    needed.every((strength, i) => Math.abs(strength - strengths[i]) < LEAST_CHANGE);
-  if (isSame) {
+  const lines = [...title.querySelectorAll(".title-line")]
+    .map((element) => ({ element, box: element.getBoundingClientRect() }))
+    .filter(({ box }) => box.width > 0 && box.height > 0)
+    .map(({ element, box }) => ({ element, pixels: readBehind(box, layers) }));
+  if (lines.length === 0) {
     return;
   }
-  strengths = needed;
-  drawShade();
+  ink = pickInk(
+    lines.map(({ pixels }) => pixels),
+    ink,
+  );
+  title.dataset.ink = ink;
+  const strengths = lines.map(({ pixels }) => getShadeStrength(pixels, ink));
+  // A light corner would look like fog.
+  const corner = ink === "light" ? CORNER_SHARE * Math.max(...strengths) : 0;
+  title.style.setProperty("--corner", corner.toFixed(3));
+  lines.forEach(({ element }, i) => {
+    const rest = Math.max(0, 1 - (1 - strengths[i]) / (1 - corner * CORNER_AT_LINES));
+    element.style.setProperty("--shade", (1 - (1 - rest) ** (1 / FULL_LAYERS)).toFixed(3));
+  });
 }

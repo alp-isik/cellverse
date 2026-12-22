@@ -12,7 +12,7 @@ The painting is 1536 x 864 (16:9), on a sheet of 1536 x 1024 with a black bar of
 - **Noon light from the upper left.** No mist, no rays, no sunset: code makes them.
 - **Empty.** No people, animals, boats, clouds, birds, waves, or anything else that moves or changes. The sky is one flat light blue with a hard edge to the land.
 - **Calm water** in its own colors: deep, shallow, paler toward the horizon. White surf at rocks is fine, the tool takes it out. A river with a tide is painted at low water.
-- **Nothing important in the lower left corner** (190 x 60 units): the title stands there.
+- **Nothing important in the lower left corner** (190 x 80 units): the title stands there.
 - **Leafy trees** need a second painting with bare trees, where every trunk stays on its pixels. Snow, autumn colors and dry grass come from code. With only some trees, `draw_bare_trees` in `bare_trees.py` draws them (it needs the trunk, foot and height of each), and `fill_behind` paints what stands behind. A big near tree needs longer last twigs (`finest`), or its crown is a brown blob. `damstredet_winter.py` takes leaves and flowers off a wall and lets its boards and bricks go on (`borrow`).
 - **A wet and a dry season** need a second painting too. Paint the green one first, and give it as the model for the dry one. Where the 2 do not meet, `fix_bare` in the list keeps the first.
 - **Flowers of one season** may be in the painting: the mask calls them `flower`, and out of their season each shows the grass beside it (`uBloom`, see the hills).
@@ -44,7 +44,9 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 - **Blue ice before the sky** has the color of the sky. `flood` takes only what hangs together with the top of the picture.
 - **A single tree before a wood** needs a depth that begins with the one of the wood and is never steep. With a hard step, mist, cloud shadows and snow each draw a disc around it.
 - **What passes behind a pier or under an arch** needs its own depth: each arch is as far away as its pier, its inside a bit farther.
-- **Snow in a city** lies on what looks up. Give `keep_snow_off` (`city_masks.py`) the walls, not the roofs.
+- **A big tree near us before a wood:** toward its edge its depth goes over into the one of the wood, and only its bright leaves stay in front (`inner` in `primrose_painting.py`). Else mist draws its outline as a hard line, most of all in winter.
+- **Snow in a city** lies on what looks up. Give `keep_snow_off` (`city_masks.py`) the walls, not the roofs. Bare trees need `frost_trees`, or a wood is one white wall.
+- **What the painting has wrong or misses** can be drawn by code before the masks are made: the lamps and the pier of the Thames (`thames_lamps.py`, `thames_pier.py`), the 3 white blocks at Primrose Hill (`draw_blocks`).
 - **Falling water** (`falling_water.py`): each pixel says how long ago its water left the edge, and from which column. So the threads go around each rock and get faster.
 - **The lights of a city** stand in `tools/painted/lights/<view>.json`: each window and lamp. After a repair of the painting, check that list too, or a light glows where nothing is.
 - **A big lit hall** is not one flat color: paint its floors, columns and back wall into the glass (`light_opera` in `bjorvika_painting.py`). Its light on the water is wide and soft, the one of a lamp thin.
@@ -55,6 +57,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 
 | Field                                                                                                  | What it says                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                                                                                                 | What the title calls it. A real place: its real name, as people there write it ("Vøyenfallene, Akerselva"). A painting of a kind of land: what it is ("A fjord")                                                                                                                                                                          |
 | `water`                                                                                                | One of `whole/shaders/`: `SEA` (from above), `SURF` (a beach), `HARBOUR` (calm water, wet stones), `STREAM_WATER`, `WATERFALL`, `POND` (still, dries up), `FOUNTAIN`, `ICE_SEA` (freezes), `RIVER` (a city river with a tide), or an own one from `RIVER_PARTS` (`views/sognsvann/water.js`). `isFreshWater`: it freezes near the sea too |
 | `horizon`, `skyRow`, `skyStretch`                                                                      | Where the sky ends, and how much of it a low strip shows                                                                                                                                                                                                                                                                                  |
 | `compass: { middle, wide }`                                                                            | Which way it looks, in degrees from the north over the east, and how much of the horizon it shows. Then the sun, the moon, the stars and the wind are right. **Every real place needs it.** Without it, the view looks to the noon sun                                                                                                    |
@@ -92,7 +95,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 ## 5. A city with views of its own
 
 1. **Each view** as above, with a `compass`, and without `city` in its `view.js`.
-2. **An entry in `src/painted/cities/cities.js`**: the outline of the city, and its views with a `name` and `shows` (the light and the weather when it is at its best). The first one that fits shows, so the last one has no `shows`. The order is also the one of the arrows.
+2. **An entry in `src/painted/cities/cities.js`**: the outline of the city, and its views with `shows` (the light and the weather when it is at its best). The first one that fits shows, so the last one has no `shows`. The order is also the one of the arrows.
 3. **An entry in `src/place/start-city.js`**, in the same order. A first visit from its time zone then opens on it.
 4. **Look at it** with `?city=`, from the search and from the globe, by day, at night, in rain and in snow.
 

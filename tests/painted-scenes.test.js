@@ -2,7 +2,13 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CITIES } from "../src/painted/cities/cities.js";
-import { getCityScenes, getPaintedScene, stepCityScene } from "../src/painted/painted-scenes.js";
+import {
+  getCityScenes,
+  getPaintedScene,
+  getSceneLine,
+  getSceneText,
+  stepCityScene,
+} from "../src/painted/painted-scenes.js";
 import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
 import {
   hasCoolSummerAt,
@@ -348,7 +354,7 @@ describe("getPaintedScene", () => {
     Object.assign(place, LONDON);
     history.replaceState(null, "", "/?weather=rain");
     expect(getViewOf("autumn")).toBe("thames");
-    expect(getCityScenes()).toEqual({ count: 2, index: 1, name: "the Thames at Westminster" });
+    expect(getCityScenes()).toMatchObject({ count: 2, index: 1, view: { id: "thames" } });
     stepCityScene(1);
     expect(getCityScenes().index).toBe(0);
     expect(getViewOf("autumn")).toBe("primrose");
@@ -380,5 +386,35 @@ describe("getPaintedScene", () => {
     getLandAt.mockReturnValue(FLAT_COAST);
     history.replaceState(null, "", "/?view=forest");
     expect(getViewOf("winter")).toBe("forest");
+  });
+});
+
+describe("the name of a scene", () => {
+  // Every folder of src/painted/views, so a new view cannot be forgotten.
+  const files = import.meta.glob("../src/painted/views/*/view.js", { eager: true });
+  const views = Object.values(files).map((module) => Object.values(module).find(({ id }) => id));
+  const getView = (id) => views.find((view) => view.id === id);
+
+  it("is there for every view, short enough for a phone, and no two are the same", () => {
+    expect(views.length).toBeGreaterThan(20);
+    for (const { id, name } of views) {
+      expect(name, id).toMatch(/^\p{Lu}.{3,29}$/u);
+    }
+    expect(new Set(views.map(({ name }) => name)).size).toBe(views.length);
+  });
+
+  it("is the name alone for a real place", () => {
+    expect(getSceneLine(getView("sognsvann"))).toBe("Sognsvann");
+    expect(getSceneText(getView("sognsvann"), "Oslo, Norway")).toBe("Sognsvann, Oslo, Norway");
+    for (const { view } of CITIES.flatMap((city) => city.views)) {
+      expect(getSceneLine(view)).toBe(view.name);
+    }
+  });
+
+  it("never says that a landscape that is no real spot lies at the place", () => {
+    expect(getSceneText(getView("fjord"), "Bergen, Norway")).toBe(
+      "A fjord under the sky of Bergen, Norway",
+    );
+    expect(getSceneText(getView("sky"), "Berlin, Germany")).toBe("The sky over Berlin, Germany");
   });
 });

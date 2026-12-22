@@ -4,5 +4,6 @@
 
 export const sky = {
   id: "sky",
+  name: "The sky",
   isSky: true,
 };

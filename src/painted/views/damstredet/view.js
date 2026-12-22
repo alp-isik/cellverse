@@ -6,6 +6,7 @@ import { HORIZON, LAMPS } from "./places.js";
 
 export const damstredet = {
   id: "damstredet",
+  name: "Damstredet",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
@@ -23,7 +24,6 @@ export const damstredet = {
   // Maples and lilacs turn yellow.
   autumnRed: 0.4,
   cloudShade: 0.4,
-  snowNeedsCold: true,
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },
   lamps: LAMPS.map(({ x, foot, size }) => ({ x, y: foot, radius: 120 * size, power: 0.6 })),

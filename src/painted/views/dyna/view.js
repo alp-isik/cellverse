@@ -7,6 +7,7 @@ import { OPEN_FJORD } from "./water.js";
 
 export const dyna = {
   id: "dyna",
+  name: "Dyna lighthouse",
   isWhole: true,
   hasBare: true,
   hasBirds: true,
@@ -26,7 +27,6 @@ export const dyna = {
   hasMistBanks: true,
   autumnRed: 0.3,
   cloudShade: 0.6,
-  snowNeedsCold: true,
   lamps: [{ x: LANTERN.x, y: LANTERN.y, radius: 34, power: 0.45 }],
   makeLife,
 };

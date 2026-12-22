@@ -216,8 +216,23 @@ function pickLandView(sceneName, { land, waterKind, isCity }) {
   return lake;
 }
 
-// The views of the city that shows, for the arrows of the page (see ui/scene-switch.js): { count, index (of the one that shows),
-// name }, or null when there is nothing to choose.
+// The line over the name of the place in the title (see ui/scene-name.js). A landscape that is no real spot has the true sun,
+// stars and weather of the place, so it says that, and not that it lies there: "A fjord under the sky of", and under it
+// "Bergen, Norway".
+export function getSceneLine(view) {
+  if (Object.hasOwn(CITY_VIEWS, view.id)) {
+    return view.name;
+  }
+  return view.isSky ? `${view.name} over` : `${view.name} under the sky of`;
+}
+
+// The scene and its place as one text, like "Sognsvann, Oslo, Norway".
+export function getSceneText(view, placeName) {
+  const line = getSceneLine(view);
+  return line === view.name ? `${line}, ${placeName}` : `${line} ${placeName}`;
+}
+
+// The views of the city that shows, for the arrows of the page (see ui/scene-switch.js): { count, index and view of the one that shows }, or null when there is nothing to choose.
 export function getCityScenes() {
   const { city, view } = cityNow;
   const isTestView = getTestValue("view") !== null;
@@ -227,7 +242,7 @@ export function getCityScenes() {
   // At once after a click, also while the art is still on its way.
   const shown = cityNow.chosen ?? view;
   const index = city.views.findIndex((one) => one.view === shown);
-  return { count: city.views.length, index, name: city.views[index].name };
+  return { count: city.views.length, index, view: shown };
 }
 
 // Loads the scene after this one when this one is there, so the next click finds it. The first start of a view takes seconds.

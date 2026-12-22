@@ -8,6 +8,7 @@ import { HORIZON, RIVER as RIVER_LEVEL } from "./places.js";
 
 export const thames = {
   id: "thames",
+  name: "The Thames at Westminster",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
@@ -16,8 +17,8 @@ export const thames = {
   focus: 372,
   water: RIVER,
   waterLevel: RIVER_LEVEL,
-  // The brown green of the river.
-  shallow: [0.27, 0.35, 0.33],
+  // The grey brown of the river: it carries mud with each tide.
+  shallow: [0.35, 0.355, 0.3],
   horizon: HORIZON,
   // The sun goes down behind the roofs.
   skyRow: 200,

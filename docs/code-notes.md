@@ -22,7 +22,7 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 3. `painted-state.js` turns the app into plain numbers: the light, the weather, the wind, the season, the moon. It is the only file that reads the app for a painted view, so the engines know no place, no clock and no menu.
 4. `picture-flow.js` lets those numbers go softly to where they should be. The menu and the weather jump, the picture does not.
 5. The engine draws on a canvas of its own under `#background`. Until the painting is there, `#background` shows the plain sky of the hour over dark land (`drawPlainSky`).
-6. The globe draws over both. Last, `ui/title-shade.js` darkens the picture around the letters of the title.
+6. The globe draws over both. Last, `ui/title-shade.js` reads the picture under the title, to pick the color of the letters and their shade.
 
 ## The painted views
 
@@ -61,7 +61,8 @@ How to make one: [painted-views.md](painted-views.md).
 
 ## The page around the picture
 
-- The title is drawn on a canvas (`title.js`, `hairline-time.js`), with real buttons over it. Its dark edge is only as strong as a contrast of 4.5:1 needs.
+- The title is text on the page (`title.js`, `styles/title.css`) in the font Jost. `scene-name.js` shows the name of the scene in it, from the `name` in `view.js`, together with the round buttons.
+- `title-shade.js` picks light letters, or dark ink over snow and sand, and gives them only as much shade as a contrast of 4.5:1 needs. It runs at the end of a frame, because the canvas of the graphics card is empty after it.
 - The time format and the units follow the country of the visitor's time zone (`visitor-format.js`), because a page cannot read the region setting of the computer.
 - All tabs of the menu lie on top of each other in one grid cell, so the menu keeps its height. A line that cannot wrap makes every tab as wide as itself.
 - Values the browser saved can be old or broken, so `core/storage.js` checks each one.

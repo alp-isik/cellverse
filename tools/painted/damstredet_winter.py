@@ -8,22 +8,28 @@ from painted_pieces import grow
 from whole_painting import SHEET_TOP, clean, make_noise, widen
 
 # Shapes on the sheet, as a picture viewer shows them.
-# The 2 old trunks on the slope, and the edge of the slope behind the black house.
+# The 2 old trunks on the slope with their boughs, and the edge of the slope behind the black house.
 TRUNKS = [
     [(8, 78), (44, 78), (47, 200), (46, 270), (10, 270), (12, 200)],
-    [(92, 158), (122, 168), (126, 200), (120, 250), (112, 285), (86, 312), (80, 300), (92, 230)],
+    [
+        *((92, 178), (99, 140), (105, 78), (113, 78), (112, 130), (117, 152), (146, 137)),
+        *((172, 104), (177, 107), (152, 146), (124, 168), (126, 200), (120, 250), (112, 285)),
+        *((86, 312), (80, 300), (92, 230)),
+    ],
 ]
 SLOPE_EDGE = [(0, 250), (60, 262), (106, 286), (140, 300)]
 # The bare trees: the column of the trunk, the row of its foot, and how high each one is.
 HILL_TREES = [
-    *((28, 200, 290), (106, 215, 260), (66, 290, 170), (176, 262, 170), (250, 240, 130)),
-    (318, 246, 110),
+    *((28, 140, 250), (108, 100, 150), (174, 107, 120), (66, 290, 250), (168, 262, 330)),
+    *((236, 240, 220), (296, 246, 150), (340, 252, 110)),
 ]
 STREET_TREE = (745, 694, 176)
 SHRUB = [
-    *((1296, 772, 230), (1330, 776, 320), (1372, 776, 400), (1412, 776, 440), (1452, 776, 470)),
-    *((1488, 776, 480), (1526, 776, 440)),
+    *((1296, 772, 210), (1334, 776, 290), (1378, 778, 350), (1424, 780, 410), (1474, 780, 430)),
+    (1522, 780, 400),
 ]
+# The garden rises behind it: the upper edge of the ground, from the corner of the white house on.
+BANK = [(1350, 526), (1390, 516), (1440, 511), (1490, 496), (1536, 490)]
 # The walls of the black and yellow house: its boards end on this row, and its bricks begin on the next one.
 HOUSE = (106, 300, 598, 760)
 BOARDS_END, BRICKS = 506, 516
@@ -47,7 +53,7 @@ GABLE = [(1176, 395), (1262, 340), (1350, 394), (1350, 762), (1176, 762)]
 FOOT = [(1176, 762), (1350, 762), (1350, 800), (1176, 812)]
 FRONT = [(1140, 670), (1176, 670), (1176, 762), (1140, 754)]
 # The yellow house down the street, behind the tree: its roof, its wall and its door.
-FAR_ROOF = [(700, 526), (776, 531), (800, 545), (852, 597), (724, 597)]
+FAR_ROOF = [(676, 524), (776, 531), (800, 545), (852, 597), (724, 608), (690, 570)]
 FAR_WALL = [(722, 597), (800, 597), (800, 692), (722, 698)]
 FAR_DOOR = (757, 640, 781, 692)
 
@@ -74,7 +80,8 @@ def get_shifts(across, down, most):
 
 
 def draw_winter(p, s, plants, flowers, sky, posts):
-    """Gives p.bare. plants: what loses its leaves. flowers: the garden. posts: what stands before them."""
+    """Gives the colors of p.bare, the twigs, where the sky shows between them, the twigs beyond the leaves, and the ground of the
+    slopes. plants: what loses its leaves. flowers: the garden. posts: what stands before them."""
     noise = make_noise(p.shape, 3, 2.4, 31)[..., None]
     large = make_noise(p.shape, 22, 12, 32)[..., None]
     litter = np.array([70, 60, 54]) + 52 * noise + 26 * large
@@ -94,37 +101,38 @@ def draw_winter(p, s, plants, flowers, sky, posts):
     red = p.on_sheet(*FOOT) & (p.rgb[..., 0] > p.rgb[..., 1] + 40) & (s.x > 1282) & ~gone
     bare = borrow(bare, foot, red, get_shifts(9, 6, 9))
 
-    # The slope behind the houses: dry leaves on dark earth, and its rocks.
-    shade = 0.72 + 0.5 * large
+    # The slope behind the houses: dry leaves on the ground.
     slope = gone & (s.x < 140) & (s.y > s.at(SLOPE_EDGE)) & ~((s.x > 105) & (s.y > 300))
-    rock = s.box(14, 325, 100, 425) & (np.ptp(p.rgb, -1) < 44) & (p.light > 0.34)
-    slope &= ~clean(rock, 3)
-    # The flowers before its lower half leave only dry leaves there.
-    clumps = make_noise(p.shape, 7, 4, 41)
-    dry = np.where(s.y > 436, 0.1 + 0.7 * clumps, p.light)[..., None] * [96, 80, 66] + [44, 36, 32]
-    bare = np.where(slope[..., None], dry * shade, bare)
-    bare = np.where((gone & clean(rock, 3))[..., None], p.rgb, bare)
+    ground = np.array([104, 88, 74]) * (0.72 + 0.4 * large) + 30 * (noise - 0.5)
+    fallen = np.clip(5 * make_noise(p.shape, 2.6, 1.8, 40)[..., None] - 3, 0, 0.8)
+    ground += fallen * ([164, 112, 54] * (0.6 + 0.6 * noise) - ground)
+    bare = np.where(slope[..., None], ground, bare)
     between = gone & s.box(0, 640, 270, 716)
     bare = np.where(between[..., None], 0.62 * litter, bare)
-    # The far shrub is one haze of twigs below, and thin at its top.
+    # Behind the shrub the garden rises, and over it is the sky.
     behind = gone & (s.x > 1350) & (s.y < 800)
-    share = np.interp(s.y, [340, 470, 560], [0.3, 0.5, 0.95])
-    haze = np.array([92, 82, 88]) + 58 * noise + 24 * large
-    haze *= np.interp(s.y, [560, 760], [1, 0.6])[..., None]
-    bare = np.where(behind[..., None], haze, bare)
-    open_ = behind & (noise[..., 0] > share)
+    bank = behind & (s.y > s.at(BANK) - 7 * large[..., 0])
+    bare = np.where(bank[..., None], ground, bare)
+    open_ = behind & ~bank
     open_ |= gone & ((s.x < 420) & (s.y <= s.at(SLOPE_EDGE)) & (s.y < 300))
     open_ |= gone & s.box(1340, 280, 1351, 396)
 
-    trees = np.minimum(
-        draw_bare_trees(p.shape, move(HILL_TREES), 8, finest=0.17, wide=0.1)[..., 0],
-        np.minimum(
-            draw_bare_trees(p.shape, move([STREET_TREE]), 5, finest=0.11, wide=0.14)[..., 0],
-            draw_bare_trees(p.shape, move(SHRUB), 12, finest=0.14, wide=0.06)[..., 0],
-        ),
+    kinds = (
+        # The trees, a seed, how long their last twigs are, how thick they are, and how uneven.
+        (HILL_TREES, 8, 0.12, 0.07, 0.3),
+        ([STREET_TREE], 5, 0.11, 0.14, 0),
+        (SHRUB, 12, 0.17, 0.05, 0.25),
+    )
+    trees = np.min(
+        [
+            draw_bare_trees(p.shape, move(places), seed, finest, wide, uneven)[..., 0]
+            for places, seed, finest, wide, uneven in kinds
+        ],
+        0,
     )
     climbers = draw_bare_trees(p.shape, move(CLIMBERS), 3, finest=0.16, wide=0.05)[..., 0]
-    is_twig = trees < 0.62
+    # Before the ground only the boughs show: a thin twig there would be a dot.
+    is_twig = trees < np.where(slope | bank, 0.36, 0.62)
     # Twigs reach a little beyond the leaves of summer, but only before the sky.
     reach = is_twig & sky & widen(plants, 14)
     twigs = is_twig & (plants | reach) & ~posts
@@ -132,15 +140,19 @@ def draw_winter(p, s, plants, flowers, sky, posts):
     bare = np.where(twigs[..., None], bark, bare)
     stems = flowers & (climbers < 0.6) & s.box(360, 520, 520, 745)
     bare = np.where(stems[..., None], [96, 72, 58], bare)
-    bare = draw_garden(p, s, bare, flowers, noise)
+    bare, dry_stems = draw_garden(p, s, bare, flowers, noise)
     for trunk in TRUNKS:
         own = p.on_sheet(*trunk)
         wood = own & (p.rgb[..., 0] > p.rgb[..., 1] + 7) & (p.light < 0.36)
         whole = borrow(p.rgb, own & ~wood, wood, [(0, i) for i in (-24, 24, -48, 48, -72, 72, -96)])
+        # High up only leaves are painted: a bough has the brown of the drawn ones there.
+        is_wood = whole[..., 0] > whole[..., 1] + 14
+        whole = np.where(is_wood[..., None], whole, 0.7 * BARK + 30 * (noise - 0.5))
         bare = np.where(own[..., None], whole, bare)
         open_ &= ~own
         twigs |= own & plants
-    return bare, twigs, open_ & ~twigs, reach
+    twigs |= dry_stems
+    return bare, twigs, open_ & ~twigs, reach, (slope | bank | between) & ~twigs
 
 
 def move(trees):
@@ -180,7 +192,7 @@ def clear_far_house(p, s, bare, gone):
 
 
 def draw_garden(p, s, bare, flowers, noise):
-    """The trellis with dry stems, and dark earth in the bed."""
+    """The trellis with dry stems, and dark earth in the bed. Gives the colors, and where the short stems are."""
     for x, top, foot in TRELLIS_POSTS:
         own = flowers & s.box(x - 2.2, top, x + 1.8, foot)
         bare = np.where(own[..., None], np.where((s.x < x - 0.4)[..., None], 150, 116) * SLAT, bare)
@@ -195,8 +207,9 @@ def draw_garden(p, s, bare, flowers, noise):
     column = make_noise(p.shape, 1.6, 400, 37)
     high = 60 * make_noise(p.shape, 5, 400, 38)
     bed = flowers & s.box(*BED) & (s.y > top - high) & (s.y < top + 14) & (column > 0.7)
-    garden = flowers & s.box(0, 560, 262, 642) & (s.y > 640 - 1.3 * high) & (column > 0.7)
-    return np.where((bed | garden)[..., None], np.array([112, 90, 70]) + 40 * noise, bare)
+    garden = flowers & s.box(106, 560, 262, 642) & (s.y > 640 - 1.3 * high) & (column > 0.7)
+    dry = bed | garden
+    return np.where(dry[..., None], np.array([112, 90, 70]) + 40 * noise, bare), dry
 
 
 SLAT = np.array([1, 0.68, 0.46])
