@@ -52,7 +52,29 @@ MILL, LOG_HOUSE = (240, 205, 420, 520), (298, 404, 470, 550)
 ROOF = (298, 404, 470, 462)
 SECOND_MILL = (418, 366, 627, 512)
 BRIDGE = (612, 446, 1048, 532)
+PILLAR = (832, 496, 860, 532)
+# The stone wall under the log house and the terrace.
+FOUNDATION = (240, 516, 410, 600)
 RED_HOUSE = (1070, 288, 1300, 450)
+# Where snow lies on the houses, as the lower edge of each strip of it: the roofs, the rails and the deck of the terrace and
+# of the bridge, the gable and the doorstep of the log house, and the cap of the chimney.
+SECOND_ROOF = [(418, 385), (541, 386), (624, 411)]
+LEDGES = [
+    [(230, 224), (345, 219), (420, 302)],
+    [(228, 495), (283, 495)],
+    [(281, 494), (347, 509)],
+    [(281, 532), (347, 538)],
+    [(616, 471), (1048, 471)],
+    [(616, 453), (1048, 453)],
+    [(396, 453), (432, 419), (464, 463)],
+    [(1190, 296), (1226, 296)],
+]
+# The chimneys of the second mill.
+SECOND_CHIMNEYS = (475, 364, 492, 379), (520, 367, 536, 379)
+AWNINGS = (351, 264, 376, 293), (377, 285, 400, 311), (351, 326, 378, 354), (377, 343, 400, 368)
+LOG_ROOF = [(296, 456), (330, 418), (434, 410), (472, 464), (462, 466), (434, 421), (398, 455)]
+RED_ROOF = [(1072, 376), (1098, 322), (1284, 318), (1268, 366), (1266, 371)]
+CHIMNEY = (1192, 288, 1226, 341)
 TRUNK = [
     *((0, 440), (150, 420), (110, 480), (70, 560), (80, 690), (140, 790), (230, 770), (230, 800)),
     *((150, 826), (0, 828)),
@@ -85,12 +107,17 @@ def describe(p):
     walls = s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, LOG_HOUSE)
     plants = (green | (differs & ~walls)) & ~pool & ~white & ~sky
     moss = plants & ~differs & (s.y > 500)
+    # Pale leaves before a wall are no brick: they fall too.
+    pale = walls & differs & (g > 0.88 * r) & (g > b + 14)
+    plants |= widen(pale, 1) & walls & differs & ~pool & ~white & ~sky
     trees = plants & ~moss & ~s.box(*ROOF)
     trees = clean(trees, 3) & ~sky & ~pool & ~white
 
     p.set(np.ones(p.shape, bool), 'rock')
     p.set(s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, LOG_HOUSE), 'built')
     p.set(s.box(*MILL) & (s.y > 545), 'rock')
+    # Under the bridge are the tops of the rocks, and its pillar.
+    p.set(s.box(*BRIDGE) & (s.y > 497) & ~s.box(*PILLAR), 'rock')
     set_distances(p, s, green | differs, pool)
     p.set(trees, 'leaf')
     roof = s.box(*ROOF) & green
@@ -129,10 +156,30 @@ def describe(p):
     p.snow_late[moss] = -0.42
     p.snow_late[p.has('rock') & ~moss] = -0.22
     p.snow_late[stones & p.has('rock')] = -0.42
+    lay_snow(p, s, (p.has('built', 'window') | s.box(*FOUNDATION)) & ~leaves & ~roof & ~pool)
     frost_trees(p, leaves, 0.9, p.bare)
     low = leaves & (s.y > 500)
     frost_trees(p, low, 1.6, p.bare, 0.02)
     set_falls(p, s, white, pool)
+
+
+def lay_snow(p, s, houses):
+    """Snow lies on the roofs, the awnings, the rails and the sills, and not on a wall."""
+    p.snow_late[houses] = 2
+    for ledge in LEDGES:
+        low = s.at(ledge)
+        inside = (s.x > ledge[0][0]) & (s.x < ledge[-1][0])
+        p.snow_late[houses & inside & (s.y < low) & (s.y > low - 4)] = -0.2
+    roofs = s.box(*SECOND_MILL) & (s.y < s.at(SECOND_ROOF)) & ~s.boxes(*SECOND_CHIMNEYS)
+    roofs |= p.on_sheet(*RED_ROOF) & ~s.box(*CHIMNEY)
+    roofs |= s.boxes(*AWNINGS) & (p.rgb[..., 0] > 150) & (p.rgb[..., 2] < 90)
+    roofs |= p.on_sheet(*LOG_ROOF)
+    p.snow_late[houses & roofs] = -0.6
+    for building in LIGHTS['buildings']:
+        for (left, _), _, (right, low_right), (_, low_left) in building['windows']:
+            sill = s.at([(left, low_left), (right, low_right)])
+            under = (s.x > left - 1) & (s.x < right + 1) & (s.y > sill) & (s.y < sill + 4)
+            p.snow_late[houses & under] = -0.2
 
 
 def fill_spots(white):
@@ -146,7 +193,7 @@ def fill_spots(white):
 def set_distances(p, s, plants, pool):
     p.away[:] = np.interp(s.y, [440, 512, 772, 943], [7, 5.6, 3.1, 1.2])
     p.away[s.box(*SECOND_MILL)] = 11
-    p.away[s.box(*BRIDGE)] = 6
+    p.away[s.box(*BRIDGE) & ((s.y < 497) | s.box(*PILLAR))] = 6
     p.away[s.box(*RED_HOUSE)] = 7
     far_trees = plants & (s.y < 512) & (s.x > 418) & ~s.box(*RED_HOUSE)
     p.away[far_trees & (s.x < 1090)] = 8.5
@@ -171,6 +218,8 @@ def set_distances(p, s, plants, pool):
 def set_falls(p, s, white, pool):
     """Where the water falls, and where it covers the rock when the river is high."""
     rock = p.has('rock') & (s.y > 520) & (s.y < 772) & (s.x > 262)
+    # A light spot on a rock is no water.
+    white = white & widen(clean(white, 9), 6)
     wet = white | (widen(white, MORE_WATER) & rock)
     wet = clean(wet, 3) | white
     source = wet & ((s.y < 517) | s.box(*LOW_SOURCE))

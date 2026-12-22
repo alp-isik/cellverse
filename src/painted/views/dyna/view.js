@@ -26,7 +26,6 @@ export const dyna = {
   hasMistBanks: true,
   autumnRed: 0.3,
   cloudShade: 0.6,
-  snowNeedsCold: true,
   lamps: [{ x: LANTERN.x, y: LANTERN.y, radius: 34, power: 0.45 }],
   makeLife,
 };
