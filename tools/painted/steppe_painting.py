@@ -20,6 +20,8 @@ MIDDLES = {
     'shepherdLeans': 645,
     'womanFills': 1345,
     'girl': 105,
+    # Its cross stands over this column.
+    'kite': 340,
 }
 PEOPLE = 'steppe-people.png'
 ANIMALS = 'steppe-animals.png'
@@ -91,7 +93,7 @@ POLES = [
 TREE = (402, 678, 556, 712)
 TRUNK = [
     *((438, 757), (470, 735), (476, 715), (462, 690), (440, 672), (560, 640), (640, 610)),
-    *((600, 668), (556, 682), (524, 700), (498, 728), (516, 757)),
+    *((600, 668), (556, 682), (514, 702), (494, 728), (508, 757)),
 ]
 POPLARS = (920, 1022, 666, 700)
 VILLAGE = (856, 1072, 678, 703)
@@ -166,7 +168,7 @@ def describe(p):
     hangs = (sheet_x > 780) & ~sky & ((sheet_y < 664) | ((sheet_y < 677) & (sheet_x < 915)))
     wire = hangs & ((p.light < 0.5) | (r > b - 12) | (np.minimum(r, g) > 205))
     sky |= hangs & ~wire
-    wood = p.on_sheet(*TRUNK) & (r > g - 4) & (r > b + 6) & (p.light < 0.62)
+    wood = p.on_sheet(*TRUNK) & (r > g - 4) & (r > b + 2) & (p.light < 0.44)
     wood = narrow(widen(wood, 2), 2)
 
     # Light blue between the leaves is sky, or the far hills further down.
@@ -238,6 +240,12 @@ def describe(p):
     along = get_floor_away((foot - SHEET_TOP) / p.unit, HORIZON) * 0.985
     p.set(wire, 'built')
     p.away[wire] = along[wire]
+    # No snow stays on a wire, and little on a twig.
+    p.snow_late[thin] = 2
+    p.snow_late[leaves] = 0.25
+    # Between the low twigs the far hills show, and they are white early.
+    shows_hill = leaves & (p.bare[..., 2] > p.bare[..., 0] + 14) & (p.bare @ GREY > 115)
+    p.snow_late[shows_hill] = -0.45
     for left, right, top, foot_row in POLES[::-1]:
         pole = in_box(left, right, top, foot_row) & ~sky
         stand(pole, 'built', foot_row)

@@ -82,12 +82,13 @@ const PLOUGH = [
 const SHOWERS = [3, 6.2];
 const TENT_SUMMER = [4.5, 9.2];
 
-// Who is at home in which steppe. storks: white storks nest there. tent: "always", "summer" or null.
+// Who is at home in which steppe. storks: white storks nest there. tent: "always", "summer" or null. grazesInSnow: the
+// flock goes out in winter too, as in Mongolia. In the other lands it stays in its shed, and the fox comes.
 const LANDS = {
   anatolia: { hasFlock: true, hasStorks: true, tent: null },
   europe: { hasFlock: true, hasStorks: true, tent: null },
   kazakhstan: { hasFlock: true, hasStorks: false, tent: "summer" },
-  mongolia: { hasFlock: true, hasStorks: false, tent: "always" },
+  mongolia: { hasFlock: true, hasStorks: false, tent: "always", grazesInSnow: true },
   america: { hasFlock: false, hasStorks: false, tent: null },
 };
 
@@ -103,6 +104,9 @@ export function getLand({ latitude, longitude }) {
   }
   return latitude > 43 ? "europe" : "anatolia";
 }
+
+// From this much snow on, the ground counts as white.
+const SNOW_COVER = 0.3;
 
 const FLOCK = { round: 1500, speed: 0.8, meadow: 700, trough: 150 };
 // How many meters each sheep goes behind the first one, and how many units nearer or farther.
@@ -161,13 +165,13 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // They come from the left, graze on the meadow, drink at the trough and go on.
-  function drawFlock(now) {
+  function drawFlock(now, { grazesInSnow = false }) {
     const { time, clock, hour, weather, season } = now;
     const slot = Math.floor(time / FLOCK.round);
     const isTime = clock > 6 && clock < 20 && hour.night < 0.3;
     const isBad = weather.isStormy || weather.rain > 0.6 || weather.snow > 0.4;
-    // In deep snow they stay in their shed.
-    if (!isTime || isBad || season.snow > 0.7 || getRandom(slot, 11) > 0.8) {
+    const isInShed = season.snow > SNOW_COVER && !grazesInSnow;
+    if (!isTime || isBad || isInShed || getRandom(slot, 11) > 0.8) {
       return;
     }
     const seconds = time - (slot + 0.1 * getRandom(slot, 12)) * FLOCK.round;
@@ -317,7 +321,7 @@ export function makeLife({ stage, art, screen }) {
     floor.draw("girl", { x: place.x, foot: place.foot, wade: 0.04 }, now);
     const hand = { x: place.x + KITE.hand.x * size, y: place.foot - KITE.hand.y * size };
     const up = step(seconds - KITE_WAY.length / KITE.speed, 1, 16);
-    const look = { size: 0.62, pieces: ["kite"], cross: 42 };
+    const look = { size: 0.62, pieces: ["kite"], cross: 34 };
     drawKite(stage, { hand, far: place.far - 0.01, up, ...look }, now);
   }
 
@@ -533,17 +537,17 @@ export function makeLife({ stage, art, screen }) {
     { id: "rider", slots: 3, weight: (state) => (isDay(state) ? 0.9 : 0) },
     { id: "water", slots: 2, weight: (state) => (state.hasFlock && isDay(state) ? 1.2 : 0) },
     { id: "buzzard", slots: 3, weight: (state) => (isDay(state) && state.isWarm ? 1.1 : 0) },
-    { id: "fox", slots: 2, weight: (state) => (state.hasSnow && !state.isRough ? 1.6 : 0) },
+    { id: "fox", slots: 2, weight: (state) => (state.hasFox && !state.isRough ? 1.6 : 0) },
   ];
 
   // Gives how loud the train is.
-  function drawEvents(now, { hasFlock }) {
+  function drawEvents(now, { hasFlock, grazesInSnow = false }) {
     const { time, hour, weather, season } = now;
     const state = {
       night: hour.night,
       isRough: weather.rain > 0.5 || weather.snow > 0.5 || weather.isStormy,
       isWarm: season.isWarm,
-      hasSnow: season.snow > 0.3,
+      hasFox: season.snow > SNOW_COVER && !grazesInSnow,
       hasFlock,
     };
     const draws = {
@@ -589,7 +593,7 @@ export function makeLife({ stage, art, screen }) {
     drawFieldWork(now);
     drawHorses(now);
     if (home.hasFlock) {
-      drawFlock(now);
+      drawFlock(now, home);
       drawGirl(now);
     } else {
       drawWalkers(now);
