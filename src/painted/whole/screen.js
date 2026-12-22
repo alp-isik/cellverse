@@ -9,7 +9,7 @@ import { CORNERS, SHOW } from "../engine/shader-tools.js";
 import { sendStars } from "../engine/star-sky.js";
 import { FRONT } from "./shaders/front.js";
 import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "../puppets/sheet.js";
-import { getLandProgram } from "./shaders/land.js";
+import { getLandPrograms } from "./shaders/land.js";
 import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
 import { NUMBERS_EACH } from "./stage.js";
 
@@ -48,16 +48,25 @@ const FIRST_PUPPET_SLOT = SHOW_SLOTS.old + 1;
 // setArt.
 export async function createWholeScreen(canvas, grid, { water, skyRow, hasPuppets }) {
   const gl = openCanvas(canvas);
-  const [land, sprites, front, showProgram, cloudPainter, cloudShaper, puppets] =
-    await makePrograms(gl, [
-      [CORNERS, getLandProgram(water)],
-      [SPRITE_CORNERS, SPRITES],
-      [CORNERS, FRONT],
-      [CORNERS, SHOW],
-      ...CLOUD_PROGRAMS,
-      ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
-    ]);
-  const painters = [land, sprites, front];
+  const [
+    waterPainter,
+    landPainter,
+    sprites,
+    front,
+    showProgram,
+    cloudPainter,
+    cloudShaper,
+    puppets,
+  ] = await makePrograms(gl, [
+    ...getLandPrograms(water).map((text) => [CORNERS, text]),
+    [SPRITE_CORNERS, SPRITES],
+    [CORNERS, FRONT],
+    [CORNERS, SHOW],
+    ...CLOUD_PROGRAMS,
+    ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
+  ]);
+  const lands = [waterPainter, landPainter];
+  const painters = [...lands, sprites, front];
   const empty = gl.createVertexArray();
   const clouds = makeCloudMaker(gl, [cloudPainter, cloudShaper], skyRow);
   const frame = gl.createFramebuffer();
@@ -198,9 +207,11 @@ export async function createWholeScreen(canvas, grid, { water, skyRow, hasPuppet
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.ALWAYS);
     gl.depthMask(true);
-    gl.useProgram(land.program);
     gl.bindVertexArray(empty);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    for (const { program } of lands) {
+      gl.useProgram(program);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
     gl.depthMask(false);
     gl.depthFunc(gl.LEQUAL);
     gl.enable(gl.BLEND);
