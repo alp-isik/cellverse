@@ -2,17 +2,20 @@
 // view says what is special about it (views/<view>/view.js), the state what is now (see draw in engine/scene.js).
 
 import { getHour } from "../engine/colors.js";
+import { FADE_SECONDS } from "../engine/graphics.js";
 import { HEIGHT, WIDTH } from "../engine/grid.js";
 import { getMistAmount, getSkyValues, toLight } from "../engine/lights.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
-import { getSeason } from "../engine/season.js";
+import { getPace, makeSpring, stepSpring } from "../engine/spring.js";
 import { getWind } from "../engine/wind.js";
 import { getDepth } from "./floor.js";
 import { getLighthouse } from "./lighthouse.js";
 import { createWholeScreen } from "./screen.js";
 import { makeStage } from "./stage.js";
 
-const CHANGE_SECONDS = 3.2;
+// What a view works out from the date. After a jump of the date these go to their new value in so many seconds.
+const DATE_VALUES = ["uDry", "uBloom", "uBlossom", "uBarren"];
+const DATE_SECONDS = 2.6;
 const SUN_RADIUS = 13;
 const LOW_SUN_RADIUS = 8;
 const MOON_RADIUS = 11.5;
@@ -48,22 +51,35 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
   const life = view.makeLife({ stage, art, screen });
   // Where the sky ends and the sun goes down. In a valley that is not the horizon of the floor.
   const skyRow = view.skyRow ?? view.horizon;
-  let seasonKey = "";
-  let changeSeconds = CHANGE_SECONDS;
+  let fadeNumber = null;
+  let fade = 1;
+  let springs = new Map();
 
-  // Another season, place or weather comes over the old picture.
-  function startChange({ stage: yearStage, placeKey, isAtOnce }) {
-    const key = JSON.stringify(yearStage) + placeKey;
-    if (key === seasonKey) {
-      return;
+  // Another number asks for a fade from the last picture (see picture-flow.js).
+  function updateFade(state) {
+    fade = Math.min(1, fade + state.realSeconds / FADE_SECONDS);
+    if (state.fadeNumber !== fadeNumber || state.isAtOnce) {
+      if (fadeNumber !== null && !state.isAtOnce) {
+        screen.keepPicture();
+        fade = 0;
+      } else {
+        fade = 1;
+      }
+      fadeNumber = state.fadeNumber;
+      springs = new Map();
     }
-    if (seasonKey !== "" && !isAtOnce) {
-      screen.keepPicture();
-      changeSeconds = 0;
-    } else {
-      changeSeconds = CHANGE_SECONDS;
-    }
-    seasonKey = key;
+    screen.setFade(fade);
+  }
+
+  function easeDateValues(values, seconds) {
+    const eased = DATE_VALUES.filter((name) => values?.[name] >= 0).map((name) => {
+      if (!springs.has(name)) {
+        springs.set(name, makeSpring(values[name]));
+      }
+      const pace = getPace(DATE_SECONDS);
+      return [name, clamp(stepSpring(springs.get(name), values[name], seconds, pace))];
+    });
+    return Object.fromEntries(eased);
   }
 
   // The sun and the moon, moved from the horizon of the app to the one of the view.
@@ -73,17 +89,15 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
   }
 
   function draw(state) {
-    const { sky, weather, cut, strike, city } = state;
-    startChange(state);
-    changeSeconds = Math.min(CHANGE_SECONDS, changeSeconds + state.realSeconds);
+    const { sky, weather, season, cut, strike, city } = state;
+    updateFade(state);
     // Seconds of a day: small numbers, so the graphics card counts them right.
     const time = state.time - Math.floor(state.time / DAY_SECONDS) * DAY_SECONDS;
     const hour = getHour(sky, weather.cover);
-    const season = getSeason(state.stage);
     const disc = getDisc(sky, hour);
     const now = {
       time: state.time,
-      clock: sky.hour,
+      clock: state.clock,
       hour,
       season,
       weather,
@@ -94,6 +108,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       aurora: state.aurora,
       yearMonth: state.yearMonth,
       sun: { x: disc[0], y: disc[1], isSun: sky.isSun, height: sky.sunHeight },
+      windTravel: state.windTravel,
       cloudTravel: state.cloudTravel,
       getWind: (x) => getWind(x, state.time, weather.wind),
     };
@@ -154,7 +169,6 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uSnowed: season.snow,
       uIce: season.ice,
       uAt: season.at,
-      uChange: changeSeconds / CHANGE_SECONDS,
       uBeamFloor: beam?.floor ?? [0, 0, 0, 0],
       uBeamLine: beam?.lines ?? [NO_LAMP, NO_LAMP],
       uBeamLook: beam?.looks ?? [
@@ -162,6 +176,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
         [1, 1, 0],
       ],
       ...own.values,
+      ...easeDateValues(own.values, state.realSeconds),
     });
     const hasFront =
       beam !== null || weather.rain + weather.snow + weather.hail > 0 || strike !== null;

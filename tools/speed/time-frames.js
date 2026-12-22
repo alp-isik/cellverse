@@ -78,7 +78,7 @@ const HIGHLAND = { view: "highland", climate: "coldsteppe" };
 const TUNDRA = { view: "tundra", climate: "polar" };
 const DESERT = { view: "desert", climate: "desert" };
 
-// The painted views (see src/painted/). The last case changes the season in the middle of the frames.
+// The painted views (see src/painted/). A "new" case changes the season or the weather in the middle of the frames.
 const PAINTED_CASES = [
   { name: "autumn noon", values: { season: "autumn", hour: 13 } },
   { name: "autumn dusk", values: { season: "autumn", hour: 17.5 } },
@@ -89,6 +89,11 @@ const PAINTED_CASES = [
   { name: "slow drift", values: { season: "autumn", hour: 13, camera: "drift" } },
   { name: "fast dusk", values: { season: "autumn", hour: 17, minutes: 2 } },
   { name: "new season", values: { season: "autumn", hour: 13, newSeason: "winter" } },
+  { name: "new weather", values: { season: "autumn", hour: 13, newWeather: "rain" } },
+  {
+    name: "fjord new weather",
+    values: { view: "fjord", season: "summer", hour: 13, newWeather: "rain" },
+  },
   { name: "quality pixel", values: { season: "autumn", hour: 13, quality: "pixel" } },
   { name: "fjord noon", values: { view: "fjord", season: "summer", hour: 13 } },
   { name: "fjord night", values: { view: "fjord", season: "autumn", hour: 23 } },

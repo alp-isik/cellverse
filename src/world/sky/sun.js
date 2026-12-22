@@ -167,14 +167,21 @@ export function getTimeOfDay(hour, sunTimes) {
 // Under the midnight sun, the sun crosses the sky once in 24 hours, from one midnight (its sunrise) to the
 // next, at its real height: low at midnight and highest at midday. In a polar night, the moon does the
 // same, highest at midnight.
+// It gives whole grid steps. The painted views are finer: getExactSkyLightPosition has no steps, so there the sun glides.
 export function getSkyLightPosition(hour, sunTimes) {
+  return getLightPosition(hour, sunTimes, Math.round);
+}
+
+export function getExactSkyLightPosition(hour, sunTimes) {
+  return getLightPosition(hour, sunTimes, (value) => value);
+}
+
+function getLightPosition(hour, sunTimes, toStep) {
   if (sunTimes.polar === "day") {
     const dayProgress = wrapHour(hour - sunTimes.sunrise) / 24;
-    const sunHeight = Math.round(
-      SUN_ARC_HEIGHT * Math.sin(toRadians(getSunHeight(hour, sunTimes))),
-    );
+    const sunHeight = toStep(SUN_ARC_HEIGHT * Math.sin(toRadians(getSunHeight(hour, sunTimes))));
     return {
-      x: Math.round(20 + dayProgress * (WIDTH - 40)),
+      x: toStep(20 + dayProgress * (WIDTH - 40)),
       y: HORIZON_Y - 6 - sunHeight,
     };
   }
@@ -185,7 +192,7 @@ export function getSkyLightPosition(hour, sunTimes) {
   let arcHeight;
   if (isSunUp(hour, sunTimes)) {
     progress = (hoursFromNoon + halfDay) / (2 * halfDay);
-    const realArcHeight = Math.round(SUN_ARC_HEIGHT * Math.sin(toRadians(sunTimes.highestAngle)));
+    const realArcHeight = toStep(SUN_ARC_HEIGHT * Math.sin(toRadians(sunTimes.highestAngle)));
     arcHeight = Math.max(MIN_SUN_ARC_HEIGHT, realArcHeight);
   } else {
     const nightLength = 24 - 2 * halfDay;
@@ -195,8 +202,8 @@ export function getSkyLightPosition(hour, sunTimes) {
   }
 
   return {
-    x: Math.round(20 + progress * (WIDTH - 40)),
-    y: Math.round(HORIZON_Y - 6 - Math.sin(progress * Math.PI) * arcHeight),
+    x: toStep(20 + progress * (WIDTH - 40)),
+    y: toStep(HORIZON_Y - 6 - Math.sin(progress * Math.PI) * arcHeight),
   };
 }
 

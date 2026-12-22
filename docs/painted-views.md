@@ -87,7 +87,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 - **The high dry land** (`getHighLandYear`) gets green with the rain of a month and of the one before it, freezes with the frost, and has little snow. Places in the rain shadow of the Himalaya stay bare: the climate grid has too much rain there.
 - **The tundra** (`getTundraYear`): snow under 1.5 °C, red leaves when the warmest month is over, and ice that grows with the frost of the sea or of a lake, and goes months later. A short list says where a current keeps the sea open or brings ice.
 - **One painting for 2 lands** works when it holds only what both have. What belongs to one of them (the house, the animals, the flags) is a sprite, and `getLand` in `life.js` says which one a place gets.
-- **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.
+- **A change is never a cut, and never comes in patches.** The hour, the weather and the season go softly to where they should be (`picture-flow.js`): clouds before rain, flakes before white ground, leaves turn before they fall. So everything in `life.js` must look right at every value between, also `weather.rain` 0.1. Another place fades in as a whole.
 - **The art loads when the view is needed**, and only when the land and the climate of the place are read: before that the view is a guess. While it is on its way, only the sky shows. When it does not load, the drawn scene does, and the view tries again after 4 seconds, then 8, 16 and so on.
 - **3 views stay ready** (`MOST_READY` in `painted-pictures.js`), the most that a tour has. A view holds about 50 MB of the graphics card, so an older one gives it back.
 

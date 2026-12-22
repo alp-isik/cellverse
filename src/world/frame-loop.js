@@ -23,7 +23,6 @@ import {
   toFinePixel,
 } from "./drawing/canvas.js";
 import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
-import { prefersLessMotion } from "../core/device.js";
 import { askForRealLocation, place } from "../place/place.js";
 import { getPlaceKey } from "../core/place-cache.js";
 import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
@@ -85,7 +84,7 @@ import { getPaintedScene } from "../painted/painted-scenes.js";
 import { getPaintedState } from "../painted/painted-state.js";
 import { playSound } from "../painted/sound.js";
 import {
-  clearChangingPixels,
+  fadeDrawnPicture,
   clearDrawnPicture,
   hasShownScene,
   isPictureChanging,
@@ -100,6 +99,8 @@ let averageDrawingMs = 0;
 // Counts how often the layers were drawn. A scene layer that is not from this round is drawn again.
 let layerRound = 0;
 let lastLayerTime = -Infinity;
+// True while the light, the weather or the season of a painted view goes softly to a new one.
+let isPaintedChanging = false;
 
 // The hour, the sun times, the moon phase, the sky colors, where the sun or moon is, and the seasons
 // of the sky (see getSeasonShareInView in camera.js),
@@ -172,15 +173,16 @@ function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
   }
   const isPlain = isPlainPixels(getLook());
   showKind("painted", realTime, isPlain && !isGlobeFull);
-  const state = getPaintedState(painted, sky, time);
+  const state = getPaintedState(painted, sky, time, isGlobeFull);
+  isPaintedChanging = state.isChanging;
   const picture = drawPainted(painted.view, state, {
     isWhole: !isPlain,
     tiltUnits: getCameraTiltSteps() * PIXELS_PER_STEP,
-    isAtOnce: isGlobeFull || prefersLessMotion(),
+    isAtOnce: isGlobeFull,
   });
-  // The last drawn picture still lies over it, and goes pixel by pixel.
+  // The last drawn picture still lies over it, and fades.
   if (isPictureChanging()) {
-    clearChangingPixels(realTime);
+    fadeDrawnPicture(realTime);
   } else {
     clearDrawnPicture();
   }
@@ -237,15 +239,16 @@ function putWorldOnScreen(now, time, realTime, sky) {
   drawWeatherInFront(sky.skyColors, time);
   // The dark plants close to the camera frame the scene, in front of the rain (see foreground-frame.js).
   drawForegroundFrame(cameraPosition, sky, tiltY);
-  // A painted view that shows no more goes pixel by pixel. It stays under the drawn picture until then.
+  // A painted view that shows no more stays under the drawn picture until that one is full.
   showKind("drawn", realTime, isPlainPixels(getLook()) && getGlobeShareOnScreen() === 0);
   if (isPictureChanging()) {
-    clearChangingPixels(realTime);
+    fadeDrawnPicture(realTime);
   } else {
     hidePainted();
   }
   drawGlobeOver();
   showPicture("drawn");
+  isPaintedChanging = false;
   playSound(null);
 }
 
@@ -370,7 +373,8 @@ function onScreenFrame() {
   requestAnimationFrame(onScreenFrame);
   const realTime = performance.now() / 1000;
   const isTransition = isGlobeZooming();
-  const isViewMoving = isGlobeMoving() || (isGlobeShown() ? isDraggingGlobe() : isCameraMoving());
+  const isSceneMoving = isCameraMoving() || isPaintedChanging;
+  const isViewMoving = isGlobeMoving() || (isGlobeShown() ? isDraggingGlobe() : isSceneMoving);
   const framesPerSecond = getFramesPerSecond(
     isViewMoving,
     getPageSpeed(),

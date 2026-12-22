@@ -18,7 +18,7 @@ It has 4 tabs. **Globe** and **Scene** switch the view, and the lit one always s
 
 ### The Scene and Globe tabs
 
-- **Season**: show any season. In a painted view it comes over the picture pixel by pixel; between two drawn scenes the camera slides. The date moves to the 15th of the season's middle month at the place, so the sun times match. Only the seasons the place really has get a button. A season with more than one scene has a dot for each scene under it: click a dot, or the season again, for the next scene.
+- **Season**: show any season. In a painted view the leaves turn and fall, and the snow comes pixel by pixel; between two drawn scenes the camera slides. The date moves to the 15th of the season's middle month at the place, so the sun times match. Only the seasons the place really has get a button. A season with more than one scene has a dot for each scene under it: click a dot, or the season again, for the next scene.
 - **Now**: the first button of the Time row. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the sun or the moon along the line of the day. The line is a loop: drag past 23:59 and the time goes on at 00:00 of the next day, and back past 00:00 to the day before. A click on the line jumps to that hour of the same day. The current time of day is lit up. The line is yellow while the sun is up and dotted by night, with the times of sunrise and sunset under it.
 - **Speed**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds). The whole world follows it: Pause freezes the people, the boats, the rain and the clouds, and a fast day makes them move faster, up to 16 times, so they stay visible. The tour moves at its own speed.
@@ -59,7 +59,7 @@ The browser remembers the time format and the keys.
 - On a focused button, Space and Enter press the button.
 - The **Keys** button in the settings tab turns these single-key shortcuts off and on, and the browser remembers it. They never work while you type in the city search.
 - On the tabs, Left and Right move the focus to the other tab, Home and End to the first and last, and Enter or Space opens it.
-- With "reduce motion" on in the system settings, nothing slides and nothing comes slowly: a new season shows at once, a tour jumps from scene to scene, and a tour from the address starts paused. Rain, people and the time still move.
+- With "reduce motion" on in the system settings, nothing slides: a painted view fades softly to its new season, hour or weather, a drawn scene shows at once, a tour jumps from scene to scene, and a tour from the address starts paused. Rain, people and the time still move.
 
 ## Test values in the address
 

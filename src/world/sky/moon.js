@@ -35,7 +35,12 @@ export function getMoonLight(phase) {
 // the moon the share of it that is lit. The reflection on the water uses it (see drawReflection).
 // A fuller moon also makes a clear night a bit less dark. The lights (lighthouse, windows) do not
 // change, because they use starBrightness to know it is dark.
-export function addMoonToSky(skyColors, moonPhase, isSunUpNow) {
+export function addMoonToSky(
+  skyColors,
+  moonPhase,
+  isSunUpNow,
+  cloudCover = getWeatherLook().cloudCover,
+) {
   if (isSunUpNow) {
     return { ...skyColors, lightStrength: 1 };
   }
@@ -43,7 +48,7 @@ export function addMoonToSky(skyColors, moonPhase, isSunUpNow) {
   // starBrightness is 1 at night and fades at dusk and dawn, so the moon counts most at night.
   const nightShare = skyColors.starBrightness;
   // Clouds hide the moon, so under a full cover the moon does not change the night (see weather.js).
-  const clearShare = 1 - getWeatherLook().cloudCover;
+  const clearShare = 1 - cloudCover;
   const brightness = (moonLight - 0.5) * MOON_NIGHT_BRIGHTNESS * nightShare * clearShare;
   return {
     ...skyColors,

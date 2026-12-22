@@ -60,12 +60,16 @@ uniform float uAurora;
 uniform vec3 uBolt;
 `;
 
-// A new season comes in clumps, on the tops of things first. Until then a pixel keeps the old one.
-export const CHANGE = `bool isOld(ivec2 p, vec2 u) {
-  if (uChange >= 1.0) return false;
-  float turn = 0.5 * noise(u / 24.0) + 0.26 * noise(u / 6.0) + 0.2 * random(p) + 0.18 * u.y / 360.0;
-  return turn > 0.12 + 0.9 * uChange;
-}`;
+// Fog rises from the water and the ground: how much of it there is at a row, while it comes and goes. uFog: how thick it is
+// in the end. uFogRise: how far it has risen, from 0 to 1.
+export const FOG_RISE = `uniform float uFogRise;
+float risenFog(vec2 u) {
+  if (uFogRise >= 1.0) return uFog;
+  float top = mix(1.2, -0.5, uFogRise);
+  float bank = 0.22 * (noise(vec2((u.x - uTime * 5.0) / 70.0, u.y / 30.0)) - 0.5);
+  return uFog * smoothstep(top - 0.12, top + 0.38, u.y / 360.0 + bank);
+}
+`;
 
 export const SKY_PARTS = `// The colors from the top to the horizon, with no step between them.
 vec3 skyBand(vec2 u, ivec2 p) {
@@ -253,7 +257,7 @@ out vec4 color;
 uniform usampler2D uNear, uFar, uClouds, uWater;
 uniform sampler2D uTable;
 uniform ivec2 uSize;
-uniform sampler2D uCity, uOld;
+uniform sampler2D uCity;
 uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
 uniform vec2 uWaterShift;
 uniform float uTime, uWind[${WIND_POINTS}];
@@ -305,9 +309,7 @@ ${SKY_PARTS}vec3 skyAt(ivec2 p, vec2 u) {
 const LAND = `
 uniform vec3 uMist;
 uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
-// How much of a new season has come over the old picture (uOld): 1 is all of it.
-uniform float uChange;
-// The middle rows of the 2 banks of mist, in units.
+${FOG_RISE}// The middle rows of the 2 banks of mist, in units.
 uniform vec2 uMistRows;
 uniform vec4 uHalo[${LAMPS}], uPool[${LAMPS}];
 // power of the light in the air and on the ground, and 1 when the lamp stands on the far shore.
@@ -509,14 +511,10 @@ ${FALLING_WEATHER}float fogAt(vec2 u, bool isFar, bool isWater, bool isFront) {
   return mix(0.4, 0.14, clamp((u.y - 270.0) / 80.0, 0.0, 1.0)) * bank;
 }
 
-${CHANGE}
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = (vec2(p) + 0.5) / float(uUnit);
-  if (isOld(p, u)) {
-    color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
-    return;
-  }
+  float fog = uFog > 0.0 ? risenFog(u) : 0.0;
   uint number = swayed(nearAt(p), p, u);
   vec4 own = number == 0u ? vec4(0.0) : look(number);
   int kind = number == 0u ? 0 : kindOf(own);
@@ -528,7 +526,7 @@ void main() {
     uint far = farAt(p);
     if (far == 0u) {
       c = skyAt(p, u);
-      if (uFog > 0.0) c = mix(c, uMist, uFog * 0.6 * smoothstep(30.0, 150.0, u.y));
+      c = mix(c, uMist, fog * 0.6 * smoothstep(30.0, 150.0, u.y));
     } else {
       isFar = true;
       vec4 land = look(far);
@@ -538,12 +536,12 @@ void main() {
       // The shine of a low sun flows over the ridge.
       c = mix(c, uGlow, soften(0.5 * uBeams * uLowSun * exp(-length(u - uDisc.xy) / 34.0), 6.0, p));
       c = mix(c, uMist, mistAt(u, p));
-      if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));
+      if (fog > 0.0) c = mix(c, uMist, fog * fogAt(u, true, false, false));
     }
     vec4 city = cityAt(p, far);
     if (city.a > 0.0) {
       c = mix(city.rgb, uMist, mistAt(u, p));
-      if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));
+      if (fog > 0.0) c = mix(c, uMist, fog * fogAt(u, true, false, false));
     }
     if (kind == SMOKE) c = mix(c, own.rgb, 0.09 * (1.0 + float(number & 7u)));
   } else if (isWater) {
@@ -553,7 +551,7 @@ void main() {
     float light = lampAt(u, false) * uLamp;
     if (light > 0.0 && kind != LIGHT) c = mix(c, look(family(number, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
   }
-  if (uFog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, uFog * fogAt(u, false, isWater, kind == PLANT));
+  if (fog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, fog * fogAt(u, false, isWater, kind == PLANT));
   if (uBeams * uLowSun > 0.02) c += uGlow * soften(beamsAt(p, u) * uBeams * uLowSun * 0.42, 8.0, p);
   if (uRain > 0.0) c = rainAt(c, u);
   if (uSnow > 0.0) c = snowAt(c, u);
@@ -567,10 +565,12 @@ void main() {
 export const PAINT = HEAD + SKY + LAND;
 
 // Brings the picture to the window. Each pixel stays sharp, with only its edge soft where the size does not fit.
-// uCut: the left and top edge of the shown part, and its size, in pixels of the picture.
+// uCut: the left and top edge of the shown part, and its size, in pixels of the picture. uFade: how much of the picture shows
+// over the one before it (uOld), from 0 to 1.
 export const SHOW = `#version 300 es
 precision highp float;
-uniform sampler2D uPicture;
+uniform sampler2D uPicture, uOld;
+uniform float uFade;
 uniform vec4 uCut;
 uniform vec2 uWindow;
 out vec4 color;
@@ -582,5 +582,8 @@ void main() {
   vec2 f = fract(at);
   vec2 edge = clamp(f * zoom, 0.0, 0.5) + clamp((f - 1.0) * zoom + 0.5, 0.0, 0.5);
   vec2 place = (floor(at) + edge) / size;
-  color = vec4(texture(uPicture, vec2(place.x, 1.0 - place.y)).rgb, 1.0);
+  place.y = 1.0 - place.y;
+  vec3 c = texture(uPicture, place).rgb;
+  if (uFade < 1.0) c = mix(texture(uOld, place).rgb, c, uFade);
+  color = vec4(c, 1.0);
 }`;

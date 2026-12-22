@@ -3,7 +3,7 @@
 // It has the same functions as screen.js.
 
 import { FAMILY, KIND, LAYER, getLayer, withFamily } from "./numbers.js";
-import { clamp, getDither, getNoise, getRandom, pack } from "./math.js";
+import { clamp, getDither, pack } from "./math.js";
 
 const MOON_COLOR = [238, 232, 214];
 
@@ -26,9 +26,9 @@ export function makeFlatScreen(canvas, grid) {
   // The colors of the sky, and what they were made for: they change only with the hour and the weather.
   let sky = null;
   let skyKey = "";
-  // The picture before a change, and at which share of the change each pixel turns.
+  // The picture before this one, and how much of this one shows over it.
   let old = null;
-  let turns = null;
+  let fade = 1;
 
   const opaque = (color) => (color | 0xff000000) >>> 0;
 
@@ -128,14 +128,17 @@ export function makeFlatScreen(canvas, grid) {
 
   function draw(cut) {
     updateSky();
-    const isChanging = old !== null && values.uChange < 1;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const i = y * width + x;
-        pixels[i] = isChanging && turns[i] > values.uChange ? old[i] : opaque(getColor(x, y));
+        pixels[y * width + x] = opaque(getColor(x, y));
       }
     }
     ctx.putImageData(image, 0, 0);
+    if (fade < 1) {
+      ctx.globalAlpha = 1 - fade;
+      ctx.drawImage(old, 0, 0);
+      ctx.globalAlpha = 1;
+    }
     show(cut);
   }
 
@@ -164,13 +167,8 @@ export function makeFlatScreen(canvas, grid) {
   }
 
   function keepPicture() {
-    old = pixels.slice();
-    turns ??= Float32Array.from(pixels, (_, i) => {
-      const x = (i % width) / unit;
-      const y = Math.floor(i / width) / unit;
-      const clump = 0.5 * getNoise(x / 24, y / 24) + 0.26 * getNoise(x / 6, y / 6);
-      return clump + 0.24 * getRandom(x, y);
-    });
+    old ??= new OffscreenCanvas(width, height);
+    old.getContext("2d").drawImage(picture, 0, 0);
   }
 
   function setCity(cityPicture, version) {
@@ -196,6 +194,7 @@ export function makeFlatScreen(canvas, grid) {
     setValues: (data) => Object.assign(values, data),
     setPlaces: (data) => Object.assign(places, data),
     keepPicture,
+    setFade: (value) => (fade = value),
     draw,
     show,
     finish: () => {},

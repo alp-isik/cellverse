@@ -45,7 +45,9 @@ In `src/world/`:
 ## The painted views
 
 - A painted view and the drawn world never show side by side. `#background` lies over the painted canvas and is empty while a painted view shows. The globe still draws on `#background`, so it fades over both.
-- A change between a painted and a drawn scene clears `#background` pixel by pixel, or fills it (`world/picture-change.js`). A change inside a painted view (another season, place or weather) runs in the engine: it keeps the old picture and lets the new one through, clump by clump.
+- A change inside a painted view is soft: `painted/picture-flow.js` stands between the app and the engines. The menu, the date and the weather jump, and the flow gives the engines numbers that go there in 2 to 4 seconds (`engine/spring.js`), each part after the one that comes before it in nature. A new goal in the middle goes on from what shows.
+- `fadeNumber` in the state asks an engine for a plain soft fade from its last picture (`makeShower` in `engine/graphics.js`): at another place, and for every change when the visitor asked for less motion. Another view fades with CSS (`.is-leaving`), and a drawn scene clears `#background` (`world/picture-change.js`).
+- A speed that follows the wind must not be multiplied by the time: the wind changes from frame to frame, so the thing would jump. Take `windTravel`, how far the wind has blown so far.
 - A painted scene has no join. So with one in the world, the tour goes in steps, and the camera slides only between two drawn scenes (`isGlidingTour` and `isPaintedOnTheWay` in `camera.js`).
 - `painted-state.js` is the only file that reads the app for a painted view. The engine gets a plain state and knows no place, no clock and no menu.
 - Motion in a painted view runs on the world clock, plus the date and hour at the start, so each day has other people. Only their number follows the hour that shows.

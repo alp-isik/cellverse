@@ -35,13 +35,21 @@ if (timingParams.get("painted") === "on") {
   }
   await new Promise((resolve) => setTimeout(resolve, 4000));
 }
+const changes = [
+  ["season", timingParams.get("newSeason")],
+  ["weather", timingParams.get("newWeather")],
+].filter(([, value]) => value !== null);
 drawFrame();
 const frameTimes = [];
 for (let i = 0; i < FRAME_COUNT; i++) {
   setPageTime(new Date(getPageTime().getTime() + minutesPerFrame * 60 * 1000));
-  // ?newSeason= changes the season after some frames. The new one comes over the picture in the frames after it.
-  if (i === 5 && timingParams.has("newSeason")) {
-    setTestValue("season", timingParams.get("newSeason"));
+  // ?newSeason= changes the season after some frames, and ?newWeather= the weather. The picture goes there in the seconds
+  // after it, so these frames come at a real distance.
+  if (i === 5) {
+    changes.forEach(([name, value]) => setTestValue(name, value));
+  }
+  if (changes.length > 0) {
+    await new Promise((resolve) => setTimeout(resolve, 60));
   }
   const start = performance.now();
   drawFrame();

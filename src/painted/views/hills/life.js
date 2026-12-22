@@ -100,6 +100,8 @@ const ROUTE = {
   share: 0.8,
 };
 
+// How far the sails turn in a second of a normal wind.
+const SAIL_SPEED = 0.57;
 const FADE_HOURS = 0.006;
 const getShare = ([from, to], clock) => clamp(Math.min(clock - from, to - clock) / FADE_HOURS);
 
@@ -196,12 +198,11 @@ export function makeLife({ stage, art, screen }) {
   const strolls = makeStrolls([ROUTE]);
   const walkers = makeWalkers({ stage, art, screen, horizon: HORIZON });
 
-  // The sails turn around the axle, faster in a strong wind. In a storm the miller stops them.
-  function drawMill({ time, weather }) {
+  // The sails turn around the axle as far as the wind goes. In a storm the miller stops them.
+  function drawMill({ time, windTravel, weather }) {
     const now = time % DAY_SECONDS;
-    const speed = weather.isStormy ? 0 : 0.28 + 0.55 * weather.wind;
-    const gusts = weather.isStormy ? 0 : 0.6 * Math.sin(now / 7) + 0.35 * Math.sin(now / 3.1);
-    const turn = (now * speed + gusts) % (2 * Math.PI);
+    const gusts = 0.6 * Math.sin(now / 7) + 0.35 * Math.sin(now / 3.1);
+    const turn = weather.isStormy ? 0 : (windTravel * SAIL_SPEED + gusts) % (2 * Math.PI);
     const { units } = stage.pieces.sails;
     // A sprite turns around the middle of its lower edge.
     stage.add({

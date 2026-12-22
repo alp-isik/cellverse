@@ -1,5 +1,6 @@
 // What a painted view shows now, from the real world: the hour and the sun of the place, the moon, the season and the
-// date, the weather, the northern lights and the city. It makes the state that draw in engine/scene.js takes.
+// date, the weather, the northern lights and the city. picture-flow.js lets all of it change softly. It makes the state
+// that draw in engine/scene.js takes.
 
 import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";
@@ -13,15 +14,18 @@ import { getShownWaterKind } from "../world/land/water.js";
 import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
 import { isAuroraPlace } from "../world/sky/northern-lights.js";
 import { getSkyColors } from "../world/sky/sky-colors.js";
-import { getSunDate, getSunHeight, isSunUp } from "../world/sky/sun.js";
+import { getExactSkyLightPosition, getSunDate, getSunHeight, isSunUp } from "../world/sky/sun.js";
 import { getSnowfallShare } from "../world/weather/snow.js";
 import { getStrike } from "../world/weather/thunder.js";
+import { addWeatherToSky } from "../world/weather/weather-in-scene.js";
 import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js";
 import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weather/wind.js";
 import { getDrift } from "./engine/depth.js";
 import { clamp } from "./engine/math.js";
+import { getSeason } from "./engine/season.js";
 import { getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
+import { makePictureFlow } from "./picture-flow.js";
 import {
   getDryness,
   getGreenWinterStage,
@@ -40,6 +44,8 @@ const UNITS_PER_STEP = 2;
 const MOST_FRESH_SNOW = 0.62;
 // The flash of the lightning over the whole picture, at its brightest.
 const FLASH = 0.35;
+// The longest step of a change in one frame. After a rest, like in a tab in the background, it goes on from where it was.
+const LONGEST_STEP_SECONDS = 0.1;
 
 // The weather for the painted view, from the look of a weather (see WEATHER_LOOKS in world/weather/weather.js) and the
 // wind in km/h. A half cloudy sky is still blue: it gets more clouds, and only a covered one turns grey.
@@ -58,9 +64,10 @@ export function getPaintedWeather(look, windSpeed, isStormy) {
   };
 }
 
-// The sky of the hour, in units of the painted view. sky: the state of the frame (see getSkyState in frame-loop.js).
-function getPaintedSky({ hour, sunTimes, moonPhase, lightPosition }) {
+// The sky of an hour, in units of the painted view.
+function getPaintedSky({ hour, sunTimes, moonPhase, look }) {
   const isSun = isSunUp(hour, sunTimes);
+  const lightPosition = getExactSkyLightPosition(hour, sunTimes);
   return {
     hour,
     sunTimes,
@@ -68,7 +75,7 @@ function getPaintedSky({ hour, sunTimes, moonPhase, lightPosition }) {
     moonPhase: isMoonLitOnRight(moonPhase) === moonPhase < 0.5 ? moonPhase : 1 - moonPhase,
     isSun,
     sunHeight: getSunHeight(hour, sunTimes),
-    colors: addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun),
+    colors: addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun, look.cloudCover),
     light: {
       x: lightPosition.x * UNITS_PER_STEP,
       y: (lightPosition.y - VIEW_TOP) * UNITS_PER_STEP,
@@ -169,18 +176,22 @@ const DARK_AT = 12;
 
 // The northern lights show on dark, clear winter nights near the poles. In the tundra it is dark enough from late summer on,
 // and in the polar night also by day.
-function getAurora(view, season, { colors, sunHeight }, look) {
+function isAuroraTime(view, season) {
   const isWinter = season === "winter" || season === "mildWinter";
-  if (!(isWinter || view.isTundra) || !isAuroraPlace(place.latitude)) {
-    return 0;
-  }
-  const dark = view.isTundra ? clamp((-sunHeight - DARK_FROM) / (DARK_AT - DARK_FROM)) : 1;
-  return colors.starBrightness * (1 - look.cloudCover) * dark;
+  return (isWinter || view.isTundra === true) && isAuroraPlace(place.latitude);
 }
+
+function getAurora(view, { colors, sunHeight }, look) {
+  const dark = view.isTundra ? clamp((-sunHeight - DARK_FROM) / (DARK_AT - DARK_FROM)) : 1;
+  return look.aurora * colors.starBrightness * (1 - look.cloudCover) * dark;
+}
+
+// The first lightning comes when most of the storm is there.
+const HAS_LIGHTNING = 0.6;
 
 // The lightning of a storm, in units: { x, seed, fade, flash }, or null between two strikes.
 function getPaintedStrike(look, time) {
-  if (!look.thunder) {
+  if (look.storm < HAS_LIGHTNING) {
     return null;
   }
   const { number, fade } = getStrike(time);
@@ -210,17 +221,52 @@ function getLiveSeconds(worldSeconds) {
   return clockStart + worldSeconds;
 }
 
-// painted: { view, season }, see painted-scenes.js. sky: the state of the sky of this frame. worldSeconds: the world
-// clock (see core/time.js).
-export function getPaintedState({ view, season }, sky, worldSeconds) {
+const flow = makePictureFlow();
+let lastFlowMs = 0;
+
+// What shows of the hour, the season and the weather in this frame: they come softly (see picture-flow.js).
+function getShownPicture({ view, season }, date, { hour, sunTimes, moonPhase }, isAtOnce) {
+  const nowMs = performance.now();
+  const seconds = Math.min(LONGEST_STEP_SECONDS, (nowMs - lastFlowMs) / 1000);
+  lastFlowMs = nowMs;
   const look = getWeatherLook();
-  const paintedSky = getPaintedSky(sky);
+  const isStormy = isTooStormyToBeOut();
+  const now = {
+    hour,
+    sunTimes,
+    moonPhase,
+    look: {
+      ...look,
+      wind: getWindSpeed(),
+      storm: look.thunder ? 1 : 0,
+      aurora: isAuroraTime(view, season) ? 1 : 0,
+    },
+    kind: getShownWeatherKind(),
+    season: getSeason(getPaintedStage(view, season, date)),
+    // Another view has another picture, so nothing goes over from one to the other.
+    placeKey: [place.latitude, place.longitude, view.id].join(" "),
+  };
+  const shown = flow.step(now, { seconds, isAtOnce, isCalm: prefersLessMotion() });
+  // Everybody goes home when the weather gets rough, not at the click.
+  const isRoughNow = isStormy && (!look.thunder || shown.look.storm > HAS_LIGHTNING);
+  return { ...shown, isStormy: isRoughNow };
+}
+
+// painted: { view, season }, see painted-scenes.js. sky: the state of the sky of this frame. worldSeconds: the world
+// clock (see core/time.js). isAtOnce: true for no slow change.
+export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
   const time = getLiveSeconds(worldSeconds);
   const date = getPaintedDate();
+  const shown = getShownPicture({ view, season }, date, sky, isAtOnce);
+  const { look } = shown;
+  const paintedSky = getPaintedSky(shown);
   const isDrifting = getPaintedSetting("camera") === "drift" && !prefersLessMotion();
+  const windTravel = getWindTravel(worldSeconds) + (clockStart % 100000);
   return {
     sky: paintedSky,
-    stage: getPaintedStage(view, season, date),
+    // Who is out follows the clock of the page, and does not run through the hours with the light.
+    clock: sky.hour,
+    season: shown.season,
     // For work that has its time in the year, like the olive harvest.
     yearMonth: getNorthMonth(date.month, date.dayShare, place.latitude),
     // Which trees grow by the sea at the place: "palms", "stonePines", "leafyTrees" or "birch".
@@ -230,15 +276,19 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
     waterKind: getShownWaterKind(),
     // How open the sea is, from 0 (a fjord) to 1 (an ocean), for a view with waves.
     openSea: view.hasSurf ? (getOpenSeaAt(place.latitude, place.longitude) ?? 0) : 0,
-    // Another place and another weather come over the picture like another season.
-    placeKey: [place.latitude, place.longitude, getShownWeatherKind()].join(" "),
-    weather: getPaintedWeather(look, getWindSpeed(), isTooStormyToBeOut()),
+    fadeNumber: shown.fadeNumber,
+    isChanging: shown.isMoving,
+    weather: getPaintedWeather(look, look.wind, shown.isStormy),
     time,
-    cloudTravel: getWindTravel(worldSeconds) + (clockStart % 100000),
-    aurora: getAurora(view, season, paintedSky, look),
+    windTravel,
+    cloudTravel: windTravel + shown.cloudPush,
+    aurora: getAurora(view, paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
     // Only a view with a far shore has a place for the city.
-    city: view.city === undefined ? null : getPaintedCity(view, sky.skyColors),
+    city:
+      view.city === undefined
+        ? null
+        : getPaintedCity(view, addWeatherToSky(paintedSky.colors, look)),
     look: isDrifting ? getDrift(time) : 0,
   };
 }

@@ -2,8 +2,8 @@
 // (see joins.js). The camera shows one part of the world. When the season changes, it slides to the
 // new season, the short way around. In tour mode it glides around on its own: ?tour=slow or
 // ?tour=fast in the address (?tour alone is slow). ?tour=paused stops the tour where it is.
-// A painted scene has no join (see src/painted/): the camera stands still, and the next scene comes over the picture
-// pixel by pixel. So with a painted scene in the world, the tour goes in steps, and only two drawn scenes next to each
+// A painted scene has no join (see src/painted/): the camera stands still, and the picture itself changes to the next
+// season. So with a painted scene in the world, the tour goes in steps, and only two drawn scenes next to each
 // other still slide.
 // A visitor who asked the system for less motion (prefers-reduced-motion) gets jumps, not slides: the
 // camera jumps to a new season, and the tour jumps from scene to scene. A tour from the address then

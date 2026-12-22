@@ -30,6 +30,7 @@ export function getSkyValues({ sky, weather, strike, time, aurora }, hour) {
     uFlash: strike === null ? 0 : strike.flash,
     uMist: toLight(hour.mist),
     uFog: weather.fog,
+    uFogRise: weather.fog,
     uRain: weather.rain,
     uSnow: weather.snow,
     uHail: weather.hail,

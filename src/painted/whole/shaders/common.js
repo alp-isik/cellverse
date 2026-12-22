@@ -2,7 +2,7 @@
 // Places are in units (u), from the top left. far goes from 0 (at our nose) to 1 (the horizon), see floor.js.
 
 import { WIND_POINTS } from "../../engine/wind.js";
-import { SKY_VALUES, TOOLS } from "../../engine/shaders.js";
+import { FOG_RISE, SKY_VALUES, TOOLS } from "../../engine/shaders.js";
 import { FARTHEST, NEAREST } from "../floor.js";
 import { MATERIAL } from "../kinds.js";
 
@@ -45,7 +45,7 @@ uniform vec4 uRays;
 
 ${NAMES}
 ${TOOLS}
-
+${FOG_RISE}
 const float BOTTOM = 360.0;
 float lightness(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 float awayOf(float far) { return ${NEAREST} * exp(far * log(${(FARTHEST / NEAREST).toFixed(1)})); }
@@ -172,7 +172,8 @@ vec3 airOver(vec3 c, float far, vec2 u) {
   c = wispsOver(c, away, u);
   if (uFog > 0.0) {
     float bank = 0.85 + 0.3 * noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 40.0));
-    c = mix(c, uMist, min(0.97, uFog * (1.0 - exp(-away * uFogReach)) * bank + uFog * 0.08));
+    float fog = risenFog(u);
+    c = mix(c, uMist, min(0.97, fog * (1.0 - exp(-away * uFogReach)) * bank + fog * 0.08));
   }
   return raysOver(c, far, u);
 }

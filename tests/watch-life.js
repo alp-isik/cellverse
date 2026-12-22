@@ -52,6 +52,8 @@ export function watchLife(
         season: getSeason(season),
         weather: { ...CLEAR, ...weather },
         sun: { x: 320, y: 40, isSun: dark === 0, height: 40 },
+        // A normal wind.
+        windTravel: hour * 3600,
         cloudTravel: 0,
         getWind: () => 0.4,
         ...now,

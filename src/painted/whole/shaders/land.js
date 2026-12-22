@@ -1,21 +1,18 @@
 // Paints everything that stands still: the big painting in the light of the hour, with its season, the wind in its
 // leaves, and its water. It also writes how far each pixel is, so a figure can walk behind a rock.
 
-import { CHANGE } from "../../engine/shaders.js";
 import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
 export const getLandProgram = (water) => `${COMMON}
 out vec4 color;
 // painting: noon in summer. bare: the same place with no leaves, or in the dry season. mask: material, depth, snow. more: see tools/painted/.
-uniform sampler2D uPainting, uBare, uMask, uMore, uOld;
+uniform sampler2D uPainting, uBare, uMask, uMore;
 uniform float uScale;
 uniform bool uHasBare;
 uniform vec3 uPathColor;
 // The season, see engine/season.js.
 uniform float uFresh, uTurned, uFallen, uDry, uSnowed, uIce, uAt;
-// How much of a new season has come over the old picture: 1 is all of it.
-uniform float uChange;
 // How dark the shadows of clouds are on the land, from 0 to 1.
 uniform float uCloudShade;
 // How much of the sky the fog hides, from 0 to 1.
@@ -143,16 +140,11 @@ vec3 sandOver(vec3 day, vec2 u, float away) {
   return mix(day, vec3(1.0, 0.87, 0.64) * (0.35 + 0.65 * lightness(day) / 0.75), 0.75 * streak * uSandDrift);
 }
 
-${CHANGE}
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = inHeat((vec2(p) + 0.5) / uPixels);
   ivec2 at = onArt(ivec2(u * uScale));
   gl_FragDepth = texelFetch(uMask, at, 0).g;
-  if (isOld(p, u)) {
-    color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
-    return;
-  }
   int still = materialAt(at);
   bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN);
   if (!isFluid(still) && !isGone) at = swayed(at, u);
@@ -178,7 +170,7 @@ void main() {
     // Clouds pass behind it.
     gl_FragDepth = city.a > 0.0 ? uCityPlace.w : 1.0;
     vec3 c = city.a > 0.0 ? city.rgb : skyAt(p, u);
-    if (uFog > 0.0) c = mix(c, uMist, uFog * uSkyFog);
+    if (uFog > 0.0) c = mix(c, uMist, risenFog(u) * uSkyFog);
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
   }

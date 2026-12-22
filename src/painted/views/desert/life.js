@@ -672,6 +672,8 @@ export function makeLife({ stage, art, screen }) {
     return {
       uMist: mist.map((value, i) => value + (brown[i] - value) * dust),
       uFog: Math.max(weather.fog, 0.9 * dust),
+      // Dust is everywhere at once: it does not rise from the ground like fog.
+      uFogRise: Math.max(weather.fog, step(dust, 0, 0.05)),
     };
   }
 

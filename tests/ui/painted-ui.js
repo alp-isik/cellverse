@@ -40,7 +40,8 @@ describe("a painted view", () => {
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
     await page.keyboard.press("2");
     await page.waitForSelector("[data-view=beach]:not([hidden])", { state: "attached" });
-    assert.equal(await page.locator(".painted-view:not([hidden])").count(), 1);
+    // The lake lies over it for a moment, and fades.
+    assert.equal(await page.locator(".painted-view:not([hidden], .is-leaving)").count(), 1);
     await page.keyboard.press("3");
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
   });

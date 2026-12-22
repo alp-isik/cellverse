@@ -250,8 +250,9 @@ From the build of 2026-12-09 on (entries 41, 42, 53 and 75).
 ### Art
 
 - 2026-12-22: **the landscapes are painted**, one by one, in place of "everything is drawn in code". Every landscape is its own picture, with its own view. A painting holds color numbers, and code makes the hour, the season and the weather. Why it works now and not in 2026-11: the whole picture is painted, so nothing clashes.
-- 2026-12-22: **the camera stands still.** One that follows the mouse makes people sick. A slow drift can be picked. A new season comes over the picture pixel by pixel, also in the tour.
-- 2026-12-22: between a painted and a drawn scene, the same change of pixels, not the flight over the globe. Why: in a tour the flight would come after every season, and it moves the whole screen.
+- 2026-12-22: **the camera stands still.** One that follows the mouse makes people sick. A slow drift can be picked. A new season comes to the picture pixel by pixel, also in the tour: leaves turn and fall, then snow comes.
+- 2026-12-22: **the sky never changes in patches.** The weather and the hour ease in 2 to 4 seconds in the order of nature, and only leaves, snow and ice come pixel by pixel. Tried before: the new picture over the old one in clumps. It looked like camouflage.
+- 2026-12-22: between 2 different landscapes, painted or drawn, a soft fade, not the flight over the globe. Why: in a tour the flight would come after every season, and it moves the whole screen.
 - 2026-12-22: winter comes from code: a snow number for each pixel, and bare trees under the leaves. The sea stays open, a lake freezes.
 - 2026-12-22: no 3D engine for the scenes: 3D shapes lose the painted look.
 - Keep these: the snow that settles, the cloud shadows, the little animals and the people, the shooting stars, the sizes, the aurora belt, the far birds, the fireflies, the umbrellas, the landmarks and the building styles. Also the panel that fades out after a few seconds with no input.

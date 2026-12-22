@@ -18,9 +18,8 @@ const OVERCAST_GROUND_TINT = "#5f6873";
 
 // lightVisibility is how clearly the sun or the moon shows: 1 in a clear sky. Clouds dim it a bit, and
 // fog makes it a pale disc. lightStrength (see moon.js) is how strong its reflection is: clouds make it
-// weaker, and fog hides it.
-export function addWeatherToSky(skyColors) {
-  const look = getWeatherLook();
+// weaker, and fog hides it. look: the weather, see WEATHER_LOOKS in weather.js.
+export function addWeatherToSky(skyColors, look = getWeatherLook()) {
   if (look.cloudCover === 0) {
     return { ...skyColors, lightVisibility: 1 };
   }

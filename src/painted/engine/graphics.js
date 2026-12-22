@@ -64,9 +64,65 @@ export function makeTexture(gl, slot, filter) {
   return texture;
 }
 
-// Copies the last picture into the frame of the old one, for a change that comes over it pixel by pixel.
-export function copyFrame(gl, from, to, { width, height }) {
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
-  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, to);
-  gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+// Another place, and any change for a visitor who asked for less motion: the old picture fades into the new one.
+export const FADE_SECONDS = 1.2;
+
+// Shows a painted picture in the window (SHOW in shaders.js), and keeps an old one for a soft fade to a new picture.
+// shower: the program. slots: the texture slots of the picture and of the old one. frame: where the picture is painted.
+export function makeShower(gl, shower, { canvas, grid, slots, frame }) {
+  const { width, height } = grid;
+  const picture = makeTexture(gl, slots.picture, gl.LINEAR);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+  const old = makeTexture(gl, slots.old, gl.LINEAR);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+  attach(frame, picture);
+  const oldFrame = gl.createFramebuffer();
+  attach(oldFrame, old);
+  const copyArray = gl.createVertexArray();
+  // How much of the picture shows over the old one.
+  let fade = 1;
+
+  function attach(buffer, texture) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  }
+
+  // Keeps what shows now as the old picture, also in the middle of a fade.
+  function keepPicture() {
+    if (fade >= 1) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldFrame);
+      gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    } else {
+      // The new picture is laid over the old one as far as it shows.
+      gl.enable(gl.BLEND);
+      gl.blendColor(0, 0, 0, fade);
+      gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+      paint(oldFrame, { width, height }, { x: 0, y: 0, width, height }, 1);
+      gl.disable(gl.BLEND);
+    }
+    fade = 0;
+  }
+
+  function paint(target, size, cut, share) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.viewport(0, 0, size.width, size.height);
+    gl.useProgram(shower.program);
+    gl.bindVertexArray(copyArray);
+    // A picture is never read while it is painted.
+    gl.uniform1i(shower.at("uOld"), target === oldFrame ? slots.picture : slots.old);
+    gl.uniform1i(shower.at("uPicture"), slots.picture);
+    gl.uniform1f(shower.at("uFade"), share);
+    gl.uniform4f(shower.at("uCut"), cut.x, cut.y, cut.width, cut.height);
+    gl.uniform2f(shower.at("uWindow"), size.width, size.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  // Shows a part of the picture: cut is { x, y, width, height } in its pixels. Over its top edge the sky goes on in one
+  // color.
+  function show(cut) {
+    paint(null, canvas, cut, fade);
+  }
+
+  return { keepPicture, show, setFade: (value) => (fade = value) };
 }
