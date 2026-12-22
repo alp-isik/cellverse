@@ -103,7 +103,6 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 
 - [ ] **Planet and space** (the mood comes from a short video). The idea: zoom out from the scene to the whole Earth, then the solar system, the galaxy and black holes, all in pixel art. Later maybe a timelapse of the universe. Take the mood of the reel, not its art. Review of 2026-12-09, measured with a prototype (not kept):
   - Canvas 2D is enough: a turning globe at 640 x 360 takes under 2 ms a frame with a lookup table per view (a spin only adds to the longitude). No WebGL.
-  - Map: a new tool builds one 1440 x 720 world map (0.25 degree, about 164 KB) from `public/land/`. Use the sea layer and only big lakes, else Scandinavia gets speckled.
   - From the planet down to the scenes: the zoom into a city (Now) is also the zoom for a click on a pinned card.
   - Time on the planet: the planet runs the real date and season. A season pick, for demos, does not jump: the sun runs fast until that season comes, like time travel, and the Earth turns fast with it. On the globe a season shows only as a small tilt of the day and night line, so it needs the snow and green from the climate grid (step 3, Later) to be seen, and the solar system view to show the orbit.
   - Later: a zoom out from the scene; close views like the reel; the Moon; the solar system with the other planets, and the rest of space as far stars, no Milky Way. Check each map license first.
@@ -170,7 +169,7 @@ Newest first in each group.
 ### Stack and speed
 
 - 2026-12-10: the scene redraws 30 times a second when it is still, and 60 while the camera moves or the day runs faster than real time, so a slide and the fast sky stay smooth (30 on a slow device). Why: at 30 a walker already moves only every second frame, so 60 all the time costs power and shows nothing (`frame-rate.js`).
-- 2026-12-07: a game stays in plain JavaScript and canvas until the game is defined. Why: a 320 x 180 pixel world is light for a browser, a game engine means a full rewrite in a new language, and JavaScript fits the full-stack job goal. Look again if the game needs heavy physics or 3D: then Phaser (MIT, JavaScript, web) or Godot (MIT, exports to the web).
+- 2026-12-07: a game stays in plain JavaScript and canvas until the game is defined. Why: a 320 x 180 pixel world is light for a browser, and a game engine means a full rewrite in a new language. Look again if the game needs heavy physics or 3D: then Phaser (MIT, JavaScript, web) or Godot (MIT, exports to the web).
 - 2026-11-18 and 2026-11-24: plain HTML, CSS and JavaScript with a canvas. When the files got long, the fix was to split them by topic, not a new stack. Vite (MIT): a dev server and `import`/`export` between the files, in place of 40 script tags in a fixed order. No React: it does not help with drawing on a canvas. The cost: the page no longer opens as a file.
 - 2x detail, not 3x: at 3x the leaf dabs get too small and the trees look smooth, not painted. To try again, change `PIXELS_PER_STEP` and make the leaf dabs bigger.
 - If pixel art stops working for the look, the fallback is a painted style at screen size (no pixels).
