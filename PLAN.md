@@ -14,7 +14,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] The big ship of the harbour lies like a rock, the train of the steppe slides, the ice of the tundra is not checked in motion, the far sea of the fjord is grey at dusk.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
   - [ ] Look at each of the 33 far skylines at noon, dusk, night and in rain. Only 15 were looked at.
-  - [ ] Sounds: thunder is still made in code. Quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
+  - [ ] Sounds: thunder, quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
   - [ ] Weather: small crumbs hang around some far clouds. Hail does not bounce. The kite, the flag over Parliament and the waves do not turn with the wind.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**

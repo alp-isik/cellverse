@@ -1,10 +1,9 @@
-// The sound of a place: who can be heard when, which recordings a view plays, and the thunder.
+// The sound of a place: who can be heard when, and which recordings a view plays.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getSeason } from "../src/painted/engine/season.js";
 import { VOICES, getMoment } from "../src/painted/sound/recordings.js";
 import { makeSoundscape } from "../src/painted/sound/soundscape.js";
-import { makeThunder } from "../src/painted/sound/synth.js";
 
 const CALM = { rain: 0, snow: 0, hail: 0, cover: 0, wind: 0.5, isStormy: false };
 
@@ -69,7 +68,6 @@ describe("the recordings", () => {
       clock,
       weather: { ...CALM, rain },
       sky: { sunTimes: { sunrise: 4.5, sunset: 21.8 } },
-      strike: null,
     };
     const info = { season: getSeason({ at: 1 }), hour: { night: clock > 22.5 ? 1 : 0 }, sounds };
     makeSoundscape(makeQuietContext(), null).update(state, info, 0);
@@ -104,23 +102,5 @@ describe("the recordings", () => {
   it("has single drops in drizzle, and heavy rain in a cloudburst", () => {
     expect(getLoaded({ sounds: {}, rain: 0.12 })).toEqual(["rain-light"]);
     expect(getLoaded({ sounds: {}, rain: 1 })).toEqual(["rain-heavy"]);
-  });
-});
-
-describe("the thunder", () => {
-  // A fixed row of numbers, so each run hears the same.
-  let number = 1;
-  const random = () => (number = (number * 16807) % 2147483647) / 2147483647;
-  const samples = makeThunder(8000, 1, random);
-
-  it("is not louder than a speaker can play, and not silent", () => {
-    const most = samples.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0);
-    expect(most).toBeLessThan(1.3);
-    expect(most).toBeGreaterThan(0.02);
-  });
-
-  it("starts and ends softly, so nothing clicks", () => {
-    expect(Math.abs(samples[0])).toBeLessThan(0.01);
-    expect(Math.abs(samples.at(-1))).toBeLessThan(0.02);
   });
 });

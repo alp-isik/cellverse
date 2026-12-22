@@ -1,12 +1,10 @@
-// Puts the sounds of a place together in Web Audio: loops of real recordings (wind, water, rain, crickets), the calls of
-// animals with uneven gaps, and thunder, which is made in code. What has no true sound stays silent. It gets the time of the
-// audio clock with each step, so the same code also runs faster than the clock, to be measured (tools/sound/). A recording
-// loads when it is first heard.
+// Puts the sounds of a place together in Web Audio: loops (wind, water, rain, crickets), and the calls of animals with uneven
+// gaps. All of them are real recordings, and what has none stays silent. It gets the time of the audio clock with each step, so
+// the same code also runs faster than the clock, to be measured (tools/sound/). A recording loads when it is first heard.
 
 import { clamp, getNoise, step } from "../engine/math.js";
 import { getWind } from "../engine/wind.js";
 import { VOICES, getMoment, getRecordings } from "./recordings.js";
-import { makeThunder } from "./synth.js";
 
 // So many seconds of the circle stand before and after a loop in its file. The loop itself is a whole number of seconds
 // (see tools/sound/make-recordings.py).
@@ -18,12 +16,10 @@ const LOOP_PLACES = [
 ];
 // The recorded waves are tiny. Slower, they are as big as the ones of the picture, and glug less.
 const WATER_SPEED = 0.62;
-// The thunder comes this many seconds after its lightning: far away, like the bolt in the picture.
-const THUNDER_LATE = [1.6, 4.2];
 
-// ctx: an audio context, also one that only works out the sound. output: where all goes. random: see synth.js.
-export function makeSoundscape(ctx, output, random = Math.random) {
-  const between = ([least, most]) => least + (most - least) * random();
+// ctx: an audio context, also one that only works out the sound. output: where all goes.
+export function makeSoundscape(ctx, output) {
+  const between = ([least, most]) => least + (most - least) * Math.random();
   const loops = {};
   const voices = VOICES.map((voice) => ({
     ...voice,
@@ -31,7 +27,6 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     last: -1,
     next: between([1, 6]),
   }));
-  let lastStrike = null;
 
   // Gives null when it did not load: the place stays quiet there, and everything else sounds.
   async function readRecording(url) {
@@ -115,19 +110,6 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     setLoop("rain-heavy", at, volume * Math.sqrt(heavy));
   }
 
-  function playThunder(at, strike) {
-    const number = strike?.seed ?? null;
-    if (number !== null && number !== lastStrike) {
-      const near = random();
-      const late = THUNDER_LATE[1] - (THUNDER_LATE[1] - THUNDER_LATE[0]) * near;
-      const samples = makeThunder(ctx.sampleRate, near, random);
-      const thunder = ctx.createBuffer(1, samples.length, ctx.sampleRate);
-      thunder.copyToChannel(samples, 0);
-      play(thunder, at + late, { volume: 0.35 + 0.4 * near, pan: (strike.x - 320) / 500 });
-    }
-    lastStrike = number;
-  }
-
   async function readCalls(voice) {
     voice.calls = [];
     const buffers = await Promise.all(getRecordings(voice.name).map(readRecording));
@@ -151,12 +133,12 @@ export function makeSoundscape(ctx, output, random = Math.random) {
         continue;
       }
       let seconds = 0;
-      if (random() < share) {
+      if (Math.random() < share) {
         // Never the same call twice in a row.
         const others = voice.calls.length - 1;
-        voice.last = (voice.last + 1 + Math.floor(random() * others)) % voice.calls.length;
+        voice.last = (voice.last + 1 + Math.floor(Math.random() * others)) % voice.calls.length;
         const call = voice.calls[voice.last];
-        play(call, at, { volume: voice.volume * (0.7 + 0.3 * random()), pan: voice.pan });
+        play(call, at, { volume: voice.volume * (0.7 + 0.3 * Math.random()), pan: voice.pan });
         seconds = call.duration;
       }
       voice.next = at + seconds + between(voice.gap);
@@ -184,7 +166,6 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     setLoop("waterfall", at, waterfall * quiet);
     setLake(at, { time, lake, rain: weather.rain, quiet });
     setRain(at, weather.rain);
-    playThunder(at, state.strike);
     const lives = ({ isEverywhere }) => !sounds.isSilentNight && (isLakePark || isEverywhere);
     playVoices(at, getMoment(state, info), hoot, lives);
   }
