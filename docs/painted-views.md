@@ -110,10 +110,11 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 
 ## The sky view
 
-A place with no true painting shows its real sky over a low, dark line of land. It has no art, so it is there at once. `src/painted/sky/` has it, and it shares the sky of all painted views (`SKY_PARTS` in `engine/shaders.js`): a better sky there is better everywhere.
+A place with no true painting shows its real sky over a low, dark line of land. It has no painting to load, so it is there at once. `src/painted/sky/` has it, and it shares the sky of all painted views (`SKY_PARTS` in `engine/shaders.js`): a better sky there is better everywhere.
 
 - **The stars** (`engine/stars.js`, `star-sky.js`) and the milky way stand where they really are. A new star is a line in the list.
 - **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, snow, ice, and a town with as many lights as it has people.
+- **A city with a painted skyline** shows that strip in place of the lights (`views/sky/places.js`): which part stands near the middle for an upright phone, if open water lies before it, and the tower with a light of its own. The land gets level under it, and its ends sink behind the trees, so no edge shows. The season of its trees and the snow on its roofs is `uCitySeason` in `cityAt`: the other views do not send it yet.
 
 ## The lake park
 

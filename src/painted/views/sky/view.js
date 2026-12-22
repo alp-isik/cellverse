@@ -5,4 +5,6 @@
 export const sky = {
   id: "sky",
   isSky: true,
+  // The painted skyline of a big city. Where each one stands: places.js.
+  city: { foot: 308, haze: 0.3, mirror: 0.6 },
 };

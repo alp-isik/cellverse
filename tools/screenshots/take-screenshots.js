@@ -355,6 +355,13 @@ function getPaintedCases() {
   add("sky-night", { view: "sky", hour: 1, date: "2026-08-12", land: "flat" });
   add("sky-rain", { ...town, hour: 14, weather: "rain" });
   add("sky-aurora", { view: "sky", season: "winter", hour: 23 });
+  // The painted skyline of a city under its real sky: over water by day, in rain, and with its lit tower at night.
+  const autumn = { view: "sky", date: "2026-10-15" };
+  const hudson = { skyline: "US/New York", at: "40.71,-74.01", zone: "America/New_York" };
+  const seine = { skyline: "FR/Paris", at: "48.85,2.35", zone: "Europe/Paris" };
+  add("sky-new-york", { ...autumn, ...hudson, hour: 12.5 });
+  add("sky-new-york-rain", { ...autumn, ...hudson, hour: 14, weather: "rain" });
+  add("sky-paris-night", { ...autumn, ...seine, hour: 21.5 });
   // The painted globe: day, night, winter with the lights of the poles, and on a phone.
   add("globe-day", { globe: "", hour: 12 });
   add("globe-night", { globe: "", hour: 0.5 });

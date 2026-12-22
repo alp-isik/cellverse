@@ -77,6 +77,12 @@ const STEPPE = { view: "steppe", climate: "steppe" };
 const HIGHLAND = { view: "highland", climate: "coldsteppe" };
 const TUNDRA = { view: "tundra", climate: "polar" };
 const DESERT = { view: "desert", climate: "desert" };
+const NEW_YORK = {
+  view: "sky",
+  skyline: "US/New York",
+  at: "40.71,-74.01",
+  zone: "America/New_York",
+};
 
 // The painted views (see src/painted/). A "new" case changes the season or the weather in the middle of the frames.
 const PAINTED_CASES = [
@@ -146,6 +152,10 @@ const PAINTED_CASES = [
     name: "tundra polar night",
     values: { ...TUNDRA, date: "2026-12-20", hour: 22, weather: "snow", wind: 30 },
   },
+  { name: "sky noon", values: { view: "sky", date: "2026-10-15", hour: 13 } },
+  { name: "sky aurora", values: { view: "sky", season: "winter", hour: 23 } },
+  { name: "sky city noon", values: { ...NEW_YORK, date: "2026-10-15", hour: 13 } },
+  { name: "sky city night", values: { ...NEW_YORK, date: "2026-10-15", hour: 21 } },
   { name: "thames noon", values: { view: "thames", date: "2026-07-08", hour: 13 } },
   {
     name: "thames rain",

@@ -28,6 +28,7 @@ import {
   isSavannaWith,
   isSteppeWith,
   isTundraWith,
+  getUsualClouds,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "./climate-rules.js";
@@ -340,13 +341,23 @@ export function getMonthRainAt(latitude, longitude) {
   return getPlaceClimate(latitude, longitude)?.monthRain ?? null;
 }
 
-// True when the weather kind can happen at the place, or while its climate is not known.
-export function isWeatherPossibleAt(latitude, longitude, kind) {
+// How much of the sky clouds cover on a usual day of the month (from 0), or null while the climate is not known.
+export function getUsualCloudsAt(latitude, longitude, month) {
+  const temperatures = getMonthTemperaturesAt(latitude, longitude);
+  const monthRain = getMonthRainAt(latitude, longitude);
+  if (temperatures === null || monthRain === null) {
+    return null;
+  }
+  return getUsualClouds(temperatures[month], monthRain[month]);
+}
+
+// True when the weather kind can happen at the place in the month (from 0), or while its climate is not known.
+export function isWeatherPossibleAt(latitude, longitude, kind, month) {
   const climate = getPlaceClimate(latitude, longitude);
   if (climate === null) {
     return true;
   }
-  return isWeatherPossibleWith(climate.monthTemperatures, kind, climate.monthSnowDays);
+  return isWeatherPossibleWith(climate.monthTemperatures, kind, climate.monthSnowDays, month);
 }
 
 // True when the winter at the place is mild. False while its climate is not known, so the page shows

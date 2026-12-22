@@ -20,6 +20,7 @@ import {
   isSavannaWith,
   isSteppeWith,
   isTundraWith,
+  getUsualClouds,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "../src/place/climate-rules.js";
@@ -324,11 +325,31 @@ describe("isWeatherPossibleWith", () => {
     );
   });
 
+  it("gives snow only in the months when it falls", () => {
+    const { temperatures, snowDays } = ERA5_CLIMATES.vancouver;
+    expect(isWeatherPossibleWith(temperatures, "snow", snowDays, 0)).toBe(true);
+    expect(isWeatherPossibleWith(temperatures, "snow", snowDays, 6)).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.oslo, "snow", null, 6)).toBe(false);
+    expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, "snow", null, 0)).toBe(true);
+  });
+
   it("gives clear, cloudy, overcast and fog to every place", () => {
     for (const kind of ["clear", "cloudy", "overcast", "fog"]) {
       expect(isWeatherPossibleWith(MONTH_TEMPERATURES.singapore, kind)).toBe(true);
       expect(isWeatherPossibleWith(MONTH_TEMPERATURES.antarctica, kind)).toBe(true);
     }
+  });
+});
+
+describe("getUsualClouds", () => {
+  it("gives a nearly empty sky to a desert, and clouds to a wet or a cold month", () => {
+    expect(getUsualClouds(30, 0)).toBeLessThan(0.1);
+    expect(getUsualClouds(27, 200)).toBeGreaterThan(0.3);
+    expect(getUsualClouds(1, 50)).toBeGreaterThan(getUsualClouds(19, 50));
+  });
+
+  it("never closes the sky", () => {
+    expect(getUsualClouds(-20, 500)).toBeLessThan(0.6);
   });
 });
 

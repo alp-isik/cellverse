@@ -2,6 +2,14 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-22: Cities under their real sky
+
+![New York at noon, Paris at night, Tokyo at dusk, Sydney at night, Chicago in rain, and the northern lights over Tromsø](images/city-skylines.jpg)
+
+- 19 cities, like New York, Paris and Tokyo, show their own skyline under their real sky, where plain boxes stood. The Eiffel Tower and the Tokyo Tower light up at night.
+- The northern lights are patches with rays that jump up and fade.
+- When the weather service does not answer, the sky has the usual clouds of the month. The menu offers no snow in July.
+
 ## 2026-12-22: Oslo, with 9 scenes
 
 ![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)

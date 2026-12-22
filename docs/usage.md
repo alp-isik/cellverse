@@ -19,7 +19,7 @@ Beside it, the globe button goes out to the globe and back. A city with more tha
   - **Speed:** Pause, real time, 1 minute, 10 minutes or 1 hour in a second. The whole world follows it.
   - **Season** (scene only): moves the date to the middle of that season. A place has only the seasons it really has. Dots under a season are its scenes.
   - **Tour** (scene only): goes through all seasons, 20 seconds each, or 5.
-  - **Sky** (scene only): Real, or a weather that can happen at the place.
+  - **Sky** (scene only): Real, or a weather that can happen at the place. Snow only in the months when it falls there.
 - **Mode:** the display modes (Pixel, Mosaic, ASCII, Dots, Braille) with the size of their cells, the quality of the paintings (Fine or Pixel), and the camera (still, or a slow drift).
 - **Settings:** the sound (off at every start), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
