@@ -54,7 +54,7 @@ In `src/world/`:
 - `sky/` draws the sky over a place that has no painting (`?view=sky`), in one program.
 - There are 2 engines for the paintings. `engine/` draws the lake park from color numbers, and `whole/` draws a view that is one painting, like the fjord, by lighting each of its pixels. Both take the same state and give `{ draw, grid }`, so the page does not know which one it has (`painted-pictures.js`).
 - The sound follows the picture (`sound/soundscape.js`): beds that never stop, small sounds on top with uneven gaps, and recordings of what lives there (`sound/recordings.js`, a file in `sound/recordings/` plays by itself). How to measure it: `tools/sound/README.md`.
-- What both engines share is in `engine/`: the start of WebGL (`graphics.js`), the sky and the weather as numbers (`lights.js`) and as shader code (`shaders.js`).
+- What both engines share is in `engine/`: the start of WebGL (`graphics.js`), the sky and the weather as numbers (`lights.js`) and as shader code (`shaders.js`), and the clouds (`cloud-maker.js`, `cloud-shaders.js`).
 - `puppets/` bends painted parts of people and animals, `birds/` does it in 3D, and both draw on a sheet that `whole/` takes its sprites from. `resting.js` says who does not show.
 - `whole/` paints in 3 steps: the land with its water (`shaders/land.js`), which also writes how far each pixel is, then every sprite from far to near (`stage.js`, `shaders/sprites.js`), then rain, snow and beams (`shaders/front.js`).
 - What lives in a whole painting has no memory: every place follows from the clock (`strolls.js`, `gulls.js`, `boats.js`, `views/*/life.js`). So a frame never depends on the one before it.
@@ -97,7 +97,7 @@ The parts that stand still (mountains, forests, buildings, trees) take long to d
 - `core/time.js` holds two clocks. The **page time** is what the clock shows, and the menu can move it or speed it up. The **world clock** (`getWorldSeconds`) moves the people, the waves and the clouds. It follows the speed of the day up to 16 times, and stops with Pause. Every `time` in the drawing code is the world clock.
 - The camera and the globe run on the real seconds: they are the viewer, not the world.
 - Read the hour and the month only through `getCurrentHour` and `toShownTime`. They follow the time zone of the shown place.
-- When the wind changes, only the speed of the clouds changes (`getWindTravel` in `wind.js`). Time multiplied by the wind would move them to another place at once.
+- When the wind changes, only the speed and the way of the clouds change (`getWindTravel` in `wind.js`, `getCarried` in `painted-state.js`). Time multiplied by the wind would move them to another place at once.
 
 ## The sun, the moon and the seasons
 

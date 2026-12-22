@@ -52,7 +52,6 @@ const CODE_AMOUNTS = {
   // Mainly clear.
   1: { cloudCover: 0.22, highClouds: 0.35 },
   2: { cloudCover: 0.5, highClouds: 0.2 },
-  45: { fog: 0.8 },
   // Drizzle, from light to dense. 56 and 57 freeze.
   51: { rain: 0.12, wind: 8 },
   53: { rain: 0.18, wind: 8 },

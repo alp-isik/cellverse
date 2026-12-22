@@ -75,13 +75,14 @@ export function getPaintedWeather(look, windSpeed, isStormy) {
     fog,
     // Drops and flakes in the air hide what is far away. In a storm the wind keeps it clearer.
     veil:
-      0.08 * step(rain, 0, 0.1) * (1 - step(rain, 0.3, 0.6)) +
+      0.16 * step(rain, 0, 0.1) * (1 - step(rain, 0.3, 0.6)) +
       0.24 * step(rain, 0.55, 1) * (1 - 0.7 * storm) +
       0.08 * step(snow, 0, 0.3) +
       0.4 * step(snow, 0.35, 1),
     lumps: getLumps(rain, snow, Math.max(storm, hail)) * (1 - step(fog, 0, 0.6)),
     // How light the grey is: before snow it is pale, and in rain dark.
-    paleness: 0.1 * (1 - step(rain, 0, 0.5)) + 0.16 * step(snow, 0, 0.4) - 0.1 * step(snow, 0.5, 1),
+    paleness:
+      0.1 * (1 - step(rain, 0, 0.5)) + 0.16 * step(snow, 0, 0.4) - 0.24 * step(snow, 0.4, 1),
     wind: Math.min(2.3, 0.3 + windSpeed * 0.045),
     // The side it blows to.
     side: (look.windAcross ?? 1) < 0 ? -1 : 1,

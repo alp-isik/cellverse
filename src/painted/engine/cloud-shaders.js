@@ -215,7 +215,7 @@ float hiddenSun() {
 }
 // The light of the city under a cloud.
 vec3 cityOn(vec2 u) {
-  return vec3(0.2, 0.125, 0.07) * uCityGlow.z * exp(-pow((u.x - uCityGlow.x) / max(1.0, uCityGlow.y), 2.0)) * smoothstep(-0.5, 1.0, u.y / float(uHorizon));
+  return vec3(0.3, 0.18, 0.09) * uCityGlow.z * exp(-pow((u.x - uCityGlow.x) / max(1.0, uCityGlow.y), 2.0)) * smoothstep(-0.5, 1.0, u.y / float(uHorizon));
 }
 vec3 cloudsOver(vec3 c, ivec2 p, vec2 u) {
   if (uHasClouds <= 0.0) return c;
@@ -242,6 +242,8 @@ vec3 cloudsOver(vec3 c, ivec2 p, vec2 u) {
   vec3 evening = mix(foot * 0.92, uCloudWarm, smoothstep(0.12, 0.72, own.r));
   body = mix(body, evening, 0.85 * uLowSun * (1.0 - uNight));
   body = mix(body, body * 0.72, uNight);
+  // The moon draws a silver line around them.
+  if (!uIsSun) body += vec3(0.44, 0.52, 0.72) * uPower * uNight * smoothstep(0.15, 0.8, own.r);
   // Before a covered sky they are heavy and grey.
   body = mix(body, mix(uDeckDark, uDeckLight, tone), 0.75 * uDeck.x);
   body += cityOn(u) * (1.0 - 0.7 * own.g);

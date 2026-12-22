@@ -15,7 +15,6 @@ import { getJourney } from "../../whole/journey.js";
 import { drawKite } from "../../whole/kite.js";
 import { drawLander } from "../../whole/lander.js";
 import { drawPercher } from "../../whole/percher.js";
-import { drawShower } from "../../whole/shower.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { drawSwallows } from "../../whole/swallows.js";
@@ -52,7 +51,6 @@ const PLOUGH = [
   [2.8, 3.9],
   [8.6, 10.8],
 ];
-const SHOWERS = [3, 6.2];
 const TENT_SUMMER = [4.5, 9.2];
 
 // Who is at home in which steppe. storks: white storks nest there. tent: "always", "summer" or null. grazesInSnow: the
@@ -408,9 +406,6 @@ export function makeLife({ stage, art, screen }) {
     const land = getLand(now.place);
     const home = LANDS[land];
     const turn = getTurn(season);
-    // In the afternoons of spring a shower stands over the far plain.
-    const isShowerTime = isIn(SHOWERS, yearMonth) && clock > 12.5 && clock < 20;
-    drawShower(stage, { top: 214, foot: 256.4, amount: isShowerTime ? 1 : 0 }, now);
     drawVillage(now);
     if (now.shows("fieldWork")) {
       drawFieldWork(now);

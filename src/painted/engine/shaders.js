@@ -309,7 +309,7 @@ vec3 rainAt(vec3 c, vec2 u) {
     if (drop >= share) continue;
     float along = fract(fall), long_ = isFine ? 0.16 : 0.34;
     float side = abs(fract(x / width) - 0.2 - 0.6 * random(ivec2(column + 71, int(floor(fall))))) * width;
-    if (along < long_ && side < (isFine ? 0.3 : 0.26 + 0.07 * near)) c = mix(c, water, (isFine ? 0.2 : 0.1 + 0.075 * near) * (0.35 + 1.3 * along / long_));
+    if (along < long_ && side < (isFine ? 0.42 : 0.26 + 0.07 * near)) c = mix(c, water, (isFine ? 0.42 : 0.1 + 0.075 * near) * (0.35 + 1.3 * along / long_));
   }
   return c;
 }
@@ -320,7 +320,7 @@ vec3 snowAt(vec3 c, vec2 u) {
   for (int i = 0; i < 6; i++) {
     float near = float(i) - 2.0;
     bool isCrowd = i < 2;
-    float share = isCrowd ? 0.8 * smoothstep(0.35, 1.0, uSnow) : 0.62 * uSnow;
+    float share = isCrowd ? 0.95 * smoothstep(0.3, 1.0, uSnow) : 0.78 * uSnow;
     if (share <= 0.0) continue;
     float size = isCrowd ? 5.0 + 3.0 * float(i) : 13.0 + 7.0 * near;
     vec2 at = u + vec2(-uBlown * (isCrowd ? 4.0 + 2.0 * float(i) : 6.0 + 5.0 * near), -uTime * (isCrowd ? 9.0 + 3.0 * float(i) : 11.0 + 8.0 * near)) + near * 31.0;
@@ -330,8 +330,8 @@ vec3 snowAt(vec3 c, vec2 u) {
     middle.x += 2.2 * sin(uTime * 0.9 + random(cell + 3) * 6.3);
     // A flake is a few painted pixels, and it falls softly.
     float away = length(floor((at - middle) * GRAIN + 0.5) / GRAIN);
-    float radius = isCrowd ? 0.3 : 0.36 + 0.2 * near;
-    c = mix(c, white, step(away, radius) * (isCrowd ? 0.34 + 0.1 * float(i) : 0.5 + 0.12 * near));
+    float radius = isCrowd ? 0.3 + 0.12 * float(i) : 0.36 + 0.22 * near;
+    c = mix(c, white, step(away, radius) * (isCrowd ? 0.55 + 0.1 * float(i) : 0.62 + 0.1 * near));
   }
   return c;
 }

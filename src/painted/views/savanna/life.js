@@ -7,7 +7,6 @@ import { getMoments } from "../../life/moments.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawPercher } from "../../whole/percher.js";
-import { drawShower } from "../../whole/shower.js";
 import { makeStanding } from "../../whole/standing.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
@@ -363,8 +362,6 @@ export function makeLife({ stage }) {
   function draw(now) {
     const { time, clock, hour, weather, season, getWind } = now;
     const isRough = weather.rain > 0.5 || weather.isStormy;
-    // In the wet season a shower hangs over the plain.
-    drawShower(stage, { top: 198, foot: 229.5, amount: clamp(1 - 1.6 * season.dry) }, now);
     if (now.shows("vultures")) {
       drawVultures(now);
     }

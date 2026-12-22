@@ -98,6 +98,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 90  | 2026-12-22 | [The painted views, checked](#90-the-painted-views-checked)                                                                          |
 | 91  | 2026-12-22 | [Empty places, one wind](#91-empty-places-one-wind)                                                                                  |
 | 92  | 2026-12-22 | [Weather like weather, a painted globe, and the sky of any place](#92-weather-like-weather-a-painted-globe-and-the-sky-of-any-place) |
+| 93  | 2026-12-22 | [A real sky for every weather](#93-a-real-sky-for-every-weather)                                                                     |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -767,3 +768,18 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Fixed: things that move with the wind jumped when the wind changed, like the windmill and the blowing snow.
 - Learned: a film of the real thing shows what a still picture hides. A real sky does not turn grey: lumps grow until the last blue holes close.
 - Learned: a number that is multiplied by the time must never change with the weather. The sum of the wind until now can.
+
+## 93. A real sky for every weather
+
+![A fair day, a broken sky, rain, heavy snow, a sunset and a night over a city](images/93-real-sky.jpg)
+
+- Changed: the clouds are real shapes in the air now, not painted cut-outs. White heaps with a flat grey foot grow, melt and go by, small and pale toward the horizon. High over them lie thin threads of ice.
+- Changed: each weather has its own sky. Clear has no cloud at all, a grey day is one soft layer, snow falls out of a pale sheet, and only a storm has heavy dark folds.
+- Changed: the clouds take the light of the hour. They are gold and rose with violet shade at sunset, have a silver line under the moon, and glow over a city at night. Water that mirrors the sky mirrors them too.
+- Changed: drizzle, rain and a cloudburst are 3 different rains, and light snow is not heavy snow. Heavy rain and snow hide what is far away.
+- Changed: the wind blows to the side that the real wind blows to. Clouds, rain, flakes, plants, smoke and fog go the same way, and rain slants more in a stronger wind. Before, rain fell against the wind.
+- Changed: lightning strikes at uneven times. Some of it flickers twice, and some stays inside the clouds.
+- Fixed: on a day with no wind the clouds went as fast as in a light breeze.
+- Removed: the far showers over the savanna, the steppe and the rainforest. They hung under a cut-out cloud.
+- Speed: a picture of the clouds is made in 10 strips over 10 frames, and the last 2 are mixed. A frame takes about 2 ms on a processor that is 4 times slower, and about 1 ms with the graphics card.
+- Learned: the light makes a cloud, not its outline. The first try had the right shapes and looked like cotton, until each heap threw shade on the next one.

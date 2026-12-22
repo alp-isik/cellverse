@@ -140,7 +140,7 @@ vec3 heavenAt(ivec2 p, vec2 u) {
   }
   c = deckOver(cloudsOver(c, p, u), p, u);
   // The town lights the clouds over it from below.
-  return c + vec3(0.5, 0.32, 0.16) * dome * max(uDeck.x, cloudLayer(u, 0).a * uHasClouds) * 0.55;
+  return c + vec3(0.5, 0.32, 0.16) * dome * max(uDeck.x, cloudLayer(u, 0).a * uHasClouds) * 1.15;
 }
 
 // ---- The land

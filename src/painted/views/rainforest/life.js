@@ -7,7 +7,6 @@ import { getMoments } from "../../life/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
-import { drawShower } from "../../whole/shower.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay } from "../../whole/strolls.js";
@@ -549,9 +548,8 @@ export function makeLife({ stage }) {
   }
 
   function draw(now) {
-    const { time, clock, hour, weather, season, getWind } = now;
+    const { time, clock, hour, weather, getWind } = now;
     const isRough = weather.rain > 0.5 || weather.isStormy;
-    drawShower(stage, { top: 84, foot: 121.5, amount: 0.5 + 0.5 * (1 - season.dry) }, now);
     drawKitchenSmoke(now);
     Object.keys(BOATS).forEach((name, i) => {
       if (now.shows(name)) {
