@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:ui": "node --test tests/ui/panel-ui.js",
+    "test:ui": "node --test --test-concurrency=1 \"tests/ui/*-ui.js\"",
     "screenshots": "node tools/screenshots/take-screenshots.js",
     "compare": "node tools/screenshots/compare-screenshots.js",
     "speed": "node tools/speed/time-frames.js",
