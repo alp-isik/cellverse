@@ -271,6 +271,17 @@ function getPaintedCases() {
   add("bjorvika-snow", { ...opera, date: "2026-01-20", hour: 12, weather: "snow" });
   add("bjorvika-winter", { ...opera, date: "2026-01-20", hour: 11 });
   add("bjorvika-pixel", { ...opera, date: "2026-10-14", hour: 22, quality: "pixel" });
+  // Karl Johans gate: the lit shops, the clock of the hotel, the wet setts and the bare limes.
+  const street = { ...ekeberg, view: "karljohan" };
+  add("karljohan-summer", { ...street, date: "2026-07-08", hour: 13 });
+  add("karljohan-autumn", { ...street, date: "2026-10-14", hour: 14 });
+  add("karljohan-dusk", { ...street, date: "2026-09-10", hour: 20 });
+  add("karljohan-night", { ...street, date: "2026-10-14", hour: 22 });
+  add("karljohan-rain", { ...street, date: "2026-10-14", hour: 19, weather: "rain" });
+  add("karljohan-fog", { ...street, date: "2026-10-10", hour: 10, weather: "fog" });
+  add("karljohan-snow", { ...street, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("karljohan-advent", { ...street, date: "2026-12-22", hour: 17, weather: "overcast" });
+  add("karljohan-pixel", { ...street, date: "2026-10-14", hour: 22, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

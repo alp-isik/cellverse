@@ -163,6 +163,10 @@ const PAINTED_CASES = [
     values: { view: "akerbrygge", date: "2026-10-24", hour: 20, weather: "rain" },
   },
   { name: "bjorvika night", values: { view: "bjorvika", date: "2026-10-24", hour: 21 } },
+  {
+    name: "karljohan rain",
+    values: { view: "karljohan", date: "2026-10-24", hour: 20, weather: "rain" },
+  },
   { name: "ekeberg noon", values: { view: "ekeberg", date: "2026-07-08", hour: 13 } },
   { name: "ekeberg night", values: { view: "ekeberg", date: "2026-10-24", hour: 21 } },
   {

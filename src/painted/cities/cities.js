@@ -5,6 +5,7 @@
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
+import { karljohan } from "../views/karljohan/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { thames } from "../views/thames/view.js";
 import { isInArea } from "./area.js";
@@ -61,6 +62,12 @@ export const CITIES = [
         view: bjorvika,
         name: "the Opera in Bjørvika",
         shows: [{ light: ["morning", "day"], weather: ["overcast", "fog"] }],
+      },
+      // The dark street in snow, fog and under a grey sky: the lamps and the shop windows light it.
+      {
+        view: karljohan,
+        name: "Karl Johans gate",
+        shows: [{ light: ["evening", "night"], weather: ["snow", "overcast", "fog"] }],
       },
       // Rain, the evening and the night, when the lamps light the wet planks.
       { view: akerbrygge, name: "Aker Brygge" },

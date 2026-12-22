@@ -31,6 +31,9 @@ async function waitUntilDrawn(isDrawn) {
   throw new Error(isDrawn ? "The drawn scene did not come." : "The painted view did not come.");
 }
 
+// The scenes of Oslo in the order of the arrows (see src/painted/cities/cities.js).
+const OSLO_SCENES = ["ekeberg", "bjorvika", "karljohan", "akerbrygge"];
+
 // A big city by the sea with no paintings of its own.
 function showStockholm() {
   return importInPage(
@@ -219,18 +222,18 @@ describe("the scenes of a city", () => {
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
     // A clear day opens on the wide view of the city.
-    await waitForView("ekeberg");
-    assert.equal(await page.textContent("#scene-count"), "1 / 3");
-    for (const [button, id, count] of [
-      ["Next scene", "bjorvika", "2 / 3"],
-      ["Next scene", "akerbrygge", "3 / 3"],
-      ["Next scene", "ekeberg", "1 / 3"],
-      ["Previous scene", "akerbrygge", "3 / 3"],
-    ]) {
-      await page.getByRole("button", { name: button }).click();
-      await waitForView(id);
-      assert.equal(await page.textContent("#scene-count"), count);
+    await waitForView(OSLO_SCENES[0]);
+    const count = OSLO_SCENES.length;
+    assert.equal(await page.textContent("#scene-count"), `1 / ${count}`);
+    for (const step of OSLO_SCENES.keys()) {
+      const next = (step + 1) % count;
+      await page.getByRole("button", { name: "Next scene" }).click();
+      await waitForView(OSLO_SCENES[next]);
+      assert.equal(await page.textContent("#scene-count"), `${next + 1} / ${count}`);
     }
+    await page.getByRole("button", { name: "Previous scene" }).click();
+    await waitForView(OSLO_SCENES.at(-1));
+    assert.equal(await page.textContent("#scene-count"), `${count} / ${count}`);
   });
 
   it("have arrows of 44 pixels that rest with the menu button, but not while they have the focus", async () => {
