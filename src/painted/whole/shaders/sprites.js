@@ -122,6 +122,8 @@ void main() {
       at.y += high * 6.0 * (noise(vSheet / 34.0 + vec2(uTime * 1.2, 11.0)) - 0.5) * push;
     }
     at = clamp(at, vBox.xy + 0.5, vBox.xy + abs(vBox.zw) - 0.5);
+    // Smoke and spray have no clear edge: a smaller copy of the painting is soft.
+    if (mode == IS_SMOKE) right *= 3.0, down *= 3.0;
     own = pieceAt(at / size, right, down, isPuppet);
     if (!isCloud) {
       own.a = uFine ? smoothstep(0.35, 0.65, own.a) : step(0.5, own.a);

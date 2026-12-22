@@ -156,6 +156,11 @@ vec3 wispsOver(vec3 c, float away, vec2 u) {
   return mix(c, uMist, min(0.84, thick * (1.1 - 0.62 * smoothstep(0.2, 0.6, lightness(c)))));
 }
 
+float fogBank(vec2 at) {
+  at += (vec2(noise(at * 1.7 + uTime * 0.02), noise(at * 1.7 + 20.0 - uTime * 0.017)) - 0.5) * 0.7;
+  return noise(at + vec2(0.0, uTime * 0.006)) * 0.62 + noise(at * 2.9 + 7.0) * 0.38;
+}
+
 // The air before a thing: haze and fog grow with the distance, and mist lies low over the floor.
 vec3 airOver(vec3 c, float far, vec2 u) {
   float away = awayOf(far);
@@ -171,8 +176,9 @@ vec3 airOver(vec3 c, float far, vec2 u) {
   }
   c = wispsOver(c, away, u);
   if (uFog > 0.0) {
-    float bank = 0.85 + 0.3 * noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 40.0));
-    c = mix(c, uMist, min(0.97, uFog * (1.0 - exp(-away * uFogReach)) * bank + uFog * 0.08));
+    // It is not one grey sheet: thick and thin banks go by and pull themselves apart, near us big and fast, far away small and slow.
+    float bank = mix(fogBank(vec2(u.x / 210.0 - uTime * 0.03, u.y / 74.0)), fogBank(vec2(u.x / 92.0 - uTime * 0.016, u.y / 27.0) + 40.0), smoothstep(1.2, 5.0, away));
+    c = mix(c, uMist, min(0.97, uFog * (1.0 - exp(-away * uFogReach * (0.35 + 1.35 * bank))) + uFog * (0.02 + 0.14 * bank)));
   }
   return raysOver(c, far, u);
 }

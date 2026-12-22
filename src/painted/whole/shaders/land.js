@@ -83,14 +83,20 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
 }
 
 ${water}
+// Two swings, of which each place has its own mix. Both have one speed all over the picture: with a speed for each place,
+// neighbors would drift apart with the hours, and a leaf would fall into dust.
+float swing(float slow, float fast, vec2 at) {
+  float share = noise(at * 0.6 + 7.0);
+  return mix(sin(uTime * slow + 9.0 * noise(at)), sin(uTime * fast + 9.0 * noise(at + 31.0)), share);
+}
 // How far the wind moves a plant here, in units, when it is as loose as a leaf at the end of a twig. Boughs are heavy: whole
 // clumps swing slowly and lean away from a gust. Twigs follow faster, and leaves tremble on them.
 vec2 windPush(vec2 u) {
   // The front of a gust is not straight, and it needs a moment to get into a crown.
   float gust = windAt(u.x - 30.0 + 60.0 * noise(vec2(u.x / 90.0, u.y / 34.0 + uTime * 0.08)));
-  float bough = sin(uTime * (0.9 + 0.5 * noise(u / 71.0 + 4.0)) + 9.0 * noise(u / 47.0));
-  float twig = sin(uTime * 2.7 + 12.0 * noise(u / 15.0 + 20.0));
-  float leaf = sin(uTime * (6.5 + 5.0 * noise(u / 6.0)) + 20.0 * noise(u / 3.4 + 50.0));
+  float bough = swing(1.5, 2.1, u / 52.0);
+  float twig = swing(3.1, 4.3, u / 16.0 + 20.0);
+  float leaf = swing(7.7, 10.6, u / 5.0 + 50.0);
   float across = 2.3 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + 0.75 * gust) + 0.62 * twig * (0.16 + gust) + 0.42 * leaf * (0.05 + gust);
   float down = 0.34 * gust * bough + 0.3 * cos(uTime * 2.3 + 14.0 * noise(u / 13.0 + 8.0)) * (0.16 + gust) + 0.36 * leaf * (0.05 + gust);
   return vec2(across, down);

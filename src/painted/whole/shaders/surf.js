@@ -9,15 +9,15 @@ export const OPEN_OCEAN = 0.7;
 // The mask counts from -12 to 12, in 2 bytes.
 const SHORE_REACH = 12;
 // A new wave reaches the shore this often, in seconds.
-export const WAVE_SECONDS = 4.6;
+export const WAVE_SECONDS = 7.4;
 // So many waves are on their way to the shore at once.
 const COMING = 4;
 // How far out a wave is some seconds before it reaches the shore: in deeper water it is faster.
 const NEAR_SPEED = 0.24;
 const SPEED_GAIN = 0.011;
-// It runs up the sand for this long, and is back in the sea after this long, in seconds.
-const RISE = 2.6;
-const BACK = [2.9, 6.2];
+// It runs up the sand for this long, and drains back slowly from the first to the second of these times, in seconds.
+const RISE = 2.5;
+const BACK = [2.6, 9.8];
 
 // The clock of the waves: small ones come faster one after the other. openSea: from 0 to 1.
 export function getWaveTime(time, openSea) {
@@ -229,7 +229,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     }
     if (behind > 0.0) {
       // Behind its edge the foam opens into a net, and dissolves.
-      float young = isOut ? 0.72 : 0.9 - 0.9 * smoothstep(1.6, 8.5, wave.y);
+      float young = isOut ? 0.72 : 0.9 - 0.9 * smoothstep(2.0, 9.0, wave.y);
       float amount = young * exp(-behind * (isOut ? 0.75 : 0.34 + 0.09 * wave.y)) * (0.8 + 0.25 * uSwell) * breaks * (1.0 - 0.68 * calm);
       foam = max(foam, amount);
       // At its edge the foam stands up in lumps. It is high out in the surf, and only a seam when it runs back.
@@ -264,7 +264,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float film = smoothstep(0.15, 0.85, hollow);
   c = mix(c, c * vec3(1.06, 1.0, 0.97), wet);
   c = mix(c, mirror * 1.06 + 0.02, shine * grazing * (0.72 + 0.5 * film));
-  c *= 1.0 - 0.3 * shadeUnder * (1.0 - step(0.0001, depth));
+  c *= 1.0 - 0.2 * shadeUnder * (1.0 - step(0.0001, depth));
 
   if (depth > 0.0) {
     // Thin water shows the sand, deep water is blue green. Light runs through it.

@@ -34,14 +34,6 @@ const CLOUDS = [
 const FALL = { top: 45, foot: 275.8, x: 117, speed: 3.6, far: getDepth(8) };
 const PUFFS = 20;
 
-const BANKS = [
-  { x: 60, foot: 214, size: 1.1 },
-  { x: 215, foot: 236, size: 1.3 },
-  { x: 150, foot: 256, size: 1.2 },
-  { x: 285, foot: 209, size: 1 },
-  { x: 95, foot: 178, size: 0.8 },
-];
-
 // The path from the stream up to the hut: x and the row of the feet.
 const PATH = [
   { x: 214, foot: 315 },
@@ -183,25 +175,10 @@ export function makeLife({ stage, art, screen }) {
     }
   }
 
-  // Early in the morning thin banks of mist hang before the shady wall, and go when it gets warm.
-  function drawMist({ time, clock, weather, getWind }) {
-    const calm = clamp(1.3 - getWind(200)) * (1 - weather.rain);
-    const amount = step(clock, 3.5, 5.5) * (1 - step(clock, 8, 10)) * calm;
-    if (amount === 0) {
-      return;
-    }
-    BANKS.forEach(({ x, foot, size }, i) => {
-      const drift = 16 * Math.sin(time / 31 + i * 1.9);
-      stage.add({
-        piece: i % 2 === 0 ? "streakLong" : "streakMiddle",
-        x: x + drift,
-        foot: foot + 2 * Math.sin(time / 23 + i),
-        far: getDepth(6.5 + i * 0.1),
-        mode: MODE.cloud,
-        size,
-        alpha: 0.42 * amount,
-      });
-    });
+  // Early in the morning mist hangs before the shady wall, and goes when it gets warm.
+  function getMorningMist({ clock, weather }) {
+    const calm = clamp(1.25 - 0.6 * weather.wind) * (1 - weather.rain);
+    return 0.66 * step(clock, 3.5, 5.5) * (1 - step(clock, 8.5, 10.5)) * calm;
   }
 
   // Smoke over the hut: in the cold all day, else when they cook.
@@ -479,7 +456,6 @@ export function makeLife({ stage, art, screen }) {
     const isRough = isRoughWeather(weather);
     drawClouds(stage, CLOUDS, now);
     drawSpray(now);
-    drawMist(now);
     drawHutSmoke(now);
     if (now.shows("ibex")) {
       drawIbex(now);
@@ -513,6 +489,7 @@ export function makeLife({ stage, art, screen }) {
         uFall: [FALL.top, FALL.foot, FALL.speed, getFlow(now)],
         uBehind: [0.13, 0.21, 0.34],
         uShade: getShade(now),
+        uWisps: [getMorningMist(now), 4],
       },
       sounds: { water, leaves: 0.35 },
     };

@@ -457,6 +457,13 @@ vec3 waterAt(ivec2 p, vec2 u) {
   return pathsAt(c, p, u, down, isIce);
 }
 
+// Two swings, of which each place has its own mix. Both have one speed all over the picture, or neighbors would drift apart
+// with the hours.
+float swing(float slow, float fast, vec2 at) {
+  float share = noise(at * 0.6 + 7.0);
+  return mix(sin(uTime * slow + 9.0 * noise(at)), sin(uTime * fast + 9.0 * noise(at + 31.0)), share);
+}
+
 // What bends in the wind: a pixel shows the leaf that the wind blew here from the left. Under it, the still one stays.
 uint swayed(uint number, ivec2 p, vec2 u) {
   int kind = number == 0u ? 0 : kindOf(look(number));
@@ -476,9 +483,9 @@ uint swayed(uint number, ivec2 p, vec2 u) {
   if (kind != GRASS) {
     // Heavy boughs swing slowly and lean away from a gust, twigs follow faster, and leaves tremble on them.
     float gust = windAt(u.x - 24.0 + 48.0 * noise(vec2(u.x / 70.0, u.y / 30.0 + uTime * 0.08)));
-    float bough = sin(uTime * (0.9 + 0.5 * noise(u / 71.0 + 4.0)) + 9.0 * noise(u / 40.0));
-    float twig = sin(uTime * 2.7 + 12.0 * noise(u / 12.0 + 20.0));
-    float leaf = sin(uTime * (6.5 + 5.0 * noise(u / 5.0)) + 20.0 * noise(u / 3.0 + 50.0));
+    float bough = swing(1.5, 2.1, u / 44.0);
+    float twig = swing(3.1, 4.3, u / 13.0 + 20.0);
+    float leaf = swing(7.7, 10.6, u / 5.0 + 50.0);
     vec2 push = vec2(2.2 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + gust) + 0.62 * twig * (0.2 + gust) + 0.4 * leaf * (0.1 + gust), 0.35 * gust * bough + 0.4 * leaf * (0.1 + gust));
     ivec2 move = ivec2(round(push * unit));
     if (move == ivec2(0)) return number;

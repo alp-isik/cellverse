@@ -2,6 +2,22 @@
 // (red, 0.5 is the middle) and how white the painter made it (green).
 
 const STREAM = `
+// How the light lies on water that runs down with a speed of its own at each place, in units a second. Counted from the start of the
+// day, neighbors would run far apart, and the threads would tear. So the water runs for some seconds in 2 pictures, and one takes
+// over while the other one starts again.
+float runDown(vec2 u, float speed, vec2 size, float bend) {
+  const float LONG = 3.2;
+  float turn = uTime / LONG;
+  float light = 0.0;
+  for (int i = 0; i < 2; i++) {
+    float own = turn + 0.5 * float(i);
+    float gone = fract(own);
+    float seed = 17.0 * random(ivec2(int(floor(own)), i + 3));
+    light += (1.0 - abs(2.0 * gone - 1.0)) * noise(vec2(u.x * size.x + bend + seed, (u.y - (gone - 0.5) * LONG * speed) * size.y + seed));
+  }
+  return light;
+}
+
 vec3 streamAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float away = floorAway(u.y);
   float near = clamp(1.0 / away, 0.0, 1.0);
@@ -10,8 +26,8 @@ vec3 streamAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float speed = (1.0 - 1.6 * across * across) * mix(9.0, 26.0, near);
   float size = mix(0.45, 0.16, near);
   float bend = 2.5 * noise(vec2(u.y * 0.09, uTime * 0.15));
-  float thread = noise(vec2(u.x * size * 2.6 + bend, (u.y - uTime * speed) * size));
-  float fine = noise(vec2(u.x * size * 6.0 - bend, (u.y - uTime * speed * 1.35) * size * 2.2));
+  float thread = runDown(u, speed, vec2(2.6, 1.0) * size, bend);
+  float fine = runDown(u, speed * 1.35, vec2(6.0, 2.2) * size, -bend);
   float run = thread * 0.62 + fine * 0.38;
   // White water where the painter has it, and where it falls over a stone. It never stands still.
   float white = smoothstep(0.62 - 0.42 * more.g, 0.78 - 0.36 * more.g, run);

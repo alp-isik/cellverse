@@ -14,14 +14,14 @@ const PICTURES = [
   [3.6, 4],
   [5.4, 8],
   [6.6, 12],
-  [7.5, 12.6],
-  [8.7, 16],
-  [9.9, 20],
-  [11.6, 20],
+  [7, 12.6],
+  [8.2, 16],
+  [9.4, 20],
+  [11.1, 20],
 ];
 const LAST = 20;
 const GROWS = 1.8;
-const FALLS = 8.2;
+const FALLS = 7.7;
 const SINKS = 10;
 const ENDS = PICTURES.at(-1)[0];
 // It begins so many seconds before it reaches the shore.
@@ -30,7 +30,7 @@ const EARLY = 20.5;
 const GROUP = 4;
 // How often somebody rides one, and when: from the moment it stands up until it falls.
 const SURFER_SHARE = 0.17;
-const RIDE = { from: 3.4, to: 8.2 };
+const RIDE = { from: 3.4, to: 7.7 };
 
 // The numbers of the waves that are big: more of them when the sea is rough.
 function getBigWave(group, roughness) {
