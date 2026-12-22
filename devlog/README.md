@@ -100,7 +100,8 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 92  | 2026-12-22 | [Weather like weather, a painted globe, and the sky of any place](#92-weather-like-weather-a-painted-globe-and-the-sky-of-any-place) |
 | 93  | 2026-12-22 | [London, with 2 views](#93-london-with-2-views)                                                                                      |
 | 94  | 2026-12-22 | [A real sky for every weather](#94-a-real-sky-for-every-weather)                                                                     |
-| 95  | 2026-12-22 | [Oslo outside: a lake, a lighthouse and a waterfall](#95-oslo-outside-a-lake-a-lighthouse-and-a-waterfall)                           |
+| 95  | 2026-12-22 | [Oslo, with 3 views](#95-oslo-with-3-views)                                                                                          |
+| 96  | 2026-12-22 | [Oslo outside: a lake, a lighthouse and a waterfall](#96-oslo-outside-a-lake-a-lighthouse-and-a-waterfall)                           |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -808,9 +809,25 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Speed: a picture of the clouds is made in 10 strips over 10 frames, and the last 2 are mixed. A frame takes about 2 ms on a processor that is 4 times slower, and about 1 ms with the graphics card.
 - Learned: the light makes a cloud, not its outline. The first try had the right shapes and looked like cotton, until each heap threw shade on the next one.
 
-## 95. Oslo outside: a lake, a lighthouse and a waterfall
+## 95. Oslo, with 3 views
 
-![Sognsvann in summer and with a swept ring on its ice, Dyna at dusk and at night, the Akerselva in summer and in January](images/95-oslo-outside.jpg)
+![Aker Brygge, Ekeberg and the Opera in Bjørvika, by day, at night and in the snow](images/95-oslo.jpg)
+
+- Added: Oslo has paintings of its own. The city from Ekeberg shows on clear days and in snow, the Opera in Bjørvika under a grey sky and in fog, and Aker Brygge in rain, in the evening and at night. A first visit opens on Oslo.
+- Added: the halls of the Opera glow at night: a round wall of warm oak behind the glass, its balconies, and the white columns. They throw a wide, soft light on the water. After 1 in the night only a third of the lamps is on.
+- Added: each lit window belongs to a home, an office or a hall, and follows its hours. At 4 in the morning nearly all homes are dark, and on a Sunday nearly all offices.
+- Added: the clock tower and the City Hall show the real time. The clock of the City Hall is a thin gold ring on the brick.
+- Added: one small boat at a time in summer, gulls that rest on the quay, and lamps that shine on the snow.
+- Fixed: a row of colored town houses beside the City Hall does not exist. The real brown and red brick blocks stand there now.
+- Fixed: snow lay on walls. It lies on roofs, ledges and the ground now.
+- Fixed: the painting of Bjørvika has only summer trees. Their bare trunks and twigs are drawn by a script, also in the water.
+- Fixed: a wooden deck had puddles like a stone square. It only gets dark and shiny in the rain.
+- Learned: the light list of a view must match the painting after each repair. The dial of the City Hall was gone from the brick, and still glowed at night.
+- Learned: a lit hall needs things inside. One flat color behind the glass looks like a lamp, not like a room.
+
+## 96. Oslo outside: a lake, a lighthouse and a waterfall
+
+![Sognsvann in summer and with a swept ring on its ice, Dyna at dusk and at night, the Akerselva in summer and in January](images/96-oslo-outside.jpg)
 
 - Added: 3 scenes of Oslo in nature. The arrows beside the menu button lead to them. Sognsvann also comes by itself on a foggy morning, and Dyna in a storm.
 - Added: **Sognsvann**, the forest lake. It mirrors its shores and islet, rain draws rings on it, and it freezes from the shores. In deep winter a ring is swept in the snow for skaters.

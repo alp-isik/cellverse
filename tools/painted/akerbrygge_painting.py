@@ -4,10 +4,12 @@ leaves."""
 
 import numpy as np
 
-from city_masks import Sheet, fix_bare, is_sky, set_falling
-from city_windows import ALWAYS, light_up, read_lights, set_dots, set_lights
+import city_masks
+from akerbrygge_blocks import WALLS, get_block_area, paint_blocks
+from city_masks import Sheet, frost_trees, is_sky, keep_snow_off, set_falling
+from city_windows import ALWAYS, light_up, read_lights, set_dots, set_lights, set_walls
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
-from painted_pieces import grow
+from painted_pieces import GREY, grow
 from whole_painting import clean, widen
 
 PAINTING = 'aker-brygge.png'
@@ -24,7 +26,6 @@ __all__ = [
     'PAINTING',
     'PARTS',
     'SPRITES',
-    'fix_bare',
 ]
 
 LIGHTS = read_lights('akerbrygge')
@@ -37,6 +38,8 @@ EDGE = [
     *((670, 631), (694, 647), (728, 667), (750, 677), (777, 681), (1000, 744), (1180, 799)),
     *((1300, 836), (1536, 910)),
 ]
+# Where the stones of the promenade end and the planks begin.
+PLANKS = [(0, 905), (100, 820), (275, 672), (452, 537), (1536, 530)]
 # Where the water begins at the far quays and boats.
 SHORE = [(486, 527.5), (700, 527), (840, 528), (985, 531), (1536, 531.5)]
 HOUSE_WALLS = [
@@ -51,8 +54,9 @@ HOUSE_WALLS = [
 ]
 # The balconies with plants.
 BALCONIES = [(60, 214, 102, 258), (90, 298, 127, 338), (90, 372, 127, 412), (53, 428, 92, 468)]
-# The glass room at the top of the lighthouse.
+# The glass room at the top of the lighthouse, and its panes.
 LANTERN = (434, 379, 470, 399)
+LANTERN_PANES = [(435, 380, 442, 398), (444, 380, 458, 398), (460, 380, 468, 398)]
 LIGHTHOUSE = [
     *((419, 534), (423, 420), (418, 395), (429, 378), (448, 349), (454, 349), (473, 378)),
     *((484, 395), (479, 420), (489, 534)),
@@ -126,13 +130,26 @@ MASTS = (1226, 446, 1336, 520)
 POLES = [(176, 307, 199, 581), (305, 388, 321, 558), (358, 416, 371, 545), (386, 435, 398, 492)]
 # The red boxes with flowers: left, top, right, foot.
 BOXES = [(75, 526, 197, 586), (240, 526, 306, 561), (313, 521, 359, 551)]
+# The row where the bushes in them begin when the flowers are gone.
+BUSHES = [548, 536, 530]
 CITY_HALL = [(489, 372, 545, 520), (574, 375, 630, 520), (489, 440, 642, 520)]
+# The slanted edge of the roof of the shipyard hall.
+ROOF_EDGE = [(153, 196), (200, 210), (359, 354), (357, 370), (200, 226), (153, 212)]
 RAMPART = [(1076, 478), (1205, 471), (1536, 462), (1536, 520), (1076, 520)]
 SHEDS = [(1180, 503, 1214, 521), (1403, 503, 1459, 522)]
 
 
 def read_bare(p, bare):
-    p.bare = bare.astype(float)
+    p.rgb, p.bare = paint_blocks(p.rgb, bare)
+    p.light = p.rgb @ GREY / 255
+
+
+def fix_bare(p, _):
+    # The glass mirrors the trees, and some balconies have plants: later they take the colors of the bare painting.
+    panes = p.has('window') & (p.x < 150)
+    for left, top, right, bottom in BALCONIES:
+        panes |= p.on_sheet((left, top), (right, top), (right, bottom), (left, bottom))
+    return np.where(panes[..., None], p.bare, city_masks.fix_bare(p, p.bare))
 
 
 def describe(p):
@@ -214,14 +231,15 @@ def describe(p):
 
     near = houses | lighthouse | kiosk | floats | poles | boxes | ship
     land = ~(sky | water | floor | near) & (s.y < 533)
-    hall = s.boxes(*CITY_HALL) & land & ~green
+    hall = s.boxes(*CITY_HALL) & land & (~green | (s.y < 470))
     p.away[hall] = 46
+    blocks = land & get_block_area(s)
     rampart = land & p.on_sheet(*RAMPART)
     p.away[rampart] = 17
     p.set(rampart & (s.y < 521) & ~s.boxes(*SHEDS), 'rock')
     trees = clean(land & differs & (green | widen(green, 3)), 3)
     hills = land & (g > r + 8) & ~trees & (s.y < 498) & ~hall & ~rampart
-    hills = clean(widen(hills, 1), 5) & land & ~trees & ~hall & ~rampart
+    hills = clean(widen(hills, 1), 5) & land & ~trees & ~hall & ~rampart & ~blocks
     p.away[hills] = 57
     p.set(hills, 'needle')
     # Bare twigs reach a bit farther than the leaves.
@@ -234,9 +252,7 @@ def describe(p):
     p.away[trees & (s.x < 420)] = 14
     p.set(twigs, 'twig')
     p.away[twigs] = np.where(s.x > 1060, 18, 14)[twigs]
-    # The windows mirror green trees too: on the houses only the balconies have plants.
-    balconies = clean(houses & s.boxes(*BALCONIES) & green & differs, 5)
-    plants = clean(balconies | (boxes & (green | differs)), 3)
+    plants = clean(boxes & (green | differs), 3)
     p.set(plants, 'leaf')
     p.set(sky & ~twigs, 'sky')
     p.away[sky & ~twigs] = 60
@@ -251,22 +267,44 @@ def describe(p):
     p.sway[plants] = 0.24
     p.turn[~p.has('water')] = 1
     p.turn[p.has('built', 'cobbles', 'rock')] = 0
+    # The steps and the low walk are planks, the promenade is stone.
+    p.turn[floor & (s.y > s.at(PLANKS))] = 1
     set_falling(p, leaves, 4)
-    p.snow_late[houses] = 0.12
+    frost_trees(p, trees & p.has('leaf', 'crown', 'twig'), 1, p.bare, 0.01)
+    lay_snow(p, s, houses, hall, blocks, tower, lighthouse, boxes, saunas | restaurant)
     # Light from below at night: the lighthouse, and weaker the City Hall and the clock tower.
     p.turn[lighthouse] = 0.45
     p.turn[hall & p.has('built')] = 0.3
     p.turn[tower] = 0.3
-    light_city(p, s, plants | trees | poles | boxes | sky)
+    light_city(p, s, plants | trees | poles | boxes | sky | tower)
+
+
+def lay_snow(p, s, houses, hall, blocks, tower, lighthouse, boxes, floating):
+    """Snow lies on what looks up: the roofs, the awnings, the balconies and the edges, and not on a wall."""
+    for walls, ledge in (
+        (houses, 2),
+        (hall, 3),
+        (blocks & p.has('built'), 3),
+        (tower & (s.y > 446), 3),
+        (floating, 4),
+    ):
+        keep_snow_off(p, walls, ledge)
+    keep_snow_off(p, lighthouse & (s.y > 400), 2)
+    p.snow_late[houses & p.on_sheet(*ROOF_EDGE)] = -0.3
+    # Over the plants in a box, the bare painting shows the wall behind them.
+    for (left, top, end, foot), bush in zip(BOXES, BUSHES, strict=True):
+        p.snow_late[boxes & s.box(left, top, end, bush)] = 2
+        p.snow_late[boxes & s.box(left, bush + 14, end, foot)] = 0.4
 
 
 def light_city(p, s, hidden):
     """Every light at night, from the list of the houses and lamps (lights/akerbrygge.json)."""
-    set_lights(p, LIGHTS['buildings'], hidden, far=('house',))
+    set_lights(p, LIGHTS['buildings'], hidden)
+    set_walls(p, s, WALLS, hidden)
     for lamp in LIGHTS['lamps']:
         own = np.hypot(s.x - lamp['x'], s.y - lamp['y']) < max(1.8, 5 * lamp['reach'] / 200)
         light_up(p, own & ~p.has('sky'), ALWAYS, 0.5, 0.8, 1)
-    light_up(p, s.box(*LANTERN) & (p.light < 0.62), ALWAYS, 0.5, 0.45, 0.95)
+    light_up(p, s.boxes(*LANTERN_PANES), ALWAYS, 0.5, 0.45, 0.95)
     for dial in LIGHTS['dials']:
         own = np.hypot((s.x - dial['x']) / dial['wide'], (s.y - dial['y']) / dial['high']) < 1
         light_up(p, own, ALWAYS, 0.5, 0.5, 0.62)

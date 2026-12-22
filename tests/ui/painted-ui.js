@@ -175,6 +175,15 @@ describe("a painted view", () => {
 
 describe("the scenes of a city", () => {
   const LONDON = "?season=winter&hour=12&weather=clear&webgl=software&quality=pixel";
+  const OSLO = {
+    name: "Oslo",
+    country: "Norway",
+    country_code: "NO",
+    latitude: 59.913,
+    longitude: 10.746,
+    population: 580000,
+    timezone: "Europe/Oslo",
+  };
   // The first visit of somebody in London opens on it.
   const IN_LONDON = { withPaintedViews: true, timezoneId: "Europe/London" };
   const waitForView = (id) =>
@@ -197,6 +206,34 @@ describe("the scenes of a city", () => {
     await showStockholm();
     await waitForView("lake");
     await page.waitForSelector("#scene-switch", { state: "hidden" });
+  });
+
+  it("of Oslo come through the city search, and the arrows go round all of them", async () => {
+    await openPage(LONDON, IN_LONDON);
+    await page.route(/geocoding-api\.open-meteo\.com/, (route) =>
+      route.fulfill({ contentType: "application/json", body: JSON.stringify({ results: [OSLO] }) }),
+    );
+    await waitForView("primrose");
+    await page.click("#place");
+    await page.keyboard.type("Oslo");
+    await page.waitForSelector("#city-choices [role=option]");
+    await page.keyboard.press("Enter");
+    // A clear day opens on the wide view of the city.
+    await waitForView("ekeberg");
+    assert.equal(await page.textContent("#scene-count"), "1 / 6");
+    for (const [button, id, count] of [
+      ["Next scene", "sognsvann", "2 / 6"],
+      ["Next scene", "dyna", "3 / 6"],
+      ["Next scene", "akerselva", "4 / 6"],
+      ["Next scene", "bjorvika", "5 / 6"],
+      ["Next scene", "akerbrygge", "6 / 6"],
+      ["Next scene", "ekeberg", "1 / 6"],
+      ["Previous scene", "akerbrygge", "6 / 6"],
+    ]) {
+      await page.getByRole("button", { name: button }).click();
+      await waitForView(id);
+      assert.equal(await page.textContent("#scene-count"), count);
+    }
   });
 
   it("have arrows of 44 pixels that rest with the menu button, but not while they have the focus", async () => {

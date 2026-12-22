@@ -1,10 +1,11 @@
 """Oslo from the quay Revierkaia: the Opera over the still water of Bjørvika, with the library, the Barcode and the Munch
-museum (see make-whole.py). It has so few trees that code takes their leaves."""
+museum (see make-whole.py). It has few trees, so code draws the bare ones."""
 
 import numpy as np
 
+from bare_trees import BARK, draw_bare_trees, fill_behind
 from bjorvika_windows import WALLS
-from city_masks import Sheet, find_windows, frost_trees, is_sky, set_falling
+from city_masks import Sheet, find_windows, frost_trees, is_sky, keep_snow_off, set_falling
 from city_windows import (
     ALWAYS,
     DARK,
@@ -17,15 +18,24 @@ from city_windows import (
     set_walls,
 )
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
-from whole_painting import blur, clean
+from painted_pieces import GREY
+from whole_painting import SHEET_TOP, blur, clean, widen
 
-PAINTING = 'bjorvika.png'
-BARE = None
+PAINTING = BARE = 'bjorvika.png'
 # The water is one level floor, 6 m under us: 1 bottom is 20 m.
 HORIZON = 200.8
 PARTS = {}
 SPRITES = pick('sail', 'oldSail', 'motorboat')
-__all__ = ['BARE', 'GREEN_SPRITES', 'HORIZON', 'MIDDLES', 'PAINTING', 'PARTS', 'SPRITES']
+__all__ = [
+    'BARE',
+    'GREEN_SPRITES',
+    'HORIZON',
+    'MIDDLES',
+    'PAINTING',
+    'PARTS',
+    'SPRITES',
+    'fix_bare',
+]
 
 # Shapes on the sheet, as a picture viewer shows them.
 SHORE = [(0, 617), (248, 618), (250, 620.5), (1103, 620.5), (1104, 616.5), (1536, 616.5)]
@@ -48,6 +58,19 @@ OPERA = [
 HIGH_HALL = [(486, 555), (846, 555), (612, 590), (508, 607), (476, 608)]
 LONG_HALL = [(558, 612.5), (869, 557.5), (869, 612.5)]
 LONG_CEILING = [(558, 612.5), (869, 557.5)]
+# The round wall of oak in the halls: its middle and half its width. The rows of its balconies.
+OAK_WALL = 676, 168
+BALCONIES = [566, 577, 588, 599]
+# The upright frames of the glass: the first one, and the step to the next.
+HALL_FRAMES = 550, 10.42
+# The floors of the library: left, top, right, bottom.
+LIBRARY_FLOORS = [
+    *((341, 488.5, 550, 508.5), (341, 510, 550, 527), (461, 531, 550, 548.5), (461, 550, 550, 566)),
+    (461, 568.5, 550, 583),
+]
+LIBRARY_ENTRANCE = [
+    *((361, 532.5, 461, 548.5), (361, 550, 461, 566), (361, 568.5, 461, 583), (361, 585, 500, 592)),
+]
 LIBRARY = [
     (341, 487),
     (515, 483),
@@ -62,13 +85,35 @@ MUSEUM = [
     *((1313, 416), (1523, 416), (1523, 606), (1176, 606), (1174, 578), (1184, 572), (1229, 572)),
     *((1229, 560), (1313, 560)),
 ]
-MUSEUM_TOP = (1316, 424, 1522, 459)
-MUSEUM_HALL = (1183, 590, 1468, 604)
+MUSEUM_TOP = [(1316, 425, 1522, 434), (1316, 435, 1522, 446), (1316, 447, 1522, 458)]
+MUSEUM_HALL = [(1183, 590, 1468, 604)]
 # The Plaza hotel and the post tower: the sky mirrors in their glass.
 GLASS_TOWERS = [
     *((92, 390), (109, 389), (109, 376), (148, 375), (148, 367), (206, 366)),
     *((206, 562), (92, 562)),
 ]
+# The hill between the last house and the museum: its columns, and the row of the picture where it ends at both.
+HILL = 1143, 1313
+HILL_ROWS = 461, 452
+# The trees: the column of the trunk, the row of the foot, and how high they are.
+TREES = [
+    *((8, 606, 29), (35, 606, 34), (56, 604, 16), (80, 607, 27), (102, 607, 26), (112, 602, 14)),
+    *(
+        (133, 603, 25),
+        (152, 602, 19),
+        (212, 604, 20),
+        (242, 604, 14),
+        (262, 604, 19),
+        (281, 603, 17),
+    ),
+    *((1111, 599, 35), (1129, 600, 33), (1145, 598, 15), (1166, 600, 42), (1371, 607, 30)),
+    *((1410, 606, 22), (1471, 607, 29), (1507, 607, 31), (1529, 607, 29)),
+]
+# What the trees at the old houses hide: left, top, right, bottom of the storey (or the wood) that goes on below, and where it ends.
+STOREYS = [(0, 548, 7, 560, 600), (7, 567, 132, 576.5, 595), (133, 578, 208, 589, 600)]
+# The old houses: their roofs and their walls. The gable has no snow either.
+OLD_ROOFS = [(7, 552, 132, 566), (133, 560, 208, 577)]
+OLD_WALLS = [(7, 566, 132, 605), (133, 577, 208, 605), (11, 556, 22, 566)]
 # What stands behind: left, top, right, how far away.
 TOWERS = [
     *((90, 360, 207, 40), (592, 500, 666, 32), (708, 462, 780, 36), (780, 454, 820, 37)),
@@ -77,8 +122,48 @@ TOWERS = [
 ]
 
 
+def add_storeys(behind, hidden):
+    """The old houses go on behind their trees with the same windows below each other."""
+    for left, top, right, bottom, end in STOREYS:
+        first, last = round(top - SHEET_TOP), round(end - SHEET_TOP)
+        for row in range(first, last):
+            source = first + int((row - first) % (bottom - top))
+            columns = slice(left, right)
+            behind[row, columns] = np.where(
+                hidden[row, columns, None], behind[source, columns], behind[row, columns]
+            )
+    return behind
+
+
+def fix_bare(p, _):
+    return p.bare
+
+
+def raise_hill(p, s):
+    """The wooded hill of Ekeberg stands about half as high as the museum beside it. The painted one is lower, so its wood goes on
+    behind it, farther away and paler."""
+    left, right = HILL
+    sky = is_sky(p.rgb)
+    painted = p.rgb.copy()
+    for column in range(left, right):
+        top = np.argmax(~sky[:, column])
+        height = round(np.interp(column, [left, right], [2, 34]))
+        source = left + 8 + (column - left + 70) % (right - left - 16)
+        source_top = np.argmax(~sky[:, source])
+        wood = painted[source_top : source_top + 18, source]
+        bump = source_top - round(np.interp(source, [left, right], HILL_ROWS))
+        first = top - height + bump
+        for row in range(first, top):
+            color = wood[min((row - first) % 18, 17)]
+            p.rgb[row, column] = color + (np.array([128, 176, 200]) - color) * 0.22
+        # The painted hill has a pale line along its top.
+        p.rgb[top : top + 3, column] = painted[top + 3 : top + 6, column]
+    p.light = p.rgb @ GREY / 255
+
+
 def describe(p):
     s = Sheet(p, HORIZON)
+    raise_hill(p, s)
     r, g, b = (p.rgb[..., i] for i in range(3))
     green = (g > r + 10) & (g > b + 14)
     mirrors_sky = p.on_sheet(*GLASS_TOWERS) | s.boxes((1314, 416, 1524, 462), (780, 456, 820, 552))
@@ -117,6 +202,11 @@ def describe(p):
     p.away[library] = 25
     p.away[museum] = 19.5
     trees = clean(land & green & ~opera & ~library & (s.y > 566) & ~s.box(1140, 540, 1160, 582), 3)
+    # The dark parts of a crown and its trunk belong to it too.
+    for x, foot, high in TREES:
+        crown = np.hypot((s.x - x) / 0.46, (s.y - foot + 0.6 * high) / 0.48) < high
+        trunk = (np.abs(s.x - x) < 2.5) & (s.y < foot) & (s.y > foot - 0.4 * high)
+        trees |= land & ~opera & ((crown & (g > b + 6)) | trunk)
     hills &= ~trees
     p.set(trees, 'leaf')
     p.away[trees] = np.where(s.x > 900, 18.6, 24)[trees]
@@ -137,9 +227,23 @@ def describe(p):
     p.turn[~p.has('water')] = 1
     p.turn[p.has('built', 'cobbles')] = 0
     set_falling(p, trees, 4)
+    twigs = draw_bare_trees(p.shape, [(x, foot - SHEET_TOP, high) for x, foot, high in TREES])
+    hidden = widen(trees, 2) & land
+    p.bare = add_storeys(fill_behind(p.rgb, hidden), hidden) * twigs + BARK * (1 - twigs)
+    p.bare = np.where(trees[..., None], p.bare, p.rgb)
+    frost_trees(p, trees, 1, p.bare)
+    # The wall behind the twigs gets none.
+    p.snow_late[trees & (twigs[..., 0] > 0.85) & (s.y < 597)] = 2
     p.snow_late[opera & ~p.has('window')] = -0.12
-    p.snow_late[museum & ~p.has('window')] = 0.3
-    p.snow_late[she_lies] = 0.25
+    walls = museum | library | towers | (land & s.box(208, 520, 362, 600))
+    keep_snow_off(p, walls & ~trees & ~hills, 3)
+    old = land & ~trees & ~hills
+    p.snow_late[old & s.boxes(*OLD_ROOFS) & (p.light > 0.3)] = -0.2
+    # Snow lies on the quay and on the roofs of the saunas, not on their fronts.
+    p.snow_late[old & s.boxes(*OLD_WALLS)] = 2
+    p.snow_late[(old | saunas) & (s.y > 609) & ~opera] = 2
+    p.snow_late[museum & s.box(1176, 556, 1316, 566)] = -0.3
+    p.snow_late[she_lies] = 0.7
     p.snow_late[bollard] = 0.1
     frost_trees(p, hills, 1)
     # Light from below at night: soft and cool on the marble of the Opera, weaker on the museum and the library.
@@ -153,49 +257,70 @@ def light_city(p, s, hidden, opera, library, museum):
     """Every light at night, from the list of the houses (see bjorvika_windows.py)."""
     covered = hidden | p.has('sky', 'water') | (opera & (s.x < 880))
     set_walls(p, s, WALLS, covered)
-    set_holes(p, s.box(830, 470, 875, 551) & ~opera, p.light < 0.5, OFFICE, 11)
-    # The library is one big open hall behind white fins.
-    light_up(p, clean(library & (p.light < 0.5), 3), HALL, 0.5, 0.5, 0.62)
-    panes = p.light > blur(p.light, 2) - 0.03
-    light_up(p, s.box(*MUSEUM_TOP) & museum & panes, HALL, 0.5, 0.6, 0.42)
-    light_up(p, s.box(*MUSEUM_HALL) & museum & (p.light < 0.5), HALL, 0.5, 0.5, 0.8)
+    set_holes(p, s.box(830, 470, 875, 551) & ~opera, clean(p.light < 0.56, 3), OFFICE, 11, 12)
+    # The library is one open hall behind white fins. Under the part that stands out, one looks into its entrance.
+    light_glass(p, s, library, LIBRARY_FLOORS, 0.4, (0.5, 0.66))
+    light_glass(p, s, library, LIBRARY_ENTRANCE, 0.4, (0.7, 0.76))
+    light_glass(p, s, museum, MUSEUM_TOP, 0.6, (0.38, 0.46), is_lighter=True)
+    light_glass(p, s, museum & (p.light < 0.62), MUSEUM_HALL, 0.5, (0.7, 0.84))
     set_dots(p, s, [(118.5, 610), (150, 610), (183, 610), (216, 610)], ALWAYS, 5, 0.2, 0.7)
     light_opera(p, s)
 
 
+def find_panes(p, rows, is_lighter=False):
+    """The panes of a wall of glass between upright frames: runs of whole columns, each one (its first, its last). rows: the
+    pixels of one floor. is_lighter: the frames are darker than the glass."""
+    columns = np.where(rows.any(0))[0]
+    light = np.where(rows, p.light, 0).sum(0)[columns] / rows.sum(0)[columns]
+    around = np.convolve(np.pad(light, 6, mode='edge'), np.ones(13) / 13, 'valid')
+    is_glass = light > around - 0.02 if is_lighter else light < around
+    runs = np.split(np.arange(len(columns)), np.where(np.diff(is_glass))[0] + 1)
+    return [(columns[run[0]], columns[run[-1]]) for run in runs if is_glass[run[0]]]
+
+
+def light_glass(p, s, own, floors, hue, strength, is_lighter=False):
+    """Each pane glows from its top to its foot. floors: left, top, right, bottom of each one. strength: the least and the most."""
+    random = np.random.default_rng(4)
+    column = np.arange(p.shape[1])[None]
+    for floor in floors:
+        rows = own & s.box(*floor)
+        for first, last in find_panes(p, rows, is_lighter):
+            pane = rows & (column >= first) & (column <= last)
+            light_up(p, pane, HALL, 0.5, hue, random.uniform(*strength))
+
+
 def light_opera(p, s):
-    """The 2 halls of the Opera as one looks into them: a wall of warm wood that is brighter in the middle and at the
-    bottom, balconies with a line of light, white columns, and a bright ceiling along the roof. The frames stay dark."""
+    """The 2 halls of the Opera as one looks into them: the round wall of warm oak with its balconies, brighter in its middle, the
+    pale galleries beside it, white columns, a bright ceiling along the roof and a bright floor. The thin frames of the glass are only
+    a bit darker."""
     high, long_ = p.on_sheet(*HIGH_HALL), p.on_sheet(*LONG_HALL)
     halls = high | long_
-    frames = p.light < blur(p.light, 1.4) - 0.035
     ceiling = np.where(high, s.y - 555, s.y - s.at(LONG_CEILING))
-    # The wood: lamps at its foot shine up, one beside the other.
-    middle = np.where(high, 1 - np.abs(s.x - 640) / 260, 1 - np.abs(s.x - 780) / 260)
-    foot = np.where(high, np.clip((s.y - 560) / 40, 0, 1), np.clip((s.y - 570) / 42, 0, 1))
-    lamps = 0.5 + 0.5 * np.cos((s.x - 480) * 2 * np.pi / 15)
-    strength = 0.3 + 0.24 * np.clip(middle, 0, 1) + 0.16 * foot + 0.13 * lamps * foot
-    hue = np.full(p.shape, 0.08)
-    # The end of the high hall is all glass: one sees the cool light of its other side.
+    # The round wall comes toward us in its middle, and turns away from us at both ends.
+    round_ = np.sqrt(np.clip(1 - ((s.x - OAK_WALL[0]) / OAK_WALL[1]) ** 2, 0, 1))
+    is_oak = round_ > 0
+    slats = 0.03 * np.cos(s.x * 2 * np.pi / 4.8)
+    strength = np.where(is_oak, 0.32 + 0.4 * round_ + slats, 0.7)
+    hue = np.where(is_oak, 0.02 + 0.1 * round_, 0.36)
+    for row in BALCONIES:
+        rail, shade = is_oak & (np.abs(s.y - row) < 1), is_oak & (s.y > row + 1) & (s.y < row + 4)
+        strength[shade] *= 0.72
+        strength[rail], hue[rail] = 1, 0.26
+    near_roof = (ceiling < 4) & (s.x > 524)
+    floor = s.y > 607.5
+    strength[near_roof], hue[near_roof] = 0.94, 0.5
+    strength[floor], hue[floor] = 0.94, 0.44
+    # The end of the high hall is all glass: one sees the paler light of its other side through it.
     end = high & (s.x < 524)
-    strength[end], hue[end] = 0.42, 0.72
-    balcony = np.zeros(p.shape, bool)
-    for left, right, row in (
-        (532, 742, 567),
-        (540, 690, 578),
-        (548, 640, 589),
-        (712, 866, 584),
-        (660, 866, 597),
-    ):
-        balcony |= s.box(left, row, right, row + 2)
-    strength[balcony], hue[balcony] = 1, 0.2
-    near_roof = (ceiling < 5.5) & ~end
-    strength[near_roof], hue[near_roof] = 0.96, 0.52
-    floor = long_ & (s.y > 606)
-    strength[floor], hue[floor] = 0.9, 0.45
-    columns = high & (p.light > 0.6)
-    for foot_x in (632, 676, 722, 770, 818, 850):
-        columns |= long_ & (np.abs(s.x - foot_x - (612 - s.y) * 0.2) < 1.7) & (ceiling > 3)
-    strength[columns], hue[columns] = 1, 0.6
+    strength[end] = (0.32 + 0.6 * blur(p.light, 1))[end]
+    hue[end] = 0.5
+    columns = np.zeros(p.shape, bool)
+    for top in (538.7, 581.5, 613):
+        columns |= high & (np.abs(s.x - top + (s.y - 555) * 0.28) < 2.2)
+    for foot in (632, 676, 722, 770, 818, 850):
+        columns |= long_ & (np.abs(s.x - foot - (612 - s.y) * 0.2) < 1.5) & (ceiling > 3)
+    strength[columns], hue[columns] = 1, 0.5
+    frames = (np.abs((s.x - HALL_FRAMES[0]) % HALL_FRAMES[1]) < 1.2) & ~end
+    frames |= np.where(high, np.isin(np.round(s.y), [571, 591]), np.isin(np.round(s.y), [580, 596]))
     light_up(p, halls, HALL, 0.5, 0.1, 0.5)
-    set_glow(p, halls, hue, np.where(frames & ~columns, 0.12, strength))
+    set_glow(p, halls, hue, np.where(frames & ~columns, 0.6 * strength, strength))

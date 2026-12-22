@@ -158,6 +158,11 @@ const PAINTED_CASES = [
     name: "primrose snow",
     values: { view: "primrose", date: "2026-01-14", hour: 12, weather: "snow" },
   },
+  {
+    name: "akerbrygge rain",
+    values: { view: "akerbrygge", date: "2026-10-24", hour: 20, weather: "rain" },
+  },
+  { name: "bjorvika night", values: { view: "bjorvika", date: "2026-10-24", hour: 21 } },
   { name: "sognsvann noon", values: { view: "sognsvann", date: "2026-07-08", hour: 13 } },
   { name: "sognsvann winter", values: { view: "sognsvann", date: "2026-01-20", hour: 12 } },
   { name: "dyna noon", values: { view: "dyna", date: "2026-07-08", hour: 13 } },

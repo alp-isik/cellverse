@@ -56,7 +56,7 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
   // White water that falls mirrors like a thing.
   if (isFluid(kind) && kind != STREAM) return lightUp(uShallow, 0.3, 0.0, 1.0);
   // One way out for all things: each more call of airOver costs seconds at the start of the view on Windows.
-  vec3 day = isBare ? texelFetch(uBare, at, 0).rgb : texelFetch(uPainting, at, 0).rgb;
+  vec3 day = kind == LEAF && isBare ? texelFetch(uBare, at, 0).rgb : texelFetch(uPainting, at, 0).rgb;
   if (kind == LEAF && !isBare) day = inSeason(day, kind, 0.4, q, mask.g);
   if (kind != WINDOW && uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
   vec3 c = lightUp(day, 0.42, 0.0, mask.g);
@@ -100,6 +100,8 @@ Mirror stonesAt(vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
   vec2 place = floorPlace(u.x, away);
   float low = noise(place * vec2(1.6, 0.9) + 3.0) * 0.7 + noise(place * vec2(5.0, 2.6)) * 0.3;
   float puddle = isSnow ? 0.0 : smoothstep(0.68 - 0.2 * uWet, 0.72 - 0.2 * uWet, low) * smoothstep(0.08, 0.3, uWet);
+  // Water runs off between planks (green of uMore says where they are), so only a wet film is on them.
+  if (uCalm > 0.0) puddle *= 1.0 - 0.85 * more.g;
   float film = isSnow ? 0.0 : uWet * (0.55 + 0.9 * clamp(own / max(0.06, mean) - 0.7, 0.0, 0.6));
   // Wet stone is darker.
   vec3 c = lightUp(day * (1.0 - 0.34 * uWet * (isSnow ? 0.0 : 1.0)), mean, 0.0, depthOf(away));

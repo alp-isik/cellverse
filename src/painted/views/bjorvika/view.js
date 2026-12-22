@@ -8,6 +8,8 @@ import { HORIZON, SHORE_ROW } from "./places.js";
 export const bjorvika = {
   id: "bjorvika",
   isWhole: true,
+  hasBare: true,
+  hasLooseTwigs: true,
   hasBirds: true,
   // A narrow screen shows the part around this column: the 2 halls of the Opera.
   focus: 290,
@@ -19,7 +21,7 @@ export const bjorvika = {
   // We look to the north-east, 61 degrees, and see 62 degrees of it: the sun comes up here from April to August.
   compass: { middle: 61, wide: 62 },
   air: [0.68, 0.4, 0.34, 30],
-  fogReach: 0.062,
+  fogReach: 0.09,
   skyFog: 0.94,
   mist: 0.75,
   hasMistBanks: true,

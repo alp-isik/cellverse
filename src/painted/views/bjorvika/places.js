@@ -19,6 +19,8 @@ export const HALL_LIGHT = [
   [710, 614, 30],
   [800, 614, 30],
 ].map(([x, y, reach]) => ({ ...toUnits([x, y]), reach }));
+// The columns of the light that the 2 halls throw on the water.
+export const HALL_STREAKS = [212, 240, 268, 296, 324, 350];
 // The timber edge of the quay, the bollard, the tip of the glass sculpture She Lies and the roof of the Opera: the place for the
 // feet of a gull, and the row where the thing stands.
 export const PERCHES = [
