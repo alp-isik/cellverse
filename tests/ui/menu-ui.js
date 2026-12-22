@@ -646,7 +646,8 @@ describe("the sound button", () => {
         opacity,
         { timeout: 9000 },
       );
-    await page.keyboard.press("Escape");
+    // A click on the picture closes the menu. Escape would leave the focus on its button, which keeps the buttons there.
+    await page.mouse.click(500, 200);
     await waitForOpacity("0");
     await page.mouse.move(200, 200);
     await waitForOpacity("1");
