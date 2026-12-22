@@ -1,6 +1,6 @@
-// The color of the title: light letters over a dark picture, and dark ink over a bright one, like snow. Where the picture
-// behind a line is not dark or bright enough for them, a soft shade lies under that line, only as strong as the line needs. So
-// the text always has a contrast of at least 4.5:1 (WCAG AA), and mostly there is no shade to see. title.css has the shape.
+// The color of the title: light letters, and dark ink over a picture that is bright all over there, like snow. Where the picture
+// behind a line is not dark enough for the light ones, a soft shade follows its letters, only as strong as they need. So the text
+// always has a contrast of at least 4.5:1 (WCAG AA), and mostly there is no shade to see. title.css has its shape.
 
 import { canvas as background, getCoverScale } from "../world/drawing/canvas.js";
 
@@ -15,8 +15,16 @@ const CONTRAST = 4.7;
 const SPECKS = 0.01;
 const STRENGTH_STEP = 0.02;
 const MOST_STRENGTH = 0.9;
-// The letters keep their color until the other one needs so much less shade: else a cloud could turn them back and forth.
-const KEEP_MARGIN = 0.15;
+// Dark ink comes only where it needs no more shade than this, because a light shade looks like fog. Once it shows, it stays until
+// it needs more: else a cloud could turn the letters back and forth.
+const INK_COMES = 0.06;
+const INK_GOES = 0.24;
+// The dark corner does so much of the work, and the shade around the letters the rest.
+const CORNER_SHARE = 0.6;
+// How much of the dark corner there is where the lines end, and as how many full layers the ones of the shade count, right
+// beside a letter. Both measured on the page.
+const CORNER_AT_LINES = 0.6;
+const FULL_LAYERS = 0.85;
 // The picture changes slowly, and to read it back from the graphics card takes time.
 const CHECK_SECONDS = 1;
 
@@ -57,15 +65,10 @@ export function getShadeStrength(pixels, inkName) {
   return MOST_STRENGTH;
 }
 
-// The ink for the whole title, "light" or "dark": the one that needs less shade. lines: the pixels behind each line.
-// oldInk: the one that shows, or null.
+// The ink for the whole title, "light" or "dark". lines: the pixels behind each line. oldInk: the one that shows, or null.
 export function pickInk(lines, oldInk) {
-  const need = (inkName) => Math.max(...lines.map((pixels) => getShadeStrength(pixels, inkName)));
-  const gain = need("light") - need("dark");
-  if (oldInk !== null && Math.abs(gain) < KEEP_MARGIN) {
-    return oldInk;
-  }
-  return gain > 0 ? "dark" : "light";
+  const most = Math.max(...lines.map((pixels) => getShadeStrength(pixels, "dark")));
+  return most <= (oldInk === "dark" ? INK_GOES : INK_COMES) ? "dark" : "light";
 }
 
 // The pixels that show behind a box of the page now, one for each unit of the picture. layers: the canvases that show, the
@@ -108,7 +111,12 @@ export function updateShade(paintedCanvas, topCanvas, kind) {
     ink,
   );
   title.dataset.ink = ink;
-  for (const { element, pixels } of lines) {
-    element.style.setProperty("--shade", getShadeStrength(pixels, ink).toFixed(2));
-  }
+  const strengths = lines.map(({ pixels }) => getShadeStrength(pixels, ink));
+  // A light corner would look like fog.
+  const corner = ink === "light" ? CORNER_SHARE * Math.max(...strengths) : 0;
+  title.style.setProperty("--corner", corner.toFixed(3));
+  lines.forEach(({ element }, i) => {
+    const rest = Math.max(0, 1 - (1 - strengths[i]) / (1 - corner * CORNER_AT_LINES));
+    element.style.setProperty("--shade", (1 - (1 - rest) ** (1 / FULL_LAYERS)).toFixed(3));
+  });
 }

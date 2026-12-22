@@ -63,21 +63,44 @@
   transition: color 1s;
 }
 
-/* The soft shade under a line. --shade is how strong it is (see title-shade.js), mostly 0. */
-.title-line {
-  --shade: 0;
-  position: relative;
-}
-
-.title-line::before {
+/* The corner of the picture gets a bit darker behind light letters. --corner is how much (see title-shade.js), often 0. */
+#title-text::before {
   content: "";
   position: absolute;
-  inset: -1.1rem -1.6rem;
+  inset: -7rem -14rem calc(-1 * var(--title-margin)) calc(-1 * var(--title-margin));
   z-index: -1;
-  border-radius: 2rem;
-  background: rgb(var(--title-shade) / var(--shade));
-  filter: blur(0.6rem);
-  transition: background-color 1s;
+  background: radial-gradient(
+    farthest-side at 0 100%,
+    rgb(var(--title-shade)) 35%,
+    rgb(var(--title-shade) / 0.72) 55%,
+    rgb(var(--title-shade) / 0.3) 78%,
+    transparent
+  );
+  opacity: var(--corner, 0);
+  transition: opacity 1s;
+}
+
+/* The soft shade around the letters. --shade is how strong each of its layers is (see title-shade.js), often 0. */
+.title-line {
+  --shade: 0;
+  --shade-color: rgb(var(--title-shade) / var(--shade));
+  text-shadow:
+    0 0 0.12rem var(--shade-color),
+    0 0 0.12rem var(--shade-color),
+    0 0 0.25rem var(--shade-color),
+    0 0 0.25rem var(--shade-color),
+    0 0 0.5rem var(--shade-color),
+    0 0 0.5rem var(--shade-color),
+    0 0 1rem var(--shade-color),
+    0 0 1rem var(--shade-color);
+  transition: text-shadow 1s;
+}
+
+/* Windows High Contrast takes the shade away. */
+@media (forced-colors: active) {
+  .title-line {
+    background: canvas;
+  }
 }
 
 #scene-name {
@@ -87,7 +110,9 @@
   font-weight: 350;
   line-height: 1.15;
   text-wrap: balance;
-  transition: opacity 0.7s;
+  transition:
+    opacity 0.7s,
+    text-shadow 1s;
 }
 
 /* A new scene, and each move, tap or key, brings the name for some seconds (see scene-name.js and menu-rest.js). */
@@ -104,6 +129,7 @@ body:not(.resting) .has-scene #scene-name {
   color: inherit;
   font: inherit;
   text-align: left;
+  text-shadow: inherit;
   pointer-events: auto;
 }
 
@@ -153,8 +179,8 @@ body:not(.resting) .has-scene #scene-name {
 /* The small letters beside the time: the seconds over AM or PM. They keep their room, also when there is nothing in it. */
 #time-small {
   position: relative;
-  min-width: 1.6em;
-  margin-left: 0.35em;
+  min-width: 1.35em;
+  margin-left: 0.3em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -182,8 +208,9 @@ body:not(.resting) .has-scene #scene-name {
 
 @media (prefers-reduced-motion: reduce) {
   #title-text,
+  #title-text::before,
   #scene-name,
-  .title-line::before {
+  .title-line {
     transition: none;
   }
 }
