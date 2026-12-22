@@ -57,6 +57,10 @@ describe("getDryness", () => {
   const UBUD = [416, 356, 304, 232, 152, 100, 88, 48, 84, 96, 280, 428];
   const getMiddle = (rain, month) => getDryness(rain, month, 0.5).dry;
 
+  it("is dry all year where it never rains", () => {
+    expect(getDryness(new Array(12).fill(0), 3, 0.5)).toEqual({ dry: 1, isDrying: false });
+  });
+
   it("is green in the rains of August and gold from December to May in Bamako", () => {
     expect(getMiddle(BAMAKO, 7)).toBe(0);
     for (const month of [11, 0, 1, 2, 3]) {
@@ -112,6 +116,10 @@ describe("getGreenWinterStage", () => {
 });
 
 describe("getLowWater", () => {
+  it("is at its lowest where it never rains", () => {
+    expect(getLowWater(new Array(12).fill(0), 3, 0.5)).toBe(1);
+  });
+
   const MANAUS = [288, 300, 388, 368, 276, 152, 80, 72, 108, 156, 192, 304];
   const KUCHING = [428, 376, 288, 296, 272, 204, 200, 192, 244, 324, 348, 440];
 

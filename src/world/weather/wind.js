@@ -14,7 +14,7 @@ const MAX_WIND_STRENGTH = 2.5;
 // The wind speed in km/h: from ?wind=, from the test weather (?weather=), or the real one.
 export function getWindSpeed() {
   const testSpeed = Number.parseFloat(getTestValue("wind"));
-  if (testSpeed >= 0) {
+  if (testSpeed >= 0 && Number.isFinite(testSpeed)) {
     return testSpeed;
   }
   const testKind = getTestWeatherKind();

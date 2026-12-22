@@ -32,6 +32,25 @@ const COURSES = {
 };
 // A stage changes in steps this big, so the view changes every few days and not in every frame.
 const STEP = 0.05;
+const toStep = (value) => Math.round(value / STEP) * STEP;
+
+const isBetween = (value, from, to) => value >= from && value <= to;
+const getShare = (value, { from, full }) => clamp((value - from) / (full - from));
+
+// The value of a month in a list of 12. index can run over both ends of the year.
+const getOfMonth = (values, index) => values[((index % 12) + 12) % 12];
+
+// A month has its value in its middle, and the days between two of them mix it. when: months since 1 January.
+function mixMonths(values, when) {
+  const first = Math.floor(when - 0.5);
+  const share = when - 0.5 - first;
+  return getOfMonth(values, first) * (1 - share) + getOfMonth(values, first + 1) * share;
+}
+
+// The rain and snow of the months under zero, in mm: how deep the snow of the winter gets.
+function getFrozenRain(monthTemperatures, monthRain) {
+  return monthRain.reduce((sum, rain, i) => (monthTemperatures[i] < 0 ? sum + rain : sum), 0);
+}
 
 // How far a season has come, from 0 to 1. monthSeasons: the season of each month at the place (see getPlaceSeasons in
 // place/climate.js). month counts from 0, and dayShare is how much of it has passed. The middle, when the date is in
@@ -40,7 +59,7 @@ export function getSeasonShare(monthSeasons, season, month, dayShare) {
   if (monthSeasons === null || monthSeasons[month] !== season) {
     return 0.5;
   }
-  const isSeason = (index) => monthSeasons[((index % 12) + 12) % 12] === season;
+  const isSeason = (index) => getOfMonth(monthSeasons, index) === season;
   let before = 0;
   while (before < 12 && isSeason(month - before - 1)) {
     before += 1;
@@ -67,7 +86,7 @@ export function getStage(season, share) {
     const [toShare, to] = course[next];
     stage = from + (to - from) * clamp((share - fromShare) / (toShare - fromShare));
   }
-  return Math.round(stage / STEP) * STEP;
+  return toStep(stage);
 }
 
 // Where the winter is green and the summer dry, like around the Mediterranean Sea: [months since 1 January, stage]. 0 is
@@ -91,7 +110,7 @@ export function getGreenWinterStage(yearMonth) {
   const [fromMonth, from] = GREEN_WINTER[next - 1];
   const [toMonth, to] = GREEN_WINTER[next];
   const stage = from + ((to - from) * (yearMonth - fromMonth)) / (toMonth - fromMonth);
-  return Math.round(stage / STEP) * STEP;
+  return toStep(stage);
 }
 
 // How many months of the year have passed, as in the north: in the south, July is like January. month counts from 0.
@@ -108,13 +127,6 @@ const GREEN_AT = 0.6;
 // Drier or wetter: so many months later against as many before.
 const TREND_MONTHS = 0.25;
 
-// A month has its value in its middle, and the days between two of them mix it. when: months since 1 January.
-function mixMonths(getMonth, when) {
-  const first = Math.floor(when - 0.5);
-  const share = when - 0.5 - first;
-  return getMonth(first) * (1 - share) + getMonth(first + 1) * share;
-}
-
 // A big river gets its water from the rain of a wide land, so it follows it some months later. It is at its lowest when
 // these months had less than LOW_AT of the rain of a mean month, and full from HIGH_AT on.
 const RIVER_MONTHS = 3;
@@ -124,29 +136,34 @@ const HIGH_AT = 0.85;
 // How low the river is, from 0 (high water) to 1 (sandbanks). The numbers are as for getDryness.
 export function getLowWater(monthRain, month, dayShare) {
   const mean = monthRain.reduce((sum, rain) => sum + rain, 0) / 12;
-  const getLowMonth = (index) => {
+  if (mean === 0) {
+    return 1;
+  }
+  const lowMonths = monthRain.map((_, index) => {
     let rain = 0;
     for (let back = 1; back <= RIVER_MONTHS; back++) {
-      rain += monthRain[(((index - back) % 12) + 12) % 12] / RIVER_MONTHS;
+      rain += getOfMonth(monthRain, index - back) / RIVER_MONTHS;
     }
     return clamp((HIGH_AT - rain / mean) / (HIGH_AT - LOW_AT));
-  };
-  return Math.round(mixMonths(getLowMonth, month + dayShare) / STEP) * STEP;
+  });
+  return toStep(mixMonths(lowMonths, month + dayShare));
 }
 
 // How dry the land is at a moment of the year: { dry, isDrying }. dry goes from 0 (green) to 1 (months after the last
 // rain). monthRain: the rain of each month in mm. month counts from 0, and dayShare is how much of it has passed.
 export function getDryness(monthRain, month, dayShare) {
   const wettest = Math.min(FULL_RAIN_MM, Math.max(...monthRain));
-  const getDryMonth = (index) => {
-    const at = ((index % 12) + 12) % 12;
-    const rain = 0.55 * monthRain[at] + 0.45 * monthRain[(at + 11) % 12];
+  if (wettest === 0) {
+    return { dry: 1, isDrying: false };
+  }
+  const dryMonths = monthRain.map((own, at) => {
+    const rain = 0.55 * own + 0.45 * monthRain[(at + 11) % 12];
     return 1 - clamp((rain / wettest - GREEN_FROM) / (GREEN_AT - GREEN_FROM));
-  };
-  const getDryAt = (when) => mixMonths(getDryMonth, when);
+  });
+  const getDryAt = (when) => mixMonths(dryMonths, when);
   const now = month + dayShare;
   return {
-    dry: Math.round(getDryAt(now) / STEP) * STEP,
+    dry: toStep(getDryAt(now)),
     isDrying: getDryAt(now + TREND_MONTHS) > getDryAt(now - TREND_MONTHS),
   };
 }
@@ -189,16 +206,11 @@ export function getSteppeYear(monthTemperatures, monthRain, month, dayShare) {
     }
     dryMonths[at] = last ?? 1;
   }
-  const frozenRain = monthRain.reduce(
-    (sum, rain, i) => (monthTemperatures[i] < 0 ? sum + rain : sum),
-    0,
-  );
-  const deep = clamp(frozenRain / DEEP_SNOW_MM);
+  const deep = clamp(getFrozenRain(monthTemperatures, monthRain) / DEEP_SNOW_MM);
   const now = month + dayShare;
-  const get = (values) => mixMonths((index) => values[((index % 12) + 12) % 12], now);
   return {
-    dry: Math.round(get(dryMonths) / STEP) * STEP,
-    frost: Math.round(clamp(-get(monthTemperatures) / HARD_FROST) / STEP) * STEP,
+    dry: toStep(mixMonths(dryMonths, now)),
+    frost: toStep(clamp(-mixMonths(monthTemperatures, now) / HARD_FROST)),
     mostSnow: THIN_SNOW_STAGE + (DEEP_SNOW_STAGE - THIN_SNOW_STAGE) * deep,
   };
 }
@@ -222,9 +234,6 @@ const LAKE_FROST = { from: 3, full: 10 };
 const COOL_STAGE = 0.4;
 const WARM_FROM = 14;
 
-const isBetween = (value, from, to) => value >= from && value <= to;
-const getShare = (value, { from, full }) => clamp((value - from) / (full - from));
-
 // The year of the high dry land: { at, dry, frost, snowfall }. dry goes from 0 (green after the rains) to 1 (bare), frost from 0
 // to 1 (the lake is ice), and snowfall is the snow that lies there. month counts from 0, and dayShare is how much of it has
 // passed.
@@ -243,18 +252,12 @@ export function getHighLandYear(
     const green = getShare(rain, HIGH_GREEN_MM) * getShare(temperature, HIGH_GREEN_WARMTH);
     return isInShadow ? 1 : Math.min(1 - green, isParamo ? PARAMO_DRY : 1);
   });
-  const frozenRain = monthRain.reduce(
-    (sum, rain, i) => (monthTemperatures[i] < 0 ? sum + rain : sum),
-    0,
-  );
-  const deep = isInShadow ? 0 : getShare(frozenRain, HIGH_SNOW_MM);
+  const deep = isInShadow ? 0 : getShare(getFrozenRain(monthTemperatures, monthRain), HIGH_SNOW_MM);
   const now = month + dayShare;
-  const get = (values) => mixMonths((index) => values[((index % 12) + 12) % 12], now);
-  const toStep = (value) => Math.round(value / STEP) * STEP;
-  const temperature = get(monthTemperatures);
+  const temperature = mixMonths(monthTemperatures, now);
   return {
     at: temperature >= WARM_FROM ? 1 : COOL_STAGE,
-    dry: toStep(get(dryMonths)),
+    dry: toStep(mixMonths(dryMonths, now)),
     frost: toStep(getShare(-temperature, LAKE_FROST)),
     snowfall: toStep(clamp(-temperature / 4) * (LEAST_HIGH_SNOW + (1 - LEAST_HIGH_SNOW) * deep)),
   };
@@ -308,10 +311,9 @@ function getIceMonths(monthTemperatures, { from, full, melt }, warm) {
 // from 0, and dayShare is how much of it has passed.
 export function getTundraYear(monthTemperatures, { latitude, longitude, isSea }, month, dayShare) {
   const now = month + dayShare;
-  const get = (values, when = now) => mixMonths((index) => values[((index % 12) + 12) % 12], when);
-  const toStep = (value) => Math.round(value / STEP) * STEP;
-  const temperature = get(monthTemperatures);
-  const isFalling = get(monthTemperatures, now + 0.3) < get(monthTemperatures, now - 0.3);
+  const temperature = mixMonths(monthTemperatures, now);
+  const isFalling =
+    mixMonths(monthTemperatures, now + 0.3) < mixMonths(monthTemperatures, now - 0.3);
   const warmest = Math.max(...monthTemperatures);
   const warm = clamp((temperature - 1) / Math.max(1, warmest - 2));
   const green = clamp((temperature - warmest + RED_UNDER) / (RED_UNDER - 1));
@@ -326,7 +328,7 @@ export function getTundraYear(monthTemperatures, { latitude, longitude, isSea },
   const snow = clamp((SNOW_BELOW - temperature) / SNOW_FULL_BELOW);
   return {
     at: toStep(isFalling ? RED - (RED - 1) * green : FRESH + (1 - FRESH) * warm),
-    frost: toStep(Math.max(brought, get(ice) * hold)),
+    frost: toStep(Math.max(brought, mixMonths(ice, now) * hold)),
     snowfall: isAntarctica && !isSea ? ICE_CAP_SNOW : toStep(Math.max(leastSnow, snow)),
   };
 }
