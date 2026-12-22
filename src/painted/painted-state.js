@@ -6,6 +6,7 @@ import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
 import { getPlaceSeasons } from "../place/climate.js";
 import { place } from "../place/place.js";
+import { getPlaceBeachTrees } from "../world/season.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
 import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
@@ -134,6 +135,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
   return {
     sky: paintedSky,
     stage: getPaintedStage(season),
+    // Which trees grow by the sea at the place: "palms", "stonePines", "leafyTrees" or "birch".
+    trees: getPlaceBeachTrees(),
     // Another place and another weather come over the picture like another season.
     placeKey: [place.latitude, place.longitude, getShownWeatherKind()].join(" "),
     weather: getPaintedWeather(look, getWindSpeed(), isTooStormyToBeOut()),

@@ -89,6 +89,13 @@ void main() {
     vec2 at = vSheet;
     if (mode == IS_MIRROR) at.x += sin(vAt.y * 1.1 + uTime * 1.6) * vIn.y * 1.6 * float(uFine ? 2 : 1);
     if (mode == IS_FLOW) at += (vec2(noise(vSheet / 13.0 + vec2(uTime * 1.3, -uTime * 2.1)), noise(vSheet / 13.0 + vec2(40.0 + uTime * 1.1, uTime * 2.4))) - 0.5) * 7.0 * smoothstep(0.0, 0.2, 1.0 - vIn.y);
+    if (mode == IS_SWAY) {
+      // The trunk only leans. Each leaf goes its own way, and a gust runs through the crown.
+      float high = smoothstep(0.3, 0.95, 1.0 - vIn.y);
+      float push = 0.35 + windAt(vAt.x);
+      at.x += high * (5.0 * (noise(vec2(vSheet.y / 24.0 + uTime * 1.3, uTime * 0.7 + vBox.x)) - 0.5) + 6.0 * (noise(vSheet / 30.0 + vec2(-uTime * 1.5, 5.0)) - 0.5)) * push;
+      at.y += high * 6.0 * (noise(vSheet / 34.0 + vec2(uTime * 1.2, 11.0)) - 0.5) * push;
+    }
     at = clamp(at, vBox.xy + 0.5, vBox.xy + abs(vBox.zw) - 0.5);
     own = textureGrad(uSheet, at / size, right, down);
     if (mode != IS_CLOUD) {

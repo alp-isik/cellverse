@@ -34,7 +34,7 @@ NEAREST, FARTHEST = 0.15, 60
 # The mask of the shore counts up to this many units.
 SHORE_UNITS = 42
 # The mask of a beach counts up to this many bottoms (see src/painted/whole/shaders/surf.js).
-BEACH_REACH = 8
+BEACH_REACH = 12
 QUALITIES = {'fine': 2.4, 'pixel': 1}
 
 
@@ -228,9 +228,24 @@ class Painting:
         engine reads it from 2 bytes (see src/painted/whole/shaders/surf.js)."""
         away = get_floor_away(self.y, horizon)
         across = (self.x - WIDTH / 2) / (HEIGHT - horizon) * away
-        line = floor & sea & widen(floor & ~sea, 1)
-        points = np.stack([across[line], away[line]], -1)
-        points = points[:: max(1, len(points) // 500)]
+        # The sea lies left of the sand, so each row has one place where the water ends.
+        rows = np.where((floor & sea).any(1) & (self.y[:, 0] > horizon + 1))[0]
+        ends = self.shape[1] - 1 - (floor & sea)[rows, ::-1].argmax(1)
+        steps = np.log(away[rows, 0])[::-1]
+        # Small bays would give the waves sharp corners, so the line is drawn softer.
+        far = np.linspace(steps[0], steps[-1], 400)
+        line = np.interp(far, steps, across[rows, ends][::-1])
+        weight = np.exp(-(((far[:, None] - far[None]) / 0.14) ** 2) / 2)
+        line = (weight @ line) / weight.sum(1)
+        # Under the lower edge of the picture it goes on toward us. If it ended there, the waves would turn around its end.
+        near = np.linspace(1, -5, 80)[1:]
+        points = np.concatenate(
+            [
+                np.stack([line, np.exp(far)], -1),
+                np.stack([line[0] + 1.1 * (near - 1), near], -1),
+            ]
+        )
+        sea = across < np.interp(np.log(away), far, line)
         # Every 3rd pixel is enough: the distance changes evenly between them.
         small = [a[::3, ::3] for a in (across, away)]
         near = np.full(small[0].shape, 99.0)
@@ -350,8 +365,8 @@ def save_painting(rgb, size, path):
 
 
 def cut_sprite(rgb, box, unit, has_green=False, middle=None):
-    """One thing on flat green, as colors with a clear edge. unit: how many pixels of the sheet make one unit.
-    has_green: the thing has green parts of its own. middle: the column of the sheet where it stands, when that is not
+    """One thing on flat green, as colors with a clear edge. A sheet of green plants has a pink background instead.
+    unit: how many pixels of the sheet make one unit. has_green: the thing has green parts of its own. middle: the column of the sheet where it stands, when that is not
     the middle of its box, like for an arm that points. Gives the picture, its middle from 0 (left) to 1, and where it
     lies on its sheet: its middle and its foot, in units of a painting, for a piece that was painted at its place."""
     fine = QUALITIES['fine']
@@ -359,8 +374,16 @@ def cut_sprite(rgb, box, unit, has_green=False, middle=None):
     part = rgb[top:bottom, left:right].astype(float)
     r, g, b = (part[..., i] for i in range(3))
     most = np.maximum(r, b)
-    if has_green:
+    if rgb[0, 0, 0] > 128:
+        pink = np.minimum(r, b) - g
+        solid = pink < 62
+        # The edge of a leaf has some of the background in it: that pink goes.
+        part -= np.clip(np.minimum(r, b) - g * 1.04 - 4, 0, None)[..., None] * [1, 0, 1]
+    elif has_green:
         solid = ~widen((g > 185) & (g - most > 118), 1)
+        # Next to the background, some of its green is in the colors.
+        edge = widen(~solid, 5)
+        part[..., 1] = np.where(edge, np.minimum(g, most * 1.04 + 4), g)
     else:
         solid = ~((g > 96) & (g - most > 62))
         # A thin rope has some of the background in it: that green goes.

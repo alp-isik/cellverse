@@ -39,4 +39,6 @@ export const MODE = {
   glow: 5,
   // Water that runs inside its shape: a wave.
   flow: 6,
+  // A tree that stands still at its foot, and moves in the wind at its top.
+  sway: 7,
 };

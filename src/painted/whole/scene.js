@@ -78,6 +78,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       hour,
       season,
       weather,
+      trees: state.trees,
       sun: { x: disc[0], y: disc[1], isSun: sky.isSun, height: sky.sunHeight },
       cloudTravel: state.cloudTravel,
       getWind: (x) => getWind(x, state.time, weather.wind),

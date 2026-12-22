@@ -1,11 +1,24 @@
-// Waves that run up a flat beach and wash back. The floor of the picture is one beach: the mask says how far each
-// pixel is from the middle of the water line, out at sea (over 0) or up the sand, in "bottoms" (see floor.js). Every
-// wave is another one: how far it comes, and the shape of its edge.
+// Waves that roll in, one row of foam behind the other, run up a flat beach and wash back. The floor of the picture is
+// one beach: the mask says how far each pixel is from the middle of the water line, out at sea (over 0) or up the sand,
+// in "bottoms" (see floor.js). Every wave is another one: how far it comes, and the shape of its edge.
 
-// The mask counts from -8 to 8, in 2 bytes.
-export const SHORE_REACH = 8;
-// A new wave starts this often, in seconds.
-export const WAVE_SECONDS = 6.8;
+// The mask counts from -12 to 12, in 2 bytes.
+export const SHORE_REACH = 12;
+// A new wave reaches the shore this often, in seconds.
+export const WAVE_SECONDS = 4.6;
+// So many waves are on their way to the shore at once.
+const COMING = 4;
+// How far out a wave is some seconds before it reaches the shore: in deeper water it is faster.
+const NEAR_SPEED = 0.24;
+const SPEED_GAIN = 0.011;
+// It runs up the sand for this long, and is back in the sea after this long, in seconds.
+const RISE = 2.6;
+const BACK = [2.9, 6.2];
+
+// How far out the edge of a wave is, some seconds before it reaches the shore.
+export function getWayOut(seconds) {
+  return seconds * (NEAR_SPEED + SPEED_GAIN * seconds);
+}
 
 // How loud the waves are now, from 0 to 1: they rush in, and hiss back over the sand. time: seconds of the day, like
 // uTime in the shader.
@@ -40,18 +53,21 @@ function getHills(x, y) {
 // shader. Over 0 is out at sea, under 0 is up the sand. time: seconds of the day.
 export function getWaterEdge(time, { across, away }, swell) {
   const now = Math.floor(time / WAVE_SECONDS);
-  const edges = [0, 1, 2].map((i) => {
-    const k = now - i;
-    const age = time / WAVE_SECONDS - k;
+  const [along, out] = [(across + away) * 0.7, (away - across) * 0.7];
+  const edges = [1, 0, -1].map((i) => {
+    const k = now + i;
+    const seconds = time - k * WAVE_SECONDS;
     const size = (0.75 + 0.6 * getCellRandom(k, 3)) * (0.7 + 0.3 * swell);
     const lobes =
-      (getHills(across * 0.9 + k * 7.3, away * 0.55 + k * 7.3) - 0.5) * 1.1 +
-      (getHills(across * 3.1 + k * 3.1, away * 1.7 + k * 3.1) - 0.5) * 0.34;
-    const rise = Math.min(1, Math.max(0, age / 0.9));
-    const far = 6.5 + lobes * 1.4;
-    const most = -1.15 * size - lobes * 1.1;
-    const come = far + (most - far) * (1 - (1 - rise) ** 1.9);
-    const back = Math.min(1, Math.max(0, (age - 0.95) / 0.95));
+      (getHills(along * 0.8 + k * 7.3, out * 0.15 + k * 7.3) - 0.5) * 1.2 +
+      (getHills(along * 2.9 + k * 3.1, out * 0.4 + k * 3.1) - 0.5) * 0.3;
+    if (seconds < 0) {
+      return getWayOut(-seconds) + lobes * 0.5;
+    }
+    const rise = Math.min(1, seconds / RISE);
+    const most = -1 * size - lobes * 0.9;
+    const come = lobes * 0.5 + (most - lobes * 0.5) * (1 - (1 - rise) ** 1.7);
+    const back = Math.min(1, Math.max(0, (seconds - BACK[0]) / (BACK[1] - BACK[0])));
     return come + (1.1 + lobes * 0.3 - come) * back * back * (3 - 2 * back);
   });
   return Math.min(1.1, ...edges);
@@ -61,22 +77,26 @@ export const SURF = `
 const float WAVE_SECONDS = ${WAVE_SECONDS};
 // How far the waves come: about 1 on a calm day, 2 in a storm.
 uniform float uSwell;
+// The number of the last big wave, and how much foam it brings (see big-wave.js).
+uniform vec2 uBigWave;
 // The painted colors of the wet sand and of shallow water.
 uniform vec3 uSand, uShallow;
 
-// How the water of wave number k lies now: x is its edge (over 0 is out at sea), y its age from 0 to 1, z how far it
-// is on its way back.
+// Where wave number k is now: x is its edge (over 0 is out at sea), y the seconds since it reached the shore (under 0 on
+// its way in), z how far it is on its way back.
 vec3 waveNow(float k, vec2 place) {
-  float age = uTime / WAVE_SECONDS - k;
+  float seconds = uTime - k * WAVE_SECONDS;
   float size = (0.75 + 0.6 * random(ivec2(int(k), 3))) * (0.7 + 0.3 * uSwell);
-  float lobes = (noise(place * vec2(0.9, 0.55) + k * 7.3) - 0.5) * 1.1 + (noise(place * vec2(3.1, 1.7) + k * 3.1) - 0.5) * 0.34;
-  float most = -1.15 * size - lobes * 1.1;
+  // The shore runs away from us to the right. The bays of an edge change along it, and hardly on the way out: else the
+  // edge would fold over itself.
+  vec2 line = vec2(place.x + place.y, place.y - place.x) * 0.7;
+  float lobes = (noise(line * vec2(0.8, 0.15) + k * 7.3) - 0.5) * 1.2 + (noise(line * vec2(2.9, 0.4) + k * 3.1) - 0.5) * 0.3;
+  if (seconds < 0.0) return vec3(-seconds * (${NEAR_SPEED} - ${SPEED_GAIN} * seconds) + lobes * 0.5, seconds, 0.0);
   // It comes in fast, slows down on the sand, waits a moment, and runs back.
-  float rise = clamp(age / 0.9, 0.0, 1.0);
-  float edge = mix(6.5 + lobes * 1.4, most, 1.0 - pow(1.0 - rise, 1.9));
-  float back = clamp((age - 0.95) / 0.95, 0.0, 1.0);
-  edge = mix(edge, 1.1 + lobes * 0.3, back * back * (3.0 - 2.0 * back));
-  return vec3(edge, age, back);
+  float rise = clamp(seconds / ${RISE}, 0.0, 1.0);
+  float edge = mix(lobes * 0.5, -size - lobes * 0.9, 1.0 - pow(1.0 - rise, 1.7));
+  float back = smoothstep(${BACK[0]}, ${BACK[1]}, seconds);
+  return vec3(mix(edge, 1.1 + lobes * 0.3, back), seconds, back);
 }
 
 // A net of foam: thin white threads around dark holes, like soap. More of it closes the holes.
@@ -102,6 +122,8 @@ float netOfFoam(vec2 at, float amount, float rough) {
 vec2 lumpAt(vec2 u, vec2 place, float size, float turn) {
   // In this grid a lump is round on the screen, near and far.
   vec2 at = vec2(place.x, log(max(0.5, u.y - uLevel))) * (BOTTOM - uLevel) / size;
+  // No lump is a ball.
+  at += 0.5 * (vec2(noise(at * 2.3), noise(at * 2.3 + 30.0)) - 0.5);
   ivec2 cell = ivec2(floor(at));
   vec2 best = vec2(0.0, 0.5);
   for (int y = -1; y <= 1; y++) {
@@ -117,7 +139,8 @@ vec2 lumpAt(vec2 u, vec2 place, float size, float turn) {
   return best;
 }
 
-vec3 mirrored(ivec2 p, vec2 u, float rough) {
+// The sky, the sun and the land upside down. land: how clear the land is in it.
+vec3 mirrored(ivec2 p, vec2 u, float rough, float land) {
   float down = u.y - uLevel;
   float wobble = (noise(vec2(u.x * 0.09, u.y * 0.8 - uTime * 0.7)) - 0.5) * rough * (2.0 + down * 0.08);
   vec2 q = vec2(u.x + wobble, uLevel - down * 0.92 - 1.0);
@@ -137,7 +160,7 @@ vec3 mirrored(ivec2 p, vec2 u, float rough) {
   }
   vec3 day = texelFetch(uPainting, at, 0).rgb;
   if (uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.93;
-  return lightUp(day, 0.42, 0.0, mask.g);
+  return mix(skyBand(vec2(q.x, uLevel), p), lightUp(day, 0.42, 0.0, mask.g), land);
 }
 
 vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
@@ -152,29 +175,48 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float lumps = noise(spot) * 0.55 + noise(spot * 2.3 + 11.0) * 0.45;
   lumps = mix(0.5, lumps, smoothstep(0.06, 0.4, near));
 
-  // The waves that are on the beach now, the newest last.
   float now = floor(uTime / WAVE_SECONDS);
   float depth = shore - 1.1, foam = 0.0, edgeFoam = 0.0, sinceDry = 9.0, shadeUnder = 0.0, edgeShade = 0.6;
+  // How the light changes on the slopes of the waves: over 0 is lighter.
+  float slope = 0.0, thin = 0.0;
   vec2 lump = lumpAt(u, place, 7.0, uTime);
-  for (int i = 2; i >= 0; i--) {
-    vec3 wave = waveNow(now - float(i), place);
+  // The oldest wave first: the newer one lies over it.
+  for (int i = -2; i <= ${COMING}; i++) {
+    vec3 wave = waveNow(now + float(i), place);
     float behind = shore - wave.x;
-    depth = max(depth, behind);
+    bool isOut = wave.y < 0.0;
+    float out_ = max(0.0, wave.x);
+    // Far out only some of its crest breaks, near the shore all of it.
+    float breaks = 1.0;
+    float big = abs(now + float(i) - uBigWave.x) < 0.5 ? uBigWave.y * (1.0 - smoothstep(150.0, 330.0, u.x)) : 0.0;
+    if (isOut) {
+      float open = noise(place * vec2(0.42, 0.3) + (now + float(i)) * 5.7) * 0.7 + noise(place * vec2(2.1, 1.3) + (now + float(i)) * 2.3) * 0.3;
+      breaks = smoothstep(0.1, 0.24, open - 0.05 - 0.072 * out_ + 0.16 * (uSwell - 1.0) + big);
+      // The swell under it: a dark steep face toward the shore, light shines through its top, and a soft back.
+      float long_ = 0.5 + 0.16 * out_;
+      float face = smoothstep(-long_, -0.1 * long_, behind) * (1.0 - smoothstep(-0.1 * long_, 0.05, behind));
+      float top = smoothstep(-0.3 * long_, 0.0, behind) * (1.0 - smoothstep(0.0, 0.55 * long_, behind));
+      float back = smoothstep(0.1 * long_, 0.7 * long_, behind) * (1.0 - smoothstep(0.7 * long_, 1.7 * long_, behind));
+      float far = 1.0 - smoothstep(8.0, 11.0, wave.x);
+      slope += (0.18 * top - 0.3 * face * (1.0 - 0.5 * top) + 0.05 * back) * far;
+      thin = max(thin, top * far * (1.0 - 0.6 * breaks));
+    } else {
+      depth = max(depth, behind);
+    }
     if (behind > 0.0) {
-      float young = 1.0 - smoothstep(0.5, 2.3, wave.y);
       // Behind its edge the foam opens into a net, and dissolves.
-      float amount = young * exp(-behind * (0.34 + 0.4 * wave.y)) * (0.8 + 0.25 * uSwell);
+      float young = isOut ? 0.72 : 0.9 - 0.9 * smoothstep(1.6, 8.5, wave.y);
+      float amount = young * exp(-behind * (isOut ? 0.75 : 0.34 + 0.09 * wave.y)) * (0.8 + 0.25 * uSwell) * breaks;
       foam = max(foam, amount);
       // At its edge the foam stands up in lumps. It is high out in the surf, and only a seam when it runs back.
-      float high = (0.07 + 0.3 * smoothstep(0.6, 5.0, wave.x)) * (0.55 + 0.9 * noise(place * 3.0 + wave.y)) * (1.0 - 0.8 * wave.z);
+      float high = (0.1 + 0.07 * min(out_, 5.0)) * (0.5 + 1.0 * noise(place * vec2(2.2, 1.4) + wave.x * 0.4)) * (1.0 - 0.8 * wave.z) * breaks * (0.8 + 0.25 * uSwell) * (1.0 + 0.8 * big);
       float roll = behind - 0.05 * lump.x;
-      float isRoll = (1.0 - step(high * (0.6 + 0.75 * lump.x), roll)) * (1.0 - smoothstep(0.35, 0.7, wave.z)) * (1.0 - smoothstep(4.4, 6.0, wave.x));
+      float isRoll = step(0.12, breaks) * (1.0 - step(high * (0.6 + 0.75 * lump.x), roll)) * (1.0 - smoothstep(0.35, 0.7, wave.z));
       if (isRoll > edgeFoam) { edgeFoam = isRoll; edgeShade = lump.y; }
-      sinceDry = 0.0;
-    } else {
+      if (!isOut) sinceDry = 0.0;
+    } else if (!isOut) {
       shadeUnder = max(shadeUnder, 1.0 - smoothstep(0.0, 0.07, -behind));
-      if (wave.z > 0.0) sinceDry = min(sinceDry, wave.z * WAVE_SECONDS * 0.6 * clamp(-behind, 0.0, 1.0) + 0.2);
-      else if (wave.y > 1.9) sinceDry = min(sinceDry, 4.0 + 8.0 * (wave.y - 1.9));
+      if (wave.z > 0.0) sinceDry = min(sinceDry, wave.z * 4.0 * clamp(-behind, 0.0, 1.0) + 0.2);
     }
   }
 
@@ -190,7 +232,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   }
   vec3 c = lightUp(sand, mean, 0.0, 1.0);
   float grazing = 0.44 + 0.4 * (1.0 - smoothstep(0.0, 0.8, near));
-  vec3 mirror = mirrored(p, u, 0.25);
+  vec3 mirror = mirrored(p, u, 0.25, 0.12);
   float shine = wet * (0.4 + 0.6 * exp(-sinceDry * 0.22));
   // The wet sand lies in long flat ripples: some of them show the sand, others the sky.
   float band = noise(vec2(u.x * 0.016 + 3.0, u.y * mix(1.6, 0.42, near))) * 0.65 + noise(vec2(u.x * 0.05, u.y * mix(3.2, 0.95, near) + 9.0)) * 0.35;
@@ -209,13 +251,14 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     float net = netOfFoam(place * vec2(3.2, 5.2) + drift, 0.0, 0.0);
     vec3 water = mix(sand * vec3(0.78, 0.94, 0.96), mix(uShallow * 1.2, deepColor, smoothstep(0.8, 5.0, depth)), thick);
     water *= 1.0 + ripple * 0.3;
-    // Low swells far out, one behind the other.
-    float swell = sin(shore * 2.4 + uTime * 0.95 + 2.5 * noise(place * vec2(0.35, 0.2)));
-    water *= 1.0 + 0.1 * swell * smoothstep(3.0, 7.0, depth) * smoothstep(0.02, 0.12, near);
+    // The waves that come in: light and shade on their slopes, and light through their thin tops.
+    float seen = smoothstep(0.02, 0.1, near) * smoothstep(0.1, 0.8, depth);
+    water *= 1.0 + slope * seen;
+    water = mix(water, uShallow * vec3(0.95, 1.18, 1.0), 0.45 * thin * seen);
     water += vec3(0.1, 0.12, 0.09) * net * (1.0 - smoothstep(0.0, 2.6, depth)) * (1.0 - uNight) * (1.0 - uCover);
     vec3 lit = lightUp(water, 0.45, 0.0, 1.0);
     float dark = 0.08 + 0.42 * (1.0 - smoothstep(0.0, 0.4, near)) + 0.25 * uNight + 0.2 * uLowSun;
-    lit = mix(lit, mirrored(p, u, 1.0 + gust), dark * (0.55 + 0.45 * clamp(ripple + 0.6, 0.0, 1.0)) * 0.6);
+    lit = mix(lit, mirrored(p, u, 1.0 + gust, 1.0), dark * (0.55 + 0.45 * clamp(ripple + 0.6, 0.0, 1.0)) * 0.6);
     // The path of the sun or the moon: broken gold, wider toward us.
     float half_ = 12.0 + 60.0 * near;
     float zone = exp(-pow((u.x - uDisc.x) / half_, 2.0));
@@ -226,16 +269,14 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     c = mix(c, lit, smoothstep(0.0, 0.06, depth) * (0.35 + 0.65 * thick));
     // The foam, lit like snow, a bit blue in its own shade.
     float netAmount = clamp(foam * 1.15, 0.0, 1.0);
-    float lace = netOfFoam(place * vec2(2.4, 3.9) + drift * 0.6, netAmount * 0.72, (lumps - 0.5) * 0.5);
+    float lace = netOfFoam(place * vec2(2.4, 3.9) + drift * 0.6, netAmount * 0.6, (lumps - 0.5) * 0.5);
     float islands = smoothstep(0.74 - 0.5 * netAmount, 0.8 - 0.48 * netAmount, noise(place * vec2(2.6, 5.0) - drift) * 0.75 + lumps * 0.25);
     float white = max(edgeFoam, lace * smoothstep(0.03, 0.3, netAmount) * max(islands, 0.55 * netAmount));
     // Small white horses out at sea when the wind is strong.
-    float caps = smoothstep(0.93 - 0.12 * gust, 0.97 - 0.1 * gust, noise(place * vec2(1.3, 3.4) + vec2(0.0, uTime * 0.12))) * smoothstep(3.0, 6.0, depth) * noise(place * vec2(9.0, 22.0));
-    // Thin broken lines on the tops of the swells that come in.
-    float crest = smoothstep(0.86, 0.97, swell) * smoothstep(2.2, 3.6, shore) * step(0.52, 0.6 * noise(vec2(place.x * 3.0 + uTime * 0.1, shore * 2.0)) + 0.4 * noise(vec2(place.x * 24.0, shore * 9.0))) * smoothstep(0.05, 0.12, near);
-    white = max(white, max(caps, crest * 0.9));
+    float caps = smoothstep(0.93 - 0.12 * gust, 0.97 - 0.1 * gust, noise(place * vec2(1.3, 3.4) + vec2(0.0, uTime * 0.12))) * smoothstep(3.0, 6.0, depth) * noise(place * vec2(9.0, 22.0)) * smoothstep(0.04, 0.12, near);
+    white = max(white, caps);
     vec3 foamDay = mix(vec3(0.62, 0.77, 0.9), vec3(1.0, 0.99, 0.97), smoothstep(0.28, 0.56, lumps));
-    if (edgeFoam > 0.5) foamDay = mix(vec3(0.66, 0.74, 0.9), vec3(1.0, 0.985, 0.95), smoothstep(0.12, 0.62, edgeShade));
+    if (edgeFoam > 0.5) foamDay = mix(vec3(0.66, 0.74, 0.9), vec3(1.0, 0.985, 0.95), floor(4.0 * smoothstep(0.1, 0.55, edgeShade + 0.35 * (lumps - 0.5)) + 0.5) / 4.0);
     c = mix(c, lightUp(foamDay, 0.85, 0.0, 1.0), clamp(white, 0.0, 1.0) * 0.96);
   }
   if (uRain > 0.0) c = mix(c, vec3(0.85, 0.9, 0.95) * (1.0 - 0.7 * uNight), step(1.0 - 0.012 * uRain, random(ivec2(u * 1.5) + ivec2(int(uTime * 9.0) * 17))) * 0.4);

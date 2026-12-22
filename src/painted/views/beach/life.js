@@ -17,12 +17,8 @@ const HORIZON = 207.5;
 const EYE = 2.4;
 
 const DAY_SECONDS = 24 * 3600;
-// The way of the big wave: where its foot is when it rises, and when it is white water.
-const WAVE_WAY = {
-  from: { foot: 229, size: 0.8 },
-  to: { foot: 247, size: 1.02 },
-  horizon: HORIZON,
-};
+// The big wave stands on the row of foam that comes in with it: how that row lies at the left edge (see big-wave.js).
+const WAVE_WAY = { reach: 205, horizon: HORIZON, tilt: -0.055 };
 
 const CLOUDS = [
   { piece: "cloudSoft", x: 260, y: 116, size: 1.2, speed: 0.5, from: 0 },
@@ -59,9 +55,10 @@ const ROUTES = [
     ...makeFloorWay(
       [
         { x: 700, foot: 312 },
-        { x: 560, foot: 262 },
-        { x: 468, foot: 226 },
-        { x: 420, foot: 214 },
+        { x: 588, foot: 262 },
+        { x: 524, foot: 236 },
+        { x: 492, foot: 224 },
+        { x: 452, foot: 217 },
       ],
       HORIZON,
       EYE,
@@ -90,6 +87,19 @@ const WATER_LINE = [
 ];
 const PIPERS = 6;
 const DOG = { from: 700, to: 410, foot: 297 };
+
+// The palms of a warm coast, and the plants under them, from far to near. shadow: how much of one falls on the sand.
+// before: the row of the flat sand before a dune that they stand on.
+const PALMS = [
+  { piece: "palmsFar", x: 440, foot: 215, before: 219, size: 0.6, shadow: 0 },
+  { piece: "palmsFar", x: 508, foot: 222, before: 226, size: 1.05, shadow: 0, side: -1 },
+  { piece: "palm", x: 527, foot: 229, size: 0.95, shadow: 0.7 },
+  { piece: "palmPair", x: 566, foot: 236, size: 1.12, shadow: 0.8 },
+  { piece: "seaGrape", x: 548, foot: 238, size: 0.42, shadow: 0 },
+  { piece: "palmNear", x: 628, foot: 262, size: 0.98, shadow: 1 },
+  { piece: "seaGrape", x: 640, foot: 266, size: 0.8, shadow: 0, side: -1 },
+  { piece: "lily", x: 612, foot: 265, size: 0.55, shadow: 0 },
+];
 
 const PERCHES = [
   { x: 288.5, y: 203.5, far: getDepth(26), size: 0.34 },
@@ -213,10 +223,32 @@ export function makeLife({ stage, art, screen }) {
     });
   }
 
+  function drawPalms({ hour, sun }) {
+    for (const { piece, x, foot, before = foot, size, shadow, side = 1 } of PALMS) {
+      const far = getFar(before);
+      const look = { piece, x, foot, size, side };
+      if (shadow > 0 && hour.shadow > 0) {
+        const reach = 0.2 * stage.pieces[piece].units * size;
+        stage.add({
+          ...look,
+          far: getFar(foot + reach),
+          order: far,
+          mode: MODE.shadow,
+          alpha: 0.3 * shadow * hour.shadow,
+          stretch: -0.2,
+          lean: (x - sun.x) * 0.22,
+        });
+      }
+      stage.add({ ...look, far, mode: MODE.sway });
+    }
+  }
+
   // The kite climbs on its string, dances in the real wind, and comes down before she goes home.
   function drawGirl(now) {
     const { time, getWind, season } = now;
-    const visit = season.isWarm ? getVisit(GIRL_VISIT, now, 81) : null;
+    // Not between palms: their leaves would catch the string.
+    const canFly = season.isWarm && now.trees !== "palms";
+    const visit = canFly ? getVisit(GIRL_VISIT, now, 81) : null;
     if (visit === null) {
       return;
     }
@@ -368,9 +400,12 @@ export function makeLife({ stage, art, screen }) {
     drawSail(now);
     // Only in summer and by day somebody is out there on a board.
     const hasSurfer = season.isWarm && hour.night < 0.1 && !weather.isStormy;
-    drawBigWave(stage, { ...WAVE_WAY, hasSurfer }, now);
+    const bigWave = drawBigWave(stage, { ...WAVE_WAY, hasSurfer }, now);
     drawGulls(now);
     drawPipers(now);
+    if (now.trees === "palms") {
+      drawPalms(now);
+    }
     drawStrollers(now);
     drawGirl(now);
     drawCouple(now);
@@ -379,7 +414,10 @@ export function makeLife({ stage, art, screen }) {
     }
     const wash = getWash(time % DAY_SECONDS);
     const water = { volume: 0.05 + 0.3 * wash, hertz: 420 + 900 * wash, deep: 0.08 + 0.3 * wash };
-    return { values: { uSwell: getSwell(weather) }, sounds: { water, leaves: 0.25 } };
+    return {
+      values: { uSwell: getSwell(weather), uBigWave: bigWave },
+      sounds: { water, leaves: 0.25 },
+    };
   }
 
   return { draw };

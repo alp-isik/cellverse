@@ -1,95 +1,137 @@
-// A big wave that stands up, curls over and falls into white water. It is painted in 6 moments. One comes into the next
-// pixel by pixel, while the whole wave runs toward the beach.
+// A big wave that stands up at the left edge of the picture, curls over and falls into white water, in 21 pictures
+// (tools/painted/beach_wave.py). It is one of the waves of the beach (shaders/surf.js): it comes in with the rows of
+// foam, and what is left of it runs on as one of them.
 
-import { getRandom } from "../engine/math.js";
+import { clamp, getRandom, step } from "../engine/math.js";
 import { getDepth, getFloorAway } from "./floor.js";
 import { MODE } from "./kinds.js";
-import { WAVE_SECONDS } from "./shaders/surf.js";
+import { WAVE_SECONDS, getWayOut } from "./shaders/surf.js";
 
 const DAY_SECONDS = 24 * 3600;
-// When each of the 6 moments begins, and when the last one is over, in seconds.
-const BEGINS = [0, 2.1, 3.7, 5, 7.3, 8.7, 11];
-const BLEND = 0.55;
-// The white water arrives in the moment when the next wave of the beach begins to break.
-const EARLY = 9.6;
+// When it shows which picture: [seconds, number]. The full tube stays for a moment.
+const PICTURES = [
+  [0, 0],
+  [1.4, 0],
+  [3.6, 4],
+  [5.4, 8],
+  [6.6, 12],
+  [7.5, 12.6],
+  [8.7, 16],
+  [9.9, 20],
+  [11.6, 20],
+];
+const LAST = 20;
+const GROWS = 1.8;
+const FALLS = 8.2;
+const SINKS = 10;
+const ENDS = PICTURES.at(-1)[0];
+// It begins so many seconds before it reaches the shore.
+const EARLY = 20.5;
+// In every group of waves there is place for one big one.
+const GROUP = 4;
 // How often somebody rides one, and when: from the moment it stands up until it falls.
 const SURFER_SHARE = 0.17;
-const RIDE = { from: 2.9, to: 7.6 };
+const RIDE = { from: 3.4, to: 8.2 };
 
-// Every how many waves a big one comes: more often when the sea is rough.
-function isBig(number, roughness) {
-  return getRandom(number, 12) < 0.3 + 0.3 * roughness;
+// The numbers of the waves that are big: more of them when the sea is rough.
+function getBigWave(group, roughness) {
+  if (getRandom(group, 12) > 0.78 + 0.2 * roughness) {
+    return null;
+  }
+  return group * GROUP + Math.floor(getRandom(group, 15) * 2);
 }
 
-// It comes in at the left edge of the picture. from and to: its foot and its size at the start and at the end.
-// hasSurfer: true when somebody may ride it.
-export function drawBigWave(stage, { from, to, horizon, hasSurfer }, { time, weather }) {
+// reach: how far out the wave is at the left edge, times the rows that it stands under the horizon. hasSurfer: true when
+// somebody may ride it. Gives what the shader of the waves must know: [number of the wave, how much foam it brings].
+export function drawBigWave(stage, { reach, horizon, tilt, hasSurfer }, { time, weather }) {
   // The same clock as the shader of the waves.
   const seconds = time - Math.floor(time / DAY_SECONDS) * DAY_SECONDS;
-  const now = Math.floor((seconds + EARLY) / WAVE_SECONDS);
-  for (const number of [now - 1, now]) {
+  const newest = Math.floor((seconds + EARLY) / WAVE_SECONDS / GROUP);
+  let foam = [-1, 0];
+  for (const group of [newest - 2, newest - 1, newest]) {
+    const number = getBigWave(group, Math.min(1, weather.wind));
     const age = seconds + EARLY - number * WAVE_SECONDS;
-    if (age >= BEGINS[6] || !isBig(number, Math.min(1, weather.wind))) {
+    if (number === null || age < 0 || age > EARLY + 3) {
       continue;
     }
-    const scale = 0.85 + 0.25 * getRandom(number, 13);
-    const wave = drawMoments(stage, { from, to, horizon }, age, scale);
-    if (hasSurfer && getRandom(number, 14) < SURFER_SHARE) {
-      drawSurfer(stage, wave, age);
+    foam = [number, step(age, FALLS, FALLS + 1.4)];
+    if (age < ENDS) {
+      const wave = getWave(age, group, { reach, horizon, tilt });
+      drawPictures(stage, wave, age);
+      if (hasSurfer && getRandom(group, 14) < SURFER_SHARE) {
+        drawSurfer(stage, wave, age);
+      }
+    }
+  }
+  return foam;
+}
+
+// Where its foot is, and how big it is. Size 1 is as painted.
+function getWave(age, group, { reach, horizon, tilt }) {
+  const under = reach / getWayOut(EARLY - age);
+  const size = (0.88 + 0.2 * getRandom(group, 13)) * (0.72 + 0.28 * Math.min(1.25, under / 42));
+  return {
+    foot: horizon + under,
+    far: getDepth(getFloorAway(horizon + under, horizon)),
+    size,
+    tilt,
+  };
+}
+
+// The number of the picture at this age, with the way to the next one as its fraction.
+function getPicture(age) {
+  const next = Math.max(
+    1,
+    PICTURES.findIndex(([seconds]) => seconds > age),
+  );
+  const [[from, first], [to, second]] = [PICTURES[next - 1], PICTURES[next]];
+  return first + ((second - first) * (age - from)) / (to - from);
+}
+
+// The next picture comes over the last one pixel by pixel.
+function drawPictures(stage, { foot, far, size, tilt }, age) {
+  const now = getPicture(age);
+  const first = Math.min(LAST, Math.floor(now));
+  const sink = clamp((age - SINKS) / (ENDS - SINKS));
+  const look = {
+    foot,
+    far,
+    size,
+    turn: tilt,
+    mode: MODE.flow,
+    // It grows out of the flat sea, and its white water sinks back into it.
+    stretch: 0.3 + 0.7 * step(age, 0, GROWS) - 0.5 * sink,
+  };
+  const shown = Math.min(1, age, (1 - sink) * 2);
+  for (const [number, share] of [
+    [first, 1],
+    [first + 1, now - first],
+  ]) {
+    if (number <= LAST && share > 0) {
+      const piece = "wave" + (number + 1);
+      const { width, unit } = stage.pieces[piece];
+      // The left edge of the picture cuts it.
+      stage.add({ ...look, piece, x: (width / unit / 2) * size - 7, shown: shown * share });
     }
   }
 }
 
-function drawMoments(stage, { from, to, horizon }, age, scale) {
-  const share = age / BEGINS[6];
-  const foot = from.foot + (to.foot - from.foot) * share;
-  const size = (from.size + (to.size - from.size) * share) * scale;
-  const far = getDepth(getFloorAway(foot, horizon));
-  // The painted wave is this wide and high at its size 1, in units.
-  const wave = { width: 183 * size, height: 105 * size, foot, far, size };
-  for (let i = 0; i < 6; i++) {
-    const comes = (age - BEGINS[i]) / BLEND;
-    // The one before stays under the next one until that is whole.
-    const goes = (BEGINS[i + 1] + 2 * BLEND - age) / BLEND;
-    if (comes <= 0 || goes <= 0) {
-      continue;
-    }
-    const own = (age - BEGINS[i]) / (BEGINS[i + 1] - BEGINS[i]);
-    const piece = "wave" + (i + 1);
-    const box = stage.pieces[piece];
-    // Its back stays over the edge. Only the white water runs on into the picture.
-    const run = i === 5 ? 34 * own : 0;
-    stage.add({
-      piece,
-      x: (box.width / box.unit / 2) * size - 6 + run,
-      foot,
-      far,
-      size,
-      mode: MODE.flow,
-      // It grows on its way up, and sinks when it is over.
-      stretch: i < 3 ? 0.86 + 0.2 * own : i > 3 ? 1.04 - 0.24 * own : 1.02,
-      shown: Math.min(1, i === 0 ? comes * 0.4 : comes, goes * (i === 5 ? 0.35 : 1)),
-    });
-  }
-  return wave;
-}
-
-// He takes off on the back of the wave, drops down its face, and rides in front of the falling lip.
-function drawSurfer(stage, { width, height, foot, far, size }, age) {
+// He takes off on the back of the wave, drops down its face, and rides out before the falling lip.
+function drawSurfer(stage, { foot, far, size, tilt }, age) {
   const share = (age - RIDE.from) / (RIDE.to - RIDE.from);
   if (share < 0 || share > 1) {
     return;
   }
-  const drop = Math.min(1, share * 2.6);
-  const x = width * (0.42 + 0.2 * drop + 0.2 * share);
-  const up = 0.62 * (1 - drop) ** 1.6 + 0.12 + 0.07 * Math.sin(share * 11);
+  const drop = Math.min(1, share * 1.9);
+  const x = (70 + 78 * drop + 62 * share) * size;
+  const up = (6 + 58 * (1 - drop) ** 1.5 + 5 * Math.sin(share * 9)) * size;
   stage.add({
-    piece: share < 0.25 || share > 0.72 ? "surfer1" : "surfer2",
+    piece: share < 0.2 || share > 0.75 ? "surfer1" : "surfer2",
     x,
-    foot: foot - height * up,
+    foot: foot - up + tilt * (x - 160 * size),
     far: far - 0.004,
     size: 0.42 * size,
-    turn: 0.5 * (1 - drop) - 0.12 * Math.cos(share * 11),
+    turn: 0.55 * (1 - drop) - 0.1 * Math.cos(share * 9),
     shown: Math.min(1, share * 12, (1 - share) * 7),
   });
 }

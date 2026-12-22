@@ -24,6 +24,8 @@ The picture has 16:9, 1536 x 864. Sheets are 1536 x 1024, so the painting has a 
 - **Calm water**, in its own colors: deep, shallow, paler toward the horizon. White surf at rocks is fine: the tool takes it out, and the shader lets it come and go.
 - **The lower left corner** (190 x 60 units) has the title on it. Nothing important belongs there.
 - **What moves** comes on sheets of its own, on flat pure green (`#00ff00`), with some room around each piece. A figure keeps its size, clothes and colors in every pose.
+- **A wave** is cut by the border of its cell where the picture cuts it, and its foot runs out into loose streaks. A foot on a straight line of foam looks like a sticker.
+- **Green plants** come on flat pink (`#ff00ff`): the tool sees it by the first pixel of the sheet.
 - **Leafy trees** need a second painting: the same picture with bare trees. Every trunk stays where it is, because the view goes from one to the other pixel by pixel. Snow, autumn colors and dry grass come from code.
 
 ## 2. Write its list

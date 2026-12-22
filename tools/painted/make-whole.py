@@ -31,7 +31,12 @@ def main():
     bare = cut_frame(read(folder, view.BARE)) if view.BARE else None
     view.describe(painting)
     painting.write(VIEWS / name, bare)
-    sheets, images = {}, {}
+    # A view can make a sheet out of a painted one.
+    sheets = {
+        sheet: make(read(folder, source))
+        for sheet, (source, make) in getattr(view, 'MADE_SHEETS', {}).items()
+    }
+    images = {}
     for piece, (sheet, box, unit, *detail) in view.SPRITES.items():
         if sheet not in sheets:
             sheets[sheet] = read(folder, sheet)

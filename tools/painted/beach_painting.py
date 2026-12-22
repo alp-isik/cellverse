@@ -2,20 +2,28 @@
 
 import numpy as np
 
+import beach_wave
 from sky_sheets import CLOUD_SPRITES, GULL_SPRITES
-from whole_painting import clean
+from whole_painting import clean, get_floor_away
 
 PAINTING = 'beach.png'
 BARE = None
 HORIZON = 207.5
-GREEN_SPRITES = ()
+# Light shines green through the wave.
+GREEN_SPRITES = tuple(beach_wave.NAMES)
+MADE_SHEETS = {'wave': (beach_wave.SHEET, beach_wave.make_sheet)}
 PARTS = {}
 # They stand at the same spot while she points.
 # A kite hangs on the middle of its cross.
-MIDDLES = {'couplePoints': 547, 'kite1': 203, 'kite2': 425}
-WAVE = 'beach-wave.png'
-WAVE_CELLS = [(x, y) for y in (220, 660) for x in (10, 518, 1028)]
+MIDDLES = {
+    'couplePoints': 547,
+    'kite1': 203,
+    'kite2': 425,
+    'palmNear': 612,
+    'palmPair': 1020,
+}
 THINGS = 'beach-things.png'
+PALMS = 'beach-palms.png'
 # At its size 1, an adult is 60 units tall, and a wave as high as in the picture.
 SPRITES = {
     'couple': (THINGS, (75, 45, 310, 392), 5.4, 1.2),
@@ -34,12 +42,16 @@ SPRITES = {
     'piper3': (THINGS, (640, 845, 780, 950), 11.7, 2),
     'piperPecks': (THINGS, (822, 850, 945, 950), 11.7, 2),
     'dogRuns': (THINGS, (1230, 805, 1480, 948), 6),
+    # A palm is as tall as 10 m look at the place where it stands.
+    'palmNear': (PALMS, (30, 15, 770, 1000), 4.2),
+    'palmPair': (PALMS, (785, 25, 1250, 485), 4.6),
+    'palm': (PALMS, (1295, 60, 1495, 495), 5.2),
+    'palmsFar': (PALMS, (865, 505, 1370, 752), 6),
+    'seaGrape': (PALMS, (740, 800, 1155, 980), 6),
+    'lily': (PALMS, (1225, 785, 1485, 975), 6),
     **CLOUD_SPRITES,
     **GULL_SPRITES,
-    **{
-        f'wave{i + 1}': (WAVE, (x, y, x + 497, y + 290), 2.57)
-        for i, (x, y) in enumerate(WAVE_CELLS)
-    },
+    **beach_wave.SPRITES,
 }
 
 
@@ -56,6 +68,13 @@ def describe(p):
     sea |= p.on_sheet(
         (0, 800), (590, 862), (628, 857), (662, 880), (674, 905), (655, 930), (636, 945), (0, 945)
     )
+    # The painter's surf left of the first rocks takes the color of the open sea next to it.
+    surf = p.on_sheet((600, 574), (662, 574), (662, 592), (600, 592))
+    sea |= surf | (
+        p.on_sheet((660, 574), (712, 574), (712, 592), (660, 592)) & (b > r + 26) & (g > r)
+    )
+    land &= ~sea
+    p.rgb = np.where(surf[..., None], np.median(p.rgb[:, 480:590], 1)[:, None], p.rgb)
     sea = clean(sea, 9)
     p.fix_edges(sky)
     p.set(~sky & ~land, 'wet_sand')
@@ -74,10 +93,11 @@ def describe(p):
     floor = p.has('water', 'wet_sand')
     p.lay_floor(floor, HORIZON)
     rest = ~sky & ~floor
-    # The dunes run away from us like the beach before them: far at the headland, near at the right edge.
-    share = np.clip((p.x - 300) / 340, 0, 1)
-    p.away[rest] = (26 * (2.6 / 26) ** (share**0.8))[rest]
-    p.away[rest] *= np.clip(1 + (225 - p.y[rest]) / 90, 0.75, 1.6)
+    # The dunes stand on the flat dry sand, far at the headland and near at the right edge.
+    dune_foot = 213 + np.maximum(0, p.x - 396) * 0.11
+    p.away[rest] = get_floor_away(dune_foot, HORIZON)[rest]
+    p.away[rest] *= np.clip(1 + (dune_foot - p.y)[rest] / 90, 1, 1.6)
+    p.lay_floor(rest & (p.y > dune_foot), HORIZON)
     p.measure_beach(floor, sea, HORIZON)
     dunes = p.has('grass', 'flower') & (p.x > 480)
     p.sway[dunes] = np.clip((p.x[dunes] - 460) / 180, 0.15, 0.6)
