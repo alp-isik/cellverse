@@ -4,7 +4,7 @@
 // climate-grid.js). Where the grid has no file, the page asks Open-Meteo's free historical weather API
 // once per place for the 10 years of daily data. It picks the seasons from them with
 // pickSeasonOfEachMonth. Singapore is summer all year, Istanbul gets a short snowy winter, and Tromsø a
-// long one. ERA5 was the closest to the station normals of 22 cities (see docs/climate-study.md).
+// long one. ERA5 was the closest to the station normals of 22 cities (see tools/climate/README.md).
 // Until the climate is known, or without the network, the season follows the calendar (see season.js).
 
 import { getPlaceAnswer, getPlaceKey } from "../core/place-cache.js";

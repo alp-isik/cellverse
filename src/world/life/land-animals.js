@@ -210,7 +210,7 @@ export function drawSnowAnimal(time, sky) {
 // comes down head first, runs back, and sits up and looks around. By day only, and not in the rain
 // or a storm. One character per fine pixel: r is the red-brown fur, t the bushy tail, w the light
 // belly and d the eye. It faces right, and is mirrored on the way back. It is about 0.4 m long with
-// its tail (see docs/sizes.md).
+// its tail (see docs/drawn-world.md).
 const SQUIRREL_COLORS = { fur: "#b8582a", tail: "#c8703a", belly: "#f0dcc0", eye: "#1a120c" };
 // prettier-ignore
 const SQUIRREL_RUNNING = [

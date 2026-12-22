@@ -4,6 +4,16 @@ The tools here build the climate of the whole world once, offline, from ERA5. Th
 
 For each ERA5 point (0.25 degrees, about 28 km) there are the 12 month means of 2010-2019: the temperature, the snow days and the rain, and the height of the point. The page takes the nearest point and corrects it to the height of the place from the land grid: the temperature by 0.65 °C for each 100 m, and the snow days by the share of freezing days (see Snow days).
 
+## Why ERA5, and how the seasons follow from it
+
+ERA5 is weather rebuilt from real measurements. Of 4 sources checked against the station normals of 22 cities (1991-2020; the tools call this "the study"), it was the closest: a mean error of 0.9 °C, against 1.1 for Open-Meteo's best match, 1.2 for ERA5-Land and 1.3 for a climate model. The others are too cold in mountain cities.
+
+- **A place needs 2 decimals.** With 1 decimal, Tromsø lay on a mountain of 699 m, and was 4 °C too cold.
+- **Snow makes winter:** a month with 1 snow day or more on average is winter. Snow adds winter months and never takes one away: Ankara is cold enough in December, but has snow days only in January. A stricter rule ("snow in most years") gave Vancouver no winter.
+- **No fixed limits for summer and winter:** with "over 18 °C is summer", Oslo, Bergen and London had none. The rule takes the warmest and the coldest months of each place (`src/place/climate-rules.js`).
+- **Open-Meteo is only the backup:** the 10 years of one place count as about 261 calls, and a visitor has 5,000 an hour.
+- **Accepted:** Vancouver gets winter from November to March, not from December to February. Its ERA5 point is a snowy slope at 224 m.
+
 ## Setup, once
 
 1. Install the Python packages (all free: cdsapi Apache 2.0, numpy and rasterio BSD):
@@ -51,7 +61,7 @@ node tools/climate/check-climate.js             the gate (see below)
 
 ERA5's monthly means have the snowfall of a month, not the days it fell on. The page counts a snow day from 0.2 cm of snow (`SNOW_DAY_FROM_CM` in `climate.js`), and Open-Meteo counts 1 mm of water as 0.7 cm of snow. So the stand-in, for each year and month with the snowfall S in mm of water: no snow day when S is under 0.29 mm, else S / 4 days, at least 1 and at most the days of the month. Then the mean of the 10 years. The 4 mm (`SNOW_MM_PER_DAY` in `era5_months.py`) fits Istanbul's daily ERA5 snow days best (`fit-snow-days.py`).
 
-The tiles hold the snow days of the ERA5 point. The page moves them to the height of the place (`correctSnowDaysForHeight` in `climate-grid.js`): snow falls on the days below 0 °C, and the daily means of a month spread around its mean (logistic, scale 2 °C). So the share of freezing days in a month with a mean of T °C is 1 / (1 + e^(T / 2)), and a place lower and warmer than its point gets the point's snow days times its share over the point's share. A place higher than its point keeps the point's snow days. Why: an ERA5 point on a slope above a coastal city gets snow that falls as rain in the city (Vancouver). See [the climate study](../../docs/climate-study.md) for the fit and where it fails.
+The tiles hold the snow days of the ERA5 point. The page moves them to the height of the place (`correctSnowDaysForHeight` in `climate-grid.js`): snow falls on the days below 0 °C, and the daily means of a month spread around its mean (logistic, scale 2 °C). So the share of freezing days in a month with a mean of T °C is 1 / (1 + e^(T / 2)), and a place lower and warmer than its point gets the point's snow days times its share over the point's share. A place higher than its point keeps the point's snow days. Why: an ERA5 point on a slope above a coastal city gets snow that falls as rain in the city (Vancouver).
 
 ## The byte layout
 
@@ -69,7 +79,7 @@ Example: a high byte of 4 and a low byte of 41 are 4 × 256 + 41 = 1065 tenths, 
 
 ## The gate
 
-`check-climate.js` reads the tiles the way the page does, for the 22 places of the climate study (`study-places.json`), and prints their months next to the saved numbers. A new build must pass it: for each place with a saved Open-Meteo climate, the same seasons, weather kinds, beach trees, mild winter and rainforest as the page's rules give with the saved numbers, and the temperatures within 0.5 °C. A winter month may flip only when its snow days are within 0.5 of the 1 day limit, or when the place is in `acceptedSeasonDifferences` with a reason (Vancouver). The tool prints each such month. Also, every month the study counts as snowy has 1 snow day or more, and the places with no snow get no snow weather.
+`check-climate.js` reads the tiles the way the page does, for 22 places with known station normals (`study-places.json`), and prints their months next to the saved numbers. A new build must pass it: for each place with a saved Open-Meteo climate, the same seasons, weather kinds, beach trees, mild winter and rainforest as the page's rules give with the saved numbers, and the temperatures within 0.5 °C. A winter month may flip only when its snow days are within 0.5 of the 1 day limit, or when the place is in `acceptedSeasonDifferences` with a reason (Vancouver). The tool prints each such month. Also, every month the study counts as snowy has 1 snow day or more, and the places with no snow get no snow weather.
 
 ## License
 
