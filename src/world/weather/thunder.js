@@ -15,10 +15,9 @@ const TURN_SECONDS = 8;
 const LATEST_IN_TURN = 7;
 const TURNS_WITH_STRIKE = 0.82;
 const FLASH_SECONDS = 0.3;
-// Many a bolt strikes 2 times through the same air.
-const SECOND_FLASH_AFTER = 0.16;
-const SECOND_FLASH_SECONDS = 0.36;
-const SECOND_FLASHES = 0.55;
+// Most bolts strike 2 or 3 times through the same air. Never more: over 3 flashes in a second can hurt.
+const MOST_FLASHES = 3;
+const FLASH_AGAIN_AFTER = [0.14, 0.32];
 const BOLT_COLOR = "#fffbe8";
 const FLASH_COLOR = "#ffffff";
 
@@ -35,11 +34,20 @@ export function getStrike(time) {
     number -= 1;
   }
   const strikeTime = getStrikeTime(number);
-  const seconds = time - strikeTime;
-  const first = 1 - seconds / FLASH_SECONDS;
-  const isAgain = pseudoRandom(number, 5) < SECOND_FLASHES && seconds >= SECOND_FLASH_AFTER;
-  const second = isAgain ? 0.85 - (seconds - SECOND_FLASH_AFTER) / SECOND_FLASH_SECONDS : 0;
-  return { number: number, time: strikeTime, fade: Math.max(0, first, second) };
+  return { number: number, time: strikeTime, fade: getFlicker(number, time - strikeTime) };
+}
+
+// How bright a strike is so many seconds after its start: each flash is weaker than the one before it.
+function getFlicker(number, seconds) {
+  const [soonest, latest] = FLASH_AGAIN_AFTER;
+  const count = 1 + Math.floor(pseudoRandom(number, 5) * MOST_FLASHES);
+  let brightest = 0;
+  let start = 0;
+  for (let flash = 0; flash < count && seconds >= start; flash++) {
+    brightest = Math.max(brightest, 1 - 0.18 * flash - (seconds - start) / FLASH_SECONDS);
+    start += soonest + (latest - soonest) * pseudoRandom(number, 20 + flash);
+  }
+  return brightest;
 }
 
 const hasStrike = (number) => number === 0 || pseudoRandom(number, 7) < TURNS_WITH_STRIKE;

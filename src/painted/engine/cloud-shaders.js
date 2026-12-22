@@ -134,7 +134,7 @@ float facing(vec3 p) {
   vec3 q = vec3(p.x - uCarried.x, p.y * 1.1 - uCarried.z * 3.0, p.z - uCarried.y);
   float big = textureLod(uShapes, q / 3.4, 0.0).r - textureLod(uShapes, (q + uToLight * 0.22) / 3.4, 0.0).r;
   float small = textureLod(uShapes, q / 0.95, 0.0).g - textureLod(uShapes, (q + uToLight * 0.09) / 0.95, 0.0).g;
-  return clamp(0.62 + 2.4 * big + 1.1 * small, 0.0, 1.0);
+  return clamp(0.66 + 3.4 * big + 1.9 * small, 0.0, 1.0);
 }
 
 vec4 heapsAt(vec3 dir) {
@@ -156,9 +156,9 @@ vec4 heapsAt(vec3 dir) {
     if (thick > 0.0) {
       float share = open * (1.0 - exp(-thick * fine * 26.0));
       float face = facing(p);
-      light += share * lightIn(p) * (0.42 + 0.58 * face);
+      light += share * lightIn(p) * (0.24 + 0.76 * face);
       // Also its foot, in the shade, has light and dark folds.
-      sky += share * clamp((p.y - BASE) / (0.3 + 0.55 * uHeaps.y) + 0.62 * (face - 0.55), 0.0, 1.0);
+      sky += share * clamp((p.y - BASE) / (0.3 + 0.55 * uHeaps.y) + 0.5 * (face - 0.6), 0.0, 1.0);
       far += share * at / FAR;
       open -= share;
     }

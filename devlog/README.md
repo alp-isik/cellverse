@@ -798,7 +798,7 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: the clouds take the light of the hour. They are gold and rose with violet shade at sunset, have a silver line under the moon, and glow over a city at night. Water that mirrors the sky mirrors them too.
 - Changed: drizzle, rain and a cloudburst are 3 different rains, and light snow is not heavy snow. Heavy rain and snow hide what is far away.
 - Changed: the wind blows to the side that the real wind blows to. Clouds, rain, flakes, plants, smoke and fog go the same way, and rain slants more in a stronger wind. Before, rain fell against the wind.
-- Changed: lightning strikes at uneven times. Some of it flickers twice, and some stays inside the clouds.
+- Changed: lightning strikes at uneven times. Many flicker 2 or 3 times, and some stay inside the clouds.
 - Fixed: on a day with no wind the clouds went as fast as in a light breeze.
 - Removed: the far showers over the savanna, the steppe and the rainforest. They hung under a cut-out cloud.
 - Speed: a picture of the clouds is made in 10 strips over 10 frames, and the last 2 are mixed. A frame takes about 2 ms on a processor that is 4 times slower, and about 1 ms with the graphics card.

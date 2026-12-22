@@ -37,7 +37,8 @@ export function makeFlatClouds(pieces, grid, bottomRow) {
   const field = new Uint16Array(stride * height);
   const pictures = new Map();
   const clouds = PLACES.map((place) => ({ ...place, ...getCloud(place.name, place.isThin) }));
-  let last = "";
+  // Nothing is drawn yet: also a sky with no cloud is a picture that the screen needs.
+  let last = null;
 
   function getCloud(name, isThin = false) {
     const key = name + isThin;
