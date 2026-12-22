@@ -6,6 +6,9 @@
 import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
 import {
+  HEIGHT,
+  HORIZON_Y,
+  PIXELS_PER_STEP,
   VIEW_TOP,
   WIDTH,
   ctx,
@@ -14,6 +17,7 @@ import {
   toFinePixel,
 } from "./drawing/canvas.js";
 import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
+import { prefersLessMotion } from "../core/device.js";
 import { askForRealLocation, place } from "../place/place.js";
 import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
 import { drawBirds } from "./life/birds.js";
@@ -30,6 +34,8 @@ import { setPlaceWaterKind } from "./land/water.js";
 import { isBigCity } from "./city/skyline.js";
 import { getFarmStyleName } from "./land/farms.js";
 import {
+  getSceneInView,
+  getSceneOfSeason,
   getSeasonNearCamera,
   getSeasonShareInView,
   isCameraMoving,
@@ -46,7 +52,8 @@ import {
 import { drawLightningBolt } from "./weather/thunder.js";
 import { drawForegroundFrame } from "./foreground/foreground-frame.js";
 import { drawBalloons } from "./city/balloons.js";
-import { setFrameMs, showLook } from "../ui/look.js";
+import { getLook, setFrameMs, showLook } from "../ui/look.js";
+import { isPlainPixels } from "../ui/look-settings.js";
 import {
   drawGlobe,
   getCameraTiltSteps,
@@ -59,6 +66,20 @@ import {
   startGlobeZoom,
   updateGlobeTransition,
 } from "./globe/globe.js";
+import {
+  drawPainted,
+  hasPaintedFailed,
+  hidePainted,
+  isPaintedReady,
+} from "../painted/painted-pictures.js";
+import { getPaintedScene } from "../painted/painted-scenes.js";
+import { getPaintedState } from "../painted/painted-state.js";
+import {
+  clearChangingPixels,
+  clearDrawnPicture,
+  isPictureChanging,
+  showKind,
+} from "./picture-change.js";
 import { isDraggingGlobe } from "../ui/globe-drag.js";
 import { placeCityButtons } from "../ui/globe-city-buttons.js";
 
@@ -121,6 +142,48 @@ function drawSkyLayer(sky, time) {
   drawBalloons(sky, time);
 }
 
+// The scene the camera shows is a painted one (see src/painted/): it is drawn on its own canvas, under the drawn world.
+// While its art is on its way, only the sky of the hour shows. When the art does not load, the drawn scene does.
+function drawPaintedWorld(painted, sky, time, realTime) {
+  const isGlobeFull = getGlobeShareOnScreen() >= 1;
+  if (!isPaintedReady(painted.view) || (!isSceneOfPlaceReady() && isPaintedNew(realTime))) {
+    drawSky(sky.skyColors);
+    ctx.fillStyle = sky.skyColors.bands.at(-1);
+    ctx.fillRect(0, HORIZON_Y, WIDTH, HEIGHT - HORIZON_Y);
+    drawGlobeOver();
+    showLook();
+    return;
+  }
+  const isPlain = isPlainPixels(getLook());
+  showKind("painted", realTime, isPlain && !isGlobeFull);
+  const picture = drawPainted(painted.view, getPaintedState(painted, sky, time), {
+    isWhole: !isPlain,
+    tiltUnits: getCameraTiltSteps() * PIXELS_PER_STEP,
+    isAtOnce: isGlobeFull || prefersLessMotion(),
+  });
+  // The last drawn picture still lies over it, and goes pixel by pixel.
+  if (isPictureChanging()) {
+    clearChangingPixels(realTime);
+  } else {
+    clearDrawnPicture();
+  }
+  drawGlobeOver();
+  showLook(picture);
+}
+
+// The facts of the place come in a moment after the page opens. The first painted picture waits a moment for them, so
+// it does not start in a season that the place does not have.
+let firstPaintedTime = null;
+const WAIT_FOR_FACTS_SECONDS = 1.5;
+
+function isPaintedNew(realTime) {
+  firstPaintedTime ??= realTime;
+  if (realTime - firstPaintedTime < WAIT_FOR_FACTS_SECONDS) {
+    return true;
+  }
+  return false;
+}
+
 // Moves the camera to where it is now, and puts the layers on the screen (see camera.js and
 // world-view.js). Last, it shows the finished scene in the picked display mode (see look.js). time is
 // the world clock, for all that moves in the world. The camera is the viewer, so it moves on the real
@@ -150,14 +213,25 @@ function putWorldOnScreen(now, time, realTime, sky) {
   drawWeatherInFront(sky.skyColors, time);
   // The dark plants close to the camera frame the scene, in front of the rain (see foreground-frame.js).
   drawForegroundFrame(cameraPosition, sky, tiltY);
-  // While the globe and the scene fade into each other, the globe shows over the scene, partly
-  // see-through. The display mode converts both together (showLook).
+  // A painted view that shows no more goes pixel by pixel. It stays under the drawn picture until then.
+  showKind("drawn", realTime, isPlainPixels(getLook()) && getGlobeShareOnScreen() === 0);
+  if (isPictureChanging()) {
+    clearChangingPixels(realTime);
+  } else {
+    hidePainted();
+  }
+  drawGlobeOver();
+  showLook();
+}
+
+// While the globe and the scene fade into each other, the globe shows over the scene, partly
+// see-through. The display mode converts both together (showLook).
+function drawGlobeOver() {
   const globeShare = getGlobeShareOnScreen();
   if (globeShare > 0) {
-    drawGlobe(now, globeShare);
+    drawGlobe(getPageTime(), globeShare);
     placeCityButtons();
   }
-  showLook();
 }
 
 // Fits the land to the shown place: low hills on flat land, the full mountains where it is steep, the
@@ -187,6 +261,10 @@ function isSceneOfPlaceReady() {
   if (!isClimateFileRead(place.latitude, place.longitude)) {
     return false;
   }
+  const painted = getPaintedScene(getSceneOfSeason(getSeason(getPageTime())));
+  if (painted !== null && !isPaintedReady(painted.view) && !hasPaintedFailed(painted.view)) {
+    return false;
+  }
   return true;
 }
 
@@ -205,6 +283,7 @@ export function drawFrame() {
   }
   if (getGlobeShareOnScreen() >= 1) {
     lastLayerTime = performance.now() / 1000;
+    hidePainted();
     drawGlobe(getPageTime());
     placeCityButtons();
     showLook();
@@ -220,8 +299,14 @@ function drawScene() {
   const time = getWorldSeconds();
   const realTime = performance.now() / 1000;
   const sky = getSkyState(now, time);
-  layerRound++;
   lastLayerTime = realTime;
+  updateCamera(getSeason(now), realTime);
+  const painted = getPaintedScene(getSceneInView());
+  if (painted !== null && !hasPaintedFailed(painted.view)) {
+    drawPaintedWorld(painted, sky, time, realTime);
+    return;
+  }
+  layerRound++;
   drawOnLayer(skyLayer, () => drawSkyLayer(sky, time));
   putWorldOnScreen(now, time, realTime, sky);
 }

@@ -1,0 +1,156 @@
+// The painted views on the page: it loads the art of a view when it is needed, and draws the view on a canvas of its own
+// under the drawn world (#background). A canvas keeps its graphics card program, so each view has one for each quality.
+
+import { isTimeToAskAgain } from "../core/retry-wait.js";
+import { getCoverScale } from "../world/drawing/canvas.js";
+import { loadFigures, loadPieces } from "./engine/art.js";
+import { HEIGHT, WIDTH } from "./engine/grid.js";
+import { makeScene } from "./engine/scene.js";
+import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
+
+const background = document.getElementById("background");
+// What is loaded or on its way, by view and quality: { canvas, scene, failures, failedAt }. scene is null until the art
+// is here.
+const pictures = new Map();
+let shownPicture = null;
+let lastDrawnMs = 0;
+
+// The figures and the clouds, the same for every view.
+function getSharedArt(name, quality) {
+  return {
+    picture: new URL(`./shared/${quality}/${name}.png`, import.meta.url).href,
+    list: new URL(`./shared/${quality}/${name}.json`, import.meta.url).href,
+  };
+}
+
+function hasWebGl() {
+  const context = document.createElement("canvas").getContext("webgl2");
+  // Some browsers have only a few contexts for a page, so this one goes back at once.
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return context !== null;
+}
+
+let canUseWebGl = null;
+
+// Without the graphics card, only the coarse picture is fast enough.
+export function getShownQuality() {
+  canUseWebGl ??= hasWebGl();
+  return canUseWebGl ? getPaintedSetting("quality") : "pixel";
+}
+
+async function load(view, quality) {
+  const key = view.id + " " + quality;
+  const failures = pictures.get(key)?.failures ?? 0;
+  const entry = { canvas: null, scene: null, failures, failedAt: null };
+  pictures.set(key, entry);
+  try {
+    const [pieces, sky, figures] = await Promise.all([
+      loadPieces(view.getArt(quality)),
+      loadPieces(getSharedArt("sky", quality)),
+      loadFigures(getSharedArt("people", quality)),
+    ]);
+    const canvas = document.createElement("canvas");
+    canvas.className = "painted-view";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.hidden = true;
+    entry.scene = makeScene(view, { view: pieces, sky, figures }, quality, canvas);
+    entry.canvas = canvas;
+    background.before(canvas);
+    // The browser can take the graphics card away, for example after a sleep. Then the view starts again.
+    canvas.addEventListener("webglcontextlost", () => {
+      canvas.remove();
+      pictures.delete(key);
+    });
+  } catch (error) {
+    console.error(error);
+    entry.failures += 1;
+    entry.failedAt = Date.now();
+  }
+}
+
+// The picture of a view in the picked quality: { canvas, scene }, or null while its art is on its way. It starts the
+// loading, and starts it again some time after a failure. While another quality loads, the old one stays.
+function getPicture(view) {
+  const quality = getShownQuality();
+  const entry = pictures.get(view.id + " " + quality);
+  if (entry?.scene) {
+    return entry;
+  }
+  if (entry === undefined || (entry.failedAt !== null && isTimeToAskAgain(entry))) {
+    load(view, quality);
+  }
+  return PAINTED_CHOICES.quality
+    .map((other) => pictures.get(view.id + " " + other))
+    .find((other) => other?.scene);
+}
+
+// True when the view can be drawn now. It starts the loading.
+export function isPaintedReady(view) {
+  if (getPicture(view)) {
+    return true;
+  }
+  return false;
+}
+
+// True when the art of the view did not load: then the drawn scene shows, until a later try brings it.
+export function hasPaintedFailed(view) {
+  const entry = pictures.get(view.id + " " + getShownQuality());
+  if (entry !== undefined && entry.scene === null && entry.failures > 0) {
+    return true;
+  }
+  return false;
+}
+
+// Draws a view on its canvas, and shows that canvas. state: see draw in engine/scene.js. isWhole: true for the whole
+// picture at its own size, for the display modes; else the part that covers the window, sharp at the size of the screen.
+// tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no slow change to a new season,
+// place or weather. Gives { canvas, unit, info }, info is what the
+// scene tells about its light, for the sound.
+export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
+  const { canvas, scene } = getPicture(view);
+  const { width, height, unit } = scene.grid;
+  const scale = getCoverScale();
+  const shown = isWhole
+    ? { width: WIDTH, height: HEIGHT }
+    : { width: window.innerWidth / scale, height: window.innerHeight / scale };
+  setCanvasSize(
+    canvas,
+    isWhole ? width : window.innerWidth * window.devicePixelRatio,
+    isWhole ? height : window.innerHeight * window.devicePixelRatio,
+  );
+  const nowMs = performance.now();
+  const info = scene.draw({
+    ...state,
+    isAtOnce,
+    // A picture that rested goes on from where it was.
+    realSeconds: Math.min(0.1, (nowMs - lastDrawnMs) / 1000),
+    cut: {
+      x: ((WIDTH - shown.width) / 2) * unit,
+      y: ((HEIGHT - shown.height) / 2 - tiltUnits) * unit,
+      width: shown.width * unit,
+      height: shown.height * unit,
+    },
+  });
+  lastDrawnMs = nowMs;
+  if (shownPicture?.canvas !== canvas) {
+    hidePainted();
+    canvas.hidden = false;
+    shownPicture = { canvas };
+  }
+  return { canvas, unit, info };
+}
+
+function setCanvasSize(canvas, width, height) {
+  if (canvas.width !== Math.round(width) || canvas.height !== Math.round(height)) {
+    canvas.width = Math.round(width);
+    canvas.height = Math.round(height);
+  }
+}
+
+// The drawn world covers the page, so the painted canvas rests.
+export function hidePainted() {
+  if (shownPicture !== null) {
+    shownPicture.canvas.hidden = true;
+    shownPicture = null;
+  }
+}

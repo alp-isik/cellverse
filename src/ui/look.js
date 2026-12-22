@@ -10,6 +10,7 @@ import { getMode } from "../cells/character-sets.js";
 import { createCellView } from "../cells/cell-view.js";
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { LOOK_STORAGE_KEY, isPlainPixels, readLook, readSavedLook } from "./look-settings.js";
+import { getGlobeShareOnScreen } from "../world/globe/globe.js";
 import { saveJson } from "../core/storage.js";
 
 const cellsCanvas = document.getElementById("cells");
@@ -63,15 +64,35 @@ function getCellsScaling(screenWidth) {
   return "auto";
 }
 
-// Draws the finished scene in the look.
-export function showLook() {
+// The picture for the cells. A painted view lies on its own canvas under #background (see
+// painted/painted-pictures.js), so the globe that fades over it is on the other one: then both go together on
+// #background. A cell counts the pixels of #background, also on the finer picture.
+function getCellSource(painted) {
+  if (painted === null) {
+    return { source: canvas, unit: 1 };
+  }
+  if (getGlobeShareOnScreen() === 0) {
+    return { source: painted.canvas, unit: painted.unit };
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "destination-over";
+  ctx.drawImage(painted.canvas, 0, 0, canvas.width, canvas.height);
+  ctx.restore();
+  return { source: canvas, unit: 1 };
+}
+
+// Draws the finished scene in the look. painted: the painted view that shows, { canvas, unit }, or null.
+export function showLook(painted = null) {
   if (isPlainPixels(look)) {
     cellsCanvas.hidden = true;
     return;
   }
   cellsCanvas.hidden = false;
   const screenWidth = getScreenWidth();
-  cellView.draw(canvas, look, screenWidth);
+  const { source, unit } = getCellSource(painted);
+  cellView.draw(source, { ...look, cell: look.cell * unit }, screenWidth);
   const scaling = getCellsScaling(screenWidth);
   if (cellsCanvas.style.imageRendering !== scaling) {
     cellsCanvas.style.imageRendering = scaling;

@@ -1,0 +1,562 @@
+// The programs of the graphics card. paint: turns the numbers of a frame into colors, and adds what moves everywhere at
+// once: sky, wind in the leaves, water, mist, lamp light, rain and snow. show: brings that picture to the size of the
+// window with sharp pixels.
+// Every place in "paint" is a whole pixel of the grid, counted from the top left. u is the same place in units.
+
+import { CYCLE, FAMILY, KIND, LAYER, LAYER_SIZE } from "./numbers.js";
+import { WIND_POINTS } from "./wind.js";
+
+export const LAMPS = 4;
+export const PATHS = 4;
+export const RINGS = 10;
+
+export const CORNERS = `#version 300 es
+void main() {
+  vec2 corner = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);
+  gl_Position = vec4(corner, 0.0, 1.0);
+}`;
+
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp usampler2D;
+out vec4 color;
+
+uniform usampler2D uNear, uFar, uClouds, uWater;
+uniform sampler2D uTable;
+uniform ivec2 uSize;
+uniform sampler2D uCity, uOld;
+uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
+uniform vec2 uWaterShift;
+uniform float uTime, uWind[${WIND_POINTS}];
+uniform bool uFine, uHasCity;
+uniform float uCityShift;
+// The air before the city: its color, and how much of it.
+uniform vec4 uCityHaze;
+
+const int LEAF = ${KIND.leaf}, GRASS = ${KIND.grass}, PLANT = ${KIND.plant}, FRONT = ${KIND.front};
+const int MOUNTAIN = ${KIND.mountain}, WATER = ${KIND.water}, ICE = ${KIND.ice}, SMOKE = ${KIND.smoke}, LIGHT = ${KIND.light};
+
+// The color of a number, and its kind in the alpha.
+vec4 look(uint number) {
+  return texelFetch(uTable, ivec2(int(number & 255u), int(number >> 8)), 0);
+}
+int kindOf(vec4 c) { return int(c.a * 255.0 + 0.5); }
+uint family(uint number, uint wanted) { return (number & 4095u) | (wanted << 12); }
+
+// Fixed random numbers from 0 to 1.
+float random(ivec2 at) {
+  uvec2 q = uvec2(at + 32768) * uvec2(1597334677u, 3812015801u);
+  uint n = (q.x ^ q.y) * 1597334677u;
+  n ^= n >> 15;
+  n *= 2246822519u;
+  n ^= n >> 13;
+  return float(n >> 8) / 16777216.0;
+}
+float noise(vec2 at) {
+  ivec2 cell = ivec2(floor(at));
+  vec2 f = fract(at);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(random(cell), random(cell + ivec2(1, 0)), f.x), mix(random(cell + ivec2(0, 1)), random(cell + ivec2(1, 1)), f.x), f.y);
+}
+// A 4 x 4 pattern from 0 to 1, for soft edges in whole pixels.
+float dither(ivec2 p) {
+  int v = ((p.x ^ p.y) & 1) * 8 + (p.y & 1) * 4 + (((p.x ^ p.y) >> 1) & 1) * 2 + ((p.y >> 1) & 1);
+  return (float(v) + 0.5) / 16.0;
+}
+// A soft amount from 0 to 1. On the coarse grid it comes in steps with a pattern between them, like the painting.
+float soften(float amount, float steps, ivec2 p) {
+  return uFine ? amount : floor(amount * steps + dither(p)) / steps;
+}
+float windAt(float x) {
+  float at = clamp(x / 640.0, 0.0, 1.0) * float(${WIND_POINTS - 1});
+  int i = min(int(at), ${WIND_POINTS - 2});
+  return mix(uWind[i], uWind[i + 1], at - float(i));
+}
+uint nearAt(ivec2 p) { return texelFetch(uNear, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), clamp(p.y, 0, uSize.y - 1)), 0).r; }
+uint farAt(ivec2 p) {
+  if (p.y < 0 || p.y >= uWaterTop) return 0u;
+  return texelFetch(uFar, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), p.y), 0).r;
+}
+// The city at a pixel, in the air before it. Its alpha is 0 where there is none, or where the forest hides it.
+vec4 cityAt(ivec2 p, uint far) {
+  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
+  ivec2 at = ivec2(p.x / uUnit - int(uCityShift), p.y / uUnit);
+  if (at.x < 0 || at.x >= uSize.x / uUnit) return vec4(0.0);
+  vec4 c = texelFetch(uCity, at, 0);
+  if (c.a < 0.5) return vec4(0.0);
+  return vec4(mix(c.rgb, uCityHaze.rgb, uCityHaze.a), 1.0);
+}
+`;
+
+const SKY = `
+uniform vec3 uBands[8];
+uniform vec3 uGlow, uSun;
+// place: x, y and radius of the sun or the moon, in units. power: how strong its shine is.
+uniform vec3 uDisc;
+uniform float uPower, uLowSun, uBeams, uNight, uMoonPhase, uDark, uCover;
+uniform bool uIsSun;
+uniform float uAurora;
+// The lightning: x, a number for its shape, and how far it has faded.
+uniform vec3 uBolt;
+
+// The colors from the top to the horizon, with no step between them.
+vec3 skyBand(vec2 u, ivec2 p) {
+  float at = clamp(u.y / float(uHorizon), 0.0, 1.0) * 7.0;
+  if (!uFine) at = floor(at * 4.0 + 0.3 + 0.4 * dither(p)) / 4.0;
+  int i = min(6, int(at));
+  float t = clamp(at - float(i), 0.0, 1.0);
+  vec3 a = uBands[max(0, i - 1)], b = uBands[i], c = uBands[i + 1], d = uBands[min(7, i + 2)];
+  return 0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t + (3.0 * b - a - 3.0 * c + d) * t * t * t);
+}
+
+// The shine around the sun or the moon, from 0 to 1. A low sun also lights the air along the horizon.
+float shineAt(vec2 u) {
+  float away = max(0.0, length(u - uDisc.xy) - uDisc.z);
+  float shine = 0.5 * exp(-away / 6.0) + 0.34 * exp(-away / 24.0) + 0.2 * exp(-away / 85.0);
+  if (uIsSun) shine += 0.3 * uLowSun * exp(-abs(u.y - 140.0) / 24.0) * exp(-abs(u.x - uDisc.x) / 190.0);
+  return min(1.0, shine * uPower);
+}
+
+// The milky way, on dark clear nights: a soft band of clouds of light with dark lanes in it.
+float milkyWay(vec2 u) {
+  vec2 q = vec2(u.x * 0.86 + u.y * 0.62, u.y * 0.86 - u.x * 0.5);
+  // The place itself is pulled around by noise, so nothing in it is round.
+  vec2 pull = vec2(noise(q / 31.0), noise(q / 31.0 + 40.0)) - 0.5;
+  vec2 w = q + pull * 18.0 + (vec2(noise(q / 9.0 + 9.0), noise(q / 9.0 + 70.0)) - 0.5) * 5.0;
+  float across = (w.y + 92.0) / 42.0;
+  float cloud = noise(w / 22.0) * 0.45 + noise(w / 9.0) * 0.32 + noise(w / 4.0) * 0.23;
+  float lane = 1.0 - 0.85 * exp(-pow((across - 0.1) / 0.16, 2.0)) * smoothstep(0.25, 0.7, noise(w / vec2(38.0, 20.0) + 7.0));
+  return exp(-across * across * 1.5) * pow(cloud, 1.5) * 1.25 * lane;
+}
+
+vec3 starsAt(vec2 u, ivec2 p, float way) {
+  vec3 light = vec3(0.0);
+  int size = 7 * uUnit;
+  ivec2 cell = p / size;
+  float chance = random(cell);
+  float height = 1.0 - smoothstep(60.0, 150.0, u.y);
+  if (chance < (0.1 + 0.5 * way) * height) {
+    ivec2 at = cell * size + 1 + ivec2(vec2(random(cell + 91), random(cell + 37)) * float(size - 3));
+    float bright = 0.35 + 0.65 * random(cell + 11);
+    float twinkle = 0.72 + 0.28 * sin(uTime * (1.2 + 2.0 * random(cell + 5)) + chance * 90.0);
+    ivec2 away = abs(p - at);
+    vec3 tint = mix(vec3(0.78, 0.86, 1.0), vec3(1.0, 0.92, 0.76), random(cell + 71));
+    if (away == ivec2(0)) light = tint * bright * twinkle;
+    else if (bright > 0.93 && (away.x + away.y == 1 || (uFine && min(away.x, away.y) == 0 && away.x + away.y == 2))) light = tint * twinkle * (away.x + away.y == 1 ? 0.42 : 0.16);
+  }
+  // Now and then a shooting star.
+  float number = floor(uTime / 41.0);
+  float age = (uTime - number * 41.0) / 0.8;
+  if (age < 1.0) {
+    vec2 head = vec2(160.0 + 400.0 * random(ivec2(int(number), 3)), 14.0 + 40.0 * random(ivec2(int(number), 9))) + age * vec2(-74.0, 34.0);
+    vec2 way2 = normalize(vec2(74.0, -34.0));
+    float along = dot(u - head, way2);
+    float side = length(u - head - way2 * along);
+    if (along > 0.0 && along < 26.0 && side < 0.7) light += vec3(0.9, 0.95, 1.0) * (1.0 - along / 26.0) * (1.0 - age);
+  }
+  return light;
+}
+
+// The disc of the moon in its phase: grey seas, a few craters, and a hint of its dark side.
+vec4 moonAt(vec2 q) {
+  float inside = 1.0 - smoothstep(0.97, 1.03, length(q));
+  if (inside <= 0.0) return vec4(0.0);
+  float side = uMoonPhase < 0.5 ? 1.0 : -1.0;
+  float edge = sqrt(max(0.0, 1.0 - q.y * q.y)) * cos(uMoonPhase * 6.2832) * 1.0;
+  float lit = smoothstep(-0.06, 0.1, q.x * side - edge);
+  // The seas run into each other, and their shores are uneven.
+  vec2 w = q + 0.22 * (vec2(noise(q * 4.0 + 3.0), noise(q * 4.0 + 31.0)) - 0.5);
+  float seas = exp(-6.0 * dot(w - vec2(-0.34, -0.26), w - vec2(-0.34, -0.26))) + exp(-9.0 * dot(w - vec2(0.14, -0.4), w - vec2(0.14, -0.4))) + 0.9 * exp(-9.0 * dot(w - vec2(-0.3, 0.2), w - vec2(-0.3, 0.2))) + 0.8 * exp(-12.0 * dot(w - vec2(0.42, -0.08), w - vec2(0.42, -0.08)));
+  float crater = smoothstep(0.1, 0.05, length(q - vec2(0.16, 0.62))) * 0.6;
+  vec3 c = mix(vec3(0.97, 0.95, 0.88), vec3(0.72, 0.73, 0.74), smoothstep(0.42, 0.85, seas) * 0.72 + 0.12 * noise(q * 7.0 + 20.0));
+  c = mix(c, vec3(1.0), crater * 0.5);
+  c *= 1.0 - 0.18 * dot(q, q);
+  return vec4(c, inside * mix(0.035, 1.0, lit));
+}
+
+// The northern lights: one curtain that bends across the sky, with a bright lower edge and thin rays that fade upward,
+// green below and violet on top. The rays flicker slowly.
+vec3 auroraAt(vec2 u) {
+  float x = u.x * 0.5;
+  float edge = 84.0 + 18.0 * sin(x * 0.017 + uTime * 0.03) + 8.0 * sin(x * 0.047 - uTime * 0.05) + 5.0 * noise(vec2(x / 9.0, uTime * 0.1));
+  float ray = 0.45 * noise(vec2(u.x / 2.6, uTime * 0.35)) + 0.55 * noise(vec2(u.x / 11.0 + 50.0, uTime * 0.22));
+  float up = (edge - u.y) / (30.0 + 62.0 * ray);
+  // Where the curtain bends, we look along its fold: there it is brighter.
+  float fold = 0.55 + 0.45 * sin(x * 0.021 + uTime * 0.06) * sin(x * 0.043 - uTime * 0.04);
+  float light = up < 0.0 ? exp(up * 26.0) : exp(-up * 2.4) * (1.0 - smoothstep(0.55, 1.25, up));
+  float rim = exp(-abs(edge - 1.5 - u.y) / 2.2);
+  vec3 tint = mix(vec3(0.24, 0.95, 0.58), vec3(0.58, 0.36, 0.95), smoothstep(0.3, 1.0, up));
+  return (tint * light * (0.35 + 0.65 * ray) + vec3(0.45, 1.0, 0.72) * rim * 0.45) * fold;
+}
+
+// A bolt of lightning, far away: a line that jumps from side to side on its way down.
+vec3 boltAt(vec3 c, vec2 u) {
+  if (uBolt.z <= 0.0 || u.y < 60.0) return c;
+  float x = uBolt.x + 30.0 * (noise(vec2(u.y / 11.0, uBolt.y)) - 0.5) + 9.0 * (noise(vec2(u.y / 3.0, uBolt.y + 9.0)) - 0.5);
+  float away = abs(u.x - x);
+  return mix(c, vec3(1.0, 0.98, 0.91), uBolt.z * min(1.0, smoothstep(1.3, 0.5, away) + 0.35 * exp(-away / 6.0)));
+}
+
+vec3 skyAt(ivec2 p, vec2 u) {
+  vec3 c = skyBand(u, p);
+  float shine = soften(shineAt(u), 9.0, p);
+  if (uNight > 0.0) {
+    float way = uDark > 0.0 ? milkyWay(u) * uDark : 0.0;
+    c += vec3(0.42, 0.48, 0.66) * soften(way, 8.0, p) * 0.5;
+    c += starsAt(u, p, way) * uNight * (1.0 - uCover) * (1.0 - 0.8 * shine);
+    if (uAurora > 0.0) c += auroraAt(u) * uAurora * 0.62;
+  }
+  c = mix(c, uGlow, shine);
+  vec2 q = (u - uDisc.xy) / uDisc.z;
+  if (uIsSun) {
+    float edge = uFine ? 0.5 / uDisc.z : 0.01;
+    float inside = (1.0 - smoothstep(1.0 - edge, 1.0 + edge, length(q))) * (1.0 - 0.75 * uCover);
+    c = mix(c, mix(uSun, vec3(1.0, 0.99, 0.94), 0.75 * smoothstep(0.95, 0.2, length(q))), inside);
+  } else if (abs(q.x) < 1.1 && abs(q.y) < 1.1) {
+    vec4 moon = moonAt(q);
+    c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * (1.0 - 0.85 * uCover));
+  }
+  uint number = texelFetch(uClouds, ivec2(p.x + uMargin, p.y), 0).r;
+  if (number == 0u) return boltAt(c, u);
+  vec4 cloud = look(number);
+  // The sun lights the clouds around it, most of all through their thin edges.
+  float near = uPower * (uIsSun ? 1.0 : 0.6) * exp(-length(u - uDisc.xy) / 58.0);
+  cloud.rgb = mix(cloud.rgb, uGlow, soften(near * 0.55, 6.0, p));
+  return boltAt(mix(c, cloud.rgb, cloud.a), u);
+}
+`;
+
+const LAND = `
+uniform vec3 uMist;
+uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
+// How much of a new season has come over the old picture (uOld): 1 is all of it.
+uniform float uChange;
+// The middle rows of the 2 banks of mist, in units.
+uniform vec2 uMistRows;
+uniform vec4 uHalo[${LAMPS}], uPool[${LAMPS}];
+// power of the light in the air and on the ground, and 1 when the lamp stands on the far shore.
+uniform vec3 uLampPower[${LAMPS}];
+uniform float uLamp;
+// The light on the water. path: x, first row, half width there, half width at the near shore. look: how full it is, 1
+// for the sun or the moon and 0 for a lamp.
+uniform vec4 uPath[${PATHS}];
+uniform vec2 uPathLook[${PATHS}];
+uniform vec3 uPathColor, uUnder;
+// Rings on the water: x, y, age in seconds, strength.
+uniform vec4 uRing[${RINGS}];
+
+const vec3 LAMP = vec3(1.0, 0.784, 0.44);
+
+float mistAt(vec2 u, ivec2 p) {
+  float upper = max(0.0, 1.0 - abs(u.y - uMistRows.x) / 15.0) * 0.8;
+  float lower = max(0.0, 1.0 - abs(u.y - uMistRows.y) / 19.0);
+  float strength = (upper + lower) * uMistAmount * 3.4;
+  if (strength <= 0.0) return 0.0;
+  float lean = (u.y - uMistRows.x) * (upper > 0.0 ? 1.8 : -1.8);
+  float bank = clamp(noise(vec2((u.x + lean - uTime * 2.2) / 74.0, upper > 0.0 ? 3.0 : 9.0)) * 2.1 - 0.62, 0.0, 1.0);
+  float hole = noise(vec2((u.x - uTime * 3.1) / 21.0, u.y / 14.0 + 8.0));
+  float amount = strength * (0.12 + bank * (0.55 + 0.6 * hole));
+  return min(0.62, 0.2 * (uFine ? amount : floor(amount + dither(p) * 0.9)));
+}
+
+uint waterNumber(ivec2 p, int flow) {
+  int down = p.y - uWaterTop;
+  float share = float(down) / float(uWaterBottom - uWaterTop);
+  int shift = int(round(mix(uWaterShift.x, uWaterShift.y, share)));
+  int column = p.x - shift + uWaterSpare - flow;
+  column = ((column % uWaterWidth) + uWaterWidth) % uWaterWidth;
+  return texelFetch(uWater, ivec2(column, down), 0).r;
+}
+
+// The light of the sun, the moon and the lamps on the water: short flat dashes in patches, with dark gaps. It gets
+// wider toward us, and each row moves sideways by itself.
+vec3 pathsAt(vec3 c, ivec2 p, vec2 u, float down, bool isIce) {
+  for (int i = 0; i < ${PATHS}; i++) {
+    vec4 path = uPath[i];
+    if (path.z <= 0.0 || down < path.y) continue;
+    float near = (down - path.y) / (float(uWaterBottom - uWaterTop) / float(uUnit) - path.y);
+    float thick = 1.4 + near * 2.6;
+    int wave = int(floor(down / thick));
+    float drift = sin(uTime * (0.5 + 0.5 * random(ivec2(wave, 5))) + float(wave) * 2.4) * (1.0 + 5.0 * near);
+    float patch_ = noise(vec2(float(wave) * 0.9 - uTime * 0.16, float(i) * 3.0));
+    float half_ = mix(path.z, path.w, near) * (0.35 + 0.9 * patch_);
+    float away = u.x - path.x - drift;
+    if (abs(away) > half_) continue;
+    int dashRow = uFine ? int(floor(down * mix(2.0, 0.8, near))) : int(floor(down / (near > 0.45 ? 2.0 : 1.0)));
+    float dash = random(ivec2(int(floor((u.x - drift + float((wave * 7) % 13)) / (3.0 + near * 7.0))), dashRow));
+    float strength = 1.0 - abs(away) / (half_ + 1.0);
+    if (isIce) {
+      if (uPathLook[i].y > 0.5) c = mix(c, uPathColor, 0.32 * strength * uPower);
+      continue;
+    }
+    if (dash > uPathLook[i].x * (0.35 + strength * 0.75)) continue;
+    float level = min(2.0, floor(strength * 1.9 + dash * 1.2));
+    float glint = 0.5 + 0.5 * cos((dash * 97.0 - uTime / 5.5) * 6.2832);
+    float bright = 0.26 + 0.24 * level + 0.28 * glint * glint;
+    c = uPathLook[i].y > 0.5 ? mix(uUnder, uPathColor, bright) : mix(c, LAMP, bright * uLamp);
+  }
+  return c;
+}
+
+// Rings from a duck, a fish or a drop of rain: flat ellipses that grow and get weak.
+float ringsAt(vec2 u, float near) {
+  float light = 0.0;
+  for (int i = 0; i < ${RINGS}; i++) {
+    vec4 ring = uRing[i];
+    if (ring.w <= 0.0) continue;
+    float away = length((u - ring.xy) * vec2(1.0, 3.2));
+    for (int k = 0; k < 2; k++) {
+      float radius = ring.z * 7.0 - float(k) * 5.0;
+      if (radius > 0.0) light += ring.w * exp(-abs(away - radius) * 1.3) * exp(-ring.z * 0.9);
+    }
+  }
+  if (uRain > 0.0) {
+    vec2 size = mix(vec2(9.0, 3.0), vec2(26.0, 9.0), near);
+    ivec2 cell = ivec2(floor(u / size));
+    float cycle = uTime * 1.1 + random(cell) * 7.0;
+    int turn = int(floor(cycle));
+    float age = fract(cycle);
+    if (random(cell + turn * 17) < uRain * 0.55) {
+      vec2 middle = (vec2(cell) + 0.3 + 0.4 * vec2(random(cell + turn), random(cell - turn))) * size;
+      float away = length((u - middle) * vec2(1.0, 3.0));
+      light += exp(-abs(away - age * size.x * 0.4) * 1.6) * (1.0 - age) * 0.7;
+    }
+  }
+  return light;
+}
+
+vec3 waterAt(ivec2 p, vec2 u) {
+  float down = u.y - float(uWaterTop) / float(uUnit);
+  float near = down / (float(uWaterBottom - uWaterTop) / float(uUnit));
+  uint here = waterNumber(p, 0);
+  vec4 own = look(here & 4095u);
+  bool isIce = kindOf(own) == ICE;
+  vec3 c = own.rgb;
+  float gust = windAt(u.x);
+  if (!isIce) {
+    // The ripples go slowly to the right, each bundle of rows at its own speed: near us faster.
+    int bundle = int(floor(down / mix(1.0, 4.0, near)));
+    float speed = mix(0.5, 3.4, near) * (0.55 + 0.9 * random(ivec2(bundle, 77)));
+    uint number = waterNumber(p, int(floor((uTime * speed + 640.0 * random(ivec2(bundle, 12))) * float(uUnit))));
+    own = look(number & 4095u);
+    if (kindOf(own) == ICE) {
+      number = ${LAYER.water * LAYER_SIZE + 2 * 6 * CYCLE + 2 * CYCLE}u | ${FAMILY.reflection + 1}u << 12;
+      own = look(number & 4095u);
+    }
+    c = own.rgb;
+    uint mirror = number >> 12;
+    if (mirror > 0u) {
+      float wobble = sin(down * 0.55 - uTime * 1.1) * min(2.4, down * 0.045) + gust * 1.6 * near * sin(down * 1.3 - uTime * 2.3);
+      float lift = near * 1.4 * sin(down * 0.83 + uTime * 0.8);
+      ivec2 q = ivec2(p.x + int(round(wobble * float(uUnit))), 2 * uWaterTop - 1 - p.y + int(round(lift * float(uUnit))));
+      uint far = farAt(q);
+      if (far > 0u) c = look(family(far, mirror)).rgb;
+      vec4 city = cityAt(q, far);
+      c = mix(c, city.rgb, city.a * (0.62 - 0.16 * float(mirror)));
+    }
+    // A gust is a dark, rough patch that runs over the lake.
+    float rough = gust * smoothstep(0.35, 0.75, noise(vec2((u.x - uTime * 40.0) / 70.0, down / 16.0)));
+    c *= 1.0 - 0.16 * soften(rough, 5.0, p);
+    float ring = ringsAt(u, near);
+    c = mix(c, uPathColor * 0.6 + c * 0.6, min(0.75, soften(ring, 4.0, p)));
+  }
+  return pathsAt(c, p, u, down, isIce);
+}
+
+// What bends in the wind: a pixel shows the leaf that the wind blew here from the left. Under it, the still one stays.
+uint swayed(uint number, ivec2 p, vec2 u) {
+  int kind = number == 0u ? 0 : kindOf(look(number));
+  float wind = windAt(u.x);
+  float unit = float(uUnit);
+  float foot = u.y > 300.0 ? 366.0 : 280.0;
+  float height = clamp((foot - u.y) / (u.y > 300.0 ? 46.0 : 22.0), 0.0, 1.2);
+  if (height > 0.0) {
+    float bend = 3.6 * height * height * wind * (0.7 + 0.3 * sin(uTime * 2.2 + u.x * 0.05)) + 0.7 * height * sin(uTime * 1.1 + u.x * 0.06);
+    int move = int(round(bend * unit));
+    if (move != 0) {
+      uint other = nearAt(p - ivec2(move, 0));
+      if (other > 0u && kindOf(look(other)) == PLANT) return other;
+    }
+  }
+  if (kind == PLANT || kind == FRONT || kind == LIGHT) return number;
+  float turn = noise(u / 13.0) * 6.2832;
+  float sway = 0.5 + 0.5 * sin(uTime * 2.1 + turn - u.x * 0.035);
+  int move = int(floor(1.9 * wind * (0.3 + 0.7 * sway) * unit + 0.35 * sway + 0.15));
+  if (kind != GRASS) {
+    if (move == 0) return number;
+    int drop = noise(u / 9.0 + uTime * 0.4) > 0.55 ? move / 2 : 0;
+    uint other = nearAt(p - ivec2(move, drop));
+    return other > 0u && kindOf(look(other)) == LEAF ? other : number;
+  }
+  // A gust combs the grass: the blades lean in waves.
+  float blade = noise(vec2(u.x / 5.0 - uTime * 2.6, u.y / 2.5)) * wind * 2.2;
+  int lean = int(floor(blade * unit * 0.8));
+  if (lean == 0) return number;
+  uint other = nearAt(p - ivec2(lean, 0));
+  return other > 0u && kindOf(look(other)) == GRASS ? other : number;
+}
+
+// How much lamp light falls here, from 0 to 1.
+float lampAt(vec2 u, bool isFar) {
+  float light = 0.0;
+  for (int i = 0; i < ${LAMPS}; i++) {
+    if ((uLampPower[i].z > 0.5) != isFar) continue;
+    float halo = max(0.0, 1.0 - length((u - uHalo[i].xy) / uHalo[i].zw));
+    float pool = max(0.0, 1.0 - length((u - uPool[i].xy) / uPool[i].zw));
+    light += pow(halo, 1.35) * uLampPower[i].x + pow(pool, 1.35) * uLampPower[i].y;
+  }
+  return min(1.0, light * 0.25);
+}
+
+// Beams of a low sun: how much open sky lies on the way from here to the sun.
+float beamsAt(ivec2 p, vec2 u) {
+  vec2 way = (uDisc.xy - u) / 15.0;
+  float far = length(uDisc.xy - u);
+  if (far > 330.0) return 0.0;
+  float fade = 1.0 - smoothstep(200.0, 330.0, far);
+  float open = 0.0;
+  float start = random(p) * 0.9;
+  for (int i = 0; i < 14; i++) {
+    vec2 at = u + way * (float(i) + start);
+    ivec2 q = ivec2(at * float(uUnit));
+    if (q.y >= uWaterTop || q.x < 0 || q.x >= uSize.x) continue;
+    if (nearAt(q) == 0u && farAt(q) == 0u) open += 0.25 + 0.75 * float(i) / 13.0;
+  }
+  return open / 8.75 * exp(-far / 130.0) * fade;
+}
+
+vec3 rainAt(vec3 c, vec2 u) {
+  for (int i = 0; i < 2; i++) {
+    float near = float(i);
+    float x = u.x + u.y * 0.16 + 200.0;
+    float width = 5.0 + 4.0 * near;
+    int column = int(floor(x / width));
+    float fall = u.y / (46.0 + 30.0 * near) - uTime * (5.2 + 1.4 * near) + random(ivec2(column, 3 + i)) * 40.0;
+    float drop = random(ivec2(column, int(floor(fall)) + 100 * i));
+    float along = fract(fall);
+    float side = abs(fract(x / width) - 0.2 - 0.6 * drop) * width;
+    if (drop < uRain * 0.7 && along < 0.3 && side < 0.36) c = mix(c, vec3(0.78, 0.84, 0.92) * (0.35 + 0.65 * (1.0 - uNight)), (0.2 + 0.12 * near) * (0.3 + along * 2.0));
+  }
+  return c;
+}
+
+vec3 snowAt(vec3 c, vec2 u) {
+  vec3 white = mix(vec3(0.97, 0.98, 1.0), vec3(0.42, 0.47, 0.62), uNight);
+  for (int i = 0; i < 4; i++) {
+    float near = float(i);
+    float size = 13.0 + 7.0 * near;
+    vec2 at = u + vec2(-uTime * (3.0 + 3.0 * near), -uTime * (11.0 + 8.0 * near)) + near * 31.0;
+    ivec2 cell = ivec2(floor(at / size));
+    if (random(cell) > uSnow * 0.62) continue;
+    vec2 middle = (vec2(cell) + 0.2 + 0.6 * vec2(random(cell + 9), random(cell + 23))) * size;
+    middle.x += 2.2 * sin(uTime * 0.9 + random(cell + 3) * 6.3);
+    float away = length(at - middle);
+    float radius = 0.42 + 0.3 * near;
+    c = mix(c, white, smoothstep(radius + 0.25, radius - 0.15, away) * (0.55 + 0.13 * near));
+  }
+  return c;
+}
+
+// Stones of ice: fast, white and a bit bigger than a drop.
+vec3 hailAt(vec3 c, vec2 u) {
+  for (int i = 0; i < 2; i++) {
+    float near = float(i);
+    float x = u.x + u.y * 0.1 + 200.0;
+    float width = 9.0 + 7.0 * near;
+    int column = int(floor(x / width));
+    float height = 58.0 + 26.0 * near;
+    float fall = u.y / height - uTime * (4.6 + 1.2 * near) + random(ivec2(column, 31 + i)) * 40.0;
+    float stone = random(ivec2(column, int(floor(fall)) + 300 * (i + 1)));
+    vec2 away = vec2((fract(x / width) - 0.2 - 0.6 * stone) * width, (fract(fall) - 0.5) * height);
+    if (stone < uHail * 0.6 && length(away) < 0.8 + 0.4 * near) c = mix(c, mix(vec3(1.0), vec3(0.5, 0.55, 0.7), uNight), 0.9);
+  }
+  return c;
+}
+
+float fogAt(vec2 u, bool isFar, bool isWater, bool isFront) {
+  float bank = 0.8 + 0.4 * (noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 30.0)) - 0.5);
+  if (isFar) return 0.84 * bank;
+  if (isFront) return 0.1;
+  if (isWater) return mix(0.8, 0.42, clamp((u.y - 184.0) / 100.0, 0.0, 1.0)) * bank;
+  return mix(0.4, 0.14, clamp((u.y - 270.0) / 80.0, 0.0, 1.0)) * bank;
+}
+
+void main() {
+  ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
+  vec2 u = (vec2(p) + 0.5) / float(uUnit);
+  // A new season comes in clumps, on the tops of things first. Until then a pixel keeps the old one.
+  if (uChange < 1.0) {
+    float turn = 0.5 * noise(u / 24.0) + 0.26 * noise(u / 6.0) + 0.2 * random(p) + 0.18 * u.y / 360.0;
+    if (turn > 0.12 + 0.9 * uChange) {
+      color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
+      return;
+    }
+  }
+  uint number = swayed(nearAt(p), p, u);
+  vec4 own = number == 0u ? vec4(0.0) : look(number);
+  int kind = number == 0u ? 0 : kindOf(own);
+  bool isWater = kind == WATER;
+  bool isBehind = kind == 0 || kind == SMOKE;
+  bool isFar = false;
+  vec3 c = own.rgb;
+  if (isBehind) {
+    uint far = farAt(p);
+    if (far == 0u) {
+      c = skyAt(p, u);
+      if (uFog > 0.0) c = mix(c, uMist, uFog * 0.6 * smoothstep(30.0, 150.0, u.y));
+    } else {
+      isFar = true;
+      vec4 land = look(far);
+      c = land.rgb;
+      float light = lampAt(u, true) * uLamp;
+      if (light > 0.0 && kindOf(land) != LIGHT) c = mix(c, look(family(far, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
+      // The shine of a low sun flows over the ridge.
+      c = mix(c, uGlow, soften(0.5 * uBeams * uLowSun * exp(-length(u - uDisc.xy) / 34.0), 6.0, p));
+      c = mix(c, uMist, mistAt(u, p));
+      if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));
+    }
+    vec4 city = cityAt(p, far);
+    if (city.a > 0.0) {
+      c = mix(city.rgb, uMist, mistAt(u, p));
+      if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));
+    }
+    if (kind == SMOKE) c = mix(c, own.rgb, 0.09 * (1.0 + float(number & 7u)));
+  } else if (isWater) {
+    c = waterAt(p, u);
+    c = mix(c, uMist, mistAt(u, p));
+  } else {
+    float light = lampAt(u, false) * uLamp;
+    if (light > 0.0 && kind != LIGHT) c = mix(c, look(family(number, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
+  }
+  if (uFog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, uFog * fogAt(u, false, isWater, kind == PLANT));
+  if (uBeams * uLowSun > 0.02) c += uGlow * soften(beamsAt(p, u) * uBeams * uLowSun * 0.42, 8.0, p);
+  if (uRain > 0.0) c = rainAt(c, u);
+  if (uSnow > 0.0) c = snowAt(c, u);
+  if (uHail > 0.0) c = hailAt(c, u);
+  c = mix(c, vec3(1.0), uFlash);
+  // Less than one step of brightness, so soft skies show no edges.
+  color = vec4(c + (uFine ? (random(p) - 0.5) / 255.0 : 0.0), 1.0);
+}
+`;
+
+export const PAINT = HEAD + SKY + LAND;
+
+// Brings the picture to the window. Each pixel stays sharp, with only its edge soft where the size does not fit.
+// uCut: the left and top edge of the shown part, and its size, in pixels of the picture.
+export const SHOW = `#version 300 es
+precision highp float;
+uniform sampler2D uPicture;
+uniform vec4 uCut;
+uniform vec2 uWindow;
+out vec4 color;
+void main() {
+  vec2 size = vec2(textureSize(uPicture, 0));
+  vec2 zoom = uWindow / uCut.zw;
+  vec2 at = uCut.xy + vec2(gl_FragCoord.x, uWindow.y - gl_FragCoord.y) / zoom;
+  at.y = max(at.y, 0.5);
+  vec2 f = fract(at);
+  vec2 edge = clamp(f * zoom, 0.0, 0.5) + clamp((f - 1.0) * zoom + 0.5, 0.0, 0.5);
+  vec2 place = (floor(at) + edge) / size;
+  color = vec4(texture(uPicture, vec2(place.x, 1.0 - place.y)).rgb, 1.0);
+}`;

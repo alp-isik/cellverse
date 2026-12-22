@@ -1,0 +1,28 @@
+// One wind for everything: the leaves, the grass, the water, the smoke and the sound. Gusts come from the left and
+// travel over the picture, so the birch bends first, and then the spruce.
+
+import { WIDTH } from "./grid.js";
+import { clamp, getNoise } from "./math.js";
+
+// How far a gust travels in a second, and how long one is, in units.
+const GUST_SPEED = 62;
+const GUST_LENGTH = 190;
+const POINTS = 21;
+
+// How strong the wind is at x (in units) at a time in seconds: about 0 to 1, more on a windy day.
+export function getWind(x, time, strength) {
+  const at = (x - time * GUST_SPEED) / GUST_LENGTH;
+  // Gusts come in groups, with calm minutes between them.
+  const calm = 0.35 + 0.65 * getNoise(time / 23, 4);
+  const gust = clamp(getNoise(at, 1) * 1.6 - 0.35) * 0.8 + getNoise(at * 3.1, 2) * 0.2;
+  return strength * (0.12 + 0.88 * gust * calm);
+}
+
+// The wind from the left edge to the right one, for the screen.
+export function getWindLine(time, strength) {
+  return Float32Array.from({ length: POINTS }, (_, i) =>
+    getWind((i / (POINTS - 1)) * WIDTH, time, strength),
+  );
+}
+
+export const WIND_POINTS = POINTS;

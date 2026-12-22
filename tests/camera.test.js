@@ -1,16 +1,18 @@
-// The camera in a tour: it glides from season to season, but jumps for a visitor who asked the system
-// for less motion (prefers-reduced-motion). A camera that jumps does not move between the jumps, so the
+// The camera in a tour: it glides from season to season, but goes in steps where a scene is painted (it has no join)
+// and for a visitor who asked the system for less motion (prefers-reduced-motion). A camera that jumps does not move between the jumps, so the
 // page can draw at the still frame rate (see frame-rate.js).
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   camera,
   getSceneAt,
+  getSceneInView,
   getSeasonNearCamera,
   getSeasonShareInView,
   isCameraMoving,
   updateCamera,
 } from "../src/world/camera.js";
+import { isPaintedScene } from "../src/painted/painted-scenes.js";
 import { SCENES } from "../src/world/scenes/scene-table.js";
 
 function askForLessMotion(isAsked) {
@@ -19,8 +21,8 @@ function askForLessMotion(isAsked) {
   }));
 }
 
-function startTour() {
-  history.replaceState(null, "", "/?tour=slow");
+function startTour(address = "/?tour=slow&painted=off") {
+  history.replaceState(null, "", address);
   updateCamera("autumn", 0);
   updateCamera("autumn", 1);
 }
@@ -41,6 +43,43 @@ describe("isCameraMoving in a tour", () => {
     askForLessMotion(true);
     startTour();
     expect(isCameraMoving()).toBe(false);
+  });
+
+  it("is false while the tour stands on a painted scene, and the tour steps to the next one after 20 seconds", () => {
+    askForLessMotion(false);
+    startTour("/?tour=slow");
+    const first = getSceneInView();
+    expect(isPaintedScene(first)).toBe(true);
+    expect(isCameraMoving()).toBe(false);
+    updateCamera("autumn", 19.5);
+    expect(getSceneInView()).toBe(first);
+    updateCamera("autumn", 20.5);
+    expect(getSceneInView()).not.toBe(first);
+    expect(Number.isInteger(camera.position)).toBe(true);
+    expect(isCameraMoving()).toBe(false);
+  });
+});
+
+describe("the camera on the way to another season", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    history.replaceState(null, "", "/");
+  });
+
+  it("slides between two drawn scenes, and is there at once when one of them is painted", () => {
+    askForLessMotion(false);
+    history.replaceState(null, "", "/?painted=off");
+    updateCamera("autumn", 0);
+    updateCamera("autumn", 9);
+    updateCamera("winter", 10);
+    updateCamera("winter", 11);
+    expect(isCameraMoving()).toBe(true);
+    updateCamera("winter", 20);
+
+    history.replaceState(null, "", "/");
+    updateCamera("autumn", 30);
+    expect(isCameraMoving()).toBe(false);
+    expect(SCENES[getSceneInView()].season).toBe("autumn");
   });
 });
 

@@ -55,6 +55,11 @@ function getSettledSnowShare() {
   return Math.round(share * 10) / 10;
 }
 
+// The same for the painted views, as a share from 0 (none) to 1 (a long snowfall).
+export function getSnowfallShare() {
+  return getSettledSnowShare() / MOST_SETTLED_SNOW;
+}
+
 // A copy of a season's colors with its ground colors (see groundColorNames in scene-table.js) turned toward
 // white by the settled snow. Without settled snow, it is the colors themselves.
 export function addSettledSnow(colors, groundColorNames) {

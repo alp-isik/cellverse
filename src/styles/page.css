@@ -37,9 +37,10 @@ body {
 
 /* The canvas is small. The browser scales it up to fill the screen,
    and "pixelated" keeps every pixel sharp instead of blurry. #cells is the scene in the picked display
-   mode, over it (see look.js). */
+   mode, over it (see look.js). A painted view lies under it (see painted/painted-pictures.js). */
 #background,
-#cells {
+#cells,
+.painted-view {
   position: fixed;
   inset: 0;
   z-index: -1;

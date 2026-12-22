@@ -2,6 +2,9 @@
 // (see joins.js). The camera shows one part of the world. When the season changes, it slides to the
 // new season, the short way around. In tour mode it glides around on its own: ?tour=slow or
 // ?tour=fast in the address (?tour alone is slow). ?tour=paused stops the tour where it is.
+// A painted scene has no join (see src/painted/): the camera stands still, and the next scene comes over the picture
+// pixel by pixel. So with a painted scene in the world, the tour goes in steps, and only two drawn scenes next to each
+// other still slide.
 // A visitor who asked the system for less motion (prefers-reduced-motion) gets jumps, not slides: the
 // camera jumps to a new season, and the tour jumps from scene to scene. A tour from the address then
 // waits, paused, until the visitor starts it. world-view.js draws what the camera shows. The tilt up
@@ -12,6 +15,7 @@ import { prefersLessMotion } from "../core/device.js";
 import { easeInOut, wrap } from "../core/math.js";
 import { getPlaceSceneRing, getSeason } from "./season.js";
 import { SCENES } from "./scenes/scene-table.js";
+import { isPaintedScene } from "../painted/painted-scenes.js";
 import { getSceneRing, setSceneRing } from "./layout.js";
 
 const SLIDE_SECONDS_PER_SCENE = 2.5;
@@ -65,11 +69,20 @@ export function pauseTourFromAddress() {
 // A paused tour has no seconds per scene, so the camera stands still. For a visitor who asked for less
 // motion, a tour jumps (see updateCamera), so the camera stands still between the jumps.
 export function isCameraMoving() {
-  const isGliding = camera.isTouring && camera.tourSecondsPerScene > 0 && !prefersLessMotion();
+  const isGliding =
+    camera.isTouring && camera.tourSecondsPerScene > 0 && isGlidingTour(getSceneRing());
   if (isGliding || camera.slideSeconds > 0) {
     return true;
   }
   return false;
+}
+
+// True when the tour glides through this world without a stop. Else it goes in steps, from scene to scene.
+function isGlidingTour(ring) {
+  if (prefersLessMotion() || ring.some(isPaintedScene)) {
+    return false;
+  }
+  return true;
 }
 
 // The place in the scene ring for any index. The world goes around, so with 4 seasons -1 and 3 are
@@ -148,6 +161,12 @@ function getRestIndex(ring, season) {
   return ring.findIndex((sceneName) => SCENES[sceneName].season === season);
 }
 
+// The scene the camera rests on when the clock shows a season at the shown place, before the camera is there.
+export function getSceneOfSeason(season) {
+  const ring = getPlaceSceneRing(season);
+  return ring[getRestIndex(ring, season)];
+}
+
 // The position closest to fromPosition that shows the season, so the camera takes the short way.
 // When both ways are as long, it goes right.
 function getClosestPosition(fromPosition, sceneIndex) {
@@ -162,15 +181,27 @@ function getClosestPosition(fromPosition, sceneIndex) {
   return position;
 }
 
+// True when a painted scene is on the way between 2 positions, or at one of its ends.
+function isPaintedOnTheWay(fromPosition, toPosition) {
+  const first = Math.floor(Math.min(fromPosition, toPosition));
+  const last = Math.ceil(Math.max(fromPosition, toPosition));
+  for (let index = first; index <= last; index++) {
+    if (isPaintedScene(getSceneAt(index))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function startSlide(sceneIndex, time) {
   camera.targetIndex = sceneIndex;
-  if (prefersLessMotion()) {
+  camera.slideTo = getClosestPosition(camera.position, sceneIndex);
+  if (prefersLessMotion() || isPaintedOnTheWay(camera.position, camera.slideTo)) {
     camera.position = sceneIndex;
     camera.slideSeconds = 0;
     return;
   }
   camera.slideFrom = camera.position;
-  camera.slideTo = getClosestPosition(camera.position, sceneIndex);
   camera.slideStartTime = time;
   camera.slideSeconds = Math.abs(camera.slideTo - camera.slideFrom) * SLIDE_SECONDS_PER_SCENE;
 }
@@ -219,12 +250,16 @@ export function updateCamera(season, time) {
       camera.tourSecondsPerScene = secondsPerScene;
     }
     const glide = (time - camera.tourStartTime) / secondsPerScene;
-    if (prefersLessMotion()) {
-      camera.position = (Math.round(camera.tourStartPosition) + Math.floor(glide)) % ring.length;
-    } else {
+    if (isGlidingTour(ring)) {
       camera.position = (camera.tourStartPosition + glide) % ring.length;
+      return camera.position;
     }
-    return camera.position;
+    const stepIndex = (Math.round(camera.tourStartPosition) + Math.floor(glide)) % ring.length;
+    if (stepIndex !== camera.targetIndex || !Number.isInteger(camera.tourStartPosition)) {
+      camera.tourStartPosition = Math.round(camera.tourStartPosition);
+      startSlide(stepIndex, time);
+    }
+    return moveSlide(time);
   }
 
   // The season changed, or the tour just ended: slide to the season.
@@ -233,6 +268,11 @@ export function updateCamera(season, time) {
     startSlide(sceneIndex, time);
   }
 
+  return moveSlide(time);
+}
+
+// Moves the camera on in the slide that runs, and gives its position.
+function moveSlide(time) {
   if (camera.slideSeconds > 0) {
     const progress = (time - camera.slideStartTime) / camera.slideSeconds;
     if (progress >= 1) {

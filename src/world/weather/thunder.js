@@ -21,8 +21,8 @@ const BOLT_STEP_HEIGHT = 6;
 const BOLT_SIDE_MARGIN = 10;
 
 // The number of the last strike, the time it struck, and how far its flash has faded:
-// fade is 1 at the strike and 0 when the flash is over.
-function getStrike(time) {
+// fade is 1 at the strike and 0 when the flash is over. The painted views use it too.
+export function getStrike(time) {
   const number = Math.floor(time / THUNDER_EVERY_SECONDS);
   const strikeTime = number * THUNDER_EVERY_SECONDS;
   const secondsSinceStrike = time - strikeTime;

@@ -1,6 +1,8 @@
 # Made by the Python tools in tools/farms and tools/landmarks. Change the tools, not these files.
 src/world/land/farm-pictures.js
 src/world/city/landmarks.js
+# The lists of the painted pieces, made with their pictures (see docs/painted-views.md).
+src/painted/**/*.json
 
 package-lock.json
 

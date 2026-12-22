@@ -118,6 +118,14 @@ export function showSkylineForCity(city) {
   setSceneVariant("city " + getCityKey(city));
 }
 
+// The name of the city that shows its skyline or its landmarks, or "" while there is nothing to draw.
+export function getSkylineName() {
+  if (!isSkylineShown && shownLandmarks.length === 0) {
+    return "";
+  }
+  return [buildingStyle.name, ...shownLandmarks.map(({ name }) => name)].join(" ");
+}
+
 // Where the first landmark stands in the scene, right of the lake, in grid steps. The next ones stand
 // to its right, LANDMARK_GAP apart, so the city shows between them. No other building stands on a
 // landmark's spot, so it shows clearly against the mountains.
