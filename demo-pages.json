@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Globe",
+    "path": "?globe&city=Oslo",
+    "note": "The globe, with day and night on Earth right now. Click a city to fly down."
+  },
+  {
+    "name": "Oslo",
+    "path": "?city=Oslo",
+    "note": "Oslo at this moment, with its real sun, moon and weather. The small arrows at the bottom right go to the other scenes."
+  },
+  {
+    "name": "Waterfall",
+    "path": "?city=Oslo&hour=12&weather=rain",
+    "note": "The falls of the Akerselva. Rain by day opens this scene of Oslo."
+  },
+  {
+    "name": "London",
+    "path": "?city=London",
+    "note": "London at this moment. The small arrows go to its other scene."
+  },
+  { "name": "Fjord", "path": "?city=Oslo&view=fjord&hour=11" },
+  { "name": "Beach", "path": "?city=Oslo&view=beach&hour=13" },
+  { "name": "Savanna", "path": "?city=Nairobi&view=savanna&hour=11" },
+  {
+    "name": "Real sky",
+    "path": "?city=Berlin&hour=22&weather=clear",
+    "note": "A place with no painting of its own yet shows its real sky."
+  }
+]

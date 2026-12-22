@@ -7,6 +7,7 @@ A clock over a pixel-art scene: the seasons, the real sun and the real weather o
 - What the app does: `README.md`. Open work and decisions: `PLAN.md`, with the next step under Now. The progress log: `devlog/README.md`.
 - Where each part is, and how it works: `docs/code-notes.md`. Read its first part, then only the part you work on.
 - How a painted view is made, step by step: `docs/painted-views.md`.
+- `demo-pages.json` has the best places to show in a live demo, about 8. Change it when a new scene, city or page comes in.
 - Which places get which landmark, and the easter eggs: `docs/places.md`, a checklist. Tick a place when its landmark is done.
 
 ## The look
