@@ -259,6 +259,54 @@ describe("the date in the status line", () => {
   });
 });
 
+// The computer of the visitor stands in Tokyo, 8 or 9 hours ahead of Oslo.
+describe("the hour of the shown place", () => {
+  const getShownTime = () => page.textContent("#clock-text");
+  const getTimeIn = (timeZone) =>
+    new Date().toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit" });
+
+  // The minute can change between the two looks at the clock.
+  async function waitForTimeOf(timeZone) {
+    for (let tries = 0; tries < 30; tries++) {
+      if ((await getShownTime()).startsWith(getTimeIn(timeZone))) {
+        return;
+      }
+      await page.waitForTimeout(100);
+    }
+    assert.fail(`${await getShownTime()} is not the time of ${timeZone}, ${getTimeIn(timeZone)}`);
+  }
+
+  it("is the hour of Oslo on a first visit, on the globe and after G", async () => {
+    await openPage("", { timezoneId: "Asia/Tokyo" });
+    assert.match(await page.textContent("#place-text"), /^Oslo/);
+    await waitForTimeOf("Europe/Oslo");
+    await page.keyboard.press("g");
+    await waitForTimeOf("Europe/Oslo");
+  });
+
+  it("is the hour of Oslo again after a city and the way back", async () => {
+    await openPage("?season=winter", { timezoneId: "Asia/Tokyo" });
+    await importInPage(
+      "/src/ui/city-search.js",
+      `module.pickCity({ name: "Cairo", country: "Egypt", country_code: "EG", latitude: 30.06,
+        longitude: 31.25, population: 9606916, timezone: "Africa/Cairo" })`,
+    );
+    await waitForTimeOf("Africa/Cairo");
+    await page.click("#place");
+    await page.click("#place-home");
+    await waitForTimeOf("Europe/Oslo");
+  });
+
+  it("is the hour of the computer at the visitor's own place", async () => {
+    await openPage("?season=winter", { timezoneId: "Asia/Tokyo" });
+    await page.evaluate(() =>
+      localStorage.setItem("digitalClockPlace", '{"latitude":35.69,"longitude":139.69}'),
+    );
+    await page.goto(getServerUrl());
+    await waitForTimeOf("Asia/Tokyo");
+  });
+});
+
 // Auto takes the style of the country of the visitor's time zone, and of the browser language when
 // the zone has no country (see ui/visitor-format.js). So each test here gives its own time zone.
 describe("the visitor's own style", () => {

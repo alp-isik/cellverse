@@ -80,6 +80,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 72  | 2026-12-16 | [Even room in the place-name box](#72-even-room-in-the-place-name-box)                                                      |
 | 73  | 2026-12-18 | [The nearest city wins a tap](#73-the-nearest-city-wins-a-tap)                                                              |
 | 74  | 2026-12-22 | [A clean house](#74-a-clean-house)                                                                                          |
+| 75  | 2026-12-22 | [Oslo has its own hour](#75-oslo-has-its-own-hour)                                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -517,3 +518,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: the outline of the far fields cut pixels in half. They got a mixed color that was not the same in every run.
 - Fixed: a UI test failed now and then: it read the date in the 0.2 seconds before the status line followed.
 - Learned: a clip along a slanted line gives half pixels. A clip of boxes on whole fine pixels stays sharp.
+
+## 75. Oslo has its own hour
+
+- Fixed: on a first visit from another time zone, Oslo showed the hour of the computer. It shows its own hour now, also after a look at another city.

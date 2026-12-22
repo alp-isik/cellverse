@@ -215,12 +215,11 @@ export function getTestHour() {
   return testHour;
 }
 
-function startAtTestHour() {
+// Runs once the time zone of the start place is known (see frame-loop.js): the hour of ?hour= is an hour there.
+export function startAtTestHour() {
   const testHour = getTestHour();
   if (testHour === null) {
     return;
   }
   setPageTime(getDateAtHour(new Date(), testHour));
 }
-
-startAtTestHour();

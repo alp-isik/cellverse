@@ -3,7 +3,13 @@
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
 // The panel under the clock clicks through them (see ui/panel/world-tab.js).
 
-import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
+import {
+  getCurrentHour,
+  getPageSpeed,
+  getPageTime,
+  getWorldSeconds,
+  startAtTestHour,
+} from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
 import {
   VIEW_TOP,
@@ -261,6 +267,7 @@ function onScreenFrame() {
 }
 
 askForRealLocation();
+startAtTestHour();
 startWeather();
 pauseTourFromAddress();
 requestAnimationFrame(onScreenFrame);
