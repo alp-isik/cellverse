@@ -1,6 +1,6 @@
 // Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach, the
 // harbour, the mountain valley, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe, the
-// high dry land or the tundra. The scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate
+// high dry land, the tundra, or the views of a city that has its own (see cities/cities.js). The scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate
 // of the place give the view. The other scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
 
@@ -15,10 +15,15 @@ import {
   hasTundraAt,
 } from "../place/climate.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
+import { getCurrentHour, getPageTime } from "../core/time.js";
 import { place } from "../place/place.js";
 import { isBigCity } from "../world/city/skyline.js";
 import { DESERT_SCENE_OF_SEASON, isInRiceHills } from "../world/season.js";
-import { hasGraphicsCard } from "./painted-pictures.js";
+import { getPlaceSunTimes } from "../world/sky/sun.js";
+import { getShownWeatherKind, getTestWeatherKind } from "../world/weather/weather.js";
+import { CITIES, getCityAt } from "./cities/cities.js";
+import { makeViewKeeper } from "./cities/city-rule.js";
+import { hasGraphicsCard, isPaintedReady } from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
 import { desert } from "./views/desert/view.js";
 import { fjord } from "./views/fjord/view.js";
@@ -34,7 +39,12 @@ import { steppe } from "./views/steppe/view.js";
 import { tundra } from "./views/tundra/view.js";
 import { valley } from "./views/valley/view.js";
 
+// The views of the cities, by their names.
+const CITY_VIEWS = Object.fromEntries(
+  CITIES.flatMap(({ views }) => views.map(({ view }) => [view.id, view])),
+);
 const VIEWS = {
+  ...CITY_VIEWS,
   lake,
   fjord,
   forest,
@@ -104,7 +114,26 @@ function isHarbourTown(city) {
   return (city?.population ?? 0) >= HARBOUR_PEOPLE;
 }
 
-// The view of a scene at the shown place, or null for a drawn one. A small place shows the land it really has, in every
+const MS_PER_HOUR = 3600 * 1000;
+const keepCityView = makeViewKeeper(isPaintedReady);
+
+// The view of a city that has paintings of its own, by the light and the weather of now (see cities/city-rule.js).
+function pickCityView({ name, views }) {
+  const now = getPageTime();
+  return keepCityView(
+    { views, key: name },
+    {
+      hours: now.getTime() / MS_PER_HOUR,
+      hour: getCurrentHour(now),
+      sunTimes: getPlaceSunTimes(now),
+      weather: getShownWeatherKind(),
+      isPicked: getTestWeatherKind() !== null,
+    },
+  );
+}
+
+// The view of a scene at the shown place, or null for a drawn one. A city with paintings of its own shows them in every
+// season. A small place shows the land it really has, in every
 // season. A big city keeps the lake park, because that one has a skyline, and goes to the sea in summer. The savanna has
 // a skyline too, on its horizon. The rice steps have none, but no spruces grow in Kandy or Chiang Mai. A town by the sea
 // shows its harbour, and in summer the beach. Where olive trees grow, the dry hills take the place of the lake park, also
@@ -119,6 +148,10 @@ function pickView(sceneName) {
   // A view that is one whole painting needs the graphics card.
   if (!hasGraphicsCard()) {
     return isSeaScene || ONLY_WHOLE.includes(sceneName) ? null : lake;
+  }
+  const city = getCityAt(place);
+  if (city !== null) {
+    return pickCityView(city);
   }
   if (hasTundraAt(place.latitude, place.longitude)) {
     return tundra;

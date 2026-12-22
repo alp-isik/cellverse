@@ -33,6 +33,8 @@ uniform float uSide;
 uniform vec4 uAir;
 // How fast the fog hides what is farther away.
 uniform float uMistAmount, uFog, uFogReach, uRain;
+// The mist lies in long banks across the picture, for a view with high things in it. Else it lies flat on the floor.
+uniform bool uHasBanks;
 // Lamps: x, y, radius, power.
 uniform vec4 uLamps[6];
 // The beams of a lighthouse. On the floor: across, away, angle, power. In the air: from x, y to x, y, and the widths.
@@ -50,6 +52,10 @@ const float BOTTOM = 360.0;
 float lightness(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 float awayOf(float far) { return ${NEAREST} * exp(far * log(${(FARTHEST / NEAREST).toFixed(1)})); }
 float depthOf(float away) { return clamp(log(away / ${NEAREST}) / log(${(FARTHEST / NEAREST).toFixed(1)}), 0.0, 1.0); }
+// Water that lies deeper than the floor: the row of its horizon, and how many units under it the water is that lies 1 bottom
+// away. By default it is as deep as the floor.
+uniform vec2 uWaterLevel;
+float waterAway(float row) { return min(${FARTHEST.toFixed(1)}, uWaterLevel.y / max(0.01, row - uWaterLevel.x)); }
 float floorAway(float row) { return min(${FARTHEST.toFixed(1)}, (BOTTOM - uLevel) / max(0.01, row - uLevel)); }
 // The place from above: across and away, in bottoms.
 vec2 floorPlace(float x, float away) { return vec2((x - 320.0) / (BOTTOM - uLevel) * away, away); }
@@ -171,6 +177,7 @@ vec3 airOver(vec3 c, float far, vec2 u) {
     float height = max(0.0, uLevel + (BOTTOM - uLevel) / away - u.y) * away;
     vec2 place = floorPlace(u.x, away);
     float bank = noise(vec2(place.x * 1.6 - uTime * 0.012, place.y * 0.9 + 4.0)) * 0.55 + noise(vec2(place.x * 6.0 - uTime * 0.03, place.y * 2.6)) * 0.3 + noise(vec2(u.x / 9.0 - uTime * 0.1, u.y / 5.0)) * 0.15;
+    if (uHasBanks) bank = noise(vec2(u.x / 95.0 - uTime * 0.016, u.y / 15.0 + 0.004 * uTime)) * 0.6 + noise(vec2(u.x / 34.0 - uTime * 0.031, u.y / 6.5)) * 0.4;
     float thick = clamp(bank * 2.6 - 0.95, 0.0, 1.0) * exp(-height / uAir.w) * (1.0 - exp(-away * 0.5));
     c = mix(c, uMist, min(0.8, thick * uMistAmount * 0.8));
   }

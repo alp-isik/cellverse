@@ -27,6 +27,8 @@ export const MATERIAL = {
   cobbles: 14,
   // Leaves with nothing but the sky behind them: when they fall, the sky shows between the twigs.
   crown: 15,
+  // Bare twigs that reach farther than the leaves: the sky shows there until the leaves fall.
+  twig: 16,
 };
 
 // How a sprite is drawn.
@@ -49,6 +51,8 @@ export const MODE = {
   wade: 8,
   // A cloud that churns: smoke, dust, spray, breath in the cold.
   smoke: 9,
+  // Its dark glass shines when the lamps are on: a bus, a river boat.
+  lit: 10,
 };
 
 // This much more for a sprite from the sheet of the puppets (see puppets/sheet.js).

@@ -50,7 +50,7 @@ export const WEATHER_LOOKS = {
 export const weather = { kind: "clear", temperature: null, windSpeed: 0 };
 
 // Turns a weather code from Open-Meteo (the WMO codes) into one of the kinds in WEATHER_LOOKS.
-function getWeatherKind(code) {
+export function getWeatherKind(code) {
   if (code <= 1) {
     return "clear";
   }

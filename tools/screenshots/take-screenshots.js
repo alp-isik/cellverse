@@ -215,6 +215,26 @@ function getPaintedCases() {
   add("tundra-antarctica", { ...casey, date: "2026-01-10", hour: 11, seconds: 13 });
   add("tundra-southern-lights", { ...casey, date: "2026-07-20", hour: 22 });
   add("tundra-norilsk", { ...norilsk, date: "2026-08-20", hour: 15, skyline: "RU/Norilsk" });
+  // London has 2 views: the river in the evening, at night, in rain and fog, and the hill on clear days and in snow.
+  const london = { at: "51.509,-0.126", zone: "Europe/London", place: "GB/London" };
+  const river = { ...london, population: 8900000, view: "thames" };
+  const hilltop = { ...river, view: "primrose" };
+  add("thames-noon", { ...river, date: "2026-07-08", hour: 13 });
+  add("thames-dusk", { ...river, date: "2026-10-20", hour: 18 });
+  add("thames-rush", { ...river, date: "2026-11-10", hour: 17.2, weather: "rain" });
+  add("thames-night", { ...river, date: "2026-10-20", hour: 3 });
+  add("thames-winter", { ...river, date: "2026-01-14", hour: 12, weather: "overcast" });
+  add("thames-fog", { ...river, date: "2026-01-14", hour: 12, weather: "fog" });
+  add("thames-snow", { ...river, date: "2026-01-14", hour: 15, weather: "snow" });
+  add("thames-pixel", { ...river, date: "2026-10-20", hour: 18, quality: "pixel" });
+  add("primrose-summer", { ...hilltop, date: "2026-07-08", hour: 13 });
+  add("primrose-blossom", { ...hilltop, date: "2026-04-28", hour: 9 });
+  add("primrose-autumn", { ...hilltop, date: "2026-10-24", hour: 10 });
+  add("primrose-sunrise", { ...hilltop, date: "2026-12-22", hour: 8.35 });
+  add("primrose-night", { ...hilltop, date: "2026-10-24", hour: 21 });
+  add("primrose-mist", { ...hilltop, date: "2026-10-24", hour: 8.5, weather: "fog" });
+  add("primrose-snow", { ...hilltop, date: "2026-01-14", hour: 12, weather: "snow" });
+  add("primrose-pixel", { ...hilltop, date: "2026-07-08", hour: 13, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

@@ -1,38 +1,38 @@
 // The calm water of a harbour, and the stones of its quay. Both are mirrors: the water always, the stones when they are
-// wet. In the mask, each pixel of them says how far it is under the foot of the thing that mirrors in it (red).
+// wet. In the mask, each pixel of them says how far it is under the foot of the thing that mirrors in it (red). A river in
+// a city has the same stones and mirrors (thames.js).
 
 // The mask counts up to this many units.
-const MIRROR_UNITS = 150;
+export const MIRROR_UNITS = 150;
 // The street lamps, whose light lies on the wet stones, and the small lights along the far shore.
 const POSTS = 3;
 export const SHORE_LIGHTS = 9;
 
-export const HARBOUR = `
+export const WET_STONES = `
 // How wet the stones are: 0 is dry, 1 is in the rain.
 uniform float uWet;
 // Of each street lamp: the column of its light, the row of its foot, and how strong it is on the ground.
 uniform vec3 uPosts[${POSTS}];
-// The columns of the lights on the far shore, and the row where they stand.
-uniform float uShoreLights[${SHORE_LIGHTS}];
-uniform float uShoreRow;
 // The painted color of the water.
 uniform vec3 uShallow;
+// How much of the sky in the mirror the fog hides, from 0 to 1.
+uniform float uFogMirror;
 
 // What a level mirror shows at a place, when the foot of the thing over it is this far up. push: how far the picture is
-// moved by waves or by rough stone.
-vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push) {
+// moved by waves or by rough stone. footAway: how far away that foot is. level: the row of the horizon of the mirror.
+vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float level) {
   vec2 q = vec2(u.x + push.x, max(0.0, u.y - 2.0 * under + push.y));
   ivec2 at = onArt(ivec2(q * uScale));
   vec4 mask = texelFetch(uMask, at, 0);
   // Next to the thing and over it, the mirror shows what is far behind: that turns over at the horizon.
-  float foot = depthOf(floorAway(u.y - under));
+  float foot = depthOf(footAway);
   // A thin rope would be a dotted line in the water. The hull behind it shows there.
   if (int(mask.r * 255.0 + 0.5) == BARK) {
     at = onArt(ivec2((q + vec2(9.0, 0.0)) * uScale));
     mask = texelFetch(uMask, at, 0);
   }
   if (mask.g > foot + 0.05) {
-    q.y = max(0.0, 2.0 * uLevel - u.y + push.y);
+    q.y = max(0.0, 2.0 * level - u.y + push.y);
     at = onArt(ivec2(q * uScale));
     mask = texelFetch(uMask, at, 0);
   }
@@ -41,13 +41,16 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push) {
     vec3 c = skyBand(q, p);
     c = mix(c, uGlow, shineAt(q));
     vec2 off = (q - uDisc.xy) / vec2(uDisc.z, uDisc.z * 1.4);
+    c = mix(c, uMist, uFog * uFogMirror);
     return mix(c, uIsSun ? uSun : uPathColor, (1.0 - smoothstep(0.8, 1.2, length(off))) * (1.0 - uCover) * (uIsSun ? 1.0 : 0.6));
   }
   if (isFluid(kind)) return lightUp(uShallow, 0.3, 0.0, 1.0);
   vec3 day = texelFetch(uPainting, at, 0).rgb;
-  if (kind == WINDOW) return airOver(mix(lightUp(day, 0.42, 0.0, mask.g), vec3(1.0, 0.78, 0.4), uLamp), mask.g, q);
-  if (kind == LEAF) day = inSeason(day, kind, 0.4, q);
+  float own = texelFetch(uMore, at, 0).g;
+  if (kind == WINDOW) return airOver(mix(lightUp(day, 0.42, 0.0, mask.g), vec3(1.0, 0.78, 0.4), uLamp * step(own, uLitWindows)), mask.g, q);
+  if (kind == LEAF) day = inSeason(day, kind, 0.4, q, mask.g);
   if (uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
+  if (kind == BUILT && uFloodLight > 0.0) return airOver(lightsOf(lightUp(day, 0.42, 0.0, mask.g), day, 0.4, kind, own), mask.g, q);
   // Fog hides a thing in the mirror too.
   return airOver(lampLight(lightUp(day, 0.42, 0.0, mask.g), day, q), mask.g, q);
 }
@@ -85,7 +88,7 @@ vec3 stonesAt(ivec2 p, vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
     float rough = (1.0 - puddle) * 7.0 + 0.6;
     vec2 push = vec2(noise(vec2(u.x * 0.3, u.y * 0.9)) - 0.5, noise(vec2(u.x * 0.21 + 9.0, u.y * 0.6)) - 0.5) * vec2(rough, rough * 2.2);
     if (uRain > 0.0) push += uRain * 2.0 * (noise(vec2(u.x * 0.5, u.y - uTime * 6.0)) - 0.5);
-    c = mix(c, mirroredAt(p, u, more.r * ${MIRROR_UNITS}.0, push), mirror);
+    c = mix(c, mirroredAt(p, u, more.r * ${MIRROR_UNITS}.0, push, floorAway(u.y - more.r * ${MIRROR_UNITS}.0), uLevel), mirror);
   }
   if (uLamp > 0.0 && !isSnow) {
     float light = 0.0;
@@ -99,6 +102,13 @@ vec3 stonesAt(ivec2 p, vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
   return c;
 }
 
+`;
+
+export const HARBOUR = `${WET_STONES}
+// The columns of the lights on the far shore, and the row where they stand.
+uniform float uShoreLights[${SHORE_LIGHTS}];
+uniform float uShoreRow;
+
 vec3 basinAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float away = floorAway(u.y);
   vec2 place = floorPlace(u.x, away);
@@ -111,7 +121,7 @@ vec3 basinAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float fine = noise(vec2(u.x * mix(0.2, 0.06, near) - uTime * 0.2, u.y * rows * 2.3 + uTime * 0.4));
   float ripple = wave * 0.65 + fine * 0.35 - 0.5;
   vec2 push = vec2(ripple * (4.0 + under * 0.32), (fine - 0.5) * (1.0 + under * 0.12)) * (0.6 + 0.7 * gust);
-  vec3 mirror = mirroredAt(p, u, under, push);
+  vec3 mirror = mirroredAt(p, u, under, push, floorAway(u.y - under), uLevel);
   // Under the painter's light strokes lies one color.
   vec3 deep = mix(day, uShallow, 0.55);
   vec3 c = lightUp(deep * (1.0 + 0.5 * ripple), mean, 0.0, depthOf(away));

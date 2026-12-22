@@ -47,6 +47,7 @@ In `src/world/`:
 - A painted view and the drawn world never show side by side. `#background` lies over the painted canvas and is empty while a painted view shows. The globe still draws on `#background`, so it fades over both.
 - A change between a painted and a drawn scene clears `#background` pixel by pixel, or fills it (`world/picture-change.js`). A change inside a painted view (another season, place or weather) runs in the engine: it keeps the old picture and lets the new one through, clump by clump.
 - A painted scene has no join. So with one in the world, the tour goes in steps, and the camera slides only between two drawn scenes (`isGlidingTour` and `isPaintedOnTheWay` in `camera.js`).
+- A city with paintings of its own (`painted/cities/`) picks one of its views by the light and the weather. `cities.js` is the data, `city-rule.js` the rule, and `pickCityView` in `painted-scenes.js` gives it the hour and the weather of the page.
 - `painted-state.js` is the only file that reads the app for a painted view. The engine gets a plain state and knows no place, no clock and no menu.
 - Motion in a painted view runs on the world clock, plus the date and hour at the start, so each day has other people. Only their number follows the hour that shows.
 - There are 2 engines. `engine/` draws the lake park from color numbers, and `whole/` draws a view that is one painting, like the fjord, by lighting each of its pixels. Both take the same state and give `{ draw, grid }`, so the page does not know which one it has (`painted-pictures.js`).

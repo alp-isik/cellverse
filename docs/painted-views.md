@@ -2,14 +2,14 @@
 
 A painted view is one landscape, painted once, that lives through every hour, season and weather. There are 2 kinds:
 
-|                             | One whole painting                                                                                                                                                                                         | Many pieces                                |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **Views**                   | The fjord, the forest, the beach, the harbour, the valley, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe, the high dry land, the tundra. **The way for every new one** | The lake park                              |
-| **The art**                 | One painting of the still land, as it is, and masks that say what each pixel is                                                                                                                            | Pieces on green, in color numbers          |
-| **The light**               | Worked out for each pixel on the graphics card                                                                                                                                                             | One color for each number, 64 for a group  |
-| **Sharpness**               | Every pixel of the painting shows: 1536 x 864                                                                                                                                                              | 1280 x 720, in fewer colors                |
-| **The engine**              | `src/painted/whole/`                                                                                                                                                                                       | `src/painted/engine/`                      |
-| **Without a graphics card** | The lake park or a drawn scene shows                                                                                                                                                                       | It has a slower way, in the coarse quality |
+|                             | One whole painting                                                                                                                                                                                                                                        | Many pieces                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Views**                   | The fjord, the forest, the beach, the harbour, the valley, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe, the high dry land, the tundra, London from the Thames and from Primrose Hill. **The way for every new one** | The lake park                              |
+| **The art**                 | One painting of the still land, as it is, and masks that say what each pixel is                                                                                                                                                                           | Pieces on green, in color numbers          |
+| **The light**               | Worked out for each pixel on the graphics card                                                                                                                                                                                                            | One color for each number, 64 for a group  |
+| **Sharpness**               | Every pixel of the painting shows: 1536 x 864                                                                                                                                                                                                             | 1280 x 720, in fewer colors                |
+| **The engine**              | `src/painted/whole/`                                                                                                                                                                                                                                      | `src/painted/engine/`                      |
+| **Without a graphics card** | The lake park or a drawn scene shows                                                                                                                                                                                                                      | It has a slower way, in the coarse quality |
 
 Both use the same hours, seasons, wind and weather (`engine/colors.js`, `season.js`, `wind.js`). Places are in **units**: a view is always 640 units wide and 360 high. x counts from the left edge, and `foot` is the row that a thing stands on.
 
@@ -59,7 +59,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 ## 3. Write view.js and life.js
 
-- **`view.js`**: if it has a second painting (`hasBare`) and the shared people (`hasWalkers`), the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it, `POND` for still water that mirrors the sky and dries up, `FOUNTAIN` for a jet that falls into a basin, `ICE_SEA` for a sea that freezes), the row of the horizon, the air, the lamps, a lighthouse, where a big city stands (`city`, see step 4), if the year follows the rain (`followsRain`), if the winter is the green time (`hasGreenWinter`), if a river follows the rain (`followsRiver`), if no leaf falls and nothing freezes in any season (`isWarmAllYear`), and if the year is the one of the steppe (`isSteppe`) of the high dry land (`isHighLand`) or of the tundra (`isTundra`). Every field has its comment in `views/fjord/view.js`.
+- **`view.js`**: if it has a second painting (`hasBare`) and the shared people (`hasWalkers`), the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it, `POND` for still water that mirrors the sky and dries up, `FOUNTAIN` for a jet that falls into a basin, `ICE_SEA` for a sea that freezes, `RIVER` for a big river in a city, with a tide), the row of the horizon, the air, the lamps, a lighthouse, where a big city stands (`city`, see step 4), if the year follows the rain (`followsRain`), if the winter is the green time (`hasGreenWinter`), if a river follows the rain (`followsRiver`), if no leaf falls and nothing freezes in any season (`isWarmAllYear`), and if the year is the one of the steppe (`isSteppe`) of the high dry land (`isHighLand`) or of the tundra (`isTundra`). Every field has its comment in `views/fjord/view.js`.
 - **`life.js`**: who lives there. `draw` adds sprites to the `stage` for one moment and gives the values and the sounds of the view. It follows from the clock alone, so a moment always looks the same.
 
 | In `src/painted/whole/`                                                                        | What it gives                                                                                                                                                                                |
@@ -72,6 +72,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 | `standing.js`                                                                                  | Painted animals and people on the floor, as big as their place makes them, with a shadow, their feet in the grass or a mirror image in the water                                             |
 | `gulls.js`, `boats.js`                                                                         | Gulls that fly and land, boats that come and go with their wake                                                                                                                              |
 | `smoke.js`, `dust.js`, `butterflies.js`, `swallows.js`, `circling.js`, `percher.js`, `kite.js` | Smoke over a chimney, dust behind wheels and as a whirl, butterflies from flower to flower, swallows, big birds in the warm air, a bird that flies from perch to perch, a kite on its string |
+| `flyby.js`                                                                                     | A group of birds that crosses the picture                                                                                                                                                    |
 | `clouds.js`, `shower.js`, `blowing-snow.js`, `leaves.js`, `big-wave.js`, `lighthouse.js`       | What their names say                                                                                                                                                                         |
 
 ## 4. Put it in the world
@@ -91,7 +92,19 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 - **The art loads when the view is needed**, and only when the land and the climate of the place are read: before that the view is a guess. While it is on its way, only the sky shows. When it does not load, the drawn scene does, and the view tries again after 4 seconds, then 8, 16 and so on.
 - **3 views stay ready** (`MOST_READY` in `painted-pictures.js`), the most that a tour has. A view holds about 50 MB of the graphics card, so an older one gives it back.
 
-## 5. Check it
+## 5. A city with views of its own
+
+`src/painted/cities/cities.js` has the cities that are painted, as data: the outline of each one on the map, and its views. A new city is one more entry there, with 1 view or more.
+
+- **Each view says when it is at its best**, by the light (`morning`, `day`, `evening`, `night`) and the weather. The first one that fits shows, and the last one is for all the rest. London shows the Thames in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill on clear days, in snow and in the mist of the morning.
+- **It changes at most once an hour** (`city-rule.js`), and never for less than an hour, so a short gap in the clouds changes nothing. A visitor who moves the clock or picks a weather sees the other view at once. The old view stays until the art of the new one is there.
+- **Plan it on a map first.** Take the real place, the real height and the direction of the view, and work out where each tower stands in the picture and how big it is. Then nothing is a mix of postcards.
+- **`compass`** in `view.js` says which way the view looks. Then the sun stands where it really is: behind Parliament on a winter evening, next to the Shard on a December morning.
+- **At night** each window has a moment of its own (`more` of the mask, `uLitWindows`), and some stone gets light from below (`uFloodLight`).
+- **The tide** (`uTide`): paint the river at low water. The shader lets it rise over all that stands in it.
+- **Something that passes behind a pier or under an arch** needs its own depth there: each arch is as far away as its pier, and its inside a bit farther.
+
+## 6. Check it
 
 - `node tools/screenshots/take-screenshots.js after painted-fjord` takes the pictures of a view, always the same to the pixel. Add a new view to `getPaintedCases` in the tool.
 - `npm run speed -- --painted --slow --only=fjord` prints the time of a frame on a slow processor.

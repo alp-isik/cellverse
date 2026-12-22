@@ -1,0 +1,236 @@
+"""London from Primrose Hill: what each part of the painting is, and where its sprites lie (see make-whole.py). The bare
+painting is the same place in January, with no leaves."""
+
+import numpy as np
+
+from painted_pieces import GREY, grow
+from sky_sheets import CLOUD_SPRITES
+from whole_painting import SHEET_TOP, blur, clean, get_floor_away, make_noise, narrow, widen
+
+PAINTING = 'hill.png'
+BARE = 'hill-bare.png'
+# The meadow falls away from us, but it counts as one level floor, seen from 6.7 m over it. The row where it would end.
+HORIZON = 165
+GREEN_SPRITES = ()
+PARTS = {}
+MIDDLES = {}
+ANIMALS = 'animals.png'
+# At its size 1, an animal is as big as next to an adult of 60 units.
+SPRITES = {
+    'parakeet1': (ANIMALS, (20, 505, 352, 700), 15, 1.5),
+    'parakeet2': (ANIMALS, (405, 595, 742, 692), 15, 1.5),
+    'parakeet3': (ANIMALS, (788, 610, 1118, 782), 15, 1.5),
+    'parakeet4': (ANIMALS, (1175, 560, 1505, 695), 15, 1.5),
+    **CLOUD_SPRITES,
+}
+
+SKY = np.array([112, 183, 240])
+# Shapes on the sheet, as a picture viewer shows them. The crown of the hawthorn and its trunk.
+CROWN = [
+    *((0, 380), (20, 362), (50, 368), (60, 395), (150, 388), (180, 385), (205, 425), (255, 440)),
+    *((290, 500), (330, 560), (345, 600), (372, 700), (366, 715), (345, 752), (300, 738)),
+    *((250, 742), (200, 728), (150, 715), (100, 700), (60, 700), (30, 770), (0, 765)),
+]
+TRUNK = [
+    *((34, 842), (52, 800), (38, 745), (0, 712), (0, 672), (30, 690), (60, 640), (80, 600)),
+    *((110, 640), (100, 680), (150, 670), (215, 668), (180, 705), (125, 742), (104, 760)),
+    *((112, 800), (140, 842)),
+]
+# Trees and bushes behind it: a shape, and the row where they stand.
+BUSHES = [
+    (
+        [(236, 470), (290, 436), (340, 440), (400, 480), (440, 530), (500, 590), (540, 594)]
+        + [(592, 645), (590, 660), (360, 664), (300, 664)],
+        660,
+    ),
+]
+# The edge between the wood of the park and the meadow, and the single trees before it: left, top, right, foot.
+MEADOW = [(0, 545), (440, 532), (700, 534), (1000, 548), (1290, 552), (1536, 556)]
+TREES = [
+    *((468, 440, 546, 537), (552, 448, 634, 536), (630, 470, 682, 534), (712, 450, 808, 547)),
+    *((810, 474, 882, 541), (934, 444, 1054, 553), (1064, 438, 1188, 556), (1190, 442, 1306, 560)),
+    *((1294, 486, 1420, 602), (1404, 446, 1536, 604)),
+]
+LAMPS = [(552, 540, 600), (633, 584, 656), (873, 544, 605), (1257, 568, 656), (1502, 573, 665)]
+PATHS = [
+    [
+        *((548, 540), (590, 546), (690, 590), (742, 630), (840, 720), (920, 800), (1080, 944)),
+        *((950, 944), (880, 810), (780, 700), (700, 620), (640, 588), (556, 556)),
+    ],
+    [(580, 628), (1100, 640), (1536, 654), (1536, 668), (1100, 654), (580, 640)],
+    [(1390, 608), (1536, 614), (1536, 626), (1390, 616)],
+]
+# The upper edge of the wood, under the roofs of the city.
+WOOD_TOP = [(0, 404), (240, 412), (700, 418), (1100, 412), (1536, 414)]
+# Shadows of the painter that fall to the wrong side: boxes where the grass gets its light back.
+WRONG_SHADOWS = [(1150, 548, 1244, 572), (1150, 580, 1340, 610), (1300, 586, 1450, 610)]
+# The meadow there, as a mean.
+MEADOW_COLOR = np.array([122, 153, 55])
+
+
+def fix_bare(p, bare):
+    """Only the trees differ from the summer painting."""
+    trees = p.has('leaf', 'crown', 'twig') | p.is_wood
+    light = bare @ GREY / 255
+    twig = p.is_high & (np.abs(bare - SKY).max(-1) > 34) & (bare[..., 2] > bare[..., 0] - 4)
+    bark = np.clip(light * 0.7, 0.14, 0.4)[..., None] * [270, 232, 200]
+    own = np.where(twig[..., None], bark, bare)
+    # The wind reads the colors between 2 pixels, so the sky next to a twig has the color of bark too. It never shows.
+    sky = p.is_high & (np.abs(bare - SKY).max(-1) <= 34)
+    own = np.where(sky[..., None], grow(own, ~sky, 5), own)
+    return np.where(trees[..., None], own, p.rgb)
+
+
+def read_bare(p, bare):
+    p.bare = bare.astype(float)
+
+
+def describe(p):
+    r, g, b = (p.rgb[..., i] for i in range(3))
+    sheet_x, sheet_y = p.x * p.unit, p.y * p.unit + SHEET_TOP
+
+    def at(line):
+        return np.interp(sheet_x, *zip(*line, strict=True))
+
+    def in_box(left, top, right, bottom):
+        return (sheet_x > left) & (sheet_x < right) & (sheet_y > top) & (sheet_y < bottom)
+
+    def foot_of(row):
+        """How far away a thing is that stands on this row of the sheet."""
+        return get_floor_away((row - SHEET_TOP) / p.unit, HORIZON)
+
+    for left, top, right, bottom in WRONG_SHADOWS:
+        spot = in_box(left, top, right, bottom) & (g > r + 6) & (g > b + 12)
+        around = blur(p.light, 2.5)
+        shade = np.clip((0.52 - around) / 0.1, 0, 1) * spot
+        lit = MEADOW_COLOR * (p.light / np.maximum(0.1, around))[..., None]
+        p.rgb = p.rgb + (lit - p.rgb) * shade[..., None]
+    p.light = p.rgb @ GREY / 255
+    r, g, b = (p.rgb[..., i] for i in range(3))
+
+    sky = (np.abs(p.rgb - SKY).max(-1) < 30) & (sheet_y < 414)
+    bare_sky = (np.abs(p.bare - SKY).max(-1) < 34) & (sheet_y < 414)
+    is_green = (g > r * 1.02) & (g > b * 1.2)
+    crown_area = p.on_sheet(*CROWN)
+    high = crown_area & (sheet_y < at(WOOD_TOP) + 2)
+    trunk = p.on_sheet(*TRUNK) & (r > g + 2) & (p.light < 0.7)
+    trunk = clean(trunk, 5)
+    # Where the 2 paintings differ, or where the bare one is not green, stands a plant. The rest is the meadow.
+    bare_green = p.bare[..., 1] > p.bare[..., 0] + 10
+    is_plant = ~bare_green | (np.abs(p.bare - p.rgb).max(-1) > 48)
+    is_plant = narrow(widen(is_plant, 2), 2)
+    is_grass = (sheet_y > 656) & ~is_plant
+    haw = crown_area & ~trunk & ~sky & ~is_grass
+    haw &= ~high | is_green | (np.abs(p.bare - p.rgb).max(-1) > 60)
+    haw |= crown_area & ~high & ~trunk & (sheet_y < 656)
+    # At its edge, only what looks like a leaf of it is in front. The rest belongs to the trees behind.
+    leafy = widen((g > 140) & (r > 118) & (b < 100), 5)
+    haw &= leafy | narrow(crown_area, 34) | high
+    twigs = high & sky & ~bare_sky
+    p.is_high = high
+    p.rgb = np.where(twigs[..., None], grow(p.rgb, haw & high, 30), p.rgb)
+
+    wood = (sheet_y > at(WOOD_TOP)) & (sheet_y < at(MEADOW)) & ~crown_area
+    wood &= is_green | (p.light < 0.3) | (sheet_y > at(WOOD_TOP) + 8)
+    wood |= crown_area & ~haw & ~high & (sheet_y < 560)
+    p.is_wood = wood
+    away = np.exp(np.interp(sheet_y, [404, 440, 540], np.log([34, 24, 8.4])))
+    trees = np.zeros(p.shape, bool)
+    soft = make_noise(p.shape, 11, 9, 47)
+    for left, top, right, foot in TREES:
+        middle = (left + right) / 2, (top + foot) / 2
+        ball = np.hypot(
+            (sheet_x - middle[0]) / (right - left), (sheet_y - middle[1]) / (foot - top)
+        )
+        own = (ball < 0.52) & (sheet_y < foot) & (sheet_y > at(WOOD_TOP) + 10)
+        # Lower than the wood, only the crown and the trunk of the tree stand before the grass.
+        on_grass = sheet_y > at(MEADOW)
+        own &= ~on_grass | is_plant
+        # Its depth runs softly into the one of the wood behind it, or the mist would show a disc.
+        near = np.clip((0.56 + 0.14 * (soft - 0.5) - ball) / 0.26, 0, 1) * own
+        away = np.exp(np.log(away) + near * (np.log(float(foot_of(foot))) - np.log(away)))
+        trees |= own
+    bushes = np.zeros(p.shape, bool)
+    for shape, foot in BUSHES:
+        # Its outline is the one of its twigs.
+        shape = p.on_sheet(*shape)
+        own = widen(shape, 22) & ~haw & (sheet_y < foot + 6)
+        own &= narrow(shape, 26) | narrow(widen(is_plant, 5), 5) | (sheet_y < at(MEADOW))
+        own &= shape | (sheet_y > at(MEADOW))
+        near = np.clip((blur(shape * 1.0, 16) - 0.38 + 0.2 * (soft - 0.5)) / 0.4, 0, 1)
+        near = np.where(sheet_y > at(MEADOW) + 30, 1, near) * own
+        away = np.exp(np.log(away) + near * (np.log(float(foot_of(foot))) - np.log(away)))
+        bushes |= own
+
+    p.fix_edges(sky)
+    r, g, b = (p.rgb[..., i] for i in range(3))
+    city = ~sky & (sheet_y <= at(WOOD_TOP) + 8) & ~haw & ~wood & ~twigs & ~trunk
+    p.set(np.ones(p.shape, bool), 'grass')
+    p.lay_floor(np.ones(p.shape, bool), HORIZON)
+    green_trees = wood | trees | bushes
+    p.set(green_trees, 'leaf')
+    p.away[green_trees] = away[green_trees]
+    stems = (trees | bushes) & (r > g + 4) & (p.light < 0.6)
+    p.set(stems, 'bark')
+
+    ways = np.any([p.on_sheet(*shape) for shape in PATHS], 0)
+    ways = clean(ways & (r > g + 14) & (p.light > 0.4) & ~green_trees, 3)
+    p.set(ways, 'path')
+    daisies = (sheet_y > 780) & (np.minimum(np.minimum(r, g), b) > 120) & ~ways & (sheet_x > 370)
+    daisies = widen(daisies, 2) & (sheet_y > 780) & ~ways
+    p.set(daisies, 'flower')
+
+    # The towers: here and there a window that is lit at night. The low houses have fewer of them.
+    p.set(city, 'built')
+    p.away[city] = 50
+    p.away[city & (sheet_x > 830) & (sheet_x < 960)] = 42
+    p.away[city & in_box(1148, 280, 1178, 412)] = 40
+    solid = narrow(city, 1)
+    cells = (sheet_x // 2 + 0.5) * 12.9898 + (sheet_y // 2 + 0.5) * 78.233
+    chance = (np.sin(cells) * 43758.5453) % 1
+    is_tower = solid & (sheet_y < 392)
+    ring = in_box(1186, 360, 1256, 400)
+    lit = solid & ~ring & (chance < np.where(is_tower, 0.24, 0.1)) & (p.light < 0.86)
+    p.set(lit, 'window')
+
+    # The lamps along the paths.
+    for x, top, foot in LAMPS:
+        tall = foot - top
+        lamp = (np.abs(sheet_x - x) < 0.13 * tall) & (sheet_y > top) & (sheet_y < foot)
+        lamp &= (p.light < 0.24) | ((sheet_y < top + 0.3 * tall) & (g < r + 14) & (sheet_y > top))
+        glass = (
+            lamp & (sheet_y > top + 0.09 * tall) & (sheet_y < top + 0.24 * tall) & (p.light > 0.4)
+        )
+        p.set(lamp, 'built')
+        p.set(glass, 'window')
+        p.away[lamp] = float(foot_of(foot))
+
+    near = float(foot_of(838))
+    p.set(haw, 'leaf')
+    p.set(haw & bare_sky, 'crown')
+    p.set(twigs, 'twig')
+    p.set(trunk, 'bark')
+    p.away[haw | twigs | trunk] = near
+    p.set(sky & ~twigs, 'sky')
+    near_leaves = sky & ~twigs & widen(high, 4)
+    p.rgb = np.where(near_leaves[..., None], grow(p.rgb, ~near_leaves, 5), p.rgb)
+
+    # The wind moves the high grass near us, and the leaves.
+    grass = p.has('grass', 'flower')
+    p.sway[grass] = np.clip((sheet_y[grass] - 640) / 420, 0, 0.62)
+    p.sway[green_trees] = np.clip(1.1 / p.away[green_trees], 0.04, 0.3)
+    p.sway[haw | twigs] = 0.4
+    p.sway[stems | trunk] = 0
+
+    clumps = 0.6 * make_noise(p.shape, 34, 26, 43) + 0.4 * make_noise(p.shape, 8, 8, 44)
+    p.turn[:] = 1
+    leaves = green_trees | haw | twigs
+    p.turn[leaves] = np.clip(0.04 + 0.92 * clumps, 0.04, 0.97)[leaves]
+    p.turn[grass] = np.clip(clumps, 0.05, 0.95)[grass]
+    p.turn[grass & ~daisies] = 1
+    p.turn[p.has('window')] = np.clip((chance * 97.3) % 1, 0.02, 0.98)[p.has('window')]
+    for x, top, foot in LAMPS:
+        p.turn[in_box(x - 12, top, x + 12, foot) & p.has('window')] = 0
+    p.snow_late[p.has('window') & city] = 2
+    p.snow_late[city] = 0.15
+    p.snow_late[ways] = 0.12

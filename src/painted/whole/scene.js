@@ -35,6 +35,19 @@ function getCityPlace({ x = WIDTH / 2, row = 0, scale = 1, away = 45 } = {}) {
   return [x, row, scale, getDepth(away)];
 }
 
+// Where the real sun stands in the picture of a view that looks to a real place on the compass: { middle: the direction of its
+// middle column, wide: how much of the horizon it shows }, in degrees. Behind us and high up it is not in the picture.
+function getSunPlace({ middle, wide }, skyRow, height, azimuth) {
+  const toRadians = Math.PI / 180;
+  const deep = WIDTH / 2 / Math.tan((wide / 2) * toRadians);
+  const aside = (((azimuth - middle + 540) % 360) - 180) * toRadians;
+  if (Math.cos(aside) < 0.2) {
+    return [WIDTH / 2 + 300 * Math.sin(aside), -400];
+  }
+  const y = skyRow - (deep * Math.tan(height * toRadians)) / Math.cos(aside);
+  return [WIDTH / 2 + deep * Math.tan(aside), Math.max(-400, y)];
+}
+
 // art: see art.js. Gives { draw(state), grid }, like makeScene in engine/scene.js.
 export async function makeWholeScene(view, art, { quality, canvas }) {
   const unit = UNITS[quality];
@@ -71,7 +84,11 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
   }
 
   // The sun and the moon, moved from the horizon of the app to the one of the view.
-  function getDisc({ light, isSun }, hour) {
+  function getDisc({ light, isSun, sunHeight, sunAzimuth }, hour) {
+    if (isSun && view.compass) {
+      const radius = SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun;
+      return [...getSunPlace(view.compass, skyRow, sunHeight, sunAzimuth), radius];
+    }
     const y = skyRow + (light.y - APP_HORIZON) * (view.skyScale ?? 1);
     return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
   }
@@ -93,6 +110,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       weather,
       trees: state.trees,
       place: state.place,
+      moonPhase: sky.moonPhase,
       waterKind: state.waterKind,
       openSea: state.openSea,
       aurora: state.aurora,
@@ -116,6 +134,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       ...getSkyValues(state, hour),
       uTime: time,
       uLevel: view.horizon,
+      uWaterLevel: view.waterLevel ?? [view.horizon, HEIGHT - view.horizon],
       uHorizon: { integer: skyRow },
       uSkyStretch: view.skyStretch ?? 1,
       uHaze: toLight(hour.haze),
@@ -126,6 +145,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uSide: Math.max(-1, Math.min(1, (disc[0] - WIDTH / 2) / 240)),
       uMoon: hour.moon,
       uMistAmount: clamp(getMistAmount(state, hour)) * (view.mist ?? 1),
+      uHasBanks: view.hasMistBanks ?? false,
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
       uCloudDrift: [state.cloudTravel * SHADOW_SPEED, weather.clouds],
@@ -135,7 +155,14 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uHeat: 0,
       uBloom: -1,
       uBlossom: 0,
+      uBlossomFar: 1,
+      uAutumnRed: view.autumnRed ?? 1,
+      uHasLooseTwigs: view.hasLooseTwigs ?? false,
+      uBerries: 0,
       uBarren: 0,
+      uLitWindows: 2,
+      uFloodLight: 0,
+      uTide: 0,
       uGreenShine: 0,
       uMirrorOnWater: false,
       uFogMirror: 0,

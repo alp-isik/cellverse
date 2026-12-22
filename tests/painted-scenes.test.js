@@ -16,7 +16,10 @@ import {
 import { getLandAt } from "../src/place/land.js";
 import { place } from "../src/place/place.js";
 
-vi.mock("../src/painted/painted-pictures.js", () => ({ hasGraphicsCard: vi.fn() }));
+vi.mock("../src/painted/painted-pictures.js", () => ({
+  hasGraphicsCard: vi.fn(),
+  isPaintedReady: () => true,
+}));
 vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),
   hasCoolSummerAt: vi.fn(),
@@ -303,6 +306,28 @@ describe("getPaintedScene", () => {
     }
     history.replaceState(null, "", "/?painted=off");
     expect(getPaintedScene("winter")).toBe(null);
+  });
+
+  it("shows its own views in London, in every season and also with a lake or the sea near", () => {
+    const { latitude, longitude } = place;
+    Object.assign(place, { latitude: 51.509, longitude: -0.126 });
+    place.city = { name: "London", population: 8900000 };
+    for (const land of [INLAND, FLAT_COAST, BY_A_LAKE, null]) {
+      getLandAt.mockReturnValue(land);
+      for (const name of [...SEASONS, "summer", "summerLake"]) {
+        expect(["thames", "primrose"]).toContain(getViewOf(name));
+      }
+    }
+    history.replaceState(null, "", "/?weather=rain");
+    expect(getViewOf("autumn")).toBe("thames");
+    hasGraphicsCard.mockReturnValue(false);
+    expect(getViewOf("autumn")).toBe("lake");
+    // Oxford is not London.
+    hasGraphicsCard.mockReturnValue(true);
+    Object.assign(place, { latitude: 51.752, longitude: -1.258 });
+    getLandAt.mockReturnValue(INLAND);
+    expect(getViewOf("autumn")).toBe("lake");
+    Object.assign(place, { latitude, longitude });
   });
 
   it("shows the view of ?view= at every place", () => {
