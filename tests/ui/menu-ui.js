@@ -609,15 +609,46 @@ describe("the rows of the painted scenes", () => {
     assert.equal(await page.isDisabled('[data-quality="fine"]'), true);
   });
 
-  it("keeps the camera after a reload, and the sound is off at every start", async () => {
+  it("keeps the camera after a reload", async () => {
     await page.click("#tab-mode");
     await page.click('[data-camera="drift"]');
-    await page.click("#tab-settings");
-    await page.click('[data-sound="on"]');
-    assert.equal(await page.getAttribute('[data-sound="on"]', "aria-pressed"), "true");
     await page.reload();
     await openMenu();
     assert.equal(await page.getAttribute('[data-camera="drift"]', "aria-pressed"), "true");
-    assert.equal(await page.getAttribute('[data-sound="off"]', "aria-pressed"), "true");
+  });
+});
+
+describe("the sound button", () => {
+  const isOn = async () => (await page.getAttribute("#sound-button", "aria-pressed")) === "true";
+
+  it("turns the sound on and off with a click or with A, and is off at every start", async () => {
+    assert.equal(await isOn(), false);
+    await page.click("#sound-button");
+    assert.equal(await isOn(), true);
+    await page.keyboard.press("a");
+    assert.equal(await isOn(), false);
+    await page.keyboard.press("a");
+    assert.equal(await isOn(), true);
+    await page.reload();
+    assert.equal(await isOn(), false);
+  });
+
+  it("has a name, and room for a finger", async () => {
+    const button = page.getByRole("button", { name: "Sound", exact: true });
+    const { width, height } = await button.boundingBox();
+    assert.ok(width >= 44 && height >= 44, `${width} x ${height}`);
+  });
+
+  it("fades out with the menu button", async () => {
+    const waitForOpacity = (opacity) =>
+      page.waitForFunction(
+        (value) => getComputedStyle(document.getElementById("sound-button")).opacity === value,
+        opacity,
+        { timeout: 9000 },
+      );
+    await page.keyboard.press("Escape");
+    await waitForOpacity("0");
+    await page.mouse.move(200, 200);
+    await waitForOpacity("1");
   });
 });

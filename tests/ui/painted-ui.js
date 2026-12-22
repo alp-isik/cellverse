@@ -80,11 +80,10 @@ describe("a painted view", () => {
     await showVancouver();
     await waitForPaintedView();
     await waitUntilDrawn(false);
-    await page.keyboard.press("o");
     assert.deepEqual(loaded, []);
     await Promise.all([
       page.waitForResponse((response) => response.url().includes("/recordings/water/")),
-      page.click('[data-sound="on"]'),
+      page.click("#sound-button"),
     ]);
   });
 

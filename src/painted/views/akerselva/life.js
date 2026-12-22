@@ -66,7 +66,7 @@ export function makeLife({ stage }) {
       },
       sounds: {
         isSilentNight: true,
-        water: { volume: (0.12 + 0.05 * roar) * flow, hertz: 620 + 380 * roar, deep: 0.12 },
+        waterfall: (0.7 + 0.3 * roar) * flow,
         leaves: 0.4,
       },
     };

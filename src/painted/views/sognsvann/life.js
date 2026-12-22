@@ -9,7 +9,7 @@ export function makeLife() {
       values: { uCalm: 1, uFogMirror: 0.9 },
       sounds: {
         isSilentNight: true,
-        water: { lake: (0.2 + 0.2 * lap) * open },
+        lake: (0.2 + 0.2 * lap) * open,
         leaves: 0.5,
       },
     };

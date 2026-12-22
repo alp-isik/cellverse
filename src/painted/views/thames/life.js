@@ -166,13 +166,6 @@ export function makeLife({ stage, art }) {
         now,
       );
     }
-    // The river laps against the wall, louder when it is high.
-    const lap = 0.5 + 0.5 * Math.sin(time * 1.1) * Math.sin(time * 0.31 + 2);
-    const water = {
-      volume: 0.02 + (0.04 + 0.12 * tide) * lap,
-      hertz: 340 + 300 * lap,
-      deep: 0.05 + 0.08 * lap,
-    };
     const flicker = 0.94 + 0.06 * getNoise(time * 0.7, 3);
     return {
       // The bursts throw their light on the whole river.
@@ -201,7 +194,7 @@ export function makeLife({ stage, art }) {
           ...BANK_LAMPS.map(({ x }) => [x, getTideRow(224, tide), 2, 0.5 * flicker]),
         ],
       },
-      sounds: { isSilentNight: true, water, leaves: 0.2 },
+      sounds: { isSilentNight: true, leaves: 0.2 },
     };
   }
 

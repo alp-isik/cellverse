@@ -4,7 +4,10 @@
 import { getHoot } from "./life/critters.js";
 import { makeSoundscape } from "./sound/soundscape.js";
 
-const VOLUME = 0.7;
+// The sound is a quiet guest: this is how loud all of it is together. A storm stays far under a calm video.
+const VOLUME = 0.2;
+// A soft limit before it brings loud and quiet closer together, so a quiet lake is not lost.
+const LIMIT = { threshold: -50, knee: 20, ratio: 3, attack: 0.02, release: 0.6 };
 const FADE_SECONDS = 1.6;
 
 let audio = null;
@@ -16,10 +19,12 @@ function start() {
   audio = new AudioContext();
   main = audio.createGain();
   main.gain.value = 0;
-  // A soft limit, so many sounds at once never get harsh.
   const limit = audio.createDynamicsCompressor();
-  main.connect(limit).connect(audio.destination);
-  soundscape = makeSoundscape(audio, main);
+  for (const [name, value] of Object.entries(LIMIT)) {
+    limit[name].value = value;
+  }
+  limit.connect(main).connect(audio.destination);
+  soundscape = makeSoundscape(audio, limit);
 }
 
 export function isSoundOn() {
@@ -42,11 +47,10 @@ export function setSoundOn(value) {
 }
 
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
-// shows (see painted-state.js and draw in engine/scene.js). info.sounds: how its water sounds now, leaves: how many of them
-// rustle there, and cicadas: how loud they sing. isSilentNight: no crickets live there.
-// water: { lake } is how loud the recording of small waves on pebbles plays, about 0 to 1, for a calm shore of stones or
-// sand. Any other water is made in code: { volume, hertz, deep }. With no water, none is heard. Without
-// sounds, it is the lake park. A drawn scene and the globe are quiet: state is null.
+// shows (see painted-state.js and draw in engine/scene.js). info.sounds: what is heard in the view, each from 0 to about 1:
+// leaves, lake (small waves on a calm shore of stones or sand), surf and waterfall. isSilentNight: no crickets live there.
+// What a view does not name is not heard. Without sounds, it is the lake park. A drawn scene and the globe are quiet: state
+// is null.
 export function playSound(state, info = null) {
   if (!isOn || audio === null) {
     return;

@@ -4,8 +4,9 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 
 ## 2026-12-22: Real sounds
 
-- The lake, the rain, the birds, the ducks, the bees, the frogs, the crickets and the owl are real recordings now. The rain no longer bubbles, and the wind is softer.
-- Each view plays only what fits it: no lake in a street, no crickets in Oslo.
+- Wind, lake, surf, waterfall, rain and animals are real recordings now. Only the thunder is made in code.
+- Each view plays only what fits it, and nothing where no recording fits.
+- All of it is softer, and has its own button beside the menu button.
 
 ## 2026-12-22: Oslo, with 9 scenes
 

@@ -137,11 +137,7 @@ export function makeLife({ stage, art }) {
       },
       sounds: {
         isSilentNight: true,
-        water: {
-          volume: 0.03 + 0.07 * swell * (0.6 + wind),
-          hertz: 360 + 280 * swell,
-          deep: 0.07 + 0.12 * swell,
-        },
+        surf: 0.1 + 0.2 * swell * (0.6 + wind),
         leaves: 0,
       },
     };

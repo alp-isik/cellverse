@@ -66,6 +66,24 @@ RECORDINGS = {
         'filters': 'highpass=f=150,highshelf=f=6000:g=-3,volume=10dB,alimiter=limit=0.4:attack=2:release=40:level=0',
         'loop': (196, 20, 3),
     },
+    # A deep rumble of the microphone goes, and the leaves hiss less.
+    'wind': {
+        'source': '662575',
+        'filters': 'highpass=f=170:poles=2,highpass=f=170:poles=2,highshelf=f=4500:g=-6,lowpass=f=12000',
+        'loop': (12, 20, 4),
+    },
+    # A ship hums at 90 to 150 Hz, and a thin tone at 293 Hz.
+    'surf': {
+        'source': '124405',
+        'filters': 'highpass=f=230:poles=2,highpass=f=230:poles=2,bandreject=f=293:width_type=h:width=14',
+        'loop': (40, 22, 4),
+    },
+    # Single drops hit the microphone: they are turned down.
+    'waterfall': {
+        'source': '321886',
+        'filters': 'highpass=f=80,alimiter=limit=0.16:attack=1:release=40:level=0',
+        'loop': (1, 13, 3),
+    },
     'crickets': {
         'source': '175020',
         'filters': 'highpass=f=1200',

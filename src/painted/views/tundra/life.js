@@ -578,7 +578,7 @@ export function makeLife({ stage }) {
       sounds: {
         isSilentNight: true,
         // Small waves on the stones, until the bay is ice.
-        water: { lake: 0.4 * open * (0.4 + 0.6 * beat) * (0.7 + getWind(200)) },
+        lake: 0.4 * open * (0.4 + 0.6 * beat) * (0.7 + getWind(200)),
         leaves: 0.25 + 0.3 * weather.wind,
       },
     };

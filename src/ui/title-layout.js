@@ -40,8 +40,8 @@ export function layOut({ size, placeName, weather }) {
   const isNarrow = size.width < NARROW;
   const margin = isNarrow ? 12 : 20;
   const gap = isNarrow ? 2 : 3;
-  // The menu button keeps the lower right corner, and in a wide window the arrows through the scenes stand beside it.
-  const room = size.width - 2 * margin - (isNarrow ? 30 : 110);
+  // The menu button keeps the lower right corner, and in a wide window the other buttons stand beside it.
+  const room = size.width - 2 * margin - (isNarrow ? 30 : 137);
   const isOneLine =
     measureSpacedText(placeName, gap) + PART_GAP + measureSpacedText(weather, gap) <= room;
   const placeLines = breakLines(placeName, room, gap);

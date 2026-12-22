@@ -1,4 +1,4 @@
-// The recordings of real places: water, rain, and what lives at the lake. tools/sound/make-recordings.py cuts them out of
+// The recordings of real places: wind, water, rain, and what lives at the lake. tools/sound/make-recordings.py cuts them out of
 // the originals, and tools/sound/README.md says who made them. Only recordings with the license CC0 come in here.
 
 import { step } from "../engine/math.js";
