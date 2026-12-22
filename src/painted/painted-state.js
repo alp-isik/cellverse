@@ -5,10 +5,14 @@ import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
 import { getTestValue } from "../core/test-values.js";
-import { getMonthRainAt, getMonthTemperaturesAt, getPlaceSeasons } from "../place/climate.js";
+import {
+  getMonthRainAt,
+  getMonthTemperaturesAt,
+  getPlaceSeasons,
+  hasCoconutPalmsAt,
+} from "../place/climate.js";
 import { place } from "../place/place.js";
 import { getOpenSeaAt } from "../place/waves.js";
-import { getPlaceBeachTrees } from "../world/season.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
 import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
@@ -21,7 +25,7 @@ import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js
 import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weather/wind.js";
 import { getDrift } from "./engine/depth.js";
 import { clamp } from "./engine/math.js";
-import { getPaintedCity } from "./painted-city.js";
+import { getLitWindows, getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
 import {
   getDryness,
@@ -224,8 +228,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
     stage: getPaintedStage(view, season, date),
     // For work that has its time in the year, like the olive harvest.
     yearMonth: getNorthMonth(date.month, date.dayShare, place.latitude),
-    // Which trees grow by the sea at the place: "palms", "stonePines", "leafyTrees" or "birch".
-    trees: getPlaceBeachTrees(),
+    // True where coconut palms grow by the sea.
+    hasCoconuts: hasCoconutPalmsAt(place.latitude, place.longitude),
     place: { latitude: place.latitude, longitude: place.longitude },
     // The water near the place: "sea", "lake", "river" or "none".
     waterKind: getShownWaterKind(),
@@ -241,7 +245,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
     aurora: getAurora(view, season, paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
     // Only a view with a far shore has a place for the city.
-    city: view.city === undefined ? null : getPaintedCity(view, sky.skyColors),
+    city: view.city === undefined ? null : getPaintedCity(place),
+    litWindows: getLitWindows(paintedSky.hour % 24),
     look: isDrifting ? getDrift(time) : 0,
   };
 }

@@ -10,7 +10,10 @@ const NO_BOLT = [0, 0, 0];
 export const toLight = (color) => color.map((value) => value / 255);
 
 // The sky and the weather of a frame, by their names in the shaders of both engines. state: see draw in scene.js.
-export function getSkyValues({ sky, weather, strike, time, aurora }, hour) {
+// How fast a covered sky goes by, next to the clouds.
+const DECK_SPEED = 0.005;
+
+export function getSkyValues({ sky, weather, strike, time, aurora, cloudTravel }, hour) {
   const moonLight = (1 - Math.cos(sky.moonPhase * 2 * Math.PI)) / 2;
   return {
     uWind: getWindLine(time, weather.wind),
@@ -23,6 +26,7 @@ export function getSkyValues({ sky, weather, strike, time, aurora }, hour) {
     uBeams: hour.beams,
     uNight: hour.night,
     uCover: weather.cover,
+    uDeck: cloudTravel * DECK_SPEED,
     uDark: sky.isSun ? 0 : hour.night * (1 - Math.sqrt(moonLight)) * (1 - weather.cover),
     uMoonPhase: sky.moonPhase,
     uAurora: aurora,

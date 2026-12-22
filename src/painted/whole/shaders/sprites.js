@@ -111,7 +111,9 @@ void main() {
       vec2 q = vSheet / 46.0 + vTurn.x * 40.0;
       vec2 swell = vec2(noise(q + vec2(uTime * 0.021 * quick, 3.0)), noise(q + vec2(17.0, uTime * 0.019 * quick))) - 0.5;
       vec2 fray = vec2(noise(q * 3.7 + uTime * 0.05 * quick), noise(q * 3.7 + 31.0 - uTime * 0.046 * quick)) - 0.5;
-      at += swell * 16.0 + fray * 6.0;
+      // Nothing is pushed over the edge of its box, or it would be cut off there.
+      vec2 room = min(vIn, 1.0 - vIn) * abs(vBox.zw);
+      at += (swell * 16.0 + fray * 6.0) * smoothstep(vec2(0.0), vec2(20.0), room) * smoothstep(0.0, 20.0, min(room.x, room.y));
     }
     if (mode == IS_FLOW) at += (vec2(noise(vSheet / 13.0 + vec2(uTime * 1.3, -uTime * 2.1)), noise(vSheet / 13.0 + vec2(40.0 + uTime * 1.1, uTime * 2.4))) - 0.5) * 7.0 * smoothstep(0.0, 0.2, 1.0 - vIn.y);
     if (mode == IS_SWAY) {
@@ -153,7 +155,8 @@ void main() {
     float low = smoothstep(0.35, 1.0, vIn.y);
     c = mix(c, mix(uSkyTop, vec3(1.0, 0.72, 0.5), low), uLowSun * (0.28 + 0.5 * low) * (1.0 - uNight));
     // Rain clouds are heavy and dark, and a covered sky has no clear edges.
-    c = mix(c, mix(c * 0.8, uHaze, 0.45), uCover);
+    c = mix(c, mix(uBands[3], uBands[6], 0.5) * mix(0.72, 1.02, smoothstep(0.6, 1.0, light)), 0.86 * uCover);
+    alpha *= 1.0 - 0.45 * uCover;
     c = mix(c, c * 0.8, uNight);
     // Dust has the color of the ground.
     c = mix(c, lightness(c) * vec3(1.1, 0.88, 0.62), vTurn.z);

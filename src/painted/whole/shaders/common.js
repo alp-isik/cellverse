@@ -148,7 +148,8 @@ uniform vec2 uWisps;
 vec3 wispsOver(vec3 c, float away, vec2 u) {
   if (uWisps.x <= 0.0) return c;
   // It drifts to the side and up, and pulls itself apart on the way.
-  vec2 at = vec2(u.x / 62.0 - uTime * 0.006, u.y / 19.0 + uTime * 0.017);
+  vec2 g = inGrain(u);
+  vec2 at = vec2(g.x / 62.0 - uTime * 0.006, g.y / 19.0 + uTime * 0.017);
   at += (vec2(noise(at * 2.1 + uTime * 0.011), noise(at * 2.1 + 30.0)) - 0.5) * 0.45;
   float cloud = noise(at) * 0.5 + noise(at * vec2(2.3, 2.9) + 5.0) * 0.26 + noise(at * vec2(5.1, 7.0) + 9.0) * 0.15 + noise(at * vec2(11.0, 15.0)) * 0.09;
   float thick = smoothstep(0.56 - 0.26 * uWisps.x, 0.95 - 0.2 * uWisps.x, cloud) * smoothstep(uWisps.y, uWisps.y * 1.7, away);

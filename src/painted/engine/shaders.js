@@ -41,6 +41,9 @@ float dither(ivec2 p) {
 float soften(float amount, float steps, ivec2 p) {
   return uFine ? amount : floor(amount * steps + dither(p)) / steps;
 }
+// The middle of the painted pixel that a place lies in. What code adds to a painting has the size of its pixels too.
+const float GRAIN = 1.25;
+vec2 inGrain(vec2 u) { return (floor(u * GRAIN) + 0.5) / GRAIN; }
 float windAt(float x) {
   float at = clamp(x / 640.0, 0.0, 1.0) * float(${WIND_POINTS - 1});
   int i = min(int(at), ${WIND_POINTS - 2});
@@ -55,9 +58,42 @@ uniform vec3 uGlow, uSun;
 uniform vec3 uDisc;
 uniform float uPower, uLowSun, uBeams, uNight, uMoonPhase, uDark, uCover;
 uniform bool uIsSun;
+// How far the wind has carried a covered sky.
+uniform float uDeck;
 uniform float uAurora;
 // The lightning: x, a number for its shape, and how far it has faded.
 uniform vec3 uBolt;
+`;
+
+// The painted city far away: the strip of its houses, and where it stands. uCityPlace: its left end, the row of its foot, how wide
+// it is and how far away. uCityHaze: how much air lies before it. uCityLit: how many windows are lit, from 0 to 1.
+export const CITY = `uniform sampler2D uCity, uCityMask;
+uniform bool uHasCity;
+uniform vec4 uCityPlace;
+uniform float uCityHaze, uCityLit;
+// The city at a place of the picture, in the light of the hour and in its haze: its alpha is 0 where there is none.
+vec4 cityAt(vec2 u) {
+  vec2 size = vec2(textureSize(uCity, 0));
+  vec2 at = vec2((u.x - uCityPlace.x) / uCityPlace.z, 1.0 - (uCityPlace.y - u.y) / (uCityPlace.z * size.y / size.x));
+  if (at != clamp(at, 0.0, 1.0)) return vec4(0.0);
+  // One pixel of the picture is one of the painting, or a mean of some.
+  float smaller = max(0.0, log2(size.x / (uCityPlace.z * uCityPixels)));
+  vec4 city = textureLod(uCity, at, smaller);
+  if (city.a < 0.5) return vec4(0.0);
+  vec4 mask = textureLod(uCityMask, at, 0.0);
+  vec3 c = city.rgb;
+  float light = dot(c, vec3(0.3, 0.59, 0.11));
+  vec3 low = uBands[6] / max(0.2, dot(uBands[6], vec3(0.3, 0.59, 0.11)));
+  c = mix(c, light * low, 0.55 * uLowSun);
+  c = mix(c, mix(c, vec3(light), 0.5) * 0.9, uCover);
+  c = mix(c, light * vec3(0.17, 0.2, 0.36) + vec3(0.01, 0.015, 0.04), uNight);
+  c = mix(c, uBands[7], clamp(uCityHaze * (0.62 + 0.76 * mask.g) + 0.14 * uLowSun + 0.2 * uCover, 0.0, 0.94) * (1.0 - 0.45 * uNight));
+  // Each window has an hour of its own. A lit one shines through the air.
+  float own = random(ivec2(at * size / 3.0));
+  float dark = clamp(1.6 * uNight + 0.5 * uLowSun + 0.35 * uCover, 0.0, 1.0);
+  if (mask.r > 0.5 && own < uCityLit) c = mix(c, mix(vec3(1.0, 0.76, 0.42), vec3(0.95, 0.93, 0.86), step(0.8, random(ivec2(at * size / 3.0) + 9))), dark * (1.0 - 0.5 * uCityHaze));
+  return vec4(c, 1.0);
+}
 `;
 
 // A new season comes in clumps, on the tops of things first. Until then a pixel keeps the old one.
@@ -165,6 +201,25 @@ vec3 boltAt(vec3 c, vec2 u) {
   return mix(c, vec3(1.0, 0.98, 0.91), uBolt.z * min(1.0, smoothstep(1.3, 0.5, away) + 0.35 * exp(-away / 6.0)));
 }
 
+// A covered sky: one deck of heavy clouds over the whole land. We see it from below: over us its folds are big, and to the
+// horizon they get flat and close. It has the few tones and the pixels of a painting.
+vec3 deckOver(vec3 c, vec2 u) {
+  float cover = smoothstep(0.3, 0.85, uCover);
+  if (cover <= 0.0) return c;
+  vec2 g = inGrain(u);
+  float high = 1.0 / (0.12 + max(0.0, float(uHorizon) - g.y) / max(60.0, float(uHorizon)));
+  vec2 at = vec2((g.x - 320.0) / 130.0 * pow(high, 0.7), high * 1.35) + vec2(uDeck, 0.0);
+  at += (vec2(noise(at * 1.3 + 5.0), noise(at * 1.3 + 25.0)) - 0.5) * 0.9;
+  float folds = noise(at * 0.8) * 0.46 + noise(at * 1.9 + 9.0) * 0.28 + noise(at * 4.3 + 3.0) * 0.17 + noise(at * 9.0) * 0.09;
+  // Light comes through where it is thin. Under a fold it is dark.
+  float below = noise((at + vec2(0.0, 0.16)) * 0.8) * 0.46 + noise((at + vec2(0.0, 0.16)) * 1.9 + 9.0) * 0.28;
+  float tone = clamp(0.5 + 1.5 * (folds - 0.5) + 1.1 * (folds * 0.74 - below), 0.0, 1.0);
+  tone = floor(tone * 9.0 + 0.34 + 0.32 * random(ivec2(g * GRAIN))) / 9.0;
+  float fades = smoothstep(9.0, 3.0, high);
+  vec3 deck = c * mix(vec3(0.7, 0.73, 0.8), vec3(1.16, 1.15, 1.12), tone);
+  return mix(c, deck, cover * (0.25 + 0.75 * fades));
+}
+
 // The sky with no clouds: the stars, the milky way, the northern lights, and the sun or the moon. high: the place of the
 // milky way and the northern lights, for a view that stretches them.
 vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
@@ -177,7 +232,8 @@ vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
     if (uAurora > 0.0) c += auroraAt(high) * uAurora * 0.62;
   }
   c = mix(c, uGlow, shine);
-  vec2 q = (u - uDisc.xy) / uDisc.z;
+  c = deckOver(c, u);
+  vec2 q = (inGrain(u) - uDisc.xy) / uDisc.z;
   // Fog leaves a pale disc, and a covered sky hides it.
   float open = 1.0 - smoothstep(0.25, 0.8, uCover);
   if (uIsSun) {
@@ -219,9 +275,10 @@ vec3 snowAt(vec3 c, vec2 u) {
     if (random(cell) > uSnow * 0.62) continue;
     vec2 middle = (vec2(cell) + 0.2 + 0.6 * vec2(random(cell + 9), random(cell + 23))) * size;
     middle.x += 2.2 * sin(uTime * 0.9 + random(cell + 3) * 6.3);
-    float away = length(at - middle);
-    float radius = 0.42 + 0.3 * near;
-    c = mix(c, white, smoothstep(radius + 0.25, radius - 0.15, away) * (0.55 + 0.13 * near));
+    // A flake is a few painted pixels, and it falls softly.
+    float away = length(floor((at - middle) * GRAIN + 0.5) / GRAIN);
+    float radius = 0.36 + 0.2 * near;
+    c = mix(c, white, step(away, radius) * (0.5 + 0.12 * near));
   }
   return c;
 }
@@ -253,14 +310,11 @@ out vec4 color;
 uniform usampler2D uNear, uFar, uClouds, uWater;
 uniform sampler2D uTable;
 uniform ivec2 uSize;
-uniform sampler2D uCity, uOld;
+uniform sampler2D uOld;
 uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
 uniform vec2 uWaterShift;
 uniform float uTime, uWind[${WIND_POINTS}];
-uniform bool uFine, uHasCity;
-uniform float uCityShift;
-// The air before the city: its color, and how much of it.
-uniform vec4 uCityHaze;
+uniform bool uFine;
 
 const int LEAF = ${KIND.leaf}, GRASS = ${KIND.grass}, PLANT = ${KIND.plant}, FRONT = ${KIND.front};
 const int MOUNTAIN = ${KIND.mountain}, WATER = ${KIND.water}, ICE = ${KIND.ice}, SMOKE = ${KIND.smoke}, LIGHT = ${KIND.light};
@@ -277,15 +331,6 @@ uint farAt(ivec2 p) {
   if (p.y < 0 || p.y >= uWaterTop) return 0u;
   return texelFetch(uFar, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), p.y), 0).r;
 }
-// The city at a pixel, in the air before it. Its alpha is 0 where there is none, or where the forest hides it.
-vec4 cityAt(ivec2 p, uint far) {
-  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
-  ivec2 at = ivec2(p.x / uUnit - int(uCityShift), p.y / uUnit);
-  if (at.x < 0 || at.x >= uSize.x / uUnit) return vec4(0.0);
-  vec4 c = texelFetch(uCity, at, 0);
-  if (c.a < 0.5) return vec4(0.0);
-  return vec4(mix(c.rgb, uCityHaze.rgb, uCityHaze.a), 1.0);
-}
 `;
 
 const SKY = `
@@ -298,11 +343,19 @@ ${SKY_PARTS}vec3 skyAt(ivec2 p, vec2 u) {
   // The sun lights the clouds around it, most of all through their thin edges.
   float near = uPower * (uIsSun ? 1.0 : 0.6) * exp(-length(u - uDisc.xy) / 58.0);
   cloud.rgb = mix(cloud.rgb, uGlow, soften(near * 0.55, 6.0, p));
+  // Before a covered sky only some low, thin clouds go by.
+  cloud.a *= 1.0 - 0.6 * smoothstep(0.3, 0.85, uCover);
   return boltAt(mix(c, cloud.rgb, cloud.a), u);
 }
 `;
 
 const LAND = `
+const float uCityPixels = 2.0;
+${CITY}// The city at a pixel. Its alpha is 0 where there is none, or where the forest hides it.
+vec4 cityBehind(ivec2 p, uint far) {
+  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
+  return cityAt((vec2(p) + 0.5) / float(uUnit));
+}
 uniform vec3 uMist;
 uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
 // How much of a new season has come over the old picture (uOld): 1 is all of it.
@@ -445,7 +498,7 @@ vec3 waterAt(ivec2 p, vec2 u) {
       ivec2 q = ivec2(p.x + int(round(wobble * float(uUnit))), 2 * uWaterTop - 1 - p.y + int(round(lift * float(uUnit))));
       uint far = farAt(q);
       if (far > 0u) c = look(family(far, mirror)).rgb;
-      vec4 city = cityAt(q, far);
+      vec4 city = cityBehind(q, far);
       c = mix(c, city.rgb, city.a * (0.62 - 0.16 * float(mirror)));
     }
     // A gust is a dark, rough patch that runs over the lake.
@@ -574,7 +627,7 @@ void main() {
       c = mix(c, uMist, mistAt(u, p));
       if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));
     }
-    vec4 city = cityAt(p, far);
+    vec4 city = cityBehind(p, far);
     if (city.a > 0.0) {
       c = mix(city.rgb, uMist, mistAt(u, p));
       if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));

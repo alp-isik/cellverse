@@ -29,11 +29,8 @@ const SHADOW_SPEED = 0.012;
 // How many pixels make a unit. "fine" shows the painting pixel for pixel.
 const UNITS = { fine: 2.4, pixel: 1 };
 
-// Where a big city stands: the middle of the skyline, the row of its foot, its size (1 fills the picture from side to side)
-// and its depth. By default it stands on the horizon.
-function getCityPlace({ x = WIDTH / 2, row = 0, scale = 1, away = 45 } = {}) {
-  return [x, row, scale, getDepth(away)];
-}
+// Where a far city stands when the view does not say it: nowhere.
+const NO_CITY = { left: 0, foot: 0, width: 1, away: 45, haze: 0, mirror: 0 };
 
 // art: see art.js. Gives { draw(state), grid }, like makeScene in engine/scene.js.
 export async function makeWholeScene(view, art, { quality, canvas }) {
@@ -78,6 +75,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
 
   function draw(state) {
     const { sky, weather, cut, strike, city } = state;
+    const cityPlace = { ...NO_CITY, ...view.city };
     startChange(state);
     changeSeconds = Math.min(CHANGE_SECONDS, changeSeconds + state.realSeconds);
     // Seconds of a day: small numbers, so the graphics card counts them right.
@@ -91,7 +89,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       hour,
       season,
       weather,
-      trees: state.trees,
+      hasCoconuts: state.hasCoconuts,
       place: state.place,
       waterKind: state.waterKind,
       openSea: state.openSea,
@@ -105,7 +103,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     };
     const own = life.draw(now);
     const beam = view.lighthouse ? getLighthouse(view, stage, now) : null;
-    screen.setCity(city ?? null);
+    screen.setCity(city);
     const lamps = [...view.lamps, ...(own.lamps ?? [])].map((lamp) => [
       lamp.x,
       lamp.y,
@@ -129,7 +127,11 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
       uCloudDrift: [state.cloudTravel * SHADOW_SPEED, weather.clouds],
-      uCityPlace: getCityPlace(view.city),
+      uHasCity: city !== null && view.city !== undefined,
+      uCityPlace: [cityPlace.left, cityPlace.foot, cityPlace.width, getDepth(cityPlace.away)],
+      uCityHaze: cityPlace.haze,
+      uCityMirror: cityPlace.mirror ?? 0,
+      uCityLit: state.litWindows,
       uGrassWaves: 0,
       uSandDrift: 0,
       uHeat: 0,

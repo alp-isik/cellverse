@@ -168,15 +168,15 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
   }
 
-  // The city on the far shore: a picture of 1 pixel for a unit, or null.
-  function updateCity({ city }, shifts) {
-    screen.setCity(city?.picture ?? null, city?.version ?? 0);
+  // The city on the far shore, or null.
+  function updateCity({ city, litWindows }, shifts) {
+    screen.setCity(city);
+    const { left, foot, width, away, haze } = view.city;
     return {
-      uCityShift: shifts.farShore / unit,
-      uCityHaze: [
-        ...toLight(hour.haze),
-        city ? city.haze + 0.12 * hour.lowSun + 0.16 * hour.night : 0,
-      ],
+      uHasCity: city !== null,
+      uCityPlace: [left + shifts.farShore / unit, foot, width, away],
+      uCityHaze: haze,
+      uCityLit: litWindows,
     };
   }
 
@@ -188,7 +188,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   // - time: the world clock in seconds: all motion runs on it. cloudTravel: how far the wind has carried the clouds.
   //   realSeconds: how long the last frame was.
   // - aurora: how strong the northern lights are. strike: the lightning, { x, seed, fade, flash }, or null.
-  // - city: { picture, version, haze }, or null.
+  // - city: { id, picture, mask }, see painted-city.js, or null. litWindows: how many of its windows are lit.
   // - look: where the camera looks, from -1 (left) to 1. cut: the part of the picture that shows, in its pixels.
   function draw(state) {
     const { sky, weather, cut } = state;

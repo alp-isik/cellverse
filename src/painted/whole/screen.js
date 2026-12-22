@@ -1,6 +1,7 @@
 // Shows a whole painting with the graphics card (WebGL 2): first the land, then every sprite on top of it, then the
 // rain and the light in the air. The land also writes its depth, so a sprite hides behind what is nearer.
 
+import { makeCityTextures } from "../engine/city-textures.js";
 import { copyFrame, makePrograms, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
 import { FRONT } from "./shaders/front.js";
@@ -30,6 +31,7 @@ const TEXTURES = [
   "uFigures",
   "uPalettes",
   "uCity",
+  "uCityMask",
   "uPuppets",
 ];
 // The pictures of the parts of the puppets, for their own program.
@@ -61,8 +63,10 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   sendPicture("uMore", art.more, {});
   sendPicture("uSheet", art.sprites, { isSmooth: true });
   sendPicture("uFigures", art.figures, {});
-  let cityTexture = sendPicture("uCity", undefined, {});
-  let cityVersion = null;
+  const setCity = makeCityTextures(gl, {
+    picture: TEXTURES.indexOf("uCity"),
+    mask: TEXTURES.indexOf("uCityMask"),
+  });
   const puppetSheet = hasPuppets ? startPuppets() : null;
   const list = makeSpriteList();
   setValues({
@@ -118,17 +122,6 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     }
     return texture;
-  }
-
-  // The city of the place: { picture, version, haze }, see painted-city.js, or null. It is sent only when it is a new one.
-  function setCity(city) {
-    setValues({ uHasCity: city !== null, uCityHaze: city?.haze ?? 0 });
-    if (city === null || city.version === cityVersion) {
-      return;
-    }
-    cityVersion = city.version;
-    gl.deleteTexture(cityTexture);
-    cityTexture = sendPicture("uCity", city.picture, { isSmooth: true });
   }
 
   // The colors of the figures: 65 colors for each row (see figures.js).
