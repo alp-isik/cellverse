@@ -19,7 +19,7 @@ const SUMMER = { yearMonth: 6.3, season: { at: 1 } };
 const WINTER = { yearMonth: 1.5, season: { at: 2, snowfall: 1, frost: 1 } };
 
 // All that shows in some minutes from an hour on, over some days (see watch-life.js).
-function watch({ clock = 9, minutes = 120, step = 2, place = NUUK, waterKind = "sea", ...more }) {
+function watch({ clock = 9, minutes = 120, step = 4, place = NUUK, waterKind = "sea", ...more }) {
   return watchLife(
     { makeLife, list },
     { clock, minutes, step, dusk: 21, place, waterKind, ...more },

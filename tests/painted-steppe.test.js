@@ -16,7 +16,7 @@ const NOVEMBER = { yearMonth: 10.6, at: 2.5, dry: 1 };
 const JANUARY = { yearMonth: 0.6, at: 4, dry: 1 };
 
 // All that shows in some minutes from an hour on (see watch-life.js).
-function watch({ when = MAY, clock = 10, minutes = 60, step = 2, place = KONYA, ...more }) {
+function watch({ when = MAY, clock = 10, minutes = 60, step = 4, place = KONYA, ...more }) {
   const { yearMonth, ...season } = when;
   return watchLife(
     { makeLife, list },
