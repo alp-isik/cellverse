@@ -93,20 +93,23 @@ export function findMissingPlaceName() {
   lookUpRealPlaceName();
 }
 
-// The lookup for findRealPlaceName. If it fails, isPlaceNameMissing marks it for the next try.
+// The lookup for findRealPlaceName. If it fails, isPlaceNameMissing marks it for the next try. The page
+// can move on while the answer is on its way: to a city from the search, or to another own place, on a
+// laptop that moved. Then the answer is for the old place, and it is left out.
 async function lookUpRealPlaceName() {
   const latitude = place.latitude;
   const longitude = place.longitude;
+  const isPlaceLeft = () =>
+    place.isSearchedCity || place.latitude !== latitude || place.longitude !== longitude;
   isPlaceNameMissing = false;
   try {
     const placeName = await findPlaceName(latitude, longitude);
-    // A city from the search keeps its name. The house button asks again (see city-search.js).
-    if (placeName === null || place.isSearchedCity) {
+    if (placeName === null || isPlaceLeft()) {
       return;
     }
     place.name = getCityLabel({ name: placeName.name, country: placeName.countryName });
     const city = await findCity(placeName.name, placeName.countryCode);
-    if (city === null || place.isSearchedCity) {
+    if (city === null || isPlaceLeft()) {
       return;
     }
     place.name = getCityLabel(city);
@@ -114,7 +117,7 @@ async function lookUpRealPlaceName() {
     showSkylineForCity(city);
   } catch {
     // No network: the place keeps the name it has, and the next weather refresh asks again.
-    isPlaceNameMissing = true;
+    isPlaceNameMissing = !isPlaceLeft();
   }
 }
 

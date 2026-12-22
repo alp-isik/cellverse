@@ -63,6 +63,38 @@ describe("findMissingPlaceName", () => {
     expect(fakeFetch).toHaveBeenCalledTimes(callCount);
   });
 
+  // A laptop that moved: the saved place shows first, and the browser gives the new place while the
+  // name of the saved place is still on its way.
+  it("keeps the name of the new place when the name of the old place comes later", async () => {
+    place.latitude = 59.75;
+    place.longitude = 10.2;
+    let answerDrammen;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((resolve) => (answerDrammen = resolve))),
+    );
+    const drammenLookup = findRealPlaceName();
+
+    place.latitude = BERGEN.latitude;
+    place.longitude = BERGEN.longitude;
+    vi.stubGlobal("fetch", fetchForBergen());
+    await findRealPlaceName();
+    expect(place.name).toBe("Bergen, Norway");
+
+    const drammen = { ...BERGEN, name: "Drammen", latitude: 59.74, longitude: 10.2 };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => ({ results: [drammen] }) })),
+    );
+    answerDrammen({
+      ok: true,
+      json: async () => ({ city: "Drammen", countryName: "Norway", countryCode: "NO" }),
+    });
+    await drammenLookup;
+    expect(place.name).toBe("Bergen, Norway");
+    expect(place.city.name).toBe("Bergen");
+  });
+
   it("does not ask while a searched city shows", async () => {
     place.latitude = BERGEN.latitude;
     place.longitude = BERGEN.longitude;
