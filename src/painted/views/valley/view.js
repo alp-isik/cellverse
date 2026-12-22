@@ -8,6 +8,8 @@ export const valley = {
   id: "valley",
   isWhole: true,
   hasWalkers: true,
+  // The peak and the high slopes stay white when no snow lies on the floor.
+  hasHighTops: true,
   // A narrow screen shows the part around this column: the waterfall and the first bends of the path.
   focus: 150,
   water: WATERFALL,

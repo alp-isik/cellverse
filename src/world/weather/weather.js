@@ -81,6 +81,7 @@ const CODE_AMOUNTS = {
 // The weather now. temperature is in degrees C, and null until the first answer comes. windSpeed is in km/h, windFrom is the
 // direction that the wind comes from, in degrees (270 is the west), and null while it is not known. code: the code of
 // the service. clouds: { low, middle, high }, how much of the sky each layer of clouds covers, in percent, or null.
+// snowDepth: how deep the snow lies on the ground, in m, or null while it is not known.
 const NO_WEATHER = {
   kind: "clear",
   code: null,
@@ -88,6 +89,7 @@ const NO_WEATHER = {
   windSpeed: 0,
   windFrom: null,
   clouds: null,
+  snowDepth: null,
 };
 export const weather = { ...NO_WEATHER };
 
@@ -223,6 +225,7 @@ export async function refreshWeather() {
       "cloud_cover_low",
       "cloud_cover_mid",
       "cloud_cover_high",
+      "snow_depth",
     ].join(","),
   });
   try {
@@ -251,7 +254,7 @@ export async function refreshWeather() {
   }
 }
 
-// Takes the weather from the answer. The wind direction and the layers of clouds can be missing.
+// Takes the weather from the answer. The wind direction, the layers of clouds and the snow can be missing.
 function readWeather(current) {
   const [low, middle, high] = [
     current.cloud_cover_low,
@@ -265,6 +268,7 @@ function readWeather(current) {
     windSpeed: current.wind_speed_10m,
     windFrom: Number.isFinite(current.wind_direction_10m) ? current.wind_direction_10m : null,
     clouds: [low, middle, high].every(Number.isFinite) ? { low, middle, high } : null,
+    snowDepth: Number.isFinite(current.snow_depth) ? current.snow_depth : null,
   });
 }
 

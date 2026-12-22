@@ -1,10 +1,11 @@
 // The seasons of real places on real days: snow, ice, leaves, the dry season and high water, against the climate normals of
 // their weather services. The page reads its own files of the climate and the land.
-// A test with it.fails is a known fault, see world-almanac.test.js.
+// A test with it is a known fault, see world-almanac.test.js.
 
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
 import { place } from "../src/place/place.js";
+import { weather } from "../src/world/weather/weather.js";
 import { fetchPageFile } from "./almanac/page-files.js";
 import { getSavedWater, getWorldAt, goTo } from "./almanac/world-at.js";
 
@@ -58,29 +59,81 @@ describe("snow on the ground", () => {
     expect((await getLook(city, date)).snow).toBe(0);
   });
 
-  it.fails.each([
+  it.each([
     // The last snow that can be measured falls on 2 April on average (National Weather Service, weather.gov/lot/snowclimatology).
     ["Chicago", "2026-04-28"],
     // 0.5 inch of snow in all of November, and 0.4 in April (NOAA normals 1991-2020, Central Park).
     ["New York", "2026-11-10"],
-  ])("KNOWN: does not lie in %s on %s", async (city, date) => {
+  ])("does not lie in %s on %s", async (city, date) => {
     expect((await getLook(city, date)).snow).toBeLessThan(0.1);
   });
 
   // 12 days with snow in a mean January, and 20 cm of it (Icelandic Meteorological Office, in Wikipedia "Reykjavík").
-  it.fails("KNOWN: lies in Reykjavik on some days of January", async () => {
+  it("lies in Reykjavik on some days of January", async () => {
     expect((await getLook("Reykjavik", "2026-01-15")).snow).toBeGreaterThan(0);
   });
 
   // The ground is white one day and green the next.
-  it.fails.each([
+  it.each([
     ["Oslo", "2026-04-30", "2026-05-01"],
     ["Moscow", "2026-04-30", "2026-05-01"],
     ["Seoul", "2026-03-31", "2026-04-01"],
-  ])("KNOWN: melts in %s over more than one night", async (city, before, after) => {
+  ])("melts in %s over more than one night", async (city, before, after) => {
     const [last, next] = [await getLook(city, before), await getLook(city, after)];
     expect(last.snow - next.snow).toBeLessThan(0.25);
   });
+});
+
+describe("the snow that lies today", () => {
+  afterEach(() => {
+    weather.snowDepth = null;
+    vi.useRealTimers();
+  });
+
+  // depth: in m, from the weather service.
+  async function getSnow(city, date, depth, today = date) {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(today + "T12:00Z") });
+    weather.snowDepth = depth;
+    return (await getLook(city, date)).snow;
+  }
+
+  it("is the snow of the weather service, not the one of the calendar", async () => {
+    expect(await getSnow("Oslo", "2026-12-22", 0)).toBe(0);
+    expect(await getSnow("Oslo", "2026-12-22", 0.2)).toBe(1);
+    expect(await getSnow("London", "2026-01-20", 0.06)).toBeGreaterThan(0.5);
+  });
+
+  it("is a thin white with 2 cm", async () => {
+    const thin = await getSnow("Oslo", "2026-12-22", 0.02);
+    expect(thin).toBeGreaterThan(0.2);
+    expect(thin).toBeLessThan(0.5);
+  });
+
+  it("stays on the mountains over a town without snow", async () => {
+    expect(await getSnow("Zermatt", "2026-03-20", 0)).toBeGreaterThan(0.2);
+  });
+
+  it("is the usual snow while it is not known, and on a day that the visitor picks", async () => {
+    expect(await getSnow("Oslo", "2026-02-10", null)).toBeGreaterThan(0.7);
+    expect(await getSnow("Oslo", "2026-02-10", 0, "2026-07-01")).toBeGreaterThan(0.7);
+  });
+});
+
+describe("a year", () => {
+  it.each(["Oslo", "Berlin", "Astana", "Zermatt", "Seoul", "Chicago", "Queenstown"])(
+    "goes from day to day without a jump in %s",
+    async (city) => {
+      await goTo(city);
+      let before = getWorldAt("2026-01-01T12:00Z").look;
+      for (let day = 1; day <= 365; day++) {
+        const { look } = getWorldAt(new Date(Date.UTC(2026, 0, 1 + day, 12)).toISOString());
+        for (const part of ["snow", "ice", "fallen", "bare"]) {
+          expect([part, day, Math.abs(look[part] - before[part]) < 0.4]).toEqual([part, day, true]);
+        }
+        before = look;
+      }
+    },
+  );
 });
 
 describe("ice", () => {
@@ -99,7 +152,7 @@ describe("ice", () => {
     expect(ice > 0.5).toBe(isFrozen);
   });
 
-  it.fails("KNOWN: is gone from the lake of Chicago at the end of April", async () => {
+  it("is gone from the lake of Chicago at the end of April", async () => {
     expect((await getLook("Chicago", "2026-04-28")).ice).toBe(0);
   });
 });
@@ -125,23 +178,23 @@ describe("leaves", () => {
     expect(fallen).toBeLessThan(0.75);
   });
 
-  it.fails.each([
+  it.each([
     // The first leaf of the silver birch comes around 22 April (Nature's Calendar, Woodland Trust: 5 April 2024 was 17 days
     // early), and the one of the oak later.
     ["London", "2026-03-05"],
     ["Paris", "2026-03-05"],
     ["Berlin", "2026-04-02"],
-  ])("KNOWN: are not out in %s on %s", async (city, date) => {
+  ])("are not out in %s on %s", async (city, date) => {
     expect((await getLook(city, date)).fallen).toBeGreaterThan(0.5);
   });
 
   // The bush and the parks there are green all year: gums, figs and laurels.
-  it.fails.each([
+  it.each([
     ["Sydney", "2026-07-20"],
     ["Auckland", "2026-07-20"],
     ["Cape Town", "2026-07-20"],
     ["Hong Kong", "2026-01-10"],
-  ])("KNOWN: stay green in %s on %s", async (city, date) => {
+  ])("stay green in %s on %s", async (city, date) => {
     const { turned } = await getLook(city, date);
     expect(turned).toBeLessThan(0.3);
   });

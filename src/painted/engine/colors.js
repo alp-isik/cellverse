@@ -189,7 +189,7 @@ function getSeasonColor(group, color, season) {
   if (season.fresh > 0 && isYellowGreen) {
     now = mix(now, [r * 1.06 + 16, g * 1.03 + 8, b * 0.85], season.fresh * 0.7);
   }
-  if (group.autumn && isGreen && season.turned > 0) {
+  if (group.autumn && isGreen) {
     const { dark, light: bright, share = 1 } = group.autumn;
     now = mix(now, mix(dark, bright, clamp((light - 0.24) / 0.48)), season.turned * share);
     if (group.isFarTree) {

@@ -8,7 +8,9 @@ import { clamp, getLightness, getNoise, getRandom, step } from "./math.js";
 // - isMild: a winter with bare trees, but no snow and no ice.
 // - snowfall: how much of a fresh snowfall lies on the ground, from 0 to 1, in any season.
 // - canFreeze: false for water that stays open, like the sea.
-// - frost: how much of the water is ice, from 0 to 1, when a view knows it better than the season does.
+// - snow, frost: how much snow lies and how much of the water is ice, from 0 to 1, when a view knows it better than the
+//   season does.
+// - waking: how far the plants are after the winter: at 0 all is bare, at 0.5 the grass is green, and at 1 all leaves are out.
 // - dry, isDrying: for a warm place with a wet and a dry season (see getDryness in season-stage.js).
 export function getSeason({
   at,
@@ -17,21 +19,27 @@ export function getSeason({
   canFreeze = true,
   dry = 0,
   isDrying = false,
+  snow = isMild ? 0 : clamp((at - 2.55) / 1.3),
   frost,
+  waking = 1,
 }) {
-  const snow = isMild ? 0 : clamp((at - 2.55) / 1.3);
   const ice = isMild || !canFreeze ? 0 : (frost ?? clamp((at - 2.95) / 0.95));
   return {
     at,
     // The leaves: fresh in spring, then green, then yellow, then they fall.
     fresh: 1 - step(at, 0, 0.8),
     turned: step(at, 1.15, 2),
-    fallen: isMild ? 1 : clamp((at - 1.95) / 0.8),
+    fallen: isMild ? 1 : Math.max(clamp((at - 1.95) / 0.8), clamp(2 - 2 * waking)),
     // The far trees have no bare ones under their leaves: their crowns get the color of twigs.
-    bare: isMild ? 1 : step(at, 2.4, 3.2),
-    dryGrass: isMild ? 0.3 : 0.62 * step(at, 1.3, 3) + 0.33 * step(at, 3, 3.7),
+    bare: isMild ? 1 : Math.max(step(at, 2.4, 3.2), 1 - step(waking, 0.5, 1)),
+    dryGrass: isMild
+      ? 0.3
+      : Math.max(
+          0.62 * step(at, 1.3, 3) + 0.33 * step(at, 3, 3.7),
+          0.62 * (1 - step(waking, 0, 0.5)),
+        ),
     // The plants in front wither one after the other.
-    withered: clamp((at - 1.7) / 0.8),
+    withered: Math.max(clamp((at - 1.7) / 0.8), clamp(1.5 - 2 * waking)),
     snow: Math.max(snow, snowfall),
     ice,
     // The people cover their arms and legs.

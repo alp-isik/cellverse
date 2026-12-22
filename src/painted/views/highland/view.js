@@ -12,6 +12,8 @@ export const highland = {
   hasBare: true,
   // Green, bare earth, snow and ice follow the rain and the warmth of each month (see getHighLandYear in season-stage.js).
   isHighLand: true,
+  // The ice mountain stays white when no snow lies by the lake.
+  hasHighTops: true,
   // A narrow screen shows the part around this column: the top of the ice mountain, the lake and the path.
   focus: 440,
   water: POND,

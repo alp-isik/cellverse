@@ -31,7 +31,7 @@ import {
 } from "../world/sky/sun.js";
 import { getSnowfallShare } from "../world/weather/snow.js";
 import { getStrike } from "../world/weather/thunder.js";
-import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js";
+import { getShownWeatherKind, getWeatherLook, weather } from "../world/weather/weather.js";
 import {
   getWindSpeed,
   getWindTravel,
@@ -50,10 +50,14 @@ import {
   getHighLandYear,
   getLowWater,
   getNorthMonth,
+  getSeasonMoment,
   getSeasonShare,
   getStage,
+  getSteppeSnow,
   getSteppeYear,
+  getTemperateYear,
   getTundraYear,
+  getWaking,
 } from "./season-stage.js";
 
 // One step of the drawn world is 2 units of a painted view.
@@ -159,10 +163,46 @@ function getPaintedDate() {
   return { month: date.getMonth(), dayShare: (date.getDate() - 0.5) / daysInMonth };
 }
 
-function getPaintedStage(view, season, { month, dayShare }) {
+// So much snow, in m, covers all: 1 cm leaves most of the grass, and 15 cm nothing.
+const FULL_SNOW_DEPTH = 0.15;
+// The service knows the snow of today, not the one of a day that the visitor picked.
+const SAME_DAY_MS = 12 * 60 * 60 * 1000;
+
+// How much snow lies now, from 0 to 1, by the weather service. null: not known, or the page shows another day or season.
+function getRealSnow(climateSeason, month) {
+  const { latitude, longitude } = place;
+  const isToday = Math.abs(getPageTime().getTime() - Date.now()) < SAME_DAY_MS;
+  const isSeasonNow = getPlaceSeasons(latitude, longitude)?.[month] === climateSeason;
+  if (weather.snowDepth === null || !isToday || !isSeasonNow) {
+    return null;
+  }
+  return Math.sqrt(clamp(weather.snowDepth / FULL_SNOW_DEPTH));
+}
+
+// The high mountains of a picture keep a part of their usual snow when none lies in the town, which the service measures.
+const SNOW_ON_TOPS = 0.3;
+// The service has no snow on the ice of Antarctica.
+const ICE_CONTINENT = -60;
+
+// Where a view is in its year, for getSeason in engine/season.js: the calendar and the climate, and the snow that really lies.
+function getPaintedStage(view, season, date) {
   // A mild winter is a winter in the climate.
   const climateSeason = season === "mildWinter" ? "winter" : season;
-  const freshSnow = getSnowfallShare() * MOST_FRESH_SNOW;
+  const realSnow = place.latitude < ICE_CONTINENT ? null : getRealSnow(climateSeason, date.month);
+  const stage = getUsualStage(view, season, date, realSnow);
+  if (realSnow === null) {
+    return stage;
+  }
+  const usual = getSeason(stage).snow;
+  const onTops = view.hasHighTops ? SNOW_ON_TOPS * usual : 0;
+  return { ...stage, snow: Math.max(realSnow, onTops), snowfall: getFreshSnow() };
+}
+
+const getFreshSnow = () => getSnowfallShare() * MOST_FRESH_SNOW;
+
+function getUsualStage(view, season, { month, dayShare }, realSnow) {
+  const climateSeason = season === "mildWinter" ? "winter" : season;
+  const freshSnow = getFreshSnow();
   if (view.followsRiver) {
     const monthRain = getMonthRainAt(place.latitude, place.longitude);
     return { at: SUMMER, dry: monthRain === null ? 0 : getLowWater(monthRain, month, dayShare) };
@@ -204,29 +244,31 @@ function getPaintedStage(view, season, { month, dayShare }) {
       snowfall: freshSnow,
     };
   }
-  const share = getSeasonShare(
-    getPlaceSeasons(place.latitude, place.longitude),
-    climateSeason,
-    month,
-    dayShare,
-  );
+  const monthSeasons = getPlaceSeasons(place.latitude, place.longitude);
+  const share = getSeasonShare(monthSeasons, climateSeason, month, dayShare);
+  const temperatures = getMonthTemperaturesAt(place.latitude, place.longitude);
+  const monthRain = getMonthRainAt(place.latitude, place.longitude);
+  const isKnown = temperatures !== null && monthRain !== null && monthSeasons !== null;
   if (view.isSteppe) {
-    const temperatures = getMonthTemperaturesAt(place.latitude, place.longitude);
-    const monthRain = getMonthRainAt(place.latitude, place.longitude);
-    const isKnown = temperatures !== null && monthRain !== null;
     const { mostSnow, ...grass } = isKnown
       ? getSteppeYear(temperatures, monthRain, month, dayShare)
       : { mostSnow: Infinity };
+    const when = isKnown ? getSeasonMoment(monthSeasons, climateSeason, month, dayShare) : null;
     return {
       // Also a winter that is mild by its mean temperature has snow there.
       at: Math.min(mostSnow, getStage(climateSeason, share)),
       ...grass,
+      ...(when !== null && {
+        snow: getSteppeSnow(temperatures, monthRain, mostSnow, when),
+        ...getWaking(temperatures, climateSeason, when),
+      }),
       snowfall: freshSnow,
     };
   }
+  const climate = { monthTemperatures: temperatures, monthRain, monthSeasons };
+  const year = isKnown ? getTemperateYear(climate, season, month, dayShare, realSnow) : null;
   return {
-    at: getStage(season, share),
-    isMild: season === "mildWinter",
+    ...(year ?? { at: getStage(season, share), isMild: season === "mildWinter" }),
     snowfall: freshSnow,
     // Only the sea stays open: a lake and a river freeze.
     canFreeze: getShownWaterKind() !== "sea",

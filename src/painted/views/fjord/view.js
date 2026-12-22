@@ -8,6 +8,8 @@ export const fjord = {
   id: "fjord",
   isWhole: true,
   hasBirds: true,
+  // The mountains stay white when no snow lies by the water.
+  hasHighTops: true,
   // A narrow screen shows the part around this column: the lighthouse and the boathouses.
   focus: 258,
   water: SEA,

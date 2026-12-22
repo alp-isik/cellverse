@@ -3,6 +3,7 @@
 // the first snow and 4 deep winter. Where it is warm all year, a view follows the rain instead: a wet and a dry season.
 
 import { clamp } from "./engine/math.js";
+import { getSeason } from "./engine/season.js";
 
 // How a season goes from its first day (share 0) to its last one (share 1): [share, stage]. In its middle it looks most
 // like itself: a season button moves the date there.
@@ -19,7 +20,7 @@ const COURSES = {
   autumn: [
     [0, 1.4],
     [0.5, 2],
-    [1, 2.5],
+    [1, 2.9],
   ],
   winter: [
     [0, 3],
@@ -45,6 +46,26 @@ function mixMonths(values, when) {
   const first = Math.floor(when - 0.5);
   const share = when - 0.5 - first;
   return getOfMonth(values, first) * (1 - share) + getOfMonth(values, first + 1) * share;
+}
+
+// The moment that a season shows, in months since 1 January: now, or its middle when the date is in another season (in a tour).
+// null when the place does not have the season.
+export function getSeasonMoment(monthSeasons, season, month, dayShare) {
+  return monthSeasons[month] === season ? month + dayShare : getSeasonMiddle(monthSeasons, season);
+}
+
+function getSeasonMiddle(monthSeasons, season) {
+  const first = monthSeasons.findIndex(
+    (own, at) => own === season && getOfMonth(monthSeasons, at - 1) !== season,
+  );
+  if (first < 0) {
+    return null;
+  }
+  let length = 1;
+  while (getOfMonth(monthSeasons, first + length) === season) {
+    length += 1;
+  }
+  return (first + length / 2) % 12;
 }
 
 // The rain and snow of the months under zero, in mm: how deep the snow of the winter gets.
@@ -87,6 +108,92 @@ export function getStage(season, share) {
     stage = from + (to - from) * clamp((share - fromShare) / (toShare - fromShare));
   }
   return toStep(stage);
+}
+
+// Snow lies where the mean of the days is under 1.5 degrees C, and covers all at -2.5. What fell before melts slowly.
+const LYING_SNOW = { from: -1.5, full: 2.5 };
+const MELT_MONTHS = 0.6;
+// A winter with less rain and snow than this, in mm, is too dry for a white ground.
+const WHITE_WINTER_MM = 45;
+// A lake or a river freezes by the mean of a month, as in getIceMonths.
+const LAKE_FREEZING = { from: 0.5, full: 4, melt: 5 };
+// A winter with less snow than usual is a mild one: up to so many degrees warmer.
+const MILDER = 3;
+// The buds of the trees open when the days are this warm, or earlier where the summer is cool: UNDER_SUMMER degrees under its
+// warmest month. Grass is green so many degrees before, and all leaves are out so many after.
+const BUDS_OPEN = 8;
+const UNDER_SUMMER = 7;
+const WAKING_DEGREES = 4;
+// A mild winter with green grass turns into spring only when the buds swell.
+const MILD_WAKING = 0.25;
+// Where the coldest month is this warm, the trees are gums, figs and laurels: green all year.
+const EVERGREEN_FROM = 10;
+// What people wear there: a cool month (stage 0.35), or a warm one (1).
+const EVERGREEN_STAGE = 0.35;
+const COOL_MONTH = 12;
+const HOT_MONTH = 20;
+
+// How much snow usually lies, from 0 to 1. when: months since 1 January.
+export function getUsualSnow(monthTemperatures, monthRain, when) {
+  const winterRain = monthRain.reduce(
+    (sum, rain, at) => sum + rain * getShare(-monthTemperatures[at], { from: -1.5, full: 0 }),
+    0,
+  );
+  const temperature = Math.min(
+    mixMonths(monthTemperatures, when),
+    mixMonths(monthTemperatures, when - MELT_MONTHS),
+  );
+  return toStep(getShare(-temperature, LYING_SNOW) * clamp(winterRain / WHITE_WINTER_MM));
+}
+
+// The year of a place with 4 seasons, by how warm its months usually are: the stage for engine/season.js. The season and its
+// share give the leaves of autumn. realSnow: how much lies now, from 0 to 1, or null when it is not known. month counts from
+// 0, and dayShare is how much of it has passed. null for a season that the place does not have.
+export function getTemperateYear(
+  { monthTemperatures, monthRain, monthSeasons },
+  season,
+  month,
+  dayShare,
+  realSnow,
+) {
+  const climateSeason = season === "mildWinter" ? "winter" : season;
+  const when = getSeasonMoment(monthSeasons, climateSeason, month, dayShare);
+  if (when === null) {
+    return null;
+  }
+  const temperature = mixMonths(monthTemperatures, when);
+  const usualSnow = getUsualSnow(monthTemperatures, monthRain, when);
+  const milder = realSnow === null ? 0 : MILDER * Math.max(0, usualSnow - realSnow);
+  const months = monthTemperatures.map((own) => own + milder);
+  const water = {
+    snow: usualSnow,
+    frost: toStep(mixMonths(getIceMonths(months, LAKE_FREEZING, 0), when)),
+  };
+  if (Math.min(...monthTemperatures) >= EVERGREEN_FROM) {
+    const warmth = getShare(temperature, { from: COOL_MONTH, full: HOT_MONTH });
+    return { at: toStep(EVERGREEN_STAGE + (1 - EVERGREEN_STAGE) * warmth), ...water };
+  }
+  const at = getStage(season, getSeasonShare(monthSeasons, climateSeason, month, dayShare));
+  const isMild = season === "mildWinter";
+  return { at, isMild, ...water, ...getWaking(monthTemperatures, season, when) };
+}
+
+// How far the plants wake up after the winter, for engine/season.js: { waking }, with { at, isMild } when it is spring for them
+// before the winter ends. {} while they sleep, and from the warmest month on. season, when: as above.
+export function getWaking(monthTemperatures, season, when) {
+  const getAt = (moment) => mixMonths(monthTemperatures, moment);
+  if (getAt(when + 0.3) <= getAt(when - 0.3)) {
+    return {};
+  }
+  const buds = Math.min(BUDS_OPEN, Math.max(...monthTemperatures) - UNDER_SUMMER);
+  const waking = toStep(
+    getShare(getAt(when), { from: buds - WAKING_DEGREES, full: buds + WAKING_DEGREES }),
+  );
+  const isWinter = season === "winter" || season === "mildWinter";
+  if (!isWinter) {
+    return { waking };
+  }
+  return waking <= (season === "winter" ? 0 : MILD_WAKING) ? {} : { at: 0, isMild: false, waking };
 }
 
 // Where the winter is green and the summer dry, like around the Mediterranean Sea: [months since 1 January, stage]. 0 is
@@ -183,6 +290,15 @@ const THIN_SNOW_STAGE = 3.12;
 const DEEP_SNOW_STAGE = 4;
 // At so many degrees under zero all water is ice.
 const HARD_FROST = 12;
+
+// The nights of the steppe are so cold that snow lies as in a place that is so many degrees colder.
+const COLD_NIGHTS = 3;
+
+// How much snow usually lies in the steppe, from 0 to 1. mostSnow: see getSteppeYear. when: months since 1 January.
+export function getSteppeSnow(monthTemperatures, monthRain, mostSnow, when) {
+  const nights = monthTemperatures.map((temperature) => temperature - COLD_NIGHTS);
+  return Math.min(getSeason({ at: mostSnow }).snow, getUsualSnow(nights, monthRain, when));
+}
 
 // The year of the steppe: { dry, frost, mostSnow }. dry goes from 0 (the short green time) to 1 (gold grass, from summer
 // to the next spring). frost goes from 0 to 1. mostSnow is the stage that its winter reaches (see COURSES). month counts

@@ -32,6 +32,7 @@ afterEach(() => {
     windSpeed: 0,
     windFrom: null,
     clouds: null,
+    snowDepth: null,
   });
 });
 
@@ -114,8 +115,12 @@ describe("the weather codes", () => {
   });
 
   // On Christmas Eve there are 5 cm of snow or more at Blindern in Oslo in 43 of 100 years (MET Norway, 1991-2020).
-  it.fails("KNOWN: asks how much snow lies on the ground", async () => {
-    expect((await getPicture(61)).asked).toContain("snow_depth");
+  it("asks how much snow lies on the ground", async () => {
+    expect((await getPicture(61, { snow_depth: 0.05 })).asked).toContain("snow_depth");
+    expect(weather.snowDepth).toBe(0.05);
+    // Not every answer has it.
+    await getPicture(61);
+    expect(weather.snowDepth).toBe(null);
   });
 });
 
