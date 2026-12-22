@@ -1,0 +1,114 @@
+// Which painted view a place gets: by its land, its climate and its size.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getPaintedScene } from "../src/painted/painted-scenes.js";
+import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
+import { hasCoolSummerAt, hasLeafyForestAt } from "../src/place/climate.js";
+import { getLandAt } from "../src/place/land.js";
+import { place } from "../src/place/place.js";
+
+vi.mock("../src/painted/painted-pictures.js", () => ({ hasGraphicsCard: vi.fn() }));
+vi.mock("../src/place/climate.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  hasCoolSummerAt: vi.fn(),
+  hasLeafyForestAt: vi.fn(),
+}));
+vi.mock("../src/place/land.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  getLandAt: vi.fn(),
+}));
+
+const FAR = Infinity;
+const FJORD = { seaKm: 0, lakeKm: FAR, riverKm: FAR, reliefM: 900 };
+const FLAT_COAST = { seaKm: 1, lakeKm: FAR, riverKm: FAR, reliefM: 40 };
+const INLAND = { seaKm: 90, lakeKm: 9, riverKm: 9, reliefM: 120 };
+const BY_A_LAKE = { seaKm: 90, lakeKm: 0.2, riverKm: 9, reliefM: 120 };
+const SEASONS = ["spring", "autumn", "winter", "mildWinter"];
+
+function getViewOf(sceneName) {
+  return getPaintedScene(sceneName)?.view.id ?? null;
+}
+
+describe("getPaintedScene", () => {
+  const cityBefore = place.city;
+
+  beforeEach(() => {
+    hasGraphicsCard.mockReturnValue(true);
+    hasCoolSummerAt.mockReturnValue(true);
+    hasLeafyForestAt.mockReturnValue(true);
+    place.city = { name: "Small", population: 3000 };
+  });
+
+  afterEach(() => {
+    place.city = cityBefore;
+    history.replaceState(null, "", "/");
+  });
+
+  it("shows the fjord on a steep, cool coast in every season", () => {
+    getLandAt.mockReturnValue(FJORD);
+    for (const name of [...SEASONS, "summer"]) {
+      expect(getViewOf(name)).toBe("fjord");
+    }
+  });
+
+  it("shows the beach on a flat coast, and on a steep one with hot summers", () => {
+    getLandAt.mockReturnValue(FLAT_COAST);
+    expect(getViewOf("summer")).toBe("beach");
+    expect(getViewOf("winter")).toBe("beach");
+    getLandAt.mockReturnValue(FJORD);
+    hasCoolSummerAt.mockReturnValue(false);
+    expect(getViewOf("summer")).toBe("beach");
+  });
+
+  it("shows the forest far from any water, only where leafy forests grow", () => {
+    getLandAt.mockReturnValue(INLAND);
+    expect(getViewOf("summerLake")).toBe("forest");
+    expect(getViewOf("winter")).toBe("forest");
+    hasLeafyForestAt.mockReturnValue(false);
+    expect(getViewOf("winter")).toBe("lake");
+  });
+
+  it("shows the lake park by a lake, and in a big city in every season but the summer by the sea", () => {
+    getLandAt.mockReturnValue(BY_A_LAKE);
+    expect(getViewOf("summerLake")).toBe("lake");
+    place.city = { name: "Big", population: 700000 };
+    getLandAt.mockReturnValue(FJORD);
+    for (const name of SEASONS) {
+      expect(getViewOf(name)).toBe("lake");
+    }
+    expect(getViewOf("summer")).toBe("fjord");
+  });
+
+  it("shows the lake park while the land is not known", () => {
+    getLandAt.mockReturnValue(null);
+    expect(getViewOf("winter")).toBe("lake");
+  });
+
+  it("needs a graphics card for all but the lake park", () => {
+    hasGraphicsCard.mockReturnValue(false);
+    getLandAt.mockReturnValue(FJORD);
+    expect(getViewOf("winter")).toBe("lake");
+    expect(getViewOf("summer")).toBe(null);
+  });
+
+  it("gives each scene its season", () => {
+    getLandAt.mockReturnValue(FJORD);
+    expect(getPaintedScene("mildWinter").season).toBe("mildWinter");
+    expect(getPaintedScene("summer").season).toBe("summer");
+  });
+
+  it("leaves the other scenes drawn, and all of them with ?painted=off", () => {
+    getLandAt.mockReturnValue(FJORD);
+    for (const name of ["bay", "harbour", "desert", "rainforest", null]) {
+      expect(getPaintedScene(name)).toBe(null);
+    }
+    history.replaceState(null, "", "/?painted=off");
+    expect(getPaintedScene("winter")).toBe(null);
+  });
+
+  it("shows the view of ?view= at every place", () => {
+    getLandAt.mockReturnValue(FLAT_COAST);
+    history.replaceState(null, "", "/?view=forest");
+    expect(getViewOf("winter")).toBe("forest");
+  });
+});

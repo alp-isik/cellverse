@@ -1,0 +1,36 @@
+// A wide beach, seen from the shallow surf: waves run in, wash back, and leave wet sand that mirrors the sky.
+// Places are in units, see engine/grid.js.
+
+import { SURF } from "../../whole/shaders/surf.js";
+import { getWalkerArt } from "../../whole/art.js";
+import { makeLife } from "./life.js";
+
+function getArt(quality) {
+  const at = (name) => new URL(`./${quality}/${name}`, import.meta.url).href;
+  return {
+    painting: at("painting.webp"),
+    mask: at("mask.webp"),
+    more: at("more.webp"),
+    sprites: at("sprites.webp"),
+    list: at("sprites.json"),
+    ...getWalkerArt(),
+  };
+}
+
+export const beach = {
+  id: "beach",
+  title: "Sea beach",
+  isWhole: true,
+  getArt,
+  water: SURF,
+  // The painted colors of the wet sand and of shallow water, for the waves.
+  sand: [0.65, 0.56, 0.58],
+  shallow: [0.26, 0.66, 0.7],
+  horizon: 207.5,
+  air: [0.5, 0.6, 0.72, 26],
+  mist: 0.7,
+  lamps: [],
+  // How dark the shadows of clouds are.
+  cloudShade: 0.3,
+  makeLife,
+};

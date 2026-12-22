@@ -433,3 +433,33 @@ export function isMediterraneanWith(monthTemperatures, monthRain) {
   }
   return true;
 }
+
+// A forest of old oaks with moss and ferns, like in Norway, Germany or Japan: warm enough in summer, not hot all year,
+// not the cold taiga with its thin spruces, and with rain enough for big trees.
+const LEAFY_WARMEST_FROM = 14;
+const LEAFY_COLDEST_UNDER = 12;
+const LEAFY_YEAR_FROM = 3;
+
+// True when these month means and month rain in mm make a leafy forest. Not on the dry hills of a Mediterranean place.
+// False when the rain is not known (null).
+export function isLeafyForestWith(monthTemperatures, monthRain) {
+  if (monthRain === null || isMediterraneanWith(monthTemperatures, monthRain)) {
+    return false;
+  }
+  const yearRain = monthRain.reduce((sum, rain) => sum + rain, 0);
+  return (
+    Math.max(...monthTemperatures) >= LEAFY_WARMEST_FROM &&
+    Math.min(...monthTemperatures) < LEAFY_COLDEST_UNDER &&
+    getYearMean(monthTemperatures) >= LEAFY_YEAR_FROM &&
+    yearRain >= getDryLimitMm(monthTemperatures, monthRain)
+  );
+}
+
+// A coast with cool summers, like Norway, Scotland, Alaska or the south of New Zealand: heather, low pines and wooden
+// boathouses fit there. A warm steep coast, like Amalfi or Hong Kong, looks different. So does a coast of ice.
+const COOL_WARMEST = { from: 7, under: 19 };
+
+export function hasCoolSummerWith(monthTemperatures) {
+  const warmest = Math.max(...monthTemperatures);
+  return warmest >= COOL_WARMEST.from && warmest < COOL_WARMEST.under;
+}

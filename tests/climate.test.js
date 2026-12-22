@@ -4,6 +4,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getPlaceSeasons } from "../src/place/climate.js";
 import {
+  hasCoolSummerWith,
+  isLeafyForestWith,
   getBeachTreesWith,
   hasDrySummer,
   getMiddleMonthOf,
@@ -381,5 +383,29 @@ describe("getPlaceSeasons on the next visit", () => {
     vi.stubGlobal("fetch", nextFetch);
     expect(nextVisit.getPlaceSeasons(21.43, 65.87)).not.toBe(null);
     expect(nextFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("the climate of a painted view", () => {
+  const OSLO_RAIN = [55, 40, 48, 48, 60, 75, 85, 95, 85, 90, 80, 60];
+
+  it("grows leafy forests in Oslo, not in a rainforest, on dry hills or in a desert", () => {
+    expect(isLeafyForestWith(MONTH_TEMPERATURES.oslo, OSLO_RAIN)).toBe(true);
+    expect(isLeafyForestWith(MONTH_TEMPERATURES.singapore, OSLO_RAIN)).toBe(false);
+    for (const { temperatures, rain } of [GRID_CLIMATES.rome, GRID_CLIMATES.cairo]) {
+      expect(isLeafyForestWith(temperatures, rain)).toBe(false);
+    }
+    expect(isLeafyForestWith(MONTH_TEMPERATURES.oslo, null)).toBe(false);
+  });
+
+  it("has no leafy forest in the taiga, where the winter is long and hard", () => {
+    const yakutsk = [-38, -33, -20, -5, 7, 16, 19, 15, 6, -8, -28, -37];
+    expect(isLeafyForestWith(yakutsk, OSLO_RAIN)).toBe(false);
+  });
+
+  it("finds a cool summer in Oslo, not in Rome, and not on a coast of ice", () => {
+    expect(hasCoolSummerWith(MONTH_TEMPERATURES.oslo)).toBe(true);
+    expect(hasCoolSummerWith(GRID_CLIMATES.rome.temperatures)).toBe(false);
+    expect(hasCoolSummerWith(new Array(12).fill(-2))).toBe(false);
   });
 });

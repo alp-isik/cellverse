@@ -14,7 +14,9 @@ import { NO_FILE } from "./block-files.js";
 import { getGridClimateAt } from "./climate-grid.js";
 import {
   getBeachTreesWith,
+  hasCoolSummerWith,
   isHotDesertWith,
+  isLeafyForestWith,
   isMediterraneanWith,
   isMildWinterWith,
   isRainforestWith,
@@ -321,4 +323,14 @@ export function hasHotDesertAt(latitude, longitude) {
 // True when the place has a Mediterranean summer. False while its climate is not known.
 export function hasMediterraneanAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, isMediterraneanWith);
+}
+
+// True when old leafy forests grow at the place. False while its climate is not known.
+export function hasLeafyForestAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, isLeafyForestWith);
+}
+
+// True when the summer of the place is cool. False while its climate is not known.
+export function hasCoolSummerAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, hasCoolSummerWith);
 }

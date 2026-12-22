@@ -7,6 +7,8 @@ import { getCoverScale } from "../world/drawing/canvas.js";
 import { loadFigures, loadPieces } from "./engine/art.js";
 import { HEIGHT, WIDTH } from "./engine/grid.js";
 import { makeScene } from "./engine/scene.js";
+import { loadWholeArt } from "./whole/art.js";
+import { makeWholeScene } from "./whole/scene.js";
 import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
 
 const background = document.getElementById("background");
@@ -48,10 +50,26 @@ function hasWebGl() {
 
 let canUseWebGl = null;
 
+// A view that is one whole painting needs the graphics card (see painted-scenes.js).
+export function hasGraphicsCard() {
+  canUseWebGl ??= hasWebGl();
+  return canUseWebGl;
+}
+
 // Without the graphics card, only the coarse picture is fast enough.
 export function getShownQuality() {
-  canUseWebGl ??= hasWebGl();
-  return canUseWebGl ? getPaintedSetting("quality") : "pixel";
+  return hasGraphicsCard() ? getPaintedSetting("quality") : "pixel";
+}
+
+// A view of many painted pieces, like the lake.
+async function makePiecesScene(view, quality, canvas) {
+  const [pieces, sky, figures] = await Promise.all([
+    loadPieces(view.getArt(quality)),
+    loadPieces(getSharedArt("sky", quality)),
+    loadFigures(getSharedArt("people", quality)),
+  ]);
+  const art = { view: pieces, sky, figures };
+  return makeScene(view, art, { quality, canvas, isFlat: !canUseWebGl });
 }
 
 async function load(view, quality) {
@@ -60,17 +78,14 @@ async function load(view, quality) {
   const entry = { canvas: null, scene: null, failures, failedAt: null };
   pictures.set(key, entry);
   try {
-    const [pieces, sky, figures] = await Promise.all([
-      loadPieces(view.getArt(quality)),
-      loadPieces(getSharedArt("sky", quality)),
-      loadFigures(getSharedArt("people", quality)),
-    ]);
     const canvas = document.createElement("canvas");
     canvas.className = "painted-view";
+    canvas.dataset.view = view.id;
     canvas.setAttribute("aria-hidden", "true");
     canvas.hidden = true;
-    const art = { view: pieces, sky, figures };
-    const scene = await makeScene(view, art, { quality, canvas, isFlat: !canUseWebGl });
+    const scene = view.isWhole
+      ? await makeWholeScene(view, await loadWholeArt(view.getArt(quality)), { quality, canvas })
+      : await makePiecesScene(view, quality, canvas);
     Object.assign(entry, { canvas, scene });
     background.before(canvas);
     // The browser can take the graphics card away, for example after a sleep. Then the view starts again.
@@ -126,20 +141,22 @@ export function hasPaintedFailed(view) {
 // scene tells about its light, for the sound.
 export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
   const { canvas, scene } = getPicture(view);
-  const { width, height, unit } = scene.grid;
+  const { unit } = scene.grid;
+  // The cells of a display mode count whole pixels.
+  const wholeUnit = Math.floor(unit);
   const scale = getCoverScale();
   const shown = isWhole
     ? { width: WIDTH, height: HEIGHT }
     : { width: window.innerWidth / scale, height: window.innerHeight / scale };
   setCanvasSize(
     canvas,
-    isWhole ? width : window.innerWidth * window.devicePixelRatio,
-    isWhole ? height : window.innerHeight * window.devicePixelRatio,
+    isWhole ? WIDTH * wholeUnit : window.innerWidth * window.devicePixelRatio,
+    isWhole ? HEIGHT * wholeUnit : window.innerHeight * window.devicePixelRatio,
   );
   const nowMs = performance.now();
   const isResting = shownPicture?.canvas === canvas && nowMs - lastDrawnMs < FLAT_EVERY_MS;
   if (!canUseWebGl && isResting && !isAtOnce && tiltUnits === 0) {
-    return { canvas, unit, info: null };
+    return { canvas, unit: wholeUnit, info: null };
   }
   const info = scene.draw({
     ...state,
@@ -159,7 +176,7 @@ export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
     canvas.hidden = false;
     shownPicture = { canvas };
   }
-  return { canvas, unit, info };
+  return { canvas, unit: wholeUnit, info };
 }
 
 function setCanvasSize(canvas, width, height) {

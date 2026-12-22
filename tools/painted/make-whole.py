@@ -1,0 +1,53 @@
+"""Makes the art of a view that is one whole painting: src/painted/views/<view>/fine and pixel.
+
+    python tools/painted/make-whole.py fjord <folder with the paintings>
+
+The paintings are not in this repo. Each view has a list of its own, like fjord_painting.py: what each part of the
+painting is, and where the sprites lie on their sheets. How to make one: docs/painted-views.md.
+"""
+
+import importlib
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from whole_painting import Painting, cut_frame, cut_sprite, pack_sprites
+
+VIEWS = Path(__file__).parents[2] / 'src/painted/views'
+
+
+def read(folder, name):
+    return np.array(Image.open(folder / name).convert('RGB'))
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    name, folder = sys.argv[1], Path(sys.argv[2])
+    view = importlib.import_module(f'{name}_painting')
+    painting = Painting(cut_frame(read(folder, view.PAINTING)))
+    bare = cut_frame(read(folder, view.BARE)) if view.BARE else None
+    view.describe(painting)
+    painting.write(VIEWS / name, bare)
+    sheets, images = {}, {}
+    for piece, (sheet, box, unit, *detail) in view.SPRITES.items():
+        if sheet not in sheets:
+            sheets[sheet] = read(folder, sheet)
+        more = detail[0] if detail else 1
+        # A piece can be a part of another one: its list paints over the rest.
+        paint_over = view.PARTS.get(piece, lambda rgb: rgb)
+        image, middle, place = cut_sprite(
+            paint_over(sheets[sheet]),
+            box,
+            unit / more,
+            piece in view.GREEN_SPRITES,
+            view.MIDDLES.get(piece),
+        )
+        images[piece] = image, more, middle, place
+    if images:
+        pack_sprites(images, VIEWS / name)
+
+
+main()
