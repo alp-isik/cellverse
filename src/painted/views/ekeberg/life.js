@@ -144,7 +144,7 @@ export function makeLife({ stage, art }) {
           ]),
         ],
       },
-      sounds: { leaves: 0.55 },
+      sounds: { isSilentNight: true, leaves: 0.55 },
     };
   }
 

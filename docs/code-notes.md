@@ -30,7 +30,7 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 - `engine/` holds what all views share (the start of WebGL, the sky, the clouds, the stars, the wind, the season) and the older engine of the lake park. Both take the same state and give `{ draw, grid }` (`painted-pictures.js`).
 - What lives in a view has no memory: every place follows from the clock (`views/*/life.js`), so a frame never depends on the one before.
 - The clouds are real shapes in the air. Their picture is made in 10 strips over 10 frames (`engine/cloud-maker.js`), so it costs little.
-- The sound follows the picture (`sound/soundscape.js`). A file in `sound/recordings/` plays by itself.
+- The sound follows the picture (`sound/soundscape.js`). All sounds are recordings, cut by `tools/sound/make-recordings.py`. What has none is silent. A recording loads when it is first heard. `VOLUME` in `sound.js` is how loud all of it is together.
 - Without a graphics card, every place shows the sky view, coarse and once a second: the processor draws it. Without WebGL 2 the plain sky stays, with a note (`ui/no-picture-note.js`), and the globe is coarse. `?webgl=software` counts the processor as a card.
 
 How to make one: [painted-views.md](painted-views.md).

@@ -147,6 +147,22 @@
       </svg>
     </button>
 
+    <!-- Sound, off at every start (see ui/sound-button.js). -->
+    <button
+      id="sound-button"
+      class="glass round-button"
+      type="button"
+      aria-label="Sound"
+      aria-pressed="false"
+      title="Sound (A)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.5 9.5v5H7l4.5 4v-13L7 9.5Z" />
+        <path class="is-on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" />
+        <path class="is-off" d="m15.5 9.5 5 5M20.5 9.5l-5 5" />
+      </svg>
+    </button>
+
     <!-- The one menu, for everything (see ui/menu/menu.js). It is closed until somebody opens it, with this
          button or with H, and goes away by itself. -->
     <button
@@ -200,7 +216,7 @@
           aria-selected="false"
           tabindex="-1"
           aria-controls="settings-rows"
-          title="The sound, the picture, the clock, the keys, and who made it"
+          title="The picture, the clock, the keys, and who made it"
         >
           Settings <span class="key" aria-hidden="true">O</span>
         </button>
@@ -306,19 +322,6 @@
           hidden
         >
           <div class="settings-list" id="settings-list">
-            <div class="menu-row">
-              <span class="menu-label" aria-hidden="true">Sound</span>
-              <div class="menu-options" role="group" aria-label="Sound">
-                <button type="button" data-sound="off">Off</button>
-                <button
-                  type="button"
-                  data-sound="on"
-                  title="Wind, water, rain and an owl, in the painted scenes"
-                >
-                  On
-                </button>
-              </div>
-            </div>
             <!-- How the paintings look (see painted-rows.js). -->
             <div class="menu-row">
               <span class="menu-label" aria-hidden="true">Quality</span>

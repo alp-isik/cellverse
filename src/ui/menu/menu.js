@@ -1,6 +1,6 @@
 // The one menu of the page, in the lower right corner, for every visitor. It is closed until somebody opens it, with
 // its button or with a key, and goes away by itself (see menu-rest.js). It has 3 tabs: Globe and Scene, which share
-// the rows of the time (see world-tab.js, tour-row.js and sky-row.js), and Settings, with the sound and the picture (see
+// the rows of the time (see world-tab.js, tour-row.js and sky-row.js), and Settings, with the picture (see
 // painted-rows.js), the time format, the keys and About. This file opens
 // and closes the menu, opens the tabs, switches the view, and handles the keys.
 // The Globe and Scene tabs are also the switch of the view (see globe.js), and the lit one always matches the view on
@@ -28,6 +28,7 @@ import {
   togglePause,
 } from "./world-tab.js";
 import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
+import { toggleSound } from "../sound-button.js";
 
 const menu = document.getElementById("menu");
 const menuButton = document.getElementById("menu-button");
@@ -176,6 +177,8 @@ function handleKey(event) {
     togglePause();
   } else if (key === "h") {
     setMenuOpen(menu.hidden);
+  } else if (key === "a") {
+    toggleSound();
   } else if (key === "g") {
     toggleView();
   } else if (key === "s") {
