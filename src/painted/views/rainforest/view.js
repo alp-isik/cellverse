@@ -7,6 +7,7 @@ import { makeLife } from "./life.js";
 
 export const rainforest = {
   id: "rainforest",
+  name: "A rainforest",
   isWhole: true,
   hasBare: true,
   // High and low water, from the rain of the place (see painted-state.js).

@@ -7,6 +7,7 @@ import { FAR_ROW, HORIZON, POLES } from "./places.js";
 
 export const akerbrygge = {
   id: "akerbrygge",
+  name: "Aker Brygge",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,

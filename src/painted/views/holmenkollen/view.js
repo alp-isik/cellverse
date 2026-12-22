@@ -7,6 +7,7 @@ import { HORIZON } from "./places.js";
 
 export const holmenkollen = {
   id: "holmenkollen",
+  name: "Holmenkollen",
   isWhole: true,
   hasBare: true,
   hasBirds: true,

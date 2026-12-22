@@ -9,6 +9,7 @@ import {
   getCountryOfTimeZone,
   getStyleOfLanguage,
   getTimeFormat,
+  getTimeParts,
   getVisitorStyle,
   readSavedTimeFormat,
   setTimeFormat,
@@ -32,6 +33,21 @@ describe("the time of day in the visitor's style", () => {
   it("writes midnight as 12 AM and noon as 12 PM", () => {
     expect(formatTimeOfDay(0, 30, undefined, US)).toBe("12:30 AM");
     expect(formatTimeOfDay(12, 0, undefined, US)).toBe("12:00 PM");
+  });
+
+  it("gives the title the time in its parts", () => {
+    expect(getTimeParts(9, 5, 7, NORWAY)).toEqual({
+      hours: "09",
+      minutes: "05",
+      seconds: "07",
+      period: "",
+    });
+    expect(getTimeParts(15, 45, 0, US)).toEqual({
+      hours: "3",
+      minutes: "45",
+      seconds: "00",
+      period: "PM",
+    });
   });
 });
 

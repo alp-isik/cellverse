@@ -7,6 +7,7 @@ import { HORIZON, LAMPS } from "./places.js";
 
 export const karljohan = {
   id: "karljohan",
+  name: "Karl Johans gate",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,

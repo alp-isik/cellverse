@@ -8,6 +8,7 @@ import { HORIZON } from "./places.js";
 
 export const ekeberg = {
   id: "ekeberg",
+  name: "The view from Ekeberg",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
