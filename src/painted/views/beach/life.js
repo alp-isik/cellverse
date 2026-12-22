@@ -74,11 +74,14 @@ const isOnDrySand = (x, foot) => x > 510 + (foot - 244) * 1.354;
 export function makeLife({ stage, art, screen }) {
   const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
   const visitors = makeBeachVisitors();
-  const drawGulls = makeGulls(stage, {
-    count: 4,
-    perches: PERCHES,
-    sky: { top: 44, bottom: 176, far: getDepth(3), size: 0.8 },
-  });
+  const drawGulls = makeGulls(
+    { stage, art, horizon: HORIZON },
+    {
+      count: 4,
+      perches: PERCHES,
+      sky: { top: 44, bottom: 176, far: getDepth(3), size: 0.8 },
+    },
+  );
 
   // The wet sand gives everybody a mirror image, and the sun a shadow. Snow has no mirror image.
   const getGround = ({ hour, sun, season }, { x, foot }) => ({
@@ -271,7 +274,9 @@ export function makeLife({ stage, art, screen }) {
     const bigWave =
       openSea >= OPEN_OCEAN ? drawBigWave(stage, { ...WAVE_WAY, hasSurfer }, now) : NO_WAVE;
     drawGulls(now);
-    drawPipers(now);
+    if (now.shows("pipers")) {
+      drawPipers(now);
+    }
     if (now.trees === "palms") {
       drawPalms(now);
     }

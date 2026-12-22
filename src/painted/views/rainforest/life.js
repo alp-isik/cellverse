@@ -566,7 +566,11 @@ export function makeLife({ stage }) {
     drawClouds(stage, CLOUDS, now);
     drawShower(stage, { top: 84, foot: 121.5, amount: 0.5 + 0.5 * (1 - season.dry) }, now);
     drawKitchenSmoke(now);
-    Object.keys(BOATS).forEach((name, i) => drawBoat(name, BOATS[name], i, now));
+    Object.keys(BOATS).forEach((name, i) => {
+      if (now.shows(name)) {
+        drawBoat(name, BOATS[name], i, now);
+      }
+    });
     for (const event of getMoments(
       moments,
       time,

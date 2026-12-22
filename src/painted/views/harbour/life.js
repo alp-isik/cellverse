@@ -79,11 +79,14 @@ const isHot = ({ at }) => at > 0.7 && at < 1.35;
 export function makeLife({ stage, art, screen }) {
   const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
   const visitors = makeHarbourVisitors();
-  const drawGulls = makeGulls(stage, {
-    count: 4,
-    perches: PERCHES,
-    sky: { top: 30, bottom: 170, far: getDepth(4), size: 0.8 },
-  });
+  const drawGulls = makeGulls(
+    { stage, art, horizon: HORIZON },
+    {
+      count: 4,
+      perches: PERCHES,
+      sky: { top: 30, bottom: 170, far: getDepth(4), size: 0.8 },
+    },
+  );
 
   // The wet stones mirror everybody who stands on them.
   const getGround = ({ hour, sun, wet }, x) => ({
@@ -334,7 +337,9 @@ export function makeLife({ stage, art, screen }) {
       drawStool(now);
     }
     drawVisitors(now);
-    drawCat(now);
+    if (now.shows("cat")) {
+      drawCat(now);
+    }
     drawLamps(now);
     // Small waves clap against the wall of the quay.
     const clap = 0.5 + 0.5 * Math.sin(time * 1.25) * Math.sin(time * 0.37 + 2);

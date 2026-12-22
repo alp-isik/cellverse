@@ -33,7 +33,7 @@ const TEXTURES = [
   "uPuppets",
 ];
 // The pictures of the parts of the puppets, for their own program.
-const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors"];
+const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
 const PICTURE_SLOT = TEXTURES.length;
 const FIRST_PUPPET_SLOT = PICTURE_SLOT + 1;
 
@@ -41,12 +41,13 @@ const FIRST_PUPPET_SLOT = PICTURE_SLOT + 1;
 // code of the water of the view (shaders/sea.js and others).
 export async function createWholeScreen(canvas, grid, { art, artScale, water }) {
   const gl = openCanvas(canvas);
+  const hasPuppets = art.people !== undefined || art.birds !== undefined;
   const [land, sprites, front, shower, puppets] = await makePrograms(gl, [
     [CORNERS, getLandProgram(water)],
     [SPRITE_CORNERS, SPRITES],
     [CORNERS, FRONT],
     [CORNERS, SHOW],
-    ...(art.people ? [[PUPPET_CORNERS, PUPPETS]] : []),
+    ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
   ]);
   const painters = [land, sprites, front];
   const empty = gl.createVertexArray();
@@ -62,7 +63,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   sendPicture("uFigures", art.figures, {});
   let cityTexture = sendPicture("uCity", undefined, {});
   let cityVersion = null;
-  const puppetSheet = art.people ? startPuppets() : null;
+  const puppetSheet = hasPuppets ? startPuppets() : null;
   const list = makeSpriteList();
   setValues({
     uSize: { integers: [grid.width, grid.height] },

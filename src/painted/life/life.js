@@ -73,17 +73,22 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit }) {
       isFrozen: season.ice > 0.15,
       isWet: weather.rain > 0.4 || weather.isStormy,
     });
-    const events = getMoments(moments, time, {
-      night: hour.night,
-      lowSun: hour.lowSun,
-      ice: season.ice,
-      isWarm: season.isWarm,
-      isRough,
-    });
+    const events = getMoments(
+      moments,
+      time,
+      {
+        night: hour.night,
+        lowSun: hour.lowSun,
+        ice: season.ice,
+        isWarm: season.isWarm,
+        isRough,
+      },
+      now.shows,
+    );
     const rings = [];
 
     drawChimneySmoke(now);
-    if (season.ice < 0.1) {
+    if (season.ice < 0.1 && now.shows("ducks")) {
       const feeding = now.shows("people") ? visits.getFeeding(time) : null;
       rings.push(...waterLife.drawDucks(field, view.ducks, time, { feeding, getShift }));
     }

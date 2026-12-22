@@ -13,7 +13,7 @@ layout(location = 2) in float aRow;
 layout(location = 3) in vec4 aColor;
 out vec2 vSheet;
 flat out int vRow;
-flat out vec4 vColor;
+out vec4 vColor;
 void main() {
   vSheet = aSheet;
   vRow = int(floor(aRow + 0.5));
@@ -23,15 +23,15 @@ void main() {
 
 // A row from 0 on: the part holds numbers, and the row of the palettes has their colors. -1: a part in its own colors, and
 // -2: the shape of a part of numbers, in one color. -3: the shape of a part in its own colors. -4: a part in its own light and
-// shade, dyed in one color.
+// shade, dyed in one color. -5: a part of a bird. -6: one flat color.
 export const PUPPETS = `#version 300 es
 precision highp float;
 precision highp int;
 in vec2 vSheet;
 flat in int vRow;
-flat in vec4 vColor;
+in vec4 vColor;
 out vec4 color;
-uniform sampler2D uPeople, uThings, uPuppetColors;
+uniform sampler2D uPeople, uThings, uPuppetColors, uBirds;
 vec4 colorAt(ivec2 place) {
   int value = int(texelFetch(uPeople, place, 0).r * 255.0 + 0.5);
   if (value == 0) return vec4(0.0);
@@ -39,7 +39,12 @@ vec4 colorAt(ivec2 place) {
 }
 void main() {
   vec4 own;
-  if (vRow == -1 || vRow < -2) {
+  if (vRow == -6) {
+    own = vec4(1.0);
+  } else if (vRow == -5) {
+    own = texture(uBirds, vSheet / vec2(textureSize(uBirds, 0)));
+    own.a = smoothstep(0.25, 0.75, own.a);
+  } else if (vRow == -1 || vRow < -2) {
     own = texture(uThings, vSheet / vec2(textureSize(uThings, 0)));
     own.a = smoothstep(0.3, 0.7, own.a);
     if (vRow == -4) own.rgb = vec3(1.35 * dot(own.rgb, vec3(0.3, 0.59, 0.11)) + 0.04);
@@ -56,22 +61,36 @@ void main() {
   color = vec4(own.rgb * vColor.rgb, 1.0) * own.a * vColor.a;
 }`;
 
-const PIECES = ["uPeople", "uThings", "uPuppetColors"];
+const PIECES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
 // So many squares of skin fit in a frame.
 export const MOST_SQUARES = 9000;
 
 // program: { program, at } of the shaders above. slots: the numbers of free texture slots, for PIECES and for the sheet. art:
-// { people, things }, 2 pictures. Gives draw(list) and setColors.
+// { people, things, birds }, the pictures: a view has the first 2, the last one, or all. Gives draw(list) and setColors.
 export function makePuppetSheet(gl, { program, at }, slots, art) {
   const send = (name, source) => {
-    const texture = makeTexture(gl, slots[name], name === "uThings" ? gl.LINEAR : gl.NEAREST);
+    const texture = makeTexture(gl, slots[name], name === "uPeople" ? gl.NEAREST : gl.LINEAR);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, source.width, source.height);
+    gl.texStorage2D(
+      gl.TEXTURE_2D,
+      name === "uBirds" ? 5 : 1,
+      gl.RGBA8,
+      source.width,
+      source.height,
+    );
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
     return texture;
   };
-  send("uPeople", art.people);
-  send("uThings", art.things);
+  if (art.people) {
+    send("uPeople", art.people);
+    send("uThings", art.things);
+  }
+  if (art.birds) {
+    send("uBirds", art.birds);
+    // A bird far away is much smaller than its painting.
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  }
   const sheet = makeTexture(gl, slots.uPuppets, gl.LINEAR);
   const levels = 5;
   gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, SHEET.width, SHEET.height);

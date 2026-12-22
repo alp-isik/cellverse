@@ -4,6 +4,7 @@
 import { DAY_SECONDS } from "../src/painted/engine/math.js";
 import { getSeason } from "../src/painted/engine/season.js";
 import walkerList from "../src/painted/shared/large/walkers.json";
+import birdList from "../src/painted/shared/puppets/birds.json";
 import puppetList from "../src/painted/shared/puppets/puppets.json";
 import { MODE } from "../src/painted/whole/kinds.js";
 import { makeStage } from "../src/painted/whole/stage.js";
@@ -31,14 +32,14 @@ export function watchLife(
         ),
       // The joints of a puppet are worked out, but not its skin.
       makePuppet: (draw) => {
-        draw({ add: () => {} });
+        draw({ add: () => {}, addNet: () => {}, addLine: () => {} });
         return { width: 1, height: 1, unit: 1, middle: 0.5, below: 0, isPuppet: true };
       },
       addFigure: () => drawn.push({ piece: "walker" }),
       addLine: () => (count.lines += 1),
       addGlow: () => (count.glows += 1),
     },
-    art: { walkerList, puppetList },
+    art: { walkerList, puppetList, birdList },
     screen: { setPalettes: () => {}, setPuppetColors: () => {} },
   });
   const moments = [];

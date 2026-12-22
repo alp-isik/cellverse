@@ -128,10 +128,10 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // It sleeps on its branch by day. In the dark it looks around, and now and then it flies off and comes back.
-  function drawOwl({ time, hour, weather }) {
+  function drawOwl({ time, hour, weather, shows }) {
     const isAwake = hour.night > 0.45;
     const trip = time % 210;
-    if (isAwake && trip > 170 && weather.rain < 0.3 && !weather.isStormy) {
+    if (isAwake && shows("owlFlight") && trip > 170 && weather.rain < 0.3 && !weather.isStormy) {
       const share = (trip - 170) / 40;
       const isBack = share > 0.5;
       const way = isBack ? 1 - (share - 0.5) * 2 : share * 2;

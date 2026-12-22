@@ -1,26 +1,39 @@
-// Who rests for now: people and animals that a view can draw, but that do not look and move like real ones yet. An empty
-// view is a calm picture, and a sticker spoils it. Take a name out, and it comes back in that view alone. ?life=all in the
+// Who rests: the views are quiet places with no people and no big animals. A view can still draw the ones here, but they do not
+// look and move like real ones yet. Take a name out, and it comes back in that view alone. ?life=all in the
 // address shows everybody, to look at them.
 
 const RESTING = {
-  lake: ["people"],
+  lake: ["people", "ducks", "flock", "squirrel", "frog"],
   fjord: ["hikers", "eagle", "whale"],
-  forest: ["people", "deer", "fox", "squirrel", "wren"],
-  beach: ["people", "villageDog", "surfer"],
-  harbour: ["people"],
+  forest: ["people", "deer", "fox", "squirrel", "wren", "owlFlight"],
+  beach: ["people", "villageDog", "surfer", "pipers"],
+  harbour: ["people", "cat"],
   valley: ["cows", "ibex", "marmot", "people", "skiers", "paraglider", "eagle"],
   savanna: [
     ...["browsers", "elephants", "guineafowl", "resting", "hornbill"],
-    ...["bicycle", "motorbike", "pupils", "herd", "giraffe"],
+    ...["grazers", "vultures", "bicycle", "motorbike", "pupils", "herd", "giraffe"],
   ],
   rice: ["buffalo", "ducks", "egrets", "people", "planting", "farmer", "ways"],
-  hills: ["people", "tractor", "stork", "hoopoe", "tortoise"],
-  rainforest: ["people", "climbers", "hanging", "flyers", "eagle"],
+  hills: [
+    ...["people", "sheep", "goat", "cat", "villageDog", "tractor", "stork", "hoopoe", "tortoise"],
+  ],
+  rainforest: ["people", "canoe", "climbers", "hanging", "flyers", "eagle"],
   desert: [
     ...["donkey", "gardener", "children", "climber", "sandboard", "caravan", "picnic", "walkers"],
     ...["doves", "lizard", "truck", "basket", "sandgrouse", "nightAnimal", "dayAnimal"],
   ],
-  steppe: ["people", "horse", "storks", "magpie", "groundSquirrels", "lark", "fox"],
+  steppe: [
+    "people",
+    "sheep",
+    "kangal",
+    "minibus",
+    "horse",
+    "storks",
+    "magpie",
+    "groundSquirrels",
+    "lark",
+    "fox",
+  ],
   highland: [
     ...["shoreBirds", "wild", "herd", "herder", "lookout"],
     ...["hiker", "motorbike", "cyclist", "girl", "truck", "geese"],

@@ -22,10 +22,16 @@ describe("who rests", () => {
         },
       ),
     );
-    for (const name of ["village shepherd", "village woman", "steppe rider", "stork", "squirrel"]) {
+    for (const name of [
+      "village shepherd",
+      "village woman",
+      "steppe rider",
+      "stork",
+      "squirrel",
+      "sheep",
+    ]) {
       expect(names).not.toContain(name);
     }
-    expect(names).toContain("sheep");
     expect(names).toContain("locomotive");
   });
 

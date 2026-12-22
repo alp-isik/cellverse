@@ -378,11 +378,15 @@ export function makeLife({ stage }) {
     drawClouds(stage, CLOUDS, now);
     // In the wet season a shower hangs over the plain.
     drawShower(stage, { top: 198, foot: 229.5, amount: clamp(1 - 1.6 * season.dry) }, now);
-    drawVultures(now);
+    if (now.shows("vultures")) {
+      drawVultures(now);
+    }
     if (now.shows("browsers")) {
       drawBrowsers(now);
     }
-    drawGrazers(now);
+    if (now.shows("grazers")) {
+      drawGrazers(now);
+    }
     if (now.shows("elephants")) {
       drawElephants(now);
     }

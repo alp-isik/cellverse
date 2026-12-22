@@ -38,12 +38,12 @@ function measureChain(chain) {
 }
 
 // part: { x, y, width, height, chain } from puppets.json. bones: how many bones its chain has; the rest of the chain only
-// marks places. shape(x, y): how far a corner goes with the hair or the ear, from 0 to 1.
+// marks places. columns and rows: its net, when the part has one. shape(x, y): how far a corner goes with the hair or the ear, from 0 to 1.
 export function makeSkin(part, { bones = part.chain.length - 1, shape = null } = {}) {
   const { width, height } = part;
   const chain = part.chain.slice(0, bones + 1);
-  const columns = Math.max(1, Math.round(width / CELL));
-  const rows = Math.max(1, Math.round(height / CELL));
+  const columns = part.columns ?? Math.max(1, Math.round(width / CELL));
+  const rows = part.rows ?? Math.max(1, Math.round(height / CELL));
   const { ends, getAlong } = measureChain(chain);
   const soft = Math.max(5, SOFT * Math.min(width, height));
   const count = (columns + 1) * (rows + 1);
@@ -180,6 +180,67 @@ export function makeSkinList(most) {
     }
   }
 
+  // A net that is worked out already, like the wing of a bird. part: { x, y, width, height, columns, rows, full (the squares with
+  // something in them) }. points: where each corner is. shade: how light a row of the part is, by its height in it, or light for all of it.
+  // facing: 1 leaves out the squares that we see from behind, and -1 the others.
+  function addNet(part, points, { row, shade = null, light = 1, facing = 0, alpha = 1 }) {
+    const { columns, rows, full } = part;
+    if ((squares + full.length) * 4 * CORNER_NUMBERS > numbers.length) {
+      return;
+    }
+    for (const square of full) {
+      const column = square % columns;
+      const line = Math.floor(square / columns);
+      const corner = line * (columns + 1) + column;
+      const [a, b, c] = [points[corner], points[corner + 1], points[corner + columns + 1]];
+      const d = points[corner + columns + 2];
+      if (facing !== 0) {
+        const area = (d[0] - a[0]) * (c[1] - b[1]) - (d[1] - a[1]) * (c[0] - b[0]);
+        if (area * facing <= 0) {
+          continue;
+        }
+      }
+      let at = squares * 4 * CORNER_NUMBERS;
+      for (let k = 0; k < 4; k++) {
+        const y = ((line + (k >> 1)) / rows) * part.height;
+        const own = shade === null ? light : shade(y);
+        const point = k === 0 ? a : k === 1 ? b : k === 2 ? c : d;
+        numbers[at] = point[0];
+        numbers[at + 1] = point[1];
+        numbers[at + 2] = part.x + ((column + (k & 1)) / columns) * part.width;
+        numbers[at + 3] = part.y + y;
+        numbers[at + 4] = row;
+        numbers[at + 5] = own;
+        numbers[at + 6] = own;
+        numbers[at + 7] = own;
+        numbers[at + 8] = alpha;
+        at += CORNER_NUMBERS;
+      }
+      squares += 1;
+    }
+  }
+
+  // A line in one color, like the thin leg of a bird.
+  function addLine(from, to, width, { row, color, alpha = 1 }) {
+    if ((squares + 1) * 4 * CORNER_NUMBERS > numbers.length) {
+      return;
+    }
+    const [x, y] = [to[0] - from[0], to[1] - from[1]];
+    const long = Math.hypot(x, y) || 1;
+    const aside = [(-y / long) * (width / 2), (x / long) * (width / 2)];
+    let at = squares * 4 * CORNER_NUMBERS;
+    for (let k = 0; k < 4; k++) {
+      const end = k >> 1 ? to : from;
+      const side = k & 1 ? 1 : -1;
+      numbers.set(
+        [end[0] + side * aside[0], end[1] + side * aside[1], 0, 0, row, ...color, alpha],
+        at,
+      );
+      at += CORNER_NUMBERS;
+    }
+    squares += 1;
+  }
+
   // Moves all corners since a mark: a puppet is bent around its own feet, and then it gets its cell in the sheet.
   function moveSince(mark, x, y) {
     for (
@@ -203,5 +264,5 @@ export function makeSkinList(most) {
     return list;
   }
 
-  return { add, numbers, moveSince, dropSince, take, getMark: () => squares };
+  return { add, addNet, addLine, numbers, moveSince, dropSince, take, getMark: () => squares };
 }
