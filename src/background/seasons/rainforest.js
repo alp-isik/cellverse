@@ -15,15 +15,10 @@ import {
   toFinePixel,
   worldOffsetX,
 } from "../drawing/canvas.js";
-import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../drawing/mountains.js";
 import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
 import {
   drawShoreForest,
@@ -145,11 +140,6 @@ export function getFloorTopY(x) {
 
 function getRainforestForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBushLight, colors.farBush];
-}
-
-// The far forest for a join. The scene itself draws it as models.
-function drawRainforestForest(colors, fromX, toX) {
-  drawShoreForest(getRainforestForestColors(colors), colors.farBush[0], fromX, toX);
 }
 
 // The mist on the hills: a band on the lower hills, above the skyline, thicker at the bottom, and wisps
@@ -391,17 +381,15 @@ export function drawRainforestBase(colors, time, fromX, toX, getGroundTopY) {
 // The hills with their mist, the far forest and the skyline, for the strip between two scenes (see
 // joins.js). getHeightShare makes the hills sink into the sea, in the join next to the beach.
 export function drawRainforestFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
+  drawMountainRows(colors, null, null, fromX, toX, getHeightShare);
   drawMist(colors, fromX, toX, getHeightShare);
-  drawRainforestForest(colors, fromX, toX);
+  drawShoreForest(getRainforestForestColors(colors), colors.farBush[0], fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the rainforest bay that does not move.
 function drawRainforestLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawMountainRows(colors, null, null);
   drawMist(colors);
   drawModels(RAINFOREST_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).

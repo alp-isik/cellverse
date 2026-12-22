@@ -10,10 +10,10 @@
 // globe-transition.js).
 
 import { canvas, getCoverScale } from "../drawing/canvas.js";
-import { pseudoRandom, toRadians } from "../drawing/math.js";
+import { pseudoRandom, toRadians } from "../../core/math.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
-import { prefersLessMotion } from "../../core/motion.js";
+import { prefersLessMotion } from "../../core/device.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 import { hasSavedPlace, place } from "../../place/place.js";
 import { CITY_LIGHTS } from "./city-lights.js";

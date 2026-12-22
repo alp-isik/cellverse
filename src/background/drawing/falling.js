@@ -1,7 +1,7 @@
 // Things that fall from the sky: snow, leaves and petals.
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "./canvas.js";
-import { wrap } from "./math.js";
+import { wrap } from "../../core/math.js";
 import { getWindTravel } from "../weather/wind.js";
 
 // Snow, leaves or petals that fall down to bottomY and come back at the top.

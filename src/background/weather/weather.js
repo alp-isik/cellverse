@@ -9,6 +9,7 @@ import { isObject } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
 import { isWeatherPossibleAt } from "../../place/climate.js";
 import { findMissingPlaceName, place } from "../../place/place.js";
+import { getPlaceKey } from "../../core/place-cache.js";
 import { getRetryWaitSeconds } from "../../core/retry-wait.js";
 import { showWeatherWidget } from "../../ui/weather-widget.js";
 
@@ -105,13 +106,8 @@ export function getWeatherLook() {
   return WEATHER_LOOKS[getShownWeatherKind()];
 }
 
-// The place the weather in `weather` is for, like "59.91,10.75", or null while there is none.
+// The key of the place the weather in `weather` is for (see getPlaceKey), or null while there is none.
 let weatherPlaceKey = null;
-
-// The shown place rounded to about 1 km, which is enough for the weather, like "59.91,10.75".
-function getWeatherPlaceKey() {
-  return place.latitude.toFixed(2) + "," + place.longitude.toFixed(2);
-}
 
 // No real weather: clear, with the widget hidden until the next answer comes.
 function clearWeather() {
@@ -128,7 +124,7 @@ function clearWeather() {
 export async function refreshWeather() {
   // The name of the own place can be missing after a failure. Each refresh asks again (see place.js).
   findMissingPlaceName();
-  const placeKey = getWeatherPlaceKey();
+  const placeKey = getPlaceKey(place.latitude, place.longitude);
   if (placeKey !== weatherPlaceKey) {
     clearWeather();
   }
@@ -145,7 +141,7 @@ export async function refreshWeather() {
     }
     const answer = await response.json();
     // The page moved to another place while the answer was on its way, so it is for the old place.
-    if (getWeatherPlaceKey() !== placeKey) {
+    if (getPlaceKey(place.latitude, place.longitude) !== placeKey) {
       return;
     }
     // Open-Meteo can answer with null for a value it has no data for. Then the last weather stays.

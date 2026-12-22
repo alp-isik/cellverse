@@ -2,7 +2,7 @@
 // time, and the older couple's stop on the bench in the middle of a scene. people.js draws them.
 
 import { FINE_PIXEL, toFinePixel } from "../drawing/canvas.js";
-import { wrap } from "../drawing/math.js";
+import { wrap } from "../../core/math.js";
 import { BENCH_BOX, BENCH_GROUND_Y } from "../drawing/bench.js";
 import { getStepsPerMeter } from "../drawing/sizes.js";
 import { getWeatherLook } from "../weather/weather.js";

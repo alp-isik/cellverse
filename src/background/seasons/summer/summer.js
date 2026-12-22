@@ -13,7 +13,8 @@ import {
   toFinePixel,
   worldOffsetX,
 } from "../../drawing/canvas.js";
-import { easeInOut, getPointsInStrip, makeRandomPoints } from "../../drawing/math.js";
+import { easeInOut } from "../../../core/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../../drawing/points.js";
 import { drawModels, drawModelsEachFrame } from "../../drawing/models.js";
 import { UMBRELLA_CROWN, makeLeafyTreeModel, makeStrokeTreeModel } from "../../drawing/trees.js";
 import { drawReflection, drawWaterDownToBottom } from "../../drawing/water.js";

@@ -4,7 +4,7 @@
 // A view is { centerLatitude, centerLongitude, radius, centerX, centerY }: the point of the Earth in
 // the middle of the disc, and the size and place of the disc on the canvas, in canvas pixels.
 
-import { toRadians, wrap } from "../drawing/math.js";
+import { toRadians, wrap } from "../../core/math.js";
 
 const DEGREES_PER_RADIAN = 180 / Math.PI;
 

@@ -10,7 +10,7 @@
 // While the land is not known, the scenes show the lake.
 
 import { FINE_PIXEL, HORIZON_Y, WIDTH, WORLD_HEIGHT, ctx, toFinePixel } from "./canvas.js";
-import { pseudoRandom } from "./math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawBands } from "./shapes.js";
 import { drawFarFields, getHazyFieldColor } from "./far-fields.js";
 import { drawRainRings } from "../weather/rain.js";

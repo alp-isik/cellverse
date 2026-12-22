@@ -15,15 +15,11 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { getPointsInStrip, makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../drawing/mountains.js";
 import {
   OLIVE_CROWN,
   drawShoreForest,
@@ -31,7 +27,12 @@ import {
   makeShoreForestModels,
   makeStrokeTreeModel,
 } from "../drawing/trees.js";
-import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
+import {
+  drawMeadowDetails,
+  drawMeadowDetailsInStrip,
+  drawMeadowGround,
+  makeGrassTuftModel,
+} from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
@@ -161,16 +162,6 @@ export function getDryHillsTopY(x) {
 
 function getDryHillsForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.farBushLight];
-}
-
-// The far forest for a join. The scene itself draws it as models.
-function drawDryHillsForest(colors, fromX, toX) {
-  drawShoreForest(
-    getDryHillsForestColors(colors),
-    getFarShoreColor(colors, colors.farBush[0]),
-    fromX,
-    toX,
-  );
 }
 
 // The small dark cypresses that stand up out of the far shore, in pairs and threes.
@@ -329,10 +320,7 @@ function drawWallStone(colors, left, top, width, height) {
 export function drawDryHillsBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
   drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
-  // The grass and the flowers go on into the join, and fade out with this side of it.
-  const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
-  const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
-  drawMeadowDetails(colors, stripBlades, stripFlowers);
+  drawMeadowDetailsInStrip(colors, grassBlades, flowers, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
   drawWalkPath(colors, false, fromX, toX);
 }
@@ -340,16 +328,19 @@ export function drawDryHillsBase(colors, time, fromX, toX, getGroundTopY, getWat
 // The hills, the far forest and the skyline, for the strip between two scenes (see joins.js).
 // getHeightShare makes the hills sink into the sea, in the join next to the beach.
 export function drawDryHillsFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
-  drawDryHillsForest(colors, fromX, toX);
+  drawMountainRows(colors, null, null, fromX, toX, getHeightShare);
+  drawShoreForest(
+    getDryHillsForestColors(colors),
+    getFarShoreColor(colors, colors.farBush[0]),
+    fromX,
+    toX,
+  );
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the dry hills that does not move.
 function drawDryHillsLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawMountainRows(colors, null, null);
   drawFieldsOfPlace(colors, getDryHillsTopY);
   drawModels(DRY_HILLS_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).

@@ -3,8 +3,8 @@
 
 import { getWorldSeconds } from "../../core/time.js";
 import { FINE_PIXEL, HEIGHT } from "../drawing/canvas.js";
-import { mixColors } from "../drawing/colors.js";
-import { makeRandomPoints } from "../drawing/math.js";
+import { mixColors, mixNamedColors } from "../drawing/colors.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { getTestWeatherKind, getWeatherLook } from "./weather.js";
 
@@ -62,14 +62,5 @@ export function addSettledSnow(colors, groundColorNames) {
   if (share === 0 || groundColorNames.length === 0) {
     return colors;
   }
-  const snowyColors = { ...colors };
-  for (const name of groundColorNames) {
-    const value = colors[name];
-    if (Array.isArray(value)) {
-      snowyColors[name] = value.map((color) => mixColors(color, SETTLED_SNOW_COLOR, share));
-    } else {
-      snowyColors[name] = mixColors(value, SETTLED_SNOW_COLOR, share);
-    }
-  }
-  return snowyColors;
+  return mixNamedColors(colors, groundColorNames, SETTLED_SNOW_COLOR, share);
 }

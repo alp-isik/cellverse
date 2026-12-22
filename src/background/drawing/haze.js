@@ -7,7 +7,7 @@
 
 import { HORIZON_Y, WIDTH, ctx } from "./canvas.js";
 import { mixColors } from "./colors.js";
-import { easeInOut } from "./math.js";
+import { easeInOut } from "../../core/math.js";
 
 // The haze reaches this many grid steps above the horizon and below it. It is thickest at the
 // horizon.

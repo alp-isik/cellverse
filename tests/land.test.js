@@ -1,9 +1,9 @@
 // The land facts of a place: which block file and cell hold it, and what the bytes mean.
 
 import { describe, expect, it } from "vitest";
+import { getBlockName } from "../src/place/block-files.js";
 import {
   addOsmWater,
-  getBlockName,
   getCellOfPlace,
   getMountainShare,
   getWaterKind,

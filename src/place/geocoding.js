@@ -4,6 +4,7 @@
 // policy allows calls from the visitor's browser for the visitor's own place, not from a server.
 
 import { isObject, isOnEarth } from "../core/checks.js";
+import { getPlaceKey } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 
 // How many places each search asks the API for. The answer is then cut to the count that is needed.
@@ -149,17 +150,15 @@ function savePlaceName(placeKey, placeName) {
 // { name, countryName, countryCode }, or null when the place has no name (for example out at sea).
 // The coordinates are rounded to about 1 km, like for the weather, so the exact place is not sent.
 export async function findPlaceName(latitude, longitude) {
-  const latitudeText = latitude.toFixed(2);
-  const longitudeText = longitude.toFixed(2);
-  const placeKey = latitudeText + "," + longitudeText;
+  const placeKey = getPlaceKey(latitude, longitude);
   const savedNames = readSavedPlaceNames();
   if (Object.hasOwn(savedNames, placeKey) && isSavedPlaceName(savedNames[placeKey])) {
     return savedNames[placeKey];
   }
 
   const params = new URLSearchParams({
-    latitude: latitudeText,
-    longitude: longitudeText,
+    latitude: latitude.toFixed(2),
+    longitude: longitude.toFixed(2),
     localityLanguage: "en",
   });
   const response = await fetch(

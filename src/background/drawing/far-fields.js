@@ -13,7 +13,7 @@ import {
   worldOffsetX,
 } from "./canvas.js";
 import { mixColors } from "./colors.js";
-import { pseudoRandom } from "./math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawCircle } from "./shapes.js";
 import { getStepsPerMeter, metersToSteps } from "./sizes.js";
 import { drawBush } from "./trees.js";
@@ -205,18 +205,18 @@ function drawHedge(colors, rowNumber, topY, fromX, toX, farms) {
   if (rowNumber === 0) {
     return;
   }
-  const haze = getHaze(topY);
-  const hedgeColors = [
-    colors.hedge,
-    mixColors(colors.hedge, colors.hedgeLight, 0.5),
-    colors.hedgeLight,
-  ];
-  const bushColors = hedgeColors.map((color) => mixColors(color, colors.farFieldHaze, haze));
+  const bushColors = getHedgeColors(colors, getHaze(topY));
   ctx.fillStyle = bushColors[0];
   ctx.fillRect(fromX, topY, toX - fromX, FINE_PIXEL);
 
   const trees = getHedgeTrees(rowNumber, fromX, toX, farms);
   trees.xs.forEach((x) => drawBush(x, topY + FINE_PIXEL, trees.radius, bushColors));
+}
+
+// The 3 shades of a hedge and its trees, dark first, in the haze of their row.
+function getHedgeColors(colors, haze) {
+  const shades = [colors.hedge, mixColors(colors.hedge, colors.hedgeLight, 0.5), colors.hedgeLight];
+  return shades.map((color) => mixColors(color, colors.farFieldHaze, haze));
 }
 
 // The trees in the hedge of a row, from fromX to toX: { radius, xs }, the x of the middle of each.
@@ -264,12 +264,7 @@ function drawFarms(colors, rowNumber, farms) {
   const hedgeY = FIELD_ROWS[rowNumber].topY;
   const groundY = hedgeY + FINE_PIXEL;
   const haze = getHaze(hedgeY);
-  const hedgeColors = [
-    colors.hedge,
-    mixColors(colors.hedge, colors.hedgeLight, 0.5),
-    colors.hedgeLight,
-  ];
-  const treeColors = hedgeColors.map((color) => mixColors(color, colors.farFieldHaze, haze));
+  const treeColors = getHedgeColors(colors, haze);
   farms.forEach((farm) => {
     if (farm.treeRadius >= 1) {
       drawBush(farm.treeX, groundY, farm.treeRadius, treeColors);

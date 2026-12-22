@@ -12,16 +12,12 @@ import {
   toFinePixel,
 } from "../../drawing/canvas.js";
 import { deriveColors, mixColors, tintColors } from "../../drawing/colors.js";
-import { makeRandomPoints, pseudoRandom } from "../../drawing/math.js";
+import { pseudoRandom } from "../../../core/math.js";
+import { makeRandomPoints } from "../../drawing/points.js";
 import { drawBands, drawColorPicture } from "../../drawing/shapes.js";
 import { drawModels, drawModelsEachFrame, drawNothing, makeModel } from "../../drawing/models.js";
 import { drawCloudShadows } from "../../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../../drawing/mountains.js";
 import {
   FAR_PINE_WIDEST,
   drawPineTree,
@@ -513,24 +509,7 @@ export function drawWinterBase(colors, time, fromX, toX, getGroundTopY, getWater
 // The mountains and the far pines, for the strip between two seasons (see joins.js).
 // Winter is never next to summer, but getHeightShare works here as in the other seasons.
 export function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(
-    FAR_MOUNTAINS,
-    colors.farMountain,
-    colors.mountainSnow,
-    colors,
-    fromX,
-    toX,
-    getHeightShare,
-  );
-  drawMountains(
-    NEAR_MOUNTAINS,
-    colors.mountain,
-    colors.mountainSnow,
-    colors,
-    fromX,
-    toX,
-    getHeightShare,
-  );
+  drawMountainRows(colors, colors.mountainSnow, colors.mountainSnow, fromX, toX, getHeightShare);
   drawFarPines(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
@@ -545,8 +524,7 @@ function getWinterWaterColors(colors) {
 
 // Everything in the winter scene that does not move.
 function drawWinterLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
+  drawMountainRows(colors, colors.mountainSnow, colors.mountainSnow);
   const kind = getShownWaterKind();
   if (kind === "lake" || kind === "river") {
     drawFrozenLake(colors, getWaterBandTopY());

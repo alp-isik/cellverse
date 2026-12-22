@@ -141,6 +141,14 @@ function twoDigits(value) {
   return String(value).padStart(2, "0");
 }
 
+// An hour of 0 to 24 on a 12-hour dial: midnight is 12 AM and noon is 12 PM.
+function toTwelveHours(hours) {
+  return {
+    hour: hours % 12 === 0 ? 12 : hours % 12,
+    amOrPm: hours % 24 < 12 ? "AM" : "PM",
+  };
+}
+
 // The time of day, like "15:45" or "3:45 PM". hours is 0 to 23. With seconds: "15:45:12" or
 // "3:45:12 PM".
 export function formatTimeOfDay(hours, minutes, seconds, style = visitorStyle) {
@@ -148,10 +156,8 @@ export function formatTimeOfDay(hours, minutes, seconds, style = visitorStyle) {
   if (!style.uses12Hours) {
     return `${twoDigits(hours)}:${twoDigits(minutes)}${secondsPart}`;
   }
-  const amOrPm = hours < 12 ? "AM" : "PM";
-  // Midnight is 12 AM and noon is 12 PM.
-  const hoursOnDial = hours % 12 === 0 ? 12 : hours % 12;
-  return `${hoursOnDial}:${twoDigits(minutes)}${secondsPart} ${amOrPm}`;
+  const { hour, amOrPm } = toTwelveHours(hours);
+  return `${hour}:${twoDigits(minutes)}${secondsPart} ${amOrPm}`;
 }
 
 // A whole hour under the hour slider, 0 to 24: "06" and "24", or "6 AM" and "12 AM".
@@ -159,9 +165,8 @@ export function formatHourMark(hours, style = visitorStyle) {
   if (!style.uses12Hours) {
     return twoDigits(hours);
   }
-  const amOrPm = hours % 24 < 12 ? "AM" : "PM";
-  const hoursOnDial = hours % 12 === 0 ? 12 : hours % 12;
-  return `${hoursOnDial} ${amOrPm}`;
+  const { hour, amOrPm } = toTwelveHours(hours);
+  return `${hour} ${amOrPm}`;
 }
 
 // The temperature, rounded, like "3°C" or "37°F".

@@ -3,6 +3,8 @@
 // One cell size for all modes: the picked size stays when the mode changes.
 
 import { CELL_SIZES, MODES } from "../cells/character-sets.js";
+import { isObject } from "../core/checks.js";
+import { readSavedJson } from "../core/storage.js";
 
 // The key for the look in the browser's storage (localStorage).
 export const LOOK_STORAGE_KEY = "pixel-window-look";
@@ -39,35 +41,24 @@ function toCellSize(size) {
   return null;
 }
 
-// The saved look, or null when there is none or it is broken.
-function parseStoredLook(storedText) {
-  if (storedText === null) {
-    return null;
-  }
-  try {
-    return JSON.parse(storedText);
-  } catch {
-    return null;
-  }
+// The look the browser saved, or null when there is none or it is broken.
+export function readSavedLook() {
+  return readSavedJson(LOOK_STORAGE_KEY, isObject);
 }
 
-// The look from the saved text and the address. The address wins. A value that is not known is left out.
-// addressParams: URLSearchParams. storedText: the saved JSON text, or null.
-export function readLook(addressParams, storedText) {
+// The look from the address (URLSearchParams) and the saved look. The address wins. A value that is not
+// known is left out.
+export function readLook(addressParams, savedLook) {
   const look = getDefaultLook();
-  const stored = parseStoredLook(storedText);
-  if (stored !== null && typeof stored === "object") {
-    if (isMode(toModeId(stored.mode))) {
-      look.mode = toModeId(stored.mode);
+  if (savedLook !== null) {
+    if (isMode(toModeId(savedLook.mode))) {
+      look.mode = toModeId(savedLook.mode);
     }
-    if (toCellSize(stored.cell) !== null) {
-      look.cell = toCellSize(stored.cell);
-    } else if (stored.cells !== null && typeof stored.cells === "object") {
+    if (toCellSize(savedLook.cell) !== null) {
+      look.cell = toCellSize(savedLook.cell);
+    } else if (isObject(savedLook.cells)) {
       // A look saved before 2026-12-09 has a cell size per mode. Keep the one of its mode.
-      const oldCell = toCellSize(stored.cells[stored.mode]);
-      if (oldCell !== null) {
-        look.cell = oldCell;
-      }
+      look.cell = toCellSize(savedLook.cells[savedLook.mode]) ?? look.cell;
     }
   }
   const addressMode = toModeId(addressParams.get("mode"));

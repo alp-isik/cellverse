@@ -4,7 +4,7 @@
 import { getTestValue } from "../../core/test-values.js";
 import { getShownDate, getShownUtcOffsetMinutes, toShownTime } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
-import { toRadians, wrap } from "../drawing/math.js";
+import { toRadians, wrap } from "../../core/math.js";
 import { getMiddleMonthOf, getPlaceSeasons } from "../../place/climate.js";
 import { place } from "../../place/place.js";
 

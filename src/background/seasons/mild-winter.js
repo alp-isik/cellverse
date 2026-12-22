@@ -15,15 +15,11 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { getPointsInStrip, makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../drawing/mountains.js";
 import {
   drawBush,
   drawShoreForest,
@@ -211,16 +207,7 @@ export function drawMildWinterBase(colors, time, fromX, toX, getGroundTopY, getW
 
 // The mountains, the far forest and the skyline, for the strip between two scenes (see joins.js).
 export function drawMildWinterFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(
-    FAR_MOUNTAINS,
-    colors.farMountain,
-    colors.mountainSnow,
-    colors,
-    fromX,
-    toX,
-    getHeightShare,
-  );
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
+  drawMountainRows(colors, colors.mountainSnow, null, fromX, toX, getHeightShare);
   drawShoreForest(
     getFarForestColors(colors),
     getFarShoreColor(colors, colors.farBareTrees[0]),
@@ -232,8 +219,7 @@ export function drawMildWinterFarLand(colors, fromX, toX, getHeightShare) {
 
 // Everything in the mild winter that does not move.
 function drawMildWinterLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawMountainRows(colors, colors.mountainSnow, null);
   drawFieldsOfPlace(colors, getParkTopY);
   drawModels(MILD_WINTER_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).

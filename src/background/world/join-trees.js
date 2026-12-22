@@ -3,7 +3,7 @@
 
 import { WORLD_HEIGHT, ctx } from "../drawing/canvas.js";
 import { deriveColors } from "../drawing/colors.js";
-import { pseudoRandom, withSeededRandom } from "../drawing/math.js";
+import { pseudoRandom, withSeededRandom } from "../../core/math.js";
 import { drawCircle } from "../drawing/shapes.js";
 import {
   OLIVE_CROWN,

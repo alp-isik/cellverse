@@ -3,7 +3,7 @@
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { tintColors } from "../drawing/colors.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawColorPicture, mirrorPicture } from "../drawing/shapes.js";
 import { isTooStormyToBeOut } from "../weather/wind.js";
 import { isNight } from "../sky/sky-colors.js";

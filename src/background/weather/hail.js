@@ -12,7 +12,8 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
-import { makeRandomPoints, pseudoRandom, wrap } from "../drawing/math.js";
+import { pseudoRandom, wrap } from "../../core/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { metersToSteps } from "../drawing/sizes.js";
 import { getRainSlant } from "./rain.js";
 

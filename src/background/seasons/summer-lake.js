@@ -15,22 +15,23 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { getPointsInStrip, makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../drawing/mountains.js";
 import {
   drawShoreForest,
   drawShoreLine,
   makeLeafyTreeModel,
   makeShoreForestModels,
 } from "../drawing/trees.js";
-import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
+import {
+  drawMeadowDetails,
+  drawMeadowDetailsInStrip,
+  drawMeadowGround,
+  makeGrassTuftModel,
+} from "../drawing/grass.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
 import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
@@ -179,16 +180,6 @@ function getSummerLakeForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.farBushLight];
 }
 
-// The far forest for a join. The scene itself draws it as models.
-function drawSummerLakeForest(colors, fromX, toX) {
-  drawShoreForest(
-    getSummerLakeForestColors(colors),
-    getFarShoreColor(colors, colors.farBush[0]),
-    fromX,
-    toX,
-  );
-}
-
 // The half width of the jetty at a y, in grid steps on the fine grid: 1 m at the scale of that y.
 function getJettyHalfWidth(y) {
   return toFinePixel((JETTY.widthMeters / 2) * getStepsPerMeter(y));
@@ -294,34 +285,26 @@ function drawWaterLilies(colors) {
 export function drawSummerLakeBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
-  // The grass and the flowers go on into the join, and fade out with this side of it.
-  const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
-  const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
-  drawMeadowDetails(colors, stripBlades, stripFlowers);
+  drawMeadowDetailsInStrip(colors, grassBlades, flowers, fromX, toX, getGroundTopY);
   drawWalkPath(colors, false, fromX, toX);
 }
 
 // The mountains, the far forest and the skyline, for the strip between two scenes (see joins.js).
 // getHeightShare makes the mountains sink into the sea, in the join next to the beach.
 export function drawSummerLakeFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(
-    FAR_MOUNTAINS,
-    colors.farMountain,
-    colors.mountainSnow,
-    colors,
+  drawMountainRows(colors, colors.mountainSnow, null, fromX, toX, getHeightShare);
+  drawShoreForest(
+    getSummerLakeForestColors(colors),
+    getFarShoreColor(colors, colors.farBush[0]),
     fromX,
     toX,
-    getHeightShare,
   );
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
-  drawSummerLakeForest(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the summer lake that does not move.
 function drawSummerLakeLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawMountainRows(colors, colors.mountainSnow, null);
   drawFieldsOfPlace(colors, getSummerLakeMeadowTopY);
   drawModels(SUMMER_LAKE_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).

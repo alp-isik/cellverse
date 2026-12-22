@@ -17,7 +17,8 @@ import {
   worldOffsetX,
 } from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
-import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom, toRadians } from "../../core/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import {
@@ -430,7 +431,7 @@ function drawSmallPalm(colors, x, groundY, height, lean) {
   const frondLength = height * 0.32;
   const angles = [-160, -128, -100, -75, -48, -18, 165, 15];
   angles.forEach((angle, i) => {
-    const radians = (angle * Math.PI) / 180;
+    const radians = toRadians(angle);
     const droop = frondLength * (0.35 + Math.abs(Math.cos(radians)) * 0.35);
     ctx.fillStyle = colors.farPalm[i % 2 === 0 ? 1 : 0];
     for (let along = FINE_PIXEL; along <= frondLength; along += FINE_PIXEL) {

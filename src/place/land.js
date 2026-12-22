@@ -1,20 +1,20 @@
 // The land at the shown place: how far the sea, a lake and a big river are, how hilly it is, and how
-// high. The facts come from small files next to the page (public/land/), one for
-// each block of 10 x 10 degrees, built once by tools/land/build-land.py from public data. So the page
-// asks no outside service, and the answer is the same every time.
+// high. The facts come from small files next to the page (public/land/, see block-files.js), built once by
+// tools/land/build-land.py from public data. So the page asks no outside service, and the answer is the
+// same every time.
 // Each file is a greyscale PNG of 200 x 1000 pixels: 5 layers of 200 x 200 cells of 0.05 degrees,
 // in the order of LAYERS. Row 0 of a layer is the north edge of the block.
 
 import { getTestValue } from "../core/test-values.js";
 import { SEA_SEARCH_KM, getOsmWaterAt } from "./osm-water.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
-import { readGreyPngBytes } from "../core/grey-png.js";
+import { getPlaceKey } from "../core/place-cache.js";
+import { NO_FILE, getBlockCorner, getBlockName, makeBlockReader } from "./block-files.js";
 
 // The layers of a block file, from the top (see tools/land/build-land.py).
 const LAYERS = ["sea", "lake", "river", "relief", "height"];
-const BLOCK_DEGREES = 10;
 const CELL_DEGREES = 0.05;
-const CELLS_PER_BLOCK = BLOCK_DEGREES / CELL_DEGREES;
+const CELLS_PER_BLOCK = 200;
 // The distances are in steps of a quarter km. FAR means farther than 50 km, or not known.
 const KM_STEP = 0.25;
 const FAR = 255;
@@ -25,8 +25,6 @@ const HEIGHT_STEP_M = 20;
 // in the browser are asked again.
 const LAND_VERSION = 1;
 const SAVED_LAND_KEY_START = "pixel-window land ";
-// After a failed request, the block is asked again after this many seconds.
-const RETRY_SECONDS = 60;
 
 // For testing: ?land=flat (like Berlin, no water near), ?land=hills (like Ås, by a lake), ?land=steep
 // (like Bergen, by the sea) or ?land=river (like Cologne, by the Rhine), as the bytes of their cells
@@ -39,36 +37,23 @@ const TEST_LANDS = {
   river: [255, 40, 2, 8, 3],
 };
 
-// The cells of each block, by its name: the layers as arrays of bytes, "sea" for a block with no file
-// (only sea), "asking" while the request runs, or the time of a failed request.
-const blockByName = {};
+// The files, by the name of their block. No file means only sea.
+const getLandBlock = makeBlockReader("land");
 // The facts of each place, by its key, once they are known.
 const landByPlace = {};
 
-// The name of the block of a place, by its south west corner, like "N50E010" or "S10W080".
-export function getBlockName(latitude, longitude) {
-  const south = Math.floor(latitude / BLOCK_DEGREES) * BLOCK_DEGREES;
-  const west = Math.floor(longitude / BLOCK_DEGREES) * BLOCK_DEGREES;
-  const northSouth = south >= 0 ? "N" : "S";
-  const eastWest = west >= 0 ? "E" : "W";
-  return (
-    northSouth +
-    String(Math.abs(south)).padStart(2, "0") +
-    eastWest +
-    String(Math.abs(west)).padStart(3, "0")
-  );
-}
-
 // The row and column of the place's cell in its block. Row 0 is the north edge.
 export function getCellOfPlace(latitude, longitude) {
-  const south = Math.floor(latitude / BLOCK_DEGREES) * BLOCK_DEGREES;
-  const west = Math.floor(longitude / BLOCK_DEGREES) * BLOCK_DEGREES;
-  const row = Math.min(
-    CELLS_PER_BLOCK - 1,
-    Math.floor((south + BLOCK_DEGREES - latitude) / CELL_DEGREES),
-  );
+  const { north, west } = getBlockCorner(latitude, longitude);
+  const row = Math.min(CELLS_PER_BLOCK - 1, Math.floor((north - latitude) / CELL_DEGREES));
   const column = Math.min(CELLS_PER_BLOCK - 1, Math.floor((longitude - west) / CELL_DEGREES));
   return { row, column };
+}
+
+// The bytes of the 5 layers (see LAYERS) of one cell, from the bytes of its file.
+export function readLandCell(bytes, row, column) {
+  const cell = row * CELLS_PER_BLOCK + column;
+  return LAYERS.map((name, layer) => bytes[layer * CELLS_PER_BLOCK * CELLS_PER_BLOCK + cell]);
 }
 
 // A distance in km from its byte, or Infinity for FAR.
@@ -153,37 +138,6 @@ export function getWaterKind(land, isBigPlace) {
 // The facts of open sea, for a place in a block with no file.
 const OPEN_SEA_FACTS = makeLandFacts([0, FAR, FAR, 0, 0]);
 
-// Reads a block file into one array of bytes per layer. The layers lie one under the other in the PNG.
-async function readBlockFile(response) {
-  const bytes = await readGreyPngBytes(response);
-  const cellCount = CELLS_PER_BLOCK * CELLS_PER_BLOCK;
-  return LAYERS.map((name, layer) => bytes.subarray(layer * cellCount, (layer + 1) * cellCount));
-}
-
-async function askForBlock(name) {
-  blockByName[name] = "asking";
-  try {
-    const response = await fetch("land/" + name + ".png");
-    if (response.status === 404) {
-      blockByName[name] = "sea";
-      return;
-    }
-    if (!response.ok) {
-      blockByName[name] = Date.now();
-      return;
-    }
-    blockByName[name] = await readBlockFile(response);
-  } catch {
-    // No network, or a broken file. The page asks again soon.
-    blockByName[name] = Date.now();
-  }
-}
-
-// The place is rounded to 2 decimals, like the climate (see climate.js).
-function getPlaceKey(latitude, longitude) {
-  return latitude.toFixed(2) + "," + longitude.toFixed(2);
-}
-
 // True for the bytes of the 5 layers of a cell, saved with this version of the files.
 function isSavedLand(saved) {
   if (
@@ -254,22 +208,17 @@ export function getGridLandAt(latitude, longitude) {
     return saved;
   }
 
-  const name = getBlockName(latitude, longitude);
-  const block = blockByName[name];
-  if (block === "sea") {
+  const block = getLandBlock(getBlockName(latitude, longitude));
+  if (block === null) {
+    return null;
+  }
+  if (block === NO_FILE) {
     landByPlace[key] = OPEN_SEA_FACTS;
     return OPEN_SEA_FACTS;
   }
-  if (Array.isArray(block)) {
-    const { row, column } = getCellOfPlace(latitude, longitude);
-    const values = block.map((layer) => layer[row * CELLS_PER_BLOCK + column]);
-    saveLand(key, values);
-    landByPlace[key] = makeLandFacts(values);
-    return landByPlace[key];
-  }
-  const isFailedLongAgo = typeof block === "number" && Date.now() - block > RETRY_SECONDS * 1000;
-  if (block === undefined || isFailedLongAgo) {
-    askForBlock(name);
-  }
-  return null;
+  const { row, column } = getCellOfPlace(latitude, longitude);
+  const values = readLandCell(block, row, column);
+  saveLand(key, values);
+  landByPlace[key] = makeLandFacts(values);
+  return landByPlace[key];
 }

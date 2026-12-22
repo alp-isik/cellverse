@@ -14,15 +14,11 @@ import {
   toFinePixel,
   worldOffsetX,
 } from "../drawing/canvas.js";
-import { makeRandomPoints, wrap } from "../drawing/math.js";
+import { wrap } from "../../core/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, drawNothing, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../drawing/mountains.js";
 import { drawLake, drawWaterDownToBottom } from "../drawing/water.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../drawing/trees.js";
 import { drawCircle } from "../drawing/shapes.js";
@@ -152,11 +148,6 @@ export function getQuayTopY() {
 
 function getHarbourForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.farBush];
-}
-
-// The far forest for a join. The scene itself draws it as models.
-function drawHarbourForest(colors, fromX, toX) {
-  drawShoreForest(getHarbourForestColors(colors), colors.farBush[0], fromX, toX);
 }
 
 // The y of each line between 2 rows of paving stones, from the quay's edge down. Each row is one stone
@@ -432,16 +423,14 @@ export function drawHarbourBase(colors, time, fromX, toX, getGroundTopY) {
 // The hills, the far forest and the skyline, for the strip between two scenes (see joins.js).
 // getHeightShare makes the hills sink into the sea, in the join next to the beach.
 export function drawHarbourFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors, fromX, toX, getHeightShare);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
-  drawHarbourForest(colors, fromX, toX);
+  drawMountainRows(colors, null, null, fromX, toX, getHeightShare);
+  drawShoreForest(getHarbourForestColors(colors), colors.farBush[0], fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the harbour that does not move.
 function drawHarbourLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, null, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawMountainRows(colors, null, null);
   drawModels(HARBOUR_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);

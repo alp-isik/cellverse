@@ -12,15 +12,10 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../drawing/mountains.js";
 import {
   drawShoreForest,
   drawShoreLine,
@@ -126,16 +121,6 @@ function getAutumnForestColors(colors) {
   );
 }
 
-// The far forest for a join. The scene itself draws it as models.
-function drawAutumnForest(colors, fromX, toX) {
-  drawShoreForest(
-    getAutumnForestColors(colors),
-    getFarShoreColor(colors, colors.redLeaves[1]),
-    fromX,
-    toX,
-  );
-}
-
 // The hill we look out from. Its top edge goes gently up and down.
 export function getHillTopY(x) {
   return SHORE_Y + toFinePixel(Math.sin(x * 0.02) * 5);
@@ -202,24 +187,19 @@ export function drawAutumnBase(colors, time, fromX, toX, getGroundTopY, getWater
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains rise from the sea, in the join next to summer.
 export function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(
-    FAR_MOUNTAINS,
-    colors.farMountain,
-    colors.farMountainSnow,
-    colors,
+  drawMountainRows(colors, colors.farMountainSnow, null, fromX, toX, getHeightShare);
+  drawShoreForest(
+    getAutumnForestColors(colors),
+    getFarShoreColor(colors, colors.redLeaves[1]),
     fromX,
     toX,
-    getHeightShare,
   );
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors, fromX, toX, getHeightShare);
-  drawAutumnForest(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the autumn scene that does not move.
 function drawAutumnLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.farMountainSnow, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, null, colors);
+  drawMountainRows(colors, colors.farMountainSnow, null);
   drawFieldsOfPlace(colors, getHillTopY);
   drawModels(AUTUMN_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).

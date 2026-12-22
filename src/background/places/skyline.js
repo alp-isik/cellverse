@@ -19,7 +19,7 @@ import {
   worldOffsetX,
 } from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { getCityKey, getCountryCode, pickPlaceStyle } from "./place-style.js";
 import { BUILDING_STYLES } from "./building-styles.js";

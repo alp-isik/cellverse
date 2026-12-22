@@ -14,22 +14,22 @@ import {
   drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { getPointsInStrip, makeRandomPoints } from "../drawing/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  NEAR_MOUNTAINS,
-  drawMountains,
-} from "../drawing/mountains.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../drawing/mountains.js";
 import {
   drawShoreForest,
   drawShoreLine,
   makeShoreForestModels,
   makeStrokeTreeModel,
 } from "../drawing/trees.js";
-import { drawMeadowDetails, drawMeadowGround, makeGrassTuftModel } from "../drawing/grass.js";
+import {
+  drawMeadowDetails,
+  drawMeadowDetailsInStrip,
+  drawMeadowGround,
+  makeGrassTuftModel,
+} from "../drawing/grass.js";
 import { drawFallingThings } from "../drawing/falling.js";
 import { drawSkyline } from "../places/skyline.js";
 import { drawWalkPath } from "../drawing/walk-path.js";
@@ -243,16 +243,6 @@ function getSpringForestColors(colors) {
   return [colors.farBush, colors.farBush, colors.farBush, colors.blossomBush];
 }
 
-// The far forest for a join. The scene itself draws it as models.
-function drawSpringForest(colors, fromX, toX) {
-  drawShoreForest(
-    getSpringForestColors(colors),
-    getFarShoreColor(colors, colors.farBush[0]),
-    fromX,
-    toX,
-  );
-}
-
 // A tree in bloom, with a grass tuft at its foot.
 // Fallen petals lie under a tree in bloom. A green tree has no petals, so nothing lies under it.
 function makeCherryTreeModel(name, x, baseY, height) {
@@ -300,42 +290,26 @@ export function drawSpringBase(colors, time, fromX, toX, getGroundTopY, getWater
   drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
-  // The grass and the flowers go on into the join, and fade out with this side of it.
-  const stripBlades = getPointsInStrip(grassBlades, fromX, toX, getGroundTopY);
-  const stripFlowers = getPointsInStrip(flowers, fromX, toX, getGroundTopY);
-  drawMeadowDetails(colors, stripBlades, stripFlowers);
+  drawMeadowDetailsInStrip(colors, grassBlades, flowers, fromX, toX, getGroundTopY);
   drawWalkPath(colors, false, fromX, toX);
 }
 
 // The mountains and the far forest, for the strip between two seasons (see joins.js).
 // getHeightShare makes the mountains sink into the sea, in the join next to summer.
 export function drawSpringFarLand(colors, fromX, toX, getHeightShare) {
-  drawMountains(
-    FAR_MOUNTAINS,
-    colors.farMountain,
-    colors.mountainSnow,
-    colors,
+  drawMountainRows(colors, colors.mountainSnow, colors.mountainSnow, fromX, toX, getHeightShare);
+  drawShoreForest(
+    getSpringForestColors(colors),
+    getFarShoreColor(colors, colors.farBush[0]),
     fromX,
     toX,
-    getHeightShare,
   );
-  drawMountains(
-    NEAR_MOUNTAINS,
-    colors.mountain,
-    colors.mountainSnow,
-    colors,
-    fromX,
-    toX,
-    getHeightShare,
-  );
-  drawSpringForest(colors, fromX, toX);
   drawSkyline(colors, fromX, toX, getHeightShare);
 }
 
 // Everything in the spring scene that does not move.
 function drawSpringLand(colors) {
-  drawMountains(FAR_MOUNTAINS, colors.farMountain, colors.mountainSnow, colors);
-  drawMountains(NEAR_MOUNTAINS, colors.mountain, colors.mountainSnow, colors);
+  drawMountainRows(colors, colors.mountainSnow, colors.mountainSnow);
   drawFieldsOfPlace(colors, getMeadowTopY);
   drawModels(SPRING_MODELS, colors, "far");
   // A big city has buildings in front of its far forest (see skyline.js).

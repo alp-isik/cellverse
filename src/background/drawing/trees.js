@@ -10,7 +10,7 @@ import {
   getCachedCanvas,
   toFinePixel,
 } from "./canvas.js";
-import { pseudoRandom, withSeededRandom } from "./math.js";
+import { pseudoRandom, withSeededRandom } from "../../core/math.js";
 import { drawCircle, pictureToCells } from "./shapes.js";
 import { makeModel } from "./models.js";
 import { drawGrassTuft } from "./grass.js";
@@ -287,8 +287,6 @@ export function makeStrokeTree(x, baseY, height, crown = ROUND_CROWN) {
 // getFallenColors(colors), when given, gives the colors of the leaves or petals that lie on the ground
 // under the tree, or null for none (see drawFallenUnderTree).
 // The season's colors need the trunk colors and grassTuft.
-// In calm or light wind, the tree stands still in the cached land. In a strong wind, the cached land
-// leaves it out (colors.isStrongWind, see world-view.js), and it sways in every frame instead.
 // The name keeps the cached picture of each tree apart. crown is its shape (see makeStrokeTree).
 export function makeStrokeTreeModel(
   name,
@@ -301,7 +299,6 @@ export function makeStrokeTreeModel(
 ) {
   // The tree plans its leaves from a fixed seed, so it does not depend on the order the files load in.
   const tree = withSeededRandom(100000 + x, () => makeStrokeTree(x, baseY, height, crown));
-  const box = getStrokeTreeBox(tree);
   const drawTree = (colors) => {
     if (getFallenColors !== null) {
       drawFallenUnderTree(tree.x, tree.baseY, height, getFallenColors(colors));
@@ -310,6 +307,12 @@ export function makeStrokeTreeModel(
     // A tree could stand below the bottom edge of the world, so keep the grass in the world.
     drawGrassTuft(tree.x, Math.min(tree.baseY, WORLD_HEIGHT - 1), 16, colors.grassTuft);
   };
+  return makeWindyTreeModel(name, tree, getStrokeTreeBox(tree), drawTree);
+}
+
+// A model of a tree that stands still in the cached land, and in a strong wind (colors.isStrongWind, see
+// world-view.js) sways in every frame instead. drawTree(colors) draws the whole tree.
+export function makeWindyTreeModel(name, tree, box, drawTree) {
   const draw = (colors) => {
     if (colors.isStrongWind !== true) {
       drawTree(colors);
@@ -317,7 +320,7 @@ export function makeStrokeTreeModel(
   };
   const drawEachFrame = (colors, time) => {
     if (colors.isStrongWind === true) {
-      drawSwayingStrokeTree(name, tree, box, time, drawTree, colors);
+      drawSwayingTree(name, tree, box, time, drawTree, colors);
     }
   };
   return makeModel(name, box, draw, "front", drawEachFrame);
@@ -382,7 +385,7 @@ export function drawStillStrokeTree(cacheName, tree, colors) {
 // crown moves sideways by the sway, more the higher it is, so the crown bends. The trunk stays still,
 // like a real trunk in a storm. A stronger wind bends it further (see wind.js), and each tree sways at
 // its own moment. drawTree(treeColors) draws the tree for the cache (see getCachedCanvas in canvas.js).
-export function drawSwayingStrokeTree(cacheName, tree, box, time, drawTree, colors) {
+function drawSwayingTree(cacheName, tree, box, time, drawTree, colors) {
   const area = getTreeArea(box);
   const treeCanvas = getCachedCanvas(cacheName + "-swaying", colors, drawTree, area);
   const sway = Math.sin(time * 1.4 + tree.x * 0.07) * (getWindStrength() - 1) * 1.6;

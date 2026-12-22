@@ -8,8 +8,10 @@
 // Until the climate is known, or without the network, the season follows the calendar (see season.js).
 
 import { getTestValue } from "../core/test-values.js";
-import { NO_TILE, getGridClimateAt } from "./climate-grid.js";
-import { getPlaceAnswer } from "../core/place-cache.js";
+import { NO_FILE } from "./block-files.js";
+import { getGridClimateAt } from "./climate-grid.js";
+import { wrap } from "../core/math.js";
+import { getPlaceAnswer, getPlaceKey } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 
 // For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter),
@@ -94,10 +96,9 @@ const HOT_DESERT_FROM = 18;
 // The months of each half of the year.
 const HALF_YEAR_MONTHS = 6;
 
-// The month after or before month, around the year: after 11 (December) comes 0 (January). Like
-// wrap in drawing/math.js, which climate.js does not import: it loads no drawing code.
+// The month after or before month, around the year: after 11 (December) comes 0 (January).
 function getMonthAfter(month, steps) {
-  return (((month + steps) % 12) + 12) % 12;
+  return wrap(month + steps, 12);
 }
 
 // The first month of the monthCount months in a row with the highest sum (sign 1), or the lowest
@@ -307,7 +308,7 @@ export function getMiddleMonthOf(seasons, season) {
   return getMonthAfter(firstMonth, Math.floor(length / 2));
 }
 
-// The answer of Open-Meteo for each place, by its key (see getPlaceKey): the climate of the place (see
+// The answer of Open-Meteo for each place, by its key: the climate of the place (see
 // makeClimate), "asking" while the request runs, or { failedAt, failures } after a failed request. Kept
 // for the whole visit, and in the browser (localStorage), so a place is asked only once.
 const climateByPlace = {};
@@ -317,12 +318,6 @@ const SAVED_CLIMATE_KEY_START = "pixel-window climate ";
 // The 10 years the climate comes from, and the data: ERA5.
 const CLIMATE_YEARS = { start: "2010-01-01", end: "2019-12-31" };
 const CLIMATE_MODEL = "era5";
-
-// The place is rounded to 2 decimals, about 1 km, like the weather request. At a tenth of a degree, the
-// point for Tromsø lay on a 699 m mountain east of the town, and gave it a much colder climate.
-function getPlaceKey(latitude, longitude) {
-  return latitude.toFixed(2) + "," + longitude.toFixed(2);
-}
 
 // The mean temperature of each month, from the daily means of the 10 years.
 function getMonthMeans(times, temperatures) {
@@ -437,6 +432,8 @@ function rememberFailure(key, failures) {
 
 async function askForClimate(key, latitude, longitude, failures) {
   climateByPlace[key] = "asking";
+  // 2 decimals, not 1: at a tenth of a degree, the point for Tromsø lay on a 699 m mountain east of the
+  // town, and gave it a much colder climate.
   const params = new URLSearchParams({
     latitude: latitude.toFixed(2),
     longitude: longitude.toFixed(2),
@@ -471,13 +468,13 @@ async function askForClimate(key, latitude, longitude, failures) {
 }
 
 // The climate of the place from the offline grid (see makeClimate), null while its file is not read,
-// or NO_TILE where the grid has no file.
+// or NO_FILE where the grid has no file.
 function getGridClimate(key, latitude, longitude) {
   if (gridClimateByPlace[key] !== undefined) {
     return gridClimateByPlace[key];
   }
   const values = getGridClimateAt(latitude, longitude);
-  if (values === null || values === NO_TILE) {
+  if (values === null || values === NO_FILE) {
     return values;
   }
   gridClimateByPlace[key] = makeClimate(
@@ -499,7 +496,7 @@ function getPlaceClimate(latitude, longitude) {
   }
   const key = getPlaceKey(latitude, longitude);
   const gridClimate = getGridClimate(key, latitude, longitude);
-  if (gridClimate !== NO_TILE) {
+  if (gridClimate !== NO_FILE) {
     return gridClimate;
   }
   return getPlaceAnswer(
@@ -521,6 +518,16 @@ export function isClimateFileRead(latitude, longitude) {
     return false;
   }
   return true;
+}
+
+// True when the climate of the place passes the rule: a function of its month temperatures and month
+// rain. False while the climate is not known.
+function passesRuleAt(latitude, longitude, rule) {
+  const climate = getPlaceClimate(latitude, longitude);
+  if (climate === null) {
+    return false;
+  }
+  return rule(climate.monthTemperatures, climate.monthRain);
 }
 
 // Returns the season of each month at the place, or null while it is not known.
@@ -588,11 +595,7 @@ export function isMildWinterWith(monthTemperatures) {
 // True when the winter at the place is mild. False while its climate is not known, so the page shows
 // the frozen lake until the answer comes.
 export function hasMildWinterAt(latitude, longitude) {
-  const climate = getPlaceClimate(latitude, longitude);
-  if (climate === null) {
-    return false;
-  }
-  return isMildWinterWith(climate.monthTemperatures);
+  return passesRuleAt(latitude, longitude, isMildWinterWith);
 }
 
 // True when a rainforest grows with these month means and month rain in mm (see RAINFOREST_COLDEST_FROM).
@@ -611,11 +614,7 @@ export function isRainforestWith(monthTemperatures, monthRain) {
 
 // True when a rainforest grows at the place. False while its climate is not known.
 export function hasRainforestAt(latitude, longitude) {
-  const climate = getPlaceClimate(latitude, longitude);
-  if (climate === null) {
-    return false;
-  }
-  return isRainforestWith(climate.monthTemperatures, climate.monthRain);
+  return passesRuleAt(latitude, longitude, isRainforestWith);
 }
 
 // The rain of the monthCount months from coreStart (see findCoreStart).
@@ -716,11 +715,7 @@ export function isHotDesertWith(monthTemperatures, monthRain) {
 
 // True when the place is a hot desert. False while its climate is not known.
 export function hasHotDesertAt(latitude, longitude) {
-  const climate = getPlaceClimate(latitude, longitude);
-  if (climate === null) {
-    return false;
-  }
-  return isHotDesertWith(climate.monthTemperatures, climate.monthRain);
+  return passesRuleAt(latitude, longitude, isHotDesertWith);
 }
 
 // True when these month means and month rain in mm give a Mediterranean summer, with dry gold grass and
@@ -747,9 +742,5 @@ export function isMediterraneanWith(monthTemperatures, monthRain) {
 
 // True when the place has a Mediterranean summer. False while its climate is not known.
 export function hasMediterraneanAt(latitude, longitude) {
-  const climate = getPlaceClimate(latitude, longitude);
-  if (climate === null) {
-    return false;
-  }
-  return isMediterraneanWith(climate.monthTemperatures, climate.monthRain);
+  return passesRuleAt(latitude, longitude, isMediterraneanWith);
 }

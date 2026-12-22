@@ -9,24 +9,15 @@ import { getGridSize } from "../cells/cell-math.js";
 import { getMode } from "../cells/character-sets.js";
 import { createCellView } from "../cells/cell-view.js";
 import { getTestValue, setTestValue } from "../core/test-values.js";
-import { LOOK_STORAGE_KEY, isPlainPixels, readLook } from "./look-settings.js";
+import { LOOK_STORAGE_KEY, isPlainPixels, readLook, readSavedLook } from "./look-settings.js";
 import { saveJson } from "../core/storage.js";
 
 const cellsCanvas = document.getElementById("cells");
 const cellView = createCellView(cellsCanvas);
 
-let look = readLook(new URLSearchParams(window.location.search), readStoredLook());
+let look = readLook(new URLSearchParams(window.location.search), readSavedLook());
 // How long a whole frame takes to draw (the scene and the cells), on average. main.js measures it.
 let frameMs = 0;
-
-function readStoredLook() {
-  try {
-    return localStorage.getItem(LOOK_STORAGE_KEY);
-  } catch {
-    // The storage can be blocked, for example in a private window. Then the look starts as Pixel.
-    return null;
-  }
-}
 
 export function getLook() {
   return look;

@@ -6,7 +6,7 @@
 // sky, the globe fades in over it, and it zooms out. globe.js holds the transition that runs, and
 // main.js draws it.
 
-import { easeInOut } from "../drawing/math.js";
+import { easeInOut } from "../../core/math.js";
 
 // The disc grows this many times in ZOOM_SECONDS, with an ease in (16 ** share²), so the view falls
 // into the scene faster and faster.

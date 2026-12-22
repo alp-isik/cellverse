@@ -2,7 +2,7 @@
 // It uses CABIN, DOOR_CENTER_X and drawFlagstone from cabin.js, so it loads after cabin.js.
 
 import { FINE_PIXEL, ctx, drawLight, toFinePixel } from "../../drawing/canvas.js";
-import { pseudoRandom } from "../../drawing/math.js";
+import { pseudoRandom } from "../../../core/math.js";
 import { CABIN, DOOR_CENTER_X, WINDOW_LIGHT_COLOR, drawFlagstone } from "./cabin.js";
 import { WALK_PATH_TOP_Y } from "../../drawing/walk-path.js";
 
