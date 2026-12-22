@@ -4,7 +4,7 @@ import numpy as np
 
 from bare_trees import strip_trees
 from city_masks import Sheet, find_windows, frost_trees, is_sky, set_falling
-from city_windows import ALWAYS, HOME, light_up, read_lights, set_dots, set_lights
+from city_windows import HALL, HOME, light_up, read_lights, set_dots, set_lights
 from oslo_pieces import MIDDLES, pick
 from painted_pieces import GREY
 from whole_painting import clean
@@ -27,9 +27,11 @@ ROCK = [
 # The white rails of the terrace and the house over them.
 RAILS = [(504, 538, 718, 567), (1052, 541, 1264, 573)]
 HOUSE = [
-    *((704, 470), (752, 412), (752, 296), (800, 296), (800, 404), (916, 402), (916, 374)),
-    *((942, 374), (942, 402), (1002, 464), (1068, 480), (1070, 580), (712, 582)),
+    *((706, 468), (752, 414), (752, 296), (800, 296), (800, 404), (916, 402), (916, 374)),
+    *((942, 374), (942, 402), (1002, 464), (984, 480), (1063, 481), (1068, 516), (1063, 516)),
+    *((1063, 580), (716, 582), (716, 472)),
 ]
+SLATE = [(792, 404), (938, 404), (998, 462), (836, 462)]
 POLE = (1187, 314, 1200, 548)
 BOOM = (1264, 568, 1425, 577)
 # The long wall looks to the right, so it lies in a light shade.
@@ -52,7 +54,7 @@ def describe(p):
     green = (g > r + 8) & (g > b + 12)
     rock = p.on_sheet(*ROCK)
     rails = s.boxes(*RAILS) & (p.light > 0.55)
-    house = (p.on_sheet(*HOUSE) | s.box(*POLE)) & ~sky
+    house = (p.on_sheet(*HOUSE) | (s.box(*POLE) & (p.light > 0.55))) & ~sky
     boom = s.box(*BOOM) & (r > b)
     buoys = np.any([np.hypot(s.x - x, s.y - y) < 9.5 for x, y in BUOYS], 0) & (r > b + 40)
     near = (rock | rails | house | boom | buoys) & ~sky
@@ -88,11 +90,13 @@ def describe(p):
     # Dark glass keeps no snow.
     glass = find_windows(p, house & (s.y > 480))
     p.snow_late[glass] = 2
+    p.snow_late[p.on_sheet(*SLATE)] = -0.3
+    p.snow_late[buoys] = 0.55
     p.snow_late[rock & (s.y > 596)] = 1.2
     set_lights(p, LIGHTS['buildings'], np.zeros(p.shape, bool), seed=4)
-    lantern = LIGHTS['buildings'][1]['windows']
-    for shape in lantern:
-        light_up(p, p.on_sheet(*shape), ALWAYS, 0.5, 0.62, 1)
+    # The glass of the lantern room goes dark and light with the lamp in it (see life.js of the view).
+    for shape in LIGHTS['buildings'][1]['windows']:
+        light_up(p, p.on_sheet(*shape), HALL, 0.5, 0.45, 1)
     set_dots(p, s, LIGHTS['dots'], HOME, 4, 0.25, 0.7)
 
 

@@ -160,6 +160,8 @@ const PAINTED_CASES = [
   },
   { name: "sognsvann noon", values: { view: "sognsvann", date: "2026-07-08", hour: 13 } },
   { name: "sognsvann winter", values: { view: "sognsvann", date: "2026-01-20", hour: 12 } },
+  { name: "dyna noon", values: { view: "dyna", date: "2026-07-08", hour: 13 } },
+  { name: "dyna storm", values: { view: "dyna", date: "2026-10-12", hour: 15, weather: "storm" } },
   { name: "ekeberg noon", values: { view: "ekeberg", date: "2026-07-08", hour: 13 } },
   { name: "ekeberg night", values: { view: "ekeberg", date: "2026-10-24", hour: 21 } },
   {

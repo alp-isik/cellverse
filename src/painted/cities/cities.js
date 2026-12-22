@@ -4,6 +4,7 @@
 
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
+import { dyna } from "../views/dyna/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { sognsvann } from "../views/sognsvann/view.js";
@@ -63,6 +64,12 @@ export const CITIES = [
         view: sognsvann,
         name: "the lake Sognsvann",
         shows: [{ light: ["morning"], weather: ["fog"] }],
+      },
+      {
+        // The lighthouse has its best time in a storm.
+        view: dyna,
+        name: "the lighthouse Dyna",
+        shows: [{ light: ["morning", "day", "evening", "night"], weather: ["storm", "hail"] }],
       },
       {
         view: bjorvika,
