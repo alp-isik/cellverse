@@ -1,7 +1,7 @@
 // Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach, the
-// harbour, the mountain valley, the savanna, the rice steps, the dry hills, the rainforest or the oasis. The scene (a key of SCENES in
-// world/scenes/scene-table.js) gives the season, and the land and the climate of the place give the view. The other
-// scenes are drawn in code.
+// harbour, the mountain valley, the savanna, the rice steps, the dry hills, the rainforest, the oasis or the steppe. The
+// scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate of the place give
+// the view. The other scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
 
 import { getTestValue } from "../core/test-values.js";
@@ -10,6 +10,7 @@ import {
   hasLeafyForestAt,
   hasOliveLandAt,
   hasSavannaAt,
+  hasSteppeAt,
 } from "../place/climate.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
 import { place } from "../place/place.js";
@@ -26,6 +27,7 @@ import { lake } from "./views/lake/view.js";
 import { rainforest } from "./views/rainforest/view.js";
 import { rice } from "./views/rice/view.js";
 import { savanna } from "./views/savanna/view.js";
+import { steppe } from "./views/steppe/view.js";
 import { valley } from "./views/valley/view.js";
 
 const VIEWS = {
@@ -40,6 +42,7 @@ const VIEWS = {
   hills,
   rainforest,
   desert,
+  steppe,
 };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
@@ -99,7 +102,8 @@ function isHarbourTown(city) {
 // season. A big city keeps the lake park, because that one has a skyline, and goes to the sea in summer. The savanna has
 // a skyline too, on its horizon. The rice steps have none, but no spruces grow in Kandy or Chiang Mai. A town by the sea
 // shows its harbour, and in summer the beach. Where olive trees grow, the dry hills take the place of the lake park, also
-// in a big city: they have a skyline.
+// in a big city: they have a skyline. The steppe has one too. It comes before the hills, because its cold winter kills
+// olive trees.
 function pickView(sceneName) {
   const isCity = isBigCity(place.city);
   const land = getLandAt(place.latitude, place.longitude);
@@ -133,10 +137,14 @@ function pickView(sceneName) {
   if (waterKind !== "sea" && isInRiceHills()) {
     return rice;
   }
+  const isValley = !isCity && isMountainValley(land, waterKind);
+  if (waterKind !== "lake" && !isValley && hasSteppeAt(place.latitude, place.longitude)) {
+    return steppe;
+  }
   if (waterKind !== "lake" && hasOliveLandAt(place.latitude, place.longitude)) {
     return hills;
   }
-  if (!isCity && isMountainValley(land, waterKind)) {
+  if (isValley) {
     return valley;
   }
   if (waterKind === "none" && !isCity && hasLeafyForestAt(place.latitude, place.longitude)) {

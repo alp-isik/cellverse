@@ -16,6 +16,7 @@ import {
   isOliveLandWith,
   isRiceLandWith,
   isSavannaWith,
+  isSteppeWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "../src/place/climate-rules.js";
@@ -479,6 +480,56 @@ describe("isSavannaWith", () => {
   it("gives none when the rain is not known", () => {
     const { at, temperatures } = WARM_PLACES.nairobi;
     expect(isSavannaWith(temperatures, null, at)).toBe(false);
+  });
+});
+
+describe("isSteppeWith", () => {
+  // From the climate grid too.
+  const PLACES = {
+    ankara: {
+      at: { latitude: 39.92, longitude: 32.85 },
+      temperatures: [1.9, 4.6, 7.5, 12.3, 17, 21.2, 25, 25.1, 20.7, 13.7, 7.6, 3.1],
+      rain: [76, 48, 60, 36, 60, 44, 4, 12, 12, 36, 32, 60],
+    },
+    astana: {
+      at: { latitude: 51.18, longitude: 71.45 },
+      temperatures: [-16.7, -15.3, -5.8, 6.8, 13.5, 19.4, 19.9, 19, 12.2, 3.9, -6.3, -12.5],
+      rain: [20, 16, 32, 28, 32, 44, 64, 32, 24, 36, 36, 32],
+    },
+    ulaanbaatar: {
+      at: { latitude: 47.91, longitude: 106.88 },
+      temperatures: [-22.4, -18.4, -7.1, 2.7, 9.7, 16.2, 18.5, 15.9, 9.3, 0.4, -11.8, -19.7],
+      rain: [4, 4, 12, 16, 36, 52, 68, 64, 36, 16, 12, 4],
+    },
+    // As much rain for its warmth as Astana in the grid, but in the green middle of Europe.
+    berlin: {
+      at: { latitude: 52.52, longitude: 13.4 },
+      temperatures: [0.4, 1.2, 4.9, 10.1, 14.3, 18.2, 20.1, 19.5, 15.1, 10.2, 5.6, 2.9],
+      rain: [60, 32, 44, 36, 60, 68, 96, 60, 52, 52, 52, 56],
+    },
+    // The monsoon brings 184 mm in July.
+    beijing: {
+      at: { latitude: 39.9, longitude: 116.4 },
+      temperatures: [-4.2, -0.8, 6.8, 15.2, 22.7, 26.5, 27.8, 26.2, 20.9, 13.2, 4, -2.4],
+      rain: [4, 4, 8, 20, 28, 64, 184, 108, 60, 32, 20, 4],
+    },
+    madrid: {
+      at: { latitude: 40.42, longitude: -3.7 },
+      temperatures: [5.9, 6.9, 10.1, 13.5, 17.7, 23.1, 26.8, 26.2, 21.6, 15.9, 9.8, 6.5],
+      rain: [40, 36, 52, 56, 32, 16, 8, 8, 24, 56, 60, 40],
+    },
+  };
+
+  it("finds the steppe in Ankara, Astana and Ulaanbaatar, not in Berlin, Beijing or Madrid", () => {
+    const found = Object.entries(PLACES)
+      .filter(([, { at, temperatures, rain }]) => isSteppeWith(temperatures, rain, at))
+      .map(([name]) => name);
+    expect(found).toEqual(["ankara", "astana", "ulaanbaatar"]);
+  });
+
+  it("gives none when the rain is not known", () => {
+    const { at, temperatures } = PLACES.ankara;
+    expect(isSteppeWith(temperatures, null, at)).toBe(false);
   });
 });
 

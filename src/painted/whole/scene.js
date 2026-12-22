@@ -141,6 +141,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uSandDrift: 0,
       uHeat: 0,
       uBloom: -1,
+      uBlossom: 0,
       uFogMirror: 0,
       uWisps: [0, 1],
       uRays: [0, 0, 0, 1],

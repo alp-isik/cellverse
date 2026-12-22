@@ -73,6 +73,7 @@ const SAVANNA = { view: "savanna", climate: "wetdry" };
 const RICE = { view: "rice", climate: "wetdry" };
 const RAINFOREST = { view: "rainforest", climate: "amazon" };
 const HILLS = { view: "hills", climate: "drysummer" };
+const STEPPE = { view: "steppe", climate: "steppe" };
 const DESERT = { view: "desert", climate: "desert" };
 
 // The painted views (see src/painted/). The last case changes the season in the middle of the frames.
@@ -119,6 +120,12 @@ const PAINTED_CASES = [
   { name: "desert noon", values: { ...DESERT, date: "2026-10-10", hour: 13 } },
   { name: "desert dust", values: { ...DESERT, date: "2026-04-10", hour: 17, wind: 39 } },
   { name: "desert night", values: { ...DESERT, date: "2026-05-10", hour: 23 } },
+  { name: "steppe summer", values: { ...STEPPE, date: "2026-07-05", hour: 16 } },
+  { name: "steppe night", values: { ...STEPPE, date: "2026-07-05", hour: 22 } },
+  {
+    name: "steppe snow",
+    values: { ...STEPPE, date: "2026-01-20", hour: 11, weather: "snow", wind: 30 },
+  },
 ].map(({ name, values }) => ({ name, values: { painted: "on", view: "lake", ...values } }));
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.

@@ -92,6 +92,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 84  | 2026-12-22 | [A rainforest from above](#84-a-rainforest-from-above)                                                                      |
 | 85  | 2026-12-22 | [An oasis under a giant dune](#85-an-oasis-under-a-giant-dune)                                                              |
 | 86  | 2026-12-22 | [Skylines that belong to the land](#86-skylines-that-belong-to-the-land)                                                    |
+| 87  | 2026-12-22 | [The wide steppe](#87-the-wide-steppe)                                                                                      |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -681,3 +682,15 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: a city is smaller now, lies in the haze, and stands in the land: its foot is behind the nearer hill or the trees, and farther hills stand behind it. Its houses get lower at both ends.
 - Changed: clouds pass behind the houses, not before them. At night the lit windows shine through the haze.
 - Changed: the Blue Mosque of Istanbul and the Colosseum of Rome stand in the open. The old olive tree hid them before.
+
+## 87. The wide steppe
+
+![The steppe in May, in July with the train, and in the snow of January](images/87-steppe.png)
+
+- Added: a painted steppe, as around Konya, Astana or Ulaanbaatar: a huge sky over an endless plain, an old stone fountain, one lone tree bent by the wind, a line of poles beside a dirt road, and a railway.
+- Added: a year from the warmth and the rain of the place. White blossom, green grass and poppies in a short spring, then gold until the next spring. Snow is deep in Astana and lies in thin streaks in Ankara and Ulaanbaatar, and in a hard frost the fountain freezes.
+- Added: the steppe lives. A shepherd with his flock and his dog, wild horses, a rider, a woman at the fountain, a girl with a kite, a train with lit windows at night, a harvester and a tractor far away, storks on a pole, a magpie, ground squirrels, a lark and a fox in the snow. A round tent stands in Mongolia.
+- Added: a tree before the open sky. When its leaves fall, the real sky shows between the twigs, also at sunset.
+- Changed: a place in the steppe shows it in every season, also a big city, like Ankara, Tehran, Volgograd or Denver. The dry summer of Ankara gave it olive trees before.
+- Changed: the bird that flies from branch to branch and the kite are shared parts now.
+- Learned: a first painting had the right shapes and the wrong grass, like the lawn of a park. The second one kept every shape and changed only the land.

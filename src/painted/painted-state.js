@@ -4,7 +4,7 @@
 import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
-import { getMonthRainAt, getPlaceSeasons } from "../place/climate.js";
+import { getMonthRainAt, getMonthTemperaturesAt, getPlaceSeasons } from "../place/climate.js";
 import { place } from "../place/place.js";
 import { getPlaceBeachTrees } from "../world/season.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
@@ -27,6 +27,7 @@ import {
   getNorthMonth,
   getSeasonShare,
   getStage,
+  getSteppeYear,
 } from "./season-stage.js";
 
 // One step of the drawn world is 2 units of a painted view.
@@ -114,6 +115,20 @@ function getPaintedStage(view, season, { month, dayShare }) {
     month,
     dayShare,
   );
+  if (view.isSteppe) {
+    const temperatures = getMonthTemperaturesAt(place.latitude, place.longitude);
+    const monthRain = getMonthRainAt(place.latitude, place.longitude);
+    const isKnown = temperatures !== null && monthRain !== null;
+    const { mostSnow, ...grass } = isKnown
+      ? getSteppeYear(temperatures, monthRain, month, dayShare)
+      : { mostSnow: Infinity };
+    return {
+      // Also a winter that is mild by its mean temperature has snow there.
+      at: Math.min(mostSnow, getStage(climateSeason, share)),
+      ...grass,
+      snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
+    };
+  }
   return {
     at: getStage(season, share),
     isMild: season === "mildWinter",

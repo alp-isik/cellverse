@@ -7,6 +7,7 @@ import { getMoments } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
+import { drawPercher } from "../../whole/percher.js";
 import { drawShower } from "../../whole/shower.js";
 import { makeStanding } from "../../whole/standing.js";
 
@@ -114,12 +115,16 @@ const BROWSERS = [
   { x: 410, foot: 236.2, side: -1 },
 ];
 const FLOCK = { count: 6, foot: 287, round: 150 };
-const PERCHES = [
-  { x: 260, y: 122 },
-  { x: 431, y: 91 },
-  { x: 512, y: 83 },
-];
-const HORNBILL = { round: 96, speed: 62, size: 0.9, far: getDepth(1.75) };
+const HORNBILL = {
+  perches: [
+    { x: 260, y: 122 },
+    { x: 431, y: 91 },
+    { x: 512, y: 83 },
+  ].map((place) => ({ ...place, size: 0.9, far: getDepth(1.75) })),
+  pieces: ["hornbill", "hornbillUp", "hornbillDown"],
+  round: 96,
+  speed: 62,
+};
 const VILLAGE = [470, 477, 487, 611];
 
 export function makeLife({ stage }) {
@@ -282,35 +287,6 @@ export function makeLife({ stage }) {
     }
   }
 
-  // It sits on a branch, looks around, and flies to the next one: some beats, then a glide.
-  function drawHornbill({ time, hour, weather }) {
-    if (hour.night > 0.5) {
-      return;
-    }
-    const slot = Math.floor(time / HORNBILL.round);
-    const seconds = time - slot * HORNBILL.round;
-    const getPerch = (n) => PERCHES[Math.floor(getRandom(n, 61) * PERCHES.length)];
-    const [from, to] = [getPerch(slot), getPerch(slot + 1)];
-    const { far, size } = HORNBILL;
-    const flight = Math.hypot(to.x - from.x, to.y - from.y) / HORNBILL.speed;
-    const share = clamp(1 - (HORNBILL.round - seconds) / Math.max(0.01, flight));
-    if (share === 0 || from === to || weather.isStormy) {
-      const side = getRandom(Math.floor(time / 7), 62) > 0.5 ? 1 : -1;
-      stage.add({ piece: "hornbill", x: from.x, foot: from.y, far, size, side });
-      return;
-    }
-    const beats = Math.sin(time * 3) > -0.35;
-    const isUp = beats && Math.floor(time * 9) % 2 === 0;
-    stage.add({
-      piece: isUp ? "hornbillUp" : "hornbillDown",
-      x: from.x + (to.x - from.x) * share,
-      foot: from.y + (to.y - from.y) * share + 16 * Math.sin(share * Math.PI) + 6,
-      far,
-      size,
-      side: to.x > from.x ? 1 : -1,
-    });
-  }
-
   // They circle in the warm air of the day, high over the plain.
   function drawVultures({ time, clock, hour, weather }) {
     const warm = step(clock, 9, 10.5) * (1 - step(clock, 16.5, 18)) * (1 - hour.lowSun);
@@ -417,7 +393,9 @@ export function makeLife({ stage }) {
     }
     drawGuineafowl(now);
     drawResting(now);
-    drawHornbill(now);
+    if (hour.night <= 0.5) {
+      drawPercher(stage, HORNBILL, now);
+    }
     drawFireflies(now);
     drawVillage(now);
     return {

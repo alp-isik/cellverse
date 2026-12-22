@@ -509,6 +509,36 @@ export function isOliveLandWith(monthTemperatures, monthRain, place) {
   );
 }
 
+// The steppe is dry grass land with cold winters and hardly a tree: the plateau of Anatolia, the plains from Ukraine to
+// Mongolia, and the high plains east of the Rocky Mountains. It gets less rain than STEPPE_RAIN times the limit of the dry
+// climates. From the Caspian Sea to Mongolia the limit is wider, because the climate grid has too much rain there: Astana
+// lies in the middle of the steppe. A place with a really wet summer month has trees and fields instead, like Beijing.
+const STEPPE_RAIN = 1.65;
+const STEPPE_COLDEST_UNDER = 4.5;
+const STEPPE_WARMEST_FROM = 15;
+const STEPPE_WETTEST_UNDER_MM = 120;
+const INNER_ASIA = { south: 34, north: 56, west: 46, east: 121 };
+const INNER_ASIA_RAIN = 2.05;
+const INNER_ASIA_COLDEST_UNDER = 7;
+
+// True when these month means and month rain in mm make a steppe at a place, like Ankara, Konya, Astana or Ulaanbaatar.
+// False when the rain is not known (null).
+export function isSteppeWith(monthTemperatures, monthRain, place) {
+  if (monthRain === null || isHotDesertWith(monthTemperatures, monthRain)) {
+    return false;
+  }
+  const isInnerAsia = isInBox(place, INNER_ASIA);
+  const yearRain = monthRain.reduce((sum, rain) => sum + rain, 0);
+  const mostRain = isInnerAsia ? INNER_ASIA_RAIN : STEPPE_RAIN;
+  const coldestUnder = isInnerAsia ? INNER_ASIA_COLDEST_UNDER : STEPPE_COLDEST_UNDER;
+  return (
+    Math.min(...monthTemperatures) < coldestUnder &&
+    Math.max(...monthTemperatures) >= STEPPE_WARMEST_FROM &&
+    Math.max(...monthRain) < STEPPE_WETTEST_UNDER_MM &&
+    yearRain < mostRain * getDryLimitMm(monthTemperatures, monthRain)
+  );
+}
+
 // A forest of old oaks with moss and ferns, like in Norway, Germany or Japan: warm enough in summer, not hot all year,
 // not the cold taiga with its thin spruces, and with rain enough for big trees.
 const LEAFY_WARMEST_FROM = 14;

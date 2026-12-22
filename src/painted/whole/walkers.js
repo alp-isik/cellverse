@@ -24,6 +24,8 @@ const TWINS = {
     { face: "#b07a50", hair: "#1e1614", top: "#e8a83a", bottom: "#3a4460", shoes: "#5a4634" },
   ],
   fieldBoy: ["olderBoy", { face: "#b07a50", hair: "#1e1614", top: "#f2efe6", bottom: "#33456a" }],
+  // The girl who flies her kite on the steppe, in the clothes of her painted picture.
+  steppeGirl: ["girl", { top: "#b5302c", bottom: "#3c5c8c", hair: "#2c1c14", shoes: "#c9c2ba" }],
   kiteGirl: ["girl", { top: "#f6cc58", bottom: "#f0c04a", hair: "#5a3420", shoes: "#e8b088" }],
 };
 const LEASH = [0.72, 0.23, 0.2];

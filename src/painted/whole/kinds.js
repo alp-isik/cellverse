@@ -25,6 +25,8 @@ export const MATERIAL = {
   bark: 13,
   // Flat stones that get wet, and mirror what stands on them.
   cobbles: 14,
+  // Leaves with nothing but the sky behind them: when they fall, the sky shows between the twigs.
+  crown: 15,
 };
 
 // How a sprite is drawn.

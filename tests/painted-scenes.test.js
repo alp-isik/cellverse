@@ -9,6 +9,7 @@ import {
   hasOliveLandAt,
   hasRiceLandAt,
   hasSavannaAt,
+  hasSteppeAt,
 } from "../src/place/climate.js";
 import { getLandAt } from "../src/place/land.js";
 import { place } from "../src/place/place.js";
@@ -21,6 +22,7 @@ vi.mock("../src/place/climate.js", async (importOriginal) => ({
   hasOliveLandAt: vi.fn(),
   hasRiceLandAt: vi.fn(),
   hasSavannaAt: vi.fn(),
+  hasSteppeAt: vi.fn(),
 }));
 vi.mock("../src/place/land.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -49,6 +51,7 @@ describe("getPaintedScene", () => {
     hasOliveLandAt.mockReturnValue(false);
     hasRiceLandAt.mockReturnValue(false);
     hasSavannaAt.mockReturnValue(false);
+    hasSteppeAt.mockReturnValue(false);
     place.city = { name: "Small", population: 3000 };
   });
 
@@ -187,6 +190,29 @@ describe("getPaintedScene", () => {
     }
     hasGraphicsCard.mockReturnValue(false);
     expect(getViewOf("rainforest")).toBe(null);
+  });
+
+  it("shows the steppe before the dry hills and the forest, also in a big city, and keeps a lake and high mountains", () => {
+    hasSteppeAt.mockReturnValue(true);
+    // The dry summer of Ankara is good enough for the olive rule too.
+    hasOliveLandAt.mockReturnValue(true);
+    getLandAt.mockReturnValue(INLAND);
+    for (const name of [...SEASONS, "summerLake"]) {
+      expect(getViewOf(name)).toBe("steppe");
+    }
+    place.city = { name: "Ankara", population: 3500000 };
+    getLandAt.mockReturnValue(MOUNTAINS);
+    expect(getViewOf("winter")).toBe("steppe");
+    place.city = { name: "Small", population: 3000 };
+    getLandAt.mockReturnValue(BY_A_LAKE);
+    expect(getViewOf("winter")).toBe("lake");
+    hasOliveLandAt.mockReturnValue(false);
+    getLandAt.mockReturnValue(MOUNTAINS);
+    expect(getViewOf("winter")).toBe("valley");
+    // A small town by the Black Sea has its harbour.
+    getLandAt.mockReturnValue(FLAT_COAST);
+    place.city = { name: "Town", population: 24000 };
+    expect(getViewOf("winter")).toBe("harbour");
   });
 
   it("shows the oasis in the 4 scenes of a hot desert, also in a big city by the sea", () => {

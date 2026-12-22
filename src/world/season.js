@@ -14,6 +14,7 @@ import {
   hasRainforestAt,
   hasRiceLandAt,
   hasSavannaAt,
+  hasSteppeAt,
 } from "../place/climate.js";
 import { isBigCity } from "./city/skyline.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
@@ -139,7 +140,11 @@ export function getPlaceSceneRing(shownSeason) {
   if (!isNearTheSea()) {
     ring = ring.map((sceneName) => (sceneName === "summer" ? "summerLake" : sceneName));
   }
-  if (hasMediterraneanAt(place.latitude, place.longitude) && !isInlandSavanna()) {
+  if (
+    hasMediterraneanAt(place.latitude, place.longitude) &&
+    !isInlandSavanna() &&
+    !hasPaintedSteppe()
+  ) {
     ring = ring.flatMap((sceneName) => MEDITERRANEAN_SUMMER[sceneName] ?? [sceneName]);
   }
   return ring;
@@ -174,6 +179,12 @@ function isInlandRiceTown() {
 
 function hasPaintedRainforest() {
   return getTestValue("painted") !== "off" && hasRainforestAt(place.latitude, place.longitude);
+}
+
+// The summer of Ankara is as dry as the one of Rome, but no olive tree lives through its winter. Only the painted steppe
+// shows it.
+function hasPaintedSteppe() {
+  return getTestValue("painted") !== "off" && hasSteppeAt(place.latitude, place.longitude);
 }
 
 // True for a place in the rainforest that is not by the sea, like Manaus or Kisangani: it shows only the forest.

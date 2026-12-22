@@ -139,6 +139,29 @@ function getPaintedCases() {
   add("desert-pixel", { ...oasis, date: "2026-10-10", hour: 13, quality: "pixel" });
   add("desert-arizona", { ...arizona, date: "2026-05-02", hour: 8, seconds: 110 });
   add("desert-cairo", { ...dunes, date: "2026-04-24", hour: 10, skyline: "EG/Cairo" });
+  // The steppe: green in May, gold in August, and snow. Cihanbeyli is a small town, Ankara has a skyline.
+  const plain = { view: "steppe", climate: "steppe" };
+  const anatolia = { ...plain, at: "38.66,32.92", zone: "Europe/Istanbul", place: "TR/Cihanbeyli" };
+  const mongolia = {
+    ...anatolia,
+    climate: "coldsteppe",
+    at: "47.9,105.2",
+    zone: "Asia/Ulaanbaatar",
+    place: "MN/Lun",
+  };
+  add("steppe-blossom", { ...anatolia, date: "2026-04-05", hour: 9 });
+  add("steppe-spring", { ...anatolia, date: "2026-05-05", hour: 9, seconds: 150 });
+  add("steppe-summer", { ...anatolia, date: "2026-07-05", hour: 16, seconds: 66 });
+  add("steppe-autumn-dusk", { ...anatolia, date: "2026-10-30", hour: 16.6 });
+  add("steppe-winter", { ...anatolia, date: "2026-01-20", hour: 12 });
+  add("steppe-night", { ...anatolia, date: "2026-07-05", hour: 22, seconds: 52 });
+  add("steppe-rain", { ...anatolia, date: "2026-04-25", hour: 14, weather: "rain" });
+  add("steppe-fog", { ...anatolia, date: "2026-11-20", hour: 9, weather: "fog" });
+  add("steppe-snow", { ...anatolia, date: "2026-01-20", hour: 11, weather: "snow", wind: 30 });
+  add("steppe-pixel", { ...anatolia, date: "2026-07-05", hour: 13, quality: "pixel" });
+  add("steppe-mongolia", { ...mongolia, date: "2026-07-12", hour: 18 });
+  add("steppe-mongolia-winter", { ...mongolia, date: "2026-01-20", hour: 11 });
+  add("steppe-ankara", { ...plain, date: "2026-06-10", hour: 12, skyline: "TR/Ankara" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

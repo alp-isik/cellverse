@@ -7,8 +7,13 @@ import { MODE } from "./kinds.js";
 const DEVIL_SECONDS = 46;
 
 // A trail behind something that goes to the side. amount: how much it stirs up. dry: how loose the ground is. seconds:
-// how long it has been on its way.
-export function drawTrail(stage, floor, { x, foot, side, amount, dry, seconds }, { getWind }) {
+// how long it has been on its way. brown: 0 for snow.
+export function drawTrail(
+  stage,
+  floor,
+  { x, foot, side, amount, dry, seconds, brown = 1 },
+  { getWind },
+) {
   const meter = floor.getMeter(foot);
   for (let i = 0; i < 5; i++) {
     const age = (seconds * 0.9 + i / 5) % 1;
@@ -20,7 +25,7 @@ export function drawTrail(stage, floor, { x, foot, side, amount, dry, seconds },
       mode: MODE.cloud,
       size: (0.05 + 0.16 * age) * (0.7 + 0.6 * amount),
       alpha: 0.42 * amount * dry * (1 - age) * Math.min(1, age * 6),
-      snow: 1,
+      snow: brown,
     });
   }
 }

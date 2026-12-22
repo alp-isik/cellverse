@@ -7,6 +7,7 @@ import { drawBigWave } from "../../whole/big-wave.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
+import { drawKite } from "../../whole/kite.js";
 import { MODE } from "../../whole/kinds.js";
 import { getWash, getWaterEdge } from "../../whole/shaders/surf.js";
 import { getCrowd, makeFloorWay, makeStrolls } from "../../whole/strolls.js";
@@ -76,7 +77,6 @@ const COUPLE_VISIT = { round: 760, way: 5.2, stay: [240, 520], share: 0.85 };
 const GIRL_VISIT = { round: 610, way: 8.2, stay: [150, 330], share: 0.75 };
 const WALK_SPEED = 1;
 const KITE_SIZE = 0.62;
-const STRING = [0.96, 0.95, 0.9];
 
 // The water line between 2 points of the near bay: the sandpipers live there.
 const WATER_LINE = [
@@ -250,7 +250,7 @@ export function makeLife({ stage, art, screen }) {
 
   // The kite climbs on its string, dances in the real wind, and comes down before she goes home.
   function drawGirl(now) {
-    const { time, getWind, season } = now;
+    const { time, season } = now;
     // Not between palms: their leaves would catch the string.
     const canFly = season.isWarm && now.trees !== "palms";
     const visit = canFly ? getVisit(GIRL_VISIT, now, 81) : null;
@@ -270,47 +270,15 @@ export function makeLife({ stage, art, screen }) {
       });
       return;
     }
-    const wind = getWind(GIRL.x);
     const pull = getNoise(time / 5, 3) > 0.5;
     drawPainted(pull ? "girl2" : "girl1", { ...GIRL, side: -1 }, size, now);
     const up = step(visit.seconds, 1, 16) * step(visit.left, 1, 12);
     const hand = pull
       ? { x: GIRL.x + 15.5 * size, y: GIRL.foot - 51 * size }
       : { x: GIRL.x + 12.5 * size, y: GIRL.foot - 43 * size };
-    const dance = { x: getNoise(time / 3.1, 6) - 0.5, y: getNoise(time / 2.3, 9) - 0.5 };
-    const kite = {
-      x: hand.x + (26 + 48 * Math.min(1, wind * 1.4) + 34 * dance.x) * up + 4,
-      y: hand.y - (118 + 22 * dance.y - 26 * Math.max(0, 0.3 - wind)) * up - 4,
-    };
     const far = getFar(GIRL.foot) - 0.01;
-    drawString(hand, kite, far, up);
-    const beat = Math.floor(time * 2.6) % 2;
-    const lean = 0.35 + 0.5 * dance.x;
-    // The string holds it in the middle of its cross, over the end of its tail.
-    const cross = 33 * KITE_SIZE;
-    stage.add({
-      piece: beat ? "kite2" : "kite1",
-      x: kite.x - Math.sin(lean) * cross,
-      foot: kite.y + Math.cos(lean) * cross,
-      far,
-      size: KITE_SIZE,
-      turn: lean,
-    });
-  }
-
-  // It hangs in a bow, more when the wind is weak.
-  function drawString(from, to, far, up) {
-    const steps = 10;
-    const at = (i) => {
-      const t = i / steps;
-      return {
-        x: from.x + (to.x - from.x) * t,
-        y: from.y + (to.y - from.y) * t + 16 * up * t * (1 - t),
-      };
-    };
-    for (let i = 0; i < steps; i++) {
-      stage.addLine(at(i), at(i + 1), { width: 0.42, color: STRING, far, alpha: 0.8 });
-    }
+    const look = { size: KITE_SIZE, pieces: ["kite1", "kite2"], cross: 33 };
+    drawKite(stage, { hand, far, up, ...look }, now);
   }
 
   // Sandpipers follow each wave down, pick in the wet sand, and run from the next one.

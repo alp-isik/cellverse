@@ -28,6 +28,7 @@ KINDS = [
     'path',
     'bark',
     'cobbles',
+    'crown',
 ]
 KIND = {name: number for number, name in enumerate(KINDS)}
 # The same numbers as in src/painted/whole/floor.js.
@@ -303,6 +304,7 @@ class Painting:
             'rock': 0.86,
             'grass': 0.12,
             'leaf': 0.3,
+            'crown': 0.3,
             'needle': 0.42,
             'built': 0.6,
             'flower': 0.2,
@@ -332,7 +334,7 @@ class Painting:
         faces = np.full(self.shape, 0.5)
         for kinds in (
             ['rock', 'path', 'built', 'bark', 'sand'],
-            ['grass', 'flower', 'leaf', 'needle'],
+            ['grass', 'flower', 'leaf', 'crown', 'needle'],
         ):
             mask = self.has(*kinds)
             if not mask.any():

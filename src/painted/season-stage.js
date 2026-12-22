@@ -150,3 +150,55 @@ export function getDryness(monthRain, month, dayShare) {
     isDrying: getDryAt(now + TREND_MONTHS) > getDryAt(now - TREND_MONTHS),
   };
 }
+
+// The steppe gets green in the first month that is this warm, in degrees C, and has rain enough.
+const STEPPE_GREEN_FROM = 9;
+// How much rain keeps grass green, in mm a month for each degree C. It starts to dry under FULL_SHARE of that, and is dry
+// at DRY_SHARE. A warm wind takes a bit more green each month, also when it rains.
+const RAIN_PER_DEGREE = 3;
+const FULL_SHARE = 0.95;
+const DRY_SHARE = 0.35;
+const START_SHARE = 0.6;
+const MONTHLY_DRYING = 0.1;
+// The snow of a winter with so much rain and snow in its frozen months, in mm, covers all. A dry frost leaves streaks.
+const DEEP_SNOW_MM = 100;
+const THIN_SNOW_STAGE = 3.12;
+const DEEP_SNOW_STAGE = 4;
+// At so many degrees under zero all water is ice.
+const HARD_FROST = 12;
+
+// The year of the steppe: { dry, frost, mostSnow }. dry goes from 0 (the short green time) to 1 (gold grass, from summer
+// to the next spring). frost goes from 0 to 1. mostSnow is the stage that its winter reaches (see COURSES). month counts
+// from 0, and dayShare is how much of it has passed.
+export function getSteppeYear(monthTemperatures, monthRain, month, dayShare) {
+  const coldest = monthTemperatures.indexOf(Math.min(...monthTemperatures));
+  const dryMonths = new Array(12).fill(1);
+  let last = null;
+  for (let step = 1; step < 12; step++) {
+    const at = (coldest + step) % 12;
+    const need = RAIN_PER_DEGREE * monthTemperatures[at];
+    const share = (monthRain[at] + monthRain[(at + 11) % 12]) / 2 / need;
+    if (monthTemperatures[at] < STEPPE_GREEN_FROM) {
+      continue;
+    }
+    if (last === null) {
+      last = share >= START_SHARE ? 0 : null;
+    } else {
+      const own = 1 - clamp((share - DRY_SHARE) / (FULL_SHARE - DRY_SHARE));
+      last = clamp(Math.max(own, last + MONTHLY_DRYING));
+    }
+    dryMonths[at] = last ?? 1;
+  }
+  const frozenRain = monthRain.reduce(
+    (sum, rain, i) => (monthTemperatures[i] < 0 ? sum + rain : sum),
+    0,
+  );
+  const deep = clamp(frozenRain / DEEP_SNOW_MM);
+  const now = month + dayShare;
+  const get = (values) => mixMonths((index) => values[((index % 12) + 12) % 12], now);
+  return {
+    dry: Math.round(get(dryMonths) / STEP) * STEP,
+    frost: Math.round(clamp(-get(monthTemperatures) / HARD_FROST) / STEP) * STEP,
+    mostSnow: THIN_SNOW_STAGE + (DEEP_SNOW_STAGE - THIN_SNOW_STAGE) * deep,
+  };
+}

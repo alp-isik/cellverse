@@ -9,6 +9,7 @@ import {
   getNorthMonth,
   getSeasonShare,
   getStage,
+  getSteppeYear,
 } from "../src/painted/season-stage.js";
 
 // The months of a place like Oslo: winter from November to March, summer from June to August.
@@ -160,5 +161,57 @@ describe("getSeason", () => {
   it("lays fresh snow on a green meadow, and takes nothing away from a deep winter", () => {
     expect(getSeason({ at: 1, snowfall: 0.5 }).snow).toBe(0.5);
     expect(getSeason({ at: 4, snowfall: 0.5 }).snow).toBe(1);
+  });
+});
+
+describe("getSteppeYear", () => {
+  // From the climate grid, like in climate.test.js.
+  const ANKARA = [
+    [1.9, 4.6, 7.5, 12.3, 17, 21.2, 25, 25.1, 20.7, 13.7, 7.6, 3.1],
+    [76, 48, 60, 36, 60, 44, 4, 12, 12, 36, 32, 60],
+  ];
+  const ULAANBAATAR = [
+    [-22.4, -18.4, -7.1, 2.7, 9.7, 16.2, 18.5, 15.9, 9.3, 0.4, -11.8, -19.7],
+    [4, 4, 12, 16, 36, 52, 68, 64, 36, 16, 12, 4],
+  ];
+  const ASTANA = [
+    [-16.7, -15.3, -5.8, 6.8, 13.5, 19.4, 19.9, 19, 12.2, 3.9, -6.3, -12.5],
+    [20, 16, 32, 28, 32, 44, 64, 32, 24, 36, 36, 32],
+  ];
+  const getMiddle = (place, month) => getSteppeYear(...place, month, 0.5);
+
+  it("is green in April and gold from July in Ankara", () => {
+    expect(getMiddle(ANKARA, 2).dry).toBe(1);
+    expect(getMiddle(ANKARA, 3).dry).toBe(0);
+    expect(getMiddle(ANKARA, 5).dry).toBeLessThan(0.4);
+    expect(getMiddle(ANKARA, 6).dry).toBe(1);
+    // The rain of October comes too late.
+    expect(getMiddle(ANKARA, 9).dry).toBe(1);
+  });
+
+  it("is green in the rainy summer of Ulaanbaatar, and gold in September", () => {
+    expect(getMiddle(ULAANBAATAR, 3).dry).toBe(1);
+    expect(getMiddle(ULAANBAATAR, 6).dry).toBeLessThan(0.4);
+    expect(getMiddle(ULAANBAATAR, 9).dry).toBe(1);
+  });
+
+  it("gets drier from month to month until the winter", () => {
+    const months = [4, 5, 6, 7, 8, 9].map((month) => getMiddle(ASTANA, month).dry);
+    expect(months).toEqual([...months].sort((a, b) => a - b));
+  });
+
+  it("has ice in a hard frost, deep snow in Astana and a thin one in Ankara and Ulaanbaatar", () => {
+    expect(getMiddle(ULAANBAATAR, 0).frost).toBe(1);
+    expect(getMiddle(ANKARA, 0).frost).toBe(0);
+    expect(getMiddle(ASTANA, 0).mostSnow).toBe(4);
+    expect(getMiddle(ANKARA, 0).mostSnow).toBeLessThan(3.2);
+    expect(getMiddle(ULAANBAATAR, 0).mostSnow).toBeLessThan(3.7);
+  });
+
+  it("works in the south, where the year starts in July", () => {
+    const turn = (values) => [...values.slice(6), ...values.slice(0, 6)];
+    const south = ANKARA.map(turn);
+    expect(getMiddle(south, 9).dry).toBe(0);
+    expect(getMiddle(south, 0).dry).toBe(1);
   });
 });

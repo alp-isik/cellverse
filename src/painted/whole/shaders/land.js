@@ -28,6 +28,8 @@ uniform float uHeat;
 // How many of the wild flowers are open, from 0 to 1. The others show the grass beside them. Under 0: the view has only
 // flowers that change their color with the season (see inSeason).
 uniform float uBloom;
+// How many leaves of a tree in spring are white blossom, from 0 to 1.
+uniform float uBlossom;
 // The skyline of a big city far away, 1 pixel for a unit, and how much haze lies before it. uCityPlace: its middle, the
 // row of its foot, how big it is, and how far away.
 uniform sampler2D uCity;
@@ -56,6 +58,9 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
     vec3 dark = mix(vec3(0.46, 0.27, 0.06), vec3(0.4, 0.13, 0.07), smoothstep(0.42, 0.72, own));
     vec3 bright = mix(vec3(1.0, 0.8, 0.26), vec3(0.96, 0.46, 0.17), smoothstep(0.42, 0.72, own));
     c = mix(c, mix(dark, bright, clamp((light - 0.12) / 0.55, 0.0, 1.0)), smoothstep(turn * 0.6, turn * 0.6 + 0.4, uTurned));
+  }
+  if (kind == LEAF && uBlossom > 0.0 && noise(u / 1.7) * 0.75 + noise(u / 6.0) * 0.25 < uBlossom) {
+    c = mix(c, vec3(1.0, 0.97, 0.95) * (0.6 + 0.6 * light), 0.9);
   }
   if (kind == GRASS && uDry > 0.0 && isGreen) {
     float own = noise(u / 19.0 + 8.0);
@@ -103,7 +108,8 @@ vec4 cityAt(vec2 u) {
   float scale = uCityPlace.z;
   vec2 at = vec2(320.0, uCityPlace.y) + (u - uCityPlace.xy) / scale;
   // A small one ends in the picture. Its outer houses stand lower and lower behind the land, so it has no hard end.
-  if (scale < 1.0) at.y -= 34.0 * smoothstep(0.5, 1.0, abs(at.x - 320.0) / 320.0);
+  // A group of them goes down as a whole, or their roofs would slant.
+  if (scale < 1.0) at.y -= floor(34.0 * smoothstep(0.5, 1.0, abs(floor(at.x / 24.0) * 24.0 + 12.0 - 320.0) / 320.0));
   if (at.x < 0.0 || at.x >= 640.0 || at.y < 0.0 || at.y >= uCityPlace.y + 1.0) return vec4(0.0);
   vec4 city = scale < 1.0 ? textureLod(uCity, at / vec2(640.0, 360.0), max(0.0, -log2(scale * uPixels))) : texelFetch(uCity, ivec2(at), 0);
   if (city.a <= 0.5) return vec4(0.0);
@@ -145,11 +151,12 @@ void main() {
     }
   }
   int still = materialAt(at);
-  bool isGone = uHasBare && uFallen >= 1.0 && still == LEAF;
+  bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN);
   if (!isFluid(still) && !isGone) at = swayed(at, u);
   vec4 mask = texelFetch(uMask, at, 0);
   vec4 more = texelFetch(uMore, at, 0);
   int kind = int(mask.r * 255.0 + 0.5);
+  if (kind == CROWN) kind = uHasBare && uFallen > more.g ? SKY : LEAF;
   float likeAround = 1.0;
   if (kind == FLOWER && uBloom >= 0.0 && uBloom < 0.12 + 1.1 * more.g && !(uHasBare && uFallen > more.g)) {
     vec2 here = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);

@@ -23,6 +23,7 @@ import {
   isRainforestWith,
   isRiceLandWith,
   isSavannaWith,
+  isSteppeWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "./climate-rules.js";
@@ -61,6 +62,18 @@ const TEST_CLIMATES = {
     temperatures: [26.4, 26.2, 26.4, 26.4, 26.5, 26.8, 26.9, 27.9, 28.4, 28.2, 27.6, 26.8],
     snowDays: null,
     rain: [288, 300, 388, 368, 276, 152, 80, 72, 108, 156, 192, 304],
+  },
+  // Ankara in the grid: snow in winter, a short green spring and a dry summer.
+  steppe: {
+    temperatures: [1.9, 4.6, 7.5, 12.3, 17.0, 21.2, 25.0, 25.1, 20.7, 13.7, 7.6, 3.1],
+    snowDays: [5.6, 2.1, 1.3, 0.3, 0, 0, 0, 0, 0, 0, 0.2, 2.9],
+    rain: [76, 48, 60, 36, 60, 44, 4, 12, 12, 36, 32, 60],
+  },
+  // Ulaanbaatar in the grid: a deep, dry winter, and a green summer with all the rain.
+  coldsteppe: {
+    temperatures: [-22.4, -18.4, -7.1, 2.7, 9.7, 16.2, 18.5, 15.9, 9.3, 0.4, -11.8, -19.7],
+    snowDays: [1, 1.5, 2.4, 2.2, 2.7, 0.1, 0, 0, 1.2, 2.3, 3, 1.3],
+    rain: [4, 4, 12, 16, 36, 52, 68, 64, 36, 16, 12, 4],
   },
   mild: {
     temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
@@ -307,6 +320,11 @@ export function getPlaceSeasons(latitude, longitude) {
   return climate.seasons;
 }
 
+// Returns the mean temperature of each month at the place in degrees C, or null while it is not known.
+export function getMonthTemperaturesAt(latitude, longitude) {
+  return getPlaceClimate(latitude, longitude)?.monthTemperatures ?? null;
+}
+
 // Returns the rain of each month at the place in mm, or null while it is not known.
 export function getMonthRainAt(latitude, longitude) {
   return getPlaceClimate(latitude, longitude)?.monthRain ?? null;
@@ -370,6 +388,11 @@ export function hasCoolSummerAt(latitude, longitude) {
 // True when the place lies in the African savanna. False while its climate is not known.
 export function hasSavannaAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, isSavannaWith);
+}
+
+// True when the place lies in the steppe. False while its climate is not known.
+export function hasSteppeAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, isSteppeWith);
 }
 
 // True when rice grows on flooded fields at the place, all year warm. False while its climate is not known.
