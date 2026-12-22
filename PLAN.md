@@ -14,7 +14,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] The big ship of the harbour lies like a rock, the train of the steppe slides, the ice of the tundra is not checked in motion, the far sea of the fjord is grey at dusk.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
   - [ ] Look at each of the 33 far skylines at noon, dusk, night and in rain. Only 15 were looked at.
-  - [ ] Real recordings for the sounds, with the license CC0 ([how](tools/sound/README.md)).
+  - [ ] Sounds made in code still: wind, surf, falls, streams, the water at a quay, and thunder. A CC0 recording of each is better ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
   - [ ] Weather: small crumbs hang around some far clouds. Hail does not bounce. The kite, the flag over Parliament and the waves do not turn with the wind.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
@@ -67,6 +67,7 @@ One at a time, and only when it is as good as the rest.
 - **Winter comes from code:** a number for each pixel says when snow covers it. Only trees that lose their leaves are painted twice.
 - **The clouds are shapes made in code.** Painted cut-outs looked like stickers, and a new weather would need a new painting.
 - **One wind moves everything in a view.**
+- **The recorded lake plays only at calm shores,** slower than it was recorded, and with its pitched tones made flat: a bubble that sings sounds like a gargle. A recorded rope and thunder were not picked.
 - **No 3D engine:** 3D shapes lose the painted look. Only a bird is a small 3D body with painted parts, so it can bank and land.
 - **No cut-outs of paintings in a drawn scene:** they clash. A view is painted as a whole, or drawn as a whole.
 

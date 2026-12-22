@@ -54,7 +54,7 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     last: -1,
     next: between([1, 6]),
   }));
-  const next = { knock: 0 };
+  let nextKnock = 0;
   let lastStrike = null;
 
   // Gives null when it did not load: the place stays quiet there, and everything else sounds.
@@ -89,8 +89,8 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     if (buffer === null) {
       return;
     }
-    // What the MP3 adds is under half a second.
-    const seconds = Math.floor(buffer.duration - 2 * LOOP_MARGIN);
+    // Rounded: an MP3 can come out a tiny bit longer or shorter.
+    const seconds = Math.round(buffer.duration - 2 * LOOP_MARGIN);
     LOOP_PLACES.forEach(({ from, speed }, i) => {
       const source = ctx.createBufferSource();
       source.buffer = buffer;
@@ -193,17 +193,17 @@ export function makeSoundscape(ctx, output, random = Math.random) {
 
   // The boat touches the wood of the jetty.
   function playKnock(at, { wind, quiet }) {
-    if (at < next.knock) {
+    if (at < nextKnock) {
       return;
     }
-    if (next.knock > 0) {
+    if (nextKnock > 0) {
       play(knocks[Math.floor(random() * KNOCKS)], at, {
         volume: (0.08 + 0.12 * random()) * (0.6 + wind) * quiet,
         pan: 0.3,
         pitch: 0.92 + 0.16 * random(),
       });
     }
-    next.knock = at + between([4, 15]) / (0.7 + 0.8 * wind);
+    nextKnock = at + between([4, 15]) / (0.7 + 0.8 * wind);
   }
 
   function playThunder(at, strike) {

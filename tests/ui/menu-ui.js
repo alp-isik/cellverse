@@ -620,17 +620,4 @@ describe("the rows of the painted scenes", () => {
     assert.equal(await page.getAttribute('[data-camera="drift"]', "aria-pressed"), "true");
     assert.equal(await page.getAttribute('[data-sound="off"]', "aria-pressed"), "true");
   });
-
-  it("loads a recording only when the sound is on", async () => {
-    const isRecording = (request) =>
-      request.resourceType() === "fetch" && request.url().includes("/recordings/");
-    const early = [];
-    const listen = (request) => isRecording(request) && early.push(request.url());
-    page.on("request", listen);
-    await page.click("#tab-settings");
-    await page.waitForLoadState("networkidle");
-    page.off("request", listen);
-    assert.deepEqual(early, []);
-    await Promise.all([page.waitForRequest(isRecording), page.click('[data-sound="on"]')]);
-  });
 });

@@ -69,6 +69,25 @@ describe("a painted view", () => {
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
   });
 
+  it("loads its recordings only when the sound is on", async () => {
+    await openPage("?season=autumn&hour=12", { withPaintedViews: true });
+    const loaded = [];
+    page.on("request", (request) => {
+      if (request.resourceType() === "fetch" && request.url().includes("/recordings/")) {
+        loaded.push(request.url());
+      }
+    });
+    await showVancouver();
+    await waitForPaintedView();
+    await waitUntilDrawn(false);
+    await page.keyboard.press("o");
+    assert.deepEqual(loaded, []);
+    await Promise.all([
+      page.waitForResponse((response) => response.url().includes("/recordings/water/")),
+      page.click('[data-sound="on"]'),
+    ]);
+  });
+
   it("shows the drawn beach in summer without a graphics card", async () => {
     await openPage("?season=winter&hour=12", { withPaintedViews: true });
     await showVancouver();

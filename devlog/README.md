@@ -2,6 +2,11 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-22: Real sounds
+
+- The lake, the rain, the birds, the ducks, the bees, the frogs, the crickets and the owl are real recordings now. The rain no longer bubbles, and the wind is softer.
+- Each view plays only what fits it: no lake in a street, no crickets in Oslo.
+
 ## 2026-12-22: Oslo, with 9 scenes
 
 ![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)

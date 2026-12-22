@@ -52,6 +52,7 @@ The page asks for it only after a click on "Go to my location". It goes, rounded
 - Place names: [BigDataCloud](https://www.bigdatacloud.com/) free reverse geocoding.
 - Water: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), through the Overpass API.
 - Land: [Natural Earth](https://www.naturalearthdata.com/) (public domain), [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (Messager et al. 2016, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (public domain).
+- Sounds: 9 recordings from [Freesound](https://freesound.org/) (CC0) by guyburns, TRP, BlueDelta, sengjinn, robbertbecker, pulswelle, vhio, Audeption and Sandermotions ([the list](tools/sound/README.md#the-recordings)).
 
 ## License
 
