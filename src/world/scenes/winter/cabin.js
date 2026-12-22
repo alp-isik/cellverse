@@ -66,9 +66,9 @@ export function drawFlagstone(colors, x, y, width, height, tone, hasSnow) {
   }
 }
 
-// A wall of stones in rows, 2 steps tall each, with dark gaps between them. Each row starts at another
-// place, so the gaps do not line up. pseudoRandom picks each stone's width and tone, the same in every frame.
-// seed makes each wall different.
+// A wall of stones in rows, 2 steps tall each, with dark gaps between them. Each row starts at
+// another place, so the gaps do not line up. pseudoRandom picks each stone's width and tone, the same
+// in every frame. seed makes each wall different.
 function drawStoneWall(colors, left, topY, width, height, seed) {
   ctx.fillStyle = colors.stoneGap;
   ctx.fillRect(left, topY, width, height);

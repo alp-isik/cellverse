@@ -1,13 +1,13 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
 // (see world-map.js), the line between day and night for the page time, city lights on the night side
 // (see city-lights.js), and a dot on the shown place. The clock moves into the place card (see
-// ui/home-button.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the Globe
-// and Scene tabs of the panel turn it on and off, ?globe in the address opens it, and so does a first visit. A
-// drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows down. The camera
-// stays still against the sun, so the Earth turns under it with the page time, like the real Earth: the
-// line between day and night stays in place, and the land moves. A click on a city zooms into it, and
-// its scene fades in (zoomGlobeTo). The way out of the scene is the same way backward (see
-// globe-transition.js).
+// ui/home-button.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the
+// Globe and Scene tabs of the panel turn it on and off, ?globe in the address opens it, and so does a
+// first visit. A drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows
+// down. The camera stays still against the sun, so the Earth turns under it with the page time, like
+// the real Earth: the line between day and night stays in place, and the land moves. A click on a
+// city zooms into it, and its scene fades in (zoomGlobeTo). The way out of the scene is the same way
+// backward (see globe-transition.js).
 
 import { prefersLessMotion } from "../../core/device.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
@@ -118,10 +118,10 @@ function pickGlobe(shown) {
   }
 }
 
-// The Globe and Scene tabs and the keys G and S (see ui/panel/panel.js): show the globe or the scene. The way out rises
-// from the scene and zooms out of the place (riseToGlobe). The way in zooms into the place, or into
-// the middle of the view when the place is on the far side (zoomGlobeTo). A press while a way runs
-// turns it back from where it is.
+// The Globe and Scene tabs and the keys G and S (see ui/panel/panel.js): show the globe or the scene.
+// The way out rises from the scene and zooms out of the place (riseToGlobe). The way in zooms into
+// the place, or into the middle of the view when the place is on the far side (zoomGlobeTo). A press
+// while a way runs turns it back from where it is.
 export function setGlobeShown(shown) {
   if (shown === isShown) {
     return;

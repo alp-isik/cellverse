@@ -4,6 +4,8 @@
 // south: stubble, vineyards and olive groves. By day a warm haze lies over the horizon (see haze.js).
 // The water of the place shows as in the other lake scenes (see water.js).
 
+import { pseudoRandom } from "../../core/math.js";
+import { drawSkyline } from "../city/skyline.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
@@ -12,28 +14,14 @@ import {
   WIDTH,
   WORLD_HEIGHT,
   ctx,
-  drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { pseudoRandom } from "../../core/math.js";
+import { drawModels, makeModel } from "../drawing/models.js";
 import { makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
-import { OLIVE_CROWN, makeStrokeTreeModel } from "../plants/trees.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
-import {
-  drawMeadowDetails,
-  drawMeadowDetailsInStrip,
-  drawMeadowGround,
-  makeGrassTuftModel,
-} from "../plants/grass.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
 import { metersToSteps } from "../drawing/sizes.js";
 import { ROAD_COLORS } from "../land/far-fields.js";
-import { drawHaze } from "../weather/haze.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
+import { drawWalkPath } from "../land/walk-path.js";
 import {
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
@@ -43,8 +31,17 @@ import {
   getFarShoreColor,
   getPlaceWaterColors,
 } from "../land/water.js";
+import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
+import {
+  drawMeadowDetails,
+  drawMeadowDetailsInStrip,
+  drawMeadowGround,
+  makeGrassTuftModel,
+} from "../plants/grass.js";
+import { OLIVE_CROWN, makeStrokeTreeModel } from "../plants/trees.js";
+import { drawLandAndModels } from "./land-and-models.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const DRY_HILLS_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   // The fields of the south in summer (see far-fields.js): stubble after the harvest, vineyards in
@@ -310,7 +307,7 @@ function drawWallStone(colors, left, top, width, height) {
   ctx.fillRect(left + width - FINE_PIXEL, top + FINE_PIXEL, FINE_PIXEL, height - FINE_PIXEL);
 }
 
-// The water and the dry grass, without the details, for the strip between two scenes (see joins.js).
+// The water and the dry grass, without the details, for a join.
 // getGroundTopY gives the top edge of the grass, and getWaterTopY where the water starts.
 export function drawDryHillsBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
   drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
@@ -320,8 +317,7 @@ export function drawDryHillsBase(colors, time, fromX, toX, getGroundTopY, getWat
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The hills, the far forest and the skyline, for the strip between two scenes (see joins.js).
-// getHeightShare makes the hills sink into the sea, in the join next to the beach.
+// The hills, the far forest and the skyline, for a join.
 export function drawDryHillsFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, null, null, fromX, toX, getHeightShare);
   drawShoreForest(
@@ -338,7 +334,6 @@ function drawDryHillsLand(colors) {
   drawMountainRows(colors, null, null);
   drawFieldsOfPlace(colors, getDryHillsTopY);
   drawModels(DRY_HILLS_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(getFarShoreColor(colors, colors.farBush[0]));
   drawMeadowGround(colors, 0, WIDTH, getDryHillsTopY);
@@ -348,17 +343,8 @@ function drawDryHillsLand(colors) {
 }
 
 export function drawDryHills(colors, time, sky) {
-  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawPlaceWater(colors, lakeShines, time, sky, SHORE_Y + 6);
-  drawCached("dryHills", colors, (dayColors) => drawDryHillsLand(dayColors));
-  drawHaze(colors);
-  // The cloud shadows lie on the ground, so the trees in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("dryHills-trees", colors, (dayColors) =>
-    drawModels(DRY_HILLS_MODELS, dayColors, "front"),
-  );
-  // In a strong wind, the olive trees sway, so they are drawn in every frame (see trees.js).
-  drawModelsEachFrame(DRY_HILLS_MODELS, colors, time, sky, "front");
+  drawLandAndModels("dryHills", colors, time, sky, drawDryHillsLand, DRY_HILLS_MODELS);
 
   drawButterflies(DRY_HILLS_BUTTERFLIES, time, sky, flowers);
   // Fireflies on warm nights in early summer.

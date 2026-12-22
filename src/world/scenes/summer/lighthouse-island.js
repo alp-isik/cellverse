@@ -79,7 +79,8 @@ function drawIslandShore(colors) {
   ctx.fillRect(ISLAND_LEFT + 2, HORIZON_Y - 1, ISLAND_RIGHT - ISLAND_LEFT - 4, 1);
   ctx.fillStyle = colors.islandReflection;
   for (let y = HORIZON_Y; y < HORIZON_Y + 4; y += FINE_PIXEL) {
-    // It ends where the island's tree tops end, so it does not cover the far shore in the join after summer.
+    // It ends where the island's tree tops end, so it does not cover the far shore in the join after
+    // summer.
     for (let x = LIGHTHOUSE.x - 2; x < ISLAND_RIGHT - 6; x += 2) {
       // The reflection breaks up further from the island, so fewer lines show lower down.
       if (pseudoRandom(x, y) > 0.3 + (y - HORIZON_Y) * 0.15) {

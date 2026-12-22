@@ -3,6 +3,7 @@
 // jungle on the far shore with the skyline in front, green water, and a jungle floor with a red earth
 // path, a big jungle tree, banana plants with split leaves, ferns and red heliconia flowers.
 
+import { drawSkyline } from "../city/skyline.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
@@ -11,25 +12,22 @@ import {
   WIDTH,
   WORLD_HEIGHT,
   ctx,
-  drawCached,
   toFinePixel,
   worldOffsetX,
 } from "../drawing/canvas.js";
+import { drawModels, makeModel } from "../drawing/models.js";
 import { getPointsInStrip, makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
+import { metersToSteps } from "../drawing/sizes.js";
 import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
+import { drawWalkPath } from "../land/walk-path.js";
 import { drawLake, drawWaterDownToBottom } from "../land/water.js";
-import { makeStrokeTreeModel } from "../plants/trees.js";
+import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
 import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
 import { drawGrassBlades, drawMeadowGround } from "../plants/grass.js";
-import { metersToSteps } from "../drawing/sizes.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import { SUMMER_FIREFLY_COUNT, drawButterflies, drawFireflies } from "../life/insects.js";
+import { makeStrokeTreeModel } from "../plants/trees.js";
+import { drawLandAndModels } from "./land-and-models.js";
 import { SUMMER_FIELD_COLORS } from "./summer-lake.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const RAINFOREST_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   // The fields for a join next to a scene with fields (see water.js).
@@ -365,8 +363,7 @@ function makeHeliconiaModel(name, x, groundY) {
   return makeModel(name, box, (colors) => drawHeliconia(colors, x, groundY));
 }
 
-// The water and the jungle floor, without the details, for the strip between two scenes (see joins.js).
-// getGroundTopY gives the top edge of the floor.
+// The water and the jungle floor, without the details, for a join.
 export function drawRainforestBase(colors, time, fromX, toX, getGroundTopY) {
   drawWaterDownToBottom(colors.lake, SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
@@ -374,8 +371,8 @@ export function drawRainforestBase(colors, time, fromX, toX, getGroundTopY) {
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The hills with their mist, the far forest and the skyline, for the strip between two scenes (see
-// joins.js). getHeightShare makes the hills sink into the sea, in the join next to the beach.
+// The hills with their mist, the far forest and the skyline, for a join. getHeightShare makes the
+// hills sink into the sea, in the join next to the beach.
 export function drawRainforestFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, null, null, fromX, toX, getHeightShare);
   drawMist(colors, fromX, toX, getHeightShare);
@@ -388,7 +385,6 @@ function drawRainforestLand(colors) {
   drawMountainRows(colors, null, null);
   drawMist(colors);
   drawModels(RAINFOREST_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(colors.farBush[0]);
   drawMeadowGround(colors, 0, WIDTH, getFloorTopY);
@@ -397,15 +393,8 @@ function drawRainforestLand(colors) {
 }
 
 export function drawRainforest(colors, time, sky) {
-  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawLake(colors.lake, colors.lakeShine, bayShines, time, sky, SHORE_Y + 6);
-  drawCached("rainforest", colors, (dayColors) => drawRainforestLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("rainforest-trees", colors, (dayColors) =>
-    drawModels(RAINFOREST_MODELS, dayColors, "front"),
-  );
-  drawModelsEachFrame(RAINFOREST_MODELS, colors, time, sky, "front");
+  drawLandAndModels("rainforest", colors, time, sky, drawRainforestLand, RAINFOREST_MODELS);
   drawButterflies(RAINFOREST_BUTTERFLIES, time, sky);
   drawFireflies(time, sky.colors.starBrightness, SUMMER_FIREFLY_COUNT);
 }

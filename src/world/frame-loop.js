@@ -121,9 +121,10 @@ function drawSkyLayer(sky, time) {
   drawBalloons(sky, time);
 }
 
-// Moves the camera to where it is now, and puts the layers on the screen (see camera.js and world-view.js). Last, it
-// shows the finished scene in the picked display mode (see look.js). time is the world clock, for all
-// that moves in the world. The camera is the viewer, so it moves on the real seconds (realTime).
+// Moves the camera to where it is now, and puts the layers on the screen (see camera.js and
+// world-view.js). Last, it shows the finished scene in the picked display mode (see look.js). time is
+// the world clock, for all that moves in the world. The camera is the viewer, so it moves on the real
+// seconds (realTime).
 function putWorldOnScreen(now, time, realTime, sky) {
   const cameraPosition = updateCamera(getSeason(now), realTime);
   // The screen shows the world from row VIEW_TOP down (see canvas.js), so the world moves up by

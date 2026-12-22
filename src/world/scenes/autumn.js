@@ -1,6 +1,8 @@
 // Autumn: the view from a hill over a lake (or the sea, a river or fields, see water.js), with
 // colorful trees and falling leaves.
 
+import { drawSkyline } from "../city/skyline.js";
+import { drawSydneyFerry } from "../city/sydney-ferry.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
@@ -9,24 +11,15 @@ import {
   WIDTH,
   WORLD_HEIGHT,
   ctx,
-  drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { getPointsInStrip, makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
-import { makeStrokeTreeModel } from "../plants/trees.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
-import { drawGrassBlades } from "../plants/grass.js";
-import { BENCH_BOX, BENCH_COLORS, drawBench } from "../land/bench.js";
 import { drawFallingThings } from "../drawing/falling.js";
-import { drawSquirrel } from "../life/land-animals.js";
-import { drawDucks, drawJumpingFish } from "../life/water-animals.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import { drawSydneyFerry } from "../city/sydney-ferry.js";
+import { drawModels, makeModel } from "../drawing/models.js";
+import { getPointsInStrip, makeRandomPoints } from "../drawing/points.js";
+import { BENCH_BOX, BENCH_COLORS, drawBench } from "../land/bench.js";
 import { ROAD_COLORS } from "../land/far-fields.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
+import { drawWalkPath } from "../land/walk-path.js";
 import {
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
@@ -39,8 +32,13 @@ import {
   hasWaterInFront,
   hasWaterToTheHorizon,
 } from "../land/water.js";
+import { drawSquirrel } from "../life/land-animals.js";
+import { drawDucks, drawJumpingFish } from "../life/water-animals.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
+import { drawGrassBlades } from "../plants/grass.js";
+import { makeStrokeTreeModel } from "../plants/trees.js";
+import { drawLandAndModels } from "./land-and-models.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const AUTUMN_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#9fb0dc",
@@ -76,13 +74,10 @@ export const AUTUMN_COLORS = {
   redLeaves: ["#5e1a14", "#9e2f22", "#cf4a2f", "#ee8a5e"],
   yellowLeaves: ["#6e5212", "#b88a1e", "#e3b83a", "#f6e08a"],
   ...BENCH_COLORS,
-  // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
   walkPath: "#9a7650",
   walkPathEdge: "#6e5236",
   walkPathMark: "#d8642a",
-  // Puddles on the path in the rain (see walk-path.js).
   puddle: "#6f7a84",
-  // The low path lights (see walk-path.js).
   pathLightPost: "#3a3632",
   puddleShine: "#b8c4d0",
 };
@@ -166,22 +161,18 @@ function makeAutumnTreeModel(name, x, baseY, height, leafColors) {
   );
 }
 
-// The lake and the hill, without the details, for the strip between two seasons (see joins.js).
-// getGroundTopY gives the top edge of the hill.
-// getWaterTopY gives where the water starts, for the rocks of a sea shore.
+// The lake and the hill, without the details, for a join.
 export function drawAutumnBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
   drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawAutumnHillGround(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
-  // The grass and the fallen leaves go on into the join, and fade out with this side of it.
   const stripBlades = getPointsInStrip(hillBlades, fromX, toX, getGroundTopY);
   const stripLeaves = getPointsInStrip(fallenLeaves, fromX, toX, getGroundTopY);
   drawHillDetails(colors, stripBlades, stripLeaves);
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The mountains and the far forest, for the strip between two seasons (see joins.js).
-// getHeightShare makes the mountains rise from the sea, in the join next to summer.
+// The mountains and the far forest, for a join.
 export function drawAutumnFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, colors.farMountainSnow, null, fromX, toX, getHeightShare);
   drawShoreForest(
@@ -198,7 +189,6 @@ function drawAutumnLand(colors) {
   drawMountainRows(colors, colors.farMountainSnow, null);
   drawFieldsOfPlace(colors, getHillTopY);
   drawModels(AUTUMN_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(getFarShoreColor(colors, colors.redLeaves[1]));
   drawAutumnHill(colors);
@@ -206,24 +196,18 @@ function drawAutumnLand(colors) {
 }
 
 export function drawAutumn(colors, time, sky) {
-  // The water moves, so it is drawn in every frame. The land covers its top and bottom edges.
   drawPlaceWater(colors, autumnLakeShines, time, sky, SHORE_Y + 6);
   // The ducks swim on the water, behind the land, so the trees and the shore cover them at the edges.
   if (hasWaterInFront()) {
     drawDucks(time, sky, DUCK_WATER_Y);
     drawJumpingFish(time, sky, colors.lakeShine, getFishTopY(), SHORE_Y - 4);
   }
-  // The ferry of Sydney sails along the far shore, behind the land (see sydney-ferry.js). It needs open water
-  // up to the far shore.
+  // The ferry of Sydney sails along the far shore, behind the land (see sydney-ferry.js). It needs
+  // open water up to the far shore.
   if (hasWaterToTheHorizon()) {
     drawSydneyFerry(time, sky);
   }
-  drawCached("autumn", colors, (dayColors) => drawAutumnLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("autumn-trees", colors, (dayColors) => drawModels(AUTUMN_MODELS, dayColors, "front"));
-  // In a strong wind, the leafy trees sway, so they are drawn in every frame (see trees.js).
-  drawModelsEachFrame(AUTUMN_MODELS, colors, time, sky, "front");
+  drawLandAndModels("autumn", colors, time, sky, drawAutumnLand, AUTUMN_MODELS);
   drawSquirrel(time, sky);
 
   drawFallingThings(fallingLeaves, time, {

@@ -48,7 +48,6 @@ import { drawFarPineShore, drawFarPines, makeFarPineModels } from "./far-pine-fo
 import { makeBigPineModel } from "./snowy-pines.js";
 import { drawCloudShadows } from "../../weather/cloud-shadows.js";
 
-// Daytime colors. At other times of day, the sky tint mixes into them.
 export const WINTER_COLORS = {
   ...MOUNTAIN_HELPER_COLORS,
   farMountain: "#a9bde0",
@@ -80,7 +79,6 @@ export const WINTER_COLORS = {
   // Snow on the ground, from the lit top edge to the shade further down.
   snow: ["#f7f9fc", "#f1f5fa", "#e8eff7", "#dfe8f3"],
   snowShadow: "#c9d6e6",
-  // The path where the people walk (see walk-path.js): its fill, its 2 edges and the small marks on it.
   walkPath: "#d3dce9",
   walkPathEdge: "#b1c0d4",
   walkPathMark: "#a3b5cc",
@@ -251,9 +249,7 @@ function drawSnowDrifts(colors, fromX = 0, toX = WIDTH) {
   }
 }
 
-// The frozen lake and the snow field, without the details, for the strip between two seasons
-// (see joins.js). getGroundTopY gives the top edge of the snow field.
-// getWaterTopY gives where the water starts, for the rocks of a sea shore.
+// The frozen lake and the snow field, without the details, for a join.
 export function drawWinterBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
   drawWaterDownToBottom(getWinterWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawSnowField(colors, fromX, toX, getGroundTopY);
@@ -262,7 +258,7 @@ export function drawWinterBase(colors, time, fromX, toX, getGroundTopY, getWater
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The mountains and the far pines, for the strip between two seasons (see joins.js).
+// The mountains and the far pines, for a join.
 // Winter is never next to summer, but getHeightShare works here as in the other seasons.
 export function drawWinterFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, colors.mountainSnow, colors.mountainSnow, fromX, toX, getHeightShare);
@@ -287,7 +283,6 @@ function drawWinterLand(colors) {
   }
   drawFieldsOfPlace(colors, getSnowFieldTopY);
   drawModels(WINTER_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawFarPineShore(colors);
   drawSnowField(colors);
@@ -302,7 +297,6 @@ export function drawWinter(colors, time, sky) {
     drawSea(colors, seaShines, time, sky, SHORE_Y + 6);
   }
   drawCached("winter", colors, (dayColors) => drawWinterLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
   drawCloudShadows(sky, time, WIDTH);
   drawCached("winter-trees", colors, (dayColors) => drawModels(WINTER_MODELS, dayColors, "front"));
   // The hare or the fox runs in front of the cabin, behind the big pines (see land-animals.js).

@@ -1803,7 +1803,7 @@ describe("the panel for screen readers and the keyboard", () => {
 });
 
 // The hour slider is a loop: a drag or a key past an end goes on into the next day or the day before
-// (see world-tab.js).
+// (see hour-slider.js).
 describe("the hour slider as a loop", () => {
   // Pauses the clock at an hour of the page's day, so only the test moves the time.
   async function pauseAt(hour) {
@@ -2200,7 +2200,7 @@ describe("the visitor's own style", () => {
     // The hour gets a second digit at 10 PM: the drawn clock keeps its width, so it does not jump.
     const getClockWidth = () => page.evaluate(() => document.getElementById("clock-pixels").width);
     const widthAt3 = await getClockWidth();
-    await importInPage("/src/ui/panel/world-tab.js", "module.jumpToHour(value);", 22.5);
+    await importInPage("/src/core/time.js", "module.jumpToHour(value);", 22.5);
     await page.waitForFunction(() =>
       document.getElementById("clock-text").textContent.startsWith("10:"),
     );

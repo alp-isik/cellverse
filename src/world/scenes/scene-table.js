@@ -104,25 +104,30 @@ const MEADOW_COLOR_NAMES = [
 ];
 
 // One scene for each season, and more scenes for a season at a place that has only that season (see
-// getMoreScenesOf in season.js). The key is the scene's name. season is the season it shows: the panel,
-// the people and the season rule use that. title names the scene in the panel, like "summer, bay, day".
-// draw draws the whole scene. drawBase draws only its mountains, water and ground, over a range of x,
-// for the strip between two seasons (see joins.js). isBaseMoving is true when the base moves,
-// like the tide on the summer beach, so it cannot be cached.
-// getGroundTopY(x, time) gives the y where the ground in front starts, so a join can match it.
-// getWaterTopY(x, time) gives the y where the water starts: the horizon, the far bank of a river, or
-// the ground in front where the place has no water (see water.js). A join matches it too.
-// drawFarLand draws the mountains and the far shore for a join. Summer has open sea there, so it has none.
-// drawCoast draws more on the far shore in a join next to summer, like spring's cape cottages and pier.
-// The other scenes have none.
-// hasReflection is true when the sun and moon shine on the water. The winter lake is ice, so it has none.
-// The lake scenes follow the water of the place (see water.js), so their title and reflection
-// are getters.
-// groundColorNames are the colors of the ground, which settled snow turns white (see snow.js).
-// frostColorNames are the colors of the grass, which frost turns white on a cold night (see frost.js).
-// Only the mild winter has them: the other scenes are too warm, or under snow.
-// models are the parts of the scene (see models.js). They are drawn in the cache named after the
-// scene.
+// getMoreScenesOf in season.js). The key is the scene's name.
+//
+// Each scene has its own file, with the same parts in the same order: its daytime colors (the tint of the
+// sky mixes into them, see colors.js), its models, and 3 functions that draw it:
+// - draw: the whole scene, in every frame. First the water, which moves. The land then covers its edges.
+// - drawBase: only the water and the ground, from fromX to toX, for the join next to it (see joins.js).
+//   getGroundTopY and getWaterTopY give the edges the 2 scenes of the join share.
+// - drawFarLand: the mountains, the far shore and the skyline, for the join. getHeightShare lets them
+//   sink into the sea next to the beach. The beach has open sea there, so it has none.
+//
+// The other fields:
+// - season: the season it shows, for the panel, the people and the season rule.
+// - title: its name in the panel, like "summer, bay, day".
+// - isBaseMoving: true when the base moves, like the tide on the beach, so a join cannot cache it.
+// - getGroundTopY(x, time): the y where the ground in front starts, so a join can match it.
+// - getWaterTopY(x, time): the y where the water starts: the horizon, the far bank of a river, or the
+//   ground in front where the place has no water (see water.js).
+// - drawCoast: more on the far shore in a join next to the beach, like spring's cottages and pier.
+// - hasReflection: true when the sun and the moon shine on the water. Ice has none.
+// - groundColorNames: the ground colors that settled snow turns white (see snow.js).
+// - frostColorNames: the grass colors that frost turns white (see frost.js). Only the mild winter has
+//   them: the other scenes are too warm, or under snow.
+// - models: the parts of the scene, like its trees (see models.js).
+// The title, the reflection and some colors follow the place, so they are getters.
 export const SCENES = {
   // The colors of spring follow the place: its trees are green, bird cherry or cherry (see spring.js).
   // So colors is a getter: each read asks spring.js for the colors of the shown place.

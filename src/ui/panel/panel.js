@@ -147,8 +147,8 @@ function setPanelVisible(isVisible) {
   saveFlag(PANEL_HIDDEN_KEY, !isVisible);
 }
 
-// The Keys button in the settings tab: turns the single-key shortcuts off and on. Without them, the key hints
-// go away too (see .keys-off in styles.css).
+// The Keys button in the settings tab: turns the single-key shortcuts off and on. Without them, the
+// key hints go away too (see .keys-off in styles.css).
 function setKeysOn(isOn) {
   areKeysOn = isOn;
   keysButton.setAttribute("aria-pressed", String(isOn));

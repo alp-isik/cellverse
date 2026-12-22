@@ -1,4 +1,4 @@
-// The trees in a join: a tree of the left season on the left, and one of the right season on the right
+// The trees in a join: a tree of the left scene on the left, and one of the right scene on the right
 // (see joins.js). Each scene has its own tree, or a part in place of a tree.
 
 import { WORLD_HEIGHT, ctx } from "./drawing/canvas.js";
@@ -21,32 +21,32 @@ import { getWinterPineColors } from "./scenes/winter/snowy-pines.js";
 import { JOIN_WIDTH, SEASON_ORDER } from "./layout.js";
 
 // Where the trees in a join stand, in grid steps from the join's left edge.
-// The big trees at the edge of each season reach about 35 steps into the join, so these two stand
+// The big trees at the edge of each scene reach about 35 steps into the join, so these two stand
 // between them. They are small enough that no tree covers another one.
 const JOIN_TREE_SPOTS = [
   { x: 57, baseY: 170, height: 46 },
   { x: 104, baseY: 168, height: 42 },
 ];
 
-// Stroke trees are planned once, because their leaf strokes are random. The key is the spot and the season.
+// Stroke trees are planned once, because their leaf strokes are random. The key is the spot and the scene.
 const joinTrees = new Map();
 
-// Returns the season of the tree at a spot: the season whose ground the spot is closer to.
-function getJoinTreeSeason(spot, leftSeason, rightSeason) {
+// Returns the scene of the tree at a spot: the scene whose ground the spot is closer to.
+function getJoinTreeScene(spot, leftSceneName, rightSceneName) {
   if (spot.x < JOIN_WIDTH / 2) {
-    return leftSeason;
+    return leftSceneName;
   }
-  return rightSeason;
+  return rightSceneName;
 }
 
-// The tree of a season at a spot: a leafy tree, or a bare tree with makeTree = makeBareTree. It is made
+// The tree of a scene at a spot: a leafy tree, or a bare tree with makeTree = makeBareTree. It is made
 // the first time it is drawn, inside withSeededRandom, so it has the same leaves or branches every time,
-// and the other random parts of the scene keep their look. The seed is different for each spot and season.
-function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
-  const key = spot.x + "-" + season;
+// and the other random parts of the scene keep their look. The seed is different for each spot and scene.
+function getJoinStrokeTree(spot, sceneName, makeTree = makeStrokeTree) {
+  const key = spot.x + "-" + sceneName;
   if (!joinTrees.has(key)) {
     // A scene that is not in SEASON_ORDER, like the bay, gets the number after the 4 seasons.
-    let sceneNumber = SEASON_ORDER.indexOf(season);
+    let sceneNumber = SEASON_ORDER.indexOf(sceneName);
     if (sceneNumber === -1) {
       sceneNumber = SEASON_ORDER.length;
     }
@@ -62,12 +62,19 @@ function getJoinStrokeTree(spot, season, makeTree = makeStrokeTree) {
 // A tree of a leafy kind at a spot, in the leaf colors named leafName. The tree is cached, so its
 // colors keep the day colors (see deriveColors in colors.js). makeTree plans its shape (see
 // getJoinStrokeTree).
-function drawJoinStrokeTree(spot, season, colors, joinName, leafName, makeTree = makeStrokeTree) {
+function drawJoinStrokeTree(
+  spot,
+  sceneName,
+  colors,
+  joinName,
+  leafName,
+  makeTree = makeStrokeTree,
+) {
   const treeName = joinName + "-tree-" + spot.x;
   const treeColors = deriveColors(colors, (setColors) =>
     getStrokeTreeColors(setColors, setColors[leafName]),
   );
-  drawStillStrokeTree(treeName, getJoinStrokeTree(spot, season, makeTree), treeColors);
+  drawStillStrokeTree(treeName, getJoinStrokeTree(spot, sceneName, makeTree), treeColors);
 }
 
 // An olive tree of the dry hills: lower than the other join trees, with the wide olive crown.
@@ -75,45 +82,45 @@ function makeJoinOliveTree(x, baseY, height) {
   return makeStrokeTree(x, baseY, height * 0.8, OLIVE_CROWN);
 }
 
-function drawJoinOliveTree(spot, season, colors, joinName) {
-  drawJoinStrokeTree(spot, season, colors, joinName, "oliveLeaf", makeJoinOliveTree);
+function drawJoinOliveTree(spot, sceneName, colors, joinName) {
+  drawJoinStrokeTree(spot, sceneName, colors, joinName, "oliveLeaf", makeJoinOliveTree);
 }
 
 // An autumn birch, in one of the autumn leaf colors.
-function drawAutumnJoinTree(spot, season, colors, joinName) {
+function drawAutumnJoinTree(spot, sceneName, colors, joinName) {
   const leafNames = ["orangeLeaves", "yellowLeaves", "redLeaves"];
   const leafName = leafNames[Math.floor(pseudoRandom(spot.x, 41) * leafNames.length)];
-  drawJoinStrokeTree(spot, season, colors, joinName, leafName);
+  drawJoinStrokeTree(spot, sceneName, colors, joinName, leafName);
 }
 
 // A cherry tree in bloom.
-function drawBlossomJoinTree(spot, season, colors, joinName) {
-  drawJoinStrokeTree(spot, season, colors, joinName, "blossomTree");
+function drawBlossomJoinTree(spot, sceneName, colors, joinName) {
+  drawJoinStrokeTree(spot, sceneName, colors, joinName, "blossomTree");
 }
 
 // A leafy tree of the bay or the summer lake.
-function drawLeafyJoinTree(spot, season, colors, joinName) {
-  drawJoinStrokeTree(spot, season, colors, joinName, "leafyTree");
+function drawLeafyJoinTree(spot, sceneName, colors, joinName) {
+  drawJoinStrokeTree(spot, sceneName, colors, joinName, "leafyTree");
 }
 
 // A bare tree of the mild winter.
-function drawBareJoinTree(spot, season, colors) {
-  drawBareTree(getJoinStrokeTree(spot, season, makeBareTree), colors);
+function drawBareJoinTree(spot, sceneName, colors) {
+  drawBareTree(getJoinStrokeTree(spot, sceneName, makeBareTree), colors);
 }
 
 // The harbour has a stack of crates in place of a tree.
-function drawJoinCrates(spot, season, colors) {
+function drawJoinCrates(spot, sceneName, colors) {
   drawCrateStack(colors, spot.x - 6, Math.min(spot.baseY, WORLD_HEIGHT - 2));
 }
 
 // The rainforest has a banana plant.
-function drawJoinBananaPlant(spot, season, colors) {
+function drawJoinBananaPlant(spot, sceneName, colors) {
   drawBananaPlant(colors, spot.x, Math.min(spot.baseY, WORLD_HEIGHT - 2), spot.height * 0.8);
 }
 
 // A young date palm of the desert. It sways like the palms of the desert (see palms.js), so it is drawn
 // in every frame.
-function drawJoinDatePalm(spot, season, colors, joinName, time) {
+function drawJoinDatePalm(spot, sceneName, colors, joinName, time) {
   const palm = {
     baseX: spot.x,
     baseY: Math.min(spot.baseY, WORLD_HEIGHT - 2),
@@ -126,7 +133,7 @@ function drawJoinDatePalm(spot, season, colors, joinName, time) {
 }
 
 // A snowy pine of the winter.
-function drawJoinPine(spot, season, colors, joinName, time) {
+function drawJoinPine(spot, sceneName, colors, joinName, time) {
   const pine = { x: spot.x, baseY: spot.baseY, height: spot.height };
   // pseudoRandom picks the pine's green, the same in every frame.
   const green = Math.floor(pseudoRandom(spot.x, 43) * colors.pine.length);
@@ -135,7 +142,7 @@ function drawJoinPine(spot, season, colors, joinName, time) {
 }
 
 // The beach has beach grass by a rock.
-function drawJoinBeachGrass(spot, season, colors) {
+function drawJoinBeachGrass(spot, sceneName, colors) {
   const groundY = Math.min(spot.baseY, WORLD_HEIGHT - 2);
   ctx.fillStyle = colors.rockShade;
   drawCircle(spot.x + 4, groundY - 2, 3);
@@ -166,14 +173,21 @@ const JOIN_TREE_DRAWERS = {
   dryHills: drawJoinOliveTree,
 };
 
-// Draws the two trees of the join between leftSeason and rightSeason, each in its own season's colors.
-export function drawJoinTrees(leftSeason, rightSeason, leftColors, rightColors, joinName, time) {
+// Draws the two trees of the join between leftSceneName and rightSceneName, each in its own scene's colors.
+export function drawJoinTrees(
+  leftSceneName,
+  rightSceneName,
+  leftColors,
+  rightColors,
+  joinName,
+  time,
+) {
   JOIN_TREE_SPOTS.forEach((spot) => {
-    const season = getJoinTreeSeason(spot, leftSeason, rightSeason);
+    const sceneName = getJoinTreeScene(spot, leftSceneName, rightSceneName);
     let treeColors = leftColors;
-    if (season === rightSeason) {
+    if (sceneName === rightSceneName) {
       treeColors = rightColors;
     }
-    JOIN_TREE_DRAWERS[season](spot, season, treeColors, joinName, time);
+    JOIN_TREE_DRAWERS[sceneName](spot, sceneName, treeColors, joinName, time);
   });
 }

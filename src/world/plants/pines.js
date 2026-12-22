@@ -346,10 +346,10 @@ function drawPineSpray(trunkX, trunkY, direction, tier, colors) {
   }
 }
 
-// Picks the part of a stroke that gets a light top: { start, end }, as shares of its length,
-// or null when the stroke has no light. The light comes from the left, so on the left most strokes
-// get light, on the right fewer. The light is on the outer part of the stroke, toward the tip.
-// The part near the trunk stays dark, so the middle of the tree is in shadow. chance is a share of the usual chance.
+// Picks the part of a stroke that gets a light top: { start, end }, as shares of its length, or null
+// when the stroke has no light. The light comes from the left, so on the left most strokes get light,
+// on the right fewer. The light is on the outer part of the stroke, toward the tip. The part near the
+// trunk stays dark, so the middle of the tree is in shadow. chance is a share of the usual chance.
 function getPineStrokeLight(seed, stroke, direction, chance) {
   let litChance = 0.95 * chance;
   if (direction > 0) {

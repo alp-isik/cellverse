@@ -105,7 +105,8 @@ export function drawBirds(skyColors, time, season) {
 }
 
 // Gulls over the summer sea: white with dark wing tips. They glide in wide, slow circles low over the
-// water, under the clock, and flap now and then. One character per fine pixel: w is white and k a dark wing tip.
+// water, under the clock, and flap now and then. One character per fine pixel: w is white and k a
+// dark wing tip.
 const GULL_COLORS = { white: "#f4f4f0", tip: "#3a3a40" };
 
 // prettier-ignore

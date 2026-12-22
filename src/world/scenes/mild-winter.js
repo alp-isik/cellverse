@@ -4,6 +4,8 @@
 // clear, cold night and morning, frost turns the grass white (see weather/frost.js). Snow shows only on
 // the far mountain tops.
 
+import { pseudoRandom } from "../../core/math.js";
+import { drawSkyline } from "../city/skyline.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
@@ -12,28 +14,15 @@ import {
   WIDTH,
   WORLD_HEIGHT,
   ctx,
-  drawCached,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { pseudoRandom } from "../../core/math.js";
+import { drawModels, makeModel } from "../drawing/models.js";
 import { getPointsInStrip, makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
-import {
-  drawBush,
-  drawShoreForest,
-  drawShoreLine,
-  makeShoreForestModels,
-} from "../plants/far-forest.js";
-import { makeBareTreeModel } from "../plants/bare-trees.js";
-import { drawGrassBlades, drawGrassTuft, drawMeadowGround } from "../plants/grass.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import { drawPuddles } from "../land/puddles.js";
-import { drawDucks } from "../life/water-animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../land/bench.js";
 import { ROAD_COLORS } from "../land/far-fields.js";
+import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
+import { drawPuddles } from "../land/puddles.js";
+import { drawWalkPath } from "../land/walk-path.js";
 import {
   SEA_SHORE_COLORS,
   drawFieldsOfPlace,
@@ -44,6 +33,16 @@ import {
   getPlaceWaterColors,
   hasWaterInFront,
 } from "../land/water.js";
+import { drawDucks } from "../life/water-animals.js";
+import { makeBareTreeModel } from "../plants/bare-trees.js";
+import {
+  drawBush,
+  drawShoreForest,
+  drawShoreLine,
+  makeShoreForestModels,
+} from "../plants/far-forest.js";
+import { drawGrassBlades, drawGrassTuft, drawMeadowGround } from "../plants/grass.js";
+import { drawLandAndModels } from "./land-and-models.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them. They are muted and grey, for a
 // damp winter day.
@@ -78,7 +77,7 @@ export const MILD_WINTER_COLORS = {
   frostSparkle: "#f4f8fc",
   // Old leaves from autumn, dark and wet. The bench uses them too (see bench.js).
   fallenLeaves: ["#6a4a30", "#5a3e2a", "#7a5a3a"],
-  // A wet gravel path, with puddles that show the grey sky (see walk-path.js).
+  // A wet gravel path, with puddles that show the grey sky (see puddles.js).
   walkPath: "#8c857b",
   walkPathEdge: "#615b54",
   walkPathMark: "#b3ada4",
@@ -190,14 +189,11 @@ function drawGroundDetails(
     .forEach((sparkle) => ctx.fillRect(sparkle.x, sparkle.y, FINE_PIXEL, FINE_PIXEL));
 }
 
-// The water and the grass, without the trees, for the strip between two scenes (see joins.js).
-// getGroundTopY gives the top edge of the grass.
-// getWaterTopY gives where the water starts, for the rocks of a sea shore.
+// The water and the grass, without the trees, for a join.
 export function drawMildWinterBase(colors, time, fromX, toX, getGroundTopY, getWaterTopY) {
   drawWaterDownToBottom(getPlaceWaterColors(colors), SHORE_Y + 6, fromX, toX);
   drawMeadowGround(colors, fromX, toX, getGroundTopY);
   drawSeaShore(colors, fromX, toX, getGroundTopY, getWaterTopY);
-  // The ground details go on into the join, and fade out with this side of it.
   drawGroundDetails(colors, {
     blades: getPointsInStrip(grassBlades, fromX, toX, getGroundTopY),
     leaves: getPointsInStrip(fallenLeaves, fromX, toX, getGroundTopY),
@@ -206,7 +202,7 @@ export function drawMildWinterBase(colors, time, fromX, toX, getGroundTopY, getW
   drawWalkPath(colors, false, fromX, toX);
 }
 
-// The mountains, the far forest and the skyline, for the strip between two scenes (see joins.js).
+// The mountains, the far forest and the skyline, for a join.
 export function drawMildWinterFarLand(colors, fromX, toX, getHeightShare) {
   drawMountainRows(colors, colors.mountainSnow, null, fromX, toX, getHeightShare);
   drawShoreForest(
@@ -223,7 +219,6 @@ function drawMildWinterLand(colors) {
   drawMountainRows(colors, colors.mountainSnow, null);
   drawFieldsOfPlace(colors, getParkTopY);
   drawModels(MILD_WINTER_MODELS, colors, "far");
-  // A big city has buildings in front of its far forest (see skyline.js).
   drawSkyline(colors);
   drawShoreLine(getFarShoreColor(colors, colors.farBareTrees[0]));
   drawMeadowGround(colors, 0, WIDTH, getParkTopY);
@@ -240,12 +235,5 @@ export function drawMildWinter(colors, time, sky) {
   if (hasWaterInFront()) {
     drawDucks(time, sky, DUCK_WATER_Y);
   }
-  drawCached("mildWinter", colors, (dayColors) => drawMildWinterLand(dayColors));
-  // The cloud shadows lie on the ground, so the trees and houses in front cover them.
-  drawCloudShadows(sky, time, WIDTH);
-  drawCached("mildWinter-trees", colors, (dayColors) =>
-    drawModels(MILD_WINTER_MODELS, dayColors, "front"),
-  );
-  // In a strong wind, the bare trees sway, so they are drawn in every frame (see bare-trees.js).
-  drawModelsEachFrame(MILD_WINTER_MODELS, colors, time, sky, "front");
+  drawLandAndModels("mildWinter", colors, time, sky, drawMildWinterLand, MILD_WINTER_MODELS);
 }

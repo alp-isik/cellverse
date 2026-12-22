@@ -52,7 +52,7 @@ const RAIN_RING_SECONDS = 0.8;
 const RAIN_RING_COLOR = "#d8e6f2";
 
 // How many of maxCount rings show in the rain now: all of them in a storm, none when it is dry.
-// The rings on the lakes and on the puddles (see walk-path.js) both use it.
+// The rings on the lakes and on the puddles (see puddles.js) both use it.
 export function getRainRingCount(maxCount) {
   return Math.round(maxCount * getWeatherLook().rain);
 }

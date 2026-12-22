@@ -919,7 +919,7 @@ body {
 }
 
 /* The hour slider and the hours under it take the row, next to the key hint. The page handles a press
-   and a drag on them (see world-tab.js), so a drag goes on past the ends. "touch-action: none" lets a
+   and a drag on them (see hour-slider.js), so a drag goes on past the ends. "touch-action: none" lets a
    finger drag the thumb, and does not scroll the page. */
 .panel-hour-track {
   flex: 1 1 12em;
@@ -929,7 +929,7 @@ body {
 }
 
 /* "appearance: none" removes the browser's own slider look,
-   so the sky colors from world-tab.js show as the background. The slider takes no press, so the
+   so the sky colors from hour-slider.js show as the background. The slider takes no press, so the
    browser's own drag, which stops at the ends, does not start. The keys still work on it. */
 #panel-hour {
   appearance: none;
