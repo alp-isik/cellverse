@@ -40,16 +40,16 @@ function live({ from, days }) {
 const getChanges = (moments) => moments.filter(({ id }, i) => i > 0 && id !== moments[i - 1].id);
 
 describe("the view of London", () => {
-  it("is the hill on a clear or partly cloudy day, in snow and in the mist of the morning", () => {
+  it("is the hill on a clear or partly cloudy day and in snow", () => {
     expect(getView(12, "clear")).toBe("primrose");
     expect(getView(12, "cloudy")).toBe("primrose");
     expect(getView(12, "snow")).toBe("primrose");
-    expect(getView(8, "fog")).toBe("primrose");
   });
 
   it("is the river in rain, fog and under a grey sky, in the evening and at night", () => {
     for (const weather of ["rain", "storm", "hail", "fog", "overcast"]) {
       expect(getView(13, weather)).toBe("thames");
+      expect(getView(8, weather)).toBe("thames");
     }
     for (const weather of ["clear", "snow", "rain"]) {
       expect(getView(3, weather)).toBe("thames");

@@ -124,7 +124,10 @@ def describe(p):
     haw &= ~high | is_green | (np.abs(p.bare - p.rgb).max(-1) > 60)
     haw |= crown_area & ~high & ~trunk & (sheet_y < 656)
     # At its edge, only what looks like a leaf of it is in front. The rest belongs to the trees behind.
-    leafy = widen((g > 140) & (r > 118) & (b < 100), 5)
+    is_top = sheet_y < 520
+    leafy = widen(
+        (g > np.where(is_top, 165, 140)) & (r > np.where(is_top, 138, 118)) & (b < 100), 5
+    )
     haw &= leafy | narrow(crown_area, 34) | high
     twigs = high & sky & ~bare_sky
     p.is_high = high
@@ -133,10 +136,20 @@ def describe(p):
     wood = (sheet_y > at(WOOD_TOP)) & (sheet_y < at(MEADOW)) & ~crown_area
     wood &= is_green | (p.light < 0.3) | (sheet_y > at(WOOD_TOP) + 8)
     wood |= crown_area & ~haw & ~high & (sheet_y < 560)
+    # The meadow begins a bit above its line here and there. It keeps its green in autumn.
+    lawn = (sheet_y > at(MEADOW) - 14) & (sheet_y < at(MEADOW) + 6) & (p.light > 0.38)
+    # Under a tree it shows too, as smooth as everywhere: leaves are much brighter and darker next to each other.
+    rough = np.sqrt(np.maximum(0, blur(p.light**2, 3) - blur(p.light, 3) ** 2))
+    is_near_color = np.abs(np.stack([blur(p.rgb[..., i], 3) for i in range(3)], -1) - MEADOW_COLOR)
+    is_smooth = (rough < 0.05) & (is_near_color.max(-1) < 34) & (sheet_y > at(MEADOW))
+    lawn |= widen(is_smooth, 3) & narrow(widen(bare_green, 1), 2)
+    lawn &= narrow(widen(bare_green, 2), 2) & ~crown_area
+    wood &= ~lawn
     p.is_wood = wood
     away = np.exp(np.interp(sheet_y, [404, 440, 540], np.log([34, 24, 8.4])))
     trees = np.zeros(p.shape, bool)
-    soft = make_noise(p.shape, 11, 9, 47)
+    # On the meadow, a single tree is where its twigs are in winter, and what lies between them.
+    boughs = narrow(widen(~bare_green, 7), 7)
     for left, top, right, foot in TREES:
         middle = (left + right) / 2, (top + foot) / 2
         ball = np.hypot(
@@ -145,9 +158,11 @@ def describe(p):
         own = (ball < 0.52) & (sheet_y < foot) & (sheet_y > at(WOOD_TOP) + 10)
         # Lower than the wood, only the crown and the trunk of the tree stand before the grass.
         on_grass = sheet_y > at(MEADOW)
-        own &= ~on_grass | is_plant
-        # Its depth runs softly into the one of the wood behind it, or the mist would show a disc.
-        near = np.clip((0.56 + 0.14 * (soft - 0.5) - ball) / 0.26, 0, 1) * own
+        own &= ~on_grass | boughs
+        # Its depth begins with the one of the wood behind it, or the mist would show a disc.
+        # It never gets steep, or the shadow of a cloud would draw rings on the tree.
+        low = np.clip((sheet_y - at(MEADOW)) / 40, 0, 1)
+        near = np.maximum(0.5 * np.clip((0.5 - ball) / 0.5, 0, 1), low) * own
         away = np.exp(np.log(away) + near * (np.log(float(foot_of(foot))) - np.log(away)))
         trees |= own
     bushes = np.zeros(p.shape, bool)
@@ -157,10 +172,12 @@ def describe(p):
         own = widen(shape, 22) & ~haw & (sheet_y < foot + 6)
         own &= narrow(shape, 26) | narrow(widen(is_plant, 5), 5) | (sheet_y < at(MEADOW))
         own &= shape | (sheet_y > at(MEADOW))
-        near = np.clip((blur(shape * 1.0, 16) - 0.38 + 0.2 * (soft - 0.5)) / 0.4, 0, 1)
-        near = np.where(sheet_y > at(MEADOW) + 30, 1, near) * own
+        near = 0.5 * np.clip((blur(shape * 1.0, 34) - 0.5) / 0.5, 0, 1)
+        near = np.maximum(near, np.clip((sheet_y - at(MEADOW)) / 90, 0, 1)) * own
         away = np.exp(np.log(away) + near * (np.log(float(foot_of(foot))) - np.log(away)))
         bushes |= own
+    trees &= ~lawn
+    bushes &= ~lawn
 
     p.fix_edges(sky)
     r, g, b = (p.rgb[..., i] for i in range(3))
@@ -225,7 +242,9 @@ def describe(p):
     clumps = 0.6 * make_noise(p.shape, 34, 26, 43) + 0.4 * make_noise(p.shape, 8, 8, 44)
     p.turn[:] = 1
     leaves = green_trees | haw | twigs
-    p.turn[leaves] = np.clip(0.04 + 0.92 * clumps, 0.04, 0.97)[leaves]
+    # They fall one by one, and not a whole clump at a time: a hole in a crown would show the winter behind it.
+    single = np.where(haw | twigs, make_noise(p.shape, 7, 7, 48), make_noise(p.shape, 4, 4, 49))
+    p.turn[leaves] = np.clip(0.1 + 0.3 * clumps + 0.6 * single, 0.1, 0.97)[leaves]
     p.turn[grass] = np.clip(clumps, 0.05, 0.95)[grass]
     p.turn[grass & ~daisies] = 1
     p.turn[p.has('window')] = np.clip((chance * 97.3) % 1, 0.02, 0.98)[p.has('window')]
@@ -234,3 +253,6 @@ def describe(p):
     p.snow_late[p.has('window') & city] = 2
     p.snow_late[city] = 0.15
     p.snow_late[ways] = 0.12
+    # Where a depth begins softly, there is no edge for the snow to lie on (see get_snow_times).
+    is_soft = np.roll(p.away, round(p.unit), 0) > p.away * 1.06
+    p.snow_late[(trees | bushes) & is_soft] = 0.4

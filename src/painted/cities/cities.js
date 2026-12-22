@@ -60,11 +60,7 @@ export const CITIES = [
     views: [
       {
         view: primrose,
-        shows: [
-          { light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] },
-          // Mist lies between the trees of the park, and the towers stand over it.
-          { light: ["morning"], weather: ["fog"] },
-        ],
+        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
       },
       // The river in the rain, in fog, under a grey sky, in the gold light of the evening and at night.
       { view: thames },

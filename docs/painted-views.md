@@ -114,7 +114,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 `src/painted/cities/cities.js` has the cities that are painted, as data: the outline of each one on the map, and its views. A new city is one more entry there, with 1 view or more.
 
-- **Each view says when it is at its best**, by the light (`morning`, `day`, `evening`, `night`) and the weather. The first one that fits shows, and the last one is for all the rest. London shows the Thames in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill on clear days, in snow and in the mist of the morning.
+- **Each view says when it is at its best**, by the light (`morning`, `day`, `evening`, `night`) and the weather. The first one that fits shows, and the last one is for all the rest. London shows the Thames in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill on clear days and in snow.
 - **It changes at most once an hour** (`city-rule.js`), and never for less than an hour, so a short gap in the clouds changes nothing. A visitor who moves the clock or picks a weather sees the other view at once. The old view stays until the art of the new one is there.
 - **Plan it on a map first.** Take the real place, the real height and the direction of the view, and work out where each tower stands in the picture and how big it is. Then nothing is a mix of postcards.
 - **`compass`** in `view.js` says which way the view looks. Then the sun stands where it really is: behind Parliament on a winter evening, next to the Shard on a December morning.

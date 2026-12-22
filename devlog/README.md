@@ -773,7 +773,7 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 
 ![The Thames at 8 in the morning and in the evening, and Primrose Hill at sunrise in December and in July](images/93-london.png)
 
-- Added: the first city with paintings of its own. London shows the Thames at Westminster in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill with the whole skyline on clear days, in snow and in the mist of the morning.
+- Added: the first city with paintings of its own. London shows the Thames at Westminster in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill with the whole skyline on clear days and in snow.
 - Added: the rule for it is data (`src/painted/cities/cities.js`), so the next city is one more entry. A view stays for at least an hour. Tried with 2 real weeks of weather: it changes on most days, and both views get their share.
 - Added: Big Ben shows the real time of London on both dials. The windows of the offices go out one after the other, and fewer are lit at the weekend.
 - Added: red buses, black cabs, cars and vans drive on the left over the bridge, the most at 8 and at 17, and a night bus at 3. River boats go under the arches by day, and a police boat at night.
@@ -785,3 +785,5 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Tried: people on the river path, a fox, a sledge, crows. They did not move well enough, so both places are quiet.
 - Learned: a view that is planned on a map first puts each tower where it stands. The first sketch had one arch too many, and the Shard 60 pixels too far to the right.
 - Learned: a boat that goes under a bridge needs 2 parts: one before the arch, and one in its shade behind it.
+- Learned: a tree before a wood has no hard depth. With one, the mist, the shadow of a cloud and the snow each draw a disc around it.
+- Removed: the far skyline of Lisbon. It did not look like the city, so its horizon is empty.
