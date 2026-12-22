@@ -10,6 +10,13 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The northern lights are patches with rays that jump up and fade.
 - When the weather service does not answer, the sky has the usual clouds of the month. The menu offers no snow in July.
 
+## 2026-12-22: Snow, rain and fog where they belong
+
+![Damstredet in the snow, Karl Johans gate on a rainy evening, Primrose Hill in fog, and the Thames with its pier](images/snow-rain-fog.jpg)
+
+- Snow lies on roofs, sills and boughs, and not on walls. Wet stones are dark, with soft light under the lamps and small puddles. Before, the street mirrored like a lake.
+- London has the green lamps of Westminster Bridge, the floating pier with its boats, the 3 white blocks before the City, and a brown river. Foggy days show Primrose Hill.
+
 ## 2026-12-22: The name of the scene, and a finer clock
 
 ![The corner of 3 scenes with the name, the place, the time and the weather: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/scene-names.jpg)

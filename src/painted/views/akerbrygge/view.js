@@ -28,7 +28,6 @@ export const akerbrygge = {
   hasMistBanks: true,
   autumnRed: 0.4,
   cloudShade: 0.5,
-  snowNeedsCold: true,
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },
   lamps: [

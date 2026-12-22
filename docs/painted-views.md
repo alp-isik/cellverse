@@ -44,7 +44,9 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 - **Blue ice before the sky** has the color of the sky. `flood` takes only what hangs together with the top of the picture.
 - **A single tree before a wood** needs a depth that begins with the one of the wood and is never steep. With a hard step, mist, cloud shadows and snow each draw a disc around it.
 - **What passes behind a pier or under an arch** needs its own depth: each arch is as far away as its pier, its inside a bit farther.
-- **Snow in a city** lies on what looks up. Give `keep_snow_off` (`city_masks.py`) the walls, not the roofs.
+- **A big tree near us before a wood:** toward its edge its depth goes over into the one of the wood, and only its bright leaves stay in front (`inner` in `primrose_painting.py`). Else mist draws its outline as a hard line, most of all in winter.
+- **Snow in a city** lies on what looks up. Give `keep_snow_off` (`city_masks.py`) the walls, not the roofs. Bare trees need `frost_trees`, or a wood is one white wall.
+- **What the painting has wrong or misses** can be drawn by code before the masks are made: the lamps and the pier of the Thames (`thames_lamps.py`, `thames_pier.py`), the 3 white blocks at Primrose Hill (`draw_blocks`).
 - **Falling water** (`falling_water.py`): each pixel says how long ago its water left the edge, and from which column. So the threads go around each rock and get faster.
 - **The lights of a city** stand in `tools/painted/lights/<view>.json`: each window and lamp. After a repair of the painting, check that list too, or a light glows where nothing is.
 - **A big lit hall** is not one flat color: paint its floors, columns and back wall into the glass (`light_opera` in `bjorvika_painting.py`). Its light on the water is wide and soft, the one of a lamp thin.
