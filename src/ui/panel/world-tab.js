@@ -1,7 +1,7 @@
 // The rows that the Globe and Scene tabs of the panel share (see panel.js). They move, pause and speed
 // up the page time (see time.js), so the clock and the background both follow it, and they switch the
 // season with ?season= in the address. The Tour row is in tour-row.js and the Sky row in sky-row.js.
-// The globe hides the seasons, the tour and the sky (.scene-only in styles.css). The status line of
+// The globe hides the seasons, the tour and the sky (.scene-only in panel.css). The status line of
 // the panel shows the date, the season and the sun times. With ?season= in the address, the page date
 // moves to a day of that season, also without the panel.
 

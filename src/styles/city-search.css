@@ -1,0 +1,62 @@
+/* The city search right under the place name, in the same dark box as the demo panel. It floats over
+   the scene, so the clock does not move when it opens. */
+#city-search {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: min(22rem, 94vw);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+  padding: 0.5em 0.6em;
+  /* Darker than the panel, so the clock digits under it do not show through the names. */
+  background: rgba(0, 0, 0, 0.88);
+}
+
+#city-search[hidden] {
+  display: none;
+}
+
+#city-search input::placeholder {
+  color: var(--panel-faint);
+}
+
+#city-search button[hidden] {
+  display: none;
+}
+
+/* The matching cities, one button per line, in one well (.panel-group) like the panel buttons. */
+#city-choices {
+  flex-direction: column;
+  margin: 0;
+  list-style: none;
+}
+
+#city-choices:empty {
+  display: none;
+}
+
+/* A long name wraps. */
+#city-choices button {
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+
+.city-region {
+  color: var(--panel-dim);
+}
+
+#city-choices .is-marked .city-region {
+  color: inherit;
+}
+
+/* Empty, it takes no room but stays on the page, so a screen reader reads the text that comes in.
+   With display: none the live region would be gone, and the first message is often not read. */
+#city-message:empty {
+  position: absolute;
+}

@@ -31,7 +31,7 @@ function updateClock() {
   const longestTime = formatTimeOfDay(12, 0, 0);
   const drawnText = timeString.padStart(longestTime.length, DIGIT_SPACE);
   drawBigText(clockCanvas, drawnText, CANVAS_PIXELS_PER_FONT_PIXEL);
-  // "3:45:12 PM" is wider than "15:45:12": the page sizes the clock by its canvas (see styles.css).
+  // "3:45:12 PM" is wider than "15:45:12": the page sizes the clock by its canvas (see clock.css).
   clockCanvas.style.setProperty("--clock-canvas-width", clockCanvas.width);
   clockText.textContent = timeString;
 }

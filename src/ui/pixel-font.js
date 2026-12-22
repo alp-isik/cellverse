@@ -273,7 +273,7 @@ export function drawBigText(textCanvas, text, pixelSize) {
 }
 
 // The page shows one canvas pixel of the small text as one fine pixel of the scene (--fine-pixel in
-// styles.css). The rows of an accent above and a descender below the capitals go to the styles too,
+// page.css). The rows of an accent above and a descender below the capitals go to the styles too,
 // so the place card can line up every text and icon on its capitals.
 function setSmallTextSize(textCanvas, layout) {
   textCanvas.style.width = `calc(${textCanvas.width} * var(--fine-pixel))`;
@@ -350,7 +350,7 @@ const GEAR = [
 ];
 
 // Draws a pixel picture as one SVG path, one square per lit pixel. The panel tabs change their text
-// color, so the picture takes it (fill: currentColor in styles.css), and it stays sharp at every size.
+// color, so the picture takes it (fill: currentColor in panel.css), and it stays sharp at every size.
 function drawSvgIcon(iconSvg, rows) {
   const squares = [];
   rows.forEach((row, y) => {
@@ -378,7 +378,7 @@ let measureCanvas = null;
 // gets as many rows above them as below them, as many as fit in 1em, so it is a bit higher than the
 // letters. Equal rows on both sides matter: an icon with an even number of rows next to a letter with
 // an odd number cannot have the same middle (the 16 rows of the gear next to the 11 rows of "O" were
-// half a pixel off). The size and the place go to the styles (.tab-icon in styles.css).
+// half a pixel off). The size and the place go to the styles (.tab-icon in panel.css).
 export function lineUpIconWithText(iconSvg, textElement) {
   const style = getComputedStyle(textElement);
   const ratio = window.devicePixelRatio;

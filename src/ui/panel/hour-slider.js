@@ -24,7 +24,7 @@ const hourMarks = document.querySelectorAll(".panel-hour-marks [data-hour]");
 // The last minute of the day on the slider (its max in index.html).
 const LAST_SLIDER_MINUTE = 1439;
 // The thumb of the slider: 0.5em wide with a border of 2 CSS pixels on each side (see
-// #panel-hour::-webkit-slider-thumb in styles.css). Its middle runs from half its width after the
+// #panel-hour::-webkit-slider-thumb in panel-rows.css). Its middle runs from half its width after the
 // start of the slider to half its width before the end.
 const THUMB_WIDTH_EM = 0.5;
 const THUMB_BORDER_PIXELS = 2;

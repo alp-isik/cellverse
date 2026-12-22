@@ -1,0 +1,145 @@
+/* The dots under a season button with more than one scene, like the dots under a photo slider:
+   one square per scene, filled for the scene in view (see showSceneDots in world-tab.js). They take the
+   text color, so they show on a lit button too. */
+.scene-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+  margin-top: 0.15em;
+}
+
+.scene-dot {
+  width: 0.4em;
+  height: 0.4em;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+}
+
+.scene-dot.current {
+  background: currentColor;
+}
+
+/* The hour slider and the hours under it take the row, next to the key hint. The page handles a press
+   and a drag on them (see hour-slider.js), so a drag goes on past the ends. "touch-action: none" lets a
+   finger drag the thumb, and does not scroll the page. */
+.panel-hour-track {
+  flex: 1 1 12em;
+  min-width: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* "appearance: none" removes the browser's own slider look,
+   so the sky colors from hour-slider.js show as the background. The slider takes no press, so the
+   browser's own drag, which stops at the ends, does not start. The keys still work on it. */
+#panel-hour {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 0.9em;
+  margin: 0.15em 0 0;
+  background: #555555;
+  pointer-events: none;
+}
+
+/* The thumb has two names: one for Chrome and Safari, one for Firefox. */
+#panel-hour::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.5em;
+  height: 1.35em;
+  border: 2px solid #000000;
+  background: var(--panel-ink);
+}
+
+#panel-hour::-moz-range-thumb {
+  width: 0.5em;
+  height: 1.35em;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background: var(--panel-ink);
+}
+
+.panel-hour-marks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25em;
+  color: var(--panel-faint);
+  font-size: 0.8em;
+}
+
+.panel-hint {
+  color: var(--panel-faint);
+  font-size: 0.85em;
+}
+
+/* Who made it and the data sources, behind About in the settings tab. */
+.panel-credits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--panel-faint);
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+
+/* One source with its license. A line breaks between sources, and inside a source only when the
+   source alone is wider than the line, like on a phone. nowrap would make the shared grid cell of
+   the tabs as wide as the longest source, and cut off the rows of every tab on a phone. */
+.panel-credits .credit {
+  display: inline-block;
+}
+
+.panel-credits a {
+  color: var(--panel-dim);
+}
+
+/* The maker's line stands out a little from the data sources under it. */
+.panel-credits .maker {
+  color: var(--panel-dim);
+}
+
+/* The Mode tab: a tile for each display mode, with a sample of its cells above its name. */
+.look-modes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+#panel .look-mode {
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+  padding: 0.4em 0.2em 0.3em;
+}
+
+.look-sample {
+  display: flex;
+  align-items: center;
+  height: 1.3em;
+  padding: 0 0.25em;
+  font-size: 1.05em;
+  line-height: 1;
+}
+
+/* On the picked tile, the sample sits on a dark strip, so its colors still show. */
+.look-mode[aria-pressed="true"] .look-sample {
+  background: #000000;
+}
+
+.look-square {
+  width: 0.55em;
+  height: 0.55em;
+}
+
+/* A stone tile of the Mosaic sample: grout around it, and a lit top and left edge. */
+.look-tile {
+  width: 0.45em;
+  height: 0.45em;
+  margin: 0 0.06em;
+  box-shadow: inset 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.look-readout {
+  font-variant-numeric: tabular-nums;
+}

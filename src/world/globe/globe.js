@@ -103,7 +103,7 @@ export function isGlobeChosen() {
 }
 
 // While the globe shows, the clock is in the place card, and a drag with a finger turns the
-// globe instead of moving the page (see styles.css).
+// globe instead of moving the page (see globe.css).
 function showGlobeClass() {
   document.documentElement.classList.toggle("globe-shown", isGlobeShown());
 }

@@ -1,0 +1,136 @@
+#clock-container {
+  display: flex;
+  /* The place name, the clock, and the weather under it. */
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 90vh;
+  position: relative;
+}
+
+/* The pixel digits of the clock (see clock.js). One canvas pixel is one grid step of the scene, 2 fine
+   pixels. The canvas is 95 pixels wide for "15:45:12", and clock.js sets its width for a longer time,
+   like "3:45:12 PM". On a narrow phone, the clock shrinks to fit. "pixelated" keeps every pixel sharp. */
+#clock-pixels {
+  display: block;
+  width: min(94vw, calc(var(--clock-canvas-width, 95) * 2 * var(--fine-pixel)));
+  image-rendering: pixelated;
+}
+
+/* The small text in the pixel font: the place name and the weather. drawSmallText (pixel-font.js) sets
+   the width, so one canvas pixel is one fine pixel. On a narrow phone, a long text shrinks to fit. The
+   canvas has 1 pixel of outline on each side. The margin takes back the one on the top and the left,
+   so the letters stay where they were and line up with the parts next to them, like the weather icon. */
+.pixel-text {
+  display: block;
+  max-width: 94vw;
+  height: auto;
+  margin: calc(-1 * var(--fine-pixel)) 0 0 calc(-1 * var(--fine-pixel));
+  image-rendering: pixelated;
+}
+
+/* The place name above the clock, with the city search that opens under it. */
+#place-area {
+  position: relative;
+  margin-bottom: calc(2 * var(--fine-pixel));
+}
+
+/* The place name, and the house button next to it. The row stays on the screen: a long name shrinks
+   (min-width: 0 lets it), and the magnifier and the house keep their size. The gap is the room
+   between the boxes of the 2 buttons. */
+#place-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(2 * var(--fine-pixel));
+  max-width: 94vw;
+}
+
+#place,
+#place-pixels {
+  min-width: 0;
+}
+
+#place-search-icon,
+#place-home {
+  flex-shrink: 0;
+}
+
+/* .pixel-text takes back the outline on the left of the canvas, not the one on the right. The last
+   canvas of each button takes back that one too, so the box of the button has the same room on the
+   left and on the right: 3 fine pixels to the name, to the magnifier and to the house. The box shows
+   on hover, while the search is open, and on the house at home (lit). */
+#place-search-icon,
+#place-home-icon {
+  margin-right: calc(-1 * var(--fine-pixel));
+}
+
+/* The place name with the magnifier, and the house: buttons without the look of a form button. On
+   hover and while the search is open, a dark box shows that they can be clicked. */
+#place,
+#place-home {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--fine-pixel));
+  padding: calc(2 * var(--fine-pixel)) calc(3 * var(--fine-pixel));
+  border: none;
+  background: transparent;
+  clip-path: var(--chip-corners);
+  cursor: pointer;
+  --place-hover: rgba(0, 0, 0, 0.35);
+}
+
+#place[aria-expanded="true"] {
+  background: var(--place-hover);
+}
+
+/* Only with a mouse: after a tap on a phone, the hover color would stay on. */
+@media (hover: hover) {
+  #place:hover,
+  #place-home:hover {
+    background: var(--place-hover);
+  }
+}
+
+/* Text that only screen readers read: on the page, but 1 pixel big and clipped. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The clock holds the weather line under it. */
+#clock {
+  position: relative;
+}
+
+/* The weather under the clock: the icon, then the text. The icon is as tall as a capital letter, and
+   its top lines up with the top of the letters, so it stands on the line of the text. The line hangs
+   under the clock and takes no room in the page, so the clock stays in place when the weather comes
+   or changes. */
+#weather-widget {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(3 * var(--fine-pixel));
+  margin-top: calc(4 * var(--fine-pixel));
+}
+
+/* hidden must win over display: flex above. */
+#weather-widget[hidden] {
+  display: none;
+}
+
+/* The icon is 11 x 7 pixels, one fine pixel each, like the text. "pixelated" keeps it sharp. */
+#weather-icon {
+  width: calc(11 * var(--fine-pixel));
+  height: calc(7 * var(--fine-pixel));
+  image-rendering: pixelated;
+}
