@@ -29,6 +29,7 @@ import {
   setPageTime,
   setShownTimeZone,
 } from "../../src/core/time.js";
+import { waitForPaintedGlobe } from "../../src/world/globe/painted-globe.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 import { holdGlobeTransitionAt } from "../../src/world/globe/globe.js";
 
@@ -79,7 +80,7 @@ async function drawGlobeWithMap() {
   if (!screenshotParams.has("globe") && !screenshotParams.has("transition")) {
     return;
   }
-  await waitForWorldMap();
+  await (screenshotParams.get("painted") === "on" ? waitForPaintedGlobe() : waitForWorldMap());
   drawFrame();
 }
 
@@ -94,7 +95,8 @@ if (screenshotParams.has("transition")) {
 
 // The art of a painted view comes a moment after the page. The time is frozen, so nothing draws in between.
 async function waitForPaintedView() {
-  if (screenshotParams.get("painted") !== "on") {
+  // On the globe no view shows (see drawGlobeWithMap).
+  if (screenshotParams.get("painted") !== "on" || screenshotParams.has("globe")) {
     return;
   }
   // The first painted picture starts the clock of everybody in it. So it waits for the date of ?season=, which moves when

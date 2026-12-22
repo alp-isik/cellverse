@@ -41,6 +41,9 @@ float dither(ivec2 p) {
 float soften(float amount, float steps, ivec2 p) {
   return uFine ? amount : floor(amount * steps + dither(p)) / steps;
 }
+// The middle of the painted pixel that a place lies in. What code adds to a painting has the size of its pixels too.
+const float GRAIN = 1.25;
+vec2 inGrain(vec2 u) { return (floor(u * GRAIN) + 0.5) / GRAIN; }
 float windAt(float x) {
   float at = clamp(x / 640.0, 0.0, 1.0) * float(${WIND_POINTS - 1});
   int i = min(int(at), ${WIND_POINTS - 2});
@@ -58,14 +61,56 @@ uniform bool uIsSun;
 uniform float uAurora;
 // The lightning: x, a number for its shape, and how far it has faded.
 uniform vec3 uBolt;
+// The deck of clouds under a covered sky: how much of the sky it closes, how far it has drifted, and its light and dark
+// colors.
+uniform vec2 uDeck;
+uniform vec3 uDeckLight, uDeckDark;
 `;
 
-// A new season comes in clumps, on the tops of things first. Until then a pixel keeps the old one.
-export const CHANGE = `bool isOld(ivec2 p, vec2 u) {
-  if (uChange >= 1.0) return false;
-  float turn = 0.5 * noise(u / 24.0) + 0.26 * noise(u / 6.0) + 0.2 * random(p) + 0.18 * u.y / 360.0;
-  return turn > 0.12 + 0.9 * uChange;
-}`;
+// Fog rises from the water and the ground: how much of it there is at a row, while it comes and goes. uFog: how thick it is
+// in the end. uFogRise: how far it has risen, from 0 to 1.
+export const FOG_RISE = `uniform float uFogRise;
+float risenFog(vec2 u) {
+  if (uFogRise >= 1.0) return uFog;
+  float top = mix(1.2, -0.55, uFogRise);
+  // Its upper edge rolls: big soft lumps with small ones on them, that move with the air.
+  vec2 at = vec2((u.x - uTime * 7.0) / 62.0, u.y / 26.0 + uTime * 0.12);
+  float bank = 0.6 * noise(at) + 0.28 * noise(at * 2.3 + 9.0) + 0.12 * noise(at * 5.1) - 0.5;
+  return uFog * smoothstep(top - 0.08, top + 0.3, u.y / 360.0 + 0.42 * bank);
+}
+`;
+
+// The painted city far away: the strip of its houses, and where it stands. uCityPlace: its left end, the row of its foot, how wide
+// it is and how far away. uCityHaze: how much air lies before it. uCityLit: how many windows are lit, and uCityCame:
+// how much of the city is there already, both from 0 to 1.
+export const CITY = `uniform sampler2D uCity, uCityMask;
+uniform bool uHasCity;
+uniform vec4 uCityPlace;
+uniform float uCityHaze, uCityLit, uCityCame;
+// The city at a place of the picture, in the light of the hour and in its haze: its alpha is 0 where there is none.
+vec4 cityAt(vec2 u) {
+  vec2 size = vec2(textureSize(uCity, 0));
+  vec2 at = vec2((u.x - uCityPlace.x) / uCityPlace.z, 1.0 - (uCityPlace.y - u.y) / (uCityPlace.z * size.y / size.x));
+  if (at != clamp(at, 0.0, 1.0) || random(ivec2(floor(u * uCityPixels))) >= uCityCame) return vec4(0.0);
+  // One pixel of the picture is one of the painting, or a mean of some.
+  float smaller = max(0.0, log2(size.x / (uCityPlace.z * uCityPixels)));
+  vec4 city = textureLod(uCity, at, smaller);
+  if (city.a < 0.5) return vec4(0.0);
+  vec4 mask = textureLod(uCityMask, at, 0.0);
+  vec3 c = city.rgb;
+  float light = dot(c, vec3(0.3, 0.59, 0.11));
+  vec3 low = uBands[6] / max(0.2, dot(uBands[6], vec3(0.3, 0.59, 0.11)));
+  c = mix(c, light * low, 0.55 * uLowSun);
+  c = mix(c, mix(c, vec3(light), 0.5) * 0.9, uCover);
+  c = mix(c, light * vec3(0.17, 0.2, 0.36) + vec3(0.01, 0.015, 0.04), uNight);
+  c = mix(c, uBands[7], clamp(uCityHaze * (0.62 + 0.76 * mask.g) + 0.14 * uLowSun + 0.2 * uCover, 0.0, 0.94) * (1.0 - 0.45 * uNight));
+  // Each window has an hour of its own. A lit one shines through the air.
+  float own = random(ivec2(at * size / 3.0));
+  float dark = clamp(1.6 * uNight + 0.5 * uLowSun + 0.35 * uCover, 0.0, 1.0);
+  if (mask.r > 0.5 && own < uCityLit) c = mix(c, mix(vec3(1.0, 0.76, 0.42), vec3(0.95, 0.93, 0.86), step(0.8, random(ivec2(at * size / 3.0) + 9))), dark * (1.0 - 0.5 * uCityHaze));
+  return vec4(c, 1.0);
+}
+`;
 
 export const SKY_PARTS = `// The colors from the top to the horizon, with no step between them.
 vec3 skyBand(vec2 u, ivec2 p) {
@@ -165,6 +210,40 @@ vec3 boltAt(vec3 c, vec2 u) {
   return mix(c, vec3(1.0, 0.98, 0.91), uBolt.z * min(1.0, smoothstep(1.3, 0.5, away) + 0.35 * exp(-away / 6.0)));
 }
 
+// The deck of clouds of a covered sky. While the sky covers itself, lumps grow until the last blue holes close. Thick parts
+// are dark, thin ones let light through. High over us the lumps are big, and toward the horizon they get flat.
+float puffAt(vec2 q) { return abs(2.0 * noise(q) - 1.0); }
+float lumpsAt(vec2 q) {
+  float big = 0.62 * noise(q * 0.8) + 0.38 * noise(q * 1.9 + 11.0);
+  return big * 0.72 + 0.16 * puffAt(q * 2.6 + 5.0) + 0.08 * puffAt(q * 5.7 + 2.0) + 0.04 * puffAt(q * 12.0);
+}
+vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
+  if (uDeck.x <= 0.0) return c;
+  vec2 u = inGrain(place);
+  float high = max(0.0, float(uHorizon) - u.y);
+  float row = -4.6 * log(high + 41.0);
+  // 2 layers go at their own speed, so the shapes slowly turn over in themselves.
+  vec2 bend = vec2(noise(vec2(u.x / 120.0 - uDeck.y * 0.009, row * 0.9)), noise(vec2(u.x / 140.0 - uDeck.y * 0.013, row * 0.9 + 17.0))) - 0.5;
+  vec2 at = vec2(u.x / 92.0 - uDeck.y * 0.0062, row) + bend * vec2(0.9, 0.7);
+  float thick = lumpsAt(at);
+  float open = mix(0.74, 0.04, uDeck.x);
+  float cover = smoothstep(open, open + 0.09, thick);
+  if (cover <= 0.0) return c;
+  // Light comes from over it: the side of a lump that looks up is light.
+  float side = thick - lumpsAt(at + vec2(0.03, -0.16));
+  float dark = 0.12 + 1.25 * (thick - 0.28) * uDeck.x + 0.32 * smoothstep(open + 0.05, open + 0.4, thick) - 1.7 * side;
+  dark = max(0.0, dark + 0.16 * (high / float(uHorizon) - 0.6));
+  // Never quite dark, so also the thickest parts keep their shape.
+  dark = 1.15 * dark / (0.35 + dark) - 0.06;
+  dark = floor(dark * 12.0 + 0.5 + 0.7 * (dither(p) - 0.5)) / 12.0;
+  vec3 deck = mix(uDeckLight, uDeckDark, dark);
+  // Near the sun its thin edges glow.
+  deck = mix(deck, uGlow, 0.5 * exp(-length(u - uDisc.xy) / 60.0) * uPower * (1.0 - dark));
+  // Far away the air makes it pale.
+  deck = mix(deck, mix(uBands[7], uDeckLight, 0.4), 0.6 * smoothstep(46.0, 0.0, high));
+  return mix(c, deck, cover * 0.97);
+}
+
 // The sky with no clouds: the stars, the milky way, the northern lights, and the sun or the moon. high: the place of the
 // milky way and the northern lights, for a view that stretches them.
 vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
@@ -177,7 +256,7 @@ vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
     if (uAurora > 0.0) c += auroraAt(high) * uAurora * 0.62;
   }
   c = mix(c, uGlow, shine);
-  vec2 q = (u - uDisc.xy) / uDisc.z;
+  vec2 q = (inGrain(u) - uDisc.xy) / uDisc.z;
   // Fog leaves a pale disc, and a covered sky hides it.
   float open = 1.0 - smoothstep(0.25, 0.8, uCover);
   if (uIsSun) {
@@ -188,7 +267,7 @@ vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
     vec4 moon = moonAt(q);
     c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
   }
-  return c;
+  return deckOver(c, p, u);
 }
 
 `;
@@ -219,9 +298,10 @@ vec3 snowAt(vec3 c, vec2 u) {
     if (random(cell) > uSnow * 0.62) continue;
     vec2 middle = (vec2(cell) + 0.2 + 0.6 * vec2(random(cell + 9), random(cell + 23))) * size;
     middle.x += 2.2 * sin(uTime * 0.9 + random(cell + 3) * 6.3);
-    float away = length(at - middle);
-    float radius = 0.42 + 0.3 * near;
-    c = mix(c, white, smoothstep(radius + 0.25, radius - 0.15, away) * (0.55 + 0.13 * near));
+    // A flake is a few painted pixels, and it falls softly.
+    float away = length(floor((at - middle) * GRAIN + 0.5) / GRAIN);
+    float radius = 0.36 + 0.2 * near;
+    c = mix(c, white, step(away, radius) * (0.5 + 0.12 * near));
   }
   return c;
 }
@@ -250,17 +330,13 @@ precision highp int;
 precision highp usampler2D;
 out vec4 color;
 
-uniform usampler2D uNear, uFar, uClouds, uWater;
+uniform usampler2D uNear, uFar, uClouds, uWater, uBoat, uBoatRoom;
 uniform sampler2D uTable;
 uniform ivec2 uSize;
-uniform sampler2D uCity, uOld;
 uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
 uniform vec2 uWaterShift;
 uniform float uTime, uWind[${WIND_POINTS}];
-uniform bool uFine, uHasCity;
-uniform float uCityShift;
-// The air before the city: its color, and how much of it.
-uniform vec4 uCityHaze;
+uniform bool uFine;
 
 const int LEAF = ${KIND.leaf}, GRASS = ${KIND.grass}, PLANT = ${KIND.plant}, FRONT = ${KIND.front};
 const int MOUNTAIN = ${KIND.mountain}, WATER = ${KIND.water}, ICE = ${KIND.ice}, SMOKE = ${KIND.smoke}, LIGHT = ${KIND.light};
@@ -277,15 +353,6 @@ uint farAt(ivec2 p) {
   if (p.y < 0 || p.y >= uWaterTop) return 0u;
   return texelFetch(uFar, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), p.y), 0).r;
 }
-// The city at a pixel, in the air before it. Its alpha is 0 where there is none, or where the forest hides it.
-vec4 cityAt(ivec2 p, uint far) {
-  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
-  ivec2 at = ivec2(p.x / uUnit - int(uCityShift), p.y / uUnit);
-  if (at.x < 0 || at.x >= uSize.x / uUnit) return vec4(0.0);
-  vec4 c = texelFetch(uCity, at, 0);
-  if (c.a < 0.5) return vec4(0.0);
-  return vec4(mix(c.rgb, uCityHaze.rgb, uCityHaze.a), 1.0);
-}
 `;
 
 const SKY = `
@@ -298,16 +365,22 @@ ${SKY_PARTS}vec3 skyAt(ivec2 p, vec2 u) {
   // The sun lights the clouds around it, most of all through their thin edges.
   float near = uPower * (uIsSun ? 1.0 : 0.6) * exp(-length(u - uDisc.xy) / 58.0);
   cloud.rgb = mix(cloud.rgb, uGlow, soften(near * 0.55, 6.0, p));
+  // Before a covered sky only some low, thin clouds go by.
+  cloud.a *= 1.0 - 0.6 * smoothstep(0.3, 0.85, uCover);
   return boltAt(mix(c, cloud.rgb, cloud.a), u);
 }
 `;
 
 const LAND = `
+const float uCityPixels = 2.0;
+${CITY}// The city at a pixel. Its alpha is 0 where there is none, or where the forest hides it.
+vec4 cityBehind(ivec2 p, uint far) {
+  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
+  return cityAt((vec2(p) + 0.5) / float(uUnit));
+}
 uniform vec3 uMist;
 uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
-// How much of a new season has come over the old picture (uOld): 1 is all of it.
-uniform float uChange;
-// The middle rows of the 2 banks of mist, in units.
+${FOG_RISE}// The middle rows of the 2 banks of mist, in units.
 uniform vec2 uMistRows;
 uniform vec4 uHalo[${LAMPS}], uPool[${LAMPS}];
 // power of the light in the air and on the ground, and 1 when the lamp stands on the far shore.
@@ -416,6 +489,23 @@ float ringsAt(vec2 u, float near) {
   return light;
 }
 
+// What stands behind the water, in the mirror. On the fine grid it is mixed from the 4 pixels around the place: whole
+// pixels would jump to the side row by row.
+vec3 mirrorPixel(ivec2 q, vec3 water, uint mirror) {
+  uint far = farAt(q);
+  vec3 c = far > 0u ? look(family(far, mirror)).rgb : water;
+  vec4 city = cityBehind(q, far);
+  return mix(c, city.rgb, city.a * (0.62 - 0.16 * float(mirror)));
+}
+vec3 mirrorAt(vec2 q, vec3 water, uint mirror) {
+  if (!uFine) return mirrorPixel(ivec2(round(q)), water, mirror);
+  ivec2 corner = ivec2(floor(q));
+  vec2 share = fract(q);
+  vec3 upper = mix(mirrorPixel(corner, water, mirror), mirrorPixel(corner + ivec2(1, 0), water, mirror), share.x);
+  vec3 lower = mix(mirrorPixel(corner + ivec2(0, 1), water, mirror), mirrorPixel(corner + ivec2(1, 1), water, mirror), share.x);
+  return mix(upper, lower, share.y);
+}
+
 vec3 waterAt(ivec2 p, vec2 u) {
   float down = u.y - float(uWaterTop) / float(uUnit);
   float near = down / (float(uWaterBottom - uWaterTop) / float(uUnit));
@@ -442,11 +532,8 @@ vec3 waterAt(ivec2 p, vec2 u) {
       float deep = min(1.0, down * 0.05);
       float wobble = push.x * (0.35 + 0.75 * deep) * deep;
       float lift = push.y * 2.6 * deep;
-      ivec2 q = ivec2(p.x + int(round(wobble * float(uUnit))), 2 * uWaterTop - 1 - p.y + int(round(lift * float(uUnit))));
-      uint far = farAt(q);
-      if (far > 0u) c = look(family(far, mirror)).rgb;
-      vec4 city = cityAt(q, far);
-      c = mix(c, city.rgb, city.a * (0.62 - 0.16 * float(mirror)));
+      vec2 q = vec2(float(p.x) + wobble * float(uUnit), float(2 * uWaterTop - 1 - p.y) + lift * float(uUnit));
+      c = mirrorAt(q, c, mirror);
     }
     // A gust is a dark, rough patch that runs over the lake.
     float rough = gust * smoothstep(0.35, 0.75, noise(vec2((u.x - uTime * 40.0) / 70.0, down / 16.0)));
@@ -455,6 +542,91 @@ vec3 waterAt(ivec2 p, vec2 u) {
     c = mix(c, uPathColor * 0.6 + c * 0.6, min(0.75, soften(ring, 4.0, p)));
   }
   return pathsAt(c, p, u, down, isIce);
+}
+
+// The boat, see life/boat.js. uBoat: its numbers, and in a row under them how far down it goes in each column.
+// uBoatRoom: the pixels that it may cover, in the box uBoatBox (left, top, width, height). uBoatPlace: where its middle is
+// now, and the sine and cosine of its turn. uBoatMiddle: the middle in its own picture. All in pixels.
+uniform bool uHasBoat, uIsAfloat;
+uniform vec4 uBoatBox, uBoatPlace;
+uniform vec2 uBoatMiddle;
+// The rope: both ends, how far it hangs, and the numbers of its 2 colors.
+uniform vec4 uRope;
+uniform vec3 uRopeLook;
+
+// The weights of 4 pixels in a row for a place between the middle 2: sharp, so a boat that glides stays crisp.
+vec4 sharpWeights(float t) {
+  return 0.5 * vec4(-t + 2.0 * t * t - t * t * t, 2.0 - 5.0 * t * t + 3.0 * t * t * t, t + 4.0 * t * t - 3.0 * t * t * t, -t * t + t * t * t);
+}
+uint boatNumber(ivec2 at) {
+  ivec2 size = textureSize(uBoat, 0) - ivec2(0, 1);
+  if (at.x < 0 || at.y < 0 || at.x >= size.x || at.y >= size.y) return 0u;
+  return texelFetch(uBoat, at, 0).r;
+}
+// The color of the boat at a place of its own picture, and how much of it is there. lamp: the lamp light on it.
+vec4 boatAt(vec2 at, float lamp) {
+  ivec2 corner = ivec2(floor(at - 0.5));
+  vec2 share = fract(at - 0.5);
+  vec4 across = sharpWeights(share.x), down = sharpWeights(share.y);
+  vec4 sum = vec4(0.0);
+  for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
+    uint number = boatNumber(corner + ivec2(x - 1, y - 1));
+    if (number == 0u) continue;
+    vec3 c = mix(look(number).rgb, look(family(number, ${FAMILY.glow}u)).rgb, lamp);
+    sum += vec4(c, 1.0) * across[x] * down[y];
+  }
+  if (sum.a < 0.02) return vec4(0.0);
+  return vec4(sum.rgb / sum.a, smoothstep(0.25, 0.75, sum.a));
+}
+// The row where the hull meets the water, or 0 beside it.
+float hullFoot(float x) {
+  ivec2 size = textureSize(uBoat, 0);
+  float at = clamp(x - 0.5, 0.0, float(size.x - 2));
+  float a = float(texelFetch(uBoat, ivec2(int(at), size.y - 1), 0).r), b = float(texelFetch(uBoat, ivec2(int(at) + 1, size.y - 1), 0).r);
+  return a > 0.0 && b > 0.0 ? mix(a, b, fract(at)) : 0.0;
+}
+vec3 boatOver(vec3 c, ivec2 p, vec2 u, bool isWater, float lamp) {
+  ivec2 inBox = p - ivec2(uBoatBox.xy);
+  if (inBox.x < 0 || inBox.y < 0 || inBox.x >= int(uBoatBox.z) || inBox.y >= int(uBoatBox.w)) return c;
+  if (texelFetch(uBoatRoom, inBox, 0).r == 0u) return c;
+  vec2 pixel = vec2(p) + 0.5;
+  vec2 away = pixel - uBoatPlace.xy;
+  vec2 at = vec2(away.x * uBoatPlace.w + away.y * uBoatPlace.z, away.y * uBoatPlace.w - away.x * uBoatPlace.z) + uBoatMiddle;
+  float unit = float(uUnit);
+  if (isWater && uIsAfloat) {
+    // Its mirror image is soft and broken, and gets weak on its way down. Right under the hull the water is dark.
+    float down = (at.y - hullFoot(at.x)) / unit;
+    float wave = (sin(u.y * 1.25 - uTime * 1.9) * 0.8 + sin(u.y * 0.57 + uTime * 1.2) * 0.6) * unit * clamp(down / 4.0, 0.0, 1.0);
+    float foot = hullFoot(at.x + wave);
+    down = (at.y - foot) / unit;
+    // The side of the stern stands upright: it has no image of its own.
+    bool isHull = foot > 0.0 && hullFoot(at.x + wave + 3.0 * unit) > 0.0;
+    if (isHull && down > -2.0 && down < 15.0) {
+      vec4 image = boatAt(vec2(at.x + wave, 2.0 * foot - at.y), 0.0);
+      c = mix(c, image.rgb * vec3(0.5, 0.58, 0.72) + c * 0.2, image.a * 0.72 * (1.0 - max(0.0, down) / 15.0));
+      c *= 1.0 - 0.34 * exp(-max(0.0, down) / 1.1);
+    }
+  }
+  vec4 boat = boatAt(at, lamp);
+  c = mix(c, boat.rgb, boat.a);
+  // The rope hangs in a bow from the post to the bow of the boat. Its 2 strands wind around each other.
+  float nearest = 99.0, along = 0.0;
+  vec2 from = uRope.xy;
+  for (int i = 1; i <= 14; i++) {
+    float t = float(i) / 14.0;
+    vec2 to = mix(uRope.xy, uRope.zw, t) + vec2(0.0, 4.0 * uRopeLook.x * t * (1.0 - t));
+    vec2 way = to - from;
+    float share = clamp(dot(pixel - from, way) / dot(way, way), 0.0, 1.0);
+    float side = length(pixel - from - way * share);
+    if (side < nearest) { nearest = side; along = t + (share - 1.0) / 14.0; }
+    from = to;
+  }
+  float rope = 1.0 - smoothstep(0.35 * unit, 0.35 * unit + 0.8, nearest);
+  if (rope > 0.0) {
+    uint number = uint(fract(along * 9.0) < 0.6 ? uRopeLook.y : uRopeLook.z);
+    c = mix(c, mix(look(number).rgb, look(family(number, ${FAMILY.glow}u)).rgb, lamp), rope);
+  }
+  return c;
 }
 
 // Two swings, of which each place has its own mix. Both have one speed all over the picture, or neighbors would drift apart
@@ -541,14 +713,10 @@ ${FALLING_WEATHER}float fogAt(vec2 u, bool isFar, bool isWater, bool isFront) {
   return mix(0.4, 0.14, clamp((u.y - 270.0) / 80.0, 0.0, 1.0)) * bank;
 }
 
-${CHANGE}
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = (vec2(p) + 0.5) / float(uUnit);
-  if (isOld(p, u)) {
-    color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
-    return;
-  }
+  float fog = uFog > 0.0 ? risenFog(u) : 0.0;
   uint number = swayed(nearAt(p), p, u);
   vec4 own = number == 0u ? vec4(0.0) : look(number);
   int kind = number == 0u ? 0 : kindOf(own);
@@ -560,7 +728,7 @@ void main() {
     uint far = farAt(p);
     if (far == 0u) {
       c = skyAt(p, u);
-      if (uFog > 0.0) c = mix(c, uMist, uFog * 0.6 * smoothstep(30.0, 150.0, u.y));
+      c = mix(c, uMist, fog * 0.6 * smoothstep(30.0, 150.0, u.y));
     } else {
       isFar = true;
       vec4 land = look(far);
@@ -572,12 +740,12 @@ void main() {
       // The shine of a low sun flows over the ridge.
       c = mix(c, uGlow, soften(0.5 * uBeams * uLowSun * exp(-length(u - uDisc.xy) / 34.0), 6.0, p));
       c = mix(c, uMist, mistAt(u, p));
-      if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));
+      if (fog > 0.0) c = mix(c, uMist, fog * fogAt(u, true, false, false));
     }
-    vec4 city = cityAt(p, far);
+    vec4 city = cityBehind(p, far);
     if (city.a > 0.0) {
       c = mix(city.rgb, uMist, mistAt(u, p));
-      if (uFog > 0.0) c = mix(c, uMist, uFog * fogAt(u, true, false, false));
+      if (fog > 0.0) c = mix(c, uMist, fog * fogAt(u, true, false, false));
     }
     if (kind == SMOKE) c = mix(c, own.rgb, 0.09 * (1.0 + float(number & 7u)));
   } else if (isWater) {
@@ -589,7 +757,8 @@ void main() {
     // Where the wind lays the grass down, its light side shows.
     if (kind == GRASS) c *= 1.0 + 0.24 * windAt(u.x) * (soften(smoothstep(0.35, 0.8, noise(vec2(u.x / 42.0 - uTime * 1.3, u.y / 11.0)) * 0.7 + 0.3 * noise(vec2(u.x / 13.0 - uTime * 2.6, u.y / 5.0))), 7.0, p) - 0.3);
   }
-  if (uFog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, uFog * fogAt(u, false, isWater, kind == PLANT));
+  if (uHasBoat) c = boatOver(c, p, u, isWater && kindOf(look(waterNumber(p, 0) & 4095u)) != ICE, soften(lampAt(u, false) * uLamp, 4.0, p));
+  if (fog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, fog * fogAt(u, false, isWater, kind == PLANT));
   if (uBeams * uLowSun > 0.02) c += uGlow * soften(beamsAt(p, u) * uBeams * uLowSun * 0.42, 8.0, p);
   if (uRain > 0.0) c = rainAt(c, u);
   if (uSnow > 0.0) c = snowAt(c, u);
@@ -603,13 +772,19 @@ void main() {
 export const PAINT = HEAD + SKY + LAND;
 
 // Brings the picture to the window. Each pixel stays sharp, with only its edge soft where the size does not fit.
-// uCut: the left and top edge of the shown part, and its size, in pixels of the picture.
+// uCut: the left and top edge of the shown part, and its size, in pixels of the picture. uFade: how much of the picture shows
+// over the one before it (uOld), from 0 to 1.
 export const SHOW = `#version 300 es
 precision highp float;
-uniform sampler2D uPicture;
+uniform sampler2D uPicture, uOld;
+uniform float uFade;
 uniform vec4 uCut;
 uniform vec2 uWindow;
 out vec4 color;
+vec3 pictureAt(vec2 place) {
+  vec3 c = texture(uPicture, place).rgb;
+  return uFade < 1.0 ? mix(texture(uOld, place).rgb, c, uFade) : c;
+}
 void main() {
   vec2 size = vec2(textureSize(uPicture, 0));
   vec2 zoom = uWindow / uCut.zw;
@@ -618,5 +793,12 @@ void main() {
   vec2 f = fract(at);
   vec2 edge = clamp(f * zoom, 0.0, 0.5) + clamp((f - 1.0) * zoom + 0.5, 0.0, 0.5);
   vec2 place = (floor(at) + edge) / size;
-  color = vec4(texture(uPicture, vec2(place.x, 1.0 - place.y)).rgb, 1.0);
+  place.y = 1.0 - place.y;
+  vec3 c = pictureAt(place);
+  // Over the top edge the sky goes on. One pixel of it would run up as a stripe, so there its neighbors are mixed.
+  if (uCut.y + (uWindow.y - gl_FragCoord.y) / zoom.y < 0.0) {
+    for (int i = 1; i <= 8; i++) c += pictureAt(place + vec2(float(i) * 0.006, 0.0)) + pictureAt(place - vec2(float(i) * 0.006, 0.0));
+    c /= 17.0;
+  }
+  color = vec4(c, 1.0);
 }`;

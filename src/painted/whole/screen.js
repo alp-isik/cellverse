@@ -1,7 +1,8 @@
 // Shows a whole painting with the graphics card (WebGL 2): first the land, then every sprite on top of it, then the
 // rain and the light in the air. The land also writes its depth, so a sprite hides behind what is nearer.
 
-import { copyFrame, makePrograms, makeTexture, openCanvas } from "../engine/graphics.js";
+import { makeCityTextures } from "../engine/city-textures.js";
+import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
 import { FRONT } from "./shaders/front.js";
 import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "../puppets/sheet.js";
@@ -26,24 +27,24 @@ const TEXTURES = [
   "uBare",
   "uMask",
   "uMore",
-  "uOld",
   "uSheet",
   "uFigures",
   "uPalettes",
   "uCity",
+  "uCityMask",
   "uPuppets",
 ];
+const SHOW_SLOTS = { picture: TEXTURES.length, old: TEXTURES.length + 1 };
 // The pictures of the parts of the puppets, for their own program.
 const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
-const PICTURE_SLOT = TEXTURES.length;
-const FIRST_PUPPET_SLOT = PICTURE_SLOT + 1;
+const FIRST_PUPPET_SLOT = SHOW_SLOTS.old + 1;
 
 // art: see art.js. grid: { width, height, unit }. artScale: how many pixels of the painting make one unit. water: the
 // code of the water of the view (shaders/sea.js and others).
 export async function createWholeScreen(canvas, grid, { art, artScale, water }) {
   const gl = openCanvas(canvas);
   const hasPuppets = art.people !== undefined || art.birds !== undefined;
-  const [land, sprites, front, shower, puppets] = await makePrograms(gl, [
+  const [land, sprites, front, showProgram, puppets] = await makePrograms(gl, [
     [CORNERS, getLandProgram(water)],
     [SPRITE_CORNERS, SPRITES],
     [CORNERS, FRONT],
@@ -52,18 +53,19 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   ]);
   const painters = [land, sprites, front];
   const empty = gl.createVertexArray();
-  const picture = makeEmpty(PICTURE_SLOT);
-  const old = makeEmpty(TEXTURES.indexOf("uOld"));
-  const frame = makeFrame(picture, true);
-  const oldFrame = makeFrame(old, false);
+  const frame = gl.createFramebuffer();
+  const shower = makeShower(gl, showProgram, { canvas, grid, slots: SHOW_SLOTS, frame });
+  addDepth();
   sendPicture("uPainting", art.painting, { isSmooth: true });
   sendPicture("uBare", art.bare, { isSmooth: true });
   sendPicture("uMask", art.mask, {});
   sendPicture("uMore", art.more, {});
   sendPicture("uSheet", art.sprites, { isSmooth: true });
   sendPicture("uFigures", art.figures, {});
-  let cityTexture = sendPicture("uCity", undefined, {});
-  let cityVersion = null;
+  const setCity = makeCityTextures(gl, {
+    picture: TEXTURES.indexOf("uCity"),
+    mask: TEXTURES.indexOf("uCityMask"),
+  });
   const puppetSheet = hasPuppets ? startPuppets() : null;
   const list = makeSpriteList();
   setValues({
@@ -82,23 +84,13 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     return makePuppetSheet(gl, puppets, all, art);
   }
 
-  function makeEmpty(slot) {
-    const texture = makeTexture(gl, slot, slot === PICTURE_SLOT ? gl.LINEAR : gl.NEAREST);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, grid.width, grid.height);
-    return texture;
-  }
-
-  function makeFrame(texture, hasDepth) {
-    const buffer = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-    if (hasDepth) {
-      const depth = gl.createRenderbuffer();
-      gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, grid.width, grid.height);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
-    }
-    return buffer;
+  // The picture also knows how far away each of its pixels is.
+  function addDepth() {
+    const depth = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, grid.width, grid.height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
   }
 
   // Sends a picture of the art, and gives its texture. isSmooth: it is also read between its pixels, and smaller.
@@ -119,17 +111,6 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     }
     return texture;
-  }
-
-  // The city of the place: { picture, version, haze }, see painted-city.js, or null. It is sent only when it is a new one.
-  function setCity(city) {
-    setValues({ uHasCity: city !== null, uCityHaze: city?.haze ?? 0 });
-    if (city === null || city.version === cityVersion) {
-      return;
-    }
-    cityVersion = city.version;
-    gl.deleteTexture(cityTexture);
-    cityTexture = sendPicture("uCity", city.picture, { isSmooth: true });
   }
 
   // The colors of the figures: 65 colors for each row (see figures.js).
@@ -186,11 +167,6 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     }
   }
 
-  // Keeps the picture of the last frame as the old one, for a change that comes over it pixel by pixel.
-  function keepPicture() {
-    copyFrame(gl, frame, oldFrame, grid);
-  }
-
   // Paints the picture and shows it. stage: { numbers, count, puppets }, see stage.js. hasFront: something lies before it all.
   function draw(stage, cut, hasFront) {
     puppetSheet?.draw(stage.puppets);
@@ -221,22 +197,11 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.disable(gl.BLEND);
-    show(cut);
+    shower.show(cut);
   }
 
-  // Shows a part of the last painted picture: cut is { x, y, width, height } in pixels of the picture.
-  function show(cut) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.useProgram(shower.program);
-    gl.bindVertexArray(empty);
-    gl.uniform1i(shower.at("uPicture"), PICTURE_SLOT);
-    gl.uniform4f(shower.at("uCut"), cut.x, cut.y, cut.width, cut.height);
-    gl.uniform2f(shower.at("uWindow"), canvas.width, canvas.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-
+  const { keepPicture, setFade } = shower;
   const setPuppetColors = (bytes, width) => puppetSheet.setColors(bytes, width);
 
-  return { setValues, setPalettes, setPuppetColors, setCity, keepPicture, draw, show };
+  return { setValues, setPalettes, setPuppetColors, setCity, keepPicture, setFade, draw };
 }

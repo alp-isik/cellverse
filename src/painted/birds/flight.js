@@ -132,7 +132,7 @@ export function makeFlight(points, { speed, grain = 0.4, isStart = true, isEnd =
       place: getPlace(seconds),
       yaw,
       climb: Math.atan2(pace[2], Math.max(0.6, flat)),
-      bank: Math.max(-0.95, Math.min(0.95, Math.atan(aside / GRAVITY) * 1.15)),
+      bank: Math.max(-0.7, Math.min(0.7, Math.atan(aside / GRAVITY))),
       slow: 1 - clamp(Math.hypot(...pace) / speed),
     };
   }

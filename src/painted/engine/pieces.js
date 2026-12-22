@@ -113,9 +113,21 @@ function getEdges({ width, height, colors, palette }, isDull = () => false) {
 
 // A thing that stands on the ground, its left edge at x and its foot on a row (both in units). summer is its piece with
 // leaves. winter, when it has one, is the same tree bare, or the same plants withered: it lies under the leaves, and
-// shows where they are gone. lights: pixels that shine by themselves, { x, y, light }.
+// shows where they are gone. lights: pixels that shine by themselves, { x, y, light }. isLow: a tuft in the lawn.
 export function makeThing(
-  { name, x, foot, layer, summer, winter, winterLayer, distance = 3, isPlant = false, lights = [] },
+  {
+    name,
+    x,
+    foot,
+    layer,
+    summer,
+    winter,
+    winterLayer,
+    distance = 3,
+    isPlant = false,
+    isLow = false,
+    lights = [],
+  },
   unit,
 ) {
   const { width, height } = summer;
@@ -150,6 +162,12 @@ export function makeThing(
     return getNumber(part.layer, color, part.edges[i]);
   }
 
+  // The foot of a low plant is hidden by the grass around it, each blade at another height, or it would end in a straight line.
+  const isInGrass = (i) => {
+    const down = height - 1 - Math.floor(i / width);
+    return isLow && down < unit * 3.4 * getRandom(Math.floor((i % width) / unit), 7);
+  };
+
   function dress(season) {
     const lost = bare === null ? 0 : isPlant ? season.withered : season.fallen;
     for (let i = 0; i < numbers.length; i++) {
@@ -159,7 +177,9 @@ export function makeThing(
         color > 0 &&
         (lost === 0 ||
           (fallTimes[i] > lost && (isPlant || isLeafColor(summer.palette[color - 1]))));
-      if (isThere) {
+      if (isInGrass(i)) {
+        numbers[i] = 0;
+      } else if (isThere) {
         numbers[i] = getPartNumber(leaves, i, season);
       } else {
         numbers[i] = bare !== null && lost > 0 ? getPartNumber(bare, i, season) : 0;

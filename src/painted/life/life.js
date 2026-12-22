@@ -1,12 +1,10 @@
-// Everything that lives and moves in a painted view, drawn into the field of the near land: smoke, birds, ducks, the
-// boat, people, small animals, fireflies and falling leaves. What the view does not name does not come.
+// Everything that lives and moves in a painted view, drawn into the field of the near land: smoke, birds, ducks,
+// people, small animals, fireflies and falling leaves. What the view does not name does not come.
 
 import { clamp, getRandom, step } from "../engine/math.js";
 import { FALLING, FIREFLY_PHASES, LAYER, LIGHT, getNumber } from "../engine/numbers.js";
-import { FROZEN } from "../engine/land.js";
 import { getCarry, getWind } from "../engine/wind.js";
 import { makeBirds } from "./birds.js";
-import { drawBoat } from "./boat.js";
 import { makeCritters } from "./critters.js";
 import { getMoments, isRoughWeather } from "./moments.js";
 import { getResident } from "./resident.js";
@@ -19,8 +17,9 @@ const FRONT_FOOT = 999;
 const THROW_SECONDS = 4.2;
 const FIREFLIES = 18;
 
-export function makeLife(view, { field, land, pieces, figures, layers, unit }) {
-  const { boat, perched } = land;
+// drawBoat: puts the boat on its place for this moment, and gives its rings (see engine/scene.js).
+export function makeLife(view, { field, land, pieces, figures, layers, unit, drawBoat }) {
+  const { perched } = land;
   const birds = makeBirds(pieces, unit);
   const critters = makeCritters(unit);
   const waterLife = makeWaterLife(pieces, layers.animals, unit);
@@ -92,15 +91,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit }) {
       const feeding = now.shows("people") ? visits.getFeeding(time) : null;
       rings.push(...waterLife.drawDucks(field, view.ducks, time, { feeding, getShift }));
     }
-    drawBoat(field, boat, {
-      place: view.jetty,
-      time,
-      shift: getShift(boat.foot),
-      wind: getWind(boat.left / unit + 80, time, weather.wind),
-      isAfloat: season.ice < FROZEN,
-      layer: layers.jetty,
-      unit,
-    });
+    rings.push(...drawBoat(now));
     const actors = now.shows("people")
       ? visits.getActors(time, { isCold: !season.isWarm, rain: weather.rain })
       : [];

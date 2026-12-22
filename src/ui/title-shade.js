@@ -141,9 +141,9 @@ export function placeShade(textCanvas, newBoxes, size) {
 }
 
 // Runs right after each drawing (see frame-loop.js): only then the graphics card still has the picture. paintedCanvas:
-// the painted view under #background, or null. cellsCanvas: the display mode over both, or null. kind: what shows, like
+// the painted view under #background, or null. topCanvas: the display mode or the painted globe over both, or null. kind: what shows, like
 // "globe 26": another kind is another picture, so the shade follows at once.
-export function updateShade(paintedCanvas, cellsCanvas, kind) {
+export function updateShade(paintedCanvas, topCanvas, kind) {
   const now = performance.now();
   const isSameSoon = kind === lastKind && now - lastCheckMs < CHECK_SECONDS * 1000;
   if (boxes.length === 0 || isSameSoon) {
@@ -151,7 +151,7 @@ export function updateShade(paintedCanvas, cellsCanvas, kind) {
   }
   lastKind = kind;
   lastCheckMs = now;
-  const layers = [paintedCanvas, background, cellsCanvas].filter((layer) => layer !== null);
+  const layers = [paintedCanvas, background, topCanvas].filter((layer) => layer !== null);
   const needed = boxes.map((box) => getShadeStrength(readBehind(box, layers)));
   const isSame =
     strengths.length === needed.length &&

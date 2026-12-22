@@ -4,10 +4,12 @@ import { clamp, getRandom, step } from "../engine/math.js";
 import { MODE } from "./kinds.js";
 
 const STREAKS = 40;
+// In meters for each second of a normal wind.
+const STREAK_SPEED = 6.2;
 
 // top and bottom: the rows of the ground where it blows. floor: see standing.js.
 export function drawBlowingSnow(stage, floor, { top, bottom }, now) {
-  const { time, weather, season, getWind, hour } = now;
+  const { time, windTravel, weather, season, getWind, hour } = now;
   const power = step(season.snow, 0.2, 0.6) * step(weather.wind, 0.7, 1.7);
   if (power === 0) {
     return;
@@ -16,8 +18,8 @@ export function drawBlowingSnow(stage, floor, { top, bottom }, now) {
     const foot = top + (bottom - top) * getRandom(i, 111) ** 1.6;
     const meter = floor.getMeter(foot);
     const way = 900;
-    const speed = (4 + 5 * weather.wind) * meter;
-    const x = ((getRandom(i, 112) * way + time * speed) % way) - 130;
+    // It goes as far as the wind went: a new wind only changes the speed from now on.
+    const x = ((getRandom(i, 112) * way + windTravel * STREAK_SPEED * meter) % way) - 130;
     stage.add({
       piece: i % 3 === 0 ? "streakLong" : "streakMiddle",
       x,

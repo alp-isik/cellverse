@@ -9,6 +9,7 @@ import { HEIGHT, WIDTH } from "./engine/grid.js";
 import { makeScene } from "./engine/scene.js";
 import { loadWholeArt } from "./whole/art.js";
 import { makeWholeScene } from "./whole/scene.js";
+import { makeSkyScene } from "./sky/scene.js";
 import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
 
 const background = document.getElementById("background");
@@ -22,6 +23,8 @@ let shownPicture = null;
 let lastDrawnMs = 0;
 // Without the graphics card the processor paints each pixel, so it draws only some pictures a second.
 const FLAT_EVERY_MS = 90;
+// How long the last view fades over the new one. The same as in page.css.
+const LEAVE_MS = 1200;
 // A failed view, or a card that gave no context, is tried again after 4 seconds, then 8, 16 and so on: a graphics card
 // that wakes up needs only a moment, and the art is on our own page.
 const FIRST_RETRY_SECONDS = 4;
@@ -85,6 +88,17 @@ async function makePiecesScene(view, quality, canvas) {
   return makeScene(view, art, { quality, canvas, isFlat: !canUseWebGl });
 }
 
+async function makeSceneOf(view, quality, canvas) {
+  if (view.isWhole) {
+    return makeWholeScene(view, await loadWholeArt(view, quality), { quality, canvas });
+  }
+  if (view.isSky) {
+    const sky = await loadPieces(getSharedArt("sky", quality));
+    return makeSkyScene(view, { sky }, { quality, canvas });
+  }
+  return makePiecesScene(view, quality, canvas);
+}
+
 async function load(view, quality) {
   const key = view.id + " " + quality;
   const failures = pictures.get(key)?.failures ?? 0;
@@ -102,9 +116,7 @@ async function load(view, quality) {
     canvas.dataset.view = view.id;
     canvas.setAttribute("aria-hidden", "true");
     canvas.hidden = true;
-    const scene = view.isWhole
-      ? await makeWholeScene(view, await loadWholeArt(view, quality), { quality, canvas })
-      : await makePiecesScene(view, quality, canvas);
+    const scene = await makeSceneOf(view, quality, canvas);
     Object.assign(entry, { canvas, scene });
     background.before(canvas);
     // The browser can take the graphics card away, for example after a sleep. Then the view starts again.
@@ -182,9 +194,8 @@ export function hasPaintedFailed(view) {
 
 // Draws a view on its canvas, and shows that canvas. state: see draw in engine/scene.js. isWhole: true for the whole
 // picture at its own size, for the display modes; else the part that covers the window, sharp at the size of the screen.
-// tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no slow change to a new season,
-// place or weather. Gives { canvas, unit, info }, info is what the
-// scene tells about its light, for the sound.
+// tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no soft fade. Gives { canvas,
+// unit, info }, info is what the scene tells about its light, for the sound.
 export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
   const { canvas, scene } = getPicture(view);
   const { unit } = scene.grid;
@@ -206,7 +217,8 @@ export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
   }
   const info = scene.draw({
     ...state,
-    isAtOnce,
+    // A view that was not there has no old picture.
+    isAtOnce: isAtOnce || shownPicture?.canvas !== canvas,
     // A picture that rested goes on from where it was.
     realSeconds: Math.min(0.2, (nowMs - lastDrawnMs) / 1000),
     cut: {
@@ -218,11 +230,31 @@ export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
   });
   lastDrawnMs = nowMs;
   if (shownPicture?.canvas !== canvas) {
-    hidePainted();
+    leaveOldView(isAtOnce);
     canvas.hidden = false;
+    canvas.classList.remove("is-leaving");
     shownPicture = { canvas };
   }
   return { canvas, unit: wholeUnit, info };
+}
+
+// The last view lies over the new one and fades away (.is-leaving in page.css).
+function leaveOldView(isAtOnce) {
+  if (shownPicture === null) {
+    return;
+  }
+  const { canvas } = shownPicture;
+  if (isAtOnce) {
+    canvas.hidden = true;
+    return;
+  }
+  canvas.classList.add("is-leaving");
+  setTimeout(() => {
+    if (canvas !== shownPicture?.canvas) {
+      canvas.hidden = true;
+      canvas.classList.remove("is-leaving");
+    }
+  }, LEAVE_MS);
 }
 
 // The left edge of the shown part. A narrow screen shows what the view is about (its focus), and not always its middle.

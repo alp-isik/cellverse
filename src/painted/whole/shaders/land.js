@@ -1,14 +1,15 @@
 // Paints everything that stands still: the big painting in the light of the hour, with its season, the wind in its
 // leaves, and its water. It also writes how far each pixel is, so a figure can walk behind a rock.
 
-import { CHANGE } from "../../engine/shaders.js";
+import { CITY } from "../../engine/shaders.js";
 import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
 export const getLandProgram = (water) => `${COMMON}
+const float uCityPixels = 2.4;
 out vec4 color;
 // painting: noon in summer. bare: the same place with no leaves, or in the dry season. mask: material, depth, snow. more: see tools/painted/.
-uniform sampler2D uPainting, uBare, uMask, uMore, uOld;
+uniform sampler2D uPainting, uBare, uMask, uMore;
 uniform float uScale;
 uniform bool uHasBare;
 // The bare trees move in the wind too.
@@ -16,8 +17,6 @@ uniform bool uHasLooseTwigs;
 uniform vec3 uPathColor;
 // The season, see engine/season.js.
 uniform float uFresh, uTurned, uFallen, uDry, uSnowed, uIce, uAt;
-// How much of a new season has come over the old picture: 1 is all of it.
-uniform float uChange;
 // How dark the shadows of clouds are on the land, from 0 to 1.
 uniform float uCloudShade;
 // How far the wind has carried the clouds, for their shadows, and how many clouds there are.
@@ -49,12 +48,9 @@ uniform float uFloodLight;
 uniform float uTide;
 // How much light the northern lights throw on the snow, from 0 to 1.
 uniform float uGreenShine;
-// The skyline of a big city far away, 1 pixel for a unit, and how much haze lies before it. uCityPlace: its middle, the
-// row of its foot, how big it is, and how far away.
-uniform sampler2D uCity;
-uniform bool uHasCity;
-uniform float uCityHaze;
-uniform vec4 uCityPlace;
+${CITY}
+// How clear the city is in the water under it, from 0 to 1.
+uniform float uCityMirror;
 ${SKY}
 ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
 // What the water of the view paints.
@@ -160,22 +156,6 @@ ivec2 grassBeside(ivec2 at) {
   return at;
 }
 
-// The city at a place, in the haze of the distance: its alpha is 0 where there is none.
-vec4 cityAt(vec2 u) {
-  float scale = uCityPlace.z;
-  vec2 at = vec2(320.0, uCityPlace.y) + (u - uCityPlace.xy) / scale;
-  // A small one ends in the picture. Its outer houses stand lower and lower behind the land, so it has no hard end.
-  // A group of them goes down as a whole, or their roofs would slant.
-  if (scale < 1.0) at.y -= floor(34.0 * smoothstep(0.5, 1.0, abs(floor(at.x / 24.0) * 24.0 + 12.0 - 320.0) / 320.0));
-  if (at.x < 0.0 || at.x >= 640.0 || at.y < 0.0 || at.y >= uCityPlace.y + 1.0) return vec4(0.0);
-  vec4 city = scale < 1.0 ? textureLod(uCity, at / vec2(640.0, 360.0), max(0.0, -log2(scale * uPixels))) : texelFetch(uCity, ivec2(at), 0);
-  if (city.a <= 0.5) return vec4(0.0);
-  vec3 c = city.rgb / city.a;
-  // A lit window shines through the haze of the night.
-  float lit = uNight * smoothstep(0.42, 0.7, lightness(c));
-  return vec4(mix(c, uHaze, uCityHaze * (1.0 - 0.8 * lit)), 1.0);
-}
-
 // Hot air lies on the ground: just over and under the horizon, thin rows of the picture move to the sides.
 vec2 inHeat(vec2 u) {
   float near = 1.0 - smoothstep(0.0, 15.0, abs(u.y - uLevel));
@@ -194,16 +174,11 @@ vec3 sandOver(vec3 day, vec2 u, float away) {
   return mix(day, vec3(1.0, 0.87, 0.64) * (0.35 + 0.65 * lightness(day) / 0.75), 0.75 * streak * uSandDrift);
 }
 
-${CHANGE}
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = inHeat((vec2(p) + 0.5) / uPixels);
   ivec2 at = onArt(ivec2(u * uScale));
   gl_FragDepth = texelFetch(uMask, at, 0).g;
-  if (isOld(p, u)) {
-    color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
-    return;
-  }
   int still = materialAt(at);
   bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN || still == TWIG);
   // The place in the art, also between 2 of its pixels: then a leaf moves softly, and not in jumps.
@@ -237,7 +212,7 @@ void main() {
     // Clouds pass behind it.
     gl_FragDepth = city.a > 0.0 ? uCityPlace.w : 1.0;
     vec3 c = city.a > 0.0 ? city.rgb : skyAt(p, u);
-    if (uFog > 0.0) c = mix(c, uMist, uFog * uSkyFog);
+    if (uFog > 0.0) c = mix(c, uMist, risenFog(u) * uSkyFog);
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
   }
@@ -266,6 +241,11 @@ void main() {
   vec3 c;
   if (isFluid(kind)) {
     c = inShade(waterAt(p, u, day, more, mean), u);
+    if (uHasCity && uCityMirror > 0.0 && kind == WATER && u.y > uCityPlace.y) {
+      float down = u.y - uCityPlace.y;
+      vec4 image = cityAt(vec2(u.x + (noise(vec2(u.x * 0.09, down * 1.4 - uTime * 0.8)) - 0.5) * down * 0.5, uCityPlace.y - down * 0.94));
+      c = mix(c, image.rgb, image.a * uCityMirror * smoothstep(0.3, 0.62, noise(vec2(u.x * 0.2, down * 1.7 - uTime * 0.6)) + 0.2));
+    }
   } else {
     if (!isBare) day = inSeason(day, kind, more.g, u, mask.g);
     if (kind == GRASS && uGrassWaves > 0.0) {

@@ -2,17 +2,18 @@
 // no park, and no clock of the app: all that is special comes from the view (views/lake/view.js), and all that changes
 // from the state that draw gets.
 
+import { makeBoat } from "./boat.js";
 import { getHour, makeColors } from "./colors.js";
 import { makeClouds } from "./clouds.js";
 import { getShifts } from "./depth.js";
 import { makeField } from "./field.js";
+import { FADE_SECONDS } from "./graphics.js";
 import { makeFlatScreen } from "./flat-screen.js";
 import { makeGrid } from "./grid.js";
 import { makeLand } from "./land.js";
 import { getLamps, getMistAmount, getPaths, getSkyValues, toLight } from "./lights.js";
 import { DAY_SECONDS, clamp, toRgb } from "./math.js";
 import { createScreen } from "./screen.js";
-import { getSeason } from "./season.js";
 import { getShadowLight } from "./shadows.js";
 import { makeShows } from "../resting.js";
 import { CRITTER_COLORS } from "../life/critters.js";
@@ -23,10 +24,10 @@ const MOON_RADIUS = 11.5;
 const SUN_RADIUS = 13;
 // A low sun looks bigger.
 const LOW_SUN_RADIUS = 8;
-// A new season is prepared in pieces of this many ms, so the page never stops for it. Then it comes over the picture
-// pixel by pixel in CHANGE_SECONDS.
+// The land gets a new dress in pieces of this many ms, so the page never stops for it. While the season changes, the next
+// one follows, and each has a few more white or bare pixels: DRESS_STEPS from none to all.
 const DRESS_MS = 8;
-const CHANGE_SECONDS = 3.2;
+const DRESS_STEPS = 60;
 // While the day runs fast, the light changes in every frame. New colors and new shadows take a few ms, so they come at
 // most this often, and not in the same frame.
 const COLORS_EVERY_MS = 60;
@@ -52,7 +53,22 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   const field = makeField(grid, view.ground.edge);
   const clouds = makeClouds(pieces, grid, view.water.top);
   const land = await makeLand(view, pieces, layers, grid);
-  const life = makeLife(view, { field, land, pieces, figures, layers, unit });
+  const boat = makeBoat(view, {
+    land,
+    field,
+    screen,
+    grid,
+    piece: pieces[view.jetty.piece],
+    layer: layers.jetty,
+  });
+  let boatValues = {};
+  // It is drawn between the ducks and the people.
+  function drawBoat(now) {
+    const { rings, values } = boat.draw(now);
+    boatValues = values;
+    return rings;
+  }
+  const life = makeLife(view, { field, land, pieces, figures, layers, unit, drawBoat });
 
   screen.setPlaces({
     uHorizon: view.water.top,
@@ -64,76 +80,81 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
 
   // What the last frame was made for. A part is only made again when something in it changes.
   const last = {
-    season: "",
-    place: "",
+    dress: "",
+    fadeNumber: null,
     look: "",
     shifts: "",
     shadows: "",
     colorsMs: 0,
     shadowsMs: 0,
   };
-  let season = null;
   let hour = null;
-  // A season that is on its way: { season, dressing }, dressing is what is left to do (see dress in land.js).
-  let coming = null;
-  // The seconds since the new season began to come over the old picture.
-  let changeSeconds = CHANGE_SECONDS;
+  // The land is put in the dress of a season part by part. While leaves fall or snow comes, one round follows the other.
+  // round: { season, parts }, parts is what is left to do (see dress in land.js). worn: the season of the land that shows.
+  let round = null;
+  let worn = null;
+  let fade = 1;
 
-  // Another season, or another place, starts a change. Gives true while the new one is not ready yet: then the old
-  // picture stays.
-  function prepareSeason({ stage, placeKey, isAtOnce }) {
-    const seasonKey = JSON.stringify(stage);
-    if (seasonKey === last.season && placeKey === last.place) {
-      return dressOn();
-    }
-    const isFirst = season === null;
-    const next = getSeason(stage);
-    const dressing = seasonKey === last.season && coming === null ? [].values() : land.dress(next);
-    coming = { season: next, dressing };
-    Object.assign(last, { season: seasonKey, place: placeKey });
-    if (isFirst || isAtOnce) {
-      dressOn(Infinity);
-      changeSeconds = CHANGE_SECONDS;
-      return false;
-    }
-    return dressOn();
-  }
+  // What the numbers of the land follow. The colors of the leaves and the grass come from the table.
+  const getDressKey = ({ snow, ice, fallen, withered }) =>
+    [snow, ice, fallen, withered].map((value) => Math.round(value * DRESS_STEPS)).join(" ");
 
-  function dressOn(budget = DRESS_MS) {
-    if (coming === null) {
-      return false;
+  // Goes on with the dress of the season. Gives true while a picture that must be new at once is not ready: then the old
+  // one stays.
+  function updateDress({ season, fadeNumber, isAtOnce }) {
+    const isCut = worn === null || isAtOnce;
+    const isNewPicture = !isCut && fadeNumber !== last.fadeNumber;
+    const key = getDressKey(season);
+    if (round === null && key !== last.dress) {
+      round = { season, parts: land.dress(season) };
+      last.dress = key;
     }
-    const start = performance.now();
-    while (!coming.dressing.next().done) {
-      if (performance.now() - start > budget) {
-        return true;
-      }
+    const isReady = round === null || goOn(isCut ? Infinity : DRESS_MS);
+    if (isNewPicture && (!isReady || key !== last.dress)) {
+      return true;
     }
-    if (season !== null) {
+    if (isNewPicture) {
       screen.keepPicture();
+      fade = 0;
+      last.look = "";
     }
-    season = coming.season;
-    coming = null;
-    changeSeconds = 0;
-    screen.setNumbers("uWater", land.water.numbers, land.water.width);
-    Object.assign(last, { shifts: "", shadows: "", look: "" });
+    last.fadeNumber = fadeNumber;
     return false;
   }
 
-  // The colors: twice a minute, or when somebody moves the hour. Gives true when they are new.
-  function updateColors({ sky, weather }) {
+  // Dresses parts for so many ms. Gives true when the round is done.
+  function goOn(budget) {
+    const start = performance.now();
+    while (!round.parts.next().done) {
+      if (performance.now() - start > budget) {
+        return false;
+      }
+    }
+    worn = round.season;
+    round = null;
+    screen.setNumbers("uWater", land.water.numbers, land.water.width);
+    Object.assign(last, { shifts: "", shadows: "" });
+    return true;
+  }
+
+  // The light, and the colors of all numbers in it. Gives true when the colors are new.
+  function updateColors({ sky, weather, season }) {
+    const { at, fresh, turned, bare, dryGrass } = season;
     const look = [
       Math.round(sky.hour * 120),
       Math.round(sky.sunHeight * 20),
-      Math.round(weather.cover * 50),
+      Math.round(weather.cover * 100),
       sky.moonPhase.toFixed(2),
+      ...[at, fresh, turned, bare, dryGrass].map((value) => Math.round(value * 100)),
     ].join(" ");
-    const isNew = last.look === "";
-    if (look === last.look || (!isNew && performance.now() - last.colorsMs < COLORS_EVERY_MS)) {
+    if (look === last.look) {
+      return false;
+    }
+    hour = getHour(sky, weather.cover);
+    if (last.look !== "" && performance.now() - last.colorsMs < COLORS_EVERY_MS) {
       return false;
     }
     Object.assign(last, { look, colorsMs: performance.now() });
-    hour = getHour(sky, weather.cover);
     colors.setColors(hour, season);
     screen.setTable(colors.table);
     return true;
@@ -157,7 +178,8 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       screen.setNumbers("uFar", land.getFarLand(shifts), grid.stride);
     }
     if (isMoved || isNewShadow) {
-      land.placeNearLand(field, shifts, season);
+      land.placeNearLand(field, shifts, worn);
+      boat.update(shifts);
     }
     return light;
   }
@@ -168,35 +190,37 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
   }
 
-  // The city on the far shore: a picture of 1 pixel for a unit, or null.
-  function updateCity({ city }, shifts) {
-    screen.setCity(city?.picture ?? null, city?.version ?? 0);
+  // The city on the far shore, or null.
+  function updateCity({ city, litWindows }, shifts) {
+    screen.setCity(city);
+    const { left, foot, width, away, haze } = { ...view.city, ...city?.places[view.id] };
     return {
-      uCityShift: shifts.farShore / unit,
-      uCityHaze: [
-        ...toLight(hour.haze),
-        city ? city.haze + 0.12 * hour.lowSun + 0.16 * hour.night : 0,
-      ],
+      uHasCity: city !== null,
+      uCityPlace: [left + shifts.farShore / unit, foot, width, away],
+      uCityHaze: haze,
+      uCityLit: litWindows,
+      uCityCame: city?.came ?? 0,
     };
   }
 
   // Draws one frame. state:
   // - sky: { hour, sunTimes, moonPhase, isSun, sunHeight, colors, light: { x, y } }, the light in units.
-  // - stage: the time of the year (see getSeason in season.js). placeKey: which place it is. isAtOnce: true for no
-  //   slow change to a new one.
+  // - season: the time of the year as numbers (see getSeason in season.js). clock: the hour for everybody who lives there.
+  // - fadeNumber: another number than before asks for a soft fade from the last picture. isAtOnce: true for none.
   // - weather: { cover, clouds, rain, snow, hail, fog, wind, isStormy }, see weather.js.
-  // - time: the world clock in seconds: all motion runs on it. cloudTravel: how far the wind has carried the clouds.
-  //   realSeconds: how long the last frame was.
+  // - time: the world clock in seconds: all motion runs on it. windTravel: how far the wind has blown, in seconds of a
+  //   normal wind. cloudTravel: the same for the clouds. realSeconds: how long the last frame was.
   // - aurora: how strong the northern lights are. strike: the lightning, { x, seed, fade, flash }, or null.
-  // - city: { picture, version, haze }, or null.
+  // - city: { id, picture, mask }, see painted-city.js, or null. litWindows: how many of its windows are lit.
   // - look: where the camera looks, from -1 (left) to 1. cut: the part of the picture that shows, in its pixels.
   function draw(state) {
-    const { sky, weather, cut } = state;
-    if (prepareSeason(state)) {
+    const { sky, weather, season, cut } = state;
+    fade = state.isAtOnce ? 1 : Math.min(1, fade + state.realSeconds / FADE_SECONDS);
+    if (updateDress(state)) {
       screen.show(cut);
       return null;
     }
-    changeSeconds = Math.min(CHANGE_SECONDS, changeSeconds + state.realSeconds);
+    screen.setFade(fade);
     // Seconds of a day: small numbers, so the graphics card counts them right.
     const day = Math.floor(state.time / DAY_SECONDS);
     const time = state.time - day * DAY_SECONDS;
@@ -211,7 +235,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     field.begin();
     const { rings, events, actors } = life.draw({
       time: state.time,
-      clock: sky.hour,
+      clock: state.clock,
       hour,
       season,
       weather,
@@ -230,10 +254,10 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       uMistRows: view.mistRows,
       ...getLamps(view.lamps, shifts, unit),
       ...getPaths(view, sky, hour, shifts, unit),
+      ...boatValues,
       uUnder: toLight(hour.water[2]),
       uRing: rings.filter(([, , age]) => age >= 0),
       ...updateCity(state, shifts),
-      uChange: changeSeconds / CHANGE_SECONDS,
     });
     screen.draw(cut);
     return { hour, season, events, actors };

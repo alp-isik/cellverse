@@ -4,99 +4,101 @@ Progress log for Cellverse. Oldest entry first. A new entry goes at the bottom. 
 
 Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [entries-26-37.md](entries-26-37.md).
 
-| #   | Date       | Entry                                                                                                                       |
-| --- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
-| 1   | 2026-02-05 | [First clock](entries-01-25.md#1-first-clock)                                                                               |
-| 2   | 2026-10-02 | [README](entries-01-25.md#2-readme)                                                                                         |
-| 3   | 2026-11-18 | [Pixel beach](entries-01-25.md#3-pixel-beach)                                                                               |
-| 4   | 2026-11-18 | [Four seasons and the real sun](entries-01-25.md#4-four-seasons-and-the-real-sun)                                           |
-| 5   | 2026-11-18 | [Marker style](entries-01-25.md#5-marker-style)                                                                             |
-| 6   | 2026-11-18 | [Lakes, mountains and speed](entries-01-25.md#6-lakes-mountains-and-speed)                                                  |
-| 7   | 2026-11-18 | [Wind and small details](entries-01-25.md#7-wind-and-small-details)                                                         |
-| 8   | 2026-11-18 | [One world with a camera](entries-01-25.md#8-one-world-with-a-camera)                                                       |
-| 9   | 2026-11-18 | [One world, polished](entries-01-25.md#9-one-world-polished)                                                                |
-| 10  | 2026-11-18 | [Code tidy-up](entries-01-25.md#10-code-tidy-up)                                                                            |
-| 11  | 2026-11-19 | [Pines like a picture](entries-01-25.md#11-pines-like-a-picture)                                                            |
-| 12  | 2026-11-20 | [Edit mode](entries-01-25.md#12-edit-mode)                                                                                  |
-| 13  | 2026-11-21 | [Phones, speed and smooth slides](entries-01-25.md#13-phones-speed-and-smooth-slides)                                       |
-| 14  | 2026-11-21 | [Lighthouse, boat and palms](entries-01-25.md#14-lighthouse-boat-and-palms)                                                 |
-| 15  | 2026-11-21 | [Real weather, part 1](entries-01-25.md#15-real-weather-part-1)                                                             |
-| 16  | 2026-11-21 | [Real weather, part 2](entries-01-25.md#16-real-weather-part-2)                                                             |
-| 17  | 2026-11-23 | [The old weather app, archived](entries-01-25.md#17-the-old-weather-app-archived)                                           |
-| 18  | 2026-11-23 | [Moon phase and lightning](entries-01-25.md#18-moon-phase-and-lightning)                                                    |
-| 19  | 2026-11-23 | [Winter pines, reviewed](entries-01-25.md#19-winter-pines-reviewed)                                                         |
-| 20  | 2026-11-24 | [A steady screenshot tool](entries-01-25.md#20-a-steady-screenshot-tool)                                                    |
-| 21  | 2026-11-24 | [Modules and Vite](entries-01-25.md#21-modules-and-vite)                                                                    |
-| 22  | 2026-11-24 | [A city search, weather and animals](entries-01-25.md#22-a-city-search-weather-and-animals)                                 |
-| 23  | 2026-11-24 | [The name of my own place, and the pixel text](entries-01-25.md#23-the-name-of-my-own-place-and-the-pixel-text)             |
-| 24  | 2026-11-24 | [Pixel Window, and a live tab icon](entries-01-25.md#24-pixel-window-and-a-live-tab-icon)                                   |
-| 25  | 2026-11-24 | [Clean-up after the rename](entries-01-25.md#25-clean-up-after-the-rename)                                                  |
-| 26  | 2026-11-24 | [Sizes, people and animals](entries-26-37.md#26-sizes-people-and-animals)                                                   |
-| 27  | 2026-11-25 | [Small fixes, a beach towel and more birds](entries-26-37.md#27-small-fixes-a-beach-towel-and-more-birds)                   |
-| 28  | 2026-11-25 | [A window icon, wider pines and the winter path](entries-26-37.md#28-a-window-icon-wider-pines-and-the-winter-path)         |
-| 29  | 2026-11-25 | [Free paths, a real towel and a favicon page](entries-26-37.md#29-free-paths-a-real-towel-and-a-favicon-page)               |
-| 30  | 2026-11-25 | [New landmarks, a Sydney ferry and search keys](entries-26-37.md#30-new-landmarks-a-sydney-ferry-and-search-keys)           |
-| 31  | 2026-11-25 | [Every place looks like itself: building styles](entries-26-37.md#31-every-place-looks-like-itself-building-styles)         |
-| 32  | 2026-11-25 | [Ankara, Cappadocia and a panel for everyone](entries-26-37.md#32-ankara-cappadocia-and-a-panel-for-everyone)               |
-| 33  | 2026-11-25 | [Seasons that fit the place](entries-26-37.md#33-seasons-that-fit-the-place)                                                |
-| 34  | 2026-11-25 | [A mild winter](entries-26-37.md#34-a-mild-winter)                                                                          |
-| 35  | 2026-11-25 | [Scenes by place, and the land](entries-26-37.md#35-scenes-by-place-and-the-land)                                           |
-| 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](entries-26-37.md#36-the-water-of-the-place-sea-lake-river-or-fields)   |
-| 37  | 2026-11-25 | [Trees that fit the place](entries-26-37.md#37-trees-that-fit-the-place)                                                    |
-| 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes)                                                       |
-| 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments)                                               |
-| 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse)                                                          |
-| 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel)                                                          |
-| 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests)                                     |
-| 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts)                                   |
-| 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan)                                                                              |
-| 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water)                                                            |
-| 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies)                                                                                    |
-| 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench)                                                            |
-| 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach)                                                                  |
-| 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world)                                                          |
-| 50  | 2026-12-10 | [Farms that stand free](#50-farms-that-stand-free)                                                                          |
-| 51  | 2026-12-10 | [Bug fixes from the review, and cloud shadows on the ground](#51-bug-fixes-from-the-review-and-cloud-shadows-on-the-ground) |
-| 52  | 2026-12-10 | [Every file has one job](#52-every-file-has-one-job)                                                                        |
-| 53  | 2026-12-11 | [Fewer modes, no flicker](#53-fewer-modes-no-flicker)                                                                       |
-| 54  | 2026-12-11 | [The Globe view](#54-the-globe-view)                                                                                        |
-| 55  | 2026-12-11 | [Snowy mountains, and the zoom into a city](#55-snowy-mountains-and-the-zoom-into-a-city)                                   |
-| 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                    |
-| 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                           |
-| 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                  |
-| 59  | 2026-12-11 | [Room at the bottom](#59-room-at-the-bottom)                                                                                |
-| 60  | 2026-12-11 | [A 12 h or 24 h clock](#60-a-12-h-or-24-h-clock)                                                                            |
-| 61  | 2026-12-11 | [The dark foreground frame](#61-the-dark-foreground-frame)                                                                  |
-| 62  | 2026-12-11 | [A smooth way into a city](#62-a-smooth-way-into-a-city)                                                                    |
-| 63  | 2026-12-11 | [Settings and About in one tab, and Auto by time zone](#63-settings-and-about-in-one-tab-and-auto-by-time-zone)             |
-| 64  | 2026-12-11 | [More detail at the bottom of the frame](#64-more-detail-at-the-bottom-of-the-frame)                                        |
-| 65  | 2026-12-11 | [A centered place card](#65-a-centered-place-card)                                                                          |
-| 66  | 2026-12-11 | [Six more landmarks](#66-six-more-landmarks)                                                                                |
-| 67  | 2026-12-11 | [A day bar that loops, and one house for every place](#67-a-day-bar-that-loops-and-one-house-for-every-place)               |
-| 68  | 2026-12-11 | [A desert and dry summer hills](#68-a-desert-and-dry-summer-hills)                                                          |
-| 69  | 2026-12-12 | [A turning globe in the README](#69-a-turning-globe-in-the-readme)                                                          |
-| 70  | 2026-12-16 | [The Chrome resize script leaves the repo](#70-the-chrome-resize-script-leaves-the-repo)                                    |
-| 71  | 2026-12-16 | [Keys after a city search, and a centred house](#71-keys-after-a-city-search-and-a-centred-house)                           |
-| 72  | 2026-12-16 | [Even room in the place-name box](#72-even-room-in-the-place-name-box)                                                      |
-| 73  | 2026-12-18 | [The nearest city wins a tap](#73-the-nearest-city-wins-a-tap)                                                              |
-| 74  | 2026-12-22 | [A clean house](#74-a-clean-house)                                                                                          |
-| 75  | 2026-12-22 | [The painted lake park](#75-the-painted-lake-park)                                                                          |
-| 76  | 2026-12-22 | [A fjord, a forest and a beach](#76-a-fjord-a-forest-and-a-beach)                                                           |
-| 77  | 2026-12-22 | [Waves that belong to the sea](#77-waves-that-belong-to-the-sea)                                                            |
-| 78  | 2026-12-22 | [An old harbour](#78-an-old-harbour)                                                                                        |
-| 79  | 2026-12-22 | [A valley with a waterfall](#79-a-valley-with-a-waterfall)                                                                  |
-| 80  | 2026-12-22 | [A savanna with a wet and a dry season](#80-a-savanna-with-a-wet-and-a-dry-season)                                          |
-| 81  | 2026-12-22 | [Rice on steps](#81-rice-on-steps)                                                                                          |
-| 82  | 2026-12-22 | [Repairs in the harbour and the valley](#82-repairs-in-the-harbour-and-the-valley)                                          |
-| 83  | 2026-12-22 | [A hill village between olive trees](#83-a-hill-village-between-olive-trees)                                                |
-| 84  | 2026-12-22 | [A rainforest from above](#84-a-rainforest-from-above)                                                                      |
-| 85  | 2026-12-22 | [An oasis under a giant dune](#85-an-oasis-under-a-giant-dune)                                                              |
-| 86  | 2026-12-22 | [Skylines that belong to the land](#86-skylines-that-belong-to-the-land)                                                    |
-| 87  | 2026-12-22 | [The wide steppe](#87-the-wide-steppe)                                                                                      |
-| 88  | 2026-12-22 | [A pass at 4000 meters](#88-a-pass-at-4000-meters)                                                                          |
-| 89  | 2026-12-22 | [The coast of the ice](#89-the-coast-of-the-ice)                                                                            |
-| 90  | 2026-12-22 | [The painted views, checked](#90-the-painted-views-checked)                                                                 |
-| 91  | 2026-12-22 | [London, with 2 views](#91-london-with-2-views)                                                                             |
+| #   | Date       | Entry                                                                                                                                |
+| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | 2026-02-05 | [First clock](entries-01-25.md#1-first-clock)                                                                                        |
+| 2   | 2026-10-02 | [README](entries-01-25.md#2-readme)                                                                                                  |
+| 3   | 2026-11-18 | [Pixel beach](entries-01-25.md#3-pixel-beach)                                                                                        |
+| 4   | 2026-11-18 | [Four seasons and the real sun](entries-01-25.md#4-four-seasons-and-the-real-sun)                                                    |
+| 5   | 2026-11-18 | [Marker style](entries-01-25.md#5-marker-style)                                                                                      |
+| 6   | 2026-11-18 | [Lakes, mountains and speed](entries-01-25.md#6-lakes-mountains-and-speed)                                                           |
+| 7   | 2026-11-18 | [Wind and small details](entries-01-25.md#7-wind-and-small-details)                                                                  |
+| 8   | 2026-11-18 | [One world with a camera](entries-01-25.md#8-one-world-with-a-camera)                                                                |
+| 9   | 2026-11-18 | [One world, polished](entries-01-25.md#9-one-world-polished)                                                                         |
+| 10  | 2026-11-18 | [Code tidy-up](entries-01-25.md#10-code-tidy-up)                                                                                     |
+| 11  | 2026-11-19 | [Pines like a picture](entries-01-25.md#11-pines-like-a-picture)                                                                     |
+| 12  | 2026-11-20 | [Edit mode](entries-01-25.md#12-edit-mode)                                                                                           |
+| 13  | 2026-11-21 | [Phones, speed and smooth slides](entries-01-25.md#13-phones-speed-and-smooth-slides)                                                |
+| 14  | 2026-11-21 | [Lighthouse, boat and palms](entries-01-25.md#14-lighthouse-boat-and-palms)                                                          |
+| 15  | 2026-11-21 | [Real weather, part 1](entries-01-25.md#15-real-weather-part-1)                                                                      |
+| 16  | 2026-11-21 | [Real weather, part 2](entries-01-25.md#16-real-weather-part-2)                                                                      |
+| 17  | 2026-11-23 | [The old weather app, archived](entries-01-25.md#17-the-old-weather-app-archived)                                                    |
+| 18  | 2026-11-23 | [Moon phase and lightning](entries-01-25.md#18-moon-phase-and-lightning)                                                             |
+| 19  | 2026-11-23 | [Winter pines, reviewed](entries-01-25.md#19-winter-pines-reviewed)                                                                  |
+| 20  | 2026-11-24 | [A steady screenshot tool](entries-01-25.md#20-a-steady-screenshot-tool)                                                             |
+| 21  | 2026-11-24 | [Modules and Vite](entries-01-25.md#21-modules-and-vite)                                                                             |
+| 22  | 2026-11-24 | [A city search, weather and animals](entries-01-25.md#22-a-city-search-weather-and-animals)                                          |
+| 23  | 2026-11-24 | [The name of my own place, and the pixel text](entries-01-25.md#23-the-name-of-my-own-place-and-the-pixel-text)                      |
+| 24  | 2026-11-24 | [Pixel Window, and a live tab icon](entries-01-25.md#24-pixel-window-and-a-live-tab-icon)                                            |
+| 25  | 2026-11-24 | [Clean-up after the rename](entries-01-25.md#25-clean-up-after-the-rename)                                                           |
+| 26  | 2026-11-24 | [Sizes, people and animals](entries-26-37.md#26-sizes-people-and-animals)                                                            |
+| 27  | 2026-11-25 | [Small fixes, a beach towel and more birds](entries-26-37.md#27-small-fixes-a-beach-towel-and-more-birds)                            |
+| 28  | 2026-11-25 | [A window icon, wider pines and the winter path](entries-26-37.md#28-a-window-icon-wider-pines-and-the-winter-path)                  |
+| 29  | 2026-11-25 | [Free paths, a real towel and a favicon page](entries-26-37.md#29-free-paths-a-real-towel-and-a-favicon-page)                        |
+| 30  | 2026-11-25 | [New landmarks, a Sydney ferry and search keys](entries-26-37.md#30-new-landmarks-a-sydney-ferry-and-search-keys)                    |
+| 31  | 2026-11-25 | [Every place looks like itself: building styles](entries-26-37.md#31-every-place-looks-like-itself-building-styles)                  |
+| 32  | 2026-11-25 | [Ankara, Cappadocia and a panel for everyone](entries-26-37.md#32-ankara-cappadocia-and-a-panel-for-everyone)                        |
+| 33  | 2026-11-25 | [Seasons that fit the place](entries-26-37.md#33-seasons-that-fit-the-place)                                                         |
+| 34  | 2026-11-25 | [A mild winter](entries-26-37.md#34-a-mild-winter)                                                                                   |
+| 35  | 2026-11-25 | [Scenes by place, and the land](entries-26-37.md#35-scenes-by-place-and-the-land)                                                    |
+| 36  | 2026-11-25 | [The water of the place: sea, lake, river or fields](entries-26-37.md#36-the-water-of-the-place-sea-lake-river-or-fields)            |
+| 37  | 2026-11-25 | [Trees that fit the place](entries-26-37.md#37-trees-that-fit-the-place)                                                             |
+| 38  | 2026-12-02 | [Public on GitHub, and bug fixes](#38-public-on-github-and-bug-fixes)                                                                |
+| 39  | 2026-12-04 | [A steady deploy, and fewer comments](#39-a-steady-deploy-and-fewer-comments)                                                        |
+| 40  | 2026-12-09 | [Pixel Window is now Cellverse](#40-pixel-window-is-now-cellverse)                                                                   |
+| 41  | 2026-12-09 | [Display modes and a new panel](#41-display-modes-and-a-new-panel)                                                                   |
+| 42  | 2026-12-09 | [The Mode tab, one cell size and UI tests](#42-the-mode-tab-one-cell-size-and-ui-tests)                                              |
+| 43  | 2026-12-09 | [The page on a phone, and the old UI parts](#43-the-page-on-a-phone-and-the-old-ui-parts)                                            |
+| 44  | 2026-12-10 | [Fixes from the plan](#44-fixes-from-the-plan)                                                                                       |
+| 45  | 2026-12-10 | [Puddles that look like water](#45-puddles-that-look-like-water)                                                                     |
+| 46  | 2026-12-10 | [Real butterflies](#46-real-butterflies)                                                                                             |
+| 47  | 2026-12-10 | [The couple sits on the bench](#47-the-couple-sits-on-the-bench)                                                                     |
+| 48  | 2026-12-10 | [A stone pine on the beach](#48-a-stone-pine-on-the-beach)                                                                           |
+| 49  | 2026-12-10 | [One clock for the whole world](#49-one-clock-for-the-whole-world)                                                                   |
+| 50  | 2026-12-10 | [Farms that stand free](#50-farms-that-stand-free)                                                                                   |
+| 51  | 2026-12-10 | [Bug fixes from the review, and cloud shadows on the ground](#51-bug-fixes-from-the-review-and-cloud-shadows-on-the-ground)          |
+| 52  | 2026-12-10 | [Every file has one job](#52-every-file-has-one-job)                                                                                 |
+| 53  | 2026-12-11 | [Fewer modes, no flicker](#53-fewer-modes-no-flicker)                                                                                |
+| 54  | 2026-12-11 | [The Globe view](#54-the-globe-view)                                                                                                 |
+| 55  | 2026-12-11 | [Snowy mountains, and the zoom into a city](#55-snowy-mountains-and-the-zoom-into-a-city)                                            |
+| 56  | 2026-12-11 | [The tabs follow the view](#56-the-tabs-follow-the-view)                                                                             |
+| 57  | 2026-12-11 | [City lights, and faster dawn and dusk](#57-city-lights-and-faster-dawn-and-dusk)                                                    |
+| 58  | 2026-12-11 | [No more edit mode](#58-no-more-edit-mode)                                                                                           |
+| 59  | 2026-12-11 | [Room at the bottom](#59-room-at-the-bottom)                                                                                         |
+| 60  | 2026-12-11 | [A 12 h or 24 h clock](#60-a-12-h-or-24-h-clock)                                                                                     |
+| 61  | 2026-12-11 | [The dark foreground frame](#61-the-dark-foreground-frame)                                                                           |
+| 62  | 2026-12-11 | [A smooth way into a city](#62-a-smooth-way-into-a-city)                                                                             |
+| 63  | 2026-12-11 | [Settings and About in one tab, and Auto by time zone](#63-settings-and-about-in-one-tab-and-auto-by-time-zone)                      |
+| 64  | 2026-12-11 | [More detail at the bottom of the frame](#64-more-detail-at-the-bottom-of-the-frame)                                                 |
+| 65  | 2026-12-11 | [A centered place card](#65-a-centered-place-card)                                                                                   |
+| 66  | 2026-12-11 | [Six more landmarks](#66-six-more-landmarks)                                                                                         |
+| 67  | 2026-12-11 | [A day bar that loops, and one house for every place](#67-a-day-bar-that-loops-and-one-house-for-every-place)                        |
+| 68  | 2026-12-11 | [A desert and dry summer hills](#68-a-desert-and-dry-summer-hills)                                                                   |
+| 69  | 2026-12-12 | [A turning globe in the README](#69-a-turning-globe-in-the-readme)                                                                   |
+| 70  | 2026-12-16 | [The Chrome resize script leaves the repo](#70-the-chrome-resize-script-leaves-the-repo)                                             |
+| 71  | 2026-12-16 | [Keys after a city search, and a centred house](#71-keys-after-a-city-search-and-a-centred-house)                                    |
+| 72  | 2026-12-16 | [Even room in the place-name box](#72-even-room-in-the-place-name-box)                                                               |
+| 73  | 2026-12-18 | [The nearest city wins a tap](#73-the-nearest-city-wins-a-tap)                                                                       |
+| 74  | 2026-12-22 | [A clean house](#74-a-clean-house)                                                                                                   |
+| 75  | 2026-12-22 | [The painted lake park](#75-the-painted-lake-park)                                                                                   |
+| 76  | 2026-12-22 | [A fjord, a forest and a beach](#76-a-fjord-a-forest-and-a-beach)                                                                    |
+| 77  | 2026-12-22 | [Waves that belong to the sea](#77-waves-that-belong-to-the-sea)                                                                     |
+| 78  | 2026-12-22 | [An old harbour](#78-an-old-harbour)                                                                                                 |
+| 79  | 2026-12-22 | [A valley with a waterfall](#79-a-valley-with-a-waterfall)                                                                           |
+| 80  | 2026-12-22 | [A savanna with a wet and a dry season](#80-a-savanna-with-a-wet-and-a-dry-season)                                                   |
+| 81  | 2026-12-22 | [Rice on steps](#81-rice-on-steps)                                                                                                   |
+| 82  | 2026-12-22 | [Repairs in the harbour and the valley](#82-repairs-in-the-harbour-and-the-valley)                                                   |
+| 83  | 2026-12-22 | [A hill village between olive trees](#83-a-hill-village-between-olive-trees)                                                         |
+| 84  | 2026-12-22 | [A rainforest from above](#84-a-rainforest-from-above)                                                                               |
+| 85  | 2026-12-22 | [An oasis under a giant dune](#85-an-oasis-under-a-giant-dune)                                                                       |
+| 86  | 2026-12-22 | [Skylines that belong to the land](#86-skylines-that-belong-to-the-land)                                                             |
+| 87  | 2026-12-22 | [The wide steppe](#87-the-wide-steppe)                                                                                               |
+| 88  | 2026-12-22 | [A pass at 4000 meters](#88-a-pass-at-4000-meters)                                                                                   |
+| 89  | 2026-12-22 | [The coast of the ice](#89-the-coast-of-the-ice)                                                                                     |
+| 90  | 2026-12-22 | [The painted views, checked](#90-the-painted-views-checked)                                                                          |
+| 91  | 2026-12-22 | [Empty places, one wind](#91-empty-places-one-wind)                                                                                  |
+| 92  | 2026-12-22 | [Weather like weather, a painted globe, and the sky of any place](#92-weather-like-weather-a-painted-globe-and-the-sky-of-any-place) |
+| 93  | 2026-12-22 | [London, with 2 views](#93-london-with-2-views)                                                                                      |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -738,9 +740,38 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Learned: code that tries again is worth nothing when the page stops asking. The test now lets the art and the graphics card fail once, and waits for the picture.
 - Fixed: the picture tool sometimes took a season on the wrong date, with other people and another moon. It waits for the date now.
 
-## 91. London, with 2 views
+## 91. Empty places, one wind
 
-![The Thames at 8 in the morning and in the evening, and Primrose Hill at sunrise in December and in July](images/91-london.png)
+![Six painted views in the same light: nobody is there, and everything moves](images/91-one-wind.jpg)
+
+- Changed: the painted views are empty now. People and animals were rebuilt from painted parts with joints, in 4 views, and they walk better than before. Still, one figure that moves wrong spoils a calm picture, so all of them rest (`?life=all` shows them).
+- Added: gulls with a small 3D body and painted wings. They glide in, tip up, beat against the air, touch down, fold their wings in 2 steps and shake themselves. Before a flight they bend down and jump.
+- Added: one wind for everything. Boughs swing slowly, leaves tremble, gusts cross the grass and the water, smoke bends, and clouds change their shape on the way.
+- Added: a covered sky with heavy clouds, fog and mist that go by in banks, soft spray at the waterfall, and single leaves that fall in summer.
+- Changed: big waves only at the coast of an ocean. A map of all coasts says how open the sea is: 0.06 in Oslo, 0.88 in Lisbon. The water drains back slowly, as in a film of a real beach.
+- Changed: no drawn skyline or landmark stands in a painting any more. 34 real cities have a painted one now, with true buildings in their true order, windows that light up in the evening, and a mirror image in the water. Every other place has an empty horizon.
+- Fixed: coconut palms stood in Lisbon and Sydney. They need 18 °C in every month.
+- Fixed: after some hours the leaves of a tree and the water of a brook fell into dust, because each spot had a speed of its own. Now 2 speeds are mixed.
+- Learned: the clock of the world counts to 86,400. What looks right in the first minute can be noise in the evening, so check motion late in the day.
+
+## 92. Weather like weather, a painted globe, and the sky of any place
+
+![The painted globe by day and by night, and the sky view with a storm and with northern lights](images/92-globe-and-sky.png)
+
+- Changed: the weather changes like weather. Clouds drift in and close the sky, the light gets grey, then the first drops fall. Fog rolls up from the water, and flakes fall before the ground gets white. A second click goes on from what is there. Before, the new picture came over the old one in ragged patches.
+- Changed: another hour runs through the light of the day. In a new season the leaves turn, fall, and then the snow comes.
+- Changed: a covered sky is a deck of clouds with dark thick parts and light gaps. It was one flat grey.
+- Changed: the globe is a painting now, a real ball on the graphics card: land in the colors of its climate, the depth of the sea, mountains, the snow and the ice of the month, clouds, the sun on the water, city lights, the moon, the sun and the milky way. A frame on a slow processor takes 2 ms, and took 35.
+- Changed: the lake sounds like water: small waves with bubbles, drops, the boat that touches the jetty, and thunder after its lightning. The owl that was made in code is gone: what lives needs a real recording.
+- Added: `?view=sky`, for a place with no painting: its real sky and its real stars over a dark line of land, with the lights of its town.
+- Fixed: the boat at the jetty had a line that ran through it, like on an old screen. Each column of its pixels went up and down by itself. It is one solid body now, with a rope, and the mirror image of the far shore no longer slides row by row.
+- Fixed: things that move with the wind jumped when the wind changed, like the windmill and the blowing snow.
+- Learned: a film of the real thing shows what a still picture hides. A real sky does not turn grey: lumps grow until the last blue holes close.
+- Learned: a number that is multiplied by the time must never change with the weather. The sum of the wind until now can.
+
+## 93. London, with 2 views
+
+![The Thames at 8 in the morning and in the evening, and Primrose Hill at sunrise in December and in July](images/93-london.png)
 
 - Added: the first city with paintings of its own. London shows the Thames at Westminster in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill with the whole skyline on clear days, in snow and in the mist of the morning.
 - Added: the rule for it is data (`src/painted/cities/cities.js`), so the next city is one more entry. A view stays for at least an hour. Tried with 2 real weeks of weather: it changes on most days, and both views get their share.

@@ -36,6 +36,8 @@ const RAINFOREST_DRIEST_MM = 60;
 // Palms grow by the sea where the coldest month is this warm or warmer, in degrees C: Nice (9 °C),
 // Barcelona, Lisbon and Sydney have them. Istanbul (6 °C) and London (5 °C) are too cold.
 const PALMS_COLDEST_FROM = 8;
+// A coconut palm needs more: no month under this. Lisbon and Sydney have palms, but no coconuts grow there.
+const COCONUTS_COLDEST_FROM = 18;
 // In Köppen's climates, a summer is hot when its warmest month is this warm or warmer, in degrees C.
 // Stone pines grow on a coast with a hot, dry summer that is too cold for palms, like Istanbul (Köppen's
 // Csa: a hot summer and a dry summer, see hasDrySummer).
@@ -371,6 +373,11 @@ export function getBeachTreesWith(monthTemperatures, monthRain = null) {
     return "stonePines";
   }
   return "leafyTrees";
+}
+
+// True where coconut palms grow by the sea: every month is warm (see COCONUTS_COLDEST_FROM).
+export function hasCoconutPalmsWith(monthTemperatures) {
+  return Math.min(...monthTemperatures) >= COCONUTS_COLDEST_FROM;
 }
 
 // The mean of the 12 month means, in degrees C.

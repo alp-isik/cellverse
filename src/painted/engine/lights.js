@@ -1,6 +1,6 @@
 // The lights of a frame for the screen: the lamps, and what shines on the water.
 
-import { clamp, mix } from "./math.js";
+import { clamp, mix, scale } from "./math.js";
 import { getWindLine } from "./wind.js";
 
 const QUIET = [0, 0, 0, 0];
@@ -10,7 +10,7 @@ const NO_BOLT = [0, 0, 0];
 export const toLight = (color) => color.map((value) => value / 255);
 
 // The sky and the weather of a frame, by their names in the shaders of both engines. state: see draw in scene.js.
-export function getSkyValues({ sky, weather, strike, time, aurora }, hour) {
+export function getSkyValues({ sky, weather, strike, time, aurora, cloudTravel }, hour) {
   const moonLight = (1 - Math.cos(sky.moonPhase * 2 * Math.PI)) / 2;
   return {
     uWind: getWindLine(time, weather.wind),
@@ -30,11 +30,35 @@ export function getSkyValues({ sky, weather, strike, time, aurora }, hour) {
     uFlash: strike === null ? 0 : strike.flash,
     uMist: toLight(hour.mist),
     uFog: weather.fog,
+    uFogRise: weather.fog,
     uRain: weather.rain,
     uSnow: weather.snow,
     uHail: weather.hail,
     uLamp: hour.lamp,
     uPathColor: toLight(hour.light),
+    ...getDeck(weather, cloudTravel, hour),
+  };
+}
+
+// The deck of clouds comes with the first grey. A few white clouds in a blue sky have none.
+const DECK_FROM = 0.2;
+const DECK_FULL = 0.93;
+
+// How much of the sky the deck closes, from 0 to 1.
+export function getDeckShare(cover) {
+  return clamp((cover - DECK_FROM) / (DECK_FULL - DECK_FROM));
+}
+
+function getDeck({ cover, rain }, cloudTravel, { bands, night, cloud }) {
+  const light = scale(mix(mix(bands[6], bands[7], 0.5), cloud.light, 0.5 * (1 - night)), 1.07);
+  const dark = scale(mix(bands[1], cloud.shade, 0.35), 0.66, 0.71, 0.79);
+  // The more it rains, the thicker the clouds.
+  const thick = 1 - 0.26 * rain;
+  return {
+    // Its drift starts again after a long way, where nobody sees the seam in a day.
+    uDeck: [getDeckShare(cover), cloudTravel % 20000],
+    uDeckLight: toLight(scale(light, thick)),
+    uDeckDark: toLight(scale(dark, thick)),
   };
 }
 

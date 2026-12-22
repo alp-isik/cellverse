@@ -167,9 +167,9 @@ export function makeLife({ stage, art, screen }) {
     drawAt({ ...place, up }, { walk: steps, side: to.x < from.x ? -1 : 1 });
   }
 
-  // The crane lifts a crate, waits, and lets it down again. At night the hook hangs empty.
-  function drawCrane({ time, hour, weather, getWind }) {
-    const rests = hour.night > 0.5 || weather.isStormy;
+  // The crane lifts a crate, waits, and lets it down again. With nobody at work the hook hangs empty and swings.
+  function drawCrane({ time, hour, weather, getWind, shows }) {
+    const rests = !shows("crane") || hour.night > 0.5 || weather.isStormy;
     const share = (time % CRANE.round) / CRANE.round;
     const lift = step(share, 0.05, 0.4) * (1 - step(share, 0.55, 0.9));
     const isFull = share > 0.04 && share < 0.91;

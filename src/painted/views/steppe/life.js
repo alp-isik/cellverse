@@ -431,7 +431,9 @@ export function makeLife({ stage, art, screen }) {
     const isShowerTime = isIn(SHOWERS, yearMonth) && clock > 12.5 && clock < 20;
     drawShower(stage, { top: 214, foot: 256.4, amount: isShowerTime ? 1 : 0 }, now);
     drawVillage(now);
-    drawFieldWork(now);
+    if (now.shows("fieldWork")) {
+      drawFieldWork(now);
+    }
     drawVisitors(now, home);
     if (home.tent === "always" || (home.tent === "summer" && isIn(TENT_SUMMER, yearMonth))) {
       drawTent(now);
@@ -448,7 +450,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.shows("lark")) {
       drawLark(now);
     }
-    if (isIn(SWALLOWS, yearMonth)) {
+    if (now.shows("swallows") && isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 214, high: 58 }, now);
     }
     if (season.at > 0.3 && season.at < 1.3 && season.dry < 0.5) {

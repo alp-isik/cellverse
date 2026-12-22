@@ -8,6 +8,7 @@ const {
   importInPage,
   openMenu,
   openPage,
+  openWindow,
   useTestPage,
   waitForOpenTab,
 } = require("./test-page.js");
@@ -541,5 +542,44 @@ describe("the Globe view", () => {
       });
       assert.deepEqual(overlaps, [], `after ${step + 1} turns`);
     }
+  });
+});
+
+describe("the painted globe", () => {
+  // ?webgl=software lets the processor stand in for the graphics card.
+  const PAINTED = "?season=winter&hour=12&globe&webgl=software&quality=pixel&painted=on";
+
+  // Opens the globe, and gives the list of its files that the page asked for. block: a file that does not load.
+  async function openPaintedGlobe(block) {
+    const files = [];
+    await openWindow({ reducedMotion: "reduce" });
+    page.on("request", (request) => {
+      const file = /\/globe\/([\w-]+\.(?:webp|png))/.exec(request.url());
+      if (file !== null) {
+        files.push(file[1]);
+      }
+    });
+    await page.route(new RegExp(block ?? "no such file"), (route) => route.abort());
+    await page.goto(getServerUrl() + PAINTED);
+    return files;
+  }
+
+  it("shows over the scene, and goes when a city opens", async () => {
+    const files = await openPaintedGlobe();
+    await page.waitForSelector(".globe-view:not([hidden])", { state: "attached", timeout: 20000 });
+    await importInPage("/src/world/globe/painted-globe.js", "return module.waitForPaintedGlobe()");
+    // The map of the coarse globe is not loaded for nothing.
+    assert.deepEqual(files.sort(), ["earth.webp", "relief.webp", "seasons.webp"]);
+    await page.locator(".globe-city", { hasText: "Oslo" }).press("Enter");
+    await page.waitForFunction(() => document.querySelector(".globe-view").hidden);
+  });
+
+  it("gives its place to the coarse globe when its maps do not load", async () => {
+    const files = await openPaintedGlobe("globe/earth\\.webp");
+    for (let tries = 0; tries < 100 && !files.includes("world-map.png"); tries++) {
+      await page.waitForTimeout(100);
+    }
+    assert.ok(files.includes("world-map.png"));
+    assert.equal(await page.locator(".globe-view:not([hidden])").count(), 0);
   });
 });

@@ -2,7 +2,7 @@
 // Places are in units (u), from the top left. far goes from 0 (at our nose) to 1 (the horizon), see floor.js.
 
 import { WIND_POINTS } from "../../engine/wind.js";
-import { SKY_VALUES, TOOLS } from "../../engine/shaders.js";
+import { FOG_RISE, SKY_VALUES, TOOLS } from "../../engine/shaders.js";
 import { FARTHEST, NEAREST } from "../floor.js";
 import { MATERIAL } from "../kinds.js";
 
@@ -47,7 +47,7 @@ uniform vec4 uRays;
 
 ${NAMES}
 ${TOOLS}
-
+${FOG_RISE}
 const float BOTTOM = 360.0;
 float lightness(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 float awayOf(float far) { return ${NEAREST} * exp(far * log(${(FARTHEST / NEAREST).toFixed(1)})); }
@@ -154,7 +154,8 @@ uniform vec2 uWisps;
 vec3 wispsOver(vec3 c, float away, vec2 u) {
   if (uWisps.x <= 0.0) return c;
   // It drifts to the side and up, and pulls itself apart on the way.
-  vec2 at = vec2(u.x / 62.0 - uTime * 0.006, u.y / 19.0 + uTime * 0.017);
+  vec2 g = inGrain(u);
+  vec2 at = vec2(g.x / 62.0 - uTime * 0.006, g.y / 19.0 + uTime * 0.017);
   at += (vec2(noise(at * 2.1 + uTime * 0.011), noise(at * 2.1 + 30.0)) - 0.5) * 0.45;
   float cloud = noise(at) * 0.5 + noise(at * vec2(2.3, 2.9) + 5.0) * 0.26 + noise(at * vec2(5.1, 7.0) + 9.0) * 0.15 + noise(at * vec2(11.0, 15.0)) * 0.09;
   float thick = smoothstep(0.56 - 0.26 * uWisps.x, 0.95 - 0.2 * uWisps.x, cloud) * smoothstep(uWisps.y, uWisps.y * 1.7, away);
@@ -185,7 +186,8 @@ vec3 airOver(vec3 c, float far, vec2 u) {
   if (uFog > 0.0) {
     // It is not one grey sheet: thick and thin banks go by and pull themselves apart, near us big and fast, far away small and slow.
     float bank = mix(fogBank(vec2(u.x / 210.0 - uTime * 0.03, u.y / 74.0)), fogBank(vec2(u.x / 92.0 - uTime * 0.016, u.y / 27.0) + 40.0), smoothstep(1.2, 5.0, away));
-    c = mix(c, uMist, min(0.97, uFog * (1.0 - exp(-away * uFogReach * (0.35 + 1.35 * bank))) + uFog * (0.02 + 0.14 * bank)));
+    float fog = risenFog(u);
+    c = mix(c, uMist, min(0.97, fog * (1.0 - exp(-away * uFogReach * (0.35 + 1.35 * bank))) + fog * (0.02 + 0.14 * bank)));
   }
   return raysOver(c, far, u);
 }

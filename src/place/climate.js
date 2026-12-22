@@ -15,6 +15,7 @@ import { getGridClimateAt } from "./climate-grid.js";
 import { getGridLandAt } from "./land.js";
 import {
   getBeachTreesWith,
+  hasCoconutPalmsWith,
   hasCoolSummerWith,
   isHighLandWith,
   isHotDesertWith,
@@ -367,6 +368,11 @@ export function getBeachTreesAt(latitude, longitude) {
     return null;
   }
   return getBeachTreesWith(climate.monthTemperatures, climate.monthRain);
+}
+
+// True where coconut palms grow by the sea. False while the climate of the place is not known.
+export function hasCoconutPalmsAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, hasCoconutPalmsWith);
 }
 
 // True when the place is a hot desert. False while its climate is not known.

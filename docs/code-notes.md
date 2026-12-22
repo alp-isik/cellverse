@@ -45,13 +45,18 @@ In `src/world/`:
 ## The painted views
 
 - A painted view and the drawn world never show side by side. `#background` lies over the painted canvas and is empty while a painted view shows. The globe still draws on `#background`, so it fades over both.
-- A change between a painted and a drawn scene clears `#background` pixel by pixel, or fills it (`world/picture-change.js`). A change inside a painted view (another season, place or weather) runs in the engine: it keeps the old picture and lets the new one through, clump by clump.
+- A change inside a painted view is soft: `painted/picture-flow.js` stands between the app and the engines. The menu, the date and the weather jump, and the flow gives the engines numbers that go there in 2 to 4 seconds (`engine/spring.js`), each part after the one that comes before it in nature. A new goal in the middle goes on from what shows.
+- `fadeNumber` in the state asks an engine for a plain soft fade from its last picture (`makeShower` in `engine/graphics.js`): at another place, and for every change when the visitor asked for less motion. Another view fades with CSS (`.is-leaving`), and a drawn scene clears `#background` (`world/picture-change.js`).
+- A speed that follows the wind must not be multiplied by the time: the wind changes from frame to frame, so the thing would jump. Take `windTravel`, how far the wind has blown so far.
 - A painted scene has no join. So with one in the world, the tour goes in steps, and the camera slides only between two drawn scenes (`isGlidingTour` and `isPaintedOnTheWay` in `camera.js`).
 - A city with paintings of its own (`painted/cities/`) picks one of its views by the light and the weather. `cities.js` is the data, `city-rule.js` the rule, and `pickCityView` in `painted-scenes.js` gives it the hour and the weather of the page.
 - `painted-state.js` is the only file that reads the app for a painted view. The engine gets a plain state and knows no place, no clock and no menu.
 - Motion in a painted view runs on the world clock, plus the date and hour at the start, so each day has other people. Only their number follows the hour that shows.
-- There are 2 engines. `engine/` draws the lake park from color numbers, and `whole/` draws a view that is one painting, like the fjord, by lighting each of its pixels. Both take the same state and give `{ draw, grid }`, so the page does not know which one it has (`painted-pictures.js`).
+- `sky/` draws the sky over a place that has no painting (`?view=sky`), in one program.
+- There are 2 engines for the paintings. `engine/` draws the lake park from color numbers, and `whole/` draws a view that is one painting, like the fjord, by lighting each of its pixels. Both take the same state and give `{ draw, grid }`, so the page does not know which one it has (`painted-pictures.js`).
+- The sound follows the picture (`sound/soundscape.js`): beds that never stop, small sounds on top with uneven gaps, and recordings of what lives there (`sound/recordings.js`, a file in `sound/recordings/` plays by itself). How to measure it: `tools/sound/README.md`.
 - What both engines share is in `engine/`: the start of WebGL (`graphics.js`), the sky and the weather as numbers (`lights.js`) and as shader code (`shaders.js`).
+- `puppets/` bends painted parts of people and animals, `birds/` does it in 3D, and both draw on a sheet that `whole/` takes its sprites from. `resting.js` says who does not show.
 - `whole/` paints in 3 steps: the land with its water (`shaders/land.js`), which also writes how far each pixel is, then every sprite from far to near (`stage.js`, `shaders/sprites.js`), then rain, snow and beams (`shaders/front.js`).
 - What lives in a whole painting has no memory: every place follows from the clock (`strolls.js`, `gulls.js`, `boats.js`, `views/*/life.js`). So a frame never depends on the one before it.
 - Without a graphics card (WebGL 2) the processor draws the numbers of the lake park, coarse and with less in the air (`engine/flat-screen.js`). The whole paintings need the card: without it, the lake park or a drawn scene shows.
@@ -136,7 +141,9 @@ Each cloud throws an oval on the ground. The ovals are drawn before the trees, s
 
 ## The Globe view
 
-- `globe.js` holds the view and what moves it: the drag, the spin after it, the place, the time. `globe-picture.js` draws the picture into one `ImageData`, only when something changed. `globe-math.js` turns a point of the Earth into a pixel and back.
+- `globe.js` holds the view and what moves it: the drag, the spin after it, the place, the time. `globe-math.js` turns a point of the Earth into a pixel and back, and `sky-bodies.js` says where the sun, the moon and the stars stand.
+- `painted-globe.js` draws the Earth on the graphics card (`globe-shader.js`), on a canvas of its own over the scene: a real ball in the fine pixels of the painted views. Its maps come from `tools/globe/build-earth.py`: the painted colors, the slopes, the clouds, the city lights, and the snow and ice of each month. Until they are here, a calm blue ball shows.
+- `globe-picture.js` is the coarse globe for a page without a graphics card, or when the maps do not load. It writes one `ImageData`, only when something changed.
 - The camera stands still against the sun, so the line between day and night stays in place and the land turns under it.
 - `globe-transition.js` is the way between the globe and a scene, as one timeline: zoom, fade, and the camera that sinks from the sky. The way out plays it backward. The way in waits until the scene of the new place is drawn once, because that first drawing is slow.
 

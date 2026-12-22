@@ -7,6 +7,8 @@ import { makeLife } from "./life.js";
 export const beach = {
   id: "beach",
   isWhole: true,
+  // A far city stands on the horizon, left of the headland.
+  city: { left: 20, foot: 208.5, width: 330, away: 45, haze: 0.42, mirror: 0.2 },
   hasBirds: true,
   hasPuppets: true,
   // Its waves are as high as the sea of the place is open (see place/waves.js).

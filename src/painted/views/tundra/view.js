@@ -16,7 +16,7 @@ export const tundra = {
   water: ICE_SEA,
   horizon: HORIZON,
   // A big city stands on the far shore of its lake, like Norilsk.
-  city: { x: 420, row: 142, scale: 0.34, away: 40, haze: 0.4 },
+  city: { left: 310, foot: 142, width: 210, away: 40, haze: 0.45, mirror: 0.4 },
   air: [0.6, 0.6, 0.72, 20],
   fogReach: 0.22,
   skyFog: 0.92,

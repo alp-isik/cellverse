@@ -109,8 +109,7 @@ export function makeLife({ stage, art, screen }) {
 
   function drawVisitors(now) {
     const { time, clock, season, weather } = now;
-    const canFly =
-      now.trees !== "palms" && weather.wind > KITE_WIND[0] && weather.wind < KITE_WIND[1];
+    const canFly = !now.hasCoconuts && weather.wind > KITE_WIND[0] && weather.wind < KITE_WIND[1];
     const isCold = !season.isWarm;
     const state = { clock, weather, isCold, canFly };
     const swell = getSwell(weather, now.openSea);
@@ -277,7 +276,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.shows("pipers")) {
       drawPipers(now);
     }
-    if (now.trees === "palms") {
+    if (now.hasCoconuts) {
       drawPalms(now);
     }
     drawVisitors(now);

@@ -18,7 +18,7 @@ It has 4 tabs. **Globe** and **Scene** switch the view, and the lit one always s
 
 ### The Scene and Globe tabs
 
-- **Season**: show any season. In a painted view it comes over the picture pixel by pixel; between two drawn scenes the camera slides. The date moves to the 15th of the season's middle month at the place, so the sun times match. Only the seasons the place really has get a button. A season with more than one scene has a dot for each scene under it: click a dot, or the season again, for the next scene.
+- **Season**: show any season. In a painted view the leaves turn and fall, and the snow comes pixel by pixel; between two drawn scenes the camera slides. The date moves to the 15th of the season's middle month at the place, so the sun times match. Only the seasons the place really has get a button. A season with more than one scene has a dot for each scene under it: click a dot, or the season again, for the next scene.
 - **Now**: the first button of the Time row. It goes back to the real date, time and season, at normal speed, with the tour off. It is lit while the page shows now.
 - **Time**: jump to dawn, day, dusk or night (worked out from that day's sunrise and sunset), or drag the sun or the moon along the line of the day. The line is a loop: drag past 23:59 and the time goes on at 00:00 of the next day, and back past 00:00 to the day before. A click on the line jumps to that hour of the same day. The current time of day is lit up. The line is yellow while the sun is up and dotted by night, with the times of sunrise and sunset under it.
 - **Speed**: how fast the clock and the day and night run. Pause, the real time, 1 minute per second, 10 minutes per second, or 1 hour per second (a full day in 24 seconds). The whole world follows it: Pause freezes the people, the boats, the rain and the clouds, and a fast day makes them move faster, up to 16 times, so they stay visible. The tour moves at its own speed.
@@ -44,7 +44,7 @@ The browser remembers them all.
 
 ### The settings tab
 
-- **Sound**: the wind, the water, the rain, crickets and an owl of the painted scenes. It is off at every start.
+- **Sound**: the wind, the water, the rain, the thunder and crickets of the painted scenes, and at the lake the boat that touches the jetty. It is off at every start.
 - **Auto / 24 h / 12 h**: the time format of the title, the menu and the line of the day. Auto follows the country of your time zone: Europe/Oslo gives 15:45, °C and km/h, also in an en-US browser, and a US zone gives 3:45 PM, °F and mph. A time zone with no country, like UTC, falls back to the browser language. The units (°C or °F, km/h or mph) always follow Auto; 24 h and 12 h change only the time.
 - **Keys**: turns the single-key shortcuts off and on.
 - **About** (at the bottom): who made it and the data sources, in place of the settings. Press it again for the settings.
@@ -59,7 +59,7 @@ The browser remembers the time format and the keys.
 - On a focused button, Space and Enter press the button.
 - The **Keys** button in the settings tab turns these single-key shortcuts off and on, and the browser remembers it. They never work while you type in the city search.
 - On the tabs, Left and Right move the focus to the other tab, Home and End to the first and last, and Enter or Space opens it.
-- With "reduce motion" on in the system settings, nothing slides and nothing comes slowly: a new season shows at once, a tour jumps from scene to scene, and a tour from the address starts paused. Rain, people and the time still move.
+- With "reduce motion" on in the system settings, nothing slides: a painted view fades softly to its new season, hour or weather, a drawn scene shows at once, a tour jumps from scene to scene, and a tour from the address starts paused. Rain, people and the time still move.
 
 ## Test values in the address
 
@@ -77,7 +77,7 @@ The browser remembers the time format and the keys.
 - `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
 - `?globe` opens the Globe view. Without `?globe`, only a first visit opens it (see [the Globe view](#the-globe-view)).
 - `?menu=off` leaves the menu and its button out.
-- `?painted=off` shows the drawn scenes in place of the painted ones. `?quality=pixel` and `?camera=drift` pick the quality and the camera. `?view=lake`, `fjord`, `forest`, `beach`, `harbour`, `valley`, `savanna`, `rice`, `hills`, `rainforest`, `desert`, `steppe`, `highland`, `tundra`, `thames` or `primrose` shows that view at every place.
+- `?painted=off` shows the drawn scenes in place of the painted ones. `?quality=pixel` and `?camera=drift` pick the quality and the camera. `?view=lake`, `fjord`, `forest`, `beach`, `harbour`, `valley`, `savanna`, `rice`, `hills`, `rainforest`, `desert`, `steppe`, `highland`, `tundra`, `thames` or `primrose` shows that view at every place, and `?view=sky` the real sky of the place over a dark horizon.
 - `?frame=off` leaves out the dark plants in the corners of the screen (the foreground frame).
 - `?icons` shows all weather icons big, by day and by night. `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&weather=snow`.

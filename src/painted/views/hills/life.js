@@ -57,6 +57,8 @@ const CHIMNEYS = [
 
 const SMOKE = { far: getDepth(12.7), high: 20, drift: [3, 24], size: [0.035, 0.14] };
 
+// How far the sails turn in a second of a normal wind.
+const SAIL_SPEED = 0.57;
 // The crates and sacks of the harvest. They stay under the tree until the last olive is home.
 const HARVESTED = [
   { piece: "crates", x: 566, foot: 303 },
@@ -104,12 +106,11 @@ export function makeLife({ stage, art, screen }) {
   const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
   const visitors = makeHillVisitors();
 
-  // The sails turn around the axle, faster in a strong wind. In a storm the miller stops them.
-  function drawMill({ time, weather }) {
+  // The sails turn around the axle as far as the wind goes. In a storm the miller stops them.
+  function drawMill({ time, windTravel, weather }) {
     const now = time % DAY_SECONDS;
-    const speed = weather.isStormy ? 0 : 0.28 + 0.55 * weather.wind;
-    const gusts = weather.isStormy ? 0 : 0.6 * Math.sin(now / 7) + 0.35 * Math.sin(now / 3.1);
-    const turn = (now * speed + gusts) % (2 * Math.PI);
+    const gusts = 0.6 * Math.sin(now / 7) + 0.35 * Math.sin(now / 3.1);
+    const turn = weather.isStormy ? 0 : (windTravel * SAIL_SPEED + gusts) % (2 * Math.PI);
     const { units } = stage.pieces.sails;
     // A sprite turns around the middle of its lower edge.
     stage.add({
@@ -414,7 +415,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.shows("hoopoe")) {
       drawHoopoe(now);
     }
-    if (isIn(SWALLOWS, yearMonth)) {
+    if (now.shows("swallows") && isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 128, high: 74 }, now);
     }
     if (now.shows("tortoise")) {

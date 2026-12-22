@@ -1,52 +1,41 @@
 // Shows the numbers of a frame with the graphics card (WebGL 2). The numbers are textures, and the colors of the hour
 // are one small texture, so a new hour changes 256 x 256 colors and not a million pixels.
 
-import { copyFrame, makePrograms, makeTexture, openCanvas } from "./graphics.js";
-import { HEIGHT, WIDTH } from "./grid.js";
+import { makeCityTextures } from "./city-textures.js";
+import { makePrograms, makeShower, makeTexture, openCanvas } from "./graphics.js";
 import { CORNERS, LAMPS, PAINT, PATHS, RINGS, SHOW } from "./shaders.js";
 
 const TABLE_SIZE = 256;
-// The slot of the finished picture, after the ones of the numbers.
-const SHOW_SLOT = 8;
+// The slots of the finished picture and of the one before it, after the ones of the numbers.
+const SHOW_SLOTS = { picture: 8, old: 9 };
+const CITY_SLOTS = { picture: 10, mask: 11 };
 
 export async function createScreen(canvas, grid) {
   const gl = openCanvas(canvas);
-  const [paint, shower] = await makePrograms(gl, [
+  const [paint, showProgram] = await makePrograms(gl, [
     [CORNERS, PAINT],
     [CORNERS, SHOW],
   ]);
   gl.bindVertexArray(gl.createVertexArray());
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uCity", "uOld"];
+  const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uBoat", "uBoatRoom"];
   const textures = Object.fromEntries(
-    names.map((name) => [name, makeTexture(gl, SHOW_SLOT, gl.NEAREST)]),
+    names.map((name) => [name, makeTexture(gl, SHOW_SLOTS.picture, gl.NEAREST)]),
   );
-  const picture = makeTexture(gl, SHOW_SLOT, gl.LINEAR);
-  const frame = makeFrame(picture);
-  const oldFrame = makeFrame(textures.uOld);
-  use("uOld");
-  use("uCity");
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, WIDTH, HEIGHT);
+  const frame = gl.createFramebuffer();
+  const shower = makeShower(gl, showProgram, { canvas, grid, slots: SHOW_SLOTS, frame });
   startNumbers("uNear", grid.stride, grid.height);
   use("uTable");
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, TABLE_SIZE, TABLE_SIZE);
   gl.useProgram(paint.program);
   names.forEach((name, i) => gl.uniform1i(paint.at(name), i));
+  gl.uniform1i(paint.at("uCity"), CITY_SLOTS.picture);
+  gl.uniform1i(paint.at("uCityMask"), CITY_SLOTS.mask);
+  const setCity = makeCityTextures(gl, CITY_SLOTS);
   gl.uniform2i(paint.at("uSize"), grid.width, grid.height);
   gl.uniform1i(paint.at("uUnit"), grid.unit);
   gl.uniform1i(paint.at("uMargin"), grid.margin);
   gl.uniform1i(paint.at("uFine"), grid.unit > 1 ? 1 : 0);
-
-  // A texture as big as the picture, to paint in.
-  function makeFrame(texture) {
-    gl.activeTexture(gl.TEXTURE0 + SHOW_SLOT);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, grid.width, grid.height);
-    const buffer = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-    return buffer;
-  }
 
   function use(name) {
     gl.activeTexture(gl.TEXTURE0 + names.indexOf(name));
@@ -58,7 +47,7 @@ export async function createScreen(canvas, grid) {
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16UI, width, height);
   }
 
-  // Sends a whole picture of numbers: "uFar", "uClouds" or "uWater". Its size is always the same.
+  // Sends a whole picture of numbers, like "uFar" or "uWater". Its size is always the same.
   const started = new Set();
   function setNumbers(name, numbers, width) {
     const height = numbers.length / width;
@@ -121,24 +110,6 @@ export async function createScreen(canvas, grid) {
     );
   }
 
-  // The city: a canvas of 1 pixel for a unit, sent only when its version is a new one. null: no city.
-  let cityVersion = null;
-  function setCity(picture, version) {
-    gl.useProgram(paint.program);
-    gl.uniform1i(paint.at("uHasCity"), picture === null ? 0 : 1);
-    if (picture === null || version === cityVersion) {
-      return;
-    }
-    cityVersion = version;
-    use("uCity");
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-  }
-
-  // Keeps the picture of the last frame as the old one, for a change that comes over it pixel by pixel.
-  function keepPicture() {
-    copyFrame(gl, frame, oldFrame, grid);
-  }
-
   const lists = { uHalo: 4, uPool: 4, uLampPower: 3, uPath: 4, uPathLook: 2, uRing: 4, uBands: 3 };
   const counts = {
     uHalo: LAMPS,
@@ -183,21 +154,7 @@ export async function createScreen(canvas, grid) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, grid.width, grid.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    show(cut);
-  }
-
-  // Shows a part of the last painted picture on the canvas: cut is { x, y, width, height } in pixels of the picture.
-  // Over its top edge the sky goes on in one color.
-  function show(cut) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.useProgram(shower.program);
-    gl.activeTexture(gl.TEXTURE0 + SHOW_SLOT);
-    gl.bindTexture(gl.TEXTURE_2D, picture);
-    gl.uniform1i(shower.at("uPicture"), SHOW_SLOT);
-    gl.uniform4f(shower.at("uCut"), cut.x, cut.y, cut.width, cut.height);
-    gl.uniform2f(shower.at("uWindow"), canvas.width, canvas.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    shower.show(cut);
   }
 
   // Only for tests: waits until the graphics card is done.
@@ -213,9 +170,10 @@ export async function createScreen(canvas, grid) {
     setCity,
     setValues,
     setPlaces,
-    keepPicture,
+    keepPicture: shower.keepPicture,
+    setFade: shower.setFade,
     draw,
-    show,
+    show: shower.show,
     finish,
   };
 }

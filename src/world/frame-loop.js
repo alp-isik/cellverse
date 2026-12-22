@@ -23,7 +23,6 @@ import {
   toFinePixel,
 } from "./drawing/canvas.js";
 import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
-import { prefersLessMotion } from "../core/device.js";
 import { askForRealLocation, place } from "../place/place.js";
 import { getPlaceKey } from "../core/place-cache.js";
 import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
@@ -75,6 +74,7 @@ import {
   startGlobeZoom,
   updateGlobeTransition,
 } from "./globe/globe.js";
+import { hidePaintedGlobe } from "./globe/painted-globe.js";
 import {
   drawPainted,
   hasPaintedFailed,
@@ -85,7 +85,7 @@ import { getPaintedScene } from "../painted/painted-scenes.js";
 import { getPaintedState } from "../painted/painted-state.js";
 import { playSound } from "../painted/sound.js";
 import {
-  clearChangingPixels,
+  fadeDrawnPicture,
   clearDrawnPicture,
   hasShownScene,
   isPictureChanging,
@@ -100,6 +100,8 @@ let averageDrawingMs = 0;
 // Counts how often the layers were drawn. A scene layer that is not from this round is drawn again.
 let layerRound = 0;
 let lastLayerTime = -Infinity;
+// True while the light, the weather or the season of a painted view goes softly to a new one.
+let isPaintedChanging = false;
 
 // The hour, the sun times, the moon phase, the sky colors, where the sun or moon is, and the seasons
 // of the sky (see getSeasonShareInView in camera.js),
@@ -172,15 +174,16 @@ function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
   }
   const isPlain = isPlainPixels(getLook());
   showKind("painted", realTime, isPlain && !isGlobeFull);
-  const state = getPaintedState(painted, sky, time);
+  const state = getPaintedState(painted, sky, time, isGlobeFull);
+  isPaintedChanging = state.isChanging;
   const picture = drawPainted(painted.view, state, {
     isWhole: !isPlain,
     tiltUnits: getCameraTiltSteps() * PIXELS_PER_STEP,
-    isAtOnce: isGlobeFull || prefersLessMotion(),
+    isAtOnce: isGlobeFull,
   });
-  // The last drawn picture still lies over it, and goes pixel by pixel.
+  // The last drawn picture still lies over it, and fades.
   if (isPictureChanging()) {
-    clearChangingPixels(realTime);
+    fadeDrawnPicture(realTime);
   } else {
     clearDrawnPicture();
   }
@@ -237,25 +240,27 @@ function putWorldOnScreen(now, time, realTime, sky) {
   drawWeatherInFront(sky.skyColors, time);
   // The dark plants close to the camera frame the scene, in front of the rain (see foreground-frame.js).
   drawForegroundFrame(cameraPosition, sky, tiltY);
-  // A painted view that shows no more goes pixel by pixel. It stays under the drawn picture until then.
+  // A painted view that shows no more stays under the drawn picture until that one is full.
   showKind("drawn", realTime, isPlainPixels(getLook()) && getGlobeShareOnScreen() === 0);
   if (isPictureChanging()) {
-    clearChangingPixels(realTime);
+    fadeDrawnPicture(realTime);
   } else {
     hidePainted();
   }
   drawGlobeOver();
   showPicture("drawn");
+  isPaintedChanging = false;
   playSound(null);
 }
 
 // The last step of a frame: the picked display mode, and the shade behind the title, which reads the finished picture.
 // kind: "globe", "drawn", "painted" or "sky". painted: the painted view that shows (see drawPainted), or null.
-function showPicture(kind, painted = null) {
+// globeCanvas: the painted globe over all of them, or null.
+function showPicture(kind, painted = null, globeCanvas = null) {
   const cells = showLook(painted);
   // After a jump in time the picture is another one too.
   const halfHour = Math.round(getCurrentHour(getPageTime()) * 2);
-  updateShade(painted === null ? null : painted.canvas, cells, kind + " " + halfHour);
+  updateShade(painted?.canvas ?? null, globeCanvas ?? cells, kind + " " + halfHour);
 }
 
 // While the globe and the scene fade into each other, the globe shows over the scene, partly
@@ -263,8 +268,10 @@ function showPicture(kind, painted = null) {
 function drawGlobeOver() {
   const globeShare = getGlobeShareOnScreen();
   if (globeShare > 0) {
-    drawGlobe(getPageTime(), globeShare);
+    drawGlobe(getPageTime(), globeShare, isPlainPixels(getLook()));
     placeCityButtons();
+  } else {
+    hidePaintedGlobe();
   }
 }
 
@@ -328,9 +335,9 @@ export function drawFrame() {
   if (getGlobeShareOnScreen() >= 1) {
     lastLayerTime = performance.now() / 1000;
     hidePainted();
-    drawGlobe(getPageTime());
+    const globeCanvas = drawGlobe(getPageTime(), 1, isPlainPixels(getLook()));
     placeCityButtons();
-    showPicture("globe");
+    showPicture("globe", null, globeCanvas);
     playSound(null);
     return;
   }
@@ -370,7 +377,8 @@ function onScreenFrame() {
   requestAnimationFrame(onScreenFrame);
   const realTime = performance.now() / 1000;
   const isTransition = isGlobeZooming();
-  const isViewMoving = isGlobeMoving() || (isGlobeShown() ? isDraggingGlobe() : isCameraMoving());
+  const isSceneMoving = isCameraMoving() || isPaintedChanging;
+  const isViewMoving = isGlobeMoving() || (isGlobeShown() ? isDraggingGlobe() : isSceneMoving);
   const framesPerSecond = getFramesPerSecond(
     isViewMoving,
     getPageSpeed(),

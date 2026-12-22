@@ -15,7 +15,13 @@ import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { hasSavedPlace, place } from "../../place/place.js";
 import { canvas, getCoverScale } from "../drawing/canvas.js";
 import { getSunPoint, getViewLongitude, projectToScreen, wrapLongitude } from "./globe-math.js";
-import { drawGlobePicture, getGlobeRadius } from "./globe-picture.js";
+import { drawGlobePicture, drawSpace, getGlobeRadius } from "./globe-picture.js";
+import {
+  drawPaintedGlobe,
+  hidePaintedGlobe,
+  isPaintedGlobeComing,
+  isPaintedGlobeReady,
+} from "./painted-globe.js";
 import {
   TRANSITION_END_SECONDS,
   getGlobeOpacity,
@@ -436,11 +442,11 @@ function getView(sunPoint) {
 }
 
 // Where a point of the Earth shows on the page, in CSS pixels from the top left of the window:
-// { x, y, isFront }, for the view of the last drawing (see ui/globe-city-buttons.js). The canvas
+// { x, y, isFront, toViewer }, for the view of the last drawing (see ui/globe-city-buttons.js). The canvas
 // covers the window, so a window with another shape than the canvas shows only its middle.
 export function getGlobeSpot(latitude, longitude) {
   if (lastView === null) {
-    return { x: 0, y: 0, isFront: false };
+    return { x: 0, y: 0, isFront: false, toViewer: -1 };
   }
   const spot = projectToScreen(latitude, longitude, lastView);
   const scale = getCoverScale();
@@ -448,11 +454,12 @@ export function getGlobeSpot(latitude, longitude) {
     x: (window.innerWidth - canvas.width * scale) / 2 + spot.x * scale,
     y: (window.innerHeight - canvas.height * scale) / 2 + spot.y * scale,
     isFront: spot.isFront,
+    toViewer: spot.toViewer,
   };
 }
 
 // The sun point for the page time now, rounded, so at the real speed most frames show the same
-// picture: the sun point moves 0.1 degree in 24 seconds. The view follows the sun point, so it turns in
+// picture: the sun point moves 0.02 degrees in 5 seconds, a step nobody sees. The view follows the sun point, so it turns in
 // the same steps.
 function getRoundedSunPoint(now) {
   const sunTimes = getPlaceSunTimes(now);
@@ -464,18 +471,28 @@ function getRoundedSunPoint(now) {
   );
   return {
     latitude: Math.round(exactSunPoint.latitude * 100) / 100,
-    longitude: Math.round(exactSunPoint.longitude * 10) / 10,
+    longitude: Math.round(exactSunPoint.longitude * 50) / 50,
   };
 }
 
-// Draws the globe on the screen canvas for the page time now. An opacity below 1 draws it partly
-// see-through over the scene, on the way between the globe and the scene.
-export function drawGlobe(now, opacity = 1) {
+// Draws the globe for the page time now: the painted one, or without a graphics card the coarse one on the screen canvas.
+// An opacity below 1 draws it partly see-through over the scene, on the way between the globe and the scene. isPlain: false
+// for a display mode (see ui/look.js). Gives the canvas of the painted globe when it shows over the scene, else null.
+export function drawGlobe(now, opacity = 1, isPlain = true) {
   spinAfterDrag();
   const sunPoint = getRoundedSunPoint(now);
   const view = getView(sunPoint);
   lastView = view;
-  drawGlobePicture(view, sunPoint, opacity);
+  if (isPaintedGlobeReady()) {
+    return drawPaintedGlobe(now, view, sunPoint, { opacity, isPlain });
+  }
+  hidePaintedGlobe();
+  if (isPaintedGlobeComing()) {
+    drawSpace(opacity);
+  } else {
+    drawGlobePicture(view, sunPoint, opacity);
+  }
+  return null;
 }
 
 if (isFirstVisit()) {

@@ -70,25 +70,43 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 | `walkers.js`                                                                                   | The people and the dog from the side, in any size, with a shadow and a mirror image                                                                                                          |
 | `journey.js`                                                                                   | Somebody who comes on a way, stops at some places and goes on                                                                                                                                |
 | `standing.js`                                                                                  | Painted animals and people on the floor, as big as their place makes them, with a shadow, their feet in the grass or a mirror image in the water                                             |
-| `gulls.js`, `boats.js`                                                                         | Gulls that fly and land, boats that come and go with their wake                                                                                                                              |
+| `gulls.js`, `boats.js`                                                                         | Gulls that fly rounds, land on a perch and rest there (see Birds), boats that come and go with their wake                                                                                    |
 | `smoke.js`, `dust.js`, `butterflies.js`, `swallows.js`, `circling.js`, `percher.js`, `kite.js` | Smoke over a chimney, dust behind wheels and as a whirl, butterflies from flower to flower, swallows, big birds in the warm air, a bird that flies from perch to perch, a kite on its string |
 | `flyby.js`                                                                                     | A group of birds that crosses the picture                                                                                                                                                    |
 | `clouds.js`, `shower.js`, `blowing-snow.js`, `leaves.js`, `big-wave.js`, `lighthouse.js`       | What their names say                                                                                                                                                                         |
+
+### Everything that moves
+
+- **One wind** (`engine/wind.js`). `now.getWind(x)` is how strong it blows at a column now, and `now.getCarry(x, since)` how far it has carried something since a time. Smoke, leaves and spray use the second one, so nothing jumps back when a gust is over.
+- **Plants** bend in the shader of the land (`windPush`): boughs slowly, twigs faster, leaves tremble, and a gust runs over the picture. `sway` of the mask says how loose a plant is, and every other plant moves a bit too.
+- **Never give a place a speed of its own**, like `sin(uTime * noise(u))`. The clock counts the seconds of the day, so neighbors drift apart, and after an hour a tree is dust. Mix 2 fixed speeds (`swing`), or let a flow start again every few seconds in 2 pictures that take turns (`runDown` in `shaders/stream.js`).
+- **Nothing that depends on the distance may go into a noise** near the horizon: one row there holds many meters, and it shows as thin columns. Fade it out with `near`.
+- **What code adds has the pixels of a painting**: `inGrain(u)` gives the middle of the painted pixel. Snow, the sun, the moon, mist, glitter and the covered sky use it.
+- **A covered sky** is one deck of clouds for all views (`deckOver` in `engine/shaders.js`). The single clouds before it get thin.
+- **Compare with a film of the real thing**, not with a still. A wave runs up in 2 to 3 seconds and drains in 5 or more.
+
+### People, animals and birds
+
+- **Who rests**: `resting.js` has a list for each view. The views are empty places, so all people and nearly all animals are on it. Take a name out, and it comes back in that view. `?life=all` shows everybody.
+- **People and animals** of the beach, the harbour, the dry hills and the steppe are puppets of painted parts that bend at their joints (`puppets/`, `hasPuppets`). `tools/painted/make-puppets.py` cuts the parts out of painted sheets.
+- **Birds** (`birds/`, `hasBirds`) are painted parts on a small 3D body. `body.js` lays the side view on a cushion, bends the wings at the shoulder and the wrist, and spreads the tail. `poses.js` has the wing beat, the crouch before the jump, the landing with its beats against the air, the 2 steps of closing the wings, and the rest. `flight.js` is a soft line through the space of the view, and the bank and the turn come from it. `perching.js` says when a bird flies and where it sits. `kinds.js` has the numbers of each bird. `tools/painted/make-birds.py` cuts 8 birds: only the gulls fly now.
 
 ## 4. Put it in the world
 
 `src/painted/painted-scenes.js` picks the view of a place:
 
 - **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the harbour in a town by the sea with 10,000 people or more (in summer it shows its beach), the valley between high mountains with no lake, the forest far from any water where leafy forests grow, the savanna in the dry and warm parts of Africa away from the sea, the rice steps in the warm and wet hills of Asia, the dry hills where olive trees grow, the rainforest where every month is warm and wet, the oasis in a hot desert, the steppe where the winter is cold and there is too little rain for trees, the high dry land over the last tree in the Andes and in Tibet, the tundra near both poles, the lake park in the rest.
-- **A big city keeps the lake park**, because that view has a skyline. In summer it goes to the sea. The savanna, the dry hills, the rainforest, the oasis, the steppe and the high dry land have a skyline too. The rice steps have none yet, and show also in a big city: a park with spruces is not true there.
-- **A city belongs to the land** (`city` in `view.js`): `x` and `row` are the middle of its foot, `scale` how big it is, `away` how far, and `haze` how much air lies before it. It stands before all land that is farther away, nearer land hides its foot, and clouds pass behind it. Put it low, in a dip or on the plain, never on a ridge. Its landmark stands a bit right of its middle: keep that spot free.
+- **A big city keeps the lake park** until it has a painting of its own. In summer it goes to the sea. The rice steps show also in a big city: a park with spruces is not true there.
+- **A far city** (`city` in `view.js`) has one line in each view with room for it: `left` and `width` say where its strip lies, `foot` is the row of the ground, `away` how far it is, `haze` how much air lies before it, and `mirror` how clear it is in the water under it. It stands before all land that is farther away, nearer land hides its foot, and clouds pass behind it. The fjord, the forest, the valley and the rice steps have no place for one.
+- **The strip of a city** is painted, like the land: `skylines/<id>.webp` with the houses at noon and nothing behind them, its lower edge is the ground, and `skylines/<id>-mask.webp`, red for a window and green for how far away a house is. `skylines.json` lists `{ id, latitude, longitude }`, and `places` when a strip needs another spot in a view. `painted-city.js` finds the strip of a place and says how many windows are lit at an hour. A place with no strip shows an empty horizon. No drawn house or landmark comes into a painting.
 - **The season** comes from the climate and the date of the place (`season-stage.js`): the first yellow leaves, bare trees, the first snow, deep snow. The stages are numbers from 0 (spring) to 4 (deep winter), and each pixel has the moment when it turns white, falls or freezes.
 - **Where it is warm all year**, the rain of each month gives a wet and a dry season (`getDryness` in `season-stage.js`): 0 is green, 1 is months after the last rain. The dry hills use it too, together with `getGreenWinterStage`: young grass in January, ripe in May. `now.yearMonth` tells `life.js` the time of the year, the same in the north and in the south. A river follows the rain of the 3 months before (`getLowWater`): 0 is high water, 1 is low water with sandbanks.
 - **The steppe** has a year of its own (`getSteppeYear`): it gets green in the first warm month with rain enough, dries out from month to month, and stays gold until the next spring. The rain and snow of its frozen months say how deep the snow gets, and the frost how much ice there is.
 - **The high dry land** (`getHighLandYear`) gets green with the rain of a month and of the one before it, freezes with the frost, and has little snow. Places in the rain shadow of the Himalaya stay bare: the climate grid has too much rain there.
 - **The tundra** (`getTundraYear`): snow under 1.5 °C, red leaves when the warmest month is over, and ice that grows with the frost of the sea or of a lake, and goes months later. A short list says where a current keeps the sea open or brings ice.
 - **One painting for 2 lands** works when it holds only what both have. What belongs to one of them (the house, the animals, the flags) is a sprite, and `getLand` in `life.js` says which one a place gets.
-- **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.
+- **A covered sky is a deck of clouds**, made in code (`deckOver` in `engine/shaders.js`), the same in every view: lumps that grow until the last blue holes close, with dark thick parts and light gaps, flat toward the horizon. The single painted clouds melt into it.
+- **A change is never a cut, and never comes in patches.** The hour, the weather and the season go softly to where they should be (`picture-flow.js`): clouds before rain, flakes before white ground, leaves turn before they fall. So everything in `life.js` must look right at every value between, also `weather.rain` 0.1. Another place fades in as a whole.
 - **The art loads when the view is needed**, and only when the land and the climate of the place are read: before that the view is a guess. While it is on its way, only the sky shows. When it does not load, the drawn scene does, and the view tries again after 4 seconds, then 8, 16 and so on.
 - **3 views stay ready** (`MOST_READY` in `painted-pictures.js`), the most that a tour has. A view holds about 50 MB of the graphics card, so an older one gives it back.
 
@@ -111,6 +129,14 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 - `?view=fjord` in the address shows a view at every place.
 - Look at 4 hours, all seasons, rain, fog and snow, an upright phone, and one display mode. Zoom in 2 times: feet on the ground, hard lines in the mist, light from one side.
 
+# The sky view
+
+`?view=sky` is for a place that has no true painting of its own: its real sky over a low, dark, quiet line of land. It has no art of its own but the clouds of the lake park, so it is there at once. `src/painted/sky/` has the scene, its shader and the stars.
+
+- **The sky is the one of all painted views** (`SKY_PARTS` in `engine/shaders.js`): the light of the hour, the deck of clouds, rain, snow, hail, fog and lightning. A better sky there is a better sky everywhere.
+- **The stars are true** (`stars.js`): about 170 bright ones where they really stand, for the latitude, the date and the hour, seen to the south, or to the north below the equator. A new star is a line in the list. The milky way lies where it is too.
+- **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, water, and a town with as many lights as it has people. A big town lights the air and hides the small stars.
+
 # Many pieces
 
 How the lake park is made. The art holds no colors but **color numbers**, and code gives each number its color for the hour, the season and the weather. "pixel" has 1 pixel for a unit, "fine" has 2 (1280 x 720). It is made for flat water behind flat ground, with a city on the far shore.
@@ -123,11 +149,11 @@ How the lake park is made. The art holds no colors but **color numbers**, and co
 
 | Layer, from far to near | In the lake                        | What to watch                                                                                   |
 | ----------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Mountains               | `mountains`, 640 x 104 units       | A strip from edge to edge. The skyline of the city stands in front of it.                       |
+| Mountains               | `mountains`, 640 x 104 units       | A strip from edge to edge. A far city stands in front of it.                                    |
 | Far shore               | `shore`, 640 x 73                  | A strip. It mirrors in the water. Leafy trees are found by their light greens, and turn yellow. |
 | Water                   | `water`, 640 x 85                  | Only the ripples count. The color comes from the sky.                                           |
 | Ground                  | `bank`, 640 x 113                  | A strip with the path. Its upper edge is the near shore.                                        |
-| Things                  | trees, bench, lamp, jetty and boat | Each one alone. A boat may lie beside its jetty: `isBoat` tells them apart.                     |
+| Things                  | trees, bench, lamp, jetty and boat | Each one alone. A boat may lie beside its jetty: its `outline` cuts it out.                     |
 | Front plants            | `plantsLeft`, `plantsRight`        | Dark, in the lower corners, 10 to 15% of the picture.                                           |
 
 - **A tree that loses its leaves is painted twice**, with leaves and bare, on the same trunk. Front plants too: fresh and withered.
@@ -151,9 +177,10 @@ Copy the one of the lake. Every field has its comment there. The main ones:
 
 - **`groups`**: how each group stands in the light (`look`, see `LOOKS` in `engine/colors.js`), what the wind does with it (`kind`), and its autumn colors.
 - **`mountains`, `shore`, `water`, `ground`, `things`, `frontPlants`**: the pieces and their places. A tree names its bare one as `winter`.
-- **The city**: `city.row` is the row that the buildings stand on, behind the far shore.
+- **The city**: `city` says where a painted skyline stands, behind the far shore (see "A far city" above).
 - **The title** (time, place, weather) stands in the lower left corner of every view, about 190 x 60 units. Nothing important belongs there.
 - **People**: `path` has the 2 rows of their feet. `places` has the spots where they stop, each with a way to it from the path. `horizon` makes far people smaller.
 - **Light**: `lamps` (the light in the air and on the ground), `windows`, and `lampPaths` for the light on the water.
 - **Life**: `chimney`, `owl`, `squirrel`, `frog`, `ducks`, `crowns` (where leaves fall). What a view leaves out does not come.
+- **`boat`**: the outline of the boat in the painting of the jetty, the point it rocks around, and its rope. It is drawn between the pixels (`boatOver` in `engine/shaders.js`). Never move a part of a thing by whole pixels alone, column by column or row by row: it looks like a picture on an old screen.
 - **`resident`**: somebody who lives there, with fixed spots by hour: `{ name, spots: [{ hours: [7, 11], x, foot, side, pose }] }`. The name is a figure of `life/figures.js`. The lake has none yet.

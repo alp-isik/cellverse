@@ -35,6 +35,7 @@ import { lake } from "./views/lake/view.js";
 import { rainforest } from "./views/rainforest/view.js";
 import { rice } from "./views/rice/view.js";
 import { savanna } from "./views/savanna/view.js";
+import { sky } from "./views/sky/view.js";
 import { steppe } from "./views/steppe/view.js";
 import { tundra } from "./views/tundra/view.js";
 import { valley } from "./views/valley/view.js";
@@ -59,6 +60,8 @@ const VIEWS = {
   steppe,
   highland,
   tundra,
+  // Only with ?view=sky for now: for the places that have no true painting.
+  sky,
 };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.

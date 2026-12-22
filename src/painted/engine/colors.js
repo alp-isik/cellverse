@@ -21,6 +21,7 @@ import {
   WATER_BANDS,
   getNumber,
 } from "./numbers.js";
+import { getDeckShare } from "./lights.js";
 import { clamp, getLightness, mix, pack, scale, step, toHex, toRgb } from "./math.js";
 import { isLeafColor } from "./pieces.js";
 
@@ -227,6 +228,36 @@ function lightUp(day, look, hour, mean) {
   return mix(now, hour.haze, look.haze + (look.haze > 0 ? 0.12 * hour.lowSun : 0));
 }
 
+// The colors of the clouds: a list of { at (the color number in its layer), color (packed) }. From their top (zone 0) to
+// their lower edge (zone 3). At noon they are lit from above, at sunset from below: the edge is gold, the body goes to the
+// violet of the sky. Zone 4 is a thin cloud. The alpha of a cloud is how much it covers the sky.
+export function getCloudColors(hour) {
+  const { shade, middle, light } = hour.cloud;
+  const day = [mix(shade, hour.bands[4], 0.3), shade, mix(shade, middle, 0.65), middle, light];
+  const evening = [
+    { color: hour.bands[2], share: 0.5 },
+    { color: hour.bands[2], share: 0.22 },
+    { color: [250, 140, 116], share: 0.42 },
+    { color: [255, 206, 126], share: 0.86 },
+    { color: [255, 170, 130], share: 0.45 },
+  ];
+  // A single cloud melts into the deck of a covered sky (see deckOver in shaders.js).
+  const alone = 1 - 0.94 * step(getDeckShare(hour.cover), 0.1, 0.75);
+  return evening.flatMap(({ color, share }, zone) => {
+    const amount = share * hour.lowSun * (1 - hour.night) * (1 - 0.8 * hour.cover);
+    return day.map((tone, i) => {
+      // Rain clouds are heavy: darker than the sky around them.
+      const heavy = mix(tone, scale(tone, 0.72, 0.75, 0.8), hour.cover);
+      const lit = mix(heavy, color, amount);
+      const opacity = (zone === 4 ? 50 + 26 * i : 255) * alone;
+      return {
+        at: zone * CLOUD_TONES + i + 1,
+        color: pack(mix(lit, scale(lit, 0.8), hour.night), opacity),
+      };
+    });
+  });
+}
+
 // view.groups: the painted parts of the view, each with a look (see LOOKS). ramps: the colors of cloth, skin and fur.
 export function makeColors({ groups, palettes, ramps, critters }) {
   // One color for each number, as the texture of the screen reads it.
@@ -321,32 +352,10 @@ export function makeColors({ groups, palettes, ramps, critters }) {
     }
   }
 
-  // The clouds from their top (zone 0) to their lower edge (zone 3). At noon they are lit from above, at sunset from
-  // below: the edge is gold, the body goes to the violet of the sky. Zone 4 is a thin cloud. The alpha of a cloud is
-  // how much it covers the sky.
   function setClouds(hour) {
-    const { shade, middle, light } = hour.cloud;
-    const day = [mix(shade, hour.bands[4], 0.3), shade, mix(shade, middle, 0.65), middle, light];
-    const evening = [
-      { color: hour.bands[2], share: 0.5 },
-      { color: hour.bands[2], share: 0.22 },
-      { color: [250, 140, 116], share: 0.42 },
-      { color: [255, 206, 126], share: 0.86 },
-      { color: [255, 170, 130], share: 0.45 },
-    ];
-    evening.forEach(({ color, share }, zone) => {
-      const amount = share * hour.lowSun * (1 - hour.night) * (1 - 0.8 * hour.cover);
-      day.forEach((tone, i) => {
-        // Rain clouds are heavy: darker than the sky around them.
-        const heavy = mix(tone, scale(tone, 0.72, 0.75, 0.8), hour.cover);
-        const lit = mix(heavy, color, amount);
-        const opacity = zone === 4 ? 50 + 26 * i : 255;
-        table[getNumber(LAYER.clouds, zone * CLOUD_TONES + i + 1)] = pack(
-          mix(lit, scale(lit, 0.8), hour.night),
-          opacity,
-        );
-      });
-    });
+    for (const { at, color } of getCloudColors(hour)) {
+      table[getNumber(LAYER.clouds, at)] = color;
+    }
   }
 
   // Birds, smoke and what falls. A bird against the sky is dark when the sun is behind it.

@@ -672,6 +672,8 @@ export function makeLife({ stage, art, screen }) {
     return {
       uMist: mist.map((value, i) => value + (brown[i] - value) * dust),
       uFog: Math.max(weather.fog, 0.9 * dust),
+      // Dust is everywhere at once: it does not rise from the ground like fog.
+      uFogRise: Math.max(weather.fog, step(dust, 0, 0.05)),
     };
   }
 
@@ -718,7 +720,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.shows("lizard")) {
       drawLizard(now);
     }
-    if (isBirdPassage(now)) {
+    if (now.shows("swallows") && isBirdPassage(now)) {
       drawSwallows(stage, { middle: 150, high: 62 }, now);
     }
     drawMoments(now, home);
