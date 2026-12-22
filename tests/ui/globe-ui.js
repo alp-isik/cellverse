@@ -247,8 +247,10 @@ describe("the Globe view", () => {
       });
       await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
       await getCity(city).waitFor();
-      const dot = await getCity(city).locator(".globe-city-dot").boundingBox();
-      await page.touchscreen.tap(dot.x + dot.width / 2, dot.y + dot.height / 2);
+      // The point of the city is the middle of its button.
+      const button = await getCity(city).boundingBox();
+      assert.ok(button.width >= 44 && button.height >= 44, `${button.width} x ${button.height}`);
+      await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
       assert.equal(await page.textContent("#place-text"), place);
     }
   });
@@ -368,7 +370,7 @@ describe("the Globe view", () => {
   it("does not open a city after a drag that starts on it", async () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });
     const box = await getCity("Paris").boundingBox();
-    await dragFrom(box.x + 6, box.y + box.height / 2);
+    await dragFrom(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForTimeout(500);
     assert.ok((await page.textContent("#place-text")).startsWith(START_CITY.name));
     await waitForLabel(/^The Earth from space/);
@@ -531,36 +533,135 @@ describe("the Globe view", () => {
     );
   });
 
-  it("never lets two city names cover each other, all the way around", async () => {
+  // The names of cities that a visitor can see now.
+  function getSeenNames() {
+    return page.evaluate(async () => {
+      const names = [...document.querySelectorAll(".globe-city:not([hidden]) .globe-city-name")];
+      await Promise.all(
+        names.flatMap((name) => name.getAnimations().map(({ finished }) => finished)),
+      );
+      return names
+        .filter((name) => Number(getComputedStyle(name).opacity) > 0)
+        .map((name) => name.textContent)
+        .sort();
+    });
+  }
+
+  function waitForFrame() {
+    return page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+  }
+
+  it("names the cities with paintings of their own, and another one when the mouse or the focus is on it", async () => {
     await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    await getStillPicture();
+    assert.deepEqual(await getSeenNames(), ["London", "Oslo"]);
+
+    const box = await getCity("Cairo").boundingBox();
+    await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2);
+    await waitForFrame();
+    assert.deepEqual(await getSeenNames(), ["Cairo", "London", "Oslo"]);
+    await page.mouse.move(5, 5);
+    await waitForFrame();
+    assert.deepEqual(await getSeenNames(), ["London", "Oslo"]);
+
+    await getCity("Madrid").focus();
+    await waitForFrame();
+    assert.ok((await getSeenNames()).includes("Madrid"));
+  });
+
+  it("keeps every name inside the globe and off the other names, all the way around", async () => {
+    await openGlobeWithMap({ reducedMotion: "reduce" });
     await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
     // 24 turns of 15 degrees: the whole Earth, so every city passes the edge, where they crowd.
     for (let step = 0; step < 24; step += 1) {
       await page.keyboard.press("Shift+ArrowRight");
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      );
-      const overlaps = await page.evaluate(() => {
-        const names = [...document.querySelectorAll(".globe-city:not([hidden]) .pixel-text")]
-          .filter((name) => getComputedStyle(name).visibility !== "hidden")
-          .map((name) => ({ city: name.parentElement.title, box: name.getBoundingClientRect() }));
+      await waitForFrame();
+      const wrong = await page.evaluate(async () => {
+        const { getGlobeRadius } = await import("/src/world/globe/globe-picture.js");
+        const { getCoverScale } = await import("/src/world/drawing/canvas.js");
+        // Some room for the padding of a name and for letters that are wider than most.
+        const reach = getGlobeRadius() * getCoverScale() + 14;
+        const marks = [...document.querySelectorAll(".globe-city:not([hidden])")].map((button) => ({
+          button,
+          name: button.querySelector(".globe-city-name"),
+        }));
         const found = [];
-        names.forEach((a, index) => {
-          names.slice(index + 1).forEach((b) => {
-            const isOverlap =
-              a.box.left < b.box.right &&
-              b.box.left < a.box.right &&
-              a.box.top < b.box.bottom &&
-              b.box.top < a.box.bottom;
-            if (isOverlap) {
-              found.push(`${a.city} / ${b.city}`);
+        // Each city in turn is the one with the focus.
+        for (const mark of marks) {
+          mark.button.focus();
+          // The names follow with the next drawing.
+          while (!mark.button.classList.contains("pointed")) {
+            await new Promise(requestAnimationFrame);
+          }
+          const seen = marks
+            .filter(({ name }) => Number(getComputedStyle(name).opacity) > 0)
+            .map(({ name }) => ({ text: name.textContent, box: name.getBoundingClientRect() }));
+          if (!seen.some(({ text }) => text === mark.name.textContent)) {
+            found.push(`${mark.name.textContent} shows no name`);
+          }
+          seen.forEach(({ text, box }, index) => {
+            const y = (box.top + box.bottom) / 2 - innerHeight / 2;
+            const x = Math.max(innerWidth / 2 - box.left, box.right - innerWidth / 2);
+            if (Math.hypot(x, y) > reach) {
+              found.push(`${text} runs over the edge`);
+            }
+            for (const other of seen.slice(index + 1)) {
+              const isOverlap =
+                box.left < other.box.right &&
+                other.box.left < box.right &&
+                box.top + 6 < other.box.bottom - 6 &&
+                other.box.top + 6 < box.bottom - 6;
+              if (isOverlap) {
+                found.push(`${text} / ${other.text}`);
+              }
             }
           });
-        });
+        }
         return found;
       });
-      assert.deepEqual(overlaps, [], `after ${step + 1} turns`);
+      assert.deepEqual(wrong, [], `after ${step + 1} turns`);
     }
+  });
+
+  it("glides on after a drag, also up and down, and never races", async () => {
+    await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    const getView = () =>
+      page.evaluate(async () => {
+        const { getGlobeSpot } = await import("/src/world/globe/globe.js");
+        const { x, y } = getGlobeSpot(6.45, 3.39);
+        return { x, y, ms: performance.now() };
+      });
+    await page.mouse.move(640, 300);
+    await page.mouse.down();
+    await page.mouse.move(560, 340, { steps: 4 });
+    await page.mouse.up();
+    await waitForFrame();
+    const first = await getView();
+    await page.waitForTimeout(150);
+    const second = await getView();
+    assert.ok(second.x < first.x - 2, `x ${first.x} to ${second.x}`);
+    assert.ok(second.y > first.y + 1, `y ${first.y} to ${second.y}`);
+    // 60 degrees a second on a ball of 272 pixels are at most 285 pixels a second.
+    const speed = Math.hypot(second.x - first.x, second.y - first.y) / (second.ms - first.ms);
+    assert.ok(speed < 0.3, `${speed} pixels a ms`);
+  });
+
+  it("glides to the next step with Shift and an arrow", async () => {
+    await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    await getStillPicture();
+    const startX = await getCityX("Cairo");
+    await page.keyboard.press("Shift+ArrowRight");
+    await waitForFrame();
+    const soonX = await getCityX("Cairo");
+    await getStillPicture();
+    const endX = await getCityX("Cairo");
+    assert.ok(endX < startX - 30, `${startX} to ${endX}`);
+    assert.ok(soonX > endX + 5, `it jumped to ${soonX}, and stopped at ${endX}`);
   });
 });
 

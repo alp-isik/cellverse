@@ -59,6 +59,8 @@ How to make one: [painted-views.md](painted-views.md).
 
 - `globe.js` holds the view and what moves it. `painted-globe.js` draws the Earth on the graphics card, from maps that `tools/globe/build-earth.py` made. `globe-picture.js` is the coarse globe for a page without one.
 - The camera stands still against the sun, so the line between day and night stays and the land turns under it.
+- `globe-shader.js` paints the Earth in one step: the land in its season, its light, the clouds (2 days of them that go over into each other, `clouds.js`), the night, the northern lights (their storm is the one of `sky/aurora.js`), the line of twilight and the air.
+- `globe-city-buttons.js` puts the cities over it as real buttons, and `globe-names.js` keeps their names inside the ball and off each other.
 - `globe-transition.js` is the way between the globe and a scene, as one timeline. The way in waits until the new place is drawn once, because that first drawing is slow: do slow work before a motion starts, never in it.
 
 ## The page around the picture

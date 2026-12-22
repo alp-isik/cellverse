@@ -6,7 +6,6 @@
 import { getTestValue } from "../core/test-values.js";
 import { WEATHER_ICON_KINDS, drawWeatherIcon } from "./weather-icon.js";
 import { ICON_GRID_SIZE, drawIconPicture, makeIconPicture } from "./icon-picture.js";
-import { drawSmallText } from "./pixel-font.js";
 
 // The night icons show a full moon for a clear sky (see moon.js: 0.5 is a full moon).
 const NIGHT_MOON_PHASE = 0.5;
@@ -20,11 +19,9 @@ const FAVICON_LOOKS = [
 // The real sizes of the favicon, in screen pixels, shown under each big one.
 const FAVICON_REAL_SIZES = [32, 16];
 
-// A canvas with a small text in the pixel font, for a label on a sheet.
 function makeLabel(text) {
-  const label = document.createElement("canvas");
-  label.className = "pixel-text";
-  drawSmallText(label, text);
+  const label = document.createElement("span");
+  label.textContent = text;
   return label;
 }
 

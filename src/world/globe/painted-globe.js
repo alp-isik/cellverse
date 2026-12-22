@@ -18,7 +18,9 @@ import { WIND_POINTS } from "../../painted/engine/wind.js";
 import { getShownQuality, hasGraphicsCard } from "../../painted/painted-pictures.js";
 import { place } from "../../place/place.js";
 import { canvas as background, getCoverScale } from "../drawing/canvas.js";
+import { MAGNETIC_POLE, getStorm } from "../sky/aurora.js";
 import { getMoonPhase } from "../sky/moon.js";
+import { getCloudTurns } from "./clouds.js";
 import { GLOBE } from "./globe-shader.js";
 import { getDirection, getMoonPoint, getStarTurn } from "./sky-bodies.js";
 
@@ -250,7 +252,12 @@ export function drawPaintedGlobe(now, view, sunPoint, { opacity, isPlain }) {
     uMoonWay: getDirection(moonPoint.latitude, moonPoint.longitude, view),
     uStarTurn: getStarTurn(sunPoint, day),
     uMonth: getMonth(now),
-    uPlace: [...getDirection(place.latitude, place.longitude, view), 1],
+    uPlace: getDirection(place.latitude, place.longitude, view),
+    uClouds: getCloudTurns(now),
+    uAurora: [
+      ...getDirection(MAGNETIC_POLE.latitude, MAGNETIC_POLE.longitude, view),
+      getStorm(now, place.longitude),
+    ],
   };
   const scale = getCoverScale();
   const shown = isPlain

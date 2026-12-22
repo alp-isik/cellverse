@@ -23,7 +23,7 @@ Beside it, the globe button goes out to the globe and back. A city with more tha
 - **Mode:** the display modes (Pixel, Mosaic, ASCII, Dots, Braille) with the size of their cells, the quality of the paintings (Fine or Pixel), and the camera (still, or a slow drift).
 - **Settings:** the sound (off at every start), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
-On the globe, drag to turn the Earth, and click a city to fly down to it. Now turns it back to your place.
+On the globe, drag to turn the Earth, and click a city to fly down to it. The cities with paintings of their own show their name, the others when the mouse comes near. Now turns it back to your place.
 
 ## The keys
 

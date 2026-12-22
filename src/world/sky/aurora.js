@@ -4,7 +4,7 @@
 import { pseudoRandom } from "../../core/math.js";
 
 // The magnetic pole of the north (IGRF-14 for 2025). The one of the south is on the other side of the Earth.
-const POLE = { latitude: 80.8, longitude: -72.8 };
+export const MAGNETIC_POLE = { latitude: 80.8, longitude: -72.8 };
 // The edge of the ring in magnetic degrees, on a quiet night and in a strong storm (NOAA, "Tips on viewing the aurora").
 const QUIET_EDGE = 66;
 const STORM_EDGE = 56;
@@ -18,8 +18,8 @@ const RADIANS = Math.PI / 180;
 
 export function getMagneticLatitude(latitude, longitude) {
   const own = latitude * RADIANS;
-  const pole = POLE.latitude * RADIANS;
-  const between = (longitude - POLE.longitude) * RADIANS;
+  const pole = MAGNETIC_POLE.latitude * RADIANS;
+  const between = (longitude - MAGNETIC_POLE.longitude) * RADIANS;
   const up = Math.sin(own) * Math.sin(pole) + Math.cos(own) * Math.cos(pole) * Math.cos(between);
   return Math.asin(up) / RADIANS;
 }
@@ -29,16 +29,29 @@ export function isAuroraPlace(latitude, longitude) {
   return Math.abs(getMagneticLatitude(latitude, longitude)) >= STORM_EDGE;
 }
 
+// Counted from noon to noon at the place, so a night stays one night.
+function getNightHours(date, longitude) {
+  return date.getTime() / MS_PER_HOUR + longitude / 15 - 12;
+}
+
+// How strong the storm of this night is, from 0 to 1. In the last 2 hours before noon it goes over into the next one.
+export function getStorm(date, longitude) {
+  const nights = getNightHours(date, longitude) / 24;
+  const night = Math.floor(nights);
+  const next = Math.max(0, (nights - night - 22 / 24) * 12);
+  const [now, later] = [night, night + 1].map((n) => pseudoRandom(n, 17) ** QUIETNESS);
+  return now + (later - now) * next;
+}
+
 // How strong they are at a place and a moment, from 0 to 1, when the night is dark and clear. They are strong in one night
 // and away in the next, and they come and go within a night.
 export function getAuroraStrength(date, { latitude, longitude }) {
   if (!isAuroraPlace(latitude, longitude)) {
     return 0;
   }
-  // Counted from noon to noon at the place, so a night stays one night.
-  const hours = date.getTime() / MS_PER_HOUR + longitude / 15 - 12;
+  const hours = getNightHours(date, longitude);
   const night = Math.floor(hours / 24);
-  const storm = pseudoRandom(night, 17) ** QUIETNESS;
+  const storm = getStorm(date, longitude);
   const edge = QUIET_EDGE - (QUIET_EDGE - STORM_EDGE) * storm;
   const inside = Math.abs(getMagneticLatitude(latitude, longitude)) - edge;
   const wave = Math.sin((hours % 24) * 3.3 + night) * Math.sin((hours % 24) * 1.9 + 2 * night);
