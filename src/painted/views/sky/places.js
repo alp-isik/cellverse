@@ -64,8 +64,8 @@ const CITIES = {
 };
 
 // Gives { left, width, focus, hasWater, tower } for the id of a skyline, in units. focus: the column that an upright screen
-// shows in its middle. hasWater is undefined for a city that is not in the
-// list: then the water of the place counts. tower is undefined for most.
+// shows in its middle. hasWater is undefined for a city that is not in the list: then the water of the place counts. tower is
+// undefined for most.
 export function getCityPlace(id) {
   const { focus = 0.5, width = STRIP_WIDTH, hasWater, tower } = CITIES[id] ?? {};
   const left = Math.max(TITLE_END, WIDTH / 2 - focus * width);
@@ -73,7 +73,7 @@ export function getCityPlace(id) {
   return { left, width, focus: Math.min(MOST_FOCUS, landmark - BESIDE_TITLE), hasWater, tower };
 }
 
-// The hour when it gets light again: a tower that went dark in the night stays dark until then.
+// A tower that went dark in the night stays dark until the next evening, so its light counts only after this hour.
 const NOON = 12;
 
 // The light of a tower at an hour of the day, for the graphics card: { uTower, uTowerColor }.
