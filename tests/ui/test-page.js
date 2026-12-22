@@ -63,8 +63,13 @@ async function openMenu() {
   if (!(await page.isVisible("#menu"))) {
     await page.click("#menu-button");
   }
-  // Space would press the button again.
-  await page.evaluate(() => document.activeElement.blur());
+  // The menu slides in: only after that, everything in it is in its place.
+  await page.evaluate(async () => {
+    const slides = document.getElementById("menu").getAnimations();
+    await Promise.all(slides.map(({ finished }) => finished));
+    // Space would press the button again.
+    document.activeElement.blur();
+  });
 }
 
 // The view tab lights when the view changes, also from outside the menu, within a few updates of it.

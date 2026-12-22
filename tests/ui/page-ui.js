@@ -103,7 +103,7 @@ describe("the title", () => {
       page.evaluate(() => {
         const canvas = document.getElementById("title-shade");
         const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-        return Math.max(...data.filter((value, i) => i % 4 === 3));
+        return data.reduce((most, value, i) => (i % 4 === 3 ? Math.max(most, value) : most), 0);
       });
     await openPage("?season=winter&hour=12&climate=mild&painted=off&weather=snow");
     await page.waitForTimeout(1500);
@@ -126,7 +126,7 @@ describe("the title", () => {
       const getMost = (x, y, width, height) => {
         const box = [x, y, width, height].map((value) => Math.round(value * pixels));
         const { data } = canvas.getContext("2d").getImageData(...box);
-        return Math.max(...data.filter((value, i) => i % 4 === 3));
+        return data.reduce((most, value, i) => (i % 4 === 3 ? Math.max(most, value) : most), 0);
       };
       return [
         getMost(0, clock.top, clock.left / 2, clock.height),
