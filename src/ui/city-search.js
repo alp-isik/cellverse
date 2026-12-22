@@ -11,7 +11,12 @@
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
-import { findRealPlaceName, place, showLocationFoundDuringSearch } from "../place/place.js";
+import {
+  findRealPlaceName,
+  getOwnTimeZone,
+  place,
+  showLocationFoundDuringSearch,
+} from "../place/place.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { showSkylineForCity } from "../world/city/skyline.js";
 import { updatePlaceName } from "./place-name.js";
@@ -103,7 +108,7 @@ function showCity(city) {
   refreshWeather();
 }
 
-// Goes back to the page's own place and the computer's own time zone.
+// Goes back to the page's own place and its time zone.
 function showHome() {
   if (homePlace === null) {
     closeSearch();
@@ -113,7 +118,7 @@ function showHome() {
   Object.assign(place, homePlace);
   homePlace = null;
   updatePlaceName();
-  setShownTimeZone(null);
+  setShownTimeZone(getOwnTimeZone());
   showSkylineForCity(place.city);
   // The browser can give the real location while a searched city shows. Then the own place is there
   // now (see place.js). Else, if the name of the own place was not found yet, for example because a

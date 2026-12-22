@@ -46,6 +46,11 @@ In this order. Each item with "plan first" needs a plan before the build.
 - [ ] **A consistency pass over the whole UI**: one style for buttons, cards, icons and text, the same spot for the same control.
 - [ ] **Check the look:** the title and the menu on a real phone, the puddles (entry 45), the colors of the clothes (entry 44), and the winter trees: closer branch tiers, a dark core that ends at the lowest branches, snow caps on the outer branch ends, no snow gap on top of the trunk (entries 29 and 30). Do they need more?
 - [ ] **Open: arrow keys that move through every button, with Enter to press.** Now the arrows act in the open tab. The review's pick: keep that, and use Tab plus arrows inside a group (the web pattern) instead of a TV-remote mode.
+- [ ] **Hard to follow in the code** (rebuild one when its file is open anyway):
+  - 3 things are called season: `getSeason` in `world/season.js` gives a word, `getSeason` in `painted/engine/season.js` gives numbers, and `getStage` lies between them.
+  - 2 functions are called `lightUp` and have other numbers: `painted/engine/colors.js` and `painted/whole/shaders/common.js`.
+  - `waterAt` in `painted/whole/shaders/sea.js` and `surf.js` is long, full of numbers found by eye, and has no unit test.
+  - `drawPaintedWorld` in `world/frame-loop.js` mixes the art, the facts of the place and a wait in its first `if`.
 - [ ] **Open: a "Click a city" hint** on the globe at the first visit. Nothing says now that a city can be clicked. On a phone, show it before the first tap.
 
 ## Next

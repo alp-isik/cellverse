@@ -15,7 +15,7 @@ function showTimeFormatButtons() {
   });
 }
 
-// The clock follows at its next update, a tenth of a second later (see clock.js). The status line,
+// The clock follows at its next update, a tenth of a second later (see title.js). The status line,
 // the sun times and the hour slider follow at once.
 function pickTimeFormat(timeFormat) {
   setTimeFormat(timeFormat);

@@ -566,4 +566,5 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Added: coconut palms and beach plants on a warm coast. They move in the wind, and throw their shadow on the sand.
 - Fixed: the edge of a wave had a straight kink at the lower edge of the picture. The water line now goes on under the picture.
 - Fixed: the dunes mirrored in the wet sand like a green puddle, and the painter's foam at the headland stood as white lines on the horizon.
+- Fixed: on a first visit from another time zone, Oslo showed the hour of the computer. It shows its own hour now, also after a look at another city.
 - Learned: a wave looks pasted on when its foot is a straight line. This one ends in loose streaks of water, and its row goes on to its right.

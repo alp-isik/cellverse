@@ -77,7 +77,7 @@ const GLYPHS = {
   ł: ["##.", ".#.", ".##", "##.", ".#.", ".#.", "###"],
   Ł: ["#....", "#....", "#.#..", "##...", "#....", "#....", "#####"],
   " ": ["..", "..", "..", "..", "..", "..", ".."],
-  // A blank as wide as a digit (a figure space), so the clock keeps its width (see clock.js).
+  // A blank as wide as a digit (a figure space), so the clock keeps its width (see title.js).
   "\u2007": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
   ",": ["..", "..", "..", "..", "..", ".#", ".#", "#."],
   ".": [".", ".", ".", ".", ".", ".", "#"],

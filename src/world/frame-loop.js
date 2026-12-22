@@ -3,7 +3,13 @@
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
 // The menu clicks through them (see ui/menu/world-tab.js).
 
-import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
+import {
+  getCurrentHour,
+  getPageSpeed,
+  getPageTime,
+  getWorldSeconds,
+  startAtTestHour,
+} from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
 import {
   HEIGHT,
@@ -361,6 +367,7 @@ function onScreenFrame() {
 }
 
 askForRealLocation();
+startAtTestHour();
 startWeather();
 pauseTourFromAddress();
 requestAnimationFrame(onScreenFrame);

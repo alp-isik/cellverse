@@ -5,6 +5,7 @@
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
 import { isObject, isOnEarth } from "../core/checks.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
+import { setShownTimeZone } from "../core/time.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { showSkylineForCity } from "../world/city/skyline.js";
 
@@ -18,6 +19,7 @@ const START_CITY = {
   latitude: 59.91,
   longitude: 10.75,
   population: 1082575,
+  timezone: "Europe/Oslo",
 };
 
 // The place the page shows. If the browser shares the real location, it replaces Oslo.
@@ -31,6 +33,12 @@ export const place = {
   city: START_CITY,
   isSearchedCity: false,
 };
+
+// The time zone of the page's own place: the one of Oslo at the start, and null for the visitor's place, because that
+// has the time zone of the computer.
+export function getOwnTimeZone() {
+  return place.city === START_CITY ? START_CITY.timezone : null;
+}
 
 // The answer to the location question is saved in the browser (localStorage), so the page shows the
 // place at once on the next visit, and does not ask again after a no.
@@ -126,6 +134,7 @@ function showRealPlace(latitude, longitude) {
   place.latitude = latitude;
   place.longitude = longitude;
   findRealPlaceName();
+  setShownTimeZone(getOwnTimeZone());
 }
 
 // The location the browser gave while a searched city showed, or null. The house button goes there.
@@ -146,6 +155,7 @@ export function showLocationFoundDuringSearch() {
 // visitor asks with the house next to the place name (askBrowserForLocation). Until then, and
 // after a no, the clock keeps Oslo.
 export function askForRealLocation() {
+  setShownTimeZone(getOwnTimeZone());
   showSkylineForCity(place.city);
   const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
   if (savedPlace === "declined") {

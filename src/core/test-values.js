@@ -1,5 +1,5 @@
 // Test values in the address, like ?season=winter or ?hour=23. All files read and change them here.
-// time.js reads ?hour= as soon as it loads, so it imports this file. ?city= opens a city (see
+// time.js reads ?hour= when the page starts. ?city= opens a city (see
 // city-search.js).
 
 // The address is read many times in each frame, so it is parsed again only when it changes.

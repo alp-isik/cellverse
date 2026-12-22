@@ -23,7 +23,7 @@ uniform bool uFine;
 // The row of the horizon, in units.
 uniform float uLevel;
 
-// The light of the hour, see light.js.
+// The light of the hour, see getHour in engine/colors.js.
 uniform vec3 uHaze, uTint, uSunColor, uMist;
 uniform float uTintAmount, uMoon, uLamp;
 ${SKY_VALUES}
