@@ -3,6 +3,7 @@ painting is the same place in January, with no leaves."""
 
 import numpy as np
 
+from city_masks import frost_trees, keep_snow_off
 from painted_pieces import GREY, grow
 from sky_sheets import CLOUD_SPRITES
 from whole_painting import SHEET_TOP, blur, clean, get_floor_away, make_noise, narrow, widen
@@ -64,6 +65,10 @@ PATHS = [
 WOOD_TOP = [(0, 404), (240, 412), (700, 418), (1100, 412), (1536, 414)]
 # Shadows of the painter that fall to the wrong side: boxes where the grass gets its light back.
 WRONG_SHADOWS = [(1150, 548, 1244, 572), (1150, 580, 1340, 610), (1300, 586, 1450, 610)]
+# The 3 white blocks of Ampthill Square, 1.7 km away, with flat tops in red, yellow and blue: the left edge and the row of the
+# top of each one. How wide they are, and the row where the wood hides their feet.
+BLOCKS = [(300, 383, (196, 82, 66)), (325, 382, (222, 188, 84)), (355, 383, (70, 112, 176))]
+BLOCK = (20, 415)
 # The meadow there, as a mean.
 MEADOW_COLOR = np.array([122, 153, 55])
 
@@ -82,7 +87,29 @@ def fix_bare(p, bare):
 
 
 def read_bare(p, bare):
-    p.bare = bare.astype(float)
+    p.bare = draw_blocks(bare.astype(float))
+    p.rgb = draw_blocks(p.rgb)
+    p.light = p.rgb @ GREY / 255
+
+
+def draw_blocks(rgb):
+    """Draws the 3 blocks before the towers of the City: a side in the shade, a side in the light, and rows of windows."""
+    drawn = rgb.copy()
+    wide, foot = BLOCK
+    rows, columns = np.arange(rgb.shape[0])[:, None] + SHEET_TOP, np.arange(rgb.shape[1])
+    # Trees are before the feet.
+    is_tree = (rows > 402) & (rgb[..., 1] > rgb[..., [0, 2]].max(-1) + 8)
+    for left, top, color in BLOCKS:
+        aside, down = columns - left, rows - top
+        own = (aside >= 0) & (aside < wide) & (down >= 0) & (rows < foot) & ~is_tree
+        shade = np.where(aside < 8, 0.8, 1)
+        shade = np.where((down % 4 == 2) & (aside % 4 > 1), 0.66 * shade, shade)
+        drawn = np.where(own[..., None], [236, 230, 216] * shade[..., None], drawn)
+        edge = (aside >= -1) & (aside <= wide) & (down < 0) & (down >= -2)
+        drawn = np.where(edge[..., None], color, drawn)
+        room = (aside > 6) & (aside < 14) & (down < -2) & (down >= -5)
+        drawn = np.where(room[..., None], [176, 178, 184], drawn)
+    return drawn
 
 
 def describe(p):
@@ -113,7 +140,8 @@ def describe(p):
     is_green = (g > r * 1.02) & (g > b * 1.2)
     crown_area = p.on_sheet(*CROWN)
     high = crown_area & (sheet_y < at(WOOD_TOP) + 2)
-    trunk = p.on_sheet(*TRUNK) & (r > g + 2) & (p.light < 0.7)
+    is_bark = (r > g + 2) | (np.ptp(p.rgb, -1) < 30) & (g < r + 6)
+    trunk = p.on_sheet(*TRUNK) & is_bark & (p.light < 0.7)
     trunk = clean(trunk, 5)
     # Where the 2 paintings differ, or where the bare one is not green, stands a plant. The rest is the meadow.
     bare_green = p.bare[..., 1] > p.bare[..., 0] + 10
@@ -123,12 +151,19 @@ def describe(p):
     haw = crown_area & ~trunk & ~sky & ~is_grass
     haw &= ~high | is_green | (np.abs(p.bare - p.rgb).max(-1) > 60)
     haw |= crown_area & ~high & ~trunk & (sheet_y < 656)
-    # At its edge, only what looks like a leaf of it is in front. The rest belongs to the trees behind.
+    # At its edge, only its own bright leaves are in front, in clumps. The dark gaps belong to the trees behind, and in
+    # winter the twigs get thin there: so its depth goes over into the one of the wood (see inner).
     is_top = sheet_y < 520
-    leafy = widen(
-        (g > np.where(is_top, 165, 140)) & (r > np.where(is_top, 138, 118)) & (b < 100), 5
-    )
-    haw &= leafy | narrow(crown_area, 34) | high
+    leafy = (g > np.where(is_top, 165, 140)) & (r > np.where(is_top, 138, 118)) & (b < 100)
+    leafy = clean(narrow(widen(leafy, 3), 2), 5)
+    soft = blur(crown_area * 1.0, 24)
+    inside = soft + 0.36 * (make_noise(p.shape, 16, 14, 51) - 0.5)
+    own = leafy | (inside > 0.8) | widen(trunk, 6)
+    own |= narrow(widen(own, 5), 5) & (soft > 0.72)
+    haw &= own | high
+    haw = clean(haw, 5)
+    inner = np.clip((soft - 0.52) / 0.42, 0, 1)
+    inner = np.maximum(inner, 0.36 * blur(leafy * 1.0, 2))
     twigs = high & sky & ~bare_sky
     p.is_high = high
     p.rgb = np.where(twigs[..., None], grow(p.rgb, haw & high, 30), p.rgb)
@@ -177,7 +212,7 @@ def describe(p):
         away = np.exp(np.log(away) + near * (np.log(float(foot_of(foot))) - np.log(away)))
         bushes |= own
     trees &= ~lawn
-    bushes &= ~lawn
+    bushes &= ~lawn & ~(widen(is_smooth, 2) & ~narrow(shape, 16))
 
     p.fix_edges(sky)
     r, g, b = (p.rgb[..., i] for i in range(3))
@@ -202,6 +237,8 @@ def describe(p):
     p.away[city] = 50
     p.away[city & (sheet_x > 830) & (sheet_x < 960)] = 42
     p.away[city & in_box(1148, 280, 1178, 412)] = 40
+    for left, top, _ in BLOCKS:
+        p.away[city & in_box(left - 2, top - 6, left + BLOCK[0] + 1, BLOCK[1])] = 40
     solid = narrow(city, 1)
     cells = (sheet_x // 2 + 0.5) * 12.9898 + (sheet_y // 2 + 0.5) * 78.233
     chance = (np.sin(cells) * 43758.5453) % 1
@@ -227,7 +264,10 @@ def describe(p):
     p.set(haw & bare_sky, 'crown')
     p.set(twigs, 'twig')
     p.set(trunk, 'bark')
-    p.away[haw | twigs | trunk] = near
+    p.away[twigs | trunk] = near
+    before_wood = haw & ~high & (sheet_y < 600)
+    p.away[haw & ~before_wood] = near
+    p.away[before_wood] = np.exp(np.log(away) + inner * (np.log(near) - np.log(away)))[before_wood]
     p.set(sky & ~twigs, 'sky')
     near_leaves = sky & ~twigs & widen(high, 4)
     p.rgb = np.where(near_leaves[..., None], grow(p.rgb, ~near_leaves, 5), p.rgb)
@@ -256,3 +296,6 @@ def describe(p):
     # Where a depth begins softly, there is no edge for the snow to lie on (see get_snow_times).
     is_soft = np.roll(p.away, round(p.unit), 0) > p.away * 1.06
     p.snow_late[(trees | bushes) & is_soft] = 0.4
+    frost_trees(p, green_trees, 1, p.bare, 0.02)
+    frost_trees(p, haw | twigs, 1.6, p.bare)
+    keep_snow_off(p, trunk, 3)

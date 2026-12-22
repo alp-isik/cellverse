@@ -3,8 +3,11 @@ painting is the same place in January, with no leaves."""
 
 import numpy as np
 
+import thames_pier
+from city_masks import frost_trees, keep_snow_off
 from painted_pieces import GREY, grow
 from sky_sheets import CLOUD_SPRITES
+from thames_lamps import draw_lamps
 from whole_painting import MIRROR_UNITS, SHEET_TOP, clean, get_floor_away, make_noise, narrow, widen
 
 PAINTING = 'thames.png'
@@ -17,6 +20,8 @@ RIVER = (215.6, 160)
 GREEN_SPRITES = ()
 PARTS = {}
 TRAFFIC = 'traffic.png'
+# Code draws the pier on a sheet of its own.
+MADE_SHEETS = {'pier': (TRAFFIC, thames_pier.make_sheet)}
 # At its size 1, a boat or a bus is 1 unit for 0.2 m, and an animal is as big as next to an adult of 60 units.
 SPRITES = {
     'busLeft': (TRAFFIC, (22, 55, 540, 275), 9.15, 1.4),
@@ -30,6 +35,7 @@ SPRITES = {
     'riverBus': (TRAFFIC, (795, 545, 1503, 735), 3.75),
     'sightseeing': (TRAFFIC, (22, 788, 570, 980), 4),
     'police': (TRAFFIC, (605, 790, 958, 983), 5.6),
+    'pier': ('pier', thames_pier.BOX, thames_pier.UNIT, 1.6),
     'flag': (TRAFFIC, (1003, 812, 1223, 962), 8, 1.4),
     **CLOUD_SPRITES,
 }
@@ -76,11 +82,6 @@ LAMPS = [
         + [(728, 755), (654, 755), (654, 733), (662, 728), (662, 690), (679, 668), (680, 532)],
         849,
     ),
-]
-# The lamps of the bridge: the column, the row of the foot, and the size.
-BRIDGE_LAMPS = [
-    *((330, 556, 1), (571, 563, 0.85), (742, 569, 0.72)),
-    *((859, 572, 0.6), (942, 575, 0.5), (1004, 577, 0.45)),
 ]
 # The foot and the top of the river wall.
 WALL_FOOT = [
@@ -131,6 +132,8 @@ def fix_bare(p, bare):
 
 def read_bare(p, bare):
     p.bare = bare.astype(float)
+    p.rgb, p.bridge_lamps, p.bridge_glass = draw_lamps(p.rgb)
+    p.light = p.rgb @ GREY / 255
 
 
 def number_windows(windows):
@@ -240,31 +243,11 @@ def describe(p):
         p.snow_late[metal] = 0.2
     p.away[trunk | leaves] = 0.96
 
-    # The lamps of the bridge stand before the traffic: dark iron and white glass.
-    small = np.zeros(p.shape, bool)
-    for x, lamp_foot, size in BRIDGE_LAMPS:
-        high = lamp_foot - sheet_y
-        glass = (np.abs(sheet_x - x) < 18 * size) & (high > 38 * size) & (high < 76 * size)
-        glass &= (least > 176) & ~near_lamps
-        aside = np.abs(sheet_x - x)
-        ring = np.hypot(aside, high - 62 * size) < 9 * size
-        ring |= np.hypot(aside - 10 * size, high - 52 * size) < 9 * size
-        iron = (p.light < 0.3) & (high > 0) & (high < 76 * size)
-        iron &= (
-            ring
-            | (aside < 5 * size)
-            | ((aside < 9 * size) & (high > 34 * size) & (high < 50 * size))
-        )
-        own = (
-            (widen(iron | glass, 1) if size > 0.6 else iron | glass)
-            & ~sky
-            & ~near_lamps
-            & (high > 0)
-        )
-        p.set(own, 'built')
-        p.set(glass, 'window')
-        p.away[own | glass] = float(river_away(next(row for end, row in SPANS if x < end)))
-        small |= own | glass
+    # The lamps of the bridge stand before the traffic.
+    small = p.bridge_lamps
+    p.set(small, 'built')
+    p.set(p.bridge_glass, 'window')
+    p.away[small] = river_away(row)[small]
 
     # Windows are dark blue between warm stone, or in rows between the grey pillars of the offices.
     glass = palace & ~small & ~near_lamps & (b > r + 6) & (p.light < 0.42) & ~in_box(*SLATES)
@@ -318,7 +301,13 @@ def describe(p):
         p.turn[globe] = 0
     p.turn[(dials | small) & p.has('window')] = 0
     # Snow lies on the wall and the bridge, and thin on the slabs.
-    p.snow_late[bridge] = 0.12
-    p.snow_late[wall] = -0.1
-    p.snow_late[trunk] = 0.35
+    p.snow_late[bridge] = 0.6
+    p.snow_late[bridge & (sheet_y < at(DECK) + 4)] = -0.3
+    # On a house it lies on the roofs and the ledges, and not on the stone between them.
+    p.snow_late[offices | ((palace | chimneys) & (r > b + 6))] = 0.4
+    frost_trees(p, far_trees, 0.8, p.bare)
+    # On a wall it lies on top, and on the wide stones that cover the near one.
+    keep_snow_off(p, wall | (stands & ~bridge), 3)
+    keep_snow_off(p, wall & (sheet_y > 640), 14)
+    p.snow_late[trunk] = 0.55
     p.snow_late[windows] = 2
