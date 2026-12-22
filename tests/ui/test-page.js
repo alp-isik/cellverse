@@ -10,7 +10,7 @@ const { newTestPage, startTestServer, startChrome } = require("../../tools/test-
 const PAINTED_ART = /\/src\/painted\/.*\.(webp|json)/;
 
 // The city of a first visit (DEFAULT_CITY in src/place/start-city.js).
-const START_CITY = { name: "London", country: "United Kingdom", timeZone: "Europe/London" };
+const START_CITY = { name: "Oslo", country: "Norway", timeZone: "Europe/Oslo" };
 
 let server;
 let browser;
