@@ -229,6 +229,9 @@ describe("the scenes of a city", () => {
       isMobile: true,
     });
     await waitForView("primrose");
+    const arrows = await page.locator("#scene-switch").boundingBox();
+    const placeName = await page.locator("#place").boundingBox();
+    assert.ok(placeName.y >= arrows.y + arrows.height, "the arrows cover the name of the place");
     const client = await page.context().newCDPSession(page);
     const swipe = async (from, to) => {
       const touch = (type, touchPoints) =>

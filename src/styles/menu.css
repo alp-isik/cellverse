@@ -26,7 +26,8 @@
   font: var(--menu-font-size) / 1.35 var(--menu-font);
 }
 
-#menu-button {
+/* The menu button in the corner, and the globe button beside it (see ui/globe-button.js). */
+.round-button {
   position: fixed;
   right: var(--corner-gap);
   bottom: var(--corner-gap);
@@ -45,7 +46,16 @@
   display: none;
 }
 
-#menu-button svg {
+#globe-button {
+  right: calc(var(--corner-gap) + 44px + 10px);
+}
+
+#globe-button.goes-back .to-globe,
+#globe-button:not(.goes-back) .to-place {
+  display: none;
+}
+
+.round-button svg {
   width: 22px;
   height: 22px;
   fill: none;
@@ -54,10 +64,10 @@
   stroke-linecap: round;
 }
 
-/* The arrows through the scenes of a city (see ui/scene-switch.js), in one row with the menu button. */
+/* The arrows through the scenes of a city (see ui/scene-switch.js), in one row with the round buttons. */
 #scene-switch {
   position: fixed;
-  right: calc(var(--corner-gap) + 44px + 10px);
+  right: calc(var(--corner-gap) + 2 * (44px + 10px));
   bottom: var(--corner-gap);
   z-index: 2;
   display: flex;
@@ -95,7 +105,7 @@
 }
 
 /* After a few seconds with no mouse, touch or key, the buttons and the mouse arrow go (see menu-rest.js). */
-.resting #menu-button:not(:focus-visible),
+.resting .round-button:not(:focus-visible),
 .resting #scene-switch:not(:has(:focus-visible)) {
   opacity: 0;
 }
@@ -145,12 +155,12 @@
 
 @media (hover: hover) {
   .glass button:hover:not(:disabled),
-  #menu-button:hover {
+  .round-button:hover {
     background-color: rgb(255 246 228 / 0.14);
   }
 
-  /* Over the picture the button stays readable. */
-  #menu-button:hover {
+  /* Over the picture the round buttons stay readable. */
+  .round-button:hover {
     background-color: #2a3146;
   }
 }
@@ -272,7 +282,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #menu-button,
+  .round-button,
   #scene-switch {
     transition: none;
   }

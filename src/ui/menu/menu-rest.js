@@ -1,5 +1,5 @@
 // The page works as a wallpaper: after a few seconds with no mouse, touch or key, the menu closes, and its button, the
-// arrows through the scenes and the mouse arrow fade out (.resting in menu.css). A move, a tap, a key or a focus brings the button back. The menu
+// globe button, the arrows through the scenes and the mouse arrow fade out (.resting in menu.css). A move, a tap, a key or a focus brings the button back. The menu
 // stays while the mouse is over it or the keyboard focus is in it. An installed app (full screen, no browser bars)
 // starts at rest.
 // The time comes from performance.now, which the screenshot tool freezes, so there nothing rests.
@@ -12,6 +12,7 @@ const CLOSE_AFTER_SECONDS = 15;
 const menu = document.getElementById("menu");
 const menuButton = document.getElementById("menu-button");
 const sceneSwitch = document.getElementById("scene-switch");
+const globeButton = document.getElementById("globe-button");
 let lastInputTime = performance.now();
 // "mouse", "touch" or "pen", from the last pointer event.
 let lastPointerType = "mouse";
@@ -26,7 +27,7 @@ function isResting() {
 // A touch screen keeps a "hover" on the last button it tapped, so only a mouse counts as over the
 // menu. A click leaves the focus on its button too, so only a keyboard focus (:focus-visible) counts.
 function isMenuInUse() {
-  return [menu, menuButton, sceneSwitch].some((part) => {
+  return [menu, menuButton, sceneSwitch, globeButton].some((part) => {
     if (lastPointerType === "mouse" && part.matches(":hover")) {
       return true;
     }
@@ -43,7 +44,8 @@ function wake(event) {
   }
   if (event.type === "pointerdown") {
     isWakingTap =
-      isResting() && [menuButton, sceneSwitch].some((part) => part.contains(event.target));
+      isResting() &&
+      [menuButton, sceneSwitch, globeButton].some((part) => part.contains(event.target));
   }
   if (event.type === "keydown") {
     isWakingTap = false;

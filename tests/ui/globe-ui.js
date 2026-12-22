@@ -38,6 +38,17 @@ describe("the Globe view", () => {
     return page.evaluate(() => location.search);
   }
 
+  it("opens with the round button beside the menu button, and goes back into the place with it", async () => {
+    await openPage("?hour=12&season=summer");
+    const box = await page.locator("#globe-button").boundingBox();
+    assert.ok(box.width >= 44 && box.height >= 44, `${box.width} x ${box.height}`);
+    await page.getByRole("button", { name: "Out to the globe" }).click();
+    assert.match(await getAddress(), /globe/);
+    await page.getByRole("button", { name: "Back to the place" }).click();
+    await page.getByRole("button", { name: "Out to the globe" }).waitFor();
+    await page.waitForFunction(() => !location.search.includes("globe"));
+  });
+
   // The picture on the canvas, once it has stopped changing.
   async function getStillPicture() {
     let before = null;
