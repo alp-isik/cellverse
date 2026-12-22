@@ -58,6 +58,10 @@ uniform bool uIsSun;
 uniform float uAurora;
 // The lightning: x, a number for its shape, and how far it has faded.
 uniform vec3 uBolt;
+// The deck of clouds under a covered sky: how much of the sky it closes, how far it has drifted, and its light and dark
+// colors.
+uniform vec2 uDeck;
+uniform vec3 uDeckLight, uDeckDark;
 `;
 
 // Fog rises from the water and the ground: how much of it there is at a row, while it comes and goes. uFog: how thick it is
@@ -65,9 +69,11 @@ uniform vec3 uBolt;
 export const FOG_RISE = `uniform float uFogRise;
 float risenFog(vec2 u) {
   if (uFogRise >= 1.0) return uFog;
-  float top = mix(1.2, -0.5, uFogRise);
-  float bank = 0.22 * (noise(vec2((u.x - uTime * 5.0) / 70.0, u.y / 30.0)) - 0.5);
-  return uFog * smoothstep(top - 0.12, top + 0.38, u.y / 360.0 + bank);
+  float top = mix(1.2, -0.55, uFogRise);
+  // Its upper edge rolls: big soft lumps with small ones on them, that move with the air.
+  vec2 at = vec2((u.x - uTime * 7.0) / 62.0, u.y / 26.0 + uTime * 0.12);
+  float bank = 0.6 * noise(at) + 0.28 * noise(at * 2.3 + 9.0) + 0.12 * noise(at * 5.1) - 0.5;
+  return uFog * smoothstep(top - 0.08, top + 0.3, u.y / 360.0 + 0.42 * bank);
 }
 `;
 
@@ -169,6 +175,37 @@ vec3 boltAt(vec3 c, vec2 u) {
   return mix(c, vec3(1.0, 0.98, 0.91), uBolt.z * min(1.0, smoothstep(1.3, 0.5, away) + 0.35 * exp(-away / 6.0)));
 }
 
+// The deck of clouds of a covered sky. While the sky covers itself, lumps grow until the last blue holes close. Thick parts
+// are dark, thin ones let light through. High over us the lumps are big, and toward the horizon they get flat.
+float puffAt(vec2 q) { return abs(2.0 * noise(q) - 1.0); }
+float lumpsAt(vec2 q) {
+  float big = 0.62 * noise(q * 0.8) + 0.38 * noise(q * 1.9 + 11.0);
+  return big * 0.72 + 0.16 * puffAt(q * 2.6 + 5.0) + 0.08 * puffAt(q * 5.7 + 2.0) + 0.04 * puffAt(q * 12.0);
+}
+vec3 deckOver(vec3 c, ivec2 p, vec2 u) {
+  if (uDeck.x <= 0.0) return c;
+  float high = max(0.0, float(uHorizon) - u.y);
+  float row = -4.6 * log(high + 41.0);
+  // 2 layers go at their own speed, so the shapes slowly turn over in themselves.
+  vec2 bend = vec2(noise(vec2(u.x / 120.0 - uDeck.y * 0.009, row * 0.9)), noise(vec2(u.x / 140.0 - uDeck.y * 0.013, row * 0.9 + 17.0))) - 0.5;
+  vec2 at = vec2(u.x / 92.0 - uDeck.y * 0.0062, row) + bend * vec2(0.9, 0.7);
+  float thick = lumpsAt(at);
+  float open = mix(0.74, 0.04, uDeck.x);
+  float cover = smoothstep(open, open + 0.09, thick);
+  if (cover <= 0.0) return c;
+  // Light comes from over it: the side of a lump that looks up is light.
+  float side = thick - lumpsAt(at + vec2(0.03, -0.16));
+  float dark = 0.2 + 1.35 * (thick - 0.28) * uDeck.x + 0.35 * smoothstep(open + 0.05, open + 0.4, thick) - 1.5 * side;
+  dark = clamp(dark + 0.22 * (high / float(uHorizon) - 0.6), 0.0, 1.0);
+  dark = floor(dark * 12.0 + 0.5 + 0.7 * (dither(p) - 0.5)) / 12.0;
+  vec3 deck = mix(uDeckLight, uDeckDark, dark);
+  // Near the sun its thin edges glow.
+  deck = mix(deck, uGlow, 0.5 * exp(-length(u - uDisc.xy) / 60.0) * uPower * (1.0 - dark));
+  // Far away the air makes it pale.
+  deck = mix(deck, mix(uBands[7], uDeckLight, 0.4), 0.6 * smoothstep(46.0, 0.0, high));
+  return mix(c, deck, cover * 0.97);
+}
+
 // The sky with no clouds: the stars, the milky way, the northern lights, and the sun or the moon. high: the place of the
 // milky way and the northern lights, for a view that stretches them.
 vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
@@ -192,7 +229,7 @@ vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
     vec4 moon = moonAt(q);
     c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
   }
-  return c;
+  return deckOver(c, p, u);
 }
 
 `;

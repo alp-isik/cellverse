@@ -136,6 +136,8 @@ void main() {
     c = mix(c, c * 0.8, uNight);
     // Dust has the color of the ground.
     c = mix(c, lightness(c) * vec3(1.1, 0.88, 0.62), vTurn.z);
+    // In a covered sky a single cloud melts into the deck. Smoke, dust and mist are nearer, and stay.
+    if (vLook.x > 0.98) alpha *= 1.0 - 0.94 * smoothstep(0.1, 0.75, uDeck.x);
     color = vec4(mix(c, uMist, uFog * 0.7), 1.0) * own.a * alpha;
     return;
   }

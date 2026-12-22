@@ -7,9 +7,9 @@ import { wrap } from "../../core/math.js";
 import { getDither, step } from "./math.js";
 
 // Where the clouds are, in units: x, the row of their flat bottom, and how far they drift each second. when: "always",
-// "low" for the streaks of a low sun, "more" for a partly cloudy sky, or "grey" for a covered one. A cloud that comes grows
-// out of a very small one, and one that goes shrinks again. The high ones are fast, the far ones low and slow:
-// they stand behind the mountains.
+// "low" for the streaks of a low sun, or "more" for a partly cloudy sky. A covered one has a deck of its own (deckOver in
+// shaders.js). A cloud that comes grows out of a very small one, and one that goes shrinks again. The high ones are fast,
+// the far ones low and slow: they stand behind the mountains.
 const PLACES = [
   { name: "streakLong", x: 60, bottom: 26, speed: 0.95, when: "always", isThin: true },
   { name: "streakMiddle", x: 420, bottom: 18, speed: 1.1, when: "always", isThin: true },
@@ -23,15 +23,12 @@ const PLACES = [
   { name: "streakShort", x: 330, bottom: 112, speed: 0.25, when: "low" },
   { name: "streakLong", x: 560, bottom: 38, speed: 0.5, when: "low" },
   { name: "cloudTower", x: 60, bottom: 84, speed: 0.5, when: "more" },
-  { name: "cloudRagged", x: 210, bottom: 44, speed: 0.75, when: "grey" },
-  { name: "cloudTower", x: 420, bottom: 62, speed: 0.6, when: "grey" },
   { name: "cloudSoft", x: 640, bottom: 88, speed: 0.55, when: "more" },
-  { name: "cloudRagged", x: 760, bottom: 58, speed: 0.7, when: "grey" },
 ];
 
 // How much of a new cloud is there: from no cloud at the first number to all of it at the second. Of the cover of the sky,
 // and for the streaks of how low the sun is.
-const COMES = { more: [0.12, 0.48], grey: [0.72, 0.9], low: [0.3, 0.38] };
+const COMES = { more: [0.12, 0.48], low: [0.3, 0.38] };
 // How big a cloud is when it begins, next to its full size.
 const YOUNG = 0.12;
 
@@ -131,7 +128,6 @@ export function makeClouds(pieces, grid, bottomRow) {
       // A covered sky has no light for them.
       low: step(lowSun, ...COMES.low) * (1 - step(amount, 0.5, 0.7)),
       more: step(amount, ...COMES.more),
-      grey: step(amount, ...COMES.grey),
     };
     const shown = clouds
       .map((cloud) => ({ ...cloud, share: shares[cloud.when] }))

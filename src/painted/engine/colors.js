@@ -21,6 +21,7 @@ import {
   WATER_BANDS,
   getNumber,
 } from "./numbers.js";
+import { getDeckShare } from "./lights.js";
 import { clamp, getLightness, mix, pack, scale, step, toHex, toRgb } from "./math.js";
 import { isLeafColor } from "./pieces.js";
 
@@ -340,7 +341,9 @@ export function makeColors({ groups, palettes, ramps, critters }) {
         // Rain clouds are heavy: darker than the sky around them.
         const heavy = mix(tone, scale(tone, 0.72, 0.75, 0.8), hour.cover);
         const lit = mix(heavy, color, amount);
-        const opacity = zone === 4 ? 50 + 26 * i : 255;
+        // A single cloud melts into the deck of a covered sky (see deckOver in shaders.js).
+        const alone = 1 - 0.94 * step(getDeckShare(hour.cover), 0.1, 0.75);
+        const opacity = (zone === 4 ? 50 + 26 * i : 255) * alone;
         table[getNumber(LAYER.clouds, zone * CLOUD_TONES + i + 1)] = pack(
           mix(lit, scale(lit, 0.8), hour.night),
           opacity,
