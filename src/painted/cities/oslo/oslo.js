@@ -1,4 +1,4 @@
-// What the views of Oslo share: the lights of its homes, offices and halls by the hour, the clouds, the glow of the city in the sky,
+// What the views of Oslo share: the lights of its homes, offices and halls by the hour, the glow of the city in the sky,
 // and the boats of the fjord.
 
 import { DAY_SECONDS } from "../../engine/math.js";
@@ -8,17 +8,6 @@ import { drawWake } from "../../whole/wake.js";
 
 // The lamps of the streets and quays: warm white, the same in the lamp, on the ground and in the water.
 export const STREET_LIGHT = [1, 0.8, 0.52];
-export const CLOUDS = [
-  { piece: "cloudSoft", x: 330, y: 92, size: 0.9, speed: 0.45, from: 0 },
-  { piece: "cloudTiny", x: 560, y: 116, size: 0.7, speed: 0.35, from: 0 },
-  { piece: "cloudTower", x: 830, y: 88, size: 0.7, speed: 0.5, from: 0 },
-  { piece: "streakLong", x: 130, y: 34, size: 1, speed: 0.7, from: 0.15 },
-  { piece: "cloudRagged", x: 1010, y: 70, size: 0.9, speed: 0.55, from: 0.3 },
-  { piece: "streakMiddle", x: 600, y: 24, size: 1.2, speed: 0.8, from: 0.3 },
-  { piece: "cloudLow", x: 690, y: 118, size: 0.8, speed: 0.35, from: 0.4 },
-  { piece: "cloudTower", x: 420, y: 62, size: 1, speed: 0.6, from: 0.5 },
-];
-
 // How many windows have a light on, by the hour. People go to bed from 22 on, and get up early.
 const HOMES = [
   [0, 0.26],
@@ -79,19 +68,17 @@ export function getLights(clock, time) {
 // How strong the marble and the towers are lit from below.
 export const getFloodLight = (clock) => follow(HALLS, clock);
 
-// The light of a big city lies low in the sky over it, and stronger under clouds.
+// The light of a big city lies low in the clear sky over it. Clouds have a light of their own (cityGlow in a view).
+const GLOW = [0.95, 0.68, 0.46];
 export function drawCityGlow(stage, { columns, y, radius }, { hour, weather }) {
-  const strength = hour.night * hour.lamp * (0.08 + 0.1 * weather.cover) * (1 - 0.6 * weather.fog);
+  const strength = hour.night * hour.lamp * 0.09 * (1 - weather.cover) * (1 - weather.fog);
   if (strength <= 0) {
     return;
   }
-  const color = mixColors([0.95, 0.68, 0.46], [1, 0.62, 0.36], weather.cover);
   for (const x of columns) {
-    stage.addGlow({ x, y, radius, color, far: 0.99, alpha: strength, star: 0 });
+    stage.addGlow({ x, y, radius, color: GLOW, far: 0.99, alpha: strength, star: 0 });
   }
 }
-
-const mixColors = (from, to, share) => from.map((value, i) => value + (to[i] - value) * share);
 
 // Small boats are on the water from May to September, by day, when it does not blow or rain hard.
 const isSailing = ({ clock, isRough, isWarm }) => isWarm && !isRough && clock > 9 && clock < 21;

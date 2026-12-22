@@ -3,7 +3,6 @@
 
 import {
   BOAT_MOMENTS,
-  CLOUDS,
   STREET_LIGHT,
   drawBoat,
   drawCityGlow,
@@ -13,7 +12,6 @@ import {
 } from "../../cities/oslo/oslo.js";
 import { getNoise, getRandom } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { drawLeaves } from "../../whole/leaves.js";
@@ -117,7 +115,6 @@ export function makeLife({ stage, art }) {
 
   function draw(now) {
     const { time, clock, season } = now;
-    drawClouds(stage, CLOUDS, now);
     drawCityGlow(stage, CITY_GLOW, now);
     drawBoats(now);
     drawGulls(now);

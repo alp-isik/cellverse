@@ -32,6 +32,8 @@ export const primrose = {
   // Planes, limes and oaks turn yellow and brown.
   autumnRed: 0.4,
   cloudShade: 0.85,
+  // The lights of the city on the clouds at night.
+  cityGlow: { left: 60, width: 640 },
   lamps: [
     { x: 230, y: 234, radius: 24, power: 0.5 },
     { x: 264, y: 236, radius: 30, power: 0.65 },

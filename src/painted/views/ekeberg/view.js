@@ -33,5 +33,7 @@ export const ekeberg = {
   snowNeedsCold: true,
   cloudShade: 0.7,
   lamps: [],
+  // The lights of the city on the clouds at night.
+  cityGlow: { left: -60, width: 760 },
   makeLife,
 };

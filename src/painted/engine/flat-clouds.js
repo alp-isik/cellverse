@@ -1,23 +1,22 @@
-// The clouds, in a picture of their own behind the land. The screen paints the rest of the sky: its colors, the sun,
-// the moon and the stars (shaders.js). It gets the clouds again only when one of them moved by a pixel.
+// The clouds of the lake for a screen without a graphics card (flat-screen.js): painted pieces, in a picture of their own
+// behind the land. It gets them again only when one of them moved by a pixel. All others have cloud-maker.js.
 
 import { CLOUD_TONES, LAYER, LAYER_SIZE } from "./numbers.js";
 import { WIDTH } from "./grid.js";
 import { wrap } from "../../core/math.js";
 import { getDither, step } from "./math.js";
 
-// Where the clouds are, in units: x, the row of their flat bottom, and how far they drift each second. when: "always",
-// "low" for the streaks of a low sun, or "more" for a partly cloudy sky. A covered one has a deck of its own (deckOver in
-// shaders.js). A cloud that comes grows out of a very small one, and one that goes shrinks again. The high ones are fast,
-// the far ones low and slow: they stand behind the mountains.
+// Where the clouds are, in units: x, the row of their flat bottom, and how far they drift each second. when: "some" from the
+// first clouds on, "low" for the streaks of a low sun, or "more" for a partly cloudy sky. A cloud that comes grows out of a
+// very small one, and one that goes shrinks again. The high ones are fast, the far ones low and slow.
 const PLACES = [
-  { name: "streakLong", x: 60, bottom: 26, speed: 0.95, when: "always", isThin: true },
-  { name: "streakMiddle", x: 420, bottom: 18, speed: 1.1, when: "always", isThin: true },
-  { name: "cloudTower", x: 322, bottom: 128, speed: 0.22, when: "always" },
-  { name: "cloudRagged", x: 20, bottom: 72, speed: 0.6, when: "always" },
-  { name: "cloudSoft", x: 500, bottom: 52, speed: 0.8, when: "always" },
-  { name: "cloudTiny", x: 262, bottom: 34, speed: 0.7, when: "always" },
-  { name: "cloudLow", x: 690, bottom: 100, speed: 0.36, when: "always" },
+  { name: "streakLong", x: 60, bottom: 26, speed: 0.95, when: "some", isThin: true },
+  { name: "streakMiddle", x: 420, bottom: 18, speed: 1.1, when: "some", isThin: true },
+  { name: "cloudTower", x: 322, bottom: 128, speed: 0.22, when: "some" },
+  { name: "cloudRagged", x: 20, bottom: 72, speed: 0.6, when: "some" },
+  { name: "cloudSoft", x: 500, bottom: 52, speed: 0.8, when: "some" },
+  { name: "cloudTiny", x: 262, bottom: 34, speed: 0.7, when: "some" },
+  { name: "cloudLow", x: 690, bottom: 100, speed: 0.36, when: "some" },
   { name: "streakLong", x: 120, bottom: 96, speed: 0.3, when: "low" },
   { name: "streakMiddle", x: 430, bottom: 78, speed: 0.4, when: "low" },
   { name: "streakShort", x: 330, bottom: 112, speed: 0.25, when: "low" },
@@ -28,18 +27,18 @@ const PLACES = [
 
 // How much of a new cloud is there: from no cloud at the first number to all of it at the second. Of the cover of the sky,
 // and for the streaks of how low the sun is.
-const COMES = { more: [0.12, 0.48], low: [0.3, 0.38] };
+const COMES = { some: [0.05, 0.25], more: [0.3, 0.48], low: [0.3, 0.38] };
 // How big a cloud is when it begins, next to its full size.
 const YOUNG = 0.12;
 
-// places: another list like PLACES, for a view with a bigger sky. size: a far cloud is smaller than its painting.
-export function makeClouds(pieces, grid, bottomRow, places = PLACES) {
+export function makeFlatClouds(pieces, grid, bottomRow) {
   const { unit, stride, margin, getIndex } = grid;
   const height = bottomRow * unit;
   const field = new Uint16Array(stride * height);
   const pictures = new Map();
-  const clouds = places.map((place) => ({ ...place, ...getCloud(place.name, place.isThin) }));
-  let last = "";
+  const clouds = PLACES.map((place) => ({ ...place, ...getCloud(place.name, place.isThin) }));
+  // Nothing is drawn yet: also a sky with no cloud is a picture that the screen needs.
+  let last = null;
 
   function getCloud(name, isThin = false) {
     const key = name + isThin;
@@ -98,9 +97,9 @@ export function makeClouds(pieces, grid, bottomRow, places = PLACES) {
     };
   }
 
-  // A cloud that is far away or not full grown: the same picture, smaller, on the same flat bottom.
-  function drawSmall({ numbers, width, height: rows, share, size: most = 1 }, left, bottom) {
-    const size = most * (YOUNG + (1 - YOUNG) * share);
+  // A cloud that is not full grown: the same picture, smaller, on the same flat bottom.
+  function drawSmall({ numbers, width, height: rows, share }, left, bottom) {
+    const size = YOUNG + (1 - YOUNG) * share;
     const own = width * unit;
     const wide = Math.round(own * size);
     const from = left + Math.round((own - wide) / 2);
@@ -125,9 +124,9 @@ export function makeClouds(pieces, grid, bottomRow, places = PLACES) {
   // sky they cover, from 0 to 1. Gives true when the picture is another one than before.
   function draw(travel, { lowSun, amount }, { clouds: shift }) {
     const shares = {
-      always: 1,
-      // A covered sky has no light for them.
-      low: step(lowSun, ...COMES.low) * (1 - step(amount, 0.5, 0.7)),
+      some: step(amount, ...COMES.some),
+      // A clear sky has none, and a covered one has no light for them.
+      low: step(lowSun, ...COMES.low) * step(amount, ...COMES.some) * (1 - step(amount, 0.5, 0.7)),
       more: step(amount, ...COMES.more),
     };
     const shown = clouds
@@ -147,7 +146,7 @@ export function makeClouds(pieces, grid, bottomRow, places = PLACES) {
     last = now;
     field.fill(0);
     shown.forEach((cloud, i) => {
-      if (cloud.share < 1 || cloud.size < 1) {
+      if (cloud.share < 1) {
         drawSmall(cloud, places[i], Math.round(cloud.bottom * unit));
         return;
       }

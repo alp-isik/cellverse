@@ -22,8 +22,8 @@ uniform vec3 uPathColor;
 uniform float uFresh, uTurned, uFallen, uDry, uSnowed, uIce, uAt;
 // How dark the shadows of clouds are on the land, from 0 to 1.
 uniform float uCloudShade;
-// How far the wind has carried the clouds, for their shadows, and how many clouds there are.
-uniform vec2 uCloudDrift;
+// How far the wind has carried the shadows of the clouds (across and away, in bottoms), and how much of the sky the clouds fill.
+uniform vec3 uCloudDrift;
 // How much of the sky the fog hides, from 0 to 1.
 uniform float uSkyFog;
 // How strong the light waves are that the wind sends over a plain of grass: 0 is none.
@@ -159,7 +159,7 @@ vec2 windPush(vec2 u) {
   float bough = swing(1.5, 2.1, u / 52.0);
   float twig = swing(3.1, 4.3, u / 16.0 + 20.0);
   float leaf = swing(7.7, 10.6, u / 5.0 + 50.0);
-  float across = 2.3 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + 0.75 * gust) + 0.62 * twig * (0.16 + gust) + 0.42 * leaf * (0.05 + gust);
+  float across = uWindSide * 2.3 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + 0.75 * gust) + 0.62 * twig * (0.16 + gust) + 0.42 * leaf * (0.05 + gust);
   float down = 0.34 * gust * bough + 0.3 * cos(uTime * 2.3 + 14.0 * noise(u / 13.0 + 8.0)) * (0.16 + gust) + 0.36 * leaf * (0.05 + gust);
   return vec2(across, down);
 }
@@ -209,8 +209,8 @@ vec2 inHeat(vec2 u) {
 vec3 sandOver(vec3 day, vec2 u, float away) {
   vec2 place = floorPlace(u.x, away);
   float gust = windAt(u.x);
-  float lane = noise(vec2(place.x * 1.1 - uTime * 0.9, place.y * 7.0 + 0.5 * sin(place.x * 2.0)));
-  float grain = noise(vec2(place.x * 5.0 - uTime * 3.4, place.y * 23.0));
+  float lane = noise(vec2(uWindSide * place.x * 1.1 - uTime * 0.9, place.y * 7.0 + 0.5 * sin(place.x * 2.0)));
+  float grain = noise(vec2(uWindSide * place.x * 5.0 - uTime * 3.4, place.y * 23.0));
   float streak = smoothstep(0.55, 0.85, lane * 0.62 + grain * 0.38 + 0.16 * (gust - 0.4));
   return mix(day, vec3(1.0, 0.87, 0.64) * (0.35 + 0.65 * lightness(day) / 0.75), 0.75 * streak * uSandDrift);
 }
@@ -292,7 +292,7 @@ void main() {
     if (kind == GRASS && uGrassWaves > 0.0) {
       // The wind lays the blades down, and their light sides run over the plain.
       vec2 place = floorPlace(u.x, awayOf(far));
-      float gust = noise(vec2(place.x * 0.8 - uTime * 0.42, place.y * 0.35)) * 0.7 + noise(vec2(place.x * 2.6 - uTime * 1.1, place.y * 1.1)) * 0.3;
+      float gust = noise(vec2(uWindSide * place.x * 0.8 - uTime * 0.42, place.y * 0.35)) * 0.7 + noise(vec2(uWindSide * place.x * 2.6 - uTime * 1.1, place.y * 1.1)) * 0.3;
       // On a far slope they would only be stripes.
       float seen = 1.0 - smoothstep(6.0, 13.0, awayOf(far));
       day *= 1.0 + uGrassWaves * seen * (smoothstep(0.42, 0.78, gust) - 0.3) * windAt(u.x);
@@ -317,12 +317,15 @@ void main() {
   }
   // The snow and the ice take the color of the northern lights over them.
   if (uGreenShine > 0.0) c += vec3(0.015, 0.105, 0.055) * uGreenShine * smoothstep(0.1, 0.36, lightness(c)) * (0.6 + 0.4 * sin(u.x * 0.011 + uTime * 0.06));
-  // Shadows of clouds wander over sea and land.
-  float open = uBeams * (1.0 - uLowSun) * (1.0 - uCover) * uCloudShade;
+  // Shadows of clouds wander over sea and land: as many as there are clouds, and none under a clear sky. When one goes before
+  // the sun of the picture, all of the land gets duller.
+  float open = uBeams * (1.0 - uLowSun) * (1.0 - uCover) * uCloudShade * smoothstep(0.02, 0.2, uCloudDrift.z);
+  if (uIsSun && uBeams > 0.0) c *= 1.0 - vec3(0.2, 0.17, 0.11) * hiddenSun() * uBeams * (1.0 - uCover);
   if (open > 0.0) {
-    vec2 place = floorPlace(u.x, awayOf(far)) * vec2(0.55, 0.4) - vec2(uCloudDrift.x, 0.0);
+    vec2 place = (floorPlace(u.x, awayOf(far)) - uCloudDrift.xy) * vec2(0.55, 0.4);
     // Their edges change on the way, like the clouds.
-    float shade = smoothstep(0.56 - 0.1 * uCloudDrift.y, 0.7 - 0.1 * uCloudDrift.y, noise(place + vec2(0.0, uTime * 0.002)) * 0.72 + noise(place * 3.1 + vec2(5.0, uTime * 0.013)) * 0.28);
+    float most = mix(0.72, 0.44, uCloudDrift.z);
+    float shade = smoothstep(most, most + 0.12, noise(place + vec2(0.0, uTime * 0.002)) * 0.72 + noise(place * 3.1 + vec2(5.0, uTime * 0.013)) * 0.28);
     c *= 1.0 - vec3(0.3, 0.26, 0.17) * shade * open * (1.0 - smoothstep(0.55, 0.8, far));
   }
   c = airOver(c, far, u);

@@ -1,5 +1,5 @@
-// The sky of a whole painting: the same colors, stars, moon and lightning as over the lake (engine/shaders.js). The
-// clouds are sprites here.
+// The sky of a whole painting: the same colors, stars, moon and lightning as over the lake (engine/shaders.js). It is
+// lower, so it has values of its own.
 
 import { SKY_PARTS } from "../../engine/shaders.js";
 

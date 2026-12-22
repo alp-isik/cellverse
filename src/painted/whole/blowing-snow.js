@@ -1,5 +1,6 @@
 // The wind blows loose snow over the ground in long low streaks.
 
+import { WIDTH } from "../engine/grid.js";
 import { clamp, getRandom, step } from "../engine/math.js";
 import { MODE } from "./kinds.js";
 
@@ -9,7 +10,7 @@ const STREAK_SPEED = 6.2;
 
 // top and bottom: the rows of the ground where it blows. floor: see standing.js.
 export function drawBlowingSnow(stage, floor, { top, bottom }, now) {
-  const { time, windTravel, weather, season, getWind, hour } = now;
+  const { time, windTravel, windSide, weather, season, getWind, hour } = now;
   const power = step(season.snow, 0.2, 0.6) * step(weather.wind, 0.7, 1.7);
   if (power === 0) {
     return;
@@ -19,7 +20,8 @@ export function drawBlowingSnow(stage, floor, { top, bottom }, now) {
     const meter = floor.getMeter(foot);
     const way = 900;
     // It goes as far as the wind went: a new wind only changes the speed from now on.
-    const x = ((getRandom(i, 112) * way + windTravel * STREAK_SPEED * meter) % way) - 130;
+    const along = ((getRandom(i, 112) * way + windTravel * STREAK_SPEED * meter) % way) - 130;
+    const x = windSide < 0 ? WIDTH - along : along;
     stage.add({
       piece: i % 3 === 0 ? "streakLong" : "streakMiddle",
       x,

@@ -31,9 +31,14 @@ import {
 import { getSnowfallShare } from "../world/weather/snow.js";
 import { getStrike } from "../world/weather/thunder.js";
 import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js";
-import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weather/wind.js";
+import {
+  getWindSpeed,
+  getWindTravel,
+  getWindWay,
+  isTooStormyToBeOut,
+} from "../world/weather/wind.js";
 import { getDrift } from "./engine/depth.js";
-import { DAY_SECONDS, clamp } from "./engine/math.js";
+import { DAY_SECONDS, clamp, step } from "./engine/math.js";
 import { getSeason } from "./engine/season.js";
 import { getLitWindows, getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
@@ -63,16 +68,32 @@ const LONGEST_STEP_SECONDS = 0.1;
 // The weather for the painted view, from the look of a weather (see WEATHER_LOOKS in world/weather/weather.js) and the
 // wind in km/h. A half cloudy sky is still blue: it gets more clouds, and only a covered one turns grey.
 export function getPaintedWeather(look, windSpeed, isStormy) {
-  const { cloudCover, rain, snow, hail, fog } = look;
-  const cover = cloudCover <= 0.5 ? cloudCover * 0.36 : 0.18 + (cloudCover - 0.5) * 1.54;
+  const { cloudCover, rain, snow, hail, fog, storm = look.thunder ? 1 : 0 } = look;
+  // Nothing falls out of a blue sky, and fog hides all of it.
+  const clouds = Math.max(cloudCover, step(rain + snow + hail, 0, 0.1), step(fog, 0, 0.6));
+  const cover = clouds <= 0.5 ? clouds * 0.36 : 0.18 + (clouds - 0.5) * 1.54;
   return {
     cover,
-    clouds: cloudCover,
+    clouds,
+    highClouds: look.highClouds ?? 0,
     rain,
     snow,
     hail,
     fog,
+    // Drops and flakes in the air hide what is far away. In a storm the wind keeps it clearer.
+    veil:
+      0.16 * step(rain, 0, 0.1) * (1 - step(rain, 0.3, 0.6)) +
+      0.24 * step(rain, 0.55, 1) * (1 - 0.7 * storm) +
+      0.08 * step(snow, 0, 0.3) +
+      0.4 * step(snow, 0.35, 1),
+    lumps: getLumps(rain, snow, Math.max(storm, hail)) * (1 - step(fog, 0, 0.6)),
+    // How light the grey is: before snow it is pale, and in rain dark.
+    paleness:
+      0.1 * (1 - step(rain, 0, 0.5)) + 0.16 * step(snow, 0, 0.4) - 0.24 * step(snow, 0.4, 1),
     wind: Math.min(2.3, 0.3 + windSpeed * 0.045),
+    // The side it blows to.
+    side: (look.windAcross ?? 1) < 0 ? -1 : 1,
+    slant: getFallSlant(windSpeed, look.windAcross ?? 1),
     isStormy,
   };
 }
@@ -89,6 +110,23 @@ export function getMoonPlace(hour, sunTimes, moonPhase, dayOfYear = getDayOfYear
     moonHeight: getSunHeight(moonHour, moonTimes),
     moonAzimuth: getSunAzimuth(moonHour, moonTimes),
   };
+}
+
+// How clear the lumps of a covered sky are: a storm has heavy heaps, steady rain long dark folds, and a sky of drizzle or snow
+// is one grey sheet.
+function getLumps(rain, snow, storm) {
+  const dry = 0.55 - 0.25 * step(rain, 0, 0.12);
+  const wet = dry + 0.5 * step(rain, 0.2, 0.75);
+  return Math.max(storm, Math.min(1, wet) * (1 - 0.7 * step(snow, 0, 0.4)));
+}
+
+// Rain falls about 8 m/s, and near the ground it meets half of the wind that the service measures.
+const FALL_SPEED = 8;
+const MOST_SLANT = 0.8;
+
+// How far a drop goes to the side for each unit that it falls: over 0 to the right. windSpeed: in km/h. across: see getWindWay.
+export function getFallSlant(windSpeed, across) {
+  return across * Math.min(MOST_SLANT, (0.5 * windSpeed) / 3.6 / FALL_SPEED);
 }
 
 // The sky of an hour, in units of the painted view.
@@ -223,7 +261,9 @@ function getAurora(view, { colors, sunHeight }, look) {
 // The first lightning comes when most of the storm is there.
 const HAS_LIGHTNING = 0.6;
 
-// The lightning of a storm, in units: { x, seed, fade, flash }, or null between two strikes.
+const INSIDE_CLOUDS = 0.35;
+
+// The lightning of a storm, in units: { x, seed, fade, isInside, flash }, or null between two strikes.
 function getPaintedStrike(look, time) {
   if (look.storm < HAS_LIGHTNING) {
     return null;
@@ -233,7 +273,9 @@ function getPaintedStrike(look, time) {
     return null;
   }
   const x = 60 + 520 * pseudoRandom(number, 2);
-  return { x, seed: number % 1000, fade, flash: prefersLessMotion() ? 0 : FLASH * fade };
+  // Some lightning stays inside the clouds and only lights them up.
+  const isInside = pseudoRandom(number, 3) < INSIDE_CLOUDS;
+  return { x, seed: number % 1000, fade, isInside, flash: prefersLessMotion() ? 0 : FLASH * fade };
 }
 
 // The clock of everything that moves: it starts at the date and hour of the page, so each day and hour has other
@@ -286,6 +328,24 @@ function getDayOfYear() {
 const flow = makePictureFlow();
 let lastFlowMs = 0;
 
+// How far the wind has carried the clouds: { across, away } in seconds of a normal wind, and how far it has blown what is
+// small (blown). Each step goes the way that the wind blows then, so a new wind only changes the way from now on.
+let carried = null;
+
+function getCarried(cloudTravel, windTravel, { windAcross, windAway }, isAtOnce) {
+  if (carried === null || isAtOnce) {
+    const [across, away] = [cloudTravel * windAcross, cloudTravel * windAway];
+    carried = { across, away, blown: carried?.blown ?? 0 };
+  } else {
+    const more = cloudTravel - carried.cloudTravel;
+    carried.across += more * windAcross;
+    carried.away += more * windAway;
+    carried.blown += (windTravel - carried.windTravel) * windAcross;
+  }
+  Object.assign(carried, { cloudTravel, windTravel });
+  return { across: carried.across, away: carried.away, blown: carried.blown };
+}
+
 // What shows of the hour, the season and the weather in this frame: they come softly (see picture-flow.js).
 function getShownPicture({ view, season }, date, { hour, sunTimes, moonPhase }, isAtOnce) {
   const nowMs = performance.now();
@@ -293,6 +353,8 @@ function getShownPicture({ view, season }, date, { hour, sunTimes, moonPhase }, 
   lastFlowMs = nowMs;
   const look = getWeatherLook();
   const isStormy = isTooStormyToBeOut();
+  // Most views look to the sun of noon: to the south, and in the southern half of the world to the north.
+  const windWay = getWindWay(view.compass?.middle ?? (place.latitude >= 0 ? 180 : 0));
   const now = {
     hour,
     sunTimes,
@@ -300,6 +362,8 @@ function getShownPicture({ view, season }, date, { hour, sunTimes, moonPhase }, 
     look: {
       ...look,
       wind: getWindSpeed(),
+      windAcross: windWay.across,
+      windAway: windWay.away,
       storm: look.thunder ? 1 : 0,
       aurora: isAuroraTime(view, season) ? 1 : 0,
     },
@@ -324,6 +388,7 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
   const paintedSky = getPaintedSky(shown);
   const isDrifting = getPaintedSetting("camera") === "drift" && !prefersLessMotion();
   const windTravel = getWindTravel(worldSeconds) + (clockStart % 100000);
+  const cloudTravel = windTravel + shown.cloudPush;
   return {
     sky: paintedSky,
     // Who is out follows the clock of the page, and does not run through the hours with the light.
@@ -345,7 +410,9 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     weather: getPaintedWeather(look, look.wind, shown.isStormy),
     time,
     windTravel,
-    cloudTravel: windTravel + shown.cloudPush,
+    cloudTravel,
+    carried: getCarried(cloudTravel, windTravel, look, isAtOnce),
+    isCloudAtOnce: isAtOnce === true,
     aurora: getAurora(view, paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
     sight: view.isSky ? getSight(shown) : null,

@@ -73,16 +73,15 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 | `gulls.js`, `boats.js`                                                                         | Gulls that fly rounds, land on a perch and rest there (see Birds), boats that come and go with their wake                                                                                    |
 | `smoke.js`, `dust.js`, `butterflies.js`, `swallows.js`, `circling.js`, `percher.js`, `kite.js` | Smoke over a chimney, dust behind wheels and as a whirl, butterflies from flower to flower, swallows, big birds in the warm air, a bird that flies from perch to perch, a kite on its string |
 | `flyby.js`                                                                                     | A group of birds that crosses the picture                                                                                                                                                    |
-| `clouds.js`, `shower.js`, `blowing-snow.js`, `leaves.js`, `big-wave.js`, `lighthouse.js`       | What their names say                                                                                                                                                                         |
+| `blowing-snow.js`, `leaves.js`, `big-wave.js`, `lighthouse.js`                                 | What their names say                                                                                                                                                                         |
 
 ### Everything that moves
 
-- **One wind** (`engine/wind.js`). `now.getWind(x)` is how strong it blows at a column now, and `now.getCarry(x, since)` how far it has carried something since a time. Smoke, leaves and spray use the second one, so nothing jumps back when a gust is over.
+- **One wind** (`engine/wind.js`). It blows to the side that the real wind blows to (`getWindWay` in `world/weather/wind.js`): we look to the south, and in the southern half of the world to the north. In a shader `uWindSide` is 1 or -1, and `downwind(u.x)` turns a pattern around that drifts. `now.getWind(x)` is how strong it blows at a column now, and `now.getCarry(x, since)` how far it has carried something since a time. Smoke, leaves and spray use the second one, so nothing jumps back when a gust is over.
 - **Plants** bend in the shader of the land (`windPush`): boughs slowly, twigs faster, leaves tremble, and a gust runs over the picture. `sway` of the mask says how loose a plant is, and every other plant moves a bit too.
 - **Never give a place a speed of its own**, like `sin(uTime * noise(u))`. The clock counts the seconds of the day, so neighbors drift apart, and after an hour a tree is dust. Mix 2 fixed speeds (`swing`), or let a flow start again every few seconds in 2 pictures that take turns (`runDown` in `shaders/stream.js`).
 - **Nothing that depends on the distance may go into a noise** near the horizon: one row there holds many meters, and it shows as thin columns. Fade it out with `near`.
 - **What code adds has the pixels of a painting**: `inGrain(u)` gives the middle of the painted pixel. Snow, the sun, the moon, mist, glitter and the covered sky use it.
-- **A covered sky** is one deck of clouds for all views (`deckOver` in `engine/shaders.js`). The single clouds before it get thin.
 - **Compare with a film of the real thing**, not with a still. A wave runs up in 2 to 3 seconds and drains in 5 or more.
 
 ### People, animals and birds
@@ -105,7 +104,12 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 - **The high dry land** (`getHighLandYear`) gets green with the rain of a month and of the one before it, freezes with the frost, and has little snow. Places in the rain shadow of the Himalaya stay bare: the climate grid has too much rain there.
 - **The tundra** (`getTundraYear`): snow under 1.5 °C, red leaves when the warmest month is over, and ice that grows with the frost of the sea or of a lake, and goes months later. A short list says where a current keeps the sea open or brings ice.
 - **One painting for 2 lands** works when it holds only what both have. What belongs to one of them (the house, the animals, the flags) is a sprite, and `getLand` in `life.js` says which one a place gets.
-- **A covered sky is a deck of clouds**, made in code (`deckOver` in `engine/shaders.js`), the same in every view: lumps that grow until the last blue holes close, with dark thick parts and light gaps, flat toward the horizon. The single painted clouds melt into it.
+- **The sky is made in code, and is the same in every view.** Never add a painted cloud. A view only says where its sky ends (`skyRow` or `horizon`), and `skyStretch` shows more of a sky in a low strip.
+  - Single clouds are real shapes in the air (`engine/cloud-shaders.js`): a flat foot at 1.15 km, heaps that grow with the size of the cloud, light that goes 5 steps through them. The wind carries them, and they grow and melt. Their picture has the painted pixels of the view, and is made in 10 strips over 10 frames (`engine/cloud-maker.js`), so it costs little.
+  - Thin clouds high up are 2 patterns in the same picture: threads of ice, and rows of small fleecy ones.
+  - A covered sky is a deck (`deckOver` in `engine/shaders.js`). `lumps` says how clear its folds are: a storm has all of them, steady rain most, a grey day some, and snow and fog nearly none.
+  - `getPaintedWeather` in `painted-state.js` turns the weather into these numbers, and `getCloudValues` in `engine/lights.js` gives them to the shaders.
+  - Without a graphics card the lake shows painted clouds (`engine/flat-clouds.js`).
 - **A change is never a cut, and never comes in patches.** The hour, the weather and the season go softly to where they should be (`picture-flow.js`): clouds before rain, flakes before white ground, leaves turn before they fall. So everything in `life.js` must look right at every value between, also `weather.rain` 0.1. Another place fades in as a whole.
 - **The art loads when the view is needed**, and only when the land and the climate of the place are read: before that the view is a guess. While it is on its way, only the sky shows. When it does not load, the drawn scene does, and the view tries again after 4 seconds, then 8, 16 and so on.
 - **3 views stay ready** (`MOST_READY` in `painted-pictures.js`), the most that a tour has. A view holds about 50 MB of the graphics card, so an older one gives it back.
@@ -144,9 +148,9 @@ What to know:
 
 # The sky view
 
-`?view=sky` is for a place that has no true painting of its own: its real sky over a low, dark, quiet line of land. It has no art of its own but the clouds of the lake park, so it is there at once. `src/painted/sky/` has the scene, its shader and the stars.
+`?view=sky` is for a place that has no true painting of its own: its real sky over a low, dark, quiet line of land. It has no art at all, so it is there at once. `src/painted/sky/` has the scene, its shader and the stars.
 
-- **The sky is the one of all painted views** (`SKY_PARTS` in `engine/shaders.js`): the light of the hour, the deck of clouds, rain, snow, hail, fog and lightning. A better sky there is a better sky everywhere.
+- **The sky is the one of all painted views** (`SKY_PARTS` in `engine/shaders.js`): the light of the hour, the clouds, rain, snow, hail, fog and lightning. A better sky there is a better sky everywhere.
 - **The stars are true** (`stars.js`): about 170 bright ones where they really stand, for the latitude, the date and the hour, seen to the south, or to the north below the equator. A new star is a line in the list. The milky way lies where it is too.
 - **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, water, and a town with as many lights as it has people. A big town lights the air and hides the small stars.
 

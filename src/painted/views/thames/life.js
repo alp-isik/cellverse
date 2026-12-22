@@ -1,11 +1,10 @@
-// What lives at the Thames in London: Big Ben shows the real time, the windows go on and off by the hour, buses and cabs
-// drive over the bridge, boats go under it, the river follows the moon, and gulls live on the lamps. Nobody stands near us: the
-// place itself is alive. It follows from the clock alone.
+// What lives at the Thames in London: Big Ben shows the real time, the windows go on and off by the hour, one
+// boat at a time goes under the bridge, the river follows the moon, and gulls live on the lamps. Nobody stands near us: the
+// place itself is alive. The traffic on the bridge rests (resting.js). It follows from the clock alone.
 
 import { clamp, getNoise } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawHands } from "../../whole/clock-hands.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { drawFlag } from "../../whole/flag.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
@@ -38,18 +37,6 @@ const ARCHES = [
   { x: 334, y: 226, radius: 17 },
   { x: 376, y: 224, radius: 12 },
   { x: 406, y: 222, radius: 8 },
-];
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 330, y: 92, size: 0.9, speed: 0.45, from: 0 },
-  { piece: "cloudTiny", x: 560, y: 146, size: 0.8, speed: 0.35, from: 0 },
-  { piece: "cloudTower", x: 830, y: 120, size: 0.8, speed: 0.5, from: 0 },
-  { piece: "streakLong", x: 130, y: 44, size: 1, speed: 0.7, from: 0.15 },
-  { piece: "cloudRagged", x: 1010, y: 80, size: 0.95, speed: 0.55, from: 0.3 },
-  { piece: "streakMiddle", x: 600, y: 30, size: 1.2, speed: 0.8, from: 0.3 },
-  { piece: "cloudLow", x: 690, y: 160, size: 0.85, speed: 0.35, from: 0.4 },
-  { piece: "cloudTower", x: 420, y: 62, size: 1.05, speed: 0.6, from: 0.5 },
-  { piece: "cloudRagged", x: 60, y: 140, size: 1, speed: 0.45, from: 0.55 },
 ];
 
 const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
@@ -153,10 +140,11 @@ export function makeLife({ stage, art }) {
     const weekday = getWeekday(time);
     const tide = getTide(clock, moonPhase);
     const now = { ...state, wet: getWet(state), tide };
-    drawClouds(stage, CLOUDS, now);
     drawClock(now);
     drawFlag(stage, FLAG, now);
-    drawTraffic(stage, now);
+    if (now.shows("traffic")) {
+      drawTraffic(stage, now);
+    }
     const isRough = isRoughWeather(weather);
     const outside = {
       clock,

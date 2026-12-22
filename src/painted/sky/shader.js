@@ -16,11 +16,10 @@ precision highp int;
 precision highp usampler2D;
 out vec4 color;
 uniform ivec2 uSize;
-uniform int uUnit, uMargin, uHorizon;
+uniform int uUnit, uHorizon;
 uniform bool uFine;
 uniform float uTime, uWind[${WIND_POINTS}];
-uniform usampler2D uClouds;
-uniform sampler2D uCloudColors, uStars;
+uniform sampler2D uStars;
 uniform vec3 uMist, uPathColor;
 uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
 // Where we stand and look: sine and cosine of the latitude, 1 to the south and -1 to the north, and how far the stars have
@@ -139,22 +138,9 @@ vec3 heavenAt(ivec2 p, vec2 u) {
     vec4 moon = moonAt(q);
     c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
   }
-  c = deckOver(c, p, u);
-  // The town lights the deck over it from below.
-  return c + vec3(0.5, 0.32, 0.16) * dome * uDeck.x * 0.55;
-}
-
-vec3 cloudsOver(vec3 c, ivec2 p, vec2 u) {
-  if (p.y >= textureSize(uClouds, 0).y) return c;
-  uint number = texelFetch(uClouds, ivec2(p.x + uMargin, p.y), 0).r;
-  if (number == 0u) return c;
-  vec4 cloud = texelFetch(uCloudColors, ivec2(int(number & 63u), 0), 0);
-  // The sun lights the clouds around it, most of all through their thin edges.
-  float near = uPower * (uIsSun ? 1.0 : 0.6) * exp(-length(u - uDisc.xy) / 74.0);
-  cloud.rgb = mix(cloud.rgb, uGlow, near * 0.55);
-  // Far away they are paler.
-  cloud.rgb = mix(cloud.rgb, uBands[7], 0.45 * smoothstep(LEVEL - 90.0, LEVEL, u.y));
-  return mix(c, cloud.rgb, cloud.a);
+  c = deckOver(cloudsOver(c, p, u), p, u);
+  // The town lights the clouds over it from below.
+  return c + vec3(0.5, 0.32, 0.16) * dome * max(uDeck.x, cloudLayer(u, 0).a * uHasClouds) * 1.15;
 }
 
 // ---- The land
@@ -228,7 +214,7 @@ vec3 waterAt(ivec2 p, vec2 u, float shore) {
   float ripple = wave * 0.65 + fine * 0.35;
   // The water shows the sky over the horizon, pulled long.
   vec2 q = vec2(u.x + ripple * 26.0 * (0.4 + gust), LEVEL - 6.0 - down * 3.4 - ripple * 30.0);
-  vec3 c = deckOver(skyBand(q, p), p, q) * mix(vec3(0.62, 0.7, 0.82), vec3(0.42, 0.5, 0.66), near);
+  vec3 c = deckOver(cloudsOver(skyBand(q, p), p, q), p, q) * mix(vec3(0.62, 0.7, 0.82), vec3(0.42, 0.5, 0.66), near);
   // The path of the sun or the moon: broken pieces of light, wider toward us.
   float half_ = 6.0 + 1.1 * down + 8.0 * uLowSun;
   float path = exp(-pow((u.x - uDisc.x + ripple * 22.0) / half_, 2.0)) * uPower * (1.0 - uCover);
@@ -276,10 +262,10 @@ void main() {
       if (inside.x > 0.3 && inside.y > 0.35 && random(window + ivec2(turn * 7, 3)) < 0.3) c = mix(c, mix(vec3(1.0, 0.7, 0.36), vec3(0.86, 0.92, 1.0), step(0.8, random(window + 2))), uTown.w * 0.85);
     }
   } else {
-    c = cloudsOver(heavenAt(p, u), p, u);
+    c = heavenAt(p, u);
     c = boltAt(c, vec2(u.x, u.y * 0.62));
     // A far shower hangs under the deck as a grey veil.
-    if (uRain > 0.0) c = mix(c, uDeckDark * 1.1, 0.4 * uRain * smoothstep(0.45, 0.8, noise(vec2((u.x + u.y * 0.22) / 74.0 - uTime * 0.012, 3.0))) * smoothstep(150.0, LEVEL, u.y));
+    if (uRain > 0.0) c = mix(c, uDeckDark * 1.1, 0.4 * uRain * smoothstep(0.45, 0.8, noise(vec2((u.x - u.y * uSlant) / 74.0 - uBlown * 0.03, 3.0))) * smoothstep(150.0, LEVEL, u.y));
     if (u.y > ridge) c = landColor(mix(grass, vec3(0.32, 0.32, 0.36), uLand.x) * 0.8, 0.16, uLand.z * smoothstep(0.0, 26.0, LEVEL - u.y));
   }
   if (uTown.w > 0.0 && u.y > middle - 60.0 && u.y < middle + 9.0) {
@@ -290,11 +276,11 @@ void main() {
     if (uTown.z > 0.2) c += vec3(1.0, 0.12, 0.08) * uTown.w * smoothstep(0.0, 0.5, sin(uTime * 1.9)) * exp(-length(u - mast) / 0.9);
   }
   // Mist lies on the fields in the morning, and fog takes the land first.
-  float low = exp(-pow((u.y - LEVEL - 8.0) / 15.0, 2.0)) * clamp(noise(vec2(u.x / 80.0 - uTime * 0.012, u.y / 16.0)) * 2.2 - 0.6, 0.0, 1.0);
+  float low = exp(-pow((u.y - LEVEL - 8.0) / 15.0, 2.0)) * clamp(noise(vec2(downwind(u.x) / 80.0 - uTime * 0.012, u.y / 16.0)) * 2.2 - 0.6, 0.0, 1.0);
   if (u.y < frontTop) c = mix(c, uMist, 0.5 * low * uMistAmount);
   if (uFog > 0.0) {
     float thick = u.y > frontTop ? 0.34 : mix(0.74, 0.96, smoothstep(LEVEL - 230.0, LEVEL - 10.0, u.y));
-    float bank = 0.85 + 0.3 * noise(vec2((u.x - uTime * 4.0) / 90.0, u.y / 34.0));
+    float bank = 0.85 + 0.3 * noise(vec2((downwind(u.x) - uTime * 4.0) / 90.0, u.y / 34.0));
     c = mix(c, uMist, min(0.97, risenFog(u) * thick * bank));
   }
   if (uRain > 0.0) c = rainAt(c, u);

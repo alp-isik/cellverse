@@ -3,7 +3,6 @@
 
 import { getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { drawFlyby } from "../../whole/flyby.js";
 import { drawLeaves } from "../../whole/leaves.js";
@@ -14,18 +13,6 @@ const RED = [1, 0.16, 0.1];
 const BLUE = [0.36, 0.42, 1];
 const PINK = [1, 0.28, 0.5];
 const FAR = getDepth(39);
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 420, y: 62, size: 0.8, speed: 0.35, from: 0 },
-  { piece: "cloudTiny", x: 640, y: 96, size: 0.7, speed: 0.3, from: 0 },
-  { piece: "cloudTower", x: 850, y: 84, size: 0.62, speed: 0.4, from: 0 },
-  { piece: "cloudTiny", x: 250, y: 108, size: 0.6, speed: 0.28, from: 0 },
-  { piece: "streakLong", x: 200, y: 26, size: 0.9, speed: 0.6, from: 0.1 },
-  { piece: "streakMiddle", x: 560, y: 18, size: 1.1, speed: 0.7, from: 0.2 },
-  { piece: "cloudRagged", x: 1010, y: 66, size: 0.8, speed: 0.45, from: 0.3 },
-  { piece: "cloudLow", x: 330, y: 112, size: 0.7, speed: 0.3, from: 0.4 },
-  { piece: "cloudTower", x: 640, y: 60, size: 0.9, speed: 0.5, from: 0.5 },
-];
 
 // The hawthorn is white in May, when the year stands here (see engine/season.js), and its berries are red from late summer on.
 const BLOSSOM = { from: 0.3, full: 0.48, last: 0.74, gone: 0.9 };
@@ -138,7 +125,6 @@ export function makeLife({ stage }) {
 
   function draw(now) {
     const { clock, hour, season, weather } = now;
-    drawClouds(stage, CLOUDS, now);
     drawPlane(now);
     drawCityLights(now);
     const outside = { clock, night: hour.night, isRough: isRoughWeather(weather) };

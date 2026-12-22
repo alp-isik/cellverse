@@ -50,7 +50,7 @@ export function makeBoat(view, { land, field, screen, grid, piece, layer }) {
   // Gives { rings, values }: values are for the shader.
   function draw({ time, season, weather, shifts }) {
     const isAfloat = season.ice < FROZEN;
-    const wind = getWind(boat.left / unit + 80, time, weather.wind);
+    const wind = getWind(boat.left / unit + 80, time, weather.wind, weather.side);
     const move = getBoatMove(time, wind, isAfloat);
     const shift = shifts.getRow(boat.foot);
     const middle = {

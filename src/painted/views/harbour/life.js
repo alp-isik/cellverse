@@ -3,7 +3,6 @@
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
@@ -22,18 +21,6 @@ export const LAMPS = [
 // The columns of the lights along the far shore, and their row.
 const SHORE_LIGHTS = [148, 176, 206, 247, 262, 291, 322, 349, 371];
 const SHORE_ROW = 227.5;
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 330, y: 92, size: 1, speed: 0.5, from: 0 },
-  { piece: "cloudTiny", x: 520, y: 152, size: 0.9, speed: 0.4, from: 0 },
-  { piece: "cloudTower", x: 800, y: 128, size: 0.85, speed: 0.55, from: 0 },
-  { piece: "streakLong", x: 130, y: 54, size: 1, speed: 0.8, from: 0.15 },
-  { piece: "cloudRagged", x: 990, y: 84, size: 1, speed: 0.6, from: 0.3 },
-  { piece: "streakMiddle", x: 560, y: 34, size: 1.2, speed: 0.9, from: 0.3 },
-  { piece: "cloudLow", x: 690, y: 176, size: 0.9, speed: 0.4, from: 0.4 },
-  { piece: "cloudTower", x: 420, y: 66, size: 1.1, speed: 0.7, from: 0.5 },
-  { piece: "cloudRagged", x: 60, y: 150, size: 1.1, speed: 0.5, from: 0.55 },
-];
 
 const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 
@@ -326,7 +313,6 @@ export function makeLife({ stage, art, screen }) {
     const now = { ...state, wet: getWet(state) };
     const { time, hour, weather } = now;
     const isRough = isRoughWeather(weather);
-    drawClouds(stage, CLOUDS, now);
     drawGulls(now);
     drawCrane(now);
     for (const event of getMoments(moments, time, { night: hour.night, isRough }, now.shows)) {

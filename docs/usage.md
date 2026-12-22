@@ -68,8 +68,9 @@ The browser remembers the time format and the keys.
 - `?season=winter` shows a season: `spring`, `summer`, `autumn` or `winter`. The date moves to a day in the middle of that season, like a season button, so summer gets long days and winter gets short ones.
 - `?scene=...` shows a scene of the shown season, like the harbour in a big city with summer all year (`?scene=harbour`).
 - `?hour=23` starts the clock at an hour of today, for example `6.5` for 06:30.
-- `?weather=snow&temperature=-3` shows a test weather with a test temperature, also without the network.
-- `?wind=39` gives a wind in km/h, also with a test weather. From about 30 on, sand flies in the desert.
+- `?weather=snow&temperature=-3` shows a test weather with a test temperature, also without the network. A number is a [code of the weather service](https://open-meteo.com/en/docs), with its own amount: `1` a few thin clouds, `51` light drizzle, `65` heavy rain, `82` a cloudburst, `71` light snow, `75` heavy snow, `99` heavy hail.
+- `?clouds=80` covers 80% of the sky with low clouds. Only with `?weather=`.
+- `?wind=39` gives a wind in km/h, also with a test weather. From about 30 on, sand flies in the desert. `?windfrom=270` lets it come from the west.
 - `?tour=slow`, `?tour=fast` or `?tour=paused` starts the tour.
 - `?climate=mild` (no winter), `tropical` (summer all year) `wet` (a short mild winter, like Istanbul) `wetdry` (a wet and a dry season, like Bamako) `drysummer` (green in winter and gold in summer, like Izmir) or `amazon` (a rainforest with a rainy and a drier time, like Manaus) gives a test climate, `desert` the climate of Cairo (a hot desert), `steppe` and `coldsteppe` the climates of Ankara and Ulaanbaatar, and `polar` the one of Utqiagvik. `?scene=desert` or `?scene=dryHills` shows the desert or the dry summer hills, for example `?climate=desert&land=flat&scene=desert` or `?climate=wet&land=hills&season=summer&scene=dryHills`.
 - `?land=flat`, `hills`, `steep` or `river` gives test land: the mountains and the water of the place.

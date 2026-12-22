@@ -4,14 +4,22 @@
 
 import { makeBoat } from "./boat.js";
 import { getHour, makeColors } from "./colors.js";
-import { makeClouds } from "./clouds.js";
+import { makeFlatClouds } from "./flat-clouds.js";
 import { getShifts } from "./depth.js";
 import { makeField } from "./field.js";
 import { FADE_SECONDS } from "./graphics.js";
 import { makeFlatScreen } from "./flat-screen.js";
-import { makeGrid } from "./grid.js";
+import { WIDTH, makeGrid } from "./grid.js";
 import { makeLand } from "./land.js";
-import { getLamps, getMistAmount, getPaths, getSkyValues, toLight } from "./lights.js";
+import {
+  getCityGlow,
+  getCloudValues,
+  getLamps,
+  getMistAmount,
+  getPaths,
+  getSkyValues,
+  toLight,
+} from "./lights.js";
 import { DAY_SECONDS, clamp, toRgb } from "./math.js";
 import { createScreen } from "./screen.js";
 import { getShadowLight } from "./shadows.js";
@@ -21,6 +29,8 @@ import { makeFigures } from "../life/figures.js";
 import { makeLife } from "../life/life.js";
 
 const MOON_RADIUS = 11.5;
+// How long the lens is for the clouds, in units.
+const LENS = 480;
 const SUN_RADIUS = 13;
 // A low sun looks bigger.
 const LOW_SUN_RADIUS = 8;
@@ -49,9 +59,12 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     ramps: figures.ramps,
     critters: CRITTER_COLORS.map(toRgb),
   });
-  const screen = isFlat ? makeFlatScreen(canvas, grid) : await createScreen(canvas, grid);
+  const screen = isFlat
+    ? makeFlatScreen(canvas, grid)
+    : await createScreen(canvas, grid, view.water.top);
   const field = makeField(grid, view.ground.edge);
-  const clouds = makeClouds(pieces, grid, view.water.top);
+  // Without a graphics card the clouds are painted pieces.
+  const flatClouds = isFlat ? makeFlatClouds(pieces, grid, view.water.top) : null;
   const land = await makeLand(view, pieces, layers, grid);
   const boat = makeBoat(view, {
     land,
@@ -190,6 +203,22 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
   }
 
+  function drawClouds(state, disc, shifts) {
+    if (isFlat) {
+      const { weather, cloudTravel } = state;
+      const look = { lowSun: hour.lowSun, amount: weather.clouds };
+      if (flatClouds.draw(cloudTravel, look, shifts)) {
+        screen.setNumbers("uClouds", flatClouds.field, grid.stride);
+      }
+      return;
+    }
+    const eye = { row: view.horizon, lens: LENS, middle: WIDTH / 2 + shifts.clouds / unit };
+    screen.drawClouds(getCloudValues(state, hour, disc, eye), {
+      isAtOnce: state.isCloudAtOnce || fade === 0,
+      isQuick: state.isChanging,
+    });
+  }
+
   // The city on the far shore, or null.
   function updateCity({ city, litWindows }, shifts) {
     screen.setCity(city);
@@ -200,6 +229,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       uCityHaze: haze,
       uCityLit: litWindows,
       uCityCame: city?.came ?? 0,
+      uCityGlow: getCityGlow({ city, litWindows }, { left, width }, hour),
     };
   }
 
@@ -229,9 +259,8 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     const light = updateLand(state, shifts, isBusy);
     colors.cycle(hour, time);
     screen.setTable(colors.table, colors.cycled.from, colors.cycled.to);
-    if (clouds.draw(state.cloudTravel, { lowSun: hour.lowSun, amount: weather.clouds }, shifts)) {
-      screen.setNumbers("uClouds", clouds.field, grid.stride);
-    }
+    const disc = getDisc(sky);
+    drawClouds(state, disc, shifts);
     field.begin();
     const { rings, events, actors } = life.draw({
       time: state.time,
@@ -249,7 +278,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       ...getSkyValues(state, hour),
       uTime: time,
       uWaterShift: [shifts.getRow(view.water.top), shifts.getRow(view.water.bottom)],
-      uDisc: getDisc(sky),
+      uDisc: disc,
       uMistAmount: getMistAmount(state, hour),
       uMistRows: view.mistRows,
       ...getLamps(view.lamps, shifts, unit),

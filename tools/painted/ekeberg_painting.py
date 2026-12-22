@@ -18,7 +18,6 @@ from city_windows import (
 )
 from ekeberg_windows import HILL_STREETS, QUAY_LAMPS, WALLS
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
-from sky_sheets import CLOUD_SPRITES
 from whole_painting import SHEET_TOP, clean, make_noise, narrow, widen
 
 PAINTING = 'ekeberg.png'
@@ -26,10 +25,7 @@ BARE = 'ekeberg-bare.png'
 # The fjord is one level floor, 62 m under us: 1 bottom is 181 m.
 HORIZON = 125.8
 PARTS = {}
-SPRITES = {
-    **pick('islandBoatLeft', 'islandBoatRight', 'sail', 'oldSail', 'motorboat'),
-    **CLOUD_SPRITES,
-}
+SPRITES = pick('islandBoatLeft', 'islandBoatRight', 'sail', 'oldSail', 'motorboat')
 __all__ = [
     'BARE',
     'GREEN_SPRITES',

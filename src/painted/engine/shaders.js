@@ -3,6 +3,7 @@
 // window with sharp pixels.
 // Every place in "paint" is a whole pixel of the grid, counted from the top left. u is the same place in units.
 
+import { CLOUDS_OVER } from "./cloud-shaders.js";
 import { CYCLE, FAMILY, KIND, LAYER, LAYER_SIZE } from "./numbers.js";
 import { WIND_POINTS } from "./wind.js";
 
@@ -44,6 +45,10 @@ float soften(float amount, float steps, ivec2 p) {
 // The middle of the painted pixel that a place lies in. What code adds to a painting has the size of its pixels too.
 const float GRAIN = 1.25;
 vec2 inGrain(vec2 u) { return (floor(u * GRAIN) + 0.5) / GRAIN; }
+// The side that the wind blows to: 1 is right, -1 left. What drifts to the right in a pattern of noise goes to the left when
+// its place is mirrored.
+uniform float uWindSide;
+float downwind(float x) { return uWindSide < 0.0 ? 640.0 - x : x; }
 float windAt(float x) {
   float at = clamp(x / 640.0, 0.0, 1.0) * float(${WIND_POINTS - 1});
   int i = min(int(at), ${WIND_POINTS - 2});
@@ -65,6 +70,10 @@ uniform vec3 uBolt;
 // colors.
 uniform vec2 uDeck;
 uniform vec3 uDeckLight, uDeckDark;
+// How clear the lumps of the deck are, from 0 (one grey sheet) to 1 (a storm), and how much darker or lighter it is.
+uniform vec2 uDeckLook;
+// The colors of single clouds: their foot, their body, their lit top, and the light of a low sun on them.
+uniform vec3 uCloudDark, uCloudMiddle, uCloudLight, uCloudWarm;
 `;
 
 // Fog rises from the water and the ground: how much of it there is at a row, while it comes and goes. uFog: how thick it is
@@ -74,7 +83,7 @@ float risenFog(vec2 u) {
   if (uFogRise >= 1.0) return uFog;
   float top = mix(1.2, -0.55, uFogRise);
   // Its upper edge rolls: big soft lumps with small ones on them, that move with the air.
-  vec2 at = vec2((u.x - uTime * 7.0) / 62.0, u.y / 26.0 + uTime * 0.12);
+  vec2 at = vec2((downwind(u.x) - uTime * 7.0) / 62.0, u.y / 26.0 + uTime * 0.12);
   float bank = 0.6 * noise(at) + 0.28 * noise(at * 2.3 + 9.0) + 0.12 * noise(at * 5.1) - 0.5;
   return uFog * smoothstep(top - 0.08, top + 0.3, u.y / 360.0 + 0.42 * bank);
 }
@@ -205,6 +214,7 @@ vec3 auroraAt(vec2 u) {
 // A bolt of lightning, far away: a line that jumps from side to side on its way down.
 vec3 boltAt(vec3 c, vec2 u) {
   if (uBolt.z <= 0.0 || u.y < 60.0) return c;
+  if (uBolt.y < 0.0) return c;
   float x = uBolt.x + 30.0 * (noise(vec2(u.y / 11.0, uBolt.y)) - 0.5) + 9.0 * (noise(vec2(u.y / 3.0, uBolt.y + 9.0)) - 0.5);
   float away = abs(u.x - x);
   return mix(c, vec3(1.0, 0.98, 0.91), uBolt.z * min(1.0, smoothstep(1.3, 0.5, away) + 0.35 * exp(-away / 6.0)));
@@ -217,9 +227,10 @@ float lumpsAt(vec2 q) {
   float big = 0.62 * noise(q * 0.8) + 0.38 * noise(q * 1.9 + 11.0);
   return big * 0.72 + 0.16 * puffAt(q * 2.6 + 5.0) + 0.08 * puffAt(q * 5.7 + 2.0) + 0.04 * puffAt(q * 12.0);
 }
-vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
+${CLOUDS_OVER}vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
   if (uDeck.x <= 0.0) return c;
   vec2 u = inGrain(place);
+  // Over a covered sky with no storm the lumps are bigger and calmer.
   float high = max(0.0, float(uHorizon) - u.y);
   float row = -4.6 * log(high + 41.0);
   // 2 layers go at their own speed, so the shapes slowly turn over in themselves.
@@ -227,7 +238,8 @@ vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
   vec2 at = vec2(u.x / 92.0 - uDeck.y * 0.0062, row) + bend * vec2(0.9, 0.7);
   float thick = lumpsAt(at);
   float open = mix(0.74, 0.04, uDeck.x);
-  float cover = smoothstep(open, open + 0.09, thick);
+  // A closed deck has no hole left.
+  float cover = max(smoothstep(open, open + 0.09, thick), smoothstep(0.9, 1.0, uDeck.x));
   if (cover <= 0.0) return c;
   // Light comes from over it: the side of a lump that looks up is light.
   float side = thick - lumpsAt(at + vec2(0.03, -0.16));
@@ -235,10 +247,14 @@ vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
   dark = max(0.0, dark + 0.16 * (high / float(uHorizon) - 0.6));
   // Never quite dark, so also the thickest parts keep their shape.
   dark = 1.15 * dark / (0.35 + dark) - 0.06;
+  dark = mix(0.5 + 0.55 * (thick - 0.45), dark, uDeckLook.x) + uDeckLook.y;
   dark = floor(dark * 12.0 + 0.5 + 0.7 * (dither(p) - 0.5)) / 12.0;
   vec3 deck = mix(uDeckLight, uDeckDark, dark);
   // Near the sun its thin edges glow.
   deck = mix(deck, uGlow, 0.5 * exp(-length(u - uDisc.xy) / 60.0) * uPower * (1.0 - dark));
+  // The light of the city lies under it, and lightning lights it from inside.
+  deck += cityOn(place) * (0.5 + 0.6 * dark);
+  if (uBolt.z > 0.0) deck += vec3(0.5, 0.52, 0.62) * uBolt.z * exp(-pow((u.x - uBolt.x) / 120.0, 2.0)) * (0.25 + 0.9 * max(0.0, thick - 0.25));
   // Far away the air makes it pale.
   deck = mix(deck, mix(uBands[7], uDeckLight, 0.4), 0.6 * smoothstep(46.0, 0.0, high));
   return mix(c, deck, cover * 0.97);
@@ -248,7 +264,7 @@ vec3 deckOver(vec3 c, ivec2 p, vec2 place) {
 // milky way and the northern lights, for a view that stretches them.
 vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
   vec3 c = skyBand(u, p);
-  float shine = soften(shineAt(u), 9.0, p);
+  float shine = soften(shineAt(u), 9.0, p) * (1.0 - 0.45 * hiddenSun());
   if (uNight > 0.0) {
     float way = uDark > 0.0 ? milkyWay(high) * uDark : 0.0;
     c += vec3(0.42, 0.48, 0.66) * soften(way, 8.0, p) * 0.5;
@@ -267,41 +283,56 @@ vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
     vec4 moon = moonAt(q);
     c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
   }
-  return deckOver(c, p, u);
+  return deckOver(cloudsOver(c, p, u), p, u);
 }
 
 `;
 
 // Rain, snow and hail in front of everything.
-export const FALLING_WEATHER = `vec3 rainAt(vec3 c, vec2 u) {
-  for (int i = 0; i < 2; i++) {
+export const FALLING_WEATHER = `// How far a drop goes to the side for each unit that it falls (see getFallSlant in lights.js), and how far the wind has blown
+// the flakes since the start.
+uniform float uSlant, uBlown;
+vec3 rainAt(vec3 c, vec2 u) {
+  vec3 water = vec3(0.78, 0.84, 0.92) * (0.35 + 0.65 * (1.0 - uNight));
+  // Drizzle: many small drops that fall slowly and drift far. It is also the first of every rain.
+  // Then drops at 3 distances, and the more of them the harder it rains.
+  for (int i = 0; i < 4; i++) {
     float near = float(i);
-    float x = u.x + u.y * 0.16 + 200.0;
-    float width = 5.0 + 4.0 * near;
+    bool isFine = i == 0;
+    float share = isFine ? 0.62 * smoothstep(0.0, 0.2, uRain) * (1.0 - 0.6 * smoothstep(0.3, 0.7, uRain)) : 0.8 * smoothstep(0.1 + 0.08 * near, 1.05, uRain);
+    if (share <= 0.0) continue;
+    float x = u.x - u.y * uSlant * (isFine ? 1.7 : 1.12 - 0.08 * near) + 900.0;
+    float width = isFine ? 3.2 : 2.6 + 2.6 * near;
     int column = int(floor(x / width));
-    float fall = u.y / (46.0 + 30.0 * near) - uTime * (5.2 + 1.4 * near) + random(ivec2(column, 3 + i)) * 40.0;
+    float height = isFine ? 19.0 : 26.0 + 22.0 * near;
+    float fall = u.y / height - uTime * (isFine ? 4.3 : 6.6 + 0.4 * near) + random(ivec2(column, 3 + i)) * 40.0;
     float drop = random(ivec2(column, int(floor(fall)) + 100 * i));
-    float along = fract(fall);
-    float side = abs(fract(x / width) - 0.2 - 0.6 * drop) * width;
-    if (drop < uRain * 0.7 && along < 0.3 && side < 0.36) c = mix(c, vec3(0.78, 0.84, 0.92) * (0.35 + 0.65 * (1.0 - uNight)), (0.2 + 0.12 * near) * (0.3 + along * 2.0));
+    if (drop >= share) continue;
+    float along = fract(fall), long_ = isFine ? 0.16 : 0.34;
+    float side = abs(fract(x / width) - 0.2 - 0.6 * random(ivec2(column + 71, int(floor(fall))))) * width;
+    if (along < long_ && side < (isFine ? 0.42 : 0.26 + 0.07 * near)) c = mix(c, water, (isFine ? 0.42 : 0.1 + 0.075 * near) * (0.35 + 1.3 * along / long_));
   }
   return c;
 }
 
 vec3 snowAt(vec3 c, vec2 u) {
   vec3 white = mix(vec3(0.97, 0.98, 1.0), vec3(0.42, 0.47, 0.62), uNight);
-  for (int i = 0; i < 4; i++) {
-    float near = float(i);
-    float size = 13.0 + 7.0 * near;
-    vec2 at = u + vec2(-uTime * (3.0 + 3.0 * near), -uTime * (11.0 + 8.0 * near)) + near * 31.0;
+  // Heavy snow is a thick crowd of small far flakes, with some big ones before them.
+  for (int i = 0; i < 6; i++) {
+    float near = float(i) - 2.0;
+    bool isCrowd = i < 2;
+    float share = isCrowd ? 0.95 * smoothstep(0.3, 1.0, uSnow) : 0.78 * uSnow;
+    if (share <= 0.0) continue;
+    float size = isCrowd ? 5.0 + 3.0 * float(i) : 13.0 + 7.0 * near;
+    vec2 at = u + vec2(-uBlown * (isCrowd ? 4.0 + 2.0 * float(i) : 6.0 + 5.0 * near), -uTime * (isCrowd ? 9.0 + 3.0 * float(i) : 11.0 + 8.0 * near)) + near * 31.0;
     ivec2 cell = ivec2(floor(at / size));
-    if (random(cell) > uSnow * 0.62) continue;
+    if (random(cell) > share) continue;
     vec2 middle = (vec2(cell) + 0.2 + 0.6 * vec2(random(cell + 9), random(cell + 23))) * size;
     middle.x += 2.2 * sin(uTime * 0.9 + random(cell + 3) * 6.3);
     // A flake is a few painted pixels, and it falls softly.
     float away = length(floor((at - middle) * GRAIN + 0.5) / GRAIN);
-    float radius = 0.36 + 0.2 * near;
-    c = mix(c, white, step(away, radius) * (0.5 + 0.12 * near));
+    float radius = isCrowd ? 0.3 + 0.12 * float(i) : 0.36 + 0.22 * near;
+    c = mix(c, white, step(away, radius) * (isCrowd ? 0.55 + 0.1 * float(i) : 0.62 + 0.1 * near));
   }
   return c;
 }
@@ -310,14 +341,17 @@ vec3 snowAt(vec3 c, vec2 u) {
 vec3 hailAt(vec3 c, vec2 u) {
   for (int i = 0; i < 2; i++) {
     float near = float(i);
-    float x = u.x + u.y * 0.1 + 200.0;
+    float x = u.x - u.y * uSlant * 0.7 + 900.0;
     float width = 9.0 + 7.0 * near;
     int column = int(floor(x / width));
     float height = 58.0 + 26.0 * near;
     float fall = u.y / height - uTime * (4.6 + 1.2 * near) + random(ivec2(column, 31 + i)) * 40.0;
     float stone = random(ivec2(column, int(floor(fall)) + 300 * (i + 1)));
     vec2 away = vec2((fract(x / width) - 0.2 - 0.6 * stone) * width, (fract(fall) - 0.5) * height);
-    if (stone < uHail * 0.6 && length(away) < 0.8 + 0.4 * near) c = mix(c, mix(vec3(1.0), vec3(0.5, 0.55, 0.7), uNight), 0.9);
+    // It is so fast that we see a short line with a bright end.
+    float tail = smoothstep(-5.0 - 3.0 * near, 0.0, away.y);
+    bool isStone = length(away) < 0.5 + 0.25 * near;
+    if (stone < uHail * 0.62 && (isStone || away.y < 0.0 && tail > 0.0 && abs(away.x) < 0.3 + 0.2 * near)) c = mix(c, mix(vec3(1.0), vec3(0.5, 0.55, 0.7), uNight), isStone ? 0.9 : 0.4 * tail);
   }
   return c;
 }
@@ -330,7 +364,7 @@ precision highp int;
 precision highp usampler2D;
 out vec4 color;
 
-uniform usampler2D uNear, uFar, uClouds, uWater, uBoat, uBoatRoom;
+uniform usampler2D uNear, uFar, uWater, uBoat, uBoatRoom;
 uniform sampler2D uTable;
 uniform ivec2 uSize;
 uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
@@ -358,16 +392,7 @@ uint farAt(ivec2 p) {
 const SKY = `
 ${SKY_VALUES}
 ${SKY_PARTS}vec3 skyAt(ivec2 p, vec2 u) {
-  vec3 c = openSkyAt(p, u, u);
-  uint number = texelFetch(uClouds, ivec2(p.x + uMargin, p.y), 0).r;
-  if (number == 0u) return boltAt(c, u);
-  vec4 cloud = look(number);
-  // The sun lights the clouds around it, most of all through their thin edges.
-  float near = uPower * (uIsSun ? 1.0 : 0.6) * exp(-length(u - uDisc.xy) / 58.0);
-  cloud.rgb = mix(cloud.rgb, uGlow, soften(near * 0.55, 6.0, p));
-  // Before a covered sky only some low, thin clouds go by.
-  cloud.a *= 1.0 - 0.6 * smoothstep(0.3, 0.85, uCover);
-  return boltAt(mix(c, cloud.rgb, cloud.a), u);
+  return boltAt(openSkyAt(p, u, u), u);
 }
 `;
 
@@ -402,8 +427,8 @@ float mistAt(vec2 u, ivec2 p) {
   float strength = (upper + lower) * uMistAmount * 3.4;
   if (strength <= 0.0) return 0.0;
   float lean = (u.y - uMistRows.x) * (upper > 0.0 ? 1.8 : -1.8);
-  float bank = clamp(noise(vec2((u.x + lean - uTime * 2.2) / 74.0, upper > 0.0 ? 3.0 : 9.0)) * 2.1 - 0.62, 0.0, 1.0);
-  float hole = noise(vec2((u.x - uTime * 3.1) / 21.0, u.y / 14.0 + 8.0));
+  float bank = clamp(noise(vec2((downwind(u.x) + lean - uTime * 2.2) / 74.0, upper > 0.0 ? 3.0 : 9.0)) * 2.1 - 0.62, 0.0, 1.0);
+  float hole = noise(vec2((downwind(u.x) - uTime * 3.1) / 21.0, u.y / 14.0 + 8.0));
   float amount = strength * (0.12 + bank * (0.55 + 0.6 * hole));
   return min(0.62, 0.2 * (uFine ? amount : floor(amount + dither(p) * 0.9)));
 }
@@ -536,7 +561,7 @@ vec3 waterAt(ivec2 p, vec2 u) {
       c = mirrorAt(q, c, mirror);
     }
     // A gust is a dark, rough patch that runs over the lake.
-    float rough = gust * smoothstep(0.35, 0.75, noise(vec2((u.x - uTime * 40.0) / 70.0, down / 16.0)));
+    float rough = gust * smoothstep(0.35, 0.75, noise(vec2((downwind(u.x) - uTime * 40.0) / 70.0, down / 16.0)));
     c *= 1.0 - 0.16 * soften(rough, 5.0, p);
     float ring = ringsAt(u, near);
     c = mix(c, uPathColor * 0.6 + c * 0.6, min(0.75, soften(ring, 4.0, p)));
@@ -644,7 +669,7 @@ uint swayed(uint number, ivec2 p, vec2 u) {
   float foot = u.y > 300.0 ? 366.0 : 280.0;
   float height = clamp((foot - u.y) / (u.y > 300.0 ? 46.0 : 22.0), 0.0, 1.2);
   if (height > 0.0) {
-    float bend = 3.6 * height * height * wind * (0.7 + 0.3 * sin(uTime * 2.2 + u.x * 0.05)) + 0.7 * height * sin(uTime * 1.1 + u.x * 0.06);
+    float bend = uWindSide * 3.6 * height * height * wind * (0.7 + 0.3 * sin(uTime * 2.2 + u.x * 0.05)) + 0.7 * height * sin(uTime * 1.1 + u.x * 0.06);
     int move = int(round(bend * unit));
     if (move != 0) {
       uint other = nearAt(p - ivec2(move, 0));
@@ -658,7 +683,7 @@ uint swayed(uint number, ivec2 p, vec2 u) {
     float bough = swing(1.5, 2.1, u / 44.0);
     float twig = swing(3.1, 4.3, u / 13.0 + 20.0);
     float leaf = swing(7.7, 10.6, u / 5.0 + 50.0);
-    vec2 push = vec2(2.2 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + gust) + 0.62 * twig * (0.2 + gust) + 0.4 * leaf * (0.1 + gust), 0.35 * gust * bough + 0.4 * leaf * (0.1 + gust));
+    vec2 push = vec2(uWindSide * 2.2 * gust * (0.62 + 0.38 * bough) + 0.5 * bough * (0.25 + gust) + 0.62 * twig * (0.2 + gust) + 0.4 * leaf * (0.1 + gust), 0.35 * gust * bough + 0.4 * leaf * (0.1 + gust));
     ivec2 move = ivec2(round(push * unit));
     if (move == ivec2(0)) return number;
     uint other = nearAt(p - move);
@@ -668,8 +693,8 @@ uint swayed(uint number, ivec2 p, vec2 u) {
     return kind == LEAF && (there == 0 || there == WATER) ? other : number;
   }
   // A gust combs the lawn: the blades lean in waves that run over it, and tremble.
-  float wave = noise(vec2(u.x / 34.0 - uTime * 1.5, u.y / 9.0));
-  float blade = (0.25 + wind) * (2.4 * wave * wave + 0.7 * sin(uTime * 3.1 + 14.0 * noise(vec2(u.x / 5.0, u.y / 3.0))));
+  float wave = noise(vec2(downwind(u.x) / 34.0 - uTime * 1.5, u.y / 9.0));
+  float blade = uWindSide * (0.25 + wind) * (2.4 * wave * wave + 0.7 * sin(uTime * 3.1 + 14.0 * noise(vec2(u.x / 5.0, u.y / 3.0))));
   int lean = int(round(blade * unit * 0.62 * clamp((u.y - 262.0) / 60.0, 0.3, 1.0)));
   if (lean == 0) return number;
   uint other = nearAt(p - ivec2(lean, 0));
@@ -706,7 +731,7 @@ float beamsAt(ivec2 p, vec2 u) {
 }
 
 ${FALLING_WEATHER}float fogAt(vec2 u, bool isFar, bool isWater, bool isFront) {
-  float bank = 0.8 + 0.4 * (noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 30.0)) - 0.5);
+  float bank = 0.8 + 0.4 * (noise(vec2((downwind(u.x) - uTime * 3.0) / 90.0, u.y / 30.0)) - 0.5);
   if (isFar) return 0.84 * bank;
   if (isFront) return 0.1;
   if (isWater) return mix(0.8, 0.42, clamp((u.y - 184.0) / 100.0, 0.0, 1.0)) * bank;
@@ -734,7 +759,7 @@ void main() {
       vec4 land = look(far);
       c = land.rgb;
       // A gust that crosses the far shore turns the light side of the leaves up.
-      if (kindOf(land) != MOUNTAIN && kindOf(land) != LIGHT) c *= 1.0 + 0.2 * windAt(u.x) * (noise(vec2(u.x / 26.0 - uTime * 0.9, u.y / 8.0)) * 0.6 + noise(vec2(u.x / 5.0 - uTime * 1.9, u.y / 3.0)) * 0.4 - 0.45);
+      if (kindOf(land) != MOUNTAIN && kindOf(land) != LIGHT) c *= 1.0 + 0.2 * windAt(u.x) * (noise(vec2(downwind(u.x) / 26.0 - uTime * 0.9, u.y / 8.0)) * 0.6 + noise(vec2(downwind(u.x) / 5.0 - uTime * 1.9, u.y / 3.0)) * 0.4 - 0.45);
       float light = lampAt(u, true) * uLamp;
       if (light > 0.0 && kindOf(land) != LIGHT) c = mix(c, look(family(far, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
       // The shine of a low sun flows over the ridge.
@@ -755,7 +780,7 @@ void main() {
     float light = lampAt(u, false) * uLamp;
     if (light > 0.0 && kind != LIGHT) c = mix(c, look(family(number, ${FAMILY.glow}u)).rgb, soften(light, 4.0, p));
     // Where the wind lays the grass down, its light side shows.
-    if (kind == GRASS) c *= 1.0 + 0.24 * windAt(u.x) * (soften(smoothstep(0.35, 0.8, noise(vec2(u.x / 42.0 - uTime * 1.3, u.y / 11.0)) * 0.7 + 0.3 * noise(vec2(u.x / 13.0 - uTime * 2.6, u.y / 5.0))), 7.0, p) - 0.3);
+    if (kind == GRASS) c *= 1.0 + 0.24 * windAt(u.x) * (soften(smoothstep(0.35, 0.8, noise(vec2(downwind(u.x) / 42.0 - uTime * 1.3, u.y / 11.0)) * 0.7 + 0.3 * noise(vec2(downwind(u.x) / 13.0 - uTime * 2.6, u.y / 5.0))), 7.0, p) - 0.3);
   }
   if (uHasBoat) c = boatOver(c, p, u, isWater && kindOf(look(waterNumber(p, 0) & 4095u)) != ICE, soften(lampAt(u, false) * uLamp, 4.0, p));
   if (fog > 0.0 && !isBehind && kind != LIGHT) c = mix(c, uMist, fog * fogAt(u, false, isWater, kind == PLANT));

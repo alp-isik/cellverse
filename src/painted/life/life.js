@@ -110,7 +110,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
       drawFireflies(time, getShift);
     }
     if (season.leavesFall) {
-      drawLeaves(time, getShift, weather.wind);
+      drawLeaves(time, getShift, weather);
     }
     return { rings, events, actors };
   }
@@ -122,7 +122,8 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
     }
     const cold = season.isWarm ? 0 : 0.6;
     const amount = clamp(0.25 + 0.75 * step(hour.lamp, 0, 0.6) + cold - 0.5 * weather.rain);
-    const getWindAt = (at) => getWind(view.chimney.x, at, weather.wind);
+    const getWindAt = (at) =>
+      weather.side * getWind(view.chimney.x, at, weather.wind, weather.side);
     drawSmoke(field, view.chimney, amount, time, getWindAt, unit, shifts.farShore);
   }
 
@@ -213,7 +214,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
   }
 
   // Leaves let go of a tree, swing down with the wind and lie on the grass for a moment.
-  function drawLeaves(time, getShift, strength) {
+  function drawLeaves(time, getShift, { wind, side }) {
     view.crowns.forEach((crown, tree) => {
       for (let i = 0; i < crown.count; i++) {
         const seed = tree * 100 + i;
@@ -227,16 +228,16 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
         const startX = crown.left + getRandom(leaf, 43) * (crown.right - crown.left);
         const startY = crown.top + getRandom(leaf, 44) * (crown.bottom - crown.top);
         const endY = crown.ground - 6 + getRandom(leaf, 45) * 24;
-        const carried = getCarry(startX, born, Math.min(time, born + long), strength);
-        const drift = 20 * fall + (60 * carried) / long + 5 * Math.sin(fall * 17 + i);
+        const carried = getCarry(startX, born, Math.min(time, born + long), wind, side);
+        const drift = side * 20 * fall + (60 * carried) / long + 5 * Math.sin(fall * 17 + i);
         const x = Math.round((startX + drift) * unit) + getShift(crown.ground);
         const y = Math.round((startY + (endY - startY) * fall) * unit);
         const color = FALLING.leaves + crown.color + (i % crown.colorCount);
-        const side = fall < 1 ? Math.floor(fall * 34 + i) % 3 : 0;
+        const face = fall < 1 ? Math.floor(fall * 34 + i) % 3 : 0;
         field.mark(x - unit, y - unit, 3 * unit, 3 * unit);
         for (let k = -1; k < unit; k++) {
-          const across = side === 1 ? 0 : k;
-          const down = side === 0 ? 0 : k;
+          const across = face === 1 ? 0 : k;
+          const down = face === 0 ? 0 : k;
           field.put(x + across, y + down, getNumber(LAYER.falling, color), FRONT_FOOT);
         }
       }

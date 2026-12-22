@@ -1,4 +1,4 @@
-// Who rests: the views are quiet places with no people and no big animals. A view can still draw the ones here, but they do not
+// Who rests: the views are quiet places with no people, no big animals and nothing that can run into another thing. A view can still draw the ones here, but they do not
 // look and move like real ones yet. Take a name out, and it comes back in that view alone. ?life=all in the
 // address shows everybody, to look at them.
 
@@ -79,6 +79,8 @@ const RESTING = {
     ],
     ...["skuas", "seals"],
   ],
+  // The buses, cabs and cars on the bridge pass through each other.
+  thames: ["traffic"],
 };
 
 // Gives shows(name) for a view: false for who rests.

@@ -1,7 +1,8 @@
 // The weather: the real weather at the page's place (place in place/place.js), from the free Open-Meteo API
 // (no key). It asks again every WEATHER_REFRESH_MINUTES. The weather is separate from the season,
 // so a winter day can be clear and a summer day can be rainy.
-// For testing, ?weather=rain in the address (or the Sky row in the menu) picks a weather.
+// For testing, ?weather=rain in the address (or the Sky row in the menu) picks a weather. A number is a code of the weather
+// service, like ?weather=51 for light drizzle.
 // Without the network, the weather stays clear. The weather in words is in ui/weather-line.js,
 // the weather in the scene in weather-in-scene.js.
 
@@ -45,9 +46,50 @@ export const WEATHER_LOOKS = {
   hail: { cloudCover: 1, rain: 0.6, snow: 0, hail: 1, fog: 0, thunder: true, wind: 40 },
 };
 
-// The weather now. temperature is in degrees C, and null until the first answer comes.
-// windSpeed is in km/h.
-export const weather = { kind: "clear", temperature: null, windSpeed: 0 };
+// How much of it falls, and how covered the sky is, for the codes that differ from their kind above. highClouds: thin clouds
+// of ice high up. The codes: the WMO table in https://open-meteo.com/en/docs.
+const CODE_AMOUNTS = {
+  // Mainly clear.
+  1: { cloudCover: 0.22, highClouds: 0.35 },
+  2: { cloudCover: 0.5, highClouds: 0.2 },
+  // Drizzle, from light to dense. 56 and 57 freeze.
+  51: { rain: 0.12, wind: 8 },
+  53: { rain: 0.18, wind: 8 },
+  55: { rain: 0.24, wind: 10 },
+  56: { rain: 0.12, wind: 8 },
+  57: { rain: 0.24, wind: 10 },
+  // Rain: slight, normal and heavy. 66 and 67 freeze.
+  61: { rain: 0.36, wind: 12 },
+  63: { rain: 0.6 },
+  65: { rain: 0.9 },
+  66: { rain: 0.36, wind: 12 },
+  67: { rain: 0.9 },
+  71: { snow: 0.3, wind: 8 },
+  73: { snow: 0.6 },
+  75: { snow: 1, wind: 24 },
+  77: { snow: 0.25, wind: 8 },
+  // Showers: the last one is a cloudburst.
+  80: { rain: 0.4 },
+  81: { rain: 0.65 },
+  82: { rain: 1, wind: 30 },
+  85: { snow: 0.4 },
+  86: { snow: 0.9, wind: 24 },
+  96: { rain: 0.5, hail: 0.45 },
+  99: { rain: 0.8, hail: 1 },
+};
+
+// The weather now. temperature is in degrees C, and null until the first answer comes. windSpeed is in km/h, windFrom is the
+// direction that the wind comes from, in degrees (270 is the west), and null while it is not known. code: the code of
+// the service. clouds: { low, middle, high }, how much of the sky each layer of clouds covers, in percent, or null.
+const NO_WEATHER = {
+  kind: "clear",
+  code: null,
+  temperature: null,
+  windSpeed: 0,
+  windFrom: null,
+  clouds: null,
+};
+export const weather = { ...NO_WEATHER };
 
 // Turns a weather code from Open-Meteo (the WMO codes) into one of the kinds in WEATHER_LOOKS.
 export function getWeatherKind(code) {
@@ -83,10 +125,19 @@ export function isWeatherPossible(kind) {
   return isWeatherPossibleAt(place.latitude, place.longitude, kind);
 }
 
+const LAST_CODE = 99;
+
+// The code from ?weather=51 in the address, or null when there is none.
+function getTestCode() {
+  const text = getTestValue("weather");
+  return /^\d{1,2}$/.test(text ?? "") && Number(text) <= LAST_CODE ? Number(text) : null;
+}
+
 // The weather kind from ?weather= in the address, or null when there is none, or when it never
 // happens at the place.
 export function getTestWeatherKind() {
-  const testKind = getTestValue("weather");
+  const testCode = getTestCode();
+  const testKind = testCode === null ? getTestValue("weather") : getWeatherKind(testCode);
   if (Object.hasOwn(WEATHER_LOOKS, testKind) && isWeatherPossible(testKind)) {
     return testKind;
   }
@@ -102,8 +153,43 @@ export function getShownWeatherKind() {
   return weather.kind;
 }
 
+// How the shown weather looks: its kind, how much of it there is, and the clouds of the service.
 export function getWeatherLook() {
-  return WEATHER_LOOKS[getShownWeatherKind()];
+  const testKind = getTestWeatherKind();
+  if (testKind !== null) {
+    const amounts = CODE_AMOUNTS[getTestCode()] ?? {};
+    const look = { highClouds: 0, ...WEATHER_LOOKS[testKind], ...amounts };
+    // ?clouds=80 is a sky that low clouds cover for 80%.
+    const testClouds = Number.parseFloat(getTestValue("clouds"));
+    return testClouds >= 0 ? { ...look, cloudCover: Math.min(1, testClouds / 100) } : look;
+  }
+  const {
+    cloudCover,
+    highClouds = 0,
+    ...look
+  } = {
+    ...WEATHER_LOOKS[weather.kind],
+    ...CODE_AMOUNTS[weather.code],
+  };
+  return { ...look, ...getCloudAmounts(weather, cloudCover, highClouds) };
+}
+
+// The codes of a dry sky, and how covered each one can be: the word in the title and the picture say the same.
+const DRY_COVERS = { 0: [0, 0], 1: [0.12, 0.35], 2: [0.36, 0.7], 3: [0.8, 1] };
+// Clouds in the middle of the air close a sky less than low ones.
+const MIDDLE_SHARE = 0.8;
+
+// The clouds in the layers that the service measured, inside the limits of the code. Without them, the clouds of the code.
+function getCloudAmounts({ code, clouds }, cloudCover, highClouds) {
+  if (clouds === null) {
+    return { cloudCover, highClouds };
+  }
+  const [least, most] = DRY_COVERS[code] ?? [cloudCover, cloudCover];
+  const low = Math.max(clouds.low, clouds.middle * MIDDLE_SHARE) / 100;
+  return {
+    cloudCover: Math.min(most, Math.max(least, low)),
+    highClouds: clouds.high / 100,
+  };
 }
 
 // The key of the place the weather in `weather` is for (see getPlaceKey), or null while there is none.
@@ -111,9 +197,7 @@ let weatherPlaceKey = null;
 
 // No real weather: clear, and no words for it until the next answer comes.
 function clearWeather() {
-  weather.kind = "clear";
-  weather.temperature = null;
-  weather.windSpeed = 0;
+  Object.assign(weather, NO_WEATHER);
   weatherPlaceKey = null;
   showWeatherLine();
 }
@@ -131,7 +215,15 @@ export async function refreshWeather() {
   const params = new URLSearchParams({
     latitude: place.latitude.toFixed(2),
     longitude: place.longitude.toFixed(2),
-    current: "temperature_2m,weather_code,wind_speed_10m",
+    current: [
+      "temperature_2m",
+      "weather_code",
+      "wind_speed_10m",
+      "wind_direction_10m",
+      "cloud_cover_low",
+      "cloud_cover_mid",
+      "cloud_cover_high",
+    ].join(","),
   });
   try {
     const response = await fetch("https://api.open-meteo.com/v1/forecast?" + params.toString());
@@ -149,9 +241,7 @@ export async function refreshWeather() {
       retrySoon();
       return;
     }
-    weather.kind = getWeatherKind(answer.current.weather_code);
-    weather.temperature = answer.current.temperature_2m;
-    weather.windSpeed = answer.current.wind_speed_10m;
+    readWeather(answer.current);
     weatherPlaceKey = placeKey;
     failuresInRow = 0;
     showWeatherLine();
@@ -159,6 +249,23 @@ export async function refreshWeather() {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
     retrySoon();
   }
+}
+
+// Takes the weather from the answer. The wind direction and the layers of clouds can be missing.
+function readWeather(current) {
+  const [low, middle, high] = [
+    current.cloud_cover_low,
+    current.cloud_cover_mid,
+    current.cloud_cover_high,
+  ];
+  Object.assign(weather, {
+    kind: getWeatherKind(current.weather_code),
+    code: current.weather_code,
+    temperature: current.temperature_2m,
+    windSpeed: current.wind_speed_10m,
+    windFrom: Number.isFinite(current.wind_direction_10m) ? current.wind_direction_10m : null,
+    clouds: [low, middle, high].every(Number.isFinite) ? { low, middle, high } : null,
+  });
 }
 
 // True when the answer has the 3 values the page shows, each a number.

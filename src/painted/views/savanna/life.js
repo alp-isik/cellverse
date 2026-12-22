@@ -4,11 +4,9 @@
 
 import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawPercher } from "../../whole/percher.js";
-import { drawShower } from "../../whole/shower.js";
 import { makeStanding } from "../../whole/standing.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
@@ -16,17 +14,6 @@ const HORIZON = 230;
 // We sit on the ground, so our eyes are this many meters over it.
 const EYE = 1.35;
 const FIREFLY = [0.78, 1, 0.42];
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 420, y: 196, size: 0.8, speed: 0.4, from: 0 },
-  { piece: "cloudTiny", x: 610, y: 176, size: 0.9, speed: 0.4, from: 0 },
-  { piece: "cloudTower", x: 830, y: 212, size: 0.75, speed: 0.45, from: 0 },
-  { piece: "streakLong", x: 200, y: 158, size: 0.9, speed: 0.7, from: 0.15 },
-  { piece: "cloudRagged", x: 1000, y: 186, size: 0.9, speed: 0.5, from: 0.3 },
-  { piece: "streakMiddle", x: 560, y: 130, size: 1.1, speed: 0.8, from: 0.3 },
-  { piece: "cloudLow", x: 330, y: 216, size: 0.8, speed: 0.35, from: 0.4 },
-  { piece: "cloudTower", x: 620, y: 200, size: 1, speed: 0.6, from: 0.5 },
-];
 
 // Who rests under the tree, in 3 parts of the day. Each day it is somebody else, or nobody.
 const RESTS = [
@@ -373,11 +360,8 @@ export function makeLife({ stage }) {
   }
 
   function draw(now) {
-    const { time, clock, hour, weather, season, cloudTravel, getWind } = now;
+    const { time, clock, hour, weather, season, getWind } = now;
     const isRough = weather.rain > 0.5 || weather.isStormy;
-    drawClouds(stage, CLOUDS, now);
-    // In the wet season a shower hangs over the plain.
-    drawShower(stage, { top: 198, foot: 229.5, amount: clamp(1 - 1.6 * season.dry) }, now);
     if (now.shows("vultures")) {
       drawVultures(now);
     }
@@ -412,7 +396,6 @@ export function makeLife({ stage }) {
     return {
       values: {
         uMirror: [HORIZON, 1, 0.75],
-        uPuffs: [weather.clouds, cloudTravel * 0.4],
         uGrassWaves: 0.34,
         uRays: getRays(now),
         // Dust stays in the air of the dry season, and makes the far land pale.

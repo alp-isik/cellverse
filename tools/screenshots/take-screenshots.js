@@ -610,7 +610,7 @@ function getCases() {
     name: "weather-storm-night",
     values: { season: "winter", hour: 23, weather: "storm" },
   });
-  // Fog, and a lightning strike (it strikes when the animation clock is a multiple of 7 seconds).
+  // Fog, and a lightning strike (its moments: getStrike in world/weather/thunder.js).
   cases.push({ name: "weather-fog", values: { season: "autumn", hour: 12, weather: "fog" } });
   // The weather line under the clock with a temperature, as with the network.
   cases.push({
@@ -637,7 +637,7 @@ function getCases() {
   cases.push({ name: "weather-hail", values: { season: "summer", hour: 15, weather: "hail" } });
   cases.push({
     name: "weather-lightning",
-    values: { season: "summer", hour: 22, weather: "storm", seconds: 7.05 },
+    values: { season: "summer", hour: 22, weather: "storm", seconds: 13.76 },
   });
   // Rain rings in the joins: on open water on both sides, and fading out toward the winter ice.
   cases.push({

@@ -4,7 +4,6 @@
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawBoat, makeTrip } from "../../whole/boats.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
@@ -12,17 +11,6 @@ import { getCrowd } from "../../whole/strolls.js";
 
 const HORIZON = 33;
 const LANTERN = [1, 0.82, 0.5];
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 120, y: 28, size: 0.6, speed: 0.4, from: 0 },
-  { piece: "cloudLow", x: 420, y: 27, size: 0.5, speed: 0.4, from: 0 },
-  { piece: "cloudTiny", x: 700, y: 28, size: 0.5, speed: 0.36, from: 0 },
-  { piece: "cloudRagged", x: 860, y: 27, size: 0.55, speed: 0.4, from: 0 },
-  { piece: "streakLong", x: 300, y: 15, size: 1, speed: 0.7, from: 0.15 },
-  { piece: "cloudTower", x: 560, y: 30, size: 0.45, speed: 0.42, from: 0.3 },
-  { piece: "cloudSoft", x: 980, y: 29, size: 0.8, speed: 0.45, from: 0.4 },
-  { piece: "streakMiddle", x: 760, y: 11, size: 1.2, speed: 0.75, from: 0.35 },
-];
 
 // From the open sea to the jetty of the boathouses.
 const HOME = makeTrip([
@@ -251,7 +239,6 @@ export function makeLife({ stage, art }) {
   }
 
   function draw(now) {
-    drawClouds(stage, CLOUDS, now);
     drawGulls(now);
     drawMoments(now);
     if (now.shows("hikers")) {

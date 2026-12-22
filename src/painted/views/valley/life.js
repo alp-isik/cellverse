@@ -3,7 +3,6 @@
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawSmoke } from "../../whole/smoke.js";
@@ -18,17 +17,6 @@ const ADULT = 1.74;
 
 const getAdult = (foot) => (ADULT / EYE) * (foot - HORIZON);
 const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 420, y: 66, size: 0.9, speed: 0.5, from: 0 },
-  { piece: "cloudTiny", x: 560, y: 100, size: 0.8, speed: 0.4, from: 0 },
-  { piece: "cloudTower", x: 900, y: 84, size: 0.7, speed: 0.55, from: 0 },
-  { piece: "streakLong", x: 200, y: 26, size: 0.9, speed: 0.8, from: 0.15 },
-  { piece: "cloudRagged", x: 700, y: 52, size: 0.9, speed: 0.6, from: 0.3 },
-  { piece: "streakMiddle", x: 1000, y: 18, size: 1.1, speed: 0.9, from: 0.3 },
-  { piece: "cloudLow", x: 330, y: 118, size: 0.8, speed: 0.35, from: 0.4 },
-  { piece: "cloudTower", x: 620, y: 40, size: 1, speed: 0.7, from: 0.5 },
-];
 
 // The waterfall: the rows where it leaves the edge and where it lands, and its middle there.
 const FALL = { top: 45, foot: 275.8, x: 117, speed: 3.6, far: getDepth(8) };
@@ -454,7 +442,6 @@ export function makeLife({ stage, art, screen }) {
   function draw(now) {
     const { time, hour, weather, season } = now;
     const isRough = isRoughWeather(weather);
-    drawClouds(stage, CLOUDS, now);
     drawSpray(now);
     drawHutSmoke(now);
     if (now.shows("ibex")) {

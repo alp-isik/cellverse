@@ -4,7 +4,13 @@
 import { getHour } from "../engine/colors.js";
 import { FADE_SECONDS } from "../engine/graphics.js";
 import { HEIGHT, WIDTH } from "../engine/grid.js";
-import { getMistAmount, getSkyValues, toLight } from "../engine/lights.js";
+import {
+  getCityGlow,
+  getCloudValues,
+  getMistAmount,
+  getSkyValues,
+  toLight,
+} from "../engine/lights.js";
 import { makeShows } from "../resting.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { getPace, makeSpring, stepSpring } from "../engine/spring.js";
@@ -28,6 +34,8 @@ const MOST_LAMPS = 6;
 
 // How fast the shadows of the clouds go over the land, next to the clouds.
 const SHADOW_SPEED = 0.012;
+// How long the lens is for the clouds, in units. A low strip of sky shows more of them.
+const LENS = 480;
 
 // How many pixels make a unit. "fine" shows the painting pixel for pixel.
 const UNITS = { fine: 2.4, pixel: 1 };
@@ -56,6 +64,8 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     art,
     artScale: art.painting.width / WIDTH,
     water: view.water,
+    // Where the sky ends for the clouds.
+    skyRow: view.skyRow ?? view.horizon,
   });
   // The graphics card has its own copy of the pictures now.
   for (const picture of Object.values(art)) {
@@ -133,8 +143,9 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       sun: { x: disc[0], y: disc[1], isSun: sky.isSun, height: sky.sunHeight },
       windTravel: state.windTravel,
       cloudTravel: state.cloudTravel,
-      getWind: (x) => getWind(x, state.time, weather.wind),
-      getCarry: (x, since) => getCarry(x, since, state.time, weather.wind),
+      windSide: weather.side,
+      getWind: (x) => getWind(x, state.time, weather.wind, weather.side),
+      getCarry: (x, since) => getCarry(x, since, state.time, weather.wind, weather.side),
       shows: makeShows(view.id, state.isEverybodyOut),
     };
     const own = life.draw(now);
@@ -165,7 +176,14 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uHasBanks: view.hasMistBanks ?? false,
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
-      uCloudDrift: [state.cloudTravel * SHADOW_SPEED, weather.clouds],
+      uCloudDrift: [
+        state.carried.across * SHADOW_SPEED,
+        state.carried.away * SHADOW_SPEED,
+        weather.clouds,
+      ],
+      uCityGlow: view.cityGlow
+        ? getCityGlow({ ...state, city: {} }, view.cityGlow, hour)
+        : getCityGlow(state, cityPlace, hour),
       uHasCity: city !== null && view.city !== undefined,
       uCityPlace: [cityPlace.left, cityPlace.foot, cityPlace.width, getDepth(cityPlace.away)],
       uCityHaze: cityPlace.haze,
@@ -205,9 +223,6 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uFogReach: view.fogReach ?? 0.75,
       uSkyFog: view.skyFog ?? 0.75,
       uLamps: [...lamps, ...new Array(MOST_LAMPS).fill(NO_LAMP)].slice(0, MOST_LAMPS),
-      uCloudDark: toLight(hour.cloud.shade),
-      uCloudMiddle: toLight(hour.cloud.middle),
-      uCloudLight: toLight(hour.cloud.light),
       uSkyTop: toLight(hour.bands[2]),
       uFresh: season.fresh,
       uTurned: season.turned,
@@ -228,6 +243,12 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     });
     const hasFront =
       beam !== null || weather.rain + weather.snow + weather.hail > 0 || strike !== null;
+    const lens = LENS / (view.skyStretch ?? 1);
+    const eye = { row: skyRow, lens, middle: WIDTH / 2 };
+    screen.drawClouds(getCloudValues(state, hour, disc, eye), {
+      isAtOnce: state.isCloudAtOnce || fade === 0,
+      isQuick: state.isChanging,
+    });
     screen.draw(stage.take(), cut, hasFront);
     return { hour, season, sounds: own.sounds ?? {} };
   }

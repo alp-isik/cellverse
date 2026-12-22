@@ -2,6 +2,7 @@
 // rain and the light in the air. The land also writes its depth, so a sprite hides behind what is nearer.
 
 import { makeCityTextures } from "../engine/city-textures.js";
+import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
 import { FRONT } from "./shaders/front.js";
@@ -41,19 +42,22 @@ const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
 const FIRST_PUPPET_SLOT = SHOW_SLOTS.old + 1;
 
 // art: see art.js. grid: { width, height, unit }. artScale: how many pixels of the painting make one unit. water: the
-// code of the water of the view (shaders/sea.js and others).
-export async function createWholeScreen(canvas, grid, { art, artScale, water }) {
+// code of the water of the view (shaders/sea.js and others). skyRow: where the sky ends, in units.
+export async function createWholeScreen(canvas, grid, { art, artScale, water, skyRow }) {
   const gl = openCanvas(canvas);
   const hasPuppets = art.people !== undefined || art.birds !== undefined;
-  const [land, sprites, front, showProgram, puppets] = await makePrograms(gl, [
-    [CORNERS, getLandProgram(water)],
-    [SPRITE_CORNERS, SPRITES],
-    [CORNERS, FRONT],
-    [CORNERS, SHOW],
-    ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
-  ]);
+  const [land, sprites, front, showProgram, cloudPainter, cloudShaper, puppets] =
+    await makePrograms(gl, [
+      [CORNERS, getLandProgram(water)],
+      [SPRITE_CORNERS, SPRITES],
+      [CORNERS, FRONT],
+      [CORNERS, SHOW],
+      ...CLOUD_PROGRAMS,
+      ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
+    ]);
   const painters = [land, sprites, front];
   const empty = gl.createVertexArray();
+  const clouds = makeCloudMaker(gl, [cloudPainter, cloudShaper], skyRow);
   const frame = gl.createFramebuffer();
   const shower = makeShower(gl, showProgram, { canvas, grid, slots: SHOW_SLOTS, frame });
   addDepth();
@@ -76,6 +80,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     uPixels: grid.unit,
     uScale: artScale,
     uHasBare: art.bare !== undefined,
+    uClouds: { integer: clouds.slot },
     ...Object.fromEntries(TEXTURES.map((name, slot) => [name, { integer: slot }])),
   });
 
@@ -201,8 +206,20 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     shower.show(cut);
   }
 
+  // Before draw: the next part of the clouds, see cloud-maker.js.
+  const drawClouds = (values, way) => setValues(clouds.draw(values, way));
+
   const { keepPicture, setFade } = shower;
   const setPuppetColors = (bytes, width) => puppetSheet.setColors(bytes, width);
 
-  return { setValues, setPalettes, setPuppetColors, setCity, keepPicture, setFade, draw };
+  return {
+    setValues,
+    setPalettes,
+    setPuppetColors,
+    setCity,
+    keepPicture,
+    setFade,
+    drawClouds,
+    draw,
+  };
 }

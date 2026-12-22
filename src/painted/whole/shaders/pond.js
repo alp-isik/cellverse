@@ -10,9 +10,6 @@ uniform vec3 uMirror;
 uniform float uFogMirror;
 // How much of the painted color of the water stays under the mirror, from 0 to 1: for a bright salt lake.
 uniform float uOwnWater;
-// How many clouds are in the sky, from 0 to 1, and how far they went.
-uniform vec2 uPuffs;
-uniform vec3 uCloudMiddle, uCloudLight;
 
 // Small rings where drops fall. Each cell has one, at its own moment.
 float dropsAt(vec2 u, float near) {
@@ -41,11 +38,8 @@ vec3 pondMirror(ivec2 p, vec2 u, vec2 push) {
   }
   q.y = max(0.0, q.y);
   vec3 c = skyBand(q, p);
-  // Clouds drift through it.
-  vec2 cloud = vec2((q.x - uPuffs.y) / 74.0, u.y / 27.0);
-  float puff = noise(cloud) * 0.62 + noise(cloud * 2.7 + 7.0) * 0.26 + noise(cloud * 6.0) * 0.12;
-  float full = smoothstep(0.6 - 0.28 * uPuffs.x, 0.8 - 0.24 * uPuffs.x, puff);
-  c = mix(c, mix(uCloudMiddle, uCloudLight, smoothstep(0.6, 0.85, puff)), 0.62 * full * (1.0 - uCover) * (1.0 - 0.75 * uNight));
+  // The clouds of the sky drift through it.
+  c = mix(c, deckOver(cloudsOver(c, p, q), p, q), 0.8);
   c = mix(c, uGlow, shineAt(q) * (1.0 - 0.5 * uNight));
   // Where a row of water shows only a bit of sky, the sun is a long path of broken light.
   vec2 off = (q - uDisc.xy) / vec2(uDisc.z * 0.9, uDisc.z * 1.7 * uMirror.y);

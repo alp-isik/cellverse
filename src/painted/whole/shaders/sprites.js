@@ -46,7 +46,7 @@ uniform sampler2D uSheet, uFigures, uPalettes, uMask, uPuppets;
 // A mirror image shows only on the pixels of water, for big things that float beside a shore.
 uniform bool uMirrorOnWater;
 uniform float uScale;
-uniform vec3 uCloudDark, uCloudMiddle, uCloudLight, uSkyTop;
+uniform vec3 uSkyTop;
 
 // A figure holds numbers, and a row of the palettes has their colors. Gives the color of one number, or nothing.
 vec4 figureColor(ivec2 place, int row) {

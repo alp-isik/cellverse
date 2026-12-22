@@ -32,6 +32,8 @@ export const thames = {
   // Planes turn yellow and brown.
   autumnRed: 0.4,
   cloudShade: 0.5,
+  // The lights of the city on the clouds at night.
+  cityGlow: { left: 0, width: 900 },
   lamps: [
     { x: 45, y: 262, radius: 84, power: 0.5 },
     { x: 288, y: 296, radius: 112, power: 0.95 },

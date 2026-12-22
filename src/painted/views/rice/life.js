@@ -4,7 +4,6 @@
 
 import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { drawButterflies } from "../../whole/butterflies.js";
-import { drawClouds } from "../../whole/clouds.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
@@ -20,15 +19,6 @@ const DROP = [0.8, 0.9, 1];
 const WAKE = [0.86, 0.94, 0.98];
 // Where the level sky begins, for what mirrors in the water: see uMirror in shaders/pond.js.
 const MIRROR = [35, 0.1, 0];
-
-const CLOUDS = [
-  { piece: "cloudSoft", x: 300, y: 27, size: 0.42, speed: 0.3, from: 0 },
-  { piece: "cloudTiny", x: 560, y: 22, size: 0.6, speed: 0.3, from: 0 },
-  { piece: "cloudTower", x: 800, y: 33, size: 0.4, speed: 0.32, from: 0 },
-  { piece: "streakLong", x: 180, y: 12, size: 0.6, speed: 0.5, from: 0.15 },
-  { piece: "cloudRagged", x: 980, y: 26, size: 0.5, speed: 0.36, from: 0.3 },
-  { piece: "cloudLow", x: 460, y: 34, size: 0.5, speed: 0.28, from: 0.4 },
-];
 
 const toUnits = (points) => points.map(([x, y]) => ({ x: x / 2.4, foot: (y - 78) / 2.4 }));
 // The tops of the dikes that people walk on, in pixels of the painting. Each way starts and ends behind plants, behind a
@@ -515,8 +505,7 @@ export function makeLife({ stage, art, screen }) {
   }
 
   function draw(now) {
-    const { time, weather, season, cloudTravel, getWind } = now;
-    drawClouds(stage, CLOUDS, now);
+    const { time, season, getWind } = now;
     drawKitchenSmoke(now);
     drawScarecrow(now);
     if (now.shows("buffalo")) {
@@ -550,7 +539,6 @@ export function makeLife({ stage, art, screen }) {
     return {
       values: {
         uMirror: MIRROR,
-        uPuffs: [Math.max(0.35, weather.clouds), cloudTravel * 0.5],
         uGrassWaves: 0.26,
         uWisps: [getMist(now), 3.6],
         // Before the harvest the rice gets ripe: gold.
