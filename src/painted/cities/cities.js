@@ -5,6 +5,7 @@
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
+import { holmenkollen } from "../views/holmenkollen/view.js";
 import { karljohan } from "../views/karljohan/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { thames } from "../views/thames/view.js";
@@ -56,7 +57,13 @@ export const CITIES = [
       {
         view: ekeberg,
         name: "the city from Ekeberg",
-        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
+        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy"] }],
+      },
+      // The jump and the wood look best in the snow.
+      {
+        view: holmenkollen,
+        name: "Holmenkollen",
+        shows: [{ light: ["morning", "day"], weather: ["snow"] }],
       },
       {
         view: bjorvika,

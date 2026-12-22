@@ -282,6 +282,17 @@ function getPaintedCases() {
   add("karljohan-snow", { ...street, date: "2026-01-20", hour: 12, weather: "snow" });
   add("karljohan-advent", { ...street, date: "2026-12-22", hour: 17, weather: "overcast" });
   add("karljohan-pixel", { ...street, date: "2026-10-14", hour: 22, quality: "pixel" });
+  // Holmenkollen: the ski jump in white light, the snow on the wood, and the lights of the city below.
+  const jump = { ...ekeberg, view: "holmenkollen" };
+  add("holmenkollen-summer", { ...jump, date: "2026-07-08", hour: 13 });
+  add("holmenkollen-autumn", { ...jump, date: "2026-10-08", hour: 14 });
+  add("holmenkollen-dusk", { ...jump, date: "2026-10-20", hour: 17.7, weather: "cloudy" });
+  add("holmenkollen-night", { ...jump, date: "2026-10-10", hour: 21 });
+  add("holmenkollen-fog", { ...jump, date: "2026-10-20", hour: 11, weather: "fog" });
+  add("holmenkollen-snow", { ...jump, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("holmenkollen-snow-night", { ...jump, date: "2026-01-20", hour: 20, weather: "snow" });
+  add("holmenkollen-winter", { ...jump, date: "2026-02-10", hour: 13 });
+  add("holmenkollen-pixel", { ...jump, date: "2026-10-10", hour: 21, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",
