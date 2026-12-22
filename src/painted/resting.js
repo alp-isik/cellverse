@@ -7,7 +7,7 @@ const RESTING = {
   fjord: ["hikers", "eagle", "whale"],
   forest: ["people", "deer", "fox", "squirrel", "wren", "owlFlight"],
   beach: ["people", "villageDog", "surfer", "pipers"],
-  harbour: ["people", "cat"],
+  harbour: ["people", "cat", "crane"],
   valley: ["cows", "ibex", "marmot", "people", "skiers", "paraglider", "eagle"],
   savanna: [
     ...["browsers", "elephants", "guineafowl", "resting", "hornbill"],
@@ -46,6 +46,7 @@ const RESTING = {
   ],
   steppe: [
     "people",
+    "fieldWork",
     "sheep",
     "kangal",
     "minibus",

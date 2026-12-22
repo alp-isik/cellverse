@@ -67,6 +67,7 @@ export async function makeLand(view, pieces, layers, grid) {
         winterLayer: winter && layerOf(winter),
         distance: isPlant ? 4 : 3,
         isPlant,
+        isLow,
         lights: light === undefined ? [] : getPanes(summer, light),
       },
       unit,

@@ -431,7 +431,9 @@ export function makeLife({ stage, art, screen }) {
     const isShowerTime = isIn(SHOWERS, yearMonth) && clock > 12.5 && clock < 20;
     drawShower(stage, { top: 214, foot: 256.4, amount: isShowerTime ? 1 : 0 }, now);
     drawVillage(now);
-    drawFieldWork(now);
+    if (now.shows("fieldWork")) {
+      drawFieldWork(now);
+    }
     drawVisitors(now, home);
     if (home.tent === "always" || (home.tent === "summer" && isIn(TENT_SUMMER, yearMonth))) {
       drawTent(now);
