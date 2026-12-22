@@ -25,7 +25,8 @@ PINE = [
 ]
 TRUNK = [
     *((1500, 340), (1505, 400), (1500, 440), (1494, 480), (1488, 520), (1481, 560), (1473, 600)),
-    *((1468, 640), (1461, 690), (1452, 730), (1432, 768), (1522, 768), (1519, 740), (1522, 690)),
+    *((1468, 640), (1461, 690), (1452, 730), (1432, 768), (1478, 772), (1476, 790), (1500, 802)),
+    *((1534, 797), (1526, 768), (1520, 740), (1522, 690)),
     *((1526, 640), (1529, 600), (1535, 560), (1537, 540), (1537, 340)),
 ]
 STONE = [(1300, 728), (1340, 688), (1400, 666), (1480, 664), (1536, 672), (1536, 736)]
@@ -57,6 +58,7 @@ BEACH = [(0, 784), (800, 773), (1300, 756), (1536, 750)]
 SAND_ROWS = (16, 60)
 # And over so many rows the water gets deep.
 SHALLOW_ROWS = 60
+THIN_AIR = np.array([142, 146, 158])
 # The ice comes from the shores, over so many rows. A row is as far as so many columns.
 ICE_ROWS, FLAT = 26, 8
 
@@ -129,9 +131,11 @@ def describe(p):
     p.turn[grass] = 0.5
     p.turn[p.has('rock', 'sand', 'bark')] = 0
     p.bare = strip_trees(p, birches, sky)
+    # The light shines through their thin twigs.
+    p.bare = np.where(birches[..., None], 0.68 * p.bare + 0.32 * THIN_AIR, p.bare)
     set_falling(p, birches | p.has('crown'), 3)
     frost_trees(p, p.has('needle') & ~pine, 0.9, more=0.02)
-    frost_trees(p, birches, 0.9, p.bare, -0.022)
+    frost_trees(p, birches, 0.9, p.bare, 0.0)
     p.snow_late[stone] = -0.25
     # On the upright trunk only some snow holds, on the roots more.
     p.snow_late[pine & wood] = np.interp(s.y, [350, 720, 800], [0, 0.45, 0.1])[pine & wood]
@@ -145,9 +149,8 @@ def get_shore(water):
     # The rows go on past both edges of the picture.
     wide = np.pad(np.asarray(small) > 127, ((0, 0), (ICE_ROWS, ICE_ROWS)), mode='edge')
     away = get_distance_to(wide, ICE_ROWS)[:, ICE_ROWS:-ICE_ROWS] / ICE_ROWS
-    return 1 - np.asarray(
-        Image.fromarray(away.astype(np.float32)).resize(water.shape[::-1], Image.BICUBIC)
-    )
+    wide = Image.fromarray(away.astype(np.float32)).resize(water.shape[::-1], Image.BICUBIC)
+    return 1 - blur(np.asarray(wide), FLAT)
 
 
 def sow_grass(p, s, beach, green):
