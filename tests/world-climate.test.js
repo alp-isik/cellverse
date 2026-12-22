@@ -11,7 +11,10 @@ import { getSavedWater, getWorldAt, goTo } from "./almanac/world-at.js";
 vi.mock("../src/core/grey-png.js", () => ({
   readGreyPngBytes: async (response) => response.bytes,
 }));
-vi.mock("../src/painted/painted-pictures.js", () => ({ hasGraphicsCard: () => true }));
+vi.mock("../src/painted/painted-pictures.js", () => ({
+  hasGraphicsCard: () => true,
+  isPaintedReady: () => true,
+}));
 vi.mock("../src/place/osm-water.js", async (importOriginal) => ({
   ...(await importOriginal()),
   getOsmWaterAt: (latitude, longitude) => getSavedWater(latitude, longitude),

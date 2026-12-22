@@ -11,7 +11,10 @@ import { getSavedWater, getWorldAt, goTo } from "./almanac/world-at.js";
 vi.mock("../src/core/grey-png.js", () => ({
   readGreyPngBytes: async (response) => response.bytes,
 }));
-vi.mock("../src/painted/painted-pictures.js", () => ({ hasGraphicsCard: () => true }));
+vi.mock("../src/painted/painted-pictures.js", () => ({
+  hasGraphicsCard: () => true,
+  isPaintedReady: () => true,
+}));
 vi.mock("../src/place/osm-water.js", async (importOriginal) => ({
   ...(await importOriginal()),
   getOsmWaterAt: (latitude, longitude) => getSavedWater(latitude, longitude),
@@ -74,7 +77,6 @@ const WRONG = [
     ],
     // Flat or old land with no such mountains.
     [
-      "London",
       "Amsterdam",
       "Giethoorn",
       "Berlin",
@@ -121,6 +123,7 @@ const RIGHT = [
   ["steppe", ["Ulaanbaatar", "Astana", "Göreme", "Ankara", "Samarkand", "Denver"]],
   ["highland", ["La Paz", "Cusco", "Lhasa", "Leh", "Namche Bazaar"]],
   ["tundra", ["Longyearbyen", "Utqiagvik", "Nuuk", "Iqaluit", "McMurdo", "Norilsk"]],
+  ["primrose", ["London"]],
   ["lake", ["Hallstatt", "Zurich", "Bariloche", "Queenstown", "Listvyanka", "Røros", "Vancouver", "Seattle"]],
 ];
 const rightPlaces = RIGHT.flatMap(([view, names]) => names.map((name) => ({ name, view })));

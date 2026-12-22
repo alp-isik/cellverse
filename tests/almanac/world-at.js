@@ -2,7 +2,6 @@
 // first, see world-climate.test.js.
 
 import { getCurrentHour, setPageTime, setShownTimeZone } from "../../src/core/time.js";
-import { getSeason as getShareOfSeason } from "../../src/painted/engine/season.js";
 import { getPaintedScene } from "../../src/painted/painted-scenes.js";
 import { getPaintedState } from "../../src/painted/painted-state.js";
 import { getMonthTemperaturesAt, isClimateFileRead } from "../../src/place/climate.js";
@@ -43,7 +42,7 @@ export async function goTo(name) {
   return { latitude, longitude, temperatures: getMonthTemperaturesAt(latitude, longitude) };
 }
 
-// The view and its state at a moment, like "2026-04-28T17:00Z": { view, season, stage, look, ...the painted state }. look: how
+// The view and its state at a moment, like "2026-04-28T17:00Z": { view, season, look, ...the painted state }. look: how
 // much snow, ice and fallen leaves there are, from 0 to 1.
 export function getWorldAt(utc, zone = "UTC") {
   setShownTimeZone(zone);
@@ -59,11 +58,11 @@ export function getWorldAt(utc, zone = "UTC") {
     skyColors: {},
     lightPosition: getSkyLightPosition(hour, sunTimes),
   };
-  const state = getPaintedState(painted, sky, 0);
+  const state = getPaintedState(painted, sky, 0, true);
   return {
     ...state,
     view: painted.view.id,
     season: painted.season,
-    look: getShareOfSeason(state.stage),
+    look: state.season,
   };
 }
