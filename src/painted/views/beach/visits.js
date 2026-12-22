@@ -3,7 +3,7 @@
 // the headland, and leaves the same way.
 
 import { getRandom } from "../../engine/math.js";
-import { makeScript, makeVisitors } from "../../whole/puppets/script.js";
+import { makeScript, makeVisitors } from "../../puppets/script.js";
 import { getCrowd, makeFloorWay, moveAside } from "../../whole/strolls.js";
 import { EYE, HORIZON } from "./places.js";
 

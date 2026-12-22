@@ -1,7 +1,7 @@
 // The sheet of the puppets: in each frame every person and animal is put together on it from its bent parts, each one in a
 // cell of its own. Then the sprites take them from there, like any other painted piece (see screen.js).
 
-import { makeTexture } from "../../engine/graphics.js";
+import { makeTexture } from "../engine/graphics.js";
 import { CORNER_NUMBERS } from "./skin.js";
 
 export const SHEET = { width: 2048, height: 1024 };

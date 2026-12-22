@@ -1,7 +1,7 @@
 // Who is who among the puppets: the painted person, the colors of the clothes, and what somebody wears or carries. In code
 // colors one painted person can be many people. hat, scarf, rucksack and bag: true as it is painted, or a color that it is dyed with.
 
-import { mix, scale, toRgb } from "../../engine/math.js";
+import { mix, scale, toRgb } from "../engine/math.js";
 
 // The numbers of the materials, in the order of tools/painted/make-puppets.py.
 const MATERIALS = ["face", "hair", "top", "bottom", "accent", "shoes", "arm", "leg"];
@@ -255,12 +255,13 @@ const CLOTHES = {
   ],
 };
 const SAND_FEET = "face";
+const NO_COLOR = "#806040";
 
 // A row of colors for the graphics card: the tones of each material from dark to light, and nothing at 0.
 function makeTones(worn, tones) {
   const colors = [[0, 0, 0]];
   for (const name of MATERIALS) {
-    const base = toRgb(worn[name] ?? "#806040");
+    const base = toRgb(worn[name] ?? NO_COLOR);
     for (let i = 0; i < tones; i++) {
       const t = i / (tones - 1);
       // Dark tones lean to blue, light ones to yellow, like paint.
@@ -274,26 +275,28 @@ function makeTones(worn, tones) {
   return colors;
 }
 
-// All looks with all their clothes, as rows of colors. Gives { bytes, width, getDress }.
-export function makeWardrobe(tones) {
+// All looks with all their clothes. groups: the names of the ones that a view needs. Gives { bytes and width (rows of colors for
+// the graphics card), worn (the colors of each row, by material), getDress }.
+export function makeWardrobe(tones, groups = Object.keys(LOOKS), mostSets = Infinity) {
   const rows = new Map();
+  const worn = [];
   const bytes = [];
 
-  const add = (key, worn) => {
+  const add = (key, look) => {
     rows.set(key, rows.size);
-    makeTones(worn, tones).forEach((color) => bytes.push(...color.map(Math.round), 255));
+    worn.push(MATERIALS.map((name) => look[name] ?? NO_COLOR));
+    makeTones(look, tones).forEach((color) => bytes.push(...color.map(Math.round), 255));
   };
   const cover = (look) => ({ ...look, arm: look.top, leg: look.leg ?? look.bottom });
-  for (const [group, members] of Object.entries(LOOKS)) {
-    for (const [name, look] of Object.entries(members)) {
+  const getSets = ({ who, top, bottom }) => [[top, bottom], ...CLOTHES[who]].slice(0, mostSets);
+  for (const group of groups) {
+    for (const [name, look] of Object.entries(LOOKS[group])) {
       // Who has a color for the legs wears long trousers or stockings also when it is warm.
       const bare = { arm: look.face, leg: look.face };
-      const sets = [[look.top, look.bottom], ...CLOTHES[look.who]];
-      sets.forEach(([top, bottom], i) => {
-        // Long sleeves and long trousers are painted that way: the numbers for bare skin are not in them.
-        const worn = { ...bare, ...look, top, bottom };
-        add(`${group} ${name} ${i}`, worn);
-        add(`${group} ${name} ${i} barefoot`, { ...worn, shoes: look[SAND_FEET] });
+      getSets(look).forEach(([top, bottom], i) => {
+        const own = { ...bare, ...look, top, bottom };
+        add(`${group} ${name} ${i}`, own);
+        add(`${group} ${name} ${i} barefoot`, { ...own, shoes: look[SAND_FEET] });
       });
       add(`${group} ${name} cold`, cover({ ...look, ...look.cold }));
     }
@@ -303,10 +306,10 @@ export function makeWardrobe(tones) {
   function getDress({ name, clothes = 0, isCold = false, isBarefoot = false }) {
     const [group, member] = name.split(" ");
     const look = LOOKS[group][member];
-    const set = clothes % (CLOTHES[look.who].length + 1);
+    const set = clothes % getSets(look).length;
     const key = isCold ? `${name} cold` : `${name} ${set}${isBarefoot ? " barefoot" : ""}`;
     return { who: look.who, row: rows.get(key), wears: isCold ? { ...look, ...look.cold } : look };
   }
 
-  return { bytes: Uint8Array.from(bytes), width: MATERIALS.length * tones + 1, getDress };
+  return { bytes: Uint8Array.from(bytes), width: MATERIALS.length * tones + 1, worn, getDress };
 }

@@ -519,13 +519,27 @@ export function makeLife({ stage, art, screen }) {
     drawClouds(stage, CLOUDS, now);
     drawKitchenSmoke(now);
     drawScarecrow(now);
-    drawBuffalo(now);
-    drawDucks(now);
-    drawEgrets(now);
-    drawPeople(now);
-    drawPlanting(now);
-    drawFarmer(now);
-    drawWays(now);
+    if (now.shows("buffalo")) {
+      drawBuffalo(now);
+    }
+    if (now.shows("ducks")) {
+      drawDucks(now);
+    }
+    if (now.shows("egrets")) {
+      drawEgrets(now);
+    }
+    if (now.shows("people")) {
+      drawPeople(now);
+    }
+    if (now.shows("planting")) {
+      drawPlanting(now);
+    }
+    if (now.shows("farmer")) {
+      drawFarmer(now);
+    }
+    if (now.shows("ways")) {
+      drawWays(now);
+    }
     drawButterflies(stage, { flowers: FLOWERS, count: 2, getLook: getFlowerLook }, now);
     drawDrops(now);
     drawFireflies(now);

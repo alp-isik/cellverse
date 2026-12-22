@@ -10,8 +10,8 @@ import {
   makeStages,
   makeStep,
   makeStride,
-} from "../../whole/puppets/roles.js";
-import { makeScript, makeVisitors } from "../../whole/puppets/script.js";
+} from "../../puppets/roles.js";
+import { makeScript, makeVisitors } from "../../puppets/script.js";
 import { getCrowd } from "../../whole/strolls.js";
 import { EYE, GATE, HORIZON, LANE, LEFT, MEADOW, SHADE, TABLE, WALL } from "./places.js";
 

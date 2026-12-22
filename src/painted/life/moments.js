@@ -9,8 +9,9 @@ const SLOT = 26;
 const LONGEST = 5;
 
 // kinds: [{ id, weight(state), slots }]. slots: how many slots an event takes. Gives the events of a time:
-// [{ id, seconds, seed }], seconds since its start.
-export function getMoments(kinds, time, state) {
+// [{ id, seconds, seed }], seconds since its start. shows(id): false for a kind that rests (see resting.js).
+export function getMoments(allKinds, time, state, shows = () => true) {
+  const kinds = allKinds.filter(({ id }) => shows(id));
   const now = Math.floor(time / SLOT);
   const events = [];
   // Far enough back that no event of now is cut short, and always the same start for the same slot.

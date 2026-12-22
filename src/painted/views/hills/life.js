@@ -14,8 +14,8 @@ import { MODE } from "../../whole/kinds.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { drawSwallows } from "../../whole/swallows.js";
-import { BEAT } from "../../whole/puppets/acts.js";
-import { makePuppets } from "../../whole/puppets/puppets.js";
+import { BEAT } from "../../puppets/acts.js";
+import { makePuppets } from "../../puppets/puppets.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 import { EYE, HORIZON, NET, TABLE } from "./places.js";
 import { makeHillVisitors } from "./visits.js";
@@ -149,7 +149,7 @@ export function makeLife({ stage, art, screen }) {
       // The shepherd is out with his flock.
       hasOldMan: true,
     };
-    for (const visitor of visitors.getAll(time, state)) {
+    for (const visitor of visitors.getAll(time, state, now.shows)) {
       const ground = {
         shadow: 0.32 * hour.shadow,
         lean: (visitor.x - sun.x) * 0.05,
@@ -401,19 +401,25 @@ export function makeLife({ stage, art, screen }) {
       isHarvest: isIn(HARVEST, yearMonth),
       hasStorks: isIn(STORKS, yearMonth),
     };
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "tractor") {
         drawTractor(event, now);
       } else {
         drawCircling(stage, { piece: "storkFlies", x: 380, y: 52, ...event });
       }
     }
-    drawStork(now);
-    drawHoopoe(now);
+    if (now.shows("stork")) {
+      drawStork(now);
+    }
+    if (now.shows("hoopoe")) {
+      drawHoopoe(now);
+    }
     if (isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 128, high: 74 }, now);
     }
-    drawTortoise(now);
+    if (now.shows("tortoise")) {
+      drawTortoise(now);
+    }
     drawFlowerVisitors(now);
     drawFireflies(now);
     drawLights(now);

@@ -1,7 +1,7 @@
 // What people do when they stop: they look around, talk, take a picture, skim a stone, sit down. An act changes the pose of
 // somebody who stands, and gives it back at its end, so nobody jumps from one picture to the next.
 
-import { getNoise, getRandom, step } from "../../engine/math.js";
+import { getNoise, getRandom, step } from "../engine/math.js";
 import { mixOf } from "./bones.js";
 
 // How much of an act shows: it begins and ends softly.

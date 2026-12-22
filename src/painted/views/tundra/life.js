@@ -495,7 +495,7 @@ export function makeLife({ stage }) {
       bear: (event) => drawBear(event, now),
       boat: (event) => (wake = water.drawBoat(event, now) ?? wake),
     };
-    for (const event of getMoments(MOMENTS, now.time, getState(now, home))) {
+    for (const event of getMoments(MOMENTS, now.time, getState(now, home), now.shows)) {
       if (event.id in walkers) {
         const way = event.id === "scientist" ? STATION_WAY : SHORE_WAY;
         cross(way, event, walkers[event.id], now);
@@ -509,35 +509,40 @@ export function makeLife({ stage }) {
   }
 
   function drawArctic(now, home) {
-    const { yearMonth, season, time } = now;
+    const { yearMonth, season, time, shows } = now;
     const hasMuskOxen = home.hasMuskOxen && getRandom(Math.floor(time / DAY_SECONDS), 31) < 0.6;
-    if (hasMuskOxen) {
+    if (hasMuskOxen && shows("muskOxen")) {
       drawMuskOxen(now);
-    } else {
+    } else if (!hasMuskOxen && shows("reindeer")) {
       drawReindeer(now);
     }
-    if (isIn(TERNS, yearMonth)) {
+    if (shows("terns") && isIn(TERNS, yearMonth)) {
       drawTerns(now);
     }
-    if (home.hasWalruses && isIn(WALRUS_SUMMER, yearMonth)) {
+    if (shows("walruses") && home.hasWalruses && isIn(WALRUS_SUMMER, yearMonth)) {
       drawWalruses(now);
     }
     // On some days a fox sleeps in the snow.
-    if (season.snow > 0.8 && getRandom(Math.floor(time / DAY_SECONDS), 171) > 0.6) {
+    if (shows("fox") && season.snow > 0.8 && getRandom(Math.floor(time / DAY_SECONDS), 171) > 0.6) {
       floor.draw("whiteFoxSleeps", { ...FOX_BED, wade: 0.12 }, now);
     }
   }
 
   function drawSouth(now) {
-    const { yearMonth, season, place, hour } = now;
-    if (isIn(ADELIES, yearMonth) && place.latitude < ANTARCTICA_BELOW) {
+    const { yearMonth, season, place, hour, shows } = now;
+    if (shows("adelies") && isIn(ADELIES, yearMonth) && place.latitude < ANTARCTICA_BELOW) {
       drawAdelies(now);
     }
     // Emperors breed far in the south, on ice that holds to the land.
-    if (isIn(EMPEROR_WINTER, yearMonth) && season.ice > FIRM_ICE && place.latitude < -65.5) {
+    if (
+      shows("emperors") &&
+      isIn(EMPEROR_WINTER, yearMonth) &&
+      season.ice > FIRM_ICE &&
+      place.latitude < -65.5
+    ) {
       drawEmperors(now);
     }
-    if (isIn(SKUAS, yearMonth) && hour.night < 0.5) {
+    if (shows("skuas") && isIn(SKUAS, yearMonth) && hour.night < 0.5) {
       const pieces = ["skua", "skuaFlies", "skuaFlies"];
       drawPercher(stage, { perches: SKUA_PERCHES, pieces, round: 47, speed: 85 }, now);
     }
@@ -560,9 +565,11 @@ export function makeLife({ stage }) {
       drawSouth(now);
     }
     if (!isIceCap && !isInland) {
-      drawSeals(now);
+      if (now.shows("seals")) {
+        drawSeals(now);
+      }
     }
-    if (isSouth) {
+    if (isSouth && now.shows("scientist")) {
       drawBalloon(now);
     }
     drawBlowingSnow(stage, floor, { top: 190, bottom: 350 }, now);

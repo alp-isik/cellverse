@@ -1,6 +1,6 @@
 // What the visits of every view share: how long a step of each person is, a walk over some places, a herd that grazes.
 
-import { makeFloorWay, moveAside } from "../strolls.js";
+import { makeFloorWay, moveAside } from "../whole/strolls.js";
 import { makeScript } from "./script.js";
 
 // A step in meters, at a normal walk.

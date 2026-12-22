@@ -8,10 +8,10 @@ import { VISITS as BEACH } from "../src/painted/views/beach/visits.js";
 import { VISITS as HARBOUR } from "../src/painted/views/harbour/visits.js";
 import { VISITS as HILLS } from "../src/painted/views/hills/visits.js";
 import { VISITS as STEPPE } from "../src/painted/views/steppe/visits.js";
-import { GAITS, getHoof } from "../src/painted/whole/puppets/hooves.js";
-import { makePerson } from "../src/painted/whole/puppets/person.js";
-import { makeScript, makeVisitors } from "../src/painted/whole/puppets/script.js";
-import { getFoot } from "../src/painted/whole/puppets/steps.js";
+import { GAITS, getHoof } from "../src/painted/puppets/hooves.js";
+import { makePerson } from "../src/painted/puppets/person.js";
+import { makeScript, makeVisitors } from "../src/painted/puppets/script.js";
+import { getFoot } from "../src/painted/puppets/steps.js";
 import { makeFloorWay } from "../src/painted/whole/strolls.js";
 
 const range = (from, to, step) =>

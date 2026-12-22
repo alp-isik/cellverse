@@ -7,7 +7,7 @@ import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
-import { makePuppets } from "../../whole/puppets/puppets.js";
+import { makePuppets } from "../../puppets/puppets.js";
 import { EYE, HORIZON, SEAT } from "./places.js";
 import { makeHarbourVisitors } from "./visits.js";
 
@@ -116,7 +116,7 @@ export function makeLife({ stage, art, screen }) {
   function drawVisitors(now) {
     const { time, clock, weather, season } = now;
     const isCold = !isHot(season);
-    for (const visitor of visitors.getAll(time, { clock, weather, isCold })) {
+    for (const visitor of visitors.getAll(time, { clock, weather, isCold }, now.shows)) {
       const ground = getGround(now, visitor.x);
       puppets.drawPerson({ isCold, ...visitor }, ground, now.getWind(visitor.x));
     }
@@ -326,11 +326,13 @@ export function makeLife({ stage, art, screen }) {
     drawClouds(stage, CLOUDS, now);
     drawGulls(now);
     drawCrane(now);
-    for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
+    for (const event of getMoments(moments, time, { night: hour.night, isRough }, now.shows)) {
       drawPassing(event, now);
     }
     drawDinghy(now);
-    drawStool(now);
+    if (now.shows("people")) {
+      drawStool(now);
+    }
     drawVisitors(now);
     drawCat(now);
     drawLamps(now);

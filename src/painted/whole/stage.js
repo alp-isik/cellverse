@@ -2,8 +2,8 @@
 // any order: they are drawn from far to near.
 
 import { MODE, PUPPET } from "./kinds.js";
-import { SHEET, MOST_SQUARES } from "./puppets/sheet.js";
-import { CORNER_NUMBERS, makeSkinList } from "./puppets/skin.js";
+import { SHEET, MOST_SQUARES } from "../puppets/sheet.js";
+import { CORNER_NUMBERS, makeSkinList } from "../puppets/skin.js";
 
 const MOST = 600;
 export const NUMBERS_EACH = 16;

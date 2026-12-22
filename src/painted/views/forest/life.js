@@ -271,10 +271,10 @@ export function makeLife({ stage, art, screen }) {
   function drawAnimals(now, actors, isRough) {
     const { time, hour } = now;
     drawOwl(now);
-    if (hour.night < 0.2 && !isRough) {
+    if (now.shows("wren") && hour.night < 0.2 && !isRough) {
       drawWren(now);
     }
-    for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
+    for (const event of getMoments(moments, time, { night: hour.night, isRough }, now.shows)) {
       if (event.id === "deer") {
         drawDeer(event);
       } else if (event.id === "fox") {
@@ -307,7 +307,9 @@ export function makeLife({ stage, art, screen }) {
     const isRough = isRoughWeather(weather);
     const actors = strolls.getActors({ time, clock, isCold: !season.isWarm, isWet: isRough });
     drawBridge(now, actors);
-    drawPeople(now, actors);
+    if (now.shows("people")) {
+      drawPeople(now, actors);
+    }
     drawAnimals(now, actors, isRough);
     drawFireflies(now);
     if (season.leavesFall) {

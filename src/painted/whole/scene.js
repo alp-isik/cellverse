@@ -4,6 +4,7 @@
 import { getHour } from "../engine/colors.js";
 import { HEIGHT, WIDTH } from "../engine/grid.js";
 import { getMistAmount, getSkyValues, toLight } from "../engine/lights.js";
+import { makeShows } from "../resting.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { getSeason } from "../engine/season.js";
 import { getWind } from "../engine/wind.js";
@@ -96,6 +97,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       sun: { x: disc[0], y: disc[1], isSun: sky.isSun, height: sky.sunHeight },
       cloudTravel: state.cloudTravel,
       getWind: (x) => getWind(x, state.time, weather.wind),
+      shows: makeShows(view.id, state.isEverybodyOut),
     };
     const own = life.draw(now);
     const beam = view.lighthouse ? getLighthouse(view, stage, now) : null;

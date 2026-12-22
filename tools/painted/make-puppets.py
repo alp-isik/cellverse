@@ -1,5 +1,5 @@
 """Cuts the painted parts of the people and the animals, and writes them with their joints to src/painted/shared/puppets/.
-The page bends and moves them (src/painted/whole/puppets/).
+The page bends and moves them (src/painted/puppets/).
 
     python tools/painted/make-puppets.py <folder with the sheets>
 
@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image
 
 from painted_pieces import grow
-from puppet_sheets import ANIMALS, PEOPLE, THINGS
+from puppet_sheets import ANIMALS, PEOPLE, PEOPLE_BACK, THINGS
 
 OUT = Path(__file__).parents[2] / 'src/painted/shared/puppets'
 # So many pixels are a meter, in both pictures.
@@ -53,6 +53,7 @@ MADE_OF = {
     'head': [HAIR, FACE],
     'headWithCap': [HAIR, FACE, ACCENT],
     'body': [TOP, BOTTOM, ARM, HAIR],
+    'dress': [TOP, BOTTOM, ARM],
     'arm': [TOP, ARM],
     'leg': [BOTTOM, LEG, SHOES],
     'bareLeg': [LEG, SHOES],
@@ -211,6 +212,22 @@ def main():
         if 'skirt' in person:
             box, chain = person['skirt']
             parts['skirt'] = add_part(sheet, box, chain, body_scale, 'skirt')
+        back = person['back']
+        back_kind = 'body' if 'skirt' not in person else 'dress'
+        box, neck, chin, top = back['head']
+        parts['backHead'] = add_part(
+            PEOPLE_BACK, box, [neck, (neck[0], top)], shares['head'] * tall / (chin - top), head
+        )
+        box, chain = back['body']
+        scale = (shares['neck'] - shares['hip']) * tall / (chain[0][1] - chain[1][1])
+        parts['backBody'] = add_part(PEOPLE_BACK, box, chain, scale, back_kind)
+        box, chain = back['arm']
+        scale = shares['arm'] * tall / (chain[-1][1] - chain[0][1])
+        parts['backArm'] = add_part(PEOPLE_BACK, box, chain, scale, 'arm')
+        box, chain = back['leg']
+        scale = back.get('legShare', shares['hip']) * tall / (box[3] - 1 - chain[0][1])
+        kind = 'bareLeg' if 'skirt' in person else 'leg'
+        parts['backLeg'] = add_part(PEOPLE_BACK, box, chain, scale, kind)
         people[name] = {'tall': round(tall, 1), 'parts': parts}
     animals = {}
     for name, animal in ANIMALS.items():

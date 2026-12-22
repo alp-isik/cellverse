@@ -9,8 +9,8 @@ import {
   makeStages,
   makeStep,
   makeStride,
-} from "../../whole/puppets/roles.js";
-import { makeScript, makeVisitors } from "../../whole/puppets/script.js";
+} from "../../puppets/roles.js";
+import { makeScript, makeVisitors } from "../../puppets/script.js";
 import { EYE, HORIZON } from "./places.js";
 
 const stages = makeStages(HORIZON, EYE);

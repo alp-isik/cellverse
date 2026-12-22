@@ -14,6 +14,7 @@ import { DAY_SECONDS, clamp, toRgb } from "./math.js";
 import { createScreen } from "./screen.js";
 import { getSeason } from "./season.js";
 import { getShadowLight } from "./shadows.js";
+import { makeShows } from "../resting.js";
 import { CRITTER_COLORS } from "../life/critters.js";
 import { makeFigures } from "../life/figures.js";
 import { makeLife } from "../life/life.js";
@@ -216,6 +217,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       weather,
       light,
       shifts,
+      shows: makeShows(view.id, state.isEverybodyOut),
     });
     screen.setNear(field.now, field.takeBoxes());
 

@@ -2,14 +2,14 @@
 // painted parts. All places are in pixels of the parts, next to the point on the ground under the body: x to the front, y
 // down. The angles are in radians: 0 is straight down, more turns the lower end to the front.
 
-import { clamp } from "../../engine/math.js";
+import { clamp } from "../engine/math.js";
 import { mixOf, reach } from "./bones.js";
 import { getTurn, go, makeSkin } from "./skin.js";
 import { getFoot } from "./steps.js";
 
 // How dark the far arm and leg are, and the thin shade that a part throws on what is behind it.
 const FAR_SHADE = 0.66;
-const EDGE = { color: [0, 0, 0], alpha: 0.3, grow: 1.6 };
+const EDGE = { row: -2, alpha: 0.3, grow: 1.6 };
 const WHITE = [1, 1, 1];
 
 // The foot over its time on the ground, in radians: first the heel, then flat, then up to the toes. More than 0: toes up.
@@ -125,22 +125,13 @@ export function makePerson({ tall, parts }) {
     const [c, s] = [Math.cos(turned), Math.sin(turned)];
     const shoulderAt = [waist[0] + sx * c + sy * s, waist[1] - sx * s + sy * c];
 
-    const add = (skin, look, shade, isEdged = true) => {
-      if (isEdged) {
-        list.add(skin, {
-          ...look,
-          start: [look.start[0] + EDGE.grow, look.start[1] + EDGE.grow],
-          row: -2,
-          color: EDGE.color,
-          alpha: EDGE.alpha,
-        });
-      }
+    const add = (skin, look, shade, isEdged = true) =>
       list.add(skin, {
         ...look,
         row,
         color: shade === 1 ? WHITE : [shade * 1.06, shade * 0.98, shade],
+        edge: isEdged ? EDGE : null,
       });
-    };
     const getLegTurns = (foot, start) => {
       const [one, two] = reach(start, [foot.x, foot.y], thigh, shin, 1);
       const own = leg.turns[2];

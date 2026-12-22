@@ -2,14 +2,13 @@
 // bends the painted parts. Places are in pixels of the parts, next to the point on the ground under the middle of the body: x
 // to the front, y down.
 
-import { clamp } from "../../engine/math.js";
+import { clamp } from "../engine/math.js";
 import { followKeys, mixOf, reach } from "./bones.js";
 import { GAITS, getHoof } from "./hooves.js";
 import { getTurn, go, makeSkin } from "./skin.js";
 
 const FAR_SHADE = [0.7, 0.66, 0.68];
 const WHITE = [1, 1, 1];
-const EDGE = { row: -3, color: [0, 0, 0], alpha: 0.26 };
 // How the lowest bone of a leg turns, away from how it is painted: over its time on the ground, and in the air.
 const HIND = {
   down: [
@@ -181,28 +180,24 @@ export function makeAnimal({ tall, parts }, { tailTurn = 0 } = {}) {
       return [hip[0] + dx * c + dy * s, hip[1] - dx * s + dy * c];
     };
     const joints = { hind: onBody(hipPart), front: onBody(shoulderPart) };
-    const add = (skin, look, shade, isEdged = true) => {
-      if (isEdged) {
-        list.add(skin, { ...look, ...EDGE, start: [look.start[0] + 1.3, look.start[1] + 1.3] });
-      }
+    const add = (skin, look, shade) =>
       list.add(skin, { ...look, row: -1, color: shade.map((value, i) => value * color[i]) });
-    };
-    const addLeg = (kind, foot, shade, aside, isEdged) => {
+    const addLeg = (kind, foot, shade, aside) => {
       const joint = [joints[kind][0] + aside, joints[kind][1] + 0.01 * tall * (aside > 0 ? 1 : 0)];
       const home = kind === "hind" ? -middle : middle;
       const { turns, longer } = getLegTurns(kind, joint, { ...foot, home: home + aside }, pose);
-      add(skins[kind], { start: joint, turns, longer }, shade, isEdged);
+      add(skins[kind], { start: joint, turns, longer }, shade);
     };
     const [nearHind, nearFront, farHind, farFront] = pose.feet;
     const aside = 0.05 * tall;
     if (lies < 0.8) {
-      addLeg("hind", farHind, FAR_SHADE, aside, false);
-      addLeg("front", farFront, FAR_SHADE, aside, false);
+      addLeg("hind", farHind, FAR_SHADE, aside);
+      addLeg("front", farFront, FAR_SHADE, aside);
     }
     const tailTurns = skins.tail.turns.map(
       (own, i) => own + tailTurn + pose.tail * (1 + 0.5 * i) - turned * 0.4,
     );
-    add(skins.tail, { start: onBody(tailPart), turns: tailTurns }, WHITE, false);
+    add(skins.tail, { start: onBody(tailPart), turns: tailTurns }, WHITE);
     // The neck goes behind the wool of the chest when it hangs down.
     const neckTurns = [
       skins.head.turns[0] - pose.neck + turned * 0.5,
@@ -216,18 +211,17 @@ export function makeAnimal({ tall, parts }, { tailTurn = 0 } = {}) {
         skins.head,
         { start: neckAt, turns: neckTurns, loose: [-1.2 * wind + 3 * pose.ear, -3.5 * pose.ear] },
         WHITE,
-        false,
       );
     const isLow = pose.neck > 0.9;
     if (isLow) {
       drawHead();
     }
-    add(skins.body, { start: hip, turns: [turn] }, WHITE, false);
+    add(skins.body, { start: hip, turns: [turn] }, WHITE);
     if (!isLow) {
       drawHead();
     }
-    addLeg("hind", nearHind, WHITE, 0, false);
-    addLeg("front", { ...nearFront, isNear: true }, WHITE, 0, false);
+    addLeg("hind", nearHind, WHITE, 0);
+    addLeg("front", { ...nearFront, isNear: true }, WHITE, 0);
     const poll = go(neckAt, neckTurns[0], skins.head.lengths[0]);
     return {
       // The middle of the back, for a rider.

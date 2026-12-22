@@ -4,7 +4,7 @@
 import { copyFrame, makePrograms, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
 import { FRONT } from "./shaders/front.js";
-import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "./puppets/sheet.js";
+import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "../puppets/sheet.js";
 import { getLandProgram } from "./shaders/land.js";
 import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
 import { NUMBERS_EACH } from "./stage.js";

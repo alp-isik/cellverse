@@ -9,7 +9,7 @@ import { makeGulls } from "../../whole/gulls.js";
 import { drawKite } from "../../whole/kite.js";
 import { MODE } from "../../whole/kinds.js";
 import { OPEN_OCEAN, getWash, getWaterEdge, getWaveTime } from "../../whole/shaders/surf.js";
-import { makePuppets } from "../../whole/puppets/puppets.js";
+import { makePuppets } from "../../puppets/puppets.js";
 import { EYE, HORIZON, getShore } from "./places.js";
 import { makeBeachVisitors } from "./visits.js";
 
@@ -117,7 +117,7 @@ export function makeLife({ stage, art, screen }) {
       const deep = getShore(x, foot) - getWaterEdge(day, toFloor(x, foot, HORIZON), swell);
       return deep > 0 ? Math.min(0.07, 0.012 + 0.03 * deep) : 0;
     };
-    for (const visitor of visitors.getAll(time, state)) {
+    for (const visitor of visitors.getAll(time, state, now.shows)) {
       const ground = { ...getGround(now, visitor), swim: getSwim(visitor) };
       const wind = now.getWind(visitor.x);
       if (visitor.kind) {
@@ -267,7 +267,7 @@ export function makeLife({ stage, art, screen }) {
     drawClouds(stage, CLOUDS, now);
     drawSail(now);
     // The big wave comes from an ocean. Only in summer and by day somebody is out there on a board.
-    const hasSurfer = season.isWarm && hour.night < 0.1 && !weather.isStormy;
+    const hasSurfer = now.shows("surfer") && season.isWarm && hour.night < 0.1 && !weather.isStormy;
     const bigWave =
       openSea >= OPEN_OCEAN ? drawBigWave(stage, { ...WAVE_WAY, hasSurfer }, now) : NO_WAVE;
     drawGulls(now);

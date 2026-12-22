@@ -479,13 +479,23 @@ export function makeLife({ stage, art, screen }) {
     drawSpray(now);
     drawMist(now);
     drawHutSmoke(now);
-    drawIbex(now);
-    drawCows(now);
-    drawMarmot(now);
-    drawPeople(now);
-    drawSkiers(now);
+    if (now.shows("ibex")) {
+      drawIbex(now);
+    }
+    if (now.shows("cows")) {
+      drawCows(now);
+    }
+    if (now.shows("marmot")) {
+      drawMarmot(now);
+    }
+    if (now.shows("people")) {
+      drawPeople(now);
+    }
+    if (now.shows("skiers")) {
+      drawSkiers(now);
+    }
     const state = { night: hour.night, isRough, isWarm: season.isWarm };
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "eagle") {
         drawEagle(event);
       } else {

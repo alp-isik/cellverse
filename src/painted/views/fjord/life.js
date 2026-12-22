@@ -236,9 +236,9 @@ export function makeLife({ stage }) {
     { id: "whale", slots: 2, weight: ({ night }) => (night > 0.4 ? 0 : 0.6) },
   ];
 
-  function drawMoments({ time, hour, weather }) {
+  function drawMoments({ time, hour, weather, shows }) {
     const isRough = isRoughWeather(weather);
-    for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
+    for (const event of getMoments(moments, time, { night: hour.night, isRough }, shows)) {
       if (event.id === "eagle") {
         drawEagle(event);
       } else {
@@ -251,7 +251,9 @@ export function makeLife({ stage }) {
     drawClouds(stage, CLOUDS, now);
     drawGulls(now);
     drawMoments(now);
-    drawHikers(now);
+    if (now.shows("hikers")) {
+      drawHikers(now);
+    }
     const wakes = [drawFishingBoat(now), drawSail(now)].filter(Boolean);
     while (wakes.length < 3) {
       wakes.push({ boat: [0, 0, 0, 0], length: 1 });

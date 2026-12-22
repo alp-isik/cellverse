@@ -2,8 +2,8 @@
 // woman who takes a picture of it, and somebody with a fishing rod.
 
 import { getRandom } from "../../engine/math.js";
-import { between, makeStages, makeStep } from "../../whole/puppets/roles.js";
-import { makeScript, makeVisitors } from "../../whole/puppets/script.js";
+import { between, makeStages, makeStep } from "../../puppets/roles.js";
+import { makeScript, makeVisitors } from "../../puppets/script.js";
 import { getCrowd } from "../../whole/strolls.js";
 import { BOLLARD, CORNER, EDGE, EYE, FAR_EDGE, HORIZON, LEFT, QUAY, SEAT } from "./places.js";
 

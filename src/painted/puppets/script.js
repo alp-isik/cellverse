@@ -2,7 +2,7 @@
 // go on. Where they are at a moment follows from the list alone. Between two stages nobody jumps: a walk starts slowly and
 // stops softly, and who turns around does it with a step.
 
-import { clamp } from "../../engine/math.js";
+import { clamp } from "../engine/math.js";
 
 // How fast people and animals get to their speed, in meters per second, each second.
 const PUSH = 1.5;
@@ -148,8 +148,8 @@ export function makeScript(stages, long) {
 export function makeVisitors(visits, getRandom) {
   const made = new Map();
 
-  // Gives everybody who is there: { ...member, ...where the script says, id, number }.
-  function getAll(time, state) {
+  // shows(name): false for who rests (see resting.js): "people", or a kind of animal. Gives everybody who is there: { ...member, ...where the script says, id, number }.
+  function getAll(time, state, shows = () => true) {
     return visits.flatMap((visit, own) => {
       const { round, share, isTime = () => true, make, key = () => "", offset = 0 } = visit;
       const number = Math.floor((time - offset) / round);
@@ -169,7 +169,8 @@ export function makeVisitors(visits, getRandom) {
         made.set(name, make(random, began));
       }
       const members = made.get(name);
-      return members.flatMap(({ script, wait = 0, ...member }) => {
+      const isOut = ({ name, kind }) => shows(kind ?? (name ? "people" : "villageDog"));
+      return members.filter(isOut).flatMap(({ script, wait = 0, ...member }) => {
         const now = script.at(seconds - wait);
         return now === null ? [] : [{ ...member, ...now, id: visit.id, number, time: seconds }];
       });

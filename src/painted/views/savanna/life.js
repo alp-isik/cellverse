@@ -379,20 +379,28 @@ export function makeLife({ stage }) {
     // In the wet season a shower hangs over the plain.
     drawShower(stage, { top: 198, foot: 229.5, amount: clamp(1 - 1.6 * season.dry) }, now);
     drawVultures(now);
-    drawBrowsers(now);
+    if (now.shows("browsers")) {
+      drawBrowsers(now);
+    }
     drawGrazers(now);
-    drawElephants(now);
+    if (now.shows("elephants")) {
+      drawElephants(now);
+    }
     const state = { night: hour.night, clock, isRough, rain: weather.rain, dry: season.dry };
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "dustDevil") {
         drawDevil(event, now);
       } else {
         drawPassing(event.id, event, event.id === "giraffe" ? GIRAFFE_ROW : TRACK.foot, now);
       }
     }
-    drawGuineafowl(now);
-    drawResting(now);
-    if (hour.night <= 0.5) {
+    if (now.shows("guineafowl")) {
+      drawGuineafowl(now);
+    }
+    if (now.shows("resting")) {
+      drawResting(now);
+    }
+    if (now.shows("hornbill") && hour.night <= 0.5) {
       drawPercher(stage, HORNBILL, now);
     }
     drawFireflies(now);

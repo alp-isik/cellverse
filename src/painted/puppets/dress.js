@@ -3,7 +3,7 @@
 import { makeSkin } from "./skin.js";
 
 const PLAIN = [1, 1, 1];
-const EDGE = { row: -3, color: [0, 0, 0], alpha: 0.28 };
+const EDGE = { row: -3, alpha: 0.28, grow: 1.4 };
 
 export function makeDress(things, meter) {
   const skins = Object.fromEntries(
@@ -28,8 +28,7 @@ export function makeDress(things, meter) {
   // turn: how far its lower end goes to the front.
   function add(list, name, [x, y], turn = 0, color = PLAIN, longer = 1) {
     const row = color === PLAIN ? -1 : -4;
-    list.add(skins[name], { ...EDGE, start: [x + 1.4, y + 1.4], turns: [turn], longer });
-    list.add(skins[name], { start: [x, y], turns: [turn], row, color, longer });
+    list.add(skins[name], { start: [x, y], turns: [turn], row, color, longer, edge: EDGE });
   }
 
   // A place on the head, next to the neck: front and up in pixels. turn: how far the head leans to the front.

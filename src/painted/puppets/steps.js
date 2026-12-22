@@ -2,7 +2,7 @@
 // its next spot. So a foot never slides. The first step and the last one are shorter, and at both ends the feet stand side
 // by side.
 
-import { clamp } from "../../engine/math.js";
+import { clamp } from "../engine/math.js";
 
 // In steps: how far before its spot the body is when a foot comes down, and how far past it when the foot leaves.
 const WALK = { comes: 0.48, leaves: 0.72 };

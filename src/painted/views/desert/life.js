@@ -636,7 +636,7 @@ export function makeLife({ stage, art, screen }) {
         drawDustDevil(stage, floor, { x, foot: 184 + 5 * getRandom(seed, 132), seconds }, now);
       },
     };
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       draws[event.id](event);
     }
   }
@@ -684,20 +684,40 @@ export function makeLife({ stage, art, screen }) {
     drawPlumes(now);
     drawDates(now);
     drawOven(now);
-    drawDonkey(now);
-    drawGardener(now);
-    drawChildren(now);
-    drawClimber(now);
-    drawSandboard(now);
-    if (home.hasVillage) {
-      drawCaravan(now);
-      drawPicnic(now);
-    } else {
-      drawWalkers(now);
+    if (now.shows("donkey")) {
+      drawDonkey(now);
     }
-    drawDoves(now);
+    if (now.shows("gardener")) {
+      drawGardener(now);
+    }
+    if (now.shows("children")) {
+      drawChildren(now);
+    }
+    if (now.shows("climber")) {
+      drawClimber(now);
+    }
+    if (now.shows("sandboard")) {
+      drawSandboard(now);
+    }
+    if (home.hasVillage) {
+      if (now.shows("caravan")) {
+        drawCaravan(now);
+      }
+      if (now.shows("picnic")) {
+        drawPicnic(now);
+      }
+    } else {
+      if (now.shows("walkers")) {
+        drawWalkers(now);
+      }
+    }
+    if (now.shows("doves")) {
+      drawDoves(now);
+    }
     drawDragonflies(now);
-    drawLizard(now);
+    if (now.shows("lizard")) {
+      drawLizard(now);
+    }
     if (isBirdPassage(now)) {
       drawSwallows(stage, { middle: 150, high: 62 }, now);
     }

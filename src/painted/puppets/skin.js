@@ -1,7 +1,7 @@
 // The skin of a painted part, like an arm: a net of small squares over the picture. Each corner of the net goes with the
 // bones near it, so the part bends softly at its joints. A bone goes from one joint of the chain to the next.
 
-import { step } from "../../engine/math.js";
+import { step } from "../engine/math.js";
 
 // The room of a corner in the list of the graphics card: its place, its place in the sheet, its row of colors (-1 for a part
 // in its own colors), and a color that it is multiplied with, with how much of it shows.
@@ -9,6 +9,7 @@ export const CORNER_NUMBERS = 9;
 const CELL = 9;
 // How far from a joint the skin still bends, as a share of the width of the part.
 const SOFT = 0.34;
+const BLACK = [0, 0, 0];
 
 // How far along the chain the nearest point of it is, and how long the chain is up to each joint.
 function measureChain(chain) {
@@ -86,20 +87,33 @@ export function makeSkinList(most) {
   let squares = 0;
 
   // start: where the first joint is. turns: the direction of each bone now. longer: how long each bone is now, as a share of
-  // its painted length. loose: how far what is loose moves, [x, y]. flare: how much wider the free end is, for a skirt. row, color and alpha: see CORNER_NUMBERS.
+  // its painted length. loose: how far what is loose moves, [x, y]. flare: how much wider the free end is, for a skirt. row, color and alpha: see CORNER_NUMBERS. edge: { row,
+  // alpha, grow }: a thin shade behind the part, a bit to the right and lower, that lets it stand out. isTurned: the part is used for
+  // the other side, like a right arm for the left one.
   function add(
     skin,
-    { start, turns, longer = 1, flare = 1, loose = [0, 0], row, color, alpha = 1 },
+    {
+      start,
+      turns,
+      longer = 1,
+      flare = 1,
+      loose = [0, 0],
+      row,
+      color,
+      alpha = 1,
+      edge = null,
+      isTurned = false,
+    },
   ) {
     const { part, chain, columns, rows, count, places, shares, bones } = skin;
-    if ((squares + columns * rows) * 4 * CORNER_NUMBERS > numbers.length) {
+    if ((squares + 2 * columns * rows) * 4 * CORNER_NUMBERS > numbers.length) {
       return;
     }
     bent.fill(0, 0, count * 2);
     let joint = start;
     for (let bone = 0; bone < bones; bone++) {
       const own = skin.turns[bone];
-      const turn = turns[bone] ?? own;
+      const turn = (turns[bone] ?? own) * (isTurned ? -1 : 1);
       const [c, s] = [Math.cos(turn - own), Math.sin(turn - own)];
       const [wayX, wayY] = [Math.sin(own), Math.cos(own)];
       const [fromX, fromY] = chain[bone];
@@ -130,25 +144,37 @@ export function makeSkinList(most) {
         bent[i * 2 + 1] += loose[1] * skin.loose[i];
       }
     }
-    const put = (at, i) => {
-      numbers[at] = bent[i * 2];
-      numbers[at + 1] = bent[i * 2 + 1];
-      numbers[at + 2] = part.x + places[i * 2];
-      numbers[at + 3] = part.y + places[i * 2 + 1];
-      numbers[at + 4] = row;
-      numbers[at + 5] = color[0];
-      numbers[at + 6] = color[1];
-      numbers[at + 7] = color[2];
-      numbers[at + 8] = alpha;
-    };
+    if (isTurned) {
+      for (let i = 0; i < count; i++) {
+        bent[i * 2] = 2 * start[0] - bent[i * 2];
+      }
+    }
+    if (edge !== null) {
+      putSquares(skin, edge.grow, edge.row, BLACK, edge.alpha);
+    }
+    putSquares(skin, 0, row, color, alpha);
+  }
+
+  // Writes the bent net as squares. grow: how far they are moved to the right and down.
+  function putSquares({ part, columns, rows, places }, grow, row, color, alpha) {
+    const [red, green, blue] = color;
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < columns; x++) {
         const corner = y * (columns + 1) + x;
-        const at = squares * 4 * CORNER_NUMBERS;
-        put(at, corner);
-        put(at + CORNER_NUMBERS, corner + 1);
-        put(at + 2 * CORNER_NUMBERS, corner + columns + 1);
-        put(at + 3 * CORNER_NUMBERS, corner + columns + 2);
+        let at = squares * 4 * CORNER_NUMBERS;
+        for (let k = 0; k < 4; k++) {
+          const i = corner + (k & 1) + (k >> 1) * (columns + 1);
+          numbers[at] = bent[i * 2] + grow;
+          numbers[at + 1] = bent[i * 2 + 1] + grow;
+          numbers[at + 2] = part.x + places[i * 2];
+          numbers[at + 3] = part.y + places[i * 2 + 1];
+          numbers[at + 4] = row;
+          numbers[at + 5] = red;
+          numbers[at + 6] = green;
+          numbers[at + 7] = blue;
+          numbers[at + 8] = alpha;
+          at += CORNER_NUMBERS;
+        }
         squares += 1;
       }
     }

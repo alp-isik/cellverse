@@ -20,8 +20,8 @@ import { drawShower } from "../../whole/shower.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStanding } from "../../whole/standing.js";
 import { drawSwallows } from "../../whole/swallows.js";
-import { RIDE_HIGH } from "../../whole/puppets/acts.js";
-import { makePuppets } from "../../whole/puppets/puppets.js";
+import { RIDE_HIGH } from "../../puppets/acts.js";
+import { makePuppets } from "../../puppets/puppets.js";
 import { drawTrain } from "./train.js";
 import {
   BACK_ROAD,
@@ -133,7 +133,7 @@ export function makeLife({ stage, art, screen }) {
       isWhite: season.snow > SNOW_COVER,
       isFrozen: season.ice > 0.7,
     };
-    const all = visitors.getAll(time, state);
+    const all = visitors.getAll(time, state, now.shows);
     for (const visitor of all) {
       const ground = {
         shadow: 0.32 * hour.shadow,
@@ -400,7 +400,7 @@ export function makeLife({ stage, art, screen }) {
       fox: (event) => drawFox(event, now),
     };
     let rumble = 0;
-    for (const event of getMoments(moments, time, state)) {
+    for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "train") {
         rumble = Math.max(rumble, drawTrain(stage, floor, event, now));
       } else {
@@ -436,14 +436,18 @@ export function makeLife({ stage, art, screen }) {
     if (home.tent === "always" || (home.tent === "summer" && isIn(TENT_SUMMER, yearMonth))) {
       drawTent(now);
     }
-    if (home.hasStorks) {
+    if (home.hasStorks && now.shows("storks")) {
       drawStorks(now);
     }
-    if (hour.night < 0.4) {
+    if (now.shows("magpie") && hour.night < 0.4) {
       drawPercher(stage, MAGPIE, now);
     }
-    drawGroundSquirrels(now);
-    drawLark(now);
+    if (now.shows("groundSquirrels")) {
+      drawGroundSquirrels(now);
+    }
+    if (now.shows("lark")) {
+      drawLark(now);
+    }
     if (isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 214, high: 58 }, now);
     }

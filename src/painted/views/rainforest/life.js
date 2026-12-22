@@ -567,12 +567,17 @@ export function makeLife({ stage }) {
     drawShower(stage, { top: 84, foot: 121.5, amount: 0.5 + 0.5 * (1 - season.dry) }, now);
     drawKitchenSmoke(now);
     Object.keys(BOATS).forEach((name, i) => drawBoat(name, BOATS[name], i, now));
-    for (const event of getMoments(moments, time, {
-      night: hour.night,
-      clock,
-      isRough,
-      land: getLand(now.place),
-    })) {
+    for (const event of getMoments(
+      moments,
+      time,
+      {
+        night: hour.night,
+        clock,
+        isRough,
+        land: getLand(now.place),
+      },
+      now.shows,
+    )) {
       if (event.id === "eagle") {
         drawEagle(event);
       } else {
@@ -580,11 +585,17 @@ export function makeLife({ stage }) {
       }
     }
     drawBats(now);
-    drawHanging(now);
-    drawClimbers(now);
+    if (now.shows("hanging")) {
+      drawHanging(now);
+    }
+    if (now.shows("climbers")) {
+      drawClimbers(now);
+    }
     const { butterflies: count } = LANDS[getLand(now.place)];
     drawButterflies(stage, { flowers: BLOOMS, count, seconds: 23, getLook: getFlowerLook }, now);
-    drawGuest(now, drawPeople(now));
+    if (now.shows("people")) {
+      drawGuest(now, drawPeople(now));
+    }
     drawDrops(now);
     drawLights(now);
     return {

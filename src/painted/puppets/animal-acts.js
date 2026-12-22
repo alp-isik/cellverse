@@ -1,7 +1,7 @@
 // What an animal does when it stops: it eats, looks up, flicks an ear, scratches itself, lies down, sits. Each act begins
 // and ends softly.
 
-import { getNoise, getRandom, step } from "../../engine/math.js";
+import { getNoise, getRandom, step } from "../engine/math.js";
 
 const getPower = (seconds, left, soft) => step(Math.min(seconds, left), 0, soft);
 const wander = (time, seed, every) => getNoise(time / every, seed) * 2 - 1;

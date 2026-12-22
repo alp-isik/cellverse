@@ -64,6 +64,7 @@ export function watchLife(
         sun: { x: 320, y: 40, isSun: dark === 0, height: 40 },
         cloudTravel: 0,
         getWind: () => 0.4,
+        shows: () => true,
         ...now,
       });
       moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow && mode !== MODE.mirror));

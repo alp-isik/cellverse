@@ -84,7 +84,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit }) {
 
     drawChimneySmoke(now);
     if (season.ice < 0.1) {
-      const feeding = visits.getFeeding(time);
+      const feeding = now.shows("people") ? visits.getFeeding(time) : null;
       rings.push(...waterLife.drawDucks(field, view.ducks, time, { feeding, getShift }));
     }
     drawBoat(field, boat, {
@@ -96,7 +96,9 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit }) {
       layer: layers.jetty,
       unit,
     });
-    const actors = visits.getActors(time, { isCold: !season.isWarm, rain: weather.rain });
+    const actors = now.shows("people")
+      ? visits.getActors(time, { isCold: !season.isWarm, rain: weather.rain })
+      : [];
     if (view.resident) {
       actors.push(...getResident(view.resident, clock));
       actors.sort((a, b) => a.foot - b.foot);

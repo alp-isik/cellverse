@@ -1,7 +1,7 @@
 // Where the 4 feet of an animal are, on a way of some strides: one foot after the other, or 2 at once in a trot. Like the feet
 // of people (steps.js), each one stands on its spot until the body is past it. At both ends all 4 stand under the body.
 
-import { clamp } from "../../engine/math.js";
+import { clamp } from "../engine/math.js";
 
 // beats: when each foot leaves the ground, as shares of a stride: near hind, near front, far hind, far front. down: how much
 // of a stride a foot stands.
