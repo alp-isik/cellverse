@@ -119,9 +119,12 @@ def describe(p):
     p.turn[p.has('built', 'rock')] = 0
     set_falling(p, leaves, 4)
     p.turn[roof] = 0.55
-    hidden = trees | sky
+    hidden = trees | sky | roof
     # With this seed one window of the red house is lit until late, and the other one only in the evening.
     set_lights(p, LIGHTS['buildings'], hidden, far=('mill behind',), seed=10)
+    # The ochre frames of the mill do not glow.
+    r, b = p.rgb[..., 0], p.rgb[..., 2]
+    p.set(p.has('window') & s.box(*MILL) & (r > b + 50) & (p.light > 0.3), 'built')
     # Moss gets white before the bare rock, and the thin twigs only on their upper side.
     p.snow_late[moss] = -0.42
     p.snow_late[p.has('rock') & ~moss] = -0.22
