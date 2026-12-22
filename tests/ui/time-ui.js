@@ -3,6 +3,7 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
+  START_CITY,
   getOpenTab,
   getServerUrl,
   importInPage,
@@ -277,15 +278,15 @@ describe("the hour of the shown place", () => {
     assert.fail(`${await getShownTime()} is not the time of ${timeZone}, ${getTimeIn(timeZone)}`);
   }
 
-  it("is the hour of Oslo on a first visit, on the globe and after G", async () => {
+  it("is the hour of the start city on a first visit, on the globe and after G", async () => {
     await openPage("", { timezoneId: "Asia/Tokyo" });
-    assert.match(await page.textContent("#place-text"), /^Oslo/);
-    await waitForTimeOf("Europe/Oslo");
+    assert.ok((await page.textContent("#place-text")).startsWith(START_CITY.name));
+    await waitForTimeOf(START_CITY.timeZone);
     await page.keyboard.press("g");
-    await waitForTimeOf("Europe/Oslo");
+    await waitForTimeOf(START_CITY.timeZone);
   });
 
-  it("is the hour of Oslo again after a city and the way back", async () => {
+  it("is the hour of the start city again after a city and the way back", async () => {
     await openPage("?season=winter", { timezoneId: "Asia/Tokyo" });
     await importInPage(
       "/src/ui/city-search.js",
@@ -295,7 +296,7 @@ describe("the hour of the shown place", () => {
     await waitForTimeOf("Africa/Cairo");
     await page.click("#place");
     await page.click("#place-home");
-    await waitForTimeOf("Europe/Oslo");
+    await waitForTimeOf(START_CITY.timeZone);
   });
 
   it("is the hour of the computer at the visitor's own place", async () => {

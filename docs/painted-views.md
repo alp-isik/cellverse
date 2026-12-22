@@ -118,7 +118,7 @@ A new city, step by step:
 
 1. **Each view** like every other one: `tools/painted/<view>_painting.py`, then `src/painted/views/<view>/` with its art, `view.js` and `life.js`.
 2. **An entry in `cities.js`**: the outline, and the views with a `name` (a screen reader says it) and `shows`. The last view has no `shows`. The order is the one of the arrows. Any number of views works.
-3. **An entry in `src/place/start-city.js`**, in the same order: the city as the geocoding API gives it. A first visit from its time zone then opens on it, and every other one on London. A test says when it is missing.
+3. **An entry in `src/place/start-city.js`**, in the same order: the city as the geocoding API gives it. A first visit from its time zone then opens on it, and every other one on `DEFAULT_CITY` there. A test says when it is missing.
 4. **Cases** for the picture tool (`getPaintedCases`) and the speed tool (`tools/speed/time-frames.js`), a line in [the list of places](places.md), and the tests of the rule.
 5. **Look at it** with `?city=`, from the search and from the globe, by day and at night, in rain and in snow. A far strip in `skylines/` still shows in the towns around, but not in a view of the city itself: leave out `city` in its `view.js`.
 

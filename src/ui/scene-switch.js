@@ -32,10 +32,7 @@ function updateSwitch() {
     shownText = text;
     count.textContent = text;
   }
-  // Nobody presses an arrow while they rest.
-  if (!document.body.classList.contains("resting")) {
-    prepareNextScene();
-  }
+  prepareNextScene();
 }
 
 function step(steps) {
