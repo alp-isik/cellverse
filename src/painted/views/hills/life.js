@@ -414,7 +414,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.shows("hoopoe")) {
       drawHoopoe(now);
     }
-    if (isIn(SWALLOWS, yearMonth)) {
+    if (now.shows("swallows") && isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 128, high: 74 }, now);
     }
     if (now.shows("tortoise")) {

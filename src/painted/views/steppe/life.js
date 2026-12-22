@@ -448,7 +448,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.shows("lark")) {
       drawLark(now);
     }
-    if (isIn(SWALLOWS, yearMonth)) {
+    if (now.shows("swallows") && isIn(SWALLOWS, yearMonth)) {
       drawSwallows(stage, { middle: 214, high: 58 }, now);
     }
     if (season.at > 0.3 && season.at < 1.3 && season.dry < 0.5) {

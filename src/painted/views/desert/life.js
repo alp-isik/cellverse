@@ -718,7 +718,7 @@ export function makeLife({ stage, art, screen }) {
     if (now.shows("lizard")) {
       drawLizard(now);
     }
-    if (isBirdPassage(now)) {
+    if (now.shows("swallows") && isBirdPassage(now)) {
       drawSwallows(stage, { middle: 150, high: 62 }, now);
     }
     drawMoments(now, home);
