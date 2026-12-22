@@ -28,6 +28,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] A PC with no graphics card gets this sky too.
   - [ ] 18 cities with a painted skyline, like New York, Tokyo and Paris, show plain boxes on that horizon: put their strip there.
   - [ ] The northern lights are too even next to a film of real ones, which are patches that jump.
+  - [ ] When the weather service does not answer, the picture is a blue summer day. Snow can be picked in the menu in July. No tide outside London.
 - [ ] **4. The first picture in under 5 seconds on a slow phone.** It takes 12 to 19 seconds now (1.6 Mbit/s and a slow processor), and only the sky shows until then. A view has 1.2 to 2.6 MB of art. Ideas: the coarse art first and the fine one after it; smaller sprites (0.3 to 1.1 MB); the last picture stays until the next one is there; a place that the visitor leaves stops loading. On Windows the programs of a new view take 1 to 5 seconds to start: start them while the page has nothing to do.
 - [ ] **5. The old drawn world and the display modes go**, with the code, the tests and the pictures that only they use.
 - [ ] **6. One small menu, the city search and the clock.** One style for all buttons, checked on a real phone. New pictures for the README, and it says "finished". Then `painted` goes to `main` and live.

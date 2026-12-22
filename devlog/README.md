@@ -100,6 +100,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 92  | 2026-12-22 | [Weather like weather, a painted globe, and the sky of any place](#92-weather-like-weather-a-painted-globe-and-the-sky-of-any-place) |
 | 93  | 2026-12-22 | [London, with 2 views](#93-london-with-2-views)                                                                                      |
 | 94  | 2026-12-22 | [A real sky for every weather](#94-a-real-sky-for-every-weather)                                                                     |
+| 95  | 2026-12-22 | [The true sky](#95-the-true-sky)                                                                                                     |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -806,3 +807,21 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Removed: the far showers over the savanna, the steppe and the rainforest. They hung under a cut-out cloud.
 - Speed: a picture of the clouds is made in 10 strips over 10 frames, and the last 2 are mixed. A frame takes about 2 ms on a processor that is 4 times slower, and about 1 ms with the graphics card.
 - Learned: the light makes a cloud, not its outline. The first try had the right shapes and looked like cotton, until each heap threw shade on the next one.
+
+## 95. The true sky
+
+![The stars of January over Oslo and of July over Siwa, a dusk in Singapore, a beach in winter, Bangkok, and the moon over Queenstown](images/95-true-sky.jpg)
+
+A check of the app against almanacs, weather services and maps found 29 faults. These are the ones of the sky and the seasons.
+
+- Fixed: the moon stands where it really is, with its real phase and tilt, also by day. A young moon lies on its back near the equator.
+- Fixed: the stars and the milky way are the real ones in every view, and turn with the hours. Orion is up in January, and the bright middle of the milky way in July.
+- Fixed: twilight follows the height of the sun. It is short in Singapore and lasts all night in Oslo in June. The sun rises and sets on its real side.
+- Fixed: the sun near the poles was up to an hour off. It uses the formula of the Astronomical Almanac now.
+- Fixed: the ground is as white as the snow that the weather service measures, and no whiter. High mountains keep a part of theirs.
+- Fixed: spring takes weeks: first green grass, then the leaves. Trees stay green where no winter is cold.
+- Fixed: a mild winter shows twigs, dull grass and a grey sea. The harbour had orange trees all January, and the beach a turquoise sea.
+- Fixed: the northern lights hang around the magnetic poles: nearly every clear night in Tromsø, some nights in Oslo, never in Moscow. They also come in autumn and in March.
+- Changed: a place with no true painting, like Bangkok, Berlin or Lima, shows its real sky over a dark horizon. Before, it had a lake with spruces under snowy mountains, or a dune.
+- Changed: a shooting star comes about 8 times an hour, at uneven times. It was one every 41 seconds.
+- Learned: check an almanac with a second one. A test had a sunset in Tromsø on 18 May, a day when the sun does not set.
