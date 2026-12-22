@@ -112,6 +112,9 @@ const PERCHES = [
 const getAdult = (foot) => (1.74 / EYE) * (foot - HORIZON);
 const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 
+// The waves never reach the sand on the right of this line, from (510, 244) to (640, 340). In winter snow lies there.
+const isOnDrySand = (x, foot) => x > 510 + (foot - 244) * 1.354;
+
 // Where somebody is who comes for a visit: { seconds (since the start), isThere, meters (left to the place) }, or null.
 function getVisit({ round, way, stay, share }, { time, clock, weather }, seed) {
   const number = Math.floor(time / round);
@@ -141,21 +144,23 @@ export function makeLife({ stage, art, screen }) {
     sky: { top: 44, bottom: 176, far: getDepth(3), size: 0.8 },
   });
 
-  // The ground gives everybody a mirror image, and the sun a shadow.
-  const getGround = ({ hour, sun }, x) => ({
-    mirror: 0.42,
+  // The wet sand gives everybody a mirror image, and the sun a shadow. Snow has no mirror image.
+  const getGround = ({ hour, sun, season }, { x, foot }) => ({
+    mirror: season.snow > 0.1 && isOnDrySand(x, foot) ? 0 : 0.42,
     shadow: 0.34 * hour.shadow,
     lean: (x - sun.x) * 0.1,
   });
 
   // A painted figure that stands on the sand. size 1 is an adult of 60 units.
   function drawPainted(piece, { x, foot, side = 1 }, size, now) {
-    const { mirror, shadow, lean } = getGround(now, x);
+    const { mirror, shadow, lean } = getGround(now, { x, foot });
     const { units } = stage.pieces[piece];
     const far = getFar(foot);
     const lying = (reach) => ({ far: getFar(foot + reach), order: far });
     const look = { piece, x, foot, size, side };
-    stage.add({ ...look, ...lying(units * size), mode: MODE.mirror, alpha: mirror, stretch: -1 });
+    if (mirror > 0) {
+      stage.add({ ...look, ...lying(units * size), mode: MODE.mirror, alpha: mirror, stretch: -1 });
+    }
     if (shadow > 0) {
       const shape = { mode: MODE.shadow, alpha: shadow, stretch: -0.24, lean };
       stage.add({ ...look, ...lying(units * size * 0.24), ...shape });
@@ -167,7 +172,7 @@ export function makeLife({ stage, art, screen }) {
     const { time, clock, season, weather } = now;
     const isWet = weather.rain > 0.3 || weather.isStormy;
     for (const actor of strolls.getActors({ time, clock, isCold: !season.isWarm, isWet })) {
-      walkers.draw(actor, getGround(now, actor.x));
+      walkers.draw(actor, getGround(now, actor));
       if (actor.owner) {
         walkers.drawLeash(actor.owner, actor);
       }
@@ -188,7 +193,7 @@ export function makeLife({ stage, art, screen }) {
       meters: visit.seconds * WALK_SPEED,
       isCold: !now.season.isWarm,
     };
-    walkers.draw(actor, getGround(now, actor.x));
+    walkers.draw(actor, getGround(now, actor));
     return actor;
   }
 
@@ -309,7 +314,7 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // Sandpipers follow each wave down, pick in the wet sand, and run from the next one.
-  function drawPipers({ time, hour, weather }) {
+  function drawPipers({ time, hour, weather, season }) {
     if (hour.night > 0.5 || weather.isStormy) {
       return;
     }
@@ -350,6 +355,7 @@ export function makeLife({ stage, art, screen }) {
       };
       drawPainted(isRunning ? (beat ? "piper2" : "piper3") : still, spot, size, {
         hour,
+        season,
         sun: { x: 0 },
       });
     }

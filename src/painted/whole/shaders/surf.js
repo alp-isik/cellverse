@@ -234,11 +234,12 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float grazing = 0.44 + 0.4 * (1.0 - smoothstep(0.0, 0.8, near));
   vec3 mirror = mirrored(p, u, 0.25, 0.12);
   float shine = wet * (0.4 + 0.6 * exp(-sinceDry * 0.22));
-  // The wet sand lies in long flat ripples: some of them show the sand, others the sky.
-  float band = noise(vec2(u.x * 0.016 + 3.0, u.y * mix(1.6, 0.42, near))) * 0.65 + noise(vec2(u.x * 0.05, u.y * mix(3.2, 0.95, near) + 9.0)) * 0.35;
-  float flat_ = smoothstep(0.34, 0.6, band);
+  // The film of water on the sand is thicker in some wide, flat hollows. They lie on the beach as we see it from here, and
+  // have no edges: rows of them across the picture would look like planks.
+  float hollow = noise(place * vec2(0.9, 1.5) + 3.0) * 0.62 + noise(place * vec2(2.3, 4.1) + 9.0) * 0.28 + noise(place * vec2(6.0, 13.0)) * 0.1;
+  float film = smoothstep(0.15, 0.85, hollow);
   c = mix(c, c * vec3(1.06, 1.0, 0.97), wet);
-  c = mix(c, mirror * 1.06 + 0.02, shine * grazing * (0.45 + 0.8 * flat_));
+  c = mix(c, mirror * 1.06 + 0.02, shine * grazing * (0.72 + 0.5 * film));
   c *= 1.0 - 0.3 * shadeUnder * (1.0 - step(0.0001, depth));
 
   if (depth > 0.0) {
