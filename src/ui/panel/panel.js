@@ -160,11 +160,9 @@ function handleKey(event) {
   if (!areKeysOn) {
     return;
   }
-  // Typing in a text box is not a key for the demo. Neither is a key in the city search, a key that
-  // another part of the page already used, nor a browser shortcut like Ctrl+0 or Alt+Left. The place
-  // name is a button like the others: after a pick the focus goes back to it, and the keys work there.
+  // Not a key typed in the city search, a key that another part of the page already used (the arrows on
+  // the hour slider), nor a browser shortcut like Ctrl+0 or Alt+Left.
   if (
-    event.target instanceof HTMLInputElement ||
     citySearch.contains(event.target) ||
     event.defaultPrevented ||
     event.ctrlKey ||
