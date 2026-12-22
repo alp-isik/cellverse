@@ -47,7 +47,8 @@ uniform float uBarren;
 uniform float uLitWindows;
 // How strong the light is that shines on a building at night, from 0 to 1. Green of uMore: how much of it each stone gets.
 uniform float uFloodLight;
-uniform vec3 uFloodColor;
+// Two colors of it: one for the stones that get more than half of it, and one for the others.
+uniform vec3 uFloodColor, uFloodSoft;
 // How many windows of the homes and of the offices have a light on, and how bright the big halls behind glass are, from 0 to 1. Under 0: the view
 // has only one sort of windows (uLitWindows).
 uniform vec3 uLitSorts;
@@ -140,7 +141,7 @@ vec3 streetLight(vec3 c, vec3 day, vec2 u, float far) {
 // is.
 vec3 lightsOf(vec3 c, vec3 day, float light, int kind, vec4 more) {
   if (kind == WINDOW) return litWindow(c, light, more);
-  if (kind == BUILT && uFloodLight > 0.0) return mix(c, day * uFloodColor, 0.8 * more.g * uFloodLight * uLamp);
+  if (kind == BUILT && uFloodLight > 0.0) return mix(c, day * (more.g > 0.5 ? uFloodColor : uFloodSoft), 0.8 * more.g * uFloodLight * uLamp);
   return c;
 }
 

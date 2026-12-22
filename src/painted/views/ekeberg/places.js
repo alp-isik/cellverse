@@ -1,6 +1,6 @@
 // Where things are in the painting of Oslo from Ekeberg, in units (see engine/grid.js).
 
-import { toUnits } from "../../cities/oslo/place.js";
+import { toRow, toUnits } from "../../cities/oslo/place.js";
 
 // The fjord is one level floor, 62 m under us, that ends on this row.
 export const HORIZON = 125.8;
@@ -8,53 +8,61 @@ const EYE_METERS = 62;
 // How many units a meter is on the water at a row.
 export const getMeter = (row) => (row - HORIZON) / EYE_METERS;
 
-// The edge of the pier Sørenga in the water, from left to right.
-export const PIER_FOOT = [
-  [0, 648],
-  [440, 640],
-  [800, 596],
-  [1136, 547],
-].map(toUnits);
-// The lamps along the pier and on the quay of Bispevika: the light, and the row of the water under it.
-export const QUAY_LAMPS = [
+// The lamps along the quay of Sørenga, on the quay of Bispevika and at the road: the light, the row of the ground under it, and how
+// big it is. water: the row of the water under it, when it stands at the edge.
+const LAMPS = [
   ...[
-    [70, 630],
-    [225, 628],
-    [380, 626],
-    [520, 612],
-    [655, 596],
-    [790, 578],
-    [925, 558],
-    [1060, 538],
-  ].map((at) => ({ ...toUnits(at), water: getPierRow(at[0] / 2.4) + 0.8, size: 1 })),
-  ...[1090, 1180, 1270, 1350].map((x) => ({ ...toUnits([x, 504]), water: 183.5, size: 0.7 })),
+    [42, 632, 655],
+    [150, 626, 652],
+    [262, 616, 643],
+    [375, 604, 634],
+    [490, 594, 621],
+    [600, 583, 609],
+    [705, 572, 598],
+    [812, 562, 588],
+  ].map(([x, y, water]) => ({ x, y, foot: y + 9, water, size: 1 })),
+  ...[
+    [884, 494, 507],
+    [1006, 500, 513],
+    [1104, 506, 522],
+  ].map(([x, y, water]) => ({ x, y, foot: y + 6, water, size: 0.7 })),
+  ...[
+    [440, 724],
+    [560, 706],
+    [680, 684],
+    [800, 662],
+    [905, 638],
+    [1030, 606],
+    [1160, 588],
+    [1240, 566],
+    [1292, 538],
+  ].map(([x, y]) => ({ x, y, foot: y + 12, water: null, size: 1 })),
 ];
-
-// The row of the water at the pier.
-export function getPierRow(x) {
-  const next = Math.max(
-    1,
-    PIER_FOOT.findIndex((place) => place.x >= x),
-  );
-  const [from, to] = [PIER_FOOT[next - 1], PIER_FOOT[next]];
-  return from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x);
-}
-
-// The lamps along the far quay, which are single dots from here (QUAY_LAMPS in tools/painted/ekeberg_windows.py).
-export const FAR_LAMPS = Array.from({ length: 12 }, (_, i) => ({
-  ...toUnits([8 + 26 * i, 447]),
-  foot: 159.8,
+export const STREET_LAMPS = LAMPS.map(({ x, y, foot, water, size }) => ({
+  ...toUnits([x, y]),
+  foot: toRow(foot),
+  water: water === null ? null : toRow(water),
+  size,
 }));
-// The blue signs on the 2 towers.
+export const PERCHES = [
+  [180, 640],
+  [480, 619],
+  [700, 592],
+  [935, 574],
+].map(toUnits);
+// The ski jump of Holmenkollen, and the red light on the mast beside it.
+export const SKI_JUMP = toUnits([58, 318]);
+export const MAST = toUnits([371, 293]);
+// The blue signs on the 2 towers, and the red lights that warn the planes.
 export const SIGNS = [
-  [923, 336],
-  [928, 335],
-  [933, 334],
-  [975, 331],
-  [980, 330],
-  [985, 329],
+  [842, 331],
+  [847, 330.5],
+  [852, 330],
+  [889, 330],
+  [894, 329],
+  [899, 328],
 ].map(toUnits);
 export const TOWER_LIGHTS = [
-  [949, 325],
-  [1009, 315],
+  [868, 323],
+  [916, 317],
 ].map(toUnits);

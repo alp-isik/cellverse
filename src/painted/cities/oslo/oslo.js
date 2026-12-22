@@ -33,9 +33,9 @@ const OFFICES = [
   [8, 0.72],
   [16, 0.75],
   [17, 0.58],
-  [18.5, 0.34],
-  [20, 0.16],
-  [22, 0.09],
+  [18.5, 0.4],
+  [20, 0.26],
+  [22, 0.16],
   [24, 0.05],
 ];
 // The big halls, like the one of the Opera: full until midnight, then only some of the lamps.
@@ -89,19 +89,20 @@ export function getWet({ hour, weather }) {
 // Small boats are on the water from May to September, by day, when it does not blow or rain hard.
 const isSailing = ({ clock, isRough, isWarm }) => isWarm && !isRough && clock > 9 && clock < 21;
 const SAIL_FOG = 0.2;
-// The boats that can cross a view, for getMoments: one at a time, so no 2 of them ever meet. All of them are across within 5 slots.
+// The boats that can cross a view, for getMoments: one at a time, so no 2 of them ever meet. The next one can come
+// 18 seconds before the slots of the last one are over (see moments.js), so all of them are across before that.
 export const BOAT_MOMENTS = [
   { id: "sail", slots: 5, weight: (now) => (isSailing(now) && now.fog < SAIL_FOG ? 1.7 : 0) },
   { id: "oldSail", slots: 5, weight: (now) => (isSailing(now) && now.fog < SAIL_FOG ? 0.6 : 0) },
   { id: "motorboat", slots: 5, weight: (now) => (isSailing(now) ? 1.2 : 0) },
   // The boat to the islands goes all year.
-  { id: "islandBoat", slots: 3, weight: ({ clock }) => (clock > 6.5 && clock < 22.5 ? 1 : 0) },
+  { id: "islandBoat", slots: 5, weight: ({ clock }) => (clock > 6.5 && clock < 22.5 ? 1 : 0) },
 ];
 // How fast the small ones go, in meters a second, and which way each one is painted: 1 is to the left.
 const SMALL_BOATS = {
-  sail: { speed: 3, painted: 1 },
-  oldSail: { speed: 2.9, painted: -1 },
-  motorboat: { speed: 3.1, painted: 1 },
+  sail: { speed: 3.9, painted: 1 },
+  oldSail: { speed: 3.8, painted: -1 },
+  motorboat: { speed: 4, painted: 1 },
 };
 
 // At size 1 a sprite is 5 units for a meter.

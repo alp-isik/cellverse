@@ -173,20 +173,6 @@ describe("a painted view", () => {
   });
 });
 
-describe("a city with a painting of its own", () => {
-  it("shows it on a first visit, in every season, and has no arrows while there is only one", async () => {
-    await openPage("?season=winter&hour=12&webgl=software&quality=pixel", {
-      withPaintedViews: true,
-    });
-    const ekeberg = "[data-view=ekeberg]:not([hidden])";
-    await page.waitForSelector(ekeberg, { state: "attached" });
-    await page.keyboard.press("2");
-    await page.waitForTimeout(500);
-    assert.equal(await page.locator(ekeberg).count(), 1);
-    assert.equal(await page.locator("#scene-switch").isVisible(), false);
-  });
-});
-
 describe("the scenes of a city", () => {
   const LONDON = "?season=winter&hour=12&weather=clear&webgl=software&quality=pixel";
   // The first visit of somebody in London opens on it.

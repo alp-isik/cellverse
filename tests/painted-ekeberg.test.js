@@ -30,7 +30,7 @@ describe("the lights of Oslo", () => {
 
   it("are on in the offices by day, on some floors in the evening, and nearly nowhere at the weekend", () => {
     expect(at(16)[1]).toBeGreaterThan(0.7);
-    expect(at(21)[1]).toBeLessThan(0.2);
+    expect(at(21)[1]).toBeLessThan(0.3);
     expect(at(21)[1]).toBeGreaterThan(0);
     // Three days later it is Saturday.
     expect(at(16, 3)[1]).toBeLessThan(0.3 * at(16)[1]);
@@ -67,19 +67,18 @@ describe("the fjord under Ekeberg", () => {
     expect(hasBoats({ clock: 14, weather: { rain: 0.6 } })).toBe(false);
   });
 
-  it("lets every boat go on without a jump, and leave outside the picture or behind the pier", () => {
+  it("lets every boat go on without a jump, and leave outside the picture or behind the Opera", () => {
     const { moments } = watch({ clock: 13, step: 1 });
+    // The Opera stands from this column on.
+    const OPERA = 225;
     for (const name of BOATS) {
       moments.slice(1).forEach((moment, i) => {
         const now = moment.find(({ piece }) => piece === name);
         const before = moments[i].find(({ piece }) => piece === name);
         if (now && before) {
-          expect(Math.abs(now.x - before.x), name).toBeLessThan(12);
+          expect(Math.abs(now.x - before.x), name).toBeLessThan(5);
         } else if (before) {
-          expect(
-            before.x < 0 || (before.x > 70 && name.startsWith("island")) || before.x > 560,
-            name,
-          ).toBe(true);
+          expect(before.x < 0 || before.x > OPERA, `${name} at ${before.x}`).toBe(true);
         }
       });
     }

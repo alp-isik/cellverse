@@ -71,7 +71,7 @@ def set_walls(p, s, walls, hidden, seed=7):
                     random.random(),
                     random.random(),
                     random.random(),
-                    random.random() < 0.3,
+                    random.random() < 0.3 and wall.cool < 0.5,
                 )
                 box = find_box(s, light, wall, column, shape, start)
                 own = box & ~hidden
