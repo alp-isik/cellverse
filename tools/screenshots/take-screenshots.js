@@ -300,6 +300,39 @@ function getPaintedCases() {
   add("bjorvika-snow", { ...opera, date: "2026-01-20", hour: 12, weather: "snow" });
   add("bjorvika-winter", { ...opera, date: "2026-01-20", hour: 11 });
   add("bjorvika-pixel", { ...opera, date: "2026-10-14", hour: 22, quality: "pixel" });
+  // Karl Johans gate: the lit shops, the clock of the hotel, the wet setts and the bare limes.
+  const street = { ...ekeberg, view: "karljohan" };
+  add("karljohan-summer", { ...street, date: "2026-07-08", hour: 13 });
+  add("karljohan-autumn", { ...street, date: "2026-10-14", hour: 14 });
+  add("karljohan-dusk", { ...street, date: "2026-09-10", hour: 20 });
+  add("karljohan-night", { ...street, date: "2026-10-14", hour: 22 });
+  add("karljohan-rain", { ...street, date: "2026-10-14", hour: 19, weather: "rain" });
+  add("karljohan-fog", { ...street, date: "2026-10-10", hour: 10, weather: "fog" });
+  add("karljohan-snow", { ...street, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("karljohan-advent", { ...street, date: "2026-12-22", hour: 17, weather: "overcast" });
+  add("karljohan-pixel", { ...street, date: "2026-10-14", hour: 22, quality: "pixel" });
+  // Holmenkollen: the ski jump in white light, the snow on the wood, and the lights of the city below.
+  const jump = { ...ekeberg, view: "holmenkollen" };
+  add("holmenkollen-summer", { ...jump, date: "2026-07-08", hour: 13 });
+  add("holmenkollen-autumn", { ...jump, date: "2026-10-08", hour: 14 });
+  add("holmenkollen-dusk", { ...jump, date: "2026-10-20", hour: 17.7, weather: "cloudy" });
+  add("holmenkollen-night", { ...jump, date: "2026-10-10", hour: 21 });
+  add("holmenkollen-fog", { ...jump, date: "2026-10-20", hour: 11, weather: "fog" });
+  add("holmenkollen-snow", { ...jump, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("holmenkollen-snow-night", { ...jump, date: "2026-01-20", hour: 20, weather: "snow" });
+  add("holmenkollen-winter", { ...jump, date: "2026-02-10", hour: 13 });
+  add("holmenkollen-pixel", { ...jump, date: "2026-10-10", hour: 21, quality: "pixel" });
+  // Damstredet: the garden, the bare trees, the smoke, and the lamps on the wet cobbles.
+  const lane = { ...ekeberg, view: "damstredet" };
+  add("damstredet-summer", { ...lane, date: "2026-06-20", hour: 12 });
+  add("damstredet-autumn", { ...lane, date: "2026-10-12", hour: 14 });
+  add("damstredet-dusk", { ...lane, date: "2026-06-20", hour: 21.8, weather: "cloudy" });
+  add("damstredet-night", { ...lane, date: "2026-10-12", hour: 22 });
+  add("damstredet-rain", { ...lane, date: "2026-10-12", hour: 19, weather: "rain" });
+  add("damstredet-fog", { ...lane, date: "2026-10-20", hour: 10, weather: "fog" });
+  add("damstredet-snow", { ...lane, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("damstredet-advent", { ...lane, date: "2026-12-15", hour: 18 });
+  add("damstredet-pixel", { ...lane, date: "2026-10-12", hour: 19, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

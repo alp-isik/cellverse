@@ -17,7 +17,7 @@ Last update: 2026-12-11.
 
 - [x] **Paris, France:** the Eiffel Tower.
 - [x] **Sydney, Australia:** the Opera House, with a ferry.
-- [x] **Oslo, Norway:** the Opera House. It has 3 paintings of its own: the city from Ekeberg, the Opera in Bjørvika, and Aker Brygge.
+- [x] **Oslo, Norway:** the Opera House. It has paintings of its own: the city from Ekeberg, the Opera in Bjørvika, Aker Brygge, Karl Johans gate and the old street Damstredet.
 - [x] **Istanbul, Türkiye:** the Blue Mosque.
 - [x] **London, United Kingdom:** Big Ben and the Houses of Parliament. It has 2 paintings of its own: the Thames at Westminster, and the whole skyline from Primrose Hill.
 - [x] **New York, United States:** the Empire State Building.
@@ -37,7 +37,7 @@ Last update: 2026-12-11.
 ## Europe
 
 - [x] **Oslo:** 3 scenes in nature: the lake Sognsvann, the lighthouse Dyna and the falls of the Akerselva.
-- [ ] **Oslo:** later the Holmenkollen ski jump on its hill.
+- [x] **Oslo:** the ski jump of Holmenkollen over the city.
 - [ ] **Bergen, Norway:** Bryggen, the row of colorful wooden houses on the harbour.
 - [ ] **Vilnius, Lithuania:** Gediminas Tower on its hill.
 - [ ] **Warsaw, Poland:** the Palace of Culture and Science.
