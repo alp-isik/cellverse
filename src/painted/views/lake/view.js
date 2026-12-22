@@ -10,7 +10,7 @@ const JETTY = { x: 346, foot: 272 };
 // Where the art of a quality ("fine" or "pixel") is. Vite gives each file its own name in the build.
 function getArt(quality) {
   return {
-    picture: new URL(`./${quality}/art.png`, import.meta.url).href,
+    picture: new URL(`./${quality}/art.webp`, import.meta.url).href,
     list: new URL(`./${quality}/art.json`, import.meta.url).href,
   };
 }

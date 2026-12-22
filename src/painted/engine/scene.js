@@ -184,7 +184,10 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     screen.setCity(city?.picture ?? null, city?.version ?? 0);
     return {
       uCityShift: shifts.farShore / unit,
-      uCityHaze: [...toLight(hour.haze), city ? city.haze + 0.12 * hour.lowSun : 0],
+      uCityHaze: [
+        ...toLight(hour.haze),
+        city ? city.haze + 0.12 * hour.lowSun + 0.16 * hour.night : 0,
+      ],
     };
   }
 

@@ -5,6 +5,10 @@
 const { after, afterEach, before, beforeEach } = require("node:test");
 const { newTestPage, startTestServer, startChrome } = require("../../tools/test-browser.js");
 
+// The art of the painted views does not load in these tests, so the drawn scenes show: the runner of GitHub has no
+// graphics card, and there a painted view would take most of its time. painted-ui.js asks for it (withPaintedViews).
+const PAINTED_ART = /\/src\/painted\/.*\.(webp|json)/;
+
 let server;
 let browser;
 let page;
@@ -95,12 +99,20 @@ function waitForWinterDate() {
   });
 }
 
-// Opens an empty page in a new browser window with its own options, like a screen size or less motion.
+// Opens an empty page in a new browser window with its own options, like a screen size, less motion or withPaintedViews.
 async function openWindow(contextOptions) {
   if (page !== undefined) {
     await page.context().close();
   }
-  page = await newTestPage(browser, { viewport: { width: 1280, height: 720 }, ...contextOptions });
+  const { withPaintedViews = false, ...options } = contextOptions ?? {};
+  page = await newTestPage(browser, { viewport: { width: 1280, height: 720 }, ...options });
+  if (!withPaintedViews) {
+    await page.route(PAINTED_ART, (route) => {
+      // The dev server also gives the addresses of these files as modules, and the app needs those.
+      const isFile = route.request().resourceType() === "fetch";
+      return isFile ? route.abort() : route.continue();
+    });
+  }
   onNewPage(page);
 }
 

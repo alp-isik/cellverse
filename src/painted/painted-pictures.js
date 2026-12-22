@@ -15,11 +15,13 @@ const background = document.getElementById("background");
 const pictures = new Map();
 let shownPicture = null;
 let lastDrawnMs = 0;
+// Without the graphics card the processor paints each pixel, so it draws only some pictures a second.
+const FLAT_EVERY_MS = 90;
 
 // The figures and the clouds, the same for every view.
 function getSharedArt(name, quality) {
   return {
-    picture: new URL(`./shared/${quality}/${name}.png`, import.meta.url).href,
+    picture: new URL(`./shared/${quality}/${name}.webp`, import.meta.url).href,
     list: new URL(`./shared/${quality}/${name}.json`, import.meta.url).href,
   };
 }
@@ -68,7 +70,8 @@ async function load(view, quality) {
       pictures.delete(key);
     });
   } catch (error) {
-    console.error(error);
+    // The drawn scene shows, and a later try can bring the art (see hasPaintedFailed).
+    console.warn("The painted view did not load. " + error.message);
     entry.failures += 1;
     entry.failedAt = Date.now();
   }
@@ -125,11 +128,15 @@ export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
     isWhole ? height : window.innerHeight * window.devicePixelRatio,
   );
   const nowMs = performance.now();
+  const isResting = shownPicture?.canvas === canvas && nowMs - lastDrawnMs < FLAT_EVERY_MS;
+  if (!canUseWebGl && isResting && !isAtOnce && tiltUnits === 0) {
+    return { canvas, unit, info: null };
+  }
   const info = scene.draw({
     ...state,
     isAtOnce,
     // A picture that rested goes on from where it was.
-    realSeconds: Math.min(0.1, (nowMs - lastDrawnMs) / 1000),
+    realSeconds: Math.min(0.2, (nowMs - lastDrawnMs) / 1000),
     cut: {
       x: ((WIDTH - shown.width) / 2) * unit,
       y: ((HEIGHT - shown.height) / 2 - tiltUnits) * unit,

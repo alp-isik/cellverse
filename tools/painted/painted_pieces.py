@@ -213,7 +213,9 @@ def write_pieces(folder, name, images, groups, palettes, spare):
             places[piece]['spare'] = spare[piece]
         x, row = x + w, max(row, h)
     folder.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(canvas[: y + row]).save(folder / f'{name}.png', optimize=True)
+    picture = Image.fromarray(canvas[: y + row]).convert('RGB')
+    # Without loss: each grey value is a color number.
+    picture.save(folder / f'{name}.webp', lossless=True, quality=100, method=6)
     data = {'palettes': palettes, 'pieces': places}
     (folder / f'{name}.json').write_text(json.dumps(data), encoding='utf-8')
-    print(folder.name, name, (folder / f'{name}.png').stat().st_size // 1024, 'KB')
+    print(folder.name, name, (folder / f'{name}.webp').stat().st_size // 1024, 'KB')

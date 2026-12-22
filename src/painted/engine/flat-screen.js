@@ -23,6 +23,9 @@ export function makeFlatScreen(canvas, grid) {
   // The pixels of the city, 1 for a unit, or null.
   let city = null;
   let cityVersion = null;
+  // The colors of the sky, and what they were made for: they change only with the hour and the weather.
+  let sky = null;
+  let skyKey = "";
   // The picture before a change, and at which share of the change each pixel turns.
   let old = null;
   let turns = null;
@@ -61,6 +64,18 @@ export function makeFlatScreen(canvas, grid) {
         return (color + (values.uGlow[i] - color) * clamp(shine)) * 255;
       }),
     );
+  }
+
+  function updateSky() {
+    const key = [values.uBands, values.uDisc, values.uGlow, values.uSun, values.uPower].join();
+    if (key === skyKey) {
+      return;
+    }
+    skyKey = key;
+    sky ??= new Uint32Array(width * places.uWaterTop);
+    for (let i = 0; i < sky.length; i++) {
+      sky[i] = getSky(i % width, Math.floor(i / width));
+    }
   }
 
   // The city stands before the sky and the mountains, in the air before it. 0 where there is none.
@@ -108,10 +123,11 @@ export function makeFlatScreen(canvas, grid) {
       return building;
     }
     const seen = far || numbers.uClouds[getIndex(x, y)];
-    return seen > 0 ? table[seen] : getSky(x, y);
+    return seen > 0 ? table[seen] : sky[y * width + x];
   }
 
   function draw(cut) {
+    updateSky();
     const isChanging = old !== null && values.uChange < 1;
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {

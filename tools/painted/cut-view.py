@@ -1,4 +1,4 @@
-"""Makes the art of a painted view from its sheets: art.png and art.json in src/painted/views/<view>/, for both
+"""Makes the art of a painted view from its sheets: art.webp and art.json in src/painted/views/<view>/, for both
 qualities. "sky" makes the clouds and the gulls of all views, in src/painted/shared/.
 
     python tools/painted/cut-view.py lake <folder with the sheets> [another folder]

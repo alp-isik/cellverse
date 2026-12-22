@@ -233,7 +233,9 @@ function putWorldOnScreen(now, time, realTime, sky) {
 // kind: "globe", "drawn", "painted" or "sky". painted: the painted view that shows (see drawPainted), or null.
 function showPicture(kind, painted = null) {
   const cells = showLook(painted);
-  updateShade(painted === null ? null : painted.canvas, cells, kind);
+  // After a jump in time the picture is another one too.
+  const halfHour = Math.round(getCurrentHour(getPageTime()) * 2);
+  updateShade(painted === null ? null : painted.canvas, cells, kind + " " + halfHour);
 }
 
 // While the globe and the scene fade into each other, the globe shows over the scene, partly

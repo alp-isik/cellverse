@@ -70,7 +70,7 @@ function makeGrey(colors, cover) {
     const air = 0.62 * light + 84 * Math.min(1, light / 110);
     return toHex(mix(color, [air * 0.96, air, air * 1.06 + 4], cover * 0.88));
   };
-  const grey = { ...colors, lightStrength: colors.lightStrength * (1 - 0.9 * cover) };
+  const grey = { ...colors, lightStrength: colors.lightStrength * (1 - Math.min(1, 1.1 * cover)) };
   for (const name of [
     "sun",
     "sunGlow",

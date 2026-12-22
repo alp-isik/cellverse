@@ -46,7 +46,7 @@ Write a list like [`tools/painted/lake_sheets.py`](../tools/painted/lake_sheets.
 python tools/painted/cut-view.py <view> <folder with the sheets>
 ```
 
-It writes `art.png` and `art.json` for both qualities. The same sheets always give the same files. The sheets stay outside this repo.
+It writes `art.webp` and `art.json` for both qualities. The same sheets always give the same files. The picture is WebP without loss, because each grey value is a number. The sheets stay outside this repo. So does the tool that lets the painted people walk: it made `shared/*/people.webp`, and every view uses that one.
 
 ## 3. Write view.js
 
