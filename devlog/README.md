@@ -798,7 +798,7 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 
 - Changed: the clouds are real shapes in the air now, not painted cut-outs. White heaps with a flat grey foot grow, melt and go by, small and pale toward the horizon. High over them lie thin threads of ice.
 - Changed: each weather has its own sky. Clear has no cloud at all, a grey day is one soft layer, snow falls out of a pale sheet, and only a storm has heavy dark folds.
-- Changed: the clouds take the light of the hour. They are gold and rose with violet shade at sunset, have a silver line under the moon, and glow over a city at night. Water that mirrors the sky mirrors them too.
+- Changed: the clouds take the light of the hour. They are gold and rose with violet shade at sunset, have a silver line under the moon, and glow over a city at night. Water that mirrors the sky mirrors them too. Under a covered sky it gets dark earlier.
 - Changed: drizzle, rain and a cloudburst are 3 different rains, and light snow is not heavy snow. Heavy rain and snow hide what is far away.
 - Changed: the wind blows to the side that the real wind blows to. Clouds, rain, flakes, plants, smoke and fog go the same way, and rain slants more in a stronger wind. Before, rain fell against the wind.
 - Changed: lightning strikes at uneven times. Many flicker 2 or 3 times, and some stay inside the clouds.

@@ -60,16 +60,22 @@ const LEAF_COLORS = [
   [246, 122, 44],
 ];
 
+// So much light a covered sky takes away when the sun is down.
+const DUSK_UNDER_CLOUDS = 0.42;
+
 // The sky of a grey day: all its colors go most of the way to one pale grey, by day lighter than blue.
-function makeGrey(colors, cover) {
+function makeGrey(colors, cover, sunHeight) {
   if (cover === 0) {
     return colors;
   }
+  // The glow of the dusk lies behind the clouds: under them it gets dark earlier.
+  const isDusk = (1 - step(sunHeight, -5, 5)) * step(sunHeight, -16, -6);
+  const dusk = 1 - DUSK_UNDER_CLOUDS * cover * isDusk;
   const dull = (hex) => {
     const color = toRgb(hex);
     const light = getLightness(color) * 255;
     const air = 0.62 * light + 84 * Math.min(1, light / 110);
-    return toHex(mix(color, [air * 0.96, air, air * 1.06 + 4], cover * 0.88));
+    return toHex(scale(mix(color, [air * 0.96, air, air * 1.06 + 4], cover * 0.88), dusk));
   };
   const grey = { ...colors, lightStrength: colors.lightStrength * (1 - Math.min(1, 1.1 * cover)) };
   for (const name of [
@@ -89,7 +95,7 @@ function makeGrey(colors, cover) {
 
 // What the hour means for the light, for all other files: { night, lowSun, lamp, shadow ... }, and colors as [r, g, b].
 export function getHour(sky, cover) {
-  const colors = makeGrey(sky.colors, cover);
+  const colors = makeGrey(sky.colors, cover, sky.sunHeight);
   const night = colors.starBrightness;
   const bands = colors.bands.map(toRgb);
   const horizon = bands[7];
