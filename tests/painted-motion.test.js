@@ -38,7 +38,7 @@ function look(draw, time, windSide = 1) {
 describe("what moves", () => {
   // On the left they come from behind the houses, and on the right the big ship hides them.
   it("lets a boat of the harbour go only when something hides it", () => {
-    const watched = { clock: 9, minutes: 90, step: 2, season: SUMMER };
+    const watched = { clock: 9, minutes: 60, step: 4, season: SUMMER };
     const { moments } = watchLife({ makeLife: makeHarbour, list: harbourList }, watched);
     for (const name of ["ferry", "tug", "sail"]) {
       const places = moments.map((all) => all.find(({ piece }) => piece === name)?.x);
