@@ -95,7 +95,8 @@ if (screenshotParams.has("transition")) {
 
 // The art of a painted view comes a moment after the page. The time is frozen, so nothing draws in between.
 async function waitForPaintedView() {
-  if (screenshotParams.get("painted") !== "on") {
+  // On the globe no view shows (see drawGlobeWithMap).
+  if (screenshotParams.get("painted") !== "on" || screenshotParams.has("globe")) {
     return;
   }
   // The first painted picture starts the clock of everybody in it. So it waits for the date of ?season=, which moves when

@@ -47,7 +47,7 @@ In this order. Each item with "plan first" needs a plan before the build.
   - [ ] Then the drawn lake scenes, the drawn beach and the bay go: `bay.js`, `spring.js`, `summer-lake.js`, `summer/`, `autumn.js`, `winter/`, `mild-winter.js`, `harbour.js` and what only they use. Until then they show when the art does not load.
   - [ ] The resident: a cat with fixed spots by the hour (`life/resident.js` is ready).
   - [ ] Painted buildings and landmarks behind the forest, in place of the drawn ones.
-  - [ ] More sounds: the owl, birds, ducks, bees, frogs and crickets of the lake are ready in the code and wait for their recordings (CC0, `tools/sound/README.md`). The crickets of now are a stand-in. Other views need their own: gulls, bells, larks. The drawn scenes are quiet.
+  - [ ] More sounds: the owl, birds, ducks, bees, frogs and crickets of the lake are ready in the code and wait for their recordings (CC0, `tools/sound/README.md`). The crickets of now are a stand-in. Recorded water, rain or thunder in place of the made ones needs some lines in `sound/soundscape.js`. Other views need their own: gulls, bells, larks. The drawn scenes are quiet.
   - [ ] The North Pole and the open sea of the Arctic have no climate file. When the live service does not answer, they show a beach.
   - [ ] Pieces in the art that nobody draws: the walk of the old sailor, the running marmot and a short streak of cloud. They go when their sheets are cut again.
   - [ ] A place that the visitor leaves goes on loading its art, and the next place waits for the same slow line.
@@ -55,6 +55,8 @@ In this order. Each item with "plan first" needs a plan before the build.
 - [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row in the menu, saved in the browser like the display mode. Always on: then `?frame=off`, its screenshot case and the git tag `before-frame` go.
 - [ ] **The frame, version 2:** the plants move a bit faster than the camera (parallax of about 1.5 to 2 times the camera speed in a slide and the tour), and their tips sway 1 fine pixel in steps with the wind. Then the corners slide out with the camera in a join, in place of the sink.
 - [ ] **The globe: what is left**. It is painted now. Plan first:
+  - It loads 1.2 MB, and a first visit opens on it. A blue ball shows until then. On a slow phone line that is about 6 seconds: a smaller map first, then the fine one.
+  - Its clouds are always the ones of the same day. The real clouds of now need a service.
   - Later: a click anywhere asks for the place name, then the same zoom. The name must come from offline data or a service with room for it (as few live services as possible).
   - Later: country borders and names on the globe, from Natural Earth (public domain), built once offline. Check first that they can be read.
   - A city pick in the search starts the same flight as a click on its dot. The globe stays still while the visitor types. On a click or Enter, it turns to the city and flies into its scene. In the Scene view, the search keeps the direct switch.
