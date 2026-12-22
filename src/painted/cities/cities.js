@@ -2,6 +2,7 @@
 // the map, and its views with their names, the best one for a moment
 // first. A view with no shows is for all the rest. Its place on the map also goes into place/start-city.js.
 
+import { akerbrygge } from "../views/akerbrygge/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { thames } from "../views/thames/view.js";
@@ -49,8 +50,20 @@ export const CITIES = [
         [10.665, 59.885],
       ],
     ],
-    // More scenes of the city come here, each one with its hours and its weather.
-    views: [{ view: ekeberg, name: "the city from Ekeberg" }],
+    views: [
+      {
+        view: ekeberg,
+        name: "the city from Ekeberg",
+        shows: [
+          {
+            light: ["morning", "day"],
+            weather: ["clear", "cloudy", "overcast", "fog", "snow"],
+          },
+        ],
+      },
+      // Rain, the evening and the night, when the lamps light the wet planks.
+      { view: akerbrygge, name: "Aker Brygge" },
+    ],
   },
   {
     // Greater London, with Barnet, Croydon and Heathrow, but not Watford, Dartford or Epsom.

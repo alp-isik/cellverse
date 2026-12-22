@@ -2,7 +2,9 @@
 light, and the sort of the house says when it is on (see litWindow in src/painted/whole/shaders/land.js). Places are
 pixels of the sheet, as a picture viewer shows them."""
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -170,3 +172,35 @@ def set_dots(p, s, places, sort, size=2, hue=0.25, strength=0.6, seed=3):
             hue * (0.4 + 1.2 * random.random()),
             strength * (0.6 + 0.5 * random.random()),
         )
+
+
+# What each kind of house in a list of lights is: its sort, how white its lamps are, and how bright.
+KINDS = {
+    'home': (HOME, 0.3, 0.75),
+    'office': (OFFICE, 0.7, 0.8),
+    'hall': (HALL, 0.4, 0.75),
+    'shop': (HALL, 0.42, 0.85),
+    'sauna': (HALL, 0.15, 0.7),
+}
+
+
+def read_lights(view):
+    """The list of the lights of a view: { buildings: [{ name, kind, windows: [shape] }], lamps, dials }. A shape is a list
+    of places on the sheet."""
+    return json.loads(
+        (Path(__file__).parent / 'lights' / f'{view}.json').read_text(encoding='utf8')
+    )
+
+
+def set_lights(p, buildings, hidden, far=(), seed=7):
+    """Each window of the list is one light. hidden: what stands before the houses. far: the beginning of the names of the
+    houses that are so far away that a window is a dot."""
+    random = np.random.default_rng(seed)
+    for building in buildings:
+        sort, white, bright = KINDS[building['kind']]
+        is_far = building['name'].startswith(tuple(far))
+        for shape in building['windows']:
+            own = p.on_sheet(*shape) & ~hidden
+            hue = white * (0.4 + 1.2 * random.random()) * (0.5 if is_far else 1)
+            strength = bright * (0.7 + 0.5 * random.random()) * (0.75 if is_far else 1)
+            light_up(p, own, sort, random.random(), hue, strength)

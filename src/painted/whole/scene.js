@@ -207,6 +207,8 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uStreetLamps: [NO_LAMP],
       uStreetColor: NO_COLOR,
       uStreakColor: [1, 0.66, 0.29],
+      uLampTint: [1.25, 0.82, 0.44],
+      uPostColor: [1, 0.62, 0.24],
       uTide: 0,
       uCalm: 0,
       uMirrorRow: view.mirrorRow ?? view.waterLevel?.[0] ?? view.horizon,

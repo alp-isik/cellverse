@@ -13,6 +13,7 @@ export const WET_STONES = `
 uniform float uWet;
 // Of each street lamp: the column of its light, the row of its foot, and how strong it is on the ground.
 uniform vec3 uPosts[${POSTS}];
+uniform vec3 uPostColor;
 // The painted color of the water.
 uniform vec3 uShallow;
 // How much of the sky in the mirror the fog hides, from 0 to 1.
@@ -99,6 +100,8 @@ Mirror stonesAt(vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
   vec3 c = lightUp(day * (1.0 - 0.34 * uWet * (isSnow ? 0.0 : 1.0)), mean, 0.0, depthOf(away));
   c = lampLight(c, day, u);
   float mirror = max(puddle * 0.72, film * 0.34) * (0.6 + 0.4 * smoothstep(1.0, 4.0, away));
+  // In fog wet planks shine evenly: no outline of a house lies on them.
+  if (uCalm > 0.0) mirror *= 1.0 - 0.8 * uFog;
   // The rough stone breaks the picture, a puddle keeps it.
   float rough = (1.0 - puddle) * 7.0 + 0.6;
   vec2 push = vec2(noise(vec2(u.x * 0.3, u.y * 0.9)) - 0.5, noise(vec2(u.x * 0.21 + 9.0, u.y * 0.6)) - 0.5) * vec2(rough, rough * 2.2);
@@ -111,7 +114,7 @@ Mirror stonesAt(vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
       light += streakAt(u, uPosts[i].x, uPosts[i].y, 9.0, 0.5) * uPosts[i].z * exp(-max(0.0, down) / 110.0);
     }
     float smooth_ = clamp(own / max(0.06, mean) - 0.55, 0.0, 1.0);
-    shine = vec3(1.0, 0.62, 0.24) * light * uLamp * uWet * (0.25 + 0.75 * max(smooth_, puddle)) * 0.95;
+    shine = uPostColor * light * uLamp * uWet * (0.25 + 0.75 * max(smooth_, puddle)) * 0.95;
   }
   float under = more.r * ${MIRROR_UNITS}.0;
   return Mirror(c, mirror, under, floorAway(u.y - under), uLevel, push, vec4(shine, 0.0));

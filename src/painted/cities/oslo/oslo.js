@@ -1,7 +1,7 @@
 // What the views of Oslo share: the lights of its homes, offices and halls by the hour, the glow of the city in the sky,
 // and the boats of the fjord.
 
-import { DAY_SECONDS } from "../../engine/math.js";
+import { DAY_SECONDS, clamp } from "../../engine/math.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawWake } from "../../whole/wake.js";
@@ -78,6 +78,12 @@ export function drawCityGlow(stage, { columns, y, radius }, { hour, weather }) {
   for (const x of columns) {
     stage.addGlow({ x, y, radius, color: GLOW, far: 0.99, alpha: strength, star: 0 });
   }
+}
+
+// How wet stone and planks are: rain, dew at night and in the morning, and a few damp places by day.
+export function getWet({ hour, weather }) {
+  const dew = 0.06 + 0.4 * Math.max(hour.night, 0.8 * hour.lowSun) + 0.12 * weather.cover;
+  return clamp(Math.max(weather.rain * 1.4, dew, 0.55 * weather.fog, 0.6 * weather.snow));
 }
 
 // Small boats are on the water from May to September, by day, when it does not blow or rain hard.
