@@ -82,6 +82,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 74  | 2026-12-22 | [A clean house](#74-a-clean-house)                                                                                          |
 | 75  | 2026-12-22 | [The painted lake park](#75-the-painted-lake-park)                                                                          |
 | 76  | 2026-12-22 | [A fjord, a forest and a beach](#76-a-fjord-a-forest-and-a-beach)                                                           |
+| 77  | 2026-12-22 | [Waves that belong to the sea](#77-waves-that-belong-to-the-sea)                                                            |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -554,3 +555,15 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Tried: masks by color only. It works for grass and snow, but the far cliffs are as blue as the sea: those are traced by hand.
 - Learned: snow needs no second painting. It lies on what is light with something dark under it, so ledges turn white and steep rock stays dark. Only trees that lose their leaves are painted twice.
 - Learned: with the light on the graphics card, the processor has about 1 ms of work for a frame, also when it is 4 times slower.
+
+## 77. Waves that belong to the sea
+
+![The beach before and after at noon, and with palms at sunset](images/77-beach.png)
+
+- Changed: the waves of the beach come in as rows, one behind the other. Far out they are smooth swells with light in their tops, then their crests break, and near the shore each one is a roll of foam that runs up the sand.
+- Changed: the big wave rises out of the flat sea at the left edge of the picture, curls over, falls, and runs on as one of the rows of foam. It has 21 pictures now: 6 are painted, and the ones between them bend one into the next.
+- Changed: a soft dark edge follows each letter of the title. Before, a dark patch lay behind the whole text, and it showed on light water and snow.
+- Added: coconut palms and beach plants on a warm coast. They move in the wind, and throw their shadow on the sand.
+- Fixed: the edge of a wave had a straight kink at the lower edge of the picture. The water line now goes on under the picture.
+- Fixed: the dunes mirrored in the wet sand like a green puddle, and the painter's foam at the headland stood as white lines on the horizon.
+- Learned: a wave looks pasted on when its foot is a straight line. This one ends in loose streaks of water, and its row goes on to its right.

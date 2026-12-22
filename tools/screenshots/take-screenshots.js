@@ -65,6 +65,13 @@ function getPaintedCases() {
     add(`${view}-fog`, { view, season: "spring", hour: 9, weather: "fog" });
     add(`${view}-pixel`, { view, season: "summer", hour: 12, quality: "pixel" });
   }
+  add("beach-palms", {
+    view: "beach",
+    season: "summer",
+    hour: 13,
+    climate: "tropical",
+    seconds: 37,
+  });
   for (const weather of ["cloudy", "overcast", "fog", "rain", "snow", "storm", "hail"]) {
     add(`weather-${weather}`, { view: "lake", season: "autumn", hour: 12, weather, seconds: 7.1 });
   }
