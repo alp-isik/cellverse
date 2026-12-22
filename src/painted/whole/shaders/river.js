@@ -13,7 +13,7 @@ uniform vec4 uStreaks[${STREAKS}];
 // How far the water has gone by now, in bottoms. The tide turns it around.
 uniform float uStream;
 
-vec3 riverAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
+Mirror riverAt(vec2 u, vec4 more) {
   float away = waterAway(u.y);
   // How far the thing is over this pixel that mirrors in it. A higher tide comes up at its foot.
   float under;
@@ -36,16 +36,21 @@ vec3 riverAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float slick = smoothstep(0.5, 0.72, noise(vec2((place.x - uStream) * 0.75, place.y * 0.62 + 0.4 * sin(place.x * 0.7))));
   float rough = (0.75 + 0.9 * gust) * (1.0 - 0.45 * slick);
   vec2 push = vec2(ripple * (5.0 + under * 0.3), (cross_ - 0.5) * (2.0 + under * 0.34)) * rough;
-  vec3 mirror = mirroredAt(p, u, under, push, waterAway(u.y - under), uWaterLevel.x);
-  mirror = mix(mirror, uMist, 0.7 * uFog * uFogMirror);
   vec3 c = lightUp(uShallow * (0.92 + 0.62 * ripple * rough + 0.05 * slick), 0.34, 0.0, depthOf(away));
   float grazing = mix(0.36, 0.74, smoothstep(1.4, 8.0, away));
   float shows = smoothstep(-0.26, 0.16, ripple + 0.1 * slick);
-  c = mix(c, mirror, grazing * (0.32 + 0.68 * shows) * (1.0 - 0.4 * uRain));
+  float share = grazing * (0.32 + 0.68 * shows) * (1.0 - 0.4 * uRain);
+  return Mirror(c, share, under, waterAway(u.y - under), uWaterLevel.x, push, vec4(ripple, cross_, rough, gust));
+}
+
+// The light on the water, over the mirror.
+vec3 lightOnRiver(vec3 c, vec2 u, Mirror it) {
+  float ripple = it.waves.x, cross_ = it.waves.y, rough = it.waves.z, gust = it.waves.w;
+  float away = waterAway(u.y);
   // The side of the waves that looks to the sky.
   c = mix(c, uBands[6], 0.3 * smoothstep(0.13, 0.24, ripple) * (0.3 + 0.7 * gust) * (1.0 - 0.5 * uNight));
   // The wet foot of a pier is dark.
-  c *= 1.0 - 0.34 * smoothstep(3.0 / away + 0.6, 0.0, under);
+  c *= 1.0 - 0.34 * smoothstep(3.0 / away + 0.6, 0.0, it.under);
   if (uLamp > 0.0) {
     float light = 0.0;
     for (int i = 0; i < ${STREAKS}; i++) {
@@ -85,6 +90,12 @@ vec3 splashesAt(vec3 c, vec2 u) {
 
 vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   ivec2 at = onArt(ivec2(u * uScale));
-  return materialAt(at) == COBBLES ? splashesAt(stonesAt(p, u, at, day, more, mean), u) : riverAt(p, u, day, more, mean);
+  bool isStone = materialAt(at) == COBBLES;
+  Mirror it;
+  if (isStone) it = stonesAt(u, at, day, more, mean); else it = riverAt(u, more);
+  vec3 seen = seenIn(it, p, u);
+  if (!isStone) seen = mix(seen, uMist, 0.7 * uFog * uFogMirror);
+  vec3 c = mix(it.color, seen, it.share);
+  return isStone ? splashesAt(c + it.waves.rgb, u) : lightOnRiver(c, u, it);
 }
 `;

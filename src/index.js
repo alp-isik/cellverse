@@ -10,6 +10,7 @@ import "./ui/place-name.js";
 import "./ui/home-button.js";
 import "./ui/globe-city-buttons.js";
 import "./ui/scene-label.js";
+import "./ui/scene-switch.js";
 import "./ui/wake-lock.js";
 import "./ui/tab-icon.js";
 import "./ui/test-sheets.js";

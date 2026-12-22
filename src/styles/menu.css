@@ -54,8 +54,49 @@
   stroke-linecap: round;
 }
 
-/* After a few seconds with no mouse, touch or key, the button and the mouse arrow go (see menu-rest.js). */
-.resting #menu-button:not(:focus-visible) {
+/* The arrows through the scenes of a city (see ui/scene-switch.js), in one row with the menu button. */
+#scene-switch {
+  position: fixed;
+  right: calc(var(--corner-gap) + 44px + 10px);
+  bottom: var(--corner-gap);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 44px;
+  border-radius: 22px;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.5s;
+}
+
+#scene-switch[hidden] {
+  display: none;
+}
+
+/* As high as the pill with its border, so a finger has 44 pixels. */
+#scene-switch button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -1px 0;
+  padding: 0;
+  border-radius: 22px;
+}
+
+#scene-switch svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* After a few seconds with no mouse, touch or key, the buttons and the mouse arrow go (see menu-rest.js). */
+.resting #menu-button:not(:focus-visible),
+.resting #scene-switch:not(:has(:focus-visible)) {
   opacity: 0;
 }
 
@@ -231,7 +272,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #menu-button {
+  #menu-button,
+  #scene-switch {
     transition: none;
   }
 

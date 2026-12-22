@@ -91,6 +91,18 @@
          zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->
     <div id="globe-cities" role="group" aria-label="Cities on the globe"></div>
 
+    <!-- The arrows through the scenes of a city with more than one painting (see ui/scene-switch.js). -->
+    <div id="scene-switch" class="glass" role="group" aria-label="Scenes of this city" hidden>
+      <button id="scene-previous" type="button" aria-label="Previous scene" title="Previous scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+      </button>
+      <span id="scene-count"></span>
+      <button id="scene-next" type="button" aria-label="Next scene" title="Next scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+      </button>
+    </div>
+    <span id="scene-message" class="visually-hidden" role="status"></span>
+
     <!-- The one menu, for everything (see ui/menu/menu.js). It is closed until somebody opens it, with this
          button or with H, and goes away by itself. -->
     <button

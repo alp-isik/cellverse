@@ -114,13 +114,26 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 `src/painted/cities/cities.js` has the cities that are painted, as data: the outline of each one on the map, and its views. A new city is one more entry there, with 1 view or more.
 
+A new city, step by step:
+
+1. **Each view** like every other one: `tools/painted/<view>_painting.py`, then `src/painted/views/<view>/` with its art, `view.js` and `life.js`.
+2. **An entry in `cities.js`**: the outline, and the views with a `name` (a screen reader says it) and `shows`. The last view has no `shows`. The order is the one of the arrows. Any number of views works.
+3. **An entry in `src/place/start-city.js`**, in the same order: the city as the geocoding API gives it. A first visit from its time zone then opens on it, and every other one on London. A test says when it is missing.
+4. **Cases** for the picture tool (`getPaintedCases`) and the speed tool (`tools/speed/time-frames.js`), a line in [the list of places](places.md), and the tests of the rule.
+5. **Look at it** with `?city=`, from the search and from the globe, by day and at night, in rain and in snow. A far strip in `skylines/` still shows in the towns around, but not in a view of the city itself: leave out `city` in its `view.js`.
+
+What to know:
+
 - **Each view says when it is at its best**, by the light (`morning`, `day`, `evening`, `night`) and the weather. The first one that fits shows, and the last one is for all the rest. London shows the Thames in rain, fog, under a grey sky, in the evening and at night, and Primrose Hill on clear days and in snow.
 - **It changes at most once an hour** (`city-rule.js`), and never for less than an hour, so a short gap in the clouds changes nothing. A visitor who moves the clock or picks a weather sees the other view at once. The old view stays until the art of the new one is there.
+- **The visitor can choose too**, with the arrows beside the menu button or a swipe (`ui/scene-switch.js`). They come by themselves for a city with 2 views or more. The choice stays until another place comes, and the scene after the one that shows loads early.
 - **Plan it on a map first.** Take the real place, the real height and the direction of the view, and work out where each tower stands in the picture and how big it is. Then nothing is a mix of postcards.
 - **`compass`** in `view.js` says which way the view looks. Then the sun stands where it really is: behind Parliament on a winter evening, next to the Shard on a December morning.
 - **At night** each window has a moment of its own (`more` of the mask, `uLitWindows`), and some stone gets light from below (`uFloodLight`).
 - **The tide** (`uTide`): paint the river at low water. The shader lets it rise over all that stands in it.
 - **Something that passes behind a pier or under an arch** needs its own depth there: each arch is as far away as its pier, and its inside a bit farther.
+- **A single tree before a wood** needs a depth that begins with the one of the wood and never gets steep. With a hard step, the mist, the shadow of a cloud and the snow each draw a disc around it.
+- **Measure the first start of its shader** (`makeWholeScene`) on Windows with an empty cache. The graphics driver copies each function into every place that calls it, so `airOver` or `mirroredAt` in one more branch can cost 10 seconds. Pick the values in the branches, and call it once after them.
 
 ## 6. Check it
 

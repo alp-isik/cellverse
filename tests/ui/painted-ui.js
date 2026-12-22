@@ -31,12 +31,22 @@ async function waitUntilDrawn(isDrawn) {
   throw new Error(isDrawn ? "The drawn scene did not come." : "The painted view did not come.");
 }
 
+// A big city by the sea with no paintings of its own.
+function showOslo() {
+  return importInPage(
+    "/src/ui/city-search.js",
+    `module.pickCity({ name: "Oslo", country: "Norway", country_code: "NO", latitude: 59.91,
+      longitude: 10.75, population: 1082575, timezone: "Europe/Oslo" })`,
+  );
+}
+
 describe("a painted view", () => {
   it("shows the lake park in winter, and the beach in summer", async () => {
-    // Oslo is a big city by the sea. ?webgl=software lets the processor stand in for the graphics card.
+    // ?webgl=software lets the processor stand in for the graphics card.
     await openPage("?season=winter&hour=12&webgl=software&quality=pixel", {
       withPaintedViews: true,
     });
+    await showOslo();
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
     await page.keyboard.press("2");
     await page.waitForSelector("[data-view=beach]:not([hidden])", { state: "attached" });
@@ -48,6 +58,7 @@ describe("a painted view", () => {
 
   it("shows the drawn beach in summer without a graphics card", async () => {
     await openPage("?season=winter&hour=12", { withPaintedViews: true });
+    await showOslo();
     await waitForPaintedView();
     await waitUntilDrawn(false);
     await page.keyboard.press("2");
@@ -159,5 +170,75 @@ describe("a painted view", () => {
     await waitForPaintedView();
     await page.waitForFunction(() => !document.documentElement.classList.contains("globe-shown"));
     await waitUntilDrawn(false);
+  });
+});
+
+describe("the scenes of a city", () => {
+  const LONDON = "?season=winter&hour=12&weather=clear&webgl=software&quality=pixel";
+  const waitForView = (id) =>
+    page.waitForSelector(`[data-view=${id}]:not([hidden], .is-leaving)`, { state: "attached" });
+
+  it("change with the arrows, stay with another weather, and start again at another place", async () => {
+    await openPage(LONDON, { withPaintedViews: true });
+    await waitForView("primrose");
+    assert.equal(await page.textContent("#scene-count"), "1 / 2");
+    await page.getByRole("button", { name: "Next scene" }).click();
+    await waitForView("thames");
+    assert.equal(await page.textContent("#scene-count"), "2 / 2");
+    assert.equal(
+      await page.textContent("#scene-message"),
+      "Scene 2 of 2: the Thames at Westminster",
+    );
+    await importInPage("/src/core/test-values.js", `module.setTestValue("weather", "snow")`);
+    await page.waitForTimeout(500);
+    assert.equal(await page.textContent("#scene-count"), "2 / 2");
+    await showOslo();
+    await waitForView("lake");
+    await page.waitForSelector("#scene-switch", { state: "hidden" });
+  });
+
+  it("have arrows of 44 pixels that rest with the menu button, but not while they have the focus", async () => {
+    await openPage(LONDON, { withPaintedViews: true });
+    await waitForView("primrose");
+    for (const id of ["scene-previous", "scene-next"]) {
+      const box = await page.locator(`#${id}`).boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44, `${box.width} x ${box.height}`);
+    }
+    const waitForOpacity = (opacity) =>
+      page.waitForFunction(
+        (value) => getComputedStyle(document.getElementById("scene-switch")).opacity === value,
+        opacity,
+      );
+    await waitForOpacity("0");
+    await page.keyboard.press("Tab");
+    await page.focus("#scene-next");
+    await waitForOpacity("1");
+    await page.waitForTimeout(6000);
+    await waitForOpacity("1");
+    await page.keyboard.press("Enter");
+    await waitForView("thames");
+  });
+
+  it("change with a swipe on a phone, and not with one up or down", async () => {
+    await openPage(LONDON, {
+      withPaintedViews: true,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await waitForView("primrose");
+    const client = await page.context().newCDPSession(page);
+    const swipe = async (from, to) => {
+      const touch = (type, touchPoints) =>
+        client.send("Input.dispatchTouchEvent", { type, touchPoints });
+      await touch("touchStart", [from]);
+      await touch("touchMove", [to]);
+      await touch("touchEnd", []);
+    };
+    await swipe({ x: 200, y: 500 }, { x: 180, y: 200 });
+    assert.equal(await page.textContent("#scene-count"), "1 / 2");
+    await swipe({ x: 320, y: 300 }, { x: 120, y: 310 });
+    await waitForView("thames");
+    assert.equal(await page.textContent("#scene-count"), "2 / 2");
   });
 });

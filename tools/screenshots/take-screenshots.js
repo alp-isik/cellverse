@@ -37,7 +37,7 @@ const JOIN_POSITIONS = {
 };
 
 // The painted views (see src/painted/): every season at 4 hours, the weather, and what only some places have. They read
-// the real land and climate files of Oslo, the start place, and draw the picture with the processor, so every PC gives
+// the real land and climate files of Oslo, the usual place (see after-load.js), and draw the picture with the processor, so every PC gives
 // the same pixels.
 function getPaintedCases() {
   const cases = [];
@@ -755,7 +755,7 @@ function getCases() {
     values: { land: "river", climate: "tropical", tour: "paused", cam: 3.5, hour: 12 },
   });
   // The farm styles by place (see land/farms.js), on flat land with no water near: the Nordic red
-  // barn (Oslo, the start place), and a small place in Italy, the United States, Japan, Poland and Germany.
+  // barn (Oslo, the usual place), and a small place in Italy, the United States, Japan, Poland and Germany.
   for (const place of ["IT/Montalcino", "US/Ames", "JP/Biei", "PL/Kazimierz", "DE/Celle"]) {
     const placeName = place.split("/")[1].toLowerCase();
     cases.push({

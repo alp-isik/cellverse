@@ -1,0 +1,22 @@
+// The city of a first visit: the one of the visitor when it has paintings of its own, else London. The browser does not
+// say where a visitor is before the visitor allows it, so the time zone of the computer has to say it.
+
+// The cities of painted/cities/cities.js, the usual one first, as the geocoding API gives them (see geocoding.js): so the page
+// knows the population, the country and the region without the network.
+export const START_CITIES = [
+  {
+    name: "London",
+    country: "United Kingdom",
+    country_code: "GB",
+    admin1: "England",
+    latitude: 51.50853,
+    longitude: -0.12574,
+    population: 8961989,
+    timezone: "Europe/London",
+  },
+];
+
+// timeZone: the one of the computer, like "Europe/Oslo".
+export function getStartCity(timeZone, cities = START_CITIES) {
+  return cities.find(({ timezone }) => timezone === timeZone) ?? cities[0];
+}

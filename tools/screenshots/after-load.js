@@ -37,6 +37,28 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const screenshotParams = new URLSearchParams(window.location.search);
 
+// The usual place of the pictures. The page itself starts in London (see place/start-city.js), which has paintings of its own.
+const OSLO = {
+  name: "Oslo",
+  country: "Norway",
+  country_code: "NO",
+  admin1: "Oslo",
+  latitude: 59.91,
+  longitude: 10.75,
+  population: 1082575,
+};
+Object.assign(place, {
+  latitude: OSLO.latitude,
+  longitude: OSLO.longitude,
+  name: "Oslo, Norway",
+  city: OSLO,
+});
+setShownTimeZone("Europe/Oslo");
+if (screenshotParams.has("hour")) {
+  jumpToHour(Number(screenshotParams.get("hour")));
+}
+showSkylineForCity(OSLO);
+
 // A population that makes any place a big city.
 const BIG_TEST_POPULATION = 1000000;
 

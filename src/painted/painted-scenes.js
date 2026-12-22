@@ -117,6 +117,10 @@ function isHarbourTown(city) {
   return (city?.population ?? 0) >= HARBOUR_PEOPLE;
 }
 
+// The city that shows, with the view that shows of it, and the one that the visitor chose (null: the rule picks). A choice ends
+// with the city.
+let cityNow = { city: null, view: null, chosen: null };
+
 const MS_PER_HOUR = 3600 * 1000;
 const keepCityView = makeViewKeeper(isPaintedReady);
 
@@ -124,7 +128,7 @@ const keepCityView = makeViewKeeper(isPaintedReady);
 function pickCityView({ name, views }) {
   const now = getPageTime();
   return keepCityView(
-    { views, key: name },
+    { views, key: name, chosen: cityNow.chosen },
     {
       hours: now.getTime() / MS_PER_HOUR,
       hour: getCurrentHour(now),
@@ -148,13 +152,17 @@ function pickView(sceneName) {
   const land = getLandAt(place.latitude, place.longitude);
   const waterKind = getWaterKind(land, isCity);
   const isSeaScene = sceneName === "summer";
+  const city = hasGraphicsCard() ? getCityAt(place) : null;
+  if (city !== cityNow.city) {
+    cityNow = { city, view: null, chosen: null };
+  }
   // A view that is one whole painting needs the graphics card.
   if (!hasGraphicsCard()) {
     return isSeaScene || ONLY_WHOLE.includes(sceneName) ? null : lake;
   }
-  const city = getCityAt(place);
   if (city !== null) {
-    return pickCityView(city);
+    cityNow.view = pickCityView(city);
+    return cityNow.view;
   }
   if (hasTundraAt(place.latitude, place.longitude)) {
     return tundra;
@@ -200,6 +208,35 @@ function pickView(sceneName) {
     return forest;
   }
   return lake;
+}
+
+// The views of the city that shows, for the arrows of the page (see ui/scene-switch.js): { count, index (of the one that shows),
+// name }, or null when there is nothing to choose.
+export function getCityScenes() {
+  const { city, view } = cityNow;
+  const isPainted = getTestValue("painted") !== "off" && getTestValue("view") === null;
+  if (city === null || view === null || city.views.length < 2 || !isPainted) {
+    return null;
+  }
+  // At once after a click, also while the art is still on its way.
+  const shown = cityNow.chosen ?? view;
+  const index = city.views.findIndex((one) => one.view === shown);
+  return { count: city.views.length, index, name: city.views[index].name };
+}
+
+// Loads the scene after this one when this one is there, so the next click finds it. The first start of a view takes seconds.
+export function prepareNextScene() {
+  const { count, index } = getCityScenes();
+  const { views } = cityNow.city;
+  if (isPaintedReady(views[index].view)) {
+    isPaintedReady(views[(index + 1) % count].view);
+  }
+}
+
+// Shows the view of the city that is so many steps further, around at the ends. It stays until the visitor goes to another place.
+export function stepCityScene(step) {
+  const { count, index } = getCityScenes();
+  cityNow.chosen = cityNow.city.views[(index + step + count) % count].view;
 }
 
 // The painted scene with this name: { view, season }, or null when it is drawn. sceneName may be null.

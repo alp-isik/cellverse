@@ -1,5 +1,6 @@
 // The cities that have paintings of their own, and which one shows when. A new city is one more entry here: its outline on
-// the map, and its views, the best one for a moment first. A view with no shows is for all the rest.
+// the map, and its views with their names, the best one for a moment
+// first. A view with no shows is for all the rest. Its place on the map also goes into place/start-city.js.
 
 import { primrose } from "../views/primrose/view.js";
 import { thames } from "../views/thames/view.js";
@@ -60,10 +61,11 @@ export const CITIES = [
     views: [
       {
         view: primrose,
+        name: "Primrose Hill",
         shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
       },
       // The river in the rain, in fog, under a grey sky, in the gold light of the evening and at night.
-      { view: thames },
+      { view: thames, name: "the Thames at Westminster" },
     ],
   },
 ];

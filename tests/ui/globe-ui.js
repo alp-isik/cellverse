@@ -313,7 +313,7 @@ describe("the Globe view", () => {
     await waitForWayEnd();
     assert.deepEqual(await getWayState(), SCENE_AT_REST);
     assert.equal(await page.evaluate(() => window.sawFade), true);
-    await waitForLabel(/^A pixel-art scene of .*Oslo/);
+    await waitForLabel(/^A pixel-art scene of .*London/);
   });
 
   it("turns the way back from where it is after a second G", async () => {
@@ -351,7 +351,7 @@ describe("the Globe view", () => {
     const box = await getCity("Paris").boundingBox();
     await dragFrom(box.x + 6, box.y + box.height / 2);
     await page.waitForTimeout(500);
-    assert.match(await page.textContent("#place-text"), /^Oslo/);
+    assert.match(await page.textContent("#place-text"), /^London/);
     await waitForLabel(/^The Earth from space/);
   });
 
