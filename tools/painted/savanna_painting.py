@@ -11,7 +11,24 @@ BARE = 'savanna-dry.png'
 # The plain is level, and we sit on it.
 HORIZON = 230
 GREEN_SPRITES = ()
-PARTS = {}
+
+
+def hide(left, top, right, bottom):
+    """The giraffes stand close on their sheet: a part of the neighbor goes out of a box."""
+
+    def cover(sheet):
+        rgb = sheet.copy()
+        rgb[top:bottom, left:right] = (255, 0, 255)
+        return rgb
+
+    return cover
+
+
+PARTS = {
+    'giraffe1': hide(256, 700, 262, 965),
+    'giraffe2': hide(448, 690, 460, 965),
+    'giraffe': hide(445, 555, 458, 680),
+}
 # The column where each body stands or sits.
 MIDDLES = {
     'manSits': 185,

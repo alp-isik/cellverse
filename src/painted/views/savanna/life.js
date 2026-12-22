@@ -79,7 +79,8 @@ const PASSING = {
   },
   giraffe: { speed: 1.5, steps: 1.15, members: [{ pieces: ["giraffe1", "giraffe2"], gap: 0 }] },
 };
-const GIRAFFE_ROW = 256;
+// Between the water hole and the track.
+const GIRAFFE_ROW = 260;
 
 // The elephants come from the right, drink at the end of the water hole, and go back.
 const HERD = { round: 560, walk: 1.1, drink: [90, 170], steps: 0.8, from: 700 };
