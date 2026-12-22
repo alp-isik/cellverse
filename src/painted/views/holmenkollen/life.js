@@ -78,7 +78,7 @@ export function makeLife({ stage, art }) {
         uFogMirror: 1,
         uCalm: 1,
       },
-      sounds: { leaves: 0.5 },
+      sounds: { isSilentNight: true, leaves: 0.5 },
     };
   }
 

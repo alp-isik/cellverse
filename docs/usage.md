@@ -12,7 +12,7 @@ A first visit opens on the globe. The next ones open on the scene.
 
 The round button in the lower right corner opens it. A click on the picture or Escape closes it, and it closes by itself after 15 seconds. After 5 quiet seconds the buttons and the mouse arrow fade out, and a move, a tap or a key brings them back.
 
-Beside it, the globe button goes out to the globe and back. A city with more than one painting, like Oslo, has 2 arrows for its scenes, or a swipe on a phone. Your choice stays until you go to another place or load the page again.
+Beside it, the sound button turns the sound of the place on and off. It is off at every start. The globe button goes out to the globe and back. A city with more than one painting, like Oslo, has 2 arrows for its scenes, or a swipe on a phone. Your choice stays until you go to another place or load the page again.
 
 - **Globe and Scene** switch the view, and share the rows of the time:
   - **Time:** Now goes back to the real time and season. Dawn, Day, Dusk and Night jump there, or drag the sun along the line of the day. It is a loop: past midnight comes the next day.
@@ -20,7 +20,7 @@ Beside it, the globe button goes out to the globe and back. A city with more tha
   - **Season** (scene only): moves the date to the middle of that season. A place has only the seasons it really has. Dots under a season are its scenes.
   - **Tour** (scene only): goes through all seasons, 20 seconds each, or 5.
   - **Sky** (scene only): Real, or a weather that can happen at the place.
-- **Settings:** the sound (off at every start), the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
+- **Settings:** the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
 On the globe, drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.
 
@@ -38,6 +38,7 @@ The cities with paintings of their own show their name, the others when the mous
 | Shift + arrow   | Turns the globe by 15 degrees, and by less from close up                           |
 | +, -            | Zooms the globe                                                                    |
 | 0, Space        | Now, Pause                                                                         |
+| A               | The sound on or off                                                                |
 | 1 to 4, T       | Spring, summer, autumn, winter, and the tour (not on the globe)                    |
 | On the day line | Left and Right 1 minute, Page Up and Page Down 1 hour, Home and End the day's ends |
 

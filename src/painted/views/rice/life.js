@@ -505,7 +505,7 @@ export function makeLife({ stage, art, screen }) {
   }
 
   function draw(now) {
-    const { time, season, getWind } = now;
+    const { season, getWind } = now;
     drawKitchenSmoke(now);
     drawScarecrow(now);
     if (now.shows("buffalo")) {
@@ -533,9 +533,6 @@ export function makeLife({ stage, art, screen }) {
     drawDrops(now);
     drawFireflies(now);
     drawHutLight(now);
-    // Water runs from one step to the next, all through the wet season.
-    const run = getNoise(time * 2.3, 6);
-    const water = 1 - 0.85 * step(season.dry, 0.2, 0.7);
     return {
       values: {
         uMirror: MIRROR,
@@ -545,11 +542,6 @@ export function makeLife({ stage, art, screen }) {
         uDry: season.isDrying ? step(season.dry, 0, 0.35) : 0,
       },
       sounds: {
-        water: {
-          volume: (0.035 + 0.03 * run) * water,
-          hertz: 900 + 500 * run,
-          deep: 0.03 * water,
-        },
         leaves: 0.8 + 0.2 * getWind(320),
       },
     };

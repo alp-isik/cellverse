@@ -9,6 +9,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The night land lies under the moon, the northern lights are soft broken bands, and the clouds drift and change each day. The city names use the font of the clock, and most of them wait until the mouse comes near.
 - The wheel or 2 fingers zoom to the point you are at. As near as it goes, one more push goes down into the city.
 
+## 2026-12-22: Real sounds
+
+- Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.
+- Each view plays only what fits it, and nothing where no recording fits.
+- All of it is softer, and has its own button beside the menu button.
+
 ## 2026-12-22: One look
 
 - The old world that was drawn in code is gone, with its display modes like ASCII and Dots. Every place shows a painting or its real sky.

@@ -369,13 +369,6 @@ export function makeLife({ stage, art, screen }) {
     },
   ];
 
-  // Cicadas sing in the heat of a summer day, all at once, and stop for a moment all at once.
-  function getCicadas({ time, hour, season, weather }) {
-    const heat = step(season.at, 0.92, 1) * step(season.dry, 0.25, 0.6) * hour.beams;
-    const swell = step(getNoise(time / 11, 7), 0.22, 0.4);
-    return heat * (1 - weather.rain) * (1 - hour.lowSun) * (0.35 + 0.65 * swell);
-  }
-
   function draw(now) {
     const { time, clock, weather, season, yearMonth, getWind } = now;
     const isRough = weather.rain > 0.4 || weather.snow > 0.3 || weather.isStormy;
@@ -418,9 +411,7 @@ export function makeLife({ stage, art, screen }) {
         uBloom: step(yearMonth, 1.4, 3.5) * (1 - step(yearMonth, 5.4, 6.6)),
       },
       sounds: {
-        water: { volume: 0, hertz: 400 },
         leaves: 0.55 + 0.35 * season.dry + 0.2 * getWind(480),
-        cicadas: getCicadas(now),
       },
     };
   }
