@@ -1,6 +1,6 @@
 // The one menu of the page, over the round buttons in the lower right corner. It is closed until somebody opens it, with its
 // button or with H, and goes away by itself (see menu-rest.js). One page has the scene, the time, the season and the weather
-// (see scene-row.js, time-row.js, season-row.js and weather-row.js), and "More" has the rest: the speed, the tour, the sound,
+// (see scene-row.js, time-row.js, season-row.js and weather-row.js), and "More" has the rest: the speed, the tour,
 // the picture, the clock, the keys and About. On the globe, the season and the weather are not there. This file opens and closes
 // the menu, and handles the keys.
 // The Keys button turns the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that.
@@ -12,6 +12,7 @@ import { getCurrentHour, getPageTime, moveHours } from "../../core/time.js";
 import { getPlaceSunTimes, isSunUp } from "../../world/sky/sun.js";
 import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
 import { stepShownScene } from "../scene-switch.js";
+import { toggleSound } from "../sound-button.js";
 import { setAboutOpen, startAboutRow } from "./about-row.js";
 import { goBackToNow, showBackToNow, startBackToNow } from "./back-to-now.js";
 import { restWhenIdle, startMenuRest } from "./menu-rest.js";
@@ -118,6 +119,7 @@ function handleArrowKey(event) {
 const KEYS = {
   h: () => setMenuOpen(menu.hidden),
   g: toggleView,
+  a: toggleSound,
   0: goBackToNow,
   " ": togglePause,
 };

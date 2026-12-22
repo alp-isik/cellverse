@@ -1,10 +1,7 @@
-// The rows for the paintings behind More in the menu: Sound, Quality and Camera (see
-// painted/painted-settings.js and painted/sound.js). The sound is off at every start: a browser gives sound only after
-// a click.
+// The rows for the paintings behind More in the menu: Quality and Camera (see painted/painted-settings.js).
 
 import { getPaintedSetting, setPaintedSetting } from "../../painted/painted-settings.js";
 import { getShownQuality } from "../../painted/painted-pictures.js";
-import { isSoundOn, setSoundOn } from "../../painted/sound.js";
 
 const ROWS = {
   quality: {
@@ -14,10 +11,6 @@ const ROWS = {
   camera: {
     get: () => getPaintedSetting("camera"),
     set: (value) => setPaintedSetting("camera", value),
-  },
-  sound: {
-    get: () => (isSoundOn() ? "on" : "off"),
-    set: (value) => setSoundOn(value === "on"),
   },
 };
 

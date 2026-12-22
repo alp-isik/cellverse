@@ -1,5 +1,5 @@
-/* The controls in the lower right corner, always in this order: the arrows through the scenes, my location, the globe and the
-   menu. On a narrow screen they stand on top of each other, because the title needs the room beside them. */
+/* The controls in the lower right corner, always in this order: the arrows through the scenes, my location, the globe,
+   the sound and the menu. On a narrow screen they stand on top of each other, because the title needs the room beside them. */
 #corner {
   --corner-size: 44px;
   --corner-between: 10px;
@@ -41,6 +41,11 @@
 
 #globe-button.goes-back .to-globe,
 #globe-button:not(.goes-back) .to-place {
+  display: none;
+}
+
+#sound-button[aria-pressed="true"] .is-off,
+#sound-button[aria-pressed="false"] .is-on {
   display: none;
 }
 
