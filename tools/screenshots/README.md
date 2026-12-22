@@ -53,7 +53,6 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 - `freeze.js` stops the time, the date and the random numbers.
 - `after-load.js` draws one more frame after it moved the camera or pressed the keys. The frozen time stops the frame loop, so the first frame may be from before the move.
 - Chrome runs without the graphics card. With it, faded parts like the joins can differ by a few pixels between runs.
-- One rare exception: about 1 run in 10 changes a single fine pixel at the edge of the fields in `farms-join-night` or `water-flat-join-autumn-winter`. Take that one case again before you look for a cause.
 
 ## Files
 
