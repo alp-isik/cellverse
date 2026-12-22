@@ -14,7 +14,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] The fishing boat of the fjord lies at its jetty. It sails again when it is painted in more directions: with 5, a turn shows 2 boats at once.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
   - [ ] Look at each of the 33 far skylines at noon, dusk, night and in rain. Only 15 were looked at.
-  - [ ] Real recordings for the sounds, with the license CC0 ([how](tools/sound/README.md)).
+  - [ ] Sounds: thunder, quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
   - [ ] London: the tide of the Thames shows 3 of its 7 meters.
@@ -68,6 +68,8 @@ One at a time, and only when it is as good as the rest.
 - **Winter comes from code:** a number for each pixel says when snow covers it. Only trees that lose their leaves are painted twice.
 - **The clouds are shapes made in code.** Painted cut-outs looked like stickers, and a new weather would need a new painting.
 - **One wind moves everything in a view.**
+- **The recorded lake plays only at calm shores,** slower than it was recorded, and with its pitched tones made flat: a bubble that sings sounds like a gargle. A recorded rope and thunder were not picked.
+- **The sound is a quiet guest:** off at every start, one button and no slider, and a storm stays under a calm video. Silence is better than a sound that is not true.
 - **No 3D engine:** 3D shapes lose the painted look. Only a bird is a small 3D body with painted parts, so it can bank and land.
 - **No cut-outs of paintings in a drawn scene:** they clash. A view is painted as a whole.
 

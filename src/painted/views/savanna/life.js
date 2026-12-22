@@ -403,7 +403,6 @@ export function makeLife({ stage }) {
       },
       // Dry grass rustles more than green grass. There are no waves here.
       sounds: {
-        water: { volume: 0, hertz: 400 },
         leaves: 0.7 + 0.3 * season.dry + 0.2 * getWind(300),
       },
     };

@@ -3,7 +3,7 @@
 // that takes the sand off the crest. America and Australia have other animals. It follows from the clock and the time of
 // the year alone.
 
-import { DAY_SECONDS, clamp, getLightness, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getLightness, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
@@ -666,7 +666,7 @@ export function makeLife({ stage, art, screen }) {
   }
 
   function draw(now) {
-    const { time, clock, hour, weather, season, yearMonth, getWind } = now;
+    const { clock, hour, weather, season, yearMonth, getWind } = now;
     const home = LANDS[getLand(now.place)];
     const dust = getDust(weather);
     drawPlumes(now);
@@ -718,7 +718,6 @@ export function makeLife({ stage, art, screen }) {
     // Hot air shakes over the sand when the sun is high.
     const heat =
       step(clock, 9.5, 12) * (1 - step(clock, 16, 18)) * (1 - weather.cover) * hour.beams;
-    const trickle = getNoise(time * 1.9, 5);
     return {
       values: {
         ...getAir(now),
@@ -727,8 +726,6 @@ export function makeLife({ stage, art, screen }) {
         uHeat: heat * (season.isWarm ? 1 : 0.35) * (1 - dust),
       },
       sounds: {
-        // Water runs through the small channels.
-        water: { volume: 0.014 + 0.016 * trickle, hertz: 900 + 500 * trickle },
         // Palm leaves are dry and hard.
         leaves: 0.65 + 0.25 * getWind(430),
       },

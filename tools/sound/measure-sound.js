@@ -26,7 +26,6 @@ async function renderMoment({ moment, seconds, rate }) {
   const { getSeason } = await import("/src/painted/engine/season.js");
   const { getPaintedWeather } = await import("/src/painted/painted-state.js");
   const { WEATHER_LOOKS } = await import("/src/world/weather/weather.js");
-  const { getStrike } = await import("/src/world/weather/thunder.js");
   const ctx = new OfflineAudioContext(2, seconds * rate, rate);
   const goOn = ctx.resume.bind(ctx);
   ctx.resume = () => {};
@@ -34,27 +33,49 @@ async function renderMoment({ moment, seconds, rate }) {
   window.AudioContext = function () {
     return ctx;
   };
+  // This clock runs faster than a recording loads, so it waits for each one.
+  let loading = 0;
+  const load = async (work) => {
+    loading++;
+    try {
+      return await work();
+    } finally {
+      loading--;
+    }
+  };
+  window.realFetch ??= window.fetch;
+  window.fetch = (url) =>
+    load(async () => {
+      const answer = await window.realFetch(url);
+      const bytes = await answer.arrayBuffer();
+      return { ok: answer.ok, status: answer.status, arrayBuffer: async () => bytes };
+    });
+  const decode = ctx.decodeAudioData.bind(ctx);
+  ctx.decodeAudioData = (bytes) => load(() => decode(bytes));
+  const waitForRecordings = async () => {
+    do {
+      await new Promise((resolve) => setTimeout(resolve));
+    } while (loading > 0);
+  };
   // Another address gives a new copy of the module, with no sound started yet.
   const sound = await import("/src/painted/sound.js?moment=" + moment.name);
   const look = WEATHER_LOOKS[moment.kind];
   const weather = getPaintedWeather(look, moment.wind ?? look.wind, look.thunder);
   const start = 1000000;
-  const getState = (now) => {
-    const { number, fade } = getStrike(now);
-    return {
-      time: start + now,
-      clock: moment.clock,
-      weather,
-      sky: { hour: moment.clock, sunTimes: { sunrise: 4.5, sunset: 21.8 } },
-      strike: look.thunder && fade > 0 ? { x: 420, seed: number, fade } : null,
-    };
-  };
-  const info = { season: getSeason({ at: moment.at }), hour: { night: moment.night }, sounds: {} };
+  const getState = (now) => ({
+    time: start + now,
+    clock: moment.clock,
+    weather,
+    sky: { hour: moment.clock, sunTimes: { sunrise: 4.5, sunset: 21.8 } },
+  });
+  const info = { season: getSeason({ at: moment.at }), hour: { night: moment.night } };
   sound.setSoundOn(true);
   sound.playSound(getState(0), info);
+  await waitForRecordings();
   for (let now = 0.05; now < seconds; now += 0.05) {
-    ctx.suspendAt(now).then(() => {
+    ctx.suspendAt(now).then(async () => {
       sound.playSound(getState(ctx.currentTime), info);
+      await waitForRecordings();
       goOn();
     });
   }

@@ -83,7 +83,6 @@ export function makeLife({ stage, art }) {
     drawBoats(now);
     drawGulls(now);
     drawLamps(now);
-    const lap = 0.5 + 0.5 * Math.sin(time * 1.1) * Math.sin(time * 0.31 + 2);
     const flicker = (i) => 0.94 + 0.06 * getNoise(time * 0.7, i);
     const lights = getLights(clock, time);
     const halls = lights[2];
@@ -105,7 +104,7 @@ export function makeLife({ stage, art }) {
         ],
       },
       sounds: {
-        water: { volume: 0.02 + 0.05 * lap, hertz: 360 + 280 * lap, deep: 0.05 + 0.07 * lap },
+        isSilentNight: true,
         leaves: 0.05,
       },
     };

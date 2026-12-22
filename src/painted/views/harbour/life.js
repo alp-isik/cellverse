@@ -339,9 +339,6 @@ export function makeLife({ stage, art, screen }) {
       drawCat(now);
     }
     drawLamps(now);
-    // Small waves clap against the wall of the quay.
-    const clap = 0.5 + 0.5 * Math.sin(time * 1.25) * Math.sin(time * 0.37 + 2);
-    const water = { volume: 0.02 + 0.06 * clap, hertz: 380 + 320 * clap, deep: 0.05 + 0.09 * clap };
     return {
       values: {
         uAfloat: getShip(now),
@@ -350,7 +347,7 @@ export function makeLife({ stage, art, screen }) {
         uShoreLights: SHORE_LIGHTS,
         uShoreRow: SHORE_ROW + 1,
       },
-      sounds: { water, leaves: 0.15 },
+      sounds: { leaves: 0.15 },
     };
   }
 

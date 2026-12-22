@@ -8,6 +8,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - Waves, smoke, leaves, flags, the kite and dust go to the side of the wind, and flags no longer flicker in a gust. The ferry no longer vanishes on open water.
 - The fishing boat of the fjord stays at its jetty: its turns did not look real.
 
+## 2026-12-22: Real sounds
+
+- Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.
+- Each view plays only what fits it, and nothing where no recording fits.
+- All of it is softer, and has its own button beside the menu button.
+
 ## 2026-12-22: One look
 
 - The old world that was drawn in code is gone, with its display modes like ASCII and Dots. Every place shows a painting or its real sky.
