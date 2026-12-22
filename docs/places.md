@@ -36,6 +36,7 @@ Last update: 2026-12-11.
 
 ## Europe
 
+- [x] **Oslo:** 3 scenes in nature: the lake Sognsvann, the lighthouse Dyna and the falls of the Akerselva.
 - [ ] **Oslo:** later the Holmenkollen ski jump on its hill.
 - [ ] **Bergen, Norway:** Bryggen, the row of colorful wooden houses on the harbour.
 - [ ] **Vilnius, Lithuania:** Gediminas Tower on its hill.

@@ -41,6 +41,11 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
     mask = texelFetch(uMask, at, 0);
   }
   int kind = int(mask.r * 255.0 + 0.5);
+  vec4 more = texelFetch(uMore, at, 0);
+  // Fallen leaves are gone in the mirror too.
+  bool isBare = uHasBare && uFallen > more.g;
+  if (kind == CROWN) kind = isBare ? SKY : LEAF;
+  if (kind == TWIG) kind = isBare ? LEAF : SKY;
   if (kind == SKY) {
     vec3 c = skyBand(q, p);
     c = mix(c, uGlow, shineAt(q));
@@ -48,13 +53,11 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
     c = mix(c, uMist, uFog * uFogMirror);
     return mix(c, uIsSun ? uSun : uPathColor, (1.0 - smoothstep(0.8, 1.2, length(off))) * (1.0 - uCover) * (uIsSun ? 1.0 : 0.6));
   }
-  if (isFluid(kind)) return lightUp(uShallow, 0.3, 0.0, 1.0);
+  // White water that falls mirrors like a thing.
+  if (isFluid(kind) && kind != STREAM) return lightUp(uShallow, 0.3, 0.0, 1.0);
   // One way out for all things: each more call of airOver costs seconds at the start of the view on Windows.
-  vec3 day = texelFetch(uPainting, at, 0).rgb;
-  vec4 more = texelFetch(uMore, at, 0);
-  // A tree with no leaves has none in the water too.
-  if (kind == LEAF && uHasBare && uFallen > more.g) day = texelFetch(uBare, at, 0).rgb;
-  else if (kind == LEAF) day = inSeason(day, kind, 0.4, q, mask.g);
+  vec3 day = kind == LEAF && isBare ? texelFetch(uBare, at, 0).rgb : texelFetch(uPainting, at, 0).rgb;
+  if (kind == LEAF && !isBare) day = inSeason(day, kind, 0.4, q, mask.g);
   if (kind != WINDOW && uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
   vec3 c = lightUp(day, 0.42, 0.0, mask.g);
   if (kind == WINDOW && !hasSorts()) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(more.g, uLitWindows));

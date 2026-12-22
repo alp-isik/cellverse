@@ -142,6 +142,29 @@ export function drawBoat(stage, boat, { time, hour }) {
   }
 }
 
+const ISLAND_BOAT = { speed: 4.4, lamp: { along: 9, up: 5, radius: 7 } };
+// Near us the glow of its lamp is no wider than so many units.
+const WIDEST_LAMP = 9;
+
+// The boat to the islands, over one of the ways of a view (see drawSmallBoat).
+export function drawIslandBoat(stage, { seconds, seed }, { ways, getMeter, horizon }, now) {
+  const { from, to } = ways[seed % ways.length];
+  const { speed, lamp } = ISLAND_BOAT;
+  const meter = getMeter(from.row);
+  const lights = [{ ...lamp, radius: Math.min(lamp.radius, WIDEST_LAMP / meter) }];
+  const pace = speed * meter;
+  const way = seconds * pace;
+  if (way > to.x - from.x) {
+    return;
+  }
+  const isLeft = seed % 2 === 0;
+  const x = isLeft ? to.x - way : from.x + way;
+  const far = getDepth(getFloorAway(from.row, horizon));
+  const boat = { x, foot: from.row, meter, far, isLeft, speed: pace, way };
+  const piece = isLeft ? "islandBoatLeft" : "islandBoatRight";
+  drawBoat(stage, { ...boat, piece, painted: isLeft ? 1 : -1, glass: 0.7, lights }, now);
+}
+
 // A small boat that crosses a view. event: see getMoments. ways: [{ from: { x, row }, to: { x, row } }]: each boat takes one of
 // them, there or back. getMeter(row): how many units a meter is on that row. horizon: the row of our eyes.
 export function drawSmallBoat(stage, { id, seconds, seed }, { ways, getMeter, horizon }, now) {

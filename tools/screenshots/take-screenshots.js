@@ -249,6 +249,35 @@ function getPaintedCases() {
   add("ekeberg-rain", { ...ekeberg, date: "2026-10-14", hour: 19, weather: "rain" });
   add("ekeberg-fog", { ...ekeberg, date: "2026-10-10", hour: 10, weather: "fog" });
   add("ekeberg-snow", { ...ekeberg, date: "2026-01-20", hour: 12, weather: "snow" });
+  // Sognsvann: the lake in summer and at dusk, the first ice, the swept ring for the skaters, and the lake in bad weather.
+  const sognsvann = { ...ekeberg, view: "sognsvann" };
+  add("sognsvann-summer", { ...sognsvann, date: "2026-07-08", hour: 13 });
+  add("sognsvann-dusk", { ...sognsvann, date: "2026-07-08", hour: 21.8 });
+  add("sognsvann-night", { ...sognsvann, date: "2026-10-24", hour: 23 });
+  add("sognsvann-first-ice", { ...sognsvann, date: "2026-12-12", hour: 12 });
+  add("sognsvann-winter", { ...sognsvann, date: "2026-01-20", hour: 12 });
+  add("sognsvann-rain", { ...sognsvann, date: "2026-07-20", hour: 14, weather: "rain" });
+  add("sognsvann-fog", { ...sognsvann, date: "2026-10-10", hour: 9, weather: "fog" });
+  add("sognsvann-pixel", { ...sognsvann, date: "2026-07-08", hour: 13, quality: "pixel" });
+  // Dyna: the flag by day, the light at dusk and at night, crests in a storm, and snow on the roof.
+  const dyna = { ...ekeberg, view: "dyna" };
+  add("dyna-summer", { ...dyna, date: "2026-07-08", hour: 13 });
+  add("dyna-dusk", { ...dyna, date: "2026-07-08", hour: 22 });
+  add("dyna-night", { ...dyna, date: "2026-12-10", hour: 18, seconds: 1.4 });
+  add("dyna-dark", { ...dyna, date: "2026-12-10", hour: 18, seconds: 2.3 });
+  add("dyna-storm", { ...dyna, date: "2026-10-12", hour: 15, weather: "storm" });
+  add("dyna-fog", { ...dyna, date: "2026-10-10", hour: 9, weather: "fog" });
+  add("dyna-winter", { ...dyna, date: "2026-01-20", hour: 12 });
+  add("dyna-pixel", { ...dyna, date: "2026-07-08", hour: 13, quality: "pixel" });
+  // The Akerselva: the falls in summer, high in the rain of May, with ice in January, and the lit windows of an evening.
+  const akerselva = { ...ekeberg, view: "akerselva" };
+  add("akerselva-summer", { ...akerselva, date: "2026-07-08", hour: 13 });
+  add("akerselva-dusk", { ...akerselva, date: "2026-07-08", hour: 22 });
+  add("akerselva-night", { ...akerselva, date: "2026-10-22", hour: 19.5 });
+  add("akerselva-rain", { ...akerselva, date: "2026-05-02", hour: 14, weather: "rain" });
+  add("akerselva-fog", { ...akerselva, date: "2026-10-10", hour: 9, weather: "fog" });
+  add("akerselva-winter", { ...akerselva, date: "2026-01-20", hour: 12 });
+  add("akerselva-pixel", { ...akerselva, date: "2026-07-08", hour: 13, quality: "pixel" });
   add("ekeberg-pixel", { ...ekeberg, date: "2026-10-14", hour: 21, quality: "pixel" });
   // Aker Brygge: the steps, the lit houses, the 3 clocks and the wet stones.
   const brygge = { ...ekeberg, view: "akerbrygge" };

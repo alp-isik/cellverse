@@ -1,12 +1,20 @@
 // What a painted view gets from the real world: the weather.
 
 import { describe, expect, it } from "vitest";
-import { getPaintedWeather } from "../src/painted/painted-state.js";
+import { canWaterFreeze, getPaintedWeather } from "../src/painted/painted-state.js";
 import { WEATHER_LOOKS } from "../src/world/weather/weather.js";
 
 function getWeather(kind) {
   return getPaintedWeather(WEATHER_LOOKS[kind], WEATHER_LOOKS[kind].wind, false);
 }
+
+describe("canWaterFreeze", () => {
+  it("lets a lake freeze also in a city by the sea, but not the sea", () => {
+    expect(canWaterFreeze({ isFreshWater: true }, "sea")).toBe(true);
+    expect(canWaterFreeze({}, "sea")).toBe(false);
+    expect(canWaterFreeze({}, "lake")).toBe(true);
+  });
+});
 
 describe("getPaintedWeather", () => {
   it("keeps the sky blue on a partly cloudy day, with more clouds", () => {

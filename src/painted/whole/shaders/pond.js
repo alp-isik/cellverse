@@ -2,15 +2,7 @@
 // with the season: under it lies the painting of the dry season. In the mask, a pixel of it says when it dries (green, 1
 // is never). In a cold land it freezes from its shore.
 
-export const POND = `
-// The mirror: the row where we look level, how many rows up in the picture it goes for one row down, and how much of what
-// stands behind the water shows in it (0 is only the sky).
-uniform vec3 uMirror;
-// How much of the sky in it the fog hides, for a river that lies far below us.
-uniform float uFogMirror;
-// How much of the painted color of the water stays under the mirror, from 0 to 1: for a bright salt lake.
-uniform float uOwnWater;
-
+export const RAIN_RINGS = `
 // Small rings where drops fall. Each cell has one, at its own moment.
 float dropsAt(vec2 u, float near) {
   if (uRain <= 0.0) return 0.0;
@@ -24,7 +16,18 @@ float dropsAt(vec2 u, float near) {
   float age = fract(turn), away = length(at - middle);
   return (1.0 - smoothstep(0.05, 0.11, abs(away - 0.32 * age))) * (1.0 - age);
 }
+`;
 
+export const POND = `
+// The mirror: the row where we look level, how many rows up in the picture it goes for one row down, and how much of what
+// stands behind the water shows in it (0 is only the sky).
+uniform vec3 uMirror;
+// How much of the sky in it the fog hides, for a river that lies far below us.
+uniform float uFogMirror;
+// How much of the painted color of the water stays under the mirror, from 0 to 1: for a bright salt lake.
+uniform float uOwnWater;
+
+${RAIN_RINGS}
 // What the water shows at a place of the picture that lies this many units to the side.
 vec3 pondMirror(ivec2 p, vec2 u, vec2 push) {
   vec2 q = vec2(u.x + push.x, uMirror.x - (u.y - uMirror.x + push.y) * uMirror.y);

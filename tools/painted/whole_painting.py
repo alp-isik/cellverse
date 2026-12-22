@@ -364,7 +364,7 @@ class Painting:
             'more': [
                 self.sway,
                 self.turn,
-                np.where(is_water, 0, np.where(self.glow >= 0, self.glow, faces)),
+                np.where(self.glow >= 0, self.glow, np.where(is_water, 0, faces)),
             ],
         }
         for quality, unit in QUALITIES.items():

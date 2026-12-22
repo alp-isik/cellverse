@@ -7,7 +7,8 @@ import { MIRROR_UNITS, WET_STONES } from "./harbour.js";
 // The lights whose long streaks lie on the water.
 export const STREAKS = 14;
 
-export const RIVER = `${WET_STONES}
+// The river without its last step, for a view with water of its own, like a lake that freezes.
+export const RIVER_PARTS = `${WET_STONES}
 // Of each light: its column, the row of the water under it, how wide it is and how bright.
 uniform vec4 uStreaks[${STREAKS}];
 uniform vec3 uStreakColor;
@@ -67,8 +68,8 @@ vec3 lightOnRiver(vec3 c, vec2 u, Mirror it) {
     }
     c += uStreakColor * min(1.2, light) * uLamp * (1.0 - 0.5 * uFog) * 1.25;
   }
-  // The sun or the moon in the river: broken gold, wider toward us.
-  float path = exp(-pow((u.x - uDisc.x + ripple * 16.0) / (11.0 + 0.32 * (u.y - uWaterLevel.x)), 2.0));
+  // The sun or the moon in the river: broken gold, wider toward us. None when it stands behind us (see getSkyPlace in scene.js).
+  float path = smoothstep(-400.0, -330.0, uDisc.y) * exp(-pow((u.x - uDisc.x + ripple * 16.0) / (11.0 + 0.32 * (u.y - uWaterLevel.x)), 2.0));
   c = mix(c, uPathColor, path * smoothstep(0.02, 0.17, ripple) * (0.75 * uLowSun + 0.3 * uNight) * min(1.0, uPower * 1.3));
   if (uRain > 0.0) c = mix(c, uBands[5], step(1.0 - 0.016 * uRain, random(ivec2(u * mix(2.0, 1.0, 1.0 / away)) + ivec2(int(uTime * 9.0) * 17))) * 0.5);
   return c;
@@ -90,7 +91,9 @@ vec3 splashesAt(vec3 c, vec2 u) {
   float dot_ = (1.0 - smoothstep(0.04, 0.1, far)) * step(age, 0.14);
   return mix(c, uBands[6], min(1.0, 0.5 * ring + 0.7 * dot_));
 }
+`;
 
+export const RIVER = `${RIVER_PARTS}
 vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   ivec2 at = onArt(ivec2(u * uScale));
   bool isStone = materialAt(at) == COBBLES;

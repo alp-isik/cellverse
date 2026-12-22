@@ -32,7 +32,16 @@ async function waitUntilDrawn(isDrawn) {
 }
 
 // The scenes of Oslo in the order of the arrows (see src/painted/cities/cities.js).
-const OSLO_SCENES = ["ekeberg", "holmenkollen", "bjorvika", "karljohan", "akerbrygge"];
+const OSLO_SCENES = [
+  "ekeberg",
+  "holmenkollen",
+  "sognsvann",
+  "dyna",
+  "akerselva",
+  "bjorvika",
+  "karljohan",
+  "akerbrygge",
+];
 
 // A big city by the sea with no paintings of its own.
 function showStockholm() {

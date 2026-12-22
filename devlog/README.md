@@ -101,6 +101,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 93  | 2026-12-22 | [London, with 2 views](#93-london-with-2-views)                                                                                      |
 | 94  | 2026-12-22 | [A real sky for every weather](#94-a-real-sky-for-every-weather)                                                                     |
 | 95  | 2026-12-22 | [Oslo, with 3 views](#95-oslo-with-3-views)                                                                                          |
+| 96  | 2026-12-22 | [Oslo outside: a lake, a lighthouse and a waterfall](#96-oslo-outside-a-lake-a-lighthouse-and-a-waterfall)                           |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -823,3 +824,14 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Fixed: a wooden deck had puddles like a stone square. It only gets dark and shiny in the rain.
 - Learned: the light list of a view must match the painting after each repair. The dial of the City Hall was gone from the brick, and still glowed at night.
 - Learned: a lit hall needs things inside. One flat color behind the glass looks like a lamp, not like a room.
+
+## 96. Oslo outside: a lake, a lighthouse and a waterfall
+
+![Sognsvann in summer and with a swept ring on its ice, Dyna at dusk and at night, the Akerselva in summer and in January](images/96-oslo-outside.jpg)
+
+- Added: 3 scenes of Oslo in nature. The arrows beside the menu button lead to them. Sognsvann also comes by itself on a foggy morning, and Dyna in a storm.
+- Added: **Sognsvann**, the forest lake. It mirrors its shores and islet, rain draws rings on it, and it freezes from the shores. In deep winter a ring is swept in the snow for skaters.
+- Added: **Dyna**, the small lighthouse in the fjord. Its light goes dark 3 times in 8 seconds, like the real one. The flag goes up at 8, at 9 in winter, and comes down with the sun. In a storm the crests of the waves break.
+- Added: **the falls of the Akerselva**, between a brick mill and the red house of Honse-Lovisa. They are high when the snow melts and after rain, and ice hangs on their sides in the frost.
+- Fixed: leaves that had fallen from a tree still hung in its mirror image.
+- Learned: a waterfall over rocks needs the time of its water, not only its height. Threads that follow the seconds since the edge go around each rock and get faster by themselves.

@@ -1,0 +1,17 @@
+{
+  "pieces": {
+    "cloudTiny": {
+      "x": 2,
+      "y": 2,
+      "width": 119,
+      "height": 53,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.71,
+        266.67
+      ],
+      "units": 22.08
+    }
+  }
+}

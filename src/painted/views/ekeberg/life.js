@@ -3,8 +3,8 @@
 import {
   BOAT_MOMENTS,
   STREET_LIGHT,
-  drawBoat,
   drawCityGlow,
+  drawIslandBoat,
   drawSmallBoat,
   getFloodLight,
   getLights,
@@ -30,7 +30,6 @@ const getFar = (row) => getDepth(getFloorAway(row, HORIZON));
 // Boats go over the bay behind Sørenga: they come from the open fjord at the left and disappear behind the Opera, or come out from
 // there.
 const WAY = { from: { x: -10, row: 165.6 }, to: { x: 256, row: 165.6 } };
-const ISLAND_BOAT = { speed: 4.4, lights: [{ along: 9, up: 5, radius: 7 }] };
 
 // Gulls rest on the edge of the quay. They are small from up here.
 const GULL_METER = 11.4;
@@ -63,22 +62,6 @@ export function makeLife({ stage, art }) {
     },
   );
 
-  function drawIslandBoat({ seconds, seed }, now) {
-    const { from, to } = WAY;
-    const { speed, lights } = ISLAND_BOAT;
-    const meter = getMeter(from.row);
-    const pace = speed * meter;
-    const way = seconds * pace;
-    if (way > to.x - from.x) {
-      return;
-    }
-    const isLeft = seed % 2 === 0;
-    const x = isLeft ? to.x - way : from.x + way;
-    const boat = { x, foot: from.row, meter, far: getFar(from.row), isLeft, speed: pace, way };
-    const piece = isLeft ? "islandBoatLeft" : "islandBoatRight";
-    drawBoat(stage, { ...boat, piece, painted: isLeft ? 1 : -1, glass: 0.7, lights }, now);
-  }
-
   function drawBoats(now) {
     const { time, clock, season, weather } = now;
     const outside = {
@@ -87,11 +70,12 @@ export function makeLife({ stage, art }) {
       isRough: isRoughWeather(weather),
       fog: weather.fog,
     };
+    const place = { ways: [WAY], getMeter, horizon: HORIZON };
     for (const event of getMoments(BOAT_MOMENTS, time, outside)) {
       if (event.id === "islandBoat") {
-        drawIslandBoat(event, now);
+        drawIslandBoat(stage, event, place, now);
       } else {
-        drawSmallBoat(stage, event, { ways: [WAY], getMeter, horizon: HORIZON }, now);
+        drawSmallBoat(stage, event, place, now);
       }
     }
   }

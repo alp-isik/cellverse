@@ -1,8 +1,13 @@
-"""Small trees with no leaves, for a painting that has no second picture of its bare trees."""
+"""Leafy trees with no leaves, for a painting that has no second picture of its bare trees. strip_trees thins the crowns of small
+or far ones, and draw_bare_trees draws new ones."""
 
 import numpy as np
 from PIL import Image, ImageDraw
 
+from painted_pieces import grow
+from whole_painting import blur, make_noise, widen
+
+TWIG = np.array([116, 94, 90])
 BARK = np.array([80, 62, 52])
 # Each pixel of the drawing has this many smaller ones, so a twig can be thinner than a pixel.
 FINER = 4
@@ -41,3 +46,18 @@ def fill_behind(rgb, trees):
         left, right = others[after - 1], others[after]
         filled[row, own] = rgb[row, np.where(own - left < right - own, left, right)]
     return filled
+
+
+def strip_trees(p, trees, sky):
+    """Gives the picture in winter: of the trees only the trunks stay, in a haze of brown twigs. What stands before the open sky
+    becomes a crown: some twigs stay there, and the sky shows between them."""
+    # Behind them lies the dark wood, and not their own white trunks.
+    behind = grow(p.rgb, ~trees & ~sky & (p.light < 0.4), 40)
+    behind = np.stack([blur(behind[..., i], 3) for i in range(3)], -1)
+    twig = 0.6 * make_noise(p.shape, 1.5, 4.5, 21) + 0.4 * make_noise(p.shape, 2.6, 2.4, 22)
+    share = np.clip(0.34 + 1.1 * (twig - 0.4), 0.1, 0.8)[..., None]
+    color = TWIG * (0.62 + 0.7 * p.light)[..., None]
+    bare = np.where(trees[..., None], behind * (1 - share) + color * share, p.rgb)
+    over = widen(sky, 9) & trees
+    p.set(over & (twig < 0.5), 'crown')
+    return np.where(over[..., None], color * 0.9, bare)
