@@ -7,6 +7,7 @@ import { makeLife } from "./life.js";
 
 export const hills = {
   id: "hills",
+  name: "A hill village",
   isWhole: true,
   hasBare: true,
   hasPuppets: true,

@@ -6,6 +6,7 @@ import { FOREST_LAKE } from "./water.js";
 
 export const sognsvann = {
   id: "sognsvann",
+  name: "Sognsvann",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,

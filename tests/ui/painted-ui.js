@@ -204,6 +204,90 @@ describe("a painted view", () => {
   });
 });
 
+describe("the name of the scene", () => {
+  const FJORD = "?season=summer&hour=12&view=fjord&weather=clear&webgl=software&quality=pixel";
+  const waitForName = (opacity) =>
+    page.waitForFunction(
+      (value) => getComputedStyle(document.getElementById("scene-name")).opacity === value,
+      opacity,
+      { timeout: 20000 },
+    );
+
+  it("comes with the scene, goes after some seconds, and comes back with a move, with nothing else moving", async () => {
+    await openPage(FJORD, { withPaintedViews: true });
+    await page.waitForSelector("[data-view=fjord]:not([hidden])", { state: "attached" });
+    assert.equal(await page.textContent("#scene-name"), "A fjord under the sky of");
+    await waitForName("1");
+    const getBoxes = async () => [
+      await page.locator("#place").boundingBox(),
+      await page.locator("#time").boundingBox(),
+    ];
+    const boxes = await getBoxes();
+    await waitForName("0");
+    assert.deepEqual(await getBoxes(), boxes);
+    await page.mouse.move(500, 200);
+    await waitForName("1");
+    assert.deepEqual(await getBoxes(), boxes);
+  });
+
+  it("tells a screen reader the scene and the place, once", async () => {
+    await openWindow({ withPaintedViews: true });
+    await page.addInitScript(() => {
+      window.said = [];
+      document.addEventListener("DOMContentLoaded", () => {
+        const message = document.getElementById("scene-message");
+        new MutationObserver(() => window.said.push(message.textContent)).observe(message, {
+          childList: true,
+        });
+      });
+    });
+    await page.goto(getServerUrl() + FJORD);
+    await page.waitForSelector("[data-view=fjord]:not([hidden])", { state: "attached" });
+    await page.mouse.move(500, 200);
+    await page.waitForTimeout(1500);
+    assert.deepEqual(await page.evaluate(() => window.said), [
+      "A fjord under the sky of Oslo, Norway",
+    ]);
+    assert.match(
+      await page.getAttribute("#background", "aria-label"),
+      /^A fjord under the sky of Oslo, Norway, in pixel art: summer/,
+    );
+  });
+
+  it("is not there on the globe and over a drawn scene", async () => {
+    await openPage("?season=winter&hour=12&painted=off", { withPaintedViews: true });
+    await page.waitForTimeout(1000);
+    await waitForName("0");
+  });
+
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 640, height: 360 },
+    { width: 1280, height: 720 },
+  ]) {
+    it(`fits ${viewport.width} x ${viewport.height} with the longest names, beside the buttons`, async () => {
+      await openPage(FJORD.replace("fjord", "thames"), { withPaintedViews: true, viewport });
+      await page.waitForSelector("[data-view=thames]:not([hidden])", { state: "attached" });
+      await importInPage(
+        "/src/place/place.js",
+        'module.place.name = "San Fernando del Valle de Catamarca, Argentina"',
+      );
+      await page.waitForTimeout(300);
+      const getBox = (id) => page.locator(`#${id}`).boundingBox();
+      const boxes = [await getBox("scene-name"), await getBox("place"), await getBox("clock-line")];
+      const globe = await getBox("globe-button");
+      let bottom = 0;
+      for (const box of boxes) {
+        assert.ok(box.x >= 0 && box.y >= bottom, `${JSON.stringify(boxes)} cover each other`);
+        assert.ok(box.x + box.width <= globe.x, `${JSON.stringify(box)} reaches the buttons`);
+        // The place has some room for a finger around its text.
+        bottom = box.y + box.height - 10;
+      }
+      assert.ok(bottom <= viewport.height);
+    });
+  }
+});
+
 describe("the scenes of a city", () => {
   const LONDON = "?season=winter&hour=12&weather=clear&webgl=software&quality=pixel";
   const OSLO = {
@@ -229,7 +313,7 @@ describe("the scenes of a city", () => {
     assert.equal(await page.textContent("#scene-count"), "2 / 2");
     assert.equal(
       await page.textContent("#scene-message"),
-      "Scene 2 of 2: the Thames at Westminster",
+      "Scene 2 of 2: The Thames at Westminster, London, United Kingdom",
     );
     await importInPage("/src/core/test-values.js", `module.setTestValue("weather", "snow")`);
     await page.waitForTimeout(500);
@@ -295,8 +379,16 @@ describe("the scenes of a city", () => {
     });
     await waitForView("primrose");
     const arrows = await page.locator("#scene-switch").boundingBox();
-    const placeName = await page.locator("#place").boundingBox();
-    assert.ok(placeName.y >= arrows.y + arrows.height, "the arrows cover the name of the place");
+    for (const id of ["scene-name", "place", "clock-line"]) {
+      const line = await page.locator(`#${id}`).boundingBox();
+      assert.ok(line.x + line.width <= arrows.x, `the arrows cover #${id}`);
+    }
+    // The longest name may take all the room of the title, and that ends before the arrows.
+    const room = await page.evaluate(() => {
+      const title = document.getElementById("title-text");
+      return title.offsetLeft + parseFloat(getComputedStyle(title).maxWidth);
+    });
+    assert.ok(room <= arrows.x, `the title may reach ${room}, and the arrows start at ${arrows.x}`);
     const client = await page.context().newCDPSession(page);
     const swipe = async (from, to) => {
       const touch = (type, touchPoints) =>

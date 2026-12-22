@@ -6,6 +6,7 @@ import { makeLife } from "./life.js";
 
 export const desert = {
   id: "desert",
+  name: "An oasis",
   isWhole: true,
   hasWalkers: true,
   // No tree loses its leaves here, and the pool never freezes.

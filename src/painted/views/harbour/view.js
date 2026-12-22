@@ -6,6 +6,7 @@ import { LAMPS, makeLife } from "./life.js";
 
 export const harbour = {
   id: "harbour",
+  name: "A harbour",
   isWhole: true,
   // A far city stands behind the trees of the other shore.
   city: { left: 95, foot: 219, width: 260, away: 44, haze: 0.42, mirror: 0.2 },
