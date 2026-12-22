@@ -59,7 +59,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 ## 3. Write view.js and life.js
 
-- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it, `POND` for still water that mirrors the sky and dries up, `FOUNTAIN` for a jet that falls into a basin, `ICE_SEA` for a sea that freezes), the row of the horizon, the air, the lamps, a lighthouse, where a big city stands (`city`, see step 4), if the year follows the rain (`followsRain`), if the winter is the green time (`hasGreenWinter`), if a river follows the rain (`followsRiver`), if no leaf falls and nothing freezes in any season (`isWarmAllYear`), and if the year is the one of the steppe (`isSteppe`) of the high dry land (`isHighLand`) or of the tundra (`isTundra`). Every field has its comment in `views/fjord/view.js`.
+- **`view.js`**: if it has a second painting (`hasBare`) and the shared people (`hasWalkers`), the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it, `POND` for still water that mirrors the sky and dries up, `FOUNTAIN` for a jet that falls into a basin, `ICE_SEA` for a sea that freezes), the row of the horizon, the air, the lamps, a lighthouse, where a big city stands (`city`, see step 4), if the year follows the rain (`followsRain`), if the winter is the green time (`hasGreenWinter`), if a river follows the rain (`followsRiver`), if no leaf falls and nothing freezes in any season (`isWarmAllYear`), and if the year is the one of the steppe (`isSteppe`) of the high dry land (`isHighLand`) or of the tundra (`isTundra`). Every field has its comment in `views/fjord/view.js`.
 - **`life.js`**: who lives there. `draw` adds sprites to the `stage` for one moment and gives the values and the sounds of the view. It follows from the clock alone, so a moment always looks the same.
 
 | In `src/painted/whole/`                                                                        | What it gives                                                                                                                                                                                |
@@ -88,7 +88,8 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 - **The tundra** (`getTundraYear`): snow under 1.5 °C, red leaves when the warmest month is over, and ice that grows with the frost of the sea or of a lake, and goes months later. A short list says where a current keeps the sea open or brings ice.
 - **One painting for 2 lands** works when it holds only what both have. What belongs to one of them (the house, the animals, the flags) is a sprite, and `getLand` in `life.js` says which one a place gets.
 - **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.
-- **The art loads when the view is needed.** While it is on its way, only the sky shows. When it does not load, the drawn scene does.
+- **The art loads when the view is needed**, and only when the land and the climate of the place are read: before that the view is a guess. While it is on its way, only the sky shows. When it does not load, the drawn scene does, and the view tries again after 4 seconds, then 8, 16 and so on.
+- **3 views stay ready** (`MOST_READY` in `painted-pictures.js`), the most that a tour has. A view holds about 50 MB of the graphics card, so an older one gives it back.
 
 ## 5. Check it
 

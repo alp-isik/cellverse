@@ -4,7 +4,7 @@
 // The mask counts up to this many units.
 const MIRROR_UNITS = 150;
 // The street lamps, whose light lies on the wet stones, and the small lights along the far shore.
-export const POSTS = 3;
+const POSTS = 3;
 export const SHORE_LIGHTS = 9;
 
 export const HARBOUR = `

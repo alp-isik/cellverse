@@ -14,7 +14,7 @@ const makeWay = (points) =>
   );
 
 // The herd: where it sleeps, its gate, where it grazes in the morning, drinks at noon and grazes in the evening.
-export const CORRAL = { x: 163, foot: 231 };
+const CORRAL = { x: 163, foot: 231 };
 const GATE = [
   [162, 243],
   [162, 256],

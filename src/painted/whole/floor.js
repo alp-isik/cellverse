@@ -14,7 +14,7 @@ export function getFloorAway(row, horizon) {
 }
 
 // The row of the floor that lies this far away.
-export function getFloorRow(away, horizon) {
+function getFloorRow(away, horizon) {
   return horizon + (HEIGHT - horizon) / away;
 }
 

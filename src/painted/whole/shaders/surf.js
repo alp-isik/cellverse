@@ -3,7 +3,7 @@
 // in "bottoms" (see floor.js). Every wave is another one: how far it comes, and the shape of its edge.
 
 // The mask counts from -12 to 12, in 2 bytes.
-export const SHORE_REACH = 12;
+const SHORE_REACH = 12;
 // A new wave reaches the shore this often, in seconds.
 export const WAVE_SECONDS = 4.6;
 // So many waves are on their way to the shore at once.
