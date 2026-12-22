@@ -193,9 +193,11 @@ describe("a season in the address", () => {
     assert.ok((await page.textContent("#menu-status")).includes(sunDay));
     // South of the equator, summer is in another month: the date follows the new place.
     await importInPage("/src/place/place.js", "module.place.latitude = -33.87;");
-    // The page checks the date 5 times per second. A slow runner may need longer.
+    // The page checks the date 5 times per second, and the climate of the new place can move its summer once more. A
+    // slow runner may need longer.
     let south = await getDays();
-    for (let wait = 0; wait < 50 && south.pageDay === pageDay; wait += 1) {
+    const isMoving = () => south.pageDay === pageDay || south.pageDay !== south.sunDay;
+    for (let wait = 0; wait < 50 && isMoving(); wait += 1) {
       await page.waitForTimeout(100);
       south = await getDays();
     }

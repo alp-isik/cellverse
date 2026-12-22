@@ -26,7 +26,7 @@ export const harbour = {
   // The color of the deep water.
   shallow: [0.09, 0.31, 0.42],
   horizon: 219,
-  air: [0.5, 0.6, 0.6, 30],
+  air: [0.5, 0.6, 0.78, 30],
   fogReach: 0.24,
   mist: 0.7,
   lamps: LAMPS.map(({ x, foot, reach }) => ({
