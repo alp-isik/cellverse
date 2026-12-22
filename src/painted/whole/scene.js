@@ -38,6 +38,8 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
   });
   const stage = makeStage(art.list.pieces);
   const life = view.makeLife({ stage, art, screen });
+  // Where the sky ends and the sun goes down. In a valley that is not the horizon of the floor.
+  const skyRow = view.skyRow ?? view.horizon;
   let seasonKey = "";
   let changeSeconds = CHANGE_SECONDS;
 
@@ -58,7 +60,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
 
   // The sun and the moon, moved from the horizon of the app to the one of the view.
   function getDisc({ light, isSun }, hour) {
-    const y = view.horizon + (light.y - APP_HORIZON) * (view.skyScale ?? 1);
+    const y = skyRow + (light.y - APP_HORIZON) * (view.skyScale ?? 1);
     return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
   }
 
@@ -95,7 +97,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uTime: time,
       uWind: getWindLine(state.time, weather.wind),
       uLevel: view.horizon,
-      uHorizon: { integer: view.horizon },
+      uHorizon: { integer: skyRow },
       uSkyStretch: view.skyStretch ?? 1,
       uBands: hour.bands.map(toLight),
 
@@ -125,11 +127,13 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
       uRays: [0, 0, 0, 1],
+      uShade: [0, 0],
       uSwell: 1,
       uSand: view.sand ?? NO_COLOR,
       uShallow: view.shallow ?? NO_COLOR,
       uFog: weather.fog,
       uFogReach: view.fogReach ?? 0.75,
+      uSkyFog: view.skyFog ?? 0.75,
       uRain: weather.rain,
       uSnow: weather.snow,
       uHail: weather.hail,

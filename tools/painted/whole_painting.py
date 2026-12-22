@@ -375,6 +375,17 @@ class Painting:
                 )
 
 
+def set_across(p, stream):
+    """How far a pixel of the stream is from its left bank to its right one, and how white the painter made it."""
+    for row in range(p.shape[0]):
+        columns = np.where(stream[row])[0]
+        if len(columns) == 0:
+            continue
+        for part in np.split(columns, np.where(np.diff(columns) > 30)[0] + 1):
+            p.sway[row, part] = (part - part[0] + 1) / (len(part) + 1)
+    p.turn[stream] = np.clip((p.light - 0.5) / 0.38, 0, 1)[stream]
+
+
 def save_painting(rgb, size, path):
     image = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
     if image.size != size:

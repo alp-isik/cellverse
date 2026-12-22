@@ -53,7 +53,7 @@ function getPaintedCases() {
       add(`${season}-${timeOfDay}`, { view: "lake", season, hour, ...land });
     }
   }
-  for (const view of ["fjord", "forest", "beach", "harbour"]) {
+  for (const view of ["fjord", "forest", "beach", "harbour", "valley"]) {
     for (const [timeOfDay, hour] of Object.entries(SEASON_HOURS.summer)) {
       add(`${view}-${timeOfDay}`, { view, season: "summer", hour });
     }

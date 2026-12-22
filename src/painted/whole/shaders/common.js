@@ -88,6 +88,17 @@ vec3 lightUp(vec3 day, float mean, float face, float far) {
   return now;
 }
 
+// In a valley the shade of the mountains climbs up when the sun gets low, and the peaks stand in the light last.
+// uShade: the row where the shade ends, and how dark it is.
+uniform vec2 uShade;
+vec3 inShade(vec3 now, vec2 u) {
+  if (uShade.y <= 0.0) return now;
+  float edge = uShade.x + 14.0 * (noise(vec2(u.x / 46.0, 3.0)) - 0.5);
+  float light = lightness(now);
+  vec3 cool = mix(now, vec3(light), 0.3) * vec3(0.6, 0.66, 0.86);
+  return mix(now, cool, uShade.y * smoothstep(edge - 9.0, edge + 9.0, u.y));
+}
+
 // Lamp light brings the day color back, in the color of the lamp.
 vec3 lampLight(vec3 now, vec3 day, vec2 u) {
   if (uLamp <= 0.0) return now;

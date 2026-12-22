@@ -23,6 +23,7 @@ const FJORD = { seaKm: 0, lakeKm: FAR, riverKm: FAR, reliefM: 900 };
 const FLAT_COAST = { seaKm: 1, lakeKm: FAR, riverKm: FAR, reliefM: 40 };
 const INLAND = { seaKm: 90, lakeKm: 9, riverKm: 9, reliefM: 120 };
 const BY_A_LAKE = { seaKm: 90, lakeKm: 0.2, riverKm: 9, reliefM: 120 };
+const MOUNTAINS = { seaKm: FAR, lakeKm: FAR, riverKm: 0.3, reliefM: 1700 };
 const SEASONS = ["spring", "autumn", "winter", "mildWinter"];
 
 function getViewOf(sceneName) {
@@ -82,6 +83,19 @@ describe("getPaintedScene", () => {
     expect(getViewOf("harbour")).toBe("harbour");
     hasGraphicsCard.mockReturnValue(false);
     expect(getViewOf("harbour")).toBe(null);
+  });
+
+  it("shows the valley between high mountains, and the lake park when a lake lies there", () => {
+    getLandAt.mockReturnValue(MOUNTAINS);
+    hasLeafyForestAt.mockReturnValue(false);
+    expect(getViewOf("winter")).toBe("valley");
+    expect(getViewOf("summerLake")).toBe("valley");
+    getLandAt.mockReturnValue({ ...MOUNTAINS, lakeKm: 0.1 });
+    expect(getViewOf("winter")).toBe("lake");
+    // Dry, hot mountains have no green slopes.
+    getLandAt.mockReturnValue(MOUNTAINS);
+    hasCoolSummerAt.mockReturnValue(false);
+    expect(getViewOf("winter")).toBe("lake");
   });
 
   it("shows the forest far from any water, only where leafy forests grow", () => {

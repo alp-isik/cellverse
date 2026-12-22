@@ -1,0 +1,342 @@
+{
+  "pieces": {
+    "cowGrazes": {
+      "x": 431,
+      "y": 319,
+      "width": 194,
+      "height": 120,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        70.21,
+        63.33
+      ],
+      "units": 50.0
+    },
+    "cowLooks": {
+      "x": 371,
+      "y": 183,
+      "width": 186,
+      "height": 127,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        193.54,
+        62.08
+      ],
+      "units": 52.92
+    },
+    "cowWalks1": {
+      "x": 629,
+      "y": 319,
+      "width": 220,
+      "height": 120,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        322.71,
+        61.67
+      ],
+      "units": 50.0
+    },
+    "cowWalks2": {
+      "x": 2,
+      "y": 447,
+      "width": 198,
+      "height": 120,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        451.25,
+        61.67
+      ],
+      "units": 50.0
+    },
+    "cowLies": {
+      "x": 306,
+      "y": 447,
+      "width": 177,
+      "height": 97,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        576.46,
+        60.83
+      ],
+      "units": 40.42
+    },
+    "horseWalks1": {
+      "x": 528,
+      "y": 2,
+      "width": 214,
+      "height": 145,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        71.04,
+        167.08
+      ],
+      "units": 60.42
+    },
+    "horseWalks2": {
+      "x": 746,
+      "y": 2,
+      "width": 205,
+      "height": 143,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        197.5,
+        166.67
+      ],
+      "units": 59.58
+    },
+    "marmotSits": {
+      "x": 805,
+      "y": 447,
+      "width": 67,
+      "height": 82,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        412.29,
+        158.75
+      ],
+      "units": 17.08
+    },
+    "marmotRuns": {
+      "x": 179,
+      "y": 571,
+      "width": 115,
+      "height": 55,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        494.58,
+        160.42
+      ],
+      "units": 11.46
+    },
+    "marmotLies": {
+      "x": 480,
+      "y": 651,
+      "width": 120,
+      "height": 34,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        586.67,
+        157.08
+      ],
+      "units": 7.08
+    },
+    "skiGlides": {
+      "x": 2,
+      "y": 183,
+      "width": 173,
+      "height": 132,
+      "unit": 2.4,
+      "middle": 0.438,
+      "place": [
+        64.17,
+        272.5
+      ],
+      "units": 55.0
+    },
+    "skiTurnsLeft": {
+      "x": 561,
+      "y": 183,
+      "width": 184,
+      "height": 124,
+      "unit": 2.4,
+      "middle": 0.34,
+      "place": [
+        190.83,
+        270.83
+      ],
+      "units": 51.67
+    },
+    "skiTurnsRight": {
+      "x": 179,
+      "y": 183,
+      "width": 188,
+      "height": 132,
+      "unit": 2.4,
+      "middle": 0.646,
+      "place": [
+        318.54,
+        272.5
+      ],
+      "units": 55.0
+    },
+    "paraglider": {
+      "x": 284,
+      "y": 319,
+      "width": 143,
+      "height": 122,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        564.79,
+        272.5
+      ],
+      "units": 50.83
+    },
+    "ibex": {
+      "x": 204,
+      "y": 447,
+      "width": 98,
+      "height": 112,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        58.33,
+        376.25
+      ],
+      "units": 46.67
+    },
+    "ibexEats": {
+      "x": 876,
+      "y": 447,
+      "width": 115,
+      "height": 80,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        285.42,
+        374.58
+      ],
+      "units": 33.33
+    },
+    "eagle": {
+      "x": 798,
+      "y": 571,
+      "width": 148,
+      "height": 49,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        428.96,
+        360.0
+      ],
+      "units": 20.42
+    },
+    "eagleTurns": {
+      "x": 487,
+      "y": 447,
+      "width": 108,
+      "height": 89,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        570.42,
+        374.17
+      ],
+      "units": 37.08
+    },
+    "cloudTower": {
+      "x": 2,
+      "y": 2,
+      "width": 522,
+      "height": 177,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        209.79,
+        113.33
+      ],
+      "units": 73.75
+    },
+    "cloudRagged": {
+      "x": 2,
+      "y": 319,
+      "width": 278,
+      "height": 124,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.08,
+        113.33
+      ],
+      "units": 51.67
+    },
+    "streakLong": {
+      "x": 298,
+      "y": 571,
+      "width": 373,
+      "height": 53,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        139.79,
+        192.92
+      ],
+      "units": 22.08
+    },
+    "streakMiddle": {
+      "x": 2,
+      "y": 651,
+      "width": 262,
+      "height": 40,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        372.71,
+        186.67
+      ],
+      "units": 16.67
+    },
+    "streakShort": {
+      "x": 268,
+      "y": 651,
+      "width": 208,
+      "height": 36,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        551.88,
+        190.0
+      ],
+      "units": 15.0
+    },
+    "cloudSoft": {
+      "x": 599,
+      "y": 447,
+      "width": 202,
+      "height": 87,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        136.46,
+        270.0
+      ],
+      "units": 36.25
+    },
+    "cloudLow": {
+      "x": 2,
+      "y": 571,
+      "width": 173,
+      "height": 76,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        342.29,
+        270.42
+      ],
+      "units": 31.67
+    },
+    "cloudTiny": {
+      "x": 675,
+      "y": 571,
+      "width": 119,
+      "height": 53,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.71,
+        266.67
+      ],
+      "units": 22.08
+    }
+  }
+}

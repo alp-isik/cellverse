@@ -4,7 +4,7 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord and the forest (`src/painted/painted-scenes.js`).
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley and the forest (`src/painted/painted-scenes.js`).
 
 Last update: 2026-12-22.
 
@@ -30,10 +30,10 @@ Last update: 2026-12-22.
 - [x] Forest with no water, summer (painted)
 - [x] Forest with no water, autumn (painted)
 - [x] Forest with no water, winter (painted)
-- [ ] Mountain valley, spring: snow melt, waterfalls
-- [ ] Mountain valley, summer: alpine meadow
-- [ ] Mountain valley, autumn
-- [ ] Mountain valley, winter: a ski slope
+- [x] Mountain valley, spring: a full waterfall (painted)
+- [x] Mountain valley, summer: alpine meadow with cows (painted)
+- [x] Mountain valley, autumn (painted)
+- [x] Mountain valley, winter: a ski slope (painted)
 
 ## Mild winter (London, Istanbul, Vancouver, Rome)
 

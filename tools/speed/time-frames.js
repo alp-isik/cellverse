@@ -87,6 +87,8 @@ const PAINTED_CASES = [
   { name: "forest night", values: { view: "forest", season: "summer", hour: 23 } },
   { name: "beach noon", values: { view: "beach", season: "summer", hour: 13 } },
   { name: "beach rain", values: { view: "beach", season: "autumn", hour: 13, weather: "rain" } },
+  { name: "valley noon", values: { view: "valley", season: "summer", hour: 13 } },
+  { name: "valley snow", values: { view: "valley", season: "winter", hour: 13, weather: "snow" } },
   { name: "harbour noon", values: { view: "harbour", season: "summer", hour: 13 } },
   {
     name: "harbour rain",

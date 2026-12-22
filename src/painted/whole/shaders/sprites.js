@@ -127,6 +127,7 @@ void main() {
     return;
   }
   vec3 c = lightUp(own.rgb, 0.42, 0.0, vLook.x);
+  c = inShade(c, u);
   c = lampLight(c, own.rgb, u);
   c = beamLight(c, own.rgb, floorPlace(u.x, awayOf(vLook.x)));
   c = airOver(c, vLook.x, u);

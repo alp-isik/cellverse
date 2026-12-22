@@ -84,6 +84,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 76  | 2026-12-22 | [A fjord, a forest and a beach](#76-a-fjord-a-forest-and-a-beach)                                                           |
 | 77  | 2026-12-22 | [Waves that belong to the sea](#77-waves-that-belong-to-the-sea)                                                            |
 | 78  | 2026-12-22 | [An old harbour](#78-an-old-harbour)                                                                                        |
+| 79  | 2026-12-22 | [A valley with a waterfall](#79-a-valley-with-a-waterfall)                                                                  |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -579,3 +580,15 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Added: the harbour lives. The crane lifts crates, a ferry, a tug and a sailing boat pass behind it, a rowing boat rocks at the quay, a dock worker and a woman come to look at the water, an old sailor mends his net, and an orange cat sleeps on the crates. In deep winter a chain of lights hangs between the lamps.
 - Changed: a town by the sea with 10,000 people or more shows its harbour in autumn, winter and spring, and its beach in summer. A big warm city shows it in its tour.
 - Learned: a mirror needs only one number for each pixel, how far it is under the foot of the thing over it. What is far behind turns over at the horizon instead, or seams stand in the wet stones.
+
+## 79. A valley with a waterfall
+
+![The valley by day, with skiers in winter, and at sunset](images/79-valley.png)
+
+- Added: a painted mountain valley. A waterfall comes over a high wall, a stream runs from its pool, and a zigzag path climbs a green slope to a hut. Far behind stands a snowy peak.
+- Added: the water of the fall gets faster on its way down, spray rises from its foot, and in winter ice grows from both sides.
+- Added: the shade of the mountains climbs up when the sun gets low. The peaks have the light last.
+- Added: the valley lives. Cows graze, walk and lie down at noon, hikers and a packhorse go up to the hut, a marmot sits on its stone, ibex stand on a ledge, an eagle and a paraglider sail by, and skiers come down when the snow is deep.
+- Changed: a place between high mountains with no lake shows the valley, like Zermatt or Banff.
+- Tried: morning mist from the code of the other views. On a steep wall it stood in bars, so here some painted banks of mist drift before the wall.
+- Learned: a slope can be a level floor whose horizon lies over the picture. Then the size and the distance of everything on it follow from its row, like on a beach.

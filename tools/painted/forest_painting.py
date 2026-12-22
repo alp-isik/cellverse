@@ -3,7 +3,7 @@ make-whole.py)."""
 
 import numpy as np
 
-from whole_painting import blur, clean, get_floor_away, make_noise
+from whole_painting import blur, clean, get_floor_away, make_noise, set_across
 
 PAINTING = 'forest.png'
 BARE = 'forest-bare.png'
@@ -150,7 +150,7 @@ def describe(p):
     leaf = np.random.default_rng(12).random((p.shape[0] // 4 + 1, p.shape[1] // 5 + 1))
     clumps += 0.3 * leaf.repeat(4, 0).repeat(5, 1)[: p.shape[0], : p.shape[1]]
     p.turn = np.round(np.clip(0.06 + 0.88 * clumps, 0.02, 0.98) * 20) / 20
-    set_stream(p, stream)
+    set_across(p, stream)
     leaves = p.has('leaf')
     p.sway[leaves] = np.where(leaves_near, 0.75, 0.24)[leaves]
     p.sway[ferns & p.has('grass')] = 0.4
@@ -162,14 +162,3 @@ def soften_air(p, near):
     share = np.clip((np.log(p.away) - np.log(0.8)) / np.log(9 / 0.8), 0, 1) * 0.42
     share = np.where(near, 0, blur(share, p.unit))
     p.add_air(AIR, BARE_AIR, share)
-
-
-def set_stream(p, stream):
-    """How far a pixel of the stream is from its left bank to its right one, and how white the painter made it."""
-    for row in range(p.shape[0]):
-        columns = np.where(stream[row])[0]
-        if len(columns) == 0:
-            continue
-        for part in np.split(columns, np.where(np.diff(columns) > 30)[0] + 1):
-            p.sway[row, part] = (part - part[0] + 1) / (len(part) + 1)
-    p.turn[stream] = np.clip((p.light - 0.5) / 0.38, 0, 1)[stream]

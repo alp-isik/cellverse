@@ -17,6 +17,8 @@ uniform float uFresh, uTurned, uFallen, uDry, uSnowed, uIce, uAt;
 uniform float uChange;
 // How dark the shadows of clouds are on the land, from 0 to 1.
 uniform float uCloudShade;
+// How much of the sky the fog hides, from 0 to 1.
+uniform float uSkyFog;
 ${SKY}
 ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
 // What the water of the view paints.
@@ -93,7 +95,7 @@ void main() {
   if (kind == SKY) {
     gl_FragDepth = 1.0;
     vec3 c = skyAt(p, u);
-    if (uFog > 0.0) c = mix(c, uMist, uFog * 0.75);
+    if (uFog > 0.0) c = mix(c, uMist, uFog * uSkyFog);
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
   }
@@ -110,7 +112,7 @@ void main() {
   }
   vec3 c;
   if (isFluid(kind)) {
-    c = waterAt(p, u, day, more, mean);
+    c = inShade(waterAt(p, u, day, more, mean), u);
   } else {
     if (!isBare) day = inSeason(day, kind, more.g, u);
     float face = more.b * 2.0 - 1.0;
@@ -123,6 +125,7 @@ void main() {
     // Wet stone and wood are darker.
     if (uRain > 0.0 && kind != LEAF && kind != NEEDLE) day *= 1.0 - 0.16 * uRain;
     c = lightUp(day, mean, face, far);
+    c = inShade(c, u);
     c = lampLight(c, day, u);
     c = beamLight(c, day, floorPlace(u.x, awayOf(far)));
     if (kind == WINDOW) c = mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * own), uLamp);

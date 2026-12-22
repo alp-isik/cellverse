@@ -1,5 +1,5 @@
-// Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach or the
-// harbour. The
+// Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach, the
+// harbour or the mountain valley. The
 // scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate of the place
 // give the view. The other scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
@@ -15,8 +15,9 @@ import { fjord } from "./views/fjord/view.js";
 import { forest } from "./views/forest/view.js";
 import { harbour } from "./views/harbour/view.js";
 import { lake } from "./views/lake/view.js";
+import { valley } from "./views/valley/view.js";
 
-const VIEWS = { lake, fjord, forest, beach, harbour };
+const VIEWS = { lake, fjord, forest, beach, harbour, valley };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
 const SEASONS = {
@@ -32,6 +33,8 @@ const SEASONS = {
 // The land is this steep where a fjord can be: the highest minus the lowest point within about 9 km, in meters. Bergen
 // has 610, and Oslo, with its soft hills, 420.
 const FJORD_RELIEF_M = 500;
+// And this steep where high mountains stand around a place, like Zermatt (2540) or Banff (1240).
+const VALLEY_RELIEF_M = 1000;
 // A town by the sea with so many people has a harbour.
 const HARBOUR_PEOPLE = 10000;
 
@@ -41,6 +44,17 @@ function isSteepCoast(land, waterKind) {
     waterKind === "sea" &&
     land.reliefM >= FJORD_RELIEF_M &&
     hasCoolSummerAt(place.latitude, place.longitude)
+  );
+}
+
+// High mountains with green slopes, and no lake or sea between them.
+function isMountainValley(land, waterKind) {
+  return (
+    land !== null &&
+    (waterKind === "none" || waterKind === "river") &&
+    land.reliefM >= VALLEY_RELIEF_M &&
+    (hasCoolSummerAt(place.latitude, place.longitude) ||
+      hasLeafyForestAt(place.latitude, place.longitude))
   );
 }
 
@@ -68,6 +82,9 @@ function pickView(sceneName) {
       return fjord;
     }
     return !isSeaScene && isHarbourTown(place.city) ? harbour : beach;
+  }
+  if (!isCity && isMountainValley(land, waterKind)) {
+    return valley;
   }
   if (waterKind === "none" && !isCity && hasLeafyForestAt(place.latitude, place.longitude)) {
     return forest;
