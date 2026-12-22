@@ -2,7 +2,14 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { getOpenTab, importInPage, openMenu, openPage, useTestPage } = require("./test-page.js");
+const {
+  START_CITY,
+  getOpenTab,
+  importInPage,
+  openMenu,
+  openPage,
+  useTestPage,
+} = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -82,7 +89,7 @@ describe("the scene", () => {
     assert.equal(await page.getAttribute("#background", "role"), "img");
     const label = await page.getAttribute("#background", "aria-label");
     assert.match(label, /winter/);
-    assert.match(label, /Norway/);
+    assert.ok(label.includes(START_CITY.country), label);
     assert.equal(await page.getAttribute("#cells", "aria-hidden"), "true");
   });
 });

@@ -9,6 +9,9 @@ const { newTestPage, startTestServer, startChrome } = require("../../tools/test-
 // graphics card, and there a painted view would take most of its time. painted-ui.js asks for it (withPaintedViews).
 const PAINTED_ART = /\/src\/painted\/.*\.(webp|json)/;
 
+// The city of a first visit (DEFAULT_CITY in src/place/start-city.js).
+const START_CITY = { name: "London", country: "United Kingdom", timeZone: "Europe/London" };
+
 let server;
 let browser;
 let page;
@@ -139,6 +142,7 @@ function importInPage(file, callback, argument) {
 }
 
 module.exports = {
+  START_CITY,
   getOpenTab,
   getServerUrl,
   importInPage,

@@ -51,7 +51,7 @@ Newest first in each group.
 
 ### Project
 
-- 2026-12-22: **a first visit opens on London**, or on the visitor's own city when it has paintings of its own (found by the time zone, so nothing asks for the location). A saved or searched place still wins.
+- 2026-12-22: **a first visit opens on Oslo** as soon as Oslo has its own scenes, and on London until then (`DEFAULT_CITY` in `src/place/start-city.js`), or on the visitor's own city when it has paintings of its own (found by the time zone, so nothing asks for the location). A saved or searched place still wins.
 - 2026-12-22: **a city can have many scenes.** The hour and the weather pick the first one, arrows go through them, and a choice is not saved: at the next visit the picture fits the weather again.
 - 2026-12-22: **no people, no big animals, no game, no full 3D world in version 1.** Why: the places are calm and beautiful when they are empty, and one figure that walks wrong spoils the whole picture. Far and small things may stay when they hold as a film: a boat, a sail, a train, light in a window, birds.
 - 2026-12-22: **the display modes go**, only the painted look stays.

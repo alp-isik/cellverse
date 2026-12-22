@@ -3,6 +3,7 @@
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
+  START_CITY,
   getOpenTab,
   getServerUrl,
   importInPage,
@@ -313,7 +314,7 @@ describe("the Globe view", () => {
     await waitForWayEnd();
     assert.deepEqual(await getWayState(), SCENE_AT_REST);
     assert.equal(await page.evaluate(() => window.sawFade), true);
-    await waitForLabel(/^A pixel-art scene of .*London/);
+    await waitForLabel(new RegExp(`^A pixel-art scene of ${START_CITY.name}`));
   });
 
   it("turns the way back from where it is after a second G", async () => {
@@ -351,7 +352,7 @@ describe("the Globe view", () => {
     const box = await getCity("Paris").boundingBox();
     await dragFrom(box.x + 6, box.y + box.height / 2);
     await page.waitForTimeout(500);
-    assert.match(await page.textContent("#place-text"), /^London/);
+    assert.ok((await page.textContent("#place-text")).startsWith(START_CITY.name));
     await waitForLabel(/^The Earth from space/);
   });
 
