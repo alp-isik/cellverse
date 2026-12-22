@@ -22,6 +22,8 @@ export const beach = {
   title: "Sea beach",
   isWhole: true,
   getArt,
+  // A narrow screen shows the part around this column: the edge of the water, where people stand.
+  focus: 478,
   water: SURF,
   // The painted colors of the wet sand and of shallow water, for the waves.
   sand: [0.65, 0.56, 0.58],

@@ -49,8 +49,11 @@ In `src/world/`:
 - A painted scene has no join. So with one in the world, the tour goes in steps, and the camera slides only between two drawn scenes (`isGlidingTour` and `isPaintedOnTheWay` in `camera.js`).
 - `painted-state.js` is the only file that reads the app for a painted view. The engine gets a plain state and knows no place, no clock and no menu.
 - Motion in a painted view runs on the world clock, plus the date and hour at the start, so each day has other people. Only their number follows the hour that shows.
-- Without a graphics card (WebGL 2) the same numbers are drawn by the processor, coarse and with less in the air (`engine/flat-screen.js`).
-- The drawn lake scenes (spring, summer lake, autumn, winter, mild winter) are the spare: they show when the art does not load, and with `?painted=off`.
+- There are 2 engines. `engine/` draws the lake park from color numbers, and `whole/` draws a view that is one painting, like the fjord, by lighting each of its pixels. Both take the same state and give `{ draw, grid }`, so the page does not know which one it has (`painted-pictures.js`).
+- `whole/` paints in 3 steps: the land with its water (`shaders/land.js`), which also writes how far each pixel is, then every sprite from far to near (`stage.js`, `shaders/sprites.js`), then rain, snow and beams (`shaders/front.js`).
+- What lives in a whole painting has no memory: every place follows from the clock (`strolls.js`, `gulls.js`, `boats.js`). So a frame never depends on the one before it.
+- Without a graphics card (WebGL 2) the processor draws the numbers of the lake park, coarse and with less in the air (`engine/flat-screen.js`). The whole paintings need the card: without it, the lake park or a drawn scene shows.
+- The drawn lake scenes (spring, summer lake, autumn, winter, mild winter) and the drawn beach are the spare: they show when the art does not load, and with `?painted=off`.
 
 ## The grid and the canvas
 

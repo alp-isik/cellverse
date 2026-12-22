@@ -23,6 +23,8 @@ export const forest = {
   title: "Forest",
   isWhole: true,
   getArt,
+  // A narrow screen shows the part around this column: the bridge, with the owl or the stream.
+  focus: 330,
   water: STREAM_WATER,
   // The floor of the gorge runs up to this row.
   horizon: 262,

@@ -16,6 +16,8 @@ const SLOW_DEVICE_FACTOR = 4;
 const isSlowDevice = process.argv.includes("--slow");
 const isModeTable = process.argv.includes("--modes");
 const isPainted = process.argv.includes("--painted");
+// Only the cases with this in their name: --only=beach
+const only = process.argv.find((word) => word.startsWith("--only="))?.slice(7) ?? "";
 
 // The screens of the mode table: a 4K screen at 120 % (3200 x 1800 page pixels) and a laptop.
 const SCREENS = [
@@ -78,7 +80,14 @@ const PAINTED_CASES = [
   { name: "fast dusk", values: { season: "autumn", hour: 17, minutes: 2 } },
   { name: "new season", values: { season: "autumn", hour: 13, newSeason: "winter" } },
   { name: "quality pixel", values: { season: "autumn", hour: 13, quality: "pixel" } },
-].map(({ name, values }) => ({ name, values: { painted: "on", ...values } }));
+  { name: "fjord noon", values: { view: "fjord", season: "summer", hour: 13 } },
+  { name: "fjord night", values: { view: "fjord", season: "autumn", hour: 23 } },
+  { name: "fjord snow", values: { view: "fjord", season: "winter", hour: 13, weather: "snow" } },
+  { name: "forest morning", values: { view: "forest", season: "summer", hour: 9 } },
+  { name: "forest night", values: { view: "forest", season: "summer", hour: 23 } },
+  { name: "beach noon", values: { view: "beach", season: "summer", hour: 13 } },
+  { name: "beach rain", values: { view: "beach", season: "autumn", hour: 13, weather: "rain" } },
+].map(({ name, values }) => ({ name, values: { painted: "on", view: "lake", ...values } }));
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.
 async function readSpeedTitle(
@@ -147,7 +156,8 @@ async function main() {
   }
   // With the graphics card: the time until it has painted the frame too.
   console.log("case                  average ms  slowest ms" + (isPainted ? "  with card" : ""));
-  for (const testCase of isPainted ? PAINTED_CASES : CASES) {
+  const cases = isPainted ? PAINTED_CASES : CASES;
+  for (const testCase of cases.filter(({ name }) => name.includes(only))) {
     const pageUrl =
       server.url +
       "?" +

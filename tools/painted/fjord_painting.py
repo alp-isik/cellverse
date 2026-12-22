@@ -3,7 +3,7 @@
 import numpy as np
 
 from sky_sheets import CLOUD_SPRITES, GULL_SPRITES
-from whole_painting import SHEET_TOP, SHORE_UNITS, blur, clean, get_distance_to, widen
+from whole_painting import SHORE_UNITS, blur, clean, get_distance_to, widen
 
 PAINTING = 'fjord.png'
 BARE = None
@@ -56,9 +56,138 @@ WINDOWS = [
 ]
 
 
-# Under the far cliffs: columns of the sheet, and the row where they show open water for sure.
-FAR_COLUMNS = ((95, 236, 330), (236, 262, 352), (262, 455, 330), (455, 530, 196))
-FAR_COLUMNS += ((650, 1032, 330), (1032, 1086, 316), (1086, 1145, 250))
+# The far headlands on both sides, from far to near: how far away each one is, and its shape on the sheet. They are as
+# blue as the sea before them, so no rule for colors finds them.
+HEADLANDS = [
+    (55, [(480, 156), (504, 156), (512, 165), (522, 171), (495, 173)]),
+    (38, [(445, 156), (478, 158), (487, 170), (498, 177), (457, 181), (450, 172)]),
+    (22, [(400, 156), (445, 162), (452, 177), (470, 191), (458, 194), (428, 197), (412, 182)]),
+    (
+        13,
+        [
+            (340, 160),
+            (406, 163),
+            (412, 185),
+            (428, 200),
+            (442, 213),
+            (432, 217),
+            (400, 221),
+            (385, 223),
+            (345, 176),
+        ],
+    ),
+    (
+        9,
+        [
+            (95, 130),
+            (240, 150),
+            (340, 150),
+            (350, 177),
+            (358, 190),
+            (372, 212),
+            (385, 225),
+            (398, 236),
+            (385, 241),
+            (370, 245),
+            (355, 249),
+            (332, 252),
+            (240, 252),
+            (95, 200),
+        ],
+    ),
+    (
+        4.9,
+        [
+            (95, 190),
+            (240, 196),
+            (262, 201),
+            (270, 212),
+            (277, 225),
+            (300, 230),
+            (322, 240),
+            (335, 262),
+            (345, 273),
+            (356, 280),
+            (340, 287),
+            (320, 291),
+            (305, 299),
+            (280, 305),
+            (261, 312),
+            (270, 329),
+            (278, 333),
+            (265, 341),
+            (250, 347),
+            (230, 353),
+            (95, 356),
+        ],
+    ),
+    (45, [(652, 169), (662, 162), (690, 154), (740, 150), (745, 174), (672, 174), (680, 169)]),
+    (25, [(712, 187), (722, 182), (735, 170), (745, 154), (805, 150), (805, 191), (735, 190)]),
+    (17, [(772, 202), (780, 198), (795, 180), (805, 158), (865, 148), (865, 205), (785, 203)]),
+    (15, [(824, 208), (835, 195), (850, 180), (858, 158), (950, 148), (900, 209), (845, 209)]),
+    (
+        11.5,
+        [
+            (880, 221),
+            (895, 208),
+            (905, 190),
+            (925, 165),
+            (1000, 145),
+            (1000, 190),
+            (942, 229),
+            (925, 227),
+            (900, 226),
+        ],
+    ),
+    (
+        9.4,
+        [
+            (933, 236),
+            (945, 222),
+            (955, 205),
+            (970, 180),
+            (980, 162),
+            (1070, 140),
+            (1060, 200),
+            (1001, 246),
+            (985, 244),
+            (965, 243),
+            (945, 239),
+        ],
+    ),
+    (
+        6.4,
+        [
+            (980, 276),
+            (992, 262),
+            (1005, 232),
+            (1025, 205),
+            (1040, 175),
+            (1060, 160),
+            (1150, 130),
+            (1105, 215),
+            (1095, 240),
+            (1060, 275),
+            (1046, 286),
+            (1015, 283),
+            (1000, 281),
+        ],
+    ),
+    (
+        5.3,
+        [
+            (1033, 300),
+            (1045, 287),
+            (1055, 268),
+            (1065, 255),
+            (1095, 235),
+            (1110, 240),
+            (1082, 311),
+            (1060, 308),
+            (1045, 305),
+        ],
+    ),
+]
 
 
 def find_sky(p):
@@ -80,12 +209,8 @@ def find_water(p):
     # Shaded rock behind the pine is blue too.
     behind_pine = p.on_sheet((0, 470), (290, 470), (350, 610), (350, 800), (0, 800))
     water = clean(deep & (p.y > HORIZON) & ~behind_pine, 5)
-    # The far cliffs are as blue as the sea. There it ends where the first cliff begins, seen from below.
-    for left, right, bottom in FAR_COLUMNS:
-        for x in range(left, right):
-            column = water[: bottom - SHEET_TOP, x]
-            land = np.where(~column)[0]
-            column[: land[-1] + 1 if len(land) else 0] = False
+    for _, shape in HEADLANDS:
+        water &= ~p.on_sheet(*shape)
     return water
 
 
@@ -117,7 +242,7 @@ def describe(p):
     water = find_water(p) & ~(tower & (r > 60))
     # White surf at the foot of the rocks belongs to the water: the painter's line goes, and code brings it back.
     white = (np.minimum(np.minimum(r, g), b) > 120) & (b >= r - 4)
-    surf = white & widen(water, 5) & (p.y > HORIZON) & ~tower & ~quay & ~stairs
+    surf = white & widen(water, 5) & (p.y > HORIZON) & ~widen(tower, 9) & ~quay & ~stairs
     water |= surf
     p.fix_edges(sky)
     p.fill_from_around(widen(surf, 2) & water, 3)
@@ -156,7 +281,7 @@ def describe(p):
     pine = p.on_sheet(
         (10, 560), (150, 530), (335, 600), (335, 715), (170, 715), (90, 650), (10, 630)
     )
-    p.set(pine & p.greens, 'needle')
+    p.set(clean(pine & p.greens & (g > 84), 3), 'needle')
     trunk = p.on_sheet(
         (10, 775), (40, 690), (90, 600), (320, 610), (320, 660), (200, 720), (100, 775)
     )
@@ -191,13 +316,8 @@ def set_distances(p, water, sky, near, stairs, quay):
     land = ~sky & ~water
     p.lay_floor(water, HORIZON)
     p.away[land] = 0
-    far = (
-        p.on_sheet((95, 140), (530, 140), (530, 190), (355, 290), (230, 355), (95, 150))
-    ) | p.on_sheet(
-        *((650, 140), (1145, 130), (1130, 180), (1105, 215), (1085, 312), (1030, 300), (650, 190))
-    )
-    p.stand_on_floor(land & far & (p.x < 240), HORIZON)
-    p.stand_on_floor(land & far & (p.x > 240), HORIZON)
+    for away, shape in HEADLANDS:
+        p.away[land & p.on_sheet(*shape)] = away
     left_wall = p.on_sheet(
         *(
             (0, 130),

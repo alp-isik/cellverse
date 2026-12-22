@@ -58,7 +58,9 @@ vec2 floorPlace(float x, float away) { return vec2((x - 320.0) / (BOTTOM - uLeve
 vec3 lightUp(vec3 day, float mean, float face, float far) {
   float own = lightness(day);
   // The tint of the hour, mostly as a colored light, so light and shade stay.
-  vec3 tinted = mix(uTint, day * uTint / max(0.12, lightness(uTint)), 0.72);
+  float tone = lightness(uTint);
+  vec3 tint = mix(vec3(tone), uTint, 0.62);
+  vec3 tinted = mix(tint, day * tint / max(0.12, tone), 0.72);
   vec3 now = mix(day, tinted, clamp(uTintAmount * 0.72, 0.0, 1.0));
   // The painter's sun stands at the upper left. When ours is on the other side, the other walls get the light.
   float toLight = -face * uSide;

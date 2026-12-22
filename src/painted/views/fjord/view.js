@@ -20,6 +20,8 @@ export const fjord = {
   title: "Fjord",
   isWhole: true,
   getArt,
+  // A narrow screen shows the part around this column: the lighthouse and the boathouses.
+  focus: 258,
   water: SEA,
   horizon: 33,
   skyStretch: 4,

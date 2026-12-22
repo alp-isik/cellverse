@@ -43,7 +43,6 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float grazing = 1.0 - smoothstep(0.0, 0.5, near);
   vec3 sky = mix(uBands[7], uBands[4], smoothstep(0.0, 0.6, near));
   float isDay = 1.0 - clamp(uTintAmount * 2.5, 0.0, 1.0);
-  c = mix(c, sky, (0.06 + 0.3 * grazing) * (1.0 - isDay) + 0.1 * uCover * grazing);
   float gust = windAt(u.x);
 
   // Waves in 2 sizes. Each one fades where it gets smaller than a pixel.
@@ -51,6 +50,9 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float big = noise((place + drift) * vec2(22.0, 34.0)) - 0.5;
   float small = noise((place - drift * 1.7) * vec2(70.0, 120.0) + big * 2.0) - 0.5;
   float ripple = big * smoothstep(0.05, 0.3, near) + small * smoothstep(0.2, 0.6, near) * 0.9;
+  // In the evening each small wave shows either the sky or the deep water, and not a mix of both.
+  float mirror = smoothstep(0.25, 0.62, 0.05 + 0.62 * grazing * grazing + ripple * 0.55 + 0.1 * small);
+  c = mix(c, sky, mirror * 0.86 * (1.0 - isDay) + 0.1 * uCover * grazing);
   c *= 1.0 + ripple * (0.13 + 0.22 * gust);
   // A gust runs over the water as a dark, rough patch.
   float patch_ = smoothstep(0.5, 0.8, noise(vec2(place.x * 2.2 - uTime * 0.05, place.y * 1.3 + uTime * 0.02))) * min(1.0, uWind[10] * 1.3);

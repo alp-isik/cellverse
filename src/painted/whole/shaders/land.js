@@ -97,7 +97,8 @@ void main() {
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
   }
-  float far = mask.g;
+  // The mask has too few steps for a level floor: there it comes from the row.
+  float far = kind == WATER || kind == WETSAND ? depthOf(floorAway(u.y)) : mask.g;
   vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
   float mean = lightness(textureLod(uPainting, onPainting, uFine ? 4.6 : 3.3).rgb);
   vec3 day = texelFetch(uPainting, at, 0).rgb;

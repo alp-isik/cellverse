@@ -32,14 +32,21 @@ async function waitUntilDrawn(isDrawn) {
 }
 
 describe("a painted view", () => {
-  it("shows the lake park in winter, and the drawn beach in summer", async () => {
+  it("shows the lake park in winter, and the beach in summer", async () => {
     await openPage("?season=winter&hour=12", { withPaintedViews: true });
-    await waitForPaintedView();
-    await waitUntilDrawn(false);
+    await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
     await page.keyboard.press("2");
-    await waitUntilDrawn(true);
+    await page.waitForSelector("[data-view=beach]:not([hidden])", { state: "attached" });
+    assert.equal(await page.locator(".painted-view:not([hidden])").count(), 1);
     await page.keyboard.press("3");
-    await waitUntilDrawn(false);
+    await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
+  });
+
+  it("shows the forest at a place far from water, and the drawn desert", async () => {
+    await openPage("?season=winter&hour=12&land=flat", { withPaintedViews: true });
+    await page.waitForSelector(".painted-view:not([hidden])", { state: "attached" });
+    await openPage("?season=summer&hour=12&climate=desert", { withPaintedViews: true });
+    await waitUntilDrawn(true);
   });
 
   it("keeps the camera still when the season changes", async () => {

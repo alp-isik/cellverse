@@ -164,7 +164,7 @@ export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
     // A picture that rested goes on from where it was.
     realSeconds: Math.min(0.2, (nowMs - lastDrawnMs) / 1000),
     cut: {
-      x: ((WIDTH - shown.width) / 2) * unit,
+      x: getLeft(view.focus ?? WIDTH / 2, shown.width) * unit,
       y: ((HEIGHT - shown.height) / 2 - tiltUnits) * unit,
       width: shown.width * unit,
       height: shown.height * unit,
@@ -177,6 +177,15 @@ export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
     shownPicture = { canvas };
   }
   return { canvas, unit: wholeUnit, info };
+}
+
+// The left edge of the shown part. A narrow screen shows what the view is about (its focus), and not always its middle.
+function getLeft(focus, shownWidth) {
+  const most = WIDTH - shownWidth;
+  if (most <= 0) {
+    return most / 2;
+  }
+  return Math.min(most, Math.max(0, focus - shownWidth / 2));
 }
 
 function setCanvasSize(canvas, width, height) {

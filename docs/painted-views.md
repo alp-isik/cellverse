@@ -1,24 +1,89 @@
 # How to make a painted view
 
-A painted view is one landscape, painted once, that lives through every hour, season and weather. The lake park (`src/painted/views/lake/`) is the first one, and the example for the next. This guide says what to paint, how to cut it, and what to write down.
+A painted view is one landscape, painted once, that lives through every hour, season and weather. There are 2 kinds:
 
-## How it works
+|                             | One whole painting                                                              | Many pieces                                |
+| --------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Views**                   | The fjord, the forest, the beach. **The way for every new one**                 | The lake park                              |
+| **The art**                 | One painting of the still land, as it is, and masks that say what each pixel is | Pieces on green, in color numbers          |
+| **The light**               | Worked out for each pixel on the graphics card                                  | One color for each number, 64 for a group  |
+| **Sharpness**               | Every pixel of the painting shows: 1536 x 864                                   | 1280 x 720, in fewer colors                |
+| **The engine**              | `src/painted/whole/`                                                            | `src/painted/engine/`                      |
+| **Without a graphics card** | The lake park or a drawn scene shows                                            | It has a slower way, in the coarse quality |
 
-The art holds no colors but **color numbers**. Code gives each number its color for the hour, the season and the weather, so one painting is enough for a whole year. The same goes for the snow, the ice, the yellow leaves, the shadows and the lamp light: they are other colors for the same numbers.
+Both use the same hours, seasons, wind and weather (`engine/colors.js`, `season.js`, `wind.js`). Places are in **units**: a view is always 640 units wide and 360 high. x counts from the left edge, and `foot` is the row that a thing stands on.
 
-| Folder                          | What it holds                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| `src/painted/views/<view>/`     | One view: `view.js` says what stands where, `fine/` and `pixel/` hold its art   |
-| `src/painted/shared/`           | The art for all views: the people and the dog, the clouds, the gulls            |
-| `src/painted/engine/`           | The engine: colors, seasons, water, shadows, the program for the graphics card  |
-| `src/painted/life/`             | Who lives in a view: people, birds, ducks, small animals, smoke, a resident     |
-| `src/painted/painted-scenes.js` | Which scenes of the world are painted, and with which view                      |
-| `src/painted/painted-state.js`  | What a view gets from the real world: sun, moon, weather, date, northern lights |
-| `tools/painted/`                | The tool that cuts the paintings into art                                       |
+# One whole painting
 
-Places are in **units**: a view is always 640 units wide and 360 high. "pixel" has 1 pixel for a unit, "fine" has 2 (1280 x 720). x counts from the left edge, and `foot` is the row that a thing stands on.
+## 1. Paint it
 
-## 1. Paint the sheets
+The picture has 16:9, 1536 x 864. Sheets are 1536 x 1024, so the painting has a black bar of 80 pixels at the top and at the bottom.
+
+- **Noon light from the upper left.** No mist, no rays of light, no sunset: they come from code, and a painted one would show at every hour.
+- **Empty.** Nothing that moves or changes is in it: no people, animals, boats, clouds, birds, waves, or a bridge that swings. The sky is one flat light blue with a hard edge to the land.
+- **Calm water**, in its own colors: deep, shallow, paler toward the horizon. White surf at rocks is fine: the tool takes it out, and the shader lets it come and go.
+- **The lower left corner** (190 x 60 units) has the title on it. Nothing important belongs there.
+- **What moves** comes on sheets of its own, on flat pure green (`#00ff00`), with some room around each piece. A figure keeps its size, clothes and colors in every pose.
+- **Leafy trees** need a second painting: the same picture with bare trees. Every trunk stays where it is, because the view goes from one to the other pixel by pixel. Snow, autumn colors and dry grass come from code.
+
+## 2. Write its list
+
+Copy [`tools/painted/fjord_painting.py`](../tools/painted/fjord_painting.py). `describe` says what each part of the painting is, by its color and by rough shapes around it:
+
+| The mask says          | For what                                                                                                                                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What it is (`set`)     | Its season, its snow, its wind, its light: `rock`, `grass`, `leaf`, `needle`, `water` ...                                                                                                                |
+| How far away (`away`)  | Haze, fog, mist, the light of a lighthouse, and who walks behind it. 1 is the floor at the lower edge, 60 the horizon. `lay_floor` is for the sea and a beach, `stand_on_floor` for a cliff in the water |
+| How it moves (`sway`)  | How far the wind moves it, from 0 to 1. For water: how far the shore is                                                                                                                                  |
+| When it falls (`turn`) | For leaves. For water: where the painter put foam                                                                                                                                                        |
+| When snow covers it    | Worked out: ledges and tops first, steep rock never. `snow_late` moves it for a part                                                                                                                     |
+
+Then:
+
+```
+python tools/painted/make-whole.py <view> <folder with the paintings>
+```
+
+It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outside this repo.
+
+**Check the masks before you go on.** A wrong one shows as a hard line in the fog or in the evening light. Look at noon, sunset, night, deep snow and fog.
+
+## 3. Write view.js and life.js
+
+- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach), the row of the horizon, the air, the lamps, a lighthouse. Every field has its comment in `views/fjord/view.js`.
+- **`life.js`**: who lives there. `draw` adds sprites to the `stage` for one moment and gives the values and the sounds of the view. It follows from the clock alone, so a moment always looks the same.
+
+| In `src/painted/whole/`                                  | What it gives                                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `stage.js`                                               | Draws a sprite, a slice of one, a line or a light at a place, a size and a distance |
+| `floor.js`                                               | The level floor: from a row to a distance, and back                                 |
+| `strolls.js`                                             | Who walks where and when. A route can go away from us, or over a bridge             |
+| `walkers.js`                                             | The people and the dog from the side, in any size, with a shadow and a mirror image |
+| `gulls.js`, `boats.js`                                   | Gulls that fly and land, boats that come and go with their wake                     |
+| `clouds.js`, `leaves.js`, `big-wave.js`, `lighthouse.js` | What their names say                                                                |
+
+## 4. Put it in the world
+
+`src/painted/painted-scenes.js` picks the view of a place:
+
+- **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the forest far from any water where leafy forests grow, the lake park in the rest.
+- **A big city keeps the lake park**, because only that view has a skyline yet. In summer it goes to the sea.
+- **The season** comes from the climate and the date of the place (`season-stage.js`): the first yellow leaves, bare trees, the first snow, deep snow. The stages are numbers from 0 (spring) to 4 (deep winter), and each pixel has the moment when it turns white, falls or freezes.
+- **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.
+- **The art loads when the view is needed.** While it is on its way, only the sky shows. When it does not load, the drawn scene does.
+
+## 5. Check it
+
+- `node tools/screenshots/take-screenshots.js after painted-fjord` takes the pictures of a view, always the same to the pixel. Add a new view to `getPaintedCases` in the tool.
+- `npm run speed -- --painted --slow --only=fjord` prints the time of a frame on a slow processor.
+- `?view=fjord` in the address shows a view at every place.
+- Look at 4 hours, all seasons, rain, fog and snow, an upright phone, and one display mode. Zoom in 2 times: feet on the ground, hard lines in the mist, light from one side.
+
+# Many pieces
+
+How the lake park is made. The art holds no colors but **color numbers**, and code gives each number its color for the hour, the season and the weather. "pixel" has 1 pixel for a unit, "fine" has 2 (1280 x 720). It is made for flat water behind flat ground, with a city on the far shore.
+
+## Paint the sheets
 
 - **Noon light from the upper left**, no sunset colors, on one flat pure green (`#00ff00`), with some room around every piece.
 - The full-width strips are 1536 pixels wide. Everything else in the same scale: **an adult is 41 units tall on the path**, about 100 pixels on a sheet of 1536.
@@ -38,7 +103,7 @@ Places are in **units**: a view is always 640 units wide and 360 high. "pixel" h
 - What moves, or can move, is a piece of its own.
 - No city, no text, no people in the painting: code puts them there.
 
-## 2. Cut them
+## Cut them
 
 Write a list like [`tools/painted/lake_sheets.py`](../tools/painted/lake_sheets.py): the box of each piece on its sheet, how many sheet pixels make one unit, and its group. Each group gets a palette of its own, up to 63 colors. Then:
 
@@ -48,7 +113,7 @@ python tools/painted/cut-view.py <view> <folder with the sheets>
 
 It writes `art.webp` and `art.json` for both qualities. The same sheets always give the same files. The picture is WebP without loss, because each grey value is a number. The sheets stay outside this repo. So does the tool that lets the painted people walk: it made `shared/*/people.webp`, and every view uses that one.
 
-## 3. Write view.js
+## Write view.js
 
 Copy the one of the lake. Every field has its comment there. The main ones:
 
@@ -60,26 +125,3 @@ Copy the one of the lake. Every field has its comment there. The main ones:
 - **Light**: `lamps` (the light in the air and on the ground), `windows`, and `lampPaths` for the light on the water.
 - **Life**: `chimney`, `owl`, `squirrel`, `frog`, `ducks`, `crowns` (where leaves fall). What a view leaves out does not come.
 - **`resident`**: somebody who lives there, with fixed spots by hour: `{ name, spots: [{ hours: [7, 11], x, foot, side, pose }] }`. The name is a figure of `life/figures.js`. The lake has none yet.
-
-## 4. Put it in the world
-
-Add the scenes that the view shows to `src/painted/painted-scenes.js`, each with its season. The rest follows by itself:
-
-- **The season** comes from the climate and the date of the place (`season-stage.js`): the first yellow leaves, bare trees, the first snow, deep snow. The stages are numbers from 0 (spring) to 4 (deep winter), and each pixel has the moment when it turns white, falls or freezes (`engine/season.js`).
-- **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.
-- **The art loads when the view is needed.** While it is on its way, only the sky shows. When it does not load, the drawn scene does.
-
-## 5. Check it
-
-- `node tools/screenshots/take-screenshots.js after painted` takes the pictures of every season and weather, always the same to the pixel. Add the new view to `getPaintedCases` in the tool.
-- `npm run speed -- --painted` prints the time of a frame, also with a slow processor.
-- Look at 4 hours (7, 13, 20 and 23), all seasons, rain and snow, an upright phone, and one display mode.
-
-## What the engine cannot do yet
-
-The lake is flat water behind flat ground. Other landscapes need more, and that is work in the engine, not only in the view:
-
-- Ground that runs away from us as one floor (a beach, a quay), where each row moves by its depth.
-- A view with no water, or with no far shore.
-- People much bigger or smaller than in the lake (24 to 80 units).
-- A second title spot, for a view where the lower left corner matters.

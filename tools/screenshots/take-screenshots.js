@@ -46,37 +46,46 @@ function getPaintedCases() {
       name: `painted-${name}`,
       values: { painted: "on", webgl: "software", weather: "clear", ...values },
     });
+  // The lake park has all seasons. The other views are lit by the same code, so fewer cases show them.
   for (const [season, hours] of Object.entries(SEASON_HOURS)) {
-    if (season === "summer") {
-      // Oslo has the beach in summer. It is not painted yet, so summer comes with the lake of another place.
-      continue;
-    }
     for (const [timeOfDay, hour] of Object.entries(hours)) {
-      add(`${season}-${timeOfDay}`, { season, hour });
+      const land = season === "summer" ? { scene: "summerLake", land: "hills" } : {};
+      add(`${season}-${timeOfDay}`, { view: "lake", season, hour, ...land });
     }
   }
-  for (const timeOfDay of ["dawn", "day", "dusk", "night"]) {
-    add(`summer-${timeOfDay}`, {
-      scene: "summerLake",
-      land: "hills",
-      season: "summer",
-      hour: SEASON_HOURS.summer[timeOfDay],
-    });
+  for (const view of ["fjord", "forest", "beach"]) {
+    for (const [timeOfDay, hour] of Object.entries(SEASON_HOURS.summer)) {
+      add(`${view}-${timeOfDay}`, { view, season: "summer", hour });
+    }
+    add(`${view}-spring`, { view, season: "spring", hour: 12 });
+    add(`${view}-autumn`, { view, season: "autumn", hour: 13, seconds: 300 });
+    add(`${view}-winter`, { view, season: "winter", hour: 12 });
+    add(`${view}-winter-night`, { view, season: "winter", hour: 23 });
+    add(`${view}-rain`, { view, season: "autumn", hour: 12, weather: "rain" });
+    add(`${view}-fog`, { view, season: "spring", hour: 9, weather: "fog" });
+    add(`${view}-pixel`, { view, season: "summer", hour: 12, quality: "pixel" });
   }
   for (const weather of ["cloudy", "overcast", "fog", "rain", "snow", "storm", "hail"]) {
-    add(`weather-${weather}`, { season: "autumn", hour: 12, weather, seconds: 7.1 });
+    add(`weather-${weather}`, { view: "lake", season: "autumn", hour: 12, weather, seconds: 7.1 });
   }
-  add("frozen-lake", { season: "winter", hour: 12, land: "hills" });
-  add("mild-winter", { season: "winter", hour: 12, climate: "wet" });
-  add("quality-pixel", { season: "autumn", hour: 12, quality: "pixel" });
-  add("mode-ascii", { season: "autumn", hour: 12, mode: "ascii", cell: 2 });
-  add("skyline-tokyo", { season: "autumn", hour: 23, skyline: "JP/Tokyo" });
-  add("globe-fade", { season: "winter", hour: 12, transition: 1.33 });
-  add("people", { season: "autumn", hour: 13, seconds: 700 });
+  add("frozen-lake", { view: "lake", season: "winter", hour: 12, land: "hills" });
+  add("mild-winter", { view: "lake", season: "winter", hour: 12, climate: "wet" });
+  add("quality-pixel", { view: "lake", season: "autumn", hour: 12, quality: "pixel" });
+  add("mode-ascii", { view: "lake", season: "autumn", hour: 12, mode: "ascii", cell: 2 });
+  add("skyline-tokyo", { view: "lake", season: "autumn", hour: 23, skyline: "JP/Tokyo" });
+  add("globe-fade", { view: "lake", season: "winter", hour: 12, transition: 1.33 });
+  add("people", { view: "lake", season: "autumn", hour: 13, seconds: 700 });
   cases.push({
     name: "painted-phone-upright",
     size: "390,844",
-    values: { painted: "on", webgl: "software", season: "autumn", hour: 12, weather: "clear" },
+    values: {
+      painted: "on",
+      webgl: "software",
+      view: "lake",
+      season: "autumn",
+      hour: 12,
+      weather: "clear",
+    },
   });
   return cases;
 }

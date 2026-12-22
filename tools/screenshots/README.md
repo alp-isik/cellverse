@@ -45,7 +45,7 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 - Cappadocia: the rock chimneys in a small town, with the balloons at sunrise, and none at noon or in the rain
 - the ducks, a shooting star, the hare, the fox, a jumping fish, the squirrel, and the people in the evening
 - the title, with a test temperature
-- `painted-...`: the painted views, with every season at 4 hours, every weather, a frozen lake, a mild winter, the skyline, a display mode, the way from the globe, and a phone. All other cases show the drawn scenes (`?painted=off`)
+- `painted-...`: the painted views. The lake park with every season at 4 hours, every weather, a frozen lake, a mild winter, the skyline, a display mode, the way from the globe, and a phone. The fjord, the forest and the beach (`painted-fjord-...`) with 4 hours of summer, the other seasons, rain, fog and the coarse quality. All other cases show the drawn scenes (`?painted=off`)
 
 `take-screenshots.js` also reports any script error on the page.
 
