@@ -1,20 +1,7 @@
-// The sounds of water, wood, wind and thunder, worked out as lists of samples from -1 to 1. What lives is never made here:
-// it sounds like a toy (see recordings.js). rate: samples a second. random: gives numbers from 0 to 1.
+// The sounds that are made in code, as lists of samples from -1 to 1: the noise under wind and big water, wood, and thunder.
+// What has a recording is never made here (see recordings.js). rate: samples a second. random: gives numbers from 0 to 1.
 
 const TURN = 2 * Math.PI;
-
-// Adds a small bubble of air to samples: water sounds like water because of them. Its tone rises while it comes up.
-function addBubble(samples, rate, { at, hertz, seconds, volume }) {
-  const start = Math.floor(at * rate);
-  const length = Math.floor(seconds * 5 * rate);
-  let phase = 0;
-  for (let i = 0; i < length && start + i < samples.length; i++) {
-    const time = i / rate;
-    phase += (TURN * hertz * (1 + (0.5 * time) / seconds)) / rate;
-    const attack = Math.min(1, time / 0.0025);
-    samples[start + i] += volume * attack * Math.exp(-time / seconds) * Math.sin(phase);
-  }
-}
 
 // Pink noise: as strong in the low tones as in the high ones, like wind. Its end runs softly into its start.
 export function makeNoise(rate, seconds, random) {
@@ -29,35 +16,9 @@ export function makeNoise(rate, seconds, random) {
   }
   const seam = Math.floor(rate / 2);
   for (let i = 0; i < seam; i++) {
-    const share = i / seam;
-    samples[i] = samples[i] * share + samples[samples.length - seam + i] * (1 - share);
-  }
-  return samples;
-}
-
-// A small wave that laps against wood or stones: a soft rush that gets darker, and a few bubbles in it.
-export function makeLap(rate, random) {
-  const seconds = 0.9 + 0.5 * random();
-  const samples = new Float32Array(Math.floor(rate * (seconds + 0.3)));
-  let low = 0;
-  let lower = 0;
-  for (let i = 0; i < rate * seconds; i++) {
-    const time = i / rate;
-    const swell = Math.min(1, time / 0.13) * Math.exp(-time / (0.2 + 0.1 * seconds));
-    // 2 soft filters, one after the other. They close while the wave goes back.
-    const open = 0.03 + 0.09 * Math.exp(-time * 3.4);
-    low += open * (random() * 2 - 1 - low);
-    lower += open * 1.6 * (low - lower);
-    samples[i] = 1.5 * swell * lower;
-  }
-  const bubbles = 3 + Math.floor(random() * 5);
-  for (let i = 0; i < bubbles; i++) {
-    addBubble(samples, rate, {
-      at: 0.05 + 0.65 * seconds * random() ** 1.4,
-      hertz: 380 + 760 * random() ** 1.5,
-      seconds: 0.012 + 0.03 * random(),
-      volume: 0.05 + 0.13 * random(),
-    });
+    // The two are different noise, so their powers add up, not their heights.
+    const turn = ((i / seam) * Math.PI) / 2;
+    samples[i] = samples[i] * Math.sin(turn) + samples[samples.length - seam + i] * Math.cos(turn);
   }
   return samples;
 }
@@ -77,21 +38,6 @@ export function makeKnock(rate, random) {
     for (const { hertz, seconds, volume } of tones) {
       samples[i] += attack * volume * Math.exp(-time / seconds) * Math.sin(TURN * hertz * time);
     }
-  }
-  return samples;
-}
-
-// Rain on open water: many small bubbles, one for each drop. perSecond: how many drops are near enough to hear alone.
-export function makeDrops(rate, seconds, perSecond, random) {
-  const samples = new Float32Array(rate * seconds);
-  for (let i = 0; i < perSecond * seconds; i++) {
-    const near = random() ** 4;
-    addBubble(samples, rate, {
-      at: random() * (seconds - 0.1),
-      hertz: 900 + 3300 * random() ** 1.6,
-      seconds: 0.004 + 0.009 * random(),
-      volume: 0.02 + 0.13 * near,
-    });
   }
   return samples;
 }

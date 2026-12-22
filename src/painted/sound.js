@@ -42,10 +42,11 @@ export function setSoundOn(value) {
 }
 
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
-// shows (see painted-state.js and draw in engine/scene.js). info.sounds: how its water sounds now, { volume, hertz,
-// deep }, leaves: how many of them rustle there, and cicadas: how loud they sing.
-// isSilentNight: no crickets and no owl live there. Without a water of its own, it sounds like the lake. A
-// drawn scene and the globe are quiet: state is null.
+// shows (see painted-state.js and draw in engine/scene.js). info.sounds: how its water sounds now, leaves: how many of them
+// rustle there, and cicadas: how loud they sing. isSilentNight: no crickets live there.
+// water: { lake } is how loud the recording of small waves on pebbles plays, about 0 to 1, for a calm shore of stones or
+// sand. Any other water is made in code: { volume, hertz, deep }. Without a water of its own, a view sounds like the lake
+// park. A drawn scene and the globe are quiet: state is null.
 export function playSound(state, info = null) {
   if (!isOn || audio === null) {
     return;

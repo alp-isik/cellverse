@@ -153,7 +153,10 @@ export function makeLife({ stage }) {
         // The grass of London stays green in winter.
         uDry: 0.3 * season.dryGrass,
       },
-      sounds: { leaves: 0.6 * (1 - 0.5 * hour.night) * (weather.snow > 0.3 ? 0.4 : 1) },
+      sounds: {
+        water: { volume: 0 },
+        leaves: 0.6 * (1 - 0.5 * hour.night) * (weather.snow > 0.3 ? 0.4 : 1),
+      },
     };
   }
 

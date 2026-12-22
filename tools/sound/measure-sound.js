@@ -34,6 +34,30 @@ async function renderMoment({ moment, seconds, rate }) {
   window.AudioContext = function () {
     return ctx;
   };
+  // This clock runs faster than a recording loads, so it waits for each one.
+  let loading = 0;
+  const load = async (work) => {
+    loading++;
+    try {
+      return await work();
+    } finally {
+      loading--;
+    }
+  };
+  window.realFetch ??= window.fetch;
+  window.fetch = (url) =>
+    load(async () => {
+      const answer = await window.realFetch(url);
+      const bytes = await answer.arrayBuffer();
+      return { ok: answer.ok, status: answer.status, arrayBuffer: async () => bytes };
+    });
+  const decode = ctx.decodeAudioData.bind(ctx);
+  ctx.decodeAudioData = (bytes) => load(() => decode(bytes));
+  const waitForRecordings = async () => {
+    do {
+      await new Promise((resolve) => setTimeout(resolve));
+    } while (loading > 0);
+  };
   // Another address gives a new copy of the module, with no sound started yet.
   const sound = await import("/src/painted/sound.js?moment=" + moment.name);
   const look = WEATHER_LOOKS[moment.kind];
@@ -52,9 +76,11 @@ async function renderMoment({ moment, seconds, rate }) {
   const info = { season: getSeason({ at: moment.at }), hour: { night: moment.night }, sounds: {} };
   sound.setSoundOn(true);
   sound.playSound(getState(0), info);
+  await waitForRecordings();
   for (let now = 0.05; now < seconds; now += 0.05) {
-    ctx.suspendAt(now).then(() => {
+    ctx.suspendAt(now).then(async () => {
       sound.playSound(getState(ctx.currentTime), info);
+      await waitForRecordings();
       goOn();
     });
   }

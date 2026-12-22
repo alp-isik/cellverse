@@ -1,16 +1,25 @@
-// Puts the sounds of a place together in Web Audio: beds that never stop (wind, leaves, rain), small sounds on top with
-// uneven gaps (a wave that laps, the boat at the jetty, thunder), and the recordings of what lives there. It gets the time
-// of the audio clock with each step, so the same code also runs faster than the clock, to be measured (tools/sound/).
+// Puts the sounds of a place together in Web Audio: beds that never stop (wind, leaves, big water), loops of real recordings
+// (a lake, rain, crickets), and small sounds on top with uneven gaps (the boat at the jetty, thunder, the animals). It gets
+// the time of the audio clock with each step, so the same code also runs faster than the clock, to be measured
+// (tools/sound/). A recording loads when it is first heard.
 
-import { clamp } from "../engine/math.js";
+import { clamp, getNoise, step } from "../engine/math.js";
 import { getWind } from "../engine/wind.js";
-import { VOICES, getMoment, getRecording } from "./recordings.js";
-import { makeDrops, makeKnock, makeLap, makeNoise, makeThunder } from "./synth.js";
+import { VOICES, getMoment, getRecordings } from "./recordings.js";
+import { makeKnock, makeNoise, makeThunder } from "./synth.js";
 
 const NOISE_SECONDS = 7;
-const DROP_SECONDS = 6;
-// So many different waves and knocks take turns, each a bit higher or lower than the last time.
-const LAPS = 6;
+// So many seconds of the circle stand before and after a loop in its file. The loop itself is a whole number of seconds
+// (see tools/sound/make-recordings.py).
+const LOOP_MARGIN = 0.25;
+// A loop plays at 2 places at once, left and right, one of them a bit slower: together they never repeat.
+const LOOP_PLACES = [
+  { pan: -0.7, from: 0, speed: 1 },
+  { pan: 0.7, from: 0.45, speed: 0.94 },
+];
+// The recorded waves are tiny. Slower, they are as big as the ones of the picture, and glug less.
+const WATER_SPEED = 0.62;
+// So many different knocks take turns, each a bit higher or lower than the last time.
 const KNOCKS = 3;
 // The thunder comes this many seconds after its lightning: far away, like the bolt in the picture.
 const THUNDER_LATE = [1.6, 4.2];
@@ -25,64 +34,110 @@ export function makeSoundscape(ctx, output, random = Math.random) {
   };
   const makeWide = (make) => makeBuffer(make(), make());
   const noise = makeWide(() => makeNoise(ctx.sampleRate, NOISE_SECONDS, random));
-  const drops = makeWide(() => makeDrops(ctx.sampleRate, DROP_SECONDS, 90, random));
-  const laps = Array.from({ length: LAPS }, () => makeBuffer(makeLap(ctx.sampleRate, random)));
   const knocks = Array.from({ length: KNOCKS }, () =>
     makeBuffer(makeKnock(ctx.sampleRate, random)),
   );
+  // All of them are wide, soft filters: a narrow one that moves gives noise a vowel, and it gurgles.
   const beds = {
-    // Leaves: high and airy. Under it the air itself, low and dark.
-    leaves: makeBed(noise, { type: "bandpass", frequency: 2600, q: 0.35 }),
-    air: makeBed(noise, { type: "lowpass", frequency: 260, q: 0.2 }),
-    // Many small waves far out on the water.
-    water: makeBed(noise, { type: "bandpass", frequency: 420, q: 0.9 }),
-    deepWater: makeBed(noise, { type: "lowpass", frequency: 190, q: 0.5 }),
-    rain: makeBed(noise, { type: "highpass", frequency: 2400, q: 0.1 }),
-    rainLow: makeBed(noise, { type: "bandpass", frequency: 700, q: 0.3 }),
-    drops: makeBed(drops, { type: "lowpass", frequency: 6000, q: 0.1 }),
+    // Leaves: airy, with no hiss on top. Under it the air itself, low and dark.
+    leaves: makeBed(noise, { frequency: 1500, q: 0.25, top: 4200 }),
+    air: makeBed(noise, { frequency: 150, q: 0.4, top: 420 }),
+    // Water that has no recording: surf, a fall, a stream, small waves at a quay.
+    water: makeBed(noise, { frequency: 420, q: 0.25, top: 5000 }),
+    deepWater: makeBed(noise, { frequency: 110, q: 0.5, top: 260 }),
     cicadas: makeCicadas(),
   };
-  const voices = VOICES.filter(({ name }) => getRecording(name) !== null).map((voice) => ({
+  const loops = {};
+  const voices = VOICES.map((voice) => ({
     ...voice,
-    buffer: null,
+    calls: null,
+    last: -1,
     next: between([1, 6]),
   }));
-  voices.forEach(readVoice);
-  const next = { lap: 0, knock: 0, cricket: 0 };
+  const next = { knock: 0 };
   let lastStrike = null;
 
-  async function readVoice(voice) {
+  // Gives null when it did not load: the place stays quiet there, and everything else sounds.
+  async function readRecording(url) {
     try {
-      const answer = await fetch(getRecording(voice.name));
-      voice.buffer = await ctx.decodeAudioData(await answer.arrayBuffer());
-      if (voice.long === undefined) {
-        beds[voice.name] = makeBed(voice.buffer, { type: "highpass", frequency: 60, q: 0.1 });
+      const answer = await fetch(url);
+      if (!answer.ok) {
+        throw new Error(`The server answered ${answer.status}.`);
       }
+      return await ctx.decodeAudioData(await answer.arrayBuffer());
     } catch (error) {
-      // The place stays quiet there, and everything else sounds.
-      console.warn(`The recording "${voice.name}" did not load. ${error.message}`);
+      console.warn(`The recording ${url} did not load. ${error.message}`);
+      return null;
     }
   }
 
-  function makeBed(buffer, { type, frequency, q }) {
+  function makePanner(pan) {
+    const side = ctx.createStereoPanner();
+    side.pan.value = pan;
+    return side;
+  }
+
+  async function startLoop(name, loopSpeed) {
+    const gains = LOOP_PLACES.map(({ pan }) => {
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      gain.connect(makePanner(pan)).connect(output);
+      return gain;
+    });
+    loops[name] = gains;
+    const buffer = await readRecording(getRecordings(name)[0]);
+    if (buffer === null) {
+      return;
+    }
+    // What the MP3 adds is under half a second.
+    const seconds = Math.floor(buffer.duration - 2 * LOOP_MARGIN);
+    LOOP_PLACES.forEach(({ from, speed }, i) => {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = speed * loopSpeed;
+      source.loop = true;
+      source.loopStart = LOOP_MARGIN;
+      source.loopEnd = LOOP_MARGIN + seconds;
+      source.connect(gains[i]);
+      source.start(0, LOOP_MARGIN + from * seconds);
+    });
+  }
+
+  // How loud a loop is from now on, at each of its 2 places.
+  function setLoop(name, at, volume, { shares = [1, 1], speed = 1 } = {}) {
+    if (loops[name] === undefined) {
+      if (volume < 0.001) {
+        return;
+      }
+      startLoop(name, speed);
+    }
+    loops[name].forEach(({ gain }, i) => gain.setTargetAtTime(volume * shares[i], at, 0.8));
+  }
+
+  // top: over it the noise gets weaker twice as fast.
+  function makeBed(buffer, { frequency, q, top }) {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.loopEnd = buffer === noise ? NOISE_SECONDS - 0.5 : buffer.duration;
+    source.loopEnd = NOISE_SECONDS - 0.5;
     const filter = ctx.createBiquadFilter();
-    Object.assign(filter, { type });
+    filter.type = "bandpass";
     filter.frequency.value = frequency;
     filter.Q.value = q;
+    const soft = ctx.createBiquadFilter();
+    soft.type = "lowpass";
+    soft.frequency.value = top;
+    soft.Q.value = -3;
     const gain = ctx.createGain();
     gain.gain.value = 0;
-    source.connect(filter).connect(gain).connect(output);
+    source.connect(filter).connect(soft).connect(gain).connect(output);
     source.start(0, random() * (buffer.duration - 1));
     return { filter, gain };
   }
 
   // Many cicadas at once: a high, narrow hiss that rattles about 40 times a second.
   function makeCicadas() {
-    const bed = makeBed(noise, { type: "bandpass", frequency: 5200, q: 7 });
+    const bed = makeBed(noise, { frequency: 5200, q: 7, top: 12000 });
     const rattle = ctx.createGain();
     rattle.gain.value = 0.55;
     const beat = ctx.createOscillator();
@@ -97,67 +152,58 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     return bed;
   }
 
-  // Plays a piece of a sound once. pitch: 1 as it is. from and long: the part of it, in seconds, with soft ends.
-  function play(buffer, at, { volume, pan = 0, pitch = 1, from = 0, long }) {
+  // Plays a sound once. pitch: 1 as it is.
+  function play(buffer, at, { volume, pan = 0, pitch = 1 }) {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = pitch;
     const gain = ctx.createGain();
-    const side = ctx.createStereoPanner();
-    side.pan.value = pan;
-    source.connect(gain).connect(side).connect(output);
-    if (long === undefined) {
-      gain.gain.value = volume;
-      source.start(at, from);
-      return;
-    }
-    const soft = Math.min(0.8, long / 4);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(volume, at + soft);
-    gain.gain.setValueAtTime(volume, at + long - soft);
-    gain.gain.linearRampToValueAtTime(0, at + long);
-    source.start(at, from, long);
+    gain.gain.value = volume;
+    source.connect(gain).connect(makePanner(pan)).connect(output);
+    source.start(at);
   }
 
-  function setBeds(at, { weather, info, wind, quiet, water, isWater }) {
-    const glide = (parameter, value, seconds = 0.4) =>
-      parameter.setTargetAtTime(value, at, seconds);
+  function setBeds(at, { info, wind, quiet, water, isWater }) {
+    const glide = (parameter, value, seconds) => parameter.setTargetAtTime(value, at, seconds);
     const { season, sounds = {} } = info;
     // Bare trees do not rustle.
     const leaves = (0.12 + 0.88 * (1 - season.fallen)) * (sounds.leaves ?? 1);
-    glide(beds.leaves.gain.gain, (0.006 + 0.3 * wind ** 1.6) * leaves * quiet);
-    glide(beds.leaves.filter.frequency, 1900 + 1700 * wind);
-    glide(beds.air.gain.gain, (0.02 + 0.3 * wind ** 1.3) * quiet);
-    glide(beds.water.gain.gain, isWater ? water.volume : 0, 0.16);
-    glide(beds.water.filter.frequency, water.hertz, 0.16);
+    glide(beds.leaves.gain.gain, (0.006 + 0.2 * wind ** 1.6) * leaves * quiet, 0.9);
+    glide(beds.leaves.filter.frequency, 1300 + 700 * wind, 0.9);
+    glide(beds.air.gain.gain, (0.02 + 0.3 * wind ** 1.3) * quiet, 0.9);
+    glide(beds.water.gain.gain, isWater ? 0.8 * (water.volume ?? 0) : 0, 0.3);
+    glide(beds.water.filter.frequency, water.hertz ?? 420, 0.7);
     // The deep rush of a big wave, or of a fall.
-    glide(beds.deepWater.gain.gain, (water.deep ?? 0) * quiet, 0.2);
-    glide(beds.rain.gain.gain, 0.1 * weather.rain);
-    glide(beds.rainLow.gain.gain, 0.2 * weather.rain);
-    glide(beds.drops.gain.gain, isWater ? 1.7 * weather.rain : 0.25 * weather.rain);
+    glide(beds.deepWater.gain.gain, (water.deep ?? 0) * quiet, 0.3);
     glide(beds.cicadas.gain.gain, 0.16 * (sounds.cicadas ?? 0), 0.7);
   }
 
-  // The waves at the jetty and at the stones of the shore, and the boat that touches the wood.
-  function playLake(at, { wind, quiet }) {
-    if (at >= next.lap) {
-      play(laps[Math.floor(random() * LAPS)], at, {
-        volume: (0.32 + 0.4 * random()) * (0.7 + 0.7 * wind) * quiet,
-        pan: random() < 0.6 ? 0.35 : -0.5,
-        pitch: 0.82 + 0.36 * random(),
+  function setLoops(at, { time, weather, quiet, water, isWater }) {
+    // The waves come now from the left, now from the right.
+    const shares = [0, 1].map((place) => 0.4 + 0.6 * step(getNoise(time / 11, place), 0.25, 0.75));
+    // Rain drowns the small waves.
+    const lake = isWater ? (water.lake ?? 0) * quiet * (1 - 0.75 * step(weather.rain, 0, 0.6)) : 0;
+    setLoop("water", at, lake, { shares, speed: WATER_SPEED });
+    // Drizzle is all single drops, and in heavy rain they run together.
+    const heavy = step(weather.rain, 0.25, 0.8);
+    const volume = 0.95 * Math.sqrt(weather.rain);
+    setLoop("rain-light", at, volume * Math.sqrt(1 - heavy));
+    setLoop("rain-heavy", at, volume * Math.sqrt(heavy));
+  }
+
+  // The boat touches the wood of the jetty.
+  function playKnock(at, { wind, quiet }) {
+    if (at < next.knock) {
+      return;
+    }
+    if (next.knock > 0) {
+      play(knocks[Math.floor(random() * KNOCKS)], at, {
+        volume: (0.08 + 0.12 * random()) * (0.6 + wind) * quiet,
+        pan: 0.3,
+        pitch: 0.92 + 0.16 * random(),
       });
-      next.lap = at + between([0.55, 2.3]) / (0.75 + 0.6 * wind);
     }
-    if (at >= next.knock) {
-      if (next.knock > 0) {
-        const knock = { volume: (0.08 + 0.12 * random()) * (0.6 + wind) * quiet, pan: 0.3 };
-        play(knocks[Math.floor(random() * KNOCKS)], at, {
-          ...knock,
-          pitch: 0.92 + 0.16 * random(),
-        });
-      }
-      next.knock = at + between([4, 15]) / (0.7 + 0.8 * wind);
-    }
+    next.knock = at + between([4, 15]) / (0.7 + 0.8 * wind);
   }
 
   function playThunder(at, strike) {
@@ -171,59 +217,39 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     lastStrike = number;
   }
 
-  function playVoices(at, moment, hoot) {
+  async function readCalls(voice) {
+    voice.calls = [];
+    const buffers = await Promise.all(getRecordings(voice.name).map(readRecording));
+    voice.calls = buffers.filter((buffer) => buffer !== null);
+  }
+
+  // lives: says if a voice lives in this view at all.
+  function playVoices(at, moment, hoot, lives) {
     for (const voice of voices) {
-      if (voice.buffer === null) {
+      const share = lives(voice) ? clamp(voice.getShare(moment)) : 0;
+      if (voice.gap === undefined) {
+        setLoop(voice.name, at, voice.volume * share);
         continue;
       }
-      const share = clamp(voice.getShare(moment));
-      if (voice.long === undefined) {
-        beds[voice.name].gain.gain.setTargetAtTime(voice.volume * share, at, 1.2);
-        continue;
+      if (voice.calls === null && share > 0) {
+        readCalls(voice);
       }
       // The owl calls when the one in the picture opens its beak.
       const isCalled = voice.name !== "owl" || hoot === undefined || (hoot !== null && hoot < 0.5);
-      if (at < voice.next || !isCalled) {
+      if (at < voice.next || !isCalled || !voice.calls?.length) {
         continue;
       }
-      const long = Math.min(between(voice.long), voice.buffer.duration);
+      let seconds = 0;
       if (random() < share) {
-        const from = random() * (voice.buffer.duration - long);
-        const volume = voice.volume * (0.7 + 0.3 * random());
-        play(voice.buffer, at, { volume, pan: voice.pan, from, long });
+        // Never the same call twice in a row.
+        const others = voice.calls.length - 1;
+        voice.last = (voice.last + 1 + Math.floor(random() * others)) % voice.calls.length;
+        const call = voice.calls[voice.last];
+        play(call, at, { volume: voice.volume * (0.7 + 0.3 * random()), pan: voice.pan });
+        seconds = call.duration;
       }
-      voice.next = at + long + between(voice.gap);
+      voice.next = at + seconds + between(voice.gap);
     }
-  }
-
-  // A chirp is 3 to 6 short clicks close together: a stand-in until there is a recording of crickets.
-  function playCrickets(at, moment) {
-    const isRecorded = voices.some(({ name }) => name === "crickets");
-    if (at < next.cricket || isRecorded) {
-      return;
-    }
-    if (moment.night > 0.4 && moment.isWarm && moment.calm > 0.5) {
-      const hertz = 4500 + 300 * random();
-      const pan = 1.8 * random() - 0.9;
-      for (let click = 0; click < 3 + Math.floor(4 * random()); click++) {
-        playClick(at + click * 0.05, hertz, pan);
-      }
-    }
-    next.cricket = at + between([0.25, 0.8]);
-  }
-
-  function playClick(at, hertz, pan) {
-    const tone = ctx.createOscillator();
-    tone.frequency.value = hertz;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.012, at + 0.005);
-    gain.gain.linearRampToValueAtTime(0, at + 0.024);
-    const side = ctx.createStereoPanner();
-    side.pan.value = pan;
-    tone.connect(gain).connect(side).connect(output);
-    tone.start(at);
-    tone.stop(at + 0.03);
   }
 
   // One step at a time of the audio clock. state and info: see playSound in sound.js. hoot: the seconds since the owl of the
@@ -235,24 +261,22 @@ export function makeSoundscape(ctx, output, random = Math.random) {
     // Snow swallows sound: first the flakes, then the white ground.
     const quiet = 1 - 0.65 * clamp(Math.max(season.snow * 1.6, weather.snow * 1.4));
     const isWater = season.ice < 0.5;
-    const isLake = sounds.water === undefined;
-    const water = sounds.water ?? { volume: 0.012 + 0.03 * wind, hertz: 380 + 160 * wind };
-    setBeds(at, { weather, info, wind, quiet, water, isWater });
-    if (isLake && isWater) {
-      playLake(at, { wind, quiet });
+    // The lake park gives no sound of its own.
+    const isLakePark = sounds.water === undefined;
+    const water = sounds.water ?? { lake: 0.24 + 0.32 * wind };
+    setBeds(at, { info, wind, quiet, water, isWater });
+    setLoops(at, { time, weather, quiet, water, isWater });
+    if (isLakePark && isWater) {
+      playKnock(at, { wind, quiet });
     }
     playThunder(at, state.strike);
-    if (!sounds.isSilentNight) {
-      const moment = getMoment(state, info);
-      playCrickets(at, moment);
-      if (isLake) {
-        playVoices(at, moment, hoot);
-      }
-    }
+    const lives = ({ isEverywhere }) => !sounds.isSilentNight && (isLakePark || isEverywhere);
+    playVoices(at, getMoment(state, info), hoot, lives);
   }
 
   function silence(at) {
-    Object.values(beds).forEach(({ gain }) => gain.gain.setTargetAtTime(0, at, 0.4));
+    const gains = [...Object.values(beds).map(({ gain }) => gain), ...Object.values(loops).flat()];
+    gains.forEach(({ gain }) => gain.setTargetAtTime(0, at, 0.4));
   }
 
   return { update, silence };
