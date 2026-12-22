@@ -2,7 +2,7 @@
 // a widget or a wallpaper and the panel does not cover it. A move, a tap, a key or a focus brings it
 // back. An installed app (full screen, no browser bars) starts with the panel at rest. The panel stays
 // while the mouse is over it or the keyboard focus is in it.
-// Resting only fades the panel and its Panel button (.panel-resting in styles.css). It is not the Hide
+// Resting only fades the panel and its Panel button (.panel-resting in panel.css). It is not the Hide
 // button, so the hidden state that the browser remembers stays as it is.
 // The time comes from performance.now, which the screenshot tool freezes, so there the panel never rests.
 
@@ -15,7 +15,7 @@ let lastInputTime = performance.now();
 let lastPointerType = "mouse";
 // True from a tap on the faded panel or Panel button until its click: that tap only wakes them, so
 // a button the visitor cannot see is not pressed. The parts of the faded panel take no press at all
-// (styles.css), so the hour slider and the lists do not act on the tap either.
+// (panel.css), so the hour slider and the lists do not act on the tap either.
 let isWakingTap = false;
 
 function isResting() {

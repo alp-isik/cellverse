@@ -1,0 +1,109 @@
+/* On a small screen, the open panel takes the lower part of the screen, so the place name, the clock
+   and the weather line move to the top, and the panel fills the room under them. A panel taller than
+   that room scrolls, so it never covers them: the place name is the way into the city search. The
+   panel starts hidden there (isSmallScreen in panel.js). Its text is smaller there. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  :root {
+    --panel-font-size: 0.8125rem;
+  }
+
+  body:not(.panel-resting):has(#panel:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  :root:not(.globe-shown) body:not(.panel-resting):has(#panel:not([hidden])) #clock-container {
+    flex: none;
+    height: auto;
+    justify-content: flex-start;
+    /* The bottom keeps room for the weather line, which hangs under the clock and takes no room. */
+    padding: 1rem 0 calc(16 * var(--fine-pixel));
+    box-sizing: border-box;
+  }
+
+  /* In the page flow under the clock, not fixed over it. The auto top margin keeps it at the bottom. */
+  body:not(.panel-resting) #panel:not([hidden]) {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: auto auto 1rem;
+  }
+}
+
+/* On a narrow screen, the mode tiles take 2 rows of 3. A row with a name keeps the name on the left: the
+   buttons wrap inside their well, and the hint goes under them. */
+@media (max-width: 40rem) {
+  .look-modes {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .panel-row:has(> .panel-label) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .panel-row > .panel-hint {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .panel-row > .look-modes {
+    justify-self: stretch;
+  }
+}
+
+/* On a low screen, like a phone on its side, the panel packs its rows closer, so it covers less of
+   the clock. */
+@media (max-height: 30rem) {
+  .panel-box {
+    padding: 0.4em 0.6em 0.45em;
+  }
+
+  .panel-header {
+    margin-bottom: 0.3em;
+  }
+
+  .panel-rows {
+    gap: 0.25em;
+  }
+
+  #panel button {
+    padding: 0.18em 0.5em;
+  }
+}
+
+/* The rotate hint shows only on a screen held upright, until it is closed (see rotate-hint.js). */
+#rotate-hint {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 0.4em 0.35em 0.8em;
+  white-space: nowrap;
+}
+
+@media (orientation: portrait) {
+  #rotate-hint:not(.closed) {
+    display: flex;
+  }
+}
+
+/* On an upright phone with the panel open, the clock is at the top too, so it goes under the hint.
+   Else the hint covers the place name, the way into the city search. */
+@media (orientation: portrait) and (max-width: 40rem) {
+  :root:not(.globe-shown)
+    body:not(.panel-resting):has(#panel:not([hidden])):has(#rotate-hint:not(.closed))
+    #clock-container {
+    padding-top: 4rem;
+  }
+}

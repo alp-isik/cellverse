@@ -70,7 +70,7 @@ function isPanelOff() {
 }
 
 // A phone or a small window: the open panel would cover most of the clock, so the page starts with
-// only the Panel button. The same sizes as the small screen rules in styles.css.
+// only the Panel button. The same sizes as the small screen rules in small-screens.css.
 function isSmallScreen() {
   return window.matchMedia("(max-width: 40rem), (max-height: 30rem)").matches;
 }
@@ -115,7 +115,7 @@ function toggleView() {
 }
 
 // Notes the picked view. The class globe-picked hides the rows that only change the scene (see
-// styles.css).
+// panel.css).
 function rememberShownView() {
   lastShownView = getShownView();
   demoPanel.classList.toggle("globe-picked", lastShownView === "globe");
@@ -148,7 +148,7 @@ function setPanelVisible(isVisible) {
 }
 
 // The Keys button in the settings tab: turns the single-key shortcuts off and on. Without them, the
-// key hints go away too (see .keys-off in styles.css).
+// key hints go away too (see .keys-off in panel.css).
 function setKeysOn(isOn) {
   areKeysOn = isOn;
   keysButton.setAttribute("aria-pressed", String(isOn));
@@ -274,7 +274,7 @@ function showPanelTab(tabName) {
   }
   // A key with the focus on a button that just hid, like a Sky button after G: the focus goes to the
   // open tab, not lost. The rows of a closed tab and the rows the globe hides are only invisible
-  // (styles.css), so the check looks at what shows.
+  // (panel.css), so the check looks at what shows.
   const focused = document.activeElement;
   if (
     !demoPanel.hidden &&

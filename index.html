@@ -15,7 +15,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Cellverse" />
-    <link rel="stylesheet" href="src/styles.css" />
+    <!-- small-screens.css comes last: it changes the rules before it. -->
+    <link rel="stylesheet" href="src/styles/page.css" />
+    <link rel="stylesheet" href="src/styles/globe.css" />
+    <link rel="stylesheet" href="src/styles/clock.css" />
+    <link rel="stylesheet" href="src/styles/city-search.css" />
+    <link rel="stylesheet" href="src/styles/test-sheets.css" />
+    <link rel="stylesheet" href="src/styles/panel.css" />
+    <link rel="stylesheet" href="src/styles/panel-rows.css" />
+    <link rel="stylesheet" href="src/styles/small-screens.css" />
     <!-- The app is ES modules. src/index.js loads every file. Run it with npm run dev. -->
     <script type="module" src="src/index.js"></script>
   </head>
@@ -33,7 +41,7 @@
 
     <div id="clock-container">
       <!-- In the Globe view, the place name, the clock and the weather line form the place card in the
-           top right corner, with the same parts as in the scene (see styles.css). -->
+           top right corner, with the same parts as in the scene (see globe.css). -->
       <!-- The name of the place the clock shows, in the pixel font, with a magnifier (see place-name.js).
              A click opens the city search right under it (see city-search.js). The house after it
              shows on every place: at home it says "You are here", on a searched city it goes back to
@@ -160,7 +168,7 @@
       <section class="panel-box pixel-box" aria-label="Panel">
         <!-- The status in 2 parts, the date and time, and the season and time of day, so each part
              keeps its own line on a narrow panel. The line breaks never follow the length of the
-             text, so the panel does not grow and shrink while the time runs (see styles.css). -->
+             text, so the panel does not grow and shrink while the time runs (see panel.css). -->
         <div class="panel-header">
           <span id="panel-status"
             ><span id="panel-date-time"></span> <span id="panel-season-time"></span
@@ -171,7 +179,7 @@
           </div>
         </div>
         <!-- The rows of all tabs lie on top of each other, and only the open tab shows, so every tab
-             is as tall as the tallest one, and the tab row does not jump (see styles.css). -->
+             is as tall as the tallest one, and the tab row does not jump (see panel.css). -->
         <div class="panel-tab-rows">
           <!-- The Globe and Scene tabs share these rows. The globe hides the rows that only change the
                scene (.scene-only): they keep their room, so both tabs are as tall. -->

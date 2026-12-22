@@ -21,7 +21,7 @@ function isOwnLocationShown() {
 }
 
 // At home the house is the current location (aria-current), not a button that is on or off
-// (aria-pressed): a click does not turn it off. Its look is in styles.css.
+// (aria-pressed): a click does not turn it off. Its look is in globe.css.
 function showHomeButton() {
   const isHome = isOwnLocationShown();
   const name = isHome ? "You are here" : "Go to my location";

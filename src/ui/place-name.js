@@ -13,7 +13,7 @@ const placeText = document.getElementById("place-text");
 let shownName = null;
 
 // A longer name is cut and ends in "...", so it stays readable on a phone. On a narrow screen, a name
-// that is still too wide shrinks to fit (see #place-row in styles.css).
+// that is still too wide shrinks to fit (see #place-row in clock.css).
 const MAX_SHOWN_NAME_LENGTH = 40;
 
 // The name as the pixel text shows it: the whole name, or the start of a long one with "...".
