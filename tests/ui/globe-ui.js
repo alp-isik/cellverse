@@ -34,6 +34,13 @@ describe("the Globe view", () => {
     );
   }
 
+  // The label of a scene, painted or drawn, at the place. Any place without a name.
+  function waitForSceneLabel(placeName = "") {
+    return waitForLabel(
+      new RegExp(`^(A pixel-art scene for .*${placeName}.*|.*${placeName}.*, in pixel art): `),
+    );
+  }
+
   function getAddress() {
     return page.evaluate(() => location.search);
   }
@@ -79,7 +86,7 @@ describe("the Globe view", () => {
     await page.click("#tab-scene");
     assert.equal(await getPickedView(), "scene");
     assert.doesNotMatch(await getAddress(), /[?&]globe/);
-    await waitForLabel(/^A pixel-art scene of /);
+    await waitForSceneLabel();
   });
 
   it("stays after a reload", async () => {
@@ -215,7 +222,7 @@ describe("the Globe view", () => {
     const start = await getWayState();
     assert.equal(start.isZooming, true);
     assert.equal(start.isGlobeShown, true);
-    await waitForLabel(/^A pixel-art scene of .*Paris/);
+    await waitForSceneLabel("Paris");
     assert.equal(await page.textContent("#place-text"), "Paris, France");
     assert.equal(await getPickedView(), "scene");
     await waitForWayEnd();
@@ -284,7 +291,7 @@ describe("the Globe view", () => {
     assert.ok(Math.abs(spotAtPick.x - parisSpot.x) <= 1, `x ${parisSpot.x} to ${spotAtPick.x}`);
     assert.ok(Math.abs(spotAtPick.y - parisSpot.y) <= 1, `y ${parisSpot.y} to ${spotAtPick.y}`);
     assert.equal(await page.evaluate(() => window.nameAtFade), "Paris, France");
-    await waitForLabel(/^A pixel-art scene of .*Paris/);
+    await waitForSceneLabel("Paris");
   });
 
   it("rises out of the scene after G, and zooms out to the globe with the camera still", async () => {
@@ -325,7 +332,7 @@ describe("the Globe view", () => {
     await waitForWayEnd();
     assert.deepEqual(await getWayState(), SCENE_AT_REST);
     assert.equal(await page.evaluate(() => window.sawFade), true);
-    await waitForLabel(new RegExp(`^A pixel-art scene of ${START_CITY.name}`));
+    await waitForSceneLabel(START_CITY.name);
   });
 
   it("turns the way back from where it is after a second G", async () => {
@@ -378,7 +385,7 @@ describe("the Globe view", () => {
       return { isGlobeShown: globeModule.isGlobeShown(), isMoving: cameraModule.isCameraMoving() };
     });
     assert.deepEqual(state, { isGlobeShown: false, isMoving: false });
-    await waitForLabel(/^A pixel-art scene of .*Cairo/);
+    await waitForSceneLabel("Cairo");
     assert.equal(await page.textContent("#place-text"), "Cairo, Egypt");
   });
 
@@ -387,7 +394,7 @@ describe("the Globe view", () => {
     await waitForLabel(/^The Earth from space/);
     // The tools and the tests have values in the address: they open on the scene.
     await page.goto(getServerUrl() + "?hour=12");
-    await waitForLabel(/^A pixel-art scene of /);
+    await waitForSceneLabel();
   });
 
   it("opens a returning visitor on the scene of the saved place", async () => {
@@ -396,7 +403,7 @@ describe("the Globe view", () => {
       localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}'),
     );
     await page.reload();
-    await waitForLabel(/^A pixel-art scene of /);
+    await waitForSceneLabel();
     assert.equal(await page.textContent("#place-home-text"), "You are here");
   });
 
@@ -407,7 +414,7 @@ describe("the Globe view", () => {
     await page.context().grantPermissions(["geolocation"]);
     await page.click("#place");
     await page.click("#place-home");
-    await waitForLabel(/^A pixel-art scene of /);
+    await waitForSceneLabel();
     await waitForOpenTab("tab-scene");
     const saved = await page.evaluate(() => localStorage.getItem("digitalClockPlace"));
     assert.deepEqual(JSON.parse(saved), { latitude: 35.69, longitude: 139.69 });

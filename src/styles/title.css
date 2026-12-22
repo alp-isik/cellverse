@@ -157,6 +157,11 @@ body:not(.resting) .has-scene #scene-name {
   cursor: default;
 }
 
+/* The box of the big digits reaches over the name of the place, and would take its clicks. */
+#clock > * {
+  pointer-events: none;
+}
+
 /* Every digit has the same room, so nothing moves when the minute changes. */
 #time {
   font-size: var(--title-time);
@@ -182,6 +187,10 @@ body:not(.resting) .has-scene #scene-name {
   min-width: 1.35em;
   margin-left: 0.3em;
   font-variant-numeric: tabular-nums;
+}
+
+#time-period:not(:empty) {
+  margin-right: 0.8em;
 }
 
 #time-seconds {

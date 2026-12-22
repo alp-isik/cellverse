@@ -8,7 +8,7 @@
     padding: 0.5rem 0.75rem 0.7rem;
   }
 
-  /* The title takes the room beside the round buttons, so these stand on top of each other. */
+  /* The title takes the room beside the round buttons, so these stand on top of each other, and the arrows point up and down. */
   #globe-button {
     right: var(--corner-gap);
     bottom: calc(var(--corner-gap) + 44px + 10px);
@@ -17,6 +17,17 @@
   #scene-switch {
     right: var(--corner-gap);
     bottom: calc(var(--corner-gap) + 2 * (44px + 10px));
+    flex-direction: column;
+    width: 44px;
+    height: auto;
+  }
+
+  #scene-switch button {
+    margin: 0 -1px;
+  }
+
+  #scene-switch svg {
+    rotate: 90deg;
   }
 
   #title {
