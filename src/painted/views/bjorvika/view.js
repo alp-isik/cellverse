@@ -1,8 +1,6 @@
 // Oslo from the quay Revierkaia: the Opera over the still water of Bjørvika, with the library, the post tower, the Barcode and the
 // Munch museum, and the glass sculpture She Lies. Places are in units, see engine/grid.js.
 
-import { RIVER } from "../../whole/shaders/river.js";
-import { makeLife } from "./life.js";
 import { HORIZON, SHORE_ROW } from "./places.js";
 
 export const bjorvika = {
@@ -13,7 +11,6 @@ export const bjorvika = {
   hasBirds: true,
   // A narrow screen shows the part around this column: the 2 halls of the Opera.
   focus: 290,
-  water: RIVER,
   shallow: [0.13, 0.33, 0.43],
   horizon: HORIZON,
   // The far quay is painted nearer than it is: what stands behind it turns over at its foot.
@@ -31,5 +28,5 @@ export const bjorvika = {
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },
   lamps: [],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

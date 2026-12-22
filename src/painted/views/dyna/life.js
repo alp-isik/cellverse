@@ -24,6 +24,8 @@ import {
   getMeter,
 } from "./places.js";
 
+export { OPEN_FJORD as WATER } from "./water.js";
+
 const getFar = (row) => getDepth(getFloorAway(row, HORIZON));
 const ROCK_FAR = getFar(ROCK_ROW);
 // Boats pass between the rock and the far shore.

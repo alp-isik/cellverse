@@ -9,6 +9,8 @@ import { drawLeaves } from "../../whole/leaves.js";
 import { makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
 
+export { STREAM_WATER as WATER } from "../../whole/shaders/stream.js";
+
 const HORIZON = 262;
 // The bridge hangs between the 2 platforms: where its deck begins and ends, and how deep it hangs, in units.
 const BRIDGE = { left: 151, right: 551, deck: 182.5, sag: 31.5, far: getDepth(0.72) };

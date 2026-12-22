@@ -1,9 +1,6 @@
 // A wide beach, seen from the shallow surf: waves run in, wash back, and leave wet sand that mirrors the sky.
 // Places are in units, see engine/grid.js.
 
-import { SURF } from "../../whole/shaders/surf.js";
-import { makeLife } from "./life.js";
-
 export const beach = {
   id: "beach",
   isWhole: true,
@@ -15,7 +12,6 @@ export const beach = {
   hasSurf: true,
   // A narrow screen shows the part around this column: the edge of the water, where people stand.
   focus: 478,
-  water: SURF,
   // The painted colors of the wet sand and of shallow water, for the waves.
   sand: [0.7, 0.6, 0.6],
   shallow: [0.27, 0.7, 0.72],
@@ -27,5 +23,5 @@ export const beach = {
   lamps: [],
   // How dark the shadows of clouds are.
   cloudShade: 0.3,
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

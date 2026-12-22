@@ -2,7 +2,8 @@
 // Places are in units (u), from the top left. far goes from 0 (at our nose) to 1 (the horizon), see floor.js.
 
 import { WIND_POINTS } from "../../engine/wind.js";
-import { FOG_RISE, SKY_VALUES, TOOLS } from "../../engine/shaders.js";
+import { FOG_RISE, SKY_VALUES } from "../../engine/shader-sky.js";
+import { TOOLS } from "../../engine/shader-tools.js";
 import { FARTHEST, NEAREST } from "../floor.js";
 import { MATERIAL } from "../kinds.js";
 

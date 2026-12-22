@@ -1,5 +1,7 @@
 // What moves at Sognsvann: only the water, the wind in the trees and the mist. Nobody is there but us.
 
+export { FOREST_LAKE as WATER } from "./water.js";
+
 export function makeLife() {
   function draw({ time, season }) {
     // Small waves lap at the beach. Under the ice it is quiet.

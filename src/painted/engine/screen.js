@@ -4,7 +4,8 @@
 import { makeCityTextures } from "./city-textures.js";
 import { CLOUD_PROGRAMS, makeCloudMaker } from "./cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "./graphics.js";
-import { CORNERS, LAMPS, PAINT, PATHS, RINGS, SHOW } from "./shaders.js";
+import { CORNERS, SHOW } from "./shader-tools.js";
+import { LAMPS, PAINT, PATHS, RINGS } from "./shaders.js";
 import { sendStars } from "./star-sky.js";
 
 const TABLE_SIZE = 256;

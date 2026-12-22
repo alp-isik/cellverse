@@ -2,9 +2,6 @@
 // seen from an old terrace with one very old olive tree. It is green in the mild winter, full of flowers in spring and gold
 // in the dry summer. Places are in units, see engine/grid.js.
 
-import { STREAM_WATER } from "../../whole/shaders/stream.js";
-import { makeLife } from "./life.js";
-
 export const hills = {
   id: "hills",
   isWhole: true,
@@ -16,7 +13,6 @@ export const hills = {
   // A narrow screen shows the part around this column: the village, the windmill and the lane.
   focus: 262,
   // There is no water in it, but every view names one.
-  water: STREAM_WATER,
   // The terrace and the valley are one level floor. The sun goes down behind the hills, higher in the picture.
   horizon: 148,
   skyRow: 88,
@@ -36,5 +32,5 @@ export const hills = {
     { x: 300, y: 142, radius: 26, power: 0.5 },
   ],
   cloudShade: 0.8,
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

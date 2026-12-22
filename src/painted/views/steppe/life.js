@@ -39,6 +39,8 @@ import {
 import { makeSteppeVisitors } from "./visits.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
+export { FOUNTAIN as WATER } from "../../whole/shaders/fountain.js";
+
 // When each of them is there, in months (see calendar.js).
 const STORKS = [2.8, 8];
 const YOUNG_STORKS = [4.4, 7.2];

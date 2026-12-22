@@ -1,9 +1,6 @@
 // Sognsvann, a forest lake at the edge of Oslo, from its south beach: the islet with its pines and birches, the wooded hills of
 // Nordmarka, and an old pine at our side. No lamp and no house stands here. Places are in units, see engine/grid.js.
 
-import { makeLife } from "./life.js";
-import { FOREST_LAKE } from "./water.js";
-
 export const sognsvann = {
   id: "sognsvann",
   isWhole: true,
@@ -11,7 +8,6 @@ export const sognsvann = {
   hasLooseTwigs: true,
   // A narrow screen shows the part around this column: the islet and the open lake.
   focus: 190,
-  water: FOREST_LAKE,
   shallow: [0.12, 0.27, 0.33],
   sand: [0.74, 0.6, 0.44],
   horizon: 192.5,
@@ -29,5 +25,5 @@ export const sognsvann = {
   snowNeedsCold: true,
   isFreshWater: true,
   lamps: [],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

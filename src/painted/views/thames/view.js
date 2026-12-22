@@ -2,8 +2,6 @@
 // lies beyond the left edge), the Houses of Parliament, Big Ben and Portcullis House, under a big plane tree. Places are in
 // units, see engine/grid.js.
 
-import { RIVER } from "../../whole/shaders/river.js";
-import { makeLife } from "./life.js";
 import { HORIZON, RIVER as RIVER_LEVEL } from "./places.js";
 
 export const thames = {
@@ -14,7 +12,6 @@ export const thames = {
   hasBirds: true,
   // A narrow screen shows the part around this column: Big Ben, the end of the bridge and a lamp.
   focus: 372,
-  water: RIVER,
   waterLevel: RIVER_LEVEL,
   // The brown green of the river.
   shallow: [0.27, 0.35, 0.33],
@@ -41,5 +38,5 @@ export const thames = {
     { x: 300, y: 212, radius: 90, power: 0.36 },
     { x: 540, y: 212, radius: 90, power: 0.34 },
   ],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

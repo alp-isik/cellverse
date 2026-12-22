@@ -9,6 +9,8 @@ import { drawSmoke } from "../../whole/smoke.js";
 import { makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
 
+export { WATERFALL as WATER } from "../../whole/shaders/stream.js";
+
 const HORIZON = 23;
 // How high we stand over the floor that the slope is, in meters.
 const EYE = 12.6;

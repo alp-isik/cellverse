@@ -42,9 +42,13 @@ async function startTestServer(testScriptFile) {
 // Starts Chrome without a window. Playwright uses the installed Chrome, or CHROME_PATH when it is set.
 // Without the graphics card, Chrome draws the canvas the same way in every run. With it, faded
 // parts (like the joins) can differ by a few pixels between runs.
-// withGraphicsCard: for the speed of the painted views, which need it.
-function startChrome({ withGraphicsCard = false } = {}) {
+// withGraphicsCard: for the speed of the painted views, which need it. isLikePhone: the card gets its programs through Vulkan,
+// like on an Android phone, and not through Direct3D, which needs seconds for them.
+function startChrome({ withGraphicsCard = false, isLikePhone = false } = {}) {
   const args = withGraphicsCard ? ["--enable-gpu", "--ignore-gpu-blocklist"] : ["--disable-gpu"];
+  if (isLikePhone) {
+    args.push("--use-angle=vulkan");
+  }
   if (process.env.CHROME_PATH !== undefined) {
     return chromium.launch({ executablePath: process.env.CHROME_PATH, args });
   }
@@ -59,7 +63,11 @@ function startChrome({ withGraphicsCard = false } = {}) {
 // a city search) answers it with its own page.route, which comes before this rule. Without them the
 // page shows no weather, and takes the climate and the land from the files of the page.
 function isOutsideRequest(url) {
-  const hostname = new URL(url).hostname;
+  const { protocol, hostname } = new URL(url);
+  // A small file that the build put into the code itself.
+  if (protocol === "data:") {
+    return false;
+  }
   if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]") {
     return false;
   }

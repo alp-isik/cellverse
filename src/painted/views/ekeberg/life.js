@@ -25,6 +25,8 @@ import {
   getMeter,
 } from "./places.js";
 
+export { RIVER as WATER } from "../../whole/shaders/river.js";
+
 const getFar = (row) => getDepth(getFloorAway(row, HORIZON));
 
 // Boats go over the bay behind Sørenga: they come from the open fjord at the left and disappear behind the Opera, or come out from

@@ -1,8 +1,6 @@
 // Oslo from the air behind the ski jump of Holmenkollen, 416 m over the sea: the jump, the ski stadium and the old wooden chapel in the
 // wood, and below them the city and the fjord. Places are in units, see engine/grid.js.
 
-import { RIVER } from "../../whole/shaders/river.js";
-import { makeLife } from "./life.js";
 import { HORIZON } from "./places.js";
 
 export const holmenkollen = {
@@ -12,7 +10,6 @@ export const holmenkollen = {
   hasBirds: true,
   // A narrow screen shows the part around this column: the tower of the jump.
   focus: 275,
-  water: RIVER,
   // The fjord far below us is as blue as the air before it.
   shallow: [0.22, 0.47, 0.64],
   horizon: HORIZON,
@@ -32,5 +29,5 @@ export const holmenkollen = {
   lamps: [],
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

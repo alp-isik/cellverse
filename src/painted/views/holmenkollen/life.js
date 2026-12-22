@@ -8,6 +8,8 @@ import { makeGulls } from "../../whole/gulls.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { FLAG, FLOODLIT, HORIZON, MASTS, PERCHES, WOOD } from "./places.js";
 
+export { RIVER as WATER } from "../../whole/shaders/river.js";
+
 // The sky glows over the middle of the city.
 const CITY_GLOW = { columns: [330, 500, 620], y: 122, radius: 240 };
 const WHITE = [0.92, 0.96, 1];

@@ -2,8 +2,6 @@
 // boulders in front. The place picks what stands behind the bay: the mountains and the glacier of a fjord, the ice cliff of
 // Antarctica, or only the horizon. Places are in units, see engine/grid.js.
 
-import { ICE_SEA } from "../../whole/shaders/ice.js";
-import { makeLife } from "./life.js";
 import { HORIZON } from "./places.js";
 
 export const tundra = {
@@ -13,7 +11,6 @@ export const tundra = {
   isTundra: true,
   // A narrow screen shows the part around this column: the iceberg.
   focus: 420,
-  water: ICE_SEA,
   horizon: HORIZON,
   // A big city stands on the far shore of its lake, like Norilsk.
   city: { left: 310, foot: 142, width: 210, away: 40, haze: 0.45, mirror: 0.4 },
@@ -23,5 +20,5 @@ export const tundra = {
   mist: 0.5,
   lamps: [],
   cloudShade: 1,
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

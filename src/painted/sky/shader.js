@@ -2,7 +2,8 @@
 // dark line of land with the lights of a town, and the weather in front of it.
 // Places are in units (640 x 360), from the top left.
 
-import { FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES, TOOLS } from "../engine/shaders.js";
+import { FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "../engine/shader-sky.js";
+import { TOOLS } from "../engine/shader-tools.js";
 import { WIND_POINTS } from "../engine/wind.js";
 
 export const HORIZON = 304;

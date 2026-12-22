@@ -1,9 +1,6 @@
 // The fjord with the lighthouse, from the top of a high cliff: deep water far below, a white lighthouse on a lonely
 // rock, 3 red boathouses, and stairs that go down to them. Places are in units, see engine/grid.js.
 
-import { SEA } from "../../whole/shaders/sea.js";
-import { makeLife } from "./life.js";
-
 export const fjord = {
   id: "fjord",
   isWhole: true,
@@ -12,7 +9,6 @@ export const fjord = {
   hasHighTops: true,
   // A narrow screen shows the part around this column: the lighthouse and the boathouses.
   focus: 258,
-  water: SEA,
   // A painting of a real place says which way it looks, in degrees: compass: { middle: 241, wide: 65 }. Without it, as here, it
   // looks to the noon sun, see getPlaceInPicture in world/sky/sun.js.
   horizon: 33,
@@ -25,5 +21,5 @@ export const fjord = {
     { x: 208, y: 100, radius: 26, power: 0.5 },
     { x: 392, y: 300, radius: 46, power: 0.9 },
   ],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

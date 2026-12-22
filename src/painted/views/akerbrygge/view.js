@@ -1,8 +1,6 @@
 // Oslo from the wooden steps of Aker Brygge: brick houses and the old shipyard hall, the lighthouse and the clock tower, floating
 // saunas on their docks, and over the water the City Hall and the rampart of Akershus. Places are in units, see engine/grid.js.
 
-import { RIVER } from "../../whole/shaders/river.js";
-import { makeLife } from "./life.js";
 import { FAR_ROW, HORIZON, POLES } from "./places.js";
 
 export const akerbrygge = {
@@ -13,7 +11,6 @@ export const akerbrygge = {
   hasBirds: true,
   // A narrow screen shows the part around this column: the lighthouse, the City Hall and the clock tower.
   focus: 236,
-  water: RIVER,
   shallow: [0.13, 0.31, 0.39],
   horizon: HORIZON,
   // The far quays are painted nearer than they are: what stands behind them turns over at their foot.
@@ -41,5 +38,5 @@ export const akerbrygge = {
     { x: 26, y: 212, radius: 50, power: 0.4 },
     { x: 104, y: 200, radius: 36, power: 0.32 },
   ],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

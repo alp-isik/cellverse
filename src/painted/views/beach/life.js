@@ -12,6 +12,8 @@ import { makePuppets } from "../../puppets/puppets.js";
 import { EYE, HORIZON, getShore } from "./places.js";
 import { makeBeachVisitors } from "./visits.js";
 
+export { SURF as WATER } from "../../whole/shaders/surf.js";
+
 // The big wave stands on the row of foam that comes in with it: how that row lies at the left edge (see big-wave.js).
 const WAVE_WAY = { reach: 205, horizon: HORIZON, tilt: -0.055 };
 

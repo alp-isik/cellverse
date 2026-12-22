@@ -27,6 +27,8 @@ import {
   getMeter,
 } from "./places.js";
 
+export { RIVER as WATER } from "../../whole/shaders/river.js";
+
 const HAND = [0.12, 0.11, 0.14];
 const GOLD = [0.93, 0.74, 0.3];
 // The spotlights on the poles are whiter than the old lamps.

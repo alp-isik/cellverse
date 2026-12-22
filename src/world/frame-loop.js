@@ -10,6 +10,8 @@ import {
   getWorldSeconds,
   startAtTestHour,
 } from "../core/time.js";
+import { prepareWhenIdle } from "../core/idle.js";
+import { getTestValue } from "../core/test-values.js";
 import { getFramesPerSecond } from "./frame-rate.js";
 import {
   HEIGHT,
@@ -52,7 +54,7 @@ import {
   updateCamera,
 } from "./camera.js";
 import { drawWorld, skyLayer } from "./world-view.js";
-import { startWeather } from "./weather/weather.js";
+import { isWeatherKnown, startWeather } from "./weather/weather.js";
 import {
   addWeatherToSky,
   drawWeatherInFront,
@@ -76,7 +78,7 @@ import {
   startGlobeZoom,
   updateGlobeTransition,
 } from "./globe/globe.js";
-import { hidePaintedGlobe } from "./globe/painted-globe.js";
+import { hidePaintedGlobe, isPaintedGlobeFine } from "./globe/painted-globe.js";
 import {
   drawPainted,
   hasPaintedFailed,
@@ -86,13 +88,8 @@ import {
 import { getPaintedScene } from "../painted/painted-scenes.js";
 import { getPaintedState } from "../painted/painted-state.js";
 import { playSound } from "../painted/sound.js";
-import {
-  fadeDrawnPicture,
-  clearDrawnPicture,
-  hasShownScene,
-  isPictureChanging,
-  showKind,
-} from "./picture-change.js";
+import { fadeDrawnPicture, hasShownScene, isPictureChanging, showKind } from "./picture-change.js";
+import { clearOverPainting, noteSkyStandsIn } from "./sky-stand-in.js";
 import { isDraggingGlobe } from "../ui/globe-drag.js";
 import { placeCityButtons } from "../ui/globe-city-buttons.js";
 
@@ -169,11 +166,12 @@ function drawSkyLayer(sky, time) {
 // isWaiting: the facts of the place are not in yet.
 function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
   const isGlobeFull = getGlobeShareOnScreen() >= 1;
-  if (isWaiting && hasShownScene() && getGlobeShareOnScreen() === 0) {
-    // The last picture stays.
-    return;
-  }
   if (isWaiting || !isPaintedReady(painted.view)) {
+    if (hasShownScene() && getGlobeShareOnScreen() === 0) {
+      // The last picture stays until the next one is there.
+      return;
+    }
+    noteSkyStandsIn();
     drawSky(sky.skyColors);
     ctx.fillStyle = sky.skyColors.bands.at(-1);
     ctx.fillRect(0, HORIZON_Y, WIDTH, HEIGHT - HORIZON_Y);
@@ -194,7 +192,7 @@ function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
   if (isPictureChanging()) {
     fadeDrawnPicture(realTime);
   } else {
-    clearDrawnPicture();
+    clearOverPainting(realTime, getGlobeShareOnScreen() > 0);
   }
   drawGlobeOver();
   showPicture("painted", picture);
@@ -202,22 +200,22 @@ function drawPaintedWorld(painted, sky, { time, realTime, isWaiting }) {
 }
 
 // The facts of a place come in a moment after the page opens, or after the place changes. A painted picture waits for
-// them, but not for long: without them, the view and the season are a guess.
+// them, but not for long: without them, the view and the season are a guess. The weather comes from another host, so the wait
+// for it is shorter.
 const WAIT_FOR_FACTS_SECONDS = 4;
+const WAIT_FOR_WEATHER_SECONDS = 2;
 let waiting = { placeKey: "", since: 0 };
 
 function isWaitingForFacts(realTime) {
-  if (arePlaceFactsRead()) {
-    return false;
-  }
   const placeKey = getPlaceKey(place.latitude, place.longitude);
   if (placeKey !== waiting.placeKey) {
     waiting = { placeKey, since: realTime };
   }
-  if (realTime - waiting.since < WAIT_FOR_FACTS_SECONDS) {
-    return true;
+  const waited = realTime - waiting.since;
+  if (!arePlaceFactsRead()) {
+    return waited < WAIT_FOR_FACTS_SECONDS;
   }
-  return false;
+  return !isWeatherKnown() && waited < WAIT_FOR_WEATHER_SECONDS;
 }
 
 // Moves the camera to where it is now, and puts the layers on the screen (see camera.js and
@@ -318,7 +316,7 @@ function arePlaceFactsRead() {
 
 // True when the scene of the place can be drawn: its facts are in, and the art of its painted view, if it has one.
 function isSceneOfPlaceReady() {
-  if (!arePlaceFactsRead()) {
+  if (!arePlaceFactsRead() || isWaitingForFacts(performance.now() / 1000)) {
     return false;
   }
   const painted = getPaintedScene(getSceneOfSeason(getSeason(getPageTime())));
@@ -326,6 +324,17 @@ function isSceneOfPlaceReady() {
     return false;
   }
   return true;
+}
+
+// While the globe shows and has all its maps, the scene of the place loads under it, so the way there finds it.
+const PREPARE_EVERY_SECONDS = 1;
+let lastPreparedAt = -Infinity;
+
+function prepareSceneOfPlace(realTime) {
+  if (isPaintedGlobeFine() && realTime - lastPreparedAt > PREPARE_EVERY_SECONDS) {
+    lastPreparedAt = realTime;
+    prepareWhenIdle(isSceneOfPlaceReady);
+  }
 }
 
 // Draws the sky and the scenes on their layers again, and puts them on the screen. In the Globe view
@@ -347,6 +356,7 @@ export function drawFrame() {
     const globeCanvas = drawGlobe(getPageTime(), 1, isPlainPixels(getLook()));
     placeCityButtons();
     showPicture("globe", null, globeCanvas);
+    prepareSceneOfPlace(lastLayerTime);
     playSound(null);
     return;
   }
@@ -362,9 +372,9 @@ function drawScene() {
   const sky = getSkyState(now, time);
   lastLayerTime = realTime;
   updateCamera(getSeason(now), realTime);
-  const painted = getPaintedScene(getSceneInView());
   // The wait comes first: a question for a view starts to load its art, and a guess can be the wrong view.
-  const isWaiting = painted !== null && isWaitingForFacts(realTime);
+  const isWaiting = getTestValue("painted") !== "off" && isWaitingForFacts(realTime);
+  const painted = isWaiting ? null : getPaintedScene(getSceneInView());
   if (isWaiting || (painted !== null && !hasPaintedFailed(painted.view))) {
     drawPaintedWorld(painted, sky, { time, realTime, isWaiting });
     return;

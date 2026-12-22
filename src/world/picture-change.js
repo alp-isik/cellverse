@@ -48,7 +48,3 @@ export function fadeDrawnPicture(realTime) {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.restore();
 }
-
-export function clearDrawnPicture() {
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
-}

@@ -8,6 +8,9 @@ import { drawLeaves } from "../../whole/leaves.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { CHIMNEYS, LAMPS } from "./places.js";
 
+// There is no water, only stones that get wet.
+export { RIVER as WATER } from "../../whole/shaders/river.js";
+
 const CITY_GLOW = { columns: [260, 400], y: 186, radius: 230 };
 // The light of each lamp on the walls, the plants and the stones near it. The list ends with a lamp that has no reach.
 const LIGHT_POOLS = [

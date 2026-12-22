@@ -12,6 +12,8 @@ import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay } from "../../whole/strolls.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
+export { POND as WATER } from "../../whole/shaders/pond.js";
+
 const HORIZON = 121;
 // How high our eyes are over the river, and over the deck of the tower, in meters.
 const RIVER_EYE = 47;

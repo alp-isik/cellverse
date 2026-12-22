@@ -5,6 +5,8 @@ import { getNoise, getRandom, step } from "../../engine/math.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawLeaves } from "../../whole/leaves.js";
 
+export { FALLS as WATER } from "./water.js";
+
 // Where the falls come down: the middle of each one, how wide it is, and how many clouds of drops it throws up.
 const FEET = [
   { x: 160, wide: 50, puffs: 3 },

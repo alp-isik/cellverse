@@ -7,17 +7,13 @@ import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js
 import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
 import { makePuppets } from "../../puppets/puppets.js";
-import { EYE, HORIZON, SEAT } from "./places.js";
+import { EYE, HORIZON, LAMPS, SEAT } from "./places.js";
 import { makeHarbourVisitors } from "./visits.js";
+
+export { HARBOUR as WATER } from "../../whole/shaders/harbour.js";
 
 const WARM = [1, 0.74, 0.38];
 
-// The street lamps: the middle of the glass, the row of the foot, how far the light reaches, and the size of its glow.
-export const LAMPS = [
-  { x: 89, y: 96, foot: 300, reach: 120, glow: 30 },
-  { x: 166.5, y: 165, foot: 258, reach: 62, glow: 16 },
-  { x: 192.5, y: 193.5, foot: 242, reach: 36, glow: 9 },
-];
 // The columns of the lights along the far shore, and their row.
 const SHORE_LIGHTS = [148, 176, 206, 247, 262, 291, 322, 349, 371];
 const SHORE_ROW = 227.5;

@@ -1,7 +1,7 @@
 // Paints everything that stands still: the big painting in the light of the hour, with its season, the wind in its
 // leaves, and its water. It also writes how far each pixel is, so a figure can walk behind a rock.
 
-import { CITY } from "../../engine/shaders.js";
+import { CITY } from "../../engine/shader-sky.js";
 import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
