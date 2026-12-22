@@ -539,6 +539,31 @@ export function isSteppeWith(monthTemperatures, monthRain, place) {
   );
 }
 
+// The high dry land lies over the last tree: the Andes from Colombia to the Puna, and Tibet with Ladakh and the Pamirs. Each
+// one is a box in degrees, and from this height on, in meters, the land is bare grass and stones.
+const HIGH_LANDS = [
+  { south: -28, north: 8, west: -80, east: -64 },
+  { south: 27, north: 40, west: 66, east: 104 },
+];
+const HIGH_FROM_M = 2200;
+// The cold deserts at the foot of those mountains, around the Taklamakan, like Kashgar: as bare as the passes over them. They
+// get less rain than this share of the limit of the dry climates. The grass land north of them is the steppe.
+const COLD_DESERT = { south: 35, north: 43.5, west: 73, east: 95.5 };
+const COLD_DESERT_RAIN = 0.6;
+
+// True when these month means, month rain in mm and height make the high dry land at a place, like La Paz, Cusco, Lhasa, Leh or
+// Kashgar. place: { latitude, longitude, heightM }.
+export function isHighLandWith(monthTemperatures, monthRain, place) {
+  if (place.heightM >= HIGH_FROM_M && HIGH_LANDS.some((box) => isInBox(place, box))) {
+    return true;
+  }
+  if (monthRain === null || !isInBox(place, COLD_DESERT)) {
+    return false;
+  }
+  const yearRain = monthRain.reduce((sum, rain) => sum + rain, 0);
+  return yearRain < COLD_DESERT_RAIN * getDryLimitMm(monthTemperatures, monthRain);
+}
+
 // A forest of old oaks with moss and ferns, like in Norway, Germany or Japan: warm enough in summer, not hot all year,
 // not the cold taiga with its thin spruces, and with rain enough for big trees.
 const LEAFY_WARMEST_FROM = 14;

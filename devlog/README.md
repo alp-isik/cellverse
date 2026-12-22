@@ -93,6 +93,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 85  | 2026-12-22 | [An oasis under a giant dune](#85-an-oasis-under-a-giant-dune)                                                              |
 | 86  | 2026-12-22 | [Skylines that belong to the land](#86-skylines-that-belong-to-the-land)                                                    |
 | 87  | 2026-12-22 | [The wide steppe](#87-the-wide-steppe)                                                                                      |
+| 88  | 2026-12-22 | [A pass at 4000 meters](#88-a-pass-at-4000-meters)                                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -694,3 +695,15 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: a place in the steppe shows it in every season, also a big city, like Ankara, Tehran, Volgograd or Denver. The dry summer of Ankara gave it olive trees before.
 - Changed: the bird that flies from branch to branch and the kite are shared parts now.
 - Learned: a first painting had the right shapes and the wrong grass, like the lawn of a park. The second one kept every shape and changed only the land.
+
+## 88. A pass at 4000 meters
+
+![The high dry land in the Andes after the rains and in the dry season, and in Tibet](images/88-high-dry-land.png)
+
+- Added: a painted high dry land, as around La Paz, Cusco, Lhasa or Leh: one giant ice mountain and hills with stripes of minerals over a turquoise salt lake, a round corral of field stones, and an old cairn on the pass.
+- Added: its year. The grass is green after the rains, in January in La Paz and in August in Lhasa. Then the earth is bare, and the lake leaves a wide crust of salt. In the frost of Tibet the lake turns to ice.
+- Added: a herd with a day of its own. It leaves the corral in the morning, grazes, drinks at the lake at noon and comes home in the evening, with its herder and her dog.
+- Added: llamas, flamingos and a condor in the Andes, yaks, geese, marmots and lines of small flags in Tibet and Ladakh, sheep and two-humped camels at Kashgar, each with its own farm house. A hiker lays a stone on the cairn.
+- Changed: high places in the Andes and in Tibet show it in every season, also a big city and a town by a lake, like Puno. They had a park with spruces or a green valley with cows before.
+- Fixed: at night an owl called and crickets sang in every painted view. Up here only the wind is left.
+- Learned: 2 lands far apart can share one painting, when it holds only what both have. The house, the animals and the flags are pieces that the place picks.

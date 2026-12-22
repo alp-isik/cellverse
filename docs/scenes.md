@@ -4,7 +4,7 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest, the savanna, the rice steps, the dry hills, the rainforest, the oasis and the steppe (`src/painted/painted-scenes.js`).
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe and the high dry land (`src/painted/painted-scenes.js`).
 
 Last update: 2026-12-22.
 
@@ -57,8 +57,8 @@ Last update: 2026-12-22.
 - [ ] Desert coast city: sea, sand, a corniche
 - [x] Steppe, spring to autumn: green, then wide dry grass (painted)
 - [x] Steppe, winter: thin or deep snow, wind (painted)
-- [ ] Cold desert, summer: rocks, bare hills
-- [ ] Cold desert, winter: frost on the rocks
+- [x] Cold desert, summer: rocks, bare hills (painted, as the high dry land)
+- [x] Cold desert, winter: frost on the rocks, an icy lake (painted)
 
 ## Cold and polar (Tromsø, Yakutsk, Nuuk, Antarctica)
 
@@ -70,5 +70,5 @@ Last update: 2026-12-22.
 
 ## High land (La Paz, Quito, Lhasa, Addis Ababa)
 
-- [ ] High plateau, dry season: bare slopes, thin air
-- [ ] High plateau, wet season: green slopes, low clouds
+- [x] High plateau, dry season: bare earth, a crust of salt (painted, in the Andes and in Tibet)
+- [x] High plateau, wet season: green grass (painted, in the Andes and in Tibet)

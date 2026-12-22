@@ -1,12 +1,13 @@
 // Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach, the
-// harbour, the mountain valley, the savanna, the rice steps, the dry hills, the rainforest, the oasis or the steppe. The
-// scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate of the place give
-// the view. The other scenes are drawn in code.
+// harbour, the mountain valley, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe or the
+// high dry land. The scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate
+// of the place give the view. The other scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
 
 import { getTestValue } from "../core/test-values.js";
 import {
   hasCoolSummerAt,
+  hasHighLandAt,
   hasLeafyForestAt,
   hasOliveLandAt,
   hasSavannaAt,
@@ -22,6 +23,7 @@ import { desert } from "./views/desert/view.js";
 import { fjord } from "./views/fjord/view.js";
 import { forest } from "./views/forest/view.js";
 import { harbour } from "./views/harbour/view.js";
+import { highland } from "./views/highland/view.js";
 import { hills } from "./views/hills/view.js";
 import { lake } from "./views/lake/view.js";
 import { rainforest } from "./views/rainforest/view.js";
@@ -43,6 +45,7 @@ const VIEWS = {
   rainforest,
   desert,
   steppe,
+  highland,
 };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
@@ -103,7 +106,7 @@ function isHarbourTown(city) {
 // a skyline too, on its horizon. The rice steps have none, but no spruces grow in Kandy or Chiang Mai. A town by the sea
 // shows its harbour, and in summer the beach. Where olive trees grow, the dry hills take the place of the lake park, also
 // in a big city: they have a skyline. The steppe has one too. It comes before the hills, because its cold winter kills
-// olive trees.
+// olive trees. The high dry land comes before all of them, also by a lake, because it has one: Puno lies at Lake Titicaca.
 function pickView(sceneName) {
   const isCity = isBigCity(place.city);
   const land = getLandAt(place.latitude, place.longitude);
@@ -112,6 +115,9 @@ function pickView(sceneName) {
   // A view that is one whole painting needs the graphics card.
   if (!hasGraphicsCard()) {
     return isSeaScene || ONLY_WHOLE.includes(sceneName) ? null : lake;
+  }
+  if (hasHighLandAt(place.latitude, place.longitude)) {
+    return highland;
   }
   if (sceneName === "harbour") {
     return harbour;

@@ -23,6 +23,7 @@ import { getPaintedSetting } from "./painted-settings.js";
 import {
   getDryness,
   getGreenWinterStage,
+  getHighLandYear,
   getLowWater,
   getNorthMonth,
   getSeasonShare,
@@ -87,6 +88,7 @@ function getPaintedDate() {
 function getPaintedStage(view, season, { month, dayShare }) {
   // A mild winter is a winter in the climate.
   const climateSeason = season === "mildWinter" ? "winter" : season;
+  const freshSnow = getSnowfallShare() * MOST_FRESH_SNOW;
   if (view.followsRiver) {
     const monthRain = getMonthRainAt(place.latitude, place.longitude);
     return { at: SUMMER, dry: monthRain === null ? 0 : getLowWater(monthRain, month, dayShare) };
@@ -100,13 +102,22 @@ function getPaintedStage(view, season, { month, dayShare }) {
     return {
       at: getGreenWinterStage(getNorthMonth(month, dayShare, place.latitude)),
       ...dryness,
-      snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
+      snowfall: freshSnow,
     };
+  }
+  if (view.isHighLand) {
+    const temperatures = getMonthTemperaturesAt(place.latitude, place.longitude);
+    const monthRain = getMonthRainAt(place.latitude, place.longitude);
+    if (temperatures === null || monthRain === null) {
+      return { at: SUMMER, snowfall: freshSnow };
+    }
+    const year = getHighLandYear(temperatures, monthRain, place, month, dayShare);
+    return { ...year, snowfall: Math.max(year.snowfall, freshSnow) };
   }
   if (view.isWarmAllYear) {
     return {
       at: season === "winter" ? WARM_WINTER : SUMMER,
-      snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
+      snowfall: freshSnow,
     };
   }
   const share = getSeasonShare(
@@ -126,13 +137,13 @@ function getPaintedStage(view, season, { month, dayShare }) {
       // Also a winter that is mild by its mean temperature has snow there.
       at: Math.min(mostSnow, getStage(climateSeason, share)),
       ...grass,
-      snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
+      snowfall: freshSnow,
     };
   }
   return {
     at: getStage(season, share),
     isMild: season === "mildWinter",
-    snowfall: getSnowfallShare() * MOST_FRESH_SNOW,
+    snowfall: freshSnow,
     // Only the sea stays open: a lake and a river freeze.
     canFreeze: getShownWaterKind() !== "sea",
   };

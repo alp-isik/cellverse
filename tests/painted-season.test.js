@@ -5,6 +5,7 @@ import { getSeason } from "../src/painted/engine/season.js";
 import {
   getDryness,
   getGreenWinterStage,
+  getHighLandYear,
   getLowWater,
   getNorthMonth,
   getSeasonShare,
@@ -213,5 +214,58 @@ describe("getSteppeYear", () => {
     const south = ANKARA.map(turn);
     expect(getMiddle(south, 9).dry).toBe(0);
     expect(getMiddle(south, 0).dry).toBe(1);
+  });
+});
+
+describe("getHighLandYear", () => {
+  // From the climate grid, like in climate.test.js.
+  const LA_PAZ = [
+    [9, 9, 9, 8, 8, 7, 6, 7, 8, 9, 10, 10],
+    [144, 132, 108, 52, 24, 16, 20, 24, 40, 68, 64, 132],
+    { latitude: -16.5, longitude: -68.15 },
+  ];
+  const LHASA = [
+    [-4, 0, 3, 7, 12, 17, 17, 16, 14, 8, 1, -1],
+    [12, 12, 32, 60, 80, 120, 200, 172, 144, 68, 20, 16],
+    { latitude: 29.65, longitude: 91.1 },
+  ];
+  // The grid has much more rain than really falls in Leh.
+  const LEH = [
+    [-15, -12, -8, -4, 1, 7, 14, 16, 10, 1, -8, -14],
+    [32, 48, 40, 48, 48, 48, 48, 60, 44, 20, 28, 20],
+    { latitude: 34.16, longitude: 77.58 },
+  ];
+  const BOGOTA = [
+    [14, 14, 14, 14, 14, 13, 13, 13, 14, 14, 14, 14],
+    [80, 120, 156, 196, 132, 64, 60, 36, 44, 124, 172, 96],
+    { latitude: 4.61, longitude: -74.08 },
+  ];
+  const getMiddle = (place, month) => getHighLandYear(...place, month, 0.5);
+
+  it("is green in the rainy months, which are January in La Paz and August in Lhasa", () => {
+    expect(getMiddle(LA_PAZ, 0).dry).toBe(0);
+    expect(getMiddle(LA_PAZ, 6).dry).toBe(1);
+    expect(getMiddle(LHASA, 0).dry).toBe(1);
+    expect(getMiddle(LHASA, 7).dry).toBe(0);
+  });
+
+  it("is bare all year in the rain shadow of Ladakh, and never bare near the equator", () => {
+    for (let month = 0; month < 12; month++) {
+      expect(getMiddle(LEH, month).dry).toBe(1);
+      expect(getMiddle(BOGOTA, month).dry).toBeLessThan(0.3);
+    }
+  });
+
+  it("freezes the lake in Leh, a bit of it in Lhasa and never in La Paz", () => {
+    expect(getMiddle(LEH, 0).frost).toBe(1);
+    expect(getMiddle(LHASA, 0).frost).toBeGreaterThan(0);
+    expect(getMiddle(LHASA, 0).frost).toBeLessThan(0.3);
+    expect(getMiddle(LA_PAZ, 6).frost).toBe(0);
+  });
+
+  it("has only thin snow in the dry frost of Leh, and none in La Paz", () => {
+    expect(getMiddle(LEH, 0).snowfall).toBeGreaterThan(0);
+    expect(getMiddle(LEH, 0).snowfall).toBeLessThan(0.3);
+    expect(getMiddle(LA_PAZ, 6).snowfall).toBe(0);
   });
 });

@@ -162,6 +162,26 @@ function getPaintedCases() {
   add("steppe-mongolia", { ...mongolia, date: "2026-07-12", hour: 18 });
   add("steppe-mongolia-winter", { ...mongolia, date: "2026-01-20", hour: 11 });
   add("steppe-ankara", { ...plain, date: "2026-06-10", hour: 12, skyline: "TR/Ankara" });
+  // The high dry land, with the real climate of each place: green in February and bare in August in the Andes, green in
+  // August and white in January in Tibet, and never green in Kashgar.
+  const pass = { view: "highland", population: 5000 };
+  const puna = { ...pass, at: "-16.5,-68.15", zone: "America/La_Paz", place: "BO/Achacachi" };
+  const tibet = { ...pass, at: "31,91.1", zone: "Asia/Shanghai", place: "CN/Damxung" };
+  const oasisTown = { ...pass, at: "39.47,75.99", zone: "Asia/Shanghai", place: "CN/Kashgar" };
+  add("highland-green", { ...puna, date: "2026-02-10", hour: 10 });
+  add("highland-dry", { ...puna, date: "2026-08-10", hour: 14 });
+  add("highland-dusk", { ...puna, date: "2026-05-20", hour: 17.9 });
+  add("highland-night", { ...puna, date: "2026-08-10", hour: 21 });
+  add("highland-rain", { ...puna, date: "2026-01-20", hour: 13, weather: "rain" });
+  add("highland-fog", { ...puna, date: "2026-02-20", hour: 8, weather: "fog" });
+  add("highland-overcast", { ...puna, date: "2026-10-20", hour: 12, weather: "overcast" });
+  add("highland-pixel", { ...puna, date: "2026-02-10", hour: 16, quality: "pixel" });
+  add("highland-tibet", { ...tibet, date: "2026-08-10", hour: 17 });
+  add("highland-tibet-dawn", { ...tibet, date: "2026-07-10", hour: 6.95 });
+  add("highland-tibet-winter", { ...tibet, date: "2026-01-15", hour: 13 });
+  add("highland-tibet-snow", { ...tibet, date: "2026-11-15", hour: 11, weather: "snow" });
+  add("highland-kashgar", { ...oasisTown, date: "2026-05-10", hour: 15 });
+  add("highland-la-paz", { ...puna, date: "2026-06-10", hour: 20, skyline: "BO/La Paz" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

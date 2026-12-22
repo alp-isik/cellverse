@@ -180,7 +180,8 @@ export function setSoundOn(value) {
 
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
 // shows (see painted-state.js and draw in engine/scene.js). info.sounds: how its water sounds now, { volume, hertz,
-// deep }, leaves: how many of them rustle there, and cicadas: how loud they sing. Without it, it sounds like the lake. A
+// deep }, leaves: how many of them rustle there, and cicadas: how loud they sing.
+// isSilentNight: no crickets and no owl live there. Without it, it sounds like the lake. A
 // drawn scene and the globe are quiet: state is null.
 export function playSound(state, info = null) {
   if (!isOn || audio === null) {
@@ -214,7 +215,9 @@ export function playSound(state, info = null) {
   glide(beds.rain.gain.gain, 0.3 * weather.rain);
   glide(beds.rainLow.gain.gain, 0.34 * weather.rain);
   glide(beds.cicadas.gain.gain, 0.16 * (info.sounds?.cicadas ?? 0), 0.7);
-  playSmall({ time, hour, weather, isWarm: season.isWarm });
+  if (!info.sounds?.isSilentNight) {
+    playSmall({ time, hour, weather, isWarm: season.isWarm });
+  }
 }
 
 // Small waves that come and go at the shore, never in the same beat.

@@ -5,6 +5,7 @@ import { getPaintedScene } from "../src/painted/painted-scenes.js";
 import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
 import {
   hasCoolSummerAt,
+  hasHighLandAt,
   hasLeafyForestAt,
   hasOliveLandAt,
   hasRiceLandAt,
@@ -18,6 +19,7 @@ vi.mock("../src/painted/painted-pictures.js", () => ({ hasGraphicsCard: vi.fn() 
 vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),
   hasCoolSummerAt: vi.fn(),
+  hasHighLandAt: vi.fn(),
   hasLeafyForestAt: vi.fn(),
   hasOliveLandAt: vi.fn(),
   hasRiceLandAt: vi.fn(),
@@ -47,6 +49,7 @@ describe("getPaintedScene", () => {
   beforeEach(() => {
     hasGraphicsCard.mockReturnValue(true);
     hasCoolSummerAt.mockReturnValue(true);
+    hasHighLandAt.mockReturnValue(false);
     hasLeafyForestAt.mockReturnValue(true);
     hasOliveLandAt.mockReturnValue(false);
     hasRiceLandAt.mockReturnValue(false);
@@ -213,6 +216,20 @@ describe("getPaintedScene", () => {
     getLandAt.mockReturnValue(FLAT_COAST);
     place.city = { name: "Town", population: 24000 };
     expect(getViewOf("winter")).toBe("harbour");
+  });
+
+  it("shows the high dry land before all others, also by a lake and in a big city", () => {
+    hasHighLandAt.mockReturnValue(true);
+    hasSteppeAt.mockReturnValue(true);
+    place.city = { name: "La Paz", population: 813000 };
+    for (const land of [INLAND, BY_A_LAKE, MOUNTAINS]) {
+      getLandAt.mockReturnValue(land);
+      for (const name of [...SEASONS, "summerLake"]) {
+        expect(getViewOf(name)).toBe("highland");
+      }
+    }
+    hasGraphicsCard.mockReturnValue(false);
+    expect(getViewOf("winter")).toBe("lake");
   });
 
   it("shows the oasis in the 4 scenes of a hot desert, also in a big city by the sea", () => {

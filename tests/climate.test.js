@@ -8,6 +8,7 @@ import {
   isLeafyForestWith,
   getBeachTreesWith,
   hasDrySummer,
+  isHighLandWith,
   getMiddleMonthOf,
   isHotDesertWith,
   isMediterraneanWith,
@@ -480,6 +481,59 @@ describe("isSavannaWith", () => {
   it("gives none when the rain is not known", () => {
     const { at, temperatures } = WARM_PLACES.nairobi;
     expect(isSavannaWith(temperatures, null, at)).toBe(false);
+  });
+});
+
+describe("isHighLandWith", () => {
+  // From the climate grid and the heights of the land files.
+  const PLACES = {
+    laPaz: {
+      at: { latitude: -16.5, longitude: -68.15, heightM: 4020 },
+      temperatures: [9, 9, 9, 8, 8, 7, 6, 7, 8, 9, 10, 10],
+      rain: [144, 132, 108, 52, 24, 16, 20, 24, 40, 68, 64, 132],
+    },
+    lhasa: {
+      at: { latitude: 29.65, longitude: 91.1, heightM: 3700 },
+      temperatures: [-4, 0, 3, 7, 12, 17, 17, 16, 14, 8, 1, -1],
+      rain: [12, 12, 32, 60, 80, 120, 200, 172, 144, 68, 20, 16],
+    },
+    // Low, but a cold desert at the foot of the Pamirs.
+    kashgar: {
+      at: { latitude: 39.47, longitude: 75.99, heightM: 1300 },
+      temperatures: [-5, 0, 9, 18, 22, 26, 28, 25, 21, 14, 5, -3],
+      rain: [8, 16, 12, 8, 24, 16, 20, 36, 28, 8, 8, 8],
+    },
+    // The grass land north of the mountains is the steppe.
+    urumqi: {
+      at: { latitude: 43.8, longitude: 87.6, heightM: 1000 },
+      temperatures: [-12, -9, 2, 11, 16, 22, 24, 22, 17, 8, -1, -9],
+      rain: [8, 16, 28, 56, 48, 36, 24, 40, 32, 36, 32, 16],
+    },
+    // High, but green and with trees.
+    addisAbaba: {
+      at: { latitude: 9.03, longitude: 38.7, heightM: 2400 },
+      temperatures: [15, 17, 18, 18, 17, 16, 15, 15, 15, 16, 16, 15],
+      rain: [8, 24, 60, 160, 240, 288, 396, 384, 280, 36, 12, 4],
+    },
+    // In the Andes, but in a warm valley.
+    salta: {
+      at: { latitude: -24.79, longitude: -65.41, heightM: 1220 },
+      temperatures: [22, 22, 20, 18, 15, 13, 12, 14, 17, 19, 20, 22],
+      rain: [292, 324, 300, 228, 140, 64, 48, 48, 72, 172, 208, 276],
+    },
+  };
+
+  it("finds the high dry land in La Paz, Lhasa and Kashgar only", () => {
+    const found = Object.entries(PLACES)
+      .filter(([, { at, temperatures, rain }]) => isHighLandWith(temperatures, rain, at))
+      .map(([name]) => name);
+    expect(found).toEqual(["laPaz", "lhasa", "kashgar"]);
+  });
+
+  it("needs only the height where the rain is not known", () => {
+    const { laPaz, kashgar } = PLACES;
+    expect(isHighLandWith(laPaz.temperatures, null, laPaz.at)).toBe(true);
+    expect(isHighLandWith(kashgar.temperatures, null, kashgar.at)).toBe(false);
   });
 });
 

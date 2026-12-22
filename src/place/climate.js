@@ -12,9 +12,11 @@ import { readSavedJson, saveJson } from "../core/storage.js";
 import { getTestValue } from "../core/test-values.js";
 import { NO_FILE } from "./block-files.js";
 import { getGridClimateAt } from "./climate-grid.js";
+import { getGridLandAt } from "./land.js";
 import {
   getBeachTreesWith,
   hasCoolSummerWith,
+  isHighLandWith,
   isHotDesertWith,
   isLeafyForestWith,
   isMediterraneanWith,
@@ -393,6 +395,17 @@ export function hasSavannaAt(latitude, longitude) {
 // True when the place lies in the steppe. False while its climate is not known.
 export function hasSteppeAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, isSteppeWith);
+}
+
+// True when the place lies in the high dry land. False while its climate or its height is not known.
+export function hasHighLandAt(latitude, longitude) {
+  const heightM = getGridLandAt(latitude, longitude)?.heightM;
+  if (heightM === undefined) {
+    return false;
+  }
+  return passesRuleAt(latitude, longitude, (temperatures, rain, spot) =>
+    isHighLandWith(temperatures, rain, { ...spot, heightM }),
+  );
 }
 
 // True when rice grows on flooded fields at the place, all year warm. False while its climate is not known.

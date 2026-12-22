@@ -75,7 +75,7 @@ The browser remembers the time format and the keys.
 - `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
 - `?globe` opens the Globe view. Without `?globe`, only a first visit opens it (see [the Globe view](#the-globe-view)).
 - `?menu=off` leaves the menu and its button out.
-- `?painted=off` shows the drawn scenes in place of the painted ones. `?quality=pixel` and `?camera=drift` pick the quality and the camera. `?view=lake`, `fjord`, `forest`, `beach`, `harbour`, `valley`, `savanna`, `rice`, `hills`, `rainforest`, `desert` or `steppe` shows that view at every place.
+- `?painted=off` shows the drawn scenes in place of the painted ones. `?quality=pixel` and `?camera=drift` pick the quality and the camera. `?view=lake`, `fjord`, `forest`, `beach`, `harbour`, `valley`, `savanna`, `rice`, `hills`, `rainforest`, `desert`, `steppe` or `highland` shows that view at every place.
 - `?frame=off` leaves out the dark plants in the corners of the screen (the foreground frame).
 - `?icons` shows all weather icons big, by day and by night. `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&weather=snow`.

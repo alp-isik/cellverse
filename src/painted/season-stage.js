@@ -202,3 +202,60 @@ export function getSteppeYear(monthTemperatures, monthRain, month, dayShare) {
     mostSnow: THIN_SNOW_STAGE + (DEEP_SNOW_STAGE - THIN_SNOW_STAGE) * deep,
   };
 }
+
+// The high dry land gets green with the rain of a month and of the one before it, in mm, where the month is warm enough for
+// grass, in degrees C.
+const HIGH_GREEN_MM = { from: 35, full: 95 };
+const HIGH_GREEN_WARMTH = { from: 2, full: 6 };
+// It lies in the shadow of the big mountains, and the climate grid has far too much rain there: Ladakh gets about 100 mm a
+// year. It is bare all year.
+const RAIN_SHADOW = { south: 32, north: 37, west: 74, east: 80.5 };
+// Near the equator mist waters the grass of the Andes in every month.
+const PARAMO = { south: -5, west: -80, east: -70 };
+const PARAMO_DRY = 0.2;
+// So much rain and snow in the frozen months, in mm, covers all. Less leaves only white spots.
+const HIGH_SNOW_MM = { from: 60, full: 260 };
+const LEAST_HIGH_SNOW = 0.24;
+// The lake freezes slowly from this many degrees under zero on.
+const LAKE_FROST = { from: 3, full: 10 };
+// The people and the light of the grass: a cool month, or a warm one, see engine/season.js.
+const COOL_STAGE = 0.4;
+const WARM_FROM = 14;
+
+const isBetween = (value, from, to) => value >= from && value <= to;
+const getShare = (value, { from, full }) => clamp((value - from) / (full - from));
+
+// The year of the high dry land: { at, dry, frost, snowfall }. dry goes from 0 (green after the rains) to 1 (bare), frost from 0
+// to 1 (the lake is ice), and snowfall is the snow that lies there. month counts from 0, and dayShare is how much of it has
+// passed.
+export function getHighLandYear(
+  monthTemperatures,
+  monthRain,
+  { latitude, longitude },
+  month,
+  dayShare,
+) {
+  const { south, north, west, east } = RAIN_SHADOW;
+  const isInShadow = isBetween(latitude, south, north) && isBetween(longitude, west, east);
+  const isParamo = latitude > PARAMO.south && isBetween(longitude, PARAMO.west, PARAMO.east);
+  const dryMonths = monthTemperatures.map((temperature, at) => {
+    const rain = 0.35 * monthRain[at] + 0.65 * monthRain[(at + 11) % 12];
+    const green = getShare(rain, HIGH_GREEN_MM) * getShare(temperature, HIGH_GREEN_WARMTH);
+    return isInShadow ? 1 : Math.min(1 - green, isParamo ? PARAMO_DRY : 1);
+  });
+  const frozenRain = monthRain.reduce(
+    (sum, rain, i) => (monthTemperatures[i] < 0 ? sum + rain : sum),
+    0,
+  );
+  const deep = isInShadow ? 0 : getShare(frozenRain, HIGH_SNOW_MM);
+  const now = month + dayShare;
+  const get = (values) => mixMonths((index) => values[((index % 12) + 12) % 12], now);
+  const toStep = (value) => Math.round(value / STEP) * STEP;
+  const temperature = get(monthTemperatures);
+  return {
+    at: temperature >= WARM_FROM ? 1 : COOL_STAGE,
+    dry: toStep(get(dryMonths)),
+    frost: toStep(getShare(-temperature, LAKE_FROST)),
+    snowfall: toStep(clamp(-temperature / 4) * (LEAST_HIGH_SNOW + (1 - LEAST_HIGH_SNOW) * deep)),
+  };
+}
