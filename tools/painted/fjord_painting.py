@@ -244,6 +244,7 @@ def describe(p):
     white = (np.minimum(np.minimum(r, g), b) > 120) & (b >= r - 4)
     surf = white & widen(water, 5) & (p.y > HORIZON) & ~widen(tower, 9) & ~quay & ~stairs
     water |= surf
+    p.take_out_dots(p.on_sheet((10, 520), (340, 520), (340, 790), (10, 790)))
     p.fix_edges(sky)
     p.fill_from_around(widen(surf, 2) & water, 3)
     p.set(p.greens, 'grass')
@@ -297,6 +298,8 @@ def describe(p):
     # The shore is where land stands in the water: land with water right under it. A roof or a rock in front of the sea
     # only hides it, and gets no foam.
     roofs = p.on_sheet((885, 700), (1090, 700), (1090, 810), (885, 770))
+    # The foot of the cliff with the stairs lies hidden behind the houses.
+    roofs |= p.on_sheet((1060, 580), (1260, 580), (1240, 860), (1060, 860))
     feet = water & np.roll(~water & ~sky, 2, 0) & ~roofs
     shore = (
         get_distance_to(clean(surf & ~roofs, 3) | feet, round(SHORE_UNITS * p.unit))

@@ -12,13 +12,14 @@ In this order. Each item with "plan first" needs a plan before the build.
 
 - [ ] **The painted landscapes**, on the branch `painted`. It goes to `main`, and live, when all 11 scenes that the page shows now are painted, so the tour never mixes two looks. [How a view is made](docs/painted-views.md).
   - [x] 1. The lake park: spring, summer, autumn, winter and the mild winter.
-  - [ ] 2 to 12. The sea beach, the rocky coast, the harbour, the forest, the mountain valley, the dry hills and savanna, the rice steps and rainforest, the hot desert, the steppe, the high dry land, the tundra and ice. The first three: beach, rocky coast with the lighthouse, forest bridge.
-  - [ ] The engine for a view that is not flat water behind flat ground: a floor that runs away from us, a view with no water, bigger and smaller people (the list at the end of the guide).
+  - [x] 2 to 4. The fjord with the lighthouse, the forest with the hanging bridge, the beach with the big wave.
+  - [ ] 5 to 12. The harbour, the mountain valley, the dry hills and savanna, the rice steps and rainforest, the hot desert, the steppe, the high dry land, the tundra and ice.
+  - [ ] What the 3 new views cannot do yet: palms on a warm beach (the drawn beach had them), other houses and plants on a steep coast in the south, a taiga with spruces, a skyline or a few houses of the place, the slow drift of the camera, lightning in the forest.
   - [ ] What the drawn lake park could do, and the painted one cannot yet: blossom in spring (cherry in Japan, bird cherry in the north), fields, farms or a river at a place with no lake, low hills on flat land, the log cabin with the Christmas tree, puddles, frost, cloud shadows, warm haze, deer, hare, fox and butterflies, clothes for rain, and coats that fit the real temperature.
-  - [ ] Then the drawn lake scenes go: `spring.js`, `summer-lake.js`, `autumn.js`, `winter/`, `mild-winter.js` and what only they use. Until then they show when the art does not load.
+  - [ ] Then the drawn lake scenes and the drawn beach go: `spring.js`, `summer-lake.js`, `summer/`, `autumn.js`, `winter/`, `mild-winter.js` and what only they use. Until then they show when the art does not load.
   - [ ] The resident: a cat with fixed spots by the hour (`life/resident.js` is ready).
   - [ ] Painted buildings and landmarks behind the forest, in place of the drawn ones.
-  - [ ] More sounds: birds, ducks and frogs need recordings. The drawn scenes are quiet.
+  - [ ] More sounds: birds, ducks, frogs and gulls need recordings. The drawn scenes are quiet.
   - [ ] New GIFs for the README, and the size of the first load on a phone.
 
 - [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row in the menu, saved in the browser like the display mode. Always on: then `?frame=off`, its screenshot case and the git tag `before-frame` go.
@@ -58,7 +59,7 @@ A big step: it changes the whole world, so it comes before more buildings and la
 - [ ] **Real roads and bridges**. Roads between the fields with small houses along them, and where a road crosses the river or the lake, a bridge that joins the land in front to the land behind. From OpenStreetMap (free, ODbL, credited in the i panel), asked like the water near the place (`place/osm-water.js`), or built offline like the land facts. Google Maps does not allow its map data to be copied.
 - [ ] **A tractor on the farm road**, driving slowly, in the seasons when farmers work: spring, summer and autumn. It moves, so it is drawn in every frame, after the cached land. Decided 2026-12-11: split the cached land of the 5 field scenes and the joins in two around the road, and draw the tractor between the halves. The same split lets the city windows go dark one by one.
 - [ ] **A fjord or an open coast:** the sea version now always shows a bay with a far shore. The sea cells around the place could tell an open coast (like Lisbon), which then shows the open sea in every season, like the beach.
-- **Scenes: 11 / 47 done.** The list that covers every kind of place: [docs/scenes.md](docs/scenes.md). Each time a scene is ticked there, update this count.
+- **Scenes: 22 / 47 done.** The list that covers every kind of place: [docs/scenes.md](docs/scenes.md). Each time a scene is ticked there, update this count.
 
 - [ ] **Every kind of landscape**. A scene for each kind of land: a sea coast (the beach, cliffs, the harbour), a lake (the scenes now), a river, fields and farms, a forest with no water, mountains and a valley, a desert, a savanna, a steppe and the tundra. Each one in the seasons the place has. Desert, steppe, savanna and tundra come from the climate (Köppen rules), not from land cover data (see Decisions).
   - [ ] A dry tropical scene (a savanna or a desert coast) for a hot place with a long dry season, like Niamey or Darwin, in place of the rainforest.
@@ -175,6 +176,7 @@ Newest first in each group.
 
 ### Stack and speed
 
+- 2026-12-22: **a new painted view is one whole painting with masks, lit on the graphics card** (`src/painted/whole/`), not pieces in color numbers like the lake park. Why: a group of pieces has only 64 colors, and that costs the fine touch of a painting. The light per pixel keeps every color, needs no edges to spare because the camera stands still, and takes about 1 ms. Its price: it needs a graphics card, so without one the lake park or a drawn scene shows. The lake park stays as it is until it gets a finer painting.
 - 2026-12-10: the scene redraws 30 times a second when it is still, and 60 while the camera moves or the day runs faster than real time, so a slide and the fast sky stay smooth (30 on a slow device). Why: at 30 a walker already moves only every second frame, so 60 all the time costs power and shows nothing (`frame-rate.js`).
 - 2026-12-07: a game stays in plain JavaScript and canvas until the game is defined. Why: a 320 x 180 pixel world is light for a browser, and a game engine means a full rewrite in a new language. Look again if the game needs heavy physics or 3D: then Phaser (MIT, JavaScript, web) or Godot (MIT, exports to the web).
 - 2026-11-18 and 2026-11-24: plain HTML, CSS and JavaScript with a canvas. When the files got long, the fix was to split them by topic, not a new stack. Vite (MIT): a dev server and `import`/`export` between the files, in place of 40 script tags in a fixed order. No React: it does not help with drawing on a canvas. The cost: the page no longer opens as a file.

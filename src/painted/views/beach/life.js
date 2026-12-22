@@ -290,20 +290,21 @@ export function makeLife({ stage, art, screen }) {
       const [a, b] = [WATER_LINE[Math.floor(at)], WATER_LINE[Math.floor(at) + 1]];
       const t = at - Math.floor(at);
       const line = toFloor(a.x + (b.x - a.x) * t, a.foot + (b.foot - a.foot) * t, HORIZON);
-      const late = 0.25 + 0.5 * getRandom(i, 2);
-      const more = 0.24 + 0.35 * getRandom(i, 3);
-      // Up the sand is to the right and a bit toward us. The edge has bays, so it is measured where the bird is: each
-      // round comes closer to that.
+      // They see the wave come, some of them earlier than others.
+      const early = 0.2 + 0.4 * getRandom(i, 2);
+      const more = 0.16 + 0.3 * getRandom(i, 3);
+      // To the right is up the sand, but at a slant: a step brings a bird only 0.6 of it away from the water. The edge
+      // has bays, so it is measured where the bird is: each round comes closer to that.
       const getPlace = (when) => {
         let up = 0;
-        for (let round = 0; round < 4; round++) {
-          const here = { across: line.across + 0.93 * up, away: line.away - 0.1 * up };
-          up = more - Math.min(0.1, getWaterEdge(when, here, swell));
+        for (let round = 0; round < 5; round++) {
+          const here = { across: line.across + 0.98 * up, away: line.away - 0.05 * up };
+          up = (more - Math.min(0, getWaterEdge(when, here, swell))) / 0.6;
         }
-        return { up, across: line.across + 0.93 * up, away: line.away - 0.1 * up };
+        return { up, across: line.across + 0.98 * up, away: line.away - 0.05 * up };
       };
-      const floor = getPlace(day + late);
-      const move = floor.up - getPlace(day + late + 0.15).up;
+      const floor = getPlace(day + early);
+      const move = floor.up - getPlace(day + early + 0.15).up;
       const place = toPicture(floor, HORIZON);
       const isRunning = Math.abs(move) > 0.012;
       const beat = Math.floor(time * 9 + i * 1.7) % 2;

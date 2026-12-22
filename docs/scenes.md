@@ -4,7 +4,7 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are.
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the fjord and the forest (`src/painted/painted-scenes.js`).
 
 Last update: 2026-12-22.
 
@@ -14,22 +14,22 @@ Last update: 2026-12-22.
 - [x] Lake park, summer (painted; drawn: `summer-lake.js`)
 - [x] Lake park, autumn (painted; drawn: `autumn.js`)
 - [x] Lake park in snow, winter (painted; drawn, with the log cabin: `winter/`)
-- [ ] Sea beach, spring
-- [x] Sea beach, summer, with the lighthouse island (`summer/`)
-- [ ] Sea beach, autumn: storm waves, an empty beach
-- [ ] Sea beach, winter: ice on the rocks, snow on the sand
-- [ ] Rocky coast or fjord, spring
-- [ ] Rocky coast or fjord, summer
-- [ ] Rocky coast or fjord, autumn
-- [ ] Rocky coast or fjord, winter
+- [x] Sea beach, spring (painted)
+- [x] Sea beach, summer (painted; drawn, with the lighthouse island: `summer/`)
+- [x] Sea beach, autumn (painted)
+- [x] Sea beach, winter: snow on the dry sand (painted)
+- [x] Rocky coast or fjord, spring (painted)
+- [x] Rocky coast or fjord, summer (painted)
+- [x] Rocky coast or fjord, autumn (painted)
+- [x] Rocky coast or fjord, winter (painted)
 - [ ] Harbour quay, spring
 - [ ] Harbour quay, summer (the tropical `harbour.js` is a start)
 - [ ] Harbour quay, autumn
 - [ ] Harbour quay, winter
-- [ ] Forest with no water, spring
-- [ ] Forest with no water, summer
-- [ ] Forest with no water, autumn
-- [ ] Forest with no water, winter
+- [x] Forest with no water, spring (painted)
+- [x] Forest with no water, summer (painted)
+- [x] Forest with no water, autumn (painted)
+- [x] Forest with no water, winter (painted)
 - [ ] Mountain valley, spring: snow melt, waterfalls
 - [ ] Mountain valley, summer: alpine meadow
 - [ ] Mountain valley, autumn

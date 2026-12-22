@@ -5,7 +5,7 @@
 // The mask counts from -8 to 8, in 2 bytes.
 export const SHORE_REACH = 8;
 // A new wave starts this often, in seconds.
-export const WAVE_SECONDS = 8.5;
+export const WAVE_SECONDS = 6.8;
 
 // How loud the waves are now, from 0 to 1: they rush in, and hiss back over the sand. time: seconds of the day, like
 // uTime in the shader.
@@ -49,7 +49,7 @@ export function getWaterEdge(time, { across, away }, swell) {
       (getHills(across * 3.1 + k * 3.1, away * 1.7 + k * 3.1) - 0.5) * 0.34;
     const rise = Math.min(1, Math.max(0, age / 0.9));
     const far = 6.5 + lobes * 1.4;
-    const most = -1.5 * size - lobes * 1.1;
+    const most = -1.15 * size - lobes * 1.1;
     const come = far + (most - far) * (1 - (1 - rise) ** 1.9);
     const back = Math.min(1, Math.max(0, (age - 0.95) / 0.95));
     return come + (1.1 + lobes * 0.3 - come) * back * back * (3 - 2 * back);
@@ -70,7 +70,7 @@ vec3 waveNow(float k, vec2 place) {
   float age = uTime / WAVE_SECONDS - k;
   float size = (0.75 + 0.6 * random(ivec2(int(k), 3))) * (0.7 + 0.3 * uSwell);
   float lobes = (noise(place * vec2(0.9, 0.55) + k * 7.3) - 0.5) * 1.1 + (noise(place * vec2(3.1, 1.7) + k * 3.1) - 0.5) * 0.34;
-  float most = -1.5 * size - lobes * 1.1;
+  float most = -1.15 * size - lobes * 1.1;
   // It comes in fast, slows down on the sand, waits a moment, and runs back.
   float rise = clamp(age / 0.9, 0.0, 1.0);
   float edge = mix(6.5 + lobes * 1.4, most, 1.0 - pow(1.0 - rise, 1.9));
@@ -131,7 +131,9 @@ vec3 mirrored(ivec2 p, vec2 u, float rough) {
     vec3 c = skyBand(low, p);
     if (uNight > 0.0 && uAurora > 0.0) c += auroraAt(low) * uAurora * 0.5;
     float streak = exp(-pow((q.x - uDisc.x) / (9.0 + down * 0.16), 2.0)) * smoothstep(0.35, 0.62, noise(vec2(u.x * 0.06, u.y * 0.55 - uTime * 0.25)));
-    return mix(c, uPathColor, streak * min(1.0, uPower) * (0.35 + 0.65 * max(uLowSun, uNight)));
+    // The lower the sun, the more gold lies in it.
+    vec3 gold = mix(uPathColor, vec3(1.0, 0.84, 0.56), uIsSun ? 0.55 : 0.0);
+    return mix(c, gold, streak * min(1.0, uPower) * (0.55 + 0.45 * max(uLowSun, uNight)));
   }
   vec3 day = texelFetch(uPainting, at, 0).rgb;
   if (uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.93;
@@ -159,14 +161,14 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     float behind = shore - wave.x;
     depth = max(depth, behind);
     if (behind > 0.0) {
-      float young = 1.0 - smoothstep(0.3, 1.9, wave.y);
+      float young = 1.0 - smoothstep(0.5, 2.3, wave.y);
       // Behind its edge the foam opens into a net, and dissolves.
-      float amount = young * exp(-behind * (0.55 + 0.5 * wave.y)) * (0.75 + 0.25 * uSwell);
+      float amount = young * exp(-behind * (0.34 + 0.4 * wave.y)) * (0.8 + 0.25 * uSwell);
       foam = max(foam, amount);
       // At its edge the foam stands up in lumps. It is high out in the surf, and only a seam when it runs back.
       float high = (0.07 + 0.3 * smoothstep(0.6, 5.0, wave.x)) * (0.55 + 0.9 * noise(place * 3.0 + wave.y)) * (1.0 - 0.8 * wave.z);
       float roll = behind - 0.05 * lump.x;
-      float isRoll = (1.0 - step(high * (0.6 + 0.75 * lump.x), roll)) * (1.0 - smoothstep(0.35, 0.7, wave.z)) * (1.0 - 0.7 * smoothstep(5.0, 6.5, wave.x));
+      float isRoll = (1.0 - step(high * (0.6 + 0.75 * lump.x), roll)) * (1.0 - smoothstep(0.35, 0.7, wave.z)) * (1.0 - smoothstep(4.4, 6.0, wave.x));
       if (isRoll > edgeFoam) { edgeFoam = isRoll; edgeShade = lump.y; }
       sinceDry = 0.0;
     } else {
@@ -177,7 +179,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   }
 
   // The sand under it. It is dark and shines where a wave was.
-  float highest = -2.3 - 0.9 * (noise(place * vec2(0.6, 0.4) + 5.0) - 0.5);
+  float highest = -2.0 - 0.9 * (noise(place * vec2(0.6, 0.4) + 5.0) - 0.5);
   float wet = smoothstep(highest - 0.12, highest + 0.25, shore);
   // Under the painted sea there is no painted sand: there it goes on in one color.
   bool isSea = materialAt(onArt(ivec2(u * uScale))) == WATER;
@@ -190,26 +192,29 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float grazing = 0.44 + 0.4 * (1.0 - smoothstep(0.0, 0.8, near));
   vec3 mirror = mirrored(p, u, 0.25);
   float shine = wet * (0.4 + 0.6 * exp(-sinceDry * 0.22));
-  c = mix(c, c * vec3(0.92, 0.9, 0.95), wet);
-  c = mix(c, mirror, shine * grazing);
+  // The wet sand lies in long flat ripples: some of them show the sand, others the sky.
+  float band = noise(vec2(u.x * 0.016 + 3.0, u.y * mix(1.6, 0.42, near))) * 0.65 + noise(vec2(u.x * 0.05, u.y * mix(3.2, 0.95, near) + 9.0)) * 0.35;
+  float flat_ = smoothstep(0.34, 0.6, band);
+  c = mix(c, c * vec3(1.06, 1.0, 0.97), wet);
+  c = mix(c, mirror * 1.06 + 0.02, shine * grazing * (0.45 + 0.8 * flat_));
   c *= 1.0 - 0.3 * shadeUnder * (1.0 - step(0.0001, depth));
 
   if (depth > 0.0) {
     // Thin water shows the sand, deep water is blue green. Light runs through it.
     vec3 deepColor = isSea ? mix(uShallow, day, smoothstep(0.8, 3.6, shore)) : uShallow;
-    float thick = 1.0 - exp(-depth * 0.85);
+    float thick = 1.0 - exp(-depth * 1.15);
     vec2 drift = vec2(uTime * 0.05, uTime * 0.11);
     float ripple = noise(place * vec2(5.0, 14.0) + drift * 4.0) * 0.6 + noise(place * vec2(13.0, 31.0) - drift * 7.0) * 0.4 - 0.5;
     ripple *= smoothstep(0.04, 0.4, near);
     float net = netOfFoam(place * vec2(3.2, 5.2) + drift, 0.0, 0.0);
-    vec3 water = mix(sand * vec3(0.72, 0.86, 0.88), mix(uShallow * 1.12, deepColor, smoothstep(0.8, 5.0, depth)), thick);
+    vec3 water = mix(sand * vec3(0.78, 0.94, 0.96), mix(uShallow * 1.2, deepColor, smoothstep(0.8, 5.0, depth)), thick);
     water *= 1.0 + ripple * 0.3;
     // Low swells far out, one behind the other.
-    float swell = sin(shore * 1.5 + uTime * 0.75 + 2.5 * noise(place * vec2(0.35, 0.2)));
+    float swell = sin(shore * 2.4 + uTime * 0.95 + 2.5 * noise(place * vec2(0.35, 0.2)));
     water *= 1.0 + 0.1 * swell * smoothstep(3.0, 7.0, depth) * smoothstep(0.02, 0.12, near);
     water += vec3(0.1, 0.12, 0.09) * net * (1.0 - smoothstep(0.0, 2.6, depth)) * (1.0 - uNight) * (1.0 - uCover);
     vec3 lit = lightUp(water, 0.45, 0.0, 1.0);
-    float dark = 0.12 + 0.5 * (1.0 - smoothstep(0.0, 0.5, near)) + 0.25 * uNight + 0.12 * uLowSun;
+    float dark = 0.08 + 0.42 * (1.0 - smoothstep(0.0, 0.4, near)) + 0.25 * uNight + 0.2 * uLowSun;
     lit = mix(lit, mirrored(p, u, 1.0 + gust), dark * (0.55 + 0.45 * clamp(ripple + 0.6, 0.0, 1.0)) * 0.6);
     // The path of the sun or the moon: broken gold, wider toward us.
     float half_ = 12.0 + 60.0 * near;
@@ -227,7 +232,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     // Small white horses out at sea when the wind is strong.
     float caps = smoothstep(0.93 - 0.12 * gust, 0.97 - 0.1 * gust, noise(place * vec2(1.3, 3.4) + vec2(0.0, uTime * 0.12))) * smoothstep(3.0, 6.0, depth) * noise(place * vec2(9.0, 22.0));
     // Thin broken lines on the tops of the swells that come in.
-    float crest = smoothstep(0.93, 0.99, swell) * smoothstep(2.2, 3.6, shore) * step(0.52, 0.6 * noise(vec2(place.x * 3.0 + uTime * 0.1, shore * 2.0)) + 0.4 * noise(vec2(place.x * 24.0, shore * 9.0))) * smoothstep(0.05, 0.12, near);
+    float crest = smoothstep(0.86, 0.97, swell) * smoothstep(2.2, 3.6, shore) * step(0.52, 0.6 * noise(vec2(place.x * 3.0 + uTime * 0.1, shore * 2.0)) + 0.4 * noise(vec2(place.x * 24.0, shore * 9.0))) * smoothstep(0.05, 0.12, near);
     white = max(white, max(caps, crest * 0.9));
     vec3 foamDay = mix(vec3(0.62, 0.77, 0.9), vec3(1.0, 0.99, 0.97), smoothstep(0.28, 0.56, lumps));
     if (edgeFoam > 0.5) foamDay = mix(vec3(0.66, 0.74, 0.9), vec3(1.0, 0.985, 0.95), smoothstep(0.12, 0.62, edgeShade));

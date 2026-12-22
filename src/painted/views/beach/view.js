@@ -26,8 +26,8 @@ export const beach = {
   focus: 478,
   water: SURF,
   // The painted colors of the wet sand and of shallow water, for the waves.
-  sand: [0.65, 0.56, 0.58],
-  shallow: [0.26, 0.66, 0.7],
+  sand: [0.7, 0.6, 0.6],
+  shallow: [0.27, 0.7, 0.72],
   horizon: 207.5,
   air: [0.5, 0.6, 0.72, 26],
   mist: 0.7,

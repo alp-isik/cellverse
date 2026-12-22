@@ -13,7 +13,7 @@ A living world clock: the real time, season, sun and weather of any place on Ear
 - **The real world, right now.** The scene follows the real time, the sun and moon, and the live weather of your place, or of any city you search.
 - **Only the seasons a place really has.** Oslo gets four, Istanbul a short winter, Singapore summer all year. They come from 10 years of real climate data.
 - **Every place looks like itself.** Big cities get a skyline in their own building style, and well-known cities a landmark, like the Eiffel Tower or the Opera House. The land fits too: a sea, a lake, a river or farmland.
-- **A living scene.** The painted lake park goes from fresh green to falling leaves, first snow and deep winter, by the climate and the date of the place. People walk the dog and feed the ducks, and the northern lights show on clear winter nights in the far north.
+- **A living scene.** A lake park, a fjord with a lighthouse, a forest with a hanging bridge and a beach with a big wave, all painted. Each goes from fresh green to falling leaves, first snow and deep winter, by the climate and the date of the place. People walk the dog, boats come home, waves run up the sand, and the northern lights show on clear winter nights in the far north.
 - **The whole Earth.** A globe view shows day and night and the city lights, and turns with the time like the real Earth. Click a big city to fly down into it.
 - **Display modes.** Show the same scene as pixels, mosaic tiles, ASCII, dots or Braille.
 
@@ -23,7 +23,7 @@ All the details: [docs/features.md](docs/features.md). The menu and its keys: [d
 
 ## How it's built
 
-- **One painting for a whole year.** The pixels of a painted view hold color numbers, not colors. Code gives each number its color for the hour, the season and the weather, and says when a pixel turns white, falls or freezes. The graphics card (WebGL 2) adds the water, the wind, the mist and the light, so the processor has about 1 ms of work for a frame. [How a view is made](docs/painted-views.md).
+- **One painting for a whole year.** A view is one painting of a summer noon, with masks that say what each pixel is, how far away it lies and when snow covers it. The graphics card (WebGL 2) gives it the light of the hour, the season, the water, the wind and the mist, so the processor has about 1 ms of work for a frame. [How a view is made](docs/painted-views.md).
 - **Plain JavaScript and canvas, no framework.** The other scenes are drawn in code on a 320 x 180 grid: 30 frames a second when still, 60 while the camera moves. Still parts are drawn once and cached. Vite runs and builds it.
 - **Data built once, offline.** Python tools turn public maps (Natural Earth, HydroLAKES, NOAA ETOPO) and ERA5 climate data into small image tiles next to the page, so the page needs no API for the land or the climate. ERA5 was picked after a test of 4 sources against 22 cities ([the study](docs/climate-study.md)).
 - **Pixel-exact screenshot tests.** Playwright takes the scene with a frozen clock and compares two runs byte for byte, so a refactor proves that it keeps every pixel. Vitest unit tests and UI tests in a real Chrome check the logic and the menu.

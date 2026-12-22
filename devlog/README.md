@@ -81,6 +81,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 73  | 2026-12-18 | [The nearest city wins a tap](#73-the-nearest-city-wins-a-tap)                                                              |
 | 74  | 2026-12-22 | [A clean house](#74-a-clean-house)                                                                                          |
 | 75  | 2026-12-22 | [The painted lake park](#75-the-painted-lake-park)                                                                          |
+| 76  | 2026-12-22 | [A fjord, a forest and a beach](#76-a-fjord-a-forest-and-a-beach)                                                           |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -538,3 +539,18 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 The winter pine through its versions: the first one, then strokes, a pine like a picture, 3 greens, wider with closer tiers, and the painted one in winter and in autumn.
 
 ![The pine tree in 7 pictures, from a green triangle to the painted spruce](images/75-pine-tree.png)
+
+## 76. A fjord, a forest and a beach
+
+![The fjord, the forest and the beach by day, and at night, in winter and at sunset](images/76-three-painted-views.png)
+
+- Added: 3 painted views. A fjord with a lighthouse, seen from a high cliff. An old forest with a hanging bridge over a gorge. A beach with a big wave.
+- Added: a second engine, `src/painted/whole/`, for a view that is one whole painting. It lights every pixel for the hour, the season and the weather on the graphics card, at the full size of the painting: 1536 x 864. The lake park keeps its own engine, and looks the same to the pixel.
+- Added: the fjord lives. The beam of the lighthouse turns and runs over the sea and the walls, a fishing boat comes home and goes out with its wake, hikers walk down the stairs and look at the view, gulls land on the posts, and now and then an eagle or a whale comes.
+- Added: the forest lives. Rays of sun slant through the trees, the bridge swings under who walks over it, leaves turn, fall and leave bare trees, a deer eats on a mossy stone, and at night there are fireflies, lanterns and an owl.
+- Added: the beach lives. Each wave runs up in its own shape, leaves a net of foam and wet sand that mirrors the sky. Sandpipers run from it, a girl flies a kite in the real wind, a couple looks at the sea, and sometimes somebody surfs the big wave.
+- Added: the land and the climate pick the view. The fjord comes on a steep coast with cool summers, the beach on every other coast, the forest far from water where leafy forests grow. A big city keeps the lake park with its skyline, and goes to the sea in summer.
+- Changed: a narrow phone shows the heart of a view, like the lighthouse, and not always its middle.
+- Tried: masks by color only. It works for grass and snow, but the far cliffs are as blue as the sea: those are traced by hand.
+- Learned: snow needs no second painting. It lies on what is light with something dark under it, so ledges turn white and steep rock stays dark. Only trees that lose their leaves are painted twice.
+- Learned: with the light on the graphics card, the processor has about 1 ms of work for a frame, also when it is 4 times slower.

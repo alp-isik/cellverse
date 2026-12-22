@@ -182,6 +182,12 @@ class Painting:
         self.rgb = np.where(mask[..., None], soft, self.rgb)
         self.light = self.rgb @ GREY / 255
 
+    def take_out_dots(self, mask):
+        """Single bright pixels, that would look like holes: each one takes the middle color of its neighbors."""
+        image = Image.fromarray(self.rgb.astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+        self.rgb = np.where((mask & (self.light > 0.88))[..., None], np.asarray(image), self.rgb)
+        self.light = self.rgb @ GREY / 255
+
     def fix_edges(self, behind):
         """At its edge to the sky, the land has pixels with sky in them. They take the color of the land next to them,
         or a blue line would stand there in the evening."""
