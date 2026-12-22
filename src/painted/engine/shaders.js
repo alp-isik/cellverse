@@ -209,13 +209,15 @@ vec3 skyAt(ivec2 p, vec2 u) {
   }
   c = mix(c, uGlow, shine);
   vec2 q = (u - uDisc.xy) / uDisc.z;
+  // Fog leaves a pale disc, and a covered sky hides it.
+  float open = 1.0 - smoothstep(0.25, 0.8, uCover);
   if (uIsSun) {
     float edge = uFine ? 0.5 / uDisc.z : 0.01;
-    float inside = (1.0 - smoothstep(1.0 - edge, 1.0 + edge, length(q))) * (1.0 - 0.75 * uCover);
+    float inside = (1.0 - smoothstep(1.0 - edge, 1.0 + edge, length(q))) * open;
     c = mix(c, mix(uSun, vec3(1.0, 0.99, 0.94), 0.75 * smoothstep(0.95, 0.2, length(q))), inside);
   } else if (abs(q.x) < 1.1 && abs(q.y) < 1.1) {
     vec4 moon = moonAt(q);
-    c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * (1.0 - 0.85 * uCover));
+    c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
   }
   uint number = texelFetch(uClouds, ivec2(p.x + uMargin, p.y), 0).r;
   if (number == 0u) return boltAt(c, u);

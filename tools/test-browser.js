@@ -42,8 +42,9 @@ async function startTestServer(testScriptFile) {
 // Starts Chrome without a window. Playwright uses the installed Chrome, or CHROME_PATH when it is set.
 // Without the graphics card, Chrome draws the canvas the same way in every run. With it, faded
 // parts (like the joins) can differ by a few pixels between runs.
-function startChrome() {
-  const args = ["--disable-gpu"];
+// withGraphicsCard: for the speed of the painted views, which need it.
+function startChrome({ withGraphicsCard = false } = {}) {
+  const args = withGraphicsCard ? ["--enable-gpu", "--ignore-gpu-blocklist"] : ["--disable-gpu"];
   if (process.env.CHROME_PATH !== undefined) {
     return chromium.launch({ executablePath: process.env.CHROME_PATH, args });
   }

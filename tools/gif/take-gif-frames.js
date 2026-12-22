@@ -23,7 +23,7 @@ const SECONDS_PER_SEASON = 2.5;
 const SEASON_COUNT = 4;
 // The globe turns once in this many frames. The GIF plays them at the same speed as the tour.
 const GLOBE_FRAME_COUNT = 96;
-// The clock text changes on its own timer, every 100 ms (see clock.js).
+// The clock text changes on its own timer, every 100 ms (see title.js).
 const CLOCK_WAIT_MS = 150;
 
 async function openTestPage(browser, serverUrl, values) {
@@ -54,8 +54,9 @@ async function takeTourFrame(browser, serverUrl, frame, frameCount) {
     // the weather line under the clock, like the real app.
     weather: "clear",
     temperature: 14,
-    // The GIF shows the scene, without the panel.
-    panel: "off",
+    // The GIF shows the scene, without the menu. The camera glides only between drawn scenes.
+    menu: "off",
+    painted: "off",
   };
   const page = await openTestPage(browser, serverUrl, values);
   await saveFrame(page, frame);
@@ -72,7 +73,7 @@ async function takeTourFrames(browser, serverUrl) {
 // All frames come from one page: a new page would turn the globe back to the place.
 async function takeGlobeFrames(browser, serverUrl) {
   // The equinox, at dusk in Oslo: day on the left, night on the right.
-  const values = { globe: "", date: "2026-09-22", hour: 18, weather: "clear", panel: "off" };
+  const values = { globe: "", date: "2026-09-22", hour: 18, weather: "clear", menu: "off" };
   const page = await openTestPage(browser, serverUrl, values);
   for (let frame = 0; frame < GLOBE_FRAME_COUNT; frame++) {
     const hour = (values.hour + (frame / GLOBE_FRAME_COUNT) * 24) % 24;

@@ -36,6 +36,51 @@ const JOIN_POSITIONS = {
   "spring-summer": 3.5,
 };
 
+// The painted views (see src/painted/): every season at 4 hours, the weather, and what only some places have. They read
+// the real land and climate files of Oslo, the start place, and draw the picture with the processor, so every PC gives
+// the same pixels.
+function getPaintedCases() {
+  const cases = [];
+  const add = (name, values) =>
+    cases.push({
+      name: `painted-${name}`,
+      values: { painted: "on", webgl: "software", weather: "clear", ...values },
+    });
+  for (const [season, hours] of Object.entries(SEASON_HOURS)) {
+    if (season === "summer") {
+      // Oslo has the beach in summer. It is not painted yet, so summer comes with the lake of another place.
+      continue;
+    }
+    for (const [timeOfDay, hour] of Object.entries(hours)) {
+      add(`${season}-${timeOfDay}`, { season, hour });
+    }
+  }
+  for (const timeOfDay of ["dawn", "day", "dusk", "night"]) {
+    add(`summer-${timeOfDay}`, {
+      scene: "summerLake",
+      land: "hills",
+      season: "summer",
+      hour: SEASON_HOURS.summer[timeOfDay],
+    });
+  }
+  for (const weather of ["cloudy", "overcast", "fog", "rain", "snow", "storm", "hail"]) {
+    add(`weather-${weather}`, { season: "autumn", hour: 12, weather, seconds: 7.1 });
+  }
+  add("frozen-lake", { season: "winter", hour: 12, land: "hills" });
+  add("mild-winter", { season: "winter", hour: 12, climate: "wet" });
+  add("quality-pixel", { season: "autumn", hour: 12, quality: "pixel" });
+  add("mode-ascii", { season: "autumn", hour: 12, mode: "ascii", cell: 2 });
+  add("skyline-tokyo", { season: "autumn", hour: 23, skyline: "JP/Tokyo" });
+  add("globe-fade", { season: "winter", hour: 12, transition: 1.33 });
+  add("people", { season: "autumn", hour: 13, seconds: 700 });
+  cases.push({
+    name: "painted-phone-upright",
+    size: "390,844",
+    values: { painted: "on", webgl: "software", season: "autumn", hour: 12, weather: "clear" },
+  });
+  return cases;
+}
+
 // Returns the list of screenshots to take: a name, and the test values for the address.
 function getCases() {
   const cases = [];
@@ -76,10 +121,10 @@ function getCases() {
     name: "beach-trees-tropical",
     values: { climate: "tropical", tour: "paused", cam: 0, hour: 12 },
   });
-  // The panel of a mild place has no Winter button, and Summer moves the date to its middle month.
+  // The menu of a mild place has no Winter button, and Summer moves the date to its middle month.
   cases.push({
-    name: "climate-mild-panel",
-    values: { climate: "mild", hour: 12, panel: "on", keys: "2" },
+    name: "climate-mild-menu",
+    values: { climate: "mild", hour: 12, menu: "on", keys: "2,h" },
   });
   // A place with a mild winter, like Istanbul, has all 4 seasons, and the mild winter park in place of
   // the frozen lake (see mild-winter.js). Its hot, dry summer adds the dry hills after the beach (see
@@ -221,55 +266,58 @@ function getCases() {
   });
   // A tropical place has no Snow button, and a snow test weather there shows the real weather.
   cases.push({
-    name: "climate-tropical-panel",
-    values: { climate: "tropical", hour: 12, panel: "on", weather: "snow" },
+    name: "climate-tropical-menu",
+    values: { climate: "tropical", hour: 12, menu: "on", keys: "h", weather: "snow" },
   });
-  // The panel with ?scene=bay: the camera rests on the bay, and the second dot under Summer is filled.
+  // The menu with ?scene=bay: the camera rests on the bay, and the second dot under Summer is filled.
   cases.push({
-    name: "climate-tropical-panel-bay",
-    values: { climate: "tropical", hour: 12, panel: "on", scene: "bay" },
+    name: "climate-tropical-menu-bay",
+    values: { climate: "tropical", hour: 12, menu: "on", keys: "h", scene: "bay" },
   });
-  // The panel, also after key presses: a season, 1 hour on, pause, and the tour.
-  cases.push({ name: "panel-winter", values: { season: "winter", hour: 12, panel: "on" } });
+  // The menu, also after key presses: a season, 1 hour on, pause, and the tour.
   cases.push({
-    name: "panel-keys-autumn",
-    values: { hour: 12, panel: "on", keys: "3,ArrowRight,ArrowRight" },
+    name: "menu-winter",
+    values: { season: "winter", hour: 12, menu: "on", keys: "h" },
   });
   cases.push({
-    name: "panel-keys-pause-tour",
-    values: { hour: 9, panel: "on", keys: "2,ArrowLeft, ,t" },
+    name: "menu-keys-autumn",
+    values: { hour: 12, menu: "on", keys: "3,ArrowRight,ArrowRight,h" },
   });
-  cases.push({ name: "panel-hidden", values: { hour: 12, panel: "on", keys: "h" } });
+  cases.push({
+    name: "menu-keys-pause-tour",
+    values: { hour: 9, menu: "on", keys: "2,ArrowLeft, ,t,h" },
+  });
+  cases.push({ name: "menu-closed", values: { hour: 12, menu: "on" } });
   // The settings tab with About shows who made the clock and the data sources.
-  cases.push({ name: "panel-credits", values: { hour: 12, panel: "on", keys: "i" } });
+  cases.push({ name: "menu-credits", values: { hour: 12, menu: "on", keys: "i" } });
   // A US visitor in the rainforest at night: the longest status line, "12:57 AM" and the scene name.
-  // The date and time, and the season and time of day, take 2 lines on a narrow panel.
+  // The date and time, and the season and time of day, take 2 lines on a narrow menu.
   const usRainforest = {
     climate: "tropical",
     season: "summer",
     scene: "rainforest",
     hour: 0.95,
-    panel: "on",
+    menu: "on",
   };
   cases.push({
-    name: "panel-us-rainforest",
+    name: "menu-us-rainforest",
     locale: "en-US",
     timezoneId: US_STYLE_ZONE,
     size: "1280,720",
     values: usRainforest,
   });
   cases.push({
-    name: "phone-panel-us-rainforest",
+    name: "phone-menu-us-rainforest",
     locale: "en-US",
     timezoneId: US_STYLE_ZONE,
     size: "390,844",
     values: { ...usRainforest, keys: "s" },
   });
   // The Globe tab: Now first, the times of day, the hour slider and Speed. The seasons, the tour and
-  // the sky hide, and the panel keeps the height of the Scene tab.
-  cases.push({ name: "panel-globe-tab", values: { globe: "", hour: 12, panel: "on" } });
+  // the sky hide, and the menu keeps the height of the Scene tab.
+  cases.push({ name: "menu-globe-tab", values: { globe: "", hour: 12, menu: "on", keys: "h" } });
   // The display modes (see src/cells/ and ui/look.js): each mode at cell 3, ASCII at cell 1 and 2,
-  // and the Mode tab of the panel.
+  // and the Mode tab of the menu.
   for (const mode of ["pixel", "mosaic", "ascii", "dots", "braille"]) {
     cases.push({
       name: `display-${mode}-cell-3`,
@@ -290,22 +338,22 @@ function getCases() {
   });
   cases.push({
     name: "display-mode-tab",
-    values: { season: "winter", hour: 15, mode: "ascii", cell: 3, panel: "on", click: "tab-mode" },
+    values: { season: "winter", hour: 15, mode: "ascii", cell: 3, menu: "on", keys: "m" },
   });
   // Other screens: an upright phone (with the rotate hint), an upright tablet, and a phone on its side
-  // with the demo panel.
+  // with the menu.
   // Headless Chrome keeps a page at least 512 wide, so the upright phone is 512 x 1108:
   // the shape of a 390 x 844 phone.
   cases.push({ name: "phone-upright", size: "512,1108", values: { season: "autumn", hour: 12 } });
   cases.push({
     name: "tablet-upright",
     size: "820,1180",
-    values: { season: "winter", hour: 12, panel: "on" },
+    values: { season: "winter", hour: 12, menu: "on", keys: "h" },
   });
   cases.push({
     name: "phone-sideways",
     size: "844,390",
-    values: { season: "spring", hour: 12, panel: "on" },
+    values: { season: "spring", hour: 12, menu: "on", keys: "h" },
   });
   // The older couple stops in the middle of each scene from second 6 to 26: on the bench where there is
   // one (see walkers.js), else on the path.
@@ -602,11 +650,11 @@ function getCases() {
   cases.push({ name: "globe-night", values: { globe: "", hour: 23 } });
   cases.push({ name: "globe-equinox-dusk", values: { globe: "", hour: 18, date: "2027-03-20" } });
   cases.push({ name: "globe-phone-upright", size: "512,1108", values: { globe: "", hour: 12 } });
-  // The place card stays above the open panel on a phone on its side.
+  // The place card stays above the open menu on a phone on its side.
   cases.push({
-    name: "globe-phone-sideways-panel",
+    name: "globe-phone-sideways-menu",
     size: "844,390",
-    values: { globe: "", hour: 12, panel: "on", keys: "h" },
+    values: { globe: "", hour: 12, menu: "on", keys: "h" },
   });
   // The way between the globe and the scene (see globe-transition.js), the same for the way in and
   // the way out: the zoom, the scene half faded in over the globe (also in a display mode), the scene
@@ -689,8 +737,8 @@ function getScreenSize(testCase) {
 // Each case gets a new page with its own storage, so nothing is left from the case before.
 // freeze.js runs before any script of the page.
 async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
-  // The panel shows only in the cases that ask for it (panel: "on").
-  const values = { panel: "off", ...testCase.values };
+  // The menu shows only in the cases that ask for it (menu: "on").
+  const values = { menu: "off", painted: "off", ...testCase.values };
   const pageUrl = testPageUrl + "?" + new URLSearchParams(values).toString();
   const context = await newTestContext(browser, {
     viewport: getScreenSize(testCase),
@@ -706,9 +754,9 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   // after-load.js sets screenshotReady when its work is done, for example after the key presses.
   // Then the fonts must be loaded, and 2 more screen frames drawn, so the picture is complete.
   await page
-    .waitForFunction(() => window.screenshotReady === true, null, { timeout: 5000 })
+    .waitForFunction(() => window.screenshotReady === true, null, { timeout: 30000 })
     .catch(() => {
-      errors.push("The page did not get ready in 5 seconds.");
+      errors.push("The page did not get ready in 30 seconds.");
     });
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -719,14 +767,18 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   return errors;
 }
 
+function getAllCases() {
+  return [...getCases(), ...getPaintedCases()];
+}
+
 // The cases to take. filterText picks some of them: the cases whose name holds one of its parts, like
 // "landmark,style-bergen". Without it, all cases.
 function getChosenCases(filterText) {
   if (filterText === undefined) {
-    return getCases();
+    return getAllCases();
   }
   const parts = filterText.split(",");
-  return getCases().filter((testCase) => parts.some((part) => testCase.name.includes(part)));
+  return getAllCases().filter((testCase) => parts.some((part) => testCase.name.includes(part)));
 }
 
 async function main() {

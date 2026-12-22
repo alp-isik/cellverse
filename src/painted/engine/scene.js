@@ -28,6 +28,10 @@ const LOW_SUN_RADIUS = 8;
 // pixel by pixel in CHANGE_SECONDS.
 const DRESS_MS = 8;
 const CHANGE_SECONDS = 3.2;
+// While the day runs fast, the light changes in every frame. New colors and new shadows take a few ms, so they come at
+// most this often, and not in the same frame.
+const COLORS_EVERY_MS = 60;
+const SHADOWS_EVERY_MS = 130;
 
 const toLight = (color) => color.map((value) => value / 255);
 
@@ -62,7 +66,15 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   });
 
   // What the last frame was made for. A part is only made again when something in it changes.
-  const last = { season: "", place: "", look: "", shifts: "", shadows: "" };
+  const last = {
+    season: "",
+    place: "",
+    look: "",
+    shifts: "",
+    shadows: "",
+    colorsMs: 0,
+    shadowsMs: 0,
+  };
   let season = null;
   let hour = null;
   // A season that is on its way: { season, dressing }, dressing is what is left to do (see dress in land.js).
@@ -111,7 +123,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     return false;
   }
 
-  // The colors: twice a minute, or when somebody moves the hour.
+  // The colors: twice a minute, or when somebody moves the hour. Gives true when they are new.
   function updateColors({ sky, weather }) {
     const look = [
       Math.round(sky.hour * 120),
@@ -119,24 +131,29 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       Math.round(weather.cover * 50),
       sky.moonPhase.toFixed(2),
     ].join(" ");
-    if (look === last.look) {
-      return;
+    const isNew = last.look === "";
+    if (look === last.look || (!isNew && performance.now() - last.colorsMs < COLORS_EVERY_MS)) {
+      return false;
     }
-    last.look = look;
+    Object.assign(last, { look, colorsMs: performance.now() });
     hour = getHour(sky, weather.cover);
     colors.setColors(hour, season);
     screen.setTable(colors.table);
+    return true;
   }
 
-  // The still land: for a moved camera, or when the shadows went on. Gives the light that throws them.
-  function updateLand({ sky }, shifts) {
+  // The still land: for a moved camera, or when the shadows went on. Gives the light that throws them. isBusy: true
+  // when this frame did a lot already.
+  function updateLand({ sky }, shifts, isBusy) {
     const light = getShadowLight(sky, unit, view.horizon);
     const shadowPart = [Math.round(light.x / 3), Math.round(Math.log(light.height) * 24)].join(" ");
     const shiftPart = [shifts.front, shifts.farShore, shifts.mountains, shifts.getRow(300)].join();
     const isMoved = shiftPart !== last.shifts;
-    const isNewShadow = shadowPart !== last.shadows;
-    Object.assign(last, { shadows: shadowPart, shifts: shiftPart });
+    const isSoon = isBusy || performance.now() - last.shadowsMs < SHADOWS_EVERY_MS;
+    const isNewShadow = shadowPart !== last.shadows && (last.shadows === "" || !isSoon);
+    last.shifts = shiftPart;
     if (isNewShadow) {
+      Object.assign(last, { shadows: shadowPart, shadowsMs: performance.now() });
       land.updateShadows(light);
     }
     if (isMoved) {
@@ -192,8 +209,8 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     const day = Math.floor(state.time / DAY_SECONDS);
     const time = state.time - day * DAY_SECONDS;
     const shifts = getShifts(state.look, unit, view);
-    updateColors(state);
-    const light = updateLand(state, shifts);
+    const isBusy = updateColors(state);
+    const light = updateLand(state, shifts, isBusy);
     colors.cycle(hour, time);
     screen.setTable(colors.table, colors.cycled.from, colors.cycled.to);
     if (clouds.draw(state.cloudTravel, { lowSun: hour.lowSun, amount: weather.clouds }, shifts)) {
@@ -221,7 +238,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       uGlow: toLight(hour.glow),
       uSun: toLight(mix(hour.sun, [255, 226, 130], hour.lowSun * 0.4)),
       uDisc: getDisc(sky),
-      uPower: (sky.isSun ? 1 : 0.42 * hour.lightStrength) * (1 - 0.7 * weather.cover),
+      uPower: (sky.isSun ? 1 : 0.42 * hour.lightStrength) * (1 - Math.min(1, weather.cover * 1.1)),
       uIsSun: sky.isSun,
       uLowSun: hour.lowSun,
       uBeams: hour.beams,

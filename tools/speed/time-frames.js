@@ -1,6 +1,7 @@
 // Times how long the clock takes to draw one frame, for each season by day, winter by night, and 2 joins.
 //   node tools/speed/time-frames.js
 //   node tools/speed/time-frames.js --slow    (like a slow device: the processor runs 4 times slower)
+//   node tools/speed/time-frames.js --painted (the painted views, with the graphics card; also with --slow)
 //   node tools/speed/time-frames.js --modes   (each display mode at cell 1, 2 and 3, on 2 screens)
 // It prints the average and the slowest time in milliseconds. At 60 frames per second, a frame has
 // about 16 ms.
@@ -14,6 +15,7 @@ const { newTestPage, startTestServer, startChrome } = require("../test-browser.j
 const SLOW_DEVICE_FACTOR = 4;
 const isSlowDevice = process.argv.includes("--slow");
 const isModeTable = process.argv.includes("--modes");
+const isPainted = process.argv.includes("--painted");
 
 // The screens of the mode table: a 4K screen at 120 % (3200 x 1800 page pixels) and a laptop.
 const SCREENS = [
@@ -64,6 +66,20 @@ const CASES = [
   { name: "join autumn-winter", values: { tour: "paused", cam: 1.5, hour: 12 } },
 ];
 
+// The painted views (see src/painted/). The last case changes the season in the middle of the frames.
+const PAINTED_CASES = [
+  { name: "autumn noon", values: { season: "autumn", hour: 13 } },
+  { name: "autumn dusk", values: { season: "autumn", hour: 17.5 } },
+  { name: "autumn night", values: { season: "autumn", hour: 23 } },
+  { name: "winter rain", values: { season: "winter", hour: 13, weather: "rain" } },
+  { name: "winter snow", values: { season: "winter", hour: 13, weather: "snow" } },
+  { name: "city at night", values: { season: "autumn", hour: 22, skyline: "" } },
+  { name: "slow drift", values: { season: "autumn", hour: 13, camera: "drift" } },
+  { name: "fast dusk", values: { season: "autumn", hour: 17, minutes: 2 } },
+  { name: "new season", values: { season: "autumn", hour: 13, newSeason: "winter" } },
+  { name: "quality pixel", values: { season: "autumn", hour: 13, quality: "pixel" } },
+].map(({ name, values }) => ({ name, values: { painted: "on", ...values } }));
+
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.
 async function readSpeedTitle(
   browser,
@@ -78,7 +94,7 @@ async function readSpeedTitle(
   }
   await page.goto(pageUrl);
   await page
-    .waitForFunction(() => document.title.startsWith("SPEED"), null, { timeout: 10000 })
+    .waitForFunction(() => document.title.startsWith("SPEED"), null, { timeout: 30000 })
     .catch(() => {});
   const title = await page.title();
   await page.context().close();
@@ -91,7 +107,14 @@ async function printModeTable(browser, serverUrl) {
   for (const screen of SCREENS) {
     for (const mode of TABLE_MODES) {
       for (const cell of TABLE_CELL_SIZES) {
-        const values = { panel: "off", season: "winter", hour: 15, mode: mode, cell: cell };
+        const values = {
+          menu: "off",
+          painted: "off",
+          season: "winter",
+          hour: 15,
+          mode: mode,
+          cell: cell,
+        };
         const title = await readSpeedTitle(
           browser,
           serverUrl + "?" + new URLSearchParams(values),
@@ -111,7 +134,7 @@ async function printModeTable(browser, serverUrl) {
 
 async function main() {
   const server = await startTestServer(path.join(__dirname, "time-in-page.js"));
-  const browser = await startChrome();
+  const browser = await startChrome({ withGraphicsCard: isPainted });
   if (isModeTable) {
     await printModeTable(browser, server.url);
     await browser.close();
@@ -122,17 +145,21 @@ async function main() {
   if (isSlowDevice) {
     console.log("As on a slow device: the processor runs " + SLOW_DEVICE_FACTOR + " times slower.");
   }
-  console.log("case                  average ms  slowest ms");
-  for (const testCase of CASES) {
+  // With the graphics card: the time until it has painted the frame too.
+  console.log("case                  average ms  slowest ms" + (isPainted ? "  with card" : ""));
+  for (const testCase of isPainted ? PAINTED_CASES : CASES) {
     const pageUrl =
-      server.url + "?" + new URLSearchParams({ panel: "off", ...testCase.values }).toString();
+      server.url +
+      "?" +
+      new URLSearchParams({ menu: "off", painted: "off", ...testCase.values }).toString();
     const title = await readSpeedTitle(browser, pageUrl);
     const parts = title.split(" ");
     if (parts[0] !== "SPEED") {
       console.log(testCase.name.padEnd(22) + "failed: " + title);
       continue;
     }
-    console.log(testCase.name.padEnd(22) + parts[1].padStart(10) + parts[2].padStart(12));
+    const card = isPainted ? parts[4].padStart(11) : "";
+    console.log(testCase.name.padEnd(22) + parts[1].padStart(10) + parts[2].padStart(12) + card);
   }
   await browser.close();
   await server.close();

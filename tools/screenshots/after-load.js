@@ -4,14 +4,15 @@
 // ?tour=paused, so the camera stays there. ?transition= shows the way between the globe and the scene
 // at that many seconds of its timeline, zoomed into the place, for example ?transition=1.33 for the
 // scene half faded in over the globe (see globe-transition.js). The way out shows the same picture at
-// the same point. ?keys= presses keys for the demo panel, for example ?keys=3,ArrowRight. ?click=
+// the same point. ?keys= presses keys for the menu, for example ?keys=3,ArrowRight. ?click=
 // clicks buttons by id after the keys, for example ?click=about-button. ?skyline shows the skyline of
 // a big city (see skyline.js), without the network, in the general style. ?skyline=FR/Paris gives the
 // country code and the name, so it also shows the building style and the landmark of that city.
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with
 // its province (admin1 in the geocoding answer). ?globe shows the Globe view, after its world map has
-// loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date
-// to a day of that season (followTestSeason in ui/panel/world-tab.js). The moon phases and the
+// loaded. ?painted=on shows the painted
+// views, once their art has loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date
+// to a day of that season (followTestSeason in ui/menu/world-tab.js). The moon phases and the
 // fireflies need the exact date. When its work is done, it sets window.screenshotReady, so
 // take-screenshots.js knows it can take the picture.
 
@@ -73,6 +74,17 @@ if (screenshotParams.has("transition")) {
   holdGlobeTransitionAt(Number(screenshotParams.get("transition")));
 }
 
+// The art of a painted view comes a moment after the page. The time is frozen, so nothing draws in between.
+async function waitForPaintedView() {
+  if (screenshotParams.get("painted") !== "on") {
+    return;
+  }
+  while (document.querySelector(".painted-view:not([hidden])") === null) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    drawFrame();
+  }
+}
+
 // Presses the keys of ?keys=, like a person on a page that already runs.
 function pressKeys() {
   if (!screenshotParams.has("keys")) {
@@ -99,8 +111,8 @@ function clickButtons() {
 // The first frame may have come before this file moved the camera. The time is frozen, so the frame
 // loop does not draw again on its own. So it draws a frame now, then presses the keys after it, like
 // a person on a page that already runs, and draws one more frame.
-// The clock text changes on its own timer, every 100 ms (see clock.js), so after key presses the
-// test waits a bit longer, until the clock shows the new time.
+// The clock text changes on its own timer, every 100 ms (see title.js), so after key presses the
+// test waits a bit longer, until the title shows the new time.
 requestAnimationFrame(() => {
   drawFrame();
   pressKeys();
@@ -112,6 +124,7 @@ requestAnimationFrame(() => {
   }
   setTimeout(async () => {
     await drawGlobeWithMap();
+    await waitForPaintedView();
     window.screenshotReady = true;
   }, waitMs);
 });

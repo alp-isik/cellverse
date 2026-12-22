@@ -42,14 +42,19 @@ if (freezeParams.has("seconds")) {
 }
 performance.now = () => frozenSeconds * 1000;
 
-// Nothing saved from an earlier screenshot, like a hidden panel. All runs share one Chrome profile.
+// Nothing saved from an earlier screenshot, like a picked display mode. All runs share one Chrome profile.
 localStorage.clear();
 
-// No network, so the weather stays clear unless ?weather= picks one. Only the world map of the Globe
-// view loads: it is a file of the page itself, the same in every run (see world-map.js).
+// No network, so the weather stays clear unless ?weather= picks one. Only files of the page itself load, the same in
+// every run: the world map of the Globe view (see world-map.js), and with ?painted=on the art of the painted views, and
+// the land and the climate of the place. The drawn cases do without the last two: they get them from ?land= and
+// ?climate=.
+const isPaintedCase = freezeParams.get("painted") === "on";
+const PAINTED_FILES = /^(land|climate)\/|\/src\/painted\//;
 const realFetch = window.fetch;
 window.fetch = (address, options) => {
-  if (String(address).startsWith("globe/")) {
+  const file = String(address);
+  if (file.startsWith("globe/") || (isPaintedCase && PAINTED_FILES.test(file))) {
     return realFetch(address, options);
   }
   return Promise.reject(new Error("No network in screenshots."));

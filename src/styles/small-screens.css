@@ -8,6 +8,11 @@
     padding: 0.5rem 0.75rem 0.7rem;
   }
 
+  /* The open menu would cover half of the title. It says the time and the weather itself. */
+  body:has(#menu:not([hidden])) #title {
+    visibility: hidden;
+  }
+
   .menu-tabs {
     margin-inline: -0.35rem;
   }

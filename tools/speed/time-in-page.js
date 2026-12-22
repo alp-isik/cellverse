@@ -1,12 +1,13 @@
 // A module that runs after the clock's own modules (see time-frames.js and ../test-browser.js).
 // It draws FRAME_COUNT frames (?minutes= moves the time between them) and puts the average and the
-// slowest time in the page title, then the average time of the display mode alone (see ui/look.js):
-// 0 in Pixel mode at cell 1.
+// slowest time in the page title, then the average time of the display mode alone (see ui/look.js),
+// 0 in Pixel mode at cell 1, and of a painted view with the graphics card.
 // The first frame fills the caches, so it is drawn before the timing starts.
 
 import { camera } from "../../src/world/camera.js";
 import { drawFrame } from "../../src/world/frame-loop.js";
 import { showLook } from "../../src/ui/look.js";
+import { setTestValue } from "../../src/core/test-values.js";
 import { getPageTime, setPageTime } from "../../src/core/time.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 
@@ -27,10 +28,21 @@ const minutesPerFrame = Number(timingParams.get("minutes") ?? 0);
 if (timingParams.has("globe")) {
   await waitForWorldMap();
 }
+// The art of a painted view comes a moment after the page. Then a change of the first pictures still runs.
+if (timingParams.get("painted") === "on") {
+  while (document.querySelector(".painted-view:not([hidden])") === null) {
+    await new Promise(requestAnimationFrame);
+  }
+  await new Promise((resolve) => setTimeout(resolve, 4000));
+}
 drawFrame();
 const frameTimes = [];
 for (let i = 0; i < FRAME_COUNT; i++) {
   setPageTime(new Date(getPageTime().getTime() + minutesPerFrame * 60 * 1000));
+  // ?newSeason= changes the season after some frames. The new one comes over the picture in the frames after it.
+  if (i === 5 && timingParams.has("newSeason")) {
+    setTestValue("season", timingParams.get("newSeason"));
+  }
   const start = performance.now();
   drawFrame();
   frameTimes.push(performance.now() - start);
@@ -43,4 +55,18 @@ for (let i = 0; i < FRAME_COUNT; i++) {
   showLook();
 }
 const lookTime = (performance.now() - lookStart) / FRAME_COUNT;
-document.title = `SPEED ${averageTime.toFixed(1)} ${slowestTime.toFixed(1)} ${lookTime.toFixed(1)}`;
+
+// The time of a frame of a painted view until the graphics card has painted it: to read a pixel back waits for it.
+let cardTime = 0;
+const paintedCanvas = document.querySelector(".painted-view:not([hidden])");
+if (paintedCanvas !== null) {
+  const gl = paintedCanvas.getContext("webgl2");
+  const cardStart = performance.now();
+  for (let i = 0; i < FRAME_COUNT; i++) {
+    drawFrame();
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  }
+  cardTime = (performance.now() - cardStart) / FRAME_COUNT;
+}
+const times = [averageTime, slowestTime, lookTime, cardTime];
+document.title = "SPEED " + times.map((time) => time.toFixed(1)).join(" ");

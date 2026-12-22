@@ -153,7 +153,7 @@ function drawPaintedWorld(painted, sky, time, realTime) {
     ctx.fillStyle = sky.skyColors.bands.at(-1);
     ctx.fillRect(0, HORIZON_Y, WIDTH, HEIGHT - HORIZON_Y);
     drawGlobeOver();
-    showPicture();
+    showPicture("sky");
     return;
   }
   const isPlain = isPlainPixels(getLook());
@@ -171,7 +171,7 @@ function drawPaintedWorld(painted, sky, time, realTime) {
     clearDrawnPicture();
   }
   drawGlobeOver();
-  showPicture(picture);
+  showPicture("painted", picture);
   playSound(state, picture.info);
 }
 
@@ -225,15 +225,15 @@ function putWorldOnScreen(now, time, realTime, sky) {
     hidePainted();
   }
   drawGlobeOver();
-  showPicture();
+  showPicture("drawn");
   playSound(null);
 }
 
 // The last step of a frame: the picked display mode, and the shade behind the title, which reads the finished picture.
-// painted: the painted view that shows (see drawPainted), or null.
-function showPicture(painted = null) {
+// kind: "globe", "drawn", "painted" or "sky". painted: the painted view that shows (see drawPainted), or null.
+function showPicture(kind, painted = null) {
   const cells = showLook(painted);
-  updateShade(painted === null ? null : painted.canvas, cells);
+  updateShade(painted === null ? null : painted.canvas, cells, kind);
 }
 
 // While the globe and the scene fade into each other, the globe shows over the scene, partly
@@ -298,7 +298,7 @@ export function drawFrame() {
     hidePainted();
     drawGlobe(getPageTime());
     placeCityButtons();
-    showPicture();
+    showPicture("globe");
     playSound(null);
     return;
   }

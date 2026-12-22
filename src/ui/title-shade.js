@@ -22,6 +22,7 @@ let boxes = [];
 let strengths = [];
 let windowSize = { width: 0, height: 0, scale: 1 };
 let lastCheckMs = -Infinity;
+let lastKind = "";
 
 function toLinear(value) {
   const share = value / 255;
@@ -108,12 +109,15 @@ export function placeShade(newBoxes, size) {
 }
 
 // Runs right after each drawing (see frame-loop.js): only then the graphics card still has the picture. paintedCanvas:
-// the painted view under #background, or null. cellsCanvas: the display mode over both, or null.
-export function updateShade(paintedCanvas, cellsCanvas) {
+// the painted view under #background, or null. cellsCanvas: the display mode over both, or null. kind: what shows, like
+// "globe": another kind is another picture, so the shade follows at once.
+export function updateShade(paintedCanvas, cellsCanvas, kind) {
   const now = performance.now();
-  if (boxes.length === 0 || now - lastCheckMs < CHECK_SECONDS * 1000) {
+  const isSameSoon = kind === lastKind && now - lastCheckMs < CHECK_SECONDS * 1000;
+  if (boxes.length === 0 || isSameSoon) {
     return;
   }
+  lastKind = kind;
   lastCheckMs = now;
   const layers = [paintedCanvas, background, cellsCanvas].filter((layer) => layer !== null);
   const needed = boxes.map((box) => getShadeStrength(readBehind(box, layers)));
