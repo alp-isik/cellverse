@@ -9,6 +9,7 @@ import { HEIGHT, WIDTH } from "./engine/grid.js";
 import { makeScene } from "./engine/scene.js";
 import { loadWholeArt } from "./whole/art.js";
 import { makeWholeScene } from "./whole/scene.js";
+import { makeSkyScene } from "./sky/scene.js";
 import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
 
 const background = document.getElementById("background");
@@ -87,6 +88,17 @@ async function makePiecesScene(view, quality, canvas) {
   return makeScene(view, art, { quality, canvas, isFlat: !canUseWebGl });
 }
 
+async function makeSceneOf(view, quality, canvas) {
+  if (view.isWhole) {
+    return makeWholeScene(view, await loadWholeArt(view, quality), { quality, canvas });
+  }
+  if (view.isSky) {
+    const sky = await loadPieces(getSharedArt("sky", quality));
+    return makeSkyScene(view, { sky }, { quality, canvas });
+  }
+  return makePiecesScene(view, quality, canvas);
+}
+
 async function load(view, quality) {
   const key = view.id + " " + quality;
   const failures = pictures.get(key)?.failures ?? 0;
@@ -104,9 +116,7 @@ async function load(view, quality) {
     canvas.dataset.view = view.id;
     canvas.setAttribute("aria-hidden", "true");
     canvas.hidden = true;
-    const scene = view.isWhole
-      ? await makeWholeScene(view, await loadWholeArt(view, quality), { quality, canvas })
-      : await makePiecesScene(view, quality, canvas);
+    const scene = await makeSceneOf(view, quality, canvas);
     Object.assign(entry, { canvas, scene });
     background.before(canvas);
     // The browser can take the graphics card away, for example after a sleep. Then the view starts again.

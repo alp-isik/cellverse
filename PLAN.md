@@ -29,6 +29,9 @@ In this order. Each item with "plan first" needs a plan before the build.
   - [x] 10. The steppe with the old fountain.
   - [x] 11. The high dry land: a pass with a cairn over a salt lake.
   - [x] 12. The tundra and the ice near both poles.
+  - [ ] **The sky view** (`?view=sky`) is ready to look at. Open: which places get it by themselves (the 58 warm cities with spruces, the 17 with one scene). What it cannot do yet: the moon stands where the app puts it, not where it stands between the stars. The northern lights are too even next to a film of real ones: real ones are patches that jump. The houses of a town are plain boxes by day.
+  - [ ] **The soft weather, what is left.** Somebody who is out disappears at once when the rain begins: he should walk away. After a jump of the date, what is there only in some months comes at once (the olive harvest, ripe wheat of the oasis). On a slow processor a new season runs at about 30 pictures a second.
+  - [ ] **The deck of clouds** is softer than the painted clouds. Its lumps could get harder edges, like paint.
   - [ ] What the harbour cannot do yet: palms in a warm country, a promenade for a desert city, and the houses or the skyline of the place on the far shore.
   - [ ] What the valley cannot do yet: snow that stays on the high parts in spring, cowbells, a lake between the mountains (such a place shows the lake park), and houses in the style of the place.
   - [ ] What the savanna cannot do yet: savannas outside Africa (Brazil, India, the north of Australia have other animals and trees, so they show their old scenes), a button for the wet and the dry season (it follows the date), and houses or a market in the style of the place.

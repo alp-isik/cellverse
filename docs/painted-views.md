@@ -99,6 +99,14 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 - `?view=fjord` in the address shows a view at every place.
 - Look at 4 hours, all seasons, rain, fog and snow, an upright phone, and one display mode. Zoom in 2 times: feet on the ground, hard lines in the mist, light from one side.
 
+# The sky view
+
+`?view=sky` is for a place that has no true painting of its own: its real sky over a low, dark, quiet line of land. It has no art of its own but the clouds of the lake park, so it is there at once. `src/painted/sky/` has the scene, its shader and the stars.
+
+- **The sky is the one of all painted views** (`SKY_PARTS` in `engine/shaders.js`): the light of the hour, the deck of clouds, rain, snow, hail, fog and lightning. A better sky there is a better sky everywhere.
+- **The stars are true** (`stars.js`): about 170 bright ones where they really stand, for the latitude, the date and the hour, seen to the south, or to the north below the equator. A new star is a line in the list. The milky way lies where it is too.
+- **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, water, and a town with as many lights as it has people. A big town lights the air and hides the small stars.
+
 # Many pieces
 
 How the lake park is made. The art holds no colors but **color numbers**, and code gives each number its color for the hour, the season and the weather. "pixel" has 1 pixel for a unit, "fine" has 2 (1280 x 720). It is made for flat water behind flat ground, with a city on the far shore.

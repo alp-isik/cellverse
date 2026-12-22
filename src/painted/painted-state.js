@@ -7,12 +7,14 @@ import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
 import { getMonthRainAt, getMonthTemperaturesAt, getPlaceSeasons } from "../place/climate.js";
 import { place } from "../place/place.js";
+import { getLandAt, getMountainShare } from "../place/land.js";
 import { getOpenSeaAt } from "../place/waves.js";
 import { getPlaceBeachTrees } from "../world/season.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
 import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
 import { isAuroraPlace } from "../world/sky/northern-lights.js";
+import { getStarTurn } from "../world/globe/sky-bodies.js";
 import { getSkyColors } from "../world/sky/sky-colors.js";
 import { getExactSkyLightPosition, getSunDate, getSunHeight, isSunUp } from "../world/sky/sun.js";
 import { getSnowfallShare } from "../world/weather/snow.js";
@@ -21,7 +23,7 @@ import { addWeatherToSky } from "../world/weather/weather-in-scene.js";
 import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js";
 import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weather/wind.js";
 import { getDrift } from "./engine/depth.js";
-import { clamp } from "./engine/math.js";
+import { DAY_SECONDS, clamp } from "./engine/math.js";
 import { getSeason } from "./engine/season.js";
 import { getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
@@ -221,6 +223,34 @@ function getLiveSeconds(worldSeconds) {
   return clockStart + worldSeconds;
 }
 
+// So much rain in a year, in mm, and a place has its first trees, or many.
+const TREES_FROM_MM = 220;
+const MANY_TREES_MM = 800;
+
+// What lies on the horizon of the sky view: how high the hills are and how many trees there are (both from 0 to 1), if there
+// is water, how many people live there, and how far the stars have turned over the place.
+function getSight({ hour, sunTimes }) {
+  const { latitude, longitude, city } = place;
+  const rain = getMonthRainAt(latitude, longitude)?.reduce((sum, value) => sum + value, 0);
+  const summer = Math.max(...(getMonthTemperaturesAt(latitude, longitude) ?? [20]));
+  const trees = clamp(((rain ?? 600) - TREES_FROM_MM) / (MANY_TREES_MM - TREES_FROM_MM));
+  // The sun stands over this longitude, counted from the place.
+  const sunPoint = { longitude: -15 * (hour - sunTimes.solarNoon) };
+  return {
+    hills: getMountainShare(getLandAt(latitude, longitude)),
+    // Where the summer stays under 10 °C, no tree grows.
+    trees: trees * clamp((summer - 9) / 4),
+    hasWater: getShownWaterKind() !== "none",
+    people: city?.population ?? 0,
+    starTurn: getStarTurn(sunPoint, getDayOfYear()),
+  };
+}
+
+function getDayOfYear() {
+  const date = toShownTime(getSunDate(getPageTime()));
+  return (date - new Date(date.getFullYear(), 0, 1)) / (DAY_SECONDS * 1000);
+}
+
 const flow = makePictureFlow();
 let lastFlowMs = 0;
 
@@ -284,6 +314,7 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     cloudTravel: windTravel + shown.cloudPush,
     aurora: getAurora(view, paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
+    sight: view.isSky ? getSight(shown) : null,
     // Only a view with a far shore has a place for the city.
     city:
       view.city === undefined

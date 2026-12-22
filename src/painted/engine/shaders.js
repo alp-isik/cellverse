@@ -195,8 +195,10 @@ vec3 deckOver(vec3 c, ivec2 p, vec2 u) {
   if (cover <= 0.0) return c;
   // Light comes from over it: the side of a lump that looks up is light.
   float side = thick - lumpsAt(at + vec2(0.03, -0.16));
-  float dark = 0.2 + 1.35 * (thick - 0.28) * uDeck.x + 0.35 * smoothstep(open + 0.05, open + 0.4, thick) - 1.5 * side;
-  dark = clamp(dark + 0.22 * (high / float(uHorizon) - 0.6), 0.0, 1.0);
+  float dark = 0.12 + 1.25 * (thick - 0.28) * uDeck.x + 0.32 * smoothstep(open + 0.05, open + 0.4, thick) - 1.7 * side;
+  dark = max(0.0, dark + 0.16 * (high / float(uHorizon) - 0.6));
+  // Never quite dark, so also the thickest parts keep their shape.
+  dark = 1.15 * dark / (0.35 + dark) - 0.06;
   dark = floor(dark * 12.0 + 0.5 + 0.7 * (dither(p) - 0.5)) / 12.0;
   vec3 deck = mix(uDeckLight, uDeckDark, dark);
   // Near the sun its thin edges glow.

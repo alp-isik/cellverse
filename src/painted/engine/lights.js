@@ -36,7 +36,7 @@ export function getSkyValues({ sky, weather, strike, time, aurora, cloudTravel }
     uHail: weather.hail,
     uLamp: hour.lamp,
     uPathColor: toLight(hour.light),
-    ...getDeck(weather.cover, cloudTravel, hour),
+    ...getDeck(weather, cloudTravel, hour),
   };
 }
 
@@ -49,14 +49,16 @@ export function getDeckShare(cover) {
   return clamp((cover - DECK_FROM) / (DECK_FULL - DECK_FROM));
 }
 
-function getDeck(cover, cloudTravel, { bands, night, cloud }) {
+function getDeck({ cover, rain }, cloudTravel, { bands, night, cloud }) {
   const light = scale(mix(mix(bands[6], bands[7], 0.5), cloud.light, 0.5 * (1 - night)), 1.07);
   const dark = scale(mix(bands[1], cloud.shade, 0.35), 0.66, 0.71, 0.79);
+  // The more it rains, the thicker the clouds.
+  const thick = 1 - 0.26 * rain;
   return {
     // Its drift starts again after a long way, where nobody sees the seam in a day.
     uDeck: [getDeckShare(cover), cloudTravel % 20000],
-    uDeckLight: toLight(light),
-    uDeckDark: toLight(dark),
+    uDeckLight: toLight(scale(light, thick)),
+    uDeckDark: toLight(scale(dark, thick)),
   };
 }
 
