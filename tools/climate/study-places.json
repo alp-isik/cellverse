@@ -1,5 +1,5 @@
 {
-  "about": "The places of docs/climate-study.md and the climate numbers saved for them, for fit-snow-days.py and check-climate.js. Places at 2 decimals, the point of Open-Meteo's geocoder (Tromsø: the point of the study). Months count from 1.",
+  "about": "The 22 places of the climate check (README.md) and the climate numbers saved for them, for fit-snow-days.py and check-climate.js. Places at 2 decimals, the point of Open-Meteo's geocoder (Tromsø: the point of the study). Months count from 1.",
   "places": {
     "Oslo": [59.91, 10.75],
     "Tromsø": [69.65, 18.96],
@@ -109,7 +109,7 @@
     "Cape Town"
   ],
   "acceptedSeasonDifferences": {
-    "about": "Places whose winter months may differ from the saved Open-Meteo climate, with the reason (see docs/climate-study.md).",
+    "about": "Places whose winter months may differ from the saved Open-Meteo climate, with the reason (see README.md).",
     "Vancouver": "the ERA5 point (224 m) has 15-52 mm of snowfall a month from November to March, Open-Meteo gave fewer than 2 snow days; accepted: November to March (2026-12-11)"
   }
 }

@@ -32,7 +32,7 @@ const COOLING_PER_M = 0.0065;
 // around the month mean (a logistic spread with this scale, in degrees C, about a 3.6 °C standard
 // deviation). So the share of snowy days drops as a month gets warmer, and a place below its ERA5
 // point, which is warmer, gets fewer snow days than the point. The scale fits the snow days the page got
-// from Open-Meteo for Istanbul (see docs/climate-study.md).
+// from Open-Meteo for Istanbul (see tools/climate/README.md).
 const SNOW_DAY_SPREAD = 2;
 
 // The files, by the name of their block. Where there is none, the page asks Open-Meteo (see climate.js).

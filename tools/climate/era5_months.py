@@ -26,7 +26,7 @@ GRAVITY = 9.80665
 SNOW_MONTH_FROM_MM = 0.29
 # The stand-in for the snow days of a month: its snowfall in mm of water divided by this. ERA5's
 # monthly means have no days, so this was fitted to Istanbul's daily ERA5 snow days that the page got
-# from Open-Meteo (see fit-snow-days.py and docs/climate-study.md).
+# from Open-Meteo (see fit-snow-days.py and README.md).
 SNOW_MM_PER_DAY = 4.0
 
 

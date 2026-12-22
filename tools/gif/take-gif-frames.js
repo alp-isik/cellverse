@@ -1,4 +1,4 @@
-// Takes the frames for the two GIFs at the top of the README:
+// Takes the frames for the 2 GIFs in media/ (globe.gif is linked from outside this repo):
 // - tour: the camera goes once around the world (summer, autumn, winter, spring and back to summer)
 //   at midday, while clouds and birds move on.
 // - globe: the Globe view through one whole day. The line between day and night stands still and the

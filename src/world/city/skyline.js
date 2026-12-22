@@ -57,7 +57,7 @@ export function isBigCity(city) {
 
 // The landmarks of each place, by its city key (see getCityKey), left to right. A place shows the soul
 // of the city: 1 landmark, 2 for a well-known city, up to 3 for a city with very much to show. The
-// key has the country, so London in Canada does not get Big Ben. The full list is in docs/places.md.
+// key has the country, so London in Canada does not get Big Ben. More ideas: docs/places.md.
 export const PLACE_LANDMARKS = {
   "FR/Paris": ["Eiffel Tower"],
   "AU/Sydney": ["Sydney Opera House"],
