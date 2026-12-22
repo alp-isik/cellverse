@@ -14,7 +14,7 @@ const LIT = {
 const WARM = [1, 0.82, 0.5];
 const HEAD = [1, 0.95, 0.8];
 
-// floor: see standing.js. Gives how loud the train is, from 0 to 1.
+// floor: see standing.js.
 export function drawTrain(stage, floor, { seconds, seed }, now) {
   const side = getRandom(seed, 141) > 0.5 ? 1 : -1;
   const meter = floor.getMeter(RAILS);
@@ -22,7 +22,6 @@ export function drawTrain(stage, floor, { seconds, seed }, now) {
   const far = floor.getFar(RAILS);
   const getWidth = (piece) => (stage.pieces[piece].width / stage.pieces[piece].unit) * size;
   let behind = 0;
-  let near = 0;
   for (const piece of CARS) {
     const width = getWidth(piece);
     const way = seconds * SPEED * meter - behind - width / 2;
@@ -31,7 +30,6 @@ export function drawTrain(stage, floor, { seconds, seed }, now) {
     if (x < -width || x > 640 + width) {
       continue;
     }
-    near = Math.max(near, 1 - Math.min(1, Math.abs(x - 320) / 420));
     stage.add({ piece, x, foot: RAILS, far, size, side });
     if (now.hour.lamp === 0) {
       continue;
@@ -56,5 +54,4 @@ export function drawTrain(stage, floor, { seconds, seed }, now) {
       });
     }
   }
-  return near;
 }

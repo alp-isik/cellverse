@@ -18,7 +18,6 @@ import {
   showLocationFoundDuringSearch,
 } from "../place/place.js";
 import { refreshWeather } from "../world/weather/weather.js";
-import { showSkylineForCity } from "../world/city/skyline.js";
 import { updatePlaceName } from "./place-name.js";
 
 const MAX_CHOICES = 5;
@@ -92,7 +91,7 @@ function toggleSearch() {
 }
 
 // Shows a city: its place for the sun and the weather, its name in the widget, and its time zone
-// for the clock. The camera slides to the city's season on its own (see camera.js).
+// for the clock. The scene of the city's season shows on its own (see camera.js).
 function showCity(city) {
   if (homePlace === null) {
     homePlace = { ...place };
@@ -104,7 +103,6 @@ function showCity(city) {
   place.isSearchedCity = true;
   updatePlaceName();
   setShownTimeZone(city.timezone);
-  showSkylineForCity(city);
   refreshWeather();
 }
 
@@ -119,7 +117,6 @@ function showHome() {
   homePlace = null;
   updatePlaceName();
   setShownTimeZone(getOwnTimeZone());
-  showSkylineForCity(place.city);
   // The browser can give the real location while a searched city shows. Then the own place is there
   // now (see place.js). Else, if the name of the own place was not found yet, for example because a
   // search came first, it asks again.

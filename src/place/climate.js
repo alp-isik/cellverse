@@ -14,7 +14,6 @@ import { NO_FILE } from "./block-files.js";
 import { getGridClimateAt } from "./climate-grid.js";
 import { getGridLandAt } from "./land.js";
 import {
-  getBeachTreesWith,
   hasCoconutPalmsWith,
   hasCoolSummerWith,
   isHighLandWith,
@@ -358,16 +357,6 @@ export function hasMildWinterAt(latitude, longitude) {
 // True when a rainforest grows at the place. False while its climate is not known.
 export function hasRainforestAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, isRainforestWith);
-}
-
-// The trees on the summer beach at the place (see getBeachTreesWith), or null while its climate is
-// not known.
-export function getBeachTreesAt(latitude, longitude) {
-  const climate = getPlaceClimate(latitude, longitude);
-  if (climate === null) {
-    return null;
-  }
-  return getBeachTreesWith(climate.monthTemperatures, climate.monthRain);
 }
 
 // True where coconut palms grow by the sea. False while the climate of the place is not known.

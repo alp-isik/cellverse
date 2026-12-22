@@ -476,15 +476,14 @@ function getRoundedSunPoint(now) {
 }
 
 // Draws the globe for the page time now: the painted one, or without a graphics card the coarse one on the screen canvas.
-// An opacity below 1 draws it partly see-through over the scene, on the way between the globe and the scene. isPlain: false
-// for a display mode (see ui/look.js). Gives the canvas of the painted globe when it shows over the scene, else null.
-export function drawGlobe(now, opacity = 1, isPlain = true) {
+// An opacity below 1 draws it partly see-through over the scene, on the way between the globe and the scene. Gives the canvas of the painted globe when it shows over the scene, else null.
+export function drawGlobe(now, opacity = 1) {
   spinAfterDrag();
   const sunPoint = getRoundedSunPoint(now);
   const view = getView(sunPoint);
   lastView = view;
   if (isPaintedGlobeReady()) {
-    return drawPaintedGlobe(now, view, sunPoint, { opacity, isPlain });
+    return drawPaintedGlobe(now, view, sunPoint, opacity);
   }
   hidePaintedGlobe();
   if (isPaintedGlobeComing()) {

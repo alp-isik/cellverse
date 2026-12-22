@@ -1,7 +1,7 @@
 // Checks the climate tiles against the climate study (see tools/climate/README.md): for each place of
 // study-places.json it reads the tile the way the page does, with the height of the place from the land
 // files, and prints the 12 months next to the saved numbers. The gate: for each place with a saved
-// climate, the same seasons, weather kinds, beach trees, mild winter and rainforest as the page's rules
+// climate, the same seasons, weather kinds, mild winter and rainforest as the page's rules
 // give with the saved numbers, and the temperatures within 0.5 °C (not for a model climate). A winter
 // month may flip when its snow days are near the limit of 1 day (SNOW_DAY_MARGIN), or when the place is
 // in acceptedSeasonDifferences (study-places.json, with the reason): each such month is reported.
@@ -66,7 +66,6 @@ function getFacts(rules, climate) {
     weather: WEATHER_KINDS.filter((kind) =>
       rules.isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays),
     ).join(","),
-    beachTrees: rules.getBeachTreesWith(monthTemperatures, monthRain),
     mildWinter: String(rules.isMildWinterWith(monthTemperatures)),
     rainforest: String(rules.isRainforestWith(monthTemperatures, monthRain)),
   };
@@ -117,7 +116,7 @@ async function main() {
     const climate = grid.getClimateAtHeight(point, placeHeight);
     const facts = getFacts(rules, climate);
     console.log(`${name} (point ${point.heightM} m, place ${placeHeight} m)`);
-    console.log(`  grid   ${facts.seasons}  ${facts.weather}  ${facts.beachTrees}`);
+    console.log(`  grid   ${facts.seasons}  ${facts.weather}`);
     console.log(`  T      ${formatMonths(climate.monthTemperatures)}`);
     console.log(`  snow   ${formatMonths(climate.monthSnowDays)}`);
     console.log(`  rain   ${formatMonths(climate.monthRain)}`);
@@ -130,9 +129,7 @@ async function main() {
         monthRain: saved.rain,
       };
       const savedFacts = getFacts(rules, savedClimate);
-      console.log(
-        `  saved  ${savedFacts.seasons}  ${savedFacts.weather}  ${savedFacts.beachTrees}`,
-      );
+      console.log(`  saved  ${savedFacts.seasons}  ${savedFacts.weather}`);
       console.log(`  T      ${formatMonths(saved.temperatures)}`);
       console.log(`  snow   ${formatMonths(saved.snowDays)}`);
       for (const [fact, value] of Object.entries(savedFacts)) {

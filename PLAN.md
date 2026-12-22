@@ -14,7 +14,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] The big ship of the harbour lies like a rock, the train of the steppe slides, the ice of the tundra is not checked in motion, the far sea of the fjord is grey at dusk.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
   - [ ] Look at each of the 33 far skylines at noon, dusk, night and in rain. Only 15 were looked at.
-  - [ ] Real recordings for the sounds, with the license CC0 ([how](tools/sound/README.md)).
+  - [ ] Sounds: thunder, quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
   - [ ] Weather: small crumbs hang around some far clouds. Hail does not bounce. The kite, the flag over Parliament and the waves do not turn with the wind.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
@@ -23,14 +23,12 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] More cities, [one scene each](docs/places.md).
 - [ ] **3. The real sky, where there is no painting.**
   - [ ] 18 cities with a painted skyline, like New York, Tokyo and Paris, show plain boxes on that horizon: put their skyline there.
-  - [ ] A PC with no graphics card gets this sky too.
   - [ ] The northern lights are too even: real ones are patches that jump.
   - [ ] When the weather service does not answer, the picture is a blue summer day. The menu offers snow in July.
 - [ ] **4. The first picture in under 5 seconds on a slow phone.** It takes 12 to 19 now. Ideas: the coarse art first, smaller sprites, the last picture stays until the next one is there, a place that the visitor leaves stops loading, a smaller map for the globe (it loads 1.2 MB on a first visit). On Windows a new view takes 1 to 6 seconds to start: start the next one while the page has nothing to do.
-- [ ] **5. The drawn world and the display modes go**, with all code, tests, tools and [docs](docs/drawn-world.md) that only they use.
-  - [ ] Then split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2. The unit tests of the tundra and the dry hills need almost 5 seconds each, so a busy PC runs into the limit: build the view once for all tests of the file.
-- [ ] **6. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
-- [ ] **7. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
+- [ ] **5. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
+  - [ ] Split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2. The unit tests of the tundra and the dry hills need almost 5 seconds each, so a busy PC runs into the limit: build the view once for all tests of the file.
+- [ ] **6. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
 
 ## Ideas for later
 
@@ -44,7 +42,8 @@ One at a time, and only when it is as good as the rest.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.
-- **Small cards with the time of other places. Quiet music,** off at the start.
+- **Pin places:** put a pin on the globe for each friend or family member who lives elsewhere, with a name of your own. The globe shows the time, the light and the weather at all pins at once, and a click goes down into that place. The pins stay in the browser, never in the address or on a server.
+- **Quiet music,** off at the start.
 - **Clearer code,** when a file is open anyway: 3 things are called season, 2 functions `lightUp`, and `waterAt` in `sea.js` and `surf.js` is long.
 
 ## Decisions
@@ -65,11 +64,15 @@ One at a time, and only when it is as good as the rest.
 ### The pictures
 
 - **A view is one whole painting with masks, lit on the graphics card,** not pieces in 64 colors like the lake park. It keeps the fine touch, and costs about 1 ms a frame. The price: it needs a graphics card.
+- **One look, painted.** The world that was drawn in code and its display modes are gone: 2 looks were twice the work, and the drawn one looked poor beside the paintings.
+- **Without a graphics card, every place shows the real sky:** the processor needs about 0.2 seconds for a picture, so it draws one each second. A sky still looks right then, and moving water does not.
 - **Winter comes from code:** a number for each pixel says when snow covers it. Only trees that lose their leaves are painted twice.
 - **The clouds are shapes made in code.** Painted cut-outs looked like stickers, and a new weather would need a new painting.
 - **One wind moves everything in a view.**
+- **The recorded lake plays only at calm shores,** slower than it was recorded, and with its pitched tones made flat: a bubble that sings sounds like a gargle. A recorded rope and thunder were not picked.
+- **The sound is a quiet guest:** off at every start, one button and no slider, and a storm stays under a calm video. Silence is better than a sound that is not true.
 - **No 3D engine:** 3D shapes lose the painted look. Only a bird is a small 3D body with painted parts, so it can bank and land.
-- **No cut-outs of paintings in a drawn scene:** they clash. A view is painted as a whole, or drawn as a whole.
+- **No cut-outs of paintings in a drawn scene:** they clash. A view is painted as a whole.
 
 ### The facts
 

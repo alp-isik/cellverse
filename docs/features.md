@@ -28,6 +28,8 @@ The land and the climate of a place pick its painting. No painting shows where i
 
 33 big cities have a painted skyline on the horizon, in the views with room for it.
 
+A PC without a graphics card shows the real sky at every place, because the paintings need the card. A browser without WebGL 2 shows only the light of the hour, and says so.
+
 ## Cities of their own
 
 A city can have paintings of its real places. The light and the weather pick one, and 2 arrows or a swipe go through them.
@@ -58,7 +60,7 @@ Windows light up by the hours of homes, offices and halls. A first visit opens o
 - **The snow** is as deep as the weather service measures it.
 - **The seasons** follow the climate and the date of the place: Oslo gets 4, Istanbul a short winter, Singapore summer all year, Bamako a wet and a dry season. South of the equator they switch around.
 - **A change is soft:** clouds close the sky before the first drops fall, and leaves turn before they fall. With "reduce motion" in the system, it only fades.
-- **Sound**, off at the start: wind, water, rain and thunder.
+- **Sound**, soft and off at the start: wind, a lake, surf, a waterfall and rain. The lake park also has birds, ducks, bees, frogs, crickets and an owl. All are real recordings.
 
 ## The globe
 

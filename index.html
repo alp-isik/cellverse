@@ -36,12 +36,14 @@
     <script type="module" src="src/index.js"></script>
   </head>
   <body>
-    <!-- The scene. A painted view lies under it, on a canvas of its own (see painted/painted-pictures.js).
+    <!-- The scene. The painting lies under it, on a canvas of its own (see painted/painted-pictures.js).
          scene-label.js keeps its text for screen readers up to date. -->
     <canvas id="background" role="img" aria-label="A pixel-art scene"></canvas>
-    <!-- The scene again in the picked display mode, over #background (see look.js). Hidden in Pixel mode
-         at cell 1. A screen reader reads the scene once, from #background. -->
-    <canvas id="cells" hidden aria-hidden="true"></canvas>
+    <!-- Over the plain sky, in a browser that can draw no picture (see no-picture-note.js). -->
+    <p id="no-picture-note" class="glass" role="status" hidden>
+      This browser cannot draw the pictures, because it has no WebGL 2. The time, the place and the
+      weather are right. Try another browser, or turn on "graphics acceleration" in its settings.
+    </p>
     <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
     <div id="rotate-hint" class="glass">
       <span>Rotate for the full view</span>
@@ -136,6 +138,22 @@
       </svg>
     </button>
 
+    <!-- Sound, off at every start (see ui/sound-button.js). -->
+    <button
+      id="sound-button"
+      class="glass round-button"
+      type="button"
+      aria-label="Sound"
+      aria-pressed="false"
+      title="Sound (A)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3.5 9.5v5H7l4.5 4v-13L7 9.5Z" />
+        <path class="is-on" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" />
+        <path class="is-off" d="m15.5 9.5 5 5M20.5 9.5l-5 5" />
+      </svg>
+    </button>
+
     <!-- The one menu, for everything (see ui/menu/menu.js). It is closed until somebody opens it, with this
          button or with H, and goes away by itself. -->
     <button
@@ -154,8 +172,8 @@
       </svg>
     </button>
     <section id="menu" class="glass" aria-label="Menu" hidden>
-      <!-- 4 tabs: Globe and Scene, which also switch the view and share their rows (see world-tab.js), Mode
-           (how the picture looks, see mode-tab.js), and Settings. -->
+      <!-- 3 tabs: Globe and Scene, which also switch the view and share their rows (see world-tab.js), and
+           Settings. -->
       <div class="menu-tabs" role="tablist" aria-label="Menu">
         <button
           class="menu-tab"
@@ -185,23 +203,11 @@
           class="menu-tab"
           role="tab"
           type="button"
-          id="tab-mode"
-          aria-selected="false"
-          tabindex="-1"
-          aria-controls="mode-rows"
-          title="How the picture looks"
-        >
-          Mode <span class="key" aria-hidden="true">M</span>
-        </button>
-        <button
-          class="menu-tab"
-          role="tab"
-          type="button"
           id="tab-settings"
           aria-selected="false"
           tabindex="-1"
           aria-controls="settings-rows"
-          title="The sound, the clock, the keys, and who made it"
+          title="The picture, the clock, the keys, and who made it"
         >
           Settings <span class="key" aria-hidden="true">O</span>
         </button>
@@ -298,42 +304,6 @@
             >. Click a city to fly there.
           </p>
         </div>
-        <!-- The Mode tab: the display mode and the cell size (mode-tab.js makes the buttons), and the picture
-             of the painted views (see painted-rows.js). While it is open, the arrow keys change the mode and the
-             cell size (see handleArrowKey in menu.js). -->
-        <div class="menu-rows" id="mode-rows" role="tabpanel" aria-labelledby="tab-mode" hidden>
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Mode</span>
-            <div
-              class="menu-options look-modes"
-              id="look-modes"
-              role="group"
-              aria-label="Display mode"
-            ></div>
-          </div>
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Cell</span>
-            <div class="menu-options" id="look-cells" role="group" aria-label="Cell size"></div>
-          </div>
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Quality</span>
-            <div class="menu-options" role="group" aria-label="Quality of the painted scenes">
-              <button type="button" data-quality="fine" title="1280 x 720 pixels">Fine</button>
-              <button type="button" data-quality="pixel" title="640 x 360 pixels">Pixel</button>
-            </div>
-          </div>
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Camera</span>
-            <div class="menu-options" role="group" aria-label="Camera of the painted scenes">
-              <button type="button" data-camera="still">Still</button>
-              <button type="button" data-camera="drift" title="A slow look from side to side">
-                Slow drift
-              </button>
-            </div>
-          </div>
-          <!-- The grid of the look and how long the cells take to draw, updated 4 times a second. -->
-          <p class="menu-hint look-readout" id="look-readout"></p>
-        </div>
         <!-- The settings, and About in their place (see about-row.js). -->
         <div
           class="menu-rows"
@@ -343,16 +313,20 @@
           hidden
         >
           <div class="settings-list" id="settings-list">
+            <!-- How the paintings look (see painted-rows.js). -->
             <div class="menu-row">
-              <span class="menu-label" aria-hidden="true">Sound</span>
-              <div class="menu-options" role="group" aria-label="Sound">
-                <button type="button" data-sound="off">Off</button>
-                <button
-                  type="button"
-                  data-sound="on"
-                  title="Wind, water, rain and an owl, in the painted scenes"
-                >
-                  On
+              <span class="menu-label" aria-hidden="true">Quality</span>
+              <div class="menu-options" role="group" aria-label="Quality of the painted scenes">
+                <button type="button" data-quality="fine" title="1280 x 720 pixels">Fine</button>
+                <button type="button" data-quality="pixel" title="640 x 360 pixels">Pixel</button>
+              </div>
+            </div>
+            <div class="menu-row">
+              <span class="menu-label" aria-hidden="true">Camera</span>
+              <div class="menu-options" role="group" aria-label="Camera of the painted scenes">
+                <button type="button" data-camera="still">Still</button>
+                <button type="button" data-camera="drift" title="A slow look from side to side">
+                  Slow drift
                 </button>
               </div>
             </div>
@@ -390,8 +364,8 @@
               </div>
             </div>
             <p class="menu-hint key-tip">
-              H menu, G globe, S scene, M mode, O settings, I about. Left and Right: 1 hour. Up and
-              Down: the sky. Space: pause, 0: now, 1 to 4: the seasons, T: the tour.
+              H menu, G globe, S scene, O settings, I about. Left and Right: 1 hour. Up and Down:
+              the sky. Space: pause, 0: now, 1 to 4: the seasons, T: the tour.
             </p>
           </div>
           <!-- Who made the clock, and the sources of the data. The data licenses ask for a credit on the page
