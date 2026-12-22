@@ -16,35 +16,8 @@ void main() {
   gl_Position = vec4(corner, 0.0, 1.0);
 }`;
 
-const HEAD = `#version 300 es
-precision highp float;
-precision highp int;
-precision highp usampler2D;
-out vec4 color;
-
-uniform usampler2D uNear, uFar, uClouds, uWater;
-uniform sampler2D uTable;
-uniform ivec2 uSize;
-uniform sampler2D uCity, uOld;
-uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
-uniform vec2 uWaterShift;
-uniform float uTime, uWind[${WIND_POINTS}];
-uniform bool uFine, uHasCity;
-uniform float uCityShift;
-// The air before the city: its color, and how much of it.
-uniform vec4 uCityHaze;
-
-const int LEAF = ${KIND.leaf}, GRASS = ${KIND.grass}, PLANT = ${KIND.plant}, FRONT = ${KIND.front};
-const int MOUNTAIN = ${KIND.mountain}, WATER = ${KIND.water}, ICE = ${KIND.ice}, SMOKE = ${KIND.smoke}, LIGHT = ${KIND.light};
-
-// The color of a number, and its kind in the alpha.
-vec4 look(uint number) {
-  return texelFetch(uTable, ivec2(int(number & 255u), int(number >> 8)), 0);
-}
-int kindOf(vec4 c) { return int(c.a * 255.0 + 0.5); }
-uint family(uint number, uint wanted) { return (number & 4095u) | (wanted << 12); }
-
-// Fixed random numbers from 0 to 1.
+// Random numbers, soft edges and the wind. Also for the views that are one painting (whole/).
+export const TOOLS = `// Fixed random numbers from 0 to 1.
 float random(ivec2 at) {
   uvec2 q = uvec2(at + 32768) * uvec2(1597334677u, 3812015801u);
   uint n = (q.x ^ q.y) * 1597334677u;
@@ -73,24 +46,10 @@ float windAt(float x) {
   int i = min(int(at), ${WIND_POINTS - 2});
   return mix(uWind[i], uWind[i + 1], at - float(i));
 }
-uint nearAt(ivec2 p) { return texelFetch(uNear, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), clamp(p.y, 0, uSize.y - 1)), 0).r; }
-uint farAt(ivec2 p) {
-  if (p.y < 0 || p.y >= uWaterTop) return 0u;
-  return texelFetch(uFar, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), p.y), 0).r;
-}
-// The city at a pixel, in the air before it. Its alpha is 0 where there is none, or where the forest hides it.
-vec4 cityAt(ivec2 p, uint far) {
-  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
-  ivec2 at = ivec2(p.x / uUnit - int(uCityShift), p.y / uUnit);
-  if (at.x < 0 || at.x >= uSize.x / uUnit) return vec4(0.0);
-  vec4 c = texelFetch(uCity, at, 0);
-  if (c.a < 0.5) return vec4(0.0);
-  return vec4(mix(c.rgb, uCityHaze.rgb, uCityHaze.a), 1.0);
-}
 `;
 
-const SKY = `
-uniform vec3 uBands[8];
+// The values of the sky, and all that is in it but the clouds.
+export const SKY_VALUES = `uniform vec3 uBands[8];
 uniform vec3 uGlow, uSun;
 // place: x, y and radius of the sun or the moon, in units. power: how strong its shine is.
 uniform vec3 uDisc;
@@ -99,8 +58,9 @@ uniform bool uIsSun;
 uniform float uAurora;
 // The lightning: x, a number for its shape, and how far it has faded.
 uniform vec3 uBolt;
+`;
 
-// The colors from the top to the horizon, with no step between them.
+export const SKY_PARTS = `// The colors from the top to the horizon, with no step between them.
 vec3 skyBand(vec2 u, ivec2 p) {
   float at = clamp(u.y / float(uHorizon), 0.0, 1.0) * 7.0;
   if (!uFine) at = floor(at * 4.0 + 0.3 + 0.4 * dither(p)) / 4.0;
@@ -198,7 +158,106 @@ vec3 boltAt(vec3 c, vec2 u) {
   return mix(c, vec3(1.0, 0.98, 0.91), uBolt.z * min(1.0, smoothstep(1.3, 0.5, away) + 0.35 * exp(-away / 6.0)));
 }
 
-vec3 skyAt(ivec2 p, vec2 u) {
+`;
+
+// Rain, snow and hail in front of everything.
+export const FALLING_WEATHER = `vec3 rainAt(vec3 c, vec2 u) {
+  for (int i = 0; i < 2; i++) {
+    float near = float(i);
+    float x = u.x + u.y * 0.16 + 200.0;
+    float width = 5.0 + 4.0 * near;
+    int column = int(floor(x / width));
+    float fall = u.y / (46.0 + 30.0 * near) - uTime * (5.2 + 1.4 * near) + random(ivec2(column, 3 + i)) * 40.0;
+    float drop = random(ivec2(column, int(floor(fall)) + 100 * i));
+    float along = fract(fall);
+    float side = abs(fract(x / width) - 0.2 - 0.6 * drop) * width;
+    if (drop < uRain * 0.7 && along < 0.3 && side < 0.36) c = mix(c, vec3(0.78, 0.84, 0.92) * (0.35 + 0.65 * (1.0 - uNight)), (0.2 + 0.12 * near) * (0.3 + along * 2.0));
+  }
+  return c;
+}
+
+vec3 snowAt(vec3 c, vec2 u) {
+  vec3 white = mix(vec3(0.97, 0.98, 1.0), vec3(0.42, 0.47, 0.62), uNight);
+  for (int i = 0; i < 4; i++) {
+    float near = float(i);
+    float size = 13.0 + 7.0 * near;
+    vec2 at = u + vec2(-uTime * (3.0 + 3.0 * near), -uTime * (11.0 + 8.0 * near)) + near * 31.0;
+    ivec2 cell = ivec2(floor(at / size));
+    if (random(cell) > uSnow * 0.62) continue;
+    vec2 middle = (vec2(cell) + 0.2 + 0.6 * vec2(random(cell + 9), random(cell + 23))) * size;
+    middle.x += 2.2 * sin(uTime * 0.9 + random(cell + 3) * 6.3);
+    float away = length(at - middle);
+    float radius = 0.42 + 0.3 * near;
+    c = mix(c, white, smoothstep(radius + 0.25, radius - 0.15, away) * (0.55 + 0.13 * near));
+  }
+  return c;
+}
+
+// Stones of ice: fast, white and a bit bigger than a drop.
+vec3 hailAt(vec3 c, vec2 u) {
+  for (int i = 0; i < 2; i++) {
+    float near = float(i);
+    float x = u.x + u.y * 0.1 + 200.0;
+    float width = 9.0 + 7.0 * near;
+    int column = int(floor(x / width));
+    float height = 58.0 + 26.0 * near;
+    float fall = u.y / height - uTime * (4.6 + 1.2 * near) + random(ivec2(column, 31 + i)) * 40.0;
+    float stone = random(ivec2(column, int(floor(fall)) + 300 * (i + 1)));
+    vec2 away = vec2((fract(x / width) - 0.2 - 0.6 * stone) * width, (fract(fall) - 0.5) * height);
+    if (stone < uHail * 0.6 && length(away) < 0.8 + 0.4 * near) c = mix(c, mix(vec3(1.0), vec3(0.5, 0.55, 0.7), uNight), 0.9);
+  }
+  return c;
+}
+
+`;
+
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+precision highp usampler2D;
+out vec4 color;
+
+uniform usampler2D uNear, uFar, uClouds, uWater;
+uniform sampler2D uTable;
+uniform ivec2 uSize;
+uniform sampler2D uCity, uOld;
+uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
+uniform vec2 uWaterShift;
+uniform float uTime, uWind[${WIND_POINTS}];
+uniform bool uFine, uHasCity;
+uniform float uCityShift;
+// The air before the city: its color, and how much of it.
+uniform vec4 uCityHaze;
+
+const int LEAF = ${KIND.leaf}, GRASS = ${KIND.grass}, PLANT = ${KIND.plant}, FRONT = ${KIND.front};
+const int MOUNTAIN = ${KIND.mountain}, WATER = ${KIND.water}, ICE = ${KIND.ice}, SMOKE = ${KIND.smoke}, LIGHT = ${KIND.light};
+
+// The color of a number, and its kind in the alpha.
+vec4 look(uint number) {
+  return texelFetch(uTable, ivec2(int(number & 255u), int(number >> 8)), 0);
+}
+int kindOf(vec4 c) { return int(c.a * 255.0 + 0.5); }
+uint family(uint number, uint wanted) { return (number & 4095u) | (wanted << 12); }
+
+${TOOLS}uint nearAt(ivec2 p) { return texelFetch(uNear, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), clamp(p.y, 0, uSize.y - 1)), 0).r; }
+uint farAt(ivec2 p) {
+  if (p.y < 0 || p.y >= uWaterTop) return 0u;
+  return texelFetch(uFar, ivec2(clamp(p.x + uMargin, 0, uSize.x + 2 * uMargin - 1), p.y), 0).r;
+}
+// The city at a pixel, in the air before it. Its alpha is 0 where there is none, or where the forest hides it.
+vec4 cityAt(ivec2 p, uint far) {
+  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
+  ivec2 at = ivec2(p.x / uUnit - int(uCityShift), p.y / uUnit);
+  if (at.x < 0 || at.x >= uSize.x / uUnit) return vec4(0.0);
+  vec4 c = texelFetch(uCity, at, 0);
+  if (c.a < 0.5) return vec4(0.0);
+  return vec4(mix(c.rgb, uCityHaze.rgb, uCityHaze.a), 1.0);
+}
+`;
+
+const SKY = `
+${SKY_VALUES}
+${SKY_PARTS}vec3 skyAt(ivec2 p, vec2 u) {
   vec3 c = skyBand(u, p);
   float shine = soften(shineAt(u), 9.0, p);
   if (uNight > 0.0) {
@@ -428,55 +487,7 @@ float beamsAt(ivec2 p, vec2 u) {
   return open / 8.75 * exp(-far / 130.0) * fade;
 }
 
-vec3 rainAt(vec3 c, vec2 u) {
-  for (int i = 0; i < 2; i++) {
-    float near = float(i);
-    float x = u.x + u.y * 0.16 + 200.0;
-    float width = 5.0 + 4.0 * near;
-    int column = int(floor(x / width));
-    float fall = u.y / (46.0 + 30.0 * near) - uTime * (5.2 + 1.4 * near) + random(ivec2(column, 3 + i)) * 40.0;
-    float drop = random(ivec2(column, int(floor(fall)) + 100 * i));
-    float along = fract(fall);
-    float side = abs(fract(x / width) - 0.2 - 0.6 * drop) * width;
-    if (drop < uRain * 0.7 && along < 0.3 && side < 0.36) c = mix(c, vec3(0.78, 0.84, 0.92) * (0.35 + 0.65 * (1.0 - uNight)), (0.2 + 0.12 * near) * (0.3 + along * 2.0));
-  }
-  return c;
-}
-
-vec3 snowAt(vec3 c, vec2 u) {
-  vec3 white = mix(vec3(0.97, 0.98, 1.0), vec3(0.42, 0.47, 0.62), uNight);
-  for (int i = 0; i < 4; i++) {
-    float near = float(i);
-    float size = 13.0 + 7.0 * near;
-    vec2 at = u + vec2(-uTime * (3.0 + 3.0 * near), -uTime * (11.0 + 8.0 * near)) + near * 31.0;
-    ivec2 cell = ivec2(floor(at / size));
-    if (random(cell) > uSnow * 0.62) continue;
-    vec2 middle = (vec2(cell) + 0.2 + 0.6 * vec2(random(cell + 9), random(cell + 23))) * size;
-    middle.x += 2.2 * sin(uTime * 0.9 + random(cell + 3) * 6.3);
-    float away = length(at - middle);
-    float radius = 0.42 + 0.3 * near;
-    c = mix(c, white, smoothstep(radius + 0.25, radius - 0.15, away) * (0.55 + 0.13 * near));
-  }
-  return c;
-}
-
-// Stones of ice: fast, white and a bit bigger than a drop.
-vec3 hailAt(vec3 c, vec2 u) {
-  for (int i = 0; i < 2; i++) {
-    float near = float(i);
-    float x = u.x + u.y * 0.1 + 200.0;
-    float width = 9.0 + 7.0 * near;
-    int column = int(floor(x / width));
-    float height = 58.0 + 26.0 * near;
-    float fall = u.y / height - uTime * (4.6 + 1.2 * near) + random(ivec2(column, 31 + i)) * 40.0;
-    float stone = random(ivec2(column, int(floor(fall)) + 300 * (i + 1)));
-    vec2 away = vec2((fract(x / width) - 0.2 - 0.6 * stone) * width, (fract(fall) - 0.5) * height);
-    if (stone < uHail * 0.6 && length(away) < 0.8 + 0.4 * near) c = mix(c, mix(vec3(1.0), vec3(0.5, 0.55, 0.7), uNight), 0.9);
-  }
-  return c;
-}
-
-float fogAt(vec2 u, bool isFar, bool isWater, bool isFront) {
+${FALLING_WEATHER}float fogAt(vec2 u, bool isFar, bool isWater, bool isFront) {
   float bank = 0.8 + 0.4 * (noise(vec2((u.x - uTime * 3.0) / 90.0, u.y / 30.0)) - 0.5);
   if (isFar) return 0.84 * bank;
   if (isFront) return 0.1;

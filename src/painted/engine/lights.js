@@ -1,5 +1,7 @@
 // The lights of a frame for the screen: the lamps, and what shines on the water.
 
+import { clamp } from "./math.js";
+
 const QUIET = [0, 0, 0, 0];
 
 // view.lamps as lists for shaders.js. The far ones go with the far shore, the near ones with the ground at their foot.
@@ -42,4 +44,12 @@ export function getPaths(view, sky, hour, shifts, unit) {
     looks.push([0, 0]);
   }
   return { uPath: paths, uPathLook: looks };
+}
+
+// How much mist lies over the land: most of it in the morning, and less in the wind.
+export function getMistAmount({ sky, weather }, hour) {
+  const isMorning = sky.hour < sky.sunTimes.solarNoon;
+  const morning = isMorning ? clamp(1.25 - Math.abs(sky.sunHeight - 6) / 16) : 0;
+  const calm = 1 - 0.6 * Math.min(1, weather.wind * 0.5);
+  return (0.05 + 1.05 * morning + 0.4 * hour.night + 0.22 * hour.lowSun) * calm;
 }

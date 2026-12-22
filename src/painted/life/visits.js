@@ -18,7 +18,7 @@ const PIXELS_PER_METER = 23.4;
 const OUTSIDE = { left: -46, right: 686 };
 
 // Who walks together: gap is how many meters a person is behind the first one. speed is in meters a second.
-const PARTIES = {
+export const PARTIES = {
   dogWalkers: {
     speed: 1.3,
     walkers: [

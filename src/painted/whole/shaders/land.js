@@ -1,0 +1,139 @@
+// Paints everything that stands still: the big painting in the light of the hour, with its season, the wind in its
+// leaves, and its water. It also writes how far each pixel is, so a figure can walk behind a rock.
+
+import { COMMON } from "./common.js";
+import { SKY } from "./sky.js";
+
+export const getLandProgram = (water) => `${COMMON}
+out vec4 color;
+// painting: noon in summer. bare: the same place with no leaves. mask: material, depth, snow. more: see tools/painted/.
+uniform sampler2D uPainting, uBare, uMask, uMore, uOld;
+uniform float uScale;
+uniform bool uHasBare;
+uniform vec3 uPathColor;
+// The season, see engine/season.js.
+uniform float uFresh, uTurned, uFallen, uDry, uSnowed, uIce, uAt;
+// How much of a new season has come over the old picture: 1 is all of it.
+uniform float uChange;
+// How dark the shadows of clouds are on the land, from 0 to 1.
+uniform float uCloudShade;
+${SKY}
+ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
+// What the water of the view paints.
+bool isFluid(int kind) { return kind == WATER || kind == STREAM || kind == WETSAND; }
+int materialAt(ivec2 at) { return int(texelFetch(uMask, at, 0).r * 255.0 + 0.5); }
+const vec3 SNOW_DARK = vec3(0.4, 0.51, 0.72), SNOW_MIDDLE = vec3(0.74, 0.82, 0.93), SNOW_LIGHT = vec3(0.98, 0.99, 1.0);
+vec3 snowColor(float own, float mean, float face) {
+  float tone = clamp(0.62 + (own - mean) * 1.5 + 0.12 * face, 0.0, 1.0);
+  return tone < 0.5 ? mix(SNOW_DARK, SNOW_MIDDLE, tone * 2.0) : mix(SNOW_MIDDLE, SNOW_LIGHT, tone * 2.0 - 1.0);
+}
+${water}
+
+// The noon color in this season. turn: when it turns in autumn, from 0 to 1.
+vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
+  float light = lightness(c);
+  bool isGreen = c.g > c.r * 0.98 && c.g > c.b * 1.12;
+  if (uFresh > 0.0 && isGreen && (kind == GRASS || kind == LEAF)) c = mix(c, c * vec3(1.08, 1.05, 0.8) + vec3(0.06, 0.04, 0.0), uFresh * 0.6);
+  if (kind == LEAF && uTurned > 0.0) {
+    // Each clump has its own yellow, orange or red.
+    float own = noise(u / 26.0 + 3.0) * 0.7 + noise(u / 7.0) * 0.3;
+    vec3 dark = mix(vec3(0.46, 0.27, 0.06), vec3(0.4, 0.13, 0.07), smoothstep(0.42, 0.72, own));
+    vec3 bright = mix(vec3(1.0, 0.8, 0.26), vec3(0.96, 0.46, 0.17), smoothstep(0.42, 0.72, own));
+    c = mix(c, mix(dark, bright, clamp((light - 0.12) / 0.55, 0.0, 1.0)), smoothstep(turn * 0.6, turn * 0.6 + 0.4, uTurned));
+  }
+  if (kind == GRASS && uDry > 0.0 && isGreen) {
+    float own = noise(u / 19.0 + 8.0);
+    c = mix(c, vec3(light * 1.2 + 0.04, light * (0.92 + 0.12 * own) + 0.02, light * 0.42), uDry * (0.55 + 0.6 * own));
+  }
+  // Flowers come in late spring, and are brown seed heads in autumn.
+  if (kind == FLOWER) {
+    c = mix(c, vec3(light * 0.62, light * 0.86, light * 0.34), 1.0 - smoothstep(0.35, 0.8, uAt + turn * 0.3));
+    c = mix(c, vec3(light * 0.78, light * 0.52, light * 0.38), smoothstep(1.5, 2.1, uAt + turn * 0.3));
+  }
+  return c;
+}
+
+// What the wind blew here: the art pixel that shows, when it is a leaf or a blade that moved over from the left.
+ivec2 swayed(ivec2 at, vec2 u) {
+  float gust = windAt(u.x);
+  float turn = noise(u / 13.0) * 6.2832;
+  float swing = 0.5 + 0.5 * sin(uTime * 1.9 + turn - u.x * 0.035);
+  // The most that something here can move, in units: the mask says how much of it.
+  float most = 3.4 * (0.18 + gust) * (0.35 + 0.65 * swing) + 0.3 * swing;
+  for (int i = 0; i < 2; i++) {
+    float share = i == 0 ? 1.0 : 0.5;
+    ivec2 other = onArt(at - ivec2(int(floor(most * share * uScale + 0.2)), noise(u / 9.0 + uTime * 0.4) > 0.6 ? 1 : 0));
+    if (other == at) return at;
+    float loose = texelFetch(uMore, other, 0).r;
+    int kind = materialAt(other);
+    if (!isFluid(kind) && loose >= share * 0.98 && loose > 0.0) return other;
+  }
+  return at;
+}
+
+void main() {
+  ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
+  vec2 u = (vec2(p) + 0.5) / uPixels;
+  ivec2 at = onArt(ivec2(u * uScale));
+  gl_FragDepth = texelFetch(uMask, at, 0).g;
+  // A new season comes in clumps. Until then a pixel keeps the old one.
+  if (uChange < 1.0) {
+    float turn = 0.5 * noise(u / 24.0) + 0.26 * noise(u / 6.0) + 0.2 * random(p) + 0.18 * u.y / 360.0;
+    if (turn > 0.12 + 0.9 * uChange) {
+      color = texelFetch(uOld, ivec2(gl_FragCoord.xy), 0);
+      return;
+    }
+  }
+  int still = materialAt(at);
+  bool isGone = uHasBare && uFallen >= 1.0 && still == LEAF;
+  if (!isFluid(still) && !isGone) at = swayed(at, u);
+  vec4 mask = texelFetch(uMask, at, 0);
+  vec4 more = texelFetch(uMore, at, 0);
+  int kind = int(mask.r * 255.0 + 0.5);
+  if (kind == SKY) {
+    gl_FragDepth = 1.0;
+    vec3 c = skyAt(p, u);
+    if (uFog > 0.0) c = mix(c, uMist, uFog * 0.75);
+    color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
+    return;
+  }
+  float far = mask.g;
+  vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
+  float mean = lightness(textureLod(uPainting, onPainting, uFine ? 4.6 : 3.3).rgb);
+  vec3 day = texelFetch(uPainting, at, 0).rgb;
+  // Leaves fall pixel by pixel: under them lies the painting of the bare forest, with its own autumn on the ground.
+  bool isBare = uHasBare && uFallen > more.g && !isFluid(kind);
+  if (isBare) {
+    day = texelFetch(uBare, at, 0).rgb;
+    mean = lightness(textureLod(uBare, onPainting, uFine ? 4.6 : 3.3).rgb);
+  }
+  vec3 c;
+  if (isFluid(kind)) {
+    c = waterAt(p, u, day, more, mean);
+  } else {
+    if (!isBare) day = inSeason(day, kind, more.g, u);
+    float face = more.b * 2.0 - 1.0;
+    float own = lightness(day);
+    // The mask counts to 1.2. Single pixels turn a bit earlier or later than the ones around them.
+    if (uSnowed > 0.0 && uSnowed > mask.b * 1.2 + 0.07 * (random(at) - 0.5)) {
+      day = snowColor(own, mean, face);
+      mean = 0.74;
+    }
+    // Wet stone and wood are darker.
+    if (uRain > 0.0 && kind != LEAF && kind != NEEDLE) day *= 1.0 - 0.16 * uRain;
+    c = lightUp(day, mean, face, far);
+    c = lampLight(c, day, u);
+    c = beamLight(c, day, floorPlace(u.x, awayOf(far)));
+    if (kind == WINDOW) c = mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * own), uLamp);
+  }
+  // Shadows of clouds wander over sea and land.
+  float open = uBeams * (1.0 - uLowSun) * (1.0 - uCover) * uCloudShade;
+  if (open > 0.0) {
+    vec2 place = floorPlace(u.x, awayOf(far)) * vec2(0.55, 0.4) - vec2(uTime * 0.011, 0.0);
+    float shade = smoothstep(0.52, 0.66, noise(place) * 0.72 + noise(place * 3.1 + 5.0) * 0.28);
+    c *= 1.0 - vec3(0.3, 0.26, 0.17) * shade * open * (1.0 - smoothstep(0.55, 0.8, far));
+  }
+  c = airOver(c, far, u);
+  color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
+}
+`;

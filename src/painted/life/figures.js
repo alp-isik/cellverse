@@ -5,9 +5,9 @@ import { FAMILY, LAYER, MOST_RAMPS, RAMP_TONES, getNumber } from "../engine/numb
 import { castContact, castShadow } from "../engine/shadows.js";
 
 // The slots of a figure, in the order of puppet.py.
-const SLOTS = ["face", "hair", "top", "bottom", "accent", "shoes", "arm", "leg"];
+export const SLOTS = ["face", "hair", "top", "bottom", "accent", "shoes", "arm", "leg"];
 // accent: a cap, a bag or a rucksack. cold: what changes when it is cold.
-const LOOKS = {
+export const LOOKS = {
   man: {
     face: "#a8734c",
     hair: "#2a1e18",
@@ -100,7 +100,7 @@ const LOOKS = {
   },
 };
 // Other clothes for another day: [top, bottom] by name. The first set is the one in LOOKS.
-const CLOTHES = {
+export const CLOTHES = {
   man: [
     ["#d8643a", "#4a5468"],
     ["#5f8f6a", "#c8b896"],

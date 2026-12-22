@@ -31,6 +31,7 @@ function start() {
     leaves: makeBed({ type: "bandpass", frequency: 2600, q: 0.35 }),
     rush: makeBed({ type: "lowpass", frequency: 420, q: 0.2 }),
     water: makeBed({ type: "bandpass", frequency: 620, q: 0.7 }),
+    deepWater: makeBed({ type: "lowpass", frequency: 190, q: 0.5 }),
     rain: makeBed({ type: "highpass", frequency: 1500, q: 0.1 }),
     rainLow: makeBed({ type: "bandpass", frequency: 480, q: 0.4 }),
   };
@@ -160,7 +161,8 @@ export function setSoundOn(value) {
 }
 
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
-// shows (see painted-state.js and draw in engine/scene.js). A drawn scene and the globe are quiet: state is null.
+// shows (see painted-state.js and draw in engine/scene.js). info.sounds: how its water sounds now, { volume, hertz,
+// deep }, and leaves: how many of them rustle there. Without it, it sounds like the lake. A drawn scene and the globe are quiet: state is null.
 export function playSound(state, info = null) {
   if (!isOn || audio === null) {
     return;
@@ -179,23 +181,30 @@ export function playSound(state, info = null) {
   const { season, hour } = info;
   const wind = getWind(250, time, weather.wind);
   // Bare trees do not rustle, and snow swallows sound.
-  const leaves = 0.15 + 0.85 * (1 - season.fallen);
+  const leaves = (0.15 + 0.85 * (1 - season.fallen)) * (info.sounds?.leaves ?? 1);
   const quiet = season.snow > 0.3 || weather.snow > 0.3 ? 0.45 : 1;
   const isFrozen = season.ice > 0.5;
   glide(beds.leaves.gain.gain, (0.015 + 0.42 * wind ** 1.4) * leaves * quiet);
   glide(beds.leaves.filter.frequency, 2000 + 1800 * wind);
   glide(beds.rush.gain.gain, (0.04 + 0.4 * wind) * quiet);
-  // Small waves that come and go at the shore, never in the same beat.
+  const water = info.sounds?.water ?? getLakeWater(time, wind);
+  glide(beds.water.gain.gain, isFrozen ? 0 : water.volume, 0.16);
+  glide(beds.water.filter.frequency, water.hertz, 0.16);
+  // The deep rush of a big wave, or of a fall.
+  glide(beds.deepWater.gain.gain, (water.deep ?? 0) * quiet, 0.2);
+  glide(beds.rain.gain.gain, 0.3 * weather.rain);
+  glide(beds.rainLow.gain.gain, 0.34 * weather.rain);
+  playSmall({ time, hour, weather, isWarm: season.isWarm });
+}
+
+// Small waves that come and go at the shore, never in the same beat.
+function getLakeWater(time, wind) {
   const wave =
     0.5 +
     0.28 * Math.sin(time * 1.3) +
     0.22 * Math.sin(time * 0.77 + 2) +
     0.2 * Math.sin(time * 2.9 + 1);
-  glide(beds.water.gain.gain, isFrozen ? 0 : (0.05 + 0.13 * clamp(wave)) * (0.8 + wind), 0.16);
-  glide(beds.water.filter.frequency, 480 + 420 * clamp(wave), 0.16);
-  glide(beds.rain.gain.gain, 0.3 * weather.rain);
-  glide(beds.rainLow.gain.gain, 0.34 * weather.rain);
-  playSmall({ time, hour, weather, isWarm: season.isWarm });
+  return { volume: (0.05 + 0.13 * clamp(wave)) * (0.8 + wind), hertz: 480 + 420 * clamp(wave) };
 }
 
 function playSmall({ time, hour, weather, isWarm }) {

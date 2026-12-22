@@ -1,0 +1,42 @@
+// What a pixel of a whole painting is. The mask of a view (see tools/painted/) holds these numbers.
+
+export const MATERIAL = {
+  sky: 0,
+  water: 1,
+  rock: 2,
+  // Grass and moss: straw in autumn, and snow lies on it first.
+  grass: 3,
+  // Leaves that turn yellow and fall. Under them lies the bare painting.
+  leaf: 4,
+  // Needles stay green.
+  needle: 5,
+  // Walls, roofs, planks, ropes: what people made.
+  built: 6,
+  // Flowers that are gone in autumn.
+  flower: 7,
+  // Glass with a lamp behind it.
+  window: 8,
+  sand: 9,
+  wetSand: 10,
+  // Water that runs down between stones.
+  stream: 11,
+  // Trodden stone and planks: snow stays there last.
+  path: 12,
+  bark: 13,
+};
+
+// How a sprite is drawn.
+export const MODE = {
+  plain: 0,
+  // The dark shape on the ground.
+  shadow: 1,
+  // Upside down in wet sand or water.
+  mirror: 2,
+  cloud: 3,
+  // One color, with no picture: ropes, a kite string, far birds.
+  line: 4,
+  // A light that adds itself: a lantern, a firefly.
+  glow: 5,
+  // Water that runs inside its shape: a wave.
+  flow: 6,
+};

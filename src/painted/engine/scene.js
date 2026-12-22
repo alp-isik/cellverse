@@ -9,7 +9,7 @@ import { makeField } from "./field.js";
 import { makeFlatScreen } from "./flat-screen.js";
 import { makeGrid } from "./grid.js";
 import { makeLand } from "./land.js";
-import { getLamps, getPaths } from "./lights.js";
+import { getLamps, getMistAmount, getPaths } from "./lights.js";
 import { clamp, mix, toRgb } from "./math.js";
 import { createScreen } from "./screen.js";
 import { getSeason } from "./season.js";
@@ -171,14 +171,6 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
   }
 
-  // How much mist lies over the land: most of it in the morning, and less in the wind.
-  function getMistAmount({ sky, weather }) {
-    const isMorning = sky.hour < sky.sunTimes.solarNoon;
-    const morning = isMorning ? clamp(1.25 - Math.abs(sky.sunHeight - 6) / 16) : 0;
-    const calm = 1 - 0.6 * Math.min(1, weather.wind * 0.5);
-    return (0.05 + 1.05 * morning + 0.4 * hour.night + 0.22 * hour.lowSun) * calm;
-  }
-
   // The city on the far shore: a picture of 1 pixel for a unit, or null.
   function updateCity({ city }, shifts) {
     screen.setCity(city?.picture ?? null, city?.version ?? 0);
@@ -253,7 +245,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       uBolt: strike === null ? [0, 0, 0] : [strike.x, strike.seed, strike.fade],
       uFlash: strike === null ? 0 : strike.flash,
       uMist: toLight(hour.mist),
-      uMistAmount: getMistAmount(state),
+      uMistAmount: getMistAmount(state, hour),
       uMistRows: view.mistRows,
       uFog: weather.fog,
       uRain: weather.rain,
