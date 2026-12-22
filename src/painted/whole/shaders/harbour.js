@@ -54,7 +54,7 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
   if (kind == LEAF) day = inSeason(day, kind, 0.4, q, mask.g);
   if (kind != WINDOW && uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
   vec3 c = lightUp(day, 0.42, 0.0, mask.g);
-  if (kind == WINDOW && more.r == 0.0) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(more.g, uLitWindows));
+  if (kind == WINDOW && !hasSorts()) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(more.g, uLitWindows));
   else if (kind == WINDOW || kind == BUILT && uFloodLight > 0.0) c = lightsOf(c, day, 0.4, kind, more);
   else c = lampLight(c, day, q);
   // Fog hides a thing in the mirror too.

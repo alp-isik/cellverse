@@ -1,8 +1,7 @@
 // What the views of Oslo share: the lights of its homes, offices and halls by the hour, the clouds, the glow of the city in the sky,
 // and the boats of the fjord.
 
-import { DAY_SECONDS, getRandom } from "../../engine/math.js";
-import { isRoughWeather } from "../../life/moments.js";
+import { DAY_SECONDS } from "../../engine/math.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawWake } from "../../whole/wake.js";
@@ -94,30 +93,23 @@ export function drawCityGlow(stage, { columns, y, radius }, { hour, weather }) {
 
 const mixColors = (from, to, share) => from.map((value, i) => value + (to[i] - value) * share);
 
-// Small boats are on the water from May to September, by day, when it does not blow or rain hard. A new one can set out every so
-// many seconds: the slowest one is across by then.
-const SMALL_BOATS = { every: 230, from: 9, to: 20.5 };
-// Which one comes: { most (the random number up to which it is this one), speed (in meters a second), painted (the way it goes in
-// its painting, 1 is to the left) }. Over the last number nobody comes.
-const KINDS = [
-  { id: "sail", most: 0.34, speed: 2.4, painted: 1 },
-  { id: "oldSail", most: 0.44, speed: 2.2, painted: -1 },
-  { id: "motorboat", most: 0.74, speed: 3, painted: 1 },
+// Small boats are on the water from May to September, by day, when it does not blow or rain hard.
+const isSailing = ({ clock, isRough, isWarm }) => isWarm && !isRough && clock > 9 && clock < 21;
+const SAIL_FOG = 0.2;
+// The boats that can cross a view, for getMoments: one at a time, so no 2 of them ever meet. All of them are across within 5 slots.
+export const BOAT_MOMENTS = [
+  { id: "sail", slots: 5, weight: (now) => (isSailing(now) && now.fog < SAIL_FOG ? 1.7 : 0) },
+  { id: "oldSail", slots: 5, weight: (now) => (isSailing(now) && now.fog < SAIL_FOG ? 0.6 : 0) },
+  { id: "motorboat", slots: 5, weight: (now) => (isSailing(now) ? 1.2 : 0) },
+  // The boat to the islands goes all year.
+  { id: "islandBoat", slots: 3, weight: ({ clock }) => (clock > 6.5 && clock < 22.5 ? 1 : 0) },
 ];
-
-// The small boat that is out now: { kind, seconds (since it set out), seed }, or null.
-function getSmallBoat({ time, clock, season, weather }) {
-  const seed = Math.floor(time / SMALL_BOATS.every);
-  const seconds = time - seed * SMALL_BOATS.every;
-  const began = clock - seconds / 3600;
-  const isRough = isRoughWeather(weather);
-  if (!season.isWarm || isRough || began < SMALL_BOATS.from || began > SMALL_BOATS.to) {
-    return null;
-  }
-  const kind = KINDS.find(({ most }) => getRandom(seed, 31) < most);
-  const isHidden = weather.fog > 0.2 && kind?.id !== "motorboat";
-  return kind === undefined || isHidden ? null : { kind, seconds, seed };
-}
+// How fast the small ones go, in meters a second, and which way each one is painted: 1 is to the left.
+const SMALL_BOATS = {
+  sail: { speed: 3, painted: 1 },
+  oldSail: { speed: 2.9, painted: -1 },
+  motorboat: { speed: 3.1, painted: 1 },
+};
 
 // At size 1 a sprite is 5 units for a meter.
 export const SPRITE_METER = 5;
@@ -156,18 +148,14 @@ export function drawBoat(stage, boat, { time, hour }) {
   }
 }
 
-// The small boat that crosses a view now. ways: [{ from: { x, row }, to: { x, row } }]: each boat takes one of them, there or
-// back. getMeter(row): how many units a meter is on that row. horizon: the row of our eyes.
-export function drawSmallBoats(stage, { ways, getMeter, horizon }, now) {
-  const boat = getSmallBoat(now);
-  if (boat === null) {
-    return;
-  }
-  const { kind, seconds, seed } = boat;
+// A small boat that crosses a view. event: see getMoments. ways: [{ from: { x, row }, to: { x, row } }]: each boat takes one of
+// them, there or back. getMeter(row): how many units a meter is on that row. horizon: the row of our eyes.
+export function drawSmallBoat(stage, { id, seconds, seed }, { ways, getMeter, horizon }, now) {
+  const { speed, painted } = SMALL_BOATS[id];
   const way = ways[seed % ways.length];
   const [from, to] = seed % 7 < 4 ? [way.from, way.to] : [way.to, way.from];
   // As fast as the middle of its way asks for, so it never speeds up.
-  const pace = kind.speed * getMeter((from.row + to.row) / 2);
+  const pace = speed * getMeter((from.row + to.row) / 2);
   const share = (seconds * pace) / Math.abs(to.x - from.x);
   if (share > 1) {
     return;
@@ -180,8 +168,8 @@ export function drawSmallBoats(stage, { ways, getMeter, horizon }, now) {
   drawBoat(
     stage,
     {
-      piece: kind.id,
-      painted: kind.painted,
+      piece: id,
+      painted,
       isLeft: to.x < from.x,
       x,
       foot: row,
@@ -189,7 +177,7 @@ export function drawSmallBoats(stage, { ways, getMeter, horizon }, now) {
       far: getDepth(getFloorAway(row, horizon)),
       speed: pace,
       way: seconds * pace,
-      turn: (kind.id === "motorboat" ? 0 : lean) + rocks,
+      turn: (id === "motorboat" ? 0 : lean) + rocks,
       seed,
     },
     now,

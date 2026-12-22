@@ -54,6 +54,8 @@ describe("the lights of Oslo", () => {
 describe("the fjord under Ekeberg", () => {
   const SMALL_BOATS = ["sail", "oldSail", "motorboat"];
 
+  const BOATS = [...SMALL_BOATS, "islandBoatLeft", "islandBoatRight"];
+
   it("has small boats on a summer day, and none in winter, at night or in the rain", () => {
     const hasBoats = (options) => {
       const names = getNames(watch(options));
@@ -67,16 +69,26 @@ describe("the fjord under Ekeberg", () => {
 
   it("lets every boat go on without a jump, and leave outside the picture or behind the pier", () => {
     const { moments } = watch({ clock: 13, step: 1 });
-    for (const name of [...SMALL_BOATS, "islandBoatLeft", "islandBoatRight"]) {
+    for (const name of BOATS) {
       moments.slice(1).forEach((moment, i) => {
         const now = moment.find(({ piece }) => piece === name);
         const before = moments[i].find(({ piece }) => piece === name);
         if (now && before) {
           expect(Math.abs(now.x - before.x), name).toBeLessThan(12);
         } else if (before) {
-          expect(before.x < 0 || before.x > 640 || before.x > 80, name).toBe(true);
+          expect(
+            before.x < 0 || (before.x > 70 && name.startsWith("island")) || before.x > 560,
+            name,
+          ).toBe(true);
         }
       });
+    }
+  });
+
+  it("never has 2 boats at a time, so they cannot meet", () => {
+    const { moments } = watch({ clock: 13, minutes: 180, step: 5 });
+    for (const moment of moments) {
+      expect(moment.filter(({ piece }) => BOATS.includes(piece)).length).toBeLessThan(2);
     }
   });
 

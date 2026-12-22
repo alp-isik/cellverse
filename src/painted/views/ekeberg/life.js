@@ -2,15 +2,17 @@
 // the pier, the lights of the city, and gulls far below us. Nobody is there but us. It follows from the clock alone.
 
 import {
+  BOAT_MOMENTS,
   CLOUDS,
   STREET_LIGHT,
   drawBoat,
   drawCityGlow,
-  drawSmallBoats,
+  drawSmallBoat,
   getFloodLight,
   getLights,
 } from "../../cities/oslo/oslo.js";
 import { getNoise, getRandom } from "../../engine/math.js";
+import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawClouds } from "../../whole/clouds.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
@@ -21,12 +23,12 @@ const getFar = (row) => getDepth(getFloorAway(row, HORIZON));
 
 // Boats come out of Bispevika, behind the pine, and go along the pier to the open fjord at the left, or home again.
 const WAYS = [
-  { from: { x: 668, row: 214 }, to: { x: -30, row: 256 } },
-  { from: { x: 668, row: 224 }, to: { x: -30, row: 271 } },
+  { from: { x: 604, row: 216 }, to: { x: -30, row: 256 } },
+  { from: { x: 604, row: 226 }, to: { x: -30, row: 271 } },
 ];
 
-// The island boat goes in behind the pier, stays there for some minutes, and comes out again.
-const ISLAND_BOAT = { round: 1500, row: 190, outside: -24, inside: 96, speed: 4.4, rests: 420 };
+// The island boat goes in behind the pier, or comes out from there.
+const ISLAND_BOAT = { row: 190, outside: -24, inside: 96, speed: 4.4 };
 const ISLAND_LIGHTS = [{ along: 9, up: 5, radius: 5 }];
 
 // Gulls rest on the edge of the pier. They are small from up here.
@@ -60,26 +62,37 @@ export function makeLife({ stage, art }) {
     },
   );
 
-  function drawIslandBoat(now) {
-    const { time, clock } = now;
-    const { round, row, outside, inside, speed, rests } = ISLAND_BOAT;
-    if (clock < 6.5 || clock > 22.5) {
-      return;
-    }
+  function drawIslandBoat({ seconds, seed }, now) {
+    const { row, outside, inside, speed } = ISLAND_BOAT;
     const meter = getMeter(row);
     const pace = speed * meter;
-    const long = (inside - outside) / pace;
-    const seconds = time % round;
-    const isLeft = seconds > long + rests;
-    const way = (isLeft ? seconds - long - rests : seconds) * pace;
+    const way = seconds * pace;
     if (way > inside - outside) {
       return;
     }
+    const isLeft = seed % 2 === 0;
     const x = isLeft ? inside - way : outside + way;
     const boat = { x, foot: row, meter, far: getFar(row), isLeft, speed: pace, way };
     const piece = isLeft ? "islandBoatLeft" : "islandBoatRight";
     const look = { piece, painted: isLeft ? 1 : -1, glass: 0.7, lights: ISLAND_LIGHTS };
     drawBoat(stage, { ...boat, ...look }, now);
+  }
+
+  function drawBoats(now) {
+    const { time, clock, season, weather } = now;
+    const outside = {
+      clock,
+      isWarm: season.isWarm,
+      isRough: isRoughWeather(weather),
+      fog: weather.fog,
+    };
+    for (const event of getMoments(BOAT_MOMENTS, time, outside)) {
+      if (event.id === "islandBoat") {
+        drawIslandBoat(event, now);
+      } else {
+        drawSmallBoat(stage, event, { ways: WAYS, getMeter, horizon: HORIZON }, now);
+      }
+    }
   }
 
   function drawLamps({ hour, weather }) {
@@ -106,8 +119,7 @@ export function makeLife({ stage, art }) {
     const { time, clock, season } = now;
     drawClouds(stage, CLOUDS, now);
     drawCityGlow(stage, CITY_GLOW, now);
-    drawIslandBoat(now);
-    drawSmallBoats(stage, { ways: WAYS, getMeter, horizon: HORIZON }, now);
+    drawBoats(now);
     drawGulls(now);
     drawLamps(now);
     if (season.leavesFall) {

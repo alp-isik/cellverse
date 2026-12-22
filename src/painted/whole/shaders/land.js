@@ -48,7 +48,8 @@ uniform float uLitWindows;
 // How strong the light is that shines on a building at night, from 0 to 1. Green of uMore: how much of it each stone gets.
 uniform float uFloodLight;
 uniform vec3 uFloodColor;
-// How many windows of the homes and of the offices have a light on, and how bright the big halls behind glass are, from 0 to 1.
+// How many windows of the homes and of the offices have a light on, and how bright the big halls behind glass are, from 0 to 1. Under 0: the view
+// has only one sort of windows (uLitWindows).
 uniform vec3 uLitSorts;
 // Street lamps: x, y, how far the light reaches, and how far away it stands (a depth). Under 0.5: no lamp.
 uniform vec4 uStreetLamps[${STREET_LAMPS}];
@@ -105,12 +106,13 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
   return c;
 }
 
-// A window at night. Red of uMore says what is behind it (see tools/painted/city_windows.py): 0 is any window of a view with
-// only one sort, 1 a home, 2 an office, 3 a big hall, 4 a light that is always on, 5 dark glass. Green is the moment when it goes
+// True for a view that knows what is behind each window.
+bool hasSorts() { return uLitSorts.x >= 0.0; }
+// A window at night. Red of uMore says what is behind it (see tools/painted/city_windows.py): 1 is a home, 2 an office, 3 a big hall, 4 a light that is always on, 5 dark glass. Green is the moment when it goes
 // on, so a window is one light. Blue holds the color of its lamp, from amber to white, and how bright it is.
 vec3 litWindow(vec3 c, float light, vec4 more) {
   int sort = int(more.r * 255.0 + 0.5);
-  if (sort == 0) return mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * light), uLamp * step(more.g, uLitWindows));
+  if (!hasSorts()) return mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * light), uLamp * step(more.g, uLitWindows));
   if (sort == 5) return c;
   int look = int(more.b * 255.0 + 0.5);
   float hue = float(look / 16) / 15.0, strong = float(look % 16) / 15.0;
@@ -169,7 +171,7 @@ float looseAt(ivec2 at) {
   int kind = int(mask.r * 255.0 + 0.5);
   if (isFluid(kind)) return 0.0;
   float own = texelFetch(uMore, at, 0).r;
-  if (kind == WINDOW) return 0.0;
+  if (kind == WINDOW && hasSorts()) return 0.0;
   if (!isPlant(kind)) return own;
   float least = kind == NEEDLE ? 0.34 : kind == GRASS ? 0.42 : kind == FLOWER ? 0.6 : 0.66;
   return max(own, least * clamp(0.95 / sqrt(awayOf(mask.g)), 0.1, 1.0));
@@ -297,7 +299,7 @@ void main() {
     }
     // Only over level ground: a dune rises out of the floor.
     if (kind == SAND && uSandDrift > 0.0 && abs(far - depthOf(floorAway(u.y))) < 0.02) day = sandOver(day, u, awayOf(far));
-    float face = kind == WINDOW && more.r > 0.0 ? 0.0 : more.b * 2.0 - 1.0;
+    float face = kind == WINDOW && hasSorts() ? 0.0 : more.b * 2.0 - 1.0;
     float own = lightness(day);
     // The mask counts to 1.2. Single pixels turn a bit earlier or later than the ones around them.
     if (uSnowed > 0.0 && uSnowed > mask.b * 1.2 + 0.07 * (random(at) - 0.5)) {
