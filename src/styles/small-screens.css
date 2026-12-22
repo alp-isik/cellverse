@@ -46,6 +46,25 @@
   }
 }
 
+/* A small phone: with a wide system font, the 4 tabs need every pixel. */
+@media (max-width: 22rem) {
+  .menu-tabs {
+    gap: 0;
+  }
+
+  .glass .menu-tab {
+    padding-inline: 0.3rem;
+  }
+
+  .menu-row {
+    grid-template-columns: 3.7rem minmax(0, 1fr);
+  }
+
+  .glass .menu-options button {
+    padding-inline: 0.35rem;
+  }
+}
+
 /* The rotate hint shows only on a screen held upright, until it is closed (see rotate-hint.js). */
 #rotate-hint {
   display: none;

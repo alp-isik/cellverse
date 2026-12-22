@@ -28,10 +28,19 @@ function getSharedArt(name, quality) {
 
 // True with a graphics card that can run the programs of the engine. A browser can also draw them with the processor,
 // which is far too slow. ?webgl=software allows that, for the screenshot tool: it gives the same pixels on every PC.
+const SOFTWARE_CARDS = /swiftshader|llvmpipe|software|basic render/i;
+
 function hasWebGl() {
+  const isSoftwareFine = getTestValue("webgl") === "software";
   const context = document.createElement("canvas").getContext("webgl2", {
-    failIfMajorPerformanceCaveat: getTestValue("webgl") !== "software",
+    failIfMajorPerformanceCaveat: !isSoftwareFine,
   });
+  // Not every browser keeps to the rule above, so the name of the card counts too.
+  const info = context?.getExtension("WEBGL_debug_renderer_info");
+  const card = info ? context.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
+  if (!isSoftwareFine && SOFTWARE_CARDS.test(card)) {
+    return false;
+  }
   // Some browsers have only a few contexts for a page, so this one goes back at once.
   context?.getExtension("WEBGL_lose_context")?.loseContext();
   return context !== null;
