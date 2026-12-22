@@ -62,7 +62,8 @@ function waitForOpenTab(tabId) {
 
 // When the climate of the place comes in, ?season=winter moves the date to the middle month of its
 // winter (see followTestSeason in world-tab.js). The climate can come late on a slow machine, so a
-// test that reads or sets the date waits for that move first.
+// test that reads or sets the date waits for that move first, and for the status line, which shows the
+// new date up to 0.2 seconds later.
 function waitForWinterDate() {
   return page.evaluate(async () => {
     const { place } = await import("/src/place/place.js");
@@ -72,7 +73,11 @@ function waitForWinterDate() {
     const isDateMoved = () =>
       getPlaceSeasons(place.latitude, place.longitude) !== null &&
       toShownTime(getPageTime()).getMonth() === getMiddleMonthOfSeason("winter");
-    while (!isDateMoved()) {
+    const isDateInStatus = () => {
+      const month = toShownTime(getPageTime()).toLocaleDateString("en-GB", { month: "short" });
+      return document.getElementById("panel-date-time").textContent.includes(` ${month} `);
+    };
+    while (!isDateMoved() || !isDateInStatus()) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
   });
