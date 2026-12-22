@@ -679,6 +679,10 @@ uniform float uFade;
 uniform vec4 uCut;
 uniform vec2 uWindow;
 out vec4 color;
+vec3 pictureAt(vec2 place) {
+  vec3 c = texture(uPicture, place).rgb;
+  return uFade < 1.0 ? mix(texture(uOld, place).rgb, c, uFade) : c;
+}
 void main() {
   vec2 size = vec2(textureSize(uPicture, 0));
   vec2 zoom = uWindow / uCut.zw;
@@ -688,7 +692,11 @@ void main() {
   vec2 edge = clamp(f * zoom, 0.0, 0.5) + clamp((f - 1.0) * zoom + 0.5, 0.0, 0.5);
   vec2 place = (floor(at) + edge) / size;
   place.y = 1.0 - place.y;
-  vec3 c = texture(uPicture, place).rgb;
-  if (uFade < 1.0) c = mix(texture(uOld, place).rgb, c, uFade);
+  vec3 c = pictureAt(place);
+  // Over the top edge the sky goes on. One pixel of it would run up as a stripe, so there its neighbors are mixed.
+  if (uCut.y + (uWindow.y - gl_FragCoord.y) / zoom.y < 0.0) {
+    for (int i = 1; i <= 8; i++) c += pictureAt(place + vec2(float(i) * 0.006, 0.0)) + pictureAt(place - vec2(float(i) * 0.006, 0.0));
+    c /= 17.0;
+  }
   color = vec4(c, 1.0);
 }`;

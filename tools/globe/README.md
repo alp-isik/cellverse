@@ -2,7 +2,8 @@
 
 The tools here build the data of the Globe view (`src/world/globe/`) once, offline. The page never reads the source data.
 
-- `build-world-map.py` writes `public/globe/world-map.png` from the land files in `public/land/` (see `tools/land/README.md`). Run it again after a new build of `public/land/`. Needs numpy and Pillow.
+- `build-earth.py` paints the Earth: `earth.webp` (the colors at noon, 4096 x 2048), `relief.webp` (4 grey maps, one under the other: how steep the land is to the east and to the north, the clouds, the city lights) and `seasons.webp` (snow and sea ice in the 12 months). About 1.2 MB in all. It reads the raw data of `tools/land/` and `tools/climate/` (see their README). The colors follow the warmth and the rain of the year, a sea has its real depth, and the clouds are noise that was pulled around storms. Needs numpy, Pillow and rasterio. About 2 minutes. The same data always gives the same files.
+- `build-world-map.py` writes the map of the coarse globe, `public/globe/world-map.png` from the land files in `public/land/` (see `tools/land/README.md`). Run it again after a new build of `public/land/`. Needs numpy and Pillow.
 - `build-city-lights.py` writes `src/world/globe/city-lights.js`, the city lights on the night side, from Natural Earth populated places. Needs pyshp (`python -m pip install pyshp`, MIT), like the land tool.
 
 ## The city lights, once
@@ -15,4 +16,4 @@ Each light is `[latitude, longitude, thousands of people]`, rounded to 0.1 degre
 
 ## Credits
 
-The page must show: Natural Earth (public domain).
+The page must show: Natural Earth (public domain), NOAA ETOPO 2022 (public domain) and ERA5 (CC BY 4.0).

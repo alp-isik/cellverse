@@ -51,10 +51,9 @@ In this order. Each item with "plan first" needs a plan before the build.
 
 - [ ] **The frame: always on, or a switch?** Compare the before and after PNGs first. A switch would be a row in the menu, saved in the browser like the display mode. Always on: then `?frame=off`, its screenshot case and the git tag `before-frame` go.
 - [ ] **The frame, version 2:** the plants move a bit faster than the camera (parallax of about 1.5 to 2 times the camera speed in a slide and the tour), and their tips sway 1 fine pixel in steps with the wind. Then the corners slide out with the camera in a join, in place of the sink.
-- [ ] **The globe, step 3**. Plan first:
+- [ ] **The globe: what is left**. It is painted now. Plan first:
   - Later: a click anywhere asks for the place name, then the same zoom. The name must come from offline data or a service with room for it (as few live services as possible).
-  - After the frame: land colors and mountain shading on the globe. Colors from the climate grid: tan deserts, dark green forests, white ice and snow. Shading from the heights in the world map, lit from the sun, so mountains show best near the day and night line, with snow on high peaks. No river lines: one pixel is about 42 km, and the Amazon is 2 to 10 km wide; a green strip through a desert, like the Nile, comes with the colors.
-  - Later: country borders and names on the globe, from Natural Earth (public domain), built once offline. Check first that they can be read: one pixel is about 42 km, so small countries may need a closer zoom.
+  - Later: country borders and names on the globe, from Natural Earth (public domain), built once offline. Check first that they can be read.
   - A city pick in the search starts the same flight as a click on its dot. The globe stays still while the visitor types. On a click or Enter, it turns to the city and flies into its scene. In the Scene view, the search keeps the direct switch.
   - The flight from the globe into a city is the best reason to try the clock. Keep it easy to find, and show it in the README GIF.
 - [ ] **The weather of the shown date**. Plan first. Two parts:
@@ -144,7 +143,7 @@ The rule is in `CLAUDE.md`. The landmark list, with what is done: [docs/places.m
 ### Planet and space
 
 - [ ] **Planet and space** (the mood comes from a short video). The idea: zoom out from the scene to the whole Earth, then the solar system, the galaxy and black holes, all in pixel art. Later maybe a timelapse of the universe. Take the mood of the reel, not its art. Review of 2026-12-09, measured with a prototype (not kept):
-  - Canvas 2D is enough: a turning globe at 640 x 360 takes under 2 ms a frame with a lookup table per view (a spin only adds to the longitude). No WebGL.
+  - The globe is on the graphics card now, so the solar system can use the same way.
   - From the planet down to the scenes: the zoom into a city (Now) is also the zoom for a click on a pinned card.
   - Time on the planet: the planet runs the real date and season. A season pick, for demos, does not jump: the sun runs fast until that season comes, like time travel, and the Earth turns fast with it. On the globe a season shows only as a small tilt of the day and night line, so it needs the snow and green from the climate grid (step 3, Later) to be seen, and the solar system view to show the orbit.
   - Later: a zoom out from the scene; close views like the reel; the Moon; the solar system with the other planets, and the rest of space as far stars, no Milky Way. Check each map license first.

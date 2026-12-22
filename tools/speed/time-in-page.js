@@ -9,6 +9,7 @@ import { drawFrame } from "../../src/world/frame-loop.js";
 import { showLook } from "../../src/ui/look.js";
 import { setTestValue } from "../../src/core/test-values.js";
 import { getPageTime, setPageTime } from "../../src/core/time.js";
+import { waitForPaintedGlobe } from "../../src/world/globe/painted-globe.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 
 const FRAME_COUNT = 40;
@@ -24,12 +25,13 @@ if (timingParams.has("cam")) {
 // change in every frame and the caches draw again, like a fast day (see drawCached in canvas.js).
 const minutesPerFrame = Number(timingParams.get("minutes") ?? 0);
 
-// The Globe view draws its land only after the world map file is read.
+// The Globe view draws its land only after its maps are read.
+const isPainted = timingParams.get("painted") === "on";
 if (timingParams.has("globe")) {
-  await waitForWorldMap();
+  await (isPainted ? waitForPaintedGlobe() : waitForWorldMap());
 }
 // The art of a painted view comes a moment after the page. Then a change of the first pictures still runs.
-if (timingParams.get("painted") === "on") {
+if (isPainted && !timingParams.has("globe")) {
   while (document.querySelector(".painted-view:not([hidden])") === null) {
     await new Promise(requestAnimationFrame);
   }
@@ -64,9 +66,11 @@ for (let i = 0; i < FRAME_COUNT; i++) {
 }
 const lookTime = (performance.now() - lookStart) / FRAME_COUNT;
 
-// The time of a frame of a painted view until the graphics card has painted it: to read a pixel back waits for it.
+// The time of a frame of a painted view or globe until the graphics card has painted it: to read a pixel back waits for it.
 let cardTime = 0;
-const paintedCanvas = document.querySelector(".painted-view:not([hidden])");
+const paintedCanvas = document.querySelector(
+  ".globe-view:not([hidden]), .painted-view:not([hidden])",
+);
 if (paintedCanvas !== null) {
   const gl = paintedCanvas.getContext("webgl2");
   const cardStart = performance.now();

@@ -29,6 +29,7 @@ import {
   setPageTime,
   setShownTimeZone,
 } from "../../src/core/time.js";
+import { waitForPaintedGlobe } from "../../src/world/globe/painted-globe.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 import { holdGlobeTransitionAt } from "../../src/world/globe/globe.js";
 
@@ -79,7 +80,7 @@ async function drawGlobeWithMap() {
   if (!screenshotParams.has("globe") && !screenshotParams.has("transition")) {
     return;
   }
-  await waitForWorldMap();
+  await (screenshotParams.get("painted") === "on" ? waitForPaintedGlobe() : waitForWorldMap());
   drawFrame();
 }
 

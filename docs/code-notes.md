@@ -137,7 +137,9 @@ Each cloud throws an oval on the ground. The ovals are drawn before the trees, s
 
 ## The Globe view
 
-- `globe.js` holds the view and what moves it: the drag, the spin after it, the place, the time. `globe-picture.js` draws the picture into one `ImageData`, only when something changed. `globe-math.js` turns a point of the Earth into a pixel and back.
+- `globe.js` holds the view and what moves it: the drag, the spin after it, the place, the time. `globe-math.js` turns a point of the Earth into a pixel and back, and `sky-bodies.js` says where the sun, the moon and the stars stand.
+- `painted-globe.js` draws the Earth on the graphics card (`globe-shader.js`), on a canvas of its own over the scene: a real ball in the fine pixels of the painted views. Its maps come from `tools/globe/build-earth.py`: the painted colors, the slopes, the clouds, the city lights, and the snow and ice of each month. Until they are here, a calm blue ball shows.
+- `globe-picture.js` is the coarse globe for a page without a graphics card, or when the maps do not load. It writes one `ImageData`, only when something changed.
 - The camera stands still against the sun, so the line between day and night stays in place and the land turns under it.
 - `globe-transition.js` is the way between the globe and a scene, as one timeline: zoom, fade, and the camera that sinks from the sky. The way out plays it backward. The way in waits until the scene of the new place is drawn once, because that first drawing is slow.
 

@@ -74,6 +74,7 @@ import {
   startGlobeZoom,
   updateGlobeTransition,
 } from "./globe/globe.js";
+import { hidePaintedGlobe } from "./globe/painted-globe.js";
 import {
   drawPainted,
   hasPaintedFailed,
@@ -254,11 +255,12 @@ function putWorldOnScreen(now, time, realTime, sky) {
 
 // The last step of a frame: the picked display mode, and the shade behind the title, which reads the finished picture.
 // kind: "globe", "drawn", "painted" or "sky". painted: the painted view that shows (see drawPainted), or null.
-function showPicture(kind, painted = null) {
+// globeCanvas: the painted globe over all of them, or null.
+function showPicture(kind, painted = null, globeCanvas = null) {
   const cells = showLook(painted);
   // After a jump in time the picture is another one too.
   const halfHour = Math.round(getCurrentHour(getPageTime()) * 2);
-  updateShade(painted === null ? null : painted.canvas, cells, kind + " " + halfHour);
+  updateShade(painted?.canvas ?? null, globeCanvas ?? cells, kind + " " + halfHour);
 }
 
 // While the globe and the scene fade into each other, the globe shows over the scene, partly
@@ -266,8 +268,10 @@ function showPicture(kind, painted = null) {
 function drawGlobeOver() {
   const globeShare = getGlobeShareOnScreen();
   if (globeShare > 0) {
-    drawGlobe(getPageTime(), globeShare);
+    drawGlobe(getPageTime(), globeShare, isPlainPixels(getLook()));
     placeCityButtons();
+  } else {
+    hidePaintedGlobe();
   }
 }
 
@@ -331,9 +335,9 @@ export function drawFrame() {
   if (getGlobeShareOnScreen() >= 1) {
     lastLayerTime = performance.now() / 1000;
     hidePainted();
-    drawGlobe(getPageTime());
+    const globeCanvas = drawGlobe(getPageTime(), 1, isPlainPixels(getLook()));
     placeCityButtons();
-    showPicture("globe");
+    showPicture("globe", null, globeCanvas);
     playSound(null);
     return;
   }

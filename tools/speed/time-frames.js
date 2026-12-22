@@ -94,6 +94,7 @@ const PAINTED_CASES = [
     name: "fjord new weather",
     values: { view: "fjord", season: "summer", hour: 13, newWeather: "rain" },
   },
+  { name: "painted globe", values: { globe: "", hour: 17, minutes: 2 } },
   { name: "quality pixel", values: { season: "autumn", hour: 13, quality: "pixel" } },
   { name: "fjord noon", values: { view: "fjord", season: "summer", hour: 13 } },
   { name: "fjord night", values: { view: "fjord", season: "autumn", hour: 23 } },

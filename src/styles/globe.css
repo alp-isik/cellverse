@@ -24,15 +24,17 @@
 }
 
 .globe-city {
+  /* Room around the dot, so the target is at least 26 pixels high and easy to hit. */
+  --room: max(var(--fine-pixel), calc((26px - 3 * var(--fine-pixel)) / 2));
   /* From the left edge of the button to the middle of the dot: the padding and half the dot. */
-  --dot-middle: calc(2.5 * var(--fine-pixel));
+  --dot-middle: calc(var(--room) + 1.5 * var(--fine-pixel));
   position: absolute;
   left: 0;
   top: 0;
   display: flex;
   align-items: center;
   gap: calc(2 * var(--fine-pixel));
-  padding: var(--fine-pixel);
+  padding: var(--room);
   border: none;
   background: transparent;
   border-radius: 4px;

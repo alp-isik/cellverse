@@ -44,8 +44,9 @@ export function getSunShare(latitude, longitude, sunPoint) {
   );
 }
 
-// Where a point of the Earth shows on the canvas: { x, y, isFront }. isFront is false for a point on
-// the far side of the Earth, which the viewer cannot see.
+// Where a point of the Earth shows on the canvas: { x, y, isFront, toViewer }. isFront is false for a point on
+// the far side of the Earth, which the viewer cannot see. toViewer is how much the ground there faces the viewer: 1 in the
+// middle, 0 at the edge.
 export function projectToScreen(latitude, longitude, view) {
   const latitudeAngle = toRadians(latitude);
   const longitudeAngle = toRadians(longitude - view.centerLongitude);
@@ -61,6 +62,7 @@ export function projectToScreen(latitude, longitude, view) {
     x: view.centerX + view.radius * right,
     y: view.centerY - view.radius * up,
     isFront: toViewer > 0,
+    toViewer,
   };
 }
 

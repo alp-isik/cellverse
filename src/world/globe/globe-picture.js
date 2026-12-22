@@ -1,4 +1,4 @@
-// The picture of the Globe view: space with its stars, the Earth with its day and night side, the air
+// The coarse globe, for a page without a graphics card (see painted-globe.js for the painted one): space with its stars, the Earth with its day and night side, the air
 // around it, the city lights and the dot on the shown place. It writes every canvas pixel into one
 // ImageData. globe.js holds the view and what moves it.
 
@@ -352,6 +352,17 @@ function drawPlaceDot(bytes, view) {
       setPixel(bytes, y * canvas.width + x, isMiddle ? COLORS.placeDot : COLORS.placeRing);
     }
   }
+}
+
+// Only the dark space, for the moment before the painted globe is there.
+export function drawSpace(opacity) {
+  const screen = canvas.getContext("2d");
+  screen.save();
+  screen.setTransform(1, 0, 0, 1, 0, 0);
+  screen.globalAlpha = opacity;
+  screen.fillStyle = `rgb(${COLORS.space.join(" ")})`;
+  screen.fillRect(0, 0, canvas.width, canvas.height);
+  screen.restore();
 }
 
 // Draws the globe picture on the screen canvas. The Earth is worked out again only when the picture

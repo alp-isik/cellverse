@@ -230,6 +230,10 @@ function getPaintedCases() {
   add("quality-pixel", { view: "lake", season: "autumn", hour: 12, quality: "pixel" });
   add("mode-ascii", { view: "lake", season: "autumn", hour: 12, mode: "ascii", cell: 2 });
   add("skyline-tokyo", { view: "lake", season: "autumn", hour: 23, skyline: "JP/Tokyo" });
+  // The painted globe: day, night, winter with the lights of the poles, and on a phone.
+  add("globe-day", { globe: "", hour: 12 });
+  add("globe-night", { globe: "", hour: 0.5 });
+  add("globe-winter", { globe: "", hour: 9, date: "2027-01-10" });
   add("globe-fade", { view: "lake", season: "winter", hour: 12, transition: 1.33 });
   add("people", { view: "lake", season: "autumn", hour: 13, seconds: 700 });
   cases.push({
