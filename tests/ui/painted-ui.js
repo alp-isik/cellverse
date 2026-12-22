@@ -40,6 +40,7 @@ const OSLO_SCENES = [
   "akerselva",
   "bjorvika",
   "karljohan",
+  "damstredet",
   "akerbrygge",
 ];
 

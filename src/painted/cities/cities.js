@@ -5,6 +5,7 @@
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { akerselva } from "../views/akerselva/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
+import { damstredet } from "../views/damstredet/view.js";
 import { dyna } from "../views/dyna/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
 import { holmenkollen } from "../views/holmenkollen/view.js";
@@ -97,7 +98,13 @@ export const CITIES = [
         name: "Karl Johans gate",
         shows: [{ light: ["evening", "night"], weather: ["snow", "overcast", "fog"] }],
       },
-      // Rain, the evening and the night, when the lamps light the wet planks.
+      // The lamps and the smoke over the roofs on a dry evening.
+      {
+        view: damstredet,
+        name: "the old street Damstredet",
+        shows: [{ light: ["evening"], weather: ["clear", "cloudy"] }],
+      },
+      // Rain and the night, when the lamps light the wet planks.
       { view: akerbrygge, name: "Aker Brygge" },
     ],
   },

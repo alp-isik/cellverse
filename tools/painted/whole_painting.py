@@ -140,6 +140,8 @@ class Painting:
         self.sway = np.zeros(self.shape)
         self.turn = np.zeros(self.shape)
         self.snow_late = np.zeros(self.shape)
+        # How much a wall looks to the left, from 0 to 1, where plants before it hide that. Under 0: the painted light tells it.
+        self.face = np.full(self.shape, -1.0)
         self.air = None
         # The color and the strength of the light in a window (see city_windows.py), under 0 for all else.
         self.glow = np.full(self.shape, -1.0)
@@ -346,6 +348,7 @@ class Painting:
             mean = blur_inside(self.light, mask, 3.2 * self.unit)
             wide = blur_inside(self.light, mask, 60 * self.unit)
             faces = np.where(mask, np.clip(0.5 + (mean - wide) * 2.6, 0, 1), faces)
+        faces = np.where(self.face >= 0, self.face, faces)
         return np.round(faces * 14) / 14
 
     def write(self, folder, bare=None):

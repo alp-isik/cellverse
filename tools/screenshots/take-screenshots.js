@@ -322,6 +322,17 @@ function getPaintedCases() {
   add("holmenkollen-snow-night", { ...jump, date: "2026-01-20", hour: 20, weather: "snow" });
   add("holmenkollen-winter", { ...jump, date: "2026-02-10", hour: 13 });
   add("holmenkollen-pixel", { ...jump, date: "2026-10-10", hour: 21, quality: "pixel" });
+  // Damstredet: the garden, the bare trees, the smoke, and the lamps on the wet cobbles.
+  const lane = { ...ekeberg, view: "damstredet" };
+  add("damstredet-summer", { ...lane, date: "2026-06-20", hour: 12 });
+  add("damstredet-autumn", { ...lane, date: "2026-10-12", hour: 14 });
+  add("damstredet-dusk", { ...lane, date: "2026-06-20", hour: 21.8, weather: "cloudy" });
+  add("damstredet-night", { ...lane, date: "2026-10-12", hour: 22 });
+  add("damstredet-rain", { ...lane, date: "2026-10-12", hour: 19, weather: "rain" });
+  add("damstredet-fog", { ...lane, date: "2026-10-20", hour: 10, weather: "fog" });
+  add("damstredet-snow", { ...lane, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("damstredet-advent", { ...lane, date: "2026-12-15", hour: 18 });
+  add("damstredet-pixel", { ...lane, date: "2026-10-12", hour: 19, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",
