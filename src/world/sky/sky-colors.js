@@ -1,8 +1,7 @@
-// The sky for every season: its colors for each height of the sun, and the sun.
+// The colors of the sky for each height of the sun, and the plain sky for a page that can show no picture yet.
 
-import { HORIZON_Y, ctx } from "../drawing/canvas.js";
-import { mixColorSets } from "../drawing/colors.js";
-import { drawBands, drawCircle } from "../drawing/shapes.js";
+import { HEIGHT, HORIZON_Y, VIEW_TOP, WIDTH, ctx } from "../drawing/canvas.js";
+import { mixColorSets, mixColors } from "../drawing/colors.js";
 import { getHoursFromNoon, getSunHeight } from "./sun.js";
 
 // tint and tintAmount color the ground: dark blue at night, warm at dusk.
@@ -91,9 +90,6 @@ const SKY_COLORS = {
   },
 };
 
-export const SUN_RADIUS = 24;
-const SUN_GLOW_RADIUS = 30;
-
 // Which colors the sky has at a height of the sun, in degrees over the horizon. It is blue until the sun is low, because only
 // then its light goes a long way through the air. Then it follows the twilights: the civil one ends at -6 with the first
 // stars, and at -10 all of them are out. The same height takes minutes at the equator, and the whole night in June in Oslo.
@@ -141,23 +137,24 @@ export function getSkyColors(hour, sunTimes) {
   return mixColorSets(getColorsAt(other, height), getColorsAt(now, height), own);
 }
 
-export function drawSky(skyColors) {
-  drawBands(skyColors.bands, 0, HORIZON_Y);
-}
+// Clouds make the sky greyer, by day more than by night.
+const CLOUDY_COLOR = "#8d96a3";
+// The land in front of the plain sky: dark, with a little of the light of the horizon.
+const DARK_LAND_COLOR = "#0a0e18";
+const DARK_LAND_SHARE = 0.85;
 
-export function drawSun(skyColors, position) {
-  ctx.fillStyle = skyColors.sunGlow;
-  drawCircle(position.x, position.y, SUN_GLOW_RADIUS);
-  ctx.fillStyle = skyColors.sun;
-  drawCircle(position.x, position.y, SUN_RADIUS);
-}
-
-// From this much night (the sky's starBrightness: 0 by day, 1 at night), the day animals hide.
-const NIGHT_SHARE = 0.5;
-
-export function isNight(sky) {
-  if (sky.colors.starBrightness >= NIGHT_SHARE) {
-    return true;
-  }
-  return false;
+// Only the light of the hour over a dark horizon. It shows before the first painting is there, and in a browser that can draw none
+// of them. cloudCover: from 0 to 1.
+export function drawPlainSky({ bands, starBrightness }, cloudCover) {
+  const greyShare = cloudCover * (0.25 + 0.4 * (1 - starBrightness));
+  const colors = bands.map((color) => mixColors(color, CLOUDY_COLOR, greyShare));
+  const landY = HORIZON_Y - VIEW_TOP;
+  const bandHeight = landY / colors.length;
+  colors.forEach((color, i) => {
+    ctx.fillStyle = color;
+    // Each band goes on under the next one, so no gap shows between them.
+    ctx.fillRect(0, Math.round(i * bandHeight), WIDTH, landY - Math.round(i * bandHeight));
+  });
+  ctx.fillStyle = mixColors(colors.at(-1), DARK_LAND_COLOR, DARK_LAND_SHARE);
+  ctx.fillRect(0, landY, WIDTH, HEIGHT - landY);
 }

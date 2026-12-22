@@ -1,4 +1,4 @@
-// The rows for the painted scenes: Quality and Camera in the Mode tab, and Sound in the settings tab (see
+// The rows of the settings tab for the paintings: Sound, Quality and Camera (see
 // painted/painted-settings.js and painted/sound.js). The sound is off at every start: a browser gives sound only after
 // a click.
 
@@ -46,6 +46,6 @@ export function startPaintedRows() {
   if (getPaintedSetting("quality") !== getShownQuality()) {
     const fine = document.querySelector('[data-quality="fine"]');
     fine.disabled = true;
-    fine.title = "This browser draws without the graphics card, so the scenes stay coarse";
+    fine.title = "This browser draws without the graphics card, so only the sky shows";
   }
 }

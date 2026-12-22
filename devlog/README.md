@@ -8,6 +8,11 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - Waves, smoke, leaves, flags, the kite and dust go to the side of the wind, and flags no longer flicker in a gust. The ferry no longer vanishes on open water.
 - The fishing boat of the fjord stays at its jetty: its turns did not look real.
 
+## 2026-12-22: One look
+
+- The old world that was drawn in code is gone, with its display modes like ASCII and Dots. Every place shows a painting or its real sky.
+- A PC without a graphics card shows the real sky everywhere, and a browser that cannot draw it says so. The quality and the camera moved into Settings.
+
 ## 2026-12-22: Snow, rain and fog where they belong
 
 ![Damstredet in the snow, Karl Johans gate on a rainy evening, Primrose Hill in fog, and the Thames with its pier](images/snow-rain-fog.jpg)

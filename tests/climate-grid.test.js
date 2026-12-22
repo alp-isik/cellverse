@@ -9,7 +9,7 @@ import {
   getNearestPoint,
   readClimatePoint,
 } from "../src/place/climate-grid.js";
-import { getBeachTreesAt, getPlaceSeasons } from "../src/place/climate.js";
+import { getMonthTemperaturesAt, getPlaceSeasons } from "../src/place/climate.js";
 
 // jsdom cannot read a PNG, so the file's bytes come from makeTileBytes, and the land at every place
 // is 0 m high.
@@ -118,10 +118,10 @@ describe("getPlaceClimate with the grid", () => {
     const fetchStub = vi.fn().mockResolvedValue({ ok: true, status: 200 });
     vi.stubGlobal("fetch", fetchStub);
     // Row 2, column 3 of block N30W010 is 39.5 north, 9.25 west, near Lisbon.
-    expect(getBeachTreesAt(39.51, -9.24)).toBe(null);
-    // The point is 300 m high and the place 0 m, so the coldest month is 8.45 °C: warm enough for
-    // palms (8 °C or more). Without the height correction it would be 6.5 °C, too cold for them.
-    await vi.waitFor(() => expect(getBeachTreesAt(39.51, -9.24)).toBe("palms"));
+    expect(getMonthTemperaturesAt(39.51, -9.24)).toBe(null);
+    await vi.waitFor(() => expect(getMonthTemperaturesAt(39.51, -9.24)).not.toBe(null));
+    // January is 6.5 °C at the point. The point is 300 m high and the place 0 m, so there it is warmer.
+    expect(getMonthTemperaturesAt(39.51, -9.24)[0]).toBeCloseTo(8.45, 5);
     const addresses = fetchStub.mock.calls.map(([address]) => address);
     expect(addresses).toEqual(["climate/N30W010.png"]);
   });

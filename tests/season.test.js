@@ -4,8 +4,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setTestValue } from "../src/core/test-values.js";
 import { place } from "../src/place/place.js";
-import { DESERT_SCENE_OF_SEASON, getPlaceSceneRing, getSeason } from "../src/world/season.js";
-import { SCENES, getScenesOfSeason } from "../src/world/scenes/scene-table.js";
+import {
+  DESERT_SCENE_OF_SEASON,
+  SEASON_OF_SCENE,
+  getPlaceSceneRing,
+  getScenesOfSeason,
+  getSeason,
+} from "../src/world/season.js";
 
 // The offline climate grid has no file for any place here, so the climate comes from the stubbed
 // Open-Meteo answers (see climate-grid.test.js for the grid).
@@ -21,7 +26,6 @@ const START_CITY = place.city;
 afterEach(() => {
   setTestValue("climate", null);
   setTestValue("land", null);
-  setTestValue("painted", null);
   place.city = START_CITY;
   place.latitude = OSLO.latitude;
   place.longitude = OSLO.longitude;
@@ -38,7 +42,7 @@ describe("getPlaceSceneRing", () => {
     setTestValue("climate", "tropical");
     const ring = getPlaceSceneRing("summer");
     expect(ring).toEqual(["summer", "harbour", "rainforest"]);
-    expect(ring.map((sceneName) => SCENES[sceneName].season)).toEqual([
+    expect(ring.map((sceneName) => SEASON_OF_SCENE[sceneName])).toEqual([
       "summer",
       "summer",
       "summer",
@@ -56,7 +60,7 @@ describe("the mild winter", () => {
       "mildWinter",
       "spring",
     ]);
-    expect(SCENES.mildWinter.season).toBe("winter");
+    expect(SEASON_OF_SCENE.mildWinter).toBe("winter");
     expect(getScenesOfSeason("winter")).toEqual(["mildWinter"]);
   });
 
@@ -112,7 +116,7 @@ describe("the summer scenes by the land", () => {
     setTestValue("climate", "mild");
     setTestValue("land", "hills");
     expect(getPlaceSceneRing("summer")).toEqual(["summerLake", "autumn", "spring"]);
-    expect(SCENES.summerLake.season).toBe("summer");
+    expect(SEASON_OF_SCENE.summerLake).toBe("summer");
   });
 
   it("keeps the beach by the sea", () => {
@@ -234,7 +238,7 @@ describe("the savanna", () => {
   });
 });
 
-describe("the harbour and the bay", () => {
+describe("the harbour", () => {
   // Bangkok and Rio: summer all year, with no rainforest and no savanna.
   const goTo = (land) => {
     setTestValue("climate", "wetdry");
@@ -248,12 +252,6 @@ describe("the harbour and the bay", () => {
     expect(getPlaceSceneRing("summer")).toEqual(["summerLake"]);
     goTo("steep");
     expect(getPlaceSceneRing("summer")).toEqual(["summer", "harbour"]);
-  });
-
-  it("shows the bay, which is not painted, only when all scenes are drawn", () => {
-    goTo("steep");
-    setTestValue("painted", "off");
-    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour"]);
   });
 });
 
@@ -272,11 +270,9 @@ describe("the rainforest", () => {
     expect(getPlaceSceneRing("summer")).toEqual(["rainforest"]);
   });
 
-  it("keeps the drawn bay by the sea only when all scenes are drawn", () => {
+  it("comes after the beach by the sea", () => {
     goToManaus("steep", 30000);
     expect(getPlaceSceneRing("summer")).toEqual(["summer", "rainforest"]);
-    setTestValue("painted", "off");
-    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "rainforest"]);
   });
 });
 

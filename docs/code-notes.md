@@ -9,8 +9,7 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 | `src/core/`    | Helpers that know nothing about the picture: the time of the page, the browser storage, the values in the address, math                          |
 | `src/place/`   | The facts of the shown place: its name, climate, land, water and waves                                                                           |
 | `src/painted/` | The painted views: `views/` (each landscape with its art), `whole/` (the engine), `cities/`, `sky/`, `birds/`, `puppets/`, `skylines/`, `sound/` |
-| `src/world/`   | The frame loop, the globe (`globe/`), the sun, moon and weather (`sky/`, `weather/`), and the [drawn world](drawn-world.md)                      |
-| `src/cells/`   | The display modes. It imports nothing from the app                                                                                               |
+| `src/world/`   | The frame loop, the scenes and seasons of a place, the globe (`globe/`), the sun, moon and weather (`sky/`, `weather/`)                          |
 | `src/ui/`      | What lies over the picture: the title, the city search, the arrows, the menu (`menu/`)                                                           |
 | `public/`      | Data built once by `tools/`: climate, land and waves in blocks of 10 x 10 degrees, the maps of the globe, the icons                              |
 
@@ -22,8 +21,8 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 2. `painted-scenes.js` says which painted view shows, from the scene (which gives the season), the land and the climate. A city with paintings of its own picks one by the light and the weather (`cities/city-rule.js`).
 3. `painted-state.js` turns the app into plain numbers: the light, the weather, the wind, the season, the moon. It is the only file that reads the app for a painted view, so the engines know no place, no clock and no menu.
 4. `picture-flow.js` lets those numbers go softly to where they should be. The menu and the weather jump, the picture does not.
-5. The engine draws on a canvas of its own under `#background`. When no painting can show, the drawn world draws on `#background`.
-6. The globe draws over both. Last, `ui/look.js` turns the picture into the picked display mode, and `ui/title-shade.js` reads it under the title, to pick the color of the letters and their shade.
+5. The engine draws on a canvas of its own under `#background`. Until the painting is there, `#background` shows the plain sky of the hour over dark land (`drawPlainSky`).
+6. The globe draws over both. Last, `ui/title-shade.js` reads the picture under the title, to pick the color of the letters and their shade.
 
 ## The painted views
 
@@ -32,8 +31,7 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 - What lives in a view has no memory: every place follows from the clock (`views/*/life.js`), so a frame never depends on the one before.
 - The clouds are real shapes in the air. Their picture is made in 10 strips over 10 frames (`engine/cloud-maker.js`), so it costs little.
 - The sound follows the picture (`sound/soundscape.js`). A file in `sound/recordings/` plays by itself.
-- With a painting in it, the tour goes in steps, because a painted view has no strip beside it to slide over.
-- Without a graphics card (WebGL 2), only the lake park shows, coarse, or the drawn world.
+- Without a graphics card, every place shows the sky view, coarse and once a second: the processor draws it. Without WebGL 2 the plain sky stays, with a note (`ui/no-picture-note.js`), and the globe is coarse. `?webgl=software` counts the processor as a card.
 
 How to make one: [painted-views.md](painted-views.md).
 
@@ -69,7 +67,3 @@ How to make one: [painted-views.md](painted-views.md).
 - All tabs of the menu lie on top of each other in one grid cell, so the menu keeps its height. A line that cannot wrap makes every tab as wide as itself.
 - Values the browser saved can be old or broken, so `core/storage.js` checks each one.
 - The saved values keep their old names (`pixel-window-*`, `digital-clock-*`, `cellverse-painted`): a rename must move the values, or settings are lost.
-
-## The display modes
-
-`cell-view.js` shrinks the picture to one pixel for each cell, and draws each as a tile or a character into one `ImageData`. Each cell gives as much light as its part of the picture. The brightness has one fixed scale: a scale stretched to each frame made the picture flicker.

@@ -45,7 +45,7 @@ export function setSoundOn(value) {
 // shows (see painted-state.js and draw in engine/scene.js). info.sounds: how its water sounds now, { volume, hertz,
 // deep }, leaves: how many of them rustle there, and cicadas: how loud they sing.
 // isSilentNight: no crickets and no owl live there. Without a water of its own, it sounds like the lake. A
-// drawn scene and the globe are quiet: state is null.
+// plain sky and the globe are quiet: state is null.
 export function playSound(state, info = null) {
   if (!isOn || audio === null) {
     return;
