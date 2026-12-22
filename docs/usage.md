@@ -16,6 +16,8 @@ The round button in the lower right corner (or the H key) opens the menu. A clic
 
 It has 4 tabs. **Globe** and **Scene** switch the view, and the lit one always shows the picked view. They share the time rows; the globe hides the rows that only change the scene (Season, Tour and Sky). **Mode** says how the picture looks. **Settings** holds the rest, and **About** at its bottom says who made it and where the data comes from. On top stand the date, the season, the time of day and the weather with the wind. The title and the picture both follow the time of the menu.
 
+The round globe beside the menu button goes out to the globe, and on the globe back into the place.
+
 ### The Scene and Globe tabs
 
 - **Season**: show any season. In a painted view the leaves turn and fall, and the snow comes pixel by pixel; between two drawn scenes the camera slides. The date moves to the 15th of the season's middle month at the place, so the sun times match. Only the seasons the place really has get a button. A season with more than one scene has a dot for each scene under it: click a dot, or the season again, for the next scene.
