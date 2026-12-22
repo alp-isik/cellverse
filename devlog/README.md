@@ -102,6 +102,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 94  | 2026-12-22 | [A real sky for every weather](#94-a-real-sky-for-every-weather)                                                                     |
 | 95  | 2026-12-22 | [Oslo, with 3 views](#95-oslo-with-3-views)                                                                                          |
 | 96  | 2026-12-22 | [Oslo outside: a lake, a lighthouse and a waterfall](#96-oslo-outside-a-lake-a-lighthouse-and-a-waterfall)                           |
+| 97  | 2026-12-22 | [Oslo: the main street, the ski jump and the old houses](#97-oslo-the-main-street-the-ski-jump-and-the-old-houses)                   |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -835,3 +836,11 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Added: **the falls of the Akerselva**, between a brick mill and the red house of Honse-Lovisa. They are high when the snow melts and after rain, and ice hangs on their sides in the frost.
 - Fixed: leaves that had fallen from a tree still hung in its mirror image.
 - Learned: a waterfall over rocks needs the time of its water, not only its height. Threads that follow the seconds since the edge go around each rock and get faster by themselves.
+
+## 97. Oslo: the main street, the ski jump and the old houses
+
+![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/97-oslo-streets.jpg)
+
+- Added: 3 more scenes of Oslo, so it has 9: Karl Johans gate, the ski jump of Holmenkollen, and the old street Damstredet.
+- Changed: the mill at the falls of the Akerselva has the dark brick and the ochre windows of the real one.
+- Learned: a wall between 2 leaves is still a wall. When the mask called it a leaf, half a house turned yellow in October.
