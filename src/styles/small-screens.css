@@ -8,10 +8,15 @@
     padding: 0.5rem 0.75rem 0.7rem;
   }
 
-  /* The place and the weather take the row beside the menu button. */
-  #scene-switch {
+  /* The place and the weather take the room beside the round buttons, so these stand on top of each other. */
+  #globe-button {
     right: var(--corner-gap);
     bottom: calc(var(--corner-gap) + 44px + 10px);
+  }
+
+  #scene-switch {
+    right: var(--corner-gap);
+    bottom: calc(var(--corner-gap) + 2 * (44px + 10px));
   }
 
   /* The open menu would cover half of the title. It says the time and the weather itself. */

@@ -58,9 +58,14 @@ describe("the title", () => {
         const clock = await getBox("clock");
         const place = await getBox("place");
         const button = await getBox("menu-button");
+        const globe = await getBox("globe-button");
         for (const [part, box] of Object.entries({ clock, place })) {
           assert.ok(box.x >= 0 && box.y >= 0, `${part}: ${JSON.stringify(box)}`);
           assert.ok(box.x + box.width <= button.x, `${part} reaches the menu button`);
+          assert.ok(
+            box.x + box.width <= globe.x || box.y >= globe.y + globe.height,
+            `${part} reaches the globe button`,
+          );
           assert.ok(box.y + box.height <= viewport.height, `${part} ends under the screen`);
         }
         assert.ok(clock.y + clock.height < place.y + place.height, "the place is under the time");

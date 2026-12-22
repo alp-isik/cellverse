@@ -95,9 +95,9 @@ function showView(view) {
   rememberShownView();
 }
 
-// Key G: the globe, or the scene when the visitor picked the globe. It flips the visitor's pick, not
+// Key G and the globe button (see globe-button.js): the globe, or the scene when the visitor picked the globe. It flips the visitor's pick, not
 // the view on the screen: G on the way into the scene turns the pick of the globe back on.
-function toggleView() {
+export function toggleView() {
   const view = isGlobeChosen() ? "scene" : "globe";
   showView(view);
   showMenuTab(view);
