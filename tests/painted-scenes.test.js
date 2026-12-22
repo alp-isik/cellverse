@@ -1,7 +1,7 @@
 // Which painted view a place gets: by its land, its climate and its size.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getPaintedScene } from "../src/painted/painted-scenes.js";
+import { getCityScenes, getPaintedScene, stepCityScene } from "../src/painted/painted-scenes.js";
 import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
 import {
   hasCoolSummerAt,
@@ -48,8 +48,12 @@ function getViewOf(sceneName) {
   return getPaintedScene(sceneName)?.view.id ?? null;
 }
 
+// A place with no paintings of its own.
+const SMALL_PLACE = { latitude: 59.91, longitude: 10.75 };
+const LONDON = { latitude: 51.509, longitude: -0.126 };
+
 describe("getPaintedScene", () => {
-  const cityBefore = place.city;
+  const placeBefore = { ...place };
 
   beforeEach(() => {
     hasGraphicsCard.mockReturnValue(true);
@@ -61,11 +65,11 @@ describe("getPaintedScene", () => {
     hasSavannaAt.mockReturnValue(false);
     hasSteppeAt.mockReturnValue(false);
     hasTundraAt.mockReturnValue(false);
-    place.city = { name: "Small", population: 3000 };
+    Object.assign(place, SMALL_PLACE, { city: { name: "Small", population: 3000 } });
   });
 
   afterEach(() => {
-    place.city = cityBefore;
+    Object.assign(place, placeBefore);
     history.replaceState(null, "", "/");
   });
 
@@ -309,9 +313,7 @@ describe("getPaintedScene", () => {
   });
 
   it("shows its own views in London, in every season and also with a lake or the sea near", () => {
-    const { latitude, longitude } = place;
-    Object.assign(place, { latitude: 51.509, longitude: -0.126 });
-    place.city = { name: "London", population: 8900000 };
+    Object.assign(place, LONDON, { city: { name: "London", population: 8900000 } });
     for (const land of [INLAND, FLAT_COAST, BY_A_LAKE, null]) {
       getLandAt.mockReturnValue(land);
       for (const name of [...SEASONS, "summer", "summerLake"]) {
@@ -327,7 +329,42 @@ describe("getPaintedScene", () => {
     Object.assign(place, { latitude: 51.752, longitude: -1.258 });
     getLandAt.mockReturnValue(INLAND);
     expect(getViewOf("autumn")).toBe("lake");
-    Object.assign(place, { latitude, longitude });
+  });
+
+  it("shows the scene of London that the visitor chose, until another place comes", () => {
+    getLandAt.mockReturnValue(INLAND);
+    Object.assign(place, LONDON);
+    history.replaceState(null, "", "/?weather=rain");
+    expect(getViewOf("autumn")).toBe("thames");
+    expect(getCityScenes()).toEqual({ count: 2, index: 1, name: "the Thames at Westminster" });
+    stepCityScene(1);
+    expect(getCityScenes().index).toBe(0);
+    expect(getViewOf("autumn")).toBe("primrose");
+    // Another weather does not take the choice away.
+    history.replaceState(null, "", "/?weather=fog");
+    expect(getViewOf("autumn")).toBe("primrose");
+    stepCityScene(-1);
+    expect(getViewOf("autumn")).toBe("thames");
+    stepCityScene(-1);
+    expect(getViewOf("autumn")).toBe("primrose");
+    Object.assign(place, SMALL_PLACE);
+    expect(getViewOf("autumn")).toBe("forest");
+    expect(getCityScenes()).toBe(null);
+    Object.assign(place, LONDON);
+    expect(getViewOf("autumn")).toBe("thames");
+  });
+
+  it("has no scenes to choose with ?view= or with the drawn world", () => {
+    getLandAt.mockReturnValue(INLAND);
+    Object.assign(place, LONDON);
+    for (const address of ["/?view=thames", "/?painted=off"]) {
+      history.replaceState(null, "", "/");
+      getViewOf("autumn");
+      expect(getCityScenes()).not.toBe(null);
+      history.replaceState(null, "", address);
+      getViewOf("autumn");
+      expect(getCityScenes()).toBe(null);
+    }
   });
 
   it("shows the view of ?view= at every place", () => {

@@ -2,7 +2,14 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { getServerUrl, importInPage, openMenu, openPage, useTestPage } = require("./test-page.js");
+const {
+  START_CITY,
+  getServerUrl,
+  importInPage,
+  openMenu,
+  openPage,
+  useTestPage,
+} = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -94,7 +101,7 @@ describe("the title", () => {
     await openPage("?season=winter&hour=12&temperature=3&weather=rain");
     await page.waitForFunction(() => document.getElementById("weather-text").textContent !== "");
     assert.match(await page.textContent("#clock-text"), /^12:0\d:\d\d$/);
-    assert.match(await page.textContent("#place-text"), /^Oslo/);
+    assert.ok((await page.textContent("#place-text")).startsWith(START_CITY.name));
     assert.equal(await page.textContent("#weather-text"), "Rain 3°C, wind 20 km/h");
   });
 

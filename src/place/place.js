@@ -1,4 +1,4 @@
-// The place the page shows: Oslo at the start, then the visitor's own place when the browser gives it,
+// The place the page shows: the default city at the start (see start-city.js), then the visitor's own place when the browser gives it,
 // with its name and its city from the geocoding API. The browser asks the visitor for the location only
 // after a click on the house next to the place name (see ui/home-button.js), never at load.
 
@@ -6,23 +6,14 @@ import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./ge
 import { isObject, isOnEarth } from "../core/checks.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 import { setShownTimeZone } from "../core/time.js";
+import { getStartCity } from "./start-city.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { showSkylineForCity } from "../world/city/skyline.js";
 
-// The start place, Oslo, as the geocoding API gives it (see place/geocoding.js), so the page knows its
-// population, country and region without the network.
-const START_CITY = {
-  name: "Oslo",
-  country: "Norway",
-  country_code: "NO",
-  admin1: "Oslo",
-  latitude: 59.91,
-  longitude: 10.75,
-  population: 1082575,
-  timezone: "Europe/Oslo",
-};
+// The city of a first visit.
+const START_CITY = getStartCity(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
-// The place the page shows. If the browser shares the real location, it replaces Oslo.
+// The place the page shows. If the browser shares the real location, it replaces the start city.
 // name is shown in the widget under the clock. city is the geocoding answer for the place, or null
 // while it is not known. isSearchedCity is true while the page shows a city from the search
 // (see city-search.js).
@@ -34,7 +25,7 @@ export const place = {
   isSearchedCity: false,
 };
 
-// The time zone of the page's own place: the one of Oslo at the start, and null for the visitor's place, because that
+// The time zone of the page's own place: the one of the start city on a first visit, and null for the visitor's place, because that
 // has the time zone of the computer.
 export function getOwnTimeZone() {
   return place.city === START_CITY ? START_CITY.timezone : null;
@@ -153,7 +144,7 @@ export function showLocationFoundDuringSearch() {
 
 // Runs at load: shows the saved place, if there is one. The browser does not ask the visitor here: the
 // visitor asks with the house next to the place name (askBrowserForLocation). Until then, and
-// after a no, the clock keeps Oslo.
+// after a no, the clock keeps the start city.
 export function askForRealLocation() {
   setShownTimeZone(getOwnTimeZone());
   showSkylineForCity(place.city);
@@ -209,7 +200,7 @@ export function askBrowserForLocation(onFound = () => {}) {
         return;
       }
       showRealPlace(latitude, longitude);
-      // The weather was for Oslo until now, so ask for the weather of the real place.
+      // The weather was for the start city until now, so ask for the weather of the real place.
       refreshWeather();
       onFound();
     },

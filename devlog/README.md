@@ -786,6 +786,9 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Tried: people on the river path, a fox, a sledge, crows. They did not move well enough, so both places are quiet.
 - Learned: a view that is planned on a map first puts each tower where it stands. The first sketch had one arch too many, and the Shard 60 pixels too far to the right.
 - Learned: a boat that goes under a bridge needs 2 parts: one before the arch, and one in its shade behind it.
+- Added: arrows and a swipe through the scenes of a city. The hour and the weather still pick the first one.
+- Changed: a first visit opens on London, or on the city of the visitor when it has paintings of its own. It was Oslo.
+- Fixed: the Thames needed 22 seconds for its first start on Windows, and the harbour 20. Now it is 5 and 6, with the same pixels. The shader had the air and the mirror in too many branches, and the driver copied them into each one.
 - Learned: a tree before a wood has no hard depth. With one, the mist, the shadow of a cloud and the snow each draw a disc around it.
 - Removed: the far skyline of Lisbon. It did not look like the city, so its horizon is empty.
 
