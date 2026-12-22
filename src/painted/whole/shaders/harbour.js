@@ -52,7 +52,9 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
   // One way out for all things: each more call of airOver costs seconds at the start of the view on Windows.
   vec3 day = texelFetch(uPainting, at, 0).rgb;
   vec4 more = texelFetch(uMore, at, 0);
-  if (kind == LEAF) day = inSeason(day, kind, 0.4, q, mask.g);
+  // A tree with no leaves has none in the water too.
+  if (kind == LEAF && uHasBare && uFallen > more.g) day = texelFetch(uBare, at, 0).rgb;
+  else if (kind == LEAF) day = inSeason(day, kind, 0.4, q, mask.g);
   if (kind != WINDOW && uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
   vec3 c = lightUp(day, 0.42, 0.0, mask.g);
   if (kind == WINDOW && !hasSorts()) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(more.g, uLitWindows));

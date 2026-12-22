@@ -290,8 +290,8 @@ def describe(p):
     frost_trees(p, wood & leaves, 1.1, p.bare)
     frost_trees(p, shore_trees & leaves, 0.6, p.bare)
     built = p.has('built')
-    keep_snow_off(p, built & (houses | sheds) & ~opera & ~museum, 2)
-    keep_snow_off(p, built & ((towers & land) | museum), 3)
+    keep_snow_off(p, (houses | sheds) & ~leaves & ~opera & ~museum, 2)
+    keep_snow_off(p, (towers & land & ~leaves) | museum, 3)
     roofs = np.any([p.on_sheet(*roof) for roof in ROOFS], 0)
     p.snow_late[built & roofs] = -0.4
     p.snow_late[opera & ~p.has('window')] = -0.1

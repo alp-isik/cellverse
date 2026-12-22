@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image, ImageDraw
 
+from bare_trees import BARK, FINER, draw_bare_trees
 from city_windows import OFFICE, Wall
 from whole_painting import SHEET_TOP, make_noise
 
@@ -14,8 +15,6 @@ from whole_painting import SHEET_TOP, make_noise
 AREA = 681, 446, 1058, 512
 GROUND = 511
 FLOOR, STEP = 7.4, 6.4
-# Each pixel of the drawing has this many smaller ones, so an edge can lie between 2 pixels.
-FINER = 4
 
 
 @dataclass
@@ -142,29 +141,6 @@ def draw_blocks():
     return [np.asarray(layer.resize(small, Image.BOX), float) for layer in (image, cover)]
 
 
-def draw_bare_trees():
-    """The street trees with no leaves, as shade: 1 is no twig."""
-    left, top, right, bottom = AREA
-    image = Image.new('L', ((right - left) * FINER, (bottom - top) * FINER), 255)
-    draw = ImageDraw.Draw(image)
-    random = np.random.default_rng(5)
-
-    def grow_branch(x, y, angle, long, wide):
-        to = x + np.sin(angle) * long, y - np.cos(angle) * long
-        draw.line([(x, y), to], fill=round(max(0, 90 - 12 * wide)), width=max(1, round(wide)))
-        if long < 5:
-            return
-        for lean in (-0.5, 0.08, 0.55):
-            grow_branch(*to, angle + lean + random.normal(0, 0.14), long * 0.72, wide * 0.62)
-
-    foot = (GROUND - top) * FINER
-    for middle in STREET_TREES:
-        grow_branch((middle - left) * FINER, foot, random.normal(0, 0.05), 34, 7)
-    for middle in BIG_TREES:
-        grow_branch((middle - left) * FINER, foot, random.normal(0, 0.05), 62, 13)
-    return np.asarray(image.resize((right - left, bottom - top), Image.BOX), float) / 255
-
-
 def paint_blocks(summer, bare):
     """Gives both paintings with the true blocks. They are cut out of their sheets: row 0 is SHEET_TOP."""
     left, top, right, bottom = AREA
@@ -173,7 +149,9 @@ def paint_blocks(summer, bare):
     colors, cover = draw_blocks()
     grain = 1 + 0.16 * (make_noise(cover.shape, 2.2, 1.4, 21) - 0.5)
     colors, cover = colors * grain[..., None], cover[..., None] / 255
-    twigs = draw_bare_trees()[..., None]
+    trees = [(x - left, GROUND - top, 26) for x in STREET_TREES]
+    trees += [(x - left, GROUND - top, 47) for x in BIG_TREES]
+    twigs = draw_bare_trees(cover.shape[:2], trees)
     out = []
     for painting, is_bare in ((summer, False), (bare, True)):
         whole = painting.astype(float)
@@ -183,7 +161,7 @@ def paint_blocks(summer, bare):
             add_dark_trees(new, whole)
         new = new * (1 - cover) + colors * cover
         if is_bare:
-            new = new * twigs + np.array([80, 62, 52]) * (1 - twigs)
+            new = new * twigs + BARK * (1 - twigs)
             stays = y >= GROUND
         else:
             r, g, b = (old[..., i] for i in range(3))
