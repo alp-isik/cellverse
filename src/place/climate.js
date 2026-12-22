@@ -20,6 +20,8 @@ import {
   isMediterraneanWith,
   isMildWinterWith,
   isRainforestWith,
+  isRiceLandWith,
+  isSavannaWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "./climate-rules.js";
@@ -28,7 +30,8 @@ import {
 // ?climate=wet (a short, mild winter with a little snow) or ?climate=desert (hot and dry, like Cairo),
 // with the month means of Singapore and Istanbul, for wet also the snow days and the rain of Istanbul
 // (so its beach gets stone pines), for tropical the rain of Singapore in mm, and for desert the month
-// means and the rain of Cairo from the climate grid (see tests/climate.test.js).
+// means and the rain of Cairo from the climate grid (see tests/climate.test.js). ?climate=wetdry has a wet and a dry
+// season, like Bamako in the grid: green in August, dry from December to May.
 const TEST_CLIMATES = {
   desert: {
     temperatures: [14.5, 16.4, 19.3, 22.6, 26.8, 29.3, 30.1, 30.6, 28.7, 25.3, 20.7, 16.2],
@@ -39,6 +42,11 @@ const TEST_CLIMATES = {
     temperatures: [26.0, 26.5, 27.1, 27.4, 28.0, 27.8, 27.4, 27.3, 27.3, 27.1, 26.7, 26.4],
     snowDays: null,
     rain: [240, 160, 185, 180, 170, 135, 150, 150, 140, 165, 255, 290],
+  },
+  wetdry: {
+    temperatures: [24.2, 27.2, 30.3, 32.6, 32.4, 29.9, 27.3, 26.2, 26.8, 28.1, 26.9, 24.5],
+    snowDays: null,
+    rain: [0, 0, 0, 4, 32, 88, 196, 268, 164, 48, 0, 0],
   },
   mild: {
     temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
@@ -267,13 +275,13 @@ export function isClimateFileRead(latitude, longitude) {
 }
 
 // True when the climate of the place passes the rule: a function of its month temperatures and month
-// rain. False while the climate is not known.
+// rain, and the place. False while the climate is not known.
 function passesRuleAt(latitude, longitude, rule) {
   const climate = getPlaceClimate(latitude, longitude);
   if (climate === null) {
     return false;
   }
-  return rule(climate.monthTemperatures, climate.monthRain);
+  return rule(climate.monthTemperatures, climate.monthRain, { latitude, longitude });
 }
 
 // Returns the season of each month at the place, or null while it is not known.
@@ -283,6 +291,11 @@ export function getPlaceSeasons(latitude, longitude) {
     return null;
   }
   return climate.seasons;
+}
+
+// Returns the rain of each month at the place in mm, or null while it is not known.
+export function getMonthRainAt(latitude, longitude) {
+  return getPlaceClimate(latitude, longitude)?.monthRain ?? null;
 }
 
 // True when the weather kind can happen at the place, or while its climate is not known.
@@ -333,4 +346,14 @@ export function hasLeafyForestAt(latitude, longitude) {
 // True when the summer of the place is cool. False while its climate is not known.
 export function hasCoolSummerAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, hasCoolSummerWith);
+}
+
+// True when the place lies in the African savanna. False while its climate is not known.
+export function hasSavannaAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, isSavannaWith);
+}
+
+// True when rice grows on flooded fields at the place, all year warm. False while its climate is not known.
+export function hasRiceLandAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, isRiceLandWith);
 }

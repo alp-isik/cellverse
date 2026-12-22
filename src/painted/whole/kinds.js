@@ -43,4 +43,6 @@ export const MODE = {
   flow: 6,
   // A tree that stands still at its foot, and moves in the wind at its top.
   sway: 7,
+  // Its feet are in tall grass or in shallow water.
+  wade: 8,
 };

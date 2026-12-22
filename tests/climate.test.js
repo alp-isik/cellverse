@@ -13,6 +13,8 @@ import {
   isMediterraneanWith,
   isMildWinterWith,
   isRainforestWith,
+  isRiceLandWith,
+  isSavannaWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "../src/place/climate-rules.js";
@@ -407,5 +409,80 @@ describe("the climate of a painted view", () => {
     expect(hasCoolSummerWith(MONTH_TEMPERATURES.oslo)).toBe(true);
     expect(hasCoolSummerWith(GRID_CLIMATES.rome.temperatures)).toBe(false);
     expect(hasCoolSummerWith(new Array(12).fill(-2))).toBe(false);
+  });
+});
+
+// The place, the month means and the month rain in mm of the offline climate grid.
+const WARM_PLACES = {
+  nairobi: {
+    at: { latitude: -1.29, longitude: 36.82 },
+    temperatures: [20.6, 21.1, 21.4, 20.4, 19.4, 18.3, 17.7, 17.9, 19, 20.2, 19.5, 19.6],
+    rain: [28, 40, 72, 148, 100, 60, 20, 32, 24, 60, 104, 68],
+  },
+  niamey: {
+    at: { latitude: 13.51, longitude: 2.11 },
+    temperatures: [24.1, 27.6, 31.4, 34.3, 34.8, 32.6, 30, 28.3, 29.7, 31.3, 28.8, 24.7],
+    rain: [0, 0, 0, 4, 8, 28, 60, 148, 52, 12, 0, 0],
+  },
+  harare: {
+    at: { latitude: -17.83, longitude: 31.05 },
+    temperatures: [20.8, 20.7, 20.3, 18.4, 16.4, 14.3, 14.1, 16.8, 20.2, 22.3, 22.2, 21.4],
+    rain: [240, 160, 100, 52, 8, 0, 0, 0, 0, 16, 92, 188],
+  },
+  khartoum: {
+    at: { latitude: 15.55, longitude: 32.53 },
+    temperatures: [23.5, 26.5, 29.5, 32.5, 35, 34.8, 33, 31.3, 33.1, 32.8, 28.4, 24.6],
+    rain: [0, 0, 0, 0, 4, 4, 12, 28, 4, 8, 0, 0],
+  },
+  kampala: {
+    at: { latitude: 0.32, longitude: 32.58 },
+    temperatures: [23, 23.4, 23, 22.1, 22, 21.8, 21.5, 21.5, 21.7, 21.9, 21.8, 22.2],
+    rain: [84, 100, 156, 228, 196, 120, 72, 112, 128, 152, 176, 132],
+  },
+  addisAbaba: {
+    at: { latitude: 9.02, longitude: 38.75 },
+    temperatures: [15.3, 16.8, 17.8, 17.8, 17.3, 16.2, 15.1, 14.9, 15.1, 15.5, 15.6, 14.7],
+    rain: [8, 24, 60, 160, 240, 288, 396, 384, 280, 36, 12, 4],
+  },
+  brasilia: {
+    at: { latitude: -15.78, longitude: -47.93 },
+    temperatures: [22.3, 22.3, 22.2, 22.1, 21.1, 20.2, 20, 21.8, 23.9, 23.9, 22.1, 22.2],
+    rain: [196, 180, 212, 104, 20, 4, 0, 4, 20, 116, 240, 236],
+  },
+  ubud: {
+    at: { latitude: -8.51, longitude: 115.26 },
+    temperatures: [26.4, 26.4, 26.6, 26.7, 26.3, 25.4, 24.5, 24.3, 24.8, 25.9, 26.4, 26.4],
+    rain: [416, 356, 304, 232, 152, 100, 88, 48, 84, 96, 280, 428],
+  },
+  chiangMai: {
+    at: { latitude: 18.79, longitude: 98.98 },
+    temperatures: [22.6, 25.1, 28, 30.8, 30.8, 29.6, 28.6, 28, 28, 26.9, 25.3, 22.7],
+    rain: [16, 4, 16, 20, 100, 128, 220, 268, 224, 144, 28, 12],
+  },
+  sapa: {
+    at: { latitude: 22.34, longitude: 103.84 },
+    temperatures: [10.2, 12.1, 15.2, 18.5, 20.7, 21.3, 21.1, 21, 20.2, 17.8, 15, 10.9],
+    rain: [116, 64, 112, 168, 220, 320, 392, 412, 208, 120, 68, 100],
+  },
+};
+const getPlacesOf = (rule) =>
+  Object.entries(WARM_PLACES)
+    .filter(([, { at, temperatures, rain }]) => rule(temperatures, rain, at))
+    .map(([name]) => name);
+
+describe("isSavannaWith", () => {
+  it("finds the savanna in Africa, not in its desert, its rainforest, its highlands or in Brazil", () => {
+    expect(getPlacesOf(isSavannaWith)).toEqual(["nairobi", "niamey", "harare"]);
+  });
+
+  it("gives none when the rain is not known", () => {
+    const { at, temperatures } = WARM_PLACES.nairobi;
+    expect(isSavannaWith(temperatures, null, at)).toBe(false);
+  });
+});
+
+describe("isRiceLandWith", () => {
+  it("finds the warm, wet lands of Asia, and not the cool mountains of Sapa", () => {
+    expect(getPlacesOf(isRiceLandWith)).toEqual(["ubud", "chiangMai"]);
   });
 });

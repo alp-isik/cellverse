@@ -434,6 +434,55 @@ export function isMediterraneanWith(monthTemperatures, monthRain) {
   return true;
 }
 
+// The savanna is grass with single trees: warm all year, with rain enough for tall grass in some months, and some months
+// with almost none. Its animals and its flat acacias are those of Africa south of the Sahara, so it is only there: a box
+// in degrees, without Arabia and Madagascar.
+const SAVANNA_LANDS = { south: -27, north: 18, west: -18, east: 52 };
+const SAVANNA_COLDEST_FROM = 13;
+const SAVANNA_WARMEST_FROM = 19.5;
+const SAVANNA_WETTEST_MM = 80;
+const SAVANNA_DRY_MONTH_MM = 45;
+const SAVANNA_DRY_MONTHS = 2;
+
+function isInBox({ latitude, longitude }, { south, north, west, east }) {
+  if (latitude < south || latitude > north || longitude < west || longitude > east) {
+    return false;
+  }
+  return true;
+}
+
+// True when these month means and month rain in mm make an African savanna at a place, like Nairobi, Niamey or Harare.
+// False when the rain is not known (null).
+export function isSavannaWith(monthTemperatures, monthRain, place) {
+  const isArabia = place.latitude > 12.4 && place.longitude > 42.4;
+  const isMadagascar = place.latitude < -11.8 && place.longitude > 43;
+  if (monthRain === null || !isInBox(place, SAVANNA_LANDS) || isArabia || isMadagascar) {
+    return false;
+  }
+  const dryMonths = monthRain.filter((rain) => rain < SAVANNA_DRY_MONTH_MM).length;
+  return (
+    Math.min(...monthTemperatures) >= SAVANNA_COLDEST_FROM &&
+    Math.max(...monthTemperatures) >= SAVANNA_WARMEST_FROM &&
+    Math.max(...monthRain) >= SAVANNA_WETTEST_MM &&
+    dryMonths >= SAVANNA_DRY_MONTHS &&
+    !isRainforestWith(monthTemperatures, monthRain)
+  );
+}
+
+// Rice on steps grows in the monsoon lands of Asia, where it is warm all year and wet enough to flood the fields. The
+// palms and bananas of the painted view need a warm winter: Sapa and Pokhara have steps too, but no palms.
+const RICE_LANDS = { south: -11, north: 29, west: 72, east: 130 };
+const RICE_COLDEST_FROM = 16.5;
+const RICE_YEAR_MM = 1100;
+
+export function isRiceLandWith(monthTemperatures, monthRain, place) {
+  if (monthRain === null || !isInBox(place, RICE_LANDS)) {
+    return false;
+  }
+  const yearRain = monthRain.reduce((sum, rain) => sum + rain, 0);
+  return Math.min(...monthTemperatures) >= RICE_COLDEST_FROM && yearRain >= RICE_YEAR_MM;
+}
+
 // A forest of old oaks with moss and ferns, like in Norway, Germany or Japan: warm enough in summer, not hot all year,
 // not the cold taiga with its thin spruces, and with rain enough for big trees.
 const LEAFY_WARMEST_FROM = 14;

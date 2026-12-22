@@ -1,6 +1,6 @@
 // The time of the year in a painted view, from the season and the date: the first yellow leaves in September, bare trees
 // in November, deep snow in January. The numbers are the ones of engine/season.js: 0 is spring, 1 summer, 2 autumn, 3
-// the first snow and 4 deep winter.
+// the first snow and 4 deep winter. Where it is warm all year, a view follows the rain instead: a wet and a dry season.
 
 import { clamp } from "./engine/math.js";
 
@@ -68,4 +68,35 @@ export function getStage(season, share) {
     stage = from + (to - from) * clamp((share - fromShare) / (toShare - fromShare));
   }
   return Math.round(stage / STEP) * STEP;
+}
+
+// Grass is green while it rained enough in the last weeks. A wet month brings all the green that the ground can hold:
+// more rain than FULL_RAIN_MM makes nothing greener.
+const FULL_RAIN_MM = 120;
+// From this share of a wet month on, the first green comes, and from this one on everything is green.
+const GREEN_FROM = 0.2;
+const GREEN_AT = 0.6;
+// Drier or wetter: so many months later against as many before.
+const TREND_MONTHS = 0.25;
+
+// How dry the land is at a moment of the year: { dry, isDrying }. dry goes from 0 (green) to 1 (months after the last
+// rain). monthRain: the rain of each month in mm. month counts from 0, and dayShare is how much of it has passed.
+export function getDryness(monthRain, month, dayShare) {
+  const wettest = Math.min(FULL_RAIN_MM, Math.max(...monthRain));
+  // A month has its value in its middle, and the days between two of them mix it.
+  const getDryMonth = (index) => {
+    const at = ((index % 12) + 12) % 12;
+    const rain = 0.55 * monthRain[at] + 0.45 * monthRain[(at + 11) % 12];
+    return 1 - clamp((rain / wettest - GREEN_FROM) / (GREEN_AT - GREEN_FROM));
+  };
+  const getDryAt = (when) => {
+    const first = Math.floor(when - 0.5);
+    const share = when - 0.5 - first;
+    return getDryMonth(first) * (1 - share) + getDryMonth(first + 1) * share;
+  };
+  const now = month + dayShare;
+  return {
+    dry: Math.round(getDryAt(now) / STEP) * STEP,
+    isDrying: getDryAt(now + TREND_MONTHS) > getDryAt(now - TREND_MONTHS),
+  };
 }

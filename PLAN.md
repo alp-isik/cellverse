@@ -15,9 +15,11 @@ In this order. Each item with "plan first" needs a plan before the build.
   - [x] 2 to 4. The fjord with the lighthouse, the forest with the hanging bridge, the beach with the big wave.
   - [x] 5. The harbour with the red ship.
   - [x] 6. The mountain valley with the waterfall.
-  - [ ] 7 to 12. The dry hills and savanna, the rice steps and rainforest, the hot desert, the steppe, the high dry land, the tundra and ice.
+  - [x] 7. The savanna. The dry hills with their olive trees and cypresses need a painting of their own, with other animals and people. The savanna came first, because it covers more places.
+  - [ ] 7b to 12. The dry hills, the rice steps and rainforest, the hot desert, the steppe, the high dry land, the tundra and ice.
   - [ ] What the harbour cannot do yet: palms in a warm country, a promenade for a desert city, other clothes in summer, and the houses or the skyline of the place on the far shore.
   - [ ] What the valley cannot do yet: snow that stays on the high parts in spring, cowbells, a lake between the mountains (such a place shows the lake park), and houses in the style of the place.
+  - [ ] What the savanna cannot do yet: savannas outside Africa (Brazil, India, the north of Australia have other animals and trees, so they show their old scenes), a button for the wet and the dry season (it follows the date), and houses or a market in the style of the place.
   - [ ] What the fjord, the forest and the beach cannot do yet: a stone pine or a birch on the beach, as the place has them (the drawn beach had them), other houses and plants on a steep coast in the south, a taiga with spruces, a skyline or a few houses of the place, the slow drift of the camera, lightning in the forest.
   - [ ] What the drawn lake park could do, and the painted one cannot yet: blossom in spring (cherry in Japan, bird cherry in the north), fields, farms or a river at a place with no lake, low hills on flat land, the log cabin with the Christmas tree, puddles, frost, cloud shadows, warm haze, deer, hare, fox and butterflies, clothes for rain, and coats that fit the real temperature.
   - [ ] Then the drawn lake scenes and the drawn beach go: `spring.js`, `summer-lake.js`, `summer/`, `autumn.js`, `winter/`, `mild-winter.js`, `harbour.js` and what only they use. Until then they show when the art does not load.

@@ -7,7 +7,7 @@ import { tintForSky } from "../world/world-view.js";
 
 // The buildings take some of the color of the far mountains.
 const DAY_COLORS = { farMountain: "#93b2cc" };
-// How much of the air at the horizon lies before the city.
+// How much of the air at the horizon lies before the city, when the view does not say it (cityHaze).
 const HAZE = 0.3;
 // The skyline stands one step above the horizon of the drawn scenes.
 const DRAWN_ROW = HORIZON_Y - 1;
@@ -24,6 +24,6 @@ export function getPaintedCity(view, skyColors) {
   return {
     picture: getCachedCanvas("painted city", colors, (own) => drawSkyline(own), area),
     version: [name, colors.skyTint, colors.skyTintAmount, colors.nightShare].join(" "),
-    haze: HAZE,
+    haze: view.cityHaze ?? HAZE,
   };
 }

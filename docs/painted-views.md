@@ -2,14 +2,14 @@
 
 A painted view is one landscape, painted once, that lives through every hour, season and weather. There are 2 kinds:
 
-|                             | One whole painting                                                                       | Many pieces                                |
-| --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **Views**                   | The fjord, the forest, the beach, the harbour, the valley. **The way for every new one** | The lake park                              |
-| **The art**                 | One painting of the still land, as it is, and masks that say what each pixel is          | Pieces on green, in color numbers          |
-| **The light**               | Worked out for each pixel on the graphics card                                           | One color for each number, 64 for a group  |
-| **Sharpness**               | Every pixel of the painting shows: 1536 x 864                                            | 1280 x 720, in fewer colors                |
-| **The engine**              | `src/painted/whole/`                                                                     | `src/painted/engine/`                      |
-| **Without a graphics card** | The lake park or a drawn scene shows                                                     | It has a slower way, in the coarse quality |
+|                             | One whole painting                                                                                    | Many pieces                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Views**                   | The fjord, the forest, the beach, the harbour, the valley, the savanna. **The way for every new one** | The lake park                              |
+| **The art**                 | One painting of the still land, as it is, and masks that say what each pixel is                       | Pieces on green, in color numbers          |
+| **The light**               | Worked out for each pixel on the graphics card                                                        | One color for each number, 64 for a group  |
+| **Sharpness**               | Every pixel of the painting shows: 1536 x 864                                                         | 1280 x 720, in fewer colors                |
+| **The engine**              | `src/painted/whole/`                                                                                  | `src/painted/engine/`                      |
+| **Without a graphics card** | The lake park or a drawn scene shows                                                                  | It has a slower way, in the coarse quality |
 
 Both use the same hours, seasons, wind and weather (`engine/colors.js`, `season.js`, `wind.js`). Places are in **units**: a view is always 640 units wide and 360 high. x counts from the left edge, and `foot` is the row that a thing stands on.
 
@@ -27,6 +27,7 @@ The picture has 16:9, 1536 x 864. Sheets are 1536 x 1024, so the painting has a 
 - **A wave** is cut by the border of its cell where the picture cuts it, and its foot runs out into loose streaks. A foot on a straight line of foam looks like a sticker.
 - **A figure that walks away from us** needs 2 poses for each direction: a stride, and both feet side by side. Code turns them over for the other foot.
 - **Green plants** come on flat pink (`#ff00ff`): the tool sees it by the first pixel of the sheet.
+- **A wet and a dry season** need a second painting too: give the first one as the model, and say that every shape stays on its pixels. Paint the green season first. Where the 2 still differ next to the sky, `fix_bare` in the list keeps the first one.
 - **Leafy trees** need a second painting: the same picture with bare trees. Every trunk stays where it is, because the view goes from one to the other pixel by pixel. Snow, autumn colors and dry grass come from code.
 
 ## 2. Write its list
@@ -38,7 +39,7 @@ Copy [`tools/painted/fjord_painting.py`](../tools/painted/fjord_painting.py). `d
 | What it is (`set`)     | Its season, its snow, its wind, its light: `rock`, `grass`, `leaf`, `needle`, `water` ...                                                                                                                                                                                                     |
 | How far away (`away`)  | Haze, fog, mist, the light of a lighthouse, and who walks behind it. 1 is the floor at the lower edge, 60 the horizon. `lay_floor` is for the sea, a beach and also a slope (its horizon then lies higher, see `skyRow` in `views/valley/view.js`), `stand_on_floor` for a cliff in the water |
 | How it moves (`sway`)  | How far the wind moves it, from 0 to 1. For water: how far the shore is, or in a harbour how far the foot of the thing is that mirrors in it (`measure_mirror`)                                                                                                                               |
-| When it falls (`turn`) | For leaves. For water: where the painter put foam                                                                                                                                                                                                                                             |
+| When it falls (`turn`) | For leaves, and for all that the dry season changes: from 0 (first) to 1 (never). For water: where the painter put foam                                                                                                                                                                       |
 | When snow covers it    | Worked out: ledges and tops first, steep rock never. `snow_late` moves it for a part                                                                                                                                                                                                          |
 
 Then:
@@ -53,25 +54,27 @@ It writes `src/painted/views/<view>/fine` and `pixel`. The paintings stay outsid
 
 ## 3. Write view.js and life.js
 
-- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it), the row of the horizon, the air, the lamps, a lighthouse. Every field has its comment in `views/fjord/view.js`.
+- **`view.js`**: the water (`SEA` from above, `STREAM_WATER`, `SURF` on a beach, `HARBOUR` for calm water and wet stones that mirror, `WATERFALL` for a stream with a fall over it, `POND` for still water that mirrors the sky and dries up), the row of the horizon, the air, the lamps, a lighthouse, the row of the horizon where a big city stands (`cityRow`), and if the year follows the rain (`followsRain`). Every field has its comment in `views/fjord/view.js`.
 - **`life.js`**: who lives there. `draw` adds sprites to the `stage` for one moment and gives the values and the sounds of the view. It follows from the clock alone, so a moment always looks the same.
 
-| In `src/painted/whole/`                                  | What it gives                                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `stage.js`                                               | Draws a sprite, a slice of one, a line or a light at a place, a size and a distance |
-| `floor.js`                                               | The level floor: from a row to a distance, and back                                 |
-| `strolls.js`                                             | Who walks where and when. A route can go away from us, or over a bridge             |
-| `walkers.js`                                             | The people and the dog from the side, in any size, with a shadow and a mirror image |
-| `gulls.js`, `boats.js`                                   | Gulls that fly and land, boats that come and go with their wake                     |
-| `clouds.js`, `leaves.js`, `big-wave.js`, `lighthouse.js` | What their names say                                                                |
+| In `src/painted/whole/`                                  | What it gives                                                                                                        |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `stage.js`                                               | Draws a sprite, a slice of one, a line or a light at a place, a size and a distance                                  |
+| `floor.js`                                               | The level floor: from a row to a distance, and back                                                                  |
+| `strolls.js`                                             | Who walks where and when. A route can go away from us, or over a bridge                                              |
+| `walkers.js`                                             | The people and the dog from the side, in any size, with a shadow and a mirror image                                  |
+| `standing.js`                                            | Painted animals and people on the floor, as big as their place makes them, with a shadow and their feet in the grass |
+| `gulls.js`, `boats.js`                                   | Gulls that fly and land, boats that come and go with their wake                                                      |
+| `clouds.js`, `leaves.js`, `big-wave.js`, `lighthouse.js` | What their names say                                                                                                 |
 
 ## 4. Put it in the world
 
 `src/painted/painted-scenes.js` picks the view of a place:
 
-- **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the harbour in a town by the sea with 10,000 people or more (in summer it shows its beach), the valley between high mountains with no lake, the forest far from any water where leafy forests grow, the lake park in the rest.
-- **A big city keeps the lake park**, because only that view has a skyline yet. In summer it goes to the sea.
+- **The scene gives the season**, and the land and the climate give the view: the fjord on a steep coast with cool summers, the beach on every other coast, the harbour in a town by the sea with 10,000 people or more (in summer it shows its beach), the valley between high mountains with no lake, the forest far from any water where leafy forests grow, the savanna in the dry and warm parts of Africa away from the sea, the lake park in the rest.
+- **A big city keeps the lake park**, because that view has a skyline. In summer it goes to the sea. The savanna has a skyline too.
 - **The season** comes from the climate and the date of the place (`season-stage.js`): the first yellow leaves, bare trees, the first snow, deep snow. The stages are numbers from 0 (spring) to 4 (deep winter), and each pixel has the moment when it turns white, falls or freezes.
+- **Where it is warm all year**, the rain of each month gives a wet and a dry season (`getDryness` in `season-stage.js`): 0 is green, 1 is months after the last rain.
 - **A change** of season, place or weather comes over the picture pixel by pixel. So does the change between a painted and a drawn scene.
 - **The art loads when the view is needed.** While it is on its way, only the sky shows. When it does not load, the drawn scene does.
 

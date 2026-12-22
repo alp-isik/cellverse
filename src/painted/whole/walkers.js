@@ -10,13 +10,20 @@ import { MODE } from "./kinds.js";
 const ADULT = 41;
 const HIKERS = { hikerMan: "man", hikerWoman: "woman" };
 const RUCKSACK = "#d8782e";
-// People who a view also shows painted, in the same clothes: { name of the look: [figure, colors] }.
+// People who a view also shows painted, in the same clothes, and people of the rice fields: { name of the look: [figure,
+// colors] }.
 const TWINS = {
   beachMan: [
     "hikerMan",
     { top: "#f4f2ec", bottom: "#b48a48", accent: "#7a6e3c", shoes: "#c98f63" },
   ],
   beachWoman: ["woman", { top: "#f6f4f4", bottom: "#f0eef4", hair: "#5a3420", shoes: "#e0aa80" }],
+  fieldMan: ["man", { face: "#a06a42", top: "#5f8f6a", bottom: "#4a4a54", shoes: "#3a3230" }],
+  fieldWoman: [
+    "woman",
+    { face: "#b07a50", hair: "#1e1614", top: "#e8a83a", bottom: "#3a4460", shoes: "#5a4634" },
+  ],
+  fieldBoy: ["olderBoy", { face: "#b07a50", hair: "#1e1614", top: "#f2efe6", bottom: "#33456a" }],
   kiteGirl: ["girl", { top: "#f6cc58", bottom: "#f0c04a", hair: "#5a3420", shoes: "#e8b088" }],
 };
 const LEASH = [0.72, 0.23, 0.2];

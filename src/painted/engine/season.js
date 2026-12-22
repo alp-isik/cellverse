@@ -8,7 +8,15 @@ import { clamp, getLightness, getNoise, getRandom, step } from "./math.js";
 // - isMild: a winter with bare trees, but no snow and no ice.
 // - snowfall: how much of a fresh snowfall lies on the ground, from 0 to 1, in any season.
 // - canFreeze: false for water that stays open, like the sea.
-export function getSeason({ at, isMild = false, snowfall = 0, canFreeze = true }) {
+// - dry, isDrying: for a warm place with a wet and a dry season (see getDryness in season-stage.js).
+export function getSeason({
+  at,
+  isMild = false,
+  snowfall = 0,
+  canFreeze = true,
+  dry = 0,
+  isDrying = false,
+}) {
   const snow = isMild ? 0 : clamp((at - 2.55) / 1.3);
   const ice = isMild || !canFreeze ? 0 : clamp((at - 2.95) / 0.95);
   return {
@@ -27,6 +35,8 @@ export function getSeason({ at, isMild = false, snowfall = 0, canFreeze = true }
     // The people cover their arms and legs.
     isWarm: at > 0.45 && at < 1.8,
     leavesFall: !isMild && at > 1.75 && at < 2.8,
+    dry,
+    isDrying,
   };
 }
 

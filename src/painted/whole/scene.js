@@ -65,7 +65,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
   }
 
   function draw(state) {
-    const { sky, weather, cut, strike } = state;
+    const { sky, weather, cut, strike, city } = state;
     startChange(state);
     changeSeconds = Math.min(CHANGE_SECONDS, changeSeconds + state.realSeconds);
     // Seconds of a day: small numbers, so the graphics card counts them right.
@@ -81,12 +81,14 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       season,
       weather,
       trees: state.trees,
+      place: state.place,
       sun: { x: disc[0], y: disc[1], isSun: sky.isSun, height: sky.sunHeight },
       cloudTravel: state.cloudTravel,
       getWind: (x) => getWind(x, state.time, weather.wind),
     };
     const own = life.draw(now);
     const beam = view.lighthouse ? getLighthouse(view, stage, now) : null;
+    screen.setCity(city ?? null);
     const lamps = [...view.lamps, ...(own.lamps ?? [])].map((lamp) => [
       lamp.x,
       lamp.y,
@@ -126,6 +128,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uMistAmount: clamp(getMistAmount(state, hour)) * (view.mist ?? 1),
       uAir: view.air,
       uCloudShade: view.cloudShade ?? 1,
+      uGrassWaves: 0,
       uRays: [0, 0, 0, 1],
       uShade: [0, 0],
       uSwell: 1,
@@ -146,7 +149,8 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uSkyTop: toLight(hour.bands[2]),
       uFresh: season.fresh,
       uTurned: season.turned,
-      uFallen: season.fallen,
+      // The dry season comes like the fall of the leaves: pixel by pixel, and under it lies the bare painting.
+      uFallen: Math.max(season.fallen, season.dry),
       uDry: season.dryGrass,
       uSnowed: season.snow,
       uIce: season.ice,

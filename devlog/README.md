@@ -85,6 +85,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 77  | 2026-12-22 | [Waves that belong to the sea](#77-waves-that-belong-to-the-sea)                                                            |
 | 78  | 2026-12-22 | [An old harbour](#78-an-old-harbour)                                                                                        |
 | 79  | 2026-12-22 | [A valley with a waterfall](#79-a-valley-with-a-waterfall)                                                                  |
+| 80  | 2026-12-22 | [A savanna with a wet and a dry season](#80-a-savanna-with-a-wet-and-a-dry-season)                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -592,3 +593,17 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: a place between high mountains with no lake shows the valley, like Zermatt or Banff.
 - Tried: morning mist from the code of the other views. On a steep wall it stood in bars, so here some painted banks of mist drift before the wall.
 - Learned: a slope can be a level floor whose horizon lies over the picture. Then the size and the distance of everything on it follow from its row, like on a beach.
+
+## 80. A savanna with a wet and a dry season
+
+![The savanna near Nairobi after the rains, near Niamey in the dry season, and at sunset](images/80-savanna.png)
+
+- Added: a painted savanna. We sit in the shade of a giant old acacia, and look over a plain with a water hole, a track and a rock hill far away.
+- Added: a wet and a dry season, from the real rain of each month at the place. Bamako is green in August and gold in February, and Nairobi is green twice a year. The grass changes in patches, and the water hole dries up from its rim, until a small pool is left in the cracked mud.
+- Added: the savanna lives. Elephants come to drink with their calf, giraffes eat at the acacias or walk by, zebras graze in the east and the south, zebus in the west. Guineafowl peck in the grass, hornbills fly from branch to branch, vultures circle in the warm air. People rest in the shade, pupils walk to school, and a cyclist, a motorbike and a herd with its herder pass on the track.
+- Added: dust behind feet and wheels, small whirls of dust, gusts that run over the grass, far showers in the wet season, and fireflies at night.
+- Added: the skyline of a big city on the horizon. Before, only the lake park had one.
+- Changed: a place in the African savanna away from the sea shows it, also a big city. Niamey was a desert before, because the climate grid has too little rain there.
+- Fixed: the wet sand of the beach had straight dark lines from side to side, like planks. They came from ripples that lay in rows of the picture. Now the film of water has soft hollows that lie flat on the beach.
+- Fixed: on the beach, a dog had a mirror image in the snow.
+- Learned: a season can be a second painting. The one for the green season was the model for the dry one, and nearly every pixel stayed in its place.

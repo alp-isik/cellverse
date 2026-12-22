@@ -27,6 +27,7 @@ const TEXTURES = [
   "uSheet",
   "uFigures",
   "uPalettes",
+  "uCity",
 ];
 const PICTURE_SLOT = TEXTURES.length;
 
@@ -92,6 +93,8 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
   sendPicture("uMore", art.more, {});
   sendPicture("uSheet", art.sprites, { isSmooth: true });
   sendPicture("uFigures", art.figures, {});
+  let cityTexture = sendPicture("uCity", undefined, {});
+  let cityVersion = null;
   const list = makeSpriteList();
   setValues({
     uSize: { integers: [grid.width, grid.height] },
@@ -133,13 +136,13 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     return buffer;
   }
 
-  // Sends a picture of the art. isSmooth: it is also read between its pixels, and smaller.
+  // Sends a picture of the art, and gives its texture. isSmooth: it is also read between its pixels, and smaller.
   function sendPicture(name, source, { isSmooth = false }) {
     const slot = TEXTURES.indexOf(name);
-    makeTexture(slot, gl.NEAREST);
+    const texture = makeTexture(slot, gl.NEAREST);
     if (source === undefined) {
       gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
-      return;
+      return texture;
     }
     const levels = isSmooth ? Math.floor(Math.log2(Math.max(source.width, source.height))) + 1 : 1;
     gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, source.width, source.height);
@@ -150,6 +153,18 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     }
+    return texture;
+  }
+
+  // The city of the place: { picture, version, haze }, see painted-city.js, or null. It is sent only when it is a new one.
+  function setCity(city) {
+    setValues({ uHasCity: city !== null, uCityHaze: city?.haze ?? 0 });
+    if (city === null || city.version === cityVersion) {
+      return;
+    }
+    cityVersion = city.version;
+    gl.deleteTexture(cityTexture);
+    cityTexture = sendPicture("uCity", city.picture, {});
   }
 
   // The colors of the figures: 65 colors for each row (see figures.js).
@@ -267,5 +282,5 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water }) 
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  return { setValues, setPalettes, keepPicture, draw, show };
+  return { setValues, setPalettes, setCity, keepPicture, draw, show };
 }

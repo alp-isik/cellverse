@@ -65,6 +65,20 @@ function getPaintedCases() {
     add(`${view}-fog`, { view, season: "spring", hour: 9, weather: "fog" });
     add(`${view}-pixel`, { view, season: "summer", hour: 12, quality: "pixel" });
   }
+  // A place with a wet and a dry season: green in August, dry in February. Narok is a small town, Nairobi has a skyline.
+  const inKenya = { view: "savanna", climate: "wetdry" };
+  const savanna = { ...inKenya, place: "KE/Narok", population: 40000 };
+  const [wet, dry] = ["2026-08-20", "2026-02-10"];
+  add("savanna-wet", { ...savanna, date: wet, hour: 13 });
+  add("savanna-wet-dawn", { ...savanna, date: wet, hour: 6.2 });
+  add("savanna-wet-night", { ...savanna, date: wet, hour: 1 });
+  add("savanna-rain", { ...savanna, date: wet, hour: 12, weather: "rain" });
+  add("savanna-fog", { ...savanna, date: wet, hour: 9, weather: "fog" });
+  add("savanna-dry", { ...savanna, date: dry, hour: 11, seconds: 300 });
+  add("savanna-dry-dusk", { ...savanna, date: dry, hour: 16.9, seconds: 60 });
+  add("savanna-between", { ...savanna, date: "2026-10-20", hour: 12, seconds: 150 });
+  add("savanna-pixel", { ...savanna, date: dry, hour: 13, quality: "pixel" });
+  add("savanna-nairobi", { ...inKenya, date: dry, hour: 15, skyline: "KE/Nairobi" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

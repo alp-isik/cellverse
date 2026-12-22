@@ -68,6 +68,9 @@ const CASES = [
   { name: "join autumn-winter", values: { tour: "paused", cam: 1.5, hour: 12 } },
 ];
 
+// A place with a wet and a dry season.
+const SAVANNA = { view: "savanna", climate: "wetdry" };
+
 // The painted views (see src/painted/). The last case changes the season in the middle of the frames.
 const PAINTED_CASES = [
   { name: "autumn noon", values: { season: "autumn", hour: 13 } },
@@ -94,6 +97,9 @@ const PAINTED_CASES = [
     name: "harbour rain",
     values: { view: "harbour", season: "autumn", hour: 20, weather: "rain" },
   },
+  { name: "savanna noon", values: { ...SAVANNA, date: "2026-02-10", hour: 13 } },
+  { name: "savanna dusk", values: { ...SAVANNA, date: "2026-02-10", hour: 16.6 } },
+  { name: "savanna rain", values: { ...SAVANNA, date: "2026-08-20", hour: 13, weather: "rain" } },
 ].map(({ name, values }) => ({ name, values: { painted: "on", view: "lake", ...values } }));
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.

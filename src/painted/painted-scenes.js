@@ -1,11 +1,11 @@
 // Which scenes of the world are painted, and with which view: the lake park, the fjord, the forest, the beach, the
-// harbour or the mountain valley. The
-// scene (a key of SCENES in world/scenes/scene-table.js) gives the season, and the land and the climate of the place
-// give the view. The other scenes are drawn in code.
+// harbour, the mountain valley, the savanna or the rice steps. The scene (a key of SCENES in
+// world/scenes/scene-table.js) gives the season, and the land and the climate of the place give the view. The other
+// scenes are drawn in code.
 // ?painted=off in the address shows the drawn ones, like when the art of a view does not load.
 
 import { getTestValue } from "../core/test-values.js";
-import { hasCoolSummerAt, hasLeafyForestAt } from "../place/climate.js";
+import { hasCoolSummerAt, hasLeafyForestAt, hasSavannaAt } from "../place/climate.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
 import { place } from "../place/place.js";
 import { isBigCity } from "../world/city/skyline.js";
@@ -15,9 +15,10 @@ import { fjord } from "./views/fjord/view.js";
 import { forest } from "./views/forest/view.js";
 import { harbour } from "./views/harbour/view.js";
 import { lake } from "./views/lake/view.js";
+import { savanna } from "./views/savanna/view.js";
 import { valley } from "./views/valley/view.js";
 
-const VIEWS = { lake, fjord, forest, beach, harbour, valley };
+const VIEWS = { lake, fjord, forest, beach, harbour, valley, savanna };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
 const SEASONS = {
@@ -63,8 +64,8 @@ function isHarbourTown(city) {
 }
 
 // The view of a scene at the shown place, or null for a drawn one. A small place shows the land it really has, in every
-// season. A big city keeps the lake park, because only that one has a skyline, and goes to the sea in summer. A town by
-// the sea shows its harbour, and in summer the beach.
+// season. A big city keeps the lake park, because that one has a skyline, and goes to the sea in summer. The savanna has
+// a skyline too, on its horizon. A town by the sea shows its harbour, and in summer the beach.
 function pickView(sceneName) {
   const isCity = isBigCity(place.city);
   const land = getLandAt(place.latitude, place.longitude);
@@ -82,6 +83,9 @@ function pickView(sceneName) {
       return fjord;
     }
     return !isSeaScene && isHarbourTown(place.city) ? harbour : beach;
+  }
+  if (waterKind !== "sea" && hasSavannaAt(place.latitude, place.longitude)) {
+    return savanna;
   }
   if (!isCity && isMountainValley(land, waterKind)) {
     return valley;

@@ -69,12 +69,12 @@ The browser remembers the time format and the keys.
 - `?hour=23` starts the clock at an hour of today, for example `6.5` for 06:30.
 - `?weather=snow&temperature=-3` shows a test weather with a test temperature, also without the network.
 - `?tour=slow`, `?tour=fast` or `?tour=paused` starts the tour.
-- `?climate=mild` (no winter), `tropical` (summer all year) or `wet` (a short mild winter, like Istanbul) gives a test climate, and `desert` the climate of Cairo (a hot desert). `?scene=desert` or `?scene=dryHills` shows the desert or the dry summer hills, for example `?climate=desert&land=flat&scene=desert` or `?climate=wet&land=hills&season=summer&scene=dryHills`.
+- `?climate=mild` (no winter), `tropical` (summer all year) `wet` (a short mild winter, like Istanbul) or `wetdry` (a wet and a dry season, like Bamako) gives a test climate, and `desert` the climate of Cairo (a hot desert). `?scene=desert` or `?scene=dryHills` shows the desert or the dry summer hills, for example `?climate=desert&land=flat&scene=desert` or `?climate=wet&land=hills&season=summer&scene=dryHills`.
 - `?land=flat`, `hills`, `steep` or `river` gives test land: the mountains and the water of the place.
 - `?mode=ascii&cell=3` shows a display mode: `pixel`, `mosaic`, `ascii`, `dots` or `braille`, and a cell size of 1, 2 or 3.
 - `?globe` opens the Globe view. Without `?globe`, only a first visit opens it (see [the Globe view](#the-globe-view)).
 - `?menu=off` leaves the menu and its button out.
-- `?painted=off` shows the drawn scenes in place of the painted ones. `?quality=pixel` and `?camera=drift` pick the quality and the camera. `?view=lake`, `fjord`, `forest`, `beach`, `harbour` or `valley` shows that view at every place.
+- `?painted=off` shows the drawn scenes in place of the painted ones. `?quality=pixel` and `?camera=drift` pick the quality and the camera. `?view=lake`, `fjord`, `forest`, `beach`, `harbour`, `valley` or `savanna` shows that view at every place.
 - `?frame=off` leaves out the dark plants in the corners of the screen (the foreground frame).
 - `?icons` shows all weather icons big, by day and by night. `?favicon` shows the icon of each season big, by day, by night and split, and at its real sizes.
 - Use them together: `?season=winter&hour=23&weather=snow`.

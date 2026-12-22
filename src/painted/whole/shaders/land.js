@@ -6,7 +6,7 @@ import { SKY } from "./sky.js";
 
 export const getLandProgram = (water) => `${COMMON}
 out vec4 color;
-// painting: noon in summer. bare: the same place with no leaves. mask: material, depth, snow. more: see tools/painted/.
+// painting: noon in summer. bare: the same place with no leaves, or in the dry season. mask: material, depth, snow. more: see tools/painted/.
 uniform sampler2D uPainting, uBare, uMask, uMore, uOld;
 uniform float uScale;
 uniform bool uHasBare;
@@ -19,6 +19,12 @@ uniform float uChange;
 uniform float uCloudShade;
 // How much of the sky the fog hides, from 0 to 1.
 uniform float uSkyFog;
+// How strong the light waves are that the wind sends over a plain of grass: 0 is none.
+uniform float uGrassWaves;
+// The skyline of a big city on the horizon, 1 pixel for a unit, and how much haze lies before it.
+uniform sampler2D uCity;
+uniform bool uHasCity;
+uniform float uCityHaze;
 ${SKY}
 ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
 // What the water of the view paints.
@@ -95,6 +101,10 @@ void main() {
   if (kind == SKY) {
     gl_FragDepth = 1.0;
     vec3 c = skyAt(p, u);
+    if (uHasCity) {
+      vec4 city = texelFetch(uCity, ivec2(u), 0);
+      if (city.a > 0.5) c = mix(city.rgb, uHaze, uCityHaze);
+    }
     if (uFog > 0.0) c = mix(c, uMist, uFog * uSkyFog);
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
@@ -115,6 +125,12 @@ void main() {
     c = inShade(waterAt(p, u, day, more, mean), u);
   } else {
     if (!isBare) day = inSeason(day, kind, more.g, u);
+    if (kind == GRASS && uGrassWaves > 0.0) {
+      // The wind lays the blades down, and their light sides run over the plain.
+      vec2 place = floorPlace(u.x, awayOf(far));
+      float gust = noise(vec2(place.x * 0.8 - uTime * 0.42, place.y * 0.35)) * 0.7 + noise(vec2(place.x * 2.6 - uTime * 1.1, place.y * 1.1)) * 0.3;
+      day *= 1.0 + uGrassWaves * (smoothstep(0.42, 0.78, gust) - 0.3) * windAt(u.x);
+    }
     float face = more.b * 2.0 - 1.0;
     float own = lightness(day);
     // The mask counts to 1.2. Single pixels turn a bit earlier or later than the ones around them.

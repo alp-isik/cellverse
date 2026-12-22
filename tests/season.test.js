@@ -215,6 +215,25 @@ describe("the dry scenes by the climate", () => {
   });
 });
 
+describe("the savanna", () => {
+  const goToMali = (land) => {
+    setTestValue("climate", "wetdry");
+    setTestValue("land", land);
+    Object.assign(place, { latitude: 12.65, longitude: -8 });
+    place.city = { name: "Bamako", country_code: "ML", population: 2000000 };
+  };
+
+  it("has no bay, no harbour and no desert away from the sea", () => {
+    goToMali("flat");
+    expect(getPlaceSceneRing("summer")).toEqual(["summerLake"]);
+  });
+
+  it("keeps the beach and the harbour by the sea", () => {
+    goToMali("steep");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour"]);
+  });
+});
+
 describe("getSeason", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

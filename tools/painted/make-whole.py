@@ -30,6 +30,9 @@ def main():
     painting = Painting(cut_frame(read(folder, view.PAINTING)))
     bare = cut_frame(read(folder, view.BARE)) if view.BARE else None
     view.describe(painting)
+    # A view can repair the places where its 2 paintings do not meet.
+    if hasattr(view, 'fix_bare'):
+        bare = view.fix_bare(painting, bare)
     painting.write(VIEWS / name, bare)
     # A view can make a sheet out of a painted one.
     sheets = {

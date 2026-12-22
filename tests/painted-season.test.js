@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { getSeason } from "../src/painted/engine/season.js";
-import { getSeasonShare, getStage } from "../src/painted/season-stage.js";
+import { getDryness, getSeasonShare, getStage } from "../src/painted/season-stage.js";
 
 // The months of a place like Oslo: winter from November to March, summer from June to August.
 const MONTHS =
@@ -37,6 +37,49 @@ describe("getStage", () => {
 
   it("stays the same all through a mild winter", () => {
     expect(getStage("mildWinter", 0)).toBe(getStage("mildWinter", 1));
+  });
+});
+
+describe("getDryness", () => {
+  // The rain of each month in mm, from the climate grid.
+  const BAMAKO = [0, 0, 0, 4, 32, 88, 196, 268, 164, 48, 0, 0];
+  const NAIROBI = [28, 40, 72, 148, 100, 60, 20, 32, 24, 60, 104, 68];
+  const UBUD = [416, 356, 304, 232, 152, 100, 88, 48, 84, 96, 280, 428];
+  const getMiddle = (rain, month) => getDryness(rain, month, 0.5).dry;
+
+  it("is green in the rains of August and gold from December to May in Bamako", () => {
+    expect(getMiddle(BAMAKO, 7)).toBe(0);
+    for (const month of [11, 0, 1, 2, 3]) {
+      expect(getMiddle(BAMAKO, month)).toBe(1);
+    }
+  });
+
+  it("knows if the land gets drier or greener", () => {
+    expect(getDryness(BAMAKO, 9, 0.9).isDrying).toBe(true);
+    expect(getDryness(BAMAKO, 5, 0.9).isDrying).toBe(false);
+  });
+
+  it("gives Nairobi its 2 green seasons, in April and in November", () => {
+    expect(getMiddle(NAIROBI, 3)).toBe(0);
+    expect(getMiddle(NAIROBI, 10)).toBe(0);
+    expect(getMiddle(NAIROBI, 1)).toBeGreaterThan(0.5);
+    expect(getMiddle(NAIROBI, 8)).toBeGreaterThan(0.7);
+  });
+
+  it("stays green all year where it always rains", () => {
+    for (let month = 0; month < 12; month++) {
+      expect(getMiddle(UBUD, month)).toBeLessThan(0.25);
+    }
+  });
+
+  it("changes a little from one day to the next, also over the new year", () => {
+    let before = getDryness(NAIROBI, 11, 1).dry;
+    for (let day = 0; day < 365; day++) {
+      const month = Math.floor(day / 30.42);
+      const { dry } = getDryness(NAIROBI, month, day / 30.42 - month);
+      expect(Math.abs(dry - before)).toBeLessThan(0.11);
+      before = dry;
+    }
   });
 });
 

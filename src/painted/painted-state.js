@@ -4,7 +4,7 @@
 import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
-import { getPlaceSeasons } from "../place/climate.js";
+import { getMonthRainAt, getPlaceSeasons } from "../place/climate.js";
 import { place } from "../place/place.js";
 import { getPlaceBeachTrees } from "../world/season.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
@@ -20,7 +20,7 @@ import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weathe
 import { getDrift } from "./engine/depth.js";
 import { getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
-import { getSeasonShare, getStage } from "./season-stage.js";
+import { getDryness, getSeasonShare, getStage } from "./season-stage.js";
 
 // One step of the drawn world is 2 units of a painted view.
 const UNITS_PER_STEP = 2;
@@ -64,16 +64,27 @@ function getPaintedSky({ hour, sunTimes, moonPhase, lightPosition }) {
   };
 }
 
-function getPaintedStage(season) {
+// The summer of engine/season.js: what a view shows that has a wet and a dry season.
+const SUMMER = 1;
+
+function getPaintedStage(view, season) {
   // A mild winter is a winter in the climate.
   const climateSeason = season === "mildWinter" ? "winter" : season;
   const date = toShownTime(getSunDate(getPageTime()));
   const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  const dayShare = (date.getDate() - 0.5) / daysInMonth;
+  if (view.followsRain) {
+    const monthRain = getMonthRainAt(place.latitude, place.longitude);
+    return {
+      at: SUMMER,
+      ...(monthRain === null ? {} : getDryness(monthRain, date.getMonth(), dayShare)),
+    };
+  }
   const share = getSeasonShare(
     getPlaceSeasons(place.latitude, place.longitude),
     climateSeason,
     date.getMonth(),
-    (date.getDate() - 0.5) / daysInMonth,
+    dayShare,
   );
   return {
     at: getStage(season, share),
@@ -134,9 +145,10 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
   const isDrifting = getPaintedSetting("camera") === "drift" && !prefersLessMotion();
   return {
     sky: paintedSky,
-    stage: getPaintedStage(season),
+    stage: getPaintedStage(view, season),
     // Which trees grow by the sea at the place: "palms", "stonePines", "leafyTrees" or "birch".
     trees: getPlaceBeachTrees(),
+    place: { latitude: place.latitude, longitude: place.longitude },
     // Another place and another weather come over the picture like another season.
     placeKey: [place.latitude, place.longitude, getShownWeatherKind()].join(" "),
     weather: getPaintedWeather(look, getWindSpeed(), isTooStormyToBeOut()),

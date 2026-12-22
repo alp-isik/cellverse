@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getPaintedScene } from "../src/painted/painted-scenes.js";
 import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
-import { hasCoolSummerAt, hasLeafyForestAt } from "../src/place/climate.js";
+import { hasCoolSummerAt, hasLeafyForestAt, hasSavannaAt } from "../src/place/climate.js";
 import { getLandAt } from "../src/place/land.js";
 import { place } from "../src/place/place.js";
 
@@ -12,6 +12,7 @@ vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),
   hasCoolSummerAt: vi.fn(),
   hasLeafyForestAt: vi.fn(),
+  hasSavannaAt: vi.fn(),
 }));
 vi.mock("../src/place/land.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -37,6 +38,7 @@ describe("getPaintedScene", () => {
     hasGraphicsCard.mockReturnValue(true);
     hasCoolSummerAt.mockReturnValue(true);
     hasLeafyForestAt.mockReturnValue(true);
+    hasSavannaAt.mockReturnValue(false);
     place.city = { name: "Small", population: 3000 };
   });
 
@@ -104,6 +106,25 @@ describe("getPaintedScene", () => {
     expect(getViewOf("winter")).toBe("forest");
     hasLeafyForestAt.mockReturnValue(false);
     expect(getViewOf("winter")).toBe("lake");
+  });
+
+  it("shows the savanna away from the sea, also in a big city and by a lake", () => {
+    hasSavannaAt.mockReturnValue(true);
+    for (const land of [INLAND, BY_A_LAKE, MOUNTAINS]) {
+      getLandAt.mockReturnValue(land);
+      expect(getViewOf("summerLake")).toBe("savanna");
+      expect(getViewOf("autumn")).toBe("savanna");
+    }
+    place.city = { name: "Nairobi", population: 4400000 };
+    getLandAt.mockReturnValue(INLAND);
+    expect(getViewOf("spring")).toBe("savanna");
+    // Mombasa keeps its beach.
+    getLandAt.mockReturnValue(FLAT_COAST);
+    expect(getViewOf("summer")).toBe("beach");
+    // Without a graphics card there is only the lake park.
+    hasGraphicsCard.mockReturnValue(false);
+    getLandAt.mockReturnValue(INLAND);
+    expect(getViewOf("summerLake")).toBe("lake");
   });
 
   it("shows the lake park by a lake, and in a big city in every season but the summer by the sea", () => {

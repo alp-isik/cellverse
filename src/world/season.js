@@ -11,6 +11,7 @@ import {
   hasMediterraneanAt,
   hasMildWinterAt,
   hasRainforestAt,
+  hasSavannaAt,
 } from "../place/climate.js";
 import { isBigCity } from "./city/skyline.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
@@ -20,10 +21,11 @@ import { getTestSeason } from "./sky/sun.js";
 // The more scenes of summer at a place with summer all year, after the beach. Then the world has more
 // than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
 // Each scene shows only where it fits: the harbour in a big city, the rainforest where every month is
-// warm and wet (see isRainforestWith in climate-rules.js), not in a dry place like Niamey.
+// warm and wet (see isRainforestWith in climate-rules.js), not in a dry place like Niamey. A savanna far from the sea has
+// no bay and no harbour.
 const MORE_SUMMER_SCENES = [
-  { name: "bay", fitsPlace: () => true },
-  { name: "harbour", fitsPlace: () => isBigCity(place.city) },
+  { name: "bay", fitsPlace: () => !isInlandSavanna() },
+  { name: "harbour", fitsPlace: () => isBigCity(place.city) && !isInlandSavanna() },
   { name: "rainforest", fitsPlace: () => hasRainforestAt(place.latitude, place.longitude) },
 ];
 
@@ -99,7 +101,8 @@ const MEDITERRANEAN_SUMMER = {
 // each season the place really has (see climate.js), in the order of SEASON_ORDER. The shown season is
 // always in it, also a test season from ?season=. Until the climate is known, the world has all 4
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
-// A hot desert gets the desert in every season (DESERT_SCENE_OF_SEASON), and no more scenes. A place
+// A hot desert gets the desert in every season (DESERT_SCENE_OF_SEASON), and no more scenes. The rain of the few years
+// in the climate grid makes some of the savanna a desert, like Niamey: there the savanna wins. A place
 // with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter gets the mild
 // winter scene in place of the frozen lake, and a place away from the sea the summer lake in place of
 // the beach. A place with a Mediterranean summer gets the dry hills in place of the summer lake, and
@@ -112,7 +115,7 @@ export function getPlaceSceneRing(shownSeason) {
       (season) => placeSeasons.includes(season) || season === shownSeason,
     );
   }
-  if (hasHotDesertAt(place.latitude, place.longitude)) {
+  if (hasHotDesertAt(place.latitude, place.longitude) && !isInlandSavanna()) {
     return seasons.map((season) => DESERT_SCENE_OF_SEASON[season]);
   }
   let ring = seasons;
@@ -125,7 +128,7 @@ export function getPlaceSceneRing(shownSeason) {
   if (!isNearTheSea()) {
     ring = ring.map((sceneName) => (sceneName === "summer" ? "summerLake" : sceneName));
   }
-  if (hasMediterraneanAt(place.latitude, place.longitude)) {
+  if (hasMediterraneanAt(place.latitude, place.longitude) && !isInlandSavanna()) {
     ring = ring.flatMap((sceneName) => MEDITERRANEAN_SUMMER[sceneName] ?? [sceneName]);
   }
   return ring;
@@ -136,6 +139,15 @@ export function getPlaceSceneRing(shownSeason) {
 function isNearTheSea() {
   const waterKind = getWaterKind(getLandAt(place.latitude, place.longitude), isBigCity(place.city));
   if (waterKind === null || waterKind === "sea") {
+    return true;
+  }
+  return false;
+}
+
+// True for a place in the savanna that is not by the sea. It shows the painted savanna in each season (see
+// painted/painted-scenes.js).
+function isInlandSavanna() {
+  if (hasSavannaAt(place.latitude, place.longitude) && !isNearTheSea()) {
     return true;
   }
   return false;
