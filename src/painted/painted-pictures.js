@@ -1,5 +1,5 @@
 // The painted views on the page: it loads the art of a view when it is needed, and draws the view on a canvas of its own
-// under the drawn world (#background). A canvas keeps its graphics card program, so each view has one for each quality.
+// under #background. A canvas keeps its graphics card program, so each view has one for each quality.
 
 import { isTimeToAskAgain } from "../core/retry-wait.js";
 import { getTestValue } from "../core/test-values.js";
@@ -19,8 +19,8 @@ const MOST_READY = 3;
 const LEFT_MS = 3000;
 let shownPicture = null;
 let lastDrawnMs = 0;
-// Without the graphics card the processor paints each pixel, so it draws only some pictures a second.
-const FLAT_EVERY_MS = 90;
+// Without the graphics card the processor paints each pixel, so it draws a new picture only so often.
+const SLOW_EVERY_MS = 1000;
 // How long the last view fades over the new one. The same as in page.css.
 const LEAVE_MS = 1200;
 // A failed view, or a card that gave no context, is tried again after 4 seconds, then 8, 16 and so on: a graphics card
@@ -35,11 +35,12 @@ function getSharedArt(name, quality) {
   };
 }
 
-// True with a graphics card that can run the programs of the engine. A browser can also draw them with the processor,
-// which is far too slow. ?webgl=software allows that, for the screenshot tool: it gives the same pixels on every PC.
+// A graphics card runs the programs of the engine. A browser can also run them with the processor, but then a picture
+// takes about 0.2 seconds, so only the sky shows. ?webgl=software counts the processor as a card, for the screenshot tool: it gives the same pixels on every PC.
 const SOFTWARE_CARDS = /swiftshader|llvmpipe|software|basic render/i;
 
-function hasWebGl() {
+// Gives { hasCard, canDraw }. canDraw: false when the browser has no WebGL 2 at all.
+function testWebGl() {
   const isSoftwareFine = getTestValue("webgl") === "software";
   const context = document.createElement("canvas").getContext("webgl2", {
     failIfMajorPerformanceCaveat: !isSoftwareFine,
@@ -49,25 +50,43 @@ function hasWebGl() {
   const card = info ? context.getParameter(info.UNMASKED_RENDERER_WEBGL) : "";
   // Some browsers have only a few contexts for a page, so this one goes back at once.
   context?.getExtension("WEBGL_lose_context")?.loseContext();
-  return context !== null && (isSoftwareFine || !SOFTWARE_CARDS.test(card));
+  const hasCard = context !== null && (isSoftwareFine || !SOFTWARE_CARDS.test(card));
+  if (hasCard) {
+    return { hasCard, canDraw: true };
+  }
+  const slow = document.createElement("canvas").getContext("webgl2");
+  slow?.getExtension("WEBGL_lose_context")?.loseContext();
+  return { hasCard, canDraw: slow !== null };
 }
 
-let canUseWebGl = null;
+// The last answer of testWebGl, or null before the first question.
+let webGl = null;
 let cardFailure = { failures: 0, failedAt: 0 };
 
-// A view that is one whole painting needs the graphics card (see painted-scenes.js). A yes stays, and a no is asked again.
+// A yes stays, and a no is asked again.
+function askWebGl() {
+  if (webGl === null || (!webGl.hasCard && isTimeToAskAgain(cardFailure, FIRST_RETRY_SECONDS))) {
+    webGl = testWebGl();
+    if (!webGl.hasCard) {
+      cardFailure = { failures: cardFailure.failures + 1, failedAt: Date.now() };
+    }
+  }
+  return webGl;
+}
+
+// A painting needs the graphics card (see painted-scenes.js).
 export function hasGraphicsCard() {
-  if (
-    canUseWebGl ||
-    (canUseWebGl === false && !isTimeToAskAgain(cardFailure, FIRST_RETRY_SECONDS))
-  ) {
-    return canUseWebGl;
-  }
-  canUseWebGl = hasWebGl();
-  if (!canUseWebGl) {
-    cardFailure = { failures: cardFailure.failures + 1, failedAt: Date.now() };
-  }
-  return canUseWebGl;
+  return askWebGl().hasCard;
+}
+
+// False in a browser that can draw no view at all, also not the sky.
+export function canDrawPictures() {
+  return askWebGl().canDraw;
+}
+
+// True when it is no short failure: the graphics card of a laptop that wakes up says no once.
+export function isWithoutPictures() {
+  return !canDrawPictures() && cardFailure.failures > 1;
 }
 
 // Without the graphics card, only the coarse picture is fast enough.
@@ -85,7 +104,7 @@ async function makePiecesScene(view, quality, canvas) {
   ]);
   const { makeScene } = await engine;
   const art = { view: pieces, sky, figures };
-  return makeScene(view, art, { quality, canvas, isFlat: !canUseWebGl });
+  return makeScene(view, art, { quality, canvas });
 }
 
 // Each kind of scene has an engine of its own, which loads with its first view.
@@ -138,7 +157,7 @@ async function load(view, quality) {
       giveBack(canvas);
       return;
     }
-    // The drawn scene shows, and a later try can bring the art (see hasPaintedFailed).
+    // The plain sky shows, and a later try can bring the art (see hasPaintedFailed).
     console.warn("The painted view did not load. " + error.message);
     entry.failures += 1;
     entry.failedAt = Date.now();
@@ -226,7 +245,7 @@ export function isPaintedReady(view) {
   return false;
 }
 
-// True when the view did not load: then the drawn scene shows, until a later try brings it. It starts that try, because
+// True when the view did not load: then the plain sky shows, until a later try brings it. It starts that try, because
 // nothing else asks for a view that does not show.
 export function hasPaintedFailed(view) {
   if (getPicture(view)) {
@@ -239,28 +258,25 @@ export function hasPaintedFailed(view) {
   return false;
 }
 
-// Draws a view on its canvas, and shows that canvas. state: see draw in engine/scene.js. isWhole: true for the whole
-// picture at its own size, for the display modes; else the part that covers the window, sharp at the size of the screen.
-// tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no soft fade. Gives { canvas,
-// unit, info }, info is what the scene tells about its light, for the sound.
-export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
+// Draws the part of a view that covers the window on its canvas, sharp at the size of the screen, and shows that canvas.
+// state: see draw in engine/scene.js. tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no
+// soft fade. Gives { canvas, info }, info is what the scene tells about its light, for the sound, or null while the last picture
+// of a slow processor stays.
+export function drawPainted(view, state, { tiltUnits, isAtOnce }) {
   const { canvas, scene } = getPicture(view);
   const { unit } = scene.grid;
-  // The cells of a display mode count whole pixels.
-  const wholeUnit = Math.floor(unit);
   const scale = getCoverScale();
-  const shown = isWhole
-    ? { width: WIDTH, height: HEIGHT }
-    : { width: window.innerWidth / scale, height: window.innerHeight / scale };
-  setCanvasSize(
+  const shown = { width: window.innerWidth / scale, height: window.innerHeight / scale };
+  const isNewSize = setCanvasSize(
     canvas,
-    isWhole ? WIDTH * wholeUnit : window.innerWidth * window.devicePixelRatio,
-    isWhole ? HEIGHT * wholeUnit : window.innerHeight * window.devicePixelRatio,
+    window.innerWidth * window.devicePixelRatio,
+    window.innerHeight * window.devicePixelRatio,
   );
   const nowMs = performance.now();
-  const isResting = shownPicture?.canvas === canvas && nowMs - lastDrawnMs < FLAT_EVERY_MS;
-  if (!canUseWebGl && isResting && !isAtOnce && tiltUnits === 0) {
-    return { canvas, unit: wholeUnit, info: null };
+  const isResting =
+    shownPicture?.canvas === canvas && nowMs - lastDrawnMs < SLOW_EVERY_MS && !isNewSize;
+  if (!hasGraphicsCard() && isResting && !isAtOnce && tiltUnits === 0) {
+    return null;
   }
   const info = scene.draw({
     ...state,
@@ -282,7 +298,7 @@ export function drawPainted(view, state, { isWhole, tiltUnits, isAtOnce }) {
     canvas.classList.remove("is-leaving");
     shownPicture = { canvas };
   }
-  return { canvas, unit: wholeUnit, info };
+  return { canvas, info };
 }
 
 // The last view lies over the new one and fades away (.is-leaving in page.css).
@@ -313,14 +329,17 @@ function getLeft(focus, shownWidth) {
   return Math.min(most, Math.max(0, focus - shownWidth / 2));
 }
 
+// True when the size changed. That clears the canvas.
 function setCanvasSize(canvas, width, height) {
-  if (canvas.width !== Math.round(width) || canvas.height !== Math.round(height)) {
-    canvas.width = Math.round(width);
-    canvas.height = Math.round(height);
+  if (canvas.width === Math.round(width) && canvas.height === Math.round(height)) {
+    return false;
   }
+  canvas.width = Math.round(width);
+  canvas.height = Math.round(height);
+  return true;
 }
 
-// The drawn world covers the page, so the painted canvas rests.
+// The globe or the plain sky covers the page, so the painted canvas rests.
 export function hidePainted() {
   stopLeftViews();
   if (shownPicture !== null) {

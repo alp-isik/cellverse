@@ -73,15 +73,9 @@
   .glass .menu-options button {
     padding-inline: 0.5rem;
   }
-
-  /* The mode tiles take 2 rows of 3. */
-  .look-modes {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 
-/* A small phone: with a wide system font, the 4 tabs need every pixel. */
+/* A small phone: with a wide system font, the 3 tabs need every pixel. */
 @media (max-width: 22rem) {
   .menu-tabs {
     gap: 0;
@@ -112,6 +106,23 @@
   gap: 0.6em;
   padding: 0.25em 0.3em 0.25em 0.9em;
   white-space: nowrap;
+}
+
+/* A browser that can draw no picture says so in the middle of the empty land. */
+#no-picture-note {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(30rem, 100vw - 2rem);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.7em 1em;
+  transform: translate(-50%, -50%);
+}
+
+#no-picture-note[hidden],
+.globe-shown #no-picture-note {
+  display: none;
 }
 
 @media (orientation: portrait) {

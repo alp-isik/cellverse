@@ -1,4 +1,4 @@
-// The frame rate of the scene: 30 for a still scene, 60 while the camera moves or the day runs fast,
+// The frame rate of the scene: 30 for a still scene, 60 while the view moves or the day runs fast,
 // and 30 on a slow device, but always 60 on the way between the globe and the scene.
 
 import { describe, expect, it } from "vitest";
@@ -18,7 +18,7 @@ describe("getFramesPerSecond", () => {
     expect(getFramesPerSecond(false, 3600, 5)).toBe(60);
   });
 
-  it("draws 60 times per second while the camera moves", () => {
+  it("draws 60 times per second while the view moves", () => {
     expect(getFramesPerSecond(true, 1, 5)).toBe(60);
   });
 

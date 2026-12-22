@@ -7,7 +7,6 @@ import { setShownTimeZone } from "../core/time.js";
 import { readPlaceAnswer, readSavedPlace, saveDeclined, savePlace } from "./saved-place.js";
 import { getStartCity } from "./start-city.js";
 import { refreshWeather } from "../world/weather/weather.js";
-import { showSkylineForCity } from "../world/city/skyline.js";
 
 // The city of a first visit.
 const START_CITY = getStartCity(Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -23,6 +22,21 @@ export const place = {
   city: START_CITY,
   isSearchedCity: false,
 };
+
+// A place with at least this many people counts as a big city.
+const BIG_CITY_POPULATION = 100000;
+
+// city is an answer of findCity (see geocoding.js), or null for a place that is not known. The answer has no population for some
+// places. Then the place counts as small.
+export function isBigCity(city) {
+  if (city === null || city.population === undefined) {
+    return false;
+  }
+  if (city.population >= BIG_CITY_POPULATION) {
+    return true;
+  }
+  return false;
+}
 
 // The time zone of the page's own place: the one of the start city on a first visit, and null for the visitor's place, because that
 // has the time zone of the computer.
@@ -58,7 +72,6 @@ let isPlaceNameMissing = false;
 export async function findRealPlaceName() {
   place.name = getCoordinatesLabel(place.latitude, place.longitude);
   place.city = null;
-  showSkylineForCity(null);
   await lookUpRealPlaceName();
 }
 
@@ -92,7 +105,6 @@ async function lookUpRealPlaceName() {
     }
     place.name = getCityLabel(city);
     place.city = city;
-    showSkylineForCity(city);
   } catch {
     // No network: the place keeps the name it has, and the next weather refresh asks again.
     isPlaceNameMissing = !isPlaceLeft();
@@ -126,7 +138,6 @@ export function showLocationFoundDuringSearch() {
 // after a no, the clock keeps the start city.
 export function askForRealLocation() {
   setShownTimeZone(getOwnTimeZone());
-  showSkylineForCity(place.city);
   const savedPlace = readPlaceAnswer();
   if (savedPlace === "declined") {
     return;

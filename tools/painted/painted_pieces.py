@@ -14,7 +14,7 @@ COLORS = 63
 # The new columns past the edge of a wide strip start as a mirror of it, so nothing jumps there. Within this many
 # columns the picture changes over to another part of the strip, so nobody sees the mirror.
 SEAM = 12
-# The color of the walk path in the drawn scenes.
+# The color of the walk path.
 PATH_COLOR = np.array([200, 172, 124])
 GREY = np.array([0.3, 0.59, 0.11])
 
@@ -84,7 +84,7 @@ def cut(sheet, box, cell, share=0.5, size=None):
 
 
 def calm_greens(rgb):
-    """Painted grass is more neon than the meadow of the drawn scenes, so its greens lose a bit of color."""
+    """Painted grass is more neon than real grass, so its greens lose a bit of color."""
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     green = np.clip((g - np.maximum(r, b)) / 90, 0, 1)[..., None] * 0.2
     grey = (0.3 * r + 0.59 * g + 0.11 * b)[..., None]
@@ -101,7 +101,7 @@ def take_out_green(rgb):
 
 
 def dress_path(rgb, unit):
-    """The sand of a path in the lower half goes most of the way to the path color of the drawn scenes, and grass hangs
+    """The sand of a path in the lower half goes most of the way to PATH_COLOR, and grass hangs
     over its top edge, so it does not look drawn with a ruler."""
     red, green, blue = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     sand = (red > 170) & (red > green * 1.15) & (green > blue * 1.1)

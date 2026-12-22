@@ -5,7 +5,7 @@ import { build } from "vite";
 // What almost every painting needs, as one file: many small files take longer on a slow line. Not the ones in PLACE_HELPERS: the app
 // itself needs those from the start, for the views (views/<view>/view.js).
 const PAINTING_PARTS =
-  /\/src\/painted\/((whole|birds)\/[^/]+|puppets\/(skin|sheet|bones)|life\/(figures|moments)|resting)\.js$/;
+  /\/src\/painted\/((whole|birds)\/[^/]+|whole\/shaders\/(harbour|river)|puppets\/(skin|sheet|bones)|life\/(figures|moments)|engine\/(city-textures|shadows)|cities\/oslo\/oslo|resting)\.js$/;
 const PLACE_HELPERS = /\/whole\/(art|floor|strolls)\.js$/;
 
 // The built files that draw a painting: the engine, and all that it imports.
@@ -59,8 +59,8 @@ export default {
           groups: [
             {
               name: "painting",
-              // What only one or two views need stays with them.
-              minShareCount: 3,
+              // What only one view needs stays with it.
+              minShareCount: 2,
               test: (id) => PAINTING_PARTS.test(id) && !PLACE_HELPERS.test(id),
             },
           ],

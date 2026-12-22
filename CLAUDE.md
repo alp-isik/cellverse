@@ -14,7 +14,6 @@ The name on the page and in the docs is Postcard Earth. The repo, the address, `
 | `docs/features.md`       | Which place shows what and when, and what happens with the location           |
 | `docs/usage.md`          | The menu, the keys and the values in the address                              |
 | `docs/places.md`         | Cities to paint next, and the sight of each one                               |
-| `docs/drawn-world.md`    | The old scenes in code. It leaves in version 1: do not build on it            |
 | `tools/<name>/README.md` | How the data, the sounds and the screenshots are made                         |
 | `devlog/README.md`       | How it grew                                                                   |
 | `demo-pages.json`        | About 8 good places for a live demo. Change it when a new place comes in      |
@@ -33,11 +32,11 @@ The name on the page and in the docs is Postcard Earth. The repo, the address, `
 
 ## Rules that break things when you forget them
 
-- **Made by a tool:** change the tool in `tools/`, never these files: `world/city/landmarks.js`, `world/land/farm-pictures.js`, `world/globe/city-lights.js`, `ui/zone-countries.js`, all art and `.json` lists in `src/painted/`, and all of `public/land/`, `climate/`, `waves/`, `globe/` and `icons/`.
+- **Made by a tool:** change the tool in `tools/`, never these files: `world/globe/city-lights.js`, `ui/zone-countries.js`, all art and `.json` lists in `src/painted/`, and all of `public/land/`, `climate/`, `waves/`, `globe/` and `icons/`.
 - **Load order:** a `const` worked out while a file loads must come from a file that loaded already, or the page stops with "before initialization". Functions may import in a loop. To change another file's variable, call its setter.
 - **Time:** read the hour and the month only through `getCurrentHour` and `toShownTime`, never `getHours()`, so they follow the shown time zone.
 - **Motion:** never multiply the time by something that changes, like the wind. More: `docs/painted-views.md`, "Rules for everything that moves".
-- **Pictures as text** (sprites, pixel arrays) need a `// prettier-ignore` line above them, or Prettier breaks them.
+- **Pictures as text** (icons and letters in pixels) need a `// prettier-ignore` line above them, or Prettier breaks them.
 - **Tests and tools never ask a live service:** they use saved answers. The free services have strict limits.
 
 ## Run and test
@@ -54,7 +53,7 @@ Check as much as the change needs:
 The commands:
 
 - Screenshots: `node tools/screenshots/take-screenshots.js before`, then `after`, then `node tools/screenshots/compare-screenshots.js before after`. Parts of names pick cases: `after painted-fjord,title`. More: `tools/screenshots/README.md`.
-- Speed: `npm run speed -- --painted` for the paintings, with `--slow` for a slow processor and `--only=fjord` for one. Without `--painted` it times the drawn world, and with `--modes` the display modes.
+- Speed: `npm run speed`, with `--slow` for a slow processor, `--only=fjord` for one view, and `--no-card` for a PC without a graphics card.
 - `node tools/world-check/film.js` films a view and finds jumps.
 - `npm run format` before a commit: CI checks the format and the lint. Python tools: `ruff check tools` and `ruff format tools`.
 - Vitest finds no tests when the path starts with a small `c:`: go to the folder with a capital `C:`.

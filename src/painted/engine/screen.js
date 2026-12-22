@@ -175,7 +175,6 @@ export async function createScreen(canvas, grid, horizon) {
   }
 
   return {
-    isFlat: false,
     setNumbers,
     setNear,
     setTable,

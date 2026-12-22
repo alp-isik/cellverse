@@ -1,24 +1,19 @@
 // A module that runs after the clock's own modules (see take-screenshots.js and ../test-browser.js).
-// It imports the same files as the app, so it works on the same camera and canvas. ?cam= puts the
-// camera at a position, for example 0.5 for the join between summer and autumn. Use it with
-// ?tour=paused, so the camera stays there. ?transition= shows the way between the globe and the scene
+// It imports the same files as the app, so it works on the same page. ?transition= shows the way between the globe and the scene
 // at that many seconds of its timeline, zoomed into the place, for example ?transition=1.33 for the
 // scene half faded in over the globe (see globe-transition.js). The way out shows the same picture at
 // the same point. ?keys= presses keys for the menu, for example ?keys=3,ArrowRight. ?click=
 // clicks buttons by id after the keys, for example ?click=about-button. ?skyline shows the skyline of
-// a big city (see skyline.js), without the network, in the general style. ?skyline=FR/Paris gives the
-// country code and the name, so it also shows the building style and the landmark of that city.
+// a big city, without the network. ?skyline=FR/Paris gives the
+// country code and the name, so it shows the painted skyline of that city.
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with
 // its province (admin1 in the geocoding answer). ?globe shows the Globe view, after its world map has
-// loaded. ?painted=on shows the painted
-// views, once their art has loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date
-// to a day of that season (followTestSeason in ui/menu/world-tab.js). The moon phases and the
-// fireflies need the exact date. When its work is done, it sets window.screenshotReady, so
+// loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date
+// to a day of that season (followTestSeason in ui/menu/world-tab.js). When its work is done, it sets window.screenshotReady, so
 // take-screenshots.js knows it can take the picture.
 
-import { camera } from "../../src/world/camera.js";
 import { drawFrame } from "../../src/world/frame-loop.js";
-import { showSkylineForCity } from "../../src/world/city/skyline.js";
+import { hasGraphicsCard } from "../../src/painted/painted-pictures.js";
 import { isClimateFileRead } from "../../src/place/climate.js";
 import { place } from "../../src/place/place.js";
 import {
@@ -57,7 +52,6 @@ setShownTimeZone("Europe/Oslo");
 if (screenshotParams.has("hour")) {
   jumpToHour(Number(screenshotParams.get("hour")));
 }
-showSkylineForCity(OSLO);
 
 // A population that makes any place a big city.
 const BIG_TEST_POPULATION = 1000000;
@@ -68,9 +62,7 @@ if (screenshotParams.has("skyline")) {
   if (name.includes("/")) {
     [countryCode, name] = name.split("/");
   }
-  // The page keeps the city in place.city too, like a real place (see place.js), for the spring trees.
   place.city = { name: name, country_code: countryCode, population: BIG_TEST_POPULATION };
-  showSkylineForCity(place.city);
 }
 
 if (screenshotParams.has("place")) {
@@ -81,7 +73,6 @@ if (screenshotParams.has("place")) {
     admin1: screenshotParams.get("province") ?? undefined,
     population: Number(screenshotParams.get("population") ?? 0),
   };
-  showSkylineForCity(place.city);
 }
 
 // ?at=-3.1,-60&zone=America/Manaus puts the place on the globe: latitude, longitude and time zone. The sun and the animals
@@ -102,12 +93,8 @@ async function drawGlobeWithMap() {
   if (!screenshotParams.has("globe") && !screenshotParams.has("transition")) {
     return;
   }
-  await (screenshotParams.get("painted") === "on" ? waitForPaintedGlobe() : waitForWorldMap());
+  await (hasGraphicsCard() ? waitForPaintedGlobe() : waitForWorldMap());
   drawFrame();
-}
-
-if (screenshotParams.has("cam")) {
-  camera.position = Number(screenshotParams.get("cam"));
 }
 
 // The real seconds are frozen (see freeze.js), so the way stays at this point.
@@ -118,7 +105,7 @@ if (screenshotParams.has("transition")) {
 // The art of a painted view comes a moment after the page. The time is frozen, so nothing draws in between.
 async function waitForPaintedView() {
   // On the globe no view shows (see drawGlobeWithMap).
-  if (screenshotParams.get("painted") !== "on" || screenshotParams.has("globe")) {
+  if (screenshotParams.has("globe")) {
     return;
   }
   // The first painted picture starts the clock of everybody in it. So it waits for the date of ?season=, which moves when
@@ -156,7 +143,7 @@ function clickButtons() {
   }
 }
 
-// The first frame may have come before this file moved the camera. The time is frozen, so the frame
+// The first frame may have come before this file moved the place. The time is frozen, so the frame
 // loop does not draw again on its own. So it draws a frame now, then presses the keys after it, like
 // a person on a page that already runs, and draws one more frame.
 // The clock text changes on its own timer, every 100 ms (see title.js), so after key presses the

@@ -176,12 +176,10 @@ describe("the Globe view", () => {
   function getWayState() {
     return page.evaluate(async () => {
       const globeModule = await import("/src/world/globe/globe.js");
-      const cameraModule = await import("/src/world/camera.js");
       return {
         isGlobeShown: globeModule.isGlobeShown(),
         isZooming: globeModule.isGlobeZooming(),
         tiltSteps: globeModule.getCameraTiltSteps(),
-        isCameraMoving: cameraModule.isCameraMoving(),
       };
     });
   }
@@ -204,13 +202,11 @@ describe("the Globe view", () => {
     isGlobeShown: false,
     isZooming: false,
     tiltSteps: 0,
-    isCameraMoving: false,
   };
   const GLOBE_AT_REST = {
     isGlobeShown: true,
     isZooming: false,
     tiltSteps: 0,
-    isCameraMoving: false,
   };
 
   it("opens the scene of a city after a click on it, with a zoom, a fade and a sink", async () => {
@@ -380,11 +376,10 @@ describe("the Globe view", () => {
     await page.keyboard.press("Enter");
     // No zoom and no sink: the scene shows at once, with the camera at rest.
     const state = await page.evaluate(async () => {
-      const cameraModule = await import("/src/world/camera.js");
       const globeModule = await import("/src/world/globe/globe.js");
-      return { isGlobeShown: globeModule.isGlobeShown(), isMoving: cameraModule.isCameraMoving() };
+      return { isGlobeShown: globeModule.isGlobeShown(), isZooming: globeModule.isGlobeZooming() };
     });
-    assert.deepEqual(state, { isGlobeShown: false, isMoving: false });
+    assert.deepEqual(state, { isGlobeShown: false, isZooming: false });
     await waitForSceneLabel("Cairo");
     assert.equal(await page.textContent("#place-text"), "Cairo, Egypt");
   });
@@ -566,7 +561,7 @@ describe("the Globe view", () => {
 
 describe("the painted globe", () => {
   // ?webgl=software lets the processor stand in for the graphics card.
-  const PAINTED = "?season=winter&hour=12&globe&webgl=software&quality=pixel&painted=on";
+  const PAINTED = "?season=winter&hour=12&globe&webgl=software&quality=pixel";
 
   // Opens the globe, and gives the list of its files that the page asked for. block: a file that does not load.
   async function openPaintedGlobe(block) {

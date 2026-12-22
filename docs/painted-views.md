@@ -106,7 +106,7 @@ It writes `src/painted/views/<view>/fine` and `pixel`. Then **check the masks** 
 ## 6. Check it
 
 - Add the view to `getPaintedCases` in `tools/screenshots/take-screenshots.js` and to `tools/speed/time-frames.js`.
-- `node tools/screenshots/take-screenshots.js after painted-<view>` takes its pictures, and `npm run speed -- --painted --slow --only=<view>` the time of a frame on a slow processor.
+- `node tools/screenshots/take-screenshots.js after painted-<view>` takes its pictures, and `npm run speed -- --slow --only=<view>` the time of a frame on a slow processor.
 - `node tools/world-check/film.js films.json <folder>` films it and finds jumps, and `still.js` there takes one picture of a real place and moment.
 - `?view=<view>` shows it at every place. Look at 4 hours, all seasons, rain, fog, snow and an upright phone. Zoom in 2 times: feet on the ground, no hard lines in the mist, light from one side.
 - **Measure its first start** on Windows with an empty cache. The driver copies each shader function into every place that calls it, so one more `airOver` or `mirroredAt` in a branch can cost 10 seconds. Pick the values in the branches, and call it once after them.
@@ -124,4 +124,3 @@ The first painting works with **color numbers**: its art holds no colors, and co
 
 - [`lake_sheets.py`](../tools/painted/lake_sheets.py) is its list: the box of each piece, its scale and its group (up to 63 colors each). `python tools/painted/cut-view.py lake <folder with the sheets>` writes `art.webp` and `art.json`. The picture is WebP without loss, because each grey value is a number.
 - [`view.js`](../src/painted/views/lake/view.js) has its pieces, their light and their places, each with a comment.
-- It is the only painting that works without a graphics card (`engine/flat-screen.js`), in the coarse quality.
