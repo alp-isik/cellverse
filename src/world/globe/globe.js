@@ -1,8 +1,8 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
 // (see world-map.js), the line between day and night for the page time, city lights on the night side
-// (see city-lights.js), and a dot on the shown place. The clock moves into the place card (see
-// ui/home-button.js), and the big cities get buttons (see ui/globe-city-buttons.js). Key G and the
-// Globe and Scene tabs of the panel turn it on and off, ?globe in the address opens it, and so does a
+// (see city-lights.js), and a dot on the shown place. The big cities get buttons (see
+// ui/globe-city-buttons.js). Key G and the
+// Globe and Scene tabs of the menu turn it on and off, ?globe in the address opens it, and so does a
 // first visit. A drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows
 // down. The camera stays still against the sun, so the Earth turns under it with the page time, like
 // the real Earth: the line between day and night stays in place, and the land moves. A click on a
@@ -102,8 +102,7 @@ export function isGlobeChosen() {
   return isShown;
 }
 
-// While the globe shows, the clock is in the place card, and a drag with a finger turns the
-// globe instead of moving the page (see globe.css).
+// While the globe shows, a drag with a finger turns the globe instead of moving the page (see globe.css).
 function showGlobeClass() {
   document.documentElement.classList.toggle("globe-shown", isGlobeShown());
 }
@@ -118,7 +117,7 @@ function pickGlobe(shown) {
   }
 }
 
-// The Globe and Scene tabs and the keys G and S (see ui/panel/panel.js): show the globe or the scene.
+// The Globe and Scene tabs and the keys G and S (see ui/menu/menu.js): show the globe or the scene.
 // The way out rises from the scene and zooms out of the place (riseToGlobe). The way in zooms into
 // the place, or into the middle of the view when the place is on the far side (zoomGlobeTo). A press
 // while a way runs turns it back from where it is.
@@ -164,7 +163,7 @@ export function turnGlobeBy(screenPixelsRight, screenPixelsDown) {
 }
 
 // Moves the middle of the view this many degrees to the east and to the north (see the keys in
-// panel.js). A spin stops.
+// menu.js). A spin stops.
 export function turnViewBy(degreesEast, degreesNorth) {
   spinDegreesPerSecond = 0;
   degreesFromSun = wrapLongitude(degreesFromSun + degreesEast);
@@ -203,7 +202,7 @@ function turnToNewPlace() {
 }
 
 // Zooms into a point of the Earth, and the scene fades in there. Every way into a place from the globe
-// uses it (see globe-transition.js). pickPlace runs at once, so the place card shows the new place and
+// uses it (see globe-transition.js). pickPlace runs at once, so the title shows the new place and
 // the dot moves to it while the globe stands still. The way in waits at its start until the scene of
 // the place is drawn once (see drawFrame in frame-loop.js). With less motion (prefers-reduced-motion), or
 // when the globe does not show (the browser can give the location after the visitor left the globe),
@@ -313,8 +312,8 @@ export function startGlobeZoom() {
 }
 
 // Moves the way between the globe and the scene for this frame (see drawFrame in frame-loop.js). While the
-// way in waits for the scene, it stays at its start. With less motion, it jumps to its end. The place
-// card follows the picture (showGlobeClass).
+// way in waits for the scene, it stays at its start. With less motion, it jumps to its end. The
+// class for the styles follows the picture (showGlobeClass).
 export function updateGlobeTransition() {
   if (transition === null) {
     return;

@@ -1,5 +1,5 @@
 // The Sky row of the Scene tab (see world-tab.js): the real weather, or a test weather (see weather.js).
-// The keys are in panel.js: in the Scene tab, Up and Down step through the weather of this row.
+// The keys are in menu.js: in the Scene tab, Up and Down step through the weather of this row.
 
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../world/weather/weather.js";
@@ -48,7 +48,7 @@ function showSkyButtons() {
 }
 
 // A picked weather that the place does not have, like snow after a search for Singapore, goes back to
-// the real one. Runs 5 times per second (see panel.js).
+// the real one. Runs 5 times per second (see menu.js).
 export function dropWeatherThePlaceLacks() {
   const testWeather = getTestValue("weather");
   if (testWeather !== null && !isWeatherPossible(testWeather)) {

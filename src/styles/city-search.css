@@ -1,38 +1,49 @@
-/* The city search right under the place name, in the same dark box as the demo panel. It floats over
-   the scene, so the clock does not move when it opens. */
+/* The city search over the title, in the same glass as the menu. title.js gives its place: --search-left and
+   --search-bottom. */
 #city-search {
   position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
+  left: var(--search-left, 1rem);
+  bottom: var(--search-bottom, 1rem);
   z-index: 3;
-  width: min(22rem, 94vw);
+  width: min(22rem, calc(100vw - 2 * var(--search-left, 1rem)));
+  max-height: calc(100dvh - var(--search-bottom, 1rem) - 1rem);
+  overflow-y: auto;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  margin-top: 0.3rem;
-  padding: 0.5em 0.6em;
-  /* Darker than the panel, so the clock digits under it do not show through the names. */
-  background: rgba(0, 0, 0, 0.88);
+  padding: 0.6rem;
+  pointer-events: auto;
 }
 
 #city-search[hidden] {
   display: none;
 }
 
-#city-search input::placeholder {
-  color: var(--panel-faint);
+#city-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--glass-line);
+  border-radius: 8px;
+  background: rgb(255 246 228 / 0.08);
+  color: var(--cream);
+  font: inherit;
 }
 
-#city-search button[hidden] {
-  display: none;
+#city-input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
 }
 
-/* The matching cities, one button per line, in one well (.panel-group) like the panel buttons. */
+/* The matching cities, one button per line. */
 #city-choices {
+  display: flex;
   flex-direction: column;
+  gap: 2px;
   margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -43,12 +54,13 @@
 /* A long name wraps. */
 #city-choices button {
   width: 100%;
+  padding-block: 0.35rem;
   text-align: left;
   white-space: normal;
 }
 
 .city-region {
-  color: var(--panel-dim);
+  color: var(--quiet);
 }
 
 #city-choices .is-marked .city-region {
@@ -59,4 +71,32 @@
    With display: none the live region would be gone, and the first message is often not read. */
 #city-message:empty {
   position: absolute;
+}
+
+/* The visitor's own place, under the cities. At home it is lit, and a click does nothing. */
+#place-home {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#place-home svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+#place-home[aria-current="location"] {
+  color: var(--sun);
+  cursor: default;
+}
+
+/* iPhone Safari zooms the page into a text box with smaller text than 16px. */
+@media (any-hover: none) {
+  #city-input {
+    font-size: max(16px, 1em);
+  }
 }

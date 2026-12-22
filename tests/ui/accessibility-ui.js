@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { getOpenTab, importInPage, openPage, useTestPage } = require("./test-page.js");
+const { getOpenTab, importInPage, openMenu, openPage, useTestPage } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -41,13 +41,15 @@ function getContrast(first, second) {
 }
 
 // The text color of an element and the backgrounds behind it, from the element up to the body. The
-// body is left out: the scene is behind the panel, and the test puts the brightest sky there.
+// body is left out: the scene is behind the menu, and the test puts the brightest sky there.
 function getTextAndBackgrounds(selector) {
   return page.$$eval(selector, (elements) =>
     elements
       .filter(
         (element) =>
-          element.checkVisibility() && element.textContent.trim() !== "" && !element.disabled,
+          element.checkVisibility() &&
+          (element.textContent.trim() !== "" || element.id === "menu-button") &&
+          !element.disabled,
       )
       .map((element) => {
         const backgrounds = [];
@@ -86,50 +88,6 @@ describe("the scene", () => {
 });
 
 describe("the place name", () => {
-  it("is easy to read on a bright sky: a dark outline around every lit pixel", async () => {
-    const pixels = await page.evaluate(() => {
-      const canvas = document.getElementById("place-pixels");
-      const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
-      return { width: canvas.width, height: canvas.height, data: Array.from(data) };
-    });
-    const getPixel = (x, y) => {
-      if (x < 0 || y < 0 || x >= pixels.width || y >= pixels.height) {
-        return [0, 0, 0, 0];
-      }
-      const start = (y * pixels.width + x) * 4;
-      return pixels.data.slice(start, start + 4);
-    };
-    const isLit = (pixel) => pixel[0] > 200 && pixel[3] === 255;
-    let weakEdges = 0;
-    let litPixels = 0;
-    for (let y = 0; y < pixels.height; y += 1) {
-      for (let x = 0; x < pixels.width; x += 1) {
-        if (!isLit(getPixel(x, y))) {
-          continue;
-        }
-        litPixels += 1;
-        for (const [dx, dy] of [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ]) {
-          const next = getPixel(x + dx, y + dy);
-          if (isLit(next)) {
-            continue;
-          }
-          // The pixel next to the text, over a white sky, against the white text.
-          const edge = putOver([next[0], next[1], next[2], next[3] / 255], [255, 255, 255, 1]);
-          if (getContrast(edge, [255, 255, 255, 1]) < 4.5) {
-            weakEdges += 1;
-          }
-        }
-      }
-    }
-    assert.ok(litPixels > 0, "no text drawn");
-    assert.equal(weakEdges, 0, "edges of the text with too little contrast on a white sky");
-  });
-
   it("gives the whole of a long name in the tooltip", async () => {
     const longName = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom";
     await importInPage("/src/place/place.js", "module.place.name = value;", longName);
@@ -144,7 +102,7 @@ describe("less motion (prefers-reduced-motion)", () => {
   // Rain, people and the clock still move: the scene is a living clock. Only the camera stands still.
   it("does not start a tour from the address, and the tour the visitor starts jumps from scene to scene", async () => {
     await openPage("?tour=slow&hour=12", { reducedMotion: "reduce" });
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     assert.equal(await page.getAttribute('[data-tour="paused"]', "aria-pressed"), "true");
     await page.click('[data-tour="slow"]');
     const positions = [];
@@ -160,9 +118,9 @@ describe("less motion (prefers-reduced-motion)", () => {
   });
 });
 
-describe("the panel for screen readers and the keyboard", () => {
+describe("the menu for screen readers and the keyboard", () => {
   it("gives the hour slider its value as a time", async () => {
-    const valueText = await page.getAttribute("#panel-hour", "aria-valuetext");
+    const valueText = await page.getAttribute("#menu-hour", "aria-valuetext");
     assert.match(valueText ?? "", /^12:\d\d$/);
   });
 
@@ -171,7 +129,7 @@ describe("the panel for screen readers and the keyboard", () => {
     // A still clock, so the status changes only when a key moves the hour. The test opens the globe,
     // which takes a few seconds, and the running clock could pass a 10-minute mark meanwhile.
     await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
-    const statusBefore = await page.textContent("#panel-status");
+    const statusBefore = await page.textContent("#menu-status");
     assert.equal(await page.getAttribute("#tab-globe", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "0");
     assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
@@ -208,21 +166,21 @@ describe("the panel for screen readers and the keyboard", () => {
       true,
     );
     // The arrow keys on a tab do not move the hour.
-    assert.equal(await page.textContent("#panel-status"), statusBefore);
+    assert.equal(await page.textContent("#menu-status"), statusBefore);
   });
 
   it("turns the single-key shortcuts off and on with Keys in the settings tab, and keeps the choice", async () => {
     await page.click("#tab-settings");
-    await page.click("#panel-keys");
-    assert.equal(await page.getAttribute("#panel-keys", "aria-pressed"), "false");
+    await page.click("#menu-keys");
+    assert.equal(await page.getAttribute("#menu-keys", "aria-pressed"), "false");
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-settings");
     await page.reload();
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-scene");
     await page.click("#tab-settings");
-    await page.click("#panel-keys");
+    await page.click("#menu-keys");
     await page.keyboard.press("m");
     assert.equal(await getOpenTab(), "tab-mode");
   });
@@ -231,15 +189,15 @@ describe("the panel for screen readers and the keyboard", () => {
     // Space pauses the clock, so only the slider moves the time. At 01:39 (hour 1.65) a rounding
     // error showed 01:38, and the slider could not pass that minute while paused.
     await openPage("?season=winter&hour=1.65");
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     await page.keyboard.press(" ");
-    await page.focus("#panel-hour");
-    assert.equal(await page.getAttribute("#panel-hour", "aria-valuetext"), "01:39");
+    await page.focus("#menu-hour");
+    assert.equal(await page.getAttribute("#menu-hour", "aria-valuetext"), "01:39");
     for (let i = 0; i < 2; i++) {
       await page.keyboard.press("ArrowRight");
     }
     await page.waitForFunction(
-      () => document.getElementById("panel-hour").getAttribute("aria-valuetext") === "01:41",
+      () => document.getElementById("menu-hour").getAttribute("aria-valuetext") === "01:41",
     );
   });
 
@@ -281,21 +239,21 @@ describe("the panel for screen readers and the keyboard", () => {
     assert.equal(await getOpenTab(), "tab-mode");
   });
 
-  it("keeps the top of the panel on a low screen (320 x 256)", async () => {
+  it("keeps the top of the menu on a low screen (320 x 256)", async () => {
     await openPage("?season=winter&hour=12", { viewport: { width: 320, height: 256 } });
     await page.waitForSelector("#background[aria-label]", { state: "attached" });
     await page.keyboard.press("s");
-    await page.waitForSelector("#panel:not([hidden])");
-    const top = await page.$eval("#panel", (panel) => panel.getBoundingClientRect().top);
-    assert.ok(top >= 0, `the panel starts at ${top} px`);
+    await openMenu();
+    const top = await page.$eval("#menu", (menu) => menu.getBoundingClientRect().top);
+    assert.ok(top >= 0, `the menu starts at ${top} px`);
   });
 
   it("shows a focus ring in Windows High Contrast, where shadows are removed", async () => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.keyboard.press("o");
-    await page.focus("#panel-keys");
+    await page.focus("#menu-keys");
     // Outside High Contrast the outline is see-through; there the system gives it a color.
-    const [style, color] = await page.$eval("#panel-keys", (button) => {
+    const [style, color] = await page.$eval("#menu-keys", (button) => {
       const outline = getComputedStyle(button);
       return [outline.outlineStyle, outline.outlineColor];
     });
@@ -316,8 +274,8 @@ describe("the panel for screen readers and the keyboard", () => {
         viewport: { width: 1920 / zoom, height: 1080 / zoom },
         deviceScaleFactor: zoom,
       });
-      await page.waitForSelector("#panel:not([hidden])");
-      const cssSize = await page.$eval("#panel-status", (status) =>
+      await openMenu();
+      const cssSize = await page.$eval("#menu-status", (status) =>
         parseFloat(getComputedStyle(status).fontSize),
       );
       return cssSize * zoom;
@@ -331,7 +289,7 @@ describe("the panel for screen readers and the keyboard", () => {
   });
 });
 
-describe("the panel colors", () => {
+describe("the menu colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
     // The last click opens About, so the credits are checked too.
     for (const button of [
@@ -343,8 +301,7 @@ describe("the panel colors", () => {
     ]) {
       await page.click(button);
       const texts = await getTextAndBackgrounds(
-        "#panel .panel-tab, #panel .key, #panel .panel-hint, #panel .panel-label, " +
-          "#panel-status, .panel-hour-marks span, .panel-credits li",
+        "#menu button, #menu .key, #menu .menu-hint, #menu .menu-label, #menu-status, .menu-credits li",
       );
       const weak = texts
         .map((text) => ({ text: text.text, contrast: getContrastOverWhite(text) }))
@@ -353,15 +310,13 @@ describe("the panel colors", () => {
     }
   });
 
-  it("keep a tab that is not open solid and readable under the mouse", async () => {
-    for (const selector of ["#tab-mode", "#panel-show"]) {
-      if (selector === "#panel-show") {
+  it("keep a tab that is not open, and the menu button, readable under the mouse", async () => {
+    for (const selector of ["#tab-mode", "#menu-button"]) {
+      if (selector === "#menu-button") {
         await page.keyboard.press("h");
       }
       await page.hover(selector);
       const [text] = await getTextAndBackgrounds(selector);
-      const background = parseColor(text.backgrounds[0]);
-      assert.equal(background[3], 1, `${selector} is see-through under the mouse`);
       assert.ok(getContrastOverWhite(text) >= 4.5, `${selector}: ${getContrastOverWhite(text)}`);
     }
   });

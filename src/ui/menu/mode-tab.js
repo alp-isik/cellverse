@@ -1,6 +1,6 @@
-// The Mode tab of the panel: a tile for each display mode with a sample of its cells and the cell
+// The Mode tab of the menu: a tile for each display mode with a sample of its cells and the cell
 // sizes, with the grid and the time per frame under them (see look.js and src/cells/).
-// The keys are in panel.js: M opens the tab, then Up and Down step through the modes, Left and Right
+// The keys are in menu.js: M opens the tab, then Up and Down step through the modes, Left and Right
 // change the cell size.
 
 import { CELL_SIZES, MODES } from "../../cells/character-sets.js";

@@ -6,6 +6,7 @@ const {
   getOpenTab,
   getServerUrl,
   importInPage,
+  openMenu,
   openPage,
   useTestPage,
   waitForWinterDate,
@@ -45,30 +46,26 @@ describe("the hour slider as a loop", () => {
   async function waitForDayAndTime(day, timePattern) {
     await page.waitForFunction(
       ([dayText, source]) =>
-        document.getElementById("panel-date-time").textContent.startsWith(dayText + " ") &&
+        document.getElementById("menu-date-time").textContent.startsWith(dayText + " ") &&
         new RegExp(source).test(
-          document.getElementById("panel-hour").getAttribute("aria-valuetext"),
+          document.getElementById("menu-hour").getAttribute("aria-valuetext"),
         ),
       [day, timePattern.source],
       { timeout: 3000 },
     );
-    return page.getAttribute("#panel-hour", "aria-valuetext");
+    return page.getAttribute("#menu-hour", "aria-valuetext");
   }
 
-  // The spot of the slider where the middle of the thumb stands at an hour, and the pixels of one
-  // hour. The thumb is 0.5em and 2 border pixels on each side wide (see panel-rows.css), and its middle
-  // runs from half its width after the start to half its width before the end, like the browser's
-  // own slider.
+  // The spot of the line of the day at an hour, and the pixels of one hour. The line has 14 pixels of room on both
+  // sides (see day-line.js).
   function getSliderSpot(hour) {
     return page.evaluate((spotHour) => {
-      const slider = document.getElementById("panel-hour");
-      const box = slider.getBoundingClientRect();
-      const thumbWidth = 0.5 * parseFloat(getComputedStyle(slider).fontSize) + 4;
-      const room = box.width - thumbWidth;
+      const box = document.getElementById("day-line").getBoundingClientRect();
+      const length = box.width - 2 * 14;
       return {
-        x: box.left + thumbWidth / 2 + ((spotHour * 60) / 1439) * room,
+        x: box.left + 14 + ((spotHour * 60) / 1439) * length,
         y: box.top + box.height / 2,
-        hourPixels: (60 / 1439) * room,
+        hourPixels: (60 / 1439) * length,
       };
     }, hour);
   }
@@ -100,7 +97,7 @@ describe("the hour slider as a loop", () => {
 
   it("follows a finger past the end of the slider", async () => {
     await openPage("?season=winter&hour=12", { hasTouch: true });
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     await waitForWinterDate();
     await pauseAt(23);
     const days = await getDays();
@@ -148,7 +145,7 @@ describe("the hour slider as a loop", () => {
   it("goes past the ends with the keys on the slider: 1 minute with an arrow, 1 hour with Page Up", async () => {
     await pauseAt(23 + 59 / 60);
     const days = await getDays();
-    await page.focus("#panel-hour");
+    await page.focus("#menu-hour");
     await page.keyboard.press("ArrowRight");
     await waitForDayAndTime(days.after, /^00:00$/);
     await page.keyboard.press("ArrowLeft");
@@ -163,12 +160,12 @@ describe("the hour slider as a loop", () => {
 
 describe("the keys after a press on the hour slider", () => {
   it("still work, with the focus on the slider", async () => {
-    const spot = await page.$eval("#panel-hour", (slider) => {
+    const spot = await page.$eval("#day-line", (slider) => {
       const box = slider.getBoundingClientRect();
       return { x: box.left + box.width / 4, y: box.top + box.height / 2 };
     });
     await page.mouse.click(spot.x, spot.y);
-    assert.equal(await page.evaluate(() => document.activeElement.id), "panel-hour");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "menu-hour");
     await page.keyboard.press("Space");
     assert.equal(await page.getAttribute('[data-speed="0"]', "aria-pressed"), "true");
     await page.keyboard.press("m");
@@ -177,9 +174,10 @@ describe("the keys after a press on the hour slider", () => {
 });
 
 describe("a season in the address", () => {
-  // The panel shows the date the sun follows, like after a click on a season button.
+  // The menu shows the date the sun follows, like after a click on a season button.
   it("moves the page date to the day of that season that the sun follows", async () => {
     await page.goto(getServerUrl() + "?season=summer&hour=12");
+    await openMenu();
     const getDays = () =>
       page.evaluate(async () => {
         const { getPageTime, toShownTime } = await import("/src/core/time.js");
@@ -192,7 +190,7 @@ describe("a season in the address", () => {
       });
     const { pageDay, sunDay } = await getDays();
     assert.equal(pageDay, sunDay);
-    assert.ok((await page.textContent("#panel-status")).includes(sunDay));
+    assert.ok((await page.textContent("#menu-status")).includes(sunDay));
     // South of the equator, summer is in another month: the date follows the new place.
     await importInPage("/src/place/place.js", "module.place.latitude = -33.87;");
     // The page checks the date 5 times per second. A slow runner may need longer.
@@ -209,6 +207,7 @@ describe("a season in the address", () => {
 describe("the tour", () => {
   it("shows the season the camera shows in the status line, not the season of the date", async () => {
     await page.goto(getServerUrl() + "?tour=fast&hour=12");
+    await openMenu();
     // Waits until the camera shows another season than the date has, then checks the status line.
     const readSeasons = () =>
       page.evaluate(async () => {
@@ -234,7 +233,7 @@ describe("the tour", () => {
     );
     // The status line follows 5 times per second.
     await page.waitForFunction(
-      (season) => document.getElementById("panel-status").textContent.includes(", " + season),
+      (season) => document.getElementById("menu-status").textContent.includes(", " + season),
       seasons.seasonInView,
       { timeout: 3000 },
     );
@@ -245,7 +244,7 @@ describe("the date in the status line", () => {
   it("is the date of the shown place, also when the visitor's own date is another", async () => {
     // 20:00 UTC is Wednesday 21:00 in Oslo and Thursday 05:00 in Tokyo.
     await openPage("?season=winter&hour=12", { timezoneId: "Europe/Oslo" });
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     await waitForWinterDate();
     await page.evaluate(async () => {
       const time = await import("/src/core/time.js");
@@ -254,7 +253,7 @@ describe("the date in the status line", () => {
       time.setPageTime(new Date("2026-11-18T20:00:00Z"));
     });
     await page.waitForFunction(() =>
-      document.getElementById("panel-status").textContent.startsWith("Thu 19 Nov 05:00"),
+      document.getElementById("menu-status").textContent.trim().startsWith("Thu 19 Nov 05:00"),
     );
   });
 });
@@ -262,26 +261,18 @@ describe("the date in the status line", () => {
 // Auto takes the style of the country of the visitor's time zone, and of the browser language when
 // the zone has no country (see ui/visitor-format.js). So each test here gives its own time zone.
 describe("the visitor's own style", () => {
-  it("shows a US visitor 12-hour time, °F and mph, and the clock keeps its width at 10 PM", async () => {
+  it("shows a US visitor 12-hour time, °F and mph", async () => {
     await openPage("?season=winter&hour=15.75&weather=snow&temperature=-3", {
       locale: "en-US",
       timezoneId: "America/New_York",
       viewport: { width: 390, height: 844 },
     });
-    // A phone opens with the panel closed, so wait for the clock.
+    await openMenu();
     await page.waitForFunction(() => /M$/.test(document.getElementById("clock-text").textContent));
     assert.match(await page.textContent("#clock-text"), /^3:4\d:\d\d PM$/);
-    assert.match(await page.textContent("#panel-status"), / 3:4\d PM,/);
+    assert.match(await page.textContent("#menu-status"), / 3:4\d PM,/);
     // -3 °C is 26.6 °F.
-    assert.match(await page.textContent("#weather-text"), /^27°F {2}Snow, wind \d+ mph$/);
-    // The hour gets a second digit at 10 PM: the drawn clock keeps its width, so it does not jump.
-    const getClockWidth = () => page.evaluate(() => document.getElementById("clock-pixels").width);
-    const widthAt3 = await getClockWidth();
-    await importInPage("/src/core/time.js", "module.jumpToHour(value);", 22.5);
-    await page.waitForFunction(() =>
-      document.getElementById("clock-text").textContent.startsWith("10:"),
-    );
-    assert.equal(await getClockWidth(), widthAt3);
+    assert.match(await page.textContent("#weather-text"), /^Snow 27°F, wind \d+ mph$/);
   });
 
   it("shows a visitor from the UK 24-hour time, °C and mph", async () => {
@@ -289,9 +280,9 @@ describe("the visitor's own style", () => {
       locale: "en-GB",
       timezoneId: "Europe/London",
     });
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
-    assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow, wind \d+ mph$/);
+    assert.match(await page.textContent("#weather-text"), /^Snow -3°C, wind \d+ mph$/);
   });
 
   it("shows a visitor in Norway with an en-US browser 24-hour time, °C and km/h", async () => {
@@ -299,9 +290,9 @@ describe("the visitor's own style", () => {
       locale: "en-US",
       timezoneId: "Europe/Oslo",
     });
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     await page.waitForFunction(() => document.getElementById("weather-text").textContent !== "");
     assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
-    assert.match(await page.textContent("#weather-text"), /^-3°C {2}Snow, wind \d+ km\/h$/);
+    assert.match(await page.textContent("#weather-text"), /^Snow -3°C, wind \d+ km\/h$/);
   });
 });

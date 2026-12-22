@@ -1,37 +1,14 @@
-/* One fine pixel of the scene on the page: the canvas is 640 x 360 fine pixels and covers the screen,
-   so a fine pixel is the bigger of 1/640 of the width and 1/360 of the height. The small text and the
-   weather icon use it, so they sit on the same pixel grid as the scene. */
+/* One fine pixel of the scene on the page: the canvas is 640 x 360 fine pixels and covers the screen, so a fine pixel
+   is the bigger of 1/640 of the width and 1/360 of the height. The names of the cities on the globe use it. */
 :root {
   --fine-pixel: max(100vw / 640, 100vh / 360);
-  /* The corners of a dark box in pixel art: cut in 2 steps of one fine pixel each. */
-  --corner: var(--fine-pixel);
-  --pixel-corners: polygon(
-    0 calc(2 * var(--corner)),
-    var(--corner) calc(2 * var(--corner)),
-    var(--corner) var(--corner),
-    calc(2 * var(--corner)) var(--corner),
-    calc(2 * var(--corner)) 0,
-    calc(100% - 2 * var(--corner)) 0,
-    calc(100% - 2 * var(--corner)) var(--corner),
-    calc(100% - var(--corner)) var(--corner),
-    calc(100% - var(--corner)) calc(2 * var(--corner)),
-    100% calc(2 * var(--corner)),
-    100% calc(100% - 2 * var(--corner)),
-    calc(100% - var(--corner)) calc(100% - 2 * var(--corner)),
-    calc(100% - var(--corner)) calc(100% - var(--corner)),
-    calc(100% - 2 * var(--corner)) calc(100% - var(--corner)),
-    calc(100% - 2 * var(--corner)) 100%,
-    calc(2 * var(--corner)) 100%,
-    calc(2 * var(--corner)) calc(100% - var(--corner)),
-    var(--corner) calc(100% - var(--corner)),
-    var(--corner) calc(100% - 2 * var(--corner)),
-    0 calc(100% - 2 * var(--corner))
-  );
 }
 
 /* Black behind the scene, so the page is dark before the scene is drawn or when it fails. */
 body {
   margin: 0;
+  height: 100dvh;
+  overflow: hidden;
   background: #000;
 }
 

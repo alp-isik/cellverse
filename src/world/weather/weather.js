@@ -1,8 +1,8 @@
 // The weather: the real weather at the page's place (place in place/place.js), from the free Open-Meteo API
 // (no key). It asks again every WEATHER_REFRESH_MINUTES. The weather is separate from the season,
 // so a winter day can be clear and a summer day can be rainy.
-// For testing, ?weather=rain in the address (or the Weather row in the demo panel) picks a weather.
-// Without the network, the weather stays clear. The widget under the clock is in ui/weather-widget.js,
+// For testing, ?weather=rain in the address (or the Sky row in the menu) picks a weather.
+// Without the network, the weather stays clear. The weather in words is in ui/weather-line.js,
 // the weather in the scene in weather-in-scene.js.
 
 import { isObject } from "../../core/checks.js";
@@ -11,7 +11,7 @@ import { isWeatherPossibleAt } from "../../place/climate.js";
 import { findMissingPlaceName, place } from "../../place/place.js";
 import { getPlaceKey } from "../../core/place-cache.js";
 import { getRetryWaitSeconds } from "../../core/retry-wait.js";
-import { showWeatherWidget } from "../../ui/weather-widget.js";
+import { showWeatherLine } from "../../ui/weather-line.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
 // After a failed request, the weather is asked again before the next refresh (see core/retry-wait.js).
@@ -109,13 +109,13 @@ export function getWeatherLook() {
 // The key of the place the weather in `weather` is for (see getPlaceKey), or null while there is none.
 let weatherPlaceKey = null;
 
-// No real weather: clear, with the widget hidden until the next answer comes.
+// No real weather: clear, and no words for it until the next answer comes.
 function clearWeather() {
   weather.kind = "clear";
   weather.temperature = null;
   weather.windSpeed = 0;
   weatherPlaceKey = null;
-  showWeatherWidget();
+  showWeatherLine();
 }
 
 // Asks Open-Meteo for the weather now. If the network or the API fails, the last weather stays, and it
@@ -154,7 +154,7 @@ export async function refreshWeather() {
     weather.windSpeed = answer.current.wind_speed_10m;
     weatherPlaceKey = placeKey;
     failuresInRow = 0;
-    showWeatherWidget();
+    showWeatherLine();
   } catch {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
     retrySoon();
@@ -207,8 +207,8 @@ export function getShownTemperature() {
 }
 
 export function startWeather() {
-  showWeatherWidget();
-  setInterval(showWeatherWidget, 1000);
+  showWeatherLine();
+  setInterval(showWeatherLine, 1000);
   // The real weather loads under a test weather too, so it is there when the visitor goes back to it.
   refreshWeather();
   setInterval(refreshWeather, WEATHER_REFRESH_MINUTES * 60 * 1000);

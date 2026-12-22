@@ -6,7 +6,47 @@ import { CORNERS, LAMPS, PAINT, PATHS, RINGS, SHOW } from "./shaders.js";
 
 const TABLE_SIZE = 256;
 
-export function createScreen(canvas, grid) {
+// Compiles the 2 programs. It takes a second the first time, so the browser does it beside the page: asking for the
+// result too early would stop the page until it is there.
+async function makePrograms(gl) {
+  const programs = [PAINT, SHOW].map((code) => {
+    const program = gl.createProgram();
+    const shaders = [
+      [gl.VERTEX_SHADER, CORNERS],
+      [gl.FRAGMENT_SHADER, code],
+    ].map(([type, text]) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, text);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      return shader;
+    });
+    gl.linkProgram(program);
+    return { program, shaders };
+  });
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const isDone = ({ program }) =>
+    parallel === null || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
+  while (!programs.every(isDone) && !gl.isContextLost()) {
+    await new Promise((resolve) => setTimeout(resolve, 15));
+  }
+  return programs.map(({ program, shaders }) => {
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const reasons = shaders.map((shader) => gl.getShaderInfoLog(shader));
+      throw new Error("The shaders do not work: " + [gl.getProgramInfoLog(program), ...reasons]);
+    }
+    const places = new Map();
+    const at = (name) => {
+      if (!places.has(name)) {
+        places.set(name, gl.getUniformLocation(program, name));
+      }
+      return places.get(name);
+    };
+    return { program, at };
+  });
+}
+
+export async function createScreen(canvas, grid) {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -14,10 +54,9 @@ export function createScreen(canvas, grid) {
     powerPreference: "high-performance",
   });
   if (gl === null) {
-    return null;
+    throw new Error("The graphics card gave no canvas.");
   }
-  const paint = makeProgram(PAINT);
-  const shower = makeProgram(SHOW);
+  const [paint, shower] = await makePrograms(gl);
   gl.bindVertexArray(gl.createVertexArray());
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   const names = ["uNear", "uFar", "uClouds", "uWater", "uTable", "uCity", "uOld"];
@@ -25,6 +64,7 @@ export function createScreen(canvas, grid) {
   const picture = makeTexture(gl.LINEAR);
   const frame = makeFrame(picture);
   const oldFrame = makeFrame(textures.uOld);
+  use("uOld");
   use("uCity");
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, WIDTH, HEIGHT);
   startNumbers("uNear", grid.stride, grid.height);
@@ -36,34 +76,6 @@ export function createScreen(canvas, grid) {
   gl.uniform1i(paint.at("uUnit"), grid.unit);
   gl.uniform1i(paint.at("uMargin"), grid.margin);
   gl.uniform1i(paint.at("uFine"), grid.unit > 1 ? 1 : 0);
-
-  function makeProgram(code) {
-    const program = gl.createProgram();
-    for (const [type, text] of [
-      [gl.VERTEX_SHADER, CORNERS],
-      [gl.FRAGMENT_SHADER, code],
-    ]) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, text);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        throw new Error("A shader does not compile: " + gl.getShaderInfoLog(shader));
-      }
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      throw new Error("The shaders do not link: " + gl.getProgramInfoLog(program));
-    }
-    const places = new Map();
-    const at = (name) => {
-      if (!places.has(name)) {
-        places.set(name, gl.getUniformLocation(program, name));
-      }
-      return places.get(name);
-    };
-    return { program, at };
-  }
 
   function makeTexture(filter) {
     const texture = gl.createTexture();

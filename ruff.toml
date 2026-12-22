@@ -3,7 +3,7 @@
 line-length = 100
 extend-exclude = ["tools/land/data"]
 # The tools import their own modules from these folders, so the import order keeps them apart.
-src = ["tools/landmarks", "tools/farms"]
+src = ["tools/landmarks", "tools/farms", "tools/painted"]
 
 [lint]
 # The default rules, plus: W white space, I import order, B likely bugs, UP newer Python syntax,

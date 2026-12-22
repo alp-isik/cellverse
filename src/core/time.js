@@ -1,5 +1,5 @@
 // The time the page shows, and the world clock that all motion runs on. The clock and the background
-// both read them from here. Normally they are the real time. The demo panel can move the time, pause
+// both read them from here. Normally they are the real time. The menu can move the time, pause
 // it or speed it up, and the world clock follows the speed.
 // For testing, ?hour=23 in the address starts the page at 23:00 today.
 

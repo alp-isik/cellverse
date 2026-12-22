@@ -1,5 +1,5 @@
 // The Tour row of the Scene tab (see world-tab.js): the tour of the camera (see camera.js). The keys
-// are in panel.js: T starts a slow tour or ends it. The globe hides the row, and opening the globe
+// are in menu.js: T starts a slow tour or ends it. The globe hides the row, and opening the globe
 // ends the tour.
 
 import { setTestValue } from "../../core/test-values.js";
@@ -44,7 +44,7 @@ export function endTour() {
 }
 
 // Lights the picked tour. The tour can end outside the row, like after the Now button, so this runs
-// 5 times per second too (see panel.js).
+// 5 times per second too (see menu.js).
 export function showTourButtons() {
   const activeTour = getActiveTour();
   tourButtons.forEach((button) => {

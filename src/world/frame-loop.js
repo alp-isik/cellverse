@@ -1,7 +1,7 @@
 // Starts the background: it draws the sky and the world 30 or 60 times per second (see frame-rate.js).
 // The season comes from season.js, the time of day from time.js and sun.js, the place from place.js.
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
-// The panel under the clock clicks through them (see ui/panel/world-tab.js).
+// The menu clicks through them (see ui/menu/world-tab.js).
 
 import { getCurrentHour, getPageSpeed, getPageTime, getWorldSeconds } from "../core/time.js";
 import { getFramesPerSecond } from "./frame-rate.js";
@@ -54,6 +54,7 @@ import { drawForegroundFrame } from "./foreground/foreground-frame.js";
 import { drawBalloons } from "./city/balloons.js";
 import { getLook, setFrameMs, showLook } from "../ui/look.js";
 import { isPlainPixels } from "../ui/look-settings.js";
+import { updateShade } from "../ui/title-shade.js";
 import {
   drawGlobe,
   getCameraTiltSteps,
@@ -74,6 +75,7 @@ import {
 } from "../painted/painted-pictures.js";
 import { getPaintedScene } from "../painted/painted-scenes.js";
 import { getPaintedState } from "../painted/painted-state.js";
+import { playSound } from "../painted/sound.js";
 import {
   clearChangingPixels,
   clearDrawnPicture,
@@ -151,12 +153,13 @@ function drawPaintedWorld(painted, sky, time, realTime) {
     ctx.fillStyle = sky.skyColors.bands.at(-1);
     ctx.fillRect(0, HORIZON_Y, WIDTH, HEIGHT - HORIZON_Y);
     drawGlobeOver();
-    showLook();
+    showPicture();
     return;
   }
   const isPlain = isPlainPixels(getLook());
   showKind("painted", realTime, isPlain && !isGlobeFull);
-  const picture = drawPainted(painted.view, getPaintedState(painted, sky, time), {
+  const state = getPaintedState(painted, sky, time);
+  const picture = drawPainted(painted.view, state, {
     isWhole: !isPlain,
     tiltUnits: getCameraTiltSteps() * PIXELS_PER_STEP,
     isAtOnce: isGlobeFull || prefersLessMotion(),
@@ -168,7 +171,8 @@ function drawPaintedWorld(painted, sky, time, realTime) {
     clearDrawnPicture();
   }
   drawGlobeOver();
-  showLook(picture);
+  showPicture(picture);
+  playSound(state, picture.info);
 }
 
 // The facts of the place come in a moment after the page opens. The first painted picture waits a moment for them, so
@@ -185,7 +189,7 @@ function isPaintedNew(realTime) {
 }
 
 // Moves the camera to where it is now, and puts the layers on the screen (see camera.js and
-// world-view.js). Last, it shows the finished scene in the picked display mode (see look.js). time is
+// world-view.js). Last, it shows the finished scene in the picked display mode (see showPicture). time is
 // the world clock, for all that moves in the world. The camera is the viewer, so it moves on the real
 // seconds (realTime).
 function putWorldOnScreen(now, time, realTime, sky) {
@@ -221,7 +225,15 @@ function putWorldOnScreen(now, time, realTime, sky) {
     hidePainted();
   }
   drawGlobeOver();
-  showLook();
+  showPicture();
+  playSound(null);
+}
+
+// The last step of a frame: the picked display mode, and the shade behind the title, which reads the finished picture.
+// painted: the painted view that shows (see drawPainted), or null.
+function showPicture(painted = null) {
+  const cells = showLook(painted);
+  updateShade(painted === null ? null : painted.canvas, cells);
 }
 
 // While the globe and the scene fade into each other, the globe shows over the scene, partly
@@ -286,7 +298,8 @@ export function drawFrame() {
     hidePainted();
     drawGlobe(getPageTime());
     placeCityButtons();
-    showLook();
+    showPicture();
+    playSound(null);
     return;
   }
   drawScene();

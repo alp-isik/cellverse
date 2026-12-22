@@ -2,6 +2,7 @@
 // under the drawn world (#background). A canvas keeps its graphics card program, so each view has one for each quality.
 
 import { isTimeToAskAgain } from "../core/retry-wait.js";
+import { getTestValue } from "../core/test-values.js";
 import { getCoverScale } from "../world/drawing/canvas.js";
 import { loadFigures, loadPieces } from "./engine/art.js";
 import { HEIGHT, WIDTH } from "./engine/grid.js";
@@ -23,8 +24,12 @@ function getSharedArt(name, quality) {
   };
 }
 
+// True with a graphics card that can run the programs of the engine. A browser can also draw them with the processor,
+// which is far too slow. ?webgl=software allows that, for the screenshot tool: it gives the same pixels on every PC.
 function hasWebGl() {
-  const context = document.createElement("canvas").getContext("webgl2");
+  const context = document.createElement("canvas").getContext("webgl2", {
+    failIfMajorPerformanceCaveat: getTestValue("webgl") !== "software",
+  });
   // Some browsers have only a few contexts for a page, so this one goes back at once.
   context?.getExtension("WEBGL_lose_context")?.loseContext();
   return context !== null;
@@ -53,8 +58,9 @@ async function load(view, quality) {
     canvas.className = "painted-view";
     canvas.setAttribute("aria-hidden", "true");
     canvas.hidden = true;
-    entry.scene = makeScene(view, { view: pieces, sky, figures }, quality, canvas);
-    entry.canvas = canvas;
+    const art = { view: pieces, sky, figures };
+    const scene = await makeScene(view, art, { quality, canvas, isFlat: !canUseWebGl });
+    Object.assign(entry, { canvas, scene });
     background.before(canvas);
     // The browser can take the graphics card away, for example after a sleep. Then the view starts again.
     canvas.addEventListener("webglcontextlost", () => {

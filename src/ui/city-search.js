@@ -1,7 +1,7 @@
-// The city search: click the place name above the clock, and a box opens under it. While you type, it
+// The city search: click the place name in the title, and a box opens over it. While you type, it
 // lists the cities that match, with their region and country. A click on one shows that city. The
 // Up and Down arrows mark a city in the list, and Enter shows the marked one (or the first). The page
-// then shows that city's sun, weather, season and local time. The house next to the place name
+// then shows that city's sun, weather, season and local time. "Go to my location" under the list
 // goes back to the visitor's own place. The box is a combobox (the WAI-ARIA pattern): the focus
 // stays in the text box, and aria-activedescendant tells a screen reader which city is marked.
 // The cities come from the free Open-Meteo geocoding API (no key).
@@ -24,8 +24,7 @@ const MIN_NAME_LENGTH = 2;
 // The longest name the search box takes. The longest place names are about 85 letters.
 const MAX_NAME_LENGTH = 100;
 
-// The place name above the clock opens the search.
-const placeArea = document.getElementById("place-area");
+// The place name in the title opens the search.
 const placeButton = document.getElementById("place");
 const form = document.getElementById("city-search");
 const input = document.getElementById("city-input");
@@ -71,6 +70,14 @@ function closeSearch() {
   lastRequestNumber += 1;
 }
 
+// The place name counts too: a click on it closes the search by itself.
+function isInSearch(element) {
+  if (form.contains(element) || placeButton.contains(element)) {
+    return true;
+  }
+  return false;
+}
+
 function toggleSearch() {
   if (form.hidden) {
     openSearch();
@@ -99,6 +106,7 @@ function showCity(city) {
 // Goes back to the page's own place and the computer's own time zone.
 function showHome() {
   if (homePlace === null) {
+    closeSearch();
     return;
   }
   hasVisitorPicked = true;
@@ -282,14 +290,14 @@ showCityFromAddress();
 placeButton.addEventListener("click", toggleSearch);
 // A click somewhere else on the page closes the search.
 document.addEventListener("click", (event) => {
-  if (!form.hidden && !placeArea.contains(event.target)) {
+  if (!form.hidden && !isInSearch(event.target)) {
     closeSearch();
   }
 });
 // Tab out of the search closes it too. Only when the focus goes to another part of the page: a
 // browser that does not focus a clicked button gives no new focus, and the click above handles that.
-placeArea.addEventListener("focusout", (event) => {
-  if (!form.hidden && event.relatedTarget !== null && !placeArea.contains(event.relatedTarget)) {
+form.addEventListener("focusout", (event) => {
+  if (!form.hidden && event.relatedTarget !== null && !isInSearch(event.relatedTarget)) {
     closeSearch();
   }
 });

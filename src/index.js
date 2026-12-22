@@ -2,8 +2,8 @@
 // this loads all of them.
 
 import "./world/frame-loop.js";
-import "./ui/clock.js";
-import "./ui/panel/panel.js";
+import "./ui/title.js";
+import "./ui/menu/menu.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";
 import "./ui/place-name.js";

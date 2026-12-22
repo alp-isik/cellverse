@@ -97,7 +97,7 @@ export function getSceneAt(index) {
 }
 
 // The name of the scene the camera is closest to, or null before the first frame. During the tour it
-// changes as the scenes pass (the dots of the panel follow it, see world-tab.js).
+// changes as the scenes pass (the dots of the menu follow it, see world-tab.js).
 export function getSceneInView() {
   if (camera.position === null) {
     return null;
@@ -149,7 +149,7 @@ export function getSeasonShareInView(season, now) {
   return Math.min(1, share);
 }
 
-// Where the camera rests for the season: the scene from ?scene= (the panel's dots set it) when it is
+// Where the camera rests for the season: the scene from ?scene= (the menu's dots set it) when it is
 // a scene of the season in the ring, or else the first scene of the season. Its other scenes show in
 // the tour.
 function getRestIndex(ring, season) {

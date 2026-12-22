@@ -1,0 +1,274 @@
+/* The rows of the menu: a quiet name on the left, and its buttons. */
+.menu-row {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  align-items: center;
+  min-height: 2.1rem;
+}
+
+.menu-label {
+  color: var(--quiet);
+  font-size: 0.8em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.menu-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+/* The rows of the scene stand a little apart from the rows of the time. */
+.first-scene-row {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--glass-line);
+}
+
+.menu-hint {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.93em;
+}
+
+/* The date, the season and the time of day on one line, and the weather on the next. Each line keeps its room, so the
+   menu keeps its height while the time runs. */
+.menu-status {
+  display: grid;
+  grid-template-rows: auto minmax(1.35em, auto);
+  margin-bottom: 0.2rem;
+}
+
+#menu-status {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+#menu-weather {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+/* hidden must win over display: flex above. */
+#menu-weather[hidden] {
+  display: none;
+}
+
+/* The icon is 11 x 7 pixels, 2 CSS pixels each. "pixelated" keeps it sharp. */
+#weather-icon {
+  width: 22px;
+  height: 14px;
+  image-rendering: pixelated;
+}
+
+/* The line of the day (see day-line.js), with the real slider over it. The page handles a press and a drag (see
+   hour-slider.js), so a drag goes on past the ends. "touch-action: none" lets a finger drag, and does not scroll. */
+#day-line {
+  position: relative;
+  height: 58px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#day-line:active {
+  cursor: grabbing;
+}
+
+#day-line svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The slider has no look of its own. It takes no press, so the browser's own drag, which stops at the ends, does not
+   start. The keys still work on it. */
+#menu-hour {
+  position: absolute;
+  inset: 16px 0 12px;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  appearance: none;
+  border-radius: 8px;
+  background: none;
+  pointer-events: none;
+}
+
+/* The thumb has two names: one for Chrome and Safari, one for Firefox. */
+#menu-hour::-webkit-slider-thumb {
+  width: 28px;
+  height: 30px;
+  appearance: none;
+  background: none;
+}
+
+#menu-hour::-moz-range-thumb {
+  width: 28px;
+  height: 30px;
+  border: 0;
+  background: none;
+}
+
+#day-line .night {
+  stroke: var(--moon);
+  stroke-width: 1.6;
+  stroke-dasharray: 0.1 6;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+/* The day covers the dots under it. */
+#day-line .day {
+  stroke: var(--sun);
+  stroke-width: 2;
+}
+
+#day-line :is(.edge, .disc.sun) {
+  fill: var(--sun);
+}
+
+#day-line .disc.moon {
+  fill: var(--moon);
+}
+
+#day-line .halo {
+  fill: #0d1221;
+}
+
+#day-line text {
+  fill: var(--quiet);
+  font-size: 0.8rem;
+  text-anchor: middle;
+}
+
+#day-line text.sun {
+  fill: var(--sun);
+}
+
+#day-line text.now {
+  fill: var(--cream);
+  font-size: 0.95rem;
+}
+
+/* The dots under a season button with more than one scene, like the dots under a photo slider:
+   one square per scene, filled for the scene in view (see showSceneDots in world-tab.js). They take the
+   text color, so they show on a lit button too. */
+.scene-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+  margin-top: 0.1em;
+}
+
+.scene-dot {
+  width: 0.4em;
+  height: 0.4em;
+  box-sizing: border-box;
+  border: 1px solid currentcolor;
+}
+
+.scene-dot.current {
+  background: currentcolor;
+}
+
+/* The settings tab: the settings, or the credits, on top, and the About row at the bottom, so About
+   does not move when it opens (see about-row.js). */
+#settings-rows {
+  align-content: space-between;
+}
+
+.settings-list {
+  display: grid;
+  gap: 0.15rem;
+}
+
+/* hidden alone does not hide a part with its own display. */
+.settings-list[hidden] {
+  display: none;
+}
+
+.settings-list .menu-hint {
+  margin-top: 0.4rem;
+}
+
+.about-row {
+  display: flex;
+  margin-left: -0.65rem;
+}
+
+/* Who made it and the data sources, behind About in the settings tab. */
+.menu-credits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--quiet);
+  font-size: 0.93em;
+  line-height: 1.5;
+}
+
+/* One source with its license. A line breaks between sources, and inside a source only when the
+   source alone is wider than the line, like on a phone. nowrap would make the shared grid cell of
+   the tabs as wide as the longest source, and cut off the rows of every tab on a phone. */
+.menu-credits .credit {
+  display: inline-block;
+}
+
+.menu-credits a {
+  color: var(--cream);
+}
+
+/* The maker's line stands out a little from the data sources under it. */
+.menu-credits .maker {
+  color: var(--cream);
+}
+
+/* The Mode tab: a tile for each display mode, with a sample of its cells above its name. */
+.look-modes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.glass .look-mode {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  padding: 0.4em 0.2em 0.3em;
+}
+
+.look-sample {
+  display: flex;
+  align-items: center;
+  height: 1.3em;
+  padding: 0 0.25em;
+  font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  line-height: 1;
+}
+
+/* On the picked tile, the sample sits on a dark strip, so its colors still show. */
+.look-mode[aria-pressed="true"] .look-sample {
+  border-radius: 3px;
+  background: #0b1020;
+}
+
+.look-square {
+  width: 0.55em;
+  height: 0.55em;
+}
+
+/* A stone tile of the Mosaic sample: grout around it, and a lit top and left edge. */
+.look-tile {
+  width: 0.45em;
+  height: 0.45em;
+  margin: 0 0.06em;
+  box-shadow: inset 1px 1px rgb(255 255 255 / 0.35);
+}
+
+.look-readout {
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}

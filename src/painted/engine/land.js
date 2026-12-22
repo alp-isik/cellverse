@@ -11,21 +11,27 @@ const FRONT_FOOT = 999;
 // From this much ice on, boats lie still and nothing mirrors.
 export const FROZEN = 0.75;
 
+// Lets the page draw a frame between 2 parts of a long job.
+function rest() {
+  return new Promise((resolve) => setTimeout(resolve));
+}
+
 // layers: the number of the layer of each painted group.
-export function makeLand(view, pieces, layers, grid) {
+export async function makeLand(view, pieces, layers, grid) {
   const { unit, getIndex } = grid;
   const layerOf = (piece) => layers[pieces[piece].group];
 
   const mountains = makeWideStrip(view.mountains, "mountains", 0);
+  await rest();
   const shore = makeWideStrip(view.shore, "trees", 1);
+  await rest();
   const ground = makeWideStrip(view.ground, "ground", 2);
   const shadows = makeGroundShadows(ground, unit);
+  await rest();
   const water = makeWater(pieces[view.water.piece], view.water.top, view.water.bottom, unit);
   const [jetty, boat] = splitBoat(view.jetty);
-  const things = view.things
-    .map((place) => makePlaced(place, false))
-    .sort((a, b) => a.foot - b.foot);
-  const frontPlants = view.frontPlants.map((place) => makePlaced(place, true));
+  const things = (await makeAllPlaced(view.things, false)).sort((a, b) => a.foot - b.foot);
+  const frontPlants = await makeAllPlaced(view.frontPlants, true);
   const farLand = new Uint16Array(grid.stride * view.water.top * unit);
 
   // A painting that runs over the whole width. bareRows: the trodden rows of the ground, where snow comes late.
@@ -37,6 +43,15 @@ export function makeLand(view, pieces, layers, grid) {
       unit,
     );
     return Object.assign(strip, { top: foot * unit - strip.height });
+  }
+
+  async function makeAllPlaced(places, isPlant) {
+    const made = [];
+    for (const place of places) {
+      await rest();
+      made.push(makePlaced(place, isPlant));
+    }
+    return made;
   }
 
   function makePlaced({ piece, winter, x, foot, light, isLow, hasPerches }, isPlant) {

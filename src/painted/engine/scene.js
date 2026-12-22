@@ -31,8 +31,9 @@ const CHANGE_SECONDS = 3.2;
 
 const toLight = (color) => color.map((value) => value / 255);
 
-// art: { view, sky, figures }, see art.js. Gives { draw(state), grid, screen }.
-export function makeScene(view, art, quality, canvas) {
+// The page goes on while it is made. art: { view, sky, figures }, see art.js. isFlat: true
+// without a graphics card. Gives { draw(state), grid, screen }.
+export async function makeScene(view, art, { quality, canvas, isFlat }) {
   const grid = makeGrid(quality);
   const { unit } = grid;
   const layers = Object.fromEntries(view.groups.map(({ name }, i) => [name, i + 1]));
@@ -46,10 +47,10 @@ export function makeScene(view, art, quality, canvas) {
     ramps: figures.ramps,
     critters: CRITTER_COLORS.map(toRgb),
   });
-  const screen = createScreen(canvas, grid) ?? makeFlatScreen(canvas, grid);
+  const screen = isFlat ? makeFlatScreen(canvas, grid) : await createScreen(canvas, grid);
   const field = makeField(grid, view.ground.edge);
   const clouds = makeClouds(pieces, grid, view.water.top);
-  const land = makeLand(view, pieces, layers, grid);
+  const land = await makeLand(view, pieces, layers, grid);
   const life = makeLife(view, { field, land, pieces, figures, layers, unit });
 
   screen.setPlaces({

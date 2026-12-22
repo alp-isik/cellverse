@@ -1,17 +1,14 @@
-// The house button after the place name. It shows on every place, in the scene and in the place card
-// of the Globe view. While the page shows the place the browser gave, the house is lit and says "You
-// are here", and a click on it does nothing. On another place it says "Go to my location": on a
-// searched city it goes back to the visitor's own place (see city-search.js). While the browser has
-// nothing saved about the place (see canAskForLocation in place.js), a click on the start place asks
-// the browser for the location. Then the page shows the place, and on the globe it zooms into the
-// place and opens its scene.
+// "Go to my location", at the end of the city search. While the page shows the place the browser gave, it is lit and
+// says "You are here", and a click on it only closes the search. On a searched city it goes back to the visitor's own
+// place (see city-search.js). While the browser has nothing saved about the place (see canAskForLocation in place.js), a
+// click on the start place asks the browser for the location. Then the page shows the place, and on the globe it zooms
+// into the place and opens its scene.
 
 import { askBrowserForLocation, canAskForLocation, hasSavedPlace, place } from "../place/place.js";
 import { isGlobeShown, zoomGlobeTo } from "../world/globe/globe.js";
 
 const homeButton = document.getElementById("place-home");
-// The name of the house button for a screen reader.
-const homeButtonName = homeButton.querySelector(".visually-hidden");
+const homeButtonText = document.getElementById("place-home-text");
 
 function isOwnLocationShown() {
   if (hasSavedPlace() && !place.isSearchedCity) {
@@ -20,14 +17,13 @@ function isOwnLocationShown() {
   return false;
 }
 
-// At home the house is the current location (aria-current), not a button that is on or off
-// (aria-pressed): a click does not turn it off. Its look is in globe.css.
+// At home it is the current location (aria-current), not a button that is on or off (aria-pressed): a click does not
+// turn it off.
 function showHomeButton() {
   const isHome = isOwnLocationShown();
   const name = isHome ? "You are here" : "Go to my location";
-  if (homeButton.title !== name) {
-    homeButton.title = name;
-    homeButtonName.textContent = name;
+  if (homeButtonText.textContent !== name) {
+    homeButtonText.textContent = name;
   }
   if (isHome) {
     homeButton.setAttribute("aria-current", "location");

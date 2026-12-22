@@ -41,7 +41,7 @@ export function setFrameMs(ms) {
   frameMs = ms;
 }
 
-// The grid of the look and the ms a frame takes, for the panel.
+// The grid of the look and the ms a frame takes, for the menu.
 export function getLookStats() {
   const grid = getGridSize(canvas.width, canvas.height, look.cell);
   return { columns: grid.columns, rows: grid.rows, ms: frameMs };
@@ -83,11 +83,12 @@ function getCellSource(painted) {
   return { source: canvas, unit: 1 };
 }
 
-// Draws the finished scene in the look. painted: the painted view that shows, { canvas, unit }, or null.
+// Draws the finished scene in the look. painted: the painted view that shows, { canvas, unit }, or null. Gives the
+// canvas of the cells, or null when it hides.
 export function showLook(painted = null) {
   if (isPlainPixels(look)) {
     cellsCanvas.hidden = true;
-    return;
+    return null;
   }
   cellsCanvas.hidden = false;
   const screenWidth = getScreenWidth();
@@ -97,4 +98,5 @@ export function showLook(painted = null) {
   if (cellsCanvas.style.imageRendering !== scaling) {
     cellsCanvas.style.imageRendering = scaling;
   }
+  return cellsCanvas;
 }

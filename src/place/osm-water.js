@@ -1,7 +1,7 @@
 // The water near the exact place, from OpenStreetMap: how far the sea, a lake and a big river really
 // are from the point, in km. The land facts of land.js come from a grid of cells of about 5 km, so a
 // lake in one corner of a cell counts for the whole cell. This asks the Overpass API of OpenStreetMap
-// (free, no login; the data is © OpenStreetMap contributors, ODbL, credited in the i panel) once per
+// (free, no login; the data is © OpenStreetMap contributors, ODbL, credited under About in the menu) once per
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
 // the grid's sea and counts no lake or river (see addOsmWater).
 

@@ -1,9 +1,9 @@
-// The rows that the Globe and Scene tabs of the panel share (see panel.js). They move, pause and speed
+// The rows that the Globe and Scene tabs of the menu share (see menu.js). They move, pause and speed
 // up the page time (see time.js), so the clock and the background both follow it, and they switch the
 // season with ?season= in the address. The Tour row is in tour-row.js and the Sky row in sky-row.js.
-// The globe hides the seasons, the tour and the sky (.scene-only in panel.css). The status line of
-// the panel shows the date, the season and the sun times. With ?season= in the address, the page date
-// moves to a day of that season, also without the panel.
+// The globe hides the seasons, the tour and the sky (.scene-only in menu.css). The status line of
+// the menu shows the date, the season and the sun times. With ?season= in the address, the page date
+// moves to a day of that season, also without the menu.
 
 import { setTestValue } from "../../core/test-values.js";
 import {
@@ -27,21 +27,20 @@ import { getSeason, placeHasSeason } from "../../world/season.js";
 import {
   getMiddleMonthOfSeason,
   getPlaceSunTimes,
-  getSunDate,
   getTestSeason,
   getTimeOfDay,
   wrapHour,
 } from "../../world/sky/sun.js";
 
 // The 2 parts of the status line (see index.html).
-const dateTimeLabel = document.getElementById("panel-date-time");
-const seasonTimeLabel = document.getElementById("panel-season-time");
-const sunTimesLabel = document.getElementById("panel-sun-times");
+const dateTimeLabel = document.getElementById("menu-date-time");
+const seasonTimeLabel = document.getElementById("menu-season-time");
+const sunTimesLabel = document.getElementById("menu-sun-times");
 const seasonButtons = document.querySelectorAll("[data-season]");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
-const nowButton = document.getElementById("panel-now");
-// The key of each season button, for its title. The keys are in panel.js.
+const nowButton = document.getElementById("menu-now");
+// The key of each season button, for its title. The keys are in menu.js.
 const SEASON_KEY_TITLES = { spring: "Key 1", summer: "Key 2", autumn: "Key 3", winter: "Key 4" };
 
 // The speed to go back to after a pause.
@@ -116,7 +115,7 @@ function isShowingNow() {
 }
 
 // Moves the page date to the 15th of the middle month of a season at the place (see
-// getMiddleMonthOfSeason in sun.js), at the same time of day. Then the date in the panel belongs
+// getMiddleMonthOfSeason in sun.js), at the same time of day. Then the date in the menu belongs
 // to the season.
 function jumpToSeasonDate(season) {
   const now = getPageTime();
@@ -246,7 +245,7 @@ function getSeasonAndScene(now) {
   return season + ", " + SCENES[sceneInView].title.toLowerCase();
 }
 
-// The sun times for the panel, like "sunrise 08:12, sunset 16:02". Near the poles, some days have none.
+// The sun times for the menu, like "sunrise 08:12, sunset 16:02". Near the poles, some days have none.
 function getSunTimesText(sunTimes) {
   if (sunTimes.polar === "night") {
     return "polar night: the sun does not rise today";
@@ -258,7 +257,7 @@ function getSunTimesText(sunTimes) {
 }
 
 // A picked season that the place does not have, like winter after a search for Istanbul, goes back to
-// the real one. Runs 5 times per second (see panel.js).
+// the real one. Runs 5 times per second (see menu.js).
 export function dropSeasonThePlaceLacks() {
   const testSeason = getTestSeason();
   if (testSeason !== null && !placeHasSeason(testSeason)) {
@@ -268,7 +267,7 @@ export function dropSeasonThePlaceLacks() {
 }
 
 // Shows the page time, the season, the time of day and the sun times. Runs 5 times per second (see
-// panel.js).
+// menu.js).
 export function showWorldTab() {
   const now = getPageTime();
   const hour = getCurrentHour(now);
@@ -291,7 +290,7 @@ export function showWorldTab() {
   // The page time moves away from now on its own, for example after a pause, so this check runs here.
   nowButton.setAttribute("aria-pressed", String(isShowingNow()));
 
-  showHourSlider(hour, sunTimes, getSunDate(now));
+  showHourSlider(hour, sunTimes);
   showSkyRow();
 }
 

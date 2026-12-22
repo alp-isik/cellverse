@@ -1,6 +1,6 @@
-// The hour slider of the Globe and Scene tabs (see world-tab.js), with the hours under it. It is a loop:
-// past 23:59 it goes on at 00:00 of the next day, and back past 00:00 to the day before. The browser's
-// own slider stops at the ends, so this file handles the drag and the arrow keys.
+// The hour slider of the Globe and Scene tabs (see world-tab.js): it lies over the picture of the day line (see
+// day-line.js). It is a loop: past 23:59 it goes on at 00:00 of the next day, and back past 00:00 to the day before. The
+// browser's own slider stops at the ends, so this file handles the drag and the arrow keys.
 
 import {
   addShownHours,
@@ -10,24 +10,18 @@ import {
   moveHours,
   setPageTime,
 } from "../../core/time.js";
-import { place } from "../../place/place.js";
 import { formatHourMark, formatTimeOfDay } from "../visitor-format.js";
-import { getSkyColors } from "../../world/sky/sky-colors.js";
-import { wrapHour } from "../../world/sky/sun.js";
+import { isSunUp, wrapHour } from "../../world/sky/sun.js";
+import { LINE_EDGE, showDayLine } from "./day-line.js";
 
-const hourSlider = document.getElementById("panel-hour");
-// The slider and the hours under it. A press anywhere on it moves the time.
-const hourTrack = document.querySelector(".panel-hour-track");
-// The hours under the slider, like "06" or "6 AM".
-const hourMarks = document.querySelectorAll(".panel-hour-marks [data-hour]");
+const hourSlider = document.getElementById("menu-hour");
+// The slider and its picture. A press anywhere on it moves the time.
+const hourTrack = document.getElementById("day-line");
 
 // The last minute of the day on the slider (its max in index.html).
 const LAST_SLIDER_MINUTE = 1439;
-// The thumb of the slider: 0.5em wide with a border of 2 CSS pixels on each side (see
-// #panel-hour::-webkit-slider-thumb in panel-rows.css). Its middle runs from half its width after the
-// start of the slider to half its width before the end.
-const THUMB_WIDTH_EM = 0.5;
-const THUMB_BORDER_PIXELS = 2;
+// The sun or the moon on the line is this wide, in CSS pixels, with some room for a finger.
+const THUMB_WIDTH = 28;
 // The keys on the slider, and the minutes each one moves the time. Home and End stay the browser's
 // own: 00:00 and 23:59 of the same day.
 const SLIDER_KEY_MINUTES = {
@@ -42,9 +36,6 @@ const SLIDER_KEY_MINUTES = {
 // The drag on the slider: the pointer, where it started on the screen, and the page time then. null
 // when no drag runs.
 let sliderDrag = null;
-
-// The day and place the slider colors are for. The colors change only when one of them changes.
-let sliderColorsKey = "";
 
 // The minute of the day of a decimal hour, 0 to 1439. It rounds to whole milliseconds first, because
 // wrapHour leaves a tiny error: 1.65 comes out as 1.6499999999999986, and would floor to 01:38.
@@ -61,18 +52,6 @@ export function formatHour(hour) {
   return formatTimeOfDay(Math.floor(totalMinutes / 60), totalMinutes % 60);
 }
 
-// Colors the hour slider like the sky over the day, with the sky color at the horizon.
-// It uses the same fades as the background, so the slider shows when each change starts.
-function colorHourSlider(sunTimes) {
-  const colorStops = [];
-  for (let hour = 0; hour <= 24; hour += 0.25) {
-    const skyBands = getSkyColors(hour, sunTimes).bands;
-    const horizonColor = skyBands[skyBands.length - 1];
-    colorStops.push(`${horizonColor} ${(hour / 24) * 100}%`);
-  }
-  hourSlider.style.background = `linear-gradient(to right, ${colorStops.join(", ")})`;
-}
-
 // Puts the thumb of the slider on an hour. A screen reader reads the hour as a time, like "13:30",
 // not as "13.5".
 function showHourOnSlider(hour) {
@@ -80,17 +59,15 @@ function showHourOnSlider(hour) {
   hourSlider.setAttribute("aria-valuetext", formatHour(hour));
 }
 
-// The width of the thumb and the room its middle runs in, in CSS pixels.
-function getSliderSizes() {
-  const fontSize = parseFloat(getComputedStyle(hourSlider).fontSize);
-  const thumbWidth = THUMB_WIDTH_EM * fontSize + 2 * THUMB_BORDER_PIXELS;
-  const box = hourSlider.getBoundingClientRect();
-  return { thumbWidth, thumbStart: box.left + thumbWidth / 2, thumbRoom: box.width - thumbWidth };
+// Where the line of the day starts, and how long it is, in CSS pixels.
+function getLine() {
+  const box = hourTrack.getBoundingClientRect();
+  return { start: box.left + LINE_EDGE, length: box.width - 2 * LINE_EDGE };
 }
 
-// A press on the slider or the hours under it. A press beside the thumb moves the thumb there, on the
-// same day, like the browser's own slider. Then a drag moves the time as far as the pointer moves, so
-// the thumb stays under the finger, and past an end it goes on at the other end.
+// A press on the line of the day. A press beside the sun or the moon moves it there, on the same day, like the
+// browser's own slider. Then a drag moves the time as far as the pointer moves, so
+// the sun stays under the finger, and past an end it goes on at the other end.
 function startSliderDrag(event) {
   if (!event.isPrimary || event.button !== 0) {
     return;
@@ -98,10 +75,10 @@ function startSliderDrag(event) {
   // Stops the text of the hours from being picked while the mouse drags.
   event.preventDefault();
   hourSlider.focus({ preventScroll: true });
-  const sizes = getSliderSizes();
-  const thumbMiddle = sizes.thumbStart + (hourSlider.value / LAST_SLIDER_MINUTE) * sizes.thumbRoom;
-  if (Math.abs(event.clientX - thumbMiddle) > sizes.thumbWidth / 2) {
-    const share = Math.min(Math.max((event.clientX - sizes.thumbStart) / sizes.thumbRoom, 0), 1);
+  const line = getLine();
+  const thumbMiddle = line.start + (hourSlider.value / LAST_SLIDER_MINUTE) * line.length;
+  if (Math.abs(event.clientX - thumbMiddle) > THUMB_WIDTH / 2) {
+    const share = Math.min(Math.max((event.clientX - line.start) / line.length, 0), 1);
     jumpToHour(Math.round(share * LAST_SLIDER_MINUTE) / 60);
   }
   hourTrack.setPointerCapture(event.pointerId);
@@ -114,7 +91,7 @@ function moveSliderDrag(event) {
     return;
   }
   const minutesMoved =
-    ((event.clientX - sliderDrag.startX) / getSliderSizes().thumbRoom) * LAST_SLIDER_MINUTE;
+    ((event.clientX - sliderDrag.startX) / getLine().length) * LAST_SLIDER_MINUTE;
   setPageTime(addShownHours(sliderDrag.startTime, minutesMoved / 60));
   showHourOnSlider(getCurrentHour(getPageTime()));
 }
@@ -146,23 +123,8 @@ export function startHourSlider() {
   hourSlider.addEventListener("input", () => jumpToHour(Number(hourSlider.value) / 60));
 }
 
-// The hours under the slider follow the time format pick. A mark is written again only when it changes.
-function showHourMarks() {
-  hourMarks.forEach((mark) => {
-    const text = formatHourMark(Number(mark.dataset.hour));
-    if (mark.textContent !== text) {
-      mark.textContent = text;
-    }
-  });
-}
-
-// Shows the hour on the slider. sunDate is the day the sun follows, for the colors of its sky.
-export function showHourSlider(hour, sunTimes, sunDate) {
+// Shows the hour on the slider and its picture.
+export function showHourSlider(hour, sunTimes) {
   showHourOnSlider(hour);
-  showHourMarks();
-  const colorsKey = `${sunDate.toDateString()} ${place.latitude} ${place.longitude}`;
-  if (colorsKey !== sliderColorsKey) {
-    colorHourSlider(sunTimes);
-    sliderColorsKey = colorsKey;
-  }
+  showDayLine(hour, sunTimes, isSunUp(hour, sunTimes), { formatHour, formatMark: formatHourMark });
 }

@@ -120,12 +120,22 @@ export function getMountainSnowTimes({ width, height, colors }, unit) {
 // How light each color of a piece is, from 0 for its darkest pixels to 1 for its lightest.
 export function getLightTable({ palette, colors }) {
   const light = palette.map(getLightness);
-  const used = Array.from(
-    colors.filter((color) => color > 0),
-    (color) => light[color - 1],
-  ).sort((a, b) => a - b);
-  const low = used[Math.floor(used.length * 0.03)];
-  const high = Math.max(low + 0.2, used[Math.floor(used.length * 0.97)]);
+  const counts = new Array(palette.length).fill(0);
+  let all = 0;
+  for (const color of colors) {
+    if (color > 0) {
+      counts[color - 1] += 1;
+      all += 1;
+    }
+  }
+  // The lightness that this share of the pixels stays under.
+  const order = light.map((_, i) => i).sort((i, j) => light[i] - light[j]);
+  const getLightnessAt = (share) => {
+    let rest = Math.floor(all * share);
+    return light[order.find((i) => (rest -= counts[i]) < 0)];
+  };
+  const low = getLightnessAt(0.03);
+  const high = Math.max(low + 0.2, getLightnessAt(0.97));
   return [0, ...light.map((value) => clamp((value - low) / (high - low)))];
 }
 

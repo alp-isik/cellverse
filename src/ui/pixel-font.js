@@ -1,8 +1,5 @@
-// A small pixel font, drawn in code, for all the text on the page: the clock, the place name and the
-// weather. It matches the pixel art of the scene and the weather icon. A text is drawn on its own small
-// canvas, which the page scales up. The clock is bold and big, all other text is regular and smaller.
-// It also holds the small icons: the magnifier and the house on a canvas, and the gear of
-// the panel as an SVG, lined up with the letters of the panel font next to it.
+// A small pixel font, drawn in code, for the text on the picture: the place and the weather in the title, and the names
+// of the cities on the globe.
 
 // One character per font pixel: "#" is a lit pixel, "." is empty. Rows 0 to 6 are the height of a
 // capital letter. Small letters start at row 2. A letter that goes below the line, like g or y, has
@@ -120,12 +117,7 @@ const CAPITAL_HEIGHT = 7;
 const SMALL_LETTER_TOP = 2;
 // The space between 2 characters, in font pixels.
 const CHARACTER_GAP = 1;
-// A bold text: each lit pixel also lights the pixel to its right, so each character is one font pixel
-// wider than its picture. Only the clock is bold, because its digits have room for it.
-const BOLD_EXTRA = 1;
 const TEXT_COLOR = "#ffffff";
-// A hard shadow keeps the big clock digits easy to read on light scenes, like snow.
-const SHADOW_COLOR = "rgba(0, 0, 0, 0.7)";
 // The small text has a dark outline all around, so it stays easy to read also in front of the sun.
 // Over a white sky, the outline gives the white text a contrast of about 8:1 (WCAG AA asks 4.5:1).
 const OUTLINE_COLOR = "rgba(0, 0, 0, 0.7)";
@@ -171,8 +163,8 @@ function getMarkAboveBottomRow(rows) {
 // Lays out a text: where each picture goes, in font pixels, with row 0 at the top of the capitals.
 // Returns { pieces, width, top, bottom }: pieces is a list of { rows, left, top }, top is the
 // highest row and bottom the row under the lowest one, so the canvas fits the text exactly.
-export function layOutText(text, isBold) {
-  const boldExtra = isBold ? BOLD_EXTRA : 0;
+// gap is the room between 2 characters.
+export function layOutText(text, gap = CHARACTER_GAP) {
   const pieces = [];
   let left = 0;
   let top = 0;
@@ -193,9 +185,9 @@ export function layOutText(text, isBold) {
       pieces.push({ rows: parts.markBelow, left: markLeft, top: CAPITAL_HEIGHT });
       bottom = Math.max(bottom, CAPITAL_HEIGHT + parts.markBelow.length);
     }
-    left += width + boldExtra + CHARACTER_GAP;
+    left += width + gap;
   }
-  return { pieces: pieces, width: Math.max(0, left - CHARACTER_GAP), top: top, bottom: bottom };
+  return { pieces: pieces, width: Math.max(0, left - gap), top: top, bottom: bottom };
 }
 
 // Calls drawPixel(x, y) for each lit font pixel of the laid-out text, with x and y counted from the
@@ -210,31 +202,6 @@ function forEachLitPixel(layout, drawPixel) {
       }
     });
   }
-}
-
-// Draws the lit pixels of a bold text, in one color. offset moves it, for the shadow.
-function drawPieces(textCtx, layout, pixelSize, offset, color) {
-  const litWidth = 1 + BOLD_EXTRA;
-  textCtx.fillStyle = color;
-  forEachLitPixel(layout, (x, y) => {
-    textCtx.fillRect(
-      x * pixelSize + offset,
-      y * pixelSize + offset,
-      litWidth * pixelSize,
-      pixelSize,
-    );
-  });
-}
-
-// Draws a laid-out bold text on a canvas: first the shadow, one canvas pixel to the lower right, then the
-// text. The canvas gets the size of the text, plus 1 canvas pixel for the shadow. pixelSize is the
-// canvas pixels of one font pixel.
-function drawLayout(textCanvas, layout, pixelSize) {
-  textCanvas.width = layout.width * pixelSize + 1;
-  textCanvas.height = (layout.bottom - layout.top) * pixelSize + 1;
-  const textCtx = textCanvas.getContext("2d");
-  drawPieces(textCtx, layout, pixelSize, 1, SHADOW_COLOR);
-  drawPieces(textCtx, layout, pixelSize, 0, TEXT_COLOR);
 }
 
 // Draws a laid-out small text on a canvas, one canvas pixel per font pixel, with the outline: each
@@ -267,132 +234,28 @@ function drawOutlinedLayout(textCanvas, layout) {
   forEachLitPixel(layout, (x, y) => textCtx.fillRect(x + 1, y + 1, 1, 1));
 }
 
-// The big bold text of the clock.
-export function drawBigText(textCanvas, text, pixelSize) {
-  drawLayout(textCanvas, layOutText(text, true), pixelSize);
+export function measureSpacedText(text, gap) {
+  return layOutText(text, gap).width;
 }
 
-// The page shows one canvas pixel of the small text as one fine pixel of the scene (--fine-pixel in
-// page.css). The rows of an accent above and a descender below the capitals go to the styles too,
-// so the place card can line up every text and icon on its capitals.
-function setSmallTextSize(textCanvas, layout) {
-  textCanvas.style.width = `calc(${textCanvas.width} * var(--fine-pixel))`;
-  textCanvas.style.setProperty("--rows-above-capitals", -layout.top);
-  textCanvas.style.setProperty("--rows-below-capitals", layout.bottom - CAPITAL_HEIGHT);
-}
-
-// Draws the small text of the page (the place name and the weather): one font pixel is one canvas pixel.
-export function drawSmallText(textCanvas, text) {
-  const layout = layOutText(text, false);
-  drawOutlinedLayout(textCanvas, layout);
-  setSmallTextSize(textCanvas, layout);
-}
-
-// A magnifier, as high as a capital letter. It shows that a click on the place name searches a city.
-// prettier-ignore
-const MAGNIFIER = [
-  ".###...",
-  "#...#..",
-  "#...#..",
-  "#...#..",
-  ".###...",
-  "....##.",
-  ".....##",
-];
-
-// A house, as high as a capital letter. A click on it goes back to the visitor's own place.
-// prettier-ignore
-const HOUSE = [
-  "...#...",
-  "..###..",
-  ".#####.",
-  "#######",
-  ".##.##.",
-  ".##.##.",
-  ".##.##.",
-];
-
-// Draws a small icon at the size of the small text, with the same outline.
-function drawSmallIcon(iconCanvas, rows) {
-  const layout = {
-    pieces: [{ rows: rows, left: 0, top: 0 }],
-    width: rows[0].length,
-    top: 0,
-    bottom: CAPITAL_HEIGHT,
-  };
-  drawOutlinedLayout(iconCanvas, layout);
-  setSmallTextSize(iconCanvas, layout);
-}
-
-export function drawMagnifier(iconCanvas) {
-  drawSmallIcon(iconCanvas, MAGNIFIER);
-}
-
-// Draws the house of the button that goes back to the visitor's own place.
-export function drawHouse(iconCanvas) {
-  drawSmallIcon(iconCanvas, HOUSE);
-}
-
-// A gear with 8 teeth, for the settings tab of the panel.
-// prettier-ignore
-const GEAR = [
-  "....###....",
-  ".##.###.##.",
-  ".#########.",
-  "..#######..",
-  "####...####",
-  "####...####",
-  "####...####",
-  "..#######..",
-  ".#########.",
-  ".##.###.##.",
-  "....###....",
-];
-
-// Draws a pixel picture as one SVG path, one square per lit pixel. The panel tabs change their text
-// color, so the picture takes it (fill: currentColor in panel.css), and it stays sharp at every size.
-function drawSvgIcon(iconSvg, rows) {
-  const squares = [];
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      if (row[x] === "#") {
-        squares.push(`M${x} ${y}h1v1h-1z`);
-      }
-    }
-  });
-  iconSvg.setAttribute("viewBox", `0 0 ${rows[0].length} ${rows.length}`);
-  iconSvg.querySelector("path").setAttribute("d", squares.join(""));
-}
-
-// Draws the gear of the settings tab.
-export function drawGear(iconSvg) {
-  drawSvgIcon(iconSvg, GEAR);
-}
-
-// A canvas to measure the letters of the panel font with.
-let measureCanvas = null;
-
-// Lines up an SVG icon with the capitals of the text next to it, like the icons of the place card:
-// the same middle, in whole screen pixels. The panel font is not the pixel font, so the browser gives
-// the rows of the letters above and below the baseline, at the size they have on the screen. The icon
-// gets as many rows above them as below them, as many as fit in 1em, so it is a bit higher than the
-// letters. Equal rows on both sides matter: an icon with an even number of rows next to a letter with
-// an odd number cannot have the same middle (the 16 rows of the gear next to the 11 rows of "O" were
-// half a pixel off). The size and the place go to the styles (.tab-icon in panel.css).
-export function lineUpIconWithText(iconSvg, textElement) {
-  const style = getComputedStyle(textElement);
-  const ratio = window.devicePixelRatio;
-  const fontSize = parseFloat(style.fontSize) * ratio;
-  if (measureCanvas === null) {
-    measureCanvas = document.createElement("canvas");
+// Draws a text of the title at x and y (the top left of its capitals), with a shadow half a font pixel to the lower
+// right. look: { color, shadow, gap, size }, size is the canvas pixels of one font pixel.
+export function drawSpacedText(ctx, text, x, y, { color, shadow, gap, size }) {
+  const layout = layOutText(text, gap);
+  for (const [offset, fill] of [
+    [size / 2, shadow],
+    [0, color],
+  ]) {
+    ctx.fillStyle = fill;
+    forEachLitPixel(layout, (column, row) => {
+      ctx.fillRect(x + column * size + offset, y + (row + layout.top) * size + offset, size, size);
+    });
   }
-  const context = measureCanvas.getContext("2d");
-  context.font = `${style.fontWeight} ${fontSize}px ${style.fontFamily}`;
-  const letters = context.measureText(textElement.textContent.trim());
-  const rowsAbove = Math.round(letters.actualBoundingBoxAscent);
-  const rowsBelow = Math.round(letters.actualBoundingBoxDescent);
-  const sideRows = Math.floor((Math.round(fontSize) - rowsAbove - rowsBelow) / 2);
-  const iconRows = rowsAbove + rowsBelow + 2 * sideRows;
-  iconSvg.style.setProperty("--icon-size", `${iconRows / ratio}px`);
-  iconSvg.style.setProperty("--icon-below-baseline", `${(rowsBelow + sideRows) / ratio}px`);
+}
+
+// Draws the small text of the page (the names of the cities on the globe) with an outline: one font pixel is one canvas
+// pixel, and one fine pixel of the scene (--fine-pixel in page.css).
+export function drawSmallText(textCanvas, text) {
+  drawOutlinedLayout(textCanvas, layOutText(text));
+  textCanvas.style.width = `calc(${textCanvas.width} * var(--fine-pixel))`;
 }

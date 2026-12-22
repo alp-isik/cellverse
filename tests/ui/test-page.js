@@ -15,7 +15,7 @@ function getServerUrl() {
 }
 
 // Starts Chrome for a test file, and opens the clock before each test. Each test starts with an empty
-// browser storage, so no saved look or hidden panel is left over. setPage(page) gives the file the
+// browser storage, so no saved look is left over. setPage(page) gives the file the
 // open page, also after openPage.
 function useTestPage(setPage) {
   onNewPage = setPage;
@@ -38,7 +38,7 @@ function useTestPage(setPage) {
 
   beforeEach(async () => {
     await openPage("?season=winter&hour=12");
-    await page.waitForSelector("#panel:not([hidden])");
+    await openMenu();
     await waitForWinterDate();
   });
 
@@ -50,13 +50,23 @@ function useTestPage(setPage) {
 }
 
 function getOpenTab() {
-  return page.getAttribute('#panel [role="tab"][aria-selected="true"]', "id");
+  return page.getAttribute('#menu [role="tab"][aria-selected="true"]', "id");
 }
 
-// The view tab lights when the view changes, also from outside the panel, within a few updates of it.
+// Opens the menu with its button. It starts closed, and a press on the picture closes it.
+async function openMenu() {
+  await page.waitForSelector("#look-modes button", { state: "attached" });
+  if (!(await page.isVisible("#menu"))) {
+    await page.click("#menu-button");
+  }
+  // Space would press the button again.
+  await page.evaluate(() => document.activeElement.blur());
+}
+
+// The view tab lights when the view changes, also from outside the menu, within a few updates of it.
 function waitForOpenTab(tabId) {
   return page.waitForFunction(
-    (id) => document.querySelector('#panel [role="tab"][aria-selected="true"]').id === id,
+    (id) => document.querySelector('#menu [role="tab"][aria-selected="true"]').id === id,
     tabId,
     { timeout: 3000 },
   );
@@ -77,7 +87,7 @@ function waitForWinterDate() {
       toShownTime(getPageTime()).getMonth() === getMiddleMonthOfSeason("winter");
     const isDateInStatus = () => {
       const month = toShownTime(getPageTime()).toLocaleDateString("en-GB", { month: "short" });
-      return document.getElementById("panel-date-time").textContent.includes(` ${month} `);
+      return document.getElementById("menu-date-time").textContent.includes(` ${month} `);
     };
     while (!isDateMoved() || !isDateInStatus()) {
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -115,6 +125,7 @@ module.exports = {
   getOpenTab,
   getServerUrl,
   importInPage,
+  openMenu,
   openPage,
   openWindow,
   useTestPage,

@@ -5,11 +5,11 @@
 
 import { HEIGHT, WIDTH, canvas, ctx } from "./drawing/canvas.js";
 import { prefersLessMotion } from "../core/device.js";
-import { pseudoRandom } from "../core/math.js";
+import { getNoise, getRandom } from "../painted/engine/math.js";
 
 const CHANGE_SECONDS = 1.6;
-// The pixels go in clumps of this many canvas pixels, with loose edges.
-const CLUMP = 20;
+// The pixels go in clumps of about this many canvas pixels, with loose edges.
+const CLUMP = 24;
 
 // What shows: "drawn", "painted", or null before the first picture.
 let shown = null;
@@ -45,8 +45,7 @@ function makeTurns() {
   for (let i = 0; i < all.length; i++) {
     const x = i % canvas.width;
     const y = Math.floor(i / canvas.width);
-    const clump = pseudoRandom(Math.floor(x / CLUMP), Math.floor(y / CLUMP));
-    all[i] = 0.45 * clump + 0.55 * pseudoRandom(x + 0.5, y + 0.25);
+    all[i] = 0.65 * getNoise(x / CLUMP, y / CLUMP) + 0.35 * getRandom(x, y);
   }
   return all;
 }

@@ -1,112 +1,168 @@
-// The page around the panel: the weather line, a phone, and a bad saved value.
+// The page around the menu: the title on every screen, the city search, and a bad saved value.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { getServerUrl, useTestPage } = require("./test-page.js");
+const { getServerUrl, importInPage, openMenu, openPage, useTestPage } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
   page = newPage;
 });
 
-describe("on a phone", () => {
-  for (const [name, viewport] of [
-    ["upright", { width: 390, height: 844 }],
-    ["on its side", { width: 844, height: 390 }],
-    // A small phone: the panel is taller than the room under the clock, so it scrolls.
-    ["small, upright", { width: 320, height: 568 }],
-    ["small, on its side", { width: 568, height: 320 }],
-  ]) {
-    it(`starts with only the Panel button, and the open panel leaves the clock free (${name})`, async () => {
-      await page.setViewportSize(viewport);
-      await page.reload();
-      await page.waitForSelector("#panel-show:not([hidden])");
-      assert.equal(await page.isHidden("#panel"), true);
-      await page.click("#panel-show");
-      // The weather line hangs under the clock and shows only when the weather has come in, so take
-      // the lowest part that shows.
-      const { clockBottom, panelTop } = await page.evaluate(() => ({
-        clockBottom: Math.max(
-          ...[...document.querySelectorAll("#clock-container > *, #weather-widget")].map(
-            (part) => part.getBoundingClientRect().bottom,
-          ),
-        ),
-        panelTop: document.getElementById("panel").getBoundingClientRect().top,
-      }));
-      // The place name must take clicks: nothing, like the rotate hint, may lie on it.
-      const isPlaceFree = await page.evaluate(() => {
-        const place = document.getElementById("place");
-        const box = place.getBoundingClientRect();
-        return place.contains(
-          document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2),
-        );
-      });
-      assert.equal(isPlaceFree, true, "something lies on the place name");
-      assert.ok(
-        clockBottom <= panelTop,
-        `the clock ends at ${clockBottom}, the panel starts at ${panelTop}`,
-      );
-    });
+const SCREENS = [
+  ["a desktop", { width: 1920, height: 1080 }],
+  ["a laptop", { width: 1366, height: 768 }],
+  ["a phone, upright", { width: 390, height: 844 }],
+  ["a phone on its side", { width: 844, height: 390 }],
+  ["a small phone, upright", { width: 320, height: 568 }],
+  ["a small phone on its side", { width: 568, height: 320 }],
+];
 
-    it(`keeps each row name on the left of its buttons (${name})`, async () => {
-      await page.setViewportSize(viewport);
-      await page.reload();
-      await page.click("#panel-show");
-      for (const tab of ["#tab-globe", "#tab-scene", "#tab-mode", "#tab-settings"]) {
-        await page.click(tab);
-        const misplaced = await page.evaluate(() =>
-          [...document.querySelectorAll(".panel-rows:not([hidden]) .panel-label")]
-            .filter((label) => {
-              const name = label.getBoundingClientRect();
-              const group = label.nextElementSibling.getBoundingClientRect();
-              const isBeside = name.right <= group.left;
-              const isInLine = name.top >= group.top && name.bottom <= group.bottom;
-              if (isBeside && isInLine) {
-                return false;
-              }
-              return true;
-            })
-            .map((label) => label.textContent),
-        );
-        assert.deepEqual(misplaced, [], `${tab}: these names are not beside their buttons`);
+function getBox(id) {
+  return page.locator("#" + id).boundingBox();
+}
+
+// Answers the city search with these cities, without the network.
+function answerSearch(results) {
+  return page.route(/geocoding-api\.open-meteo\.com/, (route) => {
+    const isTokyo = route.request().url().includes("Tokyo");
+    return route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ results: isTokyo ? results : [] }),
+    });
+  });
+}
+
+const TOKYO = {
+  name: "Tokyo",
+  country: "Japan",
+  latitude: 35.69,
+  longitude: 139.69,
+  timezone: "Asia/Tokyo",
+};
+
+describe("the title", () => {
+  for (const [name, viewport] of SCREENS) {
+    it(`stays on ${name}, away from the menu button, also with a long name`, async () => {
+      await openPage("?season=winter&hour=12&temperature=-12&weather=storm", { viewport });
+      for (const placeName of ["Oslo, Norway", "Ho Chi Minh City, Vietnam"]) {
+        await importInPage("/src/place/place.js", "module.place.name = value;", placeName);
+        await page.waitForTimeout(250);
+        const clock = await getBox("clock");
+        const place = await getBox("place");
+        const button = await getBox("menu-button");
+        for (const [part, box] of Object.entries({ clock, place })) {
+          assert.ok(box.x >= 0 && box.y >= 0, `${part}: ${JSON.stringify(box)}`);
+          assert.ok(box.x + box.width <= button.x, `${part} reaches the menu button`);
+          assert.ok(box.y + box.height <= viewport.height, `${part} ends under the screen`);
+        }
+        assert.ok(clock.y + clock.height < place.y + place.height, "the place is under the time");
       }
     });
-  }
-});
 
-describe("the weather line", () => {
-  it("takes no room under the clock while the weather is not known", async () => {
-    await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.abort());
-    await page.goto(getServerUrl() + "?season=winter&hour=12&panel=off");
-    // The place name and the clock are in the middle of their area, with no empty line under them.
-    const { partsMiddle, areaMiddle } = await page.evaluate(() => {
-      const area = document.getElementById("clock-container").getBoundingClientRect();
-      const top = document.getElementById("place-area").getBoundingClientRect().top;
-      const bottom = document.getElementById("clock").getBoundingClientRect().bottom;
-      return { partsMiddle: (top + bottom) / 2, areaMiddle: area.top + area.height / 2 };
+    it(`opens the menu whole on ${name}`, async () => {
+      await openPage("?season=winter&hour=12", { viewport });
+      await openMenu();
+      const menu = await getBox("menu");
+      const button = await getBox("menu-button");
+      assert.ok(menu.x >= 0 && menu.y >= 0, JSON.stringify(menu));
+      assert.ok(menu.x + menu.width <= viewport.width, "the menu is wider than the screen");
+      assert.ok(menu.y + menu.height <= button.y, "the menu covers its button");
     });
-    assert.equal(await page.isHidden("#weather-widget"), true);
-    assert.ok(
-      Math.abs(partsMiddle - areaMiddle) < 1,
-      `the parts are centered at ${partsMiddle}, not ${areaMiddle}`,
-    );
+  }
+
+  it("shows the seconds only while the mouse or the keyboard is on the time", async () => {
+    const countLitPixels = () =>
+      page.evaluate(() => {
+        const canvas = document.getElementById("title-text");
+        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+        return data.filter((value, i) => i % 4 === 3 && value > 0).length;
+      });
+    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
+    await page.waitForTimeout(200);
+    const without = await countLitPixels();
+    await page.hover("#clock");
+    const withSeconds = await countLitPixels();
+    assert.ok(withSeconds > without, "the seconds did not come");
+    await page.mouse.move(600, 100);
+    assert.equal(await countLitPixels(), without);
+    await page.focus("#clock");
+    assert.equal(await countLitPixels(), withSeconds);
   });
 
-  it("keeps the clock in place when the weather comes in", async () => {
-    const getClockTop = () =>
-      page.evaluate(() => document.getElementById("clock-pixels").getBoundingClientRect().top);
-    await page.route(/api\.open-meteo\.com\/v1\/forecast/, (route) => route.abort());
-    await page.goto(getServerUrl() + "?season=winter&hour=12&panel=off");
-    const topWithoutWeather = await getClockTop();
-    for (const weather of ["fog", "clear"]) {
-      await page.goto(getServerUrl() + `?season=winter&hour=12&panel=off&weather=${weather}`);
-      await page.waitForFunction(() => !document.getElementById("weather-widget").hidden);
-      assert.equal(
-        await getClockTop(),
-        topWithoutWeather,
-        `the clock moved with the ${weather} line`,
-      );
-    }
+  it("gives a screen reader the time with the seconds, the place and the weather with the wind", async () => {
+    await openPage("?season=winter&hour=12&temperature=3&weather=rain");
+    await page.waitForFunction(() => document.getElementById("weather-text").textContent !== "");
+    assert.match(await page.textContent("#clock-text"), /^12:0\d:\d\d$/);
+    assert.match(await page.textContent("#place-text"), /^Oslo/);
+    assert.equal(await page.textContent("#weather-text"), "Rain 3°C, wind 20 km/h");
+  });
+
+  it("makes the picture darker behind the text only as much as it needs", async () => {
+    const getStrongest = () =>
+      page.evaluate(() => {
+        const canvas = document.getElementById("title-shade");
+        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+        return Math.max(...data.filter((value, i) => i % 4 === 3));
+      });
+    await openPage("?season=winter&hour=12&climate=mild&painted=off&weather=snow");
+    await page.waitForTimeout(1500);
+    const onSnow = await getStrongest();
+    await openPage("?season=winter&hour=1&painted=off");
+    await page.waitForTimeout(1500);
+    const atNight = await getStrongest();
+    assert.ok(onSnow > 100, `${onSnow} on snow`);
+    assert.ok(atNight < 60, `${atNight} at night`);
+  });
+});
+
+describe("the city search", () => {
+  for (const [name, viewport] of SCREENS) {
+    it(`opens over the title, whole on ${name}`, async () => {
+      await openPage("?season=winter&hour=12", { viewport });
+      await answerSearch([TOKYO]);
+      await page.click("#place");
+      await page.keyboard.type("Tokyo");
+      await page.waitForSelector("#city-choices [role=option]");
+      const box = await getBox("city-search");
+      assert.ok(box.x >= 0 && box.y >= 0, JSON.stringify(box));
+      assert.ok(box.x + box.width <= viewport.width && box.y + box.height <= viewport.height);
+    });
+  }
+
+  it("goes to a city and back home, and says You are here at home", async () => {
+    await page.route(/bigdatacloud/, (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ city: "Bergen", countryName: "Norway", countryCode: "NO" }),
+      }),
+    );
+    await page.evaluate(() =>
+      localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}'),
+    );
+    await page.reload();
+    await answerSearch([TOKYO]);
+    await page.waitForFunction(
+      () => document.getElementById("place-text").textContent === "Bergen, Norway",
+    );
+    assert.equal(await page.textContent("#place-home-text"), "You are here");
+    assert.equal(await page.getAttribute("#place-home", "aria-current"), "location");
+    await page.click("#place");
+    await page.keyboard.type("Tokyo");
+    await page.waitForSelector("#city-choices [role=option]");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => document.getElementById("place-home-text").textContent === "Go to my location",
+    );
+    assert.equal(await page.textContent("#place-text"), "Tokyo, Japan");
+    assert.equal(await page.isVisible("#city-search"), false);
+    await page.click("#place");
+    await page.click("#place-home");
+    await page.waitForFunction(
+      () => document.getElementById("place-home-text").textContent === "You are here",
+    );
+    assert.equal(await page.textContent("#place-text"), "Bergen, Norway");
+    assert.equal(await page.isVisible("#city-search"), false);
   });
 });
 
@@ -114,6 +170,7 @@ describe("a bad saved value", () => {
   for (const [key, value] of [
     ["digitalClockPlace", "{}"],
     ["digitalClockPlace", '{"latitude":"59.9","longitude":"10.7"}'],
+    ["cellverse-painted", '{"quality":5,"camera":[]}'],
   ]) {
     it(`leaves the page working (${key} = ${value})`, async () => {
       const errors = [];
@@ -122,8 +179,8 @@ describe("a bad saved value", () => {
         ([savedKey, savedValue]) => localStorage.setItem(savedKey, savedValue),
         [key, value],
       );
-      await page.reload();
-      await page.waitForSelector("#panel:not([hidden])");
+      await page.goto(getServerUrl() + "?season=winter&hour=12");
+      await openMenu();
       // A few frames, so an error in the frame loop shows too.
       await page.evaluate(async () => {
         for (let frame = 0; frame < 5; frame += 1) {

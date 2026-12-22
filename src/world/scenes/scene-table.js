@@ -115,8 +115,8 @@ const MEADOW_COLOR_NAMES = [
 //   sink into the sea next to the beach. The beach has open sea there, so it has none.
 //
 // The other fields:
-// - season: the season it shows, for the panel, the people and the season rule.
-// - title: its name in the panel, like "summer, bay, day".
+// - season: the season it shows, for the menu, the people and the season rule.
+// - title: its name in the menu, like "summer, bay, day".
 // - isBaseMoving: true when the base moves, like the tide on the beach, so a join cannot cache it.
 // - getGroundTopY(x, time): the y where the ground in front starts, so a join can match it.
 // - getWaterTopY(x, time): the y where the water starts: the horizon, the far bank of a river, or the

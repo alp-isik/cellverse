@@ -29,15 +29,13 @@ describe("getGlyphParts", () => {
 });
 
 describe("layOutText", () => {
-  it("keeps the clock the same size: 47 font pixels wide and 7 high", () => {
-    const layout = layOutText("12:34:56", true);
-    expect(layout.width).toBe(47);
-    expect(layout.bottom - layout.top).toBe(7);
+  it("puts more room between the letters for the title", () => {
+    expect(layOutText("Oslo", 3).width).toBe(layOutText("Oslo").width + 3 * 2);
   });
 
   it("makes room for marks above and letters below the line", () => {
-    expect(layOutText("Oslo", false).bottom - layOutText("Oslo", false).top).toBe(7);
-    expect(layOutText("Ås", false).top).toBeLessThan(0);
-    expect(layOutText("Sydney", false).bottom).toBe(9);
+    expect(layOutText("Oslo").bottom - layOutText("Oslo").top).toBe(7);
+    expect(layOutText("Ås").top).toBeLessThan(0);
+    expect(layOutText("Sydney").bottom).toBe(9);
   });
 });
