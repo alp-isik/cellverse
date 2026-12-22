@@ -221,6 +221,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       // The dry season comes like the fall of the leaves: pixel by pixel, and under it lies the bare painting.
       uFallen: Math.max(season.fallen, season.dry),
       uDry: season.dryGrass,
+      uWinter: season.bare,
       uSnowed: season.snow,
       uIce: season.ice,
       uAt: season.at,

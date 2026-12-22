@@ -197,6 +197,16 @@ describe("leaves", () => {
     const { turned } = await getLook(city, date);
     expect(turned).toBeLessThan(0.3);
   });
+
+  // A view with no painting of bare trees shows twigs by it, and the sea of a beach gets grey green.
+  it.each([
+    ["Skagen", "2026-01-15", true],
+    ["Galway", "2026-02-10", true],
+    ["Skagen", "2026-07-12", false],
+    ["Singapore", "2026-01-15", false],
+  ])("are only twigs in %s on %s: %s", async (city, date, isBare) => {
+    expect((await getLook(city, date)).bare > 0.9).toBe(isBare);
+  });
 });
 
 describe("the wet and the dry season", () => {

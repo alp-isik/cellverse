@@ -187,6 +187,9 @@ vec3 mirrored(ivec2 p, vec2 u, float rough, float land) {
   return mix(skyBand(vec2(q.x, uLevel), p), lightUp(day, 0.42, 0.0, mask.g), land);
 }
 
+// The sea of the cold months is grey green, not turquoise.
+vec3 inWinter(vec3 sea) { return mix(sea, lightness(sea) * vec3(0.66, 0.9, 0.96), 0.72 * uWinter); }
+
 vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float away = floorAway(u.y);
   vec2 place = floorPlace(u.x, away);
@@ -271,18 +274,19 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
 
   if (depth > 0.0) {
     // Thin water shows the sand, deep water is blue green. Light runs through it.
-    vec3 deepColor = isSea ? mix(uShallow, day, smoothstep(0.8, 3.6, shore)) : uShallow;
+    vec3 shallow = inWinter(uShallow);
+    vec3 deepColor = isSea ? mix(shallow, inWinter(day), smoothstep(0.8, 3.6, shore)) : shallow;
     float thick = 1.0 - exp(-depth * 1.15);
     vec2 drift = vec2(uTime * 0.05, uTime * 0.11);
     float ripple = noise(place * vec2(5.0, 14.0) + drift * 4.0) * 0.6 + noise(place * vec2(13.0, 31.0) - drift * 7.0) * 0.4 - 0.5;
     ripple *= smoothstep(0.04, 0.4, near);
     float net = netOfFoam(place * vec2(3.2, 5.2) + drift, 0.0, 0.0);
-    vec3 water = mix(sand * vec3(0.78, 0.94, 0.96), mix(uShallow * 1.2, deepColor, smoothstep(0.8, 5.0, depth)), thick);
+    vec3 water = mix(sand * vec3(0.78, 0.94, 0.96), mix(shallow * 1.2, deepColor, smoothstep(0.8, 5.0, depth)), thick);
     water *= 1.0 + ripple * 0.3;
     // The waves that come in: light and shade on their slopes, and light through their thin tops.
     float seen = smoothstep(0.02, 0.1, near) * smoothstep(0.1, 0.8, depth);
     water *= 1.0 + slope * seen;
-    water = mix(water, uShallow * vec3(0.95, 1.18, 1.0), 0.45 * thin * seen);
+    water = mix(water, shallow * vec3(0.95, 1.18, 1.0), 0.45 * thin * seen);
     water += vec3(0.1, 0.12, 0.09) * net * (1.0 - smoothstep(0.0, 2.6, depth)) * (1.0 - uNight) * (1.0 - uCover);
     vec3 lit = lightUp(water, 0.45, 0.0, 1.0);
     float dark = 0.08 + 0.42 * (1.0 - smoothstep(0.0, 0.4, near)) + 0.25 * uNight + 0.2 * uLowSun;

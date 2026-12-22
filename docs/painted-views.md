@@ -33,7 +33,7 @@ The picture has 16:9, 1536 x 864. Sheets are 1536 x 1024, so the painting has a 
 - **Blue ice before the sky** has the color of the sky. `flood` takes only what hangs together with the top of the picture.
 - **A tree before the open sky** has the sky under its leaves, not the blue of the bare painting. The mask calls such a pixel `crown` (see the steppe).
 - **A far coast or an iceberg** can be a sprite of its own, with a level foot at its water line. Then one bay is right for many coasts. `uMirrorOnWater` keeps its mirror image off the land.
-- **Leafy trees** need a second painting: the same picture with bare trees. Every trunk stays where it is, because the view goes from one to the other pixel by pixel. Snow, autumn colors and dry grass come from code.
+- **Leafy trees** need a second painting: the same picture with bare trees. Every trunk stays where it is, because the view goes from one to the other pixel by pixel. Snow, autumn colors and dry grass come from code. A view with only some trees can do without: in winter code gives their leaves the color of twigs.
 
 ## 2. Write its list
 

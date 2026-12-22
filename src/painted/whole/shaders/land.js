@@ -38,6 +38,8 @@ uniform float uBlossom;
 uniform float uBlossomFar, uBerries;
 // How many trees turn orange and red in autumn, and not only yellow, from 0 to 1.
 uniform float uAutumnRed;
+// How far the cold months are, from 0 to 1, where the trees lose their leaves.
+uniform float uWinter;
 // How much of the low plants is only gravel, from 0 to 1, where nothing grows.
 uniform float uBarren;
 // How many of the windows have a light on, from 0 to 1: each one has its own moment (green of uMore). Over 1: all of them.
@@ -77,6 +79,10 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
     vec3 bright = mix(vec3(1.0, 0.8, 0.26), vec3(0.96, 0.46, 0.17), red);
     c = mix(c, mix(dark, bright, clamp((light - 0.12) / 0.55, 0.0, 1.0)), smoothstep(turn * 0.6, turn * 0.6 + 0.4, uTurned));
   }
+  // Where the view has no painting of its bare trees, the crowns get the color of their twigs.
+  if (kind == LEAF && !uHasBare && uFallen > turn * 0.9) {
+    c = mix(vec3(0.17, 0.14, 0.14), vec3(0.6, 0.52, 0.47), clamp((light - 0.08) / 0.62, 0.0, 1.0));
+  }
   if (kind == LEAF && far <= uBlossomFar && uBlossom > 0.0 && noise(u / 1.7) * 0.75 + noise(u / 6.0) * 0.25 < uBlossom) {
     c = mix(c, vec3(1.0, 0.97, 0.95) * (0.6 + 0.6 * light), 0.9);
   }
@@ -87,6 +93,8 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
     float own = noise(u / 19.0 + 8.0);
     c = mix(c, vec3(light * 1.2 + 0.04, light * (0.92 + 0.12 * own) + 0.02, light * 0.42), uDry * (0.55 + 0.6 * own));
   }
+  // What stays green is duller in the cold months.
+  if (kind == NEEDLE || kind == GRASS) c = mix(c, light * vec3(1.02, 1.0, 0.8), 0.62 * uWinter);
   if (uBarren > 0.0 && (kind == GRASS || kind == LEAF || kind == FLOWER)) c = mix(c, vec3(0.94, 0.9, 0.86) * (0.12 + 0.72 * light), uBarren);
   // Flowers come in late spring, and are brown seed heads in autumn.
   if (kind == FLOWER && uBloom < 0.0) {
