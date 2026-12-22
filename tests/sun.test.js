@@ -3,9 +3,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";
 import {
-  getSkyLightPosition,
+  getPlaceInPicture,
   getSunDate,
   getSunHeight,
+  getSunPlace,
   getSunTimes,
   getTimeOfDay,
   isSunUp,
@@ -20,6 +21,10 @@ const TROMSO = { latitude: 69.65, longitude: 18.96 };
 const LONGYEARBYEN = { latitude: 78.22, longitude: 15.64 };
 // The sunrise equation is correct to within a few minutes, so the tests allow 10 minutes.
 const TEN_MINUTES_IN_HOURS = 10 / 60;
+
+// Where the sun stands in the picture.
+const getSunInPicture = (hour, times) =>
+  getPlaceInPicture(getSunPlace(hour, times), times.latitude);
 
 afterEach(() => {
   setShownTimeZone(null);
@@ -116,8 +121,8 @@ describe("a midnight sun", () => {
     // About 3 degrees over the horizon at midnight, and 44 at midday.
     expect(Math.abs(getSunHeight(times.solarNoon + 12, times) - 3.1)).toBeLessThan(0.5);
     expect(Math.abs(getSunHeight(times.solarNoon, times) - times.highestAngle)).toBeLessThan(0.01);
-    expect(getSkyLightPosition(0.5, times).y).toBeGreaterThan(HORIZON_Y - 15);
-    expect(getSkyLightPosition(times.solarNoon, times).y).toBeLessThan(HORIZON_Y - 50);
+    expect(getSunInPicture(0.5, times).y).toBeGreaterThan(HORIZON_Y - 15);
+    expect(getSunInPicture(times.solarNoon, times).y).toBeLessThan(HORIZON_Y - 50);
   });
 
   it("gets the warm light of dusk around midnight and a blue sky at midday", () => {
@@ -156,8 +161,8 @@ describe("a sunset after midnight", () => {
     const times = getTromsoMayTimes();
     expect(isSunUp(0.05, times)).toBe(true);
     expect(getTimeOfDay(0.05, times)).toBe("dusk");
-    const beforeMidnight = getSkyLightPosition(23.95, times);
-    const afterMidnight = getSkyLightPosition(0.05, times);
+    const beforeMidnight = getSunInPicture(23.95, times);
+    const afterMidnight = getSunInPicture(0.05, times);
     expect(Math.abs(afterMidnight.x - beforeMidnight.x)).toBeLessThan(5);
     expect(afterMidnight.x).toBeGreaterThan(beforeMidnight.x);
   });

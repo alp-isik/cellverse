@@ -1,7 +1,7 @@
 // The one menu of the page, in the lower right corner, for every visitor. It is closed until somebody opens it, with
-// its button or with a key, and goes away by itself (see menu-rest.js). It has 4 tabs: Globe and Scene, which share
-// the rows of the time (see world-tab.js, tour-row.js and sky-row.js), Mode, which says how the picture looks (see
-// mode-tab.js and painted-rows.js), and Settings, with the sound, the time format, the keys and About. This file opens
+// its button or with a key, and goes away by itself (see menu-rest.js). It has 3 tabs: Globe and Scene, which share
+// the rows of the time (see world-tab.js, tour-row.js and sky-row.js), and Settings, with the sound and the picture (see
+// painted-rows.js), the time format, the keys and About. This file opens
 // and closes the menu, opens the tabs, switches the view, and handles the keys.
 // The Globe and Scene tabs are also the switch of the view (see globe.js), and the lit one always matches the view on
 // the screen: a change of the view from elsewhere, like a click on a city of the globe, lights the other one. The globe
@@ -13,7 +13,6 @@ import { readSavedFlag, saveFlag } from "../../core/storage.js";
 import { getTestValue } from "../../core/test-values.js";
 import { moveHours } from "../../core/time.js";
 import { setAboutOpen, startAboutRow } from "./about-row.js";
-import { startLookTab, stepLookCellSize, stepLookMode } from "./mode-tab.js";
 import { restWhenIdle, startMenuRest } from "./menu-rest.js";
 import { startPaintedRows } from "./painted-rows.js";
 import { dropWeatherThePlaceLacks, stepWeather } from "./sky-row.js";
@@ -35,13 +34,12 @@ const menuButton = document.getElementById("menu-button");
 // The city search over the place name (see city-search.js).
 const citySearch = document.getElementById("city-search");
 const keysButton = document.getElementById("menu-keys");
-// The 4 tabs of the menu, in the order they stand, and the id of the rows each one shows. Globe and
+// The 3 tabs of the menu, in the order they stand, and the id of the rows each one shows. Globe and
 // Scene share their rows.
-const MENU_TABS = ["globe", "scene", "mode", "settings"];
+const MENU_TABS = ["globe", "scene", "settings"];
 const TAB_ROWS = {
   globe: "world-rows",
   scene: "world-rows",
-  mode: "mode-rows",
   settings: "settings-rows",
 };
 // The open tab, which the arrow keys work in. startMenu sets it to the view on the screen.
@@ -111,7 +109,7 @@ function rememberShownView() {
 }
 
 // The view can change outside the menu: a click on a city of the globe, or "Go to my location". Then the other view
-// tab lights. Runs 5 times per second. With Mode or the settings open, the open tab stays.
+// tab lights. Runs 5 times per second. With the settings open, the open tab stays.
 function followView() {
   const view = getShownView();
   if (view === lastShownView) {
@@ -183,8 +181,6 @@ function handleKey(event) {
   } else if (key === "s") {
     showView("scene");
     openMenuTab("scene");
-  } else if (key === "m") {
-    openMenuTab("mode");
   } else if (key === "o" || key === "i") {
     // Both open the settings tab: O with the settings, I with About (the info).
     openMenuTab("settings");
@@ -202,8 +198,7 @@ function handleKey(event) {
 }
 
 // The arrow keys work in the open tab, also while the menu is closed. Globe and Scene: Left and Right
-// move 1 hour, and in the Scene tab, Up and Down step through the Sky row. Mode: Up and Down pick the
-// mode, Left and Right the cell size. The settings tab has none. In the Globe view, Shift and an
+// move 1 hour, and in the Scene tab, Up and Down step through the Sky row. The settings tab has none. In the Globe view, Shift and an
 // arrow turn the globe, in every tab.
 function handleArrowKey(event) {
   // Stops the page from scrolling.
@@ -215,18 +210,10 @@ function handleArrowKey(event) {
   const steps = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 };
   const step = steps[event.key];
   const isUpOrDown = event.key === "ArrowUp" || event.key === "ArrowDown";
-  if (isViewTab(openTab)) {
-    if (!isUpOrDown) {
-      moveHours(step);
-    } else if (openTab === "scene") {
-      stepWeather(step);
-    }
-  } else if (openTab === "mode") {
-    if (isUpOrDown) {
-      stepLookMode(step);
-    } else {
-      stepLookCellSize(step);
-    }
+  if (isViewTab(openTab) && !isUpOrDown) {
+    moveHours(step);
+  } else if (openTab === "scene") {
+    stepWeather(step);
   }
 }
 
@@ -244,7 +231,7 @@ function turnGlobeWithKey(key) {
   turnViewBy(...steps[key]);
 }
 
-// S, M, O and I open the menu too, if it was closed. G does not: it is the switch of the view.
+// S, O and I open the menu too, if it was closed. G does not: it is the switch of the view.
 function openMenuTab(tabName) {
   showMenuTab(tabName);
   if (menu.hidden) {
@@ -252,7 +239,7 @@ function openMenuTab(tabName) {
   }
 }
 
-// Lights one tab of the menu ("globe", "scene", "mode" or "settings") and shows its rows. It does
+// Lights one tab of the menu ("globe", "scene" or "settings") and shows its rows. It does
 // not change the view (see showView). Only the open tab is in the Tab order. The arrow keys go to the other
 // tabs (see handleTabKey).
 function showMenuTab(tabName) {
@@ -290,8 +277,8 @@ function pickMenuTab(tabName) {
 // The keys on a tab, like the WAI-ARIA tabs pattern with manual activation: Left and Right move the
 // focus to the tab before or after it (around at the ends), Home to the first tab, End to the last
 // one. Enter or Space opens the tab with the focus. Manual, because the Globe and Scene tabs switch
-// the view: with an arrow that opens each tab it passes, Left from Mode would show the scene and then
-// the globe on the way to the Globe tab.
+// the view: with an arrow that opens each tab it passes, Left from Settings would show the scene and
+// then the globe on the way to the Globe tab.
 function handleTabKey(event) {
   const index = MENU_TABS.indexOf(event.target.id.replace("tab-", ""));
   const count = MENU_TABS.length;
@@ -330,7 +317,6 @@ function startMenu() {
   keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));
   startTimeFormatRow();
   startAboutRow();
-  startLookTab();
   startPaintedRows();
   menuButton.addEventListener("click", () => setMenuOpen(menu.hidden));
   document.addEventListener("pointerdown", closeOnPressOutside);
@@ -340,7 +326,7 @@ function startMenu() {
   showActiveButtons();
   updateMenu();
   setInterval(updateMenu, 200);
-  // Once more right after the first frames, when the camera stands on its scene, so the dots and the
+  // Once more right after the first frames, when the scene of the place is known, so the dots and the
   // status show it at once (see getSceneInView in camera.js).
   requestAnimationFrame(() => requestAnimationFrame(updateMenu));
 }

@@ -52,7 +52,7 @@ const MOUNTAINS = { seaKm: FAR, lakeKm: FAR, riverKm: 0.3, reliefM: 1700 };
 const SEASONS = ["spring", "autumn", "winter", "mildWinter"];
 
 function getViewOf(sceneName) {
-  return getPaintedScene(sceneName)?.view.id ?? null;
+  return getPaintedScene(sceneName).view.id;
 }
 
 // A place with no paintings of its own.
@@ -116,8 +116,6 @@ describe("getPaintedScene", () => {
     place.city = { name: "Big", population: 5000000 };
     expect(getPaintedScene("harbour")).toMatchObject({ season: "summer" });
     expect(getViewOf("harbour")).toBe("harbour");
-    hasGraphicsCard.mockReturnValue(false);
-    expect(getViewOf("harbour")).toBe(null);
   });
 
   it("shows the valley between high mountains, and the lake park when a lake lies there", () => {
@@ -154,10 +152,6 @@ describe("getPaintedScene", () => {
     // Mombasa keeps its beach.
     getLandAt.mockReturnValue(FLAT_COAST);
     expect(getViewOf("summer")).toBe("beach");
-    // Without a graphics card there is only the lake park.
-    hasGraphicsCard.mockReturnValue(false);
-    getLandAt.mockReturnValue(INLAND);
-    expect(getViewOf("summerLake")).toBe("lake");
   });
 
   it("shows the rice steps in the hills of the rice lands, also in a city, not on a plain or by the sea", () => {
@@ -197,19 +191,14 @@ describe("getPaintedScene", () => {
     place.city = { name: "Izmir", population: 4300000 };
     expect(getViewOf("winter")).toBe("hills");
     expect(getViewOf("summer")).toBe("beach");
-    // Without a graphics card, the hills are drawn.
-    hasGraphicsCard.mockReturnValue(false);
-    expect(getViewOf("dryHills")).toBe(null);
   });
 
-  it("shows the rainforest from its tower, and draws it without a graphics card", () => {
+  it("shows the rainforest from its tower", () => {
     for (const land of [INLAND, FLAT_COAST, null]) {
       getLandAt.mockReturnValue(land);
       expect(getPaintedScene("rainforest")).toMatchObject({ season: "summer" });
       expect(getViewOf("rainforest")).toBe("rainforest");
     }
-    hasGraphicsCard.mockReturnValue(false);
-    expect(getViewOf("rainforest")).toBe(null);
   });
 
   it("shows the steppe before the dry hills and the forest, also in a big city, and keeps a lake and high mountains", () => {
@@ -245,8 +234,6 @@ describe("getPaintedScene", () => {
         expect(getViewOf(name)).toBe("highland");
       }
     }
-    hasGraphicsCard.mockReturnValue(false);
-    expect(getViewOf("winter")).toBe("lake");
   });
 
   it("shows the tundra before all others: at the sea, by a lake, inland and in a harbour town", () => {
@@ -259,9 +246,6 @@ describe("getPaintedScene", () => {
         expect(getViewOf(name)).toBe("tundra");
       }
     }
-    hasGraphicsCard.mockReturnValue(false);
-    expect(getViewOf("winter")).toBe("lake");
-    expect(getViewOf("summer")).toBe(null);
   });
 
   it("shows the oasis in the 4 scenes of a hot desert, also in a big city by the sea", () => {
@@ -277,8 +261,6 @@ describe("getPaintedScene", () => {
       expect(getPaintedScene(name)).toMatchObject({ season });
       expect(getViewOf(name)).toBe("desert");
     }
-    hasGraphicsCard.mockReturnValue(false);
-    expect(getViewOf("desert")).toBe(null);
   });
 
   it("shows the lake park by a lake, and in a big city in every season but the summer by the sea", () => {
@@ -297,11 +279,17 @@ describe("getPaintedScene", () => {
     expect(getViewOf("winter")).toBe("lake");
   });
 
-  it("needs a graphics card for all but the lake park", () => {
+  it("shows only the sky without a graphics card, at every place and in every season", () => {
     hasGraphicsCard.mockReturnValue(false);
-    getLandAt.mockReturnValue(FJORD);
-    expect(getViewOf("winter")).toBe("lake");
-    expect(getViewOf("summer")).toBe(null);
+    for (const land of [FJORD, FLAT_COAST, BY_A_LAKE, INLAND, MOUNTAINS, null]) {
+      getLandAt.mockReturnValue(land);
+      for (const name of [...SEASONS, "summer", "summerLake", "dryHills", "rainforest", "desert"]) {
+        expect(getViewOf(name)).toBe("sky");
+      }
+    }
+    Object.assign(place, LONDON);
+    expect(getViewOf("autumn")).toBe("sky");
+    expect(getCityScenes()).toBe(null);
   });
 
   it("gives each scene its season", () => {
@@ -310,13 +298,10 @@ describe("getPaintedScene", () => {
     expect(getPaintedScene("summer").season).toBe("summer");
   });
 
-  it("leaves the other scenes drawn, and all of them with ?painted=off", () => {
+  it("shows the same with an old link, from the time of the drawn world and its display modes", () => {
     getLandAt.mockReturnValue(FJORD);
-    for (const name of ["bay", null]) {
-      expect(getPaintedScene(name)).toBe(null);
-    }
-    history.replaceState(null, "", "/?painted=off");
-    expect(getPaintedScene("winter")).toBe(null);
+    history.replaceState(null, "", "/?painted=off&mode=ascii&cell=3&frame&cam=1.5&life=all");
+    expect(getViewOf("winter")).toBe("fjord");
   });
 
   it("shows its own views in London, in every season and also with a lake or the sea near", () => {
@@ -329,10 +314,7 @@ describe("getPaintedScene", () => {
     }
     history.replaceState(null, "", "/?weather=rain");
     expect(getViewOf("autumn")).toBe("thames");
-    hasGraphicsCard.mockReturnValue(false);
-    expect(getViewOf("autumn")).toBe("lake");
     // Oxford is not London.
-    hasGraphicsCard.mockReturnValue(true);
     Object.assign(place, { latitude: 51.752, longitude: -1.258 });
     getLandAt.mockReturnValue(INLAND);
     expect(getViewOf("autumn")).toBe("lake");
@@ -390,17 +372,14 @@ describe("getPaintedScene", () => {
     expect(getViewOf("autumn")).toBe("thames");
   });
 
-  it("has no scenes to choose with ?view= or with the drawn world", () => {
+  it("has no scenes to choose with ?view=", () => {
     getLandAt.mockReturnValue(INLAND);
     Object.assign(place, LONDON);
-    for (const address of ["/?view=thames", "/?painted=off"]) {
-      history.replaceState(null, "", "/");
-      getViewOf("autumn");
-      expect(getCityScenes()).not.toBe(null);
-      history.replaceState(null, "", address);
-      getViewOf("autumn");
-      expect(getCityScenes()).toBe(null);
-    }
+    getViewOf("autumn");
+    expect(getCityScenes()).not.toBe(null);
+    history.replaceState(null, "", "/?view=thames");
+    getViewOf("autumn");
+    expect(getCityScenes()).toBe(null);
   });
 
   it("shows the view of ?view= at every place", () => {

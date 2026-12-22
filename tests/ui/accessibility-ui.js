@@ -90,7 +90,6 @@ describe("the scene", () => {
     const label = await page.getAttribute("#background", "aria-label");
     assert.match(label, /winter/);
     assert.ok(label.includes(START_CITY.country), label);
-    assert.equal(await page.getAttribute("#cells", "aria-hidden"), "true");
   });
 });
 
@@ -106,22 +105,12 @@ describe("the place name", () => {
 });
 
 describe("less motion (prefers-reduced-motion)", () => {
-  // Rain, people and the clock still move: the scene is a living clock. Only the camera stands still.
-  it("does not start a tour from the address, and the tour the visitor starts jumps from scene to scene", async () => {
+  it("does not start a tour from the address, until the visitor starts it", async () => {
     await openPage("?tour=slow&hour=12", { reducedMotion: "reduce" });
     await openMenu();
     assert.equal(await page.getAttribute('[data-tour="paused"]', "aria-pressed"), "true");
     await page.click('[data-tour="slow"]');
-    const positions = [];
-    for (let sample = 0; sample < 10; sample += 1) {
-      positions.push(await importInPage("/src/world/camera.js", "return module.camera.position;"));
-      await page.waitForTimeout(100);
-    }
-    assert.deepEqual(
-      positions.filter((position) => !Number.isInteger(position)),
-      [],
-      "the camera glided",
-    );
+    assert.equal(await page.getAttribute('[data-tour="slow"]', "aria-pressed"), "true");
   });
 });
 
@@ -139,16 +128,13 @@ describe("the menu for screen readers and the keyboard", () => {
     const statusBefore = await page.textContent("#menu-status");
     assert.equal(await page.getAttribute("#tab-globe", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "0");
-    assert.equal(await page.getAttribute("#tab-mode", "tabindex"), "-1");
     assert.equal(await page.getAttribute("#tab-settings", "tabindex"), "-1");
     await page.focus("#tab-scene");
-    // An arrow only moves the focus: the Mode tab does not open, and from Scene to Globe the view
+    // An arrow only moves the focus: the Settings tab does not open, and from Scene to Globe the view
     // does not change.
     await page.keyboard.press("ArrowRight");
-    assert.equal(await getFocusId(), "tab-mode");
-    assert.equal(await getOpenTab(), "tab-scene");
-    await page.keyboard.press("ArrowRight");
     assert.equal(await getFocusId(), "tab-settings");
+    assert.equal(await getOpenTab(), "tab-scene");
     // Around at the end: the first tab.
     await page.keyboard.press("ArrowRight");
     assert.equal(await getFocusId(), "tab-globe");
@@ -180,16 +166,16 @@ describe("the menu for screen readers and the keyboard", () => {
     await page.click("#tab-settings");
     await page.click("#menu-keys");
     assert.equal(await page.getAttribute("#menu-keys", "aria-pressed"), "false");
-    await page.keyboard.press("m");
+    await page.keyboard.press("s");
     assert.equal(await getOpenTab(), "tab-settings");
     await page.reload();
     await openMenu();
-    await page.keyboard.press("m");
+    await page.keyboard.press("o");
     assert.equal(await getOpenTab(), "tab-scene");
     await page.click("#tab-settings");
     await page.click("#menu-keys");
-    await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-mode");
+    await page.keyboard.press("s");
+    assert.equal(await getOpenTab(), "tab-scene");
   });
 
   it("moves the hour slider 1 minute per arrow key, also from 01:39", async () => {
@@ -208,10 +194,10 @@ describe("the menu for screen readers and the keyboard", () => {
     );
   });
 
-  it("moves the focus to the open tab when M hides the button it was on", async () => {
+  it("moves the focus to the open tab when O hides the button it was on", async () => {
     await page.focus("#world-rows button[data-jump=dusk]");
-    await page.keyboard.press("m");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-mode");
+    await page.keyboard.press("o");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-settings");
   });
 
   it("closes the city search when Tab leaves it", async () => {
@@ -242,8 +228,8 @@ describe("the menu for screen readers and the keyboard", () => {
     assert.equal(focusId, "place");
     assert.match(name, /^Tokyo/);
     // The shortcut keys work at once, with the focus still on the place name.
-    await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-mode");
+    await page.keyboard.press("o");
+    assert.equal(await getOpenTab(), "tab-settings");
   });
 
   it("keeps the top of the menu on a low screen (320 x 256)", async () => {
@@ -270,7 +256,7 @@ describe("the menu for screen readers and the keyboard", () => {
 
   it("does not use a key typed in the city search as a shortcut", async () => {
     await page.click("#place");
-    await page.keyboard.type("m");
+    await page.keyboard.type("o");
     assert.equal(await getOpenTab(), "tab-scene");
   });
 
@@ -299,13 +285,7 @@ describe("the menu for screen readers and the keyboard", () => {
 describe("the menu colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
     // The last click opens About, so the credits are checked too.
-    for (const button of [
-      "#tab-globe",
-      "#tab-scene",
-      "#tab-mode",
-      "#tab-settings",
-      "#about-button",
-    ]) {
+    for (const button of ["#tab-globe", "#tab-scene", "#tab-settings", "#about-button"]) {
       await page.click(button);
       const texts = await getTextAndBackgrounds(
         "#menu button, #menu .key, #menu .menu-hint, #menu .menu-label, #menu-status, .menu-credits li",
@@ -318,7 +298,7 @@ describe("the menu colors", () => {
   });
 
   it("keep a tab that is not open, and the menu button, readable under the mouse", async () => {
-    for (const selector of ["#tab-mode", "#menu-button"]) {
+    for (const selector of ["#tab-settings", "#menu-button"]) {
       if (selector === "#menu-button") {
         await page.keyboard.press("h");
       }

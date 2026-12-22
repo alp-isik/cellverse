@@ -33,14 +33,9 @@ const HAIL_WARMEST_FROM = 15;
 // year that the forest stays: its driest month has at least 100 mm less a 25th of the year's rain.
 const RAINFOREST_COLDEST_FROM = 18;
 const RAINFOREST_DRIEST_MM = 60;
-// Palms grow by the sea where the coldest month is this warm or warmer, in degrees C: Nice (9 °C),
-// Barcelona, Lisbon and Sydney have them. Istanbul (6 °C) and London (5 °C) are too cold.
-const PALMS_COLDEST_FROM = 8;
-// A coconut palm needs more: no month under this. Lisbon and Sydney have palms, but no coconuts grow there.
+// Coconut palms grow by the sea where no month is colder than this, in degrees C. Lisbon and Sydney have palms, but no coconuts grow there.
 const COCONUTS_COLDEST_FROM = 18;
 // In Köppen's climates, a summer is hot when its warmest month is this warm or warmer, in degrees C.
-// Stone pines grow on a coast with a hot, dry summer that is too cold for palms, like Istanbul (Köppen's
-// Csa: a hot summer and a dry summer, see hasDrySummer).
 const HOT_SUMMER_FROM = 22;
 // In Köppen's climates, a summer is dry when its driest month has less rain than this, in mm, and less
 // than a third of the wettest winter month.
@@ -365,27 +360,6 @@ export function hasDrySummer(monthTemperatures, monthRain) {
     return true;
   }
   return false;
-}
-
-// The trees on the summer beach with these month means and month rain in mm (or null): "palms" in a
-// warm place (see PALMS_COLDEST_FROM), "stonePines" on a coast with a mild winter and a hot, dry
-// summer, like Istanbul (see HOT_SUMMER_FROM), "leafyTrees" where the winter is mild (see
-// MILD_WINTER_ABOVE), like London, and "birch" where the winter is cold, like Oslo.
-export function getBeachTreesWith(monthTemperatures, monthRain = null) {
-  const coldest = Math.min(...monthTemperatures);
-  if (coldest >= PALMS_COLDEST_FROM) {
-    return "palms";
-  }
-  if (coldest <= MILD_WINTER_ABOVE) {
-    return "birch";
-  }
-  if (
-    Math.max(...monthTemperatures) >= HOT_SUMMER_FROM &&
-    hasDrySummer(monthTemperatures, monthRain)
-  ) {
-    return "stonePines";
-  }
-  return "leafyTrees";
 }
 
 // True where coconut palms grow by the sea: every month is warm (see COCONUTS_COLDEST_FROM).

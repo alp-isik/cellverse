@@ -12,7 +12,7 @@ import { getSceneOfSeason } from "../../src/world/camera.js";
 import { setPlaceWaterKind } from "../../src/world/land/water.js";
 import { getSeason } from "../../src/world/season.js";
 import { getMoon } from "../../src/world/sky/almanac.js";
-import { getPlaceSunTimes, getSkyLightPosition } from "../../src/world/sky/sun.js";
+import { getPlaceSunTimes } from "../../src/world/sky/sun.js";
 import { CITIES } from "./cities.js";
 
 const WATERS = { sea: "seaKm", lake: "lakeKm", river: "riverKm" };
@@ -55,8 +55,6 @@ export function getWorldAt(utc, zone = "UTC") {
     hour,
     sunTimes,
     moon: getMoon(now),
-    skyColors: {},
-    lightPosition: getSkyLightPosition(hour, sunTimes),
   };
   const state = getPaintedState(painted, sky, 0, true);
   return {

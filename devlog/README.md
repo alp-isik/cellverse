@@ -10,6 +10,11 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The northern lights are patches with rays that jump up and fade.
 - When the weather service does not answer, the sky has the usual clouds of the month. The menu offers no snow in July.
 
+## 2026-12-22: One look
+
+- The old world that was drawn in code is gone, with its display modes like ASCII and Dots. Every place shows a painting or its real sky.
+- A PC without a graphics card shows the real sky everywhere, and a browser that cannot draw it says so. The quality and the camera moved into Settings.
+
 ## 2026-12-22: Snow, rain and fog where they belong
 
 ![Damstredet in the snow, Karl Johans gate on a rainy evening, Primrose Hill in fog, and the Thames with its pier](images/snow-rain-fog.jpg)

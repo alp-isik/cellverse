@@ -4,7 +4,7 @@
 // For testing, ?weather=rain in the address (or the Sky row in the menu) picks a weather. A number is a code of the weather
 // service, like ?weather=51 for light drizzle.
 // Without the network, the sky is the usual one of the month, and calm (getUsualLook). The weather in words is in ui/weather-line.js,
-// the weather in the scene in weather-in-scene.js.
+// the weather in the picture in painted/painted-state.js.
 
 import { isObject } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";

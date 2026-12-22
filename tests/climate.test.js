@@ -6,7 +6,6 @@ import { getPlaceSeasons } from "../src/place/climate.js";
 import {
   hasCoolSummerWith,
   isLeafyForestWith,
-  getBeachTreesWith,
   hasCoconutPalmsWith,
   hasDrySummer,
   isHighLandWith,
@@ -157,36 +156,6 @@ describe("hasCoconutPalmsWith", () => {
     expect(hasCoconutPalmsWith(MONTH_TEMPERATURES.singapore)).toBe(true);
     expect(hasCoconutPalmsWith(MONTH_TEMPERATURES.sydney)).toBe(false);
     expect(hasCoconutPalmsWith(MONTH_TEMPERATURES.istanbul)).toBe(false);
-  });
-});
-
-describe("getBeachTreesWith", () => {
-  it("gives palms to Singapore and Sydney, where the coldest month is 8 °C or warmer", () => {
-    expect(getBeachTreesWith(MONTH_TEMPERATURES.singapore)).toBe("palms");
-    expect(getBeachTreesWith(MONTH_TEMPERATURES.sydney)).toBe("palms");
-  });
-
-  it("gives leafy trees to Istanbul and Vancouver, with a mild winter, while the rain is not known", () => {
-    expect(getBeachTreesWith(ERA5_CLIMATES.istanbul.temperatures)).toBe("leafyTrees");
-    expect(getBeachTreesWith(ERA5_CLIMATES.vancouver.temperatures)).toBe("leafyTrees");
-  });
-
-  it("gives a stone pine to Istanbul, with a hot, dry summer", () => {
-    expect(getBeachTreesWith(ERA5_CLIMATES.istanbul.temperatures, ERA5_RAIN.istanbul)).toBe(
-      "stonePines",
-    );
-  });
-
-  it("gives leafy trees to Vancouver (a cool summer) and Tokyo (a wet summer)", () => {
-    expect(getBeachTreesWith(ERA5_CLIMATES.vancouver.temperatures, ERA5_RAIN.vancouver)).toBe(
-      "leafyTrees",
-    );
-    expect(getBeachTreesWith(TOKYO.temperatures, TOKYO.rain)).toBe("leafyTrees");
-  });
-
-  it("gives a birch to Oslo and Tromsø, with a cold winter", () => {
-    expect(getBeachTreesWith(MONTH_TEMPERATURES.oslo)).toBe("birch");
-    expect(getBeachTreesWith(MONTH_TEMPERATURES.tromso)).toBe("birch");
   });
 });
 

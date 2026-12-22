@@ -28,6 +28,8 @@ The land and the climate of a place pick its painting. No painting shows where i
 
 33 big cities have a painted skyline on the horizon, in the views with room for it. 19 of them, like New York, Tokyo and Paris, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
 
+A PC without a graphics card shows the real sky at every place, because the paintings need the card. A browser without WebGL 2 shows only the light of the hour, and says so.
+
 ## Cities of their own
 
 A city can have paintings of its real places. The light and the weather pick one, and 2 arrows or a swipe go through them.
