@@ -23,8 +23,8 @@ import { isAuroraPlace } from "../src/world/sky/aurora.js";
 import { getSkyColors } from "../src/world/sky/sky-colors.js";
 import {
   getPlaceInPicture,
-  getSkyLightPosition,
   getSunHeight,
+  getSunPlace,
   getSunTimes,
   isSunUp,
   wrapHour,
@@ -51,6 +51,10 @@ function getHourOf(crossings, isRising) {
   const found = crossings.find((crossing) => crossing.isRising === isRising);
   return found === undefined ? null : getCurrentHour(found.time);
 }
+
+// Where the sun stands in the picture.
+const getSunInPicture = (hour, times) =>
+  getPlaceInPicture(getSunPlace(hour, times), times.latitude);
 
 // Runs check(date, hour, sunTimes) for every hour of every 9th day of the year at a place.
 function forManyHours({ zone, latitude, longitude }, check) {
@@ -184,8 +188,8 @@ describe("the sun", () => {
       setShownTimeZone(day.zone);
       const { noon } = getDay(day);
       const times = getSunTimes(noon, day.latitude, day.longitude);
-      const morning = getSkyLightPosition(times.solarNoon - 2, times);
-      const afternoon = getSkyLightPosition(times.solarNoon + 2, times);
+      const morning = getSunInPicture(times.solarNoon - 2, times);
+      const afternoon = getSunInPicture(times.solarNoon + 2, times);
       const { azimuth } = getSunAt(
         getShownDate(...day.date.split("-").map((part, i) => part - (i === 1)), times.solarNoon),
         day.latitude,
@@ -206,7 +210,7 @@ describe("the sun", () => {
       for (let hour = 8; hour < 13; hour += 1 / 30) {
         const date = getShownDate(2026, month, day, hour);
         if (getSunAt(date, 59.91, 10.75).azimuth >= 150) {
-          return getSkyLightPosition(hour, getSunTimes(date, 59.91, 10.75)).x;
+          return getSunInPicture(hour, getSunTimes(date, 59.91, 10.75)).x;
         }
       }
       throw new Error("The sun was not in the south east");

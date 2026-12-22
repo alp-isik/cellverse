@@ -141,7 +141,7 @@ export function placeShade(textCanvas, newBoxes, size) {
 }
 
 // Runs right after each drawing (see frame-loop.js): only then the graphics card still has the picture. paintedCanvas:
-// the painted view under #background, or null. topCanvas: the display mode or the painted globe over both, or null. kind: what shows, like
+// the painted view under #background, or null. topCanvas: the painted globe over both, or null. kind: what shows, like
 // "globe 26": another kind is another picture, so the shade follows at once.
 export function updateShade(paintedCanvas, topCanvas, kind) {
   const now = performance.now();

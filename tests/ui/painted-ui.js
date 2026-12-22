@@ -13,22 +13,32 @@ function waitForPaintedView() {
   return page.waitForSelector(".painted-view:not([hidden])", { state: "attached" });
 }
 
-// The scene that shows is a drawn one: #background has a picture in its corner. Over a painted view it is empty.
-function isDrawnSceneShown() {
+// The plain sky shows while there is no painting: #background has a picture in its corner. Over a painted view it is empty.
+function isPlainSkyShown() {
   return page.evaluate(() => {
     const canvas = document.getElementById("background");
     return canvas.getContext("2d").getImageData(2, 2, 1, 1).data[3] === 255;
   });
 }
 
-async function waitUntilDrawn(isDrawn) {
+async function waitForPlainSky(isWanted) {
   for (let tries = 0; tries < 100; tries++) {
-    if ((await isDrawnSceneShown()) === isDrawn) {
+    if ((await isPlainSkyShown()) === isWanted) {
       return;
     }
     await page.waitForTimeout(100);
   }
-  throw new Error(isDrawn ? "The drawn scene did not come." : "The painted view did not come.");
+  throw new Error(isWanted ? "The plain sky did not come." : "The painted view did not come.");
+}
+
+// A browser with no WebGL 2 at all.
+function takeWebGlAway() {
+  return page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...more) {
+      return kind === "webgl2" ? null : getContext.call(this, kind, ...more);
+    };
+  });
 }
 
 // The scenes of Oslo in the order of the arrows (see src/painted/cities/cities.js).
@@ -69,29 +79,36 @@ describe("a painted view", () => {
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
   });
 
-  it("shows the drawn beach in summer without a graphics card", async () => {
+  it("is the sky in every season without a graphics card, also in the desert", async () => {
     await openPage("?season=winter&hour=12", { withPaintedViews: true });
     await showVancouver();
-    await waitForPaintedView();
-    await waitUntilDrawn(false);
-    await page.keyboard.press("2");
-    await waitUntilDrawn(true);
-    await page.keyboard.press("3");
-    await waitUntilDrawn(false);
-  });
-
-  it("keeps the desert drawn", async () => {
+    for (const key of ["3", "2"]) {
+      await page.keyboard.press(key);
+      await page.waitForSelector("[data-view=sky]:not([hidden])", { state: "attached" });
+      await waitForPlainSky(false);
+      assert.equal(await page.locator(".painted-view").count(), 1);
+    }
+    assert.equal(await page.isVisible("#no-picture-note"), false);
     await openPage("?season=summer&hour=12&climate=desert", { withPaintedViews: true });
-    await waitUntilDrawn(true);
+    await page.waitForSelector("[data-view=sky]:not([hidden])", { state: "attached" });
   });
 
-  it("keeps the camera still when the season changes", async () => {
-    await openPage("?season=winter&hour=12", { withPaintedViews: true });
-    await waitForPaintedView();
-    await page.keyboard.press("3");
-    await page.waitForTimeout(300);
-    const position = await importInPage("/src/world/camera.js", "return module.camera.position");
-    assert.ok(Number.isInteger(position), `the camera is at ${position}`);
+  it("says so in a browser with no WebGL 2, and the clock, the menu and the globe work", async () => {
+    const errors = [];
+    await openWindow({ withPaintedViews: true });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await takeWebGlAway();
+    await page.goto(getServerUrl() + "?season=winter&hour=12");
+    await waitForPlainSky(true);
+    await page.waitForSelector("#no-picture-note", { state: "visible", timeout: 15000 });
+    assert.match(await page.textContent("#no-picture-note"), /WebGL 2/);
+    assert.match(await page.textContent("#clock-text"), /^12:0\d:\d\d$/);
+    await page.keyboard.press("o");
+    assert.equal(await page.isVisible("#settings-rows"), true);
+    await page.keyboard.press("g");
+    await page.waitForSelector("#no-picture-note", { state: "hidden" });
+    assert.equal(await page.locator(".painted-view").count(), 0);
+    assert.deepEqual(errors, []);
   });
 
   it("covers the window on an upright phone, with the title on it", async () => {
@@ -105,11 +122,11 @@ describe("a painted view", () => {
     assert.equal(await page.isVisible("#place"), true);
   });
 
-  it("leaves the drawn scene when its art does not load", async () => {
+  it("leaves the plain sky when its art does not load", async () => {
     const errors = [];
     await openPage("?season=winter&hour=12");
     page.on("pageerror", (error) => errors.push(error.message));
-    await waitUntilDrawn(true);
+    await waitForPlainSky(true);
     assert.equal(await page.locator(".painted-view").count(), 0);
     assert.deepEqual(errors, []);
   });
@@ -132,7 +149,7 @@ describe("a painted view", () => {
     await page.goto(
       getServerUrl() + "?season=summer&hour=12&view=fjord&webgl=software&quality=pixel",
     );
-    await waitUntilDrawn(true);
+    await waitForPlainSky(true);
     await page.waitForSelector("[data-view=fjord]:not([hidden])", { state: "attached" });
     assert.ok(fails < 0);
   });
@@ -182,7 +199,7 @@ describe("a painted view", () => {
     await page.keyboard.press("g");
     await waitForPaintedView();
     await page.waitForFunction(() => !document.documentElement.classList.contains("globe-shown"));
-    await waitUntilDrawn(false);
+    await waitForPlainSky(false);
   });
 });
 

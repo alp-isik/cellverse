@@ -117,18 +117,18 @@ describe("the title", () => {
         const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
         return data.reduce((most, value, i) => (i % 4 === 3 ? Math.max(most, value) : most), 0);
       });
-    await openPage("?season=winter&hour=12&climate=mild&painted=off&weather=snow");
+    await openPage("?season=winter&hour=12&weather=snow");
     await page.waitForTimeout(1500);
     const onSnow = await getStrongest();
-    await openPage("?season=winter&hour=1&painted=off");
+    await openPage("?season=winter&hour=1");
     await page.waitForTimeout(1500);
     const atNight = await getStrongest();
-    assert.ok(onSnow > 100, `${onSnow} on snow`);
+    assert.ok(onSnow > 100, `${onSnow} in snow`);
     assert.ok(atNight < 60, `${atNight} at night`);
   });
 
   it("leaves the picture around the text as it is", async () => {
-    await openPage("?season=winter&hour=12&climate=mild&painted=off&weather=snow");
+    await openPage("?season=winter&hour=12&weather=snow");
     await page.waitForTimeout(1500);
     // The darkest spot in the strip between the time and the edge of the window, and right of the text.
     const strongest = await page.evaluate(() => {

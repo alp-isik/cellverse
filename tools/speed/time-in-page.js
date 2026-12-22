@@ -1,12 +1,10 @@
 // A module that runs after the clock's own modules (see time-frames.js and ../test-browser.js).
 // It draws FRAME_COUNT frames (?minutes= moves the time between them) and puts the average and the
-// slowest time in the page title, then the average time of the display mode alone (see ui/look.js),
-// 0 in Pixel mode at cell 1, and of a painted view with the graphics card.
+// slowest time in the page title, then the average time until the graphics card has painted the frame too.
 // The first frame fills the caches, so it is drawn before the timing starts.
 
-import { camera } from "../../src/world/camera.js";
 import { drawFrame } from "../../src/world/frame-loop.js";
-import { showLook } from "../../src/ui/look.js";
+import { hasGraphicsCard } from "../../src/painted/painted-pictures.js";
 import { setTestValue } from "../../src/core/test-values.js";
 import { getPageTime, setPageTime } from "../../src/core/time.js";
 import { waitForPaintedGlobe } from "../../src/world/globe/painted-globe.js";
@@ -14,24 +12,18 @@ import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 
 const FRAME_COUNT = 40;
 
-// ?cam= puts the camera at a position, for example 0.5 for the join between summer and autumn.
-// Use it with ?tour=paused, so the camera stays there.
 const timingParams = new URLSearchParams(window.location.search);
-if (timingParams.has("cam")) {
-  camera.position = Number(timingParams.get("cam"));
-}
 
 // ?minutes= moves the page time that many minutes before each frame, so at dawn and dusk the colors
-// change in every frame and the caches draw again, like a fast day (see drawCached in canvas.js).
+// change in every frame, like on a fast day.
 const minutesPerFrame = Number(timingParams.get("minutes") ?? 0);
 
 // The Globe view draws its land only after its maps are read.
-const isPainted = timingParams.get("painted") === "on";
 if (timingParams.has("globe")) {
-  await (isPainted ? waitForPaintedGlobe() : waitForWorldMap());
+  await (hasGraphicsCard() ? waitForPaintedGlobe() : waitForWorldMap());
 }
 // The art of a painted view comes a moment after the page. Then a change of the first pictures still runs.
-if (isPainted && !timingParams.has("globe")) {
+if (!timingParams.has("globe")) {
   while (document.querySelector(".painted-view:not([hidden])") === null) {
     await new Promise(requestAnimationFrame);
   }
@@ -60,12 +52,6 @@ for (let i = 0; i < FRAME_COUNT; i++) {
 const averageTime = frameTimes.reduce((sum, time) => sum + time, 0) / FRAME_COUNT;
 const slowestTime = Math.max(...frameTimes);
 
-const lookStart = performance.now();
-for (let i = 0; i < FRAME_COUNT; i++) {
-  showLook();
-}
-const lookTime = (performance.now() - lookStart) / FRAME_COUNT;
-
 // The time of a frame of a painted view or globe until the graphics card has painted it: to read a pixel back waits for it.
 let cardTime = 0;
 const paintedCanvas = document.querySelector(
@@ -80,5 +66,5 @@ if (paintedCanvas !== null) {
   }
   cardTime = (performance.now() - cardStart) / FRAME_COUNT;
 }
-const times = [averageTime, slowestTime, lookTime, cardTime];
+const times = [averageTime, slowestTime, cardTime];
 document.title = "SPEED " + times.map((time) => time.toFixed(1)).join(" ");

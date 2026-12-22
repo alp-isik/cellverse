@@ -1,5 +1,5 @@
-// The cast: every painted person, animal and thing as a puppet, dressed and in the pose of the moment. The two engines take
-// the parts from here: whole/ draws them on the graphics card (puppets.js), the lake with the processor (flat.js).
+// The cast: every painted person, animal and thing as a puppet, dressed and in the pose of the moment. whole/ draws the
+// parts from here on the graphics card (puppets.js).
 
 import { applyAnimalAct, live } from "./animal-acts.js";
 import { makeAnimal } from "./animal.js";

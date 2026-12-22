@@ -2,6 +2,11 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-22: One look
+
+- The old world that was drawn in code is gone, with its display modes like ASCII and Dots. Every place shows a painting or its real sky.
+- A PC without a graphics card shows the real sky everywhere, and a browser that cannot draw it says so. The quality and the camera moved into Settings.
+
 ## 2026-12-22: Oslo, with 9 scenes
 
 ![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)

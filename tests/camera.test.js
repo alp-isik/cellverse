@@ -1,19 +1,15 @@
-// The camera in a tour: it glides from season to season, but goes in steps where a scene is painted (it has no join)
-// and for a visitor who asked the system for less motion (prefers-reduced-motion). A camera that jumps does not move between the jumps, so the
-// page can draw at the still frame rate (see frame-rate.js).
+// Which scene shows: the one of the season, and in a tour each one in turn. For a visitor who asked the system for less motion
+// (prefers-reduced-motion), a tour from the address waits.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { getTestValue } from "../src/core/test-values.js";
 import {
-  camera,
-  getSceneAt,
   getSceneInView,
-  getSeasonNearCamera,
-  getSeasonShareInView,
-  isCameraMoving,
+  getSeasonInView,
+  pauseTourFromAddress,
   updateCamera,
 } from "../src/world/camera.js";
-import { isPaintedScene } from "../src/painted/painted-scenes.js";
-import { SCENES } from "../src/world/scenes/scene-table.js";
+import { SEASON_OF_SCENE } from "../src/world/season.js";
 
 function askForLessMotion(isAsked) {
   vi.stubGlobal("matchMedia", (query) => ({
@@ -21,109 +17,62 @@ function askForLessMotion(isAsked) {
   }));
 }
 
-function startTour(address = "/?tour=slow&painted=off") {
-  history.replaceState(null, "", address);
-  updateCamera("autumn", 0);
-  updateCamera("autumn", 1);
+function getSceneAt(season, time) {
+  updateCamera(season, time);
+  return getSceneInView();
 }
 
-describe("isCameraMoving in a tour", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    history.replaceState(null, "", "/");
-  });
-
-  it("is true while the tour glides", () => {
-    askForLessMotion(false);
-    startTour();
-    expect(isCameraMoving()).toBe(true);
-  });
-
-  it("is false while the tour jumps for a visitor who asked for less motion", () => {
-    askForLessMotion(true);
-    startTour();
-    expect(isCameraMoving()).toBe(false);
-  });
-
-  it("is false while the tour stands on a painted scene, and the tour steps to the next one after 20 seconds", () => {
-    askForLessMotion(false);
-    startTour("/?tour=slow");
-    const first = getSceneInView();
-    expect(isPaintedScene(first)).toBe(true);
-    expect(isCameraMoving()).toBe(false);
-    updateCamera("autumn", 19.5);
-    expect(getSceneInView()).toBe(first);
-    updateCamera("autumn", 20.5);
-    expect(getSceneInView()).not.toBe(first);
-    expect(Number.isInteger(camera.position)).toBe(true);
-    expect(isCameraMoving()).toBe(false);
-  });
+afterEach(() => {
+  vi.unstubAllGlobals();
+  history.replaceState(null, "", "/");
+  // Ends the tour.
+  updateCamera("autumn", 0);
 });
 
-describe("the camera on the way to another season", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    history.replaceState(null, "", "/");
+describe("a tour", () => {
+  it("goes to the next scene after 20 seconds, and around", () => {
+    history.replaceState(null, "", "/?tour=slow");
+    const first = getSceneAt("autumn", 0);
+    expect(SEASON_OF_SCENE[first]).toBe("autumn");
+    expect(getSceneAt("autumn", 19.5)).toBe(first);
+    const others = [20.5, 40.5, 60.5].map((time) => getSceneAt("autumn", time));
+    expect(new Set([first, ...others]).size).toBe(4);
+    expect(getSceneAt("autumn", 80.5)).toBe(first);
   });
 
-  it("slides between two drawn scenes, and is there at once when one of them is painted", () => {
-    askForLessMotion(false);
-    history.replaceState(null, "", "/?painted=off");
+  it("says the season of its scene, not the one of the date", () => {
+    history.replaceState(null, "", "/?tour=fast");
     updateCamera("autumn", 0);
-    updateCamera("autumn", 9);
-    updateCamera("winter", 10);
-    updateCamera("winter", 11);
-    expect(isCameraMoving()).toBe(true);
-    updateCamera("winter", 20);
+    updateCamera("autumn", 5.5);
+    expect(getSeasonInView(new Date(2026, 9, 15, 12))).toBe("winter");
+  });
 
-    history.replaceState(null, "", "/");
-    updateCamera("autumn", 30);
-    expect(isCameraMoving()).toBe(false);
-    expect(SCENES[getSceneInView()].season).toBe("autumn");
+  it("goes on from the scene that shows when its speed changes, and stays there while it waits", () => {
+    history.replaceState(null, "", "/?tour=slow");
+    updateCamera("autumn", 0);
+    const second = getSceneAt("autumn", 21);
+    history.replaceState(null, "", "/?tour=fast");
+    expect(getSceneAt("autumn", 22)).toBe(second);
+    const third = getSceneAt("autumn", 27.5);
+    expect(third).not.toBe(second);
+    history.replaceState(null, "", "/?tour=paused");
+    expect(getSceneAt("autumn", 90)).toBe(third);
+  });
+
+  it("from the address waits for a visitor who asked for less motion", () => {
+    history.replaceState(null, "", "/?tour=slow");
+    askForLessMotion(false);
+    pauseTourFromAddress();
+    expect(getTestValue("tour")).toBe("slow");
+    askForLessMotion(true);
+    pauseTourFromAddress();
+    expect(getTestValue("tour")).toBe("paused");
   });
 });
 
-// The sky follows the camera: the northern lights of winter fade in as the camera slides onto winter.
-describe("getSeasonShareInView and getSeasonNearCamera", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    history.replaceState(null, "", "/");
-  });
-
-  // The index of winter in the ring of the test place: summer, autumn, winter and spring.
-  function getWinterIndex() {
-    askForLessMotion(false);
-    updateCamera("winter", 0);
-    for (let index = 0; index < 4; index++) {
-      if (SCENES[getSceneAt(index)].season === "winter") {
-        return index;
-      }
-    }
-    throw new Error("The test place has no winter.");
-  }
-
-  it("is 1 on winter, a half in the middle of the join, and 0 on the next season", () => {
-    const winterIndex = getWinterIndex();
-    camera.position = winterIndex;
-    expect(getSeasonShareInView("winter", new Date())).toBe(1);
-    camera.position = winterIndex - 0.5;
-    expect(getSeasonShareInView("winter", new Date())).toBe(0.5);
-    camera.position = winterIndex - 1;
-    expect(getSeasonShareInView("winter", new Date())).toBe(0);
-    expect(getSeasonShareInView(SCENES[getSceneAt(winterIndex - 1)].season, new Date())).toBe(1);
-  });
-
-  it("counts the short way around the ring", () => {
-    const winterIndex = getWinterIndex();
-    camera.position = winterIndex + 4 - 0.25;
-    expect(getSeasonShareInView("winter", new Date())).toBe(0.75);
-  });
-
-  it("gives the season of the scene closest to the camera, also during a slide", () => {
-    const winterIndex = getWinterIndex();
-    camera.position = winterIndex - 0.4;
-    expect(getSeasonNearCamera(new Date())).toBe("winter");
-    camera.position = winterIndex - 0.6;
-    expect(getSeasonNearCamera(new Date())).not.toBe("winter");
+describe("another season", () => {
+  it("shows at once", () => {
+    expect(SEASON_OF_SCENE[getSceneAt("autumn", 0)]).toBe("autumn");
+    expect(SEASON_OF_SCENE[getSceneAt("winter", 0.1)]).toBe("winter");
   });
 });

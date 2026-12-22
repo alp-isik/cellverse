@@ -169,8 +169,8 @@ describe("the keys after a press on the hour slider", () => {
     assert.equal(await page.evaluate(() => document.activeElement.id), "menu-hour");
     await page.keyboard.press("Space");
     assert.equal(await page.getAttribute('[data-speed="0"]', "aria-pressed"), "true");
-    await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-mode");
+    await page.keyboard.press("o");
+    assert.equal(await getOpenTab(), "tab-settings");
   });
 });
 
@@ -208,19 +208,18 @@ describe("a season in the address", () => {
 });
 
 describe("the tour", () => {
-  it("shows the season the camera shows in the status line, not the season of the date", async () => {
+  it("shows the season of its scene in the status line, not the season of the date", async () => {
     await page.goto(getServerUrl() + "?tour=fast&hour=12");
     await openMenu();
-    // Waits until the camera shows another season than the date has, then checks the status line.
+    // Waits until the tour shows another season than the date has, then checks the status line.
     const readSeasons = () =>
       page.evaluate(async () => {
         const { getSceneInView } = await import("/src/world/camera.js");
-        const { SCENES } = await import("/src/world/scenes/scene-table.js");
-        const { getSeason } = await import("/src/world/season.js");
+        const { SEASON_OF_SCENE, getSeason } = await import("/src/world/season.js");
         const { getPageTime } = await import("/src/core/time.js");
         const sceneInView = getSceneInView();
         return {
-          seasonInView: sceneInView === null ? null : SCENES[sceneInView].season,
+          seasonInView: sceneInView === null ? null : SEASON_OF_SCENE[sceneInView],
           dateSeason: getSeason(getPageTime()),
         };
       });
@@ -232,7 +231,7 @@ describe("the tour", () => {
     assert.notEqual(
       seasons.seasonInView,
       seasons.dateSeason,
-      "the camera did not leave the season of the date",
+      "the tour did not leave the season of the date",
     );
     // The status line follows 5 times per second.
     await page.waitForFunction(

@@ -1,4 +1,4 @@
-// The place names, and the one skyline rule for every place.
+// The place names, and which place counts as a big city.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -9,7 +9,7 @@ import {
   getCoordinatesLabel,
   toPlainLetters,
 } from "../src/place/geocoding.js";
-import { isBigCity } from "../src/world/city/skyline.js";
+import { isBigCity } from "../src/place/place.js";
 
 // A fetch that answers with this JSON.
 function fetchAnswering(answer) {
