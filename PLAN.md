@@ -42,7 +42,8 @@ One at a time, and only when it is as good as the rest.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.
-- **Small cards with the time of other places. Quiet music,** off at the start.
+- **Pin places:** put a pin on the globe for each friend or family member who lives elsewhere, with a name of your own. The globe shows the time, the light and the weather at all pins at once, and a click goes down into that place. The pins stay in the browser, never in the address or on a server.
+- **Quiet music,** off at the start.
 - **Clearer code,** when a file is open anyway: 3 things are called season, 2 functions `lightUp`, and `waterAt` in `sea.js` and `surf.js` is long.
 
 ## Decisions
