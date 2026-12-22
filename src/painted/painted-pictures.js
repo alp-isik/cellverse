@@ -12,9 +12,12 @@ import { makeWholeScene } from "./whole/scene.js";
 import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
 
 const background = document.getElementById("background");
-// What is loaded or on its way, by view and quality: { canvas, scene, failures, failedAt }. scene is null until the art
-// is here.
+// What is loaded or on its way, by view and quality: { canvas, scene, failures, failedAt, wantedAt }. scene is null until
+// the art is here. wantedAt: when a frame asked for it last.
 const pictures = new Map();
+// The tour of a place has up to 3 views. So many stay ready. Each view holds about 50 MB of the graphics card, and a browser
+// takes only 16 of them, a phone fewer: the one that nobody asked for the longest time goes.
+const MOST_READY = 3;
 let shownPicture = null;
 let lastDrawnMs = 0;
 // Without the graphics card the processor paints each pixel, so it draws only some pictures a second.
@@ -75,7 +78,7 @@ async function makePiecesScene(view, quality, canvas) {
 async function load(view, quality) {
   const key = view.id + " " + quality;
   const failures = pictures.get(key)?.failures ?? 0;
-  const entry = { canvas: null, scene: null, failures, failedAt: null };
+  const entry = { canvas: null, scene: null, failures, failedAt: null, wantedAt: performance.now() };
   pictures.set(key, entry);
   try {
     const canvas = document.createElement("canvas");
@@ -89,10 +92,8 @@ async function load(view, quality) {
     Object.assign(entry, { canvas, scene });
     background.before(canvas);
     // The browser can take the graphics card away, for example after a sleep. Then the view starts again.
-    canvas.addEventListener("webglcontextlost", () => {
-      canvas.remove();
-      pictures.delete(key);
-    });
+    canvas.addEventListener("webglcontextlost", () => forget(key, entry));
+    giveBackOldPictures();
   } catch (error) {
     // The drawn scene shows, and a later try can bring the art (see hasPaintedFailed).
     console.warn("The painted view did not load. " + error.message);
@@ -101,11 +102,33 @@ async function load(view, quality) {
   }
 }
 
+function forget(key, entry) {
+  entry.canvas.remove();
+  // The view can be on its way again already.
+  if (pictures.get(key) === entry) {
+    pictures.delete(key);
+  }
+}
+
+// Only a lost context gives its memory back at once.
+function giveBackOldPictures() {
+  const ready = [...pictures]
+    .filter(([, { scene }]) => scene !== null)
+    .sort(([, a], [, b]) => b.wantedAt - a.wantedAt);
+  for (const [key, entry] of ready.slice(MOST_READY)) {
+    forget(key, entry);
+    entry.canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+}
+
 // The picture of a view in the picked quality: { canvas, scene }, or null while its art is on its way. It starts the
 // loading, and starts it again some time after a failure. While another quality loads, the old one stays.
 function getPicture(view) {
   const quality = getShownQuality();
   const entry = pictures.get(view.id + " " + quality);
+  if (entry !== undefined) {
+    entry.wantedAt = performance.now();
+  }
   if (entry?.scene) {
     return entry;
   }

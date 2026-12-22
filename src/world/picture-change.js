@@ -32,6 +32,14 @@ export function showKind(kind, realTime, canChange) {
   }
 }
 
+// True after the first scene, drawn or painted.
+export function hasShownScene() {
+  if (shown === null) {
+    return false;
+  }
+  return true;
+}
+
 export function isPictureChanging() {
   if (startTime === null) {
     return false;

@@ -2,7 +2,13 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { importInPage, openPage, useTestPage } = require("./test-page.js");
+const {
+  getServerUrl,
+  importInPage,
+  openPage,
+  openWindow,
+  useTestPage,
+} = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -87,6 +93,45 @@ describe("a painted view", () => {
     await waitUntilDrawn(true);
     assert.equal(await page.locator(".painted-view").count(), 0);
     assert.deepEqual(errors, []);
+  });
+
+  it("loads only the view of the place on the first visit", async () => {
+    // Cihanbeyli, on the steppe. Before its land and climate are read, the place could be anything.
+    await openWindow({ withPaintedViews: true });
+    await page.addInitScript(() => {
+      localStorage.setItem("digitalClockPlace", '{"latitude":38.66,"longitude":32.92}');
+    });
+    const loaded = new Set();
+    page.on("request", (request) => {
+      const view = /painted\/views\/(\w+)\/pixel\/.*webp/.exec(request.url());
+      if (view !== null && request.resourceType() === "fetch") {
+        loaded.add(view[1]);
+      }
+    });
+    await page.goto(getServerUrl() + "?hour=12&webgl=software&quality=pixel");
+    await page.waitForSelector("[data-view=steppe]:not([hidden])", { state: "attached" });
+    assert.deepEqual([...loaded], ["steppe"]);
+  });
+
+  it("gives the memory of old views back to the graphics card", async () => {
+    await openPage("?season=winter&hour=12&webgl=software&quality=pixel&view=lake", {
+      withPaintedViews: true,
+    });
+    const showView = async (view) => {
+      await importInPage("/src/core/test-values.js", 'module.setTestValue("view", value)', view);
+      await page.waitForSelector(`[data-view=${view}]:not([hidden])`, { state: "attached" });
+    };
+    for (const view of ["lake", "fjord", "steppe", "tundra", "valley"]) {
+      await showView(view);
+    }
+    const getViews = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".painted-view")].map(({ dataset }) => dataset.view).sort(),
+      );
+    assert.deepEqual(await getViews(), ["steppe", "tundra", "valley"]);
+    // An old one comes back when it is needed again.
+    await showView("lake");
+    assert.deepEqual(await getViews(), ["lake", "tundra", "valley"]);
   });
 
   it("comes after the flight from the globe", async () => {

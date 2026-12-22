@@ -43,6 +43,10 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     artScale: art.painting.width / WIDTH,
     water: view.water,
   });
+  // The graphics card has its own copy of the pictures now.
+  for (const picture of Object.values(art)) {
+    picture.close?.();
+  }
   const stage = makeStage(art.list.pieces);
   const life = view.makeLife({ stage, art, screen });
   // Where the sky ends and the sun goes down. In a valley that is not the horizon of the floor.

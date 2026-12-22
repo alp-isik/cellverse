@@ -25,6 +25,7 @@ import {
 import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
 import { prefersLessMotion } from "../core/device.js";
 import { askForRealLocation, place } from "../place/place.js";
+import { getPlaceKey } from "../core/place-cache.js";
 import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
 import { drawBirds } from "./life/birds.js";
 import { dimLightBehindClouds, drawClouds, drawWeatherClouds } from "./sky/clouds.js";
@@ -85,6 +86,7 @@ import { playSound } from "../painted/sound.js";
 import {
   clearChangingPixels,
   clearDrawnPicture,
+  hasShownScene,
   isPictureChanging,
   showKind,
 } from "./picture-change.js";
@@ -154,7 +156,13 @@ function drawSkyLayer(sky, time) {
 // While its art is on its way, only the sky of the hour shows. When the art does not load, the drawn scene does.
 function drawPaintedWorld(painted, sky, time, realTime) {
   const isGlobeFull = getGlobeShareOnScreen() >= 1;
-  if (!isPaintedReady(painted.view) || (!isSceneOfPlaceReady() && isPaintedNew(realTime))) {
+  const isWaiting = isWaitingForFacts(realTime);
+  if (isWaiting && hasShownScene() && getGlobeShareOnScreen() === 0) {
+    // The last picture stays.
+    return;
+  }
+  // The first half comes first: isPaintedReady starts to load the art of a view, and a guess can be the wrong view.
+  if (isWaiting || !isPaintedReady(painted.view)) {
     drawSky(sky.skyColors);
     ctx.fillStyle = sky.skyColors.bands.at(-1);
     ctx.fillRect(0, HORIZON_Y, WIDTH, HEIGHT - HORIZON_Y);
@@ -181,14 +189,20 @@ function drawPaintedWorld(painted, sky, time, realTime) {
   playSound(state, picture.info);
 }
 
-// The facts of the place come in a moment after the page opens. The first painted picture waits a moment for them, so
-// it does not start in a season that the place does not have.
-let firstPaintedTime = null;
-const WAIT_FOR_FACTS_SECONDS = 1.5;
+// The facts of a place come in a moment after the page opens, or after the place changes. A painted picture waits for
+// them, but not for long: without them, the view and the season are a guess.
+const WAIT_FOR_FACTS_SECONDS = 4;
+let waiting = { placeKey: "", since: 0 };
 
-function isPaintedNew(realTime) {
-  firstPaintedTime ??= realTime;
-  if (realTime - firstPaintedTime < WAIT_FOR_FACTS_SECONDS) {
+function isWaitingForFacts(realTime) {
+  if (arePlaceFactsRead()) {
+    return false;
+  }
+  const placeKey = getPlaceKey(place.latitude, place.longitude);
+  if (placeKey !== waiting.placeKey) {
+    waiting = { placeKey, since: realTime };
+  }
+  if (realTime - waiting.since < WAIT_FOR_FACTS_SECONDS) {
     return true;
   }
   return false;
@@ -271,14 +285,19 @@ function showLandOfPlace() {
   );
 }
 
-// True when the facts the scene of the place needs are in: the land and the climate from the files of
-// the page. The live services (the weather, the OpenStreetMap water) can take seconds, so they do not
-// count. The first call for a new place starts reading its files.
-function isSceneOfPlaceReady() {
+// True when the land and the climate of the place are read from the files of the page. The live services (the weather,
+// the OpenStreetMap water) can take seconds, so they do not count. The first call for a new place starts reading its
+// files.
+function arePlaceFactsRead() {
   if (getLandAt(place.latitude, place.longitude) === null) {
     return false;
   }
-  if (!isClimateFileRead(place.latitude, place.longitude)) {
+  return isClimateFileRead(place.latitude, place.longitude);
+}
+
+// True when the scene of the place can be drawn: its facts are in, and the art of its painted view, if it has one.
+function isSceneOfPlaceReady() {
+  if (!arePlaceFactsRead()) {
     return false;
   }
   const painted = getPaintedScene(getSceneOfSeason(getSeason(getPageTime())));
