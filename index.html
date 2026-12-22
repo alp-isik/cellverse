@@ -29,6 +29,8 @@
     <link rel="stylesheet" href="src/styles/title.css" />
     <link rel="stylesheet" href="src/styles/city-search.css" />
     <link rel="stylesheet" href="src/styles/test-sheets.css" />
+    <link rel="stylesheet" href="src/styles/glass.css" />
+    <link rel="stylesheet" href="src/styles/corner.css" />
     <link rel="stylesheet" href="src/styles/menu.css" />
     <link rel="stylesheet" href="src/styles/menu-rows.css" />
     <link rel="stylesheet" href="src/styles/small-screens.css" />
@@ -112,354 +114,321 @@
          zooms into the city and opens its scene (see ui/globe-city-buttons.js). -->
     <div id="globe-cities" role="group" aria-label="Cities on the globe"></div>
 
-    <!-- The arrows through the scenes of a city with more than one painting (see ui/scene-switch.js). -->
-    <div id="scene-switch" class="glass" role="group" aria-label="Scenes of this city" hidden>
-      <button id="scene-previous" type="button" aria-label="Previous scene" title="Previous scene">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
-      </button>
-      <span id="scene-count"></span>
-      <button id="scene-next" type="button" aria-label="Next scene" title="Next scene">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
-      </button>
-    </div>
     <span id="scene-message" class="visually-hidden" role="status"></span>
 
-    <!-- Out to the globe, and back into the place (see ui/globe-button.js). -->
-    <button id="globe-button" class="glass round-button" type="button">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <g class="to-globe">
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
-        </g>
-        <g class="to-place">
-          <path d="M12 20.5s-6.5-5.7-6.5-10.4a6.5 6.5 0 0 1 13 0c0 4.7-6.5 10.4-6.5 10.4Z" />
-          <circle cx="12" cy="10" r="2.3" />
-        </g>
-      </svg>
-    </button>
-
-    <!-- The one menu, for everything (see ui/menu/menu.js). It is closed until somebody opens it, with this
-         button or with H, and goes away by itself. -->
-    <button
-      id="menu-button"
-      class="glass round-button"
-      type="button"
-      aria-controls="menu"
-      aria-expanded="false"
-      aria-label="Menu"
-      title="Menu (H)"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
-        <circle cx="16" cy="8" r="2.5" />
-        <circle cx="8" cy="16" r="2.5" />
-      </svg>
-    </button>
-    <section id="menu" class="glass" aria-label="Menu" hidden>
-      <!-- 3 tabs: Globe and Scene, which also switch the view and share their rows (see world-tab.js), and
-           Settings. -->
-      <div class="menu-tabs" role="tablist" aria-label="Menu">
-        <button
-          class="menu-tab"
-          role="tab"
-          type="button"
-          id="tab-globe"
-          aria-selected="false"
-          tabindex="-1"
-          aria-controls="world-rows"
-          title="The Earth from space. Drag it, or Shift and the arrow keys, to turn it."
-        >
-          Globe <span class="key" aria-hidden="true">G</span>
+    <!-- The controls in the lower right corner, always in this order. The word of a button (its aria-label) shows on hover and
+         focus (see corner.css). They rest with the menu (see ui/menu/menu-rest.js). -->
+    <div id="corner">
+      <!-- The arrows through the scenes of the place (see ui/scene-switch.js). -->
+      <div id="scene-switch" class="glass" role="group" aria-label="Scenes" hidden>
+        <button id="scene-previous" type="button" aria-label="Previous scene">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
         </button>
-        <button
-          class="menu-tab"
-          role="tab"
-          type="button"
-          id="tab-scene"
-          aria-selected="true"
-          tabindex="0"
-          aria-controls="world-rows"
-          title="The place on the ground"
-        >
-          Scene <span class="key" aria-hidden="true">S</span>
-        </button>
-        <button
-          class="menu-tab"
-          role="tab"
-          type="button"
-          id="tab-settings"
-          aria-selected="false"
-          tabindex="-1"
-          aria-controls="settings-rows"
-          title="The sound, the picture, the clock, the keys, and who made it"
-        >
-          Settings <span class="key" aria-hidden="true">O</span>
+        <span id="scene-count"></span>
+        <button id="scene-next" type="button" aria-label="Next scene">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
         </button>
       </div>
-      <!-- The rows of all tabs lie on top of each other, and only the open tab shows, so every tab is as
-           tall as the tallest one, and the tab row does not jump (see menu.css). -->
-      <div class="menu-tab-rows">
-        <!-- The Globe and Scene tabs share these rows. The globe hides the rows that only change the scene
-             (.scene-only): they stand last and keep their room, so both tabs are as tall. -->
-        <div class="menu-rows" id="world-rows" role="tabpanel" aria-labelledby="tab-scene">
-          <!-- The date, the season and the time of day, then the weather. -->
-          <div class="menu-status">
-            <p id="menu-status">
-              <span id="menu-date-time"></span> <span id="menu-season-time"></span>
-            </p>
-            <p id="menu-weather" class="menu-hint" hidden>
-              <canvas id="weather-icon" width="11" height="7" aria-hidden="true"></canvas>
-              <span id="menu-weather-text"></span>
-            </p>
-            <p id="menu-sun-times" class="visually-hidden"></p>
+      <!-- To the visitor's own place (see ui/home-button.js). -->
+      <button id="home-button" class="glass round-button" type="button" aria-label="My location">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="6.5" />
+          <circle class="dot" cx="12" cy="12" r="2.4" />
+          <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+        </svg>
+      </button>
+      <!-- Up to the globe, and back down to the place (see ui/globe-button.js). -->
+      <button
+        id="globe-button"
+        class="glass round-button"
+        type="button"
+        aria-label="Up to the globe"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="to-globe">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17" />
+          </g>
+          <g class="to-place">
+            <path d="M3 18.5 9.5 8l4 6.3L16 11l5 7.5Z" />
+            <circle cx="17.5" cy="6.5" r="1.8" />
+          </g>
+        </svg>
+      </button>
+      <!-- The one menu (see ui/menu/menu.js). It is closed until somebody opens it, with this button or with H, and goes away by
+           itself. -->
+      <button
+        id="menu-button"
+        class="glass round-button"
+        type="button"
+        aria-controls="menu"
+        aria-expanded="false"
+        aria-label="Menu"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
+          <circle cx="16" cy="8" r="2.5" />
+          <circle cx="8" cy="16" r="2.5" />
+        </svg>
+      </button>
+    </div>
+    <!-- Why the own place cannot show (see ui/home-button.js). -->
+    <p id="home-message" class="glass" role="status"></p>
+    <section id="menu" class="glass" aria-label="Menu" hidden>
+      <!-- One page for the scene, the time, the season and the weather, and behind "More" what few people use. Both lie on top of
+           each other, so the menu keeps its height (see menu.css). -->
+      <div class="menu-page" id="menu-main">
+        <!-- The date that shows, and the way back when anything is changed (see back-to-now.js). -->
+        <div class="menu-top">
+          <p id="menu-date"></p>
+          <button id="menu-now" type="button" hidden>Back to now</button>
+        </div>
+        <!-- Small pictures of the scenes of the place, and of the other landscapes (see scene-row.js). -->
+        <div id="scene-row">
+          <div class="scene-groups">
+            <button type="button" data-group="own"></button>
+            <button type="button" data-group="lands">Landscapes</button>
           </div>
-          <!-- The hour as a line of the day (see day-line.js). The minute of the day, so an arrow key on it
-               moves 1 minute. It is a loop: a drag or a key past an end goes on into the next day or the day
-               before (see hour-slider.js). -->
+          <div id="scene-strip" role="group" aria-label="Scene"></div>
+        </div>
+        <!-- The hour as a line of the day (see day-line.js). The minute of the day, so an arrow key on it moves 1 minute. It is a
+             loop: a drag or a key past an end goes on into the next day or the day before (see hour-slider.js). -->
+        <div id="time-row">
           <div id="day-line">
             <input id="menu-hour" type="range" min="0" max="1439" aria-label="Hour of the day" />
           </div>
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Time</span>
-            <div class="menu-options">
-              <!-- Now goes back to the real date, time and season, at normal speed, with the tour off. -->
-              <button id="menu-now" type="button" title="Key 0: the real date, time and season">
-                Now
-              </button>
-              <div class="menu-options" role="group" aria-label="Time of day">
-                <button type="button" data-jump="dawn">Dawn</button>
-                <button type="button" data-jump="day">Day</button>
-                <button type="button" data-jump="dusk">Dusk</button>
-                <button type="button" data-jump="night">Night</button>
-              </div>
-            </div>
+          <p id="menu-sun-times" class="visually-hidden"></p>
+          <div class="menu-choices" role="group" aria-label="Time of day">
+            <button type="button" data-jump="now">Now</button>
+            <button type="button" data-jump="dawn">Dawn</button>
+            <button type="button" data-jump="day">Day</button>
+            <button type="button" data-jump="dusk">Dusk</button>
+            <button type="button" data-jump="night">Night</button>
           </div>
-          <!-- How fast the clock and the day and night run. The tour is separate, so it can run while the day
-               stands still. -->
+        </div>
+        <div class="menu-choices scene-only" role="group" aria-label="Season">
+          <button type="button" data-season="spring">Spring</button>
+          <button type="button" data-season="summer">Summer</button>
+          <button type="button" data-season="autumn">Autumn</button>
+          <button type="button" data-season="winter">Winter</button>
+        </div>
+        <!-- Real is the weather at the place now (see weather-row.js). -->
+        <div id="weather-row" class="scene-only" role="group" aria-label="Weather">
+          <button type="button" data-weather="">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 7v5.2l3.3 2M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z" /></svg
+            >Now
+          </button>
+          <button type="button" data-weather="clear">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Clear
+          </button>
+          <button type="button" data-weather="cloudy">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Partly
+            cloudy
+          </button>
+          <button type="button" data-weather="overcast">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Cloudy
+          </button>
+          <button type="button" data-weather="fog">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Fog
+          </button>
+          <button type="button" data-weather="rain">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Rain
+          </button>
+          <button type="button" data-weather="snow">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Snow
+          </button>
+          <button type="button" data-weather="storm">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Storm
+          </button>
+          <button type="button" data-weather="hail">
+            <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Hail
+          </button>
+        </div>
+        <p class="menu-hint globe-only">
+          Drag the Earth to turn it<span class="key-tip"
+            >, or hold Shift and press an arrow key</span
+          >. Click a city to fly there.
+        </p>
+        <div class="menu-end">
+          <button id="menu-more" type="button" aria-expanded="false" aria-controls="menu-extra">
+            More
+          </button>
+        </div>
+      </div>
+      <div class="menu-page" id="menu-extra" role="group" aria-label="More" hidden>
+        <div class="settings-list" id="settings-list">
+          <!-- How fast the clock and the day and night run. The tour is separate, so it can run while the day stands still. -->
           <div class="menu-row">
             <span class="menu-label" aria-hidden="true">Speed</span>
             <div class="menu-options" role="group" aria-label="Speed of the day">
-              <button type="button" data-speed="0" title="Key Space">Pause</button>
-              <button type="button" data-speed="1" title="The real time">Real</button>
+              <button type="button" data-speed="0">Pause</button>
+              <button type="button" data-speed="1">Real</button>
               <button type="button" data-speed="60" title="1 minute per second">1 min/s</button>
               <button type="button" data-speed="600" title="10 minutes per second">10 min/s</button>
               <button type="button" data-speed="3600" title="1 hour per second">1 h/s</button>
             </div>
           </div>
-          <div class="menu-row scene-only first-scene-row">
-            <span class="menu-label" aria-hidden="true">Season</span>
-            <div class="menu-options" role="group" aria-label="Season">
-              <button type="button" data-season="spring" title="Key 1">Spring</button>
-              <button type="button" data-season="summer" title="Key 2">Summer</button>
-              <button type="button" data-season="autumn" title="Key 3">Autumn</button>
-              <button type="button" data-season="winter" title="Key 4">Winter</button>
-            </div>
-          </div>
-          <!-- The tour goes through all scenes of the place (see tour-row.js). -->
-          <div class="menu-row scene-only">
+          <!-- The tour goes through the scenes of the place (see tour-row.js). -->
+          <div class="menu-row">
             <span class="menu-label" aria-hidden="true">Tour</span>
             <div class="menu-options" role="group" aria-label="Tour">
-              <button type="button" data-tour="" title="Key T">Off</button>
-              <button type="button" data-tour="paused" title="Stays where it is">Pause</button>
-              <button type="button" data-tour="slow" title="20 seconds per season">Slow</button>
-              <button type="button" data-tour="fast" title="5 seconds per season">Fast</button>
-            </div>
-          </div>
-          <!-- Real is the real weather at the place (see sky-row.js). -->
-          <div class="menu-row scene-only">
-            <span class="menu-label" aria-hidden="true">Sky</span>
-            <div class="menu-options" role="group" aria-label="Weather">
-              <button type="button" data-weather="" title="The weather at the place now">
-                Real
+              <button type="button" data-tour="">Off</button>
+              <button type="button" data-tour="slow" title="A new scene every 20 seconds">
+                Slow
               </button>
-              <button type="button" data-weather="clear">Clear</button>
-              <button type="button" data-weather="cloudy">Cloudy</button>
-              <button type="button" data-weather="overcast">Overcast</button>
-              <button type="button" data-weather="fog">Fog</button>
-              <button type="button" data-weather="rain">Rain</button>
-              <button type="button" data-weather="snow">Snow</button>
-              <button type="button" data-weather="storm">Storm</button>
-              <button type="button" data-weather="hail">Hail</button>
+              <button type="button" data-tour="fast" title="A new scene every 5 seconds">
+                Fast
+              </button>
             </div>
           </div>
-          <p class="menu-hint globe-only">
-            Drag the Earth to turn it<span class="key-tip"
-              >, or hold Shift and press an arrow key</span
-            >. Click a city to fly there.
+          <div class="menu-row">
+            <span class="menu-label" aria-hidden="true">Sound</span>
+            <div class="menu-options" role="group" aria-label="Sound">
+              <button type="button" data-sound="off">Off</button>
+              <button type="button" data-sound="on">On</button>
+            </div>
+          </div>
+          <!-- How the paintings look (see painted-rows.js). -->
+          <div class="menu-row">
+            <span class="menu-label" aria-hidden="true">Quality</span>
+            <div class="menu-options" role="group" aria-label="Quality of the painted scenes">
+              <button type="button" data-quality="fine" title="1280 x 720 pixels">Fine</button>
+              <button type="button" data-quality="pixel" title="640 x 360 pixels">Pixel</button>
+            </div>
+          </div>
+          <div class="menu-row">
+            <span class="menu-label" aria-hidden="true">Camera</span>
+            <div class="menu-options" role="group" aria-label="Camera of the painted scenes">
+              <button type="button" data-camera="still">Still</button>
+              <button type="button" data-camera="drift" title="A slow look from side to side">
+                Slow drift
+              </button>
+            </div>
+          </div>
+          <!-- The time format of the clock and the menu (see ui/visitor-format.js and time-format-row.js). -->
+          <div class="menu-row">
+            <span class="menu-label" aria-hidden="true">Clock</span>
+            <div class="menu-options" role="group" aria-label="Time format">
+              <button
+                type="button"
+                data-time-format="auto"
+                title="The style of the country of your time zone"
+              >
+                Auto
+              </button>
+              <button type="button" data-time-format="24h">24 h</button>
+              <button type="button" data-time-format="12h">12 h</button>
+            </div>
+          </div>
+          <!-- Keys turns the single-key shortcuts off and on (WCAG 2.1.4, see menu.js). -->
+          <div class="menu-row">
+            <span class="menu-label" aria-hidden="true">Keys</span>
+            <div class="menu-options">
+              <button
+                id="menu-keys"
+                type="button"
+                aria-label="Single-key shortcuts"
+                aria-pressed="true"
+              >
+                On
+              </button>
+            </div>
+          </div>
+          <p class="menu-hint key-tip">
+            H menu, G globe, N and P next and previous scene, 0 back to now, 1 to 4 the seasons,
+            Left and Right 1 hour, Up and Down the weather, Space pause, T tour.
           </p>
         </div>
-        <!-- The settings, and About in their place (see about-row.js). -->
-        <div
-          class="menu-rows"
-          id="settings-rows"
-          role="tabpanel"
-          aria-labelledby="tab-settings"
-          hidden
-        >
-          <div class="settings-list" id="settings-list">
-            <div class="menu-row">
-              <span class="menu-label" aria-hidden="true">Sound</span>
-              <div class="menu-options" role="group" aria-label="Sound">
-                <button type="button" data-sound="off">Off</button>
-                <button
-                  type="button"
-                  data-sound="on"
-                  title="Wind, water, rain and an owl, in the painted scenes"
-                >
-                  On
-                </button>
-              </div>
-            </div>
-            <!-- How the paintings look (see painted-rows.js). -->
-            <div class="menu-row">
-              <span class="menu-label" aria-hidden="true">Quality</span>
-              <div class="menu-options" role="group" aria-label="Quality of the painted scenes">
-                <button type="button" data-quality="fine" title="1280 x 720 pixels">Fine</button>
-                <button type="button" data-quality="pixel" title="640 x 360 pixels">Pixel</button>
-              </div>
-            </div>
-            <div class="menu-row">
-              <span class="menu-label" aria-hidden="true">Camera</span>
-              <div class="menu-options" role="group" aria-label="Camera of the painted scenes">
-                <button type="button" data-camera="still">Still</button>
-                <button type="button" data-camera="drift" title="A slow look from side to side">
-                  Slow drift
-                </button>
-              </div>
-            </div>
-            <!-- The time format of the clock and the menu (see ui/visitor-format.js and time-format-row.js). -->
-            <div class="menu-row">
-              <span class="menu-label" aria-hidden="true">Clock</span>
-              <div class="menu-options" role="group" aria-label="Time format">
-                <button
-                  type="button"
-                  data-time-format="auto"
-                  title="The style of the country of your time zone"
-                >
-                  Auto
-                </button>
-                <button type="button" data-time-format="24h" title="24-hour time, like 15:45">
-                  24 h
-                </button>
-                <button type="button" data-time-format="12h" title="12-hour time, like 3:45 PM">
-                  12 h
-                </button>
-              </div>
-            </div>
-            <!-- Keys turns the single-key shortcuts off and on (WCAG 2.1.4, see menu.js). -->
-            <div class="menu-row">
-              <span class="menu-label" aria-hidden="true">Keys</span>
-              <div class="menu-options">
-                <button
-                  id="menu-keys"
-                  type="button"
-                  aria-label="Single-key shortcuts"
-                  aria-pressed="true"
-                >
-                  On
-                </button>
-              </div>
-            </div>
-            <p class="menu-hint key-tip">
-              H menu, G globe, S scene, O settings, I about. Left and Right: 1 hour. Up and Down:
-              the sky. Space: pause, 0: now, 1 to 4: the seasons, T: the tour.
-            </p>
-          </div>
-          <!-- Who made the clock, and the sources of the data. The data licenses ask for a credit on the page
-               (see tools/land/README.md). -->
-          <ul class="menu-credits" id="about-credits" hidden>
-            <li class="maker">
-              Made by Alp Işık:
-              <span class="credit"
-                ><a href="https://github.com/alp-isik" target="_blank" rel="noopener"
-                  >GitHub</a
-                ></span
-              >
-            </li>
-            <li>
-              Weather, climate and city search:
-              <span class="credit"
-                ><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC
-                BY 4.0)</span
-              >
-            </li>
-            <li>
-              Climate:
-              <span class="credit"
-                >Contains modified
-                <a href="https://doi.org/10.24381/cds.f17050d7" target="_blank" rel="noopener"
-                  >Copernicus Climate Change Service information</a
-                >
-                (ERA5, CC BY 4.0)</span
-              >
-            </li>
-            <li>
-              Place names:
-              <span class="credit"
-                ><a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener"
-                  >BigDataCloud</a
-                ></span
-              >
-            </li>
-            <li>
-              Land and city lights:
-              <span class="credit"
-                ><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener"
-                  >Natural Earth</a
-                >,</span
-              >
-              <span class="credit"
-                ><a
-                  href="https://www.hydrosheds.org/products/hydrolakes"
-                  target="_blank"
-                  rel="noopener"
-                  >HydroLAKES</a
-                >
-                (CC BY 4.0),</span
-              >
-              <span class="credit"
-                ><a
-                  href="https://www.ncei.noaa.gov/products/etopo-global-relief-model"
-                  target="_blank"
-                  rel="noopener"
-                  >NOAA ETOPO 2022</a
-                ></span
-              >
-            </li>
-            <li>
-              Water near the place:
-              <span class="credit"
-                >©
-                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
-                  >OpenStreetMap</a
-                >
-                contributors (ODbL)</span
-              >
-            </li>
-            <li>
-              Font of the title:
-              <span class="credit"
-                ><a
-                  href="https://github.com/indestructible-type/Jost"
-                  target="_blank"
-                  rel="noopener"
-                  >Jost</a
-                >
-                (OFL 1.1)</span
-              >
-            </li>
-          </ul>
-          <div class="menu-row about-row">
-            <button
-              id="about-button"
-              type="button"
-              aria-expanded="false"
-              aria-controls="about-credits"
-              title="Key I: who made it, and where the data comes from"
+        <!-- Who made the clock, and the sources of the data. The data licenses ask for a credit on the page
+             (see tools/land/README.md). -->
+        <ul class="menu-credits" id="about-credits" hidden>
+          <li class="maker">
+            Made by Alp Işık:
+            <span class="credit"
+              ><a href="https://github.com/alp-isik" target="_blank" rel="noopener">GitHub</a></span
             >
-              About
-            </button>
-          </div>
+          </li>
+          <li>
+            Weather, climate and city search:
+            <span class="credit"
+              ><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC
+              BY 4.0)</span
+            >
+          </li>
+          <li>
+            Climate:
+            <span class="credit"
+              >Contains modified
+              <a href="https://doi.org/10.24381/cds.f17050d7" target="_blank" rel="noopener"
+                >Copernicus Climate Change Service information</a
+              >
+              (ERA5, CC BY 4.0)</span
+            >
+          </li>
+          <li>
+            Place names:
+            <span class="credit"
+              ><a href="https://www.bigdatacloud.com/" target="_blank" rel="noopener"
+                >BigDataCloud</a
+              ></span
+            >
+          </li>
+          <li>
+            Land and city lights:
+            <span class="credit"
+              ><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener"
+                >Natural Earth</a
+              >,</span
+            >
+            <span class="credit"
+              ><a
+                href="https://www.hydrosheds.org/products/hydrolakes"
+                target="_blank"
+                rel="noopener"
+                >HydroLAKES</a
+              >
+              (CC BY 4.0),</span
+            >
+            <span class="credit"
+              ><a
+                href="https://www.ncei.noaa.gov/products/etopo-global-relief-model"
+                target="_blank"
+                rel="noopener"
+                >NOAA ETOPO 2022</a
+              ></span
+            >
+          </li>
+          <li>
+            Water near the place:
+            <span class="credit"
+              >©
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+                >OpenStreetMap</a
+              >
+              contributors (ODbL)</span
+            >
+          </li>
+          <li>
+            Font of the title:
+            <span class="credit"
+              ><a href="https://github.com/indestructible-type/Jost" target="_blank" rel="noopener"
+                >Jost</a
+              >
+              (OFL 1.1)</span
+            >
+          </li>
+        </ul>
+        <div class="menu-end">
+          <button id="menu-back" type="button">Back</button>
+          <button
+            id="about-button"
+            type="button"
+            aria-expanded="false"
+            aria-controls="about-credits"
+          >
+            About
+          </button>
         </div>
       </div>
     </section>

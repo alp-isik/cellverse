@@ -1,4 +1,4 @@
-// The rows of the settings tab for the paintings: Sound, Quality and Camera (see
+// The rows for the paintings behind More in the menu: Sound, Quality and Camera (see
 // painted/painted-settings.js and painted/sound.js). The sound is off at every start: a browser gives sound only after
 // a click.
 

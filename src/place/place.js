@@ -1,6 +1,6 @@
 // The place the page shows: the default city at the start (see start-city.js), then the visitor's own place when the browser gives it,
 // with its name and its city from the geocoding API. The browser asks the visitor for the location only
-// after a click on the house next to the place name (see ui/home-button.js), never at load.
+// after a click on "My location" (see ui/home-button.js), never at load.
 
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
 import { isObject, isOnEarth } from "../core/checks.js";
@@ -65,19 +65,6 @@ function savePlace(answer) {
 export function hasSavedPlace() {
   const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
   if (savedPlace === null || savedPlace === "declined") {
-    return false;
-  }
-  return true;
-}
-
-// True when the browser can still ask the visitor for the location: it has the question, and nothing
-// is saved, no place and no "no". Only then a click on the house on the start place asks (see
-// ui/home-button.js).
-export function canAskForLocation() {
-  if (!navigator.geolocation) {
-    return false;
-  }
-  if (readSavedJson(SAVED_PLACE_KEY, isSavedPlace) !== null) {
     return false;
   }
   return true;
@@ -188,9 +175,10 @@ async function askAgainIfAllowed() {
 }
 
 // Asks the browser for the visitor's location. If the permission is not given yet, the browser asks the
-// visitor. onFound runs when the page has moved to the visitor's place.
-export function askBrowserForLocation(onFound = () => {}) {
+// visitor. onFound runs when the page has moved to the visitor's place, and onFail(isDenied) when the browser gives none.
+export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
   if (!navigator.geolocation) {
+    onFail(false);
     return;
   }
 
@@ -220,6 +208,7 @@ export function askBrowserForLocation(onFound = () => {}) {
       if (error.code === error.PERMISSION_DENIED) {
         savePlace("declined");
       }
+      onFail(error.code === error.PERMISSION_DENIED);
     },
   );
 }

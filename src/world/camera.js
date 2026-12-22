@@ -15,6 +15,8 @@ let ring = [];
 let shownIndex = null;
 // The tour that runs: { startIndex, startTime, secondsPerScene }, or null.
 let tour = null;
+// How many times the tour that runs went on.
+let tourSteps = 0;
 
 // Returns the tour speed from the address: "slow", "fast", "paused", or null when there is no tour.
 export function getTourSpeed() {
@@ -33,6 +35,11 @@ export function isTourMode() {
     return true;
   }
   return false;
+}
+
+// The arrows through the scenes of a city follow it (see ui/scene-switch.js).
+export function getTourSteps() {
+  return tourSteps;
 }
 
 // Runs once when the page starts (see frame-loop.js).
@@ -93,6 +100,7 @@ export function updateCamera(season, time) {
   // A paused tour stays where it is.
   if (speed === null || speed === "paused") {
     tour = null;
+    tourSteps = 0;
     return;
   }
   // A new tour, or a new tour speed, goes on from the scene that shows now.
@@ -100,6 +108,6 @@ export function updateCamera(season, time) {
   if (tour === null || tour.secondsPerScene !== secondsPerScene) {
     tour = { startIndex: shownIndex, startTime: time, secondsPerScene };
   }
-  const steps = Math.floor((time - tour.startTime) / secondsPerScene);
-  shownIndex = (tour.startIndex + steps) % ring.length;
+  tourSteps = Math.floor((time - tour.startTime) / secondsPerScene);
+  shownIndex = (tour.startIndex + tourSteps) % ring.length;
 }

@@ -1,9 +1,9 @@
-// The time format row of the settings tab (see menu.js): Auto, 24 h or 12 h, for the clock and every
+// The time format row behind More in the menu (see menu.js): Auto, 24 h or 12 h, for the clock and every
 // time in the menu. Auto follows the country of the visitor's time zone. The pick and its saved
 // value are in visitor-format.js.
 
 import { getTimeFormat, setTimeFormat } from "../visitor-format.js";
-import { showWorldTab } from "./world-tab.js";
+import { showTimeRow } from "./time-row.js";
 
 const timeFormatButtons = document.querySelectorAll("[data-time-format]");
 
@@ -15,12 +15,11 @@ function showTimeFormatButtons() {
   });
 }
 
-// The clock follows at its next update, a tenth of a second later (see title.js). The status line,
-// the sun times and the hour slider follow at once.
+// The clock follows at its next update, a tenth of a second later (see title.js). The line of the day follows at once.
 function pickTimeFormat(timeFormat) {
   setTimeFormat(timeFormat);
   showTimeFormatButtons();
-  showWorldTab();
+  showTimeRow();
 }
 
 export function startTimeFormatRow() {

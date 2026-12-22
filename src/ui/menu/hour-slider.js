@@ -1,4 +1,4 @@
-// The hour slider of the Globe and Scene tabs (see world-tab.js): it lies over the picture of the day line (see
+// The hour slider of the menu (see time-row.js): it lies over the picture of the day line (see
 // day-line.js). It is a loop: past 23:59 it goes on at 00:00 of the next day, and back past 00:00 to the day before. The
 // browser's own slider stops at the ends, so this file handles the drag and the arrow keys.
 
