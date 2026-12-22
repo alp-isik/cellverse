@@ -44,7 +44,7 @@ The browser remembers them all.
 
 ### The settings tab
 
-- **Sound**: the wind, the water, the rain, crickets and an owl of the painted scenes. It is off at every start.
+- **Sound**: the wind, the water, the rain, the thunder and crickets of the painted scenes, and at the lake the boat that touches the jetty. It is off at every start.
 - **Auto / 24 h / 12 h**: the time format of the title, the menu and the line of the day. Auto follows the country of your time zone: Europe/Oslo gives 15:45, °C and km/h, also in an en-US browser, and a US zone gives 3:45 PM, °F and mph. A time zone with no country, like UTC, falls back to the browser language. The units (°C or °F, km/h or mph) always follow Auto; 24 h and 12 h change only the time.
 - **Keys**: turns the single-key shortcuts off and on.
 - **About** (at the bottom): who made it and the data sources, in place of the settings. Press it again for the settings.

@@ -44,7 +44,7 @@ In this order. Each item with "plan first" needs a plan before the build.
   - [ ] Then the drawn lake scenes, the drawn beach and the bay go: `bay.js`, `spring.js`, `summer-lake.js`, `summer/`, `autumn.js`, `winter/`, `mild-winter.js`, `harbour.js` and what only they use. Until then they show when the art does not load.
   - [ ] The resident: a cat with fixed spots by the hour (`life/resident.js` is ready).
   - [ ] Painted buildings and landmarks behind the forest, in place of the drawn ones.
-  - [ ] More sounds: birds, ducks, frogs and gulls need recordings. The drawn scenes are quiet.
+  - [ ] More sounds: the owl, birds, ducks, bees, frogs and crickets of the lake are ready in the code and wait for their recordings (CC0, `tools/sound/README.md`). The crickets of now are a stand-in. Other views need their own: gulls, bells, larks. The drawn scenes are quiet.
   - [ ] The North Pole and the open sea of the Arctic have no climate file. When the live service does not answer, they show a beach.
   - [ ] Pieces in the art that nobody draws: the walk of the old sailor, the running marmot and a short streak of cloud. They go when their sheets are cut again.
   - [ ] A place that the visitor leaves goes on loading its art, and the next place waits for the same slow line.
