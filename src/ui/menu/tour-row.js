@@ -1,4 +1,4 @@
-// The Tour row of the Scene tab (see world-tab.js): the tour of the camera (see camera.js). The keys
+// The Tour row of the Scene tab (see world-tab.js): the tour through the scenes of the place (see camera.js). The keys
 // are in menu.js: T starts a slow tour or ends it. The globe hides the row, and opening the globe
 // ends the tour.
 
@@ -7,7 +7,7 @@ import { getTourSpeed, isTourMode } from "../../world/camera.js";
 
 const tourButtons = document.querySelectorAll("[data-tour]");
 
-// In tour mode (?tour=slow or ?tour=fast in the address), the camera glides around the whole world
+// In tour mode (?tour=slow or ?tour=fast in the address), each scene of the place shows in turn
 // (see camera.js). tourSpeed "paused" stops it where it is, and "" ends the tour.
 // The tour does not change the day speed.
 function setTour(tourSpeed) {

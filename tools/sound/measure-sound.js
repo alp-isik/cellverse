@@ -159,7 +159,7 @@ async function main() {
   const server = await startTestServer();
   const browser = await startChrome();
   const page = await newTestPage(browser);
-  await page.goto(server.url + "?hour=12&menu=off&painted=off");
+  await page.goto(server.url + "?hour=12&menu=off&view=sky");
   console.log("moment         level   peak    low  middle  high   life");
   for (const moment of MOMENTS) {
     const text = await page.evaluate(renderMoment, { moment, seconds: SECONDS, rate: RATE });

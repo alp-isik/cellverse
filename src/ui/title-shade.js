@@ -89,8 +89,8 @@ function readBehind({ left, top, width, height }, layers) {
 }
 
 // Runs right after each drawing (see frame-loop.js): only then the graphics card still has the picture. paintedCanvas:
-// the painted view under #background, or null. topCanvas: the display mode or the painted globe over both, or null. kind:
-// what shows, like "globe 26": another kind is another picture, so the title follows at once.
+// the painted view under #background, or null. topCanvas: the painted globe over both, or null. kind: what shows, like
+// "globe 26": another kind is another picture, so the title follows at once.
 export function updateShade(paintedCanvas, topCanvas, kind) {
   const now = performance.now();
   if (kind === lastKind && now - lastCheckMs < CHECK_SECONDS * 1000) {

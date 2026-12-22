@@ -1,12 +1,10 @@
-// Which season the page shows, and the scenes of the world at the shown place (the table of the scenes
-// is in scene-table.js).
+// Which season the page shows, and the scenes of the shown place. A scene is one part of the year at a place, like "winter" or
+// "dryHills". painted/painted-scenes.js says which painting shows for it.
 // For testing, add ?season=winter to the address.
 
 import { toShownTime } from "../core/time.js";
-import { getTestValue } from "../core/test-values.js";
-import { place } from "../place/place.js";
+import { isBigCity, place } from "../place/place.js";
 import {
-  getBeachTreesAt,
   getPlaceSeasons,
   hasHotDesertAt,
   hasMediterraneanAt,
@@ -16,20 +14,49 @@ import {
   hasSavannaAt,
   hasSteppeAt,
 } from "../place/climate.js";
-import { isBigCity } from "./city/skyline.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
-import { SEASON_ORDER } from "./layout.js";
+import { getShownWaterKind } from "./land/water.js";
 import { getTestSeason } from "./sky/sun.js";
 
-// The more scenes of summer at a place with summer all year, after the beach. Then the world has more
-// than one scene, and the tour moves and shows the place. Each scene shows only where it fits: the harbour in a big city by
-// the sea, the rainforest where every month is warm and wet (see isRainforestWith in climate-rules.js), not in a dry place
-// like Niamey. The bay is not painted: it shows only when all scenes are drawn, so a tour has one look.
+// The seasons in the order of the tour. After spring comes summer again.
+const SEASON_ORDER = ["summer", "autumn", "winter", "spring"];
+
+// The season of each scene.
+export const SEASON_OF_SCENE = {
+  spring: "spring",
+  // By the sea, and away from it.
+  summer: "summer",
+  summerLake: "summer",
+  autumn: "autumn",
+  winter: "winter",
+  mildWinter: "winter",
+  harbour: "summer",
+  rainforest: "summer",
+  dryHills: "summer",
+  desert: "summer",
+  desertSpring: "spring",
+  desertAutumn: "autumn",
+  desertWinter: "winter",
+};
+
+// The names of the scenes that can stand beside another one of their season, for the menu.
+const SCENE_TITLES = {
+  summer: "Beach",
+  harbour: "Harbour",
+  rainforest: "Rainforest",
+  dryHills: "Olive grove",
+};
+// Away from the sea, the summer is named after the water of the place.
+const INLAND_TITLES = { lake: "Lake", river: "River", sea: "Lake", none: "Fields" };
+
+export function getSceneTitle(sceneName) {
+  return SCENE_TITLES[sceneName] ?? INLAND_TITLES[getShownWaterKind()];
+}
+
+// The more scenes of summer at a place with summer all year, after the beach. Then the tour has more than one scene. Each scene
+// shows only where it fits: the harbour in a big city by the sea, the rainforest where every month is warm and wet (see
+// isRainforestWith in climate-rules.js), not in a dry place like Niamey.
 const MORE_SUMMER_SCENES = [
-  {
-    name: "bay",
-    fitsPlace: () => !isPainted() && !isInlandSavanna() && !isInlandRiceTown(),
-  },
   {
     name: "harbour",
     fitsPlace: () => isBigCity(place.city) && isNearTheSea(),
@@ -37,8 +64,8 @@ const MORE_SUMMER_SCENES = [
   { name: "rainforest", fitsPlace: () => hasRainforestAt(place.latitude, place.longitude) },
 ];
 
-// The desert scene of each season, by its name in SCENES. A hot desert looks the same all year, so
-// each season of a desert place shows the desert (see desert.js).
+// The desert scene of each season. A hot desert looks the same all year, so
+// each season of a desert place shows the desert.
 export const DESERT_SCENE_OF_SEASON = {
   spring: "desertSpring",
   summer: "desert",
@@ -105,16 +132,16 @@ const MEDITERRANEAN_SUMMER = {
   summer: ["summer", "dryHills"],
 };
 
-// The scenes of the world for the shown place, by their names in SCENES (see layout.js). One scene for
+// The scenes of the shown place, by their names. One scene for
 // each season the place really has (see climate.js), in the order of SEASON_ORDER. The shown season is
-// always in it, also a test season from ?season=. Until the climate is known, the world has all 4
+// always in it, also a test season from ?season=. Until the climate is known, the place has all 4
 // (or the summer scenes near the equator, see getKnownOrGuessedSeasons).
 // A hot desert gets the desert in every season (DESERT_SCENE_OF_SEASON), and no more scenes. The rain of the few years
 // in the climate grid makes some of the savanna a desert, like Niamey: there the savanna wins. A place
 // with one season gets more scenes of it (getMoreScenesOf). A place with a mild winter gets the mild
-// winter scene in place of the frozen lake, and a place away from the sea the summer lake in place of
+// winter scene, and a place away from the sea the summer lake in place of
 // the beach. A place with a Mediterranean summer gets the dry hills in place of the summer lake, and
-// after the beach by the sea. The lake scenes then follow the water of the place (see water.js).
+// after the beach by the sea.
 export function getPlaceSceneRing(shownSeason) {
   const placeSeasons = getKnownOrGuessedSeasons();
   let seasons = SEASON_ORDER;
@@ -138,11 +165,7 @@ export function getPlaceSceneRing(shownSeason) {
   if (!isNearTheSea()) {
     ring = ring.map((sceneName) => (sceneName === "summer" ? "summerLake" : sceneName));
   }
-  if (
-    hasMediterraneanAt(place.latitude, place.longitude) &&
-    !isInlandSavanna() &&
-    !hasPaintedSteppe()
-  ) {
+  if (hasMediterraneanAt(place.latitude, place.longitude) && !isInlandSavanna() && !hasSteppe()) {
     ring = ring.flatMap((sceneName) => MEDITERRANEAN_SUMMER[sceneName] ?? [sceneName]);
   }
   return ring;
@@ -167,27 +190,14 @@ function isInlandSavanna() {
   return false;
 }
 
-// True for a small place in the rice lands of Asia that is not by the sea.
-function isInlandRiceTown() {
-  if (hasRiceLandAt(place.latitude, place.longitude) && !isBigCity(place.city)) {
-    return !isNearTheSea();
-  }
-  return false;
-}
-
-function isPainted() {
-  return getTestValue("painted") !== "off";
-}
-
-// The summer of Ankara is as dry as the one of Rome, but no olive tree lives through its winter. Only the painted steppe
-// shows it.
-function hasPaintedSteppe() {
-  return isPainted() && hasSteppeAt(place.latitude, place.longitude);
+// The summer of Ankara is as dry as the one of Rome, but no olive tree lives through its winter.
+function hasSteppe() {
+  return hasSteppeAt(place.latitude, place.longitude);
 }
 
 // True for a place in the rainforest that is not by the sea, like Manaus or Kisangani: it shows only the forest.
 function isInlandRainforest() {
-  if (isPainted() && hasRainforestAt(place.latitude, place.longitude) && !isNearTheSea()) {
+  if (hasRainforestAt(place.latitude, place.longitude) && !isNearTheSea()) {
     return true;
   }
   return false;
@@ -220,19 +230,6 @@ function isMildWinterPlace() {
   return false;
 }
 
-// The trees on the summer beach of the shown place (see getBeachTreesWith in climate-rules.js). Until the
-// climate is known, palms near the equator, and a birch elsewhere, like the frozen lake.
-export function getPlaceBeachTrees() {
-  const beachTrees = getBeachTreesAt(place.latitude, place.longitude);
-  if (beachTrees !== null) {
-    return beachTrees;
-  }
-  if (Math.abs(place.latitude) < WARM_ALL_YEAR_LATITUDE) {
-    return "palms";
-  }
-  return "birch";
-}
-
 // True when the shown place has the season, or while its climate is not known.
 export function placeHasSeason(season) {
   const placeSeasons = getKnownOrGuessedSeasons();
@@ -259,4 +256,10 @@ function getCalendarSeason(month) {
     return OPPOSITE_SEASON[season];
   }
   return season;
+}
+
+// The scenes of a season at the shown place, like ["summer", "harbour"] for summer in Singapore. It reads the place, so it is right
+// before the first frame too.
+export function getScenesOfSeason(season) {
+  return getPlaceSceneRing(season).filter((sceneName) => SEASON_OF_SCENE[sceneName] === season);
 }

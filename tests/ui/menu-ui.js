@@ -10,7 +10,9 @@ const {
   openPage,
   openWindow,
   useTestPage,
+  waitForMenu,
   waitForOpenTab,
+  waitForWinterDate,
 } = require("./test-page.js");
 
 let page;
@@ -18,52 +20,11 @@ useTestPage((newPage) => {
   page = newPage;
 });
 
-function getPickedMode() {
-  return page.getAttribute("#look-modes button[aria-pressed=true]", "data-value");
-}
-
-function getPickedCell() {
-  return page.getAttribute("#look-cells button[aria-pressed=true]", "data-value");
-}
-
-describe("the Mode tab", () => {
-  it("keeps the picked cell size when the mode changes", async () => {
-    await page.click("#tab-mode");
-    await page.click('#look-modes button[data-value="ascii"]');
-    await page.click('#look-cells button[data-value="3"]');
-    await page.click('#look-modes button[data-value="braille"]');
-    assert.equal(await getPickedMode(), "braille");
-    assert.equal(await getPickedCell(), "3");
-    await page.click('#look-modes button[data-value="pixel"]');
-    assert.equal(await getPickedCell(), "3");
-  });
-
-  it("keeps the look after a reload", async () => {
-    await page.click("#tab-mode");
-    await page.click('#look-modes button[data-value="dots"]');
-    await page.click('#look-cells button[data-value="2"]');
-    await page.goto(getServerUrl() + "?season=winter&hour=12");
-    assert.equal(await getPickedMode(), "dots");
-    assert.equal(await getPickedCell(), "2");
-  });
-
-  it("shows the grid of the cell size under the rows", async () => {
-    await page.click("#tab-mode");
-    await page.click('#look-modes button[data-value="ascii"]');
-    await page.click('#look-cells button[data-value="2"]');
-    // The scene is 640 x 360 canvas pixels, so cell 2 gives 320 x 180 cells.
-    assert.match(await page.textContent("#look-readout"), /^Grid 320 x 180 = 57 600 cells/);
-  });
-});
-
 describe("the keys", () => {
-  it("opens the Globe tab with G, the Scene tab with S, the Mode tab with M, the settings with O and About with I", async () => {
+  it("opens the Globe tab with G, the Scene tab with S, the settings with O and About with I", async () => {
     assert.equal(await getOpenTab(), "tab-scene");
     const tabs = await page.$$eval('#menu [role="tab"]', (buttons) => buttons.map((b) => b.id));
-    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-mode", "tab-settings"]);
-    await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-mode");
-    assert.equal(await page.isVisible('[data-weather="clear"]'), false);
+    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-settings"]);
     await page.keyboard.press("g");
     assert.equal(await getOpenTab(), "tab-globe");
     assert.equal(
@@ -74,6 +35,7 @@ describe("the keys", () => {
     assert.equal(await getOpenTab(), "tab-settings");
     assert.equal(await page.isVisible("#menu-keys"), true);
     assert.equal(await page.isVisible('[data-time-format="12h"]'), true);
+    assert.equal(await page.isVisible('[data-weather="clear"]'), false);
     assert.equal(await page.isVisible("#about-credits"), false);
     // I opens the same tab with About: the credits in place of the settings.
     await page.keyboard.press("i");
@@ -87,7 +49,7 @@ describe("the keys", () => {
     assert.equal(await page.getAttribute("#about-button", "aria-expanded"), "false");
     assert.equal(await page.isVisible("#about-credits"), false);
     assert.equal(await page.isVisible("#menu-keys"), true);
-    // M, O and I do not change the view.
+    // O and I do not change the view.
     assert.equal(
       await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
       true,
@@ -102,7 +64,7 @@ describe("the keys", () => {
     assert.equal(await page.isVisible('[data-tour="slow"]'), true);
     // G on the globe goes back to the scene, from any tab.
     await page.keyboard.press("g");
-    await page.keyboard.press("m");
+    await page.keyboard.press("o");
     await page.keyboard.press("g");
     assert.equal(await getOpenTab(), "tab-scene");
   });
@@ -138,17 +100,17 @@ describe("the keys", () => {
   });
 
   it("puts the settings tab on its own at the right end of the tab row", async () => {
-    const { settingsLeft, settingsRight, modeRight, menuRight } = await page.evaluate(() => ({
+    const { settingsLeft, settingsRight, sceneRight, menuRight } = await page.evaluate(() => ({
       settingsLeft: document.getElementById("tab-settings").getBoundingClientRect().left,
       settingsRight: document.getElementById("tab-settings").getBoundingClientRect().right,
-      modeRight: document.getElementById("tab-mode").getBoundingClientRect().right,
+      sceneRight: document.getElementById("tab-scene").getBoundingClientRect().right,
       menuRight: document.getElementById("menu").getBoundingClientRect().right,
     }));
     assert.ok(
       menuRight - settingsRight < 20,
       `the settings tab ends at ${settingsRight}, the menu at ${menuRight}`,
     );
-    assert.ok(settingsLeft - modeRight > 100, "the settings tab stands next to the Mode tab");
+    assert.ok(settingsLeft - sceneRight > 100, "the settings tab stands next to the Scene tab");
   });
 
   it("steps the weather of the Sky row with Up and Down in the Scene tab, and the hour stays", async () => {
@@ -187,22 +149,7 @@ describe("the keys", () => {
     assert.equal(await page.getAttribute("#menu-hour", "aria-valuetext"), hourBefore);
   });
 
-  it("steps the cell size with Left and Right in the Mode tab, and the mode with Up and Down", async () => {
-    await page.keyboard.press("m");
-    await page.click('#look-cells button[data-value="2"]');
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await getPickedCell(), "3");
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    assert.equal(await getPickedCell(), "1");
-    // The modes in order: Pixel, Mosaic, ASCII, ...
-    await page.keyboard.press("ArrowDown");
-    assert.equal(await getPickedMode(), "mosaic");
-    await page.keyboard.press("ArrowUp");
-    assert.equal(await getPickedMode(), "pixel");
-  });
-
-  it("moves the hour with Right in the Scene tab, and leaves the cell size alone", async () => {
+  it("moves the hour with Right in the Scene tab", async () => {
     const statusBefore = await page.textContent("#menu-status");
     assert.match(statusBefore, /12:\d\d/);
     await page.keyboard.press("ArrowRight");
@@ -214,16 +161,14 @@ describe("the keys", () => {
         timeout: 3000,
       },
     );
-    await page.keyboard.press("m");
-    assert.equal(await getPickedCell(), "1");
   });
 
-  it("opens the closed menu with M", async () => {
+  it("opens the closed menu with O", async () => {
     await page.keyboard.press("h");
     assert.equal(await page.isHidden("#menu"), true);
-    await page.keyboard.press("m");
+    await page.keyboard.press("o");
     assert.equal(await page.isVisible("#menu"), true);
-    assert.equal(await getOpenTab(), "tab-mode");
+    assert.equal(await getOpenTab(), "tab-settings");
   });
 });
 
@@ -236,7 +181,6 @@ describe("the Globe and Scene tabs", () => {
     await page.click("#tab-globe");
     assert.equal(await isGlobeChosen(), true);
     assert.equal(await getOpenTab(), "tab-globe");
-    await page.click("#tab-mode");
     await page.click("#tab-settings");
     assert.equal(await isGlobeChosen(), true);
     await page.click("#tab-scene");
@@ -255,11 +199,11 @@ describe("the Globe and Scene tabs", () => {
     assert.equal(await getOpenTab(), "tab-globe");
     await importInPage("/src/world/globe/globe.js", "module.setGlobeShown(false)");
     await waitForOpenTab("tab-scene");
-    // With Mode open, Mode stays open.
-    await page.keyboard.press("m");
+    // With the settings open, they stay open.
+    await page.keyboard.press("o");
     await importInPage("/src/world/globe/globe.js", "module.setGlobeShown(true)");
     await page.waitForTimeout(500);
-    assert.equal(await getOpenTab(), "tab-mode");
+    assert.equal(await getOpenTab(), "tab-settings");
   });
 
   it("hide the seasons, the Tour and the Sky on the globe, and say how to turn it", async () => {
@@ -296,7 +240,6 @@ describe("the Globe and Scene tabs", () => {
       for (const button of [
         "#tab-globe",
         "#tab-scene",
-        "#tab-mode",
         "#tab-settings",
         "#about-button",
         "#about-button",
@@ -385,10 +328,10 @@ describe("the time format in the settings tab", () => {
     assert.match(await page.textContent("#clock-text"), /^\d\d:\d\d:\d\d$/);
   });
 
-  it("fits all 4 tabs and every row on a small phone", async () => {
+  it("fits all 3 tabs and every row on a small phone", async () => {
     await page.setViewportSize({ width: 320, height: 568 });
     // The last click opens About, so the credits are checked too.
-    for (const tab of ["#tab-scene", "#tab-mode", "#tab-settings", "#about-button"]) {
+    for (const tab of ["#tab-scene", "#tab-settings", "#about-button"]) {
       await page.click(tab);
       const { tabTops, tabsRight, boxRight, widestRight } = await page.evaluate(() => {
         const box = document.querySelector("#menu").getBoundingClientRect();
@@ -561,7 +504,7 @@ describe("the menu at rest", () => {
       };
     });
     await page.goto(getServerUrl() + "?season=winter&hour=12");
-    await page.waitForSelector("#look-modes button", { state: "attached" });
+    await waitForMenu();
     assert.equal(await isResting(), true);
   });
 
@@ -581,7 +524,7 @@ describe("the menu at rest", () => {
 describe("opening and closing the menu", () => {
   it("starts closed, and H and Escape close it, with the focus on its button", async () => {
     await page.reload();
-    await page.waitForSelector("#look-modes button", { state: "attached" });
+    await waitForMenu();
     assert.equal(await page.isVisible("#menu"), false);
     await page.keyboard.press("h");
     assert.equal(await page.isVisible("#menu"), true);
@@ -601,16 +544,38 @@ describe("opening and closing the menu", () => {
   });
 });
 
+describe("an old link", () => {
+  it("with a display mode, a cell size or the drawn world changes nothing", async () => {
+    const errors = [];
+    const getPage = () =>
+      page.evaluate(() => ({
+        menu: document.getElementById("menu").innerText.replace(/\d\d:\d\d/g, ""),
+        canvases: [...document.querySelectorAll("canvas")].map(({ id }) => id),
+      }));
+    const before = await getPage();
+    await openPage(
+      "?season=winter&hour=12&mode=ascii&cell=3&frame=off&painted=off&cam=1.5&life=all",
+    );
+    page.on("pageerror", (error) => errors.push(error.message));
+    await openMenu();
+    await waitForWinterDate();
+    assert.deepEqual(await getPage(), before);
+    await page.keyboard.press("m");
+    assert.equal(await getOpenTab(), "tab-scene");
+    assert.deepEqual(errors, []);
+  });
+});
+
 describe("the rows of the painted scenes", () => {
-  // Without the graphics card the scenes are drawn coarse, so Fine is off. The tests run without it.
+  // The tests run without the graphics card.
   it("says when only the coarse picture is there", async () => {
-    await page.click("#tab-mode");
+    await page.click("#tab-settings");
     assert.equal(await page.getAttribute('[data-quality="pixel"]', "aria-pressed"), "true");
     assert.equal(await page.isDisabled('[data-quality="fine"]'), true);
   });
 
   it("keeps the camera after a reload", async () => {
-    await page.click("#tab-mode");
+    await page.click("#tab-settings");
     await page.click('[data-camera="drift"]');
     await page.reload();
     await openMenu();

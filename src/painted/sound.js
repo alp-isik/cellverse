@@ -49,7 +49,7 @@ export function setSoundOn(value) {
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
 // shows (see painted-state.js and draw in engine/scene.js). info.sounds: what is heard in the view, each from 0 to about 1:
 // leaves, lake (small waves on a calm shore of stones or sand), surf and waterfall. isSilentNight: no crickets live there.
-// What a view does not name is not heard. Without sounds, it is the lake park. A drawn scene and the globe are quiet: state
+// What a view does not name is not heard. Without sounds, it is the lake park. A plain sky and the globe are quiet: state
 // is null.
 export function playSound(state, info = null) {
   if (!isOn || audio === null) {

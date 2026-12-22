@@ -53,7 +53,7 @@ import {
   getWaking,
 } from "./season-stage.js";
 
-// One step of the drawn world is 2 units of a painted view.
+// One step of the grid of the page is 2 units of a painted view.
 const UNITS_PER_STEP = 2;
 // A long snowfall in a green season turns this much of the ground white (see snowfall in engine/season.js).
 const MOST_FRESH_SNOW = 0.62;

@@ -1,4 +1,4 @@
-// The rows for the painted scenes in the Mode tab: Quality and Camera (see painted/painted-settings.js).
+// The rows of the settings tab for the paintings: Quality and Camera (see painted/painted-settings.js).
 
 import { getPaintedSetting, setPaintedSetting } from "../../painted/painted-settings.js";
 import { getShownQuality } from "../../painted/painted-pictures.js";
@@ -39,6 +39,6 @@ export function startPaintedRows() {
   if (getPaintedSetting("quality") !== getShownQuality()) {
     const fine = document.querySelector('[data-quality="fine"]');
     fine.disabled = true;
-    fine.title = "This browser draws without the graphics card, so the scenes stay coarse";
+    fine.title = "This browser draws without the graphics card, so only the sky shows";
   }
 }
