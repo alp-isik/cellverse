@@ -852,5 +852,6 @@ A check of the app against almanacs, weather services and maps found 29 faults. 
 - Fixed: a mild winter shows twigs, dull grass and a grey sea. The harbour had orange trees all January, and the beach a turquoise sea.
 - Fixed: the northern lights hang around the magnetic poles: nearly every clear night in Tromsø, some nights in Oslo, never in Moscow. They also come in autumn and in March.
 - Changed: a place with no true painting, like Bangkok, Berlin or Lima, shows its real sky over a dark horizon. Before, it had a lake with spruces under snowy mountains, or a dune.
+- Changed: rainy mornings and days in Oslo show the falls of the Akerselva. Before, only the arrows led there.
 - Changed: a shooting star comes about 8 times an hour, at uneven times. It was one every 41 seconds.
 - Learned: check an almanac with a second one. A test had a sunset in Tromsø on 18 May, a day when the sun does not set.

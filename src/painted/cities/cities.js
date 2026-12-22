@@ -73,17 +73,17 @@ export const CITIES = [
         shows: [{ light: ["morning", "day", "evening", "night"], weather: ["storm", "hail"] }],
       },
       {
-        // Only the arrows lead here.
+        // Rain fills the river.
         view: akerselva,
         name: "the falls of the Akerselva",
-        shows: [],
+        shows: [{ light: ["morning", "day"], weather: ["rain"] }],
       },
       {
         view: bjorvika,
         name: "the Opera in Bjørvika",
         shows: [{ light: ["morning", "day"], weather: ["overcast", "fog"] }],
       },
-      // Rain, the evening and the night, when the lamps light the wet planks.
+      // The evening and the night, when the lamps light the planks.
       { view: akerbrygge, name: "Aker Brygge" },
     ],
   },

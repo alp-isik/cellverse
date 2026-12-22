@@ -86,6 +86,17 @@ describe("the view of London", () => {
   });
 });
 
+describe("the view of Oslo in rain", () => {
+  const { views } = CITIES.find(({ name }) => name === "Oslo");
+
+  it("is the falls of the Akerselva by day, and Aker Brygge in the evening and at night", () => {
+    expect(getBestView(views, "morning", "rain").id).toBe("akerselva");
+    expect(getBestView(views, "day", "rain").id).toBe("akerselva");
+    expect(getBestView(views, "evening", "rain").id).toBe("akerbrygge");
+    expect(getBestView(views, "night", "rain").id).toBe("akerbrygge");
+  });
+});
+
 describe("makeViewKeeper", () => {
   const at = (hours, weather, more = {}) => ({
     hours,
