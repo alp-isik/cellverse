@@ -22,7 +22,9 @@ Beside it, the globe button goes out to the globe and back. A city with more tha
   - **Sky** (scene only): Real, or a weather that can happen at the place.
 - **Settings:** the sound (off at every start), the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
-On the globe, drag to turn the Earth, and click a city to fly down to it. The cities with paintings of their own show their name, the others when the mouse comes near. Now turns it back to your place.
+On the globe, drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.
+
+The cities with paintings of their own show their name, the others when the mouse comes near or from close up. Now turns the globe back to your place, and shows all of it.
 
 ## The keys
 
@@ -33,7 +35,8 @@ On the globe, drag to turn the Earth, and click a city to fly down to it. The ci
 | S, O, I         | Opens Scene, Settings, About                                                       |
 | Left, Right     | 1 hour back or on                                                                  |
 | Up, Down        | In the Scene tab: the weather                                                      |
-| Shift + arrow   | Turns the globe by 15 degrees                                                      |
+| Shift + arrow   | Turns the globe by 15 degrees, and by less from close up                           |
+| +, -            | Zooms the globe                                                                    |
 | 0, Space        | Now, Pause                                                                         |
 | 1 to 4, T       | Spring, summer, autumn, winter, and the tour (not on the globe)                    |
 | On the day line | Left and Right 1 minute, Page Up and Page Down 1 hour, Home and End the day's ends |

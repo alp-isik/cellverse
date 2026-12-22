@@ -1,6 +1,6 @@
 // The cities of the Globe view as buttons (see big-cities.js): a small point on each city that faces the viewer. A city with
-// paintings of its own (see place/start-city.js) has a bigger point, and always shows its name. The others show it when the
-// mouse comes near, or with the focus of the keyboard. A click, a tap, or Enter on a focused city zooms the globe into
+// paintings of its own (see place/start-city.js) has a bigger point, and always shows its name. The others show it from
+// near, when the mouse comes near them, or with the focus of the keyboard. A click, a tap, or Enter on a focused city zooms the globe into
 // it and opens its scene (zoomGlobeTo), with the city picked the same way as a city from the search
 // (pickCity in city-search.js). The buttons are in the Tab order in the order of the list, so a
 // keyboard visitor reaches them too. A drag that starts on a city turns the globe, and its click does

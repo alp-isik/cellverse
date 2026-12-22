@@ -4,7 +4,7 @@
 // ui/globe-city-buttons.js). Key G and the
 // Globe and Scene tabs of the menu turn it on and off, ?globe in the address opens it, and so does a
 // first visit. A drag or Shift and the arrow keys turn the globe. After a drag it glides on and slows
-// down. The camera stays still against the sun, so the Earth turns under it with the page time, like
+// down. The wheel, 2 fingers, + and - bring it nearer (see globe-zoom.js). The camera stays still against the sun, so the Earth turns under it with the page time, like
 // the real Earth: the line between day and night stays in place, and the land moves. A click on a
 // city zooms into it, and its scene fades in (zoomGlobeTo). The way out of the scene is the same way
 // backward (see globe-transition.js).
