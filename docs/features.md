@@ -28,6 +28,8 @@ The land and the climate of a place pick its painting. No painting shows where i
 
 33 big cities have a painted skyline on the horizon, in the views with room for it.
 
+A PC without a graphics card shows the real sky at every place, because the paintings need the card. A browser without WebGL 2 shows only the light of the hour, and says so.
+
 ## Cities of their own
 
 A city can have paintings of its real places. The light and the weather pick one, and 2 arrows or a swipe go through them.
@@ -43,7 +45,7 @@ A city can have paintings of its real places. The light and the weather pick one
 | Oslo   | Damstredet, a street of old wooden houses | Clear evenings, also with some clouds                            |
 | Oslo   | Karl Johans gate, the main street         | Dark hours with snow, fog or a grey sky                          |
 | Oslo   | Aker Brygge                               | All the rest: clear nights, and rain after dark                  |
-| London | Primrose Hill                             | Clear days, and days with snow                                   |
+| London | Primrose Hill                             | Clear days, and days with snow or fog                            |
 | London | The Thames at Westminster                 | All the rest. Big Ben shows the time, and the river has its tide |
 
 **The name of the scene** shows for some seconds: "Damstredet" over "Oslo, Norway". A painting that is not the place itself says so: "A fjord under the sky of" over "Bergen, Norway".

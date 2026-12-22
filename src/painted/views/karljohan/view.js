@@ -27,7 +27,6 @@ export const karljohan = {
   // Limes turn yellow.
   autumnRed: 0.1,
   cloudShade: 0.4,
-  snowNeedsCold: true,
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },
   lamps: [

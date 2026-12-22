@@ -5,7 +5,7 @@
 const { after, afterEach, before, beforeEach } = require("node:test");
 const { newTestPage, startTestServer, startChrome } = require("../../tools/test-browser.js");
 
-// The art of the painted views does not load in these tests, so the drawn scenes show: the runner of GitHub has no
+// The art of the painted views does not load in these tests, so the plain sky shows: the runner of GitHub has no
 // graphics card, and there a painted view would take most of its time. painted-ui.js asks for it (withPaintedViews).
 const PAINTED_ART = /\/src\/painted\/.*\.(webp|json)/;
 
@@ -22,7 +22,7 @@ function getServerUrl() {
 }
 
 // Starts Chrome for a test file, and opens the clock before each test. Each test starts with an empty
-// browser storage, so no saved look is left over. setPage(page) gives the file the
+// browser storage, so no saved choice is left over. setPage(page) gives the file the
 // open page, also after openPage.
 function useTestPage(setPage) {
   onNewPage = setPage;
@@ -60,9 +60,14 @@ function getOpenTab() {
   return page.getAttribute('#menu [role="tab"][aria-selected="true"]', "id");
 }
 
+// The menu lights the picked buttons when it starts.
+function waitForMenu() {
+  return page.waitForSelector("#menu [data-quality][aria-pressed]", { state: "attached" });
+}
+
 // Opens the menu with its button. It starts closed, and a press on the picture closes it.
 async function openMenu() {
-  await page.waitForSelector("#look-modes button", { state: "attached" });
+  await waitForMenu();
   if (!(await page.isVisible("#menu"))) {
     await page.click("#menu-button");
   }
@@ -150,6 +155,7 @@ module.exports = {
   openPage,
   openWindow,
   useTestPage,
+  waitForMenu,
   waitForOpenTab,
   waitForWinterDate,
 };

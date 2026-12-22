@@ -1,8 +1,7 @@
 // What the browser tells about the visitor's device and settings.
 
-// True when the visitor asked the system for less motion (prefers-reduced-motion). Then the camera
-// jumps and does not slide (see world/camera.js), and lightning does not flash the whole screen
-// (see weather/thunder.js).
+// True when the visitor asked the system for less motion (prefers-reduced-motion). Then no tour starts by itself (see
+// world/camera.js), the camera stands still, and lightning does not flash the whole screen (see painted/painted-state.js).
 export function prefersLessMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

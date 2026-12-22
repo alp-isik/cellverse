@@ -3,7 +3,6 @@
 // the coarse globe of globe-picture.js shows.
 
 import { isTimeToAskAgain } from "../../core/retry-wait.js";
-import { getTestValue } from "../../core/test-values.js";
 import { prefersLessMotion } from "../../core/device.js";
 import { toShownTime } from "../../core/time.js";
 import { fetchFile } from "../../painted/engine/art.js";
@@ -184,7 +183,7 @@ function forget(old) {
 
 // True when the painted globe can be drawn now. It starts the loading, and tries again some time after a failure.
 export function isPaintedGlobeReady() {
-  if (getTestValue("painted") === "off" || !hasGraphicsCard()) {
+  if (!hasGraphicsCard()) {
     return false;
   }
   const isWaiting = failure.failedAt !== null && !isTimeToAskAgain(failure, FIRST_RETRY_SECONDS);
@@ -230,9 +229,9 @@ function getArtShare() {
   return Math.min(1, (performance.now() - globe.artMs) / 1000 / ART_FADE_SECONDS);
 }
 
-// Draws the Earth for the page time now. view: see globe-math.js. opacity: how much of it shows over the scene. isPlain:
-// false for a display mode, which reads #background: then the globe is drawn there. Gives its canvas.
-export function drawPaintedGlobe(now, view, sunPoint, { opacity, isPlain }) {
+// Draws the Earth for the page time now. view: see globe-math.js. opacity: how much of it shows over the scene. Gives its
+// canvas.
+export function drawPaintedGlobe(now, view, sunPoint, opacity) {
   const { canvas } = globe;
   const day = getDayOfYear(now);
   const seconds = performance.now() / 1000;
@@ -260,21 +259,14 @@ export function drawPaintedGlobe(now, view, sunPoint, { opacity, isPlain }) {
     ],
   };
   const scale = getCoverScale();
-  const shown = isPlain
-    ? { width: window.innerWidth / scale, height: window.innerHeight / scale }
-    : { width: background.width, height: background.height };
-  const pixelRatio = isPlain ? scale * window.devicePixelRatio : 2;
+  const shown = { width: window.innerWidth / scale, height: window.innerHeight / scale };
+  const pixelRatio = scale * window.devicePixelRatio;
   setCanvasSize(canvas, shown.width * pixelRatio, shown.height * pixelRatio);
   globe.draw(values, {
     x: (background.width - shown.width) / 2,
     y: (background.height - shown.height) / 2,
     ...shown,
   });
-  if (!isPlain) {
-    canvas.hidden = true;
-    drawOnBackground(canvas, opacity);
-    return null;
-  }
   canvas.hidden = false;
   canvas.style.opacity = opacity;
   return canvas;
@@ -285,15 +277,6 @@ function setCanvasSize(canvas, width, height) {
     canvas.width = Math.round(width);
     canvas.height = Math.round(height);
   }
-}
-
-function drawOnBackground(canvas, opacity) {
-  const ctx = background.getContext("2d");
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = opacity;
-  ctx.drawImage(canvas, 0, 0, background.width, background.height);
-  ctx.restore();
 }
 
 // The scene shows again, or the globe of globe-picture.js.

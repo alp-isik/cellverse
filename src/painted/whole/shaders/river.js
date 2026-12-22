@@ -98,7 +98,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   ivec2 at = onArt(ivec2(u * uScale));
   bool isStone = materialAt(at) == COBBLES;
   Mirror it;
-  if (isStone) it = stonesAt(u, at, day, more, mean); else it = riverAt(u, more);
+  if (isStone) it = stonesAt(p, u, at, day, more, mean); else it = riverAt(u, more);
   vec3 seen = seenIn(it, p, u);
   if (!isStone) seen = mix(seen, uMist, 0.7 * uFog * uFogMirror);
   vec3 c = mix(it.color, seen, it.share);

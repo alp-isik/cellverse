@@ -79,7 +79,7 @@ Example: a high byte of 4 and a low byte of 41 are 4 × 256 + 41 = 1065 tenths, 
 
 ## The gate
 
-`check-climate.js` reads the tiles the way the page does, for 22 places with known station normals (`study-places.json`), and prints their months next to the saved numbers. A new build must pass it: for each place with a saved Open-Meteo climate, the same seasons, weather kinds, beach trees, mild winter and rainforest as the page's rules give with the saved numbers, and the temperatures within 0.5 °C. A winter month may flip only when its snow days are within 0.5 of the 1 day limit, or when the place is in `acceptedSeasonDifferences` with a reason (Vancouver). The tool prints each such month. Also, every month the study counts as snowy has 1 snow day or more, and the places with no snow get no snow weather.
+`check-climate.js` reads the tiles the way the page does, for 22 places with known station normals (`study-places.json`), and prints their months next to the saved numbers. A new build must pass it: for each place with a saved Open-Meteo climate, the same seasons, weather kinds, mild winter and rainforest as the page's rules give with the saved numbers, and the temperatures within 0.5 °C. A winter month may flip only when its snow days are within 0.5 of the 1 day limit, or when the place is in `acceptedSeasonDifferences` with a reason (Vancouver). The tool prints each such month. Also, every month the study counts as snowy has 1 snow day or more, and the places with no snow get no snow weather.
 
 ## License
 
