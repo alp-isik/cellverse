@@ -520,11 +520,8 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    // What fades runs on real seconds, like the name of the scene, so each run would catch another moment of it.
-    document
-      .getAnimations()
-      .filter(({ effect }) => Number.isFinite(effect.getComputedTiming().endTime))
-      .forEach((animation) => animation.finish());
+    // The color of the title and the name of the scene fade in: they are at their end in the picture.
+    document.getAnimations().forEach((animation) => animation.finish());
   });
   await page.screenshot({ path: path.join(screenshotDir, testCase.name + ".png") });
   await context.close();

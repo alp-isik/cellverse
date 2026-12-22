@@ -3,7 +3,7 @@
 // storks on a pole, a magpie, ground squirrels, a lark, a buzzard and a fox in the snow. Mongolia and Kazakhstan have a
 // round tent, and America has no flock. It follows from the clock and the time of the year alone.
 
-import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { clamp, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
 import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { drawButterflies } from "../../whole/butterflies.js";
@@ -366,7 +366,6 @@ export function makeLife({ stage, art, screen }) {
     { id: "fox", slots: 2, weight: (state) => (state.hasFox && !state.isRough ? 1.6 : 0) },
   ];
 
-  // Gives how loud the train is.
   function drawEvents(now, { grazesInSnow = false }) {
     const { time, hour, weather, season } = now;
     const state = {
@@ -381,15 +380,13 @@ export function makeLife({ stage, art, screen }) {
         drawCircling(stage, { piece: "buzzard", x: 250, y: 96, count: 1, size: 0.5, ...event }),
       fox: (event) => drawFox(event, now),
     };
-    let rumble = 0;
     for (const event of getMoments(moments, time, state, now.shows)) {
       if (event.id === "train") {
-        rumble = Math.max(rumble, drawTrain(stage, floor, event, now));
+        drawTrain(stage, floor, event, now);
       } else {
         draws[event.id](event);
       }
     }
-    return rumble;
   }
 
   // The season as one number for the land (see tools/painted/steppe_painting.py): up to 0.56 the grass turns gold, and from
@@ -404,7 +401,7 @@ export function makeLife({ stage, art, screen }) {
   }
 
   function draw(now) {
-    const { time, clock, hour, weather, season, yearMonth, getWind } = now;
+    const { clock, hour, weather, season, yearMonth, getWind } = now;
     const land = getLand(now.place);
     const home = LANDS[land];
     const turn = getTurn(season);
@@ -436,11 +433,10 @@ export function makeLife({ stage, art, screen }) {
       drawButterflies(stage, { flowers: FLOWERS, count: 3, getLook }, now);
     }
     drawBlowingSnow(stage, floor, { top: 266, bottom: 350 }, now);
-    const rumble = drawEvents(now, home);
+    drawEvents(now, home);
     const isSpring = season.at < 0.75;
     const heat = step(clock, 10, 12.5) * (1 - step(clock, 16.5, 18.5)) * (1 - weather.cover);
     const isHot = season.isWarm ? step(season.dry, 0.4, 0.9) * (1 - weather.rain) : 0;
-    const splash = getNoise(time * 2.7, 5);
     return {
       values: {
         uFallen: turn,
@@ -452,15 +448,7 @@ export function makeLife({ stage, art, screen }) {
         uHeat: 0.6 * heat * isHot * hour.beams,
       },
       sounds: {
-        // The jet of the fountain, until it freezes, and the deep roll of a train.
-        water: {
-          volume: season.ice > 0.7 ? 0 : 0.03 + 0.02 * splash,
-          hertz: 1100 + 500 * splash,
-          deep: 0.4 * rumble,
-        },
         leaves: 0.7 + 0.3 * season.dry + 0.2 * getWind(300),
-        // Grasshoppers in the dry grass.
-        cicadas: 0.35 * heat * isHot * step(getNoise(time / 9, 7), 0.2, 0.4),
       },
     };
   }

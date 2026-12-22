@@ -325,16 +325,9 @@ export function makeLife({ stage, art, screen }) {
     drawAnimals(now, actors, isRough);
     drawFireflies(now);
     drawFalling(now);
-    // The stream never stops, but it never sounds the same.
-    const run = getNoise(time * 2.3, 5);
-    const water = {
-      volume: 0.09 + 0.05 * run,
-      hertz: 900 + 700 * getNoise(time * 3.1, 9),
-      deep: 0.03,
-    };
     return {
       values: { uRays: getRays(now), uSide: (WIDTH / 2 - now.sun.x) / 240 },
-      sounds: { water, leaves: 1.1 },
+      sounds: { leaves: 1.1 },
     };
   }
 

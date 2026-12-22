@@ -58,14 +58,16 @@ describe("the title", () => {
         const clock = await getBox("clock");
         const place = await getBox("place");
         const button = await getBox("menu-button");
-        const globe = await getBox("globe-button");
+        const otherButtons = await Promise.all(["sound-button", "globe-button"].map(getBox));
         for (const [part, box] of Object.entries({ clock, place })) {
           assert.ok(box.x >= 0 && box.y >= 0, `${part}: ${JSON.stringify(box)}`);
           assert.ok(box.x + box.width <= button.x, `${part} reaches the menu button`);
-          assert.ok(
-            box.x + box.width <= globe.x || box.y >= globe.y + globe.height,
-            `${part} reaches the globe button`,
-          );
+          for (const other of otherButtons) {
+            assert.ok(
+              box.x + box.width <= other.x || box.y >= other.y + other.height,
+              `${part} reaches the sound button or the globe button`,
+            );
+          }
           assert.ok(box.y + box.height <= viewport.height, `${part} ends under the screen`);
         }
         const weather = await getBox("weather-line");

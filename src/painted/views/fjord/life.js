@@ -252,15 +252,10 @@ export function makeLife({ stage, art }) {
     }
     // A slow swell on the rocks, far below.
     const swell = 0.5 + 0.5 * Math.sin(now.time * 0.7) * Math.sin(now.time * 0.23 + 1);
-    const water = {
-      volume: 0.03 + 0.07 * swell,
-      hertz: 420 + 260 * swell,
-      deep: 0.1 + 0.16 * swell,
-    };
     const trails = wakes.map(({ length }) => length);
     return {
       values: { uBoats: wakes.map(({ boat }) => boat), uTrails: trails },
-      sounds: { water, leaves: 0.35 },
+      sounds: { surf: 0.1 + 0.2 * swell, leaves: 0.35 },
     };
   }
 

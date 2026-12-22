@@ -10,7 +10,8 @@ export const STREET_LAMPS = 24;
 
 // Gives the texts of 2 programs: one paints the water, and one the sky and all that stands. A Windows PC needs up to 10 seconds to
 // start both as one program, and half of that this way, because it starts them at the same time.
-export const getLandPrograms = (water) => [true, false].map((isWater) => getProgram(water, isWater));
+export const getLandPrograms = (water) =>
+  [true, false].map((isWater) => getProgram(water, isWater));
 
 const getProgram = (water, isWater) => `${COMMON}
 #define IS_WATER ${isWater ? 1 : 0}

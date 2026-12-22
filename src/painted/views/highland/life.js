@@ -581,7 +581,6 @@ export function makeLife({ stage }) {
     }
     drawEvents(now, home);
     const heat = step(clock, 10.5, 12.5) * (1 - step(clock, 15.5, 17.5)) * (1 - weather.cover);
-    const calm = 1 - season.ice;
     return {
       values: {
         // The lake shows the mountains behind it.
@@ -594,8 +593,6 @@ export function makeLife({ stage }) {
       },
       sounds: {
         isSilentNight: true,
-        // Small waves on a big lake far away, and wind in dry grass.
-        water: { volume: 0.012 * calm, hertz: 640 },
         leaves: 0.55 + 0.3 * getWind(300),
       },
     };

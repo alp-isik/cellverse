@@ -10,11 +10,8 @@ export function makeLife() {
     return {
       values: { uCalm: 1, uFogMirror: 0.9 },
       sounds: {
-        water: {
-          volume: (0.01 + 0.035 * lap) * open,
-          hertz: 420 + 260 * lap,
-          deep: (0.02 + 0.03 * lap) * open,
-        },
+        isSilentNight: true,
+        lake: (0.2 + 0.2 * lap) * open,
         leaves: 0.5,
       },
     };
