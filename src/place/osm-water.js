@@ -5,7 +5,8 @@
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
 // the grid's sea and counts no lake or river (see addOsmWater).
 
-import { getPlaceAnswer } from "../core/place-cache.js";
+import { toRadians } from "../core/math.js";
+import { getPlaceAnswer, getPlaceKey } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 
 // The free public Overpass servers: the main one first, then a mirror. They ask for fair use: one
@@ -36,16 +37,10 @@ const SAVED_WATER_KEY_START = "pixel-window osm water ";
 // or { failedAt, failures } after a round in which every server failed.
 const waterByPlace = {};
 
-// The place is rounded to 3 decimals, about 100 m, so the answer is for the real spot.
-function getPlaceKey(latitude, longitude) {
-  return latitude.toFixed(3) + "," + longitude.toFixed(3);
-}
-
 // A box around the point, km wide to each side, as "south,west,north,east" for Overpass.
 function getBox(latitude, longitude, km) {
   const latitudeDegrees = km / KM_PER_DEGREE;
-  const longitudeDegrees =
-    km / (KM_PER_DEGREE * Math.max(0.1, Math.cos((latitude * Math.PI) / 180)));
+  const longitudeDegrees = km / (KM_PER_DEGREE * Math.max(0.1, Math.cos(toRadians(latitude))));
   const box = [
     latitude - latitudeDegrees,
     longitude - longitudeDegrees,
@@ -105,7 +100,7 @@ function getLines(element) {
 // A point in km from the place, east and north. Close to the place the earth is flat enough for this.
 function toKmFromPlace(point, latitude, longitude) {
   return {
-    x: (point.lon - longitude) * KM_PER_DEGREE * Math.cos((latitude * Math.PI) / 180),
+    x: (point.lon - longitude) * KM_PER_DEGREE * Math.cos(toRadians(latitude)),
     y: (point.lat - latitude) * KM_PER_DEGREE,
   };
 }
@@ -277,10 +272,10 @@ async function askForWater(key, latitude, longitude, failures, serverIndex = 0) 
 // Returns { seaKm, lakeKm, riverKm } for the exact place, or null while it is not known. The first call
 // for a place starts the request, so the page asks again by itself.
 export function getOsmWaterAt(exactLatitude, exactLongitude) {
-  // Rounded to about 100 m, so the exact place is not sent. The same numbers make the key.
+  // Rounded to about 100 m: the answer is for the real spot, and the exact place is not sent.
   const latitude = Number(exactLatitude.toFixed(3));
   const longitude = Number(exactLongitude.toFixed(3));
-  const key = getPlaceKey(latitude, longitude);
+  const key = getPlaceKey(latitude, longitude, 3);
   return getPlaceAnswer(
     waterByPlace,
     key,

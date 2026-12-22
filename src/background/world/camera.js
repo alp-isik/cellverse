@@ -8,8 +8,8 @@
 // at the sky on the way between the Globe view and the scene is in globe/globe-transition.js.
 
 import { getTestValue, setTestValue } from "../../core/test-values.js";
-import { prefersLessMotion } from "../../core/motion.js";
-import { easeInOut, wrap } from "../drawing/math.js";
+import { prefersLessMotion } from "../../core/device.js";
+import { easeInOut, wrap } from "../../core/math.js";
 import { getPlaceSceneRing, getSeason } from "./season.js";
 import { SCENES } from "./scenes.js";
 import { getSceneRing, setSceneRing } from "./layout.js";

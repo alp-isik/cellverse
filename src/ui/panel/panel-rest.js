@@ -6,6 +6,8 @@
 // button, so the hidden state that the browser remembers stays as it is.
 // The time comes from performance.now, which the screenshot tool freezes, so there the panel never rests.
 
+import { isInstalledApp } from "../../core/device.js";
+
 const REST_AFTER_SECONDS = 5;
 const panelParts = [document.getElementById("panel"), document.getElementById("panel-show")];
 let lastInputTime = performance.now();
@@ -15,10 +17,6 @@ let lastPointerType = "mouse";
 // a button the visitor cannot see is not pressed. The parts of the faded panel take no press at all
 // (styles.css), so the hour slider and the lists do not act on the tap either.
 let isWakingTap = false;
-
-function isInstalledApp() {
-  return window.matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
-}
 
 function isResting() {
   return document.body.classList.contains("panel-resting");

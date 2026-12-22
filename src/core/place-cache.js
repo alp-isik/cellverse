@@ -3,6 +3,12 @@
 
 import { isTimeToAskAgain } from "./retry-wait.js";
 
+// The key of a place, like "59.91,10.75". With 2 decimals it is rounded to about 1 km, which is enough for
+// the weather and the climate, and with 3 to about 100 m.
+export function getPlaceKey(latitude, longitude, decimals = 2) {
+  return latitude.toFixed(decimals) + "," + longitude.toFixed(decimals);
+}
+
 // answers holds the answer for each place by key: the answer itself, "asking" while the request runs,
 // or { failedAt, failures } after a failed request. readSaved() gives the answer saved in the browser,
 // or null. ask(failures) starts the request: it sets answers[key] to "asking" at once, and to the answer

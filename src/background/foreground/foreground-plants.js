@@ -5,7 +5,7 @@
 // It uses only the colors it is given (see the Cache rule in canvas.js).
 
 import { FINE_PIXEL, HEIGHT, ctx, toFinePixel } from "../drawing/canvas.js";
-import { pseudoRandom, toRadians } from "../drawing/math.js";
+import { pseudoRandom, toRadians } from "../../core/math.js";
 import { drawLine } from "../drawing/shapes.js";
 import {
   BRANCH_THICKNESS,

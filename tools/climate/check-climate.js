@@ -98,21 +98,21 @@ async function main() {
   const tileDir = path.resolve(process.argv[2] || path.join(PROJECT_DIR, "public", "climate"));
   const importSource = (file) => import(pathToFileURL(path.join(PROJECT_DIR, "src", file)));
   const grid = await importSource("place/climate-grid.js");
+  const blocks = await importSource("place/block-files.js");
   const land = await importSource("place/land.js");
   const rules = await importSource("place/climate.js");
 
   const failures = [];
   const notes = [];
   for (const [name, [latitude, longitude]] of Object.entries(STUDY.places)) {
-    const block = land.getBlockName(latitude, longitude);
+    const block = blocks.getBlockName(latitude, longitude);
     const tile = readGreyPng(path.join(tileDir, block + ".png"));
     const { row, column } = grid.getNearestPoint(latitude, longitude);
     const point = grid.readClimatePoint(tile, row, column);
     const landBytes = readGreyPng(path.join(PROJECT_DIR, "public", "land", block + ".png"));
     const cell = land.getCellOfPlace(latitude, longitude);
-    // The land files have 5 layers of 200 x 200 cells. The height is the last one (see land.js).
     const placeHeight = land.makeLandFacts(
-      [0, 1, 2, 3, 4].map((layer) => landBytes[layer * 40000 + cell.row * 200 + cell.column]),
+      land.readLandCell(landBytes, cell.row, cell.column),
     ).heightM;
     const climate = grid.getClimateAtHeight(point, placeHeight);
     const facts = getFacts(rules, climate);

@@ -2,6 +2,7 @@
 
 import { FINE_PIXEL, PIXELS_PER_STEP, WORLD_HEIGHT, ctx } from "./canvas.js";
 import { makeModel } from "./models.js";
+import { getPointsInStrip } from "./points.js";
 
 // Thin grass blades scattered over the ground, in 3 shades.
 // Blades lower on the screen are taller, because they are closer.
@@ -22,7 +23,7 @@ export function drawGrassBlades(blades, bladeColors) {
 }
 
 // The grass blades and the flowers of a meadow or a lawn. Each flower is a colored dot on a green
-// stem. A join gives its own points.
+// stem.
 export function drawMeadowDetails(colors, blades, flowerPoints) {
   drawGrassBlades(blades, colors.grassTuft);
 
@@ -32,6 +33,15 @@ export function drawMeadowDetails(colors, blades, flowerPoints) {
     ctx.fillStyle = colors.flowers[i % colors.flowers.length];
     ctx.fillRect(flower.x, flower.y, 1, 1);
   });
+}
+
+// The grass blades and the flowers of a scene go on into a join (see getPointsInStrip).
+export function drawMeadowDetailsInStrip(colors, blades, flowerPoints, fromX, toX, getGroundTopY) {
+  drawMeadowDetails(
+    colors,
+    getPointsInStrip(blades, fromX, toX, getGroundTopY),
+    getPointsInStrip(flowerPoints, fromX, toX, getGroundTopY),
+  );
 }
 
 // A tuft of grass: a flat dark patch on the ground, with thin blades that lean left or right.

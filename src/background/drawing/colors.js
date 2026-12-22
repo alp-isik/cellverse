@@ -43,6 +43,21 @@ export function tintColors(colors, tintColor, amount) {
   return tinted;
 }
 
+// A copy of a color set with the named colors mixed toward another color, for example the ground under
+// settled snow. A named value can be one color or a list.
+export function mixNamedColors(colors, names, otherColor, amount) {
+  const mixed = { ...colors };
+  for (const name of names) {
+    const value = colors[name];
+    if (Array.isArray(value)) {
+      mixed[name] = value.map((color) => mixColors(color, otherColor, amount));
+    } else {
+      mixed[name] = mixColors(value, otherColor, amount);
+    }
+  }
+  return mixed;
+}
+
 // What the day colors of a part say about the sky: no tint, and no night.
 const DAY_SKY = { skyTint: "#ffffff", skyTintAmount: 0, nightShare: 0 };
 

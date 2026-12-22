@@ -2,7 +2,7 @@
 
 import { FINE_PIXEL, PIXELS_PER_STEP, ctx, getCachedCanvas, toFinePixel } from "./canvas.js";
 import { mixColors } from "./colors.js";
-import { pseudoRandom } from "./math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawColorPicture } from "./shapes.js";
 import { getWindStrength } from "../weather/wind.js";
 

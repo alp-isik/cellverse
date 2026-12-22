@@ -26,7 +26,7 @@ import {
   setWorldOffsetX,
   toFinePixel,
 } from "../drawing/canvas.js";
-import { easeInOut, pseudoRandom } from "../drawing/math.js";
+import { easeInOut, pseudoRandom } from "../../core/math.js";
 import { SHORE_OVERHANG } from "../drawing/trees.js";
 import { drawReflection } from "../drawing/water.js";
 import { ISLAND_RIGHT } from "../seasons/summer/lighthouse-island.js";

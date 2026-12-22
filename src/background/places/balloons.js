@@ -7,7 +7,7 @@
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { easeInOut, pseudoRandom } from "../../core/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { getStepsPerMeter, metersToSteps } from "../drawing/sizes.js";
 import { getHoursFromNoon } from "../sky/sun.js";
@@ -197,10 +197,8 @@ function getHeightShare(balloon, hoursFromSunrise) {
     return 0;
   }
   const riseShare = Math.min(1, hoursFlown / RISE_HOURS, hoursLeft / LANDING_HOURS);
-  // A smooth start and stop, so it does not jump.
-  const smoothShare = riseShare * riseShare * (3 - 2 * riseShare);
   const float = 1 + 0.06 * Math.sin(hoursFlown * 9 + balloon.index);
-  return smoothShare * float;
+  return easeInOut(riseShare) * float;
 }
 
 // The palette of a balloon in the light of the sky now.

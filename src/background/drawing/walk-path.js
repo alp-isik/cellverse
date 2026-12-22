@@ -5,7 +5,7 @@
 
 import { FINE_PIXEL, WIDTH, ctx, toFinePixel, worldOffsetX } from "./canvas.js";
 import { mixColors } from "./colors.js";
-import { pseudoRandom } from "./math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { getRainRingCount } from "../weather/rain.js";
 
 export const WALK_PATH_TOP_Y = 175;

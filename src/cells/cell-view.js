@@ -113,6 +113,24 @@ function getTileLight(size) {
   return tileLightCache.get(size);
 }
 
+// Draws the source on the canvas of context with one pixel per cell. The browser's smoothing mixes the
+// pixels of each cell, so each one gets the mean color of its cell.
+function shrinkToCells(context, source, grid, cellSize) {
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(
+    source,
+    0,
+    0,
+    grid.columns * cellSize,
+    grid.rows * cellSize,
+    0,
+    0,
+    grid.columns,
+    grid.rows,
+  );
+}
+
 export function createCellView(target) {
   const targetContext = target.getContext("2d");
   const reader = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -155,41 +173,16 @@ export function createCellView(target) {
   // Pixel mode: one target pixel per cell, in the mean color of the cell. CSS scales it up sharp.
   function drawPixels(source, grid, cellSize) {
     setTargetSize(grid.columns, grid.rows);
-    targetContext.imageSmoothingEnabled = true;
-    targetContext.imageSmoothingQuality = "high";
-    targetContext.drawImage(
-      source,
-      0,
-      0,
-      grid.columns * cellSize,
-      grid.rows * cellSize,
-      0,
-      0,
-      grid.columns,
-      grid.rows,
-    );
+    shrinkToCells(targetContext, source, grid, cellSize);
   }
 
-  // The mean color of each cell, as R, G, B, A bytes. The browser shrinks the source to one pixel
-  // per cell, and the smoothing mixes the pixels of each cell.
+  // The mean color of each cell, as R, G, B, A bytes.
   function readCells(source, grid, cellSize) {
     if (reader.canvas.width !== grid.columns || reader.canvas.height !== grid.rows) {
       reader.canvas.width = grid.columns;
       reader.canvas.height = grid.rows;
     }
-    reader.imageSmoothingEnabled = true;
-    reader.imageSmoothingQuality = "high";
-    reader.drawImage(
-      source,
-      0,
-      0,
-      grid.columns * cellSize,
-      grid.rows * cellSize,
-      0,
-      0,
-      grid.columns,
-      grid.rows,
-    );
+    shrinkToCells(reader, source, grid, cellSize);
     return reader.getImageData(0, 0, grid.columns, grid.rows).data;
   }
 

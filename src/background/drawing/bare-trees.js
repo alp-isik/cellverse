@@ -3,11 +3,10 @@
 // tree in a park in January.
 
 import { FINE_PIXEL, WORLD_HEIGHT, ctx, toFinePixel } from "./canvas.js";
-import { withSeededRandom } from "./math.js";
+import { withSeededRandom } from "../../core/math.js";
 import { drawLine } from "./shapes.js";
-import { makeModel } from "./models.js";
 import { drawGrassTuft } from "./grass.js";
-import { drawLimb, drawSwayingStrokeTree } from "./trees.js";
+import { drawLimb, makeWindyTreeModel } from "./trees.js";
 
 const BRANCH_DEPTH = 5;
 // A branch shorter than this, in grid steps, does not fork again.
@@ -146,25 +145,13 @@ export function drawBareTree(tree, colors) {
 }
 
 // A bare tree as a model, with a grass tuft at its foot, like a stroke tree (see makeStrokeTreeModel in
-// trees.js). In calm or light wind it stands still in the cached land. In a strong wind it sways in
-// every frame.
+// trees.js).
 export function makeBareTreeModel(name, x, baseY, height) {
   // The tree plans its branches from a fixed seed, so it does not depend on the order the files load in.
   const tree = withSeededRandom(200000 + x, () => makeBareTree(x, baseY, height));
-  const box = getBareTreeBox(tree);
   const drawTree = (colors) => {
     drawBareTree(tree, colors);
     drawGrassTuft(tree.x, Math.min(tree.baseY, WORLD_HEIGHT - 1), 14, colors.grassTuft);
   };
-  const draw = (colors) => {
-    if (colors.isStrongWind !== true) {
-      drawTree(colors);
-    }
-  };
-  const drawEachFrame = (colors, time) => {
-    if (colors.isStrongWind === true) {
-      drawSwayingStrokeTree(name, tree, box, time, drawTree, colors);
-    }
-  };
-  return makeModel(name, box, draw, "front", drawEachFrame);
+  return makeWindyTreeModel(name, tree, getBareTreeBox(tree), drawTree);
 }

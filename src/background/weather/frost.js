@@ -3,7 +3,7 @@
 // overcast night has no frost, and rain or snow has none either.
 
 import { getCurrentHour, getPageTime } from "../../core/time.js";
-import { mixColors } from "../drawing/colors.js";
+import { mixNamedColors } from "../drawing/colors.js";
 import { getShownTemperature, getWeatherLook } from "./weather.js";
 
 // The grass turns toward this white, at most MOST_FROST of the way.
@@ -57,14 +57,8 @@ export function addFrost(colors, frostColorNames) {
   if (share === 0) {
     return colors;
   }
-  const frostyColors = { ...colors, frostShare: share };
-  for (const name of frostColorNames) {
-    const value = colors[name];
-    if (Array.isArray(value)) {
-      frostyColors[name] = value.map((color) => mixColors(color, FROST_COLOR, share * MOST_FROST));
-    } else {
-      frostyColors[name] = mixColors(value, FROST_COLOR, share * MOST_FROST);
-    }
-  }
-  return frostyColors;
+  return {
+    ...mixNamedColors(colors, frostColorNames, FROST_COLOR, share * MOST_FROST),
+    frostShare: share,
+  };
 }

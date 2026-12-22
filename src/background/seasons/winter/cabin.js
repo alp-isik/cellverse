@@ -4,7 +4,7 @@
 // Also its lantern, firewood, steps, chimney smoke and window light. The path to it is in cabin-path.js.
 
 import { FINE_PIXEL, ctx, drawLight, toFinePixel } from "../../drawing/canvas.js";
-import { pseudoRandom } from "../../drawing/math.js";
+import { pseudoRandom } from "../../../core/math.js";
 import { drawCircle } from "../../drawing/shapes.js";
 import { drawBush } from "../../drawing/trees.js";
 import { getWindStrength } from "../../weather/wind.js";

@@ -1,11 +1,25 @@
 // The look settings (ui/look-settings.js): from the address and the saved text, and the mode and cell size
 // keys.
 
-import { describe, expect, it } from "vitest";
-import { isPlainPixels, readLook, stepCellSize, stepMode } from "../src/ui/look-settings.js";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  LOOK_STORAGE_KEY,
+  isPlainPixels,
+  readLook,
+  readSavedLook,
+  stepCellSize,
+  stepMode,
+} from "../src/ui/look-settings.js";
 
-function readFrom(address, storedText = null) {
-  return readLook(new URLSearchParams(address), storedText);
+afterEach(() => {
+  localStorage.clear();
+});
+
+function readFrom(address, savedText = null) {
+  if (savedText !== null) {
+    localStorage.setItem(LOOK_STORAGE_KEY, savedText);
+  }
+  return readLook(new URLSearchParams(address), readSavedLook());
 }
 
 describe("readLook", () => {

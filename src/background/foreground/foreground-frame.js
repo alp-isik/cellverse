@@ -15,7 +15,7 @@ import {
   toFinePixel,
 } from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
-import { easeInOut } from "../drawing/math.js";
+import { easeInOut } from "../../core/math.js";
 import { getSunHeight, isSunUp } from "../sky/sun.js";
 import { getSceneAt } from "../world/camera.js";
 import { JOIN_WIDTH, WORLD_SPACING } from "../world/layout.js";

@@ -5,7 +5,7 @@
 
 import { FINE_PIXEL, drawNightLight, toFinePixel } from "../drawing/canvas.js";
 import { mixColors, tintColors } from "../drawing/colors.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawColorPicture } from "../drawing/shapes.js";
 import { place } from "../../place/place.js";
 import { FARM_PICTURES, FARM_STYLES } from "./farm-pictures.js";

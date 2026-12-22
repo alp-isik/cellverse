@@ -4,11 +4,11 @@
 // flashes white for a moment, in front of everything, unless the visitor asked for less motion.
 
 import { HEIGHT, HORIZON_Y, WIDTH, ctx } from "../drawing/canvas.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawLine } from "../drawing/shapes.js";
 import { WEATHER_CLOUDS, getCloudX } from "../sky/clouds.js";
 import { getWeatherLook } from "./weather.js";
-import { prefersLessMotion } from "../../core/motion.js";
+import { prefersLessMotion } from "../../core/device.js";
 
 const THUNDER_EVERY_SECONDS = 7;
 const FLASH_SECONDS = 0.3;

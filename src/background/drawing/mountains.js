@@ -10,7 +10,7 @@ import {
   worldOffsetX,
 } from "./canvas.js";
 import { MOONLIT_TINT_SHARE, mixColors } from "./colors.js";
-import { pseudoRandom } from "./math.js";
+import { easeInOut, pseudoRandom } from "../../core/math.js";
 
 // The colors the mountains mix in for the light side, the shade and the shaded snow.
 // Each season with mountains puts them in its own colors, so the sky's tint darkens them at night,
@@ -36,7 +36,7 @@ export const FAR_MOUNTAINS = {
   snowHaze: 0.3,
   forestHaze: 0.75,
 };
-export const NEAR_MOUNTAINS = {
+const NEAR_MOUNTAINS = {
   height: 18,
   bigWave: 10,
   smallWave: 5,
@@ -69,6 +69,15 @@ function getMountainHeight(range, x) {
   return (range.height + bigWave + smallWave) * placeMountainShare;
 }
 
+// The mountain at x: { worldX, height, isFacingLight }, with the exact height. The light comes from the
+// left, so a slope that goes up to the right, over step, faces it.
+function getSlopeAt(range, x, getHeightShare, step = FINE_PIXEL) {
+  const worldX = x + worldOffsetX;
+  const height = getMountainHeight(range, worldX) * getHeightShare(x);
+  const nextHeight = getMountainHeight(range, worldX + step) * getHeightShare(x + step);
+  return { worldX, height, isFacingLight: nextHeight > height };
+}
+
 // How wide one gully is, in grid steps.
 const GULLY_WIDTH = 3;
 
@@ -84,7 +93,15 @@ function getSnowLineHeight(range, x) {
   return range.snowLine - streak + wave;
 }
 
-// Draws a row of mountains along the horizon. Draw the far row first, in a paler color. snowColor is
+// Both rows of mountains of a scene, the far one first. farSnowColor and nearSnowColor are the snow on
+// each row, or null for none. See drawMountains for the rest.
+export function drawMountainRows(colors, farSnowColor, nearSnowColor, fromX, toX, getHeightShare) {
+  const range = [fromX, toX, getHeightShare];
+  drawMountains(FAR_MOUNTAINS, colors.farMountain, farSnowColor, colors, ...range);
+  drawMountains(NEAR_MOUNTAINS, colors.mountain, nearSnowColor, colors, ...range);
+}
+
+// Draws a row of mountains along the horizon, the far row in a paler color. snowColor is
 // null for no snow. The light comes from the top left: a slope that goes up to the right is lit, one
 // that goes down is in shade. The shape follows the world x, so it goes on across the whole world.
 // fromX and toX limit the width. getHeightShare(x), from 0 to 1, lets a join sink the mountains into
@@ -117,11 +134,7 @@ export function drawMountains(
   }
 
   for (let x = fromX; x < toX; x += FINE_PIXEL) {
-    const worldX = x + worldOffsetX;
-    const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
-    const nextHeight =
-      getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
-    const isFacingLight = nextHeight > exactHeight;
+    const { worldX, height: exactHeight, isFacingLight } = getSlopeAt(range, x, getHeightShare);
     const height = toFinePixel(exactHeight);
     const topY = HORIZON_Y - height;
 
@@ -180,7 +193,7 @@ function drawSnow(color, x, y, height) {
 // asks for many y stays fast.
 function makeColumnNoise(x, cellWidth, cellHeight, seed) {
   const cellX = Math.floor(x / cellWidth);
-  const shareX = getSoftShare(x / cellWidth - cellX);
+  const shareX = easeInOut(x / cellWidth - cellX);
   // By cell row. y is never below 0 here, so the rows fit in a list.
   const rowValues = [];
 
@@ -195,15 +208,10 @@ function makeColumnNoise(x, cellWidth, cellHeight, seed) {
 
   return (y) => {
     const cellY = Math.floor(y / cellHeight);
-    const shareY = getSoftShare(y / cellHeight - cellY);
+    const shareY = easeInOut(y / cellHeight - cellY);
     const top = getRowValue(cellY);
     return top + (getRowValue(cellY + 1) - top) * shareY;
   };
-}
-
-// The smoothstep curve: slow at 0 and 1, fast in the middle.
-function getSoftShare(share) {
-  return share * share * (3 - 2 * share);
 }
 
 // The forest stands: the tree line goes up and down by up to STAND_SHIFT grid steps, in waves
@@ -264,12 +272,8 @@ function drawSlopeForest(
 
   // Start on a whole step, so a join puts the trees where the season does.
   for (let x = Math.ceil(fromX); x < toX; x += FINE_PIXEL) {
-    const worldX = x + worldOffsetX;
-    const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
-    const nextHeight =
-      getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
-    const isFacingLight = nextHeight > exactHeight;
-    const topY = HORIZON_Y - exactHeight;
+    const { worldX, height, isFacingLight } = getSlopeAt(range, x, getHeightShare);
+    const topY = HORIZON_Y - height;
     const treeLineY = HORIZON_Y - getTreeLineHeight(range, worldX);
     let columnTreeColor = treeShadeColor;
     let columnMassColor = massShadeColor;
@@ -342,11 +346,9 @@ function drawRidgeRocks(range, helpers, snowShadeColor, fromX, toX, getHeightSha
   ctx.fillStyle = rockColor;
 
   for (let x = Math.ceil(fromX); x < toX; x += 1) {
-    const worldX = x + worldOffsetX;
-    const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
-    const nextHeight = getMountainHeight(range, worldX + 1) * getHeightShare(x + 1);
+    const { worldX, isFacingLight } = getSlopeAt(range, x, getHeightShare, 1);
     let chance = ROCK_SHADE_CHANCE;
-    if (nextHeight > exactHeight) {
+    if (isFacingLight) {
       chance = ROCK_LIGHT_CHANCE;
     }
     if (pseudoRandom(worldX + ROCK_SEED, range.offset) >= chance) {
@@ -376,12 +378,8 @@ function drawMountainStrokes(range, color, snowStrokeColor, helpers, fromX, toX,
   const shadeStrokeColor = mixColors(color, helpers.mountainShade, 0.35);
 
   for (let x = Math.ceil(fromX); x < toX; x += 1) {
-    const worldX = x + worldOffsetX;
-    const exactHeight = getMountainHeight(range, worldX) * getHeightShare(x);
-    const nextHeight =
-      getMountainHeight(range, worldX + FINE_PIXEL) * getHeightShare(x + FINE_PIXEL);
-    const isFacingLight = nextHeight > exactHeight;
-    const topY = HORIZON_Y - exactHeight;
+    const { worldX, height, isFacingLight } = getSlopeAt(range, x, getHeightShare);
+    const topY = HORIZON_Y - height;
     const snowBottomY = HORIZON_Y - getSnowLineHeight(range, worldX);
 
     // Start 2 steps below the top, so no stroke pokes out over the edge. Stop 1 step above the

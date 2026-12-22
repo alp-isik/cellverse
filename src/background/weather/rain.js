@@ -2,7 +2,8 @@
 
 import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
-import { makeRandomPoints, pseudoRandom, wrap } from "../drawing/math.js";
+import { pseudoRandom, wrap } from "../../core/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 import { getWeatherLook } from "./weather.js";
 import { getWindSpeed } from "./wind.js";
 

@@ -5,7 +5,7 @@
 // A plant is given for the left side, d steps in from the screen edge, and turned for the right side.
 
 import { FINE_PIXEL, HEIGHT, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
 import { drawColorPicture, drawLine, mirrorPicture } from "../drawing/shapes.js";
 import {
   FOOT_Y,

@@ -93,6 +93,16 @@ import {
 } from "../seasons/dry-hills.js";
 import { getPlaceSceneRing } from "./season.js";
 
+// The ground of a scene with a meadow or a lawn: its grass and its path.
+const MEADOW_COLOR_NAMES = [
+  "meadowLight",
+  "meadow",
+  "grass",
+  "walkPath",
+  "walkPathEdge",
+  "walkPathMark",
+];
+
 // One scene for each season, and more scenes for a season at a place that has only that season (see
 // getMoreScenesOf in season.js). The key is the scene's name. season is the season it shows: the panel,
 // the people and the season rule use that. title names the scene in the panel, like "summer, bay, day".
@@ -133,14 +143,7 @@ export const SCENES = {
       return hasWaterInFront();
     },
     models: SPRING_MODELS,
-    groundColorNames: [
-      "meadowLight",
-      "meadow",
-      "grass",
-      "walkPath",
-      "walkPathEdge",
-      "walkPathMark",
-    ],
+    groundColorNames: MEADOW_COLOR_NAMES,
   },
   // The colors of the beach follow the trees of the place: palms, leafy trees or a birch
   // (see summer.js), so colors is a getter too.
@@ -214,14 +217,7 @@ export const SCENES = {
       return hasWaterInFront();
     },
     models: MILD_WINTER_MODELS,
-    groundColorNames: [
-      "meadowLight",
-      "meadow",
-      "grass",
-      "walkPath",
-      "walkPathEdge",
-      "walkPathMark",
-    ],
+    groundColorNames: MEADOW_COLOR_NAMES,
     frostColorNames: ["meadowLight", "meadow", "grass", "grassTuft"],
     // The path is wet in a mild winter, so the scene draws its puddles also when it does not rain.
     hasPuddlesAlways: true,
@@ -244,14 +240,7 @@ export const SCENES = {
       return hasWaterInFront();
     },
     models: SUMMER_LAKE_MODELS,
-    groundColorNames: [
-      "meadowLight",
-      "meadow",
-      "grass",
-      "walkPath",
-      "walkPathEdge",
-      "walkPathMark",
-    ],
+    groundColorNames: MEADOW_COLOR_NAMES,
   },
   // The bay, a second summer scene with a far shore, so the skyline shows (see bay.js).
   bay: {
@@ -267,14 +256,7 @@ export const SCENES = {
     drawCoast: null,
     hasReflection: true,
     models: BAY_MODELS,
-    groundColorNames: [
-      "meadowLight",
-      "meadow",
-      "grass",
-      "walkPath",
-      "walkPathEdge",
-      "walkPathMark",
-    ],
+    groundColorNames: MEADOW_COLOR_NAMES,
   },
   // The harbour, a third summer scene: a stone quay with moored boats (see harbour.js).
   harbour: {
@@ -331,14 +313,7 @@ export const SCENES = {
       return hasWaterInFront();
     },
     models: DRY_HILLS_MODELS,
-    groundColorNames: [
-      "meadowLight",
-      "meadow",
-      "grass",
-      "walkPath",
-      "walkPathEdge",
-      "walkPathMark",
-    ],
+    groundColorNames: MEADOW_COLOR_NAMES,
   },
 };
 

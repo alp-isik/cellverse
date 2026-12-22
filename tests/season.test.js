@@ -14,8 +14,8 @@ import { SCENES, getScenesOfSeason } from "../src/background/world/scenes.js";
 // The offline climate grid has no file for any place here, so the climate comes from the stubbed
 // Open-Meteo answers (see climate-grid.test.js for the grid).
 vi.mock("../src/place/climate-grid.js", async (importOriginal) => {
-  const grid = await importOriginal();
-  return { ...grid, getGridClimateAt: () => grid.NO_TILE };
+  const { NO_FILE } = await import("../src/place/block-files.js");
+  return { ...(await importOriginal()), getGridClimateAt: () => NO_FILE };
 });
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };

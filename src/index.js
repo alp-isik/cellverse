@@ -6,7 +6,7 @@ import "./core/time.js";
 import "./ui/clock.js";
 import "./background/drawing/canvas.js";
 import "./background/drawing/colors.js";
-import "./background/drawing/math.js";
+import "./core/math.js";
 import "./background/drawing/shapes.js";
 import "./background/drawing/models.js";
 import "./background/drawing/mountains.js";

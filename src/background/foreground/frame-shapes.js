@@ -4,7 +4,7 @@
 
 import { FINE_PIXEL, HEIGHT, WIDTH, WORLD_HEIGHT, ctx, toFinePixel } from "../drawing/canvas.js";
 import { mixColors } from "../drawing/colors.js";
-import { pseudoRandom, toRadians } from "../drawing/math.js";
+import { pseudoRandom, toRadians } from "../../core/math.js";
 import { drawLine } from "../drawing/shapes.js";
 import { metersToSteps } from "../drawing/sizes.js";
 

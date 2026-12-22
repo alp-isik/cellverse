@@ -4,7 +4,7 @@
 // bunches of dates under it.
 
 import { FINE_PIXEL, ctx, getCachedCanvas, toFinePixel } from "./canvas.js";
-import { pseudoRandom, toRadians } from "./math.js";
+import { pseudoRandom, toRadians } from "../../core/math.js";
 import { drawColorPicture, drawLine } from "./shapes.js";
 import { drawNothing, makeModel } from "./models.js";
 import { getWindStrength } from "../weather/wind.js";

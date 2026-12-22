@@ -1,7 +1,8 @@
 // The stars at night, which fade in as the sky gets dark, and now and then a shooting star.
 
 import { FINE_PIXEL, VIEW_TOP, WIDTH, ctx, toFinePixel } from "../drawing/canvas.js";
-import { makeRandomPoints, pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
+import { makeRandomPoints } from "../drawing/points.js";
 
 const STAR_COLOR = "#fff4d6";
 

@@ -5,7 +5,7 @@
 // They are drawn in strips one fine pixel wide, on the pixel grid like the rest of the scene.
 
 import { FINE_PIXEL, ctx, toFinePixel, WIDTH } from "../drawing/canvas.js";
-import { pseudoRandom } from "../drawing/math.js";
+import { pseudoRandom } from "../../core/math.js";
 
 const LIGHT_EDGE_COLOR = "#7dffb8";
 const LIGHT_BODY_COLOR = "#2fd98a";

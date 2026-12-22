@@ -2,7 +2,7 @@
 // cottage and the dock where the sailboat moors. At night the lighthouse light turns and the window glows.
 
 import { FINE_PIXEL, HORIZON_Y, WIDTH, ctx, toFinePixel } from "../../drawing/canvas.js";
-import { pseudoRandom } from "../../drawing/math.js";
+import { pseudoRandom } from "../../../core/math.js";
 import { drawColorPicture } from "../../drawing/shapes.js";
 import { makeModel } from "../../drawing/models.js";
 import { drawBush } from "../../drawing/trees.js";
