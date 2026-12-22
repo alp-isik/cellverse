@@ -1944,6 +1944,21 @@ describe("the hour slider as a loop", () => {
   });
 });
 
+describe("the keys after a press on the hour slider", () => {
+  it("still work, with the focus on the slider", async () => {
+    const spot = await page.$eval("#panel-hour", (slider) => {
+      const box = slider.getBoundingClientRect();
+      return { x: box.left + box.width / 4, y: box.top + box.height / 2 };
+    });
+    await page.mouse.click(spot.x, spot.y);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "panel-hour");
+    await page.keyboard.press("Space");
+    assert.equal(await page.getAttribute('[data-speed="0"]', "aria-pressed"), "true");
+    await page.keyboard.press("m");
+    assert.equal(await getOpenTab(), "tab-mode");
+  });
+});
+
 describe("the gear of the settings tab", () => {
   // The first and last rows of screen pixels with ink in the gear and in the key letter next to it,
   // from a screenshot of the tab, as a person sees it. Ink is a pixel clearly lighter than the gap
