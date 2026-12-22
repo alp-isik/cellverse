@@ -79,6 +79,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 71  | 2026-12-16 | [Keys after a city search, and a centred house](#71-keys-after-a-city-search-and-a-centred-house)                           |
 | 72  | 2026-12-16 | [Even room in the place-name box](#72-even-room-in-the-place-name-box)                                                      |
 | 73  | 2026-12-18 | [The nearest city wins a tap](#73-the-nearest-city-wins-a-tap)                                                              |
+| 74  | 2026-12-22 | [A clean house](#74-a-clean-house)                                                                                          |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -374,7 +375,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 ## 59. Room at the bottom
 
-![Autumn before and after: the scene sits 8 steps higher, with more ground at the bottom](../media/bottom-room.png)
+![Autumn before and after: the scene sits 8 steps higher, with more ground at the bottom](images/59-bottom-room.png)
 
 - Changed: the world is 188 rows tall, and the screen shows it from row 8 (`WORLD_HEIGHT`, `VIEW_TOP` in `drawing/canvas.js`). Everything moves up 8 steps, and the top 8 rows of the sky are off the screen. Nothing changes size: the shore stays at world y 140 (screen y 132).
 - Added: 8 rows of front ground under the walk path in every scene and join: grass, sand, snow, paving or jungle floor, with the grass blades, flowers, fallen leaves and sand dots of the rows above. Room for the dark foreground frame and small effects.
@@ -393,7 +394,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 ## 61. The dark foreground frame
 
-![Autumn before and after: a dark branch at the top left, bare twigs at the top right, grass and bracken at the bottom corners](../media/foreground-frame.png)
+![Autumn before and after: a dark branch at the top left, bare twigs at the top right, grass and bracken at the bottom corners](images/61-foreground-frame.png)
 
 - Added: the dark foreground frame, version 1 (`src/background/foreground/`): near-black plants in the 4 corners of the screen, in front of the scene and the weather. Each kind of scene has its own plants. Spring: a twig with young leaves and blossom, grass, ferns. Beach: lyme grass and driftwood. Summer lake: reeds and cattails. Bay lawn: grass and plantain leaves. Harbour quay (paved): only a small weed. Rainforest: hanging palm fronds and big leaves. Autumn: a branch with few leaves, bare twigs, dry grass and bracken. Winter: spruce boughs with snow, dry stalks in snow mounds. Mild winter park: bare twigs, a yew sprig, dry grass. Summer has no top branches, except the rainforest.
 - Added: the plants use the size at the front edge of the world times 1.45, as if closer to the camera. The tallest is 1.6 m, 22.5 steps, about 1.5 times a person on the path. The frame covers about 3 to 6% of the screen in the forests and parks, less at the beach, and almost nothing at the harbour. The new rows are in `docs/sizes.md`.
@@ -424,7 +425,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 
 ## 64. More detail at the bottom of the frame
 
-![Winter bottom corners before and after: the grey snow mound under the stalks is gone, and dark clumps with snow on top reach the screen edge](../media/bottom-plants.png)
+![Winter bottom corners before and after: the grey snow mound under the stalks is gone, and dark clumps with snow on top reach the screen edge](images/64-bottom-plants.png)
 
 - Changed: the bottom corners of the frame are no longer one flat dark mass. Each corner is a row of round clumps that overlap: a solid heart, and blades that fan out of it with gaps, so the top is ragged and the ground shows between the blades.
 - Added: plants you can tell apart, per scene. Spring: ferns with leaflets, an unrolling fern, a dandelion gone to seed. Lawn: plantain leaves with ribs, a dandelion. Lake: cattails with a lit side and a spike, reeds, pebbles. Beach: lyme grass in tufts with seed heads like ears of wheat, driftwood with grain, a shell and pebbles. Rainforest: big leaves with ribs, one split like a monstera, a fern. Autumn: bracken with lobed leaflets, a broken blade, dry leaves, a stone with a pine cone. Winter: clumps with snow on top, stalks with snow caps and flat seed heads, a small spruce. Mild winter park: dry leaves and a stone.
@@ -503,3 +504,16 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 - Fixed: on a phone, a tap on the dot of London opened Paris, São Paulo opened Buenos Aires, and Istanbul opened Rome. The touch areas of near cities overlap, and the button on top took the tap. Now the nearest dot under the finger counts.
 - Added: a UI test that taps the middle of 4 of these dots on an upright and a sideways phone. It fails on the old rule.
 - Learned: London and Paris are 8 pixels apart on a phone, so a tap a little off can still open the other one.
+
+## 74. A clean house
+
+- Changed: `src/background/` is now `src/world/`, sorted by what it draws: `scenes/`, `plants/`, `land/`, `city/`, `sky/`, `weather/`, `life/`, `globe/`. The shared tools stay in `drawing/`.
+- Changed: the long files are split by job, like the picture of the globe, the figure of a person, the rules of the climate, the hour slider, and the styles.
+- Changed: code that stood in 2 or more files has one home: the reader of the land and climate files, the mountain rows, the order in which a scene is drawn, the math.
+- Changed: `docs/code-notes.md` is a short guide now, with a table of where to find what.
+- Fixed: when the browser gave a new location, a late answer for the old place could put the old name back.
+- Fixed: the clouds and the falling leaves jumped to another place each time the wind changed.
+- Fixed: after a press on the hour slider, the shortcut keys did nothing.
+- Fixed: the outline of the far fields cut pixels in half. They got a mixed color that was not the same in every run.
+- Fixed: a UI test failed now and then: it read the date in the 0.2 seconds before the status line followed.
+- Learned: a clip along a slanted line gives half pixels. A clip of boxes on whole fine pixels stays sharp.

@@ -1,10 +1,12 @@
 # Full detail in every window size: plan and review
 
+The line numbers are from before the files were split (devlog entry 74). Search for the name instead.
+
 ## Plan: 0. Today
 
-- The canvas is always 640 x 360 (`canvas.js`). CSS stretches it with `object-fit: cover` (`styles.css` `#background, #cells`).
+- The canvas is always 640 x 360 (`canvas.js`). CSS stretches it with `object-fit: cover` (`styles/page.css` `#background, #cells`).
 - One canvas pixel is `max(W/640, H/360)` CSS px (`getCoverScale`). This is a whole number of device pixels only by luck.
-- `--fine-pixel` in `styles.css` copies the same formula for the clock and the text.
+- `--fine-pixel` in `styles/page.css` copies the same formula for the clock and the text.
 - The world is a ring of scenes. Each scene is 320 steps wide and each join is 160 (`WORLD_SPACING` 480). The camera's left edge is on the scene's left edge (`world-view.js drawWorld`). At rest only 1 piece is drawn.
 - `WIDTH` has 2 meanings: the width of a scene in the world (about 70 uses), and the width of the screen (about 25 uses). The plan splits them first.
 
@@ -15,7 +17,7 @@ A. The fit and the canvas
 - `src/world/drawing/canvas.js`: `WIDTH`, `HEIGHT`, `VIEW_TOP`, the 640 x 360 canvas, `getCoverScale`, `makeLayer`, `drawOnLayer`, `drawLayerAt`, the default area of `getCachedCanvas`.
 - New `src/world/drawing/screen-fit.js` (pure function) and `tests/screen-fit.test.js`.
 - `src/world/frame-loop.js`: `putWorldOnScreen` (`VIEW_TOP`, the fill above the world with `WIDTH`). Applies a new size at the start of a frame.
-- `src/styles.css`: `object-fit: cover` on `#background, #cells`, and `--fine-pixel: max(100vw / 640, 100vh / 360)`.
+- `src/styles/page.css`: `object-fit: cover` on `#background, #cells`, and `--fine-pixel: max(100vw / 640, 100vh / 360)`.
 - `src/ui/look.js`: `getScreenWidth` (cover scale).
 - `src/world/globe/globe.js`: `getCoverScale` in `turnGlobeBy`, `getShownCanvasSize`, `getGlobeSpot`. The star field is made once. The view table key has no canvas size.
 - `src/core/test-values.js`: the new `?view=`.
@@ -91,7 +93,7 @@ I. Docs: `CLAUDE.md` (Grid, Screens), `docs/code-notes.md`, `docs/usage.md` (`?v
 2. World and screen parts follow any size behind `?view=430x164` (CSS still cover): `setScreenSize` at frame start; camera centered; pieces from visible range; layers keyed by ring position; sky layer as wide as the screen; sun arc 20 to columns - 20 (E); clouds, birds, balloons loop over columns + 50; stars, clouds, balloons repeat per 320-column tile with a new seed per tile (tile 0 keeps today's seed); rain and snow tile; fog and hail use `HORIZON_Y - viewTop`; frame corners at canvas corners, corner scene at center +- min(columns/2, 160) (I); globe uses canvas size, star field remade on resize, size in the view table key, one helper `getCssPixelsPerFinePixel()`. Checks: defaults 0 changed; `?view=` cases 430x164, 640x164, 342x159, 165x180, a join, snow, fog, hail, flash, globe, transition 1.33; speed with `?view=`.
 3. Taller sky: viewTop below 0, new bands, stars in the high sky, tilt fill uses the top color. Checks `?view=165x359`, `205x295` day, dusk, night, aurora, transition.
 4. Front ground (if picked, C): `LAYER_HEIGHT = WORLD_HEIGHT + 16`; group G fills to the layer bottom; seeded ranges stay at 188; light texture with new seeds; joins too. Checks: defaults 0 changed, `?view=320x220` for 14 scenes and 2 joins, speed (layers 8.5% taller).
-5. The fit goes live: `getScreenFit(Wd, Hd)` unit-tested with the table; measure window, listen to resize and a `matchMedia` resolution change; apply at frame start; set canvas CSS size, place and `--fine-pixel`; `styles.css` drops `object-fit: cover` (keep old `--fine-pixel` as fallback); `getCoverScale` gone; `?view=` stays. Checks: unit, UI, all screenshots (1080/720 cases 0 changed), a pixel-grid check (each color run a multiple of k at DPR 1.2, 1.5, 3), speed, by hand (1080p, 1440p, 4K at 150%, drag edge, zoom 80-125%, other monitor, iPhone and iPad).
+5. The fit goes live: `getScreenFit(Wd, Hd)` unit-tested with the table; measure window, listen to resize and a `matchMedia` resolution change; apply at frame start; set canvas CSS size, place and `--fine-pixel`; `styles/page.css` drops `object-fit: cover` (keep old `--fine-pixel` as fallback); `getCoverScale` gone; `?view=` stays. Checks: unit, UI, all screenshots (1080/720 cases 0 changed), a pixel-grid check (each color run a multiple of k at DPR 1.2, 1.5, 3), speed, by hand (1080p, 1440p, 4K at 150%, drag edge, zoom 80-125%, other monitor, iPhone and iPad).
 6. Docs: Grid and Screens rules in CLAUDE.md, a safe-band look rule (scene x 80 to 240, world rows 30 to 180), code-notes, usage, PLAN, devlog.
 
 ## Plan: 5. Risks
@@ -104,7 +106,7 @@ I. Docs: `CLAUDE.md` (Grid, Screens), `docs/code-notes.md`, `docs/usage.md` (`?v
 6. Same scene twice on one screen: key layers by ring position; check winter-winter self-join with an Antarctica place.
 7. Repeated pattern on wide screens: new seed per tile for still parts.
 8. Headless min width 512: fractional scale.
-9. `styles.css` is being edited by another change: step 5 last.
+9. `styles/page.css` is being edited by another change: step 5 last.
 
 ## Plan: Open choices (recommendation first)
 
@@ -154,7 +156,7 @@ The table has one phone, the biggest (1.33 CSS px per fine pixel). Common phones
 
 The phone viewports are typical values, not measured here.
 
-Evidence: `CAPITAL_HEIGHT = 7` (`src/ui/pixel-font.js:119`), the clock is 95 pixels of 2 fine pixels (`src/styles.css:274`), small text is 1 fine pixel per pixel (`src/styles.css:283-288`). The place name is a button, so its tap target shrinks too. This is not a "check on a real phone" item. It is a known result, and it needs a rule before step 5: the UI pixel is a whole multiple of the fine pixel (so it stays on the grid), picked for a smallest readable size.
+Evidence: `CAPITAL_HEIGHT = 7` (`src/ui/pixel-font.js:119`), the clock is 95 pixels of 2 fine pixels (`src/styles/clock.css`), small text is 1 fine pixel per pixel (`src/styles/page.css`). The place name is a button, so its tap target shrinks too. This is not a "check on a real phone" item. It is a known result, and it needs a rule before step 5: the UI pixel is a whole multiple of the fine pixel (so it stays on the grid), picked for a smallest readable size.
 
 Also: the phone and tablet rows use the whole screen (440 x 956), not what a browser gives (about 440 x 746 in Safari). PLAN.md line 155 asks for sizes "as real users have them". An iPhone on its side in Safari is about 832 x 380 (my estimate), which gives k = 3 and 416 x 190 steps, not the row in the table.
 
@@ -180,7 +182,7 @@ What can be cut from the first version:
 
 #### 5. `#cells` (the display modes) is not in the plan
 
-Step 5 drops `object-fit: cover` from `#background, #cells` (`src/styles.css:41-51`). But `#cells` often has another shape than the canvas: `getGridSize` floors (`src/cells/cell-math.js:5-7`), so 640 wide at cell 3 is 213 columns, 639 pixels. Without `cover` it stretches unevenly. The plan lists only `getScreenWidth` in `look.js`. Say what box `#cells` gets (I suggest columns x cell x k / DPR, so a cell is a whole number of device pixels) and what shows in the rest strip. Add display-mode cases at a size that is not 640 x 360.
+Step 5 drops `object-fit: cover` from `#background, #cells` (`src/styles/page.css`). But `#cells` often has another shape than the canvas: `getGridSize` floors (`src/cells/cell-math.js:5-7`), so 640 wide at cell 3 is 213 columns, 639 pixels. Without `cover` it stretches unevenly. The plan lists only `getScreenWidth` in `look.js`. Say what box `#cells` gets (I suggest columns x cell x k / DPR, so a cell is a whole number of device pixels) and what shows in the rest strip. Add display-mode cases at a size that is not 640 x 360.
 
 #### 6. "Layers keyed by ring position" does not fix risk 6
 
@@ -210,7 +212,7 @@ The unit test takes its values from this table, so fix the table first.
 - **"Headless Chrome min width 512" is not true now.** A 440 x 956 viewport gives `innerWidth` 440 in my run, and the tool has 390 x 844 cases already (`tools/screenshots/take-screenshots.js:265, 373`). The 512 comes from an old comment (`take-screenshots.js:297-299`). Use real phone sizes and fix the comment.
 - `columnX` is in `bottom-plants.js:32`, not `frame-shapes.js`. `frame-shapes.js` has `fromEdge` (`63-68`).
 - Docs missing from list I: `README.md:26`, `docs/features.md:25`, `docs/frame-study.md:15, 41`, `tools/screenshots/README.md`.
-- `tests/ui/panel-ui.js` is not in list H. Its phone cases (320 x 568, lines 430, 467, 1043, 2178, 2263) get a 1 px fine pixel.
+- The UI tests (`tests/ui/`) are not in list H. Their phone cases (320 x 568) get a 1 px fine pixel.
 - Group G (only if step 4 comes back) misses the floor of the falling leaves and petals: `autumn.js:259`, `spring.js:381`.
 - Safari on a Mac keeps `devicePixelRatio` at 2 when the page is zoomed, so the fallback is wrong there. Same as today, no step back. Name it.
 - The canvas can be up to 2k - 1 device pixels bigger than the window. Check that this adds no scroll or zoom on a phone, or put it in a fixed box with `overflow: hidden`.
@@ -218,7 +220,7 @@ The unit test takes its values from this table, so fix the table first.
 
 ### What is right
 
-- Sections 0 and 1 match the code: `canvas.js:10-25, 63-70, 109-116`, `world-view.js:28, 131, 150-172, 178, 192`, `foreground-frame.js:53-76, 84-86, 106-113, 258`, `frame-loop.js:127-138`, `globe.js:226, 250-253, 529-540, 546-553, 557-576`, `styles.css:5, 41-51`, `look.js:59-61`. All line numbers in group G are exact.
+- Sections 0 and 1 match the code: `canvas.js:10-25, 63-70, 109-116`, `world-view.js:28, 131, 150-172, 178, 192`, `foreground-frame.js:53-76, 84-86, 106-113, 258`, `frame-loop.js:127-138`, `globe.js:226, 250-253, 529-540, 546-553, 557-576`, `styles/page.css:5, 41-51`, `look.js:59-61`. All line numbers in group G are exact.
 - Step 1 (split `WIDTH`, remove the exports so the build finds every use) is the right safety net: 46 files use `WIDTH`. The build catches a missing export, Vitest does not, so the 2 test files need a search by hand.
 - The even canvas size keeps the centered camera on whole fine pixels.
 - The area rule keeps the canvas near today's size (0.8 to 1.2 times) in every row where k_safe does not bite. Finding 3 has the rows where it does.
