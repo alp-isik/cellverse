@@ -8,7 +8,7 @@ import { WIND_POINTS } from "../engine/wind.js";
 
 export const HORIZON = 304;
 // How wide our eyes are open: so many units for one radian at the horizon. Then the top of the picture is 80 degrees up.
-const LENS = "181.0";
+export const LENS = 181;
 
 export const SKY_VIEW = `#version 300 es
 precision highp float;
@@ -45,7 +45,7 @@ const float DEGREE = 0.01745329;
 // The direction to the stars behind a place of the picture, for where we stand and the hour.
 vec3 toStars(vec2 u) {
   // A lens that keeps every shape (stereographic), so the figures of the stars are right and each star is round.
-  vec2 at = vec2(u.x - 320.0, LEVEL - u.y) / (2.0 * ${LENS});
+  vec2 at = vec2(u.x - 320.0, LEVEL - u.y) / (2.0 * ${LENS}.0);
   float r = dot(at, at);
   float south = (1.0 - r) / (1.0 + r) * uStand.z, west = 2.0 * at.x / (1.0 + r) * uStand.z, up = 2.0 * at.y / (1.0 + r);
   float over = up * uStand.x - south * uStand.y;
@@ -110,13 +110,15 @@ vec3 heavenAt(ivec2 p, vec2 u) {
     float moon = uIsSun ? 0.0 : uPower;
     float clear = uNight * (1.0 - uCover) * (1.0 - 0.85 * shine);
     vec3 way = toStars(u);
-    vec2 out_ = vec2(u.x - 320.0, LEVEL - u.y) / (2.0 * ${LENS});
-    float size = ${LENS} * (1.0 + dot(out_, out_)) * float(uUnit);
+    vec2 out_ = vec2(u.x - 320.0, LEVEL - u.y) / (2.0 * ${LENS}.0);
+    float size = ${LENS}.0 * (1.0 + dot(out_, out_)) * float(uUnit);
     // The air near the horizon takes light away.
     float air = smoothstep(0.0, 0.26, high);
     float dark = max(0.0, clear * air * (1.0 - 0.75 * uTown.z * uTown.w) * (1.0 - 1.4 * moon));
-    c += milkyWayAt(way) * 0.62 * dark + smallStarsAt(way, size) * 0.85 * dark;
-    c += brightStarsAt(way, size, smoothstep(0.0, 0.5, high)) * clear * (0.25 + 0.75 * air) * (1.0 - 0.45 * moon);
+    if (!isOnMoon(u)) {
+      c += milkyWayAt(way) * 0.62 * dark + smallStarsAt(way, size) * 0.85 * dark;
+      c += brightStarsAt(way, size, smoothstep(0.0, 0.5, high)) * clear * (0.25 + 0.75 * air) * (1.0 - 0.45 * moon);
+    }
     if (uAurora > 0.0) c += curtainsAt(u) * uAurora * 0.62;
     // Now and then a shooting star.
     float number = floor(uTime / 37.0), age = (uTime - number * 37.0) / 0.9;
@@ -129,14 +131,12 @@ vec3 heavenAt(ivec2 p, vec2 u) {
   }
   c = mix(c, uGlow, shine);
   c += vec3(0.62, 0.4, 0.2) * dome * 0.5;
-  vec2 q = (u - uDisc.xy) / uDisc.z;
   float open = 1.0 - smoothstep(0.25, 0.8, uCover);
+  c = moonOver(c, u, open);
   if (uIsSun) {
+    vec2 q = (u - uDisc.xy) / uDisc.z;
     float inside = (1.0 - smoothstep(1.0 - 0.5 / uDisc.z, 1.0 + 0.5 / uDisc.z, length(q))) * open;
     c = mix(c, mix(uSun, vec3(1.0, 0.99, 0.94), 0.75 * smoothstep(0.95, 0.2, length(q))), inside);
-  } else if (abs(q.x) < 1.1 && abs(q.y) < 1.1) {
-    vec4 moon = moonAt(q);
-    c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
   }
   c = deckOver(cloudsOver(c, p, u), p, u);
   // The town lights the clouds over it from below.

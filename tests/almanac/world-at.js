@@ -11,7 +11,7 @@ import { getOpenSeaAt } from "../../src/place/waves.js";
 import { getSceneOfSeason } from "../../src/world/camera.js";
 import { setPlaceWaterKind } from "../../src/world/land/water.js";
 import { getSeason } from "../../src/world/season.js";
-import { getMoonPhase } from "../../src/world/sky/moon.js";
+import { getMoon } from "../../src/world/sky/almanac.js";
 import { getPlaceSunTimes, getSkyLightPosition } from "../../src/world/sky/sun.js";
 import { CITIES } from "./cities.js";
 
@@ -54,7 +54,7 @@ export function getWorldAt(utc, zone = "UTC") {
   const sky = {
     hour,
     sunTimes,
-    moonPhase: getMoonPhase(now),
+    moon: getMoon(now),
     skyColors: {},
     lightPosition: getSkyLightPosition(hour, sunTimes),
   };

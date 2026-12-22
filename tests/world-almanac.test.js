@@ -12,10 +12,17 @@ import {
   toShownTime,
 } from "../src/core/time.js";
 import { place } from "../src/place/place.js";
-import { getMoonLight, getMoonPhase, isMoonLitOnRight } from "../src/world/sky/moon.js";
+import { getMoon } from "../src/world/sky/almanac.js";
+import {
+  getMoonLight,
+  getMoonPhase,
+  getMoonPlace,
+  isMoonLitOnRight,
+} from "../src/world/sky/moon.js";
 import { isAuroraPlace } from "../src/world/sky/northern-lights.js";
 import { getSkyColors } from "../src/world/sky/sky-colors.js";
 import {
+  getPlaceInPicture,
   getSkyLightPosition,
   getSunHeight,
   getSunTimes,
@@ -266,25 +273,35 @@ describe("the moon", () => {
     expect(Math.abs(lit - day.lit)).toBeLessThan(9);
   });
 
-  // The app shows a moon in every night, from sunset to sunrise.
-  it.fails.each(PLACES)("KNOWN: shows only while it is over the horizon in $name", (day) => {
+  it.each(PLACES)("shows only while it is over the horizon in $name, at its real place", (day) => {
     forManyHours(day, (date, hour, times) => {
       const moon = getMoonAt(date, day.latitude, day.longitude);
-      const isShown = !isSunUp(hour, times) && getMoonLight(getMoonPhase(date)) > 0.1;
-      if (isShown) {
+      const shown = getMoonPlace(hour, times, getMoon(date));
+      if (shown.isUp) {
         expect(moon.height).toBeGreaterThan(-2);
       }
+      expect(Math.abs(shown.height - moon.height)).toBeLessThan(1.5);
     });
   });
 
-  it.fails("KNOWN: stands high over Oslo on a winter evening, and low in summer", () => {
+  it("shows by day too, like the half moon in the afternoon", () => {
+    setShownTimeZone("Europe/Oslo");
+    const afternoon = new Date("2026-05-23T15:00Z");
+    const [hour, times] = [getCurrentHour(afternoon), getSunTimes(afternoon, 59.91, 10.75)];
+    expect(isSunUp(hour, times)).toBe(true);
+    expect(getMoonPlace(hour, times, getMoon(afternoon)).isUp).toBe(true);
+  });
+
+  it("stands high over Oslo on a winter evening, and low in summer", () => {
     setShownTimeZone("Europe/Oslo");
     // The Naval Observatory (celestial navigation data): 51.6 degrees up in the south east at 21:00 on 2026-12-22.
     const winter = new Date("2026-12-22T20:00Z");
     expect(getMoonAt(winter, 59.91, 10.75).height).toBeCloseTo(51.6 - 0.6, 0);
     const summer = new Date("2026-06-29T22:30Z");
-    const getY = (date) =>
-      getSkyLightPosition(getCurrentHour(date), getSunTimes(date, 59.91, 10.75)).y;
+    const getY = (date) => {
+      const times = getSunTimes(date, 59.91, 10.75);
+      return getPlaceInPicture(getMoonPlace(getCurrentHour(date), times, getMoon(date)), 59.91).y;
+    };
     expect(getMoonAt(summer, 59.91, 10.75).height).toBeLessThan(5);
     expect(getY(summer) - getY(winter)).toBeGreaterThan(20);
   });
@@ -299,13 +316,15 @@ describe("the moon", () => {
   });
 
   // Near the equator the young moon lies on its back, like a boat.
-  it.fails("KNOWN: lies on its back in Singapore", () => {
-    const { phase, tilt } = getMoonAt(new Date("2026-02-20T12:00Z"), 1.29, 103.85);
+  it("lies on its back in Singapore", () => {
+    setShownTimeZone("Asia/Singapore");
+    const evening = new Date("2026-02-20T12:00Z");
+    const { phase, tilt } = getMoonAt(evening, 1.29, 103.85);
     expect(phase).toBeLessThan(0.15);
     expect(Math.abs(tilt - 180)).toBeLessThan(35);
-    place.latitude = 1.29;
-    // The app knows only the 2 sides.
-    expect(isMoonLitOnRight(phase)).toBe(null);
+    const times = getSunTimes(evening, 1.29, 103.85);
+    const shown = getMoonPlace(getCurrentHour(evening), times, getMoon(evening));
+    expect(Math.abs(shown.tilt - tilt)).toBeLessThan(5);
   });
 });
 

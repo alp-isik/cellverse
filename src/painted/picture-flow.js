@@ -91,11 +91,19 @@ export function makePictureFlow() {
     return shown;
   }
 
-  function getMoonPhase(goal, seconds) {
-    const phase = getShown("moon", goal);
-    const nearest = phase + wrap(goal - phase + 0.5, 1) - 0.5;
-    return wrap(ease("moon", nearest, seconds, SECONDS.sun), 1);
+  // A value that goes around, on the shorter way.
+  function easeAround(name, goal, round, seconds) {
+    const before = getShown(name, goal);
+    const nearest = before + wrap(goal - before + round / 2, round) - round / 2;
+    return wrap(ease(name, nearest, seconds, SECONDS.sun), round);
   }
+
+  // The moon of another day: see getMoon in world/sky/almanac.js.
+  const getMoon = ({ phase, behind, declination }, seconds) => ({
+    phase: easeAround("moon phase", phase, 1, seconds),
+    behind: easeAround("moon behind", behind, 360, seconds),
+    declination: ease("moon declination", declination, seconds, SECONDS.sun),
+  });
 
   // look: { cloudCover, highClouds, rain, snow, hail, fog, wind, windAcross, windAway, storm, aurora }.
   function getLook(goal, seconds) {
@@ -159,7 +167,7 @@ export function makePictureFlow() {
     );
   }
 
-  // now: { hour, sunTimes, moonPhase, look, kind (the name of the weather), season, placeKey }. seconds: the real ones since the
+  // now: { hour, sunTimes, moon, look, kind (the name of the weather), season, placeKey }. seconds: the real ones since the
   // last frame. isAtOnce: nothing shows yet, so the goal is there at once. isCalm: the visitor asked for less motion.
   // Gives the same numbers as they show now, with cloudPush (more seconds of wind for the clouds), fadeNumber (a new
   // number: the old picture fades softly into this one) and isMoving.
@@ -178,7 +186,7 @@ export function makePictureFlow() {
     const shown = {
       hour,
       sunTimes: getSunTimes(now.sunTimes, seconds),
-      moonPhase: getMoonPhase(now.moonPhase, seconds),
+      moon: getMoon(now.moon, seconds),
       look,
       season: getSeason(now.season, look, now.look, seconds),
       cloudPush,

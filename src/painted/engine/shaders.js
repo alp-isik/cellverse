@@ -61,6 +61,8 @@ export const SKY_VALUES = `uniform vec3 uBands[8];
 uniform vec3 uGlow, uSun;
 // place: x, y and radius of the sun or the moon, in units. power: how strong its shine is.
 uniform vec3 uDisc;
+// The moon, also by day: x, y and radius. uMoonLook: the cosine and sine of its turn, and how red the air makes it.
+uniform vec3 uMoonDisc, uMoonLook;
 uniform float uPower, uLowSun, uBeams, uNight, uMoonPhase, uDark, uCover;
 uniform bool uIsSun;
 uniform float uAurora;
@@ -193,7 +195,18 @@ vec4 moonAt(vec2 q) {
   vec3 c = mix(vec3(0.97, 0.95, 0.88), vec3(0.72, 0.73, 0.74), smoothstep(0.42, 0.85, seas) * 0.72 + 0.12 * noise(q * 7.0 + 20.0));
   c = mix(c, vec3(1.0), crater * 0.5);
   c *= 1.0 - 0.18 * dot(q, q);
+  c *= mix(vec3(1.0), vec3(1.0, 0.72, 0.46), uMoonLook.z);
   return vec4(c, inside * mix(0.035, 1.0, lit));
+}
+bool isOnMoon(vec2 u) { return length(u - uMoonDisc.xy) < uMoonDisc.z; }
+// The moon before the sky c. By day it is only a bit lighter than the blue. open: how much of the sky is not covered.
+vec3 moonOver(vec3 c, vec2 u, float open) {
+  vec2 q = (u - uMoonDisc.xy) / uMoonDisc.z;
+  if (dot(q, q) > 1.2) return c;
+  vec4 moon = moonAt(vec2(uMoonLook.x * q.x + uMoonLook.y * q.y, uMoonLook.x * q.y - uMoonLook.y * q.x));
+  float dark = smoothstep(0.0, 0.5, uNight);
+  vec3 pale = 1.0 - (1.0 - c) * (1.0 - 0.62 * moon.rgb * smoothstep(0.2, 0.95, moon.a));
+  return mix(c, mix(pale, moon.rgb, dark), mix(1.0, moon.a, dark) * smoothstep(1.03, 0.97, length(q)) * open);
 }
 
 // The northern lights: one curtain that bends across the sky, with a bright lower edge and thin rays that fade upward,
@@ -268,20 +281,18 @@ vec3 openSkyAt(ivec2 p, vec2 u, vec2 high) {
   if (uNight > 0.0) {
     float way = uDark > 0.0 ? milkyWay(high) * uDark : 0.0;
     c += vec3(0.42, 0.48, 0.66) * soften(way, 8.0, p) * 0.5;
-    c += starsAt(u, p, way) * uNight * (1.0 - uCover) * (1.0 - 0.8 * shine);
+    if (!isOnMoon(u)) c += starsAt(u, p, way) * uNight * (1.0 - uCover) * (1.0 - 0.8 * shine);
     if (uAurora > 0.0) c += auroraAt(high) * uAurora * 0.62;
   }
   c = mix(c, uGlow, shine);
-  vec2 q = (inGrain(u) - uDisc.xy) / uDisc.z;
   // Fog leaves a pale disc, and a covered sky hides it.
   float open = 1.0 - smoothstep(0.25, 0.8, uCover);
+  c = moonOver(c, inGrain(u), open);
   if (uIsSun) {
+    vec2 q = (inGrain(u) - uDisc.xy) / uDisc.z;
     float edge = uFine ? 0.5 / uDisc.z : 0.01;
     float inside = (1.0 - smoothstep(1.0 - edge, 1.0 + edge, length(q))) * open;
     c = mix(c, mix(uSun, vec3(1.0, 0.99, 0.94), 0.75 * smoothstep(0.95, 0.2, length(q))), inside);
-  } else if (abs(q.x) < 1.1 && abs(q.y) < 1.1) {
-    vec4 moon = moonAt(q);
-    c = mix(c, moon.rgb, moon.a * (0.35 + 0.65 * uNight) * open);
   }
   return deckOver(cloudsOver(c, p, u), p, u);
 }

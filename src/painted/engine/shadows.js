@@ -12,12 +12,15 @@ const HIGH_SUN = 1.7;
 // A very low sun would give shadows without an end.
 const LOWEST_LIGHT = 44;
 
+// A night with no moon has no shadows (see the moon in getHour), so any place does for its light.
+const NO_LIGHT = { x: 320, height: 32 };
+
 // The light that throws shadows: { x, height, horizon }, in pixels. horizon: its row, in units.
 export function getShadowLight(sky, unit, horizon) {
-  const degrees = sky.isSun ? sky.sunHeight : 32;
+  const { x, height: degrees } = sky.light ?? NO_LIGHT;
   const rise = VIEW_DISTANCE * Math.tan((Math.max(0, degrees) * Math.PI) / 180);
   const height = Math.max(LOWEST_LIGHT, rise * (1 + HIGH_SUN * step(degrees, 10, 34)));
-  return { x: sky.light.x * unit, height: height * unit, horizon: horizon * unit };
+  return { x: x * unit, height: height * unit, horizon: horizon * unit };
 }
 
 // Calls mark(x, y) for each pixel of the ground, from fromRow to toRow, that lies in the shadow of a figure.

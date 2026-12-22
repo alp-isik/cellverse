@@ -17,12 +17,13 @@ import { getLandAt, getMountainShare } from "../place/land.js";
 import { getOpenSeaAt } from "../place/waves.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
-import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
+import { addMoonToSky, getMoonPlace, getMoonStrength } from "../world/sky/moon.js";
 import { isAuroraPlace } from "../world/sky/northern-lights.js";
 import { getStarTurn } from "../world/globe/sky-bodies.js";
 import { getSkyColors } from "../world/sky/sky-colors.js";
 import {
   getExactSkyLightPosition,
+  getPlaceInPicture,
   getSunAzimuth,
   getSunDate,
   getSunHeight,
@@ -114,24 +115,35 @@ export function getFallSlant(windSpeed, across) {
   return across * Math.min(MOST_SLANT, (0.5 * windSpeed) / 3.6 / FALL_SPEED);
 }
 
-// The sky of an hour, in units of the painted view.
-function getPaintedSky({ hour, sunTimes, moonPhase, look }) {
+const toUnits = ({ x, y }) => ({ x: x * UNITS_PER_STEP, y: (y - VIEW_TOP) * UNITS_PER_STEP });
+
+// The sky of an hour: { hour, sunTimes, colors, isSun, sun, moon, light }. sun and moon: { x, y } in units, in a picture that
+// looks to the noon sun, and { height, azimuth } for one with a compass of its own. moon has its phase and tilt too (see
+// getMoonPlace in world/sky/moon.js). light: the one of them that lights the land, or null in a night with no moon.
+export function getPaintedSky({ hour, sunTimes, moon, look }) {
   const isSun = isSunUp(hour, sunTimes);
-  const lightPosition = getExactSkyLightPosition(hour, sunTimes);
+  const height = getSunHeight(hour, sunTimes);
+  const sun = {
+    ...toUnits(getExactSkyLightPosition(hour, sunTimes)),
+    height,
+    azimuth: getSunAzimuth(hour, sunTimes),
+  };
+  const moonPlace = getMoonPlace(hour, sunTimes, moon);
+  const moonNow = {
+    ...toUnits(getPlaceInPicture(moonPlace, sunTimes.latitude)),
+    ...moonPlace,
+    phase: moon.phase,
+  };
+  const strength = getMoonStrength(moon.phase, moonPlace.height);
   return {
     hour,
     sunTimes,
-    // The engine lights a growing moon on the right. South of the equator it is the other way around.
-    moonPhase: isMoonLitOnRight(moonPhase) === moonPhase < 0.5 ? moonPhase : 1 - moonPhase,
     isSun,
-    sunHeight: getSunHeight(hour, sunTimes),
-    // For a view that looks to a real place on the compass.
-    sunAzimuth: getSunAzimuth(hour, sunTimes),
-    colors: addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun, look.cloudCover),
-    light: {
-      x: lightPosition.x * UNITS_PER_STEP,
-      y: (lightPosition.y - VIEW_TOP) * UNITS_PER_STEP,
-    },
+    sunHeight: height,
+    sun,
+    moon: moonNow,
+    light: isSun ? sun : moonPlace.isUp ? moonNow : null,
+    colors: addMoonToSky(getSkyColors(hour, sunTimes), strength, isSun, look.cloudCover),
   };
 }
 
@@ -327,7 +339,7 @@ function getCarried(cloudTravel, windTravel, { windAcross, windAway }, isAtOnce)
 }
 
 // What shows of the hour, the season and the weather in this frame: they come softly (see picture-flow.js).
-function getShownPicture({ view, season }, date, { hour, sunTimes, moonPhase }, isAtOnce) {
+function getShownPicture({ view, season }, date, { hour, sunTimes, moon }, isAtOnce) {
   const nowMs = performance.now();
   const seconds = Math.min(LONGEST_STEP_SECONDS, (nowMs - lastFlowMs) / 1000);
   lastFlowMs = nowMs;
@@ -338,7 +350,7 @@ function getShownPicture({ view, season }, date, { hour, sunTimes, moonPhase }, 
   const now = {
     hour,
     sunTimes,
-    moonPhase,
+    moon,
     look: {
       ...look,
       wind: getWindSpeed(),

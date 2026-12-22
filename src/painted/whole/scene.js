@@ -7,6 +7,7 @@ import { HEIGHT, WIDTH } from "../engine/grid.js";
 import {
   getCityGlow,
   getCloudValues,
+  getDiscs,
   getMistAmount,
   getSkyValues,
   toLight,
@@ -43,9 +44,9 @@ const UNITS = { fine: 2.4, pixel: 1 };
 // Where a far city stands when the view does not say it: nowhere.
 const NO_CITY = { left: 0, foot: 0, width: 1, away: 45, haze: 0, mirror: 0 };
 
-// Where the real sun stands in the picture of a view that looks to a real place on the compass: { middle: the direction of its
+// Where the sun or the moon stands in the picture of a view that looks to a real place on the compass: { middle: the direction of its
 // middle column, wide: how much of the horizon it shows }, in degrees. Behind us and high up it is not in the picture.
-function getSunPlace({ middle, wide }, skyRow, height, azimuth) {
+function getPlaceOnCompass({ middle, wide }, skyRow, { height, azimuth }) {
   const toRadians = Math.PI / 180;
   const deep = WIDTH / 2 / Math.tan((wide / 2) * toRadians);
   const aside = (((azimuth - middle + 540) % 360) - 180) * toRadians;
@@ -106,14 +107,12 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     return Object.fromEntries(eased);
   }
 
-  // The sun and the moon, moved from the horizon of the app to the one of the view.
-  function getDisc({ light, isSun, sunHeight, sunAzimuth }, hour) {
-    if (isSun && view.compass) {
-      const radius = SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun;
-      return [...getSunPlace(view.compass, skyRow, sunHeight, sunAzimuth), radius];
+  // Where the sun or the moon stands, moved from the horizon of the app to the one of the view.
+  function getSkyPlace(body) {
+    if (view.compass) {
+      return getPlaceOnCompass(view.compass, skyRow, body);
     }
-    const y = skyRow + (light.y - APP_HORIZON) * (view.skyScale ?? 1);
-    return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
+    return [body.x, skyRow + (body.y - APP_HORIZON) * (view.skyScale ?? 1)];
   }
 
   function draw(state) {
@@ -123,7 +122,11 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     // Seconds of a day: small numbers, so the graphics card counts them right.
     const time = state.time - Math.floor(state.time / DAY_SECONDS) * DAY_SECONDS;
     const hour = getHour(sky, weather.cover);
-    const disc = getDisc(sky, hour);
+    const discs = getDiscs(sky, getSkyPlace, {
+      sunRadius: SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun,
+      moonRadius: MOON_RADIUS,
+    });
+    const disc = discs.uDisc;
     const now = {
       time: state.time,
       clock: state.clock,
@@ -132,7 +135,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       weather,
       hasCoconuts: state.hasCoconuts,
       place: state.place,
-      moonPhase: sky.moonPhase,
+      moonPhase: sky.moon.phase,
       waterKind: state.waterKind,
       openSea: state.openSea,
       aurora: state.aurora,
@@ -165,7 +168,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uTint: toLight(hour.tint),
       uTintAmount: hour.tintAmount,
       uSunColor: toLight(hour.sun),
-      uDisc: disc,
+      ...discs,
       uSide: Math.max(-1, Math.min(1, (disc[0] - WIDTH / 2) / 240)),
       uMoon: hour.moon,
       uMistAmount: clamp(getMistAmount(state, hour)) * (view.mist ?? 1),

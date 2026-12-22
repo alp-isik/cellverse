@@ -22,14 +22,15 @@ import {
   setLandVariant,
   toFinePixel,
 } from "./drawing/canvas.js";
-import { getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
+import { getPlaceInPicture, getPlaceSunTimes, getSkyLightPosition, isSunUp } from "./sky/sun.js";
 import { askForRealLocation, place } from "../place/place.js";
 import { getPlaceKey } from "../core/place-cache.js";
 import { drawSky, drawSun, getSkyColors } from "./sky/sky-colors.js";
 import { drawBirds } from "./life/birds.js";
 import { dimLightBehindClouds, drawClouds, drawWeatherClouds } from "./sky/clouds.js";
 import { drawShootingStar, drawStars } from "./sky/stars.js";
-import { addMoonToSky, drawMoon, getMoonPhase } from "./sky/moon.js";
+import { getMoon } from "./sky/almanac.js";
+import { addMoonToSky, drawMoon, getMoonPlace, getMoonStrength } from "./sky/moon.js";
 import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./season.js";
 import { setBeachTrees } from "./scenes/summer/summer.js";
@@ -103,20 +104,26 @@ let lastLayerTime = -Infinity;
 // True while the light, the weather or the season of a painted view goes softly to a new one.
 let isPaintedChanging = false;
 
-// The hour, the sun times, the moon phase, the sky colors, where the sun or moon is, and the seasons
+// The hour, the sun times, the moon, the sky colors, where the sun or moon is, and the seasons
 // of the sky (see getSeasonShareInView in camera.js),
 // for the page time now. time is the world clock, for the clouds that pass in front of the light.
 function getSkyState(now, time) {
   const hour = getCurrentHour(now);
   const sunTimes = getPlaceSunTimes(now);
-  const moonPhase = getMoonPhase(now);
+  const moon = getMoon(now);
+  const moonPlace = getMoonPlace(hour, sunTimes, moon);
   const isSun = isSunUp(hour, sunTimes);
-  const skyColors = addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun);
-  const lightPosition = getSkyLightPosition(hour, sunTimes);
+  const moonStrength = getMoonStrength(moon.phase, moonPlace.height);
+  const skyColors = addMoonToSky(getSkyColors(hour, sunTimes), moonStrength, isSun);
+  const { x, y } = getPlaceInPicture(moonPlace, sunTimes.latitude);
+  const moonPosition = { x: Math.round(x), y: Math.round(y) };
+  const lightPosition = isSun ? getSkyLightPosition(hour, sunTimes) : moonPosition;
   return {
     hour: hour,
     sunTimes: sunTimes,
-    moonPhase: moonPhase,
+    moon: moon,
+    // null while it is under the horizon.
+    moonPosition: moonPlace.isUp ? moonPosition : null,
     // The parts of the sky that belong to a season follow the camera, not the date (see camera.js).
     birdSeason: getSeasonNearCamera(now),
     winterShare: getSeasonShareInView("winter", now),
@@ -142,8 +149,8 @@ function drawSkyLayer(sky, time) {
     ctx.globalAlpha = sky.skyColors.lightVisibility;
     if (isSunUp(sky.hour, sky.sunTimes)) {
       drawSun(sky.skyColors, sky.lightPosition);
-    } else {
-      drawMoon(sky.lightPosition, sky.moonPhase);
+    } else if (sky.moonPosition !== null) {
+      drawMoon(sky.moonPosition, sky.moon.phase);
     }
     ctx.globalAlpha = 1;
   }

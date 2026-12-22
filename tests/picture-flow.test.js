@@ -8,6 +8,7 @@ import { WEATHER_LOOKS } from "../src/world/weather/weather.js";
 import { getSunTimes } from "../src/world/sky/sun.js";
 
 const FRAME = 1 / 60;
+const MOON = { phase: 0.4, behind: 144, declination: 5 };
 const JULY = getSunTimes(new Date("2026-07-15T12:00:00Z"), 59.9, 10.75);
 const JANUARY = getSunTimes(new Date("2026-01-15T12:00:00Z"), 59.9, 10.75);
 const SUMMER = getSeason({ at: 1 });
@@ -15,7 +16,7 @@ const WINTER = getSeason({ at: 4 });
 
 function makeNow({ hour = 12, kind = "clear", season = SUMMER, sunTimes = JULY, place = "Oslo" }) {
   const look = { ...WEATHER_LOOKS[kind], storm: kind === "storm" ? 1 : 0, aurora: 0 };
-  return { hour, sunTimes, moonPhase: 0.4, look, kind, season, placeKey: place };
+  return { hour, sunTimes, moon: MOON, look, kind, season, placeKey: place };
 }
 
 // Runs a flow for some seconds, and gives what showed in each frame.

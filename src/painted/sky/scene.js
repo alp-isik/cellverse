@@ -11,10 +11,16 @@ import {
   openCanvas,
 } from "../engine/graphics.js";
 import { makeGrid } from "../engine/grid.js";
-import { getCloudValues, getMistAmount, getSkyValues, toLight } from "../engine/lights.js";
+import {
+  getCloudValues,
+  getDiscs,
+  getMistAmount,
+  getSkyValues,
+  toLight,
+} from "../engine/lights.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { CORNERS, SHOW } from "../engine/shaders.js";
-import { HORIZON, SKY_VIEW } from "./shader.js";
+import { HORIZON, LENS, SKY_VIEW } from "./shader.js";
 import { STAR_MAP, makeStarMap } from "./stars.js";
 
 const SLOTS = { stars: 0, picture: 1, old: 2 };
@@ -22,15 +28,16 @@ const WIDTH = 640;
 const SUN_RADIUS = 13;
 const LOW_SUN_RADIUS = 9;
 const MOON_RADIUS = 12.5;
-// The app's path of the sun ends on row 176 of the drawn world. Here it ends on the horizon, and goes higher.
-const APP_HORIZON = 176;
-const SKY_SCALE = 1.5;
+// So far from the middle the sun and the moon stand where the lens has them, between their stars. What is farther to the side is
+// drawn closer, so a sunset beside us still shows: it comes EDGE units further at most.
+const TRUE_TO = 240;
+const EDGE = 76;
 // From the smallest place with a light to a city of 10 million people.
 const LEAST_PEOPLE = 300;
 const MOST_PEOPLE = 1e7;
 
 // How long the lens is for the clouds, in units: here the sky goes higher than in the other views.
-const LENS = 330;
+const CLOUD_LENS = 330;
 
 // How big a town looks, from 0 (nobody) to 1.
 export function getTownSize(people) {
@@ -45,12 +52,18 @@ function getSeed({ latitude, longitude }) {
   return Math.abs(Math.sin(latitude * 12.9898 + longitude * 78.233) * 1000) % 1000;
 }
 
-// The disc of the sun or the moon: x, y and radius. South of the equator we look to the north, and there the sun comes up
-// on the right.
-export function getSkyDisc({ light, isSun }, isSouth, lowSun) {
-  const x = isSouth ? WIDTH - light.x : light.x;
-  const y = HORIZON - 2 + (light.y - APP_HORIZON) * SKY_SCALE;
-  return [x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * lowSun : MOON_RADIUS];
+// Where the sun or the moon stands, [x, y], in the lens of the stars (see toStars in shader.js). We look to the south, and from
+// south of the equator to the north. height and azimuth are in degrees.
+export function getSkyPlace({ height, azimuth }, isSouth) {
+  const up = (height * Math.PI) / 180;
+  const aside = ((azimuth - (isSouth ? 0 : 180)) * Math.PI) / 180;
+  const ahead = 1 + Math.cos(up) * Math.cos(aside);
+  const side = (2 * LENS * Math.cos(up) * Math.sin(aside)) / Math.max(ahead, 0.01);
+  const more = Math.max(0, Math.abs(side) - TRUE_TO);
+  const away = Math.min(Math.abs(side), TRUE_TO) + EDGE * (1 - Math.exp(-more / (3 * EDGE)));
+  // Behind us the lens would throw everything far up.
+  const high = (2 * LENS * Math.sin(up)) / Math.max(ahead, 1);
+  return [WIDTH / 2 + Math.sign(side) * away, HORIZON - high];
 }
 
 // art: { sky }, the pieces of shared/sky (see loadPieces in engine/art.js). Gives { draw(state), grid }. state: see draw in
@@ -127,13 +140,20 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
     const { sky, weather, season, sight, place, cut } = state;
     updateFade(state);
     const hour = getHour(sky, weather.cover);
-    const disc = getSkyDisc(sky, place.latitude < 0, hour.lowSun);
+    const isSouth = place.latitude < 0;
+    const discs = getDiscs(sky, (body) => getSkyPlace(body, isSouth), {
+      sunRadius: SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun,
+      moonRadius: MOON_RADIUS,
+    });
     const cloudValues = clouds.draw(
-      getCloudValues(state, hour, disc, { row: HORIZON, lens: LENS, middle: WIDTH / 2 }),
+      getCloudValues(state, hour, discs.uDisc, {
+        row: HORIZON,
+        lens: CLOUD_LENS,
+        middle: WIDTH / 2,
+      }),
       { isAtOnce: state.isCloudAtOnce || fade === 0, isQuick: state.isChanging },
     );
     const latitude = (place.latitude * Math.PI) / 180;
-    const isSouth = place.latitude < 0;
     const seed = getSeed(place);
     const town = getTownSize(sight.people);
     gl.useProgram(painter.program);
@@ -142,7 +162,7 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
       // Seconds of a day: small numbers, so the graphics card counts them right.
       uTime: state.time % DAY_SECONDS,
       ...cloudValues,
-      uDisc: disc,
+      ...discs,
       uMistAmount: clamp(getMistAmount(state, hour)),
       uStand: [Math.sin(latitude), Math.cos(latitude), isSouth ? -1 : 1, sight.starTurn],
       uLand: [sight.hills, sight.trees, season.snow, sight.hasWater ? 1 : 0],

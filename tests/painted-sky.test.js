@@ -1,7 +1,7 @@
 // The sky view: the town on its horizon, where its sun stands, and the map of its bright stars.
 
 import { describe, expect, it } from "vitest";
-import { getSkyDisc, getTownSize } from "../src/painted/sky/scene.js";
+import { getSkyPlace, getTownSize } from "../src/painted/sky/scene.js";
 import { HORIZON } from "../src/painted/sky/shader.js";
 import { STARS, STAR_MAP, makeStarMap } from "../src/painted/sky/stars.js";
 
@@ -16,17 +16,24 @@ describe("the town on the horizon", () => {
 });
 
 describe("the sun of the sky view", () => {
-  // The app's sun goes down on row 176, on the right.
-  const evening = { light: { x: 580, y: 176 }, isSun: true };
+  // An evening in March: the sun goes down in the west.
+  const evening = { height: 0, azimuth: 270 };
 
-  it("sets on the horizon", () => {
-    const [x, y] = getSkyDisc(evening, false, 1);
-    expect(x).toBe(580);
+  it("sets on the horizon, near the right edge", () => {
+    const [x, y] = getSkyPlace(evening, false);
+    expect(x).toBeGreaterThan(560);
+    expect(x).toBeLessThan(640);
     expect(Math.abs(y - HORIZON)).toBeLessThan(5);
   });
 
   it("sets on the left in the south, where we look to the north", () => {
-    expect(getSkyDisc(evening, true, 1)[0]).toBe(60);
+    expect(getSkyPlace(evening, true)[0]).toBeCloseTo(640 - getSkyPlace(evening, false)[0]);
+  });
+
+  it("is in the picture at every sunset of the year, also when it goes down behind us", () => {
+    for (let azimuth = 210; azimuth <= 330; azimuth += 5) {
+      expect(getSkyPlace({ height: 1, azimuth }, false)[0]).toBeLessThan(640);
+    }
   });
 });
 

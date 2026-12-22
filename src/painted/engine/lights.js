@@ -13,7 +13,6 @@ export const toLight = (color) => color.map((value) => value / 255);
 // The sky and the weather of a frame, by their names in the shaders of both engines. state: see draw in scene.js.
 export function getSkyValues(state, hour) {
   const { sky, weather, strike, time, aurora, carried } = state;
-  const moonLight = (1 - Math.cos(sky.moonPhase * 2 * Math.PI)) / 2;
   return {
     uWind: getWindLine(time, weather.wind, weather.side),
     uWindSide: weather.side,
@@ -28,8 +27,10 @@ export function getSkyValues(state, hour) {
     uBeams: hour.beams,
     uNight: hour.night,
     uCover: weather.cover,
-    uDark: sky.isSun ? 0 : hour.night * (1 - Math.sqrt(moonLight)) * (1 - weather.cover),
-    uMoonPhase: sky.moonPhase,
+    uDark: sky.isSun
+      ? 0
+      : hour.night * (1 - Math.sqrt(sky.colors.lightStrength)) * (1 - weather.cover),
+    ...getMoonLook(sky.moon),
     uAurora: aurora,
     // A shape under 0: no bolt, only light in the clouds.
     uBolt: strike === null ? NO_BOLT : [strike.x, strike.isInside ? -1 : strike.seed, strike.fade],
@@ -46,6 +47,35 @@ export function getSkyValues(state, hour) {
     ...getDeck(weather, carried, hour),
     ...getCloudColors(hour),
   };
+}
+
+// The moon near the horizon is yellow and red, like a low sun: from this height on it has its own color.
+const PALE_HEIGHT = 16;
+// The place of a disc that is not in the picture.
+const NOWHERE = [WIDTH / 2, -2000, 1];
+
+// The turn of its disc, as the cosine and sine for moonAt in shaders.js, and how red it is. The shader lights a growing moon on
+// its right side and a shrinking one on its left, with its north up.
+function getMoonLook({ phase, tilt, height }) {
+  const turn = ((tilt - (phase < 0.5 ? 90 : 270)) * Math.PI) / 180;
+  const low = 1 - step(height, -2, PALE_HEIGHT);
+  return { uMoonPhase: phase, uMoonLook: [Math.cos(turn), Math.sin(turn), low] };
+}
+
+// A disc sinks behind the horizon in the last degrees, and does not go out over it.
+const SINK_FROM = 4;
+const SINK_AT = -0.83;
+
+// The discs of the sun and the moon in a picture, for the shaders: { uDisc: the one that lights the land, uMoonDisc }, each
+// as [x, y, radius]. getPlace: from { x, y, height, azimuth } to the middle of the disc over the horizon, [x, y].
+export function getDiscs({ isSun, sun, moon }, getPlace, { sunRadius, moonRadius }) {
+  const getDisc = (body, radius) => {
+    const [x, y] = getPlace(body);
+    const sunk = clamp((SINK_FROM - body.height) / (SINK_FROM - SINK_AT));
+    return [x, y + sunk * (radius + 4), radius];
+  };
+  const uMoonDisc = moon.isUp ? getDisc(moon, moonRadius) : NOWHERE;
+  return { uDisc: isSun ? getDisc(sun, sunRadius) : uMoonDisc, uMoonDisc };
 }
 
 // The deck of clouds closes the last holes between single clouds. A few white clouds in a blue sky have none.
@@ -143,12 +173,12 @@ export function getLamps(lamps, shifts, unit) {
 }
 
 // The light on the water: of the sun or the moon, and of the lamps.
-export function getPaths(view, sky, hour, shifts, unit) {
+export function getPaths(view, disc, hour, shifts, unit) {
   const paths = [];
   const looks = [];
   if (hour.lightStrength > 0.05) {
     const size = 0.5 + 0.5 * hour.lightStrength;
-    paths.push([sky.light.x, 0, (7 + 7 * hour.lowSun) * size, (40 + 26 * hour.lowSun) * size]);
+    paths.push([disc[0], 0, (7 + 7 * hour.lowSun) * size, (40 + 26 * hour.lowSun) * size]);
     looks.push([0.95 * Math.min(1, hour.lightStrength * 1.6), 1]);
   }
   if (hour.lamp > 0.05) {

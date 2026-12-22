@@ -105,7 +105,7 @@ export function getHour(sky, cover) {
   const lowSun = sky.isSun ? clamp(1 - sky.sunHeight / 14) : clamp(1 + sky.sunHeight / 7) * 0.8;
   const beams = sky.isSun ? clamp((sky.sunHeight + 1) / 3) * (1 - cover) : 0;
   const moon = sky.isSun ? 0 : night * colors.lightStrength;
-  const right = clamp(0.5 + (sky.light.x - 320) / 220);
+  const right = clamp(0.5 + ((sky.light?.x ?? 320) - 320) / 220);
   const rim = Math.max(lowSun * beams, 0.42 * moon);
   const isDay = 1 - clamp(colors.tintAmount * 2.5);
   return {

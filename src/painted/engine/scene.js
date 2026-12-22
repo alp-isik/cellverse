@@ -14,6 +14,7 @@ import { makeLand } from "./land.js";
 import {
   getCityGlow,
   getCloudValues,
+  getDiscs,
   getLamps,
   getMistAmount,
   getPaths,
@@ -157,7 +158,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       Math.round(sky.hour * 120),
       Math.round(sky.sunHeight * 20),
       Math.round(weather.cover * 100),
-      sky.moonPhase.toFixed(2),
+      sky.colors.lightStrength.toFixed(2),
       ...[at, fresh, turned, bare, dryGrass].map((value) => Math.round(value * 100)),
     ].join(" ");
     if (look === last.look) {
@@ -197,10 +198,10 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     return light;
   }
 
-  function getDisc({ light, isSun }) {
+  // The mountains stand before the horizon, so a low sun stands higher here.
+  function getSkyPlace({ x, y }) {
     const { top, bottom, lift } = view.sunPath;
-    const y = light.y - lift * clamp((light.y - top) / (bottom - top));
-    return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
+    return [x, y - lift * clamp((y - top) / (bottom - top))];
   }
 
   function drawClouds(state, disc, shifts) {
@@ -234,7 +235,7 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
   }
 
   // Draws one frame. state:
-  // - sky: { hour, sunTimes, moonPhase, isSun, sunHeight, colors, light: { x, y } }, the light in units.
+  // - sky: the hour, the sun, the moon and the colors, see getPaintedSky in painted-state.js.
   // - season: the time of the year as numbers (see getSeason in season.js). clock: the hour for everybody who lives there.
   // - fadeNumber: another number than before asks for a soft fade from the last picture. isAtOnce: true for none.
   // - weather: { cover, clouds, rain, snow, hail, fog, wind, isStormy }, see weather.js.
@@ -259,7 +260,11 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
     const light = updateLand(state, shifts, isBusy);
     colors.cycle(hour, time);
     screen.setTable(colors.table, colors.cycled.from, colors.cycled.to);
-    const disc = getDisc(sky);
+    const discs = getDiscs(sky, getSkyPlace, {
+      sunRadius: SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun,
+      moonRadius: MOON_RADIUS,
+    });
+    const disc = discs.uDisc;
     drawClouds(state, disc, shifts);
     field.begin();
     const { rings, events, actors } = life.draw({
@@ -278,11 +283,11 @@ export async function makeScene(view, art, { quality, canvas, isFlat }) {
       ...getSkyValues(state, hour),
       uTime: time,
       uWaterShift: [shifts.getRow(view.water.top), shifts.getRow(view.water.bottom)],
-      uDisc: disc,
+      ...discs,
       uMistAmount: getMistAmount(state, hour),
       uMistRows: view.mistRows,
       ...getLamps(view.lamps, shifts, unit),
-      ...getPaths(view, sky, hour, shifts, unit),
+      ...getPaths(view, disc, hour, shifts, unit),
       ...boatValues,
       uUnder: toLight(hour.water[2]),
       uRing: rings.filter(([, , age]) => age >= 0),

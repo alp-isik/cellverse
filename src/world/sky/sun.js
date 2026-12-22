@@ -4,10 +4,11 @@
 import { getTestValue } from "../../core/test-values.js";
 import { getShownDate, getShownUtcOffsetMinutes, toShownTime } from "../../core/time.js";
 import { HORIZON_Y, WIDTH } from "../drawing/canvas.js";
-import { toRadians, wrap } from "../../core/math.js";
+import { easeInOut, toRadians, wrap } from "../../core/math.js";
 import { getPlaceSeasons } from "../../place/climate.js";
 import { getMiddleMonthOf } from "../../place/climate-rules.js";
 import { place } from "../../place/place.js";
+import { getPlaceInSky, toHalfTurn } from "./almanac.js";
 
 // How high the sun or moon climbs above the horizon, in grid steps.
 // SUN_ARC_HEIGHT is for a sun straight overhead. A lower sun climbs less. The screen shows the sky
@@ -102,26 +103,17 @@ export function getSunTimes(date, latitude, longitude) {
 // How high the sun is at an hour of the day, in degrees above the horizon (below it when negative).
 // The Earth turns 15 degrees each hour, so the hour angle is 15 degrees for each hour from midday.
 export function getSunHeight(hour, sunTimes) {
-  const hourAngle = toRadians((hour - sunTimes.solarNoon) * 15);
-  const latitudeAngle = toRadians(sunTimes.latitude);
-  const declinationAngle = toRadians(sunTimes.declination);
-  const sinHeight =
-    Math.sin(latitudeAngle) * Math.sin(declinationAngle) +
-    Math.cos(latitudeAngle) * Math.cos(declinationAngle) * Math.cos(hourAngle);
-  return (Math.asin(sinHeight) * 180) / Math.PI;
+  return getSunPlace(hour, sunTimes).height;
 }
 
 // Where the sun is on the compass at an hour of the day, in degrees from the north over the east: 180 is the south.
 export function getSunAzimuth(hour, sunTimes) {
-  const hourAngle = toRadians((hour - sunTimes.solarNoon) * 15);
-  const latitudeAngle = toRadians(sunTimes.latitude);
-  const declinationAngle = toRadians(sunTimes.declination);
-  const fromSouth = Math.atan2(
-    Math.sin(hourAngle),
-    Math.cos(hourAngle) * Math.sin(latitudeAngle) -
-      Math.tan(declinationAngle) * Math.cos(latitudeAngle),
-  );
-  return wrap(180 + (fromSouth * 180) / Math.PI, 360);
+  return getSunPlace(hour, sunTimes).azimuth;
+}
+
+// Both of them: { height, azimuth }.
+export function getSunPlace(hour, sunTimes) {
+  return getPlaceInSky((hour - sunTimes.solarNoon) * 15, sunTimes.declination, sunTimes.latitude);
 }
 
 // The hours from midday to the hour, from -12 to 12, counted around midnight. Near the midnight sun
@@ -217,6 +209,31 @@ function getLightPosition(hour, sunTimes, toStep) {
   return {
     x: toStep(20 + progress * (WIDTH - 40)),
     y: toStep(HORIZON_Y - 6 - Math.sin(progress * Math.PI) * arcHeight),
+  };
+}
+
+// A picture with no compass of its own looks to the noon sun: to the south, and in the south of the Earth to the north. It is
+// a wide one, like a panorama: what stands beside us and behind us is pressed together at its edges, so a low sun is in it in
+// every month. SPARE: how far outside the picture the north is. PRESSED: how much more
+// room the front has than the back.
+const SPARE = 12;
+const PRESSED = 0.8;
+// A body this high and behind us goes over our heads, and not around us.
+const OVERHEAD_FROM = 20;
+const OVERHEAD_AT = 50;
+
+// Where a body of the sky stands in that picture, in grid steps: { x, y }. height and azimuth: see getPlaceInSky.
+export function getPlaceInPicture({ height, azimuth }, latitude) {
+  const aside = toRadians(toHalfTurn(azimuth - (latitude < 0 ? 0 : 180)));
+  const share = easeInOut(
+    Math.min(1, Math.max(0, (height - OVERHEAD_FROM) / (OVERHEAD_AT - OVERHEAD_FROM))),
+  );
+  const ahead = Math.cos(aside) * (Math.cos(aside) < 0 ? 1 - 2 * share : 1);
+  const turn = Math.atan2(Math.sin(aside), ahead) / Math.PI;
+  const way = (Math.abs(turn) * (1 + PRESSED)) / (1 + PRESSED * Math.abs(turn));
+  return {
+    x: WIDTH / 2 + Math.sign(turn) * (WIDTH / 2 + SPARE) * way,
+    y: HORIZON_Y - 6 - SUN_ARC_HEIGHT * Math.sin(toRadians(height)),
   };
 }
 
