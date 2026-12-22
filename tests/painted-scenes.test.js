@@ -5,7 +5,6 @@ import { CITIES } from "../src/painted/cities/cities.js";
 import {
   getCityScenes,
   getPaintedScene,
-  getSceneLine,
   getSceneText,
   stepCityScene,
 } from "../src/painted/painted-scenes.js";
@@ -424,11 +423,10 @@ describe("the name of a scene", () => {
     expect(new Set(views.map(({ name }) => name)).size).toBe(views.length);
   });
 
-  it("is the name alone for a real place", () => {
-    expect(getSceneLine(getView("sognsvann"))).toBe("Sognsvann");
+  it("is the name with its place for a real place", () => {
     expect(getSceneText(getView("sognsvann"), "Oslo, Norway")).toBe("Sognsvann, Oslo, Norway");
     for (const { view } of CITIES.flatMap((city) => city.views)) {
-      expect(getSceneLine(view)).toBe(view.name);
+      expect(getSceneText(view, "Oslo")).toBe(`${view.name}, Oslo`);
     }
   });
 

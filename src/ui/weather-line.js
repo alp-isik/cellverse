@@ -1,10 +1,9 @@
-// The weather in words: short in the title ("Clear 3°C"), and in full, with the wind and an icon, in the menu and for a
+// The weather in words, with an icon: short in the title ("Clear 3°C"), and in full, with the wind, in the menu and for a
 // screen reader. weather.js shows it when the weather changes, and every second.
 
 import { getCurrentHour, getPageTime } from "../core/time.js";
 import { getPlaceSunTimes, isSunUp } from "../world/sky/sun.js";
-import { getMoonPhase } from "../world/sky/moon.js";
-import { drawWeatherIcon } from "./weather-icon.js";
+import { showWeatherIcon } from "./weather-icon.js";
 import { getWindSpeed } from "../world/weather/wind.js";
 import { formatTemperature, formatWindSpeed } from "./visitor-format.js";
 import {
@@ -13,10 +12,11 @@ import {
   getTestWeatherKind,
 } from "../world/weather/weather.js";
 
-const WEATHER_WORDS = {
+// As people say them. The buttons of the Sky row in the menu have the same words.
+export const WEATHER_WORDS = {
   clear: "Clear",
   cloudy: "Partly cloudy",
-  overcast: "Overcast",
+  overcast: "Cloudy",
   fog: "Fog",
   rain: "Rain",
   snow: "Snow",
@@ -59,10 +59,7 @@ export function showWeatherLine() {
   }
   const now = getPageTime();
   const isNight = !isSunUp(getCurrentHour(now), getPlaceSunTimes(now));
-  drawWeatherIcon(
-    document.getElementById("weather-icon"),
-    getShownWeatherKind(),
-    isNight,
-    getMoonPhase(now),
-  );
+  for (const icon of document.querySelectorAll(".weather-icon")) {
+    showWeatherIcon(icon, getShownWeatherKind(), isNight);
+  }
 }

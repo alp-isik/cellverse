@@ -57,11 +57,19 @@
   display: none;
 }
 
-/* The icon is 11 x 7 pixels, 2 CSS pixels each. "pixelated" keeps it sharp. */
-#weather-icon {
-  width: 22px;
-  height: 14px;
-  image-rendering: pixelated;
+/* A weather icon (see ui/weather-icon.js), here and in the title: a bit higher than the letters, its middle at
+   the middle of the capitals, and its lines as thick. */
+.weather-icon {
+  position: relative;
+  top: -0.03em;
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The line of the day (see day-line.js), with the real slider over it. The page handles a press and a drag (see

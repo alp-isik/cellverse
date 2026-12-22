@@ -10,7 +10,7 @@ import { setTestValue } from "../src/core/test-values.js";
 document.body.insertAdjacentHTML(
   "beforeend",
   `<p id="menu-weather" hidden>
-    <canvas id="weather-icon"></canvas><span id="menu-weather-text"></span>
+    <svg class="weather-icon"><path></path></svg><span id="menu-weather-text"></span>
   </p>
   <span id="weather-text"></span>`,
 );

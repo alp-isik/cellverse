@@ -48,35 +48,44 @@
       <button id="rotate-hint-close" type="button" aria-label="Close the hint">x</button>
     </div>
 
-    <!-- The title in the lower left corner: the name of the scene, the place, the time and the weather (see title.js). A
-         screen reader hears the scene from #scene-message, and the other parts from their hidden texts. -->
+    <!-- The title in the lower left corner: the time, and under it the place and the weather (see title.js). For some
+         seconds a new scene has its name in the line of the place (see scene-name.js). A screen reader hears the scene from
+         #scene-message, and the other parts from their hidden texts. -->
     <main id="title">
       <div id="title-text">
-        <p id="scene-name" class="title-line" aria-hidden="true"></p>
-        <!-- A click on the place opens the city search over it (see city-search.js). -->
+        <!-- The mouse or the keyboard on the time shows the seconds. -->
         <button
-          id="place"
+          id="clock"
+          class="title-line"
           type="button"
-          title="Search a city"
-          aria-expanded="false"
-          aria-controls="city-search"
+          title="The seconds show while you point here"
         >
-          <span id="place-line" class="title-line" aria-hidden="true"></span>
-          <span id="place-text" class="visually-hidden"></span>
-          <span class="visually-hidden">Search a city</span>
+          <span id="clock-text" class="visually-hidden">00:00:00</span>
+          <span id="time" aria-hidden="true"
+            ><span class="digits"></span><span class="colon">:</span><span class="digits"></span
+          ></span>
+          <span id="time-small" aria-hidden="true"
+            ><span id="time-seconds"></span><span id="time-period"></span
+          ></span>
         </button>
-        <div id="clock-line" class="title-line">
-          <!-- The mouse or the keyboard on the time shows the seconds. -->
-          <button id="clock" type="button" title="The seconds show while you point here">
-            <span id="clock-text" class="visually-hidden">00:00:00</span>
-            <span id="time" aria-hidden="true"
-              ><span class="digits"></span><span class="colon">:</span><span class="digits"></span
-            ></span>
-            <span id="time-small" aria-hidden="true"
-              ><span id="time-seconds"></span><span id="time-period"></span
-            ></span>
+        <div id="under-clock">
+          <!-- A click on the place opens the city search (see city-search.js). -->
+          <button
+            id="place"
+            class="title-line"
+            type="button"
+            title="Search a city"
+            aria-expanded="false"
+            aria-controls="city-search"
+          >
+            <span id="place-line" aria-hidden="true"></span>
+            <span id="place-text" class="visually-hidden"></span>
+            <span class="visually-hidden">Search a city</span>
           </button>
-          <span id="weather-line" aria-hidden="true"></span>
+          <span id="weather-line" class="title-line" aria-hidden="true"
+            ><svg class="weather-icon" viewBox="0 0 24 24"><path /></svg
+            ><span id="weather-words"></span
+          ></span>
           <span id="weather-text" class="visually-hidden"></span>
         </div>
       </div>
@@ -218,7 +227,7 @@
               <span id="menu-date-time"></span> <span id="menu-season-time"></span>
             </p>
             <p id="menu-weather" class="menu-hint" hidden>
-              <canvas id="weather-icon" width="11" height="7" aria-hidden="true"></canvas>
+              <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>
               <span id="menu-weather-text"></span>
             </p>
             <p id="menu-sun-times" class="visually-hidden"></p>
@@ -283,8 +292,8 @@
                 Real
               </button>
               <button type="button" data-weather="clear">Clear</button>
-              <button type="button" data-weather="cloudy">Cloudy</button>
-              <button type="button" data-weather="overcast">Overcast</button>
+              <button type="button" data-weather="cloudy">Partly cloudy</button>
+              <button type="button" data-weather="overcast">Cloudy</button>
               <button type="button" data-weather="fog">Fog</button>
               <button type="button" data-weather="rain">Rain</button>
               <button type="button" data-weather="snow">Snow</button>

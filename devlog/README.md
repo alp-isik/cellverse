@@ -2,11 +2,12 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
-## 2026-12-22: The name of the scene, and a finer clock
+## 2026-12-22: A finer clock, the name of the scene, and weather icons
 
-![The corner of 3 scenes with the name, the place, the time and the weather: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/scene-names.jpg)
+![The corner of 3 scenes with the time, and under it the place and the weather with its icon: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/finer-clock.jpg)
 
-- A new scene shows its name for some seconds, like the caption of a postcard. A painting that is not the place itself says so.
+- A new scene shows its name for some seconds in the line of the place, like the caption of a postcard. A painting that is not the place itself says so.
+- The weather has thin line icons, with a moon at night.
 - The clock is real type now, the font Jost, with digits that keep their place. Over snow and sand it turns to dark ink, and elsewhere it has only as much shade as it needs to be read.
 
 ## 2026-12-22: Oslo, with 9 scenes

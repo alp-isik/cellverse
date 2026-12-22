@@ -188,28 +188,46 @@ describe("a painted view", () => {
 
 describe("the name of the scene", () => {
   const FJORD = "?season=summer&hour=12&view=fjord&weather=clear&webgl=software&quality=pixel";
-  const waitForName = (opacity) =>
+  const waitForLine = (text) =>
     page.waitForFunction(
-      (value) => getComputedStyle(document.getElementById("scene-name")).opacity === value,
-      opacity,
+      (value) => {
+        const line = document.getElementById("place-line");
+        return line.textContent === value && getComputedStyle(line).opacity === "1";
+      },
+      text,
       { timeout: 20000 },
     );
 
-  it("comes with the scene, goes after some seconds, and comes back with a move, with nothing else moving", async () => {
+  it("stands in the line of the place, goes after some seconds, and comes back after a rest", async () => {
     await openPage(FJORD, { withPaintedViews: true });
     await page.waitForSelector("[data-view=fjord]:not([hidden])", { state: "attached" });
-    assert.equal(await page.textContent("#scene-name"), "A fjord under the sky of");
-    await waitForName("1");
-    const getBoxes = async () => [
-      await page.locator("#place").boundingBox(),
-      await page.locator("#time").boundingBox(),
-    ];
-    const boxes = await getBoxes();
-    await waitForName("0");
-    assert.deepEqual(await getBoxes(), boxes);
+    await waitForLine("A fjord under the sky of Oslo");
+    const getTops = () =>
+      page.evaluate(() =>
+        ["time", "place", "weather-line"].map(
+          (id) => document.getElementById(id).getBoundingClientRect().top,
+        ),
+      );
+    const tops = await getTops();
+    await waitForLine("Oslo, Norway");
+    assert.deepEqual(await getTops(), tops);
+    await page.waitForFunction(() => document.body.classList.contains("resting"));
     await page.mouse.move(500, 200);
-    await waitForName("1");
-    assert.deepEqual(await getBoxes(), boxes);
+    await waitForLine("A fjord under the sky of Oslo");
+    assert.deepEqual(await getTops(), tops);
+  });
+
+  it("stands alone where there is no room for its place", async () => {
+    await openPage(FJORD.replace("fjord", "valley"), {
+      withPaintedViews: true,
+      viewport: { width: 360, height: 640 },
+    });
+    await page.waitForSelector("[data-view=valley]:not([hidden])", { state: "attached" });
+    const weather = await page.locator("#weather-line").boundingBox();
+    await waitForLine("A mountain valley");
+    await waitForLine("Oslo, Norway");
+    // On a phone the weather has a line of its own, and it stands still.
+    assert.deepEqual(await page.locator("#weather-line").boundingBox(), weather);
   });
 
   it("tells a screen reader the scene and the place, once", async () => {
@@ -236,10 +254,10 @@ describe("the name of the scene", () => {
     );
   });
 
-  it("is not there on the globe and over a drawn scene", async () => {
+  it("is not there over a drawn scene", async () => {
     await openPage("?season=winter&hour=12&painted=off", { withPaintedViews: true });
     await page.waitForTimeout(1000);
-    await waitForName("0");
+    await waitForLine("Oslo, Norway");
   });
 
   for (const viewport of [
@@ -256,14 +274,13 @@ describe("the name of the scene", () => {
       );
       await page.waitForTimeout(300);
       const getBox = (id) => page.locator(`#${id}`).boundingBox();
-      const boxes = [await getBox("scene-name"), await getBox("place"), await getBox("clock-line")];
+      const boxes = [await getBox("clock"), await getBox("under-clock")];
       const globe = await getBox("globe-button");
       let bottom = 0;
       for (const box of boxes) {
         assert.ok(box.x >= 0 && box.y >= bottom, `${JSON.stringify(boxes)} cover each other`);
         assert.ok(box.x + box.width <= globe.x, `${JSON.stringify(box)} reaches the buttons`);
-        // The place has some room for a finger around its text.
-        bottom = box.y + box.height - 10;
+        bottom = box.y + box.height;
       }
       assert.ok(bottom <= viewport.height);
     });
@@ -361,7 +378,7 @@ describe("the scenes of a city", () => {
     });
     await waitForView("primrose");
     const arrows = await page.locator("#scene-switch").boundingBox();
-    for (const id of ["scene-name", "place", "clock-line"]) {
+    for (const id of ["clock", "place", "weather-line"]) {
       const line = await page.locator(`#${id}`).boundingBox();
       assert.ok(line.x + line.width <= arrows.x, `the arrows cover #${id}`);
     }
