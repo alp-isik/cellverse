@@ -35,9 +35,9 @@ const UNITS = { fine: 2.4, pixel: 1 };
 // Where a far city stands when the view does not say it: nowhere.
 const NO_CITY = { left: 0, foot: 0, width: 1, away: 45, haze: 0, mirror: 0 };
 
-// Where the real sun stands in the picture of a view that looks to a real place on the compass: { middle: the direction of its
+// Where the real sun or moon stands in the picture of a view that looks to a real place on the compass: { middle: the direction of its
 // middle column, wide: how much of the horizon it shows }, in degrees. Behind us and high up it is not in the picture.
-function getSunPlace({ middle, wide }, skyRow, height, azimuth) {
+function getSkyPlace({ middle, wide }, skyRow, height, azimuth) {
   const toRadians = Math.PI / 180;
   const deep = WIDTH / 2 / Math.tan((wide / 2) * toRadians);
   const aside = (((azimuth - middle + 540) % 360) - 180) * toRadians;
@@ -97,13 +97,13 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
   }
 
   // The sun and the moon, moved from the horizon of the app to the one of the view.
-  function getDisc({ light, isSun, sunHeight, sunAzimuth }, hour) {
-    if (isSun && view.compass) {
-      const radius = SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun;
-      return [...getSunPlace(view.compass, skyRow, sunHeight, sunAzimuth), radius];
+  function getDisc({ light, isSun, sunHeight, sunAzimuth, moonHeight, moonAzimuth }, hour) {
+    const radius = isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS;
+    if (view.compass) {
+      const [height, azimuth] = isSun ? [sunHeight, sunAzimuth] : [moonHeight, moonAzimuth];
+      return [...getSkyPlace(view.compass, skyRow, height, azimuth), radius];
     }
-    const y = skyRow + (light.y - APP_HORIZON) * (view.skyScale ?? 1);
-    return [light.x, y, isSun ? SUN_RADIUS + LOW_SUN_RADIUS * hour.lowSun : MOON_RADIUS];
+    return [light.x, skyRow + (light.y - APP_HORIZON) * (view.skyScale ?? 1), radius];
   }
 
   function draw(state) {
@@ -114,6 +114,9 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     const time = state.time - Math.floor(state.time / DAY_SECONDS) * DAY_SECONDS;
     const hour = getHour(sky, weather.cover);
     const disc = getDisc(sky, hour);
+    // Where a view knows the true place of the moon, it gives no light from under the horizon.
+    const moonUp = view.compass && !sky.isSun ? clamp((sky.moonHeight + 1) / 4) : 1;
+    const skyValues = getSkyValues(state, hour);
     const now = {
       time: state.time,
       clock: state.clock,
@@ -144,7 +147,8 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       lamp.power,
     ]);
     screen.setValues({
-      ...getSkyValues(state, hour),
+      ...skyValues,
+      uPower: skyValues.uPower * moonUp,
       uTime: time,
       uLevel: view.horizon,
       uWaterLevel: view.waterLevel ?? [view.horizon, HEIGHT - view.horizon],
@@ -156,7 +160,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uSunColor: toLight(hour.sun),
       uDisc: disc,
       uSide: Math.max(-1, Math.min(1, (disc[0] - WIDTH / 2) / 240)),
-      uMoon: hour.moon,
+      uMoon: hour.moon * moonUp,
       uMistAmount: clamp(getMistAmount(state, hour)) * (view.mist ?? 1),
       uHasBanks: view.hasMistBanks ?? false,
       uAir: view.air,
@@ -180,7 +184,14 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uBarren: 0,
       uLitWindows: 2,
       uFloodLight: 0,
+      uFloodColor: [1.02, 0.74, 0.42],
+      uLitSorts: [0, 0, 0],
+      uStreetLamps: [NO_LAMP],
+      uStreetColor: NO_COLOR,
+      uStreakColor: [1, 0.66, 0.29],
       uTide: 0,
+      uCalm: 0,
+      uMirrorRow: view.mirrorRow ?? view.waterLevel?.[0] ?? view.horizon,
       uGreenShine: 0,
       uMirrorOnWater: false,
       uFogMirror: 0,

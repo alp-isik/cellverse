@@ -32,11 +32,11 @@ async function waitUntilDrawn(isDrawn) {
 }
 
 // A big city by the sea with no paintings of its own.
-function showOslo() {
+function showStockholm() {
   return importInPage(
     "/src/ui/city-search.js",
-    `module.pickCity({ name: "Oslo", country: "Norway", country_code: "NO", latitude: 59.91,
-      longitude: 10.75, population: 1082575, timezone: "Europe/Oslo" })`,
+    `module.pickCity({ name: "Stockholm", country: "Sweden", country_code: "SE", latitude: 59.33,
+      longitude: 18.07, population: 1515017, timezone: "Europe/Stockholm" })`,
   );
 }
 
@@ -46,7 +46,7 @@ describe("a painted view", () => {
     await openPage("?season=winter&hour=12&webgl=software&quality=pixel", {
       withPaintedViews: true,
     });
-    await showOslo();
+    await showStockholm();
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
     await page.keyboard.press("2");
     await page.waitForSelector("[data-view=beach]:not([hidden])", { state: "attached" });
@@ -58,7 +58,7 @@ describe("a painted view", () => {
 
   it("shows the drawn beach in summer without a graphics card", async () => {
     await openPage("?season=winter&hour=12", { withPaintedViews: true });
-    await showOslo();
+    await showStockholm();
     await waitForPaintedView();
     await waitUntilDrawn(false);
     await page.keyboard.press("2");
@@ -173,13 +173,29 @@ describe("a painted view", () => {
   });
 });
 
+describe("a city with a painting of its own", () => {
+  it("shows it on a first visit, in every season, and has no arrows while there is only one", async () => {
+    await openPage("?season=winter&hour=12&webgl=software&quality=pixel", {
+      withPaintedViews: true,
+    });
+    const ekeberg = "[data-view=ekeberg]:not([hidden])";
+    await page.waitForSelector(ekeberg, { state: "attached" });
+    await page.keyboard.press("2");
+    await page.waitForTimeout(500);
+    assert.equal(await page.locator(ekeberg).count(), 1);
+    assert.equal(await page.locator("#scene-switch").isVisible(), false);
+  });
+});
+
 describe("the scenes of a city", () => {
   const LONDON = "?season=winter&hour=12&weather=clear&webgl=software&quality=pixel";
+  // The first visit of somebody in London opens on it.
+  const IN_LONDON = { withPaintedViews: true, timezoneId: "Europe/London" };
   const waitForView = (id) =>
     page.waitForSelector(`[data-view=${id}]:not([hidden], .is-leaving)`, { state: "attached" });
 
   it("change with the arrows, stay with another weather, and start again at another place", async () => {
-    await openPage(LONDON, { withPaintedViews: true });
+    await openPage(LONDON, IN_LONDON);
     await waitForView("primrose");
     assert.equal(await page.textContent("#scene-count"), "1 / 2");
     await page.getByRole("button", { name: "Next scene" }).click();
@@ -192,13 +208,13 @@ describe("the scenes of a city", () => {
     await importInPage("/src/core/test-values.js", `module.setTestValue("weather", "snow")`);
     await page.waitForTimeout(500);
     assert.equal(await page.textContent("#scene-count"), "2 / 2");
-    await showOslo();
+    await showStockholm();
     await waitForView("lake");
     await page.waitForSelector("#scene-switch", { state: "hidden" });
   });
 
   it("have arrows of 44 pixels that rest with the menu button, but not while they have the focus", async () => {
-    await openPage(LONDON, { withPaintedViews: true });
+    await openPage(LONDON, IN_LONDON);
     await waitForView("primrose");
     for (const id of ["scene-previous", "scene-next"]) {
       const box = await page.locator(`#${id}`).boundingBox();
@@ -221,7 +237,7 @@ describe("the scenes of a city", () => {
 
   it("change with a swipe on a phone, and not with one up or down", async () => {
     await openPage(LONDON, {
-      withPaintedViews: true,
+      ...IN_LONDON,
       viewport: { width: 390, height: 844 },
       hasTouch: true,
       isMobile: true,

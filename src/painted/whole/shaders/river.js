@@ -10,8 +10,11 @@ export const STREAKS = 14;
 export const RIVER = `${WET_STONES}
 // Of each light: its column, the row of the water under it, how wide it is and how bright.
 uniform vec4 uStreaks[${STREAKS}];
+uniform vec3 uStreakColor;
 // How far the water has gone by now, in bottoms. The tide turns it around.
 uniform float uStream;
+// The row that what stands far behind turns over at.
+uniform float uMirrorRow;
 
 Mirror riverAt(vec2 u, vec4 more) {
   float away = waterAway(u.y);
@@ -23,24 +26,24 @@ Mirror riverAt(vec2 u, vec4 more) {
     under = more.r * ${MIRROR_UNITS}.0;
     under = max(0.0, under - uTide * (u.y - under - uWaterLevel.x));
   }
-  float gust = windAt(u.x);
+  float gust = windAt(u.x), time = uTime * (1.0 - 0.35 * uCalm);
   vec2 place = vec2((u.x - 320.0) / uWaterLevel.y * away, away);
   // Short waves lie across the stream. They get smaller far away, in steps, so nothing flickers there.
   float scale = exp2(floor(log2(max(1.0, away / 2.0)) + 0.5));
-  vec2 at = vec2((place.x - uStream) * 5.0, place.y * 9.0) / scale;
-  float wave = noise(at + vec2(0.0, uTime * 0.22));
-  float cross_ = noise(at * vec2(2.3, 2.1) + vec2(uTime * 0.31, -uTime * 0.27) + 9.0);
-  float rows = noise(vec2((u.x - uStream * 90.0 / away) * 0.055, u.y * mix(1.9, 0.62, smoothstep(9.0, 2.0, away)) - uTime * 0.42));
+  vec2 at = vec2((place.x - uStream) * 5.0, place.y * 9.0) * (1.0 + 0.8 * uCalm) / scale;
+  float wave = noise(at + vec2(0.0, time * 0.22));
+  float cross_ = noise(at * vec2(2.3, 2.1) + vec2(time * 0.31, -time * 0.27) + 9.0);
+  float rows = noise(vec2((u.x - uStream * 90.0 / away) * 0.055 * (1.0 + 0.5 * uCalm), u.y * mix(1.9, 0.62 + 0.4 * uCalm, smoothstep(9.0, 2.0, away)) - time * 0.42));
   float ripple = wave * 0.34 + cross_ * 0.26 + rows * 0.4 - 0.5;
   // Slicks: smooth, light bands where the stream turns up from below.
   float slick = smoothstep(0.5, 0.72, noise(vec2((place.x - uStream) * 0.75, place.y * 0.62 + 0.4 * sin(place.x * 0.7))));
-  float rough = (0.75 + 0.9 * gust) * (1.0 - 0.45 * slick);
+  float rough = (0.75 + 0.9 * gust) * (1.0 - 0.45 * slick) * (1.0 - 0.4 * uCalm);
   vec2 push = vec2(ripple * (5.0 + under * 0.3), (cross_ - 0.5) * (2.0 + under * 0.34)) * rough;
   vec3 c = lightUp(uShallow * (0.92 + 0.62 * ripple * rough + 0.05 * slick), 0.34, 0.0, depthOf(away));
   float grazing = mix(0.36, 0.74, smoothstep(1.4, 8.0, away));
   float shows = smoothstep(-0.26, 0.16, ripple + 0.1 * slick);
   float share = grazing * (0.32 + 0.68 * shows) * (1.0 - 0.4 * uRain);
-  return Mirror(c, share, under, waterAway(u.y - under), uWaterLevel.x, push, vec4(ripple, cross_, rough, gust));
+  return Mirror(c, share, under, waterAway(u.y - under), min(uMirrorRow, u.y - under), push, vec4(ripple, cross_, rough, gust));
 }
 
 // The light on the water, over the mirror.
@@ -62,7 +65,7 @@ vec3 lightOnRiver(vec3 c, vec2 u, Mirror it) {
       float side = (u.x - lamp.x + (ripple * 9.0 + (cross_ - 0.5) * 5.0) * rough) / half_;
       light += exp(-side * side * 1.5) * smoothstep(-0.12, 0.1, ripple) * exp(-down / 58.0) * smoothstep(0.0, 1.5, down) * lamp.w;
     }
-    c += vec3(1.0, 0.66, 0.29) * min(1.2, light) * uLamp * (1.0 - 0.5 * uFog) * 1.25;
+    c += uStreakColor * min(1.2, light) * uLamp * (1.0 - 0.5 * uFog) * 1.25;
   }
   // The sun or the moon in the river: broken gold, wider toward us.
   float path = exp(-pow((u.x - uDisc.x + ripple * 16.0) / (11.0 + 0.32 * (u.y - uWaterLevel.x)), 2.0));

@@ -19,7 +19,7 @@ import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
 import { addMoonToSky, isMoonLitOnRight } from "../world/sky/moon.js";
 import { isAuroraPlace } from "../world/sky/northern-lights.js";
-import { getStarTurn } from "../world/globe/sky-bodies.js";
+import { getMoonPoint, getStarTurn } from "../world/globe/sky-bodies.js";
 import { getSkyColors } from "../world/sky/sky-colors.js";
 import {
   getExactSkyLightPosition,
@@ -39,6 +39,7 @@ import { getLitWindows, getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
 import { makePictureFlow } from "./picture-flow.js";
 import {
+  getColdestStage,
   getDryness,
   getGreenWinterStage,
   getHighLandYear,
@@ -76,6 +77,20 @@ export function getPaintedWeather(look, windSpeed, isStormy) {
   };
 }
 
+// Where the real moon stands: { moonHeight, moonAzimuth }, in degrees like the sun.
+export function getMoonPlace(hour, sunTimes, moonPhase, dayOfYear = getDayOfYear()) {
+  // Longitudes are counted from the place.
+  const sunPoint = { longitude: -15 * (hour - sunTimes.solarNoon) };
+  const moon = getMoonPoint(sunPoint, moonPhase, dayOfYear);
+  // The moon stands highest at hour 0 of a clock of its own.
+  const moonTimes = { solarNoon: 0, latitude: sunTimes.latitude, declination: moon.latitude };
+  const moonHour = -moon.longitude / 15;
+  return {
+    moonHeight: getSunHeight(moonHour, moonTimes),
+    moonAzimuth: getSunAzimuth(moonHour, moonTimes),
+  };
+}
+
 // The sky of an hour, in units of the painted view.
 function getPaintedSky({ hour, sunTimes, moonPhase, look }) {
   const isSun = isSunUp(hour, sunTimes);
@@ -89,6 +104,7 @@ function getPaintedSky({ hour, sunTimes, moonPhase, look }) {
     sunHeight: getSunHeight(hour, sunTimes),
     // For a view that looks to a real place on the compass.
     sunAzimuth: getSunAzimuth(hour, sunTimes),
+    ...getMoonPlace(hour, sunTimes, moonPhase),
     colors: addMoonToSky(getSkyColors(hour, sunTimes), moonPhase, isSun, look.cloudCover),
     light: {
       x: lightPosition.x * UNITS_PER_STEP,
@@ -174,8 +190,12 @@ function getPaintedStage(view, season, { month, dayShare }) {
       snowfall: freshSnow,
     };
   }
+  const temperatures = view.snowNeedsCold
+    ? getMonthTemperaturesAt(place.latitude, place.longitude)
+    : null;
+  const most = temperatures === null ? Infinity : getColdestStage(temperatures, month, dayShare);
   return {
-    at: getStage(season, share),
+    at: Math.min(most, getStage(season, share)),
     isMild: season === "mildWinter",
     snowfall: freshSnow,
     // Only the sea stays open: a lake and a river freeze.

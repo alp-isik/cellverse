@@ -1,0 +1,123 @@
+// What happens in the view of Oslo from Ekeberg, and when: the lights of the homes and offices, the boats, the snow of a
+// spring, and where the moon stands.
+
+import { describe, expect, it } from "vitest";
+import { getFloodLight, getLights } from "../src/painted/cities/oslo/oslo.js";
+import { DAY_SECONDS } from "../src/painted/engine/math.js";
+import { getMoonPlace } from "../src/painted/painted-state.js";
+import { getColdestStage } from "../src/painted/season-stage.js";
+import list from "../src/painted/views/ekeberg/fine/sprites.json";
+import { makeLife } from "../src/painted/views/ekeberg/life.js";
+import { getNames, watchLife } from "./watch-life.js";
+
+const SUMMER = { at: 1 };
+const WINTER = { at: 3.6 };
+const watch = (options) =>
+  watchLife({ makeLife, list }, { minutes: 60, step: 4, season: SUMMER, ...options });
+
+describe("the lights of Oslo", () => {
+  const WEDNESDAY = 20803 * DAY_SECONDS;
+  const at = (clock, days = 0) => getLights(clock, WEDNESDAY + (days + clock / 24) * DAY_SECONDS);
+
+  it("are on in most homes in the evening, and in few after midnight", () => {
+    const [evening] = at(20);
+    expect(evening).toBeGreaterThan(0.6);
+    expect(at(23)[0]).toBeLessThan(evening);
+    expect(at(1)[0]).toBeLessThan(0.15);
+    expect(at(3)[0]).toBeLessThan(at(1)[0]);
+    expect(at(7)[0]).toBeGreaterThan(at(5)[0]);
+  });
+
+  it("are on in the offices by day, on some floors in the evening, and nearly nowhere at the weekend", () => {
+    expect(at(16)[1]).toBeGreaterThan(0.7);
+    expect(at(21)[1]).toBeLessThan(0.2);
+    expect(at(21)[1]).toBeGreaterThan(0);
+    // Three days later it is Saturday.
+    expect(at(16, 3)[1]).toBeLessThan(0.3 * at(16)[1]);
+  });
+
+  it("shine through the glass of the Opera until midnight, and are dim after 1", () => {
+    expect(at(23)[2]).toBe(1);
+    expect(at(2)[2]).toBeLessThan(0.5);
+    expect(getFloodLight(2)).toBeLessThan(0.5);
+  });
+
+  it("never jump, so one window after the other goes on or off", () => {
+    for (let clock = 0.05; clock < 24; clock += 0.05) {
+      at(clock).forEach((share, i) =>
+        expect(Math.abs(share - at(clock - 0.05)[i])).toBeLessThan(0.06),
+      );
+    }
+  });
+});
+
+describe("the fjord under Ekeberg", () => {
+  const SMALL_BOATS = ["sail", "oldSail", "motorboat"];
+
+  it("has small boats on a summer day, and none in winter, at night or in the rain", () => {
+    const hasBoats = (options) => {
+      const names = getNames(watch(options));
+      return SMALL_BOATS.some((name) => names.has(name));
+    };
+    expect(hasBoats({ clock: 14 })).toBe(true);
+    expect(hasBoats({ clock: 14, season: WINTER })).toBe(false);
+    expect(hasBoats({ clock: 1 })).toBe(false);
+    expect(hasBoats({ clock: 14, weather: { rain: 0.6 } })).toBe(false);
+  });
+
+  it("lets every boat go on without a jump, and leave outside the picture or behind the pier", () => {
+    const { moments } = watch({ clock: 13, step: 1 });
+    for (const name of [...SMALL_BOATS, "islandBoatLeft", "islandBoatRight"]) {
+      moments.slice(1).forEach((moment, i) => {
+        const now = moment.find(({ piece }) => piece === name);
+        const before = moments[i].find(({ piece }) => piece === name);
+        if (now && before) {
+          expect(Math.abs(now.x - before.x), name).toBeLessThan(12);
+        } else if (before) {
+          expect(before.x < 0 || before.x > 640 || before.x > 80, name).toBe(true);
+        }
+      });
+    }
+  });
+
+  it("sends an island boat by day also in winter, and none in the middle of the night", () => {
+    const isOut = (options) => [...getNames(watch(options))].some((name) => /^island/.test(name));
+    expect(isOut({ clock: 11, season: WINTER })).toBe(true);
+    expect(isOut({ clock: 2 })).toBe(false);
+  });
+});
+
+describe("the snow in Oslo", () => {
+  // The mean of each month in Oslo, in °C (ERA5).
+  const OSLO = [-3.9, -2.2, 1.7, 6.6, 12.1, 15.8, 18.6, 16.4, 12.9, 7.4, 2.8, -1.3];
+  const DEEP = 4;
+  const NO_SNOW = 2.55;
+
+  it("lies deep in January, melts in March, and is gone in the middle of April", () => {
+    expect(getColdestStage(OSLO, 0, 0.5)).toBe(DEEP);
+    const march = getColdestStage(OSLO, 2, 0.8);
+    expect(march).toBeLessThan(DEEP);
+    expect(march).toBeGreaterThan(NO_SNOW);
+    expect(getColdestStage(OSLO, 3, 0.5)).toBeCloseTo(NO_SNOW, 1);
+  });
+});
+
+describe("the moon over a real place", () => {
+  // Oslo at an equinox: the sun is highest at 12.
+  const TIMES = { solarNoon: 12, latitude: 59.9, declination: 0 };
+  const MARCH = 79;
+  const [NEW_MOON, FIRST_QUARTER, FULL_MOON] = [0, 0.25, 0.5];
+
+  it("stands with the sun when it is new, and in the south at midnight when it is full", () => {
+    const { moonHeight, moonAzimuth } = getMoonPlace(12, TIMES, NEW_MOON, MARCH);
+    expect(moonHeight).toBeCloseTo(30, -1);
+    expect(moonAzimuth).toBeCloseTo(180, -1);
+    const midnight = getMoonPlace(0, TIMES, FULL_MOON, MARCH);
+    expect(midnight.moonHeight).toBeGreaterThan(20);
+    expect(midnight.moonAzimuth).toBeCloseTo(180, -1);
+  });
+
+  it("stands in the south at sunset when it is half and grows", () => {
+    expect(getMoonPlace(18, TIMES, FIRST_QUARTER, MARCH).moonAzimuth).toBeCloseTo(180, -1.5);
+  });
+});

@@ -94,7 +94,7 @@ describe("the title", () => {
     await openPage("?season=winter&hour=12&temperature=3&weather=rain");
     await page.waitForFunction(() => document.getElementById("weather-text").textContent !== "");
     assert.match(await page.textContent("#clock-text"), /^12:0\d:\d\d$/);
-    assert.match(await page.textContent("#place-text"), /^London/);
+    assert.match(await page.textContent("#place-text"), /^Oslo/);
     assert.equal(await page.textContent("#weather-text"), "Rain 3°C, wind 20 km/h");
   });
 

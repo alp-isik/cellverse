@@ -235,6 +235,21 @@ function getPaintedCases() {
   add("primrose-mist", { ...hilltop, date: "2026-10-24", hour: 8.5, weather: "fog" });
   add("primrose-snow", { ...hilltop, date: "2026-01-14", hour: 12, weather: "snow" });
   add("primrose-pixel", { ...hilltop, date: "2026-07-08", hour: 13, quality: "pixel" });
+  // Oslo from Ekeberg: the lights of the evening, the late night and the early morning, and the light night of June.
+  const ekeberg = {
+    ...{ view: "ekeberg", at: "59.913,10.746", zone: "Europe/Oslo", place: "NO/Oslo" },
+    population: 580000,
+  };
+  add("ekeberg-summer", { ...ekeberg, date: "2026-07-08", hour: 13 });
+  add("ekeberg-autumn", { ...ekeberg, date: "2026-10-12", hour: 14 });
+  add("ekeberg-evening", { ...ekeberg, date: "2026-12-10", hour: 17 });
+  add("ekeberg-night", { ...ekeberg, date: "2026-10-14", hour: 21 });
+  add("ekeberg-late", { ...ekeberg, date: "2026-12-10", hour: 1, weather: "overcast" });
+  add("ekeberg-june", { ...ekeberg, date: "2026-06-20", hour: 23 });
+  add("ekeberg-rain", { ...ekeberg, date: "2026-10-14", hour: 19, weather: "rain" });
+  add("ekeberg-fog", { ...ekeberg, date: "2026-10-10", hour: 10, weather: "fog" });
+  add("ekeberg-snow", { ...ekeberg, date: "2026-01-20", hour: 12, weather: "snow" });
+  add("ekeberg-pixel", { ...ekeberg, date: "2026-10-14", hour: 21, quality: "pixel" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

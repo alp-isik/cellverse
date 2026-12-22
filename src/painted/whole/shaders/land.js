@@ -5,6 +5,9 @@ import { CITY } from "../../engine/shaders.js";
 import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
+// The most street lamps of a view.
+export const STREET_LAMPS = 24;
+
 export const getLandProgram = (water) => `${COMMON}
 const float uCityPixels = 2.4;
 out vec4 color;
@@ -44,6 +47,12 @@ uniform float uBarren;
 uniform float uLitWindows;
 // How strong the light is that shines on a building at night, from 0 to 1. Green of uMore: how much of it each stone gets.
 uniform float uFloodLight;
+uniform vec3 uFloodColor;
+// How many windows of the homes and of the offices have a light on, and how bright the big halls behind glass are, from 0 to 1.
+uniform vec3 uLitSorts;
+// Street lamps: x, y, how far the light reaches, and how far away it stands (a depth). Under 0.5: no lamp.
+uniform vec4 uStreetLamps[${STREET_LAMPS}];
+uniform vec3 uStreetColor;
 // How much higher the water stands than at low tide, as a share of our height over it. What stands in it goes under.
 uniform float uTide;
 // How much light the northern lights throw on the snow, from 0 to 1.
@@ -96,11 +105,40 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
   return c;
 }
 
+// A window at night. Red of uMore says what is behind it (see tools/painted/city_windows.py): 0 is any window of a view with
+// only one sort, 1 a home, 2 an office, 3 a big hall, 4 a light that is always on, 5 dark glass. Green is the moment when it goes
+// on, so a window is one light. Blue holds the color of its lamp, from amber to white, and how bright it is.
+vec3 litWindow(vec3 c, float light, vec4 more) {
+  int sort = int(more.r * 255.0 + 0.5);
+  if (sort == 0) return mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * light), uLamp * step(more.g, uLitWindows));
+  if (sort == 5) return c;
+  int look = int(more.b * 255.0 + 0.5);
+  float hue = float(look / 16) / 15.0, strong = float(look % 16) / 15.0;
+  float on = sort == 1 ? step(more.g, uLitSorts.x) : sort == 2 ? step(more.g, uLitSorts.y) : sort == 3 ? uLitSorts.z : 1.0;
+  vec3 lamp = hue < 0.5 ? mix(vec3(1.0, 0.66, 0.34), vec3(1.0, 0.82, 0.56), hue * 2.0) : mix(vec3(1.0, 0.82, 0.56), vec3(0.88, 0.97, 1.0), hue * 2.0 - 1.0);
+  return mix(c, lamp * (0.16 + 0.92 * strong) * (0.72 + 0.7 * light), uLamp * on);
+}
+
+// Each street lamp lights what stands near it: its quay, its tree and the wall behind it. What is much nearer or farther away
+// stays dark.
+vec3 streetLight(vec3 c, vec3 day, vec2 u, float far) {
+  if (uLamp <= 0.0) return c;
+  float light = 0.0;
+  for (int i = 0; i < ${STREET_LAMPS}; i++) {
+    vec4 lamp = uStreetLamps[i];
+    if (lamp.z < 0.5) break;
+    vec2 off = (u - lamp.xy) / lamp.z;
+    float near = max(0.0, 1.0 - dot(off, off));
+    light += near * near * (1.0 - smoothstep(0.03, 0.08, abs(far - lamp.w)));
+  }
+  return c + (day * 0.85 + 0.03) * uStreetColor * min(1.0, light) * uLamp;
+}
+
 // The colors of a building at night: its lit windows, and its stone in the light from below. light: how light its painted color
 // is.
-vec3 lightsOf(vec3 c, vec3 day, float light, int kind, float own) {
-  if (kind == WINDOW) return mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * light), uLamp * step(own, uLitWindows));
-  if (kind == BUILT && uFloodLight > 0.0) return mix(c, day * vec3(1.02, 0.74, 0.42), 0.8 * own * uFloodLight * uLamp);
+vec3 lightsOf(vec3 c, vec3 day, float light, int kind, vec4 more) {
+  if (kind == WINDOW) return litWindow(c, light, more);
+  if (kind == BUILT && uFloodLight > 0.0) return mix(c, day * uFloodColor, 0.8 * more.g * uFloodLight * uLamp);
   return c;
 }
 
@@ -131,6 +169,7 @@ float looseAt(ivec2 at) {
   int kind = int(mask.r * 255.0 + 0.5);
   if (isFluid(kind)) return 0.0;
   float own = texelFetch(uMore, at, 0).r;
+  if (kind == WINDOW) return 0.0;
   if (!isPlant(kind)) return own;
   float least = kind == NEEDLE ? 0.34 : kind == GRASS ? 0.42 : kind == FLOWER ? 0.6 : 0.66;
   return max(own, least * clamp(0.95 / sqrt(awayOf(mask.g)), 0.1, 1.0));
@@ -258,7 +297,7 @@ void main() {
     }
     // Only over level ground: a dune rises out of the floor.
     if (kind == SAND && uSandDrift > 0.0 && abs(far - depthOf(floorAway(u.y))) < 0.02) day = sandOver(day, u, awayOf(far));
-    float face = more.b * 2.0 - 1.0;
+    float face = kind == WINDOW && more.r > 0.0 ? 0.0 : more.b * 2.0 - 1.0;
     float own = lightness(day);
     // The mask counts to 1.2. Single pixels turn a bit earlier or later than the ones around them.
     if (uSnowed > 0.0 && uSnowed > mask.b * 1.2 + 0.07 * (random(at) - 0.5)) {
@@ -271,7 +310,8 @@ void main() {
     c = inShade(c, u);
     c = lampLight(c, day, u);
     c = beamLight(c, day, floorPlace(u.x, awayOf(far)));
-    c = lightsOf(c, day, own, kind, more.g);
+    c = streetLight(c, day, u, far);
+    c = lightsOf(c, day, own, kind, more);
   }
   // The snow and the ice take the color of the northern lights over them.
   if (uGreenShine > 0.0) c += vec3(0.015, 0.105, 0.055) * uGreenShine * smoothstep(0.1, 0.36, lightness(c)) * (0.6 + 0.4 * sin(u.x * 0.011 + uTime * 0.06));

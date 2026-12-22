@@ -158,6 +158,12 @@ const PAINTED_CASES = [
     name: "primrose snow",
     values: { view: "primrose", date: "2026-01-14", hour: 12, weather: "snow" },
   },
+  { name: "ekeberg noon", values: { view: "ekeberg", date: "2026-07-08", hour: 13 } },
+  { name: "ekeberg night", values: { view: "ekeberg", date: "2026-10-24", hour: 21 } },
+  {
+    name: "ekeberg snow",
+    values: { view: "ekeberg", date: "2026-01-14", hour: 12, weather: "snow" },
+  },
 ].map(({ name, values }) => ({ name, values: { painted: "on", view: "lake", ...values } }));
 
 // Opens the page for a case and returns the title, where time-in-page.js puts the times.

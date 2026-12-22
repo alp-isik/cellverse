@@ -1,4 +1,4 @@
-// The place the page shows: London at the start (see start-city.js), then the visitor's own place when the browser gives it,
+// The place the page shows: Oslo at the start (see start-city.js), then the visitor's own place when the browser gives it,
 // with its name and its city from the geocoding API. The browser asks the visitor for the location only
 // after a click on the house next to the place name (see ui/home-button.js), never at load.
 

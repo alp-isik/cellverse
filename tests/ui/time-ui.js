@@ -260,7 +260,7 @@ describe("the date in the status line", () => {
   });
 });
 
-// The computer of the visitor stands in Tokyo, 8 or 9 hours ahead of London.
+// The computer of the visitor stands in Tokyo, 7 or 8 hours ahead of Oslo.
 describe("the hour of the shown place", () => {
   const getShownTime = () => page.textContent("#clock-text");
   const getTimeIn = (timeZone) =>
@@ -277,15 +277,15 @@ describe("the hour of the shown place", () => {
     assert.fail(`${await getShownTime()} is not the time of ${timeZone}, ${getTimeIn(timeZone)}`);
   }
 
-  it("is the hour of London on a first visit, on the globe and after G", async () => {
+  it("is the hour of Oslo on a first visit, on the globe and after G", async () => {
     await openPage("", { timezoneId: "Asia/Tokyo" });
-    assert.match(await page.textContent("#place-text"), /^London/);
-    await waitForTimeOf("Europe/London");
+    assert.match(await page.textContent("#place-text"), /^Oslo/);
+    await waitForTimeOf("Europe/Oslo");
     await page.keyboard.press("g");
-    await waitForTimeOf("Europe/London");
+    await waitForTimeOf("Europe/Oslo");
   });
 
-  it("is the hour of London again after a city and the way back", async () => {
+  it("is the hour of Oslo again after a city and the way back", async () => {
     await openPage("?season=winter", { timezoneId: "Asia/Tokyo" });
     await importInPage(
       "/src/ui/city-search.js",
@@ -295,7 +295,7 @@ describe("the hour of the shown place", () => {
     await waitForTimeOf("Africa/Cairo");
     await page.click("#place");
     await page.click("#place-home");
-    await waitForTimeOf("Europe/London");
+    await waitForTimeOf("Europe/Oslo");
   });
 
   it("is the hour of the computer at the visitor's own place", async () => {

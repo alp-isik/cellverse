@@ -49,7 +49,7 @@ function getViewOf(sceneName) {
 }
 
 // A place with no paintings of its own.
-const SMALL_PLACE = { latitude: 59.91, longitude: 10.75 };
+const SMALL_PLACE = { latitude: 59.67, longitude: 9.65 };
 const LONDON = { latitude: 51.509, longitude: -0.126 };
 
 describe("getPaintedScene", () => {
@@ -329,6 +329,34 @@ describe("getPaintedScene", () => {
     Object.assign(place, { latitude: 51.752, longitude: -1.258 });
     getLandAt.mockReturnValue(INLAND);
     expect(getViewOf("autumn")).toBe("lake");
+  });
+
+  it("shows the painting of Oslo in the whole city, but not in the towns around it", () => {
+    getLandAt.mockReturnValue(FLAT_COAST);
+    const inside = {
+      "the center": [59.913, 10.746],
+      Holmenkollen: [59.963, 10.667],
+      Stovner: [59.962, 10.923],
+      Holmlia: [59.835, 10.8],
+      "the island Hovedøya": [59.895, 10.73],
+    };
+    for (const [name, [latitude, longitude]] of Object.entries(inside)) {
+      Object.assign(place, { latitude, longitude });
+      expect(getViewOf("winter"), name).toBe("ekeberg");
+      expect(getViewOf("summer"), name).toBe("ekeberg");
+    }
+    const outside = {
+      Sandvika: [59.89, 10.526],
+      Fornebu: [59.897, 10.62],
+      Lillestrøm: [59.956, 11.049],
+      Lørenskog: [59.927, 10.96],
+      Kolbotn: [59.811, 10.8],
+      Nesoddtangen: [59.867, 10.655],
+    };
+    for (const [name, [latitude, longitude]] of Object.entries(outside)) {
+      Object.assign(place, { latitude, longitude });
+      expect(getViewOf("winter"), name).not.toBe("ekeberg");
+    }
   });
 
   it("shows the scene of London that the visitor chose, until another place comes", () => {

@@ -17,6 +17,8 @@ uniform vec3 uPosts[${POSTS}];
 uniform vec3 uShallow;
 // How much of the sky in the mirror the fog hides, from 0 to 1.
 uniform float uFogMirror;
+// How calm the water is: 0 has short waves, 1 is the inner end of a fjord, with small slow ripples and a clear mirror.
+uniform float uCalm;
 
 // What a level mirror shows at a place, when the foot of the thing over it is this far up. push: how far the picture is
 // moved by waves or by rough stone. footAway: how far away that foot is. level: the row of the horizon of the mirror.
@@ -31,7 +33,8 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
     at = onArt(ivec2((q + vec2(9.0, 0.0)) * uScale));
     mask = texelFetch(uMask, at, 0);
   }
-  if (mask.g > foot + 0.05) {
+  // In calm water it is seen when a mirror shows other water in place of what is behind it.
+  if (mask.g > foot + (uCalm > 0.0 ? 0.03 : 0.05) || uCalm > 0.0 && isFluid(int(mask.r * 255.0 + 0.5))) {
     q.y = max(0.0, 2.0 * level - u.y + push.y);
     at = onArt(ivec2(q * uScale));
     mask = texelFetch(uMask, at, 0);
@@ -47,12 +50,12 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
   if (isFluid(kind)) return lightUp(uShallow, 0.3, 0.0, 1.0);
   // One way out for all things: each more call of airOver costs seconds at the start of the view on Windows.
   vec3 day = texelFetch(uPainting, at, 0).rgb;
-  float own = texelFetch(uMore, at, 0).g;
+  vec4 more = texelFetch(uMore, at, 0);
   if (kind == LEAF) day = inSeason(day, kind, 0.4, q, mask.g);
   if (kind != WINDOW && uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
   vec3 c = lightUp(day, 0.42, 0.0, mask.g);
-  if (kind == WINDOW) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(own, uLitWindows));
-  else if (kind == BUILT && uFloodLight > 0.0) c = lightsOf(c, day, 0.4, kind, own);
+  if (kind == WINDOW && more.r == 0.0) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(more.g, uLitWindows));
+  else if (kind == WINDOW || kind == BUILT && uFloodLight > 0.0) c = lightsOf(c, day, 0.4, kind, more);
   else c = lampLight(c, day, q);
   // Fog hides a thing in the mirror too.
   return airOver(c, mask.g, q);

@@ -2,11 +2,56 @@
 // the map, and its views with their names, the best one for a moment
 // first. A view with no shows is for all the rest. Its place on the map also goes into place/start-city.js.
 
+import { ekeberg } from "../views/ekeberg/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { thames } from "../views/thames/view.js";
 import { isInArea } from "./area.js";
 
 export const CITIES = [
+  {
+    // The municipality with its wooded hills and its islands, but not Bærum, Lillestrøm, Lørenskog, Kolbotn or Nesodden.
+    name: "Oslo",
+    area: [
+      ...[
+        [10.64, 59.905],
+        [10.637, 59.922],
+        [10.628, 59.94],
+        [10.622, 59.958],
+        [10.58, 59.975],
+        [10.54, 60.01],
+      ],
+      ...[
+        [10.5, 60.05],
+        [10.5, 60.1],
+        [10.57, 60.132],
+        [10.68, 60.132],
+        [10.78, 60.1],
+        [10.81, 60.04],
+      ],
+      ...[
+        [10.84, 59.99],
+        [10.9, 59.978],
+        [10.945, 59.964],
+        [10.945, 59.94],
+        [10.92, 59.915],
+        [10.925, 59.88],
+      ],
+      ...[
+        [10.95, 59.85],
+        [10.93, 59.82],
+        [10.86, 59.817],
+        [10.8, 59.826],
+        [10.765, 59.827],
+        [10.735, 59.86],
+      ],
+      ...[
+        [10.7, 59.872],
+        [10.665, 59.885],
+      ],
+    ],
+    // More scenes of the city come here, each one with its hours and its weather.
+    views: [{ view: ekeberg, name: "the city from Ekeberg" }],
+  },
   {
     // Greater London, with Barnet, Croydon and Heathrow, but not Watford, Dartford or Epsom.
     name: "London",

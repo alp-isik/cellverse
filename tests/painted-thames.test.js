@@ -1,10 +1,11 @@
 // What happens at the Thames, and when: the clock tower, the windows, the traffic, the boats and the tide.
 
 import { describe, expect, it } from "vitest";
-import { getHands, getLitWindows } from "../src/painted/views/thames/life.js";
+import { getLitWindows } from "../src/painted/views/thames/life.js";
 import { BRIDGE_LAMPS, ROAD, getRoadPlace } from "../src/painted/views/thames/places.js";
 import { BOAT_KINDS, getTide, getWeekday } from "../src/painted/views/thames/river.js";
 import { getRush, getTraffic } from "../src/painted/views/thames/traffic.js";
+import { getHands } from "../src/painted/whole/clock-hands.js";
 
 const QUARTER = Math.PI / 2;
 const DAY = 24 * 3600;

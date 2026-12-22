@@ -89,6 +89,19 @@ export function getStage(season, share) {
   return toStep(stage);
 }
 
+// Snow stays on the ground in a month under the first number, in °C, and is gone over the second one. The trees are bare then.
+const SNOW_LIES = { until: 0, gone: 4 };
+const DEEP_WINTER = 4;
+const BARE_TREES = 2.55;
+
+// The latest stage that the cold of a date allows, for a view that knows its city well: in April snow still falls in Oslo, but
+// it does not lie. monthTemperatures: the mean of each month.
+export function getColdestStage(monthTemperatures, month, dayShare) {
+  const now = mixMonths(monthTemperatures, month + dayShare);
+  const share = clamp((now - SNOW_LIES.until) / (SNOW_LIES.gone - SNOW_LIES.until));
+  return toStep(DEEP_WINTER - (DEEP_WINTER - BARE_TREES) * share);
+}
+
 // Where the winter is green and the summer dry, like around the Mediterranean Sea: [months since 1 January, stage]. 0 is
 // the young grass after the first rains, then the flowers of spring come, and 1 is the ripe grass of summer.
 const GREEN_WINTER = [
