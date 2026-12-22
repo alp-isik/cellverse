@@ -1,6 +1,6 @@
-// What lives at the Thames in London: Big Ben shows the real time, the windows go on and off by the hour, buses and cabs
-// drive over the bridge, boats go under it, the river follows the moon, and gulls live on the lamps. Nobody stands near us: the
-// place itself is alive. It follows from the clock alone.
+// What lives at the Thames in London: Big Ben shows the real time, the windows go on and off by the hour, one
+// boat at a time goes under the bridge, the river follows the moon, and gulls live on the lamps. Nobody stands near us: the
+// place itself is alive. The traffic on the bridge rests (resting.js). It follows from the clock alone.
 
 import { clamp, getNoise } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
@@ -175,7 +175,9 @@ export function makeLife({ stage, art }) {
     const now = { ...state, wet: getWet(state), tide };
     drawClock(now);
     drawFlag(now);
-    drawTraffic(stage, now);
+    if (now.shows("traffic")) {
+      drawTraffic(stage, now);
+    }
     const isRough = isRoughWeather(weather);
     const outside = {
       clock,

@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import list from "../src/painted/views/steppe/fine/sprites.json";
 import { makeLife } from "../src/painted/views/steppe/life.js";
+import thamesList from "../src/painted/views/thames/fine/sprites.json";
+import { makeLife as makeThames } from "../src/painted/views/thames/life.js";
 import { makeShows } from "../src/painted/resting.js";
 import { getNames, watchLife } from "./watch-life.js";
 
@@ -33,6 +35,24 @@ describe("who rests", () => {
       expect(names).not.toContain(name);
     }
     expect(names).toContain("locomotive");
+  });
+
+  it("leaves the bridge in London empty, and the river has its boats", () => {
+    const london = { makeLife: makeThames, list: thamesList };
+    const names = getNames(
+      watchLife(london, {
+        clock: 11,
+        minutes: 60,
+        step: 2,
+        season: { at: 0.6 },
+        moonPhase: 0,
+        shows: makeShows("thames", false),
+      }),
+    );
+    for (const name of ["busLeft", "busRight", "taxiLeft", "car", "van"]) {
+      expect(names).not.toContain(name);
+    }
+    expect(names).toContain("riverBus");
   });
 
   it("comes back with ?life=all", () => {
