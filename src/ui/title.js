@@ -106,6 +106,7 @@ function updateTitle() {
     ...layout.lines.map(({ text, x }) => x + measureSpacedText(text, layout.gap)),
   );
   placeShade(
+    textCanvas,
     [
       { ...layout.clock, y: layout.clock.y - 2, height: layout.clock.height + 4 },
       {

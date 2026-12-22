@@ -40,7 +40,7 @@ In `src/world/`:
 3. The sky goes on its own hidden canvas. Then `drawWorld` in `world-view.js` draws each scene and join that is in view on a hidden canvas of its own, and puts them side by side on the screen.
 4. In front of that come the rain, the snow and the fog, then the dark foreground plants. They stand still on the screen when the camera moves.
 5. In the Globe view, `drawGlobe` draws the Earth in place of the scene, or over it on the way between the two.
-6. Last, `showLook` in `ui/look.js` turns the finished picture into the picked display mode, and `updateShade` in `ui/title-shade.js` makes the picture darker behind the title.
+6. Last, `showLook` in `ui/look.js` turns the finished picture into the picked display mode, and `updateShade` in `ui/title-shade.js` puts a soft dark edge around the letters of the title.
 
 ## The painted views
 
@@ -146,7 +146,7 @@ Each cloud throws an oval on the ground. The ovals are drawn before the trees, s
 ## The page around the scene
 
 - The title (`ui/title.js`) stands in the lower left corner: the time in thin lines (`hairline-time.js`), the place and the weather in the pixel font. It is drawn on a canvas, and buttons with no look of their own lie over it: the time shows its seconds, the place opens the city search.
-- `title-shade.js` reads the picture behind the text once a second and makes it darker there, only as much as the text needs for a contrast of 4.5:1.
+- `title-shade.js` puts a soft dark edge around each letter, like under subtitles. It reads the picture behind the text once a second, and the edge is only as strong as the text needs for a contrast of 4.5:1.
 - The time and the units follow the country of the visitor's time zone (`ui/visitor-format.js`), because a page cannot read the region setting of the computer.
 - The menu is in `ui/menu/`: `menu.js` opens it and its tabs and handles the keys, and each row has its own file. All tabs lie on top of each other in one grid cell, so the menu keeps its height. It starts closed, and closes by itself (`menu-rest.js`).
 - The browser asks for the location only after a click on "Go to my location" in the city search (`home-button.js`), never at load.

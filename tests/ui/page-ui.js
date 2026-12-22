@@ -114,6 +114,27 @@ describe("the title", () => {
     assert.ok(onSnow > 100, `${onSnow} on snow`);
     assert.ok(atNight < 60, `${atNight} at night`);
   });
+
+  it("leaves the picture around the text as it is", async () => {
+    await openPage("?season=winter&hour=12&climate=mild&painted=off&weather=snow");
+    await page.waitForTimeout(1500);
+    // The darkest spot in the strip between the time and the edge of the window, and right of the text.
+    const strongest = await page.evaluate(() => {
+      const canvas = document.getElementById("title-shade");
+      const clock = document.getElementById("clock").getBoundingClientRect();
+      const pixels = canvas.width / window.innerWidth;
+      const getMost = (x, y, width, height) => {
+        const box = [x, y, width, height].map((value) => Math.round(value * pixels));
+        const { data } = canvas.getContext("2d").getImageData(...box);
+        return Math.max(...data.filter((value, i) => i % 4 === 3));
+      };
+      return [
+        getMost(0, clock.top, clock.left / 2, clock.height),
+        getMost(clock.right + clock.left / 2, clock.top, clock.width, clock.height),
+      ];
+    });
+    assert.deepEqual(strongest, [0, 0]);
+  });
 });
 
 describe("the city search", () => {

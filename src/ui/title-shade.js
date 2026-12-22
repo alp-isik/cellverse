@@ -1,15 +1,19 @@
-// The shade behind the title. The picture gets darker around the text, only as much as the text needs there: nothing
-// over a night, more over a bright sky or snow. So the cream text always has a contrast of at least 4.5:1 (WCAG AA).
+// The shade behind the title: a soft dark edge that follows each letter, like under the subtitles of a film. It is only
+// as strong as the text needs there: nearly nothing over a night, more over a bright sky or snow. So the cream text
+// always has a contrast of at least 4.5:1 (WCAG AA), and the picture between the letters stays as it is.
 
 import { canvas as background } from "../world/drawing/canvas.js";
+import { PIXELS_PER_UNIT } from "./title-layout.js";
 
 const SHADE = [8, 12, 28];
 // The lightest a pixel behind the cream text may be (relative luminance), for a contrast of 4.7:1.
 const LIGHTEST_BEHIND = 0.155;
-// The shade goes from full to nothing over this many units.
-const REACH = 50;
-// One pixel of the shade canvas for this many units: it is only a soft gradient.
-const UNITS_PER_PIXEL = 4;
+// How soft the edge of a letter is, in pixels of the title canvas. A thin line gives a weak shadow, so it is laid down
+// some times.
+const SOFTNESS = 9;
+const LAYERS = 10;
+// How far around a box its shade can reach, in units.
+const REACH = 8;
 // The picture changes slowly, and to read it back from the graphics card takes time.
 const CHECK_SECONDS = 1;
 const LEAST_CHANGE = 0.02;
@@ -17,8 +21,10 @@ const LEAST_CHANGE = 0.02;
 const shadeCanvas = document.getElementById("title-shade");
 const reader = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 
-// The boxes of the text in units from the left and top edge of the window, and how strong the shade is behind each.
+// The boxes of the text in units from the left and top edge of the window, with the soft shape of the text of each at
+// full strength (halo), and how strong the shade is behind it.
 let boxes = [];
+let halos = [];
 let strengths = [];
 let windowSize = { width: 0, height: 0, scale: 1 };
 let lastCheckMs = -Infinity;
@@ -74,32 +80,58 @@ function readBehind(box, layers) {
   return Array.from({ length: width * height }, (_, i) => [...data.subarray(i * 4, i * 4 + 3)]);
 }
 
-function drawShade() {
-  const width = Math.ceil(windowSize.width / UNITS_PER_PIXEL);
-  const height = Math.ceil(windowSize.height / UNITS_PER_PIXEL);
-  shadeCanvas.width = width;
-  shadeCanvas.height = height;
-  const ctx = shadeCanvas.getContext("2d");
-  const image = ctx.createImageData(width, height);
-  for (let i = 0; i < width * height; i++) {
-    const x = ((i % width) + 0.5) * UNITS_PER_PIXEL;
-    const y = (Math.floor(i / width) + 0.5) * UNITS_PER_PIXEL;
-    let most = 0;
-    boxes.forEach((box, k) => {
-      const sideways = Math.max(box.x - x, 0, x - (box.x + box.width));
-      const upward = Math.max(box.y - y, 0, y - (box.y + box.height));
-      const near = Math.max(0, 1 - Math.hypot(sideways, upward) / REACH);
-      most = Math.max(most, strengths[k] * near * near * (3 - 2 * near));
-    });
-    image.data.set([...SHADE, 255 * most], i * 4);
-  }
-  ctx.putImageData(image, 0, 0);
+// The part of the title canvas that the shade of a box can reach, in its pixels.
+function getPart(box) {
+  return [box.x - REACH, box.y - REACH, box.width + 2 * REACH, box.height + 2 * REACH].map(
+    (value) => Math.round(value * PIXELS_PER_UNIT),
+  );
 }
 
-// The text has a new place or size: the shade follows with the next frame. size: the window in units.
-export function placeShade(newBoxes, size) {
+// Draws only the shadow of the text in a box: the text itself stays left of the canvas.
+function makeHalo(textCanvas, box) {
+  const part = getPart(box);
+  const [, , width, height] = part;
+  const halo = document.createElement("canvas");
+  halo.width = width;
+  halo.height = height;
+  const ctx = halo.getContext("2d");
+  ctx.shadowColor = `rgb(${SHADE.join(" ")})`;
+  ctx.shadowBlur = SOFTNESS;
+  ctx.shadowOffsetX = width;
+  // Only the text of this box, not of the one next to it.
+  const [top, bottom] = [REACH, REACH + box.height].map((value) => value * PIXELS_PER_UNIT);
+  for (let layer = 0; layer < LAYERS; layer++) {
+    ctx.drawImage(
+      textCanvas,
+      part[0],
+      part[1] + top,
+      width,
+      bottom - top,
+      -width,
+      top,
+      width,
+      bottom - top,
+    );
+  }
+  return halo;
+}
+
+function drawShade() {
+  shadeCanvas.width = Math.ceil(windowSize.width * PIXELS_PER_UNIT);
+  shadeCanvas.height = Math.ceil(windowSize.height * PIXELS_PER_UNIT);
+  const ctx = shadeCanvas.getContext("2d");
+  boxes.forEach((box, i) => {
+    ctx.globalAlpha = strengths[i] ?? 0;
+    ctx.drawImage(halos[i], getPart(box)[0], getPart(box)[1]);
+  });
+}
+
+// The text is another one, or has a new place or size: the shade follows with the next frame. size: the window in units.
+export function placeShade(textCanvas, newBoxes, size) {
+  halos = newBoxes.map((box) => makeHalo(textCanvas, box));
   const isSame = JSON.stringify([boxes, windowSize]) === JSON.stringify([newBoxes, size]);
   if (isSame) {
+    drawShade();
     return;
   }
   boxes = newBoxes;
