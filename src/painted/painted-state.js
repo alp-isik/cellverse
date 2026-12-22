@@ -6,6 +6,7 @@ import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
 import { getMonthRainAt, getMonthTemperaturesAt, getPlaceSeasons } from "../place/climate.js";
 import { place } from "../place/place.js";
+import { getOpenSeaAt } from "../place/waves.js";
 import { getPlaceBeachTrees } from "../world/season.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
@@ -227,6 +228,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
     place: { latitude: place.latitude, longitude: place.longitude },
     // The water near the place: "sea", "lake", "river" or "none".
     waterKind: getShownWaterKind(),
+    // How open the sea is, from 0 (a fjord) to 1 (an ocean), for a view with waves.
+    openSea: view.hasSurf ? (getOpenSeaAt(place.latitude, place.longitude) ?? 0) : 0,
     // Another place and another weather come over the picture like another season.
     placeKey: [place.latitude, place.longitude, getShownWeatherKind()].join(" "),
     weather: getPaintedWeather(look, getWindSpeed(), isTooStormyToBeOut()),

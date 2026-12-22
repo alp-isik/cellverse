@@ -99,7 +99,7 @@ describe("the guess while the climate is not known", () => {
     place.longitude = 103.82;
     expect(getSeason(new Date("2026-01-15T12:00:00Z"))).toBe("summer");
     // The rain is not known yet, so the rainforest waits. The start city, Oslo, is big: the harbour shows.
-    expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour"]);
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "harbour"]);
     // Oslo in January, also with a new place.
     place.latitude = 59.95;
     place.longitude = 10.71;
@@ -223,13 +223,36 @@ describe("the savanna", () => {
     place.city = { name: "Bamako", country_code: "ML", population: 2000000 };
   };
 
-  it("has no bay, no harbour and no desert away from the sea", () => {
+  it("has no harbour and no desert away from the sea", () => {
     goToMali("flat");
     expect(getPlaceSceneRing("summer")).toEqual(["summerLake"]);
   });
 
   it("keeps the beach and the harbour by the sea", () => {
     goToMali("steep");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "harbour"]);
+  });
+});
+
+describe("the harbour and the bay", () => {
+  // Bangkok and Rio: summer all year, with no rainforest and no savanna.
+  const goTo = (land) => {
+    setTestValue("climate", "wetdry");
+    setTestValue("land", land);
+    Object.assign(place, { latitude: 13.75, longitude: 100.5 });
+    place.city = { name: "Big", country_code: "TH", population: 5000000 };
+  };
+
+  it("shows a harbour only by the sea", () => {
+    goTo("river");
+    expect(getPlaceSceneRing("summer")).toEqual(["summerLake"]);
+    goTo("steep");
+    expect(getPlaceSceneRing("summer")).toEqual(["summer", "harbour"]);
+  });
+
+  it("shows the bay, which is not painted, only when all scenes are drawn", () => {
+    goTo("steep");
+    setTestValue("painted", "off");
     expect(getPlaceSceneRing("summer")).toEqual(["summer", "bay", "harbour"]);
   });
 });
@@ -258,7 +281,7 @@ describe("the rainforest", () => {
 });
 
 describe("the rice lands", () => {
-  it("has no bay and no harbour in the hills, also in a big city", () => {
+  it("has no harbour in the hills, also in a big city", () => {
     setTestValue("climate", "tropical");
     setTestValue("land", "hills");
     Object.assign(place, { latitude: -8.51, longitude: 115.26 });

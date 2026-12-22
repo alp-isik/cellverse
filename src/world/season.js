@@ -22,19 +22,17 @@ import { SEASON_ORDER } from "./layout.js";
 import { getTestSeason } from "./sky/sun.js";
 
 // The more scenes of summer at a place with summer all year, after the beach. Then the world has more
-// than one scene, and the tour moves and shows the place, like the skyline of Singapore in the bay.
-// Each scene shows only where it fits: the harbour in a big city, the rainforest where every month is
-// warm and wet (see isRainforestWith in climate-rules.js), not in a dry place like Niamey. A savanna far from the sea has
-// no bay and no harbour, and a small place in the rice lands of Asia, like Ubud, no bay. The rainforest is painted and has
-// a skyline, and the bay is still drawn: a place that has the rainforest does without the bay, so its tour has one look.
+// than one scene, and the tour moves and shows the place. Each scene shows only where it fits: the harbour in a big city by
+// the sea, the rainforest where every month is warm and wet (see isRainforestWith in climate-rules.js), not in a dry place
+// like Niamey. The bay is not painted: it shows only when all scenes are drawn, so a tour has one look.
 const MORE_SUMMER_SCENES = [
   {
     name: "bay",
-    fitsPlace: () => !isInlandSavanna() && !isInlandRiceTown() && !hasPaintedRainforest(),
+    fitsPlace: () => !isPainted() && !isInlandSavanna() && !isInlandRiceTown(),
   },
   {
     name: "harbour",
-    fitsPlace: () => isBigCity(place.city) && !isInlandSavanna() && !isInlandRainforest(),
+    fitsPlace: () => isBigCity(place.city) && isNearTheSea(),
   },
   { name: "rainforest", fitsPlace: () => hasRainforestAt(place.latitude, place.longitude) },
 ];
@@ -177,19 +175,19 @@ function isInlandRiceTown() {
   return false;
 }
 
-function hasPaintedRainforest() {
-  return getTestValue("painted") !== "off" && hasRainforestAt(place.latitude, place.longitude);
+function isPainted() {
+  return getTestValue("painted") !== "off";
 }
 
 // The summer of Ankara is as dry as the one of Rome, but no olive tree lives through its winter. Only the painted steppe
 // shows it.
 function hasPaintedSteppe() {
-  return getTestValue("painted") !== "off" && hasSteppeAt(place.latitude, place.longitude);
+  return isPainted() && hasSteppeAt(place.latitude, place.longitude);
 }
 
 // True for a place in the rainforest that is not by the sea, like Manaus or Kisangani: it shows only the forest.
 function isInlandRainforest() {
-  if (hasPaintedRainforest() && !isNearTheSea()) {
+  if (isPainted() && hasRainforestAt(place.latitude, place.longitude) && !isNearTheSea()) {
     return true;
   }
   return false;

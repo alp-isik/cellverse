@@ -9,7 +9,7 @@ import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js
 import { makeGulls } from "../../whole/gulls.js";
 import { drawKite } from "../../whole/kite.js";
 import { MODE } from "../../whole/kinds.js";
-import { getWash, getWaterEdge } from "../../whole/shaders/surf.js";
+import { OPEN_OCEAN, getWash, getWaterEdge, getWaveTime } from "../../whole/shaders/surf.js";
 import { getCrowd, makeFloorWay, makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
 
@@ -19,6 +19,8 @@ const EYE = 2.4;
 
 // The big wave stands on the row of foam that comes in with it: how that row lies at the left edge (see big-wave.js).
 const WAVE_WAY = { reach: 205, horizon: HORIZON, tilt: -0.055 };
+
+const NO_WAVE = [-1, 0];
 
 const CLOUDS = [
   { piece: "cloudSoft", x: 260, y: 116, size: 1.2, speed: 0.5, from: 0 },
@@ -277,12 +279,12 @@ export function makeLife({ stage, art, screen }) {
   }
 
   // Sandpipers follow each wave down, pick in the wet sand, and run from the next one.
-  function drawPipers({ time, hour, weather, season }) {
+  function drawPipers({ time, hour, weather, season, openSea }) {
     if (hour.night > 0.5 || weather.isStormy) {
       return;
     }
-    const swell = getSwell(weather);
-    const day = time % DAY_SECONDS;
+    const swell = getSwell(weather, openSea);
+    const day = getWaveTime(time % DAY_SECONDS, openSea);
     for (let i = 0; i < PIPERS; i++) {
       // The flock wanders along the water line.
       const along = 0.08 + 0.7 * getNoise(time / 40, 2) + 0.22 * getRandom(i, 1);
@@ -363,13 +365,14 @@ export function makeLife({ stage, art, screen }) {
   ];
 
   function draw(now) {
-    const { time, hour, weather, season } = now;
+    const { time, hour, weather, season, openSea } = now;
     const isRough = isRoughWeather(weather);
     drawClouds(stage, CLOUDS, now);
     drawSail(now);
-    // Only in summer and by day somebody is out there on a board.
+    // The big wave comes from an ocean. Only in summer and by day somebody is out there on a board.
     const hasSurfer = season.isWarm && hour.night < 0.1 && !weather.isStormy;
-    const bigWave = drawBigWave(stage, { ...WAVE_WAY, hasSurfer }, now);
+    const bigWave =
+      openSea >= OPEN_OCEAN ? drawBigWave(stage, { ...WAVE_WAY, hasSurfer }, now) : NO_WAVE;
     drawGulls(now);
     drawPipers(now);
     if (now.trees === "palms") {
@@ -381,10 +384,11 @@ export function makeLife({ stage, art, screen }) {
     for (const event of getMoments(moments, time, { night: hour.night, isRough })) {
       drawDog(event, now);
     }
-    const wash = getWash(time % DAY_SECONDS);
+    const waveTime = getWaveTime(time % DAY_SECONDS, openSea);
+    const wash = getWash(waveTime) * (0.25 + 0.75 * getSeaShare(openSea));
     const water = { volume: 0.05 + 0.3 * wash, hertz: 420 + 900 * wash, deep: 0.08 + 0.3 * wash };
     return {
-      values: { uSwell: getSwell(weather), uBigWave: bigWave },
+      values: { uSwell: getSwell(weather, openSea), uWaveTime: waveTime, uBigWave: bigWave },
       sounds: { water, leaves: 0.25 },
     };
   }
@@ -392,7 +396,10 @@ export function makeLife({ stage, art, screen }) {
   return { draw };
 }
 
-// How high the sea goes: about 1 on a calm day, and 2 in a storm.
-function getSwell(weather) {
-  return 0.6 + 0.7 * weather.wind;
+// A fjord has a small part of the waves of an ocean.
+const getSeaShare = (openSea) => 0.1 + 0.9 * Math.min(1, openSea / OPEN_OCEAN);
+
+// How high the sea goes: on an open coast about 1 on a calm day, and 2 in a storm.
+function getSwell(weather, openSea) {
+  return (0.6 + 0.7 * weather.wind) * getSeaShare(openSea);
 }

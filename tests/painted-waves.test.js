@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { drawBigWave } from "../src/painted/whole/big-wave.js";
-import { getWaterEdge, getWayOut } from "../src/painted/whole/shaders/surf.js";
+import { getWaterEdge, getWaveTime, getWayOut } from "../src/painted/whole/shaders/surf.js";
 
 const SECONDS = Array.from({ length: 1200 }, (_, i) => 1000 + i * 0.1);
 
@@ -20,6 +20,19 @@ describe("the waves", () => {
     for (let i = 1; i < edges.length; i++) {
       expect(Math.abs(edges[i] - edges[i - 1])).toBeLessThan(0.2);
     }
+  });
+});
+
+describe("the waves of a fjord", () => {
+  it("wash up and down only a bit, and come faster one after the other", () => {
+    const place = { across: 0.2, away: 1.8 };
+    const getReach = (swell) => {
+      const edges = SECONDS.map((time) => getWaterEdge(time, place, swell));
+      return Math.max(...edges) - Math.min(...edges);
+    };
+    expect(getReach(0.15)).toBeLessThan(getReach(1) / 2);
+    expect(getWaveTime(10, 0.06)).toBeGreaterThan(15);
+    expect(getWaveTime(10, 0.9)).toBe(10);
   });
 });
 

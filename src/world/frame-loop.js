@@ -35,6 +35,7 @@ import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./season.js";
 import { setBeachTrees } from "./scenes/summer/summer.js";
 import { getLandAt, getMountainShare, getWaterKind } from "../place/land.js";
+import { getOpenSeaAt } from "../place/waves.js";
 import { isClimateFileRead } from "../place/climate.js";
 import { setPlaceMountainShare } from "./land/mountains.js";
 import { setPlaceWaterKind } from "./land/water.js";
@@ -284,11 +285,16 @@ function showLandOfPlace() {
   );
 }
 
-// True when the land and the climate of the place are read from the files of the page. The live services (the weather,
+// True when the land and the climate of the place, and by the sea its waves, are read from the files of the page. The live services (the weather,
 // the OpenStreetMap water) can take seconds, so they do not count. The first call for a new place starts reading its
 // files.
 function arePlaceFactsRead() {
-  if (getLandAt(place.latitude, place.longitude) === null) {
+  const land = getLandAt(place.latitude, place.longitude);
+  if (land === null) {
+    return false;
+  }
+  const isSea = getWaterKind(land, isBigCity(place.city)) === "sea";
+  if (isSea && getOpenSeaAt(place.latitude, place.longitude) === null) {
     return false;
   }
   return isClimateFileRead(place.latitude, place.longitude);

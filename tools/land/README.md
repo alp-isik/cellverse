@@ -22,6 +22,10 @@ python tools/land/build-land.py           all blocks
 python tools/land/build-land.py N50E010   only some blocks, for a test
 ```
 
+## Waves
+
+`python tools/land/build-waves.py` needs only `ne_10m_land.geojson`. It writes how open the sea is at every coast into `public/waves/`: over how much water the wind can blow. The beach has big waves only at an ocean (see `src/place/waves.js`).
+
 ## Land types
 
 Desert, steppe, savanna and tundra come from the climate (the Köppen rules in `src/place/climate.js`), not from a land cover map. So the build needs no login anywhere.

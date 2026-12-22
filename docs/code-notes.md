@@ -105,6 +105,7 @@ The parts that stand still (mountains, forests, buildings, trees) take long to d
 - `place/land.js` reads how far the sea, a lake and a river are, and how steep and high the land is, from the files in `public/land/`. `place/block-files.js` reads the files of the land and of the climate.
 - `place/osm-water.js` then measures the water from the exact spot, with OpenStreetMap, once for each place. Until it answers, no lake or river counts: the cells of the land files are 5 km wide, too coarse for a limit of 1 or 2 km.
 - `getWaterKind` gives "sea", "lake", "river" or "none", and the scenes draw their water by it (`world/land/water.js`). With a river or no water, the fields and the farms show (`far-fields.js`, `farms.js`).
+- `place/waves.js` reads how open the sea is at the place, from `public/waves/`. The painted beach has the big wave only at an ocean, and small ones in a fjord, a bay or an inner sea.
 - A failed request is sent again after 1 minute, then 2, 4, 8 and so on (`core/retry-wait.js`).
 
 ## Every place looks like itself

@@ -50,7 +50,7 @@ localStorage.clear();
 // the land and the climate of the place. The drawn cases do without the last two: they get them from ?land= and
 // ?climate=.
 const isPaintedCase = freezeParams.get("painted") === "on";
-const PAINTED_FILES = /^(land|climate)\/|\/src\/painted\//;
+const PAINTED_FILES = /^(land|climate|waves)\/|\/src\/painted\//;
 const realFetch = window.fetch;
 window.fetch = (address, options) => {
   const file = String(address);
