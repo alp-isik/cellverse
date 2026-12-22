@@ -96,6 +96,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 88  | 2026-12-22 | [A pass at 4000 meters](#88-a-pass-at-4000-meters)                                                                          |
 | 89  | 2026-12-22 | [The coast of the ice](#89-the-coast-of-the-ice)                                                                            |
 | 90  | 2026-12-22 | [The painted views, checked](#90-the-painted-views-checked)                                                                 |
+| 91  | 2026-12-22 | [Empty places, one wind](#91-empty-places-one-wind)                                                                         |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -736,3 +737,17 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: the art, the start of WebGL, the sky, the walk of a herd and the test setup are one shared part each. All pictures are the same to the pixel.
 - Learned: code that tries again is worth nothing when the page stops asking. The test now lets the art and the graphics card fail once, and waits for the picture.
 - Fixed: the picture tool sometimes took a season on the wrong date, with other people and another moon. It waits for the date now.
+
+## 91. Empty places, one wind
+
+![Six painted views in the same light: nobody is there, and everything moves](images/91-one-wind.jpg)
+
+- Changed: the painted views are empty now. People and animals were rebuilt from painted parts with joints, in 4 views, and they walk better than before. Still, one figure that moves wrong spoils a calm picture, so all of them rest (`?life=all` shows them).
+- Added: gulls with a small 3D body and painted wings. They glide in, tip up, beat against the air, touch down, fold their wings in 2 steps and shake themselves. Before a flight they bend down and jump.
+- Added: one wind for everything. Boughs swing slowly, leaves tremble, gusts cross the grass and the water, smoke bends, and clouds change their shape on the way.
+- Added: a covered sky with heavy clouds, fog and mist that go by in banks, soft spray at the waterfall, and single leaves that fall in summer.
+- Changed: big waves only at the coast of an ocean. A map of all coasts says how open the sea is: 0.06 in Oslo, 0.88 in Lisbon. The water drains back slowly, as in a film of a real beach.
+- Changed: no drawn skyline or landmark stands in a painting any more. A place for painted ones is ready in 8 views.
+- Fixed: coconut palms stood in Lisbon and Sydney. They need 18 °C in every month.
+- Fixed: after some hours the leaves of a tree and the water of a brook fell into dust, because each spot had a speed of its own. Now 2 speeds are mixed.
+- Learned: the clock of the world counts to 86,400. What looks right in the first minute can be noise in the evening, so check motion late in the day.
