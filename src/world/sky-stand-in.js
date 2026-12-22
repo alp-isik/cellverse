@@ -1,6 +1,7 @@
 // While the first painting is on its way, only the sky of the hour stands on #background. When the painting is there, on its
 // canvas under it, the sky goes softly.
 
+import { getTestValue } from "../core/test-values.js";
 import { HEIGHT, WIDTH, ctx } from "./drawing/canvas.js";
 
 const LEAVE_SECONDS = 0.5;
@@ -15,8 +16,9 @@ export function noteSkyStandsIn() {
 }
 
 // Makes #background clear over the painting: at once, or softly while the sky still stands there. Call it in each frame.
+// ?art=fine shows the finished picture, with no step on the way.
 export function clearOverPainting(realTime, isAtOnce) {
-  if (!isStanding || isAtOnce) {
+  if (!isStanding || isAtOnce || getTestValue("art") === "fine") {
     isStanding = false;
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
     return;

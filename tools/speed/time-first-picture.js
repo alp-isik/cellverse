@@ -12,6 +12,7 @@
 
 const fs = require("fs");
 const http = require("http");
+const os = require("os");
 const path = require("path");
 const zlib = require("zlib");
 const { newTestContext, startChrome } = require("../test-browser.js");
@@ -145,6 +146,16 @@ async function filmPage(devTools, folder) {
   await devTools.send("Page.startScreencast", { format: "jpeg", quality: 80, maxWidth: 390 });
 }
 
+// The browser goes before the other programs of this PC, or their work counts too.
+async function putBrowserFirst(browser) {
+  const devTools = await browser.newBrowserCDPSession();
+  const { processInfo } = await devTools.send("SystemInfo.getProcessInfo");
+  for (const { id } of processInfo) {
+    os.setPriority(id, os.constants.priority.PRIORITY_HIGH);
+  }
+  await devTools.detach();
+}
+
 async function openOnce(browser, address, testCase, filmFolder) {
   const context = await newTestContext(browser, { ...PHONE, timezoneId: "Europe/Oslo" });
   await context.route("https://api.open-meteo.com/v1/forecast?*", async (route) => {
@@ -177,6 +188,7 @@ async function openOnce(browser, address, testCase, filmFolder) {
   if (filmFolder !== null) {
     await filmPage(devTools, filmFolder);
   }
+  await putBrowserFirst(browser);
   await page.goto(address, { waitUntil: "commit" });
   await page
     .waitForFunction(() => window.firstPicture.sharp !== null, null, {

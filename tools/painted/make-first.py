@@ -17,12 +17,12 @@ from whole_painting import KIND
 
 VIEWS = Path(__file__).parents[2] / 'src/painted/views'
 SIZE = (640, 360)
-QUALITY = 60
+QUALITY = 50
 SPRITE_QUALITY = 40
 # The sheet of the sprites is so many times smaller than the fine one. The same as in src/painted/whole/art.js.
 SHEET_SCALE = 2
-# So many steps are left of the numbers of a mask: { file: (red, green, blue) }. Red holds kinds, which stay as they are.
-STEPS = {'mask': (255, 64, 8), 'more': (255, 5, 8)}
+# So many steps are left of the numbers of a mask: { file: (red, green, blue) }. Red of the mask holds kinds, which stay as they are.
+STEPS = {'mask': (255, 64, 4), 'more': (64, 5, 4)}
 # The kind of a window in red of the mask. Its numbers say when its lamp is on and how it looks, so they stay as they are.
 WINDOW = KIND['window']
 

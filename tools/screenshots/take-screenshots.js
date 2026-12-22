@@ -496,7 +496,8 @@ function getScreenSize(testCase) {
 async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   // The menu shows only in the cases that ask for it (menu: "on"). webgl: the processor draws the paintings, so every PC gives
   // the same pixels.
-  const values = { menu: "off", webgl: "software", ...testCase.values };
+  // art: only the finished picture counts, not the small art before it.
+  const values = { menu: "off", webgl: "software", art: "fine", ...testCase.values };
   const pageUrl = testPageUrl + "?" + new URLSearchParams(values).toString();
   const context = await newTestContext(browser, {
     viewport: getScreenSize(testCase),
@@ -519,6 +520,11 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // What fades runs on real seconds, like the name of the scene, so each run would catch another moment of it.
+    document
+      .getAnimations()
+      .filter(({ effect }) => Number.isFinite(effect.getComputedTiming().endTime))
+      .forEach((animation) => animation.finish());
   });
   await page.screenshot({ path: path.join(screenshotDir, testCase.name + ".png") });
   await context.close();
