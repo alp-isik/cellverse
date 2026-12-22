@@ -4,8 +4,11 @@
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { akerselva } from "../views/akerselva/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
+import { damstredet } from "../views/damstredet/view.js";
 import { dyna } from "../views/dyna/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
+import { holmenkollen } from "../views/holmenkollen/view.js";
+import { karljohan } from "../views/karljohan/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { sognsvann } from "../views/sognsvann/view.js";
 import { thames } from "../views/thames/view.js";
@@ -56,7 +59,12 @@ export const CITIES = [
     views: [
       {
         view: ekeberg,
-        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy", "snow"] }],
+        shows: [{ light: ["morning", "day"], weather: ["clear", "cloudy"] }],
+      },
+      // The jump and the wood look best in the snow.
+      {
+        view: holmenkollen,
+        shows: [{ light: ["morning", "day"], weather: ["snow"] }],
       },
       {
         // The lake in the mist of the morning.
@@ -77,7 +85,17 @@ export const CITIES = [
         view: bjorvika,
         shows: [{ light: ["morning", "day"], weather: ["overcast", "fog"] }],
       },
-      // The evening and the night, when the lamps light the planks.
+      // The dark street in snow, fog and under a grey sky: the lamps and the shop windows light it.
+      {
+        view: karljohan,
+        shows: [{ light: ["evening", "night"], weather: ["snow", "overcast", "fog"] }],
+      },
+      // The lamps and the smoke over the roofs on a dry evening.
+      {
+        view: damstredet,
+        shows: [{ light: ["evening"], weather: ["clear", "cloudy"] }],
+      },
+      // The night and a rainy evening, when the lamps light the planks.
       { view: akerbrygge },
     ],
   },

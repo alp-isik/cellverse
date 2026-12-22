@@ -103,6 +103,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 95  | 2026-12-22 | [Oslo, with 3 views](#95-oslo-with-3-views)                                                                                          |
 | 96  | 2026-12-22 | [Oslo outside: a lake, a lighthouse and a waterfall](#96-oslo-outside-a-lake-a-lighthouse-and-a-waterfall)                           |
 | 97  | 2026-12-22 | [The true sky](#97-the-true-sky)                                                                                                     |
+| 98  | 2026-12-22 | [Oslo: the main street, the ski jump and the old houses](#98-oslo-the-main-street-the-ski-jump-and-the-old-houses)                   |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -855,3 +856,11 @@ A check of the app against almanacs, weather services and maps found 29 faults. 
 - Changed: rainy mornings and days in Oslo show the falls of the Akerselva. Before, only the arrows led there.
 - Changed: a shooting star comes about 8 times an hour, at uneven times. It was one every 41 seconds.
 - Learned: check an almanac with a second one. A test had a sunset in Tromsø on 18 May, a day when the sun does not set.
+
+## 98. Oslo: the main street, the ski jump and the old houses
+
+![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/97-oslo-streets.jpg)
+
+- Added: 3 more scenes of Oslo, so it has 9: Karl Johans gate, the ski jump of Holmenkollen, and the old street Damstredet.
+- Changed: the mill at the falls of the Akerselva has the dark brick and the ochre windows of the real one.
+- Learned: a wall between 2 leaves is still a wall. When the mask called it a leaf, half a house turned yellow in October.

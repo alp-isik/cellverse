@@ -8,6 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
+from whole_painting import SHEET_TOP
+
 # The same numbers as in src/painted/whole/shaders/land.js.
 HOME, OFFICE, HALL, ALWAYS, DARK = 1, 2, 3, 4, 5
 
@@ -192,21 +194,42 @@ KINDS = {
 
 def read_lights(view):
     """The list of the lights of a view: { buildings: [{ name, kind, windows: [shape] }], lamps, dials }. A shape is a list
-    of places on the sheet."""
+    of places on the sheet. room: so many windows after each other belong to one room, 1 if it is not there."""
     return json.loads(
         (Path(__file__).parent / 'lights' / f'{view}.json').read_text(encoding='utf8')
     )
 
 
-def set_lights(p, buildings, hidden, far=(), seed=7):
+def find_bars(own, frames):
+    """The bars of a window: whole columns and rows of it that are mostly dark, or mostly outside its glass."""
+    bars = np.zeros(own.shape, bool)
+    for axis in (0, 1):
+        count = own.sum(axis, keepdims=True)
+        bars |= (own & frames).sum(axis, keepdims=True) > 0.6 * np.maximum(count, 1)
+        bars |= count < 0.3 * count.max()
+    return bars
+
+
+def set_lights(p, buildings, hidden, far=(), seed=7, frames=None, deep=0):
     """Each window of the list is one light. hidden: what stands before the houses. far: the beginning of the names of the
-    houses that are so far away that a window is a dot."""
+    houses that are so far away that a window is a dot. For a house that is close to us, frames: the pixels with the color of the dark
+    bars in its windows, and deep: how much darker a room is at its floor than at its ceiling, from 0 to 1."""
     random = np.random.default_rng(seed)
     for building in buildings:
         sort, white, bright = KINDS[building['kind']]
         is_far = building['name'].startswith(tuple(far))
-        for shape in building['windows']:
+        for i, shape in enumerate(building['windows']):
             own = p.on_sheet(*shape) & ~hidden
-            hue = white * (0.4 + 1.2 * random.random()) * (0.5 if is_far else 1)
-            strength = bright * (0.7 + 0.5 * random.random()) * (0.75 if is_far else 1)
-            light_up(p, own, sort, random.random(), hue, strength)
+            if frames is not None:
+                # White bars and the wall beside the glass do not glow.
+                own &= p.light < 0.5
+            if i % building.get('room', 1) == 0:
+                hue = white * (0.4 + 1.2 * random.random()) * (0.5 if is_far else 1)
+                strength = bright * (0.7 + 0.5 * random.random()) * (0.75 if is_far else 1)
+                turn = random.random()
+            light_up(p, own, sort, turn, hue, strength)
+            if frames is not None:
+                rows = p.y * p.unit + SHEET_TOP
+                top, foot = min(y for _, y in shape), max(y for _, y in shape)
+                falls = 1 - deep * np.clip((rows - top) / (foot - top), 0, 1)
+                set_glow(p, own, hue, np.where(find_bars(own, frames), 0, strength * falls))
