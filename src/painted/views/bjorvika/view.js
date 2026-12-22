@@ -21,7 +21,7 @@ export const bjorvika = {
   // We look to the north-east, 61 degrees, and see 62 degrees of it: the sun comes up here from April to August.
   compass: { middle: 61, wide: 62 },
   air: [0.68, 0.4, 0.34, 30],
-  fogReach: 0.065,
+  fogReach: 0.09,
   skyFog: 0.94,
   mist: 0.75,
   hasMistBanks: true,
