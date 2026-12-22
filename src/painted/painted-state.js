@@ -18,7 +18,7 @@ import { getOpenSeaAt } from "../place/waves.js";
 import { VIEW_TOP } from "../world/drawing/canvas.js";
 import { getShownWaterKind } from "../world/land/water.js";
 import { addMoonToSky, getMoonPlace, getMoonStrength } from "../world/sky/moon.js";
-import { isAuroraPlace } from "../world/sky/northern-lights.js";
+import { getAuroraStrength } from "../world/sky/aurora.js";
 import { getStarTurn } from "../world/globe/sky-bodies.js";
 import { getSkyColors } from "../world/sky/sky-colors.js";
 import { TWILIGHT_DEGREES, getPlaceInPicture, getSunDate, getSunPlace } from "../world/sky/sun.js";
@@ -276,15 +276,10 @@ function getUsualStage(view, season, { month, dayShare }, realSnow) {
 const DARK_FROM = 6;
 const DARK_AT = 12;
 
-// The northern lights show on dark, clear winter nights near the poles. In the tundra it is dark enough from late summer on,
-// and in the polar night also by day.
-function isAuroraTime(view, season) {
-  const isWinter = season === "winter" || season === "mildWinter";
-  return (isWinter || view.isTundra === true) && isAuroraPlace(place.latitude);
-}
-
-function getAurora(view, { colors, sunHeight }, look) {
-  const dark = view.isTundra ? clamp((-sunHeight - DARK_FROM) / (DARK_AT - DARK_FROM)) : 1;
+// The northern lights show in each dark, clear night, not only in winter: from late summer on, and in the polar night also
+// by day.
+function getAurora({ colors, sunHeight }, look) {
+  const dark = clamp((-sunHeight - DARK_FROM) / (DARK_AT - DARK_FROM));
   return look.aurora * colors.starBrightness * (1 - look.cloudCover) * dark;
 }
 
@@ -395,7 +390,7 @@ function getShownPicture({ view, season }, date, { hour, sunTimes, moon }, isAtO
       windAcross: windWay.across,
       windAway: windWay.away,
       storm: look.thunder ? 1 : 0,
-      aurora: isAuroraTime(view, season) ? 1 : 0,
+      aurora: getAuroraStrength(getPageTime(), place),
     },
     kind: getShownWeatherKind(),
     season: getSeason(getPaintedStage(view, season, date)),
@@ -443,7 +438,7 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     cloudTravel,
     carried: getCarried(cloudTravel, windTravel, look, isAtOnce),
     isCloudAtOnce: isAtOnce === true,
-    aurora: getAurora(view, paintedSky, look),
+    aurora: getAurora(paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
     sight: view.isSky ? getSight(shown) : null,
     // Only a view with a far shore has a place for the city.

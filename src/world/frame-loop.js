@@ -31,7 +31,8 @@ import { dimLightBehindClouds, drawClouds, drawWeatherClouds } from "./sky/cloud
 import { drawShootingStar, drawStars } from "./sky/stars.js";
 import { getMoon } from "./sky/almanac.js";
 import { addMoonToSky, drawMoon, getMoonPlace, getMoonStrength } from "./sky/moon.js";
-import { drawNorthernLights, isAuroraPlace } from "./sky/northern-lights.js";
+import { getAuroraStrength } from "./sky/aurora.js";
+import { drawNorthernLights } from "./sky/northern-lights.js";
 import { getPlaceBeachTrees, getSeason } from "./season.js";
 import { setBeachTrees } from "./scenes/summer/summer.js";
 import { getLandAt, getMountainShare, getWaterKind } from "../place/land.js";
@@ -140,8 +141,9 @@ function drawSkyLayer(sky, time) {
     drawShootingStar(time, starBrightness);
   }
   // On winter nights near the poles, the northern lights. Clouds hide them like the stars.
-  if (sky.winterShare > 0 && starBrightness > 0 && isAuroraPlace(place.latitude)) {
-    drawNorthernLights(time, starBrightness * sky.winterShare);
+  const aurora = sky.winterShare * getAuroraStrength(getPageTime(), place);
+  if (aurora > 0 && starBrightness > 0) {
+    drawNorthernLights(time, starBrightness * aurora);
   }
   // Under a full cloud cover, the sun and the moon are hidden. Fewer clouds dim them, and fog makes
   // them a pale disc (see weather-in-scene.js).

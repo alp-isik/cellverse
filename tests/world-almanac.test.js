@@ -19,7 +19,7 @@ import {
   getMoonPlace,
   isMoonLitOnRight,
 } from "../src/world/sky/moon.js";
-import { isAuroraPlace } from "../src/world/sky/northern-lights.js";
+import { isAuroraPlace } from "../src/world/sky/aurora.js";
 import { getSkyColors } from "../src/world/sky/sky-colors.js";
 import {
   getPlaceInPicture,
@@ -139,7 +139,7 @@ describe("the clock", () => {
   });
 
   // The hour that the clock of the visitor skips in spring does not exist in his own time, also not for another place.
-  it.fails("KNOWN: shows 02:30 in Nairobi while the clocks go forward in Oslo", () => {
+  it("shows 02:30 in Nairobi while the clocks go forward in Oslo", () => {
     setShownTimeZone("Africa/Nairobi");
     expect(getCurrentHour(new Date("2026-03-28T23:30Z"))).toBeCloseTo(2.5, 3);
   });
@@ -344,17 +344,17 @@ describe("the northern and southern lights", () => {
     ["McMurdo", -77.85, 166.67],
   ])("show in %s", (name, latitude, longitude) => {
     expect(Math.abs(getMagneticLatitude(latitude, longitude))).toBeGreaterThan(61);
-    expect(isAuroraPlace(latitude)).toBe(true);
+    expect(isAuroraPlace(latitude, longitude)).toBe(true);
   });
 
-  it.fails.each([
+  it.each([
     ["Moscow", 55.75, 37.62],
     ["Novosibirsk", 55.04, 82.93],
     ["Yekaterinburg", 56.84, 60.65],
     ["Krasnoyarsk", 56.01, 92.79],
     ["Copenhagen", 55.68, 12.57],
-  ])("KNOWN: do not show on a normal night in %s", (name, latitude, longitude) => {
+  ])("do not show on a normal night in %s", (name, latitude, longitude) => {
     expect(getMagneticLatitude(latitude, longitude)).toBeLessThan(56);
-    expect(isAuroraPlace(latitude)).toBe(false);
+    expect(isAuroraPlace(latitude, longitude)).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 // The northern lights: on winter nights, one green belt of light bends across the sky like a ribbon,
 // with a bright lower edge, thin rays going up, and a faint purple top. The rays flicker slowly.
 // Clouds hide them like the stars (see frame-loop.js).
-// They are seen only near the poles: far in the north, and as the southern lights far in the south.
+// Where and in which nights they show: aurora.js.
 // They are drawn in strips one fine pixel wide, on the pixel grid like the rest of the scene.
 
 import { FINE_PIXEL, ctx, toFinePixel, WIDTH } from "../drawing/canvas.js";
@@ -15,16 +15,6 @@ const CURTAIN_EDGE_Y = 46;
 const CURTAIN_HEIGHT = 22;
 // The most the curtains show, at full darkness and a clear sky.
 const MAX_OPACITY = 0.55;
-// The lights are seen at this many degrees or more from the equator, north or south.
-const AURORA_LATITUDE = 55;
-
-// True for a place where the northern (or southern) lights are seen, like Oslo or Tromsø, but not Ankara.
-export function isAuroraPlace(latitude) {
-  if (Math.abs(latitude) >= AURORA_LATITUDE) {
-    return true;
-  }
-  return false;
-}
 
 // The belt is drawn in strips one fine pixel wide, so the rays are thin.
 const STRIP_WIDTH = FINE_PIXEL;
