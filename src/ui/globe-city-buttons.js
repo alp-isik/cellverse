@@ -6,7 +6,8 @@
 // not open the city (see globe-drag.js).
 
 import { BIG_CITIES } from "../world/globe/big-cities.js";
-import { getGlobeRadius, getGlobeSpot, isGlobeZooming, zoomGlobeTo } from "../world/globe/globe.js";
+import { getGlobeSpot, isGlobeZooming, zoomGlobeTo } from "../world/globe/globe.js";
+import { getGlobeRadius } from "../world/globe/globe-picture.js";
 import { pickCity } from "./city-search.js";
 import { wasLastPressADrag } from "./globe-drag.js";
 import { drawSmallText } from "./pixel-font.js";

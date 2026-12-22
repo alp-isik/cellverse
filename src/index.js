@@ -1,48 +1,8 @@
-// The entry of the app. It loads every file in this order. Each file imports what it needs from
-// the others, so the order matters only for the files that start something when they load.
+// The entry of the app: it loads the parts that start something. Each file imports what it needs, so
+// this loads all of them.
 
-import "./core/test-values.js";
-import "./core/time.js";
-import "./ui/clock.js";
-import "./world/drawing/canvas.js";
-import "./world/drawing/colors.js";
-import "./core/math.js";
-import "./world/drawing/shapes.js";
-import "./world/drawing/models.js";
-import "./world/land/mountains.js";
-import "./world/plants/trees.js";
-import "./world/plants/pines.js";
-import "./world/plants/grass.js";
-import "./world/drawing/falling.js";
-import "./world/layout.js";
-import "./place/place.js";
-import "./world/sky/sun.js";
-import "./world/sky/sky-colors.js";
-import "./world/sky/stars.js";
-import "./world/sky/clouds.js";
-import "./world/life/birds.js";
-import "./world/sky/moon.js";
-import "./world/scenes/spring.js";
-import "./world/scenes/summer/summer.js";
-import "./world/scenes/autumn.js";
-import "./world/scenes/winter/cabin.js";
-import "./world/scenes/winter/cabin-path.js";
-import "./world/scenes/winter/winter.js";
-import "./world/season.js";
-import "./world/scenes/scene-table.js";
-import "./world/join-trees.js";
-import "./world/joins.js";
-import "./world/camera.js";
-import "./world/world-view.js";
-import "./world/scenes/summer/sailboat.js";
-import "./world/weather/weather.js";
-import "./world/weather/wind.js";
-import "./world/weather/rain.js";
-import "./world/weather/snow.js";
-import "./world/weather/fog.js";
-import "./world/weather/thunder.js";
-import "./ui/weather-icon.js";
 import "./world/frame-loop.js";
+import "./ui/clock.js";
 import "./ui/panel/panel.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";

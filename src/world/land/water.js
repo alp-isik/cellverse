@@ -110,7 +110,7 @@ export function hasWaterToTheHorizon() {
   return false;
 }
 
-// The color of the slim line under the far forest (see drawShoreLine in trees.js). By a lake or the
+// The color of the slim line under the far forest (see drawShoreLine in far-forest.js). By a lake or the
 // sea it is the shore: lakeShoreColor. Over fields there is no shore, so it takes the color of the far
 // fields in the haze, and the forest stands on the fields.
 export function getFarShoreColor(colors, lakeShoreColor) {

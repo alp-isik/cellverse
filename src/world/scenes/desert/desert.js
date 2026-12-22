@@ -5,35 +5,22 @@
 // too (see water.js): with no water, dunes run to the horizon, with an oasis pool in the middle; by a
 // river, palms stand on its far bank; by a lake or the sea, the water reaches a sandy far shore.
 
+import { pseudoRandom } from "../../../core/math.js";
+import { drawSkyline } from "../../city/skyline.js";
 import {
   FINE_PIXEL,
   HORIZON_Y,
   SHORE_Y,
   WIDTH,
-  WORLD_HEIGHT,
   ctx,
   drawCached,
   toFinePixel,
-  worldOffsetX,
-} from "../drawing/canvas.js";
-import { mixColors } from "../drawing/colors.js";
-import { pseudoRandom, toRadians } from "../../core/math.js";
-import { makeRandomPoints } from "../drawing/points.js";
-import { drawModels, drawModelsEachFrame, makeModel } from "../drawing/models.js";
-import { drawCloudShadows } from "../weather/cloud-shadows.js";
-import {
-  FAR_MOUNTAINS,
-  MOUNTAIN_HELPER_COLORS,
-  drawMountains,
-  getPlaceMountainShare,
-} from "../land/mountains.js";
-import { drawShoreLine } from "../plants/trees.js";
-import { drawGrassTuft, makeGrassTuftModel } from "../plants/grass.js";
-import { drawSkyline } from "../city/skyline.js";
-import { drawWalkPath } from "../land/walk-path.js";
-import { metersToSteps } from "../drawing/sizes.js";
-import { makePalmModel } from "../plants/palms.js";
-import { drawHaze } from "../weather/haze.js";
+} from "../../drawing/canvas.js";
+import { drawModels, drawModelsEachFrame, makeModel } from "../../drawing/models.js";
+import { makeRandomPoints } from "../../drawing/points.js";
+import { metersToSteps } from "../../drawing/sizes.js";
+import { FAR_MOUNTAINS, MOUNTAIN_HELPER_COLORS, drawMountains } from "../../land/mountains.js";
+import { drawWalkPath } from "../../land/walk-path.js";
 import {
   SEA_SHORE_COLORS,
   drawPlaceWater,
@@ -43,7 +30,15 @@ import {
   getShownWaterKind,
   getWaterTopY,
   hasWaterToTheHorizon,
-} from "../land/water.js";
+} from "../../land/water.js";
+import { drawShoreLine } from "../../plants/far-forest.js";
+import { drawGrassTuft, makeGrassTuftModel } from "../../plants/grass.js";
+import { makePalmModel } from "../../plants/palms.js";
+import { drawFarDunes, drawNearDunes } from "./dunes.js";
+import { RIVER_BANK_Y, drawFarShorePalms, drawRiverBankPalms } from "./far-palms.js";
+import { drawMesas } from "./mesas.js";
+import { drawCloudShadows } from "../../weather/cloud-shadows.js";
+import { drawHaze } from "../../weather/haze.js";
 
 // Daytime colors. At other times of day, the sky tint mixes into them.
 export const DESERT_COLORS = {
@@ -134,12 +129,6 @@ const OASIS_PALMS = [
 // at every size, so its crown grows with its trunk.
 const CROWN_SIZE_PER_STEP = 0.72 / metersToSteps(9, 172);
 
-// The palms along the far bank of a river, and at the far shore of a lake or the sea, stand in groves
-// every GROVE_SPACING steps. Each grove of a river bank has a few palms of real size, and each grove
-// at the horizon a few small palms, like the far forest of the other scenes.
-const GROVE_SPACING = 46;
-const RIVER_BANK_Y = 125.5;
-
 // The sandstone boulders: { x, groundY, meters } for each one, the biggest first. meters is the
 // height. A boulder is about one and a half times as wide.
 const BOULDERS = [
@@ -182,322 +171,12 @@ const DESERT_PARTS = [
   makeGrassTuftModel("tuft 4", 276, 160),
 ];
 
-// The wind ripples on the near sand: one random start for each ripple line.
-const RIPPLE_SEED = 701;
-// The near dunes, far to near: their crest at y, how far it goes up and down, how long its waves are
-// (frequency), and the sand color of the slope in front of it.
-const NEAR_DUNES = [
-  { y: 147, amplitude: 2.5, frequency: 0.045, phase: 0.6, sandIndex: 0 },
-  { y: 156, amplitude: 3, frequency: 0.032, phase: 2.1, sandIndex: 1 },
-  { y: 166, amplitude: 3.5, frequency: 0.026, phase: 4, sandIndex: 2 },
-];
-// The far dunes, from the horizon down: how far away each row of crests is, in meters, on the scale
-// of sizes.js (the ground at the shore, y 140, is about 60 m away). A dune is about this tall.
-const FAR_DUNE_METERS = [2400, 1300, 800, 520, 340, 230, 160, 115, 85];
-const DUNE_HEIGHT_METERS = 2.5;
-// The scale of sizes.js for the far rows (see far-fields.js): a thing twice as far away stands half as
-// far below the horizon.
-const NEAR_GROUND_METERS = 60;
-
 const poolShines = makeRandomPoints(7, 0, 1, 702);
 const lakeShines = makeRandomPoints(20, HORIZON_Y + 6, SHORE_Y - 4, 703);
 
 // The top edge of the sand in front goes gently up and down, a bit other than in the other scenes.
 export function getDuneTopY(x) {
   return SHORE_Y + toFinePixel(Math.sin(x * 0.03 + 1) * 3);
-}
-
-// The y of the crest of a near dune at a world x: two waves, so the dunes do not look the same.
-function getNearCrestY(dune, worldX) {
-  const wave = Math.sin(worldX * dune.frequency + dune.phase);
-  const smallWave = Math.sin(worldX * dune.frequency * 2.7 + dune.phase * 1.3);
-  return dune.y + dune.amplitude * (wave + 0.35 * smallWave);
-}
-
-// The sand in front, from getTopY(x) down: the near dunes, far to near, each with its crest lit where
-// it rises to the right and a shaded slip face where it falls, and wind ripples between them. The light
-// comes from the left. Everything follows the world x, so the dunes go on into a join.
-function drawNearDunes(colors, fromX, toX, getTopY) {
-  for (let x = toFinePixel(fromX); x < toX; x += FINE_PIXEL) {
-    const worldX = x + worldOffsetX;
-    const topY = getTopY(x);
-    ctx.fillStyle = colors.sand[0];
-    ctx.fillRect(x, topY, FINE_PIXEL, WORLD_HEIGHT - topY);
-    ctx.fillStyle = colors.sandLight;
-    ctx.fillRect(x, topY, FINE_PIXEL, 1);
-    let ripplesTopY = topY + 2;
-    NEAR_DUNES.forEach((dune) => {
-      const crestY = toFinePixel(getNearCrestY(dune, worldX));
-      if (crestY < topY + 2) {
-        return;
-      }
-      drawRipples(colors, x, worldX, ripplesTopY, crestY - 1);
-      ctx.fillStyle = colors.sand[dune.sandIndex];
-      ctx.fillRect(x, crestY, FINE_PIXEL, WORLD_HEIGHT - crestY);
-      const fall = getNearCrestY(dune, worldX + FINE_PIXEL) - getNearCrestY(dune, worldX);
-      if (fall > 0) {
-        // The slip face falls away from the light: the steeper, the deeper its shade.
-        ctx.fillStyle = colors.sandShade;
-        const depth = Math.min(3, toFinePixel(fall * 14) + FINE_PIXEL);
-        ctx.fillRect(x, crestY, FINE_PIXEL, depth);
-      } else {
-        ctx.fillStyle = colors.sandLight;
-        ctx.fillRect(x, crestY, FINE_PIXEL, FINE_PIXEL);
-      }
-      ripplesTopY = crestY + 3;
-    });
-    drawRipples(colors, x, worldX, ripplesTopY, WORLD_HEIGHT);
-  }
-}
-
-// The wind ripples in one fine column from topY to bottomY: thin lines across the sand, a dark one with
-// a lit one above it, that wave a little and break now and then. They get further apart nearer to us.
-function drawRipples(colors, x, worldX, topY, bottomY) {
-  const fineColumn = Math.round(worldX / FINE_PIXEL);
-  for (let line = 0; line < 40; line++) {
-    const baseY = 141 + line * (1.6 + line * 0.06);
-    const y = toFinePixel(baseY + Math.sin(worldX * 0.21 + line * 1.7) * 0.6);
-    if (y >= bottomY) {
-      return;
-    }
-    if (y < topY + FINE_PIXEL) {
-      continue;
-    }
-    // pseudoRandom breaks the lines into pieces, the same in every frame.
-    if (pseudoRandom(Math.floor(fineColumn / 6) + line * 97, RIPPLE_SEED) < 0.25) {
-      continue;
-    }
-    ctx.fillStyle = colors.ripple;
-    ctx.fillRect(x, y, FINE_PIXEL, FINE_PIXEL);
-    ctx.fillStyle = colors.rippleLight;
-    ctx.fillRect(x, y - FINE_PIXEL, FINE_PIXEL, FINE_PIXEL);
-  }
-}
-
-// The y of a far row that is meters away (see sizes.js).
-function getFarRowY(meters) {
-  return HORIZON_Y + ((SHORE_Y - HORIZON_Y) * NEAR_GROUND_METERS) / meters;
-}
-
-// The far dunes from the horizon down to getBottomY(x): rows of crests, each mixed more toward the
-// haze the further away it is. Where a crest falls to the right, away from the light, its slip face is
-// in the shade: deepest under the top of the dune, and none in the trough. Where it rises, its crest
-// is lit. Under the far row, the plain in the haze fills up to the horizon, so no sky shows under it.
-// They follow the world x, so they go on into a join.
-function drawFarDunes(colors, fromX, toX, getBottomY) {
-  ctx.fillStyle = colors.farSandHaze;
-  for (let x = toFinePixel(fromX); x < toX; x += FINE_PIXEL) {
-    ctx.fillRect(x, HORIZON_Y, FINE_PIXEL, Math.max(0, getBottomY(x) - HORIZON_Y));
-  }
-  FAR_DUNE_METERS.forEach((meters, row) => {
-    const rowY = getFarRowY(meters);
-    const height = metersToSteps(DUNE_HEIGHT_METERS, rowY);
-    const haze = Math.min(1, meters / 2600) * 0.8;
-    const sandColor = mixColors(colors.farSand, colors.farSandHaze, haze);
-    const shadeColor = mixColors(colors.farSandShade, colors.farSandHaze, haze);
-    const lightColor = mixColors(colors.sandLight, colors.farSandHaze, haze);
-    for (let x = toFinePixel(fromX); x < toX; x += FINE_PIXEL) {
-      const worldX = x + worldOffsetX;
-      const bottomY = getBottomY(x);
-      const crestY = toFinePixel(rowY - height * getFarDuneShare(worldX, row));
-      if (crestY >= bottomY) {
-        continue;
-      }
-      ctx.fillStyle = sandColor;
-      ctx.fillRect(x, crestY, FINE_PIXEL, bottomY - crestY);
-      const share = getFarDuneShare(worldX, row);
-      if (getFarDuneShare(worldX + FINE_PIXEL, row) < share) {
-        const depth = toFinePixel(height * share * 0.7) + FINE_PIXEL;
-        ctx.fillStyle = shadeColor;
-        ctx.fillRect(x, crestY, FINE_PIXEL, Math.min(bottomY - crestY, depth));
-      } else {
-        ctx.fillStyle = lightColor;
-        ctx.fillRect(x, crestY, FINE_PIXEL, FINE_PIXEL);
-      }
-    }
-  });
-}
-
-// How high a far dune stands at a world x, from 0 to 1: humps of different widths in each row.
-function getFarDuneShare(worldX, row) {
-  const frequency = 0.05 + row * 0.012;
-  const wave = Math.sin(worldX * frequency + row * 2.3) + 0.5 * Math.sin(worldX * frequency * 2.3);
-  return Math.max(0, wave + 0.6) / 2.1;
-}
-
-// The mesas: flat tops of hard rock with steep cliffs, and slopes of fallen stones below them. Each
-// cell of MESA_CELL steps of the world x has one, or none. The cliffs show bands of rock. The left side
-// of a mesa faces the light. getHeightShare(x) lets a join sink them into the sea.
-const MESA_CELL = 72;
-const MESA_SEED = 704;
-
-// The mesa of a cell: its middle, the half width of its flat top, its height, and how wide its slope
-// is. null when the cell has none.
-function getMesa(cell) {
-  if (pseudoRandom(cell, MESA_SEED) < 0.25) {
-    return null;
-  }
-  const height = (7 + pseudoRandom(cell, MESA_SEED + 1) * 10) * getPlaceMountainShare();
-  return {
-    middleX: cell * MESA_CELL + 16 + pseudoRandom(cell, MESA_SEED + 2) * 40,
-    topHalfWidth: 4 + pseudoRandom(cell, MESA_SEED + 3) * 14,
-    height,
-    slopeWidth: 4 + height * 0.8,
-  };
-}
-
-// How high a mesa stands at a world x: its flat top, a cliff of a third of its height at the edge of
-// the top, and its slope down to the plain.
-function getMesaHeightAt(mesa, worldX) {
-  const distance = Math.abs(worldX - mesa.middleX) - mesa.topHalfWidth;
-  if (distance <= 0) {
-    return mesa.height;
-  }
-  const slopeShare = 1 - distance / mesa.slopeWidth;
-  if (slopeShare <= 0) {
-    return 0;
-  }
-  return mesa.height * 0.68 * Math.pow(slopeShare, 1.4);
-}
-
-function drawMesas(colors, fromX, toX, getHeightShare = () => 1) {
-  for (let x = toFinePixel(fromX); x < toX; x += FINE_PIXEL) {
-    const worldX = x + worldOffsetX;
-    const cell = Math.floor(worldX / MESA_CELL);
-    // The highest mesa at this x, of this cell and the 2 next to it.
-    let highest = null;
-    let height = 0;
-    for (let near = cell - 1; near <= cell + 1; near++) {
-      const mesa = getMesa(near);
-      if (mesa === null) {
-        continue;
-      }
-      const mesaHeight = getMesaHeightAt(mesa, worldX);
-      if (mesaHeight > height) {
-        height = mesaHeight;
-        highest = mesa;
-      }
-    }
-    height = toFinePixel(height * getHeightShare(x));
-    if (highest === null || height <= 0) {
-      continue;
-    }
-    const topY = HORIZON_Y - height;
-    const isTop = Math.abs(worldX - highest.middleX) <= highest.topHalfWidth;
-    let sideColor = colors.mesaShade;
-    if (worldX < highest.middleX) {
-      sideColor = colors.mesaLight;
-    }
-    ctx.fillStyle = isTop ? colors.mountain : sideColor;
-    ctx.fillRect(x, topY, FINE_PIXEL, height);
-    if (isTop) {
-      // The cliff under the flat top shows its bands of rock, a fine pixel each step down.
-      const cliffHeight = toFinePixel(highest.height * 0.32 * getHeightShare(x));
-      ctx.fillStyle = colors.mesaBand;
-      for (let band = 1; band < cliffHeight; band += 1) {
-        ctx.fillRect(x, topY + band, FINE_PIXEL, FINE_PIXEL);
-      }
-      ctx.fillStyle = colors.mesaLight;
-      ctx.fillRect(x, topY, FINE_PIXEL, FINE_PIXEL);
-    } else if (pseudoRandom(Math.round(worldX / FINE_PIXEL), MESA_SEED + 5) < 0.3) {
-      // Fallen stones on the slope.
-      ctx.fillStyle = colors.mesaBand;
-      const stoneY = topY + toFinePixel(pseudoRandom(worldX, MESA_SEED + 6) * height);
-      ctx.fillRect(x, stoneY, FINE_PIXEL, FINE_PIXEL);
-    }
-  }
-}
-
-// A small palm, like those far away: a thin trunk and a crown of fronds that hang more the lower they
-// start. colors.farPalm is dark, mid and light. height is in grid steps.
-function drawSmallPalm(colors, x, groundY, height, lean) {
-  const trunkHeight = toFinePixel(height * 0.72);
-  const topX = toFinePixel(x + lean);
-  // A bigger palm, nearer to us, has a trunk of 2 fine pixels in the trunk colors, lit on the left.
-  const isBig = height > 14;
-  for (let rise = 0; rise < trunkHeight; rise += FINE_PIXEL) {
-    const trunkX = toFinePixel(x + (lean * rise) / trunkHeight);
-    const y = groundY - rise - FINE_PIXEL;
-    if (isBig) {
-      ctx.fillStyle = colors.palmTrunkLight;
-      ctx.fillRect(trunkX - FINE_PIXEL, y, FINE_PIXEL, FINE_PIXEL);
-      ctx.fillStyle = colors.palmTrunk;
-    } else {
-      ctx.fillStyle = colors.farPalm[0];
-    }
-    ctx.fillRect(trunkX, y, FINE_PIXEL, FINE_PIXEL);
-  }
-  const topY = groundY - trunkHeight;
-  const frondLength = height * 0.32;
-  const angles = [-160, -128, -100, -75, -48, -18, 165, 15];
-  angles.forEach((angle, i) => {
-    const radians = toRadians(angle);
-    const droop = frondLength * (0.35 + Math.abs(Math.cos(radians)) * 0.35);
-    ctx.fillStyle = colors.farPalm[i % 2 === 0 ? 1 : 0];
-    for (let along = FINE_PIXEL; along <= frondLength; along += FINE_PIXEL) {
-      const share = along / frondLength;
-      const frondX = toFinePixel(topX + Math.cos(radians) * along);
-      const frondY = toFinePixel(topY + Math.sin(radians) * along + droop * share * share);
-      ctx.fillRect(frondX, frondY, FINE_PIXEL, FINE_PIXEL);
-      // The leaflets hang under the rib of a bigger palm, longest in the middle of the frond.
-      if (isBig && share > 0.15 && share < 0.95) {
-        const leaflet = toFinePixel(Math.sin(share * Math.PI) * 1.5) + FINE_PIXEL;
-        ctx.fillRect(frondX, frondY + FINE_PIXEL, FINE_PIXEL, leaflet);
-      }
-    }
-  });
-  ctx.fillStyle = colors.farPalm[2];
-  ctx.fillRect(topX - FINE_PIXEL, topY - FINE_PIXEL, 2 * FINE_PIXEL, FINE_PIXEL);
-}
-
-// The palms of the groves from fromX to toX, standing at groundY: in each cell of GROVE_SPACING steps
-// one grove of 2 to 4 palms, or none. getHeight(i) gives the height of the palm. They follow the
-// world x, so they go on into a join. seed keeps the groves of the river and of the horizon apart.
-function drawGroves(colors, fromX, toX, groundY, getHeight, seed) {
-  const firstCell = Math.floor((fromX + worldOffsetX) / GROVE_SPACING) - 1;
-  const lastCell = Math.floor((toX + worldOffsetX) / GROVE_SPACING) + 1;
-  for (let cell = firstCell; cell <= lastCell; cell++) {
-    if (pseudoRandom(cell, seed) < 0.35) {
-      continue;
-    }
-    const count = 2 + Math.floor(pseudoRandom(cell, seed + 1) * 3);
-    for (let i = 0; i < count; i++) {
-      const worldX = cell * GROVE_SPACING + 6 + i * 5 + pseudoRandom(cell * 7 + i, seed + 2) * 4;
-      const x = toFinePixel(worldX - worldOffsetX);
-      if (x < fromX - 10 || x > toX + 10) {
-        continue;
-      }
-      const lean = (pseudoRandom(cell * 7 + i, seed + 3) - 0.5) * 3;
-      drawSmallPalm(colors, x, groundY, getHeight(cell * 7 + i), lean);
-    }
-  }
-}
-
-// The small palms at the sandy far shore of a lake or the sea, not to scale, like the far forest of
-// the other scenes.
-function drawFarShorePalms(colors, fromX, toX) {
-  if (!hasWaterToTheHorizon()) {
-    return;
-  }
-  drawGroves(colors, fromX, toX, HORIZON_Y - 1, (i) => 5 + pseudoRandom(i, 705) * 3, 706);
-}
-
-// The palms on the far bank of a river, about 8 to 12 m tall (see sizes.js), over a green strip of
-// fields and reeds along the water.
-function drawRiverBankPalms(colors, fromX, toX) {
-  if (getShownWaterKind() !== "river") {
-    return;
-  }
-  ctx.fillStyle = colors.riverBank;
-  ctx.fillRect(fromX, RIVER_BANK_Y - FINE_PIXEL, toX - fromX, 1);
-  drawGroves(
-    colors,
-    fromX,
-    toX,
-    RIVER_BANK_Y,
-    (i) => metersToSteps(8 + pseudoRandom(i, 707) * 4, RIVER_BANK_Y),
-    708,
-  );
 }
 
 function getOasisBox() {

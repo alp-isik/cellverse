@@ -20,7 +20,7 @@ import { drawModels, drawModelsEachFrame, drawNothing, makeModel } from "../draw
 import { drawCloudShadows } from "../weather/cloud-shadows.js";
 import { MOUNTAIN_HELPER_COLORS, drawMountainRows } from "../land/mountains.js";
 import { drawLake, drawWaterDownToBottom } from "../land/water.js";
-import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/trees.js";
+import { drawShoreForest, drawShoreLine, makeShoreForestModels } from "../plants/far-forest.js";
 import { drawCircle } from "../drawing/shapes.js";
 import { metersToSteps } from "../drawing/sizes.js";
 import { drawSkyline } from "../city/skyline.js";

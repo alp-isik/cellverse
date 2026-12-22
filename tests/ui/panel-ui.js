@@ -1808,7 +1808,7 @@ describe("the hour slider as a loop", () => {
   // Pauses the clock at an hour of the page's day, so only the test moves the time.
   async function pauseAt(hour) {
     await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
-    await importInPage("/src/ui/panel/world-tab.js", "module.jumpToHour(value)", hour);
+    await importInPage("/src/core/time.js", "module.jumpToHour(value)", hour);
   }
 
   // The day of the page time and the days before and after it, as the status line writes them, like

@@ -6,7 +6,7 @@
 import { FINE_PIXEL, ctx, drawLight, toFinePixel } from "../../drawing/canvas.js";
 import { pseudoRandom } from "../../../core/math.js";
 import { drawCircle } from "../../drawing/shapes.js";
-import { drawBush } from "../../plants/trees.js";
+import { drawBush } from "../../plants/far-forest.js";
 import { getWindStrength } from "../../weather/wind.js";
 
 // The window light glows, so the night does not make it darker. That is why it is not in WINTER_COLORS.

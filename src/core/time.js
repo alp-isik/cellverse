@@ -173,6 +173,18 @@ export function addShownHours(date, hours) {
   return fromShownWallClock(shownMs, offsetMinutes);
 }
 
+// Moves the page time to an hour of the page's current day.
+// An hour below 0 or above 24 moves into the day before or after.
+export function jumpToHour(hour) {
+  setPageTime(getDateAtHour(getPageTime(), hour));
+}
+
+// Moves the page time some hours on, or back when hours is below 0. Past midnight it goes on into the
+// next day or the day before, so the date, the season and the sky follow.
+export function moveHours(hours) {
+  setPageTime(addShownHours(getPageTime(), hours));
+}
+
 // Returns a new date at a decimal hour of a day in the shown time zone. The month counts from 0
 // (January), as in Date.
 export function getShownDate(year, month, day, hour) {

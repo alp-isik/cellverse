@@ -25,11 +25,12 @@ import {
   drawShoreForest,
   drawShoreLine,
   makeShoreForestModels,
-} from "../plants/trees.js";
+} from "../plants/far-forest.js";
 import { makeBareTreeModel } from "../plants/bare-trees.js";
 import { drawGrassBlades, drawGrassTuft, drawMeadowGround } from "../plants/grass.js";
 import { drawSkyline } from "../city/skyline.js";
-import { drawPuddles, drawWalkPath } from "../land/walk-path.js";
+import { drawWalkPath } from "../land/walk-path.js";
+import { drawPuddles } from "../land/puddles.js";
 import { drawDucks } from "../life/water-animals.js";
 import { BENCH_BOX, BENCH_COLORS, drawBench } from "../land/bench.js";
 import { ROAD_COLORS } from "../land/far-fields.js";
