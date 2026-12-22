@@ -31,12 +31,12 @@ async function waitUntilDrawn(isDrawn) {
   throw new Error(isDrawn ? "The drawn scene did not come." : "The painted view did not come.");
 }
 
-// A big city by the sea with no paintings of its own.
-function showStockholm() {
+// A big city by the sea with no paintings of its own, and with real mountains and spruces, as in the lake park.
+function showVancouver() {
   return importInPage(
     "/src/ui/city-search.js",
-    `module.pickCity({ name: "Stockholm", country: "Sweden", country_code: "SE", latitude: 59.33,
-      longitude: 18.07, population: 1515017, timezone: "Europe/Stockholm" })`,
+    `module.pickCity({ name: "Vancouver", country: "Canada", country_code: "CA", latitude: 49.28,
+      longitude: -123.12, population: 600000, timezone: "America/Vancouver" })`,
   );
 }
 
@@ -46,7 +46,7 @@ describe("a painted view", () => {
     await openPage("?season=winter&hour=12&webgl=software&quality=pixel", {
       withPaintedViews: true,
     });
-    await showStockholm();
+    await showVancouver();
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
     await page.keyboard.press("2");
     await page.waitForSelector("[data-view=beach]:not([hidden])", { state: "attached" });
@@ -58,7 +58,7 @@ describe("a painted view", () => {
 
   it("shows the drawn beach in summer without a graphics card", async () => {
     await openPage("?season=winter&hour=12", { withPaintedViews: true });
-    await showStockholm();
+    await showVancouver();
     await waitForPaintedView();
     await waitUntilDrawn(false);
     await page.keyboard.press("2");
@@ -203,7 +203,7 @@ describe("the scenes of a city", () => {
     await importInPage("/src/core/test-values.js", `module.setTestValue("weather", "snow")`);
     await page.waitForTimeout(500);
     assert.equal(await page.textContent("#scene-count"), "2 / 2");
-    await showStockholm();
+    await showVancouver();
     await waitForView("lake");
     await page.waitForSelector("#scene-switch", { state: "hidden" });
   });
