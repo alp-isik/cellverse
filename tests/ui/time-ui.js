@@ -261,7 +261,7 @@ describe("the date in the status line", () => {
   });
 });
 
-// The computer of the visitor stands in Tokyo, 8 or 9 hours ahead of London.
+// The computer of the visitor stands in Tokyo, 7 or 8 hours ahead of Oslo.
 describe("the hour of the shown place", () => {
   const getShownTime = () => page.textContent("#clock-text");
   const getTimeIn = (timeZone) =>

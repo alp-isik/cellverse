@@ -153,6 +153,11 @@ function getPaintedDate() {
   return { month: date.getMonth(), dayShare: (date.getDate() - 0.5) / daysInMonth };
 }
 
+// Only the sea stays open: a lake and a river freeze, also the ones in a city by the sea.
+export function canWaterFreeze({ isFreshWater = false }, waterKind) {
+  return isFreshWater || waterKind !== "sea";
+}
+
 // So much snow, in m, covers all: 1 cm leaves most of the grass, and 15 cm nothing.
 const FULL_SNOW_DEPTH = 0.15;
 // The service knows the snow of today, not the one of a day that the visitor picked.
@@ -266,8 +271,7 @@ function getUsualStage(view, season, { month, dayShare }, realSnow) {
     ...(year ?? { at: getStage(season, share), isMild: season === "mildWinter" }),
     ...(canDry && getDryness(monthRain, month, dayShare)),
     snowfall: freshSnow,
-    // Only the sea stays open: a lake and a river freeze.
-    canFreeze: getShownWaterKind() !== "sea",
+    canFreeze: canWaterFreeze(view, getShownWaterKind()),
   };
 }
 

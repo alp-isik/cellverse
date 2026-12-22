@@ -1,0 +1,30 @@
+{
+  "pieces": {
+    "cloudSoft": {
+      "x": 284,
+      "y": 2,
+      "width": 202,
+      "height": 87,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        136.46,
+        270.0
+      ],
+      "units": 36.25
+    },
+    "cloudRagged": {
+      "x": 2,
+      "y": 2,
+      "width": 278,
+      "height": 124,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.08,
+        113.33
+      ],
+      "units": 51.67
+    }
+  }
+}

@@ -141,6 +141,8 @@ class Painting:
         self.turn = np.zeros(self.shape)
         self.snow_late = np.zeros(self.shape)
         self.air = None
+        # The color and the strength of the light in a window (see city_windows.py), under 0 for all else.
+        self.glow = np.full(self.shape, -1.0)
 
     def area(self, *points):
         """The pixels inside a shape: a list of (x, y) in units."""
@@ -359,7 +361,11 @@ class Painting:
         faces = self.get_faces()
         masks = {
             'mask': [self.kind / 255, get_depth(self.away), snow / 1.2],
-            'more': [self.sway, self.turn, np.where(is_water, 0, faces)],
+            'more': [
+                self.sway,
+                self.turn,
+                np.where(self.glow >= 0, self.glow, np.where(is_water, 0, faces)),
+            ],
         }
         for quality, unit in QUALITIES.items():
             size = round(WIDTH * unit), round(HEIGHT * unit)

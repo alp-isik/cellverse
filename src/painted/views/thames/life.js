@@ -4,6 +4,8 @@
 
 import { clamp, getNoise } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { drawHands } from "../../whole/clock-hands.js";
+import { drawFlag } from "../../whole/flag.js";
 import { getDepth, getFloorAway } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { drawLeaves } from "../../whole/leaves.js";
@@ -47,6 +49,8 @@ const PERCHES = [
   { x: 526, y: 300.3, far: getFar(341) - 0.004, size: 2.95 },
 ];
 
+const FLAG = { piece: "flag", ...FLAG_POLE, far: getDepth(28), size: 0.62 };
+
 // How many windows have a light on, by the hour. Offices are dark at the weekend.
 const LIT = [
   [0, 0.16],
@@ -69,12 +73,6 @@ export function getLitWindows(clock, weekday) {
 // How strong the lamps shine that light the stone from below: until 1 at night, then only a few of them.
 const getFloodLight = (clock) => (clock > 1 && clock < 5 ? 0.24 : 1);
 
-// The angles of the 2 hands at an hour of the day, in radians from the 12: { hours, minutes }.
-export function getHands(clock) {
-  const minutes = (clock % 1) * 2 * Math.PI;
-  return { hours: ((clock % 12) / 12) * 2 * Math.PI, minutes };
-}
-
 export function makeLife({ stage, art }) {
   const drawGulls = makeGulls(
     { stage, art, horizon: HORIZON },
@@ -86,45 +84,14 @@ export function makeLife({ stage, art }) {
   );
 
   function drawClock({ clock, hour }) {
-    const hands = getHands(clock);
     const far = getDepth(TOWER.away) - 0.004;
-    for (const { x, y, half, high } of DIALS) {
-      const drawHand = (angle, long, width) => {
-        const way = { x: Math.sin(angle) * half, y: -Math.cos(angle) * high };
-        const from = { x: x - 0.18 * way.x, y: y - 0.18 * way.y };
-        const to = { x: x + long * way.x, y: y + long * way.y };
-        stage.addLine(from, to, { width, color: HAND, far });
-      };
-      drawHand(hands.hours, 0.56, 0.95);
-      drawHand(hands.minutes, 0.88, 0.62);
+    for (const dial of DIALS) {
+      const { x, y, half } = dial;
+      drawHands(stage, dial, { clock, color: HAND, far });
       if (hour.lamp > 0) {
         const light = { color: DIAL_LIGHT, far: far - 0.004, star: 0 };
         stage.addGlow({ x, y, radius: 3.4 * half, alpha: 0.34 * hour.lamp, ...light });
       }
-    }
-  }
-
-  // The flag on the tower: thin slices of it go up and down, one after the other, more at its loose end.
-  function drawFlag({ time, weather, getWind }) {
-    const { x, y } = FLAG_POLE;
-    const wind = Math.min(1.4, getWind(x) + 0.35 * weather.wind);
-    const slices = 9;
-    // Without wind it hangs down along its pole.
-    const wide = 0.42 + 0.36 * Math.min(1, wind * 1.5);
-    const { units } = stage.pieces.flag;
-    for (let i = 0; i < slices; i++) {
-      const share = (i + 0.5) / slices;
-      const wave = Math.sin(share * 5.4 - time * (3 + 4 * wind)) * share;
-      const sinks = (1 - Math.min(1, wind * 1.6)) * 5 * share * share;
-      stage.add({
-        piece: "flag",
-        x,
-        foot: y + 1 + units * 0.62 + wave * (0.5 + 0.7 * wind) + sinks,
-        far: getDepth(28),
-        size: 0.62,
-        wide: wide / 0.62,
-        part: [i / slices, (i + 1.15) / slices],
-      });
     }
   }
 
@@ -174,7 +141,7 @@ export function makeLife({ stage, art }) {
     const tide = getTide(clock, moonPhase);
     const now = { ...state, wet: getWet(state), tide };
     drawClock(now);
-    drawFlag(now);
+    drawFlag(stage, FLAG, now);
     if (now.shows("traffic")) {
       drawTraffic(stage, now);
     }

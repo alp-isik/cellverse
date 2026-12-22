@@ -1,9 +1,10 @@
 // The tide and the boats of the Thames. The river rises and falls twice a day, as the moon pulls it: at new and at full moon
 // it is high in London about 2 hours after noon and after midnight.
 
-import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
+import { DAY_SECONDS, clamp, getRandom, step } from "../../engine/math.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
+import { drawWake } from "../../whole/wake.js";
 import { getBridgeAway, getRiverAway, getTideRow } from "./places.js";
 
 const TIDE_HOURS = 12.42;
@@ -12,7 +13,6 @@ const LATE_HOURS = 2;
 const MOST_TIDE = 0.23;
 // How far the stream carries the waves from low to high water, in bottoms.
 const STREAM = 300;
-const FOAM = [0.8, 0.87, 0.87];
 const WARM = [1, 0.8, 0.5];
 const BLUE = [0.3, 0.5, 1];
 
@@ -131,32 +131,4 @@ export function drawBoatTrip(stage, { id, seconds, seed }, { time, hour, tide })
 function getHalf(stage, id) {
   const { width, unit } = stage.pieces[id];
   return width / unit / 2;
-}
-
-// The screw leaves a white trail that breaks up, and the bow a wave that runs out toward us. The far arm of it is hidden
-// behind the hull, and seen from so low everything lies close together.
-function drawWake(stage, { x, foot, far, side, half, speed }, time) {
-  const stern = x + side * half * 0.94;
-  const long = speed * 9;
-  const count = Math.round(8 + 2.4 * speed);
-  const look = { color: FOAM, far: far - 0.003 };
-  for (let i = 0; i < count; i++) {
-    // Each bit of foam stays where it was made, and the boat goes on.
-    const number = Math.floor((time * speed) / 4) - i;
-    const behind = (time * speed) / 4 - number;
-    const share = (behind * 4) / long;
-    if (share > 1) {
-      continue;
-    }
-    const at = stern + side * behind * 4;
-    const wide = (2.4 + 4.6 * getRandom(number, 7)) * (1 - 0.5 * share);
-    const y = foot + (getRandom(number, 8) - 0.35) * (0.7 + 1.5 * share);
-    const alpha = 0.85 * (1 - share) ** 1.4;
-    stage.addLine({ x: at - wide / 2, y }, { x: at + wide / 2, y }, { ...look, width: 0.6, alpha });
-    // The arm of the bow wave, farther and farther out.
-    const arm = x - side * half * 0.9 + side * behind * 4;
-    const out = foot + 0.25 + 3.4 * share + 0.25 * getNoise(time * 1.6, number);
-    const light = { ...look, width: 0.45, alpha: 0.5 * (1 - share) };
-    stage.addLine({ x: arm - wide * 0.4, y: out }, { x: arm + wide * 0.4, y: out + 0.15 }, light);
-  }
 }

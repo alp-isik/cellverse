@@ -13,10 +13,13 @@ export const WET_STONES = `
 uniform float uWet;
 // Of each street lamp: the column of its light, the row of its foot, and how strong it is on the ground.
 uniform vec3 uPosts[${POSTS}];
+uniform vec3 uPostColor;
 // The painted color of the water.
 uniform vec3 uShallow;
 // How much of the sky in the mirror the fog hides, from 0 to 1.
 uniform float uFogMirror;
+// How calm the water is: 0 has short waves, 1 is the inner end of a fjord, with small slow ripples and a clear mirror.
+uniform float uCalm;
 
 // What a level mirror shows at a place, when the foot of the thing over it is this far up. push: how far the picture is
 // moved by waves or by rough stone. footAway: how far away that foot is. level: the row of the horizon of the mirror.
@@ -31,12 +34,18 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
     at = onArt(ivec2((q + vec2(9.0, 0.0)) * uScale));
     mask = texelFetch(uMask, at, 0);
   }
-  if (mask.g > foot + 0.05) {
+  // In calm water it is seen when a mirror shows other water in place of what is behind it.
+  if (mask.g > foot + (uCalm > 0.0 ? 0.03 : 0.05) || uCalm > 0.0 && isFluid(int(mask.r * 255.0 + 0.5))) {
     q.y = max(0.0, 2.0 * level - u.y + push.y);
     at = onArt(ivec2(q * uScale));
     mask = texelFetch(uMask, at, 0);
   }
   int kind = int(mask.r * 255.0 + 0.5);
+  vec4 more = texelFetch(uMore, at, 0);
+  // Fallen leaves are gone in the mirror too.
+  bool isBare = uHasBare && uFallen > more.g;
+  if (kind == CROWN) kind = isBare ? SKY : LEAF;
+  if (kind == TWIG) kind = isBare ? LEAF : SKY;
   if (kind == SKY) {
     vec3 c = skyBand(q, p);
     c = mix(c, uGlow, shineAt(q));
@@ -44,15 +53,15 @@ vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float l
     c = mix(c, uMist, uFog * uFogMirror);
     return mix(c, uIsSun ? uSun : uPathColor, (1.0 - smoothstep(0.8, 1.2, length(off))) * (1.0 - uCover) * (uIsSun ? 1.0 : 0.6));
   }
-  if (isFluid(kind)) return lightUp(uShallow, 0.3, 0.0, 1.0);
+  // White water that falls mirrors like a thing.
+  if (isFluid(kind) && kind != STREAM) return lightUp(uShallow, 0.3, 0.0, 1.0);
   // One way out for all things: each more call of airOver costs seconds at the start of the view on Windows.
-  vec3 day = texelFetch(uPainting, at, 0).rgb;
-  float own = texelFetch(uMore, at, 0).g;
-  if (kind == LEAF) day = inSeason(day, kind, 0.4, q, mask.g);
+  vec3 day = kind == LEAF && isBare ? texelFetch(uBare, at, 0).rgb : texelFetch(uPainting, at, 0).rgb;
+  if (kind == LEAF && !isBare) day = inSeason(day, kind, 0.4, q, mask.g);
   if (kind != WINDOW && uSnowed > mask.b * 1.2) day = SNOW_LIGHT * 0.9;
   vec3 c = lightUp(day, 0.42, 0.0, mask.g);
-  if (kind == WINDOW) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(own, uLitWindows));
-  else if (kind == BUILT && uFloodLight > 0.0) c = lightsOf(c, day, 0.4, kind, own);
+  if (kind == WINDOW && !hasSorts()) c = mix(c, vec3(1.0, 0.78, 0.4), uLamp * step(more.g, uLitWindows));
+  else if (kind == WINDOW || kind == BUILT && uFloodLight > 0.0) c = lightsOf(c, day, 0.4, kind, more);
   else c = lampLight(c, day, q);
   // Fog hides a thing in the mirror too.
   return airOver(c, mask.g, q);
@@ -91,11 +100,15 @@ Mirror stonesAt(vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
   vec2 place = floorPlace(u.x, away);
   float low = noise(place * vec2(1.6, 0.9) + 3.0) * 0.7 + noise(place * vec2(5.0, 2.6)) * 0.3;
   float puddle = isSnow ? 0.0 : smoothstep(0.68 - 0.2 * uWet, 0.72 - 0.2 * uWet, low) * smoothstep(0.08, 0.3, uWet);
+  // Water runs off between planks (green of uMore says where they are), so only a wet film is on them.
+  if (uCalm > 0.0) puddle *= 1.0 - 0.85 * more.g;
   float film = isSnow ? 0.0 : uWet * (0.55 + 0.9 * clamp(own / max(0.06, mean) - 0.7, 0.0, 0.6));
   // Wet stone is darker.
   vec3 c = lightUp(day * (1.0 - 0.34 * uWet * (isSnow ? 0.0 : 1.0)), mean, 0.0, depthOf(away));
   c = lampLight(c, day, u);
   float mirror = max(puddle * 0.72, film * 0.34) * (0.6 + 0.4 * smoothstep(1.0, 4.0, away));
+  // In fog wet planks shine evenly: no outline of a house lies on them.
+  if (uCalm > 0.0) mirror *= 1.0 - 0.8 * uFog;
   // The rough stone breaks the picture, a puddle keeps it.
   float rough = (1.0 - puddle) * 7.0 + 0.6;
   vec2 push = vec2(noise(vec2(u.x * 0.3, u.y * 0.9)) - 0.5, noise(vec2(u.x * 0.21 + 9.0, u.y * 0.6)) - 0.5) * vec2(rough, rough * 2.2);
@@ -108,7 +121,7 @@ Mirror stonesAt(vec2 u, ivec2 at, vec3 day, vec4 more, float mean) {
       light += streakAt(u, uPosts[i].x, uPosts[i].y, 9.0, 0.5) * uPosts[i].z * exp(-max(0.0, down) / 110.0);
     }
     float smooth_ = clamp(own / max(0.06, mean) - 0.55, 0.0, 1.0);
-    shine = vec3(1.0, 0.62, 0.24) * light * uLamp * uWet * (0.25 + 0.75 * max(smooth_, puddle)) * 0.95;
+    shine = uPostColor * light * uLamp * uWet * (0.25 + 0.75 * max(smooth_, puddle)) * 0.95;
   }
   float under = more.r * ${MIRROR_UNITS}.0;
   return Mirror(c, mirror, under, floorAway(u.y - under), uLevel, push, vec4(shine, 0.0));

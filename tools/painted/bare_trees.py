@@ -1,0 +1,61 @@
+"""Leafy trees with no leaves, for a painting that has no second picture of its bare trees. strip_trees thins the crowns of small
+or far ones, and draw_bare_trees draws new ones."""
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from painted_pieces import grow
+from whole_painting import blur, make_noise, widen
+
+TWIG = np.array([116, 94, 90])
+BARK = np.array([80, 62, 52])
+# Each pixel of the drawing has this many smaller ones, so a twig can be thinner than a pixel.
+FINER = 4
+
+
+def draw_bare_trees(shape, trees, seed=5):
+    """How much light gets past the twigs: 1 is no twig, 0 is bark. shape: rows and columns of the picture. trees: for each one the
+    column of its trunk, the row of its foot and how high it is, in pixels."""
+    rows, columns = shape
+    image = Image.new('L', (columns * FINER, rows * FINER), 255)
+    draw = ImageDraw.Draw(image)
+    random = np.random.default_rng(seed)
+
+    def grow_branch(x, y, angle, long, wide):
+        to = x + np.sin(angle) * long, y - np.cos(angle) * long
+        draw.line([(x, y), to], fill=round(max(0, 90 - 12 * wide)), width=max(1, round(wide)))
+        if long < 5:
+            return
+        for lean in (-0.5, 0.08, 0.55):
+            grow_branch(*to, angle + lean + random.normal(0, 0.14), long * 0.72, wide * 0.62)
+
+    for x, foot, height in trees:
+        long = height * FINER / 3.05
+        grow_branch(x * FINER, foot * FINER, random.normal(0, 0.05), long, 0.206 * long)
+    return np.asarray(image.resize((columns, rows), Image.BOX), float)[..., None] / 255
+
+
+def fill_behind(rgb, trees):
+    """The picture without its trees: each pixel of them gets the nearest one beside them in its row, so the lines of a house go on."""
+    filled = rgb.copy()
+    for row in np.where(trees.any(1))[0]:
+        others, own = np.where(~trees[row])[0], np.where(trees[row])[0]
+        after = np.clip(np.searchsorted(others, own), 1, len(others) - 1)
+        left, right = others[after - 1], others[after]
+        filled[row, own] = rgb[row, np.where(own - left < right - own, left, right)]
+    return filled
+
+
+def strip_trees(p, trees, sky):
+    """Gives the picture in winter: of the trees only the trunks stay, in a haze of brown twigs. What stands before the open sky
+    becomes a crown: some twigs stay there, and the sky shows between them."""
+    # Behind them lies the dark wood, and not their own white trunks.
+    behind = grow(p.rgb, ~trees & ~sky & (p.light < 0.4), 40)
+    behind = np.stack([blur(behind[..., i], 3) for i in range(3)], -1)
+    twig = 0.6 * make_noise(p.shape, 1.5, 4.5, 21) + 0.4 * make_noise(p.shape, 2.6, 2.4, 22)
+    share = np.clip(0.34 + 1.1 * (twig - 0.4), 0.1, 0.8)[..., None]
+    color = TWIG * (0.62 + 0.7 * p.light)[..., None]
+    bare = np.where(trees[..., None], behind * (1 - share) + color * share, p.rgb)
+    over = widen(sky, 9) & trees
+    p.set(over & (twig < 0.5), 'crown')
+    return np.where(over[..., None], color * 0.9, bare)

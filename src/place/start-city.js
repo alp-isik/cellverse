@@ -2,11 +2,21 @@
 // say where a visitor is before the visitor allows it, so the time zone of the computer has to say it.
 
 // The city of everybody else. It must be in the list.
-export const DEFAULT_CITY = "London";
+export const DEFAULT_CITY = "Oslo";
 
 // The cities of painted/cities/cities.js, in the same order, as the geocoding API gives them (see geocoding.js): so the page
 // knows the population, the country and the region without the network.
 export const START_CITIES = [
+  {
+    name: "Oslo",
+    country: "Norway",
+    country_code: "NO",
+    admin1: "Oslo",
+    latitude: 59.91273,
+    longitude: 10.74609,
+    population: 580000,
+    timezone: "Europe/Oslo",
+  },
   {
     name: "London",
     country: "United Kingdom",

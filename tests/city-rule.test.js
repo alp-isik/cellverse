@@ -8,7 +8,7 @@ import { getSunTimes } from "../src/world/sky/sun.js";
 import { getWeatherKind } from "../src/world/weather/weather.js";
 import { LONDON_WEEKS } from "./data/london-weather.js";
 
-const LONDON = CITIES[0];
+const LONDON = CITIES.find(({ name }) => name === "London");
 const VIEWS = { views: LONDON.views, key: LONDON.name };
 const PLACE = { latitude: 51.51, longitude: -0.13 };
 const OCTOBER = new Date("2026-10-15T12:00:00Z");

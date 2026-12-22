@@ -23,6 +23,7 @@ const LISTS = {
   uPosts: 3,
   uShoreLights: 1,
   uStreaks: 4,
+  uStreetLamps: 4,
 };
 const TEXTURES = [
   "uPainting",
