@@ -110,6 +110,24 @@ vec3 inTones(vec3 c, float steps, ivec2 p) {
   return c * max(0.5 / steps, inSteps(light, steps, p)) / light;
 }
 
+// Noise on the ball. On the flat map, its grains would turn into long strokes on the way to the poles.
+float random3(ivec3 at) { return random(at.xy + at.z * ivec2(127, 311)); }
+float noiseOn(vec3 at) {
+  ivec3 cell = ivec3(floor(at));
+  vec3 f = fract(at);
+  f = f * f * (3.0 - 2.0 * f);
+  vec4 low = vec4(random3(cell), random3(cell + ivec3(1, 0, 0)), random3(cell + ivec3(0, 1, 0)), random3(cell + ivec3(1, 1, 0)));
+  vec4 high = vec4(random3(cell + ivec3(0, 0, 1)), random3(cell + ivec3(1, 0, 1)), random3(cell + ivec3(0, 1, 1)), random3(cell + ivec3(1, 1, 1)));
+  vec4 c = mix(low, high, f.z);
+  vec2 row = mix(c.xz, c.yw, f.x);
+  return mix(row.x, row.y, f.y);
+}
+// A place of the map on the ball. Half a turn of the ball is 1.0 long, like the height of the map.
+vec3 onBall(vec2 uv, float up) {
+  float turn = uv.x * 2.0 * PI;
+  return vec3(vec2(cos(turn), sin(turn)) * sqrt(1.0 - up * up), up) / PI;
+}
+
 vec3 mapUv(vec3 n) {
   float up = clamp(n.y * uTurn.y + n.z * uTurn.x, -1.0, 1.0);
   float longitude = atan(n.x, n.z * uTurn.y - n.y * uTurn.x) + uTurn.z;
@@ -123,8 +141,8 @@ float cloudsAt(vec2 uv, float up, vec2 stepX, vec2 stepY, float detail) {
   vec2 one = uv - vec2(uClouds.x + wind * uClouds.z, 0.0), two = uv - vec2(uClouds.y + wind * (uClouds.z - 1.0), 0.0);
   vec2 amount = vec2(textureGrad(uRelief, vec3(one, 2.0), stepX, stepY).r, textureGrad(uRelief, vec3(two, 2.0), stepX, stepY).r);
   if (detail > 0.0) {
-    vec2 size = vec2(2.0 * sqrt(1.0 - up * up), 1.0);
-    vec2 clumps = vec2(noise(one * size * 330.0) + 0.6 * noise(one * size * 800.0), noise(two * size * 330.0) + 0.6 * noise(two * size * 800.0)) - 0.8;
+    vec3 oneOn = onBall(one, up), twoOn = onBall(two, up);
+    vec2 clumps = vec2(noiseOn(oneOn * 330.0) + 0.6 * noiseOn(oneOn * 800.0), noiseOn(twoOn * 330.0) + 0.6 * noiseOn(twoOn * 800.0)) - 0.8;
     amount += detail * clumps * smoothstep(0.0, 0.12, amount);
   }
   return dot(amount, vec2(cos(uClouds.z * PI / 2.0), sin(uClouds.z * PI / 2.0)));
@@ -173,6 +191,7 @@ vec3 earthAt(vec2 q, vec2 u, ivec2 p) {
   stepX *= 0.62;
   stepY *= 0.62;
   float flat_ = max(0.04, sqrt(1.0 - place.z * place.z));
+  vec3 grid = onBall(uv, place.z);
   vec3 axis = vec3(0.0, uTurn.y, uTurn.x);
   vec3 east = normalize(cross(axis, n) + vec3(1e-5, 0.0, 0.0));
   vec3 north = cross(n, east);
@@ -180,8 +199,9 @@ vec3 earthAt(vec2 q, vec2 u, ivec2 p) {
 
   vec3 day = textureGrad(uEarth, uv, stepX, stepY).rgb;
   // Close to the ground the painting is bigger than its pixels: then loose strokes go on where it ends.
-  float close = smoothstep(1.2, 4.0, uBall.z * uPixels * 2.0 * PI / 4096.0);
-  if (close > 0.0) day *= 1.0 + close * 0.3 * (noise(uv * vec2(8192.0, 4096.0)) * 0.6 + noise(uv * vec2(20480.0, 10240.0)) * 0.4 - 0.5);
+  float enlarged = uBall.z * uPixels * 2.0 * PI / 4096.0;
+  float close = smoothstep(1.2, 4.0, enlarged);
+  if (close > 0.0) day *= 1.0 + close * 0.3 * (noiseOn(grid * 4096.0) * 0.6 + noiseOn(grid * 10240.0) * 0.4 - 0.5);
   float blue = (min(day.g, day.b) - day.r) / max(0.05, max(day.g, day.b));
   float sea = smoothstep(0.2, 0.3, blue);
   // Seen from space the colors are quieter: olive forests, pale sand, and a dark sea with a hint of its shallows.
@@ -197,8 +217,7 @@ vec3 earthAt(vec2 q, vec2 u, ivec2 p) {
   float month = mod(uMonth, 12.0);
   float next = mod(floor(month) + 1.0, 12.0);
   float lying = mix(texture(uSeasons, vec3(uv, floor(month))).r, texture(uSeasons, vec3(uv, next)).r, smoothstep(0.0, 1.0, fract(month)));
-  vec2 grid = vec2(uv.x * 2.0 * flat_, uv.y);
-  float loose = noise(grid * 190.0) * 0.5 + noise(grid * 520.0) * 0.3 + noise(grid * 1100.0) * 0.2;
+  float loose = noiseOn(grid * 190.0) * 0.5 + noiseOn(grid * 520.0) * 0.3 + noiseOn(grid * 1100.0) * 0.2;
   float white = smoothstep(0.47, 0.53, lying + 0.75 * (loose - 0.5));
 
   vec2 slope = (vec2(textureGrad(uRelief, vec3(uv, 0.0), stepX, stepY).r, textureGrad(uRelief, vec3(uv, 1.0), stepX, stepY).r) - 0.5) * 2.0;
@@ -210,7 +229,7 @@ vec3 earthAt(vec2 q, vec2 u, ivec2 p) {
   // Dark forests look out of the snow. The ice on the sea has cracks of dark water.
   float dark = 1.0 - smoothstep(0.16, 0.36, lightness(day));
   vec3 snow = mix(SNOW_SHADE, SNOW, clamp(0.72 + 0.9 * (loose - 0.5) + 1.4 * relief, 0.0, 1.0));
-  float crack = smoothstep(0.04, 0.0, abs(noise(grid * 300.0 + 7.0) - 0.5)) * 0.5;
+  float crack = smoothstep(0.04, 0.0, abs(noiseOn(grid * 300.0 + 7.0) - 0.5)) * 0.5;
   day = mix(day, mix(snow, day, sea * crack), white * mix(1.0 - 0.42 * dark, 0.93, sea));
   float open = sea * (1.0 - white);
   day = inTones(day, 26.0, p);
@@ -223,8 +242,8 @@ vec3 earthAt(vec2 q, vec2 u, ivec2 p) {
 
   // The clouds, their shadow on the ground, and the light on their side to the sun.
   vec2 toSun = vec2(dot(uSunWay, east) / (2.0 * PI * flat_), -dot(uSunWay, north) / PI) / max(0.3, height);
-  // The view dives through them on its way down into a place.
-  float above = 1.0 - 0.9 * close;
+  // From near they get thin, so the land shows, and the view dives through them on its way down into a place.
+  float above = 1.0 - 0.35 * smoothstep(0.7, 1.7, enlarged) - 0.55 * close;
   float puff = cloudsAt(uv, place.z, stepX, stepY, 0.11) * above;
   float shade = cloudsAt(uv + toSun * 0.009, place.z, stepX, stepY, 0.0) * above;
   // A cloud has a thin soft edge, a body and a thick heart.
@@ -252,7 +271,7 @@ vec3 earthAt(vec2 q, vec2 u, ivec2 p) {
   night += vec3(0.2, 0.25, 0.36) * open * 0.3 * fullMoon * pow(max(0.0, dot(n, normalize(uMoonWay + vec3(0.0, 0.0, 1.0)))), 44.0) * (1.0 + 0.8 * ripple);
   night = mix(night, vec3(0.085, 0.12, 0.185) * (0.5 + 0.7 * bright), 0.75 * cover) * moon;
   // The cities. At the edge of the ball they would run together to a bright line.
-  float lamps = textureGrad(uRelief, vec3(uv, 3.0), stepX, stepY).r * (0.72 + 0.56 * noise(grid * 1300.0));
+  float lamps = textureGrad(uRelief, vec3(uv, 3.0), stepX, stepY).r * (0.72 + 0.56 * noiseOn(grid * 1300.0));
   lamps = lamps / (0.75 + 0.5 * lamps) * smoothstep(0.03, -0.13, height) * (1.0 - 0.75 * cover) * smoothstep(0.02, 0.45, n.z);
   night += vec3(1.0, 0.66, 0.34) * lamps + vec3(0.45, 0.42, 0.32) * lamps * lamps * lamps;
   night += auroraAt(n, height);

@@ -27,6 +27,7 @@ import {
   startWorldTab,
   togglePause,
 } from "./world-tab.js";
+import { zoomGlobeWithKey } from "../globe-zoom-input.js";
 import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
 
 const menu = document.getElementById("menu");
@@ -189,7 +190,7 @@ function handleKey(event) {
     goToNow();
   } else if (lastShownView === "globe") {
     // The seasons and the tour do not show on the globe, so their keys do nothing there.
-    return;
+    zoomGlobeWithKey(event.key);
   } else if (key === "t") {
     toggleTour();
   } else if (Object.hasOwn(SEASON_KEYS, event.key)) {

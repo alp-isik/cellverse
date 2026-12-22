@@ -4,9 +4,17 @@
 // A view is { centerLatitude, centerLongitude, radius, centerX, centerY }: the point of the Earth in
 // the middle of the disc, and the size and place of the disc on the canvas, in canvas pixels.
 
-import { toRadians, wrap } from "../../core/math.js";
+import { easeInOut, toRadians, wrap } from "../../core/math.js";
 
 const DEGREES_PER_RADIAN = 180 / Math.PI;
+// How far from the middle of the ball a point is, as a share of the radius. Up to HOLD.full, a turn keeps the held point
+// under the pointer. Near the edge that would make the globe race, so from there it fades into a turn at an even speed.
+const HOLD = { full: 0.6, gone: 0.9 };
+// Next to a pole, one step of the pointer could turn the globe half around: a turn is never faster than this many times
+// the even speed.
+const MOST_TIMES_FASTER = 4;
+// On the way nearer, the point under the pointer stays there up to this share of the radius.
+const ZOOM_HOLD_SHARE = 0.985;
 
 // A longitude from -180 up to 180.
 export function wrapLongitude(longitude) {
@@ -92,6 +100,83 @@ export function unprojectFromCenter(x, y, view) {
     latitudeCosine: Math.sqrt(Math.max(0, 1 - latitudeSine * latitudeSine)),
     toViewer,
   };
+}
+
+// The turn, in degrees { east, north }, that brings a point of the Earth under a canvas pixel. The north stays up, so near a
+// pole there is not always one: then it comes as near as it can. null when the pixel is off the disc.
+function getTurnTo(point, { x, y }, view) {
+  const right = (x - view.centerX) / view.radius;
+  const up = (view.centerY - y) / view.radius;
+  const squaredDistance = right * right + up * up;
+  if (squaredDistance > 1) {
+    return null;
+  }
+  const toViewer = Math.sqrt(1 - squaredDistance);
+  // The sine of the latitude is up * cos(center) + toViewer * sin(center) (see unprojectFromCenter), which is
+  // reach * sin(center + lift). So the center comes from an arcsine, and there are 2 of them: the nearer one counts.
+  const reach = Math.hypot(up, toViewer);
+  const lift = Math.atan2(up, toViewer);
+  const sine = Math.min(1, Math.max(-1, Math.sin(toRadians(point.latitude)) / reach));
+  const centers = [Math.asin(sine) - lift, Math.PI - Math.asin(sine) - lift]
+    .map((center) => wrapLongitude(center * DEGREES_PER_RADIAN))
+    .sort((a, b) => Math.abs(a - view.centerLatitude) - Math.abs(b - view.centerLatitude));
+  const centerLatitude = Math.min(90, Math.max(-90, centers[0]));
+  const centerAngle = toRadians(centerLatitude);
+  const longitude = Math.atan2(
+    right,
+    toViewer * Math.cos(centerAngle) - up * Math.sin(centerAngle),
+  );
+  return {
+    // The longitude of the point counts from the middle of the view.
+    east: wrapLongitude(point.longitude - longitude * DEGREES_PER_RADIAN),
+    north: centerLatitude - view.centerLatitude,
+  };
+}
+
+function getShareFromMiddle({ x, y }, view) {
+  return Math.hypot(x - view.centerX, y - view.centerY) / view.radius;
+}
+
+// How much a turn holds on to the point, from 1 to 0.
+function getHold(share) {
+  return 1 - easeInOut(Math.min(1, Math.max(0, (share - HOLD.full) / (HOLD.gone - HOLD.full))));
+}
+
+// The turn of the view, in degrees { east, north }, for a drag between 2 canvas pixels: the land follows the pointer.
+export function getDragTurn(from, to, view) {
+  const degreesPerPixel = DEGREES_PER_RADIAN / view.radius;
+  const even = {
+    east: (from.x - to.x) * degreesPerPixel,
+    north: (to.y - from.y) * degreesPerPixel,
+  };
+  const hold = getHold(Math.max(getShareFromMiddle(from, view), getShareFromMiddle(to, view)));
+  if (hold === 0) {
+    return even;
+  }
+  const exact = getTurnTo(unprojectFromCenter(from.x, from.y, view), to, view);
+  const most = MOST_TIMES_FASTER * Math.hypot(even.east, even.north);
+  const slower = Math.min(1, most / Math.max(most, Math.hypot(exact.east, exact.north)));
+  return {
+    east: even.east + (exact.east * slower - even.east) * hold,
+    north: even.north + (exact.north * slower - even.north) * hold,
+  };
+}
+
+// The turn that goes with a zoom from the view to one with another radius: the point under the pointer stays there. On the
+// way out, a point near the edge lets go, because the ball gets smaller than its distance.
+export function getZoomTurn(pointer, view, newRadius) {
+  const newView = { ...view, radius: newRadius };
+  const share = getShareFromMiddle(pointer, view);
+  const isNearer = newRadius > view.radius;
+  const hold = isNearer
+    ? Number(share < ZOOM_HOLD_SHARE)
+    : getHold(getShareFromMiddle(pointer, newView));
+  if (hold === 0) {
+    return { east: 0, north: 0 };
+  }
+  const point = unprojectFromCenter(pointer.x, pointer.y, view);
+  const { east, north } = getTurnTo(point, pointer, newView);
+  return { east: east * hold, north: north * hold };
 }
 
 // The point of the Earth under each canvas pixel of the disc, worked out once per view: a spin of the

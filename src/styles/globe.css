@@ -1,7 +1,7 @@
-/* In the Globe view, a drag with a finger turns the globe (see ui/globe-drag.js). Pinch zoom still
-   works. */
+/* In the Globe view, a drag with a finger turns the globe (see ui/globe-drag.js), and 2 fingers zoom it (see
+   ui/globe-zoom-input.js), not the page. */
 .globe-shown {
-  touch-action: pinch-zoom;
+  touch-action: none;
 }
 
 /* The whole globe fits on an upright screen, so the rotate hint is not needed there. */
@@ -95,7 +95,7 @@
   right: calc(50% + 0.7rem);
 }
 
-.globe-city.painted .globe-city-name {
+.globe-city.named .globe-city-name {
   opacity: 0.92;
   pointer-events: auto;
 }
@@ -121,7 +121,7 @@
 }
 
 /* With the mouse arrow, its name goes too (see menu/menu-rest.js). */
-.resting .globe-city.pointed:not(.painted, :focus-visible) .globe-city-name {
+.resting .globe-city.pointed:not(.named, :focus-visible) .globe-city-name {
   opacity: 0;
 }
 
