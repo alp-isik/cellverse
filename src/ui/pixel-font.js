@@ -1,5 +1,4 @@
-// A small pixel font, drawn in code, for the text on the picture: the place and the weather in the title, and the names
-// of the cities on the globe.
+// A small pixel font, drawn in code, for the names of the cities on the globe.
 
 // One character per font pixel: "#" is a lit pixel, "." is empty. Rows 0 to 6 are the height of a
 // capital letter. Small letters start at row 2. A letter that goes below the line, like g or y, has
@@ -77,8 +76,6 @@ const GLYPHS = {
   ł: ["##.", ".#.", ".##", "##.", ".#.", ".#.", "###"],
   Ł: ["#....", "#....", "#.#..", "##...", "#....", "#....", "#####"],
   " ": ["..", "..", "..", "..", "..", "..", ".."],
-  // A blank as wide as a digit (a figure space), so the clock keeps its width (see title.js).
-  "\u2007": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
   ",": ["..", "..", "..", "..", "..", ".#", ".#", "#."],
   ".": [".", ".", ".", ".", ".", ".", "#"],
   ":": [".", ".", "#", ".", "#", ".", "."],
@@ -163,8 +160,7 @@ function getMarkAboveBottomRow(rows) {
 // Lays out a text: where each picture goes, in font pixels, with row 0 at the top of the capitals.
 // Returns { pieces, width, top, bottom }: pieces is a list of { rows, left, top }, top is the
 // highest row and bottom the row under the lowest one, so the canvas fits the text exactly.
-// gap is the room between 2 characters.
-export function layOutText(text, gap = CHARACTER_GAP) {
+export function layOutText(text) {
   const pieces = [];
   let left = 0;
   let top = 0;
@@ -185,9 +181,9 @@ export function layOutText(text, gap = CHARACTER_GAP) {
       pieces.push({ rows: parts.markBelow, left: markLeft, top: CAPITAL_HEIGHT });
       bottom = Math.max(bottom, CAPITAL_HEIGHT + parts.markBelow.length);
     }
-    left += width + gap;
+    left += width + CHARACTER_GAP;
   }
-  return { pieces: pieces, width: Math.max(0, left - gap), top: top, bottom: bottom };
+  return { pieces: pieces, width: Math.max(0, left - CHARACTER_GAP), top: top, bottom: bottom };
 }
 
 // Calls drawPixel(x, y) for each lit font pixel of the laid-out text, with x and y counted from the
@@ -232,25 +228,6 @@ function drawOutlinedLayout(textCanvas, layout) {
   }
   textCtx.fillStyle = TEXT_COLOR;
   forEachLitPixel(layout, (x, y) => textCtx.fillRect(x + 1, y + 1, 1, 1));
-}
-
-export function measureSpacedText(text, gap) {
-  return layOutText(text, gap).width;
-}
-
-// Draws a text of the title at x and y (the top left of its capitals), with a shadow half a font pixel to the lower
-// right. look: { color, shadow, gap, size }, size is the canvas pixels of one font pixel.
-export function drawSpacedText(ctx, text, x, y, { color, shadow, gap, size }) {
-  const layout = layOutText(text, gap);
-  for (const [offset, fill] of [
-    [size / 2, shadow],
-    [0, color],
-  ]) {
-    ctx.fillStyle = fill;
-    forEachLitPixel(layout, (column, row) => {
-      ctx.fillRect(x + column * size + offset, y + (row + layout.top) * size + offset, size, size);
-    });
-  }
 }
 
 // Draws the small text of the page (the names of the cities on the globe) with an outline: one font pixel is one canvas

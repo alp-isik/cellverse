@@ -7,6 +7,7 @@ import { HORIZON, SHORE_ROW } from "./places.js";
 
 export const bjorvika = {
   id: "bjorvika",
+  name: "The Opera in Bjørvika",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,

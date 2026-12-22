@@ -7,6 +7,7 @@ import { makeLife } from "./life.js";
 
 export const steppe = {
   id: "steppe",
+  name: "A steppe",
   isWhole: true,
   hasBare: true,
   hasPuppets: true,

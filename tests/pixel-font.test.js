@@ -29,10 +29,6 @@ describe("getGlyphParts", () => {
 });
 
 describe("layOutText", () => {
-  it("puts more room between the letters for the title", () => {
-    expect(layOutText("Oslo", 3).width).toBe(layOutText("Oslo").width + 3 * 2);
-  });
-
   it("makes room for marks above and letters below the line", () => {
     expect(layOutText("Oslo").bottom - layOutText("Oslo").top).toBe(7);
     expect(layOutText("Ås").top).toBeLessThan(0);

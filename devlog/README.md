@@ -10,6 +10,13 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The northern lights are patches with rays that jump up and fade.
 - When the weather service does not answer, the sky has the usual clouds of the month. The menu offers no snow in July.
 
+## 2026-12-22: The name of the scene, and a finer clock
+
+![The corner of 3 scenes with the name, the place, the time and the weather: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/scene-names.jpg)
+
+- A new scene shows its name for some seconds, like the caption of a postcard. A painting that is not the place itself says so.
+- The clock is real type now, the font Jost, with digits that keep their place. Over snow and sand it turns to dark ink, and elsewhere it has only as much shade as it needs to be read.
+
 ## 2026-12-22: Oslo, with 9 scenes
 
 ![Karl Johans gate at dusk and in snow, Holmenkollen by day and on a snowy evening, Damstredet in autumn and in December](images/oslo-streets.jpg)

@@ -6,6 +6,7 @@ import { HORIZON, LAMPS } from "./places.js";
 
 export const damstredet = {
   id: "damstredet",
+  name: "Damstredet",
   isWhole: true,
   hasBare: true,
   hasLooseTwigs: true,
