@@ -30,6 +30,10 @@ uniform float uHeat;
 uniform float uBloom;
 // How many leaves of a tree in spring are white blossom, from 0 to 1.
 uniform float uBlossom;
+// How much of the low plants is only gravel, from 0 to 1, where nothing grows.
+uniform float uBarren;
+// How much light the northern lights throw on the snow, from 0 to 1.
+uniform float uGreenShine;
 // The skyline of a big city far away, 1 pixel for a unit, and how much haze lies before it. uCityPlace: its middle, the
 // row of its foot, how big it is, and how far away.
 uniform sampler2D uCity;
@@ -66,6 +70,7 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u) {
     float own = noise(u / 19.0 + 8.0);
     c = mix(c, vec3(light * 1.2 + 0.04, light * (0.92 + 0.12 * own) + 0.02, light * 0.42), uDry * (0.55 + 0.6 * own));
   }
+  if (uBarren > 0.0 && (kind == GRASS || kind == LEAF || kind == FLOWER)) c = mix(c, vec3(0.94, 0.9, 0.86) * (0.12 + 0.72 * light), uBarren);
   // Flowers come in late spring, and are brown seed heads in autumn.
   if (kind == FLOWER && uBloom < 0.0) {
     c = mix(c, vec3(light * 0.62, light * 0.86, light * 0.34), 1.0 - smoothstep(0.35, 0.8, uAt + turn * 0.3));
@@ -218,6 +223,8 @@ void main() {
     c = beamLight(c, day, floorPlace(u.x, awayOf(far)));
     if (kind == WINDOW) c = mix(c, vec3(1.0, 0.8, 0.44) * (0.7 + 0.5 * own), uLamp);
   }
+  // The snow and the ice take the color of the northern lights over them.
+  if (uGreenShine > 0.0) c += vec3(0.015, 0.105, 0.055) * uGreenShine * smoothstep(0.1, 0.36, lightness(c)) * (0.6 + 0.4 * sin(u.x * 0.011 + uTime * 0.06));
   // Shadows of clouds wander over sea and land.
   float open = uBeams * (1.0 - uLowSun) * (1.0 - uCover) * uCloudShade;
   if (open > 0.0) {

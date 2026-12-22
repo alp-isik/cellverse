@@ -1,0 +1,823 @@
+{
+  "pieces": {
+    "fjordCoast": {
+      "x": 2,
+      "y": 760,
+      "width": 1536,
+      "height": 171,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        320.0,
+        55.42
+      ],
+      "units": 71.25
+    },
+    "iceCoast": {
+      "x": 2,
+      "y": 1616,
+      "width": 1536,
+      "height": 107,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        320.0,
+        127.08
+      ],
+      "units": 44.58
+    },
+    "bergArch": {
+      "x": 2,
+      "y": 2,
+      "width": 686,
+      "height": 355,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        130.83,
+        264.17
+      ],
+      "units": 123.26
+    },
+    "bergTable": {
+      "x": 2,
+      "y": 1727,
+      "width": 473,
+      "height": 102,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        351.67,
+        264.17
+      ],
+      "units": 35.42
+    },
+    "bergFin": {
+      "x": 2,
+      "y": 582,
+      "width": 230,
+      "height": 174,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        494.17,
+        264.17
+      ],
+      "units": 60.42
+    },
+    "bergLow": {
+      "x": 502,
+      "y": 1912,
+      "width": 211,
+      "height": 50,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        591.67,
+        264.17
+      ],
+      "units": 17.36
+    },
+    "settlement": {
+      "x": 227,
+      "y": 1104,
+      "width": 539,
+      "height": 138,
+      "unit": 0.528,
+      "middle": 0.5,
+      "place": [
+        155.42,
+        372.5
+      ],
+      "units": 261.36
+    },
+    "station": {
+      "x": 229,
+      "y": 935,
+      "width": 579,
+      "height": 164,
+      "unit": 0.432,
+      "middle": 0.499,
+      "place": [
+        478.12,
+        372.5
+      ],
+      "units": 379.63
+    },
+    "bear1": {
+      "x": 959,
+      "y": 1380,
+      "width": 227,
+      "height": 110,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        66.04,
+        54.17
+      ],
+      "units": 45.83
+    },
+    "bear2": {
+      "x": 1190,
+      "y": 1380,
+      "width": 193,
+      "height": 110,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        194.79,
+        54.17
+      ],
+      "units": 45.83
+    },
+    "bearSmells": {
+      "x": 770,
+      "y": 1104,
+      "width": 179,
+      "height": 135,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        305.83,
+        55.0
+      ],
+      "units": 56.25
+    },
+    "reindeer1": {
+      "x": 1092,
+      "y": 935,
+      "width": 187,
+      "height": 160,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        402.29,
+        54.58
+      ],
+      "units": 55.56
+    },
+    "reindeer2": {
+      "x": 1283,
+      "y": 935,
+      "width": 144,
+      "height": 160,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        497.29,
+        54.58
+      ],
+      "units": 55.56
+    },
+    "reindeerGrazes": {
+      "x": 479,
+      "y": 1727,
+      "width": 183,
+      "height": 101,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        588.96,
+        54.58
+      ],
+      "units": 35.07
+    },
+    "muskOx": {
+      "x": 2,
+      "y": 1104,
+      "width": 221,
+      "height": 142,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        64.58,
+        145.42
+      ],
+      "units": 49.31
+    },
+    "muskOxGrazes": {
+      "x": 953,
+      "y": 1104,
+      "width": 185,
+      "height": 130,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        179.79,
+        145.42
+      ],
+      "units": 45.14
+    },
+    "whiteFox": {
+      "x": 464,
+      "y": 1833,
+      "width": 145,
+      "height": 71,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        282.92,
+        138.75
+      ],
+      "units": 14.79
+    },
+    "whiteFoxSleeps": {
+      "x": 1087,
+      "y": 1833,
+      "width": 87,
+      "height": 61,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        367.71,
+        141.25
+      ],
+      "units": 12.71
+    },
+    "brownFox": {
+      "x": 613,
+      "y": 1833,
+      "width": 142,
+      "height": 69,
+      "unit": 4.8,
+      "middle": 0.5,
+      "place": [
+        448.54,
+        138.75
+      ],
+      "units": 14.38
+    },
+    "walrus": {
+      "x": 2,
+      "y": 1503,
+      "width": 236,
+      "height": 109,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        567.92,
+        143.75
+      ],
+      "units": 45.42
+    },
+    "seal": {
+      "x": 809,
+      "y": 1912,
+      "width": 118,
+      "height": 42,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        51.25,
+        226.25
+      ],
+      "units": 17.5
+    },
+    "sealLooks": {
+      "x": 1178,
+      "y": 1833,
+      "width": 109,
+      "height": 60,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        145.0,
+        226.25
+      ],
+      "units": 25.0
+    },
+    "adelie": {
+      "x": 896,
+      "y": 1727,
+      "width": 54,
+      "height": 90,
+      "unit": 3.84,
+      "middle": 0.5,
+      "place": [
+        216.25,
+        226.67
+      ],
+      "units": 23.44
+    },
+    "adelie1": {
+      "x": 736,
+      "y": 1727,
+      "width": 77,
+      "height": 91,
+      "unit": 3.84,
+      "middle": 0.5,
+      "place": [
+        266.25,
+        226.67
+      ],
+      "units": 23.7
+    },
+    "adelie2": {
+      "x": 817,
+      "y": 1727,
+      "width": 75,
+      "height": 91,
+      "unit": 3.84,
+      "middle": 0.5,
+      "place": [
+        325.42,
+        226.67
+      ],
+      "units": 23.7
+    },
+    "adelieSlides": {
+      "x": 931,
+      "y": 1912,
+      "width": 139,
+      "height": 41,
+      "unit": 3.84,
+      "middle": 0.5,
+      "place": [
+        398.12,
+        227.08
+      ],
+      "units": 10.68
+    },
+    "adelieCalls": {
+      "x": 242,
+      "y": 1503,
+      "width": 88,
+      "height": 108,
+      "unit": 3.84,
+      "middle": 0.5,
+      "place": [
+        471.46,
+        226.67
+      ],
+      "units": 28.12
+    },
+    "emperor": {
+      "x": 894,
+      "y": 1380,
+      "width": 61,
+      "height": 111,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        536.88,
+        227.5
+      ],
+      "units": 38.54
+    },
+    "emperorBows": {
+      "x": 666,
+      "y": 1727,
+      "width": 66,
+      "height": 93,
+      "unit": 2.88,
+      "middle": 0.5,
+      "place": [
+        602.29,
+        227.5
+      ],
+      "units": 32.29
+    },
+    "ternUp": {
+      "x": 954,
+      "y": 1727,
+      "width": 88,
+      "height": 87,
+      "unit": 3.84,
+      "middle": 0.5,
+      "place": [
+        51.04,
+        313.75
+      ],
+      "units": 22.66
+    },
+    "ternDown": {
+      "x": 1291,
+      "y": 1833,
+      "width": 96,
+      "height": 59,
+      "unit": 3.84,
+      "middle": 0.5,
+      "place": [
+        145.62,
+        317.5
+      ],
+      "units": 15.36
+    },
+    "skuaFlies": {
+      "x": 932,
+      "y": 1833,
+      "width": 151,
+      "height": 62,
+      "unit": 3.36,
+      "middle": 0.5,
+      "place": [
+        259.79,
+        302.92
+      ],
+      "units": 18.45
+    },
+    "skua": {
+      "x": 759,
+      "y": 1833,
+      "width": 85,
+      "height": 66,
+      "unit": 3.36,
+      "middle": 0.5,
+      "place": [
+        370.21,
+        311.67
+      ],
+      "units": 19.64
+    },
+    "snowGooseUp": {
+      "x": 848,
+      "y": 1833,
+      "width": 80,
+      "height": 64,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        470.83,
+        306.25
+      ],
+      "units": 26.67
+    },
+    "snowGooseDown": {
+      "x": 717,
+      "y": 1912,
+      "width": 88,
+      "height": 48,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        578.96,
+        317.5
+      ],
+      "units": 20.0
+    },
+    "humpback": {
+      "x": 2,
+      "y": 1833,
+      "width": 458,
+      "height": 75,
+      "unit": 1.92,
+      "middle": 0.5,
+      "place": [
+        111.88,
+        384.17
+      ],
+      "units": 39.06
+    },
+    "fluke": {
+      "x": 1142,
+      "y": 1104,
+      "width": 258,
+      "height": 129,
+      "unit": 1.92,
+      "middle": 0.5,
+      "place": [
+        269.79,
+        384.17
+      ],
+      "units": 67.19
+    },
+    "orca": {
+      "x": 875,
+      "y": 1250,
+      "width": 261,
+      "height": 120,
+      "unit": 1.92,
+      "middle": 0.5,
+      "place": [
+        405.21,
+        384.17
+      ],
+      "units": 62.5
+    },
+    "beluga": {
+      "x": 214,
+      "y": 1969,
+      "width": 178,
+      "height": 30,
+      "unit": 1.92,
+      "middle": 0.5,
+      "place": [
+        561.04,
+        384.17
+      ],
+      "units": 15.62
+    },
+    "woman1": {
+      "x": 215,
+      "y": 361,
+      "width": 137,
+      "height": 209,
+      "unit": 3.5999999999999996,
+      "middle": 0.5,
+      "place": [
+        44.38,
+        75.0
+      ],
+      "units": 58.06
+    },
+    "woman2": {
+      "x": 356,
+      "y": 361,
+      "width": 57,
+      "height": 209,
+      "unit": 3.5999999999999996,
+      "middle": 0.5,
+      "place": [
+        97.71,
+        74.58
+      ],
+      "units": 58.06
+    },
+    "fisher1": {
+      "x": 2,
+      "y": 361,
+      "width": 133,
+      "height": 217,
+      "unit": 3.5999999999999996,
+      "middle": 0.504,
+      "place": [
+        163.12,
+        75.0
+      ],
+      "units": 60.28
+    },
+    "fisher2": {
+      "x": 1309,
+      "y": 2,
+      "width": 97,
+      "height": 218,
+      "unit": 3.5999999999999996,
+      "middle": 0.43,
+      "place": [
+        227.92,
+        75.0
+      ],
+      "units": 60.56
+    },
+    "boy1": {
+      "x": 812,
+      "y": 935,
+      "width": 276,
+      "height": 164,
+      "unit": 3.5999999999999996,
+      "middle": 0.82,
+      "place": [
+        316.25,
+        75.0
+      ],
+      "units": 45.56
+    },
+    "boy2": {
+      "x": 2,
+      "y": 935,
+      "width": 223,
+      "height": 165,
+      "unit": 3.5999999999999996,
+      "middle": 0.891,
+      "place": [
+        438.96,
+        74.58
+      ],
+      "units": 45.83
+    },
+    "scientist1": {
+      "x": 417,
+      "y": 361,
+      "width": 132,
+      "height": 208,
+      "unit": 3.5999999999999996,
+      "middle": 0.5,
+      "place": [
+        546.25,
+        75.0
+      ],
+      "units": 57.78
+    },
+    "scientist2": {
+      "x": 139,
+      "y": 361,
+      "width": 72,
+      "height": 211,
+      "unit": 3.5999999999999996,
+      "middle": 0.5,
+      "place": [
+        603.75,
+        74.58
+      ],
+      "units": 58.61
+    },
+    "scientistHolds": {
+      "x": 692,
+      "y": 2,
+      "width": 79,
+      "height": 247,
+      "unit": 3.5999999999999996,
+      "middle": 0.556,
+      "place": [
+        60.62,
+        195.83
+      ],
+      "units": 68.61
+    },
+    "balloon": {
+      "x": 775,
+      "y": 2,
+      "width": 155,
+      "height": 233,
+      "unit": 2.64,
+      "middle": 0.497,
+      "place": [
+        187.71,
+        192.5
+      ],
+      "units": 88.26
+    },
+    "snowmobile": {
+      "x": 553,
+      "y": 361,
+      "width": 338,
+      "height": 191,
+      "unit": 3.36,
+      "middle": 0.5,
+      "place": [
+        338.33,
+        190.42
+      ],
+      "units": 56.85
+    },
+    "snowVehicle": {
+      "x": 934,
+      "y": 2,
+      "width": 371,
+      "height": 229,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        530.21,
+        191.67
+      ],
+      "units": 95.42
+    },
+    "sled1": {
+      "x": 2,
+      "y": 1380,
+      "width": 574,
+      "height": 119,
+      "unit": 2.64,
+      "middle": 0.5,
+      "place": [
+        153.75,
+        273.33
+      ],
+      "units": 45.08
+    },
+    "sled2": {
+      "x": 2,
+      "y": 1250,
+      "width": 587,
+      "height": 126,
+      "unit": 2.64,
+      "middle": 0.5,
+      "place": [
+        478.96,
+        277.08
+      ],
+      "units": 47.73
+    },
+    "motorBoat": {
+      "x": 580,
+      "y": 1380,
+      "width": 310,
+      "height": 118,
+      "unit": 1.44,
+      "middle": 0.5,
+      "place": [
+        160.83,
+        373.33
+      ],
+      "units": 81.94
+    },
+    "plane": {
+      "x": 236,
+      "y": 582,
+      "width": 468,
+      "height": 173,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        457.08,
+        375.42
+      ],
+      "units": 72.08
+    },
+    "cloudTower": {
+      "x": 895,
+      "y": 361,
+      "width": 522,
+      "height": 177,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        209.79,
+        113.33
+      ],
+      "units": 73.75
+    },
+    "cloudRagged": {
+      "x": 593,
+      "y": 1250,
+      "width": 278,
+      "height": 124,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.08,
+        113.33
+      ],
+      "units": 51.67
+    },
+    "streakLong": {
+      "x": 2,
+      "y": 1912,
+      "width": 373,
+      "height": 53,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        139.79,
+        192.92
+      ],
+      "units": 22.08
+    },
+    "streakMiddle": {
+      "x": 1074,
+      "y": 1912,
+      "width": 262,
+      "height": 40,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        372.71,
+        186.67
+      ],
+      "units": 16.67
+    },
+    "streakShort": {
+      "x": 2,
+      "y": 1969,
+      "width": 208,
+      "height": 36,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        551.88,
+        190.0
+      ],
+      "units": 15.0
+    },
+    "cloudSoft": {
+      "x": 1046,
+      "y": 1727,
+      "width": 202,
+      "height": 87,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        136.46,
+        270.0
+      ],
+      "units": 36.25
+    },
+    "cloudLow": {
+      "x": 1252,
+      "y": 1727,
+      "width": 173,
+      "height": 76,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        342.29,
+        270.42
+      ],
+      "units": 31.67
+    },
+    "cloudTiny": {
+      "x": 379,
+      "y": 1912,
+      "width": 119,
+      "height": 53,
+      "unit": 2.4,
+      "middle": 0.5,
+      "place": [
+        522.71,
+        266.67
+      ],
+      "units": 22.08
+    }
+  }
+}

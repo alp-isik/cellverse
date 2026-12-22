@@ -216,8 +216,9 @@ def describe(p):
     p.set(hills, 'rock')
     p.away[hills] = np.clip(40 - 0.16 * (sheet_y - 330), 12.6, 40)[hills]
     # At the left there are none: far behind the lake lies the plain where a big city stands.
-    behind_lake = hills & (sheet_x < 640)
-    p.away[behind_lake] = np.where(sheet_y < 471, 44, 30)[behind_lake]
+    behind_lake = np.clip((720 - sheet_x) / 220, 0, 1) * hills
+    plain = np.where(sheet_y < 471, 44, 30)
+    p.away += (plain - p.away) * behind_lake
     # Down to the plain they become ground, with no line between them.
     to_plain = np.clip((sheet_y - 430) / 70, 0, 1)
     p.snow_late[hills] = (-0.25 - 0.49 * to_plain)[hills]

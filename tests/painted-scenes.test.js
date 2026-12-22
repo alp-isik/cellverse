@@ -11,6 +11,7 @@ import {
   hasRiceLandAt,
   hasSavannaAt,
   hasSteppeAt,
+  hasTundraAt,
 } from "../src/place/climate.js";
 import { getLandAt } from "../src/place/land.js";
 import { place } from "../src/place/place.js";
@@ -25,6 +26,7 @@ vi.mock("../src/place/climate.js", async (importOriginal) => ({
   hasRiceLandAt: vi.fn(),
   hasSavannaAt: vi.fn(),
   hasSteppeAt: vi.fn(),
+  hasTundraAt: vi.fn(),
 }));
 vi.mock("../src/place/land.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -55,6 +57,7 @@ describe("getPaintedScene", () => {
     hasRiceLandAt.mockReturnValue(false);
     hasSavannaAt.mockReturnValue(false);
     hasSteppeAt.mockReturnValue(false);
+    hasTundraAt.mockReturnValue(false);
     place.city = { name: "Small", population: 3000 };
   });
 
@@ -230,6 +233,21 @@ describe("getPaintedScene", () => {
     }
     hasGraphicsCard.mockReturnValue(false);
     expect(getViewOf("winter")).toBe("lake");
+  });
+
+  it("shows the tundra before all others: at the sea, by a lake, inland and in a harbour town", () => {
+    hasTundraAt.mockReturnValue(true);
+    hasSteppeAt.mockReturnValue(true);
+    place.city = { name: "Nuuk", population: 18800 };
+    for (const land of [FJORD, FLAT_COAST, BY_A_LAKE, INLAND]) {
+      getLandAt.mockReturnValue(land);
+      for (const name of [...SEASONS, "summer", "summerLake"]) {
+        expect(getViewOf(name)).toBe("tundra");
+      }
+    }
+    hasGraphicsCard.mockReturnValue(false);
+    expect(getViewOf("winter")).toBe("lake");
+    expect(getViewOf("summer")).toBe(null);
   });
 
   it("shows the oasis in the 4 scenes of a hot desert, also in a big city by the sea", () => {

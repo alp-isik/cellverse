@@ -18,6 +18,7 @@ import {
   isRiceLandWith,
   isSavannaWith,
   isSteppeWith,
+  isTundraWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "../src/place/climate-rules.js";
@@ -534,6 +535,31 @@ describe("isHighLandWith", () => {
     const { laPaz, kashgar } = PLACES;
     expect(isHighLandWith(laPaz.temperatures, null, laPaz.at)).toBe(true);
     expect(isHighLandWith(kashgar.temperatures, null, kashgar.at)).toBe(false);
+  });
+});
+
+describe("isTundraWith", () => {
+  // From the climate grid too.
+  const PLACES = {
+    nuuk: [64.18, [-11, -11, -9, -3, 2, 7, 9, 9, 5, 0, -6, -9]],
+    longyearbyen: [78.22, [-9, -10, -12, -8, -2, 3, 7, 6, 3, -3, -7, -9]],
+    // A bit too warm in July for the tundra of the climate books, but no tree grows in Norilsk either.
+    norilsk: [69.35, [-27, -25, -17, -10, -2, 11, 15, 11, 5, -7, -21, -22]],
+    mcmurdo: [-77.85, [-4, -9, -17, -22, -21, -24, -26, -24, -24, -17, -10, -4]],
+    tromso: [69.65, [-6, -5, -2, 2, 7, 10, 13, 12, 10, 4, 0, -3]],
+    reykjavik: [64.14, [1, 1, 2, 4, 7, 11, 12, 12, 9, 6, 3, 0]],
+    yakutsk: [62.03, [-37, -33, -18, -2, 9, 17, 20, 16, 6, -6, -26, -36]],
+    // As cold as the tundra, but it is a high mountain near the equator.
+    laRinconada: [-14.63, [3, 3, 3, 3, 2, 1, 1, 1, 2, 3, 4, 3]],
+  };
+
+  it("finds the tundra near both poles, not in Tromsø, Reykjavik, Yakutsk or the Andes", () => {
+    const found = Object.entries(PLACES)
+      .filter(([, [latitude, temperatures]]) =>
+        isTundraWith(temperatures, null, { latitude, longitude: 0 }),
+      )
+      .map(([name]) => name);
+    expect(found).toEqual(["nuuk", "longyearbyen", "norilsk", "mcmurdo"]);
   });
 });
 

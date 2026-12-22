@@ -94,6 +94,7 @@ Entries 1 to 25 are in [entries-01-25.md](entries-01-25.md), and 26 to 37 in [en
 | 86  | 2026-12-22 | [Skylines that belong to the land](#86-skylines-that-belong-to-the-land)                                                    |
 | 87  | 2026-12-22 | [The wide steppe](#87-the-wide-steppe)                                                                                      |
 | 88  | 2026-12-22 | [A pass at 4000 meters](#88-a-pass-at-4000-meters)                                                                          |
+| 89  | 2026-12-22 | [The coast of the ice](#89-the-coast-of-the-ice)                                                                            |
 
 ## 38. Public on GitHub, and bug fixes
 
@@ -707,3 +708,19 @@ The winter pine through its versions: the first one, then strokes, a pine like a
 - Changed: high places in the Andes and in Tibet show it in every season, also a big city and a town by a lake, like Puno. They had a park with spruces or a green valley with cows before.
 - Fixed: at night an owl called and crickets sang in every painted view. Up here only the wind is left.
 - Learned: 2 lands far apart can share one painting, when it holds only what both have. The house, the animals and the flags are pieces that the place picks.
+
+## 89. The coast of the ice
+
+![Nuuk in July, Longyearbyen in the polar night, and the coast of Antarctica in January](images/89-tundra.png)
+
+- Added: a painted coast of the tundra: a big bay, a low headland with a few houses, moss, cotton grass and 3 boulders with orange lichen.
+- Added: a sea that freezes. Single floes drift, then they lie side by side, and at last one white field goes up to the horizon. It follows the frost of the place: Utqiagvik is closed until June, and Nuuk stays open all winter.
+- Added: the far side of the bay is the one of the place: mountains with a glacier, the ice cliff of Antarctica, or only the horizon. Icebergs drift by in some days, and one of them is an arch.
+- Added: northern and southern lights with their green light on the snow, also at noon in the polar night of Svalbard.
+- Added: life near each pole, never mixed. Reindeer, foxes, whales, musk oxen, sled dogs and a polar bear in the north, each only where it lives. Small penguins that jump into the water, emperors on the winter ice and orcas in the south.
+- Added: a scientist who lets a weather balloon go, every day at the same hours.
+- Added: a skyline for Norilsk, on the far shore of its lake.
+- Changed: far in the north and the south, the nights of early summer do not get dark any more. The sky follows the height of the sun, like in the polar night.
+- Changed: Nuuk, Longyearbyen, Utqiagvik and Antarctica had a beach with dunes or a fjord with a lighthouse before.
+- Learned: a far coast can be a picture of its own. So one bay is right for Greenland, Alaska and Antarctica.
+- Learned: one number for the ice is enough. The cells of a pattern become floes, and the number says how many there are and how wide the gaps between them are.

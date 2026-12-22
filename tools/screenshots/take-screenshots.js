@@ -182,6 +182,39 @@ function getPaintedCases() {
   add("highland-tibet-snow", { ...tibet, date: "2026-11-15", hour: 11, weather: "snow" });
   add("highland-kashgar", { ...oasisTown, date: "2026-05-10", hour: 15 });
   add("highland-la-paz", { ...puna, date: "2026-06-10", hour: 20, skyline: "BO/La Paz" });
+  // The tundra near both poles, with the real climate, water and sun of each place.
+  const coast = { view: "tundra", population: 5000 };
+  const nuuk = { ...coast, at: "64.18,-51.72", zone: "America/Nuuk", place: "GL/Nuuk" };
+  const svalbard = {
+    ...coast,
+    at: "78.22,15.64",
+    zone: "Arctic/Longyearbyen",
+    place: "NO/Longyearbyen",
+  };
+  const alaska = {
+    ...coast,
+    at: "71.29,-156.79",
+    zone: "America/Anchorage",
+    place: "US/Utqiagvik",
+  };
+  const casey = { ...coast, at: "-66.28,110.53", zone: "Antarctica/Casey", place: "AQ/Casey" };
+  const norilsk = { view: "tundra", at: "69.35,88.2", zone: "Asia/Krasnoyarsk" };
+  add("tundra-summer", { ...nuuk, date: "2026-07-10", hour: 13 });
+  add("tundra-white-night", { ...nuuk, date: "2026-06-15", hour: 0.5 });
+  add("tundra-autumn", { ...nuuk, date: "2026-09-05", hour: 16 });
+  add("tundra-rain", { ...nuuk, date: "2026-08-20", hour: 14, weather: "rain" });
+  add("tundra-fog", { ...nuuk, date: "2026-10-20", hour: 10, weather: "fog" });
+  add("tundra-overcast", { ...nuuk, date: "2026-05-10", hour: 12, weather: "overcast" });
+  add("tundra-pixel", { ...nuuk, date: "2026-07-10", hour: 15, quality: "pixel" });
+  add("tundra-midnight-sun", { ...svalbard, date: "2026-06-20", hour: 0 });
+  add("tundra-polar-night", { ...svalbard, date: "2026-12-01", hour: 20 });
+  add("tundra-polar-noon", { ...svalbard, date: "2026-11-20", hour: 12 });
+  add("tundra-floes", { ...svalbard, date: "2026-04-25", hour: 2 });
+  add("tundra-sea-ice", { ...alaska, date: "2026-03-10", hour: 13, seconds: 600 });
+  add("tundra-snow", { ...alaska, date: "2026-03-10", hour: 13, weather: "snow", wind: 35 });
+  add("tundra-antarctica", { ...casey, date: "2026-01-10", hour: 11, seconds: 13 });
+  add("tundra-southern-lights", { ...casey, date: "2026-07-20", hour: 22 });
+  add("tundra-norilsk", { ...norilsk, date: "2026-08-20", hour: 15, skyline: "RU/Norilsk" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

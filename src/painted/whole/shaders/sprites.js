@@ -42,7 +42,10 @@ ${MODES}
 in vec2 vSheet, vIn, vAt;
 flat in vec4 vLook, vTurn, vBox;
 out vec4 color;
-uniform sampler2D uSheet, uFigures, uPalettes;
+uniform sampler2D uSheet, uFigures, uPalettes, uMask;
+// A mirror image shows only on the pixels of water, for big things that float beside a shore.
+uniform bool uMirrorOnWater;
+uniform float uScale;
 uniform vec3 uCloudDark, uCloudMiddle, uCloudLight, uSkyTop;
 
 // A figure holds numbers, and a row of the palettes has their colors. Gives the color of one number, or nothing.
@@ -76,6 +79,7 @@ void main() {
     color = vec4(vBox.rgb * light * alpha, 0.0);
     return;
   }
+  if (mode == IS_MIRROR && uMirrorOnWater && int(texelFetch(uMask, ivec2(vAt * uScale), 0).r * 255.0 + 0.5) != WATER) discard;
   vec4 own = vec4(0.0);
   // The sheet has its colors in several sizes: how much of it lies under one pixel says which one fits.
   vec2 size = vec2(textureSize(uSheet, 0));

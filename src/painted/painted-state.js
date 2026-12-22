@@ -18,6 +18,7 @@ import { getStrike } from "../world/weather/thunder.js";
 import { getShownWeatherKind, getWeatherLook } from "../world/weather/weather.js";
 import { getWindSpeed, getWindTravel, isTooStormyToBeOut } from "../world/weather/wind.js";
 import { getDrift } from "./engine/depth.js";
+import { clamp } from "./engine/math.js";
 import { getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
 import {
@@ -29,6 +30,7 @@ import {
   getSeasonShare,
   getStage,
   getSteppeYear,
+  getTundraYear,
 } from "./season-stage.js";
 
 // One step of the drawn world is 2 units of a painted view.
@@ -114,6 +116,16 @@ function getPaintedStage(view, season, { month, dayShare }) {
     const year = getHighLandYear(temperatures, monthRain, place, month, dayShare);
     return { ...year, snowfall: Math.max(year.snowfall, freshSnow) };
   }
+  if (view.isTundra) {
+    const temperatures = getMonthTemperaturesAt(place.latitude, place.longitude);
+    if (temperatures === null) {
+      return { at: SUMMER, snowfall: freshSnow };
+    }
+    const { latitude, longitude } = place;
+    const isSea = getShownWaterKind() === "sea";
+    const year = getTundraYear(temperatures, { latitude, longitude, isSea }, month, dayShare);
+    return { ...year, snowfall: Math.max(year.snowfall, freshSnow) };
+  }
   if (view.isWarmAllYear) {
     return {
       at: season === "winter" ? WARM_WINTER : SUMMER,
@@ -149,13 +161,20 @@ function getPaintedStage(view, season, { month, dayShare }) {
   };
 }
 
-// The northern lights show on dark, clear winter nights near the poles.
-function getAurora(season, { colors }, look) {
+// The sky is dark enough for the northern lights when the sun is this many degrees under the horizon: from the first
+// number on they show, and at the second one they are as bright as they get.
+const DARK_FROM = 6;
+const DARK_AT = 12;
+
+// The northern lights show on dark, clear winter nights near the poles. In the tundra it is dark enough from late summer on,
+// and in the polar night also by day.
+function getAurora(view, season, { colors, sunHeight }, look) {
   const isWinter = season === "winter" || season === "mildWinter";
-  if (!isWinter || !isAuroraPlace(place.latitude)) {
+  if (!(isWinter || view.isTundra) || !isAuroraPlace(place.latitude)) {
     return 0;
   }
-  return colors.starBrightness * (1 - look.cloudCover);
+  const dark = view.isTundra ? clamp((-sunHeight - DARK_FROM) / (DARK_AT - DARK_FROM)) : 1;
+  return colors.starBrightness * (1 - look.cloudCover) * dark;
 }
 
 // The lightning of a storm, in units: { x, seed, fade, flash }, or null between two strikes.
@@ -206,12 +225,14 @@ export function getPaintedState({ view, season }, sky, worldSeconds) {
     // Which trees grow by the sea at the place: "palms", "stonePines", "leafyTrees" or "birch".
     trees: getPlaceBeachTrees(),
     place: { latitude: place.latitude, longitude: place.longitude },
+    // The water near the place: "sea", "lake", "river" or "none".
+    waterKind: getShownWaterKind(),
     // Another place and another weather come over the picture like another season.
     placeKey: [place.latitude, place.longitude, getShownWeatherKind()].join(" "),
     weather: getPaintedWeather(look, getWindSpeed(), isTooStormyToBeOut()),
     time,
     cloudTravel: getWindTravel(worldSeconds) + (clockStart % 100000),
-    aurora: getAurora(season, paintedSky, look),
+    aurora: getAurora(view, season, paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
     // Only a view with a far shore has a place for the city.
     city: view.city === undefined ? null : getPaintedCity(view, sky.skyColors),

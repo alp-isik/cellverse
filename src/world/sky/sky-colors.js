@@ -93,6 +93,25 @@ function getPolarSkyColors(hour, sunTimes) {
   return mixColorSets(SKY_COLORS.day, SKY_COLORS.dusk, lowSunShare);
 }
 
+// From this many degrees of latitude on, the nights of early and late summer never get dark: the sun is only a little under
+// the horizon.
+const WHITE_NIGHT_LATITUDE = 62;
+// The light of the evening turns into the light of the morning over this many hours around midnight.
+const MIDNIGHT_FADE_HOURS = 3;
+
+// The colors of the night. Near the poles they follow the height of the sun, like in a polar night.
+function getNightColors(hour, sunTimes) {
+  const share = Math.max(0, 1 + getSunHeight(hour, sunTimes) / TWILIGHT_DEGREES);
+  if (Math.abs(sunTimes.latitude) < WHITE_NIGHT_LATITUDE || share === 0) {
+    return SKY_COLORS.night;
+  }
+  const hoursFromNoon = getHoursFromNoon(hour, sunTimes);
+  const pastMidnight = hoursFromNoon > 0 ? hoursFromNoon - 12 : hoursFromNoon + 12;
+  const morning = Math.min(1, Math.max(0, 0.5 + pastMidnight / MIDNIGHT_FADE_HOURS));
+  const twilight = mixColorSets(SKY_COLORS.dusk, SKY_COLORS.dawn, morning);
+  return mixColorSets(SKY_COLORS.night, twilight, Math.min(1, share));
+}
+
 // Returns the sky colors for an hour. Near a change, such as dusk to night,
 // it mixes the two color sets, so the change is slow and smooth.
 export function getSkyColors(hour, sunTimes) {
@@ -109,15 +128,16 @@ export function getSkyColors(hour, sunTimes) {
     { hoursFromNoon: halfDay + TWILIGHT_HOURS, from: "dusk", to: "night" },
   ];
 
+  const sets = { ...SKY_COLORS, night: getNightColors(hour, sunTimes) };
   for (const change of changes) {
     const fadeStart = change.hoursFromNoon - SKY_FADE_HOURS / 2;
     const fadeEnd = change.hoursFromNoon + SKY_FADE_HOURS / 2;
     if (hoursFromNoon >= fadeStart && hoursFromNoon < fadeEnd) {
       const amount = (hoursFromNoon - fadeStart) / SKY_FADE_HOURS;
-      return mixColorSets(SKY_COLORS[change.from], SKY_COLORS[change.to], amount);
+      return mixColorSets(sets[change.from], sets[change.to], amount);
     }
   }
-  return SKY_COLORS[getTimeOfDay(hour, sunTimes)];
+  return sets[getTimeOfDay(hour, sunTimes)];
 }
 
 export function drawSky(skyColors) {

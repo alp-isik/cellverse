@@ -5,6 +5,7 @@
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments } from "../../life/moments.js";
+import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
@@ -12,7 +13,6 @@ import { drawClouds } from "../../whole/clouds.js";
 import { drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { getJourney } from "../../whole/journey.js";
-import { MODE } from "../../whole/kinds.js";
 import { drawKite } from "../../whole/kite.js";
 import { drawPercher } from "../../whole/percher.js";
 import { drawShower } from "../../whole/shower.js";
@@ -477,31 +477,6 @@ export function makeLife({ stage, art, screen }) {
     floor.draw("foxJumps", { x, foot, side: isBack ? -side : side, up }, now);
   }
 
-  // The wind blows loose snow over the ground in long low streaks.
-  function drawBlowingSnow({ time, weather, season, getWind, hour }) {
-    const power = step(season.snow, 0.2, 0.6) * step(weather.wind, 0.7, 1.7);
-    if (power === 0) {
-      return;
-    }
-    for (let i = 0; i < 40; i++) {
-      const foot = 266 + 84 * getRandom(i, 111) ** 1.6;
-      const meter = floor.getMeter(foot);
-      const way = 900;
-      const speed = (4 + 5 * weather.wind) * meter;
-      const x = ((getRandom(i, 112) * way + time * speed) % way) - 130;
-      stage.add({
-        piece: i % 3 === 0 ? "streakLong" : "streakMiddle",
-        x,
-        foot: foot + 1.5 * Math.sin(time * 1.7 + i),
-        far: floor.getFar(foot),
-        mode: MODE.cloud,
-        size: 0.05 + 0.017 * meter,
-        stretch: 0.7,
-        alpha: 0.5 * power * clamp(0.2 + getWind(x)) * (1 - 0.5 * hour.night),
-      });
-    }
-  }
-
   function drawVillage(now) {
     const { clock, season, hour } = now;
     const cooks = [7, 12, 18.6].some((at) => Math.abs(clock - at) < 1);
@@ -616,7 +591,7 @@ export function makeLife({ stage, art, screen }) {
       const getLook = (y) => ({ far: floor.getFar(y + 4), size: 0.35 + 0.005 * (y - 280) });
       drawButterflies(stage, { flowers: FLOWERS, count: 3, getLook }, now);
     }
-    drawBlowingSnow(now);
+    drawBlowingSnow(stage, floor, { top: 266, bottom: 350 }, now);
     const rumble = drawEvents(now, home);
     const isSpring = season.at < 0.75;
     const heat = step(clock, 10, 12.5) * (1 - step(clock, 16.5, 18.5)) * (1 - weather.cover);

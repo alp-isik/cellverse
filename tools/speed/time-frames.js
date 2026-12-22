@@ -75,6 +75,7 @@ const RAINFOREST = { view: "rainforest", climate: "amazon" };
 const HILLS = { view: "hills", climate: "drysummer" };
 const STEPPE = { view: "steppe", climate: "steppe" };
 const HIGHLAND = { view: "highland", climate: "coldsteppe" };
+const TUNDRA = { view: "tundra", climate: "polar" };
 const DESERT = { view: "desert", climate: "desert" };
 
 // The painted views (see src/painted/). The last case changes the season in the middle of the frames.
@@ -132,6 +133,12 @@ const PAINTED_CASES = [
   {
     name: "highland snow",
     values: { ...HIGHLAND, date: "2026-01-15", hour: 11, weather: "snow", wind: 30 },
+  },
+  { name: "tundra summer", values: { ...TUNDRA, date: "2026-07-10", hour: 13 } },
+  { name: "tundra ice", values: { ...TUNDRA, date: "2026-03-10", hour: 13 } },
+  {
+    name: "tundra polar night",
+    values: { ...TUNDRA, date: "2026-12-20", hour: 22, weather: "snow", wind: 30 },
   },
 ].map(({ name, values }) => ({ name, values: { painted: "on", view: "lake", ...values } }));
 

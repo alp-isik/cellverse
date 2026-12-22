@@ -26,6 +26,7 @@ import {
   isRiceLandWith,
   isSavannaWith,
   isSteppeWith,
+  isTundraWith,
   isWeatherPossibleWith,
   pickSeasonOfEachMonth,
 } from "./climate-rules.js";
@@ -76,6 +77,12 @@ const TEST_CLIMATES = {
     temperatures: [-22.4, -18.4, -7.1, 2.7, 9.7, 16.2, 18.5, 15.9, 9.3, 0.4, -11.8, -19.7],
     snowDays: [1, 1.5, 2.4, 2.2, 2.7, 0.1, 0, 0, 1.2, 2.3, 3, 1.3],
     rain: [4, 4, 12, 16, 36, 52, 68, 64, 36, 16, 12, 4],
+  },
+  // Utqiagvik in the grid: the tundra by a sea that is ice for 8 months.
+  polar: {
+    temperatures: [-22, -21, -20, -14, -4, 3, 6, 5, 2, -3, -12, -21],
+    snowDays: [3, 4, 3, 3, 3, 2, 1, 1, 4, 6, 6, 4],
+    rain: [12, 16, 12, 8, 20, 24, 40, 40, 32, 28, 24, 16],
   },
   mild: {
     temperatures: [6.5, 6.7, 9.0, 11.7, 18.0, 22.0, 24.6, 25.2, 21.3, 16.9, 11.9, 7.5],
@@ -406,6 +413,11 @@ export function hasHighLandAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, (temperatures, rain, spot) =>
     isHighLandWith(temperatures, rain, { ...spot, heightM }),
   );
+}
+
+// True when the place lies in the tundra or in the ice near a pole. False while its climate is not known.
+export function hasTundraAt(latitude, longitude) {
+  return passesRuleAt(latitude, longitude, isTundraWith);
 }
 
 // True when rice grows on flooded fields at the place, all year warm. False while its climate is not known.

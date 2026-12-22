@@ -564,6 +564,28 @@ export function isHighLandWith(monthTemperatures, monthRain, place) {
   return yearRain < COLD_DESERT_RAIN * getDryLimitMm(monthTemperatures, monthRain);
 }
 
+// The tundra lies north of the last tree, and the bare coasts of the south have the same frost: the ground stays frozen
+// under a short, cool summer. The warmest month is under TUNDRA_WARMEST_UNDER, or a bit warmer where the year is very cold,
+// like in Norilsk. High mountains have such months too, so it is only this far from the equator, in degrees.
+const TUNDRA_LATITUDE = 50;
+const TUNDRA_WARMEST_UNDER = 12.6;
+const TUNDRA_YEAR_UNDER = 1;
+const COLD_TUNDRA_WARMEST_UNDER = 15.3;
+const COLD_TUNDRA_YEAR_UNDER = -4;
+
+// True when these month means make tundra or ice at a place, like Nuuk, Longyearbyen, Utqiagvik or McMurdo.
+export function isTundraWith(monthTemperatures, monthRain, place) {
+  if (Math.abs(place.latitude) < TUNDRA_LATITUDE) {
+    return false;
+  }
+  const warmest = Math.max(...monthTemperatures);
+  const year = getYearMean(monthTemperatures);
+  return (
+    (warmest < TUNDRA_WARMEST_UNDER && year < TUNDRA_YEAR_UNDER) ||
+    (warmest < COLD_TUNDRA_WARMEST_UNDER && year < COLD_TUNDRA_YEAR_UNDER)
+  );
+}
+
 // A forest of old oaks with moss and ferns, like in Norway, Germany or Japan: warm enough in summer, not hot all year,
 // not the cold taiga with its thin spruces, and with rain enough for big trees.
 const LEAFY_WARMEST_FROM = 14;

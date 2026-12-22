@@ -11,6 +11,7 @@ import {
   getSeasonShare,
   getStage,
   getSteppeYear,
+  getTundraYear,
 } from "../src/painted/season-stage.js";
 
 // The months of a place like Oslo: winter from November to March, summer from June to August.
@@ -267,5 +268,65 @@ describe("getHighLandYear", () => {
     expect(getMiddle(LEH, 0).snowfall).toBeGreaterThan(0);
     expect(getMiddle(LEH, 0).snowfall).toBeLessThan(0.3);
     expect(getMiddle(LA_PAZ, 6).snowfall).toBe(0);
+  });
+});
+
+describe("getTundraYear", () => {
+  // From the climate grid, like in climate.test.js.
+  const UTQIAGVIK = [
+    [-22, -21, -20, -14, -4, 3, 6, 5, 2, -3, -12, -21],
+    { latitude: 71.29, longitude: -156.79, isSea: true },
+  ];
+  const NUUK = [
+    [-11, -11, -9, -3, 2, 7, 9, 9, 5, 0, -6, -9],
+    { latitude: 64.18, longitude: -51.72, isSea: true },
+  ];
+  const CASEY = [
+    [-1, -3, -7, -11, -13, -14, -14, -14, -13, -10, -5, -1],
+    { latitude: -66.28, longitude: 110.53, isSea: true },
+  ];
+  const VOSTOK = [
+    [-33, -43, -54, -60, -60, -61, -62, -61, -60, -52, -40, -32],
+    { latitude: -78.46, longitude: 106.84, isSea: false },
+  ];
+  const getMiddle = (place, month) => getTundraYear(...place, month, 0.5);
+
+  it("closes the sea of Utqiagvik from winter to June, and opens it in July", () => {
+    expect(getMiddle(UTQIAGVIK, 0).frost).toBe(1);
+    expect(getMiddle(UTQIAGVIK, 4).frost).toBe(1);
+    expect(getMiddle(UTQIAGVIK, 5).frost).toBeGreaterThan(0.3);
+    expect(getMiddle(UTQIAGVIK, 7).frost).toBe(0);
+  });
+
+  it("keeps the harbour of Nuuk open all winter", () => {
+    for (let month = 0; month < 12; month++) {
+      expect(getMiddle(NUUK, month).frost).toBe(0);
+    }
+  });
+
+  it("brings ice to the east of Greenland, which is not colder than Nuuk", () => {
+    const tasiilaq = { latitude: 65.61, longitude: -37.64, isSea: true };
+    expect(getTundraYear(NUUK[0], tasiilaq, 1, 0.5).frost).toBeGreaterThan(0.5);
+    expect(getTundraYear(NUUK[0], tasiilaq, 7, 0.5).frost).toBe(0);
+  });
+
+  it("is white in winter, green in July and red in September in the north", () => {
+    expect(getMiddle(NUUK, 0).snowfall).toBe(1);
+    expect(getMiddle(NUUK, 6)).toMatchObject({ snowfall: 0, at: 1 });
+    expect(getMiddle(NUUK, 8).at).toBeGreaterThan(1.8);
+  });
+
+  it("opens the coast of Antarctica in January, and leaves some snow there", () => {
+    expect(getMiddle(CASEY, 0).frost).toBeLessThan(0.2);
+    expect(getMiddle(CASEY, 0).snowfall).toBeGreaterThan(0.4);
+    expect(getMiddle(CASEY, 0).snowfall).toBeLessThan(0.7);
+    expect(getMiddle(CASEY, 6).frost).toBe(1);
+  });
+
+  it("never opens the ice in the middle of Antarctica", () => {
+    for (let month = 0; month < 12; month++) {
+      expect(getMiddle(VOSTOK, month).frost).toBe(1);
+      expect(getMiddle(VOSTOK, month).snowfall).toBeGreaterThan(1);
+    }
   });
 });

@@ -259,3 +259,74 @@ export function getHighLandYear(
     snowfall: toStep(clamp(-temperature / 4) * (LEAST_HIGH_SNOW + (1 - LEAST_HIGH_SNOW) * deep)),
   };
 }
+
+// Snow lies in the tundra when a month is colder than this, and covers all SNOW_FULL_BELOW degrees C further down.
+const SNOW_BELOW = 1.5;
+const SNOW_FULL_BELOW = 5;
+// On the coast of Antarctica much of it stays all summer.
+const ANTARCTICA_BELOW = -60;
+const ANTARCTIC_SUMMER_SNOW = 0.42;
+// Far from the sea, ice covers every rock.
+const ICE_CAP_SNOW = 1.2;
+// How fast the ice of the sea or of a lake comes and goes, by the mean of a month in degrees C: it starts under from, is a
+// whole field at full, and loses a share of melt for each degree over warm.
+const SEA_FROST = { from: 5, full: 12, warm: -2, melt: 12 };
+const LAKE_FROST_NORTH = { from: 1, full: 8, warm: 0, melt: 10 };
+// Antarctica has the sun for 24 hours, and its ice breaks in a summer that is still under zero.
+const SOUTH_WARM = -6;
+// Warm water from the south keeps some coasts open: Nuuk all winter, most of Disko Bay and the west of Svalbard. hold: how
+// much ice comes there at most.
+const WARM_CURRENTS = [
+  { south: 59, north: 67.2, west: -56, east: -46, hold: 0 },
+  { south: 67.2, north: 71.5, west: -56, east: -49, hold: 0.6 },
+  { south: 76, north: 81, west: 5, east: 35, hold: 0.3 },
+];
+// The current along the east of Greenland brings ice from the far north, as soon as it freezes there: so much of it.
+const ICE_CURRENT = { south: 59, north: 84, west: -43, east: -12, brings: 0.55 };
+// The leaves of the dwarf birch are red when the summer is over.
+const RED = 2.1;
+// So many degrees C under the warmest month, all of them are.
+const RED_UNDER = 4.5;
+const FRESH = 0.3;
+
+// The ice of each month, from 0 to 1. It grows in the frost, and the last ice of a long winter needs months to go.
+function getIceMonths(monthTemperatures, { from, full, melt }, warm) {
+  const ice = new Array(12).fill(0);
+  // The second round knows how the last year ended.
+  for (let step = 0; step < 24; step++) {
+    const at = step % 12;
+    const temperature = monthTemperatures[at];
+    const grown = getShare(-temperature, { from, full });
+    const left = ice[(at + 11) % 12] - Math.max(0, temperature - warm) / melt;
+    ice[at] = clamp(Math.max(grown, left));
+  }
+  return ice;
+}
+
+// The year near a pole: { at, frost, snowfall }. at goes from fresh green (0.3) over summer (1) to red leaves (2.1), frost
+// says how much of the water is ice, and snowfall how much snow lies. isSea: the water of the place is the sea. month counts
+// from 0, and dayShare is how much of it has passed.
+export function getTundraYear(monthTemperatures, { latitude, longitude, isSea }, month, dayShare) {
+  const now = month + dayShare;
+  const get = (values, when = now) => mixMonths((index) => values[((index % 12) + 12) % 12], when);
+  const toStep = (value) => Math.round(value / STEP) * STEP;
+  const temperature = get(monthTemperatures);
+  const isFalling = get(monthTemperatures, now + 0.3) < get(monthTemperatures, now - 0.3);
+  const warmest = Math.max(...monthTemperatures);
+  const warm = clamp((temperature - 1) / Math.max(1, warmest - 2));
+  const green = clamp((temperature - warmest + RED_UNDER) / (RED_UNDER - 1));
+  const isAntarctica = latitude < ANTARCTICA_BELOW;
+  const course = isSea ? SEA_FROST : LAKE_FROST_NORTH;
+  const ice = getIceMonths(monthTemperatures, course, latitude < 0 ? SOUTH_WARM : course.warm);
+  const isIn = ({ south, north, west, east }) =>
+    isSea && isBetween(latitude, south, north) && isBetween(longitude, west, east);
+  const hold = WARM_CURRENTS.find(isIn)?.hold ?? 1;
+  const brought = isIn(ICE_CURRENT) ? ICE_CURRENT.brings * clamp(-temperature / 3) : 0;
+  const leastSnow = isAntarctica ? ANTARCTIC_SUMMER_SNOW : 0;
+  const snow = clamp((SNOW_BELOW - temperature) / SNOW_FULL_BELOW);
+  return {
+    at: toStep(isFalling ? RED - (RED - 1) * green : FRESH + (1 - FRESH) * warm),
+    frost: toStep(Math.max(brought, get(ice) * hold)),
+    snowfall: isAntarctica && !isSea ? ICE_CAP_SNOW : toStep(Math.max(leastSnow, snow)),
+  };
+}

@@ -4,7 +4,7 @@ The list of scenes that together cover every kind of place in the world. `[x]` i
 
 The groups follow the climate (the Köppen groups, from the offline climate grid), because the climate decides which looks of the year a place has. The water of a place (sea, lake, river or fields, `land/water.js`) and the mountains (`?land=`) already change inside each scene; they are not separate scenes here.
 
-The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe and the high dry land (`src/painted/painted-scenes.js`).
+The scenes are being painted one landscape at a time ([painted-views.md](painted-views.md)). "Painted" stands at the ones that are. The land of the place picks between the lake, the beach, the harbour, the fjord, the valley, the forest, the savanna, the rice steps, the dry hills, the rainforest, the oasis, the steppe, the high dry land and the tundra (`src/painted/painted-scenes.js`).
 
 Last update: 2026-12-22.
 
@@ -64,9 +64,9 @@ Last update: 2026-12-22.
 
 - [ ] Taiga, summer: dark spruce, a river
 - [ ] Taiga, winter: deep snow, polar night
-- [ ] Tundra, summer: moss, low shrubs, lakes
-- [ ] Tundra, winter: wind-blown snow
-- [ ] Ice: a glacier front or sea ice
+- [x] Tundra, summer: moss, cotton grass, a bay with icebergs (painted)
+- [x] Tundra, winter: snow, sea ice, northern lights (painted)
+- [x] Ice: a glacier front, sea ice, the coast of Antarctica (painted)
 
 ## High land (La Paz, Quito, Lhasa, Addis Ababa)
 
