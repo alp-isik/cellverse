@@ -12,6 +12,8 @@ const pageClock = {
   // 1 is normal speed. 60 makes one minute pass every second. 0 stops the clock.
   speed: 1,
 };
+// The page time that the page opened with, or the one of ?hour= (see startAtTestHour).
+let openedAtTime = pageClock.startPageTime;
 
 export function getPageTime() {
   const realTimePassed = Date.now() - pageClock.startRealTime;
@@ -22,6 +24,11 @@ export function getPageTime() {
 export function setPageTime(date) {
   pageClock.startPageTime = date.getTime();
   pageClock.startRealTime = Date.now();
+}
+
+// True once something moved, paused or sped up the time that the page opened with.
+export function isTimeMoved() {
+  return pageClock.startPageTime !== openedAtTime;
 }
 
 // The world clock, in seconds: everything that moves (people, animals, boats, rain, waves, clouds)
@@ -152,6 +159,21 @@ export function getCurrentHour(now) {
   return Math.floor((shownMs - Math.floor(shownMs / MS_PER_DAY) * MS_PER_DAY) / 1000) / 3600;
 }
 
+// An hour counts in whole seconds, so the page time can be a bit off after a jump.
+const NOW_MS = 1500;
+
+// True when the clock shows the hour of this moment at normal speed, also on another date. It compares what the clock says: with
+// summer time, the same hour on another date is not a whole number of days away.
+export function isHourOfNow() {
+  const awayHours = Math.abs(getCurrentHour(getPageTime()) - getCurrentHour(new Date()));
+  return getPageSpeed() === 1 && Math.min(awayHours, 24 - awayHours) * MS_PER_HOUR <= NOW_MS;
+}
+
+// True when the page shows the real date and time.
+export function isRealTime() {
+  return getPageSpeed() === 1 && Math.abs(getPageTime().getTime() - Date.now()) <= NOW_MS;
+}
+
 // Returns a new date at a decimal hour of the same day in the shown time zone, for example 13.5 for
 // 13:30. It counts in UTC with the offset of the shown time zone, so only that zone's clock changes
 // count, not the computer's.
@@ -227,4 +249,5 @@ export function startAtTestHour() {
     return;
   }
   setPageTime(getDateAtHour(new Date(), testHour));
+  openedAtTime = pageClock.startPageTime;
 }

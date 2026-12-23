@@ -6,6 +6,7 @@ import {
   getDateAtHour,
   getPageSpeed,
   getPageTime,
+  isHourOfNow,
   jumpToHour,
   resetPageTime,
   setPageSpeed,
@@ -19,10 +20,6 @@ const dateText = document.getElementById("menu-date");
 const sunTimesText = document.getElementById("menu-sun-times");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
-
-const MS_PER_HOUR = 3600 * 1000;
-// An hour counts in whole seconds, so the page time can be a bit off after a jump.
-const NOW_MS = 1500;
 
 // The speed to go back to after a pause.
 let speedBeforePause = 1;
@@ -71,18 +68,6 @@ function jumpToNow() {
   }
   setSpeed(1);
   jumpToHour(getCurrentHour(new Date()));
-}
-
-// True when the clock shows the hour of this moment at normal speed, also on another date. It compares what the clock says: with
-// summer time, the same hour on another date is not a whole number of days away.
-function isHourOfNow() {
-  const awayHours = Math.abs(getCurrentHour(getPageTime()) - getCurrentHour(new Date()));
-  return getPageSpeed() === 1 && Math.min(awayHours, 24 - awayHours) * MS_PER_HOUR <= NOW_MS;
-}
-
-// True when the page shows the real date and time.
-export function isRealTime() {
-  return getPageSpeed() === 1 && Math.abs(getPageTime().getTime() - Date.now()) <= NOW_MS;
 }
 
 function showSpeed() {

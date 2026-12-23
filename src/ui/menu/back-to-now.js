@@ -2,10 +2,11 @@
 // anything of that is changed. Its room is always there, so nothing jumps.
 
 import { getTestValue, setTestValue } from "../../core/test-values.js";
+import { isRealTime } from "../../core/time.js";
 import { dropChosenScene, hasChosenScene } from "../../painted/painted-scenes.js";
 import { isTourMode } from "../../world/camera.js";
 import { turnToPlace } from "../../world/globe/globe.js";
-import { goToRealTime, isRealTime } from "./time-row.js";
+import { goToRealTime } from "./time-row.js";
 
 const button = document.getElementById("menu-now");
 // What the menu picks, and what only an address can change of the weather.
