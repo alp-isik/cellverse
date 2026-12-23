@@ -12,7 +12,7 @@ useTestPage((newPage) => {
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 const REYKJAVIK = [64.15, -21.94];
-const KHARTOUM = [15.6, 32.5];
+const KHARTOUM = [15.55, 32.53];
 // Nothing but water for 500 km around.
 const ATLANTIC = [45, -32];
 
@@ -41,8 +41,8 @@ describe("a press on the globe", () => {
   it("flies to the town near a finger, with the clock of that place", async () => {
     await openGlobe(PHONE);
     const { x, y } = await getSpot(KHARTOUM);
-    // Beside it, as a finger does.
-    await page.touchscreen.tap(x - 6, y);
+    // Beside it, as a finger does. To the east, because Omdurman is the nearest city to the west.
+    await page.touchscreen.tap(x + 6, y);
     await waitForPlace(/^Khartoum, Sudan$/);
     assert.equal(await isGlobe(), false);
     const minutes = await importInPage(
