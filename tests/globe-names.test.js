@@ -25,6 +25,15 @@ describe("the side of a name", () => {
     expect(isNameLeft({ spot: london, name: "London", isLeft: false }, points, BALL)).toBe(true);
   });
 
+  it("leaves room for the name of a city that is very near, as London and Paris on a phone", () => {
+    const london = { x: 190, y: 340 };
+    const paris = { x: 195, y: 348 };
+    const [phone, points] = [{ x: 195, y: 422, radius: 170 }, [london, paris]];
+    const getBox = (spot, name) =>
+      getNameBox(spot, name, isNameLeft({ spot, name, isLeft: false }, points, phone));
+    expect(isOverlap(getBox(london, "London"), getBox(paris, "Paris"))).toBe(false);
+  });
+
   it("stays when both sides are as good, so it does not jump while the globe turns", () => {
     const spot = { x: 505, y: 300 };
     expect(isNameLeft({ spot, name: "Oslo", isLeft: true }, [spot], BALL)).toBe(true);

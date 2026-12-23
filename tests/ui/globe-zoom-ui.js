@@ -166,50 +166,58 @@ describe("the zoom of the globe", () => {
     );
   });
 
-  it("opens no city when none is near the mouse", async () => {
-    await openGlobe();
-    // The Sahara.
-    const sahara = await getSpot(23, 8);
-    await page.mouse.move(sahara.x, sahara.y);
-    await scroll(-100, 10);
-    await page.waitForTimeout(400);
-    await scroll(-100, 4);
-    assert.equal(await isGlobeInAddress(), true);
-  });
-
-  it("shows more names from near, off each other and off the time", async () => {
-    await openGlobe();
-    const getNames = () =>
-      page.evaluate(() =>
-        [...document.querySelectorAll(".globe-city.named:not([hidden], .name-covered)")].map(
-          (button) => {
-            const { left, right, top, bottom } = button
-              .querySelector(".globe-city-name")
-              .getBoundingClientRect();
-            return { text: button.textContent, left, right, top: top + 6, bottom: bottom - 6 };
-          },
-        ),
+  for (const [name, latitude, longitude] of [
+    ["the Sahara", 23, 8],
+    ["Berlin, a big city with no painting", 52.52, 13.4],
+  ]) {
+    it(`opens nothing over ${name}, and one line says why`, async () => {
+      await openGlobe();
+      const { x, y } = await getSpot(latitude, longitude);
+      await page.mouse.move(x, y);
+      await scroll(-100, 10);
+      await page.waitForTimeout(400);
+      await scroll(-100, 4);
+      await page.waitForFunction(() =>
+        document.getElementById("home-message").textContent.startsWith("No postcard from here yet"),
       );
-    const farNames = await getNames();
-    const rome = await getRome();
-    await page.mouse.move(rome.x, rome.y);
-    await scroll(-100, 4);
-    const names = await getNames();
-    assert.ok(names.length > farNames.length + 3, `${farNames.length} to ${names.length}`);
-    const title = await page.evaluate(() => {
-      const { left, right, top, bottom } = document
-        .getElementById("title-text")
-        .getBoundingClientRect();
-      return { text: "the title", left, right, top, bottom };
+      assert.equal(await isGlobeInAddress(), true);
     });
-    const boxes = [title, ...names];
-    const overlaps = boxes.flatMap((a, i) =>
-      boxes
-        .slice(i + 1)
-        .filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
-        .map((b) => `${a.text} / ${b.text}`),
-    );
-    assert.deepEqual(overlaps, []);
+  }
+
+  it("keeps the names off each other and off the time, from far and from near", async () => {
+    await openGlobe();
+    const getOverlaps = () =>
+      page.evaluate(() => {
+        const getBox = (element, inside) => {
+          const { left, right, top, bottom } = element.getBoundingClientRect();
+          return { left, right, top: top + inside, bottom: bottom - inside };
+        };
+        const names = [
+          ...document.querySelectorAll(".globe-city:not([hidden], .name-covered) .globe-city-name"),
+        ];
+        const boxes = [
+          { text: "the title", ...getBox(document.getElementById("title-text"), 0) },
+          ...names.map((name) => ({ text: name.textContent, ...getBox(name, 6) })),
+        ];
+        const overlaps = boxes.flatMap((a, i) =>
+          boxes
+            .slice(i + 1)
+            .filter(
+              (b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+            )
+            .map((b) => `${a.text} / ${b.text}`),
+        );
+        return { overlaps, names: names.map((name) => name.textContent) };
+      });
+    const paris = await getSpot(48.85, 2.35);
+    await page.mouse.move(paris.x, paris.y);
+    for (const clicks of [0, 4]) {
+      await scroll(-100, clicks);
+      await waitForDrawing();
+      const { overlaps, names } = await getOverlaps();
+      assert.deepEqual(overlaps, []);
+      assert.ok(names.includes("London") && names.includes("Paris"), `${names}`);
+    }
   });
 
   it("keeps the land under the hand in a drag from near", async () => {

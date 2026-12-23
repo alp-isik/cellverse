@@ -3,7 +3,7 @@
 const GAP = 11;
 const LETTER_WIDTH = 8.5;
 const PADDING = 7;
-const HEIGHT = 18;
+const HEIGHT = 17;
 // So near to a name, the point of another city counts as covered.
 const POINT_ROOM = 5;
 // It is better to cover any number of points than to run over the edge of the ball or the window.
@@ -32,16 +32,22 @@ export function countCovered(box, points, own) {
   ).length;
 }
 
+// How many cities stand beside a point, from it to the far end of its name, so near that their name could meet this one.
+function countBeside(spot, far, points) {
+  const [left, right] = far < spot.x ? [far - POINT_ROOM, spot.x] : [spot.x, far + POINT_ROOM];
+  return points.filter(({ x, y }) => x > left && x < right && Math.abs(y - spot.y) < HEIGHT).length;
+}
+
 // True when the name goes to the left of its point. It stays on its side until the other one is better: inside the ball, and
-// then over fewer points of other cities. points: the ones of all cities that show. ball: { x, y, radius }, with x in the
-// middle of the window.
+// then with fewer other cities on it, so London and Paris have room for both names. points: the ones of all cities that show.
+// ball: { x, y, radius }, with x in the middle of the window.
 export function isNameLeft({ spot, name, isLeft }, points, ball) {
   const getFaults = (toLeft) => {
     const box = getNameBox(spot, name, toLeft);
     const far = toLeft ? box.left : box.right;
     const isOver =
       Math.hypot(far - ball.x, spot.y - ball.y) > ball.radius || Math.abs(far - ball.x) > ball.x;
-    return countCovered(box, points, spot) + (isOver ? OVER_THE_EDGE : 0);
+    return countBeside(spot, far, points) + (isOver ? OVER_THE_EDGE : 0);
   };
   return getFaults(!isLeft) < getFaults(isLeft) ? !isLeft : isLeft;
 }

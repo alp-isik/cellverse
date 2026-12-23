@@ -1,7 +1,8 @@
-// The cities on the globe: what a click with the keyboard or the mouse does with the focus.
+// The cities on the globe: which ones are there, and what a click with the keyboard or the mouse does with the focus.
 
 import fs from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { START_CITIES } from "../src/place/start-city.js";
 
 const PAGE_HTML = fs.readFileSync("index.html", "utf8").match(/<body>([\s\S]*)<\/body>/)[1];
 
@@ -32,16 +33,25 @@ function click(name, detail) {
   button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail }));
 }
 
+describe("the cities on the globe", () => {
+  it("are the ones with paintings of their own, and no other", () => {
+    const names = [...document.querySelectorAll(".globe-city-name")].map(
+      (name) => name.textContent,
+    );
+    expect(names).toEqual(START_CITIES.map(({ name }) => name));
+  });
+});
+
 describe("a city on the globe", () => {
   it("gives the focus to the place name after Enter, because it goes with the globe", () => {
-    click("Cairo", 0);
-    expect(place.name).toBe("Cairo, Egypt");
+    click("Tokyo", 0);
+    expect(place.name).toBe("Tokyo, Japan");
     expect(document.activeElement).toBe(document.getElementById("place"));
   });
 
   it("does not after a click of the mouse", () => {
-    click("Cairo", 1);
-    expect(place.name).toBe("Cairo, Egypt");
+    click("Tokyo", 1);
+    expect(place.name).toBe("Tokyo, Japan");
     expect(document.activeElement).not.toBe(document.getElementById("place"));
   });
 });

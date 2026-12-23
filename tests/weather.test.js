@@ -267,7 +267,7 @@ describe("the weather after a sleep of the computer", () => {
   });
 });
 
-// A town of the globe near a border can have the time zone of a neighbour (see place/towns.js).
+// A place of a link that the search does not know has a guessed time zone (see place/share-link.js).
 describe("the time zone of a place", () => {
   const askAt = async (city) => {
     moveTo(city);

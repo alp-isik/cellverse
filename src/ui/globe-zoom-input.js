@@ -4,6 +4,7 @@
 
 import { isGlobeShown, isGlobeZooming, pinchGlobe, zoomGlobe } from "../world/globe/globe.js";
 import { addDescentPush, forgetDescentPush } from "./globe-descent.js";
+import { noteEmptyLand } from "./empty-land.js";
 import { openCityNear } from "./globe-city-buttons.js";
 import { isPageZoomed } from "./page-zoom.js";
 
@@ -40,7 +41,11 @@ function goDownIntoCity(doublings, point, ms) {
     return false;
   }
   forgetDescentPush();
-  return openCityNear(point);
+  if (openCityNear(point)) {
+    return true;
+  }
+  noteEmptyLand(point);
+  return false;
 }
 
 function handleWheel(event) {

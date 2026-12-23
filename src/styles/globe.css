@@ -29,7 +29,7 @@
 .globe-city {
   /* Big enough for a finger. */
   --target: 44px;
-  --point: 4px;
+  --point: 7px;
   position: absolute;
   left: calc(-0.5 * var(--target));
   top: calc(-0.5 * var(--target));
@@ -60,15 +60,7 @@
   border-radius: 50%;
   background: currentcolor;
   box-shadow: 0 0 0 1px rgb(8 12 28 / 0.55);
-  opacity: 0.75;
-  transition:
-    opacity 0.2s,
-    scale 0.2s;
-}
-
-.globe-city.painted::before {
-  --point: 7px;
-  opacity: 1;
+  transition: scale 0.2s;
 }
 
 /* The globe draws the mark of the shown place itself (see globe-shader.js). */
@@ -96,9 +88,8 @@
     0 0 0.5rem rgb(8 12 28 / 0.7),
     0 0 0.5rem rgb(8 12 28 / 0.7),
     0 0 0.5rem rgb(8 12 28 / 0.7);
-  opacity: 0;
+  opacity: 0.92;
   translate: 0 -52%;
-  pointer-events: none;
   transition: opacity 0.2s;
 }
 
@@ -107,17 +98,12 @@
   right: calc(50% + 0.7rem);
 }
 
-.globe-city.named .globe-city-name {
-  opacity: 0.92;
-  pointer-events: auto;
-}
-
 .globe-city.name-covered .globe-city-name {
   opacity: 0;
   pointer-events: none;
 }
 
-/* The city that is meant: its name comes, over the others. */
+/* The city that is meant: its name shows over the others. */
 .globe-city.pointed {
   z-index: 1;
   opacity: 1;
@@ -128,13 +114,7 @@
 }
 
 .globe-city.pointed::before {
-  opacity: 1;
   scale: 1.35;
-}
-
-/* With the mouse arrow, its name goes too (see menu/menu-rest.js). */
-.resting .globe-city.pointed:not(.named, :focus-visible) .globe-city-name {
-  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

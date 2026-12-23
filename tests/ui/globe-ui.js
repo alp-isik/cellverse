@@ -236,7 +236,7 @@ describe("the Globe view", () => {
     const taps = [
       { city: "London", place: "London, United Kingdom", width: 390, height: 844 },
       { city: "Paris", place: "Paris, France", width: 390, height: 844 },
-      { city: "São Paulo", place: "São Paulo, Brazil", width: 390, height: 844 },
+      { city: "New York", place: "New York, United States", width: 390, height: 844 },
       { city: "Istanbul", place: "Istanbul, Türkiye", width: 844, height: 390 },
     ];
     for (const { city, place, width, height } of taps) {
@@ -377,7 +377,7 @@ describe("the Globe view", () => {
 
   it("opens a city with the keyboard, at once with less motion", async () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });
-    await getCity("Cairo").focus();
+    await getCity("Istanbul").focus();
     await page.keyboard.press("Enter");
     // No zoom and no sink: the scene shows at once, with the camera at rest.
     const state = await page.evaluate(async () => {
@@ -385,8 +385,8 @@ describe("the Globe view", () => {
       return { isGlobeShown: globeModule.isGlobeShown(), isZooming: globeModule.isGlobeZooming() };
     });
     assert.deepEqual(state, { isGlobeShown: false, isZooming: false });
-    await waitForSceneLabel("Cairo");
-    assert.equal(await page.textContent("#place-text"), "Cairo, Egypt");
+    await waitForSceneLabel("Istanbul");
+    assert.equal(await page.textContent("#place-text"), "Istanbul, Türkiye");
   });
 
   it("opens on the globe on a first visit, and does not ask for the location", async () => {
@@ -609,25 +609,19 @@ describe("the Globe view", () => {
     });
   }
 
-  it("names the cities with paintings of their own, and another one when the mouse or the focus is on it", async () => {
-    await openGlobeWithMap();
-    await page.keyboard.press("Space");
-    await getStillPicture();
-    const painted = ["Istanbul", "London", "New York", "Oslo", "Paris"];
-    assert.deepEqual(await getSeenNames(), painted);
-
-    const box = await getCity("Cairo").boundingBox();
-    await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2);
-    await waitForDrawing();
-    assert.deepEqual(await getSeenNames(), ["Cairo", ...painted]);
-    await page.mouse.move(5, 5);
-    await waitForDrawing();
-    assert.deepEqual(await getSeenNames(), painted);
-
-    await getCity("Madrid").focus();
-    await waitForDrawing();
-    assert.ok((await getSeenNames()).includes("Madrid"));
-  });
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [1280, 800],
+    [1920, 1080],
+  ]) {
+    it(`names every city that faces the viewer, at ${width} x ${height}`, async () => {
+      await openGlobeWithMap({ viewport: { width, height } });
+      await page.keyboard.press("Space");
+      await getStillPicture();
+      assert.deepEqual(await getSeenNames(), ["Istanbul", "London", "New York", "Oslo", "Paris"]);
+    });
+  }
 
   it("keeps every name inside the globe and off the other names, all the way around", async () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });

@@ -6,5 +6,3 @@ package-lock.json
 .claude/
 # The places of the windows and lamps, one line for each view
 tools/painted/lights/
-# The towns of the globe, one long line made by tools/globe/build-towns.py
-public/globe/towns.json

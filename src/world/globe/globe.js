@@ -1,11 +1,11 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea (see world-map.js), the line
 // between day and night for the page time, city lights on the night side (see city-lights.js), and a dot on the shown place.
-// The big cities get buttons (see ui/globe-city-buttons.js). Key G and the round globe button turn it on and
+// The cities with paintings of their own get buttons (see ui/globe-city-buttons.js). Key G and the round globe button turn it on and
 // off, ?globe in the address opens it, and so does a first visit.
 // A drag or Shift and the arrow keys turn the globe. After a drag it glides on and slows down. The wheel, 2 fingers, + and -
 // bring it nearer (see globe-zoom.js). The camera stays still against the sun, so the Earth turns under it with the page time,
 // like the real Earth: the line between day and night stays in place, and the land moves.
-// A click on a city or on land (see ui/globe-press.js) zooms into it, and its scene fades in (zoomGlobeTo). The way out of the
+// A click on a city (see ui/globe-press.js) zooms into it, and its scene fades in (zoomGlobeTo). The way out of the
 // scene is the same way backward (see globe-transition.js).
 
 import { prefersLessMotion } from "../../core/device.js";
