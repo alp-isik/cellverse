@@ -38,6 +38,7 @@ One at a time, and only when it is as good as the rest.
 - **The weather of the shown date:** past weather for a past day, the climate for a later one.
 - **More weather:** a rainbow opposite a low sun, sleet, freezing rain. A tide outside London.
 - **The globe:** a click anywhere, borders, a flight after a city search. Its clouds are always the same.
+- **A faster start:** the first start of a view takes about 4 seconds on a Windows PC, where the graphics card starts the program of the water slowly. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.
