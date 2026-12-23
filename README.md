@@ -1,7 +1,5 @@
 # Postcard Earth
 
-[![Tests](https://github.com/alp-isik/postcard-earth/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/postcard-earth/actions/workflows/test.yml)
-
 A quiet window to a real place, as it is right now: painted views of real cities, with their true time, light, weather and season.
 
 **Live:** [alp-isik.github.io/postcard-earth](https://alp-isik.github.io/postcard-earth/)
