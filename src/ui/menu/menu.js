@@ -78,6 +78,11 @@ function setMenuOpen(isOpen) {
   }
 }
 
+// On a small screen, the open menu hides the title with the city search (see home-button.js).
+export function closeMenu() {
+  setMenuOpen(false);
+}
+
 // "main" or "more".
 function showPage(name) {
   mainPage.hidden = name !== "main";

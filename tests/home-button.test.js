@@ -59,4 +59,19 @@ describe("the button of my location", () => {
     expect(isAsking()).toBe(false);
     expect(document.getElementById("home-message").textContent).toMatch(/did not come/);
   });
+
+  it("names the way on when no location comes: the city search", () => {
+    document.getElementById("menu-button").click();
+    button().click();
+    const [, onError] = getCurrentPosition.mock.calls[0];
+    onError({ code: 1, PERMISSION_DENIED: 1 });
+    const message = document.getElementById("home-message");
+    expect(message.textContent).toMatch(/does not share your location.*search for your city/i);
+    message.querySelector("button").click();
+    expect(document.getElementById("city-search").hidden).toBe(false);
+    // The open menu hides the search on a small screen.
+    expect(document.getElementById("menu").hidden).toBe(true);
+    expect(document.activeElement).toBe(document.getElementById("city-input"));
+    expect(message.textContent).toBe("");
+  });
 });

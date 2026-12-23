@@ -51,7 +51,7 @@ let hasVisitorPicked = false;
 let lastInput = "key";
 let openedWith = "key";
 
-function openSearch() {
+export function openSearch() {
   openedWith = lastInput;
   form.hidden = false;
   placeButton.setAttribute("aria-expanded", "true");

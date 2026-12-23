@@ -13,7 +13,7 @@ A first visit opens on the globe. The next ones open on the scene.
 They stand in the lower right corner, always in this order:
 
 - **The arrows** go through the scenes of a place that has more than one, like Oslo. A swipe does the same on a phone. Your choice stays until you go to another place, press Back to now or load the page again.
-- **Go to my location** shows your own place, and is lit when you are there. The first time, the browser asks for the location.
+- **Go to my location** shows your own place, and is lit when you are there. The first time, the browser asks for the location. When it gives none, a line at the top says why, with a button for the city search.
 - **Up to the globe**, and from there down to the place.
 - **Sound** of the place. It is off at every start.
 - **Menu**

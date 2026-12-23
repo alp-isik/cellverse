@@ -1,4 +1,4 @@
-// What a finger does on a phone.
+// What a finger does on a phone: the city search, and the line that says why no location came.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
@@ -73,4 +73,40 @@ describe("the place name after a search", () => {
     assert.ok(offset < 0, `${offset}`);
     assert.match(shadow, /inset/);
   });
+});
+
+describe("the line that says why no location came", () => {
+  const SCREENS = [
+    ["a phone", PHONE],
+    ["a small phone", { ...PHONE, viewport: { width: 320, height: 568 } }],
+    ["a desktop", { viewport: { width: 1280, height: 720 } }],
+  ];
+  const OTHERS = ["#clock", "#place", "#weather-line", "#corner"];
+
+  for (const [name, options] of SCREENS) {
+    it(`covers no words and no button on ${name}`, async () => {
+      await openPage("?season=winter&hour=12&weather=rain&temperature=3", options);
+      await page.evaluate(() => {
+        navigator.geolocation.getCurrentPosition = (onFound, onError) =>
+          onError({ code: 1, PERMISSION_DENIED: 1 });
+      });
+      await page.click("#home-button");
+      const message = await page.locator("#home-message").boundingBox();
+      for (const selector of OTHERS) {
+        const other = await page.locator(selector).boundingBox();
+        const isApart =
+          message.y + message.height <= other.y ||
+          message.y >= other.y + other.height ||
+          message.x + message.width <= other.x ||
+          message.x >= other.x + other.width;
+        assert.ok(isApart, `it covers ${selector}: ${JSON.stringify({ message, other })}`);
+      }
+      assert.ok(message.x >= 0 && message.x + message.width <= options.viewport.width);
+      // Its button opens the city search, ready to type.
+      await page.click("#home-message button");
+      assert.equal(await page.isVisible("#city-search"), true);
+      assert.equal(await isFocused("#city-input"), true);
+      assert.equal(await page.textContent("#home-message"), "");
+    });
+  }
 });
