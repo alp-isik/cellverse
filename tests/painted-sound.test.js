@@ -304,3 +304,59 @@ describe("the thunder", () => {
     expect(main.wanted).toBeGreaterThan(0);
   });
 });
+
+describe("the sound that the system stopped, like in a call", () => {
+  afterEach(() => {
+    vi.doUnmock("../src/painted/sound/soundscape.js");
+    vi.unstubAllGlobals();
+  });
+
+  it("comes back by itself while its button is on, and not when it is off", async () => {
+    const resume = vi.fn(async () => {});
+    vi.stubGlobal(
+      "AudioContext",
+      class {
+        state = "running";
+        currentTime = 0;
+        resume = resume;
+        createGain = () => ({ gain: { setTargetAtTime() {} } });
+        createDynamicsCompressor() {
+          const part = { connect: () => part };
+          for (const name of ["threshold", "knee", "ratio", "attack", "release"]) {
+            part[name] = {};
+          }
+          return part;
+        }
+        constructor() {
+          audio = this;
+        }
+      },
+    );
+    let audio;
+    vi.resetModules();
+    vi.doMock("../src/painted/sound/soundscape.js", () => ({
+      makeSoundscape: () => ({ update() {}, silence() {} }),
+    }));
+    const { playSound, setSoundOn } = await import("../src/painted/sound.js");
+    // One drawn picture of a place.
+    const drawPicture = async () => {
+      playSound({ time: 0 }, {});
+      await Promise.resolve();
+    };
+    setSoundOn(true);
+    resume.mockClear();
+    await drawPicture();
+    expect(resume).not.toHaveBeenCalled();
+    audio.state = "interrupted";
+    // While the call lasts, the browser says no.
+    resume.mockRejectedValueOnce(new DOMException("In a call", "InvalidStateError"));
+    await drawPicture();
+    await drawPicture();
+    await drawPicture();
+    expect(resume.mock.calls.length).toBeGreaterThan(1);
+    setSoundOn(false);
+    resume.mockClear();
+    await drawPicture();
+    expect(resume).not.toHaveBeenCalled();
+  });
+});

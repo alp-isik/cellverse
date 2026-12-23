@@ -14,6 +14,7 @@ let audio = null;
 let main = null;
 let soundscape = null;
 let isOn = false;
+let isWaking = false;
 
 function start() {
   audio = new AudioContext();
@@ -48,6 +49,21 @@ export function setSoundOn(value) {
   }
 }
 
+// The system can stop the sound, like for a call. Then it starts again as soon as the browser lets it: a no is asked again with the
+// next picture.
+async function wakeAudio() {
+  if (audio.state === "running" || isWaking) {
+    return;
+  }
+  isWaking = true;
+  try {
+    await audio.resume();
+  } catch {
+    // Not yet.
+  }
+  isWaking = false;
+}
+
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
 // shows (see painted-state.js and draw in lake-engine/scene.js). info.sounds: what is heard in the view, each from 0 to about 1:
 // leaves, lake (small waves on a calm shore of stones or sand), surf and waterfall. isSilentNight: no crickets live there.
@@ -57,6 +73,7 @@ export function playSound(state, info = null) {
   if (!isOn || audio === null) {
     return;
   }
+  wakeAudio();
   if (state === null) {
     soundscape.silence(audio.currentTime);
     return;
