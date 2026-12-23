@@ -270,7 +270,10 @@ export async function refreshWeather() {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
     retrySoon();
   } finally {
-    answeredPlaceKey = placeKey;
+    // A late answer for the old place says nothing about the new one.
+    if (getPlaceKey(place.latitude, place.longitude) === placeKey) {
+      answeredPlaceKey = placeKey;
+    }
   }
 }
 

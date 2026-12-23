@@ -151,6 +151,22 @@ describe("refreshWeather", () => {
     expect(isWeatherKnown()).toBe(true);
   });
 
+  it("still knows the weather of the new place when the answer for the old one comes late", async () => {
+    let answerTokyo;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((resolve) => (answerTokyo = resolve))),
+    );
+    moveTo(TOKYO);
+    const tokyoRequest = refreshWeather();
+    moveTo(SYDNEY);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(24.6, 0)));
+    await refreshWeather();
+    answerTokyo(weatherAnswer(11.5, 2));
+    await tokyoRequest;
+    expect(isWeatherKnown()).toBe(true);
+  });
+
   it("shows hail for a thunderstorm with hail (WMO codes 96 and 99), and a storm without it", async () => {
     const expected = [
       { code: 95, kind: "storm", words: "Thunderstorm" },
