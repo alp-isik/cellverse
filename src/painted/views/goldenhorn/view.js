@@ -19,6 +19,8 @@ export const goldenhorn = {
   // January.
   compass: { middle: 231, wide: 28 },
   air: [0.68, 0.4, 0.34, 30],
+  // How far away the big tree at the shore is while it has leaves (see litLeaf in kinds.js).
+  leavesAway: 5.1,
   fogReach: 0.09,
   fogEven: 0.8,
   skyFog: 0.94,
