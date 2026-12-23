@@ -273,7 +273,7 @@ def paint_behind(p, s, hidden):
     repeat(behind, hidden, (378, 826, 446, 850), [-116, -174, -232])
     repeat(behind, hidden, (350, 850, 446, 868), [-120, -160, -200])
     # The windows of the hotel stand 24.6 pixels apart.
-    beside = [-98, 49, -123, 74, -148, 98, -172]
+    beside = [-49, -74, -98, -123, -148, -172, 49, 74]
     repeat(behind, hidden, (1360, 650, 1508, 826), beside)
     repeat(behind, hidden, (1360, 826, 1508, 872), [-120, 60, -150, 90, -180])
     # The small round tree stands before the dark wood.
@@ -316,6 +316,21 @@ def describe(p):
     tree_away[rim] = CHERRIES[1][-1]
     trees = crowns | trunks
     sky &= ~trees
+    # The rim of the 2 big round trees has much of the pale house in it: in blossom it would be a white line.
+    # So it gets the leaves nearer to the trunk.
+    pale = crowns & (s.x > 1300) & (p.rgb[..., 2] > 92)
+    rows, columns = np.nonzero(pale)
+    trunk = np.where(columns < 1424, 1399, 1453)
+    rows, columns = rows[:, None], columns[:, None]
+    steps = np.arange(4, 40)
+    inner = np.round(columns + steps * np.sign(trunk[:, None] - columns)).astype(int)
+    lower = np.minimum(rows + steps // 2, 820 - SHEET_TOP)
+    lower = np.maximum(lower, rows)
+    good = crowns[lower, inner] & ~pale[lower, inner]
+    first = np.argmax(good, 1)
+    every = np.arange(len(first))
+    p.rgb[pale] = p.rgb[lower[every, first], inner[every, first]]
+    p.light = p.rgb @ GREY / 255
     p.fix_edges(sky)
 
     ground = s.y > COURT
@@ -448,3 +463,5 @@ def lay_snow(p, s, houses, steel, stairs, poles, ground):
         p.snow_late[houses & p.on_sheet(*roof) & own & (p.light < 0.62)] = -0.25
     p.snow_late[steel | poles] = 2
     p.snow_late[stairs] = np.where(p.light > 0.5, -0.15, 1)[stairs]
+    # The dark border between the hedge and the gravel lies as deep in the snow as the lawn.
+    p.snow_late[s.box(1330, 870, 1537, 879) & p.has('grass', 'path', 'needle')] = -0.6
