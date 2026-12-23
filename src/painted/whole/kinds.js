@@ -32,6 +32,8 @@ export const MATERIAL = {
   // Leaves of a near tree with far land behind them. The mask holds how far that land is: it shows when they fall. Until then they are
   // as far away as the view says (leavesAway).
   nearLeaf: 17,
+  // The same, with a window behind it: its light shows at night when the leaves are gone.
+  litLeaf: 18,
 };
 
 // How a sprite is drawn.

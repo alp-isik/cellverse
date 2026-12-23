@@ -25,11 +25,11 @@ def read(folder, name):
     return np.array(Image.open(folder / name).convert('RGB'))
 
 
-def read_fog_reach(name):
-    """How fast fog hides things in this view, or the number of the engine for a view that says nothing."""
+def read_number(name, key, usual):
+    """A number of view.js, or the one of the engine for a view that does not say it."""
     text = (VIEWS / name / 'view.js').read_text(encoding='utf-8')
-    found = re.search(r'fogReach: ([\d.]+)', text)
-    return float(found[1]) if found else 0.75
+    found = re.search(rf'{key}: ([\d.]+)', text)
+    return float(found[1]) if found else usual
 
 
 def main():
@@ -51,7 +51,12 @@ def main():
         bare = view.fix_bare(painting, bare)
     lowest_sky = getattr(view, 'LOWEST_SKY', 9999)
     bare = take_sky_out(painting, bare, lowest_sky)
-    check_seasons(painting, bare, read_fog_reach(name), lowest_sky)
+    # How fast fog hides things, and how far away the leaves before far land are.
+    fog_reach, leaves_away = (
+        read_number(name, key, usual) for key, usual in (('fogReach', 0.75), ('leavesAway', 1))
+    )
+    real_edges = getattr(view, 'REAL_EDGES', None)
+    check_seasons(painting, bare, fog_reach, lowest_sky, leaves_away, real_edges)
     painting.write(VIEWS / name, bare)
     # A view can make a sheet out of a painted one.
     sheets = {

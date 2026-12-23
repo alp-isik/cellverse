@@ -13,6 +13,9 @@ BESIDE, BEFORE = 12, 5
 MOST_FOG_EDGES, SQUARE = 250, 48
 # The same for a painting with its leaves, where a view has no bare one. Bare twigs draw more small edges of their own.
 MOST_SUMMER_FOG_EDGES = 200
+# The same along one straight line: so many pixels long, and the strips on both sides of it have nearly the same color. A real edge has
+# 2 colors.
+CUT, STRIP, SAME_COLOR = 24, 4, 16
 # So many pixels of a square, on plants before the sky, may have the blue of the painted sky: an olive leaf is a bit blue by itself.
 MOST_DAY_SKY = 24
 
@@ -78,7 +81,7 @@ def find_fog_edges(p, rgb, fog_reach):
     big crowns have too many edges of their own. It does not see a gutter with a wrong distance, because that has its own color."""
     fog = 1 - np.exp(-p.away * fog_reach)
     color = np.stack([blur(rgb[..., i].astype(float), 1) for i in range(3)], -1)
-    is_solid = ~p.has('sky', 'water', 'crown', 'twig')
+    is_solid = ~p.has('sky', 'water', 'crown', 'twig') & ~p.boughs
     edges = np.zeros(p.shape, bool)
     for here, there in ((np.s_[:-3], np.s_[3:]), (np.s_[:, :-3], np.s_[:, 3:])):
         has_same_color = np.abs(color[there] - color[here]).max(-1) < 9
@@ -87,9 +90,46 @@ def find_fog_edges(p, rgb, fog_reach):
     return find_worst_square(edges)
 
 
-def check_seasons(p, bare, fog_reach, lowest):
+def get_means(values, long):
+    """The mean of each strip of so many rows and columns that begins at a pixel."""
+    sums = np.pad(values.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    ends = sums[STRIP:, long:] - sums[:-STRIP, long:] - sums[STRIP:, :-long] + sums[:-STRIP, :-long]
+    return ends / (STRIP * long)
+
+
+def find_fog_cuts(p, rgb, away, fog_reach):
+    """A tower or a tree that a straight line cuts in 2 distances: fog takes one half of it. Gives each line on the sheet as (way, place),
+    and where it begins."""
+    fog = np.exp(-away * fog_reach)
+    is_solid = ~p.has('sky', 'water', 'crown', 'twig') & ~p.boughs
+    cuts = {}
+    for way in ('row', 'column'):
+        turned = way == 'column'
+        far, solid = (fog.T, is_solid.T) if turned else (fog, is_solid)
+        colors = [rgb[..., i].T if turned else rgb[..., i] for i in range(3)]
+        means = np.stack([get_means(color.astype(float), CUT) for color in colors], -1)
+        steps = np.pad(np.abs(np.diff(far, axis=0)) > 0.05, ((0, 1), (0, 0)))
+        steps &= solid & np.roll(solid, -1, 0)
+        runs = np.pad(steps.cumsum(1), ((0, 0), (1, 0)))
+        runs = runs[:, CUT:] - runs[:, :-CUT]
+        fogs = get_means(far, CUT)
+        # A soft edge of the painter takes one pixel on each side.
+        last = np.arange(STRIP, len(means) - STRIP - 2)
+        before, after = last - STRIP, last + 2
+        is_cut = runs[last] > 0.8 * CUT
+        is_cut &= np.abs(means[before] - means[after]).max(-1) < SAME_COLOR
+        is_cut &= np.abs(fogs[before] - fogs[after]) > 0.05
+        for i, start in zip(*np.where(is_cut), strict=True):
+            place, first = int(last[i]), int(start)
+            line = (way, place) if turned else (way, place + SHEET_TOP)
+            cuts.setdefault(line, first + SHEET_TOP if turned else first)
+    return cuts
+
+
+def check_seasons(p, bare, fog_reach, lowest, leaves_away=1, real_edges=None):
     """Checks what a visitor sees in fog and in the evening. bare: the painting with no leaves, or None. lowest: see
-    find_day_sky."""
+    find_day_sky. leaves_away: how far away the leaves are that hang before far land. real_edges: the lines of find_fog_cuts where one
+    thing really ends before another one of its color. None: nobody looked at them yet."""
     skies = [find_day_sky(p, p.rgb, p.has('sky', 'twig'), lowest)]
     if bare is not None:
         skies.append(find_day_sky(p, bare, p.has('sky', 'crown'), lowest))
@@ -105,6 +145,20 @@ def check_seasons(p, bare, fog_reach, lowest):
             f'Fog draws a shape that is not painted, near {place} of the sheet ({count} pixels): '
             'what stands behind it needs its own distance.'
         )
+    has_leaves = p.has('near_leaf', 'lit_leaf')
+    cuts = find_fog_cuts(p, p.rgb, np.where(has_leaves, leaves_away, p.away), fog_reach)
+    if bare is not None:
+        cuts |= find_fog_cuts(p, bare, p.away, fog_reach)
+    unknown = [
+        f'{way} {place} from {first}'
+        for (way, place), first in cuts.items()
+        if (way, place) not in (real_edges or ())
+    ]
+    if unknown:
+        text = f'In fog, a straight line cuts something in 2 at {", ".join(unknown)} of the sheet.'
+        if real_edges is not None:
+            raise ValueError(text + ' Give it one distance, or add a real edge to REAL_EDGES.')
+        print(text, 'Look at each one, and then give the view its REAL_EDGES.')
 
 
 def check_painting(p, stands_on=()):

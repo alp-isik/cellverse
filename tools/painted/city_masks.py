@@ -3,7 +3,7 @@
 import numpy as np
 
 from painted_pieces import GREY, grow
-from whole_painting import SHEET_TOP, blur, get_floor_away, make_noise, narrow
+from whole_painting import SHEET_TOP, SNOW_START, blur, get_floor_away, make_noise, narrow
 
 SKY = np.array([114, 187, 243])
 
@@ -71,6 +71,19 @@ def keep_snow_off(p, walls, ledge=2):
     above[:ledge] = True
     top = walls & ~above
     p.snow_late[walls] = np.where(top, -0.6, 2)[walls]
+
+
+def get_layers(p, dull=0):
+    """What each pixel is behind the trees in winter: its color, how far away it is, when snow covers it, and the sort of its window
+    or 0. dull: how much of its own color a plant that stays green has lost, from 0 to 1, as the app shows it beside the trees."""
+    start = np.zeros(p.shape)
+    for kind, value in SNOW_START.items():
+        start[p.has(kind)] = value
+    # The same as in inSeason of src/painted/whole/shaders/land.js.
+    grey = p.light[..., None] * 255 * [1.02, 1, 0.8]
+    rgb = np.where(p.has('needle', 'grass')[..., None], p.rgb + dull * (grey - p.rgb), p.rgb)
+    lights = np.where(p.has('window'), np.round(p.sway * 255), 0)
+    return np.dstack([rgb, p.away, start + p.snow_late, lights])
 
 
 def frost_trees(p, trees, fine, colors=None, more=0):
