@@ -112,15 +112,6 @@ float treesAt(float x, float wide, float high, float salt) {
 
 // The town is highest and brightest in its middle.
 float townShare(float x) { return exp(-pow((x - uTown.x) / uTown.y, 2.0)); }
-float housesAt(float x) {
-  if (uTown.z < 0.42) return 0.0;
-  float cell = floor(x / 6.5);
-  ivec2 id = ivec2(int(cell), int(uSeed * 17.0) + 5);
-  float share = townShare(cell * 6.5 + 3.2);
-  if (random(id) > share * 1.25 - 0.12) return 0.0;
-  float tall = random(id + 21);
-  return 2.5 + (6.0 + 42.0 * (uTown.z - 0.42)) * tall * tall * tall * share + 3.0 * share;
-}
 
 // The lamps of the town: small points on the line of the land. Some go out at night, and one after the other comes back.
 vec3 lampsAt(vec2 u, float line, float row) {
@@ -179,7 +170,7 @@ void main() {
   float ridge = LEVEL + 1.5 - uLand.x * 62.0 * pow(hillsAt(u.x, 190.0), 1.5) - 3.0 * hillsAt(u.x + 90.0, 60.0);
   float shore = LEVEL + 5.0;
   float middle = LEVEL + 4.0 - (3.0 + 12.0 * uLand.x) * hillsAt(u.x + 400.0, 130.0);
-  float middleTop = middle - max(treesAt(u.x, 3.4, 5.6, 3.0), housesAt(u.x));
+  float middleTop = middle - treesAt(u.x, 3.4, 5.6, 3.0);
   float front = (hasWater ? 350.0 : 333.0) - 11.0 * hillsAt(u.x + 900.0, 240.0);
   // Grass and bushes stand up before the sky in front of us.
   float blade = noise(vec2(u.x * 1.9 + 1.4 * windAt(u.x) * sin(uTime * 1.7 + u.x * 0.09), 5.0));
@@ -208,13 +199,6 @@ void main() {
     float strip = noise(vec2(u.x / 60.0 + uSeed, floor((u.y - middle) / 3.6)));
     vec3 ground = grass * mix(0.55, 0.62 + 0.4 * strip, field) * (0.8 + 0.4 * grain);
     c = landColor(ground, 0.42 + 0.4 * field, uLand.z * mix(0.45, 1.0, smoothstep(0.0, 4.0, u.y - middle)));
-    // The windows of the houses.
-    if (uTown.w > 0.0 && housesAt(u.x) > 4.0 && u.y < middle - 0.8) {
-      ivec2 window = ivec2(int(floor(u.x / 1.5)), int(floor(u.y / 2.0)));
-      vec2 inside = vec2(fract(u.x / 1.5), fract(u.y / 2.0));
-      int turn = int(floor(uTime / 67.0 + random(window + 5) * 30.0));
-      if (inside.x > 0.3 && inside.y > 0.35 && random(window + ivec2(turn * 7, 3)) < 0.3) c = mix(c, mix(vec3(1.0, 0.7, 0.36), vec3(0.86, 0.92, 1.0), step(0.8, random(window + 2))), uTown.w * 0.85);
-    }
   } else {
     c = boltAt(heavenAt(p, u), vec2(u.x, u.y * 0.62));
     // A far shower hangs under the deck as a grey veil.

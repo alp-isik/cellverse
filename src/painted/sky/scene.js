@@ -41,7 +41,7 @@ export function getTownSize(people) {
   return clamp(Math.log(people / LEAST_PEOPLE) / Math.log(MOST_PEOPLE / LEAST_PEOPLE));
 }
 
-// A number from 0 to 1000 for a place: its own hills, trees and houses.
+// A number from 0 to 1000 for a place: its own hills, trees and lamps.
 function getSeed({ latitude, longitude }) {
   return Math.abs(Math.sin(latitude * 12.9898 + longitude * 78.233) * 1000) % 1000;
 }
