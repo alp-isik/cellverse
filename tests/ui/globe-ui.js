@@ -419,6 +419,15 @@ describe("the Globe view", () => {
     assert.deepEqual(JSON.parse(saved), { latitude: 35.69, longitude: 139.69 });
   });
 
+  it("opens the city search beside the round buttons on a phone", async () => {
+    await openPage("?globe", { viewport: { width: 390, height: 844 } });
+    await page.click("#place");
+    const search = await page.locator("#city-search").boundingBox();
+    const buttons = await page.locator("#corner").boundingBox();
+    assert.ok(search.width > 200, `${search.width} wide`);
+    assert.ok(search.x + search.width <= buttons.x, `${search.x + search.width} > ${buttons.x}`);
+  });
+
   // Where Lagos shows now, in CSS pixels.
   function getLagos() {
     return importInPage(
