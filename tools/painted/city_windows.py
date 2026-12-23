@@ -12,6 +12,8 @@ from whole_painting import SHEET_TOP, narrow, widen
 
 # The same numbers as in src/painted/whole/shaders/land.js.
 HOME, OFFICE, HALL, ALWAYS, DARK = 1, 2, 3, 4, 5
+# How white the lamps behind the windows of a home and of an office are, and how bright.
+LAMPS = {HOME: (0.3, 0.75), OFFICE: (0.7, 0.8), HALL: (0.4, 0.75)}
 
 
 @dataclass
@@ -48,14 +50,36 @@ def get_box(s, column, row, slant, start, dx=0, dy=0):
     )
 
 
-def light_up(p, own, sort, turn, hue, strength):
+def light_up(p, own, sort, turn, hue, strength, kind='window'):
     """Makes one light of these pixels. turn: when it goes on, from 0 (first) to 1. hue: from 0 (amber) to 1 (white),
     strength: from 0 to 1. Both go into one byte."""
-    p.set(own, 'window')
+    p.set(own, kind)
     p.sway[own] = sort / 255
     p.turn[own] = np.clip(turn, 0.02, 0.98)
     p.glow[own] = (round(np.clip(hue, 0, 1) * 15) * 16 + round(np.clip(strength, 0, 1) * 15)) / 255
     p.snow_late[own] = 2
+
+
+def leave_dark(turn, late):
+    """late: the share of the homes that never have a light on. The others go on and off at all hours of the night."""
+    return min(1, turn / (1 - late))
+
+
+def light_behind(p, sorts, seen, seed=11, join=0):
+    """The windows that only bare trees show. sorts: the sort of the window behind each pixel, or 0. seen: where it shows between the
+    twigs. join: panes that lie up to twice as many pixels apart are one window."""
+    tallest = 60
+    random = np.random.default_rng(seed)
+    names = name_shapes(widen(sorts > 0, join))
+    for rows, columns in split_shapes(np.where(sorts > 0, names, 0)):
+        # A strip of glass down a whole tower is no window.
+        if np.ptp(rows) > tallest:
+            continue
+        sort = sorts[rows[0], columns[0]]
+        white, bright = LAMPS[sort]
+        hue, strength = white * random.uniform(0.4, 1.6), bright * random.uniform(0.7, 1.2)
+        own = seen[rows, columns]
+        light_up(p, (rows[own], columns[own]), sort, random.random(), hue, strength, 'lit_leaf')
 
 
 def set_glow(p, own, hue, strength):
@@ -90,7 +114,7 @@ def set_walls(p, s, walls, hidden, seed=7):
                     turn = floor_turn * 0.86 + 0.12 * turn if turn < 0.8 else 0.3 + 0.7 * turn
                     hue, strength = 0.45 + 0.55 * hue, 0.62 + 0.38 * strength
                 else:
-                    turn = turn * (1 - wall.late) + wall.late if wall.late else turn
+                    turn = leave_dark(turn, wall.late)
                     hue, strength = 0.75 * hue * hue + wall.cool, 0.45 + 0.55 * strength
                 strength *= 1 - 0.55 * wall.far
                 hue *= 1 - 0.7 * wall.far
@@ -168,6 +192,14 @@ def name_shapes(mask):
             return names
 
 
+def split_shapes(names):
+    """The places of each shape of name_shapes: its rows and its columns."""
+    counts = np.unique(names[names > 0], return_counts=True)[1]
+    order = np.argsort(names, None, kind='stable')
+    shapes = np.split(order[(names == 0).sum() :], np.cumsum(counts)[:-1])
+    return [np.unravel_index(shape, names.shape) for shape in shapes]
+
+
 def set_dots(p, s, places, sort, size=2, hue=0.25, strength=0.6, seed=3):
     """Small far lights: a lamp, or the window of a house that is too far away to have a shape. places: [(x, y)]."""
     random = np.random.default_rng(seed)
@@ -185,9 +217,9 @@ def set_dots(p, s, places, sort, size=2, hue=0.25, strength=0.6, seed=3):
 
 # What each kind of house in a list of lights is: its sort, how white its lamps are, and how bright.
 KINDS = {
-    'home': (HOME, 0.3, 0.75),
-    'office': (OFFICE, 0.7, 0.8),
-    'hall': (HALL, 0.4, 0.75),
+    'home': (HOME, *LAMPS[HOME]),
+    'office': (OFFICE, *LAMPS[OFFICE]),
+    'hall': (HALL, *LAMPS[HALL]),
     'shop': (HALL, 0.42, 0.85),
     'sauna': (HALL, 0.15, 0.7),
 }

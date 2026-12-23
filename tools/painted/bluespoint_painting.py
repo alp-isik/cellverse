@@ -40,6 +40,13 @@ ARCH = [
 # The far shore ends on this row, behind the point and the island before it.
 FAR_FOOT = [(430, 604), (640, 604), (668, 584), (690, 590), (990, 575)]
 FLATS = (898, 548, 982, 588)
+# The trees and houses of the island that reach over the foot of the far shore.
+ISLAND_TOPS = [(752, 579, 804, 600), (835, 574, 872, 600), (872, 579, 990, 600)]
+# The right part of the point with its big trees stands before the far shore, down to its last stone.
+POINT_END = [
+    *((420, 552), (430, 568), (434, 592), (446, 590), (452, 600), (462, 602), (474, 606)),
+    (420, 608),
+]
 # Light holes in the trees before the houses and beside the bridge. They are no sky: only a hill is behind.
 HOLES = [
     *((18, 540, 56, 572), (58, 554, 80, 566), (108, 552, 137, 566), (122, 566, 133, 604)),
@@ -62,6 +69,9 @@ PYLON_SHAPES = [
 FEET, LAND = [(243, 564, 285, 601), (1252, 574, 1292, 601)], 583
 LAND_GREEN = np.array([84, 92, 80])
 STEEL = np.array([30, 40, 56])
+# Lines where one thing ends before another one of its color (see find_fog_cuts in check_painting.py): a rock before
+# the far shore, and the quay beside the tower.
+REAL_EDGES = {('row', 603), ('column', 239)}
 SHELLS = [
     *((986, 562), (1008, 566), (1010, 552), (1027, 554), (1029, 538), (1050, 545), (1050, 528)),
     *((1075, 545), (1092, 572), (1108, 560), (1130, 558), (1130, 575), (1180, 573), (1170, 596)),
@@ -113,12 +123,14 @@ def describe(p):
     r, g, b = (p.rgb[..., i] for i in range(3))
     p.set(np.ones(p.shape, bool), 'built')
     p.away[:] = ISLAND
-    p.away[(s.x < 280) | (s.x > 1262)] = NEAR_SHORE
-    p.away[(s.x >= 280) & (s.x < 482)] = POINT
+    p.away[(s.x < 240) | (s.x > 1262)] = NEAR_SHORE
+    p.away[(s.x >= 240) & (s.x < 482)] = POINT
     p.away[(s.x > 984) & (s.x <= 1262)] = OPERA
     far = land & (s.y < s.at(FAR_FOOT)) & (s.y > 566) & (s.x > 430) & (s.x < 990) & ~water
+    far &= ~p.on_sheet(*POINT_END) & ~s.boxes(*ISLAND_TOPS)
     p.away[far] = FAR_SHORE
-    flats = land & s.box(*FLATS)
+    # The trees before them are green.
+    flats = land & s.box(*FLATS) & (p.rgb[..., 2] > p.rgb[..., 1] - 8) & (p.light > 0.4)
     p.away[flats] = FAR_SHORE
     far &= ~flats
     p.set(far, 'needle')

@@ -7,10 +7,12 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from bare_trees import BARK, FINER, draw_bare_trees
-from city_masks import SKY, frost_trees, is_sky
+from city_masks import SKY, frost_trees, get_layers, is_sky
+from city_windows import HOME, light_behind
 from whole_painting import SHEET_TOP, SNOW_START, blur, make_noise, widen
 
-TREES_AWAY, CYPRESS_AWAY = 5.4, 4.6
+# As far away as leavesAway of the view: else fog shows where a crown has the sky behind it, and where a house.
+TREES_AWAY = 4.6
 # The trees of the park: the column of the trunk, the row of its foot and the row of its top.
 TREES = [
     *(
@@ -67,16 +69,12 @@ LOW_HOUSES = [
 ]
 
 
-def get_layers(p):
-    """What each pixel is in winter: its color, how far away it is and when snow covers it."""
-    start = np.zeros(p.shape)
-    for kind, value in SNOW_START.items():
-        start[p.has(kind)] = value
-    return np.dstack([p.rgb, p.away, start + p.snow_late])
-
-
-def fill(p, behind, own, color, away, late):
-    parts = [np.broadcast_to(color, (*p.shape, 3)), *np.broadcast_arrays(away, late, p.light)[:2]]
+def fill(p, behind, own, color, away, late, light=0):
+    """light: the sort of a window (see city_windows.py)."""
+    parts = [
+        np.broadcast_to(color, (*p.shape, 3)),
+        *np.broadcast_arrays(away, late, light, p.light)[:3],
+    ]
     behind[own] = np.dstack(parts)[own]
 
 
@@ -106,7 +104,7 @@ def draw_low_house(p, s, behind, hidden, house):
     fill(p, behind, own, np.array(stone) * 0.98, away, late)
     fill(p, behind, own & (s.y < roof + 5), np.array(stone) * 0.8, away, 0.2)
     window = ((s.x - left) % 11 > 6) & ((s.y - roof) % 16 > 8)
-    fill(p, behind, own & window & (s.y > roof + 6), (62, 64, 74), away, late)
+    fill(p, behind, own & window & (s.y > roof + 6), (62, 64, 74), away, late, HOME)
 
 
 # The dark offices left of the hotel.
@@ -127,7 +125,7 @@ def draw_houses_at_the_right(p, s, behind, hidden):
     rib = (s.x - 1454) % 14 < 6
     stone = np.where(rib[..., None], (150, 132, 116), (116, 101, 92))
     fill(p, behind, own, stone, 12, late)
-    fill(p, behind, own & ((s.x - 1454) % 14 > 8) & (s.y % 13 > 4), (48, 48, 58), 12, late)
+    fill(p, behind, own & ((s.x - 1454) % 14 > 8) & (s.y % 13 > 4), (48, 48, 58), 12, late, HOME)
     ledge = find_hotel(s) & ~np.roll(find_hotel(s), 5, 0) & (s.y > 100)
     fill(p, behind, hidden & ledge, (176, 158, 140), 12, 0.2)
     own = hidden & s.box(*SLAB)
@@ -137,7 +135,7 @@ def draw_houses_at_the_right(p, s, behind, hidden):
     fill(p, behind, own, (222, 202, 172), 13, late)
     fill(p, behind, own & (s.y < 451), (240, 226, 200), 13, 0.2)
     window = ((s.x - 1390) % 15 > 6) & ((s.y - 474.5) % 15.1 < 8)
-    fill(p, behind, own & window, (64, 64, 72), 13, late)
+    fill(p, behind, own & window, (64, 64, 72), 13, late, HOME)
     haze = np.interp(s.y, (447, 500), (0, 0.35))[..., None] * (hidden & (s.x > 1374))[..., None]
     behind[..., :3] += haze * (HAZE - behind[..., :3])
 
@@ -291,7 +289,7 @@ def draw_winter(p, s, crowns, cypress, trunk, bushes, shrub, lawn, shapes, rock)
     )
     hidden = (widen(leaves, 2) & ~kept & ~is_sky(p.rgb, 12)) | holes | lawn
     layers = paint_behind(p, s, hidden, (widen(bushes | shrub, 2) & hidden & ~crowns) | lawn, rock)
-    behind, away, start = layers[..., :3], layers[..., 3], layers[..., 4]
+    behind, away, start, lights = layers[..., :3], *np.moveaxis(layers[..., 3:], 2, 0)
     # The rim of a crown has some green in it. It goes with the leaves.
     rim = (hidden & ~leaves & ~lawn & (s.y < WALL[1]) & ~widen(bushes | shrub, 3)) | holes
     p.rgb = np.where(rim[..., None] & ~is_sky(behind, 12)[..., None], behind, p.rgb)
@@ -316,8 +314,9 @@ def draw_winter(p, s, crowns, cypress, trunk, bushes, shrub, lawn, shapes, rock)
     before_land = leaves & ~over_sky
     p.set(before_land, 'near_leaf')
     # A bough stands before what the leaves hid.
-    own = np.where(cypress, CYPRESS_AWAY, TREES_AWAY)
-    p.away[before_land] = np.where((twigs[..., 0] < 0.5) & (s.y < WALL[1]), own, away)[before_land]
+    is_twig = (twigs[..., 0] < 0.5) & (s.y < WALL[1])
+    p.away[before_land] = np.where(is_twig, TREES_AWAY, away)[before_land]
+    p.boughs = before_land & is_twig
     streaks = 0.75 + 0.5 * make_noise(p.shape, 1.8, 26, 33)
     red_bark = np.array([98, 72, 58]) * (streaks * folds)[..., None]
     # The low bushes there have the brown of all others.
@@ -329,6 +328,7 @@ def draw_winter(p, s, crowns, cypress, trunk, bushes, shrub, lawn, shapes, rock)
     frost_trees(p, leaves, 1, p.bare)
     between = before_land & clear
     p.snow_late[between] = (start - SNOW_START['near_leaf'])[between]
+    light_behind(p, lights, between)
 
 
 # The low bushes on the shore under the cypress.

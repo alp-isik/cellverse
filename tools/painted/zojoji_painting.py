@@ -4,8 +4,8 @@ that lose their leaves, so code draws the bare ones."""
 import numpy as np
 
 from bare_trees import BARK, draw_bare_trees, draw_weeping_trees, fill_behind
-from city_masks import SKY, Sheet, frost_trees, is_sky, keep_snow_off, set_falling
-from city_windows import set_walls
+from city_masks import SKY, Sheet, frost_trees, get_layers, is_sky, keep_snow_off, set_falling
+from city_windows import light_behind, set_walls
 from painted_pieces import GREY
 from whole_painting import SHEET_TOP, SNOW_START, clean, widen
 from zojoji_windows import WALLS
@@ -21,7 +21,7 @@ SPRITES = {}
 # Shapes on the sheet, as a picture viewer shows them.
 TOWER = [
     *((880, 118), (889, 118), (893, 268), (903, 280), (904, 345), (912, 498), (924, 500)),
-    *((924, 526), (914, 540), (952, 752), (940, 768), (904, 786), (834, 786), (826, 700)),
+    *((924, 530), (917, 546), (952, 752), (940, 768), (904, 786), (834, 786), (826, 700)),
     *((852, 540), (843, 526), (843, 500), (858, 498), (866, 345), (866, 280), (876, 268)),
 ]
 GREAT_HALL = [
@@ -92,6 +92,12 @@ BUSHES = [
 ]
 PATH = [(1008, 852), (1078, 850), (1168, 901), (1062, 901)]
 FAR_GRAVEL = [(1330, 871), (1537, 868), (1537, 897), (1480, 890)]
+# The hedges around the lawn, and the row where they stand on it.
+HEDGES = [(0, 824, 360, 848), (1094, 836, 1175, 852), (1232, 848, 1537, 871)]
+HEDGE_FOOT = [(1093, 848), (1094, 852), (1230, 852), (1328, 870.5)]
+# Lines where one thing ends before another one of its color (see find_fog_cuts in check_painting.py): the top step, a hedge and
+# the foot of the right hall.
+REAL_EDGES = {('row', 837), ('row', 846), ('row', 849)}
 # The row where the court begins, and its slabs of stone in the middle. The rest is gravel.
 COURT = 901
 SLABS = [(508, 911), (838, 911), (908, 944), (436, 944)]
@@ -192,6 +198,11 @@ def open_the_steel(p, tower):
     return gaps
 
 
+def get_lawn_away(row):
+    """How far away the lawn beside the court is at a row of the sheet. It rises a bit toward the hedges."""
+    return np.interp(row, [848, 900], [3.6, 2.15])
+
+
 def get_box(outline):
     """The left, the top, the right and the bottom of an outline."""
     columns, rows = zip(*outline, strict=True)
@@ -218,7 +229,8 @@ def find_trees(p, s):
         if x > 600:
             crown |= widen(crown, 4) & (p.light < 0.26) & (s.y > (top + bottom) / 2)
         trunk = (np.abs(s.x - x) < wide / 2 + 1) & (s.y > bottom - 0.42 * (bottom - top))
-        trunk &= (s.y < foot) & ~leafy & (p.light < 0.42)
+        # Under the crown, a dark green pixel is bark in the shade.
+        trunk &= (s.y < foot) & (~leafy | (s.y > bottom)) & (p.light < 0.42)
         crowns |= crown & ~trunk
         trunks |= trunk
         away[crown | trunk] = far
@@ -241,22 +253,11 @@ def repeat(rgb, hidden, box, steps):
             todo &= ~good
 
 
-def get_layers(p):
-    """What each pixel is in winter: its color, how far away it is and when snow covers it."""
-    start = np.zeros(p.shape)
-    for kind, value in SNOW_START.items():
-        start[p.has(kind)] = value
-    # What stays green is duller in the cold months, as the app shows it beside the trees.
-    dull = p.light[..., None] * 255 * [1.02, 1, 0.8]
-    rgb = np.where(p.has('needle', 'grass')[..., None], p.rgb + 0.62 * (dull - p.rgb), p.rgb)
-    return np.dstack([rgb, p.away, start + p.snow_late])
-
-
 def paint_behind(p, s, hidden):
     """What stands behind the 5 trees, for the winter: the side hall goes on to its right end, and the hotel with its windows."""
-    behind = get_layers(p)
+    behind = get_layers(p, 0.62)
     # The hedge, the wall and the roof of the side hall. Its posts stand 29 pixels apart.
-    repeat(behind, hidden, (297, 722, 378, 850), [-58, -87, -116, -145, -174])
+    repeat(behind, hidden, (297, 722, 378, 824), [-58, -87, -116, -145, -174])
     left, right = 372, 434
     columns = np.arange(left, right)
     mirrored = np.round(238 - (columns - left) * 105 / (right - left)).astype(int)
@@ -265,20 +266,29 @@ def paint_behind(p, s, hidden):
         hidden[rows, left:right, None], behind[rows][:, mirrored], behind[rows, left:right]
     )
     behind[rows, left:right] = end
-    # Under the eave and beside it: the dark evergreens, and the hedge before them.
-    behind[hidden & s.box(433, 711, 478, 766)] = [*SKY, 60, 2]
-    repeat(behind, hidden, (434, 766, 456, 803), [42])
-    repeat(behind, hidden, (456, 766, 478, 803), [20])
-    repeat(behind, hidden, (378, 803, 470, 826), [-330, -345])
-    repeat(behind, hidden, (378, 826, 446, 850), [-116, -174, -232])
-    repeat(behind, hidden, (350, 850, 446, 868), [-120, -160, -200])
+    # Under the eave and beside it: the dark evergreens with their round top, and the hedge before them.
+    repeat(behind, hidden, (434, 766, 478, 824), [-330, -345])
+    behind[hidden & s.box(433, 711, 478, 826) & (s.y < 767 + (s.x - 450) ** 2 / 22)] = [
+        *SKY,
+        60,
+        2,
+        0,
+    ]
+    repeat(behind, hidden, (378, 803, 434, 824), [-330, -345])
+    # The left half of the light tree beside the great hall is its right half, turned over.
+    rows, columns = np.nonzero(
+        hidden & s.box(460, 767, 480, 801) & (s.y > 767 + (480 - s.x) ** 2 / 14)
+    )
+    behind[rows, columns] = behind[rows, 959 - columns]
+    repeat(behind, hidden, (297, 824, 470, 848), [-116, -174, -232])
+    repeat(behind, hidden, (350, 848, 470, 868), [-120, -160, -200])
     # The windows of the hotel stand 24.6 pixels apart.
     beside = [-49, -74, -98, -123, -148, -172, 49, 74]
     repeat(behind, hidden, (1360, 650, 1508, 826), beside)
-    repeat(behind, hidden, (1360, 826, 1508, 872), [-120, 60, -150, 90, -180])
+    repeat(behind, hidden, (1360, 826, 1508, 872), [-38, -76, -114, -152])
     # The small round tree stands before the dark wood.
     repeat(behind, hidden, (1168, 800, 1234, 850), [-40, -62, 34])
-    repeat(behind, hidden, (1164, 851, 1238, 868), [-20, -38, -56, -74, 24])
+    repeat(behind, hidden, (1164, 850, 1238, 868), [-20, -38, -56, -74, 24])
     repeat(behind, hidden, (1164, 868, 1238, 880), [60, 66, 72])
     done = [
         (297, 722, 446, 868),
@@ -335,8 +345,10 @@ def describe(p):
 
     ground = s.y > COURT
     p.set(np.ones(p.shape, bool), 'built')
-    p.away[:] = 9
+    p.away[:] = 7.5
     p.lay_floor(ground, HORIZON)
+    # The dark line where the court ends.
+    p.away[(s.y > COURT - 3) & ~ground] = 2.1
     p.set(ground, 'path')
     p.set(ground & ((s.y < 911) | p.on_sheet(*SLABS)), 'cobbles')
     land = ~sky & ~ground
@@ -346,13 +358,13 @@ def describe(p):
 
     lawn = land & (s.y > 847) & ((s.x < 440) | (s.x > 1094))
     p.set(lawn, 'grass')
-    p.away[lawn] = np.interp(s.y, [848, 900], [3.6, 2.15])[lawn]
-    hedges = land & (
-        s.box(0, 824, 360, 848) | s.box(1094, 834, 1172, 852) | s.box(1236, 846, 1537, 873)
-    )
-    hedges &= ~p.on_sheet(*FAR_GRAVEL)
+    p.away[lawn] = get_lawn_away(s.y)[lawn]
+    hedge_foot = s.at(HEDGE_FOOT)
+    hedges = land & (s.boxes(*HEDGES)) & (s.y < hedge_foot)
     p.set(hedges, 'needle')
-    p.away[hedges] = np.where(s.x < 600, 3.7, np.where(s.x < 1200, 5, 5.5))[hedges]
+    p.away[hedges] = get_lawn_away(hedge_foot)[hedges]
+    curb = land & s.box(1040, 850, 1100, COURT)
+    p.away[curb] = get_lawn_away(s.y)[curb]
     for shape in BUSHES:
         own = p.on_sheet(*shape) & land
         p.set(own, 'needle')
@@ -360,7 +372,7 @@ def describe(p):
     for shape in (PATH, FAR_GRAVEL):
         own = p.on_sheet(*shape) & land & ~green
         p.set(own, 'path')
-        p.away[own] = np.interp(s.y, [850, 901], [5, 2.3])[own]
+        p.away[own] = get_lawn_away(s.y)[own]
 
     houses = np.zeros(p.shape, bool)
     walls = [(p.on_sheet(*HOTEL), 14), (p.on_sheet(*LEFT_HALL), 7.1), (right_hall, 7.7)]
@@ -402,21 +414,25 @@ def describe(p):
     p.turn[p.has('built', 'cobbles', 'path')] = 0
     set_falling(p, crowns, 4)
     lay_snow(p, s, hall | houses, steel, stairs, poles, ground)
-    draw_winter(p, s, crowns, trunks)
     # At night the steel glows (see life.js of the view).
     p.turn[steel] = 1
     covered = trees | sky | ground | p.has('needle', 'grass') | (tower & ~steel)
     set_walls(p, s, WALLS, covered | poles | (hall & (s.x > 600)))
+    draw_winter(p, s, crowns, trunks)
 
 
 def draw_winter(p, s, crowns, trunks):
     # The bits of wall and lawn between the boughs of the big cherry go with it.
-    gaps = s.box(384, 800, 432, 842) & ~trunks & ~crowns
+    gaps = s.box(384, 800, 446, 850) & ~trunks & ~crowns
     # The lawn right beside the lowest twigs has some of their green.
     gaps |= widen(crowns, 4) & s.box(350, 840, 470, 868) & ~trunks & ~crowns
     hidden = (widen(crowns, 4) | gaps) & ~trunks & (s.y < COURT)
     layers = paint_behind(p, s, hidden)
-    behind, away, start = layers[..., :3], layers[..., 3], layers[..., 4]
+    behind, away, start, lights = layers[..., :3], *np.moveaxis(layers[..., 3:], 2, 0)
+    # The dark rim of a crown goes with it, or it hangs in the air as a dotted line.
+    rim = widen(crowns, 3) & ~crowns & ~trunks & ~p.has('sky') & (s.y > 800)
+    gaps |= rim & (np.abs(p.rgb - behind).max(-1) > 24)
+    own_away = p.away.copy()
     p.set(gaps, 'rock')
     p.turn[gaps] = 0.5
     twigs = draw_weeping_trees(
@@ -435,24 +451,35 @@ def draw_winter(p, s, crowns, trunks):
             for outline, x, _, foot, _ in ROUND_TREES
         ],
         finest=0.17,
-        wide=0.09,
+        # As thick as their painted trunks.
+        wide=0.15,
         uneven=0.12,
     )
     bare = behind * twigs + BARK * (1 - twigs)
     # Where the sky stands behind the crown, it shows between the twigs.
     over_sky = crowns & is_sky(behind, 34)
     p.set(over_sky & (twigs[..., 0] > 0.8), 'crown')
-    # The rest stands before a house or a hedge: from the fall on it is as far away as that.
+    # The rest stands before a house or a hedge: from the fall on that shows between the boughs, as far away as it is.
     before = crowns & ~over_sky
     p.set(before, 'near_leaf')
-    p.away[before | gaps] = away[before | gaps]
+    # A bough hangs from its tree: the dark ends of loose twigs would float in the fog.
+    is_bough = trunks.copy()
+    for _ in range(100):
+        is_bough = widen(is_bough, 1) & (trunks | (crowns & (twigs[..., 0] < 0.45)))
+    is_bough &= crowns & (twigs[..., 0] < 0.3)
+    p.away[before | gaps] = np.where(is_bough, own_away, away)[before | gaps]
+    p.boughs = is_bough
     bare = np.where(over_sky[..., None], BARK + 40 * twigs, bare)
     p.bare = np.where((crowns | gaps)[..., None], bare, p.rgb)
+    # The painted trunk gets the brown of the boughs that grow out of it.
+    p.bare = np.where(trunks[..., None], BARK * (0.7 + 1.2 * p.light[..., None]), p.bare)
+    p.turn[trunks] = 0.97
     frost_trees(p, crowns, 1, p.bare)
     # Between the twigs, what stands behind them gets its own snow.
     open_behind = (before & (twigs[..., 0] > 0.8)) | gaps
     kinds = np.where(gaps, SNOW_START['rock'], SNOW_START['near_leaf'])
     p.snow_late[open_behind] = (start - kinds)[open_behind]
+    light_behind(p, lights, before & (twigs[..., 0] > 0.8))
 
 
 def lay_snow(p, s, houses, steel, stairs, poles, ground):

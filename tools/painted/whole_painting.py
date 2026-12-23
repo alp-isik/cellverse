@@ -31,6 +31,7 @@ KINDS = [
     'crown',
     'twig',
     'near_leaf',
+    'lit_leaf',
 ]
 KIND = {name: number for number, name in enumerate(KINDS)}
 # The same numbers as in src/painted/whole/floor.js.
@@ -184,6 +185,7 @@ SNOW_START = {
     'water': 3,
     'stream': 3,
     'window': 3,
+    'lit_leaf': 3,
 }
 
 
@@ -205,6 +207,8 @@ class Painting:
         # How much a wall looks to the left, from 0 to 1, where plants before it hide that. Under 0: the painted light tells it.
         self.face = np.full(self.shape, -1.0)
         self.air = None
+        # The boughs of bare trees that code drew before far land.
+        self.boughs = np.zeros(self.shape, bool)
         # The color and the strength of the light in a window (see city_windows.py), under 0 for all else.
         self.glow = np.full(self.shape, -1.0)
 

@@ -13,6 +13,11 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - **Sydney:** the Harbour Bridge from Blues Point, with the Opera House behind it. In December the sun comes up behind the arch, and at New Year rockets go up over it.
 - In fog each tower of these cities fades as a whole, and rain makes round rings on far water in every scene.
 
+![New York on a winter night, before and after: the windows behind the bare trees have their light](images/winter-windows.jpg)
+
+- In winter the light of the windows shows between the bare trees, and the bare trees of Tokyo stand whole in the fog. In Istanbul the mosque behind the big plane tree is whole too.
+- Some homes have a light all night, also in Oslo: before, whole hills of houses went dark at 23:00.
+
 ## 2026-12-23: The first visit
 
 ![On a phone: the hint over the globe, the oasis after a press on Khartoum, the sign that it is not now in London, and the menu with its share button](images/first-visit.jpg)

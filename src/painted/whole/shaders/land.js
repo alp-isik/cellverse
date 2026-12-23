@@ -87,9 +87,10 @@ bool isFluid(int kind) { return kind == WATER || kind == STREAM || kind == WETSA
 uniform float uLeavesDepth;
 vec4 maskAt(ivec2 at) {
   vec4 mask = texelFetch(uMask, at, 0);
-  if (int(mask.r * 255.0 + 0.5) != NEARLEAF) return mask;
+  int kind = int(mask.r * 255.0 + 0.5);
+  if (kind != NEARLEAF && kind != LITLEAF) return mask;
   bool isBare = uHasBare && uFallen > texelFetch(uMore, at, 0).g;
-  return vec4(float(LEAF) / 255.0, isBare ? mask.g : uLeavesDepth, mask.ba);
+  return vec4(float(isBare && kind == LITLEAF ? WINDOW : LEAF) / 255.0, isBare ? mask.g : uLeavesDepth, mask.ba);
 }
 int materialAt(ivec2 at) { return int(maskAt(at).r * 255.0 + 0.5); }
 const vec3 SNOW_DARK = vec3(0.4, 0.51, 0.72), SNOW_MIDDLE = vec3(0.74, 0.82, 0.93), SNOW_LIGHT = vec3(0.98, 0.99, 1.0);
@@ -370,7 +371,9 @@ void main() {
     }
     // Only over level ground: a dune rises out of the floor.
     if (kind == SAND && uSandDrift > 0.0 && abs(far - depthOf(floorAway(u.y))) < 0.02) day = sandOver(day, u, awayOf(far));
-    float face = kind == WINDOW && hasSorts() || isFluid(kind) ? 0.0 : more.b * 2.0 - 1.0;
+    // Of glass, blue holds its lamp, also while leaves hang before it.
+    bool isGlass = hasSorts() && (kind == WINDOW || int(texelFetch(uMask, at, 0).r * 255.0 + 0.5) == LITLEAF);
+    float face = isGlass || isFluid(kind) ? 0.0 : more.b * 2.0 - 1.0;
     float own = lightness(day);
     // The mask counts to 1.2. Single pixels turn a bit earlier or later than the ones around them.
     if (uSnowed > 0.0 && (!isFluid(kind) || kind == COBBLES) && uSnowed > mask.b * 1.2 + 0.07 * (random(at) - 0.5)) {
