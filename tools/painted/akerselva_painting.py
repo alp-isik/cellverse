@@ -58,6 +58,8 @@ BRIDGE = (612, 446, 1048, 532)
 NO_LEAVES = (318, 466, 457, 516), (478, 396, 627, 440)
 # The walls of granite stand steep: snow lies only on their top.
 GRANITE = QUAY, (1040, 469, 1150, 540)
+# Over this row only small moss grows on the pier. Under the end of the beam lies no snow.
+PIER_MOSS, UNDER_BEAM = 505, (QUAY[0], SPAN[3], SPAN[2], SPAN[3] + 8)
 RAIL = (612, 440, 1048, 470)
 # The bridge lands on stone at both ends, and a second one goes on to the log house (see check_painting.py).
 STANDS_ON = [
@@ -135,6 +137,8 @@ def describe(p):
     plants |= widen(pale, 1) & walls & differs & ~pool & ~white & ~sky
     trees = plants & ~moss & ~s.box(*ROOF)
     trees &= ~s.boxes(*NO_LEAVES)
+    # Moss in the joints of the pier is no leaf that falls.
+    trees &= ~(s.box(*QUAY) & (s.y < PIER_MOSS))
     # Between the second beam and the water there are only leaves.
     trees |= s.box(SPAN[0], SPAN[3], QUAY[0], 512)
     trees = clean(trees, 3) & ~sky & ~pool & ~white
@@ -191,7 +195,9 @@ def describe(p):
     p.snow_late[p.has('rock') & ~moss] = -0.22
     p.snow_late[stones & p.has('rock')] = -0.42
     lay_snow(p, s, (p.has('built', 'window') | s.box(*FOUNDATION)) & ~leaves & ~roof & ~pool)
+    moss &= ~s.box(QUAY[0], QUAY[1], QUAY[2], PIER_MOSS)
     keep_snow_off(p, s.boxes(*GRANITE) & p.has('rock') & ~moss, 4)
+    p.snow_late[s.box(*UNDER_BEAM)] = 2
     frost_trees(p, leaves, 0.9, p.bare)
     low = leaves & (s.y > 500)
     frost_trees(p, low, 1.6, p.bare, 0.02)
