@@ -19,7 +19,7 @@ const sunTimesText = document.getElementById("menu-sun-times");
 const jumpButtons = document.querySelectorAll("[data-jump]");
 const speedButtons = document.querySelectorAll("[data-speed]");
 
-const MS_PER_DAY = 24 * 3600 * 1000;
+const MS_PER_HOUR = 3600 * 1000;
 // An hour counts in whole seconds, so the page time can be a bit off after a jump.
 const NOW_MS = 1500;
 
@@ -72,10 +72,11 @@ function jumpToNow() {
   jumpToHour(getCurrentHour(new Date()));
 }
 
-// True when the clock shows the hour of this moment at normal speed, also on another date.
+// True when the clock shows the hour of this moment at normal speed, also on another date. It compares what the clock says: with
+// summer time, the same hour on another date is not a whole number of days away.
 function isHourOfNow() {
-  const awayMs = Math.abs(getPageTime().getTime() - Date.now()) % MS_PER_DAY;
-  return getPageSpeed() === 1 && Math.min(awayMs, MS_PER_DAY - awayMs) <= NOW_MS;
+  const awayHours = Math.abs(getCurrentHour(getPageTime()) - getCurrentHour(new Date()));
+  return getPageSpeed() === 1 && Math.min(awayHours, 24 - awayHours) * MS_PER_HOUR <= NOW_MS;
 }
 
 // True when the page shows the real date and time.
