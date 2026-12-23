@@ -5,6 +5,7 @@ import numpy as np
 
 import thames_pier
 from city_masks import frost_trees, keep_snow_off
+from day_sky import paint_bark
 from far_lamps import set_far_lamps
 from painted_pieces import GREY, grow
 from thames_lamps import draw_lamps
@@ -122,9 +123,8 @@ def fix_bare(p, bare):
     """Only the trees differ from the summer painting. The thin twigs have some sky in each pixel: they get the color of
     bark."""
     trees = p.has('leaf', 'crown', 'twig') | p.is_big_tree
-    light = bare @ GREY / 255
     twig = p.is_big_tree & (np.abs(bare - SKY).max(-1) > 34) & (bare[..., 2] > bare[..., 0] - 4)
-    bark = np.clip(light * 0.7, 0.14, 0.4)[..., None] * [270, 232, 200]
+    bark = paint_bark(bare)
     own = np.where(twig[..., None], bark, bare)
     # The wind reads the colors between 2 pixels, so the sky next to a twig has the color of bark too. It never shows.
     sky = p.is_big_tree & (np.abs(bare - SKY).max(-1) <= 34)
@@ -167,17 +167,16 @@ def describe(p):
     trunk = p.on_sheet(*TRUNK) & ~sky & ~((sheet_y > 612) & (b > r + 24) & (g > r + 14))
     leaves = p.is_big_tree & ~sky & ~(trunk & ~(g > r + 26))
     trunk &= ~leaves
-    # Bare twigs reach farther than the leaves.
+    # Bare twigs stand beside the leaves and between them. In summer the sky is there.
     bare_sky = np.abs(p.bare - SKY).max(-1) < 30
     twigs = p.is_big_tree & sky & ~bare_sky
-    p.rgb = np.where(twigs[..., None], grow(p.rgb, leaves, 40), p.rgb)
-    twigs_far = twigs & ~widen(leaves, 9)
-    leaves |= twigs
-    sky &= ~twigs
     far_trees = (sheet_y > 470) & (sheet_y < 584) & (g > r + 14) & (g > b + 30)
     far_trees &= in_box(0, 470, 246, 560) | in_box(1006, 470, 1482, 584)
     far_trees = narrow(widen(far_trees, 3), 3) & ~sky & (sheet_y < at(DECK) - 1)
     p.fix_edges(sky)
+    sky &= ~twigs
+    p.rgb = np.where(twigs[..., None], grow(p.rgb, leaves, 40), p.rgb)
+    leaves |= twigs
     r, g, b = (p.rgb[..., i] for i in range(3))
 
     # The river wall, and what stands on it.
@@ -209,7 +208,7 @@ def describe(p):
     p.set(far_trees, 'leaf')
     p.set(leaves, 'leaf')
     p.set(leaves & bare_sky, 'crown')
-    p.set(twigs_far, 'twig')
+    p.set(twigs, 'twig')
     p.set(trunk, 'bark')
     palace = np.any([in_box(*box) for box in PALACE], 0) & ~sky & ~bridge & ~far_trees
     offices = np.any([in_box(*box) for box in OFFICES], 0) & ~sky & ~bridge & ~far_trees & ~trunk

@@ -1,8 +1,8 @@
 {
   "pieces": {
     "crates": {
-      "x": 109,
-      "y": 183,
+      "x": 572,
+      "y": 2,
       "width": 119,
       "height": 141,
       "unit": 4.8,
@@ -14,8 +14,8 @@
       "units": 29.38
     },
     "sack": {
-      "x": 2,
-      "y": 183,
+      "x": 465,
+      "y": 2,
       "width": 103,
       "height": 145,
       "unit": 4.8,
@@ -28,7 +28,7 @@
     },
     "net": {
       "x": 2,
-      "y": 332,
+      "y": 180,
       "width": 750,
       "height": 123,
       "unit": 4.8,
@@ -40,7 +40,7 @@
       "units": 25.62
     },
     "tractor": {
-      "x": 528,
+      "x": 2,
       "y": 2,
       "width": 459,
       "height": 174,
@@ -54,7 +54,7 @@
     },
     "stork": {
       "x": 208,
-      "y": 459,
+      "y": 307,
       "width": 62,
       "height": 86,
       "unit": 2.4,
@@ -66,8 +66,8 @@
       "units": 35.83
     },
     "storkCatches": {
-      "x": 637,
-      "y": 459,
+      "x": 460,
+      "y": 307,
       "width": 68,
       "height": 55,
       "unit": 2.4,
@@ -80,7 +80,7 @@
     },
     "storkFlies": {
       "x": 274,
-      "y": 459,
+      "y": 307,
       "width": 119,
       "height": 79,
       "unit": 2.4,
@@ -93,7 +93,7 @@
     },
     "sails": {
       "x": 756,
-      "y": 332,
+      "y": 180,
       "width": 113,
       "height": 114,
       "unit": 2.4,
@@ -105,8 +105,8 @@
       "units": 47.5
     },
     "hoopoe": {
-      "x": 574,
-      "y": 459,
+      "x": 397,
+      "y": 307,
       "width": 59,
       "height": 58,
       "unit": 4.8,
@@ -118,8 +118,8 @@
       "units": 12.08
     },
     "hoopoePecks": {
-      "x": 362,
-      "y": 607,
+      "x": 2,
+      "y": 398,
       "width": 72,
       "height": 31,
       "unit": 4.8,
@@ -131,8 +131,8 @@
       "units": 6.46
     },
     "swallowUp": {
-      "x": 502,
-      "y": 550,
+      "x": 655,
+      "y": 307,
       "width": 55,
       "height": 50,
       "unit": 4.8,
@@ -144,8 +144,8 @@
       "units": 10.42
     },
     "swallowDown": {
-      "x": 2,
-      "y": 607,
+      "x": 865,
+      "y": 307,
       "width": 55,
       "height": 36,
       "unit": 4.8,
@@ -157,8 +157,8 @@
       "units": 7.5
     },
     "butterflyOpen": {
-      "x": 308,
-      "y": 607,
+      "x": 959,
+      "y": 307,
       "width": 50,
       "height": 32,
       "unit": 7.199999999999999,
@@ -170,8 +170,8 @@
       "units": 4.44
     },
     "butterflyClosed": {
-      "x": 273,
-      "y": 607,
+      "x": 924,
+      "y": 307,
       "width": 31,
       "height": 34,
       "unit": 7.199999999999999,
@@ -183,8 +183,8 @@
       "units": 4.72
     },
     "tortoise1": {
-      "x": 827,
-      "y": 550,
+      "x": 714,
+      "y": 307,
       "width": 74,
       "height": 39,
       "unit": 7.199999999999999,
@@ -196,8 +196,8 @@
       "units": 5.42
     },
     "tortoise2": {
-      "x": 905,
-      "y": 550,
+      "x": 792,
+      "y": 307,
       "width": 69,
       "height": 38,
       "unit": 7.199999999999999,
@@ -208,74 +208,22 @@
       ],
       "units": 5.28
     },
-    "cloudTower": {
-      "x": 2,
-      "y": 2,
-      "width": 522,
-      "height": 177,
-      "unit": 2.4,
-      "middle": 0.5,
-      "place": [
-        209.79,
-        113.33
-      ],
-      "units": 73.75
-    },
-    "cloudRagged": {
-      "x": 232,
-      "y": 183,
-      "width": 278,
-      "height": 124,
-      "unit": 2.4,
-      "middle": 0.5,
-      "place": [
-        522.08,
-        113.33
-      ],
-      "units": 51.67
-    },
-    "streakLong": {
-      "x": 2,
-      "y": 550,
-      "width": 373,
+    "cloudTiny": {
+      "x": 532,
+      "y": 307,
+      "width": 119,
       "height": 53,
       "unit": 2.4,
       "middle": 0.5,
       "place": [
-        139.79,
-        192.92
+        522.71,
+        266.67
       ],
       "units": 22.08
     },
-    "streakMiddle": {
-      "x": 561,
-      "y": 550,
-      "width": 262,
-      "height": 40,
-      "unit": 2.4,
-      "middle": 0.5,
-      "place": [
-        372.71,
-        186.67
-      ],
-      "units": 16.67
-    },
-    "streakShort": {
-      "x": 61,
-      "y": 607,
-      "width": 208,
-      "height": 36,
-      "unit": 2.4,
-      "middle": 0.5,
-      "place": [
-        551.88,
-        190.0
-      ],
-      "units": 15.0
-    },
     "cloudSoft": {
       "x": 2,
-      "y": 459,
+      "y": 307,
       "width": 202,
       "height": 87,
       "unit": 2.4,
@@ -286,31 +234,18 @@
       ],
       "units": 36.25
     },
-    "cloudLow": {
-      "x": 397,
-      "y": 459,
-      "width": 173,
-      "height": 76,
+    "cloudRagged": {
+      "x": 695,
+      "y": 2,
+      "width": 278,
+      "height": 124,
       "unit": 2.4,
       "middle": 0.5,
       "place": [
-        342.29,
-        270.42
+        522.08,
+        113.33
       ],
-      "units": 31.67
-    },
-    "cloudTiny": {
-      "x": 379,
-      "y": 550,
-      "width": 119,
-      "height": 53,
-      "unit": 2.4,
-      "middle": 0.5,
-      "place": [
-        522.71,
-        266.67
-      ],
-      "units": 22.08
+      "units": 51.67
     }
   }
 }

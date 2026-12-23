@@ -79,6 +79,8 @@ def describe(p):
     r, g, b = (p.rgb[..., i] for i in range(3))
     # Glass mirrors the sky, and has its color.
     glass = p.on_sheet((1060, 392), (1104, 366), (1246, 327), (1440, 357), (1440, 706), (1060, 706))
+    # Over the edge of the glass roof is the sky itself.
+    glass &= ~(is_sky(p.rgb) & widen(~glass, 6))
     glass |= s.boxes((1438, 78, 1536, 620), (0, 78, 480, 720), (900, 470, 1060, 706))
     sky = is_sky(p.rgb) & (s.y < 624) & ~glass
     street = p.on_sheet(*STREET)

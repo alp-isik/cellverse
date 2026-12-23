@@ -4,6 +4,7 @@ painting is the same place in January, with no leaves."""
 import numpy as np
 
 from city_masks import frost_trees, keep_snow_off
+from day_sky import paint_bark
 from painted_pieces import GREY, grow
 from primrose_repairs import repair
 from whole_painting import SHEET_TOP, blur, clean, get_floor_away, make_noise, narrow, widen
@@ -87,9 +88,8 @@ MEADOW_COLOR = np.array([122, 153, 55])
 def fix_bare(p, bare):
     """Only the trees differ from the summer painting."""
     trees = p.has('leaf', 'crown', 'twig') | p.is_wood
-    light = bare @ GREY / 255
     twig = p.is_high & (np.abs(bare - SKY).max(-1) > 34) & (bare[..., 2] > bare[..., 0] - 4)
-    bark = np.clip(light * 0.7, 0.14, 0.4)[..., None] * [270, 232, 200]
+    bark = paint_bark(bare)
     own = np.where(twig[..., None], bark, bare)
     # The wind reads the colors between 2 pixels, so the sky next to a twig has the color of bark too. It never shows.
     sky = p.is_high & (np.abs(bare - SKY).max(-1) <= 34)

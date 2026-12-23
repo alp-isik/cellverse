@@ -14,7 +14,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from check_painting import check_bare, check_painting
+from check_painting import check_painting, check_seasons
+from day_sky import let_rims_fall, take_sky_out
 from whole_painting import Painting, cut_frame, cut_sprite, pack_sprites
 
 VIEWS = Path(__file__).parents[2] / 'src/painted/views'
@@ -43,11 +44,14 @@ def main():
         view.read_bare(painting, bare)
     view.describe(painting)
     check_painting(painting, getattr(view, 'STANDS_ON', ()))
+    if bare is not None:
+        let_rims_fall(painting, getattr(painting, 'bare', bare))
     # A view can repair the places where its 2 paintings do not meet.
     if hasattr(view, 'fix_bare'):
         bare = view.fix_bare(painting, bare)
-    if bare is not None:
-        check_bare(painting, bare, read_fog_reach(name))
+    lowest_sky = getattr(view, 'LOWEST_SKY', 9999)
+    bare = take_sky_out(painting, bare, lowest_sky)
+    check_seasons(painting, bare, read_fog_reach(name), lowest_sky)
     painting.write(VIEWS / name, bare)
     # A view can make a sheet out of a painted one.
     sheets = {

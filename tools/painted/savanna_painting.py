@@ -3,6 +3,7 @@ The bare painting is the same place in the dry season."""
 
 import numpy as np
 
+from painted_pieces import GREY, grow
 from sky_sheets import pick_clouds
 from whole_painting import SHEET_TOP, clean, get_floor_away, make_noise, widen
 
@@ -107,6 +108,9 @@ FAR_TREES = [
     [(15, 612), (58, 612), (58, 638), (15, 638)],
 ]
 
+# The hills begin under this row there.
+HILL_TOP = 613
+
 
 def cover_top(rgb):
     """The first rows of the frame are dark from its black bar. The leaves under them cover them, moved a bit: a mirror
@@ -116,14 +120,27 @@ def cover_top(rgb):
     return rgb
 
 
+def find_far_gaps(p, rgb):
+    """The sky between the thin boughs of the 2 trees that stand higher than the hills."""
+    r, b = rgb[..., 0], rgb[..., 2]
+    between = p.on_sheet(*FAR_TREES[0]) | p.on_sheet(*FAR_TREES[1])
+    row = p.y * p.unit + SHEET_TOP
+    is_light = (row < HILL_TOP) & (b > r + 12) & (rgb @ GREY > 152)
+    return between & (is_light | ((row < HILL_TOP - 5) & (b > r + 40)))
+
+
 def fix_bare(p, bare):
-    """The 2 paintings do not meet on every pixel: where the dry one has sky and the green one has a leaf or a hill, the
-    green one stays."""
+    """The 2 paintings do not meet on every pixel: where the dry one has sky and the green one has a leaf, the
+    dry leaf beside it goes on. A hill or a bough stays as it is in the green one."""
     r, g, b = (bare[..., i].astype(int) for i in range(3))
     is_over = p.y < HORIZON + 0.5
     is_sky = (b > r + 34) & (b > g + 8) & is_over & ~p.has('sky')
     is_sky &= ~(p.has('rock') & (b < 190))
-    return cover_top(np.where((widen(is_sky, 1) & is_over)[..., None], p.rgb, bare))
+    is_sky |= find_far_gaps(p, bare.astype(float)) & ~p.has('sky')
+    known = ~(widen(is_sky, 1) & is_over) & ~p.has('sky')
+    leaf = p.has('needle', 'bark') & (p.rgb[..., 1] > p.rgb[..., 0] - 6)
+    filled = np.where(leaf[..., None], grow(bare.astype(float), known, 12), p.rgb)
+    return cover_top(np.where(known[..., None], bare, filled))
 
 
 def describe(p):
@@ -134,6 +151,7 @@ def describe(p):
     sky = (np.abs(p.rgb - blue).max(-1) < 22) & (sheet_y < 632)
     # No leaf and no bark is blue: there, some sky is between the twigs.
     sky |= (sheet_y < 505) & (b > g + 4) & (b > r + 24)
+    sky |= find_far_gaps(p, p.rgb)
     trunk = p.on_sheet(*TRUNK)
     track = clean(p.on_sheet(*TRACK) & (r > g + 22) & (g > b), 5)
     shade = p.on_sheet(*SHADE) & ~p.greens

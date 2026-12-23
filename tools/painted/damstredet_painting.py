@@ -59,7 +59,7 @@ LAMP = [
 ]
 # The glass of the 3 lamps. The sky beside it is sky.
 LAMP_GLASS = [
-    [(628, 460), (655, 460), (649, 493), (635, 493)],
+    [(628, 460), (653, 460), (645, 491), (636, 491)],
     [(1104, 450), (1134, 450), (1130, 512), (1108, 512)],
     [(1239, 330), (1294, 330), (1284, 386), (1248, 386)],
 ]
@@ -333,4 +333,6 @@ def set_night(p, s, hidden):
     set_lights(p, LIGHTS['buildings'], hidden, seed=10, frames=clear, deep=0.35)
     for lamp, (wide, high) in zip(LIGHTS['lamps'], [(12, 18), (11, 18), (21, 27)], strict=True):
         own = (np.abs(s.x - lamp['x']) < wide) & (np.abs(s.y - lamp['y']) < high)
-        light_up(p, own & ((p.light > 0.5) | is_sky(p.rgb, 60)), ALWAYS, 0.5, 0.36, 1)
+        light_up(
+            p, own & ~p.has('sky') & ((p.light > 0.5) | is_sky(p.rgb, 60)), ALWAYS, 0.5, 0.36, 1
+        )

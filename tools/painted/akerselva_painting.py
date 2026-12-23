@@ -54,8 +54,12 @@ MILL, LOG_HOUSE = (240, 205, 420, 520), (298, 404, 470, 550)
 ROOF = (298, 404, 470, 462)
 SECOND_MILL = (418, 366, 627, 512)
 BRIDGE = (612, 446, 1048, 532)
-# Here the 2 paintings differ a bit, but no leaves hang there: the logs, and the panes of the second mill.
-NO_LEAVES = (318, 466, 457, 516), (478, 396, 627, 440)
+# Here the 2 paintings differ a bit, but no leaves hang there: the logs, the panes of the second mill, and the green panes of
+# the red house.
+NO_LEAVES = (
+    *((318, 466, 457, 516), (478, 396, 627, 440)),
+    *((1125, 383, 1153, 414), (1207, 382, 1236, 413)),
+)
 # The walls of granite stand steep: snow lies only on their top.
 GRANITE = QUAY, (1040, 469, 1150, 540)
 # Over this row only small moss grows on the pier. Under the end of the beam lies no snow.

@@ -52,6 +52,8 @@ BALCONIES = [(60, 214, 102, 258), (90, 298, 127, 338), (90, 372, 127, 412), (53,
 # The glass room at the top of the lighthouse, and its panes.
 LANTERN = (434, 379, 470, 399)
 LANTERN_PANES = [(435, 380, 442, 398), (444, 380, 458, 398), (460, 380, 468, 398)]
+# Its rail left and right of it, before the sky.
+LIGHTHOUSE_RAILS = (421, 396, 433, 416), (469, 396, 483, 416)
 LIGHTHOUSE = [
     *((419, 534), (423, 420), (418, 395), (429, 378), (448, 349), (454, 349), (473, 378)),
     *((484, 395), (479, 420), (489, 534)),
@@ -155,6 +157,8 @@ def describe(p):
     # Glass that mirrors the sky has its color.
     glass = p.on_sheet(*HOUSE_WALLS) | s.box(*LANTERN)
     sky = is_sky(p.rgb) & (s.y < 480) & ~glass
+    # Between the thin bars of the lighthouse, the sky has some of their white.
+    sky |= s.boxes(*LIGHTHOUSE_RAILS) & (b > r + 14)
     bare_sky = is_sky(p.bare, 34) & (s.y < 480)
     houses = (s.x < 357) & (s.y < s.at(HOUSES)) & ~sky
     # The leaves behind the lighthouse and the clock tower fall too.

@@ -62,6 +62,9 @@ def strip_trees(p, trees, sky):
     share = np.clip(0.34 + 1.1 * (twig - 0.4), 0.1, 0.8)[..., None]
     color = TWIG * (0.62 + 0.7 * p.light)[..., None]
     bare = np.where(trees[..., None], behind * (1 - share) + color * share, p.rgb)
-    over = widen(sky, 9) & trees
+    # A crown before a hill has no sky behind it.
+    over = widen(sky, 1) & trees
+    for _ in range(8):
+        over = widen(over, 1) & trees
     p.set(over & (twig < 0.5), 'crown')
     return np.where(over[..., None], color * 0.9, bare)

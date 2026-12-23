@@ -10,7 +10,7 @@ Finished on 31 January 2027. The painted world is on `main` and live since 23 De
 
 - [ ] **1. The painted places hold as a film,** at every hour, season and weather. What still moves wrong after 2 tries goes out.
   - [ ] Compare with a film of the real thing: mist, a waterfall, rain on a lake, snow, smoke, a brook. London and Oslo too, also on a real phone.
-  - [ ] The waves of the beach stay small and bright turquoise in a storm.
+  - [ ] The waves of the beach stay small in a storm.
   - [ ] The fishing boat of the fjord lies at its jetty. It sails again when it is painted in more directions: with 5, a turn shows 2 boats at once.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds. Its old engine goes then (`src/painted/lake-engine/`).
   - [ ] Look at each far skyline in the painted views at noon, dusk, night and in rain. Only 15 of 33 were looked at there. Snow lies on them only in the sky view.
@@ -19,7 +19,7 @@ Finished on 31 January 2027. The painted world is on `main` and live since 23 De
 - [ ] **2. The cities.**
   - [ ] London: the tide of the Thames shows 3 of its 7 meters.
   - [ ] Oslo: no photo shows the mill and the red house at the Akerselva in one picture, so that place is not proven. Only a new painting can do these: a steeper street and a dark wooded hill behind the black house at Damstredet, a street that falls and rises again at Karl Johans gate, one dark block less in the Barcode at Bjørvika, 2 concrete towers at Ekeberg, smaller houses at Holmenkollen, more trees on the islet of Sognsvann, rounder rocks at the Akerselva.
-  - [ ] The next paintings of Damstredet and Sognsvann: look at them in fog too, in summer and in winter. No gutter, pipe or chimney may be paler than its house, and no dark blob may stand in the wood behind the birches. In fog the birches of now are paler in summer than the islet they stand on.
+  - [ ] The next paintings of Damstredet and Sognsvann: look at them in fog too, in summer and in winter. No gutter, pipe or chimney may be paler than its house, and no dark blob may stand in the wood behind the birches.
   - [ ] More cities, [one scene each](docs/places.md).
 - [ ] **3. The real sky, where there is no painting.**
   - [ ] A skyline is seen from its best side, but the sky always looks to the noon sun: over New York the sun stands in the south, while we look east. Turning the sky with the city would lose the sunset in half of them.
@@ -36,7 +36,7 @@ One at a time, and only when it is as good as the rest.
 - **The weather of the shown date:** past weather for a past day, the climate for a later one.
 - **More weather:** a rainbow opposite a low sun, sleet, freezing rain, each with its word and its icon in the title. Drizzle shows as "Rain" now. A tide outside London.
 - **A faster start:** the very first painting takes about 4 seconds on a Windows PC, until its graphics card has compiled the land. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
-- **Smaller sprite sheets,** with the next paintings: they load people and animals that rest. What shows is 4 % of the savanna (596 KB), 47 % of the tundra (868 KB), 25 % of the highland (766 KB), 7 % of the desert (471 KB), 4 % of the fjord (347 KB), and 11 to 43 % of the rainforest, valley, rice fields, steppe, harbour and hills (147 to 299 KB). About 700 KB of it is drawn by nothing, also not with `?life=all`: a new run of `make-whole.py` leaves it out.
+- **Smaller sprite sheets,** with the next paintings: they load people and animals that rest. What shows is 4 % of the savanna (535 KB), 49 % of the tundra (828 KB), 27 % of the highland (700 KB), 8 % of the desert (421 KB), 6 % of the fjord (249 KB), and a small part of the rainforest, valley, rice fields, steppe, harbour and hills (55 to 251 KB).
 - **The globe:** a click anywhere, borders, a flight after a city search. The real clouds of now: that needs a service.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.

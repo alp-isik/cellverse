@@ -63,6 +63,9 @@ POLES = [
     *((838, 845, 656, 718), (816, 821, 669, 714), (803, 807, 676, 712), (795, 799, 680, 710)),
 ]
 TREE = (402, 678, 556, 712)
+# Under this row the far hills stand behind the tree (see day_sky.py).
+LOWEST_SKY = 677
+IRON = 46, 44, 52
 TRUNK = [
     *((438, 757), (470, 735), (476, 715), (462, 690), (440, 672), (560, 640), (640, 610)),
     *((600, 668), (556, 682), (514, 702), (494, 728), (508, 757)),
@@ -103,7 +106,11 @@ def is_open_sky(rgb, sheet_x, sheet_y):
     off = np.abs(rgb - SKY).max(-1)
     left, right, top, _ = TREE
     is_between = (sheet_x > left) & (sheet_x < right) & (sheet_y > top) & (sheet_y < 668)
-    return np.where(is_between, off < 40, off < 13) & (sheet_y < 696)
+    # Right over the hills it is a bit lighter. The hills have less green in their blue.
+    is_low = (sheet_y > 640) & (sheet_y < 685) & (rgb[..., 1] > 188) & (rgb[..., 2] > 236)
+    is_low &= rgb[..., 2] > rgb[..., 0] + 70
+    is_low &= ~is_between | (sheet_y < LOWEST_SKY)
+    return (np.where(is_between, off < 40, off < 13) & (sheet_y < 696)) | is_low
 
 
 def fix_bare(p, bare):
@@ -116,7 +123,8 @@ def fix_bare(p, bare):
     bark = np.clip(light * 0.72, 0.1, 0.42)[..., None] * [290, 236, 196]
     # Lower down, the far hills behind the tree are blue too, but lighter than a twig.
     is_blue = (bare[..., 2] > bare[..., 0] - 6) & ((sheet_y < 664) | (light < 0.5))
-    return np.where((is_tree & is_blue)[..., None], bark, bare)
+    bare = np.where((is_tree & is_blue)[..., None], bark, bare)
+    return np.where(p.wires[..., None], IRON, bare)
 
 
 def read_bare(p, bare):
@@ -145,23 +153,25 @@ def describe(p):
 
     # Light blue between the leaves is sky, or the far hills further down.
     gaps = in_tree & ~sky & ~wood & (b > g + 16) & (b > r + 30) & (p.light > 0.46)
-    sky |= gaps & (sheet_y < 674)
+    sky |= gaps & (sheet_y < LOWEST_SKY)
 
     # The crown: green leaves in one painting, bare twigs in the other.
     far_green = (g > r + 10) & (g > b * 1.25)
     leaves = in_tree & ~wood & ~sky & ~gaps
-    leaves &= (sheet_y < 672) | far_green | ((sheet_y < 702) & (p.light < 0.4))
+    leaves &= (sheet_y < LOWEST_SKY) | far_green | ((sheet_y < 702) & (p.light < 0.4))
     poplars = in_box(*POPLARS) & (g > r + 4) & (p.light < 0.5)
     leaves |= poplars
     bare_sky = is_open_sky(p.bare, sheet_x, sheet_y)
     twigs = in_tree & (sheet_y < 684) & ~bare_sky & ~leaves & ~wood & sky
+    p.fix_edges(sky)
+    # In summer the sky is where they are.
     p.rgb = np.where(twigs[..., None], grow(p.rgb, leaves, 12), p.rgb)
     leaves |= twigs
     sky &= ~twigs
-    p.fix_edges(sky)
     # The wires are as thin as the pencil of the painter: they keep their own dark color.
-    thin = wire & (sheet_y < 650) & (p.light < 0.6) & ~narrow(wire, 1)
-    p.rgb = np.where(thin[..., None], [46, 44, 52], p.rgb)
+    thin = wire & (sheet_y < LOWEST_SKY) & (p.light < 0.6) & ~narrow(wire, 1)
+    p.rgb = np.where(thin[..., None], IRON, p.rgb)
+    p.wires = thin
     p.light = p.rgb @ GREY / 255
     r, g, b = (p.rgb[..., i] for i in range(3))
 
@@ -229,6 +239,7 @@ def describe(p):
     stand(leaves, 'leaf', 754)
     p.away[poplars] = 41
     p.set(open_leaves, 'crown')
+    p.set(twigs, 'twig')
 
     fountain = p.on_sheet(*FOUNTAIN)
     moss = fountain & p.greens & in_box(1218, 1268, 755, 826)
