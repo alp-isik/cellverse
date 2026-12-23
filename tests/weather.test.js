@@ -4,6 +4,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getShownTemperature,
+  getShownWeatherKind,
+  getTomorrowKind,
   getWeatherLook,
   isWeatherKnown,
   refreshWeather,
@@ -45,6 +47,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
   setTestValue("temperature", null);
   moveTo(OSLO);
+});
+
+describe("the weather of the next day", () => {
+  // The answer of the service, with the codes of today and tomorrow. The codes: 3 is overcast, 61 is rain.
+  async function getTomorrow(daily) {
+    const answer = await weatherAnswer(8, 3).json();
+    vi.stubGlobal("fetch", async () => ({ ok: true, json: async () => ({ ...answer, daily }) }));
+    await refreshWeather();
+    return getTomorrowKind();
+  }
+
+  it("comes with the weather of now", async () => {
+    expect(await getTomorrow({ weather_code: [3, 61] })).toBe("rain");
+    expect(getShownWeatherKind()).toBe("overcast");
+  });
+
+  it("is not known when the answer has none", async () => {
+    expect(await getTomorrow(undefined)).toBe(null);
+  });
 });
 
 describe("refreshWeather", () => {

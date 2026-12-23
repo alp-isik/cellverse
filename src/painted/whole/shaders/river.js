@@ -16,6 +16,8 @@ uniform vec3 uStreakColor;
 uniform float uStream;
 // The row that what stands far behind turns over at.
 uniform float uMirrorRow;
+// How much of the mirror image the short waves of open water hide, from 0 to 1.
+uniform float uChop;
 
 Mirror riverAt(vec2 u, vec4 more) {
   float away = waterAway(u.y);
@@ -43,7 +45,7 @@ Mirror riverAt(vec2 u, vec4 more) {
   vec3 c = lightUp(uShallow * (0.92 + 0.62 * ripple * rough + 0.05 * slick), 0.34, 0.0, depthOf(away));
   float grazing = mix(0.36, 0.74, smoothstep(1.4, 8.0, away));
   float shows = smoothstep(-0.26, 0.16, ripple + 0.1 * slick);
-  float share = grazing * (0.32 + 0.68 * shows) * (1.0 - 0.4 * uRain);
+  float share = grazing * (0.32 + 0.68 * shows) * (1.0 - 0.4 * uRain) * (1.0 - uChop);
   return Mirror(c, share, under, waterAway(u.y - under), min(uMirrorRow, u.y - under), push, vec4(ripple, cross_, rough, gust));
 }
 

@@ -29,6 +29,7 @@ afterEach(() => {
     windFrom: null,
     clouds: null,
     snowDepth: null,
+    tomorrow: null,
   });
 });
 

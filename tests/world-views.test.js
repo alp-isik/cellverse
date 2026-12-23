@@ -126,6 +126,7 @@ const RIGHT = [
   ["tundra", ["Longyearbyen", "Utqiagvik", "Nuuk", "Iqaluit", "McMurdo", "Norilsk"]],
   ["primrose", ["London"]],
   ["zojoji", ["Tokyo"]],
+  ["goldenhorn", ["Istanbul"]],
   ["lake", ["Hallstatt", "Zurich", "Bariloche", "Queenstown", "Listvyanka", "Røros", "Vancouver", "Seattle"]],
 ];
 const rightPlaces = RIGHT.flatMap(([view, names]) => names.map((name) => ({ name, view })));

@@ -342,6 +342,18 @@ function getPaintedCases() {
   add("zojoji-rain", { ...temple, date: "2026-06-20", hour: 21, weather: "rain" });
   add("zojoji-fog", { ...temple, date: "2026-11-10", hour: 9, weather: "fog" });
   add("zojoji-snow", { ...temple, date: "2026-01-22", hour: 13, weather: "snow" });
+  // The Golden Horn in Istanbul: the hill of the old city, and the tower whose light tells the weather.
+  const horn = {
+    ...{ view: "goldenhorn", at: "41.01,28.95", zone: "Europe/Istanbul", place: "TR/Istanbul" },
+    population: 15701602,
+  };
+  add("goldenhorn-summer", { ...horn, date: "2026-07-10", hour: 12 });
+  add("goldenhorn-sunset", { ...horn, date: "2026-12-20", hour: 17.1 });
+  add("goldenhorn-dusk", { ...horn, date: "2026-01-15", hour: 18.3 });
+  add("goldenhorn-night", { ...horn, date: "2026-01-15", hour: 20 });
+  add("goldenhorn-rain", { ...horn, date: "2026-03-20", hour: 21, weather: "rain" });
+  add("goldenhorn-fog", { ...horn, date: "2026-01-10", hour: 9.5, weather: "fog" });
+  add("goldenhorn-snow", { ...horn, date: "2026-01-22", hour: 14, weather: "snow" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

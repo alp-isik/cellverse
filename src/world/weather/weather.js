@@ -92,7 +92,8 @@ const CODE_AMOUNTS = {
 // The weather now. temperature is in degrees C, and null until the first answer comes. windSpeed is in km/h, windFrom is the
 // direction that the wind comes from, in degrees (270 is the west), and null while it is not known. code: the code of
 // the service. clouds: { low, middle, high }, how much of the sky each layer of clouds covers, in percent, or null.
-// snowDepth: how deep the snow lies on the ground, in m, or null while it is not known.
+// snowDepth: how deep the snow lies on the ground, in m, or null while it is not known. tomorrow: the kind of weather of the next
+// day, or null while it is not known.
 const NO_WEATHER = {
   kind: "clear",
   code: null,
@@ -101,6 +102,7 @@ const NO_WEATHER = {
   windFrom: null,
   clouds: null,
   snowDepth: null,
+  tomorrow: null,
 };
 export const weather = { ...NO_WEATHER };
 
@@ -169,6 +171,11 @@ export function getShownWeatherKind() {
     return testKind;
   }
   return weather.kind;
+}
+
+// The kind of weather of the next day: the test weather, or the one that the service expects, or null while it is not known.
+export function getTomorrowKind() {
+  return getTestWeatherKind() ?? weather.tomorrow;
 }
 
 // How the shown weather looks: its kind, how much of it there is, and the clouds of the service.
@@ -274,7 +281,7 @@ export async function refreshWeather() {
       retrySoon();
       return;
     }
-    readWeather(answer.current);
+    readWeather(answer);
     weatherPlaceKey = placeKey;
     failuresInRow = 0;
     showWeatherLine();
@@ -289,13 +296,14 @@ export async function refreshWeather() {
   }
 }
 
-// Takes the weather from the answer. The wind direction, the layers of clouds and the snow can be missing.
-function readWeather(current) {
+// Takes the weather from the answer. The wind direction, the layers of clouds, the snow and the next day can be missing.
+function readWeather({ current, daily }) {
   const [low, middle, high] = [
     current.cloud_cover_low,
     current.cloud_cover_mid,
     current.cloud_cover_high,
   ];
+  const tomorrowCode = daily?.weather_code?.[1];
   Object.assign(weather, {
     kind: getWeatherKind(current.weather_code),
     code: current.weather_code,
@@ -304,6 +312,7 @@ function readWeather(current) {
     windFrom: Number.isFinite(current.wind_direction_10m) ? current.wind_direction_10m : null,
     clouds: [low, middle, high].every(Number.isFinite) ? { low, middle, high } : null,
     snowDepth: Number.isFinite(current.snow_depth) ? current.snow_depth : null,
+    tomorrow: Number.isFinite(tomorrowCode) ? getWeatherKind(tomorrowCode) : null,
   });
 }
 

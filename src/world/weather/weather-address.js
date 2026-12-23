@@ -1,4 +1,5 @@
-// The question to Open-Meteo for the weather now. start.js asks it before the app is there, so both need the same address.
+// The question to Open-Meteo for the weather now, and for the one of tomorrow. start.js asks it before the app is there, so both need
+// the same address.
 
 const VALUES = [
   "temperature_2m",
@@ -16,6 +17,10 @@ export function getWeatherAddress({ latitude, longitude }) {
     latitude: latitude.toFixed(2),
     longitude: longitude.toFixed(2),
     current: VALUES.join(","),
+    // Today and tomorrow, from midnight to midnight at the place.
+    daily: "weather_code",
+    forecast_days: 2,
+    timezone: "auto",
   });
   return "https://api.open-meteo.com/v1/forecast?" + params.toString();
 }

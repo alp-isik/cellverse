@@ -37,6 +37,15 @@ export const START_CITIES = [
     population: 9733276,
     timezone: "Asia/Tokyo",
   },
+  {
+    name: "Istanbul",
+    country: "Turkey",
+    admin1: "Istanbul",
+    latitude: 41.01384,
+    longitude: 28.94966,
+    population: 15701602,
+    timezone: "Europe/Istanbul",
+  },
 ];
 
 // timeZone: the one of the computer, like "Europe/Oslo".

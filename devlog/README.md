@@ -5,6 +5,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 ## 2026-12-23: New cities
 
 - **Tokyo:** Tokyo Tower behind the temple Zojo-ji. It glows orange, in the hot months white, and goes dark at midnight. The cherries bloom in the first days of April, and the sun goes down beside the tower in June.
+- **Istanbul:** the Golden Horn under the Süleymaniye Mosque. The Beyazıt Tower tells the weather of the next day with its light, as the real one does. In December the sun goes down behind the mosque.
 
 ## 2026-12-23: One look, and every word whole
 

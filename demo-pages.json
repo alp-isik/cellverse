@@ -24,6 +24,11 @@
     "path": "?city=Tokyo&hour=20&weather=clear",
     "note": "Tokyo Tower in its light, behind the temple Zojo-ji. On 3 April the cherries bloom."
   },
+  {
+    "name": "Istanbul",
+    "path": "?city=Istanbul&hour=21&weather=rain",
+    "note": "The Golden Horn. The light of the tower at the left tells the weather: green is rain, blue is clear, yellow is fog, red is snow."
+  },
   { "name": "Fjord", "path": "?city=Oslo&view=fjord&hour=11" },
   { "name": "Beach", "path": "?city=Oslo&view=beach&hour=13" },
   { "name": "Savanna", "path": "?city=Nairobi&view=savanna&hour=11" },

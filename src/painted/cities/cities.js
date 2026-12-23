@@ -7,6 +7,7 @@ import { bjorvika } from "../views/bjorvika/view.js";
 import { damstredet } from "../views/damstredet/view.js";
 import { dyna } from "../views/dyna/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
+import { goldenhorn } from "../views/goldenhorn/view.js";
 import { holmenkollen } from "../views/holmenkollen/view.js";
 import { karljohan } from "../views/karljohan/view.js";
 import { primrose } from "../views/primrose/view.js";
@@ -188,6 +189,27 @@ export const CITIES = [
       ],
     ],
     views: [{ view: zojoji }],
+  },
+  {
+    // Both sides of the Bosphorus, from Küçükçekmece to Kartal, but not Gebze or Silivri.
+    name: "Istanbul",
+    area: [
+      ...[
+        [28.7, 40.95],
+        [28.68, 41.05],
+        [28.8, 41.14],
+        [28.95, 41.2],
+        [29.12, 41.2],
+        [29.26, 41.08],
+      ],
+      ...[
+        [29.32, 40.95],
+        [29.24, 40.86],
+        [29.05, 40.84],
+        [28.95, 40.96],
+      ],
+    ],
+    views: [{ view: goldenhorn }],
   },
 ];
 

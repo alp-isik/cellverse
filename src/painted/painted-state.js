@@ -23,7 +23,12 @@ import { getSkyColors } from "../world/sky/sky-colors.js";
 import { TWILIGHT_DEGREES, getPlaceInPicture, getSunDate, getSunPlace } from "../world/sky/sun.js";
 import { getSnowfallShare } from "../world/weather/snow.js";
 import { getStrike } from "../world/weather/thunder.js";
-import { getShownWeatherKind, getWeatherLook, weather } from "../world/weather/weather.js";
+import {
+  getShownWeatherKind,
+  getTomorrowKind,
+  getWeatherLook,
+  weather,
+} from "../world/weather/weather.js";
 import {
   getWindSpeed,
   getWindTravel,
@@ -455,6 +460,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     fadeNumber: shown.fadeNumber,
     isChanging: shown.isMoving,
     weather: getPaintedWeather(look, look.wind, shown.isStormy),
+    // The kind of weather of the next day, or null.
+    tomorrow: getTomorrowKind(),
     time,
     windTravel,
     cloudTravel,
