@@ -1,3 +1,55 @@
+/* The rotate hint shows only on a screen held upright, until it is closed (see rotate-hint.js). */
+#rotate-hint {
+  display: none;
+  position: fixed;
+  top: var(--corner-gap);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.25rem 0.3rem 0.25rem 0.9rem;
+  white-space: nowrap;
+}
+
+#rotate-hint-close {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  padding: 0;
+}
+
+/* More room for a finger than the button shows. */
+#rotate-hint-close::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+#rotate-hint-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A browser that can draw no picture says so in the middle of the empty land. */
+#no-picture-note {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(30rem, 100vw - 2rem);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  transform: translate(-50%, -50%);
+}
+
+#no-picture-note[hidden],
+.globe-shown #no-picture-note {
+  display: none;
+}
+
 /* On a narrow screen, the menu takes the whole width. corner.css has the round buttons. */
 @media (max-width: 40rem) {
   :root {
@@ -52,11 +104,16 @@
   }
 
   .menu-row {
-    grid-template-columns: 4rem minmax(0, 1fr);
+    grid-template-columns: 3.6rem minmax(0, 1fr);
   }
 
   .glass .menu-options button {
     padding-inline: 0.5rem;
+  }
+
+  /* So the 5 speeds stand in one line. */
+  .glass .menu-options [data-speed] {
+    padding-inline: 0.35rem;
   }
 }
 
@@ -64,6 +121,64 @@
 @media (max-width: 22rem) {
   .glass .menu-options button {
     padding-inline: 0.35rem;
+  }
+}
+
+/* A phone with letters twice as big, or a page zoomed to 200 % on it: the words take the whole width and go on in more lines. */
+@media (max-width: 18rem) {
+  #corner {
+    --corner-between: 4px;
+    /* In a row, 4 of them fit beside each other. */
+    --corner-size: min(44px, (100vw - 2 * var(--corner-gap) - 3 * var(--corner-between)) / 4);
+  }
+
+  #title {
+    --title-margin: var(--corner-gap);
+    --title-room: calc(44px + 2 * var(--corner-gap));
+    /* The time is about 2.5 times as wide as its font size, and 1.8rem is for AM or PM beside it. */
+    --title-time: min(4.5rem, (100vw - var(--title-margin) - var(--title-room) - 1.8rem) / 2.5);
+  }
+
+  #rotate-hint {
+    box-sizing: border-box;
+    justify-content: space-between;
+    width: calc(100vw - 2 * var(--corner-gap));
+    white-space: normal;
+  }
+
+  /* The search takes the place of the hint and of the round buttons. */
+  #city-search {
+    width: calc(100vw - 2 * var(--corner-gap));
+  }
+
+  body:has(#city-search:not([hidden])) :is(#corner, #rotate-hint) {
+    visibility: hidden;
+  }
+
+  #city-choices button {
+    overflow-wrap: anywhere;
+  }
+
+  #home-message button {
+    white-space: normal;
+  }
+
+  .menu-top,
+  .scene-groups {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  #weather-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .glass #weather-row button {
+    white-space: normal;
+  }
+
+  .menu-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -130,37 +245,6 @@
   body:has(#menu:not([hidden])) #title {
     visibility: hidden;
   }
-}
-
-/* The rotate hint shows only on a screen held upright, until it is closed (see rotate-hint.js). */
-#rotate-hint {
-  display: none;
-  position: fixed;
-  top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.25em 0.3em 0.25em 0.9em;
-  white-space: nowrap;
-}
-
-/* A browser that can draw no picture says so in the middle of the empty land. */
-#no-picture-note {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: min(30rem, 100vw - 2rem);
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0.7em 1em;
-  transform: translate(-50%, -50%);
-}
-
-#no-picture-note[hidden],
-.globe-shown #no-picture-note {
-  display: none;
 }
 
 @media (orientation: portrait) {

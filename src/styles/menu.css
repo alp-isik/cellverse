@@ -59,16 +59,6 @@
   font-size: 1.0625rem;
 }
 
-.menu-top #menu-now {
-  background: var(--sun);
-  color: var(--ink);
-}
-
-.menu-top #menu-now:focus-visible {
-  outline-color: #0b1020;
-  box-shadow: 0 0 0 2px var(--cream);
-}
-
 .menu-end {
   display: flex;
   justify-content: space-between;

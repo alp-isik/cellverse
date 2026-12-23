@@ -24,7 +24,8 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 2.4rem;
-  padding: 0 0.7rem;
+  /* With the border, the text stands over the words of the cities. */
+  padding: 0 calc(0.65rem - 1px);
   border: 1px solid var(--glass-line);
   border-radius: 8px;
   background: rgb(255 246 228 / 0.08);
@@ -69,6 +70,10 @@
 
 /* Empty, it takes no room but stays on the page, so a screen reader reads the text that comes in.
    With display: none the live region would be gone, and the first message is often not read. */
+#city-message {
+  padding-inline: 0.65rem;
+}
+
 #city-message:empty {
   position: absolute;
 }
@@ -83,14 +88,9 @@
 #place-home svg {
   width: 1.2em;
   height: 1.2em;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
 }
 
-#place-home[aria-current="location"] {
-  color: var(--sun);
+#place-home[aria-current] {
   cursor: default;
 }
 

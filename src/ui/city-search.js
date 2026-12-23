@@ -44,7 +44,7 @@ const input = document.getElementById("city-input");
 const choiceList = document.getElementById("city-choices");
 const message = document.getElementById("city-message");
 
-// The page's own place, kept while a city shows, so the house button can go back to it.
+// The page's own place, kept while a city shows, so Go to my location can go back to it.
 let homePlace = null;
 // The cities in the list now, the best match first, and the typed name they are for.
 let shownChoices = [];

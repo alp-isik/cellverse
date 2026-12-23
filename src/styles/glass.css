@@ -58,6 +58,10 @@
   .glass button:hover:not(:disabled) {
     background-color: var(--glass-light);
   }
+
+  .glass .main-button:hover:not(:disabled) {
+    background-color: var(--cream);
+  }
 }
 
 /* The picked button (aria-pressed, so a screen reader hears it too), the open About button, and the
@@ -66,6 +70,12 @@
 .glass button:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled),
 #city-choices button.is-marked {
   background: var(--cream);
+  color: var(--ink);
+}
+
+/* The one button of a box that leads on, like Back to now. */
+.glass .main-button {
+  background: var(--sun);
   color: var(--ink);
 }
 
@@ -90,7 +100,7 @@
   box-shadow: inset 0 0 0 4px #0b1020;
 }
 
-.glass button:is([aria-pressed="true"], [aria-expanded="true"]):focus-visible {
+.glass button:is([aria-pressed="true"], [aria-expanded="true"], .main-button):focus-visible {
   outline-color: #0b1020;
   box-shadow: 0 0 0 2px var(--cream);
 }

@@ -8,8 +8,8 @@ const HEIGHT = 58;
 const LINE_Y = 32;
 // The room on both sides of the line, in CSS pixels, for the sun at midnight.
 export const LINE_EDGE = 14;
-// An hour under the line stays away from the time of a sunrise or a sunset.
-const LEAST_GAP_PIXELS = 44;
+// An hour under the line stays away from the time of a sunrise or a sunset, also with bigger letters.
+const LEAST_GAP_REM = 2.75;
 
 const holder = document.getElementById("day-line");
 const picture = make("svg", { "aria-hidden": "true" });
@@ -76,8 +76,9 @@ export function showDayLine(hour, sunTimes, isDay, { formatHour, formatMark }) {
     const textX = Math.min(width - LINE_EDGE - 18, Math.max(LINE_EDGE + 18, x));
     parts.push(make("text", { x: textX, y: HEIGHT - 4, class: "sun" }, formatHour(at)));
   }
+  const leastGap = LEAST_GAP_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
   for (let mark = 0; mark <= 24; mark += 6) {
-    if (edges.every((at) => Math.abs(toX(mark) - toX(at)) > LEAST_GAP_PIXELS)) {
+    if (edges.every((at) => Math.abs(toX(mark) - toX(at)) > leastGap)) {
       const end = { 0: "first", 24: "last" }[mark] ?? "";
       parts.push(make("text", { x: toX(mark), y: HEIGHT - 4, class: end }, formatMark(mark)));
     }

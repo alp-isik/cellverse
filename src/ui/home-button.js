@@ -43,6 +43,7 @@ function clearMessage() {
 function makeSearchButton() {
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "main-button";
   button.textContent = "Or search for your city";
   button.addEventListener("click", (event) => {
     // The page closes the search after a click beside it (see city-search.js).
@@ -66,6 +67,17 @@ function showMessage(text) {
     }
   };
   messageTimer = setTimeout(clearLater, MESSAGE_SECONDS * 1000);
+}
+
+// Escape closes it, like the menu and the search. The focus goes back to the button that asked.
+function closeMessage(event) {
+  if (event.key !== "Escape" || message.textContent === "") {
+    return;
+  }
+  if (message.contains(document.activeElement)) {
+    cornerButton.focus({ preventScroll: true });
+  }
+  clearMessage();
 }
 
 // In the scene, the page shows the place at once.
@@ -106,6 +118,7 @@ function goHome() {
 
 cornerButton.addEventListener("click", goHome);
 searchButton.addEventListener("click", goHome);
+document.addEventListener("keydown", closeMessage);
 showHomeButtons();
 // The answer of the browser and a searched city come later, so check a few times per second, like
 // the place name.

@@ -2,7 +2,14 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { getServerUrl, importInPage, openPage, useTestPage } = require("./test-page.js");
+const {
+  getServerUrl,
+  importInPage,
+  openMenu,
+  openMore,
+  openPage,
+  useTestPage,
+} = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -172,6 +179,75 @@ describe("the place name after a search", () => {
     });
     assert.ok(offset < 0, `${offset}`);
     assert.match(shadow, /inset/);
+  });
+});
+
+// What is wrong with the words in a box: a word that is cut or goes over the edge of the box, and 2 that lie on each other.
+function getBadWords(boxSelector) {
+  return page.locator(boxSelector).evaluate((box) => {
+    const edge = box.getBoundingClientRect();
+    const words = [...box.querySelectorAll("button")]
+      .filter((button) => button.checkVisibility({ visibilityProperty: true }))
+      // The strip of scenes moves to the side.
+      .filter((button) => button.closest("#scene-strip") === null)
+      .map((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const { left, right, top, bottom } = range.getBoundingClientRect();
+        const isCut = button.scrollWidth > button.clientWidth + 1;
+        return { text: button.textContent.trim(), left, right, top, bottom, isCut };
+      });
+    const isOver = (one, other) =>
+      one.left < other.right - 1 &&
+      other.left < one.right - 1 &&
+      one.top < other.bottom - 1 &&
+      other.top < one.bottom - 1;
+    return words
+      .filter(
+        (word, i) =>
+          word.isCut ||
+          word.left < edge.left ||
+          word.right > edge.right ||
+          words.slice(i + 1).some((other) => isOver(word, other)),
+      )
+      .map(({ text }) => text);
+  });
+}
+
+describe("letters twice as big on a phone", () => {
+  // A page that is zoomed to 200 % has half of the pixels.
+  const ZOOMED = { ...PHONE, viewport: { width: 195, height: 422 } };
+
+  it("keeps every word of the menu whole, on both pages", async () => {
+    await openPage("?season=winter&hour=12", ZOOMED);
+    await openMenu();
+    assert.deepEqual(await getBadWords("#menu"), []);
+    await openMore();
+    assert.deepEqual(await getBadWords("#menu"), []);
+  });
+
+  it("keeps the time, the hint and the round buttons apart and on the screen", async () => {
+    await openPage("?season=winter&hour=12", ZOOMED);
+    const [time, corner, close] = await Promise.all(
+      ["#time", "#corner", "#rotate-hint-close"].map((part) => page.locator(part).boundingBox()),
+    );
+    assert.ok(time.x + time.width <= corner.x, JSON.stringify({ time, corner }));
+    assert.ok(close.x + close.width <= ZOOMED.viewport.width, JSON.stringify(close));
+    await openMenu();
+    const home = await page.locator("#home-button").boundingBox();
+    assert.ok(home.x >= 0, JSON.stringify(home));
+  });
+});
+
+describe("the menu on a phone", () => {
+  it("has the 5 speeds in one line", async () => {
+    await openPage("?season=winter&hour=12", PHONE);
+    await openMenu();
+    await openMore();
+    const tops = await page.$$eval("[data-speed]", (buttons) =>
+      buttons.map((button) => button.getBoundingClientRect().top),
+    );
+    assert.equal(new Set(tops).size, 1, `${tops}`);
   });
 });
 

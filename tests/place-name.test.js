@@ -6,9 +6,6 @@ import { describe, expect, it } from "vitest";
 document.body.insertAdjacentHTML(
   "beforeend",
   `<button id="place"></button>
-   <canvas id="place-pixels"></canvas>
-   <canvas id="place-search-icon"></canvas>
-   <canvas id="place-home-icon"></canvas>
    <span id="place-text"></span>`,
 );
 const { shortenPlaceName } = await import("../src/ui/place-name.js");

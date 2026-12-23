@@ -295,6 +295,18 @@ describe("the button of my location", () => {
     assert.equal(await page.textContent("#home-message"), "");
     assert.equal(await importInPage("/src/place/place.js", "return module.place.latitude"), 35.69);
   });
+
+  it("closes its line with Escape, and gives the focus back to the button", async () => {
+    await page.evaluate(() => {
+      navigator.geolocation.getCurrentPosition = (onFound, onError) =>
+        onError({ code: 1, PERMISSION_DENIED: 1 });
+    });
+    await page.click("#home-button");
+    await page.focus("#home-message button");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.textContent("#home-message"), "");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "home-button");
+  });
 });
 
 describe("a bad saved value", () => {
