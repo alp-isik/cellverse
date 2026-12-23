@@ -173,7 +173,7 @@ describe("the sky while the service does not answer", () => {
     expect(look.cloudCover).toBeGreaterThan(0);
     expect(look.cloudCover).toBeLessThan(0.6);
     expect([look.rain, look.snow, look.hail, look.fog]).toEqual([0, 0, 0, 0]);
-    expect(document.getElementById("menu-weather").hidden).toBe(true);
+    expect(document.getElementById("weather-text").textContent).toBe("");
   });
 
   it("is as clear as the service says when it answers", async () => {
