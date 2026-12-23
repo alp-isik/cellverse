@@ -98,8 +98,11 @@ describe("the first picture", () => {
     const server = await preview({ logLevel: "error", build: { outDir } });
     try {
       await openWindow({ withPaintedViews: true });
-      await page.goto(server.resolvedUrls.local[0] + FJORD);
-      await waitForArt("fjord", "fine");
+      // The lists of the fjord are big files. Those of Ekeberg are small, and the build puts small files inside the code.
+      for (const view of ["fjord", "ekeberg"]) {
+        await page.goto(server.resolvedUrls.local[0] + FJORD.replace("fjord", view));
+        await waitForArt(view, "fine");
+      }
     } finally {
       await server.close();
       fs.rmSync(outDir, { recursive: true });
