@@ -440,14 +440,6 @@ function getPageCases() {
   const tropics = { climate: "tropical", hour: 12, ...withMenu };
   const phone = { size: "512,1108" };
   const phoneOnItsSide = { size: "844,390" };
-  const berlin = {
-    view: "sky",
-    bigcity: "DE/Berlin",
-    at: "52.52,13.41",
-    zone: "Europe/Berlin",
-    weather: "clear",
-    menu: "on",
-  };
   return [
     { name: "climate-mild-menu", values: { climate: "mild", hour: 12, menu: "on", keys: "2,h" } },
     // Snow never falls in the tropics, so the sky stays clear.
@@ -497,9 +489,6 @@ function getPageCases() {
       ...phoneOnItsSide,
       values: { globe: "", hour: 12, ...withMenu },
     },
-    // A city with no painting of its own: its sky, and the line that says so. With ?hour= the title says "Not now" there.
-    { name: "no-postcard", values: berlin },
-    { name: "no-postcard-phone", ...phone, values: berlin },
     // The way from the globe into the place (see ?transition= in after-load.js).
     { name: "globe-sink-start", values: { season: "winter", hour: 12, transition: 1.5 } },
     { name: "globe-sink-night", values: { season: "autumn", hour: 23, transition: 1.9 } },

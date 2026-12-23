@@ -208,9 +208,6 @@ void main() {
   if (uTown.w > 0.0 && u.y > middle - 60.0 && u.y < middle + 9.0) {
     vec3 lamps = lampsAt(u, middle + 0.3, 0.0) + lampsAt(u, middle + 0.3, 1.0) * (hasWater ? 0.0 : 1.0);
     c += lamps * uTown.w;
-    // A mast with a red light, for the pilots.
-    vec2 mast = vec2(uTown.x + uTown.y * 0.7, LEVEL - 9.0 - 16.0 * uTown.z);
-    if (uTown.z > 0.2) c += vec3(1.0, 0.12, 0.08) * uTown.w * smoothstep(0.0, 0.5, sin(uTime * 1.9)) * exp(-length(u - mast) / 0.9);
   }
   // Mist lies on the fields in the morning, and fog takes the land first.
   float low = exp(-pow((u.y - LEVEL - 8.0) / 15.0, 2.0)) * clamp(noise(vec2(downwind(u.x) / 80.0 - uTime * 0.012, u.y / 16.0)) * 2.2 - 0.6, 0.0, 1.0);
