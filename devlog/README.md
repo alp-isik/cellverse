@@ -2,6 +2,15 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: What a first visitor trips over
+
+![The globe over Sydney before, with Antarctica in the middle, and now, with Australia, and over Cape Town](images/south-globe.jpg)
+
+- The globe over a place in the south shows its land, not the ice of Antarctica. A city that is picked during the flight into another one shows.
+- When the browser gives no location, a line at the top says why, covers nothing, and opens the city search. The button stops asking after 20 seconds.
+- The menu says what is true: the real weather is called Now, the hour of now is lit in every season, and a page that loads again shows now, not half of the picks. A picked scene ends with its place.
+- The weather is new right after a sleep of the computer, and a skyline, a recording or a painting that did not load comes later by itself.
+
 ## 2026-12-23: A quieter globe that comes near
 
 ![The globe at dusk, at night with city lights and a soft aurora, and Europe from close up](images/quiet-globe.jpg)
