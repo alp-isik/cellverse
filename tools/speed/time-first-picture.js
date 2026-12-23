@@ -11,20 +11,18 @@
 // The weather is a saved answer, so no live service is asked.
 
 const fs = require("fs");
-const http = require("http");
-const os = require("os");
 const path = require("path");
-const zlib = require("zlib");
 const { newTestContext, startChrome } = require("../test-browser.js");
+const {
+  SLOW_4G,
+  answerWeather,
+  getMiddle,
+  getOption,
+  putBrowserFirst,
+  startServer,
+} = require("./built-page.js");
 
 const SLOWER = 4;
-// Slow 4G, the same numbers as in the tools of Chrome.
-const SLOW_4G = {
-  offline: false,
-  latency: 562.5,
-  downloadThroughput: (1.6 * 1024 * 1024 * 0.9) / 8,
-  uploadThroughput: (750 * 1024 * 0.9) / 8,
-};
 const PHONE = {
   viewport: { width: 390, height: 844 },
   deviceScaleFactor: 3,
@@ -34,18 +32,6 @@ const PHONE = {
 const MOST_SECONDS = 60;
 const FADE_MS = 1500;
 const OSLO = { latitude: 59.913, longitude: 10.746 };
-// The answer of Open-Meteo for a dry winter evening.
-const WEATHER = {
-  temperature_2m: -2,
-  weather_code: 1,
-  wind_speed_10m: 7,
-  wind_direction_10m: 200,
-  cloud_cover_low: 10,
-  cloud_cover_mid: 10,
-  cloud_cover_high: 20,
-  snow_depth: 0.08,
-};
-
 // place: a visitor who was here before. moment: the clock of the page.
 const CASES = [
   { name: "Oslo at night", place: OSLO, moment: "2026-12-22T22:30:00+01:00" },
@@ -54,44 +40,6 @@ const CASES = [
   { name: "Bergen", place: { latitude: 60.391, longitude: 5.324 }, moment: "2026-07-08T13:00Z" },
   { name: "first visit, globe", place: null, moment: "2026-12-22T22:30:00+01:00" },
 ];
-
-const TYPES = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".json": "application/json",
-  ".webp": "image/webp",
-  ".png": "image/png",
-  ".webmanifest": "application/manifest+json",
-};
-const PACKED = [".html", ".js", ".css", ".json", ".webmanifest"];
-
-const getOption = (name) =>
-  process.argv.find((word) => word.startsWith(`--${name}=`))?.slice(name.length + 3);
-
-const DIST_DIR = path.resolve(getOption("dist") ?? path.join(__dirname, "../../dist"));
-
-// Gives the files of dist/ like GitHub Pages does: text is packed with gzip.
-function startServer() {
-  const server = http.createServer((request, response) => {
-    const name = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-    const file = path.join(DIST_DIR, name === "/" ? "index.html" : name);
-    if (!file.startsWith(DIST_DIR) || !fs.existsSync(file)) {
-      response.writeHead(404).end();
-      return;
-    }
-    const kind = path.extname(file);
-    const bytes = fs.readFileSync(file);
-    const isPacked = PACKED.includes(kind);
-    response.writeHead(200, {
-      "Content-Type": TYPES[kind] ?? "application/octet-stream",
-      "Cache-Control": "max-age=600",
-      ...(isPacked && { "Content-Encoding": "gzip" }),
-    });
-    response.end(isPacked ? zlib.gzipSync(bytes) : bytes);
-  });
-  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
-}
 
 // Runs in the page before its own code: it notes when the first picture shows, and when the fine one does.
 function watchPage({ place, moment, isGlobe }) {
@@ -146,22 +94,9 @@ async function filmPage(devTools, folder) {
   await devTools.send("Page.startScreencast", { format: "jpeg", quality: 80, maxWidth: 390 });
 }
 
-// The browser goes before the other programs of this PC, or their work counts too.
-async function putBrowserFirst(browser) {
-  const devTools = await browser.newBrowserCDPSession();
-  const { processInfo } = await devTools.send("SystemInfo.getProcessInfo");
-  for (const { id } of processInfo) {
-    os.setPriority(id, os.constants.priority.PRIORITY_HIGH);
-  }
-  await devTools.detach();
-}
-
 async function openOnce(browser, address, testCase, filmFolder) {
   const context = await newTestContext(browser, { ...PHONE, timezoneId: "Europe/Oslo" });
-  await context.route("https://api.open-meteo.com/v1/forecast?*", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, SLOW_4G.latency));
-    await route.fulfill({ json: { current: WEATHER } });
-  });
+  await answerWeather(context);
   const page = await context.newPage();
   await page.addInitScript(watchPage, {
     place: testCase.place,
@@ -218,7 +153,6 @@ async function openOnce(browser, address, testCase, filmFolder) {
   return { first: first / 1000, sharp: sharp / 1000, view, files: list, longTasks };
 }
 
-const getMiddle = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(numbers.length / 2)];
 const write = (number) => number.toFixed(1).padStart(6);
 const writeRange = (numbers) =>
   `${write(getMiddle(numbers))} (${Math.min(...numbers).toFixed(1)} - ${Math.max(...numbers).toFixed(1)})`;
@@ -239,7 +173,6 @@ async function main() {
   const film = getOption("film");
   const isLikePhone = !process.argv.includes("--windows");
   const server = await startServer();
-  const address = `http://localhost:${server.address().port}/`;
   console.log(
     "case".padEnd(24) + "first".padStart(6) + "sharp".padStart(20) + "KB until first".padStart(28),
   );
@@ -249,7 +182,7 @@ async function main() {
       // A new browser: its shaders are not ready from the last run.
       const browser = await startChrome({ withGraphicsCard: true, isLikePhone });
       const folder = film === undefined ? null : path.join(film, testCase.name, String(run + 1));
-      results.push(await openOnce(browser, address, testCase, folder));
+      results.push(await openOnce(browser, server.address, testCase, folder));
       await browser.close();
     }
     const firsts = results.map(({ first }) => first);

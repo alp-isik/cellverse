@@ -1,0 +1,224 @@
+// Times how long the next scene of a city takes after a press on the arrow, and what that time goes to: the built page, on this
+// PC with its graphics card. Run npm run build first.
+//   node tools/speed/time-scene-change.js               (3 runs, the middle one counts)
+//   node tools/speed/time-scene-change.js --runs=5
+//   node tools/speed/time-scene-change.js --phone       (a processor that is 4 times slower, Slow 4G, a phone screen)
+//   node tools/speed/time-scene-change.js --dist=<folder> (another build, to compare)
+// Each run opens the page twice: cold is a new browser, warm is the same one again. It presses the arrow 4 times, each time
+// when the scene before is there. Then it presses 5 times fast.
+// shows: from the press until the new scene is on the screen. fine: until all of its art is. Times are in ms. longest: the
+// longest task, in which the page answers nobody. The other columns are the work between the press and the fine picture.
+
+const { newTestContext, startChrome } = require("../test-browser.js");
+const {
+  SLOW_4G,
+  answerWeather,
+  getMiddle,
+  getOption,
+  putBrowserFirst,
+  startServer,
+} = require("./built-page.js");
+
+const HOME_LINE = {
+  offline: false,
+  latency: 30,
+  downloadThroughput: (40 * 1024 * 1024) / 8,
+  uploadThroughput: (10 * 1024 * 1024) / 8,
+};
+const PC = { viewport: { width: 1920, height: 1080 } };
+const PHONE = {
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 3,
+  isMobile: true,
+  hasTouch: true,
+};
+const OSLO = { latitude: 59.913, longitude: 10.746 };
+const PRESSES = 4;
+const FAST_PRESSES = 5;
+const FAST_MS = 120;
+const MOST_MS = 60000;
+
+// Runs in the page before its own code: it counts what the change is made of.
+function watchPage(place) {
+  localStorage.setItem("digitalClockPlace", JSON.stringify(place));
+  const work = { load: 0, decode: 0, compile: 0, send: 0, draw: 0, tasks: [] };
+  window.sceneWork = work;
+  new PerformanceObserver((list) =>
+    work.tasks.push(...list.getEntries().map((task) => [task.startTime, task.duration])),
+  ).observe({ type: "longtask", buffered: true });
+  // Work that runs beside the page counts from the first start to the last end of what overlaps.
+  function watchBeside(name) {
+    let open = 0;
+    let since = 0;
+    return (promise) => {
+      since = open === 0 ? performance.now() : since;
+      open += 1;
+      const end = () => {
+        open -= 1;
+        work[name] += open === 0 ? performance.now() - since : 0;
+      };
+      promise.then(end, end);
+      return promise;
+    };
+  }
+  const watchLoad = watchBeside("load");
+  const realFetch = window.fetch;
+  window.fetch = (...all) =>
+    watchLoad(realFetch(...all).then(async (answer) => new Response(await answer.blob(), answer)));
+  const watchDecode = watchBeside("decode");
+  const realBitmap = window.createImageBitmap;
+  window.createImageBitmap = (...all) => watchDecode(realBitmap(...all));
+  const { prototype } = window.WebGL2RenderingContext;
+  const onPage = {
+    texSubImage2D: "send",
+    texSubImage3D: "send",
+    generateMipmap: "send",
+    drawArrays: "draw",
+    drawArraysInstanced: "draw",
+    drawElements: "draw",
+  };
+  for (const [name, part] of Object.entries(onPage)) {
+    const real = prototype[name];
+    prototype[name] = function (...all) {
+      const start = performance.now();
+      real.apply(this, all);
+      work[part] += performance.now() - start;
+    };
+  }
+  // A program is ready when the page asks for the place of a value for the first time.
+  const watchCompile = watchBeside("compile");
+  const ready = new WeakMap();
+  const link = prototype.linkProgram;
+  prototype.linkProgram = function (program) {
+    watchCompile(new Promise((resolve) => ready.set(program, resolve)));
+    link.call(this, program);
+  };
+  const ask = prototype.getProgramParameter;
+  prototype.getProgramParameter = function (program, name) {
+    const answer = ask.call(this, program, name);
+    if (name === this.LINK_STATUS) {
+      ready.get(program)?.();
+    }
+    return answer;
+  };
+  const getShown = () => {
+    const canvas = document.querySelector(".painted-view:not([hidden], .is-leaving)");
+    return canvas === null ? {} : { view: canvas.dataset.view, art: canvas.dataset.art ?? "fine" };
+  };
+  window.waitForFine = async () => {
+    while (getShown().art !== "fine") {
+      await new Promise(requestAnimationFrame);
+    }
+  };
+  window.changeScene = async (presses, gapMs) => {
+    const before = getShown().view;
+    const name = document.getElementById("scene-count");
+    Object.assign(work, { load: 0, decode: 0, compile: 0, send: 0, draw: 0, tasks: [] });
+    let start = 0;
+    for (let press = 0; press < presses; press++) {
+      start = performance.now();
+      document.getElementById("scene-next").click();
+      if (press < presses - 1) {
+        await new Promise((resolve) => setTimeout(resolve, gapMs));
+      }
+    }
+    const wanted = name.textContent;
+    const times = { shows: null, fine: null };
+    let last = before;
+    while (times.fine === null) {
+      await new Promise(requestAnimationFrame);
+      const { view, art } = getShown();
+      // With fast presses, a scene on the way can show first: only the last change counts.
+      if (view !== last) {
+        last = view;
+        times.shows = performance.now() - start;
+      }
+      if (view !== before && art === "fine" && window.isSceneOf(wanted, view)) {
+        times.fine = performance.now() - start;
+      }
+    }
+    // Long tasks are told a moment later.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const { tasks, ...parts } = work;
+    const longest = Math.max(0, ...tasks.filter(([at]) => at >= start - 5).map(([, ms]) => ms));
+    return { ...times, longest, ...parts };
+  };
+  // The order of the scenes of Oslo (src/painted/cities/cities.js), to know which one a number means.
+  const SCENES =
+    "ekeberg holmenkollen sognsvann dyna akerselva bjorvika karljohan damstredet akerbrygge";
+  window.isSceneOf = (text, view) => SCENES.split(" ")[parseInt(text) - 1] === view;
+}
+
+async function openPage(context, address, isPhone) {
+  const page = await context.newPage();
+  await page.addInitScript(watchPage, OSLO);
+  page.on("pageerror", (error) => console.log("   error: " + error.message));
+  const devTools = await context.newCDPSession(page);
+  await devTools.send("Network.enable");
+  await devTools.send("Network.emulateNetworkConditions", isPhone ? SLOW_4G : HOME_LINE);
+  await devTools.send("Emulation.setCPUThrottlingRate", { rate: isPhone ? 4 : 1 });
+  await page.goto(address, { waitUntil: "commit" });
+  await page.waitForFunction(() => document.querySelector(".painted-view:not([hidden])"), null, {
+    timeout: MOST_MS,
+  });
+  await page.evaluate(() => window.waitForFine());
+  return page;
+}
+
+async function timeVisit(context, address, isPhone) {
+  const page = await openPage(context, address, isPhone);
+  const changes = [];
+  for (let press = 0; press < PRESSES; press++) {
+    changes.push(await page.evaluate(() => window.changeScene(1, 0)));
+  }
+  const fast = await page.evaluate(
+    ([presses, gapMs]) => window.changeScene(presses, gapMs),
+    [FAST_PRESSES, FAST_MS],
+  );
+  await page.close();
+  return { changes, fast };
+}
+
+const COLUMNS = ["shows", "fine", "longest", "load", "decode", "compile", "send", "draw"];
+
+function printRow(name, results) {
+  const cells = COLUMNS.map((column) => {
+    const numbers = results.map((result) => result[column]);
+    return `${Math.round(getMiddle(numbers))} (${Math.round(Math.min(...numbers))})`.padStart(14);
+  });
+  console.log(name.padEnd(14) + cells.join(""));
+}
+
+async function main() {
+  const isPhone = process.argv.includes("--phone");
+  const runs = Number(getOption("runs") ?? 3);
+  const server = await startServer();
+  const visits = { cold: [], warm: [] };
+  for (let run = 0; run < runs; run++) {
+    const browser = await startChrome({ withGraphicsCard: true, isLikePhone: isPhone });
+    const context = await newTestContext(browser, {
+      ...(isPhone ? PHONE : PC),
+      timezoneId: "Europe/Oslo",
+    });
+    await answerWeather(context);
+    await putBrowserFirst(browser);
+    visits.cold.push(await timeVisit(context, server.address, isPhone));
+    visits.warm.push(await timeVisit(context, server.address, isPhone));
+    await browser.close();
+  }
+  console.log("the middle one, and (the best)");
+  console.log("".padEnd(14) + COLUMNS.map((column) => column.padStart(14)).join(""));
+  for (const [name, all] of Object.entries(visits)) {
+    printRow(
+      name + ", press",
+      all.flatMap(({ changes }) => changes),
+    );
+    printRow(
+      name + ", 5 fast",
+      all.map(({ fast }) => fast),
+    );
+  }
+  server.close();
+}
+
+main();
