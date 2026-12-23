@@ -1,7 +1,8 @@
 // A press anywhere on the globe flies to that place: to the town that is meant, else to the land under the pointer, with its
 // coordinates as the name. On the open sea nothing happens, because the app has no picture of it. The cities with a point have
-// buttons of their own (see globe-city-buttons.js), and a press on one of those comes here too when a town can be meant. When the list of towns is slow or does not come, a line at the top says so. A
-// press that turns, stops or zooms the globe flies nowhere, and so does one that closes the menu or the search.
+// buttons of their own (see globe-city-buttons.js), and a press on one of those comes here too when a town can be meant. When the
+// list of towns is slow or does not come, a line at the top says so. A press that turns, stops or zooms the globe flies nowhere,
+// and so does one that closes the menu or the search.
 
 import { prepareWhenIdle } from "../core/idle.js";
 import { getCoordinatesLabel } from "../place/geocoding.js";
@@ -140,7 +141,6 @@ async function openTownOrLand(point, isLeft) {
     showMessage("The towns did not load. Try again in a moment.");
     return;
   }
-  clearMessage();
   const town = findTownAt(towns, point, null, press.pointerType);
   if (town !== null) {
     flyToCity(getKnownCity(town));
@@ -158,6 +158,8 @@ function handleClick(event) {
   if ((!isCityPress && !isFlight(event)) || isGlobeZooming() || !isGlobeChosen()) {
     return;
   }
+  // A line at the top is about an older press.
+  clearMessage();
   const point = getPressPoint(event);
   const thisPress = press;
   // The visitor can do something else while the list is on its way.

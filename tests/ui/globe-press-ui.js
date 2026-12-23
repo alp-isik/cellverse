@@ -232,6 +232,16 @@ describe("a press on the globe", () => {
       assert.equal(await page.textContent("#home-message"), "");
     });
 
+    it("does not come: the line is gone when a city with a point opens", async () => {
+      await openGlobeWithTowns((route) => route.abort());
+      await pressOnKhartoum();
+      await waitForLine(/^The towns did not load/);
+      const { x, y } = await getSpot([41.89, 12.48]);
+      await page.mouse.click(x, y);
+      await waitForPlace(/^Rome, Italy$/);
+      assert.equal(await page.textContent("#home-message"), "");
+    });
+
     it("is slow: one line says that the page looks for the place", async () => {
       let answer;
       await openGlobeWithTowns((route) => (answer = () => route.continue()));
