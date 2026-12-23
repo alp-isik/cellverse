@@ -47,7 +47,7 @@ The page asks for it only after a click on "Go to my location". It goes, rounded
 
 ## Credits
 
-- Weather and city search: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Weather and city search: [Open-Meteo](https://open-meteo.com/), with the cities of [GeoNames](https://www.geonames.org/) (both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - Climate: contains modified Copernicus Climate Change Service information, [ERA5 monthly means](https://doi.org/10.24381/cds.f17050d7) (Hersbach et al. 2023, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - Place names: [BigDataCloud](https://www.bigdatacloud.com/) free reverse geocoding.
 - Water: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), through the Overpass API.

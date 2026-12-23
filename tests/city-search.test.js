@@ -240,6 +240,20 @@ describe("the list in the search", () => {
   });
 });
 
+// Open-Meteo takes the cities from GeoNames, and the license of both asks for a credit on the page.
+describe("the credits", () => {
+  it("name both sources of the city search", () => {
+    const page = new DOMParser().parseFromString(
+      fs.readFileSync("index.html", "utf8"),
+      "text/html",
+    );
+    const lines = [...page.querySelectorAll("#about-credits li")];
+    const line = lines.find((one) => one.textContent.includes("city search"));
+    const links = [...line.querySelectorAll("a")].map((link) => link.href);
+    expect(links).toEqual(["https://open-meteo.com/", "https://www.geonames.org/"]);
+  });
+});
+
 describe("a ?city= link", () => {
   it("does not replace a city the visitor picked while the link's answer was on its way", async () => {
     const { setTestValue } = await import("../src/core/test-values.js");
