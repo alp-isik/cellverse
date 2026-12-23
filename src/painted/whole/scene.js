@@ -1,5 +1,5 @@
 // A view that is one whole painting: it is lit, dressed for the season and brought to life on the graphics card. The
-// view says what is special about it (views/<view>/view.js), the state what is now (see draw in engine/scene.js).
+// view says what is special about it (views/<view>/view.js), the state what is now (see draw in lake-engine/scene.js).
 
 import { getHour } from "../engine/colors.js";
 import { FADE_SECONDS } from "../engine/graphics.js";
@@ -71,7 +71,7 @@ function getPlaceOnCompass({ middle, wide }, skyRow, { height, azimuth }) {
 // The fine art did not come after the first art: it is asked again after 4 seconds, then 8, 16 and so on.
 const FIRST_RETRY_SECONDS = 4;
 
-// Gives { canvas, draw(state), grid, isLoaded(), loadMore(), stopMore(), free() }, like makeScene in engine/scene.js. The scene is
+// Gives { canvas, draw(state), grid, isLoaded(), loadMore(), stopMore(), free() }, like makeScene in lake-engine/scene.js. The scene is
 // ready with its first art, a small copy, and with the water as it is painted. loadMore brings the fine art, also after
 // stopMore. It comes softly, and so does the water when it starts to move: isLoaded says if both are there. makeCanvas: gives
 // a canvas, for the first view. wantsFine(): true when the visitor waits for this view. signal: stops the loading.

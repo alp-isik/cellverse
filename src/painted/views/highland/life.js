@@ -4,7 +4,7 @@
 // Inner Asia each have their own. It follows from the clock and the time of the year alone.
 
 import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments } from "../../engine/moments.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";

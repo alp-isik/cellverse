@@ -1,7 +1,7 @@
 // The boat at the jetty: how it moves, and the colors of its rope.
 
 import { describe, expect, it } from "vitest";
-import { getBoatMove, getRopeNumbers } from "../src/painted/life/boat.js";
+import { getBoatMove, getRopeNumbers } from "../src/painted/lake-engine/life/boat.js";
 
 const SECONDS = Array.from({ length: 1200 }, (_, i) => i / 60);
 

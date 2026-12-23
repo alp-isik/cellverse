@@ -2,7 +2,7 @@
 // is and how light. A row of the palettes gives each material its color, so one figure can be many people.
 
 import { mix, scale, toRgb } from "../engine/math.js";
-import { CLOTHES, LOOKS, SLOTS } from "../life/figures.js";
+import { CLOTHES, LOOKS, SLOTS } from "../lake-engine/life/figures.js";
 import { getFloorDepth } from "./floor.js";
 import { MODE } from "./kinds.js";
 

@@ -10,7 +10,7 @@ const NO_BOLT = [0, 0, 0];
 // A color from 0 to 1, as the shaders have it.
 export const toLight = (color) => color.map((value) => value / 255);
 
-// The sky and the weather of a frame, by their names in the shaders of both engines. state: see draw in scene.js.
+// The sky and the weather of a frame, by their names in the shaders of both engines. state: see draw in lake-engine/scene.js.
 export function getSkyValues(state, hour) {
   const { sky, weather, strike, time, aurora, carried } = state;
   return {
@@ -57,7 +57,7 @@ const PALE_HEIGHT = 16;
 // The place of a disc that is not in the picture.
 const NOWHERE = [WIDTH / 2, -2000, 1];
 
-// The turn of its disc, as the cosine and sine for moonAt in shaders.js, and how red it is. The shader lights a growing moon on
+// The turn of its disc, as the cosine and sine for moonAt in shader-sky.js, and how red it is. The shader lights a growing moon on
 // its right side and a shrinking one on its left, with its north up.
 function getMoonLook({ phase, tilt, height }) {
   const turn = ((tilt - (phase < 0.5 ? 90 : 270)) * Math.PI) / 180;
@@ -160,7 +160,7 @@ export function getCityGlow({ city, litWindows }, { left, width }, hour) {
   return [left + width / 2, width * 0.8, strength];
 }
 
-// view.lamps as lists for shaders.js. The far ones go with the far shore, the near ones with the ground at their foot.
+// view.lamps as lists for the shaders. The far ones go with the far shore, the near ones with the ground at their foot.
 export function getLamps(lamps, shifts, unit) {
   const move = ([x, y, width, height], isFar) => [
     x + (isFar ? shifts.farShore : shifts.getRow(y)) / unit,

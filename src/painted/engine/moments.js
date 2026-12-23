@@ -2,7 +2,7 @@
 // dusk. They come from one list, one after the other, so there is never a crowd of them. The list follows from the
 // clock alone: a given moment can be drawn again.
 
-import { getRandom } from "../engine/math.js";
+import { getRandom } from "./math.js";
 
 // A new event can start every SLOT seconds. Some last longer: then the next ones are left out.
 const SLOT = 26;

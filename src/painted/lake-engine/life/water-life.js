@@ -1,8 +1,8 @@
 // Life on the water: 2 ducks that swim where they want, dive, and come when somebody throws bread, and a fish that
 // jumps. Each of them leaves rings on the water, for the screen.
 
-import { FALLING, FAMILY, LAYER, getNumber, getLayer, withFamily } from "../engine/numbers.js";
-import { getDither, getNoise, getRandom, mix, step } from "../engine/math.js";
+import { FALLING, FAMILY, LAYER, getNumber, getLayer, withFamily } from "../numbers.js";
+import { getDither, getNoise, getRandom, mix, step } from "../../engine/math.js";
 
 // A duck dives now and then: the time is cut in slots, and in some of them it is under water for a few seconds.
 const DIVE = { slot: 47, seconds: 4.5, chance: 0.3 };

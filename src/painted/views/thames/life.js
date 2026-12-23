@@ -3,7 +3,7 @@
 // place itself is alive. The traffic on the bridge rests (resting.js). It follows from the clock alone.
 
 import { clamp, getNoise } from "../../engine/math.js";
-import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { drawHands } from "../../whole/clock-hands.js";
 import { drawFlag } from "../../whole/flag.js";
 import { getDepth, getFloorDepth } from "../../whole/floor.js";

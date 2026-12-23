@@ -1,6 +1,6 @@
 // The stars and the milky way as shader code, for the sky over a place (sky/shader.js) and for the space behind the globe
 // (world/globe/globe-shader.js). way is a direction to the stars: x to the point where the sun stands in spring, z to the
-// pole of the sky. It needs TOOLS of shaders.js.
+// pole of the sky. It needs TOOLS of shader-tools.js.
 
 export const SPACE = `
 float starRandom(ivec3 cell, int salt) { return random(ivec2(cell.x * 131 + cell.z * 71 + salt, cell.y * 97 - cell.z * 53 + salt * 7)); }

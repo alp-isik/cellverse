@@ -1,7 +1,7 @@
 // The lake park: what stands where, and what it is. Places are in units (the picture is 640 x 360 units): x is the left
 // edge, foot the row it stands on. The engine does the rest: light, seasons, wind, water, people and animals.
 
-import { KIND, LIGHT } from "../../engine/numbers.js";
+import { KIND, LIGHT } from "../../lake-engine/numbers.js";
 
 const BENCH = { x: 306, foot: 326, width: 38 };
 const LAMP = { x: 284, foot: 327 };

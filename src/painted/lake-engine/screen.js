@@ -1,12 +1,12 @@
 // Shows the numbers of a frame with the graphics card (WebGL 2). The numbers are textures, and the colors of the hour
 // are one small texture, so a new hour changes 256 x 256 colors and not a million pixels.
 
-import { makeCityTextures } from "./city-textures.js";
-import { CLOUD_PROGRAMS, makeCloudMaker } from "./cloud-maker.js";
-import { makePrograms, makeShower, makeTexture, openCanvas } from "./graphics.js";
-import { CORNERS, SHOW } from "./shader-tools.js";
+import { makeCityTextures } from "../engine/city-textures.js";
+import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
+import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
+import { CORNERS, SHOW } from "../engine/shader-tools.js";
 import { LAMPS, PAINT, PATHS, RINGS } from "./shaders.js";
-import { sendStars } from "./star-sky.js";
+import { sendStars } from "../engine/star-sky.js";
 
 const TABLE_SIZE = 256;
 // The slots of the finished picture and of the one before it, after the ones of the numbers.

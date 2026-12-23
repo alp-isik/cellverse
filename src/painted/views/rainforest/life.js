@@ -3,7 +3,7 @@
 // monkeys, and Borneo hornbills and orangutans. It follows from the clock alone.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments } from "../../engine/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { getDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";

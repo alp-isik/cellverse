@@ -1,7 +1,7 @@
 // The sound of the place, on the page: it is off until somebody turns it on, and follows the picture (see
 // sound/soundscape.js for what sounds, and sound/recordings.js for what lives there).
 
-import { getHoot } from "./life/critters.js";
+import { getHoot } from "./lake-engine/life/critters.js";
 import { makeSoundscape } from "./sound/soundscape.js";
 
 // The sound is a quiet guest: this is how loud all of it is together. A storm stays far under a calm video.
@@ -49,7 +49,7 @@ export function setSoundOn(value) {
 }
 
 // Follows the picture: the same wind as the leaves, the same rain, the same night. state and info: what the painted view
-// shows (see painted-state.js and draw in engine/scene.js). info.sounds: what is heard in the view, each from 0 to about 1:
+// shows (see painted-state.js and draw in lake-engine/scene.js). info.sounds: what is heard in the view, each from 0 to about 1:
 // leaves, lake (small waves on a calm shore of stones or sand), surf and waterfall. isSilentNight: no crickets live there.
 // What a view does not name is not heard. Without sounds, it is the lake park. A plain sky and the globe are quiet: state
 // is null.

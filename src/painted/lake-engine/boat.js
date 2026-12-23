@@ -1,8 +1,8 @@
 // Puts the boat of a view (life/boat.js) on the screen: the graphics card draws it between its pixels.
 
 import { FROZEN } from "./land.js";
-import { getWind } from "./wind.js";
-import { getBoatMove, getBoatRings, getBoatRoom, getRopeNumbers } from "../life/boat.js";
+import { getWind } from "../engine/wind.js";
+import { getBoatMove, getBoatRings, getBoatRoom, getRopeNumbers } from "./life/boat.js";
 
 // The part of the picture that the boat, its rope and its mirror image can reach, in units of its painting.
 const REACH = { x: 44, y: 8, width: 70, height: 60 };

@@ -20,10 +20,10 @@ import {
   TONES,
   WATER_BANDS,
   getNumber,
-} from "./numbers.js";
+} from "../lake-engine/numbers.js";
 import { getDeckShare } from "./lights.js";
 import { clamp, getLightness, mix, pack, scale, step, toHex, toRgb } from "./math.js";
-import { isLeafColor } from "./pieces.js";
+import { isLeafColor } from "../lake-engine/pieces.js";
 
 const LAMP_COLOR = [255, 200, 112];
 const WHITE = [255, 255, 255];
@@ -253,7 +253,7 @@ export function getCloudColors(hour) {
     { color: [255, 206, 126], share: 0.86 },
     { color: [255, 170, 130], share: 0.45 },
   ];
-  // A single cloud melts into the deck of a covered sky (see deckOver in shaders.js).
+  // A single cloud melts into the deck of a covered sky (see deckOver in shader-sky.js).
   const alone = 1 - 0.94 * step(getDeckShare(hour.cover), 0.1, 0.75);
   return evening.flatMap(({ color, share }, zone) => {
     const amount = share * hour.lowSun * (1 - hour.night) * (1 - 0.8 * hour.cover);

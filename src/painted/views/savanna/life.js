@@ -3,7 +3,7 @@
 // dry season. It follows from the clock alone.
 
 import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments } from "../../engine/moments.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawPercher } from "../../whole/percher.js";

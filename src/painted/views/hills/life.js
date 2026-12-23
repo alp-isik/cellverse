@@ -3,7 +3,7 @@
 // alone.
 
 import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments } from "../../engine/moments.js";
 import { drawButterflies } from "../../whole/butterflies.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";

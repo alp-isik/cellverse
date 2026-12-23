@@ -1,6 +1,6 @@
 // What a painted view shows now, from the real world: the hour and the sun of the place, the moon, the season and the
 // date, the weather, the northern lights and the city. picture-flow.js lets all of it change softly. It makes the state
-// that draw in engine/scene.js takes.
+// that draw in lake-engine/scene.js takes.
 
 import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";

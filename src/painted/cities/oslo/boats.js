@@ -1,6 +1,6 @@
 // The boats of the Oslofjord, for the views of Oslo with water.
 
-import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { getFloorDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawWake } from "../../whole/wake.js";

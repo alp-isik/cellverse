@@ -99,7 +99,7 @@ export function getShownQuality() {
 
 // A view of many painted pieces, like the lake.
 async function makePiecesScene(view, quality) {
-  const engine = import("./engine/scene.js");
+  const engine = import("./lake-engine/scene.js");
   const [pieces, sky, figures] = await Promise.all([
     loadPieces(view.getArt(quality)),
     loadPieces(getSharedArt("sky", quality)),
@@ -306,7 +306,7 @@ export function isPaintingOnPage() {
 }
 
 // Draws the part of a view that covers the window on its canvas, sharp at the size of the screen, and shows that canvas.
-// state: see draw in engine/scene.js. tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no
+// state: see draw in lake-engine/scene.js. tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no
 // soft fade. isLeaving: true while the next view is on its way, so this one loads no more art. Gives { canvas, info }, info is what the scene tells about its light, for the sound, or null while the last picture
 // of a slow processor stays.
 export function drawPainted(view, state, { tiltUnits, isAtOnce, isLeaving }) {

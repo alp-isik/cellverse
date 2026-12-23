@@ -2,7 +2,7 @@
 // marmot, ibex on a ledge, an eagle, a paraglider, smoke over the hut, and skiers when the snow is deep.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { getDepth, getFloorDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawSmoke } from "../../whole/smoke.js";

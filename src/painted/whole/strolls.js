@@ -2,7 +2,7 @@
 // A route says where somebody is after so many meters, so it can go up, away from us, or over a bridge.
 
 import { getRandom, step } from "../engine/math.js";
-import { PARTIES } from "../life/visits.js";
+import { PARTIES } from "../lake-engine/life/visits.js";
 import { getDepth, toFloor, toPicture } from "./floor.js";
 
 // On every route, a new party can set out this often, in seconds. Nobody is on the way for longer.

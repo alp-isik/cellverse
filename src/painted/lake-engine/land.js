@@ -5,7 +5,7 @@ import { LAYER, LIGHT, getLayer, getNumber } from "./numbers.js";
 import { makeStrip, makeThing } from "./pieces.js";
 import { makeGroundShadows } from "./shadows.js";
 import { makeWater } from "./water.js";
-import { mirrorColumn } from "../life/water-life.js";
+import { mirrorColumn } from "./life/water-life.js";
 
 const FRONT_FOOT = 999;
 // From this much ice on, boats lie still and nothing mirrors.

@@ -3,7 +3,7 @@
 // sun on the horizon through the foot, and ends where the light over the head hits the ground.
 
 import { FAMILY, withFamily } from "./numbers.js";
-import { getWideDither, step } from "./math.js";
+import { getWideDither, step } from "../engine/math.js";
 
 // In units. How far apart the rows of the sky are for one degree of sun: the higher, the shorter the shadows at noon.
 const VIEW_DISTANCE = 470;

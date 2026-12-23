@@ -4,7 +4,7 @@
 // balloon. What swims and floats is in water-life.js. It follows from the clock and the time of the year alone.
 
 import { DAY_SECONDS, clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments } from "../../engine/moments.js";
 import { drawBlowingSnow } from "../../whole/blowing-snow.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawTrail } from "../../whole/dust.js";

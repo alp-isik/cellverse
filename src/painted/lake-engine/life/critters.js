@@ -2,8 +2,8 @@
 // that runs over the meadow, and a frog that jumps into the lake. They are drawn here, letter by letter: one letter is
 // a pixel of the fine grid.
 
-import { LAYER, LIGHT, getNumber } from "../engine/numbers.js";
-import { getRandom, step } from "../engine/math.js";
+import { LAYER, LIGHT, getNumber } from "../numbers.js";
+import { getRandom, step } from "../../engine/math.js";
 
 // The colors of the letters. e is the eye of the owl: it has its own light.
 const COLORS = {

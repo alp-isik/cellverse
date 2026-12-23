@@ -11,7 +11,7 @@ import {
   WATER_BANDS,
   getNumber,
 } from "./numbers.js";
-import { clamp, getDither, getNoise, getRandom } from "./math.js";
+import { clamp, getDither, getNoise, getRandom } from "../engine/math.js";
 
 // piece: the painted ripples, 6 tones. top and bottom: the rows of the lake, in units.
 export function makeWater(piece, top, bottom, unit) {

@@ -1,8 +1,8 @@
 // The painted people and the dog. A pixel of a figure says which material it is and how light. A look gives each
 // material its color, so one figure can be many people. In the cold the bare arms and legs get the color of the cloth.
 
-import { FAMILY, LAYER, MOST_RAMPS, RAMP_TONES, getNumber } from "../engine/numbers.js";
-import { castContact, castShadow } from "../engine/shadows.js";
+import { FAMILY, LAYER, MOST_RAMPS, RAMP_TONES, getNumber } from "../numbers.js";
+import { castContact, castShadow } from "../shadows.js";
 
 // The slots of a figure, by the number in its picture.
 export const SLOTS = ["face", "hair", "top", "bottom", "accent", "shoes", "arm", "leg"];

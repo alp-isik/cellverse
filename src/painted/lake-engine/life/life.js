@@ -1,12 +1,12 @@
 // Everything that lives and moves in a painted view, drawn into the field of the near land: smoke, birds, ducks,
 // people, small animals, fireflies and falling leaves. What the view does not name does not come.
 
-import { clamp, getRandom, step } from "../engine/math.js";
-import { FALLING, FIREFLY_PHASES, LAYER, LIGHT, getNumber } from "../engine/numbers.js";
-import { getCarry, getWind } from "../engine/wind.js";
+import { clamp, getRandom, step } from "../../engine/math.js";
+import { FALLING, FIREFLY_PHASES, LAYER, LIGHT, getNumber } from "../numbers.js";
+import { getCarry, getWind } from "../../engine/wind.js";
 import { makeBirds } from "./birds.js";
 import { makeCritters } from "./critters.js";
-import { getMoments, isRoughWeather } from "./moments.js";
+import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { drawSmoke } from "./smoke.js";
 import { makeVisits } from "./visits.js";
 import { makeWaterLife } from "./water-life.js";
@@ -16,7 +16,7 @@ const FRONT_FOOT = 999;
 const THROW_SECONDS = 4.2;
 const FIREFLIES = 18;
 
-// drawBoat: puts the boat on its place for this moment, and gives its rings (see engine/scene.js).
+// drawBoat: puts the boat on its place for this moment, and gives its rings (see lake-engine/scene.js).
 export function makeLife(view, { field, land, pieces, figures, layers, unit, drawBoat }) {
   const { perched } = land;
   const birds = makeBirds(pieces, unit);
@@ -122,7 +122,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
     drawSmoke(field, view.chimney, amount, time, getWindAt, unit, shifts.farShore);
   }
 
-  // Draws one event of moments.js. Gives its rings.
+  // Draws one event of engine/moments.js. Gives its rings.
   function drawEvent(event, shifts, getShift) {
     if (event.id === "fish") {
       return waterLife.drawFish(field, event, { ...view.water, ...view.fishWater }, getShift);

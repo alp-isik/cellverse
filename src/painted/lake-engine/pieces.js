@@ -2,7 +2,7 @@
 // the numbers of a part together again; in between it only gets copied.
 
 import { FAMILY, LAYER, getNumber } from "./numbers.js";
-import { getLightness, getRandom } from "./math.js";
+import { getLightness, getRandom } from "../engine/math.js";
 import {
   getFallTimes,
   getGroundSnowTimes,
@@ -10,7 +10,7 @@ import {
   getMountainSnowTimes,
   getSnowTimes,
   getTwigSnowTimes,
-} from "./season.js";
+} from "../engine/season.js";
 
 // The number of a snow pixel: 8 tones for each distance (see colors.js).
 function getSnowNumber(distance, tone, family = 0) {

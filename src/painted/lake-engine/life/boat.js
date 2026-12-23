@@ -1,7 +1,7 @@
 // The boat at the jetty: one solid body that rolls a little, goes up and down with the water and pulls softly at its rope.
-// In the ice it lies still. The graphics card draws it between its pixels (boatOver in engine/shaders.js), so it glides.
+// In the ice it lies still. The graphics card draws it between its pixels (boatOver in lake-engine/shaders.js), so it glides.
 
-import { LAYER, getNumber } from "../engine/numbers.js";
+import { LAYER, getNumber } from "../numbers.js";
 
 const DEGREE = Math.PI / 180;
 const ROLL_SECONDS = 3.7;

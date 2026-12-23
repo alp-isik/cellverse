@@ -1,7 +1,7 @@
 // Smoke from a chimney: puffs that rise, grow, get thin and go with the wind. Each puff follows from the clock alone.
 
-import { LAYER, SMOKE_TONES, getNumber } from "../engine/numbers.js";
-import { getRandom } from "../engine/math.js";
+import { LAYER, SMOKE_TONES, getNumber } from "../numbers.js";
+import { getRandom } from "../../engine/math.js";
 
 const EVERY_SECONDS = 0.55;
 const LIFE_SECONDS = 15;

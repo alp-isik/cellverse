@@ -1,7 +1,7 @@
 // Who comes to a painted view: the same moment always has the same visitors, few come at night, and who is there stays.
 
 import { describe, expect, it } from "vitest";
-import { makeVisits } from "../src/painted/life/visits.js";
+import { makeVisits } from "../src/painted/lake-engine/life/visits.js";
 import { lake } from "../src/painted/views/lake/view.js";
 
 const DRY_SUMMER = { isCold: false, isFrozen: false, isWet: false };

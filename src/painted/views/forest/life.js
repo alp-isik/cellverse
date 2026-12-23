@@ -3,7 +3,7 @@
 
 import { WIDTH } from "../../engine/grid.js";
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { makeStrolls } from "../../whole/strolls.js";

@@ -130,7 +130,7 @@ A place with no true painting shows its real sky over a low, dark line of land. 
 
 ## The lake park
 
-The first painting works with **color numbers**: its art holds no colors, and code gives each number its color for the hour, the season and the weather (`engine/`). Its edges are coarser, so it is on the plan to be painted again as one whole painting. New views do not work this way.
+The first painting works with **color numbers**: its art holds no colors, and code gives each number its color for the hour, the season and the weather (`lake-engine/`, `engine/colors.js`). Its edges are coarser, so it is on the plan to be painted again as one whole painting. New views do not work this way.
 
 - [`lake_sheets.py`](../tools/painted/lake_sheets.py) is its list: the box of each piece, its scale and its group (up to 63 colors each). `python tools/painted/cut-view.py lake <folder with the sheets>` writes `art.webp` and `art.json`. The picture is WebP without loss, because each grey value is a number.
 - [`view.js`](../src/painted/views/lake/view.js) has its pieces, their light and their places, each with a comment.

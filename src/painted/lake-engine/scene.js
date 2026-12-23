@@ -3,11 +3,11 @@
 // from the state that draw gets.
 
 import { makeBoat } from "./boat.js";
-import { getHour, makeColors } from "./colors.js";
-import { getShifts } from "./depth.js";
+import { getHour, makeColors } from "../engine/colors.js";
+import { getShifts } from "../engine/depth.js";
 import { makeField } from "./field.js";
-import { FADE_SECONDS } from "./graphics.js";
-import { WIDTH, makeGrid } from "./grid.js";
+import { FADE_SECONDS } from "../engine/graphics.js";
+import { WIDTH, makeGrid } from "../engine/grid.js";
 import { makeLand } from "./land.js";
 import {
   getCityGlow,
@@ -18,15 +18,15 @@ import {
   getPaths,
   getSkyValues,
   toLight,
-} from "./lights.js";
-import { DAY_SECONDS, clamp, toRgb } from "./math.js";
+} from "../engine/lights.js";
+import { DAY_SECONDS, clamp, toRgb } from "../engine/math.js";
 import { createScreen } from "./screen.js";
 import { getShadowLight } from "./shadows.js";
-import { getStarValues } from "./star-sky.js";
+import { getStarValues } from "../engine/star-sky.js";
 import { makeShows } from "../resting.js";
-import { CRITTER_COLORS } from "../life/critters.js";
-import { makeFigures } from "../life/figures.js";
-import { makeLife } from "../life/life.js";
+import { CRITTER_COLORS } from "./life/critters.js";
+import { makeFigures } from "./life/figures.js";
+import { makeLife } from "./life/life.js";
 
 const MOON_RADIUS = 11.5;
 // How long the lens is for the clouds, in units.

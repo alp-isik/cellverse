@@ -1,9 +1,9 @@
 // The clouds of all painted views, as real shapes in the air. CLOUD_SHAPES makes a block of noise once. CLOUDS walks through
 // the air behind each painted pixel and finds the heaps of fair weather and the thin clouds high up. CLOUDS_OVER gives them
-// the colors of the hour in the picture itself. cloud-maker.js runs them. The covered sky is deckOver in shaders.js.
+// the colors of the hour in the picture itself. cloud-maker.js runs them. The covered sky is deckOver in shader-sky.js.
 // Places are in kilometers: x to the right, y up, z away from us.
 
-// How many painted pixels of the sky make a unit (GRAIN in shaders.js).
+// How many painted pixels of the sky make a unit (GRAIN in shader-tools.js).
 export const CLOUD_GRAIN = 1.25;
 // The block of noise is so many points long on each side, and starts again after that.
 export const SHAPE_SIZE = 96;
@@ -192,7 +192,7 @@ void main() {
   high = vec4(highAt(dir), 0.0, 1.0);
 }`;
 
-// Lays the clouds over the sky, in the light of the hour. For the programs that have the values and tools of shaders.js.
+// Lays the clouds over the sky, in the light of the hour. For the programs that have the values of shader-sky.js and the tools of shader-tools.js.
 export const CLOUDS_OVER = `uniform highp sampler2DArray uClouds;
 // The layers of the last 2 pictures of the clouds, and how much of the newer one shows. Without clouds the second is 0.
 uniform vec3 uCloudLayers;

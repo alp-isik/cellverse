@@ -67,7 +67,7 @@ export function makeTexture(gl, slot, filter) {
 // Another place, and any change for a visitor who asked for less motion: the old picture fades into the new one.
 export const FADE_SECONDS = 1.2;
 
-// Shows a painted picture in the window (SHOW in shaders.js), and keeps an old one for a soft fade to a new picture.
+// Shows a painted picture in the window (SHOW in shader-tools.js), and keeps an old one for a soft fade to a new picture.
 // shower: the program. slots: the texture slots of the picture and of the old one. frame: where the picture is painted.
 export function makeShower(gl, shower, { canvas, grid, slots, frame }) {
   const { width, height } = grid;

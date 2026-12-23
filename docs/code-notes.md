@@ -47,7 +47,7 @@ A click on the arrow shows the next scene at once. `node tools/speed/time-scene-
 ## The painted views
 
 - `whole/` draws in 3 steps: the land with its water (`shaders/land.js`), which also writes how far each pixel is, then the sprites from far to near (`stage.js`), then rain, snow and beams (`shaders/front.js`).
-- `engine/` holds what all views share (the start of WebGL, the sky, the clouds, the stars, the wind, the season) and the older engine of the lake park. Both take the same state and give `{ draw, grid }` (`painted-pictures.js`).
+- `engine/` holds what all views share (the start of WebGL, the sky, the clouds, the stars, the wind, the season). `lake-engine/` is the older engine of the lake park, with its people and animals (`lake-engine/life/`). `whole/` and `lake-engine/` take the same state and give `{ draw, grid }` (`painted-pictures.js`).
 - What lives in a view has no memory: every place follows from the clock (`views/*/life.js`), so a frame never depends on the one before.
 - The clouds are real shapes in the air. Their picture is made in 10 strips over 10 frames (`engine/cloud-maker.js`), so it costs little.
 - The sound follows the picture (`sound/soundscape.js`). All sounds are recordings, cut by `tools/sound/make-recordings.py`. What has none is silent. A recording loads when it is first heard. `VOLUME` in `sound.js` is how loud all of it is together.

@@ -1,6 +1,6 @@
 """Cuts painted sheets into pieces on the pixel grid of the painted views. A sheet is a big picture with several things
 on one flat green. A piece is one of them, in the size it has in the view. Its picture holds no colors but color numbers:
-0 is empty, the others point into the palette of its group (see src/painted/engine/numbers.js). cut-view.py uses it."""
+0 is empty, the others point into the palette of its group (see src/painted/lake-engine/numbers.js). cut-view.py uses it."""
 
 import json
 

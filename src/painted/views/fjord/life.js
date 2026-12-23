@@ -2,7 +2,7 @@
 // stairs, and now and then an eagle or a whale.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { drawBoat, makeTrip } from "../../whole/boats.js";
 import { getDepth, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";

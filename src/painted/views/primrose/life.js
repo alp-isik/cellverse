@@ -3,7 +3,7 @@
 
 import { drawLamps } from "../../cities/city-life.js";
 import { getNoise, getRandom, step } from "../../engine/math.js";
-import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { getDepth, getFloorDepth } from "../../whole/floor.js";
 import { drawFlyby } from "../../whole/flyby.js";
 import { drawLeaves } from "../../whole/leaves.js";

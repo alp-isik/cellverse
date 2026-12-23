@@ -1,4 +1,4 @@
-// The sky over a place as a scene, like makeScene in engine/scene.js: one program paints it all (shader.js). It has the clouds
+// The sky over a place as a scene, like makeScene in lake-engine/scene.js: one program paints it all (shader.js). It has the clouds
 // of all views, see engine/cloud-maker.js.
 
 import { makeCityTextures } from "../engine/city-textures.js";
@@ -64,7 +64,7 @@ export function getSkyPlace({ height, azimuth }, isSouth) {
 }
 
 // art: { sky }, the pieces of shared/sky (see loadPieces in engine/art.js). Gives { draw(state), grid }. state: see draw in
-// engine/scene.js, with state.sight for what lies on the horizon (see getSight in painted-state.js).
+// lake-engine/scene.js, with state.sight for what lies on the horizon (see getSight in painted-state.js).
 export async function makeSkyScene(view, art, { quality, canvas }) {
   const grid = makeGrid(quality);
   const { unit } = grid;

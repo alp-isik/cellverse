@@ -3,9 +3,9 @@
 // Every place in it is a whole pixel of the grid, counted from the top left. u is the same place in units.
 
 import { CYCLE, FAMILY, KIND, LAYER, LAYER_SIZE } from "./numbers.js";
-import { CITY, FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "./shader-sky.js";
-import { TOOLS } from "./shader-tools.js";
-import { WIND_POINTS } from "./wind.js";
+import { CITY, FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "../engine/shader-sky.js";
+import { TOOLS } from "../engine/shader-tools.js";
+import { WIND_POINTS } from "../engine/wind.js";
 
 export const LAMPS = 4;
 export const PATHS = 4;

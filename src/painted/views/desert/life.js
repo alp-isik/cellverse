@@ -4,7 +4,7 @@
 // the year alone.
 
 import { DAY_SECONDS, clamp, getLightness, getRandom, step } from "../../engine/math.js";
-import { getMoments } from "../../life/moments.js";
+import { getMoments } from "../../engine/moments.js";
 import { isIn } from "../../whole/calendar.js";
 import { drawCircling } from "../../whole/circling.js";
 import { drawDustDevil, drawTrail } from "../../whole/dust.js";

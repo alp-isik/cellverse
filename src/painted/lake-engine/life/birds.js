@@ -1,9 +1,9 @@
 // Birds in the air: gulls that cross the lake, a flock of small birds that comes to rest in a tree and leaves again,
 // and bats at dusk.
 
-import { BIRD, LAYER, getNumber } from "../engine/numbers.js";
-import { WIDTH } from "../engine/grid.js";
-import { getNoise, getRandom, step } from "../engine/math.js";
+import { BIRD, LAYER, getNumber } from "../numbers.js";
+import { WIDTH } from "../../engine/grid.js";
+import { getNoise, getRandom, step } from "../../engine/math.js";
 
 // Birds fly behind the trees: their foot is far away.
 const FAR_FOOT = 1;

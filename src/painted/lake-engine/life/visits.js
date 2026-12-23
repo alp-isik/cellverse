@@ -3,7 +3,7 @@
 // and where somebody is follows from the clock alone. People come from outside and go home again. Few come early and
 // late, and few in the rain.
 
-import { clamp, getRandom, step } from "../engine/math.js";
+import { clamp, getRandom, step } from "../../engine/math.js";
 
 // A new visit can start every SLOT seconds, and none lasts longer than LONGEST_SLOTS of them.
 const SLOT = 41;
