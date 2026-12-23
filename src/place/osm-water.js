@@ -5,7 +5,7 @@
 // place, and saves the answer in the browser. Until it comes, and without the network, land.js keeps
 // the grid's sea and counts no lake or river (see addOsmWater).
 
-import { toRadians } from "../core/math.js";
+import { toRadians, wrap } from "../core/math.js";
 import { getPlaceAnswer, getPlaceKey } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
 
@@ -37,31 +37,49 @@ const SAVED_WATER_KEY_START = "pixel-window osm water ";
 // or { failedAt, failures } after a round in which every server failed.
 const waterByPlace = {};
 
-// A box around the point, km wide to each side, as "south,west,north,east" for Overpass.
-function getBox(latitude, longitude, km) {
+// The box around the point, km wide to each side, as "south,west,north,east" for Overpass, in a list. At the date line it is two
+// boxes, one for each side: the documentation of Overpass does not agree with itself on a box whose west is more than its east.
+function getBoxes(latitude, longitude, km) {
   const latitudeDegrees = km / KM_PER_DEGREE;
   const longitudeDegrees = km / (KM_PER_DEGREE * Math.max(0.1, Math.cos(toRadians(latitude))));
-  const box = [
-    latitude - latitudeDegrees,
-    longitude - longitudeDegrees,
-    latitude + latitudeDegrees,
-    longitude + longitudeDegrees,
-  ];
-  return box.map((value) => value.toFixed(5)).join(",");
+  const south = Math.max(-90, latitude - latitudeDegrees);
+  const north = Math.min(90, latitude + latitudeDegrees);
+  const west = longitude - longitudeDegrees;
+  const east = longitude + longitudeDegrees;
+  let sides = [[west, east]];
+  if (west < -180) {
+    sides = [
+      [west + 360, 180],
+      [-180, east],
+    ];
+  } else if (east > 180) {
+    sides = [
+      [west, 180],
+      [-180, east - 360],
+    ];
+  }
+  return sides.map((side) =>
+    [south, side[0], north, side[1]].map((value) => value.toFixed(5)).join(","),
+  );
 }
 
 // The Overpass question: the coastline near the point, the water areas near it, and the old
-// riverbank areas. The answer has their shapes, cut to the sea box.
+// riverbank areas. The answer has their shapes, cut to the sea box. With two boxes, a shape comes once for each: with no points in
+// the one where it is not.
 export function makeWaterQuery(latitude, longitude) {
-  const seaBox = getBox(latitude, longitude, SEA_SEARCH_KM);
-  const waterBox = getBox(latitude, longitude, WATER_SEARCH_KM);
+  const seaBoxes = getBoxes(latitude, longitude, SEA_SEARCH_KM);
+  const waterBoxes = getBoxes(latitude, longitude, WATER_SEARCH_KM);
+  const coasts = seaBoxes.map((box) => `way["natural"="coastline"](${box});`);
+  const waters = waterBoxes.flatMap((box) => [
+    `nwr["natural"="water"](${box});`,
+    `way["waterway"="riverbank"](${box});`,
+  ]);
+  const outputs = seaBoxes.map((box) => `out geom(${box});`);
   return `[out:json][timeout:25];
 (
-  way["natural"="coastline"](${seaBox});
-  nwr["natural"="water"](${waterBox});
-  way["waterway"="riverbank"](${waterBox});
+  ${[...coasts, ...waters].join("\n  ")}
 );
-out geom(${seaBox});`;
+${outputs.join("\n")}`;
 }
 
 // The kind of water of an element from its tags: "sea" for the coastline, "river" for the area of a
@@ -100,7 +118,11 @@ function getLines(element) {
 // A point in km from the place, east and north. Close to the place the earth is flat enough for this.
 function toKmFromPlace(point, latitude, longitude) {
   return {
-    x: (point.lon - longitude) * KM_PER_DEGREE * Math.cos(toRadians(latitude)),
+    // At the date line, a point on its other side is near too, and not 360 degrees away.
+    x:
+      (wrap(point.lon - longitude + 180, 360) - 180) *
+      KM_PER_DEGREE *
+      Math.cos(toRadians(latitude)),
     y: (point.lat - latitude) * KM_PER_DEGREE,
   };
 }
