@@ -4,6 +4,12 @@
   --fine-pixel: max(100vw / 640, 100vh / 360);
 }
 
+/* A swipe to the side shows the next scene (see ui/scene-switch.js). Without this line the browser also takes it as Back and
+   leaves the page. A pull down still loads the page again. */
+html {
+  overscroll-behavior-x: none;
+}
+
 /* Black behind the scene, so the page is dark before the scene is drawn or when it fails. */
 body {
   margin: 0;

@@ -49,6 +49,10 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 - `after-load.js` draws one more frame after it moved the place or pressed the keys. The frozen time stops the frame loop, so the first frame may be from before the move.
 - Chrome runs without the graphics card, and `?webgl=software` lets the processor draw the painted views. With a card, faded parts can differ by a few pixels between runs.
 
+## The pictures of a link
+
+`node tools/screenshots/take-link-pictures.js` takes the pictures in `public/link/`: the one that a chat shows for a link to the page, and the scene of the page for a wrong address. It needs a graphics card. Take them again when the look of the Thames, the fjord or the title changes.
+
 ## Files
 
 | File                     | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |

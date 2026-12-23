@@ -2,12 +2,14 @@
 
 import numpy as np
 
-from whole_painting import SHEET_TOP, clean
+from whole_painting import SHEET_TOP, blur, clean
 
 # A pane may mirror the sky: so many pixels of a house may have its color.
 MOST_SKY = 60
 # The foot of a thing may stand so many pixels beside what it stands on.
 BESIDE, BEFORE = 12, 5
+# Fog draws a shape that nobody painted where the distance jumps and the color does not: so many pixels of one square.
+MOST_FOG_EDGES, SQUARE = 250, 48
 
 
 def find_sky_in_houses(p):
@@ -42,6 +44,34 @@ def find_loose_things(p, stands_on):
         if not p.has(kind)[around].any():
             loose.append(f'{what} at {column}, {row} stands on no {kind}.')
     return loose
+
+
+def find_fog_edges(p, bare, fog_reach):
+    """In winter, a wood behind a bare crown with the distance of the crown is a dark blob in fog. Gives how many pixels
+    of such an edge the worst square has, and where it lies on the sheet. Only for the picture with bare trees: leaves
+    have too many edges of their own. It does not see a gutter with a wrong distance, because that has its own color."""
+    fog = 1 - np.exp(-p.away * fog_reach)
+    color = np.stack([blur(bare[..., i].astype(float), 1) for i in range(3)], -1)
+    is_solid = ~p.has('sky', 'water', 'crown', 'twig')
+    edges = np.zeros(p.shape, bool)
+    for here, there in ((np.s_[:-3], np.s_[3:]), (np.s_[:, :-3], np.s_[:, 3:])):
+        has_same_color = np.abs(color[there] - color[here]).max(-1) < 9
+        has_fog_step = np.abs(fog[there] - fog[here]) > 0.2
+        edges[here] |= has_same_color & has_fog_step & is_solid[here] & is_solid[there]
+    sums = np.pad(edges.astype(int).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+    n = SQUARE
+    counts = sums[n:, n:] - sums[:-n, n:] - sums[n:, :-n] + sums[:-n, :-n]
+    row, column = np.unravel_index(counts.argmax(), counts.shape)
+    return int(counts.max()), (int(column), int(row) + SHEET_TOP)
+
+
+def check_bare(p, bare, fog_reach):
+    count, place = find_fog_edges(p, bare, fog_reach)
+    if count > MOST_FOG_EDGES:
+        raise ValueError(
+            f'Fog draws a shape that is not painted, near {place} of the sheet ({count} pixels): '
+            'what stands behind a bare crown needs its own distance.'
+        )
 
 
 def check_painting(p, stands_on=()):

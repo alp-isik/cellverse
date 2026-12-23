@@ -11,7 +11,7 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 | `src/painted/` | The painted views: `views/` (each landscape with its art), `whole/` (the engine), `cities/`, `sky/`, `birds/`, `puppets/`, `skylines/`, `sound/` |
 | `src/world/`   | The frame loop, the scenes and seasons of a place, the globe (`globe/`), the sun, moon and weather (`sky/`, `weather/`)                          |
 | `src/ui/`      | What lies over the picture: the title, the city search, the arrows, the menu (`menu/`)                                                           |
-| `public/`      | Data built once by `tools/`: climate, land and waves in blocks of 10 x 10 degrees, the maps of the globe, the icons                              |
+| `public/`      | Data built once by `tools/`: climate, land and waves in blocks of 10 x 10 degrees, globe maps, icons, link pictures. And `404.html`              |
 
 `src/index.js` starts the app.
 
@@ -29,7 +29,7 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 A visitor on a slow phone waits less than 5 seconds. `node tools/speed/time-first-picture.js` measures it on the built app, and shows what waits for what.
 
 - `src/start.js` stands in the page itself (`vite.config.mjs`). While the app loads, it asks for the files of the place, the weather and the engine, or on a first visit for the small maps of the globe.
-- The view depends on the land, the climate and the weather. So the page waits for them, at most 4 seconds (the weather 2), and never shows a guess first.
+- The view depends on the land, the climate and the weather. So the page waits for them, at most 4 seconds (the weather 2), and never shows a guess first. Without a network the wait has no end: a new place shows the plain sky until the network is back.
 - A small copy of the art comes first (`views/*/first/`, `public/globe/first/`), and the fine art fades in over it. A place that the visitor leaves stops loading.
 - What only a painting needs must not be in the first file: `view.js` stays small, and `life.js` and the engines load when a view needs them. A small import in the wrong file can pull 50 KB in. `npm run build` lists the sizes.
 - The scene under the globe loads while the page has nothing to do (`core/idle.js`).
@@ -79,7 +79,7 @@ How to make one: [painted-views.md](painted-views.md).
 
 - `place/land.js` reads how far the sea, a lake and a river are, and how steep and high the land is. `waves.js` reads how open the sea is.
 - `place/osm-water.js` then measures the water from the exact spot with OpenStreetMap, once for each place. The cells of the land files are 5 km wide, too coarse for a town 2 km from a lake, so no lake or river counts until the answer comes.
-- A failed request is sent again after 1 minute, then 2, 4, 8 and so on (`core/retry-wait.js`).
+- A failed request is sent again after 1 minute, then 2, 4, 8 and so on, and art after 4 seconds, 8 and so on (`core/retry-wait.js`). What failed without a network is sent again as soon as the network is back.
 
 ## The globe
 

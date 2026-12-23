@@ -27,6 +27,10 @@ const TYPING_PAUSE_MS = 300;
 const MIN_NAME_LENGTH = 2;
 // The longest name the search box takes. The longest place names are about 85 letters.
 const MAX_NAME_LENGTH = 100;
+// A ?city= link that gets no answer asks once more after this long.
+const LINK_RETRY_MS = 3000;
+const NOT_FOUND = "No city found. Check the spelling.";
+const NO_ANSWER = "Could not search right now. Check the connection and try again.";
 
 // The place name in the title opens the search.
 const placeButton = document.getElementById("place");
@@ -218,7 +222,7 @@ async function updateChoices() {
     }
     showChoices(cities, name);
     if (cities.length === 0) {
-      message.textContent = "No city found. Check the spelling.";
+      message.textContent = NOT_FOUND;
     } else {
       message.textContent = "";
     }
@@ -226,7 +230,7 @@ async function updateChoices() {
     if (requestNumber === lastRequestNumber) {
       // The list of an older text goes, so no click or arrow picks from it. Enter asks again.
       showChoices([], "");
-      message.textContent = "Could not search right now. Check the connection and try again.";
+      message.textContent = NO_ANSWER;
     }
   }
 }
@@ -271,23 +275,41 @@ async function handleSearch(event) {
   }
 }
 
-// Opens the city from ?city= in the address, if there is one. If it is not found, the page stays on
-// its own place. If the visitor picked a city or went home while the answer was on its way, that
-// choice stays.
+async function findCityTwice(name) {
+  try {
+    return await findCity(name);
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, LINK_RETRY_MS));
+    return findCity(name);
+  }
+}
+
+// Opens the city from ?city= in the address, if there is one. If it does not come, the page stays on
+// its own place, and the search opens with the name and says why. If the visitor picked a city or went home while the
+// answer was on its way, that choice stays, and so does a search that is open already.
 async function showCityFromAddress() {
-  const name = getTestValue("city");
-  if (name === null || name.trim() === "") {
+  const name = getTestValue("city")?.trim().slice(0, MAX_NAME_LENGTH) ?? "";
+  if (name === "") {
     return;
   }
+  let reason = NOT_FOUND;
+  let city = null;
   try {
-    const city = await findCity(name.trim().slice(0, MAX_NAME_LENGTH));
-    if (city !== null && !hasVisitorPicked) {
-      showCity(city);
-      // ?hour= is the hour of the city.
-      startAtTestHour();
-    }
+    city = await findCityTwice(name);
   } catch {
-    // No network: the page stays on its own place.
+    reason = NO_ANSWER;
+  }
+  if (hasVisitorPicked) {
+    return;
+  }
+  if (city !== null) {
+    showCity(city);
+    // ?hour= is the hour of the city.
+    startAtTestHour();
+  } else if (form.hidden) {
+    openSearch();
+    input.value = name;
+    message.textContent = reason;
   }
 }
 

@@ -67,9 +67,12 @@ LAMP_GLASS = [
 LEFT_FAR = [0, 598, 604, 632, 656, 720], [2.3, 2.3, 2.5, 3.2, 3.8, 5.4]
 RIGHT_FAR = [860, 950, 956, 1176, 1350, 1536], [3.6, 2.6, 2.5, 1.55, 1.7, 1.6]
 # The houses down the street, and the grey ones and the hill far behind them.
-FAR_HOUSE, GREY_HOUSES = (722, 520, 866, 702), (640, 470, 945, 590)
-# The end of that hill over the roof of the orange house.
-HILL_END = [(850, 480), (946, 480), (946, 492), (900, 512), (866, 540), (850, 540)]
+FAR_HOUSE, GREY_HOUSES = (722, 520, 866, 702), (682, 470, 945, 590)
+# The orange house and the white one before them, with their gutters and the pipe: grey too, but near us.
+NEAR_HOUSES = [
+    *((850, 558), (850, 550), (866, 540), (900, 517), (934, 495), (936, 488), (936, 480)),
+    *((946, 476), (946, 640), (862, 640), (862, 582), (852, 570)),
+]
 # The garden: behind the fence, in the bed, on the trellis, and over the black fence.
 GARDEN = [
     *((0, 430, 268, 645), (270, 520, 494, 802), (354, 510, 582, 745), (528, 608, 600, 660)),
@@ -197,11 +200,17 @@ def describe(p):
     right = ~street & (s.x > 858)
     p.away[right] = np.interp(s.x, *RIGHT_FAR)[right]
     p.away[s.box(*FAR_HOUSE) & ~street] = 6.4
+    near_houses = p.on_sheet(*NEAR_HOUSES) & ~sky
+    p.away[near_houses] = np.interp(s.x, *RIGHT_FAR)[near_houses]
     grey = s.box(*GREY_HOUSES) & (np.ptp(p.rgb, -1) < 40) & ~plants & ~sky
-    grey |= s.box(676, 480, 850, 536) & ~plants & ~roofs
+    # All that shows over the near houses and in the gap beside them, also the edge of the hill.
+    grey |= s.boxes((682, 480, 850, 536), (850, 470, 945, 560), (851, 560, 862, 640))
+    grey &= ~plants & ~roofs & ~sky
+    grey &= ~near_houses
     p.away[grey & ~street] = 24
-    hill = s.box(676, 480, 945, 520) & green & (b > r)
-    hill |= p.on_sheet(*HILL_END) & ~roofs & ~sky & (b > r - 8) & (g > r)
+    # The wood on it is blue-green in the haze of the painting.
+    hill = clean((g > r + 16) & (b > r + 4) & (b < g + 22), 3)
+    hill &= s.box(676, 480, 945, 530) & ~near_houses & ~plants & ~roofs & ~sky
     p.set(hill, 'needle')
     p.away[hill] = 46
     p.lay_floor(street, HORIZON)

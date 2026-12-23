@@ -9,6 +9,11 @@ import {
 import { makeWholeScene } from "../src/painted/whole/scene.js";
 
 vi.mock("../src/painted/whole/scene.js", () => ({ makeWholeScene: vi.fn() }));
+// The code of the lake park, which does not load without a network. It fails later than the art.
+vi.mock("../src/painted/engine/scene.js", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  throw new TypeError("Failed to fetch dynamically imported module");
+});
 
 const VIEW = { id: "test", isWhole: true };
 
@@ -22,6 +27,7 @@ function makeScene(isLost) {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("a painting", () => {
@@ -41,5 +47,19 @@ describe("a painting", () => {
     expect(isPaintedReady(VIEW)).toBe(false);
     await vi.waitFor(() => expect(isPaintedThere(VIEW)).toBe(true));
     expect(next.canvas.isConnected).toBe(true);
+  });
+
+  it("with no network fails with one warning, and no error that nobody catches", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const uncaught = vi.fn();
+    process.on("unhandledRejection", uncaught);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const view = { id: "pieces", getArt: () => ({ picture: "art.webp", list: "art.json" }) };
+    isPaintedReady(view);
+    await vi.waitFor(() => expect(hasPaintedFailed(view)).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    process.off("unhandledRejection", uncaught);
+    expect(uncaught).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

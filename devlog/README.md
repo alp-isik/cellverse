@@ -2,6 +2,15 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: The small things that were not true
+
+![The picture that a link to the page shows, and the page for a wrong address](images/link-pictures.jpg)
+
+- The snow that lies now lies the whole day, and turns into the usual snow of the season within 3 days. Before, it changed after 12 hours. The sun times are right on the evening before a clock change.
+- In fog the gutters of Damstredet stay on their houses, and the wood behind the bare birches of Sognsvann has no dark blobs.
+- A swipe to the right on a phone does not leave the page. When the network comes back, the facts, the painting and the small pictures of the menu load by themselves. A link to a city that is not found says so.
+- A link to the page has a picture and says what it is, and a wrong address leads back.
+
 ## 2026-12-23: What a first visitor trips over
 
 ![The globe over Sydney before, with Antarctica in the middle, and now, with Australia, and over Cape Town](images/south-globe.jpg)

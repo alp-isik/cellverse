@@ -8,7 +8,7 @@ from bare_trees import strip_trees
 from city_masks import Sheet, frost_trees, is_sky, set_falling
 from oslo_pieces import MIDDLES
 from painted_pieces import GREY
-from sognsvann_birches import strip_birches
+from sognsvann_birches import WOOD_FAR, strip_birches
 from whole_painting import MIRROR_UNITS, blur, clean, get_distance_to, make_noise, widen
 
 PAINTING = 'sognsvann.png'
@@ -90,7 +90,7 @@ def describe(p):
 
     p.set(np.ones(p.shape, bool), 'needle')
     ridges = ~sky & ~water & ~beach & ~stone & ~pine & ~land
-    p.away[ridges] = np.interp(s.y, [440, 480, 500, 547], [58, 50, 38, 30])[ridges]
+    p.away[ridges] = np.interp(s.y, *WOOD_FAR)[ridges]
     p.away[west] = np.interp(s.x, [0, 290], [17, 24])[west]
     p.away[east] = np.interp(s.x, [1020, 1200, 1536], [26, 12, 6])[east]
     p.away[islet] = 8

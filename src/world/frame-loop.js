@@ -102,18 +102,23 @@ function drawPlaceWithoutPainting({ hour, sunTimes }) {
 
 // The facts of a place come in a moment after the page opens, or after the place changes. The painting waits for
 // them, but not for long: without them, the view and the season are a guess. The weather comes from another host, so the wait
-// for it is shorter.
+// for it is shorter. Without a network no fact can come, so then there is no guess, and the wait starts when the network is back.
 const WAIT_FOR_FACTS_SECONDS = 4;
 const WAIT_FOR_WEATHER_SECONDS = 2;
-let waiting = { placeKey: "", since: 0 };
+let waiting = { placeKey: "", since: 0, isOffline: false };
 
 function isWaitingForFacts(realTime) {
   const placeKey = getPlaceKey(place.latitude, place.longitude);
   if (placeKey !== waiting.placeKey) {
-    waiting = { placeKey, since: realTime };
+    waiting = { placeKey, since: realTime, isOffline: false };
+  }
+  const areFactsRead = arePlaceFactsRead();
+  waiting.isOffline = !areFactsRead && !navigator.onLine;
+  if (waiting.isOffline) {
+    waiting.since = realTime;
   }
   const waited = realTime - waiting.since;
-  if (!arePlaceFactsRead()) {
+  if (!areFactsRead) {
     return waited < WAIT_FOR_FACTS_SECONDS;
   }
   return !isWeatherKnown() && waited < WAIT_FOR_WEATHER_SECONDS;
@@ -230,7 +235,7 @@ function drawScene() {
     return;
   }
   const hasFailed = painted !== null && hasPaintedFailed(painted.view);
-  if (!isPaintingOnPage() || hasFailed || getGlobeShareOnScreen() > 0) {
+  if (!isPaintingOnPage() || hasFailed || waiting.isOffline || getGlobeShareOnScreen() > 0) {
     drawPlaceWithoutPainting(sky);
   } else {
     // The last picture stays until the next one is there, but it is not the one of this place.

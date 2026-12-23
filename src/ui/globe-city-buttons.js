@@ -17,6 +17,7 @@ import { countCovered, getNameBox, isNameLeft, isOverlap } from "./globe-names.j
 
 const cityGroup = document.getElementById("globe-cities");
 const title = document.getElementById("title-text");
+const placeButton = document.getElementById("place");
 // A city fades out near the edge of the ball, where the ground turns away from the viewer (see toViewer in globe-math.js).
 const EDGE = { gone: 0.1, full: 0.3 };
 // So close to the pointer, in CSS pixels, a city counts as meant: half of --target in globe.css.
@@ -67,6 +68,10 @@ function openCity(event, clickedMark) {
   const point = { x: event.clientX, y: event.clientY };
   const { city } = (isPointerClick && findCityAt(point)) || clickedMark;
   flyToCity(city);
+  if (!isPointerClick) {
+    // The cities go with the globe, and the focus would be lost. The place name stays, and says where the flight goes.
+    placeButton.focus();
+  }
 }
 
 function flyToCity(city) {

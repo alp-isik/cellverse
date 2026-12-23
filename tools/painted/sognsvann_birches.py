@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 from bare_trees import FINER
 from painted_pieces import GREY, grow
-from whole_painting import SHEET_TOP
+from whole_painting import SHEET_TOP, blur
 
 # The column of the trunk, the row of the foot and how high each one is, in pixels of the sheet.
 ON_ISLET = [(361, 553, 150), (495, 552, 101)]
@@ -22,6 +22,10 @@ WHITE, TWIG = np.array([206, 200, 190]), np.array([86, 62, 56])
 COLD = np.array([0.96, 1.02, 1.03])
 # This much of a pixel must be twig, or the sky shows there.
 LEAST_TWIG = 0.4
+# How near the leaves in the middle of a crown count: 0 is the wood behind them, 1 the birch.
+LEAVES_NEAR = 0.4
+# How far away the wood across the lake is, by its row.
+WOOD_FAR = [440, 480, 500, 547], [58, 50, 38, 30]
 
 
 def strip_birches(p, s, big, wood):
@@ -34,11 +38,21 @@ def strip_birches(p, s, big, wood):
     bare = behind + (TWIG - behind) * twigs
     bare += (WHITE - bare) * trunks
     drawn = np.maximum(twigs, trunks)[..., 0]
+    show_wood_behind(p, s, big & (s.x < 600), drawn)
     p.set(big & on_sky & (drawn < LEAST_TWIG), 'crown')
     # Before the sky a twig has its own color, or it is as pale as the leaves were.
     own = TWIG + (WHITE - TWIG) * (trunks > 0.4)
     bare = np.where(on_sky[..., None], own, bare)
     return np.where(big[..., None], bare, p.rgb)
+
+
+def show_wood_behind(p, s, crowns, drawn):
+    """Between the twigs is the wood across the lake, so mist lies over it there too, and not over the twigs. In summer leaves
+    hang there, so the middle of the crown is a bit nearer, with no edge."""
+    middle = LEAVES_NEAR * np.clip(1.6 * blur(crowns.astype(float), 7) - 0.6, 0, 1)
+    near = np.clip(np.maximum(1.6 * blur(drawn, 1.2), middle), 0, 1)
+    far = np.interp(s.y, *WOOD_FAR)
+    p.away = np.where(crowns, np.exp(np.log(far) + np.log(p.away / far) * near), p.away)
 
 
 def draw_birches(shape):

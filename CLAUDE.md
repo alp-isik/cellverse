@@ -32,7 +32,7 @@ The name on the page and in the docs is Postcard Earth. The repo, the address, `
 
 ## Rules that break things when you forget them
 
-- **Made by a tool:** change the tool in `tools/`, never these files: `world/globe/city-lights.js`, `ui/zone-countries.js`, all art and `.json` lists in `src/painted/`, and all of `public/land/`, `climate/`, `waves/`, `globe/` and `icons/`.
+- **Made by a tool:** change the tool in `tools/`, never these files: `world/globe/city-lights.js`, `ui/zone-countries.js`, all art and `.json` lists in `src/painted/`, and all of `public/land/`, `climate/`, `waves/`, `globe/`, `icons/` and `link/`.
 - **Load order:** a `const` worked out while a file loads must come from a file that loaded already, or the page stops with "before initialization". Functions may import in a loop. To change another file's variable, call its setter.
 - **Time:** read the hour and the month only through `getCurrentHour` and `toShownTime`, never `getHours()`, so they follow the shown time zone.
 - **Motion:** never multiply the time by something that changes, like the wind. More: `docs/painted-views.md`, "Rules for everything that moves".

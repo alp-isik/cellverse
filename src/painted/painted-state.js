@@ -4,7 +4,7 @@
 
 import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";
-import { getPageTime, toShownTime } from "../core/time.js";
+import { getDateAtHour, getPageTime, toShownTime } from "../core/time.js";
 import {
   getMonthRainAt,
   getMonthTemperaturesAt,
@@ -160,18 +160,30 @@ export function canWaterFreeze({ isFreshWater = false }, waterKind) {
 
 // So much snow, in m, covers all: 1 cm leaves most of the grass, and 15 cm nothing.
 const FULL_SNOW_DEPTH = 0.15;
-// The service knows the snow of today, not the one of a day that the visitor picked.
-const SAME_DAY_MS = 12 * 60 * 60 * 1000;
+// The service knows the snow of today. On the days beside it, that snow turns into the usual one of the season: snow comes and
+// melts over days, not at midnight.
+const SNOW_CHANGE_DAYS = 3;
 
-// How much snow lies now, from 0 to 1, by the weather service. null: not known, or the page shows another day or season.
-function getRealSnow(climateSeason, month) {
+// How far the page is from today at the place, in days: 0 from one midnight to the next.
+function getDaysFromToday() {
+  const now = new Date();
+  const pageTime = getPageTime();
+  const toStart = getDateAtHour(now, 0) - pageTime;
+  const fromEnd = pageTime - getDateAtHour(now, 24);
+  return Math.max(0, toStart, fromEnd) / (DAY_SECONDS * 1000);
+}
+
+// How much snow lies now, from 0 to 1, by the weather service. getUsualSnow: gives the snow that usually lies on this day.
+// null: not known, or the page shows another time of the year.
+function getRealSnow(climateSeason, month, getUsualSnow) {
   const { latitude, longitude } = place;
-  const isToday = Math.abs(getPageTime().getTime() - Date.now()) < SAME_DAY_MS;
+  const days = getDaysFromToday();
   const isSeasonNow = getPlaceSeasons(latitude, longitude)?.[month] === climateSeason;
-  if (weather.snowDepth === null || !isToday || !isSeasonNow) {
+  if (weather.snowDepth === null || days >= SNOW_CHANGE_DAYS || !isSeasonNow) {
     return null;
   }
-  return Math.sqrt(clamp(weather.snowDepth / FULL_SNOW_DEPTH));
+  const measured = Math.sqrt(clamp(weather.snowDepth / FULL_SNOW_DEPTH));
+  return measured + (getUsualSnow() - measured) * (days / SNOW_CHANGE_DAYS);
 }
 
 // The high mountains of a picture keep a part of their usual snow when none lies in the town, which the service measures.
@@ -183,7 +195,9 @@ const ICE_CONTINENT = -60;
 function getPaintedStage(view, season, date) {
   // A mild winter is a winter in the climate.
   const climateSeason = season === "mildWinter" ? "winter" : season;
-  const realSnow = place.latitude < ICE_CONTINENT ? null : getRealSnow(climateSeason, date.month);
+  const getSnowOfDay = () => getSeason(getUsualStage(view, season, date, null)).snow;
+  const realSnow =
+    place.latitude < ICE_CONTINENT ? null : getRealSnow(climateSeason, date.month, getSnowOfDay);
   const stage = getUsualStage(view, season, date, realSnow);
   if (realSnow === null) {
     return stage;

@@ -97,6 +97,14 @@ describe("the snow that lies today", () => {
     return (await getLook(city, date)).snow;
   }
 
+  // now, shown: moments. depth: as above.
+  async function getSnowInOslo(now, shown, depth) {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(now) });
+    weather.snowDepth = depth;
+    await goTo("Oslo");
+    return getWorldAt(shown, "Europe/Oslo").look.snow;
+  }
+
   it("is the snow of the weather service, not the one of the calendar", async () => {
     expect(await getSnow("Oslo", "2026-12-22", 0)).toBe(0);
     expect(await getSnow("Oslo", "2026-12-22", 0.2)).toBe(1);
@@ -116,6 +124,29 @@ describe("the snow that lies today", () => {
   it("is the usual snow while it is not known, and on a day that the visitor picks", async () => {
     expect(await getSnow("Oslo", "2026-02-10", null)).toBeGreaterThan(0.7);
     expect(await getSnow("Oslo", "2026-02-10", 0, "2026-07-01")).toBeGreaterThan(0.7);
+  });
+
+  // It is 08:00 in Oslo, and the visitor moves the hour.
+  it.each([
+    ["00:00", "2026-12-22T23:00Z"],
+    ["20:30", "2026-12-23T19:30Z"],
+    ["23:59", "2026-12-23T22:59Z"],
+  ])("stays the same all day, also at %s", async (_, shown) => {
+    expect(await getSnowInOslo("2026-12-23T07:00Z", shown, 0)).toBe(0);
+    expect(await getSnowInOslo("2026-12-23T07:00Z", shown, 0.2)).toBe(1);
+  });
+
+  it("turns into the usual snow over some days, and not at midnight", async () => {
+    const usual = await getSnowInOslo("2026-12-23T07:00Z", "2026-12-24T11:00Z", null);
+    expect(usual).toBeGreaterThan(0.3);
+    let before = 0;
+    for (let hours = 0; hours <= 96; hours++) {
+      const shown = new Date(Date.UTC(2026, 11, 23, 22 + hours)).toISOString();
+      const snow = await getSnowInOslo("2026-12-23T07:00Z", shown, 0);
+      expect(snow - before, shown).toBeLessThan(0.05);
+      before = snow;
+    }
+    expect(before).toBeGreaterThan(0.9 * usual);
   });
 });
 
