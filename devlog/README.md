@@ -2,6 +2,15 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: The city scenes make sense
+
+![Before and after: the lamps of Karl Johans gate, the bridge at the Akerselva, the ski jump of Holmenkollen, the paths of Primrose Hill](images/city-repairs.jpg)
+
+- Each path, bridge, rail, lamp and house of the 11 city scenes was followed from end to end, next to photos of the real place. What a person who lives there sees at once is put right.
+- Karl Johans gate has 2 even rows of lamps on its pavements, all lit. Before, one stood on the roadway and the far ones had no head. The bridge at the Akerselva lands on a quay of stone, not in a house. At Holmenkollen the wall of the jump goes on: the landing slope came back under the tower. The far path of Primrose Hill has its middle again, and the road at Ekeberg its line.
+- No piece of day sky is left in a house at night or in snow, and fewer green leaves on bare trees.
+- The build stops when a house has sky in it, or when a lamp or the end of a bridge stands on nothing.
+
 ## 2026-12-22: Real sounds
 
 - Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.
