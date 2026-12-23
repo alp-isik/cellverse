@@ -287,6 +287,50 @@ describe("a ?city= link", () => {
     expect(place.isSearchedCity).toBe(false);
   });
 
+  it("says in the search that the city is not there, with its name ready to change", async () => {
+    const { setTestValue } = await import("../src/core/test-values.js");
+    setTestValue("city", "Atlantis");
+    const { place } = await loadSearch(makeFakeFetch());
+    const startName = place.name;
+    const message = document.getElementById("city-message");
+    await vi.waitFor(() => expect(message.textContent).toMatch(/No city found/));
+    expect(document.getElementById("city-search").hidden).toBe(false);
+    expect(input().value).toBe("Atlantis");
+    expect(place.name).toBe(startName);
+  });
+
+  describe("with no answer", () => {
+    afterEach(() => vi.useRealTimers());
+
+    async function openLinkOffline() {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const { setTestValue } = await import("../src/core/test-values.js");
+      setTestValue("city", "Tokyo");
+      const fakeFetch = makeFakeFetch();
+      fakeFetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      const { place } = await loadSearch(fakeFetch);
+      return { fakeFetch, place };
+    }
+
+    it("asks once more", async () => {
+      const { place } = await openLinkOffline();
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(place.name).toBe("Tokyo, Japan");
+      expect(document.getElementById("city-search").hidden).toBe(true);
+    });
+
+    it("says so after the second try, and Enter tries again", async () => {
+      const { fakeFetch, place } = await openLinkOffline();
+      fakeFetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(document.getElementById("city-message").textContent).toMatch(/Could not search/);
+      expect(fakeFetch).toHaveBeenCalledTimes(2);
+      pressEnter();
+      await vi.advanceTimersByTimeAsync(100);
+      expect(place.name).toBe("Tokyo, Japan");
+    });
+  });
+
   it("sends at most 100 letters of a long name", async () => {
     const { setTestValue } = await import("../src/core/test-values.js");
     setTestValue("city", "a".repeat(5000));
