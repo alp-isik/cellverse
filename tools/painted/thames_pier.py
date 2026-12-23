@@ -35,6 +35,9 @@ def make_sheet(_):
     draw(0, 17, 66, 16, FRAME)
     draw(550, 17, WIDTH, 16, FRAME)
     draw(335, 20, 345, 10, RED)
+    # Its lamps stand on the deck at one end, and on the roof (PIER_LAMPS in src/painted/views/thames/river.js).
+    for x, foot in ((34, 10), (164, 30), (294, 30), (414, 30), (544, 30)):
+        draw(x, 34, x + 3, foot, FRAME)
     # The bridge to the wall lies behind it all: 2 rails with bars between them.
     for x in range(10, 150):
         low = 20 + round((150 - x) * 0.2)

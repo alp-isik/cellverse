@@ -121,8 +121,27 @@ SHEET_TOP = 78
 
 def cut_frame(sheet):
     rgb = sheet[SHEET_TOP : SHEET_TOP + 864].copy()
-    rgb[:4], rgb[-3:] = rgb[8:4:-1], rgb[-4:-7:-1]
+    go_on_to_the_edge(rgb[::-1], 3)
+    go_on_to_the_edge(rgb, 4)
     return rgb
+
+
+def go_on_to_the_edge(rgb, first):
+    """Paints the rows over the first good one: each line of a roof, a wall or a floor goes on in its own direction. A mirror
+    would bend it into a zigzag."""
+    reach, step = 8, 4
+    row, below = (rgb[i].astype(float) for i in (first, first + step))
+    columns = np.arange(len(row))
+    shifts = np.arange(-reach, reach + 1)
+    wrong = []
+    for shift in shifts:
+        off = np.abs(row - below[np.clip(columns + shift, 0, len(row) - 1)]).sum(-1)
+        wrong.append(np.convolve(off, np.ones(25), 'same') + 60 * abs(shift))
+    slant = shifts[np.argmin(wrong, 0)] / step
+    for out in range(1, first + 1):
+        rgb[first - out] = rgb[
+            first, np.clip(np.round(columns + out * slant), 0, len(row) - 1).astype(int)
+        ]
 
 
 class Painting:
@@ -198,11 +217,21 @@ class Painting:
         self.light = self.rgb @ GREY / 255
 
     def fix_edges(self, behind):
-        """At its edge to the sky, the land has pixels with sky in them. They take the color of the land next to them,
-        or a blue line would stand there in the evening."""
+        """At its edge to the sky, the land has pixels with sky in them. The sky goes out of them, or a blue line would
+        stand there in the evening. What has no sky in it stays: a white rim of a roof, or a thin dark one."""
         land = ~behind
         solid = narrow(land, 2)
-        self.rgb = np.where((land & ~solid)[..., None], grow(self.rgb, solid, 4), self.rgb)
+        edge = land & ~solid
+        inner, sky = grow(self.rgb, solid, 4)[edge], grow(self.rgb, ~widen(land, 2), 6)[edge]
+        own = self.rgb[edge]
+        # The sky is bluer than the land, so the blue tells how much of it a pixel has.
+        blue, inner_blue, sky_blue = (color[:, 2] - color[:, 0] for color in (own, inner, sky))
+        differs = sky_blue - inner_blue
+        share = np.where(differs > 20, (blue - inner_blue) / np.maximum(differs, 20), 1)
+        share = np.clip(share, 0, 1)[:, None]
+        without = own - share * (sky - inner)
+        mostly_sky = np.clip((share - 0.25) / 0.25, 0, 1)
+        self.rgb[edge] = np.clip(without + (inner - without) * mostly_sky, 0, 255)
         self.light = self.rgb @ GREY / 255
 
     def stand_on_floor(self, mask, horizon):
@@ -304,6 +333,7 @@ class Painting:
         )
         ledge = np.clip((soft - below) * 2.6, 0, 1)
         above = np.roll(self.away, round(self.unit), 0)
+        above[: round(self.unit)] = self.away[: round(self.unit)]
         is_top = above > self.away * 1.06
         late = {
             'rock': 0.86,

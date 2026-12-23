@@ -39,7 +39,7 @@ const CITY_GLOW = { columns: [120, 320, 520], y: 196, radius: 250 };
 // The light of the lamps and of the halls on what stands near them. halls: how bright the halls are, from 0 to 1. A light that
 // stands farther before a wall is weaker on it (see streetLight in land.js). The list ends with a lamp that has no reach.
 const getLightPools = (halls) => [
-  ...LAMPS.map(({ x, y }) => [x, y + 2, 13, QUAY_FAR]),
+  ...LAMPS.map(({ x, foot }) => [x, foot - 1, 13, QUAY_FAR]),
   ...HALL_LIGHT.map(({ x, y, reach }) => [x, y, reach, OPERA_FAR - 0.03 - 0.05 * (1 - halls)]),
   [0, 0, 0, 0],
 ];

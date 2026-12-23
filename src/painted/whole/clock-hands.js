@@ -44,12 +44,15 @@ export function drawRing(stage, { x, y, half, high = half, wide = 1 }, look) {
   }
 }
 
+// A thinner line can fall between 2 pixels, and then the hand is gone.
+const THINNEST = 0.44;
+
 export function drawHands(stage, { x, y, half, high = half, wide = 1 }, { clock, ...look }) {
   const drawHand = (angle, long, width) => {
     const way = { x: Math.sin(angle) * half, y: -Math.cos(angle) * high };
     const from = { x: x - 0.18 * way.x, y: y - 0.18 * way.y };
     const to = { x: x + long * way.x, y: y + long * way.y };
-    addMetal(stage, from, to, { ...look, width: width * wide });
+    addMetal(stage, from, to, { ...look, width: Math.max(THINNEST, width * wide) });
   };
   const hands = getHands(clock);
   drawHand(hands.hours, 0.56, 0.95);

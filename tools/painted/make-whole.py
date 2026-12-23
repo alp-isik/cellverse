@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from check_painting import check_painting
 from whole_painting import Painting, cut_frame, cut_sprite, pack_sprites
 
 VIEWS = Path(__file__).parents[2] / 'src/painted/views'
@@ -33,6 +34,7 @@ def main():
     if hasattr(view, 'read_bare'):
         view.read_bare(painting, bare)
     view.describe(painting)
+    check_painting(painting, getattr(view, 'STANDS_ON', ()))
     # A view can repair the places where its 2 paintings do not meet.
     if hasattr(view, 'fix_bare'):
         bare = view.fix_bare(painting, bare)

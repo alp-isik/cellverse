@@ -5,6 +5,7 @@ import numpy as np
 
 import thames_pier
 from city_masks import frost_trees, keep_snow_off
+from far_lamps import set_far_lamps
 from painted_pieces import GREY, grow
 from sky_sheets import CLOUD_SPRITES
 from thames_lamps import draw_lamps
@@ -314,3 +315,4 @@ def describe(p):
     keep_snow_off(p, wall & (sheet_y > 640), 14)
     p.snow_late[trunk] = 0.55
     p.snow_late[windows] = 2
+    set_far_lamps(p, 'thames', lambda _: 26.5, trunk | leaves)

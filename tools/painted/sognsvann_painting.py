@@ -8,6 +8,7 @@ from bare_trees import strip_trees
 from city_masks import Sheet, frost_trees, is_sky, set_falling
 from oslo_pieces import MIDDLES
 from painted_pieces import GREY
+from sognsvann_birches import strip_birches
 from whole_painting import MIRROR_UNITS, blur, clean, get_distance_to, make_noise, widen
 
 PAINTING = 'sognsvann.png'
@@ -39,12 +40,12 @@ EAST = [(1020, 552), (1150, 480), (1512, 360), (1536, 360), (1536, 572), (1440, 
 # The big birches on the islet and on the east shore. The small ones are found by their light green.
 BIRCHES = [
     [
-        (322, 440),
+        (320, 440),
         (345, 400),
         (378, 405),
-        (402, 450),
+        (396, 446),
         (398, 490),
-        (385, 532),
+        (388, 532),
         (325, 532),
         (318, 495),
     ],
@@ -98,7 +99,10 @@ def describe(p):
     big = np.any([p.on_sheet(*shape) for shape in BIRCHES], 0)
     # The brightest leaves are nearly yellow.
     leafy = green | ((g > b + 40) & (g > r - 8))
-    birches = (widen(clean(birches, 3), 1) | big) & land & leafy
+    # On the islet, their dark leaves are as blue as the wood behind them.
+    dark = (s.x > 362) & (s.x < 600) & (g > r) & ~sky & (p.light < 0.5)
+    big &= (land & leafy) | dark
+    birches = (widen(clean(birches, 3), 1) & land & leafy) | big
     p.set(land & green & (s.y > 536), 'grass')
     p.set(rocks, 'rock')
     p.set(water, 'water')
@@ -130,9 +134,12 @@ def describe(p):
     p.turn[~water] = 1
     p.turn[grass] = 0.5
     p.turn[p.has('rock', 'sand', 'bark')] = 0
-    p.bare = strip_trees(p, birches, sky)
+    small = birches & ~big
+    p.bare = strip_trees(p, small, sky)
     # The light shines through their thin twigs.
-    p.bare = np.where(birches[..., None], 0.68 * p.bare + 0.32 * THIN_AIR, p.bare)
+    p.bare = np.where(small[..., None], 0.68 * p.bare + 0.32 * THIN_AIR, p.bare)
+    bare = strip_birches(p, s, big, land & p.has('needle') & ~islet)
+    p.bare = np.where(big[..., None], bare, p.bare)
     set_falling(p, birches | p.has('crown'), 3)
     frost_trees(p, p.has('needle') & ~pine, 0.9, more=0.02)
     frost_trees(p, birches, 0.9, p.bare, 0.0)

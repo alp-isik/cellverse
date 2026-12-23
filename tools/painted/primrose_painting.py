@@ -5,6 +5,7 @@ import numpy as np
 
 from city_masks import frost_trees, keep_snow_off
 from painted_pieces import GREY, grow
+from primrose_repairs import repair
 from sky_sheets import CLOUD_SPRITES
 from whole_painting import SHEET_TOP, blur, clean, get_floor_away, make_noise, narrow, widen
 
@@ -52,7 +53,9 @@ TREES = [
     *((810, 474, 882, 541), (934, 444, 1054, 553), (1064, 438, 1188, 556), (1190, 442, 1306, 560)),
     *((1294, 486, 1420, 602), (1404, 446, 1536, 604)),
 ]
-LAMPS = [(552, 540, 600), (633, 584, 656), (873, 544, 605), (1257, 568, 656), (1502, 573, 665)]
+LAMPS = [(552, 540, 600), (633, 565, 637), (873, 544, 605), (1257, 568, 656), (1502, 573, 665)]
+# Each lamp stands at a path (see check_painting.py).
+STANDS_ON = [('The lamp', x, foot, 'path') for x, _, foot in LAMPS]
 PATHS = [
     [
         *((548, 540), (590, 546), (690, 590), (742, 630), (840, 720), (920, 800), (1080, 944)),
@@ -63,8 +66,6 @@ PATHS = [
 ]
 # The upper edge of the wood, under the roofs of the city.
 WOOD_TOP = [(0, 404), (240, 412), (700, 418), (1100, 412), (1536, 414)]
-# Shadows of the painter that fall to the wrong side: boxes where the grass gets its light back.
-WRONG_SHADOWS = [(1150, 548, 1244, 572), (1150, 580, 1340, 610), (1300, 586, 1450, 610)]
 # The 3 white blocks of Ampthill Square, 1.7 km away, with flat tops in red, yellow and blue: the left edge and the row of the
 # top of each one. How wide they are, and the row where the wood hides their feet.
 BLOCKS = [(300, 383, (196, 82, 66)), (325, 382, (222, 188, 84)), (355, 383, (70, 112, 176))]
@@ -100,7 +101,7 @@ def fix_bare(p, bare):
 
 def read_bare(p, bare):
     p.bare = draw_towers(draw_blocks(bare.astype(float)))
-    p.rgb = draw_towers(draw_blocks(p.rgb))
+    p.rgb, p.thin_ways = repair(draw_towers(draw_blocks(p.rgb)))
     p.light = p.rgb @ GREY / 255
 
 
@@ -164,15 +165,6 @@ def describe(p):
         """How far away a thing is that stands on this row of the sheet."""
         return get_floor_away((row - SHEET_TOP) / p.unit, HORIZON)
 
-    for left, top, right, bottom in WRONG_SHADOWS:
-        spot = in_box(left, top, right, bottom) & (g > r + 6) & (g > b + 12)
-        around = blur(p.light, 2.5)
-        shade = np.clip((0.52 - around) / 0.1, 0, 1) * spot
-        lit = MEADOW_COLOR * (p.light / np.maximum(0.1, around))[..., None]
-        p.rgb = p.rgb + (lit - p.rgb) * shade[..., None]
-    p.light = p.rgb @ GREY / 255
-    r, g, b = (p.rgb[..., i] for i in range(3))
-
     sky = (np.abs(p.rgb - SKY).max(-1) < 30) & (sheet_y < 414)
     bare_sky = (np.abs(p.bare - SKY).max(-1) < 34) & (sheet_y < 414)
     is_green = (g > r * 1.02) & (g > b * 1.2)
@@ -203,6 +195,8 @@ def describe(p):
     inner = np.clip((soft - 0.52) / 0.42, 0, 1)
     inner = np.maximum(inner, 0.36 * blur(leafy * 1.0, 2))
     twigs = high & sky & ~bare_sky
+    # The bright edge of its leaves before the sky and the city falls with them.
+    haw |= widen(haw & high, 3) & high & (g > b + 24) & ~sky & (np.abs(p.bare - p.rgb).max(-1) > 40)
     p.is_high = high
     p.rgb = np.where(twigs[..., None], grow(p.rgb, haw & high, 30), p.rgb)
 
@@ -257,6 +251,9 @@ def describe(p):
     city = ~sky & (sheet_y <= at(WOOD_TOP) + 8) & ~haw & ~wood & ~twigs & ~trunk
     p.set(np.ones(p.shape, bool), 'grass')
     p.lay_floor(np.ones(p.shape, bool), HORIZON)
+    # The path begins beside the bushes, and no twigs hang over it.
+    bushes &= ~p.thin_ways & ~in_box(586, 628, 640, 645)
+    trees &= ~p.thin_ways
     green_trees = wood | trees | bushes
     p.set(green_trees, 'leaf')
     p.away[green_trees] = away[green_trees]
@@ -265,6 +262,7 @@ def describe(p):
 
     ways = np.any([p.on_sheet(*shape) for shape in PATHS], 0)
     ways = clean(ways & (r > g + 14) & (p.light > 0.4) & ~green_trees, 3)
+    ways |= p.thin_ways & ~green_trees
     p.set(ways, 'path')
     daisies = (sheet_y > 780) & (np.minimum(np.minimum(r, g), b) > 120) & ~ways & (sheet_x > 370)
     daisies = widen(daisies, 2) & (sheet_y > 780) & ~ways
@@ -289,6 +287,8 @@ def describe(p):
     for x, top, foot in LAMPS:
         tall = foot - top
         lamp = (np.abs(sheet_x - x) < 0.13 * tall) & (sheet_y > top) & (sheet_y < foot)
+        # A path behind the head is no glass.
+        lamp &= r < b + 50
         lamp &= (p.light < 0.24) | ((sheet_y < top + 0.3 * tall) & (g < r + 14) & (sheet_y > top))
         glass = (
             lamp & (sheet_y > top + 0.09 * tall) & (sheet_y < top + 0.24 * tall) & (p.light > 0.4)

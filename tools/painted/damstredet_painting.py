@@ -57,6 +57,12 @@ LAMP = [
     *((1254, 402), (1249, 388), (1244, 380), (1236, 334), (1231, 330), (1233, 324), (1247, 312)),
     *((1252, 300), (1258, 290)),
 ]
+# The glass of the 3 lamps. The sky beside it is sky.
+LAMP_GLASS = [
+    [(628, 460), (655, 460), (649, 493), (635, 493)],
+    [(1104, 450), (1134, 450), (1130, 512), (1108, 512)],
+    [(1239, 330), (1294, 330), (1284, 386), (1248, 386)],
+]
 # How far away the houses are, by their column.
 LEFT_FAR = [0, 598, 604, 632, 656, 720], [2.3, 2.3, 2.5, 3.2, 3.8, 5.4]
 RIGHT_FAR = [860, 950, 956, 1176, 1350, 1536], [3.6, 2.6, 2.5, 1.55, 1.7, 1.6]
@@ -131,7 +137,7 @@ def fix_bare(p, _):
 def describe(p):
     s = Sheet(p, HORIZON)
     r, g, b = (p.rgb[..., i] for i in range(3))
-    glass = s.boxes((612, 455, 652, 500), (1104, 450, 1134, 512), (1232, 326, 1296, 390))
+    glass = np.any([p.on_sheet(*pane) for pane in LAMP_GLASS], 0)
     sky = is_sky(p.rgb) & (s.y < 530) & ~glass & ~s.box(110, 350, 600, 640)
     p.fix_edges(sky)
     lamp = p.on_sheet(*LAMP) & ~sky
@@ -256,7 +262,9 @@ def describe(p):
     frost_trees(p, loose, 1.1, p.bare)
     frost_trees(p, flowers | p.has('grass'), 1.2, p.bare, more=0.03)
     # Snow lies on the upper side of a bough, and not on a trunk.
-    p.snow_late[twigs] = np.where(twigs & ~np.roll(twigs, 2, 0), -0.25, 2)[twigs]
+    boughs = twigs | trunk
+    p.snow_late[boughs] = np.where(boughs & ~np.roll(boughs, 2, 0), -0.25, 2)[boughs]
+    frost_trees(p, hill, 1)
     p.snow_late[behind] = 2
     p.snow_late[behind & p.on_sheet(*FAR_ROOF)] = -0.3
     soil = flowers & s.box(270, 720, 494, 802) & (p.bare @ GREY < 120)

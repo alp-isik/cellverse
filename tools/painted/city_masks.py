@@ -66,7 +66,10 @@ def set_falling(p, leaves, fine=5, seed=43):
 
 def keep_snow_off(p, walls, ledge=2):
     """No snow on a steep wall: only on its upper edge. ledge: how thick the snow lies there, in pixels."""
-    top = walls & ~np.roll(walls, ledge, 0)
+    above = np.roll(walls, ledge, 0)
+    # A wall that goes on over the picture has no edge there.
+    above[:ledge] = True
+    top = walls & ~above
     p.snow_late[walls] = np.where(top, -0.6, 2)[walls]
 
 

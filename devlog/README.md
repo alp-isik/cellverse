@@ -9,6 +9,15 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The night land lies under the moon, the northern lights are soft broken bands, and the clouds drift and change each day. The city names use the font of the clock, and most of them wait until the mouse comes near.
 - The wheel or 2 fingers zoom to the point you are at. As near as it goes, one more push goes down into the city.
 
+## 2026-12-23: The city scenes make sense
+
+![Before and after: the lamps of Karl Johans gate, the bridge at the Akerselva, the ski jump of Holmenkollen, the paths of Primrose Hill](images/city-repairs.jpg)
+
+- Each path, bridge, rail, lamp and house of the 11 city scenes was followed from end to end, next to photos of the real place. What a person who lives there sees at once is put right.
+- Karl Johans gate has 2 even rows of lamps on its pavements, all lit. Before, one stood on the roadway and the far ones had no head. The bridge at the Akerselva goes over both falls now, from the red house to the mill, and not into a house. At Holmenkollen the wall of the jump goes on: the landing slope came back under the tower. The far path of Primrose Hill has its middle again, and the road at Ekeberg its line. Each far lamp stands on a post now, and the birches of Sognsvann have twigs in winter, not a grey cloud.
+- No piece of day sky is left in a house at night or in snow, and fewer green leaves on bare trees.
+- The build stops when a house has sky in it, or when a lamp or the end of a bridge stands on nothing.
+
 ## 2026-12-23: One menu on one page
 
 ![The new menu over a snowy night in Oslo, on a desktop and on a phone](images/one-menu.jpg)
