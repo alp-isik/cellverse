@@ -20,5 +20,4 @@ import "./ui/globe-button.js";
 import "./ui/first-hint.js";
 import "./ui/wake-lock.js";
 import "./ui/back-button.js";
-import "./ui/tab-icon.js";
-import "./ui/test-sheets.js";
+import "./ui/icon-sheet.js";

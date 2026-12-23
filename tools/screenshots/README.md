@@ -37,7 +37,7 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 - both pages of the menu, also after key presses, with About open, and with the long US times on a laptop and a phone
 - the title with a test temperature, on a desktop, a phone and a tablet
 - the Globe view by day, by night, in winter and at the equinox, on a phone, and the way between the globe and a place
-- the weather icons and the icons of the tab
+- the weather icons
 - `no-card-...`: what a PC without a graphics card shows
 - `painted-...`: every painting and the sky view, at the hours, seasons and weather that change it, and the coarse quality
 
@@ -69,4 +69,4 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 ## Other pictures made with the same Chrome
 
 - `node tools/screenshots/take-small-pictures.js <view>` makes the small picture of a view for the menu.
-- `node tools/icons/make-icons.js` makes the icons in `public/icons/` from `src/ui/icon-picture.js`.
+- `node tools/icons/make-icons.js` makes the icons in `public/icons/` from the stamp in `tools/icons/stamp.svg`.
