@@ -206,7 +206,11 @@ def describe(p):
     before_hill = (sheet_x < 985) & (sheet_y < 480)
     light_leaves = clean(crown_area & gray & (b > 0.62 * g) & (g > 90), 3)
     leaves &= ~before_hill | light_leaves | (widen(light_leaves, 3) & (p.light < 0.4) & (g > b - 4))
-    trunk = p.on_sheet(*TRUNK) & ~p.greens & ~sky
+    # At its right, the pale and the blue slopes far behind it show between the leaves. They have more blue than red.
+    slopes = (sheet_x > 1190) & (sheet_y < 540) & (g > r + 12) & (b > 0.76 * g)
+    slopes &= (b > r + 22) | ((b > r - 5) & (g > 104))
+    slopes = clean(slopes, 3) | narrow(widen(slopes, 1), 1)
+    trunk = p.on_sheet(*TRUNK) & ~p.greens & ~sky & ~slopes
     twigs = (
         crown_area & (r > g + 6) & (g > b) & (p.light < 0.6) & (sheet_y < 560) & (sheet_x > 1000)
     )
@@ -215,12 +219,26 @@ def describe(p):
     # Single dark pixels between them are leaves too, or the fog shines through.
     holes = narrow(widen(leaves | wood, 1), 1) & crown_area & ~trunk & ~twigs
     leaves |= holes & (b < g + 6) & (~before_hill | (p.light < 0.42))
+    leaves &= ~slopes
+    # No leaf hangs in the air: what is left of the slopes there touches no twig.
+    at_right = (sheet_x > 1190) & (sheet_y < 540)
+    pale = at_right & (g > r + 8) & (g > 112) & (b > 0.6 * g) & (b > r - 32)
+    leaves &= ~pale | widen(leaves & ~pale, 1)
+    held = clean(trunk, 3)
+    for _ in range(120):
+        held = widen(held, 2) & (leaves | wood)
+    loose = at_right & ~held & (leaves | wood)
+    leaves &= ~loose
+    wood &= ~loose
+    # No single pixel of the valley shows through the wood.
+    wood |= narrow(widen(leaves | wood, 1), 1) & (sheet_y > 470) & ~leaves & ~slopes & ~sky
     red = (r > 175) & (g < 105) & (b < 90) & (sheet_y > 610)
     walls = any_of(WALLS) & ~p.greens & ~wood & ~(widen(red, 2) & (sheet_y > 700))
     lane = clean(p.on_sheet(*LANE) & (r > g + 8) & (p.light > 0.45), 5)
     far = (sheet_y < 480) & ~village & ~sky & ~leaves & ~wood
-    low_hills = (sheet_x > 1000) & (sheet_y < 540) & ~sky & ~leaves & ~wood & ~(b < 0.6 * g)
-    far |= low_hills
+    is_meadow = (b < 0.6 * g) & ((sheet_x < 1290) | (sheet_y > 520))
+    low_hills = (sheet_x > 1000) & (sheet_y < 540) & ~sky & ~leaves & ~wood & ~is_meadow
+    far |= low_hills | loose
 
     p.fix_edges(sky)
     p.set(np.ones(p.shape, bool), 'grass')
