@@ -69,22 +69,22 @@ BIG_TREES = [1010, 1022, 1034, 1045]
 # The masts of the boats stand before the houses: the column, its first row, and how wide.
 MASTS = [
     *(
-        (728, 491, 2),
-        (765, 484, 1.6),
-        (793, 490, 2),
-        (804, 492, 1.4),
-        (816, 480, 2),
-        (831, 494, 1.4),
+        (728.5, 491, 2),
+        (765.5, 484, 1.6),
+        (793.5, 490, 2),
+        (804.5, 492, 1.4),
+        (816.5, 480, 2),
+        (831.5, 494, 1.4),
     ),
     *(
-        (842, 480, 2),
-        (860, 482, 2.4),
-        (896, 494, 1.4),
-        (901, 480, 2),
-        (917, 482, 2.4),
-        (933, 494, 1.4),
+        (842.5, 480, 2),
+        (860.5, 482, 2.4),
+        (896.5, 494, 1.4),
+        (901.5, 480, 2),
+        (917.5, 482, 2.4),
+        (933.5, 494, 1.4),
     ),
-    *((950, 480, 2), (962, 492, 2), (981, 478, 1.8), (1024, 475, 2.2), (1042, 476, 2)),
+    *((951.5, 480, 2), (963.5, 492, 2), (982.5, 478, 1.8), (1024.5, 475, 2.2), (1042.5, 476, 2)),
 ]
 WALLS = [Wall(OFFICE, block.get_columns(), block.get_rows(), far=0.35, snaps=0) for block in BLOCKS]
 
@@ -170,10 +170,11 @@ def paint_blocks(summer, bare):
         stays |= x > right - 14 + 12 * make_noise(x.shape, 5, 4, 8)
         new[stays] = old[stays]
         for column, first, wide in MASTS:
-            new[(np.abs(x + 0.5 - column) < wide / 2 + 0.3) & (y >= first)] = 214, 218, 222
-        # The clock tower stands before them.
-        tower = x < 685
-        new[tower & (y > 473)] = old[tower & (y > 473)]
+            mast = np.clip(wide / 2 + 0.5 - np.abs(x + 0.5 - column), 0, 1) * (y >= first)
+            new += (np.array([214, 218, 222]) - new) * mast[..., None]
+        # The clock tower stands before them, and its head is wider than its foot.
+        tower = x < np.where(y < 476, 687, 685)
+        new[tower] = old[tower]
         whole[window] = new
         out.append(whole)
     return out

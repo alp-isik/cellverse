@@ -42,15 +42,10 @@ EDGE = [
 PLANKS = [(0, 905), (100, 820), (275, 672), (452, 537), (1536, 530)]
 # Where the water begins at the far quays and boats.
 SHORE = [(486, 527.5), (700, 527), (840, 528), (985, 531), (1536, 531.5)]
+# The houses under the edge of their roofs: a line over the roof would take some sky with it.
 HOUSE_WALLS = [
-    (0, 78),
-    (48, 78),
-    (152, 178),
-    (154, 200),
-    (200, 214),
-    (357, 360),
-    (357, 560),
-    (0, 580),
+    *((0, 78), (20, 78), (146, 180), (146, 214), (157, 229), (158, 204), (198, 216)),
+    *((200, 236), (353, 372), (353, 560), (0, 580)),
 ]
 # The balconies with plants.
 BALCONIES = [(60, 214, 102, 258), (90, 298, 127, 338), (90, 372, 127, 412), (53, 428, 92, 468)]
@@ -272,6 +267,8 @@ def describe(p):
     set_falling(p, leaves, 4)
     frost_trees(p, trees & p.has('leaf', 'crown', 'twig'), 1, p.bare, 0.01)
     lay_snow(p, s, houses, hall, blocks, tower, lighthouse, boxes, saunas | restaurant)
+    # A post and the glass of its lamps stay dark: snow lies only on what is on top.
+    keep_snow_off(p, poles, 2)
     # Light from below at night: the lighthouse, and weaker the City Hall and the clock tower.
     p.turn[lighthouse] = 0.45
     p.turn[hall & p.has('built')] = 0.3
