@@ -93,6 +93,7 @@ describe("getPaintedScene", () => {
   afterEach(() => {
     dropChosenScene();
     isPaintedReady.mockReturnValue(true);
+    vi.useRealTimers();
     Object.assign(place, placeBefore);
     history.replaceState(null, "", "/");
   });
@@ -370,6 +371,8 @@ describe("getPaintedScene", () => {
   it("shows the scene of London that the visitor chose, until another place comes", () => {
     getLandAt.mockReturnValue(INLAND);
     Object.assign(place, LONDON);
+    // By day, fog brings the other scene.
+    vi.setSystemTime("2026-11-10T22:00Z");
     history.replaceState(null, "", "/?weather=rain");
     expect(getViewOf("autumn")).toBe("thames");
     expect(getSceneSteps()).toMatchObject({
