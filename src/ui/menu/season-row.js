@@ -4,6 +4,7 @@
 import { getTestValue, pickTestValue } from "../../core/test-values.js";
 import {
   getCurrentHour,
+  getDateAtHour,
   getPageTime,
   getShownDate,
   setPageTime,
@@ -51,10 +52,12 @@ export function setSeason(season) {
   showSeasonRow();
 }
 
-// A picked season that the place does not have, like winter after a search for Singapore, goes back to the real one.
+// A picked season that the place does not have, like winter after a search for Singapore, goes back to the real one, and its date
+// to the one of today, at the same hour.
 export function dropSeasonThePlaceLacks() {
   if (getTestValue("season") !== null && !placeHasSeason(getTestSeason())) {
     pickTestValue("season", null);
+    setPageTime(getDateAtHour(new Date(), getCurrentHour(getPageTime())));
   }
 }
 
