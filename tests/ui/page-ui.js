@@ -9,6 +9,7 @@ const {
   openMenu,
   openPage,
   useTestPage,
+  waitForDrawing,
 } = require("./test-page.js");
 
 let page;
@@ -254,6 +255,46 @@ describe("the network", () => {
     await isAlone("offline-note");
     await page.keyboard.press("ArrowRight");
     await isAlone("not-now");
+  });
+});
+
+describe("the place in the title", () => {
+  const CITIES = [
+    { name: "New York", country: "United States", latitude: 40.71, longitude: -74.01 },
+    { name: "Buenos Aires", country: "Argentina", latitude: -34.61, longitude: -58.38 },
+    { name: "Oslo", country: "Norway", latitude: 59.91, longitude: 10.75 },
+  ];
+
+  it("is whole on phones and on tablets held upright, and clear of the buttons", async () => {
+    await openPage("?hour=12&weather=cloudy&temperature=-13");
+    for (const city of CITIES) {
+      await importInPage(
+        "/src/ui/city-search.js",
+        "module.pickCity({ ...value, population: 3000000, timezone: 'UTC' })",
+        city,
+      );
+      const name = `${city.name}, ${city.country}`;
+      await page.waitForFunction(
+        (text) => document.getElementById("place-line").textContent === text,
+        name,
+        { timeout: 12000 },
+      );
+      for (const width of [320, 390, 641, 700, 744, 768, 820, 912, 1000]) {
+        await page.setViewportSize({ width, height: Math.round(width * 1.4) });
+        await waitForDrawing();
+        const isCut = await page.evaluate(() => {
+          const line = document.getElementById("place-line");
+          return line.scrollWidth > line.clientWidth;
+        });
+        assert.equal(isCut, false, `${name} at ${width}`);
+        const corner = await getBox("corner");
+        for (const part of ["time", "place", "weather-line"]) {
+          const box = await getBox(part);
+          const isApart = box.x + box.width <= corner.x || box.y + box.height <= corner.y;
+          assert.ok(isApart, `${part} of ${name} at ${width}`);
+        }
+      }
+    }
   });
 });
 

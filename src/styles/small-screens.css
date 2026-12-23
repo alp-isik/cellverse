@@ -73,6 +73,27 @@ body:has(#first-hint:not([hidden])) #rotate-hint:not(.closed) {
   display: none;
 }
 
+/* No room for the place and the weather beside each other: the weather gets a line of its own, and stands still when the place
+   changes. */
+@media (max-width: 52rem), (orientation: portrait) {
+  #under-clock {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3em;
+  }
+
+  .is-changing #weather-line {
+    opacity: 1;
+  }
+}
+
+/* A tablet held upright: the place stands higher than the round buttons, so it needs no room beside them. */
+@media (orientation: portrait) {
+  #title {
+    --title-room: 5rem;
+  }
+}
+
 /* On a narrow screen, the menu takes the whole width. corner.css has the round buttons. */
 @media (max-width: 40rem) {
   :root {
@@ -98,17 +119,6 @@ body:has(#first-hint:not([hidden])) #rotate-hint:not(.closed) {
   /* Beside the round buttons, not under them: they are 5rem wide with the room around them. */
   #city-search {
     width: min(22rem, calc(100vw - var(--search-left, 1rem) - 5rem));
-  }
-
-  /* The weather gets a line of its own, so it stands still when the place changes. */
-  #under-clock {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3em;
-  }
-
-  .is-changing #weather-line {
-    opacity: 1;
   }
 
   /* The open menu would cover half of the title. It says the time and the weather itself. */
