@@ -46,6 +46,8 @@ export const CITY = `uniform sampler2D uCity, uCityMask;
 uniform bool uHasCity;
 uniform vec4 uCityPlace;
 uniform float uCityHaze, uCityLit, uCityCame;
+// The season of its trees and roofs: how many leaves are yellow, how many have fallen, and how much snow lies, from 0 to 1.
+uniform vec3 uCitySeason;
 // The city at a place of the picture, in the light of the hour and in its haze: its alpha is 0 where there is none.
 vec4 cityAt(vec2 u) {
   vec2 size = vec2(textureSize(uCity, 0));
@@ -58,6 +60,15 @@ vec4 cityAt(vec2 u) {
   vec4 mask = textureLod(uCityMask, at, 0.0);
   vec3 c = city.rgb;
   float light = dot(c, vec3(0.3, 0.59, 0.11));
+  bool isTree = c.g > c.r * 1.04 && c.g > c.b * 1.3;
+  if (isTree) c = mix(mix(c, light * vec3(1.6, 1.15, 0.4), 0.7 * uCitySeason.x), light * vec3(0.95, 0.82, 0.72), 0.85 * uCitySeason.y);
+  // Snow lies on the trees, on the roofs of tiles, and on all that has only the sky over it.
+  if (uCitySeason.z > 0.0) {
+    bool isRoof = c.r > c.g * 1.3 && c.r > 0.4;
+    bool isTop = textureLod(uCity, at - vec2(0.0, 3.0 / size.y), smaller).a < 0.5;
+    if (isTree || isRoof || isTop) c = mix(c, vec3(0.86, 0.9, 0.97) * (0.55 + 0.6 * light), uCitySeason.z * (isTop ? 0.9 : 0.72));
+    light = dot(c, vec3(0.3, 0.59, 0.11));
+  }
   vec3 low = uBands[6] / max(0.2, dot(uBands[6], vec3(0.3, 0.59, 0.11)));
   c = mix(c, light * low, 0.55 * uLowSun);
   c = mix(c, mix(c, vec3(light), 0.5) * 0.9, uCover);
@@ -118,6 +129,22 @@ vec3 moonOver(vec3 c, vec2 u, float open) {
   return mix(c, mix(pale, moon.rgb, dark), mix(1.0, moon.a, dark) * smoothstep(1.03, 0.97, length(q)) * open);
 }
 
+// The rays of the northern lights beside each other. Each one jumps up at once, fades, and comes back at another place, as bright
+// as chance makes it. wide: the room of one, in units. pace: how many each room has in a second.
+float raysAt(float x, float wide, float pace, int salt) {
+  float light = 0.0;
+  float room = floor(x / wide);
+  for (int i = -1; i <= 1; i++) {
+    ivec2 id = ivec2(int(room) + i, salt);
+    float age = uTime * pace + random(id) * 9.0;
+    ivec2 turn = id + ivec2(0, int(floor(age)) * 7);
+    float bright = random(turn + 3);
+    float away = (x / wide - room - float(i) - random(turn + 11)) / (0.16 + 0.3 * random(turn + 19));
+    light += bright * bright * smoothstep(0.0, 0.1, fract(age)) * smoothstep(1.0, 0.2, fract(age)) * exp(-away * away);
+  }
+  return min(1.0, light);
+}
+
 // The northern lights: one curtain that bends across the sky, with a bright lower edge and thin rays that fade upward,
 // green below and violet on top. The rays flicker slowly.
 vec3 auroraAt(vec2 u) {
@@ -127,6 +154,8 @@ vec3 auroraAt(vec2 u) {
   float up = (edge - u.y) / (30.0 + 62.0 * ray);
   // Where the curtain bends, we look along its fold: there it is brighter.
   float fold = 0.55 + 0.45 * sin(x * 0.021 + uTime * 0.06) * sin(x * 0.043 - uTime * 0.04);
+  // It is there only in patches that come and go, and a part of one flares up for some seconds.
+  fold *= smoothstep(0.34, 0.6, noise(vec2(u.x / 110.0 + 5.0, uTime * 0.035))) * (0.7 + 0.8 * noise(vec2(u.x / 48.0 - uTime * 0.22, uTime * 0.19)));
   float light = up < 0.0 ? exp(up * 26.0) : exp(-up * 2.4) * (1.0 - smoothstep(0.55, 1.25, up));
   float rim = exp(-abs(edge - 1.5 - u.y) / 2.2);
   vec3 tint = mix(vec3(0.24, 0.95, 0.58), vec3(0.58, 0.36, 0.95), smoothstep(0.3, 1.0, up));

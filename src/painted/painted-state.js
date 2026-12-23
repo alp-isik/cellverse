@@ -34,9 +34,10 @@ import {
 import { getDrift } from "./engine/depth.js";
 import { DAY_SECONDS, clamp, step } from "./engine/math.js";
 import { getSeason } from "./engine/season.js";
-import { getLitWindows, getPaintedCity } from "./painted-city.js";
+import { findSkyline, getLitWindows, getPaintedCity } from "./painted-city.js";
 import { getPaintedSetting } from "./painted-settings.js";
 import { makePictureFlow } from "./picture-flow.js";
+import { getCityPlace } from "./views/sky/places.js";
 import {
   getDryness,
   getGreenWinterStage,
@@ -331,7 +332,7 @@ const TREES_FROM_MM = 220;
 const MANY_TREES_MM = 800;
 
 // What lies on the horizon of the sky view: how high the hills are and how many trees there are (both from 0 to 1), if there
-// is water, how many people live there, and how far the stars have turned over the place.
+// is water, how many people live there, and the id of its painted skyline, or null.
 function getSight() {
   const { latitude, longitude, city } = place;
   const rain = getMonthRainAt(latitude, longitude)?.reduce((sum, value) => sum + value, 0);
@@ -343,6 +344,7 @@ function getSight() {
     trees: trees * clamp((summer - 9) / 4),
     hasWater: getShownWaterKind() !== "none",
     people: city?.population ?? 0,
+    skyline: findSkyline(place)?.id ?? null,
   };
 }
 
@@ -418,6 +420,7 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
   const date = getPaintedDate();
   const shown = getShownPicture({ view, season }, date, sky, isAtOnce);
   const { look } = shown;
+  const sight = view.isSky ? getSight() : null;
   const paintedSky = getPaintedSky(shown);
   const isDrifting = getPaintedSetting("camera") === "drift" && !prefersLessMotion();
   const windTravel = getWindTravel(worldSeconds) + (clockStart % 100000);
@@ -449,7 +452,9 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     aurora: getAurora(paintedSky, look),
     strike: getPaintedStrike(look, worldSeconds),
     starTurn: getPlaceStarTurn(shown),
-    sight: view.isSky ? getSight() : null,
+    sight,
+    // The column that a narrow screen shows, when it follows from the place and not only from the view.
+    focus: sight?.skyline ? getCityPlace(sight.skyline).focus : undefined,
     // Only a view with a far shore has a place for the city.
     city: view.city === undefined ? null : getPaintedCity(place),
     litWindows: getLitWindows(paintedSky.hour % 24),

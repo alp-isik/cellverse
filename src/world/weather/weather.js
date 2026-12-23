@@ -3,17 +3,19 @@
 // so a winter day can be clear and a summer day can be rainy.
 // For testing, ?weather=rain in the address (or the Sky row in the menu) picks a weather. A number is a code of the weather
 // service, like ?weather=51 for light drizzle.
-// Without the network, the weather stays clear. The weather in words is in ui/weather-line.js,
+// Without the network, the sky is the usual one of the month, and calm (getUsualLook). The weather in words is in ui/weather-line.js,
 // the weather in the picture in painted/painted-state.js.
 
 import { isObject } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
-import { isWeatherPossibleAt } from "../../place/climate.js";
+import { getPageTime, toShownTime } from "../../core/time.js";
+import { getUsualCloudsAt, isWeatherPossibleAt } from "../../place/climate.js";
 import { findMissingPlaceName, place } from "../../place/place.js";
 import { getPlaceKey } from "../../core/place-cache.js";
 import { getRetryWaitSeconds } from "../../core/retry-wait.js";
 import { showWeatherLine } from "../../ui/weather-line.js";
 import { getWeatherAddress } from "./weather-address.js";
+import { getSunDate } from "../sky/sun.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
 // After a failed request, the weather is asked again before the next refresh (see core/retry-wait.js).
@@ -122,10 +124,15 @@ export function getWeatherKind(code) {
   return "rain";
 }
 
-// True when the weather kind can happen at the shown place, or while its climate is not known
-// (see climate.js). No snow in Singapore. The real weather always shows.
+// The month at the shown place, from 0. With a picked season, the middle one of it.
+function getShownMonth() {
+  return toShownTime(getSunDate(getPageTime())).getMonth();
+}
+
+// True when the weather kind can happen at the shown place in the shown month, or while its climate is not known
+// (see climate.js). No snow in Singapore, and none in Oslo in July. The real weather always shows.
 export function isWeatherPossible(kind) {
-  return isWeatherPossibleAt(place.latitude, place.longitude, kind);
+  return isWeatherPossibleAt(place.latitude, place.longitude, kind, getShownMonth());
 }
 
 const LAST_CODE = 99;
@@ -166,6 +173,10 @@ export function getWeatherLook() {
     const testClouds = Number.parseFloat(getTestValue("clouds"));
     return testClouds >= 0 ? { ...look, cloudCover: Math.min(1, testClouds / 100) } : look;
   }
+  const isUnknown = weather.kind === NO_WEATHER.kind && weather.temperature === null;
+  if (isUnknown) {
+    return getUsualLook();
+  }
   const {
     cloudCover,
     highClouds = 0,
@@ -175,6 +186,15 @@ export function getWeatherLook() {
     ...CODE_AMOUNTS[weather.code],
   };
   return { ...look, ...getCloudAmounts(weather, cloudCover, highClouds) };
+}
+
+// While the climate of the place is not known: a few clouds.
+const FEW_CLOUDS = 0.25;
+
+// The look while the real weather is not known: the usual clouds of the month, dry and calm. The title says no weather then.
+function getUsualLook() {
+  const clouds = getUsualCloudsAt(place.latitude, place.longitude, getShownMonth()) ?? FEW_CLOUDS;
+  return { ...WEATHER_LOOKS.clear, cloudCover: clouds, highClouds: clouds / 2 };
 }
 
 // The codes of a dry sky, and how covered each one can be: the word in the title and the picture say the same.

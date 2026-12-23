@@ -269,8 +269,12 @@ export function getMiddleMonthOf(seasons, season) {
 // snow days. Snow needs snow days now and then, or without snow data (null) a cool winter. Rain and
 // storms need a month that thaws, so a place that never thaws, like inner Antarctica, gets only snow.
 // Hail needs a warm month (HAIL_WARMEST_FROM).
-// Clear, cloudy, overcast and fog happen everywhere.
-export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = null) {
+// Clear, cloudy, overcast and fog happen everywhere. month: from 0. Snow must fall in this month. Without it, in any month.
+export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = null, month = null) {
+  if (kind === "snow" && month !== null) {
+    const snowDays = monthSnowDays === null ? null : [monthSnowDays[month]];
+    return isWeatherPossibleWith([monthTemperatures[month]], kind, snowDays);
+  }
   const warmest = Math.max(...monthTemperatures);
   const coldest = Math.min(...monthTemperatures);
   if (kind === "snow" && monthSnowDays !== null) {
@@ -299,6 +303,15 @@ export function isWeatherPossibleWith(monthTemperatures, kind, monthSnowDays = n
     return false;
   }
   return true;
+}
+
+// How much of the sky clouds cover on a usual day of a month without rain, from 0 to 1. temperature: the mean of the month. rain:
+// its rain in mm. More in a wet month, and more in a cold one, where low clouds lie for days. It never closes the sky, because
+// nobody knows if it does.
+export function getUsualClouds(temperature, rain) {
+  const wet = Math.min(1, Math.max(0, (rain - 5) / 95));
+  const cold = Math.min(1, Math.max(0, (12 - temperature) / 10));
+  return 0.06 + 0.3 * wet + 0.2 * cold * Math.min(1, rain / 20);
 }
 
 // True when a winter with these month means is mild (see MILD_WINTER_ABOVE).
