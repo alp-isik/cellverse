@@ -105,11 +105,12 @@ function showCity(city) {
 
 // Goes back to the page's own place and its time zone (see home-button.js).
 export function showHome() {
+  hasVisitorPicked = true;
+  setTestValue("city", null);
   if (homePlace === null) {
     closeSearch();
     return;
   }
-  hasVisitorPicked = true;
   Object.assign(place, homePlace);
   homePlace = null;
   updatePlaceName();
@@ -121,7 +122,6 @@ export function showHome() {
   if (!isMovedToRealLocation && place.city === null) {
     findRealPlaceName();
   }
-  setTestValue("city", null);
   closeSearch();
   refreshWeather();
 }

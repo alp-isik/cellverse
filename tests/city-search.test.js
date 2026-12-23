@@ -256,6 +256,23 @@ describe("a ?city= link", () => {
     expect(place.name).toBe("Sydney, Australia");
   });
 
+  it("does not replace the own place after Go to my location, and leaves the address", async () => {
+    localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}');
+    const { getTestValue, setTestValue } = await import("../src/core/test-values.js");
+    setTestValue("city", "Sydney");
+    const fakeFetch = makeFakeFetch(["sydney"]);
+    const { askForRealLocation, place } = await loadSearch(fakeFetch);
+    askForRealLocation();
+    const { showHome } = await import("../src/ui/city-search.js");
+    showHome();
+    expect(getTestValue("city")).toBe(null);
+
+    fakeFetch.answer("sydney");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(place.latitude).toBe(60.39);
+    expect(place.isSearchedCity).toBe(false);
+  });
+
   it("sends at most 100 letters of a long name", async () => {
     const { setTestValue } = await import("../src/core/test-values.js");
     setTestValue("city", "a".repeat(5000));
