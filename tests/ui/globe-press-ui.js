@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { importInPage, openPage, useTestPage } = require("./test-page.js");
+const { getServerUrl, importInPage, openPage, openWindow, useTestPage } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -13,6 +13,14 @@ const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile:
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 const REYKJAVIK = [64.15, -21.94];
 const KHARTOUM = [15.6, 32.5];
+// The cities with 1 painted scene.
+const PAINTED = [
+  ["Tokyo", [35.69, 139.69], "zojoji"],
+  ["Istanbul", [41.01, 28.95], "goldenhorn"],
+  ["Paris", [48.85, 2.35], "camoens"],
+  ["New York", [40.71, -74.01], "centralpark"],
+  ["Sydney", [-33.87, 151.21], "bluespoint"],
+];
 // Nothing but water for 500 km around.
 const ATLANTIC = [45, -32];
 
@@ -37,7 +45,51 @@ const waitForPlace = (pattern) =>
     { timeout: 5000 },
   );
 
+const waitForView = (id) =>
+  page.waitForSelector(`[data-view=${id}]:not([hidden], .is-leaving)`, { state: "attached" });
+
+// The city search knows one place: here each name is a city at that point.
+async function answerSearch([latitude, longitude]) {
+  await page.route(/geocoding-api\.open-meteo\.com/, (route) => {
+    const name = new URL(route.request().url()).searchParams.get("name");
+    const city = { name, country: "Test", latitude, longitude, timezone: "UTC", population: 1000 };
+    return route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ results: [city] }),
+    });
+  });
+}
+
 describe("a press on the globe", () => {
+  for (const [name, [latitude, longitude], view] of PAINTED) {
+    it(`beside ${name} opens its painted scene, and so does its link`, async () => {
+      await openWindow({ ...DESKTOP, withPaintedViews: "small" });
+      await answerSearch([latitude + 7, longitude]);
+      await page.goto(getServerUrl() + "?globe&city=Neighbour&quality=pixel&webgl=software");
+      await page.waitForSelector("html.globe-shown");
+      await waitForPlace(/^Neighbour/);
+      await page.waitForFunction(
+        async (point) => {
+          const { getGlobeSpot } = await import("/src/world/globe/globe.js");
+          return getGlobeSpot(...point).toViewer > 0.7;
+        },
+        [latitude, longitude],
+      );
+      await page.waitForTimeout(500);
+      const { x, y } = await getSpot([latitude, longitude]);
+      await page.mouse.click(x + 5, y + 4);
+      await waitForPlace(new RegExp(`${name}, (?!Test)`));
+      await waitForView(view);
+
+      await openWindow({ ...DESKTOP, withPaintedViews: "small" });
+      await answerSearch([latitude, longitude]);
+      const link = `?city=${encodeURIComponent(name)}&near=${latitude},${longitude}&quality=pixel&webgl=software`;
+      await page.goto(getServerUrl() + link);
+      await waitForPlace(new RegExp(`${name}, Test`));
+      await waitForView(view);
+    });
+  }
+
   it("flies to the town under a finger, with the clock of that place", async () => {
     await openGlobe(PHONE);
     const { x, y } = await getSpot(KHARTOUM);

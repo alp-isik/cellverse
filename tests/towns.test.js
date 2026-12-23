@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
+import { START_CITIES } from "../src/place/start-city.js";
 import { findMeantTown, findNearestTown, getKnownCity, loadTowns } from "../src/place/towns.js";
 
 const FILE = fs.readFileSync("public/globe/towns.json", "utf8");
@@ -54,4 +55,12 @@ it("means the big town when it is only a few pixels farther, and never one out o
 it("gives a city that the globe knows as the globe knows it", () => {
   expect(getKnownCity({ name: "Oslo", country_code: "NO" }).admin1).toBe("Oslo");
   expect(getKnownCity(near)).toBe(near);
+  // The towns of the file have other coordinates, and less to say. Each painted city wins over its own entry there.
+  const { towns } = JSON.parse(FILE);
+  for (const city of START_CITIES) {
+    expect(towns.some(([name, code]) => name === city.name && code === city.country_code)).toBe(
+      true,
+    );
+    expect(getKnownCity({ name: city.name, country_code: city.country_code })).toBe(city);
+  }
 });

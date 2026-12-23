@@ -40,6 +40,7 @@ export const START_CITIES = [
   {
     name: "Istanbul",
     country: "Turkey",
+    country_code: "TR",
     admin1: "Istanbul",
     latitude: 41.01384,
     longitude: 28.94966,
@@ -49,6 +50,7 @@ export const START_CITIES = [
   {
     name: "Paris",
     country: "France",
+    country_code: "FR",
     admin1: "Île-de-France",
     latitude: 48.85341,
     longitude: 2.3488,
@@ -58,6 +60,7 @@ export const START_CITIES = [
   {
     name: "New York",
     country: "United States",
+    country_code: "US",
     admin1: "New York",
     latitude: 40.71427,
     longitude: -74.00597,
@@ -67,6 +70,7 @@ export const START_CITIES = [
   {
     name: "Sydney",
     country: "Australia",
+    country_code: "AU",
     admin1: "New South Wales",
     latitude: -33.86785,
     longitude: 151.20732,
