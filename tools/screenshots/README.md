@@ -53,6 +53,10 @@ Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run na
 
 `node tools/screenshots/take-link-pictures.js` takes the pictures in `public/link/`: the one that a chat shows for a link to the page, and the scene of the page for a wrong address. It needs a graphics card. Take them again when the look of the Thames, the fjord or the title changes.
 
+## The pictures of the README
+
+`npm run readme:pictures` takes `media/oslo.jpg` and `media/places.jpg`, with test weather and fixed hours. `npm run readme:pictures -- oslo` takes only one. It needs a graphics card. Take them again when the title, the buttons or a painting in them changes.
+
 ## Files
 
 | File                     | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |

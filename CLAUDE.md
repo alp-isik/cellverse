@@ -53,6 +53,7 @@ Check as much as the change needs:
 The commands:
 
 - Screenshots: `node tools/screenshots/take-screenshots.js before`, then `after`, then `node tools/screenshots/compare-screenshots.js before after`. Parts of names pick cases: `after painted-fjord,title`. More: `tools/screenshots/README.md`.
+- Pictures of the README: `npm run readme:pictures`. Pictures of a link: `node tools/screenshots/take-link-pictures.js`.
 - Speed: `npm run speed`, with `--slow` for a slow processor, `--only=fjord` for one view, and `--no-card` for a PC without a graphics card.
 - `node tools/world-check/film.js` films a view and finds jumps.
 - `npm run format` before a commit: CI checks the format and the lint. Python tools: `ruff check tools` and `ruff format tools`.

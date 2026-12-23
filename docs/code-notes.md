@@ -4,14 +4,14 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 
 ## The folders
 
-| Folder         | What it holds                                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/core/`    | Helpers that know nothing about the picture: the time of the page, the browser storage, the values in the address, math                          |
-| `src/place/`   | The facts of the shown place: its name, climate, land, water and waves                                                                           |
-| `src/painted/` | The painted views: `views/` (each landscape with its art), `whole/` (the engine), `cities/`, `sky/`, `birds/`, `puppets/`, `skylines/`, `sound/` |
-| `src/world/`   | The frame loop, the scenes and seasons of a place, the globe (`globe/`), the sun, moon and weather (`sky/`, `weather/`)                          |
-| `src/ui/`      | What lies over the picture: the title, the city search, the arrows, the menu (`menu/`)                                                           |
-| `public/`      | Data built once by `tools/`: climate, land and waves in blocks of 10 x 10 degrees, globe maps, icons, link pictures. And `404.html`              |
+| Folder         | What it holds                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`    | Helpers that know nothing about the picture: the time of the page, the browser storage, the values in the address, math                           |
+| `src/place/`   | The facts of the shown place: its name, climate, land, water and waves                                                                            |
+| `src/painted/` | The painted views: `views/` (each landscape with its art), `whole/` (the engine), `cities/`, `sky/`, `birds/`, `puppets/`, `skylines/`, `sound/`  |
+| `src/world/`   | The frame loop, the scenes and seasons of a place, the globe (`globe/`), the sun, moon and weather (`sky/`, `weather/`)                           |
+| `src/ui/`      | What lies over the picture: the title, the city search, the arrows, the menu (`menu/`)                                                            |
+| `public/`      | Data built once by `tools/`: climate, land and waves in blocks of 10 x 10 degrees, globe maps, icons, link pictures. And the fonts and `404.html` |
 
 `src/index.js` starts the app.
 

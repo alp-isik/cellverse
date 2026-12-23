@@ -37,19 +37,19 @@ The cities with paintings of their own show their name, the others when the mous
 
 ## The keys
 
-| Key             | What it does                                                                       |
-| --------------- | ---------------------------------------------------------------------------------- |
-| H, Escape       | H opens and closes the menu, Escape closes it                                      |
-| G               | The globe, or back                                                                 |
-| N, P            | The next scene, the one before (not on the globe)                                  |
-| Left, Right     | 1 hour back or on                                                                  |
-| Up, Down        | The weather (not on the globe)                                                     |
-| Shift + arrow   | Turns the globe by 15 degrees, and by less from close up                           |
-| +, -            | Zooms the globe                                                                    |
-| 0, Space        | Back to now, Pause                                                                 |
-| A               | The sound on or off                                                                |
-| 1 to 4, T       | Spring, summer, autumn, winter, and the tour (not on the globe)                    |
-| On the day line | Left and Right 1 minute, Page Up and Page Down 1 hour, Home and End the day's ends |
+| Key             | What it does                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| H, Escape       | H opens and closes the menu. Escape closes the menu, the search and the line about your location |
+| G               | The globe, or back                                                                               |
+| N, P            | The next scene, the one before (not on the globe)                                                |
+| Left, Right     | 1 hour back or on                                                                                |
+| Up, Down        | The weather (not on the globe)                                                                   |
+| Shift + arrow   | Turns the globe by 15 degrees, and by less from close up                                         |
+| +, -            | Zooms the globe                                                                                  |
+| 0, Space        | Back to now, Pause                                                                               |
+| A               | The sound on or off                                                                              |
+| 1 to 4, T       | Spring, summer, autumn, winter, and the tour (not on the globe)                                  |
+| On the day line | Left and Right 1 minute, Page Up and Page Down 1 hour, Home and End the day's ends               |
 
 They can be turned off behind More, and never work while you type in the search.
 

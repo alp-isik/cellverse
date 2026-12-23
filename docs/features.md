@@ -15,15 +15,15 @@ The land and the climate of a place pick its painting. No painting shows where i
 | Beach           | Every other coast                                 | Honolulu, Skagen, Zanzibar    | Rows of waves, as high as the sea of the place is open, wet sand that mirrors the sky, palms where it is warm  |
 | Harbour         | A town by the sea. In summer it shows its beach   | Venice, Galway, Tórshavn      | An old quay with a red ship, wet stones that mirror the lamps                                                  |
 | Mountain valley | Between high mountains, no lake                   | Zermatt, Banff, Chamonix      | A waterfall with spray, and ice at its sides in winter. The peaks have the light last                          |
-| Forest          | A small place in leafy forest land, no water near | No well-known place           | A stream, a hanging bridge, rays of sun, falling leaves                                                        |
+| Forest stream   | A small place in leafy forest land, no water near | No well-known place           | A stream, a hanging bridge, rays of sun, falling leaves                                                        |
 | Savanna         | Dry and warm Africa, away from the sea            | Nairobi, Maun, Windhoek       | A plain under a giant acacia. Green after the rains, gold months later, when the water hole dries up           |
-| Rice steps      | Warm, wet hills of Asia                           | Ubud, Kandy, Chiang Mai       | Flooded fields that mirror the sky, then ripe rice, then straw on cracked earth. Mist climbs out of the forest |
-| Olive hills     | Around the Mediterranean Sea                      | Izmir, Siena, Athens          | A hill village with a windmill. Green in winter, flowers in spring, gold in summer                             |
+| Rice terraces   | Warm, wet hills of Asia                           | Ubud, Kandy, Chiang Mai       | Flooded fields that mirror the sky, then ripe rice, then straw on cracked earth. Mist climbs out of the forest |
+| Hill village    | Around the Mediterranean Sea                      | Izmir, Siena, Athens          | A hill village with a windmill. Green in winter, flowers in spring, gold in summer                             |
 | Rainforest      | Every month warm and wet, with a river            | Manaus, Kisangani             | Treetops up to the horizon, and a river with high and low water                                                |
 | Oasis           | Hot deserts, not in America                       | Cairo, Timbuktu, Uluru        | One giant dune, palms at a pool. A strong wind makes a sandstorm                                               |
 | Steppe          | Cold winters, too dry for trees                   | Ankara, Astana, Denver        | A huge sky, an old fountain, a railway. Blossom in a short spring, gold in summer, thin or deep snow           |
-| High dry land   | The Andes, Tibet, Ladakh                          | La Paz, Cusco, Lhasa          | A turquoise salt lake under one ice mountain. Green after the rains, then a crust of salt                      |
-| Tundra          | Near both poles                                   | Nuuk, Longyearbyen, McMurdo   | A bay whose sea freezes with the frost of the place, icebergs, a glacier or an ice cliff on its far side       |
+| High salt lake  | The Andes, Tibet, Ladakh                          | La Paz, Cusco, Lhasa          | A turquoise salt lake under one ice mountain. Green after the rains, then a crust of salt                      |
+| Polar bay       | Near both poles                                   | Nuuk, Longyearbyen, McMurdo   | A bay whose sea freezes with the frost of the place, icebergs, a glacier or an ice cliff on its far side       |
 | Only the sky    | Everywhere else                                   | New York, Paris, Warsaw       | The real sky of the place over a low line of land, with its painted skyline or the lights of its town          |
 
 33 big cities have a painted skyline on the horizon, in the views with room for it. 19 of them, like New York, Tokyo and Paris, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
@@ -36,12 +36,12 @@ A city can have paintings of its real places. The light and the weather pick one
 
 | City   | Scene                                     | When it shows by itself                                          |
 | ------ | ----------------------------------------- | ---------------------------------------------------------------- |
-| Oslo   | The city from Ekeberg                     | Clear days                                                       |
+| Oslo   | The view from Ekeberg                     | Clear days                                                       |
 | Oslo   | Holmenkollen, the ski jump over the city  | Snow by day                                                      |
 | Oslo   | The Opera in Bjørvika                     | A grey or foggy day                                              |
-| Oslo   | The falls of the Akerselva                | Rain by day                                                      |
+| Oslo   | Vøyenfallene, the falls of the Akerselva  | Rain by day                                                      |
 | Oslo   | Sognsvann, a forest lake                  | Foggy mornings                                                   |
-| Oslo   | Dyna, a small lighthouse                  | Storm and hail                                                   |
+| Oslo   | Dyna lighthouse, on a small island        | Storm and hail                                                   |
 | Oslo   | Damstredet, a street of old wooden houses | Clear evenings, also with some clouds                            |
 | Oslo   | Karl Johans gate, the main street         | Dark hours with snow, fog or a grey sky                          |
 | Oslo   | Aker Brygge                               | All the rest: clear nights, and rain after dark                  |
@@ -50,7 +50,7 @@ A city can have paintings of its real places. The light and the weather pick one
 
 **The name of the scene** shows for some seconds in the line of the place: "Damstredet, Oslo". A painting that is not the place itself says so: "A fjord under the sky of Bergen".
 
-Windows light up by the hours of homes, offices and halls. A first visit opens on Oslo, or on the city of the visitor's time zone when it has paintings.
+Windows light up by the hours of homes, offices and halls. A first visit opens on the globe. The way down leads to Oslo, or to the city of the visitor's time zone when it has paintings.
 
 ## The sky, the weather and the seasons
 
@@ -74,7 +74,7 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 
 ## Your location and your data
 
-The browser asks for your location only after a click on "Go to my location", never at load. It is saved in your browser, rounded to about 100 m. After that, each visit reads it again without a question, so a laptop that moved shows its new place. Without it, the page shows Oslo, or the city of your time zone when it has paintings.
+The browser asks for your location only after a click on "Go to my location", never at load. It is saved in your browser, rounded to about 100 m. After that, each visit reads it again without a question, so a laptop that moved shows its new place. Without it, the page opens on the globe.
 
 | Who gets it                        | What                                                                       | Why                                                                     |
 | ---------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

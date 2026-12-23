@@ -2,6 +2,14 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: One look, and every word whole
+
+![Before and after: the menu on a phone with letters of 200 %, and the city names on the globe over white clouds](images/readable-words.jpg)
+
+- With big letters on a phone, no word of the menu is cut or lies on another one, and the time stays clear of the buttons. The city names on the globe can be read over white clouds.
+- The page for a wrong address has the letters and the button of the app, "Go to my location" has one icon everywhere, and Escape closes the line about the location too.
+- The small pictures in the menu show the paintings as they are now.
+
 ## 2026-12-23: Leaves, ropes and rocks with clean edges
 
 ![Before and after: the leaves of the plane tree in London at sunset, the birches of Sognsvann and the spruces of the valley in fog, and the rope of the harbour](images/clean-edges.jpg)
