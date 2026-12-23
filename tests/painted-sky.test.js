@@ -3,6 +3,8 @@
 import { describe, expect, it } from "vitest";
 import { getSkyPlace, getTownSize } from "../src/painted/sky/scene.js";
 import { HORIZON } from "../src/painted/sky/shader.js";
+import { getCityPlace } from "../src/painted/views/sky/places.js";
+import { cities } from "../src/painted/skylines/skylines.json";
 import { getStarLens, getStarValues } from "../src/painted/engine/star-sky.js";
 import { STARS, STAR_MAP, makeStarMap } from "../src/painted/engine/stars.js";
 
@@ -13,6 +15,32 @@ describe("the town on the horizon", () => {
     expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
     expect(sizes[0]).toBeGreaterThan(0);
     expect(getTownSize(4e7)).toBe(1);
+  });
+});
+
+describe("the painted skyline on the horizon", () => {
+  // A part that an upright phone shows: 390 x 844 pixels of a picture that is 360 units high.
+  const PHONE_WIDTH = 166;
+
+  it.each(cities.map(({ id }) => id))("of %s is whole, and beside the title", (id) => {
+    const { left, width } = getCityPlace(id);
+    expect(left).toBeGreaterThan(110);
+    expect(left + width).toBeLessThanOrEqual(640);
+  });
+
+  it("shows on an upright phone, with the noon sun over it", () => {
+    for (const { id } of cities) {
+      const { left, width, focus } = getCityPlace(id);
+      expect(Math.abs(320 - focus), id).toBeLessThan(PHONE_WIDTH / 2);
+      expect(focus, id).toBeGreaterThan(left);
+      expect(focus, id).toBeLessThan(left + width);
+    }
+  });
+
+  it("has water before it only where it is seen over water", () => {
+    expect(getCityPlace("new-york").hasWater).toBe(true);
+    expect(getCityPlace("berlin").hasWater).toBe(false);
+    expect(getCityPlace("johannesburg").hasWater).toBe(false);
   });
 });
 

@@ -2,7 +2,12 @@
 // the place that shows now, and the test temperature in the address.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getShownTemperature, refreshWeather, weather } from "../src/world/weather/weather.js";
+import {
+  getShownTemperature,
+  getWeatherLook,
+  refreshWeather,
+  weather,
+} from "../src/world/weather/weather.js";
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
 
@@ -18,6 +23,7 @@ document.body.insertAdjacentHTML(
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 const TOKYO = { latitude: 35.69, longitude: 139.69 };
 const SYDNEY = { latitude: -33.87, longitude: 151.21 };
+const BERLIN = { latitude: 52.52, longitude: 13.41 };
 
 function moveTo(city) {
   place.latitude = city.latitude;
@@ -138,6 +144,27 @@ describe("refreshWeather", () => {
       expect(weather.kind).toBe(kind);
       expect(document.getElementById("weather-text").textContent).toContain(words);
     }
+  });
+});
+
+describe("the sky while the service does not answer", () => {
+  it("is calm, with the usual clouds of the month, and says no weather", async () => {
+    vi.useFakeTimers();
+    moveTo(BERLIN);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    await refreshWeather();
+    const look = getWeatherLook();
+    expect(look.cloudCover).toBeGreaterThan(0);
+    expect(look.cloudCover).toBeLessThan(0.6);
+    expect([look.rain, look.snow, look.hail, look.fog]).toEqual([0, 0, 0, 0]);
+    expect(document.getElementById("menu-weather").hidden).toBe(true);
+  });
+
+  it("is as clear as the service says when it answers", async () => {
+    moveTo(OSLO);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(3, 0)));
+    await refreshWeather();
+    expect(getWeatherLook().cloudCover).toBe(0);
   });
 });
 
