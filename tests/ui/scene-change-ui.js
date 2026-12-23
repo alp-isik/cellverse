@@ -118,7 +118,10 @@ describe("the next scene of a city", () => {
     // The line is so slow that the fine art of the first scene and all of the next one do not come.
     let isSlow = false;
     await page.route(/painted\/views\/\w+\/(first|fine)\/\w+\.webp/, (route) => {
-      if (!isSlow && route.request().url().includes("/first/")) {
+      const request = route.request();
+      // The dev server also gives the address of a picture as a script.
+      const isPicture = request.resourceType() === "fetch";
+      if (!isPicture || (!isSlow && request.url().includes("/first/"))) {
         return route.continue();
       }
       return null;
@@ -135,6 +138,21 @@ describe("the next scene of a city", () => {
       files.filter(({ view }) => view === shown),
       [],
     );
+  });
+
+  it("shows at once after the way back from the globe", async () => {
+    await openWindow({ withPaintedViews: true });
+    await openOslo("&quality=pixel");
+    const shown = await getShownScene();
+    await page.click("#globe-button");
+    await page.waitForSelector(".globe-view:not([hidden])", { state: "attached" });
+    await page.waitForSelector(".painted-view:not([hidden])", { state: "detached" });
+    await page.click("#globe-button");
+    await waitForScene(shown);
+    await page.waitForSelector(".globe-view:not([hidden])", { state: "detached" });
+    await page.click("#scene-next");
+    await waitForScene(getScene(shown, 1), "fine");
+    assert.equal(await page.locator(".painted-view:not([hidden])").count(), 1);
   });
 
   it("is the last one after some fast clicks, and the ones between load no fine art", async () => {
