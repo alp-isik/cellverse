@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { importInPage, openPage, useTestPage } = require("./test-page.js");
+const { importInPage, openPage, useTestPage, waitForDrawing } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -18,13 +18,7 @@ describe("the zoom of the globe", () => {
     await openPage("?city=Oslo&season=summer&hour=12&globe", contextOptions);
     await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
     await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
-    await waitForFrame();
-  }
-
-  function waitForFrame() {
-    return page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    );
+    await waitForDrawing();
   }
 
   function getSpot(latitude, longitude) {
@@ -53,7 +47,7 @@ describe("the zoom of the globe", () => {
   async function scroll(pixels, times = 1) {
     for (let i = 0; i < times; i++) {
       await page.mouse.wheel(0, pixels);
-      await waitForFrame();
+      await waitForDrawing();
     }
   }
 
@@ -100,7 +94,7 @@ describe("the zoom of the globe", () => {
       zooms.some((zoom) => zoom > 1.05 && zoom < 1.45),
       `no step between: ${zooms}`,
     );
-    await waitForFrame();
+    await waitForDrawing();
     assert.ok((await getRomeToMadrid()) > startApart * 1.3);
     assert.ok(isAt(await getRome(), start), "Rome left the mouse");
   });
@@ -124,7 +118,7 @@ describe("the zoom of the globe", () => {
     const startApart = await getRomeToMadrid();
     assert.equal(await isTaken("body", true), false);
     assert.equal(await isTaken("#menu", false), false);
-    await waitForFrame();
+    await waitForDrawing();
     assert.equal(await getRomeToMadrid(), startApart);
     assert.equal(await isTaken("body", false), true);
   });
@@ -145,7 +139,7 @@ describe("the zoom of the globe", () => {
         );
       }
     }, oslo);
-    await waitForFrame();
+    await waitForDrawing();
     assert.equal(await isGlobeInAddress(), true, "one long scroll opened a city");
   });
 
@@ -165,7 +159,7 @@ describe("the zoom of the globe", () => {
     assert.equal(await isGlobeInAddress(), false);
     // The way back out shows the whole Earth.
     await page.keyboard.press("g");
-    await waitForFrame();
+    await waitForDrawing();
     assert.equal(
       await importInPage("/src/world/globe/globe-zoom.js", "return module.getZoom()"),
       1,
@@ -227,7 +221,7 @@ describe("the zoom of the globe", () => {
     await page.mouse.down();
     await page.mouse.move(rome.x + 150, rome.y + 60, { steps: 8 });
     await page.mouse.up();
-    await waitForFrame();
+    await waitForDrawing();
     // The threshold between a click and a drag takes no part of the way.
     assert.ok(isAt(await getRome(), { x: rome.x + 150, y: rome.y + 60 }), "the land slid away");
   });
@@ -236,11 +230,11 @@ describe("the zoom of the globe", () => {
     await openGlobe();
     const startApart = await getRomeToMadrid();
     await page.keyboard.press("+");
-    await waitForFrame();
+    await waitForDrawing();
     assert.ok((await getRomeToMadrid()) > startApart * 1.2);
     await page.keyboard.press("-");
     await page.keyboard.press("-");
-    await waitForFrame();
+    await waitForDrawing();
     assert.ok(Math.abs((await getRomeToMadrid()) - startApart) < 2);
   });
 
@@ -265,7 +259,7 @@ describe("the zoom of the globe", () => {
       await send("touchMove", apart);
     }
     await send("touchEnd");
-    await waitForFrame();
+    await waitForDrawing();
     // The fingers are 3 times as far apart.
     const share = (await getRomeToMadrid()) / startApart;
     assert.ok(share > 2.4 && share < 3.3, `${share} times as big`);
