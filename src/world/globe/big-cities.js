@@ -17,7 +17,7 @@ export const BIG_CITIES = [
   { name: "Delhi", country: "India", country_code: "IN", latitude: 28.65, longitude: 77.23, timezone: "Asia/Kolkata", population: 11000000 },
   { name: "Mumbai", country: "India", country_code: "IN", latitude: 19.07, longitude: 72.88, timezone: "Asia/Kolkata", population: 12400000 },
   { name: "Dubai", country: "United Arab Emirates", country_code: "AE", latitude: 25.08, longitude: 55.31, timezone: "Asia/Dubai", population: 3500000 },
-  { name: "Istanbul", country: "Turkey", country_code: "TR", latitude: 41.01, longitude: 28.95, timezone: "Europe/Istanbul", population: 15500000 },
+  { name: "Istanbul", country: "Türkiye", country_code: "TR", latitude: 41.01, longitude: 28.95, timezone: "Europe/Istanbul", population: 15500000 },
   // Europe
   { name: "Moscow", country: "Russia", country_code: "RU", latitude: 55.75, longitude: 37.62, timezone: "Europe/Moscow", population: 12600000 },
   { name: "London", country: "United Kingdom", country_code: "GB", latitude: 51.51, longitude: -0.13, timezone: "Europe/London", population: 8900000 },

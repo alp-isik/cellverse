@@ -63,6 +63,7 @@ COUNTRY_NAMES = {
     'SZ': 'Eswatini',
     'TK': 'Tokelau',
     'TL': 'Timor-Leste',
+    'TR': 'Türkiye',
     'US': 'United States',
     'VI': 'U.S. Virgin Islands',
     'XK': 'Kosovo',

@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { START_CITIES } from "../src/place/start-city.js";
+import { BIG_CITIES } from "../src/world/globe/big-cities.js";
 import { findMeantTown, findNearestTown, getKnownCity, loadTowns } from "../src/place/towns.js";
 
 const FILE = fs.readFileSync("public/globe/towns.json", "utf8");
@@ -50,6 +51,21 @@ it("means the big town when it is only a few pixels farther, and never one out o
   expect(findMeantTown([far, { ...big, pixels: 14 }, near], getPixels, 16)).toBe(near);
   expect(findMeantTown([far], getPixels, 16)).toBe(null);
   expect(findNearestTown([far, big, near], getPixels)).toBe(near);
+});
+
+// Something else can be there too, like the point of a big city (see ui/globe-target.js).
+it("means a town only when it beats the score of what else is there", () => {
+  expect(findMeantTown([near, far], getPixels, 16, 0)).toBe(null);
+  expect(findMeantTown([near, far], getPixels, 16, 1)).toBe(near);
+});
+
+// The city search says Türkiye.
+it("has one name for each country, also in the cities that the globe and the menu know", () => {
+  const { countries } = JSON.parse(FILE);
+  for (const { name, country, country_code } of [...START_CITIES, ...BIG_CITIES]) {
+    expect(country, name).toBe(countries[country_code]);
+  }
+  expect(countries.TR).toBe("Türkiye");
 });
 
 it("gives a city that the globe knows as the globe knows it", () => {

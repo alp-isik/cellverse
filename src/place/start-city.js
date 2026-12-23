@@ -39,7 +39,7 @@ export const START_CITIES = [
   },
   {
     name: "Istanbul",
-    country: "Turkey",
+    country: "Türkiye",
     country_code: "TR",
     admin1: "Istanbul",
     latitude: 41.01384,

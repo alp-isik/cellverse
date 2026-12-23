@@ -237,7 +237,7 @@ describe("the Globe view", () => {
       { city: "London", place: "London, United Kingdom", width: 390, height: 844 },
       { city: "Paris", place: "Paris, France", width: 390, height: 844 },
       { city: "São Paulo", place: "São Paulo, Brazil", width: 390, height: 844 },
-      { city: "Istanbul", place: "Istanbul, Turkey", width: 844, height: 390 },
+      { city: "Istanbul", place: "Istanbul, Türkiye", width: 844, height: 390 },
     ];
     for (const { city, place, width, height } of taps) {
       await openPage("?season=winter&hour=12&globe&city=Oslo", {
