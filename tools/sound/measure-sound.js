@@ -26,6 +26,7 @@ async function renderMoment({ moment, seconds, rate }) {
   const { getSeason } = await import("/src/painted/engine/season.js");
   const { getPaintedWeather } = await import("/src/painted/painted-state.js");
   const { WEATHER_LOOKS } = await import("/src/world/weather/weather.js");
+  const { getStrike } = await import("/src/world/weather/thunder.js");
   const ctx = new OfflineAudioContext(2, seconds * rate, rate);
   const goOn = ctx.resume.bind(ctx);
   ctx.resume = () => {};
@@ -62,12 +63,16 @@ async function renderMoment({ moment, seconds, rate }) {
   const look = WEATHER_LOOKS[moment.kind];
   const weather = getPaintedWeather(look, moment.wind ?? look.wind, look.thunder);
   const start = 1000000;
-  const getState = (now) => ({
-    time: start + now,
-    clock: moment.clock,
-    weather,
-    sky: { hour: moment.clock, sunTimes: { sunrise: 4.5, sunset: 21.8 } },
-  });
+  const getState = (now) => {
+    const { number, fade } = getStrike(now);
+    return {
+      time: start + now,
+      clock: moment.clock,
+      weather,
+      sky: { hour: moment.clock, sunTimes: { sunrise: 4.5, sunset: 21.8 } },
+      strike: look.thunder && fade > 0 ? { x: 420, seed: number } : null,
+    };
+  };
   const info = { season: getSeason({ at: moment.at }), hour: { night: moment.night } };
   sound.setSoundOn(true);
   sound.playSound(getState(0), info);
