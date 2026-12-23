@@ -20,12 +20,12 @@ import { canvas as background, getCoverScale } from "../drawing/canvas.js";
 import { MAGNETIC_POLE, getStorm } from "../sky/aurora.js";
 import { getMoonPhase } from "../sky/moon.js";
 import { getCloudTurns } from "./clouds.js";
-import { GLOBE } from "./globe-shader.js";
+import { GLOBE, GRAIN_SIZE } from "./globe-shader.js";
 import { getDirection, getMoonPoint, getStarTurn } from "./sky-bodies.js";
 
 // How many pixels make a unit, like in a painted view (whole/scene.js).
 const UNITS = { fine: 2.4, pixel: 1 };
-const SLOTS = { earth: 0, relief: 1, seasons: 2, picture: 3, old: 4 };
+const SLOTS = { earth: 0, relief: 1, seasons: 2, picture: 3, old: 4, grain: 5 };
 const RELIEF = { width: 2048, height: 1024, layers: 4 };
 const SEASONS = { width: 720, height: 360, layers: 12 };
 const ART_FADE_SECONDS = 0.9;
@@ -54,6 +54,25 @@ function makeCanvas() {
   return canvas;
 }
 
+// A block of random numbers that repeats (see grainIn in globe-shader.js). The same ones each time.
+function sendGrain(gl) {
+  const target = gl.TEXTURE_3D;
+  gl.activeTexture(gl.TEXTURE0 + SLOTS.grain);
+  gl.bindTexture(target, gl.createTexture());
+  gl.texStorage3D(target, 1, gl.R8, GRAIN_SIZE, GRAIN_SIZE, GRAIN_SIZE);
+  const values = new Uint8Array(GRAIN_SIZE ** 3);
+  // A generator in whole numbers: 260,000 sines would take 50 ms at the start.
+  let state = 1;
+  for (let i = 0; i < values.length; i++) {
+    state = Math.imul(state, 1664525) + 1013904223;
+    values[i] = state >>> 24;
+  }
+  const size = [GRAIN_SIZE, GRAIN_SIZE, GRAIN_SIZE];
+  gl.texSubImage3D(target, 0, 0, 0, 0, ...size, gl.RED, gl.UNSIGNED_BYTE, values);
+  gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+}
+
 async function startGlobe(quality) {
   const canvas = makeCanvas();
   const pixels = UNITS[quality];
@@ -74,6 +93,8 @@ async function startGlobe(quality) {
   gl.uniform1i(earth.at("uEarth"), SLOTS.earth);
   gl.uniform1i(earth.at("uRelief"), SLOTS.relief);
   gl.uniform1i(earth.at("uSeasons"), SLOTS.seasons);
+  gl.uniform1i(earth.at("uGrain"), SLOTS.grain);
+  sendGrain(gl);
 
   // The map goes around: at longitude 180 it starts again.
   function goAround(target, isSmall) {

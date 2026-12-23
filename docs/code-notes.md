@@ -61,7 +61,7 @@ How to make one: [painted-views.md](painted-views.md).
 - `globe-city-buttons.js` puts the cities over it as real buttons, and `globe-names.js` keeps their names inside the ball and off each other.
 - `globe-zoom.js` holds how near the camera is, and `getZoomTurn` in `globe-math.js` turns the ball so the land stays under the pointer. The ball always stands in the middle of the canvas: a zoom at a point is a turn. `ui/globe-zoom-input.js` reads the wheel, the fingers and the keys, and `ui/globe-descent.js` decides when a push goes down into a city.
 - The zoom ends where the maps get soft (`MOST_RADIUS` in `globe.js`). Maps of 8192 pixels would load about 2.3 MB more, and give 2 times as near.
-- Noise on the ball is `noiseOn`, on the place in space. Noise on the flat map turns into long strokes near the poles.
+- Noise on the ball is `grainIn` of `onBall`, the place in space. Noise on the flat map turns into long strokes near the poles.
 - `globe-transition.js` is the way between the globe and a scene, as one timeline. The way in waits until the new place is drawn once, because that first drawing is slow: do slow work before a motion starts, never in it.
 
 ## The page around the picture
