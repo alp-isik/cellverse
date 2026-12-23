@@ -18,6 +18,7 @@ from city_windows import (
     set_walls,
 )
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
+from paint_over import copy_over
 from painted_pieces import GREY
 from whole_painting import SHEET_TOP, blur, clean, widen
 
@@ -89,12 +90,23 @@ MUSEUM_TOP = [(1316, 425, 1522, 434), (1316, 435, 1522, 446), (1316, 447, 1522, 
 MUSEUM_HALL = [(1183, 590, 1468, 604)]
 # The Plaza hotel and the post tower: the sky mirrors in their glass.
 GLASS_TOWERS = [
-    *((92, 390), (109, 389), (109, 376), (148, 375), (148, 367), (206, 366)),
-    *((206, 562), (92, 562)),
+    *((92, 390), (109, 389), (109, 376), (148, 375), (148, 368), (203, 368)),
+    *((203, 562), (92, 562)),
 ]
 # The hill between the last house and the museum: its columns, and the row of the picture where it ends at both.
 HILL = 1143, 1313
 HILL_ROWS = 461, 452
+# Where nothing stands before its wood.
+WOOD = 1192, 1305
+# The office wing of the Opera: a part of its second row of windows was a smear of letters, and there were more on the wall.
+OFFICE_WING = [
+    *(
+        (880, 578, 914, 588, 880, 563),
+        (880, 571, 904, 577, 904, 571),
+        (880, 602, 901, 608, 922, 602),
+        (901, 602, 922, 608, 922, 602),
+    ),
+]
 # The trees: the column of the trunk, the row of the foot, and how high they are.
 TREES = [
     *((8, 606, 29), (35, 606, 34), (56, 604, 16), (80, 607, 27), (102, 607, 26), (112, 602, 14)),
@@ -145,24 +157,32 @@ def raise_hill(p, s):
     left, right = HILL
     sky = is_sky(p.rgb)
     painted = p.rgb.copy()
+    tall = 20
+
+    def get_source(column, belt):
+        return WOOD[0] + (column + 61 * belt) % (WOOD[1] - WOOD[0])
+
     for column in range(left, right):
         top = np.argmax(~sky[:, column])
         height = round(np.interp(column, [left, right], [2, 34]))
-        source = left + 8 + (column - left + 70) % (right - left - 16)
-        source_top = np.argmax(~sky[:, source])
-        wood = painted[source_top : source_top + 18, source]
-        bump = source_top - round(np.interp(source, [left, right], HILL_ROWS))
-        first = top - height + bump
-        for row in range(first, top):
-            color = wood[min((row - first) % 18, 17)]
-            p.rgb[row, column] = color + (np.array([128, 176, 200]) - color) * 0.22
-        # The painted hill has a pale line along its top.
-        p.rgb[top : top + 3, column] = painted[top + 3 : top + 6, column]
+        # The new ridge has the bumps of the painted one, from another part of it.
+        ridge = get_source(column, 1)
+        bump = np.argmax(~sky[:, ridge]) - round(np.interp(ridge, [left, right], HILL_ROWS))
+        # The painted hill has a pale line along its top: the new wood covers it.
+        first, last = top - height + bump, top + 7
+        for row in range(first, last):
+            # Each belt of trees comes from another part of the painted wood, so nobody sees the same crowns twice.
+            belt, up = divmod(last - 1 - row, tall)
+            source = get_source(column, belt)
+            color = painted[np.argmax(~sky[:, source]) + 5 + tall - 1 - up, source]
+            air = 0.24 * (last - row) / (last - first)
+            p.rgb[row, column] = color + (np.array([128, 176, 200]) - color) * air
     p.light = p.rgb @ GREY / 255
 
 
 def describe(p):
     s = Sheet(p, HORIZON)
+    copy_over(p.rgb, OFFICE_WING)
     raise_hill(p, s)
     r, g, b = (p.rgb[..., i] for i in range(3))
     green = (g > r + 10) & (g > b + 14)
