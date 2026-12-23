@@ -76,7 +76,7 @@
   visibility: hidden;
 }
 
-/* The name, in the type of the title, with a soft shade for the bright side of the Earth. */
+/* The name, in the type of the title. Its shade has 3 layers of each size, so it can be read over a white cloud. */
 .globe-city-name {
   position: absolute;
   left: calc(50% + 0.7rem);
@@ -87,10 +87,15 @@
     var(--menu-font);
   white-space: nowrap;
   text-shadow:
-    0 0 0.15rem rgb(8 12 28 / 0.8),
-    0 0 0.3rem rgb(8 12 28 / 0.7),
-    0 0 0.6rem rgb(8 12 28 / 0.6),
-    0 0 0.6rem rgb(8 12 28 / 0.6);
+    0 0 0.12rem rgb(8 12 28 / 0.9),
+    0 0 0.12rem rgb(8 12 28 / 0.9),
+    0 0 0.12rem rgb(8 12 28 / 0.9),
+    0 0 0.25rem rgb(8 12 28 / 0.9),
+    0 0 0.25rem rgb(8 12 28 / 0.9),
+    0 0 0.25rem rgb(8 12 28 / 0.9),
+    0 0 0.5rem rgb(8 12 28 / 0.7),
+    0 0 0.5rem rgb(8 12 28 / 0.7),
+    0 0 0.5rem rgb(8 12 28 / 0.7);
   opacity: 0;
   translate: 0 -52%;
   pointer-events: none;
