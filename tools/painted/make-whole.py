@@ -73,8 +73,8 @@ def main():
             view.MIDDLES.get(piece),
         )
         images[piece] = image, more, middle, place
-    if images:
-        pack_sprites(images, VIEWS / name)
+    # A view where nothing moves gets an empty sheet: the engine asks for one.
+    pack_sprites(images, VIEWS / name)
     # The small art that shows while the fine one is on the way.
     importlib.import_module('make-first').make_first(name)
 

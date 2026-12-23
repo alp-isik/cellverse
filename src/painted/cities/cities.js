@@ -12,6 +12,7 @@ import { karljohan } from "../views/karljohan/view.js";
 import { primrose } from "../views/primrose/view.js";
 import { sognsvann } from "../views/sognsvann/view.js";
 import { thames } from "../views/thames/view.js";
+import { zojoji } from "../views/zojoji/view.js";
 import { isInArea } from "./area.js";
 
 export const CITIES = [
@@ -158,6 +159,35 @@ export const CITIES = [
       // The river in the rain, under a grey sky, in the gold light of the evening and at night.
       { view: thames },
     ],
+  },
+  {
+    // The 23 wards of Tokyo, but not Yokohama, Chiba, Saitama or Mitaka.
+    name: "Tokyo",
+    area: [
+      ...[
+        [139.61, 35.6],
+        [139.565, 35.65],
+        [139.59, 35.7],
+        [139.565, 35.74],
+        [139.6, 35.78],
+        [139.66, 35.79],
+      ],
+      ...[
+        [139.75, 35.805],
+        [139.8, 35.815],
+        [139.87, 35.8],
+        [139.91, 35.74],
+        [139.9, 35.68],
+        [139.87, 35.62],
+      ],
+      ...[
+        [139.83, 35.54],
+        [139.77, 35.525],
+        [139.7, 35.55],
+        [139.65, 35.59],
+      ],
+    ],
+    views: [{ view: zojoji }],
   },
 ];
 

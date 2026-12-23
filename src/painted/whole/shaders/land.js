@@ -40,6 +40,7 @@ uniform float uHeat;
 uniform float uBloom;
 // How many leaves of a tree in spring are white blossom, from 0 to 1.
 uniform float uBlossom;
+uniform vec3 uBlossomColor;
 // Only a tree nearer than this depth has the blossom, and red berries in autumn: how many of its leaves, from 0 to 1.
 uniform float uBlossomFar, uBerries;
 // How many trees turn orange and red in autumn, and not only yellow, from 0 to 1.
@@ -109,7 +110,7 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
     c = mix(vec3(0.17, 0.14, 0.14), vec3(0.6, 0.52, 0.47), clamp((light - 0.08) / 0.62, 0.0, 1.0));
   }
   if (kind == LEAF && far <= uBlossomFar && uBlossom > 0.0 && noise(u / 1.7) * 0.75 + noise(u / 6.0) * 0.25 < uBlossom) {
-    c = mix(c, vec3(1.0, 0.97, 0.95) * (0.6 + 0.6 * light), 0.9);
+    c = mix(c, uBlossomColor * (0.6 + 0.6 * light), 0.9);
   }
   if (kind == LEAF && far <= uBlossomFar && uBerries > 0.0 && random(ivec2(floor(u / 0.84))) < 0.14 * uBerries * step(0.5, noise(u / 5.0 + 40.0))) {
     c = vec3(0.82, 0.12, 0.09) * (0.55 + 0.9 * light);

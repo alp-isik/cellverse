@@ -330,6 +330,18 @@ function getPaintedCases() {
   add("damstredet-snow", { ...lane, date: "2026-01-20", hour: 12, weather: "snow" });
   add("damstredet-advent", { ...lane, date: "2026-12-15", hour: 18 });
   add("damstredet-pixel", { ...lane, date: "2026-10-12", hour: 19, quality: "pixel" });
+  // Zojo-ji in Tokyo: the tower in its light, the blossom, and snow on the roofs.
+  const temple = {
+    ...{ view: "zojoji", at: "35.69,139.69", zone: "Asia/Tokyo", place: "JP/Tokyo" },
+    population: 9733276,
+  };
+  add("zojoji-summer", { ...temple, date: "2026-07-08", hour: 12 });
+  add("zojoji-blossom", { ...temple, date: "2026-04-03", hour: 11 });
+  add("zojoji-dusk", { ...temple, date: "2026-01-15", hour: 17.3 });
+  add("zojoji-night", { ...temple, date: "2026-08-08", hour: 21 });
+  add("zojoji-rain", { ...temple, date: "2026-06-20", hour: 21, weather: "rain" });
+  add("zojoji-fog", { ...temple, date: "2026-11-10", hour: 9, weather: "fog" });
+  add("zojoji-snow", { ...temple, date: "2026-01-22", hour: 13, weather: "snow" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

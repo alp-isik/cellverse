@@ -27,6 +27,16 @@ export const START_CITIES = [
     population: 8961989,
     timezone: "Europe/London",
   },
+  {
+    name: "Tokyo",
+    country: "Japan",
+    country_code: "JP",
+    admin1: "Tokyo",
+    latitude: 35.6895,
+    longitude: 139.69171,
+    population: 9733276,
+    timezone: "Asia/Tokyo",
+  },
 ];
 
 // timeZone: the one of the computer, like "Europe/Oslo".

@@ -316,6 +316,7 @@ export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, sig
       uHeat: 0,
       uBloom: -1,
       uBlossom: 0,
+      uBlossomColor: [1, 0.97, 0.95],
       uBlossomFar: 1,
       uAutumnRed: view.autumnRed ?? 1,
       uHasLooseTwigs: view.hasLooseTwigs ?? false,

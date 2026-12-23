@@ -41,6 +41,33 @@ def draw_bare_trees(shape, trees, seed=5, finest=0, wide=0.206, uneven=0):
     return np.asarray(image.resize((columns, rows), Image.BOX), float)[..., None] / 255
 
 
+def draw_weeping_trees(shape, trees, seed=8):
+    """Weeping trees: the boughs of draw_bare_trees, with long thin twigs that hang from them. Gives the same as draw_bare_trees.
+    trees: for each one the column of its trunk, the row of its foot, the row of its top, half the width of its crown and the row
+    where the longest twigs end."""
+    rows, columns = shape
+    image = Image.new('L', (columns * FINER, rows * FINER), 255)
+    draw = ImageDraw.Draw(image)
+    random = np.random.default_rng(seed)
+    for x, _, top, half, end in trees:
+        high = end - top
+        for lean in np.linspace(-1, 1, round(1.5 * half)):
+            # The crown is round like an umbrella: a twig begins a bit under its rim.
+            at_x = x + lean * half + random.uniform(-1, 1)
+            at_y = top + high * (0.08 + 0.42 * abs(lean) ** 2.4 + random.uniform(0, 0.2))
+            long = (end - at_y) * random.uniform(0.35, 1)
+            aside = 0.06 * lean * half
+            twig = [
+                (at_x + aside * np.sin(1.5 * t) + 0.5 * np.sin(6 * t + at_x), at_y + long * t)
+                for t in np.linspace(0, 1, 9)
+            ]
+            points = [(column * FINER, row * FINER) for column, row in twig]
+            draw.line(points, fill=round(random.uniform(0, 40)), width=random.choice([1, 1, 2]))
+    twigs = np.asarray(image.resize((columns, rows), Image.BOX), float)[..., None] / 255
+    boughs = [(x, foot, foot - top) for x, foot, top, _, _ in trees]
+    return twigs * draw_bare_trees(shape, boughs, seed, finest=0.2, wide=0.13, uneven=0.12)
+
+
 def fill_behind(rgb, trees):
     """The picture without its trees: each pixel of them gets the nearest one beside them in its row, so the lines of a house go on."""
     filled = rgb.copy()

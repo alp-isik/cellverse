@@ -19,6 +19,11 @@
     "path": "?city=London",
     "note": "London at this moment. The small arrows go to its other scene."
   },
+  {
+    "name": "Tokyo",
+    "path": "?city=Tokyo&hour=20&weather=clear",
+    "note": "Tokyo Tower in its light, behind the temple Zojo-ji. On 3 April the cherries bloom."
+  },
   { "name": "Fjord", "path": "?city=Oslo&view=fjord&hour=11" },
   { "name": "Beach", "path": "?city=Oslo&view=beach&hour=13" },
   { "name": "Savanna", "path": "?city=Nairobi&view=savanna&hour=11" },

@@ -15,13 +15,12 @@ const SUMMER = [
 ];
 
 // area: { left, right, top, bottom }, where they start and end, in units. far: [nearest, farthest]. rest: how many times as
-// long as its fall a leaf is away before the next one.
+// long as its fall a leaf is away before the next one. colors: for the petals of a flower.
 export function drawLeaves(
   stage,
-  { count, area, far, isGreen = false, rest = 0 },
+  { count, area, far, isGreen = false, colors = isGreen ? SUMMER : AUTUMN, rest = 0 },
   { time, windSide = 1, getCarry },
 ) {
-  const colors = isGreen ? SUMMER : AUTUMN;
   for (let i = 0; i < count; i++) {
     const fall = 9 + 9 * getRandom(i, 2);
     const round = fall * (1 + rest);

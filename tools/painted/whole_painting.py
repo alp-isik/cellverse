@@ -165,6 +165,28 @@ def unmix_edges(rgb, behind):
     return fixed
 
 
+# When snow covers each kind of thing, before its light and its place count: 0 is the first, and over 1.2 is never.
+SNOW_START = {
+    'rock': 0.86,
+    'grass': 0.12,
+    'leaf': 0.3,
+    'crown': 0.3,
+    'near_leaf': 0.3,
+    'twig': 0.4,
+    'needle': 0.42,
+    'built': 0.6,
+    'flower': 0.2,
+    'path': 0.45,
+    'cobbles': 0.45,
+    'bark': 0.75,
+    'sand': 0.05,
+    'wet_sand': 2,
+    'water': 3,
+    'stream': 3,
+    'window': 3,
+}
+
+
 class Painting:
     """One painting of 1536 x 864 pixels, and what its list says about it."""
 
@@ -342,27 +364,8 @@ class Painting:
         above = np.roll(self.away, round(self.unit), 0)
         above[: round(self.unit)] = self.away[: round(self.unit)]
         is_top = above > self.away * 1.06
-        late = {
-            'rock': 0.86,
-            'grass': 0.12,
-            'leaf': 0.3,
-            'crown': 0.3,
-            'near_leaf': 0.3,
-            'twig': 0.4,
-            'needle': 0.42,
-            'built': 0.6,
-            'flower': 0.2,
-            'path': 0.45,
-            'cobbles': 0.45,
-            'bark': 0.75,
-            'sand': 0.05,
-            'wet_sand': 2,
-            'water': 3,
-            'stream': 3,
-            'window': 3,
-        }
         start = np.zeros(self.shape)
-        for kind, value in late.items():
+        for kind, value in SNOW_START.items():
             start[self.has(kind)] = value
         patches = 0.7 * make_noise(self.shape, 21 * self.unit, 9 * self.unit, 5)
         patches += 0.3 * make_noise(self.shape, 5 * self.unit, 3 * self.unit, 6)
@@ -492,7 +495,7 @@ def pack_sprites(sprites, folder):
     images = {name: image for name, (image, *_) in sprites.items()}
     units = {name: QUALITIES['fine'] * more for name, (_, more, *_) in sprites.items()}
     order = sorted(images, key=lambda name: -images[name].height)
-    width = max(1024, max(image.width for image in images.values()) + 4)
+    width = max(1024, max((image.width for image in images.values()), default=0) + 4)
     x, y, row, places = 2, 2, 0, {}
     for name in order:
         image = images[name]
