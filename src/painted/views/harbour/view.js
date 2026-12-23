@@ -1,8 +1,7 @@
 // An old stone quay with a big red ship: a warehouse, 3 street lamps, a crane, and a calm basin. Places are in units, see
 // engine/grid.js.
 
-import { HARBOUR } from "../../whole/shaders/harbour.js";
-import { LAMPS, makeLife } from "./life.js";
+import { LAMPS } from "./places.js";
 
 export const harbour = {
   id: "harbour",
@@ -14,7 +13,6 @@ export const harbour = {
   hasPuppets: true,
   // A narrow screen shows the part around this column: 2 lamps, the crane and the edge of the quay.
   focus: 240,
-  water: HARBOUR,
   // The color of the deep water.
   shallow: [0.09, 0.31, 0.42],
   horizon: 219,
@@ -28,5 +26,5 @@ export const harbour = {
     power: 0.9,
   })),
   cloudShade: 0.5,
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

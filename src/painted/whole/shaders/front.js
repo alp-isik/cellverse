@@ -1,7 +1,7 @@
 // What lies before everything: the beams of a lighthouse in the air, rays of sun between trees, rain, snow, hail and the
 // flash of a storm. It is laid over the finished picture: alpha is how much of the picture it hides.
 
-import { FALLING_WEATHER } from "../../engine/shaders.js";
+import { FALLING_WEATHER } from "../../engine/shader-sky.js";
 import { COMMON } from "./common.js";
 
 export const FRONT = `${COMMON}

@@ -6,19 +6,17 @@ import { getTestValue } from "../core/test-values.js";
 import { getCoverScale } from "../world/drawing/canvas.js";
 import { loadFigures, loadPieces } from "./engine/art.js";
 import { HEIGHT, WIDTH } from "./engine/grid.js";
-import { makeScene } from "./engine/scene.js";
-import { loadWholeArt } from "./whole/art.js";
-import { makeWholeScene } from "./whole/scene.js";
-import { makeSkyScene } from "./sky/scene.js";
 import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
 
 const background = document.getElementById("background");
-// What is loaded or on its way, by view and quality: { canvas, scene, failures, failedAt, wantedAt }. scene is null until
-// the art is here. wantedAt: when a frame asked for it last.
+// What is loaded or on its way, by view and quality: { canvas, scene, failures, failedAt, wantedAt, loading }. scene is null
+// until the art is here. wantedAt: when a frame asked for it last. loading: an AbortController that stops it.
 const pictures = new Map();
 // The tour of a place has up to 3 views. So many stay ready. Each view holds about 50 MB of the graphics card, and a browser
 // takes only 16 of them, a phone fewer: the one that nobody asked for the longest time goes.
 const MOST_READY = 3;
+// A view that nobody asks for any more stops loading after this long, so the next place gets the whole line.
+const LEFT_MS = 3000;
 let shownPicture = null;
 let lastDrawnMs = 0;
 // Without the graphics card the processor paints each pixel, so it draws a new picture only so often.
@@ -98,21 +96,28 @@ export function getShownQuality() {
 
 // A view of many painted pieces, like the lake.
 async function makePiecesScene(view, quality, canvas) {
+  const engine = import("./engine/scene.js");
   const [pieces, sky, figures] = await Promise.all([
     loadPieces(view.getArt(quality)),
     loadPieces(getSharedArt("sky", quality)),
     loadFigures(getSharedArt("people", quality)),
   ]);
+  const { makeScene } = await engine;
   const art = { view: pieces, sky, figures };
   return makeScene(view, art, { quality, canvas });
 }
 
-async function makeSceneOf(view, quality, canvas) {
+// Each kind of scene has an engine of its own, which loads with its first view.
+async function makeSceneOf(view, quality, { canvas, signal }) {
   if (view.isWhole) {
-    return makeWholeScene(view, await loadWholeArt(view, quality), { quality, canvas });
+    const { makeWholeScene } = await import("./whole/scene.js");
+    return makeWholeScene(view, { quality, canvas, signal });
   }
   if (view.isSky) {
-    const sky = await loadPieces(getSharedArt("sky", quality));
+    const [sky, { makeSkyScene }] = await Promise.all([
+      loadPieces(getSharedArt("sky", quality)),
+      import("./sky/scene.js"),
+    ]);
     return makeSkyScene(view, { sky }, { quality, canvas });
   }
   return makePiecesScene(view, quality, canvas);
@@ -127,21 +132,31 @@ async function load(view, quality) {
     failures,
     failedAt: null,
     wantedAt: performance.now(),
+    loading: new AbortController(),
   };
+  const { signal } = entry.loading;
+  const canvas = document.createElement("canvas");
   pictures.set(key, entry);
   try {
-    const canvas = document.createElement("canvas");
     canvas.className = "painted-view";
     canvas.dataset.view = view.id;
     canvas.setAttribute("aria-hidden", "true");
     canvas.hidden = true;
-    const scene = await makeSceneOf(view, quality, canvas);
+    const scene = await makeSceneOf(view, quality, { canvas, signal });
+    if (signal.aborted) {
+      giveBack(canvas);
+      return;
+    }
     Object.assign(entry, { canvas, scene });
     background.before(canvas);
     // The browser can take the graphics card away, for example after a sleep. Then the view starts again.
     canvas.addEventListener("webglcontextlost", () => forget(key, entry));
     giveBackOldPictures();
   } catch (error) {
+    if (signal.aborted) {
+      giveBack(canvas);
+      return;
+    }
     // The plain sky shows, and a later try can bring the art (see hasPaintedFailed).
     console.warn("The painted view did not load. " + error.message);
     entry.failures += 1;
@@ -158,13 +173,34 @@ function forget(key, entry) {
 }
 
 // Only a lost context gives its memory back at once.
+function giveBack(canvas) {
+  canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+}
+
+// Stops what is still loading for a view that nobody asks for any more. An engine with no isLoaded has all its art from the start.
+function stopLeftViews() {
+  const nowMs = performance.now();
+  for (const [key, entry] of pictures) {
+    const { scene, canvas, failedAt, wantedAt, loading } = entry;
+    const isLoading = scene === null ? failedAt === null : scene.isLoaded?.() === false;
+    if (isLoading && nowMs - wantedAt > LEFT_MS) {
+      loading.abort();
+      pictures.delete(key);
+      if (canvas !== null) {
+        canvas.remove();
+        giveBack(canvas);
+      }
+    }
+  }
+}
+
 function giveBackOldPictures() {
   const ready = [...pictures]
     .filter(([, { scene }]) => scene !== null)
     .sort(([, a], [, b]) => b.wantedAt - a.wantedAt);
   for (const [key, entry] of ready.slice(MOST_READY)) {
     forget(key, entry);
-    entry.canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+    giveBack(entry.canvas);
   }
 }
 
@@ -176,6 +212,7 @@ function getPicture(view) {
   if (entry !== undefined) {
     entry.wantedAt = performance.now();
   }
+  stopLeftViews();
   if (entry?.scene) {
     return entry;
   }
@@ -185,9 +222,19 @@ function getPicture(view) {
   ) {
     load(view, quality);
   }
-  return PAINTED_CHOICES.quality
-    .map((other) => pictures.get(view.id + " " + other))
-    .find((other) => other?.scene);
+  const other = PAINTED_CHOICES.quality
+    .map((name) => pictures.get(view.id + " " + name))
+    .find((picture) => picture?.scene);
+  if (other !== undefined) {
+    other.wantedAt = performance.now();
+  }
+  return other;
+}
+
+// True when all the art of a view is here, not only the first small copy. It loads nothing.
+export function isPaintedLoaded(view) {
+  const scene = pictures.get(view.id + " " + getShownQuality())?.scene;
+  return Boolean(scene) && scene.isLoaded?.() !== false;
 }
 
 // True when the view can be drawn now. It does not start the loading.
@@ -299,6 +346,7 @@ function setCanvasSize(canvas, width, height) {
 
 // The globe or the plain sky covers the page, so the painted canvas rests.
 export function hidePainted() {
+  stopLeftViews();
   if (shownPicture !== null) {
     shownPicture.canvas.hidden = true;
     shownPicture = null;

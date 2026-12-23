@@ -14,6 +14,7 @@ import { findMissingPlaceName, place } from "../../place/place.js";
 import { getPlaceKey } from "../../core/place-cache.js";
 import { getRetryWaitSeconds } from "../../core/retry-wait.js";
 import { showWeatherLine } from "../../ui/weather-line.js";
+import { getWeatherAddress } from "./weather-address.js";
 import { getSunDate } from "../sky/sun.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
@@ -217,6 +218,17 @@ function getCloudAmounts({ code, clouds }, cloudCover, highClouds) {
 // The key of the place the weather in `weather` is for (see getPlaceKey), or null while there is none.
 let weatherPlaceKey = null;
 
+// The place that the last answer or the last failure was for.
+let answeredPlaceKey = null;
+
+// False while the first answer for the shown place is on its way: the weather is only a guess until then.
+export function isWeatherKnown() {
+  return (
+    getTestWeatherKind() !== null ||
+    answeredPlaceKey === getPlaceKey(place.latitude, place.longitude)
+  );
+}
+
 // No real weather: clear, and no words for it until the next answer comes.
 function clearWeather() {
   Object.assign(weather, NO_WEATHER);
@@ -234,22 +246,8 @@ export async function refreshWeather() {
   if (placeKey !== weatherPlaceKey) {
     clearWeather();
   }
-  const params = new URLSearchParams({
-    latitude: place.latitude.toFixed(2),
-    longitude: place.longitude.toFixed(2),
-    current: [
-      "temperature_2m",
-      "weather_code",
-      "wind_speed_10m",
-      "wind_direction_10m",
-      "cloud_cover_low",
-      "cloud_cover_mid",
-      "cloud_cover_high",
-      "snow_depth",
-    ].join(","),
-  });
   try {
-    const response = await fetch("https://api.open-meteo.com/v1/forecast?" + params.toString());
+    const response = await fetch(getWeatherAddress(place));
     if (!response.ok) {
       retrySoon();
       return;
@@ -271,6 +269,8 @@ export async function refreshWeather() {
   } catch {
     // No network, or a broken answer. The last weather stays, and the clock asks again soon.
     retrySoon();
+  } finally {
+    answeredPlaceKey = placeKey;
   }
 }
 

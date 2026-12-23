@@ -30,6 +30,7 @@ import { place } from "../src/place/place.js";
 vi.mock("../src/painted/painted-pictures.js", () => ({
   hasGraphicsCard: vi.fn(),
   hasPaintedFailed: vi.fn(() => false),
+  isPaintedLoaded: () => true,
   isPaintedReady: vi.fn(() => true),
   isPaintedThere: () => true,
 }));

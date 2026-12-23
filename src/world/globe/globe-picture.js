@@ -5,7 +5,6 @@
 import { pseudoRandom, toRadians } from "../../core/math.js";
 import { place } from "../../place/place.js";
 import { canvas, getCoverScale } from "../drawing/canvas.js";
-import { CITY_LIGHTS } from "./city-lights.js";
 import {
   getSunShare,
   makeViewTable,
@@ -18,6 +17,7 @@ import {
   HEIGHT_STEP_M,
   LAKE,
   SEA,
+  getCityLights,
   getMapIndex,
   getWorldMapCells,
 } from "./world-map.js";
@@ -129,12 +129,19 @@ function getSpaceBytes() {
 }
 
 // The city lights, with the sine and cosine of each latitude worked out once (see findPixelLights).
-const LIGHT_POINTS = CITY_LIGHTS.map(([latitude, longitude, thousands]) => ({
-  latitudeSine: Math.sin(toRadians(latitude)),
-  latitudeCosine: Math.cos(toRadians(latitude)),
-  longitude,
-  thousands,
-}));
+let lightPoints = [];
+
+function getLightPoints() {
+  if (lightPoints.length !== getCityLights().length) {
+    lightPoints = getCityLights().map(([latitude, longitude, thousands]) => ({
+      latitudeSine: Math.sin(toRadians(latitude)),
+      latitudeCosine: Math.cos(toRadians(latitude)),
+      longitude,
+      thousands,
+    }));
+  }
+  return lightPoints;
+}
 
 // The day and night colors of each kind of ground.
 const SEA_COLORS = [COLORS.sea, COLORS.nightSea];
@@ -282,7 +289,7 @@ function drawCityLights(bytes, view, sunPoint) {
 // of all lights on the pixel, and strength how far their lights are on, from 0 near the line between
 // day and night to 1 in the night.
 // getSunShare and projectToScreen, with the parts that are the same for each light worked out once
-// (LIGHT_POINTS) or once per picture: there are thousands of lights, and the globe can be worked out
+// (getLightPoints) or once per picture: there are thousands of lights, and the globe can be worked out
 // again in every frame while it turns.
 function findPixelLights(view, sunPoint) {
   const sunSine = Math.sin(toRadians(sunPoint.latitude));
@@ -290,7 +297,7 @@ function findPixelLights(view, sunPoint) {
   const centerSine = Math.sin(toRadians(view.centerLatitude));
   const centerCosine = Math.cos(toRadians(view.centerLatitude));
   const pixelLights = new Map();
-  for (const { latitudeSine, latitudeCosine, longitude, thousands } of LIGHT_POINTS) {
+  for (const { latitudeSine, latitudeCosine, longitude, thousands } of getLightPoints()) {
     const sunShare =
       latitudeSine * sunSine +
       latitudeCosine * sunCosine * Math.cos(toRadians(longitude - sunPoint.longitude));

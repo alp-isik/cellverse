@@ -24,10 +24,9 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
 - [ ] **3. The real sky, where there is no painting.**
   - [ ] A skyline is seen from its best side, but the sky always looks to the noon sun: over New York the sun stands in the south, while we look east. Turning the sky with the city would lose the sunset in half of them.
   - [ ] Only the Eiffel Tower and the Tokyo Tower have their own light at night. The Oriental Pearl, the Skytree, the Burj Khalifa and the Empire State Building are dark or only have windows.
-- [ ] **4. The first picture in under 5 seconds on a slow phone.** It takes 12 to 19 now. Ideas: the coarse art first, smaller sprites, the last picture stays until the next one is there, a place that the visitor leaves stops loading, a smaller map for the globe (it loads 1.2 MB on a first visit). On Windows a new view takes 1 to 6 seconds to start: start the next one while the page has nothing to do. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
-- [ ] **5. Check on a real phone:** the round buttons, the menu, the search and the title.
+- [ ] **4. Check on a real phone:** the round buttons, the menu, the search and the title.
   - [ ] Split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2. The unit tests of the tundra and the dry hills need almost 5 seconds each, so a busy PC runs into the limit: build the view once for all tests of the file.
-- [ ] **6. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
+- [ ] **5. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
 
 ## Ideas for later
 
@@ -38,6 +37,7 @@ One at a time, and only when it is as good as the rest.
 - **The weather of the shown date:** past weather for a past day, the climate for a later one.
 - **More weather:** a rainbow opposite a low sun, sleet, freezing rain. A tide outside London.
 - **The globe:** a click anywhere, borders, a flight after a city search. Its clouds are always the same.
+- **A faster start:** the first start of a view takes about 4 seconds on a Windows PC, where the graphics card starts the program of the water slowly. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.

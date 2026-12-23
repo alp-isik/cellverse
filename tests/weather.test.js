@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getShownTemperature,
   getWeatherLook,
+  isWeatherKnown,
   refreshWeather,
   weather,
 } from "../src/world/weather/weather.js";
@@ -124,6 +125,27 @@ describe("refreshWeather", () => {
     expect(weather.kind).toBe("snow");
     expect(weather.temperature).toBe(-3.4);
     expect(document.getElementById("weather-text").textContent).not.toContain("NaN");
+  });
+
+  it("is only a guess until the first answer for the place, or its failure", async () => {
+    vi.useFakeTimers();
+    let answer;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((resolve) => (answer = resolve))),
+    );
+    moveTo(TOKYO);
+    const refreshing = refreshWeather();
+    expect(isWeatherKnown()).toBe(false);
+    answer(weatherAnswer(20, 61));
+    await refreshing;
+    expect(isWeatherKnown()).toBe(true);
+
+    moveTo(SYDNEY);
+    expect(isWeatherKnown()).toBe(false);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    await refreshWeather();
+    expect(isWeatherKnown()).toBe(true);
   });
 
   it("shows hail for a thunderstorm with hail (WMO codes 96 and 99), and a storm without it", async () => {

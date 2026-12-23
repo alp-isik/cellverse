@@ -503,7 +503,8 @@ function getScreenSize(testCase) {
 async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   // The menu shows only in the cases that ask for it (menu: "on"). webgl: the processor draws the paintings, so every PC gives
   // the same pixels.
-  const values = { menu: "off", webgl: "software", ...testCase.values };
+  // art: only the finished picture counts, not the small art before it.
+  const values = { menu: "off", webgl: "software", art: "fine", ...testCase.values };
   const pageUrl = testPageUrl + "?" + new URLSearchParams(values).toString();
   const context = await newTestContext(browser, {
     viewport: getScreenSize(testCase),

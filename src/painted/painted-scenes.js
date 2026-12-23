@@ -5,6 +5,7 @@
 // climate of the place give the view. Without a graphics card the sky shows everywhere: it still looks
 // right with one picture a second.
 
+import { prepareWhenIdle } from "../core/idle.js";
 import { getPlaceKey } from "../core/place-cache.js";
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import {
@@ -28,6 +29,7 @@ import { makeViewKeeper } from "./cities/city-rule.js";
 import {
   hasGraphicsCard,
   hasPaintedFailed,
+  isPaintedLoaded,
   isPaintedReady,
   isPaintedThere,
 } from "./painted-pictures.js";
@@ -330,12 +332,14 @@ export function stepScene(step) {
   chooseScene(scenes[(index + step + scenes.length) % scenes.length]);
 }
 
-// In a city: loads the scene after this one when this one is there, so the next click finds it. The first start of a view takes
-// seconds. The landscapes load at the click, because each one that is loaded takes the place of another (see MOST_READY).
+// In a city: loads the scene after this one when all of this one is there and the page has nothing to do, so the next click finds
+// it. The first start of a view takes seconds. The landscapes load at the click, because each one that is loaded takes the place
+// of another (see MOST_READY).
 export function prepareNextScene() {
   const { scenes, index } = getSceneSteps();
-  if (Object.hasOwn(CITY_VIEWS, scenes[index].view.id) && isPaintedReady(scenes[index].view)) {
-    isPaintedReady(scenes[(index + 1) % scenes.length].view);
+  const { view } = scenes[index];
+  if (Object.hasOwn(CITY_VIEWS, view.id) && isPaintedLoaded(view)) {
+    prepareWhenIdle(() => isPaintedReady(scenes[(index + 1) % scenes.length].view));
   }
 }
 

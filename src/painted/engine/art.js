@@ -2,8 +2,8 @@
 
 import { toRgb } from "./math.js";
 
-export async function fetchFile(url) {
-  const answer = await fetch(url);
+export async function fetchFile(url, options) {
+  const answer = await fetch(url, options);
   if (!answer.ok) {
     throw new Error(`The art did not load (${answer.status}): ${url}`);
   }
