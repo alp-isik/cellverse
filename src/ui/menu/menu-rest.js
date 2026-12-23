@@ -1,7 +1,7 @@
 // The page works as a wallpaper: after a few seconds with no mouse, touch or key, the menu closes, and the round buttons, the arrows
-// through the scenes and the mouse arrow fade out (.resting in corner.css). A move, a tap, a key or a focus brings them back. The
-// menu stays while the mouse is over it or the keyboard focus is in it. An installed app (full screen, no browser bars)
-// starts at rest.
+// through the scenes and the mouse arrow fade out (.resting in corner.css). A move, a tap, a key or a focus brings them back. A tap
+// on a button that has faded out presses it too: people know where it was. The menu stays while the mouse is over it or the
+// keyboard focus is in it. An installed app (full screen, no browser bars) starts at rest.
 // The time comes from performance.now, which the screenshot tool freezes, so there nothing rests.
 
 import { isInstalledApp } from "../../core/device.js";
@@ -15,13 +15,6 @@ const corner = document.getElementById("corner");
 let lastInputTime = performance.now();
 // "mouse", "touch" or "pen", from the last pointer event.
 let lastPointerType = "mouse";
-// True from a tap on the faded button until its click: that tap only wakes it, so a button the visitor cannot see is
-// not pressed.
-let isWakingTap = false;
-
-function isResting() {
-  return document.body.classList.contains("resting");
-}
 
 // A touch screen keeps a "hover" on the last button it tapped, so only a mouse counts as over the
 // menu. A click leaves the focus on its button too, so only a keyboard focus (:focus-visible) counts.
@@ -41,23 +34,8 @@ function wake(event) {
   if (event.pointerType !== undefined) {
     lastPointerType = event.pointerType;
   }
-  if (event.type === "pointerdown") {
-    isWakingTap = isResting() && corner.contains(event.target);
-  }
-  if (event.type === "keydown") {
-    isWakingTap = false;
-  }
   lastInputTime = performance.now();
   document.body.classList.remove("resting");
-}
-
-function dropWakingClick(event) {
-  if (!isWakingTap) {
-    return;
-  }
-  isWakingTap = false;
-  event.preventDefault();
-  event.stopPropagation();
 }
 
 let closeMenu = () => {};
@@ -84,7 +62,6 @@ export function startMenuRest(close) {
   for (const kind of ["pointermove", "pointerdown", "keydown", "wheel", "focusin"]) {
     document.addEventListener(kind, wake, { capture: true, passive: true });
   }
-  document.addEventListener("click", dropWakingClick, { capture: true });
   if (isInstalledApp()) {
     document.body.classList.add("resting");
   }

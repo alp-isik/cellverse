@@ -18,7 +18,7 @@ They stand in the lower right corner, always in this order:
 - **Sound** of the place. It is off at every start.
 - **Menu**
 
-After 5 quiet seconds they and the mouse arrow fade out, and a move, a tap or a key brings them back.
+After 5 quiet seconds they and the mouse arrow fade out, and a move, a tap or a key brings them back. A tap on a button that has faded out presses it too.
 
 ## The menu
 

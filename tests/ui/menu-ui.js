@@ -451,15 +451,13 @@ describe("the menu at rest", () => {
     assert.equal(await page.isVisible("#menu"), false);
   });
 
-  it("only wakes up on a tap on the faded button, and does not open", async () => {
+  it("opens with one tap on its faded button", async () => {
     await openPage("?season=winter&hour=12", { hasTouch: true });
     await waitForRest();
     const box = await page.locator("#menu-button").boundingBox();
     const middle = [box.x + box.width / 2, box.y + box.height / 2];
     await page.touchscreen.tap(...middle);
     assert.equal(await isResting(), false);
-    assert.equal(await page.isVisible("#menu"), false);
-    await page.touchscreen.tap(...middle);
     assert.equal(await page.isVisible("#menu"), true);
   });
 
