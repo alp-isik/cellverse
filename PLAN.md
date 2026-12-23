@@ -6,7 +6,7 @@ Open work, ideas and decisions. Done work goes to the [devlog](devlog/README.md)
 
 ## Now: version 1
 
-Finished and live on 31 January 2027. All of it is built on the branch `painted`.
+Finished on 31 January 2027. The painted world is on `main` and live since 23 December 2026.
 
 - [ ] **1. The painted places hold as a film,** at every hour, season and weather. What still moves wrong after 2 tries goes out.
   - [ ] Compare with a film of the real thing: mist, a waterfall, rain on a lake, snow, smoke, a brook. London and Oslo too, also on a real phone.
@@ -25,7 +25,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] Only the Eiffel Tower and the Tokyo Tower have their own light at night. The Oriental Pearl, the Skytree, the Burj Khalifa and the Empire State Building are dark or only have windows.
 - [ ] **4. Check on a real phone:** the round buttons, the menu, the search and the title.
   - [ ] Split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2.
-- [ ] **5. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
+- [ ] **5. Live.** New pictures and "finished" in the README. `media/globe.gif` still shows the old globe: take it again with `tools/gif/`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
 
 ## Ideas for later
 
