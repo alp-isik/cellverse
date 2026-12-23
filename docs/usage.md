@@ -6,7 +6,7 @@ The title, the menu, the keys and the values in the address. What the app shows:
 
 The time stands in the lower left corner, and under it the place and the weather. When a scene comes, its name takes the line of the place for 8 seconds. The first move, tap or key after a rest brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place to search a city. **Go to my location** in that box does the same as the round button.
 
-A first visit opens on the globe. The next ones open on the scene.
+The page opens on the globe until it knows your location. After **Go to my location** it opens on the scene there.
 
 ## The round buttons
 
@@ -59,7 +59,7 @@ They work together, like `?city=Oslo&season=winter&hour=23&weather=snow`. The sc
 
 | Value                             | What it shows                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `?city=Tokyo`                     | A city                                                                                                                                                                                                                                                                                                                                        |
+| `?city=Tokyo`                     | A city                                                                                                                                                                                                                                                                                      |
 | `?view=fjord`                     | One painting at every place: `lake`, `fjord`, `forest`, `beach`, `harbour`, `valley`, `savanna`, `rice`, `hills`, `rainforest`, `desert`, `steppe`, `highland`, `tundra`, `sky`, or a scene of a city: `thames`, `primrose`, `ekeberg`, `akerbrygge`, `bjorvika`, `karljohan`, `holmenkollen`, `damstredet`, `sognsvann`, `dyna`, `akerselva` |
 | `?season=winter`                  | `spring`, `summer`, `autumn` or `winter`                                                                                                                                                                                                                                                                                                      |
 | `?hour=6.5`                       | Today at 06:30                                                                                                                                                                                                                                                                                                                                |
