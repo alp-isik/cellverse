@@ -100,6 +100,8 @@ TREES = [
 # Their trunks go on behind the railing.
 TREE_FOOT = 716
 TREES_AWAY = 5.6
+# The rail of the railing, and the upper rail of the iron fence right of it.
+RAILS = [(499, 686), (1137, 686), (1138, 612), (1204, 612)]
 # How far away the 2 houses are at each column: they run to one point on the horizon.
 VANISHING = 907
 ROOFS_LOW = [(768, 540), (921, 532), (921, 552), (768, 558)]
@@ -111,6 +113,22 @@ SLATE = [
 LOW_HOUSE, LOW_AWAY = (776, 919), 11.8
 CORNER_HOUSE, CORNER_AWAY = (919, 1207), 9.8
 TOWER_AWAY = 45
+# How much of its own light each row of the tower gets: the mast, the cabin, the tall middle part and the legs. The lamps shine up from
+# each deck, and the decks are dark.
+TOWER_LIGHT = [
+    *(
+        (110, 0.12),
+        (170, 0.16),
+        (176, 0.8),
+        (188, 0.8),
+        (190, 0.4),
+        (221, 0.5),
+        (223, 0.8),
+        (478, 1),
+    ),
+    *((480, 0.8), (483, 0.7), (486, 0.36), (516, 0.44), (518, 0.86), (600, 1)),
+]
+TOWER_MIDDLE, TOWER_HALF = 702, [(222, 12), (350, 18), (481, 34)]
 # Its windows on the first floor, with their railings: left, top, right, bottom. The next floors are the same, so many rows lower.
 WINDOWS = [
     *(((947, 487, 979, 540), 67), ((1026, 481, 1052, 527), 68)),
@@ -188,11 +206,20 @@ def describe(p):
     p.measure_mirror(ground, np.zeros(p.shape, bool), lamps | iron, HORIZON)
     p.turn[:] = 1
     p.turn[p.has('built', 'cobbles', 'path')] = 0
+    # The outer edges of the tall part stand before the lamps, and are darker.
+    edge = (np.abs(s.x - TOWER_MIDDLE) > s.at(TOWER_HALF) - 3) & (s.y > 222) & (s.y < 481)
+    p.turn[tower] = (np.interp(s.y, *zip(*TOWER_LIGHT, strict=True)) - 0.25 * edge)[tower]
+    # High up the painter closed the gaps between the bars with a pale blue: there the far side of the tower glows.
+    pale = (p.light > 0.44) & (p.rgb[..., 2] > p.rgb[..., 0] - 6)
+    gaps = tower & pale & (s.y > 230) & (s.y < 480)
+    p.turn[gaps] = 0.34
     lay_snow(p, s, low_house, tower, lamps, front, iron, left_house | right_house)
     p.set(crowns, 'leaf')
     p.away[crowns] = TREES_AWAY
     p.sway[crowns] = 0.12
     set_falling(p, crowns, 4)
+    # Behind the railing the trees are one dark hedge, and it falls last: a gap there would be a light spot of the house.
+    p.turn[crowns & (s.y > s.at(RAILS))] = 0.97
     draw_winter(p, s, crowns, lamps | iron | front | ground)
     light_homes(p, s, crowns | lamps)
 
@@ -365,7 +392,7 @@ def lay_snow(p, s, low_house, tower, lamps, railing, iron, houses):
 
 
 def light_homes(p, s, hidden):
-    """The homes, and the 2 lamps. The tower stays dark at night."""
+    """The homes, and the 2 lamps. What the tower gets of its own light is in describe."""
     # The bars before a window do not glow.
     bars = np.max(p.rgb, -1) < 34
     set_lights(p, LIGHTS['buildings'], hidden | bars, seed=4, frames=bars, deep=0.3)

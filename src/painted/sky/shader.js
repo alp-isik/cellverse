@@ -37,9 +37,10 @@ ${CITY}
 // How clear the city is in the water before it, from 0 to 1.
 uniform float uCityMirror;
 // A landmark that has light of its own at night: its column, its half width at its foot, and the heights over the ground where
-// its light begins and ends. uTowerColor: 0 while it is off.
+// its light begins and ends. uTowerShine: how strong it is, from 0 to 1.
 uniform vec4 uTower;
 uniform vec3 uTowerColor;
+uniform float uTowerShine;
 const float LEVEL = ${HORIZON}.0;
 
 // ---- The northern lights
@@ -202,9 +203,9 @@ vec4 cityOver(vec2 u, float share) {
   c = mix(c, uBands[3] * vec3(0.3, 0.27, 0.34), behind);
   // A tower in its own light.
   float over = uCityPlace.y - u.y;
-  if (uTowerColor.r > 0.0 && over > uTower.z) {
+  if (uTowerShine > 0.0 && over > uTower.z) {
     float away = abs(u.x - uTower.x) / mix(uTower.y, 1.8, smoothstep(uTower.z, uTower.w, over));
-    c = mix(c, uTowerColor * (0.75 + 1.1 * dot(c, vec3(0.3, 0.59, 0.11))), 0.85 * step(away, 1.0) * uNight);
+    c = mix(c, uTowerColor * (0.75 + 1.1 * dot(c, vec3(0.3, 0.59, 0.11))), 0.85 * step(away, 1.0) * uTowerShine);
   }
   return vec4(c, city.a);
 }

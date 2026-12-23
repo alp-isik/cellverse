@@ -57,6 +57,10 @@ uniform float uLitWindows;
 uniform float uFloodLight;
 // Two colors of it: one for the stones that get more than half of it, and one for the others.
 uniform vec3 uFloodColor, uFloodSoft;
+// A tower of open steel that shines from inside: how far away it is (a depth, under 0: none), its color, and how strong it shines, from
+// 0 to 1. Green of uMore: how much of the light each beam gets.
+uniform float uSteelFar, uSteelShine;
+uniform vec3 uSteelColor;
 // How many windows of the homes and of the offices have a light on, and how bright the big halls behind glass are, from 0 to 1. Under 0: the view
 // has only one sort of windows (uLitWindows).
 uniform vec3 uLitSorts;
@@ -169,6 +173,20 @@ vec3 lightsOf(vec3 c, vec3 day, float light, int kind, vec4 more) {
   if (kind == WINDOW) return litWindow(c, light, more);
   if (kind == BUILT && uFloodLight > 0.0) return mix(c, day * (more.g > 0.5 ? uFloodColor : uFloodSoft), 0.8 * more.g * uFloodLight * uLamp);
   return c;
+}
+
+// What the bare trees show of such a tower has no share of its own.
+const float SHARE_BEHIND_TREES = 0.8;
+bool isShiningSteel(int kind, float far, bool isBare) {
+  return uSteelShine > 0.0 && (kind == BUILT || kind == LEAF && isBare) && abs(far - uSteelFar) < 0.004;
+}
+// The lamps stand inside: the inner bars are bright gold, the outer ones amber, and a dark bar stays darker than a light one. What
+// gets little of the light, like a deck from below or the far side between the bars, is dark amber.
+vec3 steelLight(vec3 c, float light, float share) {
+  vec3 amber = uSteelColor * vec3(0.6, 0.42, 0.14), bright = uSteelColor * vec3(1.22, 1.3, 1.15);
+  float near = smoothstep(0.3, 0.7, share);
+  vec3 glow = mix(amber, bright, clamp(1.1 * share + 2.4 * light * near - 0.8, 0.0, 1.0)) * mix(0.45 + 0.8 * light, 1.0, near);
+  return mix(c, glow, uSteelShine * min(1.0, 2.4 * share));
 }
 
 ${water ?? ""}
@@ -367,6 +385,7 @@ void main() {
     c = beamLight(c, day, floorPlace(u.x, awayOf(far)));
     c = streetLight(c, day, u, far);
     c = lightsOf(c, day, own, kind, more);
+    if (isShiningSteel(kind, far, isBare)) c = steelLight(c, own, kind == BUILT ? more.g : SHARE_BEHIND_TREES);
 #endif
   // The snow and the ice take the color of the northern lights over them.
   if (uGreenShine > 0.0) c += vec3(0.015, 0.105, 0.055) * uGreenShine * smoothstep(0.1, 0.36, lightness(c)) * (0.6 + 0.4 * sin(u.x * 0.011 + uTime * 0.06));

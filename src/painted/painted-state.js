@@ -450,6 +450,8 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     // True where coconut palms grow by the sea.
     hasCoconuts: hasCoconutPalmsAt(place.latitude, place.longitude),
     place: { latitude: place.latitude, longitude: place.longitude },
+    // The visitor asked for less motion.
+    isCalm: prefersLessMotion(),
     // The water near the place: "sea", "lake", "river" or "none".
     waterKind: getShownWaterKind(),
     // How open the sea is, from 0 (a fjord) to 1 (an ocean), for a view with waves.

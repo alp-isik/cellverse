@@ -1,5 +1,6 @@
 // Where the painted skyline of a city stands on the horizon of the sky view.
 
+import { EIFFEL_LIGHT, getTowerShine } from "../../cities/tower-light.js";
 import { WIDTH } from "../../engine/grid.js";
 
 // How wide a strip is, in units.
@@ -32,18 +33,10 @@ const CITIES = {
   "mexico-city": { focus: 0.3, hasWater: false },
   moscow: { focus: 0.68, hasWater: false },
   "new-york": { focus: 0.81, hasWater: true },
-  // The Eiffel Tower is golden until 23:45.
   paris: {
     focus: 0.49,
     hasWater: false,
-    tower: {
-      at: 0.488,
-      from: 0.01,
-      to: 0.141,
-      halfWidth: 0.024,
-      color: [1.0, 0.72, 0.3],
-      until: 23.75,
-    },
+    tower: { at: 0.488, from: 0.01, to: 0.141, halfWidth: 0.024, ...EIFFEL_LIGHT },
   },
   "sao-paulo": { focus: 0.5, hasWater: false },
   shanghai: { focus: 0.62, hasWater: false },
@@ -73,18 +66,16 @@ export function getCityPlace(id) {
   return { left, width, focus: Math.min(MOST_FOCUS, landmark - BESIDE_TITLE), hasWater, tower };
 }
 
-// A tower that went dark in the night stays dark until the next evening, so its light counts only after this hour.
-const NOON = 12;
-
-// The light of a tower at an hour of the day, for the graphics card: { uTower, uTowerColor }.
-export function getTowerLight({ left, width, tower }, clock) {
-  const isOn = tower !== undefined && clock > NOON && clock < tower.until;
-  if (!isOn) {
-    return { uTower: [0, 1, 0, 1], uTowerColor: [0, 0, 0] };
+// The light of a tower at an hour of the day, for the graphics card: { uTower, uTowerColor, uTowerShine }. night: how dark the sky
+// is, from 0 to 1.
+export function getTowerLight({ left, width, tower }, { clock, night }) {
+  if (tower === undefined) {
+    return { uTower: [0, 1, 0, 1], uTowerColor: [0, 0, 0], uTowerShine: 0 };
   }
   const { at, halfWidth, from, to, color } = tower;
   return {
     uTower: [left + at * width, halfWidth * width, from * width, to * width],
     uTowerColor: color,
+    uTowerShine: getTowerShine(tower, { clock, night }),
   };
 }

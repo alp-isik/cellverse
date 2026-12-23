@@ -113,7 +113,7 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 4. **Look at it** with `?city=`, from the search and from the globe, by day, at night, in rain and in snow.
 
 - A view stays for at least an hour (`city-rule.js`), so a short gap in the clouds changes nothing. The visitor can choose with the arrows or a swipe.
-- **The night is logical:** each window belongs to a home, an office or a hall, glows as a whole, and follows its hours (`more` of the mask, `uLitWindows`). Some stone gets light from below (`uFloodLight`).
+- **The night is logical:** each window belongs to a home, an office or a hall, glows as a whole, and follows its hours (`more` of the mask, `uLitWindows`). Some stone gets light from below (`uFloodLight`). The open steel of the Eiffel Tower shines from inside (`uSteelShine`). Its hours are in `src/painted/cities/tower-light.js`, for this view and for the skyline of Paris.
 - **The tide** (`uTide`) rises over all that stands in the river.
 
 ## 6. Check it

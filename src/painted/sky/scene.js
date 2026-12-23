@@ -184,7 +184,7 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
       ],
       uHasCity: hasCity,
       ...getCity(state, cityPlace),
-      ...getTowerLight(cityPlace, state.clock),
+      ...getTowerLight(cityPlace, { clock: state.clock, night: hour.night }),
       // The wind breaks the image in the water.
       uCityMirror:
         hasCity && hasWater ? view.city.mirror * (1 - 0.3 * Math.min(2, weather.wind)) : 0,

@@ -55,7 +55,7 @@ A city can have paintings of its real places. The light and the weather pick one
 
 **The name of the scene** shows for some seconds in the line of the place: "Damstredet, Oslo". A painting that is not the place itself says so: "A fjord under the sky of Bergen". In another time zone the title also says how far its clock is from yours: "10 hours ahead of you".
 
-Windows light up by the hours of homes, offices and halls. The Beyazıt Tower in Istanbul tells the weather of the next day with its light, as the real one does: blue is clear, green is rain, yellow is fog and red is snow. A first visit opens on the globe. The way down leads to Oslo, or to the city of the visitor's time zone when it has paintings.
+Windows light up by the hours of homes, offices and halls. The Beyazıt Tower in Istanbul tells the weather of the next day with its light, as the real one does: blue is clear, green is rain, yellow is fog and red is snow. The Eiffel Tower is golden from dusk until 23:45, and sparkles in the first 5 minutes of each hour. A first visit opens on the globe. The way down leads to Oslo, or to the city of the visitor's time zone when it has paintings.
 
 ## The sky, the weather and the seasons
 
