@@ -37,7 +37,7 @@ async function typeTokyo() {
       body: JSON.stringify({ results: [TOKYO] }),
     }),
   );
-  await page.keyboard.type("Tokyo");
+  await page.keyboard.insertText("Tokyo");
   await page.waitForSelector("#city-choices [role=option]");
 }
 

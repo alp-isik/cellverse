@@ -173,7 +173,7 @@ describe("the menu for screen readers and the keyboard", () => {
       }),
     );
     await page.click("#place");
-    await page.keyboard.type("Tokyo");
+    await page.keyboard.insertText("Tokyo");
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
     const [focusId, name] = await page.evaluate(() => [

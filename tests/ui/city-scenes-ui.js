@@ -57,7 +57,7 @@ describe("the scenes of a city", () => {
     );
     await waitForView("primrose");
     await page.click("#place");
-    await page.keyboard.type("Oslo");
+    await page.keyboard.insertText("Oslo");
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
     // A clear day opens on the wide view of the city.

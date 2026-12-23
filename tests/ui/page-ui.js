@@ -200,7 +200,7 @@ describe("the city search", () => {
       await openPage("?season=winter&hour=12", { viewport });
       await answerSearch([TOKYO]);
       await page.click("#place");
-      await page.keyboard.type("Tokyo");
+      await page.keyboard.insertText("Tokyo");
       await page.waitForSelector("#city-choices [role=option]");
       const box = await getBox("city-search");
       assert.ok(box.x >= 0 && box.y >= 0, JSON.stringify(box));
@@ -223,7 +223,7 @@ describe("the city search", () => {
     assert.equal(await page.textContent("#place-home-text"), "You are here");
     assert.equal(await page.getAttribute("#place-home", "aria-current"), "location");
     await page.click("#place");
-    await page.keyboard.type("Tokyo");
+    await page.keyboard.insertText("Tokyo");
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
     await page.waitForFunction(
