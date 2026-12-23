@@ -80,8 +80,7 @@ function sendGrain(gl) {
   gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 }
 
-async function startGlobe(quality) {
-  const canvas = makeCanvas();
+async function startGlobe(canvas, quality) {
   const pixels = UNITS[quality];
   const grid = { width: background.width * pixels, height: background.height * pixels };
   const gl = openCanvas(canvas);
@@ -205,14 +204,15 @@ function showMaps(made, maps, art) {
 async function start() {
   isStarting = true;
   const old = globe;
+  const canvas = makeCanvas();
   let made = null;
   try {
     // The first maps are a help only: without them the globe waits for the fine ones. ?art=fine waits for those too.
     const firstMaps = getTestValue("art") === "fine" ? null : readMaps("globe/first");
     // A failure counts below, also when the graphics card fails first.
     firstMaps?.catch(() => {});
-    made = await startGlobe(getShownQuality());
-    made.canvas.addEventListener("webglcontextlost", () => forget(made));
+    made = await startGlobe(canvas, getShownQuality());
+    canvas.addEventListener("webglcontextlost", () => forget(made));
     // A calm blue ball shows until the maps are here. An old globe in another quality stays until then.
     if (old === null) {
       globe = made;
@@ -235,17 +235,28 @@ async function start() {
   } catch (error) {
     console.warn("The painted globe did not load. " + error.message);
     failure = { failures: failure.failures + 1, failedAt: Date.now() };
-    if (made !== null) {
+    if (made === null) {
+      giveBack(canvas);
+    } else {
       forget(made);
     }
   }
   isStarting = false;
 }
 
+// Only a lost context gives its memory of the graphics card back at once.
+function giveBack(canvas) {
+  canvas.remove();
+  canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+}
+
 // The browser can take the graphics card away, for example after a sleep. Then the globe starts again.
 function forget(old) {
-  old.canvas.remove();
+  if (old.isLost) {
+    return;
+  }
   old.isLost = true;
+  giveBack(old.canvas);
   if (globe === old) {
     globe = null;
   }
