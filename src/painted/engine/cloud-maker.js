@@ -3,7 +3,7 @@
 
 import { CLOUDS, CLOUD_GRAIN, CLOUD_SHAPES, SHAPE_SIZE } from "./cloud-shaders.js";
 import { WIDTH } from "./grid.js";
-import { CORNERS } from "./shaders.js";
+import { CORNERS } from "./shader-tools.js";
 
 // These come after the slots of all other textures.
 const SLOTS = { clouds: 16, shapes: 17 };

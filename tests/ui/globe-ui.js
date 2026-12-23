@@ -731,7 +731,7 @@ describe("the painted globe", () => {
   });
 
   it("gives its place to the coarse globe when its maps do not load", async () => {
-    const files = await openPaintedGlobe("globe/earth\\.webp");
+    const files = await openPaintedGlobe("globe/(first/)?earth\\.webp");
     for (let tries = 0; tries < 100 && !files.includes("world-map.png"); tries++) {
       await page.waitForTimeout(100);
     }

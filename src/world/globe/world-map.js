@@ -18,6 +18,8 @@ const RETRY_SECONDS = 60;
 // The cells as bytes, row 0 at the north pole and column 0 at 180 degrees west. null while the map
 // is not read yet.
 let cells = null;
+// The city lights of the night side (see city-lights.js). Only this globe needs them, so they load with its map.
+let cityLights = [];
 // The request that runs now, or null.
 let reading = null;
 let lastFailTime = -Infinity;
@@ -28,7 +30,12 @@ async function readMap() {
     if (!response.ok) {
       throw new Error("The world map gave " + response.status);
     }
-    cells = await readGreyPngBytes(response);
+    const [bytes, { CITY_LIGHTS }] = await Promise.all([
+      readGreyPngBytes(response),
+      import("./city-lights.js"),
+    ]);
+    cells = bytes;
+    cityLights = CITY_LIGHTS;
   } catch (error) {
     console.warn("The world map could not be read:", error);
     lastFailTime = performance.now();
@@ -43,6 +50,10 @@ export function getWorldMapCells() {
     reading = readMap();
   }
   return cells;
+}
+
+export function getCityLights() {
+  return cityLights;
 }
 
 // Starts the request if needed, and waits until the map is read or the request failed. For the tools,

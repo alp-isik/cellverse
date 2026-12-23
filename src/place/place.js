@@ -3,9 +3,8 @@
 // after a click on the house next to the place name (see ui/home-button.js), never at load.
 
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
-import { isObject, isOnEarth } from "../core/checks.js";
-import { readSavedJson, saveJson } from "../core/storage.js";
 import { setShownTimeZone } from "../core/time.js";
+import { readPlaceAnswer, readSavedPlace, saveDeclined, savePlace } from "./saved-place.js";
 import { getStartCity } from "./start-city.js";
 import { refreshWeather } from "../world/weather/weather.js";
 
@@ -45,29 +44,9 @@ export function getOwnTimeZone() {
   return place.city === START_CITY ? START_CITY.timezone : null;
 }
 
-// The answer to the location question is saved in the browser (localStorage), so the page shows the
-// place at once on the next visit, and does not ask again after a no.
-const SAVED_PLACE_KEY = "digitalClockPlace";
-
-// True for a saved answer: { latitude, longitude } or "declined".
-function isSavedPlace(saved) {
-  if (saved === "declined" || (isObject(saved) && isOnEarth(saved.latitude, saved.longitude))) {
-    return true;
-  }
-  return false;
-}
-
-function savePlace(answer) {
-  saveJson(SAVED_PLACE_KEY, answer);
-}
-
 // True when the browser keeps the visitor's own place. A "no" to the location question is no place.
 export function hasSavedPlace() {
-  const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
-  if (savedPlace === null || savedPlace === "declined") {
-    return false;
-  }
-  return true;
+  return readSavedPlace() !== null;
 }
 
 // True when the browser can still ask the visitor for the location: it has the question, and nothing
@@ -77,7 +56,7 @@ export function canAskForLocation() {
   if (!navigator.geolocation) {
     return false;
   }
-  if (readSavedJson(SAVED_PLACE_KEY, isSavedPlace) !== null) {
+  if (readPlaceAnswer() !== null) {
     return false;
   }
   return true;
@@ -159,7 +138,7 @@ export function showLocationFoundDuringSearch() {
 // after a no, the clock keeps the start city.
 export function askForRealLocation() {
   setShownTimeZone(getOwnTimeZone());
-  const savedPlace = readSavedJson(SAVED_PLACE_KEY, isSavedPlace);
+  const savedPlace = readPlaceAnswer();
   if (savedPlace === "declined") {
     return;
   }
@@ -204,7 +183,7 @@ export function askBrowserForLocation(onFound = () => {}) {
         onFound();
         return;
       }
-      savePlace({ latitude: latitude, longitude: longitude });
+      savePlace({ latitude, longitude });
       // A city from the search stays. The house button goes to the real place.
       if (place.isSearchedCity) {
         locationFoundDuringSearch = { latitude: latitude, longitude: longitude };
@@ -218,7 +197,7 @@ export function askBrowserForLocation(onFound = () => {}) {
     (error) => {
       // Save only a real no. If the location just failed, the page tries again next time.
       if (error.code === error.PERMISSION_DENIED) {
-        savePlace("declined");
+        saveDeclined();
       }
     },
   );

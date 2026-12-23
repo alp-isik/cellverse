@@ -9,6 +9,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The night land lies under the moon, the northern lights are soft broken bands, and the clouds drift and change each day. The city names use the font of the clock, and most of them wait until the mouse comes near.
 - The wheel or 2 fingers zoom to the point you are at. As near as it goes, one more push goes down into the city.
 
+## 2026-12-23: The first picture in under 5 seconds
+
+- On a slow phone the first picture takes 3 to 5 seconds, not 12 to 15. A small copy of the painting comes first, and the fine one fades in over it.
+- A picture stays until the next one is there, and a place that you leave stops loading. The page waits for the weather, so it never opens on a wrong guess.
+- In the built app no painting showed at all: the build had put small lists into the code, and the page read them as pictures. A test opens the built app now.
+
 ## 2026-12-22: Cities under their real sky
 
 ![New York at noon, Paris at night, Tokyo at dusk, Sydney at night, Chicago in rain, and the northern lights over Tromsø](images/city-skylines.jpg)

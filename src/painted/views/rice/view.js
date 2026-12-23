@@ -2,9 +2,6 @@
 // and the rainforest behind. In the dry season the rice gets ripe, is cut, and the earth cracks. Places are in units, see
 // engine/grid.js.
 
-import { POND } from "../../whole/shaders/pond.js";
-import { makeLife } from "./life.js";
-
 export const rice = {
   id: "rice",
   name: "Rice terraces",
@@ -15,7 +12,6 @@ export const rice = {
   followsRain: true,
   // A narrow screen shows the part around this column: the steps and the hut.
   focus: 420,
-  water: POND,
   // The steps run down to us like a floor with its horizon up here.
   horizon: 10,
   skyRow: 35,
@@ -29,5 +25,5 @@ export const rice = {
   // The hut.
   lamps: [{ x: 474, y: 158, radius: 40, power: 0.85 }],
   cloudShade: 0.7,
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

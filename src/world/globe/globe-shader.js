@@ -3,7 +3,7 @@
 // the moon with its cities and northern lights, the air around it, and behind it the stars, the moon and the sun.
 // Places are in units of the canvas of the page (640 x 360), directions as in sky-bodies.js.
 
-import { TOOLS } from "../../painted/engine/shaders.js";
+import { TOOLS } from "../../painted/engine/shader-tools.js";
 import { SPACE } from "../../painted/engine/space.js";
 import { WIND_POINTS } from "../../painted/engine/wind.js";
 

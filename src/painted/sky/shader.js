@@ -1,15 +1,9 @@
-// The sky view in one program: the sky of all painted views (engine/shaders.js) with its real stars, then clouds, then a low
+// The sky view in one program: the sky of all painted views (engine/shader-sky.js) with its real stars, then clouds, then a low
 // dark line of land with the painted skyline of its city or the lights of its town, and the weather in front of it.
 // Places are in units (640 x 360), from the top left.
 
-import {
-  CITY,
-  FALLING_WEATHER,
-  FOG_RISE,
-  SKY_PARTS,
-  SKY_VALUES,
-  TOOLS,
-} from "../engine/shaders.js";
+import { CITY, FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "../engine/shader-sky.js";
+import { TOOLS } from "../engine/shader-tools.js";
 import { WIND_POINTS } from "../engine/wind.js";
 
 export const HORIZON = 304;

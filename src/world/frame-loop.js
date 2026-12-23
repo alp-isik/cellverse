@@ -11,8 +11,9 @@ import {
   getWorldSeconds,
   startAtTestHour,
 } from "../core/time.js";
+import { prepareWhenIdle } from "../core/idle.js";
 import { getFramesPerSecond } from "./frame-rate.js";
-import { HEIGHT, PIXELS_PER_STEP, WIDTH, ctx } from "./drawing/canvas.js";
+import { PIXELS_PER_STEP } from "./drawing/canvas.js";
 import { getPlaceSunTimes } from "./sky/sun.js";
 import { askForRealLocation, isBigCity, place } from "../place/place.js";
 import { getPlaceKey } from "../core/place-cache.js";
@@ -24,7 +25,7 @@ import { getOpenSeaAt } from "../place/waves.js";
 import { isClimateFileRead } from "../place/climate.js";
 import { setPlaceWaterKind } from "./land/water.js";
 import { getSceneInView, getSceneOfSeason, pauseTourFromAddress, updateCamera } from "./camera.js";
-import { getWeatherLook, startWeather } from "./weather/weather.js";
+import { getWeatherLook, isWeatherKnown, startWeather } from "./weather/weather.js";
 import { showNoPictureNote } from "../ui/no-picture-note.js";
 import { showSceneName } from "../ui/scene-name.js";
 import { updateShade } from "../ui/title-shade.js";
@@ -40,7 +41,7 @@ import {
   startGlobeZoom,
   updateGlobeTransition,
 } from "./globe/globe.js";
-import { hidePaintedGlobe } from "./globe/painted-globe.js";
+import { hidePaintedGlobe, isPaintedGlobeFine } from "./globe/painted-globe.js";
 import {
   canDrawPictures,
   drawPainted,
@@ -52,6 +53,7 @@ import {
 import { getPaintedScene } from "../painted/painted-scenes.js";
 import { getPaintedState } from "../painted/painted-state.js";
 import { playSound } from "../painted/sound.js";
+import { clearOverPainting, noteSkyStandsIn } from "./sky-stand-in.js";
 import { isDraggingGlobe } from "../ui/globe-drag.js";
 import { placeCityButtons } from "../ui/globe-city-buttons.js";
 
@@ -78,7 +80,7 @@ function drawPainting(painted, sky) {
     tiltUnits: getCameraTiltSteps() * PIXELS_PER_STEP,
     isAtOnce: isGlobeFull,
   });
-  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  clearOverPainting(performance.now() / 1000, getGlobeShareOnScreen() > 0);
   drawGlobeOver();
   // On the way from or to the globe, the name waits until the globe is gone.
   showSceneName(getGlobeShareOnScreen() > 0 ? null : painted.view);
@@ -92,6 +94,7 @@ function drawPainting(painted, sky) {
 function drawPlaceWithoutPainting({ hour, sunTimes }) {
   isPictureChanging = false;
   hidePainted();
+  noteSkyStandsIn();
   drawPlainSky(getSkyColors(hour, sunTimes), getWeatherLook().cloudCover);
   drawGlobeOver();
   showSceneName(null);
@@ -100,22 +103,22 @@ function drawPlaceWithoutPainting({ hour, sunTimes }) {
 }
 
 // The facts of a place come in a moment after the page opens, or after the place changes. The painting waits for
-// them, but not for long: without them, the view and the season are a guess.
+// them, but not for long: without them, the view and the season are a guess. The weather comes from another host, so the wait
+// for it is shorter.
 const WAIT_FOR_FACTS_SECONDS = 4;
+const WAIT_FOR_WEATHER_SECONDS = 2;
 let waiting = { placeKey: "", since: 0 };
 
 function isWaitingForFacts(realTime) {
-  if (arePlaceFactsRead()) {
-    return false;
-  }
   const placeKey = getPlaceKey(place.latitude, place.longitude);
   if (placeKey !== waiting.placeKey) {
     waiting = { placeKey, since: realTime };
   }
-  if (realTime - waiting.since < WAIT_FOR_FACTS_SECONDS) {
-    return true;
+  const waited = realTime - waiting.since;
+  if (!arePlaceFactsRead()) {
+    return waited < WAIT_FOR_FACTS_SECONDS;
   }
-  return false;
+  return !isWeatherKnown() && waited < WAIT_FOR_WEATHER_SECONDS;
 }
 
 // The last step of a frame: the color of the title and its shade, which read the finished picture.
@@ -162,7 +165,7 @@ function arePlaceFactsRead() {
 
 // True when the scene of the place can be drawn: its facts are in, and the art of its painting, or that art cannot come.
 function isSceneOfPlaceReady() {
-  if (!arePlaceFactsRead()) {
+  if (!arePlaceFactsRead() || isWaitingForFacts(performance.now() / 1000)) {
     return false;
   }
   if (!canDrawPictures()) {
@@ -170,6 +173,17 @@ function isSceneOfPlaceReady() {
   }
   const { view } = getPaintedScene(getSceneOfSeason(getSeason(getPageTime())));
   return isPaintedReady(view) || hasPaintedFailed(view);
+}
+
+// While the globe shows and has all its maps, the scene of the place loads under it, so the way there finds it.
+const PREPARE_EVERY_SECONDS = 1;
+let lastPreparedAt = -Infinity;
+
+function prepareSceneOfPlace(realTime) {
+  if (isPaintedGlobeFine() && realTime - lastPreparedAt > PREPARE_EVERY_SECONDS) {
+    lastPreparedAt = realTime;
+    prepareWhenIdle(isSceneOfPlaceReady);
+  }
 }
 
 // Draws the picture: the painting of the place, in the Globe view the globe (see globe.js), and on the way between them both.
@@ -190,6 +204,7 @@ export function drawFrame() {
     placeCityButtons();
     showSceneName(null);
     followPicture("globe", null, globeCanvas);
+    prepareSceneOfPlace(lastDrawTime);
     playSound(null);
     return;
   }
@@ -209,21 +224,18 @@ function drawScene() {
     drawPlaceWithoutPainting(sky);
     return;
   }
-  const painted = getPaintedScene(getSceneInView());
   // The wait comes first: a question for a view starts to load its art, and a guess can be the wrong view.
-  if (isWaitingForFacts(realTime)) {
-    if (!hasShownPainting || getGlobeShareOnScreen() > 0) {
-      drawPlaceWithoutPainting(sky);
-    } else {
-      // The last picture stays, but it is not the one of this place.
-      showSceneName(null);
-    }
+  const painted = isWaitingForFacts(realTime) ? null : getPaintedScene(getSceneInView());
+  if (painted !== null && isPaintedReady(painted.view)) {
+    drawPainting(painted, sky);
     return;
   }
-  if (isPaintedReady(painted.view)) {
-    drawPainting(painted, sky);
-  } else {
+  const hasFailed = painted !== null && hasPaintedFailed(painted.view);
+  if (!hasShownPainting || hasFailed || getGlobeShareOnScreen() > 0) {
     drawPlaceWithoutPainting(sky);
+  } else {
+    // The last picture stays until the next one is there, but it is not the one of this place.
+    showSceneName(null);
   }
 }
 

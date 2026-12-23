@@ -5,6 +5,7 @@
 // climate of the place give the view. Without a graphics card the sky shows everywhere: it still looks
 // right with one picture a second.
 
+import { prepareWhenIdle } from "../core/idle.js";
 import { getTestValue } from "../core/test-values.js";
 import {
   hasCoolSummerAt,
@@ -23,7 +24,7 @@ import { getPlaceSunTimes } from "../world/sky/sun.js";
 import { getShownWeatherKind, getTestWeatherKind } from "../world/weather/weather.js";
 import { CITIES, getCityAt } from "./cities/cities.js";
 import { makeViewKeeper } from "./cities/city-rule.js";
-import { hasGraphicsCard, isPaintedReady } from "./painted-pictures.js";
+import { hasGraphicsCard, isPaintedLoaded, isPaintedReady } from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
 import { isLandThere } from "./true-land.js";
 import { desert } from "./views/desert/view.js";
@@ -245,12 +246,13 @@ export function getCityScenes() {
   return { count: city.views.length, index, view: shown };
 }
 
-// Loads the scene after this one when this one is there, so the next click finds it. The first start of a view takes seconds.
+// Loads the scene after this one when all of this one is there and the page has nothing to do, so the next click finds it. The first
+// start of a view takes seconds.
 export function prepareNextScene() {
   const { count, index } = getCityScenes();
   const { views } = cityNow.city;
-  if (isPaintedReady(views[index].view)) {
-    isPaintedReady(views[(index + 1) % count].view);
+  if (isPaintedLoaded(views[index].view)) {
+    prepareWhenIdle(() => isPaintedReady(views[(index + 1) % count].view));
   }
 }
 

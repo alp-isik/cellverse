@@ -2,8 +2,6 @@
 // Barcode, each where it stands on the map, before the wooded hills and the ski jump. An old pine stands beside us.
 // Places are in units, see engine/grid.js.
 
-import { RIVER } from "../../whole/shaders/river.js";
-import { makeLife } from "./life.js";
 import { HORIZON } from "./places.js";
 
 export const ekeberg = {
@@ -15,7 +13,6 @@ export const ekeberg = {
   hasBirds: true,
   // A narrow screen shows the part around this column: the Opera, the Munch museum and the Plaza tower.
   focus: 330,
-  water: RIVER,
   // The dark green blue of the fjord.
   shallow: [0.13, 0.34, 0.44],
   horizon: HORIZON,
@@ -35,5 +32,5 @@ export const ekeberg = {
   lamps: [],
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

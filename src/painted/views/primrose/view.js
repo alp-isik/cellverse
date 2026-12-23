@@ -2,8 +2,6 @@
 // the London Eye, in the order that they have on the map. An old hawthorn stands beside us. Places are in units, see
 // engine/grid.js.
 
-import { STREAM_WATER } from "../../whole/shaders/stream.js";
-import { makeLife } from "./life.js";
 import { HORIZON } from "./places.js";
 
 export const primrose = {
@@ -15,7 +13,6 @@ export const primrose = {
   // A narrow screen shows the part around this column: the path, St Paul's and the Shard.
   focus: 290,
   // There is no water in it, but every view names one.
-  water: STREAM_WATER,
   horizon: HORIZON,
   // The sun comes up behind the roofs.
   skyRow: 138,
@@ -42,5 +39,5 @@ export const primrose = {
     { x: 524, y: 236, radius: 34, power: 0.7 },
     { x: 626, y: 238, radius: 34, power: 0.7 },
   ],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

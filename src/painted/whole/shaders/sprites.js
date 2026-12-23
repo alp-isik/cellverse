@@ -46,6 +46,8 @@ uniform sampler2D uSheet, uFigures, uPalettes, uMask, uPuppets;
 // A mirror image shows only on the pixels of water, for big things that float beside a shore.
 uniform bool uMirrorOnWater;
 uniform float uScale;
+// How big the sheet is in the pixels of the boxes. The first art has a smaller copy of it (see art.js).
+uniform vec2 uSheetSize;
 uniform vec3 uSkyTop;
 
 // A figure holds numbers, and a row of the palettes has their colors. Gives the color of one number, or nothing.
@@ -92,7 +94,7 @@ void main() {
   if (mode == IS_MIRROR && uMirrorOnWater && int(texelFetch(uMask, ivec2(vAt * uScale), 0).r * 255.0 + 0.5) != WATER) discard;
   vec4 own = vec4(0.0);
   // The sheet has its colors in several sizes: how much of it lies under one pixel says which one fits.
-  vec2 size = vec2(isPuppet ? textureSize(uPuppets, 0) : textureSize(uSheet, 0));
+  vec2 size = isPuppet ? vec2(textureSize(uPuppets, 0)) : uSheetSize;
   vec2 right = dFdx(vSheet) / size, down = dFdy(vSheet) / size;
   if (vTurn.z < 0.0) {
     vec2 at = vSheet;
