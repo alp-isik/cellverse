@@ -108,4 +108,4 @@ How to make one: [painted-views.md](painted-views.md).
 - The 2 pages of the menu lie on top of each other in one grid cell, so the menu keeps its height.
 - A chosen scene starts to load at the click, and the old picture stays until the new one is there (`keepUntilReady` in `painted-scenes.js`). Until then its small picture and the number between the arrows breathe.
 - Values the browser saved can be old or broken, so `core/storage.js` checks each one.
-- The saved values keep their old names (`pixel-window-*`, `digital-clock-*`, `cellverse-painted`): a rename must move the values, or settings are lost.
+- The saved values keep their old names (`pixel-window-*`, `digital-clock-*`, `cellverse-*`): a rename must move the values, or settings are lost. The browser keeps them for the host, not for the folder, so they came along to the new address.

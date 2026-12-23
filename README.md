@@ -1,10 +1,10 @@
 # Postcard Earth
 
-[![Tests](https://github.com/alp-isik/cellverse/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/cellverse/actions/workflows/test.yml)
+[![Tests](https://github.com/alp-isik/postcard-earth/actions/workflows/test.yml/badge.svg)](https://github.com/alp-isik/postcard-earth/actions/workflows/test.yml)
 
-A quiet window to a real place, as it is right now: its light, weather, season, sun, moon and stars, in painted pixel art.
+A quiet window to a real place, as it is right now: painted views of real cities, with their true time, light, weather and season.
 
-**Live:** [alp-isik.github.io/cellverse](https://alp-isik.github.io/cellverse/)
+**Live:** [alp-isik.github.io/postcard-earth](https://alp-isik.github.io/postcard-earth/)
 
 ![Oslo from Aker Brygge, Ekeberg and Bjørvika, by day, at night and in the snow](media/oslo.jpg)
 
@@ -33,8 +33,8 @@ Plain JavaScript, WebGL 2 and canvas, with Vite. No framework. Python tools for 
 You need [Node.js](https://nodejs.org/) 22 (22.12 or newer), 24 or newer.
 
 ```bash
-git clone https://github.com/alp-isik/cellverse.git
-cd cellverse
+git clone https://github.com/alp-isik/postcard-earth.git
+cd postcard-earth
 npm install
 npm start
 ```

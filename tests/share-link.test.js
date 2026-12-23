@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { findLinkPlace, getShareLink } from "../src/place/share-link.js";
 
-const PAGE = new URL("https://example.org/cellverse/?city=Oslo&hour=3&quality=pixel#top");
+const PAGE = new URL("https://example.org/postcard-earth/?city=Oslo&hour=3&quality=pixel#top");
 const PARIS = { name: "Paris", country: "France", latitude: 48.85, longitude: 2.35 };
 const PARIS_IN_TEXAS = {
   name: "Paris",
@@ -28,13 +28,13 @@ describe("the link of a place", () => {
   it("has the city and where it is, and nothing that was picked", () => {
     const place = { ...PARIS_IN_TEXAS, city: PARIS_IN_TEXAS, isSearchedCity: true };
     expect(getShareLink(place, PAGE)).toBe(
-      "https://example.org/cellverse/?city=Paris&near=33.66,-95.56",
+      "https://example.org/postcard-earth/?city=Paris&near=33.66,-95.56",
     );
   });
 
   it("is only the page at the own place", () => {
     const own = { latitude: 60.39, longitude: 5.32, city: PARIS, isSearchedCity: false };
-    expect(getShareLink(own, PAGE)).toBe("https://example.org/cellverse/");
+    expect(getShareLink(own, PAGE)).toBe("https://example.org/postcard-earth/");
   });
 
   it.each([

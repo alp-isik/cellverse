@@ -2,9 +2,9 @@
 
 A quiet window to a real place, as it is right now: painted landscapes with the real time, sun, moon, weather and season of any place, and one small menu. Plain HTML, CSS and JavaScript modules, run with Vite.
 
-**Goal:** a world as true to life as pixel art allows, that is easy to pick up again: clear code, one rule for each job.
+**Goal:** a world as true to life as a painting allows, that is easy to pick up again: clear code, one rule for each job.
 
-The name on the page and in the docs is Postcard Earth. The repo, the address, `package.json` and the storage keys keep the old name, Cellverse, until version 1 goes live (`PLAN.md`).
+The app was called Cellverse until 2026-12-23. Two storage keys keep that name, so nobody loses what the browser saved (`docs/code-notes.md`), and the old address sends people on (the repo `alp-isik.github.io`).
 
 | Where                    | What                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------- |

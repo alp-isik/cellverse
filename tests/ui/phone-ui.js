@@ -89,6 +89,16 @@ describe("the hint of the first visit", () => {
     assert.equal(await page.isVisible("#first-hint"), false);
   });
 
+  // The key of a save from before the app had its new name.
+  it("is not there for a visitor who saw it on the page with the old name", async () => {
+    await openPage("");
+    await page.evaluate(() => localStorage.setItem("cellverse-first-hint-seen", "yes"));
+    await page.goto(getServerUrl());
+    await page.waitForSelector("html.globe-shown");
+    await page.waitForTimeout(500);
+    assert.equal(await page.isVisible("#first-hint"), false);
+  });
+
   it("says Click for a mouse, and is not there with a value in the address", async () => {
     await openPage("");
     await page.waitForSelector("#first-hint");

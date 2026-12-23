@@ -1,6 +1,10 @@
 # Devlog
 
-How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
+How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and is Postcard Earth since 2026-12-23.
+
+## 2026-12-23: One name everywhere
+
+- The repo and the address have the name of the app now: [alp-isik.github.io/postcard-earth](https://alp-isik.github.io/postcard-earth/). An old link still opens its place, and what the browser saved is still there.
 
 ## 2026-12-23: Only the painted cities on the globe
 

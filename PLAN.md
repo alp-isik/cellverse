@@ -21,7 +21,7 @@ Finished on 31 January 2027. The painted world is on `main` and live since 23 De
   - [ ] The next paintings of Damstredet and Sognsvann: look at them in fog too, in summer and in winter. No gutter, pipe or chimney may be paler than its house, and no dark blob may stand in the wood behind the birches.
   - [ ] More cities, [one scene each](docs/places.md).
 - [ ] **3. Check on a real phone:** the round buttons, the menu, the search and the title.
-- [ ] **4. Live.** "Finished" in the README. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json`, the badge, the link tags in `index.html` and the paths in `public/404.html` change with them (`tests/link-tags.test.js` finds one that is forgotten). GitHub Pages does not forward the old address, so a small page there sends people on.
+- [ ] **4. Live.** "Finished" in the README.
 
 ## Ideas for later
 
@@ -47,7 +47,7 @@ One at a time, and only when it is as good as the rest.
 
 ### The app
 
-- **The name is Postcard Earth** (2026-12-22). Until version 1 goes live, the repo, the address and the package keep the name Cellverse.
+- **The name is Postcard Earth** (2026-12-22), also of the repo, the address and the package (2026-12-23), and no longer only from version 1 on: two names at the same time confuse people. GitHub Pages does not forward the old address, `/cellverse/`, so a page in the repo `alp-isik.github.io` sends each old link on.
 - **The icon is a postage stamp with the Earth on it** (2026-12-23): it says the name in one picture, and it is clear at 32 pixels. It is the same in the tab, on a phone and at every hour: half of its globe is day and half is night already.
 - **No people, no big animals, no game, no full 3D world** in version 1. The places are beautiful when they are empty, and one figure that walks wrong spoils the picture. A boat, a light in a window or a bird may stay when it holds as a film.
 - **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself. The very first visit has one line that says how to go to a city, and the rotate hint waits for the first scene: never 2 hints at a time.
