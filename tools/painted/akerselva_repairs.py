@@ -1,7 +1,7 @@
 """What the painter of the falls of the Akerselva got wrong, put right in both paintings before the masks are made (see
-akerselva_painting.py). The bridge ended in the air beside the brick house. Now it lands on a quay of granite, as the real
-Beierbrua does on both banks: the quay stands on the rock, and its rail goes on along the path beside the house. At the right the
-rail goes on along the path too. Places are pixels of the sheet."""
+akerselva_painting.py). The bridge ended in the air beside the brick house. Now a pier of granite stands on the rock between the
+2 falls, and a second, shorter span goes on from it over the left fall, until the log house hides it. So a person can walk from
+the red house to the mill. At the right the rail goes on along the path too. Places are pixels of the sheet."""
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -11,18 +11,25 @@ from painted_pieces import GREY
 
 # The good stones: the wall at the right bank, under the end of the bridge.
 WALL = (1042, 477, 1120, 519)
-# The quay at the left: its box, and the edge of the rock that it stands on.
+# The pier: its box, and the edge of the rock that it stands on.
 QUAY = (532, 470, 650, 526)
 ROCK_EDGE = [(532, 525), (541, 521), (560, 518), (577, 516), (600, 513), (618, 509), (650, 506)]
-# The beam lies on the quay: its first column, and its lower edge.
+# The first beam lies on the pier: its first column, and its lower edge.
 BEAM_START, BEAM_FOOT = 617, 495
+# The second beam: from the wall of the log house to the middle of the pier. It is the end of the first one, the other way round.
+SPAN = (457, 469, 552, 495)
+# There the foot of a post came along: wood from beside it goes over it.
+OLD_FOOT = (470, 469, 480, 474, 482, 469)
+# Its shadow on the leaves right under it, and on the edge of the water: rows, and how much light is left.
+SHADOW = [(495, 0.55), (506, 1), (512, 1), (513, 0.74), (518, 0.86), (524, 1)]
 # The path at the right is as high as the deck, so the wall there gets a layer of stones more.
 COPING = (1042, 470, 1121, 478)
 # The rail of the bridge goes on: its rows of iron with their colors, from where to where, and the columns of the posts.
+# The grass of the low roof hides its left end.
 IRON, IRON_LIGHT = (28, 32, 36), (60, 66, 70)
 BARS = [(450, 451, IRON_LIGHT), (451, 453, IRON), (458, 460, IRON)]
 POST_TOP, POST_FOOT = 447, 471
-RAILS = [(534, 617, (534, 575)), (1042, 1118, (1079, 1115))]
+RAILS = [(474, 617, (493, 534, 575)), (1042, 1118, (1079, 1115))]
 # The water left of the quay came over the dam 4 rows higher than the rest.
 LOW_WATER = [(459, 510, 540, 525, 459, 506), (459, 506, 540, 510, 459, 502)]
 # The log house had a door over a bare wall, with no step before it. The real one has none on this side: its logs go on there,
@@ -46,7 +53,8 @@ def repair(rgb):
     take_out_dust(rgb)
     copy_over(rgb, LOW_WATER)
     copy_over(rgb, DOOR)
-    build_quay(rgb)
+    build_pier(rgb)
+    lay_second_beam(rgb)
     raise_wall(rgb)
     for left, right, posts in RAILS:
         go_on_with_rail(rgb, left, right, posts)
@@ -62,7 +70,7 @@ def take_out_dust(rgb):
     part[is_dot] = np.asarray(soft, float)[is_dot]
 
 
-def build_quay(rgb):
+def build_pier(rgb):
     left, top, right, bottom = QUAY
     stones = rgb[box(*WALL)]
     # The second part starts at another stone, so nobody sees the same wall twice.
@@ -73,17 +81,26 @@ def build_quay(rgb):
     tall[:, 1:3] *= 1.12
     y, x = np.mgrid[top:bottom, left:right]
     # Under the beam it is dark.
-    under = (x >= BEAM_START) & (y >= BEAM_FOOT)
+    under = ((x >= BEAM_START) | (x < SPAN[2])) & (y >= BEAM_FOOT)
     tall = np.where(under[..., None], tall * np.interp(y, [495, 507], [0.4, 0.72])[..., None], tall)
     beam = (x >= BEAM_START) & (y < BEAM_FOOT)
     here = rgb[box(*QUAY)]
     edge = np.interp(x, *zip(*ROCK_EDGE, strict=True))
-    # No water runs between the quay and its rock.
+    # No water runs between the pier and its rock.
     is_water = (y < edge + 9) & (here[..., 2] > here[..., 0] - 12) & (here @ GREY > 60)
     own = ((y < edge) | is_water) & ~beam
     # The moss of the rock hangs before the lowest stones.
     is_moss = (y > 505) & (here[..., 1] > here[..., 2] + 40) & (here @ GREY < 150) & (x > 590)
     rgb[box(*QUAY)] = np.where((own & ~is_moss)[..., None], tall, here)
+
+
+def lay_second_beam(rgb):
+    left, top, right, bottom = SPAN
+    rgb[box(*SPAN)] = rgb[box(BEAM_START, top, BEAM_START + right - left, bottom)][:, ::-1].copy()
+    copy_over(rgb, [OLD_FOOT])
+    rows, light = zip(*SHADOW, strict=True)
+    low = box(left, bottom, QUAY[0], rows[-1])
+    rgb[low] *= np.interp(np.arange(bottom, rows[-1]), rows, light)[:, None, None]
 
 
 def raise_wall(rgb):
