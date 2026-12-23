@@ -44,14 +44,12 @@ describe("the words of the weather", () => {
     expect(WEATHER_WORDS.cloudy).toBe("Partly cloudy");
   });
 
-  it("are the same on the buttons of the menu, where a storm is short", () => {
+  it("are the same on the buttons of the menu", () => {
     const html = readFileSync("index.html", "utf8");
     for (const kind of KINDS) {
       // The text after the icon of the button.
       const [, text] = html.match(new RegExp(`data-weather="${kind}".*?</svg>([^<]*)<`, "s"));
-      expect(text.trim().replace(/\s+/g, " ")).toBe(
-        kind === "storm" ? "Storm" : WEATHER_WORDS[kind],
-      );
+      expect(text.trim().replace(/\s+/g, " ")).toBe(WEATHER_WORDS[kind]);
     }
   });
 });

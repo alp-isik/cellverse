@@ -12,7 +12,7 @@ import {
   getTestWeatherKind,
 } from "../world/weather/weather.js";
 
-// As people say them. The Weather row in the menu has the same words, only shorter for a thunderstorm: Storm.
+// As people say them. The Weather row in the menu has the same words.
 export const WEATHER_WORDS = {
   clear: "Clear",
   cloudy: "Partly cloudy",
@@ -20,7 +20,7 @@ export const WEATHER_WORDS = {
   fog: "Fog",
   rain: "Rain",
   snow: "Snow",
-  storm: "Thunderstorm",
+  storm: "Storm",
   hail: "Hail",
 };
 

@@ -170,7 +170,7 @@ describe("refreshWeather", () => {
 
   it("shows hail for a thunderstorm with hail (WMO codes 96 and 99), and a storm without it", async () => {
     const expected = [
-      { code: 95, kind: "storm", words: "Thunderstorm" },
+      { code: 95, kind: "storm", words: "Storm" },
       { code: 96, kind: "hail", words: "Hail" },
       { code: 99, kind: "hail", words: "Hail" },
     ];
