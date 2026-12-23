@@ -96,11 +96,20 @@ export function makeLife({ stage, art, screen }) {
   const puppets = makePuppets({ stage, art, screen, horizon: HORIZON, eye: EYE });
   const visitors = makeHillVisitors();
 
-  // The sails turn around the axle as far as the wind goes. In a storm the miller stops them.
+  // The sails turn around the axle as far as the wind goes. In a storm the miller stops them: they hold still where they are,
+  // and later go on from there.
+  const mill = { stoppedAt: null, lost: 0 };
   function drawMill({ time, windTravel, weather }) {
     const now = time % DAY_SECONDS;
     const gusts = 0.6 * Math.sin(now / 7) + 0.35 * Math.sin(now / 3.1);
-    const turn = weather.isStormy ? 0 : (windTravel * SAIL_SPEED + gusts) % (2 * Math.PI);
+    const wound = windTravel * SAIL_SPEED + gusts;
+    if (weather.isStormy) {
+      mill.stoppedAt ??= wound;
+    } else if (mill.stoppedAt !== null) {
+      mill.lost += wound - mill.stoppedAt;
+      mill.stoppedAt = null;
+    }
+    const turn = ((mill.stoppedAt ?? wound) - mill.lost) % (2 * Math.PI);
     const { units } = stage.pieces.sails;
     // A sprite turns around the middle of its lower edge.
     stage.add({

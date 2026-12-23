@@ -4,7 +4,7 @@ The title, the menu, the keys and the values in the address. What the app shows:
 
 ## The title
 
-The place, the time and the weather stand in the lower left corner, like the caption of a postcard. When a scene comes, its name shows over them for 8 seconds, and a move, a tap or a key brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place to search a city. **Go to my location** in that box does the same as the round button.
+The time stands in the lower left corner, and under it the place and the weather. When a scene comes, its name takes the line of the place for 8 seconds. The first move, tap or key after a rest brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place to search a city. **Go to my location** in that box does the same as the round button.
 
 A first visit opens on the globe. The next ones open on the scene.
 

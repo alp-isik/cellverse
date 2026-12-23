@@ -179,6 +179,10 @@ vec2 windPush(vec2 u) {
   return vec2(across, down);
 }
 bool isPlant(int kind) { return kind == LEAF || kind == CROWN || kind == TWIG || kind == GRASS || kind == FLOWER || kind == NEEDLE; }
+// A ship that is a part of the painting rides on the water: how far it has moved to the side and down, in units, how far it leans
+// (units to the side for each unit up), and the row where it lies in the water. All 0: the view has none. The mask says what belongs to it,
+// like the sway of a plant: 1 is the ship, and its ropes have less.
+uniform vec4 uAfloat;
 // How loose something is, from 0 to 1. The mask says it for what is close. Every other plant moves a bit too, the less the
 // farther away it is.
 float looseAt(ivec2 at) {
@@ -187,13 +191,25 @@ float looseAt(ivec2 at) {
   if (isFluid(kind)) return 0.0;
   float own = texelFetch(uMore, at, 0).r;
   if (kind == WINDOW && hasSorts()) return 0.0;
-  if (!isPlant(kind)) return own;
+  // The wind does not bend a ship.
+  if (!isPlant(kind)) return uAfloat.w > 0.0 ? 0.0 : own;
   float least = kind == NEEDLE ? 0.34 : kind == GRASS ? 0.42 : kind == FLOWER ? 0.6 : 0.66;
   return max(own, least * clamp(0.95 / sqrt(awayOf(mask.g)), 0.1, 1.0));
+}
+float afloatAt(ivec2 at) {
+  int kind = materialAt(at);
+  return isFluid(kind) || isPlant(kind) ? 0.0 : texelFetch(uMore, at, 0).r;
 }
 // Where the pixel that shows here comes from, in pixels of the art: the wind moved it. Behind a leaf that moved away, the
 // land behind it shows.
 vec2 swayed(vec2 at, vec2 u) {
+  if (uAfloat.w > 0.0) {
+    vec2 ride = vec2(uAfloat.x + uAfloat.z * (uAfloat.w - u.y), uAfloat.y) * uScale;
+    float share = max(afloatAt(onArt(ivec2(at))), afloatAt(onArt(ivec2(at - ride))));
+    vec2 from = at - ride * share;
+    // The water closes over the hull.
+    if (share > 0.0) return isFluid(materialAt(onArt(ivec2(from)))) ? at : from;
+  }
   // Bare twigs catch less of it.
   vec2 push = windPush(u) * uScale * (uHasLooseTwigs ? 1.0 - 0.45 * min(1.0, uFallen) : 1.0);
   float loose = max(looseAt(onArt(ivec2(at))), looseAt(onArt(ivec2(at - push * 0.6))));

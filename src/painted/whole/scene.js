@@ -266,6 +266,7 @@ export async function makeWholeScene(view, { quality, canvas, signal }) {
       uWisps: [0, 1],
       uRays: [0, 0, 0, 1],
       uShade: [0, 0],
+      uAfloat: [0, 0, 0, 0],
       uSwell: 1,
       uWaveTime: time,
       uSand: view.sand ?? NO_COLOR,

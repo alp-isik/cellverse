@@ -1,185 +1,51 @@
-// The weather icon next to the temperature under the clock: a small pixel picture for each kind of
-// weather, drawn on its own canvas (#weather-icon). At night, a clear sky shows the moon in its phase.
+// The weather icons, beside the words in the title and in the menu: thin lines in the color of the text, one path for each
+// on a field of 24 x 24. title.css has their size and how thick the lines are.
 
-import { getMoonLight, isMoonLitOnRight } from "../world/sky/moon.js";
+const CLOUD = "M7 17.8h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.2a3.85 3.85 0 0 0 .8 7.6Z";
+// The cloud of the weather that falls: higher, so there is room under it.
+const HIGH_CLOUD = "M7 14.5h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 6.9a3.85 3.85 0 0 0 .8 7.6Z";
+// With a gap in its lower edge for the lightning.
+const OPEN_CLOUD = "M15.8 14.5H17a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 6.9a3.85 3.85 0 0 0 .8 7.6h1.2";
+// The cloud in front of the sun or the moon.
+const LOW_CLOUD = "M9.2 20.8h8.1a3.4 3.4 0 0 0 .5-6.76 5 5 0 0 0-9.5.3A3.25 3.25 0 0 0 9.2 20.8Z";
 
-// One character per pixel, up to 11 wide and 7 tall: Y is the sun's bright middle, y its edge and rays, m the lit moon, d the dark
-// part of the moon, w a white cloud, g its grey underside, b rain, s snow and hail, and z a lightning bolt.
-const WEATHER_ICON_COLORS = {
-  Y: "#ffe27a",
-  y: "#f5b93a",
-  m: "#f2ecd8",
-  d: "#5c6478",
-  w: "#ffffff",
-  g: "#b9c3cf",
-  b: "#6fb3f0",
-  s: "#ffffff",
-  z: "#ffd84a",
+export const WEATHER_ICONS = {
+  sun: "M16.2 12a4.2 4.2 0 1 1-8.4 0 4.2 4.2 0 0 1 8.4 0ZM12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4",
+  moon: "M20 14.3A8.3 8.3 0 1 1 9.7 4a6.6 6.6 0 0 0 10.3 10.3Z",
+  sunAndCloud: `${LOW_CLOUD}M5.2 11.7a3.7 3.7 0 1 1 6.6-3.2M8.6 2.6v1.4M2 9.2h1.4M3.9 4.6l1 1M13.3 4.6l-1 1`,
+  moonAndCloud: `${LOW_CLOUD}M5.6 13A5 5 0 0 1 8.3 3.8a4.2 4.2 0 0 0 4.4 5.3`,
+  cloud: CLOUD,
+  fog: `${HIGH_CLOUD}M4.5 18h10.8M18.3 18h1.2M7.5 21.3h9.8`,
+  rain: `${HIGH_CLOUD}M8.6 17.8l-1.2 3.4M12.6 17.8l-1.2 3.4M16.6 17.8l-1.2 3.4`,
+  snow: "M12 2.8v18.4M20 7.4 4 16.6M4 7.4l16 9.2M9.4 4.8 12 7.4l2.6-2.6M16.9 6.1 16 9.7l3.5 1M19.5 13.3l-3.5 1 .9 3.6M14.6 19.2 12 16.6l-2.6 2.6M7.1 17.9l.9-3.6-3.5-1M4.5 10.7l3.5-1-.9-3.6",
+  lightning: `${OPEN_CLOUD}M12.9 11.6l-2.8 4.6h3.8l-2.8 4.8`,
+  hail: `${HIGH_CLOUD}M8.35 18a.45.45 0 1 1-.9 0 .45.45 0 0 1 .9 0ZM12.45 20.6a.45.45 0 1 1-.9 0 .45.45 0 0 1 .9 0ZM16.55 18a.45.45 0 1 1-.9 0 .45.45 0 0 1 .9 0Z`,
 };
 
-// The icon canvas is this big, in pixels. Narrower icons stand at its left.
-const ICON_WIDTH = 11;
-const ICON_HEIGHT = 7;
-
-// A cloud with falling things under it: rain, snow, hail or lightning.
-// prettier-ignore
-const SMALL_CLOUD = [
-  "..www....",
-  ".wwwwww..",
-  "wwwwwwwww",
-  ".ggggggg.",
-];
-
-// prettier-ignore
-const WEATHER_ICONS = {
-  sun: [
-    "...y...",
-    ".y.Y.y.",
-    "..YYY..",
-    "yYYYYYy",
-    "..YYY..",
-    ".y.Y.y.",
-    "...y...",
-  ],
-  // A few clouds: the sun at the top right, half behind a cloud. It is 11 wide, so the sun shows.
-  cloudy: [
-    ".......yYy.",
-    "......yYYYy",
-    "...ww.yYYYy",
-    "..wwwwwwYy.",
-    ".wwwwwwwww.",
-    "wwwwwwwwwww",
-    ".ggggggggg.",
-  ],
-  // A few clouds at night: a round moon at the top right, half behind the cloud, like the sun by day.
-  cloudyNight: [
-    ".......mmm.",
-    "......mmmmm",
-    "...ww.mmmmm",
-    "..wwwwwwmm.",
-    ".wwwwwwwww.",
-    "wwwwwwwwwww",
-    ".ggggggggg.",
-  ],
-  overcast: [
-    ".........",
-    "...www...",
-    ".wwwwwww.",
-    "wwwwwwwww",
-    "wwwwwwwww",
-    ".ggggggg.",
-    ".........",
-  ],
-  rain: [
-    ...SMALL_CLOUD,
-    "..b..b..b",
-    ".b..b..b.",
-    "b..b..b..",
-  ],
-  snow: [
-    ...SMALL_CLOUD,
-    ".s....s..",
-    "sss..sss.",
-    ".s....s..",
-  ],
-  storm: [
-    ...SMALL_CLOUD,
-    "....zz...",
-    "...zz....",
-    "....z....",
-  ],
-  hail: [
-    ...SMALL_CLOUD,
-    ".s...s...",
-    "...s...s.",
-    ".s...s...",
-  ],
-  fog: [
-    ".gggggg..",
-    ".........",
-    "..ggggggg",
-    ".........",
-    "gggggggg.",
-    ".........",
-    "..gggggg.",
-  ],
+// The icon of each kind of weather (WEATHER_LOOKS in world/weather/weather.js), by day and at night.
+const KIND_ICONS = {
+  clear: { day: "sun", night: "moon" },
+  cloudy: { day: "sunAndCloud", night: "moonAndCloud" },
+  overcast: { day: "cloud", night: "cloud" },
+  fog: { day: "fog", night: "fog" },
+  rain: { day: "rain", night: "rain" },
+  snow: { day: "snow", night: "snow" },
+  storm: { day: "lightning", night: "lightning" },
+  hail: { day: "hail", night: "hail" },
 };
 
-// The moon icon is as tall as the other icons.
-const MOON_ICON_SIZE = ICON_HEIGHT;
-const MOON_ICON_RADIUS = 3.4;
+export const WEATHER_ICON_KINDS = Object.keys(KIND_ICONS);
 
-// The moon icon for a moon phase (see moon.js): the lit part in m and the dark part in d. Like the
-// moon in the sky, each row has the same lit share, on the side isMoonLitOnRight picks.
-function makeMoonIcon(phase) {
-  const litShare = getMoonLight(phase);
-  const middle = MOON_ICON_SIZE / 2;
-  const rows = [];
-  for (let y = 0; y < MOON_ICON_SIZE; y++) {
-    const dy = y + 0.5 - middle;
-    const halfWidth = Math.sqrt(Math.max(0, MOON_ICON_RADIUS * MOON_ICON_RADIUS - dy * dy));
-    let row = "";
-    for (let x = 0; x < MOON_ICON_SIZE; x++) {
-      const dx = x + 0.5 - middle;
-      // Where the pixel is in its row: 0 at the left edge of the moon, 1 at the right edge.
-      const placeInRow = (dx + halfWidth) / (2 * halfWidth);
-      let isLit = placeInRow <= litShare;
-      if (isMoonLitOnRight(phase)) {
-        isLit = placeInRow >= 1 - litShare;
-      }
-      if (Math.abs(dx) > halfWidth) {
-        row += ".";
-      } else if (isLit) {
-        row += "m";
-      } else {
-        row += "d";
-      }
-    }
-    rows.push(row);
-  }
-  return rows;
+// The name of the icon in WEATHER_ICONS.
+export function getWeatherIconName(kind, isNight) {
+  return KIND_ICONS[kind][isNight ? "night" : "day"];
 }
 
-// The kinds of weather that have an icon. The test sheet (?icons, see test-sheets.js) shows them all.
-export const WEATHER_ICON_KINDS = [
-  "clear",
-  "cloudy",
-  "overcast",
-  "rain",
-  "snow",
-  "storm",
-  "hail",
-  "fog",
-];
-
-// The icon for a kind of weather. At night, the sun gives way to the moon in its phase, and behind
-// a few clouds to a round moon.
-function getWeatherIcon(kind, isNight, moonPhase) {
-  if (kind === "clear") {
-    if (isNight) {
-      return makeMoonIcon(moonPhase);
-    }
-    return WEATHER_ICONS.sun;
+// Shows the icon in an <svg class="weather-icon"> that has one <path>.
+export function showWeatherIcon(svg, kind, isNight) {
+  const name = getWeatherIconName(kind, isNight);
+  if (svg.dataset.icon !== name) {
+    svg.dataset.icon = name;
+    svg.firstElementChild.setAttribute("d", WEATHER_ICONS[name]);
   }
-  if (kind === "cloudy" && isNight) {
-    return WEATHER_ICONS.cloudyNight;
-  }
-  return WEATHER_ICONS[kind];
-}
-
-export function drawWeatherIcon(iconCanvas, kind, isNight, moonPhase) {
-  iconCanvas.width = ICON_WIDTH;
-  iconCanvas.height = ICON_HEIGHT;
-  const iconCtx = iconCanvas.getContext("2d");
-  const rows = getWeatherIcon(kind, isNight, moonPhase);
-  iconCtx.clearRect(0, 0, iconCanvas.width, iconCanvas.height);
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      const color = WEATHER_ICON_COLORS[row[x]];
-      if (color !== undefined) {
-        iconCtx.fillStyle = color;
-        iconCtx.fillRect(x, y, 1, 1);
-      }
-    }
-  });
 }

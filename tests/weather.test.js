@@ -13,7 +13,10 @@ import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
 
 // The weather line of a screen reader, as in index.html, so the weather can show.
-document.body.insertAdjacentHTML("beforeend", '<span id="weather-text"></span>');
+document.body.insertAdjacentHTML(
+  "beforeend",
+  '<span id="weather-line"><svg class="weather-icon"><path></path></svg></span><span id="weather-text"></span>',
+);
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 const TOKYO = { latitude: 35.69, longitude: 139.69 };

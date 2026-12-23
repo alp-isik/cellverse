@@ -18,6 +18,7 @@ const PAGE_HTML = `
       <span id="city-message" role="status"></span>
     </form>
   </div>
+  <span id="weather-line"><svg class="weather-icon"><path></path></svg></span>
   <span id="weather-text"></span>`;
 
 const CITIES = {

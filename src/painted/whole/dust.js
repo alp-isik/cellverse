@@ -12,14 +12,14 @@ export function drawTrail(
   stage,
   floor,
   { x, foot, side, amount, dry, seconds, brown = 1 },
-  { getWind },
+  { windSide = 1, getWind },
 ) {
   const meter = floor.getMeter(foot);
   for (let i = 0; i < 5; i++) {
     const age = (seconds * 0.9 + i / 5) % 1;
     stage.add({
       piece: i % 2 === 0 ? "cloudSoft" : "cloudRagged",
-      x: x - side * (4 + 2.4 * meter * age * amount) + 14 * getWind(x) * age,
+      x: x - side * (4 + 2.4 * meter * age * amount) + 14 * windSide * getWind(x) * age,
       foot: foot + 0.8 - 0.35 * meter * age,
       far: floor.getFar(foot) - 0.004,
       mode: MODE.smoke,
@@ -31,9 +31,10 @@ export function drawTrail(
 }
 
 // x: where it starts. It lasts DEVIL_SECONDS and goes with the wind.
-export function drawDustDevil(stage, floor, { x: start, foot, seconds }, { getWind }) {
+export function drawDustDevil(stage, floor, { x: start, foot, seconds }, now) {
+  const { time, windSide = 1, getCarry } = now;
   const meter = floor.getMeter(foot);
-  const x = start + seconds * (2 + 5 * getWind(300));
+  const x = start + 2 * windSide * seconds + 5 * getCarry(300, time - seconds);
   const alpha = clamp(Math.min(seconds, DEVIL_SECONDS - seconds) / 5);
   for (let i = 0; i < 22; i++) {
     const share = i / 21;

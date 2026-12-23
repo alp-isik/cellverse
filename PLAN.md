@@ -9,13 +9,12 @@ Open work, ideas and decisions. Done work goes to the [devlog](devlog/README.md)
 Finished and live on 31 January 2027. All of it is built on the branch `painted`.
 
 - [ ] **1. The painted places hold as a film,** at every hour, season and weather. What still moves wrong after 2 tries goes out.
-  - [ ] Watch each view for 20 seconds at real speed. Not seen yet: the harbour, the savanna, the oasis, the steppe, the high dry land and the tundra, and most views at night, in storm and in hail.
   - [ ] Compare with a film of the real thing: mist, a waterfall, rain on a lake, snow, smoke, a brook. London and Oslo too, also on a real phone.
-  - [ ] The big ship of the harbour lies like a rock, the train of the steppe slides, the ice of the tundra is not checked in motion, the far sea of the fjord is grey at dusk.
+  - [ ] The waves of the beach stay small and bright turquoise in a storm.
+  - [ ] The fishing boat of the fjord lies at its jetty. It sails again when it is painted in more directions: with 5, a turn shows 2 boats at once.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
   - [ ] Look at each far skyline in the painted views at noon, dusk, night and in rain. Only 15 of 33 were looked at there. Snow lies on them only in the sky view.
   - [ ] Sounds: quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
-  - [ ] Weather: small crumbs hang around some far clouds. Hail does not bounce. The kite, the flag over Parliament and the waves do not turn with the wind.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
   - [ ] London: the tide of the Thames shows 3 of its 7 meters.
@@ -35,7 +34,7 @@ One at a time, and only when it is as good as the rest.
 - **People and animals,** one kind at a time, birds first. They are painted, and rest (`src/painted/resting.js`).
 - **More true lands:** a warm park, fields and farms, a river, rice on a plain, a taiga, a desert at the sea, red rock with cactus, a savanna outside Africa, a cool green highland. Houses that fit the country, for the views that show one village everywhere.
 - **The weather of the shown date:** past weather for a past day, the climate for a later one.
-- **More weather:** a rainbow opposite a low sun, sleet, freezing rain. A tide outside London.
+- **More weather:** a rainbow opposite a low sun, sleet, freezing rain, each with its word and its icon in the title. Drizzle shows as "Rain" now. A tide outside London.
 - **The globe:** a click anywhere, borders, a flight after a city search. The real clouds of now: that needs a service.
 - **A faster start:** the first start of a view takes about 4 seconds on a Windows PC, where the graphics card starts the program of the water slowly. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.

@@ -72,7 +72,16 @@ describe("the title", () => {
         }
         const weather = await getBox("weather-line");
         assert.ok(weather.x + weather.width <= button.x, "the weather reaches the menu button");
-        assert.ok(place.y + place.height <= clock.y, "the place covers the time");
+        assert.ok(place.y >= clock.y + clock.height, "the place covers the time");
+        assert.ok(
+          weather.y + weather.height <= viewport.height,
+          "the weather ends under the screen",
+        );
+        const isBeside = weather.x >= place.x + place.width;
+        assert.ok(
+          isBeside || weather.y >= place.y + place.height - 10,
+          "the weather covers the place",
+        );
       }
     });
 
@@ -104,22 +113,35 @@ describe("the title", () => {
     await waitForSeconds("1");
   });
 
-  it("keeps AM and PM away from the weather", async () => {
-    await openPage("?hour=9&weather=clear&temperature=3", {
-      viewport: { width: 1280, height: 720 },
+  it("puts the place, the icon and the words of the weather on one line", async () => {
+    await openPage("?hour=12&weather=overcast&temperature=3", {
+      viewport: { width: 1440, height: 900 },
     });
-    await importInPage("/src/ui/visitor-format.js", 'module.setTimeFormat("12h")');
-    await page.waitForFunction(() => document.getElementById("time-period").textContent !== "");
-    const gap = await page.evaluate(() => {
-      const getEdges = (id) => {
-        const range = document.createRange();
-        range.selectNodeContents(document.getElementById(id));
-        return range.getBoundingClientRect();
-      };
-      return getEdges("weather-line").left - getEdges("time-period").right;
+    await page.waitForFunction(() => document.getElementById("weather-words").textContent !== "");
+    assert.equal(await page.textContent("#weather-words"), "Cloudy 3°C");
+    const getMiddle = async (selector) => {
+      const box = await page.locator(selector).boundingBox();
+      return box.y + box.height / 2;
+    };
+    const middle = await getMiddle("#weather-words");
+    assert.ok(Math.abs((await getMiddle("#place-line")) - middle) < 0.5);
+    assert.ok(Math.abs((await getMiddle("#weather-line .weather-icon")) - middle) < 1.5);
+  });
+
+  it("ends a long place in dots, and gives a finger the whole line of the place", async () => {
+    await openPage("?hour=12&weather=storm&temperature=-12", {
+      viewport: { width: 360, height: 640 },
     });
-    assert.ok(gap >= 6, `${gap} pixels`);
-    await importInPage("/src/ui/visitor-format.js", 'module.setTimeFormat("24h")');
+    const name = "San Fernando del Valle de Catamarca, Argentina";
+    await importInPage("/src/place/place.js", "module.place.name = value;", name);
+    await page.waitForFunction(() =>
+      document.getElementById("place-text").textContent.startsWith("San Fernando"),
+    );
+    await page.waitForTimeout(1000);
+    const place = await getBox("place");
+    const button = await getBox("globe-button");
+    assert.ok(place.x + place.width <= button.x, "the place reaches the globe button");
+    assert.ok(place.height >= 28 && place.height < 44, `${place.height} pixels: more than 1 line`);
   });
 
   it("gives every digit the same room, so the time stays as wide in every minute", async () => {
