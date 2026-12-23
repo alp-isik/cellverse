@@ -16,8 +16,12 @@ export function getTestValue(name) {
   return parsedParams.get(name);
 }
 
-// Changes one value in the address without reloading the page. null removes it.
+// Changes one value in the address without reloading the page. null removes it. A browser stops a page that changes its address
+// too often, so nothing happens when the value is the same.
 export function setTestValue(name, value) {
+  if (getTestValue(name) === value) {
+    return;
+  }
   const params = new URLSearchParams(window.location.search);
   if (value === null) {
     params.delete(name);
