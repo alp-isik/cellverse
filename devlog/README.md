@@ -2,6 +2,15 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: Leaves, ropes and rocks with clean edges
+
+![Before and after: the leaves of the plane tree in London at sunset, the birches of Sognsvann and the spruces of the valley in fog, and the rope of the harbour](images/clean-edges.jpg)
+
+- No blue of the painted day sky is left in leaves, twigs and wires: in London it hung in the evening air as blue bits. The build stops when some is left.
+- Fog keeps things whole: the birches of Sognsvann have all their leaves in summer, the spruces and boulders of the valley and the palms of the desert have no holes, and the fjord shows no straight edges.
+- The light of the lighthouse lies soft on the water, and not as a second beam on the rock. In a storm the sea at the beach is as gray as the sky.
+- The far rope of the harbour goes in one piece before a sail, and the lit windows of the red house at the Akerselva are only windows.
+
 ## 2026-12-23: The small things that were not true
 
 ![The picture that a link to the page shows, and the page for a wrong address](images/link-pictures.jpg)
