@@ -80,7 +80,7 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 
 ## Your location and your data
 
-The browser asks for your location only after a click on "Go to my location", never at load. It is saved in your browser, rounded to about 100 m. After that, each visit reads it again without a question, so a laptop that moved shows its new place. Without it, the page opens on the globe.
+The browser asks for your location only after a click on "Go to my location", never at load. It is saved in your browser, rounded to about 100 m. After that, each visit reads it again without a question, so a laptop that moved shows its new place. The clock is the one of the place, also when your computer is on the time of another country. Without it, the page opens on the globe.
 
 | Who gets it                        | What                                                                       | Why                                                                     |
 | ---------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |

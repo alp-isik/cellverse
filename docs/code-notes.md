@@ -32,7 +32,7 @@ A visitor on a slow phone waits less than 5 seconds. `node tools/speed/time-firs
 - The view depends on the land, the climate and the weather. So the page waits for them, at most 4 seconds (the weather 2), and never shows a guess first. Without a network the wait has no end: a new place shows the plain sky until the network is back.
 - A small copy of the art comes first (`views/*/first/`, `public/globe/first/`), and the fine art fades in over it. A place that the visitor leaves stops loading.
 - What only a painting needs must not be in the first file: `view.js` stays small, and `life.js` and the engines load when a view needs them. A small import in the wrong file can pull 50 KB in. `npm run build` lists the sizes.
-- The scene under the globe loads while the page has nothing to do (`core/idle.js`).
+- The scene under the globe and the list of towns load while the page has nothing to do (`core/idle.js`).
 
 ## The next picture
 
@@ -67,6 +67,7 @@ How to make one: [painted-views.md](painted-views.md).
 
 - `core/time.js` has 2 clocks. The **page time** is what the title shows, and the menu can move it or speed it up. The **world clock** (`getWorldSeconds`) moves the water, the clouds and the boats. It follows the speed of the day up to 16 times, and stops with Pause.
 - Read the hour and the month only through `getCurrentHour` and `toShownTime`: they follow the time zone of the shown place.
+- The time zone of the own place comes with its city, a moment after the page opens. `setLateTimeZone` then keeps what the visitor picked in the meantime.
 - The globe and the camera run on real seconds: they are the viewer, not the world.
 
 ## The sun, the moon and the seasons
@@ -87,6 +88,7 @@ How to make one: [painted-views.md](painted-views.md).
 - The camera stands still against the sun, so the line between day and night stays and the land turns under it.
 - `globe-shader.js` paints the Earth in one step: the land in its season, its light, the clouds (2 days of them that go over into each other, `clouds.js`), the night, the northern lights (their storm is the one of `sky/aurora.js`), the line of twilight and the air.
 - `globe-city-buttons.js` puts the cities over it as real buttons, and `globe-names.js` keeps their names inside the ball and off each other.
+- What a press means is in `ui/globe-target.js`: the point of a city or the ring of the shown place, or a town that is nearer to the finger. A big town counts as a few pixels nearer than a small one. It uses the place where the finger went down, because the browser of a phone moves the click to a button nearby.
 - `globe-zoom.js` holds how near the camera is, and `getZoomTurn` in `globe-math.js` turns the ball so the land stays under the pointer. The ball always stands in the middle of the canvas: a zoom at a point is a turn. `ui/globe-zoom-input.js` reads the wheel, the fingers and the keys, and `ui/globe-descent.js` decides when a push goes down into a city. In a page that is zoomed with 2 fingers, the fingers belong to the page (`ui/page-zoom.js`).
 - The speed of a drag and the rest before a push come from `event.timeStamp`, not from the clock of now. A busy page handles an event late, and then the hand would seem to stand still.
 - The zoom ends where the maps get soft (`MOST_RADIUS` in `globe.js`). Maps of 8192 pixels would load about 2.3 MB more, for a view 2 times as near.
@@ -96,6 +98,7 @@ How to make one: [painted-views.md](painted-views.md).
 ## The page around the picture
 
 - The title is text on the page (`title.js`, `styles/title.css`) in the font Jost. `scene-name.js` writes the line of the place, and for 8 seconds the name of the scene there, from the `name` in `view.js`.
+- The line at the top (`top-message.js`) says why something did not come, and after 1 second of waiting what the page looks for.
 - The words of the weather are in `weather-line.js`, and the icons in `weather-icon.js`: one line path for each, in the color of the text.
 - `title-shade.js` picks light letters, or dark ink over snow and sand, and gives them only as much shade as a contrast of 4.5:1 needs. It runs at the end of a frame, because the canvas of the graphics card is empty after it.
 - The time format and the units follow the country of the visitor's time zone (`visitor-format.js`), because a page cannot read the region setting of the computer.

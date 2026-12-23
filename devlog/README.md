@@ -17,6 +17,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 
 ![On a phone: the hint over the globe, the oasis after a press on Khartoum, the sign that it is not now in London, and the menu with its share button](images/first-visit.jpg)
 
+- A tap on the globe opens the place under the finger, also with a big city beside it: Lisbon is not Madrid, and Melbourne is not Sydney. The name of the place is whole on a tablet held upright.
 - A press anywhere on the land of the globe flies there, and one hint says so at the very first visit. The Back button closes the menu, then goes to the globe.
 - The title says when it is not now, how many hours a place is ahead of you, and that you are offline, one of them at a time. A searched city starts at now.
 - The menu shares the place that you see and stays open while you read. A faded button works at the first press, the rows are easier to hit with a finger, and a search icon stands beside the place.
@@ -45,6 +46,8 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 
 - In a second tab, Go to my location goes there. A link to a city that answers late leaves the hour that you picked, and a service that never answers is said in the search.
 - On a phone, a page that is zoomed with 2 fingers moves under the finger and zooms out again, also over the globe. On a very small window the arrows do not cover the time and the place.
+- When the list of towns or the city of a link is slow, a line at the top says what the page looks for, and also when the towns do not load. The list loads before the first press on the globe.
+- On a trip, your own place shows its own time, not the one of the computer. After a season that the next place does not have, the title does not say "Not now" over the time of now.
 - The clock is right in the hour that your computer skips in spring. The North Pole is ice, and a key that stays down switches only once.
 
 ## 2026-12-23: The small things that were not true
