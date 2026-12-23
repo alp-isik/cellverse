@@ -82,8 +82,10 @@
   box-shadow: 0 0 0 6px #0b1020;
 }
 
-/* The boxes scroll, so a ring around a button at the edge would be cut off. */
-.glass :is(button, input):focus-visible {
+/* The boxes scroll, so a ring around a button at the edge would be cut off. Around the place name it would cover the weather in
+   the line under it. */
+.glass :is(button, input):focus-visible,
+#place:focus-visible {
   outline-offset: -2px;
   box-shadow: inset 0 0 0 4px #0b1020;
 }

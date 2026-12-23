@@ -47,19 +47,25 @@ let lastRequestNumber = 0;
 let typingTimer = null;
 // True once the visitor picked a city or went home, so a slow ?city= link does not replace that choice.
 let hasVisitorPicked = false;
+// "mouse", "touch" or "pen" from the last press, or "key". The open search remembers the one that opened it.
+let lastInput = "key";
+let openedWith = "key";
 
 function openSearch() {
+  openedWith = lastInput;
   form.hidden = false;
   placeButton.setAttribute("aria-expanded", "true");
   input.focus();
 }
 
 // The focus goes back to the place name when it was in the search, else a keyboard visitor starts
-// again at the top of the page.
+// again at the top of the page. After a finger it has no ring (see title.css) until a key is pressed: the browser would
+// draw it, because the visitor typed.
 function closeSearch() {
   const hadFocus = form.contains(document.activeElement);
   form.hidden = true;
   if (hadFocus) {
+    placeButton.classList.toggle("by-finger", openedWith === "touch");
     placeButton.focus();
   }
   placeButton.setAttribute("aria-expanded", "false");
@@ -287,6 +293,17 @@ async function showCityFromAddress() {
 
 input.maxLength = MAX_NAME_LENGTH;
 showCityFromAddress();
+document.addEventListener("pointerdown", (event) => (lastInput = event.pointerType), {
+  capture: true,
+});
+document.addEventListener(
+  "keydown",
+  () => {
+    lastInput = "key";
+    placeButton.classList.remove("by-finger");
+  },
+  { capture: true },
+);
 // The place name is a button, so the keyboard works too: Tab to it, then Enter or Space.
 placeButton.addEventListener("click", toggleSearch);
 // A click somewhere else on the page closes the search.
