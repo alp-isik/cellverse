@@ -39,6 +39,7 @@ One at a time, and only when it is as good as the rest.
 - **Smaller sprite sheets,** with the next paintings: they load people and animals that rest. What shows is 4 % of the savanna (535 KB), 49 % of the tundra (828 KB), 27 % of the highland (700 KB), 8 % of the desert (421 KB), 6 % of the fjord (249 KB), and a small part of the rainforest, valley, rice fields, steppe, harbour and hills (55 to 251 KB).
 - **The same art twice:** the `sprites.webp` of each view is the same file in `fine/` and in `pixel/`.
 - **One language for the towns of the globe:** some have their local name (København, Kōbe) next to English ones.
+- **Fog:** `make-whole.py` prints straight lines in older views (Ekeberg, Karl Johan, Harbour, Holmenkollen, Akerselva). Look at each one: a real edge goes into `REAL_EDGES`, a cut gets one distance.
 - **The globe:** the open sea as a place, borders, a flight after a city search. The real clouds of now: that needs a service.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
