@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   askBrowserForLocation,
   askForRealLocation,
-  canAskForLocation,
   findMissingPlaceName,
   findRealPlaceName,
   hasSavedPlace,
@@ -110,11 +109,11 @@ describe("findMissingPlaceName", () => {
 });
 
 describe("askForRealLocation", () => {
-  // The weather lines of the menu and a screen reader, as in index.html: a real location asks for its weather.
+  // The weather line of a screen reader, as in index.html: a real location asks for its weather.
   beforeEach(() => {
     document.body.insertAdjacentHTML(
       "beforeend",
-      '<div id="weather-lines"><p id="menu-weather" hidden><canvas id="weather-icon"></canvas><span id="menu-weather-text"></span></p><span id="weather-text"></span></div>',
+      '<div id="weather-lines"><span id="weather-text"></span></div>',
     );
   });
 
@@ -145,10 +144,9 @@ describe("askForRealLocation", () => {
     });
     expect(onFound).toHaveBeenCalledTimes(1);
     expect(hasSavedPlace()).toBe(true);
-    expect(canAskForLocation()).toBe(false);
   });
 
-  // The browser asks the visitor only after a click on the house (see home-button.js).
+  // The browser asks the visitor only after a click on "My location" (see home-button.js).
   it("does not ask the visitor at load when nothing is saved", async () => {
     localStorage.clear();
     const getCurrentPosition = vi.fn();
@@ -165,18 +163,21 @@ describe("askForRealLocation", () => {
     await Promise.resolve();
     expect(getCurrentPosition).not.toHaveBeenCalled();
     expect(hasSavedPlace()).toBe(false);
-    expect(canAskForLocation()).toBe(true);
     delete navigator.permissions;
   });
 
-  it("counts a no to the location question as no place, and does not offer the question again", () => {
+  it("says a no of the visitor, and asks again after a click, because the setting can change", () => {
     localStorage.setItem("digitalClockPlace", JSON.stringify("declined"));
     Object.defineProperty(navigator, "geolocation", {
       configurable: true,
-      value: { getCurrentPosition: vi.fn() },
+      value: {
+        getCurrentPosition: (onLocation, onError) => onError({ code: 1, PERMISSION_DENIED: 1 }),
+      },
     });
+    const onFail = vi.fn();
+    askBrowserForLocation(() => {}, onFail);
+    expect(onFail).toHaveBeenCalledWith(true);
     expect(hasSavedPlace()).toBe(false);
-    expect(canAskForLocation()).toBe(false);
   });
 
   describe("with a saved place", () => {

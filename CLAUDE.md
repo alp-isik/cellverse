@@ -26,9 +26,9 @@ The name on the page and in the docs is Postcard Earth. The repo, the address, `
 - **Reflection only on water**, never on land.
 - **The places are empty:** nothing walks or drives by. What moves is compared with a film of the real thing.
 - **The title** stands in the lower left corner of every view, on every screen: the time without seconds, the place and the weather. The seconds show on hover, focus or a tap.
-- **One small menu** in the lower right corner, closed at the start, that hides itself. One Now button. Speeds: Pause, Real, 1 min/s, 10 min/s, 1 h/s, no 2x or 5x. On the globe the season, the tour and the sky hide.
+- **One small menu** in the lower right corner, closed at the start, that hides itself. One page: scene, time, season, weather, and behind More what few people use. One Back to now. Speeds: Pause, Real, 1 min/s, 10 min/s, 1 h/s, no 2x or 5x. A control that does nothing at a place or on the globe is not there.
 - **An upright screen** shows the middle of the picture, with a small rotate hint that can be closed. No forced rotation.
-- **Text:** the title uses Jost (`src/fonts/jost/`), the city names on the globe the pixel font (`ui/pixel-font.js`), and the menu the font of the system.
+- **Text:** Jost (`src/fonts/jost/`), and for the city names on the globe the pixel font (`ui/pixel-font.js`).
 
 ## Rules that break things when you forget them
 

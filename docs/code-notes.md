@@ -83,6 +83,7 @@ How to make one: [painted-views.md](painted-views.md).
 - The title is text on the page (`title.js`, `styles/title.css`) in the font Jost. `scene-name.js` shows the name of the scene in it, from the `name` in `view.js`, together with the round buttons.
 - `title-shade.js` picks light letters, or dark ink over snow and sand, and gives them only as much shade as a contrast of 4.5:1 needs. It runs at the end of a frame, because the canvas of the graphics card is empty after it.
 - The time format and the units follow the country of the visitor's time zone (`visitor-format.js`), because a page cannot read the region setting of the computer.
-- All tabs of the menu lie on top of each other in one grid cell, so the menu keeps its height. A line that cannot wrap makes every tab as wide as itself.
+- The 2 pages of the menu lie on top of each other in one grid cell, so the menu keeps its height.
+- A chosen scene starts to load at the click, and the old picture stays until the new one is there (`keepUntilReady` in `painted-scenes.js`). Until then its small picture and the number between the arrows breathe.
 - Values the browser saved can be old or broken, so `core/storage.js` checks each one.
 - The saved values keep their old names (`pixel-window-*`, `digital-clock-*`, `cellverse-painted`): a rename must move the values, or settings are lost.

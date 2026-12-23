@@ -9,7 +9,7 @@
 // reload goes back to the visitor's own place.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
-import { setShownTimeZone } from "../core/time.js";
+import { setShownTimeZone, startAtTestHour } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
 import {
   findRealPlaceName,
@@ -34,9 +34,6 @@ const form = document.getElementById("city-search");
 const input = document.getElementById("city-input");
 const choiceList = document.getElementById("city-choices");
 const message = document.getElementById("city-message");
-// The house next to the place name. It shows on every place, and on a searched city a click goes back
-// to the visitor's own place. Its name and its look at home are in home-button.js.
-const homeButton = document.getElementById("place-home");
 
 // The page's own place, kept while a city shows, so the house button can go back to it.
 let homePlace = null;
@@ -106,8 +103,8 @@ function showCity(city) {
   refreshWeather();
 }
 
-// Goes back to the page's own place and its time zone.
-function showHome() {
+// Goes back to the page's own place and its time zone (see home-button.js).
+export function showHome() {
   if (homePlace === null) {
     closeSearch();
     return;
@@ -280,6 +277,8 @@ async function showCityFromAddress() {
     const city = await findCity(name.trim().slice(0, MAX_NAME_LENGTH));
     if (city !== null && !hasVisitorPicked) {
       showCity(city);
+      // ?hour= is the hour of the city.
+      startAtTestHour();
     }
   } catch {
     // No network: the page stays on its own place.
@@ -305,7 +304,6 @@ form.addEventListener("focusout", (event) => {
 });
 input.addEventListener("input", handleTyping);
 form.addEventListener("submit", handleSearch);
-homeButton.addEventListener("click", showHome);
 // On the form, so Escape works on a city in the list too, not only in the text box.
 form.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {

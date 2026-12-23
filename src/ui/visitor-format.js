@@ -5,7 +5,7 @@
 // zone-countries.js). A web page cannot read the region setting of the computer, and the browser
 // language is often en-US also outside the US. A zone with no country, like "UTC", falls back to
 // the browser language (navigator.language).
-// The time format pick in the settings tab of the menu (Auto, 24 h, 12 h) can force 12 or 24
+// The time format pick behind More in the menu (Auto, 24 h, 12 h) can force 12 or 24
 // hours. The browser remembers the pick. The units always follow Auto.
 
 import { readSavedJson, saveJson } from "../core/storage.js";
@@ -126,7 +126,7 @@ export function getTimeFormat() {
   return timeFormat;
 }
 
-// The pick in the settings tab. Every text that writes a time reads the new style at its next
+// The pick in the menu. Every text that writes a time reads the new style at its next
 // update.
 export function setTimeFormat(newTimeFormat) {
   if (!isTimeFormat(newTimeFormat)) {

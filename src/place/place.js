@@ -1,6 +1,6 @@
 // The place the page shows: the default city at the start (see start-city.js), then the visitor's own place when the browser gives it,
 // with its name and its city from the geocoding API. The browser asks the visitor for the location only
-// after a click on the house next to the place name (see ui/home-button.js), never at load.
+// after a click on "My location" (see ui/home-button.js), never at load.
 
 import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
 import { setShownTimeZone } from "../core/time.js";
@@ -47,19 +47,6 @@ export function getOwnTimeZone() {
 // True when the browser keeps the visitor's own place. A "no" to the location question is no place.
 export function hasSavedPlace() {
   return readSavedPlace() !== null;
-}
-
-// True when the browser can still ask the visitor for the location: it has the question, and nothing
-// is saved, no place and no "no". Only then a click on the house on the start place asks (see
-// ui/home-button.js).
-export function canAskForLocation() {
-  if (!navigator.geolocation) {
-    return false;
-  }
-  if (readPlaceAnswer() !== null) {
-    return false;
-  }
-  return true;
 }
 
 // True while the name of the visitor's own place is not known because the lookup failed, for example
@@ -167,9 +154,10 @@ async function askAgainIfAllowed() {
 }
 
 // Asks the browser for the visitor's location. If the permission is not given yet, the browser asks the
-// visitor. onFound runs when the page has moved to the visitor's place.
-export function askBrowserForLocation(onFound = () => {}) {
+// visitor. onFound runs when the page has moved to the visitor's place, and onFail(isDenied) when the browser gives none.
+export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
   if (!navigator.geolocation) {
+    onFail(false);
     return;
   }
 
@@ -199,6 +187,7 @@ export function askBrowserForLocation(onFound = () => {}) {
       if (error.code === error.PERMISSION_DENIED) {
         saveDeclined();
       }
+      onFail(error.code === error.PERMISSION_DENIED);
     },
   );
 }

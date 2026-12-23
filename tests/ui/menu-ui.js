@@ -1,17 +1,16 @@
-// The menu: its tabs, the keys, the settings and About, and how it opens, closes and rests.
+// The menu: its rows, the keys, More and About, and how it opens, closes and rests.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  getOpenTab,
   getServerUrl,
   importInPage,
   openMenu,
+  openMore,
   openPage,
   openWindow,
   useTestPage,
   waitForMenu,
-  waitForOpenTab,
   waitForWinterDate,
 } = require("./test-page.js");
 
@@ -20,62 +19,24 @@ useTestPage((newPage) => {
   page = newPage;
 });
 
+const isGlobeChosen = () =>
+  importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()");
+const getPicked = (name) =>
+  page.getAttribute(`#menu [data-${name}][aria-pressed="true"]`, `data-${name}`);
+
 describe("the keys", () => {
-  it("opens the Globe tab with G, the Scene tab with S, the settings with O and About with I", async () => {
-    assert.equal(await getOpenTab(), "tab-scene");
-    const tabs = await page.$$eval('#menu [role="tab"]', (buttons) => buttons.map((b) => b.id));
-    assert.deepEqual(tabs, ["tab-globe", "tab-scene", "tab-settings"]);
+  it("go up to the globe and back down with G", async () => {
     await page.keyboard.press("g");
-    assert.equal(await getOpenTab(), "tab-globe");
-    assert.equal(
-      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
-      true,
-    );
-    await page.keyboard.press("o");
-    assert.equal(await getOpenTab(), "tab-settings");
-    assert.equal(await page.isVisible("#menu-keys"), true);
-    assert.equal(await page.isVisible('[data-time-format="12h"]'), true);
-    assert.equal(await page.isVisible('[data-weather="clear"]'), false);
-    assert.equal(await page.isVisible("#about-credits"), false);
-    // I opens the same tab with About: the credits in place of the settings.
-    await page.keyboard.press("i");
-    assert.equal(await getOpenTab(), "tab-settings");
-    assert.equal(await page.getAttribute("#about-button", "aria-expanded"), "true");
-    assert.equal(await page.isVisible("#about-credits"), true);
-    assert.match(await page.textContent("#about-credits"), /Made by Alp Işık/);
-    assert.equal(await page.isVisible("#menu-keys"), false);
-    // O shows the settings again.
-    await page.keyboard.press("o");
-    assert.equal(await page.getAttribute("#about-button", "aria-expanded"), "false");
-    assert.equal(await page.isVisible("#about-credits"), false);
-    assert.equal(await page.isVisible("#menu-keys"), true);
-    // O and I do not change the view.
-    assert.equal(
-      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
-      true,
-    );
-    await page.keyboard.press("s");
-    assert.equal(await getOpenTab(), "tab-scene");
-    assert.equal(
-      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
-      false,
-    );
-    assert.equal(await page.isVisible('[data-weather="clear"]'), true);
-    assert.equal(await page.isVisible('[data-tour="slow"]'), true);
-    // G on the globe goes back to the scene, from any tab.
+    assert.equal(await isGlobeChosen(), true);
     await page.keyboard.press("g");
-    await page.keyboard.press("o");
-    await page.keyboard.press("g");
-    assert.equal(await getOpenTab(), "tab-scene");
+    assert.equal(await isGlobeChosen(), false);
   });
 
   it("moves 1 hour with Left and Right on the globe, and does nothing with Up and Down there", async () => {
     await page.keyboard.press("Space");
     await page.keyboard.press("g");
-    const getPickedWeather = () =>
-      page.getAttribute("[data-weather][aria-pressed=true]", "data-weather");
     await page.keyboard.press("ArrowDown");
-    assert.equal(await getPickedWeather(), "");
+    assert.equal(await getPicked("weather"), "");
     await page.keyboard.press("ArrowRight");
     await page.waitForFunction(
       () => document.getElementById("menu-hour").getAttribute("aria-valuetext").startsWith("13:"),
@@ -99,175 +60,217 @@ describe("the keys", () => {
     assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
   });
 
-  it("puts the settings tab on its own at the right end of the tab row", async () => {
-    const { settingsLeft, settingsRight, sceneRight, menuRight } = await page.evaluate(() => ({
-      settingsLeft: document.getElementById("tab-settings").getBoundingClientRect().left,
-      settingsRight: document.getElementById("tab-settings").getBoundingClientRect().right,
-      sceneRight: document.getElementById("tab-scene").getBoundingClientRect().right,
-      menuRight: document.getElementById("menu").getBoundingClientRect().right,
-    }));
-    assert.ok(
-      menuRight - settingsRight < 20,
-      `the settings tab ends at ${settingsRight}, the menu at ${menuRight}`,
-    );
-    assert.ok(settingsLeft - sceneRight > 100, "the settings tab stands next to the Scene tab");
-  });
-
-  it("steps the weather of the Sky row with Up and Down in the Scene tab, and the hour stays", async () => {
-    const getPickedWeather = () =>
-      page.getAttribute("[data-weather][aria-pressed=true]", "data-weather");
+  it("steps the weather with Up and Down, and the hour stays", async () => {
     const hourBefore = await page.getAttribute("#menu-hour", "aria-valuetext");
-    assert.equal(await getPickedWeather(), "");
+    assert.equal(await getPicked("weather"), "");
     await page.keyboard.press("ArrowDown");
-    assert.equal(await getPickedWeather(), "clear");
+    assert.equal(await getPicked("weather"), "clear");
     await page.keyboard.press("ArrowUp");
     await page.keyboard.press("ArrowUp");
     // Around at the start: the last weather button the place has.
     const lastWeather = await page.$$eval("[data-weather]:not([hidden])", (buttons) =>
       buttons.at(-1).getAttribute("data-weather"),
     );
-    assert.equal(await getPickedWeather(), lastWeather);
+    assert.equal(await getPicked("weather"), lastWeather);
     assert.equal(await page.getAttribute("#menu-hour", "aria-valuetext"), hourBefore);
   });
 
-  it("does nothing with the arrow keys in the settings tab, with About closed or open", async () => {
-    const getPicked = () =>
-      page.evaluate(() =>
-        [...document.querySelectorAll("#menu [aria-pressed=true]")].map(
-          (button) => button.outerHTML,
-        ),
-      );
-    const before = await getPicked();
-    const hourBefore = await page.getAttribute("#menu-hour", "aria-valuetext");
-    for (const tabKey of ["o", "i"]) {
-      await page.keyboard.press(tabKey);
-      for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
-        await page.keyboard.press(key);
-      }
-    }
-    assert.deepEqual(await getPicked(), before);
-    assert.equal(await page.getAttribute("#menu-hour", "aria-valuetext"), hourBefore);
-  });
-
-  it("moves the hour with Right in the Scene tab", async () => {
-    const statusBefore = await page.textContent("#menu-status");
-    assert.match(statusBefore, /12:\d\d/);
+  it("moves the hour with Right", async () => {
+    assert.match(await page.textContent("#clock-text"), /^12:/);
     await page.keyboard.press("ArrowRight");
-    // The status line shows the new time at the next frame.
-    await page.waitForFunction(
-      () => /13:\d\d/.test(document.getElementById("menu-status").textContent),
-      null,
-      {
-        timeout: 3000,
-      },
+    await page.waitForFunction(() =>
+      document.getElementById("clock-text").textContent.startsWith("13:"),
     );
-  });
-
-  it("opens the closed menu with O", async () => {
-    await page.keyboard.press("h");
-    assert.equal(await page.isHidden("#menu"), true);
-    await page.keyboard.press("o");
-    assert.equal(await page.isVisible("#menu"), true);
-    assert.equal(await getOpenTab(), "tab-settings");
   });
 });
 
-describe("the Globe and Scene tabs", () => {
-  function isGlobeChosen() {
-    return importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()");
-  }
+describe("the page of the menu", () => {
+  const getShown = (...selectors) =>
+    Promise.all(selectors.map((selector) => page.isVisible(selector)));
 
-  it("switch the view with a click, and the other tabs do not", async () => {
-    await page.click("#tab-globe");
-    assert.equal(await isGlobeChosen(), true);
-    assert.equal(await getOpenTab(), "tab-globe");
-    await page.click("#tab-settings");
-    assert.equal(await isGlobeChosen(), true);
-    await page.click("#tab-scene");
-    assert.equal(await isGlobeChosen(), false);
-    assert.equal(await getOpenTab(), "tab-scene");
-  });
-
-  it("light the Globe tab with ?globe in the address", async () => {
-    await openPage("?season=winter&hour=12&globe");
+  it("makes a snowy night in 3 clicks, and Back to now takes all of it back", async () => {
+    await openPage("?city=Oslo");
     await openMenu();
-    assert.equal(await getOpenTab(), "tab-globe");
+    assert.equal(await page.isVisible("#menu-now"), false);
+    await page.click('[data-jump="night"]');
+    await page.click('[data-season="winter"]');
+    await page.click('[data-weather="snow"]');
+    assert.equal(await getPicked("jump"), "night");
+    assert.equal(await getPicked("season"), "winter");
+    await page.waitForFunction(
+      () =>
+        document.getElementById("weather-text").textContent.startsWith("Snow") &&
+        document.getElementById("clock-text").textContent.startsWith("01:"),
+    );
+    await page.click("#menu-now");
+    assert.equal(await page.isVisible("#menu-now"), false);
+    assert.equal(await getPicked("jump"), "now");
+    assert.equal(await getPicked("weather"), "");
+    assert.equal(
+      await importInPage(
+        "/src/core/test-values.js",
+        'return module.getTestValue("season") ?? module.getTestValue("weather")',
+      ),
+      null,
+    );
   });
 
-  it("light the Scene tab when the view changes outside the menu", async () => {
-    await page.keyboard.press("g");
-    assert.equal(await getOpenTab(), "tab-globe");
-    await importInPage("/src/world/globe/globe.js", "module.setGlobeShown(false)");
-    await waitForOpenTab("tab-scene");
-    // With the settings open, they stay open.
-    await page.keyboard.press("o");
-    await importInPage("/src/world/globe/globe.js", "module.setGlobeShown(true)");
-    await page.waitForTimeout(500);
-    assert.equal(await getOpenTab(), "tab-settings");
+  it("offers Back to now after a change of each kind, and the row does not move", async () => {
+    await openPage("?city=Oslo");
+    await openMenu();
+    const getRowTop = async () => (await page.locator("#time-row").boundingBox()).y;
+    const top = await getRowTop();
+    const changes = [
+      () => page.click('[data-jump="day"]'),
+      () => page.click('[data-season="summer"]'),
+      () => page.click('[data-weather="rain"]'),
+      () => page.keyboard.press("t"),
+      () => page.keyboard.press("ArrowRight"),
+    ];
+    for (const [i, change] of changes.entries()) {
+      await change();
+      await page.waitForSelector("#menu-now", { timeout: 2000 });
+      assert.equal(await getRowTop(), top, `change ${i}`);
+      await page.click("#menu-now");
+      await page.waitForSelector("#menu-now", { state: "hidden", timeout: 2000 });
+    }
   });
 
-  it("hide the seasons, the Tour and the Sky on the globe, and say how to turn it", async () => {
-    const getShown = () =>
-      Promise.all(
-        ['[data-season="winter"]', '[data-tour="slow"]', '[data-weather=""]', "#menu-now"].map(
-          (selector) => page.isVisible(selector),
-        ),
-      );
-    assert.deepEqual(await getShown(), [true, true, true, true]);
-    await page.click("#tab-globe");
-    assert.deepEqual(await getShown(), [false, false, false, true]);
-    assert.equal(await page.isVisible(".globe-only"), true);
+  it("has no button for a season or a weather that the place never has", async () => {
+    await importInPage(
+      "/src/ui/city-search.js",
+      `module.pickCity({ name: "Singapore", country: "Singapore", country_code: "SG", latitude: 1.29,
+        longitude: 103.85, population: 5638700, timezone: "Asia/Singapore" })`,
+    );
+    await page.waitForSelector('[data-weather="snow"]', { state: "hidden", timeout: 5000 });
+    assert.deepEqual(await getShown('[data-weather="rain"]', '[data-season="winter"]'), [
+      true,
+      false,
+    ]);
   });
 
-  it("end the tour when the globe opens", async () => {
+  it("hides the season and the weather on the globe, and says how to turn it", async () => {
+    const parts = ['[data-season="winter"]', '[data-weather=""]', ".globe-only", "#day-line"];
+    assert.deepEqual(await getShown(...parts), [true, true, false, true]);
+    await page.click("#globe-button");
+    await page.waitForSelector(".globe-only");
+    assert.deepEqual(await getShown(...parts), [false, false, true, true]);
+  });
+
+  it("ends the tour when the globe opens", async () => {
     await page.keyboard.press("t");
-    assert.equal(await page.getAttribute('[data-tour="slow"]', "aria-pressed"), "true");
-    await page.click("#tab-globe");
-    assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
+    assert.equal(await getPicked("tour"), "slow");
+    await page.click("#globe-button");
+    await page.waitForFunction(
+      () => document.querySelector('[data-tour=""]').getAttribute("aria-pressed") === "true",
+    );
   });
 
-  it("keep the menu the same height in every tab, also with About open, so the tab row does not jump", async () => {
+  it("opens More and goes back, with the focus on the button of the other page", async () => {
+    const getFocusId = () => page.evaluate(() => document.activeElement.id);
+    assert.deepEqual(await getShown("#menu-keys", "#day-line"), [false, true]);
+    await page.focus("#menu-more");
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await getShown("#menu-keys", "#day-line"), [true, false]);
+    assert.equal(await getFocusId(), "menu-back");
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await getShown("#menu-keys", "#day-line"), [false, true]);
+    assert.equal(await getFocusId(), "menu-more");
+  });
+
+  it("keeps its height on both pages, also with About open, so nothing jumps", async () => {
     for (const viewport of [
       { width: 1920, height: 1080 },
       { width: 1280, height: 720 },
-      { width: 900, height: 700 },
+      { width: 844, height: 390 },
       { width: 390, height: 844 },
       { width: 320, height: 568 },
     ]) {
       await page.setViewportSize(viewport);
-      const places = [];
-      // The About button opens and closes the credits in the settings tab.
-      for (const button of [
-        "#tab-globe",
-        "#tab-scene",
-        "#tab-settings",
-        "#about-button",
-        "#about-button",
-        "#tab-globe",
-      ]) {
+      const heights = [];
+      for (const button of ["#menu-more", "#about-button", "#about-button", "#menu-back"]) {
         await page.click(button);
-        // On a small phone the menu scrolls, and a click on About, low in the menu, scrolls it
-        // into view. The scroll is added back, so only a change of the height counts.
-        places.push(
-          await page.evaluate(() => ({
-            tabTop:
-              document.getElementById("tab-scene").getBoundingClientRect().top +
-              document.getElementById("menu").scrollTop,
-            boxHeight: document.querySelector("#menu").getBoundingClientRect().height,
-          })),
-        );
+        heights.push((await page.locator("#menu").boundingBox()).height);
       }
-      const texts = places.map((place) => `${place.tabTop} ${place.boxHeight}`);
-      assert.equal(new Set(texts).size, 1, `${viewport.width} wide: ${texts.join(", ")}`);
+      assert.equal(new Set(heights).size, 1, `${viewport.width} wide: ${heights.join(", ")}`);
+    }
+  });
+
+  it("starts and ends every row at the same edges, on a desktop and on a phone", async () => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+      { width: 320, height: 640 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await page.waitForTimeout(300);
+      const { lefts, rights } = await page.evaluate(() => {
+        const getBox = (selector) =>
+          document.querySelector(`#menu ${selector}`).getBoundingClientRect();
+        return {
+          lefts: ["#menu-date", ".night", '[data-jump="now"]', '[data-season="spring"]']
+            .concat('[data-weather=""]')
+            .map((selector) => getBox(selector).left),
+          rights: ["#menu-now", ".night", '[data-jump="night"]', '[data-season="winter"]'].map(
+            (selector) => getBox(selector).right,
+          ),
+        };
+      });
+      for (const edges of [lefts, rights]) {
+        const away = Math.max(...edges) - Math.min(...edges);
+        assert.ok(away < 1, `${viewport.width} wide: ${edges.join(", ")}`);
+      }
+    }
+  });
+
+  it("shows every row without a scroll on a laptop, a phone and a phone on its side", async () => {
+    for (const viewport of [
+      { width: 1366, height: 768 },
+      { width: 1280, height: 600 },
+      { width: 390, height: 844 },
+      { width: 844, height: 390 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const hidden = await page.$eval("#menu", (menu) => menu.scrollHeight - menu.clientHeight);
+      assert.ok(hidden <= 0, `${viewport.width} wide: ${hidden} pixels are cut off`);
     }
   });
 });
 
-describe("the time format in the settings tab", () => {
+describe("the round buttons", () => {
+  it("each have a name, room for a finger, and their word on focus", async () => {
+    await page.keyboard.press("h");
+    for (const name of ["Go to my location", "Up to the globe", "Sound", "Menu"]) {
+      const button = page.getByRole("button", { name, exact: true });
+      const { width, height } = await button.boundingBox();
+      assert.ok(width >= 44 && height >= 44, `${name}: ${width} x ${height}`);
+      await button.focus();
+      const word = await button.evaluate((element) => {
+        const { content, visibility } = getComputedStyle(element, "::after");
+        return { content, visibility };
+      });
+      assert.deepEqual(word, { content: `"${name}"`, visibility: "visible" });
+    }
+  });
+
+  it("stay on the screen under the open menu on a phone", async () => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const id of ["home-button", "globe-button", "sound-button", "menu-button"]) {
+      const isOnTop = await page.evaluate((buttonId) => {
+        const button = document.getElementById(buttonId);
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      }, id);
+      assert.equal(isOnTop, true, id);
+    }
+  });
+});
+
+describe("the time format", () => {
   it("writes the clock and the menu in 12 or 24 hours at once, and keeps the pick after a reload", async () => {
     // A still clock, so a new minute cannot change the texts between the reads.
     await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
-    await page.keyboard.press("o");
+    await openMore();
     assert.equal(await page.getAttribute('[data-time-format="auto"]', "aria-pressed"), "true");
     await page.click('[data-time-format="12h"]');
     assert.equal(await page.getAttribute('[data-time-format="12h"]', "aria-pressed"), "true");
@@ -275,7 +278,6 @@ describe("the time format in the settings tab", () => {
       / [AP]M$/.test(document.getElementById("clock-text").textContent),
     );
     assert.match(await page.textContent("#clock-text"), /^12:\d\d:\d\d PM$/);
-    assert.match(await page.textContent("#menu-status"), / 12:\d\d PM,/);
     assert.match(
       await page.textContent("#menu-sun-times"),
       /^sunrise \d+:\d\d AM, sunset \d+:\d\d PM$/,
@@ -286,7 +288,7 @@ describe("the time format in the settings tab", () => {
     await page.click('[data-time-format="24h"]');
     await page.waitForFunction(() => !/M$/.test(document.getElementById("clock-text").textContent));
     assert.match(await page.textContent("#clock-text"), /^12:\d\d:\d\d$/);
-    assert.doesNotMatch(await page.textContent("#menu-status"), /[AP]M/);
+    assert.doesNotMatch(await page.textContent("#day-line"), /[AP]M/);
 
     await page.click('[data-time-format="12h"]');
     await page.reload();
@@ -303,7 +305,7 @@ describe("the time format in the settings tab", () => {
     await page.waitForFunction(() =>
       / PM$/.test(document.getElementById("clock-text").textContent),
     );
-    await page.keyboard.press("o");
+    await openMore();
     await page.focus('[data-time-format="24h"]');
     await page.keyboard.press("Enter");
     await page.waitForFunction(() =>
@@ -328,41 +330,35 @@ describe("the time format in the settings tab", () => {
     assert.match(await page.textContent("#clock-text"), /^\d\d:\d\d:\d\d$/);
   });
 
-  it("fits all 3 tabs and every row on a small phone", async () => {
+  it("fits, with every other row, on a small phone", async () => {
     await page.setViewportSize({ width: 320, height: 568 });
     // The last click opens About, so the credits are checked too.
-    for (const tab of ["#tab-scene", "#tab-settings", "#about-button"]) {
-      await page.click(tab);
-      const { tabTops, tabsRight, boxRight, widestRight } = await page.evaluate(() => {
-        const box = document.querySelector("#menu").getBoundingClientRect();
-        const tabs = [...document.querySelectorAll('#menu [role="tab"]')].map((tab) =>
-          tab.getBoundingClientRect(),
-        );
+    for (const button of ["#menu-back", "#menu-more", "#about-button"]) {
+      if (await page.isVisible(button)) {
+        await page.click(button);
+      }
+      const { boxRight, widestRight } = await page.evaluate(() => {
         const parts = [
           ...document.querySelectorAll(
-            ".menu-rows:not([hidden]) :is(.menu-row > *, .menu-credits .credit)",
+            ".menu-page:not([hidden]) :is(.menu-choices > *, #weather-row > *, .menu-row > *, .credit)",
           ),
         ];
         return {
-          tabTops: new Set(tabs.map((tab) => tab.top)).size,
-          tabsRight: Math.max(...tabs.map((tab) => tab.right)),
-          boxRight: box.right,
+          boxRight: document.querySelector("#menu").getBoundingClientRect().right,
           widestRight: Math.max(...parts.map((part) => part.getBoundingClientRect().right)),
         };
       });
-      assert.equal(tabTops, 1, "the tabs wrap into a second row");
-      assert.ok(tabsRight <= boxRight, `the tabs end at ${tabsRight}, the box at ${boxRight}`);
       assert.ok(
         widestRight <= boxRight,
-        `${tab}: a row ends at ${widestRight}, the box at ${boxRight}`,
+        `${button}: a row ends at ${widestRight}, the box at ${boxRight}`,
       );
     }
   });
 });
 
-describe("About in the settings tab", () => {
-  it("shows the credits in place of the settings, and About stays in its place", async () => {
-    await page.click("#tab-settings");
+describe("About", () => {
+  it("shows the credits in place of the rows, and About stays in its place", async () => {
+    await openMore();
     const getAboutTop = () =>
       page.evaluate(() => document.getElementById("about-button").getBoundingClientRect().top);
     const topClosed = await getAboutTop();
@@ -381,20 +377,11 @@ describe("About in the settings tab", () => {
     assert.equal(await page.isVisible("#menu-keys"), true);
     assert.equal(await page.isVisible("#about-credits"), false);
   });
-
-  it("moves the focus to About when I hides the button it was on", async () => {
-    await page.click("#tab-settings");
-    await page.focus("#menu-keys");
-    await page.keyboard.press("i");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "about-button");
-  });
 });
 
-describe("the status lines", () => {
-  // The 12 h pick gives the longest times ("12:57 AM"), and the tropical summer has 3 scenes, so the
-  // status also names the scene, like "summer, rainforest". The texts change with the time, but the
-  // menu keeps its place, so the tabs and the rows do not jump.
-  it("keep the menu in place while the time runs, on a laptop and on a phone", async () => {
+describe("the menu while the time runs", () => {
+  // The 12 h pick gives the longest times ("12:57 AM").
+  it("keeps its place and its rows, on a laptop and on a phone", async () => {
     await openPage("?climate=tropical&season=summer&scene=rainforest&hour=12", {
       timezoneId: "Europe/Oslo",
     });
@@ -402,54 +389,39 @@ describe("the status lines", () => {
     await importInPage("/src/ui/visitor-format.js", 'module.setTimeFormat("12h")');
     // 1 and 2 digit days and hours, and every time of day.
     const moments = [];
-    for (const day of ["2026-04-28", "2026-05-01"]) {
-      for (const time of ["00:30", "02:00", "04:30", "06:40", "11:40", "12:10", "21:00", "23:40"]) {
+    for (const day of ["2026-04-28", "2026-05-01", "2026-09-30"]) {
+      for (const time of ["00:30", "04:30", "06:40", "12:10", "21:00", "23:40"]) {
         moments.push(`${day}T${time}:00+02:00`);
       }
     }
-    // The menu font of this PC, then a wider one: Linux on GitHub has no Cascadia Mono or Consolas,
-    // and its DejaVu Sans Mono is about as wide as Courier New.
-    const sizes = [
+    for (const viewport of [
       { width: 1280, height: 720 },
-      { width: 900, height: 700 },
-      { width: 430, height: 900 },
       { width: 390, height: 844 },
       { width: 320, height: 568 },
-    ];
-    const cases = [
-      ...sizes,
-      ...sizes.map((size) => ({ ...size, font: "'Courier New', monospace" })),
-    ];
-    for (const { font, ...viewport } of cases) {
-      if (font !== undefined) {
-        await page.addStyleTag({
-          content: `#menu, #menu * { font-family: ${font} !important; }`,
-        });
-      }
+    ]) {
       await page.setViewportSize(viewport);
-      // A mouse move keeps the menu from resting, which moves it on a small screen.
-      await page.mouse.move(10, 10);
       const results = await page.evaluate(async (times) => {
         const time = await import("/src/core/time.js");
-        const worldTab = await import("/src/ui/menu/world-tab.js");
+        const { showTimeRow } = await import("/src/ui/menu/time-row.js");
         time.setPageSpeed(0);
         return times.map((moment) => {
           time.setPageTime(new Date(moment));
-          worldTab.showWorldTab();
+          showTimeRow();
           return {
-            text: document.getElementById("menu-status").textContent,
-            top: document.getElementById("menu").getBoundingClientRect().top,
+            text:
+              document.getElementById("menu-date").textContent +
+              document.getElementById("menu-hour").getAttribute("aria-valuetext"),
+            tops: ["menu", "time-row", "weather-row"]
+              .map((id) => document.getElementById(id).getBoundingClientRect().top)
+              .join(),
           };
         });
       }, moments);
-      const texts = new Set(results.map((result) => result.text));
-      assert.equal(texts.size, moments.length, "the status did not change with the time");
-      const tops = results.map((result) => `${result.top}: ${result.text}`);
-      const topValues = new Set(results.map((result) => result.top));
+      assert.equal(new Set(results.map(({ text }) => text)).size, moments.length);
       assert.equal(
-        topValues.size,
+        new Set(results.map(({ tops }) => tops)).size,
         1,
-        `${viewport.width} wide${font === undefined ? "" : " in " + font}, the menu moved:\n${tops.join("\n")}`,
+        `${viewport.width} wide: ${results.map(({ text, tops }) => `${text} ${tops}`).join("\n")}`,
       );
     }
   });
@@ -509,7 +481,7 @@ describe("the menu at rest", () => {
   });
 
   it("stays while the keyboard focus is in it", async () => {
-    await page.focus("#tab-scene");
+    await page.focus('[data-jump="day"]');
     await page.keyboard.press("Tab");
     const isFocusInMenu = await page.evaluate(() =>
       document.getElementById("menu").contains(document.activeElement),
@@ -529,7 +501,7 @@ describe("opening and closing the menu", () => {
     await page.keyboard.press("h");
     assert.equal(await page.isVisible("#menu"), true);
     assert.equal(await page.getAttribute("#menu-button", "aria-expanded"), "true");
-    await page.focus("#tab-scene");
+    await page.focus('[data-jump="day"]');
     await page.keyboard.press("Escape");
     assert.equal(await page.isVisible("#menu"), false);
     assert.equal(await page.evaluate(() => document.activeElement.id), "menu-button");
@@ -560,8 +532,6 @@ describe("an old link", () => {
     await openMenu();
     await waitForWinterDate();
     assert.deepEqual(await getPage(), before);
-    await page.keyboard.press("m");
-    assert.equal(await getOpenTab(), "tab-scene");
     assert.deepEqual(errors, []);
   });
 });
@@ -569,13 +539,13 @@ describe("an old link", () => {
 describe("the rows of the painted scenes", () => {
   // The tests run without the graphics card.
   it("says when only the coarse picture is there", async () => {
-    await page.click("#tab-settings");
+    await openMore();
     assert.equal(await page.getAttribute('[data-quality="pixel"]', "aria-pressed"), "true");
     assert.equal(await page.isDisabled('[data-quality="fine"]'), true);
   });
 
   it("keeps the camera after a reload", async () => {
-    await page.click("#tab-settings");
+    await openMore();
     await page.click('[data-camera="drift"]');
     await page.reload();
     await openMenu();
@@ -607,7 +577,7 @@ describe("the sound button", () => {
   it("fades out with the menu button", async () => {
     const waitForOpacity = (opacity) =>
       page.waitForFunction(
-        (value) => getComputedStyle(document.getElementById("sound-button")).opacity === value,
+        (value) => getComputedStyle(document.getElementById("corner")).opacity === value,
         opacity,
         { timeout: 9000 },
       );
