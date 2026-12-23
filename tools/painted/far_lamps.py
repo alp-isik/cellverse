@@ -23,6 +23,8 @@ def set_far_lamps(p, view, away, before=None):
     for lamp in json.loads((VIEWS / view / 'lamps.json').read_text(encoding='utf8')):
         foot, top, aside = lamp['foot'], lamp['top'], x - lamp['x']
         is_wide = foot - top > THIN
+        if p.has('water', 'stream', 'sky')[foot - SHEET_TOP, lamp['x']]:
+            raise ValueError(f'The lamp at {lamp["x"]}, {foot} stands on water or in the sky.')
         parts = [
             ((y > top + 1) & (y <= foot) & (aside >= 0) & (aside <= is_wide), IRON),
             ((y > top + 1) & (y <= foot) & (aside == 1) & is_wide, HOOD),

@@ -5,7 +5,7 @@
 // How much the rows of lamps may differ from a straight one.
 const MOST_OFF = 0.15;
 
-function isInside([x, y], shape) {
+export function isInside([x, y], shape) {
   let inside = false;
   shape.forEach(([x1, y1], i) => {
     const [x2, y2] = shape[(i + 1) % shape.length];
