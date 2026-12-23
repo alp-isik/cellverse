@@ -11,12 +11,7 @@
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { setShownTimeZone, startAtTestHour } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
-import {
-  findRealPlaceName,
-  getOwnTimeZone,
-  place,
-  showLocationFoundDuringSearch,
-} from "../place/place.js";
+import { findRealPlaceName, getOwnTimeZone, moveToOwnPlace, place } from "../place/place.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { updatePlaceName } from "./place-name.js";
 
@@ -113,26 +108,26 @@ function showCity(city) {
   refreshWeather();
 }
 
-// Goes back to the page's own place and its time zone (see home-button.js).
+// Goes back to the page's own place and its time zone, or to the visitor's place when it is another one (see home-button.js).
 export function showHome() {
   hasVisitorPicked = true;
   setTestValue("city", null);
-  if (homePlace === null) {
-    closeSearch();
+  closeSearch();
+  const wasCityShown = homePlace !== null;
+  if (wasCityShown) {
+    Object.assign(place, homePlace);
+    homePlace = null;
+    setShownTimeZone(getOwnTimeZone());
+  }
+  const isMoved = moveToOwnPlace();
+  if (!isMoved && !wasCityShown) {
     return;
   }
-  Object.assign(place, homePlace);
-  homePlace = null;
-  updatePlaceName();
-  setShownTimeZone(getOwnTimeZone());
-  // The browser can give the real location while a searched city shows. Then the own place is there
-  // now (see place.js). Else, if the name of the own place was not found yet, for example because a
-  // search came first, it asks again.
-  const isMovedToRealLocation = showLocationFoundDuringSearch();
-  if (!isMovedToRealLocation && place.city === null) {
+  // The name was not found yet, for example because a search came first.
+  if (!isMoved && place.city === null) {
     findRealPlaceName();
   }
-  closeSearch();
+  updatePlaceName();
   refreshWeather();
 }
 

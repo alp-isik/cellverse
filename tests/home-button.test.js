@@ -12,6 +12,8 @@ const SYDNEY = {
   timezone: "Australia/Sydney",
 };
 
+const LISBON = { latitude: 38.72, longitude: -9.13 };
+
 let getCurrentPosition;
 
 beforeEach(async () => {
@@ -27,6 +29,8 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
   delete navigator.geolocation;
@@ -34,6 +38,7 @@ afterEach(() => {
 
 const button = () => document.getElementById("home-button");
 const isAsking = () => button().classList.contains("is-asking");
+const isLit = () => button().getAttribute("aria-current") === "location";
 
 describe("the button of my location", () => {
   it("stops asking when the answer comes while a searched city shows, and goes there with the next click", async () => {
@@ -73,5 +78,71 @@ describe("the button of my location", () => {
     expect(document.getElementById("menu").hidden).toBe(true);
     expect(document.activeElement).toBe(document.getElementById("city-input"));
     expect(message.textContent).toBe("");
+  });
+});
+
+describe("the place that another tab of the browser found", () => {
+  // The page looks at the place a few times a second.
+  async function openTabThen(work) {
+    vi.useFakeTimers();
+    vi.resetModules();
+    document.body.innerHTML = PAGE_HTML;
+    await import("../src/ui/home-button.js");
+    const { place } = await import("../src/place/place.js");
+    work();
+    vi.advanceTimersByTime(300);
+    return place;
+  }
+
+  const findInOtherTab = () => localStorage.setItem("digitalClockPlace", JSON.stringify(LISBON));
+
+  it("does not move this tab, and its button is not lit over another city", async () => {
+    const place = await openTabThen(findInOtherTab);
+    expect(place.name).toBe("Oslo, Norway");
+    expect(isLit()).toBe(false);
+    expect(button().getAttribute("aria-label")).toBe("Go to my location");
+  });
+
+  it("shows here after a click, with no new question, and the button is lit", async () => {
+    const place = await openTabThen(findInOtherTab);
+    button().click();
+    expect(place).toMatchObject(LISBON);
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(isLit()).toBe(true);
+  });
+
+  it("shows here after a click on a searched city too", async () => {
+    const { pickCity } = await import("../src/ui/city-search.js");
+    const { place } = await import("../src/place/place.js");
+    pickCity(SYDNEY);
+    findInOtherTab();
+    button().click();
+    expect(place).toMatchObject({ ...LISBON, isSearchedCity: false });
+    expect(isLit()).toBe(true);
+  });
+});
+
+describe("a browser that saves nothing", () => {
+  beforeEach(() => {
+    const block = () => {
+      throw new DOMException("no", "SecurityError");
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(block);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(block);
+  });
+
+  it("has a lit button at home, also after a searched city, and asks only once", async () => {
+    const { pickCity } = await import("../src/ui/city-search.js");
+    const { place } = await import("../src/place/place.js");
+    button().click();
+    const [onLocation] = getCurrentPosition.mock.calls[0];
+    onLocation({ coords: LISBON });
+    expect(place).toMatchObject(LISBON);
+    expect(isLit()).toBe(true);
+    pickCity(SYDNEY);
+    button().click();
+    expect(place).toMatchObject(LISBON);
+    expect(isLit()).toBe(true);
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
   });
 });
