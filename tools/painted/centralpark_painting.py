@@ -5,11 +5,11 @@ import numpy as np
 from PIL import Image
 
 from centralpark_windows import light_towers
-from centralpark_winter import CYPRESS_AWAY, TREES_AWAY, draw_winter
+from centralpark_winter import TREES_AWAY, draw_winter
 from city_masks import Sheet, is_sky, set_falling
 from city_windows import ALWAYS, light_up
-from painted_pieces import GREY
-from whole_painting import SHEET_TOP, blur, clean, get_distance_to, make_noise, widen
+from painted_pieces import GREY, grow
+from whole_painting import SHEET_TOP, blur, clean, get_distance_to, make_noise, narrow, widen
 
 PAINTING = BARE = 'central-park-pond/summer-nano.png'
 # The bridge is 6.5 m over the water: 1 bottom is 22 m.
@@ -29,11 +29,12 @@ TREE_TOPS = [
     *((0, 480), (30, 468), (92, 470), (100, 480), (124, 464), (176, 464), (200, 488), (300, 484)),
     *(
         (330, 482),
-        (380, 486),
-        (390, 504),
-        (440, 510),
-        (450, 480),
-        (464, 452),
+        (380, 488),
+        (398, 511),
+        (440, 513),
+        (445, 498),
+        (462, 493),
+        (472, 464),
         (600, 450),
         (620, 468),
     ),
@@ -260,10 +261,16 @@ LAMPS = [(590.5, 696, 757, 2.6), (752.5, 701, 753, 2.6), (1010.5, 703, 740, 2.2)
 LAMP_GLASS = [(587, 700, 594, 708), (749, 704, 756, 713), (1007, 706, 1014, 714)]
 # How far away each tower stands, by its columns: the distance over the ground, in bottoms.
 TOWERS = [
-    *((0, 172, 9.6), (172, 206, 10.6), (166, 224, 19), (224, 356, 13.6), (380, 474, 24)),
+    *((0, 172, 9.6), (172, 206, 10.6), (166, 227, 19), (227, 356, 13.6), (380, 474, 24)),
     *((562, 746, 17), (744, 966, 26)),
     *((966, 1274, 11.4), (1240, 1304, 14.6), (1300, 1400, 15)),
 ]
+# Lines where one thing ends before another one of its color (see find_fog_cuts in check_painting.py): the foot of the
+# trees and of a bush, the rock, the park wall, and 5 towers.
+REAL_EDGES = {
+    *(('row', y) for y in (629, 671, 692, 698, 780)),
+    *(('column', x) for x in (171, 204, 566, 1273)),
+}
 # The ice comes from the shores, over so many rows. A row is as far as so many columns.
 ICE_ROWS, FLAT = 34, 7
 
@@ -301,13 +308,20 @@ def describe(p):
     at_water &= ~widen(clean(leafy & (p.light > 0.22), 3), 2)
     cypress &= ~at_water
     shrub &= ~at_water
+    # The painter's sky between the needles stays light in the evening: there the needles beside it go on.
+    pale = cypress & (b > r) & (p.light > 0.26)
+    p.rgb = np.where(pale[..., None], grow(p.rgb, cypress & ~widen(pale, 1), 12), p.rgb)
+    p.light = p.rgb @ GREY / 255
+    r, g, b = (p.rgb[..., i] for i in range(3))
     trunk = cypress & (r > g + 8) & (p.light < 0.5) & (s.x > 1464) & (s.x < 1512) & (s.y < 700)
     front |= p.on_sheet(*CYPRESS) & (s.y > 690) & (s.x > 1400) & ~cypress
     belt = (s.y > s.at(TREE_TOPS)) & (s.y < 716 + 0.4 * ragged) & (s.x < 1340) & ~cypress & ~sky
     dark = (p.light < 0.24) & (g > r) & (g > b)
-    crowns = belt & (
-        clean(leafy | dark, 3) | (s.y > s.at(TREE_TOPS) + 60) | ((r > b + 40) & (g > b + 30))
-    )
+    # 2 trees are yellow all year.
+    yellow = (r > b + 40) & (g > b + 30) & s.boxes((0, 460, 110, 700), (850, 560, 916, 700))
+    crowns = belt & (clean(leafy | dark, 3) | (s.y > s.at(TREE_TOPS) + 36) | yellow)
+    # A dark window right over the leaves is no leaf.
+    crowns &= widen(narrow(crowns, 2), 3)
     rock = p.on_sheet(*ROCK) & ~evergreen & ~bushes
     rock &= ~leafy
     # Its lit rim is as yellow as a leaf.
@@ -373,8 +387,7 @@ def describe(p):
     # At the lower edge the plants lie in their own shade.
     p.snow_late[front & (s.y > 928)] = 2
     p.set(cypress | crowns, 'leaf')
-    p.away[crowns] = TREES_AWAY
-    p.away[cypress] = CYPRESS_AWAY
+    p.away[crowns | cypress] = TREES_AWAY
     p.sway[crowns] = 0.09
     p.sway[cypress] = 0.12
     # In winter the whole lawn is short and dull.
@@ -424,10 +437,9 @@ def find_bushes(p, s, group):
 def set_front_towers(p, s):
     """Where 2 towers share a column, the nearer one hides the foot of the other."""
     for (left, top, right), away in (
-        ((166, 78, 224), 19),
-        ((200, 78, 224), 19),
+        ((166, 78, 227), 19),
         ((0, 200, 172), 9.6),
-        ((172, 392, 206), 10.6),
+        ((172, 396, 205), 10.6),
         ((564, 78, 746), 17),
         ((666, 78, 724), 32),
     ):
@@ -436,7 +448,7 @@ def set_front_towers(p, s):
         s.y > s.at([(564, 268), (590, 256), (592, 246), (698, 204), (746, 232)])
     )
     p.away[gm] = 17
-    sherry = s.box(584, 78, 672, 700) & (
+    sherry = s.box(584, 78, 670.5, 700) & (
         s.y > s.at([(584, 336), (606, 304), (626, 254), (632, 254), (650, 304), (672, 336)])
     )
     p.away[sherry] = 13.4
@@ -444,20 +456,18 @@ def set_front_towers(p, s):
         s.y
         > s.at(
             [
-                (928, 440),
-                (950, 420),
-                (1000, 420),
-                (1160, 392),
-                (1166, 372),
-                (1206, 366),
-                (1232, 380),
-                (1274, 470),
+                # The round tower at its left corner has a dark dome.
+                *((928, 473), (930, 462), (938, 452), (940, 444), (943, 454), (949, 460)),
+                *((951, 447), (956, 447), (958, 460), (963, 450), (967, 426), (1000, 416)),
+                *((1160, 392), (1166, 372), (1206, 366), (1232, 382), (1240, 414), (1244, 432)),
+                *((1258, 446), (1270, 462), (1274, 470)),
             ]
         )
     )
+    p.away[plaza] = 11.4
     tall = s.box(1056, 78, 1306, 700) & ~plaza
     p.away[tall] = 15
-    tan = s.box(1240, 394, 1304, 700) & ~plaza & (s.x < 1302)
+    tan = s.box(1236, 394, 1304, 700) & ~plaza & (s.x < 1302)
     p.away[tan] = 14.6
     white = s.box(772, 412, 878, 700) & (
         s.y
