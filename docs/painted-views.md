@@ -91,7 +91,7 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 - **The sky is made in code, the same in every view.** Never add a painted cloud. A new weather is a set of numbers (`getPaintedWeather` in `painted-state.js`).
 - **A change is never a cut** (`picture-flow.js`): clouds before rain, flakes before white ground. So everything in `life.js` must look right at every value between, also `weather.rain` 0.1.
 - **The far skyline of a big city** is painted too: `skylines/<id>.webp` with nothing behind the houses and the ground at its lower edge, `<id>-mask.webp` (red: a window, green: how far away a house is), and a line in `skylines.json`. In `view.js`, `city` says where it stands: `left`, `width`, `foot`, `away`, `haze` and `mirror`. A place without a strip has an empty horizon. No drawn house or landmark comes into a painting.
-- **At most 3 views stay loaded** (`MOST_READY`): each holds about 50 MB of the graphics card.
+- **At most 5 views stay loaded,** and 3 on a phone (`MOST_READY`): the art of each one holds about 40 MB of the graphics card.
 
 ## 5. A city with views of its own
 

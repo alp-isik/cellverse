@@ -5,6 +5,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 ## 2026-12-23: The first picture in under 5 seconds
 
 - On a slow phone the first picture takes 3 to 5 seconds, not 12 to 15. A small copy of the painting comes first, and the fine one fades in over it.
+- The arrows show the next scene at once, and the page does not stop for it: all paintings share one graphics card canvas, and the scenes on both sides wait there already. It took up to 5 seconds, and most of that was the card, which compiled the same programs again.
 - A picture stays until the next one is there, and a place that you leave stops loading. The page waits for the weather, so it never opens on a wrong guess.
 - In the built app no painting showed at all: the build had put small lists into the code, and the page read them as pictures. A test opens the built app now.
 

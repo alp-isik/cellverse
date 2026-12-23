@@ -18,10 +18,17 @@ import { getPace, makeSpring, stepSpring } from "../engine/spring.js";
 import { getStarValues } from "../engine/star-sky.js";
 import { getCarry, getWind } from "../engine/wind.js";
 import { keepTrying } from "../../core/retry-wait.js";
-import { FIRST_SHEET_SCALE, loadFirstPictures, loadLists, loadPictures } from "./art.js";
+import {
+  FIRST_SHEET_SCALE,
+  getSharedPictures,
+  loadFirstPictures,
+  loadLists,
+  loadPictures,
+} from "./art.js";
+import { getCard } from "./card.js";
 import { getDepth } from "./floor.js";
 import { getLighthouse } from "./lighthouse.js";
-import { createWholeScreen } from "./screen.js";
+import { makeWholeScreen } from "./screen.js";
 import { makeStage } from "./stage.js";
 
 // What a view works out from the date. After a jump of the date these go to their new value in so many seconds.
@@ -36,13 +43,13 @@ const NO_COLOR = [0, 0, 0];
 const NO_LAMP = [0, 0, 1, 0];
 const MOST_LAMPS = 6;
 
+// Another view comes faster than a change in one view, and most of it at the start, so a click has an answer at once.
+const VIEW_FADE_SECONDS = 0.8;
+
 // How fast the shadows of the clouds go over the land, next to the clouds.
 const SHADOW_SPEED = 0.012;
 // How long the lens is for the clouds, in units. A low strip of sky shows more of them.
 const LENS = 480;
-
-// How many pixels make a unit. "fine" shows the painting pixel for pixel.
-const UNITS = { fine: 2.4, pixel: 1 };
 
 // Where a far city stands when the view does not say it: nowhere.
 const NO_CITY = { left: 0, foot: 0, width: 1, away: 45, haze: 0, mirror: 0 };
@@ -63,83 +70,149 @@ function getPlaceOnCompass({ middle, wide }, skyRow, { height, azimuth }) {
 // The fine art did not come after the first art: it is asked again after 4 seconds, then 8, 16 and so on.
 const FIRST_RETRY_SECONDS = 4;
 
-// The pictures of the view. They come after the first art, which shows without them, so a failure only means a longer wait.
-async function loadFineArt(view, quality, { firstArt, signal }) {
-  const isShown = (await firstArt) !== null;
-  return keepTrying(() => loadPictures(view, quality, signal), {
-    firstSeconds: FIRST_RETRY_SECONDS,
-    canGoOn: () => isShown && !signal.aborted,
-  });
-}
-
-// Gives { draw(state), grid, isLoaded() }, like makeScene in engine/scene.js. The scene is ready with its first art, a small
-// copy. The fine art takes its place softly when it comes: isLoaded says if it is there. signal: stops the loading.
-export async function makeWholeScene(view, { quality, canvas, signal }) {
-  const unit = UNITS[quality];
-  const grid = { quality, unit, width: WIDTH * unit, height: HEIGHT * unit };
-  // The fine pictures, from when they come to the frame that shows them.
-  let newArt = null;
-  const firstArt = loadFirstPictures(view, quality, signal);
-  const fineArt = loadFineArt(view, quality, { firstArt, signal });
-  // The caller hears of a failure below.
-  fineArt.then((pictures) => (newArt = pictures)).catch(() => {});
-  const start = async () => {
-    const { makeLife, WATER } = await view.loadLife();
-    const screen = await createWholeScreen(canvas, grid, {
-      water: WATER,
-      // Where the sky ends for the clouds.
-      skyRow: view.skyRow ?? view.horizon,
-      hasPuppets: Boolean(view.hasPuppets || view.hasBirds),
-    });
-    return { makeLife, screen };
-  };
-  const [lists, { makeLife, screen }, firstPictures] = await Promise.all([
-    loadLists(view, quality, signal),
-    start(),
-    firstArt,
-  ]);
-  if (firstPictures === null || newArt !== null) {
-    showFineArt(await fineArt);
-  } else {
-    screen.setArt(firstPictures, { sheetScale: FIRST_SHEET_SCALE });
-    canvas.dataset.art = "first";
-  }
-  const stage = makeStage(lists.list.pieces);
-  const life = makeLife({ stage, art: lists, screen });
+// Gives { canvas, draw(state), grid, isLoaded(), loadMore(), stopMore(), free() }, like makeScene in engine/scene.js. The scene is
+// ready with its first art, a small copy, and with the water as it is painted. loadMore brings the fine art, also after
+// stopMore. It comes softly, and so does the water when it starts to move: isLoaded says if both are there. makeCanvas: gives
+// a canvas, for the first view. wantsFine(): true when the visitor waits for this view. signal: stops the loading.
+export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, signal }) {
+  const card = getCard(quality, makeCanvas);
+  const { canvas, grid } = card;
+  const { unit } = grid;
   // Where the sky ends and the sun goes down. In a valley that is not the horizon of the floor.
   const skyRow = view.skyRow ?? view.horizon;
-  let fadeNumber = null;
-  let fade = 1;
-  let springs = new Map();
+  const screen = makeWholeScreen(card, {
+    skyRow,
+    hasPuppets: Boolean(view.hasPuppets || view.hasBirds),
+  });
+  // "none", "first" or "fine".
+  let shownArt = "none";
+  // The fine art, from when it comes to the frame that shows it.
+  let newArt = null;
+  // An AbortController while the fine art is on its way.
+  let loadingMore = null;
 
-  function showFineArt(pictures) {
-    screen.setArt(pictures, { sheetScale: 1 });
-    canvas.dataset.art = "fine";
-    newArt = null;
+  async function loadFineArt(stop) {
+    const [pictures, shared] = await Promise.all([
+      loadPictures(view, quality, stop),
+      screen.loadShared(getSharedPictures(view)),
+    ]);
+    return screen.makeArt(pictures, { sheetScale: 1, shared });
   }
 
-  // Another number asks for a fade from the last picture (see picture-flow.js). The fine art fades in over the first one. Gives
-  // true for another place, whose clouds do not go on from the last ones.
-  function updateFade(state) {
-    const isOther = state.fadeNumber !== fadeNumber || state.isAtOnce;
-    fade = Math.min(1, fade + state.realSeconds / FADE_SECONDS);
-    if (isOther) {
-      if (fadeNumber !== null && !state.isAtOnce) {
-        screen.keepPicture();
-        fade = 0;
-      } else {
-        fade = 1;
+  // The first art shows without it, so a failure only means a longer wait.
+  async function loadMore() {
+    if (loadingMore !== null || newArt !== null || shownArt === "fine") {
+      return;
+    }
+    const loading = new AbortController();
+    loadingMore = loading;
+    try {
+      const art = await keepTrying(() => loadFineArt(loading.signal), {
+        firstSeconds: FIRST_RETRY_SECONDS,
+        canGoOn: () => !loading.signal.aborted,
+      });
+      if (loading.signal.aborted) {
+        screen.dropArt(art);
+        return;
       }
+      newArt = art;
+      loadingMore = null;
+    } catch {
+      // stopMore ended it.
+    }
+  }
+
+  function stopMore() {
+    loadingMore?.abort();
+    loadingMore = null;
+  }
+
+  function free() {
+    stopMore();
+    screen.free();
+  }
+
+  // The first art goes to the card as soon as it is here, and then the line is free for the fine one.
+  async function loadFirstArt() {
+    const pictures = await loadFirstPictures(view, quality, signal);
+    if (pictures === null) {
+      return null;
+    }
+    if (wantsFine()) {
+      loadMore();
+    }
+    return screen.makeArt(pictures, { sheetScale: FIRST_SHEET_SCALE });
+  }
+
+  async function start() {
+    const { makeLife, WATER } = await view.loadLife();
+    const { moving } = await screen.start(WATER);
+    return { makeLife, moving };
+  }
+
+  async function startAll() {
+    const [lists, { makeLife, moving }, firstArt] = await Promise.all([
+      loadLists(view, quality, signal),
+      start(),
+      loadFirstArt(),
+    ]);
+    if (firstArt !== null) {
+      screen.showArt(firstArt);
+      shownArt = "first";
+    } else {
+      // Then the picture waits until all of it is there.
+      const [fineArt] = await Promise.all([loadFineArt(signal), moving]);
+      screen.showArt(fineArt);
+      shownArt = "fine";
+    }
+    const stage = makeStage(lists.list.pieces);
+    return { stage, life: makeLife({ stage, art: lists, screen }) };
+  }
+
+  signal.addEventListener("abort", stopMore);
+  const { stage, life } = await startAll().catch((error) => {
+    free();
+    throw error;
+  });
+  let fadeNumber = null;
+  let fade = 1;
+  let fadeSeconds = FADE_SECONDS;
+  let springs = new Map();
+
+  // The page and the tests read on the canvas which art shows.
+  function tellArt() {
+    canvas.dataset.art = shownArt === "fine" && !screen.isWaterReady() ? "first" : shownArt;
+  }
+
+  // Another view, or another number, asks for a fade from the last picture (see picture-flow.js). The fine art fades in over the first
+  // one, and moving water over the still one. Gives true for another place, whose clouds do not go on from the last ones.
+  function updateFade(state) {
+    const isOtherView = screen.take();
+    const isOther = isOtherView || state.fadeNumber !== fadeNumber || state.isAtOnce;
+    const hasNews = newArt !== null || screen.hasNewWater();
+    fade = Math.min(1, fade + state.realSeconds / fadeSeconds);
+    if (isOther) {
+      fade = 1;
       fadeNumber = state.fadeNumber;
       springs = new Map();
-    } else if (newArt !== null) {
-      screen.keepPicture();
+    }
+    if (!state.isAtOnce && (isOther || hasNews)) {
+      screen.keepPicture({ isOtherPlace: isOtherView });
       fade = 0;
+      fadeSeconds = isOtherView ? VIEW_FADE_SECONDS : FADE_SECONDS;
     }
     if (newArt !== null) {
-      showFineArt(newArt);
+      screen.showArt(newArt);
+      shownArt = "fine";
+      newArt = null;
     }
-    screen.setFade(fade);
+    if (screen.hasNewWater()) {
+      screen.moveWater();
+    }
+    if (isOther || hasNews) {
+      tellArt();
+    }
+    screen.setFade(fadeSeconds === VIEW_FADE_SECONDS ? 1 - (1 - fade) ** 2 : fade);
     return isOther && fade === 0;
   }
 
@@ -300,9 +373,11 @@ export async function makeWholeScene(view, { quality, canvas, signal }) {
       isAtOnce: state.isCloudAtOnce || isOtherPlace,
       isQuick: state.isChanging,
     });
-    screen.draw(stage.take(), cut, hasFront);
+    screen.draw(stage.take(), cut, { hasFront, ice: season.ice });
     return { hour, season, sounds: own.sounds ?? {} };
   }
 
-  return { draw, grid, isLoaded: () => newArt !== null || canvas.dataset.art === "fine" };
+  const isLoaded = () => (newArt !== null || shownArt === "fine") && screen.isWaterReady();
+
+  return { canvas, draw, grid, isLoaded, loadMore, stopMore, free };
 }

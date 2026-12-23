@@ -191,7 +191,7 @@ describe("a painted view", () => {
     assert.deepEqual([...loaded], ["steppe"]);
   });
 
-  it("gives the memory of old views back to the graphics card", async () => {
+  it("gives the graphics card of an old view back", async () => {
     await openPage("?season=winter&hour=12&webgl=software&quality=pixel&view=lake", {
       withPaintedViews: true,
     });
@@ -199,17 +199,21 @@ describe("a painted view", () => {
       await importInPage("/src/core/test-values.js", 'module.setTestValue("view", value)', view);
       await page.waitForSelector(`[data-view=${view}]:not([hidden])`, { state: "attached" });
     };
-    for (const view of ["lake", "fjord", "steppe", "tundra", "valley"]) {
-      await showView(view);
-    }
     const getViews = () =>
       page.evaluate(() =>
         [...document.querySelectorAll(".painted-view")].map(({ dataset }) => dataset.view).sort(),
       );
-    assert.deepEqual(await getViews(), ["steppe", "tundra", "valley"]);
+    await showView("lake");
+    // The whole paintings share one canvas, and the lake has its own.
+    await showView("fjord");
+    assert.deepEqual(await getViews(), ["fjord", "lake"]);
+    for (const view of ["steppe", "tundra", "valley", "forest", "beach"]) {
+      await showView(view);
+    }
+    assert.deepEqual(await getViews(), ["beach"]);
     // An old one comes back when it is needed again.
     await showView("lake");
-    assert.deepEqual(await getViews(), ["lake", "tundra", "valley"]);
+    assert.deepEqual(await getViews(), ["beach", "lake"]);
   });
 
   it("comes after the flight from the globe", async () => {

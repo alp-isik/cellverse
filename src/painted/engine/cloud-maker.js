@@ -21,21 +21,19 @@ export const CLOUD_PROGRAMS = [
   [CORNERS, CLOUD_SHAPES],
 ];
 
-// programs: the 2 of CLOUD_PROGRAMS. horizon: the row where the sky ends, in units.
-export function makeCloudMaker(gl, [painter, shaper], horizon) {
-  const rows = Math.ceil(horizon * CLOUD_GRAIN);
+// programs: the 2 of CLOUD_PROGRAMS. horizon: the row where the sky ends, in units. Without it, setHorizon comes before draw.
+export function makeCloudMaker(gl, [painter, shaper], horizon = null) {
   const array = gl.createVertexArray();
   const shapes = startTexture(gl.TEXTURE_3D, SLOTS.shapes, gl.LINEAR, gl.REPEAT);
   gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, SHAPE_SIZE, SHAPE_SIZE, SHAPE_SIZE);
-  const clouds = startTexture(gl.TEXTURE_2D_ARRAY, SLOTS.clouds, gl.NEAREST, gl.CLAMP_TO_EDGE);
-  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, COLUMNS, rows, LAYERS * PICTURES);
-  const frames = Array.from({ length: PICTURES }, (_, picture) =>
-    makeFrame(clouds, picture * LAYERS, LAYERS),
-  );
   makeShapes();
   gl.useProgram(painter.program);
   gl.uniform1i(painter.at("uShapes"), SLOTS.shapes);
-  gl.uniform1f(painter.at("uRows"), rows);
+
+  // The room of the clouds: so many rows, their texture and the frames that they are painted in.
+  let rows = 0;
+  let clouds = null;
+  let frames = [];
 
   // The numbers of the pictures: the older one that shows, the newer one, and the one in work.
   let order = [0, 1, 2];
@@ -43,6 +41,28 @@ export function makeCloudMaker(gl, [painter, shaper], horizon) {
   // The clouds of the picture in work. It is one moment, also when it takes some frames.
   let work = null;
   let isEmpty = true;
+  if (horizon !== null) {
+    setHorizon(horizon);
+  }
+
+  // The sky ends at another row. The clouds that were there are gone.
+  function setHorizon(row) {
+    isEmpty = true;
+    const needed = Math.ceil(row * CLOUD_GRAIN);
+    if (needed === rows) {
+      return;
+    }
+    rows = needed;
+    gl.deleteTexture(clouds);
+    frames.forEach((frame) => gl.deleteFramebuffer(frame));
+    clouds = startTexture(gl.TEXTURE_2D_ARRAY, SLOTS.clouds, gl.NEAREST, gl.CLAMP_TO_EDGE);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, COLUMNS, rows, LAYERS * PICTURES);
+    frames = Array.from({ length: PICTURES }, (_, picture) =>
+      makeFrame(clouds, picture * LAYERS, LAYERS),
+    );
+    gl.useProgram(painter.program);
+    gl.uniform1f(painter.at("uRows"), rows);
+  }
 
   function startTexture(kind, slot, filter, wrap) {
     const texture = gl.createTexture();
@@ -130,5 +150,5 @@ export function makeCloudMaker(gl, [painter, shaper], horizon) {
     return { uHasClouds: 1, uCloudLayers: layers };
   }
 
-  return { draw, slot: SLOTS.clouds };
+  return { draw, setHorizon, slot: SLOTS.clouds };
 }

@@ -61,27 +61,15 @@ void main() {
   color = vec4(own.rgb * vColor.rgb, 1.0) * own.a * vColor.a;
 }`;
 
-const PIECES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
+// The pictures that this program reads, each on a texture slot of its own: the parts of the people and of the things, the colors
+// of all looks (a row for each one), and the birds.
+export const PUPPET_PICTURES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
 // So many squares of skin fit in a frame.
 export const MOST_SQUARES = 9000;
 
-// program: { program, at } of the shaders above. slots: the numbers of free texture slots, for PIECES and for the sheet. Gives
-// setArt, setColors and draw(list), which draws nothing before the art is there.
+// program: { program, at } of the shaders above. slots: the numbers of the texture slots, for PUPPET_PICTURES and for the sheet
+// (uPuppets). Gives draw(list) and clear().
 export function makePuppetSheet(gl, { program, at }, slots) {
-  let hasArt = false;
-  const send = (name, source) => {
-    const texture = makeTexture(gl, slots[name], name === "uPeople" ? gl.NEAREST : gl.LINEAR);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texStorage2D(
-      gl.TEXTURE_2D,
-      name === "uBirds" ? 5 : 1,
-      gl.RGBA8,
-      source.width,
-      source.height,
-    );
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    return texture;
-  };
   const sheet = makeTexture(gl, slots.uPuppets, gl.LINEAR);
   const levels = 5;
   gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, SHEET.width, SHEET.height);
@@ -91,23 +79,9 @@ export function makePuppetSheet(gl, { program, at }, slots) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sheet, 0);
   const corners = makeCorners();
+  let isEmpty = true;
   gl.useProgram(program);
-  PIECES.forEach((name) => gl.uniform1i(at(name), slots[name]));
-
-  // The pictures: a view has people and things, or birds, or all.
-  function setArt({ people, things, birds }) {
-    if (people !== undefined) {
-      send("uPeople", people);
-      send("uThings", things);
-    }
-    if (birds !== undefined) {
-      send("uBirds", birds);
-      // A bird far away is much smaller than its painting.
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    }
-    hasArt = true;
-  }
+  PUPPET_PICTURES.forEach((name) => gl.uniform1i(at(name), slots[name]));
 
   // Four corners make a square of 2 triangles.
   function makeCorners() {
@@ -133,34 +107,37 @@ export function makePuppetSheet(gl, { program, at }, slots) {
     return { array, buffer };
   }
 
-  // The colors of all looks: a row for each one.
-  function setColors(bytes, width) {
-    makeTexture(gl, slots.uPuppetColors, gl.NEAREST);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, bytes.length / 4 / width);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texSubImage2D(
-      gl.TEXTURE_2D,
-      0,
-      0,
-      0,
-      width,
-      bytes.length / 4 / width,
-      gl.RGBA,
-      gl.UNSIGNED_BYTE,
-      bytes,
-    );
+  function wipe() {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+
+  // The smaller copies of the sheet: far away a puppet is small, and with them it stays calm.
+  function makeCopies() {
+    gl.activeTexture(gl.TEXTURE0 + slots.uPuppets);
+    gl.bindTexture(gl.TEXTURE_2D, sheet);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  }
+
+  // Takes the puppets of another view away.
+  function clear() {
+    if (!isEmpty) {
+      wipe();
+      makeCopies();
+      isEmpty = true;
+    }
   }
 
   // Puts all puppets of a frame together. list: see take in skin.js.
   function draw({ numbers, squares }) {
-    if (squares === 0 || !hasArt) {
+    if (squares === 0) {
       return;
     }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    isEmpty = false;
+    wipe();
     gl.viewport(0, 0, SHEET.width, SHEET.height);
     gl.disable(gl.DEPTH_TEST);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(program);
@@ -173,11 +150,8 @@ export function makePuppetSheet(gl, { program, at }, slots) {
     );
     gl.drawElements(gl.TRIANGLES, squares * 6, gl.UNSIGNED_SHORT, 0);
     gl.disable(gl.BLEND);
-    // Far away a puppet is small: the smaller copies of the sheet keep it calm.
-    gl.activeTexture(gl.TEXTURE0 + slots.uPuppets);
-    gl.bindTexture(gl.TEXTURE_2D, sheet);
-    gl.generateMipmap(gl.TEXTURE_2D);
+    makeCopies();
   }
 
-  return { draw, setArt, setColors };
+  return { draw, clear };
 }

@@ -1,16 +1,10 @@
 // Shows a whole painting with the graphics card (WebGL 2): first the land, then every sprite on top of it, then the
-// rain and the light in the air. The land also writes its depth, so a sprite hides behind what is nearer.
+// rain and the light in the air. The land also writes its depth, so a sprite hides behind what is nearer. All views share the
+// card (see card.js). A screen holds what one view has there: its art, the program of its water, and its values.
 
-import { makeCityTextures } from "../engine/city-textures.js";
-import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
-import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
 import { WIDTH } from "../engine/grid.js";
-import { CORNERS, SHOW } from "../engine/shader-tools.js";
-import { sendStars } from "../engine/star-sky.js";
-import { FRONT } from "./shaders/front.js";
-import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "../puppets/sheet.js";
-import { getLandPrograms } from "./shaders/land.js";
-import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
+import { CORNERS } from "../engine/shader-tools.js";
+import { getWaterProgram } from "./shaders/land.js";
 import { NUMBERS_EACH } from "./stage.js";
 
 // The numbers of a list that the programs know, by its name: how many each item has.
@@ -26,150 +20,216 @@ const LISTS = {
   uStreaks: 4,
   uStreetLamps: 4,
 };
-const TEXTURES = [
-  "uPainting",
-  "uBare",
-  "uMask",
-  "uMore",
-  "uSheet",
-  "uFigures",
-  "uPalettes",
-  "uCity",
-  "uCityMask",
-  "uPuppets",
-];
-const SHOW_SLOTS = { picture: TEXTURES.length, old: TEXTURES.length + 1 };
-// The pictures of the parts of the puppets, for their own program.
-const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
-const FIRST_PUPPET_SLOT = SHOW_SLOTS.old + 1;
+// The pictures of the art (see loadPictures in art.js): the name of each one in the programs, and how the card reads it.
+const SMOOTH = { isSmooth: true, levels: "all" };
+const ART = {
+  painting: ["uPainting", SMOOTH],
+  bare: ["uBare", SMOOTH],
+  mask: ["uMask"],
+  more: ["uMore"],
+  sprites: ["uSheet", SMOOTH],
+};
 
-// grid: { width, height, unit }. water: the code of the water of the view (shaders/sea.js and others). skyRow: where the sky
-// ends, in units. hasPuppets: people, animals or birds that are put together (see puppets/sheet.js). It shows nothing before
-// setArt.
-export async function createWholeScreen(canvas, grid, { water, skyRow, hasPuppets }) {
-  const gl = openCanvas(canvas);
-  const [
-    waterPainter,
-    landPainter,
-    sprites,
-    front,
-    showProgram,
-    cloudPainter,
-    cloudShaper,
-    puppets,
-  ] = await makePrograms(gl, [
-    ...getLandPrograms(water).map((text) => [CORNERS, text]),
-    [SPRITE_CORNERS, SPRITES],
-    [CORNERS, FRONT],
-    [CORNERS, SHOW],
-    ...CLOUD_PROGRAMS,
-    ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
-  ]);
-  const lands = [waterPainter, landPainter];
-  const painters = [...lands, sprites, front];
-  const empty = gl.createVertexArray();
-  const clouds = makeCloudMaker(gl, [cloudPainter, cloudShaper], skyRow);
-  const frame = gl.createFramebuffer();
-  const shower = makeShower(gl, showProgram, { canvas, grid, slots: SHOW_SLOTS, frame });
-  addDepth();
-  const artTextures = new Map();
-  const setCity = makeCityTextures(gl, {
-    picture: TEXTURES.indexOf("uCity"),
-    mask: TEXTURES.indexOf("uCityMask"),
-  });
-  const puppetSheet = hasPuppets ? startPuppets() : null;
-  const list = makeSpriteList();
-  setValues({
-    uSize: { integers: [grid.width, grid.height] },
-    uFine: grid.unit > 1,
-    uUnit: { integer: Math.floor(grid.unit) },
-    uPixels: grid.unit,
-    uClouds: { integer: clouds.slot },
-    uStars: { integer: sendStars(gl) },
-    ...Object.fromEntries(TEXTURES.map((name, slot) => [name, { integer: slot }])),
-  });
+// All values of a program, listed once: { place, kind (the name of the function that sends it), zeros }.
+const listedValues = new WeakMap();
 
-  function startPuppets() {
-    const slots = PUPPET_TEXTURES.map((name, i) => [name, FIRST_PUPPET_SLOT + i]);
-    const all = { ...Object.fromEntries(slots), uPuppets: TEXTURES.indexOf("uPuppets") };
-    return makePuppetSheet(gl, puppets, all);
-  }
-
-  // The picture also knows how far away each of its pixels is.
-  function addDepth() {
-    const depth = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, grid.width, grid.height);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
-  }
-
-  // The pictures of the view, also in place of the ones that are there. art: see loadPictures in art.js. sheetScale: how many
-  // times smaller its sheet of sprites is than the boxes of the sprites say.
-  function setArt(art, { sheetScale }) {
-    sendPicture("uPainting", art.painting, { isSmooth: true });
-    sendPicture("uBare", art.bare, { isSmooth: true });
-    sendPicture("uMask", art.mask, {});
-    sendPicture("uMore", art.more, {});
-    sendPicture("uSheet", art.sprites, { isSmooth: true });
-    sendPicture("uFigures", art.figures, {});
-    if (art.people !== undefined || art.birds !== undefined) {
-      puppetSheet.setArt(art);
-    }
-    setValues({
-      uScale: art.painting.width / WIDTH,
-      uHasBare: art.bare !== undefined,
-      uSheetSize: [art.sprites.width * sheetScale, art.sprites.height * sheetScale],
+function listValues(gl, { program }) {
+  if (!listedValues.has(program)) {
+    const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+    const list = Array.from({ length: count }, (_, i) => {
+      const { name, type, size } = gl.getActiveUniform(program, i);
+      const place = gl.getUniformLocation(program, name);
+      const numbers = { [gl.FLOAT]: 1, [gl.FLOAT_VEC2]: 2, [gl.FLOAT_VEC3]: 3, [gl.FLOAT_VEC4]: 4 };
+      if (type in numbers) {
+        const each = numbers[type];
+        return { place, kind: `uniform${each}fv`, zeros: new Float32Array(size * each) };
+      }
+      // Whole numbers, yes or no, and the slots of pictures.
+      const each = type === gl.INT_VEC2 ? 2 : 1;
+      return { place, kind: `uniform${each}iv`, zeros: new Int32Array(size * each) };
     });
-    // The graphics card has its own copy of the pictures now.
-    Object.values(art).forEach((picture) => picture.close());
+    listedValues.set(program, list);
+  }
+  return listedValues.get(program);
+}
+
+// Another task of the page can run first, so a click never waits for all pictures of a view.
+const giveWay = () => new Promise((resolve) => setTimeout(resolve));
+
+// card: see card.js. skyRow: where the sky ends, in units. hasPuppets: people, animals or birds that are put together (see
+// puppets/sheet.js). start comes first, then showArt, and in each frame take, the values and draw.
+export function makeWholeScreen(card, { skyRow, hasPuppets }) {
+  const { gl, grid, slots } = card;
+  let tools = null;
+  let puppetSheet = null;
+  let waterPainter = null;
+  // False while the land shows the water as it is painted, because its program is not compiled yet.
+  let isWaterMoving = false;
+  let canFreeze = false;
+  let art = null;
+  // All art of this view that is on the card.
+  const sent = new Set();
+  // The colors of the figures and puppets, by their names in the programs.
+  const colors = {};
+  let isFree = false;
+  const screen = {
+    start,
+    makeArt,
+    showArt,
+    dropArt,
+    loadShared,
+    take,
+    hasNewWater: () => waterPainter !== null && !isWaterMoving,
+    moveWater,
+    isWaterReady: () => waterPainter !== null,
+    setPalettes: (bytes, width) => setColors("uPalettes", bytes, width),
+    setPuppetColors: (bytes, width) => setColors("uPuppetColors", bytes, width),
+    setCity: (city) => tools.setCity(city),
+    setValues: (values) => setValues(getPainters(), values),
+    drawClouds,
+    keepPicture: (options) => tools.shower.keepPicture(options),
+    setFade: (fade) => tools.shower.setFade(fade),
+    draw,
+    free,
+  };
+  card.addScreen(screen);
+
+  // water: the code of the water of the view (shaders/sea.js and others). It is done when the view can be drawn. Gives
+  // { moving }, a promise for the program of the water, which can take longer.
+  async function start(water) {
+    const moving = card.getProgram([CORNERS, getWaterProgram(water)]).then((program) => {
+      waterPainter = program;
+      listValues(gl, program);
+    });
+    // Without it, the water stands still.
+    moving.catch((error) => console.warn("The water does not move. " + error.message));
+    canFreeze = water.includes("uIce");
+    [tools, puppetSheet] = await Promise.all([
+      card.tools,
+      hasPuppets ? card.getPuppetSheet() : null,
+    ]);
+    return { moving };
   }
 
-  // Sends a picture of the art. isSmooth: it is also read between its pixels, and smaller.
-  function sendPicture(name, source, { isSmooth = false }) {
-    const slot = TEXTURES.indexOf(name);
-    gl.deleteTexture(artTextures.get(name) ?? null);
-    artTextures.set(name, makeTexture(gl, slot, gl.NEAREST));
-    if (source === undefined) {
-      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
-      return;
+  // Sends the pictures of the view to the card, one after the other: see loadPictures in art.js. sheetScale: how many times
+  // smaller its sheet of sprites is than the boxes of the sprites say. shared: see loadShared. Gives the art for showArt.
+  async function makeArt(pictures, { sheetScale, shared = null }) {
+    const { painting, sprites } = pictures;
+    const made = {
+      own: {},
+      shared,
+      values: {
+        uScale: painting.width / WIDTH,
+        uHasBare: pictures.bare !== undefined,
+        uSheetSize: [sprites.width * sheetScale, sprites.height * sheetScale],
+      },
+    };
+    for (const [name, picture] of Object.entries(pictures)) {
+      const [nameInProgram, look] = ART[name];
+      made.own[nameInProgram] = card.send(picture, look);
+      // The graphics card has its own copy now.
+      picture.close();
+      await giveWay();
     }
-    const levels = isSmooth ? Math.floor(Math.log2(Math.max(source.width, source.height))) + 1 : 1;
-    gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, source.width, source.height);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    if (isSmooth) {
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    sent.add(made);
+    if (isFree) {
+      dropArt(made);
+    }
+    return made;
+  }
+
+  // The figures, people and birds of the view: see getSharedPictures in art.js.
+  async function loadShared(pictures) {
+    const loading = Object.entries(pictures).map(async ([name, { url, look }]) => [
+      name,
+      await card.getSharedPicture(url, look),
+    ]);
+    return Object.fromEntries(await Promise.all(loading));
+  }
+
+  const deletePictures = (pictures) =>
+    Object.values(pictures).forEach((picture) => gl.deleteTexture(picture));
+
+  function dropArt(old) {
+    deletePictures(old.own);
+    sent.delete(old);
+  }
+
+  // Shows this art, also in place of the one that is there.
+  function showArt(next) {
+    if (art !== null) {
+      dropArt(art);
+    }
+    art = next;
+    if (card.shown === screen) {
+      readArt();
     }
   }
 
-  // The colors of the figures: 65 colors for each row (see figures.js).
-  function setPalettes(bytes, width) {
-    makeTexture(gl, TEXTURES.indexOf("uPalettes"), gl.NEAREST);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, bytes.length / 4 / width);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    const height = bytes.length / 4 / width;
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
-  }
-
-  // One small square, drawn once for each sprite with 4 times 4 numbers of its own.
-  function makeSpriteList() {
-    const array = gl.createVertexArray();
-    gl.bindVertexArray(array);
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    for (let place = 0; place < NUMBERS_EACH / 4; place++) {
-      gl.enableVertexAttribArray(place);
-      gl.vertexAttribPointer(place, 4, gl.FLOAT, false, NUMBERS_EACH * 4, place * 16);
-      gl.vertexAttribDivisor(place, 1);
+  function readArt() {
+    for (const [name] of Object.values(ART)) {
+      readPicture(name, art.own[name]);
     }
-    return { array, buffer };
+    for (const name of ["uFigures", "uPeople", "uThings", "uBirds"]) {
+      readPicture(name, art.shared?.[name]);
+    }
+    setValues(getPainters(), art.values);
   }
 
-  // Gives the values of a frame to each program that knows them, by their name in the shaders.
-  function setValues(values) {
+  // The programs read this picture under its name.
+  function readPicture(name, picture = card.emptyPicture) {
+    gl.activeTexture(gl.TEXTURE0 + slots[name]);
+    gl.bindTexture(gl.TEXTURE_2D, picture);
+  }
+
+  function setColors(name, bytes, width) {
+    colors[name] = card.sendBytes(bytes, width);
+  }
+
+  // Before each frame: the card reads the art and the values of this view. Gives true when another view was there.
+  function take() {
+    if (card.shown === screen) {
+      return false;
+    }
+    card.shown = screen;
+    isWaterMoving = waterPainter !== null;
+    tools.clouds.setHorizon(skyRow);
+    getPainters().forEach(startValues);
+    readArt();
+    for (const name of ["uPalettes", "uPuppetColors"]) {
+      readPicture(name, colors[name]);
+    }
+    return true;
+  }
+
+  // The program of the water takes over from the land.
+  function moveWater() {
+    isWaterMoving = true;
+    startValues(waterPainter);
+    setValues([waterPainter], art.values);
+  }
+
+  const getLands = () => (isWaterMoving ? [waterPainter, tools.land] : [tools.land]);
+  const getPainters = () => [...getLands(), tools.sprites, tools.front];
+
+  // The values that stay the same for a view. The last view can have left values that this one does not know, so all of them
+  // start at 0.
+  function startValues(painter) {
+    gl.useProgram(painter.program);
+    listValues(gl, painter).forEach(({ place, kind, zeros }) => gl[kind](place, zeros));
+    setValues([painter], {
+      uSize: { integers: [grid.width, grid.height] },
+      uFine: grid.unit > 1,
+      uUnit: { integer: Math.floor(grid.unit) },
+      uPixels: grid.unit,
+      uClouds: { integer: tools.clouds.slot },
+      uStars: { integer: tools.starSlot },
+      ...Object.fromEntries(Object.entries(slots).map(([name, slot]) => [name, { integer: slot }])),
+    });
+  }
+
+  // Gives values to each program that knows them, by their name in the shaders.
+  function setValues(painters, values) {
     for (const { program, at } of painters) {
       gl.useProgram(program);
       for (const [name, value] of Object.entries(values)) {
@@ -199,16 +259,23 @@ export async function createWholeScreen(canvas, grid, { water, skyRow, hasPuppet
     }
   }
 
+  // Before draw: the next part of the clouds, see cloud-maker.js.
+  function drawClouds(values, way) {
+    setValues(getPainters(), tools.clouds.draw(values, way));
+  }
+
   // Paints the picture and shows it. stage: { numbers, count, puppets }, see stage.js. hasFront: something lies before it all.
-  function draw(stage, cut, hasFront) {
-    puppetSheet?.draw(stage.puppets);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+  // ice: how much of the water is frozen, for a view whose water can.
+  function draw(stage, cut, { hasFront, ice }) {
+    drawPuppets(stage.puppets);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, card.frame);
     gl.viewport(0, 0, grid.width, grid.height);
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.ALWAYS);
     gl.depthMask(true);
-    gl.bindVertexArray(empty);
-    for (const { program } of lands) {
+    gl.bindVertexArray(tools.noList);
+    setValues([tools.land], { uIsWaterStill: !isWaterMoving, uStillIce: canFreeze ? ice : 0 });
+    for (const { program } of getLands()) {
       gl.useProgram(program);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
@@ -217,38 +284,42 @@ export async function createWholeScreen(canvas, grid, { water, skyRow, hasPuppet
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (stage.count > 0) {
-      gl.useProgram(sprites.program);
-      gl.bindVertexArray(list.array);
-      gl.bindBuffer(gl.ARRAY_BUFFER, list.buffer);
+      gl.useProgram(tools.sprites.program);
+      gl.bindVertexArray(tools.spriteList.array);
+      gl.bindBuffer(gl.ARRAY_BUFFER, tools.spriteList.buffer);
       const numbers = stage.numbers.subarray(0, stage.count * NUMBERS_EACH);
       gl.bufferData(gl.ARRAY_BUFFER, numbers, gl.DYNAMIC_DRAW);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, stage.count);
     }
     gl.disable(gl.DEPTH_TEST);
     if (hasFront) {
-      gl.useProgram(front.program);
-      gl.bindVertexArray(empty);
+      gl.useProgram(tools.front.program);
+      gl.bindVertexArray(tools.noList);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.disable(gl.BLEND);
-    shower.show(cut);
+    tools.shower.show(cut);
   }
 
-  // Before draw: the next part of the clouds, see cloud-maker.js.
-  const drawClouds = (values, way) => setValues(clouds.draw(values, way));
+  // The first art has no pictures of them: then nobody is there.
+  function drawPuppets(puppets) {
+    if (puppetSheet === null) {
+      return;
+    }
+    if (art.shared === null) {
+      puppetSheet.clear();
+    } else {
+      puppetSheet.draw(puppets);
+    }
+  }
 
-  const { keepPicture, setFade } = shower;
-  const setPuppetColors = (bytes, width) => puppetSheet.setColors(bytes, width);
+  // The view goes: its pictures leave the card.
+  function free() {
+    isFree = true;
+    sent.forEach(dropArt);
+    deletePictures(colors);
+    card.dropScreen(screen);
+  }
 
-  return {
-    setArt,
-    setValues,
-    setPalettes,
-    setPuppetColors,
-    setCity,
-    keepPicture,
-    setFade,
-    drawClouds,
-    draw,
-  };
+  return screen;
 }

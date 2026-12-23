@@ -79,40 +79,49 @@ export function makeShower(gl, shower, { canvas, grid, slots, frame }) {
   const oldFrame = gl.createFramebuffer();
   attach(oldFrame, old);
   const copyArray = gl.createVertexArray();
+  const whole = { x: 0, y: 0, width, height };
   // How much of the picture shows over the old one.
   let fade = 1;
+  // The part that showed last, and how far to the side and down the old picture lies under the new one, in pixels.
+  let lastCut = whole;
+  let shift = { x: 0, y: 0 };
+  let isOldElsewhere = false;
 
   function attach(buffer, texture) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
   }
 
-  // Keeps what shows now as the old picture, also in the middle of a fade.
-  function keepPicture() {
-    if (fade >= 1) {
-      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
-      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldFrame);
-      gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    } else {
-      // The new picture is laid over the old one as far as it shows.
+  // Keeps what shows now as the old picture, also in the middle of a fade. isOtherPlace: the next picture shows another part
+  // of itself (see its cut), and the old one stays where it is on the screen.
+  function keepPicture({ isOtherPlace = false } = {}) {
+    if (fade < 1) {
+      // The old picture is laid over the new one, as far as it still shows.
       gl.enable(gl.BLEND);
-      gl.blendColor(0, 0, 0, fade);
+      gl.blendColor(0, 0, 0, 1 - fade);
       gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-      paint(oldFrame, { width, height }, { x: 0, y: 0, width, height }, 1);
+      paint(frame, whole, { ...whole, ...shift }, { slot: slots.old, share: 1 });
       gl.disable(gl.BLEND);
     }
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, oldFrame);
+    gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     fade = 0;
+    shift = { x: 0, y: 0 };
+    isOldElsewhere = isOtherPlace;
   }
 
-  function paint(target, size, cut, share) {
+  // slot: the picture that is painted. share: how much of it shows over the old one.
+  function paint(target, size, cut, { slot, share }) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, target);
     gl.viewport(0, 0, size.width, size.height);
     gl.useProgram(shower.program);
     gl.bindVertexArray(copyArray);
-    // A picture is never read while it is painted.
-    gl.uniform1i(shower.at("uOld"), target === oldFrame ? slots.picture : slots.old);
-    gl.uniform1i(shower.at("uPicture"), slots.picture);
+    gl.uniform1i(shower.at("uOld"), slots.old);
+    gl.uniform1i(shower.at("uPicture"), slot);
     gl.uniform1f(shower.at("uFade"), share);
+    // The rows of a texture go up.
+    gl.uniform2f(shower.at("uOldShift"), shift.x / width, -shift.y / height);
     gl.uniform4f(shower.at("uCut"), cut.x, cut.y, cut.width, cut.height);
     gl.uniform2f(shower.at("uWindow"), size.width, size.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -121,7 +130,12 @@ export function makeShower(gl, shower, { canvas, grid, slots, frame }) {
   // Shows a part of the picture: cut is { x, y, width, height } in its pixels. Over its top edge the sky goes on in one
   // color.
   function show(cut) {
-    paint(null, canvas, cut, fade);
+    if (isOldElsewhere) {
+      shift = { x: lastCut.x - cut.x, y: lastCut.y - cut.y };
+      isOldElsewhere = false;
+    }
+    lastCut = cut;
+    paint(null, canvas, cut, { slot: slots.picture, share: fade });
   }
 
   return { keepPicture, show, setFade: (value) => (fade = value) };

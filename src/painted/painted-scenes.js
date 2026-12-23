@@ -24,7 +24,13 @@ import { getPlaceSunTimes } from "../world/sky/sun.js";
 import { getShownWeatherKind, getTestWeatherKind } from "../world/weather/weather.js";
 import { CITIES, getCityAt } from "./cities/cities.js";
 import { makeViewKeeper } from "./cities/city-rule.js";
-import { hasGraphicsCard, isPaintedLoaded, isPaintedReady } from "./painted-pictures.js";
+import {
+  hasGraphicsCard,
+  isPaintedLoaded,
+  isPaintedReady,
+  leavePainted,
+  preparePainted,
+} from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
 import { isLandThere } from "./true-land.js";
 import { desert } from "./views/desert/view.js";
@@ -246,20 +252,30 @@ export function getCityScenes() {
   return { count: city.views.length, index, view: shown };
 }
 
-// Loads the scene after this one when all of this one is there and the page has nothing to do, so the next click finds it. The first
-// start of a view takes seconds.
-export function prepareNextScene() {
+// The view of the city that is so many steps further, around at the ends.
+function getSceneBeside(step) {
   const { count, index } = getCityScenes();
-  const { views } = cityNow.city;
-  if (isPaintedLoaded(views[index].view)) {
-    prepareWhenIdle(() => isPaintedReady(views[(index + 1) % count].view));
+  return cityNow.city.views[(index + step + count) % count].view;
+}
+
+// Gets the scenes beside this one ready when all of this one is there and the page has nothing to do, so the next click finds them:
+// first a small picture of both, then all of them. One thing at a time.
+export function prepareScenesBeside() {
+  if (isPaintedLoaded(getSceneBeside(0))) {
+    prepareWhenIdle(() => {
+      const beside = [getSceneBeside(1), getSceneBeside(-1)];
+      return [false, true].every((isFine) =>
+        beside.every((view) => preparePainted(view, { isFine })),
+      );
+    });
   }
 }
 
-// Shows the view of the city that is so many steps further, around at the ends. It stays until the visitor goes to another place.
+// Shows the view of the city that is so many steps further. It stays until the visitor goes to another place. With some fast
+// clicks only the last one counts: the view before it stops loading.
 export function stepCityScene(step) {
-  const { count, index } = getCityScenes();
-  cityNow.chosen = cityNow.city.views[(index + step + count) % count].view;
+  leavePainted(getSceneBeside(0));
+  cityNow.chosen = getSceneBeside(step);
 }
 
 // The painting of a scene: { view, season }.
