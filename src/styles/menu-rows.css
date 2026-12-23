@@ -1,7 +1,7 @@
 /* The rows of the menu: a quiet name on the left, and its buttons. */
 .menu-row {
   display: grid;
-  grid-template-columns: 4.6rem minmax(0, 1fr);
+  grid-template-columns: 4.2rem minmax(0, 1fr);
   align-items: center;
   min-height: 2.1rem;
 }
@@ -17,6 +17,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
+}
+
+/* So the 9 kinds of weather fit on one line. */
+.menu-options button {
+  padding: 0 0.55rem;
 }
 
 /* The rows of the scene stand a little apart from the rows of the time. */

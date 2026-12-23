@@ -130,7 +130,7 @@
   bottom: calc(var(--corner-gap) + 44px + 12px);
   z-index: 2;
   box-sizing: border-box;
-  width: min(40.5rem, calc(100vw - 2 * var(--corner-gap)));
+  width: min(38rem, calc(100vw - 2 * var(--corner-gap)));
   /* On a low screen or at a big zoom the menu scrolls, so its top stays on the screen. */
   max-height: calc(100dvh - 2 * var(--corner-gap) - 44px);
   overflow-y: auto;
