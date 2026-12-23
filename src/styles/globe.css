@@ -1,7 +1,7 @@
-/* In the Globe view, a drag with a finger turns the globe (see ui/globe-drag.js). Pinch zoom still
-   works. */
+/* In the Globe view, a drag with a finger turns the globe (see ui/globe-drag.js), and 2 fingers zoom it (see
+   ui/globe-zoom-input.js), not the page. */
 .globe-shown {
-  touch-action: pinch-zoom;
+  touch-action: none;
 }
 
 /* The whole globe fits on an upright screen, so the rotate hint is not needed there. */
@@ -9,10 +9,8 @@
   display: none;
 }
 
-/* The big cities of the Globe view (see ui/globe-city-buttons.js): a button with a dot and the name
-   in the pixel font, with the middle of the dot on the city (--x and --y). The name stands on the
-   right of the dot, or on the left with .label-left. Only the buttons take a press, so a drag between
-   them turns the globe. */
+/* The cities of the Globe view (see ui/globe-city-buttons.js): a button with its middle on the city (--x and --y), a point in
+   it, and the name beside it. Only the buttons take a press, so a drag between them turns the globe. */
 #globe-cities {
   position: fixed;
   inset: 0;
@@ -24,66 +22,114 @@
 }
 
 .globe-city {
-  /* Room around the dot, so the target is at least 26 pixels high and easy to hit. */
-  --room: max(var(--fine-pixel), calc((26px - 3 * var(--fine-pixel)) / 2));
-  /* From the left edge of the button to the middle of the dot: the padding and half the dot. */
-  --dot-middle: calc(var(--room) + 1.5 * var(--fine-pixel));
+  /* Big enough for a finger. */
+  --target: 44px;
+  --point: 4px;
   position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: calc(2 * var(--fine-pixel));
-  padding: var(--room);
+  left: calc(-0.5 * var(--target));
+  top: calc(-0.5 * var(--target));
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
   border: none;
-  background: transparent;
-  border-radius: 4px;
+  border-radius: 50%;
+  background: none;
+  color: #fff6e4;
+  opacity: var(--seen);
   cursor: pointer;
   pointer-events: auto;
-  transform: translate(var(--x), var(--y)) translate(calc(-1 * var(--dot-middle)), -50%);
-}
-
-.globe-city.label-left {
-  flex-direction: row-reverse;
-  transform: translate(var(--x), var(--y)) translate(calc(-100% + var(--dot-middle)), -50%);
+  transform: translate(var(--x), var(--y));
+  /* A layer of its own: on a move, the name with its shade is not painted again. */
+  will-change: transform;
 }
 
 .globe-city[hidden] {
   display: none;
 }
 
-/* A light dot with a dark ring, so it shows on the day side and on the night side. */
-.globe-city-dot {
-  flex: none;
-  width: calc(3 * var(--fine-pixel));
-  height: calc(3 * var(--fine-pixel));
-  background: #ffe6a0;
-  box-shadow: 0 0 0 var(--fine-pixel) rgba(0, 0, 0, 0.7);
+/* The point: light with a thin dark ring, so it shows on the day side and on the night side. */
+.globe-city::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--point) / 2);
+  border-radius: 50%;
+  background: currentcolor;
+  box-shadow: 0 0 0 1px rgb(8 12 28 / 0.55);
+  opacity: 0.75;
+  transition:
+    opacity 0.2s,
+    scale 0.2s;
 }
 
-/* The name of a city, with an outline in the font and no box. */
-.pixel-text {
-  display: block;
-  image-rendering: pixelated;
+.globe-city.painted::before {
+  --point: 7px;
+  opacity: 1;
 }
 
-/* On a small globe only the dots show, with more room around each, so a finger can still hit one. */
-.only-dots .globe-city {
-  --dot-middle: calc(5.5 * var(--fine-pixel));
-  padding: calc(4 * var(--fine-pixel));
+/* The globe draws the mark of the shown place itself (see globe-shader.js). */
+.globe-city.shown-place::before {
+  visibility: hidden;
 }
 
-.only-dots .globe-city .pixel-text {
-  display: none;
+/* The name, in the type of the title, with a soft shade for the bright side of the Earth. */
+.globe-city-name {
+  position: absolute;
+  left: calc(50% + 0.7rem);
+  top: 50%;
+  padding: 0.3rem 0.2rem;
+  font:
+    400 1rem/1.2 Jost,
+    var(--menu-font);
+  white-space: nowrap;
+  text-shadow:
+    0 0 0.15rem rgb(8 12 28 / 0.8),
+    0 0 0.3rem rgb(8 12 28 / 0.7),
+    0 0 0.6rem rgb(8 12 28 / 0.6),
+    0 0 0.6rem rgb(8 12 28 / 0.6);
+  opacity: 0;
+  translate: 0 -52%;
+  pointer-events: none;
+  transition: opacity 0.2s;
 }
 
-/* A name that would cover a bigger city's name (see hideCoveredNames): only the dot shows. */
-.globe-city.name-covered .pixel-text {
-  display: none;
+.name-left .globe-city-name {
+  left: auto;
+  right: calc(50% + 0.7rem);
 }
 
-@media (hover: hover) {
-  .globe-city:hover {
-    background: rgba(0, 0, 0, 0.35);
+.globe-city.named .globe-city-name {
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
+.globe-city.name-covered .globe-city-name {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The city that is meant: its name comes, over the others. */
+.globe-city.pointed {
+  z-index: 1;
+  opacity: 1;
+}
+
+.globe-city.pointed .globe-city-name {
+  opacity: 1;
+}
+
+.globe-city.pointed::before {
+  opacity: 1;
+  scale: 1.35;
+}
+
+/* With the mouse arrow, its name goes too (see menu/menu-rest.js). */
+.resting .globe-city.pointed:not(.named, :focus-visible) .globe-city-name {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe-city-name,
+  .globe-city::before {
+    transition: none;
   }
 }

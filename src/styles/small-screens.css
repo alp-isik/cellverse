@@ -20,6 +20,11 @@
     --title-room: 5rem;
   }
 
+  /* Beside the round buttons, not under them: they are 5rem wide with the room around them. */
+  #city-search {
+    width: min(22rem, calc(100vw - var(--search-left, 1rem) - 5rem));
+  }
+
   /* The weather gets a line of its own, so it stands still when the place changes. */
   #under-clock {
     flex-direction: column;

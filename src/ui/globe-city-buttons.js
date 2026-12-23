@@ -1,174 +1,188 @@
-// The big cities of the Globe view as buttons (see big-cities.js): a dot and a name in the pixel font
-// on each city that faces the viewer. A click, a tap, or Enter on a focused city zooms the globe into
+// The cities of the Globe view as buttons (see big-cities.js): a small point on each city that faces the viewer. A city with
+// paintings of its own (see place/start-city.js) has a bigger point, and always shows its name. The others show it from
+// near, when the mouse comes near them, or with the focus of the keyboard. A click, a tap, or Enter on a focused city zooms the globe into
 // it and opens its scene (zoomGlobeTo), with the city picked the same way as a city from the search
 // (pickCity in city-search.js). The buttons are in the Tab order in the order of the list, so a
 // keyboard visitor reaches them too. A drag that starts on a city turns the globe, and its click does
 // not open the city (see globe-drag.js).
 
+import { START_CITIES } from "../place/start-city.js";
+import { place } from "../place/place.js";
 import { BIG_CITIES } from "../world/globe/big-cities.js";
-import { getGlobeSpot, isGlobeZooming, zoomGlobeTo } from "../world/globe/globe.js";
-import { getCoverScale } from "../world/drawing/canvas.js";
-import { getGlobeRadius } from "../world/globe/globe-picture.js";
+import { getGlobeBall, getGlobeSpot, isGlobeZooming, zoomGlobeTo } from "../world/globe/globe.js";
+import { getZoom, isZoomAtMost } from "../world/globe/globe-zoom.js";
 import { pickCity } from "./city-search.js";
-import { wasLastPressADrag } from "./globe-drag.js";
-import { drawSmallText } from "./pixel-font.js";
+import { isDraggingGlobe, wasLastPressADrag } from "./globe-drag.js";
+import { countCovered, getNameBox, isNameLeft, isOverlap } from "./globe-names.js";
 
 const cityGroup = document.getElementById("globe-cities");
-// On a smaller globe, like on an upright phone, the names would cover each other, so only the dots
-// show. A screen reader still reads the names, and the title shows them under the mouse.
-const MIN_RADIUS_FOR_NAMES = 100;
-// At the edge of the ball the cities crowd in a thin line. There a city hides already (see toViewer in globe-math.js).
-const EDGE = 0.1;
+const title = document.getElementById("title-text");
+// A city fades out near the edge of the ball, where the ground turns away from the viewer (see toViewer in globe-math.js).
+const EDGE = { gone: 0.1, full: 0.3 };
+// So close to the pointer, in CSS pixels, a city counts as meant: half of --target in globe.css.
+const REACH = 22;
+// As near as the globe goes, the city that a further zoom opens (see globe-descent.js) is meant from farther away.
+const DESCENT_REACH = 70;
+// From this zoom on, there is room for the names of all cities.
+const ALL_NAMES_ZOOM = 1.7;
+// The shown place is this city when they are at most this many degrees apart.
+const SAME_PLACE_DEGREES = 0.1;
 
-function isInside(box, x, y) {
-  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+const isPainted = ({ name }) => START_CITIES.some((city) => city.name === name);
+const CITIES = [
+  ...BIG_CITIES,
+  ...START_CITIES.filter(({ name }) => BIG_CITIES.every((city) => city.name !== name)),
+];
+
+// The place of the mouse on the page, or null: a finger does not hover.
+let mouse = null;
+
+document.addEventListener("pointermove", (event) => {
+  mouse = event.pointerType === "mouse" ? { x: event.clientX, y: event.clientY } : null;
+});
+document.documentElement.addEventListener("pointerleave", () => {
+  mouse = null;
+});
+
+function getDistance(spot, point) {
+  return Math.hypot(spot.x - point.x, spot.y - point.y);
 }
 
-// The touch areas of near cities overlap, like London and Paris on a phone, and the browser gives the
-// click to the button on top. So of all the buttons under the pointer, the one with the nearest dot
-// counts.
-function findPressedCity(event, clickedCity) {
-  let pressedCity = clickedCity;
-  let shortestDistance = Infinity;
-  BIG_CITIES.forEach((city, index) => {
-    const button = cityButtons[index];
-    if (button.hidden || !isInside(button.getBoundingClientRect(), event.clientX, event.clientY)) {
-      return;
-    }
-    const spot = getGlobeSpot(city.latitude, city.longitude);
-    const distance = Math.hypot(spot.x - event.clientX, spot.y - event.clientY);
-    if (distance < shortestDistance) {
-      shortestDistance = distance;
-      pressedCity = city;
-    }
-  });
-  return pressedCity;
+// The city whose point is the nearest to a point of the page, or null when none is in reach. The buttons of near cities
+// overlap, like London and Paris on a phone, and the browser gives the click to the one on top.
+function findCityAt(point, reach = REACH) {
+  const near = marks
+    .filter(({ button, spot }) => !button.hidden && getDistance(spot, point) <= reach)
+    .sort((a, b) => getDistance(a.spot, point) - getDistance(b.spot, point));
+  return near[0] ?? null;
 }
 
 // A click from the keyboard has no pointer press, so its detail is 0: the last drag does not count,
-// and neither does the place of the pointer.
-function openCity(event, clickedCity) {
+// and neither does the place of the pointer. A click on a name is far from every point.
+function openCity(event, clickedMark) {
   const isPointerClick = event.detail > 0;
   if ((isPointerClick && wasLastPressADrag()) || isGlobeZooming()) {
     return;
   }
-  const city = isPointerClick ? findPressedCity(event, clickedCity) : clickedCity;
+  const point = { x: event.clientX, y: event.clientY };
+  const { city } = (isPointerClick && findCityAt(point)) || clickedMark;
+  flyToCity(city);
+}
+
+function flyToCity(city) {
   zoomGlobeTo(city.latitude, city.longitude, () => pickCity(city));
 }
 
-function makeCityButton(city) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "globe-city";
-  if (city.labelSide === "left") {
-    button.classList.add("label-left");
-  }
-  const dot = document.createElement("span");
-  dot.className = "globe-city-dot";
-  const name = document.createElement("canvas");
-  name.className = "pixel-text";
-  name.setAttribute("aria-hidden", "true");
-  drawSmallText(name, city.name);
-  const text = document.createElement("span");
-  text.className = "visually-hidden";
-  text.textContent = `${city.name}, ${city.country}`;
-  button.append(dot, name, text);
-  button.title = `Go to ${city.name}`;
-  button.addEventListener("click", (event) => openCity(event, city));
-  cityGroup.append(button);
-  return button;
-}
-
-const cityButtons = BIG_CITIES.map(makeCityButton);
-
-// The biggest cities keep their names first, when two names would cover each other.
-const biggestFirst = BIG_CITIES.map((city, index) => {
-  const { width, height } = cityButtons[index].querySelector(".pixel-text");
-  return { city, button: cityButtons[index], name: { width, height } };
-}).sort((a, b) => b.city.population - a.city.population);
-
-function isOverlap(a, b) {
-  if (a.right <= b.left || b.right <= a.left) {
+// A further zoom at this point of the page (see globe-zoom-input.js). False when no city is near.
+export function openCityNear(point) {
+  const mark = findCityAt(point, DESCENT_REACH);
+  if (mark === null) {
     return false;
   }
-  if (a.bottom <= b.top || b.bottom <= a.top) {
-    return false;
-  }
+  flyToCity(mark.city);
   return true;
 }
 
-// Where the dot and the name of a city stand, in fine pixels like in globe.css: a dot of 3 with a ring of 1, a gap of 2,
-// and the name. They are worked out, because to measure them the browser would lay out the page in every frame.
-const DOT_REACH = 2.5;
-const NAME_START = 3.5;
-
-function getBoxes({ x, y }, { city, name }) {
-  const fine = getCoverScale();
-  const side = city.labelSide === "left" ? -1 : 1;
-  const near = x + side * NAME_START * fine;
-  const far = near + side * name.width * fine;
-  const half = (name.height / 2) * fine;
-  const reach = DOT_REACH * fine;
-  return {
-    dot: { left: x - reach, right: x + reach, top: y - reach, bottom: y + reach },
-    name: {
-      left: Math.min(near, far),
-      right: Math.max(near, far),
-      top: y - half,
-      bottom: y + half,
-    },
-  };
+// A mark: { city, button, spot, isLeft }. spot: where the city shows now. isLeft: its name is on the left.
+function makeMark(city) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "globe-city";
+  button.classList.toggle("painted", isPainted(city));
+  const name = document.createElement("span");
+  name.className = "globe-city-name";
+  name.setAttribute("aria-hidden", "true");
+  name.textContent = city.name;
+  const text = document.createElement("span");
+  text.className = "visually-hidden";
+  text.textContent = `${city.name}, ${city.country}`;
+  button.append(name, text);
+  const mark = { city, button, spot: null, isLeft: false };
+  button.addEventListener("click", (event) => openCity(event, mark));
+  cityGroup.append(button);
+  return mark;
 }
 
-// Near the edge of the globe the cities crowd together, so a name can cover another one, or the dot of another city. Then
-// the city shows only its dot.
-function hideCoveredNames(spots) {
-  const shown = biggestFirst.filter(({ button }) => !button.hidden);
-  const boxes = shown.map((item) => getBoxes(spots.get(item.city), item));
-  const kept = [];
-  shown.forEach(({ button }, index) => {
-    const { name } = boxes[index];
+const marks = CITIES.map(makeMark);
+
+function isShownPlace({ latitude, longitude }) {
+  return (
+    Math.abs(latitude - place.latitude) < SAME_PLACE_DEGREES &&
+    Math.abs(longitude - place.longitude) < SAME_PLACE_DEGREES
+  );
+}
+
+// Writes a value to the page only when it is new, so a still globe costs nothing.
+function setValue(button, name, value) {
+  if (button.style.getPropertyValue(name) !== value) {
+    button.style.setProperty(name, value);
+  }
+}
+
+// Which names show: the ones of the cities with paintings, from near all of them, and first of all the one that is meant. A
+// name that would cover one before it hides, or the point of another city. titleBox: the box of the time and the place, which
+// no name covers, or null when the globe does not reach it.
+function showNames(pointed, titleBox) {
+  const isNear = getZoom() >= ALL_NAMES_ZOOM;
+  const isNamed = ({ city }) => isNear || isPainted(city);
+  marks.forEach((mark) => mark.button.classList.toggle("named", isNamed(mark)));
+  const shown = marks
+    .filter((mark) => !mark.button.hidden && (mark === pointed || isNamed(mark)))
+    .sort(
+      (a, b) =>
+        (b === pointed) - (a === pointed) ||
+        isPainted(b.city) - isPainted(a.city) ||
+        b.city.population - a.city.population,
+    );
+  const boxes = titleBox === null ? [] : [titleBox];
+  const points = shown.map(({ spot }) => spot);
+  for (const mark of shown) {
+    const { button, spot, city, isLeft } = mark;
+    const box = getNameBox(spot, city.name, isLeft);
     const isCovering =
-      kept.some((other) => isOverlap(name, other)) ||
-      boxes.some(({ dot }, other) => other !== index && isOverlap(name, dot));
+      mark !== pointed &&
+      (boxes.some((other) => isOverlap(box, other)) || countCovered(box, points, spot) > 0);
     button.classList.toggle("name-covered", isCovering);
     if (!isCovering) {
-      kept.push(name);
+      boxes.push(box);
     }
-  });
+  }
 }
 
-// Puts each button on its city, and hides the ones on the far side of the Earth and the names that
-// would cover a bigger city's name. While the globe zooms, all of them hide. Runs after each drawing
-// of the globe (see frame-loop.js).
+// From near, a part of the globe is outside the window, and no keyboard should get there.
+function isInWindow({ x, y }) {
+  return x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight;
+}
+
+// Puts each button on its city, and shows the names. While the globe zooms, all of them hide. Runs after each drawing of the
+// globe (see frame-loop.js).
 export function placeCityButtons() {
   const isZooming = isGlobeZooming();
-  const isOnlyDots = getGlobeRadius() < MIN_RADIUS_FOR_NAMES;
-  let isChanged = cityGroup.classList.contains("only-dots") !== isOnlyDots;
-  cityGroup.classList.toggle("only-dots", isOnlyDots);
-  const spots = new Map();
-  BIG_CITIES.forEach((city, index) => {
-    const button = cityButtons[index];
-    const spot = getGlobeSpot(city.latitude, city.longitude);
-    spots.set(city, spot);
-    const isHidden = isZooming || spot.toViewer < EDGE;
-    if (button.hidden !== isHidden) {
-      button.hidden = isHidden;
-      isChanged = true;
-    }
-    if (isHidden) {
-      return;
-    }
-    // Rounded, so a still globe does not set the place again in each frame.
-    const x = `${Math.round(spot.x)}px`;
-    const y = `${Math.round(spot.y)}px`;
-    if (button.style.getPropertyValue("--x") !== x || button.style.getPropertyValue("--y") !== y) {
-      button.style.setProperty("--x", x);
-      button.style.setProperty("--y", y);
-      isChanged = true;
-    }
-  });
-  if (isChanged && !isOnlyDots) {
-    hideCoveredNames(spots);
+  // Read before the buttons move, so the browser works out the page only once.
+  const titleBox = getZoom() > 1 ? title.getBoundingClientRect() : null;
+  for (const mark of marks) {
+    const { city, button } = mark;
+    mark.spot = getGlobeSpot(city.latitude, city.longitude);
+    button.hidden = isZooming || mark.spot.toViewer < EDGE.gone || !isInWindow(mark.spot);
   }
+  const shown = marks.filter(({ button }) => !button.hidden);
+  const points = shown.map(({ spot }) => spot);
+  const ball = getGlobeBall();
+  for (const mark of shown) {
+    const { city, button, spot } = mark;
+    mark.isLeft = isNameLeft({ spot, name: city.name, isLeft: mark.isLeft }, points, ball);
+    button.classList.toggle("name-left", mark.isLeft);
+    button.classList.toggle("shown-place", isShownPlace(city));
+    const seen = Math.min(1, (spot.toViewer - EDGE.gone) / (EDGE.full - EDGE.gone));
+    // Rounded, so a still globe does not set the place again in each frame.
+    setValue(button, "--x", `${Math.round(spot.x)}px`);
+    setValue(button, "--y", `${Math.round(spot.y)}px`);
+    setValue(button, "--seen", seen.toFixed(2));
+  }
+  const focused = shown.find(({ button }) => button.matches(":focus-visible"));
+  const reach = isZoomAtMost() ? DESCENT_REACH : REACH;
+  const pointed =
+    mouse === null || isDraggingGlobe() ? focused : (findCityAt(mouse, reach) ?? focused);
+  marks.forEach((mark) => mark.button.classList.toggle("pointed", mark === pointed));
+  showNames(pointed, titleBox);
 }

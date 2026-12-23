@@ -65,7 +65,12 @@ Windows light up by the hours of homes, offices and halls. A first visit opens o
 
 ## The globe
 
-The whole Earth as a painted ball: the depth of the sea, mountains, the snow and ice of the month, clouds, city lights, day and night, and the moon and the stars behind it. It turns with the shown time. 30 big cities have a dot and a name, and a click flies down into the city.
+The whole Earth as a painted ball: the depth of the sea, mountains, the snow and ice of the month, a warm line between day and night, city lights, and the moon and the stars behind it. It turns with the shown time, and it can come about 4 times nearer.
+
+- **The night** is as light as the moon: at full moon the snow, the mountains and the clouds show best.
+- **The clouds** are made, not the ones of now. They drift with the west winds and the trade winds, and each day has another sky.
+- **The northern and southern lights** lie around the magnetic poles: far out at midnight, near the pole at noon. In a stormy night they are bright and reach far, in the same nights as over the places.
+- **30 big cities** have a point, and a click flies down into the city. Oslo and London, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
 
 ## Your location and your data
 

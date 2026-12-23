@@ -2,6 +2,13 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: A quieter globe that comes near
+
+![The globe at dusk, at night with city lights and a soft aurora, and Europe from close up](images/quiet-globe.jpg)
+
+- The night land lies under the moon, the northern lights are soft broken bands, and the clouds drift and change each day. The city names use the font of the clock, and most of them wait until the mouse comes near.
+- The wheel or 2 fingers zoom to the point you are at. As near as it goes, one more push goes down into the city.
+
 ## 2026-12-23: The city scenes make sense
 
 ![Before and after: the lamps of Karl Johans gate, the bridge at the Akerselva, the ski jump of Holmenkollen, the paths of Primrose Hill](images/city-repairs.jpg)

@@ -1,20 +1,26 @@
-// The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
-// (see world-map.js), the line between day and night for the page time, city lights on the night side
-// (see city-lights.js), and a dot on the shown place. The big cities get buttons (see
-// ui/globe-city-buttons.js). Key G and the
-// Globe and Scene tabs of the menu turn it on and off, ?globe in the address opens it, and so does a
-// first visit. A drag or Shift and the arrow keys turn the globe. After a drag it spins on and slows
-// down. The camera stays still against the sun, so the Earth turns under it with the page time, like
-// the real Earth: the line between day and night stays in place, and the land moves. A click on a
-// city zooms into it, and its scene fades in (zoomGlobeTo). The way out of the scene is the same way
-// backward (see globe-transition.js).
+// The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea (see world-map.js), the line
+// between day and night for the page time, city lights on the night side (see city-lights.js), and a dot on the shown place.
+// The big cities get buttons (see ui/globe-city-buttons.js). Key G and the round globe button turn it on and
+// off, ?globe in the address opens it, and so does a first visit.
+// A drag or Shift and the arrow keys turn the globe. After a drag it glides on and slows down. The wheel, 2 fingers, + and -
+// bring it nearer (see globe-zoom.js). The camera stays still against the sun, so the Earth turns under it with the page time,
+// like the real Earth: the line between day and night stays in place, and the land moves.
+// A click on a city zooms into it, and its scene fades in (zoomGlobeTo). The way out of the scene is the same way backward (see
+// globe-transition.js).
 
 import { prefersLessMotion } from "../../core/device.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { getCurrentHour, getPageTime } from "../../core/time.js";
 import { hasSavedPlace, place } from "../../place/place.js";
 import { canvas, getCoverScale } from "../drawing/canvas.js";
-import { getSunPoint, getViewLongitude, projectToScreen, wrapLongitude } from "./globe-math.js";
+import {
+  getDragTurn,
+  getSunPoint,
+  getViewLongitude,
+  getZoomTurn,
+  projectToScreen,
+  wrapLongitude,
+} from "./globe-math.js";
 import { drawGlobePicture, drawSpace, getGlobeRadius } from "./globe-picture.js";
 import {
   drawPaintedGlobe,
@@ -30,19 +36,35 @@ import {
   getZoomSlide,
   stepTimeline,
 } from "./globe-transition.js";
+import {
+  addZoom,
+  endZoomGlide,
+  getZoom,
+  isZoomGliding,
+  resetZoom,
+  stepZoom,
+  stopZoom,
+} from "./globe-zoom.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 
 // The place shows this many degrees above the middle of the disc, so a place in the north still shows
 // a wide part of the Earth, with the equator near the middle.
 const PLACE_ABOVE_MIDDLE_DEGREES = 35;
-// After a drag, the globe spins on at the speed of the drag, and the speed falls by about two thirds
-// in each SPIN_SLOW_DOWN_SECONDS, so it stops in about 1.5 seconds. A drag that stood still for
-// SPIN_HOLD_SECONDS before the release does not spin.
-const SPIN_SLOW_DOWN_SECONDS = 0.35;
+// After a drag, the globe glides on at the speed of the last SPIN_MEASURE_SECONDS of the drag, and the speed falls by about
+// two thirds in each SPIN_SLOW_DOWN_SECONDS, so it stops in about 2 seconds. A fast flick does not make it race: that is dizzy.
+// A drag that stood still before the release does not glide.
+const SPIN_MEASURE_SECONDS = 0.1;
+const SPIN_SLOW_DOWN_SECONDS = 0.45;
+const SPIN_MOST_DEGREES_PER_SECOND = 60;
 const SPIN_STOP_DEGREES_PER_SECOND = 0.5;
-const SPIN_HOLD_SECONDS = 0.1;
+// A key turns the globe in a glide too: two thirds of the way in each KEY_TURN_SECONDS.
+const KEY_TURN_SECONDS = 0.16;
+const KEY_TURN_STOP_DEGREES = 0.02;
 // The longest time step of a turn, so a tab that was in the background does not jump.
 const MAX_TURN_STEP_SECONDS = 0.1;
+// The zoom ends when the ball is this big, in canvas pixels: about 4 times the whole Earth on a wide window, and more on a
+// phone. Closer than that, the maps of the Earth get soft (4096 pixels around, see painted-globe.js).
+const MOST_RADIUS = 540;
 // On the way in, the globe waits at most this long for the facts of a new place (see drawFrame in
 // frame-loop.js). Then the zoom starts also without them.
 const WAIT_FOR_SCENE_MS = 1000;
@@ -68,12 +90,15 @@ let tiltDegrees = 0;
 let aimLongitude = null;
 // The place the turn is for. A new place turns the view back to it, so its dot shows.
 let turnPlaceKey = "";
-// The spin after a drag, in degrees of longitude per second to the east (0: no spin), and the speed of
-// the drag, worked out from its last move.
-let spinDegreesPerSecond = 0;
-let dragDegreesPerSecond = 0;
-let lastDragMs = 0;
-// The time of the last step of the spin (null: no step yet).
+// The spin after a drag, in degrees per second to the east and to the north, or null.
+let spin = null;
+// The last moves of the drag: { ms, east, north }.
+let dragMoves = [];
+// The degrees that a turn with a key still has to go, or null.
+let keyTurn = null;
+// The canvas pixel that the zoom goes to, { x, y }: the land there stays there. null: the middle.
+let zoomPointer = null;
+// The time of the last step of a glide (null: no step yet).
 let lastSpinMs = null;
 // The way between the globe and the scene (see globe-transition.js), or null: { seconds, direction,
 // latitude, longitude, waitEndMs, lastMs }. seconds is the point of the timeline, direction is 1 on the
@@ -123,7 +148,7 @@ function pickGlobe(shown) {
   }
 }
 
-// The Globe and Scene tabs and the keys G and S (see ui/menu/menu.js): show the globe or the scene.
+// The round globe button (see ui/globe-button.js), the key G and the scenes of the menu: show the globe or the scene.
 // The way out rises from the scene and zooms out of the place (riseToGlobe). The way in zooms into
 // the place, or into the middle of the view when the place is on the far side (zoomGlobeTo). A press
 // while a way runs turns it back from where it is.
@@ -139,44 +164,101 @@ export function setGlobeShown(shown) {
   zoomGlobeTo(point.latitude, point.longitude);
 }
 
-// A pointer takes hold of the globe (see ui/globe-drag.js): a spin stops.
-export function holdGlobe() {
-  spinDegreesPerSecond = 0;
-  dragDegreesPerSecond = 0;
+function stopTurning() {
+  spin = null;
+  keyTurn = null;
+  stopZoom();
 }
 
-// The pointer lets go: the globe spins on at the speed of the drag, unless the drag stood still just
-// before, or the visitor asked for less motion.
-export function releaseGlobe() {
-  if (prefersLessMotion() || performance.now() - lastDragMs > SPIN_HOLD_SECONDS * 1000) {
+// A pointer takes hold of the globe (see ui/globe-drag.js): it stops.
+export function holdGlobe() {
+  stopTurning();
+  dragMoves = [];
+}
+
+// The pointer lets go: the globe glides on, unless the visitor asked for less motion. ms: the time of the event itself. A busy
+// page handles it late, and then the clock of now would say that the hand stood still.
+export function releaseGlobe(ms) {
+  const moves = dragMoves.filter((move) => ms - move.ms < SPIN_MEASURE_SECONDS * 1000);
+  if (prefersLessMotion() || moves.length === 0) {
     return;
   }
-  spinDegreesPerSecond = dragDegreesPerSecond;
+  const getSpeed = (way) => moves.reduce((sum, move) => sum + move[way], 0) / SPIN_MEASURE_SECONDS;
+  const [east, north] = [getSpeed("east"), getSpeed("north")];
+  const slower = Math.min(1, SPIN_MOST_DEGREES_PER_SECOND / getZoom() / Math.hypot(east, north));
+  spin = { east: east * slower, north: north * slower };
 }
 
-// Turns the globe by a drag of this many screen pixels. The land follows the pointer, so a drag to the
-// right shows more of the west. It also keeps the speed of the drag, for the spin after it.
-export function turnGlobeBy(screenPixelsRight, screenPixelsDown) {
-  const degreesPerPixel = 180 / Math.PI / getGlobeRadius() / getCoverScale();
-  const degreesEast = -screenPixelsRight * degreesPerPixel;
-  turnViewBy(degreesEast, screenPixelsDown * degreesPerPixel);
-  const now = performance.now();
-  const seconds = (now - lastDragMs) / 1000;
-  if (seconds > 0) {
-    dragDegreesPerSecond = degreesEast / seconds;
-  }
-  lastDragMs = now;
+// Turns the globe by a drag between 2 points of the page, { x, y }. The land follows the pointer, so a drag to the
+// right shows more of the west. ms: the time of the event.
+export function dragGlobe(from, to, ms) {
+  const move = getDragTurn(toCanvasPoint(from), toCanvasPoint(to), getViewNow());
+  moveView(move.east, move.north);
+  dragMoves = [...dragMoves, { ...move, ms }].filter(
+    (old) => ms - old.ms < SPIN_MEASURE_SECONDS * 1000,
+  );
 }
 
-// Moves the middle of the view this many degrees to the east and to the north (see the keys in
-// menu.js). A spin stops.
-export function turnViewBy(degreesEast, degreesNorth) {
-  spinDegreesPerSecond = 0;
+// Moves the middle of the view this many degrees to the east and to the north.
+function moveView(degreesEast, degreesNorth) {
   degreesFromSun = wrapLongitude(degreesFromSun + degreesEast);
   // The tilt stops at a pole, so a turn back moves the globe at once.
   const placeTilt = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES;
   const tilt = tiltDegrees + degreesNorth;
   tiltDegrees = Math.min(90 - placeTilt, Math.max(-90 - placeTilt, tilt));
+}
+
+// Brings the globe nearer, or with less than 0 farther away: 1 is twice as big. pagePoint, { x, y }: the land under it stays
+// under it, null for the middle of the globe. It glides there, unless the visitor asked for less motion.
+export function zoomGlobe(doublings, pagePoint) {
+  if (transition !== null) {
+    return;
+  }
+  spin = null;
+  keyTurn = null;
+  addZoom(doublings, MOST_RADIUS / getGlobeRadius());
+  zoomPointer = pagePoint === null ? null : toCanvasPoint(pagePoint);
+  if (prefersLessMotion()) {
+    moveZoom(endZoomGlide);
+  }
+}
+
+// Two fingers on the globe (see ui/globe-zoom-input.js): the land follows the point between them, and the globe gets bigger
+// as they spread.
+export function pinchGlobe(doublings, from, to) {
+  if (transition !== null) {
+    return;
+  }
+  const turn = getDragTurn(toCanvasPoint(from), toCanvasPoint(to), getViewNow());
+  moveView(turn.east, turn.north);
+  addZoom(doublings, MOST_RADIUS / getGlobeRadius());
+  zoomPointer = toCanvasPoint(to);
+  moveZoom(endZoomGlide);
+}
+
+// changeZoom moves the zoom. The view turns with it, so the land under the pointer stays there.
+function moveZoom(changeZoom) {
+  const before = getViewNow();
+  changeZoom();
+  if (zoomPointer === null) {
+    return;
+  }
+  const turn = getZoomTurn(zoomPointer, before, getGlobeRadius() * getZoom());
+  moveView(turn.east, turn.north);
+}
+
+// A turn with a key (see menu.js), a smaller one when the globe is near. More presses add up to one glide.
+export function turnViewBy(wantedEast, wantedNorth) {
+  const [degreesEast, degreesNorth] = [wantedEast / getZoom(), wantedNorth / getZoom()];
+  spin = null;
+  if (prefersLessMotion()) {
+    moveView(degreesEast, degreesNorth);
+    return;
+  }
+  keyTurn = {
+    east: (keyTurn?.east ?? 0) + degreesEast,
+    north: (keyTurn?.north ?? 0) + degreesNorth,
+  };
 }
 
 function getPlaceKey() {
@@ -191,13 +273,15 @@ function turnToTimeZone() {
 }
 
 // Turns the view to the shown place: the place shows PLACE_ABOVE_MIDDLE_DEGREES above the middle, and
-// the spin after a drag stops. A jump in time (Now, a time of day) calls it too, so a jump to
+// a spin stops. A jump in time (Now, a time of day) calls it too, so a jump to
 // the night does not leave the place on the far side. An hour step does not: there the land moves.
 export function turnToPlace() {
   turnPlaceKey = getPlaceKey();
   aimLongitude = place.longitude;
   tiltDegrees = 0;
-  spinDegreesPerSecond = 0;
+  stopTurning();
+  // From near, the place would be far above the top of the window.
+  resetZoom();
 }
 
 // A new place turns the view back to it, so its dot shows.
@@ -214,7 +298,7 @@ function turnToNewPlace() {
 // when the globe does not show (the browser can give the location after the visitor left the globe),
 // the scene shows at once.
 export function zoomGlobeTo(latitude, longitude, pickPlace = () => {}) {
-  spinDegreesPerSecond = 0;
+  stopTurning();
   // On the way out, the way turns back in from where it is. A way in that runs already keeps its
   // own place.
   if (transition !== null) {
@@ -228,6 +312,7 @@ export function zoomGlobeTo(latitude, longitude, pickPlace = () => {}) {
   if (prefersLessMotion() || !isGlobeShown()) {
     pickPlace();
     pickGlobe(false);
+    resetZoom();
     showGlobeClass();
     return;
   }
@@ -248,7 +333,7 @@ export function zoomGlobeTo(latitude, longitude, pickPlace = () => {}) {
 // and it zooms out. The view turns to the place first, so the zoom ends on the globe with the place in
 // view. With less motion, the globe is picked at once.
 function riseToGlobe() {
-  spinDegreesPerSecond = 0;
+  stopTurning();
   pickGlobe(true);
   if (transition !== null) {
     transition.direction = -1;
@@ -341,6 +426,9 @@ export function updateGlobeTransition() {
       ? transition.seconds >= TRANSITION_END_SECONDS
       : transition.seconds <= 0;
   if (isAtEnd) {
+    if (transition.direction > 0) {
+      resetZoom();
+    }
     transition = null;
   }
   showGlobeClass();
@@ -376,28 +464,38 @@ export function getCameraTiltSteps() {
 }
 
 // True while the view moves on its own fast enough to need more frames: the way between the globe and
-// the scene, or a spin.
+// the scene, a spin or a zoom.
 export function isGlobeMoving() {
-  if (transition !== null || spinDegreesPerSecond !== 0) {
+  if (transition !== null || spin !== null || keyTurn !== null || isZoomGliding()) {
     return true;
   }
   return false;
 }
 
-// The spin after a drag, which slows down. It moves the view on top of the turn with the time. It runs
+// The glide after a drag or a key, and of the zoom. It moves the view on top of the turn with the time. It runs
 // on performance.now, which the screenshot tool freezes, so there the globe stands still.
-function spinAfterDrag() {
+function glide() {
   const now = performance.now();
   const seconds =
     lastSpinMs === null ? 0 : Math.min(MAX_TURN_STEP_SECONDS, (now - lastSpinMs) / 1000);
   lastSpinMs = now;
-  if (spinDegreesPerSecond === 0) {
-    return;
+  if (spin !== null) {
+    moveView(spin.east * seconds, spin.north * seconds);
+    const slower = Math.exp(-seconds / SPIN_SLOW_DOWN_SECONDS);
+    spin = { east: spin.east * slower, north: spin.north * slower };
+    if (Math.hypot(spin.east, spin.north) < SPIN_STOP_DEGREES_PER_SECOND / getZoom()) {
+      spin = null;
+    }
   }
-  degreesFromSun = wrapLongitude(degreesFromSun + spinDegreesPerSecond * seconds);
-  spinDegreesPerSecond *= Math.exp(-seconds / SPIN_SLOW_DOWN_SECONDS);
-  if (Math.abs(spinDegreesPerSecond) < SPIN_STOP_DEGREES_PER_SECOND) {
-    spinDegreesPerSecond = 0;
+  if (keyTurn !== null) {
+    const isNear = Math.hypot(keyTurn.east, keyTurn.north) < KEY_TURN_STOP_DEGREES;
+    const share = isNear ? 1 : 1 - Math.exp(-seconds / KEY_TURN_SECONDS);
+    const step = { east: keyTurn.east * share, north: keyTurn.north * share };
+    moveView(step.east, step.north);
+    keyTurn = isNear ? null : { east: keyTurn.east - step.east, north: keyTurn.north - step.north };
+  }
+  if (isZoomGliding() && transition === null) {
+    moveZoom(() => stepZoom(seconds));
   }
 }
 
@@ -405,7 +503,8 @@ function spinAfterDrag() {
 // around it (see globe-transition.js).
 function getZoomedView(view, seconds) {
   const slide = getZoomSlide(seconds);
-  const scale = getZoomScale(seconds);
+  // The view is as near already as the visitor brought it. The end is the same from each start.
+  const scale = getZoomScale(seconds, getZoom()) / getZoom();
   const spot = projectToScreen(transition.latitude, transition.longitude, view);
   const spotX = spot.x + (view.centerX - spot.x) * slide;
   const spotY = spot.y + (view.centerY - spot.y) * slide;
@@ -428,34 +527,62 @@ function getView(sunPoint) {
     degreesFromSun = wrapLongitude(aimLongitude - sunPoint.longitude);
     aimLongitude = null;
   }
-  const view = {
-    centerLatitude: place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees,
-    centerLongitude: getViewLongitude(sunPoint, degreesFromSun),
-    radius: getGlobeRadius(),
-    centerX: canvas.width / 2,
-    centerY: canvas.height / 2,
-  };
+  const view = getStillView(sunPoint);
   if (transition === null) {
     return view;
   }
   return getZoomedView(view, transition.seconds);
 }
 
+// The view without the way between the globe and the scene.
+function getStillView(sunPoint) {
+  return {
+    centerLatitude: place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees,
+    centerLongitude: getViewLongitude(sunPoint, degreesFromSun),
+    radius: getGlobeRadius() * getZoom(),
+    centerX: canvas.width / 2,
+    centerY: canvas.height / 2,
+  };
+}
+
+function getViewNow() {
+  return getStillView(getRoundedSunPoint(getPageTime()));
+}
+
+// The canvas covers the window, so a window with another shape than the canvas shows only its middle.
+function toPagePoint({ x, y }) {
+  const scale = getCoverScale();
+  return {
+    x: (window.innerWidth - canvas.width * scale) / 2 + x * scale,
+    y: (window.innerHeight - canvas.height * scale) / 2 + y * scale,
+  };
+}
+
+function toCanvasPoint({ x, y }) {
+  const scale = getCoverScale();
+  return {
+    x: canvas.width / 2 + (x - window.innerWidth / 2) / scale,
+    y: canvas.height / 2 + (y - window.innerHeight / 2) / scale,
+  };
+}
+
+// The ball on the page in CSS pixels, { x, y, radius }, without the way between the globe and the scene.
+export function getGlobeBall() {
+  return {
+    x: window.innerWidth / 2,
+    y: window.innerHeight / 2,
+    radius: getGlobeRadius() * getZoom() * getCoverScale(),
+  };
+}
+
 // Where a point of the Earth shows on the page, in CSS pixels from the top left of the window:
-// { x, y, isFront, toViewer }, for the view of the last drawing (see ui/globe-city-buttons.js). The canvas
-// covers the window, so a window with another shape than the canvas shows only its middle.
+// { x, y, isFront, toViewer }, for the view of the last drawing (see ui/globe-city-buttons.js).
 export function getGlobeSpot(latitude, longitude) {
   if (lastView === null) {
     return { x: 0, y: 0, isFront: false, toViewer: -1 };
   }
   const spot = projectToScreen(latitude, longitude, lastView);
-  const scale = getCoverScale();
-  return {
-    x: (window.innerWidth - canvas.width * scale) / 2 + spot.x * scale,
-    y: (window.innerHeight - canvas.height * scale) / 2 + spot.y * scale,
-    isFront: spot.isFront,
-    toViewer: spot.toViewer,
-  };
+  return { ...toPagePoint(spot), isFront: spot.isFront, toViewer: spot.toViewer };
 }
 
 // The sun point for the page time now, rounded, so at the real speed most frames show the same
@@ -476,9 +603,10 @@ function getRoundedSunPoint(now) {
 }
 
 // Draws the globe for the page time now: the painted one, or without a graphics card the coarse one on the screen canvas.
-// An opacity below 1 draws it partly see-through over the scene, on the way between the globe and the scene. Gives the canvas of the painted globe when it shows over the scene, else null.
+// An opacity below 1 draws it partly see-through over the scene, on the way between the globe and the scene. Gives the canvas
+// of the painted globe when it shows over the scene, else null.
 export function drawGlobe(now, opacity = 1) {
-  spinAfterDrag();
+  glide();
   const sunPoint = getRoundedSunPoint(now);
   const view = getView(sunPoint);
   lastView = view;

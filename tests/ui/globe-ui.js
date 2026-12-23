@@ -245,8 +245,10 @@ describe("the Globe view", () => {
       });
       await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
       await getCity(city).waitFor();
-      const dot = await getCity(city).locator(".globe-city-dot").boundingBox();
-      await page.touchscreen.tap(dot.x + dot.width / 2, dot.y + dot.height / 2);
+      // The point of the city is the middle of its button.
+      const button = await getCity(city).boundingBox();
+      assert.ok(button.width >= 44 && button.height >= 44, `${button.width} x ${button.height}`);
+      await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
       assert.equal(await page.textContent("#place-text"), place);
     }
   });
@@ -366,7 +368,7 @@ describe("the Globe view", () => {
   it("does not open a city after a drag that starts on it", async () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });
     const box = await getCity("Paris").boundingBox();
-    await dragFrom(box.x + 6, box.y + box.height / 2);
+    await dragFrom(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForTimeout(500);
     assert.ok((await page.textContent("#place-text")).startsWith(START_CITY.name));
     await waitForLabel(/^The Earth from space/);
@@ -417,29 +419,93 @@ describe("the Globe view", () => {
     assert.deepEqual(JSON.parse(saved), { latitude: 35.69, longitude: 139.69 });
   });
 
-  it("spins on a little after a drag, but not with less motion", async () => {
-    // A fast drag and a release, then 2 pictures 200 ms apart.
-    const getPicturesAfterDrag = async () => {
-      await page.keyboard.press("Space");
-      const box = { x: 640, y: 300 };
-      await page.mouse.move(box.x, box.y);
-      await page.mouse.down();
-      await page.mouse.move(box.x + 150, box.y, { steps: 3 });
-      await page.mouse.up();
-      // A few frames, so the last move of the drag is on the canvas.
-      await page.waitForTimeout(100);
-      const first = await page.evaluate(() => document.getElementById("background").toDataURL());
-      await page.waitForTimeout(200);
-      const second = await page.evaluate(() => document.getElementById("background").toDataURL());
-      return [first, second];
-    };
-    await openGlobeWithMap();
-    const [first, second] = await getPicturesAfterDrag();
-    assert.notEqual(first, second, "the globe stopped at once after the drag");
+  it("opens the city search beside the round buttons on a phone", async () => {
+    await openPage("?globe", { viewport: { width: 390, height: 844 } });
+    await page.click("#place");
+    const search = await page.locator("#city-search").boundingBox();
+    const buttons = await page.locator("#corner").boundingBox();
+    assert.ok(search.width > 200, `${search.width} wide`);
+    assert.ok(search.x + search.width <= buttons.x, `${search.x + search.width} > ${buttons.x}`);
+  });
 
+  // Where Lagos shows now, in CSS pixels.
+  function getLagos() {
+    return importInPage(
+      "/src/world/globe/globe.js",
+      "const { x, y } = module.getGlobeSpot(6.45, 3.39); return { x, y }",
+    );
+  }
+
+  // A fast drag that lets go while it moves. The page makes the events itself, because a busy PC can put any time between 2
+  // events of the test browser. busyMs: the page handles the release so much later than it came. Gives if the globe glides
+  // on, and where Lagos shows in each frame until it stands still.
+  function flick({ right, down, busyMs = 0 }) {
+    return page.evaluate(
+      async ([moveX, moveY, wait]) => {
+        const { getGlobeSpot, isGlobeMoving } = await import("/src/world/globe/globe.js");
+        const ball = document.elementFromPoint(640, 330);
+        const makeEvent = (type, share) =>
+          new PointerEvent(type, {
+            pointerId: 1,
+            isPrimary: true,
+            pointerType: "mouse",
+            clientX: 640 + moveX * share,
+            clientY: 330 + moveY * share,
+            bubbles: true,
+          });
+        ball.dispatchEvent(makeEvent("pointerdown", 0));
+        [0.25, 0.5, 0.75, 1].forEach((share) =>
+          ball.dispatchEvent(makeEvent("pointermove", share)),
+        );
+        const release = makeEvent("pointerup", 1);
+        const endMs = performance.now() + wait;
+        while (performance.now() < endMs);
+        ball.dispatchEvent(release);
+        const isGliding = isGlobeMoving();
+        const spots = [];
+        do {
+          // The second frame surely shows the globe as it is after the first one.
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+          spots.push(getGlobeSpot(6.45, 3.39));
+        } while (isGlobeMoving());
+        return { isGliding, spots };
+      },
+      [right, down, busyMs],
+    );
+  }
+
+  for (const [when, busyMs] of [
+    ["", 0],
+    [", also when the page was busy at the release", 300],
+  ]) {
+    it(`glides on after a drag and never races${when}`, async () => {
+      await openGlobeWithMap();
+      await page.keyboard.press("Space");
+      // One direction at a time: a place that turns far to the side also rises on the screen.
+      for (const drag of [
+        { right: -80, down: 0 },
+        { right: 0, down: 40 },
+      ]) {
+        const { isGliding, spots } = await flick({ ...drag, busyMs });
+        assert.ok(isGliding, "the globe stopped at once");
+        const [start, end] = [spots[0], spots.at(-1)];
+        const way = `${start.x}, ${start.y} to ${end.x}, ${end.y}`;
+        assert.ok(drag.right ? end.x < start.x - 10 : end.y > start.y + 5, way);
+        // 60 degrees a second that fall by two thirds in each 0.45 s: 27 degrees at most, 128 pixels on a ball of 272.
+        assert.ok(Math.hypot(end.x - start.x, end.y - start.y) < 135, way);
+      }
+    });
+  }
+
+  it("does not glide after a drag with less motion", async () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });
-    const [still, stillLater] = await getPicturesAfterDrag();
-    assert.equal(still, stillLater, "the globe spun on with less motion");
+    await page.keyboard.press("Space");
+    const start = await getLagos();
+    const { isGliding, spots } = await flick({ right: -80, down: 40 });
+    assert.ok(spots[0].x < start.x - 40, "the drag did not turn the globe");
+    assert.equal(isGliding, false);
   });
 
   // The left edge of the button of a city, in CSS pixels.
@@ -528,36 +594,127 @@ describe("the Globe view", () => {
     );
   });
 
-  it("never lets two city names cover each other, all the way around", async () => {
+  // The names of cities that a visitor can see now.
+  function getSeenNames() {
+    return page.evaluate(async () => {
+      const names = [...document.querySelectorAll(".globe-city:not([hidden]) .globe-city-name")];
+      await Promise.all(
+        names.flatMap((name) => name.getAnimations().map(({ finished }) => finished)),
+      );
+      return names
+        .filter((name) => Number(getComputedStyle(name).opacity) > 0)
+        .map((name) => name.textContent)
+        .sort();
+    });
+  }
+
+  function waitForFrame() {
+    return page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+  }
+
+  it("names the cities with paintings of their own, and another one when the mouse or the focus is on it", async () => {
     await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    await getStillPicture();
+    assert.deepEqual(await getSeenNames(), ["London", "Oslo"]);
+
+    const box = await getCity("Cairo").boundingBox();
+    await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2);
+    await waitForFrame();
+    assert.deepEqual(await getSeenNames(), ["Cairo", "London", "Oslo"]);
+    await page.mouse.move(5, 5);
+    await waitForFrame();
+    assert.deepEqual(await getSeenNames(), ["London", "Oslo"]);
+
+    await getCity("Madrid").focus();
+    await waitForFrame();
+    assert.ok((await getSeenNames()).includes("Madrid"));
+  });
+
+  it("keeps every name inside the globe and off the other names, all the way around", async () => {
+    await openGlobeWithMap({ reducedMotion: "reduce" });
     await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
     // 24 turns of 15 degrees: the whole Earth, so every city passes the edge, where they crowd.
     for (let step = 0; step < 24; step += 1) {
       await page.keyboard.press("Shift+ArrowRight");
-      await page.evaluate(
-        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-      );
-      const overlaps = await page.evaluate(() => {
-        const names = [...document.querySelectorAll(".globe-city:not([hidden]) .pixel-text")]
-          .filter((name) => getComputedStyle(name).visibility !== "hidden")
-          .map((name) => ({ city: name.parentElement.title, box: name.getBoundingClientRect() }));
+      await waitForFrame();
+      const wrong = await page.evaluate(async () => {
+        const { getGlobeRadius } = await import("/src/world/globe/globe-picture.js");
+        const { getCoverScale } = await import("/src/world/drawing/canvas.js");
+        // Some room for the padding of a name and for letters that are wider than most.
+        const reach = getGlobeRadius() * getCoverScale() + 14;
+        const marks = [...document.querySelectorAll(".globe-city:not([hidden])")].map((button) => ({
+          button,
+          name: button.querySelector(".globe-city-name"),
+        }));
         const found = [];
-        names.forEach((a, index) => {
-          names.slice(index + 1).forEach((b) => {
-            const isOverlap =
-              a.box.left < b.box.right &&
-              b.box.left < a.box.right &&
-              a.box.top < b.box.bottom &&
-              b.box.top < a.box.bottom;
-            if (isOverlap) {
-              found.push(`${a.city} / ${b.city}`);
+        // Each city in turn is the one with the focus.
+        for (const mark of marks) {
+          mark.button.focus();
+          // The names follow with the next drawing.
+          while (!mark.button.classList.contains("pointed")) {
+            await new Promise(requestAnimationFrame);
+          }
+          const seen = marks
+            .filter(({ name }) => Number(getComputedStyle(name).opacity) > 0)
+            .map(({ name }) => ({ text: name.textContent, box: name.getBoundingClientRect() }));
+          if (!seen.some(({ text }) => text === mark.name.textContent)) {
+            found.push(`${mark.name.textContent} shows no name`);
+          }
+          seen.forEach(({ text, box }, index) => {
+            const y = (box.top + box.bottom) / 2 - innerHeight / 2;
+            const x = Math.max(innerWidth / 2 - box.left, box.right - innerWidth / 2);
+            if (Math.hypot(x, y) > reach) {
+              found.push(`${text} runs over the edge`);
+            }
+            for (const other of seen.slice(index + 1)) {
+              const isOverlap =
+                box.left < other.box.right &&
+                other.box.left < box.right &&
+                box.top + 6 < other.box.bottom - 6 &&
+                other.box.top + 6 < box.bottom - 6;
+              if (isOverlap) {
+                found.push(`${text} / ${other.text}`);
+              }
             }
           });
-        });
+        }
         return found;
       });
-      assert.deepEqual(overlaps, [], `after ${step + 1} turns`);
+      assert.deepEqual(wrong, [], `after ${step + 1} turns`);
     }
+  });
+
+  it("glides to the next step with Shift and an arrow", async () => {
+    await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    await getStillPicture();
+    const start = await getLagos();
+    // The page watches before the key comes, so it sees the first frame of the turn.
+    const watching = page.evaluate(async () => {
+      const { getGlobeSpot, isGlobeMoving } = await import("/src/world/globe/globe.js");
+      window.isWatching = true;
+      while (!isGlobeMoving()) {
+        await new Promise(requestAnimationFrame);
+      }
+      const xs = [];
+      while (isGlobeMoving()) {
+        xs.push(getGlobeSpot(6.45, 3.39).x);
+        await new Promise(requestAnimationFrame);
+      }
+      return [...xs, getGlobeSpot(6.45, 3.39).x];
+    });
+    await page.waitForFunction(() => window.isWatching);
+    await page.keyboard.press("Shift+ArrowRight");
+    const xs = await watching;
+    const endX = xs.at(-1);
+    assert.ok(endX < start.x - 30, `${start.x} to ${endX}`);
+    assert.ok(
+      xs.some((x) => x < start.x - 5 && x > endX + 5),
+      `it jumped from ${start.x} to ${endX}`,
+    );
   });
 });
 

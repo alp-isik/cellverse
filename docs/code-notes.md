@@ -77,6 +77,12 @@ How to make one: [painted-views.md](painted-views.md).
 
 - `globe.js` holds the view and what moves it. `painted-globe.js` draws the Earth on the graphics card, from maps that `tools/globe/build-earth.py` made. `globe-picture.js` is the coarse globe for a page without one.
 - The camera stands still against the sun, so the line between day and night stays and the land turns under it.
+- `globe-shader.js` paints the Earth in one step: the land in its season, its light, the clouds (2 days of them that go over into each other, `clouds.js`), the night, the northern lights (their storm is the one of `sky/aurora.js`), the line of twilight and the air.
+- `globe-city-buttons.js` puts the cities over it as real buttons, and `globe-names.js` keeps their names inside the ball and off each other.
+- `globe-zoom.js` holds how near the camera is, and `getZoomTurn` in `globe-math.js` turns the ball so the land stays under the pointer. The ball always stands in the middle of the canvas: a zoom at a point is a turn. `ui/globe-zoom-input.js` reads the wheel, the fingers and the keys, and `ui/globe-descent.js` decides when a push goes down into a city.
+- The speed of a drag and the rest before a push come from `event.timeStamp`, not from the clock of now. A busy page handles an event late, and then the hand would seem to stand still.
+- The zoom ends where the maps get soft (`MOST_RADIUS` in `globe.js`). Maps of 8192 pixels would load about 2.3 MB more, for a view 2 times as near.
+- Noise on the ball is `grainIn` of `onBall`, the place in space. Noise on the flat map turns into long strokes near the poles.
 - `globe-transition.js` is the way between the globe and a scene, as one timeline. The way in waits until the new place is drawn once, because that first drawing is slow: do slow work before a motion starts, never in it.
 
 ## The page around the picture

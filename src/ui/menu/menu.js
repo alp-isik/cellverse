@@ -11,6 +11,7 @@ import { getTestValue } from "../../core/test-values.js";
 import { getCurrentHour, getPageTime, moveHours } from "../../core/time.js";
 import { getPlaceSunTimes, isSunUp } from "../../world/sky/sun.js";
 import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
+import { zoomGlobeWithKey } from "../globe-zoom-input.js";
 import { stepShownScene } from "../scene-switch.js";
 import { toggleSound } from "../sound-button.js";
 import { setAboutOpen, startAboutRow } from "./about-row.js";
@@ -133,6 +134,12 @@ const SCENE_KEYS = {
   3: () => setSeason(SEASON_KEYS[3]),
   4: () => setSeason(SEASON_KEYS[4]),
 };
+// The = is the + of many keyboards without Shift.
+const GLOBE_KEYS = {
+  "+": () => zoomGlobeWithKey(1),
+  "=": () => zoomGlobeWithKey(1),
+  "-": () => zoomGlobeWithKey(-1),
+};
 
 // True for a key typed in the city search, one that another part of the page already used (the arrows on the line of the day),
 // and a browser shortcut like Ctrl+0 or Alt+Left.
@@ -162,7 +169,7 @@ function handleKey(event) {
     return;
   }
   const key = event.key.toLowerCase();
-  const action = KEYS[key] ?? (isGlobeChosen() ? undefined : SCENE_KEYS[key]);
+  const action = KEYS[key] ?? (isGlobeChosen() ? GLOBE_KEYS : SCENE_KEYS)[key];
   if (action === undefined) {
     return;
   }

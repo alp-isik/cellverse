@@ -29,10 +29,10 @@ function getPartShare(seconds, startSeconds, partSeconds) {
   return Math.min(1, Math.max(0, (seconds - startSeconds) / partSeconds));
 }
 
-// How many times its normal size the disc shows.
-export function getZoomScale(seconds) {
+// How many times its normal size the disc shows. startScale: how big it was before the way in (see globe-zoom.js).
+export function getZoomScale(seconds, startScale = 1) {
   const share = getPartShare(seconds, 0, ZOOM_SECONDS);
-  return ZOOM_SCALE ** (share * share);
+  return startScale * (ZOOM_SCALE / startScale) ** (share * share);
 }
 
 // How far the zoom point has moved to the middle of the canvas, from 0 to 1, with an ease in and out.

@@ -6,7 +6,6 @@
 import { getTestValue } from "../core/test-values.js";
 import { WEATHER_ICON_KINDS, showWeatherIcon } from "./weather-icon.js";
 import { ICON_GRID_SIZE, drawIconPicture, makeIconPicture } from "./icon-picture.js";
-import { drawSmallText } from "./pixel-font.js";
 
 const SEASONS = ["spring", "summer", "autumn", "winter"];
 // The looks of the favicon in each row: day, night, and day on the left with night on the right.
@@ -18,11 +17,9 @@ const FAVICON_LOOKS = [
 // The real sizes of the favicon, in screen pixels, shown under each big one.
 const FAVICON_REAL_SIZES = [32, 16];
 
-// A canvas with a small text in the pixel font, for a label on a sheet.
 function makeLabel(text) {
-  const label = document.createElement("canvas");
-  label.className = "pixel-text";
-  drawSmallText(label, text);
+  const label = document.createElement("span");
+  label.textContent = text;
   return label;
 }
 

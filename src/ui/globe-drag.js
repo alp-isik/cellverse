@@ -4,12 +4,12 @@
 // its end does not open the city. A press that moves less than DRAG_THRESHOLD_PIXELS is a click, not
 // a drag, so a shaky hand still opens a city.
 
-import { holdGlobe, isGlobeShown, releaseGlobe, turnGlobeBy } from "../world/globe/globe.js";
+import { holdGlobe, isGlobeShown, releaseGlobe, dragGlobe } from "../world/globe/globe.js";
 
 const DRAG_THRESHOLD_PIXELS = 5;
 
-// The pointer that drags, with where it went down and its last place. A second finger (to zoom) does
-// not turn the globe.
+// The pointer that drags, with where it went down and its last place. A second finger
+// ends the drag, and the 2 of them zoom (see globe-zoom-input.js).
 let lastPointer = null;
 // True when the last press moved more than the threshold, so its click is not a click on a city.
 let wasDrag = false;
@@ -24,7 +24,13 @@ export function wasLastPressADrag() {
 }
 
 function startDrag(event) {
-  if (!isGlobeShown() || event.button !== 0 || lastPointer !== null) {
+  if (lastPointer !== null) {
+    lastPointer = null;
+    // No finger of a zoom opens a city.
+    wasDrag = true;
+    return;
+  }
+  if (!isGlobeShown() || event.button !== 0 || !event.isPrimary) {
     return;
   }
   const isOnCity = event.target.closest(".globe-city") !== null;
@@ -58,7 +64,7 @@ function moveDrag(event) {
     }
     wasDrag = true;
   }
-  turnGlobeBy(event.clientX - lastPointer.x, event.clientY - lastPointer.y);
+  dragGlobe(lastPointer, { x: event.clientX, y: event.clientY }, event.timeStamp);
   lastPointer.x = event.clientX;
   lastPointer.y = event.clientY;
 }
@@ -66,7 +72,7 @@ function moveDrag(event) {
 function endDrag(event) {
   if (lastPointer !== null && event.pointerId === lastPointer.id) {
     lastPointer = null;
-    releaseGlobe();
+    releaseGlobe(event.timeStamp);
   }
 }
 
