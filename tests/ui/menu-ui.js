@@ -517,7 +517,7 @@ describe("opening and closing the menu", () => {
 });
 
 describe("an old link", () => {
-  it("with a display mode, a cell size or the drawn world changes nothing", async () => {
+  it("with a display mode, a cell size, a camera or the drawn world changes nothing", async () => {
     const errors = [];
     const getPage = () =>
       page.evaluate(() => ({
@@ -526,7 +526,7 @@ describe("an old link", () => {
       }));
     const before = await getPage();
     await openPage(
-      "?season=winter&hour=12&mode=ascii&cell=3&frame=off&painted=off&cam=1.5&life=all",
+      "?season=winter&hour=12&mode=ascii&cell=3&frame=off&painted=off&cam=1.5&camera=drift&life=all",
     );
     page.on("pageerror", (error) => errors.push(error.message));
     await openMenu();
@@ -536,20 +536,12 @@ describe("an old link", () => {
   });
 });
 
-describe("the rows of the painted scenes", () => {
+describe("the row of the quality", () => {
   // The tests run without the graphics card.
   it("says when only the coarse picture is there", async () => {
     await openMore();
     assert.equal(await page.getAttribute('[data-quality="pixel"]', "aria-pressed"), "true");
     assert.equal(await page.isDisabled('[data-quality="fine"]'), true);
-  });
-
-  it("keeps the camera after a reload", async () => {
-    await openMore();
-    await page.click('[data-camera="drift"]');
-    await page.reload();
-    await openMenu();
-    assert.equal(await page.getAttribute('[data-camera="drift"]', "aria-pressed"), "true");
   });
 });
 

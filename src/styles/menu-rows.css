@@ -334,6 +334,8 @@
 
 /* Who made it and the data sources, behind About. */
 .menu-credits {
+  /* Also while it is hidden: it keeps its room in the cell. */
+  display: block;
   margin: 0;
   padding: 0;
   list-style: none;

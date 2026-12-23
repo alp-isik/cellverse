@@ -34,7 +34,7 @@ export function makeWaterLife(pieces, layer, unit) {
   }
 
   // Draws the ducks, and gives their rings: [x, y, age, strength].
-  function drawDucks(field, ducks, time, { feeding, getShift }) {
+  function drawDucks(field, ducks, time, { feeding }) {
     const rings = [];
     ducks.forEach((duck, index) => {
       const place = getPlace(duck, index, time, feeding);
@@ -62,7 +62,7 @@ export function makeWaterLife(pieces, layer, unit) {
             ? 1
             : -1;
       const nods = getRandom(Math.floor(time / 2), duck.seed + 1) > 0.75 ? 1 : 0;
-      drawFloating(field, pieces[duck.name], place, side, nods, getShift(place.foot));
+      drawFloating(field, pieces[duck.name], place, side, nods);
       if (Math.abs(speed) > 1.2) {
         rings.push([place.x - side * 3, place.foot, (time * 0.8 + index * 0.5) % 1.6, 0.34]);
       } else {
@@ -72,8 +72,8 @@ export function makeWaterLife(pieces, layer, unit) {
     return rings;
   }
 
-  function drawFloating(field, { width, height, colors }, { x, foot }, side, bob, shift) {
-    const left = Math.round(x * unit - width / 2) + shift;
+  function drawFloating(field, { width, height, colors }, { x, foot }, side, bob) {
+    const left = Math.round(x * unit - width / 2);
     const bottom = Math.round(foot * unit) + bob;
     if (!field.mark(left, bottom - height, width, height * 2)) {
       return;
@@ -90,7 +90,7 @@ export function makeWaterLife(pieces, layer, unit) {
   }
 
   // A fish that jumps in a bow, and its 2 rings. Gives the rings.
-  function drawFish(field, { seconds, seed }, water, getShift) {
+  function drawFish(field, { seconds, seed }, water) {
     const x = water.left + (water.right - water.left) * getRandom(seed, 14);
     const foot = water.top + 14 + (water.bottom - water.top - 34) * getRandom(seed, 15);
     const size = 0.45 + (0.75 * (foot - water.top)) / (water.bottom - water.top);
@@ -108,8 +108,7 @@ export function makeWaterLife(pieces, layer, unit) {
       x: (x + side * FISH.length * size * share) * unit,
       y: (foot - 4 * share * (1 - share) * FISH.height * size) * unit,
     };
-    const shift = getShift(foot);
-    field.mark(middle.x - length + shift, middle.y - length, length * 2, length * 2);
+    field.mark(middle.x - length, middle.y - length, length * 2, length * 2);
     for (let i = -length / 2; i <= length / 2; i++) {
       const along = i / (length / 2);
       const thick =
@@ -117,7 +116,7 @@ export function makeWaterLife(pieces, layer, unit) {
       const bend = Math.sqrt(1 + slope * slope);
       for (let j = 0; j < thick; j++) {
         const number = getNumber(LAYER.falling, j === 0 ? FALLING.fishDark : FALLING.fish);
-        const px = Math.round(middle.x + (side * i) / bend) + shift;
+        const px = Math.round(middle.x + (side * i) / bend);
         const py = Math.round(middle.y + (i * slope) / bend + j - thick / 2);
         if (py < foot * unit) {
           field.put(px, py, number, foot);

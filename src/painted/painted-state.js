@@ -30,11 +30,9 @@ import {
   getWindWay,
   isTooStormyToBeOut,
 } from "../world/weather/wind.js";
-import { getDrift } from "./engine/depth.js";
 import { DAY_SECONDS, clamp, step } from "./engine/math.js";
 import { getSeason } from "./engine/season.js";
 import { findSkyline, getLitWindows, getPaintedCity } from "./painted-city.js";
-import { getPaintedSetting } from "./painted-settings.js";
 import { makePictureFlow } from "./picture-flow.js";
 import { getCityPlace } from "./views/sky/places.js";
 import {
@@ -435,7 +433,6 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
   const { look } = shown;
   const sight = view.isSky ? getSight() : null;
   const paintedSky = getPaintedSky(shown);
-  const isDrifting = getPaintedSetting("camera") === "drift" && !prefersLessMotion();
   const windTravel = getWindTravel(worldSeconds) + (clockStart % 100000);
   const cloudTravel = windTravel + shown.cloudPush;
   return {
@@ -469,6 +466,5 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     // Only a view with a far shore has a place for the city.
     city: view.city === undefined ? null : getPaintedCity(place),
     litWindows: getLitWindows(paintedSky.hour % 24),
-    look: isDrifting ? getDrift(time) : 0,
   };
 }

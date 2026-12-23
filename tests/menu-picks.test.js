@@ -44,16 +44,16 @@ describe("a pick in the menu", () => {
   });
 
   it("takes the place of a value in the address, and Back to now takes both away", async () => {
-    history.replaceState(null, "", "/?season=winter&weather=fog&camera=drift");
+    history.replaceState(null, "", "/?season=winter&weather=fog&quality=pixel");
     const { getTestValue } = await import("../src/core/test-values.js");
     await import("../src/ui/menu/menu.js");
     pick('[data-season="summer"]');
     expect(getTestValue("season")).toBe("summer");
-    expect(window.location.search).toBe("?weather=fog&camera=drift");
+    expect(window.location.search).toBe("?weather=fog&quality=pixel");
     pick("#menu-now");
     expect(getTestValue("season")).toBe(null);
     expect(getTestValue("weather")).toBe(null);
-    expect(window.location.search).toBe("?camera=drift");
+    expect(window.location.search).toBe("?quality=pixel");
   });
 });
 

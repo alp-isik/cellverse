@@ -21,7 +21,6 @@ uniform usampler2D uNear, uFar, uWater, uBoat, uBoatRoom;
 uniform sampler2D uTable;
 uniform ivec2 uSize;
 uniform int uUnit, uMargin, uHorizon, uWaterTop, uWaterBottom, uWaterSpare, uWaterWidth;
-uniform vec2 uWaterShift;
 uniform float uTime, uWind[${WIND_POINTS}];
 uniform bool uFine;
 
@@ -88,9 +87,7 @@ float mistAt(vec2 u, ivec2 p) {
 
 uint waterNumber(ivec2 p, int flow) {
   int down = clamp(p.y - uWaterTop, 0, uWaterBottom - uWaterTop - 1);
-  float share = float(down) / float(uWaterBottom - uWaterTop);
-  int shift = int(round(mix(uWaterShift.x, uWaterShift.y, share)));
-  int column = p.x - shift + uWaterSpare - flow;
+  int column = p.x + uWaterSpare - flow;
   column = ((column % uWaterWidth) + uWaterWidth) % uWaterWidth;
   return texelFetch(uWater, ivec2(column, down), 0).r;
 }

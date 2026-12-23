@@ -17,7 +17,7 @@ import { toggleSound } from "../sound-button.js";
 import { setAboutOpen, startAboutRow } from "./about-row.js";
 import { goBackToNow, showBackToNow, startBackToNow } from "./back-to-now.js";
 import { restWhenIdle, startMenuRest } from "./menu-rest.js";
-import { startPaintedRows } from "./painted-rows.js";
+import { startQualityRow } from "./quality-row.js";
 import { showSceneRow, startSceneRow } from "./scene-row.js";
 import { dropSeasonThePlaceLacks, setSeason, showSeasonRow, startSeasonRow } from "./season-row.js";
 import { startTimeFormatRow } from "./time-format-row.js";
@@ -228,7 +228,7 @@ function startMenu() {
   startSeasonRow();
   startWeatherRow();
   startTourRow();
-  startPaintedRows();
+  startQualityRow();
   startTimeFormatRow();
   startAboutRow();
   startBackToNow(updateMenu);

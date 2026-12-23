@@ -313,7 +313,7 @@ describe("a bad saved value", () => {
   for (const [key, value] of [
     ["digitalClockPlace", "{}"],
     ["digitalClockPlace", '{"latitude":"59.9","longitude":"10.7"}'],
-    ["cellverse-painted", '{"quality":5,"camera":[]}'],
+    ["cellverse-painted", '{"quality":5}'],
   ]) {
     it(`leaves the page working (${key} = ${value})`, async () => {
       const errors = [];

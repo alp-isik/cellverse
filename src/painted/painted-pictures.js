@@ -7,7 +7,7 @@ import { getTestValue } from "../core/test-values.js";
 import { getCoverScale } from "../world/drawing/canvas.js";
 import { loadFigures, loadPieces } from "./engine/art.js";
 import { HEIGHT, WIDTH } from "./engine/grid.js";
-import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
+import { QUALITIES, getPickedQuality } from "./painted-settings.js";
 import { makeShows } from "./resting.js";
 
 const background = document.getElementById("background");
@@ -94,7 +94,7 @@ export function isWithoutPictures() {
 
 // Without the graphics card, only the coarse picture is fast enough.
 export function getShownQuality() {
-  return hasGraphicsCard() ? getPaintedSetting("quality") : "pixel";
+  return hasGraphicsCard() ? getPickedQuality() : "pixel";
 }
 
 // A view of many painted pieces, like the lake.
@@ -257,9 +257,9 @@ function getPicture(view, { wantsFine = true } = {}) {
   ) {
     load(view, quality, wantsFine);
   }
-  const other = PAINTED_CHOICES.quality
-    .map((name) => pictures.get(view.id + " " + name))
-    .find((picture) => picture?.scene);
+  const other = QUALITIES.map((name) => pictures.get(view.id + " " + name)).find(
+    (picture) => picture?.scene,
+  );
   if (other !== undefined) {
     other.wantedAt = performance.now();
   }
@@ -280,7 +280,7 @@ export function preparePainted(view, { isFine }) {
 
 // True when the view can be drawn now. It does not start the loading.
 export function isPaintedThere(view) {
-  return PAINTED_CHOICES.quality.some((quality) => pictures.get(`${view.id} ${quality}`)?.scene);
+  return QUALITIES.some((quality) => pictures.get(`${view.id} ${quality}`)?.scene);
 }
 
 // The same, and it starts the loading.

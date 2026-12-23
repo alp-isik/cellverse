@@ -38,7 +38,6 @@ const CASES = [
   { name: "winter rain", values: { season: "winter", hour: 13, weather: "rain" } },
   { name: "winter snow", values: { season: "winter", hour: 13, weather: "snow" } },
   { name: "city at night", values: { at: "35.69,139.69", season: "autumn", hour: 22 } },
-  { name: "slow drift", values: { season: "autumn", hour: 13, camera: "drift" } },
   { name: "fast dusk", values: { season: "autumn", hour: 17, minutes: 2 } },
   { name: "new season", values: { season: "autumn", hour: 13, newSeason: "winter" } },
   { name: "new weather", values: { season: "autumn", hour: 13, newWeather: "rain" } },

@@ -160,23 +160,17 @@ export function getCityGlow({ city, litWindows }, { left, width }, hour) {
   return [left + width / 2, width * 0.8, strength];
 }
 
-// view.lamps as lists for the shaders. The far ones go with the far shore, the near ones with the ground at their foot.
-export function getLamps(lamps, shifts, unit) {
-  const move = ([x, y, width, height], isFar) => [
-    x + (isFar ? shifts.farShore : shifts.getRow(y)) / unit,
-    y,
-    width,
-    height,
-  ];
+// view.lamps as lists for the shaders.
+export function getLamps(lamps) {
   return {
-    uHalo: lamps.map(({ halo, isFar }) => move(halo, isFar)),
-    uPool: lamps.map(({ pool, isFar }) => move(pool, isFar)),
+    uHalo: lamps.map(({ halo }) => halo),
+    uPool: lamps.map(({ pool }) => pool),
     uLampPower: lamps.map(({ power, isFar }) => [...power, isFar ? 1 : 0]),
   };
 }
 
 // The light on the water: of the sun or the moon, and of the lamps.
-export function getPaths(view, disc, hour, shifts, unit) {
+export function getPaths(view, disc, hour) {
   const paths = [];
   const looks = [];
   if (hour.lightStrength > 0.05) {
@@ -185,13 +179,8 @@ export function getPaths(view, disc, hour, shifts, unit) {
     looks.push([0.95 * Math.min(1, hour.lightStrength * 1.6), 1]);
   }
   if (hour.lamp > 0.05) {
-    for (const { x, top, far, near, fill, isFar } of view.lampPaths) {
-      paths.push([
-        x + (isFar ? shifts.farShore : shifts.getRow(view.water.top + top)) / unit,
-        top,
-        far,
-        near,
-      ]);
+    for (const { x, top, far, near, fill } of view.lampPaths) {
+      paths.push([x, top, far, near]);
       looks.push([fill, 0]);
     }
   }
