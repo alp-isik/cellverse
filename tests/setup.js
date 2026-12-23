@@ -1,8 +1,9 @@
 // Runs before the tests. jsdom has no canvas drawing, so each canvas gets a stand-in context: it keeps
 // the values set on it, like fillStyle, and every drawing call does nothing. The page's own canvas is
-// there too, because canvas.js looks for it when it loads. And fetch fails for any outside host.
+// there too, because canvas.js looks for it when it loads. Fetch fails for any outside host, and the timers of the page stop
+// after the last test of a file.
 
-import { afterEach, expect } from "vitest";
+import { afterAll, afterEach, expect } from "vitest";
 
 const standInContext = new Proxy(
   {},
@@ -38,4 +39,17 @@ globalThis.fetch = (address, options) => {
 };
 afterEach(() => {
   expect(outsideRequests.splice(0)).toEqual([]);
+});
+
+// The page looks at itself a few times a second and never stops. jsdom goes away after the last test, so a late look would
+// find no window, and the run would fail now and then.
+const intervals = [];
+const realSetInterval = globalThis.setInterval;
+globalThis.setInterval = (...args) => {
+  const interval = realSetInterval(...args);
+  intervals.push(interval);
+  return interval;
+};
+afterAll(() => {
+  intervals.forEach((interval) => clearInterval(interval));
 });
