@@ -1,8 +1,7 @@
-// The moon phase from the date, how much of the moon is lit, and its lit side north and south.
+// The moon phase from the date, and how much of the moon is lit.
 
-import { afterEach, describe, expect, it } from "vitest";
-import { getMoonLight, getMoonPhase, isMoonLitOnRight } from "../src/world/sky/moon.js";
-import { place } from "../src/place/place.js";
+import { describe, expect, it } from "vitest";
+import { getMoonLight, getMoonPhase } from "../src/world/sky/moon.js";
 
 describe("getMoonPhase", () => {
   it("gives a full moon on 24 November 2026", () => {
@@ -21,23 +20,5 @@ describe("getMoonLight", () => {
     expect(getMoonLight(0)).toBeCloseTo(0);
     expect(getMoonLight(0.25)).toBeCloseTo(0.5);
     expect(getMoonLight(0.5)).toBeCloseTo(1);
-  });
-});
-
-describe("isMoonLitOnRight", () => {
-  const homeLatitude = place.latitude;
-  afterEach(() => {
-    place.latitude = homeLatitude;
-  });
-
-  it("lights a growing moon on the right in the north", () => {
-    place.latitude = 59.91;
-    expect(isMoonLitOnRight(0.25)).toBe(true);
-    expect(isMoonLitOnRight(0.75)).toBe(false);
-  });
-
-  it("lights a growing moon on the left in the south", () => {
-    place.latitude = -33.87;
-    expect(isMoonLitOnRight(0.25)).toBe(false);
   });
 });

@@ -119,7 +119,7 @@ const toUnits = ({ x, y }) => ({ x: x * UNITS_PER_STEP, y: (y - VIEW_TOP) * UNIT
 // looks to the noon sun, and { height, azimuth } for one with a compass of its own. moon has its phase and tilt too (see
 // getMoonPlace in world/sky/moon.js). light: the one of them that lights the land, or null in a night with no moon.
 // isSun: it is the sun, also while its light still comes from behind the horizon, in the civil twilight.
-export function getPaintedSky({ hour, sunTimes, moon, look }) {
+function getPaintedSky({ hour, sunTimes, moon, look }) {
   const sunPlace = getSunPlace(hour, sunTimes);
   const isSun = sunPlace.height > -TWILIGHT_DEGREES;
   const sun = { ...toUnits(getPlaceInPicture(sunPlace, sunTimes.latitude)), ...sunPlace };

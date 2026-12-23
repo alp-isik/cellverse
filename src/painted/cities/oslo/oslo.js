@@ -106,9 +106,9 @@ const SMALL_BOATS = {
 };
 
 // At size 1 a sprite is 5 units for a meter.
-export const SPRITE_METER = 5;
+const SPRITE_METER = 5;
 
-export function getHalf(stage, piece) {
+function getHalf(stage, piece) {
   const { width, unit } = stage.pieces[piece];
   return width / unit / 2;
 }
@@ -116,7 +116,7 @@ export function getHalf(stage, piece) {
 // A boat with its mirror image in the calm water. foot: the row of its water line. meter: how many units a meter is there. isLeft: it
 // goes to the left. painted: the way it goes in the painting, 1 is to the left. glass: how far down its windows go. lights:
 // what shines at night, in meters from its middle and over the water. speed: in units a second, 0 for no wake.
-export function drawBoat(stage, boat, { time, hour }) {
+function drawBoat(stage, boat, { time, hour }) {
   const { piece, x, foot, meter, far, isLeft, painted = 1, glass = 0, lights = [] } = boat;
   const { speed = 0, way = null, turn = 0, seed = 0, alpha = 1 } = boat;
   const size = meter / SPRITE_METER;

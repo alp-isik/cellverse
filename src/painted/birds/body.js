@@ -23,7 +23,7 @@ const sum = (a, one, b, two) => [
 ];
 
 // yaw: 0 looks to the right, and a quarter turn away from us. pitch: its front goes up. bank: its right wing goes down.
-export function getAxes({ yaw, pitch, bank }) {
+function getAxes({ yaw, pitch, bank }) {
   const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
   const forward = [cy * cp, sy * cp, sp];
   const flatRight = [sy, -cy, 0];

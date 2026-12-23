@@ -32,7 +32,7 @@ const WHITE = [255, 255, 255];
 // lighter at noon, because of the air before it. dark: darker, because it is close to us. flat: how much of its painted
 // light a low sun behind it takes away. warm: how much its lit sides still glow then. rim: how strong its edges catch a
 // low light. night: how light it is under the moon.
-export const LOOKS = {
+const LOOKS = {
   mountains: { haze: 0.12, lift: 0, dark: 0, flat: 0.12, warm: 0.95, rim: 0, night: 0.66 },
   shore: { haze: 0.13, lift: 0.17, dark: 0, flat: 0.5, warm: 0.5, rim: 0.7, night: 0.64 },
   ground: { haze: 0, lift: 0, dark: 0.05, flat: 0.25, warm: 0.85, rim: 0, night: 0.47 },

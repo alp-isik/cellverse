@@ -35,7 +35,7 @@ export function stand(pose, { time, seed, tall }, power = 1) {
 }
 
 // Where the eyes go: to the front, half to us, or away from us, a new way every few seconds. ways: how often each one comes.
-export function lookAround(pose, { time, seed }, [toUs, away]) {
+function lookAround(pose, { time, seed }, [toUs, away]) {
   const beat = 2.4 + 2.6 * getRandom(seed, 7);
   const slot = Math.floor(time / beat);
   const chance = getRandom(slot, seed + 9);
@@ -331,8 +331,6 @@ const ACTS = {
     pose.head.down += 0.1 * power;
   },
 };
-
-export const STONE_FLIES_AT = 3.2;
 
 // Puts an act on the pose of somebody who stands. act: its name.
 export function applyAct(act, pose, now) {

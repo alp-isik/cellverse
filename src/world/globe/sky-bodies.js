@@ -25,7 +25,7 @@ export function getDirection(latitude, longitude, { centerLatitude, centerLongit
 }
 
 // How far the sun has come on its way around the stars, in radians: 0 in spring, a quarter in summer.
-export function getSunWay(dayOfYear) {
+function getSunWay(dayOfYear) {
   return (wrap(dayOfYear - SPRING_DAY, DAYS_PER_YEAR) / DAYS_PER_YEAR) * 2 * Math.PI;
 }
 

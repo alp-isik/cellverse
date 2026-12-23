@@ -6,7 +6,7 @@
 export const MIRROR_UNITS = 150;
 // The street lamps, whose light lies on the wet stones, and the small lights along the far shore.
 const POSTS = 3;
-export const SHORE_LIGHTS = 9;
+const SHORE_LIGHTS = 9;
 
 export const WET_STONES = `
 // How wet the stones are: 0 is dry, 1 is in the rain.

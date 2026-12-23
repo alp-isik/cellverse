@@ -6,7 +6,7 @@ import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
 // The most street lamps of a view.
-export const STREET_LAMPS = 24;
+const STREET_LAMPS = 24;
 
 // The text of a program. water: the code of the water of a view (sea.js and others), or null for the program of the sky and all that
 // stands, which is the same for every view. A Windows PC takes about 4 seconds to compile each one, and does it at the same time.

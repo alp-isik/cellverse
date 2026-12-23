@@ -5,7 +5,7 @@
 import { MIRROR_UNITS, WET_STONES } from "./harbour.js";
 
 // The lights whose long streaks lie on the water.
-export const STREAKS = 14;
+const STREAKS = 14;
 
 // The river without its last step, for a view with water of its own, like a lake that freezes.
 export const RIVER_PARTS = `${WET_STONES}

@@ -13,7 +13,7 @@ import {
 } from "./season.js";
 
 // The number of a snow pixel: 8 tones for each distance (see colors.js).
-export function getSnowNumber(distance, tone, family = 0) {
+function getSnowNumber(distance, tone, family = 0) {
   return getNumber(LAYER.snow, distance * 8 + tone, family);
 }
 

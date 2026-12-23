@@ -15,7 +15,6 @@ import {
   hasSteppeAt,
 } from "../place/climate.js";
 import { getLandAt, getWaterKind } from "../place/land.js";
-import { getShownWaterKind } from "./land/water.js";
 import { getTestSeason } from "./sky/sun.js";
 
 // The seasons in the order of the tour. After spring comes summer again.
@@ -38,20 +37,6 @@ export const SEASON_OF_SCENE = {
   desertAutumn: "autumn",
   desertWinter: "winter",
 };
-
-// The names of the scenes that can stand beside another one of their season, for the menu.
-const SCENE_TITLES = {
-  summer: "Beach",
-  harbour: "Harbour",
-  rainforest: "Rainforest",
-  dryHills: "Olive grove",
-};
-// Away from the sea, the summer is named after the water of the place.
-const INLAND_TITLES = { lake: "Lake", river: "River", sea: "Lake", none: "Fields" };
-
-export function getSceneTitle(sceneName) {
-  return SCENE_TITLES[sceneName] ?? INLAND_TITLES[getShownWaterKind()];
-}
 
 // The more scenes of summer at a place with summer all year, after the beach. Then the tour has more than one scene. Each scene
 // shows only where it fits: the harbour in a big city by the sea, the rainforest where every month is warm and wet (see

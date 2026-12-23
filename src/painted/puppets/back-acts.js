@@ -58,7 +58,7 @@ const ACTS = {
 };
 
 // Somebody throws bread this often, in seconds, and the throw takes this long.
-export const FEED = { every: 4.2, takes: 1.1 };
+const FEED = { every: 4.2, takes: 1.1 };
 const getThrow = (seconds) => clamp((seconds % FEED.every) / FEED.takes);
 
 export const isBackAct = (act) => act !== null && Object.hasOwn(ACTS, act ?? "");

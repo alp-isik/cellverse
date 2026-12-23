@@ -2,7 +2,6 @@
 // The phase goes from 0 (new moon) through 0.5 (full moon) to 1 (the next new moon).
 // A growing moon is lit on the right in the north half of the Earth, and on the left in the south.
 
-import { place } from "../../place/place.js";
 import { toRadians } from "../../core/math.js";
 import { getMoon, getPlaceInSky, getTurnTo } from "./almanac.js";
 import { getSunPlace } from "./sun.js";
@@ -47,7 +46,7 @@ export function getMoonLight(phase) {
 }
 
 // Adds the light of the sun or the moon to the sky colors. lightStrength is 1 for the sun, and for
-// the moon what getMoonStrength says. The reflection on the water uses it (see drawReflection).
+// the moon what getMoonStrength says.
 // A fuller moon also makes a clear night a bit less dark. The lights (lighthouse, windows) do not
 // change, because they use starBrightness to know it is dark.
 export function addMoonToSky(skyColors, moonStrength, isSunUpNow, cloudCover) {
@@ -64,15 +63,4 @@ export function addMoonToSky(skyColors, moonStrength, isSunUpNow, cloudCover) {
     lightStrength: moonStrength,
     tintAmount: skyColors.tintAmount - brightness,
   };
-}
-
-// True when the moon is lit on its right side. In the north half of the Earth, a growing moon
-// (before the full moon) is lit on the right and a shrinking moon on the left. In the south it is the
-// other way around.
-export function isMoonLitOnRight(phase) {
-  let isLitOnRight = phase < 0.5;
-  if (place.latitude < 0) {
-    isLitOnRight = !isLitOnRight;
-  }
-  return isLitOnRight;
 }

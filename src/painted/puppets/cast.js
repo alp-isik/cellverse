@@ -15,7 +15,7 @@ const TROT_FROM = 1.8;
 // What the painted parts of an animal do not say.
 const SHAPES = { sheep: { tailTurn: 3 } };
 // The coat of an animal: its paint times this color.
-export const COATS = { kangal: [1, 0.93, 0.82], sheep: [1, 0.99, 0.94] };
+const COATS = { kangal: [1, 0.93, 0.82], sheep: [1, 0.99, 0.94] };
 
 // puppetList: puppets.json. groups: the looks that a view needs (see LOOKS in looks.js), by default all. mostSets: how many
 // sets of clothes each one has.

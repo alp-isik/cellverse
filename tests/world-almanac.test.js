@@ -11,13 +11,11 @@ import {
   setShownTimeZone,
   toShownTime,
 } from "../src/core/time.js";
-import { place } from "../src/place/place.js";
 import { getMoon } from "../src/world/sky/almanac.js";
 import {
   getMoonLight,
   getMoonPhase,
   getMoonPlace,
-  isMoonLitOnRight,
 } from "../src/world/sky/moon.js";
 import { isAuroraPlace } from "../src/world/sky/aurora.js";
 import { getSkyColors } from "../src/world/sky/sky-colors.js";
@@ -68,7 +66,6 @@ function forManyHours({ zone, latitude, longitude }, check) {
 }
 
 const timeZoneBefore = process.env.TZ;
-const latitudeBefore = place.latitude;
 
 beforeAll(() => {
   process.env.TZ = "Europe/Oslo";
@@ -76,7 +73,6 @@ beforeAll(() => {
 
 afterAll(() => {
   process.env.TZ = timeZoneBefore;
-  place.latitude = latitudeBefore;
   setShownTimeZone(null);
 });
 
@@ -311,9 +307,11 @@ describe("the moon", () => {
     ["Oslo", "Europe/Oslo", 59.91, 10.75, "2026-04-24T19:00Z"],
     ["Sydney", "Australia/Sydney", -33.87, 151.21, "2026-08-20T09:00Z"],
   ])("is lit on the right side in %s", (name, zone, latitude, longitude, utc) => {
-    const { phase, tilt } = getMoonAt(new Date(utc), latitude, longitude);
-    place.latitude = latitude;
-    expect(isMoonLitOnRight(phase)).toBe(tilt < 180);
+    setShownTimeZone(zone);
+    const date = new Date(utc);
+    const times = getSunTimes(date, latitude, longitude);
+    const shown = getMoonPlace(getCurrentHour(date), times, getMoon(date));
+    expect(shown.tilt < 180).toBe(getMoonAt(date, latitude, longitude).tilt < 180);
   });
 
   // Near the equator the young moon lies on its back, like a boat.

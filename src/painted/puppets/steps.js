@@ -9,7 +9,7 @@ const WALK = { comes: 0.48, leaves: 0.72 };
 // A runner is in the air between two steps.
 const RUN = { comes: 0.3, leaves: 0.42 };
 // The share of its time on the ground at which a foot stands flat.
-export const FLAT = 0.35;
+const FLAT = 0.35;
 
 // done: how many steps the body has gone, of all the steps of this way. foot: 0 goes first, 1 is the other one. rest: where
 // it stands at both ends, next to the body, in steps.

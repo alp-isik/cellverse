@@ -7,7 +7,7 @@ import { mix, scale, toRgb } from "../engine/math.js";
 const MATERIALS = ["face", "hair", "top", "bottom", "accent", "shoes", "arm", "leg"];
 
 // who: the painted person. isBarefoot: on the sand. cold: what changes when it is cold, then the clothes cover arms and legs.
-export const LOOKS = {
+const LOOKS = {
   couple: {
     man: {
       who: "man",

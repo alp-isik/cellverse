@@ -1,7 +1,7 @@
 // Where things are in the painting of the Thames, in units (see engine/grid.js): the paving, the river, the bridge and its
 // road. Measured in the painting, and on the map for the road: we stand 106 m north of the bridge.
 
-import { HEIGHT, WIDTH } from "../../engine/grid.js";
+import { WIDTH } from "../../engine/grid.js";
 import lamps from "./lamps.json";
 
 // The paving is one level floor that ends on this row.
@@ -100,4 +100,3 @@ export const DIALS = [
   { ...toUnits([996.5, 381.5]), half: 2.9, high: 5.6 },
 ];
 export const FLAG_POLE = toUnits([442, 317]);
-export const BOTTOM = HEIGHT;

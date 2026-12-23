@@ -7,7 +7,7 @@ import { mixOf } from "../puppets/bones.js";
 const TURN = 2 * Math.PI;
 // In seconds for a gull: when it starts to brake before its feet are down, and how long it takes until it stands with its
 // wings closed. Before a jump it needs a moment too.
-export const BRAKES = 1.6;
+const BRAKES = 1.6;
 export const SETTLES = 2.6;
 export const CROUCHES = 0.8;
 

@@ -29,7 +29,7 @@ export function stepSpring(spring, goal, seconds, pace) {
   return spring.value;
 }
 
-export function setSpring(spring, value) {
+function setSpring(spring, value) {
   Object.assign(spring, { value, speed: 0 });
   return value;
 }
