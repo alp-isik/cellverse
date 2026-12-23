@@ -9,7 +9,7 @@
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with
 // its province (admin1 in the geocoding answer). ?globe shows the Globe view, after its world map has
 // loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date
-// to a day of that season (followTestSeason in ui/menu/world-tab.js). When its work is done, it sets window.screenshotReady, so
+// to a day of that season (followTestSeason in ui/menu/season-row.js). When its work is done, it sets window.screenshotReady, so
 // take-screenshots.js knows it can take the picture.
 
 import { drawFrame } from "../../src/world/frame-loop.js";
@@ -109,7 +109,7 @@ async function waitForPaintedView() {
     return;
   }
   // The first painted picture starts the clock of everybody in it. So it waits for the date of ?season=, which moves when
-  // the climate of the place is in, at most 0.2 seconds later (followTestSeason in ui/menu/world-tab.js).
+  // the climate of the place is in, at most 0.2 seconds later (followTestSeason in ui/menu/season-row.js).
   while (!isClimateFileRead(place.latitude, place.longitude)) {
     await wait(20);
   }

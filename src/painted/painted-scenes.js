@@ -128,7 +128,10 @@ let choice = null;
 const getShownPlaceKey = () => getPlaceKey(place.latitude, place.longitude);
 
 function getChosenView() {
-  return choice !== null && choice.placeKey === getShownPlaceKey() ? choice.view : null;
+  if (choice !== null && choice.placeKey !== getShownPlaceKey()) {
+    choice = null;
+  }
+  return choice?.view ?? null;
 }
 
 const MS_PER_HOUR = 3600 * 1000;

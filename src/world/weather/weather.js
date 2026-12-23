@@ -1,7 +1,7 @@
 // The weather: the real weather at the page's place (place in place/place.js), from the free Open-Meteo API
 // (no key). It asks again every WEATHER_REFRESH_MINUTES. The weather is separate from the season,
 // so a winter day can be clear and a summer day can be rainy.
-// For testing, ?weather=rain in the address (or the Sky row in the menu) picks a weather. A number is a code of the weather
+// For testing, ?weather=rain in the address (or the Weather row in the menu) picks a weather. A number is a code of the weather
 // service, like ?weather=51 for light drizzle.
 // Without the network, the weather stays clear. The weather in words is in ui/weather-line.js,
 // the weather in the picture in painted/painted-state.js.

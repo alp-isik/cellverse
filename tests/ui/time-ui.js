@@ -4,7 +4,6 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   START_CITY,
-  getOpenTab,
   getServerUrl,
   importInPage,
   openMenu,
@@ -27,8 +26,8 @@ describe("the hour slider as a loop", () => {
     await importInPage("/src/core/time.js", "module.jumpToHour(value)", hour);
   }
 
-  // The day of the page time and the days before and after it, as the status line writes them, like
-  // "Thu 14 Jan".
+  // The day of the page time and the days before and after it, as the menu writes them, like
+  // "Thu 14 January".
   function getDays() {
     return importInPage(
       "/src/core/time.js",
@@ -36,18 +35,18 @@ describe("the hour slider as a loop", () => {
       const write = (days) =>
         new Date(shown.getFullYear(), shown.getMonth(), shown.getDate() + days).toLocaleDateString(
           "en-GB",
-          { weekday: "short", day: "numeric", month: "short" },
+          { weekday: "short", day: "numeric", month: "long" },
         );
       return { before: write(-1), today: write(0), after: write(1) };`,
     );
   }
 
-  // Waits until the slider says a time that matches the pattern and the status line shows the day,
+  // Waits until the slider says a time that matches the pattern and the menu shows the day,
   // and returns the time.
   async function waitForDayAndTime(day, timePattern) {
     await page.waitForFunction(
       ([dayText, source]) =>
-        document.getElementById("menu-date-time").textContent.startsWith(dayText + " ") &&
+        document.getElementById("menu-date").textContent === dayText &&
         new RegExp(source).test(
           document.getElementById("menu-hour").getAttribute("aria-valuetext"),
         ),
@@ -169,8 +168,8 @@ describe("the keys after a press on the hour slider", () => {
     assert.equal(await page.evaluate(() => document.activeElement.id), "menu-hour");
     await page.keyboard.press("Space");
     assert.equal(await page.getAttribute('[data-speed="0"]', "aria-pressed"), "true");
-    await page.keyboard.press("o");
-    assert.equal(await getOpenTab(), "tab-settings");
+    await page.keyboard.press("h");
+    assert.equal(await page.isVisible("#menu"), false);
   });
 });
 
@@ -183,7 +182,7 @@ describe("a season in the address", () => {
       page.evaluate(async () => {
         const { getPageTime, toShownTime } = await import("/src/core/time.js");
         const { getSunDate } = await import("/src/world/sky/sun.js");
-        const options = { day: "numeric", month: "short" };
+        const options = { day: "numeric", month: "long" };
         return {
           pageDay: toShownTime(getPageTime()).toLocaleDateString("en-GB", options),
           sunDay: toShownTime(getSunDate(getPageTime())).toLocaleDateString("en-GB", options),
@@ -191,7 +190,7 @@ describe("a season in the address", () => {
       });
     const { pageDay, sunDay } = await getDays();
     assert.equal(pageDay, sunDay);
-    assert.ok((await page.textContent("#menu-status")).includes(sunDay));
+    assert.ok((await page.textContent("#menu-date")).endsWith(` ${sunDay}`));
     // South of the equator, summer is in another month: the date follows the new place.
     await importInPage("/src/place/place.js", "module.place.latitude = -33.87;");
     // The page checks the date 5 times per second, and the climate of the new place can move its summer once more. A
@@ -208,10 +207,10 @@ describe("a season in the address", () => {
 });
 
 describe("the tour", () => {
-  it("shows the season of its scene in the status line, not the season of the date", async () => {
+  it("lights the season of its scene in the menu, not the season of the date", async () => {
     await page.goto(getServerUrl() + "?tour=fast&hour=12");
     await openMenu();
-    // Waits until the tour shows another season than the date has, then checks the status line.
+    // Waits until the tour shows another season than the date has, then checks the menu.
     const readSeasons = () =>
       page.evaluate(async () => {
         const { getSceneInView } = await import("/src/world/camera.js");
@@ -233,16 +232,17 @@ describe("the tour", () => {
       seasons.dateSeason,
       "the tour did not leave the season of the date",
     );
-    // The status line follows 5 times per second.
+    // The menu follows 5 times per second.
     await page.waitForFunction(
-      (season) => document.getElementById("menu-status").textContent.includes(", " + season),
+      (season) =>
+        document.querySelector(`[data-season="${season}"]`).getAttribute("aria-pressed") === "true",
       seasons.seasonInView,
       { timeout: 3000 },
     );
   });
 });
 
-describe("the date in the status line", () => {
+describe("the date in the menu", () => {
   it("is the date of the shown place, also when the visitor's own date is another", async () => {
     // 20:00 UTC is Wednesday 21:00 in Oslo and Thursday 05:00 in Tokyo.
     await openPage("?season=winter&hour=12", { timezoneId: "Europe/Oslo" });
@@ -254,8 +254,10 @@ describe("the date in the status line", () => {
       time.setShownTimeZone("Asia/Tokyo");
       time.setPageTime(new Date("2026-11-18T20:00:00Z"));
     });
-    await page.waitForFunction(() =>
-      document.getElementById("menu-status").textContent.trim().startsWith("Thu 19 Nov 05:00"),
+    await page.waitForFunction(
+      () =>
+        document.getElementById("menu-date").textContent === "Thu 19 November" &&
+        document.getElementById("clock-text").textContent.startsWith("05:00"),
     );
   });
 });
@@ -293,8 +295,7 @@ describe("the hour of the shown place", () => {
         longitude: 31.25, population: 9606916, timezone: "Africa/Cairo" })`,
     );
     await waitForTimeOf("Africa/Cairo");
-    await page.click("#place");
-    await page.click("#place-home");
+    await page.click("#home-button");
     await waitForTimeOf(START_CITY.timeZone);
   });
 
@@ -320,7 +321,7 @@ describe("the visitor's own style", () => {
     await openMenu();
     await page.waitForFunction(() => /M$/.test(document.getElementById("clock-text").textContent));
     assert.match(await page.textContent("#clock-text"), /^3:4\d:\d\d PM$/);
-    assert.match(await page.textContent("#menu-status"), / 3:4\d PM,/);
+    assert.match(await page.textContent("#day-line .now"), /^3:4\d PM$/);
     // -3 °C is 26.6 °F.
     assert.match(await page.textContent("#weather-text"), /^Snow 27°F, wind \d+ mph$/);
   });

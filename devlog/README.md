@@ -2,6 +2,14 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: One menu on one page
+
+![The new menu over a snowy night in Oslo, on a desktop and on a phone](images/one-menu.jpg)
+
+- The scene, the time, the season and the weather stand on one page, with small pictures of the scenes, the other cities and the landscapes. "Back to now" takes back every change.
+- "Go to my location" and the globe have round buttons of their own, beside the sound and the menu.
+- A scene that loads shows that it comes, the tour goes through the scenes of a city, and `?city=London&hour=12` is noon in London.
+
 ## 2026-12-22: Real sounds
 
 - Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.

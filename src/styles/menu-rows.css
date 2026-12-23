@@ -249,6 +249,11 @@
   font-size: 0.8125rem;
 }
 
+/* A weather that the place never has. */
+.glass #weather-row button[hidden] {
+  display: none;
+}
+
 #weather-row svg {
   width: 24px;
   height: 24px;
@@ -283,9 +288,19 @@
   gap: 0.15rem;
 }
 
-/* hidden alone does not hide a part with its own display. */
-.settings-list[hidden] {
-  display: none;
+/* The settings and the credits lie in one grid cell too, so About does not change the height (see .menu-page in menu.css). */
+#menu-extra {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+#menu-extra > :is(.settings-list, .menu-credits) {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+#menu-extra > [hidden] {
+  visibility: hidden;
 }
 
 .settings-list .menu-hint {
@@ -299,7 +314,7 @@
   }
 }
 
-/* Who made it and the data sources, behind About in the settings tab. */
+/* Who made it and the data sources, behind About. */
 .menu-credits {
   margin: 0;
   padding: 0;
@@ -309,9 +324,8 @@
   line-height: 1.5;
 }
 
-/* One source with its license. A line breaks between sources, and inside a source only when the
-   source alone is wider than the line, like on a phone. nowrap would make the shared grid cell of
-   the tabs as wide as the longest source, and cut off the rows of every tab on a phone. */
+/* One source with its license. A line breaks between sources, and inside a source only when the source alone is wider than the
+   line, like on a phone. */
 .menu-credits .credit {
   display: inline-block;
 }

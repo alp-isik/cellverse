@@ -6,14 +6,8 @@ import { getShownTemperature, refreshWeather, weather } from "../src/world/weath
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
 
-// The weather lines of the menu and of a screen reader, as in index.html, so the weather can show.
-document.body.insertAdjacentHTML(
-  "beforeend",
-  `<p id="menu-weather" hidden>
-    <canvas id="weather-icon"></canvas><span id="menu-weather-text"></span>
-  </p>
-  <span id="weather-text"></span>`,
-);
+// The weather line of a screen reader, as in index.html, so the weather can show.
+document.body.insertAdjacentHTML("beforeend", '<span id="weather-text"></span>');
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 const TOKYO = { latitude: 35.69, longitude: 139.69 };
@@ -97,7 +91,7 @@ describe("refreshWeather", () => {
     await refreshWeather();
     expect(weather.kind).toBe("clear");
     expect(weather.temperature).toBe(null);
-    expect(document.getElementById("menu-weather").hidden).toBe(true);
+    expect(document.getElementById("weather-text").textContent).toBe("");
   });
 
   it("keeps the last weather when a refresh for the same place fails", async () => {
