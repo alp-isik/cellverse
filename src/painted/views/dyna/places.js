@@ -1,6 +1,6 @@
 // Where things are in the painting of the lighthouse Dyna, in units (see engine/grid.js).
 
-import { toRow, toUnits } from "../../cities/oslo/place.js";
+import { toRow, toUnits } from "../../cities/sheet.js";
 
 // We sit in a boat, with our eyes 4.9 m over the fjord. The house stands 90 m away.
 export const HORIZON = 188.3;

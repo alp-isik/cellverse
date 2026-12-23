@@ -3,7 +3,7 @@
 
 import { DAY_SECONDS, getNoise, getRandom, step } from "../../engine/math.js";
 import { drawBigWave } from "../../whole/big-wave.js";
-import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
+import { getDepth, getFloorDepth, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { drawKite } from "../../whole/kite.js";
 import { MODE } from "../../whole/kinds.js";
@@ -48,13 +48,12 @@ const PALMS = [
 const PERCHES = [
   { x: 288.5, y: 203.5, far: getDepth(26), size: 0.34 },
   { x: 279, y: 206.5, far: getDepth(26), size: 0.3 },
-  { x: 604, y: 286, far: getDepth(getFloorAway(286, HORIZON)), size: 3 },
-  { x: 575, y: 240, far: getDepth(getFloorAway(240, HORIZON)), size: 1.25 },
-  { x: 500, y: 232, far: getDepth(getFloorAway(232, HORIZON)), size: 0.95 },
+  { x: 604, y: 286, far: getFloorDepth(286, HORIZON), size: 3 },
+  { x: 575, y: 240, far: getFloorDepth(240, HORIZON), size: 1.25 },
+  { x: 500, y: 232, far: getFloorDepth(232, HORIZON), size: 0.95 },
 ];
 
 const getAdult = (foot) => (1.74 / EYE) * (foot - HORIZON);
-const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 
 // The waves never reach the sand on the right of this line, from (510, 244) to (640, 340). In winter snow lies there.
 const isOnDrySand = (x, foot) => x > 510 + (foot - 244) * 1.354;
@@ -82,8 +81,8 @@ export function makeLife({ stage, art, screen }) {
   function drawPainted(piece, { x, foot, side = 1 }, size, now) {
     const { mirror, shadow, lean } = getGround(now, { x, foot });
     const { units } = stage.pieces[piece];
-    const far = getFar(foot);
-    const lying = (reach) => ({ far: getFar(foot + reach), order: far });
+    const far = getFloorDepth(foot, HORIZON);
+    const lying = (reach) => ({ far: getFloorDepth(foot + reach, HORIZON), order: far });
     const look = { piece, x, foot, size, side };
     if (mirror > 0) {
       stage.add({ ...look, ...lying(units * size), mode: MODE.mirror, alpha: mirror, stretch: -1 });
@@ -163,13 +162,13 @@ export function makeLife({ stage, art, screen }) {
 
   function drawPalms({ hour, sun }) {
     for (const { piece, x, foot, before = foot, size, shadow, side = 1 } of PALMS) {
-      const far = getFar(before);
+      const far = getFloorDepth(before, HORIZON);
       const look = { piece, x, foot, size, side };
       if (shadow > 0 && hour.shadow > 0) {
         const reach = 0.2 * stage.pieces[piece].units * size;
         stage.add({
           ...look,
-          far: getFar(foot + reach),
+          far: getFloorDepth(foot + reach, HORIZON),
           order: far,
           mode: MODE.shadow,
           alpha: 0.3 * shadow * hour.shadow,
@@ -185,7 +184,7 @@ export function makeLife({ stage, art, screen }) {
   function drawOwnKite({ foot, seconds, left }, hand, now) {
     const up = step(seconds, 1, 16) * step(left, 1, 12);
     const look = { size: KITE_SIZE, pieces: ["kite1", "kite2"], cross: 33 };
-    drawKite(stage, { hand, far: getFar(foot) - 0.01, up, ...look }, now);
+    drawKite(stage, { hand, far: getFloorDepth(foot, HORIZON) - 0.01, up, ...look }, now);
   }
 
   // Sandpipers follow each wave down, pick in the wet sand, and run from the next one.
@@ -246,7 +245,7 @@ export function makeLife({ stage, art, screen }) {
       piece: "sail",
       x,
       foot: 213 + 0.25 * Math.sin(time * 1.2),
-      far: getFar(213) - 0.01,
+      far: getFloorDepth(213, HORIZON) - 0.01,
       size: 0.8,
       turn: 0.03 * Math.sin(time * 0.9),
     });

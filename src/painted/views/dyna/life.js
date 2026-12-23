@@ -1,18 +1,12 @@
 // What moves at the lighthouse Dyna: the fjord, its light, the flag by day, one boat at a time and gulls. Nobody is there but us.
 // It follows from the clock alone.
 
-import {
-  BOAT_MOMENTS,
-  STREET_LIGHT,
-  drawIslandBoat,
-  drawSmallBoat,
-  getLights,
-} from "../../cities/oslo/oslo.js";
-import { clamp, getNoise, step } from "../../engine/math.js";
-import { getMoments, isRoughWeather } from "../../life/moments.js";
+import { STREET_LIGHT, getFlicker, getLights } from "../../cities/city-life.js";
+import { BOAT_MOMENTS, drawBoats } from "../../cities/oslo/boats.js";
+import { clamp, step } from "../../engine/math.js";
 import { drawFlag } from "../../whole/flag.js";
-import { getDepth, getFloorAway } from "../../whole/floor.js";
-import { makeGulls } from "../../whole/gulls.js";
+import { getDepth, getFloorDepth } from "../../whole/floor.js";
+import { GULL_METER, makeGulls } from "../../whole/gulls.js";
 import {
   FAR_HOUSES,
   HORIZON,
@@ -26,14 +20,13 @@ import {
 
 export { OPEN_FJORD as WATER } from "./water.js";
 
-const getFar = (row) => getDepth(getFloorAway(row, HORIZON));
-const ROCK_FAR = getFar(ROCK_ROW);
+const ROCK_FAR = getFloorDepth(ROCK_ROW, HORIZON);
 // Boats pass between the rock and the far shore.
 const WAYS = [
   { from: { x: -60, row: 203 }, to: { x: 700, row: 202 } },
   { from: { x: -60, row: 208 }, to: { x: 700, row: 206 } },
 ];
-const GULL_METER = 11.4;
+const BOAT_PLACE = { ways: WAYS, getMeter, horizon: HORIZON };
 
 // The real light has 3 short dark moments every 8 seconds: [when it goes out, when it comes back], in seconds.
 const ROUND = 8;
@@ -72,26 +65,12 @@ export function makeLife({ stage, art }) {
       perches: PERCHES.map(({ x, y, foot }) => ({
         x,
         y,
-        far: getFar(foot) - 0.006,
+        far: getFloorDepth(foot, HORIZON) - 0.006,
         size: getMeter(foot) / GULL_METER,
       })),
       sky: { left: 40, right: 610, top: 60, bottom: 200, far: getDepth(4.2), size: 0.7 },
     },
   );
-
-  function drawBoats(now) {
-    const { time, clock, season, weather } = now;
-    const isRough = isRoughWeather(weather);
-    const outside = { clock, isWarm: season.isWarm, isRough, fog: weather.fog };
-    const place = { ways: WAYS, getMeter, horizon: HORIZON };
-    for (const event of getMoments(BOAT_MOMENTS, time, outside)) {
-      if (event.id === "islandBoat") {
-        drawIslandBoat(stage, event, place, now);
-      } else {
-        drawSmallBoat(stage, event, place, now);
-      }
-    }
-  }
 
   function drawPoleFlag(now) {
     const height = getFlagHeight(now);
@@ -116,12 +95,11 @@ export function makeLife({ stage, art }) {
   function draw(now) {
     const { time, clock, weather } = now;
     const lamp = getLamp(time);
-    drawBoats(now);
+    drawBoats(stage, BOAT_MOMENTS, BOAT_PLACE, now);
     drawPoleFlag(now);
     drawGulls(now);
     drawLantern(now);
     const [homes, offices] = getLights(clock, time);
-    const flicker = (i) => 0.94 + 0.06 * getNoise(time * 0.7, i);
     const swell = 0.5 + 0.5 * Math.sin(time * 0.8) * Math.sin(time * 0.23 + 1);
     const wind = Math.min(1, weather.wind / 2);
     return {
@@ -134,7 +112,7 @@ export function makeLife({ stage, art }) {
         uStreakColor: STREET_LIGHT.map((value) => 0.95 * value),
         uStreaks: [
           [LANTERN.x, ROCK_ROW, 4.2, 0.95 * lamp],
-          ...FAR_HOUSES.map((x, i) => [x, SHORE_ROW, 1.2, 0.2 * flicker(i)]),
+          ...FAR_HOUSES.map((x, i) => [x, SHORE_ROW, 1.2, 0.2 * getFlicker(time, i)]),
         ],
       },
       sounds: {

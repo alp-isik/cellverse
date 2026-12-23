@@ -1,12 +1,9 @@
 // Where things are in the painting of London from Primrose Hill, in units (see engine/grid.js).
 
+import { toRow, toUnits } from "../../cities/sheet.js";
+
 // The meadow counts as one level floor that ends on this row.
 export const HORIZON = 165;
-
-const SHEET_TOP = 78;
-const UNIT = 2.4;
-// Turns a place on the painted sheet, as a picture viewer shows it, into units.
-export const toUnits = ([x, y]) => ({ x: x / UNIT, y: (y - SHEET_TOP) / UNIT });
 
 // The lamps along the paths: the glass and the foot.
 export const LAMPS = [
@@ -15,7 +12,7 @@ export const LAMPS = [
   { glass: [873, 554], foot: 605 },
   { glass: [1257, 583], foot: 656 },
   { glass: [1502, 589], foot: 665 },
-].map(({ glass, foot }) => ({ ...toUnits(glass), foot: toUnits([0, foot]).y }));
+].map(({ glass, foot }) => ({ ...toUnits(glass), foot: toRow(foot) }));
 
 // What shines over the city at night. Red lights warn the planes on the tops of the highest towers.
 export const TOWER_LIGHTS = [

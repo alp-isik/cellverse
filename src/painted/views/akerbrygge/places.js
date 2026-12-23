@@ -1,6 +1,6 @@
 // Where things are in the painting of Aker Brygge, in units (see engine/grid.js).
 
-import { toRow, toUnits } from "../../cities/oslo/place.js";
+import { toRow, toUnits } from "../../cities/sheet.js";
 
 // The promenade, the steps and the water count as one level floor, 4.2 m under us, that ends on this row.
 export const HORIZON = 175.8;

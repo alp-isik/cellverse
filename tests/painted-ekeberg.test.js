@@ -2,7 +2,7 @@
 // spring, and where the moon stands.
 
 import { describe, expect, it } from "vitest";
-import { getFloodLight, getLights } from "../src/painted/cities/oslo/oslo.js";
+import { getFloodLight, getLights } from "../src/painted/cities/city-life.js";
 import { DAY_SECONDS } from "../src/painted/engine/math.js";
 import { getUsualSnow } from "../src/painted/season-stage.js";
 import list from "../src/painted/views/ekeberg/fine/sprites.json";

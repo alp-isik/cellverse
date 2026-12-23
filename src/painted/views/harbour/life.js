@@ -3,7 +3,7 @@
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js";
+import { getDepth, getFloorDepth, toFloor, toPicture } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
 import { makePuppets } from "../../puppets/puppets.js";
@@ -17,8 +17,6 @@ const WARM = [1, 0.74, 0.38];
 // The columns of the lights along the far shore, and their row.
 const SHORE_LIGHTS = [148, 176, 206, 247, 262, 291, 322, 349, 371];
 const SHORE_ROW = 227.5;
-
-const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 
 // Where the cat rests: on the stones or, with up, that many units higher. What it does fits the place.
 const CAT_SPOTS = [
@@ -50,11 +48,11 @@ const SHIP_ROW = 270;
 const DINGHY = { x: 456, foot: 306, size: 1 };
 
 const PERCHES = [
-  { x: 88.5, y: 47, far: getFar(300), size: 1.5 },
-  { x: 299, y: 241.5, far: getFar(265), size: 0.95 },
-  { x: 357, y: 254.5, far: getFar(291), size: 1.3 },
-  { x: 519, y: 256, far: getFar(357), size: 2.4 },
-  { x: 166.5, y: 141, far: getFar(258), size: 0.8 },
+  { x: 88.5, y: 47, far: getFloorDepth(300, HORIZON), size: 1.5 },
+  { x: 299, y: 241.5, far: getFloorDepth(265, HORIZON), size: 0.95 },
+  { x: 357, y: 254.5, far: getFloorDepth(291, HORIZON), size: 1.3 },
+  { x: 519, y: 256, far: getFloorDepth(357, HORIZON), size: 2.4 },
+  { x: 166.5, y: 141, far: getFloorDepth(258, HORIZON), size: 0.8 },
 ];
 
 // In the middle of summer, and all year in a hot country, they wear light clothes.
@@ -182,7 +180,7 @@ export function makeLife({ stage, art, screen }) {
     const way = (seconds - start) * speed;
     const x = side > 0 ? PASSING.from + way : PASSING.to - way;
     const foot = PASSING.row + 0.3 * Math.sin(time * 1.4);
-    const far = getDepth(getFloorAway(PASSING.row, HORIZON)) + 0.004;
+    const far = getFloorDepth(PASSING.row, HORIZON) + 0.004;
     const { width, unit } = stage.pieces[id];
     const half = width / unit / 2;
     // The tug is painted on its way to the left, the others to the right.
@@ -218,7 +216,7 @@ export function makeLife({ stage, art, screen }) {
     const rough = 0.6 + getWind(x);
     const foot = DINGHY.foot + 0.9 * rough * Math.sin(time * 1.25);
     const turn = 0.014 * rough * Math.sin(time * 1.25 + 1.3);
-    const far = getFar(DINGHY.foot + 3);
+    const far = getFloorDepth(DINGHY.foot + 3, HORIZON);
     // It lies at a slant, so its mirror image is not simply upside down: its side shows again under it, broken by the
     // waves, in its own shade.
     const under = { piece: "dinghy", x, size, turn, far: far + 0.002 };
@@ -245,7 +243,11 @@ export function makeLife({ stage, art, screen }) {
   function drawLamps({ hour, season }) {
     if (hour.lamp > 0) {
       for (const { x, y, foot, glow } of LAMPS) {
-        const light = { color: WARM, far: getFar(foot) - 0.01, alpha: 0.95 * hour.lamp };
+        const light = {
+          color: WARM,
+          far: getFloorDepth(foot, HORIZON) - 0.01,
+          alpha: 0.95 * hour.lamp,
+        };
         stage.addGlow({ x, y, radius: glow, ...light, star: 1.2 });
       }
       for (const [i, x] of SHORE_LIGHTS.entries()) {
@@ -282,7 +284,7 @@ export function makeLife({ stage, art, screen }) {
         return {
           x: mixOf(a.x, b.x, share),
           y: mixOf(a.y, b.y, share) + foot * 0.62 * s * (1 - s),
-          far: getFar(HORIZON + foot) - 0.012,
+          far: getFloorDepth(HORIZON + foot, HORIZON) - 0.012,
           size: foot / 81,
         };
       };

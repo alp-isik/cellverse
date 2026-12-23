@@ -3,7 +3,7 @@
 
 import { mix, scale, toRgb } from "../engine/math.js";
 import { CLOTHES, LOOKS, SLOTS } from "../life/figures.js";
-import { getDepth, getFloorAway } from "./floor.js";
+import { getFloorDepth } from "./floor.js";
 import { MODE } from "./kinds.js";
 
 // The figures are this many units tall in their sheet, an adult.
@@ -122,7 +122,7 @@ export function makeWalkers({ stage, art, screen, horizon }) {
     };
     // What lies on the ground in front of the feet is as near as the ground there.
     const getLying = (reach) => ({
-      far: getDepth(getFloorAway(foot + reach, horizon)),
+      far: getFloorDepth(foot + reach, horizon),
       order: far,
     });
     if (mirror > 0) {

@@ -1,6 +1,6 @@
 // Where things are in the painting of Karl Johans gate, in units (see engine/grid.js).
 
-import { toRow, toUnits } from "../../cities/oslo/place.js";
+import { toRow, toUnits } from "../../cities/sheet.js";
 
 // The street is a level floor, about 3 m under us, that ends on this row.
 export const HORIZON = 234.2;

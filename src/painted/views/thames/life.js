@@ -6,7 +6,7 @@ import { clamp, getNoise } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
 import { drawHands } from "../../whole/clock-hands.js";
 import { drawFlag } from "../../whole/flag.js";
-import { getDepth, getFloorAway } from "../../whole/floor.js";
+import { getDepth, getFloorDepth } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { drawFireworks } from "./fireworks.js";
@@ -41,14 +41,13 @@ const ARCHES = [
   { x: 406, y: 222, radius: 8 },
 ];
 
-const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 // Gulls sit on the crowns of the big lamps and on the wall, each one as big as its place makes it.
 const PERCHES = [
-  { x: 45.4, y: 158, far: getFar(291) - 0.004, size: 2.3 },
-  { x: 287.7, y: 164.8, far: getFar(321) - 0.004, size: 2.75 },
-  { x: 156, y: 272, far: getFar(304) - 0.004, size: 2.4 },
-  { x: 438, y: 294, far: getFar(334) - 0.004, size: 2.85 },
-  { x: 526, y: 300.3, far: getFar(341) - 0.004, size: 2.95 },
+  { x: 45.4, y: 158, far: getFloorDepth(291, HORIZON) - 0.004, size: 2.3 },
+  { x: 287.7, y: 164.8, far: getFloorDepth(321, HORIZON) - 0.004, size: 2.75 },
+  { x: 156, y: 272, far: getFloorDepth(304, HORIZON) - 0.004, size: 2.4 },
+  { x: 438, y: 294, far: getFloorDepth(334, HORIZON) - 0.004, size: 2.85 },
+  { x: 526, y: 300.3, far: getFloorDepth(341, HORIZON) - 0.004, size: 2.95 },
 ];
 
 const FLAG = { piece: "flag", ...FLAG_POLE, far: getDepth(28), size: 0.62 };
@@ -104,7 +103,7 @@ export function makeLife({ stage, art }) {
     // Fog spreads the light.
     const spread = 1 + 0.7 * weather.fog + 0.25 * weather.rain;
     for (const { x, y, foot } of WALL_LAMPS) {
-      const light = { x, y, color: WARM, far: getFar(foot) - 0.01 };
+      const light = { x, y, color: WARM, far: getFloorDepth(foot, HORIZON) - 0.01 };
       stage.addGlow({ ...light, radius: 27 * spread, alpha: 0.85 * hour.lamp, star: 0.8 });
     }
     for (const { x, y, size, water } of BRIDGE_LAMPS) {

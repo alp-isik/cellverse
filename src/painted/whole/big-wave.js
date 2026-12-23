@@ -3,7 +3,7 @@
 // foam, and what is left of it runs on as one of them.
 
 import { DAY_SECONDS, clamp, getRandom, step } from "../engine/math.js";
-import { getDepth, getFloorAway } from "./floor.js";
+import { getFloorDepth } from "./floor.js";
 import { MODE } from "./kinds.js";
 import { WAVE_SECONDS, getWayOut } from "./shaders/surf.js";
 
@@ -71,7 +71,7 @@ function getWave(age, group, { reach, horizon, tilt }) {
   const size = (0.88 + 0.2 * getRandom(group, 13)) * (0.72 + 0.28 * Math.min(1.25, under / 42));
   return {
     foot: horizon + under,
-    far: getDepth(getFloorAway(horizon + under, horizon)),
+    far: getFloorDepth(horizon + under, horizon),
     size,
     tilt,
   };

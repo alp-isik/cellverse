@@ -1,9 +1,10 @@
 // What moves on Primrose Hill: the city behind the park with its lights and its planes, green parakeets, and the wind
 // in the trees and the grass. Nobody is there but us. It follows from the clock alone.
 
+import { drawLamps } from "../../cities/city-life.js";
 import { getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { getDepth, getFloorAway } from "../../whole/floor.js";
+import { getDepth, getFloorDepth } from "../../whole/floor.js";
 import { drawFlyby } from "../../whole/flyby.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { BT_TOWER, EYE_WHEEL, HORIZON, LAMPS, TOWER_LIGHTS } from "./places.js";
@@ -11,6 +12,13 @@ import { BT_TOWER, EYE_WHEEL, HORIZON, LAMPS, TOWER_LIGHTS } from "./places.js";
 export { STREAM_WATER as WATER } from "../../whole/shaders/stream.js";
 
 const WARM = [1, 0.78, 0.44];
+const PATH_LIGHT = { color: WARM, alpha: 0.9, star: 1.2, fog: 0.8, rain: 0.2 };
+const PATH_LAMPS = LAMPS.map(({ x, y, foot }) => ({
+  x,
+  y,
+  far: getFloorDepth(foot, HORIZON) - 0.01,
+  radius: 0.16 * (foot - HORIZON),
+}));
 const RED = [1, 0.16, 0.1];
 const BLUE = [0.36, 0.42, 1];
 const PINK = [1, 0.28, 0.5];
@@ -113,18 +121,6 @@ export function makeLife({ stage }) {
     }
   }
 
-  function drawLamps({ hour, weather }) {
-    if (hour.lamp <= 0) {
-      return;
-    }
-    const spread = 1 + 0.8 * weather.fog + 0.2 * weather.rain;
-    for (const { x, y, foot } of LAMPS) {
-      const far = getDepth(getFloorAway(foot, HORIZON)) - 0.01;
-      const radius = 0.16 * (foot - HORIZON) * spread;
-      stage.addGlow({ x, y, radius, color: WARM, far, alpha: 0.9 * hour.lamp, star: 1.2 });
-    }
-  }
-
   function draw(now) {
     const { clock, hour, season, weather } = now;
     drawPlane(now);
@@ -133,7 +129,7 @@ export function makeLife({ stage }) {
     for (const event of getMoments(MOMENTS, now.time, outside)) {
       drawParakeets(event, now);
     }
-    drawLamps(now);
+    drawLamps(stage, PATH_LAMPS, PATH_LIGHT, now);
     if (season.leavesFall) {
       drawLeaves(
         stage,

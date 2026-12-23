@@ -2,7 +2,7 @@
 // come up to breathe, and a small motor boat.
 
 import { DAY_SECONDS, clamp, getRandom, step } from "../../engine/math.js";
-import { getDepth, getFloorAway, toFloor } from "../../whole/floor.js";
+import { getDepth, getFloorDepth, toFloor } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { BERG_FOOT, BOAT_WAY, HORIZON, WHALES } from "./places.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
@@ -60,7 +60,7 @@ export function makeWaterLife(stage, floor) {
         piece,
         x: way - round * DRIFT_WAY - SPARE,
         foot,
-        far: getDepth(getFloorAway(foot, HORIZON)),
+        far: getFloorDepth(foot, HORIZON),
         size: isBig ? 0.86 : 0.55 + 0.4 * getRandom(i, 11),
         side: getRandom(round, i + 12) > 0.6 ? -1 : 1,
       };

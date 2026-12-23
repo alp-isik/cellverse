@@ -1,7 +1,13 @@
 // What moves in Damstredet: smoke from the chimneys when it is cold, the light of the 3 lamps, and falling leaves in autumn. Nobody is
 // there but us. It follows from the clock alone.
 
-import { STREET_LIGHT, drawCityGlow, getLights, getWet } from "../../cities/oslo/oslo.js";
+import {
+  STREET_LIGHT,
+  drawCityGlow,
+  drawLamps,
+  getLights,
+  getWet,
+} from "../../cities/city-life.js";
 import { clamp } from "../../engine/math.js";
 import { getDepth } from "../../whole/floor.js";
 import { drawLeaves } from "../../whole/leaves.js";
@@ -12,6 +18,12 @@ import { CHIMNEYS, LAMPS } from "./places.js";
 export { RIVER as WATER } from "../../whole/shaders/river.js";
 
 const CITY_GLOW = { columns: [260, 400], y: 186, radius: 230 };
+const GLOWS = LAMPS.map(({ x, y, away, size }) => ({
+  x,
+  y,
+  far: getDepth(away) - 0.01,
+  radius: 34 * size,
+}));
 // The light of each lamp on the walls, the plants and the stones near it. The list ends with a lamp that has no reach.
 const LIGHT_POOLS = [
   ...LAMPS.map(({ x, y, size, away }) => [x, y + 20 * size, 120 * size, getDepth(away)]),
@@ -38,23 +50,11 @@ export function makeLife({ stage }) {
     }
   }
 
-  function drawLamps({ hour, weather }) {
-    if (hour.lamp <= 0) {
-      return;
-    }
-    // Fog spreads the light.
-    const spread = 1 + 0.7 * weather.fog + 0.25 * weather.rain;
-    for (const { x, y, away, size } of LAMPS) {
-      const light = { x, y, color: STREET_LIGHT, far: getDepth(away) - 0.01, star: 0.6 };
-      stage.addGlow({ ...light, radius: 34 * size * spread, alpha: 0.7 * hour.lamp });
-    }
-  }
-
   function draw(now) {
     const { time, clock, season, weather } = now;
     drawCityGlow(stage, CITY_GLOW, now);
     drawChimneys(now);
-    drawLamps(now);
+    drawLamps(stage, GLOWS, { alpha: 0.7, star: 0.6, fog: 0.7, rain: 0.25 }, now);
     if (season.leavesFall) {
       const area = { left: 470, right: 640, top: 150, bottom: 330 };
       drawLeaves(stage, { count: 5, area, far: [getDepth(1.1), getDepth(1.5)] }, now);

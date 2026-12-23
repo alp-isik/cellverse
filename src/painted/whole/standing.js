@@ -1,7 +1,7 @@
 // Animals and people of a view that are painted sprites and stand on its level floor: each one as big as its place makes
 // it, with a shadow on the ground or a mirror image in the water, and with its feet in the grass.
 
-import { getDepth, getFloorAway } from "./floor.js";
+import { getFloorDepth } from "./floor.js";
 import { MODE } from "./kinds.js";
 
 const ADULT_METERS = 1.74;
@@ -11,7 +11,7 @@ const ADULT_UNITS = 60;
 // eye: how high we stand over the floor, in meters. lean: how far a shadow falls to the side for each unit that the
 // thing is away from the sun. grass: how much of somebody on a way the grass hides, from 0 to 1.
 export function makeStanding(stage, { horizon, eye, lean = 0.05, grass = 0 }) {
-  const getFar = (foot) => getDepth(getFloorAway(foot, horizon));
+  const getFar = (foot) => getFloorDepth(foot, horizon);
   // How many units a meter is at a row.
   const getMeter = (foot) => (foot - horizon) / eye;
   const getSize = (foot) => (getMeter(foot) * ADULT_METERS) / ADULT_UNITS;

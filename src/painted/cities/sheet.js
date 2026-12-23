@@ -1,4 +1,4 @@
-// Turns a place on a painted sheet of Oslo, as a picture viewer shows it, into units (see engine/grid.js).
+// Turns a place on the painted sheet of a city, as a picture viewer shows it, into units (see engine/grid.js).
 
 const SHEET_TOP = 78;
 const UNIT = 2.4;

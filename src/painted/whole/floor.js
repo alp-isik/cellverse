@@ -23,6 +23,9 @@ export function getDepth(away) {
   return clamp(Math.log(away / NEAREST) / Math.log(FARTHEST / NEAREST));
 }
 
+// How deep in the picture the floor is at a row.
+export const getFloorDepth = (row, horizon) => getDepth(getFloorAway(row, horizon));
+
 // A place on the floor from above, { across, away }, both in bottoms, and back to the picture.
 export function toFloor(x, row, horizon) {
   const away = getFloorAway(row, horizon);

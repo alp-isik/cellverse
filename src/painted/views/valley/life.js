@@ -3,7 +3,7 @@
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
-import { getDepth, getFloorAway } from "../../whole/floor.js";
+import { getDepth, getFloorDepth } from "../../whole/floor.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawSmoke } from "../../whole/smoke.js";
 import { makeStrolls } from "../../whole/strolls.js";
@@ -18,7 +18,6 @@ const WARM = [1, 0.76, 0.4];
 const ADULT = 1.74;
 
 const getAdult = (foot) => (ADULT / EYE) * (foot - HORIZON);
-const getFar = (foot) => getDepth(getFloorAway(foot, HORIZON));
 
 // The waterfall: the rows where it leaves the edge and where it lands, and its middle there.
 const FALL = { top: 45, foot: 275.8, x: 117, speed: 3.6, far: getDepth(8) };
@@ -71,7 +70,7 @@ function getPathPlace(meters) {
     x: a.x + (b.x - a.x) * t,
     foot,
     adult: getAdult(foot),
-    far: getFar(foot),
+    far: getFloorDepth(foot, HORIZON),
     side: b.x > a.x ? 1 : -1,
     // They come and go behind the boulder at the stream and behind the wall of the hut.
     alpha: clamp(Math.min(meters, PATH_LENGTH - meters) * 1.2),
@@ -99,12 +98,12 @@ const COWS = [
 const COW_SLICE = 46;
 const COW_WALK = 11;
 
-const MARMOT = { x: 311, foot: 313, far: getFar(326) - 0.004 };
+const MARMOT = { x: 311, foot: 313, far: getFloorDepth(326, HORIZON) - 0.004 };
 const IBEX = [
   { x: 432, foot: 82, side: -1 },
   { x: 447, foot: 78, side: 1 },
 ];
-const CHIMNEY = { x: 582.5, y: 60, far: getFar(90) - 0.004 };
+const CHIMNEY = { x: 582.5, y: 60, far: getFloorDepth(90, HORIZON) - 0.004 };
 const VILLAGE = [
   { x: 304.5, y: 166 },
   { x: 309, y: 164.5 },
@@ -124,14 +123,14 @@ export function makeLife({ stage, art, screen }) {
   // An animal or a person on the slope, with a small shadow. size 1 is an adult of 60 units.
   function drawOnSlope(piece, { x, foot, side = 1, alpha = 1, up = 0 }, now, turn = 0) {
     const size = getAdult(foot) / 60;
-    const far = getFar(foot);
+    const far = getFloorDepth(foot, HORIZON);
     const { hour, sun } = now;
     const look = { piece, x, size, side };
     if (hour.shadow > 0) {
       stage.add({
         ...look,
         foot,
-        far: getFar(foot + stage.pieces[piece].units * size * 0.2),
+        far: getFloorDepth(foot + stage.pieces[piece].units * size * 0.2, HORIZON),
         order: far,
         mode: MODE.shadow,
         alpha: 0.36 * hour.shadow * alpha,
@@ -363,7 +362,7 @@ export function makeLife({ stage, art, screen }) {
           {
             width: 0.7 * size,
             color: TRACK,
-            far: getFar(to.foot),
+            far: getFloorDepth(to.foot, HORIZON),
             alpha: 0.7 * (1 - back / fades),
           },
         );
@@ -422,7 +421,7 @@ export function makeLife({ stage, art, screen }) {
       const light = { color: WARM, far: getDepth(28), alpha: 0.9 * hour.lamp };
       stage.addGlow({ x, y, radius: 2.6, ...light, star: 2 });
     }
-    const hut = { color: WARM, far: getFar(90) - 0.004, alpha: 0.6 * hour.lamp };
+    const hut = { color: WARM, far: getFloorDepth(90, HORIZON) - 0.004, alpha: 0.6 * hour.lamp };
     stage.addGlow({ x: 579, y: 83, radius: 13, ...hut, star: 0.4 });
   }
 

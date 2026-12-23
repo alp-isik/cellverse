@@ -1,6 +1,6 @@
 // What moves at the falls of the Akerselva: the water, its spray, the wind in the trees, and leaves in autumn. Nobody is there but us.
 
-import { getLights } from "../../cities/oslo/oslo.js";
+import { getLights } from "../../cities/city-life.js";
 import { getNoise, getRandom, step } from "../../engine/math.js";
 import { MODE } from "../../whole/kinds.js";
 import { drawLeaves } from "../../whole/leaves.js";

@@ -4,14 +4,15 @@
 import {
   STREET_LIGHT,
   drawCityGlow,
+  drawLamps,
   getFloodLight,
   getLights,
   getWet,
-} from "../../cities/oslo/oslo.js";
+} from "../../cities/city-life.js";
 import { drawHands } from "../../whole/clock-hands.js";
 import { drawFlag } from "../../whole/flag.js";
-import { getDepth, getFloorAway } from "../../whole/floor.js";
-import { makeGulls } from "../../whole/gulls.js";
+import { getDepth, getFloorDepth } from "../../whole/floor.js";
+import { GULL_METER, makeGulls } from "../../whole/gulls.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { DIAL, FLAG, HORIZON, LAMPS, PERCHES } from "./places.js";
 
@@ -20,12 +21,21 @@ export { RIVER as WATER } from "../../whole/shaders/river.js";
 
 const HAND = [0.12, 0.11, 0.14];
 const POLE = [0.86, 0.87, 0.88];
-const GULL_METER = 11.4;
 const CITY_GLOW = { columns: [260, 400], y: 236, radius: 230 };
-const getFar = (row) => getDepth(getFloorAway(row, HORIZON));
+const GLOWS = LAMPS.map(({ x, y, foot, size }) => ({
+  x,
+  y,
+  far: getFloorDepth(foot, HORIZON) - 0.01,
+  radius: 26 * Math.max(size, 0.3),
+}));
 // The light of each lamp on what stands near it. The list ends with a lamp that has no reach.
 const LIGHT_POOLS = [
-  ...LAMPS.map(({ x, y, foot, size }) => [x, y + 4 * size, 62 * size, getFar(foot)]),
+  ...LAMPS.map(({ x, y, foot, size }) => [
+    x,
+    y + 4 * size,
+    62 * size,
+    getFloorDepth(foot, HORIZON),
+  ]),
   [0, 0, 0, 0],
 ];
 
@@ -56,29 +66,13 @@ export function makeLife({ stage, art }) {
     }
   }
 
-  function drawLamps({ hour, weather }) {
-    if (hour.lamp <= 0) {
-      return;
-    }
-    // Fog spreads the light.
-    const spread = 1 + 0.7 * weather.fog + 0.25 * weather.rain;
-    for (const { x, y, foot, size } of LAMPS) {
-      const light = { x, y, color: STREET_LIGHT, far: getFar(foot) - 0.01, star: 0.7 };
-      stage.addGlow({
-        ...light,
-        radius: 26 * Math.max(size, 0.3) * spread,
-        alpha: 0.7 * hour.lamp,
-      });
-    }
-  }
-
   function draw(now) {
     const { time, clock, season, weather } = now;
     drawCityGlow(stage, CITY_GLOW, now);
     drawHands(stage, DIAL, { clock, color: HAND, far: getDepth(DIAL.away) - 0.006 });
     drawRoofFlag(now);
     drawGulls(now);
-    drawLamps(now);
+    drawLamps(stage, GLOWS, { alpha: 0.7, star: 0.7, fog: 0.7, rain: 0.25 }, now);
     if (season.leavesFall) {
       const area = { left: 236, right: 306, top: 206, bottom: 268 };
       drawLeaves(stage, { count: 6, area, far: [getDepth(6), getDepth(12)] }, now);

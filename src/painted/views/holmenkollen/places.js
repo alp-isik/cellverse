@@ -1,6 +1,6 @@
 // Where things are in the painting of Holmenkollen, in units (see engine/grid.js).
 
-import { toUnits } from "../../cities/oslo/place.js";
+import { toUnits } from "../../cities/sheet.js";
 
 // We are about 50 m over the wood, and the far hills end on this row.
 export const HORIZON = 121.7;

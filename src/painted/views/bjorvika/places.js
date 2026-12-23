@@ -1,6 +1,6 @@
 // Where things are in the painting of Bjørvika, in units (see engine/grid.js).
 
-import { toRow, toUnits } from "../../cities/oslo/place.js";
+import { toRow, toUnits } from "../../cities/sheet.js";
 import lamps from "./lamps.json";
 
 // The water and the quay count as one level floor, 6 m under us, that ends on this row.

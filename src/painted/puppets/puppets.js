@@ -1,7 +1,7 @@
 // The people and the animals of a view that is one whole painting: it puts each puppet together on the sheet of the frame,
 // and gives it to the stage with its shadow and its mirror image.
 
-import { getDepth, getFloorAway } from "../whole/floor.js";
+import { getFloorDepth } from "../whole/floor.js";
 import { MODE } from "../whole/kinds.js";
 import { makeCast } from "./cast.js";
 
@@ -11,7 +11,7 @@ export function makePuppets({ stage, art, screen, horizon, eye }) {
   screen.setPuppetColors(cast.wardrobe.bytes, cast.wardrobe.width);
   const { meter, animals } = art.puppetList;
 
-  const getFar = (foot) => getDepth(getFloorAway(foot, horizon));
+  const getFar = (foot) => getFloorDepth(foot, horizon);
   // How many units a meter is at a row.
   const getMeter = (foot) => (foot - horizon) / eye;
 

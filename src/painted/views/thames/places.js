@@ -1,6 +1,7 @@
 // Where things are in the painting of the Thames, in units (see engine/grid.js): the paving, the river, the bridge and its
 // road. Measured in the painting, and on the map for the road: we stand 106 m north of the bridge.
 
+import { toUnits } from "../../cities/sheet.js";
 import { WIDTH } from "../../engine/grid.js";
 import lamps from "./lamps.json";
 
@@ -9,11 +10,6 @@ export const HORIZON = 175;
 // The river lies deeper: the row of its horizon, and how many units under it the water is that lies 1 bottom away. The same
 // numbers as in tools/painted/thames_painting.py.
 export const RIVER = [215.6, 160];
-
-// Turns a place on the painted sheet, as a picture viewer shows it, into units.
-const SHEET_TOP = 78;
-const UNIT = 2.4;
-export const toUnits = ([x, y]) => ({ x: x / UNIT, y: (y - SHEET_TOP) / UNIT });
 
 // The value at x on a line through some points: [[x, value], ...].
 export function followLine(line, x) {

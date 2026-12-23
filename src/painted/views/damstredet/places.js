@@ -1,6 +1,6 @@
 // Where things are in the painting of Damstredet, in units (see engine/grid.js).
 
-import { toRow, toUnits } from "../../cities/oslo/place.js";
+import { toRow, toUnits } from "../../cities/sheet.js";
 
 // The street is a level floor that ends on this row.
 export const HORIZON = 184.2;

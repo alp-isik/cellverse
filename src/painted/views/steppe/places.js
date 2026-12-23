@@ -1,6 +1,6 @@
 // Where everybody walks, stops and works on the steppe: places in units. life.js says who is there and when.
 
-import { getDepth, getFloorAway } from "../../whole/floor.js";
+import { getFloorDepth } from "../../whole/floor.js";
 import { makeFloorWay } from "../../whole/strolls.js";
 
 export const HORIZON = 257;
@@ -19,7 +19,7 @@ export const FOX_WAY = makeWay([[-40, 291], [150, 296], [330, 288], [700, 292]])
 const getPerch = (x, y, foot) => ({
   x,
   y,
-  far: getDepth(getFloorAway(foot, HORIZON)) - 0.004,
+  far: getFloorDepth(foot, HORIZON) - 0.004,
   size: ((foot - HORIZON) / EYE / 60) * 1.74,
 });
 // Where a magpie sits: on the wall of the fountain, its trough, 2 poles, the tree, and on the ground.

@@ -1,6 +1,6 @@
 // Where things are in the painting of Oslo from Ekeberg, in units (see engine/grid.js).
 
-import { toRow, toUnits } from "../../cities/oslo/place.js";
+import { toRow, toUnits } from "../../cities/sheet.js";
 import lamps from "./lamps.json";
 
 // The fjord is one level floor, 62 m under us, that ends on this row.
