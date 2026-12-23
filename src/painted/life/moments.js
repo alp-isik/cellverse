@@ -1,4 +1,4 @@
-// The small events of the park: a flock of birds that rests in a tree, gulls that cross, a fish that jumps, bats at
+// The small events of a view, like a flock of birds that rests in a tree, gulls that cross, a fish that jumps, bats at
 // dusk. They come from one list, one after the other, so there is never a crowd of them. The list follows from the
 // clock alone: a given moment can be drawn again.
 

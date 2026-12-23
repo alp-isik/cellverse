@@ -77,16 +77,15 @@ export function makeLandFacts(values) {
   };
 }
 
-// How tall the mountains stand at a place, as a share of their full height: low hills on flat land,
-// the full mountains where the land is steep. The relief is the highest minus the lowest point within
-// about 9 km. Berlin (30 m) gets low hills hidden behind the far forest, Ås (160 m) a bit more than
-// half, and Oslo (420 m) and Bergen (610 m) the full mountains.
+// How high the hills under the real sky are, as a share of their full height (see sky/scene.js): low on flat land, full where
+// the land is steep. The relief is the highest minus the lowest point within about 9 km. Berlin (30 m) gets low hills, Ås
+// (160 m) a bit more than half, and Oslo (420 m) and Bergen (610 m) the full height.
 const FLAT_RELIEF_M = 40;
 const STEEP_RELIEF_M = 300;
 const FLAT_MOUNTAIN_SHARE = 0.2;
 
-// The share of the full mountain height for the land facts of a place (see makeLandFacts). While the
-// facts are not known (null), the mountains keep their full height.
+// The share for the land facts of a place (see makeLandFacts). While the facts are not known (null), the hills keep their
+// full height.
 export function getMountainShare(land) {
   if (land === null) {
     return 1;
@@ -94,7 +93,6 @@ export function getMountainShare(land) {
   const steepness = (land.reliefM - FLAT_RELIEF_M) / (STEEP_RELIEF_M - FLAT_RELIEF_M);
   const share =
     FLAT_MOUNTAIN_SHARE + (1 - FLAT_MOUNTAIN_SHARE) * Math.min(Math.max(steepness, 0), 1);
-  // Rounded to hundredths, so the cache key stays short (see canvas.js).
   return Math.round(share * 100) / 100;
 }
 

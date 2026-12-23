@@ -2,7 +2,6 @@
 // The season comes from season.js, the time of day from time.js and sun.js, the place from place.js, and the painting from
 // painted/painted-scenes.js.
 // For testing, add ?season=winter or ?hour=23 (or both) to the address.
-// The menu clicks through them (see ui/menu/season-row.js).
 
 import {
   getCurrentHour,

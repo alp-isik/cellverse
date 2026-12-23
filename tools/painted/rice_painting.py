@@ -9,7 +9,7 @@ from whole_painting import SHEET_TOP, clean, get_floor_away, make_noise, widen
 
 PAINTING = 'rice-wet.png'
 BARE = 'rice-dry.png'
-# The steps run down to us like a floor whose horizon lies at the top of the picture. The sky ends lower, on SKY_ROW.
+# The steps run down to us like a floor whose horizon lies at the top of the picture. The sky ends lower: skyRow in view.js.
 HORIZON = 10
 GREEN_SPRITES = ('planterLow', 'planterHigh')
 PARTS = {}

@@ -34,8 +34,8 @@ import {
 
 // For testing: ?climate=tropical (summer all year, wet, like Singapore), ?climate=mild (no winter),
 // ?climate=wet (a short, mild winter with a little snow) or ?climate=desert (hot and dry, like Cairo),
-// with the month means of Singapore and Istanbul, for wet also the snow days and the rain of Istanbul
-// (so its beach gets stone pines), for tropical the rain of Singapore in mm, and for desert the month
+// with the month means of Singapore and Istanbul, for wet also the snow days and the rain of Istanbul,
+// for tropical the rain of Singapore in mm, and for desert the month
 // means and the rain of Cairo from the climate grid (see tests/climate.test.js). ?climate=wetdry has a wet and a dry
 // season, like Bamako in the grid: green in August, dry from December to May. ?climate=drysummer is Izmir, with its dry
 // summer, and ?climate=amazon is Manaus, with its rainforest.
@@ -359,8 +359,8 @@ export function isWeatherPossibleAt(latitude, longitude, kind, month) {
   return isWeatherPossibleWith(climate.monthTemperatures, kind, climate.monthSnowDays, month);
 }
 
-// True when the winter at the place is mild. False while its climate is not known, so the page shows
-// the frozen lake until the answer comes.
+// True when the winter at the place is mild. False while its climate is not known: then the
+// page shows a cold winter.
 export function hasMildWinterAt(latitude, longitude) {
   return passesRuleAt(latitude, longitude, isMildWinterWith);
 }

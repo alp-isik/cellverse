@@ -4,7 +4,7 @@
 import { FAMILY, LAYER, MOST_RAMPS, RAMP_TONES, getNumber } from "../engine/numbers.js";
 import { castContact, castShadow } from "../engine/shadows.js";
 
-// The slots of a figure, in the order of puppet.py.
+// The slots of a figure, by the number in its picture.
 export const SLOTS = ["face", "hair", "top", "bottom", "accent", "shoes", "arm", "leg"];
 // accent: a cap, a bag or a rucksack. cold: what changes when it is cold.
 export const LOOKS = {
@@ -266,7 +266,7 @@ export function makeFigures(figures, unit, { horizon, path }) {
     return round < 1.1 ? Math.min(count - 1, Math.floor((round / 1.1) * count)) : 0;
   }
 
-  // Gives the place of the hand, or null. actor: { name, pose, x, foot, side, walked, lift, isCold, hasUmbrella, leashTo }, in units.
+  // Gives the place of the hand, or null. actor: { name, pose, x, foot, side, walked, lift, isCold, hasUmbrella }, in units.
   function draw(field, actor, { isShaded, shift }) {
     const picture = getPicture(actor);
     const x = Math.round(actor.x * unit) + shift;

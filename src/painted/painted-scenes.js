@@ -162,14 +162,8 @@ function pickCityView({ name, views }) {
   );
 }
 
-// The view of a scene at the shown place. A city with paintings of its own shows them in every
-// season. A small place shows the land it really has, in every
-// season. A big city keeps the lake park, because that one has a skyline, and goes to the sea in summer. The savanna has
-// a skyline too, on its horizon. The rice steps have none, but no spruces grow in Kandy or Chiang Mai. A town by the sea
-// shows its harbour, and in summer the beach. Where olive trees grow, the dry hills take the place of the lake park, also
-// in a big city: they have a skyline. The steppe has one too. It comes before the hills, because its cold winter kills
-// olive trees. The high dry land comes before all of them, also by a lake, because it has one: Puno lies at Lake
-// Titicaca. The tundra comes before everything: no other view has its ice.
+// The view of a scene at the shown place: a painting of the city itself, else the one that comes nearest to the land, and the
+// real sky where that land is not there.
 function pickView(sceneName) {
   const isCity = isBigCity(place.city);
   const land = getLandAt(place.latitude, place.longitude);
@@ -188,7 +182,9 @@ function pickView(sceneName) {
   return isLandThere(view.id, place, { land, waterKind, isCity }) ? view : sky;
 }
 
-// The painting that comes nearest to the land of the place.
+// The painting that comes nearest to the land of the place. The order counts. The tundra comes first: no other view has its
+// ice. The high dry land comes before the lakes, because it has one: Puno lies at Lake Titicaca. The steppe comes before the
+// hills, because its cold winter kills olive trees. A town by the sea shows its harbour, and in summer the beach.
 function pickLandView(sceneName, { land, waterKind, isCity }) {
   const isSeaScene = sceneName === SEA_SCENE;
   if (hasTundraAt(place.latitude, place.longitude)) {

@@ -1,4 +1,4 @@
-// Loads before the clock's own scripts, in the test copy of index.html (see take-screenshots.js).
+// Loads before the app's own scripts, in the test copy of index.html (see take-screenshots.js).
 // It freezes everything that changes from run to run, so the same code always draws the same pixels.
 
 // Random numbers from a fixed start (the "mulberry32" formula), the same in every run.

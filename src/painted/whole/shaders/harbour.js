@@ -1,6 +1,6 @@
 // The calm water of a harbour, and the stones of its quay. Both are mirrors: the water always, the stones when they are
 // wet. In the mask, each pixel of them says how far it is under the foot of the thing that mirrors in it (red). A river in
-// a city has the same stones and mirrors (thames.js).
+// a city has the same stones and mirrors (river.js).
 
 // The mask counts up to this many units.
 export const MIRROR_UNITS = 150;

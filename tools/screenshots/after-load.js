@@ -1,4 +1,4 @@
-// A module that runs after the clock's own modules (see take-screenshots.js and ../test-browser.js).
+// A module that runs after the app's own modules (see take-screenshots.js and ../test-browser.js).
 // It imports the same files as the app, so it works on the same page. ?transition= shows the way between the globe and the scene
 // at that many seconds of its timeline, zoomed into the place, for example ?transition=1.33 for the
 // scene half faded in over the globe (see globe-transition.js). The way out shows the same picture at

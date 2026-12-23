@@ -280,7 +280,7 @@ def describe(p):
     p.sway[leaves] = 0.42
     p.sway[far_trees] = 0.12
 
-    # When each leaf falls, when each window is lit, and how much lamp light a stone gets at night (see thames.js).
+    # When each leaf falls, when each window is lit, and how much lamp light a stone gets at night (see river.js).
     p.turn[:] = 1
     clumps = 0.6 * make_noise(p.shape, 30, 24, 43) + 0.4 * make_noise(p.shape, 7, 7, 44)
     trees = leaves | far_trees

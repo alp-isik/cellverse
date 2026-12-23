@@ -1,4 +1,4 @@
-// A module that runs after the clock's own modules (see time-frames.js and ../test-browser.js).
+// A module that runs after the app's own modules (see time-frames.js and ../test-browser.js).
 // It draws FRAME_COUNT frames (?minutes= moves the time between them) and puts the average and the
 // slowest time in the page title, then the average time until the graphics card has painted the frame too.
 // The first frame fills the caches, so it is drawn before the timing starts.

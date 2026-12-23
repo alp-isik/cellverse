@@ -4,7 +4,7 @@
   "engines": {
     "node": "^22.12.0 || >=24"
   },
-  "description": "A pixel-art world that is a live clock and a weather app at once, in painted scenes, in plain JavaScript.",
+  "description": "A quiet window to a real place, as it is right now: painted landscapes with the real sun, moon, weather and season, in plain JavaScript.",
   "scripts": {
     "dev": "vite",
     "start": "vite --open /",

@@ -1,4 +1,4 @@
-// Vite runs the clock while you work on it (npm start) and builds it for the web (npm run build).
+// Vite runs the app while you work on it (npm start) and builds it for the web (npm run build).
 
 import { build } from "vite";
 

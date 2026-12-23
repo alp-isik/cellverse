@@ -1,5 +1,5 @@
 // What a climate gives a place: the season of each month, the weather that can happen, the kind of
-// winter, the trees on the beach, and the rainforest, the desert and the dry summer of Köppen's
+// winter, if palms grow on the beach, and the rainforest, the desert and the dry summer of Köppen's
 // climates. Each rule works on 12 month means. The climate of a place: climate.js.
 
 import { wrap } from "../core/math.js";
@@ -22,7 +22,7 @@ const SEASON_CORE_MONTHS = 3;
 // and Istanbul (6 °C) get snow some years. Lisbon, Sydney and Cairo (11-14 °C) almost never do.
 const SNOW_POSSIBLE_BELOW = 10;
 // A winter is mild when its coldest month is warmer than this: the snow melts again, and the lakes do
-// not freeze. London, Istanbul and Vancouver get the mild winter scene, Oslo the frozen lake.
+// not freeze. London, Istanbul and Vancouver have a mild winter, Oslo a cold one.
 const MILD_WINTER_ABOVE = 0;
 // Hail comes from a thunderstorm in a warm month, so a place gets hail only when its warmest month
 // is this warm or warmer. Oslo (17.5 °C) and Sydney get it. Tromsø (13 °C) and Svalbard do not.

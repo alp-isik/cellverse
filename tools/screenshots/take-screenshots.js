@@ -1,4 +1,4 @@
-// Takes screenshots of the clock with the time and the random numbers frozen, so two runs of the
+// Takes screenshots of the app with the time and the random numbers frozen, so two runs of the
 // same code give the same pixels. Use it to prove that a change did not change the look:
 //   node tools/screenshots/take-screenshots.js before
 //   (make the change)

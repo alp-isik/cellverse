@@ -1,4 +1,4 @@
-// What lives in the fjord: clouds, a fishing boat at the jetty, a sail in summer, gulls, hikers on the
+// What lives in the fjord: a fishing boat at the jetty, a sail in summer, gulls, hikers on the
 // stairs, and now and then an eagle or a whale.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
