@@ -38,10 +38,11 @@ const waitForPlace = (pattern) =>
   );
 
 describe("a press on the globe", () => {
-  it("flies to the town under a finger, with the clock of that place", async () => {
+  it("flies to the town near a finger, with the clock of that place", async () => {
     await openGlobe(PHONE);
     const { x, y } = await getSpot(KHARTOUM);
-    await page.touchscreen.tap(x, y);
+    // Beside it, as a finger does.
+    await page.touchscreen.tap(x - 6, y);
     await waitForPlace(/^Khartoum, Sudan$/);
     assert.equal(await isGlobe(), false);
     const minutes = await importInPage(
@@ -81,6 +82,19 @@ describe("a press on the globe", () => {
     await page.waitForTimeout(800);
     assert.equal(await isGlobe(), true);
     assert.equal(await page.textContent("#place-text"), "Oslo, Norway");
+  });
+
+  it("only stops a globe that still turns", async () => {
+    await openGlobe(DESKTOP);
+    const { x, y } = await getSpot(KHARTOUM);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y, { steps: 5 });
+    await page.mouse.up();
+    // The land of Africa is under the arrow all the way.
+    await page.mouse.click(x - 60, y);
+    await page.waitForTimeout(800);
+    assert.equal(await isGlobe(), true);
   });
 
   it("only closes the menu or the search when one is open", async () => {

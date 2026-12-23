@@ -237,6 +237,24 @@ describe("the network", () => {
     await page.context().setOffline(false);
     await isSaid("hidden");
   });
+
+  it("is one of 3 lines of the title that never show together: a picked hour goes first", async () => {
+    await openPage("?city=Oslo", { timezoneId: "America/New_York" });
+    const isAlone = (id) =>
+      page.waitForFunction(
+        (shown) => {
+          const lines = [...document.querySelectorAll("#title-extra > *")];
+          return lines.length === 3 && lines.every((line) => line.hidden === (line.id !== shown));
+        },
+        id,
+        { timeout: 2000 },
+      );
+    await isAlone("hours-ahead");
+    await page.context().setOffline(true);
+    await isAlone("offline-note");
+    await page.keyboard.press("ArrowRight");
+    await isAlone("not-now");
+  });
 });
 
 describe("the arrows on a small phone on its side", () => {

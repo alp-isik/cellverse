@@ -98,6 +98,17 @@ describe("the hint of the first visit", () => {
     await page.waitForTimeout(500);
     assert.equal(await page.isVisible("#first-hint"), false);
   });
+
+  it("goes with a key and with the mouse wheel too", async () => {
+    for (const act of [() => page.keyboard.press("Tab"), () => page.mouse.wheel(0, -100)]) {
+      await openPage("");
+      await page.waitForSelector("#first-hint");
+      await page.mouse.move(400, 300);
+      assert.equal(await page.isVisible("#first-hint"), true);
+      await act();
+      await page.waitForSelector("#first-hint", { state: "hidden", timeout: 2000 });
+    }
+  });
 });
 
 describe("a swipe to the right", () => {
