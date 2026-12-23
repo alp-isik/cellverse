@@ -10,6 +10,8 @@ import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay, makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
 
+export { POND as WATER } from "../../whole/shaders/pond.js";
+
 const HORIZON = 10;
 // How high we stand over the floor that the steps are, in meters.
 const EYE = 14.9;

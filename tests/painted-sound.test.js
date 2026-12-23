@@ -1,6 +1,6 @@
-// The sound of a place: who can be heard when, and which recordings a view plays.
+// The sound of a place: who can be heard when, which recordings a view plays, and the thunder.
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSeason } from "../src/painted/engine/season.js";
 import { VOICES, getMoment } from "../src/painted/sound/recordings.js";
 import { makeSoundscape } from "../src/painted/sound/soundscape.js";
@@ -68,6 +68,7 @@ describe("the recordings", () => {
       clock,
       weather: { ...CALM, rain },
       sky: { sunTimes: { sunrise: 4.5, sunset: 21.8 } },
+      strike: null,
     };
     const info = { season: getSeason({ at: 1 }), hour: { night: clock > 22.5 ? 1 : 0 }, sounds };
     makeSoundscape(makeQuietContext(), null).update(state, info, 0);
@@ -102,5 +103,157 @@ describe("the recordings", () => {
   it("has single drops in drizzle, and heavy rain in a cloudburst", () => {
     expect(getLoaded({ sounds: {}, rain: 0.12 })).toEqual(["rain-light"]);
     expect(getLoaded({ sounds: {}, rain: 1 })).toEqual(["rain-heavy"]);
+  });
+});
+
+// An audio context whose clock stands still until a test moves it. sources: all that were started, with their parts.
+function makeWatchedContext() {
+  const sources = [];
+  const gains = [];
+  const makePart = (values = {}) => {
+    const part = { ...values, to: null };
+    part.connect = (to) => (part.to = to);
+    return part;
+  };
+  const makeNumber = () => {
+    const number = { value: 0, wanted: null };
+    number.setTargetAtTime = (value) => (number.wanted = value);
+    return number;
+  };
+  return {
+    currentTime: 0,
+    sources,
+    gains,
+    destination: makePart(),
+    resume() {},
+    suspend() {},
+    createGain() {
+      gains.push(makePart({ gain: makeNumber() }));
+      return gains.at(-1);
+    },
+    createStereoPanner: () => makePart({ pan: makeNumber() }),
+    createBiquadFilter: () => makePart({ frequency: makeNumber() }),
+    createDynamicsCompressor: () => makePart({ ...COMPRESSOR }),
+    createBufferSource() {
+      const source = makePart({ playbackRate: makeNumber() });
+      source.start = (at) => sources.push(Object.assign(source, { at }));
+      return source;
+    },
+    decodeAudioData: async (url) => ({ url, duration: ROLL_SECONDS }),
+  };
+}
+
+const ROLL_SECONDS = 11;
+const COMPRESSOR = { threshold: {}, knee: {}, ratio: {}, attack: {}, release: {} };
+
+describe("the thunder", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", async (url) => ({ ok: true, arrayBuffer: async () => url }));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const getState = (strike, weather = { rain: 1, isStormy: true }) => ({
+    time: 1000,
+    clock: 13,
+    weather: { ...CALM, ...weather },
+    sky: { sunTimes: { sunrise: 4.5, sunset: 21.8 } },
+    strike,
+  });
+  const INFO = { season: getSeason({ at: 1 }), hour: { night: 0 }, sounds: {} };
+  const getThunders = ({ sources }) =>
+    sources
+      .filter(({ buffer }) => buffer.url.includes("/thunder/"))
+      .map(({ at, buffer, to: dull }) => ({
+        at,
+        url: buffer.url,
+        hertz: dull.frequency.value,
+        volume: dull.to.gain.value,
+        gain: dull.to.gain,
+      }));
+
+  // Runs a storm for some seconds. flashes: the seconds of its lightnings.
+  async function listenToStorm({ seconds, flashes, ctx = makeWatchedContext() }) {
+    const soundscape = makeSoundscape(ctx, ctx.destination);
+    for (let at = 0; at < seconds; at += 0.1) {
+      const seed = flashes.findLastIndex((flash) => at >= flash && at < flash + 0.3);
+      soundscape.update(getState(seed < 0 ? null : { x: 320, seed }), INFO, at);
+      await vi.advanceTimersByTimeAsync(1);
+    }
+    return { ctx, soundscape, thunders: getThunders(ctx) };
+  }
+
+  it("never sounds without a lightning", async () => {
+    expect((await listenToStorm({ seconds: 60, flashes: [] })).thunders).toEqual([]);
+  });
+
+  it("comes some seconds after its lightning, and later, quieter and duller from far away", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const [near] = (await listenToStorm({ seconds: 30, flashes: [2] })).thunders;
+    vi.spyOn(Math, "random").mockReturnValue(1 - 1e-9);
+    const [far] = (await listenToStorm({ seconds: 30, flashes: [2] })).thunders;
+    expect(near.at).toBeCloseTo(8, 0);
+    expect(far.at).toBeCloseTo(17, 0);
+    expect(far.volume).toBeLessThan(near.volume / 2);
+    expect(far.hertz).toBeLessThan(near.hertz / 2);
+  });
+
+  it("is never two at once, and never the same roll twice in a row", async () => {
+    const flashes = Array.from({ length: 80 }, (_, i) => 5 * i);
+    const { thunders } = await listenToStorm({ seconds: 400, flashes });
+    expect(thunders.length).toBeGreaterThan(10);
+    expect(new Set(thunders.map(({ url }) => url)).size).toBe(4);
+    thunders.slice(1).forEach(({ at, url }, i) => {
+      expect(at - thunders[i].at).toBeGreaterThanOrEqual(ROLL_SECONDS);
+      expect(url).not.toBe(thunders[i].url);
+    });
+  });
+
+  it("does not come after the storm is gone", async () => {
+    const { ctx, soundscape } = await listenToStorm({ seconds: 3, flashes: [2] });
+    for (let at = 3; at < 30; at++) {
+      soundscape.update(getState(null, {}), INFO, at);
+    }
+    expect(getThunders(ctx)).toEqual([]);
+  });
+
+  it("goes out with the sound, and the sound comes back softly without it", async () => {
+    const ctx = makeWatchedContext();
+    vi.stubGlobal("AudioContext", function () {
+      return ctx;
+    });
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    vi.resetModules();
+    const { playSound, setSoundOn } = await import("../src/painted/sound.js");
+    const play = async (from, to, flash = null) => {
+      for (ctx.currentTime = from; ctx.currentTime < to; ctx.currentTime += 0.1) {
+        const isFlash = flash !== null && Math.abs(ctx.currentTime - flash) < 0.2;
+        playSound(getState(isFlash ? { x: 320, seed: flash } : null), INFO);
+        await vi.advanceTimersByTimeAsync(1);
+      }
+    };
+    setSoundOn(true);
+    const main = ctx.gains[0].gain;
+    // The first thunder rolls when the sound goes off.
+    await play(0, 9, 1);
+    setSoundOn(false);
+    expect(getThunders(ctx)).toHaveLength(1);
+    expect(getThunders(ctx)[0].gain.wanted).toBe(0);
+    expect(main.wanted).toBe(0);
+    // The second one is still on its way when it goes off.
+    setSoundOn(true);
+    await play(20, 23, 21);
+    setSoundOn(false);
+    setSoundOn(true);
+    await play(23, 60);
+    expect(getThunders(ctx)).toHaveLength(1);
+    // Never at once: the volume of all only glides.
+    expect(main.value).toBe(0);
+    expect(main.wanted).toBeGreaterThan(0);
   });
 });

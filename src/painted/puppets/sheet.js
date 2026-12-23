@@ -65,9 +65,10 @@ const PIECES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
 // So many squares of skin fit in a frame.
 export const MOST_SQUARES = 9000;
 
-// program: { program, at } of the shaders above. slots: the numbers of free texture slots, for PIECES and for the sheet. art:
-// { people, things, birds }, the pictures: a view has the first 2, the last one, or all. Gives draw(list) and setColors.
-export function makePuppetSheet(gl, { program, at }, slots, art) {
+// program: { program, at } of the shaders above. slots: the numbers of free texture slots, for PIECES and for the sheet. Gives
+// setArt, setColors and draw(list), which draws nothing before the art is there.
+export function makePuppetSheet(gl, { program, at }, slots) {
+  let hasArt = false;
   const send = (name, source) => {
     const texture = makeTexture(gl, slots[name], name === "uPeople" ? gl.NEAREST : gl.LINEAR);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -81,16 +82,6 @@ export function makePuppetSheet(gl, { program, at }, slots, art) {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
     return texture;
   };
-  if (art.people) {
-    send("uPeople", art.people);
-    send("uThings", art.things);
-  }
-  if (art.birds) {
-    send("uBirds", art.birds);
-    // A bird far away is much smaller than its painting.
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  }
   const sheet = makeTexture(gl, slots.uPuppets, gl.LINEAR);
   const levels = 5;
   gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, SHEET.width, SHEET.height);
@@ -102,6 +93,21 @@ export function makePuppetSheet(gl, { program, at }, slots, art) {
   const corners = makeCorners();
   gl.useProgram(program);
   PIECES.forEach((name) => gl.uniform1i(at(name), slots[name]));
+
+  // The pictures: a view has people and things, or birds, or all.
+  function setArt({ people, things, birds }) {
+    if (people !== undefined) {
+      send("uPeople", people);
+      send("uThings", things);
+    }
+    if (birds !== undefined) {
+      send("uBirds", birds);
+      // A bird far away is much smaller than its painting.
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    }
+    hasArt = true;
+  }
 
   // Four corners make a square of 2 triangles.
   function makeCorners() {
@@ -147,7 +153,7 @@ export function makePuppetSheet(gl, { program, at }, slots, art) {
 
   // Puts all puppets of a frame together. list: see take in skin.js.
   function draw({ numbers, squares }) {
-    if (squares === 0) {
+    if (squares === 0 || !hasArt) {
       return;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
@@ -173,5 +179,5 @@ export function makePuppetSheet(gl, { program, at }, slots, art) {
     gl.generateMipmap(gl.TEXTURE_2D);
   }
 
-  return { draw, setColors };
+  return { draw, setArt, setColors };
 }

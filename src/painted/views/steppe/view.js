@@ -2,9 +2,6 @@
 // lone tree, a line of poles beside a dirt road, and a railway. It is green for a short time in spring, then gold, and
 // white in winter. Places are in units, see engine/grid.js.
 
-import { FOUNTAIN } from "../../whole/shaders/fountain.js";
-import { makeLife } from "./life.js";
-
 export const steppe = {
   id: "steppe",
   name: "A steppe",
@@ -15,7 +12,6 @@ export const steppe = {
   isSteppe: true,
   // A narrow screen shows the part around this column: the lone tree, the road and the poles.
   focus: 330,
-  water: FOUNTAIN,
   horizon: 257,
   // A big city lies on the plain before the far mountain.
   city: { left: 5, foot: 259, width: 175, away: 34, haze: 0.4 },
@@ -25,5 +21,5 @@ export const steppe = {
   mist: 0.5,
   lamps: [],
   cloudShade: 1,
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

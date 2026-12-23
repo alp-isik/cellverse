@@ -42,7 +42,7 @@ export function getWash(time) {
   return Math.min(1, rush + hiss);
 }
 
-// The same fixed random numbers and hills as in the shader (TOOLS in engine/shaders.js).
+// The same fixed random numbers and hills as in the shader (TOOLS in engine/shader-tools.js).
 function getCellRandom(x, y) {
   let n = Math.imul(x + 32768, 1597334677) ^ Math.imul(y + 32768, 3812015801 | 0);
   n = Math.imul(n, 1597334677);

@@ -14,7 +14,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] The fishing boat of the fjord lies at its jetty. It sails again when it is painted in more directions: with 5, a turn shows 2 boats at once.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
   - [ ] Look at each far skyline in the painted views at noon, dusk, night and in rain. Only 15 of 33 were looked at there. Snow lies on them only in the sky view.
-  - [ ] Sounds: thunder, quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
+  - [ ] Sounds: quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
   - [ ] London: the tide of the Thames shows 3 of its 7 meters.
@@ -23,10 +23,9 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
 - [ ] **3. The real sky, where there is no painting.**
   - [ ] A skyline is seen from its best side, but the sky always looks to the noon sun: over New York the sun stands in the south, while we look east. Turning the sky with the city would lose the sunset in half of them.
   - [ ] Only the Eiffel Tower and the Tokyo Tower have their own light at night. The Oriental Pearl, the Skytree, the Burj Khalifa and the Empire State Building are dark or only have windows.
-- [ ] **4. The first picture in under 5 seconds on a slow phone.** It takes 12 to 19 now. Ideas: the coarse art first, smaller sprites, the last picture stays until the next one is there, a place that the visitor leaves stops loading, a smaller map for the globe (it loads 1.2 MB on a first visit). On Windows a new view takes 1 to 6 seconds to start: start the next one while the page has nothing to do. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
-- [ ] **5. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
+- [ ] **4. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
   - [ ] Split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2. The unit tests of the tundra and the dry hills need almost 5 seconds each, so a busy PC runs into the limit: build the view once for all tests of the file.
-- [ ] **6. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
+- [ ] **5. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
 
 ## Ideas for later
 
@@ -37,6 +36,7 @@ One at a time, and only when it is as good as the rest.
 - **The weather of the shown date:** past weather for a past day, the climate for a later one.
 - **More weather:** a rainbow opposite a low sun, sleet, freezing rain. A tide outside London.
 - **The globe:** a click anywhere, borders, a flight after a city search. Its clouds are always the same.
+- **A faster start:** the first start of a view takes about 4 seconds on a Windows PC, where the graphics card starts the program of the water slowly. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.
@@ -67,7 +67,7 @@ One at a time, and only when it is as good as the rest.
 - **Winter comes from code:** a number for each pixel says when snow covers it. Only trees that lose their leaves are painted twice.
 - **The clouds are shapes made in code.** Painted cut-outs looked like stickers, and a new weather would need a new painting.
 - **One wind moves everything in a view.**
-- **The recorded lake plays only at calm shores,** slower than it was recorded, and with its pitched tones made flat: a bubble that sings sounds like a gargle. A recorded rope and thunder were not picked.
+- **The recorded lake plays only at calm shores,** slower than it was recorded, and with its pitched tones made flat: a bubble that sings sounds like a gargle. A recorded rope was not picked.
 - **The sound is a quiet guest:** off at every start, one button and no slider, and a storm stays under a calm video. Silence is better than a sound that is not true.
 - **No 3D engine:** 3D shapes lose the painted look. Only a bird is a small 3D body with painted parts, so it can bank and land.
 - **No cut-outs of paintings in a drawn scene:** they clash. A view is painted as a whole.

@@ -31,6 +31,8 @@ import {
   makeHerdWay,
 } from "./places.js";
 
+export { POND as WATER } from "../../whole/shaders/pond.js";
+
 const WARM = [1, 0.74, 0.4];
 
 // The pictures of each animal of a herd. meters: how long a step is.

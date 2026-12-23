@@ -40,6 +40,8 @@ import {
 import { makeWaterLife } from "./water-life.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
+export { ICE_SEA as WATER } from "../../whole/shaders/ice.js";
+
 // When each of them is there, in months as in the north: in the south, 6 is January (see calendar.js).
 const TERNS = [4.6, 7.8];
 const SNOW_GEESE = [

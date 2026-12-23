@@ -178,7 +178,9 @@ async function main() {
   console.log("case                  average ms  slowest ms  with card");
   const cases = hasCard ? CASES : NO_CARD_CASES;
   for (const testCase of cases.filter(({ name }) => name.includes(only))) {
-    const pageUrl = server.url + "?" + new URLSearchParams({ menu: "off", ...testCase.values });
+    // art: the finished picture counts, not the small art before it.
+    const values = { menu: "off", art: "fine", ...testCase.values };
+    const pageUrl = server.url + "?" + new URLSearchParams(values);
     const title = await readSpeedTitle(browser, pageUrl);
     const parts = title.split(" ");
     if (parts[0] !== "SPEED") {

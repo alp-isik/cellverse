@@ -19,6 +19,8 @@ import { LAMP_LIGHT } from "../../whole/stage.js";
 import { EYE, HORIZON, NET, TABLE } from "./places.js";
 import { makeHillVisitors } from "./visits.js";
 
+export { STREAM_WATER as WATER } from "../../whole/shaders/stream.js";
+
 const FIREFLY = [0.8, 1, 0.42];
 const OLIVE_COLORS = [
   [0.2, 0.13, 0.2],

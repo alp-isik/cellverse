@@ -35,6 +35,8 @@ import {
 } from "./places.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
+export { HARBOUR as WATER } from "../../whole/shaders/harbour.js";
+
 const ROPE = [0.62, 0.48, 0.32];
 
 // When each of them is there, in months (see calendar.js). Birds of passage come in spring and in autumn.

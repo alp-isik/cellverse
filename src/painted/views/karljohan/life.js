@@ -15,6 +15,9 @@ import { makeGulls } from "../../whole/gulls.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { DIAL, FLAG, HORIZON, LAMPS, PERCHES } from "./places.js";
 
+// There is no water, only stones that get wet.
+export { RIVER as WATER } from "../../whole/shaders/river.js";
+
 const HAND = [0.12, 0.11, 0.14];
 const POLE = [0.86, 0.87, 0.88];
 const GULL_METER = 11.4;

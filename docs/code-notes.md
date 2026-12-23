@@ -21,8 +21,19 @@ A guide to `src/`. Read the first part, then only the part you work on. The comm
 2. `painted-scenes.js` says which painted view shows, from the scene (which gives the season), the land and the climate. A city with paintings of its own picks one by the light and the weather (`cities/city-rule.js`).
 3. `painted-state.js` turns the app into plain numbers: the light, the weather, the wind, the season, the moon. It is the only file that reads the app for a painted view, so the engines know no place, no clock and no menu.
 4. `picture-flow.js` lets those numbers go softly to where they should be. The menu and the weather jump, the picture does not.
-5. The engine draws on a canvas of its own under `#background`. Until the painting is there, `#background` shows the plain sky of the hour over dark land (`drawPlainSky`).
+5. The engine draws on a canvas of its own under `#background`. Until the first painting is there, `#background` shows the plain sky of the hour over dark land (`drawPlainSky`). After that, the last picture stays until the next one is there.
 6. The globe draws over both. Last, `ui/title-shade.js` reads the picture under the title, to pick the color of the letters and their shade.
+
+## The first picture
+
+A visitor on a slow phone waits less than 5 seconds. `node tools/speed/time-first-picture.js` measures it on the built app, and shows what waits for what.
+
+- `src/start.js` stands in the page itself (`vite.config.mjs`). While the app loads, it asks for the files of the place, the weather and the engine, or on a first visit for the small maps of the globe.
+- The view depends on the land, the climate and the weather. So the page waits for them, at most 4 seconds (the weather 2), and never shows a guess first.
+- A small copy of the art comes first (`views/*/first/`, `public/globe/first/`), and the fine art fades in over it. A place that the visitor leaves stops loading.
+- What only a painting needs must not be in the first file: `view.js` stays small, and `life.js` and the engines load when a view needs them. A small import in the wrong file can pull 50 KB in. `npm run build` lists the sizes.
+- The next scene of a city, and the scene under the globe, load while the page has nothing to do (`core/idle.js`).
+- On Windows the graphics card starts a new program slowly: 4 seconds for the water of a harbour. So water and land are 2 programs that start at the same time, and one more call of a big function in a shader costs seconds.
 
 ## The painted views
 

@@ -9,6 +9,8 @@ import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
 import { getCrowd } from "../../whole/strolls.js";
 
+export { SEA as WATER } from "../../whole/shaders/sea.js";
+
 const HORIZON = 33;
 const LANTERN = [1, 0.82, 0.5];
 
