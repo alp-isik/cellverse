@@ -1,7 +1,7 @@
 // The painted skylines: which place sees which city, and its windows.
 
 import { existsSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { findSkyline, getLitWindows, getPaintedCity } from "../src/painted/painted-city.js";
 import { cities } from "../src/painted/skylines/skylines.json";
 
@@ -20,6 +20,44 @@ describe("a painted skyline", () => {
     expect(findSkyline({ latitude: 60.39, longitude: 5.32 }, LIST)).toBe(undefined);
     expect(findSkyline({ latitude: 60.39, longitude: 5.32 }, [])).toBe(undefined);
     expect(getPaintedCity({ latitude: 0, longitude: -150 })).toBe(null);
+  });
+});
+
+describe("a skyline on a bad line", () => {
+  const OSLO = { latitude: 59.91, longitude: 10.75 };
+  const PARIS = { latitude: 48.85, longitude: 2.35 };
+
+  afterEach(() => {
+    getPaintedCity({ latitude: 0, longitude: -150 });
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("comes with a later try", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("createImageBitmap", async (picture) => picture);
+    vi.stubGlobal("fetch", async () => ({ ok: false, status: 503, blob: async () => "an error" }));
+    expect(getPaintedCity(OSLO)).toBe(null);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(getPaintedCity(OSLO)).toBe(null);
+    vi.stubGlobal("fetch", async (url) => ({ ok: true, blob: async () => url }));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(getPaintedCity(OSLO)?.picture).toMatch(/oslo/);
+  });
+
+  it("does not take the next city away when the last one fails late", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("createImageBitmap", async (picture) => picture);
+    const failures = [];
+    vi.stubGlobal("fetch", () => new Promise((_, reject) => failures.push(reject)));
+    getPaintedCity(OSLO);
+    vi.stubGlobal("fetch", async (url) => ({ ok: true, blob: async () => url }));
+    getPaintedCity(PARIS);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getPaintedCity(PARIS)?.picture).toMatch(/paris/);
+    failures.forEach((fail) => fail(new Error("late")));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getPaintedCity(PARIS)?.picture).toMatch(/paris/);
   });
 });
 

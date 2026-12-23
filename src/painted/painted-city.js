@@ -6,6 +6,8 @@
 // { id, latitude, longitude }, and places when a strip needs another place than the one of a view, like
 // { hills: { left: -70 } }.
 
+import { keepTrying } from "../core/retry-wait.js";
+import { fetchFile } from "./engine/art.js";
 import { cities } from "./skylines/skylines.json";
 
 const FILES = import.meta.glob("./skylines/*.webp", {
@@ -17,22 +19,30 @@ const FILES = import.meta.glob("./skylines/*.webp", {
 const NEAR = 0.35;
 // So many milliseconds a city needs to come in, pixel by pixel, when its strip is there.
 const COMES = 1400;
+// The horizon is empty until the files are here. After a failure they are asked again after so many seconds, then 2 times as long.
+const FIRST_RETRY_SECONDS = 4;
 
 // The strip that is loaded or on its way: { id, strip }.
 let shown = { id: null, strip: null };
 
 async function readPicture(name) {
-  const answer = await fetch(FILES[`./skylines/${name}.webp`]);
+  const answer = await fetchFile(FILES[`./skylines/${name}.webp`]);
   return createImageBitmap(await answer.blob(), {
     colorSpaceConversion: "none",
     premultiplyAlpha: "none",
   });
 }
 
-async function load({ id, places = {} }) {
-  const [picture, mask] = await Promise.all([readPicture(id), readPicture(`${id}-mask`)]);
-  if (shown.id === id) {
-    shown = { id, strip: { id, picture, mask, places, start: performance.now() } };
+// asked: the value of shown that this strip is for. It gives up when the visitor goes to another city.
+async function load({ id, places = {} }, asked) {
+  const read = () => Promise.all([readPicture(id), readPicture(`${id}-mask`)]);
+  const isStillShown = () => shown === asked;
+  const [picture, mask] = await keepTrying(read, {
+    firstSeconds: FIRST_RETRY_SECONDS,
+    canGoOn: isStillShown,
+  });
+  if (isStillShown()) {
+    asked.strip = { id, picture, mask, places, start: performance.now() };
   }
 }
 
@@ -52,10 +62,7 @@ export function getPaintedCity(place) {
   if (id !== shown.id) {
     shown = { id, strip: null };
     if (city !== undefined) {
-      load(city).catch(() => {
-        // Without the files the horizon stays empty.
-        shown = { id, strip: null };
-      });
+      load(city, shown).catch(() => {});
     }
   }
   const { strip } = shown;
