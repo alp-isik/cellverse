@@ -22,7 +22,13 @@ import {
 } from "../core/time.js";
 import { findCities, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
 import { findLinkPlace } from "../place/share-link.js";
-import { findRealPlaceName, getOwnTimeZone, moveToOwnPlace, place } from "../place/place.js";
+import {
+  findRealPlaceName,
+  getOwnTimeZone,
+  moveToOwnPlace,
+  place,
+  roundDegrees,
+} from "../place/place.js";
 import { showNow } from "../world/now.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { updatePlaceName } from "./place-name.js";
@@ -113,8 +119,8 @@ function showCity(city) {
   if (homePlace === null) {
     homePlace = { ...place };
   }
-  place.latitude = city.latitude;
-  place.longitude = city.longitude;
+  place.latitude = roundDegrees(city.latitude);
+  place.longitude = roundDegrees(city.longitude);
   place.name = getCityLabel(city);
   place.city = city;
   place.isSearchedCity = true;

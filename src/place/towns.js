@@ -1,4 +1,4 @@
-// The towns of the world that a press on the globe can find: about 7300 from Natural Earth, with their country and time zone.
+// The towns of the world that a press on the globe can find: about 7300, with their country and time zone.
 // tools/globe/build-towns.py builds the list once, so the page asks no service. It is read at the first press.
 
 import { START_CITIES } from "./start-city.js";

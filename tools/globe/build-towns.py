@@ -1,14 +1,16 @@
-"""Builds the towns that a click on the globe can find (public/globe/towns.json) from Natural Earth.
+"""Builds the towns that a click on the globe can find (public/globe/towns.json).
 
-The source is Natural Earth "populated places", 10m, the full version, because only that one has the
-time zones (public domain). Download it once and unzip it into tools/globe/data/ (see
-tools/globe/README.md). The page never reads it.
+Natural Earth "populated places" (10m, public domain) says which towns are in the list. Where each one
+is, its people and its time zone come from GeoNames (CC BY 4.0), like the answers of the city search:
+so a town has the same scene and weather when it is searched and when it is pressed. Download both once
+into tools/globe/data/ (see tools/globe/README.md). The page never reads them.
 
 The file holds { countries: {code: name}, zones: [name], towns: [[name, country code, latitude,
 longitude, place of the zone in zones, people]] }, the biggest town first.
 
-1 of 6 towns has no time zone in the source, and some have one of another country. Those get the zone
-of the nearest town of their country that has a right one, else the zone of the country.
+About 1 of 17 towns is not in GeoNames under its name or its id, and keeps what Natural Earth says. When its time
+zone is missing there, or is one of another country, it gets the zone of the nearest town of its country
+that has a right one, else the zone of the country.
 
 Run it again after a new download:
   python -I tools/globe/build-towns.py
@@ -17,6 +19,8 @@ Run it again after a new download:
 import json
 import math
 import re
+import unicodedata
+from collections import defaultdict
 from pathlib import Path
 
 import shapefile
@@ -25,11 +29,14 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = (
     ROOT / 'tools' / 'globe' / 'data' / 'ne_10m_populated_places' / 'ne_10m_populated_places.dbf'
 )
+GEONAMES = ROOT / 'tools' / 'globe' / 'data' / 'geonames' / 'cities500.txt'
 ZONE_COUNTRIES = ROOT / 'src' / 'ui' / 'zone-countries.js'
 OUT = ROOT / 'public' / 'globe' / 'towns.json'
 
 # About 1 km, like the places that the page asks the weather for.
 DEGREES_DECIMALS = 2
+# The same town is at most this far apart in the two sources, in degrees.
+SAME_TOWN_DEGREES = 0.3
 
 # The names and the countries are the ones of the city search (GeoNames).
 COUNTRY_NAMES = {
@@ -115,6 +122,7 @@ def read_towns(path):
                 'longitude': round(values['LONGITUDE'], DEGREES_DECIMALS),
                 'zone': STATION_ZONES.get(values['NAME'], values['TIMEZONE']),
                 'people': max(0, values['POP_MAX']),
+                'geonames_id': values['GEONAMESID'],
             }
         )
     return towns, countries
@@ -127,10 +135,94 @@ def get_distance(first, second):
     return math.hypot(first['latitude'] - second['latitude'], east)
 
 
+def to_plain(name):
+    """A name to compare with another one: small letters, with no marks."""
+    letters = unicodedata.normalize('NFD', name)
+    return ''.join(letter for letter in letters if not unicodedata.combining(letter)).lower()
+
+
+def read_geonames(path):
+    """The places of GeoNames as dicts, in lists by their whole degrees, to find the near ones fast."""
+    places = defaultdict(list)
+    for line in path.read_text(encoding='utf-8').splitlines():
+        # The columns: https://download.geonames.org/export/dump/readme.txt
+        fields = line.split('\t')
+        place = {
+            'id': int(fields[0]),
+            'name': fields[1],
+            'names': {to_plain(fields[1]), to_plain(fields[2])},
+            'other_names': {to_plain(name) for name in fields[3].split(',')},
+            'latitude': float(fields[4]),
+            'longitude': float(fields[5]),
+            'code': fields[8],
+            'people': int(fields[14]),
+            'zone': fields[17],
+        }
+        places[math.floor(place['latitude']), math.floor(place['longitude'])].append(place)
+    return places
+
+
+def find_same_town(town, places):
+    """The place of GeoNames that the search gives for a town, or None.
+
+    The biggest one with that name comes first, like in the search. The id in Natural Earth alone comes
+    last: it is sometimes the one of a suburb, or of a town on another continent.
+    """
+    north, east = math.floor(town['latitude']), math.floor(town['longitude'])
+    near = [
+        place
+        for latitude in range(north - 1, north + 2)
+        for longitude in range(east - 1, east + 2)
+        for place in places.get((latitude, longitude), [])
+        if place['code'] == town['code'] and get_distance(town, place) <= SAME_TOWN_DEGREES
+    ]
+    name = to_plain(town['name'])
+    with_id = [place for place in near if place['id'] == town['geonames_id']]
+    same = (
+        [place for place in near if name in place['names']]
+        or [place for place in with_id if name in place['other_names']]
+        or [place for place in near if name in place['other_names']]
+        or with_id
+    )
+    return max(same, key=lambda place: place['people'], default=None)
+
+
+def take_geonames(towns, places):
+    """The towns with the place, the people and the time zone that they have in GeoNames.
+
+    A name that GeoNames does not know, like a spelling mistake, becomes the one of GeoNames: the search
+    finds a town of a shared link by its name. A town that Natural Earth has twice stays once.
+    """
+    kept, seen, renamed = [], set(), []
+    for town in towns:
+        same = find_same_town(town, places)
+        town['is_zone_known'] = same is not None
+        if same is None:
+            kept.append(town)
+            continue
+        if same['id'] in seen:
+            print(f'{town["name"]} is there twice')
+            continue
+        seen.add(same['id'])
+        kept.append(town)
+        if to_plain(town['name']) not in same['names'] | same['other_names']:
+            renamed.append(f'{town["name"]} > {same["name"]}')
+            town['name'] = same['name']
+        town['latitude'] = round(same['latitude'], DEGREES_DECIMALS)
+        town['longitude'] = round(same['longitude'], DEGREES_DECIMALS)
+        town['people'] = same['people']
+        town['zone'] = same['zone']
+    print(f'{len(seen)} of {len(kept)} towns are in GeoNames, {len(renamed)} with another name:')
+    print(', '.join(renamed))
+    return kept
+
+
 def repair_zones(towns, zone_countries):
-    """Gives each town a zone of its own country."""
+    """Gives each town that is not in GeoNames a zone of its own country."""
 
     def is_right(town):
+        if town['is_zone_known']:
+            return True
         if town['zone'] == '':
             return False
         own = zone_countries.get(town['zone']) == town['code']
@@ -154,6 +246,7 @@ def repair_zones(towns, zone_countries):
 
 def main():
     towns, countries = read_towns(SOURCE)
+    towns = take_geonames(towns, read_geonames(GEONAMES))
     repair_zones(towns, read_zone_countries())
     towns.sort(key=lambda town: (-town['people'], town['name'], town['latitude']))
     zones = sorted({town['zone'] for town in towns})
