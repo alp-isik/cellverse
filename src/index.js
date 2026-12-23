@@ -10,6 +10,7 @@ import "./ui/offline-note.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";
 import "./ui/place-name.js";
+import "./ui/hours-ahead.js";
 import "./ui/home-button.js";
 import "./ui/globe-city-buttons.js";
 import "./ui/scene-label.js";
