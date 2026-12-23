@@ -40,7 +40,7 @@ describe("the Globe view", () => {
   // The label of a scene, painted or drawn, at the place. Any place without a name.
   function waitForSceneLabel(placeName = "") {
     return waitForLabel(
-      new RegExp(`^(A pixel-art scene for .*${placeName}.*|.*${placeName}.*, in pixel art): `),
+      new RegExp(`^(A painted scene for .*${placeName}.*|.*${placeName}.*, painted): `),
     );
   }
 

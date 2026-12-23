@@ -73,7 +73,7 @@ describe("the name of the scene", () => {
     ]);
     assert.match(
       await page.getAttribute("#background", "aria-label"),
-      /^A fjord under the sky of Oslo, Norway, in pixel art: summer/,
+      /^A fjord under the sky of Oslo, Norway, painted: summer/,
     );
   });
 

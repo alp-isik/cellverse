@@ -1,5 +1,5 @@
 // The text of the scene for screen readers: the canvas #background is a picture (role="img"), and its
-// aria-label says what it shows, like "Sognsvann, Oslo, Norway, in pixel art: winter, day". It follows the
+// aria-label says what it shows, like "Sognsvann, Oslo, Norway, painted: winter, day". It follows the
 // scene, the place, the season the camera shows and the time of day. In the Globe view it says that it shows the
 // Earth.
 
@@ -21,8 +21,7 @@ function updateSceneLabel() {
     label = `The Earth from space, with a dot on ${place.name}, where it is ${timeOfDay}`;
   } else {
     const scene = getShownSceneText();
-    const picture =
-      scene === null ? `A pixel-art scene for ${place.name}` : `${scene}, in pixel art`;
+    const picture = scene === null ? `A painted scene for ${place.name}` : `${scene}, painted`;
     label = `${picture}: ${getSeasonInView(now)}, ${timeOfDay}`;
   }
   // The label is set again only when it changes.
