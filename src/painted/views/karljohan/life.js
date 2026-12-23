@@ -61,7 +61,11 @@ export function makeLife({ stage, art }) {
     const spread = 1 + 0.7 * weather.fog + 0.25 * weather.rain;
     for (const { x, y, foot, size } of LAMPS) {
       const light = { x, y, color: STREET_LIGHT, far: getFar(foot) - 0.01, star: 0.7 };
-      stage.addGlow({ ...light, radius: 26 * size * spread, alpha: 0.7 * hour.lamp });
+      stage.addGlow({
+        ...light,
+        radius: 26 * Math.max(size, 0.3) * spread,
+        alpha: 0.7 * hour.lamp,
+      });
     }
   }
 

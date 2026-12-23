@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from whole_painting import SHEET_TOP
+from whole_painting import SHEET_TOP, narrow, widen
 
 # The same numbers as in src/painted/whole/shaders/land.js.
 HOME, OFFICE, HALL, ALWAYS, DARK = 1, 2, 3, 4, 5
@@ -221,8 +221,8 @@ def set_lights(p, buildings, hidden, far=(), seed=7, frames=None, deep=0):
         for i, shape in enumerate(building['windows']):
             own = p.on_sheet(*shape) & ~hidden
             if frames is not None:
-                # White bars and the wall beside the glass do not glow.
-                own &= p.light < 0.5
+                # White bars and the wall beside the glass do not glow. Glass that mirrors the sky is light, but blue.
+                own &= (p.light < 0.5) | (p.rgb[..., 2] > p.rgb[..., 0] + 40)
             if i % building.get('room', 1) == 0:
                 hue = white * (0.4 + 1.2 * random.random()) * (0.5 if is_far else 1)
                 strength = bright * (0.7 + 0.5 * random.random()) * (0.75 if is_far else 1)
@@ -232,4 +232,7 @@ def set_lights(p, buildings, hidden, far=(), seed=7, frames=None, deep=0):
                 rows = p.y * p.unit + SHEET_TOP
                 top, foot = min(y for _, y in shape), max(y for _, y in shape)
                 falls = 1 - deep * np.clip((rows - top) / (foot - top), 0, 1)
-                set_glow(p, own, hue, np.where(find_bars(own, frames), 0, strength * falls))
+                # A strip of light beside the frame is no glass.
+                glass = own & ~find_bars(own, frames)
+                glass &= widen(narrow(glass, 1), 1)
+                set_glow(p, own, hue, np.where(glass, strength * falls, 0))
