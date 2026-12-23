@@ -3,6 +3,7 @@
 // tools/test-browser.js). Vitest does not run them: jsdom cannot draw or lay out the page.
 
 const { after, afterEach, before, beforeEach } = require("node:test");
+const { getSceneOrder } = require("../../tools/painted-views.js");
 const { newTestPage, startTestServer, startChrome } = require("../../tools/test-browser.js");
 
 // The art of the painted views does not load in these tests, so the plain sky shows: the runner of GitHub has no
@@ -12,18 +13,8 @@ const PAINTED_ART = /\/src\/painted\/.*\.(webp|json)/;
 // The city of a first visit (DEFAULT_CITY in src/place/start-city.js).
 const START_CITY = { name: "Oslo", country: "Norway", timeZone: "Europe/Oslo" };
 
-// The scenes of Oslo in the order of the arrows (see src/painted/cities/cities.js).
-const OSLO_SCENES = [
-  "ekeberg",
-  "holmenkollen",
-  "sognsvann",
-  "dyna",
-  "akerselva",
-  "bjorvika",
-  "karljohan",
-  "damstredet",
-  "akerbrygge",
-];
+// The scenes of Oslo in the order of the arrows. Empty until the tests of a file start (see useTestPage).
+const OSLO_SCENES = [];
 
 let server;
 let browser;
@@ -41,6 +32,7 @@ function useTestPage(setPage) {
   onNewPage = setPage;
 
   before(async () => {
+    OSLO_SCENES.push(...(await getSceneOrder("Oslo")));
     server = await startTestServer();
     browser = await startChrome();
   });
