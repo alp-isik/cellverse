@@ -3,7 +3,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { getServerUrl, openWindow, useTestPage } = require("./test-page.js");
+const { OSLO_SCENES, getServerUrl, openWindow, useTestPage } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -11,19 +11,8 @@ useTestPage((newPage) => {
 });
 
 const OSLO = "?season=summer&hour=12&weather=clear&webgl=software";
-// The scenes of Oslo, in the order of the arrows (src/painted/cities/cities.js).
-const SCENES = [
-  "ekeberg",
-  "holmenkollen",
-  "sognsvann",
-  "dyna",
-  "akerselva",
-  "bjorvika",
-  "karljohan",
-  "damstredet",
-  "akerbrygge",
-];
-const getScene = (from, steps) => SCENES[(SCENES.indexOf(from) + steps) % SCENES.length];
+const getScene = (from, steps) =>
+  OSLO_SCENES[(OSLO_SCENES.indexOf(from) + steps) % OSLO_SCENES.length];
 
 // Opens Oslo, and gives its files that the page asks for. The page keeps its place from the last visit.
 async function openOslo(query = "") {
@@ -57,10 +46,10 @@ async function waitForFile(files, isIt) {
 
 describe("the next scene of a city", () => {
   it("is ready on both sides before the click", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     const files = await openOslo();
     const shown = await getShownScene();
-    for (const beside of [getScene(shown, 1), getScene(shown, SCENES.length - 1)]) {
+    for (const beside of [getScene(shown, 1), getScene(shown, OSLO_SCENES.length - 1)]) {
       await waitForFile(files, ({ view, art }) => view === beside && art === "fine");
     }
     // The small pictures of both come before the fine ones of one.
@@ -80,7 +69,7 @@ describe("the next scene of a city", () => {
   });
 
   it("shows before the graphics card is done with the program of its water", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     // The card never gets done with the water of a new scene, until the test says so.
     await page.addInitScript(() => {
       const { prototype } = WebGL2RenderingContext;
@@ -114,7 +103,7 @@ describe("the next scene of a city", () => {
   });
 
   it("gets the whole line: the scene before it loads no more", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     // The line is so slow that the fine art of the first scene and all of the next one do not come.
     let isSlow = false;
     await page.route(/painted\/views\/\w+\/(first|fine)\/\w+\.webp/, (route) => {
@@ -141,7 +130,7 @@ describe("the next scene of a city", () => {
   });
 
   it("shows at once after the way back from the globe", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     await openOslo("&quality=pixel");
     const shown = await getShownScene();
     await page.click("#globe-button");
@@ -156,7 +145,7 @@ describe("the next scene of a city", () => {
   });
 
   it("is the last one after some fast clicks, and the ones between load no fine art", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     const files = await openOslo();
     const shown = await getShownScene();
     for (let click = 0; click < 4; click++) {
@@ -169,7 +158,7 @@ describe("the next scene of a city", () => {
   });
 
   it("takes no more of the graphics card after all of them than after some", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     await page.addInitScript(() => {
       const { prototype } = WebGL2RenderingContext;
       const { createTexture, deleteTexture } = prototype;
@@ -188,14 +177,16 @@ describe("the next scene of a city", () => {
     await openOslo("&quality=pixel");
     const shown = await getShownScene();
     const counts = [];
-    for (let step = 1; step <= SCENES.length * 2; step++) {
+    for (let step = 1; step <= OSLO_SCENES.length * 2; step++) {
       await page.click("#scene-next");
       await waitForScene(getScene(shown, step));
       counts.push(await page.evaluate(() => window.countTextures()));
     }
     const most = (some) => Math.max(...some);
     // The second round finds the same room as the first one.
-    assert.ok(most(counts.slice(SCENES.length)) <= most(counts.slice(0, SCENES.length)) + 5);
+    assert.ok(
+      most(counts.slice(OSLO_SCENES.length)) <= most(counts.slice(0, OSLO_SCENES.length)) + 5,
+    );
     assert.equal(await page.locator(".painted-view").count(), 1);
   });
 });
