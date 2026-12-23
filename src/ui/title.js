@@ -1,10 +1,9 @@
-// The title in the lower left corner: the name of the scene (see scene-name.js), the place, the time and the weather, like the
-// caption of a postcard. The seconds show only while the mouse or the keyboard is on the time, or after a tap. The place is
+// The title in the lower left corner, like the caption of a postcard: the time, under it the place or for some seconds the name
+// of the scene (see scene-name.js), and the weather. The seconds show only while the mouse or the keyboard is on the time, or after a tap. The place is
 // the way into the city search (see city-search.js). title.css has its look, and title-shade.js picks light or dark letters.
 
 import { getPageTime, toShownTime } from "../core/time.js";
-import { place } from "../place/place.js";
-import { shortenPlaceName } from "./place-name.js";
+import { fitPlaceLine, updatePlaceLine } from "./scene-name.js";
 import { formatTimeOfDay, getTimeParts } from "./visitor-format.js";
 import { getTitleWeather } from "./weather-line.js";
 
@@ -15,8 +14,7 @@ const timeText = document.getElementById("time");
 const [hoursText, minutesText] = document.querySelectorAll("#time .digits");
 const periodText = document.getElementById("time-period");
 const secondsText = document.getElementById("time-seconds");
-const placeLine = document.getElementById("place-line");
-const weatherLine = document.getElementById("weather-line");
+const weatherWords = document.getElementById("weather-words");
 
 // The page writes a text again only when it changed.
 function setText(element, text) {
@@ -37,13 +35,13 @@ function updateTitle() {
   setText(periodText, period);
   // Every digit has the same room, so a 1 at the start stands a bit too far to the right (see title.css).
   timeText.classList.toggle("starts-with-1", hours.startsWith("1"));
-  setText(placeLine, shortenPlaceName(place.name));
-  setText(weatherLine, getTitleWeather());
+  updatePlaceLine();
+  setText(weatherWords, getTitleWeather());
 }
 
-// The city search opens over the name of the place.
+// The city search opens over the title.
 function placeSearch() {
-  const { left, top } = document.getElementById("place").getBoundingClientRect();
+  const { left, top } = document.getElementById("title-text").getBoundingClientRect();
   title.style.setProperty("--search-left", `${left}px`);
   title.style.setProperty("--search-bottom", `${window.innerHeight - top + 8}px`);
 }
@@ -69,4 +67,7 @@ placeSearch();
 // 10 times per second, so the title keeps up when the menu speeds up the time.
 setInterval(updateTitle, 100);
 new ResizeObserver(placeSearch).observe(document.getElementById("title-text"));
-window.addEventListener("resize", placeSearch);
+window.addEventListener("resize", () => {
+  placeSearch();
+  fitPlaceLine();
+});

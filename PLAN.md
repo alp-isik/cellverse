@@ -34,7 +34,7 @@ One at a time, and only when it is as good as the rest.
 - **People and animals,** one kind at a time, birds first. They are painted, and rest (`src/painted/resting.js`).
 - **More true lands:** a warm park, fields and farms, a river, rice on a plain, a taiga, a desert at the sea, red rock with cactus, a savanna outside Africa, a cool green highland. Houses that fit the country, for the views that show one village everywhere.
 - **The weather of the shown date:** past weather for a past day, the climate for a later one.
-- **More weather:** a rainbow opposite a low sun, sleet, freezing rain. A tide outside London.
+- **More weather:** a rainbow opposite a low sun, sleet, freezing rain, each with its word and its icon in the title. Drizzle shows as "Rain" now. A tide outside London.
 - **The globe:** a click anywhere, borders, a flight after a city search. Its clouds are always the same.
 - **A faster start:** the first start of a view takes about 4 seconds on a Windows PC, where the graphics card starts the program of the water slowly. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.

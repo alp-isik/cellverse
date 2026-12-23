@@ -235,20 +235,14 @@ function pickLandView(sceneName, { land, waterKind, isCity }) {
   return lake;
 }
 
-// The line over the name of the place in the title (see ui/scene-name.js). A landscape that is no real spot has the true sun,
-// stars and weather of the place, so it says that, and not that it lies there: "A fjord under the sky of", and under it
-// "Bergen, Norway".
-export function getSceneLine(view) {
-  if (Object.hasOwn(CITY_VIEWS, view.id)) {
-    return view.name;
-  }
-  return view.isSky ? `${view.name} over` : `${view.name} under the sky of`;
-}
-
-// The scene and its place as one text, like "Sognsvann, Oslo, Norway".
+// The scene and its place as one text (see ui/scene-name.js), like "Sognsvann, Oslo, Norway". A landscape that is no real spot
+// has the true sun, stars and weather of the place, so it says that, and not that it lies there: "A fjord under the sky of
+// Bergen, Norway".
 export function getSceneText(view, placeName) {
-  const line = getSceneLine(view);
-  return line === view.name ? `${line}, ${placeName}` : `${line} ${placeName}`;
+  if (Object.hasOwn(CITY_VIEWS, view.id)) {
+    return `${view.name}, ${placeName}`;
+  }
+  return `${view.name} ${view.isSky ? "over" : "under the sky of"} ${placeName}`;
 }
 
 // The scenes that belong to the place now: the views of a city, or the landscapes of the season.

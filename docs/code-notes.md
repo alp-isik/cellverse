@@ -72,7 +72,8 @@ How to make one: [painted-views.md](painted-views.md).
 
 ## The page around the picture
 
-- The title is text on the page (`title.js`, `styles/title.css`) in the font Jost. `scene-name.js` shows the name of the scene in it, from the `name` in `view.js`, together with the round buttons.
+- The title is text on the page (`title.js`, `styles/title.css`) in the font Jost. `scene-name.js` writes the line of the place, and for 8 seconds the name of the scene there, from the `name` in `view.js`.
+- The words of the weather are in `weather-line.js`, and the icons in `weather-icon.js`: one line path for each, in the color of the text.
 - `title-shade.js` picks light letters, or dark ink over snow and sand, and gives them only as much shade as a contrast of 4.5:1 needs. It runs at the end of a frame, because the canvas of the graphics card is empty after it.
 - The time format and the units follow the country of the visitor's time zone (`visitor-format.js`), because a page cannot read the region setting of the computer.
 - The 2 pages of the menu lie on top of each other in one grid cell, so the menu keeps its height.

@@ -3,7 +3,7 @@
 
 import { getTestValue, setTestValue } from "../../core/test-values.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../world/weather/weather.js";
-import { showWeatherIcon } from "../weather-icon-lines.js";
+import { showWeatherIcon } from "../weather-icon.js";
 
 const weatherButtons = [...document.querySelectorAll("[data-weather]")];
 
