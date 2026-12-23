@@ -1,8 +1,8 @@
-// What a finger does on a phone: the city search, and the line that says why no location came.
+// What a finger does on a phone: a swipe, the city search, and the line that says why no location came.
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { openPage, useTestPage } = require("./test-page.js");
+const { getServerUrl, openPage, useTestPage } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -40,6 +40,32 @@ async function typeTokyo() {
   await page.keyboard.type("Tokyo");
   await page.waitForSelector("#city-choices [role=option]");
 }
+
+// A finger that goes from one point to another, like the browser gets it from a real screen.
+async function drag(from, to) {
+  const client = await page.context().newCDPSession(page);
+  const send = (type, touchPoints) =>
+    client.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await send("touchStart", [from]);
+  const steps = 12;
+  for (let i = 1; i <= steps; i++) {
+    const at = (name) => from[name] + ((to[name] - from[name]) * i) / steps;
+    await send("touchMove", [{ x: at("x"), y: at("y") }]);
+    await page.waitForTimeout(16);
+  }
+  await send("touchEnd", []);
+}
+
+describe("a swipe to the right", () => {
+  it("does not go back to the page before", async () => {
+    await openPage("?season=winter&hour=11", PHONE);
+    await page.goto(getServerUrl() + "?season=winter&hour=12");
+    await drag({ x: 80, y: 250 }, { x: 330, y: 250 });
+    // The browser would go back a moment later.
+    await page.waitForTimeout(1000);
+    assert.match(page.url(), /hour=12/);
+  });
+});
 
 describe("the place name after a search", () => {
   it("has no focus ring when a finger opened the search", async () => {
