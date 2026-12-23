@@ -22,7 +22,7 @@ After 5 quiet seconds they and the mouse arrow fade out, and a move, a tap or a 
 
 ## The menu
 
-A click on the picture or Escape closes it, and it closes by itself after 15 seconds. One page shows the world as you want it. What you pick there is not saved: a page that loads again shows now. From top to bottom:
+A click on the picture or Escape closes it, and it closes by itself after 15 quiet seconds. While you read in More or About, that takes 3 minutes. One page shows the world as you want it. What you pick there is not saved: a page that loads again shows now. From top to bottom:
 
 - **Back to now** shows when anything is changed. It takes back the scene, the time, the season and the weather at once.
 - **The scene:** small pictures of the scenes of the place, then the other cities with paintings, then the other landscapes. The words over them, the wheel, a finger and the arrow keys go through them.

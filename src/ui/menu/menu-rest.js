@@ -9,7 +9,11 @@ import { isInstalledApp } from "../../core/device.js";
 const REST_AFTER_SECONDS = 5;
 // Somebody reads in an open menu, also with a finger that touches nothing.
 const CLOSE_AFTER_SECONDS = 15;
+// Reading More or About and typing in the search take longer. Then the page is a wallpaper again.
+const READ_SECONDS = 180;
 const menu = document.getElementById("menu");
+const morePage = document.getElementById("menu-extra");
+const citySearch = document.getElementById("city-search");
 // The arrows and the round buttons.
 const corner = document.getElementById("corner");
 let lastInputTime = performance.now();
@@ -30,6 +34,12 @@ function isMenuInUse() {
   });
 }
 
+// True while a page or a box is open that somebody reads or types in.
+function isReading() {
+  const isMoreOpen = !menu.hidden && !morePage.hidden;
+  return isMoreOpen || !citySearch.hidden;
+}
+
 function wake(event) {
   if (event.pointerType !== undefined) {
     lastPointerType = event.pointerType;
@@ -47,6 +57,9 @@ export function restWhenIdle() {
     return;
   }
   const idleSeconds = (performance.now() - lastInputTime) / 1000;
+  if (isReading() && idleSeconds < READ_SECONDS) {
+    return;
+  }
   if (!menu.hidden && idleSeconds >= CLOSE_AFTER_SECONDS) {
     closeMenu();
   }
@@ -58,8 +71,9 @@ export function restWhenIdle() {
 // close: closes the menu.
 export function startMenuRest(close) {
   closeMenu = close;
-  // focusin too: a screen reader can move the focus into the menu with no key the page sees.
-  for (const kind of ["pointermove", "pointerdown", "keydown", "wheel", "focusin"]) {
+  // focusin too: a screen reader can move the focus into the menu with no key the page sees. And touchmove: a finger that scrolls
+  // in the menu sends no pointer events.
+  for (const kind of ["pointermove", "pointerdown", "touchmove", "keydown", "wheel", "focusin"]) {
     document.addEventListener(kind, wake, { capture: true, passive: true });
   }
   if (isInstalledApp()) {
