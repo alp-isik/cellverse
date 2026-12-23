@@ -101,6 +101,7 @@
 #day-line {
   position: relative;
   height: 58px;
+  margin-bottom: 0.4rem;
   cursor: grab;
   touch-action: none;
 }
@@ -169,6 +170,10 @@
 
 #day-line .halo {
   fill: #0d1221;
+}
+
+#day-line :is(.edge, .disc, .halo, text) {
+  stroke: none;
 }
 
 #day-line text {

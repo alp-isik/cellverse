@@ -232,6 +232,15 @@ body:has(#menu:not([hidden])) #corner button::after {
     translate: 0 50%;
   }
 
+  /* The open menu takes the room of the column, so the round buttons lie in a row under it. The menu has the scenes itself. */
+  body:has(#menu:not([hidden])) #corner {
+    flex-direction: row;
+  }
+
+  body:has(#menu:not([hidden])) #scene-switch {
+    display: none;
+  }
+
   #home-message {
     right: calc(var(--corner-gap) + 44px + 12px);
     bottom: calc(var(--corner-gap) + 44px + 10px);
