@@ -465,18 +465,22 @@ describe("the Globe view", () => {
     );
   }
 
-  it("glides on after a drag, also when the page was busy at the release, and never races", async () => {
-    await openGlobeWithMap();
-    await page.keyboard.press("Space");
-    for (const busyMs of [0, 300]) {
+  for (const [when, busyMs] of [
+    ["", 0],
+    [", also when the page was busy at the release", 300],
+  ]) {
+    it(`glides on after a drag and never races${when}`, async () => {
+      await openGlobeWithMap();
+      await page.keyboard.press("Space");
       const { isGliding, spots } = await flick({ right: -80, down: 40, busyMs });
-      assert.ok(isGliding, `the globe stopped at once, ${busyMs} ms busy`);
+      assert.ok(isGliding, "the globe stopped at once");
       const [start, end] = [spots[0], spots.at(-1)];
-      assert.ok(end.x < start.x - 10 && end.y > start.y + 5, `${start.x} to ${end.x}`);
+      const way = `${start.x}, ${start.y} to ${end.x}, ${end.y}`;
+      assert.ok(end.x < start.x - 10 && end.y > start.y + 5, way);
       // 60 degrees a second that fall by two thirds in each 0.45 s: 27 degrees at most, 128 pixels on a ball of 272.
-      assert.ok(Math.hypot(end.x - start.x, end.y - start.y) < 135, `${start.x} to ${end.x}`);
-    }
-  });
+      assert.ok(Math.hypot(end.x - start.x, end.y - start.y) < 135, way);
+    });
+  }
 
   it("does not glide after a drag with less motion", async () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });
