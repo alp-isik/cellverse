@@ -17,4 +17,4 @@ Each light is `[latitude, longitude, thousands of people]`, rounded to 0.1 degre
 
 ## Credits
 
-The page must show: Natural Earth (public domain), GeoNames (CC BY 4.0), NOAA ETOPO 2022 (public domain) and ERA5 (CC BY 4.0).
+The page must show: Natural Earth (public domain), NOAA ETOPO 2022 (public domain) and ERA5 (CC BY 4.0).
