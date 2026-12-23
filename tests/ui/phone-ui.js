@@ -249,6 +249,28 @@ describe("the menu on a phone", () => {
     );
     assert.equal(new Set(tops).size, 1, `${tops}`);
   });
+
+  for (const [name, viewport] of [
+    ["upright", { width: 390, height: 844 }],
+    ["on its side", { width: 844, height: 390 }],
+  ]) {
+    it(`gives a finger 40 pixels in every row, ${name}, and the first page needs no scroll`, async () => {
+      await openPage("?season=winter&hour=12", { ...PHONE, viewport });
+      await openMenu();
+      const readLow = () =>
+        page.$$eval("#menu button", (buttons) =>
+          buttons
+            .filter((button) => button.checkVisibility({ visibilityProperty: true }))
+            .map((button) => [button.textContent.trim(), button.getBoundingClientRect().height])
+            .filter(([, height]) => height < 40),
+        );
+      assert.deepEqual(await readLow(), []);
+      const hidden = await page.$eval("#menu", (menu) => menu.scrollHeight - menu.clientHeight);
+      assert.ok(hidden <= 0, `${hidden} pixels are cut off`);
+      await openMore();
+      assert.deepEqual(await readLow(), []);
+    });
+  }
 });
 
 describe("the line that says why no location came", () => {
