@@ -14,6 +14,7 @@ vi.mock("../src/core/grey-png.js", () => ({
 vi.mock("../src/painted/painted-pictures.js", () => ({
   hasGraphicsCard: () => true,
   isPaintedReady: () => true,
+  isPaintedThere: () => true,
 }));
 vi.mock("../src/place/osm-water.js", async (importOriginal) => ({
   ...(await importOriginal()),
