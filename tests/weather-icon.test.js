@@ -49,7 +49,9 @@ describe("the words of the weather", () => {
     for (const kind of KINDS) {
       // The text after the icon of the button.
       const [, text] = html.match(new RegExp(`data-weather="${kind}".*?</svg>([^<]*)<`, "s"));
-      expect(text.trim().replace(/\s+/g, " ")).toBe(kind === "storm" ? "Storm" : WEATHER_WORDS[kind]);
+      expect(text.trim().replace(/\s+/g, " ")).toBe(
+        kind === "storm" ? "Storm" : WEATHER_WORDS[kind],
+      );
     }
   });
 });
