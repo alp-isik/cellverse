@@ -3,11 +3,13 @@ painting is (see make-whole.py). The bare painting is the same place in January,
 
 import numpy as np
 
-from city_masks import Sheet, fix_bare, frost_trees, is_sky, set_falling
+from akerselva_repairs import COPING, QUAY, get_iron, repair
+from city_masks import Sheet, frost_trees, is_sky, set_falling
+from city_masks import fix_bare as keep_what_is_solid
 from city_windows import read_lights, set_lights
 from falling_water import measure_fall
 from oslo_pieces import MIDDLES
-from painted_pieces import grow
+from painted_pieces import GREY, grow
 from sky_sheets import CLOUD_SPRITES
 from whole_painting import blur_inside, clean, get_distance_to, get_floor_away, widen
 
@@ -52,6 +54,12 @@ MILL, LOG_HOUSE = (240, 205, 420, 520), (298, 404, 470, 550)
 ROOF = (298, 404, 470, 462)
 SECOND_MILL = (418, 366, 627, 512)
 BRIDGE = (612, 446, 1048, 532)
+RAIL = (612, 440, 1048, 470)
+# The bridge lands on stone at both ends (see check_painting.py).
+STANDS_ON = [
+    ('The left end of the bridge', 580, 490, 'rock'),
+    ('The right end of the bridge', 1052, 490, 'rock'),
+]
 PILLAR = (832, 496, 860, 532)
 # The stone wall under the log house and the terrace.
 FOUNDATION = (240, 516, 410, 600)
@@ -64,8 +72,8 @@ LEDGES = [
     [(228, 495), (283, 495)],
     [(281, 494), (347, 509)],
     [(281, 532), (347, 538)],
-    [(616, 471), (1048, 471)],
-    [(616, 453), (1048, 453)],
+    [(532, 473), (1121, 473)],
+    [(532, 453), (1121, 453)],
     [(396, 453), (432, 419), (464, 463)],
     [(1190, 296), (1226, 296)],
 ]
@@ -87,7 +95,12 @@ NEAR_TREE = [
 
 
 def read_bare(p, bare):
-    p.bare = bare.astype(float)
+    p.rgb, p.bare = repair(p.rgb), repair(bare)
+    p.light = p.rgb @ GREY / 255
+
+
+def fix_bare(p, _):
+    return keep_what_is_solid(p, p.bare)
 
 
 def describe(p):
@@ -104,8 +117,12 @@ def describe(p):
     r, g, b = (p.rgb[..., i] for i in range(3))
     green = (g > r + 8) & (g > b + 12)
 
-    walls = s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, LOG_HOUSE)
+    walls = s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, QUAY, LOG_HOUSE)
     plants = (green | (differs & ~walls)) & ~pool & ~white & ~sky
+    # Dark leaves between the bars of the rail are no iron.
+    plants |= (
+        s.box(*RAIL) & (np.abs(p.bare - p.rgb).max(-1) > 10) & (g > r + 3) & (g > b - 4) & ~sky
+    )
     moss = plants & ~differs & (s.y > 500)
     # Pale leaves before a wall are no brick: they fall too.
     pale = walls & differs & (g > 0.88 * r) & (g > b + 14)
@@ -116,10 +133,14 @@ def describe(p):
     p.set(np.ones(p.shape, bool), 'rock')
     p.set(s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, LOG_HOUSE), 'built')
     p.set(s.box(*MILL) & (s.y > 545), 'rock')
+    p.set(s.boxes(QUAY, COPING) & ~green & ~white, 'rock')
     # Under the bridge are the tops of the rocks, and its pillar.
     p.set(s.box(*BRIDGE) & (s.y > 497) & ~s.box(*PILLAR), 'rock')
     set_distances(p, s, green | differs, pool)
     p.set(trees, 'leaf')
+    # The iron of the rail stands still before them.
+    dark = [(c @ GREY < 62) & (np.ptp(c, -1) < 30) for c in (p.rgb, p.bare)]
+    p.set(s.box(*RAIL) & dark[0] & dark[1], 'built')
     roof = s.box(*ROOF) & green
     p.set(roof, 'grass')
 
@@ -146,7 +167,8 @@ def describe(p):
     p.turn[p.has('built', 'rock')] = 0
     set_falling(p, leaves, 4)
     p.turn[roof] = 0.55
-    hidden = trees | sky | roof
+    # The quay and the new rails stand before the windows of the second mill.
+    hidden = trees | sky | roof | s.boxes(QUAY, *get_iron())
     # With this seed one window of the red house is lit until late, and the other one only in the evening.
     set_lights(p, LIGHTS['buildings'], hidden, far=('mill behind',), seed=10)
     # The ochre frames of the mill do not glow.
