@@ -259,16 +259,19 @@ function getSceneBeside(step) {
 }
 
 // Gets the scenes beside this one ready when all of this one is there and the page has nothing to do, so the next click finds them:
-// first a small picture of both, then all of them. One thing at a time.
+// first a small picture of both, then all of them. One thing at a time. A visitor who goes through the scenes clicks again soon, so
+// then the small pictures do not wait for the art of this one.
 export function prepareScenesBeside() {
-  if (isPaintedLoaded(getSceneBeside(0))) {
-    prepareWhenIdle(() => {
-      const beside = [getSceneBeside(1), getSceneBeside(-1)];
-      return [false, true].every((isFine) =>
-        beside.every((view) => preparePainted(view, { isFine })),
-      );
-    });
+  const isAllHere = isPaintedLoaded(getSceneBeside(0));
+  const isChoiceShown = cityNow.chosen !== null && cityNow.chosen === cityNow.view;
+  if (!isAllHere && !isChoiceShown) {
+    return;
   }
+  prepareWhenIdle(() => {
+    const beside = [getSceneBeside(1), getSceneBeside(-1)];
+    const steps = isAllHere ? [false, true] : [false];
+    return steps.every((isFine) => beside.every((view) => preparePainted(view, { isFine })));
+  });
 }
 
 // Shows the view of the city that is so many steps further. It stays until the visitor goes to another place. With some fast

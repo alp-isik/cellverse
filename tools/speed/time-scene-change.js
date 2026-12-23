@@ -4,8 +4,9 @@
 //   node tools/speed/time-scene-change.js --runs=5
 //   node tools/speed/time-scene-change.js --phone       (a processor that is 4 times slower, Slow 4G, a phone screen)
 //   node tools/speed/time-scene-change.js --dist=<folder> (another build, to compare)
-// Each run opens the page twice: cold is a new browser, warm is the same one again. It presses the arrow 4 times, each time
-// when the scene before is there. Then it presses 5 times fast.
+// Each run opens the page twice: cold is a new browser, warm is the same one again. It presses the arrow 4 times after a look at the
+// scene, then 4 times at once when the scene is sharp, then 12 times as fast as a person clicks. Of the last ones only the
+// last press counts.
 // shows: from the press until the new scene is on the screen. fine: until all of its art is. Times are in ms. longest: the
 // longest task, in which the page answers nobody. The other columns are the work between the press and the fine picture.
 
@@ -34,8 +35,9 @@ const PHONE = {
 };
 const OSLO = { latitude: 59.913, longitude: 10.746 };
 const PRESSES = 4;
-const FAST_PRESSES = 5;
-const FAST_MS = 120;
+const LOOK_MS = 5000;
+const FAST_PRESSES = 12;
+const FAST_MS = 250;
 const MOST_MS = 60000;
 
 // Runs in the page before its own code: it counts what the change is made of.
@@ -114,6 +116,7 @@ function watchPage(place) {
     const before = getShown().view;
     const name = document.getElementById("scene-count");
     Object.assign(work, { load: 0, decode: 0, compile: 0, send: 0, draw: 0, tasks: [] });
+    const firstPress = performance.now();
     let start = 0;
     for (let press = 0; press < presses; press++) {
       start = performance.now();
@@ -140,7 +143,10 @@ function watchPage(place) {
     // Long tasks are told a moment later.
     await new Promise((resolve) => setTimeout(resolve, 300));
     const { tasks, ...parts } = work;
-    const longest = Math.max(0, ...tasks.filter(([at]) => at >= start - 5).map(([, ms]) => ms));
+    const longest = Math.max(
+      0,
+      ...tasks.filter(([at]) => at >= firstPress - 5).map(([, ms]) => ms),
+    );
     return { ...times, longest, ...parts };
   };
   // The order of the scenes of Oslo (src/painted/cities/cities.js), to know which one a number means.
@@ -167,16 +173,19 @@ async function openPage(context, address, isPhone) {
 
 async function timeVisit(context, address, isPhone) {
   const page = await openPage(context, address, isPhone);
-  const changes = [];
-  for (let press = 0; press < PRESSES; press++) {
-    changes.push(await page.evaluate(() => window.changeScene(1, 0)));
+  const changes = { "after a look": [], "at once": [] };
+  for (const [name, results] of Object.entries(changes)) {
+    for (let press = 0; press < PRESSES; press++) {
+      await page.waitForTimeout(name === "at once" ? 0 : LOOK_MS);
+      results.push(await page.evaluate(() => window.changeScene(1, 0)));
+    }
   }
   const fast = await page.evaluate(
     ([presses, gapMs]) => window.changeScene(presses, gapMs),
     [FAST_PRESSES, FAST_MS],
   );
   await page.close();
-  return { changes, fast };
+  return { ...changes, [`${FAST_PRESSES} fast`]: [fast] };
 }
 
 const COLUMNS = ["shows", "fine", "longest", "load", "decode", "compile", "send", "draw"];
@@ -184,9 +193,12 @@ const COLUMNS = ["shows", "fine", "longest", "load", "decode", "compile", "send"
 function printRow(name, results) {
   const cells = COLUMNS.map((column) => {
     const numbers = results.map((result) => result[column]);
-    return `${Math.round(getMiddle(numbers))} (${Math.round(Math.min(...numbers))})`.padStart(14);
+    const [best, middle, worst] = [Math.min, (...all) => getMiddle(all), Math.max].map((pick) =>
+      Math.round(pick(...numbers)),
+    );
+    return `${middle} (${best}-${worst})`.padStart(18);
   });
-  console.log(name.padEnd(14) + cells.join(""));
+  console.log(name.padEnd(20) + cells.join(""));
 }
 
 async function main() {
@@ -206,17 +218,15 @@ async function main() {
     visits.warm.push(await timeVisit(context, server.address, isPhone));
     await browser.close();
   }
-  console.log("the middle one, and (the best)");
-  console.log("".padEnd(14) + COLUMNS.map((column) => column.padStart(14)).join(""));
-  for (const [name, all] of Object.entries(visits)) {
-    printRow(
-      name + ", press",
-      all.flatMap(({ changes }) => changes),
-    );
-    printRow(
-      name + ", 5 fast",
-      all.map(({ fast }) => fast),
-    );
+  console.log("the middle one, and (the best and the worst)");
+  console.log("".padEnd(20) + COLUMNS.map((column) => column.padStart(18)).join(""));
+  for (const [visit, all] of Object.entries(visits)) {
+    for (const name of Object.keys(all[0])) {
+      printRow(
+        `${visit}, ${name}`,
+        all.flatMap((changes) => changes[name]),
+      );
+    }
   }
   server.close();
 }
