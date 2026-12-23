@@ -42,6 +42,8 @@ export function setSoundOn(value) {
   audio.resume();
   main.gain.setTargetAtTime(value ? VOLUME : 0, audio.currentTime, FADE_SECONDS / 3);
   if (!value) {
+    // A thunder on its way must not wait for the sound to come back.
+    soundscape.silence(audio.currentTime);
     setTimeout(() => !isOn && audio.suspend(), FADE_SECONDS * 1500);
   }
 }

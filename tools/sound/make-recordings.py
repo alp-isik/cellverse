@@ -40,7 +40,7 @@ FADE_OUT = 0.5
 
 # filters: what ffmpeg does to the original. loop: (start, seconds, seconds of the seam), and the seam
 # comes after the loop in the original. calls: (from, to) in seconds, with an end that fades in fade
-# seconds. is_flat: see flatten_tones.
+# seconds, and a start that takes rise seconds. is_flat: see flatten_tones.
 RECORDINGS = {
     # The rumble goes, and a thin tone at 9.4 kHz. The noise of the microphone gets quieter between the
     # waves. The glug of the pebbles is turned down and made flat, and a hiss at 8.5 kHz. So are the biggest
@@ -83,6 +83,17 @@ RECORDINGS = {
         'source': '321886',
         'filters': 'highpass=f=80,alimiter=limit=0.16:attack=1:release=40:level=0',
         'loop': (1, 13, 3),
+    },
+    # 4 rolls. The deep tones that only shake a speaker are turned down, and the hiss over the thunder goes. The
+    # claps are softer, so nobody jumps. A horn sounds at 72, 141, 158 and 168 seconds.
+    'thunder': {
+        'source': '717890',
+        'filters': 'highpass=f=80:poles=2,lowshelf=f=190:g=-15,lowpass=f=1200:poles=2,'
+        'acompressor=threshold=-34dB:ratio=3:attack=8:release=300:knee=6,'
+        'volume=8dB,alimiter=limit=0.12:attack=5:release=120:level=0',
+        'calls': [(2, 13.5), (24.5, 35), (104, 114.5), (185, 196)],
+        'rise': 1.5,
+        'fade': 4,
     },
     'crickets': {
         'source': '175020',
@@ -200,8 +211,8 @@ def add_margin(loop):
     return np.concatenate([loop[-margin:], loop, loop[:margin]])
 
 
-def fade_ends(samples, fade_out):
-    edge = round(FADE_IN * RATE)
+def fade_ends(samples, fade_in, fade_out):
+    edge = round(fade_in * RATE)
     tail = round(fade_out * RATE)
     samples[:edge] *= np.linspace(0, 1, edge)
     samples[-tail:] *= np.linspace(1, 0, tail) ** 2
@@ -255,7 +266,8 @@ def make_recording(folder, name):
         return write_sound(OUT / name / 'loop.mp3', add_margin(loop), LOOP_BITRATE)
     size = 0
     for number, (start, end) in enumerate(recording['calls'], 1):
-        call = fade_ends(cut(samples, start, end), recording.get('fade', FADE_OUT))
+        fades = recording.get('rise', FADE_IN), recording.get('fade', FADE_OUT)
+        call = fade_ends(cut(samples, start, end), *fades)
         call *= 10 ** ((CALL_LEVEL - get_level(call, CALL_WINDOW)) / 20)
         size += write_sound(OUT / name / f'{number}.mp3', call, CALL_BITRATE)
     return size

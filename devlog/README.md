@@ -12,7 +12,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 
 ## 2026-12-22: Real sounds
 
-- Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.
+- Wind, lake, surf, waterfall, rain, thunder and animals are real recordings now. No sound is made in code any more.
 - Each view plays only what fits it, and nothing where no recording fits.
 - All of it is softer, and has its own button beside the menu button.
 
