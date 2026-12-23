@@ -109,6 +109,8 @@ const SAVED_CLIMATE_KEY_START = "pixel-window climate ";
 // The 10 years the climate comes from, and the data: ERA5.
 const CLIMATE_YEARS = { start: "2010-01-01", end: "2019-12-31" };
 const CLIMATE_MODEL = "era5";
+// The page gives up on an answer after this many seconds: 10 years of days take the service a while.
+const ANSWER_SECONDS = 40;
 
 // The mean temperature of each month, from the daily means of the 10 years.
 function getMonthMeans(times, temperatures) {
@@ -236,6 +238,7 @@ async function askForClimate(key, latitude, longitude, failures) {
   try {
     const response = await fetch(
       "https://archive-api.open-meteo.com/v1/archive?" + params.toString(),
+      { signal: AbortSignal.timeout(ANSWER_SECONDS * 1000) },
     );
     if (!response.ok) {
       rememberFailure(key, failures);

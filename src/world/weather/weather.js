@@ -20,6 +20,8 @@ import { getSunDate } from "../sky/sun.js";
 const WEATHER_REFRESH_MINUTES = 15;
 // The age of the weather is looked at this often: the timers of a computer stand still while it sleeps, and its clock does not.
 const AGE_CHECK_SECONDS = 60;
+// The page gives up on an answer after this many seconds.
+const ANSWER_SECONDS = 20;
 // When the weather was asked for last, and if that failed.
 let askedAtMs = 0;
 let hasLastTryFailed = false;
@@ -255,7 +257,9 @@ export async function refreshWeather() {
     clearWeather();
   }
   try {
-    const response = await fetch(getWeatherAddress(place));
+    const response = await fetch(getWeatherAddress(place), {
+      signal: AbortSignal.timeout(ANSWER_SECONDS * 1000),
+    });
     if (!response.ok) {
       retrySoon();
       return;

@@ -14,6 +14,8 @@ export const FIRST_LAND = 2;
 export const HEIGHT_STEP_M = 25;
 // After a failed request, the map is asked again after this many seconds.
 const RETRY_SECONDS = 60;
+// The page gives up on an answer after this many seconds.
+const FILE_SECONDS = 60;
 
 // The cells as bytes, row 0 at the north pole and column 0 at 180 degrees west. null while the map
 // is not read yet.
@@ -26,7 +28,9 @@ let lastFailTime = -Infinity;
 
 async function readMap() {
   try {
-    const response = await fetch("globe/world-map.png");
+    const response = await fetch("globe/world-map.png", {
+      signal: AbortSignal.timeout(FILE_SECONDS * 1000),
+    });
     if (!response.ok) {
       throw new Error("The world map gave " + response.status);
     }
