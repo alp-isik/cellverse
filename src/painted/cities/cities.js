@@ -5,6 +5,7 @@ import { akerbrygge } from "../views/akerbrygge/view.js";
 import { akerselva } from "../views/akerselva/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
 import { camoens } from "../views/camoens/view.js";
+import { centralpark } from "../views/centralpark/view.js";
 import { damstredet } from "../views/damstredet/view.js";
 import { dyna } from "../views/dyna/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
@@ -234,6 +235,36 @@ export const CITIES = [
       ],
     ],
     views: [{ view: camoens }],
+  },
+  {
+    // The 5 boroughs, but not Jersey City, Hoboken, Newark or Yonkers.
+    name: "New York",
+    area: [
+      ...[
+        [-73.918, 40.917],
+        [-73.86, 40.9],
+        [-73.78, 40.88],
+        [-73.75, 40.8],
+        [-73.7, 40.75],
+        [-73.725, 40.68],
+      ],
+      ...[
+        [-73.735, 40.59],
+        [-73.95, 40.55],
+        [-74.1, 40.53],
+        [-74.25, 40.49],
+        [-74.25, 40.54],
+        [-74.2, 40.63],
+      ],
+      ...[
+        [-74.08, 40.65],
+        [-74.03, 40.685],
+        [-74.022, 40.73],
+        [-74.005, 40.77],
+        [-73.965, 40.83],
+      ],
+    ],
+    views: [{ view: centralpark }],
   },
 ];
 

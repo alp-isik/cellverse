@@ -11,7 +11,7 @@ A quiet window to a real place, as it is right now: its light, weather, season, 
 ## What it does
 
 - **The real world, right now.** The picture follows the time, the sun, the moon and the live weather of your place, or of any city you search.
-- **Every place looks like itself.** Oslo, London, Tokyo, Istanbul and Paris have paintings of their real places. Everywhere else, the land and the climate pick one of 14 landscapes, or the real sky over a dark horizon.
+- **Every place looks like itself.** Oslo, London, Tokyo, Istanbul, Paris and New York have paintings of their real places. Everywhere else, the land and the climate pick one of 14 landscapes, or the real sky over a dark horizon.
 - **One painting lives through the whole year.** Leaves turn and fall, snow lies as deep as it really does, rice ripens, and the sea freezes only where it really freezes.
 - **The whole Earth.** A painted globe with day and night, the snow of the month and the city lights. Click a city to fly down into it.
 

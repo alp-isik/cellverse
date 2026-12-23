@@ -24,9 +24,9 @@ The land and the climate of a place pick its painting. No painting shows where i
 | Steppe          | Cold winters, too dry for trees                   | Ankara, Astana, Denver        | A huge sky, an old fountain, a railway. Blossom in a short spring, gold in summer, thin or deep snow           |
 | High salt lake  | The Andes, Tibet, Ladakh                          | La Paz, Cusco, Lhasa          | A turquoise salt lake under one ice mountain. Green after the rains, then a crust of salt                      |
 | Polar bay       | Near both poles                                   | Nuuk, Longyearbyen, McMurdo   | A bay whose sea freezes with the frost of the place, icebergs, a glacier or an ice cliff on its far side       |
-| Only the sky    | Everywhere else                                   | New York, Berlin, Warsaw      | The real sky of the place over a low line of land, with its painted skyline or the lights of its town          |
+| Only the sky    | Everywhere else                                   | Berlin, Warsaw, Chicago       | The real sky of the place over a low line of land, with its painted skyline or the lights of its town          |
 
-33 big cities have a painted skyline on the horizon, in the views with room for it. 17 of them, like New York, Berlin and Shanghai, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
+33 big cities have a painted skyline on the horizon, in the views with room for it. 16 of them, like Berlin and Shanghai, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
 
 A PC without a graphics card shows the real sky at every place, because the paintings need the card. A browser without WebGL 2 shows only the light of the hour, and says so.
 
@@ -50,6 +50,7 @@ A city can have paintings of its real places. The light and the weather pick one
 | Tokyo    | Zojo-ji, a temple before Tokyo Tower                       | Always                                                           |
 | Istanbul | The Golden Horn, under the Süleymaniye Mosque              | Always                                                           |
 | Paris    | Avenue de Camoëns, a closed street before the Eiffel Tower | Always                                                           |
+| New York | The Pond in Central Park, under the towers of Fifth Avenue | Always                                                           |
 
 **The name of the scene** shows for some seconds in the line of the place: "Damstredet, Oslo". A painting that is not the place itself says so: "A fjord under the sky of Bergen".
 
@@ -73,7 +74,7 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 - **The night** is as light as the moon: at full moon the snow, the mountains and the clouds show best.
 - **The clouds** are made, not the ones of now. They drift with the west winds and the trade winds, and each day has another sky.
 - **The northern and southern lights** lie around the magnetic poles: far out at midnight, near the pole at noon. In a stormy night they are bright and reach far, in the same nights as over the places.
-- **30 big cities** have a point, and a click flies down into the city. Oslo, London, Tokyo, Istanbul and Paris, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
+- **30 big cities** have a point, and a click flies down into the city. Oslo, London, Tokyo, Istanbul, Paris and New York, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
 
 ## Your location and your data
 

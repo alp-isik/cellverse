@@ -143,6 +143,10 @@ const CASES = [
     name: "camoens rain",
     values: { view: "camoens", date: "2026-11-20", hour: 21, weather: "rain" },
   },
+  {
+    name: "centralpark rain",
+    values: { view: "centralpark", date: "2026-07-10", hour: 13, weather: "rain" },
+  },
   { name: "sognsvann noon", values: { view: "sognsvann", date: "2026-07-08", hour: 13 } },
   { name: "sognsvann winter", values: { view: "sognsvann", date: "2026-01-20", hour: 12 } },
   { name: "dyna noon", values: { view: "dyna", date: "2026-07-08", hour: 13 } },

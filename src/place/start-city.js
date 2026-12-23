@@ -55,6 +55,15 @@ export const START_CITIES = [
     population: 2138551,
     timezone: "Europe/Paris",
   },
+  {
+    name: "New York",
+    country: "United States",
+    admin1: "New York",
+    latitude: 40.71427,
+    longitude: -74.00597,
+    population: 8804190,
+    timezone: "America/New_York",
+  },
 ];
 
 // timeZone: the one of the computer, like "Europe/Oslo".

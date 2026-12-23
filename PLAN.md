@@ -22,7 +22,7 @@ Finished on 31 January 2027. The painted world is on `main` and live since 23 De
   - [ ] The next paintings of Damstredet and Sognsvann: look at them in fog too, in summer and in winter. No gutter, pipe or chimney may be paler than its house, and no dark blob may stand in the wood behind the birches.
   - [ ] More cities, [one scene each](docs/places.md).
 - [ ] **3. The real sky, where there is no painting.**
-  - [ ] A skyline is seen from its best side, but the sky always looks to the noon sun: over New York the sun stands in the south, while we look east. Turning the sky with the city would lose the sunset in half of them.
+  - [ ] A skyline is seen from its best side, but the sky always looks to the noon sun: over Chicago the sun stands in the south, while we look west. Turning the sky with the city would lose the sunset in half of them.
   - [ ] Only the Eiffel Tower and the Tokyo Tower have their own light at night. The Oriental Pearl, the Skytree, the Burj Khalifa and the Empire State Building are dark or only have windows.
 - [ ] **4. Check on a real phone:** the round buttons, the menu, the search and the title.
 - [ ] **5. Live.** "Finished" in the README. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json`, the badge, the link tags in `index.html` and the paths in `public/404.html` change with them (`tests/link-tags.test.js` finds one that is forgotten). GitHub Pages does not forward the old address, so a small page there sends people on.

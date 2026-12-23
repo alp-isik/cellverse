@@ -367,6 +367,19 @@ function getPaintedCases() {
   add("camoens-rain", { ...avenue, date: "2026-11-20", hour: 21, weather: "rain" });
   add("camoens-fog", { ...avenue, date: "2026-01-10", hour: 10, weather: "fog" });
   add("camoens-snow", { ...avenue, date: "2026-01-22", hour: 14, weather: "snow" });
+  // The Pond in Central Park, New York: the towers over the trees, their windows, the low winter sun and the bare trees.
+  const pond = {
+    ...{ view: "centralpark", at: "40.71,-74.01", zone: "America/New_York", place: "US/New York" },
+    population: 8804190,
+  };
+  add("centralpark-summer", { ...pond, date: "2026-07-10", hour: 13 });
+  add("centralpark-autumn", { ...pond, date: "2026-10-22", hour: 11 });
+  add("centralpark-winter-sun", { ...pond, date: "2026-12-20", hour: 12 });
+  add("centralpark-dusk", { ...pond, date: "2026-12-15", hour: 17 });
+  add("centralpark-night", { ...pond, date: "2026-07-15", hour: 22 });
+  add("centralpark-rain", { ...pond, date: "2026-10-20", hour: 20.5, weather: "rain" });
+  add("centralpark-fog", { ...pond, date: "2026-01-10", hour: 10, weather: "fog" });
+  add("centralpark-snow", { ...pond, date: "2026-01-22", hour: 14, weather: "snow" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

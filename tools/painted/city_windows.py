@@ -139,13 +139,14 @@ def find_box(s, light, wall, column, row, start):
     return get_box(s, column, row, wall.slant, start, *place)
 
 
-def set_holes(p, area, dark, sort, seed, least=5):
-    """Windows with no grid, like the holes in a white net of stone: each dark shape in the area is one light."""
+def set_holes(p, area, dark, sort, seed, least=5, most=10**6):
+    """Windows with no grid, like the holes in a white net of stone: each dark shape in the area is one light. least, most: how many
+    pixels it has. A longer one is the shade under a ledge."""
     names = name_shapes(area & dark)
     random = np.random.default_rng(seed)
     for name in np.unique(names)[1:]:
         own = names == name
-        if own.sum() >= least:
+        if least <= own.sum() <= most:
             light_up(
                 p,
                 own,

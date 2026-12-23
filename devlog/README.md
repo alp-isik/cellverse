@@ -7,6 +7,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - **Tokyo:** Tokyo Tower behind the temple Zojo-ji. It glows orange, in the hot months white, and goes dark at midnight. The cherries bloom in the first days of April, and the sun goes down beside the tower in June.
 - **Istanbul:** the Golden Horn under the Süleymaniye Mosque. The Beyazıt Tower tells the weather of the next day with its light, as the real one does. In December the sun goes down behind the mosque.
 - **Paris:** the closed end of the Avenue de Camoëns, with the Eiffel Tower behind its railing. In winter the trees are bare, and the houses behind them show. The tower stays dark at night.
+- **New York:** the Pond in Central Park, under the towers of Fifth Avenue. They stand upside down in the water, 2 mallards swim there, and in winter the sun goes low behind the towers.
 
 ## 2026-12-23: One look, and every word whole
 

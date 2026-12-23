@@ -34,6 +34,11 @@
     "path": "?city=Paris&hour=21&weather=rain",
     "note": "The closed end of the Avenue de Camoëns. The Eiffel Tower stays dark at night."
   },
+  {
+    "name": "New York",
+    "path": "?city=New%20York&hour=17&weather=clear",
+    "note": "The Pond in Central Park. In winter the sun goes low through the whole picture, behind the towers."
+  },
   { "name": "Fjord", "path": "?city=Oslo&view=fjord&hour=11" },
   { "name": "Beach", "path": "?city=Oslo&view=beach&hour=13" },
   { "name": "Savanna", "path": "?city=Nairobi&view=savanna&hour=11" },
