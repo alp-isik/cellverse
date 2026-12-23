@@ -3,6 +3,7 @@
 
 import {
   getCurrentHour,
+  getDateAtHour,
   getPageSpeed,
   getPageTime,
   jumpToHour,
@@ -101,12 +102,18 @@ function getSunTimesText(sunTimes) {
   return `sunrise ${formatHour(sunTimes.sunrise)}, sunset ${formatHour(sunTimes.sunset)}`;
 }
 
+// The sun times of the day that shows, on the clock of its midday. Before a clock change in the night, the clock of the moment is
+// another one than the clock at sunrise.
+function getSunTimesOfDay(now) {
+  return getPlaceSunTimes(getDateAtHour(now, 12));
+}
+
 // Runs 5 times a second while the menu is open (see menu.js).
 export function showTimeRow() {
   const now = getPageTime();
   const hour = getCurrentHour(now);
-  const sunTimes = getPlaceSunTimes(now);
-  const picked = isHourOfNow() ? "now" : getTimeOfDay(hour, sunTimes);
+  const sunTimes = getSunTimesOfDay(now);
+  const picked = isHourOfNow() ? "now" : getTimeOfDay(hour, getPlaceSunTimes(now));
   dateText.textContent = toShownTime(now).toLocaleDateString("en-GB", {
     weekday: "short",
     day: "numeric",
@@ -127,7 +134,7 @@ export function startTimeRow() {
       if (jump === "now") {
         jumpToNow();
       } else {
-        jumpToHour(getJumpHour(jump, getPlaceSunTimes(getPageTime())));
+        jumpToHour(getJumpHour(jump, getSunTimesOfDay(getPageTime())));
       }
       turnToPlace();
       showTimeRow();
