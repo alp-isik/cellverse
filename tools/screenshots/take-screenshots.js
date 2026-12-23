@@ -58,9 +58,8 @@ function getPaintedCases() {
     add(`${view}-fog`, { view, season: "spring", hour: 9, weather: "fog" });
     add(`${view}-pixel`, { view, season: "summer", hour: 12, quality: "pixel" });
   }
-  // A place with a wet and a dry season: green in August, dry in February. Narok is a small town, Nairobi has a skyline.
-  const inKenya = { view: "savanna", climate: "wetdry" };
-  const savanna = { ...inKenya, place: "KE/Narok", population: 40000 };
+  // A place with a wet and a dry season: green in August, dry in February.
+  const savanna = { view: "savanna", climate: "wetdry", place: "KE/Narok", population: 40000 };
   const [wet, dry] = ["2026-08-20", "2026-02-10"];
   add("savanna-wet", { ...savanna, date: wet, hour: 13 });
   add("savanna-wet-dawn", { ...savanna, date: wet, hour: 6.2 });
@@ -71,8 +70,6 @@ function getPaintedCases() {
   add("savanna-dry-dusk", { ...savanna, date: dry, hour: 16.9, seconds: 60 });
   add("savanna-between", { ...savanna, date: "2026-10-20", hour: 12, seconds: 150 });
   add("savanna-pixel", { ...savanna, date: dry, hour: 13, quality: "pixel" });
-  const nairobi = { skyline: "KE/Nairobi", at: "-1.28,36.82", zone: "Africa/Nairobi" };
-  add("savanna-nairobi", { ...inKenya, ...nairobi, date: dry, hour: 15 });
   const rice = { view: "rice", climate: "wetdry" };
   add("rice-wet", { ...rice, date: wet, hour: 10 });
   add("rice-wet-dawn", { ...rice, date: wet, hour: 6.3 });
@@ -83,9 +80,8 @@ function getPaintedCases() {
   add("rice-ripe", { ...rice, date: "2026-10-25", hour: 12 });
   add("rice-dry", { ...rice, date: dry, hour: 13, seconds: 200 });
   add("rice-pixel", { ...rice, date: wet, hour: 12, quality: "pixel" });
-  // Olive land with a green winter and a dry summer. Sirince is a village, Izmir has a skyline.
-  const olives = { view: "hills", climate: "drysummer" };
-  const hills = { ...olives, place: "TR/Sirince", population: 600 };
+  // Olive land with a green winter and a dry summer.
+  const hills = { view: "hills", climate: "drysummer", place: "TR/Sirince", population: 600 };
   add("hills-spring", { ...hills, date: "2026-04-20", hour: 13 });
   add("hills-spring-dawn", { ...hills, date: "2026-04-25", hour: 6.1 });
   add("hills-summer", { ...hills, date: "2026-07-25", hour: 11 });
@@ -96,8 +92,6 @@ function getPaintedCases() {
   add("hills-rain", { ...hills, date: "2026-12-10", hour: 13, weather: "rain" });
   add("hills-fog", { ...hills, date: "2026-02-10", hour: 9.5, weather: "fog" });
   add("hills-pixel", { ...hills, date: "2026-07-25", hour: 13, quality: "pixel" });
-  const izmir = { skyline: "TR/Izmir", at: "38.42,27.14", zone: "Europe/Istanbul" };
-  add("hills-izmir", { ...olives, ...izmir, date: "2026-06-10", hour: 18 });
   // Manaus has high water in May and sandbanks in October.
   const jungle = { view: "rainforest", climate: "amazon", place: "BR/Tefe", population: 59000 };
   const amazon = { ...jungle, at: "-3.1,-60.02", zone: "America/Manaus" };
@@ -116,7 +110,7 @@ function getPaintedCases() {
   add("rainforest-congo", { ...congo, date: high, hour: 9, seconds: 60 });
   add("rainforest-congo-bats", { ...congo, date: high, hour: 18.6, seconds: 60 });
   add("rainforest-borneo", { ...borneo, date: high, hour: 16, seconds: 200 });
-  // The desert looks nearly the same all year. Al Kharj is a small town, Cairo has a skyline.
+  // The desert looks nearly the same all year.
   const dunes = { view: "desert", climate: "desert" };
   const oasis = { ...dunes, at: "24.1,47.3", zone: "Asia/Riyadh", place: "SA/Al Kharj" };
   const arizona = { ...dunes, at: "33.4,-112.6", zone: "America/Phoenix", place: "US/Buckeye" };
@@ -131,8 +125,6 @@ function getPaintedCases() {
   add("desert-fog", { ...oasis, date: "2026-01-10", hour: 9, weather: "fog" });
   add("desert-pixel", { ...oasis, date: "2026-10-10", hour: 13, quality: "pixel" });
   add("desert-arizona", { ...arizona, date: "2026-05-02", hour: 8, seconds: 110 });
-  const cairo = { skyline: "EG/Cairo", at: "30.06,31.25", zone: "Africa/Cairo" };
-  add("desert-cairo", { ...dunes, ...cairo, date: "2026-04-24", hour: 10 });
   // The steppe: green in May, gold in August, and snow.
   const anatolia = {
     view: "steppe",
@@ -406,22 +398,13 @@ function getPaintedCases() {
   add("frozen-lake", { view: "lake", season: "winter", hour: 12, land: "hills" });
   add("mild-winter", { view: "lake", season: "winter", hour: 12, climate: "wet" });
   add("quality-pixel", { view: "lake", season: "autumn", hour: 12, quality: "pixel" });
-  const tokyo = { skyline: "JP/Tokyo", at: "35.69,139.69", zone: "Asia/Tokyo" };
-  add("skyline-tokyo", { ...tokyo, view: "lake", season: "autumn", hour: 23 });
   // The sky over a place with no painting: by day, at sunset, a dark night with its stars, rain, and northern lights.
-  const town = { view: "sky", skyline: "", season: "summer" };
+  const town = { view: "sky", bigcity: "", season: "summer" };
   add("sky-day", { ...town, hour: 13 });
   add("sky-sunset", { ...town, hour: 21.6 });
   add("sky-night", { view: "sky", hour: 1, date: "2026-08-12", land: "flat" });
   add("sky-rain", { ...town, hour: 14, weather: "rain" });
   add("sky-aurora", { view: "sky", season: "winter", hour: 23 });
-  // The painted skyline of a city under its real sky: over water by day, in rain, and with its lit tower at night.
-  const autumn = { view: "sky", date: "2026-10-15" };
-  const hudson = { skyline: "US/New York", at: "40.71,-74.01", zone: "America/New_York" };
-  const seine = { skyline: "FR/Paris", at: "48.85,2.35", zone: "Europe/Paris" };
-  add("sky-new-york", { ...autumn, ...hudson, hour: 12.5 });
-  add("sky-new-york-rain", { ...autumn, ...hudson, hour: 14, weather: "rain" });
-  add("sky-paris-night", { ...autumn, ...seine, hour: 21.5 });
   // The painted globe: day, night, winter with the lights of the poles, and on a phone.
   add("globe-day", { globe: "", hour: 12 });
   add("globe-night", { globe: "", hour: 0.5 });
@@ -457,6 +440,13 @@ function getPageCases() {
   const tropics = { climate: "tropical", hour: 12, ...withMenu };
   const phone = { size: "512,1108" };
   const phoneOnItsSide = { size: "844,390" };
+  const berlin = {
+    view: "sky",
+    bigcity: "DE/Berlin",
+    at: "52.52,13.41",
+    zone: "Europe/Berlin",
+    menu: "on",
+  };
   return [
     { name: "climate-mild-menu", values: { climate: "mild", hour: 12, menu: "on", keys: "2,h" } },
     // Snow never falls in the tropics, so the sky stays clear.
@@ -506,6 +496,9 @@ function getPageCases() {
       ...phoneOnItsSide,
       values: { globe: "", hour: 12, ...withMenu },
     },
+    // A city with no painting of its own: its sky, and the line that says so.
+    { name: "no-postcard", values: { ...berlin, date: "2026-10-15", hour: 12.5 } },
+    { name: "no-postcard-night-phone", ...phone, values: { ...berlin, hour: 22 } },
     // The way from the globe into the place (see ?transition= in after-load.js).
     { name: "globe-sink-start", values: { season: "winter", hour: 12, transition: 1.5 } },
     { name: "globe-sink-night", values: { season: "autumn", hour: 23, transition: 1.9 } },

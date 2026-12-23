@@ -3,7 +3,7 @@
 // Every place in it is a whole pixel of the grid, counted from the top left. u is the same place in units.
 
 import { CYCLE, FAMILY, KIND, LAYER, LAYER_SIZE } from "./numbers.js";
-import { CITY, FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "../engine/shader-sky.js";
+import { FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "../engine/shader-sky.js";
 import { TOOLS } from "../engine/shader-tools.js";
 import { WIND_POINTS } from "../engine/wind.js";
 
@@ -49,12 +49,6 @@ ${SKY_PARTS}vec3 skyAt(ivec2 p, vec2 u) {
 `;
 
 const LAND = `
-const float uCityPixels = 2.0;
-${CITY}// The city at a pixel. Its alpha is 0 where there is none, or where the forest hides it.
-vec4 cityBehind(ivec2 p, uint far) {
-  if (!uHasCity || p.y < 0 || (far > 0u && kindOf(look(far)) != MOUNTAIN)) return vec4(0.0);
-  return cityAt((vec2(p) + 0.5) / float(uUnit));
-}
 uniform vec3 uMist;
 uniform float uMistAmount, uFog, uRain, uSnow, uHail, uFlash;
 ${FOG_RISE}// The middle rows of the 2 banks of mist, in units.
@@ -168,9 +162,7 @@ float ringsAt(vec2 u, float near) {
 // pixels would jump to the side row by row.
 vec3 mirrorPixel(ivec2 q, vec3 water, uint mirror) {
   uint far = farAt(q);
-  vec3 c = far > 0u ? look(family(far, mirror)).rgb : water;
-  vec4 city = cityBehind(q, far);
-  return mix(c, city.rgb, city.a * (0.62 - 0.16 * float(mirror)));
+  return far > 0u ? look(family(far, mirror)).rgb : water;
 }
 vec3 mirrorAt(vec2 q, vec3 water, uint mirror) {
   if (!uFine) return mirrorPixel(ivec2(round(q)), water, mirror);
@@ -415,11 +407,6 @@ void main() {
       // The shine of a low sun flows over the ridge.
       c = mix(c, uGlow, soften(0.5 * uBeams * uLowSun * exp(-length(u - uDisc.xy) / 34.0), 6.0, p));
       c = mix(c, uMist, mistAt(u, p));
-      if (fog > 0.0) c = mix(c, uMist, fog * fogAt(u, true, false, false));
-    }
-    vec4 city = cityBehind(p, far);
-    if (city.a > 0.0) {
-      c = mix(city.rgb, uMist, mistAt(u, p));
       if (fog > 0.0) c = mix(c, uMist, fog * fogAt(u, true, false, false));
     }
     if (kind == SMOKE) c = mix(c, own.rgb, 0.09 * (1.0 + float(number & 7u)));

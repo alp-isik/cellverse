@@ -84,7 +84,6 @@ export function makeWholeScreen(card, { skyRow, hasPuppets }) {
     isWaterReady: () => waterPainter !== null,
     setPalettes: (bytes, width) => setColors("uPalettes", bytes, width),
     setPuppetColors: (bytes, width) => setColors("uPuppetColors", bytes, width),
-    setCity: (city) => tools.setCity(city),
     setValues: (values) => setValues(getPainters(), values),
     drawClouds,
     keepPicture: (options) => tools.shower.keepPicture(options),

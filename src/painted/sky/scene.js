@@ -1,7 +1,6 @@
 // The sky over a place as a scene, like makeScene in lake-engine/scene.js: one program paints it all (shader.js). It has the clouds
 // of all views, see engine/cloud-maker.js.
 
-import { makeCityTextures } from "../engine/city-textures.js";
 import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
 import { getHour } from "../engine/colors.js";
 import { FADE_SECONDS, makePrograms, makeShower, openCanvas } from "../engine/graphics.js";
@@ -16,11 +15,9 @@ import {
 import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { CORNERS, SHOW } from "../engine/shader-tools.js";
 import { LENS, getStarValues, sendStars } from "../engine/star-sky.js";
-import { getCityPlace, getTowerLight } from "../views/sky/places.js";
 import { HORIZON, SKY_VIEW } from "./shader.js";
 
 const SLOTS = { picture: 0, old: 1 };
-const CITY_SLOTS = { picture: 2, mask: 3 };
 const WIDTH = 640;
 const SUN_RADIUS = 13;
 const LOW_SUN_RADIUS = 9;
@@ -79,7 +76,6 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
   const empty = gl.createVertexArray();
   const clouds = makeCloudMaker(gl, [cloudPainter, cloudShaper], HORIZON);
   const stars = sendStars(gl);
-  const setCity = makeCityTextures(gl, CITY_SLOTS);
   gl.useProgram(painter.program);
   gl.uniform2i(painter.at("uSize"), grid.width, grid.height);
   const wholeNumbers = {
@@ -88,8 +84,6 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
     uFine: unit > 1 ? 1 : 0,
     uClouds: clouds.slot,
     uStars: stars,
-    uCity: CITY_SLOTS.picture,
-    uCityMask: CITY_SLOTS.mask,
   };
   for (const [name, value] of Object.entries(wholeNumbers)) {
     gl.uniform1i(painter.at(name), value);
@@ -130,18 +124,6 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
     }
   }
 
-  // The painted skyline, for a city that has one. It is null while its pictures are on their way.
-  function getCity({ city, season, litWindows }, { left, width }) {
-    setCity(city);
-    return {
-      uCityPlace: [left, view.city.foot, width, 0],
-      uCityHaze: view.city.haze,
-      uCityLit: litWindows,
-      uCityCame: city?.came ?? 0,
-      uCitySeason: [season.turned, season.fallen, season.snow],
-    };
-  }
-
   function draw(state) {
     const { sky, weather, season, sight, place, cut } = state;
     updateFade(state);
@@ -161,9 +143,6 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
     );
     const seed = getSeed(place);
     const town = getTownSize(sight.people);
-    const hasCity = sight.skyline !== null;
-    const cityPlace = getCityPlace(sight.skyline);
-    const hasWater = (hasCity ? cityPlace.hasWater : undefined) ?? sight.hasWater;
     gl.useProgram(painter.program);
     setValues({
       ...getSkyValues(state, hour),
@@ -173,23 +152,15 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
       ...discs,
       uMistAmount: clamp(getMistAmount(state, hour)),
       ...getStarValues(state, view, { row: HORIZON, pixels: unit }),
-      uLand: [sight.hills, sight.trees, season.snow, hasWater ? 1 : 0],
+      uLand: [sight.hills, sight.trees, season.snow, sight.hasWater ? 1 : 0],
       uDry: season.dry,
       uIce: season.ice,
       uTown: [
-        hasCity ? cityPlace.left + cityPlace.width / 2 : 400 + 60 * Math.sin(seed),
-        hasCity ? cityPlace.width * 0.45 : 40 + 170 * town,
+        400 + 60 * Math.sin(seed),
+        40 + 170 * town,
         town,
         town > 0 ? hour.lamp * (0.35 + 0.65 * hour.night) : 0,
       ],
-      uHasCity: hasCity,
-      ...getCity(state, cityPlace),
-      ...getTowerLight(cityPlace, { clock: state.clock, night: hour.night }),
-      // The wind breaks the image in the water.
-      uCityMirror:
-        hasCity && hasWater ? view.city.mirror * (1 - 0.3 * Math.min(2, weather.wind)) : 0,
-      // The light of the town on the clouds is in heavenAt.
-      uCityGlow: [0, 1, 0],
       uSeed: seed,
       uPathColor: toLight(hour.light),
     });

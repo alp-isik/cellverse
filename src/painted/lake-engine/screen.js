@@ -1,7 +1,6 @@
 // Shows the numbers of a frame with the graphics card (WebGL 2). The numbers are textures, and the colors of the hour
 // are one small texture, so a new hour changes 256 x 256 colors and not a million pixels.
 
-import { makeCityTextures } from "../engine/city-textures.js";
 import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
 import { CORNERS, SHOW } from "../engine/shader-tools.js";
@@ -11,7 +10,6 @@ import { sendStars } from "../engine/star-sky.js";
 const TABLE_SIZE = 256;
 // The slots of the finished picture and of the one before it, after the ones of the numbers.
 const SHOW_SLOTS = { picture: 8, old: 9 };
-const CITY_SLOTS = { picture: 10, mask: 11 };
 
 // horizon: the row where the sky ends, in units.
 export async function createScreen(canvas, grid, horizon) {
@@ -37,9 +35,6 @@ export async function createScreen(canvas, grid, horizon) {
   names.forEach((name, i) => gl.uniform1i(paint.at(name), i));
   gl.uniform1i(paint.at("uClouds"), clouds.slot);
   gl.uniform1i(paint.at("uStars"), sendStars(gl));
-  gl.uniform1i(paint.at("uCity"), CITY_SLOTS.picture);
-  gl.uniform1i(paint.at("uCityMask"), CITY_SLOTS.mask);
-  const setCity = makeCityTextures(gl, CITY_SLOTS);
   gl.uniform2i(paint.at("uSize"), grid.width, grid.height);
   gl.uniform1i(paint.at("uUnit"), grid.unit);
   gl.uniform1i(paint.at("uMargin"), grid.margin);
@@ -178,7 +173,6 @@ export async function createScreen(canvas, grid, horizon) {
     setNumbers,
     setNear,
     setTable,
-    setCity,
     setValues,
     setPlaces,
     keepPicture: shower.keepPicture,

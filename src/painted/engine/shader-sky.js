@@ -1,5 +1,5 @@
 // The sky and what is in the air, for the programs of all painted views: the light, the moon, the northern lights, the deck of
-// clouds, fog, rain and snow, and the city far away.
+// clouds, fog, rain and snow.
 
 import { CLOUDS_OVER } from "./cloud-shaders.js";
 import { STAR_SKY } from "./star-sky.js";
@@ -36,49 +36,6 @@ float risenFog(vec2 u) {
   vec2 at = vec2((downwind(u.x) - uTime * 7.0) / 62.0, u.y / 26.0 + uTime * 0.12);
   float bank = 0.6 * noise(at) + 0.28 * noise(at * 2.3 + 9.0) + 0.12 * noise(at * 5.1) - 0.5;
   return uFog * smoothstep(top - 0.08, top + 0.3, u.y / 360.0 + 0.42 * bank);
-}
-`;
-
-// The painted city far away: the strip of its houses, and where it stands. uCityPlace: its left end, the row of its foot, how wide
-// it is and how far away. uCityHaze: how much air lies before it. uCityLit: how many windows are lit, and uCityCame:
-// how much of the city is there already, both from 0 to 1.
-export const CITY = `uniform sampler2D uCity, uCityMask;
-uniform bool uHasCity;
-uniform vec4 uCityPlace;
-uniform float uCityHaze, uCityLit, uCityCame;
-// The season of its trees and roofs: how many leaves are yellow, how many have fallen, and how much snow lies, from 0 to 1.
-uniform vec3 uCitySeason;
-// The city at a place of the picture, in the light of the hour and in its haze: its alpha is 0 where there is none.
-vec4 cityAt(vec2 u) {
-  vec2 size = vec2(textureSize(uCity, 0));
-  vec2 at = vec2((u.x - uCityPlace.x) / uCityPlace.z, 1.0 - (uCityPlace.y - u.y) / (uCityPlace.z * size.y / size.x));
-  if (at != clamp(at, 0.0, 1.0) || random(ivec2(floor(u * uCityPixels))) >= uCityCame) return vec4(0.0);
-  // One pixel of the picture is one of the painting, or a mean of some.
-  float smaller = max(0.0, log2(size.x / (uCityPlace.z * uCityPixels)));
-  vec4 city = textureLod(uCity, at, smaller);
-  if (city.a < 0.5) return vec4(0.0);
-  vec4 mask = textureLod(uCityMask, at, 0.0);
-  vec3 c = city.rgb;
-  float light = dot(c, vec3(0.3, 0.59, 0.11));
-  bool isTree = c.g > c.r * 1.04 && c.g > c.b * 1.3;
-  if (isTree) c = mix(mix(c, light * vec3(1.6, 1.15, 0.4), 0.7 * uCitySeason.x), light * vec3(0.95, 0.82, 0.72), 0.85 * uCitySeason.y);
-  // Snow lies on the trees, on the roofs of tiles, and on all that has only the sky over it.
-  if (uCitySeason.z > 0.0) {
-    bool isRoof = c.r > c.g * 1.3 && c.r > 0.4;
-    bool isTop = textureLod(uCity, at - vec2(0.0, 3.0 / size.y), smaller).a < 0.5;
-    if (isTree || isRoof || isTop) c = mix(c, vec3(0.86, 0.9, 0.97) * (0.55 + 0.6 * light), uCitySeason.z * (isTop ? 0.9 : 0.72));
-    light = dot(c, vec3(0.3, 0.59, 0.11));
-  }
-  vec3 low = uBands[6] / max(0.2, dot(uBands[6], vec3(0.3, 0.59, 0.11)));
-  c = mix(c, light * low, 0.55 * uLowSun);
-  c = mix(c, mix(c, vec3(light), 0.5) * 0.9, uCover);
-  c = mix(c, light * vec3(0.17, 0.2, 0.36) + vec3(0.01, 0.015, 0.04), uNight);
-  c = mix(c, uBands[7], clamp(uCityHaze * (0.62 + 0.76 * mask.g) + 0.14 * uLowSun + 0.2 * uCover, 0.0, 0.94) * (1.0 - 0.45 * uNight));
-  // Each window has an hour of its own. A lit one shines through the air.
-  float own = random(ivec2(at * size / 3.0));
-  float dark = clamp(1.6 * uNight + 0.5 * uLowSun + 0.35 * uCover, 0.0, 1.0);
-  if (mask.r > 0.5 && own < uCityLit) c = mix(c, mix(vec3(1.0, 0.76, 0.42), vec3(0.95, 0.93, 0.86), step(0.8, random(ivec2(at * size / 3.0) + 9))), dark * (1.0 - 0.5 * uCityHaze));
-  return vec4(c, 1.0);
 }
 `;
 

@@ -11,8 +11,6 @@ export const savanna = {
   // A narrow screen shows the part around this column: who sits under the tree, and the water hole.
   focus: 290,
   horizon: 230,
-  // A big city stands on the horizon, on this row.
-  city: { left: 170, foot: 231, width: 250, away: 44, haze: 0.5 },
   air: [0.45, 0.6, 0.72, 26],
   fogReach: 0.16,
   skyFog: 0.9,

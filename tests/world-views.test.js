@@ -134,12 +134,11 @@ const RIGHT = [
 ];
 const rightPlaces = RIGHT.flatMap(([view, names]) => names.map((name) => ({ name, view })));
 
-// The cities with a painted skyline and no true painting of their land.
+// Big cities with no painting of their own, and no true painting of their land.
 // prettier-ignore
 const SKY_CITIES = [
-  ["Bangkok", "bangkok"], ["Beijing", "beijing"], ["Berlin", "berlin"], ["Buenos Aires", "buenos-aires"], ["Chicago", "chicago"], ["Delhi", "delhi"],
-  ["Dubai", "dubai"], ["Jakarta", "jakarta"], ["Johannesburg", "johannesburg"], ["Lima", "lima"], ["Los Angeles", "los-angeles"], ["Mexico City", "mexico-city"],
-  ["Moscow", "moscow"], ["Shanghai", "shanghai"],
+  "Bangkok", "Beijing", "Berlin", "Buenos Aires", "Chicago", "Delhi", "Dubai", "Jakarta", "Johannesburg", "Lima", "Los Angeles",
+  "Mexico City", "Moscow", "Shanghai", "Warsaw",
 ];
 
 describe("the view of a place", () => {
@@ -149,16 +148,9 @@ describe("the view of a place", () => {
     }
   }, 60000);
 
-  it.each(SKY_CITIES)("is the sky with its own skyline in %s", async (name, id) => {
+  it.each(SKY_CITIES)("is the real sky in %s", async (name) => {
     await goTo(name);
-    const { view, sight } = getWorldAt("2026-10-15T12:00Z");
-    expect(view).toBe("sky");
-    expect(sight.skyline).toBe(id);
-  });
-
-  it("is the sky with no skyline in a city that has none", async () => {
-    await goTo("Warsaw");
-    expect(getWorldAt("2026-10-15T12:00Z").sight.skyline).toBe(null);
+    expect(getWorldAt("2026-10-15T12:00Z").view).toBe("sky");
   });
 
   it.each(rightPlaces)("is $view in $name", async ({ name, view }) => {

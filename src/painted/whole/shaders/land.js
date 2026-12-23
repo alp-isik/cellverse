@@ -1,7 +1,6 @@
 // Paints everything that stands still: the big painting in the light of the hour, with its season, the wind in its
 // leaves, and its water. It also writes how far each pixel is, so a figure can walk behind a rock.
 
-import { CITY } from "../../engine/shader-sky.js";
 import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
@@ -12,7 +11,6 @@ const STREET_LAMPS = 24;
 // stands, which is the same for every view. A Windows PC takes about 4 seconds to compile each one, and does it at the same time.
 export const getLandProgram = (water) => `${COMMON}
 #define IS_WATER ${water === null ? 0 : 1}
-const float uCityPixels = 2.4;
 out vec4 color;
 // painting: noon in summer. bare: the same place with no leaves, or in the dry season. mask: material, depth, snow. more: see tools/painted/.
 uniform sampler2D uPainting, uBare, uMask, uMore;
@@ -74,9 +72,6 @@ uniform float uGreenShine;
 // The program of the water is not there yet: the land shows the water as it is painted, with so much ice on it.
 uniform bool uIsWaterStill;
 uniform float uStillIce;
-${CITY}
-// How clear the city is in the water under it, from 0 to 1.
-uniform float uCityMirror;
 ${SKY}
 ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uScale) - 1); }
 // What the water of the view paints.
@@ -307,17 +302,12 @@ void main() {
     float lod = uFine ? 4.0 : 2.7;
     likeAround = clamp(lightness(textureLod(uPainting, here, lod).rgb) / max(0.05, lightness(textureLod(uPainting, there, lod).rgb)), 0.6, 1.0);
   }
-  // The city stands before the sky and before the land that is farther away, and nearer land hides its foot.
-  // Trees and bushes at its foot make that line uneven.
-  bool isBehind = kind == SKY || mask.g > uCityPlace.w + 0.03 * (noise(vec2(u.x / 2.3, 9.0)) - 0.5);
-  vec4 city = uHasCity && isBehind ? cityAt(u) : vec4(0.0);
-  if (kind == SKY || city.a > 0.0) {
+  if (kind == SKY) {
 #if IS_WATER
     discard;
 #else
-    // Clouds pass behind it.
-    gl_FragDepth = city.a > 0.0 ? uCityPlace.w : 1.0;
-    vec3 c = city.a > 0.0 ? city.rgb : skyAt(p, u);
+    gl_FragDepth = 1.0;
+    vec3 c = skyAt(p, u);
     if (uFog > 0.0) c = mix(c, uMist, risenFog(u) * uSkyFog);
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
@@ -353,11 +343,6 @@ void main() {
   vec3 c;
 #if IS_WATER
     c = inShade(waterAt(p, u, day, more, mean), u);
-    if (uHasCity && uCityMirror > 0.0 && kind == WATER && u.y > uCityPlace.y) {
-      float down = u.y - uCityPlace.y;
-      vec4 image = cityAt(vec2(u.x + (noise(vec2(u.x * 0.09, down * 1.4 - uTime * 0.8)) - 0.5) * down * 0.5, uCityPlace.y - down * 0.94));
-      c = mix(c, image.rgb, image.a * uCityMirror * smoothstep(0.3, 0.62, noise(vec2(u.x * 0.2, down * 1.7 - uTime * 0.6)) + 0.2));
-    }
 #else
     if (!isBare) day = inSeason(day, kind, more.g, u, mask.g);
     if (isFluid(kind)) day = mix(day, vec3(0.72, 0.79, 0.86) * (0.7 + 0.5 * lightness(day)), 0.8 * uStillIce);

@@ -1,8 +1,8 @@
 // The sky view in one program: the sky of all painted views (engine/shader-sky.js) with its real stars, then clouds, then a low
-// dark line of land with the painted skyline of its city or the lights of its town, and the weather in front of it.
+// dark line of land with the lights of its town, and the weather in front of it.
 // Places are in units (640 x 360), from the top left.
 
-import { CITY, FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "../engine/shader-sky.js";
+import { FALLING_WEATHER, FOG_RISE, SKY_PARTS, SKY_VALUES } from "../engine/shader-sky.js";
 import { TOOLS } from "../engine/shader-tools.js";
 import { WIND_POINTS } from "../engine/wind.js";
 
@@ -32,15 +32,6 @@ ${SKY_VALUES}
 ${FOG_RISE}
 ${SKY_PARTS}
 ${FALLING_WEATHER}
-const float uCityPixels = 2.0;
-${CITY}
-// How clear the city is in the water before it, from 0 to 1.
-uniform float uCityMirror;
-// A landmark that has light of its own at night: its column, its half width at its foot, and the heights over the ground where
-// its light begins and ends. uTowerShine: how strong it is, from 0 to 1.
-uniform vec4 uTower;
-uniform vec3 uTowerColor;
-uniform float uTowerShine;
 const float LEVEL = ${HORIZON}.0;
 
 // ---- The northern lights
@@ -125,11 +116,6 @@ float housesAt(float x) {
   if (uTown.z < 0.42) return 0.0;
   float cell = floor(x / 6.5);
   ivec2 id = ivec2(int(cell), int(uSeed * 17.0) + 5);
-  if (uHasCity) {
-    // Beside the painted skyline the low houses of the suburbs go on, fewer and fewer.
-    float beside = max(uCityPlace.x - x, x - uCityPlace.x - uCityPlace.z);
-    return random(id) < 0.95 * exp(-max(0.0, beside) / 70.0) ? 2.4 + 4.6 * random(id + 21) * exp(-max(0.0, beside) / 50.0) : 0.0;
-  }
   float share = townShare(cell * 6.5 + 3.2);
   if (random(id) > share * 1.25 - 0.12) return 0.0;
   float tall = random(id + 21);
@@ -186,41 +172,14 @@ vec3 waterAt(ivec2 p, vec2 u, float shore) {
   return c;
 }
 
-// Where the painted skyline stands, from 0 beside it to 1.
-float inCity(float x) {
-  if (!uHasCity) return 0.0;
-  return smoothstep(0.0, 15.0, min(x - uCityPlace.x, uCityPlace.x + uCityPlace.z - x));
-}
-// The painted skyline. The ground falls away at both of its ends, so they sink behind the trees and nothing is cut off.
-vec4 cityOver(vec2 u, float share) {
-  if (share <= 0.0) return vec4(0.0);
-  vec4 city = cityAt(vec2(u.x, u.y - 9.0 * (1.0 - share)));
-  // When the sun is low, only the sky has light, and before the sun the city is a dark shape.
-  float behind = uLowSun * (1.0 - uNight) * (0.42 + 0.34 * exp(-abs(u.x - uDisc.x) / 170.0));
-  vec3 c = city.rgb;
-  // Under a covered sky it is darker than the clouds, and more so when it rains.
-  c *= 1.0 - (0.12 * uCover + 0.18 * uRain) * (1.0 - uNight);
-  c = mix(c, uBands[3] * vec3(0.3, 0.27, 0.34), behind);
-  // A tower in its own light.
-  float over = uCityPlace.y - u.y;
-  if (uTowerShine > 0.0 && over > uTower.z) {
-    float away = abs(u.x - uTower.x) / mix(uTower.y, 1.8, smoothstep(uTower.z, uTower.w, over));
-    c = mix(c, uTowerColor * (0.75 + 1.1 * dot(c, vec3(0.3, 0.59, 0.11))), 0.85 * step(away, 1.0) * uTowerShine);
-  }
-  return vec4(c, city.a);
-}
-
 void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = (vec2(p) + 0.5) / float(uUnit);
   bool hasWater = uLand.w > 0.5;
   float ridge = LEVEL + 1.5 - uLand.x * 62.0 * pow(hillsAt(u.x, 190.0), 1.5) - 3.0 * hillsAt(u.x + 90.0, 60.0);
   float shore = LEVEL + 5.0;
-  float share = inCity(u.x);
-  // A city stands on level ground, and the trees at its foot are in its painting.
-  float level = uHasCity ? smoothstep(-90.0, 6.0, min(u.x - uCityPlace.x, uCityPlace.x + uCityPlace.z - u.x)) : 0.0;
-  float middle = mix(LEVEL + 4.0 - (3.0 + 12.0 * uLand.x) * hillsAt(u.x + 400.0, 130.0), uCityPlace.y, level);
-  float middleTop = middle - max(treesAt(u.x, 3.4, 5.6, 3.0), housesAt(u.x)) * (1.0 - share);
+  float middle = LEVEL + 4.0 - (3.0 + 12.0 * uLand.x) * hillsAt(u.x + 400.0, 130.0);
+  float middleTop = middle - max(treesAt(u.x, 3.4, 5.6, 3.0), housesAt(u.x));
   float front = (hasWater ? 350.0 : 333.0) - 11.0 * hillsAt(u.x + 900.0, 240.0);
   // Grass and bushes stand up before the sky in front of us.
   float blade = noise(vec2(u.x * 1.9 + 1.4 * windAt(u.x) * sin(uTime * 1.7 + u.x * 0.09), 5.0));
@@ -235,14 +194,6 @@ void main() {
     c = landColor(grass * (0.24 + 0.28 * grain), 1.0, white);
   } else if (hasWater && u.y > shore) {
     c = waterAt(p, u, shore);
-    if (uCityMirror > 0.0) {
-      // The city stands on its head in it, broken by the waves.
-      float down = u.y - shore;
-      float wave = noise(vec2(u.x * 0.09, down * 1.4 - uTime * 0.8)) - 0.5;
-      vec2 at = vec2(u.x + wave * (2.0 + down * 0.4), uCityPlace.y - down * 0.94);
-      vec4 image = cityOver(at, inCity(at.x));
-      c = mix(c, image.rgb * mix(vec3(0.8, 0.86, 0.94), vec3(1.0), uNight), image.a * uCityMirror * smoothstep(0.25, 0.6, noise(vec2(u.x * 0.2, down * 1.7 - uTime * 0.6)) + 0.2) * smoothstep(46.0, 6.0, down));
-    }
     if (uIce > 0.0) {
       float floe = noise(vec2(u.x / 26.0, u.y / 2.6)) * 0.7 + noise(vec2(u.x / 7.0, u.y / 1.2)) * 0.3;
       float drift = smoothstep(0.35, 0.75, noise(vec2(u.x / 40.0 + 9.0, u.y / 3.0)));
@@ -258,28 +209,24 @@ void main() {
     vec3 ground = grass * mix(0.55, 0.62 + 0.4 * strip, field) * (0.8 + 0.4 * grain);
     c = landColor(ground, 0.42 + 0.4 * field, uLand.z * mix(0.45, 1.0, smoothstep(0.0, 4.0, u.y - middle)));
     // The windows of the houses.
-    if (uTown.w > 0.0 && housesAt(u.x) > 4.0 && share <= 0.0 && u.y < middle - 0.8) {
+    if (uTown.w > 0.0 && housesAt(u.x) > 4.0 && u.y < middle - 0.8) {
       ivec2 window = ivec2(int(floor(u.x / 1.5)), int(floor(u.y / 2.0)));
       vec2 inside = vec2(fract(u.x / 1.5), fract(u.y / 2.0));
       int turn = int(floor(uTime / 67.0 + random(window + 5) * 30.0));
       if (inside.x > 0.3 && inside.y > 0.35 && random(window + ivec2(turn * 7, 3)) < 0.3) c = mix(c, mix(vec3(1.0, 0.7, 0.36), vec3(0.86, 0.92, 1.0), step(0.8, random(window + 2))), uTown.w * 0.85);
     }
   } else {
-    vec4 city = cityOver(u, share);
-    c = city.rgb;
-    if (city.a <= 0.0) c = heavenAt(p, u);
-    c = boltAt(c, vec2(u.x, u.y * 0.62));
+    c = boltAt(heavenAt(p, u), vec2(u.x, u.y * 0.62));
     // A far shower hangs under the deck as a grey veil.
     if (uRain > 0.0) c = mix(c, uDeckDark * 1.1, 0.4 * uRain * smoothstep(0.45, 0.8, noise(vec2((u.x - u.y * uSlant) / 74.0 - uBlown * 0.03, 3.0))) * smoothstep(150.0, LEVEL, u.y));
-    if (city.a > 0.0) c = city.rgb;
-    else if (u.y > ridge) c = landColor(mix(grass, vec3(0.32, 0.32, 0.36), uLand.x) * 0.8, 0.16, uLand.z * smoothstep(0.0, 26.0, LEVEL - u.y));
+    if (u.y > ridge) c = landColor(mix(grass, vec3(0.32, 0.32, 0.36), uLand.x) * 0.8, 0.16, uLand.z * smoothstep(0.0, 26.0, LEVEL - u.y));
   }
   if (uTown.w > 0.0 && u.y > middle - 60.0 && u.y < middle + 9.0) {
     vec3 lamps = lampsAt(u, middle + 0.3, 0.0) + lampsAt(u, middle + 0.3, 1.0) * (hasWater ? 0.0 : 1.0);
     c += lamps * uTown.w;
-    // A mast with a red light, for the pilots. A painted city has its own.
+    // A mast with a red light, for the pilots.
     vec2 mast = vec2(uTown.x + uTown.y * 0.7, LEVEL - 9.0 - 16.0 * uTown.z);
-    if (!uHasCity && uTown.z > 0.2) c += vec3(1.0, 0.12, 0.08) * uTown.w * smoothstep(0.0, 0.5, sin(uTime * 1.9)) * exp(-length(u - mast) / 0.9);
+    if (uTown.z > 0.2) c += vec3(1.0, 0.12, 0.08) * uTown.w * smoothstep(0.0, 0.5, sin(uTime * 1.9)) * exp(-length(u - mast) / 0.9);
   }
   // Mist lies on the fields in the morning, and fog takes the land first.
   float low = exp(-pow((u.y - LEVEL - 8.0) / 15.0, 2.0)) * clamp(noise(vec2(downwind(u.x) / 80.0 - uTime * 0.012, u.y / 16.0)) * 2.2 - 0.6, 0.0, 1.0);

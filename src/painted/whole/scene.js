@@ -52,8 +52,8 @@ const SHADOW_SPEED = 0.012;
 // How long the lens is for the clouds, in units. A low strip of sky shows more of them.
 const LENS = 480;
 
-// Where a far city stands when the view does not say it: nowhere.
-const NO_CITY = { left: 0, foot: 0, width: 1, away: 45, haze: 0, mirror: 0 };
+// The clouds over a view that is not in a city.
+const NO_CITY_GLOW = [0, 1, 0];
 
 // Where the sun or the moon stands in the picture of a view that looks to a real place on the compass: { middle: the direction of its
 // middle column, wide: how much of the horizon it shows }, in degrees. Behind us and high up it is not in the picture.
@@ -237,8 +237,7 @@ export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, sig
   }
 
   function draw(state) {
-    const { sky, weather, season, cut, strike, city } = state;
-    const cityPlace = { ...NO_CITY, ...view.city, ...city?.places[view.id] };
+    const { sky, weather, season, cut, strike } = state;
     const isOtherPlace = updateFade(state);
     // Seconds of a day: small numbers, so the graphics card counts them right.
     const time = state.time - Math.floor(state.time / DAY_SECONDS) * DAY_SECONDS;
@@ -273,7 +272,6 @@ export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, sig
     };
     const own = life.draw(now);
     const beam = view.lighthouse ? getLighthouse(view, stage, now) : null;
-    screen.setCity(city);
     const lamps = [...view.lamps, ...(own.lamps ?? [])].map((lamp) => [
       lamp.x,
       lamp.y,
@@ -304,15 +302,7 @@ export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, sig
         state.carried.away * SHADOW_SPEED,
         weather.clouds,
       ],
-      uCityGlow: view.cityGlow
-        ? getCityGlow({ ...state, city: {} }, view.cityGlow, hour)
-        : getCityGlow(state, cityPlace, hour),
-      uHasCity: city !== null && view.city !== undefined,
-      uCityPlace: [cityPlace.left, cityPlace.foot, cityPlace.width, getDepth(cityPlace.away)],
-      uCityHaze: cityPlace.haze,
-      uCityMirror: cityPlace.mirror ?? 0,
-      uCityLit: state.litWindows,
-      uCityCame: city?.came ?? 0,
+      uCityGlow: view.cityGlow ? getCityGlow(view.cityGlow, hour, sky.hour) : NO_CITY_GLOW,
       uGrassWaves: 0,
       uSandDrift: 0,
       uHeat: 0,

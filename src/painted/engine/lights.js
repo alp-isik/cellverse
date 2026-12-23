@@ -153,10 +153,28 @@ export function getCloudValues({ sky, weather, time, carried }, hour, disc, { ro
   };
 }
 
-// The light of a city on the clouds over it, for uCityGlow. place: { left, width }, where it stands.
-export function getCityGlow({ city, litWindows }, { left, width }, hour) {
-  const strength =
-    city === null ? 0 : (city.came ?? 1) * hour.night * hour.lamp * (0.4 + 0.6 * litWindows);
+// How many of the windows of a city are lit, from 0 to 1, as [hour, share]: most in the evening, few in the dead of the night.
+const LIT_WINDOWS = [
+  [0, 0.34],
+  [2, 0.14],
+  [4.5, 0.1],
+  [6.5, 0.36],
+  [9, 0.2],
+  [16, 0.3],
+  [19, 0.72],
+  [21.5, 0.78],
+  [24, 0.34],
+];
+
+export function getLitWindows(clock) {
+  const next = LIT_WINDOWS.findIndex(([hour]) => hour > clock);
+  const [[from, few], [to, many]] = [LIT_WINDOWS[next - 1], LIT_WINDOWS[next]];
+  return few + ((many - few) * (clock - from)) / (to - from);
+}
+
+// The light of a city on the clouds over it, for uCityGlow. place: { left, width }, where it stands. clock: the hour of the day.
+export function getCityGlow({ left, width }, hour, clock) {
+  const strength = hour.night * hour.lamp * (0.4 + 0.6 * getLitWindows(clock % 24));
   return [left + width / 2, width * 0.8, strength];
 }
 

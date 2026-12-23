@@ -13,8 +13,6 @@ export const steppe = {
   // A narrow screen shows the part around this column: the lone tree, the road and the poles.
   focus: 330,
   horizon: 257,
-  // A big city lies on the plain before the far mountain.
-  city: { left: 5, foot: 259, width: 175, away: 34, haze: 0.4 },
   air: [0.6, 0.62, 0.7, 22],
   fogReach: 0.2,
   skyFog: 0.92,

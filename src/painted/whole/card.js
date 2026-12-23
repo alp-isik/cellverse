@@ -2,7 +2,6 @@
 // and birds. To compile the programs takes a Windows PC seconds, so the views share them, and the next view only brings its art
 // (see screen.js).
 
-import { makeCityTextures } from "../engine/city-textures.js";
 import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
 import { HEIGHT, WIDTH } from "../engine/grid.js";
@@ -26,8 +25,6 @@ const PICTURES = [
   "uSheet",
   "uFigures",
   "uPalettes",
-  "uCity",
-  "uCityMask",
   "uPuppets",
 ];
 const SHOW_SLOTS = { picture: PICTURES.length, old: PICTURES.length + 1 };
@@ -115,7 +112,6 @@ function makeCard(quality, canvas) {
       shower,
       clouds: makeCloudMaker(gl, cloudPrograms),
       starSlot: sendStars(gl),
-      setCity: makeCityTextures(gl, { picture: SLOTS.uCity, mask: SLOTS.uCityMask }),
       spriteList: makeSpriteList(),
       noList: gl.createVertexArray(),
     };

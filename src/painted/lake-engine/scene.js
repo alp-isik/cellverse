@@ -9,7 +9,6 @@ import { FADE_SECONDS } from "../engine/graphics.js";
 import { WIDTH, makeGrid } from "../engine/grid.js";
 import { makeLand } from "./land.js";
 import {
-  getCityGlow,
   getCloudValues,
   getDiscs,
   getLamps,
@@ -204,20 +203,6 @@ export async function makeScene(view, art, { quality, canvas }) {
     });
   }
 
-  // The city on the far shore, or null.
-  function updateCity({ city, litWindows }) {
-    screen.setCity(city);
-    const { left, foot, width, away, haze } = { ...view.city, ...city?.places[view.id] };
-    return {
-      uHasCity: city !== null,
-      uCityPlace: [left, foot, width, away],
-      uCityHaze: haze,
-      uCityLit: litWindows,
-      uCityCame: city?.came ?? 0,
-      uCityGlow: getCityGlow({ city, litWindows }, { left, width }, hour),
-    };
-  }
-
   // Draws one frame. state:
   // - sky: the hour, the sun, the moon and the colors, see getPaintedSky in painted-state.js.
   // - season: the time of the year as numbers (see getSeason in season.js). clock: the hour for everybody who lives there.
@@ -226,7 +211,6 @@ export async function makeScene(view, art, { quality, canvas }) {
   // - time: the world clock in seconds: all motion runs on it. windTravel: how far the wind has blown, in seconds of a
   //   normal wind. cloudTravel: the same for the clouds. realSeconds: how long the last frame was.
   // - aurora: how strong the northern lights are. strike: the lightning, { x, seed, fade, flash }, or null.
-  // - city: { id, picture, mask }, see painted-city.js, or null. litWindows: how many of its windows are lit.
   // - cut: the part of the picture that shows, in its pixels.
   function draw(state) {
     const { sky, weather, season, cut } = state;
@@ -273,7 +257,6 @@ export async function makeScene(view, art, { quality, canvas }) {
       ...boatValues,
       uUnder: toLight(hour.water[2]),
       uRing: rings.filter(([, , age]) => age >= 0),
-      ...updateCity(state),
     });
     screen.draw(cut);
     return { hour, season, events, actors };

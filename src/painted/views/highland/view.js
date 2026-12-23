@@ -16,8 +16,6 @@ export const highland = {
   // A narrow screen shows the part around this column: the top of the ice mountain, the lake and the path.
   focus: 440,
   horizon: HORIZON,
-  // A big city lies on the plain behind the lake.
-  city: { left: 20, foot: 165, width: 190, away: 34, haze: 0.5, mirror: 0.35 },
   // Thin dry air: the far mountains are nearly as clear as the near ones.
   air: [0.62, 0.5, 0.7, 20],
   fogReach: 0.16,

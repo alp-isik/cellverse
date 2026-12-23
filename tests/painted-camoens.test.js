@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import list from "../src/painted/views/camoens/fine/sprites.json";
 import { makeLife } from "../src/painted/views/camoens/life.js";
-import { getCityPlace, getTowerLight } from "../src/painted/views/sky/places.js";
 import { makeStage } from "../src/painted/whole/stage.js";
 import { getNames, watchLife } from "./watch-life.js";
 
@@ -54,14 +53,6 @@ describe("the Avenue de Camoëns", () => {
       return glows;
     };
     expect(getSparks(0)).toEqual(getSparks(1.3));
-  });
-
-  it("goes dark at the same time as the tower in the skyline of Paris", () => {
-    const paris = getCityPlace("paris");
-    const getShine = (clock) => getTowerLight(paris, { clock, night: 1 }).uTowerShine;
-    [20, 23.7, 23.76, 1, 6.5].forEach((clock) =>
-      expect(getShine(clock), clock).toBe(watch({ clock, night: 1 }).values.uSteelShine),
-    );
   });
 
   it("lights its 2 lamps at night, and not by day", () => {

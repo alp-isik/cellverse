@@ -5,7 +5,7 @@ import { build } from "vite";
 // What almost every painting needs, as one file: many small files take longer on a slow line. Not the ones in PLACE_HELPERS: the app
 // itself needs those from the start, for the views (views/<view>/view.js).
 const PAINTING_PARTS =
-  /\/src\/painted\/((whole|birds)\/[^/]+|whole\/shaders\/(harbour|river)|puppets\/(skin|sheet|bones)|lake-engine\/(life\/figures|shadows)|engine\/(city-textures|moments)|cities\/(city-life|oslo\/boats))\.js$/;
+  /\/src\/painted\/((whole|birds)\/[^/]+|whole\/shaders\/(harbour|river)|puppets\/(skin|sheet|bones)|lake-engine\/(life\/figures|shadows)|engine\/moments|cities\/(city-life|oslo\/boats))\.js$/;
 const PLACE_HELPERS = /\/whole\/(art|floor|strolls)\.js$/;
 
 // The built files that draw a painting: the engine, and all that it imports.

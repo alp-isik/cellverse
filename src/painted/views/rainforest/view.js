@@ -12,8 +12,6 @@ export const rainforest = {
   // A narrow screen shows the part around this column: the kapok and the river.
   focus: 400,
   horizon: 121,
-  // A big city stands on the horizon, behind the forest.
-  city: { left: 110, foot: 128, width: 250, away: 40, haze: 0.55 },
   air: [0.5, 0.75, 0.7, 30],
   fogReach: 0.24,
   skyFog: 0.96,

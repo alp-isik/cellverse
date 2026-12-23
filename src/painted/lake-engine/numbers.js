@@ -63,7 +63,7 @@ export const KIND = {
   smoke: 8,
   light: 9,
   ground: 10,
-  // The city stands before the mountains and behind the rest of the far land.
+  // Rock and snow far away: no wind moves it.
   mountain: 11,
 };
 

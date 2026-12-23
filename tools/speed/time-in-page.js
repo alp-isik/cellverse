@@ -15,7 +15,7 @@ const FRAME_COUNT = 40;
 
 const timingParams = new URLSearchParams(window.location.search);
 
-// ?at=40.71,-74.01 puts the place on the globe, for a view with the painted skyline of its city.
+// ?at=40.71,-74.01 puts the place on the globe.
 if (timingParams.has("at")) {
   [place.latitude, place.longitude] = timingParams.get("at").split(",").map(Number);
 }

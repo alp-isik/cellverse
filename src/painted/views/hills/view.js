@@ -21,8 +21,6 @@ export const hills = {
   skyRow: 88,
   skyScale: 0.5,
   skyStretch: 1.4,
-  // A big city lies in the plain between the green hill at the left and the blue ones behind it.
-  city: { left: 0, foot: 113, width: 230, away: 30, haze: 0.32 },
   air: [0.5, 0.62, 0.72, 26],
   fogReach: 0.11,
   skyFog: 0.94,

@@ -205,7 +205,6 @@ describe("getPaintedScene", () => {
     expect(getViewOf("dryHills")).toBe("hills");
     place.city = { name: "Town", population: 72000 };
     expect(getViewOf("winter")).toBe("harbour");
-    // Izmir has its skyline behind the hills.
     place.city = { name: "Izmir", population: 4300000 };
     expect(getViewOf("winter")).toBe("hills");
     expect(getViewOf("summer")).toBe("beach");

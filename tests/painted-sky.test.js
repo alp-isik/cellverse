@@ -1,10 +1,9 @@
-// The sky view: the town on its horizon, where its sun stands, and the map of its bright stars.
+// The sky view: the town on its horizon and its windows, where its sun stands, and the map of its bright stars.
 
 import { describe, expect, it } from "vitest";
 import { getSkyPlace, getTownSize } from "../src/painted/sky/scene.js";
 import { HORIZON } from "../src/painted/sky/shader.js";
-import { getCityPlace } from "../src/painted/views/sky/places.js";
-import { cities } from "../src/painted/skylines/skylines.json";
+import { getLitWindows } from "../src/painted/engine/lights.js";
 import { getStarLens, getStarValues } from "../src/painted/engine/star-sky.js";
 import { STARS, STAR_MAP, makeStarMap } from "../src/painted/engine/stars.js";
 
@@ -18,29 +17,17 @@ describe("the town on the horizon", () => {
   });
 });
 
-describe("the painted skyline on the horizon", () => {
-  // A part that an upright phone shows: 390 x 844 pixels of a picture that is 360 units high.
-  const PHONE_WIDTH = 166;
-
-  it.each(cities.map(({ id }) => id))("of %s is whole, and beside the title", (id) => {
-    const { left, width } = getCityPlace(id);
-    expect(left).toBeGreaterThan(110);
-    expect(left + width).toBeLessThanOrEqual(640);
+describe("the windows of a city", () => {
+  it("are lit in the evening, and mostly dark in the dead of the night", () => {
+    expect(getLitWindows(21)).toBeGreaterThan(0.7);
+    expect(getLitWindows(4)).toBeLessThan(0.15);
   });
 
-  it("shows on an upright phone, with the noon sun over it", () => {
-    for (const { id } of cities) {
-      const { left, width, focus } = getCityPlace(id);
-      expect(Math.abs(320 - focus), id).toBeLessThan(PHONE_WIDTH / 2);
-      expect(focus, id).toBeGreaterThan(left);
-      expect(focus, id).toBeLessThan(left + width);
+  it("change slowly, also over midnight", () => {
+    for (let clock = 0; clock < 24; clock += 0.1) {
+      const next = getLitWindows((clock + 0.1) % 24);
+      expect(Math.abs(next - getLitWindows(clock))).toBeLessThan(0.05);
     }
-  });
-
-  it("has water before it only where it is seen over water", () => {
-    expect(getCityPlace("new-york").hasWater).toBe(true);
-    expect(getCityPlace("berlin").hasWater).toBe(false);
-    expect(getCityPlace("johannesburg").hasWater).toBe(false);
   });
 });
 

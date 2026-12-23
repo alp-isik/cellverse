@@ -13,8 +13,6 @@ export const tundra = {
   // A narrow screen shows the part around this column: the iceberg.
   focus: 420,
   horizon: HORIZON,
-  // A big city stands on the far shore of its lake, like Norilsk.
-  city: { left: 310, foot: 142, width: 210, away: 40, haze: 0.45, mirror: 0.4 },
   air: [0.6, 0.6, 0.72, 20],
   fogReach: 0.22,
   skyFog: 0.92,
