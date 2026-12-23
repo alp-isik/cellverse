@@ -11,9 +11,15 @@ import {
   getSceneSteps,
   getSceneText,
   hasChosenScene,
+  prepareScenesBeside,
   stepScene,
 } from "../src/painted/painted-scenes.js";
-import { hasGraphicsCard, isPaintedReady } from "../src/painted/painted-pictures.js";
+import {
+  hasGraphicsCard,
+  isPaintedReady,
+  leavePainted,
+  preparePainted,
+} from "../src/painted/painted-pictures.js";
 import {
   hasCoolSummerAt,
   hasHighLandAt,
@@ -33,6 +39,8 @@ vi.mock("../src/painted/painted-pictures.js", () => ({
   isPaintedLoaded: () => true,
   isPaintedReady: vi.fn(() => true),
   isPaintedThere: () => true,
+  leavePainted: vi.fn(),
+  preparePainted: vi.fn(() => true),
 }));
 vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -424,6 +432,35 @@ describe("getPaintedScene", () => {
     isPaintedReady.mockReturnValue(true);
     expect(getViewOf("autumn")).toBe("fjord");
     expect(getSceneChoices().isComing).toBe(false);
+  });
+
+  it("gets the small pictures of the scenes on both sides ready first, and then all of them", async () => {
+    getLandAt.mockReturnValue(FLAT_COAST);
+    const { views } = CITIES.find(({ name }) => name === "Oslo");
+    Object.assign(place, { latitude: 59.913, longitude: 10.746 });
+    chooseScene(views[3]);
+    getViewOf("autumn");
+    preparePainted.mockClear();
+    prepareScenesBeside();
+    await vi.waitFor(() => expect(preparePainted).toHaveBeenCalledTimes(4));
+    expect(preparePainted.mock.calls).toEqual([
+      [views[4].view, { isFine: false }],
+      [views[2].view, { isFine: false }],
+      [views[4].view, { isFine: true }],
+      [views[2].view, { isFine: true }],
+    ]);
+  });
+
+  it("stops the loading of each scene between, with some fast clicks", () => {
+    getLandAt.mockReturnValue(FLAT_COAST);
+    Object.assign(place, LONDON);
+    chooseScene(getSceneChoices().lands[0]);
+    getViewOf("autumn");
+    leavePainted.mockClear();
+    const { scenes } = getSceneSteps();
+    stepScene(1);
+    stepScene(1);
+    expect(leavePainted.mock.calls).toEqual([[scenes[0].view], [scenes[1].view]]);
   });
 
   it("knows the scenes of a place that was found on the globe, where no painting shows", () => {
