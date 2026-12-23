@@ -2,6 +2,10 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and is Postcard Earth since 2026-12-23.
 
+## 2026-12-23: Faster checks
+
+- The tests in Chrome run 6 files side by side, and no test opens a page that it does not use. The unit tests make a stand-in page only where one is needed. All 1750 tests are still there.
+
 ## 2026-12-23: One name everywhere
 
 - The repo and the address have the name of the app now: [alp-isik.github.io/postcard-earth](https://alp-isik.github.io/postcard-earth/). An old link still opens its place, and what the browser saved is still there.

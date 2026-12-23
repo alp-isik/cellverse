@@ -10,6 +10,8 @@ const {
   openPage,
   useTestPage,
   waitForDrawing,
+  openNoonMenu,
+  reloadPage,
 } = require("./test-page.js");
 
 let page;
@@ -98,6 +100,7 @@ describe("the title", () => {
   }
 
   it("shows the seconds only while the mouse or the keyboard is on the time, and moves nothing", async () => {
+    await openNoonMenu();
     const waitForSeconds = (opacity) =>
       page.waitForFunction(
         (value) => getComputedStyle(document.getElementById("time-seconds")).opacity === value,
@@ -169,6 +172,7 @@ describe("the title", () => {
   });
 
   it("gives every digit the same room, so the time stays as wide in every minute", async () => {
+    await openNoonMenu();
     await page.evaluate(() => document.fonts.ready);
     const getWidth = (hour) =>
       page.evaluate(
@@ -343,13 +347,14 @@ describe("the city search", () => {
   }
 
   it("goes to a city and back home, and says You are here at home", async () => {
+    await openNoonMenu();
     await page.evaluate(() => {
       localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}');
       // A saved place has its saved name: BigDataCloud is asked only for a location that the browser has just given.
       const name = { name: "Bergen", countryName: "Norway", countryCode: "NO" };
       localStorage.setItem("pixel-window place names", JSON.stringify({ "60.39,5.32": name }));
     });
-    await page.reload();
+    await reloadPage();
     await answerSearch([TOKYO]);
     await page.waitForFunction(
       () => document.getElementById("place-text").textContent === "Bergen, Norway",
@@ -377,6 +382,7 @@ describe("the city search", () => {
 
 describe("the button of my location", () => {
   it("says why when the browser gives no location, and asks again at the next click", async () => {
+    await openNoonMenu();
     // A browser that says no until the visitor changes its setting.
     await page.evaluate(() => {
       window.asked = 0;
@@ -400,6 +406,7 @@ describe("the button of my location", () => {
   });
 
   it("closes its line with Escape, and gives the focus back to the button", async () => {
+    await openNoonMenu();
     await page.evaluate(() => {
       navigator.geolocation.getCurrentPosition = (onFound, onError) =>
         onError({ code: 1, PERMISSION_DENIED: 1 });
@@ -419,6 +426,7 @@ describe("a bad saved value", () => {
     ["cellverse-painted", '{"quality":5}'],
   ]) {
     it(`leaves the page working (${key} = ${value})`, async () => {
+      await openNoonMenu();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.evaluate(
@@ -476,6 +484,7 @@ describe("the icon of the app", () => {
   }
 
   it("has its size, a full ground on a phone, and a whole stamp in the circle of Android", async () => {
+    await openNoonMenu();
     const icons = await readIcons();
     icons.forEach(({ sizes, size }) => assert.equal(size, sizes));
     const iphone = icons.find(({ purpose }) => purpose === "apple-touch-icon");
@@ -486,6 +495,7 @@ describe("the icon of the app", () => {
   });
 
   it("stays the same in the tab by day and by night", async () => {
+    await openNoonMenu();
     const getTabIcon = () => page.getAttribute("link[rel=icon]", "href");
     const byDay = await getTabIcon();
     await openPage("?season=winter&hour=23");

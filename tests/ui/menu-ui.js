@@ -12,6 +12,8 @@ const {
   useTestPage,
   waitForMenu,
   waitForWinterDate,
+  openNoonMenu,
+  reloadPage,
 } = require("./test-page.js");
 
 let page;
@@ -26,6 +28,7 @@ const getPicked = (name) =>
 
 describe("the keys", () => {
   it("go up to the globe and back down with G", async () => {
+    await openNoonMenu();
     await page.keyboard.press("g");
     assert.equal(await isGlobeChosen(), true);
     await page.keyboard.press("g");
@@ -33,6 +36,7 @@ describe("the keys", () => {
   });
 
   it("moves 1 hour with Left and Right on the globe, and does nothing with Up and Down there", async () => {
+    await openNoonMenu();
     await page.keyboard.press("Space");
     await page.keyboard.press("g");
     await page.keyboard.press("ArrowDown");
@@ -46,6 +50,7 @@ describe("the keys", () => {
   });
 
   it("does nothing with the keys of the seasons and the tour on the globe", async () => {
+    await openNoonMenu();
     await page.keyboard.press("g");
     const seasonBefore = await importInPage(
       "/src/core/test-values.js",
@@ -61,6 +66,7 @@ describe("the keys", () => {
   });
 
   it("steps the weather with Up and Down, and the hour stays", async () => {
+    await openNoonMenu();
     const hourBefore = await page.getAttribute("#menu-hour", "aria-valuetext");
     assert.equal(await getPicked("weather"), "");
     await page.keyboard.press("ArrowDown");
@@ -76,6 +82,7 @@ describe("the keys", () => {
   });
 
   it("moves the hour with Right", async () => {
+    await openNoonMenu();
     assert.match(await page.textContent("#clock-text"), /^12:/);
     await page.keyboard.press("ArrowRight");
     await page.waitForFunction(() =>
@@ -166,6 +173,7 @@ describe("the page of the menu", () => {
   });
 
   it("has no button for a season or a weather that the place never has", async () => {
+    await openNoonMenu();
     await importInPage(
       "/src/ui/city-search.js",
       `module.pickCity({ name: "Singapore", country: "Singapore", country_code: "SG", latitude: 1.29,
@@ -179,6 +187,7 @@ describe("the page of the menu", () => {
   });
 
   it("hides the season and the weather on the globe, and says how to turn it", async () => {
+    await openNoonMenu();
     const parts = ['[data-season="winter"]', '[data-weather=""]', ".globe-only", "#day-line"];
     assert.deepEqual(await getShown(...parts), [true, true, false, true]);
     await page.click("#globe-button");
@@ -187,6 +196,7 @@ describe("the page of the menu", () => {
   });
 
   it("ends the tour when the globe opens", async () => {
+    await openNoonMenu();
     await page.keyboard.press("t");
     assert.equal(await getPicked("tour"), "slow");
     await page.click("#globe-button");
@@ -196,6 +206,7 @@ describe("the page of the menu", () => {
   });
 
   it("opens More and goes back, with the focus on the button of the other page", async () => {
+    await openNoonMenu();
     const getFocusId = () => page.evaluate(() => document.activeElement.id);
     assert.deepEqual(await getShown("#menu-keys", "#day-line"), [false, true]);
     await page.focus("#menu-more");
@@ -208,6 +219,7 @@ describe("the page of the menu", () => {
   });
 
   it("keeps its height on both pages, also with About open, so nothing jumps", async () => {
+    await openNoonMenu();
     for (const viewport of [
       { width: 1920, height: 1080 },
       { width: 1280, height: 720 },
@@ -226,6 +238,7 @@ describe("the page of the menu", () => {
   });
 
   it("starts and ends every row at the same edges, on a desktop and on a phone", async () => {
+    await openNoonMenu();
     for (const viewport of [
       { width: 1440, height: 900 },
       { width: 390, height: 844 },
@@ -253,6 +266,7 @@ describe("the page of the menu", () => {
   });
 
   it("shows every row without a scroll on a laptop, a phone and a phone on its side", async () => {
+    await openNoonMenu();
     for (const viewport of [
       { width: 1366, height: 768 },
       { width: 1280, height: 600 },
@@ -268,6 +282,7 @@ describe("the page of the menu", () => {
 
 describe("the round buttons", () => {
   it("each have a name, room for a finger, and their word on focus", async () => {
+    await openNoonMenu();
     await page.keyboard.press("h");
     for (const name of ["Go to my location", "Up to the globe", "Sound", "Menu"]) {
       const button = page.getByRole("button", { name, exact: true });
@@ -283,6 +298,7 @@ describe("the round buttons", () => {
   });
 
   it("stay on the screen under the open menu on a phone", async () => {
+    await openNoonMenu();
     await page.setViewportSize({ width: 320, height: 640 });
     for (const id of ["home-button", "globe-button", "sound-button", "menu-button"]) {
       const isOnTop = await page.evaluate((buttonId) => {
@@ -297,6 +313,7 @@ describe("the round buttons", () => {
 
 describe("the time format", () => {
   it("writes the clock and the menu in 12 or 24 hours at once, and keeps the pick after a reload", async () => {
+    await openNoonMenu();
     // A still clock, so a new minute cannot change the texts between the reads.
     await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
     await openMore();
@@ -320,7 +337,7 @@ describe("the time format", () => {
     assert.doesNotMatch(await page.textContent("#day-line"), /[AP]M/);
 
     await page.click('[data-time-format="12h"]');
-    await page.reload();
+    await reloadPage();
     await openMenu();
     await page.waitForFunction(() =>
       / [AP]M$/.test(document.getElementById("clock-text").textContent),
@@ -352,14 +369,16 @@ describe("the time format", () => {
   });
 
   it("starts with Auto when the saved pick has a wrong shape", async () => {
+    await openNoonMenu();
     await page.evaluate(() => localStorage.setItem("pixel-window-time-format", '"13h"'));
-    await page.reload();
+    await reloadPage();
     await openMenu();
     assert.equal(await page.getAttribute('[data-time-format="auto"]', "aria-pressed"), "true");
     assert.match(await page.textContent("#clock-text"), /^\d\d:\d\d:\d\d$/);
   });
 
   it("fits, with every other row, on a small phone", async () => {
+    await openNoonMenu();
     await page.setViewportSize({ width: 320, height: 568 });
     // The last click opens About, so the credits are checked too.
     for (const button of ["#menu-back", "#menu-more", "#about-button"]) {
@@ -387,6 +406,7 @@ describe("the time format", () => {
 
 describe("About", () => {
   it("shows the credits in place of the rows, and About stays in its place", async () => {
+    await openNoonMenu();
     await openMore();
     const getAboutTop = () =>
       page.evaluate(() => document.getElementById("about-button").getBoundingClientRect().top);
@@ -470,6 +490,7 @@ describe("the menu at rest", () => {
   }
 
   it("closes with no input, then its button fades out, and a mouse move brings the button back", async () => {
+    await openNoonMenu();
     await page.mouse.move(100, 100);
     await page.waitForFunction(() => document.getElementById("menu").hidden, null, {
       timeout: 18000,
@@ -508,6 +529,7 @@ describe("the menu at rest", () => {
   });
 
   it("stays while the keyboard focus is in it", async () => {
+    await openNoonMenu();
     await page.focus('[data-jump="day"]');
     await page.keyboard.press("Tab");
     const isFocusInMenu = await page.evaluate(() =>
@@ -522,7 +544,8 @@ describe("the menu at rest", () => {
 
 describe("opening and closing the menu", () => {
   it("starts closed, and H and Escape close it, with the focus on its button", async () => {
-    await page.reload();
+    await openNoonMenu();
+    await reloadPage();
     await waitForMenu();
     assert.equal(await page.isVisible("#menu"), false);
     await page.keyboard.press("h");
@@ -538,6 +561,7 @@ describe("opening and closing the menu", () => {
   });
 
   it("closes with a press on the picture", async () => {
+    await openNoonMenu();
     await page.mouse.click(500, 200);
     assert.equal(await page.isVisible("#menu"), false);
   });
@@ -545,6 +569,7 @@ describe("opening and closing the menu", () => {
 
 describe("an old link", () => {
   it("with a display mode, a cell size, a camera or the drawn world changes nothing", async () => {
+    await openNoonMenu();
     const errors = [];
     const getPage = () =>
       page.evaluate(() => ({
@@ -566,6 +591,7 @@ describe("an old link", () => {
 describe("the row of the quality", () => {
   // The tests run without the graphics card.
   it("says when only the coarse picture is there", async () => {
+    await openNoonMenu();
     await openMore();
     assert.equal(await page.getAttribute('[data-quality="pixel"]', "aria-pressed"), "true");
     assert.equal(await page.isDisabled('[data-quality="fine"]'), true);
@@ -576,6 +602,7 @@ describe("the sound button", () => {
   const isOn = async () => (await page.getAttribute("#sound-button", "aria-pressed")) === "true";
 
   it("turns the sound on and off with a click or with A, and is off at every start", async () => {
+    await openNoonMenu();
     assert.equal(await isOn(), false);
     await page.click("#sound-button");
     assert.equal(await isOn(), true);
@@ -583,17 +610,19 @@ describe("the sound button", () => {
     assert.equal(await isOn(), false);
     await page.keyboard.press("a");
     assert.equal(await isOn(), true);
-    await page.reload();
+    await reloadPage();
     assert.equal(await isOn(), false);
   });
 
   it("has a name, and room for a finger", async () => {
+    await openNoonMenu();
     const button = page.getByRole("button", { name: "Sound", exact: true });
     const { width, height } = await button.boundingBox();
     assert.ok(width >= 44 && height >= 44, `${width} x ${height}`);
   });
 
   it("fades out with the menu button", async () => {
+    await openNoonMenu();
     const waitForOpacity = (opacity) =>
       page.waitForFunction(
         (value) => getComputedStyle(document.getElementById("corner")).opacity === value,

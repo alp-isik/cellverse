@@ -48,7 +48,7 @@ Check as much as the change needs:
 - **Docs:** `npm run format:check`.
 - **Code that keeps the look:** `npm run lint`, `npm test`, `npm run build`. For drawing code also all screenshots: 0 may differ.
 - **A look change:** screenshots of the cases it touches, before and after, and one crop. A big one, or one that could slow the drawing: all of them, and `npm run speed`.
-- **The title, the menu, the keys or the styles:** `npm run test:ui` (a real Chrome, about 3 minutes).
+- **The title, the menu, the keys or the styles:** `npm run test:ui` (a real Chrome, about 2 minutes).
 
 The commands:
 

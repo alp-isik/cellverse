@@ -10,6 +10,7 @@ const {
   openPage,
   useTestPage,
   waitForWinterDate,
+  openNoonMenu,
 } = require("./test-page.js");
 
 let page;
@@ -97,6 +98,7 @@ describe("the hour slider as a loop", () => {
   }
 
   it("goes on into the next day when a drag passes the right end", async () => {
+    await openNoonMenu();
     await pauseAt(22);
     const days = await getDays();
     const start = await getSliderSpot(22);
@@ -110,6 +112,7 @@ describe("the hour slider as a loop", () => {
   });
 
   it("goes back into the day before when a drag passes the left end", async () => {
+    await openNoonMenu();
     await pauseAt(1);
     const days = await getDays();
     const start = await getSliderSpot(1);
@@ -144,6 +147,7 @@ describe("the hour slider as a loop", () => {
   });
 
   it("jumps to the hour of a plain click, on the same day", async () => {
+    await openNoonMenu();
     await pauseAt(6);
     const days = await getDays();
     const spot = await getSliderSpot(18);
@@ -153,6 +157,7 @@ describe("the hour slider as a loop", () => {
   });
 
   it("goes from 23:00 to 00:00 of the next day with Right, and back with Left", async () => {
+    await openNoonMenu();
     await pauseAt(23);
     const days = await getDays();
     await page.keyboard.press("ArrowRight");
@@ -162,6 +167,7 @@ describe("the hour slider as a loop", () => {
   });
 
   it("goes from 00:00 to 23:00 of the day before with Left", async () => {
+    await openNoonMenu();
     await pauseAt(0);
     const days = await getDays();
     await page.keyboard.press("ArrowLeft");
@@ -169,6 +175,7 @@ describe("the hour slider as a loop", () => {
   });
 
   it("goes past the ends with the keys on the slider: 1 minute with an arrow, 1 hour with Page Up", async () => {
+    await openNoonMenu();
     await pauseAt(23 + 59 / 60);
     const days = await getDays();
     await page.focus("#menu-hour");
@@ -186,6 +193,7 @@ describe("the hour slider as a loop", () => {
 
 describe("the keys after a press on the hour slider", () => {
   it("still work, with the focus on the slider", async () => {
+    await openNoonMenu();
     const spot = await page.$eval("#day-line", (slider) => {
       const box = slider.getBoundingClientRect();
       return { x: box.left + box.width / 4, y: box.top + box.height / 2 };
@@ -202,6 +210,7 @@ describe("the keys after a press on the hour slider", () => {
 describe("a season in the address", () => {
   // The menu shows the date the sun follows, like after a click on a season button.
   it("moves the page date to the day of that season that the sun follows", async () => {
+    await openNoonMenu();
     await page.goto(getServerUrl() + "?season=summer&hour=12");
     await openMenu();
     const getDays = () =>
@@ -234,6 +243,7 @@ describe("a season in the address", () => {
 
 describe("the tour", () => {
   it("lights the season of its scene in the menu, not the season of the date", async () => {
+    await openNoonMenu();
     await page.goto(getServerUrl() + "?tour=fast&hour=12");
     await openMenu();
     // Waits until the tour shows another season than the date has, then checks the menu.

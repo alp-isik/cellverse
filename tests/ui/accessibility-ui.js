@@ -9,6 +9,8 @@ const {
   openMore,
   openPage,
   useTestPage,
+  openNoonMenu,
+  reloadPage,
 } = require("./test-page.js");
 
 let page;
@@ -83,6 +85,7 @@ function getContrastOverWhite({ color, backgrounds }) {
 
 describe("the scene", () => {
   it("has a text for a screen reader with the place and the season", async () => {
+    await openNoonMenu();
     await page.waitForFunction(
       () => document.getElementById("background").getAttribute("aria-label") !== null,
     );
@@ -95,6 +98,7 @@ describe("the scene", () => {
 
 describe("the place name", () => {
   it("gives the whole of a long name in the tooltip", async () => {
+    await openNoonMenu();
     const longName = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom";
     await importInPage("/src/place/place.js", "module.place.name = value;", longName);
     await page.waitForFunction(
@@ -117,11 +121,13 @@ describe("less motion (prefers-reduced-motion)", () => {
 
 describe("the menu for screen readers and the keyboard", () => {
   it("gives the hour slider its value as a time", async () => {
+    await openNoonMenu();
     const valueText = await page.getAttribute("#menu-hour", "aria-valuetext");
     assert.match(valueText ?? "", /^12:\d\d$/);
   });
 
   it("turns the single-key shortcuts off and on with Keys, and keeps the choice", async () => {
+    await openNoonMenu();
     const isGlobeChosen = () =>
       importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()");
     await openMore();
@@ -129,7 +135,7 @@ describe("the menu for screen readers and the keyboard", () => {
     assert.equal(await page.getAttribute("#menu-keys", "aria-pressed"), "false");
     await page.keyboard.press("g");
     assert.equal(await isGlobeChosen(), false);
-    await page.reload();
+    await reloadPage();
     await openMenu();
     await page.keyboard.press("g");
     assert.equal(await isGlobeChosen(), false);
@@ -156,6 +162,7 @@ describe("the menu for screen readers and the keyboard", () => {
   });
 
   it("closes the city search when Tab leaves it", async () => {
+    await openNoonMenu();
     await page.click("#place");
     for (let i = 0; i < 3; i++) {
       await page.keyboard.press("Tab");
@@ -165,6 +172,7 @@ describe("the menu for screen readers and the keyboard", () => {
   });
 
   it("gives the place name of a picked city at once, when the focus goes back to it, and the keys work there", async () => {
+    await openNoonMenu();
     const tokyo = { name: "Tokyo", country: "Japan", latitude: 35.69, longitude: 139.69 };
     await page.route(/geocoding-api\.open-meteo\.com/, (route) =>
       route.fulfill({
@@ -196,6 +204,7 @@ describe("the menu for screen readers and the keyboard", () => {
   });
 
   it("shows a focus ring in Windows High Contrast, where shadows are removed", async () => {
+    await openNoonMenu();
     await page.emulateMedia({ forcedColors: "active" });
     await openMore();
     await page.focus("#menu-keys");
@@ -209,6 +218,7 @@ describe("the menu for screen readers and the keyboard", () => {
   });
 
   it("does not use a key typed in the city search as a shortcut", async () => {
+    await openNoonMenu();
     await page.click("#place");
     // The search box is no part of the menu, so the menu closes. H would open it.
     await page.keyboard.type("hg");
@@ -243,6 +253,7 @@ describe("the menu for screen readers and the keyboard", () => {
 
 describe("the menu colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
+    await openNoonMenu();
     // The first page, More, About with the credits, and the globe.
     for (const button of [null, "#menu-more", "#about-button", "#menu-back", "#globe-button"]) {
       if (button !== null) {
@@ -259,6 +270,7 @@ describe("the menu colors", () => {
   });
 
   it("keep a button that is not picked, and the menu button, readable under the mouse", async () => {
+    await openNoonMenu();
     for (const selector of ['[data-jump="dusk"]', "#menu-button"]) {
       if (selector === "#menu-button") {
         await page.keyboard.press("h");

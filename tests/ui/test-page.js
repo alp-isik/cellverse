@@ -2,7 +2,7 @@
 // it. Run them with npm run test:ui (Node's own test runner, Playwright and the Vite dev server, see
 // tools/test-browser.js). Vitest does not run them: jsdom cannot draw or lay out the page.
 
-const { after, afterEach, before, beforeEach } = require("node:test");
+const { after, afterEach, before } = require("node:test");
 const { getSceneOrder } = require("../../tools/painted-views.js");
 const { newTestPage, startTestServer, startChrome } = require("../../tools/test-browser.js");
 
@@ -25,9 +25,8 @@ function getServerUrl() {
   return server.url;
 }
 
-// Starts Chrome for a test file, and opens the clock before each test. Each test starts with an empty
-// browser storage, so no saved choice is left over. setPage(page) gives the file the
-// open page, also after openPage.
+// Starts Chrome for a test file. Each test opens its own page, with an empty browser storage, so no saved choice is left over.
+// setPage(page) gives the file the open page.
 function useTestPage(setPage) {
   onNewPage = setPage;
 
@@ -48,15 +47,9 @@ function useTestPage(setPage) {
     }
   });
 
-  beforeEach(async () => {
-    await openPage("?season=winter&hour=12");
-    await openMenu();
-    await waitForWinterDate();
-  });
-
   // A page left open keeps drawing, and slows the tests after it.
   afterEach(async () => {
-    await page.context().close();
+    await page?.context().close();
     page = undefined;
   });
 }
@@ -148,6 +141,34 @@ async function openPage(address, contextOptions) {
   await page.goto(getServerUrl() + address);
 }
 
+// The page that most tests of the menu start on: noon in winter, with the menu open.
+async function openNoonMenu() {
+  await openPage("?season=winter&hour=12");
+  await openMenu();
+  await waitForWinterDate();
+}
+
+// Loads the page again, once its history has what shows. The page writes that up to 0.4 seconds after a press (see ui/back-button.js),
+// and a reload in that moment is cut off, or the page loads twice.
+async function reloadPage() {
+  await page.evaluate(async () => {
+    const { isGlobeChosen } = await import("/src/world/globe/globe.js");
+    const isWritten = () => {
+      const layers = history.state?.layers ?? [];
+      const isMenuOpen = !document.getElementById("menu").hidden;
+      return layers.includes("scene") !== isGlobeChosen() && layers.includes("menu") === isMenuOpen;
+    };
+    const endMs = performance.now() + 5000;
+    while (!isWritten()) {
+      if (performance.now() > endMs) {
+        throw new Error("The history did not get what shows.");
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  });
+  await page.reload();
+}
+
 // Loads a module of the app in the page. The dev server gives the same module the app uses.
 function importInPage(file, callback, argument) {
   return page.evaluate(
@@ -187,8 +208,10 @@ module.exports = {
   importInPage,
   openMenu,
   openMore,
+  openNoonMenu,
   openPage,
   openWindow,
+  reloadPage,
   showVancouver,
   useTestPage,
   waitForDrawing,

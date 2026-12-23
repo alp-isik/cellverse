@@ -61,6 +61,8 @@ How to make one: [painted-views.md](painted-views.md).
 
 `tests/ui/` opens the app in Chrome, on GitHub without a graphics card and with 4 threads.
 
+- 6 files run side by side (`npm run test:ui`), on GitHub 1. Each file has a dev server (on the next free port) and a Chrome of its own, and shares nothing. In one file the tests run one after the other, because they share `page`. A big new group of tests gets a new file, or the others wait for it at the end.
+- A test opens only the page that it needs: `openNoonMenu` for the open menu at noon, or `openPage`.
 - With `?webgl=software` the processor paints, and one frame in the fine quality takes it about 1 second. The page does nothing else in that time, so its art comes about 1 picture per frame. A test that asks which picture shows, and not how it looks, opens its page with `withPaintedViews: "small"`: each picture is 16 pixels wide, and all the rest is as for a visitor. The tests of the title over snow (`page-ui.js`) paint a whole one, because they read it, and the screenshot tool paints them all.
 - A still picture is drawn 30 times a second, so after 2 frames of the screen a change can still be missing. `waitForDrawing` in `test-page.js` waits for it.
 - The scenes beside the one that shows load on their own, also in the menu of the landscapes. A test that counts what is loaded or gone must not pick a neighbor.

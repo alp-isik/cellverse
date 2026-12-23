@@ -11,6 +11,8 @@ const {
   openWindow,
   useTestPage,
   waitForDrawing,
+  openNoonMenu,
+  reloadPage,
 } = require("./test-page.js");
 
 let page;
@@ -81,6 +83,7 @@ describe("the Globe view", () => {
   }
 
   it("shows the Earth with G, and the scene again with its button", async () => {
+    await openNoonMenu();
     await page.keyboard.press("g");
     assert.equal(await getPickedView(), "globe");
     assert.match(await getAddress(), /[?&]globe/);
@@ -93,8 +96,9 @@ describe("the Globe view", () => {
   });
 
   it("stays after a reload", async () => {
+    await openNoonMenu();
     await page.click("#globe-button");
-    await page.reload();
+    await reloadPage();
     await openMenu();
     assert.equal(await getPickedView(), "globe");
     await waitForLabel(/^The Earth from space/);
@@ -296,6 +300,7 @@ describe("the Globe view", () => {
   });
 
   it("rises out of the scene after G, and zooms out to the globe with the camera still", async () => {
+    await openNoonMenu();
     await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
     await watchTheWay();
     await page.keyboard.press("g");
@@ -337,6 +342,7 @@ describe("the Globe view", () => {
   });
 
   it("turns the way back from where it is after a second G", async () => {
+    await openNoonMenu();
     await page.keyboard.press("g");
     await page.waitForTimeout(300);
     await page.keyboard.press("g");
@@ -402,7 +408,7 @@ describe("the Globe view", () => {
     await page.evaluate(() =>
       localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}'),
     );
-    await page.reload();
+    await reloadPage();
     await waitForSceneLabel();
     assert.equal(await page.textContent("#place-home-text"), "You are here");
   });
