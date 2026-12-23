@@ -7,11 +7,15 @@ const STEPS = 10;
 
 // hand: where the string is held. up: how far the kite has climbed, from 0 to 1. pieces: the pictures of its tail, in
 // turns. cross: how far its middle is from its foot at size 1.
-export function drawKite(stage, { hand, far, up, size, pieces, cross }, { time, getWind }) {
+export function drawKite(
+  stage,
+  { hand, far, up, size, pieces, cross },
+  { time, windSide = 1, getWind },
+) {
   const wind = getWind(hand.x);
   const dance = { x: getNoise(time / 3.1, 6) - 0.5, y: getNoise(time / 2.3, 9) - 0.5 };
   const kite = {
-    x: hand.x + (26 + 48 * Math.min(1, wind * 1.4) + 34 * dance.x) * up + 4,
+    x: hand.x + windSide * ((26 + 48 * Math.min(1, wind * 1.4) + 34 * dance.x) * up + 4),
     y: hand.y - (118 + 22 * dance.y - 26 * Math.max(0, 0.3 - wind)) * up - 4,
   };
   // The string hangs in a bow.
@@ -25,7 +29,7 @@ export function drawKite(stage, { hand, far, up, size, pieces, cross }, { time, 
   for (let i = 0; i < STEPS; i++) {
     stage.addLine(at(i), at(i + 1), { ...STRING, far });
   }
-  const lean = 0.35 + 0.5 * dance.x;
+  const lean = windSide * (0.35 + 0.5 * dance.x);
   // The string holds it in the middle of its cross, over the end of its tail.
   stage.add({
     piece: pieces[Math.floor(time * 2.6) % pieces.length],
@@ -33,6 +37,7 @@ export function drawKite(stage, { hand, far, up, size, pieces, cross }, { time, 
     foot: kite.y + Math.cos(lean) * cross * size,
     far,
     size,
+    side: windSide,
     turn: lean,
   });
 }

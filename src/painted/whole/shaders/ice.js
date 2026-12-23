@@ -60,7 +60,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
       vec3 ice = mix(vec3(0.62, 0.78, 0.9), vec3(0.96, 0.98, 1.0), step(0.45, noise(u / vec2(6.0, 2.0) + 5.0)));
       return lampLight(lightUp(ice, 0.8, 0.0, far), ice, u);
     }
-    float ripple = noise(vec2(u.x * 0.14 - uTime * 0.6, u.y * 1.7 + uTime * 0.3)) - 0.5;
+    float ripple = noise(vec2(downwind(u.x) * 0.14 - uTime * 0.6, u.y * 1.7 + uTime * 0.3)) - 0.5;
     vec3 sky = skyBand(vec2(u.x, max(0.0, uLevel - 40.0 + 60.0 * ripple * windAt(u.x))), p);
     return mix(lightUp(day * (0.9 + 0.3 * ripple), mean, 0.0, far), sky, 0.62);
   }

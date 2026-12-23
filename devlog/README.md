@@ -16,6 +16,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - A picture stays until the next one is there, and a place that you leave stops loading. The page waits for the weather, so it never opens on a wrong guess.
 - In the built app no painting showed at all: the build had put small lists into the code, and the page read them as pictures. A test opens the built app now.
 
+## 2026-12-22: The painted places as a film
+
+- The big ship of the harbour rides on the water with its ropes, hail bounces, the train rocks and stirs up dust or snow, and the far sea of the fjord glows at dusk.
+- Waves, smoke, leaves, flags, the kite and dust go to the side of the wind, and flags no longer flicker in a gust. The ferry no longer vanishes on open water.
+- The fishing boat of the fjord stays at its jetty: its turns did not look real.
+
 ## 2026-12-22: Cities under their real sky
 
 ![New York at noon, Paris at night, Tokyo at dusk, Sydney at night, Chicago in rain, and the northern lights over Tromsø](images/city-skylines.jpg)

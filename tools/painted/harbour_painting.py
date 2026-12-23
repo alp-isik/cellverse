@@ -95,7 +95,22 @@ WINDOWS = [
     [(850, 215), (980, 215), (980, 252), (850, 252)],
     [(870, 295), (912, 295), (912, 328), (870, 328)],
 ]
+# The 3 ropes of the ship: where each one is tied to its bollard and where it leaves the hull. The last one leaves it outside
+# of the picture.
+ROPES = [((746, 681), (931, 504)), ((883, 699), (1090, 406)), ((1307, 745), (1690, 170))]
 TOP = 78
+
+
+def get_rope_share(x, y):
+    """How far up the nearest rope a pixel lies, from 0 (at its bollard) to 1 (at the ship)."""
+    nearest, share = np.full(x.shape, np.inf), np.zeros(x.shape)
+    for (left, foot), (right, top) in ROPES:
+        long = (right - left) ** 2 + (top - foot) ** 2
+        along = np.clip(((x - left) * (right - left) + (y - foot) * (top - foot)) / long, 0, 1)
+        off = np.hypot(x - left - along * (right - left), y - foot - along * (top - foot))
+        share = np.where(off < nearest, along, share)
+        nearest = np.minimum(nearest, off)
+    return share
 
 
 def describe(p):
@@ -185,3 +200,12 @@ def describe(p):
     # A rope hides a part of the line where the ship lies in the water.
     beside = water & (sheet_x > 965)
     p.sway[beside] = np.clip((sheet_y - keel)[beside] / unit / MIRROR_UNITS, 0, 1)
+    # The ship floats, and takes its ropes along: how much of its way each part goes.
+    # Its dark outline goes with it, or a thin line would stay where it was.
+    outline = widen(ship, 6) & ~(
+        ship | sky | floor | water | standing | rope | (shore & (p.light > 0.3))
+    )
+    p.set(outline, 'built')
+    p.away[outline] = get_away(np.interp(sheet_x, *zip(*WATER_LINE, strict=True)))[outline]
+    p.sway[ship | outline] = 1
+    p.sway[rope & ~standing] = get_rope_share(sheet_x, sheet_y)[rope & ~standing]

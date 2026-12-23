@@ -10,9 +10,13 @@ export function drawFlag(stage, { piece, x, y, far, size }, now) {
   const wide = (0.42 + 0.36 * Math.min(1, wind * 1.5)) / 0.62;
   const { units } = stage.pieces[piece];
   const share = size / 0.62;
+  // A slow and a fast wave have one speed each, and a gust brings more of the fast one. One wave that gets faster in a gust
+  // would jump.
+  const fast = Math.min(1, wind);
   for (let i = 0; i < SLICES; i++) {
     const out = (i + 0.5) / SLICES;
-    const wave = Math.sin(out * 5.4 - time * (3 + 4 * wind)) * out;
+    const getWave = (speed) => Math.sin(out * 5.4 - time * speed);
+    const wave = ((1 - fast) * getWave(3.4) + fast * getWave(7)) * out;
     const sinks = (1 - Math.min(1, wind * 1.6)) * 5 * out * out;
     stage.add({
       piece,

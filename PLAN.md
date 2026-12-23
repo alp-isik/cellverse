@@ -9,13 +9,12 @@ Open work, ideas and decisions. Done work goes to the [devlog](devlog/README.md)
 Finished and live on 31 January 2027. All of it is built on the branch `painted`.
 
 - [ ] **1. The painted places hold as a film,** at every hour, season and weather. What still moves wrong after 2 tries goes out.
-  - [ ] Watch each view for 20 seconds at real speed. Not seen yet: the harbour, the savanna, the oasis, the steppe, the high dry land and the tundra, and most views at night, in storm and in hail.
   - [ ] Compare with a film of the real thing: mist, a waterfall, rain on a lake, snow, smoke, a brook. London and Oslo too, also on a real phone.
-  - [ ] The big ship of the harbour lies like a rock, the train of the steppe slides, the ice of the tundra is not checked in motion, the far sea of the fjord is grey at dusk.
+  - [ ] The waves of the beach stay small and bright turquoise in a storm.
+  - [ ] The fishing boat of the fjord lies at its jetty. It sails again when it is painted in more directions: with 5, a turn shows 2 boats at once.
   - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
   - [ ] Look at each far skyline in the painted views at noon, dusk, night and in rain. Only 15 of 33 were looked at there. Snow lies on them only in the sky view.
   - [ ] Sounds: quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
-  - [ ] Weather: small crumbs hang around some far clouds. Hail does not bounce. The kite, the flag over Parliament and the waves do not turn with the wind.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
 - [ ] **2. The cities.**
   - [ ] London: the tide of the Thames shows 3 of its 7 meters.
