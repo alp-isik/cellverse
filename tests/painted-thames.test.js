@@ -124,7 +124,7 @@ describe("a boat that goes under the bridge at night", () => {
       for (let seconds = 0; seconds < 60; seconds += 0.5) {
         const [parts, lights] = [[], []];
         const stage = {
-          pieces: { riverBus: { width: 400, unit: 5 } },
+          pieces: { riverBus: { width: 440, unit: 2.4 } },
           add: (look) => look.stretch === undefined && parts.push(look),
           addLine: () => {},
           addGlow: (light) => lights.push(light),
