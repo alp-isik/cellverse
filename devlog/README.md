@@ -291,4 +291,4 @@ The winter pine through its versions:
 
 - A white clock over a looping beach video of 87 MB.
 
-The long version, with every small step, is in the git history: `git show c7a03ec:devlog/README.md`.
+The long version, with every small step, is in the git history: `git show f054fad:devlog/README.md`.
