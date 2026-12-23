@@ -195,10 +195,14 @@ export function getShownDate(year, month, day, hour) {
 
 // Returns the date at a wall clock time of the shown time zone, written as a UTC time. On the day the
 // clocks change, the offset at that time can differ from the first guess. So the first guess uses
-// guessOffsetMinutes, and the answer the offset at the guess.
+// guessOffsetMinutes, and the answer the offset at the guess. In spring the clock skips an hour. A time in it is not there, and
+// the guess stands past it, seen from the side of guessOffsetMinutes.
 function fromShownWallClock(shownMs, guessOffsetMinutes) {
   const guess = new Date(shownMs - guessOffsetMinutes * MS_PER_MINUTE);
-  return new Date(shownMs - getShownUtcOffsetMinutes(guess) * MS_PER_MINUTE);
+  const offsetMinutes = getShownUtcOffsetMinutes(guess);
+  const date = new Date(shownMs - offsetMinutes * MS_PER_MINUTE);
+  const isSkipped = getShownUtcOffsetMinutes(date) !== offsetMinutes;
+  return isSkipped ? guess : date;
 }
 
 // The hour from ?hour= in the address, or null when there is none. An hour that is not a number, or
