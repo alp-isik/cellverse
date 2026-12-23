@@ -144,7 +144,7 @@ function getChosenView() {
 }
 
 const MS_PER_HOUR = 3600 * 1000;
-const keepCityView = makeViewKeeper(isPaintedReady);
+const keepCityView = makeViewKeeper(isPaintedReady, isPaintedThere);
 
 // The view of a city that has paintings of its own, by the light and the weather of now (see cities/city-rule.js).
 function pickCityView({ name, views }) {

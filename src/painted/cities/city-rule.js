@@ -40,8 +40,9 @@ export function getBestView(views, light, weather) {
   return views.find(isFitting).view;
 }
 
-// Remembers which view shows, and since when. isReady(view): false while its art is on its way, then the old one stays.
-export function makeViewKeeper(isReady = () => true) {
+// Remembers which view shows, and since when. isReady(view): false while its art is on its way, then the old one stays. It also asks
+// for that art. isThere(view): the same for the old view, and it asks for nothing.
+export function makeViewKeeper(isReady = () => true, isThere = isReady) {
   let kept = null;
 
   // now: { hours (a clock that only goes on, in hours), hour (of the day), sunTimes, weather, isPicked (the visitor picked this
@@ -73,7 +74,7 @@ export function makeViewKeeper(isReady = () => true) {
       return kept.view;
     }
     // The old picture stays until the new one is here, when there is an old one.
-    if (isReady(kept.view) && !isReady(best)) {
+    if (isThere(kept.view) && !isReady(best)) {
       kept.isWaiting = isAsked;
       return kept.view;
     }
