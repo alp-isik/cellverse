@@ -153,7 +153,8 @@ def describe(p):
 
     # Light blue between the leaves is sky, or the far hills further down.
     gaps = in_tree & ~sky & ~wood & (b > g + 16) & (b > r + 30) & (p.light > 0.46)
-    sky |= gaps & (sheet_y < LOWEST_SKY)
+    sky |= gaps
+    sky &= ~in_tree | (sheet_y < LOWEST_SKY)
 
     # The crown: green leaves in one painting, bare twigs in the other.
     far_green = (g > r + 10) & (g > b * 1.25)
@@ -162,7 +163,7 @@ def describe(p):
     poplars = in_box(*POPLARS) & (g > r + 4) & (p.light < 0.5)
     leaves |= poplars
     bare_sky = is_open_sky(p.bare, sheet_x, sheet_y)
-    twigs = in_tree & (sheet_y < 684) & ~bare_sky & ~leaves & ~wood & sky
+    twigs = in_tree & ~bare_sky & ~leaves & ~wood & sky
     p.fix_edges(sky)
     # In summer the sky is where they are.
     p.rgb = np.where(twigs[..., None], grow(p.rgb, leaves, 12), p.rgb)
