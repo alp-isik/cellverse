@@ -239,7 +239,7 @@ describe("the network", () => {
   });
 
   it("is one of 3 lines of the title that never show together: a picked hour goes first", async () => {
-    await openPage("?city=Oslo", { timezoneId: "America/New_York" });
+    await openPage("?city=Oslo", { timezoneId: "America/Chicago" });
     const isAlone = (id) =>
       page.waitForFunction(
         (shown) => {
