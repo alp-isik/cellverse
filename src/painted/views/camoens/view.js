@@ -18,10 +18,12 @@ export const camoens = {
   compass: { middle: 107, wide: 74 },
   air: [0.68, 0.4, 0.34, 30],
   fogReach: 0.09,
+  fogEven: 0.8,
   skyFog: 0.94,
   mist: 0.4,
   // Chestnuts turn yellow and brown.
   autumnRed: 0.35,
+  leafShade: 1,
   cloudShade: 0.4,
   // The lights of the city on the clouds at night.
   cityGlow: { left: -60, width: 760 },

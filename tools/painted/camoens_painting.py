@@ -6,6 +6,7 @@ import numpy as np
 from bare_trees import BARK, draw_bare_trees
 from city_masks import SKY, Sheet, frost_trees, is_sky, set_falling
 from city_windows import ALWAYS, light_up, name_shapes, read_lights, set_lights
+from painted_pieces import GREY
 from whole_painting import SHEET_TOP, SNOW_START, blur, clean, make_noise, widen
 
 PAINTING = BARE = 'avenue-de-camoens/summer-nano.png'
@@ -108,7 +109,7 @@ SLATE = [
 ]
 # The low house behind the trees and the one with the slate roof beside it, how far away they are, and their stone.
 LOW_HOUSE, LOW_AWAY = (776, 919), 11.8
-CORNER_HOUSE, CORNER_AWAY = (919, 1194), 9.8
+CORNER_HOUSE, CORNER_AWAY = (919, 1207), 9.8
 TOWER_AWAY = 45
 # Its windows on the first floor, with their railings: left, top, right, bottom. The next floors are the same, so many rows lower.
 WINDOWS = [
@@ -128,16 +129,20 @@ def fix_bare(p, _):
 
 def describe(p):
     s = Sheet(p, HORIZON)
+    gap = close_gap(p, s)
     r, g, b = (p.rgb[..., i] for i in range(3))
     lamps = p.on_sheet(*LEFT_LAMP) | p.on_sheet(*RIGHT_LAMP)
     glass = np.any([p.on_sheet(*pane) for pane in LAMP_GLASS], 0)
     left_house = p.on_sheet(*LEFT_HOUSE)
-    right_house = p.on_sheet(*RIGHT_HOUSE)
+    right_house = p.on_sheet(*RIGHT_HOUSE) & ~gap
     sky = is_sky(p.rgb, 40) & (s.y < 640) & ~glass
     # The sky between the stones of the roof railing is paler.
     sky |= s.box(796, 524, 919, 552) & (b > r + 34) & (p.light > 0.5)
     lamps &= ~(sky & ~glass)
-    lamps &= glass | (p.light < 0.34)
+    # Some green of the leaves lies on the posts.
+    post = lamps & ~widen(~lamps, 1) & (s.y > 450) & (g > r + 3)
+    p.rgb[post] = np.minimum(p.rgb, 30)[post]
+    lamps &= glass | (p.light < 0.34) | post
     iron = s.box(*GATE) & (np.max(p.rgb, -1) < 62) & (np.ptp(p.rgb, -1) < 22)
     bars = np.any([np.abs(s.x - x) < 1.1 for x in FENCE_BARS], 0) & (s.y > 594) & (s.y < 732)
     bars |= np.any([np.abs(s.y - s.at(rail)) < 1.1 for rail in FENCE_RAILS], 0)
@@ -192,6 +197,19 @@ def describe(p):
     light_homes(p, s, crowns | lamps)
 
 
+def close_gap(p, s):
+    """The far house goes on behind the right one. The painter left a strip of sky between them, down to the street."""
+    strip = s.box(1160, 398, 1207, 700)
+    # The stone is warm, also at its rim.
+    blue = (p.rgb[..., 2] > p.rgb[..., 0] + 8) & (p.light > 0.5) & strip
+    gap = blue | (widen(blue, 3) & strip & ~p.on_sheet(*RIGHT_HOUSE))
+    # The slate has a window farther to the left.
+    beside = np.where((s.y < 460)[..., None], np.roll(p.rgb, 13, 1), np.roll(p.rgb, 24, 1))
+    p.rgb = np.where(gap[..., None], beside, p.rgb)
+    p.light = p.rgb @ GREY / 255
+    return gap
+
+
 def find_crowns(p, s, sky, iron, railing, houses):
     """The crowns of the chestnuts, also between the balusters and behind the gate."""
     r, g, b = (p.rgb[..., i] for i in range(3))
@@ -205,6 +223,9 @@ def find_crowns(p, s, sky, iron, railing, houses):
     # A dark railing under a window is no leaf: the trees are one big shape.
     names = name_shapes(crowns)
     crowns &= names == np.bincount(names[crowns]).argmax()
+    for (left, top, right, bottom), floor in WINDOWS:
+        window = s.box(left - 3, top + floor, right + 3, bottom + floor)
+        crowns &= ~window | widen(leafy, 1)
     crowns |= s.boxes(*FIELDS) & (leafy | dark | (p.light < 0.24))
     crowns |= s.box(1140, 680, 1202, 729) & ~railing
     return crowns & ~iron & ~sky
