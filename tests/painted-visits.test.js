@@ -1,7 +1,6 @@
 // Who comes to a painted view: the same moment always has the same visitors, few come at night, and who is there stays.
 
 import { describe, expect, it } from "vitest";
-import { getResident } from "../src/painted/life/resident.js";
 import { makeVisits } from "../src/painted/life/visits.js";
 import { lake } from "../src/painted/views/lake/view.js";
 
@@ -59,25 +58,5 @@ describe("the visitors of a painted view", () => {
     expect(isSitting(time + 1)).toBe(true);
     visits.plan(time + 30, { clock: 13, ...DRY_SUMMER, isWet: true });
     expect(isSitting(time + 30)).toBe(false);
-  });
-});
-
-describe("getResident", () => {
-  const cat = {
-    name: "cat",
-    spots: [
-      { hours: [7, 11], x: 300, foot: 326, side: 1, pose: "sit" },
-      { hours: [22, 6], x: 400, foot: 270, side: -1, pose: "sleep" },
-    ],
-  };
-
-  it("is at the spot of the hour, also past midnight", () => {
-    expect(getResident(cat, 8)).toMatchObject([{ name: "cat", x: 300, pose: "sit" }]);
-    expect(getResident(cat, 23.5)).toMatchObject([{ x: 400, pose: "sleep" }]);
-    expect(getResident(cat, 3)).toMatchObject([{ x: 400, pose: "sleep" }]);
-  });
-
-  it("is not there at an hour with no spot", () => {
-    expect(getResident(cat, 15)).toEqual([]);
   });
 });

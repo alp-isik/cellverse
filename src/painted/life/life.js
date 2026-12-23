@@ -7,7 +7,6 @@ import { getCarry, getWind } from "../engine/wind.js";
 import { makeBirds } from "./birds.js";
 import { makeCritters } from "./critters.js";
 import { getMoments, isRoughWeather } from "./moments.js";
-import { getResident } from "./resident.js";
 import { drawSmoke } from "./smoke.js";
 import { makeVisits } from "./visits.js";
 import { makeWaterLife } from "./water-life.js";
@@ -95,10 +94,6 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
     const actors = now.shows("people")
       ? visits.getActors(time, { isCold: !season.isWarm, rain: weather.rain })
       : [];
-    if (view.resident) {
-      actors.push(...getResident(view.resident, clock));
-      actors.sort((a, b) => a.foot - b.foot);
-    }
     rings.push(...drawActors(actors, hour.shadow > 0.05 ? light : null, getShift));
     for (const event of events) {
       rings.push(...drawEvent(event, shifts, getShift));
