@@ -8,6 +8,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - **Istanbul:** the Golden Horn under the Süleymaniye Mosque. The Beyazıt Tower tells the weather of the next day with its light, as the real one does. In December the sun goes down behind the mosque.
 - **Paris:** the closed end of the Avenue de Camoëns, with the Eiffel Tower behind its railing. In winter the trees are bare, and the houses behind them show. The tower stays dark at night.
 - **New York:** the Pond in Central Park, under the towers of Fifth Avenue. They stand upside down in the water, 2 mallards swim there, and in winter the sun goes low behind the towers.
+- **Sydney:** the Harbour Bridge from Blues Point, with the Opera House behind it. In December the sun comes up behind the arch, and at New Year rockets go up over it.
 
 ## 2026-12-23: The first visit
 

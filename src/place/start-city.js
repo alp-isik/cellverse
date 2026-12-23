@@ -64,6 +64,15 @@ export const START_CITIES = [
     population: 8804190,
     timezone: "America/New_York",
   },
+  {
+    name: "Sydney",
+    country: "Australia",
+    admin1: "New South Wales",
+    latitude: -33.86785,
+    longitude: 151.20732,
+    population: 5557233,
+    timezone: "Australia/Sydney",
+  },
 ];
 
 // timeZone: the one of the computer, like "Europe/Oslo".

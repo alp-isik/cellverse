@@ -380,6 +380,19 @@ function getPaintedCases() {
   add("centralpark-rain", { ...pond, date: "2026-10-20", hour: 20.5, weather: "rain" });
   add("centralpark-fog", { ...pond, date: "2026-01-10", hour: 10, weather: "fog" });
   add("centralpark-snow", { ...pond, date: "2026-01-22", hour: 14, weather: "snow" });
+  // The Harbour Bridge in Sydney: the sun behind the arch, its lights, the harbour in rain, and the fireworks of New Year.
+  const bridge = {
+    ...{ view: "bluespoint", at: "-33.87,151.21", zone: "Australia/Sydney", place: "AU/Sydney" },
+    population: 5557233,
+  };
+  add("bluespoint-summer", { ...bridge, date: "2026-01-10", hour: 13 });
+  add("bluespoint-winter", { ...bridge, date: "2026-07-10", hour: 13 });
+  add("bluespoint-sunrise", { ...bridge, date: "2026-12-20", hour: 6 });
+  add("bluespoint-dusk", { ...bridge, date: "2026-03-20", hour: 19.2 });
+  add("bluespoint-night", { ...bridge, date: "2026-03-20", hour: 21 });
+  add("bluespoint-new-year", { ...bridge, date: "2026-01-01", hour: 0.05 });
+  add("bluespoint-rain", { ...bridge, date: "2026-06-10", hour: 14, weather: "rain" });
+  add("bluespoint-fog", { ...bridge, date: "2026-06-20", hour: 9, weather: "fog" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

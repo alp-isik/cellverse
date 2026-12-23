@@ -39,6 +39,11 @@
     "path": "?city=New%20York&hour=17&weather=clear",
     "note": "The Pond in Central Park. In winter the sun goes low through the whole picture, behind the towers."
   },
+  {
+    "name": "Sydney",
+    "path": "?city=Sydney&hour=20.5&weather=clear",
+    "note": "The Harbour Bridge from Blues Point, with golden towers at night. In December the sun comes up behind the arch."
+  },
   { "name": "Fjord", "path": "?city=Oslo&view=fjord&hour=11" },
   { "name": "Beach", "path": "?city=Oslo&view=beach&hour=13" },
   { "name": "Savanna", "path": "?city=Nairobi&view=savanna&hour=11" },

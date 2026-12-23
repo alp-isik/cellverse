@@ -129,6 +129,7 @@ const RIGHT = [
   ["goldenhorn", ["Istanbul"]],
   ["camoens", ["Paris"]],
   ["centralpark", ["New York"]],
+  ["bluespoint", ["Sydney"]],
   ["lake", ["Hallstatt", "Zurich", "Bariloche", "Queenstown", "Listvyanka", "Røros", "Vancouver", "Seattle"]],
 ];
 const rightPlaces = RIGHT.flatMap(([view, names]) => names.map((name) => ({ name, view })));
@@ -138,7 +139,7 @@ const rightPlaces = RIGHT.flatMap(([view, names]) => names.map((name) => ({ name
 const SKY_CITIES = [
   ["Bangkok", "bangkok"], ["Beijing", "beijing"], ["Berlin", "berlin"], ["Buenos Aires", "buenos-aires"], ["Chicago", "chicago"], ["Delhi", "delhi"],
   ["Dubai", "dubai"], ["Jakarta", "jakarta"], ["Johannesburg", "johannesburg"], ["Lima", "lima"], ["Los Angeles", "los-angeles"], ["Mexico City", "mexico-city"],
-  ["Moscow", "moscow"], ["Shanghai", "shanghai"], ["Sydney", "sydney"],
+  ["Moscow", "moscow"], ["Shanghai", "shanghai"],
 ];
 
 describe("the view of a place", () => {

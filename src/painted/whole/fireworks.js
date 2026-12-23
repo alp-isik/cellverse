@@ -1,7 +1,6 @@
-// The fireworks of New Year over the Thames: 12 minutes from midnight on. It follows from the clock alone.
+// The fireworks of New Year over a city by the water: 12 minutes from midnight on. They follow from the clock alone.
 
-import { getRandom } from "../../engine/math.js";
-import { getDepth } from "../../whole/floor.js";
+import { getRandom } from "../engine/math.js";
 
 const MINUTES = 12;
 // A new rocket goes up this often, in seconds, and a burst glows for so long.
@@ -17,7 +16,6 @@ const COLORS = [
   [0.96, 0.92, 1],
   [0.86, 0.45, 1],
 ];
-const FAR = getDepth(12);
 
 // time: seconds since 1970 in the time of the place.
 function isNewYear(time) {
@@ -30,21 +28,21 @@ function isNewYear(time) {
   );
 }
 
-function drawBurst(stage, number, seconds) {
+function drawBurst(stage, { left, right, top, bottom, foot, far }, number, seconds) {
   const random = (n) => getRandom(number, n);
-  const x = 130 + 400 * random(1);
-  const y = 26 + 74 * random(2);
+  const x = left + (right - left) * random(1);
+  const y = top + (bottom - top) * random(2);
   const color = COLORS[Math.floor(random(3) * COLORS.length)];
   if (seconds < RISE) {
     const share = seconds / RISE;
-    const at = 232 - (232 - y) * (1 - (1 - share) ** 2);
-    const look = { radius: 2.2, color: COLORS[0], far: FAR, alpha: 0.8 * (1 - 0.6 * share) };
+    const at = foot - (foot - y) * (1 - (1 - share) ** 2);
+    const look = { radius: 2.2, color: COLORS[0], far, alpha: 0.8 * (1 - 0.6 * share) };
     stage.addGlow({ x: x + 3 * Math.sin(share * 9), y: at, ...look, star: 1.4 });
     return;
   }
   const age = (seconds - RISE) / LONG;
   const wide = (34 + 34 * random(4)) * (1 - Math.exp(-3.4 * age));
-  stage.addGlow({ x, y, radius: 74, color, far: FAR, alpha: 0.5 * Math.exp(-7 * age), star: 0 });
+  stage.addGlow({ x, y, radius: 74, color, far, alpha: 0.5 * Math.exp(-7 * age), star: 0 });
   for (let i = 0; i < SPARKS; i++) {
     const angle = (2 * Math.PI * (i + random(5))) / SPARKS;
     // Seen from the side, a ball of sparks has more of them near its middle.
@@ -56,14 +54,15 @@ function drawBurst(stage, number, seconds) {
       [0.8, 0.5],
     ]) {
       const at = { x: x + own * back * Math.cos(angle), y: y + own * back * Math.sin(angle) };
-      const look = { radius: (3.6 - 1.6 * age) * (0.6 + 0.4 * light), color, far: FAR, star: 1.5 };
+      const look = { radius: (3.6 - 1.6 * age) * (0.6 + 0.4 * light), color, far, star: 1.5 };
       stage.addGlow({ ...at, y: at.y + 26 * age * age, ...look, alpha: glows * light });
     }
   }
 }
 
-// Gives how bright they light the river and the stones, from 0 to 1.
-export function drawFireworks(stage, { time, weather }) {
+// place: { left, right, top, bottom } where the bursts are, foot: the row where the rockets come from, far: their depth. Gives how
+// bright they light the water and the stones, from 0 to 1.
+export function drawFireworks(stage, place, { time, weather }) {
   if (!isNewYear(time) || weather.isStormy) {
     return 0;
   }
@@ -72,7 +71,7 @@ export function drawFireworks(stage, { time, weather }) {
   for (let number = newest; (newest - number) * EVERY < RISE + LONG; number--) {
     const seconds = time - number * EVERY;
     if (seconds < RISE + LONG) {
-      drawBurst(stage, number, seconds);
+      drawBurst(stage, place, number, seconds);
       light += seconds > RISE ? Math.exp(-5 * (seconds - RISE)) : 0;
     }
   }

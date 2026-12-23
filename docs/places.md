@@ -1,6 +1,6 @@
 # Places to paint
 
-Ideas for the next cities with paintings of their own ([how](painted-views.md#5-a-city-with-views-of-its-own)), with the sight that shows the soul of each one. Oslo, London, Tokyo, Istanbul, Paris and New York are painted (London later: Tower Bridge).
+Ideas for the next cities with paintings of their own ([how](painted-views.md#5-a-city-with-views-of-its-own)), with the sight that shows the soul of each one. Oslo, London, Tokyo, Istanbul, Paris, New York and Sydney are painted (London later: Tower Bridge).
 
 - **Only what is really there.** A place without a famous sight gets its ordinary houses, never a made-up landmark.
 - A religious building comes only as a landmark, so a city is not full of them.

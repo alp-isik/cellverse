@@ -4,6 +4,7 @@
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { akerselva } from "../views/akerselva/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
+import { bluespoint } from "../views/bluespoint/view.js";
 import { camoens } from "../views/camoens/view.js";
 import { centralpark } from "../views/centralpark/view.js";
 import { damstredet } from "../views/damstredet/view.js";
@@ -265,6 +266,29 @@ export const CITIES = [
       ],
     ],
     views: [{ view: centralpark }],
+  },
+  {
+    // From the sea to Penrith, and from Hornsby and the northern beaches to Cronulla. Not the Blue Mountains or the Central Coast.
+    name: "Sydney",
+    area: [
+      ...[
+        [151.33, -33.58],
+        [151.35, -33.7],
+        [151.31, -33.83],
+        [151.29, -33.9],
+        [151.24, -34.02],
+        [151.17, -34.1],
+      ],
+      ...[
+        [151, -34.09],
+        [150.8, -34.08],
+        [150.66, -33.8],
+        [150.7, -33.68],
+        [150.9, -33.64],
+        [151.1, -33.62],
+      ],
+    ],
+    views: [{ view: bluespoint }],
   },
 ];
 

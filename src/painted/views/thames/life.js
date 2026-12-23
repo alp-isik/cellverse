@@ -5,11 +5,11 @@
 import { clamp, getNoise } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../engine/moments.js";
 import { drawHands } from "../../whole/clock-hands.js";
+import { drawFireworks } from "../../whole/fireworks.js";
 import { drawFlag } from "../../whole/flag.js";
 import { getDepth, getFloorDepth } from "../../whole/floor.js";
 import { makeGulls } from "../../whole/gulls.js";
 import { drawLeaves } from "../../whole/leaves.js";
-import { drawFireworks } from "./fireworks.js";
 import {
   BANK_LAMPS,
   BRIDGE_LAMPS,
@@ -50,6 +50,10 @@ const PERCHES = [
   { x: 526, y: 300.3, far: getFloorDepth(341, HORIZON) - 0.004, size: 2.95 },
 ];
 
+const FIREWORKS = {
+  ...{ left: 130, right: 530, top: 26, bottom: 100 },
+  ...{ foot: 232, far: getDepth(12) },
+};
 const FLAG = { piece: "flag", ...FLAG_POLE, far: getDepth(28), size: 0.62 };
 
 // How many windows have a light on, by the hour. Offices are dark at the weekend.
@@ -160,7 +164,7 @@ export function makeLife({ stage, art }) {
     }
     drawGulls(now);
     drawLamps(now);
-    const burst = drawFireworks(stage, now);
+    const burst = drawFireworks(stage, FIREWORKS, now);
     if (season.leavesFall) {
       drawLeaves(
         stage,

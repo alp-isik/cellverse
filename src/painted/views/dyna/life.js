@@ -7,6 +7,7 @@ import { clamp, step } from "../../engine/math.js";
 import { drawFlag } from "../../whole/flag.js";
 import { getDepth, getFloorDepth } from "../../whole/floor.js";
 import { GULL_METER, makeGulls } from "../../whole/gulls.js";
+import { makeOpenWater } from "../../whole/shaders/open-water.js";
 import {
   FAR_HOUSES,
   HORIZON,
@@ -18,7 +19,7 @@ import {
   getMeter,
 } from "./places.js";
 
-export { OPEN_FJORD as WATER } from "./water.js";
+export const WATER = makeOpenWater();
 
 const ROCK_FAR = getFloorDepth(ROCK_ROW, HORIZON);
 // Boats pass between the rock and the far shore.
