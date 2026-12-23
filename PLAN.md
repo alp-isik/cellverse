@@ -37,7 +37,7 @@ One at a time, and only when it is as good as the rest.
 - **More weather:** a rainbow opposite a low sun, sleet, freezing rain, each with its word and its icon in the title. Drizzle shows as "Rain" now. A tide outside London.
 - **A faster start:** the very first painting takes about 4 seconds on a Windows PC, until its graphics card has compiled the land. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
 - **Smaller sprite sheets,** with the next paintings: they load people and animals that rest. What shows is 4 % of the savanna (535 KB), 49 % of the tundra (828 KB), 27 % of the highland (700 KB), 8 % of the desert (421 KB), 6 % of the fjord (249 KB), and a small part of the rainforest, valley, rice fields, steppe, harbour and hills (55 to 251 KB).
-- **The globe:** a click anywhere, borders, a flight after a city search. The real clouds of now: that needs a service.
+- **The globe:** the open sea as a place, borders, a flight after a city search. The real clouds of now: that needs a service.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.
@@ -79,7 +79,7 @@ One at a time, and only when it is as good as the rest.
 
 - **When the weather service does not answer,** the sky has the usual clouds of the month, is dry and calm, and the title names no weather. A guess at rain or snow would be a lie.
 - **A place shows only the seasons it really has,** and snow makes winter: a month with 1 snow day or more. Data and reasons: [the climate tool](tools/climate/README.md).
-- **The land and the climate are built once, offline,** from free public maps. NASA's land cover was left out, because it needs a login: the climate says where a desert, a steppe or a tundra is.
+- **The land, the climate and the towns of the globe are built once, offline,** from free public maps. NASA's land cover was left out, because it needs a login: the climate says where a desert, a steppe or a tundra is.
 - **A new place shows no lake or river until OpenStreetMap answers.** A town a few km from a lake showed one for a moment.
 
 ### The code

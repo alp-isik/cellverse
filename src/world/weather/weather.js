@@ -8,7 +8,7 @@
 
 import { isObject } from "../../core/checks.js";
 import { getTestValue } from "../../core/test-values.js";
-import { getPageTime, toShownTime } from "../../core/time.js";
+import { getPageTime, setShownTimeZone, toShownTime } from "../../core/time.js";
 import { getUsualCloudsAt, isWeatherPossibleAt } from "../../place/climate.js";
 import { findMissingPlaceName, place } from "../../place/place.js";
 import { getPlaceKey } from "../../core/place-cache.js";
@@ -275,6 +275,9 @@ export async function refreshWeather() {
       return;
     }
     readWeather(answer.current);
+    if (place.city?.hasGuessedZone && typeof answer.timezone === "string") {
+      setShownTimeZone(answer.timezone);
+    }
     weatherPlaceKey = placeKey;
     failuresInRow = 0;
     showWeatherLine();

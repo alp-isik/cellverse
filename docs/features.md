@@ -70,6 +70,7 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 - **The night** is as light as the moon: at full moon the snow, the mountains and the clouds show best.
 - **The clouds** are made, not the ones of now. They drift with the west winds and the trade winds, and each day has another sky.
 - **The northern and southern lights** lie around the magnetic poles: far out at midnight, near the pole at noon. In a stormy night they are bright and reach far, in the same nights as over the places.
+- **Every land is a click away:** about 7,300 towns of Natural Earth (public domain), and the land between them, which has its coordinates as a name. The open sea has no picture, so a click there does nothing.
 - **30 big cities** have a point, and a click flies down into the city. Oslo and London, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
 
 ## Your location and your data

@@ -5,8 +5,8 @@
 // A drag or Shift and the arrow keys turn the globe. After a drag it glides on and slows down. The wheel, 2 fingers, + and -
 // bring it nearer (see globe-zoom.js). The camera stays still against the sun, so the Earth turns under it with the page time,
 // like the real Earth: the line between day and night stays in place, and the land moves.
-// A click on a city zooms into it, and its scene fades in (zoomGlobeTo). The way out of the scene is the same way backward (see
-// globe-transition.js).
+// A click on a city or on land (see ui/globe-press.js) zooms into it, and its scene fades in (zoomGlobeTo). The way out of the
+// scene is the same way backward (see globe-transition.js).
 
 import { prefersLessMotion } from "../../core/device.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
@@ -20,6 +20,7 @@ import {
   getViewLongitude,
   getZoomTurn,
   projectToScreen,
+  unprojectFromCenter,
   wrapLongitude,
 } from "./globe-math.js";
 import { drawGlobePicture, drawSpace, getGlobeRadius } from "./globe-picture.js";
@@ -583,6 +584,17 @@ export function getGlobeSpot(latitude, longitude) {
   }
   const spot = projectToScreen(latitude, longitude, lastView);
   return { ...toPagePoint(spot), isFront: spot.isFront, toViewer: spot.toViewer };
+}
+
+// The point of the Earth under a point of the page, { latitude, longitude, toViewer }, or null beside the ball.
+export function getGlobePoint(pagePoint) {
+  const { x, y } = toCanvasPoint(pagePoint);
+  const point = lastView === null ? null : unprojectFromCenter(x, y, lastView);
+  if (point === null) {
+    return null;
+  }
+  const { latitude, longitude, toViewer } = point;
+  return { latitude, longitude: wrapLongitude(lastView.centerLongitude + longitude), toViewer };
 }
 
 // The sun point for the page time now, rounded, so at the real speed most frames show the same

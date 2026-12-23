@@ -11,11 +11,15 @@ const VALUES = [
   "snow_depth",
 ];
 
-export function getWeatherAddress({ latitude, longitude }) {
+// city: the one of the place, or nothing. The service also says the time zone of a place that has only a guessed one.
+export function getWeatherAddress({ latitude, longitude, city }) {
   const params = new URLSearchParams({
     latitude: latitude.toFixed(2),
     longitude: longitude.toFixed(2),
     current: VALUES.join(","),
   });
+  if (city?.hasGuessedZone) {
+    params.set("timezone", "auto");
+  }
   return "https://api.open-meteo.com/v1/forecast?" + params.toString();
 }

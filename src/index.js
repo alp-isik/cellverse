@@ -13,6 +13,7 @@ import "./ui/place-name.js";
 import "./ui/hours-ahead.js";
 import "./ui/home-button.js";
 import "./ui/globe-city-buttons.js";
+import "./ui/globe-press.js";
 import "./ui/scene-label.js";
 import "./ui/scene-switch.js";
 import "./ui/globe-button.js";

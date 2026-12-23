@@ -31,7 +31,7 @@ A click on the picture or Escape closes it, and it closes by itself after 15 qui
 - **The weather:** Now is the real one, also when you pick another season or hour. The others are those that can happen at the place. Snow is there only in the months when it falls.
 - **More** has the speed of the time, the tour through the seasons and scenes, the quality of the paintings (Fine or Pixel), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
-The globe has no season and no weather. Drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.
+The globe has no season and no weather. Drag to turn the Earth, and click a place to fly down to it: a city or a town when one is near the pointer, else the land right there. Only the open sea leads nowhere. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.
 
 The cities with paintings of their own show their name, the others when the mouse comes near or from close up. Back to now turns the globe back to your place, and shows all of it.
 
