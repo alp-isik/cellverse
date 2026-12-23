@@ -1,21 +1,12 @@
-# Runs the format check, the lint, the unit tests and the build on every push and pull request, so a broken
-# change shows up on GitHub at once. A second job clicks the panel in Chrome (the UI tests); the runner
-# has Chrome installed. A third job lints and format-checks the Python tools with Ruff. The screenshot
-# tool is not part of it: its pictures are compared on the PC. A push that changes only docs does not run it.
-# The Actions tab has a button to run it by hand.
+# The format check, the lint, the unit tests and the build. A second job clicks the panel in Chrome (the UI tests).
+# A third job checks the Python tools with Ruff. The screenshot tool is not part of it: its pictures are compared on the PC.
+# Only by hand (Actions tab, "Run workflow"): the same checks run on the PC before a push.
 name: Test
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "devlog/**"
-  pull_request:
   workflow_dispatch:
 
-# A newer push stops the run of the one before.
+# A newer run stops the one before.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
