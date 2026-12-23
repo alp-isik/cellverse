@@ -272,5 +272,7 @@ body:has(#home-message:not(:empty)) #rotate-hint {
   /* The title ends before them: small-screens.css gives it only the room of the round buttons. */
   body:has(#scene-switch:not([hidden])) #title {
     --title-room: calc(5rem + 44px + 10px);
+    /* The time is about 2.5 times as wide as its font size, and 1.8rem is for AM or PM beside it. */
+    --title-time: min(4.5rem, (100vw - var(--title-margin) - var(--title-room) - 1.8rem) / 2.5);
   }
 }

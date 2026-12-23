@@ -5,7 +5,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 ## 2026-12-23: Harder to break
 
 - In a second tab, Go to my location goes there. A link to a city that answers late leaves the hour that you picked, and a service that never answers is said in the search.
-- On a phone, a page that is zoomed with 2 fingers moves under the finger and zooms out again, also over the globe. On a very small window the arrows do not cover the place.
+- On a phone, a page that is zoomed with 2 fingers moves under the finger and zooms out again, also over the globe. On a very small window the arrows do not cover the time and the place.
 - The clock is right in the hour that your computer skips in spring. The North Pole is ice, and a key that stays down switches only once.
 
 ## 2026-12-23: The small things that were not true
