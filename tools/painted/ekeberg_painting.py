@@ -25,8 +25,11 @@ from city_windows import (
     set_holes,
     set_walls,
 )
+from ekeberg_repairs import repair
 from ekeberg_windows import QUAY_LAMPS, STAIR_FLOOR, STAIRS, WALLS
+from far_lamps import set_far_lamps
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
+from painted_pieces import GREY
 from whole_painting import SHEET_TOP, clean, narrow, widen
 
 PAINTING = 'ekeberg.png'
@@ -164,8 +167,8 @@ TOWERS = [
     *((1133, 376, 1190, 458, 6.4), (1190, 368, 1263, 460, 6.3), (1273, 380, 1312, 460, 6.2)),
     *((1322, 368, 1416, 450, 6.1), (1413, 376, 1512, 465, 6)),
 ]
-# The 2 tallest ones: the sky mirrors in their glass.
-TALL = [(818, 324), (880, 324), (914, 318), (920, 319), (920, 400), (818, 400)]
+# The 2 tallest ones: the sky mirrors in their glass. Under their roofs, or sky would count as glass.
+TALL = [(820, 328), (880, 328), (914, 322), (918, 322), (918, 400), (820, 400)]
 MUSEUM = (686, 390, 848, 492)
 SKI_JUMP = (30, 306, 74, 334)
 # The spruces on the slope: the column and the row of the top, and half the width at the lower edge.
@@ -185,7 +188,8 @@ HILL_STREETS = [
 
 
 def read_bare(p, bare):
-    p.bare = bare.astype(float)
+    p.rgb, p.bare = repair(p.rgb), repair(bare)
+    p.light = p.rgb @ GREY / 255
 
 
 def describe(p):
@@ -215,6 +219,11 @@ def describe(p):
     boats = s.boxes(*BOATS) & (p.light > 0.55)
     water = (near | wood) & (basins | (fjord & (s.x < 700))) & ~boats
     sheds = s.boxes(*SHEDS) & ~green & (np.abs(r - b) < 34) & (p.light < 0.62)
+    # A dark gap between the leaves is no water.
+    water &= ~wood | widen(narrow(clean(water, 5), 4), 6)
+    # The last pixels at the edge of a crown fall with it.
+    differs = np.abs(p.bare - p.rgb).max(-1) > 26
+    water &= ~(green & differs & widen(wood & ~water, 3))
     wood &= ~water
     p.fix_edges(sky)
 
@@ -247,11 +256,17 @@ def describe(p):
         p.away[own] = float(s.foot(foot))
     p.set(boats, 'built')
     p.away[boats] = float(s.foot(520))
-    grass = clean((level | wood) & green & bare_green & (s.y > 535) & (s.y < s.at(SLOPE) + 24), 5)
+    # Water is green too, but bluer.
+    bare_plants = bare_green & (p.bare[..., 1] > p.bare[..., 2] + 8)
+    grass = clean((level | wood) & green & bare_plants & (s.y > 535) & (s.y < s.at(SLOPE) + 24), 5)
     opera = s.box(372, 415, 698, 488) & land & ~green & (p.light > 0.5)
     museum = s.box(*MUSEUM) & land & ~green
 
-    shore_trees = land & green & (s.y > 400) & ~grass & ~sheds
+    # The yellow and the dark leaves of the trees at the shore too: where the bare painting has something else than plants.
+    leaves = green & ~bare_plants & differs
+    leaves |= widen(leaves, 3) & ~bare_plants & differs
+    shore_trees = land & (leaves | (green & ~grass)) & (s.y > 400) & ~sheds
+    grass &= ~shore_trees
     p.set(shore_trees | wood, 'leaf')
     # A tree stands on the ground under it.
     on_ground = shore_trees & (level | houses)
@@ -302,7 +317,8 @@ def describe(p):
     p.turn[museum & p.has('built')] = 0.06
     p.turn[s.box(*WAREHOUSE) & p.has('built') & (p.light > 0.4)] = 0.95
     p.sway[dark] = DARK / 255
-    light_city(p, s, p.has('leaf', 'grass') | pine | wood | boats, jump)
+    posts = set_far_lamps(p, 'ekeberg', s.foot, pine | wood)
+    light_city(p, s, p.has('leaf', 'grass') | pine | wood | boats | posts, jump)
 
 
 def light_city(p, s, hidden, jump):

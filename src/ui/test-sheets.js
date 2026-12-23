@@ -1,15 +1,13 @@
 // Test pages over the scene, to judge small pictures at a big size, with sharp pixels:
-// - ?icons shows every weather icon by day and by night, like the one under the clock (drawWeatherIcon).
+// - ?icons shows every weather icon by day and by night, like the one under the clock.
 // - ?favicon shows the icon of each season by day, by night and split (the app icon look), 6 times
 //   its size, with its real sizes under it: 32 and 16 pixels, as a browser tab shows it.
 
 import { getTestValue } from "../core/test-values.js";
-import { WEATHER_ICON_KINDS, drawWeatherIcon } from "./weather-icon.js";
+import { WEATHER_ICON_KINDS, showWeatherIcon } from "./weather-icon.js";
 import { ICON_GRID_SIZE, drawIconPicture, makeIconPicture } from "./icon-picture.js";
 import { drawSmallText } from "./pixel-font.js";
 
-// The night icons show a full moon for a clear sky (see moon.js: 0.5 is a full moon).
-const NIGHT_MOON_PHASE = 0.5;
 const SEASONS = ["spring", "summer", "autumn", "winter"];
 // The looks of the favicon in each row: day, night, and day on the left with night on the right.
 const FAVICON_LOOKS = [
@@ -38,9 +36,10 @@ function makeSheet(columnCount) {
 }
 
 function makeBigWeatherIcon(kind, isNight) {
-  const icon = document.createElement("canvas");
-  icon.className = "big-weather-icon";
-  drawWeatherIcon(icon, kind, isNight, NIGHT_MOON_PHASE);
+  const sheet = document.createElement("div");
+  sheet.innerHTML = '<svg class="weather-icon big-weather-icon" viewBox="0 0 24 24"><path /></svg>';
+  const [icon] = sheet.children;
+  showWeatherIcon(icon, kind, isNight);
   return icon;
 }
 

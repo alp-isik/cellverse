@@ -2,6 +2,15 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: The city scenes make sense
+
+![Before and after: the lamps of Karl Johans gate, the bridge at the Akerselva, the ski jump of Holmenkollen, the paths of Primrose Hill](images/city-repairs.jpg)
+
+- Each path, bridge, rail, lamp and house of the 11 city scenes was followed from end to end, next to photos of the real place. What a person who lives there sees at once is put right.
+- Karl Johans gate has 2 even rows of lamps on its pavements, all lit. Before, one stood on the roadway and the far ones had no head. The bridge at the Akerselva goes over both falls now, from the red house to the mill, and not into a house. At Holmenkollen the wall of the jump goes on: the landing slope came back under the tower. The far path of Primrose Hill has its middle again, and the road at Ekeberg its line. Each far lamp stands on a post now, and the birches of Sognsvann have twigs in winter, not a grey cloud.
+- No piece of day sky is left in a house at night or in snow, and fewer green leaves on bare trees.
+- The build stops when a house has sky in it, or when a lamp or the end of a bridge stands on nothing.
+
 ## 2026-12-23: One menu on one page
 
 ![The new menu over a snowy night in Oslo, on a desktop and on a phone](images/one-menu.jpg)
@@ -16,6 +25,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The arrows show the next scene at once, and the page does not stop for it: all paintings share one graphics card canvas, and the scenes on both sides wait there already. It took up to 5 seconds, and most of that was the card, which compiled the same programs again.
 - A picture stays until the next one is there, and a place that you leave stops loading. The page waits for the weather, so it never opens on a wrong guess.
 - In the built app no painting showed at all: the build had put small lists into the code, and the page read them as pictures. A test opens the built app now.
+
+## 2026-12-22: The painted places as a film
+
+- The big ship of the harbour rides on the water with its ropes, hail bounces, the train rocks and stirs up dust or snow, and the far sea of the fjord glows at dusk.
+- Waves, smoke, leaves, flags, the kite and dust go to the side of the wind, and flags no longer flicker in a gust. The ferry no longer vanishes on open water.
+- The fishing boat of the fjord stays at its jetty: its turns did not look real.
 
 ## 2026-12-22: Cities under their real sky
 
@@ -43,11 +58,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - Snow lies on roofs, sills and boughs, and not on walls. Wet stones are dark, with soft light under the lamps and small puddles. Before, the street mirrored like a lake.
 - London has the green lamps of Westminster Bridge, the floating pier with its boats, the 3 white blocks before the City, One Blackfriars and the dark flats beside Euston Tower, and a brown river. Foggy days show Primrose Hill. A boat fades into the shade under the bridge: before, the green light of the arch lay over it as a square.
 
-## 2026-12-22: The name of the scene, and a finer clock
+## 2026-12-22: A finer clock, the name of the scene, and weather icons
 
-![The corner of 3 scenes with the name, the place, the time and the weather: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/scene-names.jpg)
+![The corner of 3 scenes with the time, and under it the place and the weather with its icon: Damstredet on a summer evening, Sognsvann in snow, the Thames at dusk](images/finer-clock.jpg)
 
-- A new scene shows its name for some seconds, like the caption of a postcard. A painting that is not the place itself says so.
+- A new scene shows its name for some seconds in the line of the place, like the caption of a postcard. A painting that is not the place itself says so.
+- The weather has thin line icons, with a moon at night.
 - The clock is real type now, the font Jost, with digits that keep their place. Over snow and sand it turns to dark ink, and elsewhere it has only as much shade as it needs to be read.
 
 ## 2026-12-22: Oslo, with 9 scenes

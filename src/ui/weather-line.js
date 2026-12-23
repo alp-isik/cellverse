@@ -1,6 +1,9 @@
-// The weather in words: short in the title ("Clear 3°C"), and in full, with the wind, for a screen
+// The weather in words, with an icon: short in the title ("Clear 3°C"), and in full, with the wind, for a screen
 // reader. weather.js shows it when the weather changes, and every second.
 
+import { getCurrentHour, getPageTime } from "../core/time.js";
+import { getPlaceSunTimes, isSunUp } from "../world/sky/sun.js";
+import { showWeatherIcon } from "./weather-icon.js";
 import { getWindSpeed } from "../world/weather/wind.js";
 import { formatTemperature, formatWindSpeed } from "./visitor-format.js";
 import {
@@ -9,10 +12,11 @@ import {
   getTestWeatherKind,
 } from "../world/weather/weather.js";
 
-const WEATHER_WORDS = {
+// As people say them. The buttons of the Weather row in the menu have the same words.
+export const WEATHER_WORDS = {
   clear: "Clear",
   cloudy: "Partly cloudy",
-  overcast: "Overcast",
+  overcast: "Cloudy",
   fog: "Fog",
   rain: "Rain",
   snow: "Snow",
@@ -39,12 +43,19 @@ export function getTitleWeather() {
   return temperature === null ? words : `${words} ${formatTemperature(temperature)}`;
 }
 
+// It runs every second, so the icon changes to the moon when the night comes.
 export function showWeatherLine() {
   const readerText = document.getElementById("weather-text");
-  const text = isWeatherKnown()
-    ? `${getTitleWeather()}, wind ${formatWindSpeed(getWindSpeed())}`
-    : "";
+  const isKnown = isWeatherKnown();
+  const text = isKnown ? `${getTitleWeather()}, wind ${formatWindSpeed(getWindSpeed())}` : "";
   if (readerText.textContent !== text) {
     readerText.textContent = text;
   }
+  if (!isKnown) {
+    return;
+  }
+  const now = getPageTime();
+  const isNight = !isSunUp(getCurrentHour(now), getPlaceSunTimes(now));
+  const icon = document.querySelector("#weather-line .weather-icon");
+  showWeatherIcon(icon, getShownWeatherKind(), isNight);
 }

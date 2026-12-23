@@ -6,9 +6,11 @@ import { getFloodLight, getLights } from "../src/painted/cities/oslo/oslo.js";
 import { DAY_SECONDS } from "../src/painted/engine/math.js";
 import { getUsualSnow } from "../src/painted/season-stage.js";
 import list from "../src/painted/views/ekeberg/fine/sprites.json";
+import lamps from "../src/painted/views/ekeberg/lamps.json";
 import { makeLife } from "../src/painted/views/ekeberg/life.js";
 import { getMoon } from "../src/world/sky/almanac.js";
 import { getMoonPlace } from "../src/world/sky/moon.js";
+import { isInside } from "./street-lamps.js";
 import { getNames, watchLife } from "./watch-life.js";
 
 const SUMMER = { at: 1 };
@@ -133,5 +135,33 @@ describe("the moon over a real place", () => {
 
   it("stands in the south at sunset when it is half and grows", () => {
     expect(getMoonPlace(18, TIMES, FIRST_QUARTER).azimuth).toBeCloseTo(180, -1.5);
+  });
+});
+
+describe("the street lamps", () => {
+  // The roadway beside the front basin, on the painted sheet.
+  const ROAD = [
+    [860, 646],
+    [925, 631.5],
+    [985, 612],
+    [1022, 602],
+    [1100, 600],
+    [1180, 591],
+    [1180, 616],
+    [1130, 626],
+    [1060, 643],
+    [960, 648],
+    [860, 660],
+  ];
+
+  it("stand beside the road, and not on it", () => {
+    const onRoad = lamps.filter(({ x, foot }) => isInside([x, foot], ROAD));
+    expect(onRoad).toEqual([]);
+    expect(isInside([1030, 606], ROAD)).toBe(true);
+  });
+
+  it("get smaller with the distance along the road", () => {
+    const heights = lamps.filter(({ water }) => !water).map(({ foot, top }) => foot - top);
+    expect(heights).toEqual([...heights].sort((a, b) => b - a));
   });
 });

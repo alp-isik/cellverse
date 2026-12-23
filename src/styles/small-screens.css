@@ -20,10 +20,15 @@
     --title-room: 5rem;
   }
 
-  /* The weather gets a line of its own under the time. */
-  #clock-line {
+  /* The weather gets a line of its own, so it stands still when the place changes. */
+  #under-clock {
     flex-direction: column;
-    gap: 0.7rem;
+    align-items: flex-start;
+    gap: 0.3em;
+  }
+
+  .is-changing #weather-line {
+    opacity: 1;
   }
 
   /* The open menu would cover half of the title. It says the time and the weather itself. */

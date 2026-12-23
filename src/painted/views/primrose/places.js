@@ -11,7 +11,7 @@ export const toUnits = ([x, y]) => ({ x: x / UNIT, y: (y - SHEET_TOP) / UNIT });
 // The lamps along the paths: the glass and the foot.
 export const LAMPS = [
   { glass: [552, 551], foot: 600 },
-  { glass: [633, 596], foot: 656 },
+  { glass: [633, 577], foot: 637 },
   { glass: [873, 554], foot: 605 },
   { glass: [1257, 583], foot: 656 },
   { glass: [1502, 589], foot: 665 },

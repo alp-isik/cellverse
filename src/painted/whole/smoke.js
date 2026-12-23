@@ -14,7 +14,7 @@ const SIZES = [1.35, 0.8, 0.62];
 export function drawSmoke(
   stage,
   { x, y, far, high, drift, size, alpha = 0.5, seconds = 7, seed = 0 },
-  { time, getCarry },
+  { time, windSide = 1, getCarry },
 ) {
   const every = seconds / PUFFS;
   const last = Math.floor(time / every + seed * 3.7);
@@ -24,7 +24,7 @@ export function drawSmoke(
     const share = (time - born) / seconds;
     const own = getRandom(puff % 9973, seed + 7);
     // It leaves the pipe fast and straight. Higher up it is slow, and the wind has it.
-    const carried = drift[0] * share + (drift[1] * getCarry(x, born)) / seconds;
+    const carried = drift[0] * windSide * share + (drift[1] * getCarry(x, born)) / seconds;
     const curl = 0.07 * high * share * Math.sin(time * 0.7 + own * 6);
     const kind = Math.floor(own * PIECES.length);
     stage.add({

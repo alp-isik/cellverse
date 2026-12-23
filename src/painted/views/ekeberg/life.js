@@ -45,7 +45,8 @@ const BLUE = [0.25, 0.45, 1];
 const NO_LAMP = [0, 0, 0, 0];
 const MOST_LAMPS = 24;
 const LIGHT_POOLS = [
-  ...STREET_LAMPS.map(({ x, y, foot, size }) => [x, y + 2, 16 * size, getFar(foot)]),
+  // Under each lamp, on the ground.
+  ...STREET_LAMPS.map(({ x, foot, size }) => [x, foot - 2, 16 * size, getFar(foot)]),
   ...new Array(MOST_LAMPS).fill(NO_LAMP),
 ].slice(0, MOST_LAMPS);
 

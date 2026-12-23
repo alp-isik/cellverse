@@ -1,6 +1,5 @@
-/* The title in the lower left corner, like the caption of a postcard (see ui/title.js): the name of the scene, under it the
-   place, then the time with the weather beside it. It stands on its last line, so nothing moves when the name comes or goes.
-   Only the buttons take a press, so a drag beside them still turns the globe. */
+/* The title in the lower left corner, like the caption of a postcard (see ui/title.js): the time, and under it the place and
+   the weather. Only the buttons take a press, so a drag beside them still turns the globe. */
 
 /* Jost, by the Jost Project Authors, SIL Open Font License 1.1 (fonts/jost/OFL.txt). The second file has the letters with
    marks, like ş or ł, and loads only for a name that needs them. */
@@ -28,8 +27,7 @@
 /* The sizes grow with the picture, and with the text size of the visitor on a small screen. */
 #title {
   --title-margin: calc(20 * var(--fine-pixel));
-  --title-small: max(1rem, 7.4 * var(--fine-pixel));
-  --title-name: max(1.4rem, 12 * var(--fine-pixel));
+  --title-small: max(1.05rem, 8.2 * var(--fine-pixel));
   --title-time: max(3.5rem, 36 * var(--fine-pixel));
   /* The round buttons and the arrows keep the lower right corner. */
   --title-room: 24rem;
@@ -103,24 +101,6 @@
   }
 }
 
-#scene-name {
-  margin: 0;
-  opacity: 0;
-  font-size: var(--title-name);
-  font-weight: 350;
-  line-height: 1.15;
-  text-wrap: balance;
-  transition:
-    opacity 0.7s,
-    text-shadow 1s;
-}
-
-/* A new scene, and each move, tap or key, brings the name for some seconds (see scene-name.js and menu-rest.js). */
-.has-scene.is-new-scene #scene-name,
-body:not(.resting) .has-scene #scene-name {
-  opacity: 1;
-}
-
 #place,
 #clock {
   border: none;
@@ -129,25 +109,7 @@ body:not(.resting) .has-scene #scene-name {
   color: inherit;
   font: inherit;
   text-align: left;
-  text-shadow: inherit;
   pointer-events: auto;
-}
-
-/* The room around the text is for a finger. */
-#place {
-  margin: -0.4em -0.5em;
-  padding: 0.4em 0.5em;
-  cursor: pointer;
-}
-
-#place-line {
-  display: block;
-}
-
-#clock-line {
-  display: flex;
-  align-items: baseline;
-  margin-top: calc(0.24 * var(--title-time));
 }
 
 #clock {
@@ -157,7 +119,7 @@ body:not(.resting) .has-scene #scene-name {
   cursor: default;
 }
 
-/* The box of the big digits reaches over the name of the place, and would take its clicks. */
+/* The box of the big digits reaches over the line under them, and would take its clicks. */
 #clock > * {
   pointer-events: none;
 }
@@ -189,10 +151,6 @@ body:not(.resting) .has-scene #scene-name {
   font-variant-numeric: tabular-nums;
 }
 
-#time-period:not(:empty) {
-  margin-right: 0.8em;
-}
-
 #time-seconds {
   position: absolute;
   bottom: calc(0.7 * var(--title-time) - 0.95em);
@@ -202,6 +160,79 @@ body:not(.resting) .has-scene #scene-name {
 
 .has-seconds #time-seconds {
   opacity: 1;
+}
+
+#under-clock {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  max-width: 100%;
+  margin-top: 0.75em;
+}
+
+/* The room around the text is for a finger. */
+#place {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(100% + 1em);
+  margin: -0.4em -0.5em;
+  padding: 0.4em 0.5em;
+  cursor: pointer;
+}
+
+/* A name that is too long ends in "...". The padding is for the shade around the letters, which would be cut off. */
+#place-line {
+  display: block;
+  margin: -1rem;
+  padding: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+#weather-line {
+  display: flex;
+  flex: none;
+  gap: 0.4em;
+  align-items: center;
+  min-height: 1.3em;
+  white-space: nowrap;
+  transition:
+    opacity 0.4s,
+    text-shadow 1s;
+}
+
+#weather-line:has(#weather-words:empty) {
+  visibility: hidden;
+}
+
+/* A weather icon (see weather-icon.js): its lines are as thick as the letters. */
+.weather-icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A bit higher than the letters: its middle is at the middle of the capitals. With the shade of the letters. */
+#weather-line .weather-icon {
+  position: relative;
+  top: -0.03em;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.12rem var(--shade-color)) drop-shadow(0 0 0.12rem var(--shade-color))
+    drop-shadow(0 0 0.25rem var(--shade-color));
+}
+
+/* The place turns into the name of the scene, or back (see scene-name.js). The weather beside it moves with its width, so it
+   fades too. */
+.is-changing :is(#place-line, #weather-line) {
+  opacity: 0;
 }
 
 /* A mouse on the place name shows that it can be clicked. Not after a tap on a phone: there it would stay on. */
@@ -218,8 +249,8 @@ body:not(.resting) .has-scene #scene-name {
 @media (prefers-reduced-motion: reduce) {
   #title-text,
   #title-text::before,
-  #scene-name,
-  .title-line {
+  .title-line,
+  #place-line {
     transition: none;
   }
 }

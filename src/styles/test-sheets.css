@@ -1,5 +1,5 @@
 /* The test sheets (?icons and ?favicon, see test-sheets.js): small pictures at a big size, on black
-   over the scene. The weather icons and the favicon are 6 times their size. */
+   over the scene. The favicon is 6 times its size. */
 .test-sheet {
   position: fixed;
   inset: 0;
@@ -13,10 +13,10 @@
   background: #000000;
 }
 
-.big-weather-icon {
-  width: calc(11 * 6 * var(--fine-pixel));
-  height: calc(7 * 6 * var(--fine-pixel));
-  image-rendering: pixelated;
+.weather-icon.big-weather-icon {
+  width: calc(48 * var(--fine-pixel));
+  height: calc(48 * var(--fine-pixel));
+  color: #ffffff;
 }
 
 .favicon-cell {

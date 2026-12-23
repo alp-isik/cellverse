@@ -360,7 +360,7 @@ export function makeLife({ stage, art, screen }) {
 
   const isDay = ({ night, isRough }) => night < 0.2 && !isRough;
   const moments = [
-    { id: "train", slots: 1, weight: () => 0.5 },
+    { id: "train", slots: 1, weight: () => 0.12 },
     { id: "minibus", slots: 1, weight: ({ night, isRough }) => (isRough || night > 0.8 ? 0 : 0.8) },
     { id: "buzzard", slots: 3, weight: (state) => (isDay(state) && state.isWarm ? 1.1 : 0) },
     { id: "fox", slots: 2, weight: (state) => (state.hasFox && !state.isRough ? 1.6 : 0) },

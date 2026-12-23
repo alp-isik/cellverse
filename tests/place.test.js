@@ -113,7 +113,7 @@ describe("askForRealLocation", () => {
   beforeEach(() => {
     document.body.insertAdjacentHTML(
       "beforeend",
-      '<div id="weather-lines"><span id="weather-text"></span></div>',
+      '<div id="weather-lines"><span id="weather-line"><svg class="weather-icon"><path></path></svg></span><span id="weather-text"></span></div>',
     );
   });
 
