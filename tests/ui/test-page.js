@@ -12,6 +12,19 @@ const PAINTED_ART = /\/src\/painted\/.*\.(webp|json)/;
 // The city of a first visit (DEFAULT_CITY in src/place/start-city.js).
 const START_CITY = { name: "Oslo", country: "Norway", timeZone: "Europe/Oslo" };
 
+// The scenes of Oslo in the order of the arrows (see src/painted/cities/cities.js).
+const OSLO_SCENES = [
+  "ekeberg",
+  "holmenkollen",
+  "sognsvann",
+  "dyna",
+  "akerselva",
+  "bjorvika",
+  "karljohan",
+  "damstredet",
+  "akerbrygge",
+];
+
 let server;
 let browser;
 let page;
@@ -104,13 +117,29 @@ function waitForWinterDate() {
   });
 }
 
-// Opens an empty page in a new browser window with its own options, like a screen size, less motion or withPaintedViews.
+// In these tests the processor paints, and a whole picture in its fine quality takes it 1 second or more on GitHub. In that time
+// the page does nothing else, so its art comes 1 picture per second. Here each picture is only as big as a stamp. All the rest is as for
+// a visitor: the files, the programs, the canvases, and what shows when.
+function paintSmall() {
+  const STAMP = 16;
+  const { prototype } = WebGL2RenderingContext;
+  const { viewport } = prototype;
+  prototype.viewport = function (x, y, width, height) {
+    viewport.call(this, x, y, Math.min(width, STAMP), Math.min(height, STAMP));
+  };
+}
+
+// Opens an empty page in a new browser window with its own options, like a screen size, less motion or withPaintedViews: true
+// loads the art, and "small" is for a test that asks which picture shows, and not how it looks (see paintSmall).
 async function openWindow(contextOptions) {
   if (page !== undefined) {
     await page.context().close();
   }
   const { withPaintedViews = false, ...options } = contextOptions ?? {};
   page = await newTestPage(browser, { viewport: { width: 1280, height: 720 }, ...options });
+  if (withPaintedViews === "small") {
+    await page.addInitScript(paintSmall);
+  }
   if (!withPaintedViews) {
     await page.route(PAINTED_ART, (route) => {
       // The dev server also gives the addresses of these files as modules, and the app needs those.
@@ -138,7 +167,29 @@ function importInPage(file, callback, argument) {
   );
 }
 
+// A big city by the sea with no paintings of its own, and with real mountains and spruces, as in the lake park.
+function showVancouver() {
+  return importInPage(
+    "/src/ui/city-search.js",
+    `module.pickCity({ name: "Vancouver", country: "Canada", country_code: "CA", latitude: 49.28,
+      longitude: -123.12, population: 600000, timezone: "America/Vancouver" })`,
+  );
+}
+
+// Waits until the page has surely drawn what changed. A still picture is drawn 30 times a second (see world/frame-rate.js), and
+// not in every frame of the screen, so 2 frames can pass without a drawing.
+function waitForDrawing() {
+  return page.evaluate(async () => {
+    const start = performance.now();
+    while (performance.now() - start < 1000 / 30) {
+      await new Promise(requestAnimationFrame);
+    }
+    await new Promise(requestAnimationFrame);
+  });
+}
+
 module.exports = {
+  OSLO_SCENES,
   START_CITY,
   getServerUrl,
   importInPage,
@@ -146,7 +197,9 @@ module.exports = {
   openMore,
   openPage,
   openWindow,
+  showVancouver,
   useTestPage,
+  waitForDrawing,
   waitForMenu,
   waitForWinterDate,
 };

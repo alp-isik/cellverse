@@ -45,7 +45,7 @@ async function holdFile(file, isFailing = () => false) {
 
 describe("the first picture", () => {
   it("shows with the small art, on the same canvas that gets the fine art later", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     const letGo = await holdFile("fine/mask.webp");
     await page.goto(getServerUrl() + FJORD);
     await waitForArt("fjord", "first");
@@ -55,7 +55,7 @@ describe("the first picture", () => {
   });
 
   it("stays when the fine art fails, and gets it a moment later", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     let fails = 1;
     const letGo = await holdFile("fine/painting.webp", () => fails-- > 0);
     await page.goto(getServerUrl() + FJORD);
@@ -66,7 +66,7 @@ describe("the first picture", () => {
   });
 
   it("waits for the fine art when the small art does not come", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     await page.route(/views\/fjord\/first\//, (route) =>
       isFile(route.request()) ? route.abort() : route.continue(),
     );
@@ -75,7 +75,7 @@ describe("the first picture", () => {
   });
 
   it("stops loading when the visitor goes to another place", async () => {
-    await openWindow({ withPaintedViews: true });
+    await openWindow({ withPaintedViews: "small" });
     // The fine art of the fjord never comes.
     await page.route(/views\/fjord\/fine\/.*webp/, (route) =>
       isFile(route.request()) ? undefined : route.continue(),
@@ -97,7 +97,7 @@ describe("the first picture", () => {
     await build({ logLevel: "error", build: { outDir, emptyOutDir: true } });
     const server = await preview({ logLevel: "error", build: { outDir } });
     try {
-      await openWindow({ withPaintedViews: true });
+      await openWindow({ withPaintedViews: "small" });
       // The lists of the fjord are big files. Those of Ekeberg are small, and the build puts small files inside the code.
       for (const view of ["fjord", "ekeberg"]) {
         await page.goto(server.resolvedUrls.local[0] + FJORD.replace("fjord", view));
