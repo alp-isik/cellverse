@@ -6,18 +6,18 @@ A quiet window to a real place, as it is right now: painted landscapes with the 
 
 The name on the page and in the docs is Postcard Earth. The repo, the address, `package.json` and the storage keys keep the old name, Cellverse, until version 1 goes live (`PLAN.md`).
 
-| Where                    | What                                                                          |
-| ------------------------ | ----------------------------------------------------------------------------- |
-| `PLAN.md`                | Open work, ideas, decisions with why                                          |
-| `docs/code-notes.md`     | Where each part of the code is, and how it works. Read the first part         |
-| `docs/painted-views.md`  | How a new place is made, step by step, with the rules for the art and motion  |
-| `docs/features.md`       | Which place shows what and when, and what happens with the location           |
-| `docs/usage.md`          | The menu, the keys and the values in the address                              |
-| `docs/places.md`         | Cities to paint next, and the sight of each one                               |
-| `tools/<name>/README.md` | How the data, the sounds and the screenshots are made                         |
-| `devlog/README.md`       | How it grew                                                                   |
-| `demo-pages.json`        | About 8 good places for a live demo. Change it when a new place comes in      |
-| `media/`                 | The pictures of the README. `globe.gif` is also linked from outside this repo |
+| Where                    | What                                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `PLAN.md`                | Open work, ideas, decisions with why                                                                       |
+| `docs/code-notes.md`     | Where each part of the code is, and how it works. Read the first part                                      |
+| `docs/painted-views.md`  | How a new place is made, step by step, with the rules for the art and motion                               |
+| `docs/features.md`       | Which place shows what and when, and what happens with the location                                        |
+| `docs/usage.md`          | The menu, the keys and the values in the address                                                           |
+| `docs/places.md`         | Cities to paint next, and the sight of each one                                                            |
+| `tools/<name>/README.md` | How the data, the sounds and the screenshots are made                                                      |
+| `devlog/README.md`       | How it grew                                                                                                |
+| `demo-pages.json`        | About 8 good places for a live demo. Change it when a new place comes in                                   |
+| `media/`                 | The pictures of the README. `globe.gif` and `tour.gif` are linked from outside this repo: keep their names |
 
 ## The look
 

@@ -1,36 +1,51 @@
-# Puts the frames from take-gif-frames.js together into media/globe.gif.
-#   python tools/gif/make-gif.py
+# Puts the frames from take-gif-frames.js together into media/globe.gif or media/tour.gif.
+#   python tools/gif/make-gif.py globe     (or tour)
 # It needs Python with Pillow (free, the HPND license): pip install pillow
 
+import sys
 from pathlib import Path
 
 from PIL import Image
 
 TOOL_DIR = Path(__file__).resolve().parent
 FRAMES_DIR = TOOL_DIR / 'out'
-GIF_FILE = TOOL_DIR.parent.parent / 'media' / 'globe.gif'
-# 8 frames per second.
-MS_PER_FRAME = 125
+MEDIA_DIR = TOOL_DIR.parent.parent / 'media'
+WIDTH = 480
+# colors: at most 256 for each frame. The dark globe looks the same with 128, and the file gets half as heavy.
+GIFS = {
+    'globe': {'ms_per_frame': 170, 'colors': 128},
+    'tour': {'ms_per_frame': 260, 'colors': 256},
+}
+
+
+# Pillow picks the best colors for each frame.
+def read_frame(file, colors):
+    frame = Image.open(file).convert('RGB')
+    small = frame.resize((WIDTH, frame.height * WIDTH // frame.width), Image.Resampling.LANCZOS)
+    return small.quantize(colors=colors)
 
 
 def main():
+    name = sys.argv[1] if len(sys.argv) > 1 else ''
+    if name not in GIFS:
+        print('Which one? python tools/gif/make-gif.py globe, or tour')
+        return
     frame_files = sorted(FRAMES_DIR.glob('frame-*.png'))
     if len(frame_files) == 0:
-        print('No frames. Run first: node tools/gif/take-gif-frames.js')
+        print('No frames. Run first: node tools/gif/take-gif-frames.js ' + name)
         return
-    # A GIF has at most 256 colors in each frame. Pillow picks the best 256 for each frame.
-    frames = [Image.open(file).convert('RGB').quantize(colors=256) for file in frame_files]
-    GIF_FILE.parent.mkdir(exist_ok=True)
+    frames = [read_frame(file, GIFS[name]['colors']) for file in frame_files]
+    gif_file = MEDIA_DIR / f'{name}.gif'
     frames[0].save(
-        GIF_FILE,
+        gif_file,
         save_all=True,
         append_images=frames[1:],
-        duration=MS_PER_FRAME,
+        duration=GIFS[name]['ms_per_frame'],
         loop=0,
         optimize=True,
     )
-    size_mb = GIF_FILE.stat().st_size / 1024 / 1024
-    print(f'{len(frames)} frames in {GIF_FILE}, {size_mb:.1f} MB')
+    size_mb = gif_file.stat().st_size / 1024 / 1024
+    print(f'{len(frames)} frames in {gif_file}, {size_mb:.1f} MB')
 
 
 main()
