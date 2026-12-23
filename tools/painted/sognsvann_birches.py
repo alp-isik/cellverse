@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from bare_trees import FINER
-from painted_pieces import grow
+from painted_pieces import GREY, grow
 from whole_painting import SHEET_TOP
 
 # The column of the trunk, the row of the foot and how high each one is, in pixels of the sheet.
@@ -19,6 +19,7 @@ WATER_ROW, CLEAR_RIDGE = 547, 471
 # So many columns to the right of each birch on the islet, nothing stands before the hills.
 CLEAR = (250, 108)
 WHITE, TWIG = np.array([206, 200, 190]), np.array([86, 62, 56])
+COLD = np.array([0.96, 1.02, 1.03])
 # This much of a pixel must be twig, or the sky shows there.
 LEAST_TWIG = 0.4
 
@@ -27,6 +28,9 @@ def strip_birches(p, s, big, wood):
     """Gives the bare painting of these trees. big: their pixels. wood: the trees that stand beside them."""
     twigs, trunks = draw_birches(p.shape)
     behind, on_sky = get_behind(p, s, big, wood)
+    # In winter the wood beside them turns grey, and this one does not: so it is partly grey here.
+    grey = (behind @ GREY)[..., None] * COLD
+    behind = behind + (grey - behind) * np.where(s.x < 600, 0.42, 0.3)[..., None]
     bare = behind + (TWIG - behind) * twigs
     bare += (WHITE - bare) * trunks
     drawn = np.maximum(twigs, trunks)[..., 0]
