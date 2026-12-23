@@ -225,7 +225,8 @@ function drawScene() {
   }
   // The wait comes first: a question for a view starts to load its art, and a guess can be the wrong view.
   const painted = isWaitingForFacts(realTime) ? null : getPaintedScene(getSceneInView());
-  if (painted !== null && isPaintedReady(painted.view)) {
+  // The question for a view also loads the rest of its art, and one that is leaving needs none.
+  if (painted !== null && (painted.isLeaving || isPaintedReady(painted.view))) {
     drawPainting(painted, sky);
     return;
   }
