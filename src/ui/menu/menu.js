@@ -139,6 +139,8 @@ const SCENE_KEYS = {
   3: () => setSeason(SEASON_KEYS[3]),
   4: () => setSeason(SEASON_KEYS[4]),
 };
+// The keys that turn something on and off. While one stays down, the browser sends it again and again, and it would flicker.
+const SWITCH_KEYS = ["h", "g", "a", " ", "t"];
 // The = is the + of many keyboards without Shift.
 const GLOBE_KEYS = {
   "+": () => zoomGlobeWithKey(1),
@@ -164,6 +166,12 @@ function handleKey(event) {
     setMenuOpen(false);
     return;
   }
+  // Enter on a button presses the button. While it stays down, the browser would press it again and again, and after a city of the
+  // globe or More also the button that has the focus next.
+  if (event.key === "Enter" && event.repeat && event.target instanceof HTMLButtonElement) {
+    event.preventDefault();
+    return;
+  }
   // Space on a button presses the button.
   const isPress = event.key === " " && event.target instanceof HTMLButtonElement;
   if (!areKeysOn || isPress || isKeyOfOthers(event)) {
@@ -180,6 +188,9 @@ function handleKey(event) {
   }
   // Stops the page from scrolling down with Space.
   event.preventDefault();
+  if (event.repeat && SWITCH_KEYS.includes(key)) {
+    return;
+  }
   action();
   updateMenu();
 }
