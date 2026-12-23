@@ -2,6 +2,14 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: The first visit
+
+![On a phone: the hint over the globe, the oasis after a press on Khartoum, the sign that it is not now in London, and the menu with its share button](images/first-visit.jpg)
+
+- A press anywhere on the land of the globe flies there, and one hint says so at the very first visit. The Back button closes the menu, then goes to the globe.
+- The title says when it is not now, how many hours a place is ahead of you, and that you are offline, one of them at a time. A searched city starts at now.
+- The menu shares the place that you see and stays open while you read. A faded button works at the first press, the rows are easier to hit with a finger, and a search icon stands beside the place.
+
 ## 2026-12-23: One look, and every word whole
 
 ![Before and after: the menu on a phone with letters of 200 %, and the city names on the globe over white clouds](images/readable-words.jpg)
