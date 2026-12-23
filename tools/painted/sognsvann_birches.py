@@ -22,8 +22,6 @@ WHITE, TWIG = np.array([206, 200, 190]), np.array([86, 62, 56])
 COLD = np.array([0.96, 1.02, 1.03])
 # This much of a pixel must be twig, or the sky shows there.
 LEAST_TWIG = 0.4
-# How near the leaves in the middle of a crown count: 0 is the wood behind them, 1 the birch.
-LEAVES_NEAR = 0.4
 # How far away the wood across the lake is, by its row.
 WOOD_FAR = [440, 480, 500, 547], [58, 50, 38, 30]
 
@@ -38,8 +36,9 @@ def strip_birches(p, s, big, wood):
     bare = behind + (TWIG - behind) * twigs
     bare += (WHITE - bare) * trunks
     drawn = np.maximum(twigs, trunks)[..., 0]
-    show_wood_behind(p, s, big & (s.x < 600), drawn)
-    p.set(big & on_sky & (drawn < LEAST_TWIG), 'crown')
+    gaps = big & on_sky & (drawn < LEAST_TWIG)
+    p.set(gaps, 'crown')
+    show_wood_behind(p, s, big & (s.x < 600) & ~gaps, drawn)
     # Before the sky a twig has its own color, or it is as pale as the leaves were.
     own = TWIG + (WHITE - TWIG) * (trunks > 0.4)
     bare = np.where(on_sky[..., None], own, bare)
@@ -48,9 +47,9 @@ def strip_birches(p, s, big, wood):
 
 def show_wood_behind(p, s, crowns, drawn):
     """Between the twigs is the wood across the lake, so mist lies over it there too, and not over the twigs. In summer leaves
-    hang there, so the middle of the crown is a bit nearer, with no edge."""
-    middle = LEAVES_NEAR * np.clip(1.6 * blur(crowns.astype(float), 7) - 0.6, 0, 1)
-    near = np.clip(np.maximum(1.6 * blur(drawn, 1.2), middle), 0, 1)
+    hang there: they are as near as the birch (leavesAway in the view)."""
+    near = np.clip(1.6 * blur(drawn, 1.2), 0, 1)
+    p.set(crowns, 'near_leaf')
     far = np.interp(s.y, *WOOD_FAR)
     p.away = np.where(crowns, np.exp(np.log(far) + np.log(p.away / far) * near), p.away)
 

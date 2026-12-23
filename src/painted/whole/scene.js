@@ -346,6 +346,7 @@ export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, sig
       uSand: view.sand ?? NO_COLOR,
       uShallow: view.shallow ?? NO_COLOR,
       uFogReach: view.fogReach ?? 0.75,
+      uLeavesDepth: getDepth(view.leavesAway ?? 1),
       uSkyFog: view.skyFog ?? 0.75,
       uLamps: [...lamps, ...new Array(MOST_LAMPS).fill(NO_LAMP)].slice(0, MOST_LAMPS),
       uSkyTop: toLight(hour.bands[2]),

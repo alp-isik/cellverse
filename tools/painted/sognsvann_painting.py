@@ -8,8 +8,8 @@ from bare_trees import strip_trees
 from city_masks import Sheet, frost_trees, is_sky, set_falling
 from oslo_pieces import MIDDLES
 from painted_pieces import GREY
-from sognsvann_birches import WOOD_FAR, strip_birches
-from whole_painting import MIRROR_UNITS, blur, clean, get_distance_to, make_noise, widen
+from sognsvann_birches import RIDGE, WOOD_FAR, strip_birches
+from whole_painting import MIRROR_UNITS, blur, clean, get_distance_to, make_noise, narrow, widen
 
 PAINTING = 'sognsvann.png'
 BARE = 'sognsvann.png'
@@ -32,7 +32,63 @@ TRUNK = [
 ]
 STONE = [(1300, 728), (1340, 688), (1400, 666), (1480, 664), (1536, 672), (1536, 736)]
 ISLET = [
-    *((236, 572), (262, 540), (270, 380), (360, 376), (550, 440), (566, 566), (400, 573)),
+    *((236, 572), (240, 558), (261, 557), (263, 547), (270, 380), (360, 376), (550, 440)),
+    *((566, 566), (400, 573)),
+]
+# Beside its last pine the meadow of the far shore shows.
+FAR_MEADOW = (512, 543, 524, 549), (531, 543, 570, 549)
+# The shaded sides of its 4 pines are as blue as the wood behind them.
+PINES = [
+    [(286, 505), (292, 505), (292, 552), (286, 552)],
+    [(319, 444), (334, 444), (342, 452), (340, 456), (328, 456), (319, 453)],
+    [(285, 448), (316, 448), (316, 453), (300, 454), (290, 457), (280, 455)],
+    [(277, 465), (293, 457), (299, 460), (301, 466), (297, 473), (280, 474)],
+    [
+        *((287, 478), (293, 482), (298, 486), (304, 490), (312, 500), (312, 505), (303, 510)),
+        *((300, 518), (306, 520), (300, 522), (276, 520), (270, 514), (272, 500), (276, 488)),
+    ],
+    [(396, 462), (417, 460), (417, 468), (402, 470), (396, 466)],
+    [(421, 460), (437, 463), (448, 466), (448, 470), (440, 473), (428, 471), (421, 468)],
+    [
+        *((396, 478), (408, 472), (425, 473), (437, 477), (441, 482), (438, 486), (425, 483)),
+        *((418, 484), (412, 484), (398, 488)),
+    ],
+    [
+        *((421, 488), (433, 490), (440, 495), (441, 500), (447, 506), (440, 507), (430, 502)),
+        (421, 500),
+    ],
+    [(391, 500), (405, 496), (416, 497), (417, 503), (407, 505), (393, 505)],
+    [(398, 514), (408, 508), (417, 508), (416, 513), (404, 516)],
+    [
+        *((422, 508), (432, 508), (440, 515), (447, 514), (452, 518), (448, 521), (438, 522)),
+        *((435, 516), (428, 511), (422, 512)),
+    ],
+    [(441, 474), (452, 470), (456, 470), (456, 476), (445, 479), (441, 478)],
+    [(460, 464), (471, 464), (477, 468), (477, 472), (470, 473), (461, 470)],
+    [(460, 476), (468, 477), (474, 480), (470, 482), (460, 479)],
+    [(442, 490), (455, 486), (456, 491), (448, 494), (442, 493)],
+    [(460, 490), (474, 492), (474, 495), (460, 494)],
+    [
+        *((520, 488), (528, 476), (532, 478), (538, 484), (536, 490), (540, 497), (543, 501)),
+        *((535, 504), (520, 504), (514, 498)),
+    ],
+    [
+        *(
+            (513, 512),
+            (524, 506),
+            (531, 504),
+            (539, 508),
+            (540, 511),
+            (546, 511),
+            (549, 514),
+            (546, 519),
+        ),
+        *((540, 520), (530, 517), (518, 519), (509, 517)),
+    ],
+    [
+        *((512, 530), (520, 526), (530, 522), (542, 524), (548, 530), (545, 536), (538, 537)),
+        *((533, 531), (518, 534)),
+    ],
 ]
 ISLET_ROCKS = [(236, 566), (262, 557), (545, 559), (562, 560), (565, 566), (540, 568), (236, 568)]
 WEST = [(0, 566), (0, 440), (290, 440), (290, 552), (150, 566)]
@@ -53,6 +109,17 @@ BIRCHES = [
     [(1374, 520), (1374, 470), (1396, 418), (1412, 406), (1430, 425), (1428, 490), (1400, 524)],
     [(1428, 440), (1440, 408), (1455, 394), (1478, 418), (1482, 500), (1440, 508)],
     [(1236, 530), (1240, 475), (1265, 460), (1285, 478), (1292, 512)],
+]
+# The shaded side of the 2 on the islet. Its leaves are as blue as the wood behind them.
+BIRCH_SHADE = [
+    [
+        *((362, 404), (378, 412), (388, 430), (387, 442), (394, 450), (390, 466), (388, 480)),
+        *((389, 505), (385, 516), (380, 530), (373, 522), (367, 533), (362, 528)),
+    ],
+    [
+        *((484, 452), (505, 452), (513, 466), (512, 476), (518, 483), (516, 500), (514, 518)),
+        *((508, 534), (502, 531), (494, 523), (488, 516), (482, 500)),
+    ],
 ]
 BEACH = [(0, 784), (800, 773), (1300, 756), (1536, 750)]
 # So many rows of sand lie at the water, then the trodden grass begins.
@@ -83,7 +150,12 @@ def describe(p):
     # Between its trees the islet lets the far shore through, but only over its bushes.
     bluish = clean((b > r + 10) & (b > g - 30), 3)
     wet = clean((b > r + 24) & (p.light < 0.31), 3) & (s.y > 546) & ~p.on_sheet(*ISLET_ROCKS)
-    islet &= ~(bluish & (s.y < 546)) & ~wet
+    # What stands higher than the far hills is a tree of the islet.
+    pines = np.any([p.on_sheet(*shape) for shape in PINES], 0) | (s.y < s.at(RIDGE) - 1)
+    islet &= (~(bluish & (s.y < 546)) & ~wet) | pines
+    islet &= ~s.boxes(*FAR_MEADOW)
+    # A single pixel of the far wood is not as blue as the others.
+    islet &= widen(narrow(islet, 2), 3) | pines | (r > b + 10) | (s.y > 536)
     west, east = west & ~wet, east & ~wet
     land = islet | west | east
     water = (s.y > 547) & ~beach & ~stone & ~pine & ~land
@@ -99,9 +171,10 @@ def describe(p):
     big = np.any([p.on_sheet(*shape) for shape in BIRCHES], 0)
     # The brightest leaves are nearly yellow.
     leafy = green | ((g > b + 40) & (g > r - 8))
-    # On the islet, their dark leaves are as blue as the wood behind them.
-    dark = (s.x > 362) & (s.x < 600) & (g > r) & ~sky & (p.light < 0.5)
+    dark = np.any([p.on_sheet(*shape) for shape in BIRCH_SHADE], 0) & (g > r) & ~sky
+    dark &= p.light < 0.5
     big &= (land & leafy) | dark
+    big |= widen(big, 2) & land & (g > 105) & (g > b + 50)
     birches = (widen(clean(birches, 3), 1) & land & leafy) | big
     p.set(land & green & (s.y > 536), 'grass')
     p.set(rocks, 'rock')

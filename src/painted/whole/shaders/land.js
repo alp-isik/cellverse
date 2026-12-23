@@ -76,7 +76,15 @@ ivec2 onArt(ivec2 at) { return clamp(at, ivec2(0), ivec2(vec2(640.0, 360.0) * uS
 // Things that are nearer than this, in bottoms, stand on land.
 const float NEAREST_IN_WATER = 3.5;
 bool isFluid(int kind) { return kind == WATER || kind == STREAM || kind == WETSAND || kind == COBBLES; }
-int materialAt(ivec2 at) { return int(texelFetch(uMask, at, 0).r * 255.0 + 0.5); }
+// The mask in this season: leaves that hang before far land are nearer than that land.
+uniform float uLeavesDepth;
+vec4 maskAt(ivec2 at) {
+  vec4 mask = texelFetch(uMask, at, 0);
+  if (int(mask.r * 255.0 + 0.5) != NEARLEAF) return mask;
+  bool isBare = uHasBare && uFallen > texelFetch(uMore, at, 0).g;
+  return vec4(float(LEAF) / 255.0, isBare ? mask.g : uLeavesDepth, mask.ba);
+}
+int materialAt(ivec2 at) { return int(maskAt(at).r * 255.0 + 0.5); }
 const vec3 SNOW_DARK = vec3(0.4, 0.51, 0.72), SNOW_MIDDLE = vec3(0.74, 0.82, 0.93), SNOW_LIGHT = vec3(0.98, 0.99, 1.0);
 vec3 snowColor(float own, float mean, float face) {
   float tone = clamp(0.62 + (own - mean) * 1.5 + 0.12 * face, 0.0, 1.0);
@@ -186,7 +194,7 @@ uniform vec4 uAfloat;
 // How loose something is, from 0 to 1. The mask says it for what is close. Every other plant moves a bit too, the less the
 // farther away it is.
 float looseAt(ivec2 at) {
-  vec4 mask = texelFetch(uMask, at, 0);
+  vec4 mask = maskAt(at);
   int kind = int(mask.r * 255.0 + 0.5);
   if (isFluid(kind)) return 0.0;
   float own = texelFetch(uMore, at, 0).r;
@@ -250,7 +258,7 @@ void main() {
   ivec2 p = ivec2(int(gl_FragCoord.x), uSize.y - 1 - int(gl_FragCoord.y));
   vec2 u = inHeat((vec2(p) + 0.5) / uPixels);
   ivec2 at = onArt(ivec2(u * uScale));
-  gl_FragDepth = texelFetch(uMask, at, 0).g;
+  gl_FragDepth = maskAt(at).g;
   int still = materialAt(at);
   bool isGone = uHasBare && uFallen >= 1.0 && (still == LEAF || still == CROWN || still == TWIG);
   // The place in the art, also between 2 of its pixels: then a leaf moves softly, and not in jumps.
@@ -261,7 +269,7 @@ void main() {
     at = onArt(ivec2(from));
     isMoved = uFine;
   }
-  vec4 mask = texelFetch(uMask, at, 0);
+  vec4 mask = maskAt(at);
   vec4 more = texelFetch(uMore, at, 0);
   int kind = int(mask.r * 255.0 + 0.5);
   if (kind == CROWN) kind = uHasBare && uFallen > more.g ? SKY : LEAF;

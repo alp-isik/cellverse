@@ -18,6 +18,8 @@ export const sognsvann = {
   compass: { middle: 2, wide: 72 },
   air: [0.6, 0.5, 0.42, 16],
   fogReach: 0.09,
+  // How far away the birches on the islet are while they have leaves (see nearLeaf in kinds.js).
+  leavesAway: 8,
   skyFog: 0.92,
   mist: 0.9,
   hasMistBanks: true,

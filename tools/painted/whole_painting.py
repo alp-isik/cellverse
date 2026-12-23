@@ -30,6 +30,7 @@ KINDS = [
     'cobbles',
     'crown',
     'twig',
+    'near_leaf',
 ]
 KIND = {name: number for number, name in enumerate(KINDS)}
 # The same numbers as in src/painted/whole/floor.js.
@@ -144,6 +145,26 @@ def go_on_to_the_edge(rgb, first):
         ]
 
 
+def unmix_edges(rgb, behind):
+    """At its edge to the sky, the land has pixels with sky in them. The sky goes out of them, or a blue line would
+    stand there in the evening. What has no sky in it stays: a white rim of a roof, or a thin dark one."""
+    land = ~behind
+    solid = narrow(land, 2)
+    edge = land & ~solid
+    inner, sky = grow(rgb, solid, 4)[edge], grow(rgb, ~widen(land, 2), 6)[edge]
+    own = rgb[edge]
+    # The sky is bluer than the land, so the blue tells how much of it a pixel has.
+    blue, inner_blue, sky_blue = (color[:, 2] - color[:, 0] for color in (own, inner, sky))
+    differs = sky_blue - inner_blue
+    share = np.where(differs > 20, (blue - inner_blue) / np.maximum(differs, 20), 1)
+    share = np.clip(share, 0, 1)[:, None]
+    without = own - share * (sky - inner)
+    mostly_sky = np.clip((share - 0.25) / 0.25, 0, 1)
+    fixed = rgb.copy()
+    fixed[edge] = np.clip(without + (inner - without) * mostly_sky, 0, 255)
+    return fixed
+
+
 class Painting:
     """One painting of 1536 x 864 pixels, and what its list says about it."""
 
@@ -217,21 +238,7 @@ class Painting:
         self.light = self.rgb @ GREY / 255
 
     def fix_edges(self, behind):
-        """At its edge to the sky, the land has pixels with sky in them. The sky goes out of them, or a blue line would
-        stand there in the evening. What has no sky in it stays: a white rim of a roof, or a thin dark one."""
-        land = ~behind
-        solid = narrow(land, 2)
-        edge = land & ~solid
-        inner, sky = grow(self.rgb, solid, 4)[edge], grow(self.rgb, ~widen(land, 2), 6)[edge]
-        own = self.rgb[edge]
-        # The sky is bluer than the land, so the blue tells how much of it a pixel has.
-        blue, inner_blue, sky_blue = (color[:, 2] - color[:, 0] for color in (own, inner, sky))
-        differs = sky_blue - inner_blue
-        share = np.where(differs > 20, (blue - inner_blue) / np.maximum(differs, 20), 1)
-        share = np.clip(share, 0, 1)[:, None]
-        without = own - share * (sky - inner)
-        mostly_sky = np.clip((share - 0.25) / 0.25, 0, 1)
-        self.rgb[edge] = np.clip(without + (inner - without) * mostly_sky, 0, 255)
+        self.rgb = unmix_edges(self.rgb, behind)
         self.light = self.rgb @ GREY / 255
 
     def stand_on_floor(self, mask, horizon):
@@ -340,6 +347,7 @@ class Painting:
             'grass': 0.12,
             'leaf': 0.3,
             'crown': 0.3,
+            'near_leaf': 0.3,
             'twig': 0.4,
             'needle': 0.42,
             'built': 0.6,
@@ -360,6 +368,8 @@ class Painting:
         patches += 0.3 * make_noise(self.shape, 5 * self.unit, 3 * self.unit, 6)
         score = 0.4 * light + 0.6 * ledge + 0.4 * is_top
         times = start + 0.75 - score + 0.4 * (patches - 0.5) + self.snow_late
+        # None lies in the sky, and one number for all of it makes a small file.
+        times[self.has('sky')] = 1.2
         # Few steps and no loose pixels make a small file. The shader spreads the steps over single pixels again.
         steps = np.round(np.clip(times, 0.04, 1.2) * 25).astype(np.uint8)
         return np.asarray(Image.fromarray(steps).filter(ImageFilter.MedianFilter(3))) / 25
@@ -370,7 +380,7 @@ class Painting:
         faces = np.full(self.shape, 0.5)
         for kinds in (
             ['rock', 'path', 'built', 'bark', 'sand'],
-            ['grass', 'flower', 'leaf', 'crown', 'twig', 'needle'],
+            ['grass', 'flower', 'leaf', 'near_leaf', 'crown', 'twig', 'needle'],
         ):
             mask = self.has(*kinds)
             if not mask.any():

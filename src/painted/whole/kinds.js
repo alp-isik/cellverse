@@ -29,6 +29,9 @@ export const MATERIAL = {
   crown: 15,
   // Bare twigs that reach farther than the leaves: the sky shows there until the leaves fall.
   twig: 16,
+  // Leaves of a near tree with far land behind them. The mask holds how far that land is: it shows when they fall. Until then they are
+  // as far away as the view says (leavesAway).
+  nearLeaf: 17,
 };
 
 // How a sprite is drawn.
