@@ -5,6 +5,7 @@
 import { isGlobeShown, isGlobeZooming, pinchGlobe, zoomGlobe } from "../world/globe/globe.js";
 import { addDescentPush, forgetDescentPush } from "./globe-descent.js";
 import { openCityNear } from "./globe-city-buttons.js";
+import { isPageZoomed } from "./page-zoom.js";
 
 // About 7 clicks of a mouse wheel go from the whole Earth to the nearest.
 const DOUBLINGS_PER_PIXEL = 0.003;
@@ -68,7 +69,11 @@ function getPinch() {
 }
 
 function addFinger(event) {
-  if (event.pointerType === "touch" && isGlobeShown() && !isOnControl(event.target)) {
+  // In a zoomed page, 2 fingers zoom the page.
+  if (event.pointerType !== "touch" || isPageZoomed()) {
+    return;
+  }
+  if (isGlobeShown() && !isOnControl(event.target)) {
     fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   }
 }
