@@ -34,9 +34,9 @@ function getWheelPixels(event) {
   return event.deltaY;
 }
 
-// True when the push went down into a city.
-function goDownIntoCity(doublings, point) {
-  if (!addDescentPush(doublings)) {
+// True when the push went down into a city. ms: the time of the event.
+function goDownIntoCity(doublings, point, ms) {
+  if (!addDescentPush(doublings, ms)) {
     return false;
   }
   forgetDescentPush();
@@ -54,7 +54,7 @@ function handleWheel(event) {
   const wanted = -getWheelPixels(event) * DOUBLINGS_PER_PIXEL;
   const doublings = Math.min(MOST_DOUBLINGS_PER_EVENT, Math.max(-MOST_DOUBLINGS_PER_EVENT, wanted));
   const point = { x: event.clientX, y: event.clientY };
-  if (!goDownIntoCity(doublings, point)) {
+  if (!goDownIntoCity(doublings, point, event.timeStamp)) {
     zoomGlobe(doublings, point);
   }
 }
@@ -85,7 +85,7 @@ function moveFinger(event) {
   }
   const after = getPinch();
   const doublings = Math.log2(after.apart / before.apart);
-  if (!goDownIntoCity(doublings, after.point)) {
+  if (!goDownIntoCity(doublings, after.point, event.timeStamp)) {
     pinchGlobe(doublings, before.point, after.point);
   }
 }

@@ -79,14 +79,26 @@ describe("the zoom of the globe", () => {
     const start = await getRome();
     const startApart = await getRomeToMadrid();
     await page.mouse.move(start.x, start.y);
+    // The page watches before the scroll comes, so it sees the first frame of the glide.
+    const watching = page.evaluate(async () => {
+      const { getZoom, isZoomGliding } = await import("/src/world/globe/globe-zoom.js");
+      window.isWatching = true;
+      while (!isZoomGliding()) {
+        await new Promise(requestAnimationFrame);
+      }
+      const zooms = [];
+      while (isZoomGliding()) {
+        zooms.push(getZoom());
+        await new Promise(requestAnimationFrame);
+      }
+      return zooms;
+    });
+    await page.waitForFunction(() => window.isWatching);
     await page.mouse.wheel(0, -200);
-    // The first frame is on the way, not at the end.
-    await waitForFrame();
-    const soon = await importInPage("/src/world/globe/globe-zoom.js", "return module.getZoom()");
-    assert.ok(soon < 1.5, `it jumped to ${soon}`);
-    await importInPage(
-      "/src/world/globe/globe-zoom.js",
-      "return new Promise((resolve) => { const look = () => module.isZoomGliding() ? requestAnimationFrame(look) : resolve(); look(); })",
+    const zooms = await watching;
+    assert.ok(
+      zooms.some((zoom) => zoom > 1.05 && zoom < 1.45),
+      `no step between: ${zooms}`,
     );
     await waitForFrame();
     assert.ok((await getRomeToMadrid()) > startApart * 1.3);

@@ -1,13 +1,12 @@
-// The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea
-// (see world-map.js), the line between day and night for the page time, city lights on the night side
-// (see city-lights.js), and a dot on the shown place. The big cities get buttons (see
-// ui/globe-city-buttons.js). Key G and the
-// Globe and Scene tabs of the menu turn it on and off, ?globe in the address opens it, and so does a
-// first visit. A drag or Shift and the arrow keys turn the globe. After a drag it glides on and slows
-// down. The wheel, 2 fingers, + and - bring it nearer (see globe-zoom.js). The camera stays still against the sun, so the Earth turns under it with the page time, like
-// the real Earth: the line between day and night stays in place, and the land moves. A click on a
-// city zooms into it, and its scene fades in (zoomGlobeTo). The way out of the scene is the same way
-// backward (see globe-transition.js).
+// The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea (see world-map.js), the line
+// between day and night for the page time, city lights on the night side (see city-lights.js), and a dot on the shown place.
+// The big cities get buttons (see ui/globe-city-buttons.js). Key G and the Globe and Scene tabs of the menu turn it on and
+// off, ?globe in the address opens it, and so does a first visit.
+// A drag or Shift and the arrow keys turn the globe. After a drag it glides on and slows down. The wheel, 2 fingers, + and -
+// bring it nearer (see globe-zoom.js). The camera stays still against the sun, so the Earth turns under it with the page time,
+// like the real Earth: the line between day and night stays in place, and the land moves.
+// A click on a city zooms into it, and its scene fades in (zoomGlobeTo). The way out of the scene is the same way backward (see
+// globe-transition.js).
 
 import { prefersLessMotion } from "../../core/device.js";
 import { getTestValue, setTestValue } from "../../core/test-values.js";
@@ -177,10 +176,10 @@ export function holdGlobe() {
   dragMoves = [];
 }
 
-// The pointer lets go: the globe glides on, unless the visitor asked for less motion.
-export function releaseGlobe() {
-  const now = performance.now();
-  const moves = dragMoves.filter(({ ms }) => now - ms < SPIN_MEASURE_SECONDS * 1000);
+// The pointer lets go: the globe glides on, unless the visitor asked for less motion. ms: the time of the event itself. A busy
+// page handles it late, and then the clock of now would say that the hand stood still.
+export function releaseGlobe(ms) {
+  const moves = dragMoves.filter((move) => ms - move.ms < SPIN_MEASURE_SECONDS * 1000);
   if (prefersLessMotion() || moves.length === 0) {
     return;
   }
@@ -191,11 +190,10 @@ export function releaseGlobe() {
 }
 
 // Turns the globe by a drag between 2 points of the page, { x, y }. The land follows the pointer, so a drag to the
-// right shows more of the west.
-export function dragGlobe(from, to) {
+// right shows more of the west. ms: the time of the event.
+export function dragGlobe(from, to, ms) {
   const move = getDragTurn(toCanvasPoint(from), toCanvasPoint(to), getViewNow());
   moveView(move.east, move.north);
-  const ms = performance.now();
   dragMoves = [...dragMoves, { ...move, ms }].filter(
     (old) => ms - old.ms < SPIN_MEASURE_SECONDS * 1000,
   );
@@ -231,8 +229,8 @@ export function pinchGlobe(doublings, from, to) {
   if (transition !== null) {
     return;
   }
-  dragGlobe(from, to);
-  dragMoves = [];
+  const turn = getDragTurn(toCanvasPoint(from), toCanvasPoint(to), getViewNow());
+  moveView(turn.east, turn.north);
   addZoom(doublings, MOST_RADIUS / getGlobeRadius());
   zoomPointer = toCanvasPoint(to);
   moveZoom(endZoomGlide);

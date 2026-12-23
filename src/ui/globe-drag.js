@@ -64,7 +64,7 @@ function moveDrag(event) {
     }
     wasDrag = true;
   }
-  dragGlobe(lastPointer, { x: event.clientX, y: event.clientY });
+  dragGlobe(lastPointer, { x: event.clientX, y: event.clientY }, event.timeStamp);
   lastPointer.x = event.clientX;
   lastPointer.y = event.clientY;
 }
@@ -72,7 +72,7 @@ function moveDrag(event) {
 function endDrag(event) {
   if (lastPointer !== null && event.pointerId === lastPointer.id) {
     lastPointer = null;
-    releaseGlobe();
+    releaseGlobe(event.timeStamp);
   }
 }
 

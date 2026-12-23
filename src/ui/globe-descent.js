@@ -18,10 +18,11 @@ export function forgetDescentPush() {
   hasRested = false;
 }
 
-// Counts a step of the zoom (more than 0: nearer). True when it is a push down into the city under the pointer.
-export function addDescentPush(doublings, nowMs = performance.now()) {
-  const quietMs = nowMs - lastMs;
-  lastMs = nowMs;
+// Counts a step of the zoom (more than 0: nearer) at this time. ms: the time of the event itself, because a busy page handles
+// it late, and that is no rest of the hand. True when it is a push down into the city under the pointer.
+export function addDescentPush(doublings, ms) {
+  const quietMs = ms - lastMs;
+  lastMs = ms;
   if (!isZoomAtMost() || doublings < 0) {
     forgetDescentPush();
     return false;

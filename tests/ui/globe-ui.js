@@ -417,29 +417,74 @@ describe("the Globe view", () => {
     assert.deepEqual(JSON.parse(saved), { latitude: 35.69, longitude: 139.69 });
   });
 
-  it("spins on a little after a drag, but not with less motion", async () => {
-    // A fast drag and a release, then 2 pictures 200 ms apart.
-    const getPicturesAfterDrag = async () => {
-      await page.keyboard.press("Space");
-      const box = { x: 640, y: 300 };
-      await page.mouse.move(box.x, box.y);
-      await page.mouse.down();
-      await page.mouse.move(box.x + 150, box.y, { steps: 3 });
-      await page.mouse.up();
-      // A few frames, so the last move of the drag is on the canvas.
-      await page.waitForTimeout(100);
-      const first = await page.evaluate(() => document.getElementById("background").toDataURL());
-      await page.waitForTimeout(200);
-      const second = await page.evaluate(() => document.getElementById("background").toDataURL());
-      return [first, second];
-    };
-    await openGlobeWithMap();
-    const [first, second] = await getPicturesAfterDrag();
-    assert.notEqual(first, second, "the globe stopped at once after the drag");
+  // Where Lagos shows now, in CSS pixels.
+  function getLagos() {
+    return importInPage(
+      "/src/world/globe/globe.js",
+      "const { x, y } = module.getGlobeSpot(6.45, 3.39); return { x, y }",
+    );
+  }
 
+  // A fast drag that lets go while it moves. The page makes the events itself, because a busy PC can put any time between 2
+  // events of the test browser. busyMs: the page handles the release so much later than it came. Gives if the globe glides
+  // on, and where Lagos shows in each frame until it stands still.
+  function flick({ right, down, busyMs = 0 }) {
+    return page.evaluate(
+      async ([moveX, moveY, wait]) => {
+        const { getGlobeSpot, isGlobeMoving } = await import("/src/world/globe/globe.js");
+        const ball = document.elementFromPoint(640, 330);
+        const makeEvent = (type, share) =>
+          new PointerEvent(type, {
+            pointerId: 1,
+            isPrimary: true,
+            pointerType: "mouse",
+            clientX: 640 + moveX * share,
+            clientY: 330 + moveY * share,
+            bubbles: true,
+          });
+        ball.dispatchEvent(makeEvent("pointerdown", 0));
+        [0.25, 0.5, 0.75, 1].forEach((share) =>
+          ball.dispatchEvent(makeEvent("pointermove", share)),
+        );
+        const release = makeEvent("pointerup", 1);
+        const endMs = performance.now() + wait;
+        while (performance.now() < endMs);
+        ball.dispatchEvent(release);
+        const isGliding = isGlobeMoving();
+        const spots = [];
+        do {
+          // The second frame surely shows the globe as it is after the first one.
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+          spots.push(getGlobeSpot(6.45, 3.39));
+        } while (isGlobeMoving());
+        return { isGliding, spots };
+      },
+      [right, down, busyMs],
+    );
+  }
+
+  it("glides on after a drag, also when the page was busy at the release, and never races", async () => {
+    await openGlobeWithMap();
+    await page.keyboard.press("Space");
+    for (const busyMs of [0, 300]) {
+      const { isGliding, spots } = await flick({ right: -80, down: 40, busyMs });
+      assert.ok(isGliding, `the globe stopped at once, ${busyMs} ms busy`);
+      const [start, end] = [spots[0], spots.at(-1)];
+      assert.ok(end.x < start.x - 10 && end.y > start.y + 5, `${start.x} to ${end.x}`);
+      // 60 degrees a second that fall by two thirds in each 0.45 s: 27 degrees at most, 128 pixels on a ball of 272.
+      assert.ok(Math.hypot(end.x - start.x, end.y - start.y) < 135, `${start.x} to ${end.x}`);
+    }
+  });
+
+  it("does not glide after a drag with less motion", async () => {
     await openGlobeWithMap({ reducedMotion: "reduce" });
-    const [still, stillLater] = await getPicturesAfterDrag();
-    assert.equal(still, stillLater, "the globe spun on with less motion");
+    await page.keyboard.press("Space");
+    const start = await getLagos();
+    const { isGliding, spots } = await flick({ right: -80, down: 40 });
+    assert.ok(spots[0].x < start.x - 40, "the drag did not turn the globe");
+    assert.equal(isGliding, false);
   });
 
   // The left edge of the button of a city, in CSS pixels.
@@ -621,42 +666,34 @@ describe("the Globe view", () => {
     }
   });
 
-  it("glides on after a drag, also up and down, and never races", async () => {
-    await openGlobeWithMap();
-    await page.keyboard.press("Space");
-    const getView = () =>
-      page.evaluate(async () => {
-        const { getGlobeSpot } = await import("/src/world/globe/globe.js");
-        const { x, y } = getGlobeSpot(6.45, 3.39);
-        return { x, y, ms: performance.now() };
-      });
-    await page.mouse.move(640, 300);
-    await page.mouse.down();
-    await page.mouse.move(560, 340, { steps: 4 });
-    await page.mouse.up();
-    await waitForFrame();
-    const first = await getView();
-    await page.waitForTimeout(150);
-    const second = await getView();
-    assert.ok(second.x < first.x - 2, `x ${first.x} to ${second.x}`);
-    assert.ok(second.y > first.y + 1, `y ${first.y} to ${second.y}`);
-    // 60 degrees a second on a ball of 272 pixels are at most 285 pixels a second.
-    const speed = Math.hypot(second.x - first.x, second.y - first.y) / (second.ms - first.ms);
-    assert.ok(speed < 0.3, `${speed} pixels a ms`);
-  });
-
   it("glides to the next step with Shift and an arrow", async () => {
     await openGlobeWithMap();
     await page.keyboard.press("Space");
     await getStillPicture();
-    const startX = await getCityX("Cairo");
+    const start = await getLagos();
+    // The page watches before the key comes, so it sees the first frame of the turn.
+    const watching = page.evaluate(async () => {
+      const { getGlobeSpot, isGlobeMoving } = await import("/src/world/globe/globe.js");
+      window.isWatching = true;
+      while (!isGlobeMoving()) {
+        await new Promise(requestAnimationFrame);
+      }
+      const xs = [];
+      while (isGlobeMoving()) {
+        xs.push(getGlobeSpot(6.45, 3.39).x);
+        await new Promise(requestAnimationFrame);
+      }
+      return [...xs, getGlobeSpot(6.45, 3.39).x];
+    });
+    await page.waitForFunction(() => window.isWatching);
     await page.keyboard.press("Shift+ArrowRight");
-    await waitForFrame();
-    const soonX = await getCityX("Cairo");
-    await getStillPicture();
-    const endX = await getCityX("Cairo");
-    assert.ok(endX < startX - 30, `${startX} to ${endX}`);
-    assert.ok(soonX > endX + 5, `it jumped to ${soonX}, and stopped at ${endX}`);
+    const xs = await watching;
+    const endX = xs.at(-1);
+    assert.ok(endX < start.x - 30, `${start.x} to ${endX}`);
+    assert.ok(
+      xs.some((x) => x < start.x - 5 && x > endX + 5),
+      `it jumped from ${start.x} to ${endX}`,
+    );
   });
 });
 
