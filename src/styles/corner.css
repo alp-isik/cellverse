@@ -268,4 +268,9 @@ body:has(#home-message:not(:empty)) #rotate-hint {
     right: calc(100% + var(--corner-between));
     bottom: 0;
   }
+
+  /* The title ends before them: small-screens.css gives it only the room of the round buttons. */
+  body:has(#scene-switch:not([hidden])) #title {
+    --title-room: calc(5rem + 44px + 10px);
+  }
 }

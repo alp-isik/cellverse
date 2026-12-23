@@ -194,6 +194,34 @@ describe("the title", () => {
   });
 });
 
+// A desktop that is zoomed to 400 % is this small too.
+describe("the arrows on a small phone on its side", () => {
+  for (const viewport of [
+    { width: 320, height: 256 },
+    { width: 568, height: 320 },
+  ]) {
+    it(`do not cover the place at ${viewport.width} x ${viewport.height}`, async () => {
+      await openPage("?hour=12&weather=overcast&webgl=software&quality=pixel", {
+        viewport,
+        withPaintedViews: "small",
+      });
+      await page.waitForSelector("#scene-switch:not([hidden])");
+      // The name of the scene is longer than the place.
+      await page.waitForFunction(() =>
+        document.getElementById("place-line").textContent.startsWith("The Opera in Bjørvika"),
+      );
+      const arrows = await getBox("scene-switch");
+      for (const part of ["place", "weather-line"]) {
+        const box = await getBox(part);
+        assert.ok(
+          box.x + box.width <= arrows.x,
+          `${part} under the arrows: ${JSON.stringify({ box, arrows })}`,
+        );
+      }
+    });
+  }
+});
+
 describe("the city search", () => {
   for (const [name, viewport] of SCREENS) {
     it(`opens over the title, whole on ${name}`, async () => {
