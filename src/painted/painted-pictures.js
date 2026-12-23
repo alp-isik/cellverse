@@ -98,13 +98,12 @@ export function getShownQuality() {
 
 // A view of many painted pieces, like the lake.
 async function makePiecesScene(view, quality) {
-  const engine = import("./engine/scene.js");
-  const [pieces, sky, figures] = await Promise.all([
+  const [{ makeScene }, pieces, sky, figures] = await Promise.all([
+    import("./engine/scene.js"),
     loadPieces(view.getArt(quality)),
     loadPieces(getSharedArt("sky", quality)),
     loadFigures(getSharedArt("people", quality)),
   ]);
-  const { makeScene } = await engine;
   const art = { view: pieces, sky, figures };
   return makeOwnScene(makeScene, view, art, quality);
 }

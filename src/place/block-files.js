@@ -3,10 +3,9 @@
 // is a greyscale PNG with one byte per value.
 
 import { readGreyPngBytes } from "../core/grey-png.js";
+import { isTimeToAskAgain } from "../core/retry-wait.js";
 
 const BLOCK_DEGREES = 10;
-// After a failed request, a file is asked again after this many seconds.
-const RETRY_SECONDS = 60;
 
 // The answer for a block with no file. A block that is only sea has none.
 export const NO_FILE = "no file";
@@ -37,10 +36,14 @@ export function getBlockName(latitude, longitude) {
 // NO_FILE when there is none, or null while it is not read. The first call for a block starts the
 // request, so the page asks again by itself.
 export function makeBlockReader(folder) {
-  // Of each block: its bytes, NO_FILE, "asking" while the request runs, or the time of a failed request.
+  // Of each block: its bytes, NO_FILE, "asking" while the request runs, or { failedAt, failures } after a failed one.
   const blocks = {};
 
   async function askForBlock(name) {
+    const failures = blocks[name]?.failures ?? 0;
+    const rememberFailure = () => {
+      blocks[name] = { failedAt: Date.now(), failures: failures + 1 };
+    };
     blocks[name] = "asking";
     try {
       const response = await fetch(folder + "/" + name + ".png");
@@ -49,13 +52,13 @@ export function makeBlockReader(folder) {
         return;
       }
       if (!response.ok) {
-        blocks[name] = Date.now();
+        rememberFailure();
         return;
       }
       blocks[name] = await readGreyPngBytes(response);
     } catch {
       // No network, or a broken file.
-      blocks[name] = Date.now();
+      rememberFailure();
     }
   }
 
@@ -64,8 +67,7 @@ export function makeBlockReader(folder) {
     if (block === NO_FILE || block instanceof Uint8Array) {
       return block;
     }
-    const isFailedLongAgo = typeof block === "number" && Date.now() - block > RETRY_SECONDS * 1000;
-    if (block === undefined || isFailedLongAgo) {
+    if (block === undefined || (block !== "asking" && isTimeToAskAgain(block))) {
       askForBlock(name);
     }
     return null;

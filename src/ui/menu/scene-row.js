@@ -4,6 +4,7 @@
 
 import { CITIES, getCityAt } from "../../painted/cities/cities.js";
 import { chooseScene, dropChosenScene, getSceneChoices } from "../../painted/painted-scenes.js";
+import { keepTrying } from "../../core/retry-wait.js";
 import { place } from "../../place/place.js";
 import { START_CITIES } from "../../place/start-city.js";
 import { isGlobeChosen, setGlobeShown, zoomGlobeTo } from "../../world/globe/globe.js";
@@ -21,6 +22,8 @@ const PICTURES = import.meta.glob("../../painted/views/*/small.webp", {
   import: "default",
 });
 const PICTURE_WIDTH = 96;
+// The first wait after a small picture did not load. Then twice as long each time.
+const FIRST_RETRY_SECONDS = 4;
 // Under a small picture is room for a word or two.
 const SHORT_NAMES = {
   akerselva: "Vøyenfallene",
@@ -79,13 +82,27 @@ function getSceneItems(scenes, group) {
   }));
 }
 
+// Until it loads, and as long as it is in the strip.
+function loadPicture(picture, address) {
+  const load = () =>
+    new Promise((resolve, reject) => {
+      picture.onload = resolve;
+      picture.onerror = () => reject(new Error("A small picture did not load."));
+      picture.src = address;
+    });
+  keepTrying(load, {
+    firstSeconds: FIRST_RETRY_SECONDS,
+    canGoOn: () => picture.isConnected,
+  }).catch(() => {});
+}
+
 function makePictureButton({ id, group, pictureId, name, pick }) {
   const button = document.createElement("button");
   button.type = "button";
   button.dataset.scene = id;
   button.dataset.of = group;
   const picture = document.createElement("img");
-  picture.src = PICTURES[`../../painted/views/${pictureId}/small.webp`];
+  loadPicture(picture, PICTURES[`../../painted/views/${pictureId}/small.webp`]);
   picture.alt = "";
   picture.width = PICTURE_WIDTH;
   picture.height = 54;
