@@ -98,6 +98,17 @@ describe("the hint of the first visit", () => {
     await page.waitForTimeout(500);
     assert.equal(await page.isVisible("#first-hint"), false);
   });
+
+  it("goes with a key and with the mouse wheel too", async () => {
+    for (const act of [() => page.keyboard.press("Tab"), () => page.mouse.wheel(0, -100)]) {
+      await openPage("");
+      await page.waitForSelector("#first-hint");
+      await page.mouse.move(400, 300);
+      assert.equal(await page.isVisible("#first-hint"), true);
+      await act();
+      await page.waitForSelector("#first-hint", { state: "hidden", timeout: 2000 });
+    }
+  });
 });
 
 describe("a swipe to the right", () => {
@@ -280,13 +291,21 @@ describe("the menu on a phone", () => {
     assert.equal(new Set(tops).size, 1, `${tops}`);
   });
 
+  // With all that it can have: the pictures of the scenes, which need a graphics card or the processor in its place, and snow.
+  async function openFullMenu(viewport) {
+    const address = "?city=Oslo&season=winter&hour=12&weather=snow&webgl=software";
+    await openPage(address, { ...PHONE, viewport, withPaintedViews: "small" });
+    await openMenu();
+    await page.waitForSelector("#scene-strip button");
+  }
+
   for (const [name, viewport] of [
     ["upright", { width: 390, height: 844 }],
     ["on its side", { width: 844, height: 390 }],
+    ["small", { width: 320, height: 568 }],
   ]) {
     it(`gives a finger 40 pixels in every row, ${name}, and the first page needs no scroll`, async () => {
-      await openPage("?season=winter&hour=12", { ...PHONE, viewport });
-      await openMenu();
+      await openFullMenu(viewport);
       const readLow = () =>
         page.$$eval("#menu button", (buttons) =>
           buttons
@@ -301,6 +320,20 @@ describe("the menu on a phone", () => {
       assert.deepEqual(await readLow(), []);
     });
   }
+
+  it("keeps More and Share in sight where the menu has to scroll", async () => {
+    await openFullMenu({ width: 320, height: 460 });
+    const menu = await page.locator("#menu").boundingBox();
+    for (const selector of ["#menu-more", "#menu-share"]) {
+      const { y, height } = await page.locator(selector).boundingBox();
+      assert.ok(y + height <= menu.y + menu.height, `${selector} is cut off`);
+    }
+    // The last row comes out from under them.
+    const hail = page.locator('[data-weather="hail"]');
+    await hail.scrollIntoViewIfNeeded();
+    await hail.click();
+    assert.equal(await hail.getAttribute("aria-pressed"), "true");
+  });
 });
 
 describe("the line that says why no location came", () => {

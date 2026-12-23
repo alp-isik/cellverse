@@ -237,13 +237,31 @@ describe("the network", () => {
     await page.context().setOffline(false);
     await isSaid("hidden");
   });
+
+  it("is one of 3 lines of the title that never show together: a picked hour goes first", async () => {
+    await openPage("?city=Oslo", { timezoneId: "America/New_York" });
+    const isAlone = (id) =>
+      page.waitForFunction(
+        (shown) => {
+          const lines = [...document.querySelectorAll("#title-extra > *")];
+          return lines.length === 3 && lines.every((line) => line.hidden === (line.id !== shown));
+        },
+        id,
+        { timeout: 2000 },
+      );
+    await isAlone("hours-ahead");
+    await page.context().setOffline(true);
+    await isAlone("offline-note");
+    await page.keyboard.press("ArrowRight");
+    await isAlone("not-now");
+  });
 });
 
 describe("the arrows on a small phone on its side", () => {
   for (const [viewport, clock, timezoneId] of [
     [{ width: 320, height: 256 }, "24 hours", "Europe/Oslo"],
-    [{ width: 320, height: 256 }, "12 hours", "America/New_York"],
-    [{ width: 568, height: 320 }, "12 hours", "America/New_York"],
+    [{ width: 320, height: 256 }, "12 hours", "America/Chicago"],
+    [{ width: 568, height: 320 }, "12 hours", "America/Chicago"],
   ]) {
     it(`do not cover the title at ${viewport.width} x ${viewport.height}, ${clock}`, async () => {
       await openPage("?hour=12&weather=overcast&webgl=software&quality=pixel", {
@@ -377,4 +395,61 @@ describe("a bad saved value", () => {
       assert.deepEqual(errors, []);
     });
   }
+});
+
+describe("the icon of the app", () => {
+  // Every icon that a browser or a phone finds: its size as the page says it, its real size, how opaque its corner is, and
+  // if there is only one color outside the circle that Android keeps.
+  function readIcons() {
+    return page.evaluate(async () => {
+      const manifest = document.querySelector("link[rel=manifest]").href;
+      const { icons } = await (await fetch(manifest)).json();
+      const links = ["icon", "apple-touch-icon"].map((rel) => {
+        const link = document.querySelector(`link[rel="${rel}"]`);
+        return { src: link.href, sizes: link.getAttribute("sizes") ?? "180x180", purpose: rel };
+      });
+      return Promise.all(
+        [...links, ...icons].map(async ({ src, sizes, purpose = "any" }) => {
+          const image = new Image();
+          image.src = new URL(src, manifest);
+          await image.decode();
+          const { width, height } = image;
+          const canvas = Object.assign(document.createElement("canvas"), { width, height });
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(image, 0, 0);
+          const { data } = ctx.getImageData(0, 0, width, height);
+          const getColor = (x, y) =>
+            data.slice((y * width + x) * 4, (y * width + x) * 4 + 4).join();
+          let isPlainOutside = true;
+          for (let y = 0; y < height; y += 1) {
+            for (let x = 0; x < width; x += 1) {
+              const isInside = Math.hypot(x + 0.5 - width / 2, y + 0.5 - height / 2) < width * 0.4;
+              isPlainOutside &&= isInside || getColor(x, y) === getColor(0, 0);
+            }
+          }
+          const size = `${width}x${height}`;
+          return { purpose, sizes, size, cornerAlpha: data[3], isPlainOutside };
+        }),
+      );
+    });
+  }
+
+  it("has its size, a full ground on a phone, and a whole stamp in the circle of Android", async () => {
+    const icons = await readIcons();
+    icons.forEach(({ sizes, size }) => assert.equal(size, sizes));
+    const iphone = icons.find(({ purpose }) => purpose === "apple-touch-icon");
+    const android = icons.find(({ purpose }) => purpose === "maskable");
+    assert.equal(iphone.cornerAlpha, 255);
+    assert.equal(android.cornerAlpha, 255);
+    assert.ok(android.isPlainOutside, "Android cuts the edge of the stamp");
+  });
+
+  it("stays the same in the tab by day and by night", async () => {
+    const getTabIcon = () => page.getAttribute("link[rel=icon]", "href");
+    const byDay = await getTabIcon();
+    await openPage("?season=winter&hour=23");
+    await openMenu();
+    assert.equal(await getTabIcon(), byDay);
+    assert.match(byDay, /icons\/favicon-32\.png$/);
+  });
 });

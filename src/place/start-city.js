@@ -74,7 +74,7 @@ export const START_CITIES = [
     admin1: "New South Wales",
     latitude: -33.86785,
     longitude: 151.20732,
-    population: 5557233,
+    population: 5638830,
     timezone: "Australia/Sydney",
   },
 ];

@@ -4,6 +4,7 @@
 // that closes the menu or the search.
 
 import { getCoordinatesLabel } from "../place/geocoding.js";
+import { roundDegrees } from "../place/place.js";
 import { findMeantTown, findNearestTown, getKnownCity, loadTowns } from "../place/towns.js";
 import {
   getGlobePoint,
@@ -72,7 +73,7 @@ async function findLand({ latitude, longitude }, nearestTown) {
   if (cells === null || cells[getMapIndex(latitude, longitude)] < FIRST_LAND) {
     return null;
   }
-  const [north, east] = [latitude, longitude].map((degrees) => Math.round(degrees * 100) / 100);
+  const [north, east] = [latitude, longitude].map(roundDegrees);
   return {
     name: getCoordinatesLabel(north, east),
     latitude: north,

@@ -1,4 +1,4 @@
-// Which painted view 224 real places get (almanac/cities.js), against the land that is there.
+// Which painted view the real places of almanac/cities.js get, against the land that is there.
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { setShownTimeZone } from "../src/core/time.js";

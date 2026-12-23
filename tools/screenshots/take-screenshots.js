@@ -496,9 +496,8 @@ function getPageCases() {
     },
     { name: "weather-line-us", ...us, values: usSnow },
     { name: "phone-upright-us", ...us, size: "390,844", values: usSnow },
-    // Every weather icon, and the icon of the tab in each season, by day and by night.
+    // Every weather icon, by day and by night.
     { name: "weather-icons", values: { icons: "" } },
-    { name: "favicon-sheet", values: { favicon: "" } },
     // At the equinox the line between day and night goes from pole to pole.
     { name: "globe-equinox-dusk", values: { globe: "", hour: 18, date: "2027-03-20" } },
     { name: "globe-phone-upright", ...phone, values: { globe: "", hour: 12 } },

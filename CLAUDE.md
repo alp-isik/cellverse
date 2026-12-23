@@ -36,7 +36,7 @@ The name on the page and in the docs is Postcard Earth. The repo, the address, `
 - **Load order:** a `const` worked out while a file loads must come from a file that loaded already, or the page stops with "before initialization". Functions may import in a loop. To change another file's variable, call its setter.
 - **Time:** read the hour and the month only through `getCurrentHour` and `toShownTime`, never `getHours()`, so they follow the shown time zone.
 - **Motion:** never multiply the time by something that changes, like the wind. More: `docs/painted-views.md`, "Rules for everything that moves".
-- **Pictures as text** (icons and letters in pixels) need a `// prettier-ignore` line above them, or Prettier breaks them.
+- **Long lists of points or colors** need a `// prettier-ignore` line above them, or Prettier puts each number on a line of its own.
 - **Tests and tools never ask a live service:** they use saved answers. The free services have strict limits.
 
 ## Run and test

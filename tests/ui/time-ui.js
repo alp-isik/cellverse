@@ -288,7 +288,7 @@ describe("the date in the menu", () => {
   });
 });
 
-// The computer of the visitor stands in Tokyo, 7 or 8 hours ahead of Oslo.
+// The computer of the visitor stands in Shanghai, 6 or 7 hours ahead of Oslo. It has no paintings of its own, so the start city shows.
 describe("the hour of the shown place", () => {
   const getShownTime = () => page.textContent("#clock-text");
   const getTimeIn = (timeZone) =>
@@ -306,7 +306,7 @@ describe("the hour of the shown place", () => {
   }
 
   it("is the hour of the start city on a first visit, on the globe and after G", async () => {
-    await openPage("", { timezoneId: "Asia/Tokyo" });
+    await openPage("", { timezoneId: "Asia/Shanghai" });
     assert.ok((await page.textContent("#place-text")).startsWith(START_CITY.name));
     await waitForTimeOf(START_CITY.timeZone);
     await page.keyboard.press("g");
@@ -314,7 +314,7 @@ describe("the hour of the shown place", () => {
   });
 
   it("is the hour of the start city again after a city and the way back", async () => {
-    await openPage("?season=winter", { timezoneId: "Asia/Tokyo" });
+    await openPage("?season=winter", { timezoneId: "Asia/Shanghai" });
     await importInPage(
       "/src/ui/city-search.js",
       `module.pickCity({ name: "Cairo", country: "Egypt", country_code: "EG", latitude: 30.06,
@@ -326,12 +326,12 @@ describe("the hour of the shown place", () => {
   });
 
   it("is the hour of the computer at the visitor's own place", async () => {
-    await openPage("?season=winter", { timezoneId: "Asia/Tokyo" });
+    await openPage("?season=winter", { timezoneId: "Asia/Shanghai" });
     await page.evaluate(() =>
-      localStorage.setItem("digitalClockPlace", '{"latitude":35.69,"longitude":139.69}'),
+      localStorage.setItem("digitalClockPlace", '{"latitude":31.22,"longitude":121.46}'),
     );
     await page.goto(getServerUrl());
-    await waitForTimeOf("Asia/Tokyo");
+    await waitForTimeOf("Asia/Shanghai");
   });
 });
 

@@ -147,6 +147,53 @@ body:has(#first-hint:not([hidden])) #rotate-hint:not(.closed) {
   }
 }
 
+/* A low phone, like 320 x 568: the rows keep their height for a finger, and the room between them and the small pictures give. */
+@media (max-width: 40rem) and (max-height: 38.5rem) {
+  #menu {
+    padding-block: 0.4rem;
+  }
+
+  .menu-page {
+    gap: 0.3rem;
+  }
+
+  .glass #scene-strip button,
+  #scene-strip img {
+    width: 76px;
+  }
+
+  #scene-strip img {
+    height: 43px;
+  }
+
+  #day-line {
+    margin-bottom: 0;
+  }
+
+  /* The menu reaches up to it. */
+  body:has(#menu:not([hidden])) #rotate-hint {
+    display: none;
+  }
+}
+
+/* Where even that is too high, the menu scrolls under its last line, so More and Share stay, and a cut row says that it goes on. */
+@media (min-width: 18.01rem) and (max-width: 45.99rem) and (max-height: 34.5rem) {
+  #menu {
+    padding-bottom: 0;
+    scroll-padding-bottom: 3rem;
+  }
+
+  .menu-end {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-inline: -0.9rem;
+    padding-inline: 0.9rem;
+    border-top: 1px solid rgb(255 246 228 / 0.22);
+    background: #0d1221;
+  }
+}
+
 /* A phone with letters twice as big, or a page zoomed to 200 % on it: the words take the whole width and go on in more lines. */
 @media (max-width: 18rem) {
   #corner {
@@ -218,7 +265,7 @@ body:has(#first-hint:not([hidden])) #rotate-hint:not(.closed) {
       "scene time"
       "season weather"
       "end end" / minmax(0, 1fr) minmax(0, 1.3fr);
-    gap: 0.35rem 1.4rem;
+    gap: 0.2rem 1.4rem;
     align-items: center;
   }
 

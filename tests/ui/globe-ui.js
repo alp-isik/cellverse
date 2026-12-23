@@ -613,15 +613,16 @@ describe("the Globe view", () => {
     await openGlobeWithMap();
     await page.keyboard.press("Space");
     await getStillPicture();
-    assert.deepEqual(await getSeenNames(), ["London", "Oslo"]);
+    const painted = ["Istanbul", "London", "New York", "Oslo", "Paris"];
+    assert.deepEqual(await getSeenNames(), painted);
 
     const box = await getCity("Cairo").boundingBox();
     await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2);
     await waitForDrawing();
-    assert.deepEqual(await getSeenNames(), ["Cairo", "London", "Oslo"]);
+    assert.deepEqual(await getSeenNames(), ["Cairo", ...painted]);
     await page.mouse.move(5, 5);
     await waitForDrawing();
-    assert.deepEqual(await getSeenNames(), ["London", "Oslo"]);
+    assert.deepEqual(await getSeenNames(), painted);
 
     await getCity("Madrid").focus();
     await waitForDrawing();

@@ -17,13 +17,19 @@ import { refreshWeather } from "../world/weather/weather.js";
 // The city of a first visit.
 const START_CITY = getStartCity(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
+// Degrees with 2 decimals, about 1 km, like in the question for the weather. The search gives 5 and the globe gives 2: rounded,
+// a city has the same land and the same scene from every way to it.
+export function roundDegrees(degrees) {
+  return Math.round(degrees * 100) / 100;
+}
+
 // The place the page shows. If the browser shares the real location, it replaces the start city.
 // name is shown in the widget under the clock. city is the geocoding answer for the place, or null
 // while it is not known. isSearchedCity is true while the page shows a city from the search
 // (see city-search.js).
 export const place = {
-  latitude: START_CITY.latitude,
-  longitude: START_CITY.longitude,
+  latitude: roundDegrees(START_CITY.latitude),
+  longitude: roundDegrees(START_CITY.longitude),
   name: getCityLabel(START_CITY),
   city: START_CITY,
   isSearchedCity: false,

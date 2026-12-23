@@ -20,6 +20,9 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - A press anywhere on the land of the globe flies there, and one hint says so at the very first visit. The Back button closes the menu, then goes to the globe.
 - The title says when it is not now, how many hours a place is ahead of you, and that you are offline, one of them at a time. A searched city starts at now.
 - The menu shares the place that you see and stays open while you read. A faded button works at the first press, the rows are easier to hit with a finger, and a search icon stands beside the place.
+- The icon is a postage stamp with the Earth on it, the same in the tab and on a phone.
+- Summer has all its months of the calendar: Melbourne has summer in December, and Lisbon in June.
+- A city is the same place with the same scene from the search, the globe, a link and the menu. The menu fits on a very small phone.
 
 ## 2026-12-23: One look, and every word whole
 
