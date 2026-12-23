@@ -4,8 +4,16 @@ behind the chestnut trees (see make-whole.py). Code draws the bare trees, and wh
 import numpy as np
 
 from bare_trees import BARK, draw_bare_trees
-from city_masks import SKY, Sheet, frost_trees, is_sky, set_falling
-from city_windows import ALWAYS, light_up, name_shapes, read_lights, set_lights
+from city_masks import SKY, Sheet, frost_trees, get_layers, is_sky, set_falling
+from city_windows import (
+    ALWAYS,
+    HOME,
+    light_behind,
+    light_up,
+    name_shapes,
+    read_lights,
+    set_lights,
+)
 from painted_pieces import GREY
 from whole_painting import SHEET_TOP, SNOW_START, blur, clean, make_noise, widen
 
@@ -134,6 +142,12 @@ WINDOWS = [
     *(((947, 487, 979, 540), 67), ((1026, 481, 1052, 527), 68)),
     *(((1138, 473, 1166, 520), 70), ((1082, 477, 1096, 524), 69)),
 ]
+# Lines where one thing ends before another one of its color (see find_fog_cuts in check_painting.py): the rail, a post
+# and the bars of the fence, and the corner of a house.
+REAL_EDGES = {
+    *(('row', y) for y in (675, 677, 678, 679)),
+    *(('column', x) for x in (530, 918, 1139, 1141, 1146, 1148, 1155, 1203)),
+}
 # The upper edges of what catches snow on the 2 houses, from the left to the right.
 LEDGES = [
     *([(0, 412), (505, 545)], [(0, 88), (322, 294)], [(326, 300), (458, 375)]),
@@ -156,6 +170,8 @@ def describe(p):
     sky = is_sky(p.rgb, 40) & (s.y < 640) & ~glass
     # The sky between the stones of the roof railing is paler.
     sky |= s.box(796, 524, 919, 552) & (b > r + 34) & (p.light > 0.5)
+    # High up the painter closed the gaps between the bars of the tower with a pale blue.
+    sky |= p.on_sheet(*TOWER) & (s.y > 226) & (s.y < 480) & (b > r - 6) & (p.light > 0.44)
     lamps &= ~(sky & ~glass)
     # Some green of the leaves lies on the posts.
     post = lamps & ~widen(~lamps, 1) & (s.y > 450) & (g > r + 3)
@@ -182,7 +198,10 @@ def describe(p):
 
     p.set(np.ones(p.shape, bool), 'built')
     p.away[:] = CORNER_AWAY
-    ground = (s.y > s.at(GROUND)) & ~railing & ~iron
+    ground = s.y > s.at(GROUND)
+    # The asphalt behind the fence.
+    ground |= s.box(1138, 726, 1204, 800) & (p.light < 0.5) & (np.ptp(p.rgb, -1) < 24)
+    ground &= ~railing & ~iron
     p.lay_floor(ground, HORIZON)
     p.set(ground, 'path')
     p.set(ground & (s.y > s.at(CURB)), 'cobbles')
@@ -190,6 +209,8 @@ def describe(p):
     p.away[low_house] = LOW_AWAY
     beside = np.maximum(np.abs(VANISHING - s.x), 1)
     p.away[left_house & ~ground] = (2242 / beside)[left_house & ~ground]
+    # Over the roof of the corner house, all stone there is of the right house.
+    right_house |= s.box(1150, 78, 1207, 370) & ~sky & ~lamps
     p.away[right_house & ~ground] = (1216 / beside)[right_house & ~ground]
     tower = p.on_sheet(*TOWER) & ~sky & ~crowns & ~railing
     p.away[tower] = TOWER_AWAY
@@ -209,10 +230,6 @@ def describe(p):
     # The outer edges of the tall part stand before the lamps, and are darker.
     edge = (np.abs(s.x - TOWER_MIDDLE) > s.at(TOWER_HALF) - 3) & (s.y > 222) & (s.y < 481)
     p.turn[tower] = (np.interp(s.y, *zip(*TOWER_LIGHT, strict=True)) - 0.25 * edge)[tower]
-    # High up the painter closed the gaps between the bars with a pale blue: there the far side of the tower glows.
-    pale = (p.light > 0.44) & (p.rgb[..., 2] > p.rgb[..., 0] - 6)
-    gaps = tower & pale & (s.y > 230) & (s.y < 480)
-    p.turn[gaps] = 0.34
     lay_snow(p, s, low_house, tower, lamps, front, iron, left_house | right_house)
     p.set(crowns, 'leaf')
     p.away[crowns] = TREES_AWAY
@@ -258,14 +275,6 @@ def find_crowns(p, s, sky, iron, railing, houses):
     return crowns & ~iron & ~sky
 
 
-def get_layers(p):
-    """What each pixel is in winter: its color, how far away it is and when snow covers it."""
-    start = np.zeros(p.shape)
-    for kind, value in SNOW_START.items():
-        start[p.has(kind)] = value
-    return np.dstack([p.rgb, p.away, start + p.snow_late])
-
-
 def paint_behind(p, s, hidden):
     """What stands behind the trees: the legs of the tower go down to its first deck, and the 2 houses to the street under us."""
     behind = get_layers(p)
@@ -274,25 +283,45 @@ def paint_behind(p, s, hidden):
     def fill(mask, color, away, snow):
         own = mask & hidden
         behind[own] = np.dstack(
-            [np.broadcast_to(color, (*p.shape, 3)), *np.broadcast_arrays(away, snow, p.light)[:2]]
+            [
+                np.broadcast_to(color, (*p.shape, 3)),
+                *np.broadcast_arrays(away, snow, 0, p.light)[:3],
+            ]
         )[own]
 
     fill(np.ones(p.shape, bool), SKY, 60, 2)
-    # The gardens under the tower, dull in winter.
-    lawn = np.array([118, 116, 84]) * (0.9 + 0.2 * make_noise(p.shape, 26, 3, 12))[..., None]
-    fill(s.y > 652, lawn, 32, SNOW_START['grass'])
     steel = np.where(s.y[..., None] % 5 < 2, [98, 92, 100], [86, 82, 92])
     fill(draw_legs(p, s), steel, TOWER_AWAY, late)
+    # The feet of the tower stand behind the bare wood of its gardens.
+    tops, wood = draw_far_wood(p, s)
+    fill(s.y > tops, wood, 32, late)
     # The next row of trees stands farther away, in the haze.
     far = [(x, 672, 58 + 13 * np.sin(x * 1.7)) for x in range(512, 776, 21)]
     far = [(x, foot - SHEET_TOP, high) for x, foot, high in far]
     haze = draw_bare_trees(p.shape, far, seed=9, finest=0.2, wide=0.08, uneven=0.14)[..., 0]
-    fill((haze < 0.55) & (s.x < 776), [156, 146, 144], 28, late)
+    fill((haze < 0.55) & (s.x < 776) & (s.y < tops), [156, 146, 144], 28, late)
     stone = np.array([238, 221, 184])
     fill(s.box(LOW_HOUSE[0], 540, LOW_HOUSE[1], 800), stone, LOW_AWAY, late)
     fill(s.box(*(CORNER_HOUSE[0], 540, CORNER_HOUSE[1], 840)), stone, CORNER_AWAY, late)
     copy_windows(p, behind, hidden)
     return behind
+
+
+def draw_far_wood(p, s):
+    """A far wood with no leaves: the row where it begins at each column, and its color. One round crown stands beside the other, in
+    3 rows, and each one is lighter at its top."""
+    tops, wood = np.full(p.shape, 999.0), np.zeros((*p.shape, 3))
+    twigs = make_noise(p.shape, 1.6, 3.5, 12)
+    random = np.random.default_rng(12)
+    for row, brown in ((640, [150, 140, 138]), (654, [138, 127, 122]), (670, [124, 112, 104])):
+        for x in range(500, 780, 17):
+            middle, wide = x + random.uniform(-5, 5), random.uniform(13, 19)
+            top = row + random.uniform(-6, 6) + ((s.x - middle) / wide) ** 2 * 13
+            own = (np.abs(s.x - middle) < wide) & (s.y > top)
+            shade = 1.08 - 0.012 * np.clip(s.y - top, 0, 24) + 0.24 * (twigs - 0.5)
+            wood[own] = (np.array(brown) * shade[..., None])[own]
+            tops = np.where(own, np.minimum(tops, top), tops)
+    return tops, wood
 
 
 def draw_legs(p, s):
@@ -331,6 +360,9 @@ def paste(p, behind, hidden, box, across, down, away=None):
     ]
     own = hidden[place]
     behind[place][own, :3] = p.rgb[source][own]
+    # The glass between the white frame and the dark railing.
+    glass = (p.light[source] < 0.5) & (np.max(p.rgb[source], -1) > 34)
+    behind[place][own, 5] = np.where(glass, HOME, 0)[own]
     if away:
         behind[place][own, 3] = away
 
@@ -342,7 +374,7 @@ def draw_winter(p, s, crowns, before):
     trunks = np.any([(np.abs(s.x - x) < 3) & (s.y > TREE_FOOT - 8) for x, _ in TREES], 0)
     twigs = np.where(trunks[..., None], 0.1, twigs)
     layers = paint_behind(p, s, hidden)
-    behind, away, start = layers[..., :3], layers[..., 3], layers[..., 4]
+    behind, away, start, lights = layers[..., :3], *np.moveaxis(layers[..., 3:], 2, 0)
     # The rim of a crown has some green in it. It goes with the leaves.
     rim = hidden & ~crowns
     p.rgb = np.where(rim[..., None] & ~is_sky(behind, 12)[..., None], behind, p.rgb)
@@ -355,13 +387,15 @@ def draw_winter(p, s, crowns, before):
     on_houses = crowns & ~over_sky
     p.set(on_houses, 'near_leaf')
     # A bough stands before what the leaves hid.
-    p.away[on_houses] = np.where(twigs[..., 0] < 0.5, TREES_AWAY, away)[on_houses]
+    p.boughs = on_houses & (twigs[..., 0] < 0.5)
+    p.away[on_houses] = np.where(p.boughs, TREES_AWAY, away)[on_houses]
     bare = behind * twigs + BARK * (1 - twigs)
     bare = np.where(over_sky[..., None], BARK + 40 * twigs, bare)
     p.bare = np.where(crowns[..., None], bare, p.rgb)
     frost_trees(p, crowns, 1, p.bare)
     between = on_houses & clear
     p.snow_late[between] = (start - SNOW_START['near_leaf'])[between]
+    light_behind(p, lights, between, join=3)
 
 
 def lay_snow(p, s, low_house, tower, lamps, railing, iron, houses):
