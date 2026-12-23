@@ -51,9 +51,23 @@ BOULDER = [
 ]
 # Where the ground begins under the 2 walls: the meadow, the pool, and the green slope with the path.
 GROUND = [
-    *((0, 618), (70, 640), (190, 690), (262, 741), (365, 742), (420, 738), (520, 696), (640, 648)),
-    *((730, 590), (850, 530), (960, 442), (1060, 395), (1140, 335), (1200, 290), (1280, 225)),
-    *((1340, 170), (1400, 158), (1536, 118)),
+    *((0, 622), (25, 626), (42, 640), (55, 648), (100, 660), (150, 688)),
+    *((200, 706), (262, 741), (365, 742), (395, 746), (400, 752), (406, 744)),
+    *((418, 735), (445, 734), (449, 730), (452, 721), (470, 712), (488, 712)),
+    *((500, 719), (505, 713), (518, 708), (524, 706), (530, 690), (540, 678)),
+    *((552, 666), (564, 662), (576, 656), (592, 651), (610, 650), (622, 654)),
+    *((632, 642), (640, 634), (652, 624), (730, 590), (850, 530), (960, 442)),
+    *((1060, 395), (1140, 335), (1200, 290), (1280, 225), (1340, 170), (1400, 158)),
+    *((1536, 118),),
+]
+# The spruces that stand before the walls, loose around them.
+LEFT_SPRUCES = [
+    *((0, 513), (25, 520), (60, 556), (105, 578), (150, 613), (190, 643)),
+    *((220, 660), (252, 683), (262, 743), (0, 698)),
+]
+RIGHT_SPRUCES = [
+    *((368, 758), (370, 718), (386, 686), (415, 698), (432, 656), (446, 656)),
+    *((458, 672), (474, 676), (484, 692), (496, 696), (500, 718), (450, 758)),
 ]
 PATH = [
     *((515, 835), (600, 760), (585, 730), (800, 650), (990, 560), (965, 535), (1040, 500)),
@@ -94,10 +108,10 @@ def describe(p):
     line = np.interp(sheet_x, *zip(*GROUND, strict=True))
     ground = sheet_y > line
     # Along that line, bushes belong to the ground, and dark blue rock to the wall behind.
-    ground |= (sheet_y > line - 34) & widen(p.greens, 4) & (sheet_x > 480)
-    ground &= ~((sheet_y < line + 44) & (b > r + 22) & (p.light < 0.42) & (sheet_x > 330))
-    boulder = p.on_sheet((512, 730), (528, 690), (560, 658), (612, 648), (648, 664), (650, 700))
-    ground |= boulder & ~((b > r + 18) & (p.light < 0.36))
+    ground |= (sheet_y > line - 34) & widen(p.greens, 4) & (sheet_x > 652)
+    ground &= ~((sheet_y < line + 44) & (b > r + 22) & (p.light < 0.42) & (sheet_x > 652))
+    # The line runs a bit over the boulders: the wall between is far bluer than their shade.
+    ground &= ~((np.abs(sheet_x - 492) < 162) & (sheet_y < line + 14) & (b > r + 60))
     # The dark gaps in a bush are as near as its leaves, or fog fills them and tears the bush apart.
     ground |= (
         narrow(widen(ground, 9), 9) & (sheet_x > 630) & (sheet_x < 800) & (sheet_y > line - 60)
@@ -105,7 +119,8 @@ def describe(p):
     # The snow and the ice of the far peak are nearly as blue as the sky.
     likeness = np.where(sheet_y > 300, 9, 26)
     sky = (np.abs(p.rgb - blue).max(-1) < likeness) & (sheet_y < 420) & ~water
-    sky = clean(sky, 5)
+    # One blue dot in its snow is no hole.
+    sky = clean(sky, 5) & ~((np.abs(sheet_x - 837) < 9) & (np.abs(sheet_y - 397) < 9))
     p.fix_edges(sky)
 
     p.set(p.greens, 'grass')
@@ -114,6 +129,10 @@ def describe(p):
     spruces |= p.on_sheet((365, 740), (430, 655), (480, 680), (480, 725), (380, 755))
     spruces |= p.on_sheet((110, 80), (140, 80), (140, 110), (110, 110))
     p.set(dark & spruces, 'needle')
+    # Their shaded side is nearly black, but not blue like the wall behind.
+    trees = p.on_sheet(*LEFT_SPRUCES) | p.on_sheet(*RIGHT_SPRUCES)
+    trees = clean(trees & (p.greens | (b < g + 18)), 5) & ~ground & ~water
+    p.set(trees, 'needle')
     bloom = np.any([p.on_sheet(*shape) for shape in FLOWERS], 0)
     colorful = (r > g + 16) & (b > g + 4)
     p.set(bloom & (colorful | (pale & (sheet_y > 820))), 'flower')
@@ -139,7 +158,7 @@ def describe(p):
     p.lay_floor(ground | stream, HORIZON)
     p.away[ground] = np.minimum(p.away[ground], 9)
     # The spruces at the foot of the wall. The ones on its ledges are as far as the wall.
-    p.away[spruces & p.greens & ~ground & (sheet_y > np.minimum(525 + 0.55 * sheet_x, 660))] = 2.2
+    p.away[trees] = 2.2
     p.away[hut] = get_floor_away((294 - SHEET_TOP) / p.unit, HORIZON)
     p.away[p.on_sheet(*BOULDER)] = 0.72
     # The lupins and daisies stand before the boulder.

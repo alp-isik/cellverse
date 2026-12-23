@@ -125,14 +125,37 @@ CHANNELS = [
     [(1282, 602), (1300, 600), (1352, 644), (1312, 648)],
     [(1040, 636), (1164, 632), (1164, 650), (1040, 652)],
 ]
-HOUSE = [(1086, 488), (1286, 488), (1286, 592), (1086, 592)]
-# Each palm: its crown (left, right, top, bottom), its trunk from the crown to the foot, and the row of its foot.
+HOUSE = [
+    *(
+        (1089, 503),
+        (1092, 492),
+        (1098, 490),
+        (1108, 489),
+        (1112, 495),
+        (1135, 492),
+        (1160, 495),
+        (1180, 494),
+        (1195, 496),
+    ),
+    *(
+        (1215, 494),
+        (1242, 496),
+        (1262, 493),
+        (1266, 490),
+        (1278, 491),
+        (1283, 496),
+        (1283, 592),
+        (1089, 592),
+    ),
+]
+# Each palm: its crown (left, right, top, bottom), its trunk from the crown to the foot, and the row of its foot. The first 5
+# feet are hidden: those palms stand before the big dune, and behind the house.
 PALMS = [
-    ((998, 1044, 444, 502), ((1019, 480), (1021, 506)), 506),
-    ((1086, 1166, 426, 498), ((1122, 480), (1122, 494)), 520),
-    ((1002, 1102, 388, 484), ((1055, 460), (1059, 508)), 508),
-    ((1084, 1202, 328, 436), ((1141, 410), (1143, 494)), 540),
-    ((1148, 1240, 400, 484), ((1195, 460), (1195, 494)), 530),
+    ((998, 1044, 444, 502), ((1019, 480), (1021, 506)), 572),
+    ((1086, 1166, 426, 498), ((1122, 480), (1122, 494)), 566),
+    ((1002, 1102, 388, 484), ((1055, 460), (1059, 508)), 574),
+    ((1084, 1202, 328, 436), ((1141, 410), (1143, 494)), 570),
+    ((1148, 1240, 400, 484), ((1195, 460), (1195, 494)), 568),
     ((1258, 1336, 394, 474), ((1298, 450), (1299, 575)), 556),
     ((1340, 1432, 398, 480), ((1385, 455), (1385, 552)), 552),
     ((1278, 1390, 336, 440), ((1336, 420), (1336, 580)), 576),
@@ -231,6 +254,17 @@ def describe(p):
         p.sway[mask] = sway
         oasis[mask] = True
 
+    def get_way(palm):
+        (left, right, top, bottom), (heart, _), _ = palm
+        way = np.hypot(
+            (sheet_x - heart[0]) / (right - left),
+            (sheet_y - 0.55 * top - 0.45 * bottom) / (bottom - top),
+        )
+        return np.where(in_box(left, right, top, bottom), way, np.inf)
+
+    # The crowns reach into each other: each leaf belongs to the palm whose heart is the nearest.
+    ways = np.stack([get_way(palm) for palm in PALMS])
+    owner = np.where(np.isfinite(ways.min(0)), ways.argmin(0), -1)
     house = p.on_sheet(*HOUSE) & ~sky
     green = p.greens | ((p.light < 0.25) & (g > b))
     things = [('palm', palm, palm[2]) for palm in PALMS]
@@ -264,13 +298,15 @@ def describe(p):
             middle = np.interp(sheet_y, (y0, y1), (x0, x1))
             half = np.interp(sheet_y, (y0, y1), (0.03, 0.055)) * (right - left) + 3
             wood = (np.abs(sheet_x - middle) < half) & (sheet_y > y0) & (sheet_y < y1 + 4)
-            wood &= ~sky & (r > b + 14) & ~violet
-            crown = in_box(left, right, top, bottom) & ~sky & ~violet & ~(is_sand & (g > 0.78 * r))
+            wood &= ~sky & (r > b + 18)
+            # The sand beside it is as light as the light side of its bark.
+            wood &= narrow(widen(wood & ~is_sand, 3), 3)
+            crown = (owner == PALMS.index(thing)) & ~sky & ~violet & ~(is_sand & (g > 0.78 * r))
             crown &= green | (r > b + 18)
             # The far sand shows between the low leaves.
             crown &= ~((sheet_y > 463) & (r > 185) & (g > 0.66 * r))
-            if foot in (520, 530, 540):
-                crown &= sheet_y < 492
+            # The gray ends of dead leaves have no color of their own.
+            crown |= narrow(widen(crown, 2), 2) & ~sky & (sheet_y < 463)
             stand(clean(wood, 3), 'built', foot)
             stand(crown, 'needle', foot, 0.42)
             # Only the ends of the leaves are loose. The middle of the crown holds still.
