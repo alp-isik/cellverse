@@ -206,6 +206,18 @@ describe("the weather after a sleep of the computer", () => {
     expect(fakeFetch).toHaveBeenCalledTimes(2);
   });
 
+  it("is asked again at once when the clock of the computer was set back", async () => {
+    vi.useFakeTimers();
+    const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));
+    startWeather();
+    await vi.advanceTimersByTimeAsync(0);
+    sleep(-5);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+
   it("is asked again within a minute when the page was there all the time", async () => {
     vi.useFakeTimers();
     const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));

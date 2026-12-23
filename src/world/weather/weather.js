@@ -353,7 +353,9 @@ export function getShownTemperature() {
 }
 
 function refreshOldWeather() {
-  if (Date.now() - askedAtMs >= WEATHER_REFRESH_MINUTES * 60 * 1000) {
+  const ageMs = Date.now() - askedAtMs;
+  // Below 0, the clock of the computer was set back since then.
+  if (ageMs < 0 || ageMs >= WEATHER_REFRESH_MINUTES * 60 * 1000) {
     refreshWeather();
   }
 }
