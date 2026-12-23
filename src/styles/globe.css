@@ -39,6 +39,8 @@
   cursor: pointer;
   pointer-events: auto;
   transform: translate(var(--x), var(--y));
+  /* A layer of its own: on a move, the name with its shade is not painted again. */
+  will-change: transform;
 }
 
 .globe-city[hidden] {
