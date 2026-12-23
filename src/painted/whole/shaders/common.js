@@ -180,15 +180,18 @@ vec3 airOver(vec3 c, float far, vec2 u) {
     // How high over the floor the thing is, in units of the lower edge.
     float height = max(0.0, uLevel + (BOTTOM - uLevel) / away - u.y) * away;
     vec2 place = floorPlace(u.x, away);
-    float bank = noise(vec2(uWindSide * place.x * 1.6 - uTime * 0.012, place.y * 0.9 + 4.0)) * 0.55 + noise(vec2(uWindSide * place.x * 6.0 - uTime * 0.03, place.y * 2.6)) * 0.3 + noise(vec2(downwind(u.x) / 9.0 - uTime * 0.1, u.y / 5.0)) * 0.15;
+    float bank;
     if (uHasBanks) bank = noise(vec2(downwind(u.x) / 95.0 - uTime * 0.016, u.y / 15.0 + 0.004 * uTime)) * 0.6 + noise(vec2(downwind(u.x) / 34.0 - uTime * 0.031, u.y / 6.5)) * 0.4;
+    else bank = noise(vec2(uWindSide * place.x * 1.6 - uTime * 0.012, place.y * 0.9 + 4.0)) * 0.55 + noise(vec2(uWindSide * place.x * 6.0 - uTime * 0.03, place.y * 2.6)) * 0.3 + noise(vec2(downwind(u.x) / 9.0 - uTime * 0.1, u.y / 5.0)) * 0.15;
     float thick = clamp(bank * 2.6 - 0.95, 0.0, 1.0) * exp(-height / uAir.w) * (1.0 - exp(-away * 0.5));
     c = mix(c, uMist, min(0.8, thick * uMistAmount * 0.8));
   }
   c = wispsOver(c, away, u);
   if (uFog > 0.0) {
     // It is not one grey sheet: thick and thin banks go by and pull themselves apart, near us big and fast, far away small and slow.
-    float bank = mix(fogBank(vec2(downwind(u.x) / 210.0 - uTime * 0.03, u.y / 74.0)), fogBank(vec2(downwind(u.x) / 92.0 - uTime * 0.016, u.y / 27.0) + 40.0), smoothstep(1.2, 5.0, away));
+    float far_ = smoothstep(1.2, 5.0, away), bank = 0.0;
+    if (far_ < 1.0) bank = (1.0 - far_) * fogBank(vec2(downwind(u.x) / 210.0 - uTime * 0.03, u.y / 74.0));
+    if (far_ > 0.0) bank += far_ * fogBank(vec2(downwind(u.x) / 92.0 - uTime * 0.016, u.y / 27.0) + 40.0);
     float fog = risenFog(u);
     c = mix(c, uMist, min(0.97, fog * (1.0 - exp(-away * uFogReach * (0.35 + 1.35 * bank))) + fog * (0.02 + 0.14 * bank)));
   }
