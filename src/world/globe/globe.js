@@ -299,13 +299,15 @@ function turnToNewPlace() {
 // the scene shows at once.
 export function zoomGlobeTo(latitude, longitude, pickPlace = () => {}) {
   stopTurning();
-  // On the way out, the way turns back in from where it is. A way in that runs already keeps its
-  // own place.
+  // The way that runs already goes on from where it is, and the way out turns back in. The zoom keeps its point, so nothing
+  // jumps, and the scene of the new place fades in at its end.
   if (transition !== null) {
+    const oldPlaceKey = getPlaceKey();
     pickGlobe(false);
-    if (transition.direction < 0) {
-      transition.direction = 1;
-      pickPlaceKeepingView(pickPlace);
+    transition.direction = 1;
+    pickPlaceKeepingView(pickPlace);
+    if (getPlaceKey() !== oldPlaceKey && getGlobeOpacity(transition.seconds) === 1) {
+      transition.waitEndMs = performance.now() + WAIT_FOR_SCENE_MS;
     }
     return;
   }
