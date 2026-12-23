@@ -8,6 +8,7 @@ import { getCoverScale } from "../world/drawing/canvas.js";
 import { loadFigures, loadPieces } from "./engine/art.js";
 import { HEIGHT, WIDTH } from "./engine/grid.js";
 import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
+import { makeShows } from "./resting.js";
 
 const background = document.getElementById("background");
 // What is loaded or on its way, by view and quality: { scene, failures, failedAt, wantedAt, wantsFine, loading }. scene is null
@@ -102,7 +103,8 @@ async function makePiecesScene(view, quality) {
   const [pieces, sky, figures] = await Promise.all([
     loadPieces(view.getArt(quality)),
     loadPieces(getSharedArt("sky", quality)),
-    loadFigures(getSharedArt("people", quality)),
+    // Without them nobody is drawn.
+    makeShows(view.id)("people") ? loadFigures(getSharedArt("people", quality)) : {},
   ]);
   const { makeScene } = await engine;
   const art = { view: pieces, sky, figures };

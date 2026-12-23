@@ -58,9 +58,13 @@ function getColors(look, isCold, tones) {
   return colors;
 }
 
-// art.walkerList: { unit, tones, figures }. Its art, shared/large/walkers.*, has no tool in this repo. Gives draw and getHand.
+// art.walkerList: { unit, tones, figures }. Its art, shared/large/walkers.*, has no tool in this repo. Gives draw and getHand, or null when
+// none of them shows: then the list is not loaded (see art.js).
 // horizon: the row of the horizon.
 export function makeWalkers({ stage, art, screen, horizon }) {
+  if (art.walkerList === undefined) {
+    return null;
+  }
   const { unit, tones, figures } = art.walkerList;
   const rows = new Map();
   const bytes = [];

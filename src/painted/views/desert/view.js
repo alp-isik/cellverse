@@ -5,7 +5,7 @@ export const desert = {
   id: "desert",
   name: "An oasis",
   isWhole: true,
-  hasWalkers: true,
+  walkers: ["walkers"],
   // No tree loses its leaves here, and the pool never freezes.
   isWarmAllYear: true,
   // A narrow screen shows the part around this column: the crest of the dune, the pool and the first palms.

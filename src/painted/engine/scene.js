@@ -261,7 +261,7 @@ export async function makeScene(view, art, { quality, canvas }) {
       weather,
       light,
       shifts,
-      shows: makeShows(view.id, state.isEverybodyOut),
+      shows: makeShows(view.id),
     });
     screen.setNear(field.now, field.takeBoxes());
 

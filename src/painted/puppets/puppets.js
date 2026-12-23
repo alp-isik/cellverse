@@ -5,8 +5,12 @@ import { getFloorDepth } from "../whole/floor.js";
 import { MODE } from "../whole/kinds.js";
 import { makeCast } from "./cast.js";
 
-// art.puppetList: puppets.json. horizon: the row of the horizon. eye: how high we stand over the floor, in meters.
+// art.puppetList: puppets.json. horizon: the row of the horizon. eye: how high we stand over the floor, in meters. Gives
+// null when none of them shows: then the list is not loaded (see whole/art.js).
 export function makePuppets({ stage, art, screen, horizon, eye }) {
+  if (art.puppetList === undefined) {
+    return null;
+  }
   const cast = makeCast(art.puppetList);
   screen.setPuppetColors(cast.wardrobe.bytes, cast.wardrobe.width);
   const { meter, animals } = art.puppetList;

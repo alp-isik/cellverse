@@ -5,7 +5,6 @@
 import { prefersLessMotion } from "../core/device.js";
 import { pseudoRandom } from "../core/math.js";
 import { getPageTime, toShownTime } from "../core/time.js";
-import { getTestValue } from "../core/test-values.js";
 import {
   getMonthRainAt,
   getMonthTemperaturesAt,
@@ -437,8 +436,6 @@ export function getPaintedState({ view, season }, sky, worldSeconds, isAtOnce) {
     place: { latitude: place.latitude, longitude: place.longitude },
     // The water near the place: "sea", "lake", "river" or "none".
     waterKind: getShownWaterKind(),
-    // ?life=all shows also who rests for now (see resting.js).
-    isEverybodyOut: getTestValue("life") === "all",
     // How open the sea is, from 0 (a fjord) to 1 (an ocean), for a view with waves.
     openSea: view.hasSurf ? (getOpenSeaAt(place.latitude, place.longitude) ?? 0) : 0,
     fadeNumber: shown.fadeNumber,

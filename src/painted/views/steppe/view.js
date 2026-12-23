@@ -7,7 +7,7 @@ export const steppe = {
   name: "A steppe",
   isWhole: true,
   hasBare: true,
-  hasPuppets: true,
+  puppets: ["people", "sheep", "kangal", "horse"],
   // Green, gold and snow follow the warmth and the rain of each month (see getSteppeYear in season-stage.js).
   isSteppe: true,
   // A narrow screen shows the part around this column: the lone tree, the road and the poles.

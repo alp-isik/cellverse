@@ -7,7 +7,7 @@ export const rice = {
   name: "Rice terraces",
   isWhole: true,
   hasBare: true,
-  hasWalkers: true,
+  walkers: ["people"],
   // A wet and a dry season, from the rain of the place (see painted-state.js).
   followsRain: true,
   // A narrow screen shows the part around this column: the steps and the hut.

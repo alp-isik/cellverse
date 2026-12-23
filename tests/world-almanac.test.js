@@ -12,11 +12,7 @@ import {
   toShownTime,
 } from "../src/core/time.js";
 import { getMoon } from "../src/world/sky/almanac.js";
-import {
-  getMoonLight,
-  getMoonPhase,
-  getMoonPlace,
-} from "../src/world/sky/moon.js";
+import { getMoonLight, getMoonPhase, getMoonPlace } from "../src/world/sky/moon.js";
 import { isAuroraPlace } from "../src/world/sky/aurora.js";
 import { getSkyColors } from "../src/world/sky/sky-colors.js";
 import {

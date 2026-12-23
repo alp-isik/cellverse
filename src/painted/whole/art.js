@@ -3,6 +3,7 @@
 
 import { getTestValue } from "../../core/test-values.js";
 import { fetchFile } from "../engine/art.js";
+import { makeShows } from "../resting.js";
 
 // The sheet of the sprites in the first art is so many times smaller. The same as in tools/painted/make-first.py.
 export const FIRST_SHEET_SCALE = 2;
@@ -24,14 +25,40 @@ function getPaintingFiles(view, folder) {
   };
 }
 
+// Which shared art a view needs. walkers and puppets: the names of who is drawn with it (see resting.js), and it loads only
+// when one of them shows. hasFurniture: the things of the puppets that stand there also when nobody is there.
+function getSharedNeeds({
+  id,
+  walkers = [],
+  puppets = [],
+  hasFurniture = false,
+  hasBirds = false,
+}) {
+  const shows = makeShows(id);
+  const hasPeople = puppets.some(shows);
+  return {
+    hasWalkers: walkers.some(shows),
+    hasPeople,
+    hasThings: hasPeople || hasFurniture,
+    hasBirds,
+  };
+}
+
+// True when something in the view is put together from its parts (see puppets/sheet.js).
+export function hasPuppetSheet(view) {
+  const { hasThings, hasBirds } = getSharedNeeds(view);
+  return hasThings || hasBirds;
+}
+
 // The figures, people and birds, which are the same in every view that has some: { url, look (how the card reads it, see send in
 // card.js) }, by their names in the programs.
-export function getSharedPictures({ hasWalkers, hasPuppets, hasBirds }) {
+export function getSharedPictures(view) {
+  const { hasWalkers, hasPeople, hasThings, hasBirds } = getSharedNeeds(view);
   const isSmooth = true;
   return {
     ...(hasWalkers && { uFigures: { url: getShared("large", "walkers.webp") } }),
-    ...(hasPuppets && {
-      uPeople: { url: getShared("puppets", "people.webp") },
+    ...(hasPeople && { uPeople: { url: getShared("puppets", "people.webp") } }),
+    ...(hasThings && {
       uThings: { url: getShared("puppets", "things.webp"), look: { isSmooth } },
     }),
     // A bird far away is much smaller than its painting.
@@ -42,11 +69,12 @@ export function getSharedPictures({ hasWalkers, hasPuppets, hasBirds }) {
 }
 
 function getListFiles(view, quality) {
+  const { hasWalkers, hasThings, hasBirds } = getSharedNeeds(view);
   return {
     list: getAddress(view, quality, "sprites.json"),
-    ...(view.hasWalkers && { walkerList: getShared("large", "walkers.json") }),
-    ...(view.hasPuppets && { puppetList: getShared("puppets", "puppets.json") }),
-    ...(view.hasBirds && { birdList: getShared("puppets", "birds.json") }),
+    ...(hasWalkers && { walkerList: getShared("large", "walkers.json") }),
+    ...(hasThings && { puppetList: getShared("puppets", "puppets.json") }),
+    ...(hasBirds && { birdList: getShared("puppets", "birds.json") }),
   };
 }
 
@@ -67,8 +95,7 @@ async function readFiles(files, read, options) {
 }
 
 // The lists of a view, by the name that the engine gives each one: where its pieces lie on their sheets. A view has them for
-// what it shows. hasWalkers: the people and the dog of walkers.js. hasPuppets: the people and animals of puppets/. hasBirds:
-// the birds of birds/.
+// what it shows: walkerList is for walkers.js, puppetList for puppets/, and birdList for birds/.
 export function loadLists(view, quality, signal) {
   return readFiles(getListFiles(view, quality), (answer) => answer.json(), { signal });
 }

@@ -6,7 +6,7 @@ export const forest = {
   name: "A forest stream",
   isWhole: true,
   hasBare: true,
-  hasWalkers: true,
+  walkers: ["people"],
   // A narrow screen shows the part around this column: the bridge, with the owl or the stream.
   focus: 330,
   // The floor of the gorge runs up to this row.

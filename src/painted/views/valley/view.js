@@ -5,7 +5,7 @@ export const valley = {
   id: "valley",
   name: "A mountain valley",
   isWhole: true,
-  hasWalkers: true,
+  walkers: ["people"],
   // The peak and the high slopes stay white when no snow lies on the floor.
   hasHighTops: true,
   // A narrow screen shows the part around this column: the waterfall and the first bends of the path.

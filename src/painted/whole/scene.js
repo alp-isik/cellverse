@@ -21,6 +21,7 @@ import { keepTrying } from "../../core/retry-wait.js";
 import {
   FIRST_SHEET_SCALE,
   getSharedPictures,
+  hasPuppetSheet,
   loadFirstPictures,
   loadLists,
   loadPictures,
@@ -82,7 +83,7 @@ export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, sig
   const skyRow = view.skyRow ?? view.horizon;
   const screen = makeWholeScreen(card, {
     skyRow,
-    hasPuppets: Boolean(view.hasPuppets || view.hasBirds),
+    hasPuppets: hasPuppetSheet(view),
   });
   // "none", "first" or "fine".
   let shownArt = "none";
@@ -266,7 +267,7 @@ export async function makeWholeScene(view, { quality, makeCanvas, wantsFine, sig
       windSide: weather.side,
       getWind: (x) => getWind(x, state.time, weather.wind, weather.side),
       getCarry: (x, since) => getCarry(x, since, state.time, weather.wind, weather.side),
-      shows: makeShows(view.id, state.isEverybodyOut),
+      shows: makeShows(view.id),
     };
     const own = life.draw(now);
     const beam = view.lighthouse ? getLighthouse(view, stage, now) : null;

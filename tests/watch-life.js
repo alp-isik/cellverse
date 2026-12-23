@@ -12,13 +12,13 @@ import { makeStage } from "../src/painted/whole/stage.js";
 const START = 20000 * DAY_SECONDS;
 const CLEAR = { rain: 0, snow: 0, fog: 0, cover: 0, clouds: 0, wind: 0.5, isStormy: false };
 
-// view: { makeLife, list (its sprites) }. From an hour (clock) on, on one or more days, every step seconds. dusk: the hour
+// view: { makeLife, list (its sprites), art (other lists than the real ones, like { puppetList: undefined }) }. From an hour (clock) on, on one or more days, every step seconds. dusk: the hour
 // when the night begins, or night: 0 or 1 for all of it. season: the time of the year, see getSeason. weather: what is not
 // clear and calm. now: all else that the view asks for, like the place.
 // Gives { moments (the sprites of each one, without shadows and mirror images), glows, lines }, and what the last draw gave. The
 // piece of a puppet is its name, like "village woman", "sheep" or "table", and act says what it does.
 export function watchLife(
-  { makeLife, list },
+  { makeLife, list, art },
   { clock, minutes, step, day = 0, days = 1, dusk = 20, night, season, weather, ...now },
 ) {
   const drawn = [];
@@ -39,7 +39,7 @@ export function watchLife(
       addLine: () => (count.lines += 1),
       addGlow: () => (count.glows += 1),
     },
-    art: { walkerList, puppetList, birdList },
+    art: { walkerList, puppetList, birdList, ...art },
     screen: { setPalettes: () => {}, setPuppetColors: () => {} },
   });
   const moments = [];

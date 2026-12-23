@@ -7,7 +7,9 @@ export const hills = {
   name: "A hill village",
   isWhole: true,
   hasBare: true,
-  hasPuppets: true,
+  puppets: ["people", "sheep", "goat", "cat", "villageDog"],
+  // The table and the chairs under the tree.
+  hasFurniture: true,
   // Green after the first rains of autumn, gold in the dry summer, with flowers in between (see painted-state.js).
   followsRain: true,
   hasGreenWinter: true,
