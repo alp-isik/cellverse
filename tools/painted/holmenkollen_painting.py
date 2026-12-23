@@ -5,6 +5,7 @@ import numpy as np
 
 from city_masks import Sheet, frost_trees, is_sky, keep_snow_off, set_falling
 from city_windows import ALWAYS, HALL, HOME, OFFICE, light_up, read_lights, set_dots
+from holmenkollen_repairs import repair
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
 from painted_pieces import GREY
 from whole_painting import SHEET_TOP, blur_inside, clean, make_noise, widen
@@ -84,7 +85,7 @@ TOWER = [
     *((550, 414), (540, 377), (533, 353), (524, 328)),
 ]
 FLAG_POLE = (584, 230, 591, 322)
-# The 2 sides of the landing, each with its house for the judges, and the posts under them.
+# The 2 sides of the landing, each with its house for the judges, the wall between them, and the posts under it.
 WINGS = [
     [
         *((557, 589), (610, 589), (610, 605), (631, 622), (633, 630), (648, 667), (583, 656)),
@@ -95,13 +96,13 @@ WINGS = [
         *((1019, 593), (1055, 593), (1054, 623), (1029, 624), (1029, 652), (1000, 652), (960, 657)),
         (898, 661),
     ],
+    [(838, 633), (892, 633), (900, 661), (830, 663)],
 ]
 POSTS = [
-    *((571, 617, 581, 744), (591, 656, 598, 763), (921, 660, 927, 706), (935, 659, 941, 706)),
-    (1036, 622, 1043, 720),
+    *((571, 617, 581, 744), (591, 656, 598, 763), (800, 668, 806, 727), (864, 660, 870, 719)),
+    *((921, 660, 927, 706), (935, 659, 941, 706), (1036, 622, 1043, 720)),
 ]
-# The slope under the jump, with its mats, and the bowl with its steps.
-SLOPE = [(846, 630), (885, 630), (918, 722), (904, 742), (798, 742)]
+# The bowl with its steps.
 BOWL = (598, 640, 1152, 756)
 STADIUM = [
     *((0, 768), (60, 742), (300, 694), (380, 688), (446, 700), (470, 712), (380, 770), (340, 800)),
@@ -137,6 +138,8 @@ CITY_STREETS = [
 
 
 def read_bare(p, _):
+    p.rgb = repair(p)
+    p.light = p.rgb @ GREY / 255
     s = Sheet(p, HORIZON)
     r, g, b = (p.rgb[..., i] for i in range(3))
     # The old wood of the chapel is nearly black.
@@ -168,8 +171,7 @@ def describe(p):
     p.set(np.ones(p.shape, bool), 'needle')
     p.away = far
     wings = (np.any([p.on_sheet(*wing) for wing in WINGS], 0) | s.boxes(*POSTS)) & ~green & ~tower
-    slope = p.on_sheet(*SLOPE) & ~green
-    bowl = s.box(*BOWL) & ~green & ~tower & ~wings & ~slope & (p.light > 0.22)
+    bowl = s.box(*BOWL) & ~green & ~tower & ~wings & (p.light > 0.22)
     masts, mast_away = find_masts(p, s)
     chapel = p.on_sheet(*CHAPEL) & ~green
     stand = p.on_sheet(*STAND) & ~green & ~p.gravel
@@ -182,6 +184,8 @@ def describe(p):
     city = (s.y > 398) & (s.y < 568) & ~(tower | masts | chapel | water) & (light | (r > g + 24))
     birches = s.boxes(*BIRCHES) & green & (g > 112) & ~lawn
     birches = clean(widen(clean(birches, 5), 3), 5) & s.boxes(*BIRCHES) & ~lawn & (s.y > 499)
+    # The bright leaves at the edge of a crown belong to it too.
+    birches |= widen(birches, 5) & green & (r > 95) & (g > 112) & ~lawn & (s.y > 499)
     birches &= ~(tower | wings | masts | stand | poles | p.gravel | city)
 
     for own, kind, away in (
@@ -189,7 +193,6 @@ def describe(p):
         (water, 'water', None),
         (lawn, 'grass', None),
         (bowl, 'rock', 3.4),
-        (slope, 'path', 3.3),
         (p.gravel & ~green, 'path', None),
         (stand | poles, 'built', 4),
         (chapel, 'built', 11),
@@ -214,12 +217,16 @@ def describe(p):
     p.sway[birches] = 0.1
     p.turn[:] = np.where(p.has('built', 'rock', 'path'), 0, 1)
     set_falling(p, birches, 4)
-    # The bare birches keep their shape: pale trunks and brown twigs before the dark wood.
+    # Of a bare birch we see the pale trunk and a haze of brown twigs, and through them the wood behind it.
     p.bare = p.rgb.copy()
-    twigs = (p.light[..., None] - 0.06) * [205, 182, 172]
-    p.bare[birches] = twigs[birches]
+    behind, seen = p.rgb.copy(), ~birches
+    for aside in (-56, 56, -110, 110):
+        found = ~seen & np.roll(wood, aside, 1)
+        behind[found] = np.roll(p.rgb, aside, 1)[found]
+        seen |= found
+    twigs = (p.light[..., None] + 0.1) * [190, 166, 154]
+    p.bare[birches] = (behind + (twigs - behind) * 0.5)[birches]
     lay_snow(p, s, wood, birches, city, tower, wings, stand | chapel, masts | poles | pole, bowl)
-    p.snow_late[slope] = -0.6
     p.snow_late[p.gravel] = -0.4
     p.snow_late[road] = 0.35
     light_city(p, s, tower, wings, wood, city)
