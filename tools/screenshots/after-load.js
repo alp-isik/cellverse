@@ -16,6 +16,7 @@ import { drawFrame } from "../../src/world/frame-loop.js";
 import { hasGraphicsCard } from "../../src/painted/painted-pictures.js";
 import { isClimateFileRead } from "../../src/place/climate.js";
 import { place } from "../../src/place/place.js";
+import { findSkyline, getPaintedCity } from "../../src/painted/painted-city.js";
 import {
   getCurrentHour,
   getDateAtHour,
@@ -118,6 +119,23 @@ async function waitForPaintedView() {
     await wait(50);
     drawFrame();
   }
+  await waitForPaintedCity();
+}
+
+// Longer than the painted skyline of a city needs to come in, in milliseconds (see painted-city.js).
+const CITY_IS_IN = 2000;
+
+// The painted skyline comes a moment after its view. The time is frozen, so it goes on once, until the skyline is all there.
+async function waitForPaintedCity() {
+  if (findSkyline(place) === undefined) {
+    return;
+  }
+  while (getPaintedCity(place) === null) {
+    await wait(20);
+  }
+  const later = performance.now() + CITY_IS_IN;
+  performance.now = () => later;
+  drawFrame();
 }
 
 // Presses the keys of ?keys=, like a person on a page that already runs.

@@ -19,7 +19,7 @@ Beside it, the sound button turns the sound of the place on and off. It is off a
   - **Speed:** Pause, real time, 1 minute, 10 minutes or 1 hour in a second. The whole world follows it.
   - **Season** (scene only): moves the date to the middle of that season. A place has only the seasons it really has. Dots under a season are its scenes.
   - **Tour** (scene only): goes through all seasons, 20 seconds each, or 5.
-  - **Sky** (scene only): Real, or a weather that can happen at the place.
+  - **Sky** (scene only): Real, or a weather that can happen at the place. Snow only in the months when it falls there.
 - **Settings:** the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
 On the globe, drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.

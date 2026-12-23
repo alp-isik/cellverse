@@ -24,9 +24,9 @@ The land and the climate of a place pick its painting. No painting shows where i
 | Steppe          | Cold winters, too dry for trees                   | Ankara, Astana, Denver        | A huge sky, an old fountain, a railway. Blossom in a short spring, gold in summer, thin or deep snow           |
 | High dry land   | The Andes, Tibet, Ladakh                          | La Paz, Cusco, Lhasa          | A turquoise salt lake under one ice mountain. Green after the rains, then a crust of salt                      |
 | Tundra          | Near both poles                                   | Nuuk, Longyearbyen, McMurdo   | A bay whose sea freezes with the frost of the place, icebergs, a glacier or an ice cliff on its far side       |
-| Only the sky    | Everywhere else                                   | Bangkok, Berlin, Lima         | The real sky of the place over a dark line of land, with the lights of its town                                |
+| Only the sky    | Everywhere else                                   | New York, Paris, Warsaw       | The real sky of the place over a low line of land, with its painted skyline or the lights of its town          |
 
-33 big cities have a painted skyline on the horizon, in the views with room for it.
+33 big cities have a painted skyline on the horizon, in the views with room for it. 19 of them, like New York, Tokyo and Paris, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
 
 A PC without a graphics card shows the real sky at every place, because the paintings need the card. A browser without WebGL 2 shows only the light of the hour, and says so.
 
@@ -55,8 +55,9 @@ Windows light up by the hours of homes, offices and halls. A first visit opens o
 ## The sky, the weather and the seasons
 
 - **The sun, the moon and the stars** stand where they really are at that place, date and hour: twilight is short in Singapore and lasts all night in Oslo in June. The moon has its real phase and tilt. Near the poles there is polar night and midnight sun.
-- **Northern and southern lights** come on clear, dark nights around the magnetic poles: nearly every one in Tromsø, some in Oslo, never in Moscow.
+- **Northern and southern lights** are patches with rays that jump up and fade. They come on clear, dark nights around the magnetic poles: nearly every one in Tromsø, some in Oslo, never in Moscow.
 - **The weather is the one of now**, from Open-Meteo: clouds as real shapes in the air, 3 kinds of rain, snow, fog, hail and lightning. The wind blows to its real side, and moves plants, water, smoke and clouds together.
+- **When the weather service does not answer**, the sky has the usual clouds of the month, and the title names no weather.
 - **The snow** is as deep as the weather service measures it.
 - **The seasons** follow the climate and the date of the place: Oslo gets 4, Istanbul a short winter, Singapore summer all year, Bamako a wet and a dry season. South of the equator they switch around.
 - **A change is soft:** clouds close the sky before the first drops fall, and leaves turn before they fall. With "reduce motion" in the system, it only fades.
