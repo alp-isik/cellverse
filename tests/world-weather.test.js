@@ -16,10 +16,7 @@ import {
 
 document.body.insertAdjacentHTML(
   "beforeend",
-  `<p id="menu-weather" hidden>
-    <svg class="weather-icon"><path></path></svg><span id="menu-weather-text"></span>
-  </p>
-  <span id="weather-text"></span>`,
+  '<span id="weather-line"><svg class="weather-icon"><path></path></svg></span><span id="weather-text"></span>',
 );
 
 afterEach(() => {

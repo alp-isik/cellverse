@@ -12,13 +12,10 @@ import {
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
 
-// The weather lines of the menu and of a screen reader, as in index.html, so the weather can show.
+// The weather line of a screen reader, as in index.html, so the weather can show.
 document.body.insertAdjacentHTML(
   "beforeend",
-  `<p id="menu-weather" hidden>
-    <svg class="weather-icon"><path></path></svg><span id="menu-weather-text"></span>
-  </p>
-  <span id="weather-text"></span>`,
+  '<span id="weather-line"><svg class="weather-icon"><path></path></svg></span><span id="weather-text"></span>',
 );
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
@@ -104,7 +101,7 @@ describe("refreshWeather", () => {
     await refreshWeather();
     expect(weather.kind).toBe("clear");
     expect(weather.temperature).toBe(null);
-    expect(document.getElementById("menu-weather").hidden).toBe(true);
+    expect(document.getElementById("weather-text").textContent).toBe("");
   });
 
   it("keeps the last weather when a refresh for the same place fails", async () => {
@@ -179,7 +176,7 @@ describe("the sky while the service does not answer", () => {
     expect(look.cloudCover).toBeGreaterThan(0);
     expect(look.cloudCover).toBeLessThan(0.6);
     expect([look.rain, look.snow, look.hail, look.fog]).toEqual([0, 0, 0, 0]);
-    expect(document.getElementById("menu-weather").hidden).toBe(true);
+    expect(document.getElementById("weather-text").textContent).toBe("");
   });
 
   it("is as clear as the service says when it answers", async () => {

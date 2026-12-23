@@ -1,9 +1,14 @@
-// The arrows through the scenes of a city, beside the menu button: "< 1 / 2 >". Only a city with more than one painting of its
-// own has them (see painted/cities/cities.js). The hour and the weather pick the first scene, and a choice stays until the
-// visitor goes to another place. On a touch screen a swipe over the picture does the same. They rest with the menu button (see
-// menu/menu-rest.js).
+// The arrows through the scenes of the place: "< 1 / 9 >". A place with one scene has none. After a pick of another landscape in
+// the menu, they go through the landscapes. The hour and the weather pick the first scene of a city, and a choice stays until the
+// visitor goes to another place. On a touch screen a swipe over the picture does the same, and a tour goes on by itself.
 
-import { getCityScenes, prepareNextScene, stepCityScene } from "../painted/painted-scenes.js";
+import {
+  getSceneChoices,
+  getSceneSteps,
+  prepareNextScene,
+  stepScene,
+} from "../painted/painted-scenes.js";
+import { getTourSteps } from "../world/camera.js";
 import { isGlobeShown } from "../world/globe/globe.js";
 import { saySceneOnce } from "./scene-name.js";
 
@@ -14,40 +19,56 @@ const SWIPE_PIXELS = 50;
 const MOST_SLANT = 0.6;
 
 let shownText = "";
+let shownTourSteps = 0;
 // Where the one finger went down, or null.
 let swipeStart = null;
 
-function getScenes() {
-  return isGlobeShown() ? null : getCityScenes();
+function getSteps() {
+  return isGlobeShown() ? null : getSceneSteps();
 }
 
 function updateSwitch() {
-  const scenes = getScenes();
-  group.hidden = scenes === null;
-  if (scenes === null) {
+  const steps = getSteps();
+  group.hidden = steps === null;
+  if (steps === null) {
     return;
   }
-  const text = `${scenes.index + 1} / ${scenes.count}`;
+  const text = `${steps.index + 1} / ${steps.scenes.length}`;
   if (text !== shownText) {
     shownText = text;
     count.textContent = text;
   }
+  // The first start of a painting takes seconds: until it shows, the number breathes.
+  group.classList.toggle("is-coming", getSceneChoices().isComing);
   prepareNextScene();
 }
 
-function step(steps) {
-  if (getScenes() === null) {
+// The scene that is so many steps further, around at the ends.
+export function stepShownScene(step) {
+  if (getSteps() === null) {
     return;
   }
-  stepCityScene(steps);
+  stepScene(step);
   updateSwitch();
-  const { index, count: all, view } = getScenes();
-  saySceneOnce(view, `Scene ${index + 1} of ${all}: `);
+  const { scenes, index } = getSteps();
+  saySceneOnce(scenes[index].view, `Scene ${index + 1} of ${scenes.length}: `);
+}
+
+// The tour goes through the seasons and their scenes by itself (see world/camera.js). In a city it also goes through the
+// paintings of the city.
+function followTour() {
+  const steps = getTourSteps();
+  const isNext = steps > shownTourSteps;
+  shownTourSteps = steps;
+  const shown = getSteps();
+  if (isNext && shown !== null && shown.scenes[shown.index].sceneName === undefined) {
+    stepShownScene(1);
+  }
 }
 
 function startSwipe(event) {
   const isOnControl =
-    event.target.closest("button, input, a, #menu, #city-search, #rotate-hint") !== null;
+    event.target.closest("button, input, a, #menu, #corner, #city-search, #rotate-hint") !== null;
   const [finger] = event.touches;
   // 2 fingers zoom the page.
   swipeStart =
@@ -64,16 +85,19 @@ function endSwipe(event) {
   swipeStart = null;
   if (Math.abs(x) >= SWIPE_PIXELS && Math.abs(y) <= Math.abs(x) * MOST_SLANT) {
     // The next scene comes in from the right.
-    step(x < 0 ? 1 : -1);
+    stepShownScene(x < 0 ? 1 : -1);
   }
 }
 
-document.getElementById("scene-previous").addEventListener("click", () => step(-1));
-document.getElementById("scene-next").addEventListener("click", () => step(1));
+document.getElementById("scene-previous").addEventListener("click", () => stepShownScene(-1));
+document.getElementById("scene-next").addEventListener("click", () => stepShownScene(1));
 document.addEventListener("touchstart", startSwipe, { passive: true });
 document.addEventListener("touchend", endSwipe, { passive: true });
 document.addEventListener("touchcancel", () => {
   swipeStart = null;
 });
 updateSwitch();
-setInterval(updateSwitch, 200);
+setInterval(() => {
+  followTour();
+  updateSwitch();
+}, 200);

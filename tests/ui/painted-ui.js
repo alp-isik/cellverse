@@ -122,8 +122,9 @@ describe("a painted view", () => {
     await page.waitForSelector("#no-picture-note", { state: "visible", timeout: 15000 });
     assert.match(await page.textContent("#no-picture-note"), /WebGL 2/);
     assert.match(await page.textContent("#clock-text"), /^12:0\d:\d\d$/);
-    await page.keyboard.press("o");
-    assert.equal(await page.isVisible("#settings-rows"), true);
+    await page.keyboard.press("h");
+    assert.equal(await page.isVisible("#day-line"), true);
+    assert.equal(await page.isVisible("#scene-row"), false);
     await page.keyboard.press("g");
     await page.waitForSelector("#no-picture-note", { state: "hidden" });
     assert.equal(await page.locator(".painted-view").count(), 0);
@@ -394,6 +395,67 @@ describe("the scenes of a city", () => {
     assert.equal(await page.textContent("#scene-count"), `${count} / ${count}`);
   });
 
+  it("show in the menu, with the way to another city and to a landscape, and Back to now goes back", async () => {
+    await openPage(LONDON, IN_LONDON);
+    await waitForView("primrose");
+    await page.click("#menu-button");
+    const pick = (name) => page.locator("#scene-strip").getByRole("button", { name }).click();
+    assert.equal(await page.isVisible("#menu-now"), true);
+    await pick("The Thames");
+    await waitForView("thames");
+    // Another city, in one step.
+    await pick("Oslo");
+    await waitForView(OSLO_SCENES[0]);
+    assert.equal(await page.textContent("#place-text"), "Oslo, Norway");
+    assert.equal(await page.textContent('[data-group="own"]'), "Oslo");
+    // The word goes to the landscapes, and lights.
+    await page.click('[data-group="lands"]');
+    await page.waitForSelector('[data-group="lands"][aria-pressed="true"]');
+    await pick("Fjord");
+    await waitForView("fjord");
+    assert.match(await page.textContent("#scene-count"), /^1 \/ 14$/);
+    await page.click("#menu-now");
+    await page.waitForFunction(
+      () => document.querySelector("[data-view=fjord]:not([hidden], .is-leaving)") === null,
+    );
+    assert.equal(await page.isVisible("#menu-now"), false);
+  });
+
+  it("move in the strip of the menu with the arrow keys and the wheel, and the hour stays", async () => {
+    await openPage(LONDON, IN_LONDON);
+    await waitForView("primrose");
+    await page.click("#menu-button");
+    await page.waitForSelector("#scene-strip.goes-on-right");
+    const hour = (await page.getAttribute("#menu-hour", "aria-valuetext")).slice(0, 2);
+    const getFocused = () => page.evaluate(() => document.activeElement.dataset.scene);
+    await page.focus('#scene-strip [tabindex="0"]');
+    assert.equal(await getFocused(), "primrose");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await getFocused(), "thames");
+    await page.keyboard.press("End");
+    assert.equal(await getFocused(), "tundra");
+    await page.waitForSelector("#scene-strip.goes-on-left:not(.goes-on-right)");
+    await page.keyboard.press("Home");
+    await page.waitForSelector("#scene-strip.goes-on-right:not(.goes-on-left)");
+    assert.equal((await page.getAttribute("#menu-hour", "aria-valuetext")).slice(0, 2), hour);
+    await page.hover("#scene-strip");
+    await page.mouse.wheel(0, 400);
+    await page.waitForSelector("#scene-strip.goes-on-left");
+  });
+
+  it("change with the tour", async () => {
+    await openPage(`${LONDON}&tour=fast`, IN_LONDON);
+    await waitForView("primrose");
+    await waitForView("thames");
+  });
+
+  it("go on with the arrows from the one of ?view=", async () => {
+    await openPage(`${LONDON}&view=thames`, IN_LONDON);
+    await waitForView("thames");
+    await page.getByRole("button", { name: "Next scene" }).click();
+    await waitForView("primrose");
+  });
+
   it("have arrows of 44 pixels that rest with the menu button, but not while they have the focus", async () => {
     await openPage(LONDON, IN_LONDON);
     await waitForView("primrose");
@@ -403,7 +465,7 @@ describe("the scenes of a city", () => {
     }
     const waitForOpacity = (opacity) =>
       page.waitForFunction(
-        (value) => getComputedStyle(document.getElementById("scene-switch")).opacity === value,
+        (value) => getComputedStyle(document.getElementById("corner")).opacity === value,
         opacity,
       );
     await waitForOpacity("0");

@@ -1,4 +1,4 @@
-// The city search: Enter, the arrow keys, a slow ?city= link, the length of the name, and the house button.
+// The city search: Enter, the arrow keys, a slow ?city= link, the length of the name, and the way home.
 // city-search.js finds its elements when it loads, so each test puts the page's elements in first and
 // loads the files again (vi.resetModules).
 
@@ -16,12 +16,9 @@ const PAGE_HTML = `
       <input id="city-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-choices">
       <ul id="city-choices" role="listbox"></ul>
       <span id="city-message" role="status"></span>
-      <button id="place-home" type="button"><span id="place-home-text"></span></button>
     </form>
   </div>
-  <p id="menu-weather" hidden>
-    <svg class="weather-icon"><path></path></svg><span id="menu-weather-text"></span>
-  </p>
+  <span id="weather-line"><svg class="weather-icon"><path></path></svg></span>
   <span id="weather-text"></span>`;
 
 const CITIES = {
@@ -277,7 +274,7 @@ describe("the search box", () => {
   });
 });
 
-describe("the house button", () => {
+describe("the way home", () => {
   afterEach(() => {
     delete navigator.geolocation;
   });
@@ -301,7 +298,8 @@ describe("the house button", () => {
 
     giveLocation();
     expect(place.name).toBe("Tokyo, Japan");
-    document.getElementById("place-home").click();
+    const { showHome } = await import("../src/ui/city-search.js");
+    showHome();
     expect(place.latitude).toBe(60.39);
     await vi.waitFor(() => expect(place.name).toBe("Bergen, Norway"));
   });

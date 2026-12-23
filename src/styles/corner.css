@@ -1,0 +1,258 @@
+/* The controls in the lower right corner, always in this order: the arrows through the scenes, my location, the globe,
+   the sound and the menu. On a narrow screen they stand on top of each other, because the title needs the room beside them. */
+#corner {
+  --corner-size: 44px;
+  --corner-between: 10px;
+  position: fixed;
+  right: var(--corner-gap);
+  bottom: var(--corner-gap);
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--corner-between);
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+#corner[hidden] {
+  display: none;
+}
+
+#corner > * {
+  pointer-events: auto;
+}
+
+.round-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--corner-size);
+  height: var(--corner-size);
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+:is(.round-button, #scene-switch) svg {
+  width: 22px;
+  height: 22px;
+}
+
+#globe-button.goes-back .to-globe,
+#globe-button:not(.goes-back) .to-place {
+  display: none;
+}
+
+#sound-button[aria-pressed="true"] .is-off,
+#sound-button[aria-pressed="false"] .is-on {
+  display: none;
+}
+
+/* Lit while the page shows the visitor's own place. */
+#home-button .dot {
+  opacity: 0;
+}
+
+#home-button[aria-current] {
+  color: var(--sun);
+}
+
+#home-button[aria-current] .dot {
+  fill: currentcolor;
+  opacity: 1;
+}
+
+#home-button.is-asking svg,
+#scene-switch.is-coming #scene-count {
+  animation: breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+
+#menu-button[aria-expanded="true"] {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+#scene-switch {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--corner-size);
+  border-radius: calc(var(--corner-size) / 2);
+  font-variant-numeric: tabular-nums;
+}
+
+#scene-switch[hidden] {
+  display: none;
+}
+
+/* As high as the pill with its border, so a finger has 44 pixels. */
+#scene-switch button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--corner-size);
+  height: var(--corner-size);
+  margin: -1px 0;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* As wide as "14 / 14", so the arrows stay under the finger. */
+#scene-count {
+  min-width: 3.1em;
+  text-align: center;
+}
+
+/* The word of a button, over it. */
+#corner button::after {
+  content: attr(aria-label);
+  position: absolute;
+  right: 50%;
+  bottom: calc(100% + 8px);
+  translate: 50% 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 8px;
+  background: #0d1221;
+  color: var(--cream);
+  font: 400 0.875rem / 1.4 var(--menu-font);
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+/* The last word would go over the edge of the window. */
+#corner #menu-button::after {
+  right: 0;
+  translate: none;
+}
+
+#corner button:focus-visible::after {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .round-button:hover {
+    /* Over the picture the round buttons stay readable. */
+    background-color: #2a3146;
+  }
+
+  #corner button:hover::after {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+/* The open menu stands right over the buttons, and has its own words. */
+body:has(#menu:not([hidden])) #corner button::after {
+  display: none;
+}
+
+/* After a few seconds with no mouse, touch or key, the buttons and the mouse arrow go (see menu-rest.js). */
+.resting #corner:not(:has(:focus-visible)) {
+  opacity: 0;
+}
+
+.resting {
+  cursor: none;
+}
+
+#home-message {
+  position: fixed;
+  right: var(--corner-gap);
+  bottom: calc(var(--corner-gap) + 44px + 12px);
+  z-index: 3;
+  box-sizing: border-box;
+  max-width: min(22rem, calc(100vw - 2 * var(--corner-gap)));
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+}
+
+/* Empty, it stays on the page, so a screen reader reads the text that comes in. */
+#home-message:empty {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #corner,
+  #corner button::after {
+    transition: none;
+  }
+
+  #home-button.is-asking svg,
+  #scene-switch.is-coming #scene-count {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 40rem) {
+  #corner {
+    flex-direction: column;
+  }
+
+  #scene-switch {
+    flex-direction: column;
+    width: var(--corner-size);
+    height: auto;
+    padding-block: 1px;
+  }
+
+  #scene-switch button {
+    margin: 0 -1px;
+  }
+
+  #scene-switch svg {
+    rotate: 90deg;
+  }
+
+  #scene-count {
+    min-width: 0;
+    font-size: 0.8125rem;
+  }
+
+  /* The word stands beside the button. */
+  #corner button::after,
+  #corner #menu-button::after {
+    right: calc(100% + 8px);
+    bottom: 50%;
+    translate: 0 50%;
+  }
+
+  /* The open menu takes the room of the column, so the round buttons lie in a row under it. The menu has the scenes itself. */
+  body:has(#menu:not([hidden])) #corner {
+    flex-direction: row;
+  }
+
+  body:has(#menu:not([hidden])) #scene-switch {
+    display: none;
+  }
+
+  #home-message {
+    right: calc(var(--corner-gap) + 44px + 12px);
+    bottom: calc(var(--corner-gap) + 44px + 10px);
+    max-width: calc(100vw - 3 * var(--corner-gap) - 44px);
+  }
+}
+
+/* A small phone on its side: the arrows go beside the round buttons. */
+@media (max-width: 40rem) and (max-height: 26rem) {
+  #scene-switch {
+    position: absolute;
+    right: calc(100% + var(--corner-between));
+    bottom: 0;
+  }
+}

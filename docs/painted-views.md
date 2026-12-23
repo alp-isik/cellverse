@@ -83,7 +83,7 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 
 ## 4. Put it in the world
 
-`painted-scenes.js` picks the view by the land and the climate, and `true-land.js` says where its land is not there: then [the sky view](#the-sky-view) shows. Add the view to both, and its cities to `tests/world-views.test.js`. Which land gets which view: [features](features.md#the-places).
+`painted-scenes.js` picks the view by the land and the climate, and `true-land.js` says where its land is not there: then [the sky view](#the-sky-view) shows. Add the view to both, and its cities to `tests/world-views.test.js`. `node tools/screenshots/take-small-pictures.js <name>` makes its small picture for the menu. Which land gets which view: [features](features.md#the-places).
 
 - **The season** (`season-stage.js`) is a number from 0 (spring) to 4 (deep winter), from the climate and the date. Each pixel has the moment when it turns white, falls or freezes. In spring the grass gets green first, and the leaves come at about 10 °C (`getWaking`). Where the coldest month is over 10 °C, trees stay green.
 - **The snow is the one that really lies** (`snow_depth` of the weather service): 15 cm cover all. Without an answer, or on another day, it is the usual snow of the day (`getUsualSnow`).

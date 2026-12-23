@@ -30,7 +30,7 @@
   --title-small: max(1.05rem, 8.2 * var(--fine-pixel));
   --title-time: max(3.5rem, 36 * var(--fine-pixel));
   /* The round buttons and the arrows keep the lower right corner. */
-  --title-room: 21rem;
+  --title-room: 24rem;
   /* The colors of title-shade.js. */
   --title-color: #fff6e4;
   --title-shade: 8 12 28;
@@ -208,8 +208,22 @@
   visibility: hidden;
 }
 
-/* The shade of the letters, for the lines of the icon. */
+/* A weather icon (see weather-icon.js): its lines are as thick as the letters. */
+.weather-icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A bit higher than the letters: its middle is at the middle of the capitals. With the shade of the letters. */
 #weather-line .weather-icon {
+  position: relative;
+  top: -0.03em;
   overflow: visible;
   filter: drop-shadow(0 0 0.12rem var(--shade-color)) drop-shadow(0 0 0.12rem var(--shade-color))
     drop-shadow(0 0 0.25rem var(--shade-color));

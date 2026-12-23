@@ -1,38 +1,16 @@
-/* On a narrow screen, the menu takes the whole width, and the names of the rows stand closer to the buttons. */
+/* On a narrow screen, the menu takes the whole width. corner.css has the round buttons. */
 @media (max-width: 40rem) {
   :root {
     --corner-gap: 0.75rem;
   }
 
   #menu {
-    padding: 0.5rem 0.75rem 0.7rem;
+    padding: 0.6rem 0.9rem;
   }
 
-  /* The title takes the room beside the round buttons, so these stand on top of each other, and the arrows point up and down. */
-  #sound-button {
-    right: var(--corner-gap);
-    bottom: calc(var(--corner-gap) + 44px + 10px);
-  }
-
-  #globe-button {
-    right: var(--corner-gap);
-    bottom: calc(var(--corner-gap) + 2 * (44px + 10px));
-  }
-
-  #scene-switch {
-    right: var(--corner-gap);
-    bottom: calc(var(--corner-gap) + 3 * (44px + 10px));
-    flex-direction: column;
-    width: 44px;
-    height: auto;
-  }
-
-  #scene-switch button {
-    margin: 0 -1px;
-  }
-
-  #scene-switch svg {
-    rotate: 90deg;
+  #scene-strip {
+    margin-inline: -0.9rem;
+    padding-inline: 0.9rem;
   }
 
   #title {
@@ -58,26 +36,18 @@
     visibility: hidden;
   }
 
-  .menu-tabs {
-    margin-inline: -0.35rem;
+  /* "Partly cloudy" is the longest word. */
+  #weather-row {
+    grid-template-columns: 1fr 1fr 1.4fr 1fr 1fr;
+    grid-auto-flow: row;
   }
 
-  .glass .menu-tab {
-    padding-inline: 0.55rem;
-  }
-
-  /* The date and the season have a line each, so a longer text never moves the menu. */
-  #menu-status span {
-    display: block;
+  .glass #weather-row button {
+    padding-inline: 0;
   }
 
   .menu-row {
-    grid-template-columns: 4.2rem minmax(0, 1fr);
-    padding-block: 0.1rem;
-  }
-
-  .menu-label {
-    letter-spacing: 0.05em;
+    grid-template-columns: 4rem minmax(0, 1fr);
   }
 
   .glass .menu-options button {
@@ -85,22 +55,75 @@
   }
 }
 
-/* A small phone: with a wide system font, the 3 tabs need every pixel. */
+/* A small phone. */
 @media (max-width: 22rem) {
-  .menu-tabs {
-    gap: 0;
-  }
-
-  .glass .menu-tab {
-    padding-inline: 0.3rem;
-  }
-
-  .menu-row {
-    grid-template-columns: 3.7rem minmax(0, 1fr);
-  }
-
   .glass .menu-options button {
     padding-inline: 0.35rem;
+  }
+}
+
+/* A phone on its side: the rows stand in 2 columns, so all of them show without a scroll. */
+@media (max-height: 34rem) and (min-width: 46rem) {
+  #menu {
+    width: min(54rem, calc(100vw - 2 * var(--corner-gap)));
+  }
+
+  #menu-main {
+    display: grid;
+    grid-template:
+      "top top"
+      "scene time"
+      "season weather"
+      "end end" / minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 0.35rem 1.4rem;
+    align-items: center;
+  }
+
+  .menu-top {
+    grid-area: top;
+  }
+
+  #scene-row {
+    grid-area: scene;
+  }
+
+  #scene-strip {
+    margin-inline: 0;
+    padding-inline: 3px;
+  }
+
+  #time-row {
+    grid-area: time;
+  }
+
+  #season-row {
+    grid-area: season;
+  }
+
+  #weather-row,
+  #menu-main .globe-only {
+    grid-area: weather;
+  }
+
+  .glass #weather-row button {
+    padding-inline: 0.2rem;
+  }
+
+  #menu-main .menu-end {
+    grid-area: end;
+  }
+
+  .settings-list {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 0.15rem 1.4rem;
+  }
+
+  .settings-list .menu-hint {
+    grid-column: 1 / -1;
+  }
+
+  body:has(#menu:not([hidden])) #title {
+    visibility: hidden;
   }
 }
 

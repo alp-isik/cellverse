@@ -237,7 +237,12 @@ export function isPaintedLoaded(view) {
   return Boolean(scene) && scene.isLoaded?.() !== false;
 }
 
-// True when the view can be drawn now. It starts the loading.
+// True when the view can be drawn now. It does not start the loading.
+export function isPaintedThere(view) {
+  return PAINTED_CHOICES.quality.some((quality) => pictures.get(`${view.id} ${quality}`)?.scene);
+}
+
+// The same, and it starts the loading.
 export function isPaintedReady(view) {
   if (getPicture(view)) {
     return true;

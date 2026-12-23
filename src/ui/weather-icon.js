@@ -1,5 +1,5 @@
 // The weather icons, beside the words in the title and in the menu: thin lines in the color of the text, one path for each
-// on a field of 24 x 24. menu-rows.css has their size and how thick the lines are.
+// on a field of 24 x 24. title.css has their size and how thick the lines are.
 
 const CLOUD = "M7 17.8h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.2a3.85 3.85 0 0 0 .8 7.6Z";
 // The cloud of the weather that falls: higher, so there is room under it.

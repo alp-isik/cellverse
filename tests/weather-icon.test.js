@@ -47,8 +47,9 @@ describe("the words of the weather", () => {
   it("are the same on the buttons of the menu, where a storm is short", () => {
     const html = readFileSync("index.html", "utf8");
     for (const kind of KINDS) {
-      const [, word] = html.match(new RegExp(`data-weather="${kind}"[^>]*>\\s*([^<]*?)\\s*<`));
-      expect(word).toBe(kind === "storm" ? "Storm" : WEATHER_WORDS[kind]);
+      // The text after the icon of the button.
+      const [, text] = html.match(new RegExp(`data-weather="${kind}".*?</svg>([^<]*)<`, "s"));
+      expect(text.trim().replace(/\s+/g, " ")).toBe(kind === "storm" ? "Storm" : WEATHER_WORDS[kind]);
     }
   });
 });
