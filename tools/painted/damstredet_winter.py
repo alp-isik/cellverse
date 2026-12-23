@@ -10,11 +10,14 @@ from whole_painting import SHEET_TOP, clean, make_noise, widen
 # Shapes on the sheet, as a picture viewer shows them.
 # The 2 old trunks on the slope with their boughs, and the edge of the slope behind the black house.
 TRUNKS = [
-    [(8, 78), (44, 78), (47, 200), (46, 270), (10, 270), (12, 200)],
+    [
+        *((8, 78), (44, 78), (47, 200), (47, 252), (51, 266), (58, 274), (44, 272), (32, 277)),
+        *((20, 272), (4, 276), (8, 264), (10, 250), (12, 200)),
+    ],
     [
         *((92, 178), (99, 140), (105, 78), (113, 78), (112, 130), (117, 152), (146, 137)),
-        *((172, 104), (177, 107), (152, 146), (124, 168), (126, 200), (120, 250), (112, 285)),
-        *((86, 312), (80, 300), (92, 230)),
+        *((172, 104), (177, 107), (152, 146), (124, 168), (126, 200), (120, 250), (114, 285)),
+        *((106, 306), (106, 317), (92, 313), (82, 318), (70, 316), (79, 304), (92, 230)),
     ],
 ]
 SLOPE_EDGE = [(0, 250), (60, 262), (106, 286), (140, 300)]
@@ -52,10 +55,13 @@ BED = (272, 640, 492, 802)
 GABLE = [(1176, 395), (1262, 340), (1350, 394), (1350, 762), (1176, 762)]
 FOOT = [(1176, 762), (1350, 762), (1350, 800), (1176, 812)]
 FRONT = [(1140, 670), (1176, 670), (1176, 762), (1140, 754)]
-# The yellow house down the street, behind the tree: its roof, its wall and its door.
-FAR_ROOF = [(676, 524), (776, 531), (800, 545), (852, 597), (724, 608), (690, 570)]
-FAR_WALL = [(722, 597), (800, 597), (800, 692), (722, 698)]
-FAR_DOOR = (757, 640, 781, 692)
+# The yellow house down the street, behind the tree: its ridge, its gutter, the upper edge of its stone foot, and the street. They
+# go on in the direction of what the tree leaves free.
+FAR_HOUSE = [(676, 518), (800, 518), (843, 588), (843, 700), (722, 700), (722, 600), (690, 570)]
+FAR_RIDGE, FAR_GUTTER = [(676, 538), (798, 546)], [(676, 584), (852, 598)]
+FAR_FOOT, FAR_STREET = [(722, 689), (852, 681)], [(722, 700), (780, 694), (852, 688)]
+FAR_ROOF = [(676, 538), (798, 546), (852, 597), (676, 584)]
+FAR_DOOR = (757, 638, 782, 692)
 
 
 def borrow(rgb, hole, clear, shifts):
@@ -133,9 +139,12 @@ def draw_winter(p, s, plants, flowers, sky, posts):
     climbers = draw_bare_trees(p.shape, move(CLIMBERS), 3, finest=0.16, wide=0.05)[..., 0]
     # Before the ground only the boughs show: a thin twig there would be a dot.
     is_twig = trees < np.where(slope | bank, 0.36, 0.62)
+    # A shrub stands behind the pot too, whose flowers are gone.
+    is_shrub = plants | (flowers & s.box(1430, 734, 1514, 797))
     # Twigs reach a little beyond the leaves of summer, but only before the sky.
-    reach = is_twig & sky & widen(plants, 14)
-    twigs = is_twig & (plants | reach) & ~posts
+    # The ones of the small tree down the street end before the far houses.
+    reach = is_twig & sky & widen(plants, 14) & ~s.box(600, 0, 1180, 943)
+    twigs = is_twig & (is_shrub | reach) & ~posts
     bark = BARK + 40 * (1 - trees[..., None]) * noise
     bare = np.where(twigs[..., None], bark, bare)
     stems = flowers & (climbers < 0.6) & s.box(360, 520, 520, 745)
@@ -180,15 +189,36 @@ def clear_house(p, s, bare, gone):
 
 
 def clear_far_house(p, s, bare, gone):
-    tiles = 0.92 + 0.1 * (np.floor(s.y / 5) % 2) + 0.4 * (make_noise(p.shape, 4, 3, 33) - 0.5)
-    roof = gone & p.on_sheet(*FAR_ROOF)
-    bare = np.where(roof[..., None], np.array([196, 92, 48]) * tiles[..., None], bare)
-    wall = gone & p.on_sheet(*FAR_WALL)
-    boards = np.where(s.x % 9 < 1.2, 0.86, 1) * np.where(s.y < 603, 0.45, 1)
-    yellow = np.median(p.rgb[s.box(786, 664, 802, 682)], 0)
-    bare = np.where(wall[..., None], yellow * boards[..., None], bare)
-    door = wall & s.box(*FAR_DOOR)
-    return np.where(door[..., None], np.array([188, 186, 192]) * boards[..., None], bare)
+    """The house behind the tree goes on as the free part of it: tiles in courses, the gutter, boards, a door and a foot of stone.
+    Over its ridge are the grey houses behind it."""
+    ridge, gutter, foot = s.at(FAR_RIDGE), s.at(FAR_GUTTER), s.at(FAR_FOOT)
+    own = gone & p.on_sheet(*FAR_HOUSE)
+    rough = make_noise(p.shape, 4, 3, 33) - 0.5
+    grey = np.array([128, 118, 116]) + 16 * rough[..., None]
+    course = (gutter - s.y) / 6.4
+    low = course % 1
+    across = ((s.x + 3 * np.floor(course)) % 6) / 6
+    tiles = np.where(low < 0.22, 0.62, 0.86 + 0.2 * low) * np.where(across < 0.2, 0.84, 1)
+    roof = np.array([228, 112, 58]) * (tiles + 0.3 * rough)[..., None]
+    boards = np.where(s.x % 8 < 1.1, 0.8, 1) + 0.12 * rough
+    boards = np.where(s.y < gutter + 8, 0.74, 1) * boards
+    wall = np.median(p.rgb[s.box(786, 664, 802, 680)], 0) * boards[..., None]
+    joint = ((s.x + 5 * np.floor((s.y - foot) / 5)) % 11 < 1.1) | ((s.y - foot) % 5 < 1)
+    stone = (
+        np.median(p.rgb[s.box(790, 687, 830, 690)], 0) * (1 - 0.3 * joint + 0.3 * rough)[..., None]
+    )
+    colors = np.where((s.y < ridge)[..., None], grey, roof)
+    colors = np.where((s.y >= gutter)[..., None], [58, 56, 60], colors)
+    colors = np.where((s.y >= gutter + 3.5)[..., None], wall, colors)
+    colors = np.where((s.y >= foot)[..., None], stone, colors)
+    left, top, right, _ = FAR_DOOR
+    door = np.median(p.rgb[s.box(773, 656, 779, 684)], 0) * (1 + 0.08 * rough)[..., None]
+    seam = (np.abs(s.x - (left + right) / 2) < 0.8) | (np.abs(s.y - 664) < 0.8)
+    frame = (s.x < left + 2.4) | (s.x > right - 2.4) | (s.y < top + 2.4)
+    door *= np.where(frame, 1.14, np.where(seam, 0.74, 1))[..., None]
+    colors = np.where(s.box(*FAR_DOOR)[..., None], np.minimum(door, 255), colors)
+    own &= s.y < s.at(FAR_STREET)
+    return np.where(own[..., None], colors, bare)
 
 
 def draw_garden(p, s, bare, flowers, noise):
