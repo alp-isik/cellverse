@@ -6,6 +6,12 @@ import { wrap } from "../core/math.js";
 
 // A month this warm or warmer is summer, in degrees C (mean of the whole month).
 const SUMMER_FROM = 20;
+// The summer of the calendar, north and south of the equator. By the sea the 3 warmest months come a month later, and people call
+// December summer in Melbourne all the same. So the summer that the warmest months touch counts whole.
+const CALENDAR_SUMMERS = [
+  [5, 6, 7],
+  [11, 0, 1],
+];
 // A month below this is winter.
 const FROST_BELOW = 0;
 // Without snow data (a test climate), the snowy winter shows only where the coldest month is below this.
@@ -76,9 +82,15 @@ function findCoreStart(monthTemperatures, sign, monthCount = SEASON_CORE_MONTHS)
   return bestStart;
 }
 
+// The months of the calendar summer that the core months touch, or none.
+function findCalendarSummer(coreStart) {
+  const isInCore = (month) => getMonthAfter(month, -coreStart) < SEASON_CORE_MONTHS;
+  return CALENDAR_SUMMERS.find((months) => months.some(isInCore)) ?? [];
+}
+
 // Marks the core months as season, then grows the season to the months next to it that still pass
 // isPartOfSeason. It never takes the last 2 free months, so spring and autumn get one each.
-function markSeason(seasons, monthTemperatures, coreStart, season, isPartOfSeason) {
+function markSeason(seasons, coreStart, season, isPartOfSeason) {
   let first = coreStart;
   let last = getMonthAfter(coreStart, SEASON_CORE_MONTHS - 1);
   for (let step = 0; step < SEASON_CORE_MONTHS; step++) {
@@ -91,15 +103,11 @@ function markSeason(seasons, monthTemperatures, coreStart, season, isPartOfSeaso
     const freeMonths = seasons.filter((name) => name === null).length;
     const after = getMonthAfter(last, 1);
     const before = getMonthAfter(first, -1);
-    if (freeMonths > 2 && seasons[after] === null && isPartOfSeason(monthTemperatures[after])) {
+    if (freeMonths > 2 && seasons[after] === null && isPartOfSeason(after)) {
       seasons[after] = season;
       last = after;
       isGrowing = true;
-    } else if (
-      freeMonths > 2 &&
-      seasons[before] === null &&
-      isPartOfSeason(monthTemperatures[before])
-    ) {
+    } else if (freeMonths > 2 && seasons[before] === null && isPartOfSeason(before)) {
       seasons[before] = season;
       first = before;
       isGrowing = true;
@@ -223,12 +231,13 @@ export function pickSeasonOfEachMonth(monthTemperatures, monthSnowDays = null) {
   }
 
   const seasons = new Array(12).fill(null);
+  const summerStart = findCoreStart(monthTemperatures, 1);
+  const calendarSummer = findCalendarSummer(summerStart);
   markSeason(
     seasons,
-    monthTemperatures,
-    findCoreStart(monthTemperatures, 1),
+    summerStart,
     "summer",
-    (temperature) => temperature >= SUMMER_FROM,
+    (month) => monthTemperatures[month] >= SUMMER_FROM || calendarSummer.includes(month),
   );
   if (monthSnowDays !== null) {
     markSnowWinter(seasons, monthTemperatures, monthSnowDays);
@@ -238,10 +247,9 @@ export function pickSeasonOfEachMonth(monthTemperatures, monthSnowDays = null) {
     if (coldest < SNOW_WINTER_BELOW && freeMonths >= SEASON_CORE_MONTHS + 2) {
       markSeason(
         seasons,
-        monthTemperatures,
         findCoreStart(monthTemperatures, -1),
         "winter",
-        (temperature) => temperature < FROST_BELOW,
+        (month) => monthTemperatures[month] < FROST_BELOW,
       );
     }
   }

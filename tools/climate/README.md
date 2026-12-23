@@ -11,6 +11,7 @@ ERA5 is weather rebuilt from real measurements. Of 4 sources checked against the
 - **A place needs 2 decimals.** With 1 decimal, Tromsø lay on a mountain of 699 m, and was 4 °C too cold.
 - **Snow makes winter:** a month with 1 snow day or more on average is winter. Snow adds winter months and never takes one away: Ankara is cold enough in December, but has snow days only in January. A stricter rule ("snow in most years") gave Vancouver no winter.
 - **No fixed limits for summer and winter:** with "over 18 °C is summer", Oslo, Bergen and London had none. The rule takes the warmest and the coldest months of each place (`src/place/climate-rules.js`).
+- **The summer of the calendar counts whole** when the 3 warmest months touch it. By the sea they come up to 2 months late: Melbourne had spring in December, Lisbon and Seattle in June.
 - **Open-Meteo is only the backup:** the 10 years of one place count as about 261 calls, and a visitor has 5,000 an hour.
 - **Accepted:** Vancouver gets winter from November to March, not from December to February. Its ERA5 point is a snowy slope at 224 m.
 
