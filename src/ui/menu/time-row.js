@@ -107,7 +107,7 @@ export function showTimeRow() {
   const sunTimes = getPlaceSunTimes(now);
   const picked = isHourOfNow() ? "now" : getTimeOfDay(hour, sunTimes);
   dateText.textContent = toShownTime(now).toLocaleDateString("en-GB", {
-    weekday: "long",
+    weekday: "short",
     day: "numeric",
     month: "long",
   });

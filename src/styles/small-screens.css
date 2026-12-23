@@ -57,10 +57,68 @@
   }
 }
 
-/* A low screen, like a phone on its side: a wider menu with less room between the rows. */
-@media (max-height: 34rem) and (min-width: 40rem) {
-  .menu-page {
-    gap: 0.35rem;
+/* A phone on its side: the rows stand in 2 columns, so all of them show without a scroll. */
+@media (max-height: 34rem) and (min-width: 46rem) {
+  #menu {
+    width: min(54rem, calc(100vw - 2 * var(--corner-gap)));
+  }
+
+  #menu-main {
+    display: grid;
+    grid-template:
+      "top top"
+      "scene time"
+      "season weather"
+      "end end" / minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 0.35rem 1.4rem;
+    align-items: center;
+  }
+
+  .menu-top {
+    grid-area: top;
+  }
+
+  #scene-row {
+    grid-area: scene;
+  }
+
+  #scene-strip {
+    margin-inline: 0;
+    padding-inline: 3px;
+  }
+
+  #time-row {
+    grid-area: time;
+  }
+
+  #season-row {
+    grid-area: season;
+  }
+
+  #weather-row,
+  #menu-main .globe-only {
+    grid-area: weather;
+  }
+
+  .glass #weather-row button {
+    padding-inline: 0.2rem;
+  }
+
+  #menu-main .menu-end {
+    grid-area: end;
+  }
+
+  .settings-list {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 0.15rem 1.4rem;
+  }
+
+  .settings-list .menu-hint {
+    grid-column: 1 / -1;
+  }
+
+  body:has(#menu:not([hidden])) #title {
+    visibility: hidden;
   }
 }
 

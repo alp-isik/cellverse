@@ -20,7 +20,7 @@ import { getLandAt, getWaterKind } from "../place/land.js";
 import { getCurrentHour, getPageTime } from "../core/time.js";
 import { isBigCity, place } from "../place/place.js";
 import { DESERT_SCENE_OF_SEASON, getScenesOfSeason, isInRiceHills } from "../world/season.js";
-import { getSeasonInView } from "../world/camera.js";
+import { getSceneInView, getSeasonInView } from "../world/camera.js";
 import { getPlaceSunTimes } from "../world/sky/sun.js";
 import { getShownWeatherKind, getTestWeatherKind } from "../world/weather/weather.js";
 import { CITIES, getCityAt } from "./cities/cities.js";
@@ -257,8 +257,12 @@ function getOwnScenes() {
 // is only the sky, because there is no graphics card. own: the scenes of the place. lands: the other landscapes. view: the one that
 // shows, at once after a choice. isComing: its art is still on the way.
 export function getSceneChoices() {
-  if (!hasGraphicsCard() || shown.view === null) {
+  if (!hasGraphicsCard()) {
     return null;
+  }
+  // On the globe no painting shows, so the scenes of a new place are not picked yet.
+  if (shown.placeKey !== getShownPlaceKey()) {
+    getPaintedScene(getSceneInView());
   }
   const own = getOwnScenes();
   const isOwn = (view) => own.some((scene) => scene.view === view);

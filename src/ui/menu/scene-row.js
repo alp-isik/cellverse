@@ -1,22 +1,26 @@
-// The Scene row of the menu: small pictures of the scenes of the place, and after them of the other landscapes, in one strip. A
-// click shows the scene, from the globe too. Two words over the strip go to each half (see getSceneChoices in
-// painted/painted-scenes.js).
+// The Scene row of the menu: small pictures in one strip, in 3 groups: the scenes of the place, the other cities that have
+// paintings, and the other landscapes. A click shows the scene or goes to the city, from the globe too. The words over the strip
+// go to its groups. The wheel, a finger and the arrow keys move it too (see getSceneChoices in painted/painted-scenes.js).
 
-import { chooseScene, getSceneChoices } from "../../painted/painted-scenes.js";
+import { CITIES, getCityAt } from "../../painted/cities/cities.js";
+import { chooseScene, dropChosenScene, getSceneChoices } from "../../painted/painted-scenes.js";
 import { place } from "../../place/place.js";
-import { isGlobeChosen, setGlobeShown } from "../../world/globe/globe.js";
+import { START_CITIES } from "../../place/start-city.js";
+import { isGlobeChosen, setGlobeShown, zoomGlobeTo } from "../../world/globe/globe.js";
 import { prefersLessMotion } from "../../core/device.js";
+import { pickCity } from "../city-search.js";
 import { saySceneOnce } from "../scene-name.js";
 
 const row = document.getElementById("scene-row");
 const strip = document.getElementById("scene-strip");
-const ownGroup = row.querySelector('[data-group="own"]');
-const landsGroup = row.querySelector('[data-group="lands"]');
+// In the order of the strip.
+const groupButtons = [...row.querySelectorAll("[data-group]")];
 const PICTURES = import.meta.glob("../../painted/views/*/small.webp", {
   eager: true,
   query: "?url&no-inline",
   import: "default",
 });
+const PICTURE_WIDTH = 96;
 // Under a small picture is room for a word or two.
 const SHORT_NAMES = {
   akerselva: "Vøyenfallene",
@@ -25,8 +29,7 @@ const SHORT_NAMES = {
   thames: "The Thames",
 };
 
-// The scenes in the strip now, and their ids as one text.
-let shownScenes = [];
+// The pictures in the strip now, as one text.
 let shownKey = "";
 // The scene the strip moved to last, so it does not run away from the hand of the visitor.
 let seenId = null;
@@ -46,44 +49,104 @@ function pickScene(scene) {
   showSceneRow();
 }
 
-function makeSceneButton(scene) {
-  const { id } = scene.view;
+function goToCity(city) {
+  zoomGlobeTo(city.latitude, city.longitude, () => {
+    dropChosenScene();
+    pickCity(city);
+  });
+  showSceneRow();
+}
+
+// The cities with paintings, without the one that shows. Each has the picture of its first scene.
+function getOtherCities() {
+  const cityNow = getCityAt(place);
+  return CITIES.filter((city) => city !== cityNow).map(({ name, views }) => ({
+    id: name,
+    group: "cities",
+    pictureId: views[0].view.id,
+    name,
+    pick: () => goToCity(START_CITIES.find((city) => city.name === name)),
+  }));
+}
+
+function getSceneItems(scenes, group) {
+  return scenes.map((scene) => ({
+    id: scene.view.id,
+    group,
+    pictureId: scene.view.id,
+    name: getShortName(scene.view),
+    pick: () => pickScene(scene),
+  }));
+}
+
+function makePictureButton({ id, group, pictureId, name, pick }) {
   const button = document.createElement("button");
   button.type = "button";
   button.dataset.scene = id;
+  button.dataset.of = group;
   const picture = document.createElement("img");
-  picture.src = PICTURES[`../../painted/views/${id}/small.webp`];
+  picture.src = PICTURES[`../../painted/views/${pictureId}/small.webp`];
   picture.alt = "";
-  picture.width = 96;
+  picture.width = PICTURE_WIDTH;
   picture.height = 54;
   picture.draggable = false;
-  const name = document.createElement("span");
-  name.textContent = getShortName(scene.view);
-  button.append(picture, name);
-  button.addEventListener("click", () => pickScene(scene));
+  const text = document.createElement("span");
+  text.textContent = name;
+  button.append(picture, text);
+  button.addEventListener("click", pick);
   return button;
 }
 
-function moveStripTo(element, behavior) {
-  const left = element.offsetLeft - strip.clientWidth / 2 + element.offsetWidth / 2;
-  strip.scrollTo({ left, behavior: prefersLessMotion() ? "instant" : behavior });
+const getFirstOf = (group) => strip.querySelector(`[data-of="${group}"]`);
+
+function moveStripTo(left, isAtOnce = false) {
+  strip.scrollTo({ left, behavior: isAtOnce || prefersLessMotion() ? "instant" : "smooth" });
 }
 
-function goToGroup(scene) {
-  const button = strip.querySelector(`[data-scene="${scene.view.id}"]`);
-  strip.scrollTo({
-    left: button.offsetLeft - strip.firstElementChild.offsetLeft,
-    behavior: prefersLessMotion() ? "instant" : "smooth",
-  });
+// The room before the first picture.
+const getStripEdge = () => strip.firstElementChild.offsetLeft;
+
+// The first picture of a group goes to the left end. Another one keeps the picture before it in view.
+function moveTo(button, isAtOnce) {
+  const isFirst = button.classList.contains("is-first");
+  const leftmost = isFirst ? button : button.previousElementSibling;
+  moveStripTo(leftmost.offsetLeft - getStripEdge(), isAtOnce);
 }
 
-// Lights the word of the half that shows in the strip.
-function showGroup() {
-  const firstLand = strip.querySelector(".first-land");
-  const isAtLands =
-    firstLand !== null && strip.scrollLeft + strip.clientWidth / 3 >= firstLand.offsetLeft;
-  ownGroup.setAttribute("aria-pressed", String(!isAtLands));
-  landsGroup.setAttribute("aria-pressed", String(isAtLands));
+// Lights the word of the group at the left end of the strip, and fades the ends that go on.
+function showStripPlace() {
+  const at = strip.scrollLeft + getStripEdge() + PICTURE_WIDTH / 2;
+  const shown = groupButtons.findLast(({ dataset }) => getFirstOf(dataset.group)?.offsetLeft <= at);
+  groupButtons.forEach((button) => button.setAttribute("aria-pressed", String(button === shown)));
+  strip.classList.toggle("goes-on-left", strip.scrollLeft > 1);
+  strip.classList.toggle(
+    "goes-on-right",
+    strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1,
+  );
+}
+
+function fillStrip(items) {
+  const key = items.map(({ id, group }) => `${group} ${id}`).join();
+  if (key === shownKey) {
+    return;
+  }
+  // The city that was clicked is gone from the strip, and the focus must not go with it.
+  const hadFocus = strip.contains(document.activeElement);
+  shownKey = key;
+  seenId = null;
+  strip.replaceChildren(...items.map(makePictureButton));
+  groupButtons.forEach(({ dataset }) => getFirstOf(dataset.group)?.classList.add("is-first"));
+  setTabStop(strip.firstElementChild);
+  if (hadFocus) {
+    strip.firstElementChild.focus({ preventScroll: true });
+  }
+}
+
+// Tab stops once at the strip, at the scene that shows or at the picture the arrow keys went to.
+function setTabStop(button) {
+  for (const other of strip.children) {
+    other.tabIndex = other === button ? 0 : -1;
+  }
 }
 
 // Runs 5 times a second while the menu is open (see menu.js).
@@ -94,18 +157,12 @@ export function showSceneRow() {
     return;
   }
   const { own, lands, view, isComing } = choices;
+  const [ownButton] = groupButtons;
   const placeName = place.name.split(",")[0];
-  if (ownGroup.textContent !== placeName) {
-    ownGroup.textContent = placeName;
+  if (ownButton.textContent !== placeName) {
+    ownButton.textContent = placeName;
   }
-  const key = [...own, { view: { id: "/" } }, ...lands].map((scene) => scene.view.id).join();
-  if (key !== shownKey) {
-    shownKey = key;
-    seenId = null;
-    shownScenes = [...own, ...lands];
-    strip.replaceChildren(...shownScenes.map(makeSceneButton));
-    strip.children[own.length]?.classList.add("first-land");
-  }
+  fillStrip([...getSceneItems(own, "own"), ...getOtherCities(), ...getSceneItems(lands, "lands")]);
   for (const button of strip.children) {
     const isShown = button.dataset.scene === view.id;
     button.setAttribute("aria-pressed", String(isShown));
@@ -113,10 +170,11 @@ export function showSceneRow() {
   }
   const shown = strip.querySelector(`[data-scene="${view.id}"]`);
   if (shown !== null && seenId !== view.id && strip.clientWidth > 0) {
-    moveStripTo(shown, seenId === null ? "instant" : "smooth");
+    moveTo(shown, seenId === null);
+    setTabStop(shown);
     seenId = view.id;
   }
-  showGroup();
+  showStripPlace();
 }
 
 // A mouse wheel moves the strip to the side.
@@ -128,9 +186,30 @@ function handleWheel(event) {
   strip.scrollLeft += event.deltaY;
 }
 
+// Left and Right go to the picture beside, Home and End to the ends.
+function handleKey(event) {
+  const buttons = [...strip.children];
+  const index = buttons.indexOf(event.target.closest("button"));
+  const next = {
+    ArrowLeft: buttons[index - 1] ?? buttons.at(-1),
+    ArrowRight: buttons[index + 1] ?? buttons[0],
+    Home: buttons[0],
+    End: buttons.at(-1),
+  }[event.key];
+  if (next === undefined || event.ctrlKey || event.altKey || event.metaKey) {
+    return;
+  }
+  event.preventDefault();
+  setTabStop(next);
+  next.focus({ preventScroll: true });
+  moveTo(next);
+}
+
 export function startSceneRow() {
-  ownGroup.addEventListener("click", () => goToGroup(getSceneChoices().own[0]));
-  landsGroup.addEventListener("click", () => goToGroup(getSceneChoices().lands[0]));
-  strip.addEventListener("scroll", showGroup, { passive: true });
+  groupButtons.forEach((button) => {
+    button.addEventListener("click", () => moveTo(getFirstOf(button.dataset.group)));
+  });
+  strip.addEventListener("scroll", showStripPlace, { passive: true });
   strip.addEventListener("wheel", handleWheel, { passive: false });
+  strip.addEventListener("keydown", handleKey);
 }

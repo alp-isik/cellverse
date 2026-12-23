@@ -197,13 +197,14 @@
           <p id="menu-date"></p>
           <button id="menu-now" type="button" hidden>Back to now</button>
         </div>
-        <!-- Small pictures of the scenes of the place, and of the other landscapes (see scene-row.js). -->
+        <!-- Small pictures of the scenes of the place, the other cities and the other landscapes (see scene-row.js). -->
         <div id="scene-row">
           <div class="scene-groups">
             <button type="button" data-group="own"></button>
+            <button type="button" data-group="cities">Cities</button>
             <button type="button" data-group="lands">Landscapes</button>
           </div>
-          <div id="scene-strip" role="group" aria-label="Scene"></div>
+          <div id="scene-strip" role="toolbar" aria-label="Scene"></div>
         </div>
         <!-- The hour as a line of the day (see day-line.js). The minute of the day, so an arrow key on it moves 1 minute. It is a
              loop: a drag or a key past an end goes on into the next day or the day before (see hour-slider.js). -->
@@ -220,18 +221,20 @@
             <button type="button" data-jump="night">Night</button>
           </div>
         </div>
-        <div class="menu-choices scene-only" role="group" aria-label="Season">
+        <div id="season-row" class="menu-choices scene-only" role="group" aria-label="Season">
           <button type="button" data-season="spring">Spring</button>
           <button type="button" data-season="summer">Summer</button>
           <button type="button" data-season="autumn">Autumn</button>
           <button type="button" data-season="winter">Winter</button>
         </div>
-        <!-- Real is the weather at the place now (see weather-row.js). -->
+        <!-- Live is the weather at the place now (see weather-row.js). -->
         <div id="weather-row" class="scene-only" role="group" aria-label="Weather">
           <button type="button" data-weather="">
             <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 7v5.2l3.3 2M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0Z" /></svg
-            >Now
+              <path
+                d="M8.8 15.6a5 5 0 0 1 0-7.2M15.2 8.4a5 5 0 0 1 0 7.2M5.8 18.6a9.2 9.2 0 0 1 0-13.2M18.2 5.4a9.2 9.2 0 0 1 0 13.2M12 11.9v.2"
+              /></svg
+            >Live
           </button>
           <button type="button" data-weather="clear">
             <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Clear

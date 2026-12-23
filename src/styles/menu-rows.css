@@ -1,7 +1,7 @@
 /* The rows of the menu (see menu.css): the strip of scenes, the line of the day, the seasons and the weather, and behind "More"
    a quiet name and its buttons on each line. */
 
-/* The words over the strip go to its 2 halves. */
+/* The words over the strip go to its groups. */
 .scene-groups {
   display: flex;
   gap: 1.1rem;
@@ -46,8 +46,29 @@
   font-size: 0.8125rem;
 }
 
-#scene-strip .first-land {
+#scene-strip .is-first:not(:first-child) {
   margin-left: 1rem;
+}
+
+/* The end that goes on fades away. */
+#scene-strip:is(.goes-on-left, .goes-on-right) {
+  --left-fade: 0px;
+  --right-fade: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--left-fade),
+    #000 calc(100% - var(--right-fade)),
+    transparent
+  );
+}
+
+#scene-strip.goes-on-left {
+  --left-fade: 2.5rem;
+}
+
+#scene-strip.goes-on-right {
+  --right-fade: 2.5rem;
 }
 
 #scene-strip img {
@@ -101,7 +122,8 @@
 #day-line {
   position: relative;
   height: 58px;
-  margin-bottom: 0.4rem;
+  /* The line ends where the rows end: it keeps LINE_EDGE free on both sides (see day-line.js). */
+  margin: 0 -14px 0.4rem;
   cursor: grab;
   touch-action: none;
 }
@@ -182,6 +204,14 @@
   text-anchor: middle;
 }
 
+#day-line text.first {
+  text-anchor: start;
+}
+
+#day-line text.last {
+  text-anchor: end;
+}
+
 #day-line text.sun {
   fill: var(--sun);
 }
@@ -197,7 +227,6 @@
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 2px;
-  margin-inline: -0.35rem;
 }
 
 .glass .menu-choices button {
@@ -210,7 +239,6 @@
   grid-auto-columns: auto;
   grid-auto-flow: column;
   gap: 2px;
-  margin-inline: -0.35rem;
 }
 
 .glass #weather-row button {

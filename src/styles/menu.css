@@ -72,7 +72,12 @@
 .menu-end {
   display: flex;
   justify-content: space-between;
-  margin: auto -0.65rem 0;
+  margin: auto 0 0;
+}
+
+/* The word, not its button, stands at the edge of the rows. */
+:is(#menu-more, #menu-back) {
+  margin-left: -0.65rem;
 }
 
 .glass .menu-end button {
