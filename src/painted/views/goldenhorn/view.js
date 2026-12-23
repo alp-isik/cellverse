@@ -20,6 +20,7 @@ export const goldenhorn = {
   compass: { middle: 231, wide: 28 },
   air: [0.68, 0.4, 0.34, 30],
   fogReach: 0.09,
+  fogEven: 0.8,
   skyFog: 0.94,
   mist: 0.75,
   hasMistBanks: true,

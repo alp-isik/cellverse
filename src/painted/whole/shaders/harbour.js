@@ -206,7 +206,7 @@ vec3 lightOnBasin(vec3 c, vec2 u, Mirror it) {
     // The shore lights stand behind the ship: its side of the water does not have them.
     c += vec3(1.0, 0.72, 0.36) * light * uLamp * step(u.y - it.under, uShoreRow + 1.5) * 0.9;
   }
-  if (uRain > 0.0) c = mix(c, uBands[5], step(1.0 - 0.014 * uRain, random(ivec2(u * mix(2.0, 1.0, near)) + ivec2(int(uTime * 9.0) * 17))) * 0.5);
+  if (uRain > 0.0) c = mix(c, uBands[5], step(1.0 - 0.014 * uRain, random(ivec2(u * mix(2.0, 1.0, floor(near * 5.0) / 5.0)) + ivec2(int(uTime * 9.0) * 17))) * 0.5);
   return c;
 }
 

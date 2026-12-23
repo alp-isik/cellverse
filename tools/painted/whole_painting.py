@@ -328,10 +328,11 @@ class Painting:
         self.sway = np.where(floor, whole / 255, self.sway)
         self.turn = np.where(floor, np.floor((shore * 256 - whole) * 256) / 255, self.turn)
 
-    def measure_mirror(self, floor, water, ignored, horizon):
+    def measure_mirror(self, floor, water, ignored, horizon, soft=0):
         """How far each pixel of calm water and of wet stones is under the foot of what mirrors in it: the lowest thing
         over it. The shader (src/painted/whole/shaders/harbour.js) looks up from there. ignored: ropes and posts before
-        the water. Stones with water behind them mirror what is far away, so there the horizon is the foot."""
+        the water. Stones with water behind them mirror what is far away, so there the horizon is the foot. soft: over so many
+        pixels the feet beside each other run together, or the mirror has a seam where the shore makes a step."""
         rows = np.arange(self.shape[0])[:, None]
         foot = np.zeros(self.shape)
         for own, others in ((water, water | ignored), (floor, floor)):
@@ -340,6 +341,8 @@ class Painting:
             foot = np.where(own, last + 1, foot)
         behind = np.take_along_axis(water, np.clip(foot.astype(int) - 1, 0, None), 0)
         foot = np.where(floor & behind, horizon * self.unit, foot)
+        if soft:
+            foot = np.where(water, np.minimum(blur_inside(foot, water, soft), rows), foot)
         under = np.clip((rows - foot) / self.unit / MIRROR_UNITS, 0, 1)
         self.sway = np.where(floor | water, under, self.sway)
 

@@ -34,6 +34,8 @@ uniform float uSide;
 uniform vec4 uAir;
 // How fast the fog hides what is farther away.
 uniform float uMistAmount, uFog, uFogReach, uRain;
+// How even the fog is, from 0 to 1. Its banks cut a high house in pieces, so in a city it takes each house as a whole, and more of its top.
+uniform float uFogEven;
 // The mist lies in long banks across the picture, for a view with high things in it. Else it lies flat on the floor.
 uniform bool uHasBanks;
 // Lamps: x, y, radius, power.
@@ -201,8 +203,9 @@ vec3 airOver(vec3 c, float far, vec2 u) {
     float far_ = smoothstep(1.2, 5.0, away), bank = 0.0;
     if (far_ < 1.0) bank = (1.0 - far_) * fogBank(vec2(downwind(u.x) / 210.0 - uTime * 0.03, u.y / 74.0));
     if (far_ > 0.0) bank += far_ * fogBank(vec2(downwind(u.x) / 92.0 - uTime * 0.016, u.y / 27.0) + 40.0);
-    float fog = risenFog(u);
-    c = mix(c, uMist, min(0.97, fog * (1.0 - exp(-away * uFogReach * (0.35 + 1.35 * bank))) + fog * (0.02 + 0.14 * bank)));
+    bank = mix(bank, 0.5, uFogEven);
+    float fog = risenFog(u), high = 1.0 + 0.5 * uFogEven * clamp(1.0 - u.y / uLevel, 0.0, 1.0);
+    c = mix(c, uMist, min(0.97, fog * (1.0 - exp(-away * uFogReach * high * (0.35 + 1.35 * bank))) + fog * (0.02 + 0.14 * bank)));
   }
   return raysOver(c, far, u);
 }

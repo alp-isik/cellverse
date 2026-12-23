@@ -73,7 +73,7 @@ vec3 lightOnRiver(vec3 c, vec2 u, Mirror it) {
   // The sun or the moon in the river: broken gold, wider toward us. None when it stands behind us (see getSkyPlace in scene.js).
   float path = smoothstep(-400.0, -330.0, uDisc.y) * exp(-pow((u.x - uDisc.x + ripple * 16.0) / (11.0 + 0.32 * (u.y - uWaterLevel.x)), 2.0));
   c = mix(c, uPathColor, path * smoothstep(0.02, 0.17, ripple) * (0.75 * uLowSun + 0.3 * uNight) * min(1.0, uPower * 1.3));
-  if (uRain > 0.0) c = mix(c, uBands[5], step(1.0 - 0.016 * uRain, random(ivec2(u * mix(2.0, 1.0, 1.0 / away)) + ivec2(int(uTime * 9.0) * 17))) * 0.5);
+  if (uRain > 0.0) c = mix(c, uBands[5], step(1.0 - 0.016 * uRain, random(ivec2(u * mix(2.0, 1.0, floor(5.0 / away) / 5.0)) + ivec2(int(uTime * 9.0) * 17))) * 0.5);
   return c;
 }
 

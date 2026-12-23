@@ -10,7 +10,7 @@ import { makeLake } from "../../whole/shaders/lake.js";
 import { DUCK_WATER, HORIZON, LAMPS, getMeter } from "./places.js";
 
 // Nobody skates here.
-export const WATER = makeLake();
+export const WATER = makeLake({ ripple: "0.4" });
 
 const CITY_GLOW = { columns: [150, 300, 450], y: 240, radius: 260 };
 const GLOWS = LAMPS.map(({ x, y, away }) => ({ x, y, far: getDepth(away) - 0.01, radius: 15 }));

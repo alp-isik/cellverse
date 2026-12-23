@@ -20,9 +20,11 @@ export const centralpark = {
   compass: { middle: 170, wide: 86 },
   air: [0.62, 0.48, 0.4, 24],
   fogReach: 0.09,
+  fogEven: 0.8,
   skyFog: 0.92,
   mist: 0.6,
   autumnRed: 0.45,
+  leafShade: 1,
   cloudShade: 0.5,
   isFreshWater: true,
   // The lights of the city on the clouds at night.

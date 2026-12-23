@@ -45,6 +45,8 @@ uniform vec3 uBlossomColor;
 uniform float uBlossomFar, uBerries;
 // How many trees turn orange and red in autumn, and not only yellow, from 0 to 1.
 uniform float uAutumnRed;
+// How dark the gaps between the leaves stay in autumn and in blossom, from 0 to 1. At 0 they have nearly the color of the leaves.
+uniform float uLeafShade;
 // How far the cold months are, from 0 to 1, where the trees lose their leaves.
 uniform float uWinter;
 // How much of the low plants is only gravel, from 0 to 1, where nothing grows.
@@ -103,14 +105,15 @@ vec3 inSeason(vec3 c, int kind, float turn, vec2 u, float far) {
     float red = smoothstep(0.42, 0.72, own) * uAutumnRed;
     vec3 dark = mix(vec3(0.46, 0.27, 0.06), vec3(0.4, 0.13, 0.07), red);
     vec3 bright = mix(vec3(1.0, 0.8, 0.26), vec3(0.96, 0.46, 0.17), red);
-    c = mix(c, mix(dark, bright, clamp((light - 0.12) / 0.55, 0.0, 1.0)), smoothstep(turn * 0.6, turn * 0.6 + 0.4, uTurned));
+    vec3 leaf = mix(dark, bright, clamp((light - 0.12) / 0.55, 0.0, 1.0)) * mix(1.0, smoothstep(0.0, 0.26, light), uLeafShade);
+    c = mix(c, leaf, smoothstep(turn * 0.6, turn * 0.6 + 0.4, uTurned));
   }
   // Where the view has no painting of its bare trees, the crowns get the color of their twigs.
   if (kind == LEAF && !uHasBare && uFallen > turn * 0.9) {
     c = mix(vec3(0.17, 0.14, 0.14), vec3(0.6, 0.52, 0.47), clamp((light - 0.08) / 0.62, 0.0, 1.0));
   }
   if (kind == LEAF && far <= uBlossomFar && uBlossom > 0.0 && noise(u / 1.7) * 0.75 + noise(u / 6.0) * 0.25 < uBlossom) {
-    c = mix(c, uBlossomColor * (0.6 + 0.6 * light), 0.9);
+    c = mix(c, uBlossomColor * (0.6 * mix(1.0, smoothstep(-0.04, 0.22, light), uLeafShade) + 0.6 * light), 0.9);
   }
   if (kind == LEAF && far <= uBlossomFar && uBerries > 0.0 && random(ivec2(floor(u / 0.84))) < 0.14 * uBerries * step(0.5, noise(u / 5.0 + 40.0))) {
     c = vec3(0.82, 0.12, 0.09) * (0.55 + 0.9 * light);

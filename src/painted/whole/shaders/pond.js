@@ -6,7 +6,8 @@ export const RAIN_RINGS = `
 // Small rings where drops fall. Each cell has one, at its own moment.
 float dropsAt(vec2 u, float near) {
   if (uRain <= 0.0) return 0.0;
-  float size = mix(3.5, 11.0, near);
+  // The size goes in steps: when it changes in every row, the rings far to the side are long slanting lines.
+  float size = mix(3.5, 11.0, floor(near * 5.0) / 5.0);
   vec2 at = vec2(u.x, u.y * 2.4) / size;
   ivec2 cell = ivec2(floor(at));
   float turn = uTime * 1.5 + random(cell) * 7.0;

@@ -17,6 +17,7 @@ export const bluespoint = {
   compass: { middle: 118, wide: 56 },
   air: [0.62, 0.42, 0.3, 30],
   fogReach: 0.055,
+  fogEven: 0.8,
   skyFog: 0.94,
   mist: 0.75,
   hasMistBanks: true,

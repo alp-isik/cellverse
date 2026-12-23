@@ -170,7 +170,9 @@ def lay_ground(p, s, behind, own):
     blades = 0.6 * make_noise(p.shape, 1.5, 4, 31) + 0.4 * make_noise(p.shape, 23, 4, 32)
     grass = np.array([128, 116, 76]) * (0.6 + 0.66 * blades)[..., None]
     away = np.clip(100.8 / np.maximum(1, (s.y - 700) / 2.4), 0.9, 6.2)
-    fill(p, behind, own, grass, away, SNOW_START['grass'])
+    # At the water the ground is wet and dark, with a ragged edge.
+    wet = widen(p.has('water'), 3) | (widen(p.has('water'), 7) & (blades > 0.5))
+    fill(p, behind, own, np.where(wet[..., None], 0.55 * grass, grass), away, SNOW_START['grass'])
 
 
 def draw_cypress(shape):

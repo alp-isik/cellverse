@@ -6,8 +6,13 @@ import { RIVER_PARTS } from "./river.js";
 
 const NO_TRACK = "vec2 trackAt(vec2 place) { return vec2(99.0, 0.0); }";
 
-// track: the code of trackAt, for a lake where people skate.
-export const makeLake = ({ track = NO_TRACK, beach = "0.0" } = {}) => `${RIVER_PARTS}
+// track: the code of trackAt, for a lake where people skate. ripple: how far its waves pull the image apart: high towers need less, or
+// they are only noise.
+export const makeLake = ({
+  track = NO_TRACK,
+  beach = "0.0",
+  ripple = "1.0",
+} = {}) => `${RIVER_PARTS}
 ${RAIN_RINGS}
 // The sand under the shallow water at the beach.
 uniform vec3 uSand;
@@ -49,6 +54,7 @@ Mirror iceAt(vec2 u, Mirror water, float away) {
 vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   // The small waves have the pixels of the painting.
   Mirror it = riverAt(inGrain(u), more);
+  it.push *= ${ripple};
   float away = waterAway(u.y), near = clamp(1.0 / away, 0.0, 1.0);
   float shore = more.g, beach = BEACH * shore * smoothstep(3.6, 2.6, away);
   // It closes from the beach and the shores, and the middle comes last.

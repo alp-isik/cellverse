@@ -99,7 +99,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   white = max(white, (1.0 - smoothstep(0.4, 1.3, old)) * step(0.54, lace) * 0.5 * open * (1.0 - fract(beat / 6.2832)));
   // The foam of the painter comes and goes with the same beat.
   white = max(white, more.g * smoothstep(0.62 - 0.3 * run, 0.72 - 0.3 * run, lace * 0.5 + more.g * 0.5));
-  if (uRain > 0.0) c = mix(c, foamColor, step(1.0 - 0.02 * uRain, random(ivec2(u * mix(2.0, 1.0, near)) + ivec2(int(uTime * 9.0) * 17))) * 0.35);
+  if (uRain > 0.0) c = mix(c, foamColor, step(1.0 - 0.02 * uRain, random(ivec2(u * mix(2.0, 1.0, floor(near * 5.0) / 5.0)) + ivec2(int(uTime * 9.0) * 17))) * 0.35);
   c = wakeAt(c, foamColor, place);
   c = mix(c, foamColor, clamp(white, 0.0, 1.0) * 0.92);
   return beamLight(c, day + 0.05, place);

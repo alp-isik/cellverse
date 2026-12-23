@@ -9,7 +9,7 @@ from centralpark_winter import CYPRESS_AWAY, TREES_AWAY, draw_winter
 from city_masks import Sheet, is_sky, set_falling
 from city_windows import ALWAYS, light_up
 from painted_pieces import GREY
-from whole_painting import SHEET_TOP, blur, clean, get_distance_to, widen
+from whole_painting import SHEET_TOP, blur, clean, get_distance_to, make_noise, widen
 
 PAINTING = BARE = 'central-park-pond/summer-nano.png'
 # The bridge is 6.5 m over the water: 1 bottom is 22 m.
@@ -199,10 +199,10 @@ FRONT = [
             (98, 862),
             (130, 852),
             (176, 858),
-            (210, 884),
-            (250, 884),
+            (188, 876),
+            (240, 884),
         ),
-        *((280, 902), (276, 942), (0, 942)),
+        *((258, 892), (271, 902), (275, 914), (268, 928), (256, 937), (250, 942), (0, 942)),
     ],
     [
         *(
@@ -218,11 +218,12 @@ FRONT = [
         *((1370, 806), (1334, 812)),
     ],
 ]
+# The light leaves on the shore under the cypress end on this line, and dark ferns begin.
 SHRUB = [
-    *((1392, 700), (1424, 684), (1464, 688), (1504, 692), (1536, 712), (1536, 772), (1504, 772)),
-    *((1472, 780), (1440, 776), (1408, 792), (1398, 820), (1384, 820), (1360, 812), (1336, 800)),
-    *((1328, 764), (1344, 748), (1360, 732)),
+    *((1392, 700), (1424, 684), (1464, 688), (1504, 692), (1536, 712), (1536, 830), (1398, 830)),
+    *((1384, 820), (1360, 812), (1336, 800), (1328, 764), (1344, 748), (1360, 732)),
 ]
+SHRUB_FOOT = [(1320, 822), (1400, 818), (1432, 800), (1466, 782), (1536, 778)]
 FERNS = [
     *((1190, 860), (1206, 818), (1244, 796), (1330, 798), (1360, 812), (1398, 830), (1402, 890)),
     *((1350, 940), (1240, 940), (1202, 900)),
@@ -233,7 +234,7 @@ PATH = [
     [(724, 738), (790, 732), (800, 736), (724, 750)],
 ]
 SHORE = [
-    *((0, 942), (276, 942), (276, 902), (250, 878), (282, 872), (418, 860), (440, 858), (480, 852)),
+    *((0, 942), (176, 942), (180, 884), (250, 882), (282, 872), (418, 860), (440, 858), (480, 852)),
     *((560, 846), (590, 842), (640, 836), (690, 826), (760, 820), (816, 808), (818, 775)),
     *((860, 770), (916, 756), (930, 744), (1000, 741), (1262, 737)),
 ]
@@ -260,8 +261,8 @@ LAMP_GLASS = [(587, 700, 594, 708), (749, 704, 756, 713), (1007, 706, 1014, 714)
 # How far away each tower stands, by its columns: the distance over the ground, in bottoms.
 TOWERS = [
     *((0, 172, 9.6), (172, 206, 10.6), (166, 224, 19), (224, 356, 13.6), (380, 474, 24)),
-    *((562, 746, 17), (744, 760, 26), (756, 836, 30), (834, 898, 33), (896, 965, 27)),
-    *((772, 878, 22), (928, 1274, 11.4), (1240, 1304, 14.6), (1300, 1400, 15)),
+    *((562, 746, 17), (744, 966, 26)),
+    *((966, 1274, 11.4), (1240, 1304, 14.6), (1300, 1400, 15)),
 ]
 # The ice comes from the shores, over so many rows. A row is as far as so many columns.
 ICE_ROWS, FLAT = 34, 7
@@ -282,23 +283,35 @@ def describe(p):
     glass = s.boxes(*LAMP_GLASS) & (p.light > 0.6)
     lamps = find_lamps(p, s) | glass
     leafy = (g > r + 4) & (g > b + 14)
-    ferns, shrub = p.on_sheet(*FERNS), p.on_sheet(*SHRUB)
+    ferns = p.on_sheet(*FERNS)
+    # Leaf by leaf, and not a straight cut.
+    ragged = 26 * make_noise(p.shape, 7, 6, 51) + 18 * make_noise(p.shape, 17, 11, 52) - 22
+    leaves_end = s.y > s.at(SHRUB_FOOT) + ragged
+    shrub = p.on_sheet(*SHRUB) & ~leaves_end
     # Between the fronds at its rim lies the dark water.
-    ferns &= widen(clean(leafy & (p.light > 0.2), 3), 2)
+    ferns &= widen(clean(leafy & (p.light > 0.27), 3), 2)
     front = p.on_sheet(*FRONT[0]) | p.on_sheet(*FRONT[1])
     evergreen, bushes = (find_bushes(p, s, group) & ~lamps for group in (EVERGREEN, BUSHES))
     cypress = (
-        p.on_sheet(*CYPRESS) & ~sky & ~ferns & ~shrub & ~(s.box(1240, 78, 1420, 540) & grey(p))
+        p.on_sheet(*CYPRESS) & ~sky & ~ferns & ~shrub & ~(s.box(1240, 78, 1400, 500) & grey(p))
     )
+    cypress &= ~(leaves_end & (s.x > 1320))
+    # At its rim the dark water shows between the leaves.
+    at_water = s.box(1225, 737, 1364, 815) & (s.x < 1284 + 1.05 * (s.y - 737))
+    at_water &= ~widen(clean(leafy & (p.light > 0.22), 3), 2)
+    cypress &= ~at_water
+    shrub &= ~at_water
     trunk = cypress & (r > g + 8) & (p.light < 0.5) & (s.x > 1464) & (s.x < 1512) & (s.y < 700)
     front |= p.on_sheet(*CYPRESS) & (s.y > 690) & (s.x > 1400) & ~cypress
-    belt = (s.y > s.at(TREE_TOPS)) & (s.y < 716) & (s.x < 1340) & ~cypress & ~sky
+    belt = (s.y > s.at(TREE_TOPS)) & (s.y < 716 + 0.4 * ragged) & (s.x < 1340) & ~cypress & ~sky
     dark = (p.light < 0.24) & (g > r) & (g > b)
     crowns = belt & (
         clean(leafy | dark, 3) | (s.y > s.at(TREE_TOPS) + 60) | ((r > b + 40) & (g > b + 30))
     )
     rock = p.on_sheet(*ROCK) & ~evergreen & ~bushes
     rock &= ~leafy
+    # Its lit rim is as yellow as a leaf.
+    rock |= widen(rock, 2) & (s.y < 700) & (p.light > 0.3) & ~evergreen & ~bushes
     lawn = s.box(400, 694, 930, 800) & (s.y > 699)
     crowns &= ~rock & ~bushes & ~evergreen & ~lamps & ~lawn & ~ferns
     stones = np.any([p.on_sheet(*shape) for shape in STONES], 0) & (np.ptp(p.rgb, -1) < 46)
@@ -306,7 +319,7 @@ def describe(p):
     # The tops of the biggest trees stand before the sky, and their rim is nearly yellow.
     crowns |= widen(crowns, 3) & leafy & ~sky & s.box(440, 440, 600, 520)
     water = (s.y > s.at(SHORE)) | (p.on_sheet(*INLET) & ~stones)
-    water &= ~front & ~ferns & ~shrub & ~cypress & ~lamps
+    water &= ~front & ~ferns & ~shrub & ~cypress & ~lamps & ~s.box(1340, 800, 1400, 850)
     stones &= ~water
     path = np.any([p.on_sheet(*shape) for shape in PATH], 0) & grey(p) & ~water & ~stones & ~bushes
 
@@ -346,7 +359,7 @@ def describe(p):
     p.away[sky] = 60
 
     none = np.zeros(p.shape, bool)
-    p.measure_mirror(none, water, none, HORIZON)
+    p.measure_mirror(none, water, none, HORIZON, soft=44)
     p.turn[:] = 1
     p.turn[p.has('built', 'path', 'rock')] = 0
     p.turn[water] = get_shore(water)[water]
@@ -371,6 +384,11 @@ def describe(p):
     # In winter it has the drawn trunk.
     p.turn[trunk] = 0.5
     set_falling(p, crowns | cypress | bushes | shrub | lawn, 4)
+    # The bushes, and all that is low before the park wall, hold their leaves longer than the trees. The grass gets dull at last:
+    # else it has spots all autumn.
+    low = bushes | ((crowns | cypress | shrub) & (s.y > 684 + ragged))
+    p.turn[low] = 0.66 + 0.3 * p.turn[low]
+    p.turn[lawn] = 0.9 + 0.07 * p.turn[lawn]
     light_towers(p, s, crowns | cypress | trunk)
     draw_winter(
         p, s, crowns, cypress & ~trunk, trunk, bushes, shrub, lawn, BUSHES, p.on_sheet(*ROCK)
