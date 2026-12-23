@@ -3,6 +3,7 @@
 
 import "./world/frame-loop.js";
 import "./ui/title.js";
+import "./ui/title-extra.js";
 import "./ui/menu/menu.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";

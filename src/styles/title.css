@@ -235,6 +235,41 @@
   opacity: 0;
 }
 
+/* The one extra line (see title-extra.js). It never moves the time, the place and the weather: it stands after them, or over the
+   time where the longest name would leave it no room. */
+#title-extra {
+  flex: none;
+  white-space: nowrap;
+}
+
+#title-extra > * {
+  display: block;
+  animation: title-extra-comes 0.4s;
+}
+
+#title-extra > [hidden] {
+  display: none;
+}
+
+@keyframes title-extra-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 75rem) {
+  #title-extra {
+    position: absolute;
+    bottom: calc(100% + 0.6em);
+    left: 0;
+  }
+}
+
+/* The open search stands there. */
+#title:has(#city-search:not([hidden])) #title-extra {
+  visibility: hidden;
+}
+
 /* A mouse on the place name shows that it can be clicked. Not after a tap on a phone: there it would stay on. */
 @media (hover: hover) {
   #place:hover {
@@ -253,6 +288,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #title-extra > * {
+    animation: none;
+  }
+
   #title-text,
   #title-text::before,
   .title-line,
