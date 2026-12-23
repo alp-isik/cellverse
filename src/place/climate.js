@@ -5,7 +5,8 @@
 // once per place for the 10 years of daily data. It picks the seasons from them with
 // pickSeasonOfEachMonth. Singapore is summer all year, Istanbul gets a short snowy winter, and Tromsø a
 // long one. ERA5 was the closest to the station normals of 22 cities (see tools/climate/README.md).
-// Until the climate is known, or without the network, the season follows the calendar (see season.js).
+// Until the climate is known, or without the network, the season follows the calendar (see season.js). Only the ice around the
+// North Pole is known without an answer.
 
 import { getPlaceAnswer, getPlaceKey } from "../core/place-cache.js";
 import { readSavedJson, saveJson } from "../core/storage.js";
@@ -96,6 +97,16 @@ const TEST_CLIMATES = {
     rain: [104, 69, 67, 42, 40, 35, 33, 18, 45, 88, 56, 106],
   },
 };
+
+// The sea is ice from this latitude to the North Pole, where the grid has no file. Until Open-Meteo answers, it has the climate of
+// the pole itself, from the edge of the files of the grid that reach it. Without the snow days: most snow falls in
+// September, right after the summer, and the rule that grows the winter from the snow finds none there.
+const POLAR_ICE_LATITUDE = 80;
+const POLAR_ICE_CLIMATE = makeClimate(
+  [-24.2, -23.8, -23.9, -16.5, -7.4, 0.2, 0.8, -0.3, -5.7, -12.8, -19.5, -21.8],
+  null,
+  [16, 12, 12, 16, 16, 28, 28, 36, 36, 24, 16, 16],
+);
 
 // A day with at least this much snowfall, in cm, counts as a snow day: snow you can see fall.
 const SNOW_DAY_FROM_CM = 0.2;
@@ -280,7 +291,7 @@ function getGridClimate(key, latitude, longitude) {
 }
 
 // Returns the climate of the place (see makeClimate), or null while it is not known: the test climate,
-// else the offline grid, else Open-Meteo. The first call for a place starts the request, so the page
+// else the offline grid, else Open-Meteo, and until that answers the ice around the North Pole. The first call for a place starts the request, so the page
 // asks again by itself when the place changes.
 function getPlaceClimate(latitude, longitude) {
   const testClimate = getTestValue("climate");
@@ -293,12 +304,13 @@ function getPlaceClimate(latitude, longitude) {
   if (gridClimate !== NO_FILE) {
     return gridClimate;
   }
-  return getPlaceAnswer(
+  const answer = getPlaceAnswer(
     climateByPlace,
     key,
     () => readSavedClimate(key),
     (failures) => askForClimate(key, latitude, longitude, failures),
   );
+  return answer === null && latitude >= POLAR_ICE_LATITUDE ? POLAR_ICE_CLIMATE : answer;
 }
 
 // True when the climate of the place is read from the files of the page: the test climate, or the

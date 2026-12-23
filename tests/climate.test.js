@@ -2,7 +2,7 @@
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getPlaceSeasons } from "../src/place/climate.js";
+import { getPlaceSeasons, hasTundraAt } from "../src/place/climate.js";
 import {
   hasCoolSummerWith,
   isLeafyForestWith,
@@ -352,6 +352,23 @@ describe("getPlaceSeasons when the climate API fails", () => {
     vi.setSystemTime(new Date("2026-12-09T12:03:02Z"));
     await askOnce();
     expect(fetchStub).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("the ice around the North Pole when the climate API does not answer", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is ice with its long winter, and no other sea is", () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 429 }));
+    for (const [latitude, longitude] of [
+      [90, 0],
+      [85, 150],
+    ]) {
+      expect(hasTundraAt(latitude, longitude)).toBe(true);
+      expect(getPlaceSeasons(latitude, longitude)[11]).toBe("winter");
+    }
+    expect(hasTundraAt(70, -10)).toBe(false);
+    expect(getPlaceSeasons(70, -10)).toBe(null);
   });
 });
 
