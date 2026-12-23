@@ -17,6 +17,7 @@ from city_windows import (
     set_holes,
     set_walls,
 )
+from far_lamps import set_far_lamps
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
 from paint_over import copy_over
 from painted_pieces import GREY
@@ -270,7 +271,9 @@ def describe(p):
     p.turn[opera & p.has('built')] = 0.4
     p.turn[(museum | library) & p.has('built')] = 0.14
     p.sway[dark] = DARK / 255
-    light_city(p, s, trees | hills | she_lies, opera, library, museum)
+    posts = set_far_lamps(p, 'bjorvika', lambda _: 18.4, trees)
+    p.bare[posts] = p.rgb[posts]
+    light_city(p, s, trees | hills | she_lies | posts, opera, library, museum)
 
 
 def light_city(p, s, hidden, opera, library, museum):

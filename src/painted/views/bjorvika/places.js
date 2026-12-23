@@ -1,6 +1,7 @@
 // Where things are in the painting of Bjørvika, in units (see engine/grid.js).
 
 import { toRow, toUnits } from "../../cities/oslo/place.js";
+import lamps from "./lamps.json";
 
 // The water and the quay count as one level floor, 6 m under us, that ends on this row.
 export const HORIZON = 200.8;
@@ -10,8 +11,11 @@ export const getMeter = (row) => (row - HORIZON) / EYE_METERS;
 
 // The row of the water at the Opera and at the quays beside it.
 export const SHORE_ROW = toRow(619);
-// The lamps on the quays beside the Opera.
-export const LAMPS = [24, 70, 1124, 1200, 1290, 1385, 1470].map((x) => toUnits([x, 602]));
+// The lamps on the quays beside the Opera. tools/painted/far_lamps.py draws their posts.
+export const LAMPS = lamps.map(({ x, foot, top }) => ({
+  ...toUnits([x + 0.5, top + 1]),
+  foot: toRow(foot),
+}));
 // The light of the 2 halls falls on the marble before them: the column on the sheet, its row and how far it reaches, in units.
 export const HALL_LIGHT = [
   [530, 606, 26],

@@ -2,6 +2,7 @@
 // road. Measured in the painting, and on the map for the road: we stand 106 m north of the bridge.
 
 import { HEIGHT, WIDTH } from "../../engine/grid.js";
+import lamps from "./lamps.json";
 
 // The paving is one level floor that ends on this row.
 export const HORIZON = 175;
@@ -92,8 +93,8 @@ export const WALL_LAMPS = [
   { ...toUnits([690, 510]), foot: 321 },
 ];
 export const TOWER = { away: 25, x: 405, ...{ lantern: toUnits([972, 311]) } };
-// The string of small lamps along the far bank.
-export const BANK_LAMPS = [447, 470, 493, 516, 539, 562, 585].map((x) => ({ x, y: 208.5 }));
+// The string of small lamps on the wall of the far bank. tools/painted/far_lamps.py draws their posts.
+export const BANK_LAMPS = lamps.map(({ x, top }) => toUnits([x + 0.5, top + 1]));
 export const DIALS = [
   { ...toUnits([961.5, 380.5]), half: 5.4, high: 5.6 },
   { ...toUnits([996.5, 381.5]), half: 2.9, high: 5.6 },

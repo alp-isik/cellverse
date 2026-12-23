@@ -27,6 +27,7 @@ from city_windows import (
 )
 from ekeberg_repairs import repair
 from ekeberg_windows import QUAY_LAMPS, STAIR_FLOOR, STAIRS, WALLS
+from far_lamps import set_far_lamps
 from oslo_pieces import GREEN_SPRITES, MIDDLES, pick
 from painted_pieces import GREY
 from whole_painting import SHEET_TOP, clean, narrow, widen
@@ -316,7 +317,8 @@ def describe(p):
     p.turn[museum & p.has('built')] = 0.06
     p.turn[s.box(*WAREHOUSE) & p.has('built') & (p.light > 0.4)] = 0.95
     p.sway[dark] = DARK / 255
-    light_city(p, s, p.has('leaf', 'grass') | pine | wood | boats, jump)
+    posts = set_far_lamps(p, 'ekeberg', s.foot, pine | wood)
+    light_city(p, s, p.has('leaf', 'grass') | pine | wood | boats | posts, jump)
 
 
 def light_city(p, s, hidden, jump):
