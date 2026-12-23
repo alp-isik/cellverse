@@ -31,6 +31,8 @@ import {
   makeHerdWay,
 } from "./places.js";
 
+export { POND as WATER } from "../../whole/shaders/pond.js";
+
 const WARM = [1, 0.74, 0.4];
 
 // The pictures of each animal of a herd. meters: how long a step is.
@@ -480,7 +482,7 @@ export function makeLife({ stage }) {
   }
 
   // Lines of small flags hang from the cairn. The wind lifts each one.
-  function drawFlags({ time, getWind }) {
+  function drawFlags({ time, windSide, getWind }) {
     const far = floor.getFar(CAIRN_FOOT) - 0.004;
     FLAG_LINES.forEach(({ from, to, sag, count }, line) => {
       const getAt = (share) => ({
@@ -498,8 +500,11 @@ export function makeLife({ stage }) {
       for (let i = 0; i < count; i++) {
         const at = getAt((i + 0.6) / count);
         const gust = getWind(at.x);
-        const flutter = Math.sin(time * (5 + 3 * gust) + i * 1.7 + line);
-        const lean = 0.9 + 4.4 * gust + 1.1 * flutter * (0.4 + gust);
+        // It flutters faster in a gust: 2 waves with one speed each, and more of the fast one.
+        const fast = Math.min(1, gust);
+        const getFlutter = (speed) => Math.sin(time * speed + i * 1.7 + line);
+        const flutter = (1 - fast) * getFlutter(5) + fast * getFlutter(8.3);
+        const lean = windSide * (0.9 + 4.4 * gust + 1.1 * flutter * (0.4 + gust));
         const middle = { x: at.x + 0.42 * lean, y: at.y + 3.3 };
         const color = FLAGS[i % FLAGS.length];
         const fold = 0.86 + 0.14 * flutter;

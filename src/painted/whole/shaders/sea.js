@@ -46,26 +46,27 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
   float gust = windAt(u.x);
 
   // Waves in 2 sizes. Each one fades where it gets smaller than a pixel.
-  vec2 drift = vec2(uTime * 0.016, -uTime * 0.02);
+  vec2 drift = vec2(-uWindSide * uTime * 0.016, -uTime * 0.02);
   float big = noise((place + drift) * vec2(22.0, 34.0)) - 0.5;
   float small = noise((place - drift * 1.7) * vec2(70.0, 120.0) + big * 2.0) - 0.5;
   float ripple = big * smoothstep(0.05, 0.3, near) + small * smoothstep(0.2, 0.6, near) * 0.9;
   // In the evening each small wave shows either the sky or the deep water, and not a mix of both.
   float mirror = smoothstep(0.25, 0.62, 0.05 + 0.62 * grazing * grazing + ripple * 0.55 + 0.1 * small);
   c = mix(c, sky, mirror * 0.86 * (1.0 - isDay) + 0.1 * uCover * grazing);
-  // When the sun is low, the far water is a mirror of the glowing sky.
-  c = mix(c, mix(uBands[7], uBands[5], 0.3) * 0.94, 0.8 * uLowSun * (1.0 - uCover) * (1.0 - smoothstep(0.02, 0.36, near)));
+  // When the sun is low, the far water is a mirror of the glowing sky: of its edge far out, and of the sky above it closer to us.
+  vec3 glow = near < 0.1 ? mix(uBands[7], uBands[6], near * 10.0) : mix(uBands[6], uBands[5], min(1.0, near * 5.0 - 0.5));
+  c = mix(c, glow, 0.94 * uLowSun * (1.0 - uCover) * (1.0 - smoothstep(0.02, 0.36, near)));
   c *= 1.0 + ripple * (0.13 + 0.22 * gust);
   // A long swell comes in from the open sea: broad soft backs that bend on their way.
   float bend = noise(place * vec2(0.9, 0.7) + vec2(3.0, uTime * 0.012)) * 7.0 + noise(place * vec2(2.6, 1.9) - uTime * 0.02) * 1.6;
   float back = sin(place.y * 19.0 + place.x * 5.0 + bend + uTime * 0.85);
   c *= 1.0 + (0.045 + 0.04 * gust) * back * smoothstep(0.12, 0.34, near) * (0.4 + 0.6 * noise(place * 1.7 + 11.0));
   // Gusts fall down from the walls and run over the water as dark, rough patches with torn edges.
-  vec2 run_ = vec2(place.x * 1.5 - uTime * 0.075, place.y * 1.9 + uTime * 0.028);
+  vec2 run_ = vec2(uWindSide * place.x * 1.5 - uTime * 0.075, place.y * 1.9 + uTime * 0.028);
   float torn = noise(run_ * 1.0 + 0.35 * noise(run_ * 4.0 + uTime * 0.2)) * 0.66 + noise(run_ * vec2(5.0, 6.5) + vec2(-uTime * 0.13, 0.0)) * 0.34;
   // Close to the horizon a gust is thinner than a pixel.
   float patch_ = smoothstep(0.1, 0.3, near) * smoothstep(0.46, 0.68, torn) * min(1.0, 0.25 + uWind[10] * 1.3);
-  float cat = noise(vec2(place.x * 95.0 - uTime * 2.1, place.y * 60.0 + uTime * 0.7));
+  float cat = noise(vec2(uWindSide * place.x * 95.0 - uTime * 2.1, place.y * 60.0 + uTime * 0.7));
   c *= 1.0 - patch_ * (0.13 + 0.12 * (cat - 0.5) * smoothstep(0.15, 0.5, near));
 
   // The glitter lies around the spot where the water mirrors the sun or the moon.

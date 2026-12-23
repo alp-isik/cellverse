@@ -10,6 +10,8 @@ import { makeStanding } from "../../whole/standing.js";
 import { makeFloorWay, makeStrolls } from "../../whole/strolls.js";
 import { makeWalkers } from "../../whole/walkers.js";
 
+export { POND as WATER } from "../../whole/shaders/pond.js";
+
 const HORIZON = 10;
 // How high we stand over the floor that the steps are, in meters.
 const EYE = 14.9;
@@ -431,10 +433,11 @@ export function makeLife({ stage, art, screen }) {
     floor.draw("scarecrow", { x, foot, wade: 0.12 }, now);
     // A ribbon on its arm flies in the wind.
     const from = { x: x + 0.24 * units * size, y: foot - 0.72 * units * size };
-    const swing = 1.4 * Math.sin(now.time * (3 + 3 * push));
+    const fast = Math.min(1, push);
+    const swing = 1.4 * ((1 - fast) * Math.sin(now.time * 3.2) + fast * Math.sin(now.time * 5.9));
     stage.addLine(
       from,
-      { x: from.x + 3 + 5 * push, y: from.y + 4 - 3.4 * push + swing * 0.5 },
+      { x: from.x + now.windSide * (3 + 5 * push), y: from.y + 4 - 3.4 * push + swing * 0.5 },
       { width: 0.7, color: [0.92, 0.3, 0.2], far: floor.getFar(foot) - 0.004 },
     );
   }

@@ -9,13 +9,14 @@
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with
 // its province (admin1 in the geocoding answer). ?globe shows the Globe view, after its world map has
 // loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date
-// to a day of that season (followTestSeason in ui/menu/world-tab.js). When its work is done, it sets window.screenshotReady, so
+// to a day of that season (followTestSeason in ui/menu/season-row.js). When its work is done, it sets window.screenshotReady, so
 // take-screenshots.js knows it can take the picture.
 
 import { drawFrame } from "../../src/world/frame-loop.js";
 import { hasGraphicsCard } from "../../src/painted/painted-pictures.js";
 import { isClimateFileRead } from "../../src/place/climate.js";
 import { place } from "../../src/place/place.js";
+import { findSkyline, getPaintedCity } from "../../src/painted/painted-city.js";
 import {
   getCurrentHour,
   getDateAtHour,
@@ -109,7 +110,7 @@ async function waitForPaintedView() {
     return;
   }
   // The first painted picture starts the clock of everybody in it. So it waits for the date of ?season=, which moves when
-  // the climate of the place is in, at most 0.2 seconds later (followTestSeason in ui/menu/world-tab.js).
+  // the climate of the place is in, at most 0.2 seconds later (followTestSeason in ui/menu/season-row.js).
   while (!isClimateFileRead(place.latitude, place.longitude)) {
     await wait(20);
   }
@@ -118,6 +119,23 @@ async function waitForPaintedView() {
     await wait(50);
     drawFrame();
   }
+  await waitForPaintedCity();
+}
+
+// Longer than the painted skyline of a city needs to come in, in milliseconds (see painted-city.js).
+const CITY_IS_IN = 2000;
+
+// The painted skyline comes a moment after its view. The time is frozen, so it goes on once, until the skyline is all there.
+async function waitForPaintedCity() {
+  if (findSkyline(place) === undefined) {
+    return;
+  }
+  while (getPaintedCity(place) === null) {
+    await wait(20);
+  }
+  const later = performance.now() + CITY_IS_IN;
+  performance.now = () => later;
+  drawFrame();
 }
 
 // Presses the keys of ?keys=, like a person on a page that already runs.

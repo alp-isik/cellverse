@@ -17,6 +17,8 @@ import { DAY_SECONDS, clamp } from "../engine/math.js";
 import { getPace, makeSpring, stepSpring } from "../engine/spring.js";
 import { getStarValues } from "../engine/star-sky.js";
 import { getCarry, getWind } from "../engine/wind.js";
+import { keepTrying } from "../../core/retry-wait.js";
+import { FIRST_SHEET_SCALE, loadFirstPictures, loadLists, loadPictures } from "./art.js";
 import { getDepth } from "./floor.js";
 import { getLighthouse } from "./lighthouse.js";
 import { createWholeScreen } from "./screen.js";
@@ -58,33 +60,70 @@ function getPlaceOnCompass({ middle, wide }, skyRow, { height, azimuth }) {
   return [WIDTH / 2 + deep * Math.tan(aside), Math.max(-400, y)];
 }
 
-// art: see art.js. Gives { draw(state), grid }, like makeScene in engine/scene.js.
-export async function makeWholeScene(view, art, { quality, canvas }) {
+// The fine art did not come after the first art: it is asked again after 4 seconds, then 8, 16 and so on.
+const FIRST_RETRY_SECONDS = 4;
+
+// The pictures of the view. They come after the first art, which shows without them, so a failure only means a longer wait.
+async function loadFineArt(view, quality, { firstArt, signal }) {
+  const isShown = (await firstArt) !== null;
+  return keepTrying(() => loadPictures(view, quality, signal), {
+    firstSeconds: FIRST_RETRY_SECONDS,
+    canGoOn: () => isShown && !signal.aborted,
+  });
+}
+
+// Gives { draw(state), grid, isLoaded() }, like makeScene in engine/scene.js. The scene is ready with its first art, a small
+// copy. The fine art takes its place softly when it comes: isLoaded says if it is there. signal: stops the loading.
+export async function makeWholeScene(view, { quality, canvas, signal }) {
   const unit = UNITS[quality];
   const grid = { quality, unit, width: WIDTH * unit, height: HEIGHT * unit };
-  const screen = await createWholeScreen(canvas, grid, {
-    art,
-    artScale: art.painting.width / WIDTH,
-    water: view.water,
-    // Where the sky ends for the clouds.
-    skyRow: view.skyRow ?? view.horizon,
-  });
-  // The graphics card has its own copy of the pictures now.
-  for (const picture of Object.values(art)) {
-    picture.close?.();
+  // The fine pictures, from when they come to the frame that shows them.
+  let newArt = null;
+  const firstArt = loadFirstPictures(view, quality, signal);
+  const fineArt = loadFineArt(view, quality, { firstArt, signal });
+  // The caller hears of a failure below.
+  fineArt.then((pictures) => (newArt = pictures)).catch(() => {});
+  const start = async () => {
+    const { makeLife, WATER } = await view.loadLife();
+    const screen = await createWholeScreen(canvas, grid, {
+      water: WATER,
+      // Where the sky ends for the clouds.
+      skyRow: view.skyRow ?? view.horizon,
+      hasPuppets: Boolean(view.hasPuppets || view.hasBirds),
+    });
+    return { makeLife, screen };
+  };
+  const [lists, { makeLife, screen }, firstPictures] = await Promise.all([
+    loadLists(view, quality, signal),
+    start(),
+    firstArt,
+  ]);
+  if (firstPictures === null || newArt !== null) {
+    showFineArt(await fineArt);
+  } else {
+    screen.setArt(firstPictures, { sheetScale: FIRST_SHEET_SCALE });
+    canvas.dataset.art = "first";
   }
-  const stage = makeStage(art.list.pieces);
-  const life = view.makeLife({ stage, art, screen });
+  const stage = makeStage(lists.list.pieces);
+  const life = makeLife({ stage, art: lists, screen });
   // Where the sky ends and the sun goes down. In a valley that is not the horizon of the floor.
   const skyRow = view.skyRow ?? view.horizon;
   let fadeNumber = null;
   let fade = 1;
   let springs = new Map();
 
-  // Another number asks for a fade from the last picture (see picture-flow.js).
+  function showFineArt(pictures) {
+    screen.setArt(pictures, { sheetScale: 1 });
+    canvas.dataset.art = "fine";
+    newArt = null;
+  }
+
+  // Another number asks for a fade from the last picture (see picture-flow.js). The fine art fades in over the first one. Gives
+  // true for another place, whose clouds do not go on from the last ones.
   function updateFade(state) {
+    const isOther = state.fadeNumber !== fadeNumber || state.isAtOnce;
     fade = Math.min(1, fade + state.realSeconds / FADE_SECONDS);
-    if (state.fadeNumber !== fadeNumber || state.isAtOnce) {
+    if (isOther) {
       if (fadeNumber !== null && !state.isAtOnce) {
         screen.keepPicture();
         fade = 0;
@@ -93,8 +132,15 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       }
       fadeNumber = state.fadeNumber;
       springs = new Map();
+    } else if (newArt !== null) {
+      screen.keepPicture();
+      fade = 0;
+    }
+    if (newArt !== null) {
+      showFineArt(newArt);
     }
     screen.setFade(fade);
+    return isOther && fade === 0;
   }
 
   function easeDateValues(values, seconds) {
@@ -119,7 +165,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
   function draw(state) {
     const { sky, weather, season, cut, strike, city } = state;
     const cityPlace = { ...NO_CITY, ...view.city, ...city?.places[view.id] };
-    updateFade(state);
+    const isOtherPlace = updateFade(state);
     // Seconds of a day: small numbers, so the graphics card counts them right.
     const time = state.time - Math.floor(state.time / DAY_SECONDS) * DAY_SECONDS;
     const hour = getHour(sky, weather.cover);
@@ -220,6 +266,7 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
       uWisps: [0, 1],
       uRays: [0, 0, 0, 1],
       uShade: [0, 0],
+      uAfloat: [0, 0, 0, 0],
       uSwell: 1,
       uWaveTime: time,
       uSand: view.sand ?? NO_COLOR,
@@ -251,12 +298,12 @@ export async function makeWholeScene(view, art, { quality, canvas }) {
     const lens = LENS / (view.skyStretch ?? 1);
     const eye = { row: skyRow, lens, middle: WIDTH / 2 };
     screen.drawClouds(getCloudValues(state, hour, disc, eye), {
-      isAtOnce: state.isCloudAtOnce || fade === 0,
+      isAtOnce: state.isCloudAtOnce || isOtherPlace,
       isQuick: state.isChanging,
     });
     screen.draw(stage.take(), cut, hasFront);
     return { hour, season, sounds: own.sounds ?? {} };
   }
 
-  return { draw, grid };
+  return { draw, grid, isLoaded: () => newArt !== null || canvas.dataset.art === "fine" };
 }

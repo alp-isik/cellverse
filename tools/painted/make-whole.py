@@ -1,4 +1,4 @@
-"""Makes the art of a view that is one whole painting: src/painted/views/<view>/fine and pixel.
+"""Makes the art of a view that is one whole painting: src/painted/views/<view>/fine, pixel and first.
 
     python tools/painted/make-whole.py fjord <folder with the paintings>
 
@@ -61,6 +61,8 @@ def main():
         images[piece] = image, more, middle, place
     if images:
         pack_sprites(images, VIEWS / name)
+    # The small art that shows while the fine one is on the way.
+    importlib.import_module('make-first').make_first(name)
 
 
 main()

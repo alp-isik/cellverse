@@ -7,17 +7,13 @@ import { getDepth, getFloorAway, toFloor, toPicture } from "../../whole/floor.js
 import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
 import { makePuppets } from "../../puppets/puppets.js";
-import { EYE, HORIZON, SEAT } from "./places.js";
+import { EYE, HORIZON, LAMPS, SEAT } from "./places.js";
 import { makeHarbourVisitors } from "./visits.js";
+
+export { HARBOUR as WATER } from "../../whole/shaders/harbour.js";
 
 const WARM = [1, 0.74, 0.38];
 
-// The street lamps: the middle of the glass, the row of the foot, how far the light reaches, and the size of its glow.
-export const LAMPS = [
-  { x: 89, y: 96, foot: 300, reach: 120, glow: 30 },
-  { x: 166.5, y: 165, foot: 258, reach: 62, glow: 16 },
-  { x: 192.5, y: 193.5, foot: 242, reach: 36, glow: 9 },
-];
 // The columns of the lights along the far shore, and their row.
 const SHORE_LIGHTS = [148, 176, 206, 247, 262, 291, 322, 349, 371];
 const SHORE_ROW = 227.5;
@@ -49,6 +45,8 @@ const BOATS = {
   sail: { speed: 5, side: 1, lamp: { x: 0, y: 12 } },
 };
 const FOAM = [0.86, 0.93, 0.95];
+// Where the big ship lies in the water.
+const SHIP_ROW = 270;
 const DINGHY = { x: 456, foot: 306, size: 1 };
 
 const PERCHES = [
@@ -57,7 +55,6 @@ const PERCHES = [
   { x: 357, y: 254.5, far: getFar(291), size: 1.3 },
   { x: 519, y: 256, far: getFar(357), size: 2.4 },
   { x: 166.5, y: 141, far: getFar(258), size: 0.8 },
-  { x: 345, y: 34, far: getDepth(4.9), size: 0.7 },
 ];
 
 // In the middle of summer, and all year in a hot country, they wear light clothes.
@@ -205,6 +202,16 @@ export function makeLife({ stage, art, screen }) {
     }
   }
 
+  // The big ship is heavy: it rides up and down, comes and goes on its ropes and leans, all so slowly that no 2 of them keep
+  // step. Gives uAfloat for the land.
+  function getShip({ time, weather }) {
+    const rough = 0.7 + 0.45 * weather.wind;
+    const wave = (seconds, from) => Math.sin((2 * Math.PI * time) / seconds + from);
+    const side = 0.9 * wave(13.1, 0) + 0.4 * wave(21.7, 1);
+    const down = 0.6 * wave(8.7, 2) + 0.3 * wave(5.9, 4);
+    return [rough * side, rough * down, 0.003 * rough * wave(11.3, 0.7), SHIP_ROW];
+  }
+
   // The rowing boat rocks at the quay: bow and stern in turn.
   function drawDinghy({ time, season, getWind }) {
     const { x, size } = DINGHY;
@@ -297,10 +304,11 @@ export function makeLife({ stage, art, screen }) {
     }
   }
 
+  // Each one has the slots for its whole way behind the big ship, or it would be gone on open water.
   const moments = [
-    { id: "ferry", slots: 1, weight: ({ isRough }) => (isRough ? 0.5 : 2) },
-    { id: "tug", slots: 2, weight: () => 1.2 },
-    { id: "sail", slots: 3, weight: ({ isRough, night }) => (isRough || night > 0.4 ? 0 : 1.4) },
+    { id: "ferry", slots: 2, weight: ({ isRough }) => (isRough ? 0.5 : 2) },
+    { id: "tug", slots: 3, weight: () => 1.2 },
+    { id: "sail", slots: 4, weight: ({ isRough, night }) => (isRough || night > 0.4 ? 0 : 1.4) },
   ];
 
   // How wet the stones are: rain, dew at night and in the morning, and a few damp places by day.
@@ -329,6 +337,7 @@ export function makeLife({ stage, art, screen }) {
     drawLamps(now);
     return {
       values: {
+        uAfloat: getShip(now),
         uWet: now.wet,
         uPosts: LAMPS.map(({ x, foot }, i) => [x, foot, 1 - 0.12 * i]),
         uShoreLights: SHORE_LIGHTS,

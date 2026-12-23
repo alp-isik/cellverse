@@ -2,8 +2,6 @@
 // minerals over a turquoise salt lake, a round corral of field stones, and an old cairn on the pass. It is green after the
 // rains, and bare most of the year. Places are in units, see engine/grid.js.
 
-import { POND } from "../../whole/shaders/pond.js";
-import { makeLife } from "./life.js";
 import { HORIZON } from "./places.js";
 
 export const highland = {
@@ -17,7 +15,6 @@ export const highland = {
   hasHighTops: true,
   // A narrow screen shows the part around this column: the top of the ice mountain, the lake and the path.
   focus: 440,
-  water: POND,
   horizon: HORIZON,
   // A big city lies on the plain behind the lake.
   city: { left: 20, foot: 165, width: 190, away: 34, haze: 0.5, mirror: 0.35 },
@@ -28,5 +25,5 @@ export const highland = {
   mist: 0.35,
   lamps: [],
   cloudShade: 1,
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

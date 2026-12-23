@@ -10,6 +10,8 @@ import { drawPercher } from "../../whole/percher.js";
 import { makeStanding } from "../../whole/standing.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
+export { POND as WATER } from "../../whole/shaders/pond.js";
+
 const HORIZON = 230;
 // We sit on the ground, so our eyes are this many meters over it.
 const EYE = 1.35;

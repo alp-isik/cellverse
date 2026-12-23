@@ -1,14 +1,20 @@
 // Paints everything that stands still: the big painting in the light of the hour, with its season, the wind in its
 // leaves, and its water. It also writes how far each pixel is, so a figure can walk behind a rock.
 
-import { CITY } from "../../engine/shaders.js";
+import { CITY } from "../../engine/shader-sky.js";
 import { COMMON } from "./common.js";
 import { SKY } from "./sky.js";
 
 // The most street lamps of a view.
 export const STREET_LAMPS = 24;
 
-export const getLandProgram = (water) => `${COMMON}
+// Gives the texts of 2 programs: one paints the water, and one the sky and all that stands. A Windows PC needs up to 10 seconds to
+// start both as one program, and half of that this way, because it starts them at the same time.
+export const getLandPrograms = (water) =>
+  [true, false].map((isWater) => getProgram(water, isWater));
+
+const getProgram = (water, isWater) => `${COMMON}
+#define IS_WATER ${isWater ? 1 : 0}
 const float uCityPixels = 2.4;
 out vec4 color;
 // painting: noon in summer. bare: the same place with no leaves, or in the dry season. mask: material, depth, snow. more: see tools/painted/.
@@ -173,6 +179,10 @@ vec2 windPush(vec2 u) {
   return vec2(across, down);
 }
 bool isPlant(int kind) { return kind == LEAF || kind == CROWN || kind == TWIG || kind == GRASS || kind == FLOWER || kind == NEEDLE; }
+// A ship that is a part of the painting rides on the water: how far it has moved to the side and down, in units, how far it leans
+// (units to the side for each unit up), and the row where it lies in the water. All 0: the view has none. The mask says what belongs to it,
+// like the sway of a plant: 1 is the ship, and its ropes have less.
+uniform vec4 uAfloat;
 // How loose something is, from 0 to 1. The mask says it for what is close. Every other plant moves a bit too, the less the
 // farther away it is.
 float looseAt(ivec2 at) {
@@ -181,13 +191,25 @@ float looseAt(ivec2 at) {
   if (isFluid(kind)) return 0.0;
   float own = texelFetch(uMore, at, 0).r;
   if (kind == WINDOW && hasSorts()) return 0.0;
-  if (!isPlant(kind)) return own;
+  // The wind does not bend a ship.
+  if (!isPlant(kind)) return uAfloat.w > 0.0 ? 0.0 : own;
   float least = kind == NEEDLE ? 0.34 : kind == GRASS ? 0.42 : kind == FLOWER ? 0.6 : 0.66;
   return max(own, least * clamp(0.95 / sqrt(awayOf(mask.g)), 0.1, 1.0));
+}
+float afloatAt(ivec2 at) {
+  int kind = materialAt(at);
+  return isFluid(kind) || isPlant(kind) ? 0.0 : texelFetch(uMore, at, 0).r;
 }
 // Where the pixel that shows here comes from, in pixels of the art: the wind moved it. Behind a leaf that moved away, the
 // land behind it shows.
 vec2 swayed(vec2 at, vec2 u) {
+  if (uAfloat.w > 0.0) {
+    vec2 ride = vec2(uAfloat.x + uAfloat.z * (uAfloat.w - u.y), uAfloat.y) * uScale;
+    float share = max(afloatAt(onArt(ivec2(at))), afloatAt(onArt(ivec2(at - ride))));
+    vec2 from = at - ride * share;
+    // The water closes over the hull.
+    if (share > 0.0) return isFluid(materialAt(onArt(ivec2(from)))) ? at : from;
+  }
   // Bare twigs catch less of it.
   vec2 push = windPush(u) * uScale * (uHasLooseTwigs ? 1.0 - 0.45 * min(1.0, uFallen) : 1.0);
   float loose = max(looseAt(onArt(ivec2(at))), looseAt(onArt(ivec2(at - push * 0.6))));
@@ -259,12 +281,16 @@ void main() {
   bool isBehind = kind == SKY || mask.g > uCityPlace.w + 0.03 * (noise(vec2(u.x / 2.3, 9.0)) - 0.5);
   vec4 city = uHasCity && isBehind ? cityAt(u) : vec4(0.0);
   if (kind == SKY || city.a > 0.0) {
+#if IS_WATER
+    discard;
+#else
     // Clouds pass behind it.
     gl_FragDepth = city.a > 0.0 ? uCityPlace.w : 1.0;
     vec3 c = city.a > 0.0 ? city.rgb : skyAt(p, u);
     if (uFog > 0.0) c = mix(c, uMist, risenFog(u) * uSkyFog);
     color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
     return;
+#endif
   }
   if (uTide > 0.0 && kind != SKY && !isFluid(kind) && awayOf(mask.g) > NEAREST_IN_WATER) {
     // The row of the high water at its foot. The inside of an arch (rock) lies a bit behind the face of the bridge.
@@ -275,6 +301,7 @@ void main() {
       more.r = -(u.y - line) / 255.0;
     }
   }
+  if (isFluid(kind) != (IS_WATER == 1)) discard;
   // The mask has too few steps for a level floor: there it comes from the row.
   float far = kind == WATER ? depthOf(waterAway(u.y)) : kind == WETSAND || kind == COBBLES ? depthOf(floorAway(u.y)) : mask.g;
   vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
@@ -289,14 +316,14 @@ void main() {
     mean = lightness(textureLod(uBare, onPainting, uFine ? 4.6 : 3.3).rgb);
   }
   vec3 c;
-  if (isFluid(kind)) {
+#if IS_WATER
     c = inShade(waterAt(p, u, day, more, mean), u);
     if (uHasCity && uCityMirror > 0.0 && kind == WATER && u.y > uCityPlace.y) {
       float down = u.y - uCityPlace.y;
       vec4 image = cityAt(vec2(u.x + (noise(vec2(u.x * 0.09, down * 1.4 - uTime * 0.8)) - 0.5) * down * 0.5, uCityPlace.y - down * 0.94));
       c = mix(c, image.rgb, image.a * uCityMirror * smoothstep(0.3, 0.62, noise(vec2(u.x * 0.2, down * 1.7 - uTime * 0.6)) + 0.2));
     }
-  } else {
+#else
     if (!isBare) day = inSeason(day, kind, more.g, u, mask.g);
     if (kind == GRASS && uGrassWaves > 0.0) {
       // The wind lays the blades down, and their light sides run over the plain.
@@ -323,7 +350,7 @@ void main() {
     c = beamLight(c, day, floorPlace(u.x, awayOf(far)));
     c = streetLight(c, day, u, far);
     c = lightsOf(c, day, own, kind, more);
-  }
+#endif
   // The snow and the ice take the color of the northern lights over them.
   if (uGreenShine > 0.0) c += vec3(0.015, 0.105, 0.055) * uGreenShine * smoothstep(0.1, 0.36, lightness(c)) * (0.6 + 0.4 * sin(u.x * 0.011 + uTime * 0.06));
   // Shadows of clouds wander over sea and land: as many as there are clouds, and none under a clear sky. When one goes before

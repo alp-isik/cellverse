@@ -1,8 +1,6 @@
 // Oslo from the crossing beside the Parliament: up the main street Karl Johans gate, past the limes of the park and the clock tower
 // of the Grand Hotel, to the Royal Palace on its hill. Places are in units, see engine/grid.js.
 
-import { RIVER } from "../../whole/shaders/river.js";
-import { makeLife } from "./life.js";
 import { HORIZON, LAMPS } from "./places.js";
 
 export const karljohan = {
@@ -14,8 +12,6 @@ export const karljohan = {
   hasBirds: true,
   // A narrow screen shows the part around this column: the palace at the end of the street, and the clock tower.
   focus: 345,
-  // There is no water, only stones that get wet.
-  water: RIVER,
   horizon: HORIZON,
   // We look to the west-north-west, 300 degrees, and see 60 degrees of it: from March to September the sun goes down here.
   compass: { middle: 300, wide: 60 },
@@ -40,5 +36,5 @@ export const karljohan = {
     { x: 522, y: 266, radius: 80, power: 0.5 },
     { x: 628, y: 280, radius: 60, power: 0.6 },
   ],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

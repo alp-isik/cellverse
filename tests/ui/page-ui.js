@@ -222,6 +222,31 @@ describe("the city search", () => {
   });
 });
 
+describe("the button of my location", () => {
+  it("says why when the browser gives no location, and asks again at the next click", async () => {
+    // A browser that says no until the visitor changes its setting.
+    await page.evaluate(() => {
+      window.asked = 0;
+      navigator.geolocation.getCurrentPosition = (onFound, onError) => {
+        window.asked += 1;
+        if (window.asked < 3) {
+          onError({ code: 1, PERMISSION_DENIED: 1 });
+          return;
+        }
+        onFound({ coords: { latitude: 35.69, longitude: 139.69 } });
+      };
+    });
+    await page.click("#home-button");
+    assert.match(await page.textContent("#home-message"), /does not share your location/);
+    await page.click("#home-button");
+    assert.equal(await page.evaluate(() => window.asked), 2);
+    await page.click("#home-button");
+    await page.waitForSelector('#home-button[aria-current="location"]');
+    assert.equal(await page.textContent("#home-message"), "");
+    assert.equal(await importInPage("/src/place/place.js", "return module.place.latitude"), 35.69);
+  });
+});
+
 describe("a bad saved value", () => {
   for (const [key, value] of [
     ["digitalClockPlace", "{}"],

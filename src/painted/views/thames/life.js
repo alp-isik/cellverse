@@ -25,6 +25,8 @@ import {
 import { BOAT_KINDS, drawBoatTrip, drawPier, getStream, getTide, getWeekday } from "./river.js";
 import { drawTraffic } from "./traffic.js";
 
+export { RIVER as WATER } from "../../whole/shaders/river.js";
+
 const WARM = [1, 0.78, 0.44];
 const DIAL_LIGHT = [1, 0.9, 0.66];
 const HAND = [0.1, 0.1, 0.14];

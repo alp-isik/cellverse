@@ -56,10 +56,6 @@ function useTestPage(setPage) {
   });
 }
 
-function getOpenTab() {
-  return page.getAttribute('#menu [role="tab"][aria-selected="true"]', "id");
-}
-
 // The menu lights the picked buttons when it starts.
 function waitForMenu() {
   return page.waitForSelector("#menu [data-quality][aria-pressed]", { state: "attached" });
@@ -80,19 +76,15 @@ async function openMenu() {
   });
 }
 
-// The view tab lights when the view changes, also from outside the menu, within a few updates of it.
-function waitForOpenTab(tabId) {
-  return page.waitForFunction(
-    (id) => document.querySelector('#menu [role="tab"][aria-selected="true"]').id === id,
-    tabId,
-    { timeout: 3000 },
-  );
+// Opens the second page of the menu, with what few people use.
+function openMore() {
+  return page.click("#menu-more");
 }
 
 // When the climate of the place comes in, ?season=winter moves the date to the middle month of its
-// winter (see followTestSeason in world-tab.js). The climate can come late on a slow machine, so a
-// test that reads or sets the date waits for that move first, and for the status line, which shows the
-// new date up to 0.2 seconds later.
+// winter (see followTestSeason in season-row.js). The climate can come late on a slow machine, so a
+// test that reads or sets the date waits for that move first, and for the date in the menu, which shows it
+// up to 0.2 seconds later.
 function waitForWinterDate() {
   return page.evaluate(async () => {
     const { place } = await import("/src/place/place.js");
@@ -102,11 +94,11 @@ function waitForWinterDate() {
     const isDateMoved = () =>
       getPlaceSeasons(place.latitude, place.longitude) !== null &&
       toShownTime(getPageTime()).getMonth() === getMiddleMonthOfSeason("winter");
-    const isDateInStatus = () => {
-      const month = toShownTime(getPageTime()).toLocaleDateString("en-GB", { month: "short" });
-      return document.getElementById("menu-date-time").textContent.includes(` ${month} `);
+    const isDateInMenu = () => {
+      const month = toShownTime(getPageTime()).toLocaleDateString("en-GB", { month: "long" });
+      return document.getElementById("menu-date").textContent.endsWith(` ${month}`);
     };
-    while (!isDateMoved() || !isDateInStatus()) {
+    while (!isDateMoved() || !isDateInMenu()) {
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
   });
@@ -148,14 +140,13 @@ function importInPage(file, callback, argument) {
 
 module.exports = {
   START_CITY,
-  getOpenTab,
   getServerUrl,
   importInPage,
   openMenu,
+  openMore,
   openPage,
   openWindow,
   useTestPage,
   waitForMenu,
-  waitForOpenTab,
   waitForWinterDate,
 };

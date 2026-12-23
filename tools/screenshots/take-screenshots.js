@@ -346,6 +346,13 @@ function getPaintedCases() {
   add("sky-night", { view: "sky", hour: 1, date: "2026-08-12", land: "flat" });
   add("sky-rain", { ...town, hour: 14, weather: "rain" });
   add("sky-aurora", { view: "sky", season: "winter", hour: 23 });
+  // The painted skyline of a city under its real sky: over water by day, in rain, and with its lit tower at night.
+  const autumn = { view: "sky", date: "2026-10-15" };
+  const hudson = { skyline: "US/New York", at: "40.71,-74.01", zone: "America/New_York" };
+  const seine = { skyline: "FR/Paris", at: "48.85,2.35", zone: "Europe/Paris" };
+  add("sky-new-york", { ...autumn, ...hudson, hour: 12.5 });
+  add("sky-new-york-rain", { ...autumn, ...hudson, hour: 14, weather: "rain" });
+  add("sky-paris-night", { ...autumn, ...seine, hour: 21.5 });
   // The painted globe: day, night, winter with the lights of the poles, and on a phone.
   add("globe-day", { globe: "", hour: 12 });
   add("globe-night", { globe: "", hour: 0.5 });
@@ -376,8 +383,8 @@ function getPageCases() {
     weather: "snow",
     temperature: -3,
   };
-  // The status line has its longest text here: "Thu, 21 Nov, 12:57 AM, summer, rainforest".
-  const longStatus = { climate: "tropical", season: "summer", scene: "rainforest", hour: 0.95 };
+  // The longest times stand on the line of the day here, like "12:57 AM".
+  const longTimes = { climate: "tropical", season: "summer", scene: "rainforest", hour: 0.95 };
   const withMenu = { menu: "on", keys: "h" };
   const tropics = { climate: "tropical", hour: 12, ...withMenu };
   const phone = { size: "512,1108" };
@@ -394,16 +401,16 @@ function getPageCases() {
     },
     { name: "menu-keys-pause-tour", values: { hour: 9, menu: "on", keys: "2,ArrowLeft, ,t,h" } },
     { name: "menu-closed", values: { hour: 12, menu: "on" } },
-    { name: "menu-settings", values: { hour: 12, menu: "on", keys: "o" } },
-    { name: "menu-credits", values: { hour: 12, menu: "on", keys: "i" } },
-    { name: "menu-us-rainforest", ...us, size: "1280,720", values: { ...longStatus, menu: "on" } },
+    { name: "menu-more", values: { hour: 12, ...withMenu, click: "menu-more" } },
+    { name: "menu-credits", values: { hour: 12, ...withMenu, click: "menu-more,about-button" } },
+    { name: "menu-us-rainforest", ...us, size: "1280,720", values: { ...longTimes, ...withMenu } },
     {
       name: "phone-menu-us-rainforest",
       ...us,
       size: "390,844",
-      values: { ...longStatus, menu: "on", keys: "s" },
+      values: { ...longTimes, ...withMenu },
     },
-    { name: "menu-globe-tab", values: { globe: "", hour: 12, ...withMenu } },
+    { name: "menu-globe", values: { globe: "", hour: 12, ...withMenu } },
     { name: "phone-upright", ...phone, values: { season: "autumn", hour: 12 } },
     {
       name: "tablet-upright",
@@ -496,7 +503,8 @@ function getScreenSize(testCase) {
 async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   // The menu shows only in the cases that ask for it (menu: "on"). webgl: the processor draws the paintings, so every PC gives
   // the same pixels.
-  const values = { menu: "off", webgl: "software", ...testCase.values };
+  // art: only the finished picture counts, not the small art before it.
+  const values = { menu: "off", webgl: "software", art: "fine", ...testCase.values };
   const pageUrl = testPageUrl + "?" + new URLSearchParams(values).toString();
   const context = await newTestContext(browser, {
     viewport: getScreenSize(testCase),

@@ -13,6 +13,8 @@ vi.mock("../src/core/grey-png.js", () => ({
 vi.mock("../src/painted/painted-pictures.js", () => ({
   hasGraphicsCard: () => true,
   isPaintedReady: () => true,
+  isPaintedThere: () => true,
+  hasPaintedFailed: () => false,
 }));
 vi.mock("../src/place/osm-water.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -127,12 +129,32 @@ const RIGHT = [
 ];
 const rightPlaces = RIGHT.flatMap(([view, names]) => names.map((name) => ({ name, view })));
 
+// The cities with a painted skyline and no true painting of their land.
+// prettier-ignore
+const SKY_CITIES = [
+  ["Bangkok", "bangkok"], ["Beijing", "beijing"], ["Berlin", "berlin"], ["Buenos Aires", "buenos-aires"], ["Chicago", "chicago"], ["Delhi", "delhi"],
+  ["Dubai", "dubai"], ["Jakarta", "jakarta"], ["Johannesburg", "johannesburg"], ["Lima", "lima"], ["Los Angeles", "los-angeles"], ["Mexico City", "mexico-city"],
+  ["Moscow", "moscow"], ["New York", "new-york"], ["Paris", "paris"], ["Shanghai", "shanghai"], ["Sydney", "sydney"], ["Tokyo", "tokyo"],
+];
+
 describe("the view of a place", () => {
   it("is known for every one of the places, in every season", async () => {
     for (const [name] of CITIES) {
       expect([...(await getViews(name))].every((view) => typeof view === "string")).toBe(true);
     }
   }, 60000);
+
+  it.each(SKY_CITIES)("is the sky with its own skyline in %s", async (name, id) => {
+    await goTo(name);
+    const { view, sight } = getWorldAt("2026-10-15T12:00Z");
+    expect(view).toBe("sky");
+    expect(sight.skyline).toBe(id);
+  });
+
+  it("is the sky with no skyline in a city that has none", async () => {
+    await goTo("Warsaw");
+    expect(getWorldAt("2026-10-15T12:00Z").sight.skyline).toBe(null);
+  });
 
   it.each(rightPlaces)("is $view in $name", async ({ name, view }) => {
     expect([...(await getViews(name))]).toContain(view);

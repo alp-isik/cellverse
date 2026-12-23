@@ -7,13 +7,41 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 ![Before and after: the lamps of Karl Johans gate, the bridge at the Akerselva, the ski jump of Holmenkollen, the paths of Primrose Hill](images/city-repairs.jpg)
 
 - Each path, bridge, rail, lamp and house of the 11 city scenes was followed from end to end, next to photos of the real place. What a person who lives there sees at once is put right.
-- Karl Johans gate has 2 even rows of lamps on its pavements, all lit. Before, one stood on the roadway and the far ones had no head. The bridge at the Akerselva lands on a quay of stone, not in a house. At Holmenkollen the wall of the jump goes on: the landing slope came back under the tower. The far path of Primrose Hill has its middle again, and the road at Ekeberg its line.
+- Karl Johans gate has 2 even rows of lamps on its pavements, all lit. Before, one stood on the roadway and the far ones had no head. The bridge at the Akerselva goes over both falls now, from the red house to the mill, and not into a house. At Holmenkollen the wall of the jump goes on: the landing slope came back under the tower. The far path of Primrose Hill has its middle again, and the road at Ekeberg its line.
 - No piece of day sky is left in a house at night or in snow, and fewer green leaves on bare trees.
 - The build stops when a house has sky in it, or when a lamp or the end of a bridge stands on nothing.
 
+## 2026-12-23: One menu on one page
+
+![The new menu over a snowy night in Oslo, on a desktop and on a phone](images/one-menu.jpg)
+
+- The scene, the time, the season and the weather stand on one page, with small pictures of the scenes, the other cities and the landscapes. "Back to now" takes back every change.
+- "Go to my location" and the globe have round buttons of their own, beside the sound and the menu.
+- A scene that loads shows that it comes, the tour goes through the scenes of a city, and `?city=London&hour=12` is noon in London.
+
+## 2026-12-23: The first picture in under 5 seconds
+
+- On a slow phone the first picture takes 3 to 5 seconds, not 12 to 15. A small copy of the painting comes first, and the fine one fades in over it.
+- A picture stays until the next one is there, and a place that you leave stops loading. The page waits for the weather, so it never opens on a wrong guess.
+- In the built app no painting showed at all: the build had put small lists into the code, and the page read them as pictures. A test opens the built app now.
+
+## 2026-12-22: The painted places as a film
+
+- The big ship of the harbour rides on the water with its ropes, hail bounces, the train rocks and stirs up dust or snow, and the far sea of the fjord glows at dusk.
+- Waves, smoke, leaves, flags, the kite and dust go to the side of the wind, and flags no longer flicker in a gust. The ferry no longer vanishes on open water.
+- The fishing boat of the fjord stays at its jetty: its turns did not look real.
+
+## 2026-12-22: Cities under their real sky
+
+![New York at noon, Paris at night, Tokyo at dusk, Sydney at night, Chicago in rain, and the northern lights over Tromsø](images/city-skylines.jpg)
+
+- 19 cities, like New York, Paris and Tokyo, show their own skyline under their real sky, where plain boxes stood. The Eiffel Tower and the Tokyo Tower light up at night.
+- The northern lights are patches with rays that jump up and fade.
+- When the weather service does not answer, the sky has the usual clouds of the month. The menu offers no snow in July.
+
 ## 2026-12-22: Real sounds
 
-- Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.
+- Wind, lake, surf, waterfall, rain, thunder and animals are real recordings now. No sound is made in code any more.
 - Each view plays only what fits it, and nothing where no recording fits.
 - All of it is softer, and has its own button beside the menu button.
 

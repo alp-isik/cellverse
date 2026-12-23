@@ -1,6 +1,7 @@
 // The train that crosses the steppe: a locomotive, coaches and a dining car, with lit windows at night.
 
-import { getRandom } from "../../engine/math.js";
+import { getNoise, getRandom } from "../../engine/math.js";
+import { drawTrail } from "../../whole/dust.js";
 
 const RAILS = 268.4;
 const SPEED = 21;
@@ -21,6 +22,9 @@ export function drawTrain(stage, floor, { seconds, seed }, now) {
   const size = floor.getSize(RAILS);
   const far = floor.getFar(RAILS);
   const getWidth = (piece) => (stage.pieces[piece].width / stage.pieces[piece].unit) * size;
+  const isWhite = now.season.snow > 0.3;
+  const dry = isWhite ? 1 : now.season.dry * (1 - now.weather.rain);
+  const ground = { amount: 1.2, dry, brown: isWhite ? 0 : 1 };
   let behind = 0;
   for (const piece of CARS) {
     const width = getWidth(piece);
@@ -30,7 +34,12 @@ export function drawTrain(stage, floor, { seconds, seed }, now) {
     if (x < -width || x > 640 + width) {
       continue;
     }
-    stage.add({ piece, x, foot: RAILS, far, size, side });
+    // Each car rocks a little on its own springs, and stirs up what lies between the rails.
+    const rock = getNoise(seconds * 3.1 + behind, seed) - 0.5;
+    const sink = Math.abs(getNoise(seconds * 5.3 + behind, seed + 1) - 0.5);
+    stage.add({ piece, x, foot: RAILS + 0.7 * sink, far, size, side, turn: 0.012 * rock });
+    const trail = { x: x - side * 0.4 * width, foot: RAILS, side, seconds: seconds + behind };
+    drawTrail(stage, floor, { ...trail, ...ground }, now);
     if (now.hour.lamp === 0) {
       continue;
     }

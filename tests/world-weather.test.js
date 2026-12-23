@@ -14,13 +14,7 @@ import {
   isTooStormyToBeOut,
 } from "../src/world/weather/wind.js";
 
-document.body.insertAdjacentHTML(
-  "beforeend",
-  `<p id="menu-weather" hidden>
-    <canvas id="weather-icon"></canvas><span id="menu-weather-text"></span>
-  </p>
-  <span id="weather-text"></span>`,
-);
+document.body.insertAdjacentHTML("beforeend", '<span id="weather-text"></span>');
 
 afterEach(() => {
   vi.unstubAllGlobals();

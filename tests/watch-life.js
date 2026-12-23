@@ -65,6 +65,7 @@ export function watchLife(
         sun: { x: 320, y: 40, isSun: dark === 0, height: dark === 0 ? 40 : -10 },
         // A normal wind.
         windTravel: hour * 3600,
+        windSide: 1,
         cloudTravel: 0,
         getWind: () => 0.4,
         getCarry: (x, since) => 0.4 * (START + today * DAY_SECONDS + hour * 3600 - since),

@@ -1,5 +1,5 @@
-// What lives in the fjord: clouds, a fishing boat that comes home and goes out again, a sail in summer, gulls, hikers
-// on the stairs, and now and then an eagle or a whale.
+// What lives in the fjord: clouds, a fishing boat at the jetty, a sail in summer, gulls, hikers on the
+// stairs, and now and then an eagle or a whale.
 
 import { clamp, getNoise, getRandom, step } from "../../engine/math.js";
 import { getMoments, isRoughWeather } from "../../life/moments.js";
@@ -9,16 +9,14 @@ import { makeGulls } from "../../whole/gulls.js";
 import { MODE } from "../../whole/kinds.js";
 import { getCrowd } from "../../whole/strolls.js";
 
+export { SEA as WATER } from "../../whole/shaders/sea.js";
+
 const HORIZON = 33;
 const LANTERN = [1, 0.82, 0.5];
 
-// From the open sea to the jetty of the boathouses.
-const HOME = makeTrip([
-  { across: 1.2, away: 34 },
-  { across: 0.9, away: 12 },
-  { across: 0.75, away: 5.4 },
-  { across: 0.3, away: 2.6 },
-  { across: 0, away: 1.5 },
+// Where the fishing boat lies: beside the jetty of the boathouses.
+const BERTH = makeTrip([
+  { across: -0.012, away: 1.17 },
   { across: -0.012, away: 1.17 },
 ]);
 // A sail goes past, far out.
@@ -29,10 +27,7 @@ const PAST = makeTrip([
   { across: 4.2, away: 9 },
   { across: 9, away: 20 },
 ]);
-// In seconds: how often the fishing boat comes, how long a way takes, and how long it lies at the jetty.
-const ROUND = 1300;
-const WAY = 260;
-const STAY = 330;
+// In seconds: how often a sail comes, and how long its way takes.
 const SAIL_ROUND = 900;
 const SAIL_WAY = 420;
 
@@ -88,24 +83,13 @@ export function makeLife({ stage, art }) {
     },
   );
 
-  // It comes in, lies at the jetty, and goes out. Gives its wake.
+  // It rides the swell beside the jetty.
   function drawFishingBoat({ time, hour }) {
-    const seconds = time % ROUND;
-    const isBack = seconds > WAY + STAY;
-    const share = clamp(isBack ? (seconds - WAY - STAY) / WAY : seconds / WAY);
-    if (isBack && share >= 1) {
-      return null;
-    }
-    // It slows down before the jetty, and needs a moment to get going.
-    const eased = isBack ? share ** 1.7 : 1 - (1 - share) ** 1.7;
-    const isMoving = share > 0 && share < 1;
-    const speed = isMoving ? Math.min(1, isBack ? share * 6 : (1 - share) * 5) : 0;
-    const boat = drawBoat(stage, HOME, {
+    const boat = drawBoat(stage, BERTH, {
       name: "boat",
-      share: eased,
-      isBack,
+      share: 0,
       size: 1,
-      speed,
+      speed: 0,
       time,
       horizon: HORIZON,
     });
@@ -114,7 +98,6 @@ export function makeLife({ stage, art }) {
       const light = { color: LANTERN, far: far - 0.01, alpha: 0.9 * hour.lamp };
       stage.addGlow({ x, y: row - 26 * size, radius: 4 + 16 * size, ...light, star: 1.5 });
     }
-    return boat.wake;
   }
 
   function drawSail({ time, season, weather, hour }) {
@@ -122,7 +105,7 @@ export function makeLife({ stage, art }) {
     if (share >= 1 || !season.isWarm || weather.isStormy || hour.night > 0.4) {
       return null;
     }
-    const look = { name: "sail", share, isBack: false, size: 0.8, speed: 0.3 };
+    const look = { name: "sail", share, size: 0.8, speed: 0.3 };
     return drawBoat(stage, PAST, { ...look, time, horizon: HORIZON }).wake;
   }
 
@@ -244,7 +227,8 @@ export function makeLife({ stage, art }) {
     if (now.shows("hikers")) {
       drawHikers(now);
     }
-    const wakes = [drawFishingBoat(now), drawSail(now)].filter(Boolean);
+    drawFishingBoat(now);
+    const wakes = [drawSail(now)].filter(Boolean);
     while (wakes.length < 3) {
       wakes.push({ boat: [0, 0, 0, 0], length: 1 });
     }

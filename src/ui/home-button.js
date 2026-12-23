@@ -1,14 +1,19 @@
-// "Go to my location", at the end of the city search. While the page shows the place the browser gave, it is lit and
-// says "You are here", and a click on it only closes the search. On a searched city it goes back to the visitor's own
-// place (see city-search.js). While the browser has nothing saved about the place (see canAskForLocation in place.js), a
-// click on the start place asks the browser for the location. Then the page shows the place, and on the globe it zooms
-// into the place and opens its scene.
+// "My location": the round button in the corner, and the line at the end of the city search. It goes to the visitor's own place,
+// from a searched city, from another part of the globe and from the globe down into the scene. It is lit while the page shows the
+// place that the browser gave. While the page does not know that place, a click asks the browser for it, also after an earlier no:
+// the visitor can have changed the setting. When no place comes, a line says why.
 
-import { askBrowserForLocation, canAskForLocation, hasSavedPlace, place } from "../place/place.js";
-import { isGlobeShown, zoomGlobeTo } from "../world/globe/globe.js";
+import { askBrowserForLocation, hasSavedPlace, place } from "../place/place.js";
+import { zoomGlobeTo } from "../world/globe/globe.js";
+import { showHome } from "./city-search.js";
 
-const homeButton = document.getElementById("place-home");
-const homeButtonText = document.getElementById("place-home-text");
+const cornerButton = document.getElementById("home-button");
+const searchButton = document.getElementById("place-home");
+const searchButtonText = document.getElementById("place-home-text");
+const message = document.getElementById("home-message");
+const MESSAGE_SECONDS = 10;
+
+let messageTimer = null;
 
 function isOwnLocationShown() {
   if (hasSavedPlace() && !place.isSearchedCity) {
@@ -19,39 +24,67 @@ function isOwnLocationShown() {
 
 // At home it is the current location (aria-current), not a button that is on or off (aria-pressed): a click does not
 // turn it off.
-function showHomeButton() {
+function showHomeButtons() {
   const isHome = isOwnLocationShown();
   const name = isHome ? "You are here" : "Go to my location";
-  if (homeButtonText.textContent !== name) {
-    homeButtonText.textContent = name;
+  if (searchButtonText.textContent !== name) {
+    searchButtonText.textContent = name;
+    cornerButton.setAttribute("aria-label", name);
   }
-  if (isHome) {
-    homeButton.setAttribute("aria-current", "location");
-  } else {
-    homeButton.removeAttribute("aria-current");
+  for (const button of [cornerButton, searchButton]) {
+    if (isHome) {
+      button.setAttribute("aria-current", "location");
+    } else {
+      button.removeAttribute("aria-current");
+    }
   }
 }
 
-// In the scene the page shows the place at once (see askBrowserForLocation in place.js).
+function showMessage(text) {
+  message.textContent = text;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => {
+    message.textContent = "";
+  }, MESSAGE_SECONDS * 1000);
+}
+
+// In the scene, the page shows the place at once.
 function zoomIntoOwnPlace() {
-  if (!isGlobeShown()) {
-    return;
-  }
   zoomGlobeTo(place.latitude, place.longitude);
 }
 
-// On a searched city, city-search.js goes back to the own place first. The answer of the browser comes
-// later, so it always finds the own place shown. At home, and after a "no" to the location question,
-// it asks nothing.
-function askForOwnPlace() {
-  if (!canAskForLocation()) {
+function goHome() {
+  showMessage("");
+  showHome();
+  showHomeButtons();
+  if (hasSavedPlace()) {
+    zoomIntoOwnPlace();
     return;
   }
-  askBrowserForLocation(zoomIntoOwnPlace);
+  cornerButton.classList.add("is-asking");
+  const stopAsking = () => {
+    cornerButton.classList.remove("is-asking");
+    showHomeButtons();
+  };
+  askBrowserForLocation(
+    () => {
+      stopAsking();
+      zoomIntoOwnPlace();
+    },
+    (isDenied) => {
+      stopAsking();
+      showMessage(
+        isDenied
+          ? "Your browser does not share your location. Allow it in the settings of this site, then try again."
+          : "Your location did not come. Try again in a moment.",
+      );
+    },
+  );
 }
 
-homeButton.addEventListener("click", askForOwnPlace);
-showHomeButton();
+cornerButton.addEventListener("click", goHome);
+searchButton.addEventListener("click", goHome);
+showHomeButtons();
 // The answer of the browser and a searched city come later, so check a few times per second, like
 // the place name.
-setInterval(showHomeButton, 250);
+setInterval(showHomeButtons, 250);

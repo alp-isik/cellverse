@@ -35,6 +35,8 @@ import {
 } from "./places.js";
 import { LAMP_LIGHT } from "../../whole/stage.js";
 
+export { HARBOUR as WATER } from "../../whole/shaders/harbour.js";
+
 const ROPE = [0.62, 0.48, 0.32];
 
 // When each of them is there, in months (see calendar.js). Birds of passage come in spring and in autumn.
@@ -138,7 +140,7 @@ export function makeLife({ stage, art, screen }) {
   const walkers = makeWalkers({ stage, art, screen, horizon: HORIZON });
 
   // Sand flies off the crest to the side where the wind goes, and falls down the lee side.
-  function drawPlumes({ time, weather, getWind }) {
+  function drawPlumes({ time, weather, windSide, getWind }) {
     const power = step(weather.wind, 0.7, 2) * (1 - Math.min(1, 2 * weather.rain));
     if (power === 0) {
       return;
@@ -153,7 +155,7 @@ export function makeLife({ stage, art, screen }) {
       const isStreak = i % 2 === 0;
       stage.add({
         piece: isStreak ? "streakShort" : "cloudRagged",
-        x: x + (6 + 38 * power) * share,
+        x: x + windSide * (6 + 38 * power) * share,
         foot: y + 3 - 7 * share * power + 5 * share * share,
         far: getDepth(getDuneAway(y)) - 0.01,
         mode: MODE.smoke,

@@ -2,22 +2,23 @@
 // the place that shows now, and the test temperature in the address.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getShownTemperature, refreshWeather, weather } from "../src/world/weather/weather.js";
+import {
+  getShownTemperature,
+  getWeatherLook,
+  isWeatherKnown,
+  refreshWeather,
+  weather,
+} from "../src/world/weather/weather.js";
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
 
-// The weather lines of the menu and of a screen reader, as in index.html, so the weather can show.
-document.body.insertAdjacentHTML(
-  "beforeend",
-  `<p id="menu-weather" hidden>
-    <canvas id="weather-icon"></canvas><span id="menu-weather-text"></span>
-  </p>
-  <span id="weather-text"></span>`,
-);
+// The weather line of a screen reader, as in index.html, so the weather can show.
+document.body.insertAdjacentHTML("beforeend", '<span id="weather-text"></span>');
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 const TOKYO = { latitude: 35.69, longitude: 139.69 };
 const SYDNEY = { latitude: -33.87, longitude: 151.21 };
+const BERLIN = { latitude: 52.52, longitude: 13.41 };
 
 function moveTo(city) {
   place.latitude = city.latitude;
@@ -97,7 +98,7 @@ describe("refreshWeather", () => {
     await refreshWeather();
     expect(weather.kind).toBe("clear");
     expect(weather.temperature).toBe(null);
-    expect(document.getElementById("menu-weather").hidden).toBe(true);
+    expect(document.getElementById("weather-text").textContent).toBe("");
   });
 
   it("keeps the last weather when a refresh for the same place fails", async () => {
@@ -126,6 +127,27 @@ describe("refreshWeather", () => {
     expect(document.getElementById("weather-text").textContent).not.toContain("NaN");
   });
 
+  it("is only a guess until the first answer for the place, or its failure", async () => {
+    vi.useFakeTimers();
+    let answer;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((resolve) => (answer = resolve))),
+    );
+    moveTo(TOKYO);
+    const refreshing = refreshWeather();
+    expect(isWeatherKnown()).toBe(false);
+    answer(weatherAnswer(20, 61));
+    await refreshing;
+    expect(isWeatherKnown()).toBe(true);
+
+    moveTo(SYDNEY);
+    expect(isWeatherKnown()).toBe(false);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    await refreshWeather();
+    expect(isWeatherKnown()).toBe(true);
+  });
+
   it("shows hail for a thunderstorm with hail (WMO codes 96 and 99), and a storm without it", async () => {
     const expected = [
       { code: 95, kind: "storm", words: "Thunderstorm" },
@@ -138,6 +160,27 @@ describe("refreshWeather", () => {
       expect(weather.kind).toBe(kind);
       expect(document.getElementById("weather-text").textContent).toContain(words);
     }
+  });
+});
+
+describe("the sky while the service does not answer", () => {
+  it("is calm, with the usual clouds of the month, and says no weather", async () => {
+    vi.useFakeTimers();
+    moveTo(BERLIN);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
+    await refreshWeather();
+    const look = getWeatherLook();
+    expect(look.cloudCover).toBeGreaterThan(0);
+    expect(look.cloudCover).toBeLessThan(0.6);
+    expect([look.rain, look.snow, look.hail, look.fog]).toEqual([0, 0, 0, 0]);
+    expect(document.getElementById("weather-text").textContent).toBe("");
+  });
+
+  it("is as clear as the service says when it answers", async () => {
+    moveTo(OSLO);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(3, 0)));
+    await refreshWeather();
+    expect(getWeatherLook().cloudCover).toBe(0);
   });
 });
 
