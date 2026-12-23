@@ -172,6 +172,8 @@
 
 /* The room around the text is for a finger. */
 #place {
+  display: flex;
+  align-items: center;
   box-sizing: border-box;
   min-width: 0;
   max-width: calc(100% + 1em);
@@ -182,7 +184,7 @@
 
 /* A name that is too long ends in "...". The padding is for the shade around the letters, which would be cut off. */
 #place-line {
-  display: block;
+  min-width: 0;
   margin: -1rem;
   padding: 1rem;
   overflow: hidden;
@@ -229,10 +231,87 @@
     drop-shadow(0 0 0.25rem var(--shade-color));
 }
 
+/* It says that the place opens the search. */
+.search-icon {
+  position: relative;
+  top: 0.02em;
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin-left: 0.45em;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.12rem var(--shade-color)) drop-shadow(0 0 0.12rem var(--shade-color))
+    drop-shadow(0 0 0.25rem var(--shade-color));
+  transition: opacity 0.4s;
+}
+
 /* The place turns into the name of the scene, or back (see scene-name.js). The weather beside it moves with its width, so it
    fades too. */
-.is-changing :is(#place-line, #weather-line) {
+.is-changing :is(#place-line, .search-icon, #weather-line) {
   opacity: 0;
+}
+
+/* The one extra line (see title-extra.js). It never moves the time, the place and the weather: it stands after them, or over the
+   time where the longest name would leave it no room. */
+#title-extra {
+  flex: none;
+  white-space: nowrap;
+}
+
+#title-extra > * {
+  display: block;
+  animation: title-extra-comes 0.4s;
+}
+
+#title-extra > [hidden] {
+  display: none;
+}
+
+@keyframes title-extra-comes {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 75rem) {
+  #title-extra {
+    position: absolute;
+    bottom: calc(100% + 0.8em);
+    left: 0;
+  }
+}
+
+/* The sun yellow of the other buttons that go back to now. */
+#not-now {
+  position: relative;
+  /* It is higher than the line, and the line keeps its height. */
+  margin: -0.4em 0;
+  padding: 0.35em 0.8em;
+  background: var(--sun);
+  border: 0;
+  border-radius: 1em;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* More room for a finger than the button shows. */
+#not-now::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+/* The open search stands there. */
+#title:has(#city-search:not([hidden])) #title-extra {
+  visibility: hidden;
 }
 
 /* A mouse on the place name shows that it can be clicked. Not after a tap on a phone: there it would stay on. */
@@ -253,10 +332,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #title-extra > * {
+    animation: none;
+  }
+
   #title-text,
   #title-text::before,
   .title-line,
-  #place-line {
+  #place-line,
+  .search-icon {
     transition: none;
   }
 }

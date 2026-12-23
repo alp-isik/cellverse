@@ -60,6 +60,8 @@
       This browser cannot draw the pictures, because it has no WebGL 2. The time, the place and the
       weather are right. Try another browser, or turn on "graphics acceleration" in its settings.
     </p>
+    <!-- Shows once, over the globe of the first visit (see first-hint.js). -->
+    <p id="first-hint" class="glass" role="status" hidden></p>
     <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
     <div id="rotate-hint" class="glass">
       <span>Rotate for the full view</span>
@@ -101,6 +103,10 @@
             aria-controls="city-search"
           >
             <span id="place-line" aria-hidden="true"></span>
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.4 15.4 5.1 5.1" />
+            </svg>
             <span id="place-text" class="visually-hidden"></span>
             <span class="visually-hidden">Search a city</span>
           </button>
@@ -109,6 +115,8 @@
             ><span id="weather-words"></span
           ></span>
           <span id="weather-text" class="visually-hidden"></span>
+          <!-- At most one extra line (see title-extra.js). -->
+          <div id="title-extra"></div>
         </div>
       </div>
       <form id="city-search" class="glass" hidden>
@@ -300,11 +308,18 @@
           Drag the Earth to turn it<span class="key-tip"
             >, or hold Shift and press an arrow key</span
           >. Scroll or spread 2 fingers to come nearer<span class="key-tip">, or press + and -</span
-          >. Click a city to fly there.
+          >. Click a place to fly there.
         </p>
         <div class="menu-end">
           <button id="menu-more" type="button" aria-expanded="false" aria-controls="menu-extra">
             More
+          </button>
+          <!-- A link to the place that shows (see share-button.js). -->
+          <button id="menu-share" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 14.5v-11M8 7l4-3.7L16 7M6 11.5v8.7h12v-8.7" />
+            </svg>
+            <span aria-live="polite"></span>
           </button>
         </div>
       </div>
@@ -334,21 +349,12 @@
               </button>
             </div>
           </div>
-          <!-- How the paintings look (see painted-rows.js). -->
+          <!-- How fine the paintings are (see quality-row.js). -->
           <div class="menu-row">
             <span class="menu-label" aria-hidden="true">Quality</span>
             <div class="menu-options" role="group" aria-label="Quality of the painted scenes">
               <button type="button" data-quality="fine" title="1280 x 720 pixels">Fine</button>
               <button type="button" data-quality="pixel" title="640 x 360 pixels">Pixel</button>
-            </div>
-          </div>
-          <div class="menu-row">
-            <span class="menu-label" aria-hidden="true">Camera</span>
-            <div class="menu-options" role="group" aria-label="Camera of the painted scenes">
-              <button type="button" data-camera="still">Still</button>
-              <button type="button" data-camera="drift" title="A slow look from side to side">
-                Slow drift
-              </button>
             </div>
           </div>
           <!-- The time format of the clock and the menu (see ui/visitor-format.js and time-format-row.js). -->

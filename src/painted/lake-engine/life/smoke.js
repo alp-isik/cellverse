@@ -7,7 +7,7 @@ const EVERY_SECONDS = 0.55;
 const LIFE_SECONDS = 15;
 
 // place: the top of the chimney in units. amount: from 0 to 1. getWindAt(time): how strong it blows there.
-export function drawSmoke(field, place, amount, time, getWindAt, unit, shift) {
+export function drawSmoke(field, place, amount, time, getWindAt, unit) {
   if (amount <= 0) {
     return;
   }
@@ -22,7 +22,7 @@ export function drawSmoke(field, place, amount, time, getWindAt, unit, shift) {
   };
   const last = Math.floor(time / EVERY_SECONDS);
   const reach = 90;
-  field.mark((place.x - 12) * unit + shift, (place.y - 60) * unit, (reach + 24) * unit, 64 * unit);
+  field.mark((place.x - 12) * unit, (place.y - 60) * unit, (reach + 24) * unit, 64 * unit);
   for (let i = Math.ceil(LIFE_SECONDS / EVERY_SECONDS); i >= 0; i--) {
     const puff = last - i;
     if (getRandom(puff, 3) > amount) {
@@ -35,7 +35,7 @@ export function drawSmoke(field, place, amount, time, getWindAt, unit, shift) {
     }
     const rise = 34 * share ** 0.62;
     const drift = (age * 0.7 + 4.2 * getCarried(age)) * (0.35 + share);
-    const x = (place.x + Math.min(reach, drift) + 1.6 * Math.sin(age * 0.8 + puff)) * unit + shift;
+    const x = (place.x + Math.min(reach, drift) + 1.6 * Math.sin(age * 0.8 + puff)) * unit;
     const y = (place.y - rise + (getRandom(puff, 5) - 0.5) * 3) * unit;
     const radius = (0.9 + 5.4 * share) * unit;
     const tone = Math.floor((1 - share) * 0.99 * SMOKE_TONES * 0.8);

@@ -17,7 +17,8 @@ export function getWeatherAddress({ latitude, longitude }) {
     latitude: latitude.toFixed(2),
     longitude: longitude.toFixed(2),
     current: VALUES.join(","),
-    // Today and tomorrow, from midnight to midnight at the place.
+    // Today and tomorrow, from midnight to midnight at the place. The answer also names the time zone, for a place that has
+    // only a guessed one.
     daily: "weather_code",
     forecast_days: 2,
     timezone: "auto",

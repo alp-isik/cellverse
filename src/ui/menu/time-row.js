@@ -43,10 +43,10 @@ function getJumpHour(timeOfDay, sunTimes) {
 }
 
 function setSpeed(speed) {
-  setPageSpeed(speed);
-  if (speed > 0) {
-    speedBeforePause = speed;
+  if (speed === 0 && getPageSpeed() > 0) {
+    speedBeforePause = getPageSpeed();
   }
+  setPageSpeed(speed);
   showSpeed();
 }
 
@@ -54,16 +54,10 @@ export function togglePause() {
   setSpeed(getPageSpeed() === 0 ? speedBeforePause : 0);
 }
 
-// The real time, at normal speed.
-export function goToRealTime() {
-  resetPageTime();
-  setSpeed(1);
-}
-
 // Now: the hour of this moment. A picked season keeps its date.
 function jumpToNow() {
   if (getTestSeason() === null) {
-    goToRealTime();
+    resetPageTime();
     return;
   }
   setSpeed(1);

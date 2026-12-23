@@ -17,11 +17,12 @@ import { toggleSound } from "../sound-button.js";
 import { setAboutOpen, startAboutRow } from "./about-row.js";
 import { goBackToNow, showBackToNow, startBackToNow } from "./back-to-now.js";
 import { restWhenIdle, startMenuRest } from "./menu-rest.js";
-import { startPaintedRows } from "./painted-rows.js";
+import { startQualityRow } from "./quality-row.js";
 import { showSceneRow, startSceneRow } from "./scene-row.js";
 import { dropSeasonThePlaceLacks, setSeason, showSeasonRow, startSeasonRow } from "./season-row.js";
 import { startTimeFormatRow } from "./time-format-row.js";
 import { showTimeRow, startTimeRow, togglePause } from "./time-row.js";
+import { showShareButton, startShareButton } from "./share-button.js";
 import { endTour, showTourRow, startTourRow, toggleTour } from "./tour-row.js";
 import {
   dropWeatherThePlaceLacks,
@@ -76,6 +77,10 @@ function setMenuOpen(isOpen) {
     // Else a keyboard visitor starts at the top of the page.
     menuButton.focus({ preventScroll: true });
   }
+}
+
+export function openMenu() {
+  setMenuOpen(true);
 }
 
 // On a small screen, the open menu hides the title with the city search (see home-button.js).
@@ -218,6 +223,7 @@ function updateMenu() {
     showWeatherRow(!isSunUp(getCurrentHour(now), getPlaceSunTimes(now)));
     showTourRow();
     showBackToNow();
+    showShareButton();
   }
   restWhenIdle();
 }
@@ -228,9 +234,10 @@ function startMenu() {
   startSeasonRow();
   startWeatherRow();
   startTourRow();
-  startPaintedRows();
+  startQualityRow();
   startTimeFormatRow();
   startAboutRow();
+  startShareButton();
   startBackToNow(updateMenu);
   setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
   keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));

@@ -14,6 +14,7 @@ import {
 } from "../src/world/weather/weather.js";
 import { place } from "../src/place/place.js";
 import { setTestValue } from "../src/core/test-values.js";
+import { getShownUtcOffsetMinutes, setShownTimeZone } from "../src/core/time.js";
 
 // The weather line of a screen reader, as in index.html, so the weather can show.
 document.body.insertAdjacentHTML(
@@ -191,7 +192,7 @@ describe("refreshWeather", () => {
 
   it("shows hail for a thunderstorm with hail (WMO codes 96 and 99), and a storm without it", async () => {
     const expected = [
-      { code: 95, kind: "storm", words: "Thunderstorm" },
+      { code: 95, kind: "storm", words: "Storm" },
       { code: 96, kind: "hail", words: "Hail" },
       { code: 99, kind: "hail", words: "Hail" },
     ];
@@ -263,6 +264,34 @@ describe("the weather after a sleep of the computer", () => {
     // The answer is new now, so the network that comes and goes does not ask again.
     window.dispatchEvent(new Event("online"));
     expect(fakeFetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+// A town of the globe near a border can have the time zone of a neighbour (see place/towns.js).
+describe("the time zone of a place", () => {
+  const askAt = async (city) => {
+    moveTo(city);
+    const oldCity = place.city;
+    place.city = city;
+    const fakeFetch = vi.fn(async () => {
+      const answer = await weatherAnswer(3, 0).json();
+      return { ok: true, json: async () => ({ ...answer, timezone: "Asia/Kathmandu" }) };
+    });
+    vi.stubGlobal("fetch", fakeFetch);
+    await refreshWeather();
+    const offset = getShownUtcOffsetMinutes(new Date());
+    setShownTimeZone(null);
+    place.city = oldCity;
+    return { offset, address: fakeFetch.mock.calls[0][0] };
+  };
+
+  it("comes with the weather only when it was a guess", async () => {
+    const guessed = await askAt({ latitude: 27.71, longitude: 85.31, hasGuessedZone: true });
+    expect(guessed.offset).toBe(345);
+    // The day of tomorrow, too, goes from midnight to midnight at the place.
+    expect(guessed.address).toContain("timezone=auto");
+    const known = await askAt({ latitude: 27.72, longitude: 85.32 });
+    expect(known.offset).not.toBe(345);
   });
 });
 

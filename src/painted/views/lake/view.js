@@ -134,7 +134,7 @@ export const lake = {
   ],
   // Light of lamps on the water: from which row down, and how wide there and at the near shore.
   lampPaths: [
-    { x: 391, top: 1, far: 3, near: 13, fill: 0.8, isFar: true },
+    { x: 391, top: 1, far: 3, near: 13, fill: 0.8 },
     { x: 419, top: 50, far: 9, near: 26, fill: 0.9 },
   ],
   chimney: { x: 402, y: 146 },

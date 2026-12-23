@@ -44,16 +44,34 @@ describe("a pick in the menu", () => {
   });
 
   it("takes the place of a value in the address, and Back to now takes both away", async () => {
-    history.replaceState(null, "", "/?season=winter&weather=fog&camera=drift");
+    history.replaceState(null, "", "/?season=winter&weather=fog&quality=pixel");
     const { getTestValue } = await import("../src/core/test-values.js");
     await import("../src/ui/menu/menu.js");
     pick('[data-season="summer"]');
     expect(getTestValue("season")).toBe("summer");
-    expect(window.location.search).toBe("?weather=fog&camera=drift");
+    expect(window.location.search).toBe("?weather=fog&quality=pixel");
     pick("#menu-now");
     expect(getTestValue("season")).toBe(null);
     expect(getTestValue("weather")).toBe(null);
-    expect(window.location.search).toBe("?camera=drift");
+    expect(window.location.search).toBe("?quality=pixel");
+  });
+});
+
+describe("a pause", () => {
+  it("goes on at the speed of before it, and after a searched city that is the real one", async () => {
+    await import("../src/ui/menu/menu.js");
+    const { getPageSpeed } = await import("../src/core/time.js");
+    const { showNow } = await import("../src/world/now.js");
+    const pressSpace = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+    pick('[data-speed="600"]');
+    pressSpace();
+    expect(getPageSpeed()).toBe(0);
+    pressSpace();
+    expect(getPageSpeed()).toBe(600);
+    showNow();
+    pressSpace();
+    pressSpace();
+    expect(getPageSpeed()).toBe(1);
   });
 });
 

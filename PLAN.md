@@ -37,7 +37,7 @@ One at a time, and only when it is as good as the rest.
 - **More weather:** a rainbow opposite a low sun, sleet, freezing rain, each with its word and its icon in the title. Drizzle shows as "Rain" now. A tide outside London.
 - **A faster start:** the very first painting takes about 4 seconds on a Windows PC, until its graphics card has compiled the land. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
 - **Smaller sprite sheets,** with the next paintings: they load people and animals that rest. What shows is 4 % of the savanna (535 KB), 49 % of the tundra (828 KB), 27 % of the highland (700 KB), 8 % of the desert (421 KB), 6 % of the fjord (249 KB), and a small part of the rainforest, valley, rice fields, steppe, harbour and hills (55 to 251 KB).
-- **The globe:** a click anywhere, borders, a flight after a city search. The real clouds of now: that needs a service.
+- **The globe:** the open sea as a place, borders, a flight after a city search. The real clouds of now: that needs a service.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.
@@ -51,16 +51,18 @@ One at a time, and only when it is as good as the rest.
 
 - **The name is Postcard Earth** (2026-12-22). Until version 1 goes live, the repo, the address and the package keep the name Cellverse.
 - **No people, no big animals, no game, no full 3D world** in version 1. The places are beautiful when they are empty, and one figure that walks wrong spoils the picture. A boat, a light in a window or a bird may stay when it holds as a film.
-- **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself.
+- **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself. The very first visit has one line that says how to go to a city, and the rotate hint waits for the first scene: never 2 hints at a time.
 - **The menu shows the app in 5 seconds:** scene, time, season and weather on one page, with no tabs, so a snowy night is 3 clicks. What few people use is behind More.
-- **The camera stands still.** One that follows the mouse makes people sick. A slow drift can be picked.
+- **The camera stands still.** One that follows the mouse makes people sick, and a slow drift did too little to be worth a row of the menu.
 - **The hour and the weather pick the scene of a city.** Arrows go through the others.
-- **A pick in the menu** (the scene, the time, the season, the weather, the tour) **is not saved and not in the address,** so a page that loads again shows now, and never half of the picks. A link with values still opens with them.
+- **A pick in the menu** (the scene, the time, the season, the weather, the tour) **is not saved and not in the address,** so a page that loads again shows now, and never half of the picks. A link with values still opens with them. The title says "Not now" while an hour, a season or a weather is picked, so nobody reads it as the real one.
 - **A first visit opens on the globe,** on Oslo, or on the visitor's own city when it has paintings: found by the time zone, so nothing asks for the location. The location is asked only after a click.
-- **A search does not go into the address,** so a reload goes back to the own place. A `?city=` link opens a city.
+- **A search starts at now, and does not go into the address:** who searches a city wants to know how it is there. A reload goes back to the own place. A `?city=` link opens a city.
 - **English only.** More languages are a lot of work for little gain. The time and the units follow the visitor.
 - **No license, on purpose:** people can read the code, but not reuse it.
+- **Share is in the menu, not a fifth round button:** few people use it, and the picture stays calm. A link has the city and its coordinates, nothing that was picked, and at the own place only the page.
 - **No picture by another artist** is in the repo or its history. They stay outside, as a reference.
+- **Back goes up:** it closes the menu or the search, then goes from the scene to the globe, then leaves. Another scene or city adds no step, so nobody has to press it 10 times to get out.
 
 ### The pictures
 
@@ -79,7 +81,7 @@ One at a time, and only when it is as good as the rest.
 
 - **When the weather service does not answer,** the sky has the usual clouds of the month, is dry and calm, and the title names no weather. A guess at rain or snow would be a lie.
 - **A place shows only the seasons it really has,** and snow makes winter: a month with 1 snow day or more. Data and reasons: [the climate tool](tools/climate/README.md).
-- **The land and the climate are built once, offline,** from free public maps. NASA's land cover was left out, because it needs a login: the climate says where a desert, a steppe or a tundra is.
+- **The land, the climate and the towns of the globe are built once, offline,** from free public maps. NASA's land cover was left out, because it needs a login: the climate says where a desert, a steppe or a tundra is.
 - **A new place shows no lake or river until OpenStreetMap answers.** A town a few km from a lake showed one for a moment.
 
 ### The code

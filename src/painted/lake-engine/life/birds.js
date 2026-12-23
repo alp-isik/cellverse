@@ -64,7 +64,7 @@ export function makeBirds(pieces, unit) {
     }
   }
 
-  function drawGulls(field, { seconds, seed }, shift) {
+  function drawGulls(field, { seconds, seed }) {
     const count = 1 + Math.floor(getRandom(seed, 9) * 3);
     const side = getRandom(seed, 4) < 0.5 ? 1 : -1;
     for (let i = 0; i < count; i++) {
@@ -79,12 +79,12 @@ export function makeBirds(pieces, unit) {
         14 * Math.sin((seconds / 26) * Math.PI);
       const beat = (seconds * 1.35 + i * 0.37) % 4;
       const frame = beat < 2.4 ? Math.floor(((beat % 0.8) / 0.8) * gulls.length) : 2;
-      drawPiece(field, gulls[frame], Math.round(x * unit) + shift, Math.round(y * unit), side);
+      drawPiece(field, gulls[frame], Math.round(x * unit), Math.round(y * unit), side);
     }
   }
 
   // perches: the places in the crown of a tree where a small bird can sit, { x, y }, and foot, the row of the tree.
-  function drawFlock(field, { seconds, seed }, { perches, foot }, shift) {
+  function drawFlock(field, { seconds, seed }, { perches, foot }) {
     const side = getRandom(seed, 5) < 0.5 ? 1 : -1;
     const count = 6 + Math.floor(getRandom(seed, 6) * 5);
     const home = { x: side > 0 ? -60 : WIDTH + 60, y: 60 + 50 * getRandom(seed, 8) };
@@ -104,7 +104,7 @@ export function makeBirds(pieces, unit) {
         drawLetters(
           field,
           REST[getRandom(i, turn + 3) > 0.5 ? 1 : 0],
-          Math.round(x * unit) + shift,
+          Math.round(x * unit),
           Math.round((perch.y - 2.5) * unit) - hop,
           1,
           foot,
@@ -126,7 +126,7 @@ export function makeBirds(pieces, unit) {
       drawLetters(
         field,
         FLIGHT[frame === 3 ? 1 : frame],
-        Math.round(x * unit) + shift,
+        Math.round(x * unit),
         Math.round(y * unit),
         heading,
         foot,
@@ -135,7 +135,7 @@ export function makeBirds(pieces, unit) {
   }
 
   // Bats fly like they mean another way each moment.
-  function drawBats(field, { seconds, seed }, shift) {
+  function drawBats(field, { seconds, seed }) {
     const count = 2 + Math.floor(getRandom(seed, 6) * 2);
     for (let i = 0; i < count; i++) {
       const path = (seed % 97) + i * 13;
@@ -150,7 +150,7 @@ export function makeBirds(pieces, unit) {
       drawLetters(
         field,
         BAT[frame === 3 ? 1 : frame],
-        Math.round(x * unit) + shift,
+        Math.round(x * unit),
         Math.round(y * unit),
         1,
         400,

@@ -115,6 +115,35 @@ describe("the page of the menu", () => {
     );
   });
 
+  it("copies the link of the place, and opens the phone's own list of apps", async () => {
+    const CAIRO = `{ name: "Cairo", country: "Egypt", latitude: 30.06, longitude: 31.25, timezone: "Africa/Cairo" }`;
+    const pickCairo = () => importInPage("/src/ui/city-search.js", `module.pickCity(${CAIRO})`);
+    const link = "?city=Cairo&near=30.06,31.25";
+    await openPage("?quality=pixel", { permissions: ["clipboard-read", "clipboard-write"] });
+    await openMenu();
+    assert.equal((await page.textContent("#menu-share")).trim(), "Share");
+    await pickCairo();
+    await page.click("#menu-share >> text=Share Cairo");
+    await page.waitForSelector("#menu-share >> text=Link copied");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copied, getServerUrl() + link);
+    await page.waitForSelector("#menu-share >> text=Share Cairo", { timeout: 5000 });
+
+    await openWindow({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.addInitScript(() => {
+      navigator.share = async (data) => {
+        window.shared = data;
+      };
+    });
+    await page.goto(getServerUrl() + "?hour=12");
+    await openMenu();
+    await pickCairo();
+    await page.click("#menu-share >> text=Share Cairo");
+    const shared = await page.evaluate(() => window.shared);
+    assert.equal(shared.url, getServerUrl() + link);
+    assert.match(shared.title, /^Cairo, Egypt/);
+  });
+
   it("offers Back to now after a change of each kind, and the row does not move", async () => {
     await openPage("?city=Oslo");
     await openMenu();
@@ -451,15 +480,13 @@ describe("the menu at rest", () => {
     assert.equal(await page.isVisible("#menu"), false);
   });
 
-  it("only wakes up on a tap on the faded button, and does not open", async () => {
+  it("opens with one tap on its faded button", async () => {
     await openPage("?season=winter&hour=12", { hasTouch: true });
     await waitForRest();
     const box = await page.locator("#menu-button").boundingBox();
     const middle = [box.x + box.width / 2, box.y + box.height / 2];
     await page.touchscreen.tap(...middle);
     assert.equal(await isResting(), false);
-    assert.equal(await page.isVisible("#menu"), false);
-    await page.touchscreen.tap(...middle);
     assert.equal(await page.isVisible("#menu"), true);
   });
 
@@ -517,7 +544,7 @@ describe("opening and closing the menu", () => {
 });
 
 describe("an old link", () => {
-  it("with a display mode, a cell size or the drawn world changes nothing", async () => {
+  it("with a display mode, a cell size, a camera or the drawn world changes nothing", async () => {
     const errors = [];
     const getPage = () =>
       page.evaluate(() => ({
@@ -526,7 +553,7 @@ describe("an old link", () => {
       }));
     const before = await getPage();
     await openPage(
-      "?season=winter&hour=12&mode=ascii&cell=3&frame=off&painted=off&cam=1.5&life=all",
+      "?season=winter&hour=12&mode=ascii&cell=3&frame=off&painted=off&cam=1.5&camera=drift&life=all",
     );
     page.on("pageerror", (error) => errors.push(error.message));
     await openMenu();
@@ -536,20 +563,12 @@ describe("an old link", () => {
   });
 });
 
-describe("the rows of the painted scenes", () => {
+describe("the row of the quality", () => {
   // The tests run without the graphics card.
   it("says when only the coarse picture is there", async () => {
     await openMore();
     assert.equal(await page.getAttribute('[data-quality="pixel"]', "aria-pressed"), "true");
     assert.equal(await page.isDisabled('[data-quality="fine"]'), true);
-  });
-
-  it("keeps the camera after a reload", async () => {
-    await openMore();
-    await page.click('[data-camera="drift"]');
-    await page.reload();
-    await openMenu();
-    assert.equal(await page.getAttribute('[data-camera="drift"]', "aria-pressed"), "true");
   });
 });
 

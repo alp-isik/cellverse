@@ -183,11 +183,11 @@ export async function makeLand(view, pieces, layers, grid) {
     }
   }
 
-  // One row of a strip, moved by a shift, with what lies past the edges.
-  function copyRow(target, start, numbers, strip, row, shift, depth) {
-    const from = Math.max(-grid.margin, -strip.spare + shift);
-    const to = Math.min(grid.width + grid.margin, strip.width - strip.spare + shift);
-    const read = row * strip.width + strip.spare - shift;
+  // One row of a strip, with what lies past the edges.
+  function copyRow(target, start, numbers, strip, row, depth) {
+    const from = Math.max(-grid.margin, -strip.spare);
+    const to = Math.min(grid.width + grid.margin, strip.width - strip.spare);
+    const read = row * strip.width + strip.spare;
     for (let x = from; x < to; x++) {
       const number = numbers[read + x];
       if (number === 0) {
@@ -200,26 +200,22 @@ export async function makeLand(view, pieces, layers, grid) {
     }
   }
 
-  // The far land for the shifts of the camera (see depth.js).
-  function getFarLand(shifts) {
+  function getFarLand() {
     farLand.fill(0);
-    for (const [strip, shift] of [
-      [mountains, shifts.mountains],
-      [shore, shifts.farShore],
-    ]) {
+    for (const strip of [mountains, shore]) {
       for (let row = 0; row < strip.height; row++) {
-        copyRow(farLand, getIndex(0, strip.top + row), strip.numbers, strip, row, shift);
+        copyRow(farLand, getIndex(0, strip.top + row), strip.numbers, strip, row);
       }
     }
     return farLand;
   }
 
-  function placeThing(field, thing, shift, foot) {
+  function placeThing(field, thing, foot) {
     const { numbers, width, height, left, top } = thing;
     for (let y = Math.max(0, -top); y < height && top + y < grid.height; y++) {
-      const out = getIndex(left + shift, top + y);
-      const fromX = Math.max(0, -grid.margin - left - shift);
-      const toX = Math.min(width, grid.width + grid.margin - left - shift);
+      const out = getIndex(left, top + y);
+      const fromX = Math.max(0, -grid.margin - left);
+      const toX = Math.min(width, grid.width + grid.margin - left);
       for (let x = fromX; x < toX; x++) {
         const number = numbers[y * width + x];
         if (number === 0) {
@@ -232,7 +228,7 @@ export async function makeLand(view, pieces, layers, grid) {
   }
 
   // Everything near that does not move, in one field.
-  function placeNearLand(field, shifts, season) {
+  function placeNearLand(field, season) {
     field.still.fill(0);
     field.depth.fill(0);
     field.still.fill(
@@ -240,26 +236,24 @@ export async function makeLand(view, pieces, layers, grid) {
       getIndex(-grid.margin, view.water.top * unit),
       getIndex(-grid.margin, view.water.bottom * unit),
     );
-    placeThing(field, jetty, shifts.getRow(jetty.foot), jetty.foot);
+    placeThing(field, jetty, jetty.foot);
     if (season.ice < FROZEN) {
-      mirrorJetty(field, shifts.getRow(jetty.foot));
+      mirrorJetty(field);
     }
     for (let row = 0; row < ground.height && ground.top + row < grid.height; row++) {
-      const y = ground.top + row;
-      const shift = shifts.getRow(y / unit);
-      copyRow(field.still, getIndex(0, y), shadows.shown, ground, row, shift, field.depth);
+      copyRow(field.still, getIndex(0, ground.top + row), shadows.shown, ground, row, field.depth);
     }
     for (const thing of things) {
-      placeThing(field, thing, shifts.getRow(thing.foot), thing.foot);
+      placeThing(field, thing, thing.foot);
     }
     for (const plant of frontPlants) {
-      placeThing(field, plant, shifts.front, FRONT_FOOT);
+      placeThing(field, plant, FRONT_FOOT);
     }
     field.renew();
   }
 
   // The jetty stands still, so its mirror is part of the still land.
-  function mirrorJetty(field, shift) {
+  function mirrorJetty(field) {
     const stillField = {
       read: (x, y) => field.still[getIndex(x, y)],
       isWater: (x, y) => getLayer(field.still[getIndex(x, y)]) >= LAYER.water,
@@ -272,7 +266,7 @@ export async function makeLand(view, pieces, layers, grid) {
       }
       // The lantern hangs in the air, high over the water.
       if (line > jetty.height / 2) {
-        const x = jetty.left + column + shift;
+        const x = jetty.left + column;
         mirrorColumn(stillField, x, jetty.top + line, 14 * unit, layers.jetty, 0);
       }
     }

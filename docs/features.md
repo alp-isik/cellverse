@@ -52,7 +52,7 @@ A city can have paintings of its real places. The light and the weather pick one
 | Paris    | Avenue de Camoëns, a closed street before the Eiffel Tower | Always                                                           |
 | New York | The Pond in Central Park, under the towers of Fifth Avenue | Always                                                           |
 
-**The name of the scene** shows for some seconds in the line of the place: "Damstredet, Oslo". A painting that is not the place itself says so: "A fjord under the sky of Bergen".
+**The name of the scene** shows for some seconds in the line of the place: "Damstredet, Oslo". A painting that is not the place itself says so: "A fjord under the sky of Bergen". In another time zone the title also says how far its clock is from yours: "10 hours ahead of you".
 
 Windows light up by the hours of homes, offices and halls. The Beyazıt Tower in Istanbul tells the weather of the next day with its light, as the real one does: blue is clear, green is rain, yellow is fog and red is snow. A first visit opens on the globe. The way down leads to Oslo, or to the city of the visitor's time zone when it has paintings.
 
@@ -61,7 +61,7 @@ Windows light up by the hours of homes, offices and halls. The Beyazıt Tower in
 - **The sun, the moon and the stars** stand where they really are at that place, date and hour: twilight is short in Singapore and lasts all night in Oslo in June. The moon has its real phase and tilt. Near the poles there is polar night and midnight sun.
 - **Northern and southern lights** are patches with rays that jump up and fade. They come on clear, dark nights around the magnetic poles: nearly every one in Tromsø, some in Oslo, never in Moscow.
 - **The weather is the one of now**, from Open-Meteo: clouds as real shapes in the air, 3 kinds of rain, snow, fog, hail and lightning. The wind blows to its real side, and moves plants, water, smoke and clouds together.
-- **When the weather service does not answer**, the sky has the usual clouds of the month, and the title names no weather.
+- **When the weather service does not answer**, the sky has the usual clouds of the month, and the title names no weather. Without a network the title says "You are offline" until it is back, and the time and the sun go on.
 - **The snow** is as deep today as the weather service measures it. On the 3 days before and after, it goes over into the usual snow of the season.
 - **The seasons** follow the climate and the date of the place: Oslo gets 4, Istanbul a short winter, Singapore summer all year, Bamako a wet and a dry season. South of the equator they switch around.
 - **A change is soft:** clouds close the sky before the first drops fall, and leaves turn before they fall. With "reduce motion" in the system, it only fades.
@@ -74,6 +74,7 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 - **The night** is as light as the moon: at full moon the snow, the mountains and the clouds show best.
 - **The clouds** are made, not the ones of now. They drift with the west winds and the trade winds, and each day has another sky.
 - **The northern and southern lights** lie around the magnetic poles: far out at midnight, near the pole at noon. In a stormy night they are bright and reach far, in the same nights as over the places.
+- **Every land is a click away:** about 7,300 towns of Natural Earth (public domain), and the land between them, which has its coordinates as a name. The open sea has no picture, so a click there does nothing.
 - **30 big cities** have a point, and a click flies down into the city. Oslo, London, Tokyo, Istanbul, Paris and New York, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
 
 ## Your location and your data
@@ -86,4 +87,4 @@ The browser asks for your location only after a click on "Go to my location", ne
 | BigDataCloud                       | The place your browser gives, rounded to about 1 km, until it answers once | The name of the place                                                   |
 | OpenStreetMap (2 Overpass servers) | The place, rounded to about 100 m, once                                    | The sea, lakes and rivers near you                                      |
 
-The answers are saved in your browser. Nothing else leaves it.
+The answers are saved in your browser. Nothing else leaves it. A link that you share has only a place that you searched or picked, never your own.

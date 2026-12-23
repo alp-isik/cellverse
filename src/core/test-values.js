@@ -36,7 +36,8 @@ export function setTestValue(name, value) {
   } else {
     params.set(name, value);
   }
-  history.replaceState(null, "", "?" + params.toString());
+  // The state is for the Back of the browser (see ui/back-button.js).
+  history.replaceState(history.state, "", "?" + params.toString());
 }
 
 // A pick in the menu, in place of the value in the address. It does not go there, so a page that loads again shows now, and not

@@ -419,6 +419,23 @@ describe("a ?city= link with an hour, whose answer comes late", () => {
   });
 });
 
+describe("a searched city", () => {
+  it("starts at now: a picked hour, season, weather and speed go", async () => {
+    const { place } = await loadSearch(makeFakeFetch());
+    const time = await import("../src/core/time.js");
+    const { getTestValue, setTestValue } = await import("../src/core/test-values.js");
+    time.setPageTime(new Date("2026-01-15T22:00:00Z"));
+    time.setPageSpeed(600);
+    setTestValue("season", "winter");
+    setTestValue("weather", "snow");
+    type("Tokyo");
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Tokyo, Japan"));
+    expect(time.isRealTime()).toBe(true);
+    expect([getTestValue("season"), getTestValue("weather")]).toEqual([null, null]);
+  });
+});
+
 describe("the search box", () => {
   it("takes at most 100 letters", async () => {
     await loadSearch(makeFakeFetch());

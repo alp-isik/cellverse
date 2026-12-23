@@ -128,6 +128,29 @@ describe("the title", () => {
     assert.ok(Math.abs((await getMiddle("#weather-line .weather-icon")) - middle) < 1.5);
   });
 
+  it("has a magnifier beside the place, on its line, that opens the search too", async () => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 320, height: 568 },
+    ]) {
+      await openPage("?city=Oslo", { viewport });
+      const [icon, line] = await page.evaluate(() =>
+        [".search-icon", "#place-line"].map((selector) => {
+          const { left, top, right, height } = document
+            .querySelector(selector)
+            .getBoundingClientRect();
+          return { left, right, middle: top + height / 2 };
+        }),
+      );
+      // The box of the line has 16 pixels more on each side, for the shade of its letters.
+      const gap = icon.left - (line.right - 16);
+      assert.ok(gap > 2 && gap < 14, `${gap} pixels after the place`);
+      assert.ok(Math.abs(icon.middle - line.middle) < 1.5);
+      await page.mouse.click((icon.left + icon.right) / 2, icon.middle);
+      await page.waitForSelector("#city-search", { state: "visible" });
+    }
+  });
+
   it("ends a long place in dots, and gives a finger the whole line of the place", async () => {
     await openPage("?hour=12&weather=storm&temperature=-12", {
       viewport: { width: 360, height: 640 },
@@ -195,6 +218,27 @@ describe("the title", () => {
 });
 
 // A desktop that is zoomed to 400 % is this small too.
+describe("the network", () => {
+  it("says You are offline while it is away, and the seconds go on", async () => {
+    await openPage("?city=Oslo", { viewport: { width: 390, height: 844 } });
+    const isSaid = (state) => page.waitForSelector("#offline-note", { state, timeout: 2000 });
+    const getClock = () => page.textContent("#clock-text");
+    await isSaid("hidden");
+    const top = (await getBox("clock")).y;
+    await page.context().setOffline(true);
+    await isSaid("visible");
+    assert.equal((await getBox("clock")).y, top);
+    const before = await getClock();
+    await page.waitForFunction(
+      (text) => document.getElementById("clock-text").textContent !== text,
+      before,
+      { timeout: 3000 },
+    );
+    await page.context().setOffline(false);
+    await isSaid("hidden");
+  });
+});
+
 describe("the arrows on a small phone on its side", () => {
   for (const [viewport, clock, timezoneId] of [
     [{ width: 320, height: 256 }, "24 hours", "Europe/Oslo"],
@@ -313,7 +357,7 @@ describe("a bad saved value", () => {
   for (const [key, value] of [
     ["digitalClockPlace", "{}"],
     ["digitalClockPlace", '{"latitude":"59.9","longitude":"10.7"}'],
-    ["cellverse-painted", '{"quality":5,"camera":[]}'],
+    ["cellverse-painted", '{"quality":5}'],
   ]) {
     it(`leaves the page working (${key} = ${value})`, async () => {
       const errors = [];

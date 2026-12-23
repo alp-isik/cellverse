@@ -2,10 +2,10 @@
 // lists the cities that match, with their region and country. A click on one shows that city. The
 // Up and Down arrows mark a city in the list, and Enter shows the marked one (or the first). The page
 // then shows that city's sun, weather, season and local time. "Go to my location" under the list
-// goes back to the visitor's own place. The box is a combobox (the WAI-ARIA pattern): the focus
+// goes back to the visitor's own place. A searched city starts at now: a picked hour, season or weather goes. The box is a combobox (the WAI-ARIA pattern): the focus
 // stays in the text box, and aria-activedescendant tells a screen reader which city is marked.
 // The cities come from the free Open-Meteo geocoding API (no key).
-// A link with ?city=Sydney opens the clock on that city. A search does not go into the address, so a
+// A link with ?city=Sydney opens the clock on that city, and ?near= says which one of that name (see place/share-link.js). A search does not go into the address, so a
 // reload goes back to the visitor's own place.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
@@ -20,8 +20,10 @@ import {
   startAtTestHour,
   toShownTime,
 } from "../core/time.js";
-import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
+import { findCities, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
+import { findLinkPlace } from "../place/share-link.js";
 import { findRealPlaceName, getOwnTimeZone, moveToOwnPlace, place } from "../place/place.js";
+import { showNow } from "../world/now.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { updatePlaceName } from "./place-name.js";
 
@@ -72,7 +74,7 @@ export function openSearch() {
 // The focus goes back to the place name when it was in the search, else a keyboard visitor starts
 // again at the top of the page. After a finger it has no ring (see title.css) until a key is pressed: the browser would
 // draw it, because the visitor typed.
-function closeSearch() {
+export function closeSearch() {
   const hadFocus = form.contains(document.activeElement);
   form.hidden = true;
   isOpenForLink = false;
@@ -142,7 +144,7 @@ function showLinkCity(city) {
 // Goes back to the page's own place and its time zone, or to the visitor's place when it is another one (see home-button.js).
 export function showHome() {
   hasVisitorPicked = true;
-  setTestValue("city", null);
+  dropLink();
   closeSearch();
   const wasCityShown = homePlace !== null;
   if (wasCityShown) {
@@ -172,8 +174,16 @@ export function pickCity(city) {
   } else {
     showCity(city);
   }
-  setTestValue("city", null);
+  dropLink();
   closeSearch();
+}
+
+// A city out of the list of the search. The city of a link keeps the hour, the season and the weather of the link.
+function pickSearchedCity(city) {
+  if (!isOpenForLink) {
+    showNow();
+  }
+  pickCity(city);
 }
 
 // Fills the list with a button for each city. name is the typed name the cities are for. Each button is
@@ -197,7 +207,7 @@ function showChoices(cities, name) {
     region.className = "city-region";
     region.textContent = getCityChoiceLabel(city).slice(city.name.length);
     button.append(city.name, region);
-    button.addEventListener("click", () => pickCity(city));
+    button.addEventListener("click", () => pickSearchedCity(city));
     const item = document.createElement("li");
     item.setAttribute("role", "none");
     item.append(button);
@@ -299,18 +309,25 @@ async function handleSearch(event) {
     return;
   }
   if (markedIndex >= 0) {
-    pickCity(shownChoices[markedIndex]);
+    pickSearchedCity(shownChoices[markedIndex]);
   } else if (shownChoices.length > 0) {
-    pickCity(shownChoices[0]);
+    pickSearchedCity(shownChoices[0]);
   }
 }
 
-async function findCityTwice(name) {
+// Takes the link to a place out of the address.
+function dropLink() {
+  setTestValue("city", null);
+  setTestValue("near", null);
+}
+
+async function findLinkPlaceTwice(name) {
+  const near = getTestValue("near");
   try {
-    return await findCity(name);
+    return await findLinkPlace(name, near);
   } catch {
     await new Promise((resolve) => setTimeout(resolve, LINK_RETRY_MS));
-    return findCity(name);
+    return findLinkPlace(name, near);
   }
 }
 
@@ -325,7 +342,7 @@ async function showCityFromAddress() {
   let reason = NOT_FOUND;
   let city = null;
   try {
-    city = await findCityTwice(name);
+    city = await findLinkPlaceTwice(name);
   } catch {
     reason = NO_ANSWER;
   }

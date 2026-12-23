@@ -17,6 +17,32 @@ useTestPage((newPage) => {
   page = newPage;
 });
 
+describe("the title when the time or the weather is a picked one", () => {
+  const isSaid = (state) => page.waitForSelector("#not-now", { state, timeout: 2000 });
+
+  it("says Not now, also after a pause, and one press goes back", async () => {
+    await openPage("?city=Oslo");
+    await isSaid("hidden");
+    await page.keyboard.press("ArrowRight");
+    await isSaid("visible");
+    await page.click("#not-now");
+    await isSaid("hidden");
+    assert.equal(await importInPage("/src/core/time.js", "return module.isRealTime()"), true);
+    await page.keyboard.press("Space");
+    await isSaid("visible");
+    await page.keyboard.press("0");
+    await isSaid("hidden");
+  });
+
+  it("leaves the way back to the menu while that is open", async () => {
+    await openPage("?city=Oslo&weather=snow");
+    await isSaid("visible");
+    await openMenu();
+    await isSaid("hidden");
+    assert.equal(await page.isVisible("#menu-now"), true);
+  });
+});
+
 // The hour slider is a loop: a drag or a key past an end goes on into the next day or the day before
 // (see hour-slider.js).
 describe("the hour slider as a loop", () => {
@@ -346,4 +372,56 @@ describe("the visitor's own style", () => {
     assert.match(await page.textContent("#clock-text"), /^15:4\d:\d\d$/);
     assert.match(await page.textContent("#weather-text"), /^Snow -3°C, wind \d+ km\/h$/);
   });
+});
+
+describe("a place in another time zone", () => {
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [1200, 700],
+    [1440, 900],
+  ]) {
+    it(`says how far its clock is, on the screen and off the other words, at ${width} x ${height}`, async () => {
+      await openPage("?land=flat", { viewport: { width, height }, timezoneId: "Europe/Oslo" });
+      const getBoxes = () =>
+        page.evaluate(() =>
+          ["clock", "place", "weather-line", "sound-button"].map((id) => {
+            const { left, top, right, bottom } = document
+              .getElementById(id)
+              .getBoundingClientRect();
+            return { left, top, right, bottom };
+          }),
+        );
+      const pick = (city) => importInPage("/src/ui/city-search.js", "module.pickCity(value)", city);
+      const NEPAL = { name: "Kathmandu", country: "Nepal", latitude: 27.7, longitude: 85.32 };
+      await pick({ ...NEPAL, timezone: "Europe/Oslo" });
+      await page.waitForTimeout(600);
+      assert.equal(await page.isVisible("#hours-ahead"), false);
+      const before = await getBoxes();
+      await pick({ ...NEPAL, timezone: "Asia/Kathmandu" });
+      await page.waitForSelector("#hours-ahead");
+      assert.match(await page.textContent("#hours-ahead"), /^[34]¾ hours ahead of you$/);
+      const others = await getBoxes();
+      assert.deepEqual(
+        others.map(({ left, top }) => [left, top]),
+        before.map(({ left, top }) => [left, top]),
+      );
+      const {
+        x,
+        y,
+        width: noteWidth,
+        height: noteHeight,
+      } = await page.locator("#hours-ahead").boundingBox();
+      assert.ok(x >= 0 && y >= 0 && x + noteWidth <= width && y + noteHeight <= height);
+      for (const other of others) {
+        const isApart =
+          x >= other.right ||
+          x + noteWidth <= other.left ||
+          y >= other.bottom ||
+          y + noteHeight <= other.top;
+        assert.ok(isApart, JSON.stringify({ x, y, noteWidth, noteHeight, other }));
+      }
+    });
+  }
 });

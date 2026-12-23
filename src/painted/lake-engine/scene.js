@@ -4,7 +4,6 @@
 
 import { makeBoat } from "./boat.js";
 import { getHour, makeColors } from "../engine/colors.js";
-import { getShifts } from "../engine/depth.js";
 import { makeField } from "./field.js";
 import { FADE_SECONDS } from "../engine/graphics.js";
 import { WIDTH, makeGrid } from "../engine/grid.js";
@@ -91,7 +90,7 @@ export async function makeScene(view, art, { quality, canvas }) {
     dress: "",
     fadeNumber: null,
     look: "",
-    shifts: "",
+    isLandShown: false,
     shadows: "",
     colorsMs: 0,
     shadowsMs: 0,
@@ -141,7 +140,7 @@ export async function makeScene(view, art, { quality, canvas }) {
     worn = round.season;
     round = null;
     screen.setNumbers("uWater", land.water.numbers, land.water.width);
-    Object.assign(last, { shifts: "", shadows: "" });
+    Object.assign(last, { isLandShown: false, shadows: "" });
     return true;
   }
 
@@ -168,26 +167,25 @@ export async function makeScene(view, art, { quality, canvas }) {
     return true;
   }
 
-  // The still land: for a moved camera, or when the shadows went on. Gives the light that throws them. isBusy: true
+  // The still land: in a new dress, or when the shadows went on. Gives the light that throws them. isBusy: true
   // when this frame did a lot already.
-  function updateLand({ sky }, shifts, isBusy) {
+  function updateLand({ sky }, isBusy) {
     const light = getShadowLight(sky, unit, view.horizon);
     const shadowPart = [Math.round(light.x / 3), Math.round(Math.log(light.height) * 24)].join(" ");
-    const shiftPart = [shifts.front, shifts.farShore, shifts.mountains, shifts.getRow(300)].join();
-    const isMoved = shiftPart !== last.shifts;
+    const isNewDress = !last.isLandShown;
     const isSoon = isBusy || performance.now() - last.shadowsMs < SHADOWS_EVERY_MS;
     const isNewShadow = shadowPart !== last.shadows && (last.shadows === "" || !isSoon);
-    last.shifts = shiftPart;
+    last.isLandShown = true;
     if (isNewShadow) {
       Object.assign(last, { shadows: shadowPart, shadowsMs: performance.now() });
       land.updateShadows(light);
     }
-    if (isMoved) {
-      screen.setNumbers("uFar", land.getFarLand(shifts), grid.stride);
+    if (isNewDress) {
+      screen.setNumbers("uFar", land.getFarLand(), grid.stride);
     }
-    if (isMoved || isNewShadow) {
-      land.placeNearLand(field, shifts, worn);
-      boat.update(shifts);
+    if (isNewDress || isNewShadow) {
+      land.placeNearLand(field, worn);
+      boat.update();
     }
     return light;
   }
@@ -198,8 +196,8 @@ export async function makeScene(view, art, { quality, canvas }) {
     return [x, y - lift * clamp((y - top) / (bottom - top))];
   }
 
-  function drawClouds(state, disc, shifts) {
-    const eye = { row: view.horizon, lens: LENS, middle: WIDTH / 2 + shifts.clouds / unit };
+  function drawClouds(state, disc) {
+    const eye = { row: view.horizon, lens: LENS, middle: WIDTH / 2 };
     screen.drawClouds(getCloudValues(state, hour, disc, eye), {
       isAtOnce: state.isCloudAtOnce || fade === 0,
       isQuick: state.isChanging,
@@ -207,12 +205,12 @@ export async function makeScene(view, art, { quality, canvas }) {
   }
 
   // The city on the far shore, or null.
-  function updateCity({ city, litWindows }, shifts) {
+  function updateCity({ city, litWindows }) {
     screen.setCity(city);
     const { left, foot, width, away, haze } = { ...view.city, ...city?.places[view.id] };
     return {
       uHasCity: city !== null,
-      uCityPlace: [left + shifts.farShore / unit, foot, width, away],
+      uCityPlace: [left, foot, width, away],
       uCityHaze: haze,
       uCityLit: litWindows,
       uCityCame: city?.came ?? 0,
@@ -229,7 +227,7 @@ export async function makeScene(view, art, { quality, canvas }) {
   //   normal wind. cloudTravel: the same for the clouds. realSeconds: how long the last frame was.
   // - aurora: how strong the northern lights are. strike: the lightning, { x, seed, fade, flash }, or null.
   // - city: { id, picture, mask }, see painted-city.js, or null. litWindows: how many of its windows are lit.
-  // - look: where the camera looks, from -1 (left) to 1. cut: the part of the picture that shows, in its pixels.
+  // - cut: the part of the picture that shows, in its pixels.
   function draw(state) {
     const { sky, weather, season, cut } = state;
     fade = state.isAtOnce ? 1 : Math.min(1, fade + state.realSeconds / FADE_SECONDS);
@@ -241,9 +239,8 @@ export async function makeScene(view, art, { quality, canvas }) {
     // Seconds of a day: small numbers, so the graphics card counts them right.
     const day = Math.floor(state.time / DAY_SECONDS);
     const time = state.time - day * DAY_SECONDS;
-    const shifts = getShifts(state.look, unit, view);
     const isBusy = updateColors(state);
-    const light = updateLand(state, shifts, isBusy);
+    const light = updateLand(state, isBusy);
     colors.cycle(hour, time);
     screen.setTable(colors.table, colors.cycled.from, colors.cycled.to);
     const discs = getDiscs(sky, getSkyPlace, {
@@ -251,7 +248,7 @@ export async function makeScene(view, art, { quality, canvas }) {
       moonRadius: MOON_RADIUS,
     });
     const disc = discs.uDisc;
-    drawClouds(state, disc, shifts);
+    drawClouds(state, disc);
     field.begin();
     const { rings, events, actors } = life.draw({
       time: state.time,
@@ -260,7 +257,6 @@ export async function makeScene(view, art, { quality, canvas }) {
       season,
       weather,
       light,
-      shifts,
       shows: makeShows(view.id),
     });
     screen.setNear(field.now, field.takeBoxes());
@@ -269,16 +265,15 @@ export async function makeScene(view, art, { quality, canvas }) {
       ...getSkyValues(state, hour),
       ...getStarValues(state, view, { row: view.horizon, pixels: unit }),
       uTime: time,
-      uWaterShift: [shifts.getRow(view.water.top), shifts.getRow(view.water.bottom)],
       ...discs,
       uMistAmount: getMistAmount(state, hour),
       uMistRows: view.mistRows,
-      ...getLamps(view.lamps, shifts, unit),
-      ...getPaths(view, disc, hour, shifts, unit),
+      ...getLamps(view.lamps),
+      ...getPaths(view, disc, hour),
       ...boatValues,
       uUnder: toLight(hour.water[2]),
       uRing: rings.filter(([, , age]) => age >= 0),
-      ...updateCity(state, shifts),
+      ...updateCity(state),
     });
     screen.draw(cut);
     return { hour, season, events, actors };

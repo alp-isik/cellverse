@@ -267,9 +267,9 @@ export function makeFigures(figures, unit, { horizon, path }) {
   }
 
   // Gives the place of the hand, or null. actor: { name, pose, x, foot, side, walked, lift, isCold, hasUmbrella }, in units.
-  function draw(field, actor, { isShaded, shift }) {
+  function draw(field, actor, { isShaded }) {
     const picture = getPicture(actor);
-    const x = Math.round(actor.x * unit) + shift;
+    const x = Math.round(actor.x * unit);
     const foot = Math.round(actor.foot * unit);
     const lift = (actor.lift ?? 0) * unit;
     const left = x + picture.left;
@@ -287,7 +287,7 @@ export function makeFigures(figures, unit, { horizon, path }) {
     const look = looks[actor.look ?? actor.name];
     const numbers = actor.isCold ? look.cold : look.warm[(actor.clothes ?? 0) % look.warm.length];
     const shades = Array.from({ length: picture.width }, (_, column) =>
-      isShaded(left + column - shift, foot),
+      isShaded(left + column, foot),
     );
     const { pixels } = picture;
     for (let i = 0; i < pixels.length; i += 4) {
@@ -301,7 +301,7 @@ export function makeFigures(figures, unit, { horizon, path }) {
     return hand;
   }
 
-  function drawShadow(field, actor, { light, shift }) {
+  function drawShadow(field, actor, { light }) {
     const picture = getPicture(actor);
     const x = Math.round(actor.x * unit);
     const foot = Math.round(actor.foot * unit);
@@ -315,17 +315,17 @@ export function makeFigures(figures, unit, { horizon, path }) {
     const bottom = field.still.length;
     if (light !== null) {
       const reach = 60 * unit;
-      field.mark(box.left + shift - reach, foot, box.width + 2 * reach, 60 * unit);
+      field.mark(box.left - reach, foot, box.width + 2 * reach, 60 * unit);
       castShadow(light, box, picture.isSolid, foot, Math.min(foot + 60 * unit, bottom), (px, py) =>
-        field.shade(px + shift, py, FAMILY.shadow),
+        field.shade(px, py, FAMILY.shadow),
       );
     }
     if (lift > 0) {
       return;
     }
     const radius = picture.width * 0.3;
-    field.mark(x + shift - radius - 2, foot - 4 * unit, 2 * radius + 4, 8 * unit);
-    castContact(x, foot, radius, (px, py) => field.shade(px + shift, py, FAMILY.contact));
+    field.mark(x - radius - 2, foot - 4 * unit, 2 * radius + 4, 8 * unit);
+    castContact(x, foot, radius, (px, py) => field.shade(px, py, FAMILY.contact));
   }
 
   // A dome of 6 panels over the head, on a thin handle down to the hand.

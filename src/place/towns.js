@@ -1,0 +1,78 @@
+// The towns of the world that a press on the globe can find: about 7300 from Natural Earth, with their country and time zone.
+// tools/globe/build-towns.py builds the list once, so the page asks no service. It is read at the first press.
+
+import { START_CITIES } from "./start-city.js";
+import { BIG_CITIES } from "../world/globe/big-cities.js";
+
+// The page gives up on the list after this long: the visitor waits for it.
+const ANSWER_MS = 8000;
+// A town wins over a nearer one that is much smaller: 10 times the people count as much as these pixels.
+const PIXELS_PER_TENFOLD = 1.5;
+
+const KNOWN_CITIES = [...START_CITIES, ...BIG_CITIES];
+
+let towns = null;
+
+// The fields of an answer of the city search (see geocoding.js). The zone of a few towns near a border is the one of a
+// neighbour, so the answer with the weather has the last word (hasGuessedZone, see world/weather/weather.js).
+function toCity(content, [name, code, latitude, longitude, zone, people]) {
+  return {
+    name,
+    country: content.countries[code],
+    country_code: code,
+    latitude,
+    longitude,
+    timezone: content.zones[zone],
+    population: people,
+    hasGuessedZone: true,
+  };
+}
+
+async function readTowns() {
+  const response = await fetch("globe/towns.json", { signal: AbortSignal.timeout(ANSWER_MS) });
+  if (!response.ok) {
+    throw new Error("The list of towns gave " + response.status);
+  }
+  const content = await response.json();
+  return content.towns.map((row) => toCity(content, row));
+}
+
+// The towns, the biggest first, or null when they do not come. The next press asks again.
+export async function loadTowns() {
+  towns ??= readTowns();
+  try {
+    return await towns;
+  } catch (error) {
+    console.warn("The towns could not be read:", error);
+    towns = null;
+    return null;
+  }
+}
+
+// The town that a press means, or null. getDistance: how far a town is from the press, in pixels. reach: the most of them.
+export function findMeantTown(allTowns, getDistance, reach) {
+  let best = null;
+  let bestScore = Infinity;
+  for (const town of allTowns) {
+    const distance = getDistance(town);
+    const score = distance - PIXELS_PER_TENFOLD * Math.log10(town.population + 1);
+    if (distance <= reach && score < bestScore) {
+      best = town;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+export function findNearestTown(allTowns, getDistance) {
+  return allTowns.reduce((best, town) => (getDistance(town) < getDistance(best) ? town : best));
+}
+
+// The same city as the globe and the menu know it, or the town itself.
+export function getKnownCity(town) {
+  return (
+    KNOWN_CITIES.find(
+      ({ name, country_code }) => name === town.name && country_code === town.country_code,
+    ) ?? town
+  );
+}

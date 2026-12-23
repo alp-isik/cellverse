@@ -154,7 +154,7 @@ export function makeCritters(unit) {
   }
 
   // The owl looks around in jumps, like owls do, with long rests. place: { x, y } of its feet, and foot of its tree.
-  function drawOwl(field, place, time, shift) {
+  function drawOwl(field, place, time) {
     const hoot = getHoot(time);
     const look = Math.floor(time / 3.7);
     const chance = getRandom(look, 83);
@@ -168,7 +168,7 @@ export function makeCritters(unit) {
     }
     // It swells when it hoots.
     const swell = hoot !== null && (hoot < 0.8 || hoot > 3) ? 1 : 0;
-    const x = Math.round(place.x * unit) - Math.round(6 / every) + shift;
+    const x = Math.round(place.x * unit) - Math.round(6 / every);
     const y = Math.round(place.y * unit);
     draw(field, OWL_BODY, x, y - Math.ceil(OWL_BODY.length / every), 1, place.foot);
     draw(
@@ -182,7 +182,7 @@ export function makeCritters(unit) {
   }
 
   // The squirrel runs in short dashes, and sits up between them.
-  function drawSquirrel(field, { seconds, seed }, { from, to, foot }, getShift) {
+  function drawSquirrel(field, { seconds, seed }, { from, to, foot }) {
     const side = getRandom(seed, 6) < 0.5 ? 1 : -1;
     const dash = Math.floor(seconds / 2.4);
     const into = Math.min(1, (seconds % 2.4) / 1.3);
@@ -204,7 +204,7 @@ export function makeCritters(unit) {
     draw(
       field,
       rows,
-      Math.round(x * unit) + getShift(row),
+      Math.round(x * unit),
       top,
       side * (isRunning || getRandom(seed, dash) < 0.7 ? 1 : -1),
       Math.floor(row),
@@ -212,14 +212,13 @@ export function makeCritters(unit) {
   }
 
   // The frog sits at the edge of the water for a while, and jumps in. Gives its ring.
-  function drawFrog(field, { seconds, seed }, { x, foot }, getShift) {
+  function drawFrog(field, { seconds, seed }, { x, foot }) {
     const wait = 9 + 9 * getRandom(seed, 7);
-    const shift = getShift(foot);
     if (seconds < wait) {
       draw(
         field,
         FROG.sit,
-        Math.round(x * unit) + shift,
+        Math.round(x * unit),
         Math.round(foot * unit) - Math.ceil(FROG.sit.length / every),
         1,
         280,
@@ -234,7 +233,7 @@ export function makeCritters(unit) {
     draw(
       field,
       FROG.jump,
-      Math.round(at.x * unit) + shift,
+      Math.round(at.x * unit),
       Math.round(at.y * unit) - Math.ceil(FROG.jump.length / every),
       1,
       280,

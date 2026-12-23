@@ -60,10 +60,9 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
 
   // Draws the life of a moment, and gives the rings on the water: [x, y, age, strength].
   // now: { time (the world clock in seconds), clock (the hour of the day), hour (its light, see colors.js), season,
-  // weather, light (what throws the shadows), shifts }.
+  // weather, light (what throws the shadows) }.
   function draw(now) {
-    const { time, clock, hour, season, weather, light, shifts } = now;
-    const getShift = (row) => shifts.getRow(row);
+    const { time, clock, hour, season, weather, light } = now;
     const isRough = isRoughWeather(weather);
     visits.plan(time, {
       clock,
@@ -88,30 +87,30 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
     drawChimneySmoke(now);
     if (season.ice < 0.1 && now.shows("ducks")) {
       const feeding = now.shows("people") ? visits.getFeeding(time) : null;
-      rings.push(...waterLife.drawDucks(field, view.ducks, time, { feeding, getShift }));
+      rings.push(...waterLife.drawDucks(field, view.ducks, time, { feeding }));
     }
     rings.push(...drawBoat(now));
     const actors = now.shows("people")
       ? visits.getActors(time, { isCold: !season.isWarm, rain: weather.rain })
       : [];
-    rings.push(...drawActors(actors, hour.shadow > 0.05 ? light : null, getShift));
+    rings.push(...drawActors(actors, hour.shadow > 0.05 ? light : null));
     for (const event of events) {
-      rings.push(...drawEvent(event, shifts, getShift));
+      rings.push(...drawEvent(event));
     }
     if (view.owl && hour.night > 0.6 && !isRough) {
-      critters.drawOwl(field, view.owl, time, getShift(view.owl.foot));
+      critters.drawOwl(field, view.owl, time);
     }
     if (season.isWarm && hour.night > 0.3 && !isRough) {
-      drawFireflies(time, getShift);
+      drawFireflies(time);
     }
     if (season.leavesFall) {
-      drawLeaves(time, getShift, weather);
+      drawLeaves(time, weather);
     }
     return { rings, events, actors };
   }
 
   // More smoke in the evening and in the cold, less in the rain, and none on a warm day.
-  function drawChimneySmoke({ time, hour, season, weather, shifts }) {
+  function drawChimneySmoke({ time, hour, season, weather }) {
     if (!view.chimney || (season.isWarm && hour.lamp === 0)) {
       return;
     }
@@ -119,53 +118,52 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
     const amount = clamp(0.25 + 0.75 * step(hour.lamp, 0, 0.6) + cold - 0.5 * weather.rain);
     const getWindAt = (at) =>
       weather.side * getWind(view.chimney.x, at, weather.wind, weather.side);
-    drawSmoke(field, view.chimney, amount, time, getWindAt, unit, shifts.farShore);
+    drawSmoke(field, view.chimney, amount, time, getWindAt, unit);
   }
 
   // Draws one event of engine/moments.js. Gives its rings.
-  function drawEvent(event, shifts, getShift) {
+  function drawEvent(event) {
     if (event.id === "fish") {
-      return waterLife.drawFish(field, event, { ...view.water, ...view.fishWater }, getShift);
+      return waterLife.drawFish(field, event, { ...view.water, ...view.fishWater });
     }
     if (event.id === "frog") {
-      return critters.drawFrog(field, event, view.frog, getShift);
+      return critters.drawFrog(field, event, view.frog);
     }
     if (event.id === "gulls") {
-      birds.drawGulls(field, event, shifts.clouds);
+      birds.drawGulls(field, event);
     } else if (event.id === "squirrel") {
-      critters.drawSquirrel(field, event, view.squirrel, getShift);
+      critters.drawSquirrel(field, event, view.squirrel);
     } else if (event.id === "flock") {
-      birds.drawFlock(field, event, perched, getShift(perched.foot));
+      birds.drawFlock(field, event, perched);
     } else if (event.id === "bats") {
-      birds.drawBats(field, event, shifts.farShore);
+      birds.drawBats(field, event);
     }
     return [];
   }
 
   // The people and the dog: first all shadows, then all figures, then the leashes. Gives the rings of the bread.
-  function drawActors(actors, light, getShift) {
+  function drawActors(actors, light) {
     const rings = [];
     for (const actor of actors) {
-      figures.drawShadow(field, actor, { light, shift: getShift(actor.foot) });
+      figures.drawShadow(field, actor, { light });
     }
     const hands = new Map();
     for (const actor of actors) {
-      const shift = getShift(actor.foot);
-      hands.set(actor, figures.draw(field, actor, { isShaded: land.isShaded, shift }));
+      hands.set(actor, figures.draw(field, actor, { isShaded: land.isShaded }));
     }
     for (const actor of actors) {
       if (actor.owner && hands.get(actor) && hands.get(actor.owner)) {
         figures.drawLeash(field, hands.get(actor.owner), hands.get(actor), actor.foot);
       }
       if (actor.pose === "throw") {
-        rings.push(...drawCrumbs(actor, getShift(280)));
+        rings.push(...drawCrumbs(actor));
       }
     }
     return rings;
   }
 
   // Bread that flies from a hand to the water, and the rings where it lands.
-  function drawCrumbs({ x, foot, side, seconds }, shift) {
+  function drawCrumbs({ x, foot, side, seconds }) {
     const round = seconds % THROW_SECONDS;
     const flight = (round - 0.6) / 0.9;
     if (flight < 0 || round > 3.6) {
@@ -180,7 +178,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
         continue;
       }
       const from = { x: x + side * 12, y: foot - 21 };
-      const px = Math.round((from.x + (goal.x - from.x) * flight) * unit) + shift;
+      const px = Math.round((from.x + (goal.x - from.x) * flight) * unit);
       const bow = 14 * flight * (1 - flight);
       const py = Math.round((from.y + (goal.foot - from.y) * flight - bow) * unit);
       drawDot(px, py, getNumber(LAYER.falling, FALLING.crumb), foot);
@@ -197,11 +195,11 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
   }
 
   // Fireflies drift over the meadow. Each blinks at its own moment (see cycle in colors.js).
-  function drawFireflies(time, getShift) {
+  function drawFireflies(time) {
     for (let i = 0; i < FIREFLIES; i++) {
       const y = 290 + getRandom(i, 22) * 52 + 6 * Math.sin(time * 0.31 + i * 2);
       const own = getRandom(i, 21) * 640 + 14 * Math.sin(time * 0.19 + i);
-      const x = Math.round(own * unit) + getShift(y);
+      const x = Math.round(own * unit);
       const row = Math.round(y * unit);
       field.mark(x, row, 1, 1);
       field.put(x, row, getNumber(LAYER.lights, LIGHT.firefly + (i % FIREFLY_PHASES)), FRONT_FOOT);
@@ -209,7 +207,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
   }
 
   // Leaves let go of a tree, swing down with the wind and lie on the grass for a moment.
-  function drawLeaves(time, getShift, { wind, side }) {
+  function drawLeaves(time, { wind, side }) {
     view.crowns.forEach((crown, tree) => {
       for (let i = 0; i < crown.count; i++) {
         const seed = tree * 100 + i;
@@ -225,7 +223,7 @@ export function makeLife(view, { field, land, pieces, figures, layers, unit, dra
         const endY = crown.ground - 6 + getRandom(leaf, 45) * 24;
         const carried = getCarry(startX, born, Math.min(time, born + long), wind, side);
         const drift = side * 20 * fall + (60 * carried) / long + 5 * Math.sin(fall * 17 + i);
-        const x = Math.round((startX + drift) * unit) + getShift(crown.ground);
+        const x = Math.round((startX + drift) * unit);
         const y = Math.round((startY + (endY - startY) * fall) * unit);
         const color = FALLING.leaves + crown.color + (i % crown.colorCount);
         const face = fall < 1 ? Math.floor(fall * 34 + i) % 3 : 0;
