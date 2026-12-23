@@ -21,24 +21,27 @@ uniform float uFogMirror;
 // How calm the water is: 0 has short waves, 1 is the inner end of a fjord, with small slow ripples and a clear mirror.
 uniform float uCalm;
 
+// The mask at a place, and its pixel. A thin rope would be a dotted line in the water: what lies right of it shows there.
+vec4 maskPastRope(vec2 q, out ivec2 at) {
+  at = onArt(ivec2(q * uScale));
+  vec4 mask = maskAt(at);
+  if (int(mask.r * 255.0 + 0.5) != BARK) return mask;
+  at = onArt(ivec2((q + vec2(9.0, 0.0)) * uScale));
+  return maskAt(at);
+}
+
 // What a level mirror shows at a place, when the foot of the thing over it is this far up. push: how far the picture is
 // moved by waves or by rough stone. footAway: how far away that foot is. level: the row of the horizon of the mirror.
 vec3 mirroredAt(ivec2 p, vec2 u, float under, vec2 push, float footAway, float level) {
   vec2 q = vec2(u.x + push.x, max(0.0, u.y - 2.0 * under + push.y));
-  ivec2 at = onArt(ivec2(q * uScale));
-  vec4 mask = texelFetch(uMask, at, 0);
+  ivec2 at;
+  vec4 mask = maskPastRope(q, at);
   // Next to the thing and over it, the mirror shows what is far behind: that turns over at the horizon.
   float foot = depthOf(footAway);
-  // A thin rope would be a dotted line in the water. The hull behind it shows there.
-  if (int(mask.r * 255.0 + 0.5) == BARK) {
-    at = onArt(ivec2((q + vec2(9.0, 0.0)) * uScale));
-    mask = texelFetch(uMask, at, 0);
-  }
   // In calm water it is seen when a mirror shows other water in place of what is behind it.
   if (mask.g > foot + (uCalm > 0.0 ? 0.03 : 0.05) || uCalm > 0.0 && isFluid(int(mask.r * 255.0 + 0.5))) {
     q.y = max(0.0, 2.0 * level - u.y + push.y);
-    at = onArt(ivec2(q * uScale));
-    mask = texelFetch(uMask, at, 0);
+    mask = maskPastRope(q, at);
   }
   int kind = int(mask.r * 255.0 + 0.5);
   vec4 more = texelFetch(uMore, at, 0);

@@ -96,6 +96,20 @@ WINDOWS = [
 # of the picture.
 ROPES = [((746, 681), (931, 504)), ((883, 699), (1090, 406)), ((1307, 745), (1690, 170))]
 TOP = 78
+# The first one is as thin as the far quay behind it, and has its colors: its middle, and how many rows it has over and under it.
+FAR_ROPE = [
+    (733, 688),
+    (744, 682),
+    (794, 647),
+    (815, 630),
+    (840, 606),
+    (850, 597),
+    (870, 576),
+    (890, 553),
+]
+FAR_ROPE_ROWS = 5.5
+
+CRANE = [(462, 380), (650, 306), (674, 316), (570, 470), (570, 642), (462, 642)]
 
 
 def get_rope_share(x, y):
@@ -118,6 +132,8 @@ def describe(p):
     heads = [p.on_sheet(*head) for _, head, _, _ in LAMPS]
     glass = np.any([p.on_sheet(*shape) for _, _, shape, _ in LAMPS], 0) & (b > r + 8)
     sky = (np.abs(p.rgb - blue).max(-1) < 30) & (sheet_y < 622) & ~glass
+    # Steel is dark: what is light between its bars is the sky.
+    sky |= p.on_sheet(*CRANE) & (sheet_y < 617) & (p.light > 0.52) & (b > r + 8)
     floor = p.on_sheet(*FLOOR)
     greens = p.greens
     # What stands on the quay, with the row of its foot.
@@ -128,14 +144,21 @@ def describe(p):
     wood = (r > b + 22) | (p.light < 0.24)
     things.append((p.on_sheet((29, 662), (90, 662), (118, 700), (118, 742), (29, 742)) & wood, 738))
     things.append((p.on_sheet((235, 606), (348, 606), (348, 694), (235, 694)) & ~greens, 693))
-    things += [(p.on_sheet(*shape), foot) for shape, foot in BOLLARDS]
+    # The painted water around a bollard is no part of it.
+    things += [(p.on_sheet(*shape) & ~(b > r + 24), foot) for shape, foot in BOLLARDS]
     standing = np.any([mask for mask, _ in things], 0)
     rope = (r > 140) & (g > 128) & (b > 88) & (r > b + 14) & (r < g + 34)
     rope &= p.on_sheet((735, 700), (735, 660), (930, 490), (1536, 310), (1536, 460), (1330, 760))
     rope = clean(rope | (rope & standing), 3)
-    ship = (sheet_x > 805) & (sheet_y < np.interp(sheet_x, *zip(*WATER_LINE, strict=True)))
     bow = np.interp(sheet_y, *zip(*BOW, strict=True))
     behind = (sheet_y > 400) & (sheet_x < bow)
+    # Left of the bow the first rope lies before the trees, the far quay and the water. The second one starts lower.
+    before_quay = behind & (sheet_x > 732) & (sheet_x < 890)
+    off = np.abs(sheet_y - np.interp(sheet_x, *zip(*FAR_ROPE, strict=True)))
+    far_rope = before_quay & (off < FAR_ROPE_ROWS) & (r > b + 6) & (r > g - 6)
+    far_quay = behind & (sheet_x > 744) & (sheet_y < 630)
+    rope = (rope & ~far_quay) | (clean(far_rope, 3) & ~sky & ~standing)
+    ship = (sheet_x > 805) & (sheet_y < np.interp(sheet_x, *zip(*WATER_LINE, strict=True)))
     ship &= ~sky & ~behind & ~rope & ~((b > r + 24) & (sheet_y > 626))
     water = (b > r + 24) & (g > r + 6) & (sheet_y > 626) & ~floor & ~ship & ~standing & ~rope
     water = clean(water, 3) & ~standing & ~rope
@@ -145,7 +168,7 @@ def describe(p):
     curb = np.interp(sheet_x, [568, 743, 830, 1140, 1455], [636, 707, 742, 857, 945])
     floor = floor | (edge & (sheet_y > curb - 3) & (sheet_y < curb + 40))
     water |= edge & ~floor
-    crane = p.on_sheet((462, 380), (650, 306), (674, 316), (570, 470), (570, 642), (462, 642))
+    crane = p.on_sheet(*CRANE)
     crane &= ~sky & ~greens & (((sheet_y < 617) & (p.light < 0.5)) | (sheet_y > 627))
     shore = (sheet_y > 540) & (sheet_x > 330) & (sheet_x < 940) & ~ship & ~sky & ~water & ~floor
     shore &= ~crane & ~standing & ~rope
@@ -159,7 +182,7 @@ def describe(p):
     p.set(roofs, 'built')
     p.snow_late[roofs] = -0.4
     p.set(ship | rope | standing | crane, 'built')
-    hull = ship & p.on_sheet(*HULL)
+    hull = ship & (p.on_sheet(*HULL) | (sheet_y > 400))
     # Snow does not stay on steel that leans over.
     p.snow_late[hull] = 1
     p.snow_late[rope] = -0.2
@@ -194,13 +217,18 @@ def describe(p):
     p.measure_mirror(
         floor | (floor & greens), water, widen(rope | (standing & (sheet_x > 690)), 3), HORIZON
     )
+    # The first rope hides a part of the foot of the far quay.
+    before_shore = water & (sheet_x > 744) & (sheet_x < 860)
+    p.sway[before_shore] = np.clip((sheet_y - 627)[before_shore] / unit / MIRROR_UNITS, 0, 1)
     # A rope hides a part of the line where the ship lies in the water.
     beside = water & (sheet_x > 965)
     p.sway[beside] = np.clip((sheet_y - keel)[beside] / unit / MIRROR_UNITS, 0, 1)
     # The ship floats, and takes its ropes along: how much of its way each part goes.
     # Its dark outline goes with it, or a thin line would stay where it was.
-    outline = widen(ship, 6) & ~(
-        ship | sky | floor | water | standing | rope | (shore & (p.light > 0.3))
+    outline = (
+        widen(ship, 6)
+        & ~greens
+        & ~(ship | sky | floor | water | standing | rope | (shore & (p.light > 0.3)))
     )
     p.set(outline, 'built')
     p.away[outline] = get_away(np.interp(sheet_x, *zip(*WATER_LINE, strict=True)))[outline]
