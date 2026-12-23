@@ -4,9 +4,9 @@
 
 const fs = require("fs");
 const path = require("path");
+const { VIEWS_DIR, getViewNames } = require("../painted-views.js");
 const { newTestPage, startChrome, startTestServer } = require("../test-browser.js");
 
-const VIEWS_DIR = path.resolve(__dirname, "../../src/painted/views");
 // Twice the size in the menu, for a sharp screen.
 const SIZE = { width: 192, height: 108 };
 const LIGHT = "season=summer&hour=11&weather=clear&menu=off&quality=fine&webgl=software";
@@ -35,7 +35,7 @@ async function takeSmallPicture(browser, url, view) {
 
 async function main() {
   const names = process.argv.slice(2);
-  const views = names.length > 0 ? names : fs.readdirSync(VIEWS_DIR);
+  const views = names.length > 0 ? names : getViewNames();
   const server = await startTestServer();
   const browser = await startChrome();
   try {

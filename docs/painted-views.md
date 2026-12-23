@@ -114,7 +114,7 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 
 ## 6. Check it
 
-- Add the view to `getPaintedCases` in `tools/screenshots/take-screenshots.js` and to `tools/speed/time-frames.js`.
+- A new view gets one plain case in the screenshot and the speed tool by itself. Add the hours, seasons and weather that change it to `getPaintedCases` in `tools/screenshots/take-screenshots.js`, and its slowest moment to `tools/speed/time-frames.js`.
 - `node tools/screenshots/take-screenshots.js after painted-<view>` takes its pictures, and `npm run speed -- --slow --only=<view>` the time of a frame on a slow processor.
 - `node tools/world-check/film.js films.json <folder>` films it and finds jumps, and `still.js` there takes one picture of a real place and moment.
 - `?view=<view>` shows it at every place. Look at 4 hours, all seasons, rain, fog, snow and an upright phone. Zoom in 2 times: feet on the ground, no hard lines in the mist, light from one side.

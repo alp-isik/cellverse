@@ -3,9 +3,9 @@
 // at that many seconds of its timeline, zoomed into the place, for example ?transition=1.33 for the
 // scene half faded in over the globe (see globe-transition.js). The way out shows the same picture at
 // the same point. ?keys= presses keys for the menu, for example ?keys=3,ArrowRight. ?click=
-// clicks buttons by id after the keys, for example ?click=about-button. ?skyline shows the skyline of
-// a big city, without the network. ?skyline=FR/Paris gives the
-// country code and the name, so it shows the painted skyline of that city.
+// clicks buttons by id after the keys, for example ?click=about-button. ?skyline makes the place
+// a big city, without the network. ?skyline=FR/Paris gives the country code and the name. Its painted skyline shows only with
+// its place on the globe: ?at= (see below).
 // ?place=TR/Göreme&province=Nevşehir Province&population=2000 shows any place, also a small one, with
 // its province (admin1 in the geocoding answer). ?globe shows the Globe view, after its world map has
 // loaded. ?date= (see freeze.js) is the date the page shows, also with ?season=, which moves the date

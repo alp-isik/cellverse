@@ -10,6 +10,7 @@
 // shows: from the press until the new scene is on the screen. fine: until all of its art is. Times are in ms. longest: the
 // longest task, in which the page answers nobody. The other columns are the work between the press and the fine picture.
 
+const { getSceneOrder } = require("../painted-views.js");
 const { startChrome } = require("../test-browser.js");
 const {
   SLOW_4G,
@@ -42,7 +43,8 @@ const FAST_MS = 250;
 const MOST_MS = 60000;
 
 // Runs in the page before its own code: it counts what the change is made of.
-function watchPage(place) {
+// scenes: the ids of the scenes of the city, in the order of the arrows, to know which one a number means.
+function watchPage({ place, scenes }) {
   localStorage.setItem("digitalClockPlace", JSON.stringify(place));
   const work = { load: 0, decode: 0, compile: 0, send: 0, draw: 0, tasks: [] };
   window.sceneWork = work;
@@ -150,15 +152,12 @@ function watchPage(place) {
     );
     return { ...times, longest, ...parts };
   };
-  // The order of the scenes of Oslo (src/painted/cities/cities.js), to know which one a number means.
-  const SCENES =
-    "ekeberg holmenkollen sognsvann dyna akerselva bjorvika karljohan damstredet akerbrygge";
-  window.isSceneOf = (text, view) => SCENES.split(" ")[parseInt(text) - 1] === view;
+  window.isSceneOf = (text, view) => scenes[parseInt(text) - 1] === view;
 }
 
 async function openPage(context, address, isPhone) {
   const page = await context.newPage();
-  await page.addInitScript(watchPage, OSLO);
+  await page.addInitScript(watchPage, { place: OSLO, scenes: await getSceneOrder("Oslo") });
   page.on("pageerror", (error) => console.log("   error: " + error.message));
   const devTools = await context.newCDPSession(page);
   await answerOutside(devTools);

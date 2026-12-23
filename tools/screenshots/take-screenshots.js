@@ -11,6 +11,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { getCasesOfNewViews } = require("../painted-views.js");
 const { startTestServer, startChrome, newTestContext } = require("../test-browser.js");
 
 // The US cases need a time zone with no country, so the browser language (en-US) gives the style
@@ -70,7 +71,8 @@ function getPaintedCases() {
   add("savanna-dry-dusk", { ...savanna, date: dry, hour: 16.9, seconds: 60 });
   add("savanna-between", { ...savanna, date: "2026-10-20", hour: 12, seconds: 150 });
   add("savanna-pixel", { ...savanna, date: dry, hour: 13, quality: "pixel" });
-  add("savanna-nairobi", { ...inKenya, date: dry, hour: 15, skyline: "KE/Nairobi" });
+  const nairobi = { skyline: "KE/Nairobi", at: "-1.28,36.82", zone: "Africa/Nairobi" };
+  add("savanna-nairobi", { ...inKenya, ...nairobi, date: dry, hour: 15 });
   const rice = { view: "rice", climate: "wetdry" };
   add("rice-wet", { ...rice, date: wet, hour: 10 });
   add("rice-wet-dawn", { ...rice, date: wet, hour: 6.3 });
@@ -94,10 +96,10 @@ function getPaintedCases() {
   add("hills-rain", { ...hills, date: "2026-12-10", hour: 13, weather: "rain" });
   add("hills-fog", { ...hills, date: "2026-02-10", hour: 9.5, weather: "fog" });
   add("hills-pixel", { ...hills, date: "2026-07-25", hour: 13, quality: "pixel" });
-  add("hills-izmir", { ...olives, date: "2026-06-10", hour: 18, skyline: "TR/Izmir" });
-  // Manaus has high water in May and sandbanks in October. Each land has its own animals.
-  const forest = { view: "rainforest", climate: "amazon" };
-  const jungle = { ...forest, place: "BR/Tefe", population: 59000 };
+  const izmir = { skyline: "TR/Izmir", at: "38.42,27.14", zone: "Europe/Istanbul" };
+  add("hills-izmir", { ...olives, ...izmir, date: "2026-06-10", hour: 18 });
+  // Manaus has high water in May and sandbanks in October.
+  const jungle = { view: "rainforest", climate: "amazon", place: "BR/Tefe", population: 59000 };
   const amazon = { ...jungle, at: "-3.1,-60.02", zone: "America/Manaus" };
   const congo = { ...jungle, at: "0.52,25.2", zone: "Africa/Lubumbashi" };
   const borneo = { ...jungle, at: "1.55,110.34", zone: "Asia/Kuching" };
@@ -114,7 +116,6 @@ function getPaintedCases() {
   add("rainforest-congo", { ...congo, date: high, hour: 9, seconds: 60 });
   add("rainforest-congo-bats", { ...congo, date: high, hour: 18.6, seconds: 60 });
   add("rainforest-borneo", { ...borneo, date: high, hour: 16, seconds: 200 });
-  add("rainforest-manaus", { ...forest, date: high, hour: 20, skyline: "BR/Manaus" });
   // The desert looks nearly the same all year. Al Kharj is a small town, Cairo has a skyline.
   const dunes = { view: "desert", climate: "desert" };
   const oasis = { ...dunes, at: "24.1,47.3", zone: "Asia/Riyadh", place: "SA/Al Kharj" };
@@ -130,10 +131,16 @@ function getPaintedCases() {
   add("desert-fog", { ...oasis, date: "2026-01-10", hour: 9, weather: "fog" });
   add("desert-pixel", { ...oasis, date: "2026-10-10", hour: 13, quality: "pixel" });
   add("desert-arizona", { ...arizona, date: "2026-05-02", hour: 8, seconds: 110 });
-  add("desert-cairo", { ...dunes, date: "2026-04-24", hour: 10, skyline: "EG/Cairo" });
-  // The steppe: green in May, gold in August, and snow. Cihanbeyli is a small town, Ankara has a skyline.
-  const plain = { view: "steppe", climate: "steppe" };
-  const anatolia = { ...plain, at: "38.66,32.92", zone: "Europe/Istanbul", place: "TR/Cihanbeyli" };
+  const cairo = { skyline: "EG/Cairo", at: "30.06,31.25", zone: "Africa/Cairo" };
+  add("desert-cairo", { ...dunes, ...cairo, date: "2026-04-24", hour: 10 });
+  // The steppe: green in May, gold in August, and snow.
+  const anatolia = {
+    view: "steppe",
+    climate: "steppe",
+    at: "38.66,32.92",
+    zone: "Europe/Istanbul",
+    place: "TR/Cihanbeyli",
+  };
   const mongolia = {
     ...anatolia,
     climate: "coldsteppe",
@@ -153,7 +160,6 @@ function getPaintedCases() {
   add("steppe-pixel", { ...anatolia, date: "2026-07-05", hour: 13, quality: "pixel" });
   add("steppe-mongolia", { ...mongolia, date: "2026-07-12", hour: 18 });
   add("steppe-mongolia-winter", { ...mongolia, date: "2026-01-20", hour: 11 });
-  add("steppe-ankara", { ...plain, date: "2026-06-10", hour: 12, skyline: "TR/Ankara" });
   // The high dry land, with the real climate of each place: green in February and bare in August in the Andes, green in
   // August and white in January in Tibet, and never green in Kashgar.
   const pass = { view: "highland", population: 5000 };
@@ -173,7 +179,6 @@ function getPaintedCases() {
   add("highland-tibet-winter", { ...tibet, date: "2026-01-15", hour: 13 });
   add("highland-tibet-snow", { ...tibet, date: "2026-11-15", hour: 11, weather: "snow" });
   add("highland-kashgar", { ...oasisTown, date: "2026-05-10", hour: 15 });
-  add("highland-la-paz", { ...puna, date: "2026-06-10", hour: 20, skyline: "BO/La Paz" });
   // The tundra near both poles, with the real climate, water and sun of each place.
   const coast = { view: "tundra", population: 5000 };
   const nuuk = { ...coast, at: "64.18,-51.72", zone: "America/Nuuk", place: "GL/Nuuk" };
@@ -190,7 +195,7 @@ function getPaintedCases() {
     place: "US/Utqiagvik",
   };
   const casey = { ...coast, at: "-66.28,110.53", zone: "Antarctica/Casey", place: "AQ/Casey" };
-  const norilsk = { view: "tundra", at: "69.35,88.2", zone: "Asia/Krasnoyarsk" };
+  const norilsk = { ...coast, at: "69.35,88.2", zone: "Asia/Krasnoyarsk", place: "RU/Norilsk" };
   add("tundra-summer", { ...nuuk, date: "2026-07-10", hour: 13 });
   add("tundra-white-night", { ...nuuk, date: "2026-06-15", hour: 0.5 });
   add("tundra-autumn", { ...nuuk, date: "2026-09-05", hour: 16 });
@@ -206,7 +211,7 @@ function getPaintedCases() {
   add("tundra-snow", { ...alaska, date: "2026-03-10", hour: 13, weather: "snow", wind: 35 });
   add("tundra-antarctica", { ...casey, date: "2026-01-10", hour: 11, seconds: 13 });
   add("tundra-southern-lights", { ...casey, date: "2026-07-20", hour: 22 });
-  add("tundra-norilsk", { ...norilsk, date: "2026-08-20", hour: 15, skyline: "RU/Norilsk" });
+  add("tundra-norilsk", { ...norilsk, date: "2026-08-20", hour: 15 });
   // London has 2 views: the river in the evening, at night, in rain and fog, and the hill on clear days and in snow.
   const london = { at: "51.509,-0.126", zone: "Europe/London", place: "GB/London" };
   const river = { ...london, population: 8900000, view: "thames" };
@@ -338,7 +343,8 @@ function getPaintedCases() {
   add("frozen-lake", { view: "lake", season: "winter", hour: 12, land: "hills" });
   add("mild-winter", { view: "lake", season: "winter", hour: 12, climate: "wet" });
   add("quality-pixel", { view: "lake", season: "autumn", hour: 12, quality: "pixel" });
-  add("skyline-tokyo", { view: "lake", season: "autumn", hour: 23, skyline: "JP/Tokyo" });
+  const tokyo = { skyline: "JP/Tokyo", at: "35.69,139.69", zone: "Asia/Tokyo" };
+  add("skyline-tokyo", { ...tokyo, view: "lake", season: "autumn", hour: 23 });
   // The sky over a place with no painting: by day, at sunset, a dark night with its stars, rain, and northern lights.
   const town = { view: "sky", skyline: "", season: "summer" };
   add("sky-day", { ...town, hour: 13 });
@@ -358,7 +364,6 @@ function getPaintedCases() {
   add("globe-night", { globe: "", hour: 0.5 });
   add("globe-winter", { globe: "", hour: 9, date: "2027-01-10" });
   add("globe-fade", { view: "lake", season: "winter", hour: 12, transition: 1.33 });
-  add("people", { view: "lake", season: "autumn", hour: 13, seconds: 700 });
   cases.push({
     name: "painted-phone-upright",
     size: "390,844",
@@ -369,7 +374,7 @@ function getPaintedCases() {
       weather: "clear",
     },
   });
-  return cases;
+  return [...cases, ...getCasesOfNewViews(cases)];
 }
 
 // The page around the picture: the menu, the title, the icons and the globe, on a desktop, a phone and a tablet.

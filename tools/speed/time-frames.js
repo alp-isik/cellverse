@@ -9,6 +9,7 @@
 // Playwright drives the installed Chrome (see ../test-browser.js).
 
 const path = require("path");
+const { getCasesOfNewViews } = require("../painted-views.js");
 const { newTestPage, startTestServer, startChrome } = require("../test-browser.js");
 
 // With --slow, Chrome runs the page as on a processor this many times slower.
@@ -36,7 +37,7 @@ const CASES = [
   { name: "autumn night", values: { season: "autumn", hour: 23 } },
   { name: "winter rain", values: { season: "winter", hour: 13, weather: "rain" } },
   { name: "winter snow", values: { season: "winter", hour: 13, weather: "snow" } },
-  { name: "city at night", values: { season: "autumn", hour: 22, skyline: "" } },
+  { name: "city at night", values: { at: "35.69,139.69", season: "autumn", hour: 22 } },
   { name: "slow drift", values: { season: "autumn", hour: 13, camera: "drift" } },
   { name: "fast dusk", values: { season: "autumn", hour: 17, minutes: 2 } },
   { name: "new season", values: { season: "autumn", hour: 13, newSeason: "winter" } },
@@ -143,6 +144,7 @@ const CASES = [
     values: { view: "ekeberg", date: "2026-01-14", hour: 12, weather: "snow" },
   },
 ].map(({ name, values }) => ({ name, values: { view: "lake", ...values } }));
+CASES.push(...getCasesOfNewViews(CASES));
 
 const NO_CARD_CASES = [
   { name: "sky day", values: { hour: 13 } },
