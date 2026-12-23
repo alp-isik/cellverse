@@ -209,15 +209,12 @@ describe("the city search", () => {
   }
 
   it("goes to a city and back home, and says You are here at home", async () => {
-    await page.route(/bigdatacloud/, (route) =>
-      route.fulfill({
-        contentType: "application/json",
-        body: JSON.stringify({ city: "Bergen", countryName: "Norway", countryCode: "NO" }),
-      }),
-    );
-    await page.evaluate(() =>
-      localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}'),
-    );
+    await page.evaluate(() => {
+      localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}');
+      // A saved place has its saved name: BigDataCloud is asked only for a location that the browser has just given.
+      const name = { name: "Bergen", countryName: "Norway", countryCode: "NO" };
+      localStorage.setItem("pixel-window place names", JSON.stringify({ "60.39,5.32": name }));
+    });
     await page.reload();
     await answerSearch([TOKYO]);
     await page.waitForFunction(

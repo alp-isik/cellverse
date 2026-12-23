@@ -119,8 +119,9 @@ export async function findCity(name, countryCode = "") {
 }
 
 // The answers of BigDataCloud are saved in the browser (localStorage), one per rounded place. Its fair use
-// policy allows a call only for the location the browser has just given, not for a saved one. The location
-// is saved in place.js, so on the next visit the name comes from here, and BigDataCloud is not asked again.
+// policy allows a call only for the location the browser has just given, not for a saved one, and blocks an address that does
+// not keep to it. The location is saved in place.js, so on the next visit the name comes from here (readPlaceName), and
+// BigDataCloud is not asked again.
 const SAVED_PLACE_NAMES_KEY = "pixel-window place names";
 
 // Returns the saved answers by place, like { "59.91,10.75": { name, countryName, countryCode } }.
@@ -146,14 +147,23 @@ function savePlaceName(placeKey, placeName) {
   saveJson(SAVED_PLACE_NAMES_KEY, savedNames);
 }
 
-// Asks BigDataCloud for the name of the place at these coordinates, once per place (see above). Returns
-// { name, countryName, countryCode }, or null when the place has no name (for example out at sea).
-// The coordinates are rounded to about 1 km, like for the weather, so the exact place is not sent.
-export async function findPlaceName(latitude, longitude) {
+// The saved name of the place at these coordinates, as findPlaceName gives it, or undefined when it is not saved.
+export function readPlaceName(latitude, longitude) {
   const placeKey = getPlaceKey(latitude, longitude);
   const savedNames = readSavedPlaceNames();
   if (Object.hasOwn(savedNames, placeKey) && isSavedPlaceName(savedNames[placeKey])) {
     return savedNames[placeKey];
+  }
+  return undefined;
+}
+
+// Asks BigDataCloud for the name of the place at these coordinates, once per place. Only for the location that the browser has
+// just given (see above). Returns { name, countryName, countryCode }, or null when the place has no name (for example out at sea).
+// The coordinates are rounded to about 1 km, like for the weather, so the exact place is not sent.
+export async function findPlaceName(latitude, longitude) {
+  const savedName = readPlaceName(latitude, longitude);
+  if (savedName !== undefined) {
+    return savedName;
   }
 
   const params = new URLSearchParams({
@@ -177,7 +187,7 @@ export async function findPlaceName(latitude, longitude) {
   if (typeof name === "string" && name !== "") {
     placeName = { name: name, countryName: answer.countryName, countryCode: answer.countryCode };
   }
-  savePlaceName(placeKey, placeName);
+  savePlaceName(getPlaceKey(latitude, longitude), placeName);
   return placeName;
 }
 
