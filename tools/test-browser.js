@@ -31,8 +31,8 @@ async function startTestServer(testScriptFile) {
   const server = await createServer({
     root: PROJECT_DIR,
     logLevel: "error",
-    // No reload while a test runs.
-    server: { hmr: false },
+    // No reload while a test runs, so no watch over the files: with many of them, its start holds up the first page for 25 seconds.
+    server: { hmr: false, watch: null },
     plugins,
   });
   await server.listen();
