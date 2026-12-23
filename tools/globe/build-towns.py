@@ -6,7 +6,8 @@ so a town has the same scene and weather when it is searched and when it is pres
 into tools/globe/data/ (see tools/globe/README.md). The page never reads them.
 
 The file holds { countries: {code: name}, zones: [name], towns: [[name, country code, latitude,
-longitude, place of the zone in zones, people]] }, the biggest town first.
+longitude, place of the zone in zones, people, people with the suburbs]] }, the biggest town first. The
+last number is the one of Natural Earth: a press between twin cities means the main one.
 
 About 1 of 17 towns is not in GeoNames under its name or its id, and keeps what Natural Earth says. When its time
 zone is missing there, or is one of another country, it gets the zone of the nearest town of its country
@@ -122,6 +123,7 @@ def read_towns(path):
                 'longitude': round(values['LONGITUDE'], DEGREES_DECIMALS),
                 'zone': STATION_ZONES.get(values['NAME'], values['TIMEZONE']),
                 'people': max(0, values['POP_MAX']),
+                'people_with_suburbs': max(0, values['POP_MAX']),
                 'geonames_id': values['GEONAMESID'],
             }
         )
@@ -246,9 +248,9 @@ def repair_zones(towns, zone_countries):
 
 def main():
     towns, countries = read_towns(SOURCE)
+    towns.sort(key=lambda town: (-town['people_with_suburbs'], town['name'], town['latitude']))
     towns = take_geonames(towns, read_geonames(GEONAMES))
     repair_zones(towns, read_zone_countries())
-    towns.sort(key=lambda town: (-town['people'], town['name'], town['latitude']))
     zones = sorted({town['zone'] for town in towns})
     rows = [
         [
@@ -258,6 +260,7 @@ def main():
             town['longitude'],
             zones.index(town['zone']),
             town['people'],
+            town['people_with_suburbs'],
         ]
         for town in towns
     ]

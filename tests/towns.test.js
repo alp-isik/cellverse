@@ -39,9 +39,9 @@ it("asks for the list again after a failure, and then keeps it", async () => {
   }
 });
 
-const near = { name: "Village", country_code: "XX", population: 1000, pixels: 5 };
-const big = { name: "Big city", country_code: "XX", population: 5000000, pixels: 9 };
-const far = { name: "Far city", country_code: "XX", population: 20000000, pixels: 17 };
+const near = { name: "Village", country_code: "XX", peopleWithSuburbs: 1000, pixels: 5 };
+const big = { name: "Big city", country_code: "XX", peopleWithSuburbs: 5000000, pixels: 9 };
+const far = { name: "Far city", country_code: "XX", peopleWithSuburbs: 20000000, pixels: 17 };
 const getPixels = ({ pixels }) => pixels;
 
 it("means the big town when it is only a few pixels farther, and never one out of reach", () => {

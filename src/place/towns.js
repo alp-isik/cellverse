@@ -13,9 +13,10 @@ const KNOWN_CITIES = [...START_CITIES, ...BIG_CITIES];
 
 let towns = null;
 
-// The fields of an answer of the city search (see geocoding.js). The zone of a few towns near a border is the one of a
-// neighbour, so the answer with the weather has the last word (hasGuessedZone, see world/weather/weather.js).
-function toCity(content, [name, code, latitude, longitude, zone, people]) {
+// The fields of an answer of the city search (see geocoding.js), and the people with the suburbs, for findMeantTown: a press
+// between twin cities means the main one. The zone of a few towns near a border is the one of a neighbour, so the answer
+// with the weather has the last word (hasGuessedZone, see world/weather/weather.js).
+function toCity(content, [name, code, latitude, longitude, zone, people, withSuburbs]) {
   return {
     name,
     country: content.countries[code],
@@ -24,6 +25,7 @@ function toCity(content, [name, code, latitude, longitude, zone, people]) {
     longitude,
     timezone: content.zones[zone],
     population: people,
+    peopleWithSuburbs: withSuburbs,
     hasGuessedZone: true,
   };
 }
@@ -55,7 +57,7 @@ export function findMeantTown(allTowns, getDistance, reach) {
   let bestScore = Infinity;
   for (const town of allTowns) {
     const distance = getDistance(town);
-    const score = distance - PIXELS_PER_TENFOLD * Math.log10(town.population + 1);
+    const score = distance - PIXELS_PER_TENFOLD * Math.log10(town.peopleWithSuburbs + 1);
     if (distance <= reach && score < bestScore) {
       best = town;
       bestScore = score;
