@@ -42,12 +42,9 @@ describe("the dry hills", () => {
     expect(getNames(getEvening(NOVEMBER))).not.toContain("table");
   });
 
-  it("rests the sheep in the shade in the heat of July, and lets cicadas sing", () => {
+  it("rests the sheep in the shade in the heat of July", () => {
     const noon = watch({ when: JULY, clock: 13.5, minutes: 60, step: 4 });
     expect(getActs(noon, "sheep")).toContain("lie");
-    expect(noon.sounds.cicadas).toBeGreaterThan(0);
-    expect(watch({ when: NOVEMBER, clock: 14 }).sounds.cicadas).toBe(0);
-    expect(watch({ when: JULY, clock: 23 }).sounds.cicadas).toBe(0);
   });
 
   it("has storks, swallows and a hoopoe in spring, and none of them in November", () => {

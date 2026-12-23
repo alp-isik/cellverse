@@ -26,7 +26,8 @@
   font: var(--menu-font-size) / 1.35 var(--menu-font);
 }
 
-/* The menu button in the corner, and the globe button beside it (see ui/globe-button.js). */
+/* In the corner the menu button, then the sound button and the globe button (see ui/sound-button.js and
+   ui/globe-button.js). */
 .round-button {
   position: fixed;
   right: var(--corner-gap);
@@ -46,8 +47,17 @@
   display: none;
 }
 
-#globe-button {
+#sound-button {
   right: calc(var(--corner-gap) + 44px + 10px);
+}
+
+#globe-button {
+  right: calc(var(--corner-gap) + 2 * (44px + 10px));
+}
+
+#sound-button[aria-pressed="true"] .is-off,
+#sound-button[aria-pressed="false"] .is-on {
+  display: none;
 }
 
 #globe-button.goes-back .to-globe,
@@ -67,7 +77,7 @@
 /* The arrows through the scenes of a city (see ui/scene-switch.js), in one row with the round buttons. */
 #scene-switch {
   position: fixed;
-  right: calc(var(--corner-gap) + 2 * (44px + 10px));
+  right: calc(var(--corner-gap) + 3 * (44px + 10px));
   bottom: var(--corner-gap);
   z-index: 2;
   display: flex;

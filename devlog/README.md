@@ -10,6 +10,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The northern lights are patches with rays that jump up and fade.
 - When the weather service does not answer, the sky has the usual clouds of the month. The menu offers no snow in July.
 
+## 2026-12-22: Real sounds
+
+- Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.
+- Each view plays only what fits it, and nothing where no recording fits.
+- All of it is softer, and has its own button beside the menu button.
+
 ## 2026-12-22: One look
 
 - The old world that was drawn in code is gone, with its display modes like ASCII and Dots. Every place shows a painting or its real sky.

@@ -540,13 +540,6 @@ export function makeLife({ stage }) {
     },
   ];
 
-  // Cicadas sing all day, and loudest when the sun goes down.
-  function getCicadas({ time, clock, hour, weather }) {
-    const dusk = step(clock, 16.8, 17.8) * (1 - step(clock, 18.8, 19.8));
-    const swell = 0.4 + 0.6 * step(getNoise(time / 13, 7), 0.25, 0.5);
-    return (0.3 * (1 - hour.night) + 0.7 * dusk) * swell * (1 - 0.8 * weather.rain);
-  }
-
   function draw(now) {
     const { time, clock, hour, weather, getWind } = now;
     const isRough = weather.rain > 0.5 || weather.isStormy;
@@ -595,9 +588,7 @@ export function makeLife({ stage }) {
         uWisps: [getMist(now), 2.2],
       },
       sounds: {
-        water: { volume: 0.012, hertz: 420, deep: 0 },
         leaves: 0.8 + 0.2 * getWind(320),
-        cicadas: getCicadas(now),
       },
     };
   }

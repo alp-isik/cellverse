@@ -198,9 +198,8 @@ export async function makeSkyScene(view, art, { quality, canvas }) {
     gl.bindVertexArray(empty);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     shower.show(cut);
-    // Only the wind sounds there, and small waves far out when there is water.
-    const water = { volume: hasWater ? 0.02 + 0.03 * weather.wind : 0, hertz: 420 };
-    return { hour, season, sounds: { isSilentNight: true, water } };
+    // Only a soft wind and the rain sound there.
+    return { hour, season, sounds: { isSilentNight: true, leaves: 0.4 } };
   }
 
   return { draw, grid };

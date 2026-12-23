@@ -69,7 +69,7 @@ export function makeLife({ stage }) {
         uPostColor: [1, 0.84, 0.6],
         uPosts: LAMPS.map(({ x, foot, size }) => [x, foot, clamp(size)]),
       },
-      sounds: { leaves: 0.3 },
+      sounds: { isSilentNight: true, leaves: 0.3 },
     };
   }
 

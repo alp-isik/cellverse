@@ -470,7 +470,6 @@ export function makeLife({ stage, art, screen }) {
     drawLights(now);
     // The fall never stops, and it is loud.
     const roar = getNoise(time * 1.7, 4);
-    const water = { volume: 0.12 + 0.05 * roar, hertz: 620 + 380 * roar, deep: 0.12 };
     return {
       values: {
         uFall: [FALL.top, FALL.foot, FALL.speed, getFlow(now)],
@@ -478,7 +477,7 @@ export function makeLife({ stage, art, screen }) {
         uShade: getShade(now),
         uWisps: [getMorningMist(now), 4],
       },
-      sounds: { water, leaves: 0.35 },
+      sounds: { waterfall: 0.7 + 0.3 * roar, leaves: 0.35 },
     };
   }
 

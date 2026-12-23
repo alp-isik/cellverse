@@ -267,10 +267,9 @@ export function makeLife({ stage, art, screen }) {
     drawVisitors(now);
     const waveTime = getWaveTime(time % DAY_SECONDS, openSea);
     const wash = getWash(waveTime) * (0.25 + 0.75 * getSeaShare(openSea));
-    const water = { volume: 0.05 + 0.3 * wash, hertz: 420 + 900 * wash, deep: 0.08 + 0.3 * wash };
     return {
       values: { uSwell: getSwell(weather, openSea), uWaveTime: waveTime, uBigWave: bigWave },
-      sounds: { water, leaves: 0.25 },
+      sounds: { surf: 0.15 + 0.85 * wash, leaves: 0.25 },
     };
   }
 

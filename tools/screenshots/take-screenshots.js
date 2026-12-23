@@ -526,6 +526,8 @@ async function takeScreenshot(browser, testPageUrl, testCase, screenshotDir) {
   await page.evaluate(async () => {
     await document.fonts.ready;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    // The color of the title and the name of the scene fade in: they are at their end in the picture.
+    document.getAnimations().forEach((animation) => animation.finish());
   });
   await page.screenshot({ path: path.join(screenshotDir, testCase.name + ".png") });
   await context.close();
