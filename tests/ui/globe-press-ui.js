@@ -202,6 +202,17 @@ describe("a press on the globe", () => {
     assert.equal(await getLine(), "");
   });
 
+  it("says its line without the map of the land too", async () => {
+    await openWindow({ ...DESKTOP, timezoneId: "Europe/Oslo" });
+    await page.route(/\/globe\/world-map\.png/, (route) => route.abort());
+    await page.goto(getServerUrl() + "?globe&city=Oslo");
+    await page.waitForSelector("html.globe-shown");
+    await page.waitForTimeout(1000);
+    const { x, y } = await getSpot(KHARTOUM);
+    await page.mouse.click(x, y);
+    await waitForLine();
+  });
+
   it("stays on the globe for the open sea, a turn of the globe and a long press", async () => {
     await openGlobe(DESKTOP);
     const sea = await getSpot(ATLANTIC);

@@ -17,9 +17,10 @@ const LEAST_TO_VIEWER = 0.15;
 let isLineShown = false;
 let lastAsk = 0;
 
+// Without its map, like without a network, all counts as land: a press with no answer feels broken.
 function isLand({ latitude, longitude }) {
   const cells = getWorldMapCells();
-  return cells !== null && cells[getMapIndex(latitude, longitude)] >= FIRST_LAND;
+  return cells === null || cells[getMapIndex(latitude, longitude)] >= FIRST_LAND;
 }
 
 // point: a point of the page, { x, y }. The map of the land loads with the first press.

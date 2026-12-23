@@ -2,6 +2,14 @@
 
 How the app grew, the newest day first. It began as Pixel Window, was Cellverse from 2026-12-09, and becomes Postcard Earth.
 
+## 2026-12-23: Only the painted cities on the globe
+
+![The globe with a point and a name on each painted city, a line about land with no postcard, and Berlin under its real sky](images/painted-cities-only.jpg)
+
+- The globe has a point and a name only for the 7 cities with paintings of their own, also on a phone. A press on other land opens nothing, and says that there is no postcard from there yet.
+- A searched place with no painting shows its real sky, its time and its weather, and the title says it: "No postcard of Berlin yet." The far skylines are gone from every view.
+- Berlin comes in under 1 second after a search. Before, it took 4 to 5: the page first loaded a wrong painting, and the sky began only after the pick.
+
 ## 2026-12-23: New cities
 
 ![Tokyo in blossom, Istanbul at dusk, Paris and New York in autumn, Sydney at dusk, and New York in snow](images/new-cities.jpg)
