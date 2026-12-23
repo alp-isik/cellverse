@@ -82,6 +82,43 @@ describe("a season that the next place does not have", () => {
       latitude < 15 ? "summer" : Object.keys(YEAR).find((name) => YEAR[name].includes(month)),
     );
 
+  const SINGAPORE = {
+    name: "Singapore",
+    country: "Singapore",
+    latitude: 1.29,
+    longitude: 103.85,
+    timezone: "Asia/Singapore",
+  };
+
+  // It is winter time in Oslo now. The middle of its autumn has summer time, and the one of its winter not.
+  for (const season of ["autumn", "winter"]) {
+    it(`goes from a page of now, and the page is on now again (${season})`, async () => {
+      // Late in a second: each jump of the date leaves out the part of a second.
+      vi.useFakeTimers({ now: new Date("2026-12-23T11:00:00.950Z") });
+      vi.doMock("../src/place/climate.js", async (importOriginal) => ({
+        ...(await importOriginal()),
+        getPlaceSeasons: getSeasons,
+      }));
+      await import("../src/ui/menu/menu.js");
+      await import("../src/ui/not-now.js");
+      const time = await import("../src/core/time.js");
+      const { pickCity } = await import("../src/ui/city-search.js");
+      time.setShownTimeZone("Europe/Oslo");
+      pick(`[data-season="${season}"]`);
+      vi.advanceTimersByTime(990);
+      // A second jump to a season, like at a place whose winter has another middle month.
+      pick(`[data-season="${season}"]`);
+      vi.advanceTimersByTime(970);
+      expect(document.getElementById("not-now").hidden).toBe(false);
+      pickCity(SINGAPORE);
+      vi.advanceTimersByTime(600);
+      expect(time.isRealTime()).toBe(true);
+      expect(time.getCurrentHour(time.getPageTime())).toBeCloseTo(19, 2);
+      expect(document.getElementById("not-now").hidden).toBe(true);
+      vi.doUnmock("../src/place/climate.js");
+    });
+  }
+
   it("goes together with its date: the page shows today, at the same hour", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-23T11:00:00Z") });
     vi.doMock("../src/place/climate.js", async (importOriginal) => ({
@@ -97,13 +134,7 @@ describe("a season that the next place does not have", () => {
     const getDate = () => document.getElementById("menu-date").textContent;
     vi.advanceTimersByTime(300);
     expect(getDate()).toBe("Thu 15 January");
-    pickCity({
-      name: "Singapore",
-      country: "Singapore",
-      latitude: 1.29,
-      longitude: 103.85,
-      timezone: "Asia/Singapore",
-    });
+    pickCity(SINGAPORE);
     vi.advanceTimersByTime(300);
     expect(getDate()).toBe("Wed 23 December");
     // 12:00 in Oslo is 19:00 in Singapore.

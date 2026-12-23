@@ -33,6 +33,21 @@ describe("Now", () => {
     showTimeRow();
     expect(readLit()).toBe("day");
   });
+
+  // A new date leaves out the part of a second of the clock.
+  it("stays lit after many picks of a season", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-23T11:00:00.900Z") });
+    const time = await import("../src/core/time.js");
+    const { showTimeRow } = await import("../src/ui/menu/time-row.js");
+    const { setSeason } = await import("../src/ui/menu/season-row.js");
+    time.setShownTimeZone("Europe/Oslo");
+    for (const season of ["spring", "summer", "autumn", "winter", "spring", "summer"]) {
+      vi.setSystemTime(Date.now() + 900);
+      setSeason(season);
+      showTimeRow();
+      expect(document.querySelector("[data-jump][aria-pressed=true]").dataset.jump).toBe("now");
+    }
+  });
 });
 
 // The right times are worked out with the formula of the NOAA solar calculator, on the clock that counts after the change.

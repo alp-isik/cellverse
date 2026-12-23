@@ -2,6 +2,7 @@
 // place. A name alone is not enough: there are many cities called Paris. The own place is never in a link.
 
 import { isOnEarth } from "../core/checks.js";
+import { getDegreesApart } from "../core/math.js";
 import { findCities, getCoordinatesLabel } from "./geocoding.js";
 
 const MOST_CITIES = 10;
@@ -29,11 +30,6 @@ function readPoint(near) {
   return isOnEarth(latitude, longitude) ? { latitude, longitude } : null;
 }
 
-function getDistance(city, { latitude, longitude }) {
-  const east = (city.longitude - longitude) * Math.cos((latitude * Math.PI) / 180);
-  return Math.hypot(city.latitude - latitude, east);
-}
-
 // The place of a link, or null when there is none. name: the value of ?city=, near: the one of ?near=, or null. When no city of
 // that name is there, it is the land at that point, with its coordinates as the name.
 export async function findLinkPlace(name, near) {
@@ -43,8 +39,8 @@ export async function findLinkPlace(name, near) {
   if (point === null) {
     return cities[0] ?? null;
   }
-  const [nearest] = cities.sort((a, b) => getDistance(a, point) - getDistance(b, point));
-  if (nearest !== undefined && getDistance(nearest, point) <= NEAR_DEGREES) {
+  const [nearest] = cities.sort((a, b) => getDegreesApart(a, point) - getDegreesApart(b, point));
+  if (nearest !== undefined && getDegreesApart(nearest, point) <= NEAR_DEGREES) {
     return nearest;
   }
   const label = getCoordinatesLabel(point.latitude, point.longitude);

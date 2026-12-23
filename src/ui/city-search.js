@@ -9,17 +9,7 @@
 // reload goes back to the visitor's own place.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
-import {
-  getCurrentHour,
-  getPageTime,
-  getShownDate,
-  isHourOfNow,
-  isTimeMoved,
-  setPageTime,
-  setShownTimeZone,
-  startAtTestHour,
-  toShownTime,
-} from "../core/time.js";
+import { setLateTimeZone, setShownTimeZone } from "../core/time.js";
 import { findCities, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
 import { findLinkPlace } from "../place/share-link.js";
 import {
@@ -129,22 +119,10 @@ function showCity(city) {
   refreshWeather();
 }
 
-// Shows the city of a ?city= link. ?hour= is an hour there. What the visitor did with the time before the answer came goes first:
-// a picked date and hour stay as they are on the clock, and now stays now.
+// Shows the city of a ?city= link. Its answer can come late, after the visitor did something with the time.
 function showLinkCity(city) {
-  if (!isTimeMoved()) {
-    showCity(city);
-    startAtTestHour();
-    return;
-  }
-  if (isHourOfNow()) {
-    showCity(city);
-    return;
-  }
-  const hour = getCurrentHour(getPageTime());
-  const shown = toShownTime(getPageTime());
+  setLateTimeZone(city.timezone);
   showCity(city);
-  setPageTime(getShownDate(shown.getFullYear(), shown.getMonth(), shown.getDate(), hour));
 }
 
 // Goes back to the page's own place and its time zone, or to the visitor's place when it is another one (see home-button.js).
@@ -337,9 +315,9 @@ async function findLinkPlaceTwice(name) {
   }
 }
 
-// Opens the city from ?city= in the address, if there is one. If it does not come, the page stays on
-// its own place, and the search opens with the name and says why. What the visitor did while the answer was on its way goes
-// first: a picked city, the way home, or a search that is open.
+// Opens the city from ?city= in the address, if there is one. While the answer is slow, a line at the top says so. If the city does
+// not come, the page stays on its own place, and the search opens with the name and says why. What the visitor did while the answer
+// was on its way goes first: a picked city, the way home, or a search that is open.
 async function showCityFromAddress() {
   const name = getTestValue("city")?.trim().slice(0, MAX_NAME_LENGTH) ?? "";
   if (name === "") {

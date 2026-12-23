@@ -9,6 +9,14 @@ import {
   hasSavedPlace,
   place,
 } from "../src/place/place.js";
+import {
+  getCurrentHour,
+  getPageTime,
+  getShownUtcOffsetMinutes,
+  jumpToHour,
+  resetPageTime,
+  setShownTimeZone,
+} from "../src/core/time.js";
 
 const OSLO = { latitude: 59.91, longitude: 10.75 };
 
@@ -136,6 +144,75 @@ describe("findMissingPlaceName", () => {
     place.isSearchedCity = true;
     findMissingPlaceName();
     expect(fakeFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("the clock of the own place", () => {
+  const TOKYO = {
+    name: "Tokyo",
+    country: "Japan",
+    country_code: "JP",
+    latitude: 35.69,
+    longitude: 139.69,
+    timezone: "Asia/Tokyo",
+    population: 9733276,
+  };
+  const PORTLAND_IN_OREGON = {
+    name: "Portland",
+    country: "United States",
+    country_code: "US",
+    latitude: 45.52,
+    longitude: -122.68,
+    timezone: "America/Los_Angeles",
+    population: 652503,
+  };
+  const getOffset = () => getShownUtcOffsetMinutes(new Date());
+  const ownOffset = -new Date().getTimezoneOffset();
+
+  // The saved place of a visitor, with its saved name, and the answer of the city search for that name.
+  function savePlaceNear(name, countryCode, { latitude, longitude }, city) {
+    localStorage.setItem("digitalClockPlace", JSON.stringify({ latitude, longitude }));
+    const key = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+    localStorage.setItem(
+      "pixel-window place names",
+      JSON.stringify({ [key]: { name, countryName: city.country, countryCode } }),
+    );
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, json: async () => ({ results: [city] }) })),
+    );
+  }
+
+  afterEach(() => {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+    place.longitude = OSLO.longitude;
+    setShownTimeZone(null);
+    resetPageTime();
+  });
+
+  it("is the one of the place, not of a computer that is on a trip", async () => {
+    savePlaceNear("Tokyo", "JP", TOKYO, TOKYO);
+    askForRealLocation();
+    await vi.waitFor(() => expect(place.city?.name).toBe("Tokyo"));
+    expect(getOffset()).toBe(540);
+  });
+
+  it("keeps an hour that the visitor picked before the city was known", async () => {
+    savePlaceNear("Tokyo", "JP", TOKYO, TOKYO);
+    askForRealLocation();
+    jumpToHour(3);
+    await vi.waitFor(() => expect(getOffset()).toBe(540));
+    expect(getCurrentHour(getPageTime())).toBeCloseTo(3, 2);
+  });
+
+  // The search gives the biggest city of a name first.
+  it("stays the one of the computer when only a far city of the same name is found", async () => {
+    const maine = { latitude: 43.66, longitude: -70.26 };
+    savePlaceNear("Portland", "US", maine, PORTLAND_IN_OREGON);
+    askForRealLocation();
+    await vi.waitFor(() => expect(place.city?.name).toBe("Portland"));
+    expect(getOffset()).toBe(ownOffset);
   });
 });
 

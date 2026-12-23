@@ -1,6 +1,6 @@
 // Number tools: pseudoRandom for patterns that must stay the same in every frame, random numbers from a
-// fixed seed, a smooth easing curve, degrees to radians, and a value kept inside a range that goes
-// around.
+// fixed seed, a smooth easing curve, degrees to radians, a value kept inside a range that goes
+// around, and how far 2 places are from each other.
 
 // Returns a number from 0 to 1 that looks random, but is always the same for the same x and y.
 // Use it for patterns that must not change between frames.
@@ -21,4 +21,10 @@ export function wrap(value, length) {
 
 export function toRadians(degrees) {
   return (degrees * Math.PI) / 180;
+}
+
+// How far 2 places are from each other, in degrees of latitude: 1 is about 111 km. Only for places near each other.
+export function getDegreesApart(first, second) {
+  const east = (first.longitude - second.longitude) * Math.cos(toRadians(second.latitude));
+  return Math.hypot(first.latitude - second.latitude, east);
 }

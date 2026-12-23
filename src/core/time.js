@@ -88,19 +88,43 @@ const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
 
-// Sets the shown time zone. A missing time zone, or one the browser does not know, falls back to the
-// computer's own, so the clock keeps running.
-export function setShownTimeZone(timeZone) {
-  shownTimeZone = null;
+// The time zone, or null for a missing one and for one the browser does not know.
+function getKnownTimeZone(timeZone) {
   if (typeof timeZone !== "string") {
-    return;
+    return null;
   }
   try {
     // The browser throws a RangeError for a time zone it does not know.
     new Intl.DateTimeFormat("en-US", { timeZone: timeZone });
-    shownTimeZone = timeZone;
+    return timeZone;
   } catch {
-    // The computer's own time zone stays.
+    return null;
+  }
+}
+
+// Sets the shown time zone. A missing time zone, or one the browser does not know, falls back to the
+// computer's own, so the clock keeps running. The hour of now stays the hour of now, also on the date of a picked season: that
+// date can have summer time at one of the 2 places only.
+export function setShownTimeZone(timeZone) {
+  const wasHourOfNow = isHourOfNow();
+  shownTimeZone = getKnownTimeZone(timeZone);
+  if (wasHourOfNow && !isHourOfNow()) {
+    jumpToHour(getCurrentHour(new Date()));
+  }
+}
+
+// The same for a time zone that is known only some time after the page opened. ?hour= is an hour there. A date and an hour that
+// the visitor picked in the meantime stay as they are on the clock.
+export function setLateTimeZone(timeZone) {
+  const wasMoved = isTimeMoved();
+  const wasHourOfNow = isHourOfNow();
+  const hour = getCurrentHour(getPageTime());
+  const shown = toShownTime(getPageTime());
+  setShownTimeZone(timeZone);
+  if (!wasMoved) {
+    startAtTestHour();
+  } else if (!wasHourOfNow) {
+    setPageTime(getShownDate(shown.getFullYear(), shown.getMonth(), shown.getDate(), hour));
   }
 }
 

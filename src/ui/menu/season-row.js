@@ -7,6 +7,8 @@ import {
   getDateAtHour,
   getPageTime,
   getShownDate,
+  isHourOfNow,
+  resetPageTime,
   setPageTime,
   toShownTime,
 } from "../../core/time.js";
@@ -19,12 +21,14 @@ const seasonButtons = document.querySelectorAll("[data-season]");
 let seasonDateKey = "";
 
 // Moves the page date to the 15th of the middle month of a season at the place (see getMiddleMonthOfSeason in sun.js), at the
-// same time of day. Then the date in the menu belongs to the season.
+// same time of day. Then the date in the menu belongs to the season. The hour of now is read from the real clock: a jump leaves out
+// the part of a second, and after some jumps the page would no longer be at the hour of now.
 function jumpToSeasonDate(season) {
   const now = getPageTime();
+  const hour = getCurrentHour(isHourOfNow() ? new Date() : now);
   const year = toShownTime(now).getFullYear();
   const month = getMiddleMonthOfSeason(season);
-  setPageTime(getShownDate(year, month, 15, getCurrentHour(now)));
+  setPageTime(getShownDate(year, month, 15, hour));
   seasonDateKey = season + " " + month;
 }
 
@@ -52,11 +56,15 @@ export function setSeason(season) {
   showSeasonRow();
 }
 
-// A picked season that the place does not have, like winter after a search for Singapore, goes back to the real one, and its date
-// to the one of today, at the same hour.
+// A picked season that the place does not have, like winter after a flight to Singapore, goes back to the real one, and its date
+// to the one of today, at the same hour. At the hour of now, that is now.
 export function dropSeasonThePlaceLacks() {
   if (getTestValue("season") !== null && !placeHasSeason(getTestSeason())) {
     pickTestValue("season", null);
+    if (isHourOfNow()) {
+      resetPageTime();
+      return;
+    }
     setPageTime(getDateAtHour(new Date(), getCurrentHour(getPageTime())));
   }
 }

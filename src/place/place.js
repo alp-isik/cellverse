@@ -9,7 +9,8 @@ import {
   getCoordinatesLabel,
   readPlaceName,
 } from "./geocoding.js";
-import { setShownTimeZone } from "../core/time.js";
+import { getDegreesApart } from "../core/math.js";
+import { setLateTimeZone, setShownTimeZone } from "../core/time.js";
 import { readPlaceAnswer, readSavedPlace, saveDeclined, savePlace } from "./saved-place.js";
 import { getStartCity } from "./start-city.js";
 import { refreshWeather } from "../world/weather/weather.js";
@@ -50,10 +51,17 @@ export function isBigCity(city) {
   return false;
 }
 
-// The time zone of the page's own place: the one of the start city on a first visit, and null for the visitor's place, because that
-// has the time zone of the computer.
+// The city of the visitor's place is found by its name. One that is further away than this, in degrees, is another city with the
+// same name, like Portland in Oregon for the one in Maine, and can have another time.
+const SAME_CITY_DEGREES = 1;
+
+// The time zone of the page's own place: the one of its city, also when the computer is on a trip. null while the city is not known:
+// then the clock shows the time of the computer.
 export function getOwnTimeZone() {
-  return place.city === START_CITY ? START_CITY.timezone : null;
+  if (place.city === null || getDegreesApart(place.city, place) > SAME_CITY_DEGREES) {
+    return null;
+  }
+  return place.city.timezone;
 }
 
 // True when the browser keeps the visitor's own place. A "no" to the location question is no place.
@@ -134,6 +142,7 @@ async function lookUpRealPlaceName({ isJustGiven = false } = {}) {
     }
     place.name = getCityLabel(city);
     place.city = city;
+    setLateTimeZone(getOwnTimeZone());
   } catch {
     // No network: the place keeps the name it has, and the next weather refresh asks again.
     isPlaceNameMissing = !isPlaceLeft();
