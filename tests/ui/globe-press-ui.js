@@ -104,6 +104,84 @@ describe("a press on the globe", () => {
     assert.equal(minutes, 120);
   });
 
+  // Each place with the city that has a point beside it.
+  const PAIRS = [
+    [
+      ["Melbourne", [-37.81, 144.96]],
+      ["Sydney", [-33.87, 151.21]],
+    ],
+    [
+      ["Lisbon", [38.73, -9.15]],
+      ["Madrid", [40.42, -3.7]],
+    ],
+    [
+      ["Toronto", [43.71, -79.4]],
+      ["New York", [40.71, -74.01]],
+    ],
+    [
+      ["Cape Town", [-33.93, 18.42]],
+      ["Johannesburg", [-26.2, 28.04]],
+    ],
+    [
+      ["Auckland", [-36.85, 174.76]],
+      ["Sydney", [-33.87, 151.21]],
+    ],
+  ];
+
+  async function openGlobeOver([latitude, longitude], options, name = "Neighbour") {
+    await openWindow({ ...options, timezoneId: "Europe/Oslo" });
+    await answerSearch([latitude, longitude]);
+    await page.goto(getServerUrl() + `?globe&city=${name}`);
+    await page.waitForSelector("html.globe-shown");
+    await waitForPlace(new RegExp(`^${name}`));
+    await page.waitForFunction(
+      async (point) => {
+        const { getGlobeSpot } = await import("/src/world/globe/globe.js");
+        return getGlobeSpot(...point).toViewer > 0.7;
+      },
+      [latitude, longitude],
+    );
+    // The globe stands still.
+    await page.waitForTimeout(500);
+  }
+
+  async function pressAt([latitude, longitude], { hasTouch }) {
+    const { x, y } = await getSpot([latitude, longitude]);
+    await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+  }
+
+  for (const [device, options] of [
+    ["a phone", PHONE],
+    ["a desktop", DESKTOP],
+  ]) {
+    for (const [[name, point], [neighbour, itsPoint]] of PAIRS) {
+      it(`right on ${name} opens ${name}, and on ${neighbour} ${neighbour}, on ${device}`, async () => {
+        // The ring of the open place is somewhere else.
+        const beside = [point[0] - 12, point[1] - 4];
+        await openGlobeOver(beside, options);
+        await pressAt(point, options);
+        await waitForPlace(new RegExp(`^${name}, `));
+        await openGlobeOver(beside, options);
+        await pressAt(itsPoint, options);
+        await waitForPlace(new RegExp(`^${neighbour}, `));
+      });
+
+      it(`on the ring of ${name} goes down into it, on ${device}`, async () => {
+        await openGlobeOver(point, options, name.replace(" ", ""));
+        await pressAt(point, options);
+        await page.waitForSelector("html:not(.globe-shown)");
+        assert.equal(await page.textContent("#place-text"), `${name.replace(" ", "")}, Test`);
+      });
+    }
+  }
+
+  it("a bit beside the point of a city means that city, for a finger", async () => {
+    await openGlobeOver([50, 6], PHONE);
+    const { x, y } = await getSpot([48.85, 2.35]);
+    await page.touchscreen.tap(x - 3, y + 2);
+    await waitForPlace(/^Paris, France$/);
+  });
+
   it("flies to the land where no town is near, and names it by its coordinates", async () => {
     await openGlobe(DESKTOP);
     await page.mouse.move(640, 400);
@@ -116,6 +194,60 @@ describe("a press on the globe", () => {
     await page.mouse.click(x, y);
     await waitForPlace(/^7[12]\.\d\d° N, 3[789]\.\d\d° W$/);
     assert.equal(await isGlobe(), false);
+  });
+
+  describe("while the list of towns", () => {
+    const TOWNS = /\/globe\/towns\.json/;
+    const waitForLine = (pattern) =>
+      page.waitForFunction(
+        (source) => new RegExp(source).test(document.getElementById("home-message").textContent),
+        pattern.source,
+        { timeout: 4000 },
+      );
+
+    async function openGlobeWithTowns(answer) {
+      await openWindow({ ...DESKTOP, timezoneId: "Europe/Oslo" });
+      await page.route(TOWNS, answer);
+      await page.goto(getServerUrl() + "?globe");
+      await page.waitForSelector("html.globe-shown");
+      await page.waitForFunction(async () => {
+        const { getGlobeSpot } = await import("/src/world/globe/globe.js");
+        return getGlobeSpot(59.9, 10.7).toViewer > 0.5;
+      });
+    }
+
+    async function pressOnKhartoum() {
+      const { x, y } = await getSpot(KHARTOUM);
+      await page.mouse.click(x, y);
+    }
+
+    it("does not come: one line says so, and the next press asks again", async () => {
+      await openGlobeWithTowns((route) => route.abort());
+      await pressOnKhartoum();
+      await waitForLine(/^The towns did not load\. Try again in a moment\.$/);
+      assert.equal(await isGlobe(), true);
+      await page.unroute(TOWNS);
+      await pressOnKhartoum();
+      await waitForPlace(/^Khartoum, Sudan$/);
+      assert.equal(await page.textContent("#home-message"), "");
+    });
+
+    it("is slow: one line says that the page looks for the place", async () => {
+      let answer;
+      await openGlobeWithTowns((route) => (answer = () => route.continue()));
+      await pressOnKhartoum();
+      await waitForLine(/^Looking for the place\.\.\.$/);
+      answer();
+      await waitForPlace(/^Khartoum, Sudan$/);
+      assert.equal(await page.textContent("#home-message"), "");
+    });
+  });
+
+  it("has the list of towns before the first press, once the globe has its maps", async () => {
+    await openWindow({ ...DESKTOP, timezoneId: "Europe/Oslo" });
+    const list = page.waitForResponse(/\/globe\/towns\.json/, { timeout: 20000 });
+    await page.goto(getServerUrl() + "?globe&quality=pixel&webgl=software");
+    assert.equal((await list).status(), 200);
   });
 
   it("stays on the globe for the open sea, a turn of the globe and a long press", async () => {

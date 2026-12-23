@@ -1,5 +1,6 @@
 // The towns of the world that a press on the globe can find: about 7300, with their country and time zone.
-// tools/globe/build-towns.py builds the list once, so the page asks no service. It is read at the first press.
+// tools/globe/build-towns.py builds the list once, so the page asks no service. The page reads it when the globe shows
+// and has all its maps, or at the first press.
 
 import { START_CITIES } from "./start-city.js";
 import { BIG_CITIES } from "../world/globe/big-cities.js";
@@ -11,7 +12,9 @@ const PIXELS_PER_TENFOLD = 1.5;
 
 const KNOWN_CITIES = [...START_CITIES, ...BIG_CITIES];
 
+// The request for the list, and the list once it is there.
 let towns = null;
+let loadedTowns = null;
 
 // The fields of an answer of the city search (see geocoding.js), and the people with the suburbs, for findMeantTown: a press
 // between twin cities means the main one. The zone of a few towns near a border is the one of a neighbour, so the answer
@@ -43,7 +46,8 @@ async function readTowns() {
 export async function loadTowns() {
   towns ??= readTowns();
   try {
-    return await towns;
+    loadedTowns = await towns;
+    return loadedTowns;
   } catch (error) {
     console.warn("The towns could not be read:", error);
     towns = null;
@@ -51,10 +55,16 @@ export async function loadTowns() {
   }
 }
 
+// The towns, or null while they are not there. It does not ask for them.
+export function getLoadedTowns() {
+  return loadedTowns;
+}
+
 // The town that a press means, or null. getDistance: how far a town is from the press, in pixels. reach: the most of them.
-export function findMeantTown(allTowns, getDistance, reach) {
+// scoreToBeat: something else is there too, with this score (see ui/globe-target.js). The lowest score wins.
+export function findMeantTown(allTowns, getDistance, reach, scoreToBeat = Infinity) {
   let best = null;
-  let bestScore = Infinity;
+  let bestScore = scoreToBeat;
   for (const town of allTowns) {
     const distance = getDistance(town);
     const score = distance - PIXELS_PER_TENFOLD * Math.log10(town.peopleWithSuburbs + 1);

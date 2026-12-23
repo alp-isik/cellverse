@@ -1,19 +1,22 @@
 // A press anywhere on the globe flies to that place: to the town that is meant, else to the land under the pointer, with its
 // coordinates as the name. On the open sea nothing happens, because the app has no picture of it. The cities with a point have
-// buttons of their own (see globe-city-buttons.js). A press that turns, stops or zooms the globe flies nowhere, and so does one
-// that closes the menu or the search.
+// buttons of their own (see globe-city-buttons.js), and a press on one of those comes here too when a town can be meant. When the list of towns is slow or does not come, a line at the top says so. A
+// press that turns, stops or zooms the globe flies nowhere, and so does one that closes the menu or the search.
 
+import { prepareWhenIdle } from "../core/idle.js";
 import { getCoordinatesLabel } from "../place/geocoding.js";
 import { roundDegrees } from "../place/place.js";
-import { findMeantTown, findNearestTown, getKnownCity, loadTowns } from "../place/towns.js";
+import { findNearestTown, getKnownCity, loadTowns } from "../place/towns.js";
 import {
   getGlobePoint,
-  getGlobeSpot,
+  isGlobeChosen,
   isGlobeMoving,
   isGlobeShown,
   isGlobeZooming,
   zoomGlobeTo,
 } from "../world/globe/globe.js";
+import { hasGraphicsCard } from "../painted/painted-pictures.js";
+import { isPaintedGlobeFine } from "../world/globe/painted-globe.js";
 import {
   FIRST_LAND,
   getMapIndex,
@@ -21,34 +24,49 @@ import {
   waitForWorldMap,
 } from "../world/globe/world-map.js";
 import { pickCity } from "./city-search.js";
+import { findMarkAt } from "./globe-city-buttons.js";
 import { wasLastPressADrag } from "./globe-drag.js";
+import {
+  findTownAt,
+  getDistanceFrom,
+  getPressPoint,
+  isRightOn,
+  LEAST_TO_VIEWER,
+} from "./globe-target.js";
 import { isPageZoomed } from "./page-zoom.js";
+import { clearMessage, showMessage, showWait } from "./top-message.js";
 
-// So close to the pointer, in CSS pixels, a town counts as meant. A finger hides more than a mouse arrow.
-const REACH = { mouse: 10, pen: 10, touch: 16 };
-// Near the edge of the ball a pixel is a wide strip of land. 1 in the middle, 0 at the edge.
-const LEAST_TO_VIEWER = 0.15;
 // A longer press is a hand that holds the globe.
 const LONGEST_PRESS_MS = 600;
 const CONTROLS = "button, input, a, .glass";
+const GLOBE_CHECK_MS = 500;
+// A press beside a mark waits so long for the list of towns, and then means the mark.
+const MARK_WAIT_MS = 1000;
 
 const menu = document.getElementById("menu");
 const citySearch = document.getElementById("city-search");
-// The last press: { ms, reach, isForOther }.
+// The last press: { ms, pointerType, isForOther }.
 let press = null;
+// Takes the line away that says that the page looks for the place of a press.
+let endWait = () => {};
 
 function isOnControl(event) {
   return event.target.closest(CONTROLS) !== null;
 }
 
+function isOnCity(event) {
+  return event.target.closest(".globe-city") !== null;
+}
+
 function startPress(event) {
+  endWait();
   press = {
     ms: event.timeStamp,
-    reach: REACH[event.pointerType] ?? REACH.mouse,
+    pointerType: event.pointerType,
     isForOther: isGlobeMoving() || !menu.hidden || !citySearch.hidden,
   };
   // On its way before the finger is up.
-  if (isGlobeShown() && !press.isForOther && !isOnControl(event)) {
+  if (isGlobeShown() && !press.isForOther && (!isOnControl(event) || isOnCity(event))) {
     loadTowns();
   }
 }
@@ -84,36 +102,83 @@ async function findLand({ latitude, longitude }, nearestTown) {
   };
 }
 
-async function findPlace(point, { x, y }, reach) {
-  const towns = await loadTowns();
-  if (towns === null) {
-    return null;
-  }
-  const getDistance = ({ latitude, longitude }) => {
-    const spot = getGlobeSpot(latitude, longitude);
-    return spot.toViewer < LEAST_TO_VIEWER ? Infinity : Math.hypot(spot.x - x, spot.y - y);
-  };
-  const town = findMeantTown(towns, getDistance, reach);
-  return town === null ? findLand(point, findNearestTown(towns, getDistance)) : getKnownCity(town);
-}
-
-async function handleClick(event) {
-  if (!isFlight(event)) {
-    return;
-  }
-  const point = getGlobePoint({ x: event.clientX, y: event.clientY });
-  if (point === null || point.toViewer < LEAST_TO_VIEWER) {
-    return;
-  }
-  const thisPress = press;
-  const city = await findPlace(point, { x: event.clientX, y: event.clientY }, press.reach);
-  // The visitor did something else while the list was on its way.
-  if (city === null || press !== thisPress || !isGlobeShown() || isGlobeZooming()) {
-    return;
-  }
+function flyToCity(city) {
   zoomGlobeTo(city.latitude, city.longitude, () => pickCity(city));
 }
 
+// A press on the button of a city, or on the ring of the shown place. mark: see findMarkAt.
+async function openMarkOrTown(mark, point, isLeft) {
+  if (isRightOn(mark)) {
+    mark.open();
+    return;
+  }
+  const waitOver = new Promise((resolve) => setTimeout(resolve, MARK_WAIT_MS, null));
+  const towns = await Promise.race([loadTowns(), waitOver]);
+  if (isLeft()) {
+    return;
+  }
+  const town = towns === null ? null : findTownAt(towns, point, mark, press.pointerType);
+  if (town === null) {
+    mark.open();
+  } else {
+    flyToCity(getKnownCity(town));
+  }
+}
+
+async function openTownOrLand(point, isLeft) {
+  const groundPoint = getGlobePoint(point);
+  if (groundPoint === null || groundPoint.toViewer < LEAST_TO_VIEWER) {
+    return;
+  }
+  endWait = showWait("Looking for the place...");
+  const towns = await loadTowns();
+  endWait();
+  if (isLeft()) {
+    return;
+  }
+  if (towns === null) {
+    showMessage("The towns did not load. Try again in a moment.");
+    return;
+  }
+  clearMessage();
+  const town = findTownAt(towns, point, null, press.pointerType);
+  if (town !== null) {
+    flyToCity(getKnownCity(town));
+    return;
+  }
+  const land = await findLand(groundPoint, findNearestTown(towns, getDistanceFrom(point)));
+  if (land !== null && !isLeft()) {
+    flyToCity(land);
+  }
+}
+
+function handleClick(event) {
+  // The button of a city handles its name and the keyboard itself (see openCity in globe-city-buttons.js).
+  const isCityPress = isOnCity(event) && event.detail > 0 && !wasLastPressADrag();
+  if ((!isCityPress && !isFlight(event)) || isGlobeZooming() || !isGlobeChosen()) {
+    return;
+  }
+  const point = getPressPoint(event);
+  const thisPress = press;
+  // The visitor can do something else while the list is on its way.
+  const isLeft = () => press !== thisPress || !isGlobeShown() || isGlobeZooming();
+  const mark = findMarkAt(point);
+  if (mark !== null) {
+    openMarkOrTown(mark, point, isLeft);
+  } else {
+    openTownOrLand(point, isLeft);
+  }
+}
+
+// The list loads once the globe has all its maps (the coarse globe has almost none), so it is there before most first presses.
+function prepareTowns() {
+  if (isGlobeShown() && (isPaintedGlobeFine() || !hasGraphicsCard())) {
+    clearInterval(globeCheck);
+    prepareWhenIdle(loadTowns);
+  }
+}
+
+const globeCheck = setInterval(prepareTowns, GLOBE_CHECK_MS);
 // First of all: later the press has stopped the globe and closed the menu.
 document.addEventListener("pointerdown", startPress, { capture: true });
 document.addEventListener("click", handleClick);

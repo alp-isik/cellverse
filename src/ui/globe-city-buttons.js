@@ -2,18 +2,20 @@
 // paintings of its own (see place/start-city.js) has a bigger point, and always shows its name. The others show it from
 // near, when the mouse comes near them, or with the focus of the keyboard. A click, a tap, or Enter on a focused city zooms the globe into
 // it and opens its scene (zoomGlobeTo), with the city picked the same way as a city from the search
-// (pickCity in city-search.js). The buttons are in the Tab order in the order of the list, so a
-// keyboard visitor reaches them too. A drag that starts on a city turns the globe, and its click does
-// not open the city (see globe-drag.js).
+// (pickCity in city-search.js). A press near a point can also mean a town beside it, so there globe-press.js decides. The
+// buttons are in the Tab order in the order of the list, so a keyboard visitor reaches them too. A drag that starts on a city
+// turns the globe, and its click does not open the city (see globe-drag.js).
 
 import { START_CITIES } from "../place/start-city.js";
 import { place } from "../place/place.js";
+import { getKnownCity, getLoadedTowns } from "../place/towns.js";
 import { BIG_CITIES } from "../world/globe/big-cities.js";
 import { getGlobeBall, getGlobeSpot, isGlobeZooming, zoomGlobeTo } from "../world/globe/globe.js";
 import { getZoom, isZoomAtMost } from "../world/globe/globe-zoom.js";
 import { pickCity } from "./city-search.js";
 import { isDraggingGlobe, wasLastPressADrag } from "./globe-drag.js";
 import { countCovered, getNameBox, isNameLeft, isOverlap } from "./globe-names.js";
+import { findTownAt, getPressPoint, NAME_DISTANCE } from "./globe-target.js";
 
 const cityGroup = document.getElementById("globe-cities");
 const title = document.getElementById("title-text");
@@ -58,16 +60,45 @@ function findCityAt(point, reach = REACH) {
   return near[0] ?? null;
 }
 
+// The nearest mark in reach of a point of the page, { distance, open }, or null: the point of a city, or the ring that the globe
+// draws around the shown place.
+export function findMarkAt(point) {
+  const found = [];
+  const near = findCityAt(point);
+  if (near !== null) {
+    found.push({ distance: getDistance(near.spot, point), open: () => flyToCity(near.city) });
+  }
+  const ring = getGlobeSpot(place.latitude, place.longitude);
+  const isOnCity = marks.some(({ button, city }) => !button.hidden && isShownPlace(city));
+  if (!isOnCity && ring.toViewer >= EDGE.gone && getDistance(ring, point) <= REACH) {
+    // The place shows already, so nothing is picked.
+    const open = () => zoomGlobeTo(place.latitude, place.longitude);
+    found.push({ distance: getDistance(ring, point), open });
+  }
+  return found.sort((a, b) => a.distance - b.distance)[0] ?? null;
+}
+
+function isOnName({ button }, { x, y }) {
+  const box = button.querySelector(".globe-city-name").getBoundingClientRect();
+  return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+}
+
 // A click from the keyboard has no pointer press, so its detail is 0: the last drag does not count,
-// and neither does the place of the pointer. A click on a name is far from every point.
+// and neither does the place of the pointer. A press on a name, far from every mark, means its city, or a big town right under it.
+// Any other press is for globe-press.js.
 function openCity(event, clickedMark) {
   const isPointerClick = event.detail > 0;
   if ((isPointerClick && wasLastPressADrag()) || isGlobeZooming()) {
     return;
   }
-  const point = { x: event.clientX, y: event.clientY };
-  const { city } = (isPointerClick && findCityAt(point)) || clickedMark;
-  flyToCity(city);
+  const point = getPressPoint(event);
+  const isBesideName = !clickedMark.button.hidden && !isOnName(clickedMark, point);
+  if (isPointerClick && (isBesideName || findMarkAt(point) !== null)) {
+    return;
+  }
+  const towns = isPointerClick ? getLoadedTowns() : null;
+  const town = towns && findTownAt(towns, point, { distance: NAME_DISTANCE }, event.pointerType);
+  flyToCity(town ? getKnownCity(town) : clickedMark.city);
   if (!isPointerClick) {
     // The cities go with the globe, and the focus would be lost. The place name stays, and says where the flight goes.
     placeButton.focus();
@@ -159,6 +190,18 @@ function isInWindow({ x, y }) {
   return x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight;
 }
 
+// The city whose name comes for the mouse, or null. Not where a click opens a town that is nearer.
+function findCityUnderMouse() {
+  const mark = findCityAt(mouse, isZoomAtMost() ? DESCENT_REACH : REACH);
+  const towns = getLoadedTowns();
+  if (mark === null || towns === null) {
+    return mark;
+  }
+  const distance = getDistance(mark.spot, mouse);
+  const isTownMeant = distance <= REACH && findTownAt(towns, mouse, { distance }, "mouse") !== null;
+  return isTownMeant ? null : mark;
+}
+
 // Puts each button on its city, and shows the names. While the globe zooms, all of them hide. Runs after each drawing of the
 // globe (see frame-loop.js).
 export function placeCityButtons() {
@@ -185,9 +228,7 @@ export function placeCityButtons() {
     setValue(button, "--seen", seen.toFixed(2));
   }
   const focused = shown.find(({ button }) => button.matches(":focus-visible"));
-  const reach = isZoomAtMost() ? DESCENT_REACH : REACH;
-  const pointed =
-    mouse === null || isDraggingGlobe() ? focused : (findCityAt(mouse, reach) ?? focused);
+  const pointed = mouse === null || isDraggingGlobe() ? focused : (findCityUnderMouse() ?? focused);
   marks.forEach((mark) => mark.button.classList.toggle("pointed", mark === pointed));
   showNames(pointed, titleBox);
 }
