@@ -55,7 +55,10 @@ it("names a city with no painting, without its country", async () => {
   );
 });
 
-it("does not write the coordinates of a place with no name", async () => {
+it("does not repeat a very long name, or the coordinates of a place with no name", async () => {
+  expect(await getText("Berlin", views.sky, "San Fernando del Valle de Catamarca, Argentina")).toBe(
+    "No postcard of this place yet. This is its real sky.",
+  );
   expect(await getText("Berlin", views.sky, "52.52° N, 13.40° E")).toBe(
     "No postcard of this place yet. This is its real sky.",
   );

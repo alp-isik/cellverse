@@ -282,7 +282,16 @@
     position: absolute;
     bottom: calc(100% + 0.8em);
     left: 0;
+    /* A long line breaks before the round buttons. */
+    width: max-content;
+    max-width: calc(100vw - var(--title-margin) - var(--title-room));
+    white-space: normal;
   }
+}
+
+/* Its 2 sentences (see no-postcard.js). */
+#no-postcard > span {
+  display: inline-block;
 }
 
 /* The sun yellow of the other buttons that go back to now. */

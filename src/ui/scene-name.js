@@ -12,6 +12,8 @@ const title = document.getElementById("title");
 const placeLine = document.getElementById("place-line");
 const message = document.getElementById("scene-message");
 const NAME_SECONDS = 8;
+// A longer name of a city is not said again in the extra line: that line has little room, and the place stands under it.
+const LONGEST_NAME_IN_LINE = 20;
 // The old text fades out, then the new one fades in, so 2 texts never lie on each other. The same time as in title.css.
 const FADE_MS = 400;
 
@@ -41,7 +43,8 @@ export function getNoPostcardText(view = shownView) {
   if (view === null || !hasNoPainting(view)) {
     return null;
   }
-  return `No postcard of ${isUnnamed() ? "this place" : getCityName()} yet. This is its real sky.`;
+  const isShort = !isUnnamed() && getCityName().length <= LONGEST_NAME_IN_LINE;
+  return `No postcard of ${isShort ? getCityName() : "this place"} yet. This is its real sky.`;
 }
 
 // True for some seconds after a scene comes, and after a rest.

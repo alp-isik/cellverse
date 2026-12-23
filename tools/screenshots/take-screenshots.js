@@ -445,6 +445,7 @@ function getPageCases() {
     bigcity: "DE/Berlin",
     at: "52.52,13.41",
     zone: "Europe/Berlin",
+    weather: "clear",
     menu: "on",
   };
   return [
@@ -496,9 +497,9 @@ function getPageCases() {
       ...phoneOnItsSide,
       values: { globe: "", hour: 12, ...withMenu },
     },
-    // A city with no painting of its own: its sky, and the line that says so.
-    { name: "no-postcard", values: { ...berlin, date: "2026-10-15", hour: 12.5 } },
-    { name: "no-postcard-night-phone", ...phone, values: { ...berlin, hour: 22 } },
+    // A city with no painting of its own: its sky, and the line that says so. With ?hour= the title says "Not now" there.
+    { name: "no-postcard", values: berlin },
+    { name: "no-postcard-phone", ...phone, values: berlin },
     // The way from the globe into the place (see ?transition= in after-load.js).
     { name: "globe-sink-start", values: { season: "winter", hour: 12, transition: 1.5 } },
     { name: "globe-sink-night", values: { season: "autumn", hour: 23, transition: 1.9 } },

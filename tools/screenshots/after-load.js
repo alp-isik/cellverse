@@ -79,7 +79,9 @@ if (screenshotParams.has("place")) {
 if (screenshotParams.has("at")) {
   [place.latitude, place.longitude] = screenshotParams.get("at").split(",").map(Number);
   setShownTimeZone(screenshotParams.get("zone"));
-  jumpToHour(Number(screenshotParams.get("hour")));
+  if (screenshotParams.has("hour")) {
+    jumpToHour(Number(screenshotParams.get("hour")));
+  }
 }
 
 // The frozen new Date() is the day of ?date=.

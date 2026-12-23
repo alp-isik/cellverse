@@ -11,10 +11,23 @@ note.className = "title-line";
 // A screen reader hears it once, in place of the name of a scene (see scene-name.js).
 note.setAttribute("aria-hidden", "true");
 
+let shownText = null;
+
+// On a narrow screen the line breaks between its 2 sentences.
+function setText(text) {
+  const [first, second] = text.split(/ (?=This is)/).map((sentence) => {
+    const part = document.createElement("span");
+    part.textContent = sentence;
+    return part;
+  });
+  note.replaceChildren(first, " ", second);
+  shownText = text;
+}
+
 function isWanted() {
   const text = getNoPostcardText();
-  if (text !== null && note.textContent !== text) {
-    note.textContent = text;
+  if (text !== null && text !== shownText) {
+    setText(text);
   }
   return text !== null && (isSceneNameTime() || !hasOtherClock());
 }

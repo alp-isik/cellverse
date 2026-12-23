@@ -120,3 +120,44 @@ describe("the name of the scene", () => {
     });
   }
 });
+
+describe("the line of a place with no painting", () => {
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+    { width: 844, height: 390 },
+    { width: 1201, height: 700 },
+    { width: 1440, height: 900 },
+  ]) {
+    it(`is on the screen and off the other words, at ${viewport.width} x ${viewport.height}`, async () => {
+      await openWindow({ withPaintedViews: "small", viewport, timezoneId: "Europe/Oslo" });
+      const city = { country: "Germany", country_code: "DE", latitude: 52.52, longitude: 13.41 };
+      await page.route(/geocoding-api\.open-meteo\.com/, (route) => {
+        // The longest name that the line still says.
+        const results = [{ ...city, name: "Frankfurt am Main So", timezone: "Europe/Berlin" }];
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({ results }),
+        });
+      });
+      await page.goto(getServerUrl() + "?city=Frankfurt&view=sky&webgl=software&quality=pixel");
+      await page.waitForSelector("#no-postcard", { timeout: 20000 });
+      assert.equal(
+        await page.textContent("#no-postcard"),
+        "No postcard of Frankfurt am Main So yet. This is its real sky.",
+      );
+      const line = await page.locator("#no-postcard").boundingBox();
+      assert.ok(line.x >= 0 && line.y >= 0 && line.x + line.width <= viewport.width);
+      for (const id of ["clock", "place", "weather-line", "corner", "rotate-hint"]) {
+        const box = await page.locator(`#${id}`).boundingBox();
+        const isApart =
+          box === null ||
+          line.x >= box.x + box.width ||
+          line.x + line.width <= box.x ||
+          line.y >= box.y + box.height ||
+          line.y + line.height <= box.y;
+        assert.ok(isApart, `${JSON.stringify(line)} covers ${id} ${JSON.stringify(box)}`);
+      }
+    });
+  }
+});
