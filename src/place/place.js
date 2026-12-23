@@ -153,8 +153,12 @@ async function askAgainIfAllowed() {
   }
 }
 
+// How long the browser may look for the location after the visitor said yes. A PC with no Wi-Fi can look for ever.
+const LOCATION_WAIT_MS = 20000;
+
 // Asks the browser for the visitor's location. If the permission is not given yet, the browser asks the
-// visitor. onFound runs when the page has moved to the visitor's place, and onFail(isDenied) when the browser gives none.
+// visitor. onFound(isHere) runs when the browser gave it. isHere: false while a searched city still shows, else the page has moved
+// to the visitor's place. onFail(isDenied) runs when the browser gives none.
 export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
   if (!navigator.geolocation) {
     onFail(false);
@@ -168,19 +172,20 @@ export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
       const latitude = Number(position.coords.latitude.toFixed(3));
       const longitude = Number(position.coords.longitude.toFixed(3));
       if (latitude === place.latitude && longitude === place.longitude) {
-        onFound();
+        onFound(true);
         return;
       }
       savePlace({ latitude, longitude });
       // A city from the search stays. The house button goes to the real place.
       if (place.isSearchedCity) {
         locationFoundDuringSearch = { latitude: latitude, longitude: longitude };
+        onFound(false);
         return;
       }
       showRealPlace(latitude, longitude);
       // The weather was for the start city until now, so ask for the weather of the real place.
       refreshWeather();
-      onFound();
+      onFound(true);
     },
     (error) => {
       // Save only a real no. If the location just failed, the page tries again next time.
@@ -189,5 +194,6 @@ export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
       }
       onFail(error.code === error.PERMISSION_DENIED);
     },
+    { timeout: LOCATION_WAIT_MS },
   );
 }

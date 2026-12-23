@@ -67,9 +67,11 @@ function goHome() {
     showHomeButtons();
   };
   askBrowserForLocation(
-    () => {
+    (isHere) => {
       stopAsking();
-      zoomIntoOwnPlace();
+      if (isHere) {
+        zoomIntoOwnPlace();
+      }
     },
     (isDenied) => {
       stopAsking();
