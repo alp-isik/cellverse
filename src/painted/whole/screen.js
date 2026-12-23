@@ -4,11 +4,12 @@
 import { makeCityTextures } from "../engine/city-textures.js";
 import { CLOUD_PROGRAMS, makeCloudMaker } from "../engine/cloud-maker.js";
 import { makePrograms, makeShower, makeTexture, openCanvas } from "../engine/graphics.js";
-import { CORNERS, SHOW } from "../engine/shaders.js";
+import { WIDTH } from "../engine/grid.js";
+import { CORNERS, SHOW } from "../engine/shader-tools.js";
 import { sendStars } from "../engine/star-sky.js";
 import { FRONT } from "./shaders/front.js";
 import { PUPPETS, PUPPET_CORNERS, makePuppetSheet } from "../puppets/sheet.js";
-import { getLandProgram } from "./shaders/land.js";
+import { getLandPrograms } from "./shaders/land.js";
 import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
 import { NUMBERS_EACH } from "./stage.js";
 
@@ -42,32 +43,36 @@ const SHOW_SLOTS = { picture: TEXTURES.length, old: TEXTURES.length + 1 };
 const PUPPET_TEXTURES = ["uPeople", "uThings", "uPuppetColors", "uBirds"];
 const FIRST_PUPPET_SLOT = SHOW_SLOTS.old + 1;
 
-// art: see art.js. grid: { width, height, unit }. artScale: how many pixels of the painting make one unit. water: the
-// code of the water of the view (shaders/sea.js and others). skyRow: where the sky ends, in units.
-export async function createWholeScreen(canvas, grid, { art, artScale, water, skyRow }) {
+// grid: { width, height, unit }. water: the code of the water of the view (shaders/sea.js and others). skyRow: where the sky
+// ends, in units. hasPuppets: people, animals or birds that are put together (see puppets/sheet.js). It shows nothing before
+// setArt.
+export async function createWholeScreen(canvas, grid, { water, skyRow, hasPuppets }) {
   const gl = openCanvas(canvas);
-  const hasPuppets = art.people !== undefined || art.birds !== undefined;
-  const [land, sprites, front, showProgram, cloudPainter, cloudShaper, puppets] =
-    await makePrograms(gl, [
-      [CORNERS, getLandProgram(water)],
-      [SPRITE_CORNERS, SPRITES],
-      [CORNERS, FRONT],
-      [CORNERS, SHOW],
-      ...CLOUD_PROGRAMS,
-      ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
-    ]);
-  const painters = [land, sprites, front];
+  const [
+    waterPainter,
+    landPainter,
+    sprites,
+    front,
+    showProgram,
+    cloudPainter,
+    cloudShaper,
+    puppets,
+  ] = await makePrograms(gl, [
+    ...getLandPrograms(water).map((text) => [CORNERS, text]),
+    [SPRITE_CORNERS, SPRITES],
+    [CORNERS, FRONT],
+    [CORNERS, SHOW],
+    ...CLOUD_PROGRAMS,
+    ...(hasPuppets ? [[PUPPET_CORNERS, PUPPETS]] : []),
+  ]);
+  const lands = [waterPainter, landPainter];
+  const painters = [...lands, sprites, front];
   const empty = gl.createVertexArray();
   const clouds = makeCloudMaker(gl, [cloudPainter, cloudShaper], skyRow);
   const frame = gl.createFramebuffer();
   const shower = makeShower(gl, showProgram, { canvas, grid, slots: SHOW_SLOTS, frame });
   addDepth();
-  sendPicture("uPainting", art.painting, { isSmooth: true });
-  sendPicture("uBare", art.bare, { isSmooth: true });
-  sendPicture("uMask", art.mask, {});
-  sendPicture("uMore", art.more, {});
-  sendPicture("uSheet", art.sprites, { isSmooth: true });
-  sendPicture("uFigures", art.figures, {});
+  const artTextures = new Map();
   const setCity = makeCityTextures(gl, {
     picture: TEXTURES.indexOf("uCity"),
     mask: TEXTURES.indexOf("uCityMask"),
@@ -79,8 +84,6 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water, sk
     uFine: grid.unit > 1,
     uUnit: { integer: Math.floor(grid.unit) },
     uPixels: grid.unit,
-    uScale: artScale,
-    uHasBare: art.bare !== undefined,
     uClouds: { integer: clouds.slot },
     uStars: { integer: sendStars(gl) },
     ...Object.fromEntries(TEXTURES.map((name, slot) => [name, { integer: slot }])),
@@ -89,7 +92,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water, sk
   function startPuppets() {
     const slots = PUPPET_TEXTURES.map((name, i) => [name, FIRST_PUPPET_SLOT + i]);
     const all = { ...Object.fromEntries(slots), uPuppets: TEXTURES.indexOf("uPuppets") };
-    return makePuppetSheet(gl, puppets, all, art);
+    return makePuppetSheet(gl, puppets, all);
   }
 
   // The picture also knows how far away each of its pixels is.
@@ -101,13 +104,35 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water, sk
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
   }
 
-  // Sends a picture of the art, and gives its texture. isSmooth: it is also read between its pixels, and smaller.
+  // The pictures of the view, also in place of the ones that are there. art: see loadPictures in art.js. sheetScale: how many
+  // times smaller its sheet of sprites is than the boxes of the sprites say.
+  function setArt(art, { sheetScale }) {
+    sendPicture("uPainting", art.painting, { isSmooth: true });
+    sendPicture("uBare", art.bare, { isSmooth: true });
+    sendPicture("uMask", art.mask, {});
+    sendPicture("uMore", art.more, {});
+    sendPicture("uSheet", art.sprites, { isSmooth: true });
+    sendPicture("uFigures", art.figures, {});
+    if (art.people !== undefined || art.birds !== undefined) {
+      puppetSheet.setArt(art);
+    }
+    setValues({
+      uScale: art.painting.width / WIDTH,
+      uHasBare: art.bare !== undefined,
+      uSheetSize: [art.sprites.width * sheetScale, art.sprites.height * sheetScale],
+    });
+    // The graphics card has its own copy of the pictures now.
+    Object.values(art).forEach((picture) => picture.close());
+  }
+
+  // Sends a picture of the art. isSmooth: it is also read between its pixels, and smaller.
   function sendPicture(name, source, { isSmooth = false }) {
     const slot = TEXTURES.indexOf(name);
-    const texture = makeTexture(gl, slot, gl.NEAREST);
+    gl.deleteTexture(artTextures.get(name) ?? null);
+    artTextures.set(name, makeTexture(gl, slot, gl.NEAREST));
     if (source === undefined) {
       gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
-      return texture;
+      return;
     }
     const levels = isSmooth ? Math.floor(Math.log2(Math.max(source.width, source.height))) + 1 : 1;
     gl.texStorage2D(gl.TEXTURE_2D, levels, gl.RGBA8, source.width, source.height);
@@ -118,7 +143,6 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water, sk
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     }
-    return texture;
   }
 
   // The colors of the figures: 65 colors for each row (see figures.js).
@@ -183,9 +207,11 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water, sk
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.ALWAYS);
     gl.depthMask(true);
-    gl.useProgram(land.program);
     gl.bindVertexArray(empty);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    for (const { program } of lands) {
+      gl.useProgram(program);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
     gl.depthMask(false);
     gl.depthFunc(gl.LEQUAL);
     gl.enable(gl.BLEND);
@@ -215,6 +241,7 @@ export async function createWholeScreen(canvas, grid, { art, artScale, water, sk
   const setPuppetColors = (bytes, width) => puppetSheet.setColors(bytes, width);
 
   return {
+    setArt,
     setValues,
     setPalettes,
     setPuppetColors,

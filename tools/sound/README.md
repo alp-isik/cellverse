@@ -15,6 +15,7 @@ All are from Freesound, with the license CC0. The originals are too big for git:
 | `wind`                     | [Wind in trees](https://freesound.org/people/alppdcjr12/sounds/662575/)                    | alppdcjr12    |
 | `surf`                     | [Sea waves](https://freesound.org/people/keithpeter/sounds/124405/)                        | keithpeter    |
 | `waterfall`                | [Waterfall](https://freesound.org/people/nsmusic/sounds/321886/)                           | nsmusic       |
+| `thunder`                  | [Thunder, dry, distant, rolling](https://freesound.org/people/TRP/sounds/717890/)          | TRP           |
 | `crickets`                 | [Night, field crickets](https://freesound.org/people/sengjinn/sounds/175020/)              | sengjinn      |
 | `owl`                      | [Tawny owl in a calm environment](https://freesound.org/people/BlueDelta/sounds/367964/)   | BlueDelta     |
 | `blackbird`                | [Blackbird](https://freesound.org/people/robbertbecker/sounds/850223/)                     | robbertbecker |

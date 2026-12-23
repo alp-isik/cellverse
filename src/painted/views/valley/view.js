@@ -1,9 +1,6 @@
 // A mountain valley, seen from its floor: a high waterfall and its stream at the left, a green slope with a zigzag path
 // up to a hut at the right, and a far snowy peak. Places are in units, see engine/grid.js.
 
-import { WATERFALL } from "../../whole/shaders/stream.js";
-import { makeLife } from "./life.js";
-
 export const valley = {
   id: "valley",
   name: "A mountain valley",
@@ -13,7 +10,6 @@ export const valley = {
   hasHighTops: true,
   // A narrow screen shows the part around this column: the waterfall and the first bends of the path.
   focus: 150,
-  water: WATERFALL,
   // The slope runs up from us like a floor with its horizon up here.
   horizon: 23,
   skyRow: 176,
@@ -24,5 +20,5 @@ export const valley = {
   mist: 0,
   // The hut.
   lamps: [{ x: 581, y: 84, radius: 34, power: 0.8 }],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

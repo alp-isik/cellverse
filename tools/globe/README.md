@@ -3,6 +3,7 @@
 The tools here build the data of the Globe view (`src/world/globe/`) once, offline. The page never reads the source data.
 
 - `build-earth.py` paints the Earth: `earth.webp` (the colors at noon, 4096 x 2048), `relief.webp` (4 grey maps, one under the other: how steep the land is to the east and to the north, the clouds, the city lights) and `seasons.webp` (snow and sea ice in the 12 months). About 1.2 MB in all. It reads the raw data of `tools/land/` and `tools/climate/` (see their README). The colors follow the warmth and the rain of the year, a sea has its real depth, and the clouds are noise that was pulled around storms. Needs numpy, Pillow and rasterio. About 2 minutes. The same data always gives the same files.
+- `make-first-maps.py` makes a small copy of them, `public/globe/first/` (73 KB), which shows while the big ones are on the way. Run it after `build-earth.py`. Needs Pillow.
 - `build-world-map.py` writes the map of the coarse globe, `public/globe/world-map.png` from the land files in `public/land/` (see `tools/land/README.md`). Run it again after a new build of `public/land/`. Needs numpy and Pillow.
 - `build-city-lights.py` writes `src/world/globe/city-lights.js`, the city lights on the night side, from Natural Earth populated places. Needs pyshp (`python -m pip install pyshp`, MIT), like the land tool.
 

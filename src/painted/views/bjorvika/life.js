@@ -24,6 +24,8 @@ import {
   getMeter,
 } from "./places.js";
 
+export { RIVER as WATER } from "../../whole/shaders/river.js";
+
 const getFar = (row) => getDepth(getFloorAway(row, HORIZON));
 const WAYS = [
   { from: { x: -50, row: 230 }, to: { x: 690, row: 228 } },

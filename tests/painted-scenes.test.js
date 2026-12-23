@@ -24,6 +24,7 @@ import { place } from "../src/place/place.js";
 
 vi.mock("../src/painted/painted-pictures.js", () => ({
   hasGraphicsCard: vi.fn(),
+  isPaintedLoaded: () => true,
   isPaintedReady: () => true,
 }));
 vi.mock("../src/place/climate.js", async (importOriginal) => ({

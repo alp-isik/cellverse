@@ -1,9 +1,7 @@
 // The lighthouse Dyna in the Oslo fjord, a white wooden house on a rock, from a boat south-east of it. Behind it lie the shore of
 // Bygdøy and the hills of Bærum. Places are in units, see engine/grid.js.
 
-import { makeLife } from "./life.js";
 import { HORIZON, LANTERN, SHORE_ROW } from "./places.js";
-import { OPEN_FJORD } from "./water.js";
 
 export const dyna = {
   id: "dyna",
@@ -13,7 +11,6 @@ export const dyna = {
   hasBirds: true,
   // A narrow screen shows the part around this column: the lantern room and the house.
   focus: 352,
-  water: OPEN_FJORD,
   shallow: [0.11, 0.28, 0.35],
   horizon: HORIZON,
   // The far shore: what stands behind it turns over at its foot.
@@ -28,5 +25,5 @@ export const dyna = {
   autumnRed: 0.3,
   cloudShade: 0.6,
   lamps: [{ x: LANTERN.x, y: LANTERN.y, radius: 34, power: 0.45 }],
-  makeLife,
+  loadLife: () => import("./life.js"),
 };

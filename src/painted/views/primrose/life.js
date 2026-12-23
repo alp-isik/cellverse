@@ -8,6 +8,8 @@ import { drawFlyby } from "../../whole/flyby.js";
 import { drawLeaves } from "../../whole/leaves.js";
 import { BT_TOWER, EYE_WHEEL, HORIZON, LAMPS, TOWER_LIGHTS } from "./places.js";
 
+export { STREAM_WATER as WATER } from "../../whole/shaders/stream.js";
+
 const WARM = [1, 0.78, 0.44];
 const RED = [1, 0.16, 0.1];
 const BLUE = [0.36, 0.42, 1];

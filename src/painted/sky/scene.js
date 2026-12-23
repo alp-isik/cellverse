@@ -14,7 +14,7 @@ import {
   toLight,
 } from "../engine/lights.js";
 import { DAY_SECONDS, clamp } from "../engine/math.js";
-import { CORNERS, SHOW } from "../engine/shaders.js";
+import { CORNERS, SHOW } from "../engine/shader-tools.js";
 import { LENS, getStarValues, sendStars } from "../engine/star-sky.js";
 import { getCityPlace, getTowerLight } from "../views/sky/places.js";
 import { HORIZON, SKY_VIEW } from "./shader.js";
