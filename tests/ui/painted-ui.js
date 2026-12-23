@@ -52,7 +52,7 @@ describe("a painted view", () => {
   it("shows the lake park in winter, and the beach in summer", async () => {
     // ?webgl=software lets the processor stand in for the graphics card.
     await openPage("?season=winter&hour=12&webgl=software&quality=pixel", {
-      withPaintedViews: true,
+      withPaintedViews: "small",
     });
     await showVancouver();
     await page.waitForSelector("[data-view=lake]:not([hidden])", { state: "attached" });
