@@ -195,6 +195,27 @@ describe("the title", () => {
 });
 
 // A desktop that is zoomed to 400 % is this small too.
+describe("the network", () => {
+  it("says You are offline while it is away, and the seconds go on", async () => {
+    await openPage("?city=Oslo", { viewport: { width: 390, height: 844 } });
+    const isSaid = (state) => page.waitForSelector("#offline-note", { state, timeout: 2000 });
+    const getClock = () => page.textContent("#clock-text");
+    await isSaid("hidden");
+    const top = (await getBox("clock")).y;
+    await page.context().setOffline(true);
+    await isSaid("visible");
+    assert.equal((await getBox("clock")).y, top);
+    const before = await getClock();
+    await page.waitForFunction(
+      (text) => document.getElementById("clock-text").textContent !== text,
+      before,
+      { timeout: 3000 },
+    );
+    await page.context().setOffline(false);
+    await isSaid("hidden");
+  });
+});
+
 describe("the arrows on a small phone on its side", () => {
   for (const [viewport, clock, timezoneId] of [
     [{ width: 320, height: 256 }, "24 hours", "Europe/Oslo"],

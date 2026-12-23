@@ -6,6 +6,7 @@ import "./ui/title.js";
 import "./ui/title-extra.js";
 import "./ui/not-now.js";
 import "./ui/menu/menu.js";
+import "./ui/offline-note.js";
 import "./ui/rotate-hint.js";
 import "./ui/city-search.js";
 import "./ui/place-name.js";
