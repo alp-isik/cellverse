@@ -25,7 +25,12 @@ import { getPlaceSunTimes } from "../world/sky/sun.js";
 import { getShownWeatherKind, getTestWeatherKind } from "../world/weather/weather.js";
 import { CITIES, getCityAt } from "./cities/cities.js";
 import { makeViewKeeper } from "./cities/city-rule.js";
-import { hasGraphicsCard, hasPaintedFailed, isPaintedReady } from "./painted-pictures.js";
+import {
+  hasGraphicsCard,
+  hasPaintedFailed,
+  isPaintedReady,
+  isPaintedThere,
+} from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
 import { isLandThere } from "./true-land.js";
 import { desert } from "./views/desert/view.js";
@@ -325,10 +330,11 @@ export function stepScene(step) {
   chooseScene(scenes[(index + step + scenes.length) % scenes.length]);
 }
 
-// Loads the scene after this one when this one is there, so the next click finds it. The first start of a view takes seconds.
+// In a city: loads the scene after this one when this one is there, so the next click finds it. The first start of a view takes
+// seconds. The landscapes load at the click, because each one that is loaded takes the place of another (see MOST_READY).
 export function prepareNextScene() {
   const { scenes, index } = getSceneSteps();
-  if (isPaintedReady(scenes[index].view)) {
+  if (Object.hasOwn(CITY_VIEWS, scenes[index].view.id) && isPaintedReady(scenes[index].view)) {
     isPaintedReady(scenes[(index + 1) % scenes.length].view);
   }
 }
@@ -338,13 +344,13 @@ let shown = { placeKey: "", view: null, wanted: null };
 
 function keepUntilReady(wanted) {
   const placeKey = getShownPlaceKey();
-  const isComing =
+  // The first view of a place can be a guess, before its facts are read, so it must not start to load here.
+  const isOldThere =
     shown.placeKey === placeKey &&
     shown.view !== null &&
     shown.view !== wanted &&
-    !isPaintedReady(wanted) &&
-    !hasPaintedFailed(wanted) &&
-    isPaintedReady(shown.view);
+    isPaintedThere(shown.view);
+  const isComing = isOldThere && !isPaintedReady(wanted) && !hasPaintedFailed(wanted);
   shown = { placeKey, view: isComing ? shown.view : wanted, wanted };
   return shown.view;
 }

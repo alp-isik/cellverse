@@ -433,7 +433,7 @@ describe("the scenes of a city", () => {
   });
 
   it("go on with the arrows from the one of ?view=", async () => {
-    await openPage("?city=London&hour=12&view=thames", IN_LONDON);
+    await openPage(`${LONDON}&view=thames`, IN_LONDON);
     await waitForView("thames");
     await page.getByRole("button", { name: "Next scene" }).click();
     await waitForView("primrose");

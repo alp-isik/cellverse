@@ -11,7 +11,7 @@ const button = document.getElementById("menu-now");
 // What the menu puts in the address, and what only an address can change of the weather.
 const CHANGES = ["season", "weather", "temperature", "clouds", "wind", "windfrom", "hour", "tour"];
 
-export function isShowingNow() {
+function isShowingNow() {
   const isPicked = ["season", "weather"].some((name) => getTestValue(name) !== null);
   return isRealTime() && !isPicked && !isTourMode() && !hasChosenScene();
 }

@@ -24,7 +24,9 @@ export function endTour() {
 
 // The tour can end outside the row too, so this runs 5 times a second while the menu is open (see menu.js).
 export function showTourRow() {
-  const picked = getTourSpeed() ?? "";
+  const speed = getTourSpeed();
+  // A paused tour (?tour=paused, or less motion in the system) does not move.
+  const picked = speed === null || speed === "paused" ? "" : speed;
   tourButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.tour === picked));
   });

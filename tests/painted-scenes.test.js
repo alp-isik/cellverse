@@ -31,6 +31,7 @@ vi.mock("../src/painted/painted-pictures.js", () => ({
   hasGraphicsCard: vi.fn(),
   hasPaintedFailed: vi.fn(() => false),
   isPaintedReady: vi.fn(() => true),
+  isPaintedThere: () => true,
 }));
 vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),

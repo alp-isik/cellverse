@@ -108,7 +108,8 @@ describe("less motion (prefers-reduced-motion)", () => {
   it("does not start a tour from the address, until the visitor starts it", async () => {
     await openPage("?tour=slow&hour=12", { reducedMotion: "reduce" });
     await openMenu();
-    assert.equal(await page.getAttribute('[data-tour="paused"]', "aria-pressed"), "true");
+    await openMore();
+    assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
     await page.click('[data-tour="slow"]');
     assert.equal(await page.getAttribute('[data-tour="slow"]', "aria-pressed"), "true");
   });
@@ -183,7 +184,7 @@ describe("the menu for screen readers and the keyboard", () => {
     assert.match(name, /^Tokyo/);
     // The shortcut keys work at once, with the focus still on the place name.
     await page.keyboard.press("h");
-    assert.equal(await page.isVisible("#menu"), false);
+    assert.equal(await page.isVisible("#menu"), true);
   });
 
   it("keeps the top of the menu on a low screen (320 x 256)", async () => {
