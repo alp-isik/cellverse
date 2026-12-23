@@ -8,6 +8,7 @@ Open work, ideas and decisions. Done work goes to the [devlog](devlog/README.md)
 
 Finished on 31 January 2027. The painted world is on `main` and live since 23 December 2026.
 
+- [ ] **First: only painted cities on the globe.** A place with no painting has no point and opens nothing there. A search still finds it: its real sky, its time and weather, and a line that its postcard is not there yet. The far painted skylines go.
 - [ ] **1. The painted places hold as a film,** at every hour, season and weather. What still moves wrong after 2 tries goes out.
   - [ ] Compare with a film of the real thing: mist, a waterfall, rain on a lake, snow, smoke, a brook. London and Oslo too, also on a real phone.
   - [ ] The waves of the beach stay small in a storm.
