@@ -28,7 +28,7 @@ A click on the picture or Escape closes it, and it closes by itself after 15 sec
 - **The scene:** small pictures of the scenes of the place, then the other cities with paintings, then the other landscapes. The words over them, the wheel, a finger and the arrow keys go through them.
 - **The time:** Now, Dawn, Day, Dusk and Night, or drag the sun along the line of the day. It is a loop: past midnight comes the next day.
 - **The season** moves the date to its middle. A place has only the seasons it really has.
-- **The weather:** Live is the real one. The others are those that can happen at the place. Snow is there only in the months when it falls.
+- **The weather:** Now is the real one, also when you pick another season or hour. The others are those that can happen at the place. Snow is there only in the months when it falls.
 - **More** has the speed of the time, the tour through the seasons and scenes, the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
 The globe has no season and no weather. Drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.

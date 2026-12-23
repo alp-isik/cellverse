@@ -33,6 +33,15 @@ describe("a pick in the menu", () => {
     expect(window.location.href).toBe(address);
   });
 
+  // The weather of now under a day in July is not a live picture.
+  it("calls the real weather Now, like the hour, so the word is true in another season", async () => {
+    await import("../src/ui/menu/menu.js");
+    pick("#menu-button");
+    pick('[data-season="summer"]');
+    const lit = document.querySelector('#weather-row [aria-pressed="true"]');
+    expect(lit.textContent.trim()).toBe("Now");
+  });
+
   it("takes the place of a value in the address, and Back to now takes both away", async () => {
     history.replaceState(null, "", "/?season=winter&weather=fog&camera=drift");
     const { getTestValue } = await import("../src/core/test-values.js");
