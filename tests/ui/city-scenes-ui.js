@@ -60,6 +60,15 @@ describe("the scenes of a city", () => {
     await page.keyboard.insertText("Oslo");
     await page.waitForSelector("#city-choices [role=option]");
     await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => document.getElementById("place-text").textContent === "Oslo, Norway",
+    );
+    // A searched city starts at now, and this test needs the day of the first address again.
+    await importInPage(
+      "/src/core/test-values.js",
+      `module.pickTestValue("season", "winter"); module.pickTestValue("weather", "clear")`,
+    );
+    await importInPage("/src/core/time.js", "module.jumpToHour(12)");
     // A clear day opens on the wide view of the city.
     await waitForView(OSLO_SCENES[0]);
     const count = OSLO_SCENES.length;

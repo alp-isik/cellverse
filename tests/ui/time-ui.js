@@ -17,6 +17,32 @@ useTestPage((newPage) => {
   page = newPage;
 });
 
+describe("the title when the time or the weather is a picked one", () => {
+  const isSaid = (state) => page.waitForSelector("#not-now", { state, timeout: 2000 });
+
+  it("says Not now, also after a pause, and one press goes back", async () => {
+    await openPage("?city=Oslo");
+    await isSaid("hidden");
+    await page.keyboard.press("ArrowRight");
+    await isSaid("visible");
+    await page.click("#not-now");
+    await isSaid("hidden");
+    assert.equal(await importInPage("/src/core/time.js", "return module.isRealTime()"), true);
+    await page.keyboard.press("Space");
+    await isSaid("visible");
+    await page.keyboard.press("0");
+    await isSaid("hidden");
+  });
+
+  it("leaves the way back to the menu while that is open", async () => {
+    await openPage("?city=Oslo&weather=snow");
+    await isSaid("visible");
+    await openMenu();
+    await isSaid("hidden");
+    assert.equal(await page.isVisible("#menu-now"), true);
+  });
+});
+
 // The hour slider is a loop: a drag or a key past an end goes on into the next day or the day before
 // (see hour-slider.js).
 describe("the hour slider as a loop", () => {

@@ -260,9 +260,33 @@
 @media (max-width: 75rem) {
   #title-extra {
     position: absolute;
-    bottom: calc(100% + 0.6em);
+    bottom: calc(100% + 0.8em);
     left: 0;
   }
+}
+
+/* The sun yellow of the other buttons that go back to now. */
+#not-now {
+  position: relative;
+  /* It is higher than the line, and the line keeps its height. */
+  margin: -0.4em 0;
+  padding: 0.35em 0.8em;
+  background: var(--sun);
+  border: 0;
+  border-radius: 1em;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* More room for a finger than the button shows. */
+#not-now::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 /* The open search stands there. */

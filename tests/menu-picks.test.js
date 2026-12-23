@@ -57,6 +57,24 @@ describe("a pick in the menu", () => {
   });
 });
 
+describe("a pause", () => {
+  it("goes on at the speed of before it, and after a searched city that is the real one", async () => {
+    await import("../src/ui/menu/menu.js");
+    const { getPageSpeed } = await import("../src/core/time.js");
+    const { showNow } = await import("../src/world/now.js");
+    const pressSpace = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+    pick('[data-speed="600"]');
+    pressSpace();
+    expect(getPageSpeed()).toBe(0);
+    pressSpace();
+    expect(getPageSpeed()).toBe(600);
+    showNow();
+    pressSpace();
+    pressSpace();
+    expect(getPageSpeed()).toBe(1);
+  });
+});
+
 describe("a season that the next place does not have", () => {
   const YEAR = { winter: [0, 1, 11], spring: [2, 3, 4], summer: [5, 6, 7], autumn: [8, 9, 10] };
   const getSeasons = (latitude) =>

@@ -2,7 +2,7 @@
 // lists the cities that match, with their region and country. A click on one shows that city. The
 // Up and Down arrows mark a city in the list, and Enter shows the marked one (or the first). The page
 // then shows that city's sun, weather, season and local time. "Go to my location" under the list
-// goes back to the visitor's own place. The box is a combobox (the WAI-ARIA pattern): the focus
+// goes back to the visitor's own place. A searched city starts at now: a picked hour, season or weather goes. The box is a combobox (the WAI-ARIA pattern): the focus
 // stays in the text box, and aria-activedescendant tells a screen reader which city is marked.
 // The cities come from the free Open-Meteo geocoding API (no key).
 // A link with ?city=Sydney opens the clock on that city. A search does not go into the address, so a
@@ -22,6 +22,7 @@ import {
 } from "../core/time.js";
 import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
 import { findRealPlaceName, getOwnTimeZone, moveToOwnPlace, place } from "../place/place.js";
+import { showNow } from "../world/now.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { updatePlaceName } from "./place-name.js";
 
@@ -176,6 +177,14 @@ export function pickCity(city) {
   closeSearch();
 }
 
+// A city out of the list of the search. The city of a link keeps the hour, the season and the weather of the link.
+function pickSearchedCity(city) {
+  if (!isOpenForLink) {
+    showNow();
+  }
+  pickCity(city);
+}
+
 // Fills the list with a button for each city. name is the typed name the cities are for. Each button is
 // an option of the listbox, out of the Tab order: the arrow keys move through the list.
 function showChoices(cities, name) {
@@ -197,7 +206,7 @@ function showChoices(cities, name) {
     region.className = "city-region";
     region.textContent = getCityChoiceLabel(city).slice(city.name.length);
     button.append(city.name, region);
-    button.addEventListener("click", () => pickCity(city));
+    button.addEventListener("click", () => pickSearchedCity(city));
     const item = document.createElement("li");
     item.setAttribute("role", "none");
     item.append(button);
@@ -299,9 +308,9 @@ async function handleSearch(event) {
     return;
   }
   if (markedIndex >= 0) {
-    pickCity(shownChoices[markedIndex]);
+    pickSearchedCity(shownChoices[markedIndex]);
   } else if (shownChoices.length > 0) {
-    pickCity(shownChoices[0]);
+    pickSearchedCity(shownChoices[0]);
   }
 }
 
