@@ -55,6 +55,8 @@ The cities with paintings of their own show their name, the others when the mous
 
 They can be turned off behind More, and never work while you type in the search.
 
+The Back of the browser or the phone closes the open menu or search first, then goes from the scene up to the globe, and the next one leaves the page.
+
 ## Values in the address
 
 They work together, like `?city=Oslo&season=winter&hour=23&weather=snow`. A link of **Share** also says where the city is, like `?city=Paris&near=33.66,-95.56` for the one in Texas. The screenshot tool has [a few more](../tools/screenshots/README.md).

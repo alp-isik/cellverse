@@ -62,6 +62,7 @@ One at a time, and only when it is as good as the rest.
 - **No license, on purpose:** people can read the code, but not reuse it.
 - **Share is in the menu, not a fifth round button:** few people use it, and the picture stays calm. A link has the city and its coordinates, nothing that was picked, and at the own place only the page.
 - **No picture by another artist** is in the repo or its history. They stay outside, as a reference.
+- **Back goes up:** it closes the menu or the search, then goes from the scene to the globe, then leaves. Another scene or city adds no step, so nobody has to press it 10 times to get out.
 
 ### The pictures
 

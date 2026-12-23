@@ -74,7 +74,7 @@ export function openSearch() {
 // The focus goes back to the place name when it was in the search, else a keyboard visitor starts
 // again at the top of the page. After a finger it has no ring (see title.css) until a key is pressed: the browser would
 // draw it, because the visitor typed.
-function closeSearch() {
+export function closeSearch() {
   const hadFocus = form.contains(document.activeElement);
   form.hidden = true;
   isOpenForLink = false;
