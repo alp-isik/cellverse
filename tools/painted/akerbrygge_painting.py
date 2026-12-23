@@ -157,8 +157,10 @@ def describe(p):
     sky = is_sky(p.rgb) & (s.y < 480) & ~glass
     bare_sky = is_sky(p.bare, 34) & (s.y < 480)
     houses = (s.x < 357) & (s.y < s.at(HOUSES)) & ~sky
-    lighthouse, kiosk = p.on_sheet(*LIGHTHOUSE) & ~sky, p.on_sheet(*KIOSK) & ~sky
-    tower, pier = p.on_sheet(*CLOCK_TOWER) & ~sky, p.on_sheet(*PIER)
+    # The leaves behind the lighthouse and the clock tower fall too.
+    behind = green & (s.y > 440)
+    lighthouse, kiosk = p.on_sheet(*LIGHTHOUSE) & ~sky & ~behind, p.on_sheet(*KIOSK) & ~sky
+    tower, pier = p.on_sheet(*CLOCK_TOWER) & ~sky & ~(behind & (s.y > 480)), p.on_sheet(*PIER)
 
     # What floats, or stands on a dock.
     saunas = np.any([p.on_sheet(*shape) for shape in SAUNAS], 0)
