@@ -26,7 +26,7 @@ The land and the climate of a place pick its painting. No painting shows where i
 | Polar bay       | Near both poles                                   | Nuuk, Longyearbyen, McMurdo   | A bay whose sea freezes with the frost of the place, icebergs, a glacier or an ice cliff on its far side       |
 | Only the sky    | Everywhere else                                   | New York, Berlin, Warsaw      | The real sky of the place over a low line of land, with its painted skyline or the lights of its town          |
 
-33 big cities have a painted skyline on the horizon, in the views with room for it. 18 of them, like New York, Berlin and Shanghai, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
+33 big cities have a painted skyline on the horizon, in the views with room for it. 17 of them, like New York, Berlin and Shanghai, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
 
 A PC without a graphics card shows the real sky at every place, because the paintings need the card. A browser without WebGL 2 shows only the light of the hour, and says so.
 
@@ -34,21 +34,22 @@ A PC without a graphics card shows the real sky at every place, because the pain
 
 A city can have paintings of its real places. The light and the weather pick one, and 2 arrows, a swipe or the menu go through them.
 
-| City     | Scene                                         | When it shows by itself                                          |
-| -------- | --------------------------------------------- | ---------------------------------------------------------------- |
-| Oslo     | The view from Ekeberg                         | Clear days                                                       |
-| Oslo     | Holmenkollen, the ski jump over the city      | Snow by day                                                      |
-| Oslo     | The Opera in Bjørvika                         | A grey or foggy day                                              |
-| Oslo     | Vøyenfallene, the falls of the Akerselva      | Rain by day                                                      |
-| Oslo     | Sognsvann, a forest lake                      | Foggy mornings                                                   |
-| Oslo     | Dyna lighthouse, on a small island            | Storm and hail                                                   |
-| Oslo     | Damstredet, a street of old wooden houses     | Clear evenings, also with some clouds                            |
-| Oslo     | Karl Johans gate, the main street             | Dark hours with snow, fog or a grey sky                          |
-| Oslo     | Aker Brygge                                   | All the rest: clear nights, and rain after dark                  |
-| London   | Primrose Hill                                 | Clear days, and days with snow or fog                            |
-| London   | The Thames at Westminster                     | All the rest. Big Ben shows the time, and the river has its tide |
-| Tokyo    | Zojo-ji, a temple before Tokyo Tower          | Always                                                           |
-| Istanbul | The Golden Horn, under the Süleymaniye Mosque | Always                                                           |
+| City     | Scene                                                      | When it shows by itself                                          |
+| -------- | ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| Oslo     | The view from Ekeberg                                      | Clear days                                                       |
+| Oslo     | Holmenkollen, the ski jump over the city                   | Snow by day                                                      |
+| Oslo     | The Opera in Bjørvika                                      | A grey or foggy day                                              |
+| Oslo     | Vøyenfallene, the falls of the Akerselva                   | Rain by day                                                      |
+| Oslo     | Sognsvann, a forest lake                                   | Foggy mornings                                                   |
+| Oslo     | Dyna lighthouse, on a small island                         | Storm and hail                                                   |
+| Oslo     | Damstredet, a street of old wooden houses                  | Clear evenings, also with some clouds                            |
+| Oslo     | Karl Johans gate, the main street                          | Dark hours with snow, fog or a grey sky                          |
+| Oslo     | Aker Brygge                                                | All the rest: clear nights, and rain after dark                  |
+| London   | Primrose Hill                                              | Clear days, and days with snow or fog                            |
+| London   | The Thames at Westminster                                  | All the rest. Big Ben shows the time, and the river has its tide |
+| Tokyo    | Zojo-ji, a temple before Tokyo Tower                       | Always                                                           |
+| Istanbul | The Golden Horn, under the Süleymaniye Mosque              | Always                                                           |
+| Paris    | Avenue de Camoëns, a closed street before the Eiffel Tower | Always                                                           |
 
 **The name of the scene** shows for some seconds in the line of the place: "Damstredet, Oslo". A painting that is not the place itself says so: "A fjord under the sky of Bergen".
 
@@ -72,7 +73,7 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 - **The night** is as light as the moon: at full moon the snow, the mountains and the clouds show best.
 - **The clouds** are made, not the ones of now. They drift with the west winds and the trade winds, and each day has another sky.
 - **The northern and southern lights** lie around the magnetic poles: far out at midnight, near the pole at noon. In a stormy night they are bright and reach far, in the same nights as over the places.
-- **30 big cities** have a point, and a click flies down into the city. Oslo, London, Tokyo and Istanbul, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
+- **30 big cities** have a point, and a click flies down into the city. Oslo, London, Tokyo, Istanbul and Paris, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
 
 ## Your location and your data
 

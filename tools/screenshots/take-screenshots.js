@@ -354,6 +354,19 @@ function getPaintedCases() {
   add("goldenhorn-rain", { ...horn, date: "2026-03-20", hour: 21, weather: "rain" });
   add("goldenhorn-fog", { ...horn, date: "2026-01-10", hour: 9.5, weather: "fog" });
   add("goldenhorn-snow", { ...horn, date: "2026-01-22", hour: 14, weather: "snow" });
+  // The Avenue de Camoëns in Paris: the tower behind the trees, the 2 lamps, and what shows when the leaves are gone.
+  const avenue = {
+    ...{ view: "camoens", at: "48.85,2.35", zone: "Europe/Paris", place: "FR/Paris" },
+    population: 2138551,
+  };
+  add("camoens-summer", { ...avenue, date: "2026-07-10", hour: 12 });
+  add("camoens-sunrise", { ...avenue, date: "2026-04-05", hour: 9 });
+  add("camoens-autumn", { ...avenue, date: "2026-10-28", hour: 12 });
+  add("camoens-dusk", { ...avenue, date: "2026-10-10", hour: 19.7 });
+  add("camoens-night", { ...avenue, date: "2026-01-15", hour: 20 });
+  add("camoens-rain", { ...avenue, date: "2026-11-20", hour: 21, weather: "rain" });
+  add("camoens-fog", { ...avenue, date: "2026-01-10", hour: 10, weather: "fog" });
+  add("camoens-snow", { ...avenue, date: "2026-01-22", hour: 14, weather: "snow" });
   add("beach-palms", {
     view: "beach",
     season: "summer",

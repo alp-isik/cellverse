@@ -46,6 +46,15 @@ export const START_CITIES = [
     population: 15701602,
     timezone: "Europe/Istanbul",
   },
+  {
+    name: "Paris",
+    country: "France",
+    admin1: "Île-de-France",
+    latitude: 48.85341,
+    longitude: 2.3488,
+    population: 2138551,
+    timezone: "Europe/Paris",
+  },
 ];
 
 // timeZone: the one of the computer, like "Europe/Oslo".

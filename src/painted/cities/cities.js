@@ -4,6 +4,7 @@
 import { akerbrygge } from "../views/akerbrygge/view.js";
 import { akerselva } from "../views/akerselva/view.js";
 import { bjorvika } from "../views/bjorvika/view.js";
+import { camoens } from "../views/camoens/view.js";
 import { damstredet } from "../views/damstredet/view.js";
 import { dyna } from "../views/dyna/view.js";
 import { ekeberg } from "../views/ekeberg/view.js";
@@ -210,6 +211,29 @@ export const CITIES = [
       ],
     ],
     views: [{ view: goldenhorn }],
+  },
+  {
+    // The 20 arrondissements of Paris, but not La Défense, Saint-Denis or Vincennes.
+    name: "Paris",
+    area: [
+      ...[
+        [2.224, 48.853],
+        [2.255, 48.876],
+        [2.28, 48.887],
+        [2.32, 48.902],
+        [2.395, 48.902],
+        [2.413, 48.88],
+      ],
+      ...[
+        [2.416, 48.845],
+        [2.41, 48.825],
+        [2.36, 48.815],
+        [2.33, 48.817],
+        [2.275, 48.83],
+        [2.25, 48.845],
+      ],
+    ],
+    views: [{ view: camoens }],
   },
 ];
 
