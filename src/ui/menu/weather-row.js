@@ -1,7 +1,7 @@
 // The Weather row of the menu: the real weather, or one to look at (see world/weather/weather.js), each with its icon by day or
 // at night. The keys Up and Down step through it (see menu.js).
 
-import { getTestValue, setTestValue } from "../../core/test-values.js";
+import { getTestValue, pickTestValue } from "../../core/test-values.js";
 import { getTestWeatherKind, isWeatherPossible } from "../../world/weather/weather.js";
 import { showWeatherIcon } from "../weather-icon.js";
 
@@ -9,7 +9,7 @@ const weatherButtons = [...document.querySelectorAll("[data-weather]")];
 
 // "" is the real weather. A weather that never happens at the place has no button.
 function setTestWeather(kind) {
-  setTestValue("weather", kind === "" ? null : kind);
+  pickTestValue("weather", kind === "" ? null : kind);
   showPickedWeather();
 }
 
@@ -39,7 +39,7 @@ function showPickedWeather() {
 export function dropWeatherThePlaceLacks() {
   const testWeather = getTestValue("weather");
   if (testWeather !== null && !isWeatherPossible(testWeather)) {
-    setTestValue("weather", null);
+    pickTestValue("weather", null);
   }
 }
 

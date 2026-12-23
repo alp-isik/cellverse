@@ -53,7 +53,8 @@ One at a time, and only when it is as good as the rest.
 - **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself.
 - **The menu shows the app in 5 seconds:** scene, time, season and weather on one page, with no tabs, so a snowy night is 3 clicks. What few people use is behind More.
 - **The camera stands still.** One that follows the mouse makes people sick. A slow drift can be picked.
-- **The hour and the weather pick the scene of a city.** Arrows go through the others. A choice is not saved, so at the next visit the picture fits the weather again.
+- **The hour and the weather pick the scene of a city.** Arrows go through the others.
+- **A pick in the menu** (the scene, the time, the season, the weather, the tour) **is not saved and not in the address,** so a page that loads again shows now, and never half of the picks. A link with values still opens with them.
 - **A first visit opens on the globe,** on Oslo, or on the visitor's own city when it has paintings: found by the time zone, so nothing asks for the location. The location is asked only after a click.
 - **A search does not go into the address,** so a reload goes back to the own place. A `?city=` link opens a city.
 - **English only.** More languages are a lot of work for little gain. The time and the units follow the visitor.

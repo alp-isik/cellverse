@@ -1,7 +1,7 @@
-// The Season row of the menu. A pick puts ?season= in the address and moves the page date to a day of that season. With
-// ?season= in the address, the page date moves too, also without the menu. Only the seasons that the place has can be picked.
+// The Season row of the menu. A pick moves the page date to a day of that season. With ?season= in the address, the page date
+// moves too, also without the menu. Only the seasons that the place has can be picked.
 
-import { getTestValue, setTestValue } from "../../core/test-values.js";
+import { getTestValue, pickTestValue } from "../../core/test-values.js";
 import {
   getCurrentHour,
   getPageTime,
@@ -45,8 +45,8 @@ export function setSeason(season) {
   if (!placeHasSeason(season)) {
     return;
   }
-  setTestValue("tour", null);
-  setTestValue("season", season);
+  pickTestValue("tour", null);
+  pickTestValue("season", season);
   jumpToSeasonDate(season);
   showSeasonRow();
 }
@@ -54,7 +54,7 @@ export function setSeason(season) {
 // A picked season that the place does not have, like winter after a search for Singapore, goes back to the real one.
 export function dropSeasonThePlaceLacks() {
   if (getTestValue("season") !== null && !placeHasSeason(getTestSeason())) {
-    setTestValue("season", null);
+    pickTestValue("season", null);
   }
 }
 
