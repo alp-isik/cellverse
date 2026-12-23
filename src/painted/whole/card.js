@@ -11,7 +11,7 @@ import { sendStars } from "../engine/star-sky.js";
 import { PUPPETS, PUPPET_CORNERS, PUPPET_PICTURES, makePuppetSheet } from "../puppets/sheet.js";
 import { loadPicture } from "./art.js";
 import { FRONT } from "./shaders/front.js";
-import { LAND } from "./shaders/land.js";
+import { getLandProgram } from "./shaders/land.js";
 import { SPRITES, SPRITE_CORNERS } from "./shaders/sprites.js";
 import { NUMBERS_EACH } from "./stage.js";
 
@@ -99,7 +99,7 @@ function makeCard(quality, canvas) {
   async function startTools() {
     const [land, sprites, front, showProgram, ...cloudPrograms] = await Promise.all(
       [
-        [CORNERS, LAND],
+        [CORNERS, getLandProgram(null)],
         [SPRITE_CORNERS, SPRITES],
         [CORNERS, FRONT],
         [CORNERS, SHOW],

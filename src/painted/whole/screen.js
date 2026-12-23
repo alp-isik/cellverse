@@ -4,7 +4,7 @@
 
 import { WIDTH } from "../engine/grid.js";
 import { CORNERS } from "../engine/shader-tools.js";
-import { getWaterProgram } from "./shaders/land.js";
+import { getLandProgram } from "./shaders/land.js";
 import { NUMBERS_EACH } from "./stage.js";
 
 // The numbers of a list that the programs know, by its name: how many each item has.
@@ -97,7 +97,7 @@ export function makeWholeScreen(card, { skyRow, hasPuppets }) {
   // water: the code of the water of the view (shaders/sea.js and others). It is done when the view can be drawn. Gives
   // { moving }, a promise for the program of the water, which can take longer.
   async function start(water) {
-    const moving = card.getProgram([CORNERS, getWaterProgram(water)]).then((program) => {
+    const moving = card.getProgram([CORNERS, getLandProgram(water)]).then((program) => {
       waterPainter = program;
       listValues(gl, program);
     });

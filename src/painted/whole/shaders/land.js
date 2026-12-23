@@ -10,7 +10,7 @@ export const STREET_LAMPS = 24;
 
 // The text of a program. water: the code of the water of a view (sea.js and others), or null for the program of the sky and all that
 // stands, which is the same for every view. A Windows PC takes about 4 seconds to compile each one, and does it at the same time.
-const getProgram = (water) => `${COMMON}
+export const getLandProgram = (water) => `${COMMON}
 #define IS_WATER ${water === null ? 0 : 1}
 const float uCityPixels = 2.4;
 out vec4 color;
@@ -357,6 +357,3 @@ void main() {
   color = vec4(c + (random(p) - 0.5) / 255.0, 1.0);
 }
 `;
-
-export const LAND = getProgram(null);
-export const getWaterProgram = (water) => getProgram(water);
