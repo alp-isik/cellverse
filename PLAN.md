@@ -23,7 +23,7 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
 - [ ] **3. The real sky, where there is no painting.**
   - [ ] A skyline is seen from its best side, but the sky always looks to the noon sun: over New York the sun stands in the south, while we look east. Turning the sky with the city would lose the sunset in half of them.
   - [ ] Only the Eiffel Tower and the Tokyo Tower have their own light at night. The Oriental Pearl, the Skytree, the Burj Khalifa and the Empire State Building are dark or only have windows.
-- [ ] **4. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
+- [ ] **4. Check on a real phone:** the round buttons, the menu, the search and the title.
   - [ ] Split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2. The unit tests of the tundra and the dry hills need almost 5 seconds each, so a busy PC runs into the limit: build the view once for all tests of the file.
 - [ ] **5. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
 
@@ -50,7 +50,8 @@ One at a time, and only when it is as good as the rest.
 
 - **The name is Postcard Earth** (2026-12-22). Until version 1 goes live, the repo, the address and the package keep the name Cellverse.
 - **No people, no big animals, no game, no full 3D world** in version 1. The places are beautiful when they are empty, and one figure that walks wrong spoils the picture. A boat, a light in a window or a bird may stay when it holds as a film.
-- **The page is a wallpaper first:** a small title, and one menu that is closed at the start and hides itself.
+- **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself.
+- **The menu shows the app in 5 seconds:** scene, time, season and weather on one page, with no tabs, so a snowy night is 3 clicks. What few people use is behind More.
 - **The camera stands still.** One that follows the mouse makes people sick. A slow drift can be picked.
 - **The hour and the weather pick the scene of a city.** Arrows go through the others. A choice is not saved, so at the next visit the picture fits the weather again.
 - **A first visit opens on the globe,** on Oslo, or on the visitor's own city when it has paintings: found by the time zone, so nothing asks for the location. The location is asked only after a click.

@@ -73,12 +73,13 @@ export function showDayLine(hour, sunTimes, isDay, { formatHour, formatMark }) {
   for (const at of edges) {
     const x = toX(at);
     parts.push(make("path", { d: `M ${x - 5} ${LINE_Y} a 5 5 0 0 1 10 0 z`, class: "edge" }));
-    const textX = Math.min(width - 20, Math.max(20, x));
+    const textX = Math.min(width - LINE_EDGE - 18, Math.max(LINE_EDGE + 18, x));
     parts.push(make("text", { x: textX, y: HEIGHT - 4, class: "sun" }, formatHour(at)));
   }
   for (let mark = 0; mark <= 24; mark += 6) {
     if (edges.every((at) => Math.abs(toX(mark) - toX(at)) > LEAST_GAP_PIXELS)) {
-      parts.push(make("text", { x: toX(mark), y: HEIGHT - 4 }, formatMark(mark)));
+      const end = { 0: "first", 24: "last" }[mark] ?? "";
+      parts.push(make("text", { x: toX(mark), y: HEIGHT - 4, class: end }, formatMark(mark)));
     }
   }
   const x = toX(hour);
@@ -89,7 +90,7 @@ export function showDayLine(hour, sunTimes, isDay, { formatHour, formatMark }) {
     const moon = `M ${x + 2.4} ${LINE_Y - 7.6} a 8 8 0 1 0 5.4 9.8 a 6.6 6.6 0 0 1 -5.4 -9.8 z`;
     parts.push(make("path", { d: moon, class: "disc moon" }));
   }
-  const nowX = Math.min(width - 30, Math.max(30, x));
+  const nowX = Math.min(width - LINE_EDGE - 26, Math.max(LINE_EDGE + 26, x));
   parts.push(make("text", { x: nowX, y: 13, class: "now" }, now));
   picture.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`);
   picture.replaceChildren(...parts);

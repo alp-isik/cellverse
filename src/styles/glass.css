@@ -1,0 +1,102 @@
+/* The glass that every box on the page is made of (.glass): the menu, the round buttons, the city search and the hints, with
+   their colors, letters and buttons. The text size is in rem only, so browser zoom makes it bigger in step (WCAG 1.4.4). Every
+   text keeps a contrast of 4.5:1 (WCAG AA) on the glass, also over a white sky: --quiet 7:1, --faint 5.1:1. The page is always
+   dark: the night and the day are in the picture. */
+:root {
+  --cream: #fff6e4;
+  --quiet: #b9bfd0;
+  --faint: #a0a7bb;
+  --ink: #141a2c;
+  --glass: rgb(13 18 33 / 0.88);
+  --glass-line: rgb(255 246 228 / 0.22);
+  --glass-light: rgb(255 246 228 / 0.14);
+  --sun: #ffd884;
+  --moon: #dfe7ff;
+  --menu-font: Jost, system-ui, sans-serif;
+  --menu-font-size: 0.9375rem;
+  /* The distance of the menu and the round buttons to the edge of the window. */
+  --corner-gap: 1.25rem;
+}
+
+.glass {
+  border: 1px solid var(--glass-line);
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  color: var(--cream);
+  font: 400 var(--menu-font-size) / 1.35 var(--menu-font);
+}
+
+/* The buttons of every glass box: no frame, and the picked one in cream. */
+.glass button {
+  /* 24px is the smallest target a finger or a shaky hand can hit (WCAG 2.5.8). */
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.glass button[hidden] {
+  display: none;
+}
+
+/* The lines of an icon. */
+.glass svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .glass button:hover:not(:disabled) {
+    background-color: var(--glass-light);
+  }
+}
+
+/* The picked button (aria-pressed, so a screen reader hears it too), the open About button, and the
+   city the arrow keys are on in the search list. */
+.glass button:is([aria-pressed="true"], [aria-expanded="true"]),
+.glass button:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled),
+#city-choices button.is-marked {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.glass button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+/* A cream ring with a dark one around it shows on every picture. The outline also shows in Windows High Contrast,
+   which removes the shadow. */
+:is(button, input, a):focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #0b1020;
+}
+
+/* The boxes scroll, so a ring around a button at the edge would be cut off. */
+.glass :is(button, input):focus-visible {
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 4px #0b1020;
+}
+
+.glass button:is([aria-pressed="true"], [aria-expanded="true"]):focus-visible {
+  outline-color: #0b1020;
+  box-shadow: 0 0 0 2px var(--cream);
+}
+
+/* Windows High Contrast takes the backgrounds away. */
+@media (forced-colors: active) {
+  .glass button:is([aria-pressed="true"], [aria-current]) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

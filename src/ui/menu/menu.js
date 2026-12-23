@@ -1,54 +1,44 @@
-// The one menu of the page, in the lower right corner, for every visitor. It is closed until somebody opens it, with
-// its button or with a key, and goes away by itself (see menu-rest.js). It has 3 tabs: Globe and Scene, which share
-// the rows of the time (see world-tab.js, tour-row.js and sky-row.js), and Settings, with the picture (see
-// painted-rows.js), the time format, the keys and About. This file opens
-// and closes the menu, opens the tabs, switches the view, and handles the keys.
-// The Globe and Scene tabs are also the switch of the view (see globe.js), and the lit one always matches the view on
-// the screen: a change of the view from elsewhere, like a click on a city of the globe, lights the other one. The globe
-// hides the rows that only change the scene.
+// The one menu of the page, over the round buttons in the lower right corner. It is closed until somebody opens it, with its
+// button or with H, and goes away by itself (see menu-rest.js). One page has the scene, the time, the season and the weather
+// (see scene-row.js, time-row.js, season-row.js and weather-row.js), and "More" has the rest: the speed, the tour,
+// the picture, the clock, the keys and About. On the globe, the season and the weather are not there. This file opens and closes
+// the menu, and handles the keys.
 // The Keys button turns the single-key shortcuts off and on (WCAG 2.1.4), and the browser remembers that.
-// ?menu=off leaves the menu out, for the screenshot, GIF and speed tools.
+// ?menu=off leaves the menu and the round buttons out, for the screenshot, GIF and speed tools.
 
 import { readSavedFlag, saveFlag } from "../../core/storage.js";
 import { getTestValue } from "../../core/test-values.js";
-import { moveHours } from "../../core/time.js";
+import { getCurrentHour, getPageTime, moveHours } from "../../core/time.js";
+import { getPlaceSunTimes, isSunUp } from "../../world/sky/sun.js";
+import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
+import { stepShownScene } from "../scene-switch.js";
+import { toggleSound } from "../sound-button.js";
 import { setAboutOpen, startAboutRow } from "./about-row.js";
+import { goBackToNow, showBackToNow, startBackToNow } from "./back-to-now.js";
 import { restWhenIdle, startMenuRest } from "./menu-rest.js";
 import { startPaintedRows } from "./painted-rows.js";
-import { dropWeatherThePlaceLacks, stepWeather } from "./sky-row.js";
+import { showSceneRow, startSceneRow } from "./scene-row.js";
+import { dropSeasonThePlaceLacks, setSeason, showSeasonRow, startSeasonRow } from "./season-row.js";
 import { startTimeFormatRow } from "./time-format-row.js";
-import { endTour, showTourButtons, startTourRow, toggleTour } from "./tour-row.js";
+import { showTimeRow, startTimeRow, togglePause } from "./time-row.js";
+import { endTour, showTourRow, startTourRow, toggleTour } from "./tour-row.js";
 import {
-  dropSeasonThePlaceLacks,
-  goToNow,
-  setSeason,
-  showActiveButtons,
-  showWorldTab,
-  startWorldTab,
-  togglePause,
-} from "./world-tab.js";
-import { isGlobeChosen, setGlobeShown, turnViewBy } from "../../world/globe/globe.js";
-import { toggleSound } from "../sound-button.js";
+  dropWeatherThePlaceLacks,
+  showWeatherRow,
+  startWeatherRow,
+  stepWeather,
+} from "./weather-row.js";
 
 const menu = document.getElementById("menu");
 const menuButton = document.getElementById("menu-button");
+const mainPage = document.getElementById("menu-main");
+const morePage = document.getElementById("menu-extra");
+const moreButton = document.getElementById("menu-more");
+const backButton = document.getElementById("menu-back");
 // The city search over the place name (see city-search.js).
 const citySearch = document.getElementById("city-search");
 const keysButton = document.getElementById("menu-keys");
-// The 3 tabs of the menu, in the order they stand, and the id of the rows each one shows. Globe and
-// Scene share their rows.
-const MENU_TABS = ["globe", "scene", "settings"];
-const TAB_ROWS = {
-  globe: "world-rows",
-  scene: "world-rows",
-  settings: "settings-rows",
-};
-// The open tab, which the arrow keys work in. startMenu sets it to the view on the screen.
-let openTab = "scene";
-// The picked view at the last update of the menu: "globe" or "scene".
-let lastShownView = "scene";
 
-// The number keys 1 to 4 pick a season. Key 0 is the Now button.
 const SEASON_KEYS = { 1: "spring", 2: "summer", 3: "autumn", 4: "winter" };
 // Shift and an arrow turn the globe by this much: 15 degrees of longitude is one hour of the sun.
 const GLOBE_KEY_STEP_DEGREES = 15;
@@ -63,63 +53,15 @@ function isMenuOff() {
   return false;
 }
 
-function isViewTab(tabName) {
-  if (tabName === "globe" || tabName === "scene") {
-    return true;
-  }
-  return false;
-}
-
-// The picked view: "globe" or "scene". It changes at the press, also while the way to it still runs
-// (see globe-transition.js), so the lit tab follows the press at once.
-function getShownView() {
-  if (isGlobeChosen()) {
-    return "globe";
-  }
-  return "scene";
-}
-
-// The Globe and Scene tabs and the keys G and S: show the globe or the scene. Opening the globe ends
-// the tour. The view changes only through setGlobeShown (see globe.js), and only when it is another
-// view, so a click on the open tab does not stop a turn of the globe.
-function showView(view) {
-  const wantsGlobe = view === "globe";
+// Key G and the globe button (see globe-button.js). It flips the visitor's pick, not the view on the screen: G on the way down
+// into the scene turns the pick of the globe back on.
+export function toggleView() {
+  const wantsGlobe = !isGlobeChosen();
   if (wantsGlobe) {
     endTour();
   }
-  if (isGlobeChosen() !== wantsGlobe) {
-    setGlobeShown(wantsGlobe);
-  }
-  // The menu made this change, so followView must not take it for a change from elsewhere.
-  rememberShownView();
-}
-
-// Key G and the globe button (see globe-button.js): the globe, or the scene when the visitor picked the globe. It flips the visitor's pick, not
-// the view on the screen: G on the way into the scene turns the pick of the globe back on.
-export function toggleView() {
-  const view = isGlobeChosen() ? "scene" : "globe";
-  showView(view);
-  showMenuTab(view);
-}
-
-// Notes the picked view. The class globe-picked hides the rows that only change the scene (see
-// menu.css).
-function rememberShownView() {
-  lastShownView = getShownView();
-  menu.classList.toggle("globe-picked", lastShownView === "globe");
-}
-
-// The view can change outside the menu: a click on a city of the globe, or "Go to my location". Then the other view
-// tab lights. Runs 5 times per second. With the settings open, the open tab stays.
-function followView() {
-  const view = getShownView();
-  if (view === lastShownView) {
-    return;
-  }
-  rememberShownView();
-  if (isViewTab(openTab)) {
-    showMenuTab(view);
-  }
+  setGlobeShown(wantsGlobe);
+  updateMenu();
 }
 
 function setMenuOpen(isOpen) {
@@ -127,6 +69,7 @@ function setMenuOpen(isOpen) {
   menu.hidden = !isOpen;
   menuButton.setAttribute("aria-expanded", String(isOpen));
   if (isOpen) {
+    showPage("main");
     updateMenu();
   } else if (hadFocus) {
     // Else a keyboard visitor starts at the top of the page.
@@ -134,90 +77,19 @@ function setMenuOpen(isOpen) {
   }
 }
 
-// The Keys button in the settings tab: turns the single-key shortcuts off and on. Without them, the
-// key hints go away too (see .keys-off in menu.css).
+// "main" or "more".
+function showPage(name) {
+  mainPage.hidden = name !== "main";
+  morePage.hidden = name !== "more";
+  setAboutOpen(false);
+}
+
 function setKeysOn(isOn) {
   areKeysOn = isOn;
   keysButton.setAttribute("aria-pressed", String(isOn));
   keysButton.textContent = isOn ? "On" : "Off";
   document.body.classList.toggle("keys-off", !isOn);
   saveFlag(KEYS_OFF_KEY, !isOn);
-}
-
-function handleKey(event) {
-  // Escape is no shortcut of a letter: it closes the menu also with the keys off.
-  if (event.key === "Escape" && !menu.hidden && !event.defaultPrevented) {
-    setMenuOpen(false);
-    return;
-  }
-  if (!areKeysOn) {
-    return;
-  }
-  // Not a key typed in the city search, a key that another part of the page already used (the arrows on
-  // the hour slider), nor a browser shortcut like Ctrl+0 or Alt+Left.
-  if (
-    citySearch.contains(event.target) ||
-    event.defaultPrevented ||
-    event.ctrlKey ||
-    event.altKey ||
-    event.metaKey
-  ) {
-    return;
-  }
-  // Space on a button presses the button.
-  if (event.key === " " && event.target instanceof HTMLButtonElement) {
-    return;
-  }
-  const key = event.key.toLowerCase();
-  if (event.key.startsWith("Arrow")) {
-    handleArrowKey(event);
-  } else if (event.key === " ") {
-    // Stops the page from scrolling down.
-    event.preventDefault();
-    togglePause();
-  } else if (key === "h") {
-    setMenuOpen(menu.hidden);
-  } else if (key === "a") {
-    toggleSound();
-  } else if (key === "g") {
-    toggleView();
-  } else if (key === "s") {
-    showView("scene");
-    openMenuTab("scene");
-  } else if (key === "o" || key === "i") {
-    // Both open the settings tab: O with the settings, I with About (the info).
-    openMenuTab("settings");
-    setAboutOpen(key === "i");
-  } else if (event.key === "0") {
-    goToNow();
-  } else if (lastShownView === "globe") {
-    // The seasons and the tour do not show on the globe, so their keys do nothing there.
-    return;
-  } else if (key === "t") {
-    toggleTour();
-  } else if (Object.hasOwn(SEASON_KEYS, event.key)) {
-    setSeason(SEASON_KEYS[event.key]);
-  }
-}
-
-// The arrow keys work in the open tab, also while the menu is closed. Globe and Scene: Left and Right
-// move 1 hour, and in the Scene tab, Up and Down step through the Sky row. The settings tab has none. In the Globe view, Shift and an
-// arrow turn the globe, in every tab.
-function handleArrowKey(event) {
-  // Stops the page from scrolling.
-  event.preventDefault();
-  if (event.shiftKey && lastShownView === "globe") {
-    turnGlobeWithKey(event.key);
-    return;
-  }
-  const steps = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 };
-  const step = steps[event.key];
-  const isUpOrDown = event.key === "ArrowUp" || event.key === "ArrowDown";
-  if (isViewTab(openTab) && !isUpOrDown) {
-    moveHours(step);
-  } else if (openTab === "scene") {
-    stepWeather(step);
-  }
 }
 
 // Shift and an arrow: the view moves one step that way, so Shift+Right shows more of the east.
@@ -228,127 +100,135 @@ function turnGlobeWithKey(key) {
     ArrowUp: [0, GLOBE_KEY_STEP_DEGREES],
     ArrowDown: [0, -GLOBE_KEY_STEP_DEGREES],
   };
-  if (!Object.hasOwn(steps, key)) {
-    return;
-  }
   turnViewBy(...steps[key]);
 }
 
-// S, O and I open the menu too, if it was closed. G does not: it is the switch of the view.
-function openMenuTab(tabName) {
-  showMenuTab(tabName);
-  if (menu.hidden) {
-    setMenuOpen(true);
+// Left and Right move 1 hour, Up and Down step through the weather.
+function handleArrowKey(event) {
+  // Stops the page from scrolling.
+  event.preventDefault();
+  if (event.shiftKey && isGlobeChosen()) {
+    turnGlobeWithKey(event.key);
+  } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    moveHours(event.key === "ArrowLeft" ? -1 : 1);
+  } else if (!isGlobeChosen()) {
+    stepWeather(event.key === "ArrowUp" ? -1 : 1);
   }
 }
 
-// Lights one tab of the menu ("globe", "scene" or "settings") and shows its rows. It does
-// not change the view (see showView). Only the open tab is in the Tab order. The arrow keys go to the other
-// tabs (see handleTabKey).
-function showMenuTab(tabName) {
-  openTab = tabName;
-  for (const name of MENU_TABS) {
-    const tab = document.getElementById("tab-" + name);
-    tab.setAttribute("aria-selected", String(name === tabName));
-    tab.tabIndex = name === tabName ? 0 : -1;
-    document.getElementById(TAB_ROWS[name]).hidden = TAB_ROWS[name] !== TAB_ROWS[tabName];
-  }
-  if (isViewTab(tabName)) {
-    document.getElementById("world-rows").setAttribute("aria-labelledby", "tab-" + tabName);
-  }
-  // A key with the focus on a button that just hid, like a Sky button after G: the focus goes to the
-  // open tab, not lost. The rows of a closed tab and the rows the globe hides are only invisible
-  // (menu.css), so the check looks at what shows.
-  const focused = document.activeElement;
-  if (
-    !menu.hidden &&
-    menu.contains(focused) &&
-    !focused.checkVisibility({ visibilityProperty: true })
-  ) {
-    document.getElementById("tab-" + tabName).focus();
-  }
+const KEYS = {
+  h: () => setMenuOpen(menu.hidden),
+  g: toggleView,
+  a: toggleSound,
+  0: goBackToNow,
+  " ": togglePause,
+};
+// The globe has no scene, no season and no weather.
+const SCENE_KEYS = {
+  t: toggleTour,
+  n: () => stepShownScene(1),
+  p: () => stepShownScene(-1),
+  1: () => setSeason(SEASON_KEYS[1]),
+  2: () => setSeason(SEASON_KEYS[2]),
+  3: () => setSeason(SEASON_KEYS[3]),
+  4: () => setSeason(SEASON_KEYS[4]),
+};
+
+// True for a key typed in the city search, one that another part of the page already used (the arrows on the line of the day),
+// and a browser shortcut like Ctrl+0 or Alt+Left.
+function isKeyOfOthers(event) {
+  return (
+    citySearch.contains(event.target) ||
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey
+  );
 }
 
-// A click, Enter or Space on a tab. Globe and Scene switch the view too.
-function pickMenuTab(tabName) {
-  if (isViewTab(tabName)) {
-    showView(tabName);
-  }
-  showMenuTab(tabName);
-}
-
-// The keys on a tab, like the WAI-ARIA tabs pattern with manual activation: Left and Right move the
-// focus to the tab before or after it (around at the ends), Home to the first tab, End to the last
-// one. Enter or Space opens the tab with the focus. Manual, because the Globe and Scene tabs switch
-// the view: with an arrow that opens each tab it passes, Left from Settings would show the scene and
-// then the globe on the way to the Globe tab.
-function handleTabKey(event) {
-  const index = MENU_TABS.indexOf(event.target.id.replace("tab-", ""));
-  const count = MENU_TABS.length;
-  const newIndexes = {
-    ArrowLeft: (index - 1 + count) % count,
-    ArrowRight: (index + 1) % count,
-    Home: 0,
-    End: count - 1,
-  };
-  if (!Object.hasOwn(newIndexes, event.key)) {
+function handleKey(event) {
+  // Escape is no shortcut of a letter: it closes the menu also with the keys off.
+  if (event.key === "Escape" && !menu.hidden && !event.defaultPrevented) {
+    setMenuOpen(false);
     return;
   }
-  // Stops the page from scrolling, and handleKey from moving the hour.
+  // Space on a button presses the button.
+  const isPress = event.key === " " && event.target instanceof HTMLButtonElement;
+  if (!areKeysOn || isPress || isKeyOfOthers(event)) {
+    return;
+  }
+  if (event.key.startsWith("Arrow")) {
+    handleArrowKey(event);
+    return;
+  }
+  const key = event.key.toLowerCase();
+  const action = KEYS[key] ?? (isGlobeChosen() ? undefined : SCENE_KEYS[key]);
+  if (action === undefined) {
+    return;
+  }
+  // Stops the page from scrolling down with Space.
   event.preventDefault();
-  document.getElementById("tab-" + MENU_TABS[newIndexes[event.key]]).focus();
+  action();
+  updateMenu();
 }
 
-// A press on the picture closes the menu, like a click beside a list.
+// A press on the picture closes the menu, like a click beside a list. The arrows, the globe and the own place change what shows,
+// so the menu stays.
 function closeOnPressOutside(event) {
-  if (!menu.hidden && !menu.contains(event.target) && !menuButton.contains(event.target)) {
+  const isOnControl = event.target.closest("#menu, #corner") !== null;
+  if (!menu.hidden && !isOnControl) {
     setMenuOpen(false);
   }
 }
 
-function startMenu() {
-  startWorldTab();
-  startTourRow();
-
-  for (const name of MENU_TABS) {
-    document.getElementById("tab-" + name).addEventListener("click", () => pickMenuTab(name));
-  }
-  menu.querySelector("[role=tablist]").addEventListener("keydown", handleTabKey);
-  rememberShownView();
-  showMenuTab(lastShownView);
-  setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
-  keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));
-  startTimeFormatRow();
-  startAboutRow();
-  startPaintedRows();
-  menuButton.addEventListener("click", () => setMenuOpen(menu.hidden));
-  document.addEventListener("pointerdown", closeOnPressOutside);
-  document.addEventListener("keydown", handleKey);
-  startMenuRest(() => setMenuOpen(false));
-
-  showActiveButtons();
-  updateMenu();
-  setInterval(updateMenu, 200);
-  // Once more right after the first frames, when the scene of the place is known, so the dots and the
-  // status show it at once (see getSceneInView in camera.js).
-  requestAnimationFrame(() => requestAnimationFrame(updateMenu));
-}
-
-// Runs 5 times per second, also while the menu is closed: a season or a weather that the place does not have goes
-// back to the real one.
+// Runs 5 times a second, also while the menu is closed: a season or a weather that the place does not have goes back to the
+// real one.
 function updateMenu() {
   dropSeasonThePlaceLacks();
   dropWeatherThePlaceLacks();
-  followView();
   if (!menu.hidden) {
-    showWorldTab();
-    showTourButtons();
+    menu.classList.toggle("on-globe", isGlobeChosen());
+    const now = getPageTime();
+    showSceneRow();
+    showTimeRow();
+    showSeasonRow();
+    showWeatherRow(!isSunUp(getCurrentHour(now), getPlaceSunTimes(now)));
+    showTourRow();
+    showBackToNow();
   }
   restWhenIdle();
 }
 
+function startMenu() {
+  startSceneRow();
+  startTimeRow();
+  startSeasonRow();
+  startWeatherRow();
+  startTourRow();
+  startPaintedRows();
+  startTimeFormatRow();
+  startAboutRow();
+  startBackToNow(updateMenu);
+  setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
+  keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));
+  menuButton.addEventListener("click", () => setMenuOpen(menu.hidden));
+  moreButton.addEventListener("click", () => {
+    showPage("more");
+    backButton.focus({ preventScroll: true });
+  });
+  backButton.addEventListener("click", () => {
+    showPage("main");
+    moreButton.focus({ preventScroll: true });
+  });
+  document.addEventListener("pointerdown", closeOnPressOutside);
+  document.addEventListener("keydown", handleKey);
+  startMenuRest(() => setMenuOpen(false));
+  updateMenu();
+  setInterval(updateMenu, 200);
+}
+
 if (isMenuOff()) {
-  menuButton.hidden = true;
+  document.getElementById("corner").hidden = true;
 } else {
   startMenu();
 }

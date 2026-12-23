@@ -29,6 +29,8 @@ const startScript = {
     async handler(html, { bundle }) {
       const [{ output }] = await build({
         configFile: false,
+        // Vite can start from another folder than this one.
+        root: import.meta.dirname,
         publicDir: false,
         logLevel: "error",
         define: { ENGINE_FILES: JSON.stringify(bundle ? getEngineFiles(bundle) : []) },

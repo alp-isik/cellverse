@@ -3,13 +3,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CITIES } from "../src/painted/cities/cities.js";
 import {
-  getCityScenes,
+  chooseScene,
+  dropChosenScene,
   getPaintedScene,
+  getSceneChoices,
   getSceneLine,
+  getSceneSteps,
   getSceneText,
-  stepCityScene,
+  hasChosenScene,
+  stepScene,
 } from "../src/painted/painted-scenes.js";
-import { hasGraphicsCard } from "../src/painted/painted-pictures.js";
+import { hasGraphicsCard, isPaintedReady } from "../src/painted/painted-pictures.js";
 import {
   hasCoolSummerAt,
   hasHighLandAt,
@@ -25,8 +29,10 @@ import { place } from "../src/place/place.js";
 
 vi.mock("../src/painted/painted-pictures.js", () => ({
   hasGraphicsCard: vi.fn(),
+  hasPaintedFailed: vi.fn(() => false),
   isPaintedLoaded: () => true,
-  isPaintedReady: () => true,
+  isPaintedReady: vi.fn(() => true),
+  isPaintedThere: () => true,
 }));
 vi.mock("../src/place/climate.js", async (importOriginal) => ({
   ...(await importOriginal()),
@@ -77,6 +83,8 @@ describe("getPaintedScene", () => {
   });
 
   afterEach(() => {
+    dropChosenScene();
+    isPaintedReady.mockReturnValue(true);
     Object.assign(place, placeBefore);
     history.replaceState(null, "", "/");
   });
@@ -290,7 +298,8 @@ describe("getPaintedScene", () => {
     }
     Object.assign(place, LONDON);
     expect(getViewOf("autumn")).toBe("sky");
-    expect(getCityScenes()).toBe(null);
+    expect(getSceneChoices()).toBe(null);
+    expect(getSceneSteps()).toBe(null);
   });
 
   it("gives each scene its season", () => {
@@ -355,32 +364,74 @@ describe("getPaintedScene", () => {
     Object.assign(place, LONDON);
     history.replaceState(null, "", "/?weather=rain");
     expect(getViewOf("autumn")).toBe("thames");
-    expect(getCityScenes()).toMatchObject({ count: 2, index: 1, view: { id: "thames" } });
-    stepCityScene(1);
-    expect(getCityScenes().index).toBe(0);
+    expect(getSceneSteps()).toMatchObject({
+      scenes: [{ view: { id: "primrose" } }, { view: { id: "thames" } }],
+      index: 1,
+    });
+    stepScene(1);
+    expect(getSceneSteps().index).toBe(0);
     expect(getViewOf("autumn")).toBe("primrose");
     // Another weather does not take the choice away.
     history.replaceState(null, "", "/?weather=fog");
     expect(getViewOf("autumn")).toBe("primrose");
-    stepCityScene(-1);
+    stepScene(-1);
     expect(getViewOf("autumn")).toBe("thames");
-    stepCityScene(-1);
+    stepScene(-1);
     expect(getViewOf("autumn")).toBe("primrose");
     Object.assign(place, SMALL_PLACE);
     expect(getViewOf("autumn")).toBe("forest");
-    expect(getCityScenes()).toBe(null);
     Object.assign(place, LONDON);
     expect(getViewOf("autumn")).toBe("thames");
   });
 
-  it("has no scenes to choose with ?view=", () => {
+  it("goes on from the scene of ?view= with the arrows", () => {
+    getLandAt.mockReturnValue(INLAND);
+    Object.assign(place, LONDON);
+    history.replaceState(null, "", "/?view=thames");
+    expect(getViewOf("autumn")).toBe("thames");
+    expect(getSceneSteps().index).toBe(1);
+    stepScene(1);
+    expect(getViewOf("autumn")).toBe("primrose");
+  });
+
+  it("shows a landscape that the visitor chose, steps through the landscapes, and goes back to now", () => {
     getLandAt.mockReturnValue(INLAND);
     Object.assign(place, LONDON);
     getViewOf("autumn");
-    expect(getCityScenes()).not.toBe(null);
-    history.replaceState(null, "", "/?view=thames");
+    const own = getSceneChoices().view;
+    expect(hasChosenScene()).toBe(false);
+    const { lands } = getSceneChoices();
+    chooseScene(lands.find(({ view }) => view.id === "fjord"));
+    expect(getViewOf("autumn")).toBe("fjord");
+    expect(hasChosenScene()).toBe(true);
+    expect(getSceneSteps().scenes).toEqual(lands);
+    stepScene(1);
+    expect(getViewOf("autumn")).toBe("valley");
+    dropChosenScene();
+    expect(getViewOf("autumn")).toBe(own.id);
+    expect(hasChosenScene()).toBe(false);
+  });
+
+  it("keeps the old painting until the art of the chosen one is there", () => {
+    getLandAt.mockReturnValue(INLAND);
+    Object.assign(place, LONDON);
+    history.replaceState(null, "", "/?weather=rain");
+    expect(getViewOf("autumn")).toBe("thames");
+    isPaintedReady.mockImplementation(({ id }) => id !== "fjord");
+    chooseScene(getSceneChoices().lands.find(({ view }) => view.id === "fjord"));
+    expect(getViewOf("autumn")).toBe("thames");
+    expect(getSceneChoices()).toMatchObject({ view: { id: "fjord" }, isComing: true });
+    isPaintedReady.mockReturnValue(true);
+    expect(getViewOf("autumn")).toBe("fjord");
+    expect(getSceneChoices().isComing).toBe(false);
+  });
+
+  it("knows the scenes of a place that was found on the globe, where no painting shows", () => {
+    getLandAt.mockReturnValue(INLAND);
+    Object.assign(place, SMALL_PLACE);
     getViewOf("autumn");
-    expect(getCityScenes()).toBe(null);
+    Object.assign(place, LONDON);
+    expect(getSceneChoices().own.map(({ view }) => view.id)).toEqual(["primrose", "thames"]);
   });
 
   it("shows the view of ?view= at every place", () => {
@@ -395,6 +446,13 @@ describe("the name of a scene", () => {
   const files = import.meta.glob("../src/painted/views/*/view.js", { eager: true });
   const views = Object.values(files).map((module) => Object.values(module).find(({ id }) => id));
   const getView = (id) => views.find((view) => view.id === id);
+
+  it("has a small picture for the menu in every view", () => {
+    const pictures = Object.keys(import.meta.glob("../src/painted/views/*/small.webp"));
+    expect(pictures.map((path) => path.split("/").at(-2))).toEqual(
+      Object.keys(files).map((path) => path.split("/").at(-2)),
+    );
+  });
 
   it("is there for every view, short enough for a phone, and no two are the same", () => {
     expect(views.length).toBeGreaterThan(20);

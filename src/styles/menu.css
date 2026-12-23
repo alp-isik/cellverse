@@ -1,140 +1,18 @@
-/* The one menu in the lower right corner, its button, and the glass that every box on the page is made of (.glass): the
-   menu, the city search and the rotate hint. The text size is in rem only, so browser zoom makes it bigger in step (WCAG
-   1.4.4). Every text keeps a contrast of 4.5:1 (WCAG AA) on the glass, also over a white sky: --quiet 7:1, --faint
-   5.1:1. The page is always dark: the night and the day are in the picture. */
-:root {
-  --cream: #fff6e4;
-  --quiet: #b9bfd0;
-  --faint: #a0a7bb;
-  --ink: #141a2c;
-  --glass: rgb(13 18 33 / 0.88);
-  --glass-line: rgb(255 246 228 / 0.22);
-  --sun: #ffd884;
-  --moon: #dfe7ff;
-  --menu-font: system-ui, sans-serif;
-  --menu-font-size: 0.875rem;
-  /* The distance of the menu and its button to the edge of the window. */
-  --corner-gap: 1.25rem;
-}
-
-.glass {
-  border: 1px solid var(--glass-line);
-  border-radius: 14px;
-  background: var(--glass);
-  backdrop-filter: blur(14px);
-  color: var(--cream);
-  font: var(--menu-font-size) / 1.35 var(--menu-font);
-}
-
-/* In the corner the menu button, then the sound button and the globe button (see ui/sound-button.js and
-   ui/globe-button.js). */
-.round-button {
-  position: fixed;
-  right: var(--corner-gap);
-  bottom: var(--corner-gap);
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: opacity 0.5s;
-}
-
-#menu-button[hidden] {
-  display: none;
-}
-
-#sound-button {
-  right: calc(var(--corner-gap) + 44px + 10px);
-}
-
-#globe-button {
-  right: calc(var(--corner-gap) + 2 * (44px + 10px));
-}
-
-#sound-button[aria-pressed="true"] .is-off,
-#sound-button[aria-pressed="false"] .is-on {
-  display: none;
-}
-
-#globe-button.goes-back .to-globe,
-#globe-button:not(.goes-back) .to-place {
-  display: none;
-}
-
-.round-button svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-/* The arrows through the scenes of a city (see ui/scene-switch.js), in one row with the round buttons. */
-#scene-switch {
-  position: fixed;
-  right: calc(var(--corner-gap) + 3 * (44px + 10px));
-  bottom: var(--corner-gap);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  height: 44px;
-  border-radius: 22px;
-  font-variant-numeric: tabular-nums;
-  transition: opacity 0.5s;
-}
-
-#scene-switch[hidden] {
-  display: none;
-}
-
-/* As high as the pill with its border, so a finger has 44 pixels. */
-#scene-switch button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -1px 0;
-  padding: 0;
-  border-radius: 22px;
-}
-
-#scene-switch svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* After a few seconds with no mouse, touch or key, the buttons and the mouse arrow go (see menu-rest.js). */
-.resting .round-button:not(:focus-visible),
-.resting #scene-switch:not(:has(:focus-visible)) {
-  opacity: 0;
-}
-
-.resting {
-  cursor: none;
-}
-
+/* The one menu, over the round buttons in the lower right corner (see ui/menu/menu.js): one page, and behind "More" a second one.
+   menu-rows.css has the rows. */
 #menu {
   position: fixed;
   right: var(--corner-gap);
   bottom: calc(var(--corner-gap) + 44px + 12px);
-  z-index: 2;
+  z-index: 3;
   box-sizing: border-box;
-  width: min(38rem, calc(100vw - 2 * var(--corner-gap)));
+  display: grid;
+  width: min(35rem, calc(100vw - 2 * var(--corner-gap)));
   /* On a low screen or at a big zoom the menu scrolls, so its top stays on the screen. */
-  max-height: calc(100dvh - 2 * var(--corner-gap) - 44px);
-  overflow-y: auto;
-  padding: 0.6rem 1.1rem 0.9rem;
+  max-height: calc(100dvh - 2 * var(--corner-gap) - 44px - 12px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0.8rem 1.1rem 0.7rem;
   animation: menu-rise 0.22s ease-out;
 }
 
@@ -149,154 +27,80 @@
   }
 }
 
-/* The buttons and the tabs of every glass box: no frame, and the picked one in cream. */
-.glass button {
-  /* 24px is the smallest target a finger or a shaky hand can hit (WCAG 2.5.8). */
-  min-height: 1.9rem;
-  padding: 0 0.65rem;
-  border: none;
-  border-radius: 8px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
+/* Both pages lie in one grid cell, and the closed one is only invisible. So the menu keeps its height, and More and Back are at
+   the same spot. */
+.menu-page {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
 }
 
-@media (hover: hover) {
-  .glass button:hover:not(:disabled),
-  .round-button:hover {
-    background-color: rgb(255 246 228 / 0.14);
-  }
-
-  /* Over the picture the round buttons stay readable. */
-  .round-button:hover {
-    background-color: #2a3146;
-  }
+.menu-page[hidden] {
+  visibility: hidden;
 }
 
-/* The picked button (aria-pressed, so a screen reader hears it too), the open About button, and the
-   city the arrow keys are on in the search list. */
-.glass button:is([aria-pressed="true"], [aria-expanded="true"]),
-.glass button:is([aria-pressed="true"], [aria-expanded="true"]):hover:not(:disabled),
-#city-choices button.is-marked {
-  background: var(--cream);
+#menu.on-globe .scene-only,
+#menu:not(.on-globe) .globe-only {
+  display: none;
+}
+
+/* The date, and the way back to now. The line keeps its room when the button goes. */
+.menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+
+#menu-date {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.menu-top #menu-now {
+  background: var(--sun);
   color: var(--ink);
 }
 
-.glass button:disabled {
-  color: var(--faint);
-  cursor: default;
-}
-
-/* A cream ring with a dark one around it shows on every picture. The outline also shows in Windows High Contrast,
-   which removes the shadow. */
-:is(button, input, a):focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 6px #0b1020;
-}
-
-/* The boxes scroll, so a ring around a button at the edge would be cut off. */
-.glass :is(button, input):focus-visible {
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 4px #0b1020;
-}
-
-.glass button:is([aria-pressed="true"], [aria-expanded="true"]):focus-visible {
+.menu-top #menu-now:focus-visible {
   outline-color: #0b1020;
   box-shadow: 0 0 0 2px var(--cream);
 }
 
-/* The tabs, with a line under the open one. */
-.menu-tabs {
+.menu-end {
   display: flex;
-  gap: 0.15rem;
-  margin: 0 -0.6rem 0.5rem;
-  border-bottom: 1px solid var(--glass-line);
+  justify-content: space-between;
+  margin: auto 0 0;
 }
 
-.glass .menu-tab {
-  min-height: 2.3rem;
-  border-radius: 8px 8px 0 0;
+/* The word, not its button, stands at the edge of the rows. */
+:is(#menu-more, #menu-back) {
+  margin-left: -0.65rem;
+}
+
+.glass .menu-end button {
   color: var(--quiet);
 }
 
-.glass .menu-tab[aria-selected="true"] {
-  color: var(--cream);
-  box-shadow: inset 0 -2px var(--cream);
-}
-
-/* The settings tab stands on its own at the right end of the row. */
-.glass #tab-settings {
-  margin-left: auto;
-}
-
-.menu-tab[aria-selected="true"]:focus-visible {
-  outline-color: var(--cream);
-}
-
-/* The key of a tab, like the S in "Scene S". */
-.key {
-  color: var(--quiet);
-  font-size: 0.85em;
+.glass .menu-end button[aria-expanded="true"] {
+  color: var(--ink);
 }
 
 /* With the single-key shortcuts off (the Keys button, see menu.js), the key tips go away. */
-.keys-off .key,
 .keys-off .key-tip {
   display: none;
 }
 
 /* A screen with no mouse, like a phone, mostly has no keyboard either, so the key tips go away. */
 @media (any-hover: none) {
-  .key,
   .key-tip {
     display: none;
   }
 }
 
-/* The rows of all tabs lie on top of each other in one grid cell, and a closed tab is only invisible,
-   so the menu is as tall as the tallest tab, and the tab row does not jump when the tab changes. */
-.menu-tab-rows {
-  display: grid;
-}
-
-.menu-rows {
-  grid-area: 1 / 1;
-  position: relative;
-  min-width: 0;
-  display: grid;
-  align-content: start;
-  gap: 0.15rem;
-}
-
-.menu-rows[hidden] {
-  visibility: hidden;
-}
-
-/* The globe hides the rows that only change the scene. The menu follows the picked view, at the press,
-   also while the way to it runs (see menu.js). They keep their room, so the Globe and Scene tabs are as
-   tall, and the hint of the globe stands there. */
-#menu.globe-picked .scene-only {
-  visibility: hidden;
-}
-
-.globe-only {
-  position: absolute;
-  inset: auto 0 0;
-}
-
-#menu:not(.globe-picked) .globe-only {
-  visibility: hidden;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .round-button,
-  #scene-switch {
-    transition: none;
-  }
-
   #menu {
     animation: none;
   }

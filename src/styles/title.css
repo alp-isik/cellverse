@@ -32,7 +32,7 @@
   --title-name: max(1.4rem, 12 * var(--fine-pixel));
   --title-time: max(3.5rem, 36 * var(--fine-pixel));
   /* The round buttons and the arrows keep the lower right corner. */
-  --title-room: 21rem;
+  --title-room: 24rem;
   /* The colors of title-shade.js. */
   --title-color: #fff6e4;
   --title-shade: 8 12 28;
