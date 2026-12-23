@@ -21,6 +21,20 @@ export function wrapLongitude(longitude) {
   return wrap(longitude + 180, 360) - 180;
 }
 
+// A place in the north stands this many degrees above the middle of the ball, so the view reaches from its land to the equator.
+const NORTH_ABOVE_MIDDLE_DEGREES = 35;
+// South of the equator the view goes down with the place only this share of the way: more, and the ice of Antarctica fills it.
+const SOUTH_SHARE = 0.5;
+
+// The latitude in the middle of the view that shows a place: below a place in the north, above one in the south, and the
+// equator between them.
+export function getViewLatitude(placeLatitude) {
+  if (placeLatitude < 0) {
+    return placeLatitude * SOUTH_SHARE;
+  }
+  return Math.max(0, placeLatitude - NORTH_ABOVE_MIDDLE_DEGREES);
+}
+
 // The point where the sun stands straight overhead. Its latitude is the declination of the day. The
 // Earth turns 15 degrees each hour, so at the place's solar noon the sun is over the place's longitude,
 // and an hour later 15 degrees further west.
