@@ -25,7 +25,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 ![Damstredet in the snow, Karl Johans gate on a rainy evening, Primrose Hill in fog, and the Thames with its pier](images/snow-rain-fog.jpg)
 
 - Snow lies on roofs, sills and boughs, and not on walls. Wet stones are dark, with soft light under the lamps and small puddles. Before, the street mirrored like a lake.
-- London has the green lamps of Westminster Bridge, the floating pier with its boats, the 3 white blocks before the City, and a brown river. Foggy days show Primrose Hill.
+- London has the green lamps of Westminster Bridge, the floating pier with its boats, the 3 white blocks before the City, One Blackfriars and the dark flats beside Euston Tower, and a brown river. Foggy days show Primrose Hill. A boat fades into the shade under the bridge: before, the green light of the arch lay over it as a square.
 
 ## 2026-12-22: The name of the scene, and a finer clock
 
