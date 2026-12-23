@@ -4,6 +4,11 @@
   touch-action: none;
 }
 
+/* In a page that is zoomed with 2 fingers, they move the page and zoom it out again (see ui/page-zoom.js). */
+.globe-shown.page-zoomed {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
 /* The whole globe fits on an upright screen, so the rotate hint is not needed there. */
 .globe-shown #rotate-hint:not(.closed) {
   display: none;

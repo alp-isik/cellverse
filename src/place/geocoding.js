@@ -9,6 +9,8 @@ import { readSavedJson, saveJson } from "../core/storage.js";
 
 // How many places each search asks the API for. The answer is then cut to the count that is needed.
 const SEARCH_COUNT = 10;
+// The page gives up on an answer after this long: the visitor waits for it.
+const ANSWER_MS = 8000;
 
 // Asks Open-Meteo for the cities with this name, the best match first, up to count of them.
 // countryCode, like "NO", keeps the matches in one country. A match has a name, a country, a region
@@ -84,6 +86,7 @@ async function askForCities(name, count, countryCode) {
   }
   const response = await fetch(
     "https://geocoding-api.open-meteo.com/v1/search?" + params.toString(),
+    { signal: AbortSignal.timeout(ANSWER_MS) },
   );
   if (!response.ok) {
     throw new Error("The geocoding API answered " + response.status);
@@ -173,6 +176,7 @@ export async function findPlaceName(latitude, longitude) {
   });
   const response = await fetch(
     "https://api.bigdatacloud.net/data/reverse-geocode-client?" + params.toString(),
+    { signal: AbortSignal.timeout(ANSWER_MS) },
   );
   if (!response.ok) {
     throw new Error("The reverse geocoding API answered " + response.status);

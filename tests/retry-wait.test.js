@@ -45,6 +45,12 @@ describe("work that keeps trying", () => {
 });
 
 describe("a failed request", () => {
+  it("is sent again at once when the clock of the computer was set back", () => {
+    const failed = { failedAt: Date.now(), failures: 1 };
+    vi.setSystemTime(Date.now() - 5 * 3600 * 1000);
+    expect(isTimeToAskAgain(failed)).toBe(true);
+  });
+
   it("is sent again as soon as the network is back, when it failed without one", () => {
     window.dispatchEvent(new Event("offline"));
     vi.advanceTimersByTime(1000);

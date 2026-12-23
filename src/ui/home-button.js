@@ -1,9 +1,10 @@
 // "My location": the round button in the corner, and the line at the end of the city search. It goes to the visitor's own place,
-// from a searched city, from another part of the globe and from the globe down into the scene. It is lit while the page shows the
-// place that the browser gave. While the page does not know that place, a click asks the browser for it, also after an earlier no:
-// the visitor can have changed the setting. When no place comes, a line says why, with a button that opens the city search.
+// from a searched city, from another part of the globe and from the globe down into the scene. It is lit while this page shows
+// the place that the browser gave, also when another tab got it. While the page does not know that place, a click asks the
+// browser for it, also after an earlier no: the visitor can have changed the setting. When no place comes, a line says why,
+// with a button that opens the city search.
 
-import { askBrowserForLocation, hasSavedPlace, place } from "../place/place.js";
+import { askBrowserForLocation, isOwnPlaceShown, place } from "../place/place.js";
 import { zoomGlobeTo } from "../world/globe/globe.js";
 import { openSearch, showHome } from "./city-search.js";
 import { closeMenu } from "./menu/menu.js";
@@ -16,17 +17,10 @@ const MESSAGE_SECONDS = 15;
 
 let messageTimer = null;
 
-function isOwnLocationShown() {
-  if (hasSavedPlace() && !place.isSearchedCity) {
-    return true;
-  }
-  return false;
-}
-
 // At home it is the current location (aria-current), not a button that is on or off (aria-pressed): a click does not
 // turn it off.
 function showHomeButtons() {
-  const isHome = isOwnLocationShown();
+  const isHome = isOwnPlaceShown();
   const name = isHome ? "You are here" : "Go to my location";
   if (searchButtonText.textContent !== name) {
     searchButtonText.textContent = name;
@@ -83,7 +77,7 @@ function goHome() {
   clearMessage();
   showHome();
   showHomeButtons();
-  if (hasSavedPlace()) {
+  if (isOwnPlaceShown()) {
     zoomIntoOwnPlace();
     return;
   }

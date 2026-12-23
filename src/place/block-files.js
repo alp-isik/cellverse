@@ -6,6 +6,8 @@ import { readGreyPngBytes } from "../core/grey-png.js";
 import { isTimeToAskAgain } from "../core/retry-wait.js";
 
 const BLOCK_DEGREES = 10;
+// The page gives up on a file after this many seconds. On a slow phone it shares the line with the art.
+const FILE_SECONDS = 60;
 
 // The answer for a block with no file. A block that is only sea has none.
 export const NO_FILE = "no file";
@@ -46,7 +48,9 @@ export function makeBlockReader(folder) {
     };
     blocks[name] = "asking";
     try {
-      const response = await fetch(folder + "/" + name + ".png");
+      const response = await fetch(folder + "/" + name + ".png", {
+        signal: AbortSignal.timeout(FILE_SECONDS * 1000),
+      });
       if (response.status === 404) {
         blocks[name] = NO_FILE;
         return;

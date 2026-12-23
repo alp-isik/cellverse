@@ -3,7 +3,7 @@
 // loads the files again (vi.resetModules).
 
 import fs from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The parts of index.html that the search, the place name, the place and the weather use.
 const PAGE_HTML = `
@@ -339,6 +339,83 @@ describe("a ?city= link", () => {
     await vi.waitFor(() => expect(fakeFetch).toHaveBeenCalled());
     const sentName = new URL(fakeFetch.mock.calls[0][0]).searchParams.get("name");
     expect(sentName.length).toBe(100);
+  });
+});
+
+describe("a ?city= link with an hour, whose answer comes late", () => {
+  // It is 12:00 in Oslo and 20:00 in Tokyo.
+  beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-23T11:00:00Z") }));
+
+  afterEach(() => {
+    vi.useRealTimers();
+    history.replaceState(null, "", "/");
+  });
+
+  // Opens the link like the page does (see world/frame-loop.js). visit(time): what the visitor does before the answer. Gives the
+  // time that shows after it, in the city.
+  async function openSlowLink(address, visit = () => {}) {
+    history.replaceState(null, "", address);
+    const fakeFetch = makeFakeFetch(["tokyo"]);
+    const { place } = await loadSearch(fakeFetch);
+    const time = await import("../src/core/time.js");
+    time.setShownTimeZone("Europe/Oslo");
+    time.startAtTestHour();
+    await visit(time);
+    fakeFetch.answer("tokyo");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    const shown = time.toShownTime(time.getPageTime());
+    return { place, hour: time.getCurrentHour(time.getPageTime()), day: shown.getDate(), shown };
+  }
+
+  it("shows that hour of the city", async () => {
+    const { place, hour, day } = await openSlowLink("/?city=Tokyo&hour=9");
+    expect(place.name).toBe("Tokyo, Japan");
+    expect([day, hour]).toEqual([23, 9]);
+  });
+
+  it("keeps the hour that the visitor picked in the meantime", async () => {
+    const pickNight = (time) => time.jumpToHour(1);
+    for (const address of ["/?city=Tokyo&hour=9", "/?city=Tokyo"]) {
+      const { place, hour, day } = await openSlowLink(address, pickNight);
+      expect(place.name).toBe("Tokyo, Japan");
+      expect([day, hour]).toEqual([23, 1]);
+    }
+  });
+
+  it("shows the hour of now there when the visitor went back to now", async () => {
+    const { hour } = await openSlowLink("/?city=Tokyo&hour=9", (time) => time.resetPageTime());
+    expect(hour).toBe(20);
+  });
+
+  it("keeps the date of a season", async () => {
+    const goToSummer = (time) => time.setPageTime(time.getShownDate(2026, 6, 15, 9));
+    const { hour, shown } = await openSlowLink("/?city=Tokyo&hour=9&season=summer", goToSummer);
+    expect([shown.getMonth(), shown.getDate(), hour]).toEqual([6, 15, 9]);
+  });
+
+  it("leaves a visitor alone who types in the search", async () => {
+    const { place, hour } = await openSlowLink("/?city=Tokyo&hour=9", () => {
+      document.getElementById("place").click();
+      input().value = "Syd";
+    });
+    expect(place.isSearchedCity).toBe(false);
+    expect(hour).toBe(9);
+    expect(document.getElementById("city-search").hidden).toBe(false);
+    expect(input().value).toBe("Syd");
+  });
+
+  it("shows that hour also when Enter in the search finds the city that the link did not", async () => {
+    history.replaceState(null, "", "/?city=Sydny&hour=9");
+    const { place } = await loadSearch(makeFakeFetch());
+    const time = await import("../src/core/time.js");
+    time.startAtTestHour();
+    await vi.waitFor(() =>
+      expect(document.getElementById("city-message").textContent).toMatch(/No city found/),
+    );
+    type("Sydney");
+    pressEnter();
+    await vi.waitFor(() => expect(place.name).toBe("Sydney, Australia"));
+    expect(time.getCurrentHour(time.getPageTime())).toBe(9);
   });
 });
 

@@ -54,7 +54,9 @@ export function isTimeToAskAgain(failed, firstSeconds = FIRST_RETRY_SECONDS) {
   if (hasNetworkComeBackSince(failed.failedAt)) {
     return true;
   }
-  if (Date.now() - failed.failedAt > getRetryWaitSeconds(failed.failures, firstSeconds) * 1000) {
+  const waitedMs = Date.now() - failed.failedAt;
+  // Below 0, the clock of the device was set back since then.
+  if (waitedMs < 0 || waitedMs > getRetryWaitSeconds(failed.failures, firstSeconds) * 1000) {
     return true;
   }
   return false;

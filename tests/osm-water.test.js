@@ -79,6 +79,21 @@ describe("makeWaterFacts", () => {
     expect(makeWaterFacts([cutLake], PLACE.latitude, PLACE.longitude).lakeKm).toBeCloseTo(1.1, 1);
   });
 
+  // Taveuni in Fiji lies on the line where the longitude goes from 180 to -180.
+  it("measures across the date line, from both sides", () => {
+    const makeCoast = (lon) => ({
+      type: "way",
+      tags: { natural: "coastline" },
+      geometry: [
+        { lat: -16.9, lon },
+        { lat: -16.7, lon },
+      ],
+    });
+    // 0.02 degrees of longitude is 2.1 km there.
+    expect(makeWaterFacts([makeCoast(-179.99)], -16.8, 179.99).seaKm).toBeCloseTo(2.13, 1);
+    expect(makeWaterFacts([makeCoast(179.99)], -16.8, -179.99).seaKm).toBeCloseTo(2.13, 1);
+  });
+
   it("measures the coastline of the sea", () => {
     const coast = {
       type: "way",
@@ -99,6 +114,44 @@ describe("makeWaterQuery", () => {
     expect(query).toContain('way["natural"="coastline"](59.94604,9.89209,60.05396,10.10791)');
     expect(query).toContain('nwr["natural"="water"](59.97302,9.94604,60.02698,10.05396)');
     expect(query).toContain("out geom(59.94604,9.89209,60.05396,10.10791)");
+  });
+});
+
+// Every box of a query, as numbers.
+function getBoxes(query) {
+  return [...query.matchAll(/\((-?[\d.]+(?:,-?[\d.]+){3})\)/g)].map(([, box]) =>
+    box.split(",").map(Number),
+  );
+}
+
+describe("the boxes at the edges of the map", () => {
+  const isOnMap = ([south, west, north, east]) =>
+    south >= -90 && north <= 90 && west >= -180 && east <= 180 && south < north && west < east;
+
+  it.each([
+    ["west of the date line", -16.8, 179.99],
+    ["east of the date line", -16.8, -179.99],
+    ["on the date line", -16.8, 180],
+    ["at the North Pole", 90, 0],
+    ["at the South Pole", -90, 180],
+  ])("stay on the map %s", (_, latitude, longitude) => {
+    const boxes = getBoxes(makeWaterQuery(latitude, longitude));
+    expect(boxes.length).toBeGreaterThanOrEqual(4);
+    expect(boxes.filter((box) => !isOnMap(box))).toEqual([]);
+  });
+
+  it("are two at the date line, one for each side, and the answer has the shapes of both", () => {
+    const query = makeWaterQuery(-16.8, 179.99);
+    // 6 km is 0.05636 degrees of longitude there, and 3 km is half of that.
+    const [west, east] = [
+      "-16.85396,179.93364,-16.74604,180.00000",
+      "-16.85396,-180.00000,-16.74604,-179.95364",
+    ];
+    for (const box of [west, east]) {
+      expect(query).toContain(`way["natural"="coastline"](${box});`);
+      expect(query).toContain(`out geom(${box});`);
+    }
+    expect(query).toContain('nwr["natural"="water"](-16.82698,-180.00000,-16.77302,-179.98182);');
   });
 });
 

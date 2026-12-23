@@ -12,6 +12,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   history.replaceState(null, "", "/");
 });
@@ -53,5 +54,44 @@ describe("a pick in the menu", () => {
     expect(getTestValue("season")).toBe(null);
     expect(getTestValue("weather")).toBe(null);
     expect(window.location.search).toBe("?camera=drift");
+  });
+});
+
+describe("a season that the next place does not have", () => {
+  const YEAR = { winter: [0, 1, 11], spring: [2, 3, 4], summer: [5, 6, 7], autumn: [8, 9, 10] };
+  const getSeasons = (latitude) =>
+    Array.from({ length: 12 }, (_, month) =>
+      latitude < 15 ? "summer" : Object.keys(YEAR).find((name) => YEAR[name].includes(month)),
+    );
+
+  it("goes together with its date: the page shows today, at the same hour", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-23T11:00:00Z") });
+    vi.doMock("../src/place/climate.js", async (importOriginal) => ({
+      ...(await importOriginal()),
+      getPlaceSeasons: getSeasons,
+    }));
+    await import("../src/ui/menu/menu.js");
+    const { setShownTimeZone } = await import("../src/core/time.js");
+    const { pickCity } = await import("../src/ui/city-search.js");
+    setShownTimeZone("Europe/Oslo");
+    pick("#menu-button");
+    pick('[data-season="winter"]');
+    const getDate = () => document.getElementById("menu-date").textContent;
+    vi.advanceTimersByTime(300);
+    expect(getDate()).toBe("Thu 15 January");
+    pickCity({
+      name: "Singapore",
+      country: "Singapore",
+      latitude: 1.29,
+      longitude: 103.85,
+      timezone: "Asia/Singapore",
+    });
+    vi.advanceTimersByTime(300);
+    expect(getDate()).toBe("Wed 23 December");
+    // 12:00 in Oslo is 19:00 in Singapore.
+    expect(document.getElementById("menu-hour").getAttribute("aria-valuetext")).toMatch(
+      /19:00|7:00 PM/,
+    );
+    vi.doUnmock("../src/place/climate.js");
   });
 });

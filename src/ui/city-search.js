@@ -9,14 +9,19 @@
 // reload goes back to the visitor's own place.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
-import { setShownTimeZone, startAtTestHour } from "../core/time.js";
-import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
 import {
-  findRealPlaceName,
-  getOwnTimeZone,
-  place,
-  showLocationFoundDuringSearch,
-} from "../place/place.js";
+  getCurrentHour,
+  getPageTime,
+  getShownDate,
+  isHourOfNow,
+  isTimeMoved,
+  setPageTime,
+  setShownTimeZone,
+  startAtTestHour,
+  toShownTime,
+} from "../core/time.js";
+import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
+import { findRealPlaceName, getOwnTimeZone, moveToOwnPlace, place } from "../place/place.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { updatePlaceName } from "./place-name.js";
 
@@ -51,6 +56,8 @@ let lastRequestNumber = 0;
 let typingTimer = null;
 // True once the visitor picked a city or went home, so a slow ?city= link does not replace that choice.
 let hasVisitorPicked = false;
+// True while the search is open because the city of a ?city= link was not found.
+let isOpenForLink = false;
 // "mouse", "touch" or "pen" from the last press, or "key". The open search remembers the one that opened it.
 let lastInput = "key";
 let openedWith = "key";
@@ -68,6 +75,7 @@ export function openSearch() {
 function closeSearch() {
   const hadFocus = form.contains(document.activeElement);
   form.hidden = true;
+  isOpenForLink = false;
   if (hadFocus) {
     placeButton.classList.toggle("by-finger", openedWith === "touch");
     placeButton.focus();
@@ -113,26 +121,44 @@ function showCity(city) {
   refreshWeather();
 }
 
-// Goes back to the page's own place and its time zone (see home-button.js).
+// Shows the city of a ?city= link. ?hour= is an hour there. What the visitor did with the time before the answer came goes first:
+// a picked date and hour stay as they are on the clock, and now stays now.
+function showLinkCity(city) {
+  if (!isTimeMoved()) {
+    showCity(city);
+    startAtTestHour();
+    return;
+  }
+  if (isHourOfNow()) {
+    showCity(city);
+    return;
+  }
+  const hour = getCurrentHour(getPageTime());
+  const shown = toShownTime(getPageTime());
+  showCity(city);
+  setPageTime(getShownDate(shown.getFullYear(), shown.getMonth(), shown.getDate(), hour));
+}
+
+// Goes back to the page's own place and its time zone, or to the visitor's place when it is another one (see home-button.js).
 export function showHome() {
   hasVisitorPicked = true;
   setTestValue("city", null);
-  if (homePlace === null) {
-    closeSearch();
+  closeSearch();
+  const wasCityShown = homePlace !== null;
+  if (wasCityShown) {
+    Object.assign(place, homePlace);
+    homePlace = null;
+    setShownTimeZone(getOwnTimeZone());
+  }
+  const isMoved = moveToOwnPlace();
+  if (!isMoved && !wasCityShown) {
     return;
   }
-  Object.assign(place, homePlace);
-  homePlace = null;
-  updatePlaceName();
-  setShownTimeZone(getOwnTimeZone());
-  // The browser can give the real location while a searched city shows. Then the own place is there
-  // now (see place.js). Else, if the name of the own place was not found yet, for example because a
-  // search came first, it asks again.
-  const isMovedToRealLocation = showLocationFoundDuringSearch();
-  if (!isMovedToRealLocation && place.city === null) {
+  // The name was not found yet, for example because a search came first.
+  if (!isMoved && place.city === null) {
     findRealPlaceName();
   }
-  closeSearch();
+  updatePlaceName();
   refreshWeather();
 }
 
@@ -141,7 +167,11 @@ export function showHome() {
 // (see globe-city-buttons.js).
 export function pickCity(city) {
   hasVisitorPicked = true;
-  showCity(city);
+  if (isOpenForLink) {
+    showLinkCity(city);
+  } else {
+    showCity(city);
+  }
   setTestValue("city", null);
   closeSearch();
 }
@@ -285,8 +315,8 @@ async function findCityTwice(name) {
 }
 
 // Opens the city from ?city= in the address, if there is one. If it does not come, the page stays on
-// its own place, and the search opens with the name and says why. If the visitor picked a city or went home while the
-// answer was on its way, that choice stays, and so does a search that is open already.
+// its own place, and the search opens with the name and says why. What the visitor did while the answer was on its way goes
+// first: a picked city, the way home, or a search that is open.
 async function showCityFromAddress() {
   const name = getTestValue("city")?.trim().slice(0, MAX_NAME_LENGTH) ?? "";
   if (name === "") {
@@ -299,18 +329,17 @@ async function showCityFromAddress() {
   } catch {
     reason = NO_ANSWER;
   }
-  if (hasVisitorPicked) {
+  if (hasVisitorPicked || !form.hidden) {
     return;
   }
   if (city !== null) {
-    showCity(city);
-    // ?hour= is the hour of the city.
-    startAtTestHour();
-  } else if (form.hidden) {
-    openSearch();
-    input.value = name;
-    message.textContent = reason;
+    showLinkCity(city);
+    return;
   }
+  openSearch();
+  isOpenForLink = true;
+  input.value = name;
+  message.textContent = reason;
 }
 
 input.maxLength = MAX_NAME_LENGTH;

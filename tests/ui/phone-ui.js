@@ -2,7 +2,7 @@
 
 const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { getServerUrl, openPage, useTestPage } = require("./test-page.js");
+const { getServerUrl, importInPage, openPage, useTestPage } = require("./test-page.js");
 
 let page;
 useTestPage((newPage) => {
@@ -41,20 +41,27 @@ async function typeTokyo() {
   await page.waitForSelector("#city-choices [role=option]");
 }
 
-// A finger that goes from one point to another, like the browser gets it from a real screen.
-async function drag(from, to) {
+// Fingers that each go from one point to another, like the browser gets them from a real screen. from, to: a list of points.
+async function moveFingers(from, to) {
   const client = await page.context().newCDPSession(page);
   const send = (type, touchPoints) =>
     client.send("Input.dispatchTouchEvent", { type, touchPoints });
-  await send("touchStart", [from]);
+  await send("touchStart", from);
   const steps = 12;
   for (let i = 1; i <= steps; i++) {
-    const at = (name) => from[name] + ((to[name] - from[name]) * i) / steps;
-    await send("touchMove", [{ x: at("x"), y: at("y") }]);
+    const share = i / steps;
+    const points = from.map((start, id) => ({
+      id,
+      x: start.x + (to[id].x - start.x) * share,
+      y: start.y + (to[id].y - start.y) * share,
+    }));
+    await send("touchMove", points);
     await page.waitForTimeout(16);
   }
   await send("touchEnd", []);
 }
+
+const drag = (from, to) => moveFingers([from], [to]);
 
 describe("a swipe to the right", () => {
   it("does not go back to the page before", async () => {
@@ -64,6 +71,73 @@ describe("a swipe to the right", () => {
     // The browser would go back a moment later.
     await page.waitForTimeout(1000);
     assert.match(page.url(), /hour=12/);
+  });
+});
+
+describe("a page that is zoomed with 2 fingers", () => {
+  const getLeft = () => page.evaluate(() => visualViewport.offsetLeft);
+  const near = [
+    { x: 175, y: 250 },
+    { x: 215, y: 250 },
+  ];
+  const apart = [
+    { x: 105, y: 250 },
+    { x: 285, y: 250 },
+  ];
+  const zoomPageIn = async () => {
+    await moveFingers(near, apart);
+    await page.waitForFunction(() => visualViewport.scale > 1.5);
+  };
+  const zoomPageOut = async () => {
+    await moveFingers(apart, near);
+    await page.waitForFunction(() => visualViewport.scale === 1);
+  };
+
+  it("moves under a finger, also at its edge, and the scene stays", async () => {
+    await openPage("?hour=12&weather=clear&webgl=software&quality=pixel", {
+      ...PHONE,
+      withPaintedViews: "small",
+    });
+    await page.waitForSelector("#scene-switch:not([hidden])");
+    const readScene = () => page.textContent("#scene-count");
+    const scene = await readScene();
+    await zoomPageIn();
+    // The first drags reach the edge of the page, and the last ones have nowhere to go.
+    for (let i = 0; i < 5; i++) {
+      await drag({ x: 300, y: 250 }, { x: 100, y: 250 });
+    }
+    assert.ok((await getLeft()) > 0, "the page did not move");
+    await page.waitForTimeout(300);
+    assert.equal(await readScene(), scene);
+    // Without the zoom, the same drag is a swipe.
+    await zoomPageOut();
+    await drag({ x: 300, y: 250 }, { x: 100, y: 250 });
+    await page.waitForFunction(
+      (old) => document.getElementById("scene-count").textContent !== old,
+      scene,
+    );
+  });
+
+  it("moves and zooms out over the globe too, and the globe stands still", async () => {
+    await openPage("?season=winter&hour=12", { ...PHONE, reducedMotion: "reduce" });
+    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
+    await zoomPageIn();
+    await page.evaluate(() => document.getElementById("globe-button").click());
+    await page.waitForSelector(".globe-shown");
+    const readGlobe = () =>
+      importInPage("/src/world/globe/globe.js", "return module.getGlobeSpot(41.89, 12.51)");
+    await page.waitForTimeout(300);
+    const globe = await readGlobe();
+    const left = await getLeft();
+    await drag({ x: 300, y: 250 }, { x: 100, y: 250 });
+    await drag({ x: 100, y: 250 }, { x: 300, y: 250 });
+    await drag({ x: 100, y: 250 }, { x: 300, y: 250 });
+    assert.notEqual(await getLeft(), left);
+    await zoomPageOut();
+    assert.deepEqual(await readGlobe(), globe);
+    // Now a finger turns the globe again.
+    await drag({ x: 150, y: 250 }, { x: 250, y: 250 });
+    assert.notDeepEqual(await readGlobe(), globe);
   });
 });
 

@@ -2,7 +2,7 @@
 // of the scene (see scene-name.js), and the weather. The seconds show only while the mouse or the keyboard is on the time, or after a tap. The place is
 // the way into the city search (see city-search.js). title.css has its look, and title-shade.js picks light or dark letters.
 
-import { getPageTime, toShownTime } from "../core/time.js";
+import { getCurrentHour, getPageTime } from "../core/time.js";
 import { fitPlaceLine, updatePlaceLine } from "./scene-name.js";
 import { formatTimeOfDay, getTimeParts } from "./visitor-format.js";
 import { getTitleWeather } from "./weather-line.js";
@@ -25,8 +25,12 @@ function setText(element, text) {
 
 function updateTitle() {
   // The page time is the real time, unless the menu has moved or sped it up.
-  const now = toShownTime(getPageTime());
-  const clock = [now.getHours(), now.getMinutes(), now.getSeconds()];
+  const secondsOfDay = Math.round(getCurrentHour(getPageTime()) * 3600);
+  const clock = [
+    Math.floor(secondsOfDay / 3600),
+    Math.floor(secondsOfDay / 60) % 60,
+    secondsOfDay % 60,
+  ];
   const { hours, minutes, seconds, period } = getTimeParts(...clock);
   setText(clockText, formatTimeOfDay(...clock));
   setText(hoursText, hours);

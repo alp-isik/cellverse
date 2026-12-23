@@ -5,6 +5,7 @@
 // a drag, so a shaky hand still opens a city.
 
 import { holdGlobe, isGlobeShown, releaseGlobe, dragGlobe } from "../world/globe/globe.js";
+import { isPageZoomed } from "./page-zoom.js";
 
 const DRAG_THRESHOLD_PIXELS = 5;
 
@@ -40,6 +41,10 @@ function startDrag(event) {
     return;
   }
   wasDrag = false;
+  // The finger moves the page.
+  if (event.pointerType === "touch" && isPageZoomed()) {
+    return;
+  }
   lastPointer = {
     id: event.pointerId,
     startX: event.clientX,

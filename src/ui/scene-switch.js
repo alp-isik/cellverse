@@ -10,6 +10,7 @@ import {
 } from "../painted/painted-scenes.js";
 import { getTourSteps } from "../world/camera.js";
 import { isGlobeShown } from "../world/globe/globe.js";
+import { isPageZoomed } from "./page-zoom.js";
 import { saySceneOnce } from "./scene-name.js";
 
 const group = document.getElementById("scene-switch");
@@ -70,9 +71,9 @@ function startSwipe(event) {
   const isOnControl =
     event.target.closest("button, input, a, #menu, #corner, #city-search, #rotate-hint") !== null;
   const [finger] = event.touches;
-  // 2 fingers zoom the page.
-  swipeStart =
-    event.touches.length > 1 || isOnControl ? null : { x: finger.clientX, y: finger.clientY };
+  // 2 fingers zoom the page, and then one finger moves it.
+  const isForPage = event.touches.length > 1 || isPageZoomed();
+  swipeStart = isForPage || isOnControl ? null : { x: finger.clientX, y: finger.clientY };
 }
 
 function endSwipe(event) {

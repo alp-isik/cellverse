@@ -11,6 +11,12 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The light of the lighthouse lies soft on the water, and not as a second beam on the rock. In a storm the sea at the beach is as gray as the sky.
 - The far rope of the harbour goes in one piece before a sail, and the lit windows of the red house at the Akerselva are only windows.
 
+## 2026-12-23: Harder to break
+
+- In a second tab, Go to my location goes there. A link to a city that answers late leaves the hour that you picked, and a service that never answers is said in the search.
+- On a phone, a page that is zoomed with 2 fingers moves under the finger and zooms out again, also over the globe. On a very small window the arrows do not cover the time and the place.
+- The clock is right in the hour that your computer skips in spring. The North Pole is ice, and a key that stays down switches only once.
+
 ## 2026-12-23: The small things that were not true
 
 ![The picture that a link to the page shows, and the page for a wrong address](images/link-pictures.jpg)

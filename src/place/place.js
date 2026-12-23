@@ -55,6 +55,25 @@ export function hasSavedPlace() {
   return readSavedPlace() !== null;
 }
 
+// The visitor's own place that this page knows, or null. A browser that saves nothing has only this one.
+let ownPlace = null;
+
+// The saved place comes first: another tab of the browser can have found a newer one.
+function getOwnPlace() {
+  return readSavedPlace() ?? ownPlace;
+}
+
+// True while this page shows the visitor's own place.
+export function isOwnPlaceShown() {
+  const own = getOwnPlace();
+  return (
+    own !== null &&
+    !place.isSearchedCity &&
+    own.latitude === place.latitude &&
+    own.longitude === place.longitude
+  );
+}
+
 // True while the name of the visitor's own place is not known because the lookup failed, for example
 // without the network. Then each weather refresh asks again (findMissingPlaceName, see weather.js).
 let isPlaceNameMissing = false;
@@ -117,23 +136,22 @@ async function lookUpRealPlaceName({ isJustGiven = false } = {}) {
 
 // Moves the page to the visitor's own place and finds its name. isJustGiven: see findRealPlaceName.
 function showRealPlace(latitude, longitude, { isJustGiven = false } = {}) {
+  ownPlace = { latitude, longitude };
   place.latitude = latitude;
   place.longitude = longitude;
   findRealPlaceName({ isJustGiven });
   setShownTimeZone(getOwnTimeZone());
 }
 
-// The location the browser gave while a searched city showed, or null. The house button goes there.
-let locationFoundDuringSearch = null;
-
-// For the house button, after it put back the own place (see city-search.js). If the browser gave the
-// real location while the searched city showed, the page moves there now. Returns true when it did.
-export function showLocationFoundDuringSearch() {
-  if (locationFoundDuringSearch === null) {
+// For the button of my location, when no searched city shows any more (see showHome in city-search.js). The own place can be
+// another one than the page shows: the browser gave it while a searched city showed, or in another tab. Then the page moves there
+// now. Returns true when it did.
+export function moveToOwnPlace() {
+  const own = getOwnPlace();
+  if (own === null || isOwnPlaceShown()) {
     return false;
   }
-  showRealPlace(locationFoundDuringSearch.latitude, locationFoundDuringSearch.longitude);
-  locationFoundDuringSearch = null;
+  showRealPlace(own.latitude, own.longitude);
   return true;
 }
 
@@ -188,6 +206,8 @@ export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
       // the README), so the browser does not keep where the visitor lives.
       const latitude = Number(position.coords.latitude.toFixed(3));
       const longitude = Number(position.coords.longitude.toFixed(3));
+      ownPlace = { latitude, longitude };
+      savePlace(ownPlace);
       if (latitude === place.latitude && longitude === place.longitude) {
         if (isPlaceNameMissing) {
           lookUpRealPlaceName({ isJustGiven: true });
@@ -195,10 +215,8 @@ export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
         onFound(true);
         return;
       }
-      savePlace({ latitude, longitude });
       // A city from the search stays. The house button goes to the real place.
       if (place.isSearchedCity) {
-        locationFoundDuringSearch = { latitude: latitude, longitude: longitude };
         // Its name is saved for the way home, when it is no longer a new location.
         findPlaceName(latitude, longitude).then(findMissingPlaceName, () => {});
         onFound(false);
