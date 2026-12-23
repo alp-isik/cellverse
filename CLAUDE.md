@@ -28,7 +28,7 @@ The name on the page and in the docs is Postcard Earth. The repo, the address, `
 - **The title** stands in the lower left corner of every view, on every screen: the time without seconds, the place and the weather. The seconds show on hover, focus or a tap.
 - **One small menu** in the lower right corner, closed at the start, that hides itself. One page: scene, time, season, weather, and behind More what few people use. One Back to now. Speeds: Pause, Real, 1 min/s, 10 min/s, 1 h/s, no 2x or 5x. A control that does nothing at a place or on the globe is not there.
 - **An upright screen** shows the middle of the picture, with a small rotate hint that can be closed. No forced rotation.
-- **Text** on the picture uses the font of the title, Jost (`src/fonts/jost/`), and the menu the font of the system.
+- **Text** on the picture uses the font of the title, Jost (`public/fonts/jost/`), and so do the menu and all other boxes.
 
 ## Rules that break things when you forget them
 

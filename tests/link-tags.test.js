@@ -47,12 +47,14 @@ describe("a link to the page", () => {
 });
 
 describe("the page for a wrong address", () => {
-  test("leads back, and finds its picture from any folder", () => {
+  test("leads back, and finds its picture and its font from any folder", () => {
     const notFound = readPage("public/404.html");
     const home = new URL(ADDRESS).pathname;
     expect(notFound.querySelector("a").getAttribute("href")).toBe(home);
     const image = notFound.querySelector("img").getAttribute("src");
     expect(image.startsWith(home)).toBe(true);
     expect(existsSync(getPublicFile(image))).toBe(true);
+    const [, font] = notFound.querySelector("style").textContent.match(/url\("(.+?)"\)/);
+    expect(existsSync(getPublicFile(font))).toBe(true);
   });
 });

@@ -27,7 +27,7 @@
     <!-- The letters of the title, so the time is there from the start. -->
     <link
       rel="preload"
-      href="src/fonts/jost/jost-latin.woff2"
+      href="fonts/jost/jost-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="src/styles/menu.css" />
     <link rel="stylesheet" href="src/styles/menu-rows.css" />
     <link rel="stylesheet" href="src/styles/small-screens.css" />
-    <!-- The app is ES modules. src/index.js loads every file. Run it with npm run dev. -->
+    <!-- The app is ES modules. src/index.js loads every file. Run it with npm start. -->
     <script type="module" src="src/index.js"></script>
   </head>
   <body>
@@ -63,7 +63,11 @@
     <!-- Shows on a screen held upright, where only the middle of the wide scene fits (see rotate-hint.js). -->
     <div id="rotate-hint" class="glass">
       <span>Rotate for the full view</span>
-      <button id="rotate-hint-close" type="button" aria-label="Close the hint">x</button>
+      <button id="rotate-hint-close" type="button" aria-label="Close the hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+        </svg>
+      </button>
     </div>
 
     <!-- The title in the lower left corner: the time, and under it the place and the weather (see title.js). For some
@@ -127,7 +131,9 @@
         <!-- Goes to the visitor's own place. At home it says "You are here" (see home-button.js). -->
         <button id="place-home" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h11V10" />
+            <circle cx="12" cy="12" r="6.5" />
+            <circle class="dot" cx="12" cy="12" r="2.4" />
+            <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
           </svg>
           <span id="place-home-text">Go to my location</span>
         </button>
@@ -223,7 +229,7 @@
         <!-- The date that shows, and the way back when anything is changed (see back-to-now.js). -->
         <div class="menu-top">
           <p id="menu-date"></p>
-          <button id="menu-now" type="button" hidden>Back to now</button>
+          <button id="menu-now" class="main-button" type="button" hidden>Back to now</button>
         </div>
         <!-- Small pictures of the scenes of the place, the other cities and the other landscapes (see scene-row.js). -->
         <div id="scene-row">
@@ -453,7 +459,7 @@
             >
           </li>
           <li>
-            Font of the title:
+            Font:
             <span class="credit"
               ><a href="https://github.com/indestructible-type/Jost" target="_blank" rel="noopener"
                 >Jost</a

@@ -10,6 +10,12 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/cellverse/icons/favicon-32.png" />
     <!-- The glass and its colors are the ones of src/styles/glass.css. -->
     <style>
+      @font-face {
+        font-family: Jost;
+        font-weight: 200 500;
+        src: url("/cellverse/fonts/jost/jost-latin.woff2") format("woff2");
+      }
+
       body {
         display: flex;
         align-items: flex-end;
@@ -20,7 +26,8 @@
         background: #000;
         color: #fff6e4;
         font:
-          400 0.9375rem / 1.35 system-ui,
+          400 0.9375rem / 1.35 Jost,
+          system-ui,
           sans-serif;
       }
 
@@ -57,11 +64,18 @@
 
       a {
         display: inline-block;
-        padding: 0.5rem 0.9rem;
+        padding: 0 0.65rem;
         border-radius: 8px;
-        background: #fff6e4;
+        background: #ffd884;
         color: #141a2c;
+        line-height: 2rem;
         text-decoration: none;
+      }
+
+      @media (hover: hover) {
+        a:hover {
+          background: #fff6e4;
+        }
       }
 
       a:focus-visible {
