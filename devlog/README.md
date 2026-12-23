@@ -10,6 +10,14 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - "Go to my location" and the globe have round buttons of their own, beside the sound and the menu.
 - A scene that loads shows that it comes, the tour goes through the scenes of a city, and `?city=London&hour=12` is noon in London.
 
+## 2026-12-22: Cities under their real sky
+
+![New York at noon, Paris at night, Tokyo at dusk, Sydney at night, Chicago in rain, and the northern lights over Tromsø](images/city-skylines.jpg)
+
+- 19 cities, like New York, Paris and Tokyo, show their own skyline under their real sky, where plain boxes stood. The Eiffel Tower and the Tokyo Tower light up at night.
+- The northern lights are patches with rays that jump up and fade.
+- When the weather service does not answer, the sky has the usual clouds of the month. The menu offers no snow in July.
+
 ## 2026-12-22: Real sounds
 
 - Wind, lake, surf, waterfall, rain and animals are real recordings now. No sound is made in code any more.
