@@ -305,10 +305,10 @@ export function isPaintingOnPage() {
 
 // Draws the part of a view that covers the window on its canvas, sharp at the size of the screen, and shows that canvas.
 // state: see draw in engine/scene.js. tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no
-// soft fade. Gives { canvas, info }, info is what the scene tells about its light, for the sound, or null while the last picture
+// soft fade. isLeaving: true while the next view is on its way, so this one loads no more art. Gives { canvas, info }, info is what the scene tells about its light, for the sound, or null while the last picture
 // of a slow processor stays.
-export function drawPainted(view, state, { tiltUnits, isAtOnce }) {
-  const { scene } = getPicture(view);
+export function drawPainted(view, state, { tiltUnits, isAtOnce, isLeaving }) {
+  const { scene } = getPicture(view, { wantsFine: !isLeaving });
   const { canvas } = scene;
   const { unit } = scene.grid;
   const scale = getCoverScale();

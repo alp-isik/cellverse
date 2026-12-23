@@ -40,7 +40,8 @@ A click on the arrow shows the next scene at once. `node tools/speed/time-scene-
 
 - All whole paintings share one card (`whole/card.js`): its canvas, programs, clouds and figures are there once. The next view brings only its art. A view that comes sets every value of the programs to 0 first, or it would keep some of the last view.
 - On Windows the graphics card compiles a program slowly: 4 seconds for the water of a harbour. So the land is one program for all views, and each kind of water its own. While a new water compiles, the land shows it as it is painted (`uIsWaterStill`). One more call of a big function in a shader costs seconds.
-- The scenes on both sides get ready while the page has nothing to do: first the small art of both, then the fine art. With some fast clicks, the scenes between stop loading.
+- The scenes on both sides get ready while the page has nothing to do: first the small art of both, then the fine art. With some fast clicks, the scenes between stop loading. A view asks for its fine art in each frame, so one that shows only until the next is here must say so (`isLeaving`), or it takes half of the line again.
+- A test that uses `route` of Playwright turns the cache of the browser off. The speed tools that open a page twice stop the requests to other hosts with `answerOutside`.
 - The pictures go to the card one by one, each in a task of its own, so the page never stops for long.
 
 ## The painted views

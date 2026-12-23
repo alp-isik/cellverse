@@ -369,11 +369,12 @@ function keepUntilReady(wanted) {
   return shown.view;
 }
 
-// The painting of a scene: { view, season }. What the visitor chose comes first, then ?view=fjord in the address, which shows that
+// The painting of a scene: { view, season, isLeaving }. isLeaving: it shows only until the next one is here. What the visitor chose comes first, then ?view=fjord in the address, which shows that
 // view at every place.
 export function getPaintedScene(sceneName) {
   const testView = getTestValue("view") ?? "";
   const picked = pickView(sceneName);
   const wanted = getChosenView() ?? (Object.hasOwn(VIEWS, testView) ? VIEWS[testView] : picked);
-  return { view: keepUntilReady(wanted), season: SEASONS[sceneName] };
+  const view = keepUntilReady(wanted);
+  return { view, season: SEASONS[sceneName], isLeaving: view !== wanted };
 }

@@ -69,7 +69,7 @@ function getSkyState(now) {
   return { hour: getCurrentHour(now), sunTimes: getPlaceSunTimes(now), moon: getMoon(now) };
 }
 
-// Draws the painting of the scene: { view, season }. It has its own canvas under #background, so that one gets clear.
+// Draws the painting of the scene (see getPaintedScene). It has its own canvas under #background, so that one gets clear.
 function drawPainting(painted, sky) {
   const isGlobeFull = getGlobeShareOnScreen() >= 1;
   const state = getPaintedState(painted, sky, getWorldSeconds(), isGlobeFull);
@@ -77,6 +77,7 @@ function drawPainting(painted, sky) {
   const picture = drawPainted(painted.view, state, {
     tiltUnits: getCameraTiltSteps() * PIXELS_PER_STEP,
     isAtOnce: isGlobeFull,
+    isLeaving: painted.isLeaving,
   });
   clearOverPainting(performance.now() / 1000, getGlobeShareOnScreen() > 0);
   drawGlobeOver();

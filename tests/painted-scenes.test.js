@@ -426,10 +426,11 @@ describe("getPaintedScene", () => {
     expect(getViewOf("autumn")).toBe("thames");
     isPaintedReady.mockImplementation(({ id }) => id !== "fjord");
     chooseScene(getSceneChoices().lands.find(({ view }) => view.id === "fjord"));
-    expect(getViewOf("autumn")).toBe("thames");
+    // The old one loads no more, so the chosen one has the whole line.
+    expect(getPaintedScene("autumn")).toMatchObject({ view: { id: "thames" }, isLeaving: true });
     expect(getSceneChoices()).toMatchObject({ view: { id: "fjord" }, isComing: true });
     isPaintedReady.mockReturnValue(true);
-    expect(getViewOf("autumn")).toBe("fjord");
+    expect(getPaintedScene("autumn")).toMatchObject({ view: { id: "fjord" }, isLeaving: false });
     expect(getSceneChoices().isComing).toBe(false);
   });
 

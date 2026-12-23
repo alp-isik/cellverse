@@ -113,6 +113,30 @@ describe("the next scene of a city", () => {
     await waitForScene(getScene(shown, 1), "fine");
   });
 
+  it("gets the whole line: the scene before it loads no more", async () => {
+    await openWindow({ withPaintedViews: true });
+    // The line is so slow that the fine art of the first scene and all of the next one do not come.
+    let isSlow = false;
+    await page.route(/painted\/views\/\w+\/(first|fine)\/\w+\.webp/, (route) => {
+      if (!isSlow && route.request().url().includes("/first/")) {
+        return route.continue();
+      }
+      return null;
+    });
+    const files = await openOslo();
+    const shown = await getShownScene();
+    await waitForScene(shown, "first");
+    isSlow = true;
+    files.length = 0;
+    await page.click("#scene-next");
+    await waitForFile(files, ({ view }) => view === getScene(shown, 1));
+    await page.waitForTimeout(500);
+    assert.deepEqual(
+      files.filter(({ view }) => view === shown),
+      [],
+    );
+  });
+
   it("is the last one after some fast clicks, and the ones between load no fine art", async () => {
     await openWindow({ withPaintedViews: true });
     const files = await openOslo();
