@@ -11,6 +11,8 @@ import "./ui/rotate-hint.js";
 import "./ui/city-search.js";
 import "./ui/place-name.js";
 import "./ui/hours-ahead.js";
+import "./ui/no-postcard.js";
+import "./ui/prepare-sky.js";
 import "./ui/home-button.js";
 import "./ui/globe-city-buttons.js";
 import "./ui/globe-press.js";

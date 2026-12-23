@@ -248,6 +248,16 @@ export function getSceneText(view, placeName) {
   return `${view.name} ${view.isSky ? "over" : "under the sky of"} ${placeName}`;
 }
 
+// True when the sky shows because the place has no painting yet, and not because there is no graphics card.
+export function hasNoPainting(view) {
+  return view.isSky === true && hasGraphicsCard() && cityNow.city === null;
+}
+
+// Gets the sky view ready, for a place that may come next. It loads only while somebody asks for it every second or so.
+export function prepareSky() {
+  preparePainted(sky, { isFine: true });
+}
+
 // The scenes that belong to the place now: the views of a city, or the landscapes of the season.
 function getOwnScenes() {
   if (cityNow.city !== null) {

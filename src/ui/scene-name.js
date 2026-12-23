@@ -4,7 +4,7 @@
 
 import { getPlaceKey } from "../core/place-cache.js";
 import { prefersLessMotion } from "../core/device.js";
-import { getSceneText } from "../painted/painted-scenes.js";
+import { getSceneText, hasNoPainting } from "../painted/painted-scenes.js";
 import { place } from "../place/place.js";
 import { shortenPlaceName } from "./place-name.js";
 
@@ -32,13 +32,28 @@ export function getShownSceneText() {
   return shownView === null ? null : getSceneText(shownView, place.name);
 }
 
+// The city alone: the country comes back with the place. A place with no name shows its coordinates, and they stay whole.
+const isUnnamed = () => /^\d/.test(place.name);
+const getCityName = () => (isUnnamed() ? place.name : place.name.split(",")[0]);
+
+// What the title says at a place with no painting, or null at every other one (see no-postcard.js).
+export function getNoPostcardText(view = shownView) {
+  if (view === null || !hasNoPainting(view)) {
+    return null;
+  }
+  return `No postcard of ${isUnnamed() ? "this place" : getCityName()} yet. This is its real sky.`;
+}
+
+// True for some seconds after a scene comes, and after a rest.
+export const isSceneNameTime = () => hasName;
+
 // Tells a screen reader which scene comes. steps: "Scene 2 of 6: " after a press on an arrow, which comes before the picture.
 export function saySceneOnce(view, steps = "") {
   if (getKey(view) === saidKey) {
     return;
   }
   saidKey = getKey(view);
-  message.textContent = steps + getSceneText(view, place.name);
+  message.textContent = steps + (getNoPostcardText(view) ?? getSceneText(view, place.name));
 }
 
 function startName() {
@@ -64,18 +79,17 @@ export function showSceneName(view) {
 }
 
 function getLineText() {
-  if (shownView === null || !hasName) {
+  if (shownView === null || !hasName || getNoPostcardText() !== null) {
     return shortenPlaceName(place.name);
   }
-  // The country comes back with the place. A place with no name shows its coordinates, and they stay whole.
-  const city = /^\d/.test(place.name) ? place.name : place.name.split(",")[0];
-  return getSceneText(shownView, city);
+  return getSceneText(shownView, getCityName());
 }
 
 // Where the line is too short for the scene and its city, the name of the scene stands alone.
 export function fitPlaceLine() {
   placeLine.textContent = nextText;
-  if (shownView !== null && hasName && placeLine.scrollWidth > placeLine.clientWidth) {
+  const hasSceneName = shownView !== null && hasName && getNoPostcardText() === null;
+  if (hasSceneName && placeLine.scrollWidth > placeLine.clientWidth) {
     placeLine.textContent = shownView.name;
   }
 }

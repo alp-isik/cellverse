@@ -151,19 +151,15 @@ function followWaterOfPlace() {
   setPlaceWaterKind(getWaterKind(land, isBigCity(place.city)));
 }
 
-// True when the land and the climate of the place, and by the sea its waves, are read from the files of the page. The live services (the weather,
-// the OpenStreetMap water) can take seconds, so they do not count. The first call for a new place starts reading its
-// files.
+// True when the land, the climate and the waves of the place are read from the files of the page: before that, the view can be a
+// wrong guess (see painted/true-land.js), and to load that one takes seconds. The live services (the weather, the OpenStreetMap
+// water) can take seconds too, so they do not count. The first call for a new place starts reading all its files at once.
 function arePlaceFactsRead() {
-  const land = getLandAt(place.latitude, place.longitude);
-  if (land === null) {
-    return false;
-  }
-  const isSea = getWaterKind(land, isBigCity(place.city)) === "sea";
-  if (isSea && getOpenSeaAt(place.latitude, place.longitude) === null) {
-    return false;
-  }
-  return isClimateFileRead(place.latitude, place.longitude);
+  const { latitude, longitude } = place;
+  const land = getLandAt(latitude, longitude);
+  const openSea = getOpenSeaAt(latitude, longitude);
+  const isClimateRead = isClimateFileRead(latitude, longitude);
+  return land !== null && openSea !== null && isClimateRead;
 }
 
 // True when the scene of the place can be drawn: its facts are in, and the art of its painting, or that art cannot come.

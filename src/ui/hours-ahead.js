@@ -21,7 +21,7 @@ const note = document.createElement("span");
 note.id = "hours-ahead";
 note.className = "title-line";
 
-function hasOtherClock() {
+export function hasOtherClock() {
   const now = getPageTime();
   const text = getHoursAheadText(getShownUtcOffsetMinutes(now) + now.getTimezoneOffset());
   if (note.textContent !== text) {
@@ -30,4 +30,4 @@ function hasOtherClock() {
   return text !== "";
 }
 
-addTitlePart({ order: 3, element: note, isWanted: hasOtherClock });
+addTitlePart({ order: 4, element: note, isWanted: hasOtherClock });

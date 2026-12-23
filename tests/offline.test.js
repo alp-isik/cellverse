@@ -80,6 +80,40 @@ describe("a place that the page knows nothing about yet", () => {
   });
 });
 
+describe("a place whose map of the sea is slow", () => {
+  it("gets no guess of a painting until the map is there: far from the sea that could be a wrong one", async () => {
+    const { drawFrame } = await import("../src/world/frame-loop.js");
+    const { place } = await import("../src/place/place.js");
+    const placeBefore = { ...place };
+    const answer = window.fetch;
+    let sendWaves;
+    vi.stubGlobal("fetch", async (address) => {
+      if (String(address).includes("waves/")) {
+        await new Promise((resolve) => (sendWaves = resolve));
+      }
+      return answer(address);
+    });
+    const drawSomeFrames = async () => {
+      for (let i = 0; i < 20; i++) {
+        drawFrame();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+    };
+    // The weather may take 2 seconds, and the page waits 4 for the rest.
+    seconds = 100;
+    getPaintedScene.mockClear();
+    Object.assign(place, { latitude: 55.75, longitude: 37.62, name: "Moscow", city: null });
+    drawFrame();
+    seconds += 3;
+    await drawSomeFrames();
+    expect(getPaintedScene).not.toHaveBeenCalled();
+    sendWaves();
+    await drawSomeFrames();
+    expect(getPaintedScene).toHaveBeenCalled();
+    Object.assign(place, placeBefore);
+  });
+});
+
 describe("a small picture of the menu", () => {
   it("loads again when the network is back", async () => {
     const { showSceneRow } = await import("../src/ui/menu/scene-row.js");
