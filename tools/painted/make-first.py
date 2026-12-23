@@ -21,10 +21,11 @@ QUALITY = 50
 SPRITE_QUALITY = 40
 # The sheet of the sprites is so many times smaller than the fine one. The same as in src/painted/whole/art.js.
 SHEET_SCALE = 2
-# So many steps are left of the numbers of a mask: { file: (red, green, blue) }. Red of the mask holds kinds, which stay as they are.
-STEPS = {'mask': (255, 64, 4), 'more': (64, 5, 4)}
-# The kind of a window in red of the mask. Its numbers say when its lamp is on and how it looks, so they stay as they are.
-WINDOW = KIND['window']
+# So many steps are left of the numbers of a mask: { file: (red, green, blue) }. Red of the mask holds kinds, and red of the
+# other one where the shore is, so they stay as they are.
+STEPS = {'mask': (255, 64, 8), 'more': (255, 5, 4)}
+# Their numbers mean more than one thing: the lamp of a window, and how a waterfall runs. They stay as they are too.
+EXACT = [KIND['window'], KIND['stream']]
 
 
 def write_painting(folder, name):
@@ -36,8 +37,9 @@ def write_mask(folder, name):
     numbers = np.asarray(Image.open(folder / f'pixel/{name}.webp').convert('RGB')) / 255
     steps = np.array(STEPS[name])
     few = np.round(np.round(numbers * steps) / steps * 255).astype(np.uint8)
-    windows = np.asarray(Image.open(folder / 'pixel/mask.webp').convert('RGB'))[..., 0] == WINDOW
-    few[windows] = np.round(numbers[windows] * 255)
+    kind = np.asarray(Image.open(folder / 'pixel/mask.webp').convert('RGB'))[..., 0]
+    exact = np.isin(kind, EXACT)
+    few[exact] = np.round(numbers[exact] * 255)
     image = Image.fromarray(few)
     image.save(folder / f'first/{name}.webp', lossless=True, quality=100, method=6, exact=True)
 
@@ -64,7 +66,9 @@ def make_first(name):
 
 
 def main():
-    names = sys.argv[1:] or sorted(path.parent.parent.name for path in VIEWS.glob('*/fine/mask.webp'))
+    names = sys.argv[1:] or sorted(
+        path.parent.parent.name for path in VIEWS.glob('*/fine/mask.webp')
+    )
     for name in names:
         make_first(name)
 

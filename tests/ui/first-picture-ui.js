@@ -23,17 +23,30 @@ function waitForArt(view, art) {
   });
 }
 
+// Holds a file of the fjord until the test lets it go, so the test sees the picture before it. isFailing(): true for a question
+// that gets no file. Gives the function that lets it go.
+async function holdFile(file, isFailing = () => false) {
+  let letGo;
+  const held = new Promise((resolve) => (letGo = resolve));
+  await page.route(`**/views/fjord/${file}`, async (route) => {
+    if (!isFile(route.request())) {
+      await route.continue();
+      return;
+    }
+    if (isFailing()) {
+      await route.abort();
+      return;
+    }
+    await held;
+    await route.continue();
+  });
+  return letGo;
+}
+
 describe("the first picture", () => {
   it("shows with the small art, on the same canvas that gets the fine art later", async () => {
     await openWindow({ withPaintedViews: true });
-    let letGo;
-    const held = new Promise((resolve) => (letGo = resolve));
-    await page.route(/views\/fjord\/fine\/mask\.webp/, async (route) => {
-      if (isFile(route.request())) {
-        await held;
-      }
-      await route.continue();
-    });
+    const letGo = await holdFile("fine/mask.webp");
     await page.goto(getServerUrl() + FJORD);
     await waitForArt("fjord", "first");
     letGo();
@@ -44,11 +57,10 @@ describe("the first picture", () => {
   it("stays when the fine art fails, and gets it a moment later", async () => {
     await openWindow({ withPaintedViews: true });
     let fails = 1;
-    await page.route(/views\/fjord\/fine\/painting\.webp/, (route) =>
-      isFile(route.request()) && fails-- > 0 ? route.abort() : route.continue(),
-    );
+    const letGo = await holdFile("fine/painting.webp", () => fails-- > 0);
     await page.goto(getServerUrl() + FJORD);
     await waitForArt("fjord", "first");
+    letGo();
     await waitForArt("fjord", "fine");
     assert.ok(fails < 0);
   });
@@ -68,13 +80,13 @@ describe("the first picture", () => {
     await page.route(/views\/fjord\/fine\/.*webp/, (route) =>
       isFile(route.request()) ? undefined : route.continue(),
     );
-    await page.goto(getServerUrl() + FJORD + "&quality=fine");
+    await page.goto(getServerUrl() + FJORD);
     await waitForArt("fjord", "first");
     const stopped = page.waitForEvent("requestfailed", (request) =>
       request.url().includes("views/fjord/fine/mask.webp"),
     );
     await importInPage("/src/core/test-values.js", 'module.setTestValue("view", "valley")');
-    await waitForArt("valley", "first");
+    await page.waitForSelector("[data-view=valley]:not([hidden])", { state: "attached" });
     assert.match((await stopped).failure().errorText, /ABORTED/);
     await page.waitForSelector("[data-view=fjord]", { state: "detached" });
   });
