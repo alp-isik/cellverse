@@ -6,7 +6,8 @@
 // right with one picture a second.
 
 import { prepareWhenIdle } from "../core/idle.js";
-import { getTestValue } from "../core/test-values.js";
+import { getPlaceKey } from "../core/place-cache.js";
+import { getTestValue, setTestValue } from "../core/test-values.js";
 import {
   hasCoolSummerAt,
   hasHighLandAt,
@@ -19,12 +20,19 @@ import {
 import { getLandAt, getWaterKind } from "../place/land.js";
 import { getCurrentHour, getPageTime } from "../core/time.js";
 import { isBigCity, place } from "../place/place.js";
-import { DESERT_SCENE_OF_SEASON, isInRiceHills } from "../world/season.js";
+import { DESERT_SCENE_OF_SEASON, getScenesOfSeason, isInRiceHills } from "../world/season.js";
+import { getSceneInView, getSeasonInView } from "../world/camera.js";
 import { getPlaceSunTimes } from "../world/sky/sun.js";
 import { getShownWeatherKind, getTestWeatherKind } from "../world/weather/weather.js";
 import { CITIES, getCityAt } from "./cities/cities.js";
 import { makeViewKeeper } from "./cities/city-rule.js";
-import { hasGraphicsCard, isPaintedLoaded, isPaintedReady } from "./painted-pictures.js";
+import {
+  hasGraphicsCard,
+  hasPaintedFailed,
+  isPaintedLoaded,
+  isPaintedReady,
+  isPaintedThere,
+} from "./painted-pictures.js";
 import { beach } from "./views/beach/view.js";
 import { isLandThere } from "./true-land.js";
 import { desert } from "./views/desert/view.js";
@@ -46,25 +54,25 @@ import { valley } from "./views/valley/view.js";
 const CITY_VIEWS = Object.fromEntries(
   CITIES.flatMap(({ views }) => views.map(({ view }) => [view.id, view])),
 );
-const VIEWS = {
-  ...CITY_VIEWS,
-  lake,
+// The landscapes, in the order of the menu.
+const LAND_VIEWS = {
   fjord,
+  valley,
   forest,
+  lake,
   beach,
   harbour,
-  valley,
-  savanna,
-  rice,
   hills,
+  rice,
   rainforest,
+  savanna,
   desert,
   steppe,
   highland,
   tundra,
-  // For the places that have no true painting (see true-land.js).
-  sky,
 };
+// The sky is for the places that have no true painting (see true-land.js).
+const VIEWS = { ...CITY_VIEWS, ...LAND_VIEWS, sky };
 
 // The time of the year in each painted scene (see season-stage.js). "summer" is the scene by the sea.
 const SEASONS = {
@@ -118,9 +126,20 @@ function isHarbourTown(city) {
   return (city?.population ?? 0) >= HARBOUR_PEOPLE;
 }
 
-// The city that shows, with the view that shows of it, and the one that the visitor chose (null: the rule picks). A choice ends
-// with the city.
-let cityNow = { city: null, view: null, chosen: null };
+// The city that shows, and the view of it that shows, or null.
+let cityNow = { city: null, view: null };
+// The view that the visitor chose in the menu or with the arrows: { placeKey, view }, or null: then the rules pick. It ends with
+// the place.
+let choice = null;
+
+const getShownPlaceKey = () => getPlaceKey(place.latitude, place.longitude);
+
+function getChosenView() {
+  if (choice !== null && choice.placeKey !== getShownPlaceKey()) {
+    choice = null;
+  }
+  return choice?.view ?? null;
+}
 
 const MS_PER_HOUR = 3600 * 1000;
 const keepCityView = makeViewKeeper(isPaintedReady);
@@ -128,8 +147,9 @@ const keepCityView = makeViewKeeper(isPaintedReady);
 // The view of a city that has paintings of its own, by the light and the weather of now (see cities/city-rule.js).
 function pickCityView({ name, views }) {
   const now = getPageTime();
+  const chosen = getChosenView();
   return keepCityView(
-    { views, key: name, chosen: cityNow.chosen },
+    { views, key: name, chosen: views.some(({ view }) => view === chosen) ? chosen : null },
     {
       hours: now.getTime() / MS_PER_HOUR,
       hour: getCurrentHour(now),
@@ -153,9 +173,7 @@ function pickView(sceneName) {
   const land = getLandAt(place.latitude, place.longitude);
   const waterKind = getWaterKind(land, isCity);
   const city = hasGraphicsCard() ? getCityAt(place) : null;
-  if (city !== cityNow.city) {
-    cityNow = { city, view: null, chosen: null };
-  }
+  cityNow = { city, view: null };
   if (!hasGraphicsCard()) {
     return sky;
   }
@@ -233,39 +251,119 @@ export function getSceneText(view, placeName) {
   return line === view.name ? `${line}, ${placeName}` : `${line} ${placeName}`;
 }
 
-// The views of the city that shows, for the arrows of the page (see ui/scene-switch.js): { count, index and view of the one that shows }, or null when there is nothing to choose.
-export function getCityScenes() {
-  const { city, view } = cityNow;
-  const isTestView = getTestValue("view") !== null;
-  if (city === null || view === null || city.views.length < 2 || isTestView) {
+// The scenes that belong to the place now: the views of a city, or the landscapes of the season.
+function getOwnScenes() {
+  if (cityNow.city !== null) {
+    return cityNow.city.views.map(({ view }) => ({ view }));
+  }
+  const scenes = getScenesOfSeason(getSeasonInView(getPageTime())).map((sceneName) => ({
+    view: pickView(sceneName),
+    sceneName,
+  }));
+  return scenes.filter(({ view }, i) => scenes.findIndex((scene) => scene.view === view) === i);
+}
+
+// What the visitor can choose, for the menu and the arrows (see ui/menu/scene-row.js and ui/scene-switch.js), or null when there
+// is only the sky, because there is no graphics card. own: the scenes of the place. lands: the other landscapes. view: the one that
+// shows, at once after a choice. isComing: its art is still on the way.
+export function getSceneChoices() {
+  if (!hasGraphicsCard()) {
     return null;
   }
-  // At once after a click, also while the art is still on its way.
-  const shown = cityNow.chosen ?? view;
-  const index = city.views.findIndex((one) => one.view === shown);
-  return { count: city.views.length, index, view: shown };
+  // On the globe no painting shows, so the scenes of a new place are not picked yet.
+  if (shown.placeKey !== getShownPlaceKey()) {
+    getPaintedScene(getSceneInView());
+  }
+  const own = getOwnScenes();
+  const isOwn = (view) => own.some((scene) => scene.view === view);
+  const lands = Object.values(LAND_VIEWS)
+    .filter((view) => !isOwn(view))
+    .map((view) => ({ view }));
+  const view = getChosenView() ?? shown.wanted;
+  return { own, lands, view, isComing: view !== shown.view };
 }
 
-// Loads the scene after this one when all of this one is there and the page has nothing to do, so the next click finds it. The first
-// start of a view takes seconds.
+// The scenes that the arrows go through: { scenes, index }, the ones of the place, or the landscapes when one of them was
+// picked. null when there is nothing to choose.
+export function getSceneSteps() {
+  const choices = getSceneChoices();
+  if (choices === null) {
+    return null;
+  }
+  for (const scenes of [choices.own, choices.lands]) {
+    const index = scenes.findIndex(({ view }) => view === choices.view);
+    if (index !== -1 && scenes.length > 1) {
+      return { scenes, index };
+    }
+    if (index !== -1) {
+      return null;
+    }
+  }
+  return null;
+}
+
+// Shows a scene until the visitor goes to another place, picks another one or goes back to now. scene: see getSceneChoices.
+export function chooseScene({ view, sceneName = null }) {
+  setTestValue("view", null);
+  if (sceneName === null) {
+    choice = { placeKey: getShownPlaceKey(), view };
+    return;
+  }
+  choice = null;
+  setTestValue("scene", sceneName);
+}
+
+export function hasChosenScene() {
+  if (getChosenView() !== null || getTestValue("view") !== null || getTestValue("scene") !== null) {
+    return true;
+  }
+  return false;
+}
+
+// The rules pick again.
+export function dropChosenScene() {
+  choice = null;
+  setTestValue("view", null);
+  setTestValue("scene", null);
+}
+
+export function stepScene(step) {
+  const { scenes, index } = getSceneSteps();
+  chooseScene(scenes[(index + step + scenes.length) % scenes.length]);
+}
+
+// In a city: loads the scene after this one when all of this one is there and the page has nothing to do, so the next click finds
+// it. The first start of a view takes seconds. The landscapes load at the click, because each one that is loaded takes the place
+// of another (see MOST_READY).
 export function prepareNextScene() {
-  const { count, index } = getCityScenes();
-  const { views } = cityNow.city;
-  if (isPaintedLoaded(views[index].view)) {
-    prepareWhenIdle(() => isPaintedReady(views[(index + 1) % count].view));
+  const { scenes, index } = getSceneSteps();
+  const { view } = scenes[index];
+  if (Object.hasOwn(CITY_VIEWS, view.id) && isPaintedLoaded(view)) {
+    prepareWhenIdle(() => isPaintedReady(scenes[(index + 1) % scenes.length].view));
   }
 }
 
-// Shows the view of the city that is so many steps further, around at the ends. It stays until the visitor goes to another place.
-export function stepCityScene(step) {
-  const { count, index } = getCityScenes();
-  cityNow.chosen = cityNow.city.views[(index + step + count) % count].view;
+// The view that shows, and the one that is wanted: at the same place the old picture stays until the art of the new one is here.
+let shown = { placeKey: "", view: null, wanted: null };
+
+function keepUntilReady(wanted) {
+  const placeKey = getShownPlaceKey();
+  // The first view of a place can be a guess, before its facts are read, so it must not start to load here.
+  const isOldThere =
+    shown.placeKey === placeKey &&
+    shown.view !== null &&
+    shown.view !== wanted &&
+    isPaintedThere(shown.view);
+  const isComing = isOldThere && !isPaintedReady(wanted) && !hasPaintedFailed(wanted);
+  shown = { placeKey, view: isComing ? shown.view : wanted, wanted };
+  return shown.view;
 }
 
-// The painting of a scene: { view, season }.
-// ?view=fjord in the address shows that view at every place.
+// The painting of a scene: { view, season }. What the visitor chose comes first, then ?view=fjord in the address, which shows that
+// view at every place.
 export function getPaintedScene(sceneName) {
   const testView = getTestValue("view") ?? "";
-  const view = Object.hasOwn(VIEWS, testView) ? VIEWS[testView] : pickView(sceneName);
-  return { view, season: SEASONS[sceneName] };
+  const picked = pickView(sceneName);
+  const wanted = getChosenView() ?? (Object.hasOwn(VIEWS, testView) ? VIEWS[testView] : picked);
+  return { view: keepUntilReady(wanted), season: SEASONS[sceneName] };
 }

@@ -1,6 +1,6 @@
 // The Globe view: the whole Earth from space, in place of the scene. It shows the real land and sea (see world-map.js), the line
 // between day and night for the page time, city lights on the night side (see city-lights.js), and a dot on the shown place.
-// The big cities get buttons (see ui/globe-city-buttons.js). Key G and the Globe and Scene tabs of the menu turn it on and
+// The big cities get buttons (see ui/globe-city-buttons.js). Key G and the round globe button turn it on and
 // off, ?globe in the address opens it, and so does a first visit.
 // A drag or Shift and the arrow keys turn the globe. After a drag it glides on and slows down. The wheel, 2 fingers, + and -
 // bring it nearer (see globe-zoom.js). The camera stays still against the sun, so the Earth turns under it with the page time,
@@ -148,7 +148,7 @@ function pickGlobe(shown) {
   }
 }
 
-// The Globe and Scene tabs and the keys G and S (see ui/menu/menu.js): show the globe or the scene.
+// The round globe button (see ui/globe-button.js), the key G and the scenes of the menu: show the globe or the scene.
 // The way out rises from the scene and zooms out of the place (riseToGlobe). The way in zooms into
 // the place, or into the middle of the view when the place is on the far side (zoomGlobeTo). A press
 // while a way runs turns it back from where it is.

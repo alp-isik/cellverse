@@ -13,7 +13,6 @@ const MOST_DOUBLINGS_PER_EVENT = 0.6;
 // Some browsers count the wheel in lines or in pages.
 const PIXELS_PER_LINE = 33;
 const KEY_DOUBLINGS = 0.5;
-const ZOOM_KEYS = { "+": KEY_DOUBLINGS, "=": KEY_DOUBLINGS, "-": -KEY_DOUBLINGS };
 // Two fingers closer than this, in CSS pixels, count as this far apart, so they do not make the globe race.
 const NEAREST_FINGERS = 40;
 
@@ -95,10 +94,9 @@ function removeFinger(event) {
 }
 
 // The keys + and - (see menu/menu.js). They zoom on the middle of the globe, and never go down into a city: Enter does.
-export function zoomGlobeWithKey(key) {
-  if (Object.hasOwn(ZOOM_KEYS, key)) {
-    zoomGlobe(ZOOM_KEYS[key], null);
-  }
+// direction: 1 is nearer, -1 is farther away.
+export function zoomGlobeWithKey(direction) {
+  zoomGlobe(direction * KEY_DOUBLINGS, null);
 }
 
 document.addEventListener("wheel", handleWheel, { passive: false });

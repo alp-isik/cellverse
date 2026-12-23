@@ -32,7 +32,7 @@ A PC without a graphics card shows the real sky at every place, because the pain
 
 ## Cities of their own
 
-A city can have paintings of its real places. The light and the weather pick one, and 2 arrows or a swipe go through them.
+A city can have paintings of its real places. The light and the weather pick one, and 2 arrows, a swipe or the menu go through them.
 
 | City   | Scene                                     | When it shows by itself                                          |
 | ------ | ----------------------------------------- | ---------------------------------------------------------------- |
@@ -74,7 +74,7 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 
 ## Your location and your data
 
-The browser asks for your location only after a click on "Go to my location" in the city search, never at load. It is saved in your browser, rounded to about 100 m. After that, each visit reads it again without a question, so a laptop that moved shows its new place. Without it, the page shows Oslo, or the city of your time zone when it has paintings.
+The browser asks for your location only after a click on "Go to my location", never at load. It is saved in your browser, rounded to about 100 m. After that, each visit reads it again without a question, so a laptop that moved shows its new place. Without it, the page shows Oslo, or the city of your time zone when it has paintings.
 
 | Who gets it                        | What                                                                | Why                                                                     |
 | ---------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |

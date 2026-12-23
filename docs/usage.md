@@ -4,27 +4,36 @@ The title, the menu, the keys and the values in the address. What the app shows:
 
 ## The title
 
-The place, the time and the weather stand in the lower left corner, like the caption of a postcard. When a scene comes, its name shows over them for 8 seconds, and a move, a tap or a key brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place to search a city. **Go to my location** in that box goes back to your own place, and asks the browser for the location the first time.
+The place, the time and the weather stand in the lower left corner, like the caption of a postcard. When a scene comes, its name shows over them for 8 seconds, and a move, a tap or a key brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place to search a city. **Go to my location** in that box does the same as the round button.
 
 A first visit opens on the globe. The next ones open on the scene.
 
+## The round buttons
+
+They stand in the lower right corner, always in this order:
+
+- **The arrows** go through the scenes of a place that has more than one, like Oslo. A swipe does the same on a phone. Your choice stays until you go to another place, press Back to now or load the page again.
+- **Go to my location** shows your own place, and is lit when you are there. The first time, the browser asks for the location.
+- **Up to the globe**, and from there down to the place.
+- **Sound** of the place. It is off at every start.
+- **Menu**
+
+After 5 quiet seconds they and the mouse arrow fade out, and a move, a tap or a key brings them back.
+
 ## The menu
 
-The round button in the lower right corner opens it. A click on the picture or Escape closes it, and it closes by itself after 15 seconds. After 5 quiet seconds the buttons and the mouse arrow fade out, and a move, a tap or a key brings them back.
+A click on the picture or Escape closes it, and it closes by itself after 15 seconds. One page shows the world as you want it, from top to bottom:
 
-Beside it, the sound button turns the sound of the place on and off. It is off at every start. The globe button goes out to the globe and back. A city with more than one painting, like Oslo, has 2 arrows for its scenes, or a swipe on a phone. Your choice stays until you go to another place or load the page again.
+- **Back to now** shows when anything is changed. It takes back the scene, the time, the season and the weather at once.
+- **The scene:** small pictures of the scenes of the place, then the other cities with paintings, then the other landscapes. The words over them, the wheel, a finger and the arrow keys go through them.
+- **The time:** Now, Dawn, Day, Dusk and Night, or drag the sun along the line of the day. It is a loop: past midnight comes the next day.
+- **The season** moves the date to its middle. A place has only the seasons it really has.
+- **The weather:** Live is the real one. The others are those that can happen at the place. Snow is there only in the months when it falls.
+- **More** has the speed of the time, the tour through the seasons and scenes, the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
-- **Globe and Scene** switch the view, and share the rows of the time:
-  - **Time:** Now goes back to the real time and season. Dawn, Day, Dusk and Night jump there, or drag the sun along the line of the day. It is a loop: past midnight comes the next day.
-  - **Speed:** Pause, real time, 1 minute, 10 minutes or 1 hour in a second. The whole world follows it.
-  - **Season** (scene only): moves the date to the middle of that season. A place has only the seasons it really has. Dots under a season are its scenes.
-  - **Tour** (scene only): goes through all seasons, 20 seconds each, or 5.
-  - **Sky** (scene only): Real, or a weather that can happen at the place. Snow only in the months when it falls there.
-- **Settings:** the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
+The globe has no season and no weather. Drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.
 
-On the globe, drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.
-
-The cities with paintings of their own show their name, the others when the mouse comes near or from close up. Now turns the globe back to your place, and shows all of it.
+The cities with paintings of their own show their name, the others when the mouse comes near or from close up. Back to now turns the globe back to your place, and shows all of it.
 
 ## The keys
 
@@ -32,17 +41,17 @@ The cities with paintings of their own show their name, the others when the mous
 | --------------- | ---------------------------------------------------------------------------------- |
 | H, Escape       | H opens and closes the menu, Escape closes it                                      |
 | G               | The globe, or back                                                                 |
-| S, O, I         | Opens Scene, Settings, About                                                       |
+| N, P            | The next scene, the one before (not on the globe)                                  |
 | Left, Right     | 1 hour back or on                                                                  |
-| Up, Down        | In the Scene tab: the weather                                                      |
+| Up, Down        | The weather (not on the globe)                                                     |
 | Shift + arrow   | Turns the globe by 15 degrees, and by less from close up                           |
 | +, -            | Zooms the globe                                                                    |
-| 0, Space        | Now, Pause                                                                         |
+| 0, Space        | Back to now, Pause                                                                 |
 | A               | The sound on or off                                                                |
 | 1 to 4, T       | Spring, summer, autumn, winter, and the tour (not on the globe)                    |
 | On the day line | Left and Right 1 minute, Page Up and Page Down 1 hour, Home and End the day's ends |
 
-They can be turned off in Settings, and never work while you type in the search.
+They can be turned off behind More, and never work while you type in the search.
 
 ## Values in the address
 
@@ -63,7 +72,7 @@ They work together, like `?city=Oslo&season=winter&hour=23&weather=snow`. The sc
 | `?globe`                          | The globe                                                                                                                                                                                                                                                                                                                                     |
 | `?quality=pixel`, `?camera=drift` | The quality and the camera of the paintings                                                                                                                                                                                                                                                                                                   |
 | `?art=fine`                       | Waits for the fine art, and shows no small copy of it before                                                                                                                                                                                                                                                                                  |
-| `?menu=off`                       | No menu and no button                                                                                                                                                                                                                                                                                                                         |
+| `?menu=off`                       | No menu and no buttons                                                                                                                                                                                                                                                                                                                        |
 | `?life=all`                       | Also the people and animals that rest for now                                                                                                                                                                                                                                                                                                 |
 | `?icons`, `?favicon`              | All weather icons, and the tab icons                                                                                                                                                                                                                                                                                                          |
-| `?scene=harbour`                  | A scene of the season at a place that has more than one, like the dots in the menu                                                                                                                                                                                                                                                            |
+| `?scene=harbour`                  | A scene of the season at a place that has more than one                                                                                                                                                                                                                                                                                       |

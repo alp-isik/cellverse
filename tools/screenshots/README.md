@@ -34,7 +34,7 @@ A full run takes about 700 MB and 40 minutes. When a new run starts, the tool de
 
 Screenshots of 1920 x 1080 (a full HD screen), in `tools/screenshots/out/<run name>/` (not in git):
 
-- the menu in each tab, also after key presses, with About open, and with the long US status line on a laptop and a phone
+- both pages of the menu, also after key presses, with About open, and with the long US times on a laptop and a phone
 - the title with a test temperature, on a desktop, a phone and a tablet
 - the Globe view by day, by night, in winter and at the equinox, on a phone, and the way between the globe and a place
 - the weather icons and the icons of the tab

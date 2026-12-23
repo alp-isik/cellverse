@@ -4,14 +4,12 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   START_CITY,
-  getOpenTab,
   getServerUrl,
   importInPage,
   openMenu,
   openPage,
   openWindow,
   useTestPage,
-  waitForOpenTab,
 } = require("./test-page.js");
 
 let page;
@@ -20,9 +18,13 @@ useTestPage((newPage) => {
 });
 
 describe("the Globe view", () => {
-  // The lit view tab of the menu: "globe" or "scene".
+  // The view that the visitor picked: "globe" or "scene".
   async function getPickedView() {
-    return (await getOpenTab()).replace("tab-", "");
+    const isGlobe = await importInPage(
+      "/src/world/globe/globe.js",
+      "return module.isGlobeChosen()",
+    );
+    return isGlobe ? "globe" : "scene";
   }
 
   function waitForLabel(pattern) {
@@ -49,10 +51,10 @@ describe("the Globe view", () => {
     await openPage("?hour=12&season=summer");
     const box = await page.locator("#globe-button").boundingBox();
     assert.ok(box.width >= 44 && box.height >= 44, `${box.width} x ${box.height}`);
-    await page.getByRole("button", { name: "Out to the globe" }).click();
+    await page.getByRole("button", { name: "Up to the globe" }).click();
     assert.match(await getAddress(), /globe/);
-    await page.getByRole("button", { name: "Back to the place" }).click();
-    await page.getByRole("button", { name: "Out to the globe" }).waitFor();
+    await page.getByRole("button", { name: "Down to the place" }).click();
+    await page.getByRole("button", { name: "Up to the globe" }).waitFor();
     await page.waitForFunction(() => !location.search.includes("globe"));
   });
 
@@ -77,20 +79,20 @@ describe("the Globe view", () => {
     await page.mouse.up();
   }
 
-  it("shows the Earth with G, and the scene again with the Scene tab", async () => {
+  it("shows the Earth with G, and the scene again with its button", async () => {
     await page.keyboard.press("g");
     assert.equal(await getPickedView(), "globe");
     assert.match(await getAddress(), /[?&]globe/);
     await waitForLabel(/^The Earth from space, with a dot on /);
 
-    await page.click("#tab-scene");
+    await page.click("#globe-button");
     assert.equal(await getPickedView(), "scene");
     assert.doesNotMatch(await getAddress(), /[?&]globe/);
     await waitForSceneLabel();
   });
 
   it("stays after a reload", async () => {
-    await page.click("#tab-globe");
+    await page.click("#globe-button");
     await page.reload();
     await openMenu();
     assert.equal(await getPickedView(), "globe");
@@ -108,9 +110,9 @@ describe("the Globe view", () => {
     await importInPage("/src/world/globe/world-map.js", "return module.waitForWorldMap()");
     const start = await getStillPicture();
 
-    // The status line: no button, so only the menu rule keeps the drag off the globe.
-    const status = await page.locator("#menu-status").boundingBox();
-    await dragFrom(status.x + 10, status.y + status.height / 2);
+    // The date: no button, so only the menu rule keeps the drag off the globe.
+    const date = await page.locator("#menu-date").boundingBox();
+    await dragFrom(date.x + 10, date.y + date.height / 2);
     assert.equal(await getStillPicture(), start);
 
     // The middle of the window is on the Earth.
@@ -409,10 +411,10 @@ describe("the Globe view", () => {
     await waitForLabel(/^The Earth from space/);
     // The visitor says yes to the question of the browser.
     await page.context().grantPermissions(["geolocation"]);
-    await page.click("#place");
-    await page.click("#place-home");
+    await page.click("#home-button");
     await waitForSceneLabel();
-    await waitForOpenTab("tab-scene");
+    await page.waitForSelector('#home-button[aria-current="location"]');
+    assert.equal(await getPickedView(), "scene");
     const saved = await page.evaluate(() => localStorage.getItem("digitalClockPlace"));
     assert.deepEqual(JSON.parse(saved), { latitude: 35.69, longitude: 139.69 });
   });

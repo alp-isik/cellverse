@@ -9,6 +9,14 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - The night land lies under the moon, the northern lights are soft broken bands, and the clouds drift and change each day. The city names use the font of the clock, and most of them wait until the mouse comes near.
 - The wheel or 2 fingers zoom to the point you are at. As near as it goes, one more push goes down into the city.
 
+## 2026-12-23: One menu on one page
+
+![The new menu over a snowy night in Oslo, on a desktop and on a phone](images/one-menu.jpg)
+
+- The scene, the time, the season and the weather stand on one page, with small pictures of the scenes, the other cities and the landscapes. "Back to now" takes back every change.
+- "Go to my location" and the globe have round buttons of their own, beside the sound and the menu.
+- A scene that loads shows that it comes, the tour goes through the scenes of a city, and `?city=London&hour=12` is noon in London.
+
 ## 2026-12-23: The first picture in under 5 seconds
 
 - On a slow phone the first picture takes 3 to 5 seconds, not 12 to 15. A small copy of the painting comes first, and the fine one fades in over it.

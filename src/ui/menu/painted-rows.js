@@ -1,4 +1,4 @@
-// The rows of the settings tab for the paintings: Quality and Camera (see painted/painted-settings.js).
+// The rows for the paintings behind More in the menu: Quality and Camera (see painted/painted-settings.js).
 
 import { getPaintedSetting, setPaintedSetting } from "../../painted/painted-settings.js";
 import { getShownQuality } from "../../painted/painted-pictures.js";

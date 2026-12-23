@@ -4,9 +4,9 @@ const { describe, it } = require("node:test");
 const assert = require("node:assert/strict");
 const {
   START_CITY,
-  getOpenTab,
   importInPage,
   openMenu,
+  openMore,
   openPage,
   useTestPage,
 } = require("./test-page.js");
@@ -108,7 +108,8 @@ describe("less motion (prefers-reduced-motion)", () => {
   it("does not start a tour from the address, until the visitor starts it", async () => {
     await openPage("?tour=slow&hour=12", { reducedMotion: "reduce" });
     await openMenu();
-    assert.equal(await page.getAttribute('[data-tour="paused"]', "aria-pressed"), "true");
+    await openMore();
+    assert.equal(await page.getAttribute('[data-tour=""]', "aria-pressed"), "true");
     await page.click('[data-tour="slow"]');
     assert.equal(await page.getAttribute('[data-tour="slow"]', "aria-pressed"), "true");
   });
@@ -120,62 +121,22 @@ describe("the menu for screen readers and the keyboard", () => {
     assert.match(valueText ?? "", /^12:\d\d$/);
   });
 
-  it("moves the focus between the tabs with the arrow keys, opens one with Enter, and only the open tab is in the Tab order", async () => {
-    const getFocusId = () => page.evaluate(() => document.activeElement.id);
-    // A still clock, so the status changes only when a key moves the hour. The test opens the globe,
-    // which takes a few seconds, and the running clock could pass a 10-minute mark meanwhile.
-    await importInPage("/src/core/time.js", "module.setPageSpeed(0)");
-    const statusBefore = await page.textContent("#menu-status");
-    assert.equal(await page.getAttribute("#tab-globe", "tabindex"), "-1");
-    assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "0");
-    assert.equal(await page.getAttribute("#tab-settings", "tabindex"), "-1");
-    await page.focus("#tab-scene");
-    // An arrow only moves the focus: the Settings tab does not open, and from Scene to Globe the view
-    // does not change.
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await getFocusId(), "tab-settings");
-    assert.equal(await getOpenTab(), "tab-scene");
-    // Around at the end: the first tab.
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await getFocusId(), "tab-globe");
-    assert.equal(await getOpenTab(), "tab-scene");
-    await page.waitForFunction(() => !document.documentElement.classList.contains("globe-shown"));
-    await page.keyboard.press("End");
-    assert.equal(await getFocusId(), "tab-settings");
-    await page.keyboard.press("Home");
-    assert.equal(await getFocusId(), "tab-globe");
-    await page.keyboard.press("ArrowLeft");
-    assert.equal(await getFocusId(), "tab-settings");
-    await page.keyboard.press("Enter");
-    assert.equal(await getOpenTab(), "tab-settings");
-    assert.equal(await page.getAttribute("#tab-settings", "tabindex"), "0");
-    assert.equal(await page.getAttribute("#tab-scene", "tabindex"), "-1");
-    // Space on the Globe tab opens it, and the globe with it.
-    await page.keyboard.press("Home");
-    await page.keyboard.press(" ");
-    assert.equal(await getOpenTab(), "tab-globe");
-    assert.equal(
-      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
-      true,
-    );
-    // The arrow keys on a tab do not move the hour.
-    assert.equal(await page.textContent("#menu-status"), statusBefore);
-  });
-
-  it("turns the single-key shortcuts off and on with Keys in the settings tab, and keeps the choice", async () => {
-    await page.click("#tab-settings");
+  it("turns the single-key shortcuts off and on with Keys, and keeps the choice", async () => {
+    const isGlobeChosen = () =>
+      importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()");
+    await openMore();
     await page.click("#menu-keys");
     assert.equal(await page.getAttribute("#menu-keys", "aria-pressed"), "false");
-    await page.keyboard.press("s");
-    assert.equal(await getOpenTab(), "tab-settings");
+    await page.keyboard.press("g");
+    assert.equal(await isGlobeChosen(), false);
     await page.reload();
     await openMenu();
-    await page.keyboard.press("o");
-    assert.equal(await getOpenTab(), "tab-scene");
-    await page.click("#tab-settings");
+    await page.keyboard.press("g");
+    assert.equal(await isGlobeChosen(), false);
+    await openMore();
     await page.click("#menu-keys");
-    await page.keyboard.press("s");
-    assert.equal(await getOpenTab(), "tab-scene");
+    await page.keyboard.press("g");
+    assert.equal(await isGlobeChosen(), true);
   });
 
   it("moves the hour slider 1 minute per arrow key, also from 01:39", async () => {
@@ -192,12 +153,6 @@ describe("the menu for screen readers and the keyboard", () => {
     await page.waitForFunction(
       () => document.getElementById("menu-hour").getAttribute("aria-valuetext") === "01:41",
     );
-  });
-
-  it("moves the focus to the open tab when O hides the button it was on", async () => {
-    await page.focus("#world-rows button[data-jump=dusk]");
-    await page.keyboard.press("o");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "tab-settings");
   });
 
   it("closes the city search when Tab leaves it", async () => {
@@ -228,14 +183,13 @@ describe("the menu for screen readers and the keyboard", () => {
     assert.equal(focusId, "place");
     assert.match(name, /^Tokyo/);
     // The shortcut keys work at once, with the focus still on the place name.
-    await page.keyboard.press("o");
-    assert.equal(await getOpenTab(), "tab-settings");
+    await page.keyboard.press("h");
+    assert.equal(await page.isVisible("#menu"), true);
   });
 
   it("keeps the top of the menu on a low screen (320 x 256)", async () => {
     await openPage("?season=winter&hour=12", { viewport: { width: 320, height: 256 } });
     await page.waitForSelector("#background[aria-label]", { state: "attached" });
-    await page.keyboard.press("s");
     await openMenu();
     const top = await page.$eval("#menu", (menu) => menu.getBoundingClientRect().top);
     assert.ok(top >= 0, `the menu starts at ${top} px`);
@@ -243,7 +197,7 @@ describe("the menu for screen readers and the keyboard", () => {
 
   it("shows a focus ring in Windows High Contrast, where shadows are removed", async () => {
     await page.emulateMedia({ forcedColors: "active" });
-    await page.keyboard.press("o");
+    await openMore();
     await page.focus("#menu-keys");
     // Outside High Contrast the outline is see-through; there the system gives it a color.
     const [style, color] = await page.$eval("#menu-keys", (button) => {
@@ -256,8 +210,13 @@ describe("the menu for screen readers and the keyboard", () => {
 
   it("does not use a key typed in the city search as a shortcut", async () => {
     await page.click("#place");
-    await page.keyboard.type("o");
-    assert.equal(await getOpenTab(), "tab-scene");
+    // The search box is no part of the menu, so the menu closes. H would open it.
+    await page.keyboard.type("hg");
+    assert.equal(await page.isVisible("#menu"), false);
+    assert.equal(
+      await importInPage("/src/world/globe/globe.js", "return module.isGlobeChosen()"),
+      false,
+    );
   });
 
   it("makes the text twice as big at 200 % browser zoom", async () => {
@@ -268,8 +227,8 @@ describe("the menu for screen readers and the keyboard", () => {
         deviceScaleFactor: zoom,
       });
       await openMenu();
-      const cssSize = await page.$eval("#menu-status", (status) =>
-        parseFloat(getComputedStyle(status).fontSize),
+      const cssSize = await page.$eval("#menu-date", (date) =>
+        parseFloat(getComputedStyle(date).fontSize),
       );
       return cssSize * zoom;
     };
@@ -284,11 +243,13 @@ describe("the menu for screen readers and the keyboard", () => {
 
 describe("the menu colors", () => {
   it("give every text a contrast of at least 4.5 (WCAG AA), also over a white sky", async () => {
-    // The last click opens About, so the credits are checked too.
-    for (const button of ["#tab-globe", "#tab-scene", "#tab-settings", "#about-button"]) {
-      await page.click(button);
+    // The first page, More, About with the credits, and the globe.
+    for (const button of [null, "#menu-more", "#about-button", "#menu-back", "#globe-button"]) {
+      if (button !== null) {
+        await page.click(button);
+      }
       const texts = await getTextAndBackgrounds(
-        "#menu button, #menu .key, #menu .menu-hint, #menu .menu-label, #menu-status, .menu-credits li",
+        "#menu button, #menu .key, #menu .menu-hint, #menu .menu-label, #menu-date, .menu-credits li",
       );
       const weak = texts
         .map((text) => ({ text: text.text, contrast: getContrastOverWhite(text) }))
@@ -297,8 +258,8 @@ describe("the menu colors", () => {
     }
   });
 
-  it("keep a tab that is not open, and the menu button, readable under the mouse", async () => {
-    for (const selector of ["#tab-settings", "#menu-button"]) {
+  it("keep a button that is not picked, and the menu button, readable under the mouse", async () => {
+    for (const selector of ['[data-jump="dusk"]', "#menu-button"]) {
       if (selector === "#menu-button") {
         await page.keyboard.press("h");
       }
