@@ -45,7 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     # A hung browser must not hold the runner for hours.
     timeout-minutes: 10
-    # Six runners at the same time, about one test file each: in one row they took 9 minutes.
+    # Six runners at the same time, each with about 2 of the test files. A part takes 2 to 3 minutes. One that gets much longer
+    # has a test that lets the processor paint whole pictures (see "The tests of the page" in docs/code-notes.md).
     strategy:
       fail-fast: false
       matrix:

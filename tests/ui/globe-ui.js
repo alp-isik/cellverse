@@ -10,6 +10,7 @@ const {
   openPage,
   openWindow,
   useTestPage,
+  waitForDrawing,
 } = require("./test-page.js");
 
 let page;
@@ -608,12 +609,6 @@ describe("the Globe view", () => {
     });
   }
 
-  function waitForFrame() {
-    return page.evaluate(
-      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
-    );
-  }
-
   it("names the cities with paintings of their own, and another one when the mouse or the focus is on it", async () => {
     await openGlobeWithMap();
     await page.keyboard.press("Space");
@@ -622,14 +617,14 @@ describe("the Globe view", () => {
 
     const box = await getCity("Cairo").boundingBox();
     await page.mouse.move(box.x + box.width / 2 + 10, box.y + box.height / 2);
-    await waitForFrame();
+    await waitForDrawing();
     assert.deepEqual(await getSeenNames(), ["Cairo", "London", "Oslo"]);
     await page.mouse.move(5, 5);
-    await waitForFrame();
+    await waitForDrawing();
     assert.deepEqual(await getSeenNames(), ["London", "Oslo"]);
 
     await getCity("Madrid").focus();
-    await waitForFrame();
+    await waitForDrawing();
     assert.ok((await getSeenNames()).includes("Madrid"));
   });
 
@@ -639,7 +634,7 @@ describe("the Globe view", () => {
     // 24 turns of 15 degrees: the whole Earth, so every city passes the edge, where they crowd.
     for (let step = 0; step < 24; step += 1) {
       await page.keyboard.press("Shift+ArrowRight");
-      await waitForFrame();
+      await waitForDrawing();
       const wrong = await page.evaluate(async () => {
         const { getGlobeRadius } = await import("/src/world/globe/globe-picture.js");
         const { getCoverScale } = await import("/src/world/drawing/canvas.js");
