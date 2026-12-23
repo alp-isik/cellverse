@@ -3,8 +3,10 @@
 // (prefers-reduced-motion) gets a tour from the address paused, until the visitor starts it.
 // The picture changes to the next scene by itself (see painted/painted-pictures.js).
 
+import { getPlaceKey } from "../core/place-cache.js";
 import { getTestValue, setTestValue } from "../core/test-values.js";
 import { prefersLessMotion } from "../core/device.js";
+import { place } from "../place/place.js";
 import { SEASON_OF_SCENE, getPlaceSceneRing, getSeason } from "./season.js";
 
 // How long the tour stays at one scene, for each tour speed.
@@ -66,10 +68,28 @@ export function getSeasonInView(now) {
   return getSeason(now);
 }
 
-// Which scene shows for the season: the one from ?scene= (the menu's dots set it) when it is a scene of the season at the
-// place, or else the first scene of the season. Its other scenes show in the tour.
+// The scene of the season that the visitor picked in the menu: { placeKey, name }, or null. It ends with the place.
+let picked = null;
+
+const getShownPlaceKey = () => getPlaceKey(place.latitude, place.longitude);
+
+// name: null takes the pick back.
+export function pickSceneName(name) {
+  picked = name === null ? null : { placeKey: getShownPlaceKey(), name };
+}
+
+// The picked scene, or the one from ?scene=, or null.
+export function getPickedSceneName() {
+  if (picked !== null && picked.placeKey !== getShownPlaceKey()) {
+    picked = null;
+  }
+  return picked?.name ?? getTestValue("scene");
+}
+
+// Which scene shows for the season: the picked one when it is a scene of the season at the place, or else the first scene of the
+// season. Its other scenes show in the tour.
 function getRestIndex(scenes, season) {
-  const pickedScene = getTestValue("scene");
+  const pickedScene = getPickedSceneName();
   const pickedIndex = scenes.indexOf(pickedScene);
   if (pickedIndex !== -1 && SEASON_OF_SCENE[pickedScene] === season) {
     return pickedIndex;
