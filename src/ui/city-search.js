@@ -22,6 +22,7 @@ import {
 import { showNow } from "../world/now.js";
 import { refreshWeather } from "../world/weather/weather.js";
 import { updatePlaceName } from "./place-name.js";
+import { showWait } from "./top-message.js";
 
 const MAX_CHOICES = 5;
 // The list waits until typing stops this long, so it does not ask the API for every letter.
@@ -54,6 +55,8 @@ let lastRequestNumber = 0;
 let typingTimer = null;
 // True once the visitor picked a city or went home, so a slow ?city= link does not replace that choice.
 let hasVisitorPicked = false;
+// Takes the line away that says which city of a link the page looks for.
+let endLinkWait = () => {};
 // True while the search is open because the city of a ?city= link was not found.
 let isOpenForLink = false;
 // "mouse", "touch" or "pen" from the last press, or "key". The open search remembers the one that opened it.
@@ -128,6 +131,7 @@ function showLinkCity(city) {
 // Goes back to the page's own place and its time zone, or to the visitor's place when it is another one (see home-button.js).
 export function showHome() {
   hasVisitorPicked = true;
+  endLinkWait();
   dropLink();
   closeSearch();
   const wasCityShown = homePlace !== null;
@@ -153,6 +157,7 @@ export function showHome() {
 // (see globe-city-buttons.js).
 export function pickCity(city) {
   hasVisitorPicked = true;
+  endLinkWait();
   if (isOpenForLink) {
     showLinkCity(city);
   } else {
@@ -323,6 +328,7 @@ async function showCityFromAddress() {
   if (name === "") {
     return;
   }
+  endLinkWait = showWait(`Looking for ${name}...`);
   let reason = NOT_FOUND;
   let city = null;
   try {
@@ -330,6 +336,7 @@ async function showCityFromAddress() {
   } catch {
     reason = NO_ANSWER;
   }
+  endLinkWait();
   if (hasVisitorPicked || !form.hidden) {
     return;
   }

@@ -19,7 +19,8 @@ const PAGE_HTML = `
     </form>
   </div>
   <span id="weather-line"><svg class="weather-icon"><path></path></svg></span>
-  <span id="weather-text"></span>`;
+  <span id="weather-text"></span>
+  <p id="home-message" role="status"></p>`;
 
 const CITIES = {
   paris: {
@@ -328,6 +329,69 @@ describe("a ?city= link", () => {
       pressEnter();
       await vi.advanceTimersByTimeAsync(100);
       expect(place.name).toBe("Tokyo, Japan");
+    });
+  });
+
+  describe("that waits for its answer", () => {
+    const getLine = () => document.getElementById("home-message").textContent;
+
+    beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
+    afterEach(() => vi.useRealTimers());
+
+    async function openSlowLink(name) {
+      const { setTestValue } = await import("../src/core/test-values.js");
+      setTestValue("city", name);
+      const fakeFetch = makeFakeFetch([name.toLowerCase()]);
+      const { place } = await loadSearch(fakeFetch);
+      return { fakeFetch, place };
+    }
+
+    it("says which city it looks for, until the answer comes", async () => {
+      const { fakeFetch, place } = await openSlowLink("Tokyo");
+      expect(getLine()).toBe("");
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(getLine()).toBe("Looking for Tokyo...");
+      await vi.advanceTimersByTimeAsync(17000);
+      expect(getLine()).toBe("Looking for Tokyo...");
+      fakeFetch.answer("tokyo");
+      await vi.advanceTimersByTimeAsync(10);
+      expect(place.name).toBe("Tokyo, Japan");
+      expect(getLine()).toBe("");
+    });
+
+    it("says nothing for an answer that comes soon", async () => {
+      const { fakeFetch } = await openSlowLink("Tokyo");
+      await vi.advanceTimersByTimeAsync(400);
+      fakeFetch.answer("tokyo");
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(getLine()).toBe("");
+    });
+
+    it("stops saying it when the search says that nothing was found", async () => {
+      const { fakeFetch } = await openSlowLink("Atlantis");
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(getLine()).toBe("Looking for Atlantis...");
+      fakeFetch.answer("atlantis");
+      await vi.advanceTimersByTimeAsync(10);
+      expect(getLine()).toBe("");
+      expect(document.getElementById("city-message").textContent).toMatch(/No city found/);
+    });
+
+    it("stops saying it when the visitor goes to another city", async () => {
+      const { place } = await openSlowLink("Tokyo");
+      await vi.advanceTimersByTimeAsync(1500);
+      const { pickCity } = await import("../src/ui/city-search.js");
+      pickCity(CITIES.sydney);
+      expect(place.name).toBe("Sydney, Australia");
+      expect(getLine()).toBe("");
+    });
+
+    it("shows a name from the link as text, never as HTML", async () => {
+      const name = "<img src=x onerror=alert(1)>";
+      await openSlowLink(name);
+      await vi.advanceTimersByTimeAsync(1500);
+      expect(getLine()).toBe(`Looking for ${name}...`);
+      expect(document.getElementById("home-message").children.length).toBe(0);
     });
   });
 

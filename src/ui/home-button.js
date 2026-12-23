@@ -8,14 +8,12 @@ import { askBrowserForLocation, isOwnPlaceShown, place } from "../place/place.js
 import { zoomGlobeTo } from "../world/globe/globe.js";
 import { openSearch, showHome } from "./city-search.js";
 import { closeMenu } from "./menu/menu.js";
+import { clearMessage, showMessage } from "./top-message.js";
 
 const cornerButton = document.getElementById("home-button");
 const searchButton = document.getElementById("place-home");
 const searchButtonText = document.getElementById("place-home-text");
 const message = document.getElementById("home-message");
-const MESSAGE_SECONDS = 15;
-
-let messageTimer = null;
 
 // At home it is the current location (aria-current), not a button that is on or off (aria-pressed): a click does not
 // turn it off.
@@ -35,11 +33,6 @@ function showHomeButtons() {
   }
 }
 
-function clearMessage() {
-  clearTimeout(messageTimer);
-  message.replaceChildren();
-}
-
 function makeSearchButton() {
   const button = document.createElement("button");
   button.type = "button";
@@ -53,20 +46,6 @@ function makeSearchButton() {
     clearMessage();
   });
   return button;
-}
-
-function showMessage(text) {
-  clearMessage();
-  message.append(text, " ", makeSearchButton());
-  const clearLater = () => {
-    // Not while the keyboard is on the button: its focus would be lost.
-    if (message.contains(document.activeElement)) {
-      messageTimer = setTimeout(clearLater, 1000);
-    } else {
-      clearMessage();
-    }
-  };
-  messageTimer = setTimeout(clearLater, MESSAGE_SECONDS * 1000);
 }
 
 // Escape closes it, like the menu and the search. The focus goes back to the button that asked.
@@ -111,6 +90,8 @@ function goHome() {
         isDenied
           ? "Your browser does not share your location. Allow it in the settings of this site."
           : "Your location did not come. Try again in a moment.",
+        " ",
+        makeSearchButton(),
       );
     },
   );
