@@ -169,7 +169,7 @@ void main() {
   }
   vec3 c = lightUp(own.rgb, 0.42, 0.0, vLook.x);
   // A wave is a mirror of the evening sky, like the sea around it.
-  if (mode == IS_FLOW) c = mix(c, c * vec3(0.66, 0.5, 0.62) + uBands[5] * (0.1 + 0.24 * lightness(own.rgb)), 0.78 * uLowSun);
+  if (mode == IS_FLOW) c = mix(underClouds(c), c * vec3(0.66, 0.5, 0.62) + uBands[5] * (0.1 + 0.24 * lightness(own.rgb)), 0.78 * uLowSun * (1.0 - 0.8 * uCover));
   c = inShade(c, u);
   c = lampLight(c, own.rgb, u);
   c = beamLight(c, own.rgb, floorPlace(u.x, awayOf(vLook.x)));

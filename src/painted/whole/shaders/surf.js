@@ -293,6 +293,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     vec3 lit = lightUp(water, 0.45, 0.0, 1.0);
     float dark = 0.08 + 0.42 * (1.0 - smoothstep(0.0, 0.4, near)) + 0.25 * uNight + 0.2 * uLowSun;
     lit = mix(lit, mirrored(p, u, 1.0 + gust, 1.0), dark * (0.55 + 0.45 * clamp(ripple + 0.6, 0.0, 1.0)) * 0.6);
+    lit = underClouds(lit);
     // The path of the sun or the moon: broken gold, wider toward us.
     float half_ = 12.0 + 60.0 * near;
     float zone = exp(-pow((u.x - uDisc.x) / half_, 2.0));
@@ -311,7 +312,7 @@ vec3 waterAt(ivec2 p, vec2 u, vec3 day, vec4 more, float mean) {
     white = max(white, caps);
     vec3 foamDay = mix(vec3(0.62, 0.77, 0.9), vec3(1.0, 0.99, 0.97), smoothstep(0.28, 0.56, lumps));
     if (edgeFoam > 0.5) foamDay = mix(vec3(0.66, 0.74, 0.9), vec3(1.0, 0.985, 0.95), floor(4.0 * smoothstep(0.1, 0.55, edgeShade + 0.35 * (lumps - 0.5)) + 0.5) / 4.0);
-    c = mix(c, lightUp(foamDay, 0.85, 0.0, 1.0), clamp(white, 0.0, 1.0) * 0.96);
+    c = mix(c, underClouds(lightUp(foamDay, 0.85, 0.0, 1.0)), clamp(white, 0.0, 1.0) * 0.96);
   }
   if (uRain > 0.0) c = mix(c, vec3(0.85, 0.9, 0.95) * (1.0 - 0.7 * uNight), step(1.0 - 0.012 * uRain, random(ivec2(u * 1.5) + ivec2(int(uTime * 9.0) * 17))) * 0.4);
   return c;

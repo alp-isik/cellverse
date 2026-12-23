@@ -95,6 +95,13 @@ vec3 lightUp(vec3 day, float mean, float face, float far) {
   return now;
 }
 
+// Under clouds an open sea is as gray and nearly as dark as the sky over it, and so is its foam.
+vec3 underClouds(vec3 now) {
+  float sky = max(0.05, lightness(uBands[5]));
+  float gray = uCover * (1.0 - uNight);
+  return mix(now, uBands[5] * lightness(now) / sky, 0.55 * gray) * mix(1.0, clamp(1.35 * sky, 0.7, 1.0), gray);
+}
+
 // In a valley the shade of the mountains climbs up when the sun gets low, and the peaks stand in the light last.
 // uShade: the row where the shade ends, and how dark it is.
 uniform vec2 uShade;
@@ -127,9 +134,11 @@ vec3 beamLight(vec3 now, vec3 day, vec2 place) {
   float turn = atan(way.x, way.y) - uBeamFloor.z;
   // 2 beams, opposite each other.
   float off = abs(mod(turn + 1.5708, 3.14159) - 1.5708);
-  float light = exp(-off * off * 260.0) * exp(-length(way) * 0.16) * smoothstep(0.02, 0.2, length(way));
+  // It goes out level from the lantern, high over its own rock. Only farther out some of it comes down, wide and soft.
+  float reach = length(way);
+  float light = exp(-off * off * 40.0) * exp(-reach * 0.16) * smoothstep(0.35, 2.4, reach);
   vec3 lit = mix(day, vec3(lightness(day)), 0.55) * vec3(1.05, 0.95, 0.72) + vec3(0.1, 0.09, 0.06);
-  return now + lit * light * uBeamFloor.w * 0.9;
+  return now + lit * light * uBeamFloor.w * 0.5;
 }
 
 // Rays of light that fall into a forest, in the air before what is farther away than the trees in front.
