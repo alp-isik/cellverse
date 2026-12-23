@@ -1,6 +1,7 @@
-// The painted views on the page: it loads the art of a view when it is needed, and draws the view on a canvas of its own
-// under #background. A canvas keeps its graphics card program, so each view has one for each quality.
+// The painted views on the page: it loads the art of a view when it is needed, and draws the view on a canvas under #background.
+// The whole paintings share one canvas (see whole/card.js), and every other view has its own.
 
+import { isTouchDevice } from "../core/device.js";
 import { isTimeToAskAgain } from "../core/retry-wait.js";
 import { getTestValue } from "../core/test-values.js";
 import { getCoverScale } from "../world/drawing/canvas.js";
@@ -9,12 +10,13 @@ import { HEIGHT, WIDTH } from "./engine/grid.js";
 import { PAINTED_CHOICES, getPaintedSetting } from "./painted-settings.js";
 
 const background = document.getElementById("background");
-// What is loaded or on its way, by view and quality: { canvas, scene, failures, failedAt, wantedAt, loading }. scene is null
-// until the art is here. wantedAt: when a frame asked for it last. loading: an AbortController that stops it.
+// What is loaded or on its way, by view and quality: { scene, failures, failedAt, wantedAt, wantsFine, loading }. scene is null
+// until the art is here. wantedAt: when somebody asked for it last. wantsFine: true for a view that the visitor waits for, false for
+// one that only gets ready. loading: an AbortController that stops it.
 const pictures = new Map();
-// The tour of a place has up to 3 views. So many stay ready. Each view holds about 50 MB of the graphics card, and a browser
-// takes only 16 of them, a phone fewer: the one that nobody asked for the longest time goes.
-const MOST_READY = 3;
+// The view that shows, the ones next to it, and on a PC 2 more stay ready. Each one holds about 40 MB of the graphics card: the
+// one that nobody asked for the longest time goes.
+const MOST_READY = isTouchDevice() ? 3 : 5;
 // A view that nobody asks for any more stops loading after this long, so the next place gets the whole line.
 const LEFT_MS = 3000;
 let shownPicture = null;
@@ -95,7 +97,7 @@ export function getShownQuality() {
 }
 
 // A view of many painted pieces, like the lake.
-async function makePiecesScene(view, quality, canvas) {
+async function makePiecesScene(view, quality) {
   const engine = import("./engine/scene.js");
   const [pieces, sky, figures] = await Promise.all([
     loadPieces(view.getArt(quality)),
@@ -104,57 +106,76 @@ async function makePiecesScene(view, quality, canvas) {
   ]);
   const { makeScene } = await engine;
   const art = { view: pieces, sky, figures };
-  return makeScene(view, art, { quality, canvas });
+  return makeOwnScene(makeScene, view, art, quality);
+}
+
+// A scene on a canvas of its own: only a lost context gives its memory back at once.
+async function makeOwnScene(makeScene, view, art, quality) {
+  const canvas = makeCanvas();
+  const free = () => {
+    canvas.remove();
+    canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+  };
+  try {
+    return { canvas, free, ...(await makeScene(view, art, { quality, canvas })) };
+  } catch (error) {
+    free();
+    throw error;
+  }
 }
 
 // Each kind of scene has an engine of its own, which loads with its first view.
-async function makeSceneOf(view, quality, { canvas, signal }) {
+async function makeSceneOf(view, quality, { wantsFine, signal }) {
   if (view.isWhole) {
     const { makeWholeScene } = await import("./whole/scene.js");
-    return makeWholeScene(view, { quality, canvas, signal });
+    return makeWholeScene(view, { quality, makeCanvas, wantsFine, signal });
   }
   if (view.isSky) {
     const [sky, { makeSkyScene }] = await Promise.all([
       loadPieces(getSharedArt("sky", quality)),
       import("./sky/scene.js"),
     ]);
-    return makeSkyScene(view, { sky }, { quality, canvas });
+    return makeOwnScene(makeSkyScene, view, { sky }, quality);
   }
-  return makePiecesScene(view, quality, canvas);
+  return makePiecesScene(view, quality);
 }
 
-async function load(view, quality) {
+function makeCanvas() {
+  const canvas = document.createElement("canvas");
+  canvas.className = "painted-view";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.hidden = true;
+  return canvas;
+}
+
+async function load(view, quality, wantsFine) {
   const key = view.id + " " + quality;
   const failures = pictures.get(key)?.failures ?? 0;
   const entry = {
-    canvas: null,
     scene: null,
     failures,
     failedAt: null,
     wantedAt: performance.now(),
+    wantsFine,
     loading: new AbortController(),
   };
   const { signal } = entry.loading;
-  const canvas = document.createElement("canvas");
   pictures.set(key, entry);
   try {
-    canvas.className = "painted-view";
-    canvas.dataset.view = view.id;
-    canvas.setAttribute("aria-hidden", "true");
-    canvas.hidden = true;
-    const scene = await makeSceneOf(view, quality, { canvas, signal });
+    const scene = await makeSceneOf(view, quality, { wantsFine: () => entry.wantsFine, signal });
     if (signal.aborted) {
-      giveBack(canvas);
+      scene.free();
       return;
     }
-    Object.assign(entry, { canvas, scene });
-    background.before(canvas);
+    entry.scene = scene;
+    if (!scene.canvas.isConnected) {
+      background.before(scene.canvas);
+    }
     // The browser can take the graphics card away, for example after a sleep. Then the view starts again.
-    canvas.addEventListener("webglcontextlost", () => forget(key, entry));
-    giveBackOldPictures();
+    scene.canvas.addEventListener("webglcontextlost", () => drop(key, entry), { signal });
+    dropOldPictures();
   } catch (error) {
     if (signal.aborted) {
-      giveBack(canvas);
       return;
     }
     // The plain sky shows, and a later try can bring the art (see hasPaintedFailed).
@@ -164,63 +185,71 @@ async function load(view, quality) {
   }
 }
 
-function forget(key, entry) {
-  entry.canvas.remove();
-  // The view can be on its way again already.
-  if (pictures.get(key) === entry) {
-    pictures.delete(key);
-  }
+// The view goes, or it stops on its way.
+function drop(key, entry) {
+  pictures.delete(key);
+  entry.loading.abort();
+  entry.scene?.free();
 }
 
-// Only a lost context gives its memory back at once.
-function giveBack(canvas) {
-  canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
-}
-
-// Stops what is still loading for a view that nobody asks for any more. An engine with no isLoaded has all its art from the start.
+// Stops what is still loading for a view that nobody asks for any more. A first art that is there stays: the visitor may come back.
 function stopLeftViews() {
   const nowMs = performance.now();
   for (const [key, entry] of pictures) {
-    const { scene, canvas, failedAt, wantedAt, loading } = entry;
-    const isLoading = scene === null ? failedAt === null : scene.isLoaded?.() === false;
-    if (isLoading && nowMs - wantedAt > LEFT_MS) {
-      loading.abort();
-      pictures.delete(key);
-      if (canvas !== null) {
-        canvas.remove();
-        giveBack(canvas);
-      }
+    if (nowMs - entry.wantedAt > LEFT_MS) {
+      stopLoading(key, entry);
     }
   }
 }
 
-function giveBackOldPictures() {
+function stopLoading(key, entry) {
+  if (entry.scene !== null) {
+    entry.scene.stopMore?.();
+  } else if (entry.failedAt === null) {
+    drop(key, entry);
+  }
+}
+
+// The visitor goes on to another view, so this one leaves the line to it.
+export function leavePainted(view) {
+  const key = view.id + " " + getShownQuality();
+  const entry = pictures.get(key);
+  if (entry !== undefined) {
+    stopLoading(key, entry);
+  }
+}
+
+function dropOldPictures() {
   const ready = [...pictures]
     .filter(([, { scene }]) => scene !== null)
     .sort(([, a], [, b]) => b.wantedAt - a.wantedAt);
   for (const [key, entry] of ready.slice(MOST_READY)) {
-    forget(key, entry);
-    giveBack(entry.canvas);
+    drop(key, entry);
   }
 }
 
-// The picture of a view in the picked quality: { canvas, scene }, or null while its art is on its way. It starts the
-// loading, and starts it again some time after a failure. While another quality loads, the old one stays.
-function getPicture(view) {
+// The picture of a view in the picked quality: { scene }, or null while its art is on its way. It starts the
+// loading, and starts it again some time after a failure. While another quality loads, the old one stays. wantsFine: false for a
+// view that only gets ready: then its small first art is enough.
+function getPicture(view, { wantsFine = true } = {}) {
   const quality = getShownQuality();
   const entry = pictures.get(view.id + " " + quality);
   if (entry !== undefined) {
     entry.wantedAt = performance.now();
+    entry.wantsFine ||= wantsFine;
   }
   stopLeftViews();
   if (entry?.scene) {
+    if (wantsFine) {
+      entry.scene.loadMore?.();
+    }
     return entry;
   }
   if (
     entry === undefined ||
     (entry.failedAt !== null && isTimeToAskAgain(entry, FIRST_RETRY_SECONDS))
   ) {
-    load(view, quality);
+    load(view, quality, wantsFine);
   }
   const other = PAINTED_CHOICES.quality
     .map((name) => pictures.get(view.id + " " + name))
@@ -231,10 +260,16 @@ function getPicture(view) {
   return other;
 }
 
-// True when all the art of a view is here, not only the first small copy. It loads nothing.
+// True when all the art of a view is here, not only the first small copy. It loads nothing. An engine with no isLoaded has all its
+// art from the start.
 export function isPaintedLoaded(view) {
   const scene = pictures.get(view.id + " " + getShownQuality())?.scene;
   return Boolean(scene) && scene.isLoaded?.() !== false;
+}
+
+// Gets a view ready that may come next: first its small first art, and with isFine all of it. Gives true when that is there.
+export function preparePainted(view, { isFine }) {
+  return Boolean(getPicture(view, { wantsFine: isFine })) && (!isFine || isPaintedLoaded(view));
 }
 
 // True when the view can be drawn now. It starts the loading.
@@ -258,12 +293,18 @@ export function hasPaintedFailed(view) {
   return false;
 }
 
+// False before the first painting, and after the browser took the graphics card away.
+export function isPaintingOnPage() {
+  return Boolean(shownPicture?.canvas.isConnected);
+}
+
 // Draws the part of a view that covers the window on its canvas, sharp at the size of the screen, and shows that canvas.
 // state: see draw in engine/scene.js. tiltUnits: how far the camera looks up, on the way from the globe. isAtOnce: true for no
 // soft fade. Gives { canvas, info }, info is what the scene tells about its light, for the sound, or null while the last picture
 // of a slow processor stays.
 export function drawPainted(view, state, { tiltUnits, isAtOnce }) {
-  const { canvas, scene } = getPicture(view);
+  const { scene } = getPicture(view);
+  const { canvas } = scene;
   const { unit } = scene.grid;
   const scale = getCoverScale();
   const shown = { width: window.innerWidth / scale, height: window.innerHeight / scale };
@@ -280,7 +321,7 @@ export function drawPainted(view, state, { tiltUnits, isAtOnce }) {
   }
   const info = scene.draw({
     ...state,
-    // A view that was not there has no old picture.
+    // A canvas that was not there has no old picture.
     isAtOnce: isAtOnce || shownPicture?.canvas !== canvas,
     // A picture that rested goes on from where it was.
     realSeconds: Math.min(0.2, (nowMs - lastDrawnMs) / 1000),
@@ -292,6 +333,7 @@ export function drawPainted(view, state, { tiltUnits, isAtOnce }) {
     },
   });
   lastDrawnMs = nowMs;
+  canvas.dataset.view = view.id;
   if (shownPicture?.canvas !== canvas) {
     leaveOldView(isAtOnce);
     canvas.hidden = false;
@@ -301,7 +343,7 @@ export function drawPainted(view, state, { tiltUnits, isAtOnce }) {
   return { canvas, info };
 }
 
-// The last view lies over the new one and fades away (.is-leaving in page.css).
+// The last view lies over the new one and fades away (.is-leaving in page.css). Between 2 whole paintings, their card does it.
 function leaveOldView(isAtOnce) {
   if (shownPicture === null) {
     return;

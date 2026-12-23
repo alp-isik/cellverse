@@ -8,13 +8,10 @@ import { SKY } from "./sky.js";
 // The most street lamps of a view.
 export const STREET_LAMPS = 24;
 
-// Gives the texts of 2 programs: one paints the water, and one the sky and all that stands. A Windows PC needs up to 10 seconds to
-// start both as one program, and half of that this way, because it starts them at the same time.
-export const getLandPrograms = (water) =>
-  [true, false].map((isWater) => getProgram(water, isWater));
-
-const getProgram = (water, isWater) => `${COMMON}
-#define IS_WATER ${isWater ? 1 : 0}
+// The text of a program. water: the code of the water of a view (sea.js and others), or null for the program of the sky and all that
+// stands, which is the same for every view. A Windows PC takes about 4 seconds to compile each one, and does it at the same time.
+export const getLandProgram = (water) => `${COMMON}
+#define IS_WATER ${water === null ? 0 : 1}
 const float uCityPixels = 2.4;
 out vec4 color;
 // painting: noon in summer. bare: the same place with no leaves, or in the dry season. mask: material, depth, snow. more: see tools/painted/.
@@ -67,6 +64,9 @@ uniform vec3 uStreetColor;
 uniform float uTide;
 // How much light the northern lights throw on the snow, from 0 to 1.
 uniform float uGreenShine;
+// The program of the water is not there yet: the land shows the water as it is painted, with so much ice on it.
+uniform bool uIsWaterStill;
+uniform float uStillIce;
 ${CITY}
 // How clear the city is in the water under it, from 0 to 1.
 uniform float uCityMirror;
@@ -159,7 +159,7 @@ vec3 lightsOf(vec3 c, vec3 day, float light, int kind, vec4 more) {
   return c;
 }
 
-${water}
+${water ?? ""}
 // Two swings, of which each place has its own mix. Both have one speed all over the picture: with a speed for each place,
 // neighbors would drift apart with the hours, and a leaf would fall into dust.
 float swing(float slow, float fast, vec2 at) {
@@ -285,7 +285,11 @@ void main() {
       more.r = -(u.y - line) / 255.0;
     }
   }
-  if (isFluid(kind) != (IS_WATER == 1)) discard;
+#if IS_WATER
+  if (!isFluid(kind)) discard;
+#else
+  if (isFluid(kind) && !uIsWaterStill) discard;
+#endif
   // The mask has too few steps for a level floor: there it comes from the row.
   float far = kind == WATER ? depthOf(waterAway(u.y)) : kind == WETSAND || kind == COBBLES ? depthOf(floorAway(u.y)) : mask.g;
   vec2 onPainting = (vec2(at) + 0.5) / (vec2(640.0, 360.0) * uScale);
@@ -309,6 +313,7 @@ void main() {
     }
 #else
     if (!isBare) day = inSeason(day, kind, more.g, u, mask.g);
+    if (isFluid(kind)) day = mix(day, vec3(0.72, 0.79, 0.86) * (0.7 + 0.5 * lightness(day)), 0.8 * uStillIce);
     if (kind == GRASS && uGrassWaves > 0.0) {
       // The wind lays the blades down, and their light sides run over the plain.
       vec2 place = floorPlace(u.x, awayOf(far));
@@ -319,10 +324,10 @@ void main() {
     }
     // Only over level ground: a dune rises out of the floor.
     if (kind == SAND && uSandDrift > 0.0 && abs(far - depthOf(floorAway(u.y))) < 0.02) day = sandOver(day, u, awayOf(far));
-    float face = kind == WINDOW && hasSorts() ? 0.0 : more.b * 2.0 - 1.0;
+    float face = kind == WINDOW && hasSorts() || isFluid(kind) ? 0.0 : more.b * 2.0 - 1.0;
     float own = lightness(day);
     // The mask counts to 1.2. Single pixels turn a bit earlier or later than the ones around them.
-    if (uSnowed > 0.0 && uSnowed > mask.b * 1.2 + 0.07 * (random(at) - 0.5)) {
+    if (uSnowed > 0.0 && (!isFluid(kind) || kind == COBBLES) && uSnowed > mask.b * 1.2 + 0.07 * (random(at) - 0.5)) {
       day = snowColor(own, mean, face);
       mean = 0.74;
     }

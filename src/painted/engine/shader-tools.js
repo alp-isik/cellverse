@@ -50,17 +50,17 @@ float windAt(float x) {
 
 // Brings the picture to the window. Each pixel stays sharp, with only its edge soft where the size does not fit.
 // uCut: the left and top edge of the shown part, and its size, in pixels of the picture. uFade: how much of the picture shows
-// over the one before it (uOld), from 0 to 1.
+// over the one before it (uOld), from 0 to 1. uOldShift: how far away the same place lies in the old picture, as a share of it.
 export const SHOW = `#version 300 es
 precision highp float;
 uniform sampler2D uPicture, uOld;
 uniform float uFade;
 uniform vec4 uCut;
-uniform vec2 uWindow;
+uniform vec2 uWindow, uOldShift;
 out vec4 color;
 vec3 pictureAt(vec2 place) {
   vec3 c = texture(uPicture, place).rgb;
-  return uFade < 1.0 ? mix(texture(uOld, place).rgb, c, uFade) : c;
+  return uFade < 1.0 ? mix(texture(uOld, place + uOldShift).rgb, c, uFade) : c;
 }
 void main() {
   vec2 size = vec2(textureSize(uPicture, 0));

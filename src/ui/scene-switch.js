@@ -3,7 +3,7 @@
 // visitor goes to another place. On a touch screen a swipe over the picture does the same. They rest with the menu button (see
 // menu/menu-rest.js).
 
-import { getCityScenes, prepareNextScene, stepCityScene } from "../painted/painted-scenes.js";
+import { getCityScenes, prepareScenesBeside, stepCityScene } from "../painted/painted-scenes.js";
 import { isGlobeShown } from "../world/globe/globe.js";
 import { saySceneOnce } from "./scene-name.js";
 
@@ -32,7 +32,7 @@ function updateSwitch() {
     shownText = text;
     count.textContent = text;
   }
-  prepareNextScene();
+  prepareScenesBeside();
 }
 
 function step(steps) {

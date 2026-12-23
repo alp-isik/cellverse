@@ -48,6 +48,7 @@ import {
   hasPaintedFailed,
   hidePainted,
   isPaintedReady,
+  isPaintingOnPage,
   isWithoutPictures,
 } from "../painted/painted-pictures.js";
 import { getPaintedScene } from "../painted/painted-scenes.js";
@@ -62,8 +63,6 @@ let averageDrawingMs = 0;
 let lastDrawTime = -Infinity;
 // True while the light, the weather or the season of a painting goes softly to a new one.
 let isPictureChanging = false;
-// True after the first painting.
-let hasShownPainting = false;
 
 // The hour, the sun times and the moon for the page time now.
 function getSkyState(now) {
@@ -75,7 +74,6 @@ function drawPainting(painted, sky) {
   const isGlobeFull = getGlobeShareOnScreen() >= 1;
   const state = getPaintedState(painted, sky, getWorldSeconds(), isGlobeFull);
   isPictureChanging = state.isChanging;
-  hasShownPainting = true;
   const picture = drawPainted(painted.view, state, {
     tiltUnits: getCameraTiltSteps() * PIXELS_PER_STEP,
     isAtOnce: isGlobeFull,
@@ -231,7 +229,7 @@ function drawScene() {
     return;
   }
   const hasFailed = painted !== null && hasPaintedFailed(painted.view);
-  if (!hasShownPainting || hasFailed || getGlobeShareOnScreen() > 0) {
+  if (!isPaintingOnPage() || hasFailed || getGlobeShareOnScreen() > 0) {
     drawPlaceWithoutPainting(sky);
   } else {
     // The last picture stays until the next one is there, but it is not the one of this place.

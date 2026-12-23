@@ -24,15 +24,20 @@ function getPaintingFiles(view, folder) {
   };
 }
 
-// The figures, people and birds of every view.
-function getSharedFiles({ hasWalkers, hasPuppets, hasBirds }) {
+// The figures, people and birds, which are the same in every view that has some: { url, look (how the card reads it, see send in
+// card.js) }, by their names in the programs.
+export function getSharedPictures({ hasWalkers, hasPuppets, hasBirds }) {
+  const isSmooth = true;
   return {
-    ...(hasWalkers && { figures: getShared("large", "walkers.webp") }),
+    ...(hasWalkers && { uFigures: { url: getShared("large", "walkers.webp") } }),
     ...(hasPuppets && {
-      people: getShared("puppets", "people.webp"),
-      things: getShared("puppets", "things.webp"),
+      uPeople: { url: getShared("puppets", "people.webp") },
+      uThings: { url: getShared("puppets", "things.webp"), look: { isSmooth } },
     }),
-    ...(hasBirds && { birds: getShared("puppets", "birds.webp") }),
+    // A bird far away is much smaller than its painting.
+    ...(hasBirds && {
+      uBirds: { url: getShared("puppets", "birds.webp"), look: { isSmooth, levels: 5 } },
+    }),
   };
 }
 
@@ -68,10 +73,12 @@ export function loadLists(view, quality, signal) {
   return readFiles(getListFiles(view, quality), (answer) => answer.json(), { signal });
 }
 
+// One picture, by its address.
+export const loadPicture = async (url) => readPicture(await fetchFile(url));
+
 // The pictures of a view. hasBare: it has a second painting, bare or dry.
 export function loadPictures(view, quality, signal) {
-  const files = { ...getPaintingFiles(view, quality), ...getSharedFiles(view) };
-  return readFiles(files, readPicture, { signal });
+  return readFiles(getPaintingFiles(view, quality), readPicture, { signal });
 }
 
 // The small copy without people and birds, or null when it did not come, or when there is none: then the page waits for the art
