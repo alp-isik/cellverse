@@ -35,6 +35,8 @@ The globe has no season and no weather. Drag to turn the Earth, and click a plac
 
 The cities with paintings of their own show their name, the others when the mouse comes near or from close up. Back to now turns the globe back to your place, and shows all of it.
 
+**Share**, at the foot of the menu, gives a link to the city or the place that shows: a phone opens its list of apps, a computer copies it. The link shows the place as it is now, not what you picked. At your own place it is only the link to the page, so it never says where you are.
+
 ## The keys
 
 | Key             | What it does                                                                                     |
@@ -55,7 +57,7 @@ They can be turned off behind More, and never work while you type in the search.
 
 ## Values in the address
 
-They work together, like `?city=Oslo&season=winter&hour=23&weather=snow`. The screenshot tool has [a few more](../tools/screenshots/README.md).
+They work together, like `?city=Oslo&season=winter&hour=23&weather=snow`. A link of **Share** also says where the city is, like `?city=Paris&near=33.66,-95.56` for the one in Texas. The screenshot tool has [a few more](../tools/screenshots/README.md).
 
 | Value                             | What it shows                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

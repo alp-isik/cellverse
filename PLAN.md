@@ -60,6 +60,7 @@ One at a time, and only when it is as good as the rest.
 - **A search starts at now, and does not go into the address:** who searches a city wants to know how it is there. A reload goes back to the own place. A `?city=` link opens a city.
 - **English only.** More languages are a lot of work for little gain. The time and the units follow the visitor.
 - **No license, on purpose:** people can read the code, but not reuse it.
+- **Share is in the menu, not a fifth round button:** few people use it, and the picture stays calm. A link has the city and its coordinates, nothing that was picked, and at the own place only the page.
 - **No picture by another artist** is in the repo or its history. They stay outside, as a reference.
 
 ### The pictures

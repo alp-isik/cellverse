@@ -22,6 +22,7 @@ import { showSceneRow, startSceneRow } from "./scene-row.js";
 import { dropSeasonThePlaceLacks, setSeason, showSeasonRow, startSeasonRow } from "./season-row.js";
 import { startTimeFormatRow } from "./time-format-row.js";
 import { showTimeRow, startTimeRow, togglePause } from "./time-row.js";
+import { showShareButton, startShareButton } from "./share-button.js";
 import { endTour, showTourRow, startTourRow, toggleTour } from "./tour-row.js";
 import {
   dropWeatherThePlaceLacks,
@@ -218,6 +219,7 @@ function updateMenu() {
     showWeatherRow(!isSunUp(getCurrentHour(now), getPlaceSunTimes(now)));
     showTourRow();
     showBackToNow();
+    showShareButton();
   }
   restWhenIdle();
 }
@@ -231,6 +233,7 @@ function startMenu() {
   startQualityRow();
   startTimeFormatRow();
   startAboutRow();
+  startShareButton();
   startBackToNow(updateMenu);
   setKeysOn(!readSavedFlag(KEYS_OFF_KEY));
   keysButton.addEventListener("click", () => setKeysOn(!areKeysOn));

@@ -5,7 +5,7 @@
 // goes back to the visitor's own place. A searched city starts at now: a picked hour, season or weather goes. The box is a combobox (the WAI-ARIA pattern): the focus
 // stays in the text box, and aria-activedescendant tells a screen reader which city is marked.
 // The cities come from the free Open-Meteo geocoding API (no key).
-// A link with ?city=Sydney opens the clock on that city. A search does not go into the address, so a
+// A link with ?city=Sydney opens the clock on that city, and ?near= says which one of that name (see place/share-link.js). A search does not go into the address, so a
 // reload goes back to the visitor's own place.
 
 import { getTestValue, setTestValue } from "../core/test-values.js";
@@ -20,7 +20,8 @@ import {
   startAtTestHour,
   toShownTime,
 } from "../core/time.js";
-import { findCities, findCity, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
+import { findCities, getCityChoiceLabel, getCityLabel } from "../place/geocoding.js";
+import { findLinkPlace } from "../place/share-link.js";
 import { findRealPlaceName, getOwnTimeZone, moveToOwnPlace, place } from "../place/place.js";
 import { showNow } from "../world/now.js";
 import { refreshWeather } from "../world/weather/weather.js";
@@ -143,7 +144,7 @@ function showLinkCity(city) {
 // Goes back to the page's own place and its time zone, or to the visitor's place when it is another one (see home-button.js).
 export function showHome() {
   hasVisitorPicked = true;
-  setTestValue("city", null);
+  dropLink();
   closeSearch();
   const wasCityShown = homePlace !== null;
   if (wasCityShown) {
@@ -173,7 +174,7 @@ export function pickCity(city) {
   } else {
     showCity(city);
   }
-  setTestValue("city", null);
+  dropLink();
   closeSearch();
 }
 
@@ -314,12 +315,19 @@ async function handleSearch(event) {
   }
 }
 
-async function findCityTwice(name) {
+// Takes the link to a place out of the address.
+function dropLink() {
+  setTestValue("city", null);
+  setTestValue("near", null);
+}
+
+async function findLinkPlaceTwice(name) {
+  const near = getTestValue("near");
   try {
-    return await findCity(name);
+    return await findLinkPlace(name, near);
   } catch {
     await new Promise((resolve) => setTimeout(resolve, LINK_RETRY_MS));
-    return findCity(name);
+    return findLinkPlace(name, near);
   }
 }
 
@@ -334,7 +342,7 @@ async function showCityFromAddress() {
   let reason = NOT_FOUND;
   let city = null;
   try {
-    city = await findCityTwice(name);
+    city = await findLinkPlaceTwice(name);
   } catch {
     reason = NO_ANSWER;
   }

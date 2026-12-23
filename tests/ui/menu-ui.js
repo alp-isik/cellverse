@@ -115,6 +115,35 @@ describe("the page of the menu", () => {
     );
   });
 
+  it("copies the link of the place, and opens the phone's own list of apps", async () => {
+    const CAIRO = `{ name: "Cairo", country: "Egypt", latitude: 30.06, longitude: 31.25, timezone: "Africa/Cairo" }`;
+    const pickCairo = () => importInPage("/src/ui/city-search.js", `module.pickCity(${CAIRO})`);
+    const link = "?city=Cairo&near=30.06,31.25";
+    await openPage("?quality=pixel", { permissions: ["clipboard-read", "clipboard-write"] });
+    await openMenu();
+    assert.equal((await page.textContent("#menu-share")).trim(), "Share");
+    await pickCairo();
+    await page.click("#menu-share >> text=Share Cairo");
+    await page.waitForSelector("#menu-share >> text=Link copied");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copied, getServerUrl() + link);
+    await page.waitForSelector("#menu-share >> text=Share Cairo", { timeout: 5000 });
+
+    await openWindow({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.addInitScript(() => {
+      navigator.share = async (data) => {
+        window.shared = data;
+      };
+    });
+    await page.goto(getServerUrl() + "?hour=12");
+    await openMenu();
+    await pickCairo();
+    await page.click("#menu-share >> text=Share Cairo");
+    const shared = await page.evaluate(() => window.shared);
+    assert.equal(shared.url, getServerUrl() + link);
+    assert.match(shared.title, /^Cairo, Egypt/);
+  });
+
   it("offers Back to now after a change of each kind, and the row does not move", async () => {
     await openPage("?city=Oslo");
     await openMenu();

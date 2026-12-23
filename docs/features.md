@@ -83,4 +83,4 @@ The browser asks for your location only after a click on "Go to my location", ne
 | BigDataCloud                       | The place your browser gives, rounded to about 1 km, until it answers once | The name of the place                                                   |
 | OpenStreetMap (2 Overpass servers) | The place, rounded to about 100 m, once                                    | The sea, lakes and rivers near you                                      |
 
-The answers are saved in your browser. Nothing else leaves it.
+The answers are saved in your browser. Nothing else leaves it. A link that you share has only a place that you searched or picked, never your own.
