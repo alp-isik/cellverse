@@ -1,6 +1,7 @@
-// Puts the sounds of a place together in Web Audio: loops (wind, water, rain, crickets), and the calls of animals with uneven
-// gaps. All of them are real recordings, and what has none stays silent. It gets the time of the audio clock with each step, so
-// the same code also runs faster than the clock, to be measured (tools/sound/). A recording loads when it is first heard.
+// Puts the sounds of a place together in Web Audio: loops (wind, water, rain, crickets), the calls of animals with uneven
+// gaps, and thunder after a lightning of the picture. All of them are real recordings, and what has none stays silent. It gets
+// the time of the audio clock with each step, so the same code also runs faster than the clock, to be measured (tools/sound/).
+// A recording loads when it is first heard.
 
 import { clamp, getNoise, step } from "../engine/math.js";
 import { getWind } from "../engine/wind.js";
@@ -16,6 +17,13 @@ const LOOP_PLACES = [
 ];
 // The recorded waves are tiny. Slower, they are as big as the ones of the picture, and glug less.
 const WATER_SPEED = 0.62;
+// The storm of the picture is so many kilometers away, and sound needs 3 seconds for each.
+const STORM_KILOMETERS = [2, 5];
+const SECONDS_PER_KILOMETER = 3;
+// How loud the nearest one is, next to its recording.
+const THUNDER_VOLUME = 0.7;
+// A page in the background stands still, and a thunder that is later than this no longer belongs to its lightning.
+const MOST_LATE_SECONDS = 1;
 
 // ctx: an audio context, also one that only works out the sound. output: where all goes.
 export function makeSoundscape(ctx, output) {
@@ -27,6 +35,17 @@ export function makeSoundscape(ctx, output) {
     last: -1,
     next: between([1, 6]),
   }));
+  // calls, last: see voices. seed: the last lightning. planned: the thunder on its way, { at, kilometers, x }, or null.
+  // end: when the last one is over. gain: its volume, a part of the audio, or null.
+  const thunder = {
+    name: "thunder",
+    calls: null,
+    last: -1,
+    seed: null,
+    planned: null,
+    end: 0,
+    gain: null,
+  };
 
   // Gives null when it did not load: the place stays quiet there, and everything else sounds.
   async function readRecording(url) {
@@ -116,6 +135,54 @@ export function makeSoundscape(ctx, output) {
     voice.calls = buffers.filter((buffer) => buffer !== null);
   }
 
+  // Never the same call twice in a row.
+  function pickCall(voice) {
+    const others = voice.calls.length - 1;
+    voice.last = (voice.last + 1 + Math.floor(Math.random() * others)) % voice.calls.length;
+    return voice.calls[voice.last];
+  }
+
+  // The farther the lightning, the later, quieter and duller its thunder.
+  function playThunder(at, { kilometers, x }) {
+    const source = ctx.createBufferSource();
+    source.buffer = pickCall(thunder);
+    const dull = ctx.createBiquadFilter();
+    dull.type = "lowpass";
+    dull.frequency.value = 2400 / kilometers;
+    thunder.gain = ctx.createGain();
+    thunder.gain.gain.value = (THUNDER_VOLUME * STORM_KILOMETERS[0]) / kilometers;
+    const pan = (x - 320) / 500;
+    source.connect(dull).connect(thunder.gain).connect(makePanner(pan)).connect(output);
+    source.start(at);
+    thunder.end = at + source.buffer.duration;
+  }
+
+  // strike: see painted-state.js. A lightning that strikes before the last thunder is over has none of its own.
+  function followLightning(at, strike, isStormy) {
+    if (strike !== null && strike.seed !== thunder.seed) {
+      thunder.seed = strike.seed;
+      if (thunder.calls === null) {
+        readCalls(thunder);
+      }
+      const kilometers = between(STORM_KILOMETERS);
+      const start = at + kilometers * SECONDS_PER_KILOMETER;
+      if (thunder.planned === null && start > thunder.end) {
+        thunder.planned = { at: start, kilometers, x: strike.x };
+      }
+    }
+    // The visitor went to a place without a storm.
+    if (!isStormy) {
+      thunder.planned = null;
+    }
+    if (thunder.planned === null || at < thunder.planned.at) {
+      return;
+    }
+    if (at < thunder.planned.at + MOST_LATE_SECONDS && thunder.calls.length > 0) {
+      playThunder(at, thunder.planned);
+    }
+    thunder.planned = null;
+  }
+
   // lives: says if a voice lives in this view at all.
   function playVoices(at, moment, hoot, lives) {
     for (const voice of voices) {
@@ -134,10 +201,7 @@ export function makeSoundscape(ctx, output) {
       }
       let seconds = 0;
       if (Math.random() < share) {
-        // Never the same call twice in a row.
-        const others = voice.calls.length - 1;
-        voice.last = (voice.last + 1 + Math.floor(Math.random() * others)) % voice.calls.length;
-        const call = voice.calls[voice.last];
+        const call = pickCall(voice);
         play(call, at, { volume: voice.volume * (0.7 + 0.3 * Math.random()), pan: voice.pan });
         seconds = call.duration;
       }
@@ -166,12 +230,14 @@ export function makeSoundscape(ctx, output) {
     setLoop("waterfall", at, waterfall * quiet);
     setLake(at, { time, lake, rain: weather.rain, quiet });
     setRain(at, weather.rain);
+    followLightning(at, state.strike, weather.isStormy);
     const lives = ({ isEverywhere }) => !sounds.isSilentNight && (isLakePark || isEverywhere);
     playVoices(at, getMoment(state, info), hoot, lives);
   }
 
   function silence(at) {
-    const gains = Object.values(loops).flat();
+    thunder.planned = null;
+    const gains = [...Object.values(loops).flat(), thunder.gain].filter((gain) => gain !== null);
     gains.forEach(({ gain }) => gain.setTargetAtTime(0, at, 0.4));
   }
 

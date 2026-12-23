@@ -61,7 +61,7 @@ Windows light up by the hours of homes, offices and halls. A first visit opens o
 - **The snow** is as deep as the weather service measures it.
 - **The seasons** follow the climate and the date of the place: Oslo gets 4, Istanbul a short winter, Singapore summer all year, Bamako a wet and a dry season. South of the equator they switch around.
 - **A change is soft:** clouds close the sky before the first drops fall, and leaves turn before they fall. With "reduce motion" in the system, it only fades.
-- **Sound**, soft and off at the start: wind, a lake, surf, a waterfall and rain. The lake park also has birds, ducks, bees, frogs, crickets and an owl. All are real recordings.
+- **Sound**, soft and off at the start: wind, a lake, surf, a waterfall, rain, and a far thunder after a lightning. The lake park also has birds, ducks, bees, frogs, crickets and an owl. All are real recordings.
 
 ## The globe
 
