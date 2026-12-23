@@ -11,7 +11,7 @@ from falling_water import measure_fall
 from oslo_pieces import MIDDLES
 from painted_pieces import GREY, grow
 from sky_sheets import pick_clouds
-from whole_painting import blur_inside, clean, get_distance_to, get_floor_away, widen
+from whole_painting import blur_inside, clean, get_distance_to, get_floor_away, narrow, widen
 
 PAINTING = 'akerselva.png'
 BARE = 'akerselva-bare.png'
@@ -53,6 +53,8 @@ LOW_SOURCE = (408, 538, 452, 550)
 MILL, LOG_HOUSE = (240, 205, 420, 520), (298, 404, 470, 550)
 ROOF = (298, 404, 470, 462)
 SECOND_MILL = (418, 366, 627, 512)
+# The upper edge of its roof. A tree stands right behind it.
+SECOND_RIDGE = [(533, 378), (547, 380), (600, 399), (626, 408)]
 BRIDGE = (612, 446, 1048, 532)
 # Here the 2 paintings differ a bit, but no leaves hang there: the logs, the panes of the second mill, and the green panes of
 # the red house.
@@ -99,6 +101,10 @@ TRUNK = [
     *((0, 440), (150, 420), (110, 480), (70, 560), (80, 690), (140, 790), (230, 770), (230, 800)),
     *((150, 826), (0, 828)),
 ]
+# Under these rows, one for each column, the far bank stands behind the bare trees, and not the sky (see day_sky.py). Its wood
+# is uneven like the tops of trees.
+COLUMNS = np.arange(1536)
+LOWEST_SKY = 437 + 4 * np.sin(COLUMNS / 11) + 3 * np.sin(COLUMNS / 4.3) + 2 * np.sin(COLUMNS / 1.9)
 # The branch of the big tree at the right, that hangs over the river and before the far trees.
 NEAR_TREE = [
     *((700, 78), (1536, 78), (1536, 520), (1380, 520), (1330, 400), (1300, 300), (1210, 236)),
@@ -119,7 +125,7 @@ def describe(p):
     s = Sheet(p, HORIZON)
     r, g, b = (p.rgb[..., i] for i in range(3))
     differs = np.abs(p.bare - p.rgb).max(-1) > 30
-    sky, bare_sky = is_sky(p.rgb) & (s.y < 520), is_sky(p.bare, 34) & (s.y < 520)
+    sky, bare_sky = is_sky(p.rgb) & (s.y < 520), is_sky(p.bare, 60) & (s.y < LOWEST_SKY)
     pool = p.on_sheet(*POOL)
     least = np.minimum(np.minimum(r, g), b)
     white = p.on_sheet(*FALLS) & ((least > 118) & (b > r + 2) | ((s.y < 534) & (b > r + 14)))
@@ -129,7 +135,8 @@ def describe(p):
     r, g, b = (p.rgb[..., i] for i in range(3))
     green = (g > r + 8) & (g > b + 12)
 
-    walls = s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, QUAY, LOG_HOUSE)
+    behind_roof = (s.x > 533) & (s.x < 627) & (s.y < s.at(SECOND_RIDGE))
+    walls = s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, QUAY, LOG_HOUSE) & ~behind_roof
     plants = (green | (differs & ~walls)) & ~pool & ~white & ~sky
     # Dark leaves between the bars of the rail are no iron.
     plants |= (
@@ -140,12 +147,14 @@ def describe(p):
     pale = walls & differs & (g > 0.88 * r) & (g > b + 14)
     plants |= widen(pale, 1) & walls & differs & ~pool & ~white & ~sky
     trees = plants & ~moss & ~s.box(*ROOF)
-    trees &= ~s.boxes(*NO_LEAVES)
+    trees &= ~s.boxes(*NO_LEAVES) | behind_roof
     # Moss in the joints of the pier is no leaf that falls.
     trees &= ~(s.box(*QUAY) & (s.y < PIER_MOSS))
     # Between the second beam and the water there are only leaves.
     trees |= s.box(SPAN[0], SPAN[3], QUAY[0], 512)
     trees = clean(trees, 3) & ~sky & ~pool & ~white
+    # The pale spots in a crown are light on its leaves.
+    trees |= narrow(widen(trees, 3), 3) & (s.y < LOWEST_SKY) & (p.light > 0.6) & ~sky & ~walls
 
     p.set(np.ones(p.shape, bool), 'rock')
     p.set(s.boxes(MILL, SECOND_MILL, RED_HOUSE, BRIDGE, LOG_HOUSE), 'built')

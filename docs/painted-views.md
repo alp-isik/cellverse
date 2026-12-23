@@ -41,7 +41,7 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 
 - **Only what is green may be a plant.** Autumn colors all of it, also a piece of wall between 2 leaves.
 - **A tree before the open sky** is `crown` in the mask: when its leaves fall, the real sky shows between the twigs (see the steppe). Its bare twigs over the open sky are `twig`.
-- **The blue of the painted sky** is in the thin twigs and at the rim of the leaves too, and would hang in the air in the evening. `day_sky.py` takes it out of both paintings, and `make-whole.py` stops when some is left (`find_day_sky` in `check_painting.py`). Light blue hills between the twigs: say in the list where they begin (`LOWEST_SKY`).
+- **The blue of the painted sky** is in the thin twigs and at the rim of the leaves too, and would hang in the air in the evening. `day_sky.py` takes it out of both paintings, and `make-whole.py` stops when some is left (`find_day_sky` in `check_painting.py`). Light blue hills between the twigs: say in the list where they begin (`LOWEST_SKY`, one row or one for each column).
 - **A thing before a far wall** needs all of its own pixels: the shaded side of a spruce, the dead leaves of a palm, the whole rope. What is missing goes with the wall, and fog tears holes in it. A rough shape around it takes a rim of the wall along, and fog draws that shape: follow the painted edge.
 - **Blue ice before the sky** has the color of the sky. `flood` takes only what hangs together with the top of the picture.
 - **A single tree before a wood** needs a depth that begins with the one of the wood and is never steep. With a hard step, mist, cloud shadows and snow each draw a disc around it.

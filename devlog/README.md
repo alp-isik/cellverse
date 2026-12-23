@@ -9,7 +9,7 @@ How the app grew, the newest day first. It began as Pixel Window, was Cellverse 
 - No blue of the painted day sky is left in leaves, twigs and wires: in London it hung in the evening air as blue bits. The build stops when some is left.
 - Fog keeps things whole: the birches of Sognsvann have all their leaves in summer, the spruces and boulders of the valley and the palms of the desert have no holes, and the fjord and the fountain of the steppe show no straight edges. The far hills between the branches of the old olive go into the fog too.
 - The light of the lighthouse lies soft on the water, and not as a second beam on the rock. In a storm the sea at the beach is as gray as the sky.
-- The far rope of the harbour goes in one piece before a sail, and the lit windows of the red house at the Akerselva are only windows.
+- The far rope of the harbour goes in one piece before a sail, and the lit windows of the red house at the Akerselva are only windows. Its far bank stands behind the bare trees in winter, and on Primrose Hill the trunks stay brown in autumn.
 
 ## 2026-12-23: Harder to break
 

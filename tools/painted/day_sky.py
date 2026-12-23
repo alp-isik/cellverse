@@ -92,8 +92,8 @@ def go_on_under_sky(rgb, sky):
 
 
 def take_sky_out(p, bare, lowest):
-    """Cleans the painting, and gives the bare one back clean. lowest: under this row of the sheet, the light blue between
-    the twigs is a far hill."""
+    """Cleans the painting, and gives the bare one back clean. lowest: under this row of the sheet, or
+    under one for each column, the light blue between the twigs is a far hill."""
     if not p.has('sky').any():
         return bare
     sky = np.median(p.rgb[p.has('sky')], 0)

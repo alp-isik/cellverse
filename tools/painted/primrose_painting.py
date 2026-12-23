@@ -212,7 +212,7 @@ def describe(p):
     wood &= ~lawn
     p.is_wood = wood
     away = np.exp(np.interp(sheet_y, [404, 440, 540], np.log([34, 24, 8.4])))
-    trees = np.zeros(p.shape, bool)
+    trees, trunks, under_crowns = (np.zeros(p.shape, bool) for _ in range(3))
     # On the meadow, a single tree is where its twigs are in winter, and what lies between them.
     boughs = narrow(widen(~bare_green, 7), 7)
     for left, top, right, foot in TREES:
@@ -230,6 +230,9 @@ def describe(p):
         near = np.maximum(0.5 * np.clip((0.5 - ball) / 0.5, 0, 1), low) * own
         away = np.exp(np.log(away) + near * (np.log(float(foot_of(foot))) - np.log(away)))
         trees |= own
+        # Under the crown is only its trunk, and the grass beside it stays green.
+        under_crowns |= own & on_grass & (sheet_y > foot - 15)
+        trunks |= own & (np.abs(sheet_x - middle[0]) < 13) & (sheet_y > foot - 34) & (g < r + 4)
     bushes = np.zeros(p.shape, bool)
     for shape, foot in BUSHES:
         # Its outline is the one of its twigs.
@@ -242,6 +245,8 @@ def describe(p):
         away = np.exp(np.log(away) + near * (np.log(float(foot_of(foot))) - np.log(away)))
         bushes |= own
     trees &= ~lawn
+    trunks = clean(trunks, 3) | clean(under_crowns & (g < r + 14), 5)
+    trees &= ~under_crowns | trunks
     bushes &= ~lawn & ~(widen(is_smooth, 2) & ~narrow(shape, 16))
 
     p.fix_edges(sky)
@@ -256,7 +261,7 @@ def describe(p):
     p.set(green_trees, 'leaf')
     p.away[green_trees] = away[green_trees]
     stems = (trees | bushes) & (r > g + 4) & (p.light < 0.6)
-    p.set(stems, 'bark')
+    p.set(stems | (trunks & trees), 'bark')
 
     ways = np.any([p.on_sheet(*shape) for shape in PATHS], 0)
     ways = clean(ways & (r > g + 14) & (p.light > 0.4) & ~green_trees, 3)

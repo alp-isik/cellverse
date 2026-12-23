@@ -143,7 +143,8 @@ def draw_winter(p, s, plants, flowers, sky, posts):
     is_shrub = plants | (flowers & s.box(1430, 734, 1514, 797))
     # Twigs reach a little beyond the leaves of summer, but only before the sky.
     # The ones of the small tree down the street end before the far houses.
-    reach = is_twig & sky & widen(plants, 14) & ~s.box(600, 0, 1180, 943)
+    # Beside the lamp hang only the tips of a tree that stands farther right.
+    reach = is_twig & sky & widen(plants, 14) & ~s.boxes((600, 0, 1180, 943), (1180, 0, 1325, 400))
     twigs = is_twig & (is_shrub | reach) & ~posts
     bark = BARK + 40 * (1 - trees[..., None]) * noise
     bare = np.where(twigs[..., None], bark, bare)

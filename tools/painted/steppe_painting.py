@@ -64,7 +64,21 @@ POLES = [
 ]
 TREE = (402, 678, 556, 712)
 # Under this row the far hills stand behind the tree (see day_sky.py).
-LOWEST_SKY = 677
+LOWEST_SKY = 681
+# The top edge of those hills.
+RIDGE = [
+    *(
+        (402, 678),
+        (415, 680),
+        (430, 682),
+        (460, 683),
+        (510, 681),
+        (540, 682),
+        (560, 683),
+        (580, 681),
+    ),
+    *((598, 680), (612, 683), (630, 682), (642, 679), (650, 678), (664, 678), (672, 680)),
+]
 IRON = 46, 44, 52
 TRUNK = [
     *((438, 757), (470, 735), (476, 715), (462, 690), (440, 672), (560, 640), (640, 610)),
@@ -102,6 +116,10 @@ STONES = [
 ]
 
 
+def is_over_hills(sheet_x, sheet_y):
+    return sheet_y < np.interp(sheet_x, *zip(*RIDGE, strict=True))
+
+
 def is_open_sky(rgb, sheet_x, sheet_y):
     """The flat blue of the painter. The far hills are nearly as blue, but no twig stands before them that high up."""
     off = np.abs(rgb - SKY).max(-1)
@@ -110,7 +128,7 @@ def is_open_sky(rgb, sheet_x, sheet_y):
     # Right over the hills it is a bit lighter. The hills have less green in their blue.
     is_low = (sheet_y > 640) & (sheet_y < 685) & (rgb[..., 1] > 188) & (rgb[..., 2] > 236)
     is_low &= rgb[..., 2] > rgb[..., 0] + 70
-    is_low &= ~is_between | (sheet_y < LOWEST_SKY)
+    is_low &= ~is_between | is_over_hills(sheet_x, sheet_y)
     return (np.where(is_between, off < 40, off < 13) & (sheet_y < 696)) | is_low
 
 
@@ -155,12 +173,13 @@ def describe(p):
     # Light blue between the leaves is sky, or the far hills further down.
     gaps = in_tree & ~sky & ~wood & (b > g + 16) & (b > r + 30) & (p.light > 0.46)
     sky |= gaps
-    sky &= ~in_tree | (sheet_y < LOWEST_SKY)
+    over_hills = is_over_hills(sheet_x, sheet_y)
+    sky &= ~in_tree | over_hills
 
     # The crown: green leaves in one painting, bare twigs in the other.
     far_green = (g > r + 10) & (g > b * 1.25)
     leaves = in_tree & ~wood & ~sky & ~gaps
-    leaves &= (sheet_y < LOWEST_SKY) | far_green | ((sheet_y < 702) & (p.light < 0.4))
+    leaves &= over_hills | far_green | ((sheet_y < 702) & (p.light < 0.4))
     poplars = in_box(*POPLARS) & (g > r + 4) & (p.light < 0.5)
     leaves |= poplars
     bare_sky = is_open_sky(p.bare, sheet_x, sheet_y)
@@ -171,7 +190,7 @@ def describe(p):
     leaves |= twigs
     sky &= ~twigs
     # The wires are as thin as the pencil of the painter: they keep their own dark color.
-    thin = wire & (sheet_y < LOWEST_SKY) & (p.light < 0.6) & ~narrow(wire, 1)
+    thin = wire & over_hills & (p.light < 0.6) & ~narrow(wire, 1)
     p.rgb = np.where(thin[..., None], IRON, p.rgb)
     p.wires = thin
     p.light = p.rgb @ GREY / 255
