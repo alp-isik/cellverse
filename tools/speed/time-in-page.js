@@ -6,7 +6,6 @@
 import { drawFrame } from "../../src/world/frame-loop.js";
 import { hasGraphicsCard } from "../../src/painted/painted-pictures.js";
 import { setTestValue } from "../../src/core/test-values.js";
-import { place } from "../../src/place/place.js";
 import { getPageTime, setPageTime } from "../../src/core/time.js";
 import { waitForPaintedGlobe } from "../../src/world/globe/painted-globe.js";
 import { waitForWorldMap } from "../../src/world/globe/world-map.js";
@@ -14,11 +13,6 @@ import { waitForWorldMap } from "../../src/world/globe/world-map.js";
 const FRAME_COUNT = 40;
 
 const timingParams = new URLSearchParams(window.location.search);
-
-// ?at=40.71,-74.01 puts the place on the globe.
-if (timingParams.has("at")) {
-  [place.latitude, place.longitude] = timingParams.get("at").split(",").map(Number);
-}
 
 // ?minutes= moves the page time that many minutes before each frame, so at dawn and dusk the colors
 // change in every frame, like on a fast day.

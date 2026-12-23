@@ -74,7 +74,6 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 | `horizon`, `skyRow`, `skyStretch`                                                                      | Where the sky ends, and how much of it a low strip shows                                                                                                                                                                               |
 | `compass: { middle, wide }`                                                                            | Which way it looks, in degrees from the north over the east, and how much of the horizon it shows. Then the sun, the moon, the stars and the wind are right. **Every real place needs it.** Without it, the view looks to the noon sun |
 | `focus`, `air`, `mist`, `lamps`, `lighthouse`                                                          | The column that a narrow screen shows, the haze, the lights                                                                                                                                                                            |
-| `city`                                                                                                 | Where the far skyline of a big city stands (step 4)                                                                                                                                                                                    |
 | `hasBare`, `hasHighTops`, `hasBirds`, `walkers`, `puppets`, `hasFurniture`                             | A second painting, mountains that keep their snow, and which shared figures it loads: the gulls, the people and animals by the names of who can show (they load only when one of them does), and furniture that always stands there    |
 | `followsRain`, `followsRiver`, `hasGreenWinter`, `isWarmAllYear`, `isSteppe`, `isHighLand`, `isTundra` | Which year it follows (step 4)                                                                                                                                                                                                         |
 
@@ -104,18 +103,18 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 - **Other years:** `getDryness` (the rain gives a wet and a dry season), `getLowWater` (a river follows the rain of 3 months), `getGreenWinterStage` (olive land), `getSteppeYear`, `getHighLandYear`, `getTundraYear`.
 - **The sky is made in code, the same in every view.** Never add a painted cloud. A new weather is a set of numbers (`getPaintedWeather` in `painted-state.js`).
 - **A change is never a cut** (`picture-flow.js`): clouds before rain, flakes before white ground. So everything in `life.js` must look right at every value between, also `weather.rain` 0.1.
-- **The far skyline of a big city** is painted too: `skylines/<id>.webp` with nothing behind the houses and the ground at its lower edge, `<id>-mask.webp` (red: a window, green: how far away a house is), and a line in `skylines.json`. In `view.js`, `city` says where it stands: `left`, `width`, `foot`, `away`, `haze` and `mirror`. A place without a strip has an empty horizon. No drawn house or landmark comes into a painting.
+- **No drawn house or landmark** comes into a painting, and no city far away on the horizon.
 - **At most 5 views stay loaded,** and 3 on a phone (`MOST_READY`): the art of each one holds about 40 MB of the graphics card.
 
 ## 5. A city with views of its own
 
-1. **Each view** as above, with a `compass`, and without `city` in its `view.js`.
+1. **Each view** as above, with a `compass`.
 2. **An entry in `src/painted/cities/cities.js`**: the outline of the city, and its views with `shows` (the light and the weather when it is at its best). The first one that fits shows, so the last one has no `shows`. The order is also the one of the arrows.
-3. **An entry in `src/place/start-city.js`**, in the same order. A first visit from its time zone then opens on it.
+3. **An entry in `src/place/start-city.js`**, in the same order. It then has its point on the globe, and a first visit from its time zone opens on it.
 4. **Look at it** with `?city=`, from the search and from the globe, by day, at night, in rain and in snow.
 
 - A view stays for at least an hour (`city-rule.js`), so a short gap in the clouds changes nothing. The visitor can choose with the arrows or a swipe.
-- **The night is logical:** each window belongs to a home, an office or a hall, glows as a whole, and follows its hours (`more` of the mask, `uLitWindows`). Some stone gets light from below (`uFloodLight`). The open steel of the Eiffel Tower shines from inside (`uSteelShine`). Its hours are in `src/painted/cities/tower-light.js`, for this view and for the skyline of Paris.
+- **The night is logical:** each window belongs to a home, an office or a hall, glows as a whole, and follows its hours (`more` of the mask, `uLitWindows`). Some stone gets light from below (`uFloodLight`). The open steel of the Eiffel Tower shines from inside (`uSteelShine`). Its hours are in `src/painted/cities/tower-light.js`.
 - **The tide** (`uTide`) rises over all that stands in the river.
 
 ## 6. Check it
@@ -131,8 +130,7 @@ It writes `src/painted/views/<view>/fine`, `pixel` and `first`: a small copy of 
 A place with no true painting shows its real sky over a low, dark line of land. It has no painting to load, so it is there at once. `src/painted/sky/` has it, and it shares the sky of all painted views (`SKY_PARTS` in `engine/shader-sky.js`): a better sky there is better everywhere.
 
 - **The stars** (`engine/stars.js`, `star-sky.js`) and the milky way stand where they really are. A new star is a line in the list.
-- **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, snow, ice, and a town with as many lights as it has people.
-- **A city with a painted skyline** shows that strip in place of the lights (`views/sky/places.js`): which part stands near the middle for an upright phone, if open water lies before it, and the tower with a light of its own. The land gets level under it, and its ends sink behind the trees, so no edge shows. The season of its trees and the snow on its roofs is `uCitySeason` in `cityAt`: the other views do not send it yet.
+- **The place makes the land** (`getSight` in `painted-state.js`): hills by its relief, trees by its rain, snow, ice, and a town with as many lights as it has people. It shows only the lights: no houses.
 
 ## The lake park
 

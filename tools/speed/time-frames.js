@@ -28,7 +28,6 @@ const STEPPE = { view: "steppe", climate: "steppe" };
 const HIGHLAND = { view: "highland", climate: "coldsteppe" };
 const TUNDRA = { view: "tundra", climate: "polar" };
 const DESERT = { view: "desert", climate: "desert" };
-const NEW_YORK = { view: "sky", at: "40.71,-74.01" };
 
 // The painted views (see src/painted/). A "new" case changes the season or the weather in the middle of the frames.
 const CASES = [
@@ -37,7 +36,6 @@ const CASES = [
   { name: "autumn night", values: { season: "autumn", hour: 23 } },
   { name: "winter rain", values: { season: "winter", hour: 13, weather: "rain" } },
   { name: "winter snow", values: { season: "winter", hour: 13, weather: "snow" } },
-  { name: "city at night", values: { at: "35.69,139.69", season: "autumn", hour: 22 } },
   { name: "fast dusk", values: { season: "autumn", hour: 17, minutes: 2 } },
   { name: "new season", values: { season: "autumn", hour: 13, newSeason: "winter" } },
   { name: "new weather", values: { season: "autumn", hour: 13, newWeather: "rain" } },
@@ -99,8 +97,7 @@ const CASES = [
   },
   { name: "sky noon", values: { view: "sky", date: "2026-10-15", hour: 13 } },
   { name: "sky aurora", values: { view: "sky", season: "winter", hour: 23 } },
-  { name: "sky city noon", values: { ...NEW_YORK, date: "2026-10-15", hour: 13 } },
-  { name: "sky city night", values: { ...NEW_YORK, date: "2026-10-15", hour: 21 } },
+  { name: "sky town at night", values: { view: "sky", date: "2026-10-15", hour: 21 } },
   { name: "thames noon", values: { view: "thames", date: "2026-07-08", hour: 13 } },
   {
     name: "thames rain",

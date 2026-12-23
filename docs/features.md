@@ -8,25 +8,23 @@ The idea: a quiet window to a real place, as it is right now, and you are the on
 
 The land and the climate of a place pick its painting. No painting shows where its land is not there.
 
-| Painting        | Where                                             | For example                   | What to see                                                                                                    |
-| --------------- | ------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Lake park       | Cold winters, hills or mountains, spruces         | Zurich, Queenstown, Vancouver | A lake that mirrors the forest and freezes from the shore, a boat at a jetty, a lamp by the path               |
-| Fjord           | A steep coast inside a fjord, cool summers        | Geiranger, Tromsø, Ushuaia    | A lighthouse whose beams run over the sea and the walls, mist on the water, foam at the rocks                  |
-| Beach           | Every other coast                                 | Honolulu, Skagen, Zanzibar    | Rows of waves, as high as the sea of the place is open, wet sand that mirrors the sky, palms where it is warm  |
-| Harbour         | A town by the sea. In summer it shows its beach   | Venice, Galway, Tórshavn      | An old quay with a red ship, wet stones that mirror the lamps                                                  |
-| Mountain valley | Between high mountains, no lake                   | Zermatt, Banff, Chamonix      | A waterfall with spray, and ice at its sides in winter. The peaks have the light last                          |
-| Forest stream   | A small place in leafy forest land, no water near | No well-known place           | A stream, a hanging bridge, rays of sun, falling leaves                                                        |
-| Savanna         | Dry and warm Africa, away from the sea            | Nairobi, Maun, Windhoek       | A plain under a giant acacia. Green after the rains, gold months later, when the water hole dries up           |
-| Rice terraces   | Warm, wet hills of Asia                           | Ubud, Kandy, Chiang Mai       | Flooded fields that mirror the sky, then ripe rice, then straw on cracked earth. Mist climbs out of the forest |
-| Hill village    | Around the Mediterranean Sea                      | Izmir, Siena, Athens          | A hill village with a windmill. Green in winter, flowers in spring, gold in summer                             |
-| Rainforest      | Every month warm and wet, with a river            | Manaus, Kisangani             | Treetops up to the horizon, and a river with high and low water                                                |
-| Oasis           | Hot deserts, not in America                       | Cairo, Timbuktu, Uluru        | One giant dune, palms at a pool. A strong wind makes a sandstorm                                               |
-| Steppe          | Cold winters, too dry for trees                   | Ankara, Astana, Denver        | A huge sky, an old fountain, a railway. Blossom in a short spring, gold in summer, thin or deep snow           |
-| High salt lake  | The Andes, Tibet, Ladakh                          | La Paz, Cusco, Lhasa          | A turquoise salt lake under one ice mountain. Green after the rains, then a crust of salt                      |
-| Polar bay       | Near both poles                                   | Nuuk, Longyearbyen, McMurdo   | A bay whose sea freezes with the frost of the place, icebergs, a glacier or an ice cliff on its far side       |
-| Only the sky    | Everywhere else                                   | Berlin, Warsaw, Chicago       | The real sky of the place over a low line of land, with its painted skyline or the lights of its town          |
-
-33 big cities have a painted skyline on the horizon, in the views with room for it. 15 of them, like Berlin and Shanghai, show it under their real sky, with snow on the roofs in winter and water in front only where it is there.
+| Painting        | Where                                             | For example                   | What to see                                                                                                                                |
+| --------------- | ------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lake park       | Cold winters, hills or mountains, spruces         | Zurich, Queenstown, Vancouver | A lake that mirrors the forest and freezes from the shore, a boat at a jetty, a lamp by the path                                           |
+| Fjord           | A steep coast inside a fjord, cool summers        | Geiranger, Tromsø, Ushuaia    | A lighthouse whose beams run over the sea and the walls, mist on the water, foam at the rocks                                              |
+| Beach           | Every other coast                                 | Honolulu, Skagen, Zanzibar    | Rows of waves, as high as the sea of the place is open, wet sand that mirrors the sky, palms where it is warm                              |
+| Harbour         | A town by the sea. In summer it shows its beach   | Venice, Galway, Tórshavn      | An old quay with a red ship, wet stones that mirror the lamps                                                                              |
+| Mountain valley | Between high mountains, no lake                   | Zermatt, Banff, Chamonix      | A waterfall with spray, and ice at its sides in winter. The peaks have the light last                                                      |
+| Forest stream   | A small place in leafy forest land, no water near | No well-known place           | A stream, a hanging bridge, rays of sun, falling leaves                                                                                    |
+| Savanna         | Dry and warm Africa, away from the sea            | Nairobi, Maun, Windhoek       | A plain under a giant acacia. Green after the rains, gold months later, when the water hole dries up                                       |
+| Rice terraces   | Warm, wet hills of Asia                           | Ubud, Kandy, Chiang Mai       | Flooded fields that mirror the sky, then ripe rice, then straw on cracked earth. Mist climbs out of the forest                             |
+| Hill village    | Around the Mediterranean Sea                      | Izmir, Siena, Athens          | A hill village with a windmill. Green in winter, flowers in spring, gold in summer                                                         |
+| Rainforest      | Every month warm and wet, with a river            | Manaus, Kisangani             | Treetops up to the horizon, and a river with high and low water                                                                            |
+| Oasis           | Hot deserts, not in America                       | Cairo, Timbuktu, Uluru        | One giant dune, palms at a pool. A strong wind makes a sandstorm                                                                           |
+| Steppe          | Cold winters, too dry for trees                   | Ankara, Astana, Denver        | A huge sky, an old fountain, a railway. Blossom in a short spring, gold in summer, thin or deep snow                                       |
+| High salt lake  | The Andes, Tibet, Ladakh                          | La Paz, Cusco, Lhasa          | A turquoise salt lake under one ice mountain. Green after the rains, then a crust of salt                                                  |
+| Polar bay       | Near both poles                                   | Nuuk, Longyearbyen, McMurdo   | A bay whose sea freezes with the frost of the place, icebergs, a glacier or an ice cliff on its far side                                   |
+| Only the sky    | Everywhere else                                   | Berlin, Warsaw, Chicago       | The real sky of the place over a low line of land, and at night the lights of its town. The title says that there is no postcard of it yet |
 
 A PC without a graphics card shows the real sky at every place, because the paintings need the card. A browser without WebGL 2 shows only the light of the hour, and says so.
 
@@ -75,8 +73,8 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 - **The night** is as light as the moon: at full moon the snow, the mountains and the clouds show best.
 - **The clouds** are made, not the ones of now. They drift with the west winds and the trade winds, and each day has another sky.
 - **The northern and southern lights** lie around the magnetic poles: far out at midnight, near the pole at noon. In a stormy night they are bright and reach far, in the same nights as over the places.
-- **Every land is a click away:** about 7,300 towns, at the place that the search has for them, and the land between them, which has its coordinates as a name. The open sea has no picture, so a click there does nothing.
-- **30 big cities** have a point, and a click flies down into the city. Oslo, London, Tokyo, Istanbul, Paris, New York and Sydney, with paintings of their own, always show their name. The others show it from close up, when the mouse comes near, or with Tab.
+- **The cities with paintings of their own** are on it, each with a point and its name: Oslo, London, Tokyo, Istanbul, Paris, New York and Sydney. A click flies down into the city.
+- **Other land has no postcard yet,** and a click there says so. A search finds every place: with a painting of its land where there is one, else with its real sky, and always with its time and weather. The open sea says nothing.
 
 ## Your location and your data
 

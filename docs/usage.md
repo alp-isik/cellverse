@@ -4,7 +4,7 @@ The title, the menu, the keys and the values in the address. What the app shows:
 
 ## The title
 
-The time stands in the lower left corner, and under it the place and the weather. When a scene comes, its name takes the line of the place for 8 seconds. The first move, tap or key after a rest brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place, with the small magnifier, to search a city. **Go to my location** in that box does the same as the round button. Beside the weather, or over the time on a small screen, stands at most one more line, and only when it has something to say.
+The time stands in the lower left corner, and under it the place and the weather. When a scene comes, its name takes the line of the place for 8 seconds. The first move, tap or key after a rest brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place, with the small magnifier, to search a city. **Go to my location** in that box does the same as the round button. At a place with no painting of its own or of its land, the title says "No postcard of Berlin yet. This is its real sky." Beside the weather, or over the time on a small screen, stands at most one more line, and only when it has something to say.
 
 The page opens on the globe until it knows your location. The very first time, a line at the top says how to go to a city. It goes with your first press or key, and never comes back. After **Go to my location** it opens on the scene there.
 
@@ -31,9 +31,9 @@ A click on the picture or Escape closes it, and it closes by itself after 15 qui
 - **The weather:** Now is the real one, also when you pick another season or hour. The others are those that can happen at the place. Snow is there only in the months when it falls.
 - **More** has the speed of the time, the tour through the seasons and scenes, the quality of the paintings (Fine or Pixel), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
-The globe has no season and no weather. Drag to turn the Earth, and click a place to fly down to it: a city or a town when one is near the pointer, else the land right there. Only the open sea leads nowhere. When the list of towns is slow or does not load, a line at the top says so, and the next click asks again. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.
+The globe has no season and no weather. Drag to turn the Earth, and click a city to fly down to it. The cities with paintings of their own have a point and a name. A click on other land opens nothing, and a line at the top says so: search a place there for its time and weather. The ring stands on the place that you came from, also a searched one, and a click on it goes back down. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city near the mouse. Ctrl and the wheel stay the zoom of the browser.
 
-The cities with paintings of their own show their name, the others when the mouse comes near or from close up. Back to now turns the globe back to your place, and shows all of it.
+Back to now turns the globe back to your place, and shows all of it.
 
 **Share**, at the foot of the menu, gives a link to the city or the place that shows: a phone opens its list of apps, a computer copies it. The link shows the place as it is now, not what you picked. At your own place it is only the link to the page, so it never says where you are.
 
