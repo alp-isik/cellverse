@@ -85,8 +85,9 @@ describe("the first picture", () => {
     const stopped = page.waitForEvent("requestfailed", (request) =>
       request.url().includes("views/fjord/fine/mask.webp"),
     );
-    await importInPage("/src/core/test-values.js", 'module.setTestValue("view", "valley")');
-    await page.waitForSelector("[data-view=valley]:not([hidden])", { state: "attached" });
+    // Not the valley: it is beside the fjord in the menu, so the fjord would load on.
+    await importInPage("/src/core/test-values.js", 'module.setTestValue("view", "steppe")');
+    await page.waitForSelector("[data-view=steppe]:not([hidden])", { state: "attached" });
     assert.match((await stopped).failure().errorText, /ABORTED/);
     await page.waitForSelector("[data-view=fjord]", { state: "detached" });
   });

@@ -6,7 +6,7 @@ const { after, afterEach, before, beforeEach } = require("node:test");
 const { newTestPage, startTestServer, startChrome } = require("../../tools/test-browser.js");
 
 // The art of the painted views does not load in these tests, so the plain sky shows: the runner of GitHub has no
-// graphics card, and there a painted view would take most of its time. painted-ui.js asks for it (withPaintedViews).
+// graphics card, and there a painted view would take most of its time. A test asks for them with withPaintedViews.
 const PAINTED_ART = /\/src\/painted\/.*\.(webp|json)/;
 
 // The city of a first visit (DEFAULT_CITY in src/place/start-city.js).

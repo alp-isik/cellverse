@@ -193,13 +193,14 @@ describe("a painted view", () => {
     // The whole paintings share one canvas, and the lake has its own.
     await showView("fjord");
     assert.deepEqual(await getViews(), ["fjord", "lake"]);
-    for (const view of ["steppe", "tundra", "valley", "forest", "beach"]) {
+    // None of these is beside the lake in the menu: there the lake would get ready again.
+    for (const view of ["steppe", "tundra", "savanna", "desert", "highland"]) {
       await showView(view);
     }
-    assert.deepEqual(await getViews(), ["beach"]);
+    assert.deepEqual(await getViews(), ["highland"]);
     // An old one comes back when it is needed again.
     await showView("lake");
-    assert.deepEqual(await getViews(), ["beach", "lake"]);
+    assert.deepEqual(await getViews(), ["highland", "lake"]);
   });
 
   it("comes after the flight from the globe", async () => {
