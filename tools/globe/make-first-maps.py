@@ -18,4 +18,6 @@ for name, (scale, quality) in FIRST.items():
     small = big.resize((big.width // scale, big.height // scale), Image.Resampling.BOX)
     path = MAPS / 'first' / f'{name}.webp'
     small.save(path, quality=quality, method=6)
-    print(f'Wrote first/{name}.webp: {small.width} x {small.height}, {path.stat().st_size // 1024} KB')
+    print(
+        f'Wrote first/{name}.webp: {small.width} x {small.height}, {path.stat().st_size // 1024} KB'
+    )

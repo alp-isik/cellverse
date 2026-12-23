@@ -25,10 +25,9 @@ Finished and live on 31 January 2027. All of it is built on the branch `painted`
   - [ ] 18 cities with a painted skyline, like New York, Tokyo and Paris, show plain boxes on that horizon: put their skyline there.
   - [ ] The northern lights are too even: real ones are patches that jump.
   - [ ] When the weather service does not answer, the picture is a blue summer day. The menu offers snow in July.
-- [ ] **4. The first picture in under 5 seconds on a slow phone.** It takes 12 to 19 now. Ideas: the coarse art first, smaller sprites, the last picture stays until the next one is there, a place that the visitor leaves stops loading, a smaller map for the globe (it loads 1.2 MB on a first visit). On Windows a new view takes 1 to 6 seconds to start: start the next one while the page has nothing to do.
-- [ ] **5. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
+- [ ] **4. One small menu, search and clock,** in one style, checked on a real phone. The title is done: the menu and the search still use the font of the system.
   - [ ] Split `tests/ui/painted-ui.js` in 3 files: it takes 6 minutes on GitHub, every other part at most 2. The unit tests of the tundra and the dry hills need almost 5 seconds each, so a busy PC runs into the limit: build the view once for all tests of the file.
-- [ ] **6. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
+- [ ] **5. Live.** New pictures and "finished" in the README. `painted` goes to `main`. The repo and the address change to `postcard-earth` on the day version 1 goes live: the README links, `package.json` and the badge change with them. GitHub Pages does not forward the old address, so a small page there sends people on.
 
 ## Ideas for later
 
