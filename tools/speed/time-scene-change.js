@@ -5,15 +5,15 @@
 //   node tools/speed/time-scene-change.js --phone       (a processor that is 4 times slower, Slow 4G, a phone screen)
 //   node tools/speed/time-scene-change.js --dist=<folder> (another build, to compare)
 // Each run opens the page twice: cold is a new browser, warm is the same one again. It presses the arrow 4 times after a look at the
-// scene, then 4 times at once when the scene is sharp, then 12 times as fast as a person clicks. Of the last ones only the
-// last press counts.
+// scene, then 4 times at once when the scene is sharp, and ends as fast as a person clicks: there only the last press counts. All
+// scenes of a cold row are new: Oslo has 9, so its fast presses, only 5, have a browser of their own.
 // shows: from the press until the new scene is on the screen. fine: until all of its art is. Times are in ms. longest: the
 // longest task, in which the page answers nobody. The other columns are the work between the press and the fine picture.
 
-const { newTestContext, startChrome } = require("../test-browser.js");
+const { startChrome } = require("../test-browser.js");
 const {
   SLOW_4G,
-  answerWeather,
+  answerOutside,
   getMiddle,
   getOption,
   putBrowserFirst,
@@ -36,6 +36,7 @@ const PHONE = {
 const OSLO = { latitude: 59.913, longitude: 10.746 };
 const PRESSES = 4;
 const LOOK_MS = 5000;
+const NEW_FAST_PRESSES = 5;
 const FAST_PRESSES = 12;
 const FAST_MS = 250;
 const MOST_MS = 60000;
@@ -160,6 +161,7 @@ async function openPage(context, address, isPhone) {
   await page.addInitScript(watchPage, OSLO);
   page.on("pageerror", (error) => console.log("   error: " + error.message));
   const devTools = await context.newCDPSession(page);
+  await answerOutside(devTools);
   await devTools.send("Network.enable");
   await devTools.send("Network.emulateNetworkConditions", isPhone ? SLOW_4G : HOME_LINE);
   await devTools.send("Emulation.setCPUThrottlingRate", { rate: isPhone ? 4 : 1 });
@@ -171,8 +173,7 @@ async function openPage(context, address, isPhone) {
   return page;
 }
 
-async function timeVisit(context, address, isPhone) {
-  const page = await openPage(context, address, isPhone);
+async function timePresses(page) {
   const changes = { "after a look": [], "at once": [] };
   for (const [name, results] of Object.entries(changes)) {
     for (let press = 0; press < PRESSES; press++) {
@@ -180,12 +181,33 @@ async function timeVisit(context, address, isPhone) {
       results.push(await page.evaluate(() => window.changeScene(1, 0)));
     }
   }
+  return changes;
+}
+
+async function timeFastPresses(page, presses) {
   const fast = await page.evaluate(
-    ([presses, gapMs]) => window.changeScene(presses, gapMs),
-    [FAST_PRESSES, FAST_MS],
+    ([count, gapMs]) => window.changeScene(count, gapMs),
+    [presses, FAST_MS],
   );
-  await page.close();
-  return { ...changes, [`${FAST_PRESSES} fast`]: [fast] };
+  return { [`${presses} fast`]: [fast] };
+}
+
+// Opens the page in a new browser, once for each of visits: visit(page) does the presses. The next one has the files of the last.
+async function timeBrowser(address, isPhone, visits) {
+  const browser = await startChrome({ withGraphicsCard: true, isLikePhone: isPhone });
+  const context = await browser.newContext({
+    ...(isPhone ? PHONE : PC),
+    timezoneId: "Europe/Oslo",
+  });
+  await putBrowserFirst(browser);
+  const results = [];
+  for (const visit of visits) {
+    const page = await openPage(context, address, isPhone);
+    results.push(await visit(page));
+    await page.close();
+  }
+  await browser.close();
+  return results;
 }
 
 const COLUMNS = ["shows", "fine", "longest", "load", "decode", "compile", "send", "draw"];
@@ -207,16 +229,18 @@ async function main() {
   const server = await startServer();
   const visits = { cold: [], warm: [] };
   for (let run = 0; run < runs; run++) {
-    const browser = await startChrome({ withGraphicsCard: true, isLikePhone: isPhone });
-    const context = await newTestContext(browser, {
-      ...(isPhone ? PHONE : PC),
-      timezoneId: "Europe/Oslo",
-    });
-    await answerWeather(context);
-    await putBrowserFirst(browser);
-    visits.cold.push(await timeVisit(context, server.address, isPhone));
-    visits.warm.push(await timeVisit(context, server.address, isPhone));
-    await browser.close();
+    const [cold, warm] = await timeBrowser(server.address, isPhone, [
+      timePresses,
+      async (page) => ({
+        ...(await timePresses(page)),
+        ...(await timeFastPresses(page, FAST_PRESSES)),
+      }),
+    ]);
+    const [coldFast] = await timeBrowser(server.address, isPhone, [
+      (page) => timeFastPresses(page, NEW_FAST_PRESSES),
+    ]);
+    visits.cold.push({ ...cold, ...coldFast });
+    visits.warm.push(warm);
   }
   console.log("the middle one, and (the best and the worst)");
   console.log("".padEnd(20) + COLUMNS.map((column) => column.padStart(18)).join(""));

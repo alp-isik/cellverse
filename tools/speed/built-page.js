@@ -14,6 +14,7 @@ const SLOW_4G = {
   downloadThroughput: (1.6 * 1024 * 1024 * 0.9) / 8,
   uploadThroughput: (750 * 1024 * 0.9) / 8,
 };
+const FORECAST = "https://api.open-meteo.com/v1/forecast";
 // The answer of Open-Meteo for a dry winter evening.
 const WEATHER = {
   temperature_2m: -2,
@@ -67,10 +68,33 @@ async function startServer() {
 
 // The weather comes as late as the first file of another host does.
 async function answerWeather(context) {
-  await context.route("https://api.open-meteo.com/v1/forecast?*", async (route) => {
+  await context.route(`${FORECAST}?*`, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, SLOW_4G.latency));
     await route.fulfill({ json: { current: WEATHER } });
   });
+}
+
+// The same for a tool that opens a page more than once: context.route turns the cache of the browser off, and this does not.
+// devTools: a CDP session of the page. No other request leaves this PC.
+async function answerOutside(devTools) {
+  devTools.on("Fetch.requestPaused", async ({ requestId, request }) => {
+    if (!request.url.startsWith(FORECAST)) {
+      await devTools.send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" });
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, SLOW_4G.latency));
+    await devTools.send("Fetch.fulfillRequest", {
+      requestId,
+      responseCode: 200,
+      responseHeaders: [
+        { name: "Content-Type", value: "application/json" },
+        { name: "Access-Control-Allow-Origin", value: "*" },
+      ],
+      body: Buffer.from(JSON.stringify({ current: WEATHER })).toString("base64"),
+    });
+  });
+  // The page itself comes over http.
+  await devTools.send("Fetch.enable", { patterns: [{ urlPattern: "https://*" }] });
 }
 
 // The browser goes before the other programs of this PC, or their work counts too.
@@ -85,4 +109,12 @@ async function putBrowserFirst(browser) {
 
 const getMiddle = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(numbers.length / 2)];
 
-module.exports = { SLOW_4G, answerWeather, getMiddle, getOption, putBrowserFirst, startServer };
+module.exports = {
+  SLOW_4G,
+  answerOutside,
+  answerWeather,
+  getMiddle,
+  getOption,
+  putBrowserFirst,
+  startServer,
+};
