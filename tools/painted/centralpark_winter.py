@@ -1,12 +1,14 @@
 """The Pond in Central Park in winter: the bare trees and bushes, and what stands behind them, drawn by code (see
 centralpark_painting.py)."""
 
+from itertools import pairwise
+
 import numpy as np
 from PIL import Image, ImageDraw
 
 from bare_trees import BARK, FINER, draw_bare_trees
 from city_masks import SKY, frost_trees, is_sky
-from whole_painting import SHEET_TOP, SNOW_START, make_noise, widen
+from whole_painting import SHEET_TOP, SNOW_START, blur, make_noise, widen
 
 TREES_AWAY, CYPRESS_AWAY = 5.4, 4.6
 # The trees of the park: the column of the trunk, the row of its foot and the row of its top.
@@ -175,21 +177,64 @@ def lay_ground(p, s, behind, own):
     fill(p, behind, own, np.where(wet[..., None], 0.55 * grass, grass), away, SNOW_START['grass'])
 
 
-def draw_cypress(shape):
-    """A bald cypress in winter: a straight trunk that goes on over the picture, and thin level branches with short twigs. Gives the
-    same as draw_bare_trees."""
+def start_drawing(shape):
+    """An empty picture, and a pen for it that takes places on the sheet."""
     rows, columns = shape
     image = Image.new('L', (columns * FINER, rows * FINER), 255)
     draw = ImageDraw.Draw(image)
-    random = np.random.default_rng(12)
 
     def line(points, tone, wide):
         points = [(x * FINER, (y - SHEET_TOP) * FINER) for x, y in points]
         draw.line(points, fill=round(tone), width=max(1, round(wide * FINER)), joint='curve')
 
-    def middle(y):
-        return np.interp(y, [60, 350, 480, 580, 700], [1508, 1504, 1494, 1490, 1489])
+    return image, line
 
+
+def finish_drawing(image, shape):
+    return np.asarray(image.resize(shape[::-1], Image.BOX), float)[..., None] / 255
+
+
+def middle(y):
+    """The column of the trunk of the cypress at this row."""
+    return np.interp(y, [60, 350, 480, 580, 700], [1508, 1504, 1494, 1490, 1489])
+
+
+# The roots of the cypress: how far to the side each one ends, and the row where it goes into the ground.
+ROOTS = [(-33, 713), (-20, 720), (-5, 723), (11, 721), (29, 714)]
+
+
+def draw_foot(s, shape):
+    """The foot of the cypress: the trunk gets wider and splits into short roots, and grass stands before their ends. Gives the
+    same as draw_bare_trees, and how light the bark is: the folds between the roots are dark."""
+    image, line = start_drawing(shape)
+    folds, fold = start_drawing(shape)
+    for y in range(640, 704):
+        line([(middle(y), y), (middle(y), y + 1)], 0, np.interp(y, [640, 688, 704], [23.5, 27, 38]))
+    way = np.linspace(0, 1, 9)
+    for reach, foot in ROOTS:
+        rows = 684 + (foot - 684) * way
+        points = [
+            (middle(700) + reach * (0.18 + 0.82 * t**1.5), y)
+            for t, y in zip(way, rows, strict=True)
+        ]
+        for a, b, t in zip(points[:-1], points[1:], way, strict=False):
+            line([a, b], 0, 13 - 7 * t)
+    for (one, _), (other, _) in pairwise(ROOTS):
+        side = (one + other) / 2
+        points = [(middle(700) + side * (0.42 + 0.5 * t**1.8), 662 + 60 * t) for t in way]
+        for a, b, t in zip(points[:-1], points[1:], way, strict=False):
+            fold([a, b], 235 - 150 * t, 1 + 4 * t)
+    twigs = finish_drawing(image, shape)[..., 0]
+    grass = 0.7 * make_noise(shape, 1.6, 6, 41) + 0.3 * make_noise(shape, 6, 5, 42)
+    twigs = np.where(grass > np.interp(s.y, [704, 722], [0.86, 0.3]), 1, twigs)
+    return twigs[..., None], blur(finish_drawing(folds, shape)[..., 0], 1.2)
+
+
+def draw_cypress(shape):
+    """A bald cypress in winter: a straight trunk that goes on over the picture, and thin level branches with short twigs. Gives the
+    same as draw_bare_trees."""
+    image, line = start_drawing(shape)
+    random = np.random.default_rng(12)
     for i, y in enumerate(np.arange(66, 676, 9.5)):
         side = -1 if i % 2 else 1
         long = np.interp(y, [60, 200, 400, 640], [38, 66, 104, 168]) * random.uniform(0.62, 1.08)
@@ -210,10 +255,10 @@ def draw_cypress(shape):
                 end = x + side * size * 0.8, at + (0.35 if up > 0 else -0.45) * size
                 line([(x, at), end], 40, 0.42)
                 line([end, (end[0] + side * 3, end[1] + 3)], 60, 0.3)
-    for y in range(60, 712, 4):
-        wide = np.interp(y, [60, 200, 480, 690, 712], [4, 7, 15, 26, 40])
+    for y in range(60, 684, 4):
+        wide = np.interp(y, [60, 200, 480, 690], [4, 7, 15, 26])
         line([(middle(y), y), (middle(y + 5), y + 5)], 0, wide)
-    return np.asarray(image.resize((columns, rows), Image.BOX), float)[..., None] / 255
+    return finish_drawing(image, shape)
 
 
 def clear_twigs(twigs):
@@ -252,7 +297,10 @@ def draw_winter(p, s, crowns, cypress, trunk, bushes, shrub, lawn, shapes, rock)
     p.rgb = np.where(rim[..., None] & ~is_sky(behind, 12)[..., None], behind, p.rgb)
     trees = [(x, foot - SHEET_TOP, 1.1 * (foot - top)) for x, foot, top in TREES]
     twigs = draw_bare_trees(p.shape, trees, finest=0.24, wide=0.09, uneven=0.12)
-    twigs = np.where((cypress | shrub | trunk)[..., None], draw_cypress(p.shape), twigs)
+    foot, folds = draw_foot(s, p.shape)
+    twigs = np.where(
+        (cypress | shrub | trunk)[..., None], np.minimum(draw_cypress(p.shape), foot), twigs
+    )
     # Low bushes grow over their feet, also under the cypress.
     low = [(x, foot - SHEET_TOP, high) for x, foot, high in LOW_SHRUBS]
     low = draw_bare_trees(p.shape, low, seed=6, finest=0.22, wide=0.08, uneven=0.3)
@@ -271,8 +319,10 @@ def draw_winter(p, s, crowns, cypress, trunk, bushes, shrub, lawn, shapes, rock)
     own = np.where(cypress, CYPRESS_AWAY, TREES_AWAY)
     p.away[before_land] = np.where((twigs[..., 0] < 0.5) & (s.y < WALL[1]), own, away)[before_land]
     streaks = 0.75 + 0.5 * make_noise(p.shape, 1.8, 26, 33)
-    red_bark = np.array([98, 72, 58]) * streaks[..., None]
-    bark = np.where((cypress | trunk)[..., None], red_bark, BARK)
+    red_bark = np.array([98, 72, 58]) * (streaks * folds)[..., None]
+    # The low bushes there have the brown of all others.
+    own = cypress | trunk | (shrub & (foot[..., 0] < 0.5))
+    bark = np.where(own[..., None], red_bark, BARK)
     bare = behind * twigs + bark * (1 - twigs)
     bare = np.where(over_sky[..., None], bark + 40 * twigs, bare)
     p.bare = np.where((leaves | lawn | trunk)[..., None], bare, p.rgb)
