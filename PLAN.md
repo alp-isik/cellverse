@@ -12,7 +12,7 @@ Finished on 31 January 2027. The painted world is on `main` and live since 23 De
   - [ ] Compare with a film of the real thing: mist, a waterfall, rain on a lake, snow, smoke, a brook. London and Oslo too, also on a real phone.
   - [ ] The waves of the beach stay small and bright turquoise in a storm.
   - [ ] The fishing boat of the fjord lies at its jetty. It sails again when it is painted in more directions: with 5, a turn shows 2 boats at once.
-  - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds.
+  - [ ] The lake park is coarser than the rest: paint it again as one whole painting. It also has no shadows and no mirror image of the clouds. Its old engine goes then (`src/painted/lake-engine/`).
   - [ ] Look at each far skyline in the painted views at noon, dusk, night and in rain. Only 15 of 33 were looked at there. Snow lies on them only in the sky view.
   - [ ] Sounds: quays, streams and cicadas are silent until a CC0 recording fits ([how](tools/sound/README.md)). The owl of the picture closes its beak before its second hoot.
   - [ ] A jump of the date brings some things at once, like the ripe wheat of the oasis. A new season runs at about 30 pictures a second on a slow processor.
@@ -36,13 +36,14 @@ One at a time, and only when it is as good as the rest.
 - **The weather of the shown date:** past weather for a past day, the climate for a later one.
 - **More weather:** a rainbow opposite a low sun, sleet, freezing rain, each with its word and its icon in the title. Drizzle shows as "Rain" now. A tide outside London.
 - **A faster start:** the very first painting takes about 4 seconds on a Windows PC, until its graphics card has compiled the land. In summer the small bare painting loads too, and nobody sees it (0.2 seconds on a slow phone). The page is white until its styles are there. A frame costs a phone less when the wind is only counted near something loose: the mask (red of `uMore`) can mark where that is. It is counted for 77 % of the picture of the Thames now, and 11 % need it. That saves about a quarter of the work of the graphics card for the land.
+- **Smaller sprite sheets,** with the next paintings: they load people and animals that rest. What shows is 4 % of the savanna (596 KB), 47 % of the tundra (868 KB), 25 % of the highland (766 KB), 7 % of the desert (471 KB), 4 % of the fjord (347 KB), and 11 to 43 % of the rainforest, valley, rice fields, steppe, harbour and hills (147 to 299 KB). About 700 KB of it is drawn by nothing, also not with `?life=all`: a new run of `make-whole.py` leaves it out.
 - **The globe:** a click anywhere, borders, a flight after a city search. The real clouds of now: that needs a service.
 - **Fewer live services:** the water facts and the city search offline. `?city=Washington` finds the one in Utah.
 - **Paint styles** as an edition of their own.
 - **Every screen:** a window of any shape shows more of the picture and cuts less of it. A trap: Playwright's `deviceScaleFactor` is not a real scale. Test with one browser for each scale, started with `--force-device-scale-factor`, and with the sizes that a phone browser really gives.
 - **Pin places:** put a pin on the globe for each friend or family member who lives elsewhere, with a name of your own. The globe shows the time, the light and the weather at all pins at once, and a click goes down into that place. The pins stay in the browser, never in the address or on a server.
 - **Quiet music,** off at the start.
-- **Clearer code,** when a file is open anyway: 3 things are called season, 2 functions `lightUp`, and `waterAt` in `sea.js` and `surf.js` is long.
+- **Clearer code,** when a file is open anyway: 3 things are called season, 2 functions `lightUp`, and `waterAt` in `sea.js` and `surf.js` is long. In `whole/scene.js`, begin with the default values of `draw`.
 
 ## Decisions
 
