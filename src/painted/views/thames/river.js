@@ -40,8 +40,9 @@ export function getStream(time, moonPhase) {
 // bridge: the column where it passes the face of the bridge.
 const UP = { from: { x: 722, row: 236.8 }, to: { x: 262, row: 230.6 }, side: 1, bridge: 333 };
 const DOWN = { from: { x: 204, row: 234.5 }, to: { x: 736, row: 241.4 }, side: -1, bridge: 274 };
-// So many units behind the face, the shade under the bridge hides a boat.
-const SHADE = 62;
+// The shade under the bridge takes a boat in slices of so many units: none of it at the face, and the most (a share from 0 to 1)
+// so many units behind it. The green light there shines through as much.
+const SHADE = { slice: 3, deep: 30, most: 0.4 };
 // A boat at 1 is 5 units for a meter. The painter made the river narrower than it is, so boats are smaller too.
 const getSize = (row) => (row - 215.6) * 0.0212;
 
@@ -104,10 +105,7 @@ export function drawBoatTrip(stage, { id, seconds, seed }, { time, hour, tide })
   const inside = Math.min(1, Math.max(0, (bridge - (x - half)) / (2 * half)));
   const far = getDepth(getRiverAway(lowRow));
   if (inside > 0) {
-    const shade = clamp(1 - (bridge - (x - half)) / (SHADE + half));
-    const behind = getDepth(getBridgeAway(bridge) * 1.075);
-    const part = side > 0 ? [0, inside] : [1 - inside, 1];
-    stage.add({ ...look, far: behind, part, alpha: shade });
+    drawUnderBridge(stage, look, { inside, half, bridge });
   }
   if (inside === 1) {
     return;
@@ -117,13 +115,28 @@ export function drawBoatTrip(stage, { id, seconds, seed }, { time, hour, tide })
   if (inside === 0) {
     drawWake(stage, { x, foot, far, side, half, speed }, time);
   }
-  if (hour.lamp > 0 && inside === 0) {
+  if (hour.lamp > 0) {
     for (const light of lights) {
       const place = { x: x + light.x * size * side, y: foot - light.y * size };
       const { color, radius } = light;
-      const alpha = 0.75 * hour.lamp;
+      // It goes out of sight at the face of the bridge.
+      const alpha = 0.75 * hour.lamp * clamp((place.x - bridge) / 6);
       stage.addGlow({ ...place, radius: radius * size, color, far: far - 0.01, alpha, star: 1.3 });
     }
+  }
+}
+
+// The left part of a boat that is behind the face of the bridge. inside: how much of its length that is, from 0 to 1. half:
+// half its length, in units.
+function drawUnderBridge(stage, look, { inside, half, bridge }) {
+  const far = getDepth(getBridgeAway(bridge) * 1.075);
+  const left = look.x - half;
+  const slices = Math.ceil((inside * 2 * half) / SHADE.slice);
+  for (let slice = 0; slice < slices; slice++) {
+    const [from, to] = [(inside * slice) / slices, (inside * (slice + 1)) / slices];
+    const behind = bridge - left - (from + to) * half;
+    const part = look.side > 0 ? [from, to] : [1 - to, 1 - from];
+    stage.add({ ...look, far, part, alpha: 1 - SHADE.most * clamp(behind / SHADE.deep) });
   }
 }
 
