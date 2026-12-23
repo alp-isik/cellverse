@@ -22,13 +22,7 @@ GULL_MIDDLES = (166, 409, 650, 893, 1134, 1380)
 GULLS = {f'gull{i + 1}': (x - 92, 806, x + 94, 998) for i, x in enumerate(GULL_MIDDLES)}
 GULL_CELL = 11.5
 
-# The same pieces as sprites, for the views that are one whole painting (see make-whole.py).
-CLOUD_SPRITES = {name: (SHEET, box, cell) for name, (box, cell) in CLOUDS.items()}
-# A gull can come close, so it keeps 3 times its pixels.
-GULL_SPRITES = {
-    **{name: (SHEET, box, GULL_CELL, 3) for name, box in GULLS.items()},
-    # On their feet, in the same size.
-    'gullStands': ('fjord-things.png', (888, 570, 1082, 735), 29, 8),
-    'gullLooks': ('fjord-things.png', (1098, 570, 1288, 735), 29, 8),
-    'gullAsleep': ('fjord-things.png', (1316, 570, 1498, 735), 29, 8),
-}
+
+# The clouds of a view that is one whole painting, as sprites for its smoke, dust and spray (see make-whole.py).
+def pick_clouds(*names):
+    return {name: (SHEET, *CLOUDS[name]) for name in names}

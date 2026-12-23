@@ -8,7 +8,7 @@ from city_windows import ALWAYS, light_up, read_lights, set_lights
 from damstredet_winter import FAR_ROOF, GABLE, draw_winter
 from oslo_pieces import GREEN_SPRITES, MIDDLES
 from painted_pieces import GREY, grow
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import blur, clean, narrow, widen
 
 PAINTING = BARE = 'damstredet/summer.png'
@@ -16,7 +16,7 @@ PAINTING = BARE = 'damstredet/summer.png'
 HORIZON = 184.2
 PARTS = {}
 # The smoke of the chimneys.
-SPRITES = {name: CLOUD_SPRITES[name] for name in ('cloudTiny', 'cloudSoft', 'cloudRagged')}
+SPRITES = pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged')
 __all__ = [
     'BARE',
     'GREEN_SPRITES',

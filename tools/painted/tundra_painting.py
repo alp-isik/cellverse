@@ -4,7 +4,7 @@ What each part of the painting is, and where its sprites lie (see make-whole.py)
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import (
     SHEET_TOP,
     SHORE_UNITS,
@@ -95,7 +95,7 @@ SPRITES = {
     'sled2': (PEOPLE, (792, 588, 1507, 746), 3.2, 1.1),
     'motorBoat': (PEOPLE, (169, 808, 603, 976), 2, 0.6),
     'plane': (PEOPLE, (861, 804, 1333, 981), 2.4),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged', 'streakLong', 'streakMiddle'),
 }
 
 # The first row of the sea.

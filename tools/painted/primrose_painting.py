@@ -6,7 +6,6 @@ import numpy as np
 from city_masks import frost_trees, keep_snow_off
 from painted_pieces import GREY, grow
 from primrose_repairs import repair
-from sky_sheets import CLOUD_SPRITES
 from whole_painting import SHEET_TOP, blur, clean, get_floor_away, make_noise, narrow, widen
 
 PAINTING = 'hill.png'
@@ -23,7 +22,6 @@ SPRITES = {
     'parakeet2': (ANIMALS, (405, 595, 742, 692), 15, 1.5),
     'parakeet3': (ANIMALS, (788, 610, 1118, 782), 15, 1.5),
     'parakeet4': (ANIMALS, (1175, 560, 1505, 695), 15, 1.5),
-    **CLOUD_SPRITES,
 }
 
 SKY = np.array([112, 183, 240])

@@ -3,7 +3,6 @@
 import numpy as np
 
 import beach_wave
-from sky_sheets import CLOUD_SPRITES, GULL_SPRITES
 from whole_painting import clean, get_floor_away
 
 PAINTING = 'beach.png'
@@ -40,8 +39,6 @@ SPRITES = {
     'palmsFar': (PALMS, (865, 505, 1370, 752), 6),
     'seaGrape': (PALMS, (740, 800, 1155, 980), 6),
     'lily': (PALMS, (1225, 785, 1485, 975), 6),
-    **CLOUD_SPRITES,
-    **GULL_SPRITES,
     **beach_wave.SPRITES,
 }
 

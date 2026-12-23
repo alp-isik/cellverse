@@ -4,7 +4,7 @@ sprites lie (see make-whole.py). The bare painting is the same place in late aut
 import numpy as np
 
 from painted_pieces import GREY, grow
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import SHEET_TOP, clean, get_floor_away, make_noise, narrow, widen
 
 PAINTING = 'steppe-spring.png'
@@ -51,7 +51,7 @@ SPRITES = {
     'swallowDown': (HILLS, (952, 638, 1130, 760), 14, 2),
     'butterflyOpen': (HILLS, (1172, 618, 1342, 733), 22, 3),
     'butterflyClosed': (HILLS, (1377, 603, 1490, 723), 22, 3),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged', 'streakLong', 'streakMiddle'),
 }
 
 SKY = np.array([126, 196, 251])

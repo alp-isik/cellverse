@@ -3,7 +3,7 @@ make-whole.py)."""
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import SHEET_TOP, clean, get_floor_away, narrow, set_across, widen
 
 PAINTING = 'valley.png'
@@ -34,7 +34,7 @@ SPRITES = {
     'ibexEats': (THINGS, (575, 830, 790, 990), 4.1),
     'eagle': (THINGS, (855, 825, 1205, 955), 5.3),
     'eagleTurns': (THINGS, (1240, 770, 1500, 985), 5.3),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged'),
 }
 
 STREAM = [

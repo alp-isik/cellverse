@@ -3,7 +3,7 @@ make-whole.py). The bare painting is the same place at low water, with sandbanks
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import (
     SHEET_TOP,
     clean,
@@ -71,7 +71,7 @@ SPRITES = {
     'butterflyClosed': (ANIMALS, (875, 772, 966, 870), 12, 3),
     'eagle': (ANIMALS, (973, 757, 1306, 897), 7.3, 2),
     'eagleTurns': (ANIMALS, (1306, 681, 1527, 946), 7.3, 2),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged'),
 }
 
 # The river has a color that nothing else has here.

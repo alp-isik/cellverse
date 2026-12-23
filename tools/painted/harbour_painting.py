@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES, GULL_SPRITES
 from whole_painting import MIRROR_UNITS, clean, get_floor_away, widen
 
 PAINTING = 'harbour.png'
@@ -23,8 +22,6 @@ SPRITES = {
     'sail': (THINGS, (590, 400, 935, 698), 5.7),
     'crate': (THINGS, (1025, 430, 1195, 715), 9.7),
     'hook': (THINGS, (1340, 485, 1420, 630), 9.7),
-    **CLOUD_SPRITES,
-    **GULL_SPRITES,
 }
 
 # Shapes on the sheet, as a picture viewer shows them.

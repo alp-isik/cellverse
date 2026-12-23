@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES, GULL_SPRITES
 from whole_painting import SHORE_UNITS, blur, clean, get_distance_to, widen
 
 PAINTING = 'fjord.png'
@@ -13,8 +12,6 @@ PARTS = {}
 THINGS = 'fjord-things.png'
 # A boat is as wide as it would be at a distance of 1 (see floor.js), a whale too.
 SPRITES = {
-    **CLOUD_SPRITES,
-    **GULL_SPRITES,
     'boat0': (THINGS, (110, 15, 240, 272), 4),
     'boat45': (THINGS, (365, 15, 595, 272), 4),
     'boat90': (THINGS, (630, 15, 945, 272), 4),

@@ -7,7 +7,6 @@ import thames_pier
 from city_masks import frost_trees, keep_snow_off
 from far_lamps import set_far_lamps
 from painted_pieces import GREY, grow
-from sky_sheets import CLOUD_SPRITES
 from thames_lamps import draw_lamps
 from whole_painting import MIRROR_UNITS, SHEET_TOP, clean, get_floor_away, make_noise, narrow, widen
 
@@ -38,7 +37,6 @@ SPRITES = {
     'police': (TRAFFIC, (605, 790, 958, 983), 5.6),
     'pier': ('pier', thames_pier.BOX, thames_pier.UNIT, 1.6),
     'flag': (TRAFFIC, (1003, 812, 1223, 962), 8, 1.4),
-    **CLOUD_SPRITES,
 }
 # The flag hangs on its pole.
 MIDDLES = {'flag': 1012}

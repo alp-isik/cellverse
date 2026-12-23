@@ -5,7 +5,7 @@ place at the end of the dry season."""
 import numpy as np
 
 from painted_pieces import GREY
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import (
     SHEET_TOP,
     clean,
@@ -84,7 +84,6 @@ SPRITES = {
     'beardedVulture': (ANIMALS, (340, 799, 606, 982), 2.9),
     'viscacha': (ANIMALS, (635, 859, 755, 976), 7.6, 2.4),
     'marmot': (ANIMALS, (789, 861, 889, 976), 6.4, 2.2),
-    'marmotRuns': (ANIMALS, (913, 898, 1096, 976), 6.4, 2.2),
     'goat': (ANIMALS, (1129, 808, 1303, 980), 4.3, 1.5),
     'goatGrazes': (ANIMALS, (1331, 856, 1515, 980), 4.3, 1.5),
     'sheep1': (STEPPE, (14, 125, 168, 238), 3.6, 1.4),
@@ -93,7 +92,7 @@ SPRITES = {
     'dog1': (HILLS, (18, 342, 256, 510), 5.3, 1.6),
     'dog2': (HILLS, (286, 342, 503, 510), 5.3, 1.6),
     'dogLies': (HILLS, (508, 378, 735, 510), 5.3, 1.6),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged'),
 }
 
 SKY = np.array([122, 193, 249])

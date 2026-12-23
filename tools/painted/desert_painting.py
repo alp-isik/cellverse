@@ -3,7 +3,7 @@ make-whole.py). There is no second painting: the sand looks the same all year, a
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import (
     SHEET_TOP,
     blur,
@@ -87,7 +87,7 @@ SPRITES = {
     'storkFlies': (BIRDS, (1198, 278, 1524, 498), 6.2),
     'swallowUp': (BIRDS, (748, 570, 926, 732), 14, 2),
     'swallowDown': (BIRDS, (952, 638, 1130, 760), 14, 2),
-    **CLOUD_SPRITES,
+    **pick_clouds('streakShort', 'cloudTiny', 'cloudSoft', 'cloudRagged'),
 }
 
 # The knife edge of the big dune, from its peak down to the sand: left of it lies the sun, right of it the shade.

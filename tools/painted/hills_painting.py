@@ -3,7 +3,7 @@ sprites lie (see make-whole.py). The bare painting is the same place in high sum
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import SHEET_TOP, blur, clean, get_floor_away, make_noise, narrow, widen
 
 PAINTING = 'hills-green.png'
@@ -33,7 +33,7 @@ SPRITES = {
     'butterflyClosed': (ANIMALS, (1377, 603, 1490, 723), 22, 3),
     'tortoise1': (ANIMALS, (52, 857, 286, 988), 21, 3),
     'tortoise2': (ANIMALS, (368, 857, 588, 988), 21, 3),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged'),
 }
 
 # The line where the far hills meet the sky, from left to right.

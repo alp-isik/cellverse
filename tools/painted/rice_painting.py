@@ -4,7 +4,7 @@ the same place in the dry season, after the harvest."""
 import numpy as np
 from PIL import Image, ImageDraw
 
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import SHEET_TOP, clean, get_floor_away, make_noise, widen
 
 PAINTING = 'rice-wet.png'
@@ -55,7 +55,7 @@ SPRITES = {
     'scarecrow': (THINGS, (1106, 796, 1268, 1000), 3.4),
     'butterflyOpen': (THINGS, (1284, 870, 1400, 948), 16, 2),
     'butterflyClosed': (THINGS, (1426, 850, 1512, 944), 16, 2),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudTiny', 'cloudSoft', 'cloudRagged'),
 }
 
 # The fields that are full of rice. It gets ripe before the harvest.

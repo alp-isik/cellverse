@@ -3,7 +3,7 @@ The bare painting is the same place in the dry season."""
 
 import numpy as np
 
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import SHEET_TOP, clean, get_floor_away, make_noise, widen
 
 PAINTING = 'savanna-wet.png'
@@ -81,7 +81,7 @@ SPRITES = {
     'hornbillDown': (PEOPLE, (1026, 882, 1190, 988), 9, 3),
     'guineafowl': (PEOPLE, (1212, 872, 1340, 985), 5.6, 2),
     'guineafowlPecks': (PEOPLE, (1360, 888, 1500, 985), 5.6, 2),
-    **CLOUD_SPRITES,
+    **pick_clouds('cloudSoft', 'cloudRagged'),
 }
 
 # The trunk with its roots, up to the first big branches.

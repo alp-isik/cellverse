@@ -10,7 +10,7 @@ from city_windows import read_lights, set_lights
 from falling_water import measure_fall
 from oslo_pieces import MIDDLES
 from painted_pieces import GREY, grow
-from sky_sheets import CLOUD_SPRITES
+from sky_sheets import pick_clouds
 from whole_painting import blur_inside, clean, get_distance_to, get_floor_away, widen
 
 PAINTING = 'akerselva.png'
@@ -19,7 +19,7 @@ HORIZON = 255
 GREEN_SPRITES = ()
 PARTS = {}
 # The spray at the foot of the falls.
-SPRITES = {name: CLOUD_SPRITES[name] for name in ('cloudSoft', 'cloudRagged')}
+SPRITES = pick_clouds('cloudSoft', 'cloudRagged')
 __all__ = [
     'BARE',
     'GREEN_SPRITES',
