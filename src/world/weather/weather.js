@@ -18,12 +18,18 @@ import { getWeatherAddress } from "./weather-address.js";
 import { getSunDate } from "../sky/sun.js";
 
 const WEATHER_REFRESH_MINUTES = 15;
+// The age of the weather is looked at this often: the timers of a computer stand still while it sleeps, and its clock does not.
+const AGE_CHECK_SECONDS = 60;
+// When the weather was asked for last, and if that failed.
+let askedAtMs = 0;
+let hasLastTryFailed = false;
 // After a failed request, the weather is asked again before the next refresh (see core/retry-wait.js).
 // The waiting retry, or null. Only one retry waits at a time.
 let retryTimer = null;
 let failuresInRow = 0;
 
 function retrySoon() {
+  hasLastTryFailed = true;
   failuresInRow += 1;
   if (retryTimer !== null) {
     return;
@@ -240,6 +246,8 @@ function clearWeather() {
 // asks again in a minute. On a new place, the weather of the old place goes at once, so it does not
 // show there while the answer is on its way, or when it fails.
 export async function refreshWeather() {
+  askedAtMs = Date.now();
+  hasLastTryFailed = false;
   // The name of the own place can be missing after a failure. Each refresh asks again (see place.js).
   findMissingPlaceName();
   const placeKey = getPlaceKey(place.latitude, place.longitude);
@@ -340,10 +348,24 @@ export function getShownTemperature() {
   return weather.temperature;
 }
 
+function refreshOldWeather() {
+  if (Date.now() - askedAtMs >= WEATHER_REFRESH_MINUTES * 60 * 1000) {
+    refreshWeather();
+  }
+}
+
 export function startWeather() {
   showWeatherLine();
   setInterval(showWeatherLine, 1000);
   // The real weather loads under a test weather too, so it is there when the visitor goes back to it.
   refreshWeather();
-  setInterval(refreshWeather, WEATHER_REFRESH_MINUTES * 60 * 1000);
+  setInterval(refreshOldWeather, AGE_CHECK_SECONDS * 1000);
+  // The page shows again, for example after a sleep: the check above would come some seconds late.
+  document.addEventListener("visibilitychange", refreshOldWeather);
+  // After a sleep the page is often awake before its network.
+  window.addEventListener("online", () => {
+    if (hasLastTryFailed) {
+      refreshWeather();
+    }
+  });
 }

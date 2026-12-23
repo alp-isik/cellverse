@@ -7,6 +7,7 @@ import {
   getWeatherLook,
   isWeatherKnown,
   refreshWeather,
+  startWeather,
   weather,
 } from "../src/world/weather/weather.js";
 import { place } from "../src/place/place.js";
@@ -179,6 +180,56 @@ describe("refreshWeather", () => {
       expect(weather.kind).toBe(kind);
       expect(document.getElementById("weather-text").textContent).toContain(words);
     }
+  });
+});
+
+describe("the weather after a sleep of the computer", () => {
+  // While it sleeps, the clock goes on and no timer runs.
+  const sleep = (hours) => vi.setSystemTime(Date.now() + hours * 3600 * 1000);
+
+  function stubFetch(answer) {
+    const fakeFetch = vi.fn(answer);
+    vi.stubGlobal("fetch", fakeFetch);
+    return fakeFetch;
+  }
+
+  it("is asked again at once when the page shows again, and not when it is still new", async () => {
+    vi.useFakeTimers();
+    const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));
+    startWeather();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    sleep(8);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("is asked again within a minute when the page was there all the time", async () => {
+    vi.useFakeTimers();
+    const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));
+    startWeather();
+    await vi.advanceTimersByTimeAsync(0);
+    sleep(8);
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("is asked again as soon as the network is back, when the last try failed", async () => {
+    vi.useFakeTimers();
+    stubFetch(async () => {
+      throw new Error("No network");
+    });
+    startWeather();
+    await vi.advanceTimersByTimeAsync(0);
+    const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    // The answer is new now, so the network that comes and goes does not ask again.
+    window.dispatchEvent(new Event("online"));
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 });
 
