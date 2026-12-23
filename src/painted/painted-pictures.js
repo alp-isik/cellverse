@@ -238,7 +238,7 @@ export function drawPainted(view, state, { tiltUnits, isAtOnce }) {
     // A picture that rested goes on from where it was.
     realSeconds: Math.min(0.2, (nowMs - lastDrawnMs) / 1000),
     cut: {
-      x: getLeft(view.focus ?? WIDTH / 2, shown.width) * unit,
+      x: getLeft(state.focus ?? view.focus ?? WIDTH / 2, shown.width) * unit,
       y: ((HEIGHT - shown.height) / 2 - tiltUnits) * unit,
       width: shown.width * unit,
       height: shown.height * unit,

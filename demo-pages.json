@@ -24,7 +24,7 @@
   { "name": "Savanna", "path": "?city=Nairobi&view=savanna&hour=11" },
   {
     "name": "Real sky",
-    "path": "?city=Berlin&hour=22&weather=clear",
-    "note": "A place with no painting of its own yet shows its real sky."
+    "path": "?city=Paris&hour=22&weather=clear",
+    "note": "A city with no painting of its own yet shows its skyline under its real sky."
   }
 ]
