@@ -4,7 +4,8 @@
 // It needs a graphics card.
 
 const path = require("path");
-const { newTestPage, startChrome, startTestServer } = require("../test-browser.js");
+const { startChrome, startTestServer } = require("../test-browser.js");
+const { openPainting } = require("./open-painting.js");
 
 const OUT_DIR = path.resolve(__dirname, "../../public/link");
 const PICTURES = [
@@ -12,18 +13,16 @@ const PICTURES = [
     file: "preview.jpg",
     // The size that a link preview asks for.
     size: { width: 1200, height: 630 },
-    query: "city=London&view=thames&season=summer&hour=21.2&weather=clear",
+    query: "view=thames&season=summer&hour=21.2&weather=clear",
   },
   {
     file: "not-found.jpg",
     size: { width: 1600, height: 900 },
-    query: "city=London&view=fjord&season=summer&hour=22.6&weather=clear&menu=off",
+    query: "view=fjord&season=summer&hour=22.6&weather=clear&menu=off",
     // The page for a wrong address has words of its own.
     hidden: "#title",
   },
 ];
-
-// Saved answers, so the tool asks no live service.
 const LONDON = {
   name: "London",
   country: "United Kingdom",
@@ -35,28 +34,12 @@ const LONDON = {
   timezone: "Europe/London",
 };
 const WEATHER = { temperature_2m: 19, weather_code: 0, wind_speed_10m: 8, snow_depth: 0 };
-const ANSWERS = {
-  "geocoding-api.open-meteo.com": { results: [LONDON] },
-  "api.open-meteo.com": { current: WEATHER },
-};
-
-// The fine art, the lamps and the title fade in, and the round buttons fade out after 5 quiet seconds.
-const ALL_IS_IN = 15000;
 
 async function takePicture(browser, url, { file, size, query, hidden }) {
-  const page = await newTestPage(browser, { viewport: size });
-  for (const [host, answer] of Object.entries(ANSWERS)) {
-    await page.route(
-      ({ hostname }) => hostname === host,
-      (route) => route.fulfill({ json: answer, headers: { "access-control-allow-origin": "*" } }),
-    );
-  }
-  await page.goto(`${url}?${query}&art=fine`);
-  await page.waitForSelector(".painted-view:not([hidden])", { state: "attached" });
+  const page = await openPainting(browser, url, { size, city: LONDON, weather: WEATHER, query });
   if (hidden !== undefined) {
     await page.addStyleTag({ content: `${hidden} { visibility: hidden; }` });
   }
-  await page.waitForTimeout(ALL_IS_IN);
   await page.screenshot({ path: path.join(OUT_DIR, file), type: "jpeg", quality: 85 });
   await page.context().close();
 }
