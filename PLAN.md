@@ -19,6 +19,7 @@ Finished on 31 January 2027. The painted world is on `main` and live since 23 De
 - [ ] **2. The cities.**
   - [ ] London: the tide of the Thames shows 3 of its 7 meters.
   - [ ] Oslo: no photo shows the mill and the red house at the Akerselva in one picture, so that place is not proven. Only a new painting can do these: a steeper street and a dark wooded hill behind the black house at Damstredet, a street that falls and rises again at Karl Johans gate, one dark block less in the Barcode at Bjørvika, 2 concrete towers at Ekeberg, smaller houses at Holmenkollen, more trees on the islet of Sognsvann, rounder rocks at the Akerselva.
+  - [ ] The next paintings of Damstredet and Sognsvann: look at them in fog too, in summer and in winter. No gutter, pipe or chimney may be paler than its house, and no dark blob may stand in the wood behind the birches. In fog the birches of now are paler in summer than the islet they stand on.
   - [ ] More cities, [one scene each](docs/places.md).
 - [ ] **3. The real sky, where there is no painting.**
   - [ ] A skyline is seen from its best side, but the sky always looks to the noon sun: over New York the sun stands in the south, while we look east. Turning the sky with the city would lose the sunset in half of them.

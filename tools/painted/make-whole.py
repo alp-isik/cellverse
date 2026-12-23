@@ -7,13 +7,14 @@ painting is, and where the sprites lie on their sheets. How to make one: docs/pa
 """
 
 import importlib
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from check_painting import check_painting
+from check_painting import check_bare, check_painting
 from whole_painting import Painting, cut_frame, cut_sprite, pack_sprites
 
 VIEWS = Path(__file__).parents[2] / 'src/painted/views'
@@ -21,6 +22,13 @@ VIEWS = Path(__file__).parents[2] / 'src/painted/views'
 
 def read(folder, name):
     return np.array(Image.open(folder / name).convert('RGB'))
+
+
+def read_fog_reach(name):
+    """How fast fog hides things in this view, or the number of the engine for a view that says nothing."""
+    text = (VIEWS / name / 'view.js').read_text(encoding='utf-8')
+    found = re.search(r'fogReach: ([\d.]+)', text)
+    return float(found[1]) if found else 0.75
 
 
 def main():
@@ -38,6 +46,8 @@ def main():
     # A view can repair the places where its 2 paintings do not meet.
     if hasattr(view, 'fix_bare'):
         bare = view.fix_bare(painting, bare)
+    if bare is not None:
+        check_bare(painting, bare, read_fog_reach(name))
     painting.write(VIEWS / name, bare)
     # A view can make a sheet out of a painted one.
     sheets = {
