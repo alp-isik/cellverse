@@ -3,6 +3,8 @@
 // the time of the audio clock with each step, so the same code also runs faster than the clock, to be measured (tools/sound/).
 // A recording loads when it is first heard.
 
+import { keepTrying } from "../../core/retry-wait.js";
+import { fetchFile } from "../engine/art.js";
 import { clamp, getNoise, step } from "../engine/math.js";
 import { getWind } from "../engine/wind.js";
 import { VOICES, getMoment, getRecordings } from "./recordings.js";
@@ -24,6 +26,8 @@ const SECONDS_PER_KILOMETER = 3;
 const THUNDER_VOLUME = 0.7;
 // A page in the background stands still, and a thunder that is later than this no longer belongs to its lightning.
 const MOST_LATE_SECONDS = 1;
+// A recording that did not load is asked again after so many seconds, then 2 times as long.
+const FIRST_RETRY_SECONDS = 4;
 
 // ctx: an audio context, also one that only works out the sound. output: where all goes.
 export function makeSoundscape(ctx, output) {
@@ -47,18 +51,13 @@ export function makeSoundscape(ctx, output) {
     gain: null,
   };
 
-  // Gives null when it did not load: the place stays quiet there, and everything else sounds.
-  async function readRecording(url) {
-    try {
-      const answer = await fetch(url);
-      if (!answer.ok) {
-        throw new Error(`The server answered ${answer.status}.`);
-      }
-      return await ctx.decodeAudioData(await answer.arrayBuffer());
-    } catch (error) {
-      console.warn(`The recording ${url} did not load. ${error.message}`);
-      return null;
-    }
+  // Until it is here, the place stays quiet there, and everything else sounds.
+  function readRecording(url) {
+    const read = async () => {
+      const answer = await fetchFile(url);
+      return ctx.decodeAudioData(await answer.arrayBuffer());
+    };
+    return keepTrying(read, { firstSeconds: FIRST_RETRY_SECONDS, canGoOn: () => true });
   }
 
   function makePanner(pan) {
@@ -76,9 +75,6 @@ export function makeSoundscape(ctx, output) {
     });
     loops[name] = gains;
     const buffer = await readRecording(getRecordings(name)[0]);
-    if (buffer === null) {
-      return;
-    }
     // Rounded: an MP3 can come out a tiny bit longer or shorter.
     const seconds = Math.round(buffer.duration - 2 * LOOP_MARGIN);
     LOOP_PLACES.forEach(({ from, speed }, i) => {
@@ -129,10 +125,10 @@ export function makeSoundscape(ctx, output) {
     setLoop("rain-heavy", at, volume * Math.sqrt(heavy));
   }
 
-  async function readCalls(voice) {
+  // Each call can sound as soon as it is here.
+  function readCalls(voice) {
     voice.calls = [];
-    const buffers = await Promise.all(getRecordings(voice.name).map(readRecording));
-    voice.calls = buffers.filter((buffer) => buffer !== null);
+    getRecordings(voice.name).forEach(async (url) => voice.calls.push(await readRecording(url)));
   }
 
   // Never the same call twice in a row.

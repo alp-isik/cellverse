@@ -2,7 +2,13 @@
 // with its name and its city from the geocoding API. The browser asks the visitor for the location only
 // after a click on "My location" (see ui/home-button.js), never at load.
 
-import { findCity, findPlaceName, getCityLabel, getCoordinatesLabel } from "./geocoding.js";
+import {
+  findCity,
+  findPlaceName,
+  getCityLabel,
+  getCoordinatesLabel,
+  readPlaceName,
+} from "./geocoding.js";
 import { setShownTimeZone } from "../core/time.js";
 import { readPlaceAnswer, readSavedPlace, saveDeclined, savePlace } from "./saved-place.js";
 import { getStartCity } from "./start-city.js";
@@ -56,32 +62,43 @@ let isPlaceNameMissing = false;
 // Finds the name and the population of the visitor's own place, the same way as for a searched city:
 // the name from the coordinates, then the city by that name (see place/geocoding.js).
 // Until then, and without the network, the coordinates are the name.
-export async function findRealPlaceName() {
+// isJustGiven: true when the browser gave the location a moment ago. A saved place has only its saved name: BigDataCloud may not
+// be asked for it (see geocoding.js).
+export async function findRealPlaceName({ isJustGiven = false } = {}) {
   place.name = getCoordinatesLabel(place.latitude, place.longitude);
   place.city = null;
-  await lookUpRealPlaceName();
+  await lookUpRealPlaceName({ isJustGiven });
 }
 
-// Asks again for the name of the own place, when the last lookup failed and the own place still shows.
-// BigDataCloud is asked only until it answers once: findPlaceName saves the answer (see geocoding.js).
-export function findMissingPlaceName() {
+// Tries again for the name of the own place, when the last lookup failed and the own place still shows: with the saved name, and
+// without one with a new location, if the browser gives that with no question.
+export async function findMissingPlaceName() {
   if (!isPlaceNameMissing || place.isSearchedCity) {
     return;
   }
-  lookUpRealPlaceName();
+  await lookUpRealPlaceName();
+  if (isPlaceNameMissing) {
+    await askAgainIfAllowed();
+  }
 }
 
 // The lookup for findRealPlaceName. If it fails, isPlaceNameMissing marks it for the next try. The page
 // can move on while the answer is on its way: to a city from the search, or to another own place, on a
 // laptop that moved. Then the answer is for the old place, and it is left out.
-async function lookUpRealPlaceName() {
+async function lookUpRealPlaceName({ isJustGiven = false } = {}) {
   const latitude = place.latitude;
   const longitude = place.longitude;
   const isPlaceLeft = () =>
     place.isSearchedCity || place.latitude !== latitude || place.longitude !== longitude;
   isPlaceNameMissing = false;
   try {
-    const placeName = await findPlaceName(latitude, longitude);
+    const placeName = isJustGiven
+      ? await findPlaceName(latitude, longitude)
+      : readPlaceName(latitude, longitude);
+    if (placeName === undefined) {
+      isPlaceNameMissing = true;
+      return;
+    }
     if (placeName === null || isPlaceLeft()) {
       return;
     }
@@ -98,11 +115,11 @@ async function lookUpRealPlaceName() {
   }
 }
 
-// Moves the page to the visitor's own place and finds its name.
-function showRealPlace(latitude, longitude) {
+// Moves the page to the visitor's own place and finds its name. isJustGiven: see findRealPlaceName.
+function showRealPlace(latitude, longitude, { isJustGiven = false } = {}) {
   place.latitude = latitude;
   place.longitude = longitude;
-  findRealPlaceName();
+  findRealPlaceName({ isJustGiven });
   setShownTimeZone(getOwnTimeZone());
 }
 
@@ -153,8 +170,12 @@ async function askAgainIfAllowed() {
   }
 }
 
+// How long the browser may look for the location after the visitor said yes. A PC with no Wi-Fi can look for ever.
+const LOCATION_WAIT_MS = 20000;
+
 // Asks the browser for the visitor's location. If the permission is not given yet, the browser asks the
-// visitor. onFound runs when the page has moved to the visitor's place, and onFail(isDenied) when the browser gives none.
+// visitor. onFound(isHere) runs when the browser gave it. isHere: false while a searched city still shows, else the page has moved
+// to the visitor's place. onFail(isDenied) runs when the browser gives none.
 export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
   if (!navigator.geolocation) {
     onFail(false);
@@ -168,19 +189,25 @@ export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
       const latitude = Number(position.coords.latitude.toFixed(3));
       const longitude = Number(position.coords.longitude.toFixed(3));
       if (latitude === place.latitude && longitude === place.longitude) {
-        onFound();
+        if (isPlaceNameMissing) {
+          lookUpRealPlaceName({ isJustGiven: true });
+        }
+        onFound(true);
         return;
       }
       savePlace({ latitude, longitude });
       // A city from the search stays. The house button goes to the real place.
       if (place.isSearchedCity) {
         locationFoundDuringSearch = { latitude: latitude, longitude: longitude };
+        // Its name is saved for the way home, when it is no longer a new location.
+        findPlaceName(latitude, longitude).then(findMissingPlaceName, () => {});
+        onFound(false);
         return;
       }
-      showRealPlace(latitude, longitude);
+      showRealPlace(latitude, longitude, { isJustGiven: true });
       // The weather was for the start city until now, so ask for the weather of the real place.
       refreshWeather();
-      onFound();
+      onFound(true);
     },
     (error) => {
       // Save only a real no. If the location just failed, the page tries again next time.
@@ -189,5 +216,6 @@ export function askBrowserForLocation(onFound = () => {}, onFail = () => {}) {
       }
       onFail(error.code === error.PERMISSION_DENIED);
     },
+    { timeout: LOCATION_WAIT_MS },
   );
 }

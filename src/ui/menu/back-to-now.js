@@ -8,7 +8,7 @@ import { turnToPlace } from "../../world/globe/globe.js";
 import { goToRealTime, isRealTime } from "./time-row.js";
 
 const button = document.getElementById("menu-now");
-// What the menu puts in the address, and what only an address can change of the weather.
+// What the menu picks, and what only an address can change of the weather.
 const CHANGES = ["season", "weather", "temperature", "clouds", "wind", "windfrom", "hour", "tour"];
 
 function isShowingNow() {

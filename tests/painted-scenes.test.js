@@ -31,6 +31,7 @@ import {
 } from "../src/place/climate.js";
 import { getLandAt } from "../src/place/land.js";
 import { place } from "../src/place/place.js";
+import { getPickedSceneName } from "../src/world/camera.js";
 
 vi.mock("../src/painted/painted-pictures.js", () => ({
   hasGraphicsCard: vi.fn(),
@@ -92,6 +93,7 @@ describe("getPaintedScene", () => {
   afterEach(() => {
     dropChosenScene();
     isPaintedReady.mockReturnValue(true);
+    vi.useRealTimers();
     Object.assign(place, placeBefore);
     history.replaceState(null, "", "/");
   });
@@ -369,6 +371,8 @@ describe("getPaintedScene", () => {
   it("shows the scene of London that the visitor chose, until another place comes", () => {
     getLandAt.mockReturnValue(INLAND);
     Object.assign(place, LONDON);
+    // By day, fog brings the other scene.
+    vi.setSystemTime("2026-11-10T22:00Z");
     history.replaceState(null, "", "/?weather=rain");
     expect(getViewOf("autumn")).toBe("thames");
     expect(getSceneSteps()).toMatchObject({
@@ -416,6 +420,18 @@ describe("getPaintedScene", () => {
     expect(getViewOf("autumn")).toBe("valley");
     dropChosenScene();
     expect(getViewOf("autumn")).toBe(own.id);
+    expect(hasChosenScene()).toBe(false);
+  });
+
+  // A season with more than one scene, like the summer of Cairns: there the choice is the name of a scene, not a view.
+  it("ends the choice of a scene of the season with the place, and leaves it out of the address", () => {
+    Object.assign(place, SMALL_PLACE);
+    chooseScene({ ...getSceneChoices().own[0], sceneName: "harbour" });
+    expect(getPickedSceneName()).toBe("harbour");
+    expect(hasChosenScene()).toBe(true);
+    expect(window.location.search).toBe("");
+    Object.assign(place, LONDON);
+    expect(getPickedSceneName()).toBe(null);
     expect(hasChosenScene()).toBe(false);
   });
 

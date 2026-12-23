@@ -76,10 +76,10 @@ The whole Earth as a painted ball: the depth of the sea, mountains, the snow and
 
 The browser asks for your location only after a click on "Go to my location", never at load. It is saved in your browser, rounded to about 100 m. After that, each visit reads it again without a question, so a laptop that moved shows its new place. Without it, the page shows Oslo, or the city of your time zone when it has paintings.
 
-| Who gets it                        | What                                                                | Why                                                                     |
-| ---------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Open-Meteo                         | The place, rounded to about 1 km, and the name you type in a search | The weather. The climate only where the page has no file (the open sea) |
-| BigDataCloud                       | The place, rounded to about 1 km, until it answers once             | The name of the place                                                   |
-| OpenStreetMap (2 Overpass servers) | The place, rounded to about 100 m, once                             | The sea, lakes and rivers near you                                      |
+| Who gets it                        | What                                                                       | Why                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Open-Meteo                         | The place, rounded to about 1 km, and the name you type in a search        | The weather. The climate only where the page has no file (the open sea) |
+| BigDataCloud                       | The place your browser gives, rounded to about 1 km, until it answers once | The name of the place                                                   |
+| OpenStreetMap (2 Overpass servers) | The place, rounded to about 100 m, once                                    | The sea, lakes and rivers near you                                      |
 
 The answers are saved in your browser. Nothing else leaves it.

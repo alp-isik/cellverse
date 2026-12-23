@@ -106,6 +106,53 @@ describe("the recordings", () => {
   });
 });
 
+describe("a recording on a bad line", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("comes with a later try, and the ones that are there do not wait for it", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    // The wind and the first call of the ducks do not load.
+    let isBad = true;
+    const isBadFile = (url) => url.includes("/wind/") || url.includes("/ducks/1.");
+    vi.stubGlobal("fetch", async (url) => ({
+      ok: !(isBad && isBadFile(url)),
+      status: 503,
+      arrayBuffer: async () => url,
+    }));
+    const ctx = makeWatchedContext();
+    const soundscape = makeSoundscape(ctx, ctx.destination);
+    const state = {
+      time: 1000,
+      clock: 13,
+      weather: CALM,
+      sky: { sunTimes: { sunrise: 4.5, sunset: 21.8 } },
+      strike: null,
+    };
+    const info = { season: getSeason({ at: 1 }), hour: { night: 0 } };
+    const play = async (from, to) => {
+      for (let at = from; at < to; at += 0.5) {
+        soundscape.update(state, info, at);
+        await vi.advanceTimersByTimeAsync(500);
+      }
+    };
+    const getPlayed = (name) =>
+      ctx.sources.filter(({ buffer }) => buffer.url.includes(`/${name}/`)).length;
+    await play(0, 3);
+    expect(getPlayed("water")).toBeGreaterThan(0);
+    expect(getPlayed("ducks")).toBeGreaterThan(0);
+    expect(getPlayed("wind")).toBe(0);
+    isBad = false;
+    await play(3, 10);
+    expect(getPlayed("wind")).toBe(2);
+  });
+});
+
 // An audio context whose clock stands still until a test moves it. sources: all that were started, with their parts.
 function makeWatchedContext() {
   const sources = [];

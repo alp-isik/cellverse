@@ -166,15 +166,34 @@ body:has(#menu:not([hidden])) #corner button::after {
   cursor: none;
 }
 
+/* Why no location came (see home-button.js). At the top it covers no words and no button. */
 #home-message {
   position: fixed;
-  right: var(--corner-gap);
-  bottom: calc(var(--corner-gap) + 44px + 12px);
+  top: 1rem;
+  left: 50%;
+  translate: -50% 0;
   z-index: 3;
   box-sizing: border-box;
-  max-width: min(22rem, calc(100vw - 2 * var(--corner-gap)));
+  width: min(22rem, calc(100vw - 2 * var(--corner-gap)));
   margin: 0;
-  padding: 0.6rem 0.9rem;
+  padding: 0.7rem 0.9rem 0.8rem;
+}
+
+#home-message button {
+  display: block;
+  margin-top: 0.6rem;
+  background: var(--sun);
+  color: var(--ink);
+}
+
+#home-message button:focus-visible {
+  outline-color: #0b1020;
+  box-shadow: 0 0 0 2px var(--cream);
+}
+
+/* It stands in the same place. */
+body:has(#home-message:not(:empty)) #rotate-hint {
+  visibility: hidden;
 }
 
 /* Empty, it stays on the page, so a screen reader reads the text that comes in. */
@@ -239,12 +258,6 @@ body:has(#menu:not([hidden])) #corner button::after {
 
   body:has(#menu:not([hidden])) #scene-switch {
     display: none;
-  }
-
-  #home-message {
-    right: calc(var(--corner-gap) + 44px + 12px);
-    bottom: calc(var(--corner-gap) + 44px + 10px);
-    max-width: calc(100vw - 3 * var(--corner-gap) - 44px);
   }
 }
 

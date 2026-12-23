@@ -151,6 +151,21 @@ describe("addShownHours", () => {
     expect(later.toISOString()).toBe("2026-10-25T02:30:00.000Z");
   });
 
+  // 29 March 2026: Oslo goes from 02:00 to 03:00, so the clock has no 02:30. A step into that hour goes past it, in its own
+  // direction, or the same key does nothing for ever.
+  it("goes past the hour that the clock skips on the night the clocks go forward", () => {
+    setShownTimeZone("Europe/Oslo");
+    const halfPastOne = new Date("2026-03-29T00:30:00Z");
+    expect(writeOsloTime(addShownHours(halfPastOne, 1))).toBe("2026-03-29 03:30:00.000");
+    const aMinuteToTwo = new Date("2026-03-29T00:59:00Z");
+    expect(writeOsloTime(addShownHours(aMinuteToTwo, 1 / 60))).toBe("2026-03-29 03:00:00.000");
+    const halfPastThree = new Date("2026-03-29T01:30:00Z");
+    expect(writeOsloTime(addShownHours(halfPastThree, -1))).toBe("2026-03-29 01:30:00.000");
+    // Over the gap, the clock counts and not the hours that passed.
+    expect(writeOsloTime(addShownHours(halfPastOne, 2))).toBe("2026-03-29 03:30:00.000");
+    expect(writeOsloTime(addShownHours(halfPastThree, -2))).toBe("2026-03-29 01:30:00.000");
+  });
+
   it("leaves the given date alone", () => {
     const date = new Date("2026-11-24T22:30:00Z");
     addShownHours(date, 5);

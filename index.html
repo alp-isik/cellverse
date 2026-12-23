@@ -241,14 +241,14 @@
           <button type="button" data-season="autumn">Autumn</button>
           <button type="button" data-season="winter">Winter</button>
         </div>
-        <!-- Live is the weather at the place now (see weather-row.js). -->
+        <!-- Now is the real weather at the place, also under another season or hour (see weather-row.js). -->
         <div id="weather-row" class="scene-only" role="group" aria-label="Weather">
           <button type="button" data-weather="">
             <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M8.8 15.6a5 5 0 0 1 0-7.2M15.2 8.4a5 5 0 0 1 0 7.2M5.8 18.6a9.2 9.2 0 0 1 0-13.2M18.2 5.4a9.2 9.2 0 0 1 0 13.2M12 11.9v.2"
               /></svg
-            >Live
+            >Now
           </button>
           <button type="button" data-weather="clear">
             <svg class="weather-icon" viewBox="0 0 24 24" aria-hidden="true"><path /></svg>Clear
@@ -378,6 +378,10 @@
             Weather, climate and city search:
             <span class="credit"
               ><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC
+              BY 4.0),</span
+            >
+            <span class="credit"
+              ><a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC
               BY 4.0)</span
             >
           </li>

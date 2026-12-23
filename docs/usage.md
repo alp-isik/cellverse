@@ -13,7 +13,7 @@ A first visit opens on the globe. The next ones open on the scene.
 They stand in the lower right corner, always in this order:
 
 - **The arrows** go through the scenes of a place that has more than one, like Oslo. A swipe does the same on a phone. Your choice stays until you go to another place, press Back to now or load the page again.
-- **Go to my location** shows your own place, and is lit when you are there. The first time, the browser asks for the location.
+- **Go to my location** shows your own place, and is lit when you are there. The first time, the browser asks for the location. When it gives none, a line at the top says why, with a button for the city search.
 - **Up to the globe**, and from there down to the place.
 - **Sound** of the place. It is off at every start.
 - **Menu**
@@ -22,13 +22,13 @@ After 5 quiet seconds they and the mouse arrow fade out, and a move, a tap or a 
 
 ## The menu
 
-A click on the picture or Escape closes it, and it closes by itself after 15 seconds. One page shows the world as you want it, from top to bottom:
+A click on the picture or Escape closes it, and it closes by itself after 15 seconds. One page shows the world as you want it. What you pick there is not saved: a page that loads again shows now. From top to bottom:
 
 - **Back to now** shows when anything is changed. It takes back the scene, the time, the season and the weather at once.
 - **The scene:** small pictures of the scenes of the place, then the other cities with paintings, then the other landscapes. The words over them, the wheel, a finger and the arrow keys go through them.
 - **The time:** Now, Dawn, Day, Dusk and Night, or drag the sun along the line of the day. It is a loop: past midnight comes the next day.
 - **The season** moves the date to its middle. A place has only the seasons it really has.
-- **The weather:** Live is the real one. The others are those that can happen at the place. Snow is there only in the months when it falls.
+- **The weather:** Now is the real one, also when you pick another season or hour. The others are those that can happen at the place. Snow is there only in the months when it falls.
 - **More** has the speed of the time, the tour through the seasons and scenes, the quality of the paintings (Fine or Pixel), the camera (still, or a slow drift), 24 h, 12 h or Auto, the keys, and About with the sources. Auto takes the time format and the units of the country of your time zone.
 
 The globe has no season and no weather. Drag to turn the Earth, and click a city to fly down to it. The mouse wheel, 2 fingers on a touchpad or a spread of 2 fingers on a phone zoom to the point you are at. As near as it goes, it stops: rest for a moment there, and scroll on to go down into the city under the mouse. Ctrl and the wheel stay the zoom of the browser.

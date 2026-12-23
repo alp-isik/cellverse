@@ -16,6 +16,7 @@ import { canvas, getCoverScale } from "../drawing/canvas.js";
 import {
   getDragTurn,
   getSunPoint,
+  getViewLatitude,
   getViewLongitude,
   getZoomTurn,
   projectToScreen,
@@ -47,9 +48,6 @@ import {
 } from "./globe-zoom.js";
 import { getPlaceSunTimes } from "../sky/sun.js";
 
-// The place shows this many degrees above the middle of the disc, so a place in the north still shows
-// a wide part of the Earth, with the equator near the middle.
-const PLACE_ABOVE_MIDDLE_DEGREES = 35;
 // After a drag, the globe glides on at the speed of the last SPIN_MEASURE_SECONDS of the drag, and the speed falls by about
 // two thirds in each SPIN_SLOW_DOWN_SECONDS, so it stops in about 2 seconds. A fast flick does not make it race: that is dizzy.
 // A drag that stood still before the release does not glide.
@@ -84,6 +82,7 @@ let isShown = getTestValue("globe") !== null || isFirstVisit();
 // still against the sun, so the view turns with the page time (see getViewLongitude). A drag, the spin
 // after it and Shift with the arrow keys add to it.
 let degreesFromSun = 0;
+// How far the visitor turned the view to the north, from the latitude that shows the place (getViewLatitude).
 let tiltDegrees = 0;
 // The longitude the next drawing puts in the middle of the view, or null: a new place, or the time
 // zone on a first visit.
@@ -203,7 +202,7 @@ export function dragGlobe(from, to, ms) {
 function moveView(degreesEast, degreesNorth) {
   degreesFromSun = wrapLongitude(degreesFromSun + degreesEast);
   // The tilt stops at a pole, so a turn back moves the globe at once.
-  const placeTilt = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES;
+  const placeTilt = getViewLatitude(place.latitude);
   const tilt = tiltDegrees + degreesNorth;
   tiltDegrees = Math.min(90 - placeTilt, Math.max(-90 - placeTilt, tilt));
 }
@@ -272,8 +271,7 @@ function turnToTimeZone() {
   aimLongitude = -new Date().getTimezoneOffset() / 4;
 }
 
-// Turns the view to the shown place: the place shows PLACE_ABOVE_MIDDLE_DEGREES above the middle, and
-// a spin stops. A jump in time (Now, a time of day) calls it too, so a jump to
+// Turns the view to the shown place (see getViewLatitude), and a spin stops. A jump in time (Now, a time of day) calls it too, so a jump to
 // the night does not leave the place on the far side. An hour step does not: there the land moves.
 export function turnToPlace() {
   turnPlaceKey = getPlaceKey();
@@ -299,13 +297,15 @@ function turnToNewPlace() {
 // the scene shows at once.
 export function zoomGlobeTo(latitude, longitude, pickPlace = () => {}) {
   stopTurning();
-  // On the way out, the way turns back in from where it is. A way in that runs already keeps its
-  // own place.
+  // The way that runs already goes on from where it is, and the way out turns back in. The zoom keeps its point, so nothing
+  // jumps, and the scene of the new place fades in at its end.
   if (transition !== null) {
+    const oldPlaceKey = getPlaceKey();
     pickGlobe(false);
-    if (transition.direction < 0) {
-      transition.direction = 1;
-      pickPlaceKeepingView(pickPlace);
+    transition.direction = 1;
+    pickPlaceKeepingView(pickPlace);
+    if (getPlaceKey() !== oldPlaceKey && getGlobeOpacity(transition.seconds) === 1) {
+      transition.waitEndMs = performance.now() + WAIT_FOR_SCENE_MS;
     }
     return;
   }
@@ -370,10 +370,10 @@ function getZoomPointForPlace() {
 // a little with the place: the turn from the sun takes that up.
 function pickPlaceKeepingView(pickPlace) {
   const now = getPageTime();
-  const centerLatitude = place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees;
+  const centerLatitude = getViewLatitude(place.latitude) + tiltDegrees;
   const centerLongitude = getViewLongitude(getRoundedSunPoint(now), degreesFromSun);
   pickPlace();
-  tiltDegrees = centerLatitude - (place.latitude - PLACE_ABOVE_MIDDLE_DEGREES);
+  tiltDegrees = centerLatitude - getViewLatitude(place.latitude);
   degreesFromSun = wrapLongitude(centerLongitude - getRoundedSunPoint(now).longitude);
   turnPlaceKey = getPlaceKey();
 }
@@ -537,7 +537,7 @@ function getView(sunPoint) {
 // The view without the way between the globe and the scene.
 function getStillView(sunPoint) {
   return {
-    centerLatitude: place.latitude - PLACE_ABOVE_MIDDLE_DEGREES + tiltDegrees,
+    centerLatitude: getViewLatitude(place.latitude) + tiltDegrees,
     centerLongitude: getViewLongitude(sunPoint, degreesFromSun),
     radius: getGlobeRadius() * getZoom(),
     centerX: canvas.width / 2,

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getSunPoint,
   getSunShare,
+  getViewLatitude,
   getViewLongitude,
   makeViewTable,
   projectToScreen,
@@ -28,6 +29,41 @@ describe("wrapLongitude", () => {
     expect(wrapLongitude(-190)).toBe(170);
     expect(wrapLongitude(540)).toBe(-180);
     expect(wrapLongitude(45)).toBe(45);
+  });
+});
+
+describe("getViewLatitude", () => {
+  it("shows a place in the north 35 degrees above the middle, so the view reaches down to the equator", () => {
+    expect(getViewLatitude(59.91)).toBeCloseTo(24.91);
+    expect(getViewLatitude(51.51)).toBeCloseTo(16.51);
+    expect(getViewLatitude(69.65)).toBeCloseTo(34.65);
+  });
+
+  it("keeps the ice of the south at the edge, and the place in the inner part of the ball", () => {
+    const SOUTH = {
+      nairobi: -1.28,
+      singapore: 1.29,
+      capeTown: -33.9,
+      sydney: -33.87,
+      ushuaia: -54.8,
+    };
+    for (const [name, latitude] of Object.entries(SOUTH)) {
+      const center = getViewLatitude(latitude);
+      const view = { ...VIEW, centerLatitude: center };
+      // The coast of Antarctica starts at about 66 degrees south.
+      const ice = projectToScreen(-66, VIEW.centerLongitude, view);
+      const spot = projectToScreen(latitude, VIEW.centerLongitude, view);
+      expect((ice.y - VIEW.centerY) / VIEW.radius, name).toBeGreaterThan(0.6);
+      expect(Math.abs(spot.y - VIEW.centerY) / VIEW.radius, name).toBeLessThan(0.6);
+    }
+  });
+
+  it("changes slowly from the north to the south, so 2 near places have about the same view", () => {
+    for (let latitude = -89; latitude < 90; latitude += 1) {
+      const step = getViewLatitude(latitude) - getViewLatitude(latitude - 1);
+      expect(step).toBeGreaterThanOrEqual(0);
+      expect(step).toBeLessThanOrEqual(1);
+    }
   });
 });
 

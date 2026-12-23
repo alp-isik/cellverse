@@ -242,6 +242,12 @@
   }
 }
 
+/* The focus that comes back from a search with a finger (see city-search.js). */
+#place.by-finger:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 #place[aria-expanded="true"] {
   background: color-mix(in srgb, currentcolor 14%, transparent);
 }

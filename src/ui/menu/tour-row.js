@@ -1,14 +1,14 @@
 // The Tour row behind More, and key T: the tour through the scenes and the seasons of the place (see world/camera.js and
 // ui/scene-switch.js). Opening the globe ends the tour.
 
-import { setTestValue } from "../../core/test-values.js";
+import { pickTestValue } from "../../core/test-values.js";
 import { getTourSpeed, isTourMode } from "../../world/camera.js";
 
 const tourButtons = document.querySelectorAll("[data-tour]");
 
 // "slow", "fast", or "" for no tour. The tour does not change the speed of the day.
 function setTour(tourSpeed) {
-  setTestValue("tour", tourSpeed === "" ? null : tourSpeed);
+  pickTestValue("tour", tourSpeed === "" ? null : tourSpeed);
   showTourRow();
 }
 

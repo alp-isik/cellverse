@@ -21,7 +21,12 @@ import { getLandAt, getWaterKind } from "../place/land.js";
 import { getCurrentHour, getPageTime } from "../core/time.js";
 import { isBigCity, place } from "../place/place.js";
 import { DESERT_SCENE_OF_SEASON, getScenesOfSeason, isInRiceHills } from "../world/season.js";
-import { getSceneInView, getSeasonInView } from "../world/camera.js";
+import {
+  getPickedSceneName,
+  getSceneInView,
+  getSeasonInView,
+  pickSceneName,
+} from "../world/camera.js";
 import { getPlaceSunTimes } from "../world/sky/sun.js";
 import { getShownWeatherKind, getTestWeatherKind } from "../world/weather/weather.js";
 import { CITIES, getCityAt } from "./cities/cities.js";
@@ -302,16 +307,13 @@ export function chooseScene({ view, sceneName = null }) {
     leavePainted(left);
   }
   setTestValue("view", null);
-  if (sceneName === null) {
-    choice = { placeKey: getShownPlaceKey(), view };
-    return;
-  }
-  choice = null;
-  setTestValue("scene", sceneName);
+  setTestValue("scene", null);
+  pickSceneName(sceneName);
+  choice = sceneName === null ? { placeKey: getShownPlaceKey(), view } : null;
 }
 
 export function hasChosenScene() {
-  if (getChosenView() !== null || getTestValue("view") !== null || getTestValue("scene") !== null) {
+  if (getChosenView() !== null || getTestValue("view") !== null || getPickedSceneName() !== null) {
     return true;
   }
   return false;
@@ -320,6 +322,7 @@ export function hasChosenScene() {
 // The rules pick again.
 export function dropChosenScene() {
   choice = null;
+  pickSceneName(null);
   setTestValue("view", null);
   setTestValue("scene", null);
 }

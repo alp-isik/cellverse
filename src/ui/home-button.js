@@ -1,17 +1,18 @@
 // "My location": the round button in the corner, and the line at the end of the city search. It goes to the visitor's own place,
 // from a searched city, from another part of the globe and from the globe down into the scene. It is lit while the page shows the
 // place that the browser gave. While the page does not know that place, a click asks the browser for it, also after an earlier no:
-// the visitor can have changed the setting. When no place comes, a line says why.
+// the visitor can have changed the setting. When no place comes, a line says why, with a button that opens the city search.
 
 import { askBrowserForLocation, hasSavedPlace, place } from "../place/place.js";
 import { zoomGlobeTo } from "../world/globe/globe.js";
-import { showHome } from "./city-search.js";
+import { openSearch, showHome } from "./city-search.js";
+import { closeMenu } from "./menu/menu.js";
 
 const cornerButton = document.getElementById("home-button");
 const searchButton = document.getElementById("place-home");
 const searchButtonText = document.getElementById("place-home-text");
 const message = document.getElementById("home-message");
-const MESSAGE_SECONDS = 10;
+const MESSAGE_SECONDS = 15;
 
 let messageTimer = null;
 
@@ -40,12 +41,37 @@ function showHomeButtons() {
   }
 }
 
-function showMessage(text) {
-  message.textContent = text;
+function clearMessage() {
   clearTimeout(messageTimer);
-  messageTimer = setTimeout(() => {
-    message.textContent = "";
-  }, MESSAGE_SECONDS * 1000);
+  message.replaceChildren();
+}
+
+function makeSearchButton() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Or search for your city";
+  button.addEventListener("click", (event) => {
+    // The page closes the search after a click beside it (see city-search.js).
+    event.stopPropagation();
+    closeMenu();
+    openSearch();
+    clearMessage();
+  });
+  return button;
+}
+
+function showMessage(text) {
+  clearMessage();
+  message.append(text, " ", makeSearchButton());
+  const clearLater = () => {
+    // Not while the keyboard is on the button: its focus would be lost.
+    if (message.contains(document.activeElement)) {
+      messageTimer = setTimeout(clearLater, 1000);
+    } else {
+      clearMessage();
+    }
+  };
+  messageTimer = setTimeout(clearLater, MESSAGE_SECONDS * 1000);
 }
 
 // In the scene, the page shows the place at once.
@@ -54,7 +80,7 @@ function zoomIntoOwnPlace() {
 }
 
 function goHome() {
-  showMessage("");
+  clearMessage();
   showHome();
   showHomeButtons();
   if (hasSavedPlace()) {
@@ -67,15 +93,17 @@ function goHome() {
     showHomeButtons();
   };
   askBrowserForLocation(
-    () => {
+    (isHere) => {
       stopAsking();
-      zoomIntoOwnPlace();
+      if (isHere) {
+        zoomIntoOwnPlace();
+      }
     },
     (isDenied) => {
       stopAsking();
       showMessage(
         isDenied
-          ? "Your browser does not share your location. Allow it in the settings of this site, then try again."
+          ? "Your browser does not share your location. Allow it in the settings of this site."
           : "Your location did not come. Try again in a moment.",
       );
     },

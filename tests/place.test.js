@@ -39,18 +39,35 @@ describe("findMissingPlaceName", () => {
     });
   }
 
+  // A browser that gives the location of Bergen, with this answer to the question for the permission.
+  function giveBrowser(permissionState) {
+    const getCurrentPosition = vi.fn((onLocation) => onLocation({ coords: BERGEN }));
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: { getCurrentPosition },
+    });
+    Object.defineProperty(navigator, "permissions", {
+      configurable: true,
+      value: { query: async () => ({ state: permissionState }) },
+    });
+    return getCurrentPosition;
+  }
+
   afterEach(() => {
     vi.unstubAllGlobals();
     localStorage.clear();
+    delete navigator.geolocation;
+    delete navigator.permissions;
     place.longitude = OSLO.longitude;
     place.isSearchedCity = false;
   });
 
   it("asks again for the name of the own place after a failed lookup, until it is known", async () => {
+    giveBrowser("granted");
     place.latitude = BERGEN.latitude;
     place.longitude = BERGEN.longitude;
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
-    await findRealPlaceName();
+    await findRealPlaceName({ isJustGiven: true });
     expect(place.name).toBe("60.39° N, 5.32° E");
 
     const fakeFetch = fetchForBergen();
@@ -60,6 +77,20 @@ describe("findMissingPlaceName", () => {
     const callCount = fakeFetch.mock.calls.length;
     findMissingPlaceName();
     expect(fakeFetch).toHaveBeenCalledTimes(callCount);
+  });
+
+  // The rule of BigDataCloud: only the location that the browser has just given (see geocoding.js).
+  it("never gives BigDataCloud a saved place, also not when its name is missing", async () => {
+    const getCurrentPosition = giveBrowser("prompt");
+    place.latitude = BERGEN.latitude;
+    place.longitude = BERGEN.longitude;
+    const fakeFetch = fetchForBergen();
+    vi.stubGlobal("fetch", fakeFetch);
+    await findRealPlaceName();
+    await findMissingPlaceName();
+    expect(place.name).toBe("60.39° N, 5.32° E");
+    expect(fakeFetch).not.toHaveBeenCalled();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
   // A laptop that moved: the saved place shows first, and the browser gives the new place while the
@@ -72,12 +103,12 @@ describe("findMissingPlaceName", () => {
       "fetch",
       vi.fn(() => new Promise((resolve) => (answerDrammen = resolve))),
     );
-    const drammenLookup = findRealPlaceName();
+    const drammenLookup = findRealPlaceName({ isJustGiven: true });
 
     place.latitude = BERGEN.latitude;
     place.longitude = BERGEN.longitude;
     vi.stubGlobal("fetch", fetchForBergen());
-    await findRealPlaceName();
+    await findRealPlaceName({ isJustGiven: true });
     expect(place.name).toBe("Bergen, Norway");
 
     const drammen = { ...BERGEN, name: "Drammen", latitude: 59.74, longitude: 10.2 };
@@ -98,7 +129,7 @@ describe("findMissingPlaceName", () => {
     place.latitude = BERGEN.latitude;
     place.longitude = BERGEN.longitude;
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No network")));
-    await findRealPlaceName();
+    await findRealPlaceName({ isJustGiven: true });
 
     const fakeFetch = fetchForBergen();
     vi.stubGlobal("fetch", fakeFetch);

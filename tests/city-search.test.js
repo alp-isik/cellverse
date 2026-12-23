@@ -240,6 +240,20 @@ describe("the list in the search", () => {
   });
 });
 
+// Open-Meteo takes the cities from GeoNames, and the license of both asks for a credit on the page.
+describe("the credits", () => {
+  it("name both sources of the city search", () => {
+    const page = new DOMParser().parseFromString(
+      fs.readFileSync("index.html", "utf8"),
+      "text/html",
+    );
+    const lines = [...page.querySelectorAll("#about-credits li")];
+    const line = lines.find((one) => one.textContent.includes("city search"));
+    const links = [...line.querySelectorAll("a")].map((link) => link.href);
+    expect(links).toEqual(["https://open-meteo.com/", "https://www.geonames.org/"]);
+  });
+});
+
 describe("a ?city= link", () => {
   it("does not replace a city the visitor picked while the link's answer was on its way", async () => {
     const { setTestValue } = await import("../src/core/test-values.js");
@@ -254,6 +268,23 @@ describe("a ?city= link", () => {
     // Lets the late answer for Tokyo arrive.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(place.name).toBe("Sydney, Australia");
+  });
+
+  it("does not replace the own place after Go to my location, and leaves the address", async () => {
+    localStorage.setItem("digitalClockPlace", '{"latitude":60.39,"longitude":5.32}');
+    const { getTestValue, setTestValue } = await import("../src/core/test-values.js");
+    setTestValue("city", "Sydney");
+    const fakeFetch = makeFakeFetch(["sydney"]);
+    const { askForRealLocation, place } = await loadSearch(fakeFetch);
+    askForRealLocation();
+    const { showHome } = await import("../src/ui/city-search.js");
+    showHome();
+    expect(getTestValue("city")).toBe(null);
+
+    fakeFetch.answer("sydney");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(place.latitude).toBe(60.39);
+    expect(place.isSearchedCity).toBe(false);
   });
 
   it("sends at most 100 letters of a long name", async () => {

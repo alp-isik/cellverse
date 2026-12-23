@@ -7,6 +7,7 @@ import {
   getWeatherLook,
   isWeatherKnown,
   refreshWeather,
+  startWeather,
   weather,
 } from "../src/world/weather/weather.js";
 import { place } from "../src/place/place.js";
@@ -151,6 +152,22 @@ describe("refreshWeather", () => {
     expect(isWeatherKnown()).toBe(true);
   });
 
+  it("still knows the weather of the new place when the answer for the old one comes late", async () => {
+    let answerTokyo;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise((resolve) => (answerTokyo = resolve))),
+    );
+    moveTo(TOKYO);
+    const tokyoRequest = refreshWeather();
+    moveTo(SYDNEY);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(weatherAnswer(24.6, 0)));
+    await refreshWeather();
+    answerTokyo(weatherAnswer(11.5, 2));
+    await tokyoRequest;
+    expect(isWeatherKnown()).toBe(true);
+  });
+
   it("shows hail for a thunderstorm with hail (WMO codes 96 and 99), and a storm without it", async () => {
     const expected = [
       { code: 95, kind: "storm", words: "Thunderstorm" },
@@ -163,6 +180,56 @@ describe("refreshWeather", () => {
       expect(weather.kind).toBe(kind);
       expect(document.getElementById("weather-text").textContent).toContain(words);
     }
+  });
+});
+
+describe("the weather after a sleep of the computer", () => {
+  // While it sleeps, the clock goes on and no timer runs.
+  const sleep = (hours) => vi.setSystemTime(Date.now() + hours * 3600 * 1000);
+
+  function stubFetch(answer) {
+    const fakeFetch = vi.fn(answer);
+    vi.stubGlobal("fetch", fakeFetch);
+    return fakeFetch;
+  }
+
+  it("is asked again at once when the page shows again, and not when it is still new", async () => {
+    vi.useFakeTimers();
+    const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));
+    startWeather();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    sleep(8);
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("is asked again within a minute when the page was there all the time", async () => {
+    vi.useFakeTimers();
+    const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));
+    startWeather();
+    await vi.advanceTimersByTimeAsync(0);
+    sleep(8);
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    expect(fakeFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("is asked again as soon as the network is back, when the last try failed", async () => {
+    vi.useFakeTimers();
+    stubFetch(async () => {
+      throw new Error("No network");
+    });
+    startWeather();
+    await vi.advanceTimersByTimeAsync(0);
+    const fakeFetch = stubFetch(async () => weatherAnswer(3, 0));
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+    // The answer is new now, so the network that comes and goes does not ask again.
+    window.dispatchEvent(new Event("online"));
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
   });
 });
 

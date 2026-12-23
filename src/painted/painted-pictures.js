@@ -169,6 +169,11 @@ async function load(view, quality, wantsFine) {
       scene.free();
       return;
     }
+    // The graphics card went away while the art was on its way, and the event below is over: a canvas that stays white.
+    if (scene.canvas.getContext("webgl2").isContextLost()) {
+      scene.free();
+      throw new Error("The browser took the graphics card away.");
+    }
     entry.scene = scene;
     if (!scene.canvas.isConnected) {
       background.before(scene.canvas);
