@@ -58,7 +58,7 @@ Windows light up by the hours of homes, offices and halls. A first visit opens o
 - **Northern and southern lights** are patches with rays that jump up and fade. They come on clear, dark nights around the magnetic poles: nearly every one in Tromsø, some in Oslo, never in Moscow.
 - **The weather is the one of now**, from Open-Meteo: clouds as real shapes in the air, 3 kinds of rain, snow, fog, hail and lightning. The wind blows to its real side, and moves plants, water, smoke and clouds together.
 - **When the weather service does not answer**, the sky has the usual clouds of the month, and the title names no weather.
-- **The snow** is as deep as the weather service measures it.
+- **The snow** is as deep today as the weather service measures it. On the 3 days before and after, it goes over into the usual snow of the season.
 - **The seasons** follow the climate and the date of the place: Oslo gets 4, Istanbul a short winter, Singapore summer all year, Bamako a wet and a dry season. South of the equator they switch around.
 - **A change is soft:** clouds close the sky before the first drops fall, and leaves turn before they fall. With "reduce motion" in the system, it only fades.
 - **Sound**, soft and off at the start: wind, a lake, surf, a waterfall, rain, and a far thunder after a lightning. The lake park also has birds, ducks, bees, frogs, crickets and an owl. All are real recordings.
