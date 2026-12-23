@@ -6,7 +6,7 @@ The title, the menu, the keys and the values in the address. What the app shows:
 
 The time stands in the lower left corner, and under it the place and the weather. When a scene comes, its name takes the line of the place for 8 seconds. The first move, tap or key after a rest brings it back. Point at the time, tap it or Tab to it, and the seconds show. Click the place, with the small magnifier, to search a city. **Go to my location** in that box does the same as the round button. Beside the weather, or over the time on a small screen, stands at most one more line, and only when it has something to say.
 
-The page opens on the globe until it knows your location. After **Go to my location** it opens on the scene there.
+The page opens on the globe until it knows your location. The very first time, a line at the top says how to go to a city. It goes with your first press or key, and never comes back. After **Go to my location** it opens on the scene there.
 
 ## The round buttons
 

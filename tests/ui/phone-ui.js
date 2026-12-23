@@ -70,6 +70,36 @@ async function moveFingers(from, to) {
 
 const drag = (from, to) => moveFingers([from], [to]);
 
+describe("the hint of the first visit", () => {
+  const FIRST_VISIT = { viewport: PHONE.viewport, hasTouch: true, isMobile: true };
+
+  it("shows alone, goes with the first tap, and does not come back", async () => {
+    await openPage("", FIRST_VISIT);
+    await page.waitForSelector("#first-hint");
+    assert.match(await page.textContent("#first-hint"), /^Tap a city, or the place name/);
+    assert.equal(await page.isVisible("#rotate-hint"), false);
+    await page.touchscreen.tap(40, 200);
+    await page.waitForSelector("#first-hint", { state: "hidden" });
+    await page.keyboard.press("g");
+    await page.waitForSelector("#rotate-hint");
+    assert.equal(await page.isVisible("#first-hint"), false);
+    await page.goto(getServerUrl());
+    await page.waitForSelector("html.globe-shown");
+    await page.waitForTimeout(500);
+    assert.equal(await page.isVisible("#first-hint"), false);
+  });
+
+  it("says Click for a mouse, and is not there with a value in the address", async () => {
+    await openPage("");
+    await page.waitForSelector("#first-hint");
+    assert.match(await page.textContent("#first-hint"), /^Click a city/);
+    await openPage("?globe");
+    await page.waitForSelector("html.globe-shown");
+    await page.waitForTimeout(500);
+    assert.equal(await page.isVisible("#first-hint"), false);
+  });
+});
+
 describe("a swipe to the right", () => {
   it("does not go back to the page before", async () => {
     await openPage("?season=winter&hour=11", PHONE);

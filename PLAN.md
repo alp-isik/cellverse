@@ -51,7 +51,7 @@ One at a time, and only when it is as good as the rest.
 
 - **The name is Postcard Earth** (2026-12-22). Until version 1 goes live, the repo, the address and the package keep the name Cellverse.
 - **No people, no big animals, no game, no full 3D world** in version 1. The places are beautiful when they are empty, and one figure that walks wrong spoils the picture. A boat, a light in a window or a bird may stay when it holds as a film.
-- **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself.
+- **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself. The very first visit has one line that says how to go to a city, and the rotate hint waits for the first scene: never 2 hints at a time.
 - **The menu shows the app in 5 seconds:** scene, time, season and weather on one page, with no tabs, so a snowy night is 3 clicks. What few people use is behind More.
 - **The camera stands still.** One that follows the mouse makes people sick, and a slow drift did too little to be worth a row of the menu.
 - **The hour and the weather pick the scene of a city.** Arrows go through the others.
