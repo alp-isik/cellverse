@@ -70,9 +70,10 @@ export default {
       },
     },
   },
-  // The tests (npm test) run in jsdom, a browser-like page in Node, so the modules can load.
+  // The tests (npm test) run in plain Node. A file whose code needs a page says so in its first line, "@vitest-environment jsdom", and
+  // gets jsdom, a browser-like page in Node. That takes about half a second for each file.
   test: {
-    environment: "jsdom",
+    environment: "node",
     setupFiles: ["tests/setup.js"],
     include: ["tests/**/*.test.js"],
   },

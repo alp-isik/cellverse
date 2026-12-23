@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // How a painted view changes: the light, the weather and the season come softly, in the order of nature.
 
 import { describe, expect, it } from "vitest";

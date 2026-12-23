@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The time row of the menu: which button is lit.
 
 import fs from "node:fs";

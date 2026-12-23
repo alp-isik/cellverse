@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Which painted view a place gets: by its land, its climate and its size.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

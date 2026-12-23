@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The clock, the sun, the moon and the dark, against the real sky: the tables of the U.S. Naval Observatory
 // (almanac/usno-2026.js) and formulas that share nothing with the app (almanac/ephemeris.js).
 // A test with it.fails is a known fault: it passes while the fault is there. When the fault is gone it turns red. Then

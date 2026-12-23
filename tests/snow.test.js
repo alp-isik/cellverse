@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A long snowfall settles bit by bit, and starts again after it stopped.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

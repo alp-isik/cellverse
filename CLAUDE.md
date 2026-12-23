@@ -58,6 +58,7 @@ The commands:
 - `node tools/world-check/film.js` films a view and finds jumps.
 - `npm run format` before a commit: CI checks the format and the lint. Python tools: `ruff check tools` and `ruff format tools`.
 - Vitest finds no tests when the path starts with a small `c:`: go to the folder with a capital `C:`.
+- `npm test` runs in plain Node. "document is not defined" or "window is not defined" in a new test: its first line is `// @vitest-environment jsdom`.
 - `tests/setup.js` gives jsdom a stand-in canvas, and fails a test that asks a host other than localhost.
 
 ## Upkeep

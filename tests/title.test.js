@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The title in the lower left corner: its time, which letters it takes, and how dark its shade is. And the line of the day in the
 // menu.
 

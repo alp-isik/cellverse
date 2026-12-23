@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The seasons of each month come from the mean temperature of each month of the place.
 // The temperatures are 10-year means (2010-2019) from the Open-Meteo climate API.
 

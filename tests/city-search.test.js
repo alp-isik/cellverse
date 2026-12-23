@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The city search: Enter, the arrow keys, a slow ?city= link, the length of the name, and the way home.
 // city-search.js finds its elements when it loads, so each test puts the page's elements in first and
 // loads the files again (vi.resetModules).

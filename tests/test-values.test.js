@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The test values in the address: getTestValue keeps the parsed address, so it must still see every
 // change, from setTestValue and from any other change of the address.
 

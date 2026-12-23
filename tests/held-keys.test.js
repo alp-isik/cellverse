@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The keys of the page while a finger stays on them: the browser sends such a key again and again.
 
 import fs from "node:fs";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The place names, and which place counts as a big city.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

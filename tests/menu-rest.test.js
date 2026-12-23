@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The menu closes by itself when nobody uses it, and not under somebody who reads in it.
 
 import fs from "node:fs";

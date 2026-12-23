@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The one extra line of the title: which of its parts shows.
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

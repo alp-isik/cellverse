@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Work that is done again after a failure.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

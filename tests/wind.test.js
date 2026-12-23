@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The wind of ?wind= in the address: a real number of km/h counts, and anything else leaves the wind of the weather.
 
 import { afterEach, describe, expect, it } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // What a painted view gets from the real world: the weather.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

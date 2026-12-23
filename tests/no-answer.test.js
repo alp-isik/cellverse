@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A service or a file that takes the request and never answers: the page gives up after a while, says so where the visitor
 // waits for it, and asks again.
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The painted globe when the graphics card does not play along.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

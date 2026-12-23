@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The water near the exact place from OpenStreetMap (osm-water.js): which tags count, and the
 // distances and areas from an Overpass answer.
 

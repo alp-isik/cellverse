@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Every weather that the service can send, and the picture it gives. The codes: the WMO table in the docs of Open-Meteo
 // (https://open-meteo.com/en/docs).
 

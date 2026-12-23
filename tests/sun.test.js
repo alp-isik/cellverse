@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Sunrise and sunset, the height and path of the sun, and the sky they give.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

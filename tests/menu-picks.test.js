@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // What a visitor picks in the menu, and what is left of it after the page loads again.
 
 import fs from "node:fs";

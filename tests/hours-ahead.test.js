@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // "10 hours ahead of you" in the title.
 
 import { beforeEach, expect, it, vi } from "vitest";

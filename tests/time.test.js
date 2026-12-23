@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The shown time zone of a searched city: its offset from UTC, also in summer time, and the hours the
 // clock shows there. The tests give the same answer on any computer, whatever its own time zone.
 // Also the world clock, which follows the day speed of the panel.

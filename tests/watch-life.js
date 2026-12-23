@@ -21,15 +21,20 @@ export function watchLife(
   { makeLife, list, art },
   { clock, minutes, step, day = 0, days = 1, dusk = 20, night, season, weather, ...now },
 ) {
-  const drawn = [];
+  let drawn = [];
   const count = { glows: 0, lines: 0 };
   const life = makeLife({
     stage: {
       ...makeStage(list.pieces),
-      add: ({ piece, ...sprite }) =>
+      add: (sprite) => {
+        const { piece, mode } = sprite;
+        if (mode === MODE.shadow || mode === MODE.mirror) {
+          return;
+        }
         drawn.push(
-          piece.isPuppet ? { ...sprite, piece: piece.who, act: piece.act } : { ...sprite, piece },
-        ),
+          piece.isPuppet ? { ...sprite, piece: piece.who, act: piece.act } : { ...sprite },
+        );
+      },
       // The joints of a puppet are worked out, but not its skin.
       makePuppet: (draw) => {
         draw({ add: () => {}, addNet: () => {}, addLine: () => {} });
@@ -46,7 +51,7 @@ export function watchLife(
   let info;
   for (let today = day; today < day + days; today++) {
     for (let seconds = 0; seconds < minutes * 60; seconds += step) {
-      drawn.length = 0;
+      drawn = [];
       const hour = clock + seconds / 3600;
       const dark = night ?? (hour < 5 || hour > dusk ? 1 : 0);
       info = life.draw({
@@ -72,7 +77,7 @@ export function watchLife(
         shows: () => true,
         ...now,
       });
-      moments.push(drawn.filter(({ mode }) => mode !== MODE.shadow && mode !== MODE.mirror));
+      moments.push(drawn);
     }
   }
   return { moments, ...count, ...info };

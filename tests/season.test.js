@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The season the page shows, and the scenes of the world for the shown place: one scene for each season
 // it has, and more summer scenes for a place with summer all year.
 

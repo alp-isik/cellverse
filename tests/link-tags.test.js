@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // What people and search engines see of a link to the page: the tags in index.html, and the page for a wrong address
 // (public/404.html). The address stands in several places, so they are checked against the link in the README.
 

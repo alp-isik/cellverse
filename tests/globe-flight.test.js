@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The way from the globe into a place, when the visitor picks another one while it runs.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

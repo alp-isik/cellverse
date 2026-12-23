@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A page that loses its network: what it shows until the network is back, and that all comes by itself then.
 
 import fs from "node:fs";

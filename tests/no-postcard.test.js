@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // "No postcard of Berlin yet. This is its real sky." in the title: where it stands, and what it says.
 
 import fs from "node:fs";

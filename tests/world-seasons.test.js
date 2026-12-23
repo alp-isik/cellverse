@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The seasons of 42 cities on both sides of the equator, against the meteorological seasons: summer is June to August in the
 // north and December to February in the south. The page reads its own files of the climate.
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Who rests in the painted views, and that nobody of them shows.
 
 import { afterEach, describe, expect, it } from "vitest";

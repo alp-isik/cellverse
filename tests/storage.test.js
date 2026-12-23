@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The values the page saves in the browser's storage and reads back.
 
 import { afterEach, describe, expect, it } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The quality of the paintings: what the visitor picked, what the address says, and an old save that also held a camera.
 
 import fs from "node:fs";

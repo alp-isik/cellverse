@@ -37,7 +37,8 @@ export async function goTo(name) {
     isClimateFileRead(latitude, longitude) &&
     getOpenSeaAt(latitude, longitude) !== null;
   while (!isRead()) {
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    // Not a timer: on Windows the shortest one takes 15 ms.
+    await new Promise(setImmediate);
   }
   return { latitude, longitude, temperatures: getMonthTemperaturesAt(latitude, longitude) };
 }

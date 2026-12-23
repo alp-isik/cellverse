@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The land facts of a place: which block file and cell hold it, and what the bytes mean.
 
 import { describe, expect, it } from "vitest";

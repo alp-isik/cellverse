@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The sound of a place: who can be heard when, which recordings a view plays, and the thunder.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

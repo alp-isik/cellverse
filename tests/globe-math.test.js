@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The Globe view: points of the Earth on the screen and back, the sun point, and the turn of the view
 // with the page time.
 

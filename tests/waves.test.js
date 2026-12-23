@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // How open the sea is at real places, from the files of the page: only an ocean has big waves.
 
 import { existsSync, readFileSync } from "node:fs";

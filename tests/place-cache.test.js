@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The answers of an API for each place, kept for the visit, with the wait after a failed request.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

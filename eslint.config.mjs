@@ -19,7 +19,7 @@ export default [
     languageOptions: { sourceType: "script", globals: globals.browser },
   },
 
-  // The unit tests run in Node with jsdom, so they have both.
+  // The unit tests run in Node, some of them with jsdom, so they have both.
   {
     files: ["tests/**/*.js"],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },

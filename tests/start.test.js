@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // What the page asks for before the app is there: the files that its first picture needs, and nothing else.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The icons and the words of the weather: every kind that the app can show has both, and the menu says the same words.
 
 import { readFileSync } from "node:fs";

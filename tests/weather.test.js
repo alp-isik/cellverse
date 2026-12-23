@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The real weather: it asks again after a minute when the request fails, it shows only the weather of
 // the place that shows now, and the test temperature in the address.
 

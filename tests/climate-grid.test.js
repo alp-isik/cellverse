@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The offline climate grid: reading a point from the bytes of a file, the height correction, the
 // nearest point, and the way back to Open-Meteo where the grid has no file. The byte layout is the one
 // in tools/climate/README.md.

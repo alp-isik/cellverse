@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Which view of a city shows: the rule by the light and the weather, tried with real weeks of London.
 
 import { beforeAll, describe, expect, it } from "vitest";

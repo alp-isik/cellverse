@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A city has one place, one scene and one weather, whichever way you come to it: the search, a shared link or its button on the
 // globe.
 

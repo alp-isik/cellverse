@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The link that shares a place, and the place that it opens.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

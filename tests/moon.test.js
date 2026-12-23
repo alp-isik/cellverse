@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The moon phase from the date, and how much of the moon is lit.
 
 import { describe, expect, it } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The loading of a painting when the browser takes the graphics card away.
 
 import { afterEach, describe, expect, it, vi } from "vitest";

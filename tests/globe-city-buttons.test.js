@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The cities on the globe: which ones are there, and what a click with the keyboard or the mouse does with the focus.
 
 import fs from "node:fs";

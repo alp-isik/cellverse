@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // "Go to my location": the question to the browser, and what the page shows until its answer.
 
 import fs from "node:fs";

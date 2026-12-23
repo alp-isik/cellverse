@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Which scene shows: the one of the season, and in a tour each one in turn. For a visitor who asked the system for less motion
 // (prefers-reduced-motion), a tour from the address waits.
 

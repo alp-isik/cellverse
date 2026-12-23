@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The place the page shows: the name of the visitor's own place, and the location the browser gives.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

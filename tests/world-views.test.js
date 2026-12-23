@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Which painted view the real places of almanac/cities.js get, against the land that is there.
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";

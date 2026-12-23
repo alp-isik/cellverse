@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A very long place name is cut, so it stays readable on a phone.
 
 import { describe, expect, it } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // What happens in the view of Oslo from Ekeberg, and when: the lights of the homes and offices, the boats, the snow of a
 // spring, and where the moon stands.
 
