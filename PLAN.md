@@ -50,6 +50,7 @@ One at a time, and only when it is as good as the rest.
 - **The name is Postcard Earth** (2026-12-22), also of the repo, the address and the package (2026-12-23), and no longer only from version 1 on: two names at the same time confuse people. The old address, `/cellverse/`, is gone on purpose, with no page that forwards it.
 - **The icon is a postage stamp with the Earth on it** (2026-12-23): it says the name in one picture, and it is clear at 32 pixels. It is the same in the tab, on a phone and at every hour: half of its globe is day and half is night already.
 - **No people, no big animals, no game, no full 3D world** in version 1. The places are beautiful when they are empty, and one figure that walks wrong spoils the picture. A boat, a light in a window or a bird may stay when it holds as a film.
+- **No edit mode for visitors.** There was one to move trees, and nobody needed it.
 - **The page is a wallpaper first:** a small title, round buttons that fade out, and one menu that is closed at the start and hides itself. The very first visit has one line that says how to go to a city, and the rotate hint waits for the first scene: never 2 hints at a time.
 - **The menu shows the app in 5 seconds:** scene, time, season and weather on one page, with no tabs, so a snowy night is 3 clicks. What few people use is behind More.
 - **The camera stands still.** One that follows the mouse makes people sick, and a slow drift did too little to be worth a row of the menu.
