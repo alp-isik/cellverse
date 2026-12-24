@@ -63,6 +63,6 @@ The commands:
 
 ## Upkeep
 
-- **Devlog:** the newest day on top, one entry for a day or a theme: a title a person understands, 1 to 3 short lines on what changed for the visitor, and one small picture only when the look changed (`devlog/images/`, named after what it shows).
+- **Devlog:** a short story of the road, oldest chapter first, 60 lines at most. A new chapter only for a new look, a new direction or going live: 2 to 5 sentences, and one picture when the app looks really different (`devlog/images/`, named after what it shows). Small fixes stay in git.
 - **Plan:** open work only. A done item goes.
 - **This repo is public:** only the product goes in it.
