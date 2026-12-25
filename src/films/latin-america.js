@@ -101,7 +101,7 @@ export const LATIN_AMERICA = [
     zone: "America/St_Barthelemy",
     youtube: "zaXzE6ZJAE8",
     by: "St-Barth LiveCam",
-    isGoodAtNight: false,
+    isGoodAtNight: true,
   },
   {
     id: "live-cinnamon-bay",

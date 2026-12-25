@@ -34,6 +34,19 @@ export const NORTH_AMERICA = [
     isGoodAtNight: false,
   },
   {
+    // Its owner keeps the exact spot secret, so the dot stands in the middle of the islands.
+    id: "live-lower-keys",
+    before: "in the",
+    name: "Lower Florida Keys",
+    spot: "Snappers and sharks under a dock, Florida",
+    latitude: 24.68,
+    longitude: -81.4,
+    zone: "America/New_York",
+    youtube: "qi0mY6zVQnY",
+    by: "Viva The Keys",
+    isGoodAtNight: false,
+  },
+  {
     id: "live-galveston",
     name: "Galveston",
     spot: "King penguins in the aquarium, Texas",
@@ -42,7 +55,7 @@ export const NORTH_AMERICA = [
     zone: "America/Chicago",
     youtube: "HHp4rjhJsWI",
     by: "Moody Gardens",
-    isGoodAtNight: false,
+    isGoodAtNight: true,
   },
   {
     id: "live-waikiki",
