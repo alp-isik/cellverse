@@ -1,17 +1,20 @@
 // The hand on the globe, with a page that only passes events on.
 import { beforeEach, expect, test, vi } from "vitest";
 import { addHands } from "../src/globe/hands.js";
+import { toHalfTurn } from "../src/globe/sphere.js";
 import { createView } from "../src/globe/view.js";
 
 let canvas;
 let view;
 let events;
+let frame;
+let isCalm;
 
 beforeEach(() => {
   canvas = Object.assign(new EventTarget(), {
     setPointerCapture() {},
-    classList: { add() {}, remove() {} },
   });
+  isCalm = false;
   const flights = createView({ latitude: 0, longitude: 0, distance: 3 });
   flights.setFarthest(4);
   view = flights.view;
@@ -22,14 +25,15 @@ beforeEach(() => {
     pick: () => null,
     placeCamera() {},
     requestDraw() {},
-    onFrame() {},
+    onFrame: (next) => (frame = next),
     moveTo: flights.moveTo,
   };
-  addHands(canvas, globe, events, () => true);
+  addHands(canvas, globe, events, () => isCalm);
 });
 
-function send(type, pointerId, clientX, clientY = 0) {
+function send(type, pointerId, clientX, clientY = 0, atMs = 0) {
   const event = Object.assign(new Event(type), { pointerId, clientX, clientY, button: 0 });
+  Object.defineProperty(event, "timeStamp", { value: atMs });
   canvas.dispatchEvent(event);
 }
 
@@ -63,4 +67,70 @@ test("a third finger does not make the globe jump", () => {
   send("pointerup", 3, 900);
   send("pointermove", 2, 500);
   expect(view.longitude).toBeCloseTo(0);
+});
+
+// A drag of 10 pixels in each frame of 10 ms, to the right.
+function drag(stepPixels = 10) {
+  send("pointerdown", 1, 0, 0, 1000);
+  for (let i = 1; i <= 10; i++) {
+    send("pointermove", 1, i * stepPixels, 0, 1000 + i * 10);
+  }
+}
+
+// Draws until nothing moves, and gives how long that took.
+function rest(startMs = 2000) {
+  frame(startMs);
+  for (let ms = startMs + 16; ms < startMs + 10000; ms += 16) {
+    if (!frame(ms)) {
+      return ms - startMs;
+    }
+  }
+  return Infinity;
+}
+
+test("a globe that is thrown turns on the same way, slower and slower, and comes to rest", () => {
+  drag();
+  const atLetGo = view.longitude;
+  send("pointerup", 1, 100, 0, 1105);
+  frame(2000);
+  const first = view.longitude;
+  frame(2100);
+  const second = view.longitude;
+  frame(2200);
+  expect(first).toBeLessThan(atLetGo);
+  expect(second - view.longitude).toBeLessThan(first - second);
+  expect(rest(2200)).toBeLessThan(3000);
+  // 1 pixel in each ms, and 0.1 degrees for each pixel: about 40 degrees farther.
+  expect(atLetGo - view.longitude).toBeGreaterThan(30);
+  expect(atLetGo - view.longitude).toBeLessThan(45);
+});
+
+test("no hand throws the globe around and around", () => {
+  drag(100);
+  const atLetGo = view.longitude;
+  send("pointerup", 1, 1000, 0, 1105);
+  rest();
+  expect(Math.abs(toHalfTurn(atLetGo - view.longitude))).toBeLessThan(130);
+});
+
+test("a hand that rests before it lets go throws nothing, and nobody is thrown who asked for less motion", () => {
+  drag();
+  send("pointerup", 1, 100, 0, 1400);
+  expect(frame(2000)).toBe(false);
+  isCalm = true;
+  drag();
+  send("pointerup", 1, 100, 0, 1105);
+  expect(frame(3000)).toBe(false);
+});
+
+test("a touch stops a globe that turns, and opens nothing", () => {
+  drag();
+  send("pointerup", 1, 100, 0, 1105);
+  frame(2000);
+  send("pointerdown", 1, 300, 0, 2010);
+  const atTouch = view.longitude;
+  send("pointerup", 1, 300, 0, 2050);
+  frame(2100);
+  expect(view.longitude).toBe(atTouch);
+  expect(events.press).not.toHaveBeenCalled();
 });

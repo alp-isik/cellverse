@@ -121,6 +121,7 @@ export function createCameraDots(globe, { all, points }, dotColor) {
       } else {
         uniforms.uPlus.value.set(...toSpherePoint(place.latitude, place.longitude));
       }
+      globe.requestDraw();
     },
   };
 }

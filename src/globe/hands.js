@@ -10,10 +10,15 @@ const ZOOM_SHARE = 0.25;
 const KEY_ZOOM = 1.25;
 const KEY_PIXELS = 60;
 const KEY_MS = 160;
-// After a drag the globe glides out, and stands still after about half a second.
-const GLIDE_MS = 110;
-const SLOWEST_GLIDE = 0.02;
-const HOLD_MS = 60;
+// A globe that is thrown turns on and comes to rest softly: after so many ms about a third of its speed is left.
+const GLIDE_MS = 400;
+// In pixels for each ms. A hand can throw no faster than this, and slower than the other the globe stands still.
+const FASTEST = 3;
+const SLOWEST = 0.012;
+// The speed of a throw comes from the last part of the drag. A hand that rests before it lets go throws nothing.
+const THROW_MS = 80;
+// Who stops a globe that turns so fast wants only that, and no camera.
+const CATCH_SPEED = 0.08;
 
 const KEYS = {
   ArrowLeft: { x: KEY_PIXELS, y: 0 },
@@ -25,7 +30,7 @@ const KEYS = {
   "-": { zoom: KEY_ZOOM },
 };
 
-// events: point(x, y) when the mouse or a key looks at a point of the window, leave() when none does any more,
+// events: point(x, y) when the mouse looks at a point of the window, pointWithKey(x, y) for a key, leave() when none does any more,
 // press(x, y) for a click, a tap or Enter.
 export function addHands(canvas, globe, events, isCalm) {
   const { view } = globe;
@@ -33,6 +38,8 @@ export function addHands(canvas, globe, events, isCalm) {
   let start = null;
   let pinch = null;
   let last = null;
+  // The last points of the drag.
+  let trail = [];
   let speed = { x: 0, y: 0 };
   let isGliding = false;
   let zoom = null;
@@ -75,11 +82,12 @@ export function addHands(canvas, globe, events, isCalm) {
     canvas.setPointerCapture(event.pointerId);
     const at = { x: event.clientX, y: event.clientY };
     fingers.set(event.pointerId, at);
+    const isCatch = isGliding && Math.hypot(speed.x, speed.y) > CATCH_SPEED;
     isGliding = false;
     zoom = null;
-    speed = { x: 0, y: 0 };
-    start = fingers.size === 1 ? at : null;
-    last = { ...at, ms: event.timeStamp };
+    start = fingers.size === 1 && !isCatch ? at : null;
+    last = at;
+    trail = [{ ...at, ms: event.timeStamp }];
     pinch = fingers.size === 2 ? getPinch() : null;
   });
 
@@ -105,31 +113,43 @@ export function addHands(canvas, globe, events, isCalm) {
     if (start !== null) {
       start = null;
       events.leave();
-      canvas.classList.add("is-held");
     }
-    const moved = { x: at.x - last.x, y: at.y - last.y };
-    const ms = Math.max(1, event.timeStamp - last.ms);
-    speed = { x: moved.x / ms, y: moved.y / ms };
-    last = { ...at, ms: event.timeStamp };
-    turn(moved);
+    turn({ x: at.x - last.x, y: at.y - last.y });
+    last = at;
+    trail = [...getFresh(event.timeStamp), { ...at, ms: event.timeStamp }];
   });
+
+  const getFresh = (nowMs) => trail.filter(({ ms }) => nowMs - ms < THROW_MS);
+
+  function throwGlobe(nowMs) {
+    const [first, ...rest] = getFresh(nowMs);
+    if (rest.length === 0) {
+      return;
+    }
+    const end = rest.at(-1);
+    const ms = Math.max(1, end.ms - first.ms);
+    const [x, y] = [(end.x - first.x) / ms, (end.y - first.y) / ms];
+    const share = Math.min(1, FASTEST / Math.hypot(x, y));
+    speed = { x: x * share, y: y * share };
+    isGliding = true;
+    globe.requestDraw();
+  }
 
   function letGo(event) {
     if (!fingers.delete(event.pointerId)) {
       return;
     }
-    canvas.classList.remove("is-held");
     if (pinch !== null) {
       // The finger that stays does not turn the globe with a jump.
       pinch = null;
-      last = { ...[...fingers.values()][0], ms: event.timeStamp };
+      last = [...fingers.values()][0];
+      trail = [];
       return;
     }
     if (start !== null && event.type === "pointerup") {
       events.press(event.clientX, event.clientY);
-    } else if (!isCalm() && event.timeStamp - last.ms < HOLD_MS) {
-      isGliding = true;
-      globe.requestDraw();
+    } else if (!isCalm()) {
+      throwGlobe(event.timeStamp);
     }
     start = null;
   }
@@ -170,7 +190,7 @@ export function addHands(canvas, globe, events, isCalm) {
       key.zoom === undefined
         ? getTurned(key)
         : { ...view, distance: 1 + (view.distance - 1) * key.zoom };
-    globe.flyTo(target, isCalm() ? 0 : KEY_MS).then(() => events.point(middle.x, middle.y));
+    globe.flyTo(target, isCalm() ? 0 : KEY_MS).then(() => events.pointWithKey(middle.x, middle.y));
   });
 
   let frameMs = 0;
@@ -182,7 +202,7 @@ export function addHands(canvas, globe, events, isCalm) {
       speed = { x: speed.x * share, y: speed.y * share };
       turn({ x: speed.x * ms, y: speed.y * ms });
       globe.placeCamera();
-      if (Math.hypot(speed.x, speed.y) < SLOWEST_GLIDE) {
+      if (Math.hypot(speed.x, speed.y) < SLOWEST) {
         isGliding = false;
       }
     }

@@ -87,6 +87,7 @@ function followAddress() {
   const camera = lists.cameras.findByAddress(id);
   if (camera !== null) {
     pointing.leave();
+    plus.putOn(null);
     cameraView.open(camera, howToGo);
   } else {
     cameraView.close();
@@ -195,6 +196,7 @@ addEventListener("keydown", (event) => {
     return;
   }
   if (cameraView.getCamera() === null) {
+    plus.putOn(null);
     showGlobeWords();
   } else {
     location.hash = "";
