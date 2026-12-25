@@ -1,4 +1,5 @@
-// Random numbers and soft noise for the programs of the graphics card.
+// What more than one program of the graphics card needs: the color of the empty sky, random numbers and soft noise.
+export const SKY_COLOR = "vec3(0.012, 0.016, 0.042)";
 export const NOISE = `
 float random(ivec3 at) {
   uvec3 q = uvec3(at + 32768) * uvec3(1597334677u, 3812015801u, 2798796415u);
