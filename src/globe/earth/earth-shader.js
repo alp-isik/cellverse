@@ -83,16 +83,19 @@ vec3 likeNasa(vec3 c, vec3 under, vec3 tone) {
   // Its deserts are so bright that they would lose their detail.
   land = mix(c, land * mix(vec3(1.0), vec3(1.04, 0.95, 0.93), smoothstep(0.02, 0.1, c.r - c.b)), max(0.3, smoothstep(0.3, 0.6, c.r)));
   land = max(land * 0.3, land + tone);
-  // The open sea has lighter parts with hard edges, where the satellite takes no pictures.
-  vec3 water = mix(min(c, OPEN_SEA), under, seaIn(under) * 0.85);
+  float sea = seaIn(under);
+  vec3 water = mix(min(c, OPEN_SEA), under, sea);
   // A dark forest is a bit blue too, but it has more red than a lake.
   float lake = smoothstep(0.02, 0.055, c.b - c.g) * smoothstep(0.55, 0.7, (c.b - c.r) / max(0.05, c.b));
-  float wet = max(lake, smoothstep(-0.01, 0.05, c.b - c.g) * seaIn(under)) * smoothstep(0.35, 0.2, c.g);
+  float wet = max(lake, smoothstep(-0.01, 0.05, c.b - c.g) * sea) * smoothstep(0.35, 0.2, c.g);
   vec3 all = mix(land, water, wet);
   // What is grey or white on the sea is a cloud or the shine of that day, cut off at the edge of a picture.
   float brightest = max(c.r, max(c.g, c.b));
   float grey = smoothstep(0.4, 0.2, (brightest - white) / max(0.05, brightest));
-  return mix(all, water, grey * seaIn(under));
+  // The deep sea of many days has patches, and an edge about 40 km from the coast. It is a bit more blue than red and green. An island
+  // is not, however small, and a reef or a bank has far more green than red.
+  float deep = smoothstep(0.0, 0.015, c.b - max(c.r, c.g)) * smoothstep(0.14, 0.09, c.g - c.r);
+  return mix(all, water, max(grey, deep) * sea);
 }
 
 // A picture of the pile with so many pixels. pixel: how much of the picture lies under one pixel of the screen. Where the picture is
