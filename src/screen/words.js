@@ -1,6 +1,7 @@
 // The words at the bottom of the page: what this is, or a place with its clock and its weather, and for a camera the age of its
 // picture. Everything has its room from the start, so nothing moves when an answer comes.
 import { KEEP_MS, getWeather } from "../data/weather.js";
+import { isFilm } from "../films/films.js";
 import { formatKm } from "../places/places.js";
 import { formatAge, formatTime } from "./clock.js";
 import { showCameraCredit } from "./credits.js";
@@ -142,7 +143,11 @@ export function showPlaceWords(place, spotText, { camera, km }) {
   const link = document.createElement("a");
   link.href = `#${camera.id}`;
   link.textContent = camera.name;
-  note.replaceChildren("Nearest camera: ", link, `, ${formatKm(km)} away.`);
+  note.replaceChildren(
+    isFilm(camera) ? "Nearest live video: " : "Nearest camera: ",
+    link,
+    `, ${formatKm(km)} away.`,
+  );
 }
 
 export function showPictureTime(nextPicture) {

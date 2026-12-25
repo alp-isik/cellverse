@@ -408,7 +408,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: none;
 }
 
-/* ---------- The row: the search and two buttons ---------- */
+/* ---------- The row: the search and the round buttons ---------- */
 
 #controls {
   position: relative;
@@ -676,7 +676,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 /* On a phone the search takes all the room that the buttons leave. */
 @media (width <= 40rem) {
   :root {
-    --search: calc(100vw - 2 * var(--side) - 3 * (var(--row) + 0.5rem));
+    --search: calc(100vw - 2 * var(--side) - 4 * (var(--row) + 0.5rem));
   }
 }
 
