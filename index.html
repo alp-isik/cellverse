@@ -45,16 +45,6 @@
       </a>
 
       <div id="panel">
-        <section id="words">
-          <h1 id="title" tabindex="-1">Meanwhile</h1>
-          <p id="hint" class="for-globe">
-            The Earth right now. Each <i></i> is a live camera, from Svalbard to the South Pole.
-          </p>
-          <p id="facts" class="for-place"><span id="clock"></span><span id="weather"></span></p>
-          <p id="picture-facts" class="for-place"><span id="spot"></span><span id="age"></span></p>
-          <p id="note" role="status"></p>
-        </section>
-
         <div id="controls">
           <search id="search">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -68,7 +58,7 @@
               aria-controls="search-results"
               aria-expanded="false"
               aria-autocomplete="list"
-              placeholder="City, country, camera"
+              placeholder="Search a place"
               autocomplete="off"
               autocapitalize="off"
               spellcheck="false"
@@ -94,6 +84,20 @@
             <span>Play tour</span>
           </button>
         </div>
+
+        <section id="words">
+          <div>
+            <h1 id="title" tabindex="-1">Meanwhile</h1>
+            <p id="spot" class="for-place"></p>
+          </div>
+          <div>
+            <p id="hint" class="for-globe">
+              <span>The Earth right now.</span> <span>Each <i></i> is a live camera.</span>
+            </p>
+            <p id="facts" class="for-place"></p>
+            <p id="note" role="status"></p>
+          </div>
+        </section>
       </div>
 
       <div id="corner">

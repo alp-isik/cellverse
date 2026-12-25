@@ -13,7 +13,7 @@ const MOST_PIXELS = 2;
 // On a window that is higher than wide, the Earth stands so much of the height above the middle, and higher where the words and
 // buttons under it need the room.
 const LIFT_SHARE = 0.07;
-const WORDS_PIXELS = 305;
+const WORDS_PIXELS = 215;
 
 const EARTH = new Sphere(new Vector3(), 1);
 

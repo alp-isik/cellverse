@@ -28,7 +28,7 @@ const getTime = ({ takenAtMs, loadedAtMs }) => takenAtMs ?? loadedAtMs;
 // So a screen reader says where we are. Who presses random or tour stays on that button, to press it again, and who types in the
 // search while the tour goes on keeps typing.
 function moveFocus(element) {
-  if (document.activeElement.closest("#controls, #search-line:not([hidden])") === null) {
+  if (document.activeElement.closest("#controls") === null) {
     element.focus();
   }
 }
@@ -145,7 +145,7 @@ export function createCameraView(globe, isCalm) {
         isFullAnswered = true;
         hasFailed = true;
         clear();
-        showNote("This camera sends no picture right now. It is asked again each minute.");
+        showNote("No picture right now. It is asked again each minute.");
       }
     }
   }
