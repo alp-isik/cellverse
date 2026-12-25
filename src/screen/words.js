@@ -1,6 +1,6 @@
 // The words at the bottom of the page: what this is, or a place with its clock and its weather, and for a camera the age of its
 // picture. Everything has its room from the start, so nothing moves when an answer comes.
-import { getWeather } from "../data/weather.js";
+import { KEEP_MS, getWeather } from "../data/weather.js";
 import { formatKm } from "../places/places.js";
 import { formatAge, formatTime } from "./clock.js";
 import { showCameraCredit } from "./credits.js";
@@ -23,6 +23,7 @@ const OLD_MS = 2 * HOUR_MS;
 let here = null;
 // { takenAtMs, loadedAtMs } of the picture on the screen.
 let picture = null;
+let weatherAskedAtMs = 0;
 
 // "in Rovaniemi", or "at Kilauea" for a camera that has its own word.
 export const nameHere = ({ before = "in", name }) => `${before} ${name}`;
@@ -45,12 +46,24 @@ function getAgeText(now) {
   return `${old} ${formatAge(now - takenAtMs)}`;
 }
 
-// Runs each second.
+async function showWeather() {
+  const place = here;
+  weatherAskedAtMs = Date.now();
+  const answer = await getWeather(place);
+  if (here === place) {
+    setText(weather, answer === null ? "" : `${answer.temperature} ${answer.words}`);
+  }
+}
+
+// Runs each second. Who stays for hours sees the weather of now too.
 export function updateWords() {
   if (here !== null) {
     const now = new Date();
     setText(clock, formatTime(now, here.zone));
     setText(age, getAgeText(now.getTime()));
+    if (!document.hidden && now.getTime() - weatherAskedAtMs >= KEEP_MS) {
+      showWeather();
+    }
   }
 }
 
@@ -66,7 +79,7 @@ export function showGlobeWords() {
   showNote("");
 }
 
-async function showHere(place, spotText) {
+function showHere(place, spotText) {
   here = place;
   picture = null;
   setText(title, `Meanwhile ${nameHere(place)}`);
@@ -74,11 +87,8 @@ async function showHere(place, spotText) {
   setText(spot, spotText);
   setText(weather, "");
   showNote("");
+  showWeather();
   updateWords();
-  const answer = await getWeather(place);
-  if (here === place && answer !== null) {
-    setText(weather, `${answer.temperature} ${answer.words}`);
-  }
 }
 
 export function showCameraWords(camera) {

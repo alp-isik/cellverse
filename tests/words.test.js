@@ -1,0 +1,82 @@
+// The clock and the weather of someone who stays for hours, in the words of a camera and next to a mouse that rests.
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+
+const HILO = { name: "Hilo", latitude: 19.7, longitude: -155.1, zone: "Pacific/Honolulu" };
+const CAMERA = { ...HILO, spot: "Hawaii", source: {} };
+const HOUR_MS = 60 * 60 * 1000;
+const elements = new Map();
+let degrees;
+
+function makeElement() {
+  const spans = [];
+  return {
+    textContent: "",
+    style: {},
+    classList: { add() {}, remove() {}, toggle() {} },
+    querySelectorAll() {
+      if (spans.length === 0) {
+        spans.push(makeElement(), makeElement(), makeElement());
+      }
+      return spans;
+    },
+  };
+}
+
+function get(id) {
+  if (!elements.has(id)) {
+    elements.set(id, makeElement());
+  }
+  return elements.get(id);
+}
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.useFakeTimers({ now: Date.parse("2026-12-25T12:00:00Z") });
+  elements.clear();
+  vi.stubGlobal("document", { getElementById: get, body: makeElement(), hidden: false });
+  degrees = 19;
+  const answer = () => ({ current: { temperature_2m: degrees, weather_code: 3 } });
+  vi.stubGlobal("fetch", async () => {
+    if (degrees === null) {
+      throw new Error("no line");
+    }
+    return Response.json(answer());
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+test("the weather of a camera is asked again, and an old one goes when no new one comes", async () => {
+  const { showCameraWords, updateWords } = await import("../src/screen/words.js");
+  showCameraWords(CAMERA);
+  await vi.advanceTimersByTimeAsync(100);
+  expect(get("weather").textContent).toBe("19° cloudy");
+  for (const [next, text] of [
+    [7, "7° cloudy"],
+    [null, ""],
+  ]) {
+    degrees = next;
+    await vi.advanceTimersByTimeAsync(HOUR_MS);
+    updateWords();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(get("weather").textContent).toBe(text);
+  }
+});
+
+test("the label of a place keeps the time and the temperature of now", async () => {
+  const { showLabel, updateLabel } = await import("../src/screen/place-label.js");
+  const [, time, temperature] = get("place-label").querySelectorAll();
+  showLabel(HILO, "Hilo", { x: 0, y: 0 }, 1000);
+  await vi.advanceTimersByTimeAsync(300);
+  const before = time.textContent;
+  expect(temperature.textContent).toBe("19°");
+  degrees = 7;
+  await vi.advanceTimersByTimeAsync(HOUR_MS);
+  updateLabel();
+  await vi.advanceTimersByTimeAsync(100);
+  expect(time.textContent).not.toBe(before);
+  expect(temperature.textContent).toBe("7°");
+});

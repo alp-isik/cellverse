@@ -2,7 +2,7 @@
 const SERVICE = "https://api.open-meteo.com/v1/forecast";
 const ANSWER_MS = 15000;
 // The service has a new answer each 15 minutes.
-const KEEP_MS = 15 * 60 * 1000;
+export const KEEP_MS = 15 * 60 * 1000;
 
 // The numbers of the World Meteorological Organization, each group with its last number.
 const WORDS = [
