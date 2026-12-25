@@ -1,5 +1,5 @@
-// Cameras: Hawaii, New Zealand, Australia and the islands between them.
-import { HAWAII, GEONET, PHENOCAM, getVolcanoPictures, getPhenoCamPictures } from "./sources.js";
+// Cameras: Hawaii, New Zealand and the islands between them.
+import { HAWAII, GEONET, getVolcanoPictures } from "./sources.js";
 
 export const CAMERAS_OF_THE_PACIFIC = [
   {
@@ -58,20 +58,6 @@ export const CAMERAS_OF_THE_PACIFIC = [
     ...getVolcanoPictures("mauna-loa-ml-cam"),
     source: HAWAII,
     focus: 0.4,
-    isGood: true,
-    isGoodAtNight: false,
-  },
-  {
-    id: "kohala",
-    name: "Kohala",
-    spot: "The grassland in the north of Hawaii",
-    latitude: 20.1117,
-    longitude: -155.8151,
-    zone: "Pacific/Honolulu",
-    ...getPhenoCamPictures("hwmo5"),
-    source: PHENOCAM,
-    crop: { top: 9 },
-    focus: 0.5,
     isGood: true,
     isGoodAtNight: false,
   },
@@ -158,20 +144,6 @@ export const CAMERAS_OF_THE_PACIFIC = [
     crop: { bottom: 7 },
     focus: 0.55,
     isGood: true,
-    isGoodAtNight: false,
-  },
-  {
-    id: "silver-plains",
-    name: "Silver Plains",
-    spot: "The highland of Tasmania, Australia",
-    latitude: -42.0912,
-    longitude: 147.0871,
-    zone: "Australia/Hobart",
-    ...getPhenoCamPictures("silverplains"),
-    source: PHENOCAM,
-    crop: { top: 9 },
-    focus: 0.6,
-    isGood: false,
     isGoodAtNight: false,
   },
 ];
