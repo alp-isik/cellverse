@@ -14,7 +14,7 @@
 //   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright.
 //   isWhole: true when the source asks that its picture always shows whole. Then it never fills the window by losing an edge.
 //   page: the web page of this camera, when the source asks that a click on the picture opens it. The credit goes there too.
-//   everyMinutes: how often the source takes a new picture, when that is less often than every 10 minutes. It is not asked more often.
+//   everyMinutes: { day, night }, how often the source takes a new picture, when its terms count that. It is not asked more often.
 //   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
 import { findNearest, toPoints } from "../globe/sphere.js";
 import { getSunHeight } from "../globe/sun.js";

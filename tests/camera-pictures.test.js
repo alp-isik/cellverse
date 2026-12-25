@@ -45,18 +45,27 @@ test("a picture that the page may only show has no time, and is never an old cop
   expect(picture.address).toMatch(/^https:\/\/a\.example\/now\.jpg\?take=1&at=\d+$/);
 });
 
-test("a picture that changes every 30 minutes keeps its address as long, so the source sends it once", async () => {
+test("a picture keeps its address until the next one is there, longer in the dark, so the source sends it once", async () => {
   vi.useFakeTimers();
-  const camera = { fullPicture: "https://a.example/now.jpg", isImageOnly: true, everyMinutes: 30 };
+  const camera = {
+    fullPicture: "https://a.example/now.jpg",
+    isImageOnly: true,
+    latitude: 47,
+    longitude: 11,
+    everyMinutes: { day: 10, night: 30 },
+  };
   const ask = async (time) => {
     vi.setSystemTime(new Date(`2026-12-25T${time}Z`));
     const picture = pictures.getNewPicture(camera);
     await vi.advanceTimersByTimeAsync(10);
     return (await picture).address;
   };
-  const first = await ask("10:06:00");
-  expect(await ask("10:34:00")).toBe(first);
-  expect(await ask("10:36:00")).not.toBe(first);
+  const atNoon = await ask("11:06:00");
+  expect(await ask("11:14:00")).toBe(atNoon);
+  expect(await ask("11:16:00")).not.toBe(atNoon);
+  const atNight = await ask("20:06:00");
+  expect(await ask("20:34:00")).toBe(atNight);
+  expect(await ask("20:36:00")).not.toBe(atNight);
   vi.useRealTimers();
 });
 

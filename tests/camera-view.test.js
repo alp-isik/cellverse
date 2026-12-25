@@ -150,15 +150,15 @@ test("a camera that is still on its way is not asked twice", async () => {
   expect(pictures.getNewPicture).not.toHaveBeenCalled();
 });
 
-test("a camera with a new picture every 30 minutes is asked again only after 30 minutes", async () => {
-  vi.useFakeTimers();
+test("a camera with a new picture every 30 minutes in the dark is asked again only after 30 minutes", async () => {
+  vi.useFakeTimers({ now: new Date("2026-12-25T20:00:00Z") });
   vi.stubGlobal("Image", ReadyImage);
   pictures.getFullPicture.mockResolvedValue({
     address: "https://a.example/now.jpg",
     takenAtMs: null,
     loadedAtMs: Date.now(),
   });
-  cameraView.open({ ...CAMERA, everyMinutes: 30 }, AT_ONCE);
+  cameraView.open({ ...CAMERA, everyMinutes: { day: 10, night: 30 } }, AT_ONCE);
   await vi.advanceTimersByTimeAsync(29 * 60_000);
   await cameraView.renew();
   expect(pictures.getNewPicture).not.toHaveBeenCalled();

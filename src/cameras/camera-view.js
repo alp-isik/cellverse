@@ -3,6 +3,7 @@
 import { getFullPicture, getNewPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { showPictureLink } from "../screen/picture-link.js";
 import { isFilm } from "../films/films.js";
+import { getMinutesNow } from "./rhythm.js";
 import {
   nameHere,
   showCameraWords,
@@ -195,7 +196,8 @@ export function createCameraView(globe, isCalm, films) {
     if (hasFailed) {
       return now - askedAtMs >= RETRY_MS;
     }
-    const renewAgeMs = Math.max(RENEW_AGE_MS, (camera.everyMinutes ?? 0) * MINUTE_MS);
+    const minutes = getMinutesNow(camera, new Date(now)) ?? 0;
+    const renewAgeMs = Math.max(RENEW_AGE_MS, minutes * MINUTE_MS);
     const isOld = shown !== null && now - getTime(shown) >= renewAgeMs;
     return isOld && now - askedAtMs >= RENEW_WAIT_MS;
   }
