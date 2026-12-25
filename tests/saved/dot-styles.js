@@ -3,7 +3,7 @@ import { DOT_STYLE as OF_THE_APP } from "../../src/globe/dot-style.js?real";
 
 export { SPREAD } from "../../src/globe/dot-style.js?real";
 
-const HEAD = "vec4 dotAt(float away, float pixel, float day, vec3 tint) {";
+const HEAD = "vec4 dotAt(float away, float pixel, float day, float glow, vec3 tint) {";
 
 const STYLES = {
   1: OF_THE_APP,
@@ -17,7 +17,7 @@ const STYLES = {
 }`,
   // Only a soft pool of light on the ground, brighter in the middle.
   3: `${HEAD}
-  float pool = exp(-away * away * 0.75) + 0.3 * pow(max(0.0, 1.0 - away / 4.5), 2.0);
+  float pool = exp(-away * away * 0.75) + 0.3 * glow * pow(max(0.0, 1.0 - away / 4.5), 2.0);
   vec4 light = vec4(tint, 1.0) * min(1.0, pool);
   light.a *= mix(0.6, 1.0, day);
   return light;
@@ -27,7 +27,7 @@ const STYLES = {
   float bead = 1.0 - smoothstep(1.0 - 0.6 * pixel, 1.0 + 0.6 * pixel, away);
   vec3 heart = mix(tint, vec3(1.0), 0.45 * (1.0 - smoothstep(0.0, 0.75, away)));
   float seam = 0.5 * (1.0 - smoothstep(1.0, 1.7, away));
-  float halo = pow(max(0.0, 1.0 - away / 4.5), 2.4) * smoothstep(1.0, 1.9, away);
+  float halo = glow * pow(max(0.0, 1.0 - away / mix(2.4, 4.5, glow)), 2.4) * smoothstep(1.0, 1.9, away);
   vec4 ground = vec4(tint, mix(0.3, 1.0, day)) * halo * mix(0.5, 0.45, day);
   ground = ground * (1.0 - seam) + vec4(0.0, 0.0, 0.0, seam);
   return mix(ground, vec4(heart, 1.0), bead);

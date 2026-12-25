@@ -30,3 +30,23 @@ export function getGaps(points, isFirst) {
   }
   return gaps;
 }
+
+// How far each dot is from the nearest one that is drawn, when only gaps larger than leastGap are. Gives getRoom(index, leastGap).
+export function createRooms(points, gaps) {
+  const byGap = [...gaps.keys()].sort((a, b) => gaps[b] - gaps[a]);
+  // For each dot: the others that become its nearest one, in the order in which they come.
+  const steps = Array.from(gaps, (_, i) => {
+    const [x, y, z] = points.subarray(i * 3, i * 3 + 3);
+    let nearest = ALONE;
+    const found = [];
+    for (const j of byGap) {
+      const away = Math.hypot(points[j * 3] - x, points[j * 3 + 1] - y, points[j * 3 + 2] - z);
+      if (j !== i && away < nearest) {
+        nearest = away;
+        found.push({ gap: gaps[j], away });
+      }
+    }
+    return found.reverse();
+  });
+  return (index, leastGap) => steps[index].find(({ gap }) => gap > leastGap)?.away ?? ALONE;
+}

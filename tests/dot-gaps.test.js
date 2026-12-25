@@ -1,6 +1,6 @@
 // Which dots have room, checked with places whose way apart is known.
 import { expect, test } from "vitest";
-import { getGaps } from "../src/globe/dot-gaps.js";
+import { createRooms, getGaps } from "../src/globe/dot-gaps.js";
 import { toPoints } from "../src/globe/sphere.js";
 
 const at = (longitude) => ({ latitude: 0, longitude });
@@ -29,4 +29,14 @@ test("the dots that show from any height are never closer than the gap", () => {
 test("two cameras at the same place: one of them has a dot", () => {
   const gaps = getGaps(toPoints([at(10), at(10)]), [0, 0]);
   expect([...gaps].sort()).toEqual([0, 9]);
+});
+
+test("a dot has as much room as the nearest dot that is drawn leaves it", () => {
+  const points = Float32Array.from([1, 0, 0, 1, 0.5, 0, 1, 0.1, 0]);
+  const gaps = getGaps(points, [1, 1, 0]);
+  const getRoom = createRooms(points, gaps);
+  // From far the small dot in between is not drawn.
+  expect(getRoom(0, 0.2)).toBeCloseTo(0.5);
+  expect(getRoom(0, 0.05)).toBeCloseTo(0.1);
+  expect(getRoom(1, 0.05)).toBeCloseTo(0.4);
 });
