@@ -6,7 +6,6 @@
 
 **First, the second round on the globe page:**
 
-- The screen of a game: after 10 seconds with no input everything goes away softly, only the place with its clock and UTC stay. Any input brings it back at once. A bit of leg room, so it never annoys.
 - The number of cameras in the right corner, counted from the list: "733 live cameras in 24 countries". Only on the globe. Is it too much with 4 lines, the sun line goes to About.
 - Saved cameras: a star in a camera (also the S key), "Saved" with its number in the row, a panel with picture, place and local time, Undo, a dot with a thin light ring, and "Play these" for a tour of 2 or more. Only in the browser of the visitor. Why: people come back to the places they like.
 - A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
@@ -38,7 +37,7 @@
 - **What makes it fast:** a small Earth first, then the fine one, then the clouds. The small picture of a camera first, soft, and the full one in its place. The picture of a dot loads when the mouse rests on it (one camera, never more), and the next camera of random and the tour waits ready. The flight hides the loading and never makes a ready picture wait.
 - **A camera is plain data, the same for every source** (`src/cameras/cameras.js`): its place, its two pictures, its credit, and an optional crop. Why: the camera view needs no special case for a source.
 - **Every picture fills the screen, also a small one.** The crop takes away only a loud bar or badge at the edge, a tenth of the picture at most, and the credit then says "cropped". A small, quiet logo or date stays. Nothing inside a picture is painted over. Why: it must stay real, and keep its detail.
-- **The age of a picture always shows, and never a guess.** Fintraffic, USGS, ESO and NOAA send the time. A picture of theirs without one is not shown, because the grey card for a broken camera has none. The other sources do not tell the time, or do not let the page read it (`isImageOnly`): there the line says when the picture was loaded, and "Time taken: unknown."
+- **The age of a picture always shows, and never a guess.** Fintraffic, USGS, ESO and NOAA send the time. A picture of theirs without one is not shown, because the grey card for a broken camera has none. The other sources do not tell the time, or do not let the page read it (`isImageOnly`): there the line says when the picture was loaded, and "age unknown".
 - **A source that lets a page show a picture but not read it (no CORS) shows as a plain image,** when its terms allow that. No server of our own fetches it in between. Why: that would go around the choice of the source.
 - **A source with a new address for each picture** (Japan) has a page that names the newest one, and lets other pages read it. The app reads that page first (`isNamedInPage`). Why: no server of our own is needed, and the time of the picture is known.
 - **The terms are read at the source before a camera comes in.** Left out:
@@ -70,6 +69,7 @@
 - **Only cameras that their owner publishes for reuse.** Never a list of found private cameras.
 - **The Earth turns by itself,** to the east, one turn in 10 minutes, as on Watched. It stops at once when someone drags, zooms, types, uses the keyboard or points at a dot, and goes on softly after 5 quiet seconds. Not from near, not at a place or in a camera, not in a hidden tab, not with reduced motion. Why: the Earth should feel alive, and a slow turn takes nothing away from the visitor. It changes the older "nothing starts by itself" for this one thing.
 - **The first view has the sun 45 degrees to one side,** seen from 20 degrees north, on the side nearer to Europe. Why: the line between day and night always lies in view, and most cameras too.
+- **When nobody does anything, only the picture stays, like the screen of a game** (`rest-clock.js`, `quiet-screen.js`). After 10 seconds the buttons, the names, the sources and the mouse fade away. The place with its clock stays, and on the globe UTC. After a button it takes 15 seconds, in the tour 5. Any input brings all of it back at once on the same spot, and the first tap only does that. It never goes while someone searches, reads a panel, uses the keyboard, rests the mouse on a button, or waits for a picture. Only the button of the tour does not hold it: who starts the tour leaves the mouse there and leans back. Why: it is a screensaver, but it must never take a button away from someone who wants it.
 - **Nothing else starts by itself:** no sound, no film, no jump to another place. The visitor starts everything, and stops it with the same button. Why: a page that starts something takes the control away.
 - **Few things on the screen:** quiet dots that belong to the Earth, no cards, no small windows, and never more than the search and two buttons.
 - **Google Earth is out:** its satellite tiles are blocked for new accounts in the EEA, and nothing may be stored.

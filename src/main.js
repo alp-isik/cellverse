@@ -16,6 +16,7 @@ import { loadPlaces } from "./places/places.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { createPointing } from "./screen/pointing.js";
+import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./screen/search.js";
 import { startSunLine } from "./screen/sun-line.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
@@ -92,6 +93,12 @@ function mayTurn() {
   const isTyping = document.activeElement?.id === "search-text";
   return !isCalm() && !hasOwnWords && !isTyping && !pointing.isOnDot();
 }
+
+createQuietScreen({
+  isTour: tour.isOn,
+  isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
+  onRest: pointing.leave,
+});
 
 // ---------- Where we are ----------
 

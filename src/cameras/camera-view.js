@@ -204,5 +204,13 @@ export function createCameraView(globe, isCalm) {
     }
   }
 
-  return { open, close, renew, skip: () => endHead(), getCamera: () => camera };
+  return {
+    open,
+    close,
+    renew,
+    skip: () => endHead(),
+    getCamera: () => camera,
+    // True while the picture is on its way, and when the camera sends none.
+    isWaiting: () => camera !== null && shown === null,
+  };
 }

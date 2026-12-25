@@ -44,7 +44,7 @@ function showTitle(name, titleOfPage) {
 function getAgeText(now) {
   const { takenAtMs, loadedAtMs } = picture;
   if (takenAtMs === null) {
-    return `loaded ${formatAge(now - loadedAtMs)}, time taken unknown`;
+    return `loaded ${formatAge(now - loadedAtMs)}, age unknown`;
   }
   const isOld = now - takenAtMs > OLD_MS;
   return `${isOld ? "an old picture, " : ""}taken ${formatAge(now - takenAtMs)}`;
