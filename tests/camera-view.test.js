@@ -121,6 +121,34 @@ class ReadyImage {
   decode = async () => {};
 }
 
+test("the globe takes a press again when a camera is late or sends no picture, until a picture covers it", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("Image", ReadyImage);
+  let fail;
+  pictures.getFullPicture.mockReturnValue(new Promise((_, reject) => (fail = reject)));
+  cameraView.open(CAMERA, AT_ONCE);
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(elements.globe.inert).toBe(false);
+  fail(new Error("down"));
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(elements.globe.inert).toBe(false);
+
+  pictures.getNewPicture.mockResolvedValue({ address: "new.jpg", loadedAtMs: Date.now() });
+  await cameraView.renew();
+  expect(elements.globe.inert).toBe(true);
+});
+
+test("a press on the globe leaves a camera without a picture, and the globe stays where the visitor moves it", async () => {
+  cameraView.open(CAMERA, AT_ONCE);
+  expect(cameraView.leaveForGlobe()).toBe(false);
+  elements.globe.inert = false;
+  flights.moveTo({ distance: 2 });
+  expect(cameraView.leaveForGlobe()).toBe(true);
+  expect(cameraView.getCamera()).toBe(null);
+  await arrive();
+  expect(flights.view.distance).toBe(2);
+});
+
 test("a camera that failed is asked again after a minute, and its picture then shows", async () => {
   vi.useFakeTimers();
   vi.stubGlobal("Image", ReadyImage);

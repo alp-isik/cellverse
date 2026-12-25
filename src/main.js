@@ -510,6 +510,19 @@ const savedPanel = createSavedPanel({
 });
 addEventListener("storage", savedList.readAgain);
 
+// A camera that sends no picture never holds the globe.
+for (const type of ["pointerdown", "wheel"]) {
+  canvas.addEventListener(
+    type,
+    () => {
+      if (cameraView.leaveForGlobe()) {
+        windowStep.goTo("");
+      }
+    },
+    { passive: true },
+  );
+}
+
 addEventListener("pointerdown", cameraView.skip);
 addEventListener("keydown", (event) => {
   cameraView.skip();
