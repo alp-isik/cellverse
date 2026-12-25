@@ -171,15 +171,4 @@ export const EUROPE = [
     by: "Vision-Environnement",
     isGoodAtNight: false,
   },
-  {
-    id: "live-saundersfoot",
-    name: "Saundersfoot",
-    spot: "The harbor and the beach, Wales",
-    latitude: 51.71,
-    longitude: -4.7,
-    zone: "Europe/London",
-    youtube: "gDbUG0oE0Dk",
-    by: "St Brides Spa Hotel",
-    isGoodAtNight: false,
-  },
 ];

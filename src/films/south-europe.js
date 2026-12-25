@@ -113,17 +113,4 @@ export const SOUTH_EUROPE = [
     by: "SaaN.tv",
     isGoodAtNight: true,
   },
-  {
-    // The camera turns between the harbor and the houses along the water.
-    id: "live-thasos",
-    before: "on",
-    name: "Thasos",
-    spot: "The old harbor, Greece",
-    latitude: 40.78,
-    longitude: 24.71,
-    zone: "Europe/Athens",
-    youtube: "Zksbxgm6VHA",
-    by: "Hotel Angelica",
-    isGoodAtNight: true,
-  },
 ];
