@@ -106,13 +106,13 @@ test("a camera that was chosen before is not the next one when it shows already,
 
 test("one whole round of the tour goes around the world, with at most 3 cameras of one source", () => {
   const { getNextGood } = createCameras(ALL.map((camera) => ({ ...camera, isGoodAtNight: true })));
-  const round = new Set();
-  let next = getNextGood(NOON);
-  while (!round.has(next)) {
-    round.add(next);
-    next = getNextGood(NOON);
+  // As long as a round is when each source gives 3 good cameras, or all it has.
+  const counts = new Map();
+  for (const { source } of ALL.filter(({ isGood }) => isGood)) {
+    counts.set(source, Math.min(3, (counts.get(source) ?? 0) + 1));
   }
-  const row = [...round];
+  const length = [...counts.values()].reduce((sum, count) => sum + count, 0);
+  const row = Array.from({ length }, () => getNextGood(NOON));
   expect(row.some(({ latitude }) => latitude < -20)).toBe(true);
   expect(row.some(({ latitude }) => latitude > 60)).toBe(true);
   expect(row.some(({ longitude }) => longitude < -60)).toBe(true);
