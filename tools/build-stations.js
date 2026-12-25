@@ -9,6 +9,7 @@ import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { GOOD_VIEWS } from "../src/cameras/finland/good-views.js";
 import { EARTH_KM, toSpherePoint } from "../src/globe/sphere.js";
+import { giveAddresses } from "./addresses.js";
 
 const SERVICE = "https://tie.digitraffic.fi/api/weathercam/v1/stations";
 const ANSWERS = new URL("data/stations/", import.meta.url);
@@ -44,15 +45,6 @@ function getSpot(name, town) {
   return first.replace(town, "").trim();
 }
 
-// "Meri-Lappi, Tornio" gives "meri-lappi-tornio".
-function toAddress(words) {
-  const plain = words.normalize("NFD").replace(/\p{Mark}/gu, "");
-  return plain
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 function toStation({ geometry, properties }) {
   const [longitude, latitude] = geometry.coordinates;
   const { names, municipality, roadAddress, presets } = properties;
@@ -69,20 +61,6 @@ function toStation({ geometry, properties }) {
     longitude: Number(longitude.toFixed(4)),
     view: view.id,
   };
-}
-
-// The address of a camera in the app is its town and its spot, with a number where another one has it already.
-function giveAddresses(stations) {
-  const taken = new Set();
-  return stations.map((station) => {
-    const words = toAddress(`${station.town} ${station.spot}`);
-    let id = words;
-    for (let number = 2; taken.has(id); number++) {
-      id = `${words}-${number}`;
-    }
-    taken.add(id);
-    return { id, ...station };
-  });
 }
 
 // The number of a view is the number of its station with 2 more digits.
@@ -112,7 +90,8 @@ const pages = [];
 for (const { id } of list.features) {
   pages.push(await ask(id, `${SERVICE}/${id}`));
 }
-const all = giveAddresses(pages.map(toStation).filter((station) => station !== null));
+const found = pages.map(toStation).filter((station) => station !== null);
+const all = giveAddresses(found, ({ town, spot }) => `${town} ${spot}`);
 const stations = keepOneForEachPlace(all);
 const lines = stations.map((station) => JSON.stringify(station));
 await fs.writeFile(OUT, `[\n${lines.join(",\n")}\n]\n`);

@@ -1,11 +1,13 @@
 // The cameras: what each one holds, finding one, and the row of the good ones.
 import { expect, test } from "vitest";
+import { CAMERAS_OF_AMERICA } from "../src/cameras/america/america.js";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { createCameras } from "../src/cameras/cameras.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 
-const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_JAPAN];
+// Picked by eye, one by one.
+const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA, ...CAMERAS_OF_JAPAN];
 const ALL = [...CHOSEN, ...CAMERAS_OF_FINLAND];
 const cameras = createCameras(ALL);
 const NOON = new Date("2026-06-21T10:00:00Z");
@@ -31,6 +33,20 @@ test("every camera has its pictures, a credit, and a crop of a tenth at most", (
   }
 });
 
+test("the American cameras stand in the Americas, each volcano with the observatory that looks after it", () => {
+  expect(CAMERAS_OF_AMERICA.length).toBeGreaterThan(80);
+  for (const { longitude } of CAMERAS_OF_AMERICA) {
+    // The last islands of Alaska lie on the other side of the 180th degree.
+    expect(longitude < -30 || longitude > 170).toBe(true);
+  }
+  const getSource = (id) => cameras.findByAddress(id).source;
+  expect(getSource("kanaga").name).toContain("Alaska Volcano Observatory");
+  expect(getSource("mount-st-helens").link).toContain("/cvo");
+  expect(getSource("crater-lake").name).toBe("National Park Service");
+  expect(getSource("zion").name).toBe("National Park Service");
+  expect(getSource("castle-valley").name).toBe("PhenoCam Network");
+});
+
 test("an address gives its camera, and an unknown one gives none", () => {
   expect(cameras.findByAddress("rovaniemi-napapiiri").name).toBe("Rovaniemi");
   expect(cameras.findByAddress("atlantis")).toBeNull();
@@ -49,7 +65,7 @@ test("a town shows its good camera, and a town without a camera shows none", () 
   expect(cameras.findInTown(bergen, 25)).toBeNull();
 });
 
-test("every camera of the world has a place, a real time zone and a secure picture", () => {
+test("every chosen camera has a place, a real time zone and a secure picture", () => {
   for (const camera of CHOSEN) {
     expect(camera.id).toMatch(/^[a-z0-9-]+$/);
     expect(Math.abs(camera.latitude)).toBeLessThan(90);
@@ -60,7 +76,7 @@ test("every camera of the world has a place, a real time zone and a secure pictu
   }
 });
 
-test("every camera of the world has a full credit, and a crop of a tenth at most", () => {
+test("every chosen camera has a full credit, and a crop of a tenth at most", () => {
   for (const { source, crop = {} } of CHOSEN) {
     expect(source.name).not.toBe("");
     expect(source.license).not.toBe("");
@@ -125,6 +141,6 @@ test("one whole round of the tour goes around the world, with at most 3 cameras 
 });
 
 test("two chosen cameras with the same name show another view of the place", () => {
-  const spots = CAMERAS_OF_THE_WORLD.map(({ name, spot }) => `${name}, ${spot}`);
+  const spots = CHOSEN.map(({ name, spot }) => `${name}, ${spot}`);
   expect(new Set(spots).size).toBe(spots.length);
 });
