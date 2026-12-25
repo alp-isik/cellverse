@@ -1,4 +1,4 @@
-/* ---------- The live film: as large as the window allows, and nothing lies over it ---------- */
+/* ---------- The live film: from edge to edge, and nothing ever lies over it. All of ours stands in one strip under it ---------- */
 
 #film {
   position: fixed;
@@ -7,25 +7,125 @@
   animation: come 400ms ease-out;
 }
 
-/* The way back stands at the left of the film, the star at its right, and the row and the words under it. */
 #film-room {
-  --beside: calc(var(--side) + var(--star));
-
   position: absolute;
-  inset: 1.25rem var(--beside) calc(var(--row-bottom) + var(--row) + 0.75rem);
+  inset: 0 0 var(--strip);
   display: grid;
   place-items: center;
   container-type: size;
 }
 
+/* YouTube asks for 200 pixels each way. On a very narrow phone the frame is a bit higher than the film for that. */
 #film iframe {
   display: block;
   width: min(100cqw, 100cqh * 16 / 9);
-  height: min(100cqh, 100cqw * 9 / 16);
+  height: min(100cqh, max(200px, 100cqw * 9 / 16));
   border: 0;
 }
 
-/* The names of the buttons stand behind the row, not over the film. */
+/* The strip is one line. What the window has left under the film goes to it, so the line stands in the middle of the dark. */
+body.is-in-film {
+  --strip-least: calc(var(--row) + 1.25rem + env(safe-area-inset-bottom));
+  --strip: clamp(var(--strip-least), 100dvh - 100vw * 9 / 16, 7rem);
+  --row-bottom: calc((var(--strip) - var(--row)) / 2);
+}
+
+.is-in-film main {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  height: var(--strip);
+  padding: 0 max(1.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) var(--side);
+}
+
+.is-in-film #globe {
+  position: fixed;
+  inset: 0;
+}
+
+.is-in-film #panel {
+  display: contents;
+}
+
+.is-in-film :is(#top, #controls, #words, #yours, #corner) {
+  position: relative;
+  inset: auto;
+  flex-shrink: 0;
+}
+
+.is-in-film #yours {
+  order: 1;
+}
+
+.is-in-film #corner {
+  order: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-left: 0.5rem;
+}
+
+.is-in-film #sun-place {
+  display: none;
+}
+
+.is-in-film #utc {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+.is-in-film.is-in-camera #utc {
+  translate: none;
+}
+
+.is-in-film #back {
+  justify-content: center;
+  width: var(--row);
+  padding: 0;
+}
+
+.is-in-film #back span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* The line to type in is as long as the row, so it does not lie on the name of the place. */
+.is-in-film #search-text:focus {
+  width: 100%;
+}
+
+.is-in-film #words {
+  flex: 1;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  height: auto;
+  margin: 0 0.5rem;
+}
+
+.is-in-film #words > div {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.is-in-film #words > div:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.is-in-film #words:has(#note:not(:empty)) #spot {
+  display: none;
+}
+
+/* The name of a button stands where the name of the place stands, for as long as the mouse rests on the button. */
 .is-in-film #controls .button {
   position: static;
 }
@@ -37,115 +137,303 @@
   translate: 0 -50%;
 }
 
-/* What the search finds stands beside the film. */
+.is-in-film:has(#controls .button:focus-visible) #words {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .is-in-film:has(#controls .button:hover) #words {
+    opacity: 0;
+  }
+}
+
+.is-in-film #star .tip {
+  top: 50%;
+  right: calc(100% + 0.5rem);
+  translate: 0 -50%;
+}
+
+/* What the search finds stands beside the film, from the side of the window on. */
+.is-in-film :is(#search-results, #search-message) {
+  left: calc(-1 * var(--row) - 0.5rem);
+}
+
 .is-in-film:has(#search-results:not([hidden]), #search-message:not(:empty)) #film-room {
   left: calc(var(--side) + var(--open-search) + 1rem);
 }
 
-@media (width > 60rem) {
-  .is-in-film #back {
-    justify-content: center;
-    width: var(--row);
-    padding: 0;
-  }
-
-  .is-in-film #back span {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-}
-
-/* A small window: the way back and the star stand over the film, and the film takes the whole width. The name of the star would lie
-   on it. */
-@media (width <= 60rem) {
-  body.is-in-film {
-    --film-top: calc(max(1.25rem, env(safe-area-inset-top)) + var(--row) + 0.75rem);
-  }
-
-  #film-room {
-    inset: var(--film-top) 0 calc(var(--row-bottom) + var(--row) + 0.75rem);
-  }
-
-  .is-in-film #star .tip {
-    display: none;
-  }
-}
-
-/* Narrow, or higher than wide: what the search finds stands between the film and the row. It gets what the film leaves, and always
-   the room for a message in two lines. */
-@media (width <= 40rem), (width <= 60rem) and (aspect-ratio <= 1) {
-  body.is-in-film {
-    --free: calc(100dvh - var(--film-top) - var(--row-bottom) - var(--row));
-    --found: max(5.25rem, var(--free) - 100vw * 9 / 16);
-  }
-
-  .is-in-film:has(#search-results:not([hidden]), #search-message:not(:empty)) #film-room {
-    bottom: calc(var(--row-bottom) + var(--row) + var(--found));
-    left: 0;
-    place-items: start center;
-  }
-
-  .is-in-film #search-results {
-    max-height: calc(var(--found) - 1rem);
-  }
-}
-
-/* So low that both do not fit: while someone searches, the film takes the room of the way back and the star. */
-@media (width <= 40rem) and (height <= 28rem) {
-  .is-in-film:has(#search-results:not([hidden]), #search-message:not(:empty)) {
-    --film-top: max(0.5rem, env(safe-area-inset-top));
-
-    & :is(#top, #star) {
-      visibility: hidden;
-    }
-  }
-}
-
-@media (width <= 40rem) {
-  .is-in-film #controls .tip {
-    display: none;
-  }
-}
-
-/* A phone on its side: the film at the right under the star, and all the rest at its left. */
-@media (width > 40rem) and (height <= 32rem) {
-  body.is-in-film {
-    --beside-film: 23.5rem;
-    --open-search: var(--beside-film);
-  }
-
-  .is-in-film #film-room {
-    inset: calc(max(1.25rem, env(safe-area-inset-top)) + var(--row) + 0.5rem)
-      max(0.75rem, env(safe-area-inset-right)) 0.75rem
-      calc(var(--side) + var(--beside-film) + 0.75rem);
-  }
-
-  .is-in-film :is(#panel, #corner) {
-    right: auto;
-    left: var(--side);
-    width: var(--beside-film);
+/* Not wide enough for one line of words: the spot stands under the name, and the credit in two lines with UTC in the second one. */
+@media (width < 90rem) {
+  .is-in-film #words {
+    display: grid;
+    grid-template: 1.5rem 1rem / minmax(3rem, max-content) minmax(0, 1fr);
+    place-content: center stretch;
+    align-items: center;
+    gap: 0 0.75rem;
   }
 
   .is-in-film #words > div {
-    max-width: 100%;
+    display: contents;
   }
 
-  .is-in-film :is(#controls, #star) .tip {
-    display: none;
+  .is-in-film #title {
+    grid-area: 1 / 1;
+    font-size: 1rem;
+  }
+
+  .is-in-film :is(#spot, #note) {
+    grid-area: 2 / 1 / 3 / -1;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .is-in-film #facts {
+    grid-area: 1 / 2;
+  }
+
+  .is-in-film #corner {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-width: 16.5rem;
+    text-align: left;
+  }
+
+  .is-in-film :is(.credits, #utc) {
+    grid-area: 1 / 1;
+    width: auto;
+  }
+
+  .is-in-film .credits > span {
+    display: block;
+  }
+
+  .is-in-film #utc {
+    place-self: end;
   }
 }
 
-/* There the facts and a note stand in one line, and the weather gives its room to the note. */
-@media (width > 60rem) and (height <= 32rem) {
-  .is-in-film #words {
-    max-width: 100%;
+/* A small window, such as a phone on its side: only the icons, and the search opens over the words. */
+@media (width <= 60rem) {
+  body.is-in-film {
+    --strip-least: calc(var(--row) + 0.25rem + env(safe-area-inset-bottom));
+    --search: var(--row);
+    --star: var(--row);
+    --open-search: min(24rem, 45vw);
+  }
 
-    &:has(#note:not(:empty)) #fact-weather {
-      display: none;
+  .is-in-film #search svg {
+    left: calc((var(--search) - 1rem) / 2);
+  }
+
+  .is-in-film #search-text:not(:focus) {
+    padding: 0;
+    color: transparent;
+
+    &::placeholder {
+      color: transparent;
     }
+  }
+
+  .is-in-film #search-text:focus {
+    width: calc(var(--open-search) - var(--row) - 0.5rem);
+  }
+
+  .is-in-film #search:focus-within ~ .button,
+  .is-in-film:has(#search:focus-within) #words {
+    visibility: hidden;
+  }
+
+  .is-in-film #star {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .is-in-film #star-word,
+  .is-in-film :is(#controls, #star) .tip {
+    display: none;
+  }
+
+  .is-in-film:has(#controls .button:is(:hover, :focus-visible)) #words {
+    opacity: 1;
+  }
+
+  .is-in-film #words {
+    grid-template-rows: 1.25rem 1rem;
+    column-gap: 0.625rem;
+  }
+
+  .is-in-film #facts > span {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .is-in-film #facts > #fact-weather {
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .is-in-film #picture-source {
+    max-width: 8rem;
+  }
+}
+
+/* There UTC would leave no room for the name. The clock of the place stays. */
+@media (width <= 50rem) and (width > 30rem) and (aspect-ratio > 1) {
+  .is-in-film #utc {
+    display: none;
+  }
+
+  .is-in-film #corner {
+    min-width: 0;
+  }
+}
+
+/* A phone upright: the film at the top, its words right under it, and the row and the credit at the lower edge for the thumb. */
+@media (width <= 30rem), (width <= 60rem) and (aspect-ratio <= 1) {
+  body.is-in-film {
+    --gap: 0.75rem;
+    --lines: 4.5rem;
+    --credit: 2.25rem;
+    --film-top: env(safe-area-inset-top);
+    --ours: calc(
+      var(--film-top) + var(--lines) + var(--row) + var(--credit) + 3 * var(--gap) + var(--bottom)
+    );
+    --film-height: min(max(200px, 100vw * 9 / 16), 100dvh - var(--ours));
+    --row-bottom: calc(var(--bottom) + var(--credit) + var(--gap));
+    --search: calc(100vw - 2 * var(--side) - 4 * (var(--row) + 0.5rem));
+    --open-search: calc(100vw - 2 * var(--side));
+    --free: calc(100dvh - var(--ours) - var(--film-height));
+  }
+
+  .is-in-film main {
+    inset: 0;
+    display: grid;
+    grid-template: 1fr var(--row) var(--credit) / auto 1fr auto;
+    gap: var(--gap) 0.5rem;
+    height: auto;
+    padding: calc(var(--film-top) + var(--film-height) + var(--gap)) var(--side) var(--bottom);
+  }
+
+  .is-in-film #film-room {
+    inset: var(--film-top) 0 auto;
+    height: var(--film-height);
+  }
+
+  .is-in-film #words {
+    grid-area: 1 / 1 / 2 / -1;
+    grid-template: 1.5rem 1.25rem 1.5rem / minmax(0, 1fr);
+    place-content: start stretch;
+    margin: 0;
+  }
+
+  .is-in-film #title {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+  }
+
+  .is-in-film :is(#spot, #note) {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .is-in-film #facts {
+    grid-area: 3 / 1;
+
+    & > span {
+      height: 1.5rem;
+      padding: 0 0.625rem;
+      border: 1px solid var(--line);
+      background: var(--button);
+    }
+  }
+
+  .is-in-film #search svg {
+    left: 0.75rem;
+  }
+
+  .is-in-film #search-text:not(:focus) {
+    padding: 0 0.5rem 0 2.25rem;
+
+    &::placeholder {
+      color: var(--quiet);
+    }
+  }
+
+  .is-in-film :is(#top, #controls, #yours) {
+    grid-row: 2;
+  }
+
+  .is-in-film #corner {
+    grid-area: 3 / 1 / 4 / -1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* What the search finds has the free room between the words and the row, and always the room of a message in two lines. */
+  .is-in-film:has(#search-results:not([hidden]), #search-message:not(:empty)) #film-room {
+    left: 0;
+  }
+
+  .is-in-film #search-results {
+    max-height: calc(var(--free) - 0.5rem);
+  }
+
+  .is-in-film:has(#search:focus-within) #words {
+    visibility: visible;
+  }
+}
+
+/* The search has room only for its icon. */
+@media (width < 23rem) {
+  .is-in-film #search-text:not(:focus)::placeholder {
+    color: transparent;
+  }
+}
+
+/* Lower: while someone types, the words give their room. */
+@media (width <= 30rem) and (height <= 40rem),
+  (width <= 60rem) and (height <= 40rem) and (aspect-ratio <= 1) {
+  .is-in-film:has(#search:focus-within) #words {
+    visibility: hidden;
+  }
+
+  .is-in-film #search-results {
+    max-height: calc(var(--free) + var(--lines) + var(--gap) - 0.5rem);
+  }
+}
+
+/* So low that the film would be smaller than 200 pixels: the spot gives its line. */
+@media (width <= 30rem) and (height <= 28rem),
+  (width <= 60rem) and (height <= 28rem) and (aspect-ratio <= 1) {
+  body.is-in-film {
+    --gap: 0.375rem;
+    --lines: 3rem;
+    --bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .is-in-film #words {
+    grid-template-rows: 1.5rem 0 1.5rem;
+  }
+
+  .is-in-film #words:not(:has(#note:not(:empty))) #spot,
+  .is-in-film #words:has(#note:not(:empty)) #facts {
+    display: none;
+  }
+
+  .is-in-film #note {
+    grid-row: 3;
+  }
+
+  .is-in-film #search-results {
+    padding-block: 0.125rem;
+  }
+
+  .is-in-film #search-message:not(:empty) {
+    padding: 0.125rem 1rem;
+    line-height: 1.25rem;
   }
 }
 
