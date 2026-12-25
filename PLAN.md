@@ -19,7 +19,6 @@
 - Famous places and city views, where an open camera has them.
 - Good right now: sunrise, fresh snow, northern lights.
 - Rain on the globe.
-- A sharper Earth from near. The map has 4,096 pixels around the world, so the closest view is soft.
 - Your own saved places.
 - The last 24 hours of a camera as a short film.
 
