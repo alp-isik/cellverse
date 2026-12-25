@@ -244,3 +244,26 @@ test("the link over a picture comes with the picture, and goes with it", async (
   cameraView.close();
   expect(pictureLink.showPictureLink).toHaveBeenLastCalledWith(null);
 });
+
+test("the middle of a picture shows when its camera names no best part", async () => {
+  const shown = async (camera) => {
+    const setProperty = vi.fn();
+    vi.stubGlobal(
+      "Image",
+      class {
+        classList = { toggle() {} };
+        style = { setProperty };
+        naturalWidth = 1280;
+        naturalHeight = 720;
+        decode = async () => {};
+      },
+    );
+    const picture = { address: "blob:one", takenAtMs: null, loadedAtMs: Date.now() };
+    pictures.getFullPicture.mockResolvedValue(picture);
+    cameraView.open(camera, AT_ONCE);
+    await vi.waitFor(() => expect(setProperty).toHaveBeenCalled());
+    return Object.fromEntries(setProperty.mock.calls)["--focus"];
+  };
+  expect(await shown(CAMERA)).toBe(0.5);
+  expect(await shown({ ...CAMERA, focus: 0 })).toBe(0);
+});

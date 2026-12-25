@@ -9,7 +9,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
 - The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **The sun** or **The moon** in **About**.
 - Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and by the lakes, islands and fells of Finland. More follow.
-- From near, small quiet dots show the road cameras too: of Norway, Finland and Iceland. A search for a town with no other camera opens the nearest one. Random and the tour never go there.
+- From near, small quiet dots show the road cameras too: of Norway, Finland, Iceland, British Columbia, Iowa and Austin. A search for a town with no other camera opens the nearest one. Random and the tour never go there.
 - Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - The filter at the top right (or the `V` key) shows all, only the cameras, or only the live videos, such as the lava of Kilauea, the harbor of Sydney and a waterhole in the Namib. The films come from YouTube, and nothing loads from there before you say yes.
@@ -80,7 +80,7 @@ The name of its channel stands under each live video, with a link.
 
 ## The files that a script made
 
-`tools/` holds the scripts. Each one runs once, and the app never needs them. The head of each file says how.
+`tools/` holds the scripts. The app never needs them, and most of them run once. The head of each file says how.
 
 - `build-places.js` makes `src/places/big-places.json` and `small-places.json` from a list of GeoNames.
 - `build-america.js` makes `src/cameras/america/cameras.json` from `america-views.txt`: the cameras of the Americas, picked by eye from the lists of the U.S. Geological Survey, the National Park Service and PhenoCam.
@@ -88,6 +88,7 @@ The name of its channel stands under each live video, with a link.
 - `build-roads-norway.js` makes `src/cameras/roads/norway.json` from the open list of the Norwegian Public Roads Administration, and `road-rows.js` holds what such lists share.
 - `build-roads-finland.js` and `build-roads-iceland.js` make `src/cameras/roads/finland.json` and `iceland.json`: one plain view of the road for each place, 1.5 km or more from the next one.
 - `build-roads-british-columbia.js`, `build-roads-iowa.js` and `build-roads-austin.js` make the same lists for North America. `look-at-road-pictures.py` looks at each camera once for them, and `road-pictures.js` leaves out the dead ones.
+- `check-films.js` makes no file: it asks YouTube which live videos do not play any more, and names the live ones of the same channel. Run it once a month, because a stream often comes back with a new address. It needs the free key of `.env.example`.
 - `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
 - `build-land.py` makes `public/globe/land`: 2,402 small parts of the Earth with its city lights, in three levels, from NASA.
 - `build-moon.py` makes `public/globe/moon.webp` from two maps of NASA: the side of the moon that looks at the Earth.

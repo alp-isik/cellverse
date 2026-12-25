@@ -8,6 +8,8 @@ let canvas;
 let view;
 let events;
 let frame;
+let flights;
+let home;
 let isCalm;
 // Where the Earth stands in the window.
 let offset;
@@ -21,7 +23,8 @@ beforeEach(() => {
   canvas.classList.contains = canvas.classList.has;
   isCalm = false;
   offset = { x: 0, y: 0 };
-  const flights = createView({ latitude: 0, longitude: 0, distance: 3 });
+  home = 4;
+  flights = createView({ latitude: 0, longitude: 0, distance: 3 });
   flights.setFarthest(4);
   view = flights.view;
   events = {
@@ -35,13 +38,14 @@ beforeEach(() => {
     view,
     getStand: () => ({ ...view, ...offset }),
     getMiddle: () => ({ x: 720, y: 450 }),
-    getHomeDistance: () => 4,
+    getHomeDistance: () => home,
     getDegreesPerPixel: () => 0.1,
     pick: () => null,
     placeCamera() {},
     requestDraw() {},
     onFrame: (next) => (frame = next),
     moveTo: flights.moveTo,
+    getTarget: flights.getTarget,
   };
   addHands(
     canvas,
@@ -276,4 +280,42 @@ test("a pinch that lets go while it moves glides on a little, and one that rests
   const glide = pinch(1085);
   expect(glide).toBeGreaterThan(1.1);
   expect(glide).toBeLessThan(1.4);
+});
+
+test("a flight that starts while the zoom or the globe still glides goes all the way", async () => {
+  const fly = async () => {
+    const end = flights.flyTo({ latitude: 50, longitude: 10, distance: 1.4 }, 500);
+    for (let ms = 1016; ms < 2000; ms += 16) {
+      flights.step(ms);
+      frame(ms);
+    }
+    expect(await end).toBe(true);
+    expect(view).toEqual({ latitude: 50, longitude: 10, distance: 1.4 });
+  };
+  pressKey("+");
+  frame(1000);
+  await fly();
+  drag();
+  send("pointerup", 1, 100, 0, 1105);
+  frame(1000);
+  await fly();
+});
+
+test("the wheel stops a flight, and zooms from there", async () => {
+  const end = flights.flyTo({ latitude: 50, longitude: 10, distance: 1.4 }, 500);
+  wheel(-100);
+  frame(1000);
+  expect(await end).toBe(false);
+  rest(1016);
+  expect(view.latitude).toBe(0);
+  expect(view.distance).toBeCloseTo(1 + 2 * Math.exp(-0.16));
+});
+
+test("a zoom out comes to rest when the window gets another size on the way", () => {
+  wheel(1000);
+  frame(1000);
+  home = 3.2;
+  flights.setFarthest(home);
+  expect(rest(1016)).toBeLessThan(1000);
+  expect(view.distance).toBeCloseTo(3.2);
 });

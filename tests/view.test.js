@@ -67,3 +67,15 @@ test("a long way between two near places goes up in the middle, and down again",
   step(1700);
   expect(view.distance).toBe(1.4);
 });
+
+test("a flight to the whole Earth ends there, also when the Earth moves aside meanwhile", () => {
+  const { view, getTarget, flyTo, setFarthest, step } = createView(START);
+  setFarthest(4);
+  flyTo({ latitude: 0, longitude: 0, distance: 6 }, 1000);
+  expect(getTarget().distance).toBe(4);
+  step(0);
+  setFarthest(6);
+  step(500);
+  step(1000);
+  expect(view.distance).toBe(6);
+});

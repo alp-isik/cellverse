@@ -68,6 +68,8 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
 
   // factor: how many times higher or lower than where the zoom goes now.
   function zoomBy(factor, { x, y }, stiffness, isByKey = false) {
+    // It ends a flight now. So a flight that a frame meets is a newer wish than the zoom.
+    globe.moveTo({});
     const height = ((zoom?.distance ?? view.distance) - 1) * factor;
     const farthest = Math.max(view.distance, globe.getHomeDistance());
     const distance = Math.min(farthest, Math.max(NEAREST, 1 + height));
@@ -283,6 +285,10 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     const passedMs = nowMs - frameMs;
     const ms = passedMs > REST_MS ? FRAME_MS : Math.min(LONGEST_FRAME_MS, passedMs);
     frameMs = nowMs;
+    if (globe.getTarget() !== null) {
+      isGliding = false;
+      setZoom(null);
+    }
     if (isGliding) {
       const share = Math.exp(-ms / GLIDE_MS);
       speed = { x: speed.x * share, y: speed.y * share };
@@ -293,7 +299,9 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
       }
     }
     if (zoom !== null) {
-      const { x, y, distance, stiffness, isByKey } = zoom;
+      const { x, y, stiffness, isByKey } = zoom;
+      // The window may have got another size on the way: then the farthest point is nearer now.
+      const distance = Math.min(zoom.distance, Math.max(view.distance, globe.getHomeDistance()));
       const next = stepZoom({ distance: view.distance, speed: zoomSpeed }, distance, stiffness, ms);
       zoomAt(zoom, isCalm() ? distance : next.distance);
       globe.placeCamera();

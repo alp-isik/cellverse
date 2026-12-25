@@ -21,6 +21,8 @@ const globeCanvas = document.getElementById("globe");
 // How near the globe comes to a camera. Who is nearer already still comes nearer, by this part of the height.
 const DISTANCE = 1.4;
 const NEARER = 0.6;
+// Where the best part of a picture is, when its camera does not say it.
+const MIDDLE = 0.5;
 const MINUTE_MS = 60 * 1000;
 const RENEW_AGE_MS = 11 * MINUTE_MS;
 const RENEW_WAIT_MS = 5 * MINUTE_MS;
@@ -73,7 +75,7 @@ export function createCameraView(globe, isCalm, films) {
     const width = picture.naturalWidth * (100 - left - right);
     const height = picture.naturalHeight * (100 - top - bottom);
     const cut = { top: top / 100, right: right / 100, bottom: bottom / 100, left: left / 100 };
-    const frame = { ...cut, ratio: width / height, focus: camera.focus };
+    const frame = { ...cut, ratio: width / height, focus: camera.focus ?? MIDDLE };
     for (const [name, value] of Object.entries(frame)) {
       picture.style.setProperty(`--${name}`, value);
     }

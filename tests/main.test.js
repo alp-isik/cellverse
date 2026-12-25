@@ -34,6 +34,7 @@ vi.mock("../src/cameras/camera-view.js", () => ({
     close: () => (parts.shown = null),
     getCamera: () => parts.shown,
     skip() {},
+    leaveForGlobe: () => false,
     renew() {},
   }),
 }));
@@ -61,6 +62,7 @@ vi.mock("../src/cameras/roads/roads.js", () => ({
   },
   async loadRoads(country) {
     parts.roadLoads.push(country);
+    await parts.roadsWait;
     if (!parts.canLoadRoads) {
       throw new Error("no line");
     }
@@ -242,6 +244,7 @@ beforeEach(async () => {
   Object.assign(parts, {
     canLoadCameras: true,
     canLoadRoads: true,
+    roadsWait: null,
     roadLoads: [],
     saysNoCameras: false,
     view: { distance: 4 },
@@ -484,4 +487,78 @@ test("a link to a road camera without its list says that the cameras did not loa
   await waitABit();
   expect(parts.shown).toBeNull();
   expect(parts.saysNoCameras).toBe(true);
+});
+
+const never = new Promise(nothing);
+const keepSaved = (...ids) =>
+  vi.stubGlobal("localStorage", {
+    getItem: (key) => (key === "meanwhile-saved" ? JSON.stringify(ids) : null),
+    setItem() {},
+  });
+
+test("a saved road camera whose list does not come holds up no other camera", async () => {
+  keepSaved("road-norway-oslo");
+  parts.roadsWait = never;
+  steps = ["#teide"];
+  await import("../src/main.js");
+  expect(parts.roadLoads).toEqual(["norway"]);
+  expect(parts.shown).toBe(CAMERA);
+});
+
+test("the list of a saved road camera is asked again a minute after it did not come", async () => {
+  keepSaved("road-norway-oslo", "road-norway-gone");
+  parts.canLoadRoads = false;
+  vi.useFakeTimers();
+  try {
+    await import("../src/main.js");
+    await vi.advanceTimersByTimeAsync(59 * 1000);
+    expect(parts.roadLoads).toEqual(["norway"]);
+    parts.canLoadRoads = true;
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect(parts.roadLoads).toEqual(["norway", "norway"]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a searched place shows after some seconds when the list of its road cameras is slow", async () => {
+  parts.roadsWait = never;
+  vi.useFakeTimers();
+  try {
+    await import("../src/main.js");
+    parts.goToPlace({ place: OSLO, spot: "Norway" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(parts.placeWords).toBeNull();
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(parts.placeWords[0]).toBe(OSLO);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("who moves the globe or presses Escape while a search waits for its list stays there", async () => {
+  await import("../src/main.js");
+  let come;
+  const leaves = [
+    () => elements.get("globe").dispatchEvent(new Event("pointerdown")),
+    () => page.dispatchEvent(Object.assign(new Event("keydown"), { key: "Escape" })),
+  ];
+  for (const leave of leaves) {
+    parts.roadsWait = new Promise((resolve) => (come = resolve));
+    parts.goToPlace({ place: leave === leaves[0] ? OSLO : AMES, spot: "" });
+    leave();
+    come();
+    await waitABit();
+    expect(location.hash).toBe("");
+    expect(parts.placeWords).toBeNull();
+  }
+});
+
+test("a search stops the tour, so its next step does not take the place away", async () => {
+  await import("../src/main.js");
+  parts.isTourOn = true;
+  parts.goToPlace({ place: OSLO, spot: "Norway" });
+  expect(parts.isTourOn).toBe(false);
+  await waitABit();
+  expect(parts.shown.id).toBe("road-norway-oslo");
 });

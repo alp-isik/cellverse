@@ -21,10 +21,13 @@ export function createView({ latitude, longitude, distance }) {
   let flight = null;
   const view = { latitude, longitude, distance };
 
+  // The farthest distance can change while a flight goes on, such as when a window covers a part of the globe.
+  const toAllowed = (distance) => clamp(distance, NEAREST, farthest);
+
   function setView(next) {
     view.latitude = clamp(next.latitude ?? view.latitude, -MOST_NORTH, MOST_NORTH);
     view.longitude = toHalfTurn(next.longitude ?? view.longitude);
-    view.distance = clamp(next.distance ?? view.distance, NEAREST, farthest);
+    view.distance = toAllowed(next.distance ?? view.distance);
   }
 
   function stop() {
@@ -56,14 +59,15 @@ export function createView({ latitude, longitude, distance }) {
       const from = { ...view };
       const north = target.latitude - from.latitude;
       const east = toHalfTurn(target.longitude - from.longitude);
-      const distance = clamp(target.distance ?? from.distance, NEAREST, farthest);
+      const wish = target.distance ?? from.distance;
+      const distance = toAllowed(wish);
       const degrees = Math.hypot(north, east);
       // On a way that dives from far up, the middle is high enough by itself.
       const [low, high] = [from.distance - 1, distance - 1].sort((a, b) => a - b);
       const rise = Math.max(0, low + degrees * RISE_PER_DEGREE - Math.sqrt(low * high));
       flight = {
         from,
-        change: { north, east, distance, rise, length: Math.min(1, degrees / LONG_DEGREES) },
+        change: { north, east, wish, rise, length: Math.min(1, degrees / LONG_DEGREES) },
         ms,
         startMs: null,
         finish: resolve,
@@ -80,7 +84,8 @@ export function createView({ latitude, longitude, distance }) {
     const { from, change, ms, startMs, finish } = flight;
     const time = Math.min(1, (nowMs - startMs) / ms);
     // Each moment the height changes by the same part of it: so it looks like one even zoom, from far and from near.
-    const [start, end] = [from.distance - 1, change.distance - 1];
+    const distance = toAllowed(change.wish);
+    const [start, end] = [from.distance - 1, distance - 1];
     const height = start * (end / start) ** dive(time);
     // A long way turns late, so the place that is left stays in sight while the globe goes up.
     const share = mix(dive(time), easeInOut(time), change.length);
@@ -90,8 +95,7 @@ export function createView({ latitude, longitude, distance }) {
     setView({
       latitude: from.latitude + change.north * turned,
       longitude: from.longitude + change.east * turned,
-      distance:
-        time === 1 ? change.distance : 1 + height + change.rise * Math.sin(Math.PI * time) ** 2,
+      distance: time === 1 ? distance : 1 + height + change.rise * Math.sin(Math.PI * time) ** 2,
     });
     if (time === 1) {
       flight = null;
@@ -109,7 +113,7 @@ export function createView({ latitude, longitude, distance }) {
     return {
       latitude: from.latitude + change.north,
       longitude: from.longitude + change.east,
-      distance: change.distance,
+      distance: toAllowed(change.wish),
     };
   }
 

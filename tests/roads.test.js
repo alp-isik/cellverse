@@ -137,11 +137,12 @@ function answer(state) {
   );
   vi.stubGlobal("fetch", async () => state());
 }
-const [first, second, third] = roads;
+const [first, second, third, fourth] = roads;
 
 test("a camera that is down shows no notice of its source, but counts as failed", async () => {
   answer(() => new Response('{"state":"videoOrImagesUnavailableDueToCameraFault"}'));
   await expect(getFullPicture(first)).rejects.toThrow("is down");
+  await expect(getFullPicture(first)).rejects.toMatchObject({ isDown: true });
 });
 
 test("a camera that works shows its picture, also when nobody can say that it works", async () => {
@@ -149,6 +150,9 @@ test("a camera that works shows its picture, also when nobody can say that it wo
   expect((await getFullPicture(second)).address).toContain(second.fullPicture);
   answer(() => Promise.reject(new TypeError("no line")));
   expect((await getFullPicture(third)).address).toContain(third.fullPicture);
+  // The answer starts, and then stops on the way.
+  answer(() => new Response(new ReadableStream({ start: (body) => body.error(new Error()) })));
+  expect((await getFullPicture(fourth)).address).toContain(fourth.fullPicture);
 });
 
 test("the notice of a dead camera of Austin counts as failed, and a real picture shows", async () => {
@@ -198,7 +202,7 @@ test("a black picture of British Columbia counts as failed, and a good one tells
   });
   const expires = "Fri, 25 Dec 2026 10:00:00 GMT";
   vi.stubGlobal("fetch", async () => new Response("picture", { headers: { expires } }));
-  await expect(getFullPicture(dead)).rejects.toThrow("is black");
+  await expect(getFullPicture(dead)).rejects.toMatchObject({ isDown: true });
   pixels = paint((x) => x);
   expect((await getFullPicture(alive)).takenAtMs).toBe(Date.parse(expires));
 });

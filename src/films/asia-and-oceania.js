@@ -1,16 +1,5 @@
-// The live films of Asia and Oceania, in the form of films.js.
+// The live films of Asia and Oceania without Japan and Taiwan, in the form of films.js.
 export const ASIA_AND_OCEANIA = [
-  {
-    id: "live-matsumoto",
-    name: "Matsumoto",
-    spot: "The black castle, Japan",
-    latitude: 36.238,
-    longitude: 137.969,
-    zone: "Asia/Tokyo",
-    youtube: "2eQTZ6M2DfQ",
-    by: "Matsumoto Castle",
-    isGoodAtNight: true,
-  },
   {
     id: "live-seoul",
     name: "Seoul",
@@ -140,30 +129,6 @@ export const ASIA_AND_OCEANIA = [
     isGoodAtNight: false,
   },
   {
-    id: "live-tokyo",
-    name: "Tokyo",
-    spot: "The Tokyo Tower, Japan",
-    latitude: 35.659,
-    longitude: 139.745,
-    zone: "Asia/Tokyo",
-    youtube: "nu6NE55_X7A",
-    by: "Tokyo Tower",
-    isGoodAtNight: true,
-  },
-  {
-    // In April and May the field before the mountain is pink with flowers.
-    id: "live-fuji",
-    before: "at",
-    name: "Mount Fuji",
-    spot: "The mountain over the fields of Motosuko, Japan",
-    latitude: 35.461,
-    longitude: 138.586,
-    zone: "Asia/Tokyo",
-    youtube: "JGyGoXlKZmw",
-    by: "Fujiyama NAVI",
-    isGoodAtNight: false,
-  },
-  {
     id: "live-koh-samui",
     before: "on",
     name: "Koh Samui",
@@ -197,30 +162,6 @@ export const ASIA_AND_OCEANIA = [
     youtube: "OVcVOJYXUsc",
     by: "NAOJ & Asahi Shimbun",
     isGoodAtNight: true,
-  },
-  {
-    // The camera changes between the temple and the way to it.
-    id: "live-nagano",
-    name: "Nagano",
-    spot: "The old temple of Zenko-ji, Japan",
-    latitude: 36.662,
-    longitude: 138.188,
-    zone: "Asia/Tokyo",
-    youtube: "HvJdPF46kak",
-    by: "INC Nagano Cable TV",
-    isGoodAtNight: false,
-  },
-  {
-    // In February the cherry trees at the river are pink.
-    id: "live-kawazu",
-    name: "Kawazu",
-    spot: "The railway bridge over the river, Japan",
-    latitude: 34.743,
-    longitude: 138.998,
-    zone: "Asia/Tokyo",
-    youtube: "Xn7YQxxC5R0",
-    by: "KawazuLiveCam",
-    isGoodAtNight: false,
   },
   {
     id: "live-werribee-south",

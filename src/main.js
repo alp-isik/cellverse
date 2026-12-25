@@ -73,6 +73,8 @@ const AT_ONCE = { headMs: 0, flightMs: 0 };
 const ASIDE_MS = 700;
 // A place that someone searched has a camera of its own when one is so near.
 const SAME_PLACE_KM = 25;
+// Who searched a town waits no longer for the list of its road cameras. Then the place shows without one.
+const ROADS_WAIT_MS = 3 * SECOND_MS;
 const PLACE_DISTANCE = 1.9;
 const COUNTRY_DISTANCE = 2.6;
 // How long the tour stays at one place.
@@ -190,6 +192,8 @@ let isTourStep = false;
 let placeAfter = null;
 // The place that someone searched, when a film stands there. Who says no to YouTube gets a camera with pictures in that place.
 let placeOfFilm = null;
+// The place that someone searched, as long as it waits for a list. Who goes on to something else in that time stays there.
+let placeOnItsWay = null;
 // Counts the addresses, so an answer about an older one changes nothing.
 let addressCount = 0;
 
@@ -213,6 +217,7 @@ async function askAboutFilm() {
 
 function followAddress() {
   addressCount += 1;
+  placeOnItsWay = null;
   const id = location.hash.slice(1);
   const camera = findCamera(id);
   // The visitor said no to a film, or closed a window while the tour went on: what shows stays as it is.
@@ -406,22 +411,25 @@ function showPlace({ place, spot, isCountry }) {
 
 // The nearest road camera of a town, or null.
 async function findRoadInTown(place) {
-  await askRoads(listRoadCountries(place, SAME_PLACE_KM));
+  const wait = new Promise((resolve) => setTimeout(resolve, ROADS_WAIT_MS));
+  await Promise.race([askRoads(listRoadCountries(place, SAME_PLACE_KM)), wait]);
   return lists.roads?.cameras.findInTown(place, SAME_PLACE_KM) ?? null;
 }
 
 async function goToPlace(entry, cameras = lists.cameras) {
-  addressCount += 1;
-  const mine = addressCount;
+  // Its next step would lead away from the place.
+  tour.stop();
+  placeOnItsWay = entry;
   let camera = null;
   // The cameras may still be on their way, or never come.
   if (!entry.isCountry && cameras !== null) {
     const { place } = entry;
     camera = cameras.findInTown(place, SAME_PLACE_KM) ?? (await findRoadInTown(place));
   }
-  if (mine !== addressCount) {
+  if (placeOnItsWay !== entry) {
     return;
   }
+  placeOnItsWay = null;
   if (camera !== null) {
     placeOfFilm = isFilm(camera) ? entry : null;
     goTo(camera, FROM_FAR);
@@ -444,6 +452,7 @@ const search = createSearch({
 // Gives true when it closes a camera for it.
 function lookAt(what) {
   const fly = () => {
+    placeOnItsWay = null;
     mark.putOn(null);
     showGlobeWords();
     globe.flyTo(getLook(what, new Date(), globe), isCalm() ? 0 : FROM_FAR.flightMs);
@@ -513,10 +522,17 @@ function showSavedDots() {
   roads?.dots.showSaved(savedList.has);
 }
 
-// A saved road camera has its line in the list, and its dot.
+let savedRoadsTimer;
+
+// A saved road camera has its line in the list, and its dot. When a list does not come, it is asked again a minute later.
 async function askSavedRoads() {
+  clearTimeout(savedRoadsTimer);
   const countries = savedList.getAddresses().map(findRoadCountry);
-  await askRoads([...new Set(countries)].filter((country) => country !== null));
+  const areHere = await askRoads([...new Set(countries)].filter((country) => country !== null));
+  if (!areHere) {
+    clearTimeout(savedRoadsTimer);
+    savedRoadsTimer = setTimeout(askSavedRoads, MINUTE_MS);
+  }
 }
 
 function goToNextSaved() {
@@ -556,6 +572,7 @@ for (const type of ["pointerdown", "wheel"]) {
   canvas.addEventListener(
     type,
     () => {
+      placeOnItsWay = null;
       if (cameraView.leaveForGlobe()) {
         windowStep.goTo("");
       }
@@ -570,6 +587,7 @@ addEventListener("keydown", (event) => {
   if (event.key !== "Escape") {
     return;
   }
+  placeOnItsWay = null;
   if (cameraView.getCamera() === null) {
     mark.putOn(null);
     showGlobeWords();
@@ -667,7 +685,6 @@ async function startCameras() {
     ),
   );
   showKind(readKind());
-  await askSavedRoads();
   search.listsHaveCome();
   savedPanel.listsHaveCome();
   showSavedDots();
@@ -675,6 +692,8 @@ async function startCameras() {
   // Another tab may save one.
   savedList.onChange(askSavedRoads);
   addEventListener("hashchange", hearAddress);
+  // Nobody waits for these.
+  askSavedRoads();
   await hearAddress();
 }
 
