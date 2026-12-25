@@ -17,6 +17,7 @@ import { getSunHeight } from "../globe/sun.js";
 // With the sun this far under the horizon, a camera still sees something without lamps.
 const DUSK_DEGREES = -6;
 const MOST_OF_A_SOURCE = 3;
+const MIX_TRIES = 100;
 
 function shuffle(list) {
   const left = [...list];
@@ -34,25 +35,36 @@ export function createCameras(all) {
   const isWorthALook = (camera, date) =>
     camera.isGoodAtNight || getSunHeight(date, camera) > DUSK_DEGREES;
 
-  // A new row of good cameras in a mixed order, with only a few of each source, so no country fills the tour.
-  function mixRow() {
+  // A few of each source, so no country fills the tour.
+  function takeAFew(list) {
     const counts = new Map();
-    return shuffle(good).filter(({ source }) => {
+    return list.filter(({ source }) => {
       const count = (counts.get(source) ?? 0) + 1;
       counts.set(source, count);
       return count <= MOST_OF_A_SOURCE;
     });
   }
 
-  // The next one of the good cameras, if possible not of the same source as the last one. In the dark: only the ones with light.
-  function getNextGood(date) {
-    let open = row.filter((camera) => isWorthALook(camera, date));
-    if (open.length === 0) {
-      row = mixRow();
-      open = row.filter((camera) => isWorthALook(camera, date));
+  const hasNeighbors = (list) => list.some(({ source }, i) => source === list[i + 1]?.source);
+
+  // A new row of the good cameras that see something now, in a mixed order without two of the same source side by side.
+  function mixRow(date) {
+    const open = good.filter((camera) => isWorthALook(camera, date));
+    let mixed = takeAFew(shuffle(open));
+    // With only one or two sources there may be no such order.
+    for (let i = 0; i < MIX_TRIES && hasNeighbors([last ?? {}, ...mixed]); i++) {
+      mixed = takeAFew(shuffle(open));
     }
-    last = open.find(({ source }) => source !== last?.source) ?? open[0];
-    row.splice(row.indexOf(last), 1);
+    return mixed;
+  }
+
+  // The next one of the good cameras. In the dark: only the ones with light.
+  function getNextGood(date) {
+    row = row.filter((camera) => isWorthALook(camera, date));
+    if (row.length === 0) {
+      row = mixRow(date);
+    }
+    last = row.shift();
     return last;
   }
 

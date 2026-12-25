@@ -82,14 +82,14 @@ test("a camera comes back only after the whole row, and most of the row is outsi
 test("two cameras of Finland never follow each other, by day and by night", () => {
   for (const date of [NOON, NIGHT]) {
     const { getNextGood } = createCameras(ALL);
-    const row = Array.from({ length: 60 }, () => isFinnish(getNextGood(date)));
+    const row = Array.from({ length: 600 }, () => isFinnish(getNextGood(date)));
     expect(row.some((is, i) => is && row[i + 1])).toBe(false);
   }
 });
 
-test("in the dark the row has only cameras that see something", () => {
-  const { getNextGood } = createCameras(CAMERAS_OF_FINLAND);
-  for (let i = 0; i < 40; i++) {
+test("in the dark the row has only cameras that see something, also with one source", () => {
+  for (let i = 0; i < 200; i++) {
+    const { getNextGood } = createCameras(CAMERAS_OF_FINLAND);
     expect(getNextGood(NIGHT).isGoodAtNight).toBe(true);
   }
 });
