@@ -7,8 +7,10 @@
 import { FINNISH_ROADS, getFinnishPictures } from "../finland/pictures.js";
 import { findNearest, toPoints } from "../../globe/sphere.js";
 import {
+  AUSTIN,
   DRIVE_BC,
   ICELANDIC_ROADS,
+  getAustinPictures,
   getDriveBcPictures,
   getIcelandicPictures,
 } from "../world/sources.js";
@@ -99,20 +101,8 @@ const COUNTRIES = {
     loadRows: () => import("./austin.json"),
     box: { south: 30, north: 30.6, west: -98.1, east: -97.4 },
     getZone: () => "America/Chicago",
-    source: {
-      name: "City of Austin, Texas",
-      link: "https://data.austintexas.gov/d/b4k4-adkb",
-      license: "public domain",
-      licenseLink: "https://data.austintexas.gov/stories/s/ranj-cccq",
-    },
-    getPictures: (id) => ({
-      // The time and the name of the crossing, as large white letters.
-      crop: { bottom: 8 },
-      smallPicture: null,
-      fullPicture: `https://cctv.austinmobility.io/image/${id}.jpg`,
-      isImageOnly: true,
-      cardWidth: 320,
-    }),
+    source: AUSTIN,
+    getPictures: getAustinPictures,
   },
 };
 

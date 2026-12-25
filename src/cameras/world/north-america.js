@@ -1,6 +1,8 @@
 // Cameras: Alaska, the rest of the United States, and the lakes of British Columbia.
 import {
+  AUSTIN,
   DRIVE_BC,
+  getAustinPictures,
   getDriveBcPictures,
   YELLOWSTONE,
   ALASKA,
@@ -279,5 +281,18 @@ export const CAMERAS_OF_NORTH_AMERICA = [
     focus: 0.4,
     isGood: true,
     isGoodAtNight: false,
+  },
+  {
+    id: "austin",
+    name: "Austin",
+    spot: "The towers of downtown and the Capitol, Texas",
+    latitude: 30.2649,
+    longitude: -97.7449,
+    zone: "America/Chicago",
+    ...getAustinPictures("52"),
+    source: AUSTIN,
+    focus: 0.4,
+    isGood: true,
+    isGoodAtNight: true,
   },
 ];

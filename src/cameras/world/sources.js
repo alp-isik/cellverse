@@ -48,6 +48,12 @@ export const ICELANDIC_ROADS = {
   link: "https://www.vegagerdin.is/",
   ...CC_BY,
 };
+export const AUSTIN = {
+  name: "City of Austin, Texas",
+  link: "https://data.austintexas.gov/d/b4k4-adkb",
+  license: "public domain",
+  licenseLink: "https://data.austintexas.gov/stories/s/ranj-cccq",
+};
 export const DRIVE_BC = {
   name: "DriveBC, Province of British Columbia. Contains information licensed under the Open Government Licence – British Columbia",
   link: "https://www.drivebc.ca/",
@@ -129,6 +135,15 @@ export function getGermanWeatherPictures(camera) {
   const start = `https://opendata.dwd.de/weather/webcam/${camera}/${camera}_latest`;
   return { smallPicture: `${start}_400.jpg`, fullPicture: `${start}_1920.jpg`, isImageOnly: true };
 }
+
+// Along the bottom stand the time and the name of the crossing, as large white letters. A camera that is down sends a card.
+export const getAustinPictures = (id) => ({
+  crop: { bottom: 8 },
+  smallPicture: null,
+  fullPicture: `https://cctv.austinmobility.io/image/${id}.jpg`,
+  isImageOnly: true,
+  cardWidth: 320,
+});
 
 // id: the number of the camera, such as "1168".
 export const getDriveBcPictures = (id) => ({
