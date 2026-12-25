@@ -49,6 +49,7 @@
   - Beaches of Kyotango in Japan (CC BY 4.0): one new picture a day, with a new address that a page may not read.
   - The roads of Norway: open (NLOD), but the list of cameras needs an ordered access.
   - The roads of Estonia: the address changes with each picture.
+  - Sonnblick (Austria) and SpotAzores: all rights reserved. Bretten (Germany, CC BY): a small picture of a square with people, and its tower camera stands still since August 2026.
   - Etna and Stromboli (INGV): open, but the address changes with each picture.
 - **Each camera has its own address** (`#rovaniemi-napapiiri`). Why: a link can be shared, and the buttons of the browser work as on any page. Turning and zooming add nothing to the history, and the whole tour is one step in it.
 - **A click opens a camera within 100 km, else it says that none is near.** Why: a jump to another country would feel broken.
