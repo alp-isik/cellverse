@@ -22,7 +22,7 @@ export const CAMERAS_OF_THE_POLES = [
   },
   {
     id: "south-pole",
-    before: "at",
+    before: "at the",
     name: "South Pole",
     spot: "Amundsen-Scott South Pole Station, Antarctica",
     latitude: -89.99,
