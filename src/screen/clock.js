@@ -1,14 +1,18 @@
-// Times as text. The clock follows the browser of the visitor: 14:05 or 2:05 PM.
+// Times as text, the same for everybody: 24 hours, and the year first.
 const MINUTE_MS = 60 * 1000;
 const formats = new Map();
 
+// 17:09
 export function formatTime(date, zone) {
   if (!formats.has(zone)) {
-    const parts = { hour: "numeric", minute: "2-digit", timeZone: zone };
-    formats.set(zone, new Intl.DateTimeFormat(undefined, parts));
+    const parts = { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone };
+    formats.set(zone, new Intl.DateTimeFormat("en-GB", parts));
   }
   return formats.get(zone).format(date);
 }
+
+// 2026-12-25 17:09:40 UTC
+export const formatUtc = (date) => `${date.toISOString().slice(0, 19).replace("T", " ")} UTC`;
 
 export function formatAge(ms) {
   const minutes = Math.max(0, Math.floor(ms / MINUTE_MS));

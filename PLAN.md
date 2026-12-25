@@ -7,9 +7,7 @@
 **First, the second round on the globe page:**
 
 - The Earth turns as the real one does, with its tilt, and the page says where the sun stands. Watched is the example.
-- Nothing jumps between the globe, a place and a camera: the name, the facts, the search and the buttons keep one spot, on the left. The globe stands on the right.
 - More cameras, on more continents.
-- The time in UTC and where the sun stands, in one quiet line that has the same spot on every screen.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
 1. **More cameras of the world.** Eleven stand outside of Finland. Africa and Asia have none, and South America has one. One camera is one entry in `src/cameras/world.js`. A source with many cameras gets its own folder, as Finland has.
@@ -53,8 +51,10 @@
 - **On the Earth the mouse is a plus that bends with the ground** (`plus.js`, approved: keep it as it is). Beside the Earth it is the normal arrow, and while someone drags the hand that holds. Always one of them, never two and never none. A second plus marks a place that someone searched.
 - **The globe can be thrown.** It turns on and comes to rest in about two seconds, and a touch stops it.
 - **The places of the whole world are in two files of our own,** from GeoNames: 4,107 big ones at the start, 61,065 small ones when someone comes close or searches. Why: a fast start, and no outside search service.
-- **On a wide window the globe stands on the left, and the title, the search and the buttons on the right.** From nearer the Earth has the window for itself, and the search and the buttons go to their corners. Why: a first look says what this is and what one can do, and later nothing is in the way. The layout is in `aside.js` (the globe) and `home.js` (the words).
-- **The search is an open line next to the globe, else one quiet button, and always the "/" key.** A town with a camera within 25 km opens it. Any other place shows its clock and its weather on the globe, and names the nearest camera as a second choice.
+- **Nothing jumps: one block at the bottom left, the same on the globe, at a place and in a camera.** From below: the row with the search, Random camera and Play tour, a room of fixed height for the facts, and the title on one line. Only the text changes, with a short fade. A name that is too long gets smaller letters. On a wide window the whole Earth stands on the right, and glides to the middle on the way in (`aside.js`). A phone has the same block, with icons for the two buttons. Why: the project must feel like one piece, not like a page where the parts jump around.
+- **Every time and date is ISO and has 24 hours, the same for every visitor** (`clock.js`): `2026-12-25 17:09:40 UTC`, `17:09`, `2026-12-24`, and units are metric. Why: scientific and European, never AM and PM or the format of the browser.
+- **At the bottom right, on the same spot in every state: the time in UTC with its seconds, and over it the place with the sun overhead.** Why: the top right is far from everything else that one reads. The seconds change only text, the globe is not drawn for them.
+- **The search is always an open line in the row at the bottom, and the "/" key.** What it finds grows upward over the words, the best one nearest to the line. A town with a camera within 25 km opens it. Any other place shows its clock and its weather on the globe, and names the nearest camera as a second choice.
 - **Drag, zoom and flights are our own small code** (`src/globe/hands.js`, `view.js`). Why: the zoom must keep the place under the mouse, and the ready-made controls of three.js turn around a point.
 - **three.js** draws the globe (MIT). Why: the light, the textures, the camera and the hit test under the mouse are solved there, so our own code stays small.
 - **No server.** The browser asks the open services itself. Why: nothing to pay, nothing to look after. When a source needs a secret key, this is decided again.

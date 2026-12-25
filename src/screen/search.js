@@ -1,5 +1,5 @@
-// The search: a quiet button, or the "/" key, opens one line of text, and the best matches show under it while someone types.
-// The arrow keys choose one, Enter goes there, and Escape closes it. On the home of a wide window the line is always there.
+// The search: one line of text in the row of the buttons, always in the same place. The best matches stand over it while someone
+// types, the best one nearest to the line. The arrow keys choose one, Enter goes there, Escape closes it, and "/" begins.
 import { toCameraEntry, toCountryEntries, toPlaceEntry } from "../search/entries.js";
 import { findBest } from "../search/match.js";
 
@@ -8,10 +8,8 @@ const MOST_RESULTS = 7;
 const PORTION = 5000;
 
 const get = (id) => document.getElementById(id);
-const [box, button, line, text, list, message] = [
+const [box, text, list, message] = [
   "search",
-  "search-open",
-  "search-line",
   "search-text",
   "search-results",
   "search-message",
@@ -29,9 +27,6 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   let isFilling = false;
   let hasAll = false;
   let frame = 0;
-  let isAlwaysOpen = false;
-
-  const isOpen = () => !line.hidden;
 
   function showChosen() {
     [...list.children].forEach((item, index) =>
@@ -75,12 +70,6 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     showChosen();
   }
 
-  function searchAgain() {
-    if (isOpen()) {
-      search();
-    }
-  }
-
   // The big places can be found at once, the small ones as soon as they are here. When they do not come, the next key tries again.
   async function fill() {
     const { cameras, places } = getLists();
@@ -94,7 +83,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
       ...big.map(toPlaceEntry),
       ...cameras.all.map(toCameraEntry),
     ];
-    searchAgain();
+    search();
     const hasSmall = await places.addSmall();
     for (let start = big.length; start < places.all.length; start += PORTION) {
       entries.push(...places.all.slice(start, start + PORTION).map(toPlaceEntry));
@@ -102,31 +91,12 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     }
     isFilling = false;
     hasAll = hasSmall;
-    searchAgain();
-  }
-
-  function setOpen(next) {
-    button.hidden = next;
-    line.hidden = !next;
-  }
-
-  function open() {
-    setOpen(true);
-    text.focus();
-  }
-
-  function close() {
-    setOpen(isAlwaysOpen);
-    text.value = "";
     search();
   }
 
-  // Who types while the page changes keeps the line.
-  function setAlwaysOpen(next) {
-    isAlwaysOpen = next;
-    if (document.activeElement !== text) {
-      setOpen(next);
-    }
+  function close() {
+    text.value = "";
+    search();
   }
 
   function go(entry) {
@@ -147,8 +117,9 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   }
 
   const KEYS = {
-    ArrowDown: () => choose(1),
-    ArrowUp: () => choose(-1),
+    // The list grows upward.
+    ArrowUp: () => choose(1),
+    ArrowDown: () => choose(-1),
     Enter: () => {
       // The search of the last key may still wait for its frame.
       if (text.value !== searched) {
@@ -160,11 +131,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     },
     Escape: () => {
       close();
-      if (isAlwaysOpen) {
-        text.blur();
-      } else {
-        button.focus();
-      }
+      text.blur();
     },
   };
 
@@ -184,7 +151,6 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(search);
   });
-  button.addEventListener("click", open);
   // The text keeps the focus, so the click arrives.
   list.addEventListener("pointerdown", (event) => event.preventDefault());
   list.addEventListener("click", (event) => {
@@ -195,7 +161,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
   });
   box.addEventListener("focusout", (event) => {
     // Another window in front changes nothing here.
-    if (isOpen() && document.hasFocus() && !box.contains(event.relatedTarget)) {
+    if (document.hasFocus() && !box.contains(event.relatedTarget)) {
       close();
     }
   });
@@ -203,13 +169,12 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     const isTyping = document.activeElement === text;
     if (event.key === "/" && !isTyping && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
-      open();
+      text.focus();
     }
   });
 
   return {
     // For who opened the search before the lists were here.
     listsHaveCome: () => document.activeElement === text && fill(),
-    setAlwaysOpen,
   };
 }

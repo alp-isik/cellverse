@@ -15,8 +15,8 @@ import { loadPlaces } from "./places/places.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { createPointing } from "./screen/pointing.js";
-import { followHome } from "./screen/home.js";
 import { createSearch } from "./screen/search.js";
+import { startSunLine } from "./screen/sun-line.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
 import {
@@ -92,7 +92,6 @@ function followAddress() {
   if (camera !== null) {
     pointing.leave();
     mark.putOn(null);
-    home.leave();
     cameraView.open(camera, howToGo);
   } else {
     cameraView.close();
@@ -103,6 +102,7 @@ function followAddress() {
   }
   placeAfter = null;
   howToGo = FROM_CLICK;
+  document.documentElement.classList.remove("is-opening");
 }
 
 function goTo(camera, how) {
@@ -114,7 +114,6 @@ function goTo(camera, how) {
 
 function showPlace({ place, spot, isCountry }) {
   const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
-  home.leave();
   globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
   mark.putOn(place);
   showPlaceWords(place, spot, lists.cameras.findNearest(place));
@@ -138,7 +137,6 @@ const search = createSearch({
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   goToPlace,
 });
-const home = followHome(globe, search);
 
 // ---------- The next camera, loaded before it is needed ----------
 
@@ -231,6 +229,7 @@ function setTime() {
 }
 
 setTime();
+startSunLine();
 setInterval(setTime, MINUTE_MS);
 setInterval(() => {
   updateWords();
@@ -254,7 +253,7 @@ async function startPlaces() {
   search.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
-    document.querySelectorAll("#words, #controls, #search, .credits"),
+    document.querySelectorAll("#words, #controls, #corner, .credits"),
   );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),

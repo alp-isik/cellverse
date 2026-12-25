@@ -4,16 +4,10 @@ import { KEEP_MS, getWeather } from "../data/weather.js";
 import { formatKm } from "../places/places.js";
 import { formatAge, formatTime } from "./clock.js";
 import { showCameraCredit } from "./credits.js";
+import { showTitle } from "./title.js";
 
 const get = (id) => document.getElementById(id);
-const [title, clock, weather, spot, age, note] = [
-  "title",
-  "clock",
-  "weather",
-  "spot",
-  "age",
-  "note",
-].map(get);
+const [clock, weather, spot, age, note] = ["clock", "weather", "spot", "age", "note"].map(get);
 
 const HOUR_MS = 60 * 60 * 1000;
 // Some cameras take a picture each hour.
@@ -73,16 +67,14 @@ export function showNote(text) {
 
 export function showGlobeWords() {
   here = null;
-  setText(title, "Meanwhile");
-  document.title = "Meanwhile";
   document.body.classList.remove("is-at-place");
+  showTitle("Meanwhile");
   showNote("");
 }
 
 // For a browser that cannot draw on the graphics card.
 export function showNoGlobe() {
   document.body.classList.add("has-no-globe");
-  document.body.classList.remove("is-home");
   setText(
     get("hint"),
     "This browser cannot draw the globe. Turn on graphics acceleration (WebGL) in its settings, or try another browser.",
@@ -92,8 +84,7 @@ export function showNoGlobe() {
 function showHere(place, spotText) {
   here = place;
   picture = null;
-  setText(title, `Meanwhile ${nameHere(place)}`);
-  document.title = title.textContent;
+  showTitle(`Meanwhile ${nameHere(place)}`);
   setText(spot, spotText);
   setText(weather, "");
   showNote("");

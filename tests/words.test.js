@@ -12,6 +12,7 @@ function makeElement() {
   return {
     textContent: "",
     style: {},
+    animate() {},
     classList: { add() {}, remove() {}, toggle() {} },
     querySelectorAll() {
       if (spans.length === 0) {
@@ -33,7 +34,13 @@ beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers({ now: Date.parse("2026-12-25T12:00:00Z") });
   elements.clear();
-  vi.stubGlobal("document", { getElementById: get, body: makeElement(), hidden: false });
+  vi.stubGlobal("document", {
+    getElementById: get,
+    body: makeElement(),
+    fonts: { ready: Promise.resolve() },
+    hidden: false,
+  });
+  vi.stubGlobal("addEventListener", () => {});
   degrees = 19;
   const answer = () => ({ current: { temperature_2m: degrees, weather_code: 3 } });
   vi.stubGlobal("fetch", async () => {
