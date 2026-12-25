@@ -106,6 +106,8 @@ const COUNTRIES = {
       licenseLink: "https://data.austintexas.gov/stories/s/ranj-cccq",
     },
     getPictures: (id) => ({
+      // The time and the name of the crossing, as large white letters.
+      crop: { bottom: 8 },
       smallPicture: null,
       fullPicture: `https://cctv.austinmobility.io/image/${id}.jpg`,
       isImageOnly: true,
