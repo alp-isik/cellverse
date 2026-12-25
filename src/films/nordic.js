@@ -59,18 +59,6 @@ export const NORDIC = [
     isGoodAtNight: false,
   },
   {
-    // The camera turns between the harbor and the village. In winter the sun stays down, and the village is lit all day.
-    id: "live-skarsvag",
-    name: "Skarsvåg",
-    spot: "A fishing village by the North Cape, Norway",
-    latitude: 71.11,
-    longitude: 25.83,
-    zone: "Europe/Oslo",
-    youtube: "iMqrD-HBDGo",
-    by: "Skarsvåg bygdelag",
-    isGoodAtNight: true,
-  },
-  {
     id: "live-bjorkliden",
     name: "Björkliden",
     spot: "The lake Torneträsk under the mountains, Sweden",
