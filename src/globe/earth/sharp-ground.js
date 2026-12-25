@@ -3,7 +3,7 @@
 // world. A level shows when all its parts for the window are there, so the window has one look. Without an answer the coarser ones
 // simply stay.
 import { Vector3 } from "three";
-import { getQuestion, loadTile } from "../../data/ground-tiles.js";
+import { loadTile } from "../../data/ground-tiles.js";
 import { toPlace, toSpherePoint } from "../sphere.js";
 import { GROUND_LEVELS, findTiles, pickLevel } from "./tile-math.js";
 import { createTileStore } from "./tile-store.js";
@@ -36,9 +36,6 @@ const SLOW_LINE_PIXELS = 2;
 const LAND_LEVELS = GROUND_LEVELS.filter(({ source }) => source === "land");
 const COARSEST = LAND_LEVELS[0];
 const FINEST_LAND = LAND_LEVELS.at(-1);
-const DEEP_LEVELS = GROUND_LEVELS.filter(({ source }) => source === "deep");
-// Under the finest land lies one that is so many levels coarser. It has only a few parts, so it is there soon.
-const UNDER_LEVELS = 2;
 
 function isSlowLine() {
   const { saveData = false, effectiveType = "4g" } = navigator.connection ?? {};
@@ -161,8 +158,6 @@ export function createSharpGround(globe, uniforms) {
       (name) => Math.abs(target[name] - lastTarget[name]) < 0.02 * (target.distance - 1),
     );
     if (level.source === "land" || isResting) {
-      const under = DEEP_LEVELS[DEEP_LEVELS.indexOf(level) - UNDER_LEVELS];
-      needed.push(...(under === undefined ? [] : findTiles(under, inWindow)));
       needed.push(...(level === COARSEST ? [] : findTiles(level, inWindow)));
     }
     const around = { x: size.width * AHEAD_SHARE, y: size.height * AHEAD_SHARE };
@@ -174,7 +169,7 @@ export function createSharpGround(globe, uniforms) {
 
   function forget(tile) {
     tile.stop.abort();
-    tile.picture?.close();
+    tile.pictures?.forEach(({ picture }) => picture.close());
     tile.lights?.close();
     tiles.delete(tile.key);
   }
@@ -206,20 +201,20 @@ export function createSharpGround(globe, uniforms) {
 
   // Asks for the parts that wait, the most needed first.
   function ask() {
-    const asked = [...tiles.values()].filter(({ state }) => state === "asked");
-    const questions = new Set(asked.map(getQuestion).filter((question) => question !== null));
+    let deepCount = [...tiles.values()].filter(
+      ({ state, level }) => state === "asked" && level.source === "deep",
+    ).length;
     for (const { key } of wanted) {
       const tile = tiles.get(key);
       if (tile?.state !== "waiting") {
         continue;
       }
-      const question = getQuestion(tile);
-      if (question === null || questions.has(question) || questions.size < DEEP_AT_ONCE) {
-        if (question !== null) {
-          questions.add(question);
-        }
-        load(tile);
+      const isDeep = tile.level.source === "deep";
+      if (isDeep && deepCount >= DEEP_AT_ONCE) {
+        continue;
       }
+      deepCount += isDeep ? 1 : 0;
+      load(tile);
     }
   }
 
@@ -300,7 +295,7 @@ export function createSharpGround(globe, uniforms) {
         return false;
       }
       store.fill(layer, tile);
-      Object.assign(tile, { layer, state: "here", picture: null, lights: null, seenMs: nowMs });
+      Object.assign(tile, { layer, state: "here", pictures: null, lights: null, seenMs: nowMs });
       count++;
     }
     return false;

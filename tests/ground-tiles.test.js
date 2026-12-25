@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const SEA = { level: { source: "land", zoom: 6 }, row: 1, column: 0 };
-const CORNER = { level: { source: "deep", zoom: 2, columns: 4, rows: 4 }, row: 1, column: 1 };
+const DEEP = { level: { source: "deep", zoom: 7 }, row: 30, column: 69 };
 const { signal } = new AbortController();
 
 let loadTile;
@@ -27,44 +27,28 @@ test("open sea asks for no picture", async () => {
   expect(asked).toEqual(["./globe/land/tiles.json"]);
 });
 
-// Level 2 has 4 x 4 parts, so the four parts in its north-west corner are a quarter of the world: from -20037508.343 to 0 meters, and
-// from 0 to 20037508.343.
-test("four parts of Sentinel-2 are one picture, and each one gets its corner", async () => {
-  const cut = vi.fn(async (file) => file);
-  vi.stubGlobal("createImageBitmap", cut);
-  const { lights } = await loadTile(CORNER, signal);
-  await Promise.all([loadTile(CORNER, signal), loadTile({ ...CORNER, row: 0 }, signal)]);
-  const { host, searchParams } = new URL(asked[0]);
-  expect(asked).toHaveLength(1);
-  expect(host).toBe("tiles.maps.eox.at");
-  expect(searchParams.get("bbox")).toBe("-20037508.343,0.000,0.000,20037508.343");
-  expect([searchParams.get("width"), searchParams.get("height")]).toEqual(["1024", "1024"]);
-  expect(cut.mock.calls.map(([, ...box]) => box)).toEqual([
-    [512, 512, 512, 512],
-    [512, 512, 512, 512],
-    [512, 0, 512, 512],
+test("a part of Sentinel-2 is four pictures of the next zoom, each in its corner", async () => {
+  const { pictures, lights } = await loadTile(DEEP, signal);
+  const start = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/8/";
+  expect(asked).toEqual(["60/138", "60/139", "61/138", "61/139"].map((at) => `${start}${at}.jpg`));
+  expect(pictures.map(({ x, y }) => [x, y])).toEqual([
+    [0, 0],
+    [256, 0],
+    [0, 256],
+    [256, 256],
   ]);
   expect(lights).toBeNull();
 });
 
-test("a question goes on while one of its parts still needs it", async () => {
-  const signals = [];
-  vi.stubGlobal("fetch", (address, { signal: stop }) => {
-    signals.push(stop);
-    return new Promise(() => {});
-  });
-  const [first, second] = [new AbortController(), new AbortController()];
-  loadTile(CORNER, first.signal);
-  loadTile({ ...CORNER, row: 0 }, second.signal);
-  first.abort();
-  expect(signals.map(({ aborted }) => aborted)).toEqual([false]);
-  second.abort();
-  expect(signals.map(({ aborted }) => aborted)).toEqual([true]);
+test("a way back loads nothing", async () => {
+  await loadTile(DEEP, signal);
+  await loadTile(DEEP, signal);
+  expect(asked).toHaveLength(4);
 });
 
 test("a picture that does not come is an error, and it is asked again", async () => {
   vi.stubGlobal("fetch", async () => new Response(null, { status: 503 }));
-  await expect(loadTile(CORNER, signal)).rejects.toThrow("503");
+  await expect(loadTile(DEEP, signal)).rejects.toThrow("503");
   vi.stubGlobal("fetch", async () => new Response("a picture"));
-  expect((await loadTile(CORNER, signal)).picture).toBeInstanceOf(Blob);
+  expect((await loadTile(DEEP, signal)).pictures).toHaveLength(4);
 });

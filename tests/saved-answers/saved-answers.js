@@ -71,14 +71,8 @@
       return { file: `nasa/${row}-${column}.jpg`, part: "clouds" };
     }
     if (hostname === "tiles.maps.eox.at") {
-      // The west and the north of the picture, in meters, and its width: with them the level, the row and the column.
-      const [west, south, east, north] = searchParams.get("bbox").split(",").map(Number);
-      const HALF_WORLD = 20037508.342789;
-      const side = east - west;
-      const zoom = Math.round(Math.log2((2 * HALF_WORLD) / side));
-      const row = Math.round((HALF_WORLD - north) / (north - south));
-      const column = Math.round((west + HALF_WORLD) / side);
-      return { file: `deep/${zoom}-${row}-${column}.jpg`, part: "deep" };
+      const name = pathname.split("/").slice(-3).join("-");
+      return { file: `deep/${name}`, part: "deep" };
     }
     if (hostname === "weathercam.digitraffic.fi") {
       const view = pathname.slice(1, -4);

@@ -28,8 +28,8 @@ export function createTileStore(renderer, count) {
   const table = new DataTexture(cells, SIDE, SIDE * GROUND_LEVELS.length);
   table.needsUpdate = true;
 
-  function put(picture, pile, layer) {
-    renderer.copyTextureToTexture(new Texture(picture), pile, null, new Vector3(0, 0, layer));
+  function put(picture, pile, x, y, layer) {
+    renderer.copyTextureToTexture(new Texture(picture), pile, null, new Vector3(x, y, layer));
     picture.close();
   }
 
@@ -39,9 +39,9 @@ export function createTileStore(renderer, count) {
     lights,
     table,
     fill(layer, tile) {
-      put(tile.picture, ground, layer);
+      tile.pictures.forEach(({ picture, x, y }) => put(picture, ground, x, y, layer));
       if (tile.lights !== null) {
-        put(tile.lights, lights, layer);
+        put(tile.lights, lights, 0, 0, layer);
       }
     },
     // share: how much of the part shows, from 0 to 1.
