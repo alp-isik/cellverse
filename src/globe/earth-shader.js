@@ -1,6 +1,8 @@
 // The colors of the Earth: the clean Earth of NASA with the snow of the month, the clouds of yesterday with their shadow, the shine
-// of the sun on the sea, and the night with its cities. Directions are the ones of sphere.js.
+// of the sun on the sea, and the night with its cities. From near, sharp parts lie over the maps of the whole world, the clouds go and
+// the land gets a bit more light. Directions are the ones of sphere.js.
 import { NOISE } from "./shader-tools.js";
+import { TILE_SHADER } from "./tile-store.js";
 
 export const EARTH_VERTEX = `
 out vec3 vPoint;
@@ -21,6 +23,7 @@ uniform vec3 uSun;
 uniform float uMonth;
 const float PI = 3.14159265;
 ${NOISE}
+${TILE_SHADER}
 float lightness(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 
 float snowIn(vec2 uv, float month) {
@@ -38,8 +41,7 @@ float snowAt(vec2 uv, vec3 n) {
 }
 
 // The clean Earth through the air: its colors are quieter, the forests are olive, and brown in the winter of the north and the south.
-vec3 groundAt(vec2 uv, vec2 stepX, vec2 stepY, float up) {
-  vec3 ground = textureGrad(uEarth, uv, stepX, stepY).rgb;
+vec3 groundAt(vec3 ground, float up) {
   float green = max(0.0, ground.g - max(ground.r, ground.b));
   float winter = 0.5 + 0.5 * cos(uMonth / 6.0 * PI) * sign(up);
   winter *= smoothstep(0.55, 0.78, abs(up));
@@ -65,11 +67,34 @@ vec3 twilightAt(float height) {
   return vec3(0.2, 0.115, 0.065) * band.x + vec3(0.115, 0.06, 0.075) * band.y + vec3(0.025, 0.05, 0.1) * band.z;
 }
 
+// The map of Sentinel-2 in the colors of the one of NASA.
+vec3 likeNasa(vec3 c) { return c; }
+
+// Lays the sharp parts over the maps of the whole world, the finest last. a: the lights of the cities.
+vec4 sharpen(vec4 map, vec2 uv, float mercator, float share) {
+  for (int level = 0; level < GROUND_LEVELS; level++) {
+    vec4 at = findTile(level, uv, mercator);
+    if (at.w > 0.0) {
+      vec3 part = textureLod(uGround, at.xyz, 0.0).rgb;
+      if (level < LAND_LEVELS) {
+        map.a = mix(map.a, textureLod(uLamps, at.xyz, 0.0).r, at.w * share);
+      } else {
+        part = likeNasa(part);
+      }
+      map.rgb = mix(map.rgb, part, at.w * share);
+    }
+  }
+  return map;
+}
+
 void main() {
   vec3 n = normalize(vPoint);
   vec3 toEye = normalize(cameraPosition - n);
   float facing = max(0.0, dot(n, toEye));
   float height = dot(n, uSun);
+  // How far we are from the ground: 3.7 when the whole Earth shows.
+  float up = length(cameraPosition) - 1.0;
+  float thin = 1.0 - 0.45 * smoothstep(1.7, 1.0, up) - 0.55 * smoothstep(1.0, 0.45, up);
   vec2 uv = vec2(atan(n.x, n.z) / (2.0 * PI) + 0.5, 0.5 - asin(clamp(n.y, -1.0, 1.0)) / PI);
   // At longitude 180 the map starts again: there the step to the next pixel is the short one. A bit sharper than smooth.
   vec2 stepX = dFdx(uv), stepY = dFdy(uv);
@@ -78,9 +103,14 @@ void main() {
   stepX *= 0.7;
   stepY *= 0.7;
 
-  vec3 clean = textureGrad(uEarth, uv, stepX, stepY).rgb;
+  float mercator = 0.5 - atanh(clamp(n.y, -0.9999, 0.9999)) / (2.0 * PI);
+  // Toward the edge of the ball the parts would glitter.
+  float flatness = smoothstep(0.08, 0.25, facing);
+  vec4 map = vec4(textureGrad(uEarth, uv, stepX, stepY).rgb, textureGrad(uLights, uv, stepX, stepY).r);
+  map = sharpen(map, uv, mercator, flatness);
+  vec3 clean = map.rgb;
   float sea = smoothstep(0.35, 0.6, (clean.b - clean.r) / max(0.05, clean.b));
-  vec3 ground = groundAt(uv, stepX, stepY, n.y);
+  vec3 ground = groundAt(clean, n.y);
   vec4 clouds = cloudsAt(uv, n.y, sea, stepX, stepY);
   // Where the photo shows, it has the real snow in it.
   float photoHere = textureGrad(uPhoto, uv, stepX, stepY).a * uPhotoShare;
@@ -97,12 +127,12 @@ void main() {
   // The sun on the water: a bright middle, and a soft shine around it.
   float shine = max(0.0, dot(n, normalize(uSun + toEye)));
   lit += vec3(1.0, 0.9, 0.74) * sea * (1.0 - snow) * (0.3 * pow(shine, 260.0) + 0.1 * pow(shine, 40.0)) * day;
-  // From near the clouds get thin, so the land shows.
-  float cover = clouds.a * (1.0 - 0.45 * smoothstep(1.6, 0.4, length(cameraPosition) - 1.0));
+  // From near the clouds go, so the land shows.
+  float cover = clouds.a * thin;
   // The clouds throw a soft shadow away from the sun, longer when it is low.
   vec3 east = normalize(vec3(n.z, 0.0, -n.x) + vec3(1e-5, 0.0, 0.0));
   vec2 toSun = vec2(dot(uSun, east) / (2.0 * max(0.1, length(n.xz))), -dot(uSun, cross(n, east)));
-  float shade = cloudsAt(uv + toSun * 0.0011 / max(0.3, height), n.y, sea, stepX * 2.0, stepY * 2.0).a;
+  float shade = cloudsAt(uv + toSun * 0.0011 / max(0.3, height), n.y, sea, stepX * 2.0, stepY * 2.0).a * thin;
   lit *= 1.0 - vec3(0.5, 0.45, 0.36) * shade * (1.0 - cover) * day;
   lit = mix(lit, clouds.rgb * (power + 0.02), cover) * sunColor;
 
@@ -111,7 +141,7 @@ void main() {
   vec3 night = vec3(0.1, 0.15, 0.24) * (0.05 + 0.75 * glimmer) + vec3(0.006, 0.011, 0.026);
   night = mix(night, vec3(0.075, 0.1, 0.15) * lightness(clouds.rgb), 0.7 * cover);
   // The cities, each with a soft glow. At the edge of the ball they would run together to a bright line.
-  float lamps = 1.3 * textureGrad(uLights, uv, stepX, stepY).r + 0.7 * textureGrad(uLights, uv, stepX * 6.0, stepY * 6.0).r;
+  float lamps = 1.3 * map.a + 0.7 * textureGrad(uLights, uv, stepX * 6.0, stepY * 6.0).r;
   lamps *= smoothstep(0.03, -0.13, height) * (1.0 - 0.5 * cover) * smoothstep(0.02, 0.45, facing);
   night += vec3(1.0, 0.7, 0.4) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps;
 

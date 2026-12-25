@@ -44,7 +44,7 @@ export function createGlobe(canvas, start) {
     powerPreference: "high-performance",
   });
   const scene = new Scene();
-  const camera = new PerspectiveCamera(VIEW_DEGREES, 1, 0.05, 100);
+  const camera = new PerspectiveCamera(VIEW_DEGREES, 1, 0.01, 100);
   const flights = createView({ distance: getHomeDistance(innerWidth, innerHeight), ...start });
   const { view } = flights;
   // The size of the window in CSS pixels, so nothing asks the page for it in a frame.

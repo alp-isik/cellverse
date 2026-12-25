@@ -252,7 +252,7 @@ export function addHands(canvas, globe, events, isCalm) {
       zoomAt(zoom, view.distance + way * share);
       globe.placeCamera();
       // It has arrived, or it cannot go nearer or farther.
-      if (Math.abs(way) < 0.002 || view.distance === before) {
+      if (Math.abs(way) < 0.002 * (view.distance - 1) || view.distance === before) {
         zoom = null;
       }
     }
