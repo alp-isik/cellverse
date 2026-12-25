@@ -6,6 +6,10 @@
 
 **First, the second round on the globe page:**
 
+- Quiet screen: UTC glides down to the last line and back up, so it never floats alone at its old height. With reduced motion only a fade.
+- The number of live cameras at the top right, with the blue dot, also on the quiet screen. "Each dot is a live camera" leaves the left corner: each fact in one place.
+- "Random camera" and "Play tour" as round buttons with only an icon, their name and key in a small label. The tour shows clearly that it plays.
+- A switch between pictures and live video, later, in the row with the round buttons.
 - Saved cameras: a star in a camera (also the S key), "Saved" with its number in the row, a panel with picture, place and local time, Undo, a dot with a thin light ring, and "Play these" for a tour of 2 or more. Only in the browser of the visitor. Why: people come back to the places they like.
 - A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.

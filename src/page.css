@@ -664,13 +664,9 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 }
 
 /* The finest land has a source of its own, and no clouds lie over it. */
-#deep-credit,
+html:not(.shows-deep-land) .for-deep-land,
 .shows-deep-land #cloud-day {
   display: none;
-}
-
-.shows-deep-land #deep-credit {
-  display: inline;
 }
 
 #globe-credit.is-ready {
@@ -771,6 +767,13 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 @media (width < 22rem) {
   #camera-count {
+    display: none;
+  }
+}
+
+/* On a phone the credit of the finest land needs all the room. */
+@media (width <= 40rem) {
+  .shows-deep-land :is(#camera-count, .for-deep-land > span) {
     display: none;
   }
 }
