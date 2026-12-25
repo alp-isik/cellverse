@@ -11,7 +11,7 @@
 - A quiet way to turn the globe to the sun and to the moon. Why: the moon is in view in only 4% of the first looks.
 - "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
-1. **More cameras of the world.** 53 stand outside of Finland, 15 of them in Japan. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
+1. **More cameras of the world.** 57 stand outside of Finland, 19 of them in Japan. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
 
 ## Next
@@ -43,7 +43,8 @@
   - Hong Kong Observatory: only for non-commercial use, with its long disclaimer on the page, and the user must cover the costs of the government in a dispute.
   - Crater Lake and Mount Rainier (US National Parks): the page with the terms only showed an error in December 2026. Read it again: https://www.nps.gov/aboutus/disclaimer.htm
   - New South Wales (roads): a logo and two bars on each picture, and a sign in place of a camera that is down.
-  - Japan Coast Guard: open, but its pictures stand still since June 2024.
+  - Japan Coast Guard: four of its 79 cameras are in, from its new address. The others are smaller than 640 pixels, down, or show a wall, fog or homes (Ondo Strait). Its old address stands still since June 2024.
+  - Beaches of Kyotango in Japan (CC BY 4.0): one new picture a day, with a new address that a page may not read.
   - Etna and Stromboli (INGV): open, but the address changes with each picture.
   - Niu de l'Aliga (La Molina): not in the open data list of its railway any more, and its picture stands still.
 - **Each camera has its own address** (`#rovaniemi-napapiiri`). Why: a link can be shared, and the buttons of the browser work as on any page. Turning and zooming add nothing to the history, and the whole tour is one step in it.
