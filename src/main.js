@@ -24,7 +24,7 @@ import { createSavedList } from "./saved/saved-list.js";
 import { createSavedPanel } from "./saved/saved-panel.js";
 import { createStar } from "./saved/star.js";
 import { createAbout } from "./screen/about/about.js";
-import { showGlobeCredit } from "./screen/credits.js";
+import { startGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
 import { createKindSwitch } from "./screen/kind-switch.js";
@@ -37,6 +37,7 @@ import { createTour } from "./screen/tour.js";
 import { getCountryName } from "./search/countries.js";
 import {
   showGlobeWords,
+  showNoCameras,
   showNoGlobe,
   showNote,
   showPlaceWords,
@@ -390,11 +391,22 @@ addEventListener("keydown", (event) => {
 
 let isSmallAsked = false;
 
+// The next frame asks, when the visitor is still near.
+function askSmallAgain() {
+  isSmallAsked = false;
+  globe.requestDraw();
+}
+
 globe.onFrame(() => {
   const isNear = cameraView.getCamera() === null && globe.view.distance < NEAR_DISTANCE;
   if (isNear && !isSmallAsked && lists.places !== null) {
     isSmallAsked = true;
-    lists.places.addSmall().then(globe.requestDraw);
+    lists.places.addSmall().then((areHere) => {
+      globe.requestDraw();
+      if (!areHere) {
+        setTimeout(askSmallAgain, MINUTE_MS);
+      }
+    });
   }
 });
 
@@ -458,18 +470,28 @@ async function startPlaces() {
 
 // A part that does not come never stops the others.
 const goOn = (part) => part.catch((error) => console.error(error));
+const showCloudDay = startGlobeCredit();
+
+// Without the list of the cameras the globe still turns, and one line says what is missing.
+const goOnWithCameras = () =>
+  goOn(
+    startCameras().catch((error) => {
+      showNoCameras();
+      throw error;
+    }),
+  );
 
 const hasCamera = location.hash.length > 1;
 if (hasCamera) {
-  await goOn(startCameras());
+  await goOnWithCameras();
 }
 await goOn(earth.showFirst());
 canvas.classList.add("is-ready");
 performance.mark("globe-first");
-await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
+await Promise.all([hasCamera || goOnWithCameras(), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");
 nextCamera.prepare();
 // Without the clouds of NASA the clean Earth stays.
 const cloudDay = await earth.showClouds().catch(() => null);
-showGlobeCredit(cloudDay);
+showCloudDay(cloudDay);
 about.setCloudDay(cloudDay);
