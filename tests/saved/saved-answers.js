@@ -82,6 +82,10 @@
       const size = pathname.endsWith("_400.jpg") ? "-small" : "";
       return { file: `cameras/warnemunde${size}.jpg`, part: "pictures" };
     }
+    if (hostname === "www.data.jma.go.jp") {
+      const file = pathname.endsWith(".jpg") ? "fuji.jpg" : "japan-page.html";
+      return { file: `cameras/${file}`, part: "pictures" };
+    }
     if (hostname in FILE_BY_HOST) {
       return { file: `cameras/${FILE_BY_HOST[hostname]}.jpg`, part: "pictures" };
     }
