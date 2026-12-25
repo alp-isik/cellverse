@@ -1,9 +1,14 @@
 // The latest pictures of the cameras, straight from their sources. The small copy (about 10 KB) comes long before the full picture
 // (about 150 KB). A picture is { address, takenAtMs, loadedAtMs }: address shows it without a second load, and takenAtMs is null
 // when nobody can say when it was taken.
+import { getMinutesNow } from "../cameras/rhythm.js";
+
 const ANSWER_MS = 20000;
+const MINUTE_MS = 60 * 1000;
+// A new picture is on the server this long after it was taken, at the latest.
+const ARRIVE_MS = 5 * MINUTE_MS;
 // A picture that was loaded before it was needed may wait so long.
-const KEEP_MS = 3 * 60 * 1000;
+const KEEP_MS = 3 * MINUTE_MS;
 
 // { atMs, picture } by web address.
 const kept = new Map();
@@ -34,11 +39,20 @@ async function loadFromPage(page) {
   return load(new URL(newest, page).href);
 }
 
+// The browser keeps a picture by its address. Without a new one the page would get the old picture again. When it is known how often a
+// new picture comes, the address changes as often, so the source does not send the same picture twice.
+function getNumberNow(camera) {
+  const minutes = getMinutesNow(camera, new Date());
+  if (minutes === null) {
+    return Date.now();
+  }
+  return Math.floor((Date.now() - ARRIVE_MS) / (minutes * MINUTE_MS));
+}
+
 // For a source that lets other pages show its pictures, but not read them: so nothing is known but the picture.
-async function loadAsImage(address) {
+async function loadAsImage(address, camera) {
   const newest = new URL(address);
-  // The browser keeps a picture by its address. Without a new one the page would get the old picture again.
-  newest.searchParams.set("at", Date.now());
+  newest.searchParams.set("at", getNumberNow(camera));
   const image = new Image();
   image.src = newest.href;
   await new Promise((resolve, reject) => {
@@ -80,11 +94,11 @@ function loadOnce(address, loadIt) {
 }
 
 // How the full picture of a camera comes.
-function chooseLoader({ isImageOnly, isNamedInPage }) {
-  if (isNamedInPage) {
+function chooseLoader(camera) {
+  if (camera.isNamedInPage) {
     return loadFromPage;
   }
-  return isImageOnly ? loadAsImage : load;
+  return camera.isImageOnly ? (address) => loadAsImage(address, camera) : load;
 }
 
 export async function getSmallPicture({ smallPicture, isImageOnly }) {
@@ -95,15 +109,30 @@ export async function getSmallPicture({ smallPicture, isImageOnly }) {
 }
 
 // When a camera is down, its source may answer a grey card in place of an error. A card has no time, and a real picture has one.
+function refuseCard({ takenAtMs }, { isImageOnly }, address) {
+  if (takenAtMs === null && !isImageOnly) {
+    throw new Error(`${address} does not say when it was taken`);
+  }
+}
+
+// For a small tile: the small picture, and the full one of a source without a small one.
+export async function getTilePicture(camera) {
+  const { smallPicture } = camera;
+  if (smallPicture === null) {
+    return getFullPicture(camera);
+  }
+  const picture = await getSmallPicture(camera);
+  refuseCard(picture, camera, smallPicture);
+  return picture;
+}
+
 export async function getFullPicture(camera) {
-  const { fullPicture, isImageOnly } = camera;
+  const { fullPicture } = camera;
   if (fullPicture === null) {
     throw new Error("This camera has no picture, but a film");
   }
   const picture = await loadOnce(fullPicture, chooseLoader(camera));
-  if (picture.takenAtMs === null && !isImageOnly) {
-    throw new Error(`${fullPicture} does not say when it was taken`);
-  }
+  refuseCard(picture, camera, fullPicture);
   return picture;
 }
 

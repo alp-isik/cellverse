@@ -1,8 +1,8 @@
-// The star next to the way back: a click or the S key saves the camera on the screen, or takes it out. A filled star is a saved one.
+// The star at the top right of a camera: a click or the S key saves the camera on the screen, or takes it out. A filled star is a saved one.
 import { onKey } from "../screen/keys.js";
 
 const button = document.getElementById("star");
-const label = button.querySelector(".tip span");
+const label = document.getElementById("star-word");
 const message = document.getElementById("star-message");
 
 // getCamera: gives the camera on the screen, or null.

@@ -26,6 +26,7 @@ import { createAbout } from "./screen/about/about.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
+import { createKindSwitch } from "./screen/kind-switch.js";
 import { createPointing } from "./screen/pointing.js";
 import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./screen/search.js";
@@ -54,13 +55,12 @@ const SAME_PLACE_KM = 25;
 const PLACE_DISTANCE = 1.9;
 const COUNTRY_DISTANCE = 2.6;
 // How long the tour stays at one place.
-const STAY_MS = { pictures: 14 * SECOND_MS, films: 2 * MINUTE_MS };
+const STAY_MS = { picture: 14 * SECOND_MS, film: 2 * MINUTE_MS };
 // In the tour the line about a film that does not play can be read for so long.
 const DEAD_FILM_MS = 3 * SECOND_MS;
 
 const canvas = document.getElementById("globe");
 const randomButton = document.getElementById("random");
-const kindButton = document.getElementById("kind");
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const isCalm = () => calmMotion.matches;
 
@@ -74,15 +74,14 @@ function startGlobe() {
   }
 }
 
-// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows, pictures or films.
+// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows.
 const lists = { cameras: null, places: null, dots: null };
-// { cameras, dots } of both kinds.
-const kinds = { pictures: null, films: null };
-let kind = "pictures";
+// { cameras, dots } of each kind.
+const kinds = { all: null, pictures: null, films: null };
+let kind = "all";
 
 // The camera or the film with this address, or null.
-const findCamera = (id) =>
-  kinds.films.cameras.findByAddress(id) ?? kinds.pictures.cameras.findByAddress(id);
+const findCamera = (id) => kinds.all.cameras.findByAddress(id);
 
 const globe = startGlobe();
 const earth = createEarth(globe);
@@ -107,7 +106,7 @@ const savedList = createSavedList({
   findCamera,
 });
 const star = createStar(savedList, cameraView.getCamera);
-const tour = createTour(document.getElementById("tour"), goToNextOfTour, () => STAY_MS[kind]);
+const tour = createTour(document.getElementById("tour"), goToNextOfTour, getStayMs);
 const turn = createTurn(globe, mayTurn);
 // Someone asked for the sun or the moon: the Earth waits, or it would turn them out of the window.
 let isAtSky = false;
@@ -133,7 +132,9 @@ function mayTurn() {
 const quietScreen = createQuietScreen({
   isTour: tour.isOn,
   isLoading: () => cameraView.isWaiting() || !canvas.classList.contains("is-ready"),
-  onRest: pointing.leave,
+  onRest() {
+    pointing.leave();
+  },
 });
 
 // ---------- Where we are ----------
@@ -156,9 +157,13 @@ function followAddress() {
     return;
   }
   if (camera !== null) {
-    showKind(isFilm(camera) ? "films" : "pictures");
+    // A link, or a saved one, may lead out of the kind that shows.
+    if (lists.cameras.findByAddress(id) === null) {
+      showKind(isFilm(camera) ? "films" : "pictures");
+    }
     pointing.leave();
     mark.putOn(null);
+    savedPanel.close();
     cameraView.open(camera, howToGo);
   } else {
     cameraView.close();
@@ -178,10 +183,11 @@ function goTo(camera, how) {
   location.hash = camera.id;
 }
 
-// ---------- Pictures or live video ----------
+// ---------- All, pictures or live video ----------
 
 function showKind(nextKind) {
   kind = nextKind;
+  kindSwitch.show(kind);
   for (const [name, { dots }] of Object.entries(kinds)) {
     dots.setVisible(name === kind);
   }
@@ -191,22 +197,12 @@ function showKind(nextKind) {
   Object.assign(lists, kinds[kind]);
   next = null;
   search.camerasHaveChanged();
-  const isFilms = kind === "films";
-  const name = isFilms ? "Show pictures" : "Show live video";
-  kindButton.classList.toggle("is-on", isFilms);
-  kindButton.setAttribute("aria-label", name);
-  kindButton.querySelector(".tip span").textContent = name;
-  const count = document.getElementById("camera-count");
-  const what = isFilms ? "live videos" : "live cameras";
-  count.querySelector("span").textContent = `${lists.cameras.all.length} ${what}`;
-  count.classList.add("is-ready");
 }
 
-async function changeKind() {
-  if (lists.cameras === null) {
+async function chooseKind(nextKind) {
+  if (lists.cameras === null || nextKind === kind) {
     return;
   }
-  const nextKind = kind === "films" ? "pictures" : "films";
   if (nextKind === "films" && !(await askForYoutube())) {
     return;
   }
@@ -240,8 +236,7 @@ function hearFilm(news) {
   }, DEAD_FILM_MS);
 }
 
-kindButton.addEventListener("click", changeKind);
-onKey("v", () => kindButton.click());
+const kindSwitch = createKindSwitch(chooseKind);
 
 // ---------- The search ----------
 
@@ -303,6 +298,11 @@ const about = createAbout({
 
 let next = null;
 
+function getStayMs() {
+  const camera = cameraView.getCamera();
+  return camera !== null && isFilm(camera) ? STAY_MS.film : STAY_MS.picture;
+}
+
 function chooseNext() {
   next = lists.cameras.getNextGood(new Date());
   getSmallPicture(next).catch(() => {});
@@ -361,6 +361,12 @@ onKey("r", () => randomButton.click());
 onKey("t", () => document.getElementById("tour").click());
 
 // ---------- The saved cameras ----------
+
+function showSavedDots() {
+  for (const { dots } of Object.values(kinds)) {
+    dots.showSaved(savedList.has);
+  }
+}
 
 function goToNextSaved() {
   const camera = savedList.getNext(cameraView.getCamera());
@@ -433,6 +439,7 @@ setInterval(setTime, MINUTE_MS);
 setInterval(() => {
   updateWords();
   updateLabel();
+  savedPanel.updateTimes();
   cameraView.renew();
 }, SECOND_MS);
 
@@ -444,11 +451,21 @@ async function startCameras() {
     cameras,
     dots: createCameraDots(globe, cameras, color, earth.uniforms.uSun.value),
   });
-  kinds.pictures = addDots(await loadCameras());
+  const pictures = await loadCameras();
+  const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
+  kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee));
+  kinds.pictures = addDots(pictures);
   kinds.films = addDots(createCameras(FILMS));
+  kindSwitch.showCounts(
+    Object.fromEntries(
+      Object.entries(kinds).map(([name, { cameras }]) => [name, cameras.all.length]),
+    ),
+  );
   showKind(readKind());
   search.listsHaveCome();
   savedPanel.listsHaveCome();
+  showSavedDots();
+  savedList.onChange(showSavedDots);
   followAddress();
   addEventListener("hashchange", followAddress);
 }
@@ -459,7 +476,7 @@ async function startPlaces() {
   savedPanel.listsHaveCome();
   await document.fonts.ready;
   const getFixedBoxes = followFixedBoxes(
-    document.querySelectorAll("#words, #controls, #corner, #camera-count"),
+    document.querySelectorAll("#words, #controls, #corner, #yours"),
   );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),

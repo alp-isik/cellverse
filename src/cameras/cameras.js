@@ -10,7 +10,11 @@
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
 //     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.
+//   isNeverCropped: true when the license asks for the whole picture. Then a small tile shows all of it too.
 //   focus: where the best part of the picture is, from 0 (left) to 1 (right), for a phone held upright.
+//   isWhole: true when the source asks that its picture always shows whole. Then it never fills the window by losing an edge.
+//   page: the web page of this camera, when the source asks that a click on the picture opens it. The credit goes there too.
+//   everyMinutes: { day, night }, how often the source takes a new picture, when its terms count that. It is not asked more often.
 //   isGood, isGoodAtNight: random and the tour go there, and also in the dark.
 import { findNearest, toPoints } from "../globe/sphere.js";
 import { getSunHeight } from "../globe/sun.js";
@@ -25,7 +29,8 @@ function shuffle(list) {
   return list.map(() => left.splice(Math.floor(Math.random() * left.length), 1)[0]);
 }
 
-export function createCameras(all) {
+// mayShow(camera): random and the tour pass by a camera that may not show yet.
+export function createCameras(all, mayShow = () => true) {
   const points = toPoints(all);
   const good = all.filter(({ isGood }) => isGood);
   const goodPoints = toPoints(good);
@@ -34,7 +39,7 @@ export function createCameras(all) {
   let last = null;
 
   const isWorthALook = (camera, date) =>
-    camera.isGoodAtNight || getSunHeight(date, camera) > DUSK_DEGREES;
+    mayShow(camera) && (camera.isGoodAtNight || getSunHeight(date, camera) > DUSK_DEGREES);
 
   // A few of each source, so no country fills the tour.
   function takeAFew(list) {

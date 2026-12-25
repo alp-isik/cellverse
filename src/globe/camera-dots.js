@@ -1,6 +1,7 @@
 // A dot for each camera, flat on the ground at its real place: thinner towards the edge of the Earth. It has the same size from far as
 // from near. Two dots never touch, also with their light: where many cameras stand close, only some of them have a dot from far, the
-// good ones first, and the others come as someone gets closer. The dots near the plus grow a little. All are drawn in one go.
+// saved ones first, then the good ones, and the others come as someone gets closer. A saved one has a thin ring. The dots near the plus
+// grow a little. All are drawn in one go.
 import {
   Color,
   DynamicDrawUsage,
@@ -30,9 +31,9 @@ const COME_MS = 180;
 
 const VERTEX = `
 in vec3 place;
-in float good, share;
+in float good, saved, share;
 out vec2 vAt;
-out float vRadius, vDay, vShare;
+out float vRadius, vDay, vSaved, vShare;
 uniform float uReach, uPixel;
 // Where the mouse lies. Far away from every dot when it is not on the Earth.
 uniform vec3 uMouse, uSun;
@@ -41,6 +42,7 @@ void main() {
   vec3 toEye = normalize(cameraPosition - place);
   vRadius = ${RADIUS} * mix(1.0, ${GOOD_SIZE}, good) * mix(1.0, ${GROWN_SIZE}, grown);
   vShare = share * smoothstep(0.02, 0.2, dot(place, toEye));
+  vSaved = saved;
   vDay = smoothstep(-0.1, 0.16, dot(place, uSun));
   vec3 east = normalize(vec3(place.z, 0.0, -place.x));
   vAt = position.xy * vRadius * ${SPREAD.toFixed(1)};
@@ -53,13 +55,13 @@ void main() {
 
 const FRAGMENT = `
 in vec2 vAt;
-in float vRadius, vDay, vShare;
+in float vRadius, vDay, vSaved, vShare;
 out vec4 color;
 uniform vec3 uColor;
 ${DOT_STYLE}
 void main() {
   float away = length(vAt);
-  color = dotAt(away / vRadius, fwidth(away) / vRadius, vDay, uColor) * vShare;
+  color = dotAt(away / vRadius, fwidth(away) / vRadius, vDay, vSaved, uColor) * vShare;
 }`;
 
 // sun: the direction of the sun, from earth.js.
@@ -71,12 +73,15 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
   geometry.setAttribute("place", new InstancedBufferAttribute(points, 3));
   const good = Float32Array.from(all, ({ isGood }) => (isGood ? 1 : 0));
   geometry.setAttribute("good", new InstancedBufferAttribute(good, 1));
-  const gaps = getGaps(points, good);
+  const saved = new InstancedBufferAttribute(new Float32Array(all.length), 1);
+  geometry.setAttribute("saved", saved);
+  let gaps = getGaps(points, good);
   // How much of each dot shows, while it comes or goes.
   const shares = new InstancedBufferAttribute(new Float32Array(all.length), 1);
   shares.setUsage(DynamicDrawUsage);
   geometry.setAttribute("share", shares);
-  let leastGap = 0;
+  // Before the first frame no dot has its room yet.
+  let leastGap = Infinity;
   let lastMs = 0;
 
   const uniforms = {
@@ -130,6 +135,21 @@ export function createCameraDots(globe, { all, points }, dotColor, sun) {
   globe.requestDraw();
 
   return {
+    // isSaved(camera): these get the ring, and room before all others.
+    showSaved(isSaved) {
+      const next = Float32Array.from(all, (camera) => (isSaved(camera) ? 1 : 0));
+      if (next.every((one, i) => one === saved.array[i])) {
+        return;
+      }
+      saved.copyArray(next).needsUpdate = true;
+      gaps = getGaps(
+        points,
+        good.map((one, i) => one + 2 * next[i]),
+      );
+      // No soft change here: a dot that comes would lie on the one that goes.
+      shares.copyArray(gaps.map((gap) => (gap > leastGap ? 1 : 0))).needsUpdate = true;
+      globe.requestDraw();
+    },
     // Only one kind of dots shows at a time: those of the cameras or those of the films.
     setVisible(isVisible) {
       mesh.visible = isVisible;

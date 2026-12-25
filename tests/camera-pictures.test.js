@@ -45,6 +45,30 @@ test("a picture that the page may only show has no time, and is never an old cop
   expect(picture.address).toMatch(/^https:\/\/a\.example\/now\.jpg\?take=1&at=\d+$/);
 });
 
+test("a picture keeps its address until the next one is there, longer in the dark, so the source sends it once", async () => {
+  vi.useFakeTimers();
+  const camera = {
+    fullPicture: "https://a.example/now.jpg",
+    isImageOnly: true,
+    latitude: 47,
+    longitude: 11,
+    everyMinutes: { day: 10, night: 30 },
+  };
+  const ask = async (time) => {
+    vi.setSystemTime(new Date(`2026-12-25T${time}Z`));
+    const picture = pictures.getNewPicture(camera);
+    await vi.advanceTimersByTimeAsync(10);
+    return (await picture).address;
+  };
+  const atNoon = await ask("11:06:00");
+  expect(await ask("11:14:00")).toBe(atNoon);
+  expect(await ask("11:16:00")).not.toBe(atNoon);
+  const atNight = await ask("20:06:00");
+  expect(await ask("20:34:00")).toBe(atNight);
+  expect(await ask("20:36:00")).not.toBe(atNight);
+  vi.useRealTimers();
+});
+
 test("a camera with a new address for each picture shows the first one that its page names", async () => {
   const answers = {
     "https://a.example/list/page.php?VC=1": 'x="../camera/1/1202.jpg"; y="../camera/1/1200.jpg";',
@@ -75,4 +99,16 @@ test("a camera that is down or has no small picture says so", async () => {
   const camera = { smallPicture: null, fullPicture: "https://a.example/broken", isImageOnly: true };
   await expect(pictures.getFullPicture(camera)).rejects.toThrow("gave no picture");
   await expect(pictures.getSmallPicture(camera)).rejects.toThrow("no small picture");
+});
+
+test("a tile gets the small picture, else the full one, and never a grey card", async () => {
+  answerFetch({ "last-modified": TAKEN });
+  const [smallPicture, fullPicture] = ["https://a.example/small.jpg", "https://a.example/now.jpg"];
+  const small = await pictures.getTilePicture({ smallPicture, fullPicture });
+  expect(small).toBe(await pictures.getSmallPicture({ smallPicture }));
+  const full = await pictures.getTilePicture({ smallPicture: null, fullPicture });
+  expect(full).toBe(await pictures.getFullPicture({ fullPicture }));
+  answerFetch({});
+  const card = { smallPicture: "https://a.example/card.jpg", fullPicture };
+  await expect(pictures.getTilePicture(card)).rejects.toThrow("does not say when");
 });

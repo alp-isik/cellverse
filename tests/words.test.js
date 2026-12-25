@@ -8,17 +8,27 @@ const elements = new Map();
 let degrees;
 
 function makeElement() {
-  const spans = [];
+  let children = [];
   return {
-    textContent: "",
+    get textContent() {
+      return children.map((child) => child.textContent ?? child).join("");
+    },
+    set textContent(text) {
+      children = [text];
+    },
+    set innerHTML(html) {
+      children = [html.replace(/<[^>]*>/g, "")];
+    },
+    append: (...more) => children.push(...more),
+    replaceChildren: (...next) => (children = next),
     style: {},
     animate() {},
     classList: { add() {}, remove() {}, toggle() {} },
     querySelectorAll() {
-      if (spans.length === 0) {
-        spans.push(makeElement(), makeElement(), makeElement());
+      if (children.length === 0) {
+        children = [makeElement(), makeElement(), makeElement()];
       }
-      return spans;
+      return [...children];
     },
   };
 }
@@ -36,6 +46,7 @@ beforeEach(() => {
   elements.clear();
   vi.stubGlobal("document", {
     getElementById: get,
+    createElement: makeElement,
     body: makeElement(),
     fonts: { ready: Promise.resolve() },
     hidden: false,
@@ -60,16 +71,18 @@ test("the weather of a camera is asked again, and an old one goes when no new on
   const { showCameraWords, updateWords } = await import("../src/screen/words.js");
   showCameraWords(CAMERA);
   await vi.advanceTimersByTimeAsync(100);
-  expect(get("facts").textContent).toBe("02:00, 19 °C cloudy");
-  for (const [next, text] of [
-    [7, "03:00, 7 °C cloudy"],
-    [null, "04:00"],
+  const getFacts = () =>
+    ["fact-time", "fact-weather"].map(get).map(({ hidden, textContent }) => !hidden && textContent);
+  expect(getFacts()).toEqual(["02:00", "19 °C cloudy"]);
+  for (const [next, facts] of [
+    [7, ["03:00", "7 °C cloudy"]],
+    [null, ["04:00", false]],
   ]) {
     degrees = next;
     await vi.advanceTimersByTimeAsync(HOUR_MS);
     updateWords();
     await vi.advanceTimersByTimeAsync(100);
-    expect(get("facts").textContent).toBe(text);
+    expect(getFacts()).toEqual(facts);
   }
 });
 
@@ -86,4 +99,12 @@ test("the label of a place keeps the time and the temperature of now", async () 
   await vi.advanceTimersByTimeAsync(100);
   expect(time.textContent).not.toBe(before);
   expect(temperature.textContent).toBe("7 °C");
+});
+
+test("the thermometer has three heights, by the number that shows", async () => {
+  const { nameWarmth } = await import("../src/screen/temperature.js");
+  expect([-12, 4.4, 4.6, 5, 20, 20.4, 20.6, 31].map(nameWarmth)).toEqual([
+    ...["cold", "cold", "mild", "mild"],
+    ...["mild", "mild", "warm", "warm"],
+  ]);
 });

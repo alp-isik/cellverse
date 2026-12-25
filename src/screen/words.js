@@ -5,9 +5,12 @@ import { isFilm } from "../films/films.js";
 import { formatKm } from "../places/places.js";
 import { formatAge, formatTime } from "./clock.js";
 import { showCameraCredit } from "./credits.js";
+import { createTemperature } from "./temperature.js";
 
 const get = (id) => document.getElementById(id);
-const [title, spot, facts, note] = ["title", "spot", "facts", "note"].map(get);
+const [title, spot, note] = ["title", "spot", "note"].map(get);
+const [factTime, factWeather, factAge] = ["fact-time", "fact-weather", "fact-age"].map(get);
+const [ageStart, ageEnd] = factAge.querySelectorAll("span");
 
 const HOUR_MS = 60 * 60 * 1000;
 // Some cameras take a picture each hour.
@@ -20,8 +23,7 @@ const WAIT_MS = 1500;
 let here = null;
 // { takenAtMs, loadedAtMs } of the picture on the screen.
 let picture = null;
-// "14 °C mostly clear", or null as long as there is no answer.
-let weather = null;
+let isWeatherHere = false;
 let weatherAskedAtMs = 0;
 
 // "in Rovaniemi", or "at Kilauea" for a camera that has its own word.
@@ -42,24 +44,42 @@ function showTitle(name, titleOfPage) {
   }
 }
 
-function getAgeText(now) {
+// In two parts: a phone shows only the second one.
+function getAgeWords(now) {
   const { takenAtMs, loadedAtMs } = picture;
   if (takenAtMs === null) {
-    return `loaded ${formatAge(now - loadedAtMs)}, age unknown`;
+    return [`loaded ${formatAge(now - loadedAtMs)}, `, "age unknown"];
   }
   const isOld = now - takenAtMs > OLD_MS;
-  return `${isOld ? "an old picture, " : ""}taken ${formatAge(now - takenAtMs)}`;
+  return [isOld ? "an old picture, taken " : "taken ", formatAge(now - takenAtMs)];
 }
 
-// "07:13, 14 °C mostly clear, taken 2 minutes ago". The age waits a bit for the weather, so it does not move.
+// Each fact in a frame of its own: 07:13 | 14 °C mostly clear | taken 2 minutes ago. The age waits a bit for the weather, so it does
+// not move.
 function showFacts() {
   const now = new Date();
-  const parts = [formatTime(now, here.zone), weather];
-  const isWaiting = weather === null && now.getTime() - weatherAskedAtMs < WAIT_MS;
-  if (picture !== null && !isWaiting) {
-    parts.push(getAgeText(now.getTime()));
+  const isWaiting = !isWeatherHere && now.getTime() - weatherAskedAtMs < WAIT_MS;
+  setText(factTime, formatTime(now, here.zone));
+  factAge.hidden = picture === null || isWaiting;
+  if (!factAge.hidden) {
+    const [start, end] = getAgeWords(now.getTime());
+    setText(ageStart, start);
+    setText(ageEnd, end);
   }
-  setText(facts, parts.filter(Boolean).join(", "));
+}
+
+// The first weather of a place comes softly, together with the age after it.
+function showWeather(answer) {
+  const isFirst = !isWeatherHere && answer !== null;
+  isWeatherHere = true;
+  factWeather.hidden = answer === null;
+  factWeather.replaceChildren(
+    ...(answer === null ? [] : [createTemperature(answer.degrees), ` ${answer.words}`]),
+  );
+  showFacts();
+  if (isFirst) {
+    [factWeather, factAge].forEach((part) => part.animate({ opacity: [0, 1] }, FADE_MS));
+  }
 }
 
 async function askWeather() {
@@ -67,8 +87,7 @@ async function askWeather() {
   weatherAskedAtMs = Date.now();
   const answer = await getWeather(place);
   if (here === place) {
-    weather = answer === null ? "" : `${answer.temperature} ${answer.words}`;
-    showFacts();
+    showWeather(answer);
   }
 }
 
@@ -105,7 +124,8 @@ export function showNoGlobe() {
 function showHere(place, spotText) {
   here = place;
   picture = null;
-  weather = null;
+  isWeatherHere = false;
+  factWeather.hidden = true;
   // A country is "the Netherlands" in a sentence.
   showTitle(place.name.replace(/^the /, "The "), `Meanwhile ${nameHere(place)}`);
   setText(spot, spotText);
