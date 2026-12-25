@@ -11,7 +11,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
-- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, Escape goes back.
+- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, Escape goes back.
 
 ## Run it
 

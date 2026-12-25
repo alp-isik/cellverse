@@ -15,6 +15,7 @@ import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
+import { onKey } from "./screen/keys.js";
 import { createPointing } from "./screen/pointing.js";
 import { createQuietScreen } from "./screen/quiet-screen.js";
 import { createSearch } from "./screen/search.js";
@@ -218,6 +219,8 @@ function goToNextOfTour() {
 randomButton.addEventListener("click", goToRandom);
 randomButton.addEventListener("pointerenter", loadNextFully);
 randomButton.addEventListener("focus", loadNextFully);
+onKey("r", () => randomButton.click());
+onKey("t", () => document.getElementById("tour").click());
 
 addEventListener("pointerdown", cameraView.skip);
 addEventListener("keydown", (event) => {
@@ -271,13 +274,18 @@ async function startCameras() {
   lists.dots = createCameraDots(globe, lists.cameras, color, earth.uniforms.uSun.value);
   followAddress();
   addEventListener("hashchange", followAddress);
+  const count = document.getElementById("camera-count");
+  count.querySelector("span").textContent = `${lists.cameras.all.length} live cameras`;
+  count.classList.add("is-ready");
 }
 
 async function startPlaces() {
   lists.places = await loadPlaces();
   search.listsHaveCome();
   await document.fonts.ready;
-  const getFixedBoxes = followFixedBoxes(document.querySelectorAll("#words, #controls, #corner"));
+  const getFixedBoxes = followFixedBoxes(
+    document.querySelectorAll("#words, #controls, #corner, #camera-count"),
+  );
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),
   );

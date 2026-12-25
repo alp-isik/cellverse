@@ -38,6 +38,9 @@
   /* So high over the lower edge begins the row of the controls. */
   --row-bottom: calc(var(--bottom) + var(--under) + var(--words) + 0.75rem);
   --search: 10.5rem;
+  --open-search: min(24rem, 100vw - 2 * var(--side));
+  /* So many lines lie under UTC. */
+  --under-utc: 2;
   color-scheme: dark;
 }
 
@@ -356,15 +359,6 @@ body:not(.is-in-camera) #camera::before {
   line-height: 1.5rem;
 }
 
-#hint i {
-  display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  margin-inline: 0.1em;
-  border-radius: 50%;
-  background: var(--camera-dot);
-}
-
 #note a {
   color: var(--text);
   pointer-events: auto;
@@ -395,6 +389,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   position: relative;
   display: flex;
   gap: 0.5rem;
+  width: fit-content;
   height: var(--row);
   font-size: 0.875rem;
   pointer-events: auto;
@@ -460,7 +455,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 }
 
 #search-text:focus {
-  width: 100%;
+  width: var(--open-search);
 }
 
 #search-text:focus-visible {
@@ -482,7 +477,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   bottom: calc(100% + 0.5rem);
   left: 0;
   box-sizing: border-box;
-  width: 100%;
+  width: var(--open-search);
   border: 1px solid var(--line);
   border-radius: 1.25rem;
   background: var(--panel);
@@ -590,10 +585,55 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   left: var(--side);
 }
 
-/* Both words lie in one place, so the button keeps its width. */
-#tour span {
-  min-width: 4.4em;
-  text-align: left;
+/* A round button with only its icon. Its name and its key come over it, for a mouse and for the keyboard. */
+#controls .button {
+  position: relative;
+  justify-content: center;
+  width: var(--row);
+  padding: 0;
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
+  transition: opacity 120ms;
+}
+
+.tip kbd {
+  margin-left: 0.25rem;
+  color: var(--quiet);
+  font: inherit;
+}
+
+.button:focus-visible .tip {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .button:hover .tip {
+    opacity: 1;
+  }
+}
+
+/* While the tour plays, its button is lit. */
+#tour.is-on {
+  border-color: var(--camera-dot);
+  color: var(--camera-dot);
+}
+
+#tour .stop {
+  fill: currentColor;
 }
 
 #tour .stop,
@@ -605,28 +645,57 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: inline;
 }
 
-/* A phone has room for the search and two icons. Their words stay for who listens to the page. */
+/* On a phone the search takes all the room that the buttons leave. */
 @media (width <= 40rem) {
-  #panel #controls {
-    --search: calc(100% - 2 * (var(--row) + 0.5rem));
-
-    width: 100%;
+  :root {
+    --search: calc(100vw - 2 * var(--side) - 2 * (var(--row) + 0.5rem));
   }
+}
 
-  #controls .button {
-    justify-content: center;
-    width: var(--row);
-    padding: 0;
-  }
+/* ---------- The top right: how many cameras there are ---------- */
 
-  #controls .button span {
-    position: absolute;
-    width: 1px;
-    min-width: 0;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
+#camera-count {
+  position: fixed;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: var(--side);
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 0 2px var(--space),
+    0 0 6px var(--space),
+    0 0 12px var(--space);
+  transition: opacity 400ms;
+}
+
+#camera-count.is-ready {
+  opacity: 1;
+}
+
+/* From near the Earth lies under it. */
+#camera-count::before {
+  position: absolute;
+  inset: -1.25rem calc(-1 * var(--side)) -2.5rem -5rem;
+  z-index: -1;
+  background: radial-gradient(
+    farthest-side at 100% 0,
+    rgb(3 4 16 / 0.8),
+    rgb(3 4 16 / 0.6) 50%,
+    transparent
+  );
+  content: "";
+}
+
+#camera-count i {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--camera-dot);
 }
 
 /* ---------- The quiet corner at the bottom right: the time, the sun, and who made what is on the screen ---------- */
@@ -659,13 +728,9 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 }
 
 /* The finest land has a source of its own, and no clouds lie over it. */
-#deep-credit,
+html:not(.shows-deep-land) .for-deep-land,
 .shows-deep-land #cloud-day {
   display: none;
-}
-
-.shows-deep-land #deep-credit {
-  display: inline;
 }
 
 #globe-credit.is-ready {
@@ -674,6 +739,10 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 
 /* The credit takes two lines here, always, so the lines over it stay where they are. */
 @media (width < 80rem) {
+  :root {
+    --under-utc: 3;
+  }
+
   .credits > span {
     display: block;
   }
@@ -728,11 +797,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   }
 
   #hint {
-    grid-row: 2 / 4;
-  }
-
-  #hint span {
-    display: block;
+    grid-row: 2;
   }
 
   #words:has(#note:not(:empty)) #spot {
@@ -748,35 +813,84 @@ body:not(.is-in-camera, .is-at-place) .for-place,
     text-align: left;
   }
 
+  /* The sun begins this line, so UTC stands at the right as on a large window. */
   #utc {
+    order: 1;
     font-size: 0.75rem;
   }
 
   .credits {
+    order: 2;
     width: 100%;
   }
 }
 
-/* ---------- Nobody does anything: only the place, its clock and UTC stay (quiet-screen.js) ---------- */
+/* On a phone the credit of the finest land has to be short. */
+@media (width <= 40rem) {
+  .for-deep-land > span {
+    display: none;
+  }
+}
+
+/* ---------- Nobody does anything: only the place with its clock, UTC and the number of cameras stay (quiet-screen.js) ---------- */
 
 #controls,
 #back,
 #words,
-#corner > p {
+#corner > p,
+#camera-count.is-ready {
   transition: opacity 150ms;
 }
 
-.is-resting :is(#words, #utc) {
+#words,
+#corner > #utc {
+  transition-property: opacity, translate;
+}
+
+/* The credit of a picture stays with it: its license asks for that. */
+.is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #camera-count.is-ready) {
   opacity: 0.85;
   transition-duration: 1200ms;
 }
 
-.is-resting :is(#controls, #back, #corner #sun-place, #corner .credits),
-.is-resting.is-in-camera #corner #utc,
+.is-resting :is(#controls, #back, #corner #sun-place, #corner #globe-credit),
 .is-resting #globe.is-ready ~ #names {
   opacity: 0;
   pointer-events: none;
   transition: opacity 1200ms;
+}
+
+/* UTC glides down to the last line, and does not hang over an empty room. In a camera the credit stays under it. */
+.is-resting #utc {
+  translate: 0 calc(var(--under-utc) * 1.125rem);
+}
+
+.is-resting.is-in-camera #utc {
+  translate: 0 1.125rem;
+}
+
+/* On a small window the words lie over the corner, so they glide down too. The globe has no third line. */
+@media (width <= 60rem) {
+  :root {
+    --under-utc: 2;
+  }
+
+  .is-resting:not(.is-in-camera) #words {
+    translate: 0 calc(var(--under) + 1.25rem);
+  }
+
+  .is-resting.is-at-place #words {
+    translate: 0 var(--under);
+  }
+
+  /* Its letters are smaller here, and stand 1 pixel higher in their line. */
+  .is-resting #utc {
+    translate: 0 calc(var(--under-utc) * 1.125rem + 1px);
+  }
+
+  .is-resting.is-in-camera #utc {
+    translate: none;
+  }
 }
 
 .is-resting,
@@ -784,6 +898,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   cursor: none !important;
 }
 
+/* With less motion nothing glides: it stands at its new place at once, and comes there softly. */
 @media (prefers-reduced-motion: reduce) {
   #names,
   #controls,
@@ -791,5 +906,9 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   #words,
   #corner > p {
     transition: none !important;
+  }
+
+  .is-resting:not(.is-in-camera) :is(#words, #utc) {
+    animation: come 400ms;
   }
 }
