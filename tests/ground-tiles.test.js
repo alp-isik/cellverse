@@ -68,3 +68,31 @@ test("a picture that came cut off is asked again at once, past the memory of the
   expect((await loadTile(DEEP, signal)).pictures).toHaveLength(4);
   expect(kinds).toEqual(["default", "default", "default", "default", "reload"]);
 });
+
+test("a worker that stops is an error for all that waits, and the next question starts a new one", async () => {
+  const workers = [];
+  class SilentWorker extends EventTarget {
+    constructor() {
+      super();
+      workers.push(this);
+    }
+    postMessage({ id }) {
+      this.lastId = id;
+    }
+    terminate() {}
+  }
+  vi.stubGlobal("Worker", SilentWorker);
+  const land = { ...SEA, column: 1 };
+  const other = { ...SEA, row: 0 };
+  const loads = [loadTile(land, signal), loadTile(other, signal)];
+  const answers = Promise.allSettled(loads);
+  await vi.waitFor(() => expect(workers[0]?.lastId).toBe(2));
+  workers[0].dispatchEvent(new Event("error"));
+  expect((await answers).map(({ status }) => status)).toEqual(["rejected", "rejected"]);
+
+  const again = loadTile(land, signal);
+  await vi.waitFor(() => expect(workers[1]?.lastId).toBe(3));
+  const data = { id: 3, pictures: ["the land", "the lights"] };
+  workers[1].dispatchEvent(Object.assign(new Event("message"), { data }));
+  expect((await again).lights).toBe("the lights");
+});
