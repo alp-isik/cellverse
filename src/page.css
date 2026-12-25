@@ -28,7 +28,7 @@
   --button: rgb(8 14 28 / 0.55);
   --button-hover: rgb(30 42 66 / 0.75);
   --panel: rgb(8 14 28 / 0.98);
-  --camera-dot: #ff2921;
+  --camera-dot: #5ab4ff;
   --side: max(1.25rem, env(safe-area-inset-left));
   --bottom: max(1.25rem, env(safe-area-inset-bottom));
   --title: clamp(2.25rem, 1.2rem + 3.6vw, 5.5rem);
@@ -361,7 +361,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 }
 
 /* Without a globe only the words stand there, and say why. */
-.has-no-globe :is(#globe, #controls, #corner, #globe-credit) {
+.has-no-globe :is(#globe, #controls, #corner) {
   display: none;
 }
 
@@ -615,16 +615,18 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   }
 }
 
-/* ---------- The corner at the bottom right: the time and the sun, and over it who made what is on the screen ---------- */
+/* ---------- The quiet corner at the bottom right: the time, the sun, and who made what is on the screen ---------- */
 
-#corner,
-.credits {
+#corner {
   position: fixed;
   right: var(--side);
+  bottom: var(--bottom);
   color: var(--quiet);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.125rem;
   text-align: right;
+  white-space: nowrap;
   /* Clouds may lie right under it. */
   text-shadow:
     0 0 2px var(--space),
@@ -632,15 +634,15 @@ body:not(.is-in-camera, .is-at-place) .for-place,
     0 0 12px var(--space);
 }
 
-#corner {
-  bottom: calc(var(--bottom) + 0.1875rem);
-  font-variant-numeric: tabular-nums;
+#utc {
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 .credits {
-  bottom: calc(var(--bottom) + 3rem);
-  /* It never touches the row of the controls. */
-  max-width: max(20rem, calc(100vw - 2 * var(--side) - 46rem));
+  font-size: 0.6875rem;
+  line-height: 1rem;
 }
 
 #globe-credit {
@@ -652,32 +654,46 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   opacity: 1;
 }
 
-/* On a small window the quiet lines lie under the row, and the credit at the top, next to the way back. */
+/* The credit takes two lines here, always, so the lines over it stay where they are. */
+@media (width < 80rem) {
+  .credits > span {
+    display: block;
+  }
+
+  /* A long name of a source ends with dots, and its link goes on to it. */
+  #picture-source {
+    display: inline-block;
+    overflow: hidden;
+    max-width: 14rem;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+}
+
+/* On a small window all of it lies under the row. */
 @media (width <= 60rem) {
   #panel {
-    bottom: calc(var(--bottom) + 2.75rem);
+    bottom: calc(var(--bottom) + 3.75rem);
   }
 
   #panel::before {
-    bottom: calc(-1 * var(--bottom) - 2.75rem);
+    bottom: calc(-1 * var(--bottom) - 3.75rem);
   }
 
   #corner {
-    right: auto;
-    bottom: var(--bottom);
     left: var(--side);
     display: flex;
-    flex-direction: column-reverse;
-    font-size: 0.75rem;
-    line-height: 1.125rem;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
     text-align: left;
   }
 
-  .credits {
-    top: max(1.25rem, env(safe-area-inset-top));
-    bottom: auto;
-    max-width: calc(100vw - 2 * var(--side) - 12rem);
+  #utc {
     font-size: 0.75rem;
-    line-height: 1.3;
+  }
+
+  .credits {
+    width: 100%;
   }
 }

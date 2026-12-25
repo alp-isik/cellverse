@@ -1,7 +1,6 @@
 // The globe on the page: the camera that looks at the Earth, and the drawing. It draws only when something changed: a part that
 // moves says so in its frame, and everything else calls requestDraw.
 import { PerspectiveCamera, Ray, Scene, Sphere, Vector2, Vector3, WebGLRenderer } from "three";
-import { getShift } from "./aside.js";
 import { createPixelSaver } from "./pixel-saver.js";
 import { createView } from "./view.js";
 import { DEGREES, toPlace, toSpherePoint } from "./sphere.js";
@@ -14,7 +13,7 @@ const MOST_PIXELS = 2;
 // On a window that is higher than wide, the Earth stands so much of the height above the middle, and higher where the words and
 // buttons under it need the room.
 const LIFT_SHARE = 0.07;
-const WORDS_PIXELS = 290;
+const WORDS_PIXELS = 305;
 
 const EARTH = new Sphere(new Vector3(), 1);
 
@@ -48,7 +47,7 @@ export function createGlobe(canvas, start) {
   const flights = createView({ distance: getHomeDistance(innerWidth, innerHeight), ...start });
   const { view } = flights;
   // The size of the window in CSS pixels, so nothing asks the page for it in a frame.
-  const size = { width: 1, height: 1, lift: 0, shift: 0 };
+  const size = { width: 1, height: 1, lift: 0 };
   const frames = [];
   const pixels = createPixelSaver(Math.min(devicePixelRatio, MOST_PIXELS));
   let isAsked = false;
@@ -60,18 +59,7 @@ export function createGlobe(canvas, start) {
     }
   }
 
-  // The middle of the Earth goes up by the lift, and to the right by the shift.
-  function placeInWindow() {
-    const { width, height, lift } = size;
-    const shift = getShift(width, view.distance, getHomeDistance(width, height));
-    if (shift !== size.shift) {
-      size.shift = shift;
-      camera.setViewOffset(width, height, -shift, lift, width, height);
-    }
-  }
-
   function placeCamera() {
-    placeInWindow();
     camera.position.set(...toSpherePoint(view.latitude, view.longitude)).setLength(view.distance);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
@@ -101,9 +89,8 @@ export function createGlobe(canvas, start) {
     size.lift = getLift(size.width, size.height);
     camera.aspect = size.width / size.height;
     flights.setFarthest(getHomeDistance(size.width, size.height));
-    // The window is new, so the place in it is new too.
-    size.shift = NaN;
-    placeInWindow();
+    // The middle of the Earth goes up by the lift.
+    camera.setViewOffset(size.width, size.height, 0, size.lift, size.width, size.height);
     requestDraw();
   }
 
@@ -148,7 +135,7 @@ export function createGlobe(canvas, start) {
     getSteepness,
     getDegreesPerPixel,
     // The point of the window that shows the middle of the Earth.
-    getMiddle: () => ({ x: size.width / 2 + size.shift, y: size.height / 2 - size.lift }),
+    getMiddle: () => ({ x: size.width / 2, y: size.height / 2 - size.lift }),
     getHomeDistance: () => getHomeDistance(size.width, size.height),
     // frame: called before each drawing with the time in ms. It gives true while it moves.
     onFrame: (frame) => frames.push(frame),

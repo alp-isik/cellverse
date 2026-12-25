@@ -252,9 +252,7 @@ async function startPlaces() {
   lists.places = await loadPlaces();
   search.listsHaveCome();
   await document.fonts.ready;
-  const getFixedBoxes = followFixedBoxes(
-    document.querySelectorAll("#words, #controls, #corner, .credits"),
-  );
+  const getFixedBoxes = followFixedBoxes(document.querySelectorAll("#words, #controls, #corner"));
   createNames(document.getElementById("names"), globe, lists.places, () =>
     [...getFixedBoxes(), getLabelBox()].filter((box) => box !== null),
   );
