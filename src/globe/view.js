@@ -4,7 +4,7 @@ import { toHalfTurn } from "./sphere.js";
 
 // The north stays up, so the view never goes over a pole.
 const MOST_NORTH = 80;
-export const NEAREST = 1.4;
+export const NEAREST = 1.55;
 // How far a flight goes up in its middle, for each degree on the way.
 const RISE_PER_DEGREE = 0.012;
 

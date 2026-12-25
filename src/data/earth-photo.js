@@ -55,7 +55,11 @@ async function readTile(store, address) {
   try {
     let answer = await store?.match(address);
     if (!answer) {
-      answer = await fetch(address, { signal: AbortSignal.timeout(TILE_SECONDS * 1000) });
+      answer = await fetch(address, {
+        signal: AbortSignal.timeout(TILE_SECONDS * 1000),
+        // A camera that somebody opens goes first.
+        priority: "low",
+      });
       if (!answer.ok) {
         return null;
       }

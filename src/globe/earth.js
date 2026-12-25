@@ -32,8 +32,8 @@ function setUp(texture, { hasSmallCopies, sharpness }) {
 }
 
 // The picture is unpacked beside the page, so the globe keeps moving.
-async function loadMap(folder, name, sharpness) {
-  const response = await fetch(`${folder}${name}.webp`);
+async function loadMap(folder, name, { sharpness, priority }) {
+  const response = await fetch(`${folder}${name}.webp`, { priority });
   if (!response.ok) {
     throw new Error(`${folder}${name}.webp answered ${response.status}`);
   }
@@ -67,10 +67,10 @@ export function createEarth(globe) {
     globe.requestDraw();
   }
 
-  async function showMaps(folder) {
+  async function showMaps(folder, priority) {
     await Promise.all(
       Object.entries(MAPS).map(async ([uniform, name]) => {
-        const map = await loadMap(folder, name, sharpness);
+        const map = await loadMap(folder, name, { sharpness, priority });
         uniforms[uniform].value?.dispose();
         uniforms[uniform].value = map;
       }),
@@ -95,10 +95,10 @@ export function createEarth(globe) {
     uniforms,
     setTime,
     showFirst: async () => {
-      await showMaps("/globe/first/");
+      await showMaps("/globe/first/", "high");
       globe.scene.add(mesh);
     },
-    showFine: () => showMaps("/globe/"),
+    showFine: () => showMaps("/globe/", "low"),
     showClouds: () => showClouds(CLOUDS_FADE_MS),
   };
 }

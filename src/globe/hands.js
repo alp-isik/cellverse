@@ -152,7 +152,7 @@ export function addHands(canvas, globe, events, isCalm) {
   );
 
   canvas.addEventListener("keydown", (event) => {
-    const middle = { x: globe.size.width / 2, y: globe.size.height / 2 };
+    const middle = globe.getMiddle();
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       events.press(middle.x, middle.y);

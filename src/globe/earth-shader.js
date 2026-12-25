@@ -107,7 +107,7 @@ void main() {
   lit = mix(lit, clouds.rgb * (power + 0.02), cover) * sunColor;
 
   // The night: the land under the stars, blue and quiet. Snow is the lightest. Ice on the sea has no hard edge to the dark water.
-  float glimmer = lightness(ground) * mix(1.0, 0.45, sea);
+  float glimmer = lightness(ground) * mix(1.0, 0.7, sea);
   vec3 night = vec3(0.1, 0.15, 0.24) * (0.05 + 0.75 * glimmer) + vec3(0.006, 0.011, 0.026);
   night = mix(night, vec3(0.075, 0.1, 0.15) * lightness(clouds.rgb), 0.7 * cover);
   // The cities, each with a soft glow. At the edge of the ball they would run together to a bright line.
