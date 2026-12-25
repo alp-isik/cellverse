@@ -10,6 +10,8 @@
 - The plus only over the globe. Beside it, the normal mouse.
 - Nothing jumps between the globe, a place and a camera: the name, the facts, the search and the buttons keep one spot, on the left. The globe stands on the right.
 - More cameras, on more continents.
+- The time in UTC and where the sun stands, in one quiet line that has the same spot on every screen.
+- "How this works", as on Watched: a short panel that says what the globe shows and where it all comes from.
 
 1. **More cameras of the world.** Eleven stand outside of Finland. Africa and Asia have none, and South America has one. One camera is one entry in `src/cameras/world.js`. A source with many cameras gets its own folder, as Finland has.
 2. **Going online:** the address. Before that, try it on a real phone, in Safari and in Firefox.
