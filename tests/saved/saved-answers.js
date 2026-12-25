@@ -40,6 +40,11 @@
     document.documentElement.style.setProperty("--camera-dot", `#${wanted.get("dots")}`);
   }
 
+  // The Earth asks for fewer pixels on a slow line.
+  if (wanted.get("line") === "slow") {
+    Object.defineProperty(navigator, "connection", { value: { effectiveType: "3g" } });
+  }
+
   if (wanted.has("at")) {
     const RealDate = Date;
     const shift = RealDate.parse(wanted.get("at")) - RealDate.now();

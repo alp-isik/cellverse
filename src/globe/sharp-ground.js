@@ -212,11 +212,6 @@ export function createSharpGround(globe, uniforms) {
         load(tile);
       }
     }
-    // The source of the finest parts stands on the page as long as they are in the window.
-    document.documentElement.classList.toggle(
-      "shows-deep-land",
-      needed.some(({ level }) => level.source === "deep"),
-    );
     globe.requestDraw();
     if (isMoving) {
       lookSoon();
@@ -282,6 +277,7 @@ export function createSharpGround(globe, uniforms) {
     });
     const level = GROUND_LEVELS.indexOf(getLevel(view));
     let isMoving = false;
+    let showsDeep = false;
     for (const tile of tiles.values()) {
       if (tile.state !== "here") {
         continue;
@@ -296,7 +292,10 @@ export function createSharpGround(globe, uniforms) {
         store.show(tile, tile.layer, tile.share);
         isMoving = true;
       }
+      showsDeep ||= tile.level.source === "deep" && tile.share > 0;
     }
+    // The source of the finest parts stands on the page as long as they show.
+    document.documentElement.classList.toggle("shows-deep-land", showsDeep);
     if (isComplete && !isMoving && !isSharp) {
       performance.mark("ground-sharp");
     }
