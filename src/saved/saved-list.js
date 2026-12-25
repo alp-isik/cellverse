@@ -1,0 +1,60 @@
+// The cameras that the visitor saved, the newest first. Only their addresses are kept, in this browser. When the browser keeps nothing
+// (a full store, or one that is turned off), the list lives until the page closes.
+const KEY = "meanwhile-saved";
+
+function parse(text) {
+  try {
+    const list = JSON.parse(text);
+    return Array.isArray(list) ? [...new Set(list.filter((id) => typeof id === "string"))] : [];
+  } catch {
+    return [];
+  }
+}
+
+// getStorage: gives the localStorage, and may throw. findCamera(id): gives a camera or null.
+export function createSavedList({ getStorage, findCamera }) {
+  const listeners = [];
+  let ids = [];
+  let canKeep = true;
+
+  function tryToKeep(act) {
+    if (canKeep) {
+      try {
+        act(getStorage());
+      } catch {
+        canKeep = false;
+      }
+    }
+  }
+
+  const read = () => tryToKeep((storage) => (ids = parse(storage.getItem(KEY))));
+  const write = () => tryToKeep((storage) => storage.setItem(KEY, JSON.stringify(ids)));
+  const tell = () => listeners.forEach((listener) => listener());
+
+  // A camera that is gone keeps its address here, in case it comes back, but nobody sees it.
+  const getCameras = () => ids.map(findCamera).filter((camera) => camera !== null);
+
+  read();
+  return {
+    getCameras,
+    has: ({ id }) => ids.includes(id),
+    toggle({ id }) {
+      // Another tab may have changed it.
+      read();
+      ids = ids.includes(id) ? ids.filter((one) => one !== id) : [id, ...ids];
+      write();
+      tell();
+    },
+    // The one that the tour shows after this camera, round and round. null: there is no other one.
+    getNext(camera) {
+      const cameras = getCameras();
+      const next = cameras[(cameras.indexOf(camera) + 1) % cameras.length] ?? null;
+      return next === camera ? null : next;
+    },
+    onChange: (listener) => listeners.push(listener),
+    readAgain() {
+      read();
+      tell();
+    },
+  };
+}

@@ -10,9 +10,10 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - Drag the globe or throw it, and zoom with the wheel or two fingers.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
+- The star in a camera saves it, only in your browser. The button next to the tour lists the saved ones, and **Play these** makes a tour of them.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
 - **About**, at the bottom right, says how it all works, how it came to be, and who made what.
-- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, Escape goes back.
+- Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, Escape goes back.
 
 ## Run it
 

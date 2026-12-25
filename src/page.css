@@ -579,10 +579,13 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   }
 }
 
-#back {
+/* The way back, and the star that saves the camera. */
+#top {
   position: fixed;
   top: max(1.25rem, env(safe-area-inset-top));
   left: var(--side);
+  display: flex;
+  gap: 0.5rem;
 }
 
 /* A round button with only its icon. Its name and its key come over it, for a mouse and for the keyboard. */
@@ -648,7 +651,7 @@ body:not(.is-in-camera, .is-at-place) .for-place,
 /* On a phone the search takes all the room that the buttons leave. */
 @media (width <= 40rem) {
   :root {
-    --search: calc(100vw - 2 * var(--side) - 2 * (var(--row) + 0.5rem));
+    --search: calc(100vw - 2 * var(--side) - 3 * (var(--row) + 0.5rem));
   }
 }
 
@@ -835,7 +838,7 @@ html:not(.shows-deep-land) .for-deep-land,
 /* ---------- Nobody does anything: only the place with its clock, UTC and the number of cameras stay (quiet-screen.js) ---------- */
 
 #controls,
-#back,
+#top,
 #words,
 #corner > p,
 #camera-count.is-ready {
@@ -853,7 +856,7 @@ html:not(.shows-deep-land) .for-deep-land,
   transition-duration: 1200ms;
 }
 
-.is-resting :is(#controls, #back, #corner #sun-place, #corner #globe-credit),
+.is-resting :is(#controls, #top, #corner #sun-place, #corner #globe-credit),
 .is-resting #globe.is-ready ~ #names {
   opacity: 0;
   pointer-events: none;
@@ -902,7 +905,7 @@ html:not(.shows-deep-land) .for-deep-land,
 @media (prefers-reduced-motion: reduce) {
   #names,
   #controls,
-  #back,
+  #top,
   #words,
   #corner > p {
     transition: none !important;
