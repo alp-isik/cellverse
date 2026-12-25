@@ -2,9 +2,11 @@
 import { expect, test } from "vitest";
 import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
+import { loadRoads } from "../src/cameras/roads/roads.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { GAP, LARGEST_RADIUS } from "../src/globe/dots/camera-dots.js";
 import { getGaps } from "../src/globe/dots/dot-gaps.js";
+import { createRoadDots } from "../src/globe/dots/road-dots.js";
 import { LIGHT, RING } from "../src/globe/dots/dot-style.js";
 import { toPoints } from "../src/globe/sphere.js";
 
@@ -70,4 +72,33 @@ test.each([
   // Nearer, more of them show, and in the end almost every one.
   expect(counts).toEqual([...counts].sort((a, b) => a - b));
   expect(counts.at(-1)).toBeGreaterThan(cameras.length * 0.9);
+});
+
+test("the dot of a road camera never touches another dot, also not one of the next country", async () => {
+  const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND, ...CAMERAS_OF_JAPAN];
+  const others = toPoints(cameras);
+  const countries = (await loadRoads()).map((all) => ({ all, points: toPoints(all) }));
+  let least = 0;
+  // As if every tenth one was saved.
+  const addDots = ({ all, points }, inFront) => {
+    const ranks = all.map((_, i) => (i % 10 === 0 ? 2 : 0));
+    const gaps = getGaps(points, ranks, inFront);
+    return { isShown: (i) => gaps[i] > least };
+  };
+  const dots = await createRoadDots(countries, others, addDots);
+  const roads = countries.flatMap(({ points }) => [...points]);
+  for (const distance of [4.6, 1.5, 1.2, 1.03]) {
+    least = (GAP * (distance - 1) * 0.536) / 900;
+    const shown = Array.from({ length: roads.length / 3 }, (_, i) => i).filter(dots.isShown);
+    expect(shown.length).toBeGreaterThan(0);
+    const spots = [...others, ...shown.flatMap((i) => roads.slice(i * 3, i * 3 + 3))];
+    for (let a = others.length; a < spots.length; a += 3) {
+      for (let b = 0; b < a; b += 3) {
+        const [x, y, z] = [0, 1, 2].map((axis) => spots[a + axis] - spots[b + axis]);
+        if (Math.hypot(x, y, z) < least) {
+          throw new Error(`Two dots touch at the distance ${distance}`);
+        }
+      }
+    }
+  }
 });

@@ -41,3 +41,29 @@ test("the hand stops a flight", async () => {
   expect(await end).toBe(false);
   expect(step(500)).toBe(false);
 });
+
+test("a dive to a place goes only down, and never away from the place", () => {
+  const { view, flyTo, step } = createView({ latitude: 0, longitude: 0, distance: 5 });
+  flyTo({ latitude: 0, longitude: 30, distance: 1.4 }, 900);
+  let last = { ...view };
+  // How far the place is from the middle of the window, seen from this height.
+  const getAway = ({ longitude, distance }) => (30 - longitude) / (distance - 1);
+  for (let ms = 0; ms <= 900; ms += 50) {
+    step(ms);
+    expect(view.distance).toBeLessThanOrEqual(last.distance);
+    expect(getAway(view)).toBeLessThanOrEqual(getAway(last) + 1e-9);
+    last = { ...view };
+  }
+  expect(view.distance).toBe(1.4);
+});
+
+test("a long way between two near places goes up in the middle, and down again", () => {
+  const { view, getTarget, flyTo, step } = createView({ latitude: 0, longitude: 0, distance: 1.4 });
+  flyTo({ latitude: 0, longitude: 100, distance: 1.4 }, 1700);
+  expect(getTarget()).toEqual({ latitude: 0, longitude: 100, distance: 1.4 });
+  step(0);
+  step(850);
+  expect(view.distance).toBeGreaterThan(2.4);
+  step(1700);
+  expect(view.distance).toBe(1.4);
+});

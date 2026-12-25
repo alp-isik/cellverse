@@ -7,6 +7,8 @@
 //   smallPicture, fullPicture: the web addresses of the latest picture. smallPicture is null when there is none.
 //   isImageOnly: true when the source lets a page show its pictures, but not read them or their time.
 //   isNamedInPage: true when each picture has a new address. Then fullPicture is the page that names the newest one first.
+//   downSign: { page, words }, for a source that shows a notice in place of the picture of a camera that is down. The page tells about
+//     this camera, and has these words while it is down.
 //   source: { name, link, license, licenseLink }, for the credit line.
 //   crop: most cameras have none. { top, right, bottom, left }, each one optional, in percent of the picture: this edge lies outside
 //     of the screen. Only for a loud bar or badge, and at most 10, so little of the picture is lost.

@@ -23,18 +23,20 @@ export function toHalfTurn(degrees) {
 
 // The place in a list that is nearest to one: { index, km }. points: x, y and z of each place, one after the other. isAsked: gets an
 // index, and says if that place counts.
+// When none counts, km is half the way around the Earth.
 export function findNearest(points, { latitude, longitude }, isAsked = () => true) {
   const [x, y, z] = toSpherePoint(latitude, longitude);
   let index = 0;
-  let closest = -Infinity;
+  // The straight line through the ball, squared. The angle from its cosine would be up to 2 km wrong for two places side by side.
+  let least = Infinity;
   for (let i = 0; i < points.length; i += 3) {
-    const closeness = points[i] * x + points[i + 1] * y + points[i + 2] * z;
-    if (closeness > closest && isAsked(i / 3)) {
-      closest = closeness;
+    const away = (points[i] - x) ** 2 + (points[i + 1] - y) ** 2 + (points[i + 2] - z) ** 2;
+    if (away < least && isAsked(i / 3)) {
+      least = away;
       index = i / 3;
     }
   }
-  return { index, km: Math.acos(Math.min(1, closest)) * EARTH_KM };
+  return { index, km: 2 * Math.asin(Math.min(1, Math.sqrt(least) / 2)) * EARTH_KM };
 }
 
 // The points of a list of places, as findNearest and the graphics card want them.
@@ -43,5 +45,12 @@ export function toPoints(places) {
   places.forEach(({ latitude, longitude }, i) =>
     points.set(toSpherePoint(latitude, longitude), i * 3),
   );
+  return points;
+}
+
+export function joinPoints(a, b) {
+  const points = new Float32Array(a.length + b.length);
+  points.set(a);
+  points.set(b, a.length);
   return points;
 }

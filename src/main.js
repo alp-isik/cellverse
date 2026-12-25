@@ -3,6 +3,7 @@
 import { createCameraView } from "./cameras/camera-view.js";
 import { createCameras, loadCameras } from "./cameras/cameras.js";
 import { createNextCamera } from "./cameras/next-camera.js";
+import { isRoadAddress, loadRoads } from "./cameras/roads/roads.js";
 import { getFullPicture } from "./data/camera-pictures.js";
 import { createFilmScreen } from "./films/film-screen.js";
 import { FILMS, isFilm } from "./films/films.js";
@@ -14,6 +15,7 @@ import {
   readKind,
 } from "./films/youtube-yes.js";
 import { createCameraDots } from "./globe/dots/camera-dots.js";
+import { createRoadDots } from "./globe/dots/road-dots.js";
 import { createEarth } from "./globe/earth/earth.js";
 import { getFirstView } from "./globe/first-view.js";
 import { createGlobe } from "./globe/globe.js";
@@ -51,11 +53,14 @@ import {
 
 // From so near, the globe has room for the names of small places too.
 const NEAR_DISTANCE = 3;
+// From so near the road cameras show too, and around a place that someone searched already from a bit further.
+const ROADS_DISTANCE = 1.5;
+const ROADS_AT_PLACE_DISTANCE = 2;
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 // How the globe goes to a camera. headMs: how long the globe shows before the picture may cover it.
-const FROM_CLICK = { headMs: 120, flightMs: 900 };
-const FROM_FAR = { headMs: 1100, flightMs: 1700 };
+const FROM_CLICK = { headMs: 160, flightMs: 900 };
+const FROM_FAR = { headMs: 1000, flightMs: 1700 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
 // How long the Earth takes to move aside for a window.
 const ASIDE_MS = 700;
@@ -83,14 +88,18 @@ function startGlobe() {
   }
 }
 
-// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows.
-const lists = { cameras: null, places: null, dots: null };
+// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows. roads: the road cameras,
+// as long as the kind that shows has pictures.
+const lists = { cameras: null, places: null, dots: null, roads: null };
 // { cameras, dots } of each kind.
 const kinds = { all: null, pictures: null, films: null };
 let kind = "all";
+// { cameras, dots } of the road cameras, as soon as someone needed them.
+let roads = null;
 
 // The camera or the film with this address, or null.
-const findCamera = (id) => kinds.all.cameras.findByAddress(id);
+const findCamera = (id) =>
+  kinds.all.cameras.findByAddress(id) ?? roads?.cameras.findByAddress(id) ?? null;
 
 const globe = startGlobe();
 const earth = createEarth(globe);
@@ -204,7 +213,8 @@ function followAddress() {
   closeYoutubeQuestion();
   if (camera !== null) {
     // A link, or a saved one, may lead out of the kind that shows.
-    if (lists.cameras.findByAddress(id) === null) {
+    const isInKind = [lists.cameras, lists.roads?.cameras].some((some) => some?.findByAddress(id));
+    if (!isInKind) {
       showKind(isFilm(camera) ? "films" : "pictures");
     }
     pointing.leave();
@@ -215,7 +225,11 @@ function followAddress() {
     }
   } else {
     cameraView.close();
-    showNote(id === "" ? "" : "There is no camera at this address.");
+    if (isRoadAddress(id) && roads === null) {
+      showNoCameras();
+    } else {
+      showNote(id === "" ? "" : "There is no camera at this address.");
+    }
     if (placeAfter !== null) {
       showPlace(placeAfter);
     }
@@ -224,6 +238,18 @@ function followAddress() {
   placeAfter = null;
   howToGo = FROM_CLICK;
   document.documentElement.classList.remove("is-opening");
+}
+
+// A road camera waits for its list.
+async function hearAddress() {
+  const { hash } = location;
+  if (isRoadAddress(hash.slice(1)) && roads === null) {
+    await askRoads();
+    if (location.hash !== hash) {
+      return;
+    }
+  }
+  followAddress();
 }
 
 function goTo(camera, how) {
@@ -239,6 +265,8 @@ function showKind(nextKind) {
   for (const [name, { dots }] of Object.entries(kinds)) {
     dots.setVisible(name === kind);
   }
+  lists.roads = kind === "films" ? null : roads;
+  roads?.dots.setVisible(lists.roads !== null);
   if (lists.cameras === kinds[kind].cameras) {
     return;
   }
@@ -296,6 +324,38 @@ function uncoverFilm() {
 
 const kindSwitch = createKindSwitch(chooseKind);
 
+// ---------- The road cameras, for who looks at one place ----------
+
+let roadsLoading = null;
+
+async function startRoads() {
+  const countries = (await loadRoads()).map((list) => createCameras(list));
+  const cameras = createCameras(countries.flatMap(({ all }) => all));
+  const addSome = (some, inFront) => addDots(some, inFront).dots;
+  const dots = await createRoadDots(countries, kinds.all.cameras.points, addSome);
+  roads = { cameras, dots };
+  lists.roads = kind === "films" ? null : roads;
+  roads.dots.setVisible(lists.roads !== null);
+  showSavedDots();
+  savedPanel.listsHaveCome();
+}
+
+// Loads them one time, however often it is asked. Gives true when they are here. The other cameras come first.
+async function askRoads() {
+  if (kinds.all === null) {
+    return false;
+  }
+  roadsLoading ??= startRoads().then(
+    () => true,
+    (error) => {
+      console.error(error);
+      roadsLoading = null;
+      return false;
+    },
+  );
+  return roadsLoading;
+}
+
 // ---------- The search ----------
 
 function showPlace({ place, spot, isCountry }) {
@@ -306,10 +366,25 @@ function showPlace({ place, spot, isCountry }) {
   document.getElementById("title").focus();
 }
 
-function goToPlace(entry) {
+// The nearest road camera of a town, or null.
+async function findRoadInTown(place) {
+  await askRoads();
+  return lists.roads?.cameras.findInTown(place, SAME_PLACE_KM) ?? null;
+}
+
+async function goToPlace(entry) {
+  addressCount += 1;
+  const mine = addressCount;
+  let camera = null;
   // The cameras may still be on their way, or never come.
-  const camera = entry.isCountry ? null : lists.cameras?.findInTown(entry.place, SAME_PLACE_KM);
-  if (camera) {
+  if (!entry.isCountry && lists.cameras !== null) {
+    const { place } = entry;
+    camera = lists.cameras.findInTown(place, SAME_PLACE_KM) ?? (await findRoadInTown(place));
+  }
+  if (mine !== addressCount) {
+    return;
+  }
+  if (camera !== null) {
     goTo(camera, FROM_FAR);
   } else if (cameraView.getCamera() === null) {
     showPlace(entry);
@@ -324,6 +399,8 @@ const search = createSearch({
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   goToPlace,
 });
+// Who searches may soon need them.
+document.getElementById("search-text").addEventListener("focus", askRoads);
 
 // ---------- The window About, and the way to what it tells about ----------
 
@@ -396,6 +473,14 @@ function showSavedDots() {
   for (const { dots } of Object.values(kinds)) {
     dots.showSaved(savedList.has);
   }
+  roads?.dots.showSaved(savedList.has);
+}
+
+// A saved road camera has its line in the list, and its dot.
+async function askSavedRoads() {
+  if (savedList.getAddresses().some(isRoadAddress)) {
+    await askRoads();
+  }
 }
 
 function goToNextSaved() {
@@ -457,27 +542,40 @@ addEventListener("keydown", (event) => {
   }
 });
 
-// ---------- Small places, for who comes close ----------
+// ---------- Small places and road cameras, for who comes close ----------
 
-let isSmallAsked = false;
-
-// The next frame asks, when the visitor is still near.
-function askSmallAgain() {
-  isSmallAsked = false;
-  globe.requestDraw();
-}
-
-globe.onFrame(() => {
-  const isNear = cameraView.getCamera() === null && globe.view.distance < NEAR_DISTANCE;
-  if (isNear && !isSmallAsked && lists.places !== null) {
-    isSmallAsked = true;
-    lists.places.addSmall().then((areHere) => {
+// ask: gives true when its list is here. Gives a function for each frame, that asks one time when the visitor is near. When nothing
+// comes, the next one asks a minute later.
+function createNearAsk(ask) {
+  let isAsked = false;
+  return (isNear) => {
+    if (!isNear || isAsked) {
+      return;
+    }
+    isAsked = true;
+    ask().then((isHere) => {
       globe.requestDraw();
-      if (!areHere) {
-        setTimeout(askSmallAgain, MINUTE_MS);
+      if (!isHere) {
+        setTimeout(() => {
+          isAsked = false;
+          globe.requestDraw();
+        }, MINUTE_MS);
       }
     });
-  }
+  };
+}
+
+const askSmallWhenNear = createNearAsk(() => lists.places.addSmall());
+const askRoadsWhenNear = createNearAsk(askRoads);
+
+globe.onFrame(() => {
+  const isOnGlobe = cameraView.getCamera() === null;
+  const { distance } = globe.view;
+  const isAtPlace = document.body.classList.contains("is-at-place");
+  const isNearRoads = distance < (isAtPlace ? ROADS_AT_PLACE_DISTANCE : ROADS_DISTANCE);
+  askSmallWhenNear(isOnGlobe && distance < NEAR_DISTANCE && lists.places !== null);
+  askRoadsWhenNear(isOnGlobe && isNearRoads && lists.cameras !== null && kind !== "films");
+  roads?.dots.setNear(isNearRoads);
 });
 
 // ---------- The time ----------
@@ -500,12 +598,14 @@ setInterval(() => {
 
 // ---------- What loads, in the order that a visitor needs it ----------
 
-async function startCameras() {
+// inFront: the points of the dots that the new ones give way to.
+function addDots(cameras, inFront) {
   const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
-  const addDots = (cameras) => ({
-    cameras,
-    dots: createCameraDots(globe, cameras, color, earth.uniforms.uSun.value),
-  });
+  const sun = earth.uniforms.uSun.value;
+  return { cameras, dots: createCameraDots(globe, cameras, color, sun, inFront) };
+}
+
+async function startCameras() {
   const pictures = await loadCameras();
   const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
   kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee));
@@ -517,12 +617,15 @@ async function startCameras() {
     ),
   );
   showKind(readKind());
+  await askSavedRoads();
   search.listsHaveCome();
   savedPanel.listsHaveCome();
   showSavedDots();
   savedList.onChange(showSavedDots);
-  followAddress();
-  addEventListener("hashchange", followAddress);
+  // Another tab may save one.
+  savedList.onChange(askSavedRoads);
+  addEventListener("hashchange", hearAddress);
+  await hearAddress();
 }
 
 async function startPlaces() {

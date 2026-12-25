@@ -1,7 +1,5 @@
 // Cameras: Iceland. Only the views where the land is the main thing, not the road.
-import { ICELANDIC_ROADS } from "./sources.js";
-
-const PICTURES = "https://www.vegagerdin.is/vgdata/vefmyndavelar";
+import { ICELANDIC_ROADS, getIcelandicPictures } from "./sources.js";
 
 const VIEWS = [
   {
@@ -60,11 +58,7 @@ export const CAMERAS_OF_ICELAND = VIEWS.map(({ view, ...camera }) => ({
   ...camera,
   before: "at",
   zone: "Atlantic/Reykjavik",
-  smallPicture: null,
-  fullPicture: `${PICTURES}/${view}.jpg`,
-  isImageOnly: true,
+  ...getIcelandicPictures(view),
   source: ICELANDIC_ROADS,
-  // Two black bars with text.
-  crop: { top: 6, bottom: 6 },
   isGoodAtNight: false,
 }));
