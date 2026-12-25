@@ -183,15 +183,4 @@ export const SOUTH_EUROPE = [
     by: "RAMSAT Webcams",
     isGoodAtNight: true,
   },
-  {
-    id: "live-vlore",
-    name: "Vlorë",
-    spot: "The bay and its promenade, Albania",
-    latitude: 40.47,
-    longitude: 19.48,
-    zone: "Europe/Tirane",
-    youtube: "YI4a0Ufk0dE",
-    by: "Vlora Bay Live",
-    isGoodAtNight: true,
-  },
 ];
