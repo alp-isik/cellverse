@@ -10,9 +10,20 @@ const makeNasaLevel = (source, zoom) => {
   return { source, zoom, columns: 360 / degrees, rows: 180 / degrees, isMercator: false };
 };
 
+// The map from Sentinel-2 is a square of the Mercator projection. Four of its small pictures, of the next zoom, are one part.
+const makeDeepLevel = (zoom) => ({
+  source: "deep",
+  zoom,
+  columns: 2 ** zoom,
+  rows: 2 ** zoom,
+  isMercator: true,
+});
+
 // From the coarsest to the finest.
-export const GROUND_LEVELS = [...[4, 5, 6].map((zoom) => makeNasaLevel("land", zoom))];
-export const CLOUD_LEVELS = [4, 5].map((zoom) => makeNasaLevel("clouds", zoom));
+export const GROUND_LEVELS = [
+  ...[4, 5, 6].map((zoom) => makeNasaLevel("land", zoom)),
+  ...[7, 8, 9, 10, 11].map(makeDeepLevel),
+];
 
 // One pixel of a part may be so many pixels of the screen wide.
 const STRETCH = 1.5;

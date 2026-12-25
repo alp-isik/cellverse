@@ -131,6 +131,10 @@ export function createGlobe(canvas, start) {
     scene,
     renderer,
     requestDraw,
+    // Where a flight ends, or null.
+    getTarget: flights.getTarget,
+    // Where the zoom of the wheel ends: { x, y, distance }, with the point of the window that stays on its place, or null.
+    zoomTarget: null,
     // Brings the camera to the view at once, for who asks for a place before the next drawing.
     placeCamera,
     pick,

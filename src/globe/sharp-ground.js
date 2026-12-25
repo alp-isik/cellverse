@@ -1,42 +1,45 @@
-// Makes the Earth sharp from near. When the view rests, or nearly, it loads the parts of the Earth that are in the window, the middle
-// first, and lays them softly over the maps of the whole world. The old parts stay until the new ones are there. Without an answer
-// the maps of the whole world simply stay.
+// Makes the Earth sharp from near. It loads the parts of the Earth for the place where the view will be: the end of a flight or of a
+// zoom, the middle first. So they are often there when the view arrives. Under them lies a coarser level, and the maps of the whole
+// world, and each part comes softly. Without an answer the coarser ones simply stay.
+import { Vector3 } from "three";
 import { loadTile } from "../data/ground-tiles.js";
-import { CLOUD_LEVELS, GROUND_LEVELS, findTiles, pickLevel } from "./tile-math.js";
+import { toPlace, toSpherePoint } from "./sphere.js";
+import { GROUND_LEVELS, findTiles, pickLevel } from "./tile-math.js";
 import { createTileStore } from "./tile-store.js";
+import { NEAREST } from "./view.js";
 
 // From farther the maps of the whole world are sharp enough. In degrees for one pixel of the screen.
-const NEAR_DEGREES = 0.045;
-const NEAR_CLOUD_DEGREES = 0.03;
-// Nearer than this there are no clouds (see earth-shader.js).
-const NO_CLOUDS_HEIGHT = 0.3;
-// Clouds are soft, so their pixels may be larger.
-const CLOUD_STRETCH = 1.6;
+const NEAR_DEGREES = 0.062;
 // The window is asked at a point each so many pixels, and a bit around it.
 const LOOK_PIXELS = 56;
 const LOOK_AROUND = 60;
-// The view is looked at so often, and rests nearly when it moved less than these since the last time.
-const LOOK_MS = 140;
-const REST_PIXELS = 90;
-const REST_ZOOM = 0.12;
-const FADE_MS = 450;
-// So much of the room holds the parts in the window. The rest keeps parts that somebody saw before.
-const WINDOW_SHARE = 0.8;
-const LEAST_ROOM = 32;
-const MOST_ROOM = 128;
+// So much of the window on each side is loaded too, after all else, so a drag shows sharp land at once.
+const AHEAD_SHARE = 0.3;
+// While the view moves, it is looked at so often.
+const LOOK_MS = 60;
+const FADE_MS = 200;
+// In each frame parts go to the graphics card for so many ms, or so many of them.
+const BRING_MS = 4;
+const BRING_MOST = 6;
+// A part that did not come is asked again after so long.
+const ASK_AGAIN_MS = 15000;
+const LEAST_ROOM = 64;
+const MOST_ROOM = 160;
 // On a slow line, or when the visitor saves data, the pixels are this much larger.
 const SLOW_LINE_PIXELS = 2;
 
-const FINEST_LAND = GROUND_LEVELS.findLast(({ source }) => source === "land");
+const LAND_LEVELS = GROUND_LEVELS.filter(({ source }) => source === "land");
+const COARSEST = LAND_LEVELS[0];
+const FINEST_LAND = LAND_LEVELS.at(-1);
 
 function isSlowLine() {
   const { saveData = false, effectiveType = "4g" } = navigator.connection ?? {};
   return saveData || effectiveType !== "4g";
 }
 
-// The most parts that a window shows, with some more.
+// Room for the most parts that a window shows, twice.
 function getRoom({ width, height }, ratio) {
-  const count = 1.6 * ((width * ratio) / 400 + 2) * ((height * ratio) / 400 + 2);
+  const count = 2.4 * ((width * ratio) / 400 + 2) * ((height * ratio) / 400 + 2);
   return Math.min(MOST_ROOM, Math.max(LEAST_ROOM, Math.ceil(count)));
 }
 
@@ -45,13 +48,15 @@ export function createSharpGround(globe, uniforms) {
   // The parts that are on the way or here, by their key.
   const tiles = new Map();
   let store = null;
-  let cloudDay = null;
+  let isStarted = false;
+  // What the window needs, and with it what lies around it.
+  let needed = [];
   let wanted = [];
-  let groundLevel = -1;
   let timer = null;
-  let looked = { ...view };
+  let lastTarget = { ...view };
   let seen = { ...view };
   let lastMs = 0;
+  let isSharp = false;
 
   function startStore() {
     store = createTileStore(renderer, getRoom(size, renderer.getPixelRatio()));
@@ -60,41 +65,100 @@ export function createSharpGround(globe, uniforms) {
     uniforms.uTable.value = store.table;
   }
 
-  // The places in the window, from its middle to its edge.
-  function getPlaces() {
+  // ---------- What the window will show ----------
+
+  // The Earth from another view: gives the place under a point of the window, or null beside the Earth.
+  const eye = globe.camera.clone();
+  function lookFrom({ latitude, longitude, distance }) {
+    eye.copy(globe.camera, false);
+    eye.position.set(...toSpherePoint(latitude, longitude)).setLength(distance);
+    eye.lookAt(0, 0, 0);
+    eye.updateMatrixWorld();
+    const way = new Vector3();
+    return (x, y) => {
+      way.set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2, 0.5).unproject(eye);
+      way.sub(eye.position).normalize();
+      const along = -way.dot(eye.position);
+      const under = along * along - distance * distance + 1;
+      return under < 0
+        ? null
+        : toPlace(
+            way
+              .multiplyScalar(along - Math.sqrt(under))
+              .add(eye.position)
+              .toArray(),
+          );
+    };
+  }
+
+  // Where the view will be at the end of its way.
+  function getTarget() {
+    const zoom = globe.zoomTarget;
+    if (zoom === null) {
+      return globe.getTarget() ?? { ...view };
+    }
+    const target = { ...view, distance: Math.max(NEAREST, zoom.distance) };
+    const place = globe.pick(zoom.x, zoom.y);
+    const there = lookFrom(target)(zoom.x, zoom.y);
+    if (place !== null && there !== null) {
+      target.latitude += place.latitude - there.latitude;
+      target.longitude += place.longitude - there.longitude;
+    }
+    return target;
+  }
+
+  // The places in the window, from its middle to its edge. around: so many pixels more on each side.
+  function getPlaces(target, around) {
+    const pick = lookFrom(target);
     const middle = globe.getMiddle();
     const points = [];
-    for (let y = -LOOK_AROUND; y <= size.height + LOOK_AROUND; y += LOOK_PIXELS) {
-      for (let x = -LOOK_AROUND; x <= size.width + LOOK_AROUND; x += LOOK_PIXELS) {
+    for (let y = -around.y; y <= size.height + around.y; y += LOOK_PIXELS) {
+      for (let x = -around.x; x <= size.width + around.x; x += LOOK_PIXELS) {
         points.push({ x, y, away: Math.hypot(x - middle.x, y - middle.y) });
       }
     }
     points.sort((a, b) => a.away - b.away);
-    return points.map(({ x, y }) => globe.pick(x, y)).filter((place) => place !== null);
+    return points.map(({ x, y }) => pick(x, y)).filter((place) => place !== null);
   }
 
-  function findWanted() {
-    const pixel = globe.getDegreesPerPixel() / renderer.getPixelRatio();
-    const degrees = isSlowLine() ? pixel * SLOW_LINE_PIXELS : pixel;
-    if (degrees > NEAR_DEGREES) {
-      groundLevel = -1;
-      return [];
+  // The degrees of one pixel of the screen, from so far.
+  function getDegrees(distance) {
+    const degrees = (globe.getDegreesPerPixel() * (distance - 1)) / (view.distance - 1);
+    return (degrees / renderer.getPixelRatio()) * (isSlowLine() ? SLOW_LINE_PIXELS : 1);
+  }
+
+  const getLevel = ({ latitude, distance }) => {
+    const degrees = getDegrees(distance);
+    return degrees > NEAR_DEGREES ? null : pickLevel(GROUND_LEVELS, degrees, latitude);
+  };
+
+  function findWanted(target) {
+    const level = getLevel(target);
+    const inWindow = getPlaces(target, { x: LOOK_AROUND, y: LOOK_AROUND });
+    if (level === null) {
+      // From far nothing is needed yet, but the coarsest level is good to have for the way in.
+      needed = [];
+      wanted = isSlowLine() ? [] : findTiles(COARSEST, inWindow);
+      return;
     }
-    const places = getPlaces();
-    const level = pickLevel(GROUND_LEVELS, degrees, view.latitude);
-    groundLevel = GROUND_LEVELS.indexOf(level);
-    const found = findTiles(level, places);
+    needed = [...findTiles(COARSEST, inWindow)];
     if (level.source === "deep") {
       // The lights are only in the land of NASA, and it shows until the finer parts are there.
-      found.unshift(...findTiles(FINEST_LAND, places));
+      needed.push(...findTiles(FINEST_LAND, inWindow));
     }
-    if (cloudDay !== null && degrees < NEAR_CLOUD_DEGREES && view.distance - 1 > NO_CLOUDS_HEIGHT) {
-      found.push(
-        ...findTiles(pickLevel(CLOUD_LEVELS, degrees * CLOUD_STRETCH, view.latitude), places),
-      );
+    // Another service gets questions only for a view that rests.
+    const isResting = ["latitude", "longitude", "distance"].every(
+      (name) => Math.abs(target[name] - lastTarget[name]) < 0.02 * (target.distance - 1),
+    );
+    if (level.source === "land" || isResting) {
+      needed.push(...(level === COARSEST ? [] : findTiles(level, inWindow)));
     }
-    return found;
+    const around = { x: size.width * AHEAD_SHARE, y: size.height * AHEAD_SHARE };
+    const land = level.source === "land" ? level : FINEST_LAND;
+    wanted = [...needed, ...(isSlowLine() ? [] : findTiles(land, getPlaces(target, around)))];
   }
+
+  // ---------- What loads ----------
 
   function forget(tile) {
     tile.stop.abort();
@@ -105,31 +169,34 @@ export function createSharpGround(globe, uniforms) {
 
   async function load(tile) {
     try {
-      const loaded = await loadTile(tile, tile.stop.signal, cloudDay);
-      if (loaded === null) {
-        tile.state = "sea";
-      } else if (tiles.get(tile.key) === tile) {
-        Object.assign(tile, loaded, { state: "loaded" });
-        globe.requestDraw();
+      const loaded = await loadTile(tile, tile.stop.signal);
+      if (tiles.get(tile.key) !== tile) {
+        return;
       }
+      Object.assign(tile, loaded ?? {}, { state: loaded === null ? "sea" : "loaded" });
     } catch {
-      // It is asked again when the view moves on.
-      if (tiles.get(tile.key) === tile) {
-        tiles.delete(tile.key);
-      }
+      Object.assign(tile, { state: "failed", failedMs: performance.now() });
     }
+    globe.requestDraw();
   }
 
   function look() {
-    const found = findWanted();
-    if (found.length > 0 && store === null) {
+    const target = getTarget();
+    findWanted(target);
+    const isMoving = ["latitude", "longitude", "distance"].some(
+      (name) => Math.abs(target[name] - lastTarget[name]) > 1e-6,
+    );
+    lastTarget = target;
+    if (wanted.length > 0 && store === null) {
       startStore();
     }
-    wanted = found.slice(0, Math.floor((store?.count ?? 0) * WINDOW_SHARE));
+    needed = needed.slice(0, store?.count);
+    wanted = [...new Map(wanted.map((tile) => [tile.key, tile])).values()].slice(0, store?.count);
     const keys = new Set(wanted.map(({ key }) => key));
     for (const tile of [...tiles.values()]) {
       tile.isWanted = keys.has(tile.key);
-      if (!tile.isWanted && (tile.state === "asked" || tile.state === "loaded")) {
+      const isOld = tile.state === "failed" && performance.now() - tile.failedMs > ASK_AGAIN_MS;
+      if (isOld || (!tile.isWanted && ["asked", "loaded"].includes(tile.state))) {
         forget(tile);
       }
     }
@@ -141,29 +208,29 @@ export function createSharpGround(globe, uniforms) {
         load(tile);
       }
     }
+    // The source of the finest parts stands on the page as long as they are in the window.
+    document.documentElement.classList.toggle(
+      "shows-deep-land",
+      needed.some(({ level }) => level.source === "deep"),
+    );
     globe.requestDraw();
+    if (isMoving) {
+      lookSoon();
+    }
   }
 
-  // Looks again and again until the view rests nearly.
   function lookSoon() {
-    timer ??= setTimeout(() => {
-      timer = null;
-      const pixel = globe.getDegreesPerPixel();
-      const degrees = Math.hypot(
-        view.latitude - looked.latitude,
-        (view.longitude - looked.longitude) * Math.cos((view.latitude * Math.PI) / 180),
-      );
-      const zoom = Math.abs(Math.log((view.distance - 1) / (looked.distance - 1)));
-      looked = { ...view };
-      if (degrees / pixel < REST_PIXELS && zoom < REST_ZOOM) {
+    if (isStarted) {
+      timer ??= setTimeout(() => {
+        timer = null;
         look();
-      } else {
-        lookSoon();
-      }
-    }, LOOK_MS);
+      }, LOOK_MS);
+    }
   }
 
-  // An empty picture of the pile, else the one that nobody looked at for the longest time.
+  // ---------- What shows ----------
+
+  // An empty picture of the pile, else the one that nobody looked at for the longest time. Undefined when all are in use.
   function findRoom() {
     const here = [...tiles.values()].filter(({ state }) => state === "here");
     if (here.length < store.count) {
@@ -171,27 +238,45 @@ export function createSharpGround(globe, uniforms) {
       return Array.from({ length: store.count }, (_, i) => i).find((i) => !taken.has(i));
     }
     const olds = here.filter(({ isWanted }) => !isWanted);
+    if (olds.length === 0) {
+      return undefined;
+    }
     const oldest = olds.reduce((a, b) => (b.seenMs < a.seenMs ? b : a));
     store.show(oldest, oldest.layer, 0);
     tiles.delete(oldest.key);
     return oldest.layer;
   }
 
-  // One part in each frame, so no frame gets long.
-  function bringOne(nowMs) {
-    const tile = wanted.map(({ key }) => tiles.get(key)).find((one) => one?.state === "loaded");
-    if (tile === undefined) {
-      return false;
+  // Some parts in each frame, so no frame gets long. Gives true while there are more.
+  function bring(nowMs) {
+    const startMs = performance.now();
+    const loaded = wanted
+      .map(({ key }) => tiles.get(key))
+      .filter((tile) => tile?.state === "loaded");
+    let count = 0;
+    for (const tile of loaded) {
+      if (count === BRING_MOST || performance.now() - startMs > BRING_MS) {
+        return true;
+      }
+      const layer = findRoom();
+      if (layer === undefined) {
+        return false;
+      }
+      store.fill(layer, tile);
+      Object.assign(tile, { layer, state: "here", pictures: null, lights: null, seenMs: nowMs });
+      count++;
     }
-    tile.layer = findRoom();
-    store.fill(tile.layer, tile);
-    Object.assign(tile, { state: "here", pictures: null, lights: null, seenMs: nowMs });
-    return true;
+    return false;
   }
 
-  // The parts that are finer than the view needs go when all others are there. Too fine parts would glitter.
+  // Parts that are much finer than the view needs would glitter, so they are hidden. The ones that are a bit finer stay until all
+  // the others are there.
   function fade(nowMs, ms) {
-    const isComplete = wanted.every(({ key }) => ["here", "sea"].includes(tiles.get(key)?.state));
+    const isComplete = needed.every(({ key }) => {
+      const state = tiles.get(key)?.state;
+      return state === "here" || state === "sea" || state === "failed";
+    });
+    const level = GROUND_LEVELS.indexOf(getLevel(view));
     let isMoving = false;
     for (const tile of tiles.values()) {
       if (tile.state !== "here") {
@@ -200,8 +285,7 @@ export function createSharpGround(globe, uniforms) {
       if (tile.isWanted) {
         tile.seenMs = nowMs;
       }
-      const isTooFine = GROUND_LEVELS.indexOf(tile.level) > groundLevel;
-      const target = isTooFine && isComplete ? 0 : 1;
+      const target = GROUND_LEVELS.indexOf(tile.level) <= level + (isComplete ? 0 : 1) ? 1 : 0;
       if (tile.share !== target) {
         const step = ms / FADE_MS;
         tile.share += Math.min(step, Math.max(-step, target - tile.share));
@@ -209,6 +293,10 @@ export function createSharpGround(globe, uniforms) {
         isMoving = true;
       }
     }
+    if (isComplete && !isMoving && !isSharp) {
+      performance.mark("ground-sharp");
+    }
+    isSharp = isComplete && !isMoving;
     return isMoving;
   }
 
@@ -216,14 +304,14 @@ export function createSharpGround(globe, uniforms) {
     const ms = Math.min(50, nowMs - lastMs);
     lastMs = nowMs;
     const isMoved = ["latitude", "longitude", "distance"].some((name) => view[name] !== seen[name]);
-    if (isMoved) {
+    if (isMoved || globe.zoomTarget !== null) {
       seen = { ...view };
       lookSoon();
     }
     if (store === null) {
       return false;
     }
-    const isBringing = bringOne(nowMs);
+    const isBringing = bring(nowMs);
     return fade(nowMs, ms) || isBringing;
   });
   addEventListener("resize", lookSoon);
@@ -235,9 +323,9 @@ export function createSharpGround(globe, uniforms) {
   });
 
   return {
-    // The whole Earth stands now, so the parts may come. day: the day of the clouds, or null as long as there are none.
-    start(day) {
-      cloudDay = day;
+    // The maps of the whole world are there, so the parts may load.
+    start() {
+      isStarted = true;
       lookSoon();
     },
   };

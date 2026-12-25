@@ -663,6 +663,16 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   opacity: 0;
 }
 
+/* The finest land has a source of its own, and no clouds lie over it. */
+#deep-credit,
+.shows-deep-land #cloud-day {
+  display: none;
+}
+
+.shows-deep-land #deep-credit {
+  display: inline;
+}
+
 #globe-credit.is-ready {
   opacity: 1;
 }

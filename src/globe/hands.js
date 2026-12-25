@@ -44,6 +44,11 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
   let speed = { x: 0, y: 0 };
   let isGliding = false;
   let zoom = null;
+  // Tells the globe where the zoom ends, so the Earth there can load before.
+  function setZoom(next) {
+    zoom = next;
+    globe.zoomTarget = next;
+  }
   // Where the mouse rests over the globe, or null.
   let mouse = null;
   let isFollowing = false;
@@ -89,7 +94,7 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
     fingers.set(event.pointerId, at);
     const isCatch = isGliding && Math.hypot(speed.x, speed.y) > CATCH_SPEED;
     isGliding = false;
-    zoom = null;
+    setZoom(null);
     start = fingers.size === 1 && !isCatch ? at : null;
     last = at;
     trail = [{ ...at, ms: event.timeStamp }];
@@ -186,11 +191,11 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
       isGliding = false;
       const height = (zoom?.distance ?? view.distance) - 1;
       const pixels = event.deltaMode === 0 ? event.deltaY : event.deltaY * 33;
-      zoom = {
+      setZoom({
         x: event.clientX,
         y: event.clientY,
         distance: 1 + height * Math.exp(pixels * WHEEL_ZOOM),
-      };
+      });
       globe.requestDraw();
     },
     { passive: false },
@@ -254,7 +259,7 @@ export function addHands(canvas, globe, events, isCalm, isTurning) {
       globe.placeCamera();
       // It has arrived, or it cannot go nearer or farther.
       if (Math.abs(way) < 0.002 * (view.distance - 1) || view.distance === before) {
-        zoom = null;
+        setZoom(null);
       }
     }
     followView();

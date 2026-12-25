@@ -1,13 +1,12 @@
 // The room for the sharp parts of the Earth on the graphics card: a pile of pictures of 512 pixels, a pile for their city lights, and
 // a small table that tells the shader in which picture of the pile a part lies, and how much of it shows.
 import { DataArrayTexture, DataTexture, LinearFilter, RedFormat, Texture, Vector3 } from "three";
-import { CLOUD_LEVELS, GROUND_LEVELS, TILE_PIXELS } from "./tile-math.js";
+import { GROUND_LEVELS, TILE_PIXELS } from "./tile-math.js";
 
 const LIGHTS_PIXELS = 256;
 // The table has a square of 32 x 32 cells for each level. A part has the cell of its column and row modulo 32, and the cell also says
 // which part it is.
 const SIDE = 32;
-const ALL_LEVELS = [...GROUND_LEVELS, ...CLOUD_LEVELS];
 
 function makePile(pixels, count, format) {
   const pile = new DataArrayTexture(null, pixels, pixels, count);
@@ -25,8 +24,8 @@ function makePile(pixels, count, format) {
 export function createTileStore(renderer, count) {
   const ground = makePile(TILE_PIXELS, count);
   const lights = makePile(LIGHTS_PIXELS, count, RedFormat);
-  const cells = new Uint8Array(SIDE * SIDE * ALL_LEVELS.length * 4);
-  const table = new DataTexture(cells, SIDE, SIDE * ALL_LEVELS.length);
+  const cells = new Uint8Array(SIDE * SIDE * GROUND_LEVELS.length * 4);
+  const table = new DataTexture(cells, SIDE, SIDE * GROUND_LEVELS.length);
   table.needsUpdate = true;
 
   function put(picture, pile, x, y, layer) {
@@ -47,7 +46,7 @@ export function createTileStore(renderer, count) {
     },
     // share: how much of the part shows, from 0 to 1.
     show({ level, row, column }, layer, share) {
-      const top = ALL_LEVELS.indexOf(level) * SIDE;
+      const top = GROUND_LEVELS.indexOf(level) * SIDE;
       const cell = (top + (row % SIDE)) * SIDE + (column % SIDE);
       const name = [Math.floor(column / SIDE), Math.floor(row / SIDE)];
       cells.set([layer, Math.round(share * 255), ...name], cell * 4);
@@ -63,10 +62,11 @@ const toVector = ({ columns, rows, isMercator }) =>
 export const TILE_SHADER = `
 uniform highp sampler2DArray uGround, uLamps;
 uniform highp sampler2D uTable;
-const int GROUND_LEVELS = ${GROUND_LEVELS.length};
 const int LAND_LEVELS = ${GROUND_LEVELS.filter(({ source }) => source === "land").length};
-const int ALL_LEVELS = ${ALL_LEVELS.length};
-const vec3 LEVELS[ALL_LEVELS] = vec3[](${ALL_LEVELS.map(toVector).join(", ")});
+const int ALL_LEVELS = ${GROUND_LEVELS.length};
+const float TILE_PIXELS = ${TILE_PIXELS}.0;
+const float LAMP_PIXELS = ${LIGHTS_PIXELS}.0;
+const vec3 LEVELS[ALL_LEVELS] = vec3[](${GROUND_LEVELS.map(toVector).join(", ")});
 
 // The picture in the pile, and how much of it shows.
 vec2 lookUp(int level, ivec2 cell) {

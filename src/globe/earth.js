@@ -112,7 +112,7 @@ export function createEarth(globe) {
     showFirst: () => showMaps("/globe/first/", "high"),
     async showFine() {
       await showMaps("/globe/", "low");
-      sharp.start(null);
+      sharp.start();
     },
     showClouds: () => showClouds(CLOUDS_FADE_MS),
   };
