@@ -3,6 +3,8 @@
 const HLS = "application/vnd.apple.mpegurl";
 // Who sees nothing move for so long gets the picture.
 const START_MS = 8000;
+// Some answers of a stream come broken, and the next one is fine.
+const RETRY_MS = 1000;
 
 export const canPlayStreams = () => document.createElement("video").canPlayType(HLS) !== "";
 
@@ -18,6 +20,13 @@ export function getStill(video) {
   }
 }
 
+// Chrome keeps the list of a stream, and fails on it when it asks for the same address again.
+function withNewAddress(address) {
+  const url = new URL(address, location.href);
+  url.searchParams.set("at", Date.now());
+  return url.href;
+}
+
 // address: the stream. onEnd: a video that played has stopped by itself. Gives { element, started, stop }. started: a promise that is
 // done with the first picture, and fails when none comes in time.
 export function createOpenVideo(address, onEnd) {
@@ -29,11 +38,13 @@ export function createOpenVideo(address, onEnd) {
     // So the page may read its picture (getStill).
     crossOrigin: "anonymous",
   });
+  let hasLoaded = false;
   let hasStarted = false;
   // The time in the video when it was last seen to move.
   let lastTime;
   let isOver = false;
   let timer;
+  let retryTimer;
   let tellStarted;
   let tellFailed;
   const started = new Promise((resolve, reject) => {
@@ -49,6 +60,7 @@ export function createOpenVideo(address, onEnd) {
   // Nothing loads any more.
   function unload() {
     clearTimeout(timer);
+    clearTimeout(retryTimer);
     video.removeAttribute("src");
     video.load();
   }
@@ -60,12 +72,17 @@ export function createOpenVideo(address, onEnd) {
   }
 
   // The stream loads anew, so it starts at now and not where it stopped.
-  function start() {
-    waitForMove();
+  function load() {
     lastTime = Infinity;
-    video.src = address;
+    video.src = hasLoaded ? withNewAddress(address) : address;
+    hasLoaded = true;
     // The error event tells when it fails, and a stop meanwhile is no error.
     video.play().catch(() => {});
+  }
+
+  function start() {
+    waitForMove();
+    load();
   }
 
   function followTab() {
@@ -79,13 +96,11 @@ export function createOpenVideo(address, onEnd) {
   function end() {
     isOver = true;
     clearTimeout(timer);
+    clearTimeout(retryTimer);
     document.removeEventListener("visibilitychange", followTab);
   }
 
   function fail() {
-    if (isOver) {
-      return;
-    }
     end();
     if (hasStarted) {
       freeze();
@@ -108,7 +123,12 @@ export function createOpenVideo(address, onEnd) {
     }
   });
   for (const type of ["error", "ended"]) {
-    video.addEventListener(type, fail);
+    video.addEventListener(type, () => {
+      clearTimeout(retryTimer);
+      if (!isOver && !document.hidden) {
+        retryTimer = setTimeout(load, RETRY_MS);
+      }
+    });
   }
   document.addEventListener("visibilitychange", followTab);
   start();

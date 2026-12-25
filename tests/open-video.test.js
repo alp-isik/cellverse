@@ -33,6 +33,7 @@ beforeEach(() => {
     createElement: (name) => (name === "video" ? video : {}),
   });
   vi.stubGlobal("document", page);
+  vi.stubGlobal("location", { href: "https://meanwhile.example/" });
 });
 
 afterEach(() => {
@@ -64,6 +65,20 @@ test("gives up after 8 seconds without a picture, and loads nothing more", async
   expect(video.src).toBeUndefined();
 });
 
+test("asks again a second after a broken answer, but not longer than the 8 seconds", async () => {
+  const onFail = vi.fn();
+  createOpenVideo(ADDRESS, () => {}).started.catch(onFail);
+  for (let seconds = 0; seconds < 7; seconds += 1) {
+    video.dispatchEvent(new Event("error"));
+    await vi.advanceTimersByTimeAsync(1_000);
+  }
+  expect(video.play).toHaveBeenCalledTimes(8);
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(onFail).toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(video.play).toHaveBeenCalledTimes(8);
+});
+
 test("tells when a video that played stands still for 8 seconds", () => {
   const onEnd = vi.fn();
   createOpenVideo(ADDRESS, onEnd);
@@ -86,7 +101,7 @@ test("loads nothing while the tab is hidden, and starts again at now", () => {
   vi.advanceTimersByTime(60_000);
   expect(onEnd).not.toHaveBeenCalled();
   setHidden(false);
-  expect(video.src).toBe(ADDRESS);
+  expect(video.src).toMatch(/^https:\/\/a\.example\/list\.m3u8\?at=\d+$/);
 });
 
 test("a stopped one stays stopped when the tab comes back", () => {
