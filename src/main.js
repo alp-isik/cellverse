@@ -13,6 +13,9 @@ import { createSpace } from "./globe/space.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
+import { createSavedList } from "./saved/saved-list.js";
+import { createSavedPanel } from "./saved/saved-panel.js";
+import { createStar } from "./saved/star.js";
 import { showGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
@@ -22,6 +25,7 @@ import { createSearch } from "./screen/search.js";
 import { startSunLine } from "./screen/sun-line.js";
 import { followFixedBoxes } from "./screen/fixed-boxes.js";
 import { createTour } from "./screen/tour.js";
+import { getCountryName } from "./search/countries.js";
 import {
   showGlobeWords,
   showNoGlobe,
@@ -75,6 +79,11 @@ const pointing = createPointing(globe, {
   openCamera: (camera) => goTo(camera, FROM_CLICK),
   isCalm,
 });
+const savedList = createSavedList({
+  getStorage: () => localStorage,
+  findCamera: (id) => lists.cameras.findByAddress(id),
+});
+const star = createStar(savedList, cameraView.getCamera);
 const tour = createTour(document.getElementById("tour"), goToNextOfTour);
 const turn = createTurn(globe, mayTurn);
 addHands(canvas, globe, pointing, isCalm, turn.isTurning);
@@ -126,6 +135,7 @@ function followAddress() {
       showPlace(placeAfter);
     }
   }
+  star.show();
   placeAfter = null;
   howToGo = FROM_CLICK;
   document.documentElement.classList.remove("is-opening");
@@ -200,20 +210,23 @@ function goToRandom() {
 }
 
 // The whole tour is one step in the history, so Back leaves it with one press.
-function goToNextOfTour() {
-  if (!hasNext()) {
-    return;
-  }
+function showInTour(camera) {
   isTourStep = true;
   howToGo = FROM_FAR;
   if (cameraView.getCamera() === null) {
-    location.hash = next.id;
+    location.hash = camera.id;
   } else {
-    history.replaceState(null, "", `#${next.id}`);
+    history.replaceState(null, "", `#${camera.id}`);
     followAddress();
   }
-  chooseNext();
-  loadNextFully();
+}
+
+function goToNextOfTour() {
+  if (hasNext()) {
+    showInTour(next);
+    chooseNext();
+    loadNextFully();
+  }
 }
 
 randomButton.addEventListener("click", goToRandom);
@@ -221,6 +234,33 @@ randomButton.addEventListener("pointerenter", loadNextFully);
 randomButton.addEventListener("focus", loadNextFully);
 onKey("r", () => randomButton.click());
 onKey("t", () => document.getElementById("tour").click());
+
+// ---------- The saved cameras ----------
+
+function goToNextSaved() {
+  const camera = savedList.getNext(cameraView.getCamera());
+  // The visitor may have taken the others out by now.
+  if (camera !== null) {
+    showInTour(camera);
+    getFullPicture(savedList.getNext(camera) ?? camera).catch(() => {});
+  }
+}
+
+// The country of its time zone: near a border the nearest town may lie on the other side. The South Pole has none, so its line says
+// where it stands.
+function describeCountry({ zone, spot }) {
+  const place = lists.places?.all.find((one) => one.zone === zone);
+  return place === undefined ? spot : getCountryName(place.country);
+}
+
+createSavedPanel({
+  savedList,
+  hasCameras: () => lists.cameras !== null,
+  describeCountry,
+  goToCamera: (camera) => goTo(camera, FROM_FAR),
+  play: () => tour.play(goToNextSaved),
+});
+addEventListener("storage", savedList.readAgain);
 
 addEventListener("pointerdown", cameraView.skip);
 addEventListener("keydown", (event) => {
