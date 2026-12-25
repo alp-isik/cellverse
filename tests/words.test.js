@@ -71,16 +71,18 @@ test("the weather of a camera is asked again, and an old one goes when no new on
   const { showCameraWords, updateWords } = await import("../src/screen/words.js");
   showCameraWords(CAMERA);
   await vi.advanceTimersByTimeAsync(100);
-  expect(get("facts").textContent).toBe("02:00, 19 °C cloudy");
-  for (const [next, text] of [
-    [7, "03:00, 7 °C cloudy"],
-    [null, "04:00"],
+  const getFacts = () =>
+    ["fact-time", "fact-weather"].map(get).map(({ hidden, textContent }) => !hidden && textContent);
+  expect(getFacts()).toEqual(["02:00", "19 °C cloudy"]);
+  for (const [next, facts] of [
+    [7, ["03:00", "7 °C cloudy"]],
+    [null, ["04:00", false]],
   ]) {
     degrees = next;
     await vi.advanceTimersByTimeAsync(HOUR_MS);
     updateWords();
     await vi.advanceTimersByTimeAsync(100);
-    expect(get("facts").textContent).toBe(text);
+    expect(getFacts()).toEqual(facts);
   }
 });
 

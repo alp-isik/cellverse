@@ -8,8 +8,9 @@ import { showCameraCredit } from "./credits.js";
 import { createTemperature } from "./temperature.js";
 
 const get = (id) => document.getElementById(id);
-const [title, spot, facts, note] = ["title", "spot", "facts", "note"].map(get);
-const [clock, temperature, rest] = facts.querySelectorAll("span");
+const [title, spot, note] = ["title", "spot", "note"].map(get);
+const [factTime, factWeather, factAge] = ["fact-time", "fact-weather", "fact-age"].map(get);
+const [ageStart, ageEnd] = factAge.querySelectorAll("span");
 
 const HOUR_MS = 60 * 60 * 1000;
 // Some cameras take a picture each hour.
@@ -22,8 +23,6 @@ const WAIT_MS = 1500;
 let here = null;
 // { takenAtMs, loadedAtMs } of the picture on the screen.
 let picture = null;
-// { degrees, words }, or null when there is none.
-let weather = null;
 let isWeatherHere = false;
 let weatherAskedAtMs = 0;
 
@@ -45,35 +44,41 @@ function showTitle(name, titleOfPage) {
   }
 }
 
-function getAgeText(now) {
+// In two parts: a phone shows only the second one.
+function getAgeWords(now) {
   const { takenAtMs, loadedAtMs } = picture;
   if (takenAtMs === null) {
-    return `loaded ${formatAge(now - loadedAtMs)}, age unknown`;
+    return [`loaded ${formatAge(now - loadedAtMs)}, `, "age unknown"];
   }
   const isOld = now - takenAtMs > OLD_MS;
-  return `${isOld ? "an old picture, " : ""}taken ${formatAge(now - takenAtMs)}`;
+  return [isOld ? "an old picture, taken " : "taken ", formatAge(now - takenAtMs)];
 }
 
-// "07:13, 14 °C mostly clear, taken 2 minutes ago". The age waits a bit for the weather, so it does not move.
+// Each fact in a frame of its own: 07:13 | 14 °C mostly clear | taken 2 minutes ago. The age waits a bit for the weather, so it does
+// not move.
 function showFacts() {
   const now = new Date();
   const isWaiting = !isWeatherHere && now.getTime() - weatherAskedAtMs < WAIT_MS;
-  const age = picture === null || isWaiting ? null : getAgeText(now.getTime());
-  const words = [weather?.words, age].filter(Boolean).join(", ");
-  const time = formatTime(now, here.zone);
-  setText(clock, weather === null && words === "" ? time : `${time}, `);
-  setText(rest, weather === null ? words : ` ${words}`);
+  setText(factTime, formatTime(now, here.zone));
+  factAge.hidden = picture === null || isWaiting;
+  if (!factAge.hidden) {
+    const [start, end] = getAgeWords(now.getTime());
+    setText(ageStart, start);
+    setText(ageEnd, end);
+  }
 }
 
-// The first weather of a place comes softly, together with the words after it.
+// The first weather of a place comes softly, together with the age after it.
 function showWeather(answer) {
   const isFirst = !isWeatherHere && answer !== null;
-  weather = answer;
   isWeatherHere = true;
-  temperature.replaceChildren(...(answer === null ? [] : [createTemperature(answer.degrees)]));
+  factWeather.hidden = answer === null;
+  factWeather.replaceChildren(
+    ...(answer === null ? [] : [createTemperature(answer.degrees), ` ${answer.words}`]),
+  );
   showFacts();
   if (isFirst) {
-    [temperature, rest].forEach((part) => part.animate({ opacity: [0, 1] }, FADE_MS));
+    [factWeather, factAge].forEach((part) => part.animate({ opacity: [0, 1] }, FADE_MS));
   }
 }
 
@@ -119,9 +124,8 @@ export function showNoGlobe() {
 function showHere(place, spotText) {
   here = place;
   picture = null;
-  weather = null;
   isWeatherHere = false;
-  temperature.replaceChildren();
+  factWeather.hidden = true;
   // A country is "the Netherlands" in a sentence.
   showTitle(place.name.replace(/^the /, "The "), `Meanwhile ${nameHere(place)}`);
   setText(spot, spotText);

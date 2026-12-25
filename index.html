@@ -54,7 +54,7 @@
         <div id="kinds" class="for-globe" role="group" aria-label="What the dots show">
           <button
             id="show-pictures"
-            class="quiet-button"
+            class="button"
             type="button"
             aria-pressed="true"
             aria-keyshortcuts="V"
@@ -64,7 +64,7 @@
           </button>
           <button
             id="show-films"
-            class="quiet-button"
+            class="button"
             type="button"
             aria-pressed="false"
             aria-keyshortcuts="V"
@@ -76,7 +76,7 @@
         <div id="saved" class="for-globe">
           <button
             id="saved-button"
-            class="quiet-button star"
+            class="button star"
             type="button"
             aria-label="Saved cameras"
             aria-expanded="false"
@@ -105,7 +105,7 @@
         </div>
         <button
           id="star"
-          class="quiet-button star for-camera"
+          class="button star for-camera"
           type="button"
           aria-label="Save this camera"
           aria-pressed="false"
@@ -182,7 +182,11 @@
           </div>
           <div>
             <p id="hint" class="for-globe">The Earth right now.</p>
-            <p id="facts" class="for-place"><span></span><span></span><span></span></p>
+            <p id="facts" class="for-place">
+              <span id="fact-time"></span>
+              <span id="fact-weather" hidden></span>
+              <span id="fact-age" hidden><span class="for-wide"></span><span></span></span>
+            </p>
             <p id="note" role="status"></p>
           </div>
         </section>
