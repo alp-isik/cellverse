@@ -33,7 +33,7 @@ const earthStands = new Promise((resolve) => {
 
 async function loadMap() {
   await earthStands;
-  const response = await fetch("/globe/moon.webp", { priority: "low" });
+  const response = await fetch("./globe/moon.webp", { priority: "low" });
   if (!response.ok) {
     throw new Error(`moon.webp answered ${response.status}`);
   }

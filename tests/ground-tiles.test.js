@@ -24,7 +24,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("open sea asks for no picture", async () => {
   expect(await loadTile(SEA, signal)).toBeNull();
-  expect(asked).toEqual(["/globe/land/tiles.json"]);
+  expect(asked).toEqual(["./globe/land/tiles.json"]);
 });
 
 test("a part of Sentinel-2 is four pictures of the next zoom, each in its corner", async () => {

@@ -2,6 +2,8 @@
 
 A calm window on the entire world, like a screensaver: clean live camera views, a clock and the weather, and nothing in the way.
 
+**Live:** [meanwhile.isik.no](https://meanwhile.isik.no/)
+
 ![The globe of Meanwhile: the Earth with its clouds, day and night, and light blue dots for the cameras](docs/globe.webp)
 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
@@ -15,6 +17,14 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
 - **About**, at the bottom right, says how it all works, how it came to be, and who made what.
 - Keyboard: the arrow keys turn, `+` and `-` zoom, Enter opens the camera in the middle, `R` a random one, `T` plays the tour, `S` saves the camera, `V` changes to live video, Escape goes back.
+
+## How it is built
+
+Plain JavaScript modules, [three.js](https://threejs.org/) and Vite. No framework and no server: the browser asks the open services itself. Vitest, ESLint and Prettier. [What was decided, and why](PLAN.md), and [how it came to be](devlog/README.md).
+
+## Your data
+
+No account, no cookie of ours, no counting of visitors. What you save stays in your browser. YouTube gets data only after a yes. **About** in the app says the rest.
 
 ## Run it
 
@@ -74,3 +84,7 @@ The channels of the live videos: USGS, Monterey Bay Aquarium, Explore Live Natur
 - `build-land.py` makes `public/globe/land`: 2,402 small parts of the Earth with its city lights, in three levels, from NASA.
 - `build-moon.py` makes `public/globe/moon.webp` from two maps of NASA: the side of the moon that looks at the Earth.
 - `public/globe/seasons.webp` has 12 grey maps of 720 x 360, January on top: how much snow and sea ice lies in each month. It was counted from the snowfall and the warmth of each month in ERA5. Its script needs 700 MB of raw weather data, so it is not here.
+
+## License
+
+© 2026 Alp Işık. All rights reserved. No license, on purpose: you can read the code and learn from it, but not reuse it. The pictures and the data belong to the sources above.

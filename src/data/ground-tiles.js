@@ -1,7 +1,7 @@
 // The sharp parts of the Earth as pictures. The land from NASA (500 m a pixel) and its city lights are our own files. Nearer than
 // that comes Sentinel-2 cloudless of 2016 by EOX (CC BY 4.0). The browser unpacks the pictures beside the page, so the globe keeps
 // moving.
-const LAND = "/globe/land/";
+const LAND = "./globe/land/";
 const DEEP = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/";
 const HALF = 256;
 const QUARTERS = [

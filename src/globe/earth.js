@@ -109,9 +109,9 @@ export function createEarth(globe) {
     // True as soon as there is a map to show.
     isHere: () => uniforms.uEarth.value !== null,
     setTime,
-    showFirst: () => showMaps("/globe/first/", "high"),
+    showFirst: () => showMaps("./globe/first/", "high"),
     async showFine() {
-      await showMaps("/globe/", "low");
+      await showMaps("./globe/", "low");
       sharp.start();
     },
     showClouds: () => showClouds(CLOUDS_FADE_MS),
