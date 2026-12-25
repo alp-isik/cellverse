@@ -1,11 +1,15 @@
 // The colors of the moon. Directions are the ones of the moon: x is its east, y its north, and z looks at the Earth.
 import { NOISE, SKY_COLOR } from "./shader-tools.js";
 
+// Its middle stands at its place in the picture, and around it the moon is a circle, also at the side of a wide window.
 export const MOON_VERTEX = `
 out vec3 vPoint;
 void main() {
   vPoint = position;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec4 middle = modelViewMatrix[3];
+  gl_Position = projectionMatrix * middle;
+  vec2 across = (mat3(modelViewMatrix) * position).xy / length(middle.xyz);
+  gl_Position.xy += across * vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * gl_Position.w;
 }`;
 
 export const MOON_FRAGMENT = `

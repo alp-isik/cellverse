@@ -1,6 +1,15 @@
 // The moon in the sky: in its true direction from the middle of the Earth, lit by the sun of this moment, so it shows its real phase.
 // Its face loads when the moon first comes near the picture. Until then it is a plain grey ball.
-import { GLSL3, Matrix4, Mesh, ShaderMaterial, SphereGeometry, Texture, Vector3 } from "three";
+import {
+  GLSL3,
+  Matrix4,
+  Mesh,
+  Quaternion,
+  ShaderMaterial,
+  SphereGeometry,
+  Texture,
+  Vector3,
+} from "three";
 import { getMoonNorth, getMoonPoint } from "./moon.js";
 import { MOON_FRAGMENT, MOON_VERTEX } from "./moon-shader.js";
 import { toSpherePoint } from "./sphere.js";
@@ -13,7 +22,17 @@ const NEAR_PICTURE = 0.5;
 
 const toDirection = ({ latitude, longitude }) => new Vector3(...toSpherePoint(latitude, longitude));
 
+// main.js sets this mark when the fine Earth stands. The moon never takes the line from it.
+const earthStands = new Promise((resolve) => {
+  new PerformanceObserver((marks) => {
+    if (marks.getEntriesByName("globe-fine").length > 0) {
+      resolve();
+    }
+  }).observe({ type: "mark", buffered: true });
+});
+
 async function loadMap() {
+  await earthStands;
   const response = await fetch("/globe/moon.webp", { priority: "low" });
   if (!response.ok) {
     throw new Error(`moon.webp answered ${response.status}`);
@@ -42,11 +61,11 @@ export function createMoonBall(globe, sun, radius) {
   globe.scene.add(ball);
 
   const direction = new Vector3();
+  // How the moon is turned, seen straight on.
+  const face = new Quaternion();
+  const forward = new Vector3();
   let isAsked = false;
   let startMs = null;
-
-  const isNearPicture = () =>
-    -direction.dot(globe.camera.position) > NEAR_PICTURE * globe.camera.position.length();
 
   function askForMap() {
     isAsked = true;
@@ -60,8 +79,11 @@ export function createMoonBall(globe, sun, radius) {
   }
 
   globe.onFrame((nowMs) => {
+    globe.camera.getWorldDirection(forward);
     ball.position.copy(globe.camera.position).addScaledVector(direction, AWAY);
-    if (!isAsked && isNearPicture()) {
+    // The shader draws it as if it was in the middle of the picture, so its face turns with it.
+    ball.quaternion.setFromUnitVectors(direction, forward).multiply(face);
+    if (!isAsked && direction.dot(forward) > NEAR_PICTURE) {
       askForMap();
     }
     if (uniforms.uMap.value === null || uniforms.uMapShare.value === 1) {
@@ -79,7 +101,7 @@ export function createMoonBall(globe, sun, radius) {
       const toEarth = direction.clone().negate();
       const east = toDirection(getMoonNorth(date)).cross(toEarth).normalize();
       const north = toEarth.clone().cross(east);
-      ball.setRotationFromMatrix(new Matrix4().makeBasis(east, north, toEarth));
+      face.setFromRotationMatrix(new Matrix4().makeBasis(east, north, toEarth));
       uniforms.uToSun.value.set(sun.value.dot(east), sun.value.dot(north), sun.value.dot(toEarth));
     },
   };

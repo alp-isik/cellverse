@@ -1,5 +1,5 @@
 // The colors around the Earth. Each pixel follows its line of sight out of the camera.
-import { NOISE, SKY_COLOR } from "./shader-tools.js";
+import { NOISE, ON_PICTURE, SKY_COLOR } from "./shader-tools.js";
 
 export const SPACE_VERTEX = `
 out vec3 vWay;
@@ -43,7 +43,7 @@ out vec4 color;
 uniform vec3 uSun;
 // How far the stars are turned against the Earth, in radians.
 uniform float uStarTurn, uPixelsPerRadian, uSunRadius;
-${NOISE}
+${NOISE}${ON_PICTURE}
 // From the Earth to the stars: x points to where the sun stands in spring, z to the pole of the sky.
 vec3 toStars(vec3 way) {
   float turn = atan(way.x, way.z) + uStarTurn;
@@ -79,11 +79,11 @@ void main() {
   vec3 c = ${SKY_COLOR} + milkyWayAt(stars) * 0.4;
   c += starsAt(stars, 90.0, 0.3, 0.12, 0.6, 1.6) + starsAt(stars, 34.0, 0.1, 0.4, 1.0, 2.4);
   // The sun is a white disc. Low over the edge of the Earth its light comes through the air: there it is orange.
-  float away = acos(clamp(dot(way, uSun), -1.0, 1.0));
+  float away = length(onPicture(way) - onPicture(uSun));
   float high = length(cameraPosition - way * dot(cameraPosition, way)) - 1.0;
   vec3 sun = mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.99, 0.96), smoothstep(0.0, 0.02, high));
   float soft = 1.0 / uPixelsPerRadian;
-  c = mix(c, sun, 1.0 - smoothstep(uSunRadius - soft, uSunRadius + soft, away));
+  c = mix(c, sun, step(0.0, dot(way, uSun)) * (1.0 - smoothstep(uSunRadius - soft, uSunRadius + soft, away)));
   color = vec4(unband(c), 1.0);
 }`;
 
@@ -94,14 +94,15 @@ out vec4 color;
 // The middle of the part of the sun that shows, and how much of the sun that is.
 uniform vec3 uMiddle;
 uniform float uShown, uSunRadius;
-${NOISE}
+${NOISE}${ON_PICTURE}
 void main() {
   vec3 way = normalize(vWay);
-  float away = acos(clamp(dot(way, uMiddle), -1.0, 1.0));
+  vec2 fromSun = onPicture(way) - onPicture(uMiddle);
+  float away = length(fromSun);
   // 1 at the edge of what shows, and 1 more for each radius of the sun.
   float far = 1.0 + max(0.0, away / uSunRadius - uShown);
   // Which way from the sun, as a point on a circle, so the rays have no seam.
-  vec3 side = normalize(way - uMiddle * dot(way, uMiddle) + 1e-6);
+  vec3 side = vec3(normalize(fromSun + 1e-6), 0.0);
   float rays = 0.6 * noise(side * 6.0 + 3.0) + 0.4 * noise(side * 30.0 + 60.0);
   float corona = exp(-(far - 1.0) / (0.55 + 0.3 * rays));
   float veil = (0.85 + 0.3 * rays) / (far * far);
