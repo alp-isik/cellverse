@@ -22,6 +22,11 @@ uniform vec3 uSun;
 // 0.0 is the middle of January.
 uniform float uMonth;
 const float PI = 3.14159265;
+// The small copy of the map of the lights where one pixel is 80 km wide: it tells a large city from a small town.
+const float LARGE_CITY = 3.0;
+// The most light of a town and of a large city from near.
+const float TOWN_LIGHT = 0.9;
+const float LARGE_CITY_LIGHT = 0.65;
 ${NOISE}
 ${TILE_SHADER}
 float lightness(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
@@ -194,6 +199,7 @@ void main() {
   vec3 clean = map.rgb;
   float sea = seaIn(clean);
   vec3 ground = groundAt(clean, n.y, near);
+  vec3 bare = ground;
   vec4 clouds = cloudsAt(uv, n.y, sea, stepX, stepY);
   // Where the photo shows, it has the real snow in it.
   float photoHere = textureGrad(uPhoto, uv, stepX, stepY).a * uPhotoShare;
@@ -234,7 +240,12 @@ void main() {
   lamps *= smoothstep(0.03, -0.13, height) * (1.0 - 0.5 * cover) * smoothstep(0.02, 0.45, facing);
   // From near the land carries the night, in the light of a full moon.
   float moon = smoothstep(0.6, 0.12, up);
-  vec3 pale = pow(max(vec3(0.0), mix(vec3(lightness(ground)), ground, 0.45)), vec3(0.8));
+  // How much of the wide land around a place is lit: 1 in a large city, and 0 around a small town.
+  float large = smoothstep(0.05, 0.25, textureLod(uLights, uv, LARGE_CITY).r) * moon;
+  // Snow, and the clouds that are left in the land, would make a town white. So there the bare ground carries the night, never lighter
+  // than a roof.
+  vec3 dark = mix(ground, min(bare, vec3(mix(0.6, 0.42, large))), smoothstep(0.05, 0.3, map.a)) * (1.0 - 0.45 * large);
+  vec3 pale = pow(max(vec3(0.0), mix(vec3(lightness(dark)), dark, 0.45)), vec3(0.8));
   vec3 moonlit = pale * vec3(0.2, 0.28, 0.43) * mix(1.0, 0.45, sea) * (0.7 + 0.5 * near) + vec3(0.006, 0.012, 0.03);
   night = mix(night, moonlit, moon);
   // The map of the lights has only 1 pixel for 2 km. So from near only the core of a town glows, and the ground breaks it up: roofs and
@@ -244,9 +255,16 @@ void main() {
   // The glow falls evenly on the way down, from 0 at a height of 0.45 to 1 at 0.03.
   float down = 1.0 - clamp(log(up / 0.03) / log(15.0), 0.0, 1.0);
   float core = smoothstep(mix(0.05, 0.44, down), mix(0.7, 0.62, down), map.a) * mix(0.95, 0.28, down);
-  core *= built * smoothstep(0.03, -0.13, height);
+  // A cloud that is left in the land glows as the roofs around it.
+  built = mix(built, 1.3, smoothstep(0.5, 0.75, min(clean.r, min(clean.g, clean.b))));
+  float glow = core * built;
+  // The brightest roofs end in a soft shoulder. A large city is dim, and its streets and
+  // rivers are dark lines in it.
+  glow = min(glow, mix(glow, TOWN_LIGHT * (1.0 - exp(-glow / TOWN_LIGHT)), smoothstep(0.5, 1.0, glow)));
+  float dim = smoothstep(0.1, 1.0, map.a) * mix(1.1, LARGE_CITY_LIGHT, down) * (1.0 - exp(-0.4 * pow(built, 1.5)));
+  core = mix(glow, dim, large) * smoothstep(0.03, -0.13, height);
   lamps = mix(lamps, core, moon);
-  night += mix(vec3(1.0, 0.7, 0.4), vec3(1.0, 0.8, 0.5), moon) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps * (1.0 - 0.7 * moon);
+  night += mix(vec3(1.0, 0.7, 0.4), mix(vec3(1.0, 0.8, 0.5), vec3(1.0, 0.7, 0.38), large), moon) * lamps + vec3(0.35, 0.4, 0.4) * lamps * lamps * (1.0 - 0.7 * moon);
 
   vec3 c = mix(night, lit, day);
   c += twilightAt(height) * (0.3 + 0.3 * cover + 0.5 * pow(1.0 - facing, 2.0));
