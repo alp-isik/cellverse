@@ -3,7 +3,7 @@
 // world. A level shows when all its parts for the window are there, so the window has one look. Without an answer the coarser ones
 // simply stay.
 import { Vector3 } from "three";
-import { loadTile } from "../data/ground-tiles.js";
+import { getQuestion, loadTile } from "../data/ground-tiles.js";
 import { toPlace, toSpherePoint } from "./sphere.js";
 import { GROUND_LEVELS, findTiles, pickLevel } from "./tile-math.js";
 import { createTileStore } from "./tile-store.js";
@@ -206,14 +206,18 @@ export function createSharpGround(globe, uniforms) {
 
   // Asks for the parts that wait, the most needed first.
   function ask() {
-    const isDeep = ({ level }) => level.source === "deep";
-    let room =
-      DEEP_AT_ONCE -
-      [...tiles.values()].filter((tile) => isDeep(tile) && tile.state === "asked").length;
+    const asked = [...tiles.values()].filter(({ state }) => state === "asked");
+    const questions = new Set(asked.map(getQuestion).filter((question) => question !== null));
     for (const { key } of wanted) {
       const tile = tiles.get(key);
-      if (tile?.state === "waiting" && (!isDeep(tile) || room > 0)) {
-        room -= isDeep(tile) ? 1 : 0;
+      if (tile?.state !== "waiting") {
+        continue;
+      }
+      const question = getQuestion(tile);
+      if (question === null || questions.has(question) || questions.size < DEEP_AT_ONCE) {
+        if (question !== null) {
+          questions.add(question);
+        }
         load(tile);
       }
     }

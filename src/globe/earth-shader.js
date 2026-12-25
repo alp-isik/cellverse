@@ -83,7 +83,10 @@ vec3 likeNasa(vec3 c, vec3 under, vec3 tone) {
   land = max(land * 0.3, land + tone);
   // The open sea has lighter parts with hard edges, where the satellite takes no pictures.
   vec3 water = mix(min(c, OPEN_SEA), under, seaIn(under) * 0.85);
-  vec3 all = mix(land, water, smoothstep(-0.01, 0.05, c.b - c.g) * smoothstep(0.35, 0.2, c.g));
+  // A dark forest is a bit blue too, but it has more red than a lake.
+  float lake = smoothstep(0.02, 0.055, c.b - c.g) * smoothstep(0.55, 0.7, (c.b - c.r) / max(0.05, c.b));
+  float wet = max(lake, smoothstep(-0.01, 0.05, c.b - c.g) * seaIn(under)) * smoothstep(0.35, 0.2, c.g);
+  vec3 all = mix(land, water, wet);
   // What is grey or white on the sea is a cloud or the shine of that day, cut off at the edge of a picture.
   float brightest = max(c.r, max(c.g, c.b));
   float grey = smoothstep(0.4, 0.2, (brightest - white) / max(0.05, brightest));

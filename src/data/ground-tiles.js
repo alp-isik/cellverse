@@ -4,13 +4,13 @@
 import { TILE_PIXELS } from "../globe/tile-math.js";
 
 const LAND = "/globe/land/";
-// Its WMTS has only pictures of 256 pixels. Its WMS puts four of them together, so a part is one question.
+// Its WMTS has only pictures of 256 pixels. Its WMS puts 16 of them together, so a square of four parts is one question.
 const DEEP =
   "https://tiles.maps.eox.at/wms?service=WMS&version=1.1.1&request=GetMap&layers=s2cloudless_3857&styles=&srs=EPSG:900913&format=image/jpeg";
 // Half the width of the world on that map, in meters.
 const HALF_WORLD = 20037508.342789;
 // The last files stay in memory, still packed, so a way back loads nothing: about 20 MB.
-const MOST_FILES = 600;
+const MOST_FILES = 300;
 
 const files = new Map();
 let landList = null;
@@ -84,16 +84,46 @@ async function loadLand(tile, signal) {
   return { picture, lights };
 }
 
-function getDeepAddress({ level, row, column }) {
-  const side = (2 * HALF_WORLD) / level.columns;
-  const west = column * side - HALF_WORLD;
-  const north = HALF_WORLD - row * side;
+// The question to the service of EOX for a part. Four parts have the same one. Null for our own land.
+export function getQuestion({ level, row, column }) {
+  if (level.source === "land") {
+    return null;
+  }
+  const side = (2 * 2 * HALF_WORLD) / level.columns;
+  const west = Math.floor(column / 2) * side - HALF_WORLD;
+  const north = HALF_WORLD - Math.floor(row / 2) * side;
   const box = [west, north - side, west + side, north].map((meters) => meters.toFixed(3));
-  return `${DEEP}&width=${TILE_PIXELS}&height=${TILE_PIXELS}&bbox=${box}`;
+  return `${DEEP}&width=${2 * TILE_PIXELS}&height=${2 * TILE_PIXELS}&bbox=${box}`;
+}
+
+// The questions on the way. One stops only when no part needs it any more.
+const questions = new Map();
+
+function askOnce(address, signal) {
+  let question = questions.get(address);
+  if (question === undefined) {
+    const stop = new AbortController();
+    question = { stop, users: 0, file: getFile(address, stop.signal) };
+    questions.set(address, question);
+    const end = () => questions.get(address) === question && questions.delete(address);
+    question.file.then(end, end);
+  }
+  question.users += 1;
+  signal.addEventListener("abort", () => {
+    question.users -= 1;
+    if (question.users === 0 && questions.get(address) === question) {
+      questions.delete(address);
+      question.stop.abort();
+    }
+  });
+  return question.file;
 }
 
 async function loadDeep(tile, signal) {
-  const picture = await createImageBitmap(await getFile(getDeepAddress(tile), signal));
+  const file = await askOnce(getQuestion(tile), signal);
+  const left = (tile.column % 2) * TILE_PIXELS;
+  const top = (tile.row % 2) * TILE_PIXELS;
+  const picture = await createImageBitmap(file, left, top, TILE_PIXELS, TILE_PIXELS);
   return { picture, lights: null };
 }
 

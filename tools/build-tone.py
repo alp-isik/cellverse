@@ -95,8 +95,9 @@ def main():
         nasa = np.asarray(earth.convert('RGB').resize((columns, rows), Image.Resampling.BOX), dtype=np.float32) / 255
     deep, is_inside = load_deep(rows, columns)
     red, green, blue = (deep[..., i] for i in range(3))
-    water = smoothstep(-0.01, 0.05, blue - green) * smoothstep(0.35, 0.2, green)
     sea = smoothstep(0.35, 0.6, (nasa[..., 2] - nasa[..., 0]) / np.maximum(0.05, nasa[..., 2]))
+    lake = smoothstep(0.02, 0.055, blue - green) * smoothstep(0.55, 0.7, (blue - red) / np.maximum(0.05, blue))
+    water = np.maximum(lake, smoothstep(-0.01, 0.05, blue - green) * sea) * smoothstep(0.35, 0.2, green)
     land = (1 - water) * (1 - sea) * is_inside[:, None]
 
     def shrink(values):
