@@ -45,15 +45,4 @@ export const SOUTH_AMERICA = [
     by: "TARTADRONE",
     isGoodAtNight: false,
   },
-  {
-    id: "live-tamarindo",
-    name: "Tamarindo",
-    spot: "The surfers in the bay, Costa Rica",
-    latitude: 10.304,
-    longitude: -85.839,
-    zone: "America/Costa_Rica",
-    youtube: "QT-KDqUpqsI",
-    by: "Earth Watch Live",
-    isGoodAtNight: false,
-  },
 ];
