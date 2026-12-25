@@ -326,6 +326,7 @@ body.is-in-film {
     grid-area: 1 / 1 / 2 / -1;
     grid-template: 1.5rem 1.25rem 1.5rem / minmax(0, 1fr);
     place-content: start stretch;
+    align-self: start;
     margin: 0;
   }
 
