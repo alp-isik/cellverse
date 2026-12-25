@@ -1,0 +1,38 @@
+// What one look at each road camera of America found. build-roads-british-columbia.js, build-roads-iowa.js and build-roads-austin.js
+// leave out a camera that is dead with it, and of two that stand near they take the sharper one.
+//
+// The folder of a source holds what it was asked for: its lists, addresses.json and pictures.json.
+import fs from "node:fs/promises";
+
+const DAY_MS = 24 * 3600 * 1000;
+// A black picture, and one that shows only fog, snow or a wet lens.
+const MIN_BRIGHT = 12;
+const MIN_CONTRAST = 14;
+
+export const readList = async (folder, file) =>
+  JSON.parse(await fs.readFile(`${folder}/${file}`, "utf8"));
+
+// addresses: { id: the address of the picture }. Gives { id: { width, bright, contrast, sharp, taken } }, or stops with the next step.
+export async function readPictures(folder, addresses) {
+  await fs.writeFile(`${folder}/addresses.json`, JSON.stringify(addresses));
+  try {
+    return await readList(folder, "pictures.json");
+  } catch {
+    console.log(`Run this first: python tools/look-at-road-pictures.py ${folder}`);
+    process.exit(1);
+  }
+}
+
+// taken: the time of the newest one says when the look was, so an old folder gives the same list again.
+export function findWorking(pictures, isCard = () => false) {
+  const seen = Object.entries(pictures).filter(([, picture]) => picture !== null);
+  const newest = Math.max(...seen.map(([, { taken }]) => Date.parse(taken ?? 0)));
+  const working = seen.filter(
+    ([, picture]) =>
+      !isCard(picture) &&
+      picture.bright >= MIN_BRIGHT &&
+      picture.contrast >= MIN_CONTRAST &&
+      (!picture.taken || newest - Date.parse(picture.taken) < DAY_MS),
+  );
+  return new Map(working);
+}
