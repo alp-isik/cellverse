@@ -1,7 +1,7 @@
 // What the lists of road cameras share. A row is [id, name, spot, latitude, longitude], see src/cameras/roads/roads.js.
 import fs from "node:fs/promises";
 import { readPlaces } from "../src/places/places.js";
-import { findNearest, toPoints } from "../src/globe/sphere.js";
+import { findNearest, toPoints, toSpherePoint } from "../src/globe/sphere.js";
 
 // Two dots closer than this would show one place twice.
 const APART_KM = 1.5;
@@ -28,17 +28,16 @@ export function nameTown(spot) {
   return place.km < PLACE_KM ? places[place.index].name : null;
 }
 
-// Keeps a row only when no row before it stands too near.
+// Keeps a row only when no row before it stands too near. The points are no toPoints(): its short numbers are up to 2 km wrong for two
+// places so near.
 export function keepApart(rows) {
   const kept = [];
+  const points = [];
   for (const row of rows) {
     const [, , , latitude, longitude] = row;
-    const others = kept.map(([, , , north, east]) => ({ latitude: north, longitude: east }));
-    if (
-      others.length === 0 ||
-      findNearest(toPoints(others), { latitude, longitude }).km >= APART_KM
-    ) {
+    if (kept.length === 0 || findNearest(points, { latitude, longitude }).km >= APART_KM) {
       kept.push(row);
+      points.push(...toSpherePoint(latitude, longitude));
     }
   }
   return kept;

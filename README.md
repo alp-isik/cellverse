@@ -80,6 +80,7 @@ The name of its channel stands under each live video, with a link.
 - `build-places.js` makes `src/places/big-places.json` and `small-places.json` from a list of GeoNames.
 - `build-america.js` makes `src/cameras/america/cameras.json` from `america-views.txt`: the cameras of the Americas, picked by eye from the lists of the U.S. Geological Survey, the National Park Service and PhenoCam.
 - `build-stations.js` makes `src/cameras/finland/stations.json` from `finland-views.txt`: the views of the road cameras of Finland that show a lake, the sea, a fell or a town, 23 out of 2,251, picked by eye.
+- `build-roads-finland.js` and `build-roads-iceland.js` make `src/cameras/roads/finland.json` and `iceland.json`: one plain view of the road for each place, 1.5 km or more from the next one.
 - `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
 - `build-land.py` makes `public/globe/land`: 2,402 small parts of the Earth with its city lights, in three levels, from NASA.
 - `build-moon.py` makes `public/globe/moon.webp` from two maps of NASA: the side of the moon that looks at the Earth.

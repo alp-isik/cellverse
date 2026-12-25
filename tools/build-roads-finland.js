@@ -12,13 +12,20 @@ const IN_THE_APP = new URL("../src/cameras/finland/stations.json", import.meta.u
 const OUT = new URL("../src/cameras/roads/finland.json", import.meta.url);
 const DAY_MS = 24 * 3600 * 1000;
 
-// What a view shows stands only in its Finnish name. A lake or a fell says more than the road, and "Tienpinta" is the asphalt from
-// above. The last two digits of its id are 01 and 02 for the two ways along the road, 03 and 04 for the road that crosses it, 00 for a
-// camera that turns.
-const LAND = /maisema|tunturi|rinteet|patoallas|tenojoki|olavinlinna/i;
+// A view along the road shows something in fog and in the dark too, a view of a lake or a fell only grey: so the road comes first. The
+// last two digits of an id are 01 and 02 for the two ways along the road, 00 for a camera with one view, 03 and 04 for the road that
+// crosses it. What a view shows stands only in its Finnish name, and "Tienpinta" is the asphalt from above.
 const NOTHING =
   /tienpinta|taivas|tuulipussi|quad|masto|neste|st1|huuhaa|kelitilanne|revontuli|torni/i;
+// "8192x1728": the road laid out flat from left to right, bent like a leaf.
+const isPanorama = (resolution) => {
+  const [width, height] = resolution.split("x").map(Number);
+  return width > 4 * height;
+};
 const ROAD_VIEWS = ["01", "02", "00", "03", "04"];
+
+// Sends a new picture every ten minutes, and each one is plain grey: road 9615 to Tulppio, 2026-12-25.
+const BROKEN_STATIONS = ["C14572"];
 
 // The words of the names that are no place, in English, and what says nothing to a visitor.
 const WORDS = {
@@ -78,6 +85,7 @@ const OTHER_WAYS = {
   Lentokentälle: "the airport",
   Norjaan: "Norway",
   "Norjan rajalle": "Norway",
+  "Kautokeinoon, Norjan rajalle": "Kautokeino",
   "Kostamukseen Venäjälle": "the border",
   Mustasaareen: "Mustasaari",
   Pernioon: "Perniö",
@@ -131,12 +139,14 @@ function nameWay(name, towns) {
 
 function pickView(presets, isFresh) {
   const views = presets.filter(
-    ({ id, presentationName, inCollection }) =>
-      inCollection && isFresh(id) && !NOTHING.test(presentationName ?? ""),
+    ({ id, presentationName, inCollection, resolution }) =>
+      inCollection &&
+      isFresh(id) &&
+      !isPanorama(resolution) &&
+      !NOTHING.test(presentationName ?? ""),
   );
-  const land = views.find(({ presentationName }) => LAND.test(presentationName ?? ""));
   const roads = ROAD_VIEWS.map((digits) => views.find(({ id }) => id.endsWith(digits)));
-  return land ?? roads.find((view) => view !== undefined);
+  return roads.find((view) => view !== undefined) ?? views[0];
 }
 
 function toRow({ geometry, properties }, view, towns) {
@@ -145,7 +155,7 @@ function toRow({ geometry, properties }, view, towns) {
   const spot = getSpot(names.en ?? names.fi, municipality);
   const name = view.presentationName ?? "";
   const number = /^(?:tie|vt|kt|st) *(\d+)/i.exec(name)?.[1] ?? roadAddress.roadNumber;
-  const road = `road ${number}${LAND.test(name) ? "" : nameWay(name, towns)}`;
+  const road = `road ${number}${nameWay(name, towns)}`;
   return [view.id, municipality, spot === "" ? road : `${spot}, ${road}`, latitude, longitude];
 }
 
@@ -164,7 +174,8 @@ for (const { id } of features) {
 }
 const towns = new Set(stations.map(({ properties }) => properties.municipality));
 const chosen = JSON.parse(await fs.readFile(IN_THE_APP, "utf8"));
-const rows = stations.flatMap((station) => {
+const working = stations.filter(({ id }) => !BROKEN_STATIONS.includes(id));
+const rows = working.flatMap((station) => {
   const view = pickView(station.properties.presets, isFresh);
   return view ? [toRow(station, view, towns)] : [];
 });
