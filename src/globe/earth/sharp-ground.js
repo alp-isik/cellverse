@@ -220,7 +220,7 @@ export function createSharpGround(globe, uniforms) {
         hearWorks(source);
       }
       Object.assign(tile, loaded ?? {}, { state: loaded === null ? "empty" : "loaded" });
-    } catch (error) {
+    } catch {
       if (tiles.get(tile.key) !== tile) {
         return;
       }
