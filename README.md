@@ -7,7 +7,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
 - The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them.
 - Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and on every main road of Finland. More follow.
-- Drag the globe or throw it, and zoom with the wheel or two fingers.
+- Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - **Random camera** and **Play tour** go to the best views. No sound, no film and no jump starts by itself.
 - After 10 quiet seconds the buttons go away, and only the picture stays, with its place and its clock. Move the mouse, and they are back.
@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev:saved` shows the same app with saved answers and blocks every other host. Use it to work on the look, and for pictures: `?at=2026-12-25T21:30Z` shows another moment, `?line=slow` (or `fast`) the wait of a real line, `?broken=pictures` (or `weather`, `clouds`, `old`) a service that is down, and `?dots=ff7f9f` another color of the dots.
+`npm run dev:saved` shows the same app with saved answers and blocks every other host. Use it to work on the look, and for pictures: `?at=2026-12-25T21:30Z` shows another moment, `?line=slow` (or `fast`) the wait of a real line, `?broken=pictures` (or `weather`, `clouds`, `deep`, `old`) a service that is down, and `?dots=ff7f9f` another color of the dots.
 
 In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) opens another side of the Earth, and `#rovaniemi-napapiiri` a camera.
 
@@ -29,6 +29,7 @@ In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) open
 | What                                                               | From                                                                                                                        | License                                                                                            |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | The Earth by day, the city lights, the clouds of yesterday         | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/), part of NASA's Earth Science Data and Information System (ESDIS)   | free to use, with credit                                                                           |
+| The finest land, from very near                                    | [EOxCloudless](https://cloudless.eox.at) 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016      | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
 | The face of the moon, its colors and its hills                     | [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720), NASA's Scientific Visualization Studio                                      | [free to use, with credit](https://www.nasa.gov/nasa-brand-center/images-and-media/)               |
 | The snow of each month                                             | monthly weather of ERA5 (Copernicus Climate Change Service), coasts of [Natural Earth](https://www.naturalearthdata.com/)   | CC BY 4.0, public domain                                                                           |
 | The pictures of the road cameras of Finland                        | [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/)                                                               | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)                                          |
@@ -60,5 +61,6 @@ In both, `?view=night` or `?view=62,26,1.9` (latitude, longitude, distance) open
 - `build-places.js` makes `src/places/big-places.json` and `small-places.json` from a list of GeoNames.
 - `build-stations.js` makes `src/cameras/finland/stations.json`: the road camera stations of Finland, one for each place (678 of 811). It asks slowly, for 15 minutes.
 - `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
+- `build-land.py` makes `public/globe/land`: 2,402 small parts of the Earth with its city lights, in three levels, from NASA.
 - `build-moon.py` makes `public/globe/moon.webp` from two maps of NASA: the side of the moon that looks at the Earth.
 - `public/globe/seasons.webp` has 12 grey maps of 720 x 360, January on top: how much snow and sea ice lies in each month. It was counted from the snowfall and the warmth of each month in ERA5. Its script needs 700 MB of raw weather data, so it is not here.
