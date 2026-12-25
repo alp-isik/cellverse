@@ -222,13 +222,13 @@ const VIEWS = [
   },
 ];
 
-// No crop: the license asks who changes a picture to give the new one the same license, and the logos are small.
+// Never cropped, also not by a window of another shape: the license asks who changes a picture to give the new one the same license.
 export const CAMERAS_OF_GALICIA = VIEWS.map(({ folder, ...camera }) => ({
   ...camera,
   zone: "Europe/Madrid",
   smallPicture: `${PICTURES}/${folder}/miniUltima.jpg`,
   fullPicture: `${PICTURES}/${folder}/ultima.jpg`,
   isImageOnly: true,
-  isNeverCropped: true,
+  isWhole: true,
   source: GALICIAN_WEATHER,
 }));

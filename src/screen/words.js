@@ -1,6 +1,6 @@
 // The words at the bottom of the page: what this is, or a place with its clock and its weather, and for a camera the age of its
 // picture. Everything has its room from the start, so nothing moves when an answer comes.
-import { KEEP_MS, getWeather } from "../data/weather.js";
+import { createWeatherWatch } from "../data/weather.js";
 import { isFilm } from "../films/films.js";
 import { formatKm } from "../places/places.js";
 import { formatAge, formatTime } from "./clock.js";
@@ -23,8 +23,9 @@ const WAIT_MS = 1500;
 let here = null;
 // { takenAtMs, loadedAtMs } of the picture on the screen.
 let picture = null;
+// True as soon as the weather came, or did not come.
 let isWeatherHere = false;
-let weatherAskedAtMs = 0;
+let cameAtMs = 0;
 
 // "in Rovaniemi", or "at Kilauea" for a camera that has its own word.
 export const nameHere = ({ before = "in", name }) => `${before} ${name}`;
@@ -58,8 +59,9 @@ function getAgeWords(now) {
 // not move.
 function showFacts() {
   const now = new Date();
-  const isWaiting = !isWeatherHere && now.getTime() - weatherAskedAtMs < WAIT_MS;
+  const isWaiting = !isWeatherHere && now.getTime() - cameAtMs < WAIT_MS;
   setText(factTime, formatTime(now, here.zone));
+  factTime.hidden = factTime.textContent === "";
   factAge.hidden = picture === null || isWaiting;
   if (!factAge.hidden) {
     const [start, end] = getAgeWords(now.getTime());
@@ -70,7 +72,7 @@ function showFacts() {
 
 // The first weather of a place comes softly, together with the age after it.
 function showWeather(answer) {
-  const isFirst = !isWeatherHere && answer !== null;
+  const isFirst = factWeather.hidden && answer !== null;
   isWeatherHere = true;
   factWeather.hidden = answer === null;
   factWeather.replaceChildren(
@@ -82,22 +84,13 @@ function showWeather(answer) {
   }
 }
 
-async function askWeather() {
-  const place = here;
-  weatherAskedAtMs = Date.now();
-  const answer = await getWeather(place);
-  if (here === place) {
-    showWeather(answer);
-  }
-}
+const weather = createWeatherWatch(showWeather);
 
 // Runs each second. Who stays for hours sees the weather of now too.
 export function updateWords() {
   if (here !== null) {
     showFacts();
-    if (!document.hidden && Date.now() - weatherAskedAtMs >= KEEP_MS) {
-      askWeather();
-    }
+    weather.update();
   }
 }
 
@@ -107,13 +100,23 @@ export function showNote(text) {
 
 export function showGlobeWords() {
   here = null;
+  weather.watch(null);
   document.body.classList.remove("is-at-place");
   showTitle("Meanwhile", "Meanwhile");
   showNote("");
 }
 
+// The words wait for the camera of a shared address (index.html). When it cannot show, they say why.
+const stopWaiting = () => document.documentElement.classList.remove("is-opening");
+
+export function showNoCameras() {
+  stopWaiting();
+  showNote("The cameras did not load. Reload to try again.");
+}
+
 // For a browser that cannot draw on the graphics card.
 export function showNoGlobe() {
+  stopWaiting();
   document.body.classList.add("has-no-globe");
   setText(
     get("hint"),
@@ -125,12 +128,13 @@ function showHere(place, spotText) {
   here = place;
   picture = null;
   isWeatherHere = false;
+  cameAtMs = Date.now();
   factWeather.hidden = true;
   // A country is "the Netherlands" in a sentence.
   showTitle(place.name.replace(/^the /, "The "), `Meanwhile ${nameHere(place)}`);
   setText(spot, spotText);
   showNote("");
-  askWeather();
+  weather.watch(place);
   showFacts();
 }
 

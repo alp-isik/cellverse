@@ -10,6 +10,11 @@ test("a clock has 24 hours, also in a country with AM and PM", () => {
   expect(formatTime(new Date("2026-12-25T00:05:00Z"), "UTC")).toBe("00:05");
 });
 
+test("a zone that the browser does not know has no clock, and stops nothing", () => {
+  expect(formatTime(DATE, "America/Not_Yet_Known")).toBe("");
+  expect(formatTime(DATE, "America/Not_Yet_Known")).toBe("");
+});
+
 test("the time of the whole Earth has the year first, and its seconds", () => {
   expect(formatUtc(DATE)).toBe("2026-12-25 17:09:40 UTC");
 });

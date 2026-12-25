@@ -6,6 +6,7 @@ import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { createCameras } from "../src/cameras/cameras.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { CAMERAS_OF_THE_ALPS } from "../src/cameras/world/alps.js";
+import { CAMERAS_OF_GALICIA } from "../src/cameras/world/galicia.js";
 
 // Picked by eye, one by one.
 const CHOSEN = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_AMERICA, ...CAMERAS_OF_JAPAN];
@@ -57,6 +58,16 @@ test("the cameras of foto-webcam.eu follow its rules: 720 pixels, whole, with a 
     expect(camera.crop).toBeUndefined();
     expect(camera.everyMinutes).toEqual({ day: 10, night: 30 });
     expect(camera.source.name).toBe("www.foto-webcam.eu");
+  }
+});
+
+test("the cameras of Galicia show whole, and get none of the other rules of foto-webcam.eu", () => {
+  for (const camera of CAMERAS_OF_GALICIA) {
+    expect(camera.isWhole).toBe(true);
+    expect(camera.crop).toBeUndefined();
+    expect(camera.page).toBeUndefined();
+    expect(camera.everyMinutes).toBeUndefined();
+    expect(camera.smallPicture).not.toBeNull();
   }
 });
 
@@ -162,6 +173,20 @@ test("one whole round of the tour goes around the world, with at most 3 cameras 
   expect(row.some(({ longitude }) => longitude > 0)).toBe(true);
   for (const { source } of row) {
     expect(row.filter((camera) => camera.source === source).length).toBeLessThanOrEqual(3);
+  }
+});
+
+test("a round that passes by empty cameras still has at most 3 of one source", () => {
+  const { getNextGood, getAnotherGood } = createCameras(
+    ALL.map((camera) => ({ ...camera, isGoodAtNight: true })),
+  );
+  const row = Array.from({ length: 15 }, (_, i) => {
+    const camera = getNextGood(NOON);
+    return i % 3 === 0 ? getAnotherGood(NOON) : camera;
+  });
+  for (const [i, { source }] of row.entries()) {
+    expect(row.filter((camera) => camera.source === source).length).toBeLessThanOrEqual(3);
+    expect(source).not.toBe(row[i + 1]?.source);
   }
 });
 

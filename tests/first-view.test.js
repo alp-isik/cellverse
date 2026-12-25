@@ -28,3 +28,11 @@ test("the address can ask for a view", () => {
   const view = { latitude: 61, longitude: 25, distance: 2 };
   expect(getFirstView(new Date(), "?view=61,25,2")).toEqual(view);
 });
+
+test("an odd address gives the normal first view", () => {
+  const date = new Date("2026-12-25T08:00:00Z");
+  const odd = ["oslo,x,2", "61,25", "61,,2", "61,25,2,9", "91,25,2", "61,181,2", "61,25,1"];
+  for (const text of [...odd, "61,25,-2", "61,25,Infinity", "61,25,1e9", ""]) {
+    expect(getFirstView(date, `?view=${text}`), text).toEqual(getFirstView(date));
+  }
+});

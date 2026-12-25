@@ -1,5 +1,5 @@
 // The text next to the plus: the place, its time and its temperature.
-import { KEEP_MS, getWeather } from "../data/weather.js";
+import { createWeatherWatch } from "../data/weather.js";
 import { formatTime } from "./clock.js";
 import { createTemperature } from "./temperature.js";
 
@@ -12,11 +12,11 @@ const ROOM = { width: 220, height: 70 };
 let shown = null;
 let box = null;
 let timer;
-let askedAtMs = 0;
 
 export function hideLabel() {
   label.classList.remove("is-on");
   clearTimeout(timer);
+  weather.watch(null);
   shown = null;
   box = null;
 }
@@ -24,27 +24,20 @@ export function hideLabel() {
 // The part of the window that the text lies on, or null when it is hidden.
 export const getLabelBox = () => box;
 
-async function showTemperature(place) {
-  askedAtMs = Date.now();
-  const answer = await getWeather(place);
-  if (shown === place) {
-    temperature.replaceChildren(...(answer === null ? [] : [createTemperature(answer.degrees)]));
-  }
-}
+const weather = createWeatherWatch((answer) =>
+  temperature.replaceChildren(...(answer === null ? [] : [createTemperature(answer.degrees)])),
+);
 
 // Runs each second, for a mouse that rests on a place.
 export function updateLabel() {
   if (shown === null) {
     return;
   }
-  const now = new Date();
-  const text = formatTime(now, shown.zone);
+  const text = formatTime(new Date(), shown.zone);
   if (time.textContent !== text) {
     time.textContent = text;
   }
-  if (!document.hidden && now.getTime() - askedAtMs >= KEEP_MS) {
-    showTemperature(shown);
-  }
+  weather.update();
 }
 
 // place: { latitude, longitude, zone } of the clock and the weather. text: how it is called.
@@ -66,7 +59,7 @@ export function showLabel(place, text, { x, y }, windowWidth) {
   shown = place;
   time.textContent = formatTime(new Date(), place.zone);
   temperature.textContent = "";
-  askedAtMs = Date.now();
+  weather.watch(null);
   clearTimeout(timer);
-  timer = setTimeout(() => showTemperature(place), REST_MS);
+  timer = setTimeout(() => weather.watch(place), REST_MS);
 }

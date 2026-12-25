@@ -22,6 +22,8 @@ vi.mock("../src/data/camera-pictures.js", () => pictures);
 const CAMERA = { id: "hanko", latitude: 59.9, longitude: 23 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
 const elements = {};
+// What the page does when the browser is online again.
+let comeOnline;
 let flights;
 let homeDistance;
 let cameraView;
@@ -40,6 +42,9 @@ beforeEach(async () => {
       append: vi.fn(),
     };
   }
+  vi.stubGlobal("addEventListener", (type, run) => {
+    comeOnline = type === "online" ? run : comeOnline;
+  });
   vi.stubGlobal("document", {
     getElementById: (id) => elements[id],
     body: { classList },
@@ -140,6 +145,30 @@ test("a camera that failed is asked again after a minute, and its picture then s
   expect(elements.camera.append).toHaveBeenCalledTimes(1);
   expect(words.showPictureTime).toHaveBeenLastCalledWith(picture);
   expect(words.showNote).toHaveBeenLastCalledWith("");
+});
+
+test("when no newer picture comes the old one stays, and is asked again after a minute or when the line is back", async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("Image", ReadyImage);
+  const now = () => ({ address: "a.jpg", takenAtMs: Date.now(), loadedAtMs: Date.now() });
+  pictures.getFullPicture.mockResolvedValue(now());
+  cameraView.open(CAMERA, AT_ONCE);
+  await vi.advanceTimersByTimeAsync(11 * 60_000);
+  pictures.getNewPicture.mockRejectedValue(new Error("no line"));
+  await cameraView.renew();
+  await vi.advanceTimersByTimeAsync(59_000);
+  await cameraView.renew();
+  expect(pictures.getNewPicture).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1_000);
+  await cameraView.renew();
+  expect(pictures.getNewPicture).toHaveBeenCalledTimes(2);
+  expect(elements.camera.append).toHaveBeenCalledTimes(1);
+
+  comeOnline();
+  const newer = now();
+  pictures.getNewPicture.mockResolvedValue(newer);
+  await cameraView.renew();
+  expect(words.showPictureTime).toHaveBeenLastCalledWith(newer);
 });
 
 test("a camera that is still on its way is not asked twice", async () => {

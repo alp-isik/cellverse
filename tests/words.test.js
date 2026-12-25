@@ -4,8 +4,13 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const HILO = { name: "Hilo", latitude: 19.7, longitude: -155.1, zone: "Pacific/Honolulu" };
 const CAMERA = { ...HILO, spot: "Hawaii", source: {} };
 const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
 const elements = new Map();
 let degrees;
+// What the page does when the browser is online again.
+let onlineParts;
+// The classes of <html>, as index.html leaves them for the address of a camera.
+let rootClasses;
 
 function makeElement() {
   let children = [];
@@ -44,14 +49,17 @@ beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers({ now: Date.parse("2026-12-25T12:00:00Z") });
   elements.clear();
+  onlineParts = [];
+  rootClasses = new Set(["is-opening"]);
   vi.stubGlobal("document", {
     getElementById: get,
     createElement: makeElement,
     body: makeElement(),
+    documentElement: { classList: { remove: (name) => rootClasses.delete(name) } },
     fonts: { ready: Promise.resolve() },
     hidden: false,
   });
-  vi.stubGlobal("addEventListener", () => {});
+  vi.stubGlobal("addEventListener", (type, run) => type === "online" && onlineParts.push(run));
   degrees = 19;
   const answer = () => ({ current: { temperature_2m: degrees, weather_code: 3 } });
   vi.stubGlobal("fetch", async () => {
@@ -99,6 +107,78 @@ test("the label of a place keeps the time and the temperature of now", async () 
   await vi.advanceTimersByTimeAsync(100);
   expect(time.textContent).not.toBe(before);
   expect(temperature.textContent).toBe("7 °C");
+});
+
+// The two places with weather, each as its visitor sees it.
+const showInCamera = async () => {
+  const { showCameraWords, updateWords } = await import("../src/screen/words.js");
+  const part = get("fact-weather");
+  showCameraWords(CAMERA);
+  return { update: updateWords, read: () => (part.hidden ? "" : part.textContent) };
+};
+const showInLabel = async () => {
+  const { showLabel, updateLabel } = await import("../src/screen/place-label.js");
+  const temperature = get("place-label").querySelectorAll()[2];
+  showLabel(HILO, "Hilo", { x: 0, y: 0 }, 1000);
+  return { update: updateLabel, read: () => temperature.textContent };
+};
+
+test.each([
+  ["a camera", showInCamera],
+  ["the label of a place", showInLabel],
+])(
+  "a question without an answer takes no weather away from %s, and the next one comes after a minute",
+  async (_, show) => {
+    const { update, read } = await show();
+    const stay = async (ms) => {
+      for (let i = 0; i < ms / 1000; i++) {
+        await vi.advanceTimersByTimeAsync(1000);
+        update();
+      }
+      await vi.advanceTimersByTimeAsync(0);
+    };
+    await stay(MINUTE_MS);
+    expect(read()).toContain("19 °C");
+
+    degrees = null;
+    await stay(15 * MINUTE_MS);
+    expect(read()).toContain("19 °C");
+    degrees = 7;
+    await stay(MINUTE_MS);
+    expect(read()).toContain("7 °C");
+
+    // After an hour without an answer the last one is no longer true.
+    degrees = null;
+    await stay(50 * MINUTE_MS);
+    expect(read()).toContain("7 °C");
+    await stay(12 * MINUTE_MS);
+    expect(read()).toBe("");
+
+    degrees = 12;
+    onlineParts.forEach((run) => run());
+    await stay(1000);
+    expect(read()).toContain("12 °C");
+  },
+);
+
+test("a camera in a zone that the browser does not know shows no clock, and all the rest", async () => {
+  const { showCameraWords } = await import("../src/screen/words.js");
+  showCameraWords({ ...CAMERA, zone: "America/Not_Yet_Known" });
+  await vi.advanceTimersByTimeAsync(100);
+  expect(get("fact-time").hidden).toBe(true);
+  expect(get("fact-weather").textContent).toBe("19 °C cloudy");
+});
+
+test("at the address of a camera the words show and say why, without a globe or without the cameras", async () => {
+  const { showNoCameras, showNoGlobe } = await import("../src/screen/words.js");
+  showNoCameras();
+  expect(rootClasses).not.toContain("is-opening");
+  expect(get("note").textContent).toContain("The cameras did not load.");
+
+  rootClasses.add("is-opening");
+  showNoGlobe();
+  expect(rootClasses).not.toContain("is-opening");
+  expect(get("hint").textContent).toContain("This browser cannot draw the globe.");
 });
 
 test("the thermometer has three heights, by the number that shows", async () => {

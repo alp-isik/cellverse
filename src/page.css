@@ -477,6 +477,12 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   display: none;
 }
 
+/* On a phone the reason takes more than one line, and the room under it is free. */
+.has-no-globe #hint {
+  overflow: visible;
+  white-space: normal;
+}
+
 /* ---------- The row: the search and the round buttons ---------- */
 
 #controls {
@@ -929,7 +935,9 @@ html:not(.shows-deep-land) .for-deep-land,
   display: none;
 }
 
-#globe-credit.is-ready {
+/* The finest land never shows without its credit, also before the rest of the line is ready. */
+#globe-credit.is-ready,
+.shows-deep-land #globe-credit {
   opacity: 1;
 }
 
@@ -1060,7 +1068,7 @@ html:not(.shows-deep-land) .for-deep-land,
 
 /* The credit of a picture and of the finest land stays with it: their licenses ask for that. */
 .is-resting :is(#words, #corner > #utc, #corner > .credits.for-camera, #live-count),
-.shows-deep-land .is-resting #corner #globe-credit.is-ready {
+.shows-deep-land .is-resting #corner #globe-credit {
   opacity: 0.85;
   transition-duration: 1200ms;
 }

@@ -2,7 +2,8 @@
 // So the buttons of the browser and a shared link work as on any page.
 import { createCameraView } from "./cameras/camera-view.js";
 import { createCameras, loadCameras } from "./cameras/cameras.js";
-import { getFullPicture, getSmallPicture } from "./data/camera-pictures.js";
+import { createNextCamera } from "./cameras/next-camera.js";
+import { getFullPicture } from "./data/camera-pictures.js";
 import { createFilmScreen } from "./films/film-screen.js";
 import { FILMS, isFilm } from "./films/films.js";
 import { askForYoutube, hasYoutubeYes, keepKind, readKind } from "./films/youtube-yes.js";
@@ -23,7 +24,7 @@ import { createSavedList } from "./saved/saved-list.js";
 import { createSavedPanel } from "./saved/saved-panel.js";
 import { createStar } from "./saved/star.js";
 import { createAbout } from "./screen/about/about.js";
-import { showGlobeCredit } from "./screen/credits.js";
+import { startGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
 import { onKey } from "./screen/keys.js";
 import { createKindSwitch } from "./screen/kind-switch.js";
@@ -36,6 +37,7 @@ import { createTour } from "./screen/tour.js";
 import { getCountryName } from "./search/countries.js";
 import {
   showGlobeWords,
+  showNoCameras,
   showNoGlobe,
   showNote,
   showPlaceWords,
@@ -195,7 +197,7 @@ function showKind(nextKind) {
     return;
   }
   Object.assign(lists, kinds[kind]);
-  next = null;
+  nextCamera.forget();
   search.camerasHaveChanged();
 }
 
@@ -296,42 +298,18 @@ const about = createAbout({
 
 // ---------- The next camera, loaded before it is needed ----------
 
-let next = null;
+const nextCamera = createNextCamera({
+  getCameras: () => lists.cameras,
+  getHere: cameraView.getCamera,
+});
 
 function getStayMs() {
   const camera = cameraView.getCamera();
   return camera !== null && isFilm(camera) ? STAY_MS.film : STAY_MS.picture;
 }
 
-function chooseNext() {
-  next = lists.cameras.getNextGood(new Date());
-  getSmallPicture(next).catch(() => {});
-}
-
-// Gives false as long as there are no cameras.
-function hasNext() {
-  if (lists.cameras === null) {
-    return false;
-  }
-  const here = cameraView.getCamera();
-  if (next === null || !lists.cameras.isStillNext(next, here, new Date())) {
-    chooseNext();
-  }
-  return true;
-}
-
-function loadNextFully() {
-  if (next !== null) {
-    getFullPicture(next).catch(() => {});
-  }
-}
-
 function goToRandom() {
-  if (hasNext()) {
-    const camera = next;
-    goTo(camera, FROM_FAR);
-    chooseNext();
-  }
+  nextCamera.take((camera) => goTo(camera, FROM_FAR));
 }
 
 // The whole tour is one step in the history, so Back leaves it with one press.
@@ -347,16 +325,12 @@ function showInTour(camera) {
 }
 
 function goToNextOfTour() {
-  if (hasNext()) {
-    showInTour(next);
-    chooseNext();
-    loadNextFully();
-  }
+  nextCamera.take(showInTour, true);
 }
 
 randomButton.addEventListener("click", goToRandom);
-randomButton.addEventListener("pointerenter", loadNextFully);
-randomButton.addEventListener("focus", loadNextFully);
+randomButton.addEventListener("pointerenter", nextCamera.loadFully);
+randomButton.addEventListener("focus", nextCamera.loadFully);
 onKey("r", () => randomButton.click());
 onKey("t", () => document.getElementById("tour").click());
 
@@ -417,11 +391,22 @@ addEventListener("keydown", (event) => {
 
 let isSmallAsked = false;
 
+// The next frame asks, when the visitor is still near.
+function askSmallAgain() {
+  isSmallAsked = false;
+  globe.requestDraw();
+}
+
 globe.onFrame(() => {
   const isNear = cameraView.getCamera() === null && globe.view.distance < NEAR_DISTANCE;
   if (isNear && !isSmallAsked && lists.places !== null) {
     isSmallAsked = true;
-    lists.places.addSmall().then(globe.requestDraw);
+    lists.places.addSmall().then((areHere) => {
+      globe.requestDraw();
+      if (!areHere) {
+        setTimeout(askSmallAgain, MINUTE_MS);
+      }
+    });
   }
 });
 
@@ -485,18 +470,28 @@ async function startPlaces() {
 
 // A part that does not come never stops the others.
 const goOn = (part) => part.catch((error) => console.error(error));
+const showCloudDay = startGlobeCredit();
+
+// Without the list of the cameras the globe still turns, and one line says what is missing.
+const goOnWithCameras = () =>
+  goOn(
+    startCameras().catch((error) => {
+      showNoCameras();
+      throw error;
+    }),
+  );
 
 const hasCamera = location.hash.length > 1;
 if (hasCamera) {
-  await goOn(startCameras());
+  await goOnWithCameras();
 }
 await goOn(earth.showFirst());
 canvas.classList.add("is-ready");
 performance.mark("globe-first");
-await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
+await Promise.all([hasCamera || goOnWithCameras(), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");
-hasNext();
+nextCamera.prepare();
 // Without the clouds of NASA the clean Earth stays.
 const cloudDay = await earth.showClouds().catch(() => null);
-showGlobeCredit(cloudDay);
+showCloudDay(cloudDay);
 about.setCloudDay(cloudDay);
