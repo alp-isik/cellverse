@@ -17,8 +17,8 @@ export function createNextCamera({ getCameras, getHere }) {
     try {
       const picture = await loading;
       return !camera.isImageOnly && (await isEmptyPicture(picture));
-    } catch {
-      return false;
+    } catch (error) {
+      return error.isDown === true;
     }
   }
 

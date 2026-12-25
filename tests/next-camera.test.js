@@ -140,3 +140,22 @@ test("the next one comes from another source than the one on the screen, also af
     before = source;
   }
 });
+
+test("a camera is passed by when its source says that it is down, but not when a line drops", async () => {
+  mixTheSame();
+  for (const isDown of [true, false]) {
+    pictures.getFullPicture.mockImplementation(async (camera) => {
+      if (isOdd(camera)) {
+        throw Object.assign(new Error("no picture"), { isDown });
+      }
+      return camera;
+    });
+    const next = create();
+    await press(next, true);
+    let shown = 0;
+    for (let i = 0; i < 60; i++) {
+      shown += isOdd(await press(next, true)) ? 1 : 0;
+    }
+    expect(shown > 0).toBe(!isDown);
+  }
+});

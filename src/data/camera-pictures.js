@@ -52,19 +52,21 @@ function getNumberNow(camera) {
   return Math.floor((Date.now() - ARRIVE_MS) / (minutes * MINUTE_MS));
 }
 
-// Some sources send a notice as the picture of a camera that is down, and tell it on another page. When that page does not answer, the
-// picture shows as it is.
+// The source works, but has nothing to show: random and the tour pass such a camera by.
+const makeDownError = (text) => Object.assign(new Error(text), { isDown: true });
+
+// Some sources send a notice as the picture of a camera that is down, and tell it on another page. When that page does not answer
+// in time, the picture shows as it is.
 async function refuseDown({ downSign }) {
   if (downSign === undefined) {
     return;
   }
   const { page, words } = downSign;
-  const text = await fetch(page, { signal: AbortSignal.timeout(SIGN_MS) }).then(
-    (response) => response.text(),
-    () => "",
-  );
+  const text = await fetch(page, { signal: AbortSignal.timeout(SIGN_MS) })
+    .then((response) => response.text())
+    .catch(() => "");
   if (text.includes(words)) {
-    throw new Error(`${page} says that the camera is down`);
+    throw makeDownError(`${page} says that the camera is down`);
   }
 }
 
@@ -81,7 +83,7 @@ async function loadAsImage(address, camera) {
   });
   await Promise.all([loading, refuseDown(camera)]);
   if (camera.cardWidth !== undefined && image.naturalWidth === camera.cardWidth) {
-    throw new Error(`${address} is the notice of a camera that is down`);
+    throw makeDownError(`${address} is the notice of a camera that is down`);
   }
   // The image goes along, so the browser keeps it for who shows the address.
   return { address: newest.href, takenAtMs: null, loadedAtMs: Date.now(), image };
@@ -160,7 +162,7 @@ export async function getFullPicture(camera) {
   );
   refuseCard(picture, camera, fullPicture);
   if (camera.isBlackWhenDown && (await isBlackPicture(picture))) {
-    throw new Error(`${fullPicture} is black`);
+    throw makeDownError(`${fullPicture} is black`);
   }
   return picture;
 }
