@@ -120,6 +120,13 @@ export function createCameras(all, mayShow = () => true) {
   };
 }
 
+// The nearest camera of some lists: { camera, km }. lists: { cameras, dots } of each. With dots only the ones that have a dot now count.
+// Without a list it gives undefined.
+export function findNearestOfAll(lists, place) {
+  const nearest = lists.map(({ cameras, dots }) => cameras.findNearest(place, dots?.isShown));
+  return nearest.toSorted((a, b) => a.km - b.km)[0];
+}
+
 export async function loadCameras() {
   const [
     { CAMERAS_OF_THE_WORLD },

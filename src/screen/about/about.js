@@ -1,6 +1,7 @@
 // The window "About", beside the Earth: what you see on it, how the app came to be, and everybody whose pictures and data are in it.
 // The words stand in about.html.
 import { FILMS } from "../../films/films.js";
+import counts from "../../cameras/counts.json";
 import { getSunPlace } from "../sun-line.js";
 import "./about.css";
 import page from "./about.html?raw";
@@ -16,6 +17,8 @@ const get = (id) => document.getElementById(id);
 const CLOUDS_COMING =
   "The clouds are on their way: a satellite takes a photo of the whole Earth each day.";
 const NO_CLOUDS = "The photo of the clouds did not come today, so you see the Earth without them.";
+
+const format = (count) => count.toLocaleString("en");
 
 function makeLink(text, address) {
   return Object.assign(document.createElement("a"), { textContent: text, href: address });
@@ -56,7 +59,7 @@ export function createAbout({ getCameras, lookAt, setCover, windowStep }) {
     get("about-count").textContent =
       cameras.length === 0
         ? "Each one is a live camera. Press a dot, and it fills the screen."
-        : `${cameras.length} live cameras and ${FILMS.length} live videos. Press a dot, and it fills the screen. From near, small dots show the road cameras of Norway, Finland, Iceland, British Columbia, Iowa and Austin too.`;
+        : `${format(counts.pictures)} live cameras and ${format(counts.films)} live videos. Press a dot, and it fills the screen. The small dots are road cameras and plain live videos, and more of them show from near.`;
     get("about-sources").replaceChildren(
       ...listSources([...cameras, ...ROAD_COUNTRIES]).map(makeSource),
     );

@@ -1,5 +1,6 @@
 // What happens at the point that the mouse or the keyboard looks at: it says which place lies there, and a press opens the nearest
 // camera, or flies closer when no camera is near.
+import { findNearestOfAll } from "../cameras/cameras.js";
 import { DEGREES, EARTH_KM } from "../globe/sphere.js";
 import { getFullPicture, getSmallPicture } from "../data/camera-pictures.js";
 import { isFilm } from "../films/films.js";
@@ -18,19 +19,25 @@ const FLIGHT_MS = 900;
 // Closer to the edge of the Earth the plus lies so flat that nobody sees it, so there the mouse is an arrow already. 1 is the middle.
 const FLATTEST = 0.12;
 
-// getLists: gives { cameras, places } as far as they have come, else null. roads: { cameras, dots } of the road cameras, or null.
+// getLists: gives { cameras, places } as far as they have come, else null. more: a list of { cameras, dots }, of
+// the plain live videos and the road cameras.
 export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm }) {
   let restTimer;
   let restsOn = null;
 
   // The nearest camera that has a dot now: { camera, km, isUnderPlus }.
   function findDot(place) {
-    const { cameras, dots, roads } = getLists();
-    const nearest = cameras.findNearest(place, dots?.isShown);
-    const road = roads?.cameras.findNearest(place, roads.dots.isShown);
-    const { camera, km } = road?.km < nearest.km ? road : nearest;
+    const { cameras, dots, more } = getLists();
+    const { camera, km } = findNearestOfAll([{ cameras, dots }, ...more], place);
     const pixels = km / (globe.getDegreesPerPixel() * DEGREES * EARTH_KM);
     return { camera, km, isUnderPlus: pixels < DOT_PIXELS };
+  }
+
+  // The dots near the mouse grow a little.
+  function growNear(place) {
+    const { dots, more } = getLists();
+    dots?.growNear(place);
+    more.forEach((one) => one.dots.growNear(place));
   }
 
   function loadWhenResting(camera) {
@@ -61,7 +68,7 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
 
   function leave() {
     showPlus(null);
-    getLists().dots?.growNear(null);
+    growNear(null);
     loadWhenResting(null);
     hideLabel();
   }
@@ -82,8 +89,8 @@ export function createPointing(globe, { getLists, plus, mark, openCamera, isCalm
       return;
     }
     showPlus(place);
-    const { cameras, places, dots } = getLists();
-    dots?.growNear(place);
+    const { cameras, places } = getLists();
+    growNear(place);
     const dot = cameras === null ? null : findDot(place);
     const camera = dot?.isUnderPlus ? dot.camera : null;
     loadWhenResting(camera);

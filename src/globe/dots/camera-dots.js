@@ -1,10 +1,9 @@
 // A dot for each camera, flat on the ground at its real place: thinner towards the edge of the Earth. It has the same size from far as
-// from near. Two dots never touch, also with their light: where many cameras stand close, only some of them have a dot from far, the
-// saved ones first, then the good ones, and the others come as someone gets closer. A saved one has a thin ring. The dots near the plus
-// grow a little. All are drawn in one go.
+// from near. The cores of two dots never touch, only their soft light may meet: where many cameras stand close, only some of them have a
+// dot from far, the saved ones first, then the good ones, and the others come as someone gets closer. A saved one has a thin ring. The
+// dots near the plus grow a little. All of one list are drawn in one go.
 //
-// The road cameras are dots of their own, smaller and quieter. They keep away from all the others, and they show only when setNear says
-// so. A saved one shows from far too, when it has room.
+// The plain live videos and the road cameras are dots of their own, smaller and quieter, and they give way to all the dots before them.
 import {
   Color,
   DynamicDrawUsage,
@@ -17,18 +16,22 @@ import {
   Vector3,
 } from "three";
 import { getGaps } from "./dot-gaps.js";
-import { DOT_STYLE, LIGHT, SPREAD } from "./dot-style.js";
+import { DOT_STYLE, SPREAD } from "./dot-style.js";
 import { DEGREES, toSpherePoint } from "../sphere.js";
 
 // All in pixels of the page. The radius of the core of a dot.
 const RADIUS = 2.2;
 const GOOD_SIZE = 1.2;
-const QUIET_SIZE = 0.8;
-const QUIET_SHARE = 0.75;
 const GROWN_SIZE = 1.3;
-export const LARGEST_RADIUS = RADIUS * GOOD_SIZE * GROWN_SIZE * LIGHT;
-// So far apart are the middles of two dots at least: more than the light of both, also when they grow under the mouse.
-export const GAP = 20;
+export const LARGEST_RADIUS = RADIUS * GOOD_SIZE * GROWN_SIZE;
+// So far apart are the middles of two dots at least: more than the cores of both, also when they grow under the mouse.
+export const GAP = 12;
+// How large the dots of a list are, and how much of them shows.
+export const DOT_LOOKS = {
+  best: { size: 1, share: 1 },
+  film: { size: 0.9, share: 0.9 },
+  road: { size: 0.75, share: 0.7 },
+};
 // The mouse reaches the dots so many pixels around it.
 const REACH = 26;
 // How long a dot takes to come or to go.
@@ -69,9 +72,8 @@ void main() {
   color = dotAt(away / vRadius, fwidth(away) / vRadius, vDay, vSaved, uColor) * vShare;
 }`;
 
-// sun: the direction of the sun, from earth.js. inFront: the points of the other dots, for the quiet dots of the road cameras.
-export function createCameraDots(globe, { all, points }, dotColor, sun, inFront = null) {
-  const isQuiet = inFront !== null;
+// sun: the direction of the sun, from earth.js. look: one of DOT_LOOKS. inFront: the points of the dots that these give way to.
+export function createCameraDots(globe, { all, points }, { dotColor, sun, look, inFront = [] }) {
   const corners = new PlaneGeometry(2, 2);
   const geometry = new InstancedBufferGeometry();
   geometry.index = corners.index;
@@ -81,8 +83,7 @@ export function createCameraDots(globe, { all, points }, dotColor, sun, inFront 
   geometry.setAttribute("good", new InstancedBufferAttribute(good, 1));
   const saved = new InstancedBufferAttribute(new Float32Array(all.length), 1);
   geometry.setAttribute("saved", saved);
-  let gaps = getGaps(points, good, inFront ?? []);
-  let isNear = !isQuiet;
+  let gaps = getGaps(points, good, inFront);
   // How much of each dot shows, while it comes or goes.
   const shares = new InstancedBufferAttribute(new Float32Array(all.length), 1);
   shares.setUsage(DynamicDrawUsage);
@@ -95,8 +96,8 @@ export function createCameraDots(globe, { all, points }, dotColor, sun, inFront 
     uReach: { value: 0 },
     // How long one pixel of the page is on the Earth.
     uPixel: { value: 0 },
-    uSize: { value: isQuiet ? QUIET_SIZE : 1 },
-    uMost: { value: isQuiet ? QUIET_SHARE : 1 },
+    uSize: { value: look.size },
+    uMost: { value: look.share },
     uMouse: { value: new Vector3(9, 9, 9) },
     uSun: { value: sun },
     uColor: { value: new Color(dotColor).convertLinearToSRGB() },
@@ -116,7 +117,7 @@ export function createCameraDots(globe, { all, points }, dotColor, sun, inFront 
   mesh.renderOrder = 1;
   globe.scene.add(mesh);
 
-  const hasRoom = (i) => gaps[i] > leastGap && (isNear || saved.array[i] === 1);
+  const hasRoom = (i) => gaps[i] > leastGap;
 
   // Gives true while a dot comes or goes.
   function stepShares(ms) {
@@ -154,7 +155,7 @@ export function createCameraDots(globe, { all, points }, dotColor, sun, inFront 
       }
       saved.copyArray(next).needsUpdate = true;
       const ranks = good.map((one, i) => one + 2 * next[i]);
-      gaps = getGaps(points, ranks, inFront ?? []);
+      gaps = getGaps(points, ranks, inFront);
       // No soft change here: a dot that comes would lie on the one that goes.
       shares.copyArray(gaps.map((_, i) => (hasRoom(i) ? 1 : 0))).needsUpdate = true;
       globe.requestDraw();
@@ -163,13 +164,6 @@ export function createCameraDots(globe, { all, points }, dotColor, sun, inFront 
     setVisible(isVisible) {
       mesh.visible = isVisible;
       globe.requestDraw();
-    },
-    // Someone looks from near, or not any more.
-    setNear(next) {
-      if (isNear !== next) {
-        isNear = next;
-        globe.requestDraw();
-      }
     },
     // If the camera with this number in the list has a dot, from where we look now.
     isShown: hasRoom,

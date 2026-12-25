@@ -1,7 +1,8 @@
 // The start: it puts the parts together. The address says what shows: "#rovaniemi-napapiiri" is a camera, and no name is the globe.
 // So the buttons of the browser and a shared link work as on any page.
 import { createCameraView } from "./cameras/camera-view.js";
-import { createCameras, loadCameras } from "./cameras/cameras.js";
+import counts from "./cameras/counts.json";
+import { createCameras, findNearestOfAll, loadCameras } from "./cameras/cameras.js";
 import { createNextCamera } from "./cameras/next-camera.js";
 import {
   ROAD_COUNTRY_NAMES,
@@ -12,6 +13,7 @@ import {
 import { getFullPicture } from "./data/camera-pictures.js";
 import { createFilmScreen } from "./films/film-screen.js";
 import { FILMS, isFilm } from "./films/films.js";
+import { loadMoreFilms, looksLikeMoreFilm } from "./films/more-films.js";
 import {
   askForYoutube,
   closeYoutubeQuestion,
@@ -19,7 +21,7 @@ import {
   keepKind,
   readKind,
 } from "./films/youtube-yes.js";
-import { createCameraDots } from "./globe/dots/camera-dots.js";
+import { DOT_LOOKS, createCameraDots } from "./globe/dots/camera-dots.js";
 import { createRoadDots } from "./globe/dots/road-dots.js";
 import { createEarth } from "./globe/earth/earth.js";
 import { getFirstView } from "./globe/first-view.js";
@@ -28,14 +30,14 @@ import { addHands } from "./globe/hands.js";
 import { getLook } from "./globe/looks.js";
 import { createPlus } from "./globe/plus.js";
 import { createSpace } from "./globe/sky/space.js";
-import { DEGREES, EARTH_KM } from "./globe/sphere.js";
+import { DEGREES, EARTH_KM, joinPoints } from "./globe/sphere.js";
 import { createTurn } from "./globe/turn.js";
 import { createNames } from "./places/names.js";
 import { loadPlaces } from "./places/places.js";
 import { createSavedList } from "./saved/saved-list.js";
 import { createSavedPanel } from "./saved/saved-panel.js";
 import { createStar } from "./saved/star.js";
-import { takeBreath } from "./take-breath.js";
+import { takeBreath, takeRest } from "./take-breath.js";
 import { createAbout } from "./screen/about/about.js";
 import { startGlobeCredit } from "./screen/credits.js";
 import { getLabelBox, updateLabel } from "./screen/place-label.js";
@@ -60,7 +62,7 @@ import {
 
 // From so near, the globe has room for the names of small places too.
 const NEAR_DISTANCE = 3;
-// From so near the road cameras show too, and around a place that someone searched already from a bit further.
+// Who is so near needs the lists of this place at once, and around a place that someone searched already from a bit further.
 const ROADS_DISTANCE = 1.5;
 const ROADS_AT_PLACE_DISTANCE = 2;
 const SECOND_MS = 1000;
@@ -73,8 +75,10 @@ const AT_ONCE = { headMs: 0, flightMs: 0 };
 const ASIDE_MS = 700;
 // A place that someone searched has a camera of its own when one is so near.
 const SAME_PLACE_KM = 25;
-// Who searched a town waits no longer for the list of its road cameras. Then the place shows without one.
-const ROADS_WAIT_MS = 3 * SECOND_MS;
+// To find the room of so many dots is short enough for one frame, also on a weak laptop.
+const ROADS_AT_ONCE = 500;
+// Who searched a town waits no longer for its lists. Then the place shows without a camera.
+const LISTS_WAIT_MS = 3 * SECOND_MS;
 const PLACE_DISTANCE = 1.9;
 const COUNTRY_DISTANCE = 2.6;
 // How long the tour stays at one place.
@@ -97,20 +101,31 @@ function startGlobe() {
   }
 }
 
-// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows. roads: the road cameras,
-// as long as the kind that shows has pictures.
-const lists = { cameras: null, places: null, dots: null, roads: null };
+// What has loaded so far. The globe works before the lists are here. cameras and dots: of the kind that shows. more: what fills the
+// globe around them, as a list of { cameras, dots }, the best first.
+const lists = { cameras: null, places: null, dots: null, more: [] };
 // { cameras, dots } of each kind.
 const kinds = { all: null, pictures: null, films: null };
 let kind = "all";
-// { cameras, dots } of the road cameras of the countries that someone needed so far.
-let roads = null;
-// Their names.
+// { cameras, dots } of the plain live videos and the road cameras, as far as they are here. filmsAlone: the same videos for who sees
+// only videos, where they give way to no camera.
+const more = { films: null, filmsAlone: null, roads: null };
+const MORE_OF_KIND = {
+  all: ["films", "roads"],
+  pictures: ["roads"],
+  films: ["filmsAlone"],
+};
+const getMore = (someKind) =>
+  MORE_OF_KIND[someKind].map((name) => more[name]).filter((one) => one !== null);
+// The countries whose road cameras are here.
 const roadCountriesHere = new Set();
 
 // The camera or the film with this address, or null.
 const findCamera = (id) =>
-  kinds.all.cameras.findByAddress(id) ?? roads?.cameras.findByAddress(id) ?? null;
+  kinds.all.cameras.findByAddress(id) ??
+  more.films?.cameras.findByAddress(id) ??
+  more.roads?.cameras.findByAddress(id) ??
+  null;
 
 const globe = startGlobe();
 const earth = createEarth(globe);
@@ -211,7 +226,7 @@ async function askAboutFilm() {
   }
   followAddress();
   if (!isYes && place !== null) {
-    goToPlace(place, kinds.pictures.cameras);
+    goToPlace(place, "pictures");
   }
 }
 
@@ -234,7 +249,7 @@ function followAddress() {
   closeYoutubeQuestion();
   if (camera !== null) {
     // A link, or a saved one, may lead out of the kind that shows.
-    const isInKind = [lists.cameras, lists.roads?.cameras].some((some) => some?.findByAddress(id));
+    const isInKind = [lists, ...lists.more].some(({ cameras }) => cameras.findByAddress(id));
     if (!isInKind) {
       showKind(isFilm(camera) ? "films" : "pictures");
     }
@@ -246,7 +261,7 @@ function followAddress() {
     }
   } else {
     cameraView.close();
-    if (isWaitingForRoads(id)) {
+    if (isWaitingForList(id)) {
       showNoCameras();
     } else {
       showNote(id === "" ? "" : "There is no camera at this address.");
@@ -262,18 +277,26 @@ function followAddress() {
   document.documentElement.classList.remove("is-opening");
 }
 
-// The address is one of a road camera, and the list of its country is not here.
-function isWaitingForRoads(id) {
+// The address is one of a road camera or a plain live video, and its list is not here.
+function isWaitingForList(id) {
   const country = findRoadCountry(id);
-  return country !== null && !roadCountriesHere.has(country);
+  if (country !== null) {
+    return !roadCountriesHere.has(country);
+  }
+  return more.films === null && looksLikeMoreFilm(id) && findCamera(id) === null;
 }
 
-// A road camera waits for its list.
+function askListOf(id) {
+  const country = findRoadCountry(id);
+  return country === null ? askMoreFilms() : askRoads([country]);
+}
+
+// A road camera or a plain live video waits for its list.
 async function hearAddress() {
   const { hash } = location;
   const id = hash.slice(1);
-  if (isWaitingForRoads(id)) {
-    await askRoads([findRoadCountry(id)]);
+  if (isWaitingForList(id)) {
+    await askListOf(id);
     if (location.hash !== hash) {
       return;
     }
@@ -294,14 +317,21 @@ function showKind(nextKind) {
   for (const [name, { dots }] of Object.entries(kinds)) {
     dots.setVisible(name === kind);
   }
-  lists.roads = kind === "films" ? null : roads;
-  roads?.dots.setVisible(lists.roads !== null);
+  showMore();
   if (lists.cameras === kinds[kind].cameras) {
     return;
   }
   Object.assign(lists, kinds[kind]);
   nextCamera.forget();
   search.camerasHaveChanged();
+}
+
+// The dots around the best ones, of the kind that shows.
+function showMore() {
+  lists.more = getMore(kind);
+  for (const one of Object.values(more)) {
+    one?.dots.setVisible(lists.more.includes(one));
+  }
 }
 
 async function chooseKind(nextKind) {
@@ -353,24 +383,71 @@ function uncoverFilm() {
 
 const kindSwitch = createKindSwitch(chooseKind);
 
-// ---------- The road cameras, for who looks at one place ----------
+// ---------- What fills the globe: the plain live videos and the road cameras ----------
+
+const joinCameras = (before, next) => createCameras([...(before?.cameras.all ?? []), ...next.all]);
+
+let moreFilmsLoading = null;
+
+async function startMoreFilms() {
+  const cameras = createCameras(await loadMoreFilms());
+  more.films = addDots(cameras, "film", kinds.all.cameras.points);
+  showMore();
+  await takeBreath();
+  more.filmsAlone = addDots(cameras, "film", kinds.films.cameras.points);
+  showMore();
+  showSavedDots();
+  search.camerasHaveChanged();
+  savedPanel.listsHaveCome();
+}
+
+// Loads their list one time, however often it is asked. Gives true when it is here. The best ones come first.
+function askMoreFilms() {
+  if (kinds.all === null) {
+    return Promise.resolve(false);
+  }
+  moreFilmsLoading ??= startMoreFilms().then(
+    () => true,
+    (error) => {
+      console.error(error);
+      moreFilmsLoading = null;
+      return false;
+    },
+  );
+  return moreFilmsLoading;
+}
 
 // By country: a promise that gives true when its list is here.
 const roadsLoading = new Map();
 let lastTurn = Promise.resolve();
 
+const addRoadDots = (cameras, inFront) => addDots(cameras, "road", inFront).dots;
+
+function getPointsBeforeRoads() {
+  const { points } = kinds.all.cameras;
+  return more.films === null ? points : joinPoints(points, more.films.cameras.points);
+}
+
+async function addRoads(rows) {
+  const count = Math.ceil(rows.length / ROADS_AT_ONCE);
+  for (let portion = 0; portion < count; portion++) {
+    await takeBreath();
+    // Some of the entire country each time, so the first ones do not fill one corner of it.
+    const cameras = createCameras(rows.filter((_, i) => i % count === portion));
+    const dots = more.roads?.dots ?? createRoadDots(getPointsBeforeRoads(), addRoadDots);
+    dots.add(cameras);
+    more.roads = { cameras: joinCameras(more.roads, cameras), dots };
+    showMore();
+  }
+}
+
 async function startRoads(country) {
-  const cameras = createCameras(await loadRoads(country));
+  // The live videos keep their place before the roads.
+  const [rows] = await Promise.all([loadRoads(country), askMoreFilms()]);
   // The dots of two countries never come in one frame.
-  lastTurn = lastTurn.then(takeBreath);
+  lastTurn = lastTurn.then(() => addRoads(rows));
   await lastTurn;
-  const addSome = (some, inFront) => addDots(some, inFront).dots;
-  const dots = roads?.dots ?? createRoadDots(kinds.all.cameras.points, addSome);
-  dots.add(cameras);
-  roads = { cameras: createCameras([...(roads?.cameras.all ?? []), ...cameras.all]), dots };
   roadCountriesHere.add(country);
-  lists.roads = kind === "films" ? null : roads;
-  roads.dots.setVisible(lists.roads !== null);
   showSavedDots();
   savedPanel.listsHaveCome();
 }
@@ -399,32 +476,55 @@ async function askRoads(countries) {
   return answers.every((isHere) => isHere);
 }
 
+// All of them, one after the other, so the globe is full from the first look and no frame waits. Who saves data gets them only near.
+async function loadAllLists() {
+  if (navigator.connection?.saveData) {
+    return;
+  }
+  await takeRest();
+  await askMoreFilms();
+  for (const country of ROAD_COUNTRY_NAMES) {
+    await takeRest();
+    await askRoads([country]);
+  }
+}
+
 // ---------- The search ----------
 
 function showPlace({ place, spot, isCountry }) {
   const distance = isCountry ? COUNTRY_DISTANCE : PLACE_DISTANCE;
   globe.flyTo({ ...place, distance }, isCalm() ? 0 : FROM_FAR.flightMs);
   mark.putOn(place);
-  showPlaceWords(place, spot, lists.cameras?.findNearest(place));
+  const known = [lists, ...lists.more].filter(({ cameras }) => cameras !== null);
+  // The nearest one of all, also when it has no dot from so far.
+  const nearest = findNearestOfAll(
+    known.map(({ cameras }) => ({ cameras })),
+    place,
+  );
+  showPlaceWords(place, spot, nearest);
   document.getElementById("title").focus();
 }
 
-// The nearest road camera of a town, or null.
-async function findRoadInTown(place) {
-  const wait = new Promise((resolve) => setTimeout(resolve, ROADS_WAIT_MS));
-  await Promise.race([askRoads(listRoadCountries(place, SAME_PLACE_KM)), wait]);
-  return lists.roads?.cameras.findInTown(place, SAME_PLACE_KM) ?? null;
+// The nearest plain live video of a town, else the nearest road camera, or null.
+async function findMoreInTown(place, inKind) {
+  const wait = new Promise((resolve) => setTimeout(resolve, LISTS_WAIT_MS));
+  const countries = inKind === "films" ? [] : listRoadCountries(place, SAME_PLACE_KM);
+  await Promise.race([Promise.all([askMoreFilms(), askRoads(countries)]), wait]);
+  const found = getMore(inKind).map(({ cameras }) => cameras.findInTown(place, SAME_PLACE_KM));
+  return found.find((camera) => camera !== null) ?? null;
 }
 
-async function goToPlace(entry, cameras = lists.cameras) {
+async function goToPlace(entry, inKind = kind) {
   // Its next step would lead away from the place.
   tour.stop();
   placeOnItsWay = entry;
   let camera = null;
   // The cameras may still be on their way, or never come.
-  if (!entry.isCountry && cameras !== null) {
+  if (!entry.isCountry && kinds[inKind] !== null) {
     const { place } = entry;
-    camera = cameras.findInTown(place, SAME_PLACE_KM) ?? (await findRoadInTown(place));
+    camera =
+      kinds[inKind].cameras.findInTown(place, SAME_PLACE_KM) ??
+      (await findMoreInTown(place, inKind));
   }
   if (placeOnItsWay !== entry) {
     return;
@@ -441,8 +541,14 @@ async function goToPlace(entry, cameras = lists.cameras) {
   }
 }
 
+// It finds the videos by their name. The roads are too many for its few lines: a town leads to them.
+function getNamed() {
+  const films = kind === "pictures" ? [] : (more.films?.cameras.all ?? []);
+  return lists.cameras === null ? null : [...lists.cameras.all, ...films];
+}
+
 const search = createSearch({
-  getLists: () => lists,
+  getLists: () => ({ cameras: getNamed(), places: lists.places }),
   goToCamera: (camera) => goTo(camera, FROM_FAR),
   goToPlace,
 });
@@ -519,19 +625,21 @@ function showSavedDots() {
   for (const { dots } of Object.values(kinds)) {
     dots.showSaved(savedList.has);
   }
-  roads?.dots.showSaved(savedList.has);
+  for (const one of Object.values(more)) {
+    one?.dots.showSaved(savedList.has);
+  }
 }
 
-let savedRoadsTimer;
+let savedListsTimer;
 
-// A saved road camera has its line in the list, and its dot. When a list does not come, it is asked again a minute later.
-async function askSavedRoads() {
-  clearTimeout(savedRoadsTimer);
-  const countries = savedList.getAddresses().map(findRoadCountry);
-  const areHere = await askRoads([...new Set(countries)].filter((country) => country !== null));
-  if (!areHere) {
-    clearTimeout(savedRoadsTimer);
-    savedRoadsTimer = setTimeout(askSavedRoads, MINUTE_MS);
+// A saved road camera or plain live video has its line in the list, and its dot. When a list does not come, it is asked again a minute later.
+async function askSavedLists() {
+  clearTimeout(savedListsTimer);
+  const waiting = savedList.getAddresses().filter(isWaitingForList);
+  const answers = await Promise.all(waiting.map(askListOf));
+  if (answers.includes(false)) {
+    clearTimeout(savedListsTimer);
+    savedListsTimer = setTimeout(askSavedLists, MINUTE_MS);
   }
 }
 
@@ -620,6 +728,7 @@ function createNearAsk(ask) {
 }
 
 const askSmallWhenNear = createNearAsk(() => lists.places.addSmall());
+const askFilmsWhenNear = createNearAsk(askMoreFilms);
 // One for each country, by its name.
 const roadAsks = ROAD_COUNTRY_NAMES.map((country) => [
   country,
@@ -638,12 +747,12 @@ globe.onFrame(() => {
   const isAtPlace = document.body.classList.contains("is-at-place");
   const isNearRoads = distance < (isAtPlace ? ROADS_AT_PLACE_DISTANCE : ROADS_DISTANCE);
   askSmallWhenNear(isOnGlobe && distance < NEAR_DISTANCE && lists.places !== null);
-  const mayAskRoads = isOnGlobe && isNearRoads && lists.cameras !== null && kind !== "films";
-  const countries = mayAskRoads ? listRoadCountriesInView() : [];
+  const mayAsk = isOnGlobe && isNearRoads && lists.cameras !== null;
+  askFilmsWhenNear(mayAsk);
+  const countries = mayAsk && kind !== "films" ? listRoadCountriesInView() : [];
   for (const [country, askWhenNear] of roadAsks) {
     askWhenNear(countries.includes(country));
   }
-  roads?.dots.setNear(isNearRoads);
 });
 
 // ---------- The time ----------
@@ -666,34 +775,32 @@ setInterval(() => {
 
 // ---------- What loads, in the order that a visitor needs it ----------
 
-// inFront: the points of the dots that the new ones give way to.
-function addDots(cameras, inFront) {
-  const color = getComputedStyle(canvas).getPropertyValue("--camera-dot");
+// look: "best", "film" or "road". inFront: the points of the dots that the new ones give way to.
+function addDots(cameras, look, inFront) {
+  const dotColor = getComputedStyle(canvas).getPropertyValue("--camera-dot");
   const sun = earth.uniforms.uSun.value;
-  return { cameras, dots: createCameraDots(globe, cameras, color, sun, inFront) };
+  const options = { dotColor, sun, look: DOT_LOOKS[look], inFront };
+  return { cameras, dots: createCameraDots(globe, cameras, options) };
 }
 
 async function startCameras() {
   const pictures = await loadCameras();
   const maySee = (camera) => !isFilm(camera) || hasYoutubeYes();
-  kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee));
-  kinds.pictures = addDots(pictures);
-  kinds.films = addDots(createCameras(FILMS));
-  kindSwitch.showCounts(
-    Object.fromEntries(
-      Object.entries(kinds).map(([name, { cameras }]) => [name, cameras.all.length]),
-    ),
-  );
+  kinds.all = addDots(createCameras([...FILMS, ...pictures.all], maySee), "best");
+  kinds.pictures = addDots(pictures, "best");
+  kinds.films = addDots(createCameras(FILMS), "best");
+  // Of all lists, also of those that come later, so the number never jumps.
+  kindSwitch.showCounts(counts);
   showKind(readKind());
   search.listsHaveCome();
   savedPanel.listsHaveCome();
   showSavedDots();
   savedList.onChange(showSavedDots);
   // Another tab may save one.
-  savedList.onChange(askSavedRoads);
+  savedList.onChange(askSavedLists);
   addEventListener("hashchange", hearAddress);
   // Nobody waits for these.
-  askSavedRoads();
+  askSavedLists();
   await hearAddress();
 }
 
@@ -730,7 +837,9 @@ if (hasCamera) {
 await goOn(earth.showFirst());
 canvas.classList.add("is-ready");
 performance.mark("globe-first");
-await Promise.all([hasCamera || goOnWithCameras(), goOn(startPlaces()), goOn(earth.showFine())]);
+const camerasAreHere = hasCamera ? Promise.resolve() : goOnWithCameras();
+camerasAreHere.then(loadAllLists);
+await Promise.all([camerasAreHere, goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");
 nextCamera.prepare();
 // Without the clouds of NASA the clean Earth stays.

@@ -17,7 +17,7 @@ const [box, text, list, message] = [
   "search-message",
 ].map(get);
 
-// getLists: gives { cameras, places } as far as they have come, else null. goToCamera(camera), goToPlace(entry): where a result
+// getLists: gives { cameras, places } as far as they have come, else null. cameras: the list of all that it finds. goToCamera(camera), goToPlace(entry): where a result
 // leads.
 export function createSearch({ getLists, goToCamera, goToPlace }) {
   let entries = [];
@@ -83,7 +83,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
       ...toCountryEntries(big),
       ...big.map(toPlaceEntry),
       // They may still be on their way: then camerasHaveChanged adds them.
-      ...(cameras?.all ?? []).map(toCameraEntry),
+      ...(cameras ?? []).map(toCameraEntry),
     ];
     search();
     const hasSmall = await places.addSmall();
@@ -176,7 +176,7 @@ export function createSearch({ getLists, goToCamera, goToPlace }) {
     camerasHaveChanged() {
       if (entries.length > 0) {
         const places = entries.filter(({ camera }) => camera === undefined);
-        entries = [...places, ...getLists().cameras.all.map(toCameraEntry)];
+        entries = [...places, ...getLists().cameras.map(toCameraEntry)];
         search();
       }
     },

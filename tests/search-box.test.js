@@ -63,7 +63,7 @@ test("without the cameras the search still finds a place, and goes there", () =>
 
 test("cameras that come late join the results", async () => {
   await vi.waitFor(() => expect(getResults()).toHaveLength(1));
-  lists.cameras = { all: [CAMERA] };
+  lists.cameras = [CAMERA];
   search.camerasHaveChanged();
   expect(getResults()).toEqual(["Portugal", "Camera: The port"]);
 });
