@@ -18,6 +18,7 @@
 
 1. **More cameras of the world.** 297 stand outside of Finland, 97 of them from foto-webcam.eu, 19 in Japan and many in North America. The mainland of Africa has none. A camera comes in only when a person would look at it for a minute: no field, no wall of leaves, no pole in the way, no road. Big cities have two. One camera is one entry in a file of `src/cameras/world/`. A source with many cameras gets its own folder, as Finland and foto-webcam.eu have.
 2. **Now that it is online:** a real phone, Safari and Firefox.
+3. **The webcams of Windy go online:** the steps stand in `windy/README.md`, and then the address of the Worker goes into `ONLINE` in `src/windy/windy.js`.
 
 ## Next
 
@@ -106,8 +107,15 @@
 - **The moon has the real phase, and always the same side to us.** Its place comes from a short formula (`moon.js`, right to 0.3 degrees, tested against JPL Horizons). The slow wobble of its face, up to 8 degrees, is left out. Its picture (225 KB) loads after the Earth, and only when the moon comes near the view.
 - **The sun is a plain white disc with a fine glare.** Out: today's photo of the sun from NASA (SDO). Why: its server does not let a page read the picture (no CORS), and next to the Earth the sun is far too bright to show its spots.
 - **three.js** draws the globe (MIT). Why: the light, the textures, the camera and the hit test under the mouse are solved there, so our own code stays small.
-- **No server.** The browser asks the open services itself. Why: nothing to pay, nothing to look after. When a source needs a secret key, this is decided again.
+- **No server, but for one small part: the webcams of Windy.** The browser asks all other services itself. Why: nothing to pay, nothing to look after. Windy needs a secret key, and a key in a page is no secret (see below).
 - **Online at meanwhile.isik.no, on GitHub Pages.** Each push to `main` that changes more than docs puts it there (`deploy-pages.yml`), and the tests run first. The built page uses paths next to it, so it works in any folder too. Why: free, and nothing to look after.
+- **From near more dots come in from Windy** (67,000 webcams, `src/windy/`). Why: no open list has so many, and its owners gave them to Windy for this. Its terms set the rules:
+  - No list of ours. The app asks only about the part of the globe in the window, when the view rests: at most 8 boxes of a fixed grid, small ones from near, and none of them twice in 5 minutes. Farther away than the distance 3 none show: there the Earth turns by itself, and each turn would be new questions.
+  - They come after all lists of ours, look like the road cameras and give way to every other dot. Each rest adds the new ones, so no dot that shows moves.
+  - A press opens Windy's own player with the last 24 hours, in the place of a film, with no question before it. They are not live, so they show under "All" and "Cameras" and not under "Live videos". Not in random, the tour or the numbers of the filter, because nobody picked them. A searched town opens one only when nothing of ours is within 25 km.
+  - "Webcams provided by windy.com" with its two links shows as long as their dots or the player show, in the color of normal text, also on the quiet screen. On the globe it stands in the line of the sun, and on a phone it takes the place of UTC.
+  - Of a saved one the browser keeps the number, the name and the place, and asks Windy again. No picture of theirs in this repo.
+  - `windy/worker.js` adds the key: a Cloudflare Worker with two addresses, only for our pages. Why there: 100,000 questions a day for free. The dev server runs the same file. As long as `ONLINE` in `src/windy/windy.js` is empty, the app online shows nothing of Windy.
 - **Only cameras that their owner publishes for reuse.** Never a list of found private cameras.
 - **The Earth turns by itself,** to the east, one turn in 10 minutes, as on Watched. It stops at once when someone drags, zooms, types, uses the keyboard or points at a dot, and goes on softly after 5 quiet seconds. Not from near, not at a place or in a camera, not in a hidden tab, not with reduced motion. Why: the Earth should feel alive, and a slow turn takes nothing away from the visitor. It changes the older "nothing starts by itself" for this one thing.
 - **The first view has the sun 45 degrees to one side,** seen from 20 degrees north, on the side nearer to Europe. Why: the line between day and night always lies in view, and most cameras too.
