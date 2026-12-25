@@ -648,6 +648,11 @@ body:not(.is-in-camera, .is-at-place) .for-place,
     0 0 12px var(--space);
 }
 
+/* It is not there in a camera, so it stands over the others: nothing moves. */
+#camera-count:empty {
+  display: none;
+}
+
 #utc {
   color: var(--text);
   font-size: 0.875rem;
@@ -745,6 +750,19 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   .credits {
     width: 100%;
   }
+
+  /* Here the last line has room for it. */
+  #camera-count {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+}
+
+@media (width < 22rem) {
+  #camera-count {
+    display: none;
+  }
 }
 
 /* ---------- Nobody does anything: only the place, its clock and UTC stay (quiet-screen.js) ---------- */
@@ -756,12 +774,13 @@ body:not(.is-in-camera, .is-at-place) .for-place,
   transition: opacity 150ms;
 }
 
-.is-resting :is(#words, #utc) {
+/* The credit of a picture stays with it: its license asks for that. */
+.is-resting :is(#words, #utc, .credits.for-camera) {
   opacity: 0.85;
   transition-duration: 1200ms;
 }
 
-.is-resting :is(#controls, #back, #corner #sun-place, #corner .credits),
+.is-resting :is(#controls, #back, #corner #sun-place, #corner #camera-count, #corner #globe-credit),
 .is-resting.is-in-camera #corner #utc,
 .is-resting #globe.is-ready ~ #names {
   opacity: 0;

@@ -2,6 +2,7 @@
 // So the buttons of the browser and a shared link work as on any page.
 import { createCameraView } from "./cameras/camera-view.js";
 import { loadCameras } from "./cameras/cameras.js";
+import { describeCount } from "./cameras/count.js";
 import { getFullPicture, getSmallPicture } from "./data/camera-pictures.js";
 import { createCameraDots } from "./globe/camera-dots.js";
 import { createEarth } from "./globe/earth.js";
@@ -296,5 +297,9 @@ performance.mark("globe-first");
 await Promise.all([hasCamera || goOn(startCameras()), goOn(startPlaces()), goOn(earth.showFine())]);
 performance.mark("globe-fine");
 hasNext();
+if (lists.cameras !== null && lists.places !== null) {
+  const count = describeCount(lists.cameras.all, lists.places.all);
+  document.getElementById("camera-count").textContent = count;
+}
 // Without the clouds of NASA the clean Earth stays.
 earth.showClouds().then(showGlobeCredit, () => showGlobeCredit(null));
