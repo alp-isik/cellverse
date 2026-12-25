@@ -3,6 +3,7 @@
 // Left out: the space station (1NnJYU17ulc). It has no fixed place on the globe.
 import { ASIA_AND_OCEANIA } from "./asia-and-oceania.js";
 import { LATIN_AMERICA } from "./latin-america.js";
+import { AFRICA } from "./africa.js";
 
 const WATCH = "https://www.youtube.com/watch?v=";
 export const YOUTUBE_TERMS = "https://www.youtube.com/t/terms";
@@ -137,8 +138,8 @@ export const FILMS = [
     before: "in the",
     name: "Namib Desert",
     spot: "A waterhole, Namibia",
-    latitude: -24.75,
-    longitude: 15.9,
+    latitude: -24.07,
+    longitude: 15.89,
     zone: "Africa/Windhoek",
     youtube: "ydYDqZQpim8",
     by: "NamibiaCam",
@@ -169,6 +170,7 @@ export const FILMS = [
   },
   ...ASIA_AND_OCEANIA,
   ...LATIN_AMERICA,
+  ...AFRICA,
 ].map(toFilm);
 
 export const isFilm = (camera) => camera.youtube !== undefined;

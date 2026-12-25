@@ -1,0 +1,40 @@
+// The live films of Africa. The parts of a film: films.js.
+export const AFRICA = [
+  {
+    id: "live-kalahari",
+    before: "in the",
+    name: "Kalahari",
+    spot: "A waterhole in the red sand, Namibia",
+    latitude: -24.43,
+    longitude: 18.1,
+    zone: "Africa/Windhoek",
+    youtube: "ME0dPuBtzug",
+    by: "NamibiaCam",
+    isGoodAtNight: true,
+  },
+  {
+    // At night the camera often sees only bushes.
+    id: "live-djuma",
+    before: "at",
+    name: "Djuma",
+    spot: "A waterhole by the Kruger park, South Africa",
+    latitude: -24.72,
+    longitude: 31.56,
+    zone: "Africa/Johannesburg",
+    youtube: "4xaPISwTpJ8",
+    by: "Djuma Cam",
+    isGoodAtNight: false,
+  },
+  {
+    id: "live-muizenberg",
+    before: "at",
+    name: "Muizenberg",
+    spot: "The long beach of False Bay, South Africa",
+    latitude: -34.11,
+    longitude: 18.47,
+    zone: "Africa/Johannesburg",
+    youtube: "xQGZlljQlCM",
+    by: "Muizenberg Wave Watchers",
+    isGoodAtNight: false,
+  },
+];
