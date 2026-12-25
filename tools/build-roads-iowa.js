@@ -8,7 +8,7 @@
 import { fileURLToPath } from "node:url";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
 import { findWorking, readList, readPictures } from "./road-pictures.js";
-import { keepApart, nameTown, writeRows } from "./road-rows.js";
+import { keepMoreInTowns, nameTown, writeRows } from "./road-rows.js";
 
 const OUT = new URL("../src/cameras/roads/iowa.json", import.meta.url);
 const PICTURES = "https://atmsqf.iowadot.gov/snapshots/public/";
@@ -17,6 +17,8 @@ const PICTURES = "https://atmsqf.iowadot.gov/snapshots/public/";
 const KINDS = ["General", "RWIS"];
 // Four small pictures in one.
 const QUAD = /quad|q(hd|lb)?\.jpe?g$/i;
+// A lens full of drops or dirt, or only asphalt.
+const BAD_VIEWS = /cbtv27hd|crtv15hd|crtv42hd|crtv43hd|wltv22hd|wltv26hd/i;
 // A weather station ("RWIS") looks at up to eight things, most of them asphalt or grass. This is its view along the road or of the land.
 // A station without one here stays out: it sends no picture, or it has one view, down on the asphalt.
 const STATION_VIEWS = {
@@ -174,7 +176,8 @@ const cameras = features.filter(
   ({ properties }) =>
     KINDS.includes(properties.FUNCTION) &&
     !QUAD.test(properties.Desc_) &&
-    !QUAD.test(properties.ImageURL),
+    !QUAD.test(properties.ImageURL) &&
+    !BAD_VIEWS.test(properties.ImageURL),
 );
 const addresses = cameras
   .map(({ properties }) => readId(properties.ImageURL))
@@ -187,6 +190,6 @@ const rows = stations
   .filter((view) => view && getPicture(view))
   .toSorted((a, b) => getPicture(b).sharp - getPicture(a).sharp)
   .map(toRow);
-const kept = keepApart(rows, CAMERAS_OF_THE_WORLD);
+const kept = keepMoreInTowns(rows, CAMERAS_OF_THE_WORLD);
 await writeRows(OUT, kept);
 console.log(`Wrote ${kept.length} of ${features.length} cameras to ${fileURLToPath(OUT)}`);

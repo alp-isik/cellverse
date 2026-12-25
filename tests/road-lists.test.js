@@ -11,6 +11,8 @@ import { CAMERAS_OF_ICELAND } from "../src/cameras/world/iceland.js";
 import { findNearest, toSpherePoint } from "../src/globe/sphere.js";
 
 const APART_KM = 1.5;
+// The lists of America have more of them in the towns.
+const APART_IN_TOWN_KM = 0.7;
 const toSpot = ([, , , latitude, longitude]) => ({ latitude, longitude });
 const toPoint = ({ latitude, longitude }) => toSpherePoint(latitude, longitude);
 
@@ -40,6 +42,7 @@ describe.each([
   {
     country: "British Columbia",
     rows: britishColumbia,
+    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: /highway|looking|Road|Ferry/,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -51,6 +54,7 @@ describe.each([
   {
     country: "Iowa",
     rows: iowa,
+    apartKm: APART_IN_TOWN_KM,
     id: /^(metro|rural|rwis)\/[\w-]+\.jpe?g$/,
     road: /, mile \d| at /,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -62,6 +66,7 @@ describe.each([
   {
     country: "Austin",
     rows: austin,
+    apartKm: APART_IN_TOWN_KM,
     id: /^\d+$/,
     road: /^[\w./ -]+$/,
     chosen: CAMERAS_OF_THE_WORLD,
@@ -70,9 +75,10 @@ describe.each([
     west: -98.1,
     east: -97.4,
   },
-])("the road cameras of $country", ({ rows, id, road, chosen, south, north, west, east }) => {
+])("the road cameras of $country", ({ rows, least = 100, apartKm = APART_KM, ...rest }) => {
+  const { id, road, chosen, south, north, west, east } = rest;
   it("each have an id for the picture, a name, a spot and a place in the country", () => {
-    expect(rows.length).toBeGreaterThan(100);
+    expect(rows.length).toBeGreaterThan(least);
     for (const [row, name, spot, latitude, longitude] of rows) {
       expect(row).toMatch(id);
       expect(name.trim(), row).not.toBe("");
@@ -87,11 +93,11 @@ describe.each([
     expect(new Set(rows.map(([row]) => row)).size).toBe(rows.length);
   });
 
-  it("stand 1.5 km or more from each other and from the chosen cameras", () => {
+  it("stand apart from each other and from the chosen cameras", () => {
     const spots = [...chosen, ...rows.map(toSpot)];
     const near = rows.filter((row, index) => {
       const others = spots.toSpliced(chosen.length + index, 1).flatMap(toPoint);
-      return findNearest(others, toSpot(row)).km < APART_KM;
+      return findNearest(others, toSpot(row)).km < apartKm;
     });
     expect(near).toEqual([]);
   });

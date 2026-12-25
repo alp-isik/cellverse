@@ -87,7 +87,7 @@ The name of its channel stands under each live video, with a link.
 - `build-stations.js` makes `src/cameras/finland/stations.json` from `finland-views.txt`: the views of the road cameras of Finland that show a lake, the sea, a fell or a town, 23 out of 2,251, picked by eye.
 - `build-roads-norway.js` makes `src/cameras/roads/norway.json` from the open list of the Norwegian Public Roads Administration, and `road-rows.js` holds what such lists share.
 - `build-roads-finland.js` and `build-roads-iceland.js` make `src/cameras/roads/finland.json` and `iceland.json`: one plain view of the road for each place, 1.5 km or more from the next one.
-- `build-roads-british-columbia.js`, `build-roads-iowa.js` and `build-roads-austin.js` make the same lists for North America. `look-at-road-pictures.py` looks at each camera once for them, and `road-pictures.js` leaves out the dead ones.
+- `build-roads-british-columbia.js`, `build-roads-iowa.js` and `build-roads-austin.js` make the same lists for North America, with one each 0.7 km in the towns. `look-at-road-pictures.py` looks at each camera once for them, and `road-pictures.js` leaves out the dead ones.
 - `check-films.js` makes no file: it asks YouTube which live videos do not play any more, and names the live ones of the same channel. Run it once a month, because a stream often comes back with a new address. It needs the free key of `.env.example`.
 - `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
 - `build-land.py` makes `public/globe/land`: 2,402 small parts of the Earth with its city lights, in three levels, from NASA.
