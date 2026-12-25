@@ -199,14 +199,14 @@ body:not(.is-in-camera) #camera::before {
   opacity: 1;
 }
 
-#place-label span {
+#place-label > span {
   position: relative;
   top: 14px;
   left: 18px;
   font-variant-numeric: tabular-nums;
 }
 
-#place-label span:first-child {
+#place-label > span:first-child {
   grid-column: 1 / -1;
   font-size: 1.125rem;
   font-weight: 500;
@@ -217,7 +217,7 @@ body:not(.is-in-camera) #camera::before {
   translate: -100% 0;
 }
 
-#place-label.is-left span {
+#place-label.is-left > span {
   left: -18px;
 }
 
@@ -357,6 +357,31 @@ body:not(.is-in-camera) #camera::before {
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.5rem;
+}
+
+/* The thermometer is as high as the digits and stands on their line. Its stroke is as thick as in the round buttons. */
+.temperature {
+  color: var(--text);
+}
+
+.temperature svg {
+  height: 0.73em;
+  margin-right: 0.3em;
+  vertical-align: -0.015em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 2.8;
+}
+
+.temperature .liquid {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Over a bright cloud the letters have a shadow, and so the icon has one. */
+#place-label svg {
+  filter: drop-shadow(0 0 2px rgb(0 8 20 / 0.9));
 }
 
 #note a {

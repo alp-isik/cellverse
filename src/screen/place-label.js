@@ -1,6 +1,7 @@
 // The text next to the plus: the place, its time and its temperature.
 import { KEEP_MS, getWeather } from "../data/weather.js";
 import { formatTime } from "./clock.js";
+import { createTemperature } from "./temperature.js";
 
 const label = document.getElementById("place-label");
 const [name, time, temperature] = label.querySelectorAll("span");
@@ -27,7 +28,7 @@ async function showTemperature(place) {
   askedAtMs = Date.now();
   const answer = await getWeather(place);
   if (shown === place) {
-    temperature.textContent = answer?.temperature ?? "";
+    temperature.replaceChildren(...(answer === null ? [] : [createTemperature(answer.degrees)]));
   }
 }
 
