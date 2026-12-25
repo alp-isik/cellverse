@@ -22,7 +22,7 @@ import {
   readKind,
 } from "./films/youtube-yes.js";
 import { DOT_LOOKS, createCameraDots } from "./globe/dots/camera-dots.js";
-import { createRoadDots } from "./globe/dots/road-dots.js";
+import { createDotParts } from "./globe/dots/dot-parts.js";
 import { createEarth } from "./globe/earth/earth.js";
 import { getFirstView } from "./globe/first-view.js";
 import { createGlobe } from "./globe/globe.js";
@@ -76,7 +76,7 @@ const ASIDE_MS = 700;
 // A place that someone searched has a camera of its own when one is so near.
 const SAME_PLACE_KM = 25;
 // To find the room of so many dots is short enough for one frame, also on a weak laptop.
-const ROADS_AT_ONCE = 500;
+const DOTS_AT_ONCE = 300;
 // Who searched a town waits no longer for its lists. Then the place shows without a camera.
 const LISTS_WAIT_MS = 3 * SECOND_MS;
 const PLACE_DISTANCE = 1.9;
@@ -283,7 +283,7 @@ function isWaitingForList(id) {
   if (country !== null) {
     return !roadCountriesHere.has(country);
   }
-  return more.films === null && looksLikeMoreFilm(id) && findCamera(id) === null;
+  return !areMoreFilmsHere && looksLikeMoreFilm(id) && findCamera(id) === null;
 }
 
 function askListOf(id) {
@@ -385,17 +385,29 @@ const kindSwitch = createKindSwitch(chooseKind);
 
 // ---------- What fills the globe: the plain live videos and the road cameras ----------
 
-const joinCameras = (before, next) => createCameras([...(before?.cameras.all ?? []), ...next.all]);
+// name: of a list in more. look: of its dots. inFront: the points that they give way to. They come in a few frames, never all in one.
+async function addToMore(name, all, look, inFront) {
+  const addPart = (cameras, before) => addDots(cameras, look, before).dots;
+  const count = Math.ceil(all.length / DOTS_AT_ONCE);
+  for (let part = 0; part < count; part++) {
+    await takeBreath();
+    // Some of the entire list each time, so the first ones do not fill one corner of the map.
+    const next = createCameras(all.filter((_, i) => i % count === part));
+    const { cameras, dots } = more[name] ?? { dots: createDotParts(inFront, addPart) };
+    dots.add(next);
+    more[name] = { cameras: createCameras([...(cameras?.all ?? []), ...next.all]), dots };
+    showMore();
+  }
+}
 
 let moreFilmsLoading = null;
+let areMoreFilmsHere = false;
 
 async function startMoreFilms() {
-  const cameras = createCameras(await loadMoreFilms());
-  more.films = addDots(cameras, "film", kinds.all.cameras.points);
-  showMore();
-  await takeBreath();
-  more.filmsAlone = addDots(cameras, "film", kinds.films.cameras.points);
-  showMore();
+  const films = await loadMoreFilms();
+  await addToMore("films", films, "film", kinds.all.cameras.points);
+  await addToMore("filmsAlone", films, "film", kinds.films.cameras.points);
+  areMoreFilmsHere = true;
   showSavedDots();
   search.camerasHaveChanged();
   savedPanel.listsHaveCome();
@@ -421,31 +433,16 @@ function askMoreFilms() {
 const roadsLoading = new Map();
 let lastTurn = Promise.resolve();
 
-const addRoadDots = (cameras, inFront) => addDots(cameras, "road", inFront).dots;
-
 function getPointsBeforeRoads() {
   const { points } = kinds.all.cameras;
   return more.films === null ? points : joinPoints(points, more.films.cameras.points);
-}
-
-async function addRoads(rows) {
-  const count = Math.ceil(rows.length / ROADS_AT_ONCE);
-  for (let portion = 0; portion < count; portion++) {
-    await takeBreath();
-    // Some of the entire country each time, so the first ones do not fill one corner of it.
-    const cameras = createCameras(rows.filter((_, i) => i % count === portion));
-    const dots = more.roads?.dots ?? createRoadDots(getPointsBeforeRoads(), addRoadDots);
-    dots.add(cameras);
-    more.roads = { cameras: joinCameras(more.roads, cameras), dots };
-    showMore();
-  }
 }
 
 async function startRoads(country) {
   // The live videos keep their place before the roads.
   const [rows] = await Promise.all([loadRoads(country), askMoreFilms()]);
   // The dots of two countries never come in one frame.
-  lastTurn = lastTurn.then(() => addRoads(rows));
+  lastTurn = lastTurn.then(() => addToMore("roads", rows, "road", getPointsBeforeRoads()));
   await lastTurn;
   roadCountriesHere.add(country);
   showSavedDots();

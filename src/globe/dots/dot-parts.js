@@ -1,17 +1,17 @@
-// The dots of the road cameras of all countries. To find the room of thousands of dots takes too long for one frame on a weak laptop, so
-// they come in portions, each with dots of its own. They give way to all that came before.
+// The dots of a long list, in parts. To find the room of thousands of dots takes too long for one frame on a weak laptop, so they come a
+// few hundred at a time, each part with dots of its own. They give way to all that came before.
 import { joinPoints } from "../sphere.js";
 
-// inFront: the points of the other cameras.
-// addDots(cameras, inFront): gives the dots of one portion, as createCameraDots() does.
-export function createRoadDots(inFront, addDots) {
+// inFront: the points of the dots that all of these give way to.
+// addDots(cameras, inFront): gives the dots of one part, as createCameraDots() does.
+export function createDotParts(inFront, addDots) {
   const parts = [];
-  // The number of the first camera of the next portion in the list of all of them.
+  // The number of the first camera of the next part in the list of all of them.
   let start = 0;
   let before = inFront;
   const forEach = (what) => parts.forEach(({ dots }) => what(dots));
   return {
-    // cameras: { all, points } of a portion, from createCameras().
+    // cameras: { all, points } of a part, from createCameras().
     add(cameras) {
       parts.push({ start, dots: addDots(cameras, before) });
       start += cameras.all.length;
