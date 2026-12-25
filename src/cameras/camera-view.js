@@ -81,6 +81,8 @@ export function createCameraView(globe, isCalm, films) {
     }
     const old = [...layer.children];
     picture.alt = isBlurred ? "" : `The view of the camera ${nameHere(camera)}: ${camera.spot}`;
+    // The globe lies behind the picture: a click on the picture is not for it.
+    globeCanvas.inert = true;
     setFrame(picture);
     picture.classList.toggle("is-blurred", isBlurred);
     picture.classList.toggle("is-whole", camera.isWhole === true);
@@ -117,7 +119,7 @@ export function createCameraView(globe, isCalm, films) {
     nextAsk.asks(RENEW_WAIT_MS);
     clear();
     document.body.classList.add("is-in-camera");
-    // The globe lies behind the picture: a click on the picture is not for it.
+    // The next click is for the picture that comes, not for the globe under the mouse.
     globeCanvas.inert = true;
     showCameraWords(camera);
     moveFocus(title);
@@ -138,6 +140,7 @@ export function createCameraView(globe, isCalm, films) {
     setTimeout(() => {
       if (isWanted() && !isFullAnswered && layer.dataset.shows === undefined) {
         showNote("The picture is on its way.");
+        globeCanvas.inert = false;
       }
     }, LATE_MS);
     small
@@ -166,27 +169,42 @@ export function createCameraView(globe, isCalm, films) {
         hasFailed = true;
         nextAsk.fails();
         clear();
+        globeCanvas.inert = false;
         showNote("No picture right now. It is asked again each minute.");
       }
     }
   }
 
-  function close() {
-    if (camera === null) {
-      return;
-    }
+  function leave() {
     way += 1;
     camera = null;
     clear();
     document.body.classList.remove("is-in-camera");
     globeCanvas.inert = false;
     showGlobeWords();
+    moveFocus(globeCanvas);
+  }
+
+  function close() {
+    if (camera === null) {
+      return;
+    }
+    leave();
     isReturning = true;
     const distance = Math.min(globeDistance, globe.getHomeDistance());
     globe.flyTo({ ...globe.view, distance }, isCalm() ? 0 : RETURN_MS).then(() => {
       isReturning = false;
     });
-    moveFocus(globeCanvas);
+  }
+
+  // While no picture covers the globe, a press on it is for the globe: the camera closes, and the globe stays where the visitor
+  // moves it. Gives true when it closed one.
+  function leaveForGlobe() {
+    if (camera === null || globeCanvas.inert) {
+      return false;
+    }
+    leave();
+    return true;
   }
 
   function isTimeToRenew(now) {
@@ -231,6 +249,7 @@ export function createCameraView(globe, isCalm, films) {
   return {
     open,
     close,
+    leaveForGlobe,
     renew,
     skip: () => endHead(),
     getCamera: () => camera,
