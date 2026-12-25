@@ -1,6 +1,8 @@
 // The places with a live film from YouTube. A film has the same parts as a camera (../cameras/cameras.js), so the dots, the search,
 // random and the tour take it like one. It has no pictures, and youtube: the id of its stream.
 // Left out: the space station (1NnJYU17ulc). It has no fixed place on the globe.
+import { ASIA_AND_OCEANIA } from "./asia-and-oceania.js";
+
 const WATCH = "https://www.youtube.com/watch?v=";
 export const YOUTUBE_TERMS = "https://www.youtube.com/t/terms";
 
@@ -164,6 +166,7 @@ export const FILMS = [
     by: "WebcamSydney",
     isGoodAtNight: true,
   },
+  ...ASIA_AND_OCEANIA,
 ].map(toFilm);
 
 export const isFilm = (camera) => camera.youtube !== undefined;
