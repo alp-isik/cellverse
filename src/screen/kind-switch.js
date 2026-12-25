@@ -1,4 +1,4 @@
-// The filter at the top right: "All 297", "Cameras 284", "Live videos 13". It says what the dots, the search, random and the tour know.
+// The filter at the top right: "All", "Cameras" and "Live videos", each with its number. It says what the dots, the search, random and the tour know.
 // The quiet screen shows only the count of the chosen one, with the blue dot.
 import { onKey } from "./keys.js";
 
