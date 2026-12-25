@@ -1,5 +1,6 @@
 // The weather of now at a place, from Open-Meteo (free, no key, CC BY 4.0).
 import { createNextAsk } from "./next-ask.js";
+import { createServiceRest } from "./service-rest.js";
 
 const SERVICE = "https://api.open-meteo.com/v1/forecast";
 const ANSWER_MS = 15000;
@@ -29,6 +30,10 @@ const WORDS = [
 
 // The answers of the last minutes, and the ones on their way: { atMs, answer } by address.
 const kept = new Map();
+
+// Each new place under the mouse is a question, so a service that is down gets a rest from all of them. Whoever still waits for an
+// answer asks again by itself.
+const service = createServiceRest(() => {});
 
 export const nameWeather = (code) => WORDS.find(([last]) => code <= last)?.[1] ?? "";
 
@@ -61,10 +66,20 @@ export function getWeatherOfAll(places) {
   if (known !== undefined && Date.now() - known.atMs < KEEP_MS) {
     return known.answer;
   }
-  const answer = ask(address).catch(() => {
-    kept.delete(address);
-    return null;
-  });
+  if (service.getRoom(1) === 0) {
+    return Promise.resolve(null);
+  }
+  const answer = ask(address).then(
+    (weather) => {
+      service.works();
+      return weather;
+    },
+    () => {
+      service.fails();
+      kept.delete(address);
+      return null;
+    },
+  );
   kept.set(address, { atMs: Date.now(), answer });
   return answer;
 }

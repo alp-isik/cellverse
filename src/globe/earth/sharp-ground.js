@@ -65,13 +65,13 @@ export function createSharpGround(globe, uniforms) {
   let wanted = [];
   let timer = null;
   let lastTarget = { ...view };
-  let seen = { ...view };
+  let seen = globe.getStand();
   let lastMs = 0;
   let isSharp = false;
   // Since when each level waits for its parts.
   const waitingSince = new Map();
-  // The finest land comes from another service.
-  const deepService = createServiceRest(ask);
+  // The finest land comes from another service. Each one gets its own rest.
+  const services = { land: createServiceRest(ask), deep: createServiceRest(ask) };
 
   function startStore() {
     store = createTileStore(renderer, getRoom(size, renderer.getPixelRatio()));
@@ -177,53 +177,56 @@ export function createSharpGround(globe, uniforms) {
 
   // ---------- What loads ----------
 
+  function close(loaded) {
+    loaded?.pictures?.forEach(({ picture }) => picture.close());
+    loaded?.lights?.close();
+  }
+
   function forget(tile) {
     tile.stop.abort();
-    tile.pictures?.forEach(({ picture }) => picture.close());
-    tile.lights?.close();
+    close(tile);
     tiles.delete(tile.key);
   }
 
   // After a rest all the parts that the service refused may come at once.
-  function hearDeepWorks() {
-    if (deepService.isDown()) {
+  function hearWorks(source) {
+    if (services[source].isDown()) {
       for (const tile of tiles.values()) {
-        tile.state = tile.state === "failed" ? "waiting" : tile.state;
+        if (tile.state === "failed" && tile.level.source === source) {
+          tile.state = "waiting";
+        }
       }
     }
-    deepService.works();
+    services[source].works();
   }
 
   async function load(tile) {
-    const isDeep = tile.level.source === "deep";
+    const { source } = tile.level;
     tile.state = "asked";
     try {
-      const loaded = await loadTile(tile, tile.stop.signal);
-      if (tiles.get(tile.key) !== tile) {
-        return;
-      }
-      if (isDeep) {
-        hearDeepWorks();
-      }
-      Object.assign(tile, loaded ?? {}, { state: loaded === null ? "sea" : "loaded" });
-    } catch (error) {
-      if (tiles.get(tile.key) !== tile) {
-        return;
-      }
-      if (error.status === NOT_FOUND) {
-        tile.state = "missing";
-        if (isDeep) {
-          hearDeepWorks();
+      const loaded = await loadTile(tile, tile.stop.signal).catch((error) => {
+        if (error.status === NOT_FOUND) {
+          hearWorks(source);
+          return null;
         }
-        ask();
-        globe.requestDraw();
+        throw error;
+      });
+      if (tiles.get(tile.key) !== tile) {
+        close(loaded);
+        return;
+      }
+      // For open sea nobody was asked.
+      if (loaded !== null) {
+        hearWorks(source);
+      }
+      Object.assign(tile, loaded ?? {}, { state: loaded === null ? "empty" : "loaded" });
+    } catch {
+      if (tiles.get(tile.key) !== tile) {
         return;
       }
       const waitMs = ASK_AGAIN_MS[Math.min(tile.fails, ASK_AGAIN_MS.length - 1)];
       Object.assign(tile, { state: "failed", fails: tile.fails + 1 });
-      if (isDeep) {
-        deepService.fails();
-      }
+      services[source].fails();
       setTimeout(() => {
         if (tiles.get(tile.key) === tile && tile.state === "failed") {
           tile.state = "waiting";
@@ -237,20 +240,23 @@ export function createSharpGround(globe, uniforms) {
 
   // Asks for the parts that wait, the most needed first. In a hidden tab nothing is asked again, and nothing of another service.
   function ask() {
-    const deepRoom = document.hidden ? 0 : deepService.getRoom(DEEP_AT_ONCE);
-    let deepCount = [...tiles.values()].filter(
-      ({ state, level }) => state === "asked" && level.source === "deep",
-    ).length;
+    const room = {
+      land: services.land.getRoom(Infinity),
+      deep: document.hidden ? 0 : services.deep.getRoom(DEEP_AT_ONCE),
+    };
+    for (const { state, level } of tiles.values()) {
+      room[level.source] -= state === "asked" ? 1 : 0;
+    }
     for (const { key } of wanted) {
       const tile = tiles.get(key);
       if (tile?.state !== "waiting") {
         continue;
       }
-      const isDeep = tile.level.source === "deep";
-      if (isDeep ? deepCount >= deepRoom : document.hidden && tile.fails > 0) {
+      const { source } = tile.level;
+      if (room[source] <= 0 || (document.hidden && tile.fails > 0)) {
         continue;
       }
-      deepCount += isDeep ? 1 : 0;
+      room[source] -= 1;
       load(tile);
     }
   }
@@ -344,7 +350,7 @@ export function createSharpGround(globe, uniforms) {
     const refused = new Set();
     for (const { key, level } of needed) {
       const { state, fails } = tiles.get(key) ?? {};
-      if (!["here", "sea", "missing"].includes(state)) {
+      if (!["here", "empty"].includes(state)) {
         held.add(level);
         if (fails > 0) {
           refused.add(level);
@@ -401,9 +407,10 @@ export function createSharpGround(globe, uniforms) {
   globe.onFrame((nowMs) => {
     const ms = Math.min(50, nowMs - lastMs);
     lastMs = nowMs;
-    const isMoved = ["latitude", "longitude", "distance"].some((name) => view[name] !== seen[name]);
+    const stand = globe.getStand();
+    const isMoved = Object.keys(stand).some((name) => stand[name] !== seen[name]);
     if (isMoved || globe.zoomTarget !== null) {
-      seen = { ...view };
+      seen = stand;
       lookSoon();
     }
     if (store === null) {

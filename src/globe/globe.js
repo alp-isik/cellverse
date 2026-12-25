@@ -138,6 +138,8 @@ export function createGlobe(canvas, start) {
     getDegreesPerPixel,
     // The point of the window that shows the middle of the Earth.
     getMiddle: () => ({ x: size.seat.x, y: size.seat.y }),
+    // The view, and where the Earth stands in the window at this moment. Who compares two of them knows if the Earth moved.
+    getStand: () => ({ ...view, x: camera.view.offsetX, y: camera.view.offsetY }),
     // How far away the whole Earth shows in its best size.
     getHomeDistance: () => size.seat.distance,
     // Something covers the window from the right or from the bottom, in pixels: the Earth moves aside.
