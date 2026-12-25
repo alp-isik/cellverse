@@ -2,13 +2,22 @@
 const MINUTE_MS = 60 * 1000;
 const formats = new Map();
 
-// 17:09
+// The clock of a time zone, or null when the browser is older than the zone, such as America/Coyhaique of 2025.
+function createFormat(zone) {
+  try {
+    const parts = { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone };
+    return new Intl.DateTimeFormat("en-GB", parts);
+  } catch {
+    return null;
+  }
+}
+
+// 17:09, or "" for a zone that the browser does not know: no clock is better than a wrong one.
 export function formatTime(date, zone) {
   if (!formats.has(zone)) {
-    const parts = { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone };
-    formats.set(zone, new Intl.DateTimeFormat("en-GB", parts));
+    formats.set(zone, createFormat(zone));
   }
-  return formats.get(zone).format(date);
+  return formats.get(zone)?.format(date) ?? "";
 }
 
 // 2026-12-25 17:09:40 UTC

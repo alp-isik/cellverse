@@ -9,6 +9,8 @@ const FROM_SUN = 45;
 const EUROPE = 15;
 // Here the most cities lie.
 const NIGHT_LATITUDE = 25;
+// The distance is counted from the middle of the Earth, so 1 is its ground. The globe itself stops a view that is too near or too far.
+const FARTHEST = 100;
 
 function getDayView(date) {
   const sun = getSunPoint(date);
@@ -22,15 +24,22 @@ function getNightView(date) {
   return { latitude: NIGHT_LATITUDE, longitude: sun.longitude + 180 };
 }
 
+// "61,25,2" as a view, or null for anything that is no place on the Earth seen from above it.
+function readView(text) {
+  const parts = text.split(",");
+  const [latitude, longitude, distance] = parts.map((part) =>
+    part.trim() === "" ? NaN : Number(part),
+  );
+  const isPlace = Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+  const isAbove = distance > 1 && distance <= FARTHEST;
+  return parts.length === 3 && isPlace && isAbove ? { latitude, longitude, distance } : null;
+}
+
 // search: the part of the address after the "?".
 export function getFirstView(date, search = "") {
   const wanted = new URLSearchParams(search).get("view") ?? "";
   if (wanted === "night") {
     return getNightView(date);
   }
-  const [latitude, longitude, distance] = wanted.split(",").map(Number);
-  if (distance > 0) {
-    return { latitude, longitude, distance };
-  }
-  return getDayView(date);
+  return readView(wanted) ?? getDayView(date);
 }

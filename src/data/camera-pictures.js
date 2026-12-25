@@ -88,7 +88,12 @@ function loadOnce(address, loadIt) {
   if (!kept.has(address)) {
     const picture = loadIt(address);
     kept.set(address, { atMs: Date.now(), picture });
-    picture.catch(() => kept.delete(address));
+    picture.catch(() => {
+      // A newer question may stand there by now.
+      if (kept.get(address)?.picture === picture) {
+        kept.delete(address);
+      }
+    });
   }
   return kept.get(address).picture;
 }

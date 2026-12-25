@@ -30,6 +30,16 @@ function getLift(width, height) {
   return Math.min(roomAbove, Math.max(LIFT_SHARE * height, forWords));
 }
 
+// An error in one part never stops the globe. The browser still reports it as any other error that nobody caught.
+function runFrame(frame, nowMs) {
+  try {
+    return frame(nowMs) === true;
+  } catch (error) {
+    reportError(error);
+    return false;
+  }
+}
+
 // How far away the whole Earth shows in that size.
 export function getHomeDistance(width, height) {
   const share = getShare(width, height);
@@ -71,13 +81,13 @@ export function createGlobe(canvas, start) {
     let isMoving = flights.step(nowMs);
     placeCamera();
     for (const frame of frames) {
-      isMoving = frame(nowMs) === true || isMoving;
+      isMoving = runFrame(frame, nowMs) || isMoving;
     }
+    isAsked = false;
     if (pixels.isTooSlow(nowMs, isMoving)) {
       renderer.setPixelRatio(pixels.getRatio());
     }
     renderer.render(scene, camera);
-    isAsked = false;
     if (isMoving) {
       requestDraw();
     }
