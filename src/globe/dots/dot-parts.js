@@ -1,17 +1,17 @@
-// The dots of the road cameras of all countries. To find the room of 1,500 dots takes too long for one frame on a weak laptop, so each
-// country has dots of its own, added when its list is here. They give way to all that came before.
+// The dots of a long list, in parts. To find the room of thousands of dots takes too long for one frame on a weak laptop, so they come a
+// few hundred at a time, each part with dots of its own. They give way to all that came before.
 import { joinPoints } from "../sphere.js";
 
-// inFront: the points of the other cameras.
-// addDots(cameras, inFront): gives the dots of one country, as createCameraDots() does.
-export function createRoadDots(inFront, addDots) {
+// inFront: the points of the dots that all of these give way to.
+// addDots(cameras, inFront): gives the dots of one part, as createCameraDots() does.
+export function createDotParts(inFront, addDots) {
   const parts = [];
-  // The number of the first camera of the next country in the list of all of them.
+  // The number of the first camera of the next part in the list of all of them.
   let start = 0;
   let before = inFront;
   const forEach = (what) => parts.forEach(({ dots }) => what(dots));
   return {
-    // cameras: { all, points } of a country, from createCameras().
+    // cameras: { all, points } of a part, from createCameras().
     add(cameras) {
       parts.push({ start, dots: addDots(cameras, before) });
       start += cameras.all.length;
@@ -19,7 +19,7 @@ export function createRoadDots(inFront, addDots) {
     },
     showSaved: (isSaved) => forEach((dots) => dots.showSaved(isSaved)),
     setVisible: (isVisible) => forEach((dots) => dots.setVisible(isVisible)),
-    setNear: (isNear) => forEach((dots) => dots.setNear(isNear)),
+    growNear: (place) => forEach((dots) => dots.growNear(place)),
     isShown(index) {
       const part = parts.findLast((one) => one.start <= index);
       return part.dots.isShown(index - part.start);

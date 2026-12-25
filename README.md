@@ -9,7 +9,7 @@ A calm window on the entire world, like a screensaver: clean live camera views, 
 - The globe shows the Earth as it is now: day and night, the city lights, the snow of the month and the latest clouds.
 - The sun and the moon stand where they really are, and the moon has the phase of this moment. Turn the globe to find them, or press **The sun** or **The moon** in **About**.
 - Each light blue dot is a live camera, and more dots show as you come closer. Click it, or anywhere near it. They stand at volcanoes in Hawaii, Alaska, Japan and New Zealand, by the red cliffs of Arizona, on the rivers and in the national parks of the United States, at the telescopes of Chile, above the clouds of Tenerife, in the Alps and the Pyrenees, on Svalbard, at the South Pole, and by the lakes, islands and fells of Finland. More follow.
-- From near, small quiet dots show the road cameras too: of Norway, Finland, Iceland, British Columbia, Iowa, Austin, California, Taiwan, Toronto and Newfoundland. A search for a town with no other camera opens the nearest one. Random and the tour never go there.
+- Smaller dots fill the rest of the globe: plain live videos of squares, coasts, railways and ski lifts, and the road cameras of whole countries. A search for a town opens the best view of it, else the nearest of these. Random and the tour never go there.
 - Drag the globe or throw it, and zoom with the wheel or two fingers. It stays sharp down to about 190 km over the ground.
 - The search (the `/` key works everywhere) finds every country and 65,000 places. A place without a camera shows its clock and its weather.
 - The filter at the top right (or the `V` key) shows all, only the cameras, or only the live videos, such as the lava of Kilauea, the harbor of Sydney and a waterhole in the Namib. The films come from YouTube, and nothing loads from there before you say yes.
@@ -95,6 +95,7 @@ The name of its channel stands under each live video, with a link.
 - `build-roads-california.js` makes the list of California, with the addresses of its live videos.
 - `build-roads-taiwan.js` makes the list of Taiwan from the list alone.
 - `build-roads-toronto.js` and `build-roads-newfoundland.js` make the lists of the cameras of Toronto, and of Newfoundland and Labrador.
+- `count-lists.js` makes `src/cameras/counts.json`: how many cameras and live videos there are, for the number on the screen. Run it after each change of a list.
 - `check-films.js` makes no file: it asks YouTube which live videos do not play any more, and names the live ones of the same channel. Run it once a month, because a stream often comes back with a new address. It needs the free key of `.env.example`.
 - `build-earth.py` makes `public/globe/earth.webp` and `lights.webp` from 150 tiles of NASA. `make-first-maps.py` makes the small copies that show first.
 - `build-land.py` makes `public/globe/land`: 2,402 small parts of the Earth with its city lights, in three levels, from NASA.

@@ -1,5 +1,5 @@
-// The road cameras: for who looks at one place from near, or looks for a town that has no other camera. They are never in random or the
-// tour, and never on the globe from far. A list loads only when someone needs its country.
+// The road cameras: they fill the globe with smaller dots, and show a town that has no other camera. They are never in random or the
+// tour. The lists load one after the other when the app has nothing else to do, or at once when someone needs a country.
 //
 // A list is a file <country>.json with a row for each camera: [id, name, spot, latitude, longitude, video]. id: the number of the
 // picture at its source. name: the nearest town or place. spot: the road and its direction. video: only for a camera with an open live

@@ -174,4 +174,15 @@ export const JAPAN = [
     by: "石垣島ユーグレナ離島ターミナル側LIVEカメラ",
     isGoodAtNight: true,
   },
+  {
+    id: "live-hijiori-onsen",
+    name: "Hijiori Onsen",
+    spot: "The village of hot springs in deep snow, Japan",
+    latitude: 38.61,
+    longitude: 140.17,
+    zone: "Asia/Tokyo",
+    youtube: "oH7FEhwoOqQ",
+    by: "肘折温泉そば処寿屋",
+    isGoodAtNight: true,
+  },
 ];

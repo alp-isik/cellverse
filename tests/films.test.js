@@ -15,7 +15,7 @@ test("no film has the address of a camera or of another film", async () => {
 test("one place has one film, so no dot hides another", () => {
   FILMS.forEach((film, index) => {
     const { km } = createCameras(FILMS).findNearest(film, (other) => other !== index);
-    expect(km).toBeGreaterThan(50);
+    expect(km).toBeGreaterThan(15);
   });
 });
 

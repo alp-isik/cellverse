@@ -2,7 +2,8 @@
 // their ids stand under it: often it is the same camera with a new id. It changes no file. The key is for the YouTube Data API:
 //
 //   YOUTUBE_KEY=... in a file .env, then: node --env-file=.env tools/check-films.js
-import { FILMS } from "../src/films/films.js";
+import moreFilms from "../src/films/more-films.json" with { type: "json" };
+import { FILMS, toFilm } from "../src/films/films.js";
 
 const API = "https://www.googleapis.com/youtube/v3/";
 // So many ids fit into one question.
@@ -27,6 +28,11 @@ async function askVideos(ids) {
   }
   return videos;
 }
+
+const films = [
+  ...FILMS,
+  ...moreFilms.map(([youtube, name, , , , , by]) => toFilm({ id: name, youtube, by })),
+];
 
 const isLive = ({ snippet }) => snippet.liveBroadcastContent === "live";
 
@@ -58,10 +64,10 @@ if (!process.env.YOUTUBE_KEY) {
   );
 }
 
-const videos = new Map((await askVideos(FILMS.map((film) => film.youtube))).map((v) => [v.id, v]));
+const videos = new Map((await askVideos(films.map((film) => film.youtube))).map((v) => [v.id, v]));
 const used = new Set(videos.keys());
 let count = 0;
-for (const { id, youtube, source } of FILMS) {
+for (const { id, youtube, source } of films) {
   const video = videos.get(youtube);
   const problem = findProblem(video);
   if (problem === null) {
@@ -74,4 +80,4 @@ for (const { id, youtube, source } of FILMS) {
     console.log(`  live now: ${other.id} ${other.snippet.title}`);
   }
 }
-console.log(`${FILMS.length - count} of ${FILMS.length} films play.`);
+console.log(`${films.length - count} of ${films.length} films play.`);

@@ -39,9 +39,10 @@ vi.mock("../src/cameras/camera-view.js", () => ({
   }),
 }));
 vi.mock("../src/cameras/cameras.js", async (importOriginal) => {
-  const { createCameras } = await importOriginal();
+  const { createCameras, findNearestOfAll } = await importOriginal();
   return {
     createCameras,
+    findNearestOfAll,
     async loadCameras() {
       if (!parts.canLoadCameras) {
         throw new Error("no line");
@@ -69,6 +70,16 @@ vi.mock("../src/cameras/roads/roads.js", () => ({
     return country === "norway" ? [ROAD] : [ROAD_OF_IOWA, ROAD_AT_FILM];
   },
 }));
+vi.mock("../src/films/more-films.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  async loadMoreFilms() {
+    parts.filmLoads += 1;
+    if (!parts.canLoadFilms) {
+      throw new Error("no line");
+    }
+    return [FILM_OF_TIMBUKTU, FILM_AT_TEIDE];
+  },
+}));
 vi.mock("../src/search/search-box.js", () => ({
   createSearch(options) {
     parts.goToPlace = options.goToPlace;
@@ -84,7 +95,8 @@ vi.mock("../src/screen/words.js", () => ({
   updateWords() {},
 }));
 vi.mock("../src/globe/dots/camera-dots.js", () => ({
-  createCameraDots: () => ({ setVisible() {}, showSaved() {}, setNear() {} }),
+  DOT_LOOKS: {},
+  createCameraDots: () => ({ setVisible() {}, showSaved() {} }),
 }));
 vi.mock("../src/globe/sky/space.js", () => ({ createSpace: () => ({ setTime() {} }) }));
 vi.mock("../src/globe/plus.js", () => ({ createPlus: () => ({ putOn() {} }) }));
@@ -173,6 +185,9 @@ const AMES = { name: "Ames", latitude: 42.03, longitude: -93.62, zone: "America/
 const HILO = { name: "Hilo", latitude: 19.45, longitude: -155.2, zone: "Pacific/Honolulu" };
 const ROAD_AT_FILM = { ...ROAD, ...HILO, id: "road-iowa-hilo" };
 const OSLO = { name: "Oslo", latitude: 59.91, longitude: 10.75, zone: "Europe/Oslo" };
+const TIMBUKTU = { name: "Timbuktu", latitude: 16.77, longitude: -3, zone: "Africa/Bamako" };
+const FILM_OF_TIMBUKTU = { ...ROAD, ...TIMBUKTU, id: "live-TOWN__-abcd", youtube: "TOWN__-abcd" };
+const FILM_AT_TEIDE = { ...CAMERA, isGood: false, id: "live-TEIDE_-abcd", youtube: "TEIDE_-abcd" };
 const LISBON = { name: "Lisbon", latitude: 38.7, longitude: -9.1, zone: "Europe/Lisbon" };
 const FILM = "#live-kilauea";
 
@@ -233,7 +248,7 @@ function makeElement() {
 }
 
 const getQuestion = () => elements.get("youtube-question");
-const waitABit = () => new Promise((resolve) => setTimeout(resolve, 5));
+const waitABit = () => new Promise((resolve) => setTimeout(resolve, 80));
 async function answer(value) {
   getQuestion().close(value);
   await waitABit();
@@ -244,6 +259,8 @@ beforeEach(async () => {
   Object.assign(parts, {
     canLoadCameras: true,
     canLoadRoads: true,
+    canLoadFilms: true,
+    filmLoads: 0,
     roadsWait: null,
     roadLoads: [],
     saysNoCameras: false,
@@ -267,6 +284,8 @@ beforeEach(async () => {
     fonts: { ready: Promise.resolve() },
   });
   vi.stubGlobal("addEventListener", page.addEventListener.bind(page));
+  // Who saves data gets a list only when it is needed.
+  vi.stubGlobal("navigator", { connection: { saveData: true } });
   vi.stubGlobal("innerWidth", 1440);
   vi.stubGlobal("innerHeight", 900);
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
@@ -397,7 +416,7 @@ test("the globe turns to a searched place, also without the list of the cameras"
   expect(parts.placeWords).toEqual([LISBON, "Portugal", undefined]);
 });
 
-test("the list of the road cameras loads only when someone comes near", async () => {
+test("who saves data gets the list of the road cameras only from near", async () => {
   await import("../src/main.js");
   document.body.classList.contains = () => false;
   parts.frame();
@@ -561,4 +580,42 @@ test("a search stops the tour, so its next step does not take the place away", a
   expect(parts.isTourOn).toBe(false);
   await waitABit();
   expect(parts.shown.id).toBe("road-norway-oslo");
+});
+
+test("all lists load by themselves after the globe stands", async () => {
+  vi.stubGlobal("navigator", {});
+  vi.useFakeTimers();
+  try {
+    await import("../src/main.js");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(parts.filmLoads).toBe(1);
+    expect(parts.roadLoads).toEqual(["norway", "iowa"]);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a town opens a plain live video, after the question, and a best camera comes before it", async () => {
+  await import("../src/main.js");
+  parts.goToPlace({ place: TIMBUKTU, spot: "Mali" });
+  await waitABit();
+  expect(location.hash).toBe("#live-TOWN__-abcd");
+  expect(getQuestion().open).toBe(true);
+  await answer("yes");
+  expect(parts.shown.id).toBe("live-TOWN__-abcd");
+  parts.goToPlace({ place: CAMERA, spot: "Spain" });
+  await waitABit();
+  expect(parts.shown).toBe(CAMERA);
+});
+
+test("a shared link opens a plain live video, and says it when its list does not come", async () => {
+  steps = ["#live-TOWN__-abcd"];
+  await import("../src/main.js");
+  await waitABit();
+  expect(getQuestion().open).toBe(true);
+  parts.canLoadFilms = false;
+  vi.resetModules();
+  await import("../src/main.js");
+  await waitABit();
+  expect(parts.saysNoCameras).toBe(true);
 });

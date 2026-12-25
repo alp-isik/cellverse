@@ -1,5 +1,5 @@
 // The camera view and the globe behind it. The page is only what the view asks for, and the pictures come only when a test says so.
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createView } from "../src/globe/view.js";
 
 const words = vi.hoisted(() => ({
@@ -10,6 +10,11 @@ const words = vi.hoisted(() => ({
   showPictureTime: vi.fn(),
 }));
 const pictureLink = vi.hoisted(() => ({ showPictureLink: vi.fn() }));
+const video = vi.hoisted(() => ({
+  canPlayStreams: vi.fn(),
+  createOpenVideo: vi.fn(),
+  getStill: () => "still.jpg",
+}));
 const pictures = vi.hoisted(() => ({
   getFullPicture: vi.fn(),
   getSmallPicture: vi.fn(),
@@ -18,15 +23,19 @@ const pictures = vi.hoisted(() => ({
 vi.mock("../src/screen/words.js", () => words);
 vi.mock("../src/screen/picture-link.js", () => pictureLink);
 vi.mock("../src/data/camera-pictures.js", () => pictures);
+vi.mock("../src/cameras/open-video.js", () => video);
 
 const CAMERA = { id: "hanko", latitude: 59.9, longitude: 23 };
 const AT_ONCE = { headMs: 0, flightMs: 0 };
 const elements = {};
+// The frames around the pictures, in the order in which they were made.
+let frames;
 // What the page does when the browser is online again.
 let comeOnline;
 let flights;
 let homeDistance;
 let cameraView;
+let isCalm;
 
 beforeEach(async () => {
   vi.resetModules();
@@ -50,7 +59,19 @@ beforeEach(async () => {
   vi.stubGlobal("addEventListener", (type, run) => {
     comeOnline = type === "online" ? run : comeOnline;
   });
+  frames = [];
+  isCalm = false;
   vi.stubGlobal("document", {
+    createElement() {
+      const frame = {
+        style: { setProperty: vi.fn() },
+        classList: { toggle() {} },
+        append: vi.fn(),
+        prepend() {},
+      };
+      frames.push(frame);
+      return frame;
+    },
     getElementById: (id) => elements[id],
     body: { classList },
     activeElement: { closest: () => null },
@@ -68,7 +89,7 @@ beforeEach(async () => {
     requestDraw() {},
   };
   const films = { show: vi.fn(), hide: vi.fn(), isWaiting: () => false };
-  cameraView = createCameraView(globe, () => false, films);
+  cameraView = createCameraView(globe, () => isCalm, films);
 });
 
 afterEach(() => {
@@ -247,23 +268,91 @@ test("the link over a picture comes with the picture, and goes with it", async (
 
 test("the middle of a picture shows when its camera names no best part", async () => {
   const shown = async (camera) => {
-    const setProperty = vi.fn();
-    vi.stubGlobal(
-      "Image",
-      class {
-        classList = { toggle() {} };
-        style = { setProperty };
-        naturalWidth = 1280;
-        naturalHeight = 720;
-        decode = async () => {};
-      },
-    );
+    vi.stubGlobal("Image", ReadyImage);
+    frames = [];
     const picture = { address: "blob:one", takenAtMs: null, loadedAtMs: Date.now() };
     pictures.getFullPicture.mockResolvedValue(picture);
     cameraView.open(camera, AT_ONCE);
-    await vi.waitFor(() => expect(setProperty).toHaveBeenCalled());
-    return Object.fromEntries(setProperty.mock.calls)["--focus"];
+    await vi.waitFor(() => expect(frames).toHaveLength(1));
+    return Object.fromEntries(frames[0].style.setProperty.mock.calls)["--focus"];
   };
   expect(await shown(CAMERA)).toBe(0.5);
   expect(await shown({ ...CAMERA, focus: 0 })).toBe(0);
+});
+
+describe("a camera with an open video", () => {
+  const LIVE = { ...CAMERA, video: "https://a.example/list.m3u8" };
+  const STILL = { address: "a.jpg", takenAtMs: 0, loadedAtMs: 0 };
+  const element = { videoWidth: 896, videoHeight: 504, classList: { toggle() {} } };
+  // What the frame on the screen holds, the newest last.
+  const getContents = () => frames.map((frame) => frame.append.mock.calls[0][0]);
+  let start;
+  let fail;
+  let stop;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("Image", ReadyImage);
+    pictures.getFullPicture.mockResolvedValue(STILL);
+    video.canPlayStreams.mockReturnValue(true);
+    stop = vi.fn();
+    const started = new Promise((resolve, reject) => {
+      start = resolve;
+      fail = reject;
+    });
+    video.createOpenVideo.mockReturnValue({ element, started, stop });
+  });
+
+  test("shows its picture first, then the video, and is never asked for a newer picture", async () => {
+    cameraView.open(LIVE, AT_ONCE);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(elements.camera.dataset.shows).toBe("small");
+    expect(cameraView.isWaiting()).toBe(true);
+    start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(getContents().at(-1)).toBe(element);
+    expect(cameraView.isWaiting()).toBe(false);
+    expect(words.showPictureTime).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    await cameraView.renew();
+    expect(pictures.getNewPicture).not.toHaveBeenCalled();
+  });
+
+  test("shows its picture with its time when the video does not start", async () => {
+    cameraView.open(LIVE, AT_ONCE);
+    fail(new Error("no stream"));
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(elements.camera.dataset.shows).toBe("full");
+    expect(getContents()).not.toContain(element);
+    expect(words.showPictureTime).toHaveBeenCalledWith(STILL);
+  });
+
+  test("gets a new picture when the video stops by itself", async () => {
+    cameraView.open(LIVE, AT_ONCE);
+    start();
+    await vi.advanceTimersByTimeAsync(1_000);
+    const [, tellEnd] = video.createOpenVideo.mock.calls[0];
+    tellEnd();
+    pictures.getNewPicture.mockResolvedValue(STILL);
+    await cameraView.renew();
+    expect(getContents().at(-1)).toBeInstanceOf(ReadyImage);
+    expect(words.showPictureTime).toHaveBeenCalledWith(STILL);
+  });
+
+  test("stops the video when it closes, also before it started", () => {
+    cameraView.open(LIVE, AT_ONCE);
+    cameraView.close();
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
+
+  test("shows only its picture with reduced motion, and in a browser that plays no streams", async () => {
+    isCalm = true;
+    cameraView.open(LIVE, AT_ONCE);
+    isCalm = false;
+    video.canPlayStreams.mockReturnValue(false);
+    cameraView.open({ ...LIVE, id: "inkoo" }, AT_ONCE);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(video.createOpenVideo).not.toHaveBeenCalled();
+    expect(elements.camera.dataset.shows).toBe("full");
+  });
 });

@@ -4,9 +4,10 @@ import { CAMERAS_OF_FINLAND } from "../src/cameras/finland/finland.js";
 import { CAMERAS_OF_JAPAN } from "../src/cameras/japan/japan.js";
 import { ROAD_COUNTRY_NAMES, loadRoads } from "../src/cameras/roads/roads.js";
 import { CAMERAS_OF_THE_WORLD } from "../src/cameras/world.js";
+import { loadMoreFilms } from "../src/films/more-films.js";
 import { GAP, LARGEST_RADIUS } from "../src/globe/dots/camera-dots.js";
 import { getGaps } from "../src/globe/dots/dot-gaps.js";
-import { createRoadDots } from "../src/globe/dots/road-dots.js";
+import { createDotParts } from "../src/globe/dots/dot-parts.js";
 import { LIGHT, RING } from "../src/globe/dots/dot-style.js";
 import { toPoints } from "../src/globe/sphere.js";
 
@@ -74,10 +75,11 @@ test.each([
   expect(counts.at(-1)).toBeGreaterThan(cameras.length * 0.9);
 });
 
-test("the dot of a road camera never touches another dot, also not one of the next country", async () => {
+test("the dot of a plain live video or a road camera never touches another dot, also not one of the next country", async () => {
   const cameras = [...CAMERAS_OF_THE_WORLD, ...CAMERAS_OF_FINLAND, ...CAMERAS_OF_JAPAN];
   const others = toPoints(cameras);
-  const countries = (await Promise.all(ROAD_COUNTRY_NAMES.map(loadRoads))).map((all) => ({
+  const lists = [loadMoreFilms(), ...ROAD_COUNTRY_NAMES.map(loadRoads)];
+  const parts = (await Promise.all(lists)).map((all) => ({
     all,
     points: toPoints(all),
   }));
@@ -88,14 +90,14 @@ test("the dot of a road camera never touches another dot, also not one of the ne
     const gaps = getGaps(points, ranks, inFront);
     return { isShown: (i) => gaps[i] > least };
   };
-  const dots = createRoadDots(others, addDots);
-  countries.forEach(dots.add);
-  const roads = countries.flatMap(({ points }) => [...points]);
+  const dots = createDotParts(others, addDots);
+  parts.forEach(dots.add);
+  const more = parts.flatMap(({ points }) => [...points]);
   for (const distance of [4.6, 1.5, 1.2, 1.03]) {
     least = (GAP * (distance - 1) * 0.536) / 900;
-    const shown = Array.from({ length: roads.length / 3 }, (_, i) => i).filter(dots.isShown);
+    const shown = Array.from({ length: more.length / 3 }, (_, i) => i).filter(dots.isShown);
     expect(shown.length).toBeGreaterThan(0);
-    const spots = [...others, ...shown.flatMap((i) => roads.slice(i * 3, i * 3 + 3))];
+    const spots = [...others, ...shown.flatMap((i) => more.slice(i * 3, i * 3 + 3))];
     for (let a = others.length; a < spots.length; a += 3) {
       for (let b = 0; b < a; b += 3) {
         const [x, y, z] = [0, 1, 2].map((axis) => spots[a + axis] - spots[b + axis]);

@@ -5,6 +5,8 @@ tools/data/
 src/cameras/america/cameras.json
 src/cameras/finland/stations.json
 src/cameras/roads/*.json
+src/films/more-films.json
 src/places/big-places.json
 src/places/small-places.json
 src/cameras/roads/*.json
+src/films/more-films.json
