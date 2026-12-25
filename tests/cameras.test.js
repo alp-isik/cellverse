@@ -103,3 +103,26 @@ test("a camera that was chosen before is not the next one when it shows already,
   expect(cameras.isStillNext(dayOnly, null, nightThere)).toBe(false);
   expect(cameras.isStillNext(dayOnly, null, new Date("2026-12-25T19:00:00Z"))).toBe(true);
 });
+
+test("one whole round of the tour goes around the world, with at most 3 cameras of one source", () => {
+  const { getNextGood } = createCameras(ALL.map((camera) => ({ ...camera, isGoodAtNight: true })));
+  const round = new Set();
+  let next = getNextGood(NOON);
+  while (!round.has(next)) {
+    round.add(next);
+    next = getNextGood(NOON);
+  }
+  const row = [...round];
+  expect(row.some(({ latitude }) => latitude < -20)).toBe(true);
+  expect(row.some(({ latitude }) => latitude > 60)).toBe(true);
+  expect(row.some(({ longitude }) => longitude < -60)).toBe(true);
+  expect(row.some(({ longitude }) => longitude > 0)).toBe(true);
+  for (const { source } of row) {
+    expect(row.filter((camera) => camera.source === source).length).toBeLessThanOrEqual(3);
+  }
+});
+
+test("two chosen cameras with the same name show another view of the place", () => {
+  const spots = CAMERAS_OF_THE_WORLD.map(({ name, spot }) => `${name}, ${spot}`);
+  expect(new Set(spots).size).toBe(spots.length);
+});
