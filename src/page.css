@@ -721,8 +721,10 @@ button:focus-visible .tip {
   display: none;
 }
 
+/* The star stands as far from the counts as they stand from each other. */
 #kinds {
   display: flex;
+  margin-right: 1rem;
 }
 
 /* A button that is only a line of text. */
